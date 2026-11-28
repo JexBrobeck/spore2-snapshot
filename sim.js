@@ -900,7 +900,9 @@
   }
 
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
-  const names = () => (typeof globalThis.Names !== 'undefined' ? globalThis.Names : require('./names.js')); /* build 75b */
+  /* build 108: a vm context has neither globalThis.Names nor require (t_icesea loads the modules that way), so naming is
+   optional there and the syllable fallback is used rather than crashing at the first species */
+  const names = () => (typeof globalThis.Names !== 'undefined' ? globalThis.Names : typeof require === 'function' ? require('./names.js') : null); /* build 75b */
   /* build 73: scratch arrays for the climate step, shared by every planet of a size and never saved */
   const SCRATCH = new Map();
   const scratch64 = (name, n) => { const key = name + n; let a = SCRATCH.get(key); if (!a) SCRATCH.set(key, (a = new Float64Array(n))); return a; };
@@ -1911,7 +1913,7 @@ class Planet {
             b = SYL[(R() * SYL.length) | 0];
           return a[0].toUpperCase() + a.slice(1) + b + (R() < 0.5 ? 'a' : 'is');
         })();
-      if (!Planet.OFF_NAMES) { const nm = names().name('plant', this.p.seed | 0, sp, parent); sp.name = nm.name; sp.latin = nm.latin; sp.genus = nm.genus; sp.gender = nm.gender; } /* build 75b: a name of its own, and a Latin one (names.js; draws from its own stream) */
+      const NM = names(); if (!Planet.OFF_NAMES && NM) { const nm = NM.name('plant', this.p.seed | 0, sp, parent); sp.name = nm.name; sp.latin = nm.latin; sp.genus = nm.genus; sp.gender = nm.gender; } /* build 75b: a name of its own, and a Latin one (names.js; draws from its own stream) */
       sp.cover = new Float32Array(N);
       sp.suit = new Float32Array(N);
       sp.log = [];
@@ -2222,7 +2224,7 @@ class Planet {
             b = SYL[(R() * SYL.length) | 0];
           return a[0].toUpperCase() + a.slice(1) + b + (R() < 0.5 ? 'on' : 'ax');
         })();
-      if (!Planet.OFF_NAMES) { const nm = names().name('animal', this.p.seed | 0, sp, parent); sp.name = nm.name; sp.latin = nm.latin; sp.genus = nm.genus; sp.gender = nm.gender; } /* build 75b: a name of its own, and a Latin one (names.js; draws from its own stream) */
+      const NM = names(); if (!Planet.OFF_NAMES && NM) { const nm = NM.name('animal', this.p.seed | 0, sp, parent); sp.name = nm.name; sp.latin = nm.latin; sp.genus = nm.genus; sp.gender = nm.gender; } /* build 75b: a name of its own, and a Latin one (names.js; draws from its own stream) */
       sp.brain = parent && parent.brain ? Float32Array.from(widenBrain(parent.brain)) : brainTemplate(0.2, this, diet === 'carn');
       if (parent && parent.nh < sp.nh) {
         const t = brainTemplate(0, null, diet === 'carn', 0.6),
@@ -3976,7 +3978,7 @@ class Planet {
             b = SYL[(R() * SYL.length) | 0];
           return a[0].toUpperCase() + a.slice(1) + b + (R() < 0.5 ? 'um' : 'es');
         })();
-      if (!Planet.OFF_NAMES) { const nm = names().name('fungus', this.p.seed | 0, sp, parent); sp.name = nm.name; sp.latin = nm.latin; sp.genus = nm.genus; sp.gender = nm.gender; } /* build 75b: a name of its own, and a Latin one (names.js; draws from its own stream) */
+      const NM = names(); if (!Planet.OFF_NAMES && NM) { const nm = NM.name('fungus', this.p.seed | 0, sp, parent); sp.name = nm.name; sp.latin = nm.latin; sp.genus = nm.genus; sp.gender = nm.gender; } /* build 75b: a name of its own, and a Latin one (names.js; draws from its own stream) */
       sp.cover = new Float32Array(N);
       sp.suit = new Float32Array(N);
       return sp;

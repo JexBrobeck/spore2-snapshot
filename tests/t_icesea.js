@@ -1,7 +1,7 @@
 // model test (build 46): ice sheets on land lower the sea, melting raises it; new sliders work; defaults change nothing
-global.window=global; global.self=global; const fs=require('fs'),vm=require('vm');
-for(const f of ['sim.js','culture.js','language.js','memory.js','wealth.js','works.js','persons.js','disease.js','campaign.js','design.js','tools.js','wonders.js','insight.js','omens.js','boats.js','buildings.js','society.js']) vm.runInThisContext(fs.readFileSync((process.env.GAME||__dirname+'/..')+'/'+f,'utf8'),{filename:f});
-const {Planet}=global.PlanetSim; let pass=0,fail=0; const check=(n,ok,x)=>{ok?pass++:fail++;console.log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
+const fs=require('fs'),vm=require('vm'); /* build 108: the game is loaded through lib.js (require), as every other model test loads it.
+   The old vm loader ran the modules with no require and no page globals, so since build 75b the first species creation threw
+   (names → require) and this whole test died at load, reporting 0 checks. */ let pass=0,fail=0; const {Planet}=require('./lib.js').S; const check=(n,ok,x)=>{ok?pass++:fail++;console.log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
 const land=p=>{let n=0;for(let k=0;k<p.N;k++)if(p.elev[k]>0)n++;return n;};
 const finite=p=>[p.T,p.rain,p.elev].every(a=>a.every(Number.isFinite))&&Number.isFinite(p.stats.meanT);
 let p=new Planet({seed:7}); p.runYears(3);
