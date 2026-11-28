@@ -154,7 +154,16 @@
       const mem = S.filter(s => s.realm === R.id), sp = H.byId.get(R.sp); if (!mem.length || !sp) continue; const E0 = { state: H.state(R) }, war = H.atWar(R);
       // soldiers in a war: paid from the treasury, they strengthen the realm in raids and defence; unpaid, they go home
       const armyCost = 0.02 * mem.reduce((t, s) => t + households(s), 0) * Math.min(yrs, 30);
-      if (war && R.purse > armyCost) { R.purse -= armyCost; R.army = clamp((R.army || 0) + 0.2 * Math.min(yrs, 5), 0, 1); const seat = mem.find(s => s.id === R.seat) || mem[0]; pay(seat, armyCost); R.spent = R.spent || {}; R.spent.army = (R.spent.army || 0) + armyCost; }
+      /* build 108: at a history pace (2 to 30 years a step) soldiers are raised with what the treasury can actually pay. It was all or
+         nothing there — if the purse fell short of the whole step's army cost the realm kept no soldiers at all and its army decayed —
+         and since a ten-year step's spending drains the purse before the army is paid, no realm ever mustered, so wars were declared and
+         never fought. The normal pace is left exactly as it was. */
+      const partPay = P.yearStep && P.yearStep() > 1;
+      if (war && R.purse > 0 && partPay) {
+        const paid = Math.min(R.purse, armyCost), share = paid / Math.max(1e-9, armyCost);
+        R.purse -= paid; R.army = clamp((R.army || 0) + 0.2 * Math.min(yrs, 5) * share, 0, 1);
+        const seat = mem.find(s => s.id === R.seat) || mem[0]; pay(seat, paid); R.spent = R.spent || {}; R.spent.army = (R.spent.army || 0) + paid;
+      } else if (war && R.purse > armyCost) { R.purse -= armyCost; R.army = clamp((R.army || 0) + 0.2 * Math.min(yrs, 5), 0, 1); const seat = mem.find(s => s.id === R.seat) || mem[0]; pay(seat, armyCost); R.spent = R.spent || {}; R.spent.army = (R.spent.army || 0) + armyCost; }
       else R.army = (R.army || 0) * Math.exp(-0.2 * Math.min(yrs, 30));
       // relief in a famine: the treasury buys grain for the hungry
       for (const s of mem) if (H.hungry(s) > 0 && R.purse > 0) { const give = Math.min(R.purse, H.hungry(s)); R.purse -= give; s.relief = (s.relief || 0) + give; pay(s, give); R.spent = R.spent || {}; R.spent.relief = (R.spent.relief || 0) + give; }

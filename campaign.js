@@ -106,12 +106,25 @@
   /** One year of campaigning. H: { byId, might, defence, wallLevel, storeCap, thin, ev, rev, conquer(X, Y, sx, sy, kin, how), warNote(X, Y, sx, sy, times, won, took), boldOf, realmOf }. */
   function year(P, S, yrs, long, H) {
     if (OFF.all) return;
-    const hs = hostsOf(P);
-    if (long) {
-      /* in deep time there are no campaigns to watch: any host still out goes home */
-      for (const h of hs.slice()) disband(P, S, h, H, 'went home');
+    /* build 108: `long` means the step covers more than one year. That is deep time (100 years a step or more), where
+       there are no campaigns to watch, or a history pace (2 to 30 years a step), where the calendar still moves a few
+       years at a time and a war must still be marched, fought and won. yearStep() is >1 only at a history pace. */
+    const pace = P.yearStep ? P.yearStep() : 1;
+    if (long && pace <= 1) {
+      /* deep time: any host still out goes home */
+      for (const h of hostsOf(P).slice()) disband(P, S, h, H, 'went home');
       return;
     }
+    const n = long ? Math.min(pace, 40) : 1;
+    if (n <= 1) return oneYear(P, S, H);
+    /* a history pace stands for `pace` years: fight them one at a time, as the harvests are reaped one year at a time.
+       Each year's events are stamped with their own year in the record; the clock is put back before anything else runs. */
+    const y0 = P.year;
+    try { for (let i = 0; i < n; i++) { P.year = y0 + i; oneYear(P, S, H); } } finally { P.year = y0; }
+  }
+  /** One year of campaigning: raise hosts, march, forage, fight, besiege. */
+  function oneYear(P, S, H) {
+    const hs = hostsOf(P);
     /* wars of conquest: an organised realm with a bold leader looks at a weaker neighbour and goes to war (a leader with a grudge sooner) */
     const reasoned = typeof globalThis.Diplomacy !== 'undefined' ? !globalThis.Diplomacy.OFF.all : !require('./diplomacy.js').OFF.all; /* build 69: wars begin from recorded reasons (diplomacy.js), not by chance */
     for (const R of reasoned ? [] : P.realms || []) {
