@@ -11,4 +11,18 @@ const T = require('./lib.js'), { check, done, Saves, openFixture, invariants } =
 { const shared = { n: 1 }, o = { a: shared, b: shared, arr: new Float32Array([1.5, NaN].slice(0, 1)), m: new Map([['k', shared]]), s: new Set([1, 2]), u: undefined, $odd: 3 }; o.self = o;
   const back = Saves.fromTree(JSON.parse(JSON.stringify(Saves.toTree(o))), []);
   check('The tree keeps shared parts shared, cycles, Map, Set, undefined and $ keys', back.a === back.b && back.self === back && back.m.get('k') === back.a && back.s.has(2) && 'u' in back && back.u === undefined && back.$odd === 3 && back.arr[0] === 1.5, 'all kept', 'checked'); }
+/* build 108 (independent audit, F-01, F-03): a world is checked for real numbers everywhere, and refuses markup */
+{ const o = openFixture('realms.s2w.txt'), g = o.g, cur = g.system.bodies[g.cur].planet;
+  const refused = k => { const a = cur[k], was = a[3]; a[3] = NaN; let msg = 'ACCEPTED'; try { Saves.checkGame(g); } catch (e) { msg = e.message; } a[3] = was; return msg !== 'ACCEPTED'; };
+  const keys = ['Tmin', 'Tmax', '_accT', '_mn', '_mx', 'artMut'], no = keys.filter(k => !refused(k));
+  check('A save with NaN anywhere in its maps is refused, not only in the core ones', no.length === 0, `all ${keys.length} refused`, no.length ? 'accepted: ' + no.join(', ') : `${keys.length} of ${keys.length} refused`); }
+{ const o = openFixture('realms.s2w.txt'), g = o.g, cur = g.system.bodies[g.cur].planet, sp = cur.animals[0], was = sp.cover[0];
+  sp.cover[0] = NaN; let msg = 'ACCEPTED'; try { Saves.checkGame(g); } catch (e) { msg = e.message; } sp.cover[0] = was;
+  check('A save whose lineage cover holds a value that is not a number is refused', msg !== 'ACCEPTED', 'refused', msg); }
+{ const o = openFixture('realms.s2w.txt'), g = o.g, cur = g.system.bodies[g.cur].planet, sp = cur.animals[0], was = sp.name;
+  sp.name = '<b>audit-marker</b>'; let msg = 'ACCEPTED'; try { Saves.checkGame(g); } catch (e) { msg = e.message; } sp.name = was;
+  check('A save whose names carry markup is refused before anything can draw it', msg !== 'ACCEPTED', 'refused', msg);
+  const raw = '<b>"x" & \'y\'</b>';
+  check('The panels escape what they draw (the one helper ui.js, places.js and closeview.js use)', Saves.esc(raw) === '&lt;b&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/b&gt;', 'every & < > " and \' escaped', Saves.esc(raw)); }
+
 done();

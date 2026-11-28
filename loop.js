@@ -13,12 +13,16 @@
   function stepAll() {
     /* build 81: the watched planet's steps may come in halves (its year's work, then its climate), so a frame need not carry both; a half step
        returns false, the clock does not count it, and the other worlds, the roamers, the calendar and the energy wait for the whole step */
-    if (planet && planet._half) { planet.step(); const R = roamers.get(planet); if (R) R.step(6); return true; }
+    if (planet && planet._half) { planet.step(); const R = roamers.get(planet); if (R) R.step(6); endStep(); return true; }
     let half = false;
     for (const b of system.bodies) if (b.claimed && b.planet) { b.planet.sliced = true; b.planet.splitSteps = b.planet === planet; if (b.planet.step() === false) { half = true; continue; } let R = roamers.get(b.planet); if (!R) roamers.set(b.planet, R = new CloseUp.Roamer(b.planet)); R.step(6); } /* and somewhere unwatched on each world, animals go on living, thinking and talking */
-    system.t += 1 / STEPS_PER_YEAR; if (!creativeMode) energyBank += income();
+    if (!half) endStep();
     return half ? false : true;
   }
+  /** build 108 (independent audit, F-02): the calendar and the energy bank advance once, when a step is complete — a half step
+     owes nothing, and the step that finishes it pays exactly once. Before this the payment came on the first half (the total was
+     right, the timing half a step early) and the completing call paid nothing at all. */
+  function endStep() { system.t += 1 / STEPS_PER_YEAR; if (!creativeMode) energyBank += income(); }
   window.__roamers = roamers; window.__runSteps = n => { for (let i = 0; i < n; ) if (stepAll() !== false) i++; }; /* whole steps (build 81: a half step is not one) */ window.__restart = o => restart(o);
   /* build 60: the handles only tests and the Lab need, gathered in one place (the old names stay as aliases so saved test scripts keep working) */
   window.__test = { runSteps: n => window.__runSteps(n), restart: o => restart(o), roamers, planet: () => planet, sys: () => window.__sys(), ground: k => window.__ground(k), camFly: (k, z, i) => camFly(k, z, i), zoomStep: (f, px, py) => zoomStep(f, px, py), openOrg: id => window.__openOrg(id), openTown: id => window.__openTown(id) };

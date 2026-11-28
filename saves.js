@@ -189,14 +189,37 @@
       if (!p.p || typeof p.p !== 'object') bad(`${nm} has no settings`);
       for (const f of CORE) { const a = p[f]; if (!ArrayBuffer.isView(a)) bad(`${nm} is missing its ${f} map`); if (a.length !== N) bad(`${nm}: the ${f} map has ${a.length} tiles, not ${N}`);
         if (a instanceof Float32Array || a instanceof Float64Array) for (let i = 0; i < a.length; i++) if (!isFinite(a[i])) bad(`${nm}: the ${f} map holds a value that is not a number`); }
+      /* build 108 (audit F-03): every map a planet saves must hold real numbers, not only the CORE ones — Tmin, Tmax, _accT,
+         _mn, _mx, artMut and the rest were accepted with NaN in them, and a corrupted world could then poison the simulation */
+      for (const k of Object.keys(p)) { const a = p[k]; if (!ArrayBuffer.isView(a)) continue;
+        if (a instanceof Float32Array || a instanceof Float64Array) for (let i = 0; i < a.length; i++) if (!isFinite(a[i])) bad(`${nm}: its ${k} map holds a value that is not a number`); }
       for (const key of ['species', 'fungi', 'animals']) { const L = p[key]; if (L === undefined) continue; if (!Array.isArray(L)) bad(`${nm}: its ${key} list is damaged`); if (L.length > 5000) bad(`${nm} has an impossible number of ${key}`);
         for (const sp of L) { if (!sp || typeof sp !== 'object') bad(`${nm}: a lineage is damaged`);
           for (const f of ['cover', 'suit']) { const c = sp[f]; if (!c) continue;
-            if (c.sp !== undefined || c.i) { if (!ArrayBuffer.isView(c.i) || !ArrayBuffer.isView(c.v) || c.i.length !== c.v.length) bad(`${nm}: where a lineage lives is damaged`); for (let i = 0; i < c.i.length; i++) if (c.i[i] >= N) bad(`${nm}: a lineage lives off the map`); }
-            else if (ArrayBuffer.isView(c)) { if (c.length !== N) bad(`${nm}: a lineage's map is the wrong size`); }
+            /* build 108 (audit F-03): the values are checked too, not just the lengths; cover is a share of a tile (0 to 1) and
+               suit is scaled by the lineage's vigour, so it may pass 1 a little */
+            const lim = f === 'cover' ? 1 : 4, okV = v => isFinite(v) && v >= 0 && v <= lim;
+            if (c.sp !== undefined || c.i) { if (!ArrayBuffer.isView(c.i) || !ArrayBuffer.isView(c.v) || c.i.length !== c.v.length) bad(`${nm}: where a lineage lives is damaged`);
+              for (let i = 0; i < c.i.length; i++) { const k2 = c.i[i]; if (!Number.isInteger(k2) || k2 < 0 || k2 >= N) bad(`${nm}: a lineage lives off the map`); }
+              if (c.v instanceof Float32Array || c.v instanceof Float64Array) for (let i = 0; i < c.v.length; i++) if (!okV(c.v[i])) bad(`${nm}: a lineage's ${f} holds an impossible value`); }
+            else if (ArrayBuffer.isView(c)) { if (c.length !== N) bad(`${nm}: a lineage's map is the wrong size`);
+              if (c instanceof Float32Array || c instanceof Float64Array) for (let i = 0; i < c.length; i++) if (!okV(c[i])) bad(`${nm}: a lineage's ${f} holds an impossible value`); }
             else bad(`${nm}: where a lineage lives is damaged`); } } }
       if (p._jd) { const d = p._jd; if (![d.i, d.n, d.nm].every(Number.isInteger) || d.i < 0 || d.i > d.n) bad(`${nm}: the year's waiting work is damaged`); }
     });
+    /* build 108 (independent audit, F-01): text that arrives with a world is drawn as text, never as markup. The names this game
+       makes never contain < or >, so a world whose text does was made by hand and is refused here, before anything renders it.
+       (The panels also escape what they draw — ui.js, places.js and closeview.js — this is the second lock on the same door.) */
+    const seen = new Set();
+    (function walk(v, path, d) {
+      if (d > 24) return;
+      if (v === null || typeof v !== 'object') { if (typeof v === 'string' && /[<>]/.test(v)) bad(`the save's text (${path}) contains < or >, which a world's names and notes never do`); return; }
+      if (ArrayBuffer.isView(v) || seen.has(v)) return; seen.add(v);
+      if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) walk(v[i], path + '[' + i + ']', d + 1); return; }
+      if (v instanceof Map) { for (const [k, x] of v) walk(x, path + '.' + k, d + 1); return; }
+      if (v instanceof Set) { for (const x of v) walk(x, path, d + 1); return; }
+      for (const k of Object.keys(v)) walk(v[k], path + '.' + k, d + 1);
+    })(g, 'world', 0);
   }
   /** Rebuild every planet on scratch copies. Nothing here touches the running game. Returns the scratch planets. */
   function scratch(g) {
@@ -264,13 +287,15 @@
     return `<b>${esc(pv.planet)}</b>, ${yearText(pv.year, pv.geo)}<br>${pv.species} plants, ${pv.fungi} fungi, ${pv.animals} animals · ${pv.peoples} ${pv.peoples === 1 ? 'people' : 'peoples'}, ${pv.towns} towns${pv.wars ? ', ' + pv.wars + ' at war' : ''}<br>` +
       `<small>${pv.planets} claimed ${pv.planets === 1 ? 'planet' : 'planets'}${pv.size ? ' · ' + fmtBytes(pv.size) : ''}${pv.when ? ' · saved ' + ago(pv.when) : ''}${pv.from < SAVE_VERSION ? ' · will be upgraded from version ' + pv.from : ''}</small>`;
   }
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /* build 108 (independent audit, F-01): the one escaping helper for text that came from a save. Quoted attributes and the
+     apostrophe included, so it is safe in a template's attribute as well as its text. ui.js and places.js call Saves.esc. */
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = id => document.getElementById(id);
   const fileName = g => { const s = summary(g); return `spore2-${s.planet.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'world'}-year${Math.round(s.year)}.s2w`; };
 
   // ---------- the page side ----------
   const page = typeof document !== 'undefined';
-  const api = { freezeAsync, bindLive, SAVE_VERSION, FORMAT, MAX_FILE, toTree, fromTree, encode, decode, migrate, checkGame, open, openObject, summary, hash, fingerprint, reSnapshot, scratch, fmtBytes, MIGRATIONS, TEXT_HEAD };
+  const api = { esc, freezeAsync, bindLive, SAVE_VERSION, FORMAT, MAX_FILE, toTree, fromTree, encode, decode, migrate, checkGame, open, openObject, summary, hash, fingerprint, reSnapshot, scratch, fmtBytes, MIGRATIONS, TEXT_HEAD };
   if (typeof module !== 'undefined') module.exports = api;
   if (!page) return;
   window.Saves = api;
