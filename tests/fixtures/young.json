@@ -1,0 +1,36 @@
+{
+ "name": "young",
+ "made": "2026-11-26",
+ "recipe": {
+  "name": "young",
+  "seed": 1101,
+  "year": 6,
+  "step": 308,
+  "ok": true,
+  "note": "",
+  "extra": 0,
+  "towns": 0,
+  "realms": 0,
+  "wars": 0,
+  "animals": 7,
+  "species": 7,
+  "Tmean": 0,
+  "ice": 0.08,
+  "seconds": 8
+ },
+ "summary": {
+  "planet": "Ixlo",
+  "year": 7,
+  "step": 356,
+  "planets": 1,
+  "species": 7,
+  "fungi": 3,
+  "animals": 7,
+  "animalPop": 23607,
+  "peoples": 0,
+  "towns": 0,
+  "realms": 0,
+  "wars": 0
+ },
+ "hash": "3734f3b2bdfee164"
+}

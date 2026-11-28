@@ -1,0 +1,654 @@
+{
+ "build": 55,
+ "tier": "full",
+ "pages": true,
+ "when": "2026-11-26T17:28:11.504Z",
+ "green": true,
+ "tests": [
+  {
+   "kind": "model",
+   "name": "t_saves_model",
+   "passed": 7,
+   "failed": 0,
+   "ms": 283,
+   "ok": true,
+   "numbers": {},
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "t_determinism",
+   "passed": 6,
+   "failed": 0,
+   "ms": 182207,
+   "ok": true,
+   "numbers": {
+    "det.y1": "93fb29a58ab67a40",
+    "det.y10": "c57ce54282a405d6",
+    "det.y100": "88de20a5bd4a7ffe"
+   },
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "t_health",
+   "passed": 40,
+   "failed": 0,
+   "ms": 33062,
+   "ok": true,
+   "numbers": {
+    "frozen.counts": {
+     "species": 0,
+     "fungi": 0,
+     "animals": 0,
+     "towns": 0
+    },
+    "frozen.seconds": 2.9,
+    "hothouse.counts": {
+     "species": 14,
+     "fungi": 8,
+     "animals": 8,
+     "towns": 0
+    },
+    "hothouse.seconds": 3.5,
+    "living.counts": {
+     "species": 14,
+     "fungi": 10,
+     "animals": 10,
+     "towns": 0
+    },
+    "living.seconds": 3.2,
+    "mature.counts": {
+     "species": 14,
+     "fungi": 8,
+     "animals": 11,
+     "towns": 9
+    },
+    "mature.seconds": 3.4,
+    "seafaring.counts": {
+     "species": 8,
+     "fungi": 6,
+     "animals": 8,
+     "towns": 9
+    },
+    "seafaring.seconds": 5.4,
+    "settled.counts": {
+     "species": 10,
+     "fungi": 4,
+     "animals": 11,
+     "towns": 9
+    },
+    "settled.seconds": 4.6,
+    "wartorn.counts": {
+     "species": 14,
+     "fungi": 10,
+     "animals": 12,
+     "towns": 12
+    },
+    "wartorn.seconds": 4.9,
+    "young.counts": {
+     "species": 7,
+     "fungi": 3,
+     "animals": 8,
+     "towns": 0
+    },
+    "young.seconds": 5.1
+   },
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "t_climate",
+   "passed": 5,
+   "failed": 0,
+   "ms": 9496,
+   "ok": true,
+   "numbers": {
+    "earth.T": 15.78,
+    "earth.ice": 0.1,
+    "earth.gradient": 39.3,
+    "frozen.T": -26.9,
+    "hothouse.T": 26.2
+   },
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "t_icesea",
+   "passed": 14,
+   "failed": 0,
+   "ms": 104560,
+   "ok": true,
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "ref_planets",
+   "passed": 61,
+   "failed": 0,
+   "ms": 995509,
+   "ok": true,
+   "numbers": {
+    "R1": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R2": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R3": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R4": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R5": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R6": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R7": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R8": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R9": {
+     "ok": true,
+     "seeds": 3,
+     "seed7": {
+      "warming": 2.79,
+      "poleWarming": 4.37,
+      "iceChange": -0.037,
+      "seaChange": -2,
+      "rate": 0.047
+     },
+     "seed12": {
+      "warming": 4.24,
+      "poleWarming": 7.41,
+      "iceChange": -0.054,
+      "seaChange": -3,
+      "rate": 0.071
+     },
+     "seed42": {
+      "warming": 2.7,
+      "poleWarming": 3.52,
+      "iceChange": -0.023,
+      "seaChange": -1,
+      "rate": 0.045
+     }
+    },
+    "R10": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R11": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R12": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R13": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R14": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R15": {
+     "ok": true,
+     "seeds": 3,
+     "seed7": {
+      "thawAt": 100000,
+      "ladder": [
+       [
+        20000,
+        -19.7,
+        1
+       ],
+       [
+        50000,
+        -16.9,
+        0.96
+       ],
+       [
+        100000,
+        14.5,
+        0.11
+       ]
+      ]
+     },
+     "seed12": {
+      "thawAt": 200000,
+      "ladder": [
+       [
+        20000,
+        -19.3,
+        1
+       ],
+       [
+        50000,
+        -17,
+        1
+       ],
+       [
+        100000,
+        -15.3,
+        1
+       ],
+       [
+        200000,
+        17,
+        0.08
+       ]
+      ]
+     },
+     "seed42": {
+      "thawAt": 200000,
+      "ladder": [
+       [
+        20000,
+        -20.2,
+        1
+       ],
+       [
+        50000,
+        -17.9,
+        1
+       ],
+       [
+        100000,
+        3.4,
+        0.33
+       ],
+       [
+        200000,
+        17.9,
+        0.07
+       ]
+      ]
+     }
+    },
+    "R16": {
+     "ok": true,
+     "seeds": 3,
+     "seed7": {
+      "cooling": -9.13,
+      "years": 21,
+      "byYear": [
+       -5.27,
+       -9.12,
+       -9.13,
+       -8.06,
+       -6.84,
+       -5.68,
+       -4.65,
+       -3.83,
+       -3.19,
+       -2.65,
+       -2.19,
+       -1.82,
+       -1.53,
+       -1.3,
+       -1.12,
+       -0.98,
+       -0.86,
+       -0.75,
+       -0.65,
+       -0.57,
+       -0.51,
+       -0.45,
+       -0.41,
+       -0.37,
+       -0.34,
+       -0.31,
+       -0.28,
+       -0.26,
+       -0.24,
+       -0.22
+      ]
+     },
+     "seed12": {
+      "cooling": -8.97,
+      "years": 24,
+      "byYear": [
+       -5.32,
+       -8.81,
+       -8.97,
+       -8.29,
+       -7.38,
+       -6.5,
+       -5.71,
+       -5.01,
+       -4.4,
+       -3.85,
+       -3.37,
+       -2.96,
+       -2.61,
+       -2.3,
+       -2.04,
+       -1.8,
+       -1.6,
+       -1.41,
+       -1.24,
+       -1.07,
+       -0.93,
+       -0.8,
+       -0.69,
+       -0.58,
+       -0.49,
+       -0.41,
+       -0.33,
+       -0.27,
+       -0.21,
+       -0.17
+      ]
+     },
+     "seed42": {
+      "cooling": -9.1,
+      "years": 21,
+      "byYear": [
+       -5.41,
+       -9.1,
+       -8.96,
+       -7.85,
+       -6.58,
+       -5.47,
+       -4.53,
+       -3.8,
+       -3.2,
+       -2.7,
+       -2.29,
+       -1.96,
+       -1.69,
+       -1.47,
+       -1.29,
+       -1.13,
+       -0.98,
+       -0.86,
+       -0.72,
+       -0.61,
+       -0.51,
+       -0.43,
+       -0.37,
+       -0.31,
+       -0.26,
+       -0.22,
+       -0.19,
+       -0.16,
+       -0.14,
+       -0.12
+      ]
+     }
+    },
+    "R17": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R18": {
+     "ok": true,
+     "seeds": 3
+    },
+    "R19": {
+     "ok": true,
+     "seeds": 1
+    },
+    "R20": {
+     "ok": true,
+     "seeds": 1
+    },
+    "seconds": 995
+   },
+   "fails": []
+  },
+  {
+   "kind": "page",
+   "name": "v_smoke",
+   "passed": 1,
+   "failed": 0,
+   "ms": 7071,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_clock",
+   "passed": 10,
+   "failed": 0,
+   "ms": 55637,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_watch",
+   "passed": 2,
+   "failed": 0,
+   "ms": 26824,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_saves",
+   "passed": 30,
+   "failed": 0,
+   "ms": 44755,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_gate53",
+   "passed": 2,
+   "failed": 0,
+   "ms": 26312,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_edio",
+   "passed": 22,
+   "failed": 0,
+   "ms": 10425,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_editor",
+   "passed": 12,
+   "failed": 0,
+   "ms": 15021,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_frame3",
+   "passed": 25,
+   "failed": 0,
+   "ms": 17717,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_panel",
+   "passed": 13,
+   "failed": 0,
+   "ms": 64596,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_b47",
+   "passed": 11,
+   "failed": 0,
+   "ms": 15406,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_b48",
+   "passed": 10,
+   "failed": 0,
+   "ms": 19885,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_ground",
+   "passed": 7,
+   "failed": 0,
+   "ms": 13885,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_startload",
+   "passed": 1,
+   "failed": 0,
+   "ms": 7755,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_fixtures",
+   "passed": 24,
+   "failed": 0,
+   "ms": 17386,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_lab",
+   "passed": 6,
+   "failed": 0,
+   "ms": 19137,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_frame3 (desktop)",
+   "passed": 25,
+   "failed": 0,
+   "ms": 17988,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_saves (desktop)",
+   "passed": 30,
+   "failed": 0,
+   "ms": 45216,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_edio (desktop)",
+   "passed": 22,
+   "failed": 0,
+   "ms": 10783,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_lab (desktop)",
+   "passed": 6,
+   "failed": 0,
+   "ms": 19722,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "plant",
+   "name": "yearly mean temperature halved",
+   "ok": true,
+   "passed": 1,
+   "failed": 0,
+   "fails": [],
+   "caught": [
+    "t_climate: FAIL Earth-like world (seed 7, year 10): global mean temperature — expected 9 to 18 °C (Earth today about 14 °C), measured 7.0 °C",
+    "t_icesea: FAIL Returns close to where it began — 70.1% vs 66.4%",
+    "ref_planets: FAIL R1 Earth-like [physical]: global mean temperature — expected 12 to 16 °C, measured 7.1 °C (seed 7) — 0 of 1 seeds"
+   ]
+  },
+  {
+   "kind": "plant",
+   "name": "a restored planet forgets its waiting year work",
+   "ok": true,
+   "passed": 1,
+   "failed": 0,
+   "fails": [],
+   "caught": [
+    "t_determinism: FAIL 5 years → save → load → 5 years = 10 straight years — expected equal hashes, measured 6e2afbb2c7d3e4ea vs 65145e67d4d39510"
+   ]
+  },
+  {
+   "kind": "plant",
+   "name": "a lineage cover can pass 1",
+   "ok": true,
+   "passed": 1,
+   "failed": 0,
+   "fails": [],
+   "caught": [
+    "t_health: FAIL living: still healthy after 1 years — expected none, measured fungi Rotcap cover[1947] = 1.0230929851531982; fungi Rootweb cover[1947] ",
+    "t_icesea: FAIL Returns close to where it began — 70.1% vs 66.5%"
+   ]
+  },
+  {
+   "kind": "plant",
+   "name": "saves drop typed arrays",
+   "ok": true,
+   "passed": 1,
+   "failed": 0,
+   "fails": [],
+   "caught": [
+    "t_determinism: Node.js v22.23.5",
+    "t_health: FAIL living: reads back exactly — expected equal hashes, measured different"
+   ]
+  }
+ ]
+}

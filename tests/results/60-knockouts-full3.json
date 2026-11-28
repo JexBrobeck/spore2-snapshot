@@ -1,0 +1,1530 @@
+{
+ "build": 60,
+ "tier": "full",
+ "pages": false,
+ "when": "2026-11-27T02:12:10.635Z",
+ "green": false,
+ "tests": [
+  {
+   "kind": "model",
+   "name": "knockouts",
+   "passed": 34,
+   "failed": 12,
+   "ms": 1745179,
+   "ok": false,
+   "numbers": {
+    "K1": {
+     "id": "K1",
+     "name": "Producers (all plants)",
+     "fixture": "living",
+     "years": 30,
+     "seeds": 3,
+     "effects": [
+      {
+       "measure": "herbivores",
+       "level": "direct",
+       "expected": "herbivores collapse",
+       "direction": "down",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        37048,
+        37177,
+        37895
+       ],
+       "knockout": [
+        0,
+        0,
+        0
+       ],
+       "change": [
+        -37048,
+        -37177,
+        -37895
+       ],
+       "pct": [
+        -100,
+        -100,
+        -100
+       ],
+       "mean": [
+        37373.333333333336,
+        0
+       ],
+       "median": [
+        37177,
+        0
+       ],
+       "spread": [
+        -37895,
+        -37048
+       ]
+      },
+      {
+       "measure": "predators",
+       "level": "intermediate",
+       "expected": "then predators",
+       "direction": "down",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        4424,
+        4442,
+        4502
+       ],
+       "knockout": [
+        0,
+        0,
+        0
+       ],
+       "change": [
+        -4424,
+        -4442,
+        -4502
+       ],
+       "pct": [
+        -100,
+        -100,
+        -100
+       ],
+       "mean": [
+        4456,
+        0
+       ],
+       "median": [
+        4442,
+        0
+       ],
+       "spread": [
+        -4502,
+        -4424
+       ]
+      },
+      {
+       "measure": "rotFungi",
+       "level": "long-term",
+       "expected": "fungi that feed on dead matter decline",
+       "direction": "down",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        0.08214954462882085,
+        0.08122372971298392,
+        0.08208247462754638
+       ],
+       "knockout": [
+        0,
+        0,
+        0
+       ],
+       "change": [
+        -0.08214954462882085,
+        -0.08122372971298392,
+        -0.08208247462754638
+       ],
+       "pct": [
+        -100,
+        -100,
+        -100
+       ],
+       "mean": [
+        0.08181858298978371,
+        0
+       ],
+       "median": [
+        0.08208247462754638,
+        0
+       ],
+       "spread": [
+        -0.08214954462882085,
+        -0.08122372971298392
+       ]
+      }
+     ]
+    },
+    "K2": {
+     "id": "K2",
+     "name": "Predators",
+     "fixture": "living",
+     "years": 40,
+     "seeds": 3,
+     "effects": [
+      {
+       "measure": "herbivores",
+       "level": "direct",
+       "expected": "herbivores rise",
+       "direction": "up",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        38524,
+        38052,
+        37199
+       ],
+       "knockout": [
+        39362,
+        39052,
+        38937
+       ],
+       "change": [
+        838,
+        1000,
+        1738
+       ],
+       "pct": [
+        2.175267365797944,
+        2.6279827604330914,
+        4.672168606682975
+       ],
+       "mean": [
+        37925,
+        39117
+       ],
+       "median": [
+        38052,
+        39052
+       ],
+       "spread": [
+        838,
+        1738
+       ]
+      },
+      {
+       "measure": "plantCover",
+       "level": "intermediate",
+       "expected": "then overgraze: plant cover falls",
+       "direction": "down",
+       "hits": 2,
+       "flat": 0,
+       "baseline": [
+        0.45402480186090305,
+        0.435525885561731,
+        0.4573756750854488
+       ],
+       "knockout": [
+        0.4386656061389829,
+        0.44025824485001863,
+        0.4354175616981385
+       ],
+       "change": [
+        -0.015359195721920127,
+        0.004732359288287635,
+        -0.021958113387310296
+       ],
+       "pct": [
+        -3.382897951602572,
+        1.0865850791357556,
+        -4.800892260658155
+       ],
+       "mean": [
+        0.4489754541693609,
+        0.4381138042290467
+       ],
+       "median": [
+        0.45402480186090305,
+        0.4386656061389829
+       ],
+       "spread": [
+        -0.021958113387310296,
+        0.004732359288287635
+       ]
+      }
+     ]
+    },
+    "K3": {
+     "id": "K3",
+     "name": "Fungi",
+     "fixture": "living",
+     "years": 40,
+     "seeds": 3,
+     "effects": [
+      {
+       "measure": "landNpp",
+       "level": "direct",
+       "expected": "plant growth lower where mycorrhizal fungi lived",
+       "direction": "down",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        0.31013491349791955,
+        0.3088881661631898,
+        0.31258662296465684
+       ],
+       "knockout": [
+        0.2928359078704892,
+        0.2914583860721717,
+        0.28747900095723566
+       ],
+       "change": [
+        -0.017299005627430364,
+        -0.017429780091018088,
+        -0.02510762200742117
+       ],
+       "pct": [
+        -5.577896868275816,
+        -5.642747764512836,
+        -8.032212565366244
+       ],
+       "mean": [
+        0.31053656754192205,
+        0.29059109829996554
+       ],
+       "median": [
+        0.31013491349791955,
+        0.2914583860721717
+       ],
+       "spread": [
+        -0.02510762200742117,
+        -0.017299005627430364
+       ]
+      },
+      {
+       "measure": "biomass",
+       "level": "intermediate",
+       "expected": "dead matter builds up (measured as standing plant mass: the model keeps no separate dead-matter pool)",
+       "direction": "up",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        4.874707842357161,
+        4.836662357142541,
+        4.890367315348479
+       ],
+       "knockout": [
+        5.060431937584324,
+        5.016065878140524,
+        4.8975624236074
+       ],
+       "change": [
+        0.1857240952271635,
+        0.17940352099798318,
+        0.007195108258920335
+       ],
+       "pct": [
+        3.8099533599403728,
+        3.709242195355006,
+        0.14712817657557944
+       ],
+       "mean": [
+        4.867245838282726,
+        4.99135341311075
+       ],
+       "median": [
+        4.874707842357161,
+        5.016065878140524
+       ],
+       "spread": [
+        0.007195108258920335,
+        0.1857240952271635
+       ]
+      }
+     ]
+    },
+    "K4": {
+     "id": "K4",
+     "name": "Disease",
+     "fixture": "wartorn",
+     "years": 80,
+     "seeds": 3,
+     "effects": [
+      {
+       "measure": "townSize",
+       "level": "direct",
+       "expected": "larger towns",
+       "direction": "up",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        5672,
+        5654,
+        5659
+       ],
+       "knockout": [
+        5676,
+        5670,
+        5727
+       ],
+       "change": [
+        4,
+        16,
+        68
+       ],
+       "pct": [
+        0.07052186177715092,
+        0.2829854969932791,
+        1.2016257289273724
+       ],
+       "mean": [
+        5661.666666666667,
+        5691
+       ],
+       "median": [
+        5659,
+        5676
+       ],
+       "spread": [
+        4,
+        68
+       ]
+      },
+      {
+       "measure": "sickDeaths",
+       "level": "direct",
+       "expected": "no deaths from sickness",
+       "direction": "to zero",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        11.206337467383117,
+        40.91435144688878,
+        1.451229089030037
+       ],
+       "knockout": [
+        0,
+        0,
+        0
+       ],
+       "change": [
+        -11.206337467383117,
+        -40.91435144688878,
+        -1.451229089030037
+       ],
+       "pct": [
+        -100,
+        -100,
+        -100
+       ],
+       "mean": [
+        17.857306001100643,
+        0
+       ],
+       "median": [
+        11.206337467383117,
+        0
+       ],
+       "spread": [
+        -40.91435144688878,
+        -1.451229089030037
+       ]
+      },
+      {
+       "measure": "healing",
+       "level": "long-term",
+       "expected": "healing skills learned later or never",
+       "direction": "down",
+       "hits": 0,
+       "flat": 3,
+       "baseline": [
+        0,
+        0,
+        0
+       ],
+       "knockout": [
+        0,
+        0,
+        0
+       ],
+       "change": [
+        0,
+        0,
+        0
+       ],
+       "pct": [
+        null,
+        null,
+        null
+       ],
+       "mean": [
+        0,
+        0
+       ],
+       "median": [
+        0,
+        0
+       ],
+       "spread": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    "K5": {
+     "id": "K5",
+     "name": "War (campaigns and sea fights)",
+     "fixture": "wartorn",
+     "years": 60,
+     "seeds": 3,
+     "effects": [
+      {
+       "measure": "taken",
+       "level": "direct",
+       "expected": "fewer towns conquered or sacked",
+       "direction": "down",
+       "hits": 0,
+       "flat": 3,
+       "baseline": [
+        0,
+        0,
+        0
+       ],
+       "knockout": [
+        0,
+        0,
+        0
+       ],
+       "change": [
+        0,
+        0,
+        0
+       ],
+       "pct": [
+        null,
+        null,
+        null
+       ],
+       "mean": [
+        0,
+        0
+       ],
+       "median": [
+        0,
+        0
+       ],
+       "spread": [
+        0,
+        0
+       ]
+      },
+      {
+       "measure": "realmTowns",
+       "level": "intermediate",
+       "expected": "realms larger",
+       "direction": "up",
+       "hits": 2,
+       "flat": 0,
+       "baseline": [
+        1.1666666666666667,
+        1.4,
+        1.2
+       ],
+       "knockout": [
+        1.2,
+        1.2,
+        1.3333333333333333
+       ],
+       "change": [
+        0.033333333333333215,
+        -0.19999999999999996,
+        0.1333333333333333
+       ],
+       "pct": [
+        2.857142857142847,
+        -14.285714285714285,
+        11.111111111111109
+       ],
+       "mean": [
+        1.2555555555555555,
+        1.2444444444444445
+       ],
+       "median": [
+        1.2,
+        1.2
+       ],
+       "spread": [
+        -0.19999999999999996,
+        0.1333333333333333
+       ]
+      },
+      {
+       "measure": "walls",
+       "level": "long-term",
+       "expected": "fewer walls",
+       "direction": "down",
+       "hits": 1,
+       "flat": 2,
+       "baseline": [
+        3,
+        5,
+        3
+       ],
+       "knockout": [
+        3,
+        3,
+        3
+       ],
+       "change": [
+        0,
+        -2,
+        0
+       ],
+       "pct": [
+        0,
+        -40,
+        0
+       ],
+       "mean": [
+        3.6666666666666665,
+        3
+       ],
+       "median": [
+        3,
+        3
+       ],
+       "spread": [
+        -2,
+        0
+       ]
+      }
+     ]
+    },
+    "K6": {
+     "id": "K6",
+     "name": "Trade routes",
+     "fixture": "wartorn",
+     "years": 80,
+     "seeds": 3,
+     "effects": [
+      {
+       "measure": "trades",
+       "level": "direct",
+       "expected": "less trade",
+       "direction": "down",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        2268,
+        2264,
+        2266
+       ],
+       "knockout": [
+        1768,
+        1768,
+        1768
+       ],
+       "change": [
+        -500,
+        -496,
+        -498
+       ],
+       "pct": [
+        -22.045855379188712,
+        -21.908127208480565,
+        -21.977052074139454
+       ],
+       "mean": [
+        2266,
+        1768
+       ],
+       "median": [
+        2266,
+        1768
+       ],
+       "spread": [
+        -500,
+        -496
+       ]
+      },
+      {
+       "measure": "goods",
+       "level": "direct",
+       "expected": "lower wealth (goods in town stores)",
+       "direction": "down",
+       "hits": 2,
+       "flat": 0,
+       "baseline": [
+        767.7514072421816,
+        772.6406811988627,
+        772.9082334645966
+       ],
+       "knockout": [
+        773.6334673422767,
+        771.0752536182761,
+        767.145336383548
+       ],
+       "change": [
+        5.882060100095146,
+        -1.5654275805866291,
+        -5.76289708104855
+       ],
+       "pct": [
+        0.7661412332963257,
+        -0.2026074498378268,
+        -0.7456120702992255
+       ],
+       "mean": [
+        771.1001073018803,
+        770.6180191147004
+       ],
+       "median": [
+        772.6406811988627,
+        771.0752536182761
+       ],
+       "spread": [
+        -5.76289708104855,
+        5.882060100095146
+       ]
+      },
+      {
+       "measure": "skills",
+       "level": "intermediate",
+       "expected": "slower spread of skills",
+       "direction": "down",
+       "hits": 0,
+       "flat": 3,
+       "baseline": [
+        18,
+        18,
+        18
+       ],
+       "knockout": [
+        18,
+        18,
+        18
+       ],
+       "change": [
+        0,
+        0,
+        0
+       ],
+       "pct": [
+        0,
+        0,
+        0
+       ],
+       "mean": [
+        18,
+        18
+       ],
+       "median": [
+        18,
+        18
+       ],
+       "spread": [
+        0,
+        0
+       ]
+      },
+      {
+       "measure": "wonders",
+       "level": "long-term",
+       "expected": "fewer wonders",
+       "direction": "down",
+       "hits": 0,
+       "flat": 3,
+       "baseline": [
+        0,
+        0,
+        0
+       ],
+       "knockout": [
+        0,
+        0,
+        0
+       ],
+       "change": [
+        0,
+        0,
+        0
+       ],
+       "pct": [
+        null,
+        null,
+        null
+       ],
+       "mean": [
+        0,
+        0
+       ],
+       "median": [
+        0,
+        0
+       ],
+       "spread": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    "K7": {
+     "id": "K7",
+     "name": "Persons (named people)",
+     "fixture": "settled",
+     "years": 80,
+     "seeds": 3,
+     "effects": [
+      {
+       "measure": "bornNew",
+       "level": "direct",
+       "expected": "no new rulers and heirs are born",
+       "direction": "to zero",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        10,
+        10,
+        9
+       ],
+       "knockout": [
+        0,
+        0,
+        0
+       ],
+       "change": [
+        -10,
+        -10,
+        -9
+       ],
+       "pct": [
+        -100,
+        -100,
+        -100
+       ],
+       "mean": [
+        9.666666666666666,
+        0
+       ],
+       "median": [
+        10,
+        0
+       ],
+       "spread": [
+        -10,
+        -9
+       ]
+      },
+      {
+       "measure": "wonders",
+       "level": "long-term",
+       "expected": "wonders need a ruler, so none start",
+       "direction": "down",
+       "hits": 0,
+       "flat": 3,
+       "baseline": [
+        0,
+        0,
+        0
+       ],
+       "knockout": [
+        0,
+        0,
+        0
+       ],
+       "change": [
+        0,
+        0,
+        0
+       ],
+       "pct": [
+        null,
+        null,
+        null
+       ],
+       "mean": [
+        0,
+        0
+       ],
+       "median": [
+        0,
+        0
+       ],
+       "spread": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    "K8": {
+     "id": "K8",
+     "name": "Language and talk",
+     "fixture": "settled",
+     "years": 80,
+     "seeds": 3,
+     "effects": [
+      {
+       "measure": "skills",
+       "level": "intermediate",
+       "expected": "skills spread more slowly",
+       "direction": "down",
+       "hits": 1,
+       "flat": 2,
+       "baseline": [
+        9,
+        9,
+        11
+       ],
+       "knockout": [
+        9,
+        9,
+        9
+       ],
+       "change": [
+        0,
+        0,
+        -2
+       ],
+       "pct": [
+        0,
+        0,
+        -18.181818181818183
+       ],
+       "mean": [
+        9.666666666666666,
+        9
+       ],
+       "median": [
+        9,
+        9
+       ],
+       "spread": [
+        -2,
+        0
+       ]
+      }
+     ]
+    },
+    "K9": {
+     "id": "K9",
+     "name": "Tools",
+     "fixture": "settled",
+     "years": 80,
+     "seeds": 3,
+     "effects": [
+      {
+       "measure": "works",
+       "level": "direct",
+       "expected": "slower work, smaller works",
+       "direction": "down",
+       "hits": 0,
+       "flat": 3,
+       "baseline": [
+        0,
+        0,
+        0
+       ],
+       "knockout": [
+        0,
+        0,
+        0
+       ],
+       "change": [
+        0,
+        0,
+        0
+       ],
+       "pct": [
+        null,
+        null,
+        null
+       ],
+       "mean": [
+        0,
+        0
+       ],
+       "median": [
+        0,
+        0
+       ],
+       "spread": [
+        0,
+        0
+       ]
+      },
+      {
+       "measure": "wonders",
+       "level": "long-term",
+       "expected": "fewer wonders",
+       "direction": "down",
+       "hits": 0,
+       "flat": 3,
+       "baseline": [
+        0,
+        0,
+        0
+       ],
+       "knockout": [
+        0,
+        0,
+        0
+       ],
+       "change": [
+        0,
+        0,
+        0
+       ],
+       "pct": [
+        null,
+        null,
+        null
+       ],
+       "mean": [
+        0,
+        0
+       ],
+       "median": [
+        0,
+        0
+       ],
+       "spread": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    "K10": {
+     "id": "K10",
+     "name": "Boats",
+     "fixture": "seafaring",
+     "years": 80,
+     "seeds": 3,
+     "effects": [
+      {
+       "measure": "seaRoutes",
+       "level": "direct",
+       "expected": "no sea trade or fleets",
+       "direction": "to zero",
+       "hits": 0,
+       "flat": 2,
+       "baseline": [
+        0,
+        0,
+        "0[object Object]"
+       ],
+       "knockout": [
+        0,
+        0,
+        0
+       ],
+       "change": [
+        0,
+        0,
+        null
+       ],
+       "pct": [
+        null,
+        null,
+        null
+       ],
+       "mean": [
+        null,
+        0
+       ],
+       "median": [
+        0,
+        0
+       ],
+       "spread": [
+        null,
+        null
+       ]
+      },
+      {
+       "measure": "towns",
+       "level": "long-term",
+       "expected": "coastal peoples spread less",
+       "direction": "down",
+       "hits": 2,
+       "flat": 1,
+       "baseline": [
+        9,
+        10,
+        10
+       ],
+       "knockout": [
+        9,
+        9,
+        9
+       ],
+       "change": [
+        0,
+        -1,
+        -1
+       ],
+       "pct": [
+        0,
+        -10,
+        -10
+       ],
+       "mean": [
+        9.666666666666666,
+        9
+       ],
+       "median": [
+        10,
+        9
+       ],
+       "spread": [
+        -1,
+        0
+       ]
+      }
+     ]
+    },
+    "K11": {
+     "id": "K11",
+     "name": "The Moon",
+     "fixture": "living",
+     "years": 30,
+     "seeds": 3,
+     "effects": [
+      {
+       "measure": "tide",
+       "level": "direct",
+       "expected": "smaller tides",
+       "direction": "down",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        2.449616673346676,
+        2.449616673346676,
+        2.449616673346676
+       ],
+       "knockout": [
+        0.7717970340681342,
+        0.7717970340681342,
+        0.7717970340681342
+       ],
+       "change": [
+        -1.6778196392785418,
+        -1.6778196392785418,
+        -1.6778196392785418
+       ],
+       "pct": [
+        -68.49315068493136,
+        -68.49315068493136,
+        -68.49315068493136
+       ],
+       "mean": [
+        2.449616673346676,
+        0.771797034068134
+       ],
+       "median": [
+        2.449616673346676,
+        0.7717970340681342
+       ],
+       "spread": [
+        -1.6778196392785418,
+        -1.6778196392785418
+       ]
+      },
+      {
+       "measure": "seaNpp",
+       "level": "intermediate",
+       "expected": "tide-pool and shore life reduced",
+       "direction": "down",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        0.09535978821857828,
+        0.09535701029338332,
+        0.09535797334937712
+       ],
+       "knockout": [
+        0.08998751405226474,
+        0.09000743499700839,
+        0.08998125107236114
+       ],
+       "change": [
+        -0.005372274166313543,
+        -0.005349575296374934,
+        -0.00537672227701598
+       ],
+       "pct": [
+        -5.633689280013417,
+        -5.610049308295199,
+        -5.638461146103102
+       ],
+       "mean": [
+        0.0953582572871129,
+        0.08999206670721142
+       ],
+       "median": [
+        0.09535797334937712,
+        0.08998751405226474
+       ],
+       "spread": [
+        -0.00537672227701598,
+        -0.005349575296374934
+       ]
+      }
+     ]
+    },
+    "K12": {
+     "id": "K12",
+     "name": "Climate change (burned carbon)",
+     "fixture": "mature",
+     "years": 80,
+     "seeds": 3,
+     "effects": [
+      {
+       "measure": "co2",
+       "level": "direct",
+       "expected": "no rise in CO2 from burned carbon",
+       "direction": "down",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        321.98524704363217,
+        321.98524704363217,
+        321.98524704363217
+       ],
+       "knockout": [
+        280,
+        280,
+        280
+       ],
+       "change": [
+        -41.98524704363217,
+        -41.98524704363217,
+        -41.98524704363217
+       ],
+       "pct": [
+        -13.0394940231354,
+        -13.0394940231354,
+        -13.0394940231354
+       ],
+       "mean": [
+        321.98524704363217,
+        280
+       ],
+       "median": [
+        321.98524704363217,
+        280
+       ],
+       "spread": [
+        -41.98524704363217,
+        -41.98524704363217
+       ]
+      },
+      {
+       "measure": "T",
+       "level": "intermediate",
+       "expected": "no warming",
+       "direction": "down",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        12.631733168175932,
+        12.624088575093227,
+        12.635334599730333
+       ],
+       "knockout": [
+        11.957740379443333,
+        11.997423294807364,
+        11.973309881845314
+       ],
+       "change": [
+        -0.6739927887325994,
+        -0.626665280285863,
+        -0.6620247178850196
+       ],
+       "pct": [
+        -5.335711099650519,
+        -4.9640437530060275,
+        -5.239471204024535
+       ],
+       "mean": [
+        12.630385447666498,
+        11.976157852032003
+       ],
+       "median": [
+        12.631733168175932,
+        11.973309881845314
+       ],
+       "spread": [
+        -0.6739927887325994,
+        -0.626665280285863
+       ]
+      },
+      {
+       "measure": "sea",
+       "level": "long-term",
+       "expected": "ice and sea level steady",
+       "direction": "down",
+       "hits": 3,
+       "flat": 0,
+       "baseline": [
+        24,
+        24,
+        24
+       ],
+       "knockout": [
+        20,
+        20,
+        20
+       ],
+       "change": [
+        -4,
+        -4,
+        -4
+       ],
+       "pct": [
+        -16.666666666666668,
+        -16.666666666666668,
+        -16.666666666666668
+       ],
+       "mean": [
+        24,
+        20
+       ],
+       "median": [
+        24,
+        20
+       ],
+       "spread": [
+        -4,
+        -4
+       ]
+      }
+     ]
+    },
+    "K13": [
+     {
+      "fresh": 4,
+      "lineages0": 34,
+      "lineages": 35,
+      "mind0": 1.575310897861178,
+      "mind": 1.4168277975373633,
+      "extinct": 30
+     },
+     {
+      "fresh": 4,
+      "lineages0": 34,
+      "lineages": 35,
+      "mind0": 1.575310897861178,
+      "mind": 1.5529659851063748,
+      "extinct": 25
+     },
+     {
+      "fresh": 5,
+      "lineages0": 34,
+      "lineages": 36,
+      "mind0": 1.575310897861178,
+      "mind": 1.575310897861178,
+      "extinct": 24
+     }
+    ],
+    "chains": [
+     {
+      "drought": {
+       "base": {
+        "rain": 706.6543360066265,
+        "plants": 0.5040900406468412,
+        "herbivores": 27626,
+        "hunger": 3.137182318852503,
+        "towns": 3461,
+        "r0": 148
+       },
+       "dry": {
+        "rain": 511.9670473831866,
+        "plants": 0.3876913520119485,
+        "herbivores": 25491,
+        "hunger": 28.29400585757251,
+        "towns": 3724,
+        "r0": 148
+       }
+      },
+      "plague": {
+       "trade": {
+        "routes": 2,
+        "reached": 1,
+        "dead": 10.355980020803841,
+        "towns": 9
+       },
+       "none": {
+        "routes": 0,
+        "reached": 1,
+        "dead": 10.355980020803841,
+        "towns": 9
+       }
+      },
+      "industry": {
+       "burning": {
+        "burned": 197.79716385000003,
+        "co2": 321.98524704363217,
+        "T": 12.6526469140116,
+        "ice": 0.12698572832667362,
+        "sea": 24,
+        "townsDry": 9,
+        "coast0": 9
+       },
+       "none": {
+        "burned": 197.79716385000003,
+        "co2": 280,
+        "T": 11.949764942467125,
+        "ice": 0.136694693263547,
+        "sea": 20,
+        "townsDry": 9,
+        "coast0": 9
+       }
+      },
+      "person": {
+       "with": {
+        "persons": 13,
+        "wonders": 0,
+        "spent": 0,
+        "army": 0
+       },
+       "without": {
+        "persons": 0,
+        "wonders": 0,
+        "spent": 0,
+        "army": 0
+       }
+      }
+     },
+     {
+      "drought": {
+       "base": {
+        "rain": 706.1296359427336,
+        "plants": 0.5062948797200875,
+        "herbivores": 27148,
+        "hunger": 2.472882693686557,
+        "towns": 3722,
+        "r0": 148
+       },
+       "dry": {
+        "rain": 512.3475999076986,
+        "plants": 0.39150216883328043,
+        "herbivores": 25432,
+        "hunger": 22.040569860704228,
+        "towns": 3877,
+        "r0": 148
+       }
+      },
+      "plague": {
+       "trade": {
+        "routes": 3,
+        "reached": 1,
+        "dead": 10.368373701027943,
+        "towns": 9
+       },
+       "none": {
+        "routes": 0,
+        "reached": 1,
+        "dead": 10.368373701027943,
+        "towns": 9
+       }
+      },
+      "industry": {
+       "burning": {
+        "burned": 197.79716385000003,
+        "co2": 321.98524704363217,
+        "T": 12.660521169989154,
+        "ice": 0.1271904674948882,
+        "sea": 24,
+        "townsDry": 9,
+        "coast0": 9
+       },
+       "none": {
+        "burned": 197.79716385000003,
+        "co2": 280,
+        "T": 12.008600085619562,
+        "ice": 0.13558458038308321,
+        "sea": 20,
+        "townsDry": 9,
+        "coast0": 9
+       }
+      },
+      "person": {
+       "with": {
+        "persons": 11,
+        "wonders": 0,
+        "spent": "0[object Object]",
+        "army": 0
+       },
+       "without": {
+        "persons": 0,
+        "wonders": 0,
+        "spent": "0[object Object][object Object]",
+        "army": 0
+       }
+      }
+     },
+     {
+      "drought": {
+       "base": {
+        "rain": 705.0936163091628,
+        "plants": 0.5034925058192962,
+        "herbivores": 27131,
+        "hunger": 1.8519050978615976,
+        "towns": 3759,
+        "r0": 148
+       },
+       "dry": {
+        "rain": 511.624962512302,
+        "plants": 0.38789836677732825,
+        "herbivores": 25293,
+        "hunger": 19.467642242610317,
+        "towns": 3874,
+        "r0": 148
+       }
+      },
+      "plague": {
+       "trade": {
+        "routes": 4,
+        "reached": 1,
+        "dead": 10.37031068833716,
+        "towns": 9
+       },
+       "none": {
+        "routes": 0,
+        "reached": 1,
+        "dead": 10.37031068833716,
+        "towns": 9
+       }
+      },
+      "industry": {
+       "burning": {
+        "burned": 197.79716385000003,
+        "co2": 321.98524704363217,
+        "T": 12.733021869565887,
+        "ice": 0.12626913789469763,
+        "sea": 28,
+        "townsDry": 9,
+        "coast0": 9
+       },
+       "none": {
+        "burned": 197.79716385000003,
+        "co2": 280,
+        "T": 11.969668092852176,
+        "ice": 0.1362577537309456,
+        "sea": 20,
+        "townsDry": 9,
+        "coast0": 9
+       }
+      },
+      "person": {
+       "with": {
+        "persons": 10,
+        "wonders": 0,
+        "spent": 0,
+        "army": 0
+       },
+       "without": {
+        "persons": 0,
+        "wonders": 0,
+        "spent": "0[object Object]0",
+        "army": 0
+       }
+      }
+     }
+    ],
+    "seconds": 1745
+   },
+   "fails": [
+    "FAIL K4 Disease off (wartorn, 80 y) — long-term: healing skills learned later or never — expected down in at least 2 of 3 seeds, measured baseline 0 → 0 (+0); median 0 → 0; change per seed 0, 0, 0; 0 of 3 seeds, 3 with no difference at all",
+    "FAIL K5 War (campaigns and sea fights) off (wartorn, 60 y) — direct: fewer towns conquered or sacked — expected down in at least 2 of 3 seeds, measured baseline 0 → 0 (+0); median 0 → 0; change per seed 0, 0, 0; 0 of 3 seeds, 3 with no difference at all",
+    "FAIL K5 War (campaigns and sea fights) off (wartorn, 60 y) — long-term: fewer walls — expected down in at least 2 of 3 seeds, measured baseline 3.67 → 3 (-0.667, -18%); median 3 → 3; change per seed 0, -2, 0; 1 of 3 seeds, 2 with no difference at all",
+    "FAIL K6 Trade routes off (wartorn, 80 y) — intermediate: slower spread of skills — expected down in at least 2 of 3 seeds, measured baseline 18 → 18 (+0, +0%); median 18 → 18; change per seed 0, 0, 0; 0 of 3 seeds, 3 with no difference at all",
+    "FAIL K6 Trade routes off (wartorn, 80 y) — long-term: fewer wonders — expected down in at least 2 of 3 seeds, measured baseline 0 → 0 (+0); median 0 → 0; change per seed 0, 0, 0; 0 of 3 seeds, 3 with no difference at all",
+    "FAIL K7 Persons (named people) off (settled, 80 y) — long-term: wonders need a ruler, so none start — expected down in at least 2 of 3 seeds, measured baseline 0 → 0 (+0); median 0 → 0; change per seed 0, 0, 0; 0 of 3 seeds, 3 with no difference at all",
+    "FAIL K8 Language and talk off (settled, 80 y) — intermediate: skills spread more slowly — expected down in at least 2 of 3 seeds, measured baseline 9.67 → 9 (-0.667, -7%); median 9 → 9; change per seed 0, 0, -2; 1 of 3 seeds, 2 with no difference at all",
+    "FAIL K9 Tools off (settled, 80 y) — direct: slower work, smaller works — expected down in at least 2 of 3 seeds, measured baseline 0 → 0 (+0); median 0 → 0; change per seed 0, 0, 0; 0 of 3 seeds, 3 with no difference at all"
+   ]
+  }
+ ]
+}

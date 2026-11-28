@@ -1,0 +1,55 @@
+// Build 61 (page): the cause ledger in the game, and the Next box.
+//  - Why? on a recorded event shows the causes written down when it happened, says so, and every number it shows is the ledger's own.
+//  - Why? on something nothing recorded (the climate) still works and says it is inferred from the yearly record.
+//  - A banner about a recorded event opens that event.
+//  - The Next box, opened, shows long advice in full: it scrolls instead of cutting the text off.
+const fs = require('fs'), path = require('path');
+module.exports = async (page, log) => {
+  const s = ms => new Promise(r => setTimeout(r, ms)); let pass = 0, fail = 0;
+  const check = (n, ok, exp, got) => { ok ? pass++ : fail++; log(`${ok ? 'PASS' : 'FAIL'} ${n} — expected ${exp}, measured ${got}`); };
+  await s(5000);
+  const fx = fs.existsSync(path.join(__dirname, 'fixtures', 'realms.s2w.txt')) ? 'realms' : 'wartorn';
+  const text = fs.readFileSync(path.join(__dirname, 'fixtures', fx + '.s2w.txt'), 'utf8');
+  await page.evaluate(async t => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); const o = await Saves.open(t); Saves.apply(o, 'ledger'); }, text);
+  await s(1500);
+  /* run a few years on the page so the ledger also fills from the sliced year */
+  await page.evaluate(() => { const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') === 'true') pl.click(); __runSteps(48 * 6); });
+  const info = await page.evaluate(() => ({ has: !!window.Ledger, n: (__planet.ledger && __planet.ledger.e.length) || 0, kinds: (__planet.ledger ? __planet.ledger.e : []).reduce((m, e) => ((m[e.k] = (m[e.k] || 0) + 1), m), {}) }));
+  check(`ledger loaded and holding entries (${fx} fixture)`, info.has && info.n > 0, 'entries', `${info.n} ${JSON.stringify(info.kinds)}`);
+  const r = await page.evaluate(() => {
+    const P = __planet, L = Ledger.entries(P), out = [];
+    const pick = ['sack', 'conquest', 'famine', 'war', 'founded', 'learned'].map(k => L.filter(e => e.k === k).pop()).filter(Boolean);
+    for (const e of pick) {
+      const ex = Story.explain(P, { type: 'event', id: e.id });
+      const evs = (ex.steps || []).flatMap(st => st.ev || []).filter(v => v.kind === 'led');
+      let bad = 0;
+      for (const v of evs) { const src = Ledger.get(P, v.entry), c = src && (src.c || []).find(c => c.f === v.f && c.w === v.label); if (!c || c.v !== v.v) bad++; }
+      out.push({ k: e.k, rec: !!ex.recorded, role: ex.steps && ex.steps[0] && ex.steps[0].role, n: evs.length, bad, title: ex.title });
+    }
+    return out;
+  });
+  check('Why? on recorded events reads the ledger', r.length > 0 && r.every(x => x.rec && x.role === 'Recorded cause'), 'recorded, first step "Recorded cause"', JSON.stringify(r.map(x => [x.k, x.rec, x.role])));
+  check('every number Why? shows from the ledger is the ledger\'s own', r.every(x => x.bad === 0), '0 mismatches', r.map(x => `${x.k}:${x.n - x.bad}/${x.n}`).join(' '));
+  const sheet = await page.evaluate(() => { const L = Ledger.entries(__planet), e = L.filter(x => x.c && x.c.length).pop(); Story.show({ type: 'event', id: e.id }); const ov = document.querySelector('.st-why'); const t = ov ? ov.textContent : ''; ov.hidden = true;
+    Story.show({ type: 'climate', what: 'T' }); const t2 = document.querySelector('.st-why').textContent; document.querySelector('.st-why').hidden = true; return { t, t2 }; });
+  check('the Why? sheet says when causes were written down', /written down when they happened/.test(sheet.t), 'footer names the ledger', sheet.t.slice(-110));
+  check('a Why? with no recorded cause says it is inferred', /Inferred from the planet's yearly record/.test(sheet.t2), 'footer says inferred', sheet.t2.slice(-120));
+  const b = await page.evaluate(() => { const L = Ledger.entries(__planet), e = L.filter(x => ['famine', 'sack', 'conquest', 'plague', 'abandoned'].includes(x.k) && x.y >= __planet.year - 3).pop();
+    if (!e) return null; const sub = Story.subjectForText(__planet, e.text); return { id: e.id, sub }; });
+  if (b) check('a banner about a recorded event opens that event', b.sub && b.sub.type === 'event' && b.sub.id === b.id, 'the same entry', JSON.stringify(b));
+  else log('INFO no recent famine, sack or conquest to test the banner with');
+  /* the Next box */
+  const adv = await page.evaluate(async () => {
+    const box = document.getElementById('advice'), tx = document.getElementById('advicetext');
+    tx.textContent = 'Plants are established but there are no animals. '.repeat(14);
+    box.classList.remove('open'); const closedH = box.clientHeight;
+    box.click(); await new Promise(r => setTimeout(r, 200));
+    const cs = getComputedStyle(box), h = box.clientHeight, sh = box.scrollHeight, oy = cs.overflowY, disp = cs.display; /* read now: the style object is live */
+    box.scrollTop = 40; const moved = box.scrollTop;
+    box.click();
+    return { closedH, h, sh, oy, disp, moved };
+  });
+  check('the Next box opens taller than it was closed', adv.h > adv.closedH, `> ${adv.closedH}px`, adv.h + 'px');
+  check('opened, the Next box scrolls when the text is longer than it', adv.oy === 'auto' && adv.disp === 'block' && (adv.sh <= adv.h || adv.moved > 0), 'overflow auto, scrolls', JSON.stringify(adv));
+  log(pass + ' passed, ' + fail + ' failed');
+};

@@ -1,0 +1,46 @@
+/* loop.js — build 60: part of the game page, moved out of index.html.
+   The main loop and the handles used by the frame, panels and tests.
+   Contract — Owns: tick(), stepAll() and the window.__ handles (window.__test gathers the ones only tests need).
+   Reads: everything above; Clock. Runs: every animation frame; the clock decides how many fixed steps happen.
+   The parts share one scope: they are classic scripts loaded in order by the page (see index.html, BOOT), so a name declared here is visible to the parts after it.
+   The order is load-bearing: game, render, closeview, places, ui, input, powers, view, loop. */
+'use strict';
+  // ---- main loop ----------------------------------------------------------
+  window.__legend = () => legendCard(); window.__realmColor = id => realmColor(id); window.__watchFight = id => watchFight(id); window.__draw = () => draw(); window.__cam = cam; window.__camGo = camGo; window.__ground = k => { groundK = k; setView('ground'); draw(); }; window.__camFly = (k, z, i) => camFly(k, z, i); window.__zoomStep = (f, px, py) => zoomStep(f, px, py); window.__planet = planet; window.__sys = () => ({ system, cur, sel, view, bank: energyBank, creative: creativeMode, owned: [...unlocked], glon, glat, orgId, patch, frame, probe: probeAt, layer, tool, townId }); window.__grant = n => { if (creativeMode || !(n > 0)) return false; energyBank += n; bankText(); return true; }; /* build 59: goal rewards, Normal mode only */ window.__openOrg = id => { orgId = id; orgOpened = performance.now(); orgTab = 'stats'; orgYear = -1; orgCard(true); }; /* build 58: open any lineage's card (ground taps, Why? links) */ // handles for automated tests
+  buildSliders(); legendCard(); readouts(); lineageList(); designerParts(); powersPanel(); draw();
+  let frame = 0, aTick = 0;
+  /** One step of every running planet (and each one's unwatched roamer). The clock (clock.js, build 52) decides how many a frame, by real time. */
+  function stepAll() {
+    /* build 81: the watched planet's steps may come in halves (its year's work, then its climate), so a frame need not carry both; a half step
+       returns false, the clock does not count it, and the other worlds, the roamers, the calendar and the energy wait for the whole step */
+    if (planet && planet._half) { planet.step(); const R = roamers.get(planet); if (R) R.step(6); return true; }
+    let half = false;
+    for (const b of system.bodies) if (b.claimed && b.planet) { b.planet.sliced = true; b.planet.splitSteps = b.planet === planet; if (b.planet.step() === false) { half = true; continue; } let R = roamers.get(b.planet); if (!R) roamers.set(b.planet, R = new CloseUp.Roamer(b.planet)); R.step(6); } /* and somewhere unwatched on each world, animals go on living, thinking and talking */
+    system.t += 1 / STEPS_PER_YEAR; if (!creativeMode) energyBank += income();
+    return half ? false : true;
+  }
+  window.__roamers = roamers; window.__runSteps = n => { for (let i = 0; i < n; ) if (stepAll() !== false) i++; }; /* whole steps (build 81: a half step is not one) */ window.__restart = o => restart(o);
+  /* build 60: the handles only tests and the Lab need, gathered in one place (the old names stay as aliases so saved test scripts keep working) */
+  window.__test = { runSteps: n => window.__runSteps(n), restart: o => restart(o), roamers, planet: () => planet, sys: () => window.__sys(), ground: k => window.__ground(k), camFly: (k, z, i) => camFly(k, z, i), zoomStep: (f, px, py) => zoomStep(f, px, py), openOrg: id => window.__openOrg(id), openTown: id => window.__openTown(id) };
+  function tick() {
+    if (window.Clock && (!playing || view === 'battle' || view === 'cells' || view === 'close' || window.__saveHold)) Clock.idle(); /* (build 57) the planet also waits while a save is being written */ /* the planet waits: nothing is owed for this time */
+    /* (build 53) pausing no longer finishes the year's waiting work early: that changed the future. Saves keep where the work stands (_jd). */
+    if (++aTick % 60 === 1 && !playing) { let a = ''; try { a = planet.advice(); } catch (e) {} if (a && $('advicetext').textContent !== a) $('advicetext').textContent = a; } /* the advice stays true while paused too (after a load, say) */
+    if (view === 'battle' && fight) { const now = performance.now(), dt = Math.min(0.1, (now - (fight.last || now)) / 1000) * (fastOn ? 6 : 2.5); fight.last = now; if (!fight.B.over) { for (let i = 0; i < 4; i++) Battle.step(fight.B, dt / 4); if (fight.B.over) battleDone(); } draw(); if (frame++ % 6 === 0) battleCard();
+    } else if (playing && view === 'cells' && cellStage) { // the cell stage runs at the pace of a drop of water; the planet waits
+      const now = performance.now(), dt = Math.min(0.1, (now - (cellStage.last || now)) / 1000) * (fastOn ? 4 : 1.5); cellStage.last = now; for (let i = 0; i < 4; i++) cellStage.step(dt / 4); draw(); if (frame++ % 6 === 0) cellsCard();
+    } else if (playing && view === 'close') { // close up, time runs at the pace of single lives: the planet's years wait
+      const now = performance.now(), dt = Math.min(0.1, (now - (patch.last || now)) / 1000) * (fastOn ? 4 : 1.5); patch.last = now; for (let i = 0; i < 4; i++) patch.step(dt / 4); if (!patch.fbC0) patch.feedBack(); else if (patch.t - patch.fbT0 >= 60) watchedNote(patch.feedBack(), false); draw(); if (frame++ % 6 === 0) patchCard();
+    } else if (playing) {
+      if (window.__saveHold) { if (window.Clock) Clock.idle(); } else if (window.Clock) Clock.frame(stepAll); else stepAll(); /* a save being written holds the planet still (build 57) */
+      draw();
+      if (frame % 12 === 0) for (const b of system.bodies) { const q = b.planet; if (!b.claimed || !q || !(q.p.geo > 0)) continue; // history moves faster than evolution: ease the clock down so it is not skipped in a single step
+        if (q.p.geo > 100 && !q.easedFarm && q.animals.some(a => a.skills.farming)) { q.easedFarm = true; q.p.geo = 100; if (q === planet) { geoBtn(); $('clockmsg').textContent = `A people on ${b.name} has begun farming. The clock is now 100 years a step so their history is not skipped. Change it back any time.`; } }
+        else if (!q.easedInd && q.animals.some(a => a.skills.industry)) { q.easedInd = true; q.p.geo = 0; if (q === planet) { geoBtn(); $('clockmsg').textContent = `A people on ${b.name} has industry and is burning fossil carbon. The clock is now one year a step so you can watch the air change.`; } } }
+      if (frame % 30 === 0 && !fingerBusy()) noticeFight();
+      if (frame % 45 === 0 && !fingerBusy()) { let a = ''; try { a = planet.advice(); } catch (e) {} if (a && $('advicetext').textContent !== a) $('advicetext').textContent = a; }
+      if (frame++ % 6 === 0 && !fingerBusy()) { readouts(); showProbe(); lineageList(); orgCard(); bankText(); peoples(); if (view === 'system' && frame % 30 === 1 && $('sysinfo')) $('sysinfo').innerHTML = sysCard(true); if (view === 'town' && frame % 60 === 1) townCard(); } // refresh the figures only: replacing buttons mid-tap would lose the tap
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);

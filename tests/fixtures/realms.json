@@ -1,0 +1,36 @@
+{
+ "name": "realms",
+ "made": "2026-11-26",
+ "recipe": {
+  "name": "realms",
+  "seed": 5151,
+  "year": 1541,
+  "step": 73988,
+  "ok": true,
+  "note": "seeded people: Gripper, Woolback · fixed 1,500 years",
+  "extra": 1500,
+  "towns": 17,
+  "realms": 8,
+  "wars": 4,
+  "animals": 12,
+  "species": 14,
+  "Tmean": 0,
+  "ice": 0.08,
+  "seconds": 913
+ },
+ "summary": {
+  "planet": "Ixlo",
+  "year": 1542,
+  "step": 74036,
+  "planets": 1,
+  "species": 14,
+  "fungi": 10,
+  "animals": 12,
+  "animalPop": 42810,
+  "peoples": 2,
+  "towns": 17,
+  "realms": 8,
+  "wars": 1
+ },
+ "hash": "4a4947045be1d5b3"
+}

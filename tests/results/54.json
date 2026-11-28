@@ -1,0 +1,165 @@
+{
+ "build": 54,
+ "tier": "quick",
+ "pages": true,
+ "when": "2026-11-26T12:42:11.767Z",
+ "green": true,
+ "tests": [
+  {
+   "kind": "model",
+   "name": "t_saves_model",
+   "passed": 7,
+   "failed": 0,
+   "ms": 186,
+   "ok": true,
+   "numbers": {},
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "t_determinism",
+   "passed": 5,
+   "failed": 0,
+   "ms": 30906,
+   "ok": true,
+   "numbers": {
+    "det.y1": "aa477f6dd85b08aa",
+    "det.y10": "80354963f3acc911"
+   },
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "t_health",
+   "passed": 15,
+   "failed": 0,
+   "ms": 2350,
+   "ok": true,
+   "numbers": {
+    "living.counts": {
+     "species": 14,
+     "fungi": 10,
+     "animals": 10,
+     "towns": 0
+    },
+    "living.seconds": 0.9,
+    "settled.counts": {
+     "species": 10,
+     "fungi": 4,
+     "animals": 9,
+     "towns": 4
+    },
+    "settled.seconds": 0.8,
+    "young.counts": {
+     "species": 7,
+     "fungi": 3,
+     "animals": 7,
+     "towns": 0
+    },
+    "young.seconds": 0.7
+   },
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "t_climate",
+   "passed": 5,
+   "failed": 0,
+   "ms": 4371,
+   "ok": true,
+   "numbers": {
+    "earth.T": 15.13,
+    "earth.ice": 0.109,
+    "earth.gradient": 40.9,
+    "frozen.T": -26.9,
+    "hothouse.T": 26.2
+   },
+   "fails": []
+  },
+  {
+   "kind": "page",
+   "name": "v_smoke",
+   "passed": 1,
+   "failed": 0,
+   "ms": 6758,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_saves",
+   "passed": 30,
+   "failed": 0,
+   "ms": 42408,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_watch",
+   "passed": 2,
+   "failed": 0,
+   "ms": 26169,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_frame3",
+   "passed": 25,
+   "failed": 0,
+   "ms": 17306,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "plant",
+   "name": "yearly mean temperature halved",
+   "ok": true,
+   "passed": 1,
+   "failed": 0,
+   "fails": [],
+   "caught": [
+    "t_climate: FAIL Earth-like world (seed 7, year 10): global mean temperature — expected 9 to 18 °C (Earth today about 14 °C), measured 7.0 °C"
+   ]
+  },
+  {
+   "kind": "plant",
+   "name": "a restored planet forgets its waiting year work",
+   "ok": true,
+   "passed": 1,
+   "failed": 0,
+   "fails": [],
+   "caught": [
+    "t_determinism: FAIL 5 years → save → load → 5 years = 10 straight years — expected equal hashes, measured 23ab785d638581cb vs 8729a37d879c1864"
+   ]
+  },
+  {
+   "kind": "plant",
+   "name": "a lineage cover can pass 1",
+   "ok": true,
+   "passed": 1,
+   "failed": 0,
+   "fails": [],
+   "caught": [
+    "t_health: FAIL living: still healthy after 1 years — expected none, measured fungi Rotcap cover[1955] = 1.1910253763198853; fungi Rootweb cover[2092] "
+   ]
+  },
+  {
+   "kind": "plant",
+   "name": "saves drop typed arrays",
+   "ok": true,
+   "passed": 1,
+   "failed": 0,
+   "fails": [],
+   "caught": [
+    "t_determinism: Node.js v22.23.5",
+    "t_health: FAIL living: reads back exactly — expected equal hashes, measured different"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,316 @@
+{
+ "build": 57,
+ "tier": "full",
+ "pages": true,
+ "when": "2026-11-26T22:53:24.754Z",
+ "green": true,
+ "tests": [
+  {
+   "kind": "model",
+   "name": "t_saves_model",
+   "passed": 7,
+   "failed": 0,
+   "ms": 204,
+   "ok": true,
+   "numbers": {},
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "t_determinism",
+   "passed": 6,
+   "failed": 0,
+   "ms": 177880,
+   "ok": true,
+   "numbers": {
+    "det.y1": "221d65a8843ca18e",
+    "det.y10": "3fcda7d065c0d8d6",
+    "det.y100": "7782684e4aa69d71"
+   },
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "t_health",
+   "passed": 40,
+   "failed": 0,
+   "ms": 33076,
+   "ok": true,
+   "numbers": {
+    "frozen.counts": {
+     "species": 0,
+     "fungi": 0,
+     "animals": 0,
+     "towns": 0
+    },
+    "frozen.seconds": 2.8,
+    "hothouse.counts": {
+     "species": 14,
+     "fungi": 7,
+     "animals": 8,
+     "towns": 0
+    },
+    "hothouse.seconds": 2.9,
+    "living.counts": {
+     "species": 14,
+     "fungi": 10,
+     "animals": 10,
+     "towns": 0
+    },
+    "living.seconds": 3.4,
+    "mature.counts": {
+     "species": 14,
+     "fungi": 9,
+     "animals": 11,
+     "towns": 9
+    },
+    "mature.seconds": 4.8,
+    "seafaring.counts": {
+     "species": 8,
+     "fungi": 6,
+     "animals": 8,
+     "towns": 9
+    },
+    "seafaring.seconds": 4.7,
+    "settled.counts": {
+     "species": 10,
+     "fungi": 5,
+     "animals": 9,
+     "towns": 9
+    },
+    "settled.seconds": 4.8,
+    "wartorn.counts": {
+     "species": 14,
+     "fungi": 10,
+     "animals": 11,
+     "towns": 12
+    },
+    "wartorn.seconds": 5,
+    "young.counts": {
+     "species": 7,
+     "fungi": 3,
+     "animals": 7,
+     "towns": 0
+    },
+    "young.seconds": 4.6
+   },
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "t_climate",
+   "passed": 5,
+   "failed": 0,
+   "ms": 8997,
+   "ok": true,
+   "numbers": {
+    "earth.T": 15.7,
+    "earth.ice": 0.103,
+    "earth.gradient": 40,
+    "frozen.T": -26.9,
+    "hothouse.T": 26.2
+   },
+   "fails": []
+  },
+  {
+   "kind": "page",
+   "name": "v_smoke",
+   "passed": 1,
+   "failed": 0,
+   "ms": 6697,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_clock",
+   "passed": 10,
+   "failed": 0,
+   "ms": 55595,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_watch",
+   "passed": 2,
+   "failed": 0,
+   "ms": 26505,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_saves",
+   "passed": 31,
+   "failed": 0,
+   "ms": 42823,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_gate53",
+   "passed": 2,
+   "failed": 0,
+   "ms": 23737,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_edio",
+   "passed": 22,
+   "failed": 0,
+   "ms": 10378,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_editor",
+   "passed": 12,
+   "failed": 0,
+   "ms": 14071,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_frame3",
+   "passed": 25,
+   "failed": 0,
+   "ms": 17578,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_panel",
+   "passed": 13,
+   "failed": 0,
+   "ms": 64434,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_b47",
+   "passed": 11,
+   "failed": 0,
+   "ms": 15067,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_b48",
+   "passed": 10,
+   "failed": 0,
+   "ms": 19051,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_ground",
+   "passed": 7,
+   "failed": 0,
+   "ms": 14063,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_startload",
+   "passed": 1,
+   "failed": 0,
+   "ms": 7537,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_minimap",
+   "passed": 2,
+   "failed": 0,
+   "ms": 11411,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_fixtures",
+   "passed": 24,
+   "failed": 0,
+   "ms": 17327,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_lab",
+   "passed": 6,
+   "failed": 0,
+   "ms": 19013,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_frame3 (desktop)",
+   "passed": 25,
+   "failed": 0,
+   "ms": 17917,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_saves (desktop)",
+   "passed": 31,
+   "failed": 0,
+   "ms": 44418,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_edio (desktop)",
+   "passed": 22,
+   "failed": 0,
+   "ms": 10743,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_lab (desktop)",
+   "passed": 6,
+   "failed": 0,
+   "ms": 19191,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  }
+ ]
+}

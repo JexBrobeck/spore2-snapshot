@@ -1,0 +1,36 @@
+{
+ "name": "seafaring",
+ "made": "2026-11-26",
+ "recipe": {
+  "name": "seafaring",
+  "seed": 5151,
+  "year": 45,
+  "step": 2180,
+  "ok": true,
+  "note": "seeded people: Gripper",
+  "extra": 4,
+  "towns": 4,
+  "realms": 0,
+  "wars": 0,
+  "animals": 8,
+  "species": 8,
+  "Tmean": 0,
+  "ice": 0.1,
+  "seconds": 12
+ },
+ "summary": {
+  "planet": "Ixlo",
+  "year": 46,
+  "step": 2228,
+  "planets": 1,
+  "species": 8,
+  "fungi": 6,
+  "animals": 8,
+  "animalPop": 32338,
+  "peoples": 1,
+  "towns": 4,
+  "realms": 0,
+  "wars": 0
+ },
+ "hash": "a6704a8cef01f1fc"
+}

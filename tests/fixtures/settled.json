@@ -1,0 +1,36 @@
+{
+ "name": "settled",
+ "made": "2026-11-26",
+ "recipe": {
+  "name": "settled",
+  "seed": 4242,
+  "year": 44,
+  "step": 2132,
+  "ok": true,
+  "note": "seeded people: Gripper",
+  "extra": 3,
+  "towns": 3,
+  "realms": 0,
+  "wars": 0,
+  "animals": 9,
+  "species": 10,
+  "Tmean": 0,
+  "ice": 0.18,
+  "seconds": 49
+ },
+ "summary": {
+  "planet": "Ixlo",
+  "year": 45,
+  "step": 2180,
+  "planets": 1,
+  "species": 10,
+  "fungi": 4,
+  "animals": 9,
+  "animalPop": 30847,
+  "peoples": 1,
+  "towns": 3,
+  "realms": 0,
+  "wars": 0
+ },
+ "hash": "b35d2399d43d9bce"
+}

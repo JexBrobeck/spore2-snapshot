@@ -1,0 +1,36 @@
+{
+ "name": "hothouse",
+ "made": "2026-11-26",
+ "recipe": {
+  "name": "hothouse",
+  "seed": 1108,
+  "year": 121,
+  "step": 5828,
+  "ok": true,
+  "note": "",
+  "extra": 0,
+  "towns": 0,
+  "realms": 0,
+  "wars": 0,
+  "animals": 8,
+  "species": 14,
+  "Tmean": 0,
+  "ice": 0.01,
+  "seconds": 129
+ },
+ "summary": {
+  "planet": "Ixlo",
+  "year": 122,
+  "step": 5876,
+  "planets": 1,
+  "species": 14,
+  "fungi": 7,
+  "animals": 8,
+  "animalPop": 22523,
+  "peoples": 0,
+  "towns": 0,
+  "realms": 0,
+  "wars": 0
+ },
+ "hash": "33c1e454191d3335"
+}

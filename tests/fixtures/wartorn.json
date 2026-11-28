@@ -1,0 +1,36 @@
+{
+ "name": "wartorn",
+ "made": "2026-11-26",
+ "recipe": {
+  "name": "wartorn",
+  "seed": 5151,
+  "year": 445,
+  "step": 21380,
+  "ok": true,
+  "note": "seeded people: Gripper, Woolback",
+  "extra": 404,
+  "towns": 12,
+  "realms": 5,
+  "wars": 1,
+  "animals": 11,
+  "species": 14,
+  "Tmean": 0,
+  "ice": 0.09,
+  "seconds": 365
+ },
+ "summary": {
+  "planet": "Ixlo",
+  "year": 446,
+  "step": 21428,
+  "planets": 1,
+  "species": 14,
+  "fungi": 10,
+  "animals": 11,
+  "animalPop": 60810,
+  "peoples": 2,
+  "towns": 12,
+  "realms": 5,
+  "wars": 1
+ },
+ "hash": "77e2ade26d157b1b"
+}

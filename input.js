@@ -1,0 +1,109 @@
+/* input.js — build 60: part of the game page, moved out of index.html.
+   Controls: the buttons, sliders and taps, so that no tap is lost.
+   Contract — Owns: the control wiring (play, speed, layers, sliders, tools on the map).
+   Reads and writes: game.js state through its setters; calls Planet methods the player asked for. Runs: on input events.
+   The parts share one scope: they are classic scripts loaded in order by the page (see index.html, BOOT), so a name declared here is visible to the parts after it.
+   The order is load-bearing: game, render, closeview, places, ui, input, powers, view, loop. */
+'use strict';
+  // ---- controls -----------------------------------------------------------
+  const lg = (a, b) => ({ to: t => a * Math.pow(b / a, t), from: v => Math.log(v / a) / Math.log(b / a) });
+  const ln = (a, b) => ({ to: t => a + (b - a) * t, from: v => (v - a) / (b - a) });
+  const CO2MAP = lg(10, 100000);
+  const onoff = { to: t => (t > 0.5 ? 1 : 0), from: v => (v ? 1 : 0) };
+  /* [tab, key, label, scale, format, what it does (shown while you move it; the planet panel's tooltips, as in Planetary Life)] */
+  const SL = [
+    ['g-geo', 'core', 'Core heat', ln(0, 3), v => v.toFixed(2) + '× Earth', 'How hot the planet is inside. More heat means more volcanoes and earthquakes, faster drifting plates, and a little warmth at the surface.'],
+    ['g-geo', 'tilt', 'Axial tilt', ln(0, 90), v => v.toFixed(1) + '°', 'The lean of the spin axis against the orbit. It sets the seasons: little tilt, mild seasons and cold poles; a great tilt, fierce summers and winters everywhere.'],
+    ['g-geo', 'day', 'Day length', lg(4, 400), v => (v < 20 ? v.toFixed(1) : Math.round(v)) + ' hours', 'How fast the planet spins. A fast spin makes many narrow wind belts; a slow one makes a few wide ones.'],
+    ['g-geo', 'locked', 'Tidal locking', onoff, v => (v ? 'locked: one face to the sun' : 'spinning'), 'Locked, one side faces the sun for ever: a scorching day side, a frozen night side, and life only near the ring between them.'],
+    ['g-geo', 'ocean', 'Ocean cover', ln(0, 1), v => Math.round(v * 100) + '%', 'How much of the surface the sea covers. Ice sheets on land also take water from the sea, so this moves by itself as ice grows and melts.'],
+    ['g-geo', 'relief', 'Highest peaks', ln(500, 12000), v => Math.round(v).toLocaleString() + ' m', 'How tall the mountains stand. High ground is colder and catches rain on its windward side.'],
+    ['g-atmo', 'cloudAlbedo', 'Cloud albedo', ln(0.1, 0.6), v => v.toFixed(2), 'How much sunlight clouds reflect. Higher cools the planet, but only where there are clouds.'],
+    ['g-atmo', 'surfaceAlbedo', 'Surface albedo', ln(0.6, 1.4), v => v.toFixed(2) + '× natural', 'How much light the ground and sea reflect. Higher cools the whole planet: ice spreads, the sea falls as water is locked in ice, and coasts reach out. Push it far and the world can freeze over (a snowball), which only a lot of warming (carbon dioxide) will undo.'],
+    ['g-atmo', 'rainArea', 'Rainfall area', lg(0.4, 2.5), v => v.toFixed(2) + '×', 'How widely rain spreads. Higher, even the dry belts get showers and deserts shrink; lower, rain gathers in fewer places and deserts widen.'],
+    ['g-atmo', 'rainRate', 'Rainfall rate', lg(0.4, 2.5), v => v.toFixed(2) + '×', 'How fast moist air rains out where it rains. Higher, coasts and windward slopes are drenched and less reaches far inland.'],
+    ['g-atmo', 'pressure', 'Air pressure', lg(0.01, 10), v => v.toFixed(2) + ' atm', 'How thick the air is. Thin air holds little heat or water; thick air warms the planet and evens out its temperatures.'],
+    ['g-atmo', 'o2', 'Oxygen', ln(0, 40), v => v.toFixed(0) + '%', 'Oxygen in the air. Animals need it to breathe; plants make it.'],
+    ['g-atmo', 'co2', 'Carbon dioxide', CO2MAP, v => Math.round(v).toLocaleString() + ' ppm', 'The main greenhouse gas. More warms the planet: ice melts and the sea rises. Plants and weathering rock slowly draw it down; volcanoes put it back.'],
+    ['g-atmo', 'ch4', 'Methane', lg(0.01, 1000), v => (v < 10 ? v.toFixed(2) : Math.round(v)) + ' ppm', 'A strong greenhouse gas that breaks down in the air within years.'],
+    ['g-bio', 'mutRate', 'Mutation rate', ln(0, 3), v => v.toFixed(2) + '×', 'The chances of a mutation when life reproduces. Higher, new species appear faster, and so do failures.'],
+    ['g-bio', 'repRate', 'Reproduction rate', lg(0.2, 3), v => v.toFixed(2) + '×', 'How fast life breeds and spreads across the planet.'],
+    ['g-sky', 'solar', 'Sunlight', ln(700, 2200), v => Math.round(v) + ' W/m² (' + Math.round(v / 13.61) + '% of Earth)', 'How much light reaches the planet from its star. The strongest control on temperature there is.'],
+    ['g-sky', 'ecc', 'Orbit eccentricity', ln(0, 0.4), v => v.toFixed(3), 'How stretched the orbit is. A long oval brings a hot season near the star and a cold one far away.'],
+    ['g-sky', 'moonMass', 'Moon size', ln(0, 5), v => v < 0.02 ? 'no moon' : v.toFixed(2) + '× our Moon', 'A bigger moon raises bigger tides on the coasts.'],
+    ['g-sky', 'moonDist', 'Moon distance', lg(0.3, 3), v => v.toFixed(2) + '× our Moon', 'A nearer moon raises far bigger tides (they grow with the cube of nearness).']
+  ];
+  function buildSliders() {
+    for (const g of ['g-geo', 'g-atmo', 'g-bio', 'g-sky']) $(g).innerHTML = '';
+    for (const [g, key, label, map, fmt, tip] of SL) {
+      const d = document.createElement('div'); d.className = 'slider'; d.dataset.key = key; if (tip) d.dataset.tip = tip;
+      d.innerHTML = `<label for="s-${key}">${label}</label><output id="o-${key}">${fmt(planet.p[key])}</output><input type="range" id="s-${key}" min="0" max="1" step="0.001" value="${map.from(planet.p[key])}"${owned() ? '' : ' disabled'}>`;
+      $(g).appendChild(d);
+      d.querySelector('input').addEventListener('input', ev => {
+        const v = map.to(+ev.target.value); planet.set(key, v); $('o-' + key).textContent = fmt(v); if (window.__ppMoved) window.__ppMoved(key, tip);
+        if (key === 'ocean' || key === 'relief') { planet.classify(); draw(); }
+        if (key === 'moonMass' || key === 'moonDist' || key === 'core') { planet.computeStats(); readouts(); draw(); }
+      });
+    }
+  }
+  $('layers').innerHTML = LAYERS.map(l => `<button data-l="${l[0]}" aria-pressed="${l[0] === layer}">${l[1]}</button>`).join('');
+  /* seventeen layers, in four groups: pick what to look at (the land, the weather, life, or people), then which picture of it */
+  const LGROUPS = [['land', 'Land', ['biome', 'elev', 'plates', 'ground']], ['air', 'Weather', ['temp', 'rain', 'cloud', 'albedo', 'wind', 'cur', 'tide']], ['life', 'Life', ['plants', 'fungi', 'animals']], ['folk', 'People', ['peoples', 'realms', 'disease']]];
+  const groupOf = l => (LGROUPS.find(g => g[2].includes(l)) || LGROUPS[0])[0];
+  function showGroup(gid) { for (const b of $('layers').children) b.hidden = groupOf(b.dataset.l) !== gid; for (const b of $('layergroups').children) b.setAttribute('aria-pressed', b.dataset.g === gid); }
+  $('layergroups').innerHTML = LGROUPS.map(g => `<button data-g="${g[0]}" aria-pressed="false">${g[1]}</button>`).join(''); showGroup(groupOf(layer));
+  $('layergroups').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; showGroup(b.dataset.g); const g = LGROUPS.find(x => x[0] === b.dataset.g); if (!g[2].includes(layer)) $('layers').querySelector(`[data-l="${g[2][0]}"]`).click(); });
+  $('layers').addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return; layer = b.dataset.l;
+    for (const x of $('layers').children) x.setAttribute('aria-pressed', x === b);
+    showGroup(groupOf(layer)); legendCard(); draw();
+  });
+  $('play').addEventListener('click', () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; $('play').setAttribute('aria-pressed', playing); });
+  function setSpeed(x) { if (window.Clock) Clock.setSpeed(x); fastOn = x > 1; $('fast').setAttribute('aria-pressed', fastOn); if (window.__onSpeed) window.__onSpeed(x); }
+  window.__setSpeed = setSpeed; window.__speed = () => (window.Clock ? Clock.speed : fastOn ? 16 : 1);
+  $('fast').addEventListener('click', () => setSpeed(fastOn ? 1 : 16)); /* the old Fast forward button: x16 or back to x1 (the speed menu offers x4 and x64 too) */
+  function geoBtn() { for (const b of $('geoRow').querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.g === planet.p.geo); }
+  $('geoRow').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; planet.p.geo = +b.dataset.g; geoBtn(); readouts(); });
+  $('seedall').addEventListener('click', () => { planet.seedAll(); linYear = -1; readouts(); lineageList(); draw(); });
+  $('wipe').addEventListener('click', () => { planet.wipePlants(); linYear = -1; readouts(); lineageList(); draw(); });
+  $('primordial').addEventListener('click', () => { planet.primordial(); linYear = -1; readouts(); lineageList(); draw(); });
+  /** Show the busy screen while slow work runs, so the page never looks frozen. */
+  function busy(msg, fn) { const sp = $('splash'); sp.querySelector('span').textContent = msg; sp.hidden = false; requestAnimationFrame(() => setTimeout(() => { try { fn(); } finally { sp.hidden = true; } }, 30)); }
+  function restart(params) { /* a truly new planet from its settings (build 52): regenerating the old one in place kept its random stream and counters, so the same seed did not give the same world */
+    const b = system.bodies[cur], np = new Planet(Object.assign({}, planet.p, params)); np.runYears(1); if (b) b.planet = np; planet = np; window.__planet = np; probeAt = null; buildSliders(); geoBtn(); linYear = -1; readouts(); lineageList(); draw(); }
+  $('newp').addEventListener('click', () => busy('Making a new planet…', () => restart({ seed: (Math.random() * 1e6) | 0 })));
+  $('earth').addEventListener('click', () => busy('Resetting to Earth-like…', () => restart(Object.assign({}, DEFAULTS, { seed: planet.p.seed }))));
+  $('barren').addEventListener('click', () => busy('Making a barren world…', () => { restart({ seed: (Math.random() * 1e6) | 0, ocean: 0, geo: 0 }); planet.wipePlants(); linYear = -1; readouts(); lineageList(); draw(); say('<b>A dry, lifeless world.</b> Bring water with the Comet tool, shape the land, then start life with First cells only or Design a plant.'); }));
+  function switchTo(i) { cur = sel = i; planet = ensurePlanet(system.bodies[i]); window.__planet = planet; probeAt = null; held = false; buildSliders(); geoBtn(); linYear = -1; readouts(); lineageList(); designerParts(); legendCard(); draw(); $('probe').textContent = owned() ? 'Tap the map to read the climate at that spot.' : 'You are looking at an unclaimed planet. Claim it from the Solar system view to change it.'; }
+  /** The start screen (build 48): a fresh world from a random star or a custom system, in Normal or Unlimited mode. Sandbox only (Brendan, 26 Nov 2026). */
+  window.__newGame = o => busy('Making your star system…', () => { const seed = o.seed || ((Math.random() * 1e5) | 0); system = o.custom ? makeCustom(o.custom, seed) : makeSystem(seed, !!o.plain);
+    if (o.mode && (o.mode === 'unlimited') !== creativeMode) $('creative').click(); if (o.name) { try { localStorage.setItem('spore2.player', o.name); } catch (e) {} } switchTo(system.home); setView('surface'); });
+  function setView(v) { if (window.__onView) setTimeout(() => window.__onView(v), 0); if (v !== 'close' && $('askbox')) $('askbox').hidden = true; if (v !== 'battle') fight = null; if (patch && v !== 'close') watchedNote(patch.feedBack(), true); view = v; $('probe').hidden = v === 'close' || v === 'ground' || v === 'cells' || v === 'system' || v === 'town' || v === 'battle'; if ($('probe').hidden) $('orgcard').hidden = true; if (v === 'close') openPatch(); else patch = null; if (v === 'cells') openCells(); else cellStage = null; touchMode(); for (const b of $('views').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === v); $('layers').style.visibility = $('layergroups').style.visibility = v === 'system' || v === 'close' || v === 'cells' || v === 'town' || v === 'battle' ? 'hidden' : 'visible'; if (v !== 'town') townT = null; if (v === 'system') sel = cur; legendCard(); draw(); }
+  $('views').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) setView(b.dataset.v); });
+  $('legend').addEventListener('click', ev => { const b = ev.target.closest('[data-sys]'); if (!b) return; const a = b.dataset.sys, n = system.bodies.length;
+    if (a !== 'claim') sysMsg = '';
+    if (a === 'prev') sel = (sel + n - 1) % n; else if (a === 'next') sel = (sel + 1) % n;
+    else if (a === 'claim') { if (!spend(CLAIM_COST)) { sysMsg = `<b>Not enough energy.</b> Claiming costs ${CLAIM_COST.toLocaleString()}; you have ${Math.floor(energyBank).toLocaleString()}.`; legendCard(); return; } system.bodies[sel].claimed = true; ensurePlanet(system.bodies[sel]); bankText(); }
+    else if (a === 'go') { switchTo(sel); setView('surface'); return; }
+    legendCard(); draw(); });
+  // an unclaimed planet can be looked at but not changed
+  document.addEventListener('click', ev => { if (!owned() && ev.target.closest('#tools, #geoRow, #seedall, #primordial, #wipe, #waterup, #waterdn, #dparts, #dtype, #dking, #dgo, #newp, #earth, #barren')) { ev.stopPropagation(); ev.preventDefault(); say('This planet is not yours yet. Open <b>Solar system</b>, select it and claim it first.'); } }, true);
+  const roamers = new WeakMap();
+  // ---- taps that cannot be lost ----
+  // On iPhone and iPad a tap only becomes a click if the page did not change under the finger, and this page redraws its figures ten times
+  // a second once a tile is selected. So (1) nothing is redrawn while a finger is down or just lifted, and (2) a finger lifted on the same
+  // button it went down on presses that button directly, without waiting for the browser's own click.
+  let fingerDown = false, fingerUpAt = 0, tapStart = null, selfClicking = false, pendingSkip = false; const tapStat = { direct: 0, dropped: 0, browser: 0, last: '' };
+  const fingerBusy = () => fingerDown || performance.now() - fingerUpAt < 350;
+  document.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse') return; fingerDown = true; pendingSkip = false; /* a new touch: any click still owed for the last one is not coming */ const b = ev.target.closest && ev.target.closest('button'); tapStart = b ? { b, x: ev.clientX, y: ev.clientY, t: performance.now() } : null; }, true);
+  document.addEventListener('pointercancel', () => { fingerDown = false; fingerUpAt = performance.now(); tapStart = null; }, true);
+  document.addEventListener('pointerup', ev => { if (ev.pointerType === 'mouse') return; fingerDown = false; fingerUpAt = performance.now(); const s = tapStart; tapStart = null;
+    if (!s || !s.b.isConnected || s.b.disabled) return; const b = ev.target.closest && ev.target.closest('button');
+    if (b === s.b && Math.hypot(ev.clientX - s.x, ev.clientY - s.y) < 14 && performance.now() - s.t < 900) { pendingSkip = true; tapStat.direct++; tapStat.last = (s.b.textContent || '').trim().slice(0, 18); selfClicking = true; try { s.b.click(); } finally { selfClicking = false; } tapDiag(); } }, true);
+  // Any other click on a button the page has just pressed for a tap is that same tap arriving a second time, whatever the browser calls it
+  // (browsers disagree about what kind of event a tap's click is), so it is dropped. Without this a toggle such as Pause flips twice and looks dead.
+  document.addEventListener('click', ev => { if (selfClicking) return;
+    if (pendingSkip) { pendingSkip = false; ev.stopPropagation(); ev.preventDefault(); tapStat.dropped++; } else tapStat.browser++; tapDiag(); }, true);
+  /* The late click is matched by order, not by the clock (on a busy phone it can arrive seconds late), and dropped wherever it lands:
+     if the tapped button has gone, as when a card closes, it would otherwise hit whatever slid under the finger. */
+  const tapDiag = () => { const el = $('tapdiag'); if (el) el.textContent = `Tap check: ${tapStat.direct} taps handled, ${tapStat.dropped} repeat clicks ignored, ${tapStat.browser} plain clicks. Last: ${tapStat.last || 'none'}.`; };

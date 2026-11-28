@@ -1,0 +1,97 @@
+/* Spore 2 — insight: making what happens in the world readable.
+ *
+ * This module does no simulating. It reads a planet and says, in plain structures a screen can show, what is going on and why:
+ *   tech(P, sp)      the skill tree of one people: what it knows, what it is learning, what is within reach, what blocks the rest and why, and who else has each skill
+ *   spread(P, id)    which towns' peoples know one skill (the map ringing them), and which do not
+ *   why(P, n)        a feed of what has happened lately and the reason given for it, merged from every town, realm, wonder and war
+ *   kin(P, sp)       a people's ancestors and descendants, and its relations (trade, war, shared realm, nearness of speech)
+ *   badges(P, st)    the troubles a town is in now: hunger, sickness, siege, sack, a wounded wonder
+ *   sample(P) / series(P)   a record of the world through time (people, towns, realms, skills, wonders) and the story around any year, for the history scrubber
+ * Engine-agnostic, no DOM. `sample` is called once a model year from society.js and keeps one sample in every few years.
+ */
+(function (root) {
+  'use strict';
+  const Culture = () => (typeof globalThis.Culture !== 'undefined' ? globalThis.Culture : require('./culture.js'));
+  const Language = () => (typeof globalThis.Language !== 'undefined' ? globalThis.Language : require('./language.js'));
+  const Disease = () => (typeof globalThis.Disease !== 'undefined' ? globalThis.Disease : require('./disease.js'));
+  const OFF = { all: false };
+  const TIERS = ['Tribal', 'Early', 'Civil', 'Modern'];
+  /** The skill tree of one people, tier by tier, each with its state. */
+  function tech(P, sp) {
+    const C = Culture(), out = C.outlook(sp), L = sp.learning, known = sp.skills || {};
+    const rows = C.SKILLS.map(sk => {
+      const o = out.find(x => x.id === sk.id) || {}, k = known[sk.id];
+      const state = k ? 'known' : L && L.id === sk.id ? 'learning' : o.ok ? 'reach' : 'blocked';
+      const who = P.animals.filter(a => a !== sp && a.skills && a.skills[sk.id] && (a.skills.language || a.skills.tools)).map(a => a.name);
+      return { id: sk.id, name: sk.name, tier: sk.tier, idea: sk.idea, gives: sk.gives, after: sk.after.map(a => (Array.isArray(a) ? a.join(' or ') : a)), state, quality: k ? k.q : o.quality || 0, year: k ? k.year : undefined, geo: k ? k.geo : undefined, progress: L && L.id === sk.id ? L.prog : 0, why: state === 'blocked' ? o.why || [] : [], how: o.how || [], others: who };
+    });
+    const tiers = [...new Set(rows.map(r => r.tier))].map(t => ({ tier: t, rows: rows.filter(r => r.tier === t) }));
+    return { name: sp.name, known: rows.filter(r => r.state === 'known').length, total: rows.length, tiers, next: rows.filter(r => r.state === 'reach' || r.state === 'learning') };
+  }
+  /** For one skill, every settled people that knows it and every one that does not, by town. */
+  function spread(P, id) {
+    const out = [];
+    for (const st of P.settlements || []) { const sp = P.animals.find(a => a.id === st.sp); if (!sp) continue; out.push({ k: st.k, town: st.name, people: sp.name, knows: !!(sp.skills && sp.skills[id]) }); }
+    return out;
+  }
+  /** A merged feed of what has happened lately, each with its reason as the sim recorded it. Newest first. */
+  function why(P, n) {
+    const items = [];
+    for (const st of P.settlements || []) for (const e of st.events || []) items.push({ year: e.year, geo: e.geo || 0, kind: 'town', text: e.text, k: st.k, town: st.name });
+    for (const R of P.realms || []) for (const e of R.events || []) items.push({ year: e.year, geo: e.geo || 0, kind: 'realm', text: e.text, realm: R.id, town: R.name });
+    for (const w of P.wonders || []) for (const h of w.history || []) items.push({ year: h.year, geo: 0, kind: 'wonder', text: `${w.town}: ${h.text}`, k: w.k, town: w.town });
+    for (const w of P.wars || []) items.push({ year: w.year, geo: w.geo || 0, kind: 'war', text: `${w.name}: ${w.peoples}${w.ended ? ' (ended)' : ''}`, town: w.an });
+    for (const e of P.events || []) items.push({ year: e.year, geo: e.geo || 0, kind: 'life', text: e.text });
+    const seen = new Set(), res = [];
+    items.sort((a, b) => (b.geo - a.geo) || (b.year - a.year));
+    for (const i of items) { const key = i.year + '|' + i.text; if (seen.has(key)) continue; seen.add(key); res.push(i); if (res.length >= (n || 40)) break; }
+    return res;
+  }
+  /** Ancestors, descendants and relations of one lineage. */
+  function kin(P, sp) {
+    const by = id => P.animals.find(a => a.id === id);
+    const ancestors = []; for (let a = sp, g = 0; a && a.parent && g < 12; g++) { const p = by(a.parent); if (!p) { ancestors.push({ name: a.parentName || 'unknown', gone: true }); break; } ancestors.push({ id: p.id, name: p.name, extinct: false }); a = p; }
+    if (!ancestors.length && sp.parentName) ancestors.push({ name: sp.parentName, gone: true });
+    const kids = P.animals.filter(a => a.parent === sp.id).map(a => ({ id: a.id, name: a.name, pop: a.pop }));
+    const rel = [], seenR = new Set(), mine = P.settlements.filter(s => s.sp === sp.id), myK = new Set(mine.map(s => s.k)), myR = new Set(mine.map(s => s.realm).filter(Boolean));
+    const add = (other, how, tone) => { if (!other || other === sp) return; const key = other.id + how; if (seenR.has(key)) return; seenR.add(key); rel.push({ id: other.id, name: other.name, how, tone }); };
+    for (const w of P.wars || []) { if (w.ended) continue; const a = P.settlements.find(s => s.k === w.a), b = P.settlements.find(s => s.k === w.b); if (a && a.sp === sp.id && b) add(by(b.sp), `at war (${w.name})`, 'war'); else if (b && b.sp === sp.id && a) add(by(a.sp), `at war (${w.name})`, 'war'); }
+    for (const rt of P.routes || []) { const a = P.settlements.find(s => s.k === rt.a), b = P.settlements.find(s => s.k === rt.b); if (!a || !b) continue; if (a.sp === sp.id && b.sp !== sp.id) add(by(b.sp), `trades with (${b.name})`, 'trade'); else if (b.sp === sp.id && a.sp !== sp.id) add(by(a.sp), `trades with (${a.name})`, 'trade'); }
+    for (const s of P.settlements) if (s.sp !== sp.id && s.realm && myR.has(s.realm)) add(by(s.sp), 'in the same realm', 'realm');
+    for (const o of P.animals) if (o !== sp && o.lang && sp.lang && o.skills && o.skills.language && sp.skills && sp.skills.language) { const sim = Language().similarity(sp.lang, o.lang); if (sim > 0.45) add(o, `speaks a like tongue (${Math.round(sim * 100)}%)`, 'kin'); }
+    void myK;
+    return { ancestors, kids, rel };
+  }
+  /** The troubles a town is in now. */
+  function badges(P, st) {
+    const b = [];
+    if ((st.hungryHH || 0) > 0 || (st.famine && P.year - st.famine < 3)) b.push({ id: 'famine', text: 'hunger' });
+    let sick = 0; try { sick = Disease().load ? Disease().load(st) : 0; } catch (e) { sick = 0; }
+    if (sick > 0.02) b.push({ id: 'plague', text: 'sickness raging' });
+    if (st.besieged) b.push({ id: 'siege', text: 'besieged' });
+    if (st.lastSiege !== undefined && P.year - st.lastSiege < 6 && !st.besieged) b.push({ id: 'siege', text: 'lately besieged' });
+    if (st.wounded && P.year - st.wounded < 5) b.push({ id: 'sack', text: 'lately raided' });
+    return b;
+  }
+  /** One sample of the world, kept every few years: for the history scrubber. */
+  function sample(P) {
+    if (OFF.all) return;
+    const H = P.hist || (P.hist = []), step = P.hstep || 10;
+    const last = H[H.length - 1];
+    if (last && P.year - last.y < step && (P.geoYears || 0) === last.geo) return;
+    if (last && last.geo !== (P.geoYears || 0) && (P.geoYears || 0) - last.geo < 1000 && P.year - last.y < step) return;
+    const S = P.settlements || [], peoples = P.animals.filter(a => a.skills && (a.skills.language || a.skills.tools) && S.some(s => s.sp === a.id));
+    const skills = peoples.length ? Math.round((peoples.reduce((t, a) => t + Object.keys(a.skills).length, 0) / peoples.length) * 10) / 10 : 0;
+    H.push({ y: P.year, geo: P.geoYears || 0, pop: S.reduce((t, s) => t + (s.size || 0), 0), towns: S.length, realms: (P.realms || []).length, peoples: peoples.length, skills, wonders: (P.wonders || []).filter(w => w.state === 'standing').length, wars: (P.wars || []).filter(w => !w.ended).length });
+    if (H.length > 240) { for (let i = H.length - 2; i >= 1; i -= 2) H.splice(i, 1); P.hstep = step * 2; } /* the record thins, oldest and newest kept, as it grows long */
+  }
+  const series = P => P.hist || [];
+  /** What the sim recorded around one year (the scrubber's caption): events within a few years either side. */
+  function around(P, year, geo, span) {
+    const sp = span || 15, all = why(P, 400);
+    return all.filter(i => (geo ? Math.abs((i.geo || 0) - geo) < 1000 * sp : Math.abs(i.year - year) <= sp && !i.geo)).slice(0, 8);
+  }
+  const api = { OFF, TIERS, tech, spread, why, kin, badges, sample, series, around };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.Insight = api;
+})(typeof window !== 'undefined' ? window : globalThis);

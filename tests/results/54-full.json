@@ -1,0 +1,361 @@
+{
+ "build": 54,
+ "tier": "full",
+ "pages": true,
+ "when": "2026-11-26T12:33:17.684Z",
+ "green": true,
+ "tests": [
+  {
+   "kind": "model",
+   "name": "t_saves_model",
+   "passed": 7,
+   "failed": 0,
+   "ms": 172,
+   "ok": true,
+   "numbers": {},
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "t_determinism",
+   "passed": 6,
+   "failed": 0,
+   "ms": 171830,
+   "ok": true,
+   "numbers": {
+    "det.y1": "aa477f6dd85b08aa",
+    "det.y10": "80354963f3acc911",
+    "det.y100": "6dfc8131c8898f97"
+   },
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "t_health",
+   "passed": 40,
+   "failed": 0,
+   "ms": 28206,
+   "ok": true,
+   "numbers": {
+    "frozen.counts": {
+     "species": 0,
+     "fungi": 0,
+     "animals": 0,
+     "towns": 0
+    },
+    "frozen.seconds": 2.4,
+    "hothouse.counts": {
+     "species": 14,
+     "fungi": 7,
+     "animals": 8,
+     "towns": 0
+    },
+    "hothouse.seconds": 2.8,
+    "living.counts": {
+     "species": 14,
+     "fungi": 10,
+     "animals": 11,
+     "towns": 0
+    },
+    "living.seconds": 2.7,
+    "mature.counts": {
+     "species": 14,
+     "fungi": 8,
+     "animals": 12,
+     "towns": 9
+    },
+    "mature.seconds": 2.7,
+    "seafaring.counts": {
+     "species": 9,
+     "fungi": 6,
+     "animals": 8,
+     "towns": 9
+    },
+    "seafaring.seconds": 4.5,
+    "settled.counts": {
+     "species": 12,
+     "fungi": 5,
+     "animals": 9,
+     "towns": 9
+    },
+    "settled.seconds": 4.5,
+    "wartorn.counts": {
+     "species": 14,
+     "fungi": 10,
+     "animals": 11,
+     "towns": 12
+    },
+    "wartorn.seconds": 4.4,
+    "young.counts": {
+     "species": 8,
+     "fungi": 4,
+     "animals": 8,
+     "towns": 0
+    },
+    "young.seconds": 4.2
+   },
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "t_climate",
+   "passed": 5,
+   "failed": 0,
+   "ms": 8292,
+   "ok": true,
+   "numbers": {
+    "earth.T": 15.39,
+    "earth.ice": 0.107,
+    "earth.gradient": 40.6,
+    "frozen.s2w.T": -26.9,
+    "hothouse.s2w.T": 26.2
+   },
+   "fails": []
+  },
+  {
+   "kind": "model",
+   "name": "t_icesea",
+   "passed": 14,
+   "failed": 0,
+   "ms": 97349,
+   "ok": true,
+   "fails": []
+  },
+  {
+   "kind": "page",
+   "name": "v_smoke",
+   "passed": 1,
+   "failed": 0,
+   "ms": 6651,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none",
+   "note": "first run: the test printed no result line (a test bug, not a game fault); fixed and rerun alone: 1 passed"
+  },
+  {
+   "kind": "page",
+   "name": "v_clock",
+   "passed": 10,
+   "failed": 0,
+   "ms": 55528,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_watch",
+   "passed": 2,
+   "failed": 0,
+   "ms": 25504,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_saves",
+   "passed": 30,
+   "failed": 0,
+   "ms": 42436,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_gate53",
+   "passed": 2,
+   "failed": 0,
+   "ms": 23547,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_edio",
+   "passed": 22,
+   "failed": 0,
+   "ms": 10350,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_editor",
+   "passed": 12,
+   "failed": 0,
+   "ms": 13723,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_frame3",
+   "passed": 25,
+   "failed": 0,
+   "ms": 17117,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_panel",
+   "passed": 13,
+   "failed": 0,
+   "ms": 64377,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_b47",
+   "passed": 11,
+   "failed": 0,
+   "ms": 15081,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_b48",
+   "passed": 10,
+   "failed": 0,
+   "ms": 18488,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_ground",
+   "passed": 7,
+   "failed": 0,
+   "ms": 13668,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_startload",
+   "passed": 1,
+   "failed": 0,
+   "ms": 7520,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_fixtures",
+   "passed": 24,
+   "failed": 0,
+   "ms": 17537,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_lab",
+   "passed": 5,
+   "failed": 0,
+   "ms": 17248,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_frame3 (desktop)",
+   "passed": 25,
+   "failed": 0,
+   "ms": 17885,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_saves (desktop)",
+   "passed": 30,
+   "failed": 0,
+   "ms": 40890,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_edio (desktop)",
+   "passed": 22,
+   "failed": 0,
+   "ms": 10640,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_lab (desktop)",
+   "passed": 5,
+   "failed": 0,
+   "ms": 17261,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "plant",
+   "name": "yearly mean temperature halved",
+   "ok": true,
+   "passed": 1,
+   "failed": 0,
+   "fails": [],
+   "caught": [
+    "t_climate: FAIL Earth-like world (seed 7, year 10): global mean temperature \u2014 expected 9 to 18 \u00b0C (Earth today about 14 \u00b0C), measured 7.0 \u00b0C"
+   ]
+  },
+  {
+   "kind": "plant",
+   "name": "a restored planet forgets its waiting year work",
+   "ok": true,
+   "passed": 1,
+   "failed": 0,
+   "fails": [],
+   "caught": [
+    "t_determinism: FAIL 5 years \u2192 save \u2192 load \u2192 5 years = 10 straight years \u2014 expected equal hashes, measured 23ab785d638581cb vs 8729a37d879c1864"
+   ]
+  },
+  {
+   "kind": "plant",
+   "name": "a lineage cover can pass 1",
+   "ok": true,
+   "passed": 1,
+   "failed": 0,
+   "fails": [],
+   "caught": [
+    "t_health: FAIL living: still healthy after 1 years \u2014 expected none, measured fungi Rotcap cover[1955] = 1.1910253763198853; fungi Rootweb cover[2092] "
+   ]
+  },
+  {
+   "kind": "plant",
+   "name": "saves drop typed arrays",
+   "ok": true,
+   "passed": 1,
+   "failed": 0,
+   "fails": [],
+   "caught": [
+    "t_determinism: Node.js v22.23.5",
+    "t_health: FAIL living: reads back exactly \u2014 expected equal hashes, measured different"
+   ]
+  }
+ ]
+}

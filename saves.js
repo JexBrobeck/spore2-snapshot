@@ -1,0 +1,440 @@
+/* saves.js — build 53: saves that can't be lost.
+   One format for everything: a world is written as a tagged JSON tree (typed arrays as base64, shared objects kept shared), gzipped.
+   Slots in this browser (three named + the autosave) and world files (.s2w) use the same bytes, the same checks and the same upgrade chain.
+   Nothing touches the running world until a save has been read, upgraded, checked in full and rebuilt on scratch planets. */
+(function () {
+  'use strict';
+  const SAVE_VERSION = 2, FORMAT = 'spore2-world', MAX_FILE = 50e6, MAX_TEXT = 400e6, MAX_NODES = 5e6, MAX_DEPTH = 200;
+  const TEXT_HEAD = 'S2W:';
+  const SLOTS = ['slot1', 'slot2', 'slot3'];
+  const CORE = ['elev', 'T', 'Tmean', 'rain', 'ice', 'soil', 'veg', 'q', 'cloud', 'biome']; /* whole-map fields every planet must have */
+  const TA = { Float32Array: 'f32', Float64Array: 'f64', Int8Array: 'i8', Uint8Array: 'u8', Uint8ClampedArray: 'u8c', Int16Array: 'i16', Uint16Array: 'u16', Int32Array: 'i32', Uint32Array: 'u32' };
+  const TA_BACK = { f32: Float32Array, f64: Float64Array, i8: Int8Array, u8: Uint8Array, u8c: Uint8ClampedArray, i16: Int16Array, u16: Uint16Array, i32: Int32Array, u32: Uint32Array };
+
+  /* Classes a save may hold (the unseen roaming creatures of a planet): restored with their methods. */
+  const CLASSES = () => { const C = (typeof window !== 'undefined' ? window : globalThis).CloseUp; return C ? { Patch: C.Patch, Roamer: C.Roamer } : {}; };
+  /* A save object can carry a swap list: live objects (a planet, its lineages) that stand in the save as their pictured copies. */
+  const SWAPS = new WeakMap();
+  function bindLive(g, lives, extra) {
+    const m = new Map(extra || []);
+    g.system.bodies.forEach((b, i) => { const L = lives[i], S = b.planet; if (!L || !S) return; m.set(L, S);
+      for (const key of ['species', 'fungi', 'animals']) if (Array.isArray(L[key]) && Array.isArray(S[key])) L[key].forEach((x, j) => { if (S[key][j] && x !== S[key][j]) m.set(x, S[key][j]); }); });
+    SWAPS.set(g, m); return g;
+  }
+  // ---------- base64 ----------
+  function b64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+  function unb64(s) { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+
+  // ---------- the tree: any save object to plain JSON and back ----------
+  function toTree(root) {
+    const count = new Map(), swap = SWAPS.get(root), cls = CLASSES(), clsName = v => { const c = v.constructor; return c && c !== Object && c.name && cls[c.name] === c ? c.name : null; };
+    (function scan(v) { if (!v || typeof v !== 'object') return; if (swap && swap.has(v)) v = swap.get(v); const c = count.get(v) || 0; count.set(v, c + 1); if (c || ArrayBuffer.isView(v)) return;
+      if (v instanceof Map) { for (const [k, x] of v) { scan(k); scan(x); } return; } if (v instanceof Set) { for (const x of v) scan(x); return; }
+      if (Array.isArray(v)) { for (const x of v) scan(x); return; } for (const k of Object.keys(v)) scan(v[k]); })(root);
+    const ids = new Map(); let nid = 0;
+    function enc(v) {
+      if (v === undefined) return { $u: 1 };
+      if (typeof v === 'number') return isFinite(v) ? v : { $num: String(v) };
+      if (v === null || typeof v === 'string' || typeof v === 'boolean') return v;
+      if (typeof v === 'function' || typeof v === 'symbol' || typeof v === 'bigint') return { $u: 1 };
+      if (swap && swap.has(v)) v = swap.get(v);
+      if (ids.has(v)) return { $ref: ids.get(v) };
+      const shared = count.get(v) > 1; let id = 0; if (shared) { id = ++nid; ids.set(v, id); }
+      let out;
+      if (ArrayBuffer.isView(v)) { const t = TA[v.constructor.name]; if (!t) return { $u: 1 }; out = { $ta: t, d: b64(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) }; }
+      else if (v instanceof Map) out = { $map: [...v].map(([k, x]) => [enc(k), enc(x)]) };
+      else if (v instanceof Set) out = { $set: [...v].map(enc) };
+      else if (Array.isArray(v)) { out = new Array(v.length); for (let i = 0; i < v.length; i++) out[i] = enc(v[i]); }
+      else { const o = {}; let esc = false; for (const k of Object.keys(v)) { if (typeof v[k] === 'function') continue; if (k[0] === '$') esc = true; o[k] = enc(v[k]); } const cn = clsName(v); out = cn ? { $cls: cn, $v: o } : esc ? { $o: o } : o; }
+      return shared ? { $id: id, $v: out } : out;
+    }
+    return enc(root);
+  }
+  function fromTree(t, problems) {
+    const ids = new Map(), cls = CLASSES(); let nodes = 0;
+    const blank = inner => { if (inner && typeof inner === 'object' && '$cls' in inner) { const C = cls[inner.$cls]; if (!C) throw new Error('the save holds an unknown kind of thing (' + String(inner.$cls).slice(0, 20) + ')'); return Object.create(C.prototype); } return {}; };
+    function dec(v, d) {
+      if (++nodes > MAX_NODES) throw new Error('the save has far too many parts');
+      if (d > MAX_DEPTH) throw new Error('the save is nested too deeply');
+      if (v === null || typeof v !== 'object') { if (typeof v === 'number' && !isFinite(v)) throw new Error('a number in the save is not a real number'); return v; }
+      if (Array.isArray(v)) { const a = new Array(v.length); for (let i = 0; i < v.length; i++) a[i] = dec(v[i], d + 1); return a; }
+      if ('$u' in v) return undefined;
+      if ('$num' in v) { problems.push('a number that is not finite (' + v.$num + ')'); return v.$num === 'NaN' ? NaN : v.$num[0] === '-' ? -Infinity : Infinity; }
+      if ('$ref' in v) { if (!ids.has(v.$ref)) throw new Error('the save points at a part that is not there'); return ids.get(v.$ref); }
+      if ('$id' in v) { const inner = v.$v, id = v.$id;
+        if (inner && typeof inner === 'object' && !('$ta' in inner)) { /* make the container first, so a part that points back at it finds it */
+          if (Array.isArray(inner)) { const a = new Array(inner.length); ids.set(id, a); for (let i = 0; i < inner.length; i++) a[i] = dec(inner[i], d + 1); return a; }
+          if ('$map' in inner) { const m = new Map(); ids.set(id, m); for (const [k, x] of inner.$map) m.set(dec(k, d + 1), dec(x, d + 1)); return m; }
+          if ('$set' in inner) { const s = new Set(); ids.set(id, s); for (const x of inner.$set) s.add(dec(x, d + 1)); return s; }
+          const src = '$cls' in inner ? inner.$v : '$o' in inner ? inner.$o : inner, o = blank(inner); ids.set(id, o); for (const k of Object.keys(src)) o[k] = dec(src[k], d + 1); return o; }
+        const x = dec(inner, d + 1); ids.set(id, x); return x; }
+      if ('$ta' in v) { const C = TA_BACK[v.$ta]; if (!C || typeof v.d !== 'string') throw new Error('an unknown kind of number list'); const u = unb64(v.d);
+        if (u.length % C.BYTES_PER_ELEMENT) throw new Error('a number list is cut short'); return new C(u.buffer, 0, u.length / C.BYTES_PER_ELEMENT); }
+      if ('$map' in v) { const m = new Map(); for (const [k, x] of v.$map) m.set(dec(k, d + 1), dec(x, d + 1)); return m; }
+      if ('$set' in v) return new Set(v.$set.map(x => dec(x, d + 1)));
+      const src = '$cls' in v ? v.$v : '$o' in v ? v.$o : v, o = blank(v); for (const k of Object.keys(src)) o[k] = dec(src[k], d + 1); return o;
+    }
+    return dec(t, 0);
+  }
+
+  // ---------- the same text, written a slice at a time (build 57) ----------
+  /* freezeAsync(g) gives the text JSON.stringify(toTree(g)) would, but builds it in slices of a few milliseconds so the page keeps drawing.
+     The caller holds the planet still meanwhile (the clock waits while __saveHold is set). */
+  const tick = () => new Promise(r => setTimeout(r, 0));
+  async function drive(gen, slice) { const budget = { until: 0 }; for (;;) { budget.until = performance.now() + (slice || 8); const r = gen.next(budget); if (r.done) return r.value; await tick(); } }
+  function* freezeGen(root) {
+    const swap = SWAPS.get(root), cls = CLASSES(), clsName = v => { const c = v.constructor; return c && c !== Object && c.name && cls[c.name] === c ? c.name : null; };
+    const count = new Map(); let n = 0, budget = yield 0;
+    const due = () => (++n & 255) === 0 && performance.now() > budget.until;
+    /* pass 1: which objects are reached more than once (kept shared) */
+    const stack = [root];
+    while (stack.length) { let v = stack.pop(); if (!v || typeof v !== 'object') continue; if (swap && swap.has(v)) v = swap.get(v); const c = count.get(v) || 0; count.set(v, c + 1); if (c || ArrayBuffer.isView(v)) continue;
+      if (v instanceof Map) { for (const [k, x] of v) stack.push(k, x); } else if (v instanceof Set) { for (const x of v) stack.push(x); } else if (Array.isArray(v)) { for (let i = v.length - 1; i >= 0; i--) stack.push(v[i]); } else { const ks = Object.keys(v); for (let i = ks.length - 1; i >= 0; i--) stack.push(v[ks[i]]); }
+      if (due()) budget = yield 0; }
+    /* pass 2: write the text */
+    const out = [], ids = new Map(); let nid = 0;
+    function* enc(v) {
+      if (due()) budget = yield 0;
+      if (v === undefined) { out.push('{"$u":1}'); return; }
+      const t = typeof v;
+      if (t === 'number') { out.push(isFinite(v) ? JSON.stringify(v) : '{"$num":' + JSON.stringify(String(v)) + '}'); return; }
+      if (v === null || t === 'string' || t === 'boolean') { out.push(JSON.stringify(v)); return; }
+      if (t === 'function' || t === 'symbol' || t === 'bigint') { out.push('{"$u":1}'); return; }
+      if (swap && swap.has(v)) v = swap.get(v);
+      if (ids.has(v)) { out.push('{"$ref":' + ids.get(v) + '}'); return; }
+      const shared = count.get(v) > 1; if (shared) { ids.set(v, ++nid); out.push('{"$id":' + nid + ',"$v":'); }
+      if (ArrayBuffer.isView(v)) { const ta = TA[v.constructor.name]; out.push(ta ? '{"$ta":"' + ta + '","d":"' + b64(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) + '"}' : '{"$u":1}'); }
+      else if (v instanceof Map) { out.push('{"$map":['); let first = true; for (const [k, x] of v) { out.push(first ? '[' : ',['); first = false; yield* enc(k); out.push(','); yield* enc(x); out.push(']'); } out.push(']}'); }
+      else if (v instanceof Set) { out.push('{"$set":['); let first = true; for (const x of v) { if (!first) out.push(','); first = false; yield* enc(x); } out.push(']}'); }
+      else if (Array.isArray(v)) { out.push('['); for (let i = 0; i < v.length; i++) { if (i) out.push(','); yield* enc(v[i]); } out.push(']'); }
+      else { const ks = Object.keys(v).filter(k => typeof v[k] !== 'function'), cn = clsName(v), esc = !cn && ks.some(k => k[0] === '$');
+        out.push(cn ? '{"$cls":' + JSON.stringify(cn) + ',"$v":{' : esc ? '{"$o":{' : '{');
+        for (let i = 0; i < ks.length; i++) { out.push((i ? ',' : '') + JSON.stringify(ks[i]) + ':'); yield* enc(v[ks[i]]); }
+        out.push(cn || esc ? '}}' : '}'); }
+      if (shared) out.push('}');
+    }
+    yield* enc(root);
+    return out.join('');
+  }
+  const freezeAsync = (g, slice) => drive(freezeGen(g), slice);
+
+  // ---------- gzip ----------
+  const canZip = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+  async function gzip(str) { const bytes = new TextEncoder().encode(str); if (!canZip) return bytes;
+    return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); }
+  async function gunzip(u8) {
+    if (!canZip) throw new Error('this browser cannot unpack compressed saves');
+    const r = new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip')).getReader(), parts = []; let n = 0;
+    for (;;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > MAX_TEXT) { try { r.cancel(); } catch (e) {} throw new Error('the unpacked save would be over ' + fmtBytes(MAX_TEXT)); } parts.push(value); }
+    const all = new Uint8Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; } return new TextDecoder().decode(all);
+  }
+
+  // ---------- encode / decode ----------
+  /* The text is made at once, synchronously, before any waiting: a running planet cannot change underneath it. Only the packing waits. */
+  const freeze = g => JSON.stringify(toTree(g));
+  async function encode(g) { return gzip(typeof g === 'string' ? g : freeze(g)); }
+  /** Bytes, a File/Blob, or text (S2W: base64, or raw JSON) → the save object. Throws with a reason a person can read. */
+  async function decode(input) {
+    let bytes = null, text = null;
+    if (input instanceof Blob) { if (input.size > MAX_FILE) throw new Error(`the file is ${fmtBytes(input.size)}; the limit is ${fmtBytes(MAX_FILE)}`); bytes = new Uint8Array(await input.arrayBuffer()); }
+    else if (input instanceof Uint8Array) bytes = input;
+    else if (input instanceof ArrayBuffer) bytes = new Uint8Array(input);
+    else if (typeof input === 'string') { const s = input.trim(); if (!s) throw new Error('nothing was pasted');
+      if (s.length > MAX_FILE * 1.4) throw new Error('the pasted text is too long for a world');
+      if (s.startsWith(TEXT_HEAD)) { try { bytes = unb64(s.slice(TEXT_HEAD.length).replace(/\s+/g, '')); } catch (e) { throw new Error('the pasted text is damaged (not valid base64)'); } }
+      else if (s[0] === '{') text = s; else throw new Error('this is not a Spore 2 world (it should start with S2W:)'); }
+    else throw new Error('nothing to read');
+    if (bytes) { if (bytes.length > MAX_FILE) throw new Error(`the save is ${fmtBytes(bytes.length)}; the limit is ${fmtBytes(MAX_FILE)}`);
+      if (bytes[0] === 0x1f && bytes[1] === 0x8b) { try { text = await gunzip(bytes); } catch (e) { throw new Error(/limit|over|cannot/.test(e.message) ? e.message : 'the file is damaged or cut short (it would not unpack)'); } }
+      else if (bytes[0] === 0x7b) text = new TextDecoder().decode(bytes);
+      else throw new Error('this is not a Spore 2 world file'); }
+    let tree; try { tree = JSON.parse(text); } catch (e) { throw new Error('the save is damaged or cut short (it would not read)'); }
+    const problems = []; const g = fromTree(tree, problems);
+    if (problems.length) throw new Error('the save holds ' + problems[0]);
+    return g;
+  }
+
+  // ---------- upgrades: one explicit step per version ----------
+  const MIGRATIONS = {
+    /* 1 → 2 (build 53): a marked format, settings kept with the world, and the sea's own fields made explicit on every planet */
+    1: g => {
+      g.format = FORMAT; g.settings = Object.assign({ speed: 1, player: '' }, g.settings || {});
+      for (const b of (g.system && g.system.bodies) || []) if (b && b.planet) { const p = b.planet; if (p.seaLevelM === undefined) p.seaLevelM = 0; if (p.seaAdj === undefined) p.seaAdj = 0; }
+      g.v = 2; return g;
+    }
+  };
+  function migrate(g) {
+    if (!g || typeof g !== 'object') throw new Error('this is not a world');
+    const v0 = g.v;
+    if (!Number.isInteger(v0) || v0 < 1) throw new Error('the save has no version number');
+    if (v0 > SAVE_VERSION) throw new Error(`the save was made by a newer version of the game (save version ${v0}; this game reads up to ${SAVE_VERSION})`);
+    while (g.v < SAVE_VERSION) { const f = MIGRATIONS[g.v]; if (!f) throw new Error('no upgrade from save version ' + g.v); const before = g.v; g = f(g); if (g.v !== before + 1) throw new Error('an upgrade step went wrong'); }
+    return { g, from: v0 };
+  }
+
+  // ---------- checks ----------
+  function checkGame(g) {
+    const bad = m => { throw new Error(m); };
+    if (g.format !== FORMAT) bad('this is not a Spore 2 world');
+    const sys = g.system; if (!sys || !Array.isArray(sys.bodies)) bad('the save has no solar system');
+    if (!sys.bodies.length || sys.bodies.length > 64) bad(`the solar system has ${sys.bodies.length} bodies (1 to 64 allowed)`);
+    if (!Number.isInteger(g.cur) || g.cur < 0 || g.cur >= sys.bodies.length) bad('the save points at a planet that is not there');
+    if (!sys.bodies[g.cur] || !sys.bodies[g.cur].planet) bad('the planet you were on is missing from the save');
+    for (const k of ['year', 'bank']) if (typeof g[k] !== 'number' || !isFinite(g[k])) bad(`the save's ${k} is not a number`);
+    if (!Array.isArray(g.unlocked)) bad('the save has no list of powers');
+    sys.bodies.forEach((b, bi) => { if (!b || typeof b !== 'object') bad('a body in the solar system is damaged'); const p = b.planet; if (!p) return;
+      const nm = `planet ${b.name || bi + 1}`;
+      if (!Number.isInteger(p.W) || !Number.isInteger(p.H) || p.W < 8 || p.H < 4 || p.W > 1024 || p.H > 512) bad(`${nm} has an impossible map size`);
+      const N = p.W * p.H; if (p.N !== undefined && p.N !== N) bad(`${nm}: map size and tile count disagree`);
+      if (!p.p || typeof p.p !== 'object') bad(`${nm} has no settings`);
+      for (const f of CORE) { const a = p[f]; if (!ArrayBuffer.isView(a)) bad(`${nm} is missing its ${f} map`); if (a.length !== N) bad(`${nm}: the ${f} map has ${a.length} tiles, not ${N}`);
+        if (a instanceof Float32Array || a instanceof Float64Array) for (let i = 0; i < a.length; i++) if (!isFinite(a[i])) bad(`${nm}: the ${f} map holds a value that is not a number`); }
+      for (const key of ['species', 'fungi', 'animals']) { const L = p[key]; if (L === undefined) continue; if (!Array.isArray(L)) bad(`${nm}: its ${key} list is damaged`); if (L.length > 5000) bad(`${nm} has an impossible number of ${key}`);
+        for (const sp of L) { if (!sp || typeof sp !== 'object') bad(`${nm}: a lineage is damaged`);
+          for (const f of ['cover', 'suit']) { const c = sp[f]; if (!c) continue;
+            if (c.sp !== undefined || c.i) { if (!ArrayBuffer.isView(c.i) || !ArrayBuffer.isView(c.v) || c.i.length !== c.v.length) bad(`${nm}: where a lineage lives is damaged`); for (let i = 0; i < c.i.length; i++) if (c.i[i] >= N) bad(`${nm}: a lineage lives off the map`); }
+            else if (ArrayBuffer.isView(c)) { if (c.length !== N) bad(`${nm}: a lineage's map is the wrong size`); }
+            else bad(`${nm}: where a lineage lives is damaged`); } } }
+      if (p._jd) { const d = p._jd; if (![d.i, d.n, d.nm].every(Number.isInteger) || d.i < 0 || d.i > d.n) bad(`${nm}: the year's waiting work is damaged`); }
+    });
+  }
+  /** Rebuild every planet on scratch copies. Nothing here touches the running game. Returns the scratch planets. */
+  function scratch(g) {
+    const out = [];
+    for (const b of g.system.bodies) { if (!b.planet) { out.push(null); continue; }
+      let q; try { q = PlanetSim.Planet.restore(b.planet); } catch (e) { throw new Error(`planet ${b.name || ''} would not rebuild (${e.message})`); } out.push(q); }
+    return out;
+  }
+  /** Read + upgrade + check + rebuild. Resolves to { g, from, preview, size } or rejects with a reason. */
+  async function open(input) {
+    const size = input instanceof Blob ? input.size : input && input.length || 0;
+    const raw = await decode(input);
+    return openObject(raw, size);
+  }
+  function openObject(raw, size) {
+    const { g, from } = migrate(raw); checkGame(g); scratch(g); /* the scratch planets are thrown away; the real load rebuilds again from g */
+    return { g, from, size, preview: preview(g, size, from) };
+  }
+
+  // ---------- fingerprints: a readable summary and a hash of everything that can change the future ----------
+  function summary(g) {
+    let species = 0, fungi = 0, animals = 0, pop = 0, towns = 0, realms = 0, wars = 0, peoples = new Set(), planets = 0;
+    for (const b of g.system.bodies) { const p = b.planet; if (!p) continue; planets++;
+      species += (p.species || []).length; fungi += (p.fungi || []).length; animals += (p.animals || []).length;
+      for (const a of p.animals || []) pop += a.pop || 0;
+      for (const st of p.settlements || []) { towns++; peoples.add(b.name + ':' + st.sp); }
+      realms += (p.realms || []).length; wars += (p.wars || []).filter(w => !w.ended).length; }
+    const cp = g.system.bodies[g.cur].planet;
+    return { planet: g.system.bodies[g.cur].name || 'world', year: cp.year, step: cp.step_ || 0, planets, species, fungi, animals, animalPop: Math.round(pop), peoples: peoples.size, towns, realms, wars };
+  }
+  const SKIP_TOP = new Set(['when', 'settings', 'meta']);
+  function hash(g) {
+    let h1 = 0x811c9dc5 | 0, h2 = 0x9e3779b9 | 0;
+    const mixI = x => { h1 = Math.imul(h1 ^ x, 16777619); h2 = Math.imul(h2 ^ x, 0x85ebca6b) ^ (h2 >>> 13); };
+    const f64 = new Float64Array(1), i32 = new Int32Array(f64.buffer);
+    const mixN = x => { f64[0] = x; mixI(i32[0]); mixI(i32[1]); };
+    const mixS = s => { mixI(s.length); for (let i = 0; i < s.length; i++) mixI(s.charCodeAt(i)); };
+    const seen = new Map(), swap = SWAPS.get(g); let nid = 0;
+    (function walk(v, top) {
+      if (swap && v && typeof v === 'object' && swap.has(v)) v = swap.get(v);
+      if (v === undefined) return mixI(1); if (v === null) return mixI(2);
+      const t = typeof v; if (t === 'number') { mixI(3); return mixN(v); } if (t === 'string') { mixI(4); return mixS(v); } if (t === 'boolean') return mixI(v ? 5 : 6);
+      if (t !== 'object') return mixI(7);
+      if (seen.has(v)) { mixI(8); return mixI(seen.get(v)); } seen.set(v, ++nid);
+      if (ArrayBuffer.isView(v)) { mixI(9); mixS(v.constructor.name); mixI(v.length); const u = new Uint8Array(v.buffer, v.byteOffset, v.byteLength); let i = 0;
+        for (; i + 4 <= u.length; i += 4) mixI(u[i] | (u[i + 1] << 8) | (u[i + 2] << 16) | (u[i + 3] << 24)); for (; i < u.length; i++) mixI(u[i]); return; }
+      if (v instanceof Map) { mixI(10); for (const [k, x] of v) { walk(k); walk(x); } return; }
+      if (v instanceof Set) { mixI(11); for (const x of v) walk(x); return; }
+      if (Array.isArray(v)) { mixI(12); mixI(v.length); for (let i = 0; i < v.length; i++) walk(v[i]); return; }
+      mixI(13); const c = v.constructor; if (c && c !== Object && c.name) mixS(c.name); for (const k of Object.keys(v).sort()) { if (top && SKIP_TOP.has(k)) continue; if (typeof v[k] === 'function') continue; mixS(k); walk(v[k]); }
+    })(g, true);
+    return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+  }
+  const fingerprint = g => ({ summary: summary(g), hash: hash(g) });
+  /** The game as it would be saved again after loading: planets rebuilt and pictured afresh (for the round-trip check). */
+  function reSnapshot(g, planets) { const g2 = Object.assign({}, g, { system: Object.assign({}, g.system, { bodies: g.system.bodies.map((b, i) => Object.assign({}, b, { planet: planets[i] ? planets[i].snapshot() : null })) }) });
+    return bindLive(g2, planets, g.system.bodies.map((b, i) => [b.planet, g2.system.bodies[i].planet]).filter(x => x[0] && x[1])); } /* the roamers point at the read-back picture: it stands for the rebuilt planet */
+
+  // ---------- helpers ----------
+  function fmtBytes(n) { return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB'; }
+  const ago = t => { if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : new Date(t).toLocaleDateString(); };
+  const yearText = (y, geo) => 'year ' + Math.round(y).toLocaleString() + (geo ? ` (${(geo / 1e6).toFixed(2)} Myr deep time)` : '');
+  function preview(g, size, from) { const s = summary(g); return Object.assign(s, { geo: g.geoYears || 0, when: g.when, size: size || 0, from, version: g.v, player: g.settings && g.settings.player || '' }); }
+  function previewText(pv) {
+    return `<b>${esc(pv.planet)}</b>, ${yearText(pv.year, pv.geo)}<br>${pv.species} plants, ${pv.fungi} fungi, ${pv.animals} animals · ${pv.peoples} ${pv.peoples === 1 ? 'people' : 'peoples'}, ${pv.towns} towns${pv.wars ? ', ' + pv.wars + ' at war' : ''}<br>` +
+      `<small>${pv.planets} claimed ${pv.planets === 1 ? 'planet' : 'planets'}${pv.size ? ' · ' + fmtBytes(pv.size) : ''}${pv.when ? ' · saved ' + ago(pv.when) : ''}${pv.from < SAVE_VERSION ? ' · will be upgraded from version ' + pv.from : ''}</small>`;
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const $ = id => document.getElementById(id);
+  const fileName = g => { const s = summary(g); return `spore2-${s.planet.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'world'}-year${Math.round(s.year)}.s2w`; };
+
+  // ---------- the page side ----------
+  const page = typeof document !== 'undefined';
+  const api = { freezeAsync, bindLive, SAVE_VERSION, FORMAT, MAX_FILE, toTree, fromTree, encode, decode, migrate, checkGame, open, openObject, summary, hash, fingerprint, reSnapshot, scratch, fmtBytes, MIGRATIONS, TEXT_HEAD };
+  if (typeof module !== 'undefined') module.exports = api;
+  if (!page) return;
+  window.Saves = api;
+
+  const host = () => window.__save; /* snapshotGame, restoreGame, idb — from the page */
+  let msgEl = null, busyNow = false, lastAuto = 0, lastAutoWhy = '';
+  const say = (t, kind) => { msgEl = msgEl || $('savemsg'); if (msgEl) { msgEl.textContent = t; msgEl.dataset.kind = kind || ''; } };
+
+  function snapshot() { const g = host().snapshotGame(); bindLive(g, host().livePlanets()); g.format = FORMAT; g.v = SAVE_VERSION;
+    g.settings = { goals: window.Goals ? Goals.state() : null, speed: window.__speed ? window.__speed() : 1, player: (() => { try { return localStorage.getItem('spore2.player') || ''; } catch (e) { return ''; } })() }; return g; }
+  async function record(text, sum, g, name) { const bytes = await encode(text); return { v: SAVE_VERSION, bytes, meta: { name, planet: sum.planet, year: sum.year, geo: g.geoYears || 0, when: g.when, size: bytes.length } }; }
+  const put = (slot, rec) => host().idb('readwrite', st => st.put(rec, slot));
+  const get = slot => host().idb('readonly', st => st.get(slot));
+  const del = slot => host().idb('readwrite', st => st.delete(slot));
+  /** A stored slot → the save object. Handles the new records and the old raw objects written by builds before 53. */
+  async function readSlot(slot) {
+    let rec = await get(slot), legacy = false;
+    if (!rec && slot === 'slot1') { rec = await get('manual'); legacy = !!rec; }
+    if (!rec) return null;
+    if (rec.bytes) return { rec, opened: await open(rec.bytes) };
+    return { rec: { meta: { name: legacy ? 'Older save' : 'Autosave', when: rec.when } }, opened: openObject(rec, 0), legacy: true }; /* an old save kept as a raw object */
+  }
+
+  async function saveTo(slot, why, force) {
+    if (busyNow && slot === 'auto' && !force) return false;
+    busyNow = true; window.__saveHold = (window.__saveHold || 0) + 1; /* the planet waits while its picture is written (a fraction of a second): the page keeps drawing */
+    let held = true; const release = () => { if (held) { held = false; window.__saveHold = Math.max(0, (window.__saveHold || 1) - 1); } };
+    try {
+      const g = snapshot(), sum = summary(g);
+      const text = await freezeAsync(g); release(); /* written in slices of 8 ms (build 57): the page never stops for more than that */
+      const rec = await record(text, sum, g, slotName(slot));
+      await put(slot, rec);
+      if (slot === 'auto') { lastAuto = Date.now(); lastAutoWhy = why || ''; if (!/^Saved|^Loaded|^Could|^Check/.test(($('savemsg') || {}).textContent || '') || Date.now() - (saveTo.shown || 0) > 20000) say(`Autosaved ${sum.planet}, ${yearText(sum.year, g.geoYears)}${why ? ' (' + why + ')' : ''}.`); }
+      else {
+        /* read it back: the stored bytes must unpack to exactly the text that was written (the full rebuild-and-fingerprint check runs in the Lab and the tests) */
+        let note = '';
+        try { const back = await get(slot), txt = back && back.bytes ? (back.bytes[0] === 0x1f ? await gunzip(back.bytes) : new TextDecoder().decode(back.bytes)) : '';
+          const ok = txt === text; note = ok ? ' Checked: it reads back exactly.' : ' Warning: it read back differently. Export a world file as well.'; window.__lastRoundTrip = { ok, bytes: rec.bytes.length }; }
+        catch (e) { note = ' Warning: reading it back failed (' + e.message + '). Export a world file as well.'; window.__lastRoundTrip = { ok: false, err: e.message }; }
+        say(`Saved to ${rec.meta.name}: ${rec.meta.planet}, ${yearText(rec.meta.year, rec.meta.geo)}, ${fmtBytes(rec.meta.size)}.${note}`, /Warning/.test(note) ? 'warn' : 'ok'); saveTo.shown = Date.now();
+      }
+      refresh();
+      return true;
+    } catch (e) { say('Could not save here: this browser is not letting the page keep data (' + (e && (e.name || e.message) || 'error') + ').', 'warn'); return false; }
+    finally { release(); busyNow = false; }
+  }
+  function apply(opened, label) {
+    const g = opened.g; host().restoreGame(g);
+    if (window.Goals) Goals.load(g.settings && g.settings.goals); /* build 59: the goal record travels with the world (outside its fingerprint) */
+    if (g.settings) { if (g.settings.speed && window.__setSpeed) window.__setSpeed(g.settings.speed); if (g.settings.player) { try { localStorage.setItem('spore2.player', g.settings.player); } catch (e) {} } }
+    say(`Loaded ${label}: ${opened.preview.planet}, ${yearText(opened.preview.year, opened.preview.geo)}.${opened.from < SAVE_VERSION ? ' Upgraded from version ' + opened.from + '.' : ''}`, 'ok'); saveTo.shown = Date.now();
+  }
+  async function loadFrom(slot) {
+    try { const r = await readSlot(slot); if (!r) { say(slot === 'auto' ? 'No autosave here yet.' : `${slotName(slot)} is empty.`); return false; }
+      apply(r.opened, slot === 'auto' ? 'the autosave from ' + ago(r.rec.meta.when) : (r.rec.meta.name || slotName(slot)) + ' from ' + ago(r.rec.meta.when)); return true; }
+    catch (e) { say('Could not load: ' + e.message + '. Your world is unchanged.', 'warn'); return false; }
+  }
+  /** Autosave: every 2 minutes while playing, and at moments that matter; at most once a minute for events, never with a message in the way. */
+  function autosave(why, force) { if (!force && why && Date.now() - lastAuto < 60000) return Promise.resolve(false); return saveTo('auto', why, force); }
+
+  // ---------- slot names ----------
+  const names = (() => { try { return JSON.parse(localStorage.getItem('spore2.slotnames') || '{}'); } catch (e) { return {}; } })();
+  const slotName = s => s === 'auto' ? 'Autosave' : names[s] || 'Slot ' + s.slice(4);
+  function rename(s, n) { names[s] = n.slice(0, 30) || undefined; try { localStorage.setItem('spore2.slotnames', JSON.stringify(names)); } catch (e) {} refresh(); }
+
+  // ---------- the panel ----------
+  function build() {
+    const sec = $('saves'); if (!sec) return;
+    sec.innerHTML = `<h3 class="sv-h">Saves</h3><div id="svslots" class="sv-slots"></div>
+      <div class="row sv-row"><button id="svexport">Export world</button><button id="svimport">Import world</button></div>
+      <div id="svexp" class="sv-box" hidden><p class="note" id="svexpmsg"></p><textarea id="svexptext" readonly rows="3" aria-label="World as text"></textarea><div class="row"><button id="svcopy">Copy</button><button id="svexpclose">Close</button></div></div>
+      <div id="svimp" class="sv-box" hidden><p class="note">Choose a world file (.s2w) or paste the text of one. It is checked before anything changes.</p>
+        <div class="row"><label class="sv-file"><input type="file" id="svfile" accept=".s2w,.json,application/gzip,application/json"><span>Choose file</span></label></div>
+        <textarea id="svpaste" rows="3" placeholder="…or paste S2W:… here" aria-label="Paste a world"></textarea>
+        <div class="row"><button id="svcheck">Check pasted text</button><button id="svimpclose">Cancel</button></div>
+        <div id="svprev" class="sv-prev" hidden></div></div>`;
+    $('svexport').addEventListener('click', exportWorld);
+    $('svimport').addEventListener('click', () => { $('svimp').hidden = false; $('svexp').hidden = true; $('svprev').hidden = true; });
+    $('svimpclose').addEventListener('click', () => { $('svimp').hidden = true; pending = null; });
+    $('svexpclose').addEventListener('click', () => { $('svexp').hidden = true; });
+    $('svcopy').addEventListener('click', async () => { const t = $('svexptext').value; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {}
+      if (!ok) { const ta = $('svexptext'); ta.focus(); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} }
+      $('svexpmsg').textContent = ok ? 'Copied. Paste it somewhere safe (a note, an email to yourself).' : 'This page is not allowed to use the clipboard here. The text is selected: copy it yourself.'; });
+    $('svfile').addEventListener('change', ev => { const f = ev.target.files && ev.target.files[0]; if (f) check(f, f.name); ev.target.value = ''; });
+    $('svcheck').addEventListener('click', () => check($('svpaste').value, 'pasted text'));
+    $('svslots').addEventListener('click', ev => { const b = ev.target.closest('button[data-sv]'); if (!b) return; const s = b.dataset.slot, act = b.dataset.sv;
+      if (act === 'save') saveTo(s); else if (act === 'load') loadFrom(s); else if (act === 'name') { const row = b.closest('.sv-slot'), inp = row.querySelector('input'); inp.hidden = !inp.hidden; if (!inp.hidden) { inp.value = slotName(s); inp.focus(); inp.select(); } }
+      else if (act === 'clear') del(s).then(refresh); });
+    $('svslots').addEventListener('change', ev => { const inp = ev.target.closest('input[data-slot]'); if (inp) { rename(inp.dataset.slot, inp.value.trim()); } });
+    $('svslots').addEventListener('keydown', ev => { const inp = ev.target.closest('input[data-slot]'); if (inp && ev.key === 'Enter') inp.blur(); });
+    refresh();
+  }
+  let refreshing = null;
+  async function refresh() {
+    const box = $('svslots'); if (!box) return;
+    if (refreshing) return refreshing;
+    refreshing = (async () => {
+      const rows = [];
+      for (const s of [...SLOTS, 'auto']) { let rec = null, legacy = false; try { rec = await get(s); if (!rec && s === 'slot1') { rec = await get('manual'); legacy = !!rec; } } catch (e) {}
+        const m = rec ? rec.meta || { name: legacy ? 'Older save' : slotName(s), planet: null, year: rec.year, geo: rec.geoYears, when: rec.when, size: 0 } : null;
+        const info = m ? `${esc(m.planet || (rec.system && rec.system.bodies[rec.cur] ? rec.system.bodies[rec.cur].name : 'world'))}, ${yearText(m.year || 0, m.geo)}${m.size ? ' · ' + fmtBytes(m.size) : ''} · ${ago(m.when)}${legacy ? ' · older save' : ''}` : 'Empty';
+        const auto = s === 'auto';
+        rows.push(`<div class="sv-slot" data-slot="${s}"><div class="sv-info"><b>${esc(slotName(s))}</b><small>${info}</small><input data-slot="${s}" hidden maxlength="30" aria-label="Name for ${esc(slotName(s))}"></div>
+          <div class="sv-btns">${auto ? '' : `<button data-sv="save" data-slot="${s}"${rec ? ` data-confirm="Tap again: save over it"` : ''}>Save</button>`}<button data-sv="load" data-slot="${s}" ${rec ? 'data-confirm="Tap again: load over this world"' : 'disabled'}>Load</button>${auto ? '' : `<button data-sv="name" data-slot="${s}" aria-label="Rename ${esc(slotName(s))}">Name</button>`}</div></div>`);
+      }
+      box.innerHTML = rows.join('');
+      refreshing = null;
+    })();
+    return refreshing;
+  }
+
+  // ---------- export ----------
+  async function exportWorld() {
+    const box = $('svexp'); $('svimp').hidden = true;
+    try {
+      window.__saveHold = (window.__saveHold || 0) + 1; let g, frozen; try { g = snapshot(); frozen = await freezeAsync(g); } finally { window.__saveHold = Math.max(0, window.__saveHold - 1); }
+      const name = fileName(g), bytes = await encode(frozen), text = TEXT_HEAD + b64(bytes); window.dispatchEvent(new CustomEvent('spore2:export'));
+      let downloaded = false; const inFrame = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+      try { const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' })), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); downloaded = true; } catch (e) {}
+      $('svexptext').value = text; box.hidden = false;
+      $('svexpmsg').textContent = downloaded && !inFrame ? `Downloaded ${name} (${fmtBytes(bytes.length)}). The same world as text is below if you would rather copy it.`
+        : `Asked the browser to download ${name} (${fmtBytes(bytes.length)}). Inside the Claude viewer downloads are usually blocked, so if nothing arrived, tap Copy and keep the text somewhere safe.`;
+      window.__lastExport = { name, size: bytes.length, text };
+      autosave('after export', true);
+    } catch (e) { box.hidden = false; $('svexptext').value = ''; $('svexpmsg').textContent = 'Could not export: ' + e.message; }
+  }
+  // ---------- import ----------
+  let pending = null;
+  async function check(input, label) {
+    const pv = $('svprev'); pv.hidden = false; pv.innerHTML = '<p class="note">Checking…</p>'; pending = null;
+    try {
+      const o = await open(input);
+      pending = o;
+      pv.innerHTML = `<div class="sv-card">${previewText(o.preview)}</div><p class="note">Loading replaces the world you are playing. It is autosaved first.</p><div class="row"><button id="svload" class="sv-go">Load this world</button><button id="svcancel">Cancel</button></div>`;
+      $('svload').addEventListener('click', async () => { if (!pending) return; const o2 = pending; pending = null; await autosave('before loading a world file', true); apply(o2, 'the world from ' + label); $('svimp').hidden = true; setTimeout(() => autosave('after loading a world file', true), 400); });
+      $('svcancel').addEventListener('click', () => { pending = null; pv.hidden = true; });
+    } catch (e) { pv.innerHTML = `<p class="note sv-bad">Refused: ${esc(e.message)}. Nothing was changed.</p>`; window.__lastRefusal = e.message; }
+  }
+
+  // ---------- autosave moments ----------
+  const IRREVERSIBLE = ['wipe', 'newp', 'earth', 'barren', 'newsys', 'primordial', 'seedall'];
+  /* a confirmed second tap reaches here (the confirm guard stops first taps in the capture phase before this runs); the picture is taken now, before the click acts */
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button'); if (!b) return;
+    if (IRREVERSIBLE.includes(b.id) || (b.dataset.tool === 'kill' && b.getAttribute('aria-pressed') !== 'true')) autosave('before ' + (b.dataset.label || b.textContent || '').trim().toLowerCase(), true); }, true);
+  let watch = null;
+  setInterval(() => { const P = window.__planet; if (!P || document.hidden) return;
+    const now = { planet: P, towns: (P.settlements || []).length, ended: (P.wars || []).filter(w => w.ended).length, kinds: (P.species || []).length + (P.animals || []).length + (P.fungi || []).length, sea: P.seaLevelM || 0 };
+    if (!watch || watch.planet !== P) { watch = Object.assign(now, { sea0: now.sea }); return; }
+    let why = '';
+    if (!watch.towns && now.towns) why = 'first settlement';
+    else if (now.ended > watch.ended) why = 'a war ended';
+    else if (watch.kinds >= 10 && now.kinds < watch.kinds * 0.75) why = 'a wave of extinctions';
+    else if (Math.abs(now.sea - watch.sea0) >= 50) why = 'the sea moved 50 m';
+    now.sea0 = why === 'the sea moved 50 m' ? now.sea : watch.sea0;
+    if (why) autosave(why);
+    watch = now; }, 5000);
+
+  // ---------- start ----------
+  function boot() { if (!host() || !$('saves')) { setTimeout(boot, 200); return; } msgEl = $('savemsg'); build();
+    (async () => { try { const found = []; for (const s of SLOTS) { const r = await get(s) || (s === 'slot1' ? await get('manual') : null); if (r) found.push(r); } const a = await get('auto');
+      if (found.length || a) { const last = [...found, a].filter(Boolean).sort((x, y) => ((y.meta || y).when || 0) - ((x.meta || x).when || 0))[0], m = last.meta || { planet: null, when: last.when };
+        say(`Found ${found.length ? found.length + (found.length === 1 ? ' save' : ' saves') : 'no saves'}${a ? ' and an autosave' : ''}. Newest: ${m.planet || 'a world'} from ${ago(m.when)}. Tap Load to carry on.`);
+        const adv = $('advicetext'); if (adv) adv.textContent = 'Found a saved world. Open the Game tab and tap Load to carry on.'; } } catch (e) {} })(); }
+  api.saveTo = saveTo; api.loadFrom = loadFrom; api.autosave = autosave; api.snapshot = snapshot; api.refresh = refresh; api.check = check; api.apply = apply; api.exportWorld = exportWorld;
+  api.lastAuto = () => ({ at: lastAuto, why: lastAutoWhy });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

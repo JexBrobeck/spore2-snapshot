@@ -1,0 +1,36 @@
+{
+ "name": "frozen",
+ "made": "2026-11-26",
+ "recipe": {
+  "name": "frozen",
+  "seed": 1107,
+  "year": 121,
+  "step": 5828,
+  "ok": true,
+  "note": "",
+  "extra": 0,
+  "towns": 0,
+  "realms": 0,
+  "wars": 0,
+  "animals": 0,
+  "species": 0,
+  "Tmean": 0,
+  "ice": 0.69,
+  "seconds": 101
+ },
+ "summary": {
+  "planet": "Ixlo",
+  "year": 122,
+  "step": 5876,
+  "planets": 1,
+  "species": 0,
+  "fungi": 0,
+  "animals": 0,
+  "animalPop": 0,
+  "peoples": 0,
+  "towns": 0,
+  "realms": 0,
+  "wars": 0
+ },
+ "hash": "74178e317d36562d"
+}

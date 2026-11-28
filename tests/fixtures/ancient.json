@@ -1,0 +1,36 @@
+{
+ "name": "ancient",
+ "made": "2026-11-26",
+ "recipe": {
+  "name": "ancient",
+  "seed": 4242,
+  "year": 442,
+  "step": 21236,
+  "ok": true,
+  "note": "seeded people: Gripper",
+  "extra": 401,
+  "towns": 11,
+  "realms": 2,
+  "wars": 0,
+  "animals": 11,
+  "species": 14,
+  "Tmean": 0,
+  "ice": 0.13,
+  "seconds": 336
+ },
+ "summary": {
+  "planet": "Ixlo",
+  "year": 443,
+  "step": 21284,
+  "planets": 1,
+  "species": 14,
+  "fungi": 10,
+  "animals": 11,
+  "animalPop": 40606,
+  "peoples": 1,
+  "towns": 11,
+  "realms": 2,
+  "wars": 0
+ },
+ "hash": "bfba19cba77b7dd5"
+}

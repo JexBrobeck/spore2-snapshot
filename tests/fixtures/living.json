@@ -1,0 +1,36 @@
+{
+ "name": "living",
+ "made": "2026-11-26",
+ "recipe": {
+  "name": "living",
+  "seed": 1102,
+  "year": 301,
+  "step": 14468,
+  "ok": true,
+  "note": "",
+  "extra": 0,
+  "towns": 0,
+  "realms": 0,
+  "wars": 0,
+  "animals": 10,
+  "species": 14,
+  "Tmean": 0,
+  "ice": 0.08,
+  "seconds": 157
+ },
+ "summary": {
+  "planet": "Ixlo",
+  "year": 302,
+  "step": 14516,
+  "planets": 1,
+  "species": 14,
+  "fungi": 10,
+  "animals": 10,
+  "animalPop": 38110,
+  "peoples": 0,
+  "towns": 0,
+  "realms": 0,
+  "wars": 0
+ },
+ "hash": "20ccf6624731da8c"
+}

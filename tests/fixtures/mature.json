@@ -1,0 +1,36 @@
+{
+ "name": "mature",
+ "made": "2026-11-26",
+ "recipe": {
+  "name": "mature",
+  "seed": 4242,
+  "year": 147,
+  "step": 7076,
+  "ok": true,
+  "note": "seeded people: Gripper",
+  "extra": 106,
+  "towns": 9,
+  "realms": 2,
+  "wars": 0,
+  "animals": 12,
+  "species": 14,
+  "Tmean": 0,
+  "ice": 0.18,
+  "seconds": 144
+ },
+ "summary": {
+  "planet": "Ixlo",
+  "year": 148,
+  "step": 7124,
+  "planets": 1,
+  "species": 14,
+  "fungi": 8,
+  "animals": 12,
+  "animalPop": 41901,
+  "peoples": 1,
+  "towns": 9,
+  "realms": 2,
+  "wars": 0
+ },
+ "hash": "7f3efc06216676d3"
+}

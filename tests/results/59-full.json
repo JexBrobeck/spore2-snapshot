@@ -1,0 +1,249 @@
+{
+ "build": 59,
+ "tier": "full",
+ "pages": true,
+ "when": "2026-11-27T00:55:00.737Z",
+ "green": true,
+ "tests": [
+  {
+   "kind": "page",
+   "name": "v_smoke",
+   "passed": 1,
+   "failed": 0,
+   "ms": 6774,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_clock",
+   "passed": 10,
+   "failed": 0,
+   "ms": 55517,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_watch",
+   "passed": 2,
+   "failed": 0,
+   "ms": 26982,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_saves",
+   "passed": 31,
+   "failed": 0,
+   "ms": 45119,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_gate53",
+   "passed": 2,
+   "failed": 0,
+   "ms": 24925,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_edio",
+   "passed": 22,
+   "failed": 0,
+   "ms": 10443,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_editor",
+   "passed": 12,
+   "failed": 0,
+   "ms": 14445,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_frame3",
+   "passed": 25,
+   "failed": 0,
+   "ms": 18077,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_panel",
+   "passed": 13,
+   "failed": 0,
+   "ms": 64332,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_b47",
+   "passed": 11,
+   "failed": 0,
+   "ms": 15200,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_b48",
+   "passed": 10,
+   "failed": 0,
+   "ms": 19198,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_ground",
+   "passed": 7,
+   "failed": 0,
+   "ms": 14121,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_startload",
+   "passed": 1,
+   "failed": 0,
+   "ms": 7576,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_minimap",
+   "passed": 2,
+   "failed": 0,
+   "ms": 11425,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_fixtures",
+   "passed": 24,
+   "failed": 0,
+   "ms": 17617,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_lab",
+   "passed": 6,
+   "failed": 0,
+   "ms": 19367,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_story",
+   "passed": 17,
+   "failed": 0,
+   "ms": 35815,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_goals",
+   "passed": 16,
+   "failed": 0,
+   "ms": 19311,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_frame3 (desktop)",
+   "passed": 25,
+   "failed": 0,
+   "ms": 18125,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_saves (desktop)",
+   "passed": 31,
+   "failed": 0,
+   "ms": 43347,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_edio (desktop)",
+   "passed": 22,
+   "failed": 0,
+   "ms": 10731,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_lab (desktop)",
+   "passed": 6,
+   "failed": 0,
+   "ms": 18475,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_story (desktop)",
+   "passed": 17,
+   "failed": 0,
+   "ms": 35699,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  },
+  {
+   "kind": "page",
+   "name": "v_goals (desktop)",
+   "passed": 16,
+   "failed": 0,
+   "ms": 18613,
+   "ok": true,
+   "fails": [],
+   "pageErr": "none"
+  }
+ ]
+}

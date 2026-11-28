@@ -1,0 +1,31 @@
+// build 48: the start screen with a custom star system, and the restyled planet card in the system view
+module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
+ await s(6500);
+ check('First launch shows the start screen',await page.evaluate(()=>{const o=document.querySelector('.fr-start');return o&&!o.hidden&&/NEW GAME/.test(o.innerText);}));
+ await page.screenshot({path:'/tmp/b48a.png'});
+ await page.fill('#stname','Brendan'); await page.click('[data-mode="normal"]'); await page.click('[data-star="custom"]'); await s(100);
+ await page.click('[data-slots="1"]'); await s(100);
+ await page.selectOption('[data-slot="3"] [data-k="type"]','water'); await page.selectOption('[data-slot="3"] [data-k="size"]','big'); await page.selectOption('[data-slot="1"] [data-k="moons"]','2'); await s(100);
+ check('Four orbits, a performance note for a big planet',await page.evaluate(()=>document.querySelectorAll('.fr-slot').length===4&&!!document.querySelector('.fr-perf')));
+ await page.screenshot({path:'/tmp/b48b.png'});
+ await page.click('[data-act="start"]'); await s(4000);
+ const st=await page.evaluate(()=>{const S=__sys();return {n:S.system.bodies.length,home:S.system.home,cur:S.cur,creative:S.creative,homeWater:S.system.bodies[S.system.home].spec.type,moons:S.system.bodies[1].moons.length,big:S.system.bodies[3].size,start:document.querySelector('.fr-start').hidden,player:localStorage.getItem('spore2.player')};});
+ check('Start makes the custom system: 4 planets, home is orbit 2 (balanced, water) with 2 moons, orbit 4 big',st.n===4&&st.home===1&&st.cur===1&&st.homeWater==='water'&&st.moons===2&&st.big>1.5&&st.start,JSON.stringify(st));
+ check('Normal mode chosen (energy is counted)',st.creative===false&&await page.evaluate(()=>!/∞/.test(hudamt.textContent)),await page.evaluate(()=>hudamt.textContent));
+ check('Name kept',st.player==='Brendan');
+ // the system view and its card
+ await page.evaluate(()=>document.querySelector('#views [data-v="system"]').click()); await s(900);
+ const c=await page.evaluate(()=>legend.innerText);
+ check('Card: Owned, numbers, life by kingdom',/Owned/.test(c)&&/Axial tilt/.test(c)&&/Coverage of water/.test(c)&&/Nitrogen/.test(c)&&/Creatures/.test(c)&&/Plants/.test(c)&&/Fungi/.test(c),c.replace(/\n/g,' | ').slice(0,200));
+ await page.click('[data-sys="next"]'); await s(700);
+ const c2=await page.evaluate(()=>legend.innerText);
+ check('Next planet: Not owned, Unbalanced box, claim price under the button',/Not owned/.test(c2)&&/Unbalanced/.test(c2)&&/Claim this planet\s*1,500 energy/.test(c2),c2.replace(/\n/g,' | ').slice(0,160));
+ await page.screenshot({path:'/tmp/b48c.png'});
+ // a water world from the builder starts wet
+ await page.evaluate(()=>{for(let i=0;i<2;i++)document.querySelector('[data-sys="next"]').click();}); await s(900);
+ check('Orbit 4 (water, unbalanced) starts with some sea',await page.evaluate(()=>{const S=__sys(),b=S.system.bodies[3];return b.planet&&b.planet.p.ocean>0.2;}));
+ // reopening from Game
+ await page.evaluate(()=>__sheet('game')); await s(200); await page.click('#newgame'); await s(300);
+ check('New game… reopens it',await page.evaluate(()=>!document.querySelector('.fr-start').hidden)); await page.click('[data-act="back"]'); await s(200);
+ check('Back closes it',await page.evaluate(()=>document.querySelector('.fr-start').hidden));
+ log(pass+' passed, '+fail+' failed');};

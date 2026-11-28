@@ -1,0 +1,465 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="preload" as="script" href="game.js"><link rel="preload" as="script" href="render.js"><link rel="preload" as="script" href="closeview.js"><link rel="preload" as="script" href="places.js"><link rel="preload" as="script" href="ui.js"><link rel="preload" as="script" href="input.js"><link rel="preload" as="script" href="powers.js"><link rel="preload" as="script" href="view.js"><link rel="preload" as="script" href="loop.js">
+</head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef1f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1622" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Planet Lab">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2728%27 fill=%27%231b3a6b%27/%3E%3Cpath d=%27M14 26c8-6 14 2 20-2s10-8 16-2c-2 10-12 8-16 14s-12 6-20-10z%27 fill=%27%234f9d4a%27/%3E%3C/svg%3E">
+<title>Spore 2 Planet Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one instrument column. Map on top, readouts under it, controls last. */
+:root {
+  --bg: #eef1f5; --panel: #ffffff; --ink: #16202e; --muted: #5b6878; --line: #d3dae3;
+  --accent: #b86a12; --accent-ink: #ffffff; --chip: #e2e7ee;
+  --display: "Chakra Petch", "Trebuchet MS", sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark;
+    --bg: #0d131c; --panel: #151d29; --ink: #e6ebf2; --muted: #8f9cae; --line: #283445;
+    --accent: #f0a93f; --accent-ink: #1a1206; --chip: #1f2a39; }
+}
+:root[data-theme="dark"] { color-scheme: dark;
+  --bg: #0d131c; --panel: #151d29; --ink: #e6ebf2; --muted: #8f9cae; --line: #283445;
+  --accent: #f0a93f; --accent-ink: #1a1206; --chip: #1f2a39; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 var(--body); }
+main { max-width: 760px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h1 { font: 600 22px/1.1 var(--display); margin: 0; letter-spacing: .02em; text-wrap: balance; }
+h2 { font: 600 13px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.clock { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; flex: 0 0 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.state { display: inline-block; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 12px; margin-left: 6px; }
+.mapwrap { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+canvas { display: block; width: 100%; aspect-ratio: 2 / 1; touch-action: pan-y; cursor: crosshair; }
+.legend { padding: 8px 12px 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.ramp { height: 10px; border-radius: 3px; }
+.ticks { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; margin-top: 3px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.swatches span { display: inline-flex; align-items: center; gap: 5px; }
+.swatches i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: 500 14px var(--body); color: var(--ink); background: var(--chip); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; touch-action: manipulation; }
+select { font: 500 14px var(--body); color: var(--ink); background: var(--chip); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-width: 100%; }
+.slider select { grid-column: 1 / -1; }
+.bank { align-self: center; font: 600 15px var(--display); font-variant-numeric: tabular-nums; min-width: 150px; white-space: nowrap; }
+.prow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 0 6px 10px; border-left: 4px solid var(--bc); margin-bottom: 8px; }
+.prow .pn { flex: 0 0 100%; font: 600 12px var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.prow button { font-size: 13px; padding: 6px 10px; }
+.prow button.own { background: var(--bc); border-color: var(--bc); color: #fff; }
+.prow button.lock { opacity: .5; }
+.prow button.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
+button:disabled { opacity: .45; cursor: default; }
+.dline { display: grid; grid-template-columns: 96px 40px 1fr 40px; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 14px; }
+.dline .dv { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; text-align: center; }
+.dline button { padding: 6px 0; font-weight: 600; }
+#dcost.over { color: #c63d2f; font-weight: 600; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lbl { align-self: center; font: 600 13px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); min-width: 92px; }
+.probe { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; font-variant-numeric: tabular-nums; height: 290px; overflow-y: auto; }
+.orgcard { height: auto; }
+details.sec { margin: 4px 0; border-top: 1px solid var(--line, #dde); padding-top: 4px; } details.sec > summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; } details.sec[open] > summary { margin-bottom: 2px; }
+.kl { display: inline-block; min-width: 56px; color: var(--muted, #667); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.org { font-size: 12.5px; padding: 4px 8px; margin: 4px 6px 0 0; display: inline-flex; align-items: center; gap: 6px; }
+.org i, .orgcard h3 i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.orgcard h3 { font: 600 16px var(--display); margin: 0 0 2px; display: flex; align-items: center; gap: 8px; }
+.orgcard table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.orgcard td { padding: 3px 0; border-top: 1px solid var(--line); }
+.orgcard td:last-child { text-align: right; font-weight: 600; }
+.orgcard td:first-child { white-space: nowrap; padding-right: 12px; vertical-align: top; }
+.orgcard ol { margin: 8px 0; padding-left: 0; list-style: none; }
+.orgcard li { padding: 3px 0; border-top: 1px solid var(--line); }
+.orgcard li em { font-style: normal; color: var(--muted); }
+.probe b { font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.stat { background: var(--panel); padding: 10px 12px; }
+.stat small { display: block; color: var(--muted); font-size: 12px; }
+.stat small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .stat strong { overflow-wrap: anywhere; }
+.stat strong { display: block; font: 600 16px/1.25 var(--display); font-variant-numeric: tabular-nums; }
+section.ctl { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 12px 6px; }
+.sys { font-size: 13px; line-height: 1.5; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sys div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sys .row { margin-top: 8px; white-space: normal; }
+.lin-parts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.lin-parts span { font-size: 12.5px; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.lin-parts span.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.lin-row { display: grid; grid-template-columns: 14px 1fr auto; gap: 2px 8px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.lin-row i { width: 12px; height: 12px; border-radius: 3px; align-self: center; }
+.lin-row b { font-weight: 600; } .lin-row em { font-style: normal; color: var(--muted); }
+.lin-row .sh { font-variant-numeric: tabular-nums; font-weight: 600; }
+.lin-row .dt { grid-column: 2 / -1; color: var(--muted); font-size: 12.5px; }
+.lin-row:has(canvas.por) { grid-template-columns: 40px 1fr auto; } .lin-row canvas.por { width: 36px; height: 36px; border-radius: 50%; align-self: center; grid-row: span 2; }
+#ochead canvas.por.big { float: right; width: 64px; height: 64px; border-radius: 50%; margin: 0 0 4px 8px; }
+.lin-ev { color: var(--muted); font-size: 12.5px; margin: 10px 0 8px; }
+.slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; margin-bottom: 12px; }
+.slider label { font-size: 14px; }
+.slider output { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
+.slider input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); height: 28px; }
+p.note { color: var(--muted); font-size: 13px; margin: 0; max-width: 65ch; }
+
+/* home screen: clock, play, deep time, one advice line, view, map, tile bar, layers; everything else behind five tabs */
+#advice { box-sizing: content-box; font-size: 14px; padding: 0; border: solid transparent; border-width: 8px 10px; border-radius: 8px; background: rgba(127,127,127,.14); height: 40px; overflow: hidden; line-height: 20px; cursor: pointer; position: relative; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+#advice.open { height: auto; max-height: min(45vh, 260px); display: block; -webkit-line-clamp: unset; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+header h1 { font-size: 18px; }
+button { min-height: 44px; }
+.prow button, .dline button, .orgcard button { min-height: 40px; }
+.row.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+.row.scroll::-webkit-scrollbar { display: none; }
+.row.scroll > * { flex: 0 0 auto; }
+.row.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.row.seg button { padding: 8px 4px; font-size: 13.5px; }
+#views.row.seg { grid-template-columns: repeat(5, 1fr); gap: 4px; } #views.row.seg button { padding: 8px 2px; font-size: 13px; }
+#timebar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#geoRow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#geoRow .lbl { grid-column: 1 / -1; min-width: 0; font-size: 12px; }
+#geoRow .lbl small { font: inherit; text-transform: none; letter-spacing: 0; }
+#geoRow button { padding: 8px 2px; font-size: 14px; }
+/* main controls: the map and its layers sit together */
+#layers { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); padding-right: 48px; scroll-padding-right: 48px; }
+#layers button { min-height: 40px; padding: 6px 12px; font-size: 13.5px; }
+.legend { font-size: 12px; padding: 6px 10px 8px; }
+.swatches { gap: 2px 9px; }
+/* the tile panel: only as tall as it needs before a tap, steady once a tile is chosen */
+#probe:not(:has(b)) { height: auto; color: var(--muted); }
+#probe:has(details.sec) { height: auto; max-height: 72vh; } /* a settlement's card opens to its full length, up to most of the screen */
+/* tools: an even grid */
+#tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#tools .lbl { grid-column: 1 / -1; min-width: 0; }
+#tools button { padding: 8px 4px; font-size: 13.5px; }
+/* planet readouts in groups */
+.stats h3 { grid-column: 1 / -1; margin: 0; padding: 10px 12px 4px; background: var(--panel); font: 600 12px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.stats { grid-template-columns: 1fr 1fr; }
+.stat-pad { background: var(--panel); }
+main { padding-bottom: 24px; }
+.probe { height: 220px; }
+.tabs { position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); margin: 0 -6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 -4px 14px rgba(0,0,0,.12); }
+.tabs button { padding: 8px 0; font-size: 12.5px; border-color: transparent; background: transparent; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+html { scroll-padding-bottom: 90px; } /* things scrolled into view stop above the tab bar */
+details.ctl { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; }
+details.ctl > summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; }
+details.ctl > summary::-webkit-details-marker { display: none; }
+details.ctl > summary h2 { margin: 0; }
+details.ctl > summary::after { content: '+'; font: 600 18px var(--display); color: var(--muted); }
+details.ctl[open] > summary::after { content: '\2212'; }
+details.ctl[open] { padding-bottom: 6px; }
+.tabpanel { display: flex; flex-direction: column; gap: 14px; }
+.tabpanel[hidden] { display: none; }
+  /* even button grids on cards */
+  .btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 6px; margin: 4px 0 8px; }
+  .btns button.org { margin: 0; justify-content: center; min-height: 40px; font-size: 13px; }
+  #agent { line-height: 1.5; }
+  /* cell stage card */
+  #cellcard .goal { font: 600 15px/1.35 var(--display); margin-bottom: 8px; }
+  #cellcard .ebar { position: relative; height: 26px; border-radius: 6px; background: rgba(127,127,127,.18); overflow: hidden; margin-bottom: 4px; }
+  #cellcard .ebar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); opacity: .85; }
+  #cellcard .ebar u { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: .55; }
+  #cellcard .ebar span { position: relative; display: block; text-align: center; line-height: 26px; font-size: 12.5px; font-weight: 600; }
+  #cellcard .cstats { display: block; color: var(--muted); margin-bottom: 8px; font-size: 12px; }
+  #cellcard .orow span small { display: block; color: var(--muted); font-size: 11px; }
+  #cellcard .orow span.has { font-weight: 600; }
+  #cellcard .vgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 6px; }
+  #cellcard .vgrid button { min-height: 44px; text-align: left; font-size: 13px; line-height: 1.25; padding: 6px 8px; }
+  #cellcard .orgs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-top: 6px; }
+  #cellcard .orow { display: flex; align-items: center; gap: 4px; }
+  #cellcard .orow span { flex: 1; font-size: 13px; line-height: 1.2; }
+  #cellcard .orow button { min-width: 40px; min-height: 40px; padding: 0; font-size: 18px; }
+  #cellcard .orow button:disabled { opacity: 0.35; }
+  #cellcard .cinfo { background: rgba(127,127,127,0.12); border-radius: 6px; padding: 6px 8px; margin: 4px 0; }
+  #cellcard .wide { min-height: 44px; width: 100%; margin: 4px 0; }
+
+/* start screen and busy screen */
+#splash { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 92%, transparent); }
+#splash[hidden] { display: none; }
+#splash div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+#splash b { font: 600 26px var(--display); letter-spacing: .02em; }
+#splash span { color: var(--muted); font-size: 14px; }
+#splash span::before { content: ''; display: block; width: 28px; height: 28px; margin: 0 auto 10px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #splash span::before { animation: none; } }
+/* a button that asks for a second tap before it destroys anything */
+button.arm { background: #c63d2f !important; border-color: #c63d2f !important; color: #fff !important; }
+/* the organism card takes the tile panel's place, at full height */
+.probe.orgcard { height: auto; max-height: none; }
+/* first-run welcome */
+#welcome { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+#welcome h2 { margin-bottom: 6px; }
+#welcome ol { margin: 0 0 10px; padding-left: 20px; } #welcome li { margin-bottom: 4px; }
+.hud { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; margin: -4px 0 -4px; font: 600 15px var(--display); cursor: pointer; font-variant-numeric: tabular-nums; }
+.hud .inf { font-size: 24px; line-height: 1; color: var(--accent); }
+.hud .amt { color: var(--accent); }
+.hud small { font: 400 12px var(--body); color: var(--muted); }
+.hud > * { white-space: nowrap; } .hud .cost { overflow: hidden; text-overflow: ellipsis; min-width: 0; margin-left: auto; font: 500 12px var(--body); color: var(--muted); text-align: right; }
+.plrow { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.plrow canvas { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 8px; background: var(--chip); }
+.plrow b { display: block; } .plrow small { color: var(--muted); display: block; font-size: 12px; line-height: 1.35; }
+.plrow .pop { margin-left: auto; font: 600 14px var(--display); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.techrow { padding: 6px 4px; border-bottom: 1px solid var(--line); font-size: 13px; cursor: pointer; } .techrow small { color: var(--muted); display: block; line-height: 1.35; } .techrow.known b { color: var(--accent, #2a7f3a); } .techrow.blocked { opacity: .72; } .techrow.sel { background: var(--chip); border-radius: 8px; }
+.techtier { margin: 12px 0 2px; font: 700 12px var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.whyrow { padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px; } .whyrow em { color: var(--muted); font-style: normal; } .whyrow[data-fly] { cursor: pointer; } .whyrow i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.feeditem { padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px; } .feeditem em { color: var(--muted); font-style: normal; }
+.mapwrap { position: relative; }
+.camctl { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 3; }
+.camctl button { width: 34px; height: 34px; padding: 0; border-radius: 50%; font: 600 20px/1 var(--display); background: rgba(15,22,34,.72); color: #fff; border-color: rgba(255,255,255,.35); }
+#scalebar { background: rgba(15,22,34,.72); color: #fff; border-radius: 99px; padding: 5px 11px; font: 600 12px var(--display); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.crumbs { font: 500 12px var(--body); color: var(--muted); margin: -6px 2px -4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .crumbs b { color: var(--ink); font-weight: 600; } .crumbs a { color: inherit; text-decoration: underline dotted; cursor: pointer; }
+.finder input { width: 100%; font: 400 14px var(--body); padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+#findres { display: grid; } #findres button { text-align: left; border-radius: 0; border-width: 0 0 1px 0; background: var(--panel); } #findres button small { color: var(--muted); } #findres:empty { display: none; }
+</style>
+<link rel="stylesheet" href="frame.css">
+</head>
+<body>
+<div id="splash" role="status" aria-live="polite"><div><b>Planet Lab</b><span>Settling the climate…</span></div></div>
+<main>
+  <div id="hud" class="hud" role="status" aria-live="off" title="Energy: tap to open Powers"><span>Energy</span><span id="hudamt" class="amt"></span><small id="hudinc"></small><span id="hudcost" class="cost"></span></div>
+  <header>
+    <h1>Planet Lab <span class="state" id="state">Forming</span></h1>
+    <div class="clock" id="clock">Year 0</div>
+  </header>
+  <div id="welcome" hidden><h2>Welcome to Planet Lab</h2><ol>
+    <li>Life evolves here on its own. Tap any spot on the map to see its climate and who lives there.</li>
+    <li>Set <b>Deep time</b> to 10,000 and press <b>Fast forward</b> to watch peoples rise.</li>
+    <li><b>Close-up</b> shows single animals with their own brains; <b>Cells</b> lets you play the cell stage. The tabs at the bottom hold tools, designers and settings.</li>
+  </ol><button id="welcomeok">Got it</button></div>
+  <div id="advice" ><b>Next:</b> <span id="advicetext"></span></div>
+  <div class="row" id="timebar">
+    <button id="play" aria-pressed="true">Pause</button>
+    <button id="fast" aria-pressed="false">Fast forward</button>
+  </div>
+  <div class="row" id="geoRow" role="group" aria-label="Deep time: years per step">
+    <span class="lbl">Deep time <small>· years per step</small></span>
+    <button data-g="0" aria-pressed="true">Off</button>
+    <button data-g="10" aria-pressed="false" aria-label="10 years a step: watch history unfold">10</button>
+    <button data-g="100" aria-pressed="false" aria-label="100 years a step">100</button>
+    <button data-g="10000" aria-pressed="false" aria-label="10,000 years a step">10,000</button>
+    <button data-g="1000000" aria-pressed="false" aria-label="1 million years a step">1 million</button>
+  </div>
+  <div class="row seg" id="views" role="group" aria-label="View">
+    <button data-v="surface" aria-pressed="true">Map</button>
+    <button data-v="globe" aria-pressed="false">Globe</button>
+    <button data-v="system" aria-pressed="false">System</button>
+    <button data-v="close" aria-pressed="false">Close-up</button>
+    <button data-v="cells" aria-pressed="false">Cells</button>
+  </div>
+  <div id="crumbs" class="crumbs" aria-label="Where you are"></div>
+  <div class="mapwrap">
+    <canvas id="map" width="864" height="432" aria-label="World map of the simulated planet"></canvas>
+    <div class="camctl" id="camctl"><span id="scalebar" role="status" aria-live="off"></span><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+    <div class="legend" id="legend"></div>
+    <div class="legend" id="askbox" hidden><b id="askwho"></b> <span style="color:var(--muted)">Questions it would be glad to be asked (tap one, or type your own):</span><div class="btns" id="askchips"></div><div class="row" style="margin-top:6px;gap:6px"><input id="askin" type="text" maxlength="80" autocomplete="off" placeholder="Ask it anything…" aria-label="Ask this animal a question" style="flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid var(--line);font:inherit"><button id="askgo" class="org">Ask</button></div><div class="row" style="margin-top:4px;gap:6px"><button id="askcopy" class="org" title="Copy everything an AI needs to answer as this one, with your question">Copy for my AI</button><small id="askai" style="color:var(--muted)"></small></div><div id="askans"></div><details id="mindbox" style="margin-top:8px"><summary><b>Its mind, at work</b></summary><canvas id="mindcv" width="360" height="190" style="display:block;width:100%;height:auto;border-radius:8px;background:var(--chip)" aria-label="The evolved network of the animal you follow"></canvas><div id="mindcap" class="note"></div></details></div>
+  </div>
+  <div class="row seg" id="layergroups" role="group" aria-label="Kinds of map layer"></div>
+  <div class="row scroll" id="layers" role="group" aria-label="Map layer"></div>
+  <div class="finder"><input id="find" type="search" placeholder="Find a town, realm or people" aria-label="Find a town, realm or people" autocomplete="off"><div id="findres" role="listbox"></div></div>
+  <div class="probe" id="probe">Tap the map to read the climate at that spot.</div>
+  <div class="probe orgcard" id="orgcard" hidden></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="More">
+    <button role="tab" data-tab="tools" aria-selected="false">Tools</button>
+    <button role="tab" data-tab="life" aria-selected="false">Life</button>
+    <button role="tab" data-tab="planet" aria-selected="false">Planet</button>
+    <button role="tab" data-tab="peoples" aria-selected="false">Peoples</button>
+    <button role="tab" data-tab="powers" aria-selected="false">Powers</button>
+    <button role="tab" data-tab="game" aria-selected="false">Game</button>
+  </nav>
+  <section class="tabpanel" id="tab-tools" data-tabpanel="tools" hidden>
+  <p class="note">What a tap on the map does. Artifacts, impacts and water work on the planet you are looking at.</p>
+  <div class="row" id="tools" role="group" aria-label="What a tap on the map does">
+    <span class="lbl">Map tool</span>
+    <button data-tool="inspect" aria-pressed="true">Inspect</button>
+    <button data-tool="raise" data-need="raise" aria-pressed="false">Raise land</button>
+    <button data-tool="lower" data-need="lower" aria-pressed="false">Lower land</button>
+    <button data-tool="moveland" data-need="moveland" aria-pressed="false">Move land</button>
+    <button data-tool="quake" data-need="quake" aria-pressed="false">Earthquake</button>
+    <button data-tool="comet" data-need="impact" aria-pressed="false">Impact</button>
+    <button data-tool="dust" data-need="dust" aria-pressed="false">Remove dust</button>
+    <button data-tool="sow" data-need="sow" aria-pressed="false">Sow seeds</button>
+    <button data-tool="moveplants" data-need="moveplants" aria-pressed="false">Move plants</button>
+    <button data-tool="kill" data-need="kill" aria-pressed="false">Kill species</button>
+    <button data-tool="omen" data-need="omen" aria-pressed="false">Send an omen</button>
+    <button data-tool="dream" data-need="dream" aria-pressed="false">Send a dream</button>
+    <button data-tool="artifact" aria-pressed="false">Place artifact</button>
+    <button data-tool="remove" aria-pressed="false">Remove artifact</button>
+  </div>
+  <div class="row">
+    <span class="lbl"><label for="arttype">Artifact</label></span>
+    <select id="arttype"></select>
+  </div>
+  <div class="row">
+    <span class="lbl"><label for="omentype">Omen / dream</label></span>
+    <select id="omentype" aria-label="Kind of omen"></select>
+    <select id="dreamtype" aria-label="What the dream is of"></select>
+  </div>
+  <div class="row">
+    <span class="lbl"><label for="imptype">Impactor</label></span>
+    <select id="imptype" aria-label="Impactor kind"><option value="icy">Icy comet (brings water)</option><option value="rock">Rocky meteor (no water)</option></select>
+    <select id="impsize" aria-label="Impactor size"><option value="0.5">Small</option><option value="1" selected>Medium</option><option value="2">Large</option></select>
+    <select id="impspeed" aria-label="Impact speed"><option value="1">Slow</option><option value="2">Fast</option></select>
+  </div>
+  <div class="row" role="group" aria-label="Water level">
+    <span class="lbl">Water level</span>
+    <button id="waterdn" data-need="water">Lower</button>
+    <button id="waterup" data-need="water">Raise</button>
+  </div>
+  </section>
+  <section class="tabpanel" id="tab-life" data-tabpanel="life" hidden>
+  <div class="row" role="group" aria-label="Plant life">
+    <span class="lbl">Plant life</span>
+    <button id="seedall" data-confirm="Tap again: replace all plants">Earth-like plants</button>
+    <button id="primordial" data-confirm="Tap again: back to first cells">First cells only</button>
+    <button id="wipe" data-confirm="Tap again: wipe out all life">Wipe out all life</button>
+  </div>
+  <section class="ctl" id="designer"><h2>Design an organism</h2><div data-slot="editor-open"></div>
+    <p class="note" style="margin-bottom:10px">Evolve or devolve one organism line by line, then set it down. Leaves earn its energy and every other part spends it, so it only survives and spreads where the place pays for it.</p>
+    <div class="slider"><label for="dking">Kingdom</label><output></output><select id="dking"><option value="plant">Plant</option><option value="fungus">Fungus</option><option value="animal">Animal</option></select></div>
+    <div class="slider"><label for="dparent">Start from</label><output></output><select id="dparent"></select></div>
+    <canvas id="dprev" width="320" height="200" style="display:block;width:100%;max-width:320px;height:auto;margin:6px auto;border-radius:10px" aria-label="Preview of the organism you are designing"></canvas>
+    <div id="dparts"></div>
+    <div class="slider" style="margin-top:8px"><label for="dtype" id="dtypel">Leaf type</label><output></output><select id="dtype"></select></div>
+    <p class="note" id="dcost" style="margin-bottom:10px;min-height:3em"></p>
+    <div class="row" style="margin-bottom:10px"><button data-tool="design" data-need="design" id="dgo" aria-pressed="false">Set it down: then tap land</button></div>
+  </section>
+  <details class="ctl" id="lineages"><summary><h2>Lineages: plants, fungi and animals</h2></summary><div id="lin"></div></details>
+  </section>
+  <section class="tabpanel" id="tab-planet" data-tabpanel="planet" hidden>
+  <div class="pp" id="pp">
+    <canvas id="ppic" width="640" height="260" aria-label="A cut-away of the planet: its core, crust, ice, sea, clouds and the sunlight it reflects, drawn from the live numbers"></canvas>
+    <div class="ppread" id="ppread" role="status" aria-live="off"></div>
+    <p class="ppsettle" id="ppsettle" hidden>Settling: the clock runs fast for a few seconds so you can watch the planet answer.</p>
+    <div class="pptabs" role="tablist" aria-label="Planet settings"><button role="tab" data-pt="geo" aria-selected="true">Geosphere</button><button role="tab" data-pt="atmo" aria-selected="false">Atmosphere</button><button role="tab" data-pt="bio" aria-selected="false">Biosphere</button><button role="tab" data-pt="sky" aria-selected="false">Sky</button></div>
+    <div class="pptip" id="pptip">Move a slider: what it does shows here, and the planet answers within a few seconds.</div>
+    <div class="ppane" data-ptp="geo" id="g-geo"></div>
+    <div class="ppane" data-ptp="atmo" id="g-atmo" hidden></div>
+    <div class="ppane" data-ptp="bio" id="g-bio" hidden></div>
+    <div class="ppane" data-ptp="sky" id="g-sky" hidden></div>
+  </div>
+  <details class="ctl"><summary><h2>All the numbers</h2></summary><div class="stats" id="stats"></div></details>
+  </section>
+  <section class="tabpanel" id="tab-peoples" data-tabpanel="peoples" hidden>
+  <p class="note">Every people that has learned to talk or settle, biggest first. Tap one to open its card.</p>
+  <div id="peoplelist"></div>
+  <details class="ctl" id="techbox"><summary><h2>Technology</h2></summary><div class="slider"><label for="techsel">People</label><output></output><select id="techsel"></select></div><p class="note" id="technote">Tap a skill to ring, on the map, the towns whose people know it.</p><div id="techtree"></div></details>
+  <details class="ctl" id="chronbox"><summary><h2>Chronicle</h2></summary><p class="note">The history of this world as a book, written from what was recorded.</p><div class="row"><button type="button" id="chrondl">Download (Markdown)</button><button type="button" id="chroncopy">Copy</button></div><div id="chronbody"></div></details>
+  <details class="ctl" id="whybox" open><summary><h2>What happened, and why</h2></summary><div id="whyfeed"></div></details>
+  <details class="ctl" id="histbox"><summary><h2>History</h2></summary><canvas id="histcv" width="360" height="150" style="display:block;width:100%;height:auto;border-radius:10px;background:var(--chip)" aria-label="The world through time"></canvas><input type="range" id="histsl" min="0" max="0" value="0" style="width:100%" aria-label="Scrub through the world's history"><div id="histcap" class="note"></div></details>
+  <details class="ctl" id="feedbox" open><summary><h2>What peoples have found</h2></summary><div id="feed"></div></details>
+  </section>
+  <section class="tabpanel" id="tab-powers" data-tabpanel="powers" hidden>
+  <div class="row">
+    <span class="lbl">Energy</span>
+    <span id="bank" class="bank">unlimited</span>
+    <button id="creative" aria-pressed="true">Creative mode: on</button>
+  </div>
+  <section class="ctl" id="powers"><h2>Powers</h2>
+    <p class="note" style="margin-bottom:10px">Each row is a branch, unlocked left to right with energy. In creative mode everything is unlocked and free.</p>
+    <div id="ptree"></div>
+    <p class="note" id="pinfo" style="height:5.8em;overflow:hidden;margin:10px 0"></p>
+    <div class="row" style="margin-bottom:10px"><button id="pbuy" disabled>Unlock</button></div>
+  </section>
+  </section>
+  <section class="tabpanel" id="tab-game" data-tabpanel="game" hidden>
+  <div class="row">
+    <button id="newp" data-confirm="Tap again: replace this planet">New planet</button>
+    <button id="earth" data-confirm="Tap again: reset this planet">Reset to Earth-like</button>
+    <button id="barren" data-confirm="Tap again: replace with a barren world">New barren planet</button>
+    <button id="newsys" data-confirm="Tap again: replace the whole system">New solar system</button>
+  </div>
+  <div id="saves" class="sv"></div>
+  <div id="savemsg" role="status" style="min-height:2.8em;font-size:13px;color:var(--muted)">Not saved yet. The game also saves itself every two minutes while it runs, and before anything that can't be undone.</div>
+  <div id="clockmsg" style="height:2.8em;overflow:hidden;font-size:13px;color:var(--muted)">Life and culture need deep time. History needs it slower: the clock eases itself down when a people starts farming, and again at industry.</div>
+  <details class="ctl" id="devsec"><summary><h2>Developer</h2></summary>
+  <p class="note">The Lab runs quick checks of the game on this device: it loads, saves and reads back exactly, the same world runs the same twice, and no number breaks. About a minute; the world you are playing is not changed.</p>
+  <div class="row"><button id="openlab">Open the Lab</button></div>
+  </details>
+  <details class="ctl"><summary><h2>How the planet works</h2></summary>
+  <p class="note">Sunlight by latitude and season comes from the axial tilt and orbit. Temperature is an energy balance of absorbed sunlight against heat lost to space, with greenhouse gases, ice, clouds and heat transport. Rain follows evaporation, prevailing winds and mountains, and drains to the sea as rivers. Day length sets how many wind belts form. The Deep time button makes each simulated year also stand for 10,000 or 1 million years of slow change: volcanoes add carbon dioxide and rain on warm rock removes it, and at the faster setting you can watch the plates drift, mountains rise where they collide and old ranges wear down. The land itself comes from tectonic plates, which you do not control: where they collide you get mountain belts, trenches and volcano arcs, and where they split you get ridges and rifts. Plate activity sets the volcanic output. Ocean currents drift with the winds and turn along coasts, carrying warm water toward the poles on one side of each ocean and cold water back on the other. The moon raises tides, highest in bays and shallow seas, and a large moon keeps the axial tilt steady; with a weak moon and the carbon cycle clock running, the tilt wanders. Core heat scales volcanic output and plate speed and warms the surface slightly. Plant life starts as single cells in the sea. Lineages come ashore, split into changed daughters, and now and then step one of their lines up a level (longer roots for drier ground, a stiffer stem, one more branch, better leaves, seeds then flowers then fruit) or take on a leaf type suited to a climate; leaves earn a plant's energy and everything else spends it; lineages that lose their range go extinct. Each grows where temperature, rain and carbon dioxide suit it, taller ones shading shorter ones, and spreads into neighbouring land; they darken the ground, return water to the air, help rock weather, and over deep time they and the sea's plankton set the oxygen level. Energy trickles in every year and unlocks powers in the Powers tree; creative mode makes everything free. Animals begin as drifting plankton eaters in the sea. Digestion earns their energy; the mouth sets what they eat; fins, then legs or wings with lungs, decide where they can live; eyes, skin and size change how well they find food, hunt and survive. Plant eaters crop plants and carry pollen and seeds for flowering ones; hunters keep plant eaters down. Fungi have lines of their own (threads, stalk, cap, digestion) and three ways to feed: rotting dead plants, which returns nutrients; partnering with plant roots, which helps both spread; or living off plants as parasites, which thins them. You act as a catalyst: raise or lower land and water, strike with comets to bring water, place artifacts that warm, chill, change the air or speed up mutation and growth, set planet-wide mutation and reproduction rates, and hand-pick the parts of a single organism. Whether anything survives and spreads is decided by the place it lives in. Climate takes a few years to settle after a change.</p>
+  </details>
+  </section>
+</main>
+
+<script src="units.js"></script>
+<script src="ledger.js"></script>
+<script src="names.js"></script>
+<script src="sim.js"></script>
+<script src="culture.js"></script>
+<script src="language.js"></script>
+<script src="memory.js"></script>
+<script src="tellings.js"></script>
+<script src="wealth.js"></script>
+<script src="works.js"></script>
+<script src="persons.js"></script>
+<script src="disease.js"></script>
+<script src="diplomacy.js"></script>
+<script src="campaign.js"></script>
+<script src="design.js"></script>
+<script src="tools.js"></script>
+<script src="wonders.js"></script>
+<script src="insight.js"></script>
+<script src="omens.js"></script>
+<script src="boats.js"></script>
+<script src="buildings.js"></script>
+<script src="society.js"></script>
+<script src="closeup.js"></script>
+<script src="mind.js"></script>
+<script src="folk.js"></script>
+<script src="lives.js"></script>
+<script src="mark.js"></script>
+<script src="calamity.js"></script>
+<script src="thought.js"></script>
+<script src="chronicle.js"></script>
+<script src="speech.js"></script>
+<script src="cells.js"></script>
+<script src="town.js"></script>
+<script src="art.js"></script>
+<script src="ground.js"></script>
+<script src="battle.js"></script>
+<script src="clock.js"></script>
+<script>
+
+'use strict';
+  /* a button marked data-confirm acts only on a second tap within four seconds: one mis-tap must never throw away a world */
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button[data-confirm]'); if (!b) return;
+    if (b.classList.contains('arm') && performance.now() - b._armedAt < 450) { ev.stopImmediatePropagation(); ev.preventDefault(); return; } // the same tap arriving twice (the page clicks on finger-up and the browser clicks again): not a second tap
+    if (b.classList.contains('arm')) { b.classList.remove('arm'); b.textContent = b.dataset.label; clearTimeout(b._armT); return; } // a real second tap: let it through
+    ev.stopImmediatePropagation(); ev.preventDefault(); for (const o of document.querySelectorAll('button.arm')) { o.classList.remove('arm'); o.textContent = o.dataset.label; }
+    b.dataset.label = b.textContent; b.textContent = b.dataset.confirm; b.classList.add('arm'); b._armedAt = performance.now(); b._armT = setTimeout(() => { b.classList.remove('arm'); b.textContent = b.dataset.label; }, 4000); }, true);
+  /* tabs: one panel open at a time, or none; a second tap on the open tab closes it. Buttons act on a normal tap (click), never on finger-down */
+  const tabBtns = [...document.querySelectorAll('#tabs [data-tab]')];
+  function openTab(t) { for (const b of tabBtns) b.setAttribute('aria-selected', String(b.dataset.tab === t)); for (const p of document.querySelectorAll('[data-tabpanel]')) p.hidden = p.dataset.tabpanel !== t; if (t === 'peoples' && window.__peoples) window.__peoples(true); try { localStorage.setItem('spore2tab', t || ''); } catch (e) {} }
+  for (const b of tabBtns) b.addEventListener('click', () => { const t = b.getAttribute('aria-selected') === 'true' ? null : b.dataset.tab; openTab(t); if (t) document.getElementById('tabs').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  window.__openTabFor = sel => { const e = document.querySelector(sel), p = e && e.closest('[data-tabpanel]'); if (p && p.hidden) openTab(p.dataset.tabpanel); }; // used by the tests to open the tab a person would open first
+  try { const t0 = localStorage.getItem('spore2tab'); if (t0) openTab(t0); } catch (e) {}
+  document.getElementById('advice').addEventListener('click', () => document.getElementById('advice').classList.toggle('open'));
+/* paint the start screen first, then let the climate settle */
+const BOOT = ["game.js","render.js","closeview.js","places.js","ui.js","input.js","powers.js","view.js","loop.js"]; /* build 60: the game's parts, loaded in order once the start screen has painted (they share one scope: classic scripts) */
+function bootGame(done) { let n = 0; for (const f of BOOT) { const s = document.createElement('script'); s.src = f; s.async = false; s.onload = () => { if (++n === BOOT.length) done(); }; s.onerror = () => { document.getElementById('splash').textContent = 'Could not load ' + f + '. Please reload.'; }; document.body.appendChild(s); } }
+requestAnimationFrame(() => setTimeout(() => bootGame(() => { document.getElementById('splash').hidden = true; }), 30));
+</script>
+<script src="frame.js"></script>
+<script src="panel.js"></script>
+<script src="mapui.js"></script>
+<script src="start.js"></script>
+<script src="saves.js"></script>
+<script src="story.js"></script>
+<script src="goals.js"></script>
+<script>/* build 54: the Lab is loaded only when asked for (Game › Developer, or ?lab) */
+  (function () { let loading = null; const load = () => loading || (loading = new Promise((res, rej) => { if (window.Lab) return res(); const s = document.createElement('script'); s.src = 'lab.js'; s.onload = res; s.onerror = rej; document.body.appendChild(s); }));
+    window.__openLab = () => load().then(() => Lab.open());
+    const b = document.getElementById('openlab'); if (b) b.addEventListener('click', () => window.__openLab());
+    if (/[?&]lab(\b|=|&|$)/.test(location.search)) (function go() { if (window.__planet && window.Saves) window.__openLab(); else setTimeout(go, 300); })(); })();
+</script>
+<script src="editor.js"></script>
+</body>
+</html>
+
+</body></html>

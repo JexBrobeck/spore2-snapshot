@@ -1,0 +1,80 @@
+/* view.js — build 60: part of the game page, moved out of index.html.
+   Moving through the world: switching views, the breadcrumbs and Find.
+   Contract — Owns: setView, the scale names, crumbsBar, the finder.
+   Reads and writes: view, cam. Runs: when the view changes.
+   The parts share one scope: they are classic scripts loaded in order by the page (see index.html, BOOT), so a name declared here is visible to the parts after it.
+   The order is load-bearing: game, render, closeview, places, ui, input, powers, view, loop. */
+'use strict';
+  /* ---- moving through the world ---- */
+  function snapTown(ev, k) { const r = cv.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * cv.width, py = (ev.clientY - r.top) / r.height * cv.height; let best = null, bd = 48; /* a finger is wide: the nearest town within about a thumb's width is the one meant */
+    for (const st of planet.settlements) { const q = pos(st.k % planet.W, (st.k / planet.W) | 0); if (!q.vis) continue; const d = Math.hypot(q.x - px, q.y - py); if (d < bd) { bd = d; best = st; } } return best ? best.k : k; }
+  const cellAtPx = (px, py) => { const r = cv.getBoundingClientRect(); return cellAt({ clientX: r.left + px / cv.width * r.width, clientY: r.top + py / cv.height * r.height }); };
+  function drawScale() { const el = $('scalebar'); if (!el) return; const t = scaleName() + (view === 'surface' && cam.tz > 1.05 ? ' \u00d7' + cam.tz.toFixed(1) : ''); if (el.textContent !== t) el.textContent = t; }
+  function toGlobe() { const W = planet.W, H = planet.H; startDive(-1); glon = (cam.cx / W * 2 - 1) * Math.PI; glat = clampv((90 - cam.cy / H * 180) * Math.PI / 180, -1.4, 1.4); cam.gz = 1.7; cam.tgz = 1; gdirty = true; setView('globe'); camGo(); }
+  function toSurface() { const W = planet.W, H = planet.H; startDive(1); cam.z = cam.tz = 1; cam.cx = cam.tcx = (glon / Math.PI + 1) / 2 * W; cam.cy = cam.tcy = H / 2; cam.gz = cam.tgz = 1; setView('surface'); camGo(); }
+  function toSystem() { startDive(-1); cam.gz = cam.tgz = 1; setView('system'); camGo(); }
+  function diveIn(px, py) { const k = cellAtPx(px, py); if (k < 0) return; const W = planet.W; probeAt = { i: k % W, j: (k / W) | 0 }; let town = null, bd = 2.6;
+    for (const st of planet.settlements) { let dx = (st.k % W) - (k % W); dx -= W * Math.round(dx / W); const d = Math.hypot(dx, ((st.k / W) | 0) - ((k / W) | 0)); if (d < bd) { bd = d; town = st; } }
+    startDive(1, px, py); diveExact = true; try { if (town) { townId = town.id; townSel = null; setView('town'); } else if (planet.elev[k] > 0) setView('close'); else setView('cells'); } finally { diveExact = false; } camGo(); }
+  function climbOut() { const W = planet.W; let k = probeAt ? probeAt.j * W + probeAt.i : -1; if (view === 'town') { const st = townSettlement(); if (st) k = st.k; } if (k < 0) k = ((planet.H / 2) | 0) * W + (W / 2 | 0);
+    startDive(-1); cam.z = cam.tz = ZMAX * 0.85; cam.cx = cam.tcx = (k % W) + 0.5; cam.cy = cam.tcy = ((k / W) | 0) + 0.5; camFit(); setView('surface'); camGo(); }
+  function zoomStep(f, px, py) {
+    px = px === undefined ? cv.width / 2 : px; py = py === undefined ? cv.height / 2 : py; if (performance.now() < camLock) return;
+    if (view === 'surface') { if (f > 1 && cam.tz >= ZMAX * 0.98) return diveIn(px, py); if (f < 1 && cam.tz <= 1.005) return toGlobe(); camZoomAt(px, py, f); }
+    else if (view === 'globe') { if (f > 1 && cam.tgz >= GZMAX * 0.98) return toSurface(); if (f < 1 && cam.tgz <= GZMIN * 1.03) return toSystem(); cam.tgz = clampv(cam.tgz * f, GZMIN, GZMAX); camGo(); }
+    else if (view === 'system') { if (f > 1) { startDive(1, px, py); if (sel !== cur) switchTo(sel); setView('globe'); cam.gz = 0.7; cam.tgz = 1; camGo(); } }
+    else if (f > 1 && view === 'close' && patch) { startDive(1, px, py); groundK = patch.k; setView('ground'); camGo(); } /* past the close-up: stand on the ground and look across (build 49) */
+    else if (f < 1 && view === 'ground') { startDive(-1, px, py); if (groundK >= 0) { probeAt = { i: groundK % planet.W, j: (groundK / planet.W) | 0 }; diveExact = true; setView('close'); diveExact = false; } else setView('surface'); camGo(); }
+    else if (f < 1 && (view === 'close' || view === 'town' || view === 'cells')) climbOut();
+  }
+  cv.addEventListener('wheel', ev => { ev.preventDefault(); let dy = clampv(ev.deltaY * (ev.deltaMode === 1 ? 16 : 1), -240, 240); /* one flick of a trackpad is one step, not a dive through every scale */ const r = cv.getBoundingClientRect(); zoomStep(Math.exp(-dy * (ev.ctrlKey ? 0.006 : 0.0018)), (ev.clientX - r.left) / r.width * cv.width, (ev.clientY - r.top) / r.height * cv.height); }, { passive: false });
+  $('zin').addEventListener('click', () => zoomStep(1.7)); $('zout').addEventListener('click', () => zoomStep(1 / 1.7));
+  document.addEventListener('keydown', ev => { if (ev.target && /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return; if (ev.key === '+' || ev.key === '=') zoomStep(1.5); else if (ev.key === '-' || ev.key === '_') zoomStep(1 / 1.5); });
+  // ---- breadcrumbs and Find: where you are, and a way to go straight to a place ----
+  function crumbsBar() { const el = $('crumbs'); if (!el) return; const pn = system.bodies[cur].name; let t = `<a data-cr="system">Solar system</a> › <a data-cr="planet">${pn}</a>`;
+    if (view === 'surface' || view === 'town' || view === 'close' || view === 'cells') { let k = -1; if (view === 'surface') k = Math.min(planet.H - 1, Math.floor(cam.cy)) * planet.W + (Math.floor(cam.cx) % planet.W); else if (view === 'town') { const st = townSettlement(); k = st ? st.k : -1; } else if (probeAt) k = probeAt.j * planet.W + probeAt.i;
+      const o = k >= 0 ? planet.owner[k] : 0, st = o ? planet.settlements[o - 1] : null, R = st && st.realm ? (planet.realms || []).find(r => r.id === st.realm) : null;
+      if (R && view === 'surface' && cam.tz >= 1.5) t += ` › <a data-cr="realm" data-id="${R.id}">${R.name}</a>`; if (st && (view === 'town' || (view === 'surface' && cam.tz >= 4))) t += ` › ${view === 'town' ? '<b>' + st.name + '</b>' : '<a data-cr="town" data-id="' + st.id + '">' + st.name + '</a>'}`; }
+    t += ` › <b>${scaleName()}</b>`; if (el._t !== t) { el._t = t; el.innerHTML = t; } }
+  $('crumbs').addEventListener('click', ev => { const a = ev.target.closest('[data-cr]'); if (!a) return; const c = a.dataset.cr; if (c === 'system') setView('system'); else if (c === 'planet') setView('globe'); else if (c === 'realm') { const R = (planet.realms || []).find(r => r.id === +a.dataset.id), st = R && planet.settlements.find(q => q.id === R.seat); if (st) flyToTile(st.k, 3); } else if (c === 'town') { const st = planet.settlements.find(q => q.id === +a.dataset.id); if (st) flyToTile(st.k, 8); } });
+  function flyToTile(k, z) { if (!Number.isFinite(k)) return; if (view !== 'surface') { cam.z = cam.tz = 1; cam.cx = cam.tcx = planet.W / 2; cam.cy = cam.tcy = planet.H / 2; setView('surface'); } probeAt = { i: k % planet.W, j: (k / planet.W) | 0 }; camFly(k, z); showProbe(); }
+  window.__flyTo = flyToTile; window.__toolsHtml = st => toolsHtml(st); window.__wonderHtml = st => wonderHtml(st); window.__openTown = id => { townId = id; townSel = null; setView("town"); };
+  function findPlaces(q) { q = q.trim().toLowerCase(); if (q.length < 2) return []; const out = [], W = planet.W;
+    for (const st of planet.settlements) if (st.name && st.name.toLowerCase().includes(q)) out.push({ label: st.name, sub: 'town' + (st.realm ? ' of the ' + ((planet.realms || []).find(r => r.id === st.realm) || {}).name : ''), k: st.k, z: 8, r: st.name.toLowerCase().startsWith(q) ? 0 : 1 });
+    for (const R of planet.realms || []) if (R.name && R.name.toLowerCase().includes(q)) { const st = planet.settlements.find(x => x.id === R.seat); if (st) out.push({ label: R.name, sub: 'realm, seat ' + st.name, k: st.k, z: 3, r: R.name.toLowerCase().startsWith(q) ? 0 : 1 }); }
+    for (const a of planet.animals) if (a.name && a.name.toLowerCase().includes(q) && isPeople(a)) { const t = planet.settlements.filter(x => x.sp === a.id).sort((x, y) => y.size - x.size)[0]; let k = t ? t.k : -1; if (k < 0) { let bv = 0; for (let i = 0; i < planet.N; i += 1) if (a.cover[i] > bv) { bv = a.cover[i]; k = i; } } if (k >= 0) out.push({ label: a.name, sub: 'a people' + (t ? ', biggest town ' + t.name : ''), k, z: 4, r: a.name.toLowerCase().startsWith(q) ? 0 : 1 }); }
+    return out.sort((a, b) => a.r - b.r).slice(0, 8); }
+  let findHits = [];
+  $('find').addEventListener('input', () => { findHits = findPlaces($('find').value); $('findres').innerHTML = findHits.map((h, i) => `<button data-hit="${i}">${h.label} <small>${h.sub}</small></button>`).join(''); });
+  $('findres').addEventListener('click', ev => { const b = ev.target.closest('[data-hit]'); if (!b) return; const h = findHits[+b.dataset.hit]; $('find').value = ''; $('findres').innerHTML = ''; flyToTile(h.k, h.z); $('map').scrollIntoView({ block: 'center' }); });
+  const ptrs = new Map(); let pd = 0, pinchAcc = 1, lastTap = { t: 0, x: 0, y: 0 };
+  const gestureView = () => (view === 'surface' && tool === 'inspect') || view === 'globe';
+  const pdist = () => { const a = [...ptrs.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
+  const pmid = () => { const a = [...ptrs.values()], r = cv.getBoundingClientRect(); return { x: ((a[0].x + a[1].x) / 2 - r.left) / r.width * cv.width, y: ((a[0].y + a[1].y) / 2 - r.top) / r.height * cv.height }; };
+  function pinch(f, c) { /* two fingers: scale the view as they spread; past the end of a scale, keep spreading to dive */
+    if (view === 'surface') { const limit = f > 1 ? cam.tz >= ZMAX * 0.98 : cam.tz <= 1.005; if (limit) { pinchAcc *= f; if (pinchAcc > 1.3 || pinchAcc < 0.77) { const a = pinchAcc; pinchAcc = 1; zoomStep(a > 1 ? 2 : 0.5, c.x, c.y); ptrs.clear(); g1 = null; } } else { pinchAcc = 1; camZoomAt(c.x, c.y, f, true); } }
+    else if (view === 'globe') { cam.tgz = clampv(cam.tgz * f, GZMIN, GZMAX); cam.gz = cam.tgz; gdirty = true; draw(); if (cam.tgz >= GZMAX * 0.98 && f > 1) { pinchAcc *= f; if (pinchAcc > 1.2) { pinchAcc = 1; zoomStep(2); ptrs.clear(); g1 = null; } } else if (cam.tgz <= GZMIN * 1.03 && f < 1) { pinchAcc *= f; if (pinchAcc < 0.85) { pinchAcc = 1; zoomStep(0.5); ptrs.clear(); g1 = null; } } else pinchAcc = 1; }
+    else { pinchAcc *= f; if (pinchAcc > 1.35 || pinchAcc < 0.74) { const a = pinchAcc; pinchAcc = 1; zoomStep(a > 1 ? 2 : 0.5, c.x, c.y); ptrs.clear(); } } }
+  let g1 = null;
+  cv.addEventListener('pointerdown', ev => {
+    if (view === 'surface' && tool !== 'inspect') return pick(ev); /* the brush and the other tools act on the touch itself */
+    ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+    if (ptrs.size === 2) { pd = pdist(); pinchAcc = 1; g1 = null; return; } if (ptrs.size > 2) return;
+    if (!gestureView()) return pick(ev);
+    g1 = { x: ev.clientX, y: ev.clientY, cx: cam.tcx, cy: cam.tcy, lon: glon, lat: glat, moved: false }; });
+  cv.addEventListener('pointermove', ev => {
+    if (ptrs.has(ev.pointerId)) ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (ptrs.size === 2) { const d = pdist(); pinch(d / pd, pmid()); pd = d; return; }
+    if (!gestureView()) { if (ev.buttons && ptrs.size <= 1) pick(ev); return; }
+    if (!g1) return; const dx = ev.clientX - g1.x, dy = ev.clientY - g1.y; if (!g1.moved && Math.hypot(dx, dy) < 7) return; g1.moved = true; const r = cv.getBoundingClientRect(), kx = cv.width / r.width;
+    if (view === 'globe') { const R = gR() * r.width / cv.width; glon = g1.lon - dx / R; glat = Math.max(-1.4, Math.min(1.4, g1.lat + dy / R)); gdirty = true; draw(); return; }
+    const sx = MS(), sy = sx; cam.tcx = g1.cx - dx * kx / (sx * cam.tz); cam.tcy = g1.cy - dy * kx / (sy * cam.tz); cam.cx = cam.tcx; cam.cy = cam.tcy; camFit(); cam.tcx = cam.cx; cam.tcy = cam.cy; draw(); });
+  const endDrag = ev => { const had = ptrs.delete(ev.pointerId); const g = g1; if (ptrs.size === 0) g1 = null; if (!had || !gestureView() || !g || ptrs.size) return; if (g.moved || ev.type !== 'pointerup') return;
+    const now = performance.now(), r = cv.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * cv.width, py = (ev.clientY - r.top) / r.height * cv.height;
+    if (now - lastTap.t < 320 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 30) { lastTap.t = 0; zoomStep(2.2, px, py); return; } /* a double tap flies in */
+    lastTap = { t: now, x: ev.clientX, y: ev.clientY }; pick({ type: 'pointerdown', clientX: ev.clientX, clientY: ev.clientY }); };
+  cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+
+  /* first run: a short welcome, shown once */
+  try { if (!localStorage.getItem('pl-welcomed')) $('welcome').hidden = false; } catch (e) { $('welcome').hidden = false; }
+  $('welcomeok').addEventListener('click', () => { $('welcome').remove(); try { localStorage.setItem('pl-welcomed', '1'); } catch (e) {} });
