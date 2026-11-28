@@ -1,5 +1,12 @@
 # Spore 2 — review brief (end of the Foundations leap, build 60)
 
+> **Status, 28 November 2026 — the independent audit's first point, and it is right: this brief is about build 60.**
+> The source in this archive is build 107 plus the build 108 work, and many changes since build 60 are not described here (close-up
+> observation and player intervention in builds 104–105 among them). Read this brief for intent, invariants and the questions worth
+> asking — not as a description of the current game. The code and `tests/` are the authority; each module carries build-tagged notes
+> at the points that changed.
+
+
 Thank you for reviewing this. Please be hard on it. We want what is wrong, weak, misleading or fragile, with file and line where you can, ranked by how much it matters.
 
 ## What it is

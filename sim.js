@@ -1904,9 +1904,12 @@ class Planet {
         name ||
         (!Planet.OFF_NAMES && '?') /* build 102: names.js names it just below, so no draws are spent on a name thrown away */ ||
         (() => {
-          const a = SYL[(this.rand() * SYL.length) | 0],
-            b = SYL[(this.rand() * SYL.length) | 0];
-          return a[0].toUpperCase() + a.slice(1) + b + (this.rand() < 0.5 ? 'a' : 'is');
+          /* build 108: the fallback name (names switched off) draws from its own stream of the world's seed and the lineage's id,
+             never the planet's, so turning naming off cannot change the future of the world (found by the independent audit) */
+          const R = (() => { let h = ((this.p.seed | 0) ^ Math.imul(sp.id | 0, 0x9e3779b1)) >>> 0; return () => { h = (Math.imul(h ^ (h >>> 15), 2246822519) + 0x6d2b79f5) >>> 0; h = (h ^ (h >>> 13)) >>> 0; return h / 4294967296; }; })(),
+            a = SYL[(R() * SYL.length) | 0],
+            b = SYL[(R() * SYL.length) | 0];
+          return a[0].toUpperCase() + a.slice(1) + b + (R() < 0.5 ? 'a' : 'is');
         })();
       if (!Planet.OFF_NAMES) { const nm = names().name('plant', this.p.seed | 0, sp, parent); sp.name = nm.name; sp.latin = nm.latin; sp.genus = nm.genus; sp.gender = nm.gender; } /* build 75b: a name of its own, and a Latin one (names.js; draws from its own stream) */
       sp.cover = new Float32Array(N);
@@ -2212,9 +2215,12 @@ class Planet {
         name ||
         (!Planet.OFF_NAMES && '?') /* build 102: names.js names it just below, so no draws are spent on a name thrown away */ ||
         (() => {
-          const a = SYL[(this.rand() * SYL.length) | 0],
-            b = SYL[(this.rand() * SYL.length) | 0];
-          return a[0].toUpperCase() + a.slice(1) + b + (this.rand() < 0.5 ? 'on' : 'ax');
+          /* build 108: the fallback name (names switched off) draws from its own stream of the world's seed and the lineage's id,
+             never the planet's, so turning naming off cannot change the future of the world (found by the independent audit) */
+          const R = (() => { let h = ((this.p.seed | 0) ^ Math.imul(sp.id | 0, 0x9e3779b1)) >>> 0; return () => { h = (Math.imul(h ^ (h >>> 15), 2246822519) + 0x6d2b79f5) >>> 0; h = (h ^ (h >>> 13)) >>> 0; return h / 4294967296; }; })(),
+            a = SYL[(R() * SYL.length) | 0],
+            b = SYL[(R() * SYL.length) | 0];
+          return a[0].toUpperCase() + a.slice(1) + b + (R() < 0.5 ? 'on' : 'ax');
         })();
       if (!Planet.OFF_NAMES) { const nm = names().name('animal', this.p.seed | 0, sp, parent); sp.name = nm.name; sp.latin = nm.latin; sp.genus = nm.genus; sp.gender = nm.gender; } /* build 75b: a name of its own, and a Latin one (names.js; draws from its own stream) */
       sp.brain = parent && parent.brain ? Float32Array.from(widenBrain(parent.brain)) : brainTemplate(0.2, this, diet === 'carn');
@@ -3963,9 +3969,12 @@ class Planet {
         name ||
         (!Planet.OFF_NAMES && '?') /* build 102: names.js names it just below, so no draws are spent on a name thrown away */ ||
         (() => {
-          const a = SYL[(this.rand() * SYL.length) | 0],
-            b = SYL[(this.rand() * SYL.length) | 0];
-          return a[0].toUpperCase() + a.slice(1) + b + (this.rand() < 0.5 ? 'um' : 'es');
+          /* build 108: the fallback name (names switched off) draws from its own stream of the world's seed and the lineage's id,
+             never the planet's, so turning naming off cannot change the future of the world (found by the independent audit) */
+          const R = (() => { let h = ((this.p.seed | 0) ^ Math.imul(sp.id | 0, 0x9e3779b1)) >>> 0; return () => { h = (Math.imul(h ^ (h >>> 15), 2246822519) + 0x6d2b79f5) >>> 0; h = (h ^ (h >>> 13)) >>> 0; return h / 4294967296; }; })(),
+            a = SYL[(R() * SYL.length) | 0],
+            b = SYL[(R() * SYL.length) | 0];
+          return a[0].toUpperCase() + a.slice(1) + b + (R() < 0.5 ? 'um' : 'es');
         })();
       if (!Planet.OFF_NAMES) { const nm = names().name('fungus', this.p.seed | 0, sp, parent); sp.name = nm.name; sp.latin = nm.latin; sp.genus = nm.genus; sp.gender = nm.gender; } /* build 75b: a name of its own, and a Latin one (names.js; draws from its own stream) */
       sp.cover = new Float32Array(N);

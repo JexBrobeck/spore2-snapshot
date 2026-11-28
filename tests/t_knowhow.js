@@ -12,7 +12,7 @@ const strip = p => { const s = p.snapshot(); delete s.ledger; delete s.stageMs; 
   S.OFF.herds = true; So.OFF.hunt = true; S.Planet.OFF_NEED = true; S.Planet.OFF_SPLIT = true; S.Planet.OFF_TOWNS = true; S.Planet.OFF_SPREAD = true; require(T_GAME + '/diplomacy.js').OFF.all = true; require(T_GAME + '/tellings.js').OFF.all = true; S.Planet.OFF_TONGUE = true; S.Planet.OFF_NAMES = true; require(T_GAME + '/works.js').OFF.shape = true;
   try { p.runYears(10); } finally { S.OFF.herds = false; So.OFF.hunt = false; S.Planet.OFF_NEED = false; S.Planet.OFF_SPLIT = false; S.Planet.OFF_TOWNS = false; S.Planet.OFF_SPREAD = false; require(T_GAME + '/diplomacy.js').OFF.all = false; require(T_GAME + '/tellings.js').OFF.all = false; S.Planet.OFF_TONGUE = false; S.Planet.OFF_NAMES = false; require(T_GAME + '/works.js').OFF.shape = false; }
   /* build 108: re-cut for the Build 102 random-stream fix, as agreed then. The build 60 value, kept on record, was 79b388166c103d91. */
-  check('Every leap switch off: exactly the reference world', strip(p) === '1fec1fef0e926567', '1fec1fef0e926567', strip(p));
+  check('Every leap switch off: exactly the reference world', strip(p) === 'a29061680e772764', 'a29061680e772764', strip(p)) /* build 108, second re-cut: the audit found the names-off fallback drawing from the planet's own stream, and the fix changes the all-switches-off world (build 60 value 79b388166c103d91, first re-cut 1fec1fef0e926567) */;
 }
 const orders = [], left = [];
 for (const seed of [1, 2, 3]) {

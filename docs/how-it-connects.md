@@ -1,5 +1,10 @@
 # Spore 2: how the code connects (build 80)
 
+> **Status, 28 November 2026: this map was written at build 80 and is behind the source (build 107 plus the build 108 fixes).**
+> Its structure still holds; some counts and build references do not. Where this document and the code disagree, the code is right.
+> Fixed in 108 so far: the people-split clock, wars at history paces, the identity reference, and the names-off random stream.
+
+
 This is the map of the program: which file owns what, who may call whom, and when each part runs. For how the *simulations* feed each other (climate → plants → animals → peoples → climate), see the second half of the project doc `how-it-connects.md`.
 
 ## The page
@@ -73,7 +78,10 @@ Rules that hold across the program:
 
 ## The civilization leap (builds 61–72), in one place
 Each leap system has a switch that gives back the build before it; with all of them on (the default) the game runs the new systems, with all off it
-is exactly the reference world (identity hash `1fec1fef0e926567`, checked by t_towns, t_knowhow and t_herds).
+is exactly the reference world (identity hash `a29061680e772764`, checked by t_towns, t_knowhow and t_herds).
+That hash was re-cut twice in build 108: once for the Build 102 random-stream fix (`1fec1fef0e926567`) and once because the independent
+audit found the names-off fallback drawing from the planet's own stream, so a cosmetic switch reshaped the world. Turning naming off no longer
+spends a single planet draw, which necessarily changes the all-switches-off world; the build 60 value (`79b388166c103d91`) is kept for history.
 The reference was re-cut in build 108 for the build 102 random-stream fix, as agreed when 102 was approved. The build 60 value, kept on record,
 was `79b388166c103d91`; the two differ only because 102 changed the order random draws are consumed in, not because a new system leaks.
 
