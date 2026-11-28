@@ -14,8 +14,8 @@ const strip = p => { const s = p.snapshot(); delete s.ledger; delete s.stageMs; 
   const p = openFixture('mature.s2w.txt').cur; p.sliced = false;
   S.OFF.herds = true; So.OFF.hunt = true; S.Planet.OFF_NEED = true; S.Planet.OFF_SPLIT = true; S.Planet.OFF_TOWNS = true; S.Planet.OFF_SPREAD = true; require(T_GAME + '/diplomacy.js').OFF.all = true; require(T_GAME + '/tellings.js').OFF.all = true; S.Planet.OFF_TONGUE = true; S.Planet.OFF_NAMES = true; require(T_GAME + '/works.js').OFF.shape = true;
   try { p.runYears(10); } finally { S.OFF.herds = false; So.OFF.hunt = false; S.Planet.OFF_NEED = false; S.Planet.OFF_SPLIT = false; S.Planet.OFF_TOWNS = false; S.Planet.OFF_SPREAD = false; require(T_GAME + '/diplomacy.js').OFF.all = false; require(T_GAME + '/tellings.js').OFF.all = false; S.Planet.OFF_TONGUE = false; S.Planet.OFF_NAMES = false; require(T_GAME + '/works.js').OFF.shape = false; }
-  const want = '79b388166c103d91'; /* build 60, mature fixture, 10 years off the page */
-  check('New herds and hunting switched off: exactly the build 60 world', strip(p) === want, want, strip(p));
+  const want = '1fec1fef0e926567'; /* build 108: re-cut for the Build 102 random-stream fix, as agreed then; mature fixture, 10 years off the page (build 60 value, kept on record: 79b388166c103d91) */
+  check('New herds and hunting switched off: exactly the reference world', strip(p) === want, want, strip(p));
 }
 const grazers = p => { let g = 0, n = 0; for (let k = 0; k < p.N; k++) if (p.elev[k] > 0) { n++; for (const a of p.animals) if (a.land && a.diet !== 'carn') g += a.cover[k]; } return g / n; };
 /* 2 and 3 */

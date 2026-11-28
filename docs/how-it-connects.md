@@ -73,7 +73,9 @@ Rules that hold across the program:
 
 ## The civilization leap (builds 61–72), in one place
 Each leap system has a switch that gives back the build before it; with all of them on (the default) the game runs the new systems, with all off it
-is exactly the build 60 world (identity hash `79b388166c103d91`, checked by t_towns, t_knowhow and t_herds).
+is exactly the reference world (identity hash `1fec1fef0e926567`, checked by t_towns, t_knowhow and t_herds).
+The reference was re-cut in build 108 for the build 102 random-stream fix, as agreed when 102 was approved. The build 60 value, kept on record,
+was `79b388166c103d91`; the two differ only because 102 changed the order random draws are consumed in, not because a new system leaks.
 
 | Build | System | File | Switch |
 |---|---|---|---|
