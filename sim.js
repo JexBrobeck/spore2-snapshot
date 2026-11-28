@@ -2545,7 +2545,7 @@ class Planet {
         for (const st of G[0]) delete cut[st.id];
         for (const g of G.slice(1)) {
           for (const st of g) if (cut[st.id] === undefined) cut[st.id] = this.year;
-          const since = Math.max(...g.map(st => cut[st.id]));
+          const since = Math.min(...g.map(st => cut[st.id])); /* build 108: the group's clock starts when its oldest town was cut off; taking the newest let every town founded inside an isolated group restart the 50 years, so splits almost never happened */
           if (this.year - since >= 50) this._splitOff(sp, g, since);
         }
       }
