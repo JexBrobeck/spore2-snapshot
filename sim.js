@@ -1781,8 +1781,11 @@ class Planet {
       /* about 90 to 120 m for each 5% of the planet newly under ice (1,800 m per unit: a little under the ice-age figure, because this model's ice sheets spread a little too readily), levelling off towards 500 m: an ice sheet cannot hold more water than
          the sky can carry to it, and estimates for the deepest snowball Earth are about that. Melting every ice sheet of a present-day Earth would raise it about 70 m. */
       if (this.p.ocean - (this.seaAdj || 0) <= 0.001) return false; /* build 55: a world without a sea has no water for its ice to take from or give back; before, melting ice on a dry world drowned land and made a sea from nothing */
-      const want = Math.round(-500 * Math.tanh((1800 * (share - this.iceShare0)) / 500)), d = want - (this.seaLevelM || 0);
-      if (Math.abs(d) < 4) return false; // too small to move a coastline
+      const want = Math.round(-500 * Math.tanh((1800 * (share - this.iceShare0)) / 500));
+      /* build 108: the sea's own level follows the ice year by year. A 4 m deadband used to hold the recorded level back, so two worlds whose ice
+         implied seas about 2 m apart could report levels 5 m apart (ref_planets R9, seed 42), and the level stood still while ice went on melting.
+         The shoreline still moves only when the ocean share changes enough to matter (the check below), so coasts still step. */
+      if (want === (this.seaLevelM || 0)) return false;
       /* the shore moves at Earth's rates (its hypsometry): a 120 m fall bares about 5% of the sea floor (the continental shelves), a 70 m rise drowns
          about 4% of the land. This planet's own lowlands are drawn flatter than Earth's, so its height map would flood far too fast. */
       this.seaLevelM = want;

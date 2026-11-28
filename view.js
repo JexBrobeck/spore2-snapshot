@@ -31,10 +31,10 @@
   $('zin').addEventListener('click', () => zoomStep(1.7)); $('zout').addEventListener('click', () => zoomStep(1 / 1.7));
   document.addEventListener('keydown', ev => { if (ev.target && /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return; if (ev.key === '+' || ev.key === '=') zoomStep(1.5); else if (ev.key === '-' || ev.key === '_') zoomStep(1 / 1.5); });
   // ---- breadcrumbs and Find: where you are, and a way to go straight to a place ----
-  function crumbsBar() { const el = $('crumbs'); if (!el) return; const pn = system.bodies[cur].name; let t = `<a data-cr="system">Solar system</a> › <a data-cr="planet">${pn}</a>`;
+  function crumbsBar() { const el = $('crumbs'); if (!el) return; const pn = Saves.esc(system.bodies[cur].name); let t = `<a data-cr="system">Solar system</a> › <a data-cr="planet">${pn}</a>`;
     if (view === 'surface' || view === 'town' || view === 'close' || view === 'cells') { let k = -1; if (view === 'surface') k = Math.min(planet.H - 1, Math.floor(cam.cy)) * planet.W + (Math.floor(cam.cx) % planet.W); else if (view === 'town') { const st = townSettlement(); k = st ? st.k : -1; } else if (probeAt) k = probeAt.j * planet.W + probeAt.i;
       const o = k >= 0 ? planet.owner[k] : 0, st = o ? planet.settlements[o - 1] : null, R = st && st.realm ? (planet.realms || []).find(r => r.id === st.realm) : null;
-      if (R && view === 'surface' && cam.tz >= 1.5) t += ` › <a data-cr="realm" data-id="${R.id}">${R.name}</a>`; if (st && (view === 'town' || (view === 'surface' && cam.tz >= 4))) t += ` › ${view === 'town' ? '<b>' + st.name + '</b>' : '<a data-cr="town" data-id="' + st.id + '">' + st.name + '</a>'}`; }
+      if (R && view === 'surface' && cam.tz >= 1.5) t += ` › <a data-cr="realm" data-id="${R.id}">${Saves.esc(R.name)}</a>`; if (st && (view === 'town' || (view === 'surface' && cam.tz >= 4))) t += ` › ${view === 'town' ? '<b>' + Saves.esc(st.name) + '</b>' : '<a data-cr="town" data-id="' + st.id + '">' + Saves.esc(st.name) + '</a>'}`; }
     t += ` › <b>${scaleName()}</b>`; if (el._t !== t) { el._t = t; el.innerHTML = t; } }
   $('crumbs').addEventListener('click', ev => { const a = ev.target.closest('[data-cr]'); if (!a) return; const c = a.dataset.cr; if (c === 'system') setView('system'); else if (c === 'planet') setView('globe'); else if (c === 'realm') { const R = (planet.realms || []).find(r => r.id === +a.dataset.id), st = R && planet.settlements.find(q => q.id === R.seat); if (st) flyToTile(st.k, 3); } else if (c === 'town') { const st = planet.settlements.find(q => q.id === +a.dataset.id); if (st) flyToTile(st.k, 8); } });
   function flyToTile(k, z) { if (!Number.isFinite(k)) return; if (view !== 'surface') { cam.z = cam.tz = 1; cam.cx = cam.tcx = planet.W / 2; cam.cy = cam.tcy = planet.H / 2; setView('surface'); } probeAt = { i: k % planet.W, j: (k / planet.W) | 0 }; camFly(k, z); showProbe(); }
@@ -45,7 +45,7 @@
     for (const a of planet.animals) if (a.name && a.name.toLowerCase().includes(q) && isPeople(a)) { const t = planet.settlements.filter(x => x.sp === a.id).sort((x, y) => y.size - x.size)[0]; let k = t ? t.k : -1; if (k < 0) { let bv = 0; for (let i = 0; i < planet.N; i += 1) if (a.cover[i] > bv) { bv = a.cover[i]; k = i; } } if (k >= 0) out.push({ label: a.name, sub: 'a people' + (t ? ', biggest town ' + t.name : ''), k, z: 4, r: a.name.toLowerCase().startsWith(q) ? 0 : 1 }); }
     return out.sort((a, b) => a.r - b.r).slice(0, 8); }
   let findHits = [];
-  $('find').addEventListener('input', () => { findHits = findPlaces($('find').value); $('findres').innerHTML = findHits.map((h, i) => `<button data-hit="${i}">${h.label} <small>${h.sub}</small></button>`).join(''); });
+  $('find').addEventListener('input', () => { findHits = findPlaces($('find').value); $('findres').innerHTML = findHits.map((h, i) => `<button data-hit="${i}">${Saves.esc(h.label)} <small>${Saves.esc(h.sub)}</small></button>`).join(''); });
   $('findres').addEventListener('click', ev => { const b = ev.target.closest('[data-hit]'); if (!b) return; const h = findHits[+b.dataset.hit]; $('find').value = ''; $('findres').innerHTML = ''; flyToTile(h.k, h.z); $('map').scrollIntoView({ block: 'center' }); });
   const ptrs = new Map(); let pd = 0, pinchAcc = 1, lastTap = { t: 0, x: 0, y: 0 };
   const gestureView = () => (view === 'surface' && tool === 'inspect') || view === 'globe';

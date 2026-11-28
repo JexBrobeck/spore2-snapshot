@@ -207,19 +207,24 @@
             else bad(`${nm}: where a lineage lives is damaged`); } } }
       if (p._jd) { const d = p._jd; if (![d.i, d.n, d.nm].every(Number.isInteger) || d.i < 0 || d.i > d.n) bad(`${nm}: the year's waiting work is damaged`); }
     });
-    /* build 108 (independent audit, F-01): text that arrives with a world is drawn as text, never as markup. The names this game
-       makes never contain < or >, so a world whose text does was made by hand and is refused here, before anything renders it.
-       (The panels also escape what they draw — ui.js, places.js and closeview.js — this is the second lock on the same door.) */
+    /* build 108 (independent audit, F-01): text that arrives with a world is drawn as text, never as markup. The names this game makes never
+       contain < or >. Text that does — a world made by hand, or a question or a name a player typed — is not a reason to refuse the world, which
+       would lock a player out of a save of their own: each such character becomes its lookalike ‹ or › while the world is still only a copy of
+       itself, so no string that reaches the game can close a tag. (The panels also escape what they draw — ui.js, places.js and closeview.js —
+       this is the second lock on the same door.) Returns how many strings were changed. */
+    let changed = 0;
     const seen = new Set();
-    (function walk(v, path, d) {
-      if (d > 24) return;
-      if (v === null || typeof v !== 'object') { if (typeof v === 'string' && /[<>]/.test(v)) bad(`the save's text (${path}) contains < or >, which a world's names and notes never do`); return; }
-      if (ArrayBuffer.isView(v) || seen.has(v)) return; seen.add(v);
-      if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) walk(v[i], path + '[' + i + ']', d + 1); return; }
-      if (v instanceof Map) { for (const [k, x] of v) walk(x, path + '.' + k, d + 1); return; }
-      if (v instanceof Set) { for (const x of v) walk(x, path, d + 1); return; }
-      for (const k of Object.keys(v)) walk(v[k], path + '.' + k, d + 1);
-    })(g, 'world', 0);
+    (function walk(v, d) {
+      if (d > 24 || v === null || typeof v !== 'object' || ArrayBuffer.isView(v) || seen.has(v)) return; seen.add(v);
+      if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) { const x = v[i]; if (typeof x === 'string') { if (/[<>]/.test(x)) { v[i] = plain(x); changed++; } } else walk(x, d + 1); } return; }
+      if (v instanceof Map) { for (const [k, x] of [...v]) { let nk = k, nx = x;
+          if (typeof k === 'string' && /[<>]/.test(k)) { nk = plain(k); v.delete(k); changed++; }
+          if (typeof x === 'string') { if (/[<>]/.test(x)) { nx = plain(x); changed++; } } else walk(x, d + 1);
+          if (nk !== k || nx !== x) v.set(nk, nx); } return; }
+      if (v instanceof Set) { for (const x of [...v]) { if (typeof x === 'string') { if (/[<>]/.test(x)) { v.delete(x); v.add(plain(x)); changed++; } } else walk(x, d + 1); } return; }
+      for (const k of Object.keys(v)) { const x = v[k]; if (typeof x === 'string') { if (/[<>]/.test(x)) { v[k] = plain(x); changed++; } } else walk(x, d + 1); }
+    })(g, 0);
+    return changed;
   }
   /** Rebuild every planet on scratch copies. Nothing here touches the running game. Returns the scratch planets. */
   function scratch(g) {
@@ -235,8 +240,8 @@
     return openObject(raw, size);
   }
   function openObject(raw, size) {
-    const { g, from } = migrate(raw); checkGame(g); scratch(g); /* the scratch planets are thrown away; the real load rebuilds again from g */
-    return { g, from, size, preview: preview(g, size, from) };
+    const { g, from } = migrate(raw); const neutralised = checkGame(g); scratch(g); /* the scratch planets are thrown away; the real load rebuilds again from g */
+    return { g, from, size, neutralised, preview: preview(g, size, from) };
   }
 
   // ---------- fingerprints: a readable summary and a hash of everything that can change the future ----------
@@ -290,12 +295,15 @@
   /* build 108 (independent audit, F-01): the one escaping helper for text that came from a save. Quoted attributes and the
      apostrophe included, so it is safe in a template's attribute as well as its text. ui.js and places.js call Saves.esc. */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* build 108: the game writes no angle brackets at all. Text a player types, and text a world brings, keeps ‹ and › where a < or > was, so no
+     string the game holds can ever close a tag, whoever wrote it. esc is for drawing text; plain is for keeping it. */
+  const plain = s => String(s == null ? '' : s).replace(/[<>]/g, c => (c === '<' ? '‹' : '›'));
   const $ = id => document.getElementById(id);
   const fileName = g => { const s = summary(g); return `spore2-${s.planet.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'world'}-year${Math.round(s.year)}.s2w`; };
 
   // ---------- the page side ----------
   const page = typeof document !== 'undefined';
-  const api = { esc, freezeAsync, bindLive, SAVE_VERSION, FORMAT, MAX_FILE, toTree, fromTree, encode, decode, migrate, checkGame, open, openObject, summary, hash, fingerprint, reSnapshot, scratch, fmtBytes, MIGRATIONS, TEXT_HEAD };
+  const api = { esc, plain, freezeAsync, bindLive, SAVE_VERSION, FORMAT, MAX_FILE, toTree, fromTree, encode, decode, migrate, checkGame, open, openObject, summary, hash, fingerprint, reSnapshot, scratch, fmtBytes, MIGRATIONS, TEXT_HEAD };
   if (typeof module !== 'undefined') module.exports = api;
   if (!page) return;
   window.Saves = api;
@@ -429,7 +437,7 @@
     try {
       const o = await open(input);
       pending = o;
-      pv.innerHTML = `<div class="sv-card">${previewText(o.preview)}</div><p class="note">Loading replaces the world you are playing. It is autosaved first.</p><div class="row"><button id="svload" class="sv-go">Load this world</button><button id="svcancel">Cancel</button></div>`;
+      pv.innerHTML = `<div class="sv-card">${previewText(o.preview)}</div>` + (o.neutralised ? `<p class="note">Some text in this world held &lt; or &gt;, which this game never writes; ${o.neutralised} piece${o.neutralised === 1 ? '' : 's'} ${o.neutralised === 1 ? 'was' : 'were'} drawn as ‹ and ›, so nothing in it can be read as a page instruction.</p>` : '') + `<p class="note">Loading replaces the world you are playing. It is autosaved first.</p><div class="row"><button id="svload" class="sv-go">Load this world</button><button id="svcancel">Cancel</button></div>`;
       $('svload').addEventListener('click', async () => { if (!pending) return; const o2 = pending; pending = null; await autosave('before loading a world file', true); apply(o2, 'the world from ' + label); $('svimp').hidden = true; setTimeout(() => autosave('after loading a world file', true), 400); });
       $('svcancel').addEventListener('click', () => { pending = null; pv.hidden = true; });
     } catch (e) { pv.innerHTML = `<p class="note sv-bad">Refused: ${esc(e.message)}. Nothing was changed.</p>`; window.__lastRefusal = e.message; }
