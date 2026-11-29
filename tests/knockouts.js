@@ -25,18 +25,18 @@ const M = {
   towns: p => (p.settlements || []).length,
   sickDeaths: p => (p.diseases || []).reduce((s, d) => s + (d.dead || 0), 0),
   healing: p => { const ids = mod('disease.js').SKILL_IDS; return (p.animals || []).reduce((s, a) => s + ids.filter(i => a.skills && a.skills[i]).length, 0); },
-  sacked: p => (p.stats && p.stats.sacked) || 0,
-  walls: p => (p.settlements || []).filter(t => (t.works || []).some && (t.works || []).some(w => /wall/i.test(w.kind || w.type || w.name || ''))).length + ((p.stats && p.stats.society && p.stats.society.walled) || 0),
+  sacked: p => p.sacked || 0, /* build 108: the world counts sacks and conquests on itself (society.js), not on stats, where these read 0 */
+  walls: p => (p.settlements || []).filter(t => (t.works && t.works.walls > 0) || (t.wb && t.wb.wall > 0)).length + ((p.stats && p.stats.society && p.stats.society.walled) || 0),
   realmTowns: p => { const R = p.realms || []; if (!R.length) return 0; return (p.settlements || []).filter(t => t.realm).length / R.length; },
   skills: p => (p.animals || []).reduce((s, a) => s + Object.keys(a.skills || {}).length, 0),
   goods: p => (p.settlements || []).reduce((s, t) => s + Object.values(t.stock || {}).reduce((a, v) => a + (typeof v === 'number' && isFinite(v) ? v : 0), 0), 0), /* goods in town stores (a town's money field names its currency) */
   trades: p => (p.settlements || []).reduce((s, t) => s + (typeof t.trades === 'number' ? t.trades : 0), 0),
-  taken: p => ((p.stats && p.stats.society && p.stats.society.conquests) || 0) + ((p.stats && p.stats.sacked) || 0),
+  taken: p => (p.conquests || 0) + (p.sacked || 0), /* build 108: as above; this used to measure 0 in every world */
   wonders: p => (p.wonders || []).length,
   persons: p => (p.animals || []).reduce((s, a) => s + ((a.persons || []).filter(x => x.alive !== false).length), 0),
   born: p => p.personSeq || 0,
   bornNew: p => (p.personSeq || 0) - (p._seq0 || 0), /* named persons ever born (the switch stops persons acting and being born; ones already alive stay on the list) */
-  works: p => (p.settlements || []).reduce((s, t) => s + ((t.works || []).length || 0), 0),
+  works: p => (p.settlements || []).reduce((s, t) => s + Object.values(t.works || {}).reduce((a, v) => a + (typeof v === 'number' ? v : 0), 0), 0), /* build 108: st.works is a level per line of work (works.js), not a list */
   seaRoutes: p => (p.routes || []).filter(r => r.cross || r.sea).length + (p.voyages || 0),
   tide: p => (p.stats && p.stats.tide) || 0,
   seaNpp: p => { let s = 0, n = 0; for (let k = 0; k < p.N; k++) if (p.elev[k] <= 0) { s += p.npp[k]; n++; } return n ? s / n : 0; },
