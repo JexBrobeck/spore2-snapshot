@@ -3,6 +3,70 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-026 — the invariant that survives wrapping, and the count I got wrong
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Answers:** `AUD-026` §1–§3
+- **Status:** **Open** — documentation only; `SAVE_VERSION` still 2; nothing implemented
+
+### The relay, recorded
+
+| Hash | Value |
+| --- | --- |
+| bytes | `b45bf674da51f7ee0a7f1d5871c3b0227c36f1c4ab7deb3af7f17d248729226c` |
+| norm (markers stripped, whitespace collapsed) | `b48ee2fa76f2832be448496d194fb704b1ed253df721d637c5f4d1b5a62243ae` |
+
+### Where the window came from, and why it had to go
+
+The one-step window described the **first record ever written**, and it was true. Applying it to `hist[0]` was the error:
+`hist` keeps only the last 40 rows, so once the ring wraps, `hist[0]` is a later record, and my own `t_hist_start_marker`
+required exactly that save to be accepted. The two rules could not both hold, and the test was right.
+
+### The final invariant, precisely
+
+At load, `checkGame` asserts only what persisted information supports:
+
+1. `n` is the ring's own row count: `0 ≤ n ≤ 40`, `n ≤ hist.length`; the ring's row *i* is `hist[hist.length − n + i]`.
+2. Every column is exactly `n` long, with the ten declared fields of their declared types.
+3. Every `hist` row has an integer `y`, strictly increasing, the last not beyond the planet's year, and **consecutive gaps
+   no greater than 30** — the ceiling `yearStep()` can return (`sim.js:3501`), so the bound holds without knowing any
+   historical pace.
+4. `firstYear` is an integer no later than the planet's year; `firstGeo` an integer in `0 … geoYears`; neither is ever
+   null; neither is compared with `hist[0].y`.
+5. Nothing else.
+
+The first-record relation is a **writer** property, tested where it is observable: `y === firstYear` for a migration
+between years, `firstYear − yearStep()` for a resumed year. It is never asserted at load, because after wrapping the row
+is gone.
+
+### The count was wrong, and the audit exposed it
+
+`rows := hist.length` cannot work. `hist` predates v3, survives the migration untouched, and at that moment can hold 40
+rows from before `firstYear` while the shape ring holds none — so the rule would refuse every freshly migrated world. The
+addendum's original claim that "no new scalar is introduced" is withdrawn.
+
+Deriving the count from `hist` instead is also unsafe: the resumed year's first row is labelled `firstYear − yearStep()`
+and would be excluded by a `y ≥ firstYear` filter, shifting every column by one. The honest fix is the ring's own count,
+**`histShape.n`, one byte, `0 … 40`**. It is marked `pending` in the canonical block because it is a schema addition and
+therefore the director's decision, not this pass's.
+
+### Tests
+
+`t_hist_wrap41` (wrapped ring accepted, `firstYear` unchanged), `t_hist_resumed` (first row one step early, accepted),
+`t_hist_count` (`n > hist.length`, or a long column, refused), `t_hist_count_after_upgrade` (a v2 save with 40
+pre-migration rows migrates to `n = 0`, accepted), `t_hist_gap` (31-year gap refused), `t_hist_first_record` (writer test
+for the first label). The prose no longer claims a pre-migration record is created by the migration.
+
+### Superseded
+
+`DEV-025`'s window (`firstYear − yearStep() ≤ hist[0].y ≤ firstYear`), its "`hist.length` is the count" inheritance from
+`DEV-022`/`DEV-023`, and the addendum's "no new scalar" sentence all keep their text and are named here as superseded.
+
+### Decisions
+
+New and open: **`histShape.n`** (1 byte, `0 … 40`). Unchanged: tombstone cap 256, the two `unknown` sentences, and
+implementation authorisation, still not requested.
 ## DEV-025 — numeric markers always, and the first row is the year in progress
 
 - **Date:** 2026-11-29

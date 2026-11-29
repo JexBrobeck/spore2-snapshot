@@ -418,6 +418,10 @@ capped at 256 chains and 64 shapes. Its size does not depend on how long the wor
 `{}`, `shape` = `[]`, every counter = 0, `v` = 1, and touches nothing else. Both markers are integers in every migrated
 world, empty ring or not; `null` is never written, because the uninitialised case is the absence of `histShape`.
 
+- **`hist` is inherited, not cleared.** The 40-row year record predates v3, so at migration it can already hold rows from
+  before `firstYear` while the shape ring is empty; the ring therefore carries its own count, `n` (one byte). The
+  alternative — counting rows at or after `firstYear` — drops the resumed year's first record, which is labelled one step
+  earlier, and would shift every column. `n` is a schema addition and needs the director's approval.
 - **No pre-upgrade year can ever acquire a record.** A row is labelled with the year just lived (`y = this.year −
   yearStep()`, `sim.js:1721`, with the clock advanced at `1747` first), so the first row after the step is the year in
   progress when the step ran — `firstYear` between years, `firstYear − yearStep()` if a resumed year was mid-flight — and

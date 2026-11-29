@@ -75,17 +75,18 @@ Every stale reference in the live specification, found by searching the whole fo
 **The canonical block**, which every other document now refers to rather than restating:
 
 ```
-histShape = { v: 1, firstYear: <year>, firstGeo: <geoYears>, cols: { '<kind><id>': { <10 fields> } } }
+histShape = { v: 1, firstYear: <year>, firstGeo: <geoYears>, n: <pending>, cols: { '<kind><id>': { <10 fields> } } }
 deadLines = { chain: [...], shape: [...], tomb: { id, why, seq }, dropped, droppedProtected,
               deathsTotal, deathsRecorded, deathsRetained, deathsEvicted, tombDropped }
 ```
 
 **Validation at load, and where the expected count comes from.** The row count is **not** inferred from the arrays being
-checked. `rows := hist.length`, and every column must be exactly `rows` long. `histShape.firstYear` is the
-**permanent recording-start year** (proposal §13.2), not the oldest retained row. The oldest retained row is the year in
-progress at migration: `recordYear` labels a row with the year just lived (`y = this.year - yearStep()`, `sim.js:1721`,
-with the clock advanced at `1747` first), so `hist[0].y === firstYear` for a migration between years and
-`firstYear − yearStep()` for a migration that resumed a year already in progress. The rule is that window, not `>`. `hist` is the world's existing per-year record — `recordYear()` writes once per simulated year and keeps
+checked. The count is the ring's **own** `n` (`0 ≤ n ≤ 40`, `n ≤ hist.length`), and every column is exactly `n` long —
+**not** `hist.length`, which at migration can already hold 40 rows from before `firstYear` while the ring holds none.
+`firstYear` is the permanent recording-start year (proposal §13.2), and it is not compared with `hist[0].y` at all: a
+wrapped ring's oldest row is a later record, and a pre-migration row is an earlier one. The first record ever written does
+relate to the marker — `y === firstYear` for a migration between years, `firstYear − yearStep()` for a resumed year
+(`sim.js:1721`, clock advanced at `1747`) — but that is a writer property, tested there, never asserted at load. `hist` is the world's existing per-year record — `recordYear()` writes once per simulated year and keeps
 the last 40 (`sim.js:1703`, `1712`) — so it is both a count and a clock that the packed columns cannot influence. A
 payload that shortens all ten columns equally therefore still fails, which a self-referential check would not catch. For
 each entry the ten fields must be present exactly, each of its declared `$ta` type.
@@ -99,10 +100,10 @@ schema, and the ring header is unchanged.
 `histShape`: its non-finite sweep covers typed arrays (`saves.js:194–195`), and `hist` is a plain array of objects. So the
 v3 migration adds, as **fatal** checks: `hist` is an array of objects (absent is allowed only when `histShape` is absent
 too, normalising to `[]`); every row has an integer finite `y` and finite `geo`; `y` strictly increases and its last value
-does not exceed the planet's year; `hist.length ≤ 40`; every column has exactly `hist.length` entries with the ten fields
-each of its declared type; `firstYear` an integer no later than the planet's year and no later than `hist[0].y`;
-`firstGeo` an integer in `0 … geoYears`; neither marker ever null; `hist[0].y` inside
-`firstYear − yearStep() … firstYear`; and column index *i* aligned with `hist[i]`.
+does not exceed the planet's year; `hist.length ≤ 40`; consecutive `y` gaps no greater than 30, the pace's ceiling (`sim.js:3501`);
+every column has exactly `n` entries with the ten fields, each of its declared type; `n ≤ hist.length`; `firstYear` an
+integer no later than the planet's year; `firstGeo` an integer in `0 … geoYears`; neither marker ever null; and the ring's
+row *i* is `hist[hist.length − n + i]`.
 
 **Empty history, exactly.** The migration stamps integers, so the only empty-history state after it is: `hist` empty,
 `firstYear = P.year`, `firstGeo = P.geoYears || 0`, `cols` empty — a world saved between migration and its first completed

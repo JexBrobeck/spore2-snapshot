@@ -43,6 +43,7 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-026 | The first-record invariant must not apply to a wrapped ring — **relayed 2026-11-29** | DEV-026 |
 | AUD-025 | Migration markers, the first-row rule, the `cols` object — **relayed 2026-11-29** | DEV-025 |
 | AUD-024 | `firstYear` is the start marker; `firstGeo` validation — **relayed 2026-11-29** | DEV-024 |
 | AUD-023 | Two corrections: the chain/tomb precedence, and history validation — **relayed 2026-11-29** | DEV-023 |
@@ -52,6 +53,36 @@ auditor write is the proof.
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-026 — the first-record invariant must not be applied to a wrapped ring (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `1945c54`. Documentation and specification only.*
+
+> Your correction to the original strict-`>` rule is justified: `recordYear()` writes `this.year - this.yearStep()`, and the
+> year counter advances before the recording stages, so a migration between years can produce `y === firstYear` and a
+> resumed in-progress year can produce a label one step earlier. But the new validation rule has three problems.
+>
+> **1. The window cannot be applied to the oldest retained row indefinitely.** `hist` retains only the last 40 rows, so
+> after 41 records the original first row has aged out and `hist[0].y` must be greater than `firstYear`. This conflicts with
+> `t_hist_start_marker`, which requires a 41-row wraparound to be accepted. Please distinguish the first record ever written
+> after migration from the oldest record currently retained, and do not apply the first-record invariant to a later row.
+>
+> **2. Resolve the contradictory lower bound.** The final specification requires `firstYear` to be no later than
+> `hist[0].y` while also allowing `hist[0].y = firstYear − yearStep()`. Both cannot hold. Correct the description so every
+> permitted state is accepted by the stated rules.
+>
+> **3. Do not assume the current `yearStep()` is historical.** `yearStep()` reads the current `this.p.geo`
+> (`sim.js:3501`); the writer evaluates it when recording and the validator would evaluate it at load. Establish whether
+> `p.geo` is guaranteed immutable across the relevant history. If it can change, the current value cannot establish the
+> step used for the first recorded row. State what can be validated from persisted information without inventing a
+> historical value.
+>
+> Required outcome: reconcile the rule with the 40-row cap and the wraparound test; add or amend tests so a resumed first
+> record and a wrapped ring are both accepted; ensure the prose does not claim a completed pre-migration record was created
+> when describing a resumed in-progress year; keep `firstYear` permanent; preserve the numeric markers and `cols: {}`;
+> keep dated AUD/DEV history and identify superseded wording. No implementation, no save-version change, no simulation, RNG,
+> identity or rendering changes. Not implementation authorization. Report the commit SHA, the final invariant, and the test
+> results.
 
 ## AUD-025 — migration and history-validation consistency (relayed)
 

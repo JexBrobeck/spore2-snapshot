@@ -55,9 +55,11 @@ per-row time stamp, saved in every world since build 58:
 - `histShape.firstYear` is the **permanent recording-start year**, stamped once by the migration (proposal §13.2) —
   *not* `hist[0].y`. It never moves: the 40-row window ages out beneath it, so `hist[0].y` is the oldest row still
   retained and changes as rows drop off;
-- `hist[0].y` is the oldest retained year, and it is **not** strictly later than `firstYear`: a record is labelled with
-  the year just lived (`y = this.year - yearStep()`, `sim.js:1721`, after the clock advances at `1747`), so the first row
-  after a migration between years is written with `y === firstYear`. The window, not an inequality, is the rule;
+- `hist[0].y` is the oldest year **still recorded**, and it is neither the first record after migration nor bounded by it:
+  `hist` predates v3 (build 58) and is carried through the migration, so straight after upgrading it holds rows from
+  *before* `firstYear`. The shape ring's rows are the **last `n`** of `hist`, where `n` is the ring's own count;
+- the first record ever written does have a special relation to `firstYear`, and it is a **writer property** measured where
+  it lives, not a load-time rule about `hist[0]` — see item 7;
 - every column array's length must equal `rows` **exactly** — `===`, so a trailing value is refused as well as a short one;
 - the ten fields must be present exactly, each of its declared `$ta` type.
 
@@ -67,7 +69,28 @@ it. A payload that also rewrites `hist` is a different and larger corruption —
 must fall inside the window the writer can produce, and no column may outrun the rows — but the binding is only as
 trustworthy as the validation of `hist` itself.
 
-No new scalar is introduced: the design gains a validation rule, not a field, and the ring header stays as specified.
+### B.1 The count cannot be `hist.length` — this retires an earlier claim
+
+`hist` is the world's record, not the ring's. It exists in every v2 save, it survives the migration untouched, and at the
+moment of upgrading it can already hold 40 rows from **before** `firstYear`, while the shape ring holds none. So
+`rows := hist.length` — the rule this addendum argued for in its first version — is wrong at exactly the moment it matters,
+and it would refuse every freshly migrated world. That claim is withdrawn.
+
+What is needed is the ring's own count. Two ways exist and only one of them is honest:
+
+- **Derive it** by counting `hist` rows at or after `firstYear`. This fails in the resumed case, where the ring's first row
+  is labelled `firstYear − yearStep()` and would be excluded — an off-by-one that silently shifts every column by a row.
+- **Store it**: `histShape.n`, one byte, `0 … 40`. The ring counts its own rows, the validator compares every column to
+  `n`, and `hist` supplies the clock for the last `n` rows. One byte, no invented history, and no inference that depends
+  on a pace that was in force years ago.
+
+`n` is a schema addition and therefore a **director decision**, not something this pass may adopt silently. Until it is
+decided, the field is written `pending` in the canonical block and the validation requirement is stated in terms of `n`
+rather than of `hist.length`.
+
+The first-record relation is still true and still worth testing — `y === firstYear` for a migration between years and
+`firstYear − yearStep()` for a resumed year — but it is a property of the writer, provable only while nothing has aged
+out, so it belongs in a writer test and never in `checkGame`.
 
 **`hist` must earn that independence.** `checkGame` in the committed `saves.js` does not mention `hist` or `histShape` at
 all. It validates map arrays, map sizes, lineage lists, cover values and the year's waiting work — including a sweep for
@@ -89,14 +112,17 @@ load** (`bad(...)`, the fatal path, not a warning) when any of these fails:
 4. **Length.** `hist.length ≤ 40`. The `H.length > 40` splice is the writer's guarantee; the reader does not assume it.
 5. **Every column matches.** Each `histShape` column has exactly `hist.length` entries — `===`, so a trailing value fails
    as a short one does — with the ten declared fields, each of its declared type.
-6. **The start marker.** `firstYear` is an integer year and `firstGeo` an integer in `0 … geoYears`; both are set only by
-   the migration, never defaulted, never recomputed from `hist`, and never `null` — **no valid save contains a null
-   marker** (see the empty-history rule). `firstYear` is not later than the planet's year.
-7. **The first row is the year in progress at migration.** A record is labelled with the year that has just been lived,
-   so the first row written after the migration carries `y === firstYear` when the step sits between years, and
-   `y === firstYear − yearStep()` when the load resumed a year that was already in progress (the clock advances at
-   `sim.js:1747` before the stages that end in `recordYear`, and `1721` subtracts one step). The validator therefore
-   requires `firstYear − yearStep() ≤ hist[0].y ≤ firstYear`, **not** `hist[0].y > firstYear`.
+6. **The start marker.** `firstYear` is an integer year not later than the planet's year, and `firstGeo` an integer in
+   `0 … geoYears`. Both are set only by the migration, never defaulted, never recomputed from `hist`, and never `null` —
+   **no valid save contains a null marker** (see the empty-history rule). Nothing ties `hist[0].y` to `firstYear`, because
+   `hist[0]` may be a pre-migration row.
+7. **The count, and the invariants that survive wrapping.** `n` is the ring's own row count: `0 ≤ n ≤ 40` and
+   `n ≤ hist.length`, because the ring's rows are the last `n` of `hist`. Each column is exactly `n` long. What may be
+   asserted about rows without knowing any historical pace is: every `y` an integer, strictly increasing, the last not
+   beyond the planet's year, and consecutive gaps no greater than **30** — the largest value `yearStep()` can return
+   (`sim.js:3501`). That bound comes from the pace rule, not from a stored step, so it holds after `p.geo` changes.
+   **`hist[0].y` is not validated against `firstYear` at all.** A wrapped ring's oldest row is simply a later record, and
+   a pre-migration row is an earlier one; both are legitimate.
 7. **The alignment.** Column index *i* corresponds to `hist[i]`, so with `hist.length` rows the window is exactly
    `hist`. This is what makes a shortened column detectable; it is not a claim that `hist[0].y` is the start.
 8. **Nothing silently defaults.** Missing, malformed or inconsistent history is a clear validation error naming the
@@ -151,10 +177,12 @@ All are `t_hist_*`, run at implementation time. Each must assert a **refusal wit
 | `t_hist_bad_type` | `$ta: "u24"` | refused by the codec (regression guard) |
 | `t_hist_rows_mismatch` | `hist` shortened by one, columns untouched | refused on the row count |
 | `t_hist_alignment` | one column shifted a row against `hist` | refused; index *i* is `hist[i]` |
-| `t_hist_start_marker` | 41 rows written so the first ages out, `firstYear` unchanged | **accepted** — the start marker does not move |
-| `t_hist_first_row` | migration between years, one year completed: `hist[0].y === firstYear` | **accepted** |
-| `t_hist_first_row_resumed` | migration mid-year, the resumed year completes: `hist[0].y === firstYear − yearStep()` | **accepted** |
-| `t_hist_first_row_early` | `hist[0].y` more than one step before `firstYear` | refused |
+| `t_hist_wrap41` | 41 rows written so the first ages out; `firstYear` unchanged | **accepted** — a wrapped oldest row is not compared with `firstYear` |
+| `t_hist_resumed` | migration mid-year, the resumed year completes: first row `y === firstYear − yearStep()` | **accepted** |
+| `t_hist_first_record` | fresh migration, first record written (writer test, not `checkGame`) | `y` is `firstYear` or `firstYear − yearStep()` |
+| `t_hist_count` | `n` greater than `hist.length`, or a column longer than `n` | refused |
+| `t_hist_count_after_upgrade` | a v2 save with 40 pre-migration rows, migrated | **accepted** with `n = 0` |
+| `t_hist_gap` | two rows 31 years apart | refused (the pace caps at 30) |
 | `t_hist_first_geo` | `firstGeo` beyond `geoYears`, or null | refused |
 
 The first four are the ones that matter: they are accepted by today's codec, and they are the reason `checkGame` gains
