@@ -3,6 +3,92 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-017 — the nine answers, and the one that is not answered
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** `AUD-017`
+- **Status:** **Open** — a response is supplied; nothing is implemented and no item is closed
+
+### The relay, recorded
+
+`AUD-017` arrived through the project director on 2026-11-29 and is committed in `AUDITOR-RESPONSE.md` as supplied.
+**It was relayed**, and it is **not the full drafted review**: the nine questions arrive as titles, without the auditor's
+own question text. If that wording differs from what I answered, the answer is re-examined against it — not defended.
+
+Two hashes, because a relayed paste may be re-wrapped:
+
+| Hash | Value | What it covers |
+| --- | --- | --- |
+| bytes | `6e85cd2de86cdb24d31b2f48322f7ff1ee62ad567719d375243dcf10cfffa0b6` | the committed body exactly (quote markers included) |
+| norm | `4ccd23f56ad9031a8f77ff1c3e3d0ba1670797531647860efe2021f6b86d2bac` | the same body with `> ` markers stripped and all whitespace runs collapsed to one space |
+
+The **norm** hash is the one to compare against a draft, since line wrapping may not survive a relay. Rule, so it can be
+reproduced: take the entry body, drop a leading `> ` from each line, collapse every run of whitespace to a single space,
+strip the ends, hash the UTF-8 bytes.
+
+### What was written
+
+| File | What |
+| --- | --- |
+| `UI-001-P2-AUDIT-RESPONSE.md` | **new** — §1–§9 answer the nine questions in the auditor's order, each with proposed behaviour, code and data, the falsifying test, measured-vs-proposed, and unresolved risk; §10 the rendering follow-up; §11 what I am not claiming; §12 status |
+| `AUDITOR-RESPONSE.md` | `AUD-017` published as relayed |
+| this entry | the relay, the hashes, the unresolved list |
+
+Nothing else changed. `SAVE_VERSION` is still `2`, the save format is untouched, no simulation, RNG or rendering file is
+edited, and the save version is **not** bumped — the audit response is a proposal, not an authorisation.
+
+### The finding that decided the shape of the answers
+
+The ledger records **7 `extinct` entries against 33 deaths** on the saved world I measured — 12 plants, 10 fungi, 11
+animals. Plant and fungus deaths are **never** recorded by the ledger at all: starvation (`sim.js:4284–4292`),
+`MAX_SPECIES` displacement (`sim.js:≈4408–4416`), `MAX_FUNGI` displacement (`sim.js:≈4268–4272`), `killLineageAt`
+(`sim.js:≈4577–4590`) and `designAt` (`sim.js:≈4720–4734`) all increment a counter and write nothing. Only animal
+starvation writes an entry (`sim.js:3765–3778`).
+
+Two things follow, and they run through nine answers:
+
+1. **"Exactly once" is not a property the current code has.** It has to be built, and its test must cover every removal
+   path — which is why answer 8 is the one I do **not** call answered.
+2. **Deaths precede the year's record.** Deaths happen inside the growth stages; `recordYear()` runs last
+   (`sim.js:1640–1670`). So a lineage that dies in year *Y* has no row for year *Y*, and its last row is year *Y−1* — at
+   the 1-million pace, a million years stale. "The last shape before extinction" is therefore not the last ring row, and
+   answer 2 captures the shape at the removal instead.
+
+### Answer 8 is not an answer
+
+The invariant is specified (one removal helper, one stamp, one entry, the helper is the only splice) and the test is
+written so a future bypass fails it. But **4 of the 11 animal deaths in that world are unrecorded and I have not yet
+identified which path took them** — the candidates are `killLineageAt` and `designAt`. Until each is named, exactly-once
+is a design, not a finding. That measurement is the first thing to take if implementation is authorised, before the
+helper is written.
+
+### The rendering follow-up, in one paragraph
+
+C becomes the primary Evolution lens; B is demoted rather than restyled, because 30,839 distinct colours with the top
+five covering 20.6 % of its pixels is not a comparison at 144 × 72; the phone opens on C inside the first viewport, since
+on 390 × 844 the C map began 911 px down a 4,347 px page; the unused ~60 % of desktop width goes to C and the lineage
+list, not to more panels. The P1 numbers (11.9–32.7 ms redraw) are the baseline; **the redesign is unmeasured because it
+does not exist**, and I have not claimed otherwise.
+
+### What remains unresolved
+
+1. Answer 8's four unaccounted animal deaths — a measurement, not a design.
+2. The chain cap versus ancestry protection: cap wins and shows `gone`, or protection wins and the record is unbounded.
+   A director's decision.
+3. `histNames` is unbounded today (1,282 B / 79 keys, but it grows and includes towns); trimming needs the same
+   reachability rule as the chain.
+4. The shape ring's **gzip gain is unmeasured**; the summary ring gained only ~12 % when typed (50,400 B → +5,891 B), so
+   a quoted saving would be a guess.
+5. Centroid thresholds (R ≥ 0.5 point, < 0.15 no centre) are calibration, not measurement.
+6. Engine-dependent last bits in `Math.cos/log` — display-only, therefore never allowed to feed the world.
+
+### Next
+
+Waiting on the director's assessment of the nine. No implementation, no save-version change, no simulation edit until
+that arrives in writing.
+
 ## DEV-016 — the auditor's channel, opened; AUD-017 awaited
 
 - **Date:** 2026-11-29
