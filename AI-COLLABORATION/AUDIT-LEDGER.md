@@ -125,8 +125,12 @@ than not, but it is small next to the spread between evolved brains and does not
 
 ### AUD-010 — Test and browser coverage (P2, Open)
 
-- Model suite on `315f840`: 28 tests when `t_mind` is counted; `t_mind` 4/4, `t_saves_model` 15/15, `t_halfsteps` 5/5.
-  The whole suite has not been re-run since `t_mind` was added to it.
+- Model suite, partial run on `fb666cc` (model code unchanged since `4b816ac`): 15 tests, **173 checks, 0 failed** —
+  `t_loadorder` 5, `t_saves_model` 15, `t_determinism` 6, `t_health` 50, `t_climate` 5, `t_icesea` 16, `ref_planets` 17,
+  `t_slices` 6, `t_ledger` 23, `t_names` 7, `t_peoples` 6, `t_herds` 4, `t_mind` 4, `t_env` 4, `t_halfsteps` 5.
+  Not run this round: `t_knowhow`, `t_succession`, `t_towns`, `t_shape`, `t_spread`, `t_wars`, `t_tellings`, `t_tongues`,
+  `t_folk`, `t_diplomacy2`, `t_beliefs2`, `t_victory`, `t_talk`, `t_pace_wars`. The shell here stops a command at five
+  minutes and the heavy tests are two to three minutes each, so the run is being taken in groups; this is where it stands.
 - Knockouts, full tier, `3d6e4b6`: 30 passed, 16 failed (see `DEV-001`).
 - Page tier: cannot run here — no Playwright/Chromium installed in this restored workspace, and the renderer crashed on the
   page when it was. The UI is **not** verified. `v_stepclock` (rewritten) needs the auditor's browser.

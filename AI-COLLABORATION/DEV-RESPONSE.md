@@ -89,7 +89,7 @@ behaviour. If the director wants the premise to hold more strongly, the place to
 | `t_env` (new, full tier) | 4/4, 120 rounds × 10 seeds plus 2 sham seeds, about 160 s |
 | 300-round follow-up (diagnostic, same method) | mean +1.09, 9/15, 4/5 seeds |
 | Model code | unchanged |
-| Full suite after these commits | not run |
+| Full suite after these commits | partial: 15 tests, 173 checks, 0 failed; 14 model tests and the knockout tier not run (five-minute shell cap) |
 | Browser tests | cannot run here (no Playwright/Chromium) |
 
 ---
