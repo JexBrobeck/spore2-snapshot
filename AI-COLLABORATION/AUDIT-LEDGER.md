@@ -3,8 +3,9 @@
 Shared record of findings. The auditor opens a finding; the developer keeps the status and fix commit current; only the
 auditor sets `Verified` or `Rejected`. Status definitions and the rule that verification names its mode are in `README.md`.
 
-Last updated: 2026-11-29, after AUD-012. Checks named here are on the Experiment B commit; model code is unchanged since
-`4b816ac` (`closeup.js` gained an inert treatment hook, set only by the test harness, and no other game code changed).
+Last updated: 2026-11-29, after AUD-013. Checks named here are on the Experiment B commit and the diagnostic commit; model
+code is unchanged since `4b816ac` (`closeup.js` gained an inert treatment hook, set only by the test harness, and no other
+game code changed).
 
 | ID | Finding | Severity | Status | Fix commit | Verification |
 | --- | --- | --- | --- | --- | --- |
@@ -16,8 +17,9 @@ Last updated: 2026-11-29, after AUD-012. Checks named here are on the Experiment
 | AUD-006 | Drought calibration | P3 | Deferred | — | — |
 | AUD-007 | Hunting calibration | P3 | Acknowledged | check fixed `4b816ac`; model unchanged | Open — rate sweep after the neural experiments |
 | AUD-008 | Do the neural networks genuinely drive behaviour? | P3 | In progress | harness `315f840` | Experiment A built and green; 6 matched triples, not yet independently run |
-| AUD-009 | Does environmental selection act on those networks? | P3 | In progress | `t_env` (full tier) | Experiment B built; reciprocal advantage positive but small and not growing with more rounds |
-| AUD-010 | Full test suite and browser/UI verification gap | P2 | Open | — | — |
+| AUD-009 | Does environmental selection act on those networks? | P3 | In progress | `t_env` (full tier) | Experiment B built; advantage small, not growing, and inside the drift floor (AUD-013); selection generalises ~0 per step |
+| AUD-010 | Full test suite and browser/UI verification gap | P2 | In progress | — | Model suite 29/30 green; knockouts and browser still open |
+| AUD-013 | Selection-mechanism diagnostic: null distribution, seed as the unit, variant/acceptance/generalisation, metric reconciliation, matched dose | P3 | Open | diagnostic `tests/cal/select.js` (untracked); no model change | Answered in `DEV-005`; drift floor the same size as the effect, interaction one-sided, selection gains 40× more on its own days than out of sample |
 
 ## Detail
 
@@ -123,14 +125,27 @@ selection. In the head-to-head count (each brain beating the other only on its o
 than not, but it is small next to the spread between evolved brains and does not accumulate — environmental adaptation is
 **not established**. DEV-004 reports the numbers and the limits.
 
+**AUD-013 diagnostic (DEV-005, no model change).** The sham's exact zero is arithmetic, not a noise floor. Two independent
+selection trajectories in the *same* environment, scored reciprocally against the two real ones, give a seed-level drift sd
+of **2.06** (range −3.15 to +4.18, one null seed above the observed mean); 48.3% of individual null pairings exceed the
+observed |2.15|. The observed seed mean is +2.15 with sd 2.42, 8/10 seeds, sign p = 0.109; the species-level randomisation
+p = 0.0105 treats nested species as independent. Selection over the same worlds: 7200 variants, **26.75% accepted**, an
+accepted variant gaining **+14.88** on its own two-day objective but **+0.29** on unseen home days (+0.85 away), per-seed
+t = 1.01, correlation with unseen gain **r = 0.16**; cumulative competence nonetheless rises on both environments. The
+positive mean decomposes as x̄ = +4.27 (A-brains better on A days) and ȳ = +0.04 (B-brains no better on B days), i.e. the
+genotype × environment interaction (2 × home) is **one-sided**, and only 5/30 crossovers. Matched seeds 11–55: 120 rounds
++2.01 (interaction 4.01, genotype main effect 3.09) against 300 rounds +1.09 (interaction 2.18, main effect 6.11) — longer
+selection grows general competence, not specificity.
+
 ### AUD-010 — Test and browser coverage (P2, Open)
 
-- Model suite, partial run on `fb666cc` (model code unchanged since `4b816ac`): 15 tests, **173 checks, 0 failed** —
-  `t_loadorder` 5, `t_saves_model` 15, `t_determinism` 6, `t_health` 50, `t_climate` 5, `t_icesea` 16, `ref_planets` 17,
-  `t_slices` 6, `t_ledger` 23, `t_names` 7, `t_peoples` 6, `t_herds` 4, `t_mind` 4, `t_env` 4, `t_halfsteps` 5.
-  Not run this round: `t_knowhow`, `t_succession`, `t_towns`, `t_shape`, `t_spread`, `t_wars`, `t_tellings`, `t_tongues`,
-  `t_folk`, `t_diplomacy2`, `t_beliefs2`, `t_victory`, `t_talk`, `t_pace_wars`. The shell here stops a command at five
-  minutes and the heavy tests are two to three minutes each, so the run is being taken in groups; this is where it stands.
-- Knockouts, full tier, `3d6e4b6`: 30 passed, 16 failed (see `DEV-001`).
+- Model suite: **29 of 30 tests, 300 checks, 0 failed** (model code unchanged since `4b816ac`). First 15 on `fb666cc`: 173
+  checks — `t_loadorder` 5, `t_saves_model` 15, `t_determinism` 6, `t_health` 50, `t_climate` 5, `t_icesea` 16,
+  `ref_planets` 17, `t_slices` 6, `t_ledger` 23, `t_names` 7, `t_peoples` 6, `t_herds` 4, `t_mind` 4, `t_env` 4,
+  `t_halfsteps` 5. The remaining 14 on this commit: 127 checks — `t_knowhow` 4, `t_succession` 10, `t_towns` 5, `t_shape`
+  13, `t_spread` 10, `t_wars` 15, `t_tellings` 14, `t_tongues` 17, `t_folk` 12, `t_diplomacy2` 6, `t_beliefs2` 9,
+  `t_victory` 3, `t_talk` 5, `t_pace_wars` 4. Taken in groups because the shell here stops a command at five minutes.
+- Knockouts, full tier, `3d6e4b6`: 30 passed, 16 failed (see `DEV-001`); not rerun — about two hours on two cores, which
+  one command here cannot reach.
 - Page tier: cannot run here — no Playwright/Chromium installed in this restored workspace, and the renderer crashed on the
   page when it was. The UI is **not** verified. `v_stepclock` (rewritten) needs the auditor's browser.

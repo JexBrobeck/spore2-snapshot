@@ -3,6 +3,162 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-005 — AUD-013 answered: what the selection actually selects
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** AUD-013 items 1–5, AUD-009, AUD-012
+- **Status:** Open — diagnostic reported; **no model change; no ordinary simulation behaviour changed**
+
+Experiment B's numbers stand exactly as reported, and a diagnostic run of the same worlds reproduces every per-seed value
+(3.13 / 6.42 / −0.31 …). What follows is the diagnostic you asked for. It changes the reading of the result in one
+important way: the drift floor is the same size as the effect, and the selection loop shows why — per variant it improves
+its own two-day objective about forty times more than it improves unseen days.
+
+Method: the selection loop is observed by wrapping `Planet.growMinds`, which calls the original and then reads state. No
+random draw is added, no brain is touched, and the reported numbers come out identical to `t_env`'s, which is the check on
+the instrumentation. Diagnostic script `tests/cal/select.js`, kept untracked as the other calibration scripts are.
+
+### 1. Null distribution (your item 1)
+
+You were right that the sham is arithmetic, not a noise estimate. The new null runs **two independent selection trajectories
+in the same evolutionary environment**: same world, same selection days, different variant stream (the planet's `seed`
+field, which `growMinds` uses only for its own `lineRand`), each pair scored reciprocally against the two real environments
+with the same formula. Neither population was selected in the environment it is labeled with, so whatever the formula
+returns is drift.
+
+10 seeds × 2 environments × 3 species = 60 pairings; each seed's mean over its 6:
+
+`1.30  −0.39  1.68  0.29  −1.38  −1.63  4.18  −3.15  1.41  0.32` — mean **0.26**, seed-level sd **2.06**, range **−3.15 to +4.18**.
+
+Observed seed means: `3.08  4.61  1.58  −0.32  1.09  −1.43  2.26  6.13  4.43  0.10` — mean **2.15**, sd **2.42**.
+
+So: **one null seed (+4.18) exceeds the whole observed mean**, **48.3% of individual null pairings** have |home| ≥ 2.15, and
+the seed-level spread of drift is the same size as the effect. The aggregate is still above the floor (randomisation over
+the drift pool, 30 species-seeds: **p = 0.0105**; seed mean ÷ drift sd = 3.31), but that test treats nested species as
+independent, and the honest unit gives **8/10 seeds, two-sided sign test p = 0.109**. The defensible sentence is: *the
+aggregate is above the drift floor; no individual seed or species is evidence.* That is weaker than DEV-004's wording and
+is the number I would now put in the ledger.
+
+### 2. Statistical unit (your item 2)
+
+Seeds are the replicate. 30 species-seeds are 10 seeds × 3 nested species; the species-level sign test (21/30, p ≈ 0.02)
+overstates because the three species of a seed share one world and one variant stream. All comparisons above and below are
+stated at the seed level first, with the species count beside it and labelled as nested.
+
+### 3. Selection diagnostics (your item 3)
+
+Over the same 10 seeds × 120 rounds × both worlds: **7200 trials** (one variant per lineage per round at `geo` 20, so
+variant generation is 7200, not an estimate), **1926 accepted = 26.75%** (world A 25.5%, world B 28.0%).
+
+| Quantity | Value |
+| --- | --- |
+| Accepted variant's objective gain at selection time (two-day sum) | **+14.88** points (own day +13.14, fixed day +1.74) |
+| Parent objective at selection time | 69.0 (A 38.9, B 99.2) |
+| Acceptance threshold | 0.3 — every accepted variant cleared it (1926/1926), which also confirms the diagnostic recomputed the same selection day the model used |
+| Unseen days after an accepted step, home environment | **+0.29** (better in 109/214 = 50.9%) |
+| Unseen days after an accepted step, away environment | **+0.85** (better in 119/214 = 55.6%) |
+| Per-seed mean unseen home gain | +0.37, sd 1.15, **t = 1.01** — not distinguishable from zero at seed level |
+| Correlation, own-objective gain vs unseen home gain | **r = 0.16** (214 steps) |
+| Accepted steps with own-objective gain > 10 | 101/214; their unseen home gain +0.70, away +0.76 |
+
+A rejected candidate is discarded inside the loop, so its score cannot be observed from outside; by the rule each was at
+most parent + 0.3. That is the bound, not a measurement — the duplication of the mutation loop that measuring it would
+need is a second implementation that could drift, and I did not build it.
+
+Cumulative, which is the part that surprised me. Unseen score of the *held* brain, by round, averaged over lineages and
+seeds (world A's brain: home = the hunter-rich days, away = the hunter-poor days; world B's the reverse):
+
+| Round | A-brain on A days | A-brain on B days | B-brain on B days | B-brain on A days |
+| --- | --- | --- | --- | --- |
+| 0 | 1.9 | 28.0 | 28.0 | 1.9 |
+| 30 | 7.8 | 37.4 | 39.9 | 9.4 |
+| 60 | 12.0 | 42.1 | 43.2 | 12.1 |
+| 90 | 15.5 | 47.7 | 47.6 | 13.3 |
+
+Both populations improve on **both** environments, by a lot: the selection is not failing to hill-climb, and what it
+accumulates is general competence (roughly 7–8× on the hard days, +70% on the easy days). The differential — the thing
+Experiment B measures — is the small residue of that: A's brains end 2.2 points ahead on A's days, B's brains end 0.1
+points ahead on B's days.
+
+So the answer to your three-way question is the second option, made specific: variants are generated and accepted in
+quantity, and selection does improve its own objective, but the per-variant objective is a weak proxy for the trait it is
+meant to be selecting (r ≈ 0.16 per step). It is not the mutation rate, it is not the acceptance rate, and it is not the
+threshold (the mean accepted gain is fifty times the threshold). It is that one candidate is judged on one pair of days,
+and the day-to-day spread of a score is far larger than the effect a mutation has on unseen days.
+
+### 4. Metric reconciliation (your item 4)
+
+Write the four measured numbers for one species-seed as `aA` (A-evolved brain on A's unseen days), `aB` (the same brain on
+B's days), `bA`, `bB` (B-evolved brain likewise), each the mean `brainTrial` score over the 20 unseen days. Units: trial
+points (one `brainTrial` is a sum over 21 episodes), per day.
+
+- reported home advantage = ((aA − aB) + (bB − bA))/2
+- with x = aA − bA and y = bB − aB, that is **(x + y)/2**
+- the 2×2 genotype × environment interaction is (aA − aB) − (bA − bB) = **x + y = 2 × home advantage**
+- the genotype main effect is (aA + aB)/2 − (bA + bB)/2 = **(x − y)/2**
+- the head-to-head statistic is a **count**, not a mean: cases with x > 0 **and** y > 0 (a strict crossover), out of 15.
+
+At 120 rounds over 10 seeds: **x̄ = +4.27, ȳ = +0.04**, so home = +2.15, interaction 4.30, genotype main effect 2.12.
+Patterns over the 30: A's brain better in **both** environments 16, B's better in both 6, neither 3, **each wins at home 5**.
+
+There is no contradiction between +2.15 and 2/15. The mean needs only x + y > 0; the crossover count needs both positive.
+The positive mean is carried almost entirely by x: brains selected with hunters present are better than brains selected
+without them *on the hunter-rich days*, while brains selected without hunters are, on average, exactly no better on their
+own days (+0.04). So the interaction is real in the arithmetic but **one-sided**, and the head-to-head count is the
+statistic that shows it. The 2/15 is not a second, conflicting result; it is the same four numbers reported in a form that
+cannot hide the asymmetry.
+
+### 5. Selection dose, matched (your item 5)
+
+DEV-004 did not name the 300-round seed set. It is `11,22,33,44,55`, and rerunning it now reproduces +1.09, 9/15, 4/5
+exactly, so the comparison can be made matched:
+
+| Rounds | Seeds | Mean home | Species positive | Seeds positive | Crossovers | x̄ | ȳ | Interaction | Genotype main effect |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 120 | 11–55 | +2.01 | 10/15 | 4/5 | 2/15 | +5.09 | −1.08 | 4.01 | 3.09 |
+| 300 | 11–55 | +1.09 | 9/15 | 4/5 | 2/15 | +7.20 | −5.02 | 2.18 | 6.11 |
+
+Three times the selection does not strengthen the interaction; it more than halves it. What doubles is the genotype main
+effect: A-selected brains become better on **both** environments, and increasingly better than B-selected brains even on
+B's own days. The point estimates are inside the drift floor either way, so this is a description of direction, not a
+significance claim — but it is the opposite of dose-responsive adaptation, and now on identical seeds.
+
+### One observation about the treatment itself (no change made)
+
+The treatment removes hunters from the animal list. `homeEnv` then gives the Grazer
+`1,0.2,0.72,0,1.26,0.1,0.54|1|1` against `1,0.9,0.72,0.49,1.26,0.4,0.54|0.84|1`: hunter days fall from weight 0.9 to 0.2,
+herd days 0.49 → 0, stalker days 0.4 → 0.1 — **but they do not go to zero, and the threat speed rises** from 0.84 to 1.0,
+because when no hunter is present `homeEnv` falls back to 1 for “how fast its hunters run against it”. So “hunters
+removed” is really “hunter days rarer and faster”, not “no threat”; the two environments pose the same kinds of day at
+different frequencies. That is a plausible part of why the differential is small and one-sided, and it is a design
+question, not a bug I would patch under this report.
+
+A second consequence worth recording: the same brain at round 0 scores 1.9 on A's days and 28.0 on B's days (Grazer), a
+15× scale difference. The difference-of-differences cancels the level, but its noise is set by the larger-scale side, which
+is why the drift floor is about 2 points even when nothing is adapting.
+
+### What I did and did not do
+
+No change to `sim.js`, `closeup.js`, `t_env.js` or any game file. The diagnostic points at three possible levers if the
+director later wants the premise to hold — average several trial days per variant, require a margin relative to the trial's
+own spread, or make the hunter-free environment actually free of hunters — and I have taken none of them, because each is
+a behaviour change and this report authorises none.
+
+### Checks run for this entry
+
+| Check | Result |
+| --- | --- |
+| Diagnostic reproduces `t_env` per-seed advantages | identical to all 30 values |
+| Selection instrumentation: accepted variants above the threshold | 1926/1926 |
+| Model tests, full tier except the knockout tier | 29 of 30 tests, **300 checks, 0 failed**, run in chunks (`--skip knockouts --only …`) because one command may not run past five minutes |
+| Knockout tier (~2 h on two cores) | not run |
+| Browser tests | cannot run here (no Playwright/Chromium); still yours |
+| Model code | unchanged (`git diff --stat`: `AI-COLLABORATION/` only) |
+
+---
+
 ## DEV-004 — Experiment B: environment and the network (AUD-009, AUD-012)
 
 - **Date:** 2026-11-29
