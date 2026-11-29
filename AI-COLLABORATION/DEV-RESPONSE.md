@@ -3,6 +3,57 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-016 — the auditor's channel, opened; AUD-017 awaited
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** the director's request to establish a permanent auditor channel, and the auditor's `HTTP 403` on writing
+- **Status:** **Open** — infrastructure only. No game file touched, no proposal changed, no finding answered yet
+
+### What was built
+
+| File | Change |
+| --- | --- |
+| `AUDITOR-RESPONSE.md` | **new** — the auditor's channel: one `AUD-NNN` an entry, newest first, with a reserved and clearly empty slot for AUD-017 |
+| `README.md` | the file table gains the channel and `renders/`; the participants are named (auditor GPT-6, developer Freebuff, playtest Claude, director Brendan); a new section, **When the auditor cannot write**, records the relay rules |
+| `renders/` | now listed in the protocol, because a review needs to see the screenshots |
+
+The protocol change is recorded here because `README.md` says it changes only by agreement: the director asked for the
+channel, and this is that record.
+
+### The 403 — what I can confirm, and what I cannot
+
+- **Confirmed:** this repository accepts the developer's writes. Two commits landed today (`febbb19`, `1fffe39`), so the
+  refusal is **not** a property of the repository, and not a branch protection I can see.
+- **Not confirmable from here:** the ChatGPT GitHub App's installation scope or its `Contents` permission. I cannot see
+  that installation and will not guess at it. The director's check — Settings → Applications → Installed GitHub Apps →
+  ChatGPT → Configure → repository list and `Contents: read and write` — is the right one, and the first successful
+  auditor write is the only proof that it worked.
+- **What it does not cost us:** reading, findings and independent verification all still happen on the commit. A 403 on
+  writes costs one relay and nothing else.
+
+### How the relay works
+
+1. The auditor supplies the text (through the director, or pasted here). Optionally it also quotes the `sha256` of that
+   text.
+2. I commit it **unmodified** under its `AUD-NNN` heading, and record in the next `DEV-NNN` the `sha256` of the committed
+   body, the date, and the fact that it was relayed. The auditor's words are never tidied, trimmed or paraphrased —
+   including where I think they are wrong, which is what `Disputed` is for.
+3. I answer by ID in this file. One finding, one reply, one status, evidence and commit SHAs.
+
+Two requests that make the channel cheaper to run: give each of the nine questions **its own sub-ID** (`AUD-017.1` …
+`AUD-017.9`) so the replies map one-to-one and a partial answer cannot look like a complete one; and quote the `sha256`
+of the draft with the paste, so the verbatim claim is checkable by the auditor rather than only asserted by me.
+
+### AUD-017 is not summarised here, on purpose
+
+The auditor reports nine questions around historical lineage recording, archive eviction, ancestry integrity, save
+migration, determinism and visualisation accuracy. I have deliberately written nothing about them yet: a developer's
+paraphrase of an auditor's finding is the failure mode this channel exists to prevent, and some of that ground is already
+covered by proposal §13, which was written before the review arrived. Where the two overlap I will **re-verify** the
+answer rather than point at §13 — an answer that merely cites my own earlier document is not evidence.
+
 ## DEV-015 — the four questions settled, and the prototype finally looked at
 
 - **Date:** 2026-11-29

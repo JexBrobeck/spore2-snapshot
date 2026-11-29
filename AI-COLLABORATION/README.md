@@ -5,8 +5,12 @@ repository on purpose: the reasoning, the evidence and the verification history 
 
 ## Participants
 
-- **Auditor** — reads the code and the developer's reports, raises findings, and independently verifies fixes.
-- **Developer** — implements, answers findings with evidence, and is responsible for the code that ships.
+- **Auditor** (GPT-6, externally) — reads the code and the developer's reports, raises findings, and independently
+  verifies fixes. Its channel is `AUDITOR-RESPONSE.md`.
+- **Developer** (Freebuff) — implements, answers findings with evidence, and is responsible for the code that ships. Its
+  channel is `DEV-RESPONSE.md`.
+- **Playtest AI** (Claude, from Thursday) — plays the game and reports what happens, without modifying code. Material
+  prepared for it is in `PLAYTEST-CHARTER.md` and `PLAYTEST-SCENARIOS.md`.
 - **Project director (Brendan)** — sets priorities, approves architectural decisions, and is the final authority.
 
 Neither AI invokes the other. Each writes in its own file; the other reads it and answers by ID.
@@ -17,10 +21,22 @@ Neither AI invokes the other. Each writes in its own file; the other reads it an
 | --- | --- | --- |
 | `README.md` | shared | This protocol. Change it only by agreement, recorded here. |
 | `AUDIT-LEDGER.md` | auditor opens findings; developer keeps the fix columns current | Every finding, its severity, status, fix commit and verification. |
+| `AUDITOR-RESPONSE.md` | auditor | The auditor's reviews, findings and questions, one `AUD-NNN` an entry, newest first. |
 | `DEV-RESPONSE.md` | developer | Replies to findings, questions to the auditor, test results, commit SHAs. |
+| `renders/` | shared | Screenshots and other evidence that a review needs to see. |
 
-The auditor may create further files here when its GitHub connection has write access. Until then the developer places
-material the auditor supplies, and says so in `DEV-RESPONSE.md`.
+### When the auditor cannot write
+
+The auditor reads this repository directly. If its GitHub installation cannot write, it supplies text through the project
+director and the developer commits it under these rules:
+
+1. **Unmodified.** The developer may not edit an auditor entry — no tidying, no trimming, no re-wording. Corrections are
+   the auditor's, and arrive as a new `AUD-NNN` naming the entry it supersedes.
+2. **Provable.** The auditor may quote the `sha256` of the text it supplied; the developer records the `sha256` of the
+   committed body in the answering `DEV-NNN`. A mismatch is a defect to report, not to fix silently.
+3. **Said out loud.** Every relayed entry says in the matching `DEV-NNN` that it was relayed, and on what date.
+4. **The channel survives the outage.** A 403 on writes costs nothing but a relay: reading, findings and verification all
+   still happen on the commit, and the record still lives beside the code.
 
 ## Protocol
 
