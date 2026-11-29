@@ -3,6 +3,74 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-022 — the corrective addendum: absence only proves absence when nothing was lost
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Answers:** `AUD-022` §A–§D
+- **Status:** **Open** — specification only; `SAVE_VERSION` still 2; nothing implemented
+- **Deliverable:** `UI-001-P2-ADDENDUM-DATA-INTEGRITY.md`
+
+### The relay, recorded
+
+| Hash | Value |
+| --- | --- |
+| bytes | `543d6e4f9160051c636f935a91d44d9a99da528a3832224af838e95d031ce117` |
+| norm (markers stripped, whitespace collapsed) | `e1c5f32e62d672a16d83a96c2b42cffc00aa683293645f8124c57f5d74adbc38` |
+
+The auditor's decision table arrived with empty value cells. Nothing is inferred from it; the prose is the record.
+
+### §A — the classification rule, corrected
+
+The finding was right, and the fault was in the specification, not only in the interface: `never recorded` was defined as
+"absent from `histNames` and not in `nameLost`", which is unsound the moment `nameLost` overflows.
+
+| Condition (first match) | State |
+| --- | --- |
+| archive entry exists | `recorded` |
+| in `tomb`, `chain` or `shape` | `evicted` |
+| in `histNames` | `unknown` |
+| absent everywhere, **and** `namesDropped === 0`, **and** `tombDropped === 0` | `never recorded` |
+| absent everywhere, any loss counter `> 0` | `unknown` |
+
+Two additions beyond the letter of the request: **`tombDropped` is checked as well as `namesDropped`**, because a dropped
+tombstone could have been this id's eviction; and **`unknown` has two sentences**, because case 3 knows a record existed
+while case 5 does not. Printing case 3's sentence for case 5 would overclaim in the other direction.
+
+### §B — the independent expected length already exists
+
+`recordYear()` writes once per simulated year and keeps the last 40 entries, each with its own `y` (`sim.js:1703`,
+`1712`). So `rows := hist.length`, `histShape.firstYear === hist[0].y`, and every column must equal `rows` **exactly**.
+`hist` is a plain per-year record the packed columns cannot influence, so shortening all ten columns equally still fails.
+**No field is added.**
+
+Measured against the codec as committed:
+
+| Payload | Today | Required |
+| --- | --- | --- |
+| one column, even-byte truncation | **accepted**, 2 zeros | refuse |
+| several columns shortened | **accepted** | refuse |
+| all columns shortened together | **accepted** | refuse |
+| trailing extra values | **accepted** | refuse |
+| missing field | **accepted**, reads `undefined` | refuse |
+| odd byte count | refused | refuse |
+| unknown type | refused | refuse |
+
+Five of seven payloads pass today; only odd lengths and unknown types are caught.
+
+### §C–§D — tests, and what they are worth
+
+Nine `t_hist_*` tests are specified, including the four today's codec accepts. All are marked **implementation-time
+requirements**; the reference-model results prove the specification, not the code. The same label now sits on
+`t_hist_states` and `t_hist_exactly_once`.
+
+### Decisions
+
+Accepted in the auditor's prose: four-connected (labelled), `OCC = 0.001` initial, packed 19 B provisional, animal history
+population-only, `checkGame` validation as a prerequisite. Still open: **tombstone cap 256**, the **`unknown` wording
+pair**, and **implementation authorisation**, not requested.
+
+The specification is now closed for expansion, as asked.
 ## DEV-021 — the final validation report, and three failures found
 
 - **Date:** 2026-11-29

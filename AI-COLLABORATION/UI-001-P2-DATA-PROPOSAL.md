@@ -165,12 +165,15 @@ All measured on this world (§14), 144 × 72 = 10,368 cells, 35 lineages, 40 rec
 | Level | What is stored | Bytes a lineage a record | All lineages, 40 records | Against the 1.47 MB gzipped save |
 | --- | --- | --- | --- | --- |
 | **L1** summary as `Float32Array` — the measurement vehicle, not the choice | 9 numbers, `Float32Array` | 36 | 50,400 B | +5,891 B on that payload; see the note below |
-| **L1′** the packed form — **the representation chosen** | 10 numbers, `Int16`/`Uint8` | 19 | **17,841 B** on a real 939-row ring | JSON ≈23,800 B (base64, 4/3); **compressed 8,341–9,941 B across three runs**, measured on real histories (+15,377 B was the synthetic bound) |
+| **L1′** the packed form — **the representation chosen** | 10 numbers, `Int16`/`Uint8` | 19 | **17,841 B** on a real 939-row ring | JSON ≈23,800 B (base64, 4/3); **compressed 8,341–9,941 B across three runs**, measured on real histories (+15,377 B was the synthetic bound). |
 | L1 as JSON objects instead | the same, as `[id, …]` arrays | ≈ 36.8 (measured) | 51,450 B | 3.5% in RAM; compressed not measured |
 | **L1.5** coarse mask, 48 × 24 | 1 byte a cell, then packed | 1,152 | 1,612,800 B (1.61 MB) | +110% |
 | **L2** full mask, 144 × 72, unpacked | 1 byte a cell | 10,368 | **14,515,200 B (14.52 MB)** | 10× the save |
 | L2 packed the way the save already packs maps | 2-byte index + 1-byte value, non-zero cells only (9.2% occupancy here) | ≈ 2,855 | **3,996,720 B (4.00 MB)** | 2.7× the save |
 | L2 packed, worst case | every cell held: packing is 3 bytes a cell, worse than raw | 31,104 | 43,545,600 B (43.55 MB) | 30× the save |
+
+**Validation adds no field.** The expected row count is `hist.length`, the world's existing per-year record, and every
+column must equal it exactly (`UI-001-P2-ADDENDUM-DATA-INTEGRITY.md` §B).
 
 Two things this table settles:
 

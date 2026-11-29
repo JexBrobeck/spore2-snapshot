@@ -24,7 +24,8 @@ Four states, and the lens picks one from data alone:
 | `chain only` | in `chain`, no shape | the name and dates, "its last range was not kept" |
 | `evicted` | in `tomb` (and not in `chain`) | the name, "its record was evicted" — **per id**, from the tombstone |
 | `unknown` | in `histNames` but neither `chain` nor `tomb` | the name, "there was a record; it is no longer known what became of it" |
-| `never recorded` | no `histNames` entry, and not in `nameLost` | "never recorded" — it never lived through a record |
+| `never recorded` | absent from every collection, **and** `namesDropped === 0`, **and** `tombDropped === 0` | "never recorded" — it never lived through a record |
+| `unknown` (evidence lost) | absent from every collection, and either loss counter is `> 0` | "whether it was ever recorded cannot be determined" |
 
 `histNames` is what makes the last two distinguishable: it is written by `recordYear` for every lineage alive at a
 record (`sim.js:1713–1719`), so its presence means "this lineage existed at a record" and its absence means "it did not".
@@ -39,6 +40,13 @@ real record into "there was never anything here".
 ≈16 B a key, and names are text, so they compress). At the cap, new names are simply not stored; those ids go to
 `nameLost` (a ring of 512 ids, 1 KB) and `namesDropped` counts the rest. Deleting a name is exactly what would manufacture
 a false `never recorded`, so deletion is prohibited rather than merely discouraged.
+
+**Absence only proves absence when nothing has been lost.** `nameLost` and `tomb` both overflow, and a global counter
+cannot name the id it dropped — so once `namesDropped > 0` or `tombDropped > 0`, an id found in no collection is
+`unknown`, never `never recorded`. `unknown` then has two sentences: "there was a record; what became of it is no longer
+known" when the id was named, and "whether it was ever recorded cannot be determined" when the collection that would
+have held the name has lost entries. One state code, two renderings, each tied to its evidence
+(`UI-001-P2-ADDENDUM-DATA-INTEGRITY.md` §A).
 
 **The rule that follows:** the word *evicted* is used **only** when the tombstone says so, and *never recorded* **only**
 when the absence of a name is itself evidence. Everything else is `unknown`. A global count is never used to explain an
@@ -71,6 +79,18 @@ histShape = { v: 1, firstYear: <year | null>, firstGeo: <geoYears>, cols: { '<ki
 deadLines = { chain: [...], shape: [...], tomb: { id, why, seq }, dropped, droppedProtected,
               deathsTotal, deathsRecorded, deathsRetained, deathsEvicted, tombDropped }
 ```
+
+**Validation at load, and where the expected count comes from.** The row count is **not** inferred from the arrays being
+checked. `rows := hist.length`, and every column must be exactly `rows` long; `histShape.firstYear` must equal
+`hist[0].y`. `hist` is the world's existing per-year record — `recordYear()` writes once per simulated year and keeps
+the last 40 (`sim.js:1703`, `1712`) — so it is both a count and a clock that the packed columns cannot influence. A
+payload that shortens all ten columns equally therefore still fails, which a self-referential check would not catch. For
+each entry the ten fields must be present exactly, each of its declared `$ta` type.
+
+The codec as committed accepts even-byte truncation, trailing values and missing fields, and refuses only odd byte
+counts and unknown types — five of seven malformed payloads pass today. `checkGame` gains these checks at the v3 migration. The nine `t_hist_*` tests in
+`UI-001-P2-ADDENDUM-DATA-INTEGRITY.md` §C are the acceptance criteria for the version bump; no field is added to the
+schema, and the ring header is unchanged.
 
 **What may be edited, and what may not.** Live specifications — the proposal, the audit response, the corrections, the
 study's schema mentions — are corrected in place. **Dated message entries (`AUD-NNN`, `DEV-NNN`) are never rewritten**:

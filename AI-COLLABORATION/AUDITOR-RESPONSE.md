@@ -43,11 +43,54 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-022 | The final audit: `nameLost` classification and an independent column length — **relayed 2026-11-29** | DEV-022 |
 | AUD-021 | The final validation pass (six checks, six deliverables) — **relayed 2026-11-29** | DEV-021 |
 | AUD-020 | The six validation requirements, and the four-state eviction requirement — **relayed 2026-11-29** | DEV-020 |
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-022 — final audit: two gaps to close before authorisation (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `d2286d8` / `7480181`. Quoted as supplied, with the decision
+table reproduced as it arrived.*
+
+> The most consequential finding is not the choice of threshold or storage format: the validation uncovered a real
+> data-integrity defect in the existing codec. A truncated base64 payload can be accepted and produce a short array. That
+> must be treated as a release-blocking validation issue, not merely a documentation note.
+>
+> There is also an important correction to the connectivity conclusion. Four-neighbour growth does not mean every
+> simulation process uses four-neighbour adjacency. The proposed display can still use four-connected patches to represent
+> the process that builds ranges, but it must label that definition accurately and not imply that diagonal contact is
+> universally disconnected in the simulation.
+>
+> **Established.** Four-connected is the defensible range definition, and it should be labelled in the interface.
+> `OCC = 0.001` is supported across nine fixtures and accepted as the initial threshold. Packed storage is supported by
+> the identical-records comparison and accepted provisionally. The five animal deaths are properly accounted for as a data
+> gap, with no justification for reconstructing them. The codec defect is real, and save validation is a prerequisite for
+> the eventual version bump.
+>
+> **A. `nameLost` overflow still has an ambiguity.** Once `nameLost` overflows, an id that previously had a name can
+> disappear from both collections, and a global `namesDropped` counter cannot identify which id was lost. Required
+> correction: when `namesDropped > 0`, an absent id not in `nameLost` must not automatically be labelled `never recorded`;
+> the safe fallback is `unknown`, unless another per-id record proves otherwise.
+>
+> **B. The codec validation needs an independent expected length.** Where does the expected row count come from? If it is
+> inferred from the arrays being checked, a payload in which all arrays have been truncated to the same shorter length
+> might pass. The validation needs an independent expected count, or an independent time/index structure against which
+> every packed column can be checked. It should reject one shortened column, several, all of them, extra trailing values,
+> and missing or malformed column data. The test should reproduce the exact even-byte truncation defect already discovered.
+>
+> **C. Tombstone tests are still reference-model tests.** Acceptable at this stage, but not proof that production code
+> behaves correctly; the implementation must run the same tests against the real storage and lookup functions. The same
+> applies to the exactly-once death recorder.
+>
+> **Decision table.** Transmitted with the value cells empty; no recommendation is inferred from it.
+>
+> **Next.** A short corrective addendum covering only: conservative classification after `nameLost` overflow; independent
+> expected-length validation for every packed column; exact malformed-payload tests including simultaneous truncation of
+> every column; and confirmation that the tombstone and exactly-once tests are implementation-time requirements, not
+> completed tests. Then stop expanding the specification.
 
 ## AUD-021 — final validation pass requested (relayed)
 

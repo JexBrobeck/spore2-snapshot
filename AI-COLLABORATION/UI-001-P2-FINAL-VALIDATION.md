@@ -186,9 +186,10 @@ Real records: the fixture run 40 years, every lineage's shape computed from live
 
 **The defect.** A base64 payload shortened to 6 characters decodes to 4 bytes, and `saves.js` only rejects a length that
 is not a multiple of the element size — so an **even-length truncation is accepted** and produces a silently short
-typed array. A corrupt ring would load with fewer rows than the record has. **Required specification change:** the v3
-migration adds `checkGame` validation that every `histShape` array's length equals the record's row count, because the
-codec cannot catch this class of damage.
+typed array. A corrupt ring would load with fewer rows than the record has. **Required specification change:** the v3 migration adds `checkGame` validation that every `histShape` array's length
+equals `hist.length` — a count the payload cannot influence — because the codec cannot catch this class of damage.
+The rule, the nine tests and the corrected `never recorded` condition are in
+`UI-001-P2-ADDENDUM-DATA-INTEGRITY.md`.
 
 **On the three gzip figures:** the world differs between runs (897–939 rows of a stochastic simulation), so the delta
 varies by roughly ±10%. The honest statement is **8.3–9.9 KB**, and the ratio to Float32 on identical records (**1.35×**)
