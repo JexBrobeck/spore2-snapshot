@@ -118,6 +118,9 @@ are **animal-only**. Measured decomposition:
 | ledger entries ever added vs held | 20 vs 20 — **gap 0** |
 | plant or fungus entries | **0** |
 
+So the totals are **10 plants, 11 fungi and 12 animals** — and it is the animal column, not the plant or
+fungus column, that holds entries.
+
 **Cause, tested rather than assumed:**
 
 - **Trimming: ruled out.** The ledger added 20 entries and holds 20. Nothing was evicted.
