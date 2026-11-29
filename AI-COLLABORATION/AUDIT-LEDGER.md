@@ -3,9 +3,9 @@
 Shared record of findings. The auditor opens a finding; the developer keeps the status and fix commit current; only the
 auditor sets `Verified` or `Rejected`. Status definitions and the rule that verification names its mode are in `README.md`.
 
-Last updated: 2026-11-29, after AUD-013. Checks named here are on the Experiment B commit and the diagnostic commit; model
+Last updated: 2026-11-29, after AUD-014. Checks named here are on the Experiment B, diagnostic and knockout commits; model
 code is unchanged since `4b816ac` (`closeup.js` gained an inert treatment hook, set only by the test harness, and no other
-game code changed).
+game code changed; `tests/serve.js` gained a `CHROME_PATH` option).
 
 | ID | Finding | Severity | Status | Fix commit | Verification |
 | --- | --- | --- | --- | --- | --- |
@@ -15,11 +15,12 @@ game code changed).
 | AUD-004 | Split-step advancement: global bookkeeping timing | P1 | Verified | `9a040ef`, `125895a`; checks `fe1ab19`, page test `315f840` | Source inspection; browser execution pending (AUD-010) |
 | AUD-005 | Save validation accepts NaN in maps outside the core set | P2 | Verified | `9a040ef` | Source and regression-test review (not executed) |
 | AUD-006 | Drought calibration | P3 | Deferred | — | — |
-| AUD-007 | Hunting calibration | P3 | Acknowledged | check fixed `4b816ac`; model unchanged | Open — rate sweep after the neural experiments |
+| AUD-007 | Hunting calibration | P3 | Acknowledged | check fixed `4b816ac`; model unchanged | Sweep next (AUD-014 priority 3), same-moment paired rates |
 | AUD-008 | Do the neural networks genuinely drive behaviour? | P3 | In progress | harness `315f840` | Experiment A built and green; 6 matched triples, not yet independently run |
 | AUD-009 | Does environmental selection act on those networks? | P3 | In progress | `t_env` (full tier) | Experiment B built; advantage small, not growing, and inside the drift floor (AUD-013); selection generalises ~0 per step |
-| AUD-010 | Full test suite and browser/UI verification gap | P2 | In progress | — | Model suite 29/30 green; knockouts and browser still open |
-| AUD-013 | Selection-mechanism diagnostic: null distribution, seed as the unit, variant/acceptance/generalisation, metric reconciliation, matched dose | P3 | Open | diagnostic `tests/cal/select.js` (untracked); no model change | Answered in `DEV-005`; drift floor the same size as the effect, interaction one-sided, selection gains 40× more on its own days than out of sample |
+| AUD-010 | Full test suite and browser/UI verification gap | P2 | In progress | `tests/serve.js` `CHROME_PATH` | Model tier complete: 300 checks, 0 failed; knockout tier 30/46; browser binaries run here but the game page's renderer segfaults |
+| AUD-013 | Selection-mechanism diagnostic: null distribution, seed as the unit, variant/acceptance/generalisation, metric reconciliation, matched dose | P3 | Open | `7014679` — `tests/cal/select.js`, `select-baseline.json`, `README-select.md` | Answered in `DEV-005`; committed with a `check` mode that reproduced seed 11 exactly (7/7) |
+| AUD-014 | Commit the diagnostic as a regression baseline; finish the knockout and browser tiers; hunting sweep next | P3 | In progress | `7014679` (diagnostic); knockout tier this commit | Diagnostic committed with baseline and check; knockout tier finished (30/46); browser page renderer segfaults, no page test executed |
 
 ## Detail
 
@@ -145,7 +146,11 @@ selection grows general competence, not specificity.
   `t_halfsteps` 5. The remaining 14 on this commit: 127 checks — `t_knowhow` 4, `t_succession` 10, `t_towns` 5, `t_shape`
   13, `t_spread` 10, `t_wars` 15, `t_tellings` 14, `t_tongues` 17, `t_folk` 12, `t_diplomacy2` 6, `t_beliefs2` 9,
   `t_victory` 3, `t_talk` 5, `t_pace_wars` 4. Taken in groups because the shell here stops a command at five minutes.
-- Knockouts, full tier, `3d6e4b6`: 30 passed, 16 failed (see `DEV-001`); not rerun — about two hours on two cores, which
-  one command here cannot reach.
-- Page tier: cannot run here — no Playwright/Chromium installed in this restored workspace, and the renderer crashed on the
-  page when it was. The UI is **not** verified. `v_stepclock` (rewritten) needs the auditor's browser.
+- Knockouts, full tier: **run in full** — 13 cases and 4 causal chains, 5 seeds, in chunks with saved raw results; **30
+  passed, 16 failed of 46**, the same count as the earlier run on `3d6e4b6`. The sixteen are tabulated in `DEV-006` §2;
+  they are links the plan expected that the model does not show (K5's zero baseline is a fixture fact, not a dead switch).
+- Page tier: **still not executed**, though closer. Chromium now launches here (browser build installed, ~55 system
+  libraries fetched as `.deb` and extracted locally without root, run through `LD_LIBRARY_PATH`). Blank and data pages
+  render; the game page loads and then its renderer dies with `Received signal 11 SEGV_MAPERR` in both the headless shell
+  and the full build. The UI is **not** verified. `v_stepclock` and `v_xss` need the auditor's browser:
+  `node tests/run.js --full --pages --only v_xss,v_stepclock`.
