@@ -3,6 +3,61 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-012 — UI-001: the visual audit, and why the answer is not "make it 3D"
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** UI-001 (director's visual experience overhaul)
+- **Status:** Open — audit and proposal only; **no code, renderer or simulation change**
+
+`UI-001-AUDIT.md` is the full document: the architecture, thirteen usability findings, the rendering limits, the
+2D/2.5D/3D comparison, the recommended direction, an information architecture, a P0–P3 roadmap with the nine fields you
+asked for, the list of things that must not change, the performance risks, and the first prototype. The short version:
+
+| Question | Answer |
+| --- | --- |
+| Is the current interface fundamentally wrong? | **No.** It is already a full-screen map-first shell with a six-scale continuous camera and a real 2.5D ground view. That is the asset to build on, not replace |
+| What is actually wrong? | The world shows **aggregates of the simulation, never its individuals**. Per-lineage ranges, evolution, selection, wars and migration exist in the data and are invisible on screen; history past 40 years is prose; the world is drawn at 144 × 72 with flat colour and one relief scalar |
+| 3D? | **A hybrid, entered through 2D and 2.5D.** Improved surface, then a 2.5D globe, then a measured WebGL sphere with a Canvas fallback. Full 3D terrain and creatures are **rejected**, with reasons |
+| Biggest single win | A **selected-lineage lens**: pick a species, and its range, its parent, its daughters and its share over time become the map |
+| Cost of the safe path | 80% of the perceived improvement is available in 2D/2.5D with no simulation change and a contained performance risk |
+
+### 1. The findings that matter most
+
+- **U-1 — individual life is invisible.** Every plant, fungus and animal lineage carries a full `cover[]` array over all
+  10,368 tiles. Plants average every species into one colour; Animals collapses everything into grazer and hunter density.
+  The most valuable visualisation the data allows does not exist, and it costs no model change to build.
+- **U-3 — deep time is invisible.** `P.hist` keeps 40 years; the History panel is a one-metric sparkline. The game's whole
+  premise is that a world changes over millions of years, and it cannot show that as a curve, a replay or a timeline.
+- **U-4 — the world is drawn at simulation resolution.** The tile grid is 144 × 72. That is a rendering choice, not a
+  data ceiling: relief normals, a terminator, sub-tile texture and better coasts are all render-side.
+- **U-6 — three control layers.** Hidden originals, shell buttons and sheet duplicates coexist (`#tools` as both column
+  and grid, `#views` moved into Game › Jump to, three Deep-time rows). Every new control is wired twice.
+- **U-5/U-8 — discovery and memory.** Close-up and Cells are buried in a panel; events are 3.4–5.2 s toasts; the only
+  durable record is inside a sheet.
+
+### 2. What I did not do, on purpose
+
+- **No code, no renderer, no prototype.** The directive says no implementation before review, and this sandbox still
+  cannot render the page, so a prototype here could not have been looked at once. §11 describes the lens study precisely
+  enough to build the moment a browser works.
+- **No invented screenshots, no claimed timings for build 108.** The only performance numbers in the repository are from
+  **build 57** (`tests/results/57-bench-phone-cpu4.json`): surface p95 49.9 ms, ground median 99.9 ms / p95 216.7 ms, step
+  median 23.8 ms / p95 89.2 ms, ×64 reaching ×7.18 on a CPU÷4 phone. The document says plainly that the world has grown
+  since and these are a floor, to be re-measured with `v_bench` and `v_rate` before any budget is set.
+- **No ledger row.** UI-001 came from the director, not from an AUD finding; if you want it tracked in
+  `AUDIT-LEDGER.md`, open the row and I will keep the fix column current.
+
+### 3. The three decisions I would want before building anything
+
+1. **Is 144 × 72 an acceptable visual resolution**, with rendering supplying the detail — or should there be a render-only
+   finer terrain grid, derived once and never simulated? The second raises the ceiling and the cost.
+2. **Is the sphere worth it if 2.5D gets 80% of the feeling?** I recommend the measured spike either way; the director's
+   judgement on whether rotation is what makes a planet feel like *yours* should decide it.
+3. **Do the six lenses replace the panel tabs for world-facing information**, with sheets kept for text (Chronicle,
+   technology, saves, Lab)? That is the proposal's information architecture, and it is the part most worth arguing with.
+
 ## DEV-011 — Before Thursday: a playtest charter and an eleven-scenario matrix
 
 - **Date:** 2026-11-29
