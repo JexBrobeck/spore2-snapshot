@@ -447,8 +447,10 @@ These are non-negotiable, and every proposal above is written to respect them.
   does a WebGL sphere cost on a throttled profile?
 - Success criterion: a reviewer can say which of the four panels they would want to play in, and the WebGL row has a
   measured frame time.
-- **Not built yet**, deliberately: this environment cannot render it, so it could not be verified, and the director asked
-  for no implementation before review. It needs a working browser and a reviewer's eyes.
+- **Built, after the director's review, as UI-001-P1:** see `UI-001-P1-STUDY.md` and `prototype/`. The director narrowed the
+  four panels to the selected-lineage question, so the study shows: the current surface, every lineage's range, the selected
+  lineage with its ancestry/descendants/history, and the software sphere — and it reports which of the four questions could
+  not be answered from the data. The WebGL row was not built: with no browser here it would have been an unmeasured claim.
 
 ---
 

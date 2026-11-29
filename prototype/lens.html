@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>UI-001-P1 — Selected-Lineage Visual Study</title>
+<style>
+  :root { --bg:#0b1017; --panel:#111823; --line:#1e2a3a; --ink:#e7edf5; --dim:#93a3b8; --accent:#5fd3c4; --warm:#ffd678; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { padding:20px 22px 14px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:12px 22px; align-items:baseline; }
+  h1 { font-size:19px; margin:0 0 2px; letter-spacing:.01em; }
+  #sub { margin:0; color:var(--dim); font-size:12.5px; }
+  #cost { margin-left:auto; color:var(--dim); font-size:12px; font-variant-numeric:tabular-nums; }
+  #marked { color:var(--accent); font-size:12.5px; opacity:0; transition:opacity .3s; }
+  #marked.on { opacity:1; }
+  .lensbar { padding:9px 22px; border-bottom:1px solid var(--line); color:var(--dim); font-size:12px; }
+  .lensbar b { color:var(--ink); font-weight:600; }
+  .lensbar .off { opacity:.45; }
+  main { display:grid; gap:14px; padding:16px 18px 22px; grid-template-columns:1fr; }
+  @media (min-width:1000px) { main { grid-template-columns:minmax(0,1fr) minmax(0,1fr) 260px; } .span2 { grid-column:span 2; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:11px 12px 12px; min-width:0; }
+  .panel h2 { font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:var(--dim); margin:0 0 8px; font-weight:600; }
+  .panel canvas { width:100%; display:block; border-radius:6px; background:#070b12; }
+  .cap { color:var(--dim); font-size:12px; margin:8px 0 0; }
+  .cap b { color:var(--ink); font-weight:600; }
+  .warn { color:#f0c07a; }
+  #list { display:flex; flex-direction:column; gap:2px; max-height:min(62vh,540px); overflow:auto; padding-right:2px; }
+  #list button { display:grid; grid-template-columns:10px 1fr auto; gap:8px; align-items:center; text-align:left;
+    background:none; border:1px solid transparent; border-radius:7px; color:var(--ink); font:inherit; font-size:12.5px; padding:6px 7px; cursor:pointer; }
+  #list button:hover { background:#141d29; }
+  #list button.on { background:#16303a; border-color:#2b6a70; }
+  #list span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #list em { color:var(--dim); font-size:11px; font-style:normal; font-variant-numeric:tabular-nums; }
+  .sw { width:10px; height:10px; border-radius:3px; display:inline-block; vertical-align:middle; }
+  #card h2 { font-size:20px; text-transform:none; letter-spacing:0; color:var(--ink); margin:6px 0 2px; display:flex; gap:8px; align-items:center; }
+  #card h2 .sw { width:13px; height:13px; }
+  #card .sub { font-size:11.5px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; }
+  #card h3 { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:16px 0 6px; }
+  .traits { color:var(--dim); font-size:12.5px; margin:4px 0 10px; }
+  .figs { display:grid; grid-template-columns:repeat(2,1fr); gap:6px 10px; margin:10px 0 0; }
+  .figs div { background:#0d141d; border:1px solid var(--line); border-radius:7px; padding:6px 8px; }
+  .figs small { display:block; color:var(--dim); font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; }
+  .figs b { font-size:15px; font-variant-numeric:tabular-nums; }
+  .chain, .kids { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+  .chip { background:#0d141d; border:1px solid #27374a; color:var(--ink); border-radius:20px; padding:4px 10px; font:inherit; font-size:12px; cursor:pointer; }
+  .chip:hover { border-color:var(--accent); }
+  .chip.gone { border-style:dashed; border-color:#4a3d2a; color:#c9b48e; cursor:default; }
+  .chip.k2 { opacity:.85; } .chip.k3 { opacity:.7; }
+  .chip em { font-style:normal; color:var(--dim); font-size:11px; }
+  .arrow { color:var(--dim); }
+  .note { color:var(--dim); font-size:12px; margin:4px 0; }
+  .follow { margin-top:14px; background:#15303a; border:1px solid #2b6a70; color:var(--ink); border-radius:7px; padding:7px 12px; font:inherit; font-size:12.5px; cursor:pointer; }
+  .follow:hover { background:#1a3b47; }
+  #spark { margin-top:10px; }
+  ul#extinct { list-style:none; margin:6px 0 0; padding:0; max-height:150px; overflow:auto; font-size:12px; color:#cfd8e3; }
+  ul#extinct li { padding:3px 0; border-bottom:1px solid #16202c; }
+  ul#extinct em { font-style:normal; color:var(--dim); font-size:11px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid #16202c; vertical-align:top; }
+  th { color:var(--dim); font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; font-weight:600; }
+  td.v { color:var(--accent); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  footer { padding:0 18px 30px; color:var(--dim); font-size:12px; }
+  footer code { color:#cdd8e6; background:#10161f; padding:1px 5px; border-radius:4px; }
+  .full { grid-column:1/-1; }
+  .grid2 { display:grid; gap:14px; }
+  @media (min-width:760px) { .grid2 { grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:start; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title">Loading…</h1>
+    <p id="sub"></p>
+  </div>
+  <span id="marked"></span>
+  <span id="cost">draw —</span>
+</header>
+<div class="lensbar">
+  Lens: <b>Evolution</b> · selected subject: one lineage, kept while the view changes.
+  <span class="off">Living World · Ecology · Climate · Civilization · History — not built in this study, so their
+  effect on complexity cannot be judged from it.</span>
+</div>
+
+<main>
+  <section class="panel">
+    <h2>A · the planet as the game shows it today</h2>
+    <canvas id="mapNow"></canvas>
+    <p class="cap"><b>Biome colour, sea depth, ice and relief only.</b> Every lineage is present in the data and none of
+    it is visible: 35 lines drawn as one colour. Rivers and coast strokes are not reproduced here.</p>
+  </section>
+
+  <section class="panel">
+    <h2>B · every lineage at once, by its own range</h2>
+    <canvas id="mapAll"></canvas>
+    <p class="cap">The same grid, the same data, one colour per lineage, weighted by how much of each cell it holds.
+    The selected line is outlined in cream. <b>Nothing new is simulated</b> — this is the existing <code>cover</code> array.</p>
+  </section>
+
+  <section class="panel span2">
+    <h2>C · the selected lineage, its descendants, and the record behind it</h2>
+    <div class="grid2">
+      <div>
+        <canvas id="mapSel"></canvas>
+        <p class="cap">Its range strong, its descendants' ranges faint, the rest greyed. The cream cross is its
+        <b>stronghold</b> — the cell where its cover is greatest. Not an origin: origin is not recorded.</p>
+        <canvas id="spark"></canvas>
+        <p class="cap" id="sparkcap">Recorded population, last 40 years of the save.</p>
+        <p class="cap warn">Range over time: <b>not recorded</b>. The model keeps the current cover only, so expansion,
+        contraction and fragmentation over time cannot be shown without new recording — which this study does not make.</p>
+      </div>
+      <div id="card"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>D · the same selection on a sphere</h2>
+    <canvas id="globe"></canvas>
+    <p class="cap">Software sphere, rotation about the pole only (no axial tilt), light from the upper left.
+    Drag to turn. <b>The same subject persists from B and C into this view.</b></p>
+  </section>
+
+  <aside class="panel">
+    <h2>Lineages in this world</h2>
+    <div id="list" role="list"></div>
+    <h3 style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:16px 0 4px">Named extinctions</h3>
+    <ul id="extinct"></ul>
+    <p class="cap">Only animals write a named extinction entry, and the ledger keeps a trimmed window of them.
+    Plants and fungi are counted, never remembered — so the endings a player could follow are a small minority of the
+    endings that happened.</p>
+  </aside>
+
+  <section class="panel full">
+    <h2>What the record can and cannot carry</h2>
+    <table>
+      <thead><tr><th>Record</th><th>In the save</th><th>What that allows</th></tr></thead>
+      <tbody id="audit"></tbody>
+    </table>
+  </section>
+</main>
+
+<footer>
+  <p><b>This page is a study, not the game.</b> It loads one saved world read by <code>prototype/extract.js</code>
+  (<code>node prototype/extract.js ancient.s2w.txt</code>), and draws it four ways. No simulation step, no random draw,
+  no save, no game file. The numbers in the table above come from that save, not from an estimate.</p>
+  <p>The 40-year history is the save's own <code>hist</code>; the ancestry is the save's own <code>parent</code> links.
+  Where the record ends, the view says so rather than inventing a link, a date or a range.</p>
+</footer>
+
+<script src="lens-data.js"></script>
+<script src="lens.js"></script>
+</body>
+</html>

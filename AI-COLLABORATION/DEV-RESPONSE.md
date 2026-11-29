@@ -3,6 +3,62 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-013 — UI-001-P1: the lineage lens, built — and what the record cannot say
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** UI-001-P1 (selected-lineage visual study), director's review
+- **Status:** **Open** — prototype and study. Nothing verified in a browser; nothing `Verified`
+
+`UI-001-P1-STUDY.md` is the document; `prototype/` is the working study. No simulation change, no RNG change, no save
+change, no game file touched — the game is byte-identical, and the page loads none of its code.
+
+| The question | The answer |
+| --- | --- |
+| Does per-lineage range read at 144 × 72? | It is **drawable from data that already exists** — 35 ranges, one colour each, no interpolation. Whether it reads clearly is a human judgement that needs a browser |
+| Is the ancestry tree available? | **Only three generations deep in a 443-year-old world.** A dead lineage is dropped; its child keeps its name and nothing else. Two of 35 lines already stop at a name-only ghost |
+| Is extinction history available? | **7 of 33 deaths have a name.** Animals write a ledger entry, plants and fungi only a counter, and the ledger is itself trimmed (12 animal deaths, 7 entries survive) |
+| Is population history available? | Yes — 40 records per lineage, animals in numbers and plants/fungi in share |
+| Is range history available? | **No.** Only the current `cover` is stored, so expansion, contraction and fragmentation cannot be shown |
+| Can a sphere be done without committing to WebGL? | Yes — a 300 × 300 software sphere sharing the same canvas code, isolated in one page |
+
+### What this changes in the plan
+
+The audit said the lineage lens was the highest-value first prototype. It still is, but the study shows the lens cannot
+deliver three of the things the brief asks of it — a deep tree, range over time, and an ending for most lines — without a
+small, versioned recording change. None of that change is made here. §6 of the study sets out the minimum: a per-lineage
+shape summary per recorded year (nine numbers), named plant and fungus extinctions on the existing ledger schema, and a
+bounded archive of dead lines. That is enough for expansion, fragmentation and endings, with no change to evolution
+itself.
+
+A defect the study found in its own first draft, and fixed: the page reported the 7 surviving ledger entries as if they
+were all the animal extinctions. The world had counted 12. The audit table now prints counted deaths and named deaths
+side by side, and says that the ledger is trimmed.
+
+### Performance
+
+Measured, this VM: **10.0–10.4 ms** mean for a redraw of all four views, pixel loops only, stub canvas — a floor, not a
+frame time. Not measured, not measurable here: the current build's frame times. The game page's renderer segfaults in
+this environment (`signal 11`), so the director's instruction — baseline the current build before any rendering
+expansion — is still unmet and needs a machine with a working browser:
+
+```
+NODE_PATH=<repo>/deps/node_modules node tests/serve.js tests/v_bench.js
+NODE_PATH=<repo>/deps/node_modules node tests/serve.js tests/v_rate.js
+NODE_PATH=<repo>/deps/node_modules node tests/serve.js tests/v_soak.js
+NODE_PATH=<repo>/deps/node_modules node tests/serve.js tests/v_clock.js
+```
+
+Build 57's figures remain historical context only, as instructed.
+
+### What is asked of the director
+
+Open `prototype/lens.html` (no server needed) and answer the seven questions in §8 of the study. The one that decides
+the next step: **would you rather play in A, B or C?** If the answer is B or C, the lens becomes the Evolution lens and
+the recording change in §6 is the next authorisation. If it is A, the honest conclusion is that per-lineage colour at
+144 × 72 does not carry the idea, and render-only enhancement of the surface comes first.
+
 ## DEV-012 — UI-001: the visual audit, and why the answer is not "make it 3D"
 
 - **Date:** 2026-11-29
