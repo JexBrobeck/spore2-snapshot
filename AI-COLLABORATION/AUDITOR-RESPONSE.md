@@ -43,12 +43,47 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-023 | Two corrections: the chain/tomb precedence, and history validation — **relayed 2026-11-29** | DEV-023 |
 | AUD-022 | The final audit: `nameLost` classification and an independent column length — **relayed 2026-11-29** | DEV-022 |
 | AUD-021 | The final validation pass (six checks, six deliverables) — **relayed 2026-11-29** | DEV-021 |
 | AUD-020 | The six validation requirements, and the four-state eviction requirement — **relayed 2026-11-29** | DEV-020 |
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-023 — final addendum corrections (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `75c372b`. Documentation only.*
+
+> The `75c372b` addendum resolves the two major data-integrity concerns. Before treating the specification as closed,
+> please make the following narrowly scoped corrections.
+>
+> **1. Correct the lineage-state classification table.** The current §A rule groups IDs found in `tomb`, `chain`, or
+> `shape` under `evicted`. This is incorrect because retained chain entries must preserve their existing states: `held`
+> (in `chain`, with a shape); `chain only` (in `chain`, without a shape); `evicted` (in `tomb`, but not in `chain`);
+> `unknown` (evidence insufficient). Please make the classification order consistent with those definitions. An ID retained
+> in the chain must never be classified as evicted merely because it appears in `chain` or `shape`.
+>
+> **2. Correct and complete the history validation requirement.** The addendum currently implies that existing
+> `checkGame()` validation already validates `hist`. That is not accurate: the committed `saves.js` does not currently
+> validate the history ring or `histShape`. Please correct the documentation to specify that implementation must explicitly
+> validate: `hist` exists and has the expected array structure; every row has a valid, finite year value (`y`); years are
+> ordered and consistent with the one-record-per-simulated-year rule; the history ring does not exceed its 40-record limit;
+> every packed history column has exactly `hist.length` entries; `histShape.firstYear` agrees with the oldest retained
+> history row; and missing, malformed or inconsistent history data is rejected with a clear validation error rather than
+> silently defaulted. **Empty-history case:** define this explicitly — when `hist.length === 0`, specify the valid
+> `histShape.firstYear` representation and how the validator distinguishes a legitimate empty history from malformed or
+> incomplete data. Do not invent a year or fabricate a history row. The independent expected column count remains
+> `hist.length`; no additional scalar is requested. However, `hist` itself must be validated before it is trusted as the
+> independent count.
+>
+> **Boundaries.** Documentation only; no implementation; no save-version change; no simulation or RNG changes; no
+> additional feature proposals; preserve the distinction between measured results, specification/reference-model tests, and
+> implementation-time requirements. Update the addendum and canonical specification, record the correction in
+> `AUDITOR-RESPONSE.md` and `DEV-RESPONSE.md`, and report the commit SHA plus the exact empty-history rule.
+>
+> Once these corrections are made, the specification is closed pending the director's remaining decisions and explicit
+> implementation authorization.
 
 ## AUD-022 — final audit: two gaps to close before authorisation (relayed)
 

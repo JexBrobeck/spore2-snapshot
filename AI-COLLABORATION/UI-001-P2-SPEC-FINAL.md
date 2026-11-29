@@ -92,6 +92,19 @@ counts and unknown types — five of seven malformed payloads pass today. `check
 `UI-001-P2-ADDENDUM-DATA-INTEGRITY.md` §C are the acceptance criteria for the version bump; no field is added to the
 schema, and the ring header is unchanged.
 
+**`hist` must be validated before it is trusted as the count.** `checkGame` as committed never mentions `hist` or
+`histShape`: its non-finite sweep covers typed arrays (`saves.js:194–195`), and `hist` is a plain array of objects. So the
+v3 migration adds, as **fatal** checks: `hist` is an array of objects (absent is allowed only when `histShape` is absent
+too, normalising to `[]`); every row has an integer finite `y` and finite `geo`; `y` strictly increases and its last value
+does not exceed the planet's year; `hist.length ≤ 40`; every column has exactly `hist.length` entries with the ten fields
+each of its declared type; and `histShape.firstYear === hist[0].y`.
+
+**Empty history, exactly.** `hist.length === 0` requires `histShape.firstYear === null` and an empty `cols`; `histShape`
+may be absent, and the migration writes `{ v: 1, firstYear: null, cols: {} }`. A numeric `firstYear` with no rows, any
+column with no rows, or a null `histShape` beside a non-empty `hist` is refused. No year is invented and no row is
+fabricated. An empty `cols` with a non-empty `hist` is valid — a world with years and no lineages (`frozen` is the
+fixture) — and the validator must not confuse "no years" with "no life".
+
 **What may be edited, and what may not.** Live specifications — the proposal, the audit response, the corrections, the
 study's schema mentions — are corrected in place. **Dated message entries (`AUD-NNN`, `DEV-NNN`) are never rewritten**:
 they are the record of what was said on that date, and editing them would destroy the only evidence that the

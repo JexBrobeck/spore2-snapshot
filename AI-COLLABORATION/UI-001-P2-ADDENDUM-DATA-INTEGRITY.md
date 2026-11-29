@@ -19,10 +19,18 @@ must be structural rather than a footnote.
 | # | Condition (first match wins) | State | What the lens may say |
 | --- | --- | --- | --- |
 | 1 | an archive entry exists for the id | `recorded` | its name and its end |
-| 2 | the id is in `tomb`, `chain` or `shape` | `evicted` | the name, "its record was evicted" |
-| 3 | the id is in `histNames` | `unknown` | the name, "there was a record; what became of it is no longer known" |
-| 4 | absent from all of the above, **and** `namesDropped === 0` **and** `tombDropped === 0` | `never recorded` | "never recorded" |
-| 5 | absent from all of the above, and either counter is `> 0` | `unknown` | "whether it was ever recorded cannot be determined" |
+| 2 | **in `chain`, and has a shape** | `held` | the name, the dates, its last range drawn |
+| 3 | **in `chain`, and has no shape** | `chain only` | the name and dates, "its last range was not kept" |
+| 4 | **in `tomb`, and not in `chain`** | `evicted` | the name, "its record was evicted" |
+| 5 | in `histNames` | `unknown` | the name, "there was a record; what became of it is no longer known" |
+| 6 | absent from every collection, **and** `namesDropped === 0` **and** `tombDropped === 0` | `never recorded` | "never recorded" |
+| 7 | absent from every collection, and either counter is `> 0` | `unknown` | "whether it was ever recorded cannot be determined" |
+
+**The order is the whole rule.** A retained lineage is never `evicted`: `chain` is tested **before** `tomb`, and an id in
+both is `held` or `chain only`, because being kept is the stronger and more recent fact. `shape` never classifies anything
+on its own — it only separates `held` from `chain only` — so an id in `shape` without `chain` cannot be promoted or
+demoted by it. Row 4's "and not in `chain`" is therefore not redundant with the row order: it is the condition that makes
+*evicted* mean "the record is gone", which was the original point of the tombstone.
 
 Two consequences worth stating plainly:
 
@@ -49,10 +57,44 @@ per-row time stamp, saved in every world since build 58:
 - the ten fields must be present exactly, each of its declared `$ta` type.
 
 A payload that shortens every column to the same length fails on the first comparison, because `hist` did not shrink with
-it. A payload that also rewrites `hist` is a different and larger corruption — `hist` is validated by `checkGame`'s
-existing checks, and the `firstYear` comparison binds the two structures together so they cannot drift independently.
+it. A payload that also rewrites `hist` is a different and larger corruption — but it is **not** one the code catches today:
+`checkGame` never mentions `hist` (see below). The `firstYear` comparison binds the two structures together, so they
+cannot drift independently, but the binding is only as trustworthy as the validation of `hist` itself.
 
 No new scalar is introduced: the design gains a validation rule, not a field, and the ring header stays as specified.
+
+**`hist` must earn that independence.** `checkGame` in the committed `saves.js` does not mention `hist` or `histShape` at
+all. It validates map arrays, map sizes, lineage lists, cover values and the year's waiting work — including a sweep for
+non-finite values over **every typed array** on the planet (`saves.js:194–195`) — but `hist` is a plain array of objects
+and `histNames` a plain object, so that sweep passes over both without looking. `hist.length` is independent of the packed
+columns; it is not thereby trustworthy, and the auditor is right that this had to be said.
+
+Before `hist.length` may be used as the expected count, the implementation must validate, in `checkGame`, and **refuse the
+load** (`bad(...)`, the fatal path, not a warning) when any of these fails:
+
+1. **Presence and type.** `hist` is an array of objects. A save with no `hist` field is accepted **only** when there is no
+   `histShape` either (a world saved before its first recorded year); it normalises to `[]`, and nothing is invented.
+2. **Row shape.** Every row has an integer, finite `y`, and a finite `geo`. A row that is not an object, or whose `y` is
+   missing, fractional or not finite, is refused.
+3. **Order and cadence.** `y` increases strictly down the ring, and the last `y` is not greater than the planet's year.
+   The step is not required to be constant: `yearStep()` changes as geological time does, so only strict increase and the
+   upper bound are checked.
+4. **Length.** `hist.length ≤ 40`. The `H.length > 40` splice is the writer's guarantee; the reader does not assume it.
+5. **Every column matches.** Each `histShape` column has exactly `hist.length` entries — `===`, so a trailing value fails
+   as a short one does — with the ten declared fields, each of its declared type.
+6. **The anchor agrees.** `histShape.firstYear === hist[0].y`, as an integer, whenever there is at least one row.
+7. **Nothing silently defaults.** Missing, malformed or inconsistent history is a clear validation error naming the
+   planet and the field, never a zero, never an empty ring, never a repaired year.
+
+**The empty-history rule, exactly.** When `hist.length === 0` — a world saved before its first year completed, since
+`recordYear()` runs at the end of a year — the only valid representation is `histShape.firstYear === null` with an empty
+`cols`, and `histShape` itself may be absent, in which case the v3 migration writes `{ v: 1, firstYear: null, cols: {} }`.
+Rejected as malformed: a numeric `firstYear` with no rows (a year the record cannot show), any `cols` entry with no rows
+(a shape with no year to hang on), and a present-but-null `histShape` alongside a non-empty `hist`. No year is invented to
+fill the gap and no row is fabricated to justify one.
+
+An empty `cols` with a non-empty `hist` is **valid and different**: it is a world that has recorded years but no lineages
+at all (`frozen` is the fixture), and the validator must not confuse "no years" with "no life".
 
 **Measured against the codec as committed** (small reproduction, `saves.js:71–72`):
 

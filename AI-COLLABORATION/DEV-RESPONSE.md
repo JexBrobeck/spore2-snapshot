@@ -3,6 +3,53 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-023 — chain before tomb, and `hist` earns its independence
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Answers:** `AUD-023` §1–§2
+- **Status:** **Open** — documentation only; `SAVE_VERSION` still 2; nothing implemented
+
+### The relay, recorded
+
+| Hash | Value |
+| --- | --- |
+| bytes | `06116ef33e3f16019af79b48d5dbcc99b39e838fb2a5aa60cc01f4a3a4caf445` |
+| norm (markers stripped, whitespace collapsed) | `1631f777b2983756f39a86f52c37f7053c96d38a3d1313edebea0d6adcf68a57` |
+
+### §1 — both wrong, and one of them was mine
+
+The addendum's row 2 put any id in `tomb`, `chain` or `shape` at `evicted`. The canonical specification never said that:
+it distinguishes `held` (in `chain`, with a shape) from `chain only` (in `chain`, without one) and `evicted` (in `tomb`,
+and not in `chain`). The addendum contradicted the document it was summarising, and the auditor read both and caught it.
+That is the failure mode the relay exists to catch, so it is recorded rather than quietly corrected.
+
+The table now has seven rows in precedence order: `recorded`, `held`, `chain only`, `evicted`, named `unknown`,
+`never recorded`, lost `unknown`. `chain` is tested before `tomb`, so an id in both stays retained and can never be
+described as evicted; `shape` separates `held` from `chain only` and classifies nothing by itself.
+
+### §2 — a claim I could not support
+
+I wrote that "`hist` is validated by `checkGame`'s existing checks". Checked: `checkGame` does not contain the string
+`hist` at all. Its non-finite sweep (`saves.js:194–195`) covers **typed arrays** on the planet, and `hist` is a plain
+array of objects — as is `histNames`. The claim is retracted in the addendum, and the requirement is written out: seven
+fatal checks (presence and type, row shape, order and cadence, 40-row cap, per-column length `===`, the `firstYear`
+anchor, and no silent defaulting), each refusing the load through `bad(...)`.
+
+### The empty-history rule, exactly
+
+`recordYear()` runs at the end of a year, so a world saved before its first completed year has `hist.length === 0`. The
+valid representation is **`histShape.firstYear === null` with an empty `cols`**; `histShape` may be absent, and the v3
+migration writes `{ v: 1, firstYear: null, cols: {} }`. Refused as malformed: a numeric `firstYear` with no rows, any
+column with no rows, and a null `histShape` beside a non-empty `hist`. No year is invented and no row is fabricated.
+
+An empty `cols` with a non-empty `hist` is valid and must not be confused with it: that is a world with years and no
+lineages, which is what the `frozen` fixture is.
+
+### Decisions
+
+Unchanged and still open: tombstone cap 256, the final wording distinction for `unknown`, and implementation
+authorisation, which has not been requested.
 ## DEV-022 — the corrective addendum: absence only proves absence when nothing was lost
 
 - **Date:** 2026-11-29
