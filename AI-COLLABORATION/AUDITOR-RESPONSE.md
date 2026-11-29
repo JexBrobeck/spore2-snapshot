@@ -43,6 +43,7 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-024 | `firstYear` is the start marker; `firstGeo` validation — **relayed 2026-11-29** | DEV-024 |
 | AUD-023 | Two corrections: the chain/tomb precedence, and history validation — **relayed 2026-11-29** | DEV-023 |
 | AUD-022 | The final audit: `nameLost` classification and an independent column length — **relayed 2026-11-29** | DEV-022 |
 | AUD-021 | The final validation pass (six checks, six deliverables) — **relayed 2026-11-29** | DEV-021 |
@@ -50,6 +51,32 @@ auditor write is the proof.
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-024 — `firstYear` is the start marker, not the oldest row (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `7c9d953`. Documentation only.*
+
+> The two corrections you requested are properly made: the classification table now preserves `held` and `chain only`
+> before considering tombstones, the false claim about existing `checkGame()` validation is explicitly retracted, and the
+> empty-history case is documented clearly.
+>
+> However, one substantive inconsistency remains. **The `firstYear` definition has changed.** The new addendum says
+> `histShape.firstYear === hist[0].y`, making `firstYear` the year of the oldest row currently retained in the 40-row ring.
+> The existing proposal's §13.2 defines it differently: set during migration to the planet's current year; the marker of
+> when historical recording began; the permanent beginning-of-record marker; the first recorded row comes after that
+> migration point; and only then does the ring retain its latest 40 rows. Those definitions cannot both be true. A world
+> migrated in year 100 that has reached year 200 may have retained rows beginning at year 161: permanent start 100, oldest
+> retained row 161. The new validation would reject that legitimate history. **Preserve the original meaning of
+> `firstYear`: the permanent recording-start marker, not the moving oldest-row marker.** `hist[0].y` remains available for
+> validating the oldest retained row and the packed columns' alignment.
+>
+> **One related omission: `firstGeo`.** The canonical schema contains `histShape.firstGeo`, defined as the geological time
+> at the recording-start point. The new validation rules check `firstYear` but do not specify validation of `firstGeo`. That
+> field needs an explicit type/finite-value rule and a clear relationship to the migration baseline, and it must not be
+> silently defaulted.
+>
+> Please send one final correction limited to those two related fields, and do not reopen the other settled sections.
+> Implementation remains unauthorized.
 
 ## AUD-023 — final addendum corrections (relayed)
 

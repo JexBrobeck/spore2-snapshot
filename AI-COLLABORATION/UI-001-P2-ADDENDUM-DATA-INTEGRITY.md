@@ -52,14 +52,19 @@ front), and every entry carries its own `y`. So `hist` is already an independent
 per-row time stamp, saved in every world since build 58:
 
 - `rows := hist.length` — a count the packed columns cannot influence;
-- `histShape.firstYear` must equal `hist[0].y` — an independent check that the ring is anchored to the same years;
+- `histShape.firstYear` is the **permanent recording-start year**, stamped once by the migration (proposal §13.2) —
+  *not* `hist[0].y`. It never moves: the 40-row window ages out beneath it, so `hist[0].y` is the oldest row still
+  retained and changes as rows drop off;
+- `hist[0].y` is the oldest retained year and must not be earlier than `firstYear` — the alignment check, not a
+  definition;
 - every column array's length must equal `rows` **exactly** — `===`, so a trailing value is refused as well as a short one;
 - the ten fields must be present exactly, each of its declared `$ta` type.
 
 A payload that shortens every column to the same length fails on the first comparison, because `hist` did not shrink with
 it. A payload that also rewrites `hist` is a different and larger corruption — but it is **not** one the code catches today:
-`checkGame` never mentions `hist` (see below). The `firstYear` comparison binds the two structures together, so they
-cannot drift independently, but the binding is only as trustworthy as the validation of `hist` itself.
+`checkGame` never mentions `hist` (see below). The start marker binds the ring to the world's history — no row may
+predate `firstYear`, and no column may outrun the rows — but the binding is only as trustworthy as the validation of
+`hist` itself.
 
 No new scalar is introduced: the design gains a validation rule, not a field, and the ring header stays as specified.
 
@@ -82,16 +87,29 @@ load** (`bad(...)`, the fatal path, not a warning) when any of these fails:
 4. **Length.** `hist.length ≤ 40`. The `H.length > 40` splice is the writer's guarantee; the reader does not assume it.
 5. **Every column matches.** Each `histShape` column has exactly `hist.length` entries — `===`, so a trailing value fails
    as a short one does — with the ten declared fields, each of its declared type.
-6. **The anchor agrees.** `histShape.firstYear === hist[0].y`, as an integer, whenever there is at least one row.
-7. **Nothing silently defaults.** Missing, malformed or inconsistent history is a clear validation error naming the
+6. **The start marker.** `firstYear` is an integer year, not later than the planet's own year, and not later than the
+   oldest retained row (`hist[0].y ≥ firstYear` — equal only while fewer than 40 rows exist). `firstGeo` is an
+   integer, `≥ 0` and `≤` the planet's `geoYears`. `firstGeo` is `null` **exactly when** `firstYear` is `null`. Neither
+   is ever defaulted, and neither is recomputed from `hist`.
+7. **The alignment.** Column index *i* corresponds to `hist[i]`, so with `hist.length` rows the window is exactly
+   `hist`. This is what makes a shortened column detectable; it is not a claim that `hist[0].y` is the start.
+8. **Nothing silently defaults.** Missing, malformed or inconsistent history is a clear validation error naming the
    planet and the field, never a zero, never an empty ring, never a repaired year.
 
-**The empty-history rule, exactly.** When `hist.length === 0` — a world saved before its first year completed, since
-`recordYear()` runs at the end of a year — the only valid representation is `histShape.firstYear === null` with an empty
-`cols`, and `histShape` itself may be absent, in which case the v3 migration writes `{ v: 1, firstYear: null, cols: {} }`.
-Rejected as malformed: a numeric `firstYear` with no rows (a year the record cannot show), any `cols` entry with no rows
-(a shape with no year to hang on), and a present-but-null `histShape` alongside a non-empty `hist`. No year is invented to
-fill the gap and no row is fabricated to justify one.
+**The empty-history rule, exactly.** `hist.length === 0` has **two** legitimate shapes, and the earlier draft of this
+addendum conflated them by calling a numeric `firstYear` with no rows malformed. That was wrong once `firstYear` is the
+permanent start marker rather than the oldest row: a world migrated in year 100 and saved before year 100's record is
+written has a numeric `firstYear` and no rows at all.
+
+- **Recording has not begun.** `firstYear === null` **and** `firstGeo === null`; `cols` is empty. `histShape` may be
+  absent entirely, and the v3 migration writes `{ v: 1, firstYear: null, firstGeo: null, cols: {} }`.
+- **Recording has begun, and no year has completed since.** `firstYear` and `firstGeo` are finite integers, exactly as the
+  migration stamped them; `hist` is empty; `cols` is empty. Nothing is invented — the start marker records a moment, not a
+  row.
+
+Malformed in either shape: any `cols` entry with no rows (a shape with no year to hang on); a non-empty `hist` beside
+`firstYear === null`; `firstGeo` null while `firstYear` is an integer, or the reverse; `firstYear` later than the planet's
+year; `firstGeo` greater than the planet's `geoYears`. No year is invented and no row is fabricated to fill a gap.
 
 An empty `cols` with a non-empty `hist` is **valid and different**: it is a world that has recorded years but no lineages
 at all (`frozen` is the fixture), and the validator must not confuse "no years" with "no life".
@@ -124,8 +142,11 @@ All are `t_hist_*`, run at implementation time. Each must assert a **refusal wit
 | `t_hist_missing_field` | a field deleted from one entry | refused, naming the field |
 | `t_hist_odd_bytes` | a 5-byte payload | refused by the codec (regression guard) |
 | `t_hist_bad_type` | `$ta: "u24"` | refused by the codec (regression guard) |
-| `t_hist_rows_mismatch` | `hist` shortened by one, columns untouched | refused on `firstYear`/`rows` |
-| `t_hist_anchor` | `firstYear` shifted by one | refused |
+| `t_hist_rows_mismatch` | `hist` shortened by one, columns untouched | refused on the row count |
+| `t_hist_alignment` | one column shifted a row against `hist` | refused; index *i* is `hist[i]` |
+| `t_hist_start_marker` | 41 rows written so the first ages out, `firstYear` unchanged | **accepted** — the start marker does not move |
+| `t_hist_start_late` | `firstYear` later than `hist[0].y` | refused |
+| `t_hist_first_geo` | `firstGeo` beyond `geoYears`, or null beside a numeric `firstYear` | refused |
 
 The first four are the ones that matter: they are accepted by today's codec, and they are the reason `checkGame` gains
 the rule before the version bump rather than after it.

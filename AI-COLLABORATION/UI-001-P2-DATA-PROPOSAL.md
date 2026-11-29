@@ -202,7 +202,7 @@ history scrubber) would multiply every mask row by six.
   numbered higher than the code understands, and refuses one with no version at all — both already tested
   (`tests/t_saves_model.js`, `tests/v_saves.js`).
 - **Recommendation: version 3, one step.** For each planet it adds
-  `histShape = { v: 1, firstYear: <the planet's current year>, firstGeo: <geoYears then>, cols: [] }` and
+  `histShape = { v: 1, firstYear: <the planet's current year>, firstGeo: <geoYears then>, cols: {} }` and
   `deadLines = { chain: [], shape: [], dropped: 0, droppedProtected: 0, deathsTotal: 0, deathsRecorded: 0,
   deathsRetained: 0, deathsEvicted: 0 }`. The name `from` is retired for the shape record: `Saves.open()` already uses it
   for the save version upgraded from, and one word for two units is how the previous draft contradicted itself.
@@ -424,6 +424,11 @@ capped at 256 chains and 64 shapes. Its size does not depend on how long the wor
   that is a test, and it is the same shape as the existing round-trip check.
 - **No silent downgrade**: a v3 save opened by v2 code is refused by the existing version check, so the fields cannot be
   dropped by an older build and then re-added as if they had always been there.
+- **`firstYear` never moves.** It is the permanent beginning of record (proposal §13.2), not the oldest retained row:
+  the 40-row window ages out beneath it, so `hist[0].y ≥ firstYear` with equality only while fewer than 40 rows exist.
+  The validation refuses a `hist[0].y` earlier than `firstYear`, a `firstYear` later than the planet's year, a
+  `firstGeo` outside `0 … geoYears`, and `firstGeo` null beside a numeric `firstYear` (or the reverse). Neither field
+  is ever defaulted.
 - **One writer.** A single `beginRecord(P)` called only from the migration step may set `firstYear`/`firstGeo`; nothing
   else may.
 - **Tested on every fixture**, `v89` included: `firstYear === planet.year`, `firstGeo === planet.geoYears`, all arrays

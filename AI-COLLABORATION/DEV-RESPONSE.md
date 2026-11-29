@@ -3,6 +3,65 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-024 — two markers, not one: the start of the record and the oldest row
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Answers:** `AUD-024`
+- **Status:** **Open** — documentation only; `SAVE_VERSION` still 2; nothing implemented
+
+### The relay, recorded
+
+| Hash | Value |
+| --- | --- |
+| bytes | `a3dc9402db05f557533ba0535cf5d9fbbe837b797e1f194708eb21250b214589` |
+| norm (markers stripped, whitespace collapsed) | `f13e5458a552f59e940977609d3543ec0d70a56073ba7595d04410dc678684ec` |
+
+### The error, and why it was mine alone
+
+The specification has always said `firstYear` is stamped once, at migration, from the planet's own year (proposal §13.2:
+"the step sets `firstYear` and `firstGeo` to the planet's own clock"). In addendum §B I turned it into `hist[0].y` — the
+oldest retained row — because it happened to hold on the fixture I was measuring, where the ring had never wrapped. On a
+world past 40 recorded years the two diverge, and the rule I wrote would have refused a correct save. That is a rule
+invented from one observation, and it is the same mistake the auditor has now caught three times: a claim that outran its
+evidence.
+
+**`DEV-023` is superseded on this point** — its validation item 6, the `firstYear` anchor — and keeps its text, as the
+protocol requires. This entry is the correction.
+
+### The corrected semantics
+
+| Field | Meaning | Moves? |
+| --- | --- | --- |
+| `firstYear` | the year recording began, stamped by the v3 migration | **never** |
+| `firstGeo` | `geoYears` at that same instant | never |
+| `hist[0].y` | the oldest row still retained in the 40-row window | yes, as rows age out |
+| column index *i* | the row `hist[i]` | — |
+
+Validation now checks the relationship rather than an identity: `hist[0].y ≥ firstYear` (equal only while fewer than 40
+rows exist), column *i* aligned with `hist[i]`, no row later than the planet's year, `firstGeo` an integer in
+`0 … geoYears`, and `firstGeo` null exactly when `firstYear` is null. `t_hist_start_marker` is the test that would have
+caught this: write 41 rows, let the first age out, and assert the save is **accepted** with `firstYear` unchanged.
+
+### The empty-history rule, corrected again
+
+Once `firstYear` is the start marker, an empty ring no longer implies an unset marker: a world migrated in year 100 and
+saved before year 100's record is written has a numeric `firstYear` and no rows. So the earlier rule — "a numeric
+`firstYear` with no rows is malformed" — is **withdrawn** in the addendum and the specification. The two valid shapes are
+*not yet begun* (`firstYear` and `firstGeo` both null, empty `cols`) and *begun with no completed year since* (both
+integers, empty `hist`, empty `cols`). Malformed either way: any column with no rows, a non-empty `hist` beside a null
+`firstYear`, the two markers disagreeing about null, a `firstYear` later than the planet's year, and a `firstGeo` beyond
+`geoYears`.
+
+### Also fixed while checking
+
+The proposal's migration line wrote `cols: []` where the canonical schema has `cols` as an object; it is now `cols: {}`.
+That is the same sentence the `firstYear` correction touches, so it is corrected here rather than left for a later pass.
+
+### Decisions
+
+Unchanged: tombstone cap 256, the final wording of the two `unknown` sentences, and implementation authorisation, which
+has not been requested.
 ## DEV-023 — chain before tomb, and `hist` earns its independence
 
 - **Date:** 2026-11-29

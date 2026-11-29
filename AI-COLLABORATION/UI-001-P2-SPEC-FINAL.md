@@ -81,8 +81,9 @@ deadLines = { chain: [...], shape: [...], tomb: { id, why, seq }, dropped, dropp
 ```
 
 **Validation at load, and where the expected count comes from.** The row count is **not** inferred from the arrays being
-checked. `rows := hist.length`, and every column must be exactly `rows` long; `histShape.firstYear` must equal
-`hist[0].y`. `hist` is the world's existing per-year record — `recordYear()` writes once per simulated year and keeps
+checked. `rows := hist.length`, and every column must be exactly `rows` long. `histShape.firstYear` is the
+**permanent recording-start year** (proposal §13.2), not the oldest retained row: `hist[0].y` is the oldest row still
+held and must not be earlier than `firstYear`, which it equals only while fewer than 40 rows exist. `hist` is the world's existing per-year record — `recordYear()` writes once per simulated year and keeps
 the last 40 (`sim.js:1703`, `1712`) — so it is both a count and a clock that the packed columns cannot influence. A
 payload that shortens all ten columns equally therefore still fails, which a self-referential check would not catch. For
 each entry the ten fields must be present exactly, each of its declared `$ta` type.
@@ -97,13 +98,18 @@ schema, and the ring header is unchanged.
 v3 migration adds, as **fatal** checks: `hist` is an array of objects (absent is allowed only when `histShape` is absent
 too, normalising to `[]`); every row has an integer finite `y` and finite `geo`; `y` strictly increases and its last value
 does not exceed the planet's year; `hist.length ≤ 40`; every column has exactly `hist.length` entries with the ten fields
-each of its declared type; and `histShape.firstYear === hist[0].y`.
+each of its declared type; `firstYear` an integer no later than the planet's year and no later than `hist[0].y`;
+`firstGeo` an integer in `0 … geoYears`, `null` exactly when `firstYear` is `null`; and column index *i* aligned with
+`hist[i]`.
 
-**Empty history, exactly.** `hist.length === 0` requires `histShape.firstYear === null` and an empty `cols`; `histShape`
-may be absent, and the migration writes `{ v: 1, firstYear: null, cols: {} }`. A numeric `firstYear` with no rows, any
-column with no rows, or a null `histShape` beside a non-empty `hist` is refused. No year is invented and no row is
-fabricated. An empty `cols` with a non-empty `hist` is valid — a world with years and no lineages (`frozen` is the
-fixture) — and the validator must not confuse "no years" with "no life".
+**Empty history, exactly.** `hist.length === 0` has two valid shapes. **Not yet begun:** `firstYear === null` and
+`firstGeo === null`, with `cols` empty; `histShape` may be absent and the migration writes
+`{ v: 1, firstYear: null, firstGeo: null, cols: {} }`. **Begun with no completed year since:** `firstYear` and `firstGeo`
+are the integers the migration stamped, `hist` is empty and `cols` is empty. Refused in either shape: any column with no
+rows, a non-empty `hist` beside `firstYear === null`, `firstGeo` null while `firstYear` is numeric (or the reverse),
+`firstYear` later than the planet's year, and `firstGeo` beyond `geoYears`. No year is invented and no row is fabricated.
+An empty `cols` with a non-empty `hist` is valid — a world with years and no lineages (`frozen` is the fixture) — and the
+validator must not confuse "no years" with "no life".
 
 **What may be edited, and what may not.** Live specifications — the proposal, the audit response, the corrections, the
 study's schema mentions — are corrected in place. **Dated message entries (`AUD-NNN`, `DEV-NNN`) are never rewritten**:
