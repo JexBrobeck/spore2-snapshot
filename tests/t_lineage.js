@@ -66,5 +66,28 @@ function planet(o) { return Object.assign({ animals: [], fungi: [], species: [] 
   check('reading a lineage changes nothing', JSON.stringify(P) === before);
 }
 
+// 8. serialization (AUD-016 items 3 and 5): an unmarked world gains nothing; a marked one keeps its mark through a save
+{
+  const PS = require('../sim.js');
+  const P = new PS.Planet({ seed: 5 }, 24, 16);
+  check('an unmarked world carries no mark in its save', !('markLine' in P.snapshot()));
+  P.markLine = { id: 1, name: 'A', year: 3, geo: 0 };
+  const snap = P.snapshot();
+  check('a marked world carries the mark in its save', !!snap.markLine && snap.markLine.id === 1, JSON.stringify(snap.markLine));
+  const q = PS.Planet.restore(JSON.parse(JSON.stringify(snap)));
+  check('the mark survives a save, a JSON round trip and a reload', !!q.markLine && q.markLine.id === 1 && q.markLine.name === 'A', JSON.stringify(q.markLine));
+  check('the reloaded world reads the same descendants from the mark', Insight.lineage(q, 1).id === 1);
+}
+
+// 9. the Chronicle states what became of a marked line whose own root has died (AUD-016 item 2, at the text level)
+{
+  const Chr = require('../chronicle.js');
+  const P = planet({ animals: [animal(2, 'B', 20, 1), animal(3, 'C', 5, 2)], markLine: { id: 1, name: 'A', year: 7 } });
+  Object.assign(P, { name: 'T', year: 10, annals: [], events: [], settlements: [], realms: [], wonders: [], wars: [], routes: [], hist: [], p: { co2: 280 } });
+  const C = Chr.build(P), t = C.marked ? C.marked.text : '';
+  check('the Chronicle names the marked line and when it was marked', /^A, marked in year 7/.test(t), t);
+  check('the Chronicle keeps the descendants of a dead marked root in view', /2 living lines descend from it, though the line as marked has died out/.test(t) && /25 animals/.test(t), t);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

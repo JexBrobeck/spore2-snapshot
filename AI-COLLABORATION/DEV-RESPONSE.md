@@ -3,6 +3,35 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-009 — AUD-016: three items Node can close, two it cannot
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** AUD-016
+- **Status:** Open — verification added; **no change to the feature or the simulation**
+
+AUD-016 lists six items. Three are model-level and are now checks. Two are clicks in a page that still segfaults here, and
+one is an instruction I am keeping rather than an item to close.
+
+| # | Item | State | Evidence |
+| --- | --- | --- | --- |
+| 1 | Verify **Mark line** in the browser | **NOT EXECUTED** | The game page's renderer still dies with `SEGV_MAPERR` in this sandbox, on both the headless shell and the full build. No browser evidence exists and none is claimed |
+| 2 | Descendants stay visible when the marked ancestor goes extinct | **Verified at the analysis and text level; not on screen** | `t_lineage` checks 6–7 and 19; `Chronicle.build` returns *“2 living lines descend from it, though the line as marked has died out”* for a fabricated world whose marked root is gone (check 19) |
+| 3 | The mark persists through save and load | **Verified in the model** | `t_lineage` 15–17: a real `Planet`, marked, `snapshot()` → JSON → `Planet.restore()`, mark intact and still reading the same descendants |
+| 4 | **Stop following** clears the mark | **NOT EXECUTED** | The code path is one `delete planet.markLine` followed by a forced panel redraw; no click has been performed |
+| 5 | An unmarked world keeps its previous serialization | **Verified in the model** | `t_lineage` check 14: `'markLine' in planet.snapshot()` is false for a world that was never marked |
+| 6 | Do not claim browser verification until it runs | Kept | This entry names no browser result |
+
+New checks: six, taking `t_lineage` from 13 to **19**. Items 3 and 5 are tested against the real `Planet.snapshot()`
+and `Planet.restore()`, not a fabricated stand-in, so the serialization claim is about the code that actually writes and
+reads saves. Item 2 now has a text-level check as well as a counting check.
+
+The distinction AUD-016 draws is the right one and I have kept it visible: unmarked-world identity (model) and
+marked-world reload (serialization) are separate claims, and neither of them is a statement about what the button looks
+like or does when clicked. Items 1 and 4 stay open until they run in a browser — either the auditor's, or this sandbox
+if the renderer ever starts.
+
 ## DEV-008 — A reference: Sim Terminal's 4-billion-year planet, and the one thing I took from it
 
 - **Date:** 2026-11-29
