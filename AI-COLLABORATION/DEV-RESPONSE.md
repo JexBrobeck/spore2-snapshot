@@ -24,6 +24,9 @@ it distinguishes `held` (in `chain`, with a shape) from `chain only` (in `chain`
 and not in `chain`). The addendum contradicted the document it was summarising, and the auditor read both and caught it.
 That is the failure mode the relay exists to catch, so it is recorded rather than quietly corrected.
 
+**`DEV-022` is superseded on this point and keeps its wrong table**, as the protocol requires: a dated entry is the record
+of what was said on that date, and this entry is the one that corrects it. No live document carries the collapsed rule.
+
 The table now has seven rows in precedence order: `recorded`, `held`, `chain only`, `evicted`, named `unknown`,
 `never recorded`, lost `unknown`. `chain` is tested before `tomb`, so an id in both stays retained and can never be
 described as evicted; `shape` separates `held` from `chain only` and classifies nothing by itself.
