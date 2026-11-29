@@ -7,7 +7,7 @@
 - **Commit:** this one
 - **Answers:** the director's directive after UI-001-P1 — ten questions before any recording change is implemented
 - **Status:** **proposal only.** No simulation change, no save change, no RNG change, no game file touched. Nothing here is
-  `Verified`: no code was written to run, so nothing was run beyond the measurements in §13.
+  `Verified`: no code was written to run, so nothing was run beyond the measurements in §14.
 
 ## 0. The short version
 
@@ -154,7 +154,7 @@ the world at any moment.
 
 ## 5. Storage: compact summaries versus spatial snapshots
 
-All measured on this world (§13), 144 × 72 = 10,368 cells, 35 lineages, 40 records. The current save text tree is
+All measured on this world (§14), 144 × 72 = 10,368 cells, 35 lineages, 40 records. The current save text tree is
 **4,259,304 B** and gzips to **1,470,340 B** — the number the browser slot actually holds.
 
 | Level | What is stored | Bytes a lineage a record | All lineages, 40 records | Against the 1.47 MB gzipped save |
@@ -238,8 +238,8 @@ Consequences to accept, rather than engineer around:
 
 ## 8. Performance implications
 
-Measured on this VM, this world, this build (§13). These are Node numbers on a desktop-class VM; they are not phone
-numbers, and no browser ran anything.
+Measured on this VM, this world, this build (§14). These are Node numbers on a desktop-class VM; they are not phone
+numbers, and no browser ran *this* code — the study page's own browser redraw is in §14 and is a different thing.
 
 | Work | Cost | Frequency | Share of a year |
 | --- | --- | --- | --- |
@@ -261,7 +261,7 @@ Risks worth naming:
 - The record grows the save by about 0.4% compressed for A (measured), which matters for the 50 MB file cap and the
   phone's storage, not for load time; the gzip delta was measured, the load-time delta was not.
 - **Not measured, not measurable here:** any frame time of the current build. The game page still segfaults in this
-  environment, so the director's baseline instruction remains unmet (§13).
+  environment, so the director's baseline instruction remains unmet (§14).
 
 ## 9. Determinism guarantees, and how they will be tested
 
@@ -350,7 +350,103 @@ never upscaled to pass for a 144 × 72 map, which would make render-only detail 
 - **Timings are this VM's Node**, unsliced, single process. They are floors, not phone numbers.
 - **Nothing here is `Verified`.** The auditor has not seen it, and no implementation exists to verify.
 
-## 13. Measurement log
+## 13. Implementation specification — the four questions settled
+
+The auditor kept A+B+C and asked for four details to be made explicit before implementation. They are settled here, as
+design, not as code.
+
+### 13.1 The archive's eviction policy, and what a living descendant still points at
+
+The archive is doing two jobs with two different lifetimes, so it is stored as two things:
+
+| Part | Fields | Size an entry | Cap |
+| --- | --- | --- | --- |
+| **chain** | id, kind, name, parent, parentName, born, died | ≈ 60 B | **256** |
+| **shape** | the nine numbers, plus colour | ≈ 40 B | **64** |
+
+**Eviction rule, in order, fully deterministic:**
+
+1. An entry is **protected** while any living lineage's `parent` chain reaches it. Protection is computed once, per death,
+   from the living set, and never from iteration order.
+2. Unprotected entries are evicted **oldest death first, then lowest id** — a total order, not a Map's order.
+3. Shapes are evicted before chains: an entry that loses its shape keeps its name, dates and parent link and loses only
+   its last range.
+4. If the protected chains alone would exceed the cap, the oldest protected entry is evicted and **counted** in
+   `dropped`. A count, never a silence.
+
+**Can a living descendant still reference an evicted ancestor?** The link survives; the record may not. A child's `parent`
+id is never rewritten (and ids are never reused: `_spId` only ever increments, and an abandoned split undoes its own), so
+the *reference* outlives the archive entry. What changes is what the lens can say, and it must therefore render **three
+states, not two**:
+
+| State | How it is known | What the lens says |
+| --- | --- | --- |
+| `held` | the chain entry exists and has a shape | the name, the dates, and its last range drawn |
+| `chain only` | the chain entry exists, the shape does not | the name and the dates, and "its last range was not kept" |
+| `gone` | no chain entry | the name from the child's `parentName`, and either "its record was evicted" or "never recorded" — decided by `dropped` and `from`, **never inferred from absence alone** |
+
+**Bound.** Living lineages ≤ 36 (§1), so the protected set is at most 36 × the chain depth, and the whole archive is
+capped at 256 chains and 64 shapes. Its size does not depend on how long the world runs — which is the property the
+40-record ring already has and the reason this is affordable at all.
+
+### 13.2 The migration guarantee
+
+**Version 3 adds no row and names no year.** The step sets `from` = the planet's own year, `rows` = `[]`, `shapes` =
+`[]`, `dropped` = 0, `v` = 1, and touches nothing else.
+
+- **No pre-upgrade year can ever acquire a record.** The first row written is the first year after `from`; there is no
+  code path that writes a row for an earlier `y`, and a test asserts it.
+- **The lens states it permanently**: "record begins in year 443 — this world was upgraded", not in a tooltip.
+- **The upgrade changes no world state.** Stripping the new fields must reproduce the pre-upgrade `Saves.hash` exactly;
+  that is a test, and it is the same shape as the existing round-trip check.
+- **No silent downgrade**: a v3 save opened by v2 code is refused by the existing version check, so the fields cannot be
+  dropped by an older build and then re-added as if they had always been there.
+- **One writer.** A single `beginRecord(P)` called only from the migration step may set `from`; nothing else may.
+- **Tested on every fixture**, `v89` included: `from === planet.year`, all arrays empty, and the stripped hash unchanged.
+
+### 13.3 Honest gaps in the time series
+
+A row is a sample, not an observation, and at the deep paces neighbouring samples can be a million years apart. Five
+rendering rules, binding on the lens:
+
+1. **Marks, not curves.** Every recorded sample is drawn as a mark. No spline, no smoothing through the points.
+2. **No interpolation.** If a connector is drawn at all it is dashed and styled as "no record between samples", and the
+   legend says so. Nothing may be drawn as though the value between two samples were known.
+3. **Absence is a hole, not a zero.** Not yet born, dead, and evicted all produce gaps. A line that dips to zero for a
+   lineage whose record simply stops is a lie of the same kind as reporting 7 deaths as 12.
+4. **The axis states the sampling interval in the record's own units** — "40 samples, one every 1 year" or "one every
+   1,000,000 years" — and marks a **pace change inside the window** when the rows disagree, because a player who changes
+   pace mid-world has a window that is not uniformly spaced in geological time.
+5. **An empty ring draws no line at all.** It renders the "not recorded" state. Never a flat line at zero, never an empty
+   chart that looks like calm.
+
+Tests: an empty ring renders the empty state; a ring with a pace change renders the change marker; a lineage that dies
+mid-window shows a hole rather than a fall to zero.
+
+### 13.4 Determinism
+
+Three prohibitions, and they are absolute:
+
+1. **No random number.** Not `this.rand()`, not `Math.random`.
+2. **No time source.** The record stores no wall-clock or frame timestamp; its only clock is `P.year` and `P.geoYears`.
+3. **No mutation of anything the simulation reads.** The new fields are read by the lens and by the save, and by nothing
+   in `sim.js`'s year work.
+
+Placement helps and does not substitute for the rule: it runs at the end of `recordYear`, after every stage that draws,
+so it cannot reorder another stage's draws even if the rule were broken — which is exactly why the rule is stated
+separately and tested.
+
+| Test | Claim | Failure it would catch |
+| --- | --- | --- |
+| on/off hash equality, new fields stripped | recording changes no outcome | any draw, any mutation, any read the sim depends on |
+| two runs with recording **on**, rows and hash compared | the record itself is deterministic | a clock, an entropy source, hash-order dependence |
+| save → load → 10 years, rows and hash compared | D-004 still holds with the larger save | a field that does not round-trip |
+| the same deaths inserted in a different array order | eviction is an order, not an accident | `Map`/`Set` iteration order |
+
+**Not provable here:** determinism across two machines. JavaScript's arithmetic is IEEE-754 and `Math.round` is exact for
+these magnitudes, so the record *should* be machine-independent; we can test one machine only, and the report will say so.
+
+## 14. Measurement log
 
 Read-only. The two scripts below live in `tests/cal/` and are **not committed** (they are diagnostics, in the same place
 as every other diagnostic): they open a fixture through `tests/lib.js`, measure, print JSON, and write nothing.
@@ -381,7 +477,17 @@ What they produced, verbatim where it matters:
 | seam | 27 of 35 lineages on an edge, **26 on both**; naive vs wrapped patch count differs for 26 (Krill 55 vs 53, Shark 58 vs 55) |
 | dead-line archive entry / 64 | 145.6 B / **9,315 B** as JSON |
 
-**NOT EXECUTED:** any implementation of A, B or C; any test in §9; any browser render of the lens; any frame time of the
-current build (the game page still segfaults in this environment: `Received signal 11 SEGV_MAPERR`); any fixture other
-than `ancient`. The director's baseline instruction therefore remains unmet, and is repeated here rather than quietly
-dropped.
+**Rendered since, in a cloud Chrome (2026-11-29), after everything above was measured:** the study page draws — four
+views, 144 × 72, in **11.9–32.7 ms** by its own counter across four loads (the stub harness's floor was 10 ms), and its
+panels are legible on a desktop (`renders/ui-001-p1-lens-desktop.png`, `renders/ui-001-p1-lens-phone.png`). What that look
+showed is in `UI-001-P1-STUDY.md` §10; it is the developer's look, not the auditor's.
+
+The game page also **loads and runs** in that cloud browser — `renders/ui-001-game-start.png`, year 2, map canvas
+1095 × 822, no console errors. That corrects a claim made in DEV-013 and in the study: the segfault is a property of this
+VM's *local* Chrome-for-Testing, not of the game.
+
+**NOT EXECUTED:** any implementation of A, B or C; any test in §9 or §13; any interaction with the rendered page
+(clicking a lineage, dragging the sphere, keyboard order); any frame time of the **game**, because `tests/serve.js` still
+has no local Chrome to launch — the cloud browser is not wired to the harness, so `v_bench`/`v_rate`/`v_soak`/`v_clock`
+remain unrun; any fixture other than `ancient`. The director's baseline instruction therefore remains unmet, and is
+repeated here rather than quietly dropped.

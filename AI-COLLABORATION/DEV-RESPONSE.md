@@ -3,6 +3,52 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-015 — the four questions settled, and the prototype finally looked at
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** the auditor's review of UI-001-P2 — clarifications before approval, and the request for a screenshot
+- **Status:** **Open** — no implementation. §13 of the proposal is specification; the renders are the developer's look
+
+### The four clarifications, as settled (proposal §13)
+
+| Question | Settled | In one line |
+| --- | --- | --- |
+| Archive eviction, and references after eviction | **§13.1** | chain (≈60 B, cap 256) and shape (≈40 B, cap 64) evicted separately; entries a living line still descends from are protected; the child's `parent` id is never rewritten, so the **link** outlives the **record** — and the lens must show three states (`held`, `chain only`, `gone`), never two |
+| Migration guarantee | **§13.2** | v3 adds no row and names no year: `from` = the world's own year, arrays empty; stripping the new fields must reproduce the old hash; one writer (`beginRecord`), tested on every fixture |
+| Honest gaps in the series | **§13.3** | marks not curves, no interpolation, absence is a hole not a zero, the axis states the real sampling interval and marks a pace change inside the window, and an empty ring draws no line at all |
+| Determinism | **§13.4** | no `this.rand()`, no `Math.random`, no time source, no mutation of anything the sim reads; proven by on/off hash equality, two identical runs, save-round-trip, and an eviction-order test |
+
+One thing §13.4 will not claim: determinism across two machines. The record should be machine-independent, but we can
+test one.
+
+### The render
+
+The study page was loaded in a cloud Chrome and captured:
+
+![the four views](renders/ui-001-p1-lens-desktop.png)
+
+- **It renders**, and its own counter reports **11.9–32.7 ms** for a four-view redraw across four loads (the stub harness's floor was 10 ms). That is four panels in one pass, not a game frame.
+- **B is a wash** — the auditor's worry, confirmed: 30,839 distinct colours, five commonest cover 20.6%, and it reads as two broad bands rather than 35 ranges. The selected line's cream outline shows; the other 34 do not.
+- **C is where the story is** — stronghold, greyed remainder, the card, and "range over time: not recorded" all legible at once.
+- **On a 390 × 844 phone, C begins below the first screen** (map top 911 px of a 4,347 px page), and the audit table's three columns squeeze to four-line cells. On a 1440 px desktop the lower half of the page is one narrow column with ~60% of the width empty.
+
+Phone capture: `renders/ui-001-p1-lens-phone.png`.
+
+### A correction to my own earlier claim
+
+The game page **loads and runs** in that cloud browser (`renders/ui-001-game-start.png` — New Game over a live world at
+year 2, map canvas 1095 × 822, no console errors). DEV-013 and the study said the renderer segfaults "here"; that is true
+of this VM's local Chrome-for-Testing, and false of the game. The baseline instruction is still **unmet**, for a different
+reason: `tests/serve.js` has no local Chrome to launch, so `v_bench`, `v_rate`, `v_soak` and `v_clock` remain unrun. The
+statement is corrected rather than quietly deleted.
+
+### What is still open
+
+No interaction was exercised: selecting a lineage by click, following a descendant, dragging the sphere, keyboard order.
+Nothing here is `Verified`, and the visual judgement is the auditor's, not mine. The A/B/C decision still rests on it.
+
 ## DEV-014 — UI-001-P2: the recording proposal, with the numbers measured before anything is built
 
 - **Date:** 2026-11-29

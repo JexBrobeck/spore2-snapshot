@@ -5,7 +5,8 @@
 - **Commit:** this one
 - **Answers:** UI-001, director's review — the one scoped prototype authorised
 - **Status:** **prototype and study only.** No simulation change, no RNG change, no save change, no game file touched.
-  Nothing in this document is `Verified`: no browser here rendered the prototype (see §10).
+  Nothing in this document is `Verified`: the developer has since seen the prototype render, but no auditor has judged it
+  (see §10).
 
 ## 1. What was authorised, and what this is
 
@@ -161,9 +162,11 @@ begins, for ever, rather than implying the tree is complete.
 loops only, stub canvas, no compositing, this VM's Node; 11.9 ms on a cold first run. That is a floor for a browser, not a frame time, and it does not
 measure the game. The page reports its own redraw time in the header on whatever machine opens it.
 
-**Not measured here, and not measurable here:** the current build's frame times. The game page's renderer segfaults in
-this environment (`Received signal 11 SEGV_MAPERR`, both headless shell and full Chrome-for-Testing), so no baseline
-could be taken. The director's instruction stands unmet until it is run on a machine with a working browser:
+**Not measured here, and not measurable here:** the current build's frame times. The game page's renderer segfaulted in
+this environment's *test browser* (`Received signal 11 SEGV_MAPERR`, both headless shell and full Chrome-for-Testing), so
+no baseline could be taken; it has since been seen running in a cloud browser
+(`renders/ui-001-game-start.png`), which shows the fault was the test browser's, not the game's — but the harness still
+has no local Chrome to launch. The director's instruction stands unmet until these are run on a machine with one:
 
 ```
 NODE_PATH=<repo>/deps/node_modules node tests/serve.js tests/v_bench.js    # surface, globe, system, close, ground, step
@@ -183,12 +186,13 @@ more immersive, before any rendering engine is rebuilt?* Concrete things to judg
 
 1. In **B**, can you name the largest range without reading the list? If not, per-lineage colour at 144 × 72 is not
    enough and the render-only enhancement (smoothing, relief, boundaries) becomes a prerequisite rather than a polish.
+   *First render (§10): no — it reads as two bands. The list is the only way to name anything.*
 2. In **C**, does the stronghold mark read as a place in a range, or as a dropped pin?
 3. Does the ghost chip read as "gone" without its tooltip? If it needs the tooltip, the treatment fails caution 3.
 4. Is the sparkline enough history to feel like history? My own answer is **no** — 40 records of one number is a shape,
    not a story — which is the argument for §6's first row.
 5. On a phone: does the card push the map off the first screen? Does the sphere rotate under a thumb without the page
-   scrolling?
+   scrolling? *First render (§10): yes, C begins below the fold at 390 × 844; rotation under a thumb is still untested.*
 6. Would you rather play in A, B or C? That answer decides whether the lens becomes the Evolution lens or a mode.
 7. Does the sphere add orientation (where the continents are, how the range sits on the globe) or is it decoration at
    this size?
@@ -224,14 +228,37 @@ Ran, on this commit:
   It also caught a real defect during development — a bare `matchMedia` call that would have thrown outside a browser —
   which was fixed and re-run.
 
+### Seen since this study was committed
+
+The developer's own look, in a cloud Chrome, 2026-11-29. Evidence, not verification — the auditor has not judged it:
+
+![the four views at 1440 px](renders/ui-001-p1-lens-desktop.png)
+
+- **It renders**, and the page's own counter reports **11.9–32.7 ms** for a four-view redraw across four loads, against
+  the stub harness's 10 ms floor. Four panels drawn in one pass is not a game frame, and this is not a frame time.
+- **B is a wash** — §8's first question, answered no. That canvas holds 30,839 distinct colours, but its five commonest
+  cover 20.6% and at this size it reads as two broad bands, not 35 ranges. Per-lineage colour at 144 × 72 does not carry
+  thirty-five lines; the selected line's cream outline is visible, the others are not.
+- **C carries the idea.** The stronghold cross, the greyed remainder, the card and "range over time: not recorded" are
+  all legible on one screen, and the honesty labels read as record-keeping rather than as apology.
+- **On a phone (390 × 844) C starts below the first screen** — its map top is at 911 px of a 4,347 px page — and the audit
+  table's three columns squeeze into four-line cells. §8's fifth question, answered as a problem.
+- **On a desktop the page's lower half is one narrow column**, leaving about 60% of the width empty below the fold.
+
+![the same page on a phone](renders/ui-001-p1-lens-phone.png)
+
+What this does not do: no interaction was exercised (clicking a lineage, following a descendant, dragging the sphere,
+keyboard order), and no frame time of the game was measured.
+
 **NOT EXECUTED**, and not claimed:
 
-- Any browser render of `lens.html`. No pixels of this prototype have been seen by anyone. Its colours, layout, mobile
-  behaviour and legibility are unverified.
 - Any interaction: selecting a lineage by click, following a descendant, dragging the sphere, keyboard focus order.
-- Any performance figure from a browser, for the prototype or the game.
+- Any performance figure for the game. The game page *does* load and run in a cloud browser
+  (`renders/ui-001-game-start.png`), but the test harness still has no local Chrome to launch, so §7's baseline commands
+  remain unrun. The earlier statement that the game page segfaults "here" was a property of this VM's local
+  Chrome-for-Testing, not of the game.
 - Any fixture other than `ancient`, so the study's numbers describe that world and not the model in general.
-- The current build's baseline (§7), because the game page segfaults here.
+- Any judgement by the auditor. Everything in this section is the developer looking at its own work.
 
 The next honest step is a reviewer opening the page on a machine with a browser. Everything above that is measurement
 of data, and data is all this commit claims.
