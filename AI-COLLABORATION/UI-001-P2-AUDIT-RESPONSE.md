@@ -381,13 +381,16 @@ its own storage.
    helper's, so a future path cannot bypass it. This is a lint-style test, and it must be described as such — it proves
    the *code shape*, not the behaviour.
 
-**Measured or proposed.** Measured: 7 `extinct` entries of 33 deaths, by kind 12/10/11, on the sampled world; the four
-removal paths that write nothing. Proposed: the helper, the cause set, the guards.
+**Measured or proposed.** Measured: 7 `extinct` entries against **12** animal deaths (reconciled exactly, see
+`UI-001-P2-VALIDATION.md` §5), 0 entries for any plant or fungus death, and the four removal paths that write nothing.
+Proposed: the helper, the cause set, the guards.
 
-**Unresolved risk.** Four of the eleven animal deaths in that world are unrecorded, and I have not yet identified which
-path took them — the candidates are `killLineageAt` and `designAt`. Until each is named, "exactly once" is a design, not
-a finding, and the test above would fail on a real world for a reason I could not yet fully explain. **This is the first
-thing I would measure** if implementation were authorised, before writing the helper.
+**Unresolved risk.** **Five of the twelve** animal deaths in that world are unrecorded — corrected from "four of eleven"
+by measurement, and the counter now reconciles exactly (12 dead, 12 `aExtinct`). Retention is ruled out (the ledger
+added 20 entries and holds 20), so the five are the two silent displacement paths (`sim.js:3905`, `3939`), which write
+nothing at all. Which of the two took each one is **not recoverable from the saved data**, because neither leaves a
+trace — which is the defect the recorder exists to fix. What remains open is therefore narrower than before: not "an
+unknown path" but "two known silent paths, five events, undatable".
 
 ## 9. Honest rendering of incomplete history and variable geological intervals
 
@@ -480,8 +483,9 @@ requirement is the specific thing to check when it is built.
 | 9 | Honest rendering of incomplete history | Answered — awaiting review | counted-but-unnamed at deep pace |
 
 **The one I would not call answered** is 8: the invariant is specified and testable, but the existing code fails it for
-22 of 33 deaths, and I have not yet accounted for the other four. That is a measurement to take before implementation,
-not a design to defend.
+**26 of 33 deaths** — every plant and fungus death, plus five animal deaths that the ledger never named. The cause is now
+identified (silent displacement paths, not lost entries), and the five cannot be dated from the saved data. That is a
+narrower problem than it was, and still not a solved one.
 
 **Revised after `AUD-018`.** Nine corrections (storage arithmetic, the `from` name clash, ancestry names, patch count,
 coverage versus occupancy, latitude, exactly-once against a bounded archive, the death guard, eviction protection) are

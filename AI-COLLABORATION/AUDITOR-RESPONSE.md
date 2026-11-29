@@ -43,9 +43,44 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-020 | The six validation requirements, and the four-state eviction requirement — **relayed 2026-11-29** | DEV-020 |
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-020 — the validation pass required (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `DEV-019` and commit `b829add`. The director's assessment, then
+the six requirements it names.*
+
+> **Verdict.** The specification is much closer to implementation-ready, but not approved. The animal-death accounting gap
+> remains unresolved, the calibration evidence is still from one saved world, and a few design claims need stress-testing.
+> Measured, specified and *decided* are three different levels of confidence and must not be collapsed into one status.
+>
+> **Assessment of the six answers:** per-lineage eviction improved but not closed (tombstone overflow, `histNames`
+> retention); schema consistency strongly addressed (dated documents remain intentionally historical); storage strongly
+> addressed (the compressed figure came from synthetic history, not a real ring); event identity plausible (prove the
+> allocator and its persistence); animal history correctly constrained (the accounting discrepancy remains); calibration a
+> good first measurement (one world cannot settle a global default).
+>
+> **The four-state requirement for eviction:** Recorded / Evicted / Never recorded / **Unknown** — if an old tombstone falls
+> out of the ring, the interface must not quietly turn an unknown lineage into a never-recorded lineage.
+>
+> **What would be required before implementation approval:**
+>
+> * Run the specified calibration suite on the three representative fixtures, plus the synthetic seam and diagonal cases.
+> * Define tombstone overflow behaviour, including the unknown state and `histNames` retention policy.
+> * Prove ID uniqueness through save/load, including the next-ID allocator state.
+> * Resolve the four unaccounted animal deaths, or document exactly why they cannot be recovered and what that means for
+>   future completeness.
+> * Compare 4-connected versus 8-connected with the simulation's actual adjacency rules.
+> * Validate packed rows using real recorded histories and boundary-value tests.
+>
+> **Director decision status:** packed representation — accept provisionally; animal population-only history — accept;
+> `OCC=0.001` — retain provisionally, validate across fixtures; 4-connected — **defer pending the adjacency comparison**;
+> tombstone cap 256 — defer pending overflow semantics; **implementation — not authorised**.
+>
+> The diagnostic is valuable precisely because it changed a previous design choice and documented why.
 
 ## AUD-019 — specification pass requested (relayed)
 

@@ -23,15 +23,30 @@ Four states, and the lens picks one from data alone:
 | `held` | in `chain`, has a shape | the name, the dates, its last range drawn |
 | `chain only` | in `chain`, no shape | the name and dates, "its last range was not kept" |
 | `evicted` | in `tomb` (and not in `chain`) | the name, "its record was evicted" — **per id**, from the tombstone |
-| `not in the record` | in `histNames` but neither `chain` nor `tomb` | the name, "it was recorded, but its record is not kept and the eviction is older than the tombstone list" |
-| `never recorded` | no `histNames` entry | "never recorded" — it did not live long enough to be seen by a record |
+| `unknown` | in `histNames` but neither `chain` nor `tomb` | the name, "there was a record; it is no longer known what became of it" |
+| `never recorded` | no `histNames` entry, and not in `nameLost` | "never recorded" — it never lived through a record |
 
 `histNames` is what makes the last two distinguishable: it is written by `recordYear` for every lineage alive at a
 record (`sim.js:1713–1719`), so its presence means "this lineage existed at a record" and its absence means "it did not".
 Without that, absence would be undecidable — which is the trap the earlier draft fell into.
 
-**The rule that follows:** the word *evicted* is used **only** when the tombstone says so. Everything else is the weaker,
-true statement. A global count is never used to explain an individual.
+**Overflow degrades to `unknown`, never to `never recorded`.** When `tomb` is full the oldest tombstone is dropped and
+`tombDropped` increments; that id becomes `unknown`. The same applies to the ledger's own trimming: an entry the ledger
+evicted is `unknown`, not `never recorded`. This is the whole point of the state — no counter and no eviction may turn a
+real record into "there was never anything here".
+
+**Names are bounded by refusing new ones, not by deleting old ones.** `histNames` is capped at **1,024 keys** (≈16 KB at
+≈16 B a key, and names are text, so they compress). At the cap, new names are simply not stored; those ids go to
+`nameLost` (a ring of 512 ids, 1 KB) and `namesDropped` counts the rest. Deleting a name is exactly what would manufacture
+a false `never recorded`, so deletion is prohibited rather than merely discouraged.
+
+**The rule that follows:** the word *evicted* is used **only** when the tombstone says so, and *never recorded* **only**
+when the absence of a name is itself evidence. Everything else is `unknown`. A global count is never used to explain an
+individual.
+
+**Test — `t_hist_states`:** one lineage per state, each overflow forced at a cap of 1; assert no id becomes
+`never recorded` after having been `evicted` or `unknown`; assert `tomb.length + tombDropped === deathsEvicted` and
+`names + nameLost + namesDropped` reconciles.
 
 **Test — `t_hist_evict` (extended).** Build four lineages that reach the four states, force eviction with caps of 2, then
 assert each renders its own state and that no id is labelled `evicted` without a tombstone entry. Assert
@@ -71,24 +86,29 @@ reference to it. It is a source-level check and says so.
 
 **Decision: the packed 19-byte row.** Reasons, in order: it is what the schema's types already imply; `saves.js` writes
 `i16`/`u16`/`u8` typed arrays natively (`TA`), so there is no custom codec; and it is **smaller in the file**, measured,
-not projected.
+not projected — on a real 40-record ring it costs **+8,588 B** gzipped against +22,177 B for Float32
+(`UI-001-P2-VALIDATION.md` §6).
 
 Measured with the real save encoder (`tests/cal/calib.js`, the fixture's own text, one ring appended, gzip):
 
 | Representation | Raw | Base64 JSON | **Gzipped delta** |
 | --- | --- | --- | --- |
-| packed, 10 fields, 19 B (chosen) | 18,240 B | ≈24,320 B | **+15,377 B** |
-| Float32, 10 fields, 36 B (measurement vehicle) | 34,560 B | ≈46,080 B | +22,177 B |
+| packed, 19 B, **real 40-record ring** (939 rows) | 17,841 B | ≈23,788 B | **+8,588 B — the figure to quote** |
+| packed, 19 B, synthetic walk (pessimistic bound) | 18,240 B | ≈24,320 B | +15,377 B |
+| Float32, 36 B, synthetic walk (measurement vehicle) | 34,560 B | ≈46,080 B | +22,177 B |
 | the earlier summary-ring figure | 50,400 B | — | +5,891 B — **superseded** |
 
-Two honesty notes, both needed:
+Three honesty notes, all needed:
 
 - **The +5,891 B is not this ring's cost.** It came from a differently populated payload (the proposal's own log records
   that a zero-filled payload costs +219 B, which is a floor of the encoding, not a measurement of data). Any sentence
   quoting it as the cost of the chosen ring is wrong and has been corrected in the proposal.
-- **The series is synthetic**: real magnitudes from the fixture's lineages, a deterministic walk for the 40 records. The
-  entropy of real shapes may differ, so 15.4 KB is the best available figure, not a certainty. What is certain is the
-  *comparison*: packed costs 6.8 KB less in the file than Float32 for the same data, because it is 16.3 KB smaller raw.
+- **The real ring is the better figure, and it is lower.** The fixture's planet was run forward 40 years with each
+  lineage's shape computed from live `cover` at every record, then packed exactly as specified: **939 rows, 17,841 B raw,
+  +8,588 B gzipped**. Real shapes are temporally correlated in a way a synthetic walk is not, so the walk over-estimated
+  by about 7 KB. Both are labelled by payload; only one should ever be quoted as the cost.
+- **The comparison between representations is the robust part**: packed is 16.3 KB smaller raw and 6.8 KB smaller gzipped
+  than Float32 for the same data, and that ordering will not reverse because of entropy.
 
 **Test — `t_hist_schema` (extended):** the serialised ring is exactly `19 × rows` bytes; a saved and reloaded ring is
 byte-identical; and the save's gzip delta is recorded in the test's NUMBERS output, so a regression in size is visible
@@ -156,17 +176,22 @@ a specification detail, and nothing here depends on it.
 | **0.001 (chosen)** | **19,216** | **−1.17%** | **1** | 36 patches | 12 of 24 |
 | 0.01 | 17,180 | −11.64% | 9 | 77 patches | 17 of 24 |
 
+**Across nine living fixtures** (`calib2.js`): `0.001` removes 0.44–3.19% of occupied cells with at most **one** lineage
+per world moving by more than 10%; `0.01` removes 4.19–15.77% and moves up to ten. That is the same conclusion on every
+world, not one.
+
 **Occupancy: 0.001, and the evidence is that the choice barely matters below 0.01.** Between 0 and 0.001 the count moves
 1.17% and one lineage moves more than 10% — so 0.001 removes stray single cells without changing the picture. At 0.01 the
 count moves 11.64%, nine of 24 lineages shift by more than 10%, and the connectivity sensitivity more than doubles
 (36 → 77): a threshold that high does not merely filter noise, it manufactures fragmentation. A threshold nobody can
 defend is worse than none; 0.001 is defensible and, more importantly, *insensitive*.
 
-**Connectivity: 4. The measurement is what decided it.** 4- and 8-connectivity disagree for **12 of 24 lineages**, so
-this is not a cosmetic choice. Two ranges that touch only at a corner are two ranges: diagonal contact is a knife-edge on
-a lat/lon grid, and counting it as continuous would claim more continuity than the grid supports. That is the same rule
-as everywhere else here — do not claim more than the data has. (The correction pass chose 8 without evidence; this
-measurement reverses that, and the reversal is recorded rather than quietly applied.)
+**Connectivity: 4, and now the simulation itself decides it.** Plant, animal and fungus spread all average the four
+orthogonal neighbours and never the diagonals (`sim.js:2034`, `3676`, `4074`), so a range the model treats as continuous
+is one joined edge to edge. The lens using 4-connected is not imposing a stricter convention on the data — it is using
+the model's own definition. The rules disagree for **10 to 21 lineages per world** (42–100% of them), so the decision is
+real, and it now has a principled answer rather than a preference. (The correction pass chose 8 without evidence; the
+measurement reversed it, and the reversal is recorded rather than quietly applied.)
 
 **Calibration test — `t_hist_calib`.** Runs the same comparison on three fixtures plus five synthetic worlds (one blob,
 two blobs, a full-latitude band, a seam-crosser, a diagonal-only pair) and **fails if the implementation's rule differs

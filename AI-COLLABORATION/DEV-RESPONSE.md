@@ -3,6 +3,74 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-020 — the validation pass, and two of my own numbers corrected
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** `AUD-020`
+- **Status:** **Open** — documentation and diagnostics only; `SAVE_VERSION` still 2; nothing implemented; no item closed
+
+### The relay, recorded
+
+`AUD-020` arrived through the project director on 2026-11-29 and is committed in `AUDITOR-RESPONSE.md` as supplied. It was
+**relayed**. Hashes of the committed body:
+
+| Hash | Value |
+| --- | --- |
+| bytes | `bf8bd5bde346625990ad0640c32037dd8dad13c4ad203409a8a19c1451ef64f2` |
+| norm (markers stripped, whitespace collapsed) | `c329e83f31ebf47620486f6a0f4a9a0e479e3600ab6cd766f0aff414d04044cd` |
+
+The record is `UI-001-P2-VALIDATION.md` §1–§7. Scripts: `tests/cal/calib2.js` (all fixtures + synthetic cases) and
+`tests/cal/validate.js` (ledger, accounting, allocator, real ring) — untracked diagnostics, as all of them are.
+
+### The six requirements, answered
+
+| # | Requirement | Result |
+| --- | --- | --- |
+| 1 | calibration across fixtures + synthetic seam and diagonal cases | **nine living fixtures**: `0.001` costs 0.44–3.19% of cells with ≤1 lineage moved; `0.01` costs 4.19–15.77%. Diagonal-only pair = **2 patches (4-conn) vs 1 (8-conn)**; seam pair = 1 under both |
+| 2 | tombstone overflow, `unknown`, `histNames` retention | **specified**: overflow degrades to `unknown`, never to `never recorded`; names capped at 1,024 by **refusing new ones**, with `nameLost` + `namesDropped`; `t_hist_states` |
+| 3 | id uniqueness through save/load, including the allocator | **measured**: 35 lineages, 0 duplicates; `_spId` = 68 = highest id; after round trip `_spId` still 68 and all ids preserved; a new lineage gets **69**, exactly next |
+| 4 | the unaccounted animal deaths | **resolved in size and cause, not in identity** — see below |
+| 5 | 4- vs 8-connected against the simulation's adjacency | **4**: plant, animal and fungus spread all average the four orthogonal neighbours (`sim.js:2034`, `3676`, `4074`) |
+| 6 | packed rows on real histories + boundaries | **939 real rows, 17,841 B raw, +8,588 B gzipped**; no value out of range in any row |
+
+### Two numbers of mine that were wrong
+
+1. **It is five unaccounted animal deaths, not four.** Measured: 23 animal ids ever named, 11 alive, **12 dead**, and
+   `aExtinct` **12** — the counter reconciles exactly, which it did not before. The ledger holds 7 `extinct` entries
+   (years 64, 77, 87, 198, 208, 289, 390), so **5 are unrecorded**: ids 25, 34, 46, 54, 57. All five died before the
+   40-record window, so they cannot be dated. Retention is ruled out — the ledger added 20 entries and holds 20
+   (`gap: 0`) — so they are the two silent displacement paths (`sim.js:3905`, `3939`), and which of the two took each one
+   is not recoverable from the saved data. That is the defect the recorder exists to fix, and it is now a smaller,
+   named problem rather than an unknown one.
+2. **A real ring costs +8,588 B, not +15,377 B.** The earlier figure came from a synthetic walk; the real one is the
+   fixture run 40 years with every lineage's shape computed from live `cover` at each record (939 rows). Real shapes are
+   temporally correlated and compress better. The synthetic figure is kept as the pessimistic bound, labelled by payload.
+
+### Two of my own checks were wrong, and were re-run
+
+The first run of `validate.js` reported `named: 0` and `sameCounter: false`. Both were artifacts of the diagnostic, not
+findings: the animal check compared against a 40-record window and called living animals dead, and the allocator reading
+was taken *after* creating a lineage. Both were fixed and re-run. Reporting them matters more than the numbers they
+produced — a diagnostic that measures itself is not a measurement.
+
+### Decisions for the director
+
+1. `OCC = 0.001` — nine worlds; recommend accept.
+2. 4-connected — matches the model's own spread rule; recommend accept (this closes the deferral).
+3. Packed 19-byte rows at **+8,588 B**; recommend accept.
+4. `unknown` as a first-class state, with overflow prohibited from ever producing `never recorded`; recommend accept.
+5. Animal population-only history; recommend accept.
+6. Tombstone cap 256 — now that overflow semantics are defined, confirm or change the number.
+7. Implementation authorisation — not requested, not implied.
+
+### Still not measurable by document
+
+Dating the five unrecorded deaths; proving that no player-reachable path removes a lineage silently (the enumeration says
+three splices, but only implementation can instrument them); tombstone overflow at 256 in a real long world; and `patches`
+saturating at 255, which no fixture reaches.
+
 ## DEV-019 — the final specification pass: six answers, two measured
 
 - **Date:** 2026-11-29

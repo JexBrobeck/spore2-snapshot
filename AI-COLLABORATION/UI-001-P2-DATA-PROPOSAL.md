@@ -165,7 +165,7 @@ All measured on this world (§14), 144 × 72 = 10,368 cells, 35 lineages, 40 rec
 | Level | What is stored | Bytes a lineage a record | All lineages, 40 records | Against the 1.47 MB gzipped save |
 | --- | --- | --- | --- | --- |
 | **L1** summary as `Float32Array` — the measurement vehicle, not the choice | 9 numbers, `Float32Array` | 36 | 50,400 B | +5,891 B on that payload; see the note below |
-| **L1′** the packed form — **the representation chosen** | 10 numbers, `Int16`/`Uint8` | 19 | **18,240 B** | JSON ≈24,300 B (base64, 4/3); **compressed +15,377 B, measured** |
+| **L1′** the packed form — **the representation chosen** | 10 numbers, `Int16`/`Uint8` | 19 | **17,841 B** on a real 939-row ring | JSON ≈23,800 B (base64, 4/3); **compressed +8,588 B, measured on real histories** (+15,377 B was the synthetic bound) |
 | L1 as JSON objects instead | the same, as `[id, …]` arrays | ≈ 36.8 (measured) | 51,450 B | 3.5% in RAM; compressed not measured |
 | **L1.5** coarse mask, 48 × 24 | 1 byte a cell, then packed | 1,152 | 1,612,800 B (1.61 MB) | +110% |
 | **L2** full mask, 144 × 72, unpacked | 1 byte a cell | 10,368 | **14,515,200 B (14.52 MB)** | 10× the save |
@@ -275,7 +275,7 @@ Risks worth naming:
 
 - It is a **new pass over data that is already in cache** for the rest of the year's work, so the measured ~1 ms is
   optimistic in a browser mid-year; treat it as a floor, as with every other measurement here.
-- The record grows the save by about **1.0% compressed** (measured: +15,377 B for the chosen packed ring), which matters
+- The record grows the save by about **0.6% compressed** (measured: +8,588 B for a real 40-record ring), which matters
   for the 50 MB file cap and the phone's storage, not for load time; the gzip delta was measured, the load-time delta was
   not.
 - **Not measured:** any frame time of the current build. This VM's local Chromium still dies on the game page
