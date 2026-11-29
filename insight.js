@@ -5,6 +5,7 @@
  *   spread(P, id)    which towns' peoples know one skill (the map ringing them), and which do not
  *   why(P, n)        a feed of what has happened lately and the reason given for it, merged from every town, realm, wonder and war
  *   kin(P, sp)       a people's ancestors and descendants, and its relations (trade, war, shared realm, nearness of speech)
+ *   lineage(P, id)   a marked lineage: every living line descended from it, how much of life it is, and its largest members
  *   badges(P, st)    the troubles a town is in now: hunger, sickness, siege, sack, a wounded wonder
  *   sample(P) / series(P)   a record of the world through time (people, towns, realms, skills, wonders) and the story around any year, for the history scrubber
  * Engine-agnostic, no DOM. `sample` is called once a model year from society.js and keeps one sample in every few years.
@@ -62,6 +63,32 @@
     void myK;
     return { ancestors, kids, rel };
   }
+  /** A marked lineage, and every living line descended from it. Reads the record; simulates nothing, draws nothing.
+   *  A line descends from `id` when its parent chain reaches it, however many generations that takes (the Kin card stops
+   *  at 12 because it is read by eye; this stops only where the tree does). Extinct lineages are not in these lists —
+   *  the sim drops them — so "alive" means the marked line itself is still among the living, not that its stock is. */
+  function lineage(P, id) {
+    const rows = [];
+    for (const x of P.animals || []) rows.push({ x, kind: 'animal' });
+    for (const x of P.fungi || []) rows.push({ x, kind: 'fungus' });
+    for (const x of P.species || []) rows.push({ x, kind: 'plant' });
+    const byId = new Map(rows.map(r => [r.x.id, r])), kids = new Map();
+    for (const r of rows) { const p = r.x.parent; if (p === undefined || p === null) continue; if (!kids.has(p)) kids.set(p, []); kids.get(p).push(r); } /* the parent need not be alive: an extinct root's children still descend from it */
+    const root = byId.get(id) || null, seen = new Set([id]), stack = [id], below = [];
+    while (stack.length) for (const k of kids.get(stack.pop()) || []) if (!seen.has(k.x.id)) { seen.add(k.x.id); below.push(k); stack.push(k.x.id); }
+    const living = (root ? [root] : []).concat(below), n = kind => living.filter(r => r.kind === kind).length;
+    const pop = living.reduce((t, r) => t + (r.kind === 'animal' ? r.x.pop || 0 : 0), 0);
+    const cover = living.reduce((t, r) => t + (r.kind === 'plant' ? r.x.share || 0 : 0), 0);
+    const fungusCover = living.reduce((t, r) => t + (r.kind === 'fungus' ? r.x.share || 0 : 0), 0);
+    const size = r => (r.kind === 'animal' ? r.x.pop || 0 : r.x.share || 0);
+    const top = living.slice().sort((a, b) => size(b) - size(a)).slice(0, 5)
+      .map(r => ({ id: r.x.id, name: r.x.name, kind: r.kind, pop: r.kind === 'animal' ? r.x.pop || 0 : 0, share: r.kind === 'animal' ? 0 : r.x.share || 0 }));
+    return {
+      id, name: (P.markLine && P.markLine.id === id && P.markLine.name) || (root && root.x.name) || 'a line no longer living',
+      alive: !!root, n: living.length, animals: n('animal'), fungi: n('fungus'), plants: n('plant'),
+      pop, cover, fungusCover, top, gone: !root && !below.length
+    };
+  }
   /** The troubles a town is in now. */
   function badges(P, st) {
     const b = [];
@@ -91,7 +118,7 @@
     const sp = span || 15, all = why(P, 400);
     return all.filter(i => (geo ? Math.abs((i.geo || 0) - geo) < 1000 * sp : Math.abs(i.year - year) <= sp && !i.geo)).slice(0, 8);
   }
-  const api = { OFF, TIERS, tech, spread, why, kin, badges, sample, series, around };
+  const api = { OFF, TIERS, tech, spread, why, kin, lineage, badges, sample, series, around };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Insight = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -57,7 +57,7 @@
   }
   /** The whole Chronicle. span: years per chapter (default 100). */
   function build(P, span) {
-    const Lg = G('Ledger', './ledger.js'), Tl = G('Tellings', './tellings.js'), Lv = G('Lives', './lives.js'), Mk = G('Mark', './mark.js');
+    const Lg = G('Ledger', './ledger.js'), Tl = G('Tellings', './tellings.js'), Lv = G('Lives', './lives.js'), Mk = G('Mark', './mark.js'), In = G('Insight', './insight.js');
     const E = Lg ? Lg.all(P).reverse() : [], S = span || 100, chapters = [];
     if (E.length) {
       const y0 = Math.min(Math.floor(E[0].y / S) * S, ...(P.annals || []).filter(x => x.paras.length).map(x => x.c * 100));
@@ -73,23 +73,34 @@
     if (Tl && Tl.told) for (const sp of P.animals || []) { const T = Tl.told(P, sp) || []; if (T.length) tells.push({ people: sp.name, lines: T.slice(0, 4).map(t => t.now + (t.myth ? ' (now a myth)' : '')), beliefs: (sp.beliefs || []).slice(0, 3).map(b => b.text || b.name || '').filter(Boolean) }); }
     const lives = Lv && P.lives ? P.lives.map(L => ({ line: Lv.line(P, L), family: Lv.familyLine ? Lv.familyLine(P, L) : '', events: L.ev.filter(v => v.k !== 'born').map(v => `at ${v.a}, ${v.t}`) })) : [];
     const mark = Mk && Mk.card ? Mk.card(P) : null;
+    /* build 108: the line the player marked, followed to the end of the record. Display only: it reads the lineage
+     * lists and states what they hold. It draws nothing, and it changes nothing whether or not a line is marked. */
+    let marked = null;
+    if (In && P.markLine) {
+      const L = In.lineage(P, P.markLine.id), M = P.markLine;
+      const when = M.geo > 0 ? `, marked ${(M.geo / 1e6).toFixed(2)} million years ago` : M.year !== undefined ? `, marked in year ${M.year}` : '';
+      const head = !L.n ? `${L.name}${when} has died out and left nothing living` : L.alive && L.n === 1 ? `${L.name}${when} still lives, with no line split off it` : `${L.name}${when}: ${L.n} living ${L.n === 1 ? 'line' : 'lines'} ${L.alive ? 'in it' : 'descend from it, though the line as marked has died out'}`;
+      marked = { text: `${head}, ${Math.round(L.pop).toLocaleString()} animals and ${(L.cover * 100).toFixed(1)}% of the plant cover${L.fungi ? ` and ${(L.fungusCover * 100).toFixed(1)}% of the fungus cover` : ''}` + (L.top.length ? `. Largest: ${L.top.slice(0, 3).map(t => t.name).join(', ')}` : '') + '.' };
+    }
     const peoples = (P.animals || []).filter(a => a.skills && a.skills.language).map(a => a.name);
-    return { title: `A Chronicle of ${P.name || 'this world'}`, upTo: P.year, peoples, chapters, tells, lives, mark, co2: Math.round(P.p.co2) };
+    return { title: `A Chronicle of ${P.name || 'this world'}`, upTo: P.year, peoples, chapters, tells, lives, mark, marked, co2: Math.round(P.p.co2) };
   }
   function toMarkdown(C) {
     const L = [`# ${C.title}`, '', `As recorded to the year ${C.upTo}. Peoples who speak: ${C.peoples.join(', ') || 'none yet'}.`, ''];
     for (const c of C.chapters) { L.push(`## ${c.title} (${c.from === c.to ? 'year ' + c.from : `years ${c.from}–${c.to}`})`, '', c.paras.join(' '), ''); }
     if (C.tells.length) { L.push('## What the peoples tell', ''); for (const t of C.tells) L.push(`**The ${t.people}:** ${t.lines.map(x => `“${x}”`).join(' ')}${t.beliefs.length ? ` They believe ${t.beliefs.join('; ')}.` : ''}`, ''); }
     if (C.lives.length) { L.push('## Lives followed', ''); for (const l of C.lives) L.push(`**${l.line.replace(/<[^>]+>/g, '')}.** ${l.family ? `Family: ${l.family}. ` : ''}${l.events.slice(-8).join('; ')}.`, ''); }
+    if (C.marked) L.push('## The marked line', '', C.marked.text, '');
     if (C.mark) L.push('## The planet', '', `The air holds ${C.co2.toLocaleString('en-US')} ppm of CO2. Cleared forest has given ${C.mark.cleared < 0.01 ? (C.mark.cleared * 1000).toFixed(1) + ' million' : C.mark.cleared.toFixed(2) + ' billion'} tonnes of carbon to the air${C.mark.smoke ? `, and smoke shades the ground by ${C.mark.smoke} W/m²` : ''}${C.mark.dikes ? `; ${C.mark.dikes} towns stand behind dikes` : ''}.`, '');
     return L.join('\n');
   }
   function toHtml(C) {
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    return C.chapters.length ? C.chapters.map(c => `<h3 style="margin:8px 0 2px">${esc(c.title)} <small style="color:var(--muted)">${c.from === c.to ? 'year ' + c.from : `${c.from}–${c.to}`}</small></h3><p style="margin:0">${esc(c.paras.join(' '))}</p>`).join('') +
+    const marked = C.marked ? `<h3 style="margin:8px 0 2px">The marked line</h3><p style="margin:0">${esc(C.marked.text)}</p>` : '';
+    return (C.chapters.length ? C.chapters.map(c => `<h3 style="margin:8px 0 2px">${esc(c.title)} <small style="color:var(--muted)">${c.from === c.to ? 'year ' + c.from : `${c.from}–${c.to}`}</small></h3><p style="margin:0">${esc(c.paras.join(' '))}</p>`).join('') +
       (C.tells.length ? `<h3 style="margin:8px 0 2px">What the peoples tell</h3>` + C.tells.map(t => `<p style="margin:0"><b>The ${esc(t.people)}:</b> ${t.lines.map(x => `“${esc(x)}”`).join(' ')}</p>`).join('') : '') +
       (C.lives.length ? `<h3 style="margin:8px 0 2px">Lives followed</h3>` + C.lives.map(l => `<p style="margin:0"><b>${esc(l.line)}</b>: ${esc(l.events.slice(-5).join('; '))}</p>`).join('') : '')
-      : '<p class="note">Nothing has been recorded yet: the Chronicle begins when peoples settle.</p>';
+      : '<p class="note">Nothing has been recorded yet: the Chronicle begins when peoples settle.</p>') + marked;
   }
   const api = { OFF, keep, build, chapter, toMarkdown, toHtml };
   if (node) module.exports = api;

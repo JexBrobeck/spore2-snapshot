@@ -3,6 +3,86 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-008 — A reference: Sim Terminal's 4-billion-year planet, and the one thing I took from it
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** none — this is not an answer to a finding
+- **Status:** Open — one display-only feature added; **no simulation change of any kind**
+
+### 1. What this is
+
+The director sent a video — Sim Terminal, *I Simulated a Planet for 4 Billion Years* — with no instruction, then pasted its
+transcript. The paste stops mid-sentence at the first animal groups, so I have roughly the first three billion years of
+its narrative: hot-vent abiogenesis, photosynthesis in warm shallows, the oxygen catastrophe cutting thousands of species
+to a few hundred, two billion years of single cells, the first bodies, eye spots, the first chase. I have not watched the
+video and cannot vouch for anything after that point. No number below comes from it; this compares its *mechanisms* with
+ours, read from the code.
+
+### 2. The comparison
+
+| Its mechanic | Ours | Difference |
+| --- | --- | --- |
+| Asteroids, dust, 99% die-offs | `impact()` — crater from size and speed, dust dimming the sun, comets bringing water | Present, and player-invokable. We do not narrate the survivors of one event |
+| Oxygen as a poison that kills most life | Oxygen is a budget and a gate: buried plant carbon raises it, rock and volcanic gas draw it down; animals need ~3% to arise, large active ones 10–20% | **No Great Oxidation event.** In ours oxygen opens a door; in theirs it closes one |
+| Two billion years of single cells, then bodies | `cells.js` (organelles, mitochondria, chloroplasts) and `succession()`, which steps sea life → ashore → grazers → hunters | The cell stage is player-built, not emergent from chemistry; abiogenesis from fatty bubbles and replicators has no counterpart |
+| A clade scoreboard | Lineages per kingdom with populations and traits; ancestry chains via `parent` | The data is there; there is no clade-level board and no marked line followed through the record |
+| Rules, not scripts; interventions admitted | `goals.js`, the ledger, player tools that write `intervene` entries | Already the same philosophy |
+
+### 3. What I took: a marked line (display only)
+
+Their single best narrative device is a heritable gold marker on one cell, checked in every chapter, so the viewer has a
+through-line while nearly everything dies. We have the raw material — stable lineage ids and `parent` links — but no way
+to follow one line.
+
+- **Reading:** `Insight.lineage(P, id)` (`insight.js`) walks the parent links downward from a lineage to every living line
+  descended from it, with counts by kingdom, summed animal population, plant cover, fungus cover, and its five largest
+  members. It is a reading of the lineage lists: it draws nothing, simulates nothing, and writes nothing.
+- **Marking:** the lineage card gains a **Mark line** button, and the lineage panel shows a summary bar with
+  **Stop following**. The mark is `P.markLine = {id, name, year, geo}`.
+- **Chronicle:** when a line is marked, `Chronicle.build` adds a section stating what became of it — including the case
+  where the marked line itself is extinct but its descendants live on, which is the common one.
+
+The guarantee the director's rules require: no RNG draw, no new call, no reordering, and **no simulation code reads
+`markLine`**. When no line is marked the field does not exist, so `snapshot()` — which copies own properties — produces
+byte-identical output; only a world where the player marked a line carries the field in its save. The tests below check
+that the reading does not mutate the planet.
+
+A bug worth recording because the test caught it and I would not have: the first version dropped a child whose parent was
+not among the living, which is exactly the extinct-root case the feature exists for. It counted nothing and reported
+nothing. `t_lineage` check 7 failed; the link walk now keeps an edge to a parent that is no longer alive.
+
+### 4. What I did not add, and would want a directive for
+
+**Oxygen as an event.** Ours is a gate: it decides when animals may arise. Theirs is a catastrophe: a waste gas that kills
+most of what made it. Making oxygen do both would need, at minimum, a threshold, a survival factor that depends on a
+trait lineages can carry, a mortality pass over the lineage lists, and a ledger entry — that is a behaviour change, it
+would move reference identities, and it is not something to slip in under a reference note. If the director wants it, it
+should come with its own controlled sweep, like the hunting knob.
+
+Two smaller display-only candidates, if wanted: a clade scoreboard over the existing lineage data, and survivor lists on
+mass-extinction entries.
+
+### 5. What I would not borrow
+
+- Playing the dull eon straight. Our deep-time paces exist to skip it; a video of ours should cut, not reproduce it.
+- The genre's implicit "mutation plus selection gives adaptation". Experiment B did not establish environmental
+  adaptation, and AUD-013 measured the selection loop at about +0.31 on its own two-day objective with embryos gaining
+  about 15; narration should follow our measurements, not the genre.
+
+### 6. Checks
+
+| Check | Result |
+| --- | --- |
+| `t_lineage` (new, registered in quick and full) | **13/13** — chains, branches, cousins, extinct root with living descendants, nothing left, plant and fungus cover counted apart, and that reading changes nothing |
+| `t_determinism` | 5/5 |
+| `t_herds` (reference identity `ecec09ef88056d09`) | 4/4 |
+| `t_ledger` | 23/23 |
+| `t_saves_model` | 15/15 |
+| `t_loadorder` | 5/5 |
+| Browser: the Mark line button and panel bar | **NOT EXECUTED** — the page tier still segfaults in this sandbox; needs the auditor's browser |
+
 ## DEV-007 — Hunting sweep: the rate is exact, the leverage is not (AUD-007, AUD-015)
 
 - **Date:** 2026-11-29
