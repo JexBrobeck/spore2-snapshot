@@ -3,6 +3,115 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-007 — Hunting sweep: the rate is exact, the leverage is not (AUD-007, AUD-015)
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** AUD-015, AUD-007
+- **Status:** Open — one default-preserving parameter added; sweep run; **nothing else changed**
+
+### 1. The parameter, and the proof that unset is unchanged
+
+`society.js`, the hunt inside the settlement tile loop and the ledger's "take" figure:
+
+    h = (P.p.huntRate === undefined ? 0.03 : P.p.huntRate) * (sp.skills.spear ? 1 + sp.skills.spear.q : 1)
+
+Two expressions changed (the take and the number written into `overhunt`); no draw, no new call, no reordering, nothing
+else touched. Unset, the value is the literal `0.03` it was before, in the same multiplication.
+
+Evidence that unset is byte-identical:
+
+| Check | Result |
+| --- | --- |
+| Identity hash, `t_herds` check 1 (herds and hunting off, 10 years) | `ecec09ef88056d09`, as before |
+| `t_herds` | 4/4, including hunting thins the herds on town ground (0.416 with, 0.429 without) |
+| `t_determinism` | 5/5 |
+| Unset vs an explicit `0.03`, same snapshot, one year | same world hash `2c8ca8c40842`, and the same tile numbers (game 0.424875, plant 0.957946) |
+| Unset run twice | identical |
+
+One honest detail about that last check: the first version of it compared full save hashes and *failed*, because a world
+with `huntRate` set carries that value in its saved settings block, as any setting does. The behaviour was identical; the
+configuration was not. The check now removes that one key before hashing and states that it does. An unset world's saved
+tree is unchanged from build 108, and a world that sets the knob records it.
+
+### 2. Design
+
+`tests/cal/hunt.js` (untracked diagnostic). Ancient fixture, five seeds, each grown 29 years to a settled world; every rate
+runs from **that same snapshot**, so the arms are matched-start. They are **not** common-random-number twins: once two arms
+take different amounts, their later draws differ, and from that point the comparison is between matched starts, not between
+identical histories. Rates 0, 1, 3, 5 and 8% (0% is the coefficient at zero, so it controls the parameter itself); horizons 1
+year and 10 years; 25 runs per horizon.
+
+### 3. One year: the coefficient is applied exactly
+
+| Rate | Game cover per town tile, start → end | Realized take vs the 0% arm | Herd cover | Plant cover | Towns | Town size | Extinct | overhunt events |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | 0.4061 → 0.4179 | — | 0.6412 | 0.6305 | 41 | 40,160 | 0 | 0 |
+| 1% | 0.4061 → 0.4137 | **1.00% a year** | 0.6412 | 0.6305 | 41 | 40,160 | 0 | 0 |
+| 3% | 0.4061 → 0.4053 | **3.00% a year** | 0.6412 | 0.6305 | 41 | 40,160 | 0 | 0 |
+| 5% | 0.4061 → 0.3970 | **5.00% a year** | 0.6412 | 0.6305 | 41 | 40,160 | 0 | 0 |
+| 8% | 0.4061 → 0.3844 | **8.00% a year** | 0.6412 | 0.6305 | 41 | 40,160 | 0 | 0 |
+
+Every seed separately: 1.0/1.0/1.0/1.0/1.0, 3.0/3.0/3.0/3.0/3.0, 5.0 ×5 and 8.0 ×5. So the knob does what it says, and the
+measurement is not an assumed coefficient: it is the paired difference against the same snapshot with no hunting.
+
+Note what the first row already says: at 3% a year the hunted ground ends the year slightly *below* where it started
+(0.4061 → 0.4053), while the unhunted control grows to 0.4179. At 1% the take is smaller than a year's growth.
+
+### 4. Ten years: the herds grow it back
+
+| Rate | Game cover per town tile, start → end | Realized take vs 0% | Herd pop | Plant cover | Towns | Town size | Extinct |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | 0.4061 → 0.3978 | — | 16,036 | 0.6324 | 50 | 57,401 | 1.2 |
+| 1% | 0.4061 → 0.4231 | **−0.65% a year** | 16,036 | 0.6323 | 50 | 57,006 | 0.6 |
+| 3% | 0.4061 → 0.4162 | **−0.48% a year** | 16,037 | 0.6324 | 50 | 57,309 | 1.0 |
+| 5% | 0.4061 → 0.4126 | **−0.40% a year** | 16,038 | 0.6324 | 50 | 57,025 | 1.0 |
+| 8% | 0.4061 → 0.3915 | **+0.14% a year** | 16,036 | 0.6324 | 50 | 57,254 | 1.0 |
+
+Negative means the hunting arm ended with *more* standing game than the arm with no hunting. At 1–5% the hunted ground
+carries more game after ten years than the control; only 8% leaves slightly less, and even that is 1.4% of standing cover
+over a decade. Herd population, plant cover, town count, town size and extinctions do not separate the arms at all. **No
+`overhunt` event was recorded in any arm at any rate** — the threshold is game below half its first count, and the worst arm
+ends at 0.3915 against a first count of 0.3887.
+
+So at these rates hunting is a thin annual tax that the herds' own growth more than repays within a decade. The mechanism is
+not broken; its ecological leverage at 1–8% is close to nil over ten years.
+
+### 5. Why the herd response is flat: what the take actually removes
+
+On this fixture the towns' ground carries, per tile, **0.4358 of carnivore cover and 0.00083 of plant-eater cover** (730
+town tiles, after 29 years). The hunt takes from every land animal on the ground (`P.animals.filter(a => a.land)`, which the
+code's own comment describes as "hunters included"), so **99.8% of what these towns harvest is predator cover, not game in the
+herbivore sense** — and there is almost no plant-eater cover on their ground to thin in the first place. That is consistent
+with the flat herd numbers: the take is real, exact, and aimed mostly at the hunters' own guild.
+
+Two things follow, and neither is a change I have made. First, the ledger text for `overhunt` says "plant-eating animals on
+its ground now", which is not what the code samples; the wording is imprecise and should be corrected in a later pass.
+Second, the food bonus the hunt gives (`meanH`, up to 6%) is earned from that same mixed take, so the model's "meat" is
+mostly predator biomass on this fixture. Neither is a defect this sweep was authorised to fix, and I have changed neither.
+
+### 6. Limits
+
+Five seeds, exploratory, as agreed: these are means over five matched starts, not a calibration. The realized take is
+measured against the 0% arm, so after the first year it is a *standing-cover* difference, not a cumulative harvest counter;
+the model keeps no such counter and I did not add one. Herd cover was measured globally and on the towns' tiles (where it is
+0.0009–0.005 per tile); a local effect on a few hundred tiles of a large map is easy to miss in either. The ancient fixture
+is carnivore-dominated on its settled ground, so these results describe *that* world; the mature fixture's composition may
+differ and is not measured here.
+
+### Checks run for this entry
+
+| Check | Result |
+| --- | --- |
+| Sweep, 5 rates × 5 seeds × 2 horizons | 50 runs; realized take exact at 1 year (1.00/3.00/5.00/8.00%), flat at 10 |
+| `t_herds` | 4/4, reference hash `ecec09ef88056d09` |
+| `t_determinism` | 5/5 |
+| Unset vs explicit 0.03 | same world, same numbers |
+| Model code | two expressions in `society.js`; nothing else |
+
+---
+
 ## DEV-006 — AUD-014 answered: diagnostic committed, knockout tier finished, browser still blocked
 
 - **Date:** 2026-11-29

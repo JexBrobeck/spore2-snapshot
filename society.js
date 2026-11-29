@@ -961,7 +961,7 @@
             }
           }
           /* build 63: the people hunt the plant-eating animals on their ground; what they take is gone from the herds (and the herds grow back, or do not) */
-          if (!OFF.hunt) for (const a of game) if (a.id !== st.sp && a.cover[q] > 0) { const c = a.cover[q], h = 0.03 * (sp.skills.spear ? 1 + sp.skills.spear.q : 1); a.cover[q] = c * (1 - h); pr.game += c; pr.meat += c * h; }
+          if (!OFF.hunt) for (const a of game) if (a.id !== st.sp && a.cover[q] > 0) { const c = a.cover[q], h = (P.p.huntRate === undefined ? 0.03 : P.p.huntRate) * (sp.skills.spear ? 1 + sp.skills.spear.q : 1); a.cover[q] = c * (1 - h); pr.game += c; pr.meat += c * h; } /* the base rate is a calibration knob for the sweep (AUD-015); unset it is exactly 0.03, no draw is taken here */
           let tall = 0;
           for (const pl of P.species) if (pl.g && pl.g.h > 0.35) tall += pl.cover[q];
           pr.timber +=
@@ -1016,7 +1016,7 @@
             st.gameLow = P.year;
             const Lg = ledger();
             Lg.add(P, 'overhunt', { text: `The game around ${st.name} was hunted out`, p: sp.id, pn: sp.name, t: st.id, tn: st.name,
-              c: [Lg.F('game', g, 'plant-eating animals on its ground now (cover per tile)'), Lg.F('was', st.game0, 'when first counted'), Lg.F('take', 0.03 * (sp.skills.spear ? 1 + sp.skills.spear.q : 1), 'share of the herds taken each year', '')] });
+              c: [Lg.F('game', g, 'plant-eating animals on its ground now (cover per tile)'), Lg.F('was', st.game0, 'when first counted'), Lg.F('take', (P.p.huntRate === undefined ? 0.03 : P.p.huntRate) * (sp.skills.spear ? 1 + sp.skills.spear.q : 1), 'share of the herds taken each year', '')] });
           } else if (st.gameLow && g > 0.8 * st.game0) st.gameLow = 0;
         }
         let short;

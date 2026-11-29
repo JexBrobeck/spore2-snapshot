@@ -3,9 +3,11 @@
 Shared record of findings. The auditor opens a finding; the developer keeps the status and fix commit current; only the
 auditor sets `Verified` or `Rejected`. Status definitions and the rule that verification names its mode are in `README.md`.
 
-Last updated: 2026-11-29, after AUD-014. Checks named here are on the Experiment B, diagnostic and knockout commits; model
-code is unchanged since `4b816ac` (`closeup.js` gained an inert treatment hook, set only by the test harness, and no other
-game code changed; `tests/serve.js` gained a `CHROME_PATH` option).
+Last updated: 2026-11-29, after AUD-015. Checks named here are on the Experiment B, diagnostic, knockout and hunt-sweep
+commits. Model code has changed once since `4b816ac`, deliberately and with proof of identity: `society.js` gained
+`P.p.huntRate`, a calibration knob whose unset value is the old literal `0.03` (reference hash `ecec09ef88056d09` still
+passes). `closeup.js` holds an inert treatment hook set only by the test harness, and `tests/serve.js` a `CHROME_PATH`
+option.
 
 | ID | Finding | Severity | Status | Fix commit | Verification |
 | --- | --- | --- | --- | --- | --- |
@@ -15,7 +17,7 @@ game code changed; `tests/serve.js` gained a `CHROME_PATH` option).
 | AUD-004 | Split-step advancement: global bookkeeping timing | P1 | Verified | `9a040ef`, `125895a`; checks `fe1ab19`, page test `315f840` | Source inspection; browser execution pending (AUD-010) |
 | AUD-005 | Save validation accepts NaN in maps outside the core set | P2 | Verified | `9a040ef` | Source and regression-test review (not executed) |
 | AUD-006 | Drought calibration | P3 | Deferred | — | — |
-| AUD-007 | Hunting calibration | P3 | Acknowledged | check fixed `4b816ac`; model unchanged | Sweep next (AUD-014 priority 3), same-moment paired rates |
+| AUD-007 | Hunting calibration | P3 | In progress | `society.js` `huntRate`, default 0.03, unset identical (identity hash passes) | Sweep, 5 seeds: realized take exact (1/3/5/8%); no standing-game, herd, plant or town effect over 10 years; 99.8% of the take is predator cover |
 | AUD-008 | Do the neural networks genuinely drive behaviour? | P3 | In progress | harness `315f840` | Experiment A built and green; 6 matched triples, not yet independently run |
 | AUD-009 | Does environmental selection act on those networks? | P3 | In progress | `t_env` (full tier) | Experiment B built; advantage small, not growing, and inside the drift floor (AUD-013); selection generalises ~0 per step |
 | AUD-010 | Full test suite and browser/UI verification gap | P2 | In progress | `tests/serve.js` `CHROME_PATH` | Model tier complete: 300 checks, 0 failed; knockout tier 30/46; browser binaries run here but the game page's renderer segfaults |
@@ -83,6 +85,19 @@ population before/after, and a matched control. Guard: `t_climate` 5/5, `ref_pla
 - **Auditor:** accepts the method; the 3% rate is not thereby shown to be well calibrated. Rate sweep proposed (1/3/5/8%,
   five seeds, one and ten years, distributions of harvested biomass, herd cover, plant cover, town persistence).
 - **Order:** after Experiment B, per the auditor's recommendation.
+- **Sweep (`DEV-007`, AUD-015).** `tests/cal/hunt.js`, ancient fixture, one snapshot per seed grown 29 years, rates 0/1/3/5/8,
+  five seeds, 1 and 10 years, matched start (not common random numbers — the draws diverge once the takes differ). The
+  parameter is `P.p.huntRate`, and unset it is the old literal 0.03 in the same multiplication: identity hash
+  `ecec09ef88056d09`, `t_herds` 4/4, `t_determinism` 5/5, and unset against an explicit 0.03 gives the same world.
+  **Realized take at one year is exactly 1.00 / 3.00 / 5.00 / 8.00% a year**, every seed. At ten years the hunting arms end
+  with *more* standing game than the no-hunting arm at 1–5% (−0.65 to −0.40% a year) and 1.4% less at 8% (+0.14% a year);
+  herd population, plant cover, town count, town size and extinctions do not separate the arms, and no `overhunt` event is
+  recorded at any rate. The reason is visible in the composition: the settled ground carries 0.4358 carnivore cover per tile
+  against 0.00083 plant-eater cover, so 99.8% of what the towns harvest is predator cover and there is almost nothing in the
+  plant-eater guild on their ground to thin. Rates are exact; ecological leverage at 1–8% is close to nil over a decade.
+- **Wording to correct later:** the `overhunt` ledger entry calls the sampled animals "plant-eating animals", which the code
+  does not select for. Not fixed in the sweep commit — it is a text change, and this entry was authorised for the coefficient
+  only.
 
 ### AUD-008 — Do the networks drive behaviour? (P3, In progress; Experiment A built)
 
