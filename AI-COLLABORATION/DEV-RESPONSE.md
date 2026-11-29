@@ -3,6 +3,52 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-011 — Before Thursday: a playtest charter and an eleven-scenario matrix
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** the director's pre-Thursday plan (charter first, then the scenario matrix)
+- **Status:** Open — two documents added; **no code, test or simulation change**
+
+The director asked for a reusable charter and a scenario library so that Thursday is spent playtesting rather than
+planning. Both are now in the repository, written against what the game can actually do rather than from memory:
+
+| File | What it holds |
+| --- | --- |
+| `PLAYTEST-CHARTER.md` | The director's v1.0 protocol, kept in substance, plus an annex (A) with this project's real surfaces: how to run it, how to identify the build, the fixtures, the pace rules, where the numbers live, and which instruments are off-limits without authorization |
+| `PLAYTEST-SCENARIOS.md` | Eleven sessions: S0 the lineage marker, S1 the untouched world, S2 struggling ecosystem, S3 predator pressure, S4 catastrophe, S5 evolution, S6 civilisation, S7 civilisation under pressure, S8 deep time, S9 intervention, S10 the historian. Each with start state, pace and wall-clock budget, checkpoint fields, expected interactions, failure signals and evidence |
+
+### 1. What grounds the matrix
+
+- **Fixtures, not guesses.** The start states come from `tests/fixtures/*.json`: `living` year 302 with 10 animal lineages, `settled` year 45 with 3 towns, `mature` year 148 with 9 towns and 2 realms, `ancient` year 443, `wartorn` year 446 with 12 towns and 5 realms, `realms` year 1542 with 17 towns and 8 realms. The `.s2w.txt` next to each is the loadable world; the `.json` is only its recipe and summary.
+- **The pace arithmetic is the code's.** One year is 48 steps, about 12 s at ×1; pace 10 advances the calendar ten years a stage, which is the only history pace; 100, 10,000 and 1 million add *geological* years to a calendar that still moves a year a stage. The "years a minute" line follows the deep-time multiplier, so at 10,000 it is reporting geological years, not the calendar. The matrix says both places to read it, because confusing them would wreck a session's numbers.
+- **The minutes are computed, not felt.** 100 years at pace 10 is ten stages (about 2 min at ×1); 100 years at Off is twenty minutes at ×1; 1 Myr at 10,000 is about 75 s at ×16.
+- **The calamity rule is respected.** Drought, deluge and eruption only run at 30 years a step or less, so S4 and S7 use pace 10 and say why.
+
+### 2. What it deliberately does not do
+
+- **S0 exists because of AUD-016.** The two clicks that finding left open are written as a five-minute player sequence —
+  mark, read the bar, save, reload, Stop following, save, reload — with no harness and no console. A playtester with a
+  working page can close items 1 and 4 with screenshots.
+- **The Lab is authorized twice, and only twice:** once in S3 for a predators-off comparison against a result the model
+  already measures (`t_herds`), once in S8 for the two stability checks. The charter's annex says plainly that the Lab
+  is not how a player plays.
+- **No known measurement is offered as a new question.** The prior-evidence table lists AUD-007's hunting leverage,
+  AUD-009's small and non-accumulating selection, AUD-010's 30/46 knockout tier, and the page-renderer crash, so a
+  playtest cannot file any of them as a discovery. S5 says explicitly not to report "evolution is just noise".
+- **No code was touched to make testing easier.** Nothing in the game changed for this; the documents are the whole
+  commit.
+
+### 3. Two things worth your attention
+
+1. **The page carries no build number.** The charter asks the playtester to record a build or commit and says to report
+   it unavailable rather than guess. If a visible identifier matters for audit hygiene, that is a small, stand-alone
+   change and I would want a directive before making it.
+2. **Nothing here is browser-verified.** The fixtures, paces and readout names are read from the code and the fixture
+   metadata; the page still segfaults in this sandbox. If that happens to the playtester, S0 records it as a P1
+   stability finding and the rest waits.
+
 ## DEV-010 — AUD-016 follow-up: the split is recorded, and the page test stays unwritten
 
 - **Date:** 2026-11-29
