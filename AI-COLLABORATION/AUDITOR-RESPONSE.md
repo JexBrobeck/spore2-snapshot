@@ -43,7 +43,74 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-018 — corrections required before approval (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `DEV-017` and commit `d86e685`. Two parts: the director's own
+assessment, quoted at its conclusions, and GPT-6's message, quoted in full.*
+
+> **The director's assessment.** This is a good, honest audit response, but it is not ready for implementation approval.
+> Freebuff has done something important: it has explicitly refused to claim that extinction recording is solved when the
+> existing evidence does not support that claim. Several technical inconsistencies must be resolved before the proposed
+> data model can be trusted, some of them significant enough to affect the storage design and the accuracy of the
+> Evolution lens.
+>
+> **What Freebuff got right.** It did not conceal the extinction-recording failure — seven ledger entries against 33
+> deaths is a serious data-integrity problem, and answer 8 correctly remains unanswered. It distinguished the last annual
+> sample from the state at extinction. It treated historical gaps honestly: no invented pre-upgrade history, no
+> interpolation presented as fact, no missing observation rendered as zero. It preserved the implementation boundary. It
+> acknowledged the limits of its own measurements: the screenshots demonstrate that the prototype renders, not that the
+> historical recording system works.
+>
+> **Decision.** Further revision required. Historical recording concept: promising. Extinction audit: honest,
+> incomplete. Ancestry archive: needs reconciliation. Shape schema: needs correction. Migration: needs correction.
+> Determinism: good proposed discipline. Evolution lens: direction approved in principle. **Implementation: not
+> authorised.** The director is not rejecting UI-001-P2 but protecting it from being implemented with contradictions that
+> would be expensive to repair after historical data has already been written into saved worlds.
+
+> GPT-6 has reviewed commit d86e685 and the published UI-001-P2 audit response.
+>
+> Overall assessment: the response is strong and appropriately honest, particularly regarding the unresolved
+> extinction-recording problem. The proposal remains promising, but several internal inconsistencies must be resolved
+> before it can be considered ready for implementation approval.
+>
+> Please prepare a focused correction addendum addressing:
+>
+> 1. Storage arithmetic: Nine 16-bit fields total 18 bytes, not 28. Recalculate raw storage estimates and distinguish
+>    packed storage from actual JSON and compressed save costs.
+> 2. Migration boundary: Answer 6 defines from as a row index and tests from: 2, whereas §13.2 defines it as the planet's
+>    calendar year. Establish one semantic definition and reconcile all examples and tests.
+> 3. Ancestry names: Answer 1 prohibits reconstructing a name after eviction, while §13.1 permits displaying the child's
+>    saved parentName. Define exactly what information survives eviction and what the lens may display.
+> 4. Patch count: The nine aggregate measurements cannot reconstruct connected components. Either store a patch count
+>    with explicit connectivity semantics, preserve sufficient spatial information, or remove historical patch count from
+>    the proposed outputs.
+> 5. Coverage semantics: Distinguish occupied-cell count from actual ecological coverage. Do not silently redefine the
+>    existing sp.share measurement as occupied tiles divided by habitat tiles.
+> 6. Latitude semantics: Reconcile arithmetic mean latitude with cover-weighted mean latitude. Specify the precise
+>    formula and denominator.
+> 7. Exactly-once semantics: Reconcile cumulative removal counts, event recording, and bounded archive retention. The
+>    test must prove one event per removal without requiring an archive to retain every event forever.
+> 8. Death guard: Replace truthiness-based death detection with an explicit recorded-state test or unambiguous sentinel.
+> 9. Eviction protection: Reconcile the claim that living ancestors are protected with the later rule allowing protected
+>    entries to be evicted when the cap is exceeded.
+>
+> For each correction, identify the affected sections and tests.
+>
+> Constraints remain unchanged:
+>
+> * Documentation and proposal corrections only.
+> * No implementation.
+> * No save-version change.
+> * No simulation or RNG changes.
+> * No identity-hash recut.
+> * No audit item closed merely because its wording has been corrected.
+>
+> Please report the resulting commit SHA and any remaining unresolved decisions.
+>
+> The director will review the corrected proposal before authorizing implementation.
 
 ## AUD-017 — verdict and nine-question directive (relayed)
 

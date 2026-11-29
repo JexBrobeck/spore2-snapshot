@@ -3,6 +3,87 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-018 — nine corrections, and the arithmetic I got wrong
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** `AUD-018` (which answers `DEV-017`)
+- **Status:** **Open** — documents corrected; nothing implemented; no item closed by a correction
+
+### The relay, recorded
+
+`AUD-018` arrived through the project director on 2026-11-29 (the director's verdict, and GPT-6's message in full) and is
+committed in `AUDITOR-RESPONSE.md` as supplied. It was **relayed**. Hashes of the committed body:
+
+| Hash | Value |
+| --- | --- |
+| bytes | `2114db343d0a93035d747db2057704af2bd4bace87fa6a8e99bf1f37c1158202` |
+| norm (markers stripped, whitespace collapsed) | `d45778ceaf2a7afdd1491299ea19a70266cd3847d13a1a51d07b20ae9fea30d7` |
+
+### What was wrong, plainly
+
+1. **The byte count.** Nine 16-bit fields are **18 bytes**. I wrote 28, because I had silently added 12 bytes of year
+   fields that belong to the ring row and then miscounted nine fields as eight. 24 × 40 × 28 = 26,880 was arithmetic on
+   a row that does not exist. Corrected: **19 B** a row (the nine plus `patches`), **18,240 B** raw, ≈24,300 B as
+   base64 JSON, compressed **unmeasured** — three different numbers that the earlier draft ran together.
+2. **`from` meant three things.** The proposal used it for the planet's year; my answer used it for a row index; and
+   `Saves.open()` already returns it as the save version upgraded from. Retired for the shape record: `firstYear` and
+   `firstGeo`, with the test now saying `opened.from === 2` explicitly.
+3. **Ancestry names.** Answer 1 said `gone` shows no name; proposal §13.1 said it shows `parentName`. The rule is
+   *stored fact versus inference*: a name written down at the time (`parentName` at birth, `histNames` while alive) is
+   history and may be shown; nothing is ever derived. `gone` = name only, no shape, no dates.
+4. **Patch count.** I claimed it could be derived from the nine aggregates. It cannot — connected components are not a
+   function of a count, a centroid and a spread. It is **stored** (8-connected, wrapped, saturating at 255). The proposal
+   already had this right; the audit response was the document that went wrong.
+5. **Coverage versus occupancy.** `share = cells / habCells` would have redefined the game's own `sp.share` without
+   saying so, making a tile at 0.001 cover identical to one at 1.0. Now both are stored: `cells` (occupied range) and
+   `shareBp` (coverage, `Σcover/habCells×10,000`).
+6. **Latitude.** Two formulas for one field. One now, and it shares its weight and denominator with the centroid:
+   `Σ(w·φ)/Σw`, `w = cover × cos φ`.
+7. **Exactly-once against a bounded archive.** "Entries equal removals" cannot hold once eviction exists. Split into the
+   event (one stamp, one entry, same event id) and four counters where `retained + evicted == recorded ≤ total`.
+8. **The guard.** `if (sp.died)` treats year 0 as alive. Now `if (sp.death !== undefined)`, with a year-0 death in the
+   test.
+9. **Protection.** Three positions across two documents. One rule: protection is a priority, not an immunity; the oldest
+   protected entry goes at the cap, counted in `droppedProtected`, and the lens says so.
+
+### Where each correction landed
+
+| # | Documents | Tests |
+| --- | --- | --- |
+| 1 | audit §4, proposal §5 | `t_hist_schema` (byte length, base64) |
+| 2 | audit §6, proposal §6 and §13.2 | `t_save_v3` |
+| 3 | audit §1, proposal §13.1 | `t_hist_evict` |
+| 4 | audit §4, proposal §3 | `t_hist_shape` case 4 |
+| 5 | audit §4, proposal §3 | `t_hist_schema` (cover-halving) |
+| 6 | audit §3 and §4, proposal §3 | `t_hist_shape` case 5 |
+| 7 | audit §8 and §1, proposal §13.1 | `t_hist_exactly_once`, `t_hist_counts` |
+| 8 | audit §8 | `t_hist_exactly_once` (year 0) |
+| 9 | audit §1, proposal §13.1 | `t_hist_evict` (d) |
+
+The full change log is `UI-001-P2-CORRECTIONS.md`. The documents were edited **in place** rather than corrected by
+overlay, because two documents that disagree is the failure being fixed.
+
+### What did not change
+
+`SAVE_VERSION` is still 2; no simulation, RNG, hash or rendering code is touched; the identity hash is not re-cut; and
+**answer 8 is still not answered** — the four unaccounted animal deaths are still unaccounted. C7 makes the invariant
+testable, which is not the same as making it true.
+
+### What is still a decision, not a correction
+
+1. `OCC = 0.001` for "occupied" — same order as the sim's own `1e-4`, not derived from it.
+2. 8-connected rather than 4-connected for `patches` — both defensible, counts differ.
+3. The compressed cost of the shape ring is **unmeasured**; the base64 figure is derived arithmetic.
+4. Animals carry `pop`/`share`, not `cover`, so the ten numbers describe plants and fungi only. Whether the lens should
+   show animal range at all is a hole in the proposal I have not filled.
+
+### Next
+
+Awaiting the director's review of the corrected proposal. Nothing is implemented, and answer 8's measurement is still
+the first thing to take if implementation is authorised.
+
 ## DEV-017 — the nine answers, and the one that is not answered
 
 - **Date:** 2026-11-29

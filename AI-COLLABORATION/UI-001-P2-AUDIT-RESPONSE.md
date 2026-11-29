@@ -55,9 +55,12 @@ Two consequences, both of which the answers below depend on:
   `sim.js:1850–1853`). An entry on any such chain is not evictable, so an ancestor of a living lineage always survives,
   however old. The protection is recomputed when an eviction is needed, not stored.
 - **Unprotected, oldest death first.** Ties broken by id, so the order is deterministic.
-- **A reference to an evicted entry renders as `gone`** and nothing else — no reconstructed name, no inferred parent, no
-  dashed line implying a relationship that is not recorded. This is what the prototype's ghost chips already do, and it
-  is the same treatment `Ledger.chain()` gives a cause whose entry has been trimmed (`ledger.js:chain`, `{missing: id}`).
+- **A reference to an evicted entry renders as `gone`**, and the rule is *stored fact versus inference*, not *present
+  versus absent*: a name written down at the time — the child's `parentName` at birth, or `histNames[id]` while the
+  lineage was alive — is historical data and may be shown; a name derived from another id, from a pattern, or by
+  inference may not, ever. So `gone` shows a name **and nothing else**: no shape, no dates, no parent link, plus which
+  of the two reasons applies (evicted, or never recorded). Nothing is joined by a dashed line that the data does not
+  contain. (`Ledger.chain()` already models the same thing for trimmed causes: `{missing: id}`.)
 - **Eviction is announced in the data**, not silent: `deadLines.dropped` counts it, and the lens says "N older lineages
   were dropped from the record" when it is non-zero.
 - **Names are the real growth problem.** `recordYear` writes `histNames['p'+id]` and friends every year and never trims
@@ -74,11 +77,14 @@ fails (c) — that is the point of the test.
 **Measured or proposed.** Measured: 79 name keys / 1,282 B; 145.6 B per chain entry → 9,315 B for 64; the ledger's own
 trimming behaviour. Proposed: protection, caps, `dropped`, name trimming.
 
-**Unresolved risk.** Protection can, in principle, protect everything: if 256 living lineages all descend from 256 dead
-ancestors, the chain ring never evicts and grows past its cap. Either the cap wins and the oldest protected ancestor is
-dropped (`gone`), or the cap is a soft limit. I recommend **cap wins, and `gone` is shown** — a bounded record that
-admits a gap is better than an unbounded one that cannot be saved — but this needs the director's decision, because it
-is the one case where the lens shows a gap it could have avoided.
+**Protection is a priority, not an immunity** (the rule proposal §13.1 already had, which the first draft of this
+answer contradicted): unprotected entries are evicted first; when none is left and the cap is still exceeded, the
+**oldest protected** entry goes, `droppedProtected` counts it, and the lens shows `gone` plus "M of the dropped were
+ancestors of living lineages". The decision is taken, not deferred: a bounded record that admits a gap is the design; an
+unbounded one cannot be saved.
+
+**Unresolved risk.** None left in the policy itself. What remains is a measurement: how often `droppedProtected` would
+be non-zero at the real caps in a long world. That is worth knowing before the numbers 256 and 64 are fixed.
 
 ## 2. Meaning and timing of the last recorded shape at extinction
 
@@ -123,8 +129,10 @@ independent extinctions. I would store the cause as one event with N members, an
 - **concentration** `R = √(cos² + sin²)` ∈ [0, 1] — how far the weighted mass sits from being spread evenly round the
   globe;
 - **circular spread** `σλ = √(−2 ln R)` radians, capped at π (a full turn), reported in degrees;
-- mean latitude is the arithmetic mean of φ (no wrap), reported in degrees; `latMin`/`latMax` are the unweighted extremes
-  of tiles with cover > 0, because "how far it reaches" is a question about extent, not mass.
+- mean latitude uses **the same weight and the same denominator as 4 and 5** — `lat = Σ(w·φ)/Σw` with `w = cover × cos φ`
+  — reported in degrees. It is not an arithmetic mean of φ; an unweighted mean would let one polar tile outweigh a
+  tropical range. `latMin`/`latMax` are the only unweighted numbers here, because "how far it reaches" is a question
+  about extent, not mass.
 
 Thresholds, and what the renderer is allowed to do:
 
@@ -174,24 +182,37 @@ storage decision that makes 40 rows affordable.
 
 | # | Field | Type | Unit / scale | Meaning |
 | --- | --- | --- | --- | --- |
-| 1 | `cells` | `Uint16` | tiles | tiles with `cover > 0` (max 10,368 at 144 × 72) |
-| 2 | `share` | `Uint16` | ×10,000 (0.01 %) | `cells / habCells`, so 10,000 = all of its habitat |
+| 1 | `cells` | `Uint16` | tiles | tiles with `cover ≥ OCC` (`OCC = 0.001`): the **occupied range** |
+| 2 | `shareBp` | `Uint16` | 1/10,000 of habitat | `Σcover / habCells × 10,000`: the **coverage** — what `sp.share` means |
 | 3 | `habCells` | `Uint16` | tiles | the denominator: land, sea, or all tiles |
-| 4 | `cos` | `Int16` | ×10,000 | cover-weighted mean of cos λ |
-| 5 | `sin` | `Int16` | ×10,000 | cover-weighted mean of sin λ |
-| 6 | `lat` | `Int16` | ×100 (0.01°) | cover-weighted mean latitude |
-| 7 | `latMin` | `Int16` | ×100 | southernmost tile with cover > 0 |
-| 8 | `latMax` | `Int16` | ×100 | northernmost tile with cover > 0 |
+| 4 | `cos` | `Int16` | ×10,000 | `Σ(w·cos λ)/Σw`, `w = cover × cos φ` |
+| 5 | `sin` | `Int16` | ×10,000 | `Σ(w·sin λ)/Σw`, same `w` |
+| 6 | `lat` | `Int16` | ×100 (0.01°) | `Σ(w·φ)/Σw`, same `w` and the same `Σw` as 4 and 5 |
+| 7 | `latMin` | `Int16` | ×100 | southernmost occupied tile — unweighted extreme |
+| 8 | `latMax` | `Int16` | ×100 | northernmost occupied tile — unweighted extreme |
 | 9 | `lonSpread` | `Uint16` | ×10 (0.1°) | circular spread, 0–3600, from `R` |
+| 10 | `patches` | `Uint8` | count | 8-connected, longitude-wrapped, 255 = "255 or more" |
 
-28 bytes per row (`4 + 8 + 2 + 2 + 2 + 2 + 2 + 2 + 2 + 2`). With today's caps — 14 plants, 10 fungi — the worst case is
-24 lineages × 40 rows × 28 B = **26,880 B** before compression.
+**19 bytes a row** (2 + 2 + 2 + 2 + 2 + 2 + 2 + 2 + 2 + 1). Twenty-four cover-bearing lineages (14 plants, 10 fungi) ×
+40 records × 19 B = **18,240 B raw**. The earlier version of this section said 28 B and 26,880 B: both were wrong — nine
+16-bit fields are 18 B, and the 12 B of year fields I had added belong to the ring row, not to each shape.
+
+Three separate costs, which must not be quoted as one:
+
+| Cost | Figure | How known |
+| --- | --- | --- |
+| raw typed arrays | **18,240 B** | arithmetic on the declared types |
+| in the save's JSON tree | **≈24,300 B** + ~24 array headers | base64 is 4/3 (`$ta`/`d`, `saves.js`); derived, not measured |
+| compressed in the file | **unmeasured** | the summary-ring precedent is +12 %, suggesting 21–24 KB — an estimate, not a figure |
 
 Semantics that the numbers depend on, stated so a test can disagree with them:
 
 - **`cells` counts tiles, not area.** A tile is a tile whatever its latitude; reporting it as area would need the cosine
   weight, and that is a rendering choice, not a stored fact.
-- **`share` is of the habitat, not the planet** (`habCells` makes this checkable rather than assumed).
+- **Coverage is not occupancy, and neither stands in for the other.** `cells` says *where*; `shareBp` says *how much*.
+  A lineage can hold its `cells` steady while `shareBp` falls — that is thinning, and it must render as thinning. The
+  previous draft defined `share = cells / habCells`, which would have made a tile with 0.001 cover indistinguishable
+  from one with 1.0 and redefined the game's own `sp.share` without saying so.
 - **Zero-cover lineages do not exist in a row.** A lineage present in the ring with no tiles would have `cells = 0`,
   which is indistinguishable from "not recorded"; so a row is only written for a lineage that was alive at that record,
   and absence means absent.
@@ -199,15 +220,17 @@ Semantics that the numbers depend on, stated so a test can disagree with them:
   for the same reason: a save writes `0` for `-0`, so a loaded world would otherwise hash differently (`sim.js:1714`).
 - **Saturation, not overflow**: `share` clamps to 10,000; `patches` (below) clamps to 255 and sets `patchesCapped`.
 
-`patches` is deliberately **not** in the nine: it is a derived count, and the seam shows why it is fragile — 8- versus
-4-connectivity across `((ki+di+W)%W)` changes the count for the same shape, and **26 of 35 lineages** straddle the seam.
-It is computed at render time from the same stored numbers only if the lens needs it; if it must be stored, it needs its
-connectivity rule written down beside it.
+`patches` **is stored**, and the earlier claim that it could be derived from the other nine was simply false: a cell
+count, a centroid, two bounds and one spread do not determine connected components, and two distributions with identical
+aggregates can have different counts. Its rule is written down because the rule changes the number — **8-connected**, on
+the map's own wrap `((ki+di+W)%W)`, saturating at 255 — and **26 of 35 lineages** straddle that seam, so the choice is
+not academic.
 
-**Falsifying test — `t_hist_schema`.** For a world run 100 years: every row's `cells` equals a fresh count from `cover`;
-`share × habCells / 10000` round-trips to `cells ± 1`; every value is within its type's range (no wrap); a serialised and
-reloaded row is byte-identical; a row for a dead lineage is never written. Type-range checks are the ones that catch the
-classic bug — `Uint16` silently wrapping at 65,536 would be invisible in a visual check.
+**Falsifying test — `t_hist_schema`.** For a world run 100 years: every row's `cells` equals a fresh count of tiles with
+`cover ≥ OCC`; `shareBp` equals `Σcover / habCells × 10000` independently recomputed; a cover-halving test keeps `cells`
+and halves `shareBp` (this is the one that fails if the two are conflated); every value is within its type's range (no
+wrap); the serialised length is 19 × rows exactly; a reloaded row is byte-identical; no row is written for a dead
+lineage. Type-range checks catch the classic bug — `Uint16` wrapping at 65,536 would be invisible in a visual check.
 
 **Measured or proposed.** Proposed: the fields, types and semantics. Measured: 33,306 non-zero cover cells (9.2 % of
 362,880) on the saved world, so `cells` is far below `Uint16`'s limit today; packed cover is 199,836 B, which is the
@@ -215,7 +238,8 @@ number the schema is trying to avoid re-saving every year.
 
 **Unresolved risk.** **The gzip gain is not measured.** Typed arrays of coordinates compress poorly, and the earlier
 summary ring measurement gives a warning: 50,400 B typed became only **+5,891 B gzipped** over the existing save — about
-12 %, not the 4× one might hope. If the shape ring behaves like that, 26,880 B may cost ~24,000 B in the file. That is
+12 %, not the 4× one might hope. If the shape ring behaves like that, 18,240 B raw — ≈24,300 B once base64 — may cost ~21–24 KB in
+the file. That is
 acceptable, but it should be measured before the recommendation quotes a saving.
 
 ## 5. Sampling alignment with births, deaths, and record years
@@ -255,10 +279,15 @@ mistake, the series silently doubles. The test must assert **one row per year id
 **Proposed behaviour.** `SAVE_VERSION` 3, with one migration step `MIGRATIONS[2]` (the existing loop requires each step
 to advance exactly one version, `saves.js:migrate`):
 
-- add `histShape = { v: 1, from: 0, rows: [] }` and `deadLines = { chain: [], shape: [], dropped: 0 }`;
-- `from` is the index of the first row whose shape is known. **For a migrated save it is `rows.length`**, meaning "no
-  shapes yet", and the lens prints "history begins at year Y" rather than drawing an empty band as if the world had no
-  life;
+- add `histShape = { v: 1, firstYear, firstGeo, cols }` — **the planet's own clock**, in both clocks it keeps. There is
+  no index anywhere: a year and an array position cannot be confused, and `firstYear = null` says "no shape yet";
+- add `deadLines = { chain: [], shape: [], dropped: 0, droppedProtected: 0, deathsTotal: 0, deathsRecorded: 0,
+  deathsRetained: 0, deathsEvicted: 0 }`;
+- **a name clash retired.** `Saves.open()` already returns `from` = the save version the world was upgraded from
+  (`saves.js:migrate` returns `{ g, from: v0 }`). That `from` stays as it is; the shape record uses `firstYear`/`firstGeo`
+  so the two can never be read as one thing;
+- the lens prints "history begins in year *firstYear* (geo *firstGeo*)" rather than drawing an empty band as if the world
+  had no life;
 - **nothing is invented**: an ancestry edge exists only where `parent` was saved; a shape exists only from the year of
   migration onward; no death is back-dated from the counters;
 - `checkGame` gains range and length validation for the new fields, in the same style as the existing lineage checks
@@ -271,7 +300,8 @@ pin hashes must be re-cut deliberately, never loosened.
 
 **Falsifying test — `t_save_v3`.** Three parts:
 
-1. a v2 fixture migrates with `from: 2`, plays 50 years, saves, reloads, and resumes with the same `fp` (D-004);
+1. a v2 fixture migrates with `opened.from === 2` (the **save version**, not a row) and `histShape.firstYear === P.year`,
+   plays 50 years, saves, reloads, and resumes with the same `fp` (D-004);
 2. a native v3 world and a migrated v2 world, from the same seed, produce the **same summary and the same `fp`** after
    50 years — this is the test that proves migration did not change the future;
 3. a hand-built ring with a value out of range is refused by `checkGame` with a readable reason.
@@ -324,9 +354,9 @@ its own storage.
 **Proposed behaviour.** Exactly-once is made structural, not promised:
 
 1. **One removal helper per kind** — `removeLineage(P, kind, id, cause)` — which is the only code that splices a lineage
-   out of `species`, `fungi` or `animals`. It (a) stamps `died`/`diedGeo` once and refuses to stamp twice
-   (`if (sp.died) return`), (b) captures the shape, (c) writes **one** ledger entry with a `cause` from a closed set,
-   (d) then splices.
+   out of `species`, `fungi` or `animals`. It (a) stamps `sp.death = { y, geo, event, recorded: true }` once and refuses
+   to stamp twice (`if (sp.death !== undefined) return` — **presence, not truthiness**: year 0 is a real year and `0` is
+   falsy), (b) captures the shape, (c) writes **one** ledger entry with a `cause` from a closed set, (d) then splices.
 2. **Every path in the table above routes through it** — starvation, `MAX_SPECIES`/`MAX_FUNGI` displacement, `designAt`,
    and `killLineageAt` (once per removed id, with one shared event id).
 3. **The entry names the cause precisely**: starvation, displaced by a newcomer, designed away, wiped out by the player.
@@ -337,9 +367,14 @@ its own storage.
 
 **Falsifying test — `t_hist_exactly_once`.** Two parts, and both are needed:
 
-1. **Runtime**: over a long run, every id in `deadLines` has exactly one `died` stamp and exactly one `extinct` entry;
-   no id has two; the number of `extinct` entries equals the number of removals; plants and fungi appear (today they
-   never would, and that alone fails this test on the current code).
+1. **At the event**: every removal stamps exactly one `death` with an **event id**, writes exactly one `extinct` entry
+   carrying that event id, and never writes a second for it — checked at the moment of the event, not by a total. Plants
+   and fungi must appear (today they never would, and that alone fails this test on the current code), and a death in
+   year 0 must be recorded (the case the falsy guard would have missed).
+2. **Over time**: four counters that reconcile at every checkpoint — `deathsTotal` (monotonic), `deathsRecorded`
+   (≤ total; the gap is the defect), `deathsRetained` (≤ recorded), `deathsEvicted`, with
+   `retained + evicted == recorded`. Eviction is normal and expected; **the test does not require the archive to keep every
+   event**, which is where the previous version of this test contradicted answer 1.
 2. **Source**: a static check that the set of `.splice(` call sites on `species|fungi|animals` in `sim.js` equals the
    helper's, so a future path cannot bypass it. This is a lint-style test, and it must be described as such — it proves
    the *code shape*, not the behaviour.
@@ -445,3 +480,8 @@ requirement is the specific thing to check when it is built.
 **The one I would not call answered** is 8: the invariant is specified and testable, but the existing code fails it for
 22 of 33 deaths, and I have not yet accounted for the other four. That is a measurement to take before implementation,
 not a design to defend.
+
+**Revised after `AUD-018`.** Nine corrections (storage arithmetic, the `from` name clash, ancestry names, patch count,
+coverage versus occupancy, latitude, exactly-once against a bounded archive, the death guard, eviction protection) are
+recorded in `UI-001-P2-CORRECTIONS.md` and applied to this document and the proposal. **No status changed:** correcting a
+sentence is not evidence, and nothing here is `Fixed` or `Verified` because of it.

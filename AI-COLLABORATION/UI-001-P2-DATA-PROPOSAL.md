@@ -103,17 +103,22 @@ ghost; **15** parentless roots. That is the record the prototype drew, and it is
 One row a lineage a record, nine numbers. The director's sketch was area, centroid, bounding box and patch count; **the
 bounding box does not survive contact with the map**, so this is the corrected set:
 
-| # | Number | Range | Answers |
-| --- | --- | --- | --- |
-| 1 | `cells` | 0…10,368 | did its range grow or shrink |
-| 2 | `share` | 0…1 | the same, in the units the game already speaks (redundant with 1, but free and comparable across kinds) |
-| 3 | `cx` = mean cos(longitude) | −1…1 | where its centre of distribution is, without a seam |
-| 4 | `sx` = mean sin(longitude) | −1…1 | as above; the pair gives the centroid longitude **and** a concentration `R = hypot(cx, sx)` |
-| 5 | `cy` = mean latitude | cell index | centroid latitude; latitude does not wrap, so this is plain |
-| 6 | `latMin` | cell index | how far poleward it reaches |
-| 7 | `latMax` | cell index | as above |
-| 8 | `lonSpread` | 0…72 cells | the largest angular distance from the centroid: how wide it is, without a box that spans the seam |
-| 9 | `patches` | 0…n | fragmentation, **counted with the map's wrap** (4-connected) |
+| # | Number | Stored as | Range | Answers |
+| --- | --- | --- | --- | --- |
+| 1 | `cells` | `Uint16` | 0…10,368 | the **occupied range**: tiles with `cover ≥ 0.001` |
+| 2 | `shareBp` | `Uint16` | 0…10,000 | the **coverage**: `Σcover / habCells × 10,000` — what `sp.share` already means |
+| — | `habCells` | `Uint16` | 0…10,368 | the denominator, stored so 2 is checkable |
+| 3 | `cx` = `Σ(w·cos λ)/Σw` | `Int16` ×10,000 | −1…1 | where its centre of distribution is, without a seam |
+| 4 | `sx` = `Σ(w·sin λ)/Σw` | `Int16` ×10,000 | −1…1 | as above; the pair gives the centroid longitude **and** a concentration `R = √(cx²+sx²)` |
+| 5 | `cy` = `Σ(w·φ)/Σw` | `Int16` ×100 | ±90° | centroid latitude in degrees; `w = cover × cos φ`, the same weight as 3 and 4 |
+| 6 | `latMin` | `Int16` ×100 | ±90° | how far poleward it reaches — the unweighted extreme |
+| 7 | `latMax` | `Int16` ×100 | ±90° | as above |
+| 8 | `lonSpread` | `Uint16` ×10 | 0…360° | the circular spread `√(−2 ln R)`: how wide it is, without a box that spans the seam |
+| 9 | `patches` | `Uint8` | 0…255 | fragmentation, **stored**, 8-connected on the map's wrap; 255 means "255 or more" |
+
+**Nine numbers plus the denominator: 19 bytes a row**, and one of the nine (`patches`) is stored rather than derived —
+aggregates cannot reconstruct connected components, so a derived count would have been a fiction. Coverage (2) and
+occupancy (1) are kept apart on purpose: a lineage can hold its tiles while thinning, and the lens must show that.
 
 **Why the correction.** The simulation wraps longitude — spread code steps `((ki + di + W) % W)`. Measured on this
 world: **27 of 35 lineages have range on an edge column, and 26 have range on both edges at once** (Krill on 28 rows,
@@ -159,7 +164,8 @@ All measured on this world (§14), 144 × 72 = 10,368 cells, 35 lineages, 40 rec
 
 | Level | What is stored | Bytes a lineage a record | All lineages, 40 records | Against the 1.47 MB gzipped save |
 | --- | --- | --- | --- | --- |
-| **L1** compact summary (this proposal) | 9 numbers, `Float32Array` | 36 | **50,400 B** | 3.4% in RAM; **+0.4% compressed (measured)** |
+| **L1** compact summary, measured form | 9 numbers, `Float32Array` | 36 | **50,400 B** | 3.4% in RAM; **+0.4% compressed (measured)** |
+| **L1′** the packed form (audit response §4) | 10 numbers, `Int16`/`Uint8` | 19 | **18,240 B** | 1.2% raw; JSON ≈24,300 B (base64, 4/3); **compressed unmeasured** |
 | L1 as JSON objects instead | the same, as `[id, …]` arrays | ≈ 36.8 (measured) | 51,450 B | 3.5% in RAM; compressed not measured |
 | **L1.5** coarse mask, 48 × 24 | 1 byte a cell, then packed | 1,152 | 1,612,800 B (1.61 MB) | +110% |
 | **L2** full mask, 144 × 72, unpacked | 1 byte a cell | 10,368 | **14,515,200 B (14.52 MB)** | 10× the save |
@@ -185,15 +191,18 @@ history scrubber) would multiply every mask row by six.
   numbered higher than the code understands, and refuses one with no version at all — both already tested
   (`tests/t_saves_model.js`, `tests/v_saves.js`).
 - **Recommendation: version 3, one step.** For each planet it adds
-  `histShape = { v: 1, from: <the planet's current year>, rows: [] }` and `deadLines = { cap: 64, rows: [] }`.
+  `histShape = { v: 1, firstYear: <the planet's current year>, firstGeo: <geoYears then>, cols: [] }` and
+  `deadLines = { chain: [], shape: [], dropped: 0, droppedProtected: 0, deathsTotal: 0, deathsRecorded: 0,
+  deathsRetained: 0, deathsEvicted: 0 }`. The name `from` is retired for the shape record: `Saves.open()` already uses it
+  for the save version upgraded from, and one word for two units is how the previous draft contradicted itself.
   Nothing is backfilled, because nothing can be.
-- **Why a bump and not an optional field.** `from` is the whole point: it is the year the record begins, and it is what
+- **Why a bump and not an optional field.** `firstYear` is the whole point: it is the year the record begins, and it is what
   lets the lens print "recorded from year 443" instead of drawing an empty chart that implies *nothing happened*. A
   version number states that the code that wrote the save knew about the field; an absent optional field cannot
   distinguish "old save" from "new save in which nothing has been recorded yet". `seaReadM` was added inside the 1 → 2
   step and is the precedent for a default-valued field.
-- **Old saves keep working**: opening a v2 world runs the step, stamps `from` with the world's year, and leaves the ring
-  empty. No existing field changes shape, so `checkGame` needs no change to accept them — it validates named fields and
+- **Old saves keep working**: opening a v2 world runs the step, stamps `firstYear`/`firstGeo` with the world's own clock,
+  and leaves the ring empty. No existing field changes shape, so `checkGame` needs no change to accept them — it validates named fields and
   the finiteness of every typed array, which already covers a new one. I would still add explicit checks for the new
   fields (row count ≤ 40, every value finite, `patches ≥ 0`, ids present in the record's own key set) so a corrupt ring
   is rejected at load rather than drawn.
@@ -362,7 +371,7 @@ The archive is doing two jobs with two different lifetimes, so it is stored as t
 | Part | Fields | Size an entry | Cap |
 | --- | --- | --- | --- |
 | **chain** | id, kind, name, parent, parentName, born, died | ≈ 60 B | **256** |
-| **shape** | the nine numbers, plus colour | ≈ 40 B | **64** |
+| **shape** | the ten numbers (19 B), plus id and colour | ≈ 24 B | **64** |
 
 **Eviction rule, in order, fully deterministic:**
 
@@ -383,7 +392,7 @@ states, not two**:
 | --- | --- | --- |
 | `held` | the chain entry exists and has a shape | the name, the dates, and its last range drawn |
 | `chain only` | the chain entry exists, the shape does not | the name and the dates, and "its last range was not kept" |
-| `gone` | no chain entry | the name from the child's `parentName`, and either "its record was evicted" or "never recorded" — decided by `dropped` and `from`, **never inferred from absence alone** |
+| `gone` | no chain entry | the name only — from the child's saved `parentName`, or from `histNames` — plus either "its record was evicted" or "never recorded", decided by `dropped` and `firstYear`, **never by absence alone**. No shape, no dates, no parent link. A stored name is history; a derived one is not, and none is ever derived |
 
 **Bound.** Living lineages ≤ 36 (§1), so the protected set is at most 36 × the chain depth, and the whole archive is
 capped at 256 chains and 64 shapes. Its size does not depend on how long the world runs — which is the property the
@@ -391,18 +400,20 @@ capped at 256 chains and 64 shapes. Its size does not depend on how long the wor
 
 ### 13.2 The migration guarantee
 
-**Version 3 adds no row and names no year.** The step sets `from` = the planet's own year, `rows` = `[]`, `shapes` =
-`[]`, `dropped` = 0, `v` = 1, and touches nothing else.
+**Version 3 adds no row and names no year.** The step sets `firstYear` and `firstGeo` to the planet's own clock, `cols` =
+`[]`, `shape` = `[]`, every counter = 0, `v` = 1, and touches nothing else.
 
-- **No pre-upgrade year can ever acquire a record.** The first row written is the first year after `from`; there is no
-  code path that writes a row for an earlier `y`, and a test asserts it.
+- **No pre-upgrade year can ever acquire a record.** The first row written is the first year after `firstYear`; there is
+  no code path that writes a row for an earlier `y`, and a test asserts it.
 - **The lens states it permanently**: "record begins in year 443 — this world was upgraded", not in a tooltip.
 - **The upgrade changes no world state.** Stripping the new fields must reproduce the pre-upgrade `Saves.hash` exactly;
   that is a test, and it is the same shape as the existing round-trip check.
 - **No silent downgrade**: a v3 save opened by v2 code is refused by the existing version check, so the fields cannot be
   dropped by an older build and then re-added as if they had always been there.
-- **One writer.** A single `beginRecord(P)` called only from the migration step may set `from`; nothing else may.
-- **Tested on every fixture**, `v89` included: `from === planet.year`, all arrays empty, and the stripped hash unchanged.
+- **One writer.** A single `beginRecord(P)` called only from the migration step may set `firstYear`/`firstGeo`; nothing
+  else may.
+- **Tested on every fixture**, `v89` included: `firstYear === planet.year`, `firstGeo === planet.geoYears`, all arrays
+  empty, and the stripped hash unchanged.
 
 ### 13.3 Honest gaps in the time series
 
