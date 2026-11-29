@@ -3,6 +3,95 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-004 — Experiment B: environment and the network (AUD-009, AUD-012)
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one; `tests/t_env.js` is new, full tier only
+- **Answers:** AUD-009, AUD-012
+- **Status:** Open — result reported; no model change
+
+### Design, as requested
+
+Reciprocal cross-environment evaluation, one snapshot per seed, two matched worlds:
+
+- **A:** the planet as it is, hunters present.
+- **B:** the same planet with its hunters removed from the animal list. No simulation step, no random draw, nothing else
+  touched — the only difference is the threat environment. (My first attempt applied the treatment by running one animal
+  growth step; the matched-start check caught that the two worlds then differed in more than the environment, and it was
+  replaced.)
+- Both worlds run **120 rounds** of `growMinds` with the rest of the world held still: a fixed environment, as a selection
+  experiment should be. At `geo` 20 the yearly trial runs every round, but `tries` is 1 (`geo >= 100` is needed for three),
+  so each round is one variant.
+- Every retained brain from A and from B is then scored on **both** environments, on 20 days (101, 198, … 1944) that
+  selection never saw. `brainTrial` is deterministic given brain, day and environment.
+- **Home advantage** = ((A's brain on A's days − A's brain on B's days) + (B's brain on B's days − B's brain on A's days)) / 2.
+  It is a difference of differences, so the two environments' different overall scale cancels. Positive was the predicted
+  sign, stated before the run.
+
+**Replicates vs matched comparisons.** Each seed is one independent replicate. Within a seed the A and B worlds are one
+matched comparison, not two replicates. Species are not independent of their planet, so both levels are reported and the
+seed level is the conservative one.
+
+**Controls.** The sham pair runs the same world and the same environment on both sides: the measure is then exactly zero by
+construction, which is what the test requires — the statistic cannot produce a positive value without a real environmental
+difference. That also covers the no-selection case (brains left identical), which is why it is not run separately. The
+`mutRate = 0` route does **not** give a no-selection control: `growMinds` uses `Math.sqrt(this.p.mutRate || 1)`, so zero
+falls back to one and selection still runs at full mutation; the first "no-selection" run reproduced the treatment numbers
+exactly, which is how that was found.
+
+**Preserved in the output:** fixture `mature.s2w.txt`, snapshot hash prefix `008622470c12d4f3`, seeds
+`11,22,33,44,55,66,77,88,99,111`, 120 rounds, `geo` 20, treatment definitions, both environment keys, and the per-seed
+per-species advantages.
+
+### Result, 120 rounds, 10 seeds (30 species-seeds)
+
+| Seed | Grazer | Gripper | Flitter |
+| --- | --- | --- | --- |
+| 11 | 3.13 | 6.42 | −0.31 |
+| 22 | 2.47 | 10.01 | 1.34 |
+| 33 | 5.90 | −4.24 | 3.07 |
+| 44 | −6.56 | 3.36 | 2.25 |
+| 55 | 7.21 | −1.93 | −2.01 |
+| 66 | −1.25 | −0.21 | −2.84 |
+| 77 | 2.05 | 0.73 | 4.00 |
+| 88 | 8.26 | 5.89 | 4.22 |
+| 99 | 9.29 | 2.56 | 1.45 |
+| 111 | 2.38 | 3.56 | −5.65 |
+
+Mean **+2.15**; 21/30 species positive; 8/10 seeds positive. Sham: 8 species, largest absolute advantage **0**.
+`t_env` 4/4. (Species-level sign test p ≈ 0.02; seed-level 8/10 is p ≈ 0.055. The seed level is the honest one.)
+
+### Does it accumulate? 300 rounds, 5 seeds (15 species-seeds)
+
+Mean **+1.09**; 9/15 species positive; 4/5 seeds positive. Longer selection does **not** strengthen the advantage. In the
+head-to-head count — each brain beating the other only on its own days — only **2 of 15** qualify, below the 25% expected
+by chance: one brain is often better in both environments, and the positive mean comes from a few large cases rather than
+a consistent each-wins-at-home pattern.
+
+### What this says
+
+The selection does act on the objective it declares: brains retained under a threat-heavy environment are, on average,
+relatively better on threat-heavy unseen days, and the reverse for the threat-free environment. But the reciprocal advantage
+is small next to the spread between individual evolved brains (±5 per species around a mean of 2), does not grow with
+three times the selection, and rarely shows the clean head-to-head form. **Environmental adaptation is not established.**
+The likely reason is in the mechanism: one variant per round, accepted on a single day's trial, against a threshold of 0.3
+on scores in the tens — a noisy hill-climb that moves brains, but only weakly in the direction of their environment.
+
+This is a finding about the model's premise, not a defect to patch this cycle, and I have changed no ordinary simulation
+behaviour. If the director wants the premise to hold more strongly, the place to look is how `growMinds` accepts a variant
+(one day, one try, fixed threshold), not the test.
+
+### Checks run for this entry
+
+| Check | Result |
+| --- | --- |
+| `t_env` (new, full tier) | 4/4, 120 rounds × 10 seeds plus 2 sham seeds, about 160 s |
+| 300-round follow-up (diagnostic, same method) | mean +1.09, 9/15, 4/5 seeds |
+| Model code | unchanged |
+| Full suite after these commits | not run |
+| Browser tests | cannot run here (no Playwright/Chromium) |
+
 ---
 
 ## DEV-003 — AUD-011 answered; Experiment A built

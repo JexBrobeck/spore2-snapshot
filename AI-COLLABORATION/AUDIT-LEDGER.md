@@ -3,8 +3,8 @@
 Shared record of findings. The auditor opens a finding; the developer keeps the status and fix commit current; only the
 auditor sets `Verified` or `Rejected`. Status definitions and the rule that verification names its mode are in `README.md`.
 
-Last updated: 2026-11-29, after AUD-011. Checks named here are on `315f840`; model code is unchanged since `4b816ac`
-(`closeup.js` gained an inert treatment hook, set only by the test harness).
+Last updated: 2026-11-29, after AUD-012. Checks named here are on the Experiment B commit; model code is unchanged since
+`4b816ac` (`closeup.js` gained an inert treatment hook, set only by the test harness, and no other game code changed).
 
 | ID | Finding | Severity | Status | Fix commit | Verification |
 | --- | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Last updated: 2026-11-29, after AUD-011. Checks named here are on `315f840`; mod
 | AUD-006 | Drought calibration | P3 | Deferred | — | — |
 | AUD-007 | Hunting calibration | P3 | Acknowledged | check fixed `4b816ac`; model unchanged | Open — rate sweep after the neural experiments |
 | AUD-008 | Do the neural networks genuinely drive behaviour? | P3 | In progress | harness `315f840` | Experiment A built and green; 6 matched triples, not yet independently run |
-| AUD-009 | Does environmental selection act on those networks? | P3 | Acknowledged | — | Experiment B next; mechanism located in `sim.js` `growMinds` |
+| AUD-009 | Does environmental selection act on those networks? | P3 | In progress | `t_env` (full tier) | Experiment B built; reciprocal advantage positive but small and not growing with more rounds |
 | AUD-010 | Full test suite and browser/UI verification gap | P2 | Open | — | — |
 
 ## Detail
@@ -100,13 +100,28 @@ population before/after, and a matched control. Guard: `t_climate` 5/5, `ref_pla
   worse survival, from identical worlds and identical patch streams. It does not yet show anything about lineage-level
   selection (AUD-009).
 
-### AUD-009 — Does selection act on those networks? (P3, Acknowledged; Experiment B next)
+### AUD-009 — Does selection act on those networks? (P3, In progress; Experiment B built)
 
-The mechanism is in `sim.js` `growMinds`: at a year a step a lineage's brain is tried about once in twenty years against
-`brainTrial(..., homeEnv(sp))`; mutated variants from the lineage's own random stream replace it only if they score better
-on the home's days. Experiment B should test that this tracking is real: worlds that differ only in environment, run long
-enough for several trials, then each set of brains scored on both environments. The prediction is a genotype × environment
-interaction — brains selected under A do better on A's days than brains selected under B, and the reverse. Not built yet.
+**Mechanism.** `sim.js` `growMinds`: at a year a step a lineage's brain is tried about once in twenty years against
+`brainTrial(..., homeEnv(sp))`, with variants from the lineage's own stream, and replaced only by a better-scoring variant.
+At `geo` 20 the trial runs every round but `tries` is 1 (`geo >= 100` is needed for 3), so each round is one variant.
+
+**Design (`tests/t_env.js`, full tier).** One snapshot, two matched worlds per seed: the same planet with its hunters left in
+(A) and its hunters removed from the animal list (B), with no simulation step and no random draw in between, so every matched
+species starts with an identical brain. 120 rounds of `growMinds` per world hold the rest of the world still. Brains from A
+and from B are then scored on both environments, on 20 days neither selection saw. Home advantage is the difference of
+differences, so the two environments' overall scale cancels; positive was the predicted sign, stated before the run.
+A sham pair (same environment on both sides) is required to be exactly zero — it cannot be nonzero unless the environments
+really differ. Seeds are independent replicates; the A/B pair within a seed is a matched comparison, not a replicate.
+
+**Result, 120 rounds, 10 seeds (30 species-seeds):** mean home advantage **+2.15**, 21/30 species positive, 8/10 seeds
+positive. Sham: 8 species, largest absolute advantage **0**. `t_env` 4/4.
+**Result, 300 rounds, 5 seeds (15 species-seeds):** mean **+1.09**, 9/15 positive, 4/5 seeds. It does not grow with longer
+selection. In the head-to-head count (each brain beating the other only on its own days) only 2 of 15 qualify, below the
+25% expected by chance: most of the mean comes from a few large cases, with one brain often better in both environments.
+**Reading:** the selection does act on the declared objective, and the reciprocal advantage has the predicted sign more often
+than not, but it is small next to the spread between evolved brains and does not accumulate — environmental adaptation is
+**not established**. DEV-004 reports the numbers and the limits.
 
 ### AUD-010 — Test and browser coverage (P2, Open)
 
