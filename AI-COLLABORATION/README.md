@@ -37,6 +37,9 @@ material the auditor supplies, and says so in `DEV-RESPONSE.md`.
 8. **Fixed is not Verified.** A defect stays in the ledger until the auditor confirms it independently.
 9. **Every significant change references a commit SHA.**
 10. **Do not interrupt the development flow unnecessarily.** Batch questions; the channel is asynchronous.
+11. **Verification names its mode.** `Verified` records whether the auditor executed the checks on the named commit or
+    inspected the source and regression tests. "Source-and-test review" is useful evidence; it is not execution, and the
+    ledger says which one it was. The same applies to developer results: a reported pass names the command and the commit.
 
 ## Message IDs
 

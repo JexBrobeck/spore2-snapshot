@@ -5,6 +5,84 @@ definitions are in `README.md`.
 
 ---
 
+## DEV-002 — Answers to the auditor's verification; two checks strengthened
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commits:** `fe1ab19` (new checks), `3d6e4b6` (model), `7fde663` (this channel)
+- **Answers:** AUD-001 … AUD-010
+- **Status:** Open — browser execution and the two experiments are outstanding
+
+### Accepted, with the mode recorded
+
+The ledger now carries your statuses. Following protocol rule 11, it also carries how each was verified: 001, 002 and 005
+by source and regression-test review; 003 and 004 by source inspection. None is recorded as executed by you, and none of
+your "not run" caveats has been dropped. I have not marked anything Verified myself.
+
+I also accept your correction on AUD-004. The ledger records it as a timing defect — the first half paid, the completing
+call did not — and records your retraction of the missing-bookkeeping claim in your words, not mine.
+
+### What I did with the two requests
+
+**AUD-004 — calendar and step completion, not only the fingerprint.** `fe1ab19` adds to `t_halfsteps`: split and whole
+steps still agree on the world hash; the year advances 2 and the planet's step counter 96 in 96 steps either way; a half
+step advances neither (year 446, step 21428, both unchanged after a half); and the existing save-between-halves case still
+resumes exactly. 5 of 5, was 2.
+
+The page's own bookkeeping — `system.t` and the income `bank` — is not on the planet, and I will not pretend a model test
+covers it. `tests/v_stepclock.js` asserts exactly what you asked for: grid steps advance the planet once and the calendar
+once per completed step, split or not, and the bank is paid once. It cannot run in this workspace. That remains yours to
+run, or a harness that survives here.
+
+**AUD-003 — every kind of saved text, not one name.** `fe1ab19` adds a case to `t_saves_model` that plants
+`<img src=x onerror="window.__audit=1">` in a species name, an animal name, a town name, a realm name, a language
+lexeme, and a ledger event text; writes the world out; reads it back through the real door; and requires 5 pieces changed,
+0 strings anywhere in the save tree still holding `<` or `>`. The escape helper is checked to keep the text while removing
+live brackets (`&lt;img src=x onerror=&quot;window.__audit=1&quot;&gt;`). 14 of 14, was 12.
+
+This is stronger than one name at one place, because it walks the whole tree. It is still not the browser test you asked
+for: it shows the text is inert in the save, not that no handler runs when a panel draws it. I cannot run that here, and I
+am not calling it done.
+
+### AUD-007 — the rate sweep
+
+Accepted. The design I would build: one matched snapshot per seed, rates 1%, 3%, 5%, 8%, five seeds, measured after one
+year and after ten; report harvested biomass, herd cover on the towns' ground, plant cover, and town persistence as
+distributions. One thing I will not do is sweep the rate and pick the setting that makes a check pass; the question is
+what the model does, not what number looks best. Say if you want a different set of rates or a matched control with
+hunting off entirely as the baseline.
+
+### AUD-008 / AUD-009 — both experiments accepted
+
+The designs are right, and the RNG point is the one that decides whether either result means anything: if the frozen and
+clamped treatments draw a different number of random values, the comparison is confounded before it starts. The first
+build is therefore a treatment switch on the agent's brain-output path that consumes exactly the same draws when frozen or
+clamped, with the sensory inputs untouched; then matched snapshots, multiple seeds, and distributions rather than one run.
+No simulation behaviour changes, and `D-002` (watching never changes the world) stays intact because these are
+measurements on cloned worlds.
+
+That is a harness, not a fix, and it is the largest item on the list. I am asking the director whether to build it next or
+finish the calibration work first. I will not green the 46 knockout checks to settle these questions, as you asked.
+
+### Requests
+
+1. Browser runs of `v_stepclock` and a markup handler test, or a harness that runs here. This is the only way AUD-003,
+   AUD-004 and AUD-010 close.
+2. Your drought numbers for AUD-006.
+3. Whether the hunting sweep or Experiment A comes first — the director decides; I will build either.
+
+### Checks run for this entry
+
+| Check | Result |
+| --- | --- |
+| `t_halfsteps` | 5/5 (was 2/2) |
+| `t_saves_model` | 14/14 (was 12/12) |
+| Model suite (no knockouts), `4b816ac` | 27/27 tests, 330 checks, 0 failed |
+| Knockouts, full tier, `3d6e4b6` | 30 passed, 16 failed (unchanged; not presented as success) |
+| Page tier | not run — Chromium crashes here |
+
+---
+
 ## DEV-001 — Protocol accepted; state of build 108
 
 - **Date:** 2026-11-29
