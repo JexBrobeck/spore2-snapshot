@@ -34,7 +34,7 @@ const run = (p, y) => { p.runYears(y); return p; };
 // Each: id, name, kind, years (for the record), make(seed, cache) → measured object; checks(m, base) → [[check, expected, ok(m) → bool, measured(m) → string]]
 const f1 = x => (Math.round(x * 10) / 10).toFixed(1), pct = x => (100 * x).toFixed(1) + '%';
 const CASES = [
-  { id: 'R1', name: 'Earth-like', kind: 'physical', years: 50, quick: true, make: (s, c) => c.base50(s),
+  { id: 'R1', name: 'Earth-like', kind: 'physical', years: 120, quick: true, make: (s, c) => Object.assign({}, c.base50(s), { long: c.long120(s) }),
     checks: m => [
       ['global mean temperature', '12 to 16 °C', m.T >= 12 && m.T <= 16, f1(m.T) + ' °C'],
       ['ice and lasting snow', '6% to 16%', m.ice >= 0.06 && m.ice <= 0.16, pct(m.ice)],
@@ -51,14 +51,13 @@ const CASES = [
       ['seasonal swing at 40–60°', '8 to 30 °C (oceans damp it, land widens it)', m.swingMid >= 8 && m.swingMid <= 30, f1(m.swingMid) + ' °C'],
       m.polarLand >= 0.2 ? ['ocean surface temperature, land at the poles', '13 to 22.5 °C (Earth about 17; with land at the poles the sea lies mostly at warmer latitudes, as seed 42\'s does)', m.oceanT >= 13 && m.oceanT <= 22.5, f1(m.oceanT) + ' °C']
         : ['ocean surface temperature', '13 to 21 °C (Earth about 17)', m.oceanT >= 13 && m.oceanT <= 21, f1(m.oceanT) + ' °C'],
-      ['sea level steady once settled (years 20 to 50)', 'within 8 m (the sea moves in steps of 4 m or more), ocean share within 1 point', Math.abs(m.sea - m.sea20) <= 8 && Math.abs(m.ocean - m.ocean20) <= 0.01, `${f1(m.sea - m.sea20)} m, ${f1(100 * (m.ocean - m.ocean20))} points (first 20 years, while plants spread: ${f1(m.sea20 - m.sea0)} m)`]
-      /* written reason: a new world starts lifeless; plants colonise the land over the first twenty years and darken it, and the ice they melt gives the sea
-         its new level. The plan's check (50 years from year 1) would measure that one-off spin-up, not a drift, so steadiness is judged after it, from year 20.
-         Build 108 measured when this world does settle (tests/cal/r1sea.js): seed 7's sea moves 4 m by year 20 and 8 m more by year 50 — its land ice falls
-         0.48 points of the planet in those years — and stands still from year 89, at 13 m. The ice is still answering the plants' warming, which runs to about
-         year 80 (14.6 °C at year 20, 15.6 °C at year 80), so the 8 m is real, slow retreat rather than a sea that will not settle; seed 7 spends the whole
-         allowance and sits at the limit. The 4 m steps of builds before 108 reported the same ice as one 4 m jump, not as a smaller drift. A stricter test
-         would judge years 90–120, where the sea is truly still; this one keeps its window and its range. */
+      ['sea level still once the world has settled (years 90 to 120)', 'within 2 m over 30 years, ocean share within half a point', Math.abs(m.long.sea120 - m.long.sea90) <= 2 && Math.abs(m.long.o120 - m.long.o90) <= 0.005, `${f1(m.long.sea120 - m.long.sea90)} m, standing at ${f1(m.long.sea120)} m, ocean ${f1(100 * (m.long.o120 - m.long.o90))} points (the old years 20 to 50 window read ${f1(m.sea - m.sea20)} m, ocean ${f1(100 * (m.ocean - m.ocean20))} points; the first 20 years, while plants spread: ${f1(m.sea20 - m.sea0)} m)`]
+      /* written reason (build 108): a new world starts lifeless; plants colonise the land in its first twenty years, and the ice they melt gives the sea its
+         new level. The spin-up does not end with the colonising: the ice is still answering the plants' warming until about year 80 (14.6 °C at year 20, 15.6 °C
+         at year 80), and seed 7's sea stands still only from about year 90, at 12 m. So steadiness is judged in years 90 to 120, where the level is truly still,
+         and not in years 20 to 50, where it was earlier measured against an 8 m allowance that seed 7 spent whole (3 m by year 20, 8 m more by year 50, as its
+         land ice fell 0.48 points of the planet). The old window's numbers are still printed in the measurement, so the record of that change is kept. A still sea is
+         a stronger claim than a slow one: 2 m in 30 years, and no more than half a point of ocean. */
     ] },
   { id: 'R2', name: 'Earth rain belts', kind: 'physical', years: 50, make: (s, c) => c.base50(s),
     /* written reason: the plan put the second rain maximum at 50–60°. Earth's zonal-mean storm-track maximum lies near 40–50° (about 40–45° N and 50° S,
@@ -165,6 +164,8 @@ function runSeed(seed) {
     cached: (k, s, f) => (memo[k + ':' + s] = memo[k + ':' + s] || f()),
     base50raw: s => cache.cached('raw50', s, () => { const p = make(s), o0 = oceanShare(p), sea0 = p.seaLevelM || 0; run(p, 20); p._o20 = oceanShare(p); p._sea20 = p.seaLevelM || 0; run(p, 30); p._o0 = o0; p._sea0 = sea0; return p; }),
     base50: s => cache.cached('base50', s, () => { const p = cache.base50raw(s); return Object.assign(climate(p), { ocean0: p._o0, sea0: p._sea0, ocean20: p._o20, sea20: p._sea20, landLife: landLife(p), seaLife: seaLife(p), poleMax: zonal(p, p.Tmax, 80, 90) }); }),
+    /* build 108: the long run behind R1's steady-sea check, sampling the sea where it has settled (years 90 to 120) */
+    long120: s => cache.cached('long120', s, () => { const p = make(s), sea0 = p.seaLevelM || 0, o0 = oceanShare(p); run(p, 89); const sea90 = p.seaLevelM || 0, o90 = oceanShare(p); run(p, 30); return { sea0, o0, sea90, o90, sea120: p.seaLevelM || 0, o120: oceanShare(p) }; }),
     base: (s, y) => y === 50 ? cache.base50(s) : cache.cached('base' + y, s, () => climate(run(make(s), y)))
   };
   const out = {};
