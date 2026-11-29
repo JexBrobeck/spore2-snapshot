@@ -793,10 +793,13 @@
       }
       const RR = realmOf(X) || found(P, X, sx, 'war'),
         old = realmOf(Y);
+      /* build 108: note the taking while the town still stands on its own side. It used to be noted after the town had been moved into
+         the taker's realm, so both sides were the same and warNote returned at once: a war never counted a town its hosts took, could not
+         be won by taking them, and a town taken from no realm began no war at all. */
+      warNote(P, X, Y, sx, sy, 0, 0, true);
       Y.realm = RR.id;
       Y.cohes = 0.5;
       P.conquests = (P.conquests || 0) + 1;
-      warNote(P, X, Y, sx, sy, 0, 0, true);
       ev(P, Y, `Taken by the ${sx.name}, ${why}: now part of the ${realmTitle(RR, P)}`);
       rev(P, RR, `Took ${Y.name} of the ${sy.name}`);
       if (old && old !== RR) {
@@ -1414,11 +1417,11 @@
               let RR = R;
               if (!RR) RR = found(P, X, sx, 'war');
               const old = realmOf(Y);
+              warNote(P, X, Y, sx, sy, 0, 0, true); /* build 108: as in conquer(): while Y is still on its own side */
               Y.realm = RR.id;
               Y.cohes = 0.5;
               conquests++;
               P.conquests = (P.conquests || 0) + 1;
-              warNote(P, X, Y, sx, sy, 0, 0, true);
               {
                 const Lg = ledger();
                 const cid = Lg.add(P, 'conquest', {
