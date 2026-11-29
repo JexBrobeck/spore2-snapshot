@@ -54,8 +54,8 @@ const CASES = [
       ['sea level still once the world has settled (years 90 to 120)', 'within 2 m over 30 years, ocean share within half a point', Math.abs(m.long.sea120 - m.long.sea90) <= 2 && Math.abs(m.long.o120 - m.long.o90) <= 0.005, `${f1(m.long.sea120 - m.long.sea90)} m, standing at ${f1(m.long.sea120)} m, ocean ${f1(100 * (m.long.o120 - m.long.o90))} points (the old years 20 to 50 window read ${f1(m.sea - m.sea20)} m, ocean ${f1(100 * (m.ocean - m.ocean20))} points; the first 20 years, while plants spread: ${f1(m.sea20 - m.sea0)} m)`]
       /* written reason (build 108): a new world starts lifeless; plants colonise the land in its first twenty years, and the ice they melt gives the sea its
          new level. The spin-up does not end with the colonising: the ice is still answering the plants' warming until about year 80 (14.6 °C at year 20, 15.6 °C
-         at year 80), and seed 7's sea stands still only from about year 90, at 12 m. So steadiness is judged in years 90 to 120, where the level is truly still,
-         and not in years 20 to 50, where it was earlier measured against an 8 m allowance that seed 7 spent whole (3 m by year 20, 8 m more by year 50, as its
+         at year 80), and seed 7's sea stands still only from about year 90, at 13 m. So steadiness is judged in years 90 to 120, where the level is truly still,
+         and not in years 20 to 50, where it was earlier measured against an 8 m allowance that seed 7 spent whole (4 m by year 20, 8 m more by year 50, as its
          land ice fell 0.48 points of the planet). The old window's numbers are still printed in the measurement, so the record of that change is kept. A still sea is
          a stronger claim than a slow one: 2 m in 30 years, and no more than half a point of ocean. */
     ] },
@@ -99,7 +99,7 @@ const CASES = [
       ['warmer than R1 by 1.5 to 4.5 °C', '+1.5 to +4.5 °C (the real-world range)', d >= 1.5 && d <= 4.5, (d >= 0 ? '+' : '') + f1(d) + ' °C'],
       ['poles warm more than the average (polar amplification)', 'polar warming above global warming', amp > 1, `poles +${f1(m.pole - m.b.pole)} °C, ${amp.toFixed(1)}× the global`],
       ['less ice', 'ice share below R1', m.ice < m.b.ice, `${pct(m.ice)} vs ${pct(m.b.ice)}`],
-      ['sea level not lower than R1', 'sea at or above R1 (the sea moves in steps of 4 m or more)', m.sea >= m.b.sea - 4, `${f1(m.sea)} m vs ${f1(m.b.sea)} m`],
+      ['sea level not lower than R1', 'sea at or above R1, within 4 m (each world sets its ice baseline from its own first year, so the warmer world starts from a different zero)', m.sea >= m.b.sea - 4, `${f1(m.sea)} m vs ${f1(m.b.sea)} m`],
       ['CO2 stays near 560 ppm', '450 to 700 ppm after 60 years', m.co2 >= 450 && m.co2 <= 700, Math.round(m.co2) + ' ppm']]; },
     record: m => ({ warming: +(m.T - m.b.T).toFixed(2), poleWarming: +(m.pole - m.b.pole).toFixed(2), iceChange: +(m.ice - m.b.ice).toFixed(3), seaChange: +(m.sea - m.b.sea).toFixed(1), rate: +((m.T - m.b.T) / 60).toFixed(3) }) },
   { id: 'R10', name: 'No tilt', kind: 'physical', years: 30, make: (s, c) => climate(run(make(s, { tilt: 0 }), 30)),

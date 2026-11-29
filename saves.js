@@ -159,7 +159,7 @@
     /* 1 → 2 (build 53): a marked format, settings kept with the world, and the sea's own fields made explicit on every planet */
     1: g => {
       g.format = FORMAT; g.settings = Object.assign({ speed: 1, player: '' }, g.settings || {});
-      for (const b of (g.system && g.system.bodies) || []) if (b && b.planet) { const p = b.planet; if (p.seaLevelM === undefined) p.seaLevelM = 0; if (p.seaAdj === undefined) p.seaAdj = 0; }
+      for (const b of (g.system && g.system.bodies) || []) if (b && b.planet) { const p = b.planet; if (p.seaLevelM === undefined) p.seaLevelM = 0; if (p.seaAdj === undefined) p.seaAdj = 0; if (p.seaReadM === undefined) p.seaReadM = p.seaLevelM; /* build 108: the reading the panel shows, added after older saves were made */ }
       g.v = 2; return g;
     }
   };

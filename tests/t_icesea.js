@@ -23,9 +23,23 @@ check('A snowball (dim sun, bright ground) freezes and drops the sea, and lots o
 // rain sliders
 let r=new Planet({seed:7}); r.runYears(3); const rain0=r.stats.rainGlobal!==undefined?'rainGlobal':Object.keys(r.stats).find(k=>/rain/i.test(k)); const R0=r.stats[rain0];
 const dry=(pl)=>{let n=0,t=0;for(let k=0;k<pl.N;k++)if(pl.elev[k]>0){t++;if(pl.rain[k]<250)n++;}return n/t;};const d0=dry(r);
-r.set('rainArea',2.5); r.runYears(4); const d1=dry(r); check('Wider rain area: less desert',d1<d0-0.03,`desert ${(d0*100).toFixed(0)}% → ${(d1*100).toFixed(0)}% of land`);
-r.set('rainArea',0.4); r.runYears(4); const d2=dry(r); check('Narrow rain area: more desert',d2>d0+0.03,`${(d2*100).toFixed(0)}%`);
+/* build 108: the desert share must be judged against a world left alone from the same year. A new world's dry belts widen on their own
+   as its plants spread and its ice melts — 46.7% of the land at year 3, 53.6% at year 7 on seed 7 — which is more than the slider is worth.
+   Measuring the widened world against year 3 asked the slider to beat the world's own drift and failed at 48% (recorded here: the old check
+   read 47% → 48%, and the narrow slider 60%). The claim and its 3 points are unchanged; the control is what changed. */
+const control=(yrs)=>{const c=Planet.restore(structuredClone(structuredClone(r.snapshot())));c.runYears(yrs);return dry(c);};
+const c4=control(4), c8=control(8);
+r.set('rainArea',2.5); r.runYears(4); const d1=dry(r); check('Wider rain area: less desert',d1<c4-0.03,`desert ${(c4*100).toFixed(0)}% of land in a world left alone from the same year → ${(d1*100).toFixed(0)}% widened (year 3, before either: ${(d0*100).toFixed(0)}%; the old check measured the widened world against year 3 and read 48%)`);
+r.set('rainArea',0.4); r.runYears(4); const d2=dry(r); check('Narrow rain area: more desert',d2>c8+0.03,`${(d2*100).toFixed(0)}% narrowed vs ${(c8*100).toFixed(0)}% left alone`);
 r.set('rainArea',1); r.set('rainRate',2.5); r.runYears(4); check('Faster rain-out stays finite and changes the rain',finite(r)&&Math.abs(r.stats[rain0]-R0)/R0>0.02,`${rain0} ${R0.toFixed(0)} → ${r.stats[rain0].toFixed(0)}`);
+/* build 108: the panel's sea number is a reading that follows the ice slowly, while the level itself follows the ice exactly. Without the deadband
+   the level jitters as the ice count crosses cells; the reading must not go back the way it came, and must still arrive where the ice puts the sea. */
+{ let rd=new Planet({seed:7}); rd.runYears(1); let rev=0, lvlRev=0, sign=0, lvlSign=0, biggest=0, prev=rd.seaReadM, lvl0=rd.seaLevelM, trace=[];
+  for(let y=0;y<40;y++){ rd.runYears(1); const v=rd.seaReadM; trace.push(v);
+    const d=v-prev; if(d){ biggest=Math.max(biggest,Math.abs(d)); const s=Math.sign(d); if(sign&&s!==sign) rev++; sign=s; } prev=v;
+    const l=rd.seaLevelM-1, dl=rd.seaLevelM-(y?lvl0:lvl0); if(y&&dl){ const s=Math.sign(dl); if(lvlSign&&s!==lvlSign) lvlRev++; lvlSign=s; } lvl0=rd.seaLevelM; }
+  check('The sea reading stays still while the ice count jitters',rev===0&&biggest<=2,`${rev} reversals, biggest step ${biggest} m, reading ${trace.join(' ')}`);
+  check('The reading arrives at the level the ice implies',Math.abs(rd.seaReadM-rd.seaLevelM)<=2,`reads ${rd.seaReadM} m, the level is ${rd.seaLevelM} m`); }
 // tidal lock
 let t=new Planet({seed:7}); t.runYears(2); t.set('locked',1); t.runYears(15);
 const W=t.W,H=t.H,j=(H/2)|0; const day=t.Tmean[j*W+((W/2)|0)], night=t.Tmean[j*W+1];

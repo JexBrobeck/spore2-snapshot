@@ -1777,24 +1777,29 @@ class Planet {
          water, lower the sea further and bare more shelf, a loop that in this quick model would hold a world frozen after its cause is gone */
       const share = ice / a;
       this.iceShare = share;
-      if (this.iceShare0 === undefined || !isFinite(this.iceShare0)) { this.iceShare0 = share; this.seaLevelM = 0; return false; }
+      if (this.iceShare0 === undefined || !isFinite(this.iceShare0)) { this.iceShare0 = share; this.seaLevelM = 0; this.seaReadM = 0; return false; }
       /* about 90 to 120 m for each 5% of the planet newly under ice (1,800 m per unit: a little under the ice-age figure, because this model's ice sheets spread a little too readily), levelling off towards 500 m: an ice sheet cannot hold more water than
          the sky can carry to it, and estimates for the deepest snowball Earth are about that. Melting every ice sheet of a present-day Earth would raise it about 70 m. */
       if (this.p.ocean - (this.seaAdj || 0) <= 0.001) return false; /* build 55: a world without a sea has no water for its ice to take from or give back; before, melting ice on a dry world drowned land and made a sea from nothing */
       const want = Math.round(-500 * Math.tanh((1800 * (share - this.iceShare0)) / 500));
-      /* build 108: the sea's own level follows the ice year by year, and follows it slowly. A 4 m deadband used to hold the level back, so two worlds
-         whose ice implied seas about 2 m apart could report levels 5 m apart (ref_planets R9, seed 42), and the level stood still while ice went on melting.
-         But following it exactly made the readout flicker a metre or three most years while the coast stood still: the ice count moves by a few cells as
-         the warmest days cross the ice line (seed 7 changed level in 16 of its first 30 years, and its shore in 2 of them). Ice sheets do not gain and lose
-         metres of sea in a year, so the level takes a quarter of the remaining gap each year (a four-year time constant): the readout stays still, and
-         still arrives at the level the ice implies. The shoreline moves only when the ocean share changes enough to matter (the check below). */
-      const was = this.seaLevelM || 0, next = Math.round(was + (want - was) * 0.25);
-      if (next === was) return false;
+      /* build 108: the recorded level follows the ice exactly; the reading the player sees follows it slowly. A 4 m deadband used to hold the level back,
+         so two worlds whose ice implied seas about 2 m apart could report levels 5 m apart (ref_planets R9, seed 42), and the level stood still while ice
+         went on melting. Following the ice exactly fixed that, but the bare number then moved a metre or three in most years while the coast stood still:
+         the ice count shifts by a few cells as the warmest days cross the ice line (seed 7 changed level in 16 of its first 30 years, and its shore in 2 of
+         them). Ice sheets do not gain and lose metres of sea in a year, so the reading takes a quarter of the remaining gap each year (a four-year time
+         constant): the panel number stays still and still arrives at the level the ice implies. It is a reading only — the shoreline, the land's height
+         against the water and the flood messages all use the level itself, so the world is the world the ice makes. (Damping the level itself, first tried,
+         moved the coasts by up to 0.14 points of the ocean and put society checks in five tests — t_wars, t_spread, t_victory, t_diplomacy2, t_towns — the
+         wrong side of their thresholds: the sea is a physical quantity, the number on the panel is not.) */
+      const was = this.seaLevelM || 0;
+      const shown = this.seaReadM === undefined ? was : this.seaReadM;
+      let read = Math.round(shown + (want - shown) * 0.25); if (read === 0) read = 0; /* Math.round turns anything in (-0.5, 0] into -0, and a saved -0 comes back as 0: the loaded world would not hash as the world saved (t_peoples) */
+      this.seaReadM = read;
+      if (want === was) return false;
       /* the shore moves at Earth's rates (its hypsometry): a 120 m fall bares about 5% of the sea floor (the continental shelves), a 70 m rise drowns
          about 4% of the land. This planet's own lowlands are drawn flatter than Earth's, so its height map would flood far too fast. */
-      this.seaLevelM = next;
-      /* the shore follows the level the sea has reached (`next`), not the ice's target ahead of it, so the map and the readout agree */
-      const fall = -Math.min(0, next), adj = next < 0 ? -(0.05 * Math.min(fall, 120) / 120 + 0.05 * Math.max(0, fall - 120) / 400) * (this.p.ocean - (this.seaAdj || 0)) : (want / 70) * 0.04 * (1 - this.p.ocean + (this.seaAdj || 0)); /* past the shelf edge (about 120 m) the continental slope drops away steeply, so a deeper fall bares far less */
+      this.seaLevelM = want;
+      const fall = -Math.min(0, want), adj = want < 0 ? -(0.05 * Math.min(fall, 120) / 120 + 0.05 * Math.max(0, fall - 120) / 400) * (this.p.ocean - (this.seaAdj || 0)) : (want / 70) * 0.04 * (1 - this.p.ocean + (this.seaAdj || 0)); /* past the shelf edge (about 120 m) the continental slope drops away steeply, so a deeper fall bares far less */
       const o0 = this.p.ocean, oc = clamp(o0 - (this.seaAdj || 0) + adj, 0, 1);
       if (Math.abs(oc - o0) < 0.0008) return false;
       this.seaAdj = oc - (o0 - (this.seaAdj || 0));

@@ -36,7 +36,7 @@
     function arrow(key, v, eps) { const h = hist[key] || (hist[key] = []); h.push(v); if (h.length > 6) h.shift(); const d = v - h[0]; return Math.abs(d) < eps ? '' : d > 0 ? '<i class="up" aria-label="rising">▲</i>' : '<i class="dn" aria-label="falling">▼</i>'; }
     function readouts() {
       const P = window.__planet, s = P && P.stats; if (!s || s.meanT === undefined) return;
-      const sea = P.seaLevelM || 0, items = [
+      const sea = P.seaReadM === undefined ? (P.seaLevelM || 0) : P.seaReadM, items = [ /* build 108: the panel shows the sea's reading, which follows the ice's level slowly; the level itself is what the coasts and floods use */
         ['Coldest', C(s.minT) + ' °C', arrow('min', s.minT, 0.3)], ['Average', C(s.meanT) + ' °C', arrow('mean', s.meanT, 0.05)], ['Hottest', C(s.maxT) + ' °C', arrow('max', s.maxT, 0.3)],
         ['Sea level', (sea > 0 ? '+' : sea < 0 ? '−' : '') + Math.abs(sea) + ' m', arrow('sea', sea, 2)], ['Ice cover', Math.round((s.ice || 0) * 100) + '%', arrow('ice', s.ice || 0, 0.003)], ['Ocean', Math.round((P.p.ocean || 0) * 100) + '%', arrow('ocean', P.p.ocean || 0, 0.002)]];
       const WHY = { Average: 'temp', 'Sea level': 'sea', 'Ice cover': 'ice' }; /* build 58: tap a readout to ask why it moves */

@@ -71,7 +71,7 @@
       <p class="lab-ch">Rain by latitude</p><canvas id="labchR" class="lab-cv" role="img" aria-label="Rain by latitude: ${Rn.map((v, b) => b * 10 + '°: ' + Math.round(v) + ' mm').join(', ')}"></canvas>
       <dl class="lab-facts"><dt>Mean temperature</dt><dd>${(s / w).toFixed(1)} °C <small>(Earth about 14–15)</small></dd>
         <dt>Ice line</dt><dd>${iN === null ? 'no ice cap' : Math.round(iN) + '° N'} · ${iS === null ? 'no ice cap' : Math.round(iS) + '° S'} <small>(Earth's sea ice edge about 70–75°)</small></dd>
-        <dt>Sea level</dt><dd>${(p.seaLevelM || 0) >= 0 ? '+' : ''}${Math.round(p.seaLevelM || 0)} m from the start · ocean ${(100 * oc / w).toFixed(0)}% of the surface <small>(Earth 71%)</small></dd>
+        <dt>Sea level</dt><dd>${(p.seaReadM === undefined ? (p.seaLevelM || 0) : p.seaReadM) >= 0 ? '+' : ''}${Math.round(p.seaReadM === undefined ? (p.seaLevelM || 0) : p.seaReadM)} m from the start · ocean ${(100 * oc / w).toFixed(0)}% of the surface <small>(Earth 71%)</small></dd>
         <dt>Pole to equator</dt><dd>${(T[0] - T[8]).toFixed(0)} °C warmer at the equator <small>(Earth about 50)</small></dd></dl>`;
     chart($('labchT'), [{ v: EARTH_T, c: '#7d8fa0', dash: true }, { v: T, c: '#c06a1b' }], { unit: '°' });
     chart($('labchR'), [{ v: EARTH_RAIN, c: '#7d8fa0', dash: true }, { v: Rn, c: '#c06a1b' }], { bars: true, min: 0 });
