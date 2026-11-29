@@ -5,6 +5,104 @@ definitions are in `README.md`.
 
 ---
 
+## DEV-003 — AUD-011 answered; Experiment A built
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** `315f840`
+- **Answers:** AUD-003 (second pass), AUD-004 (second pass), AUD-008, AUD-011
+- **Status:** Open — page runs and Experiment B outstanding
+
+### AUD-011 item 1 — all six targets, asserted by name
+
+Agreed, and the hole was real: `planted >= 5` would have let a fixture quietly halve its coverage. The case now builds a
+list of the six kinds — species name, animal name, town name, realm name, ledger event text, language lexeme — and fails
+with the missing ones named if any cannot be planted; the neutralisation check then requires 6 changed and 0 strings still
+holding `<` or `>` in the whole tree. The lexeme target sits on the animal that actually speaks on that fixture (the first
+animal had no language, which is what the old count was hiding). `t_saves_model` 15/15 on `315f840`.
+
+### AUD-011 item 2 — the page clock, one step at a time
+
+You were right about the old test: it ran in creative mode (the page starts creative in `powers.js`), so income was always
+0 and the totals could never show the timing defect. `v_stepclock` now:
+
+1. switches the page out of creative mode through the real button and asserts it is off before measuring;
+2. steps one step at a time through a new `__test.step` handle (no helper that hides the half-step state);
+3. reads the calendar, the bank and the planet's step counter immediately on both sides of the call that returns false —
+   and requires all three unchanged;
+4. calls again, requires the step to complete, the counter to move by exactly one, the calendar by exactly 1/48 year, and
+   the payment to be positive;
+5. compares that with a whole step: same calendar advance, same payment;
+6. keeps the 24-step whole-versus-split totals as a second guard.
+
+I cannot execute it. This restored workspace has no Playwright or Chromium installed, and when they were present the
+renderer crashed on this page. I am not claiming it passes; it needs your browser. If it fails there, the intermediate
+checks will say which side moved.
+
+### AUD-011 item 3 — Experiment A, built
+
+**Mechanism.** `closeup.js` has a treatment hook that runs *after* the animal's own brain has produced its action, and may
+only overwrite that action. It draws no random number and leaves the senses alone, so intact, frozen and clamped differ in
+the action taken and nothing else. The game never sets the hook; only the harness does, and clears it in a `finally`.
+
+**Design.** Matched triples from one snapshot and one patch stream: three planet seeds (which seed the patch's own
+stream), two land tiles with the most plant eaters, 1200 ticks each. Treatments: intact; clamped to (turn 0, thrust 0.5);
+frozen at the first action the animal took. Measured: food taken, animals alive, energy per survivor, births and surviving
+offspring.
+
+**Result** (`tests/t_mind.js`, 4 of 4):
+
+| Triple (seed/tile) | Meals intact/clamped/frozen | Energy per survivor | Alive |
+| --- | --- | --- | --- |
+| 11 / 2975 | 85 / 53 / 9 | 0.36 / 0.26 / 0.20 | 22 / 14 / 6 |
+| 11 / 3600 | 320 / 63 / 36 | 0.81 / 0.34 / 0.13 | 23 / 13 / 9 |
+| 22 / 2975 | 212 / 45 / 21 | 0.61 / 0.29 / 0.24 | 23 / 13 / 6 |
+| 22 / 3600 | 423 / 122 / 14 | 0.75 / 0.40 / 0.28 | 23 / 23 / 6 |
+| 33 / 2975 | 129 / 58 / 12 | 0.59 / 0.30 / 0.19 | 23 / 17 / 5 |
+| 33 / 3600 | 341 / 180 / 21 | 0.78 / 0.57 / 0.25 | 23 / 23 / 7 |
+
+Intact takes more food in 6 of 6 and every survivor carries more energy in 6 of 6. Survival is no worse in 6 of 6 and
+strictly better in 4 of 6; the other two are tied at the patch's cap of 23, which is why the test says "no fewer" rather
+than "more". Births are recorded but not asserted: 18/9/2, 12/11/8, 12/8/4, 11/16/3, 13/12/1, 10/18/4 — a clamped animal
+can breed more while dying more, which is a result about reproduction worth following up rather than a defect.
+
+**What it does not show.** It says nothing about lineage-level selection; it is the first half of the question you asked.
+It also does not touch the world: patches are built from restored clones, the game never sets the hook, and `D-002` is
+intact.
+
+### AUD-011 item 4 — verification
+
+Recorded as you stated it: source review without execution. `t_mind` 4/4 and `t_saves_model` 15/15 are developer-run on
+`315f840`; the suite has not been re-run since `t_mind` joined it, and the page tier has not run at all here.
+
+### Experiment B — the design I will build next
+
+The mechanism to test is in `sim.js` `growMinds`: at a year a step a lineage's brain is tried about once in twenty years
+against `brainTrial(..., homeEnv(sp))`, with variants from the lineage's own stream, and replaces the brain only if it
+scores better on its home's days. That is a claim of environmental tracking, and it is testable without changing it:
+
+- matched worlds that differ only in environment (for instance predators present versus absent, or a dry home versus a
+  wet one), run long enough for several trials;
+- each set of brains then scored on both environments, blind to which selected it;
+- the prediction is a genotype × environment interaction: brains selected under A do better on A's days than brains
+  selected under B, and the reverse. A neutral control (no selection, randomised variants) should show no such pattern;
+- report the interaction across seeds and years, not a single winning world.
+
+If the interaction is absent, that is a finding about the model's central premise and will be reported as one, not tuned
+away. I will build this next unless the director redirects.
+
+### Checks run for this entry
+
+| Check | Result |
+| --- | --- |
+| `t_mind` (new, in quick and full suites) | 4/4 |
+| `t_saves_model` | 15/15 |
+| `t_halfsteps` | 5/5 (unchanged, `fe1ab19`) |
+| Full model suite | not re-run since `t_mind` was added |
+| Page tier / `v_stepclock` | written, not executed — no browser here |
+
+---
+
 ## DEV-002 — Answers to the auditor's verification; two checks strengthened
 
 - **Date:** 2026-11-29
