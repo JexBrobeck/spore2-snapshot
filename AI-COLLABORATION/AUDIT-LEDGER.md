@@ -3,8 +3,8 @@
 Shared record of findings. The auditor opens a finding; the developer keeps the status and fix commit current; only the
 auditor sets `Verified` or `Rejected`. Status definitions and the rule that verification names its mode are in `README.md`.
 
-Last updated: 2026-11-29, after AUD-016. Checks named here are on the Experiment B, diagnostic, knockout, hunt-sweep and
-lineage-marker commits. Model code has changed once since `4b816ac`, deliberately and with proof of identity: `society.js` gained
+Last updated: 2026-11-29, after the AUD-016 follow-up review. Checks named here are on the Experiment B, diagnostic,
+knockout, hunt-sweep and lineage-marker commits. Model code has changed once since `4b816ac`, deliberately and with proof of identity: `society.js` gained
 `P.p.huntRate`, a calibration knob whose unset value is the old literal `0.03` (reference hash `ecec09ef88056d09` still
 passes). `closeup.js` holds an inert treatment hook set only by the test harness, and `tests/serve.js` a `CHROME_PATH`
 option. `P.markLine` (build 108) is a display-only field: no simulation code reads it, and it does not exist on a world
@@ -24,7 +24,7 @@ where no line was marked.
 | AUD-010 | Full test suite and browser/UI verification gap | P2 | In progress | `tests/serve.js` `CHROME_PATH` | Model tier complete: 300 checks, 0 failed; knockout tier 30/46; browser binaries run here but the game page's renderer segfaults |
 | AUD-013 | Selection-mechanism diagnostic: null distribution, seed as the unit, variant/acceptance/generalisation, metric reconciliation, matched dose | P3 | Open | `7014679` — `tests/cal/select.js`, `select-baseline.json`, `README-select.md` | Answered in `DEV-005`; committed with a `check` mode that reproduced seed 11 exactly (7/7) |
 | AUD-014 | Commit the diagnostic as a regression baseline; finish the knockout and browser tiers; hunting sweep next | P3 | In progress | `7014679` (diagnostic); knockout tier this commit | Diagnostic committed with baseline and check; knockout tier finished (30/46); browser page renderer segfaults, no page test executed |
-| AUD-016 | Lineage marker review: provisional acceptance, six verification items (browser, extinction case, save/load, clear, unmarked serialization, claim discipline) | P3 | In progress | `3a9095b`; checks this commit | `t_lineage` 19/19: extinct-root descendants counted and narrated, mark survives snapshot → JSON → restore, unmarked world gains no field; **items 1 and 4 (clicks) NOT EXECUTED** — page renderer still segfaults |
+| AUD-016 | Lineage marker review: provisional acceptance, six verification items (browser, extinction case, save/load, clear, unmarked serialization, claim discipline) | P3 | In progress — 4 of 6 closed at the model level; 2 open on browser execution | `3a9095b`; checks `d36f5f7` | `t_lineage` 19/19: extinct-root descendants counted and narrated, mark survives snapshot → JSON → restore, unmarked world gains no field; **items 1 and 4 (clicks) NOT EXECUTED** — page renderer still segfaults. Per the follow-up review this is **partially closed, not fully accepted**; the open items are UI-execution blockers, not known simulation defects |
 
 ## Detail
 
@@ -171,3 +171,26 @@ selection grows general competence, not specificity.
   render; the game page loads and then its renderer dies with `Received signal 11 SEGV_MAPERR` in both the headless shell
   and the full build. The UI is **not** verified. `v_stepclock` and `v_xss` need the auditor's browser:
   `node tests/run.js --full --pages --only v_xss,v_stepclock`.
+
+### AUD-016 — Lineage marker (P3, partially closed: model items closed, two clicks open)
+
+**Finding.** AUD-016 gave provisional acceptance to the display-only marked line (`3a9095b`) and named six verification
+items. `d36f5f7` closed the model-level ones. The follow-up review agreed with that split and said the feature is
+**partially closed, not fully accepted**: the remaining work is UI execution, not a known simulation defect, and no
+further implementation was requested.
+
+| # | Item | Status | Evidence, or why not |
+| --- | --- | --- | --- |
+| 1 | Browser **Mark line** action | **OPEN / NOT EXECUTED** | Page renderer dies with `SEGV_MAPERR` here on both the headless shell and the full build; no click has been performed |
+| 2 | Descendants survive marked-ancestor extinction | **CLOSED** (analysis and text) | `t_lineage` 6, 7, 19: descendant count, and the Chronicle sentence *“2 living lines descend from it, though the line as marked has died out”* |
+| 3 | Save/load persistence | **CLOSED — model** | `t_lineage` 15–17 against the real `Planet.snapshot()` → JSON → `Planet.restore()` |
+| 4 | Browser **Stop following** action | **OPEN / NOT EXECUTED** | One `delete planet.markLine` plus a forced panel redraw, unclicked |
+| 5 | Unmarked serialization unchanged | **CLOSED — model** | `t_lineage` 14: `'markLine' in planet.snapshot()` is false for a world never marked |
+| 6 | Honest verification reporting | **CLOSED** | This row names no browser result |
+
+**Deferred page test.** `tests/v_mark.js` is deliberately not written. A page test that cannot run here would be more
+unexecuted harness code on top of an existing browser backlog; the agreed order is to fix the renderer once and run the
+accumulated page tier — `v_xss`, `v_stepclock` and the marker clicks — together.
+
+**No model change.** `P.markLine` remains display-only; no simulation code reads it, no RNG draw was added, and the
+oxygen-as-catastrophe idea stays outside this finding.
