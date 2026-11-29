@@ -75,15 +75,17 @@ Every stale reference in the live specification, found by searching the whole fo
 **The canonical block**, which every other document now refers to rather than restating:
 
 ```
-histShape = { v: 1, firstYear: <year | null>, firstGeo: <geoYears>, cols: { '<kind><id>': { <10 fields> } } }
+histShape = { v: 1, firstYear: <year>, firstGeo: <geoYears>, cols: { '<kind><id>': { <10 fields> } } }
 deadLines = { chain: [...], shape: [...], tomb: { id, why, seq }, dropped, droppedProtected,
               deathsTotal, deathsRecorded, deathsRetained, deathsEvicted, tombDropped }
 ```
 
 **Validation at load, and where the expected count comes from.** The row count is **not** inferred from the arrays being
 checked. `rows := hist.length`, and every column must be exactly `rows` long. `histShape.firstYear` is the
-**permanent recording-start year** (proposal §13.2), not the oldest retained row: `hist[0].y` is the oldest row still
-held and must not be earlier than `firstYear`, which it equals only while fewer than 40 rows exist. `hist` is the world's existing per-year record — `recordYear()` writes once per simulated year and keeps
+**permanent recording-start year** (proposal §13.2), not the oldest retained row. The oldest retained row is the year in
+progress at migration: `recordYear` labels a row with the year just lived (`y = this.year - yearStep()`, `sim.js:1721`,
+with the clock advanced at `1747` first), so `hist[0].y === firstYear` for a migration between years and
+`firstYear − yearStep()` for a migration that resumed a year already in progress. The rule is that window, not `>`. `hist` is the world's existing per-year record — `recordYear()` writes once per simulated year and keeps
 the last 40 (`sim.js:1703`, `1712`) — so it is both a count and a clock that the packed columns cannot influence. A
 payload that shortens all ten columns equally therefore still fails, which a self-referential check would not catch. For
 each entry the ten fields must be present exactly, each of its declared `$ta` type.
@@ -99,17 +101,16 @@ v3 migration adds, as **fatal** checks: `hist` is an array of objects (absent is
 too, normalising to `[]`); every row has an integer finite `y` and finite `geo`; `y` strictly increases and its last value
 does not exceed the planet's year; `hist.length ≤ 40`; every column has exactly `hist.length` entries with the ten fields
 each of its declared type; `firstYear` an integer no later than the planet's year and no later than `hist[0].y`;
-`firstGeo` an integer in `0 … geoYears`, `null` exactly when `firstYear` is `null`; and column index *i* aligned with
-`hist[i]`.
+`firstGeo` an integer in `0 … geoYears`; neither marker ever null; `hist[0].y` inside
+`firstYear − yearStep() … firstYear`; and column index *i* aligned with `hist[i]`.
 
-**Empty history, exactly.** `hist.length === 0` has two valid shapes. **Not yet begun:** `firstYear === null` and
-`firstGeo === null`, with `cols` empty; `histShape` may be absent and the migration writes
-`{ v: 1, firstYear: null, firstGeo: null, cols: {} }`. **Begun with no completed year since:** `firstYear` and `firstGeo`
-are the integers the migration stamped, `hist` is empty and `cols` is empty. Refused in either shape: any column with no
-rows, a non-empty `hist` beside `firstYear === null`, `firstGeo` null while `firstYear` is numeric (or the reverse),
-`firstYear` later than the planet's year, and `firstGeo` beyond `geoYears`. No year is invented and no row is fabricated.
-An empty `cols` with a non-empty `hist` is valid — a world with years and no lineages (`frozen` is the fixture) — and the
-validator must not confuse "no years" with "no life".
+**Empty history, exactly.** The migration stamps integers, so the only empty-history state after it is: `hist` empty,
+`firstYear = P.year`, `firstGeo = P.geoYears || 0`, `cols` empty — a world saved between migration and its first completed
+year. The genuine uninitialised case is **absence**: a planet that has never simulated has neither `hist` nor `histShape`.
+A present `histShape` with a null marker is refused; no valid save produces one. Also refused: any column with no rows, a
+non-empty `hist` without `histShape`, `firstYear` later than the planet's year, and `firstGeo` beyond `geoYears`. No year
+is invented and no row is fabricated. An empty `cols` with a non-empty `hist` is valid — years but no lineages (`frozen`
+is the fixture) — and the validator must not confuse "no years" with "no life".
 
 **What may be edited, and what may not.** Live specifications — the proposal, the audit response, the corrections, the
 study's schema mentions — are corrected in place. **Dated message entries (`AUD-NNN`, `DEV-NNN`) are never rewritten**:

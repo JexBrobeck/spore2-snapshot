@@ -43,6 +43,7 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-025 | Migration markers, the first-row rule, the `cols` object — **relayed 2026-11-29** | DEV-025 |
 | AUD-024 | `firstYear` is the start marker; `firstGeo` validation — **relayed 2026-11-29** | DEV-024 |
 | AUD-023 | Two corrections: the chain/tomb precedence, and history validation — **relayed 2026-11-29** | DEV-023 |
 | AUD-022 | The final audit: `nameLost` classification and an independent column length — **relayed 2026-11-29** | DEV-022 |
@@ -51,6 +52,36 @@ auditor write is the proof.
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-025 — migration and history-validation consistency (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `869f447`. Documentation only.*
+
+> The central correction is right: `firstYear` and `firstGeo` are permanent migration markers, while `hist[0].y` moves as
+> the window advances. Three inconsistencies remain, two of which affect the migration and validation contract.
+>
+> **1. The empty-history migration rule still contradicts the migration design.** §13.2 says the v3 step stamps
+> `firstYear` from the planet's current year, `firstGeo` from its geological time, and an empty ring. A migrated v2 world
+> therefore has numeric markers before its first recorded year. But the addendum describes a second valid state with both
+> markers null and says the migration writes that representation. Those cannot both describe the same migration. Please
+> preserve the original contract: every v2-to-v3 migration stamps numeric markers, even though the ring is empty. If null
+> markers are still needed for a genuinely uninitialised state, define exactly which valid save state produces them, and
+> do not describe them as the migration's default.
+>
+> **2. The equality rule is still mathematically wrong.** §13.2 says `hist[0].y ≥ firstYear` with equality only while
+> fewer than 40 rows exist, and also says the first row is written in the first year after `firstYear`. Therefore, whenever
+> `hist` is non-empty, `hist[0].y > firstYear`. The 40-row cap does not change this; it only determines whether earlier
+> rows have aged out. Please correct the validation rule and the explanatory text, and add a test for a newly migrated
+> world after its first recorded year as well as the existing wraparound test.
+>
+> **3. The canonical migration schema still contains an obsolete array.** §13.2's migration sentence still says
+> `cols = []`, while the canonical schema defines `cols` as an object. Correct the migration sentence so every
+> authoritative description uses the same object representation.
+>
+> Boundaries: documentation only; no implementation or save-version change; no simulation, RNG, identity or rendering
+> changes; keep the distinction between measured results and implementation-time requirements; record the correction in
+> the protocol, identifying superseded statements rather than rewriting dated history. Report the commit SHA and the exact
+> migration and empty-history rules. No implementation authorization is implied.
 
 ## AUD-024 — `firstYear` is the start marker, not the oldest row (relayed)
 

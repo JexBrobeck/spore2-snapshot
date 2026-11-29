@@ -415,20 +415,23 @@ capped at 256 chains and 64 shapes. Its size does not depend on how long the wor
 ### 13.2 The migration guarantee
 
 **Version 3 adds no row and names no year.** The step sets `firstYear` and `firstGeo` to the planet's own clock, `cols` =
-`[]`, `shape` = `[]`, every counter = 0, `v` = 1, and touches nothing else.
+`{}`, `shape` = `[]`, every counter = 0, `v` = 1, and touches nothing else. Both markers are integers in every migrated
+world, empty ring or not; `null` is never written, because the uninitialised case is the absence of `histShape`.
 
-- **No pre-upgrade year can ever acquire a record.** The first row written is the first year after `firstYear`; there is
-  no code path that writes a row for an earlier `y`, and a test asserts it.
+- **No pre-upgrade year can ever acquire a record.** A row is labelled with the year just lived (`y = this.year −
+  yearStep()`, `sim.js:1721`, with the clock advanced at `1747` first), so the first row after the step is the year in
+  progress when the step ran — `firstYear` between years, `firstYear − yearStep()` if a resumed year was mid-flight — and
+  never a year before the step. A test asserts it.
 - **The lens states it permanently**: "record begins in year 443 — this world was upgraded", not in a tooltip.
 - **The upgrade changes no world state.** Stripping the new fields must reproduce the pre-upgrade `Saves.hash` exactly;
   that is a test, and it is the same shape as the existing round-trip check.
 - **No silent downgrade**: a v3 save opened by v2 code is refused by the existing version check, so the fields cannot be
   dropped by an older build and then re-added as if they had always been there.
-- **`firstYear` never moves.** It is the permanent beginning of record (proposal §13.2), not the oldest retained row:
-  the 40-row window ages out beneath it, so `hist[0].y ≥ firstYear` with equality only while fewer than 40 rows exist.
-  The validation refuses a `hist[0].y` earlier than `firstYear`, a `firstYear` later than the planet's year, a
-  `firstGeo` outside `0 … geoYears`, and `firstGeo` null beside a numeric `firstYear` (or the reverse). Neither field
-  is ever defaulted.
+- **`firstYear` never moves.** It is the permanent beginning of record, not the oldest retained row: the 40-row window
+  ages out beneath it. The validation requires `firstYear − yearStep() ≤ hist[0].y ≤ firstYear` — equality with
+  `firstYear` is the normal case, not an error, because the first row is the year in progress at the step — and refuses a
+  `hist[0].y` more than one step before it, a `firstYear` later than the planet's year, a `firstGeo` outside
+  `0 … geoYears`, and any null marker. Neither field is ever defaulted.
 - **One writer.** A single `beginRecord(P)` called only from the migration step may set `firstYear`/`firstGeo`; nothing
   else may.
 - **Tested on every fixture**, `v89` included: `firstYear === planet.year`, `firstGeo === planet.geoYears`, all arrays
