@@ -24,8 +24,10 @@
      right, the timing half a step early) and the completing call paid nothing at all. */
   function endStep() { system.t += 1 / STEPS_PER_YEAR; if (!creativeMode) energyBank += income(); }
   window.__roamers = roamers; window.__runSteps = n => { for (let i = 0; i < n; ) if (stepAll() !== false) i++; }; /* whole steps (build 81: a half step is not one) */ window.__restart = o => restart(o);
-  /* build 60: the handles only tests and the Lab need, gathered in one place (the old names stay as aliases so saved test scripts keep working) */
-  window.__test = { runSteps: n => window.__runSteps(n), restart: o => restart(o), roamers, planet: () => planet, sys: () => window.__sys(), ground: k => window.__ground(k), camFly: (k, z, i) => camFly(k, z, i), zoomStep: (f, px, py) => zoomStep(f, px, py), openOrg: id => window.__openOrg(id), openTown: id => window.__openTown(id) };
+  /* build 60: the handles only tests and the Lab need, gathered in one place (the old names stay as aliases so saved test scripts keep working);
+     build 108 (audit AUD-004): step() drives one step and returns false for its first half, so a test can look at the state either side of
+     a half step instead of only at the totals after a run of steps. */
+  window.__test = { runSteps: n => window.__runSteps(n), step: () => stepAll(), restart: o => restart(o), roamers, planet: () => planet, sys: () => window.__sys(), ground: k => window.__ground(k), camFly: (k, z, i) => camFly(k, z, i), zoomStep: (f, px, py) => zoomStep(f, px, py), openOrg: id => window.__openOrg(id), openTown: id => window.__openTown(id) };
   function tick() {
     if (window.Clock && (!playing || view === 'battle' || view === 'cells' || view === 'close' || window.__saveHold)) Clock.idle(); /* (build 57) the planet also waits while a save is being written */ /* the planet waits: nothing is owed for this time */
     /* (build 53) pausing no longer finishes the year's waiting work early: that changed the future. Saves keep where the work stands (_jd). */

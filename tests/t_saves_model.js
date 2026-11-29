@@ -47,18 +47,20 @@ const T = require('./lib.js'), { check, done, Saves, openFixture, invariants } =
      what is checked here is the door, not one place that happened to be touched. Browser execution (the handler never runs) still needs
      the page tier, which cannot run in this workspace. */
   const o = openFixture('realms.s2w.txt'), g = o.g, cur = g.system.bodies[g.cur].planet;
-  const BAD = '<img src=x onerror="window.__audit=1">'; let planted = 0;
-  const put = (obj, k) => { if (obj && typeof obj[k] === 'string') { obj[k] = BAD; planted++; } };
-  put((cur.species || [])[0], 'name'); put((cur.animals || [])[0], 'name'); put((cur.settlements || [])[0], 'name');
-  put((cur.realms || [])[0], 'name'); put(cur.ledger && cur.ledger.e && cur.ledger.e[cur.ledger.e.length - 1], 'text');
-  const lang = ((cur.animals || [])[0] || {}).lang; if (lang && lang.lex) put(lang.lex, 'fire');
+  const BAD = '<img src=x onerror="window.__audit=1">'; const missing = [];
+  const put = (obj, k, where) => { if (obj && typeof obj[k] === 'string') obj[k] = BAD; else missing.push(where); };
+  const an = (cur.animals || []).find(a => a && a.lang && a.lang.lex) || (cur.animals || [])[0]; /* the animal that speaks, so the lexeme is a real target on this fixture */
+  put((cur.species || [])[0], 'name', 'species name'); put(an, 'name', 'animal name'); put((cur.settlements || [])[0], 'name', 'town name');
+  put((cur.realms || [])[0], 'name', 'realm name'); put(cur.ledger && cur.ledger.e && cur.ledger.e[cur.ledger.e.length - 1], 'text', 'ledger event text');
+  put(an && an.lang && an.lang.lex, 'fire', 'language lexeme');
+  check('The markup case plants its payload in all six kinds of saved text', missing.length === 0, 'all six: species name, animal name, town name, realm name, ledger event text, language lexeme', missing.length ? 'missing: ' + missing.join(', ') : 'all six planted');
   const back = Saves.fromTree(JSON.parse(JSON.stringify(Saves.toTree(g))), []);
   let msg = 'ACCEPTED', n = 0; try { n = Saves.openObject(back).neutralised; } catch (e) { msg = e.message; }
   let left = 0; const seen = new Set();
   (function w(v) { if (!v || typeof v !== 'object' || seen.has(v) || ArrayBuffer.isView(v)) return; seen.add(v);
     if (Array.isArray(v)) return v.forEach(w); if (v instanceof Map) { for (const [k, x] of v) { w(k); w(x); } return; } if (v instanceof Set) return [...v].forEach(w);
     for (const k of Object.keys(v)) { const x = v[k]; if (typeof x === 'string') { if (/[<>]/.test(x)) left++; } else w(x); } })(back);
-  check('Markup in a species, animal, town, realm, lexeme and event text opens with every bracket inert', msg === 'ACCEPTED' && planted >= 5 && n >= planted && left === 0, `all ${planted} made inert, none left`, `${msg}, ${n} changed, ${left} string(s) still holding < or >`);
+  check('Markup in a species, animal, town, realm, lexeme and event text opens with every bracket inert', msg === 'ACCEPTED' && missing.length === 0 && n >= 6 && left === 0, 'all six made inert, none left', `${msg}, ${n} changed, ${left} string(s) still holding < or >`);
   check('The escape helper leaves no live bracket in that payload', !/[<>]/.test(Saves.esc(BAD)) && /onerror/.test(Saves.esc(BAD)), 'brackets escaped, text kept', Saves.esc(BAD));
 }
 

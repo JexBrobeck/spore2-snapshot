@@ -103,6 +103,12 @@
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
   const gauss = P => (P.rand() + P.rand() + P.rand() + P.rand() - 2) * 0.87;
   const _h = new Float64Array(NH);
+  /* build 108 (audit AUD-008, Experiment A): a treatment hook for matched trials. It sees an animal's action after its own
+     brain has run and may overwrite it. It must not draw a random number or touch the senses: the brain still runs, and the
+     three treatments (intact, frozen, clamped) differ only in the action taken, so the comparison is not confounded by the
+     patch's stream. The game never sets it; only a test harness does. */
+  let TREAT = null;
+  const setTreatment = fn => { TREAT = typeof fn === 'function' ? fn : null; };
   /** Run a brain: weights w, senses inp -> [turn -1..1, thrust 0..1]. */
   function think(w, inp, out, nh) {
     if (!(nh > 0)) nh = NH;
@@ -1010,6 +1016,7 @@
         }
         // --- think and act
         const hid = think(a.brain, inp, out, a.nh);
+        if (TREAT) TREAT(a, out, this);
         if ((a.fear || 0) > 0.05 && !(a.near && a.near.threat)) {
           if (a.scan > 0) {
             a.scan -= dt;
@@ -1322,7 +1329,7 @@
       return true;
     }
   }
-  const api = { Patch, Roamer, think, TRICKS };
+  const api = { Patch, Roamer, think, TRICKS, setTreatment };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CloseUp = api;
 })(typeof window !== 'undefined' ? window : globalThis);
