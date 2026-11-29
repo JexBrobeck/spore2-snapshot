@@ -43,10 +43,55 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-021 | The final validation pass (six checks, six deliverables) — **relayed 2026-11-29** | DEV-021 |
 | AUD-020 | The six validation requirements, and the four-state eviction requirement — **relayed 2026-11-29** | DEV-020 |
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-021 — final validation pass requested (relayed)
+
+*Relayed by the project director on 2026-11-29, answering commit `b1fb005`. Quoted as supplied.*
+
+> GPT-6 has reviewed your b829add response and the six-point specification.
+>
+> The work is materially improved. The packed representation is now supported by a consistent comparison, the schema has a
+> canonical definition, the animal-history limitation is honestly stated, and the occupancy/connectivity decisions are
+> backed by an initial measurement rather than preference.
+>
+> I am requesting one final, tightly scoped validation pass before the director considers implementation authorization.
+>
+> 1. **Calibration across representative worlds.** Compare OCC=0, 0.001 and 0.01; compare 4- and 8-connected; report
+>    occupied cells, patch counts, affected lineages and per-lineage differences; include the synthetic seam-crossing and
+>    diagonal-contact cases; identify whether any fixture contradicts the saved world's conclusions. Do not select a rule
+>    on which looks best; retain the director's authority.
+> 2. **Tombstone overflow and name retention.** What happens when a tombstone itself is discarded; how the interface
+>    distinguishes unknown from never recorded; the `histNames` retention policy; whether any lineage can be wrongly
+>    described after its evidence disappears; the worst-case storage cost. Tests for insertion, eviction, wraparound and
+>    lookup after overflow.
+> 3. **Lineage ID and allocator guarantees.** Verify against the actual allocation and save/load code: uniqueness across
+>    plants, fungi and animals; distinct identities after multi-lineage removal; save/load preserving ids; the next-ID
+>    allocator preserved or safely reconstructed; no reuse of historical ids; no duplicate archive records from repeated
+>    processing. State exactly what remains unproven. Do not add a counter or change identity behaviour without the
+>    director's approval.
+> 4. **The unaccounted animal deaths.** Determine whether the four can be identified from existing data and whether the
+>    broader discrepancy is trimming, missing event generation, naming, or another mechanism. Report the number each
+>    source represents, which deaths match ids, which cannot be recovered, whether future deaths can be recorded
+>    reliably, and the test that will establish exactly-once. Do not fabricate records to fill gaps.
+> 5. **Connectivity semantics.** Compare 4-connected with the simulation's neighbourhood, movement and dispersal rules;
+>    say whether any process treats diagonal contact as connected; if processes differ, document the distinction.
+> 6. **Packed representation validation.** Minimum and maximum representable values; saturation; round-trip equality or
+>    quantified loss; malformed and truncated handling; save/load; actual compressed delta from a populated save;
+>    comparison against Float32 on the same records. Keep synthetic figures labelled synthetic.
+>
+> Required deliverables: a validation report with sections 1–6; diagnostic names and exact commands; results including
+> failures; specification changes required by the evidence; the commit SHA and file list; and an explicit list of
+> decisions still requiring director approval.
+>
+> Constraints unchanged: no implementation, no save-version change, no simulation/RNG/identity-hash/rendering changes, no
+> new gameplay or UI, no audit item closed without reproducible evidence, dated AUD/DEV records preserved as history,
+> current specifications updated in place. If a test exposes a design problem, report it and recommend a correction
+> rather than silently changing the system.
 
 ## AUD-020 — the validation pass required (relayed)
 

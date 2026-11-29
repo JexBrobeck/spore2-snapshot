@@ -27,8 +27,9 @@ Each answer has the same five parts:
 | `killLineageAt` wipes a lineage and its descendants | `sim.js:≈4577–4590` | no — a `note()`, not an entry |
 | `designAt` displaces the rarest lineage | `sim.js:≈4720–4734` | no |
 
-On the saved world I measured (`ancient.s2w.txt`), the ledger holds **7 `extinct` entries against 33 deaths — 12 plants,
-10 fungi, 11 animals**. So it names 7 of 11 animal deaths and none of the other 22. The number of deaths is a counter
+On the saved world I measured (`ancient.s2w.txt`), the ledger holds **7 `extinct` entries against 33 deaths — 10 plants,
+11 fungi, 12 animals** (the order here was wrong in an earlier draft; measured again and corrected in
+`UI-001-P2-FINAL-VALIDATION.md` §4). So it names 7 of 11 animal deaths and none of the other 22. The number of deaths is a counter
 (`this.extinct`, `this.fExtinct`, `this.aExtinct`), not a record: it cannot be decomposed afterwards, which is the whole
 reason for recording shapes.
 
@@ -293,7 +294,9 @@ to advance exactly one version, `saves.js:migrate`):
 - **nothing is invented**: an ancestry edge exists only where `parent` was saved; a shape exists only from the year of
   migration onward; no death is back-dated from the counters;
 - `checkGame` gains range and length validation for the new fields, in the same style as the existing lineage checks
-  (`saves.js:checkGame`), because a corrupt shape ring must be refused at load, not halfway through a frame.
+  (`saves.js:checkGame`), because a corrupt shape ring must be refused at load, not halfway through a frame. **This is not optional:** the codec accepts an even-length truncated base64
+  payload and yields a silently short array (`UI-001-P2-FINAL-VALIDATION.md` §6), so the length check is the only thing
+  between a damaged file and a ring with missing rows.
 
 **The identity hash.** `Saves.hash` walks every nested field (`saves.js:hash`), and `SKIP_TOP` excludes only `when`,
 `settings` and `meta` at the top level — so **new planet fields change every fingerprint**. That is intended (a v3 world

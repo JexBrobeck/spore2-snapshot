@@ -86,7 +86,8 @@ reference to it. It is a source-level check and says so.
 
 **Decision: the packed 19-byte row.** Reasons, in order: it is what the schema's types already imply; `saves.js` writes
 `i16`/`u16`/`u8` typed arrays natively (`TA`), so there is no custom codec; and it is **smaller in the file**, measured,
-not projected — on a real 40-record ring it costs **+8,588 B** gzipped against +22,177 B for Float32
+not projected — on real 40-record rings it costs **8,341–9,941 B** gzipped across three runs, against 13,461 B for Float32 on the
+same records (1.35×)
 (`UI-001-P2-VALIDATION.md` §6).
 
 Measured with the real save encoder (`tests/cal/calib.js`, the fixture's own text, one ring appended, gzip):
@@ -189,7 +190,10 @@ defend is worse than none; 0.001 is defensible and, more importantly, *insensiti
 **Connectivity: 4, and now the simulation itself decides it.** Plant, animal and fungus spread all average the four
 orthogonal neighbours and never the diagonals (`sim.js:2034`, `3676`, `4074`), so a range the model treats as continuous
 is one joined edge to edge. The lens using 4-connected is not imposing a stricter convention on the data — it is using
-the model's own definition. The rules disagree for **10 to 21 lineages per world** (42–100% of them), so the decision is
+the model's own definition. Other processes read a neighbourhood *with* diagonals — territory (`3066`), animal food
+(`3349`), tides (`4837`), flow (`4928`) — but they query a range rather than build it; a shape is what growth built. The
+lens states which rule it uses, because the same map is 1 patch or 5,184 depending on it
+(`UI-001-P2-FINAL-VALIDATION.md` §5). The rules disagree for **10 to 21 lineages per world** (42–100% of them), so the decision is
 real, and it now has a principled answer rather than a preference. (The correction pass chose 8 without evidence; the
 measurement reversed it, and the reversal is recorded rather than quietly applied.)
 

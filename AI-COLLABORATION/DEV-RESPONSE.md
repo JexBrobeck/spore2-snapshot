@@ -3,6 +3,75 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-021 — the final validation report, and three failures found
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** `AUD-021`
+- **Status:** **Open** — validation only; `SAVE_VERSION` still 2; nothing implemented; no item closed
+
+### The relay, recorded
+
+`AUD-021` arrived through the project director on 2026-11-29 and is committed in `AUDITOR-RESPONSE.md` as supplied. It was
+**relayed**. Hashes of the committed body:
+
+| Hash | Value |
+| --- | --- |
+| bytes | `99c9dc6b5227a0728c4a1de88171f38fb0a952808eeb76a6addf97fbd0720069` |
+| norm (markers stripped, whitespace collapsed) | `2bbe9497edc8deb051749f312375b4ba315ed2f2ca51cedd6bb54530117323bb` |
+
+The report is `UI-001-P2-FINAL-VALIDATION.md` §1–§9.
+
+### Sections 1–6, in one line each
+
+| # | Result |
+| --- | --- |
+| 1 | Nine living fixtures: `0.001` costs 0.44–3.19% of cells with ≤1 lineage moved; `0.01` costs 4.19–15.77%. **No fixture contradicts the saved world**, but `young` is the worst case for the threshold (3.19%) and the most sensitive to connectivity (10 of 10 lineages) |
+| 2 | 300 insertions into a 256 ring → 44 dropped, every one → **`unknown`**, **0** wrongly `never_recorded`; newest still `evicted`; worst case **20,304 B raw, +1,463 B gzipped** |
+| 3 | 35 lineages, 0 duplicate ids; a 2-lineage subtree wipe yields 2 distinct ids; 5 round trips preserve every id and `_spId`; a new lineage gets 69 = max+1. Four things remain unproven, listed in §3 of the report |
+| 4 | **33 deaths = 10 plants + 11 fungi + 12 animals**; 7 `extinct` entries (animals only); **5 animal deaths unrecorded** (ids 25, 34, 46, 54, 57); trimming ruled out (20 added, 20 held), naming ruled out (all named), cause = the two silent displacement paths |
+| 5 | Growth uses **4 neighbours** (`2034`, `3676`, `4074`); territory, food, tides and flow use a **disc or 3×3 box** (`3066`, `3349`, `4837`, `4928`). Diagonal contact *is* connected — for the queries, not for the process that builds a range |
+| 6 | 897 real rows, 17,043 B raw; **round trip 240/240 arrays identical, 8,970 values**; gzip **8,341 / 8,588 / 9,941 B** across three runs vs **13,461 B** for Float32 on the same records; checkerboard saturates 5,184 → 255 |
+
+### Three failures, reported rather than smoothed
+
+1. **The codec accepts a truncated payload.** A base64 array shortened to 6 characters decodes to 4 bytes, and
+   `saves.js` only rejects lengths that are not a multiple of the element size — so an even-length truncation produces a
+   silently short typed array. **Specification change:** `checkGame` must validate each `histShape` array's length against
+   the row count before the version bump. This is a condition of authorisation, not a detail.
+2. **My saturation test was wrong first time.** Cells at every other linear index create vertical strands, so it measured
+   72 patches, not saturation. Replaced by a checkerboard: 5,184 patches under 4-connectivity, 1 under 8, stored 255.
+3. **My death counters were read after my own kill**, which inflated plants by one. Read before anything removes a
+   lineage: **10 / 11 / 12 = 33**.
+
+### Correction to an earlier statement
+
+The decomposition was quoted as 12 plants / 10 fungi / 11 animals in `DEV-017`. Measured again: **10 plants, 11 fungi,
+12 animals**, and 12 dead animal ids matching the `aExtinct` counter exactly. The audit response is corrected in place;
+the dated DEV entries keep the old figure as history.
+
+### Reproducing it
+
+```
+NODE_PATH=<deps> node tests/cal/calib2.js                 # §1 fixtures + synthetics
+NODE_PATH=<deps> node tests/cal/validate.js ancient.s2w.txt        # §3 ids, §4 sources, real ring
+NODE_PATH=<deps> node tests/cal/final_validate.js ancient.s2w.txt  # §2 states, §3/4 again, §6 packed
+```
+
+Diagnostics are untracked by policy.
+
+### Decisions for the director
+
+1. `OCC = 0.001` — nine worlds; recommend accept.
+2. 4-connected — matches the rule that builds a range; recommend accept, with the rule printed in the lens.
+3. Packed 19 B — 8,341–9,941 B on real records, 1.35× smaller than Float32; recommend accept.
+4. `unknown` state and refusal-capped names — recommend accept.
+5. Animal history population-only — recommend accept.
+6. Tombstone cap 256 — overflow demonstrated; confirm the number.
+7. **`checkGame` length validation before the version bump** — recommend making it a condition of authorisation.
+8. Implementation authorisation — not requested.
+
 ## DEV-020 — the validation pass, and two of my own numbers corrected
 
 - **Date:** 2026-11-29
