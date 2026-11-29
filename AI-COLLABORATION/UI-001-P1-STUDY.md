@@ -141,8 +141,15 @@ The current record cannot. The minimum honest changes, **none of which are made 
 | Circular archive of the last **64 dead lineages**: name, colour, parents, last shape summary | ≈ 5 KB | small | new versioned field |
 
 That is enough for the four claims the brief makes — expansion, contraction, fragmentation, "the history remains" —
-without a single change to evolution, selection or reproduction. A full per-lineage mask history would be far more
-expensive and is not needed for a line chart plus a range timeline.
+without a single change to evolution, selection or reproduction.
+
+**Measured since, in `UI-001-P2-DATA-PROPOSAL.md`** (still no code changed): the summary ring is **50,400 B** typed and
+**+5,891 B** gzipped in this world's real save, for **about 1 ms** a simulated year. Two corrections came out of measuring
+it: the **bounding box does not work on a wrapping map** — 26 of this world's 35 lineages have range on both edges, so a
+box is the planet's full width — and the first row's nine numbers are therefore replaced by a wrap-safe centroid, spread
+and wrapped patch count. A full per-lineage mask history is not a guess either: **4.0 MB** packed at this world's
+occupancy, 14.5 MB unpacked, 43.5 MB if ranges ever went dense — 3 to 30 times the whole save, which is why it is not
+recommended yet.
 
 What can never be recovered is **depth**: a world already 443 years old has three recorded generations, and no later
 change brings back the ones the old code dropped. Every Evolution view therefore has to state the year its record

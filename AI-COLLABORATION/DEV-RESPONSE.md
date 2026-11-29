@@ -3,6 +3,53 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-014 — UI-001-P2: the recording proposal, with the numbers measured before anything is built
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** the director's UI-001-P1 review — C chosen, ten questions before implementation
+- **Status:** **Open** — proposal only. No simulation change, no save change, no RNG change, no game file touched.
+
+`UI-001-P2-DATA-PROPOSAL.md` answers the ten questions in the director's order, and carries a measurement log. Nothing
+in it is implemented, so nothing in it is `Verified`; the two diagnostics that produced the numbers
+(`tests/cal/record_cost.js`, `tests/cal/record_seam.js`) are deliberately untracked, as with every other diagnostic.
+
+| The director's question | The short answer |
+| --- | --- |
+| What lineage data is retained | id, parent **and parentName**, born, traits, current `share`/`pop`, and `cover` — the range, overwritten in place. Plus 40 yearly records of `pop`/`share` per lineage and 40 `histNames` names that are never trimmed |
+| What is lost at death | the range, the traits, the colour, and the parent's own parent. The name survives in `histNames`, the numbers in old records, the death in the ledger for **animals only** |
+| What compact summaries would preserve | growth, drift, fragmentation and concentration — the four claims the lens makes — at the record's resolution |
+| What remains impossible | the moving shape, any per-cell historical question, where inside its bounds a range was, and the manner of an extinction |
+| Storage, summaries vs snapshots | summary ring **50,400 B** (+5,891 B gzipped, measured); full masks **14.52 MB** unpacked, **4.00 MB** packed at this world's occupancy, **43.55 MB** dense. The director's 14.5 MB is right and is a floor |
+| Save version and migration | one bump to 3, one step stamping `from` = the world's year; old worlds open, record from then on, and never claim a past they do not have |
+| Cadence vs pace | sample exactly where `recordYear` samples — 40 rows — and because a row is 1 year at Off and 1 million years at the million setting, label each row with its own `geo` |
+| Performance | **≈1 ms** a simulated year for all 35 lineages (≈0.2% of a 551–586 ms year, measured across sessions); the bytes are the cost, not the compute |
+| Determinism | the `ledger.js` pattern: no random draw, nothing the simulation reads, proven by an on/off hash comparison; the identity hash re-cut belongs in its own commit |
+| Old vs new records | `from`, per-row `y`/`geo`, absence rendered as "before the record" and never as zero, and the archive's held endings printed against the three counters |
+
+### Two findings that change what was proposed to the director
+
+1. **The bounding box is not usable on this map.** Longitude wraps, and **26 of 35 lineages here have range on both edge
+   columns at once** (Krill on 28 rows). A bbox is then the planet's full width and a plain centroid can sit on the far
+   side of the world. The proposal replaces it with a wrap-safe nine: cells, share, centroid as mean cos/sin plus mean
+   latitude, latitudinal bounds, longitudinal spread, and a patch count taken **with** the wrap. A naive patch count
+differs from a wrapped one for 26 of 35 lineages here.
+2. **A full mask is cheaper than 14.5 MB and dearer than it looks.** This world's ranges occupy **9.2%** of the map, and
+   the save already packs maps sparsely, so a mask ring measures **4.0 MB**; if ranges ever went dense, packing costs 3
+   bytes a cell and the ring is **43.55 MB**. Both are in the proposal so the decision is not taken on the optimistic one.
+
+### Recommendation, and the ask
+
+Recommend **A (the nine-number shape row), B (plant and fungus extinctions on the existing ledger schema) and C (a
+64-entry dead-line archive)**, together, in one versioned step: ~60 KB uncompressed, ~6 KB compressed, one millisecond a
+year, and it takes named deaths from **7 of 33** to all of them going forward. **Do not** adopt full masks yet; ship L1,
+render the lens, and decide from a rendered view.
+
+The ask is unchanged from DEV-013 and is now the blocker on the visual half of this work: **a browser.** The game page
+still segfaults here (`signal 11`), so the current build's frame baseline does not exist, and no one has seen the
+prototype render. Everything above is measurement of data and cost; that is all this commit claims.
+
 ## DEV-013 — UI-001-P1: the lineage lens, built — and what the record cannot say
 
 - **Date:** 2026-11-29
