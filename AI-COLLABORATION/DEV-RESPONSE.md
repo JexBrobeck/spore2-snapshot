@@ -3,6 +3,82 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-019 — the final specification pass: six answers, two measured
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Commit:** this one
+- **Answers:** `AUD-019`
+- **Status:** **Open** — specification only; `SAVE_VERSION` still 2; nothing implemented; no item closed
+
+### The relay, recorded
+
+`AUD-019` arrived through the project director on 2026-11-29 and is committed in `AUDITOR-RESPONSE.md` as supplied. It was
+**relayed**. Hashes of the committed body:
+
+| Hash | Value |
+| --- | --- |
+| bytes | `90500bdcefe9c94c51e3a9c4c3cd0a23706e93437332717553f8e85a9a8cd112` |
+| norm (markers stripped, whitespace collapsed) | `51f3a91fad977803e10d402fa144f95836a2a6aff65365b73e63c2b1e8ddfee8` |
+
+The full specification is `UI-001-P2-SPEC-FINAL.md`. What it decides, and on what evidence:
+
+| Point | Decision | Evidence |
+| --- | --- | --- |
+| 1 per-id eviction | **tombstone ring** (`id`, `why`, `seq`, cap 256, 1,792 B) plus five display states; the word *evicted* only when the tombstone says so | `histNames` distinguishes "was recorded" from "never recorded" (`sim.js:1713–1719`) |
+| 2 schema | canonical block in the proposal; every stale `histShape.from` / `rows` / `deadLines.rows` fixed; **dated `AUD`/`DEV` entries are never rewritten** | a search of the whole folder, not just the addendum |
+| 3 representation | **packed, 19 B** | 18,240 B raw; **+15,377 B gzipped** vs **+22,177 B** for Float32, both measured in the real encoder |
+| 4 event identity | **the lineage id**; no new counter; `group` for mass removals | `_spId` spans plants, animals, fungi (`1850, 2156, 2584, 3954`) and is saved (`snapshot` copies every own field, `2905–2909`) |
+| 5 animals | population-only panel, no geography, never merged into a "lineages with history" count | animals carry `pop`/`share`, not `cover` |
+| 6 calibration | **OCC 0.001**, **4-connected** | measured below |
+
+### The calibration, measured not chosen
+
+`tests/cal/calib.js` on `ancient.s2w.txt` (144 × 72, 24 cover-bearing lineages, union-find on the wrapped grid):
+
+| Threshold | Cells | vs `OCC=0` | Lineages losing >10% | 4-vs-8 difference |
+| --- | --- | --- | --- | --- |
+| 0 | 19,444 | — | — | 36 patches, 12 of 24 lineages |
+| **0.001** | **19,216** | **−1.17%** | **1** | 36 patches, 12 of 24 |
+| 0.01 | 17,180 | −11.64% | 9 | 77 patches, 17 of 24 |
+
+`OCC = 0.001` filters strays without changing the picture; `0.01` moves 11.6% of cells and more than doubles the
+connectivity sensitivity, which is manufacturing fragmentation rather than measuring it.
+
+**Connectivity: 4, and this reverses the correction pass.** 4 and 8 disagree for 12 of 24 lineages, so the choice is real.
+Two ranges touching only at a corner are two ranges; counting the corner as continuous claims more continuity than the
+grid supports. The correction pass wrote 8 without evidence; this measurement decided against it, and the reversal is
+recorded in `UI-001-P2-CORRECTIONS.md` C4 as a superseded choice rather than quietly rewritten.
+
+### Two numbers the earlier drafts got wrong
+
+- **+5,891 B was not this ring's cost.** It came from a differently populated payload; quoting it for the chosen design
+  mixed two measurements, which is exactly what the audit warned against. The measured cost of the packed ring is
+  **+15,377 B**, and the proposal's §5 and §8 now say so.
+- **"0.4% compressed" was that same figure** as a percentage. The chosen ring is about **1.0%** of the gzipped save.
+
+### The browser claim, reconciled
+
+Three claims were live and only one was current: the page **does** render in the cloud browser (year 2, canvas
+1095 × 822, no console errors); it **does** segfault in this VM's local Chromium (an environment fact); and **no timed
+run** of the game page exists, so frame-rate claims remain unmeasured. The proposal §8 and `PLAYTEST-SCENARIOS.md` §2 are
+corrected — the playtester was being told to treat a render as surprising.
+
+### Decisions still needing the director
+
+1. Occupancy `0.001` — measured as insensitive below 0.01; confirm the constant.
+2. 4-connected patches — measured as differing for half the lineages; confirm (it reverses the previous choice).
+3. Packed 19-byte representation — measured at +15,377 B; confirm, since it fixes the save's growth.
+4. Animal lens treatment — population-only, no geography; or ask for a new recorded field, which is not a schema tweak.
+5. Tombstone cap 256 (1,792 B) — confirm the bound.
+6. **Implementation authorisation** — not requested and not implied.
+
+### Unchanged, and still open
+
+`SAVE_VERSION` is still 2; no simulation, RNG, hash or rendering code is touched; **answer 8 is still unanswered** — the
+four unaccounted animal deaths remain unaccounted, and naming them is still the first measurement to take if
+implementation is authorised.
+
 ## DEV-018 — nine corrections, and the arithmetic I got wrong
 
 - **Date:** 2026-11-29

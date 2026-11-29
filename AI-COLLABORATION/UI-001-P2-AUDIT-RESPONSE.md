@@ -49,7 +49,7 @@ Two consequences, both of which the answers below depend on:
 | Ring | Entry | Cap | Eviction order |
 | --- | --- | --- | --- |
 | `deadLines.chain` | `id, parent, name, born, bornGeo, died, diedGeo` | 256 | oldest death first, among entries **no living lineage descends from** |
-| `deadLines.shape` | the nine numbers of answer 4, for one year | 64 | same rule, same order |
+| `deadLines.shape` | the ten numbers of answer 4, for one year | 64 | same rule, same order |
 
 - **Protected while referenced.** Before an eviction, walk every living lineage's `parent` chain (`parent` is an id,
   `sim.js:1850–1853`). An entry on any such chain is not evictable, so an ancestor of a living lineage always survives,
@@ -191,7 +191,7 @@ storage decision that makes 40 rows affordable.
 | 7 | `latMin` | `Int16` | ×100 | southernmost occupied tile — unweighted extreme |
 | 8 | `latMax` | `Int16` | ×100 | northernmost occupied tile — unweighted extreme |
 | 9 | `lonSpread` | `Uint16` | ×10 (0.1°) | circular spread, 0–3600, from `R` |
-| 10 | `patches` | `Uint8` | count | 8-connected, longitude-wrapped, 255 = "255 or more" |
+| 10 | `patches` | `Uint8` | count | **4-connected**, longitude-wrapped, 255 = "255 or more" |
 
 **19 bytes a row** (2 + 2 + 2 + 2 + 2 + 2 + 2 + 2 + 2 + 1). Twenty-four cover-bearing lineages (14 plants, 10 fungi) ×
 40 records × 19 B = **18,240 B raw**. The earlier version of this section said 28 B and 26,880 B: both were wrong — nine
@@ -222,9 +222,11 @@ Semantics that the numbers depend on, stated so a test can disagree with them:
 
 `patches` **is stored**, and the earlier claim that it could be derived from the other nine was simply false: a cell
 count, a centroid, two bounds and one spread do not determine connected components, and two distributions with identical
-aggregates can have different counts. Its rule is written down because the rule changes the number — **8-connected**, on
-the map's own wrap `((ki+di+W)%W)`, saturating at 255 — and **26 of 35 lineages** straddle that seam, so the choice is
-not academic.
+aggregates can have different counts. Its rule is written down because the rule changes the number — **4-connected**, on
+the map's own wrap `((ki+di+W)%W)`, saturating at 255. Measured on the saved world, 4- and 8-connectivity disagree for
+**12 of 24 cover-bearing lineages** (36 patches in all), so this is not a cosmetic choice: two ranges that touch only at a
+corner are two ranges. The correction pass chose 8-connected without evidence; the measurement reversed it
+(`UI-001-P2-SPEC-FINAL.md` §6).
 
 **Falsifying test — `t_hist_schema`.** For a world run 100 years: every row's `cells` equals a fresh count of tiles with
 `cover ≥ OCC`; `shareBp` equals `Σcover / habCells × 10000` independently recomputed; a cover-halving test keeps `cells`

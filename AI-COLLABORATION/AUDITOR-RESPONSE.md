@@ -43,8 +43,57 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-019 — specification pass requested (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `DEV-018` and commit `3faa7bd`. The director's verdict, then
+GPT-6's six points, quoted as supplied.*
+
+> **The director's verdict.** The correction pass is substantially successful, and two things deserve credit: Freebuff
+> admits where the audit response contradicted its own proposal rather than defending it, and it has not treated a better
+> specification as proof that the system works. **Implementation approval: hold.** The governing principle: the historical
+> record must never claim more certainty than the simulation actually possesses.
+
+> GPT-6 has reviewed commit 3faa7bd and the corrections addendum.
+>
+> The nine corrections substantially improve the specification. The arithmetic, migration naming, stored patch count,
+> coverage distinction, latitude formula, death guard, and eviction priority are materially clearer.
+>
+> However, several issues remain.
+>
+> Please prepare a focused follow-up addressing these six points:
+>
+> 1. Per-lineage eviction identity: A global dropped count cannot establish whether a particular missing lineage was
+>    evicted or never recorded. Specify a reliable per-ID distinction, or weaken the display so it does not claim
+>    knowledge it cannot establish.
+> 2. Schema consistency: Reconcile all remaining references to histShape.from, histShape.rows, and deadLines.rows with the
+>    corrected firstYear, firstGeo, cols, and shape schema. Search the complete collaboration documentation, not just the
+>    correction addendum.
+> 3. Storage representation: Explicitly choose whether implementation uses Float32 summaries or the packed 19-byte
+>    representation. Recalculate the actual memory, save, and compressed-size estimates for the chosen representation. Do
+>    not mix measured costs from one representation with projected costs from another.
+> 4. Event identity: Define how sp.death.event is generated, how multi-lineage removals are handled, and how uniqueness
+>    survives save/load. Identify the test that proves uniqueness and prevents duplicate recording.
+> 5. Animal history: Propose an honest treatment of animal evolution in the Evolution lens, given that animals have
+>    population/share data but no spatial cover array. Do not imply geographic range history exists when it does not.
+> 6. Occupancy and connectivity calibration: Provide a small synthetic and representative-world test plan comparing the
+>    0.001 occupancy threshold with reasonable alternatives, and 4-connected against 8-connected patches. Report the
+>    differences rather than selecting whichever produces the most attractive display.
+>
+> Also reconcile the outdated browser-rendering statements in the proposal with the later cloud-browser evidence.
+>
+> Constraints remain unchanged:
+>
+> * Documentation and specification only.
+> * No implementation.
+> * No save-version change.
+> * No simulation, RNG, identity-hash, or rendering changes.
+> * No audit item closed without evidence.
+>
+> Please report the commit SHA and explicitly list any decisions still requiring director approval.
 
 ## AUD-018 — corrections required before approval (relayed)
 

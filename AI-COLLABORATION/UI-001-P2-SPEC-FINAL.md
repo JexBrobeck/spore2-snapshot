@@ -1,0 +1,212 @@
+# UI-001-P2 — the final specification pass
+
+Six points from `AUD-019`, answered as specification. Two of them (occupancy, connectivity) are now **measured** rather
+than argued, because the saved world carries real `cover` arrays and the answer was one script away. Nothing here is
+implemented; `SAVE_VERSION` stays 2 and no audit item is closed.
+
+---
+
+## 1. Per-lineage eviction identity — a tombstone, and four honest states
+
+**The defect.** `dropped` is a global counter. "One entry was evicted" cannot tell lineage 42 (which never had a shape)
+from lineage 57 (whose entry was evicted). The display would have claimed knowledge it does not have.
+
+**The fix.** Eviction leaves a **tombstone**: `deadLines.tomb = { id: Uint32Array, why: Uint8Array, seq: Uint16Array }`,
+capped at 256, plus `tombDropped`. `why` is `1` for a chain eviction and `2` for a shape-only eviction; `seq` is the
+eviction number, so the order is recordable and deterministic. Cost: **1,792 B** at the cap. When the tombstone ring
+itself overflows, `tombDropped` counts it — and that is exactly the case where the lens must stop claiming to know.
+
+Four states, and the lens picks one from data alone:
+
+| State | Test | What the lens says |
+| --- | --- | --- |
+| `held` | in `chain`, has a shape | the name, the dates, its last range drawn |
+| `chain only` | in `chain`, no shape | the name and dates, "its last range was not kept" |
+| `evicted` | in `tomb` (and not in `chain`) | the name, "its record was evicted" — **per id**, from the tombstone |
+| `not in the record` | in `histNames` but neither `chain` nor `tomb` | the name, "it was recorded, but its record is not kept and the eviction is older than the tombstone list" |
+| `never recorded` | no `histNames` entry | "never recorded" — it did not live long enough to be seen by a record |
+
+`histNames` is what makes the last two distinguishable: it is written by `recordYear` for every lineage alive at a
+record (`sim.js:1713–1719`), so its presence means "this lineage existed at a record" and its absence means "it did not".
+Without that, absence would be undecidable — which is the trap the earlier draft fell into.
+
+**The rule that follows:** the word *evicted* is used **only** when the tombstone says so. Everything else is the weaker,
+true statement. A global count is never used to explain an individual.
+
+**Test — `t_hist_evict` (extended).** Build four lineages that reach the four states, force eviction with caps of 2, then
+assert each renders its own state and that no id is labelled `evicted` without a tombstone entry. Assert
+`tomb.length + tombDropped === deathsEvicted`.
+
+## 2. Schema reconciliation — one structure, and the rule for what may be edited
+
+Every stale reference in the live specification, found by searching the whole folder rather than the correction doc:
+
+| Where | Was | Now |
+| --- | --- | --- |
+| proposal §10 | `histShape.from` | `histShape.firstYear` and `firstGeo` |
+| proposal §10 | `histShape.rows[i].y` | the row's own `y` (the ring row carries the clock; the shape columns carry the numbers) |
+| proposal §10 | `deadLines.rows` vs the counters | `deadLines` retention vs the death counters |
+| audit §1 | "the nine numbers of answer 4" | the ten numbers (§4 there) |
+| corrections C1 | "nine … plus `patches`" | consistent with the ten-number row |
+
+**The canonical block**, which every other document now refers to rather than restating:
+
+```
+histShape = { v: 1, firstYear: <year | null>, firstGeo: <geoYears>, cols: { '<kind><id>': { <10 fields> } } }
+deadLines = { chain: [...], shape: [...], tomb: { id, why, seq }, dropped, droppedProtected,
+              deathsTotal, deathsRecorded, deathsRetained, deathsEvicted, tombDropped }
+```
+
+**What may be edited, and what may not.** Live specifications — the proposal, the audit response, the corrections, the
+study's schema mentions — are corrected in place. **Dated message entries (`AUD-NNN`, `DEV-NNN`) are never rewritten**:
+they are the record of what was said on that date, and editing them would destroy the only evidence that the
+contradiction existed and was admitted. A later entry names what it supersedes; that is what `DEV-018` and this document
+do.
+
+**Test — `t_hist_schema_names`** (a documentation check, run like the others): no live document contains `histShape.from`,
+`histShape.rows`, or `deadLines.rows`; the canonical block appears once, in the proposal, and every other mention is a
+reference to it. It is a source-level check and says so.
+
+## 3. Storage representation — packed, and the cost is now measured
+
+**Decision: the packed 19-byte row.** Reasons, in order: it is what the schema's types already imply; `saves.js` writes
+`i16`/`u16`/`u8` typed arrays natively (`TA`), so there is no custom codec; and it is **smaller in the file**, measured,
+not projected.
+
+Measured with the real save encoder (`tests/cal/calib.js`, the fixture's own text, one ring appended, gzip):
+
+| Representation | Raw | Base64 JSON | **Gzipped delta** |
+| --- | --- | --- | --- |
+| packed, 10 fields, 19 B (chosen) | 18,240 B | ≈24,320 B | **+15,377 B** |
+| Float32, 10 fields, 36 B (measurement vehicle) | 34,560 B | ≈46,080 B | +22,177 B |
+| the earlier summary-ring figure | 50,400 B | — | +5,891 B — **superseded** |
+
+Two honesty notes, both needed:
+
+- **The +5,891 B is not this ring's cost.** It came from a differently populated payload (the proposal's own log records
+  that a zero-filled payload costs +219 B, which is a floor of the encoding, not a measurement of data). Any sentence
+  quoting it as the cost of the chosen ring is wrong and has been corrected in the proposal.
+- **The series is synthetic**: real magnitudes from the fixture's lineages, a deterministic walk for the 40 records. The
+  entropy of real shapes may differ, so 15.4 KB is the best available figure, not a certainty. What is certain is the
+  *comparison*: packed costs 6.8 KB less in the file than Float32 for the same data, because it is 16.3 KB smaller raw.
+
+**Test — `t_hist_schema` (extended):** the serialised ring is exactly `19 × rows` bytes; a saved and reloaded ring is
+byte-identical; and the save's gzip delta is recorded in the test's NUMBERS output, so a regression in size is visible
+rather than discovered by a player whose slot filled up.
+
+## 4. Event identity — the lineage id, and nothing new
+
+**Definition.** `event` **is the lineage's own id.** No new counter.
+
+- **One counter already spans all three kinds**: `_spId` is used for plants (`sim.js:1850`), animals (`2156`), daughters
+  (`2584`) and fungi (`3954`), so an id is unique across `species`, `fungi` and `animals`.
+- **It survives save and load**: `snapshot()` copies every own non-function field (`sim.js:2905–2909`), `_spId` included,
+  and `restore()` writes them back — so a reloaded world continues the sequence rather than restarting it.
+- **It is not reused for a recorded lineage**: `_spId--` appears only on abandoned creations
+  (`3802, 3878, 3901, 3922, 4167, 4238, 4245, 4403, 4411`), which never joined an array and were therefore never
+  recorded. The number is handed to the next attempt; no death event exists for the attempt that was thrown away.
+- **Mass removals keep one event each.** `killLineageAt` removes a subtree: each removed id gets its own `event`, and all
+  of them carry the same `group` (the top lineage's id). The lens can say "five wiped out together" without collapsing
+  five identities into one, which is the failure mode a shared event id would create.
+
+So `sp.death = { y, geo, event: sp.id, group: <id | 0>, recorded: true }`, and the ledger entry carries `event` too.
+
+**Test — `t_hist_event_id`.** Four assertions: (a) no two death events share an `event`; (b) every `event` equals the id
+of a lineage that is absent from all three arrays; (c) after save → load, an already-dead lineage's `event` is unchanged
+and a newly dead one gets an id above every previously used one; (d) `killLineageAt` on a five-lineage subtree produces
+five distinct events sharing one `group`. (d) is the one that fails if someone shortcuts by using the group id as the
+event.
+
+## 5. Animal history — population is not range, and the lens will say so
+
+Animals have `pop` and `share` per record in the ring, plus `histDiet` (diet, land-or-sea). They have **no `cover`
+array**, so they have no geography to record. The lens must not blur this.
+
+| Group | What the ring holds | What the lens may show | What it may not |
+| --- | --- | --- | --- |
+| plants | `cells`, `shareBp`, centroid, bounds, spread, patches | range over time, on the map, with the ten numbers | — |
+| fungi | the same | the same | — |
+| animals | `pop`, `share`, diet, land/sea | a **population** series, and a share-of-habitat series | any map, any range, any "where", any shared legend with the plants |
+
+Three interface rules follow, and they are binding:
+
+1. **Animal rows are not plotted on the geographic views.** They appear in a separate panel headed "population, not
+   range", with the reason in one sentence: animals are counted, not mapped.
+2. **The three groups are labelled, never merged** in a single count of "lineages with history". A summary that says
+   "35 lineages recorded" while 11 of them have no geography is a claim the data does not support.
+3. **The audit table gets a third column**: group, and whether geography exists for it — the same counted-versus-named
+   discipline the prototype already applies to deaths.
+
+**Test — `t_hist_animal_label`** (renderer-level, model-checkable): given a ring with plant, fungus and animal ids, the
+animal ids produce no map series and do appear in the population panel; no axis label on the animal panel mentions range
+or cells.
+
+**Still open, and named rather than solved:** whether the Evolution lens should attempt an animal *range* at all in a
+later version (it would need a new recorded field, not a reinterpretation of `pop`). That is a director's decision, not
+a specification detail, and nothing here depends on it.
+
+## 6. The two choices, now measured
+
+`tests/cal/calib.js` reads the fixture's live `cover` arrays: 144 × 72, **24 cover-bearing lineages** (14 plants,
+10 fungi), union-find components on the wrapped grid.
+
+| Threshold | Occupied cells | vs `OCC=0` | Lineages losing >10% | 4-vs-8 patch difference | Lineages where it differs |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 19,444 | — | — | 36 patches | 12 of 24 |
+| **0.001 (chosen)** | **19,216** | **−1.17%** | **1** | 36 patches | 12 of 24 |
+| 0.01 | 17,180 | −11.64% | 9 | 77 patches | 17 of 24 |
+
+**Occupancy: 0.001, and the evidence is that the choice barely matters below 0.01.** Between 0 and 0.001 the count moves
+1.17% and one lineage moves more than 10% — so 0.001 removes stray single cells without changing the picture. At 0.01 the
+count moves 11.64%, nine of 24 lineages shift by more than 10%, and the connectivity sensitivity more than doubles
+(36 → 77): a threshold that high does not merely filter noise, it manufactures fragmentation. A threshold nobody can
+defend is worse than none; 0.001 is defensible and, more importantly, *insensitive*.
+
+**Connectivity: 4. The measurement is what decided it.** 4- and 8-connectivity disagree for **12 of 24 lineages**, so
+this is not a cosmetic choice. Two ranges that touch only at a corner are two ranges: diagonal contact is a knife-edge on
+a lat/lon grid, and counting it as continuous would claim more continuity than the grid supports. That is the same rule
+as everywhere else here — do not claim more than the data has. (The correction pass chose 8 without evidence; this
+measurement reverses that, and the reversal is recorded rather than quietly applied.)
+
+**Calibration test — `t_hist_calib`.** Runs the same comparison on three fixtures plus five synthetic worlds (one blob,
+two blobs, a full-latitude band, a seam-crosser, a diagonal-only pair) and **fails if the implementation's rule differs
+from the specified one** — the point is not to re-pick the numbers, it is to make sure the code and the document agree.
+The synthetic diagonal pair is the case that separates 4 from 8 with no ambiguity.
+
+**What the numbers cannot say:** one world. 24 lineages, one planet, one moment. Whether 0.001 holds for a primordial
+world with a single shore mat is untested, which is why the test runs on three fixtures and reports the per-world figure
+instead of asserting a global constant.
+
+## 7. Browser-rendering statements, reconciled
+
+Three different claims were live in the documents, and only one of them was current:
+
+| Claim | Status |
+| --- | --- |
+| "the game page's renderer segfaults here" | **true of this VM's local Chromium** (`SEGV_MAPERR`, headless shell and full build) — an environment fact |
+| "the game page cannot render in the cloud browser" | **false**, and corrected: it loads and runs (year 2, canvas 1095 × 822, no console errors) |
+| "no frame time exists for the current build" | **still true** — the cloud browser renders but has no timing harness, so the director's baseline is unmet for a different reason than the one stated |
+
+Fixed in the proposal §8 and in `PLAYTEST-SCENARIOS.md` §2, where the playtester was being told the page segfaults and to
+treat a render as surprising. It is not surprising: it renders. What has never happened is a *timed* run.
+
+## 8. Decisions still needing the director
+
+1. **Occupancy 0.001** — measured as insensitive below 0.01; confirm the constant.
+2. **4-connected patches** — measured as differing for half the lineages; confirm the rule (it reverses the correction
+   pass's choice).
+3. **Packed 19-byte representation** — measured at +15,377 B gzipped against +22,177 B for Float32; confirm the choice,
+   since it fixes the save's growth.
+4. **Animal lens treatment** — population-only panel, no geography. Confirm, or ask for an animal range field (which
+   would be a new recording, not a schema tweak).
+5. **Tombstone cap 256** (1,792 B) — confirm, or pick a different bound.
+6. **Implementation authorisation itself** — not requested here, and not implied.
+
+## 9. What this pass does not do
+
+- No implementation. No save-version change. No simulation, RNG, hash or rendering change.
+- **Answer 8 remains unanswered**: four of eleven animal deaths in the sampled world are still unaccounted for, and the
+  measurement that would name them has not been taken. C7 and `t_hist_exactly_once` make the invariant testable; they do
+  not make it true.
+- No audit item is closed. Every row above is a specification awaiting review, and the only thing that closes one is a
+  measurement or a passing test on a named commit.

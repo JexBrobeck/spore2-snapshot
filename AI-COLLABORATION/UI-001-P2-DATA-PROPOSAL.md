@@ -114,7 +114,7 @@ bounding box does not survive contact with the map**, so this is the corrected s
 | 6 | `latMin` | `Int16` ×100 | ±90° | how far poleward it reaches — the unweighted extreme |
 | 7 | `latMax` | `Int16` ×100 | ±90° | as above |
 | 8 | `lonSpread` | `Uint16` ×10 | 0…360° | the circular spread `√(−2 ln R)`: how wide it is, without a box that spans the seam |
-| 9 | `patches` | `Uint8` | 0…255 | fragmentation, **stored**, 8-connected on the map's wrap; 255 means "255 or more" |
+| 9 | `patches` | `Uint8` | 0…255 | fragmentation, **stored**, **4-connected** on the map's wrap; 255 means "255 or more" (the connectivity is measured, not assumed: `UI-001-P2-SPEC-FINAL.md` §6) |
 
 **Nine numbers plus the denominator: 19 bytes a row**, and one of the nine (`patches`) is stored rather than derived —
 aggregates cannot reconstruct connected components, so a derived count would have been a fiction. Coverage (2) and
@@ -164,8 +164,8 @@ All measured on this world (§14), 144 × 72 = 10,368 cells, 35 lineages, 40 rec
 
 | Level | What is stored | Bytes a lineage a record | All lineages, 40 records | Against the 1.47 MB gzipped save |
 | --- | --- | --- | --- | --- |
-| **L1** compact summary, measured form | 9 numbers, `Float32Array` | 36 | **50,400 B** | 3.4% in RAM; **+0.4% compressed (measured)** |
-| **L1′** the packed form (audit response §4) | 10 numbers, `Int16`/`Uint8` | 19 | **18,240 B** | 1.2% raw; JSON ≈24,300 B (base64, 4/3); **compressed unmeasured** |
+| **L1** summary as `Float32Array` — the measurement vehicle, not the choice | 9 numbers, `Float32Array` | 36 | 50,400 B | +5,891 B on that payload; see the note below |
+| **L1′** the packed form — **the representation chosen** | 10 numbers, `Int16`/`Uint8` | 19 | **18,240 B** | JSON ≈24,300 B (base64, 4/3); **compressed +15,377 B, measured** |
 | L1 as JSON objects instead | the same, as `[id, …]` arrays | ≈ 36.8 (measured) | 51,450 B | 3.5% in RAM; compressed not measured |
 | **L1.5** coarse mask, 48 × 24 | 1 byte a cell, then packed | 1,152 | 1,612,800 B (1.61 MB) | +110% |
 | **L2** full mask, 144 × 72, unpacked | 1 byte a cell | 10,368 | **14,515,200 B (14.52 MB)** | 10× the save |
@@ -181,6 +181,14 @@ Two things this table settles:
 - **The marginal compressed cost of L1 was measured, not estimated**: appending the ring to this world's real save text
   and gzipping again moved the file from 1,470,340 B to 1,476,231 B — **+5,891 B**. A zero-filled typed-array payload
   compresses to +219 B, which is the floor of the encoding, not the cost of the data.
+
+**The representation is decided, and the cost is measured on the chosen one.** `18,240 B` raw packed costs **+15,377 B**
+gzipped in the real encoder; the `Float32` form of the same data costs **+22,177 B** (34,560 B raw). The earlier `+5,891 B`
+figure was a differently populated payload — the proposal's own log notes that a zero-filled payload costs +219 B — and it
+is **not** the cost of this ring; quoting it for the chosen design would mix two payloads. The series behind the +15,377 B
+is synthetic (real magnitudes, deterministic walk), so the figure is the best available, not a certainty; the
+*comparison* between the two representations is exact, because both were measured the same way
+(`UI-001-P2-SPEC-FINAL.md` §3, `tests/cal/calib.js`).
 
 The 40-record depth is what makes masks expensive, not the maps: 240 records (the depth `Insight.sample` uses for the
 history scrubber) would multiply every mask row by six.
@@ -267,10 +275,13 @@ Risks worth naming:
 
 - It is a **new pass over data that is already in cache** for the rest of the year's work, so the measured ~1 ms is
   optimistic in a browser mid-year; treat it as a floor, as with every other measurement here.
-- The record grows the save by about 0.4% compressed for A (measured), which matters for the 50 MB file cap and the
-  phone's storage, not for load time; the gzip delta was measured, the load-time delta was not.
-- **Not measured, not measurable here:** any frame time of the current build. The game page still segfaults in this
-  environment, so the director's baseline instruction remains unmet (§14).
+- The record grows the save by about **1.0% compressed** (measured: +15,377 B for the chosen packed ring), which matters
+  for the 50 MB file cap and the phone's storage, not for load time; the gzip delta was measured, the load-time delta was
+  not.
+- **Not measured:** any frame time of the current build. This VM's local Chromium still dies on the game page
+  (`SEGV_MAPERR`), but the cloud browser renders it (year 2, canvas 1095 × 822, no console errors), so the blocker is a
+  missing timing harness rather than a page that cannot run. The director's baseline is still unmet, for the corrected
+  reason (`UI-001-P2-SPEC-FINAL.md` §7).
 
 ## 9. Determinism guarantees, and how they will be tested
 
@@ -307,11 +318,11 @@ legible rather than to hide it, and to keep "we did not record it" distinguishab
 
 | Marker | Where | What it says |
 | --- | --- | --- |
-| `histShape.from` | per planet, set at the upgrade to that world's year | "the record begins in year 443" — printed permanently by the lens, not in a tooltip |
-| `histShape.rows[i].y`, `.geo` | per record | the calendar year and the geological year of that row; the lens labels the axis with the real span (§7) |
+| `histShape.firstYear` and `firstGeo` | per planet, set at the upgrade to the world's own clock | "the record begins in year 443" — printed permanently by the lens, not in a tooltip |
+| a row's `y`, `.geo` | per record, in the ring row | the calendar year and the geological year of that record; the lens labels the axis with the real span (§7) |
 | absence of a row for a living lineage | the record's own key set | **not recorded** — never drawn as zero. Only a row that exists may be drawn |
 | absence of a row for a lineage that did not exist yet | `born` (already stored) / the archive's `died` | "not yet alive" / "already gone", which is why C is part of the same proposal: without it, a dead line's missing rows have no explanation |
-| `deadLines.rows` vs the three counters | the archive and `aExtinct`/`extinct`/`fExtinct` | "we hold 9 of 12 animal endings, 0 of 10 plant endings" — counted, not asserted, exactly as the prototype's audit table already does |
+| `deadLines` retention vs the death counters | the archive, `deathsTotal`/`deathsRecorded`/`deathsRetained`/`deathsEvicted`, and `aExtinct`/`extinct`/`fExtinct` | "we hold 9 of 12 animal endings, 0 of 10 plant endings" — counted, not asserted, exactly as the prototype's audit table already does |
 | `histShape.v` | per planet | which recording rule wrote the rows, so a later change of definition is visible instead of being blended with older rows |
 
 And the rule that follows from all of it: **the lens must render the left edge of every chart as "before the record",

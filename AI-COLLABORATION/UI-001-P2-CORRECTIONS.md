@@ -81,7 +81,9 @@ expensive — it was impossible, and I wrote it.
 
 **What it is now.** **Stored**, as a tenth number, with the rule written down:
 
-- **8-connected** (a diagonal neighbour joins), on the map's own longitude wrap `((i + di + W) % W)`;
+- **4-connected** (a shared edge joins; a corner does not), on the map's own longitude wrap `((i + di + W) % W)`.
+  **Superseded choice:** this pass wrote 8-connected, and the measured calibration behind `UI-001-P2-SPEC-FINAL.md` §6
+  shows the two rules disagree for 12 of 24 lineages — so the rule was reversed to 4 on evidence, not preference;
 - `Uint8`, saturating at **255**, which is read as "255 or more" — a count that large is "fragmented", and the lens says
   so rather than a number it cannot defend;
 - the wrap and the connectivity are part of the definition, because both change the count (**26 of 35** lineages here
