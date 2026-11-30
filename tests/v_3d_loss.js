@@ -8,6 +8,15 @@ module.exports = async (page, log) => {
 
   const lit = () => page.evaluate(() => { const c = document.getElementById('map'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < x.length; i += 4) if (x[i] + x[i + 1] + x[i + 2] > 30) n++; return n; });
 
+  /* Known state: the globe. The page opens on `surface` (game.js: view = 'surface'), a view the 3D layer hands back to 2D
+     by design (vis3d-loader.js `handles()`: globe, system, close), so asking for 3D from there tests nothing about context
+     loss. BASELINE-001 (2026-11-30): test setup only; production code unchanged. */
+  const pickView = v => page.evaluate(v => { const b = document.querySelector(`#views [data-v="${v}"]`); if (b) b.click(); return !!b; }, v);
+  await pickView('globe');
+  await s(600);
+  const atGlobe = await page.evaluate(() => window.__sys().view);
+  check('The globe view is active before 3D is asked for', atGlobe === 'globe', "'globe'", atGlobe);
+
   await page.click('#btn3d');
   await s(4000);
   const on = await page.evaluate(() => ({ active: window.__vis3d.active(), cls: document.body.classList.contains('using3d'), pressed: document.getElementById('btn3d').getAttribute('aria-pressed') }));
@@ -35,10 +44,15 @@ module.exports = async (page, log) => {
   await s(800);
   check('Asking for 3D again does not retry the lost context', click3d === false && !(await page.evaluate(() => window.__vis3d.active())), 'stays in 2D', String(click3d));
 
-  await page.evaluate(() => { const b = document.querySelector('#views button[data-v="globe"]'); if (b) b.click(); });
+  /* the loss must not strand the controls: leave the globe for the flat map, then come back, still in 2D */
+  await pickView('surface');
   await s(800);
-  const usable = await page.evaluate(() => ({ view: eval('view'), active: window.__vis3d.active() }));
-  check('View navigation still works after the loss', usable.view === 'globe' && !usable.active, 'globe, 2D', JSON.stringify(usable));
+  const toSurface = await page.evaluate(() => ({ view: window.__sys().view, active: window.__vis3d.active() }));
+  check('View navigation still works after the loss (back to the flat map)', toSurface.view === 'surface' && !toSurface.active, 'surface, 2D', JSON.stringify(toSurface));
+  await pickView('globe');
+  await s(800);
+  const usable = await page.evaluate(() => ({ view: window.__sys().view, active: window.__vis3d.active() }));
+  check('View navigation still works after the loss (back to the globe, still 2D)', usable.view === 'globe' && !usable.active, 'globe, 2D', JSON.stringify(usable));
 
   await page.screenshot({ path: '/tmp/3d-after-loss.png' });
   log(pass + ' passed, ' + fail + ' failed');
