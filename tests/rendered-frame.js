@@ -126,9 +126,14 @@ function verify(frame, core, opts) {
       const shape = parts[i].shape;
       const have = got.get(i);
       if (have === undefined) { stats.missing++; fail('missing-part', 'agent ' + f.id + ' part ' + i + ' (' + shape + ') was never submitted'); continue; }
+      /* The descriptor shape is checked for every expected part, aliased or not: a part recorded as another shape is a
+         false record even when the mesh it names is the right one. */
+      if (have.shape !== shape) {
+        fail('part-shape', 'agent ' + f.id + ' part ' + i + ' is a ' + shape + ' in the descriptor but was recorded as ' + have.shape);
+        continue;
+      }
       if (MESH_SHAPES.indexOf(shape) >= 0) {
-        if (have.shape !== shape) fail('part-shape', 'agent ' + f.id + ' part ' + i + ' is a ' + shape + ' in the descriptor but was submitted as ' + have.shape);
-        else if (have.mesh !== shape) fail('part-shape', 'agent ' + f.id + ' part ' + i + ' (' + shape + ') was drawn by the ' + have.mesh + ' mesh rather than its own category');
+        if (have.mesh !== shape) fail('part-shape', 'agent ' + f.id + ' part ' + i + ' (' + shape + ') was drawn by the ' + have.mesh + ' mesh rather than its own category');
         continue;
       }
       const alias = MESH_ALIAS[shape];

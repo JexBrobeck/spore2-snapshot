@@ -49,8 +49,11 @@ function buildFrame(rec, agents, o) {
       if (opt.displace === a.id) world = world.map((v, k) => (k === 12 ? v + 0.05 : v));
       if (opt.rotate === a.id) world = RF.mul4(RF.mul4(g, [0.99955, 0, -0.03, 0, 0, 1, 0, 0, 0.03, 0, 0.99955, 0, 0, 0, 0, 1]), local);
       if (opt.nan === a.id) world = world.map((v, k) => (k === 13 ? NaN : v));
+      /* `wrongShapeAt`/`wrongMeshAt` corrupt only the two recorded identity fields, leaving the real submission alone. */
+      const recShape = opt.wrongShapeAt === a.id + ':' + pi ? 'wing' : p.shape;
+      const recMesh = opt.wrongMeshAt === a.id + ':' + pi ? 'body' : mesh;
       put(i, world, buffer);
-      rec.submit(slot, a.id, pi, p.shape, mesh, i, local, buffer.array, i);
+      rec.submit(slot, a.id, pi, recShape, recMesh, i, local, buffer.array, i);
       counts[mesh] = Math.max(counts[mesh] || 0, i + 1);
       wrote++;
       if (opt.duplicatePart === a.id && pi === 0) {
@@ -102,6 +105,17 @@ function buildFrame(rec, agents, o) {
   check('The ends=2 animal has full descriptor coverage with no unsupported geometry',
     vq.failures.length === 0 && Object.keys(vq.stats.unsupported).length === 0 && vq.stats.aliased.box === 4,
     '4 aliased, 0 failures', JSON.stringify({ failures: vq.failures.length, unsupported: vq.stats.unsupported, aliased: vq.stats.aliased }));
+  { /* A: descriptor shape is enforced for aliased parts too, not only the mesh they name */
+    const cleanFeet = feet.every(i => i.shape === 'box' && i.mesh === 'foot');
+    check('A correct box descriptor shape drawn by the foot mesh passes',
+      cleanFeet && !codes(vq).includes('part-shape') && !codes(vq).includes('alias-mismatch'), 'box → foot accepted',
+      feet.map(i => i.shape + '→' + i.mesh).join(','));
+    const boxOrdinal = quadSpec.parts.findIndex(p => p.shape === 'box');
+    { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { wrongShapeAt: '1:' + boxOrdinal });
+      verdict('An aliased part recorded with the wrong descriptor shape fails', RF.verify(f, CORE, { frameId: f.frameId }), 'part-shape', 'part-shape'); }
+    { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { wrongMeshAt: '1:' + boxOrdinal });
+      verdict('An aliased part drawn by the wrong mesh fails', RF.verify(f, CORE, { frameId: f.frameId }), 'alias-mismatch', 'alias-mismatch'); }
+  }
   { /* foot geometry, colour and gait come from the shared foot category, so nothing diverges */
     const feetParts = quadSpec.parts.filter(p => p.shape === 'box');
     const plainFeet = CORE.modelSpec(Object.assign({}, SPECIES.quad, { L: { limbs: 2, ends: 1, tail: 1, reach: 3, eyes: 1, skin: 1, size: 1 } })).parts.filter(p => p.shape === 'foot');

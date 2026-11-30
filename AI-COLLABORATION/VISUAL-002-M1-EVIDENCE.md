@@ -474,3 +474,22 @@ and the original species are unchanged.
   screenshot claim is made. CPU-side verification remains a separate gate from rendered pixels.
 
 M1 is not accepted by this document; M2–M6 remain held.
+
+### 13.6 Final diagnostic amendment: the aliased branch checks the descriptor shape (`9f2b300` audit)
+
+The independent audit accepted the production geometry correction and found one remaining false pass in the verifier:
+the aliased branch compared the recorded mesh with the documented alias but never compared the recorded **shape** with
+the expected one. A `box` part recorded as `wing` with the correct `mesh: 'foot'` therefore passed.
+
+The shape equality check now runs for every expected part, before the mesh is considered, so neither a wrong shape nor a
+wrong mesh can hide behind a correct alias. Three targeted regressions cover it:
+
+| Record | Verdict |
+| --- | --- |
+| `shape: box`, `mesh: foot` (the real production record) | passes |
+| `shape: wing`, `mesh: foot` | `part-shape` — "part 6 is a box in the descriptor but was recorded as wing" |
+| `shape: box`, `mesh: body` | `alias-mismatch`, with `slot-collision` and `slot-gap` following from the mis-recorded slot |
+
+`node tests/t_rendered_frame.js`: **43 passed, 0 failed**. Full subset: **7 of 7 tests, 175 checks, 0 failed.** No
+production geometry, morphology, animation, recorder capacity, simulation, reference-hash or save-format change was made
+for this amendment.
