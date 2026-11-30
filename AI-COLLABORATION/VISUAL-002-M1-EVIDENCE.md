@@ -190,7 +190,7 @@ triangles; crust 0.47 × 0.12 NDC (it now shows its surface) instead of a 46-uni
 distance 34.0.
 
 **Not verified here.** The page's own pixels and console cannot be observed without a browser. The sheet's numbers above
-are geometry and projection, not a screenshot.
+are geometry and projection, not a screenshot. Codex has since confirmed the rendered result independently (§10).
 
 ### 8.3 Still outstanding
 
@@ -273,8 +273,8 @@ token, requires a repeatable read, and requires that the record is non-empty. Ch
   pixels those matrices describe. Screenshots and visual acceptance remain separate gates.
 - The write-path defect above is demonstrated in Node against the real recorder and verifier. No WebGL run, screenshot
   or console capture was possible in this environment; the page gate is Codex's to run.
-- The morphology sheet's framing correction (§8.2) is still a **demonstrated framing defect whose browser-level
-  resolution is unverified**; geometry and projection are measured, the rendered pixels are not.
+- The morphology sheet's framing correction (§8.2) is **independently confirmed by Codex** on both quality tiers
+  (§10); this environment still cannot render it.
 - R2 and its milestone boundaries are unchanged; M1 remains unaccepted and M2 is not started.
 
 ### 9.5 Commands
@@ -288,3 +288,20 @@ CHROME_ARGS="--no-sandbox --disable-dev-shm-usage" W=1400 H=850 node tests/serve
 
 Criteria: `v_3d_surface` 23/23 on both viewports, with the submitted-frame check reporting zero failures and a
 non-empty record.
+
+## 10. Independent C1 confirmation (Codex, 2026-11-30)
+
+The blank morphology-sheet defect is closed. Codex independently rendered the candidate at `2e067e4` and confirmed:
+
+| Result | Detail |
+| --- | --- |
+| All twelve forms render | 12 of 12 plant, fungus and animal forms, on both the high and the low quality tier |
+| No page errors | none reported |
+
+Codex retains both screenshots and their diagnostics. The implementation tested is `surface-sheet.html` from `a9e3653`,
+unchanged in `2e067e4` and unchanged since; no further morphology-sheet work is outstanding, and none is planned unless a
+new defect is demonstrated.
+
+This confirmation covers the morphology sheet only. It does not accept M1, it does not extend to the close-up surface
+gate, and it does not cover the rendered-frame diagnostics in §9, whose page gate Codex runs after reviewing that
+corrective SHA. R2 remains the governing strategic direction; M2–M6 remain unauthorised.
