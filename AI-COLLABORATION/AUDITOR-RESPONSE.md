@@ -43,6 +43,7 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-034 | Cross-frame bounds against the real step loop — **relayed 2026-11-29** | DEV-034 |
 | AUD-033 | Correct admission accounting and the saturation inequality — **relayed 2026-11-29** | DEV-033 |
 | AUD-032 | Remove or correct the tombstone `seq` invariant — **relayed 2026-11-29** | DEV-032 |
 | AUD-031 | Tombstone recency and the packed sentinel — **relayed 2026-11-29** | DEV-031 |
@@ -60,6 +61,37 @@ auditor write is the proof.
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-034 — validate cross-frame bounds against real simulation operations (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `2e05d89`. Investigation only.*
+
+> Resolution 5's admission accounting is sound, but §3 introduces a proposed cross-frame invariant — `len` changes by at most
+> one per frame — which has not been established against the simulation's event processing.
+>
+> **1. Establish the actual event frequency.** Can multiple lineages die during one step? Can several new tombstone
+> admissions happen in the same frame? Are operations deferred, batched, or processed during migration or load? Can `len`
+> grow by more than one in a legitimate frame while below capacity? Use actual code paths and fixtures.
+>
+> **2. Evaluate the invariant.** If a frame can admit several previously absent tombstones, `len(next) − len(previous) ≤ 1`
+> is not universally valid. Determine also whether `len` can legitimately decrease through any operation other than ordinary
+> retention, including migration or reset. Do not impose a cross-frame rule because the normal ring operation looks simple.
+>
+> **3. Separate useful checks.** Evaluate separately: `tombDropped` never decreases unless already saturated; `len` never
+> exceeds capacity; `len` is consistent with its packed arrays; any `len` change bound based on measured maximum admissions;
+> counter changes compatible with the event rate. Identify which are decoder-checkable from a single save, which are
+> predecessor-dependent, which are guaranteed by mechanics, and which are only test-side.
+>
+> **4. Check the array-tail invariant.** Verify whether "no trailing non-zero entries beyond `len`" is required by the packed
+> representation and encoder, whether unused slots are always zeroed, and whether it survives replacement, eviction,
+> migration and decoding. If ids can legitimately be zero, ensure padding creates no ambiguity.
+>
+> **5. Deliverable.** A sixth resolution and developer entry reporting the measured or source-verified maximum admissions per
+> frame, a verdict on the `len` bound, the correct cross-frame checks, array-tail verification, tests for multiple admissions
+> in one frame, and remaining uncertainties.
+>
+> **Decision boundary.** Investigation and isolated testing only. No implementation, save-format change, version bump, or
+> simulation/lens change. The objective is validation that rejects corrupt saves, not legitimate ones.
 
 ## AUD-033 — correct admission accounting and the saturation inequality (relayed)
 
