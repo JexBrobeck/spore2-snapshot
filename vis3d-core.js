@@ -11,6 +11,18 @@
   const orbitAngle = (b, t) => b.angle + TAU * t / b.period;
   /** A moon's angle: render.js:47's formula, unchanged. */
   const moonAngle = (m, t, n) => t * 12 / Math.pow(m.dist, 1.5) + n * 2.1;
+  /** The direction from a planet toward its star: the planet's outward orbital position, reversed. The globe's light
+   * must come from this side, or the lit and dark halves sit on the wrong sides of the system. */
+  function sunDirection(p) {
+    const len = Math.hypot(p.x, p.z) || 1;
+    return { x: -p.x / len, y: 0.1, z: -p.z / len };
+  }
+  /** A moon's displayed orbital radius: derived from its recorded dist (makeSystem records 0.6–2.0), on a log scale so
+   * near and far moons stay visibly apart. The angle stays moonAngle's; only the distance is a display choice. */
+  function moonOrbitRadius(dist, bodyRadius) {
+    const d = Math.max(0.05, dist || 1);
+    return bodyRadius + 0.14 + 0.36 * Math.min(1, Math.log(1 + d) / Math.log(3));
+  }
   /** Orbit radii as canvas fractions, log-scaled between the first and last body — sysPos:32-35's mapping. */
   function orbitLayout(bodies) {
     const d0 = Math.log(bodies[0].dist), d1 = Math.log(bodies[bodies.length - 1].dist);
@@ -70,7 +82,7 @@
     if (!cap || cap.failed) return '2d';
     return cap.webgl2 || cap.webgl ? 'webgl' : '2d';
   }
-  const api = { TAU, orbitAngle, moonAngle, orbitLayout, orbitPoint, spherePointFromCell, cellFromSpherePoint, cellFromUV, uvFromCell, pickSphere, fitCanvas, decide3D };
+  const api = { TAU, orbitAngle, moonAngle, orbitLayout, orbitPoint, sunDirection, moonOrbitRadius, spherePointFromCell, cellFromSpherePoint, cellFromUV, uvFromCell, pickSphere, fitCanvas, decide3D };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Vis3DMath = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

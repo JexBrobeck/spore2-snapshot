@@ -41,11 +41,11 @@
     const sys = typeof system !== 'undefined' ? system : null;
     if (!P || !sys) return null;
     const B = sys.bodies, lay = M.orbitLayout(B), p = M.orbitPoint(B[cur], sys.t, lay[cur]);
-    const len = Math.hypot(p.x, p.z) || 1;
     return {
       planet: P, biomes: window.BIOMES, system: sys, bodies: B,
       sel: (typeof sel === 'number' ? sel : cur), cur: (typeof cur === 'number' ? cur : 0),
-      sun: { x: p.x / len, y: 0.1, z: p.z / len },
+      sun: M.sunDirection(p), // points from the planet toward its star, not outward
+
       bodyColours: B.map(b => (typeof bodyColor === 'function' ? bodyColor(b) : [150, 130, 110])),
       tier: tier()
     };
@@ -82,6 +82,8 @@
 
   function fallback(reason) {
     active = false; stop(); shown = false;
+    if (cap) cap.failed = true; // a lost context is not retried this session; the flat map is the reliable path
+    if (reason === 'lost') lost = true;
     document.body.classList.remove('using3d');
     btn.setAttribute('aria-pressed', 'false');
     if (reason === 'lost') say('The 3D view lost its graphics context. The flat map still works; reload to try 3D again.');
@@ -166,7 +168,7 @@
     e.preventDefault();
     mod.zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12);
   }, { passive: false });
-  cv3.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
+
 
   /* The + and − buttons keep working in 3D: their clicks are caught before the 2D camera's handler sees them. */
   document.addEventListener('click', e => {

@@ -111,4 +111,29 @@ const W = 144, H = 72;
   check('The 3D maths draws no random numbers', calls === 0, '0 calls', calls + ' calls');
   check('The same inputs give bit-identical outputs', a.x === b.x && a.z === b.z && p1.x === p2.x && p1.y === p2.y, 'identical', a.x === b.x ? 'identical' : 'different');
 }
+/* 9 — the sun is behind the planet, not beyond it: the light comes from the star's side at two orbital positions */
+{
+  const lay = M.orbitLayout([{ dist: 1 }, { dist: 5.2 }]);
+  const at = t => M.orbitPoint({ dist: 1, period: 365, angle: 0.4 }, t, lay[0]);
+  const half = 365 / 2;
+  let ok = 0, detail = [];
+  for (const t of [0, half]) {
+    const p = at(t), s = M.sunDirection(p);
+    const pl = Math.hypot(p.x, p.z) || 1;
+    const dot = (p.x / pl) * s.x + (p.z / pl) * s.z; // < 0 means the light sits between the planet and the star
+    const len = Math.hypot(s.x, s.z);
+    detail.push(`t${t}: dot ${dot.toFixed(3)}, |xz| ${len.toFixed(3)}`);
+    if (dot < -0.999 && Math.abs(len - 1) < 1e-9) ok++;
+  }
+  check('The globe\'s light comes from the star\'s side at two orbital positions', ok === 2, '2/2 opposite', detail.join('; '));
+}
+
+/* 10 — moon orbits come from the recorded distance, not the moon's place in the list */
+{
+  const R = 0.2, near = M.moonOrbitRadius(0.6, R), far = M.moonOrbitRadius(2.0, R);
+  check('A farther moon is drawn farther out', far > near + 0.05, 'at least 0.05 apart', `${near.toFixed(3)} → ${far.toFixed(3)}`);
+  check('Moons clear the planet\'s surface', near > R + 0.1, `> ${(R + 0.1).toFixed(2)}`, near.toFixed(3));
+  const same = M.moonOrbitRadius(1.2, R) === M.moonOrbitRadius(1.2, R) && M.moonOrbitRadius(0.6, R) < M.moonOrbitRadius(1.2, R) && M.moonOrbitRadius(1.2, R) < M.moonOrbitRadius(2, R);
+  check('Recorded distances give a stable, increasing order', same, 'stable and increasing', ['0.6', '1.2', '2.0'].map(d => M.moonOrbitRadius(+d, R).toFixed(3)).join(' '));
+}
 done();

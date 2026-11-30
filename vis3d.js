@@ -8,7 +8,7 @@
  */
 import * as THREE from './vendor/three/three.module.min.js';
 /* vis3d-core.js is a classic script, loaded before the game boots; it publishes itself here rather than as a module. */
-const { orbitLayout, orbitPoint, moonAngle, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
+const { orbitLayout, orbitPoint, moonAngle, moonOrbitRadius, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
 
 const TAU = Math.PI * 2;
 
@@ -75,6 +75,7 @@ function cloudTexture(P) {
 export function create(canvas, opts) {
   const o = opts || {};
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: o.tier !== 'low', alpha: false, powerPreference: 'high-performance' });
+  let dead = false; // set by context loss; nothing is drawn or picked through a lost context
   renderer.setPixelRatio(1); // the buffer is sized explicitly below, under the same 900k-pixel cap as the 2D canvas
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -148,7 +149,9 @@ export function create(canvas, opts) {
     g.traverse(n => { if (n.geometry && n.geometry.dispose) n.geometry.dispose(); if (n.material && n.material.dispose && n.material !== surfaceMat) n.material.dispose(); });
   }
   function buildSystem(snap) {
-    const key = snap.system.seed + ':' + snap.bodies.length;
+    /* Structural state only: a claimed body, a new size or a different moon list must rebuild; colours are updated per
+     * frame below, so ordinary animation or a changing climate never reconstructs the scene. */
+    const key = snap.system.seed + ':' + snap.bodies.map(b => `${b.claimed ? 1 : 0}/${b.size}/${b.moons ? b.moons.length : 0}`).join(',');
     if (key === sysKey) return;
     sysKey = key;
     disposeGroup(sysGroup);
@@ -225,6 +228,7 @@ export function create(canvas, opts) {
     },
     /** One presented frame. snap: read-only planet/system data; dt seconds of presentation time. */
     frame(snap, dt) {
+      if (dead) return;
       snapshot = snap;
       if (!snap || !snap.planet) return;
       const P = snap.planet;
@@ -249,10 +253,12 @@ export function create(canvas, opts) {
           const p = orbitPoint(b, t, layouts[n]), R = layouts[n].sceneR;
           const mesh = bodyMeshes[n];
           mesh.position.set(p.x / layouts[n].rx * R, 0, p.z / layouts[n].rx * R);
+          const col = snap.bodyColours[n];
+          if (col) mesh.material.color.setRGB(col[0] / 255, col[1] / 255, col[2] / 255, THREE.SRGBColorSpace);
           if (n === snap.sel) { selRing.visible = true; selRing.position.copy(mesh.position); selRing.scale.setScalar(mesh.userData.rad * 1.9); }
           if (mesh === focused) focusTarget.copy(mesh.position);
           (mesh.userData.moons || []).forEach((mm, q) => {
-            const m = b.moons[q], a = moonAngle(m, t, q), md = mesh.userData.rad + 0.16 + 0.14 * q;
+            const m = b.moons[q], a = moonAngle(m, t, q), md = moonOrbitRadius(m.dist, mesh.userData.rad);
             mm.position.set(mesh.position.x + md * Math.cos(a), 0, mesh.position.z + md * Math.sin(a));
           });
         });
@@ -280,7 +286,7 @@ export function create(canvas, opts) {
     },
     /** Picking: { body } in the system, { cell } on the globe, or null. */
     pick(clientX, clientY) {
-      if (!snapshot) return null;
+      if (!snapshot || dead) return null;
       const r = canvas.getBoundingClientRect();
       const nx = ((clientX - r.left) / Math.max(1, r.width)) * 2 - 1, ny = -(((clientY - r.top) / Math.max(1, r.height)) * 2 - 1);
       const rc = new THREE.Raycaster(); rc.params.Line = { threshold: 0.02 };
@@ -305,6 +311,10 @@ export function create(canvas, opts) {
       renderer.dispose();
     }
   };
+  /* The module owns the context it created: loss must stop drawing and tell the loader, which restores the flat map. */
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; if (o.onLost) o.onLost(); });
+  canvas.addEventListener('webglcontextrestored', () => { if (o.onRestored) o.onRestored(); });
+
   api.cssW = canvas.clientWidth || 640; api.cssH = canvas.clientHeight || 360; api.dpr = o.dpr || 1;
   api.resize(api.cssW, api.cssH, api.dpr);
   return api;

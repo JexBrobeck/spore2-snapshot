@@ -94,7 +94,7 @@ and not written into `planet` or `save`.
 ## 7. Verification actually run
 
 `node tests/run.js --full --only t_loadorder,t_saves_model,t_determinism,t_shape,t_extinct_cause,t_vis3d`
-— **6 of 6 suites, 133 checks, 0 failed, exit 0.**
+— **6 of 6 suites, 137 checks, 0 failed, exit 0** (re-run after the corrections in §13; `t_vis3d` grew from 15 to 19).
 
 | Suite | Checks | Result |
 |---|---|---|
@@ -103,9 +103,9 @@ and not written into `planet` or `save`.
 | `t_determinism` | 6 | pass |
 | `t_shape` | 13 | pass |
 | `t_extinct_cause` | 79 | pass |
-| `t_vis3d` | 15 | pass |
+| `t_vis3d` | 19 | pass |
 
-`t_vis3d` content: 20/20 cells survive cell → sphere → ray → cell; a missing ray reports no cell (5/5); orbit angles
+`t_vis3d` content (19 checks, four added in §13): 20/20 cells survive cell → sphere → ray → cell; a missing ray reports no cell (5/5); orbit angles
 match `sysPos` within the `6.283 → TAU` bound, worst 0.0058°, 12/12; moon angles match exactly, 9/9; radii match the
 log-scale fractions and rise outward; every orbit point is on the flat plane and keeps its radius; 20/20 texture
 coordinates round-trip; a 1400×850@2 buffer lands at 900,102 px, a small box is untouched, DPR capped at 2; the fallback
@@ -145,8 +145,8 @@ page. But **Chromium's renderer crashes on the game page itself**:
 
 Therefore each of the audit's page items is **not run**: (3) separate-canvas initialisation, (4) fallback under
 failure, (5) context loss, (6) determinism page gate, (7) page picking, (9) frame times/memory, (10) screenshots,
-(11) page-test results, (12) iOS Safari. `tests/v_3d.js` exists and is registered so these run on a host where Chromium
-can open the page; it has never been executed to completion here.
+(11) page-test results, (12) iOS Safari. `tests/v_3d.js` and `tests/v_3d_loss.js` exist and are registered so these run on
+a host where Chromium can open the page; neither has ever been executed to completion here.
 
 **V1 and V2 are implemented but not verified in a browser.** Nothing in this document claims otherwise.
 
@@ -165,3 +165,60 @@ still the default view.
 - Tiers (`low/mid/high`) are chosen from `deviceMemory` and DPR heuristics; no real device was measured.
 - Double-tap-to-planet is a cut, not a journey; the audit's V2 wording ("transition") is met only in that weak sense.
 - `vendor/three` is not linted by any suite; its integrity is the recorded hash above.
+
+## 13. Corrections after the independent implementation audit
+
+The audit of `798670e` found four defects. All four are corrected here. Two of them were also misdescribed by the first
+version of this report, and that is recorded rather than quietly edited away.
+
+### A. Context loss did not fall back (P0)
+
+The loader's `webglcontextlost` listener only set `lost = true`; the `onLost` callback was passed into `create()` and
+never used. **Section 3 of the first version of this report claimed the fallback happened; in the code it did not.**
+
+Now the module owns the event for the context it created: it marks itself `dead`, refuses to draw or pick
+(`frame()` and `pick()` return immediately), and calls `onLost`, which the loader wires to `fallback('lost')`. That stops
+the frame loop, hides the 3D canvas, restores `#map` with the ordinary `draw()`, clears the button's pressed state,
+marks the capability failed so a dead context is not retried this session, says so to the player, and leaves view
+navigation working. No rendering is attempted through the lost context.
+
+Evidence: `tests/v_3d_loss.js` (page, **not run here**) enables 3D, dispatches a cancelable `webglcontextlost` on
+`#map3d`, and asserts: 3D inactive, `body.using3d` gone, `#map` visible with >100 lit pixels, button `aria-pressed`
+false, `lost()` true, a second click does not retry, and view navigation still works. Node tests cannot observe DOM
+transitions, so no model test is offered for this — that would have been the flag-only test the audit rejected.
+
+### B. Sun direction was reversed (P0)
+
+`snapshot()` sent the planet's outward orbital position as the light position, which lit the wrong hemisphere. It now
+calls `sunDirection(p)` — a pure function in `vis3d-core.js` returning the negated horizontal radial direction — and the
+mathematics layer is therefore directly testable.
+
+Evidence: `t_vis3d` checks two orbital positions (`t = 0` and half a period); the normalised dot product of planet
+direction and light direction is **-1.000** at both, and the horizontal light vector has length 1.000.
+
+### C. System presentation went stale (P1)
+
+`buildSystem()` keyed on `seed:bodyCount`, so a claim, a size change or a changed moon list never rebuilt the scene. The
+key is now per body structural state — `claimed/size/moonCount` — while body colour is refreshed from `bodyColours`
+every frame. A claim therefore rebuilds once and shows its amber ring; a changing climate recolours without any
+reconstruction; ordinary animation never rebuilds. `t_vis3d` cannot observe this (it is scene-graph state); the change
+is in `vis3d.js:152–155` and is the kind of thing the page audit should re-check.
+
+### D. Moon spacing ignored the recorded distance (P1)
+
+Moons were placed at `rad + 0.16 + 0.14 * q`, i.e. by list position, and §5 of the first report wrongly said recorded
+distance was used. Placement now uses `moonOrbitRadius(m.dist, bodyRadius)` in `vis3d-core.js`: `bodyRadius + 0.14 +
+0.36 * ln(1+d)/ln(3)`, a documented log scale over the range `makeSystem` records (0.6–2.0). The angle formula is
+untouched.
+
+Evidence: `t_vis3d` shows a body of radius 0.2 drawing moons at **0.494, 0.598, 0.700** for recorded distances 0.6,
+1.2, 2.0 — strictly increasing, at least 0.05 apart at the extremes, and clear of the surface.
+
+### Re-run after the corrections
+
+`node tests/run.js --full --only t_loadorder,t_saves_model,t_determinism,t_shape,t_extinct_cause,t_vis3d` → **6 of 6
+suites, 137 checks, 0 failed, exit 0**. Syntax checks pass on all four new files; `vis3d.js` still parses as an ES module.
+
+**Browser gates remain not run**, for the environmental reason in §10, including the new context-loss test. Nothing here
+claims context-loss recovery, mobile readiness, or visual correctness has been demonstrated — only that the code paths
+exist and their maths is tested.
