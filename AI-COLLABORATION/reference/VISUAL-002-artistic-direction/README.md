@@ -22,6 +22,7 @@ plus a few articles. They are **inspiration and calibration** for the direction 
 | File | What it is |
 | --- | --- |
 | `ASSESSMENT-INTERIM-DIRECTOR.md` | the C1 artistic assessment, verbatim as relayed |
+| `ASSESSMENT-SCREENSHOTS-2026-11-30.md` | the later screenshot-based assessment and its visual development candidates; no images captured with it |
 | `INDEX.md` | the twenty images with source title, share link and size |
 | `MANIFEST.json` | the same, plus capture date and SHA-256 per file |
 | `NN-<source-title>.jpg` | the images themselves, in the order supplied |
