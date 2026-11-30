@@ -43,6 +43,7 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-031 | Tombstone recency and the packed sentinel — **relayed 2026-11-29** | DEV-031 |
 | AUD-030 | Eviction pathways, shared `n`, `nameLost`, the 41-row rule — **relayed 2026-11-29** | DEV-030 |
 | AUD-029 | Resolve the three remaining design decisions — **relayed 2026-11-29** | DEV-029 |
 | AUD-028 | Reconcile §6, the gap rule and the pending wording — **relayed 2026-11-29** | DEV-028 |
@@ -57,6 +58,52 @@ auditor write is the proof.
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-031 — tombstone recency and the packed-shape sentinel (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `0bdb17f`. Investigation and recommendation only.*
+
+> `AUD-030` is substantially answered, but the resolution still contains correctness problems, and I would not close the
+> design investigation yet.
+>
+> **1. Tombstone replacement has an ordering defect.** Insert-or-replace refreshes `seq` while leaving the entry in its old
+> position, so a lineage whose tombstone was just refreshed can be evicted before one that is older but unrefreshed.
+> Choose one explicit policy: **A, move on replacement** (remove the old entry, append the updated one as newest), or **B,
+> preserve the original position** and define positional order as first eviction with a reason. For the chosen policy,
+> define the exact ring operations for insert, replace, full-capacity overwrite and wraparound; state whether `seq` changes
+> on replacement; whether `why` can ever be downgraded; prove a lineage has at most one active tombstone; define what
+> happens if the tombstone was already dropped before the later chain eviction; reconcile `tomb.length + tombDropped ===
+> distinct ids ever evicted` with replacements, drops and reinsertion; and correct the overflow threshold — with 256 entries
+> the 257th distinct active insertion overwrites, and the first overwrite should be checked at death 321, not 320. Add
+> tests that force replacement at the beginning and end of the ring, when full, after a sequence wrap, and after the
+> original tombstone has been dropped.
+>
+> **2. The `NO_SHAPE` sentinel collides at a legal boundary.** A legal `255 × 257` map has exactly 65,535 tiles, and a
+> lineage occupying every tile has `cells = 65,535` — indistinguishable from an all-ones sentinel in a `u16` field. Evaluate:
+> (A) `cells` to `u32` with `0xFFFFFFFF` reserved; (B) keep `u16` and add a presence bit; (C) restrict the shape archive to
+> a smaller map size. For each, assess packed row size, total storage at the maximum ring, exact representable range,
+> sentinel safety, writer/decoder complexity, migration and validation implications, and whether the restriction
+> contradicts the current legal map-size contract. Recommend the smallest robust solution. Do not refuse maps above 65,535
+> while the rest of the save system accepts them without a separately approved restriction. Add boundary tests at 65,534,
+> 65,535, 65,536, the maximum legal map, `cells = 0`, and `NO_SHAPE`, each distinguishing recorded-empty, real occupancy and
+> absence.
+>
+> **3. Recheck the capacity arithmetic.** Correct the first-overwrite threshold and recalculate the horizons using the actual
+> insertion count, distinguishing the first insertion, the ring becoming full, the first overwrite, distinct active ids,
+> cumulative evictions and `tombDropped`. Do not call the ring overflowed merely because it is full. Reassess whether 256
+> remains proportionate, keeping measured death rates separate from inferred archive behaviour.
+>
+> **4. Strengthen the classifier tests.** Extend `t_hist_voice_matrix` to overlapping memberships: `chain` + `tomb`,
+> `chain` + `nameLost`, `histNames` + `nameLost` + `tomb`, `nameLost` + `tomb`, `histNames` + `tombDropped > 0`, an id whose
+> tombstone was dropped and later reinserted, and a retained tombstone whose `why` changes 2 → 1 — asserting both state and
+> exact sentence.
+>
+> **5. Deliverable.** A dated follow-up reporting the selected replacement and recency policy, corrected ring invariants and
+> overwrite threshold, corrected horizons, the selected `cells` representation and sentinel, exact storage calculations,
+> boundary and overlap tests, and remaining uncertainties. Keep the live specification unchanged. Analysis, measurements
+> and tests of proposed logic in isolated experiments only: do not implement tombstone behaviour or `NO_SHAPE`, do not change
+> `cells` width, `SAVE_VERSION`, simulation, RNG, identity, save or lens behaviour, and do not rewrite the live
+> specification as approved. Preserve all existing AUD and DEV entries.
 
 ## AUD-030 — close the measurement and consistency gaps (relayed)
 
