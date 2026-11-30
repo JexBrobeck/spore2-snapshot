@@ -93,3 +93,26 @@ until suitable hardware is available; do not infer them from desktop.
 - A screenshot without `EVIDENCE.md` (device, SHA, command, counts) is not acceptance evidence.
 - The surface starts only after the user asks for 3D; the 2D close-up remains the fallback.
 - No simulation, save, clock or RNG change is part of M1. If any of those move, the candidate is defective.
+
+## 7. Test prerequisites and the runner verdict (added 2026-11-30)
+
+`tests/v_3d_surface.js` no longer relies on whatever world the page happens to start with. It loads two committed
+fixtures through the page's own import path (`Saves.open` → `Saves.apply`, the same path the Import world control uses):
+
+| Fixture | What it must prove | Measured in Node at this commit |
+| --- | --- | --- |
+| `tests/fixtures/settled.s2w.txt` | a living tile: land lineages, agents, flora and fungi | year 45; 2,390 land tiles; tile 4615 carries 6 land lineages (Grazer, Woolback, Stalker, Gripper, Flitter, Roshyax) → 22 live agents, 6 flora, 21 fungi in `new CloseUp.Patch(P, 4615)` |
+| `tests/fixtures/frozen.s2w.txt` | a genuinely dead world: terrain with nothing living | year 122; 2,603 land tiles; 0 animals, 0 plants, 0 fungi; `new CloseUp.Patch(P, 723)` → 0 lineages, 0 agents, 0 flora, 0 fungi |
+
+The gate measures animal coverage per land tile itself and asserts the chosen tile, so those numbers record the
+fixtures' state; they are not hard-coded expectations. The empty case is its own assertion set: 0 agents, 0 drawn
+animals, 0 hidden animals, 0 rows, with terrain triangles still above zero. The living case keeps `rows.length > 0`;
+it is not made vacuous for the empty case.
+
+The browser runner (`tests/serve.js`) now ends with a verdict from `tests/runner-gate.js`: 0 every check passed, 1 a
+check failed or the test or page threw, 2 the browser could not start. A page test may return `{ passed, failed }`;
+tests written before that contract are read from their own final `N passed, M failed` line. A green run must therefore
+report at least one check and no failures.
+
+These prerequisites are not evidence. The screenshots, morphology sheet, fidelity diagnostics and performance numbers
+in sections 4 and 5 remain uncollected until Codex runs them.

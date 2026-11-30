@@ -99,4 +99,5 @@ module.exports = async (page, log) => {
   await page.screenshot({ path: '/tmp/3d-system.png' });
 
   log(pass + ' passed, ' + fail + ' failed');
+  return { passed: pass, failed: fail }; /* the explicit counts tests/serve.js now decides the exit code from */
 };
