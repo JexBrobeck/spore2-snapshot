@@ -3,6 +3,9 @@
 Authorised by the director's handoff against `85b0d20` ("APPROVED — IMPLEMENTATION AUTHORIZED"). Implemented at
 `f3d4361`, parent `3b48819`. Report written 2026-11-30.
 
+**Test correction after the audit of `f3d4361`**: the six displacement pathways are now driven for real rather than
+through the helper (§3b). The tests are at `2927d5b` (parent `2c9ae54`); **production code is unchanged from `f3d4361`**.
+
 This report separates what was **run here** from what was **not run**. Nothing below is described as independently
 verified: the auditor verifies it separately.
 
@@ -14,6 +17,7 @@ verified: the auditor verifies it separately.
 | Parent | `3b48819` (documentation head at authorisation) |
 | Branch | `main`, pushed to `JexBrobeck/spore2-snapshot` |
 | Changed files | `sim.js`, `story.js`, `chronicle.js`, `tests/t_extinct_cause.js` (new), `tests/run.js`, `AI-COLLABORATION/EXTINCT-001-PROPOSAL.md` |
+| Test correction | `2927d5b`, parent `2c9ae54`; one file, `tests/t_extinct_cause.js` |
 | Files outside the authorised §4 list | only the proposal document (one wording line, §6) |
 
 ## 2. What each change does, against the authorisation
@@ -54,11 +58,68 @@ verified: the auditor verifies it separately.
   the end. It stubs `document`, `MutationObserver`, `setTimeout` and `setInterval` only long enough to load `story.js`
   in Node, then restores the timers; `story.js` is a page file with no Node entry point of its own.
 
-## 3. New suite — 49 checks, 49 passed, 0 failed (`node tests/t_extinct_cause.js`, exit 0)
+## 3. New suite — 79 checks, 79 passed, 0 failed (`node tests/t_extinct_cause.js`, exit 0)
 
-The final file (the one committed at `f3d4361`) was run twice during this work: once at 47 checks, before A1's runtime
-checks and the non-vacuous determinism precondition were added, then at 49 checks — and once more through `tests/run.js`
-after the commit, 49/0. Final run, names:
+History of the file: 47 checks at first, 49 after A1's runtime checks and the non-vacuous determinism precondition, and
+79 after the integration correction (§3b). The 79-check file was run directly and through `tests/run.js`, both green.
+The original 49 names are unchanged; the 30 added names are these (in suite order), grouped per pathway:
+
+1. plant evolution displacement is written by the real pathway
+2. plant evo: exactly one entry for that displacement
+3. plant evo: the lineage removed is the one the entry names
+4. plant evo: the victim was in the rarest class and old enough to be displaced
+5. plant evo: the entry names the newcomer the pathway added
+6. plant evo: the cap in the entry is the live cap of 14
+7. plant design displacement is written by the real pathway
+8. plant design: the entry names the lineage the pathway removed
+9. plant design: the entry names the lineage that was set down
+10. plant design: the cause states the live cap of 14
+11. fungus evolution displacement is written by the real pathway
+12. fungus evo: exactly one entry for that displacement
+13. fungus evo: the lineage removed is the one the entry names
+14. fungus evo: the victim was in the rarest class and old enough to be displaced
+15. fungus evo: the entry names the newcomer the pathway added
+16. fungus evo: the cap in the entry is the live cap of 10
+17. fungus design displacement is written by the real pathway
+18. fungus design: the entry names the lineage the pathway removed
+19. fungus design: the entry names the lineage that was set down
+20. fungus design: the cause states the live cap of 10
+21. animal evolution displacement (A2) is written by the real pathway
+22. animal evo: exactly one entry for that displacement
+23. animal evo: the lineage removed is the one the entry names
+24. animal evo: the victim was in the rarest class and old enough to be displaced
+25. animal evo: the entry names the newcomer the pathway added
+26. animal evo: the cap in the entry is the live cap of 12
+27. animal design displacement (A3) is written by the real pathway
+28. animal design: the entry names the lineage the pathway removed
+29. animal design: the entry names the lineage that was set down
+30. animal design: the cause states the live cap of 12
+
+The original 49 checks, unchanged and still passing:
+
+## 3b. Integration coverage — the six displacement pathways themselves
+
+Each block builds a fresh constructed world, fills the kingdom to its cap with **real lineages made by the model's own
+constructors** (`makeSpecies`, `makeFungus`, `makeAnimal`), sets every share to 0.2 % and every birth 20 years back, then
+either calls the evolutionary method until it displaces something or calls the design method once at capacity.
+
+| Pathway | Driven by | Calls needed (seeded) | Exact victim asserted |
+| --- | --- | --- | --- |
+| Plant evolution cap | `evolvePlants()` | 6 | rarest class, old enough, not a people |
+| Plant design | `designAt(k, parent, par.L, par.type)` | 1 | exact id (rarest non-parent) |
+| Fungus evolution cap | `evolveFungi()` | 62 | rarest class, old enough |
+| Fungus design | `designFungusAt(k, parent, par.L, par.mode)` | 1 | exact id (rarest non-parent) |
+| Animal evolution cap (A2) | `evolveAnimals()` | 15 | rarest class, old enough, not a people |
+| Animal design (A3) | `designAnimalAt(k, parent, par.L, par.diet)` | 1 | exact id (rarest of the crowded kind) |
+
+For every pathway the suite asserts: the call wrote exactly **one** new displacement entry; the lineage it names is the one
+the code **actually removed** (absent from the living list, present in `deadLines.chain` with `died === P.year`); the
+newcomer the entry names (`d.by`) is the lineage the pathway **actually added** and is still living; the entry text is
+`<victim> was crowded out by <newcomer>` or `<victim> was displaced by <newcomer>, a lineage you set down`; and the cause's
+cap sentence matches the **live** constant (14 plant, 10 fungus, 12 animal) with the right kingdom noun.
+
+The helper-level checks are retained unchanged, and A1's runtime check (forced animal wither via `evolveAnimals`, exact old
+entry) is retained.
 
 1. a withering plant writes one extinction entry
 2. the entry names the lineage and keeps its id
@@ -119,19 +180,20 @@ the ledger-on world really holds an extinction entry and the wither is driven th
 | Suite | Passed | Failed | Exit | Time |
 | --- | --- | --- | --- | --- |
 | `t_loadorder` | 5 | 0 | 0 | 0.4 s |
-| `t_ledger` | 23 | 0 | 0 | 112.0 s |
-| `t_tomb` | 43 | 0 | 0 | 24.6 s |
+| `t_ledger` | 23 | 0 | 0 | 106.4 s |
+| `t_tomb` | 43 | 0 | 0 | 26.0 s |
 | `t_saves_model` | 15 | 0 | 0 | 1.2 s |
 | `t_lineage_fate` | 33 | 0 | 0 | 2.2 s |
 | `t_lost_lines` | 26 | 0 | 0 | 0.3 s |
-| `t_extinct_cause` (via `run.js`, after the commit) | 49 | 0 | 0 | 2.4 s |
-| `t_determinism` | 6 | 0 | 0 | 102.4 s |
-| `t_shape` | 13 | 0 | 0 | 58.9 s |
-| `t_herds` | 4 | 0 | 0 | 115.2 s |
-| **Total** | **217** | **0** | 0 | |
+| `t_extinct_cause` (via `run.js`, after the correction) | 79 | 0 | 0 | 3.0 s |
+| `t_determinism` | 6 | 0 | 0 | 97.3 s |
+| `t_shape` | 13 | 0 | 0 | 58.8 s |
+| `t_herds` | 4 | 0 | 0 | 110.4 s |
+| **Total** | **247** | **0** | 0 | |
 
-`t_determinism`, `t_shape` and `t_herds` were started in one detached shell and logged, because a three-suite batch
-exceeded this environment's five-minute per-command cap. Their individual logs report the lines above.
+All nine were rerun after the test correction (`2927d5b`), one suite per `run.js` invocation, in a detached shell with a
+log, because the batch together exceeds this environment's five-minute per-command cap. Every invocation exited 0; the
+lines above are from that rerun.
 
 ## 5. Determinism and save evidence
 
@@ -175,3 +237,8 @@ exceeded this environment's five-minute per-command cap. Their individual logs r
    suite. No production code reads that flag differently than before.
 6. **The suite loads `story.js` under a DOM stub.** The file has no Node entry point; the stub exists only to load it,
    and timers are restored immediately after.
+7. **The evolution-path victim assertion is a class, not an id.** Inside `evolvePlants`/`evolveFungi`/`evolveAnimals` the
+   parent is drawn by the model, so the rarest lineage is not knowable before the call; the suite therefore asserts the
+   named victim was in the rarest class (≤ 0.2 %), old enough (born ≥ 10 years back) and not a people. The design paths
+   commit their victim deterministically, so there the exact id is asserted.
+8. **Production is byte-identical to `f3d4361`.** The correction commit `2927d5b` touches only `tests/t_extinct_cause.js`.
