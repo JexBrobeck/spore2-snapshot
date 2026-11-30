@@ -53,12 +53,25 @@ when the absence of a name is itself evidence. Everything else is `unknown`. A g
 individual.
 
 **Test — `t_hist_states`:** one lineage per state, each overflow forced at a cap of 1; assert no id becomes
-`never recorded` after having been `evicted` or `unknown`; assert `tomb.length + tombDropped === deathsEvicted` and
+`never recorded` after having been `evicted` or `unknown`; assert `tomb.length <= 256`, that the active ids are
+unique, that `why` is 1 or 2, and that every slot at or beyond `tomb.length` is zero; and assert
 `names + nameLost + namesDropped` reconciles.
 
 **Test — `t_hist_evict` (extended).** Build four lineages that reach the four states, force eviction with caps of 2, then
-assert each renders its own state and that no id is labelled `evicted` without a tombstone entry. Assert
-`tomb.length + tombDropped === deathsEvicted`.
+assert each renders its own state and that no id is labelled `evicted` without a tombstone entry; assert the four
+structural facts above. No counter is reconciled here — see the note that follows.
+
+**Note — why no counter is reconciled.** Five quantities must be kept apart: an **eviction event** (a record leaves the
+shape archive, `why = 2`, or the chain archive, `why = 1`, and a tombstone is written); an **admission** (a tombstone for an
+id not currently in the ring); a **replacement** (a tombstone for an id already present, moved to newest, admitting
+nothing); a **ring drop** (`tombDropped`); and the **length**. `tomb.length + tombDropped` equals cumulative admissions only
+while the drop counter is unsaturated and is a lower bound after that, so it does not equal an event count in general.
+
+No persisted counter counts eviction events: the earlier assertion `tomb.length + tombDropped === deathsEvicted` is
+**withdrawn**, and a shape-only eviction may name a living lineage, so no bound on the ring follows from the death counters
+either. The identities `L = A - D`, `L + T = A` (unsaturated) and `L + T < A` (saturated) are **test-side** obligations on
+the algorithm, not save validation. Boundaries are unchanged: `SAVE_VERSION` is 2, and this note adds no field and no
+format (`UI-001-P2-DESIGN-RESOLUTION-7.md` §1–§4).
 
 ## 2. Schema reconciliation — one structure, and the rule for what may be edited
 

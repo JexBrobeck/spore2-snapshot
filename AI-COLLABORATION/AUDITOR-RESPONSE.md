@@ -43,6 +43,7 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-035 | Eviction-event accounting before the spec correction — **relayed 2026-11-29** | DEV-035 |
 | AUD-034 | Cross-frame bounds against the real step loop — **relayed 2026-11-29** | DEV-034 |
 | AUD-033 | Correct admission accounting and the saturation inequality — **relayed 2026-11-29** | DEV-033 |
 | AUD-032 | Remove or correct the tombstone `seq` invariant — **relayed 2026-11-29** | DEV-032 |
@@ -61,6 +62,41 @@ auditor write is the proof.
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-035 — resolve the eviction-event accounting before correcting the spec (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `ae4c4d7`. Investigation and specification correction only.*
+
+> Resolution 6 correctly identifies the defect, but the proposed replacement needs a precise accounting definition before it
+> is approved.
+>
+> **1. Define the quantities separately:** underlying eviction events in the shape and chain retention pathways;
+> admissions (an absent id enters the ring); replacements (an existing id is updated and moved to newest); ring drops
+> (entries removed to make room for a new admission); and current length.
+>
+> **2. Establish the accounting relationship.** Determine whether the persisted `deathsEvicted` field actually counts the
+> underlying events that can produce admissions or replacements, **including both pathways**. If it counts a different
+> category, do not use it as the right-hand side. Establish whether `len + tombDropped ≤ underlying eviction events` holds
+> under every legitimate transition: multiple evictions of one lineage; a shape tombstone followed by a chain tombstone;
+> replacement; a drop followed by re-admission; counter saturation; and events that produce replacements rather than
+> admissions.
+>
+> **3. Clarify saturation.** When `tombDropped` saturates, `len + tombDropped` is a lower bound on admissions, and any
+> inequality must remain valid under saturation.
+>
+> **4. Correct the live specification.** If the bound is proven, define its terms explicitly and correct the live
+> specification. **If no persisted counter reliably counts the underlying events, withdraw the single-save bound entirely.**
+> Do not introduce a new persisted counter or modify the save format to preserve a theoretically attractive invariant.
+>
+> **5. Deliverable:** the exact definition of the event count; the actual counter increment locations and which pathways
+> they cover; a proof or counterexample; corrected live-spec wording if justified; a transition test covering replacement,
+> ring drop, reinsertion and saturation; and confirmation that no implementation or save-format change was made.
+>
+> **Decision boundary.** Documentation and isolated accounting tests only. No implementation, version bump, or
+> simulation/lens changes.
+>
+> **Also recorded:** the `t_hist_*` cases named in earlier entries are specifications, not results — there is source
+> verification and isolated measurement, not implementation acceptance. Preserve that distinction in the record.
 
 ## AUD-034 — validate cross-frame bounds against real simulation operations (relayed)
 

@@ -3,6 +3,67 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-035 — the counter does not exist, so the bound is withdrawn and the spec corrected
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Answers:** `AUD-035` §1–§4
+- **Status:** **Open** — investigation only; `SAVE_VERSION` still 2; one live document corrected in two test descriptions
+- **Deliverable:** `UI-001-P2-DESIGN-RESOLUTION-7.md` (§1–§6)
+
+### The relay, recorded
+
+| Hash | Value |
+| --- | --- |
+| bytes | `8569dc353321ddeb996c06307cc64fb0dfb0d20277aeb81861666df2fcce17bf` |
+| norm (markers stripped, whitespace collapsed) | `8b9c98528b1bd0d84640ba59f32a6302ba7a7ef90fef560dff07d9c2fffb77a6` |
+
+### Withdrawn in this entry
+
+`len + tombDropped ≤ eviction events` is **withdrawn**. So is the earlier equality. No single-save counter bound is asserted
+in its place.
+
+### §1–2 — the audit was right to demand a definition, and the definition finds nothing
+
+Searching the whole tree, `deathsEvicted` and `deathsRecorded` occur in exactly one place — `tests/cal/final_validate.js:268`,
+my own harness sizing a worst-case block. **No increment site exists in `sim.js` or `saves.js`, and no such field is
+persisted.** The proposal named a counter the game never had.
+
+The counters the game does persist are `extinct`, `fExtinct` and `aExtinct`, incremented at `sim.js:3778`, `3906`, `3940`,
+`4144` and `4249`, and saved because `snapshot()` copies every non-function field (`sim.js:2905–2909`). They count
+**lineages lost**, and two animal sites are crowd-outs with no ledger entry — a superset of recorded deaths, but still not
+eviction events.
+
+They cannot stand in, because **shape rows are written for living lineages**. `AUD-030` asked whether a shape-only eviction
+can tombstone a living lineage and the proposal never answered; if it can, `len` is not bounded by losses at all. Both a
+proof route and a stand-in counter are closed by that one unanswered question.
+
+### §3–4 — what replaces it
+
+Structural checks only: `len ≤ 256`, unique ids, `why ∈ {1,2}`, zeroed tail, 256-long arrays, `tombDropped ≤ 65,535` and
+absorbing; plus two predecessor checks (`tombDropped` never decreases unless saturated, `len` never decreases).
+`len + tombDropped` stays a test-side lower bound on admissions.
+
+`UI-001-P2-SPEC-FINAL.md` lines 56 and 61 are corrected under §4's authorisation: the two assertions of
+`tomb.length + tombDropped === deathsEvicted` become structural assertions plus a harness-side reconciliation, with a note
+recording why no counter bound is claimed. No field added, no format change.
+
+### §5 — transition test
+
+`tests/cal/admit035.py` covers admission, replacement, drop, re-admission and saturation, asserting conservation,
+`L + T = A` before saturation and `L + T < A` after — and asserting **nothing** about any death counter, which is the part
+that matters.
+
+### Record
+
+The `t_hist_*` cases named across this series are **requirements, not results**. No tombstone ring has run inside the game,
+because none exists. What exists: source verification, closed-form arithmetic, isolated accounting simulation, and one
+death-stream measurement that is itself now in doubt.
+
+### Boundary
+
+One live document corrected, in two test descriptions. No implementation, no save-format change, no version bump, no
+simulation, RNG, identity or lens change.
 ## DEV-034 — the frame bound is withdrawn, and the live spec carries the same defect
 
 - **Date:** 2026-11-29
