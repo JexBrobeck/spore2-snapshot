@@ -203,13 +203,16 @@ history scrubber) would multiply every mask row by six.
 - `SAVE_VERSION` is **2** (`saves.js` 7) with one explicit step in `MIGRATIONS` (1 → 2). `migrate` refuses a save
   numbered higher than the code understands, and refuses one with no version at all — both already tested
   (`tests/t_saves_model.js`, `tests/v_saves.js`).
-- **Recommendation: version 3, one step.** For each planet it adds
-  `histShape = { v: 1, firstYear: <the planet's current year>, firstGeo: <geoYears then>, n: 0, cols: {} }` (the name `n` is
-  proposed and needs the director's approval) and
-  `deadLines = { chain: [], shape: [], dropped: 0, droppedProtected: 0, deathsTotal: 0, deathsRecorded: 0,
-  deathsRetained: 0, deathsEvicted: 0 }`. The name `from` is retired for the shape record: `Saves.open()` already uses it
-  for the save version upgraded from, and one word for two units is how the previous draft contradicted itself.
-  Nothing is backfilled, because nothing can be.
+- **The death archive is implemented under version 2, as an optional field** (director authorisation, UI-001-P2). It adds
+  `deadLines = { chain: [], shape: [], tomb: { id: Uint32Array(256), why: Uint8Array(256), len: 0 }, dropped: 0,
+  droppedProtected: 0, deathsTotal: 0, deathsRecorded: 0, deathsRetained: 0, tombDropped: 0 }` — the authoritative shape is
+  `UI-001-P2-SPEC-FINAL.md` §3. Absence means "no archive yet", which is exactly what an older save is, so no version bump is
+  needed and `SAVE_VERSION` stays **2**. `seq` (no consumer) and `deathsEvicted` (never a field in the game) were removed
+  from this schema; `why` is constant `1`; `tombDropped` latches at 65,535.
+- **The `histShape` record remains a separate, unimplemented proposal** needing a version decision: for each planet it would
+  add `histShape = { v: 1, firstYear: <the planet's current year>, firstGeo: <geoYears then>, n: 0, cols: {} }`. Its `n` is
+  approved as a global ring count, but nothing of it is in the code. The name `from` is retired for the shape record:
+  `Saves.open()` already uses it for the save version upgraded from. Nothing is backfilled, because nothing can be.
 - **Why a bump and not an optional field.** `firstYear` is the whole point: it is the year the record begins, and it is what
   lets the lens print "recorded from year 443" instead of drawing an empty chart that implies *nothing happened*. A
   version number states that the code that wrote the save knew about the field; an absent optional field cannot
@@ -331,7 +334,7 @@ legible rather than to hide it, and to keep "we did not record it" distinguishab
 | a row's `y`, `.geo` | per record, in the ring row | the calendar year and the geological year of that record; the lens labels the axis with the real span (§7) |
 | absence of a row for a living lineage | the record's own key set | **not recorded** — never drawn as zero. Only a row that exists may be drawn |
 | absence of a row for a lineage that did not exist yet | `born` (already stored) / the archive's `died` | "not yet alive" / "already gone", which is why C is part of the same proposal: without it, a dead line's missing rows have no explanation |
-| `deadLines` retention vs the death counters | the archive, `deathsTotal`/`deathsRecorded`/`deathsRetained`/`deathsEvicted`, and `aExtinct`/`extinct`/`fExtinct` | "we hold 9 of 12 animal endings, 0 of 10 plant endings" — counted, not asserted, exactly as the prototype's audit table already does |
+| `deadLines` retention vs the death counters | the archive, `deathsTotal`/`deathsRecorded`/`deathsRetained`, and `aExtinct`/`extinct`/`fExtinct` | "we hold 9 of 12 animal endings, 0 of 10 plant endings" — counted, not asserted, exactly as the prototype's audit table already does |
 | `histShape.v` | per planet | which recording rule wrote the rows, so a later change of definition is visible instead of being blended with older rows |
 
 And the rule that follows from all of it: **the lens must render the left edge of every chart as "before the record",
@@ -391,7 +394,7 @@ The archive is doing two jobs with two different lifetimes, so it is stored as t
 | Part | Fields | Size an entry | Cap |
 | --- | --- | --- | --- |
 | **chain** | id, kind, name, parent, parentName, born, died | ≈ 60 B | **256** |
-| **shape** | the ten numbers (19 B), plus id and colour | ≈ 24 B | **64** |
+| **shape** | the ten numbers (21 B with `u32` cells), plus id | ≈ 25 B | **64** |
 
 **Eviction rule, in order, fully deterministic:**
 
@@ -402,6 +405,12 @@ The archive is doing two jobs with two different lifetimes, so it is stored as t
    its last range.
 4. If the protected chains alone would exceed the cap, the oldest protected entry is evicted and **counted** in
    `dropped`. A count, never a silence.
+
+**Tombstones come from chain evictions only.** A chain entry is a death record, so evicting one writes a tombstone
+(`why = 1`, dense ring, replacement moves the entry to the newest position, `tombDropped` latches). A shape can belong to a
+lineage that is still alive — shape rows are written for living lineages every recorded year — so **a shape eviction writes
+no tombstone**: history that aged out is a window property (`n`, `firstYear`), not a claim about a lineage's fate. That is
+why the archive keeps `shape` as a list of last shapes and not as an eviction ledger.
 
 **Can a living descendant still reference an evicted ancestor?** The link survives; the record may not. A child's `parent`
 id is never rewritten (and ids are never reused: `_spId` only ever increments, and an abandoned split undoes its own), so

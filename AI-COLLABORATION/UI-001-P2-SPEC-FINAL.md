@@ -236,9 +236,18 @@ No tombstone ring exists, so **no `t_hist_*` test has run against the game.** Th
 | `t_hist_schema`, `t_hist_schema_names` | 21 B a row, round-trip byte-identical, no stale names |
 | `t_hist_event_id`, `t_hist_animal_label`, `t_hist_calib` | identity, animal panel, calibration agreement |
 
-Held evidence, and nothing more: source verification, closed-form arithmetic, an isolated accounting simulation
-(65,792 admissions, 65,536 drops, deficit exactly `D − T`), one compressed-cost measurement, one forward mortality
-measurement.
+**What has actually run, against the implementation (`tests/t_tomb.js`, registered in `tests/run.js`): 29 checks, all
+passing.** Admission, replacement (moves to newest, tail cleared), eviction at capacity dropping slot 0, the 65,535 latch,
+36 shape evictions writing no tombstone, a chain over its cap writing exactly one tombstone per evicted entry, a full
+256-ring passing load validation where `len = 256` has no zero slot, and five refusals: `why = 2`, a non-zero slot past
+`len`, a duplicate id, id 0, and `len = 257`. Also passing: save → load → save byte-identical with the archive present, a
+v2 world with no archive loading, and 60 years of `realms` recording each lost lineage exactly once
+(1 death, `deathsRecorded` 1). Regression: `t_saves_model` (15), `t_determinism` (5), `t_shape` (13), `t_lineage` (19) all
+green.
+
+**Not run, because the code does not exist:** everything in `histShape` (`n`, `cells`, `NO_SHAPE`, the 41-row policy is
+validated nowhere), and the classifier/sentences of §8 — the lens is not implemented, so no rendering assertion has been
+exercised.
 
 ---
 
@@ -247,15 +256,16 @@ measurement.
 **Not authorised and not done:** implementing the ring, changing the save format, changing `SAVE_VERSION`, changing
 simulation, RNG, lineage identity, or lens classification.
 
-Implementation-readiness checklist — all four open:
+Readiness, after the authorised implementation of the death archive:
 
-1. **Q1–Q5 approvals recorded** (Q6 is the director's alone, and stays separate from design approval).
-2. **`UI-001-P2-DATA-PROPOSAL.md` reconciled** to this file: `seq` and `deathsEvicted` removed, `why = 1` only, `u32` cells,
-   the 256-cap horizon restated from measured rates.
-3. **`t_hist_chain_only` run against real code** once the archive exists — the assertion that the chain path discards only
-   death records is currently design text.
-4. **Integration verification** — save → load → save byte-identical, an old `v2` save migrating, a full ring surviving a
-   round trip, and the tail-zeroed check passing after decode.
+1. **Q1–Q5 approved; Q6 granted** for the archive only (§1–§3, §4's ring checks).
+2. **Done: `UI-001-P2-DATA-PROPOSAL.md` reconciled** — `seq` and `deathsEvicted` gone, `why = 1` only, `u32` cells, the
+   archive recorded as a version-2 optional field, `histShape` still a separate unimplemented proposal.
+3. **Done: the chain path carries death records only** by construction (`recordDeath` is the sole writer), and
+   `tests/t_tomb.js` asserts a shape eviction writes no tombstone and a chain eviction writes exactly one.
+4. **Open: `histShape`** — `n`, `u32` cells, `NO_SHAPE`, 41-row validation: specified, **not implemented**, and needing its
+   own version decision.
+5. **Open: the classifier and its sentences** (§8) — the lens does not exist in code, so no rendering test has run.
 
 **Known unmeasured:** long-term retention (extrapolated from ≤ 150-year samples); large-map behaviour (legal, absent from
 every fixture); `wartorn`'s 41-row provenance; four of eleven animal deaths unexplained in the sampled world.

@@ -3193,6 +3193,63 @@ class Planet {
     /** The player answers an animal's question (or shows a speechless one how): its lineage's learning takes a step.
      *  If the question was about a skill the lineage can reach, it turns to that skill. Once a year per lineage. */
     /** A dying lineage that was told stories to pass on leaves what it knew to its nearest living relative, as far as that body allows. */
+    /* ---------- UI-001-P2: the death archive ----------
+       A chain entry is a death record. A shape is what a lineage left behind. Only a chain eviction writes a
+       tombstone: a shape can belong to a living lineage, so losing one says nothing about that lineage's fate. */
+    deadArchive() {
+      if (!this.deadLines) this.deadLines = {
+        chain: [], shape: [], dropped: 0, droppedProtected: 0,
+        deathsTotal: 0, deathsRecorded: 0, deathsRetained: 0, tombDropped: 0,
+        tomb: { id: new Uint32Array(256), why: new Uint8Array(256), len: 0 }
+      };
+      return this.deadLines;
+    }
+    tombFind(id) { const T = this.deadArchive().tomb; for (let i = 0; i < T.len; i++) if (T.id[i] === id) return i; return -1; }
+    /** Admit or replace one tombstone. The ring is dense: a replacement removes the old slot (clearing the tail it
+     *  vacated) and appends at the newest position; an admission at capacity drops slot 0 and latches tombDropped.
+     *  `why` is always 1 here — only a discarded death record writes one. */
+    tombWrite(id) {
+      const A = this.deadArchive(), T = A.tomb, at = this.tombFind(id);
+      if (at >= 0) {
+        for (let i = at; i < T.len - 1; i++) { T.id[i] = T.id[i + 1]; T.why[i] = T.why[i + 1]; }
+        T.len -= 1; T.id[T.len] = 0; T.why[T.len] = 0;
+      } else if (T.len === 256) {
+        T.id.copyWithin(0, 1); T.why.copyWithin(0, 1); T.len = 255;
+        T.id[255] = 0; T.why[255] = 0;
+        if (A.tombDropped < 65535) A.tombDropped += 1;
+      }
+      T.id[T.len] = id; T.why[T.len] = 1; T.len += 1;
+    }
+    /** The chain entries a living lineage's parent chain still reaches. Those are the last to be evicted. */
+    protectedChains(exclude) {
+      const A = this.deadArchive(), by = new Map(), out = new Set();
+      for (const e of A.chain) by.set(e.id, e);
+      const walk = id => { let n = 0; while (id && by.has(id) && n++ < 128) { if (out.has(id)) break; out.add(id); id = by.get(id).parent; } };
+      for (const key of ['animals', 'species', 'fungi']) for (const l of this[key] || []) if (l.id !== exclude) walk(l.parent);
+      return out;
+    }
+    /** One lineage died: its death record joins the chain, its last shape joins the shape list, and a chain over the
+     *  cap evicts the oldest unprotected entry — the one event that writes a tombstone. */
+    recordDeath(sp, kind, group) {
+      const A = this.deadArchive();
+      A.deathsTotal += 1;
+      let cells = 0;
+      if (sp.cover) for (let k = 0; k < this.N; k++) if (sp.cover[k] >= 0.001) cells += 1;
+      A.shape.push({ id: sp.id, cells });
+      if (A.shape.length > 64) A.shape.shift(); /* a shape leaving the ring is not an event about the lineage */
+      A.chain.push({ id: sp.id, kind, name: sp.name || '', parent: sp.parent || 0, parentName: sp.parentName || '',
+        born: sp.born || 0, died: this.year, group: group || sp.id });
+      A.deathsRecorded += 1;
+      while (A.chain.length > 256) {
+        const keep = this.protectedChains(sp.id);
+        let at = A.chain.findIndex(e => !keep.has(e.id));
+        if (at < 0) { at = 0; if (A.droppedProtected < 65535) A.droppedProtected += 1; }
+        const gone = A.chain.splice(at, 1)[0];
+        if (A.dropped < 65535) A.dropped += 1;
+        this.tombWrite(gone.id);
+      }
+      A.deathsRetained = A.chain.length;
+    }
     passOn(sp) {
       if (!sp.lore || !sp.skills || !Object.keys(sp.skills).length) return;
       const C = culture();
@@ -3773,6 +3830,7 @@ class Planet {
               c: [Lg.W('fewer than 1 in 10,000 of the planet for four years running'), Lg.F('share', sp.share, 'its share of the planet at the end')]
             });
           }
+          this.recordDeath(sp, 'animal');
           this.passOn(sp);
           A.splice(n, 1);
           this.aExtinct++;
@@ -3901,6 +3959,7 @@ class Planet {
             this._spId--;
             continue;
           }
+          this.recordDeath(w, 'animal');
           this.passOn(w);
           A.splice(A.indexOf(w), 1);
           this.aExtinct++;
@@ -3935,6 +3994,7 @@ class Planet {
           crowded = nl * 2 > this.animals.length ? true : nl * 2 < this.animals.length ? false : null;
         for (const sp of this.animals) if (sp !== par && !sp.peopleOf && (crowded === null || sp.land === crowded) && (!w || sp.share < w.share)) w = sp; /* (build 62) a people that split off is not crowded out by animals */
         if (w) {
+          this.recordDeath(w, 'animal');
           this.passOn(w);
           this.animals.splice(this.animals.indexOf(w), 1);
           this.aExtinct++;
@@ -4140,6 +4200,7 @@ class Planet {
         const sp = F[n];
         sp.low = sp.share < 1e-4 ? sp.low + 1 : 0;
         if (sp.low >= 4) {
+          this.recordDeath(sp, 'fungus');
           F.splice(n, 1);
           this.fExtinct++;
         }
@@ -4245,6 +4306,7 @@ class Planet {
             this._spId--;
             continue;
           }
+          this.recordDeath(w, 'fungus');
           F.splice(F.indexOf(w), 1);
           this.fExtinct++;
         }
@@ -4268,6 +4330,7 @@ class Planet {
         let w = null;
         for (const sp of this.fungi) if (sp !== par && (!w || sp.share < w.share)) w = sp;
         if (w) {
+          this.recordDeath(w, 'fungus');
           this.fungi.splice(this.fungi.indexOf(w), 1);
           this.fExtinct++;
         }
@@ -4287,6 +4350,7 @@ class Planet {
         const sp = spp[n];
         sp.low = sp.share < 1e-4 ? sp.low + 1 : 0;
         if (sp.low >= 4) {
+          this.recordDeath(sp, 'plant');
           spp.splice(n, 1);
           this.extinct++;
         }
@@ -4411,6 +4475,7 @@ class Planet {
             this._spId--;
             continue;
           }
+          this.recordDeath(w, 'plant');
           spp.splice(spp.indexOf(w), 1);
           this.extinct++;
         }
@@ -4583,6 +4648,7 @@ class Planet {
       const ids = new Set([top.id]);
       for (let n = 0; n < 20; n++) for (const sp of this.species) if (ids.has(sp.parent)) ids.add(sp.id);
       const gone = this.species.filter(sp => ids.has(sp.id));
+      for (const sp of gone) this.recordDeath(sp, 'plant', top.id);
       this.species = this.species.filter(sp => !ids.has(sp.id));
       this.extinct += gone.length;
       this.note(`${top.name} and its descendants were wiped out (${gone.length} lineage${gone.length === 1 ? '' : 's'})`);
@@ -4725,6 +4791,7 @@ class Planet {
         let w = null;
         for (const sp of this.species) if (sp !== par && (!w || sp.share < w.share)) w = sp;
         if (w) {
+          this.recordDeath(w, 'plant');
           this.species.splice(this.species.indexOf(w), 1);
           this.extinct++;
         }
