@@ -305,3 +305,19 @@ new defect is demonstrated.
 This confirmation covers the morphology sheet only. It does not accept M1, it does not extend to the close-up surface
 gate, and it does not cover the rendered-frame diagnostics in §9, whose page gate Codex runs after reviewing that
 corrective SHA. R2 remains the governing strategic direction; M2–M6 remain unauthorised.
+
+## 11. Artistic baseline for M4 (Interim Director, 2026-11-30)
+
+The C1 artistic assessment is recorded in `AI-COLLABORATION/reference/VISUAL-002-artistic-direction/`, with the twenty
+reference images it cites, their source titles, share links and capture hashes. Its subjective scores — plants 4/10,
+fungi 5/10, animals 3/10, silhouette differentiation 6/10, organic appearance 3/10, artistic appeal 3/10, potential as
+a foundation 8/10 — are direction, not acceptance criteria.
+
+The direction is low-poly art rather than primitive geometry: tapered trunks and connected branches, irregular canopies,
+organic stalks with distinctive caps and visible gills, articulated limbs with readable heads, eyes and necks. It also
+records three specific observations worth review against M1's existing requirements: disconnected-looking branch
+attachment, the mat-versus-rosette labelling, and limited readability of some anatomical features.
+
+The same document preserves the current renders as the **before-transformation baseline** and asks for the same twelve
+specimens to be re-rendered under identical conditions once M4 is complete. It does not accept M1, does not add M1
+requirements retroactively, and does not authorise M2–M6.
