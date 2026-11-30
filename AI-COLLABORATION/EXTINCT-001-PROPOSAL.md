@@ -177,7 +177,7 @@ if (lost) P.push(ex.length === 1 ? `${clean(ex[0].text)}${lost > 1 ? ` (${lost} 
 - an ordinary extinction entry contributes **1**, a group entry contributes its `d.lineages`, so a group entry is never
   counted twice (once as itself and once as its members);
 - a single entry keeps its own sentence — the animal wording is unchanged — and a single group wipe adds its toll in
-  brackets rather than losing the lineage's name;
+  parentheses, `(5 lineages)`, rather than losing the lineage's name;
 - several entries in one chapter produce the total, e.g. one ordinary death plus a wipe of five gives "6 lineages died
   out";
 - no new field is read: `d.lineages` is written by the helper in §3.1.
@@ -298,3 +298,26 @@ The audit's note on UI-003 is correct, and this investigation confirms the mecha
 `born > 0` test treats that as "no birth year". The archive cannot help — `recordDeath` stores `born: sp.born || 0`
 (`sim.js:3242`), which is indistinguishable from a missing value. A one-line UI change (`born !== undefined`) would fix the
 lifespan for year-0 founders; it is not part of this proposal and I have not made it.
+
+## 10. Independent audit outcome — 85b0d20
+
+Recorded 2026-11-30, after the audit of `85b0d20`. The proposal document itself is unchanged by this section apart from one
+wording fix noted below; no source, test, save or UI file was touched.
+
+| Point | Audit result |
+| --- | --- |
+| Chronicle undercount | Defect confirmed in `chronicle.js:40` (`ex.length`); the fix counts 1 per ordinary entry and `d.lineages` per group entry, never both |
+| Arithmetic | Verified: one ordinary death plus a five-lineage wipe is 6, not 7 |
+| Data path | `Ledger.add` preserves numeric `d` fields; the archive already stores each descendant's `group` |
+| Chronicle wording | Single ordinary entry unchanged; single wipe keeps the named sentence and its toll; several entries give the corrected total |
+| Test feasibility | `Chronicle.chapter` is exported, so the constructed-entry test exercises the real function |
+| Blocker | None |
+
+The six scope items are accepted: the `sim.js` helper and nine call sites; the `story.js` kingdom support and group lookup;
+the `chronicle.js` count; A2/A3 in with A1 unchanged; one entry per wipe with the 256-record limitation; and no new archive
+field, group map, save version, RNG or simulation-rule change.
+
+Wording fix at this commit: §3.3 said the toll was added "in brackets"; the expression uses parentheses. Corrected.
+
+**Status: design approved. Implementation not started and not yet authorised here** — the director's implementation
+authorisation, with its exact evidence requirements, is expected as the next handoff. Nothing here is claimed as run.
