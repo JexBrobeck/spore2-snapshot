@@ -116,3 +116,83 @@ report at least one check and no failures.
 
 These prerequisites are not evidence. The screenshots, morphology sheet, fidelity diagnostics and performance numbers
 in sections 4 and 5 remain uncollected until Codex runs them.
+
+## 8. The two M1 defects (corrected 2026-11-30, baseline `dfbd732`)
+
+### 8.1 Fidelity gate — a verification race in the harness, not a renderer defect
+
+**Symptom.** `tests/v_3d_surface.js` reported 21/22 on both viewports; the failing check was "Rendered positions and
+headings equal the real agents".
+
+**Cause.** The gate read the renderer's rows (`surfaceDebug().rows`) in one `page.evaluate()` and the authoritative
+agents in a second one. The page keeps animating between two round trips, so a row rendered from an agent at step *n*
+could be compared with that agent at step *n+1*. Nothing in the renderer was shown to be wrong, and nothing about the
+renderer was changed.
+
+**Correction (test-only).** Both are now read inside one `requestAnimationFrame` callback. The loop's tick and the
+surface's draw re-register every frame, so they are queued ahead of that callback: it observes rows and agents from the
+same frame, and no step can run before it returns. The simulation is not paused. Expected values are built in Node from
+the captured agents (`agent.x`, `agent.y`, `agent.th`) through the same pure patch geometry the renderer uses
+(`vis3d-surface-core.js`), never from the renderer's own reported values. Tolerance stays `1e-6`; `rows.length > 0`
+stays required.
+
+**Files.** `tests/fidelity-check.js` (new, pure), `tests/t_fidelity_check.js` (new, 14 checks), `tests/v_3d_surface.js`,
+`tests/run.js`.
+
+**Regression.** `t_fidelity_check` proves the comparison reports a position wrong by 1 mm, a depth wrong by 1 mm, a
+heading wrong by 1 mrad, a flipped visibility, a wrong agent id, a wrong row count, a non-finite value, and — the exact
+shape of the old race — a row compared with an agent that has moved since. It also proves 1e-6 is not widened.
+
+**Developer-side result.** `node tests/run.js --full --only t_loadorder,t_fidelity_check,t_runner_gate,t_saves_model,t_vis3d,t_vis3d_surface,t_vis3d_surface_render`
+→ 7/7 tests, 146 checks, 0 failed.
+
+**Not verified here.** The page gate itself cannot run in this environment (no browser: Playwright reports missing host
+dependencies, and there is no root to install them). Whether the gate now reports 22/22 in Chromium is Codex's result.
+
+### 8.2 C1 morphology sheet — framing and scale, measured
+
+**Symptom.** Labels and background render; the 3D organisms were reported absent.
+
+**Measured, not inferred.** All twelve descriptors build non-empty geometry through the same `buildDescriptor`
+(1,622 triangles); none is empty and no module error reproduces in Node. The framing was wrong in two ways:
+
+| Measurement (old sheet) | Value |
+| --- | --- |
+| crust normalised to the common 2.15-unit height | scale ×21.5 → a 46-unit disc, seen edge-on, passing through the camera near plane (NDC x −16.8…26) |
+| forms outside or half outside the 3:4 cell columns | rosette x −1.14…−0.70, winged x 0.71…1.97, gilled to 1.52 |
+
+A single oversized disc across the camera plane plus forms outside the frustum is enough to make the sheet read as empty
+while its DOM labels stay correct.
+
+**Correction (sheet only).** The shared descriptors and `vis3d-models.js` are untouched. The sheet now solves each
+cell's caption line onto the sheet plane, scales each form by whichever cell limit binds first (width or height) with a
+direct solve for the largest fitting size, verifies every form's projected box is inside its own cell, and records
+`window.__sheet` (per-form triangles, world and NDC boxes, cell box, camera, draw calls, triangles, errors). Errors and a
+module that never runs are shown in the page and recorded, so a future blank sheet cannot be silent.
+
+**Developer-side result (Node, same three.js and the same descriptors).** 12/12 forms inside their cells; 1,622
+triangles; crust 0.47 × 0.12 NDC (it now shows its surface) instead of a 46-unit disc; camera 12° elevation, fov 20°,
+distance 34.0.
+
+**Not verified here.** The page's own pixels and console cannot be observed without a browser. The sheet's numbers above
+are geometry and projection, not a screenshot.
+
+### 8.3 Still outstanding
+
+- Codex's independent browser runs and C1 capture.
+- Real-mobile-hardware performance measurement.
+- The three reference-hash discrepancies (unchanged by this work; no simulation, RNG, clock, save-format or
+  reference-hash code was touched).
+
+### 8.4 Commands for Codex
+
+```
+CHROME_ARGS="--no-sandbox --disable-dev-shm-usage" node tests/serve.js tests/v_3d_surface.js
+CHROME_ARGS="--no-sandbox --disable-dev-shm-usage" W=1400 H=850 node tests/serve.js tests/v_3d_surface.js
+CHROME_ARGS="--no-sandbox --disable-dev-shm-usage" node tests/serve.js tests/v_3d.js
+CHROME_ARGS="--no-sandbox --disable-dev-shm-usage" node tests/serve.js tests/v_3d_loss.js
+node tests/run.js --full --only t_fidelity_check,t_runner_gate
+```
+
+Criteria: `v_3d_surface` 22/22 on both viewports with zero fidelity mismatches; `surface-sheet.html` shows twelve forms,
+each inside its own labelled cell, `window.__sheet.errors` empty and `window.__sheet.forms.length === 12`.
