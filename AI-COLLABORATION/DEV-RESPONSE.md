@@ -3,6 +3,59 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-028 — §6 brought onto the current contract, and two stale sentences
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Answers:** `AUD-028` §1–§3
+- **Status:** **Open** — documentation only; `SAVE_VERSION` still 2; nothing implemented
+
+### The relay, recorded
+
+| Hash | Value |
+| --- | --- |
+| bytes | `76596c5cbbb4853a5f6e4fd524aaef51a276342db3dc230af7a37b51a515590b` |
+| norm (markers stripped, whitespace collapsed) | `11684694dd2b4df4cadc228747b10c4e4f84845e88cb9a335ab20fb3156bbf22` |
+
+### §1 — §6 was still describing the previous proposal
+
+The live proposal's §6 carried the migration line from before the count existed, and two sentences that were true of the
+old design and false of this one: that `checkGame` needed no change, and that explicit checks were merely something the
+author would add. Both are now corrected in place:
+
+```
+histShape = { v: 1, firstYear: <the planet's current year>, firstGeo: <geoYears then>, n: 0, cols: {} }
+```
+
+with `n` marked proposed, and the validation paragraph stating that **`checkGame` must change** — the existing checks do
+not mention `hist` at all, because its non-finite sweep covers typed arrays and `hist` is a plain array of objects — and
+that the inherited record and the ring are both validated fatally at load.
+
+### §2 — one gap rule, stated twice the same way
+
+Item 3 now reads: `y` is an integer and increases strictly; the last `y` does not exceed the planet's year; and no
+consecutive gap exceeds **30 years**, the ceiling `yearStep()` can return (`sim.js:3501`), with the step itself not
+required to be constant. It names item 7 so the two cannot drift apart again.
+
+### §3 — pending is gone
+
+§B.1 now says the canonical block writes `n: <proposed>` and that the addition awaits approval. No live document calls the
+field pending.
+
+### Checks and boundaries
+
+`check023.py` and `check028.py` were rerun against the whole `AI-COLLABORATION/` folder; both pass. `check028.py` also
+asserts that no live document contains the word `pending` in connection with `n`, that the gap rule appears in item 3, that
+§6 carries `n: 0` and the `checkGame` requirement, and that the relay hashes match. Dated snapshots
+(`check022_at_d2286d8.py`, `check024_at_869f447.py`, `check025_at_1945c54.py`) fail by design.
+
+`SAVE_VERSION` is still 2, and no simulation, save, RNG, identity or rendering file was touched — the commit contains five
+documents.
+
+### Decisions
+
+Unchanged: **`n`** (provisionally favoured, awaiting the director), **tombstone cap 256**, the **two `unknown` sentences**,
+and **implementation authorisation**, not requested.
 ## DEV-027 — one count, one alignment, and no "pending but absent"
 
 - **Date:** 2026-11-29

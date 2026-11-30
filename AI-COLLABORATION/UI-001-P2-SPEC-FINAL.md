@@ -95,7 +95,7 @@ The codec as committed accepts even-byte truncation, trailing values and missing
 counts and unknown types — five of seven malformed payloads pass today. `checkGame` gains these checks at the v3 migration. The nine `t_hist_*` tests in
 `UI-001-P2-ADDENDUM-DATA-INTEGRITY.md` §C are the acceptance criteria for the version bump. **`n` is a proposed schema
 addition awaiting the director's approval** — one byte, `0 … 40` — and the rest of the ring header is unchanged; it is not
-both pending and absent, and nothing here authorises it.
+both proposed and absent, and nothing here authorises it.
 
 **`hist` must be validated before it is trusted as the count.** `checkGame` as committed never mentions `hist` or
 `histShape`: its non-finite sweep covers typed arrays (`saves.js:194–195`), and `hist` is a plain array of objects. So the

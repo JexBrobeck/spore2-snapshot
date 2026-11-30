@@ -85,9 +85,8 @@ What is needed is the ring's own count. Two ways exist and only one of them is h
   `n`, and `hist` supplies the clock for the last `n` rows. One byte, no invented history, and no inference that depends
   on a pace that was in force years ago.
 
-`n` is a schema addition and therefore a **director decision**, not something this pass may adopt silently. Until it is
-decided, the field is written `pending` in the canonical block and the validation requirement is stated in terms of `n`
-rather than of `hist.length`.
+`n` is a schema addition and therefore a **director decision**, not something this pass may adopt silently. The canonical
+block writes it `n: <proposed>`, and the validation requirement is stated in terms of `n` rather than of `hist.length`.
 
 The first-record relation is still true and still worth testing — `y === firstYear` for a migration between years and
 `firstYear − yearStep()` for a resumed year — but it is a property of the writer, provable only while nothing has aged
@@ -111,9 +110,10 @@ when any of these fails:
    invented. A planet with `histShape` but no `hist` is malformed.
 2. **Row shape.** Every row has an integer, finite `y`, and a finite `geo`. A row that is not an object, or whose `y` is
    missing, fractional or not finite, is refused.
-3. **Order and cadence.** `y` increases strictly down the ring, and the last `y` is not greater than the planet's year.
-   The step is not required to be constant: `yearStep()` changes as geological time does, so only strict increase and the
-   upper bound are checked.
+3. **Order and cadence.** `y` is an integer and increases strictly down the record; the last `y` is not greater than the
+   planet's year; and **no consecutive gap exceeds 30 years** — the ceiling `yearStep()` can return (`sim.js:3501`). The
+   step itself is not required to be constant, because `yearStep()` changes as geological time does, so the gap rule is
+   the bound that survives a change of pace; it is the same rule stated in item 7.
 4. **Length.** `hist.length ≤ 40`. The `H.length > 40` splice is the writer's guarantee; the reader does not assume it.
 5. **Every column matches the ring.** Each `histShape` column has exactly `n` entries — `===`, so a trailing value fails
    as a short one does — with the ten declared fields, each of its declared type.

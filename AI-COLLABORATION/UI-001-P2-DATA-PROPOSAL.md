@@ -204,7 +204,8 @@ history scrubber) would multiply every mask row by six.
   numbered higher than the code understands, and refuses one with no version at all — both already tested
   (`tests/t_saves_model.js`, `tests/v_saves.js`).
 - **Recommendation: version 3, one step.** For each planet it adds
-  `histShape = { v: 1, firstYear: <the planet's current year>, firstGeo: <geoYears then>, cols: {} }` and
+  `histShape = { v: 1, firstYear: <the planet's current year>, firstGeo: <geoYears then>, n: 0, cols: {} }` (the name `n` is
+  proposed and needs the director's approval) and
   `deadLines = { chain: [], shape: [], dropped: 0, droppedProtected: 0, deathsTotal: 0, deathsRecorded: 0,
   deathsRetained: 0, deathsEvicted: 0 }`. The name `from` is retired for the shape record: `Saves.open()` already uses it
   for the save version upgraded from, and one word for two units is how the previous draft contradicted itself.
@@ -214,11 +215,14 @@ history scrubber) would multiply every mask row by six.
   version number states that the code that wrote the save knew about the field; an absent optional field cannot
   distinguish "old save" from "new save in which nothing has been recorded yet". `seaReadM` was added inside the 1 → 2
   step and is the precedent for a default-valued field.
-- **Old saves keep working**: opening a v2 world runs the step, stamps `firstYear`/`firstGeo` with the world's own clock,
-  and leaves the ring empty. No existing field changes shape, so `checkGame` needs no change to accept them — it validates named fields and
-  the finiteness of every typed array, which already covers a new one. I would still add explicit checks for the new
-  fields (row count ≤ 40, every value finite, `patches ≥ 0`, ids present in the record's own key set) so a corrupt ring
-  is rejected at load rather than drawn.
+- **Old saves keep working, but only through new validation.** Opening a v2 world runs the step, stamps
+  `firstYear`/`firstGeo` with the world's own clock, sets `n = 0` and leaves the ring empty. **`checkGame` must change:**
+  the existing checks do not even mention `hist` — its non-finite sweep covers typed arrays, and `hist` is a plain array of
+  objects — so accepting old saves is not automatic. The v3 migration ships with fatal checks on the inherited `hist`
+  (presence and type, integer `y`, strict order, gaps ≤ 30, ≤ 40 rows) and on the ring (`0 ≤ n ≤ 40`, `n ≤ hist.length`,
+  every column exactly `n` long with its ten fields of the declared types, suffix alignment). A corrupt ring or record is
+  refused at load with a named error, never drawn and never repaired
+  (`UI-001-P2-ADDENDUM-DATA-INTEGRITY.md` §B, items 1–9).
 - **A v3 save opened by v2 code is refused with the existing clear message.** That is the right behaviour and needs no
   work; it does mean the version bump and the reading code must ship together.
 - **The identity hash re-cut is a separate, deliberate commit.** `fp` hashes every saved value

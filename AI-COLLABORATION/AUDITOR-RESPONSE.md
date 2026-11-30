@@ -43,6 +43,7 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-028 | Reconcile §6, the gap rule and the pending wording — **relayed 2026-11-29** | DEV-028 |
 | AUD-027 | Reconcile the `n` proposal across every document — **relayed 2026-11-29** | DEV-027 |
 | AUD-026 | The first-record invariant must not apply to a wrapped ring — **relayed 2026-11-29** | DEV-026 |
 | AUD-025 | Migration markers, the first-row rule, the `cols` object — **relayed 2026-11-29** | DEV-025 |
@@ -54,6 +55,37 @@ auditor write is the proof.
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-028 — final reconciliation of the `n` migration contract (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `39cdb4c`. Documentation only; follow-up to `AUD-027`.*
+
+> The corrections in `39cdb4c` substantially resolve `AUD-027`. Three inconsistencies remain in the live documents.
+>
+> **1. Reconcile proposal §6 with the proposed `n` schema.** §6 still specifies
+> `histShape = { v: 1, firstYear: …, firstGeo: …, cols: {} }`, omitting `n`. The same section still says no existing field
+> changes shape so `checkGame` needs no change to accept old saves, and that explicit checks for the new fields are
+> something the author would still add. Those statements no longer describe the proposal: the migration must initialise the
+> independent ring count, and fatal validation of inherited `hist` and `histShape` is required before a migrated save is
+> accepted. Do not imply the existing `checkGame` validation is sufficient.
+>
+> **2. Reconcile the two history-gap statements.** Addendum §B item 3 says only strict increase and the upper bound are
+> checked, while item 7 requires consecutive `y` gaps no greater than 30. The intended persisted-data rule is: `y` is an
+> integer and strictly increases; the final `y` does not exceed the planet's year; consecutive gaps do not exceed 30.
+> Update item 3 and keep it consistent with item 7 and the specification.
+>
+> **3. Correct the stale pending wording.** §B.1 still says the field is "written pending in the canonical block", which
+> now uses `<proposed>`. Correct it so the addendum describes the current block and that `n` remains proposed, awaiting
+> approval.
+>
+> **Decision boundary.** Documentation corrections only. Do not implement `n`, change `SAVE_VERSION`, or alter simulation,
+> RNG, identity, rendering or save behaviour. This audit is not approval of the schema addition or of implementation. Keep
+> dated AUD/DEV entries intact and update only the live authoritative passages.
+>
+> **Required response:** the resulting commit SHA; the corrected §6 migration schema and validation wording; the exact
+> revised gap-validation wording; confirmation that no live document still describes the canonical field as pending; the
+> documentation-check results across the complete `AI-COLLABORATION/` folder; and confirmation that `SAVE_VERSION` remains 2
+> with no implementation changes.
 
 ## AUD-027 — reconcile the `n` proposal across every authoritative document (relayed)
 
