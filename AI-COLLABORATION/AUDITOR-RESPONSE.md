@@ -43,6 +43,7 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-029 | Resolve the three remaining design decisions — **relayed 2026-11-29** | DEV-029 |
 | AUD-028 | Reconcile §6, the gap rule and the pending wording — **relayed 2026-11-29** | DEV-028 |
 | AUD-027 | Reconcile the `n` proposal across every document — **relayed 2026-11-29** | DEV-027 |
 | AUD-026 | The first-record invariant must not apply to a wrapped ring — **relayed 2026-11-29** | DEV-026 |
@@ -55,6 +56,50 @@ auditor write is the proof.
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-029 — resolve the remaining design decisions (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `ed23cef`. Investigation and recommendation only.*
+
+> The documentation consistency work is satisfactory. Three design questions remain unresolved: the independent
+> `histShape.n` count; the tombstone capacity of 256; and the two distinct meanings currently represented by the `unknown`
+> state. Do not hand these back as unexplored choices. Investigate them against the actual code, data model, expected
+> operating conditions and existing project constraints; recommend a coherent design, explain the trade-offs, and identify
+> evidence that would change the recommendation.
+>
+> **1. `histShape.n`.** Assess whether it is the smallest and most reliable solution to the migration problem: confirm no
+> existing field can safely supply the count; whether one byte is the right representation and whether an alternative has a
+> meaningful advantage; that `n = 0` correctly represents a migrated world with inherited history and no shape samples; the
+> interaction between recording, wraparound, save/load and validation; and any invariant or malformed state not covered.
+>
+> **2. Tombstone capacity 256.** Establish whether 256 is defensible rather than an arbitrary round number: the actual or
+> plausible rate of evictions; how many might accumulate over realistic and extreme lifetimes; whether 256 preserves
+> ancestry long enough to matter; whether a smaller or larger cap offers a meaningful benefit; whether the `Uint16` sequence
+> can wrap and what that affects; whether `tombDropped` remains sufficient after repeated overflow; and whether the capacity
+> interacts correctly with the chain, shape and name-loss limits. Do not increase the cap merely because more history sounds
+> better.
+>
+> **3. The two `unknown` renderings.** A: record known, fate unknown. B: unknown whether a record ever existed. Determine
+> whether the data structures reliably distinguish them, whether either can produce a false classification, whether one
+> state with two renderings is cleaner than distinct internal states, whether the sentences communicate the evidence to an
+> ordinary player, whether the wording can be shorter, and whether the tests assert both the classification and the
+> sentence. Recommend exact wording and the smallest sufficient state model.
+>
+> **4. Cross-check.** Do not evaluate these in isolation: trace how they interact across `recordYear()`, eviction and
+> tombstone insertion, name loss, ring wraparound, migration and `checkGame`, deterministic behaviour, and the lens's
+> displayed claims. Identify contradictions or untested transitions. Distinguish verified, measured, inferred and proposed
+> behaviour, and do not describe proposed behaviour as implemented.
+>
+> **5. Deliverable.** A dated design-resolution entry reporting the recommendation for each decision, the strongest
+> alternative and why it is rejected, the supporting evidence, the condition that would change the recommendation, any
+> changes to the specification or acceptance criteria, remaining uncertainties, and whether the three decisions are mutually
+> consistent.
+>
+> **Decision boundary.** Investigation, analysis, measurements and a written recommendation only. Do not implement `n`, do
+> not change tombstone capacity, do not change the `unknown` state or its rendering, do not change `SAVE_VERSION`, do not
+> alter simulation, RNG, identity, rendering or save behaviour, and do not rewrite the live specification as though the
+> director had approved the decisions. Keep existing audit and developer entries intact. Implementation authorization
+> remains a separate decision.
 
 ## AUD-028 — final reconciliation of the `n` migration contract (relayed)
 

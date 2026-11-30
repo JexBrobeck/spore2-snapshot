@@ -3,6 +3,72 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-029 — three recommendations, and two of my own rules amended by measurement
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Answers:** `AUD-029`
+- **Status:** **Open** — investigation only; `SAVE_VERSION` still 2; nothing implemented
+- **Deliverable:** `UI-001-P2-DESIGN-RESOLUTION.md` (§0–§6)
+
+### The relay, recorded
+
+| Hash | Value |
+| --- | --- |
+| bytes | `14fcee99881437819671d2e6009620be2ff1f7e625129d8f77ab3f606077aab2` |
+| norm (markers stripped, whitespace collapsed) | `08b6818ec1ccb7e59ff2bd92914b8d16d4ad2c869533de14b6be0668958cc7cf` |
+
+### The measurements changed the specification before it changed my mind
+
+Two findings came out of checking the data, and both go against rules I had written:
+
+1. **`wartorn.s2w.txt` has 41 history rows**, though the writer trims at 40 (`sim.js:1723`). A fatal `hist.length ≤ 40` rule
+   would refuse a world this project ships as a fixture. The recommendation is to accept ≤ 41 and never trim.
+2. **`wartorn`'s rows are 10 years apart while its current pace is 1.** That is direct evidence that the current
+   `yearStep()` cannot explain an old row, and that the 30-year ceiling is the right shape for the rule.
+
+### Decision 1 — `n`: approve as written (u8, 0–40, suffix alignment)
+
+No existing field can supply the count: `hist` is inherited (measured: up to 40 pre-migration rows), a `y ≥ firstYear`
+filter drops the resumed year's first row (code), names are not rows, and the pace changes (measured above). The
+alternative — a per-row year array — costs 80 B a lineage against 1 B. `n = 0` is a real state, not a sentinel, and the
+worlds prove it (`frozen` 0 rows, `seafaring` and `young` 1). Five malformed states the current text did not cover are now
+listed, including the legitimate case of two lineages with different `n`.
+
+### Decision 2 — tombstones: keep 256, and stop treating `seq` as an order
+
+Measured death rates 0.0082–0.1393 a year put the first eviction at ~1,800–31,000 years and 256 tombstones at ~3,700–62,000;
+the deepest world (`realms`, 1,542 years) would overflow around **7,100 years**. 1,792 B is **0.12%** of the save. A cap of
+64 would also survive every measured world and save 1,344 B, but buys nothing in honesty; 1,024 costs 0.49% for a horizon
+nothing needs.
+
+`seq` is a `Uint16Array` and wraps at 65,536 evictions (~470,000–800,000 years). **Ordering must be positional**, with `seq`
+an identity only — a numeric comparison would invert oldest and newest at the wrap. Names are the later failure: `realms`
+already holds 164 names at 1,542 years, so the 1,024-name cap fills around 9,000–10,000 years, after the tombstone horizon.
+
+### Decision 3 — `unknown`: one state, two derived sentences
+
+A: **"Its record is lost — what became of it is no longer known."** B: **"There is no surviving evidence of whether it was
+ever recorded."** Short forms for the lens: "record lost; fate unknown" and "no evidence either way". The distinction is
+computable from `histNames` and the two loss counters, so a second state code would duplicate data that can disagree with
+itself. Rejected: one neutral sentence (discards evidence the system holds), "record missing" (ambiguous), "unknown" alone.
+
+### Decision 4 — one contradiction found in the cross-check
+
+A **tombstone overflow is not case B**: the id is still in `histNames`, so it must render as A, and the sentence must not
+imply its existence is unknown. `t_hist_overflow_voice` is specified for it. The rest of the transitions are tabulated in
+§4 of the deliverable, each marked verified, measured, inferred or proposed.
+
+### What remains uncertain
+
+Why `wartorn` exceeds the cap; the eviction rate itself (inferred, since no archive exists to evict from); whether shape-only
+evictions are common; real play lengths; and migration of saves written by a build with a different cap.
+
+### Boundary
+
+The live specification was **not** rewritten: it still says `n: <proposed>`, the tombstone cap is still 256 as a proposal,
+and the `unknown` sentences are still the earlier drafts. The recommendations wait for the director. No implementation, no
+version bump, no simulation, RNG, identity, rendering or save change.
 ## DEV-028 — §6 brought onto the current contract, and two stale sentences
 
 - **Date:** 2026-11-29
