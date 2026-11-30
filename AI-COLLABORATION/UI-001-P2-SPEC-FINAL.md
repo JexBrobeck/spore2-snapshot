@@ -37,7 +37,9 @@ simplification** for a later decision, and it is not part of this specification.
 
 ## 2. Ring operations and invariants
 
-`tomb` is a **dense array**: `id` (`Uint32Array(256)`), `why` (`Uint8Array(256)`), and a length. Entries are ordered oldest
+`tomb` is a **dense array**: `id` (`Uint32Array(256)`), `why` (`Uint8Array(256)`), and **`len`** (`u16`, `0 … 256`), the number
+of active entries. `len` is the only field that says how many entries are live, and **every document uses that name**;
+no array length, inferred count or `count`/`length` synonym may stand in for it. Entries are ordered oldest
 → newest by physical position. There is no sequence counter: position *is* recency, and a counter that nothing reads is
 weight this format does not carry.
 
@@ -76,12 +78,13 @@ which failed on mechanics, on time between saves, and on verifiability.
 
 ```
 histShape = { v: 1, firstYear: <year>, firstGeo: <geoYears>, n: <approved>, cols: { '<kind><id>': { <10 fields> } } }
-deadLines = { chain: [...], shape: [...], tomb: { id: Uint32Array(256), why: Uint8Array(256) },
+deadLines = { chain: [...], shape: [...], tomb: { id: Uint32Array(256), why: Uint8Array(256), len: <u16, 0 … 256> },
               dropped, droppedProtected, deathsTotal, deathsRecorded, deathsRetained, tombDropped }
 ```
 
-Changed from the earlier sketch: `seq` **removed** (no consumer); `deathsEvicted` **removed** (no counter, no bound relies
-on it); `why` retained at value `1`; `tombDropped` latches.
+Changed from the earlier sketch: `len` **added** (the dense ring needs its active count, named `len` everywhere); `seq`
+**removed** (no consumer); `deathsEvicted` **removed** (no counter, no bound relies on it); `why` retained at value `1`;
+`tombDropped` latches.
 
 The ten shape fields per row are `cells, shareBp, habCells, cos, sin, lat, latMin, latMax, lonSpread, patches`, packed as
 `u32, u16, u16, i16, i16, i16, i16, i16, u16, u8` = **21 B a row**.
@@ -104,7 +107,8 @@ Fatal, in this order:
   with `0xFFFFFFFF` or a value `≤ N`; `shareBp ≤ 10,000`.
 - `firstYear` an integer no later than the planet's year; `firstGeo` an integer in `0 … geoYears`; neither ever null.
 - Ring row *i* is `hist[hist.length − n + i]`.
-- `tomb`: R1–R6 above. A save violating any is refused rather than repaired.
+- `tomb`: `len` present, an integer in `0 … 256`, equal to the number of non-zero ids and to the index of the first
+  zero slot; then R1–R6 above. A save violating any is refused rather than repaired.
 
 **The 41-row policy.** Accept `hist.length ≤ 41`, refuse above **with the length named**, **never trim**. 41 is an
 **observed compatibility ceiling**, not a format maximum: one fixture (`wartorn`) carries 41 rows, written by a build at or
@@ -127,7 +131,7 @@ rewritten**. A later entry names what it supersedes.
 | `u32` cells, whole `realms` save | **+500 B gzipped = 0.030%** of 1,670,219 B | **measured** (`seq032.js`) |
 | ring block alone, `u16` → `u32` | 9,549 → 10,053 B (+504) | **measured** |
 | `seq` removal, tombstone block | −469 B gzipped | **measured** |
-| tombstone ring at cap | 256 × 5 B = **1,280 B** raw | design |
+| tombstone ring at cap | 256 × 5 B + 2 B `len` = **1,282 B** raw | design |
 | shape ring at 40 rows × 26 lineages | 960 rows × 21 B = 20,160 B raw | design |
 
 The earlier "+2,800 B / 0.19%" figures were **raw-size arithmetic on a hypothetical 1,400-row world** and are not compressed
