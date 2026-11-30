@@ -259,3 +259,85 @@ reconstruction.
 Final run: `node tests/run.js --full --only t_loadorder,t_saves_model,t_determinism,t_shape,t_extinct_cause,t_vis3d`
 → **6 of 6 suites, 146 checks, 0 failed, exit 0**. Browser gates remain **NOT RUN** (§10); no claim of browser, mobile
 or visual correctness is made.
+
+## 15. C3: the structural key fused fractional masses (edge case)
+
+The third audit accepted §14 in principle and asked for one bounded investigation: `join('.')` makes the key's moon
+segment ambiguous whenever a fractional mass follows an integer one. The question was whether such a state is reachable.
+It is, so the serialisation is replaced. §14's key format is now superseded and is kept as written.
+
+### 15.1 The permitted moon-mass domain
+
+- `game.js:21` — a generated body draws 0–2 moons; each mass is `0.1 + rnd() * 1.8`.
+- `rnd()` is `rs / 233280` for an integer state `rs` in `[0, 233279]` (`game.js:12`), so a generated mass has at most
+  **233,280 possible values**, all in **[0.1, 1.9)**. The `Math.min(2, …)` cap in the key and in the sphere radius never
+  binds for generated worlds.
+- `game.js:24` (home world) and `game.js:48` (start-screen systems) draw no masses: their moons are fixed at **1 and
+  0.4**, one or two per body. No generated body ever has three moons.
+
+### 15.2 Is the collision reachable?
+
+Both colliding strings are reachable from the domain: **mass 1** (`rs = 116,640`, `rnd() = 0.5`) and **mass 1.1**
+(`rs = 129,600`, `rnd() = 5/9`). Under `join('.')`, a two-moon body `[1, 1]` and a one-moon body `[1.1]` both read `1.1`.
+
+Can `makeSystem` build `[1, 1]`? A body's two mass draws are separated by exactly one distance draw, so the second mass
+state is `f(f(116,640))`, where `f(s) = (9301·s + 49297) mod 233280`. Measured: `f(116640) = 165937` and
+`f(f(116640)) = 48854`, not 116,640. The multiplier is coprime with the modulus (`gcd(9301, 233280) = 1`, so `f` is a
+permutation and every state is reachable *somewhere*), but no seed can place both mass draws of one body at 116,640.
+`makeCustom` and the home world never produce two mass-1 moons either. **Generated systems therefore cannot reach the
+collision.**
+
+The key is fed from `snap.bodies`, though, and a save/import is a valid game state: `saves.js` serialises the whole
+system tree generically (`toTree`/`fromTree`), and `checkGame` (`saves.js:178ff`) validates planets and maps but **never
+inspects a body's moons** — the word `moon` does not occur in `saves.js`. A world file with `moons: [{mass: 1},
+{mass: 1}]` passes the game's own checks, is restored into `system.bodies`, and reaches `buildSystem`. The collision is
+therefore **reachable through the game's documented import path**, and the renderer would keep the previous scene's moon
+geometry for it. The key should not depend on an unstated PRNG stride coincidence in any case.
+
+The old key was worse than the audit's single example. Over 57 moon-mass lists of length 0–2 drawn from the reachable
+values and both boundaries it produced **four** collisions:
+
+| moon list A | moon list B | old key |
+|---|---|---|
+| `[1, 1]` | `[1.1]` | `7:1/1/1.1` |
+| `[1, 1.1]` | `[1.1, 1]` | `7:1/1/1.1.1` |
+| `[1, 1.2]` | `[1.1, 2]` | `7:1/1/1.1.2` |
+| `[1, 2]` | `[1.2]` | `7:1/1/1.2` |
+
+The second row is a **moon-order** collision: swapping two moons left the key unchanged, so §14's "moon order survives
+in the key" check was only true when the masses happened not to serialise alike.
+
+### 15.3 The fix
+
+`systemStructureKey` now returns one JSON structure instead of a joined string:
+
+```js
+JSON.stringify([seed, bodies.map(b => [b.claimed ? 1 : 0, b.size,
+  (b.moons || []).map(m => Math.min(2, m.mass || 0))])])
+```
+
+For the entries above the new keys are `[7,[[1,1,[1,1]]]]` and `[7,[[1,1,[1.1]]]]` — different. Every number gets its own
+slot, so no value can run into the next; the `/`, `,` and `.` separators no longer carry meaning. The key is compared
+only for equality (`vis3d.js:155`), never parsed, so the format change has no other consumer. `Math.min(2, …)` is kept
+because the sphere radius caps at 2 as well: two masses above 2 really do produce the same geometry, so equal keys there
+are correct rather than a collision. Claim, size, moon count, moon order and moon distance behave as before.
+
+### 15.4 Tests
+
+`tests/t_vis3d.js` gains three checks (28 → **31**):
+
+- `[1, 1]` and `[1.1]` get different keys (the reachable collision).
+- `[1, 2]` and `[1.2]` get different keys (the audit's example).
+- An exhaustive property check: all **57** distinct moon-mass lists of length 0–2 over
+  `{0.1, 0.4, 1, 1.1, 1.2, 1.9, 2}` get **57 distinct keys**. The same lists run through the old formula give the four
+  collisions above, so the check fails on the defect it guards.
+
+### 15.5 Re-run
+
+`node tests/run.js --full --only t_loadorder,t_saves_model,t_determinism,t_shape,t_extinct_cause,t_vis3d`
+→ **6 of 6 suites, 149 checks, 0 failed, exit 0** (`t_vis3d` 31/31). `node --check` passes on `vis3d-core.js` and
+`tests/t_vis3d.js`.
+
+No simulation, RNG, clock, save format, `SAVE_VERSION` or unrelated rendering code changed; V3–V7 untouched.
+**Browser gates remain NOT RUN** for the environmental reason in §10 — no claim of WebGL context-loss recovery,
+desktop/mobile visual correctness or measured performance is made here.

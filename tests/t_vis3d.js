@@ -152,4 +152,21 @@ const W = 144, H = 72;
   check('Moon order survives in the key', k([body({ moons: [{ mass: 1, dist: 1 }, { mass: 2, dist: 2 }] })]) !== k([body({ moons: [{ mass: 2, dist: 2 }, { mass: 1, dist: 1 }] })]), 'different keys', 'ordered');
   check('An unrelated property change does not rebuild it', k([body({ flux: 900, name: 'Renamed' })]) === base, 'same key', 'same');
 }
+/* 12 — the key cannot weld two masses into one number: [1, 1] and [1.1] both used to read "1.1" (audit C3) */
+{
+  const sys = { seed: 7 };
+  const one = m => [{ claimed: true, size: 1, moons: [{ mass: m, dist: 1 }] }];
+  const two = m1 => [{ claimed: true, size: 1, moons: [{ mass: m1, dist: 1 }, { mass: 1, dist: 1 }] }];
+  const k = bs => M.systemStructureKey(sys, bs);
+  check('Two moons of mass 1 and one moon of mass 1.1 get different keys', k(two(1)) !== k(one(1.1)), 'different keys', k(two(1)) + ' vs ' + k(one(1.1)));
+  check('The audit\'s example — moons 1 and 2 versus one moon 1.2 — also differs', k(two(2)) !== k(one(1.2)), 'different keys', k(two(2)) + ' vs ' + k(one(1.2)));
+  /* every distinct moon-mass list of length 0–2 drawn from the reachable values and both boundaries has its own key */
+  const V = [0.1, 0.4, 1, 1.1, 1.2, 1.9, 2];
+  const lists = [[]];
+  for (const a of V) { lists.push([a]); for (const b of V) lists.push([a, b]); }
+  const keys = lists.map(l => k([{ claimed: true, size: 1, moons: l.map(mass => ({ mass, dist: 1 })) }]));
+  const dupes = [];
+  for (let x = 0; x < keys.length; x++) for (let y = x + 1; y < keys.length; y++) if (keys[x] === keys[y]) dupes.push(lists[x].join(',') + ' = ' + lists[y].join(','));
+  check('All 57 distinct moon-mass lists of length 0–2 get distinct keys', dupes.length === 0, '0 collisions', dupes.length ? dupes.join('; ') : lists.length + '/' + lists.length + ' distinct');
+}
 done();
