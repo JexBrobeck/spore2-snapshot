@@ -1,8 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="preload" as="script" href="game.js"><link rel="preload" as="script" href="render.js"><link rel="preload" as="script" href="closeview.js"><link rel="preload" as="script" href="places.js"><link rel="preload" as="script" href="ui.js"><link rel="preload" as="script" href="input.js"><link rel="preload" as="script" href="powers.js"><link rel="preload" as="script" href="view.js"><link rel="preload" as="script" href="loop.js">
-</head><body>
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="preload" as="script" href="game.js"><link rel="preload" as="script" href="render.js"><link rel="preload" as="script" href="closeview.js"><link rel="preload" as="script" href="places.js"><link rel="preload" as="script" href="ui.js"><link rel="preload" as="script" href="input.js"><link rel="preload" as="script" href="powers.js"><link rel="preload" as="script" href="view.js"><link rel="preload" as="script" href="loop.js">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#eef1f5" media="(prefers-color-scheme: light)">
@@ -210,6 +206,10 @@ button.arm { background: #c63d2f !important; border-color: #c63d2f !important; c
 .whyrow { padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px; } .whyrow em { color: var(--muted); font-style: normal; } .whyrow[data-fly] { cursor: pointer; } .whyrow i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 .feeditem { padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px; } .feeditem em { color: var(--muted); font-style: normal; }
 .mapwrap { position: relative; }
+#map3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; z-index: 2; touch-action: none; cursor: grab; }
+body.using3d #map3d { display: block; }
+body.using3d #map { visibility: hidden; }
+#btn3d { font-size: 11px !important; letter-spacing: .02em; }
 .camctl { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 3; }
 .camctl button { width: 34px; height: 34px; padding: 0; border-radius: 50%; font: 600 20px/1 var(--display); background: rgba(15,22,34,.72); color: #fff; border-color: rgba(255,255,255,.35); }
 #scalebar { background: rgba(15,22,34,.72); color: #fff; border-radius: 99px; padding: 5px 11px; font: 600 12px var(--display); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
@@ -255,7 +255,8 @@ button.arm { background: #c63d2f !important; border-color: #c63d2f !important; c
   <div id="crumbs" class="crumbs" aria-label="Where you are"></div>
   <div class="mapwrap">
     <canvas id="map" width="864" height="432" aria-label="World map of the simulated planet"></canvas>
-    <div class="camctl" id="camctl"><span id="scalebar" role="status" aria-live="off"></span><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+    <canvas id="map3d" aria-label="The same planet and its solar system, drawn in 3D"></canvas>
+    <div class="camctl" id="camctl"><span id="scalebar" role="status" aria-live="off"></span><button id="btn3d" aria-label="Switch the map between flat and 3D" aria-pressed="false">3D</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
     <div class="legend" id="legend"></div>
     <div class="legend" id="askbox" hidden><b id="askwho"></b> <span style="color:var(--muted)">Questions it would be glad to be asked (tap one, or type your own):</span><div class="btns" id="askchips"></div><div class="row" style="margin-top:6px;gap:6px"><input id="askin" type="text" maxlength="80" autocomplete="off" placeholder="Ask it anything…" aria-label="Ask this animal a question" style="flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid var(--line);font:inherit"><button id="askgo" class="org">Ask</button></div><div class="row" style="margin-top:4px;gap:6px"><button id="askcopy" class="org" title="Copy everything an AI needs to answer as this one, with your question">Copy for my AI</button><small id="askai" style="color:var(--muted)"></small></div><div id="askans"></div><details id="mindbox" style="margin-top:8px"><summary><b>Its mind, at work</b></summary><canvas id="mindcv" width="360" height="190" style="display:block;width:100%;height:auto;border-radius:8px;background:var(--chip)" aria-label="The evolved network of the animal you follow"></canvas><div id="mindcap" class="note"></div></details></div>
   </div>
@@ -387,6 +388,7 @@ button.arm { background: #c63d2f !important; border-color: #c63d2f !important; c
   </section>
 </main>
 
+<script src="vis3d-core.js"></script>
 <script src="units.js"></script>
 <script src="ledger.js"></script>
 <script src="names.js"></script>
@@ -459,6 +461,7 @@ requestAnimationFrame(() => setTimeout(() => bootGame(() => { document.getElemen
     if (/[?&]lab(\b|=|&|$)/.test(location.search)) (function go() { if (window.__planet && window.Saves) window.__openLab(); else setTimeout(go, 300); })(); })();
 </script>
 <script src="editor.js"></script>
+<script src="vis3d-loader.js"></script>
 </body>
 </html>
 

@@ -1,0 +1,192 @@
+/* vis3d-loader.js — VISUAL-001: the seam between the game and the WebGL layer.
+ *
+ * Contract — Owns: the separate 3D canvas's lifecycle, the capability probe, the 2D fallback switch, the frame loop and
+ * pointer gestures. Reads: the game's globals (planet, system, view, sel, cur, probeAt, BIOMES, bodyColor, draw,
+ * legendCard, showProbe, __banner). Writes: none of the simulation. The 2D context on #map is never touched: it was
+ * acquired in game.js and stays valid for the whole life of the page.
+ */
+(function () {
+  'use strict';
+  const cv2 = document.getElementById('map'), cv3 = document.getElementById('map3d'), btn = document.getElementById('btn3d');
+  if (!cv2 || !cv3 || !btn) return;
+
+  const M = window.Vis3DMath;
+  let mod = null, starting = null, active = false, raf = 0, last = 0, cap = null, lost = false, shown = false;
+  const ptr = new Map();
+  let pinch = 0, moved = 0, lastTap = 0, lastBody = -1;
+
+  const tier = () => (navigator.deviceMemory && navigator.deviceMemory <= 2 ? 'low' : (window.devicePixelRatio || 1) >= 2.5 ? 'mid' : 'high');
+  const curView = () => (typeof view === 'string' ? view : 'globe');
+  const handles = v => active && (v === 'globe' || v === 'system');
+
+  function say(msg) {
+    if (typeof window.__banner === 'function') { try { window.__banner(msg, 'life'); return; } catch (e) { /* banner not ready */ } }
+    console.warn(msg);
+  }
+
+  /* A throwaway canvas answers "is WebGL here at all?". The real canvas is left untouched so Three.js can create its
+   * one context there — probing #map3d ourselves would repeat the mistake this design exists to avoid. */
+  function probe() {
+    if (cap) return cap;
+    const c = document.createElement('canvas');
+    let g2 = null, g1 = null;
+    try { g2 = c.getContext('webgl2'); } catch (e) { /* no webgl2 */ }
+    if (!g2) { try { g1 = c.getContext('webgl') || c.getContext('experimental-webgl'); } catch (e) { /* no webgl */ } }
+    cap = { webgl2: !!g2, webgl: !!g1 };
+    return cap;
+  }
+
+  function snapshot() {
+    const P = window.__planet || (typeof planet !== 'undefined' ? planet : null);
+    const sys = typeof system !== 'undefined' ? system : null;
+    if (!P || !sys) return null;
+    const B = sys.bodies, lay = M.orbitLayout(B), p = M.orbitPoint(B[cur], sys.t, lay[cur]);
+    const len = Math.hypot(p.x, p.z) || 1;
+    return {
+      planet: P, biomes: window.BIOMES, system: sys, bodies: B,
+      sel: (typeof sel === 'number' ? sel : cur), cur: (typeof cur === 'number' ? cur : 0),
+      sun: { x: p.x / len, y: 0.1, z: p.z / len },
+      bodyColours: B.map(b => (typeof bodyColor === 'function' ? bodyColor(b) : [150, 130, 110])),
+      tier: tier()
+    };
+  }
+
+  function size() {
+    if (!mod) return;
+    const r = cv3.getBoundingClientRect();
+    mod.resize(Math.max(200, r.width || cv3.clientWidth), Math.max(150, r.height || cv3.clientHeight), window.devicePixelRatio || 1);
+  }
+
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; last = 0; }
+
+  function tick(ts) {
+    if (!active) return;
+    raf = requestAnimationFrame(tick);
+    if (!handles(curView())) { last = 0; return; }
+    const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
+    last = ts;
+    try { mod.frame(snapshot(), dt); } catch (err) { console.warn('3D frame failed:', err); fallback(); }
+  }
+
+  function start() { if (!raf && mod && handles(curView())) { last = 0; raf = requestAnimationFrame(tick); } }
+
+  /* Shows whichever layer the current view needs. Never destroys the 2D canvas. */
+  function apply() {
+    const on = handles(curView());
+    document.body.classList.toggle('using3d', on);
+    if (on && mod) { mod.setMode(curView() === 'system' ? 'system' : 'globe'); size(); start(); }
+    else stop();
+    if (!on && shown && typeof draw === 'function') draw(); // only repaint the flat map if the 3D layer had been covering it
+    shown = on;
+  }
+
+  function fallback(reason) {
+    active = false; stop(); shown = false;
+    document.body.classList.remove('using3d');
+    btn.setAttribute('aria-pressed', 'false');
+    if (reason === 'lost') say('The 3D view lost its graphics context. The flat map still works; reload to try 3D again.');
+    if (typeof draw === 'function') draw();
+  }
+
+  function enable() {
+    if (active) { apply(); return Promise.resolve(true); }
+    if (starting) return starting;
+    if (!M) { say('The 3D layer is missing its maths file, so the map stays flat.'); return Promise.resolve(false); }
+    if (M.decide3D(probe()) === '2d') { say('This browser has no WebGL, so the map stays flat.'); return Promise.resolve(false); }
+    active = true; lost = false;
+    starting = import('./vis3d.js').then(m => {
+      mod = m.create(cv3, { tier: tier(), dpr: window.devicePixelRatio || 1, onLost: () => fallback('lost') });
+      btn.setAttribute('aria-pressed', 'true');
+      starting = null;
+      apply();
+      return true;
+    }).catch(err => {
+      console.warn('3D layer could not start; keeping the 2D map:', err);
+      starting = null; mod = null; fallback();
+      say('The 3D view could not start here, so the map stays flat.');
+      return false;
+    });
+    return starting;
+  }
+
+  function disable() {
+    active = false; stop(); shown = false;
+    document.body.classList.remove('using3d');
+    btn.setAttribute('aria-pressed', 'false');
+    if (typeof draw === 'function') draw();
+  }
+
+  /* ---------- gestures on the 3D canvas ---------- */
+  cv3.addEventListener('pointerdown', e => {
+    if (!handles(curView())) return;
+    ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { cv3.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
+    if (ptr.size === 1) moved = 0;
+    if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); }
+  });
+  cv3.addEventListener('pointermove', e => {
+    const p = ptr.get(e.pointerId);
+    if (!p || !active || !mod) return;
+    if (ptr.size >= 2) {
+      p.x = e.clientX; p.y = e.clientY;
+      const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch > 0 && d > 0) mod.zoom(d / pinch);
+      pinch = d; moved += 8;
+      return;
+    }
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    mod.orbit(dx, dy);
+  });
+  function lift(e, tap) {
+    const had = ptr.delete(e.pointerId);
+    if (ptr.size < 2) pinch = 0;
+    if (!had || !tap || !active || !mod || moved > 8) return;
+    const hit = mod.pick(e.clientX, e.clientY);
+    if (!hit) return;
+    if (hit.body !== undefined) {
+      const now = performance.now(), twice = lastBody === hit.body && now - lastTap < 400;
+      if (typeof sel !== 'undefined') sel = hit.body;
+      if (mod.focus) mod.focus(hit.body);
+      if (typeof legendCard === 'function') legendCard();
+      if (twice) { // a double tap steps to that planet, the way the card's "go" does
+        lastTap = 0; lastBody = -1;
+        if (typeof switchTo === 'function') switchTo(hit.body);
+        if (typeof setView === 'function') setView('globe');
+      } else { lastTap = now; lastBody = hit.body; }
+    } else if (hit.cell >= 0) {
+      if (typeof probeAt !== 'undefined') probeAt = { i: hit.cell % planet.W, j: (hit.cell / planet.W) | 0 };
+      if (typeof showProbe === 'function') showProbe();
+    }
+  }
+  cv3.addEventListener('pointerup', e => lift(e, true));
+  cv3.addEventListener('pointercancel', e => lift(e, false));
+  cv3.addEventListener('wheel', e => {
+    if (!handles(curView()) || !mod) return;
+    e.preventDefault();
+    mod.zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12);
+  }, { passive: false });
+  cv3.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
+
+  /* The + and − buttons keep working in 3D: their clicks are caught before the 2D camera's handler sees them. */
+  document.addEventListener('click', e => {
+    if (!handles(curView()) || !mod) return;
+    const b = e.target.closest && e.target.closest('#zin,#zout');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    mod.zoom(b.id === 'zin' ? 1.25 : 1 / 1.25);
+  }, true);
+
+  btn.addEventListener('click', () => { if (active) disable(); else enable(); });
+
+  if (window.ResizeObserver) new ResizeObserver(() => { if (handles(curView())) size(); }).observe(cv3);
+  window.addEventListener('resize', () => { if (handles(curView())) size(); });
+
+  window.__vis3d = {
+    handles, enable, disable, apply, lost: () => lost,
+    active: () => active, info: () => (mod ? mod.info() : null), buffer: () => (mod ? mod.buffer : null),
+    pick: (x, y) => (mod && handles(curView()) ? mod.pick(x, y) : null),
+    /** Called by setView after the view changes. */
+    sync: apply
+  };
+})();

@@ -217,6 +217,7 @@
     const pth = new Path2D(); for (const [p0, p1] of segs) { pth.moveTo(p0[0], p0[1]); pth.lineTo(p1[0], p1[1]); } _coast = { pth, w: cv.width, h: cv.height }; return _coast; }
   function draw() { drawView(); drawTrans(); drawScale(); crumbsBar(); }
   function drawView() {
+    if (window.__vis3d && window.__vis3d.handles(view)) return; // VISUAL-001: the 3D layer draws this view on its own canvas
     if (view === 'system') { drawSystem(); return; }
     if (view === 'close') { drawPatch(); return; }
     if (view === 'ground') { if (window.Ground) Ground.draw(ctx, cv.width, cv.height, planet, groundK, performance.now() / 1000); else { ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, cv.width, cv.height); } return; }

@@ -1,0 +1,76 @@
+/* vis3d-core.js — VISUAL-001: the pure maths behind the 3D layer. No DOM, no WebGL, no Three.js, no simulation.
+ *
+ * Contract — Owns: the mapping between the planet's grid and a sphere, the orbit and moon angles the 2D views already
+ * use, the drawing-buffer budget, and the decision to fall back to 2D. Reads: nothing. Writes: nothing.
+ * Node-testable (tests/t_vis3d.js) so the mappings can be checked without a browser.
+ */
+(function (root) {
+  'use strict';
+  const TAU = Math.PI * 2;
+  /** The angle a body has reached at system time t — the same formula render.js's sysPos uses. */
+  const orbitAngle = (b, t) => b.angle + TAU * t / b.period;
+  /** A moon's angle: render.js:47's formula, unchanged. */
+  const moonAngle = (m, t, n) => t * 12 / Math.pow(m.dist, 1.5) + n * 2.1;
+  /** Orbit radii as canvas fractions, log-scaled between the first and last body — sysPos:32-35's mapping. */
+  function orbitLayout(bodies) {
+    const d0 = Math.log(bodies[0].dist), d1 = Math.log(bodies[bodies.length - 1].dist);
+    return bodies.map(b => {
+      const f = d1 > d0 ? (Math.log(b.dist) - d0) / (d1 - d0) : 0;
+      return { f, rx: 0.11 + 0.36 * f }; // the fraction sysPos gives, before multiplying by canvas width
+    });
+  }
+  /** A body's place on one flat orbital plane (audit: V1/V2 use one accurate plane, no invented inclinations). */
+  function orbitPoint(b, t, layout) {
+    const a = orbitAngle(b, t);
+    return { x: layout.rx * Math.cos(a), z: layout.rx * Math.sin(a), a };
+  }
+  /** Cell -> point on the unit sphere. (i+0.5, j+0.5) are cell centres, so the round trip is exact. */
+  function spherePointFromCell(i, j, W, H) {
+    const lon = ((i + 0.5) / W) * TAU - Math.PI, lat = Math.PI / 2 - ((j + 0.5) / H) * Math.PI;
+    const cl = Math.cos(lat);
+    return { x: cl * Math.sin(lon), y: Math.sin(lat), z: cl * Math.cos(lon) };
+  }
+  /** A point on a sphere -> the grid cell under it. Matches globeLUT/cellAt: j from latitude, i wrapping in longitude. */
+  function cellFromSpherePoint(p, W, H, radius) {
+    const r = radius || 1, len = Math.hypot(p.x, p.y, p.z);
+    if (!(len > 0)) return -1;
+    const y = Math.max(-1, Math.min(1, p.y / len * (r / r)));
+    const lat = Math.asin(y), lon = Math.atan2(p.x, p.z);
+    const j = Math.min(H - 1, Math.max(0, Math.floor((Math.PI / 2 - lat) / Math.PI * H)));
+    const i = Math.floor(((((lon + Math.PI) / TAU) % 1) + 1) % 1 * W) % W;
+    return j * W + i;
+  }
+  function cellFromUV(u, v, W, H) {
+    const i = Math.floor((((u % 1) + 1) % 1) * W) % W, j = Math.min(H - 1, Math.max(0, Math.floor((1 - v) * H)));
+    return j * W + i;
+  }
+  function uvFromCell(i, j, W, H) { return { u: (i + 0.5) / W, v: 1 - (j + 0.5) / H }; }
+  /** Where a ray from o along d first meets the sphere. -1 when it misses. Pure; the renderer feeds it a raycast ray. */
+  function pickSphere(o, d, radius, W, H) {
+    const len = Math.hypot(d.x, d.y, d.z);
+    if (!(len > 0)) return -1;
+    const dx = d.x / len, dy = d.y / len, dz = d.z / len;
+    const b = o.x * dx + o.y * dy + o.z * dz, c = o.x * o.x + o.y * o.y + o.z * o.z - radius * radius;
+    const disc = b * b - c;
+    if (disc < 0) return -1;
+    const t = -b - Math.sqrt(disc);
+    if (!(t > 0)) return -1;
+    return cellFromSpherePoint({ x: o.x + dx * t, y: o.y + dy * t, z: o.z + dz * t }, W, H, radius);
+  }
+  /** The drawing-buffer size for a CSS box, under frame.js:37's rule: DPR at most 2, at most 900,000 pixels. */
+  function fitCanvas(cssW, cssH, dpr, cap) {
+    const C = cap || 900000;
+    let d = Math.min(2, dpr || 1);
+    const px = cssW * cssH * d * d;
+    if (px > C) d *= Math.sqrt(C / px);
+    return { w: Math.max(200, Math.round(cssW * d)), h: Math.max(150, Math.round(cssH * d)), dpr: d };
+  }
+  /** webgl when a context is available and nothing has failed; 2d otherwise. The loader never probes the map canvas. */
+  function decide3D(cap) {
+    if (!cap || cap.failed) return '2d';
+    return cap.webgl2 || cap.webgl ? 'webgl' : '2d';
+  }
+  const api = { TAU, orbitAngle, moonAngle, orbitLayout, orbitPoint, spherePointFromCell, cellFromSpherePoint, cellFromUV, uvFromCell, pickSphere, fitCanvas, decide3D };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.Vis3DMath = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
