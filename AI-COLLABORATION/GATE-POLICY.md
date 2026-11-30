@@ -10,6 +10,9 @@ never as passed, and never inferred from the other gate.
 | **Model** | actual `node tests/run.js` output: tier, build, **commit SHA**, per-suite passed/failed, timestamp | this environment |
 | **Page** | browser tests at **phone 400×850 and desktop 1400×850**: viewport results, environment, commit SHA, timestamp | a machine with a working browser only |
 
+Screenshots are kept in `docs/screens/<feature>/` with a README naming the commit, the viewports and what the images do
+not prove. An image of one state is evidence of that state, never a page gate.
+
 A model gate establishes that the simulation, saves and documentation behave. It says nothing about whether a page renders,
 lays out or responds. Playtest notes are qualitative evidence and are **not** a page gate.
 
