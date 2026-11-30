@@ -91,11 +91,16 @@ The audit of `b11e7f9` noted that this experiment was untracked at the time: the
 produced it was not. It is now committed with `tests/cal/README-fate-hash.md`, on the same footing as `select.js`, and it
 exits non-zero if the cause does not hold instead of only printing a boolean.
 
-Command, from the game directory, at `b11e7f9` (2026-11-30):
+Command, from the game directory, at `b11e7f9` (2026-11-30, repeated at `b63eb2e` with `NODE_PATH` unset):
 
 ```
-NODE_PATH=… node tests/cal/fate_hash_cause.js
+cd <game directory>
+node tests/cal/fate_hash_cause.js
 ```
+
+Nothing outside the checkout is required — no `NODE_PATH`, no installed packages — so the command is the whole
+environment apart from the interpreter: **Node v24.22.1** in this one. The repeat at `b63eb2e` printed the same output
+and exited 0.
 
 Output:
 
@@ -115,8 +120,11 @@ archive alone explains it: true
 CAUSE CONFIRMED: the death archive is the only difference between the measured and stored reference worlds.
 ```
 
-Exit code 0. The script restores `planet.deadLines` before the process ends, so the world it opened is left as it was
-found. This is present-day evidence at `b11e7f9`, not a reconstruction of the build at which the constants were cut.
+Exit code 0. The script puts the `deadLines` field back before the process ends; it does **not** restore the world itself,
+which has already been grown the ten years above. That is enough for the comparison — nothing downstream in the process
+sees a planet without an archive — but this is not a claim that the fixture is untouched. The run is present-day evidence
+at `b11e7f9`, not a reconstruction of the build at which the constants were cut.
+
 The machine record `tests/results/baseline-108-38da612.json` still describes the script as untracked, which was true of
 that run; that dated record is not rewritten, and this document is where the later state is stated.
 

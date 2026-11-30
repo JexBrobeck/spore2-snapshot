@@ -9,15 +9,15 @@ developer diagnostics and stay untracked.
 
 ## Reproduce
 
-Run from the game directory, with `NODE_PATH` pointing at a directory holding the test dependencies if they are not
-installed beside the game:
+Run from the game directory. No `NODE_PATH` and no installed packages are needed; this diagnostic uses only the game's
+own modules:
 
-    NODE_PATH=<dir> node tests/cal/fate_hash_cause.js
+    node tests/cal/fate_hash_cause.js
 
 The run takes a few seconds. The world is the one the three suites hash: the mature fixture grown 10 years with every
-leap switch off. It is hashed twice from the same state — as it is, and with `planet.deadLines` deleted — and the world
-is restored before the process ends. Exit code 0 means the death archive alone accounts for the difference; the script
-sets exit code 1 and says so if it does not.
+leap switch off. It is hashed twice from the same state — as it is, and with `planet.deadLines` deleted — and the archive
+field is put back before the process ends. The world itself is not restored: it stays grown. Exit code 0 means the death
+archive alone accounts for the difference; the script sets exit code 1 and says so if it does not.
 
 ## What it establishes, and what it does not
 

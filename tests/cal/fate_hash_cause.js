@@ -3,8 +3,8 @@
  * Kept with the evidence (audit of b11e7f9), on the same footing as tests/cal/select.js: the baseline records this
  * result, and the experiment that produced it is here so the cause can be re-checked without rerunning three suites.
  *
- * Run from the game directory, with NODE_PATH pointing at a directory holding the test dependencies:
- *   NODE_PATH=<dir> node tests/cal/fate_hash_cause.js
+ * Run from the game directory. It needs nothing outside the checkout (no NODE_PATH, no installed packages):
+ *   node tests/cal/fate_hash_cause.js
  *
  * It grows the mature fixture 10 years with every leap switch off — the world the three suites hash — then hashes the
  * same state twice: once as it is, once with `planet.deadLines` deleted. Exits 0 only if the world without the death
@@ -29,7 +29,7 @@ console.log('archive present:', !!A, A ? { chain: A.chain.length, shape: A.shape
 
 const keep = p.deadLines; delete p.deadLines;
 const without = strip();
-p.deadLines = keep; /* the caller's world is left as it was found */
+p.deadLines = keep; /* put the archive field back; the fixture itself stays grown by the ten years above */
 
 console.log('with archive   :', full);
 console.log('without archive:', without);
