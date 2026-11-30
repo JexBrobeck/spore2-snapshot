@@ -91,7 +91,12 @@
     const ml = planet.markLine && window.Insight ? Insight.lineage(planet, planet.markLine.id) : null;
     const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
     const markRow = ml ? `<p class="note" style="margin-bottom:10px"><b>Marked line:</b> ${Saves.esc(ml.name)}${ml.alive ? '' : ' (as marked, no longer living)'} — ${many(ml.n, 'living line')}: ${many(ml.animals, 'animal')}, ${many(ml.plants, 'plant')}, ${many(ml.fungi, 'fungus')}; ${Math.round(ml.pop).toLocaleString()} animals, ${(ml.cover * 100).toFixed(1)}% of the plant cover${ml.fungi ? `, ${(ml.fungusCover * 100).toFixed(1)}% of the fungus cover` : ''}${ml.top.length ? '; largest ' + Saves.esc(ml.top[0].name) : ''}. <button data-unmark>Stop following</button></p>` : '';
-    $('lin').innerHTML = markRow + `<p class="note" style="margin-bottom:10px">${head}</p>` + partsRow + rows + fung + anim + (ev ? `<div class="lin-ev">Recent: ${Saves.esc(ev)}</div>` : '');
+    /* UI-002: what became of the marked line, read from the death archive. Display only; no record is treated as proof
+     * that a line never existed. */
+    const ft = planet.markLine && window.Insight && Insight.fate ? Insight.fate(planet, planet.markLine.id) : null;
+    const fateRow = ft ? `<p class="note" id="linfate" style="margin-bottom:10px"><b>What became of it:</b> ${Saves.esc(ft.sentence)}</p>`
+      : '<p class="note" id="linfate" style="margin-bottom:10px"><b>What became of a line:</b> mark one to follow it here. A line can be living, have its death record held, have that record discarded, be unknown because tombstone evidence was lost, or have no record kept at all — and no record is not proof that it never existed.</p>';
+    $('lin').innerHTML = fateRow + markRow + `<p class="note" style="margin-bottom:10px">${head}</p>` + partsRow + rows + fung + anim + (ev ? `<div class="lin-ev">Recent: ${Saves.esc(ev)}</div>` : '');
     drawPortraits($('lin'));
   }
   $('lin').addEventListener('click', ev => { if (!ev.target.closest('[data-unmark]')) return; delete planet.markLine; lineageList(true); });

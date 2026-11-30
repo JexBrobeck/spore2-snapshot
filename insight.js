@@ -6,6 +6,7 @@
  *   why(P, n)        a feed of what has happened lately and the reason given for it, merged from every town, realm, wonder and war
  *   kin(P, sp)       a people's ancestors and descendants, and its relations (trade, war, shared realm, nearness of speech)
  *   lineage(P, id)   a marked lineage: every living line descended from it, how much of life it is, and its largest members
+ *   fate(P, id)      what became of one lineage, from the living lists and the death archive (alive, held, lost, unknown, unrecorded)
  *   badges(P, st)    the troubles a town is in now: hunger, sickness, siege, sack, a wounded wonder
  *   sample(P) / series(P)   a record of the world through time (people, towns, realms, skills, wonders) and the story around any year, for the history scrubber
  * Engine-agnostic, no DOM. `sample` is called once a model year from society.js and keeps one sample in every few years.
@@ -89,6 +90,38 @@
       pop, cover, fungusCover, top, gone: !root && !below.length
     };
   }
+  /** What became of one lineage, read from the living lists and the death archive. Data only: no DOM, no mutation.
+   *  The five states are different statements and are never collapsed:
+   *    alive       a living lineage holds this id
+   *    held        its death record is in the chain, dates included
+   *    lost        its id is in the tombstone ring: the death record was discarded, and the tombstone says so
+   *    unknown     nothing names it, and tombstones have themselves been lost, so one of them may have named it
+   *    unrecorded  nothing names it, and no tombstone loss is recorded. A missing record is not proof it never existed.
+   *  A global loss counter can only say that the set of lost tombstones is not empty; it cannot say whose records they
+   *  were, so no sentence built on it claims that this lineage existed or was ever recorded. */
+  function fate(P, id) {
+    const live = [['animal', P.animals || []], ['fungus', P.fungi || []], ['plant', P.species || []]];
+    let here = false, kind = null, name = '';
+    for (const pair of live) for (const x of pair[1]) if (x.id === id) { here = true; kind = pair[0]; name = x.name || ''; break; }
+    const A = P.deadLines || null;
+    const chain = A && A.chain ? A.chain.find(e => e.id === id) || null : null;
+    let tomb = false;
+    if (A && A.tomb) { const T = A.tomb, n = T.len || 0; for (let i = 0; i < n; i++) if (T.id[i] === id) { tomb = true; break; } }
+    if (!name) {
+      if (chain && chain.name) name = chain.name;
+      else for (const pair of live) { const kid = pair[1].find(x => x.parent === id && x.parentName); if (kid) { name = kid.parentName; break; } }
+      if (!name && P.markLine && P.markLine.id === id && P.markLine.name) name = P.markLine.name;
+    }
+    const label = name || 'a lineage of this world', tombDropped = (A && A.tombDropped) || 0;
+    let state, sentence;
+    if (here) { state = 'alive'; sentence = label + ' lives now.'; }
+    else if (chain) { state = 'held'; sentence = label + ' died in year ' + chain.died + '; its death record is held.'; }
+    else if (tomb) { state = 'lost'; sentence = label + ' died, and its death record was discarded when the archive overflowed; what became of it is no longer known.'; }
+    else if (tombDropped > 0) { state = 'unknown'; sentence = 'There is no surviving evidence of whether ' + label + ' was ever recorded.'; }
+    else { state = 'unrecorded'; sentence = 'No record of ' + label + ' is kept. That is not evidence that it never existed.'; }
+    return { id, kind: here ? kind : (chain && chain.kind) || null, name: label, state, alive: here, archive: !!A,
+      chain, tomb, dropped: (A && A.dropped) || 0, tombDropped, sentence };
+  }
   /** The troubles a town is in now. */
   function badges(P, st) {
     const b = [];
@@ -118,7 +151,7 @@
     const sp = span || 15, all = why(P, 400);
     return all.filter(i => (geo ? Math.abs((i.geo || 0) - geo) < 1000 * sp : Math.abs(i.year - year) <= sp && !i.geo)).slice(0, 8);
   }
-  const api = { OFF, TIERS, tech, spread, why, kin, lineage, badges, sample, series, around };
+  const api = { OFF, TIERS, tech, spread, why, kin, lineage, fate, badges, sample, series, around };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Insight = api;
 })(typeof window !== 'undefined' ? window : globalThis);
