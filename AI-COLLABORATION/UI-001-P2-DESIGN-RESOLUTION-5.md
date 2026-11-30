@@ -24,6 +24,10 @@ that definition a replacement *is* an append, so the equation is already false a
 
 The equation should never have been written in terms of appends. The quantity that conserves is the **admission**.
 
+**R8 and R9 as written in `DEV-032` are withdrawn**, and with them that entry's implication that a save can be
+validated against admission accounting. So is the sentence in `DEV-030` that equated `tomb.length + tombDropped` with
+*distinct ids ever evicted* — a reinserted id breaks that too. The word *appends* is retired as an invariant term.
+
 ### Definitions (authoritative for the rest of this document)
 
 - **Admission**: a tombstone is written for an id **not currently in the ring**. Counts once, including an id whose earlier
@@ -100,8 +104,8 @@ the *algorithm*, and the algorithm is what the tests drive.
 | 5 | admit C, full | slot 0 dropped → `[…, A1, C2]` | 257 | 1 | 256 | 1 |
 | 6 | replace A at full | `[…, C2, A1]`, **B untouched** | 257 | 1 | 256 | 1 |
 
-Step 3 is the audit's minimal case: `A` stays 2 while the ring is rewritten. Step 6 is the implementation trap: written as
-"append, then remove", the append would drop slot 0 and evict an unrelated id — `D` would rise by one for an operation that
+Step 3 is the audit's minimal case: `A` stays 2 while the ring is rewritten. Step 6 is the implementation trap: the order must be *remove first, then append* — written the other way round, the
+append would drop slot 0 and evict an unrelated id — `D` would rise by one for an operation that
 must not drop anything. **Remove first, then append**; `t_hist_tomb_replace_at_capacity` exists to catch exactly that.
 
 ---
