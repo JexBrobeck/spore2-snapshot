@@ -86,6 +86,10 @@ module.exports = async (page, log) => {
   await s(600);
   const atSystem = await curView();
   check('The system view is the current view before 3D is asked for', atSystem === 'system', "'system'", atSystem);
+  /* the planet card shares this corner; ask the browser what is really at the button's centre, so a card covering it fails
+     by name instead of timing out the whole run (VISUAL-001, BASELINE-001: it did, on desktop, in this view) */
+  const hit = await page.evaluate(() => { const r = document.getElementById('btn3d').getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e ? (e.id || e.className || e.tagName) : 'nothing'; });
+  check('Nothing covers the 3D button in the system view (the planet card included)', hit === 'btn3d', 'btn3d', String(hit));
   await page.click('#btn3d');
   await s(3500);
   const sys = await page.evaluate(() => ({ active: window.__vis3d.active(), cls: document.body.classList.contains('using3d'), v: window.__sys().view, info: window.__vis3d.info() }));

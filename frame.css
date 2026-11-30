@@ -37,7 +37,11 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 .sheet-open .fr-advice, .sysview .fr-advice { display: none; }
 
 /* ----- right ----- */
-.fr-right { position: absolute; z-index: 5; right: calc(var(--safeR) + var(--pad)); top: calc(var(--safeT) + var(--pad) + 198px + var(--st, 0px)); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-height: calc(100% - 300px); }
+/* VISUAL-001 (BASELINE-001, 2026-11-30): the camera column is deliberately above the planet card. Both sat at z-index 5
+   on the same right edge, and the card is appended last, so on a short window, or in the system view, the card won the hit
+   test over the controls. Controls are the thing a player must always be able to press; the card is inset clear of them
+   below, and this keeps them reachable if any future layout puts the two back on top of each other. */
+.fr-right { position: absolute; z-index: 6; right: calc(var(--safeR) + var(--pad)); top: calc(var(--safeT) + var(--pad) + 198px + var(--st, 0px)); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-height: calc(100% - 300px); }
 .fr-right .camctl { position: static; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 .fr-right .camctl #scalebar { order: 3; font-size: 10.5px; padding: 3px 8px; }
 .fr-right .camctl button { width: 40px; height: 40px; }
@@ -100,7 +104,10 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
   .fr-tools { top: calc(var(--safeT) + var(--pad) + 130px + var(--st, 0px)); }
   .fr-toolcard { top: calc(var(--safeT) + var(--pad) + 130px + var(--st, 0px)); }
   .fr-right { top: calc(var(--safeT) + var(--pad) + 66px + var(--st, 0px)); }
-  .sysview .fr-legend { top: calc(var(--safeT) + var(--pad) + 66px + var(--st, 0px)); }
+  /* VISUAL-001 (BASELINE-001): the card used the same right edge and the same top as the camera column. Its right edge now
+     clears that column (40px buttons plus the "Solar system" scale reading, and the gap), so the two never share a pixel
+     and the card keeps its own clickable content. Phones are unaffected: below 900px the card lies along the bottom. */
+  .sysview .fr-legend { top: calc(var(--safeT) + var(--pad) + 66px + var(--st, 0px)); right: calc(var(--safeR) + var(--pad) + 88px); }
   .fr-banners { top: calc(var(--safeT) + var(--pad) + 84px + var(--st, 0px)); }
 }
 /* the welcome card floats in the middle */
