@@ -13,6 +13,10 @@
 //     assertion; the living check's `rows.length > 0` is not made vacuous for it.
 //  4. The counts are returned as { passed, failed } so a failed check fails the process (tests/runner-gate.js).
 const fs = require('fs'), path = require('path');
+/* The patch geometry and the crop rule are pure modules, so the expected values can be built here, in Node, from the
+   agents themselves — never from the renderer's own reported row values. */
+const CORE = require(path.join(__dirname, '..', 'vis3d-surface-core.js'));
+const F = require('./fidelity-check.js');
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms));
   let pass = 0, fail = 0;
@@ -82,22 +86,31 @@ module.exports = async (page, log) => {
   check('The surface reads a live close-up patch', st.patch && st.agents > 0, 'a patch with agents', `${st.agents} live agents from ${st.lineages} lineages: ${st.names.join(', ')}`);
   check('The patch holds the lineages measured on the tile', st.lineages === tile.lineages, tile.lineages, st.lineages);
   check('The surface draws triangles and reports its categories', !!(st.info && st.info.triangles > 0 && st.info.calls > 0), '> 0', JSON.stringify(st.info && { calls: st.info.calls, tris: st.info.triangles }));
-  check('Every live agent is either drawn or reported hidden by the crop', !!st.debug && st.debug.animals + st.debug.hidden === st.agents, st.agents, st.debug && (st.debug.animals + ' drawn + ' + st.debug.hidden + ' hidden'));
-  check('The tile reports a visible relief window', !!(st.debug && st.debug.win && st.debug.win.n > 1 && st.debug.win.max > st.debug.win.min), 'relief', JSON.stringify(st.debug && st.debug.win));
+  /* ---- one coherent frame ---------------------------------------------------------------------------------------
+     The rows the renderer reported and the agents they were drawn from are read in the same requestAnimationFrame
+     callback. The gate used to read the rows in one evaluate() and the agents in a second; the page keeps animating
+     between the two, so a row could be compared with an agent that had already stepped. That is a verification race in
+     the harness, not a renderer defect, and it is fixed here rather than hidden.
 
-  const rows = (st.debug && st.debug.rows) || [];
-  const expected = await page.evaluate(rowsIn => rowsIn.map(r => {
-    const S = window.Vis3DSurface, p = window.__patch && window.__patch.agents.find(a => a.id === r.id);
-    const w = p ? S.patchToWorld(p.x, p.y) : null;
-    return { id: r.id, x: w ? w.x : null, z: w ? w.z : null, yaw: p ? -p.th : null, visible: p ? S.patchVisible(p.x, p.y) : null };
-  }), rows);
-  let bad = 0;
-  for (let i = 0; i < rows.length; i++) {
-    const r = rows[i], e = expected[i];
-    if (Math.abs(r.x - e.x) > 1e-6 || Math.abs(r.z - e.z) > 1e-6 || Math.abs(r.yaw - e.yaw) > 1e-6 || r.visible !== e.visible) bad++;
-  }
-  check('Rendered positions and headings equal the real agents', rows.length > 0 && bad === 0, '0 mismatches', bad + '/' + rows.length);
-  check('The fidelity sample is not empty', rows.length > 0, '> 0', rows.length);
+     Why this callback is the right observation point: the loop's tick and the surface's draw both re-register each
+     frame, so for the next frame they are queued ahead of the callback registered here; when it runs, that frame's
+     steps and that frame's draw have both happened, and no further step can run before it returns. The simulation is
+     not paused and nothing about the renderer changes.
+
+     The expectations are then built in Node from the captured agents through the same pure patch geometry the
+     renderer uses (vis3d-surface-core.js). The renderer's own x/z/yaw/visible are never used as expected values. */
+  const sample = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => {
+    const dbg = window.__vis3d.surfaceDebug() || {}, P = window.__patch;
+    const agents = (P ? P.agents : []).filter(a => a.alive).map(a => ({ id: a.id, x: a.x, y: a.y, th: a.th }));
+    resolve({ rows: dbg.rows || [], agents, drawn: dbg.animals, hidden: dbg.hidden, win: dbg.win });
+  })));
+  const byId = new Map(sample.agents.map(a => [a.id, a]));
+  const expected = sample.rows.map(r => F.expectedFrom(byId.get(r.id), CORE));
+  const wrong = F.mismatches(sample.rows, expected);
+  check('Every live agent is either drawn or reported hidden by the crop', Number.isFinite(sample.drawn) && Number.isFinite(sample.hidden) && sample.drawn + sample.hidden === sample.agents.length, sample.agents.length, sample.drawn + ' drawn + ' + sample.hidden + ' hidden');
+  check('The tile reports a visible relief window', !!(sample.win && sample.win.n > 1 && sample.win.max > sample.win.min), 'relief', JSON.stringify(sample.win));
+  check('Rendered positions and headings equal the real agents', sample.rows.length > 0 && wrong.length === 0, '0 mismatches', wrong.length + '/' + sample.rows.length + (wrong.length ? ' — ' + F.describe(wrong) : ''));
+  check('The fidelity sample is not empty', sample.rows.length > 0, '> 0', sample.rows.length);
   await page.screenshot({ path: '/tmp/3d-surface-tile.png' });
 
   /* the planet must not advance while the surface animates (the close-up pauses the planet by design; the step count
