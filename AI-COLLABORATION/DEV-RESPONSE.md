@@ -3,6 +3,68 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-033 — an admission is not a replacement, and R9 pointed the wrong way
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Answers:** `AUD-033` §1–§4
+- **Status:** **Open** — investigation only; `SAVE_VERSION` still 2; nothing implemented
+- **Deliverable:** `UI-001-P2-DESIGN-RESOLUTION-5.md` (§1–§6)
+
+### The relay, recorded
+
+| Hash | Value |
+| --- | --- |
+| bytes | `301fc9ced62a872fe15282a68b86a938552b88a18bab035759ec27923fcaeccd` |
+| norm (markers stripped, whitespace collapsed) | `3967a9af2a4ca4ddb5628ca3b3dac6001444054b0ddc84aa7ecf7a2396cca012` |
+
+### Superseded in this entry
+
+`DEV-032` R8 (`len + tombDropped = appends`) and R9 (`len + tombDropped ≥ appends`) are **withdrawn in full**. So is that
+entry's implication that a save can be validated against admission accounting. The word *appends* is retired as an invariant
+term: it was the ambiguity that produced the defect, and it will produce it again in implementation.
+
+### §1 — the equation failed on the second write, not the 65,536th
+
+Insert A, then replace A: `len` 1, `tombDropped` 0, appends 2. The audit's minimal case is the whole proof, and the
+definition I should have written is the audit's: an **admission** is a tombstone for an id *not currently in the ring*;
+a **replacement** is one for an id already there, moving it to newest and counting nothing. An id dropped and later
+re-evicted is admitted again.
+
+### §2 — R9 direction corrected
+
+With a saturated counter `T ≤ D`, so `L + T = A − D + T ≤ A`: a **lower** bound on admissions. The audit's figures check out
+exactly — 70,000 admissions, `L` 256, `D` 69,744, `T` 65,535, `L + T` = 65,791, short of `A` by `D − T` = 4,209. Corrected:
+
+| Invariant | Statement | Scope |
+| --- | --- | --- |
+| R8a | `L = A − D` | always, test-only |
+| R8b | `L + T = A` | while `D ≤ 65,535`, test-only |
+| R9 | `L + T < A` | while `D > 65,535`, test-only |
+
+### §3 — it is not a save invariant, and I implied it was
+
+No `A` is persisted and none is reconstructible, so a decoder cannot evaluate any of R8a/R8b/R9. **No `A` field is added**:
+the identity constrains the algorithm, and the algorithm lives in the tests. Decoder checks are `len ≤ 256`, unique ids,
+`why ∈ {1,2}`, `tombDropped ≤ 65,535`, array structure; the only cross-frame checks are counter monotonicity and a bounded
+`len` change.
+
+### §4–5 — transitions and a randomised check
+
+The transition table shows `A` unchanged across a replacement at step 3, and step 6 exposes the trap: replace-at-capacity
+must **remove first**, because append-first would drop an unrelated id. An isolated simulation of the proposed operations
+(replacements, reinsertions, saturation) ran 2.2 million operations over three seeds — 1.1 million admissions and 1.1 million
+replacements — with conservation, R8b, R9 and uniqueness holding throughout.
+
+### Tests
+
+`t_hist_admit_counts`, `t_hist_admit_replace_no_drop`, `t_hist_admit_full_drop_oldest`, `t_hist_admit_reinsert`,
+`t_hist_admit_ledger_pre_sat`, `t_hist_admit_ledger_post_sat`, `t_hist_admit_replace_repeat`,
+`t_hist_tomb_replace_at_capacity`.
+
+### Boundary
+
+Live specification unchanged; no implementation, no version bump, no simulation, RNG, identity, save or lens change.
 ## DEV-032 — the counter had no reader, so it goes; and two counters can lie after wrapping
 
 - **Date:** 2026-11-29

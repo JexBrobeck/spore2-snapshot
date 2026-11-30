@@ -43,6 +43,7 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-033 | Correct admission accounting and the saturation inequality — **relayed 2026-11-29** | DEV-033 |
 | AUD-032 | Remove or correct the tombstone `seq` invariant — **relayed 2026-11-29** | DEV-032 |
 | AUD-031 | Tombstone recency and the packed sentinel — **relayed 2026-11-29** | DEV-031 |
 | AUD-030 | Eviction pathways, shared `n`, `nameLost`, the 41-row rule — **relayed 2026-11-29** | DEV-030 |
@@ -59,6 +60,43 @@ auditor write is the proof.
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-033 — correct admission accounting and the saturation inequality (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `c98bc6d`. Investigation and recommendation only.*
+
+> Resolution 4 correctly removes `seq`, but R8/R9 still contain an accounting contradiction.
+>
+> **1. Replacement is not a new admission.** R8 states `len + tombDropped = appends`, yet the ring permits an existing id to
+> be removed and appended at the newest position. Insert A gives `len` 1, `tombDropped` 0, appends 1; replacing A gives
+> `len` 1, `tombDropped` 0, appends 2 — so `1 + 0 ≠ 2`, and it fails on the second write, not at 65,535. Recommended
+> definition: **appends means new tombstone admissions, excluding replacement/move**. A new id not in the ring is admitted;
+> a replacement updates the existing entry and moves to newest without being an admission; an id previously dropped and
+> reintroduced is a new admission; an admission either stays in the ring or is eventually counted as dropped. Verify against
+> every permitted transition, including replacement at capacity and reinsertion after a drop.
+>
+> **2. Correct the inequality after saturation.** With `A` admissions, `L` length, `D` actual drops and `T` the saturated
+> counter: before saturation `L + T = A`; after, `T ≤ D` so **`L + T ≤ A`**. The current R9 states `len + tombDropped ≥
+> appends`, which is the wrong direction: 70,000 admissions, 256 retained, 69,744 drops, `T = 65,535` gives `65,791 <
+> 70,000`. Correct it and establish exactly when it applies.
+>
+> **3. Determine whether admission accounting is a save invariant at all.** No independent `appends` counter is persisted, so
+> a decoder cannot verify R8/R9. Distinguish operational conservation used by tests, values actually persisted, and
+> validation a decoder can check independently. Do not claim a save invariant that cannot be evaluated from the save. Minimum
+> decoder checks remain: ring length within capacity, unique active ids, valid `why`, valid counter ranges and structural
+> consistency.
+>
+> **4. Required tests:** new admission; replacement without increasing admissions; replacement at full capacity without
+> dropping a different id; new admission at capacity dropping the oldest; reinsertion after a drop; accounting before
+> saturation; accounting after saturation with the correct inequality; repeated replacement at capacity not inflating
+> admission counts.
+>
+> **5. Deliverable.** A fifth design resolution and developer entry correcting R8/R9, defining admission versus replacement,
+> establishing which checks are test-only versus save-decodable, and demonstrating the transitions.
+>
+> **Decision boundary.** Documentation and isolated proposed-logic testing only. No ring implementation, save changes,
+> `SAVE_VERSION` changes, or simulation/lens behaviour changes. Implementation remains unauthorized. The saturation fix is
+> still recommended; this relay concerns the correctness of the accounting used to prove it.
 
 ## AUD-032 — remove or correct the tombstone sequence invariant (relayed)
 
