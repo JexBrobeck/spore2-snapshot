@@ -17,6 +17,31 @@ const entries = P => Lg.entries(P);
 const of = (P, id) => Lg.last(P, e => e.k === 'extinct' && e.p === id);
 const says = (e, f) => (e.c || []).find(c => c.f === f);
 const strip = q => { const s = structuredClone(q.snapshot()); delete s.ledger; delete s.stageMs; return Saves.hash({ x: s }); };
+const landCell = P => { for (let i = 0; i < P.N; i++) if (P.elev[i] > 0) return i; return -1; };
+const waterCell = P => { for (let i = 0; i < P.N; i++) if (P.elev[i] <= 0) return i; return -1; };
+/* fill a kingdom to its cap with real lineages made by the model, all old enough to be displaced and all at 0.2 % */
+const fillTo = (P, key, want, make, proto) => {
+  while (P[key].length < want) { const c = make(proto); c.born = P.year - 20; c.share = 0.002; P[key].push(c); }
+  for (const s of P[key]) if (s.share > 0.002) s.share = 0.002;
+};
+const displaced = e => e && e.k === 'extinct' && e.d && e.d.by;
+/* call the real evolutionary pathway until it displaces something; report the entry and the state just before the call */
+const driveEvo = (P, list, call, tries) => {
+  for (let n = 0; n < tries; n++) {
+    const before = list().map(s => ({ id: s.id, share: s.share, born: s.born, peopleOf: !!s.peopleOf }));
+    const n0 = Lg.all(P, displaced).length;
+    call();
+    const now = Lg.all(P, displaced);
+    if (now.length > n0) return { e: now[0], calls: n + 1, added: now.length - n0, before };
+  }
+  return { e: null, calls: tries, added: 0, before: [] };
+};
+/* the lineage the pathway removed must have been in the rarest class (every constructed lineage sits at 0.2 %),
+ * old enough to be displaced, and not a people */
+const rarestClass = (before, id, year) => {
+  const rec = before.find(x => x.id === id);
+  return !!rec && rec.share <= 0.0021 && year - rec.born >= 10 && !rec.peopleOf;
+};
 
 /* 1 + 2. a lineage that withers writes exactly one entry, with the trigger, its end share and a suitability share */
 {
@@ -92,6 +117,81 @@ const strip = q => { const s = structuredClone(q.snapshot()); delete s.ledger; d
   const a1 = "Lg.F('share', sp.share, 'its share of the planet at the end')";
   const i = src.indexOf(a1);
   check('A1 still writes its own entry, unchanged', i > 0 && src.indexOf('fewer than 1 in 10,000 of the planet for four years running') > 0 && src.slice(Math.max(0, i - 700), i).indexOf('noteExtinction') < 0, 'the A1 block as it was', i > 0 ? 'present, no helper call' : 'missing');
+}
+
+/* 5b. the six displacement pathways themselves, not the helper: each must name the lineage the code actually removed,
+ * the newcomer it actually added, and the live cap. Constructed worlds are filled with real lineages at the cap. */
+{
+  const P = small(52), par = P.species[0];
+  fillTo(P, 'species', 14, p => P.makeSpecies(p.g, Object.assign({}, p.L), p.type, null), par);
+  const { e, calls, added, before } = driveEvo(P, () => P.species, () => P.evolvePlants(), 80);
+  const by = e && P.species.find(s => s.id === e.d.by);
+  check('plant evolution displacement is written by the real pathway', !!e, 'one entry', e ? `after ${calls} calls` : 'none after 80 calls');
+  check('plant evo: exactly one entry for that displacement', added === 1, '1', added);
+  check('plant evo: the lineage removed is the one the entry names', !!e && !P.species.some(s => s.id === e.p) && P.deadLines.chain.some(c => c.id === e.p && c.died === P.year), 'gone, archived this year', e ? e.p : 'none');
+  check('plant evo: the victim was in the rarest class and old enough to be displaced', !!e && rarestClass(before, e.p, P.year), 'share ≤ 0.2 %, born ≥ 10 years back', e ? e.p : 'none');
+  check('plant evo: the entry names the newcomer the pathway added', !!e && !!by && e.text === `${e.pn} was crowded out by ${by.name}`, 'victim crowded out by newcomer', e ? e.text : 'none');
+  check('plant evo: the cap in the entry is the live cap of 14', !!e && P.species.length === 14 && (e.c || []).some(c => c.w && c.w.indexOf('the world was full: 14 plant lineages') === 0), '14 plant lineages', e ? JSON.stringify((e.c || []).map(c => c.w)) : 'none');
+}
+{
+  const P = small(51), par = P.species[0];
+  fillTo(P, 'species', 14, p => P.makeSpecies(p.g, Object.assign({}, p.L), p.type, null), par);
+  P.species[1].share = 0.0005;
+  const victim = P.species.filter(s => s !== par).slice().sort((a, b) => a.share - b.share)[0];
+  const n0 = entries(P).length, r = P.designAt(landCell(P), par.id, Object.assign({}, par.L), par.type);
+  const e = Lg.last(P, x => x.k === 'extinct'), made = P.species[P.species.length - 1];
+  check('plant design displacement is written by the real pathway', r.ok === true && entries(P).length === n0 + 1 && !!e, 'ok + one entry', JSON.stringify(r));
+  check('plant design: the entry names the lineage the pathway removed', !!e && !!victim && e.p === victim.id, victim && victim.id, e ? e.p : 'none');
+  check('plant design: the entry names the lineage that was set down', !!e && e.text === `${e.pn} was displaced by ${made.name}, a lineage you set down` && e.d.by === made.id, made.name, e ? e.text : 'none');
+  check('plant design: the cause states the live cap of 14', !!e && (e.c || []).some(c => c.w === 'the world was full: 14 plant lineages'), 'cap 14', e ? JSON.stringify((e.c || []).map(c => c.w)) : 'none');
+}
+{
+  const P = small(54), par = P.fungi[0];
+  fillTo(P, 'fungi', 10, p => P.makeFungus(p.g, Object.assign({}, p.L), p.mode, null), par);
+  const { e, calls, added, before } = driveEvo(P, () => P.fungi, () => P.evolveFungi(), 300);
+  const by = e && P.fungi.find(f => f.id === e.d.by);
+  check('fungus evolution displacement is written by the real pathway', !!e, 'one entry', e ? `after ${calls} calls` : 'none after 300 calls');
+  check('fungus evo: exactly one entry for that displacement', added === 1, '1', added);
+  check('fungus evo: the lineage removed is the one the entry names', !!e && !P.fungi.some(f => f.id === e.p) && P.deadLines.chain.some(c => c.id === e.p && c.died === P.year), 'gone, archived this year', e ? e.p : 'none');
+  check('fungus evo: the victim was in the rarest class and old enough to be displaced', !!e && rarestClass(before, e.p, P.year), 'share ≤ 0.2 %, born ≥ 10 years back', e ? e.p : 'none');
+  check('fungus evo: the entry names the newcomer the pathway added', !!e && !!by && e.text === `${e.pn} was crowded out by ${by.name}`, 'victim crowded out by newcomer', e ? e.text : 'none');
+  check('fungus evo: the cap in the entry is the live cap of 10', !!e && P.fungi.length === 10 && (e.c || []).some(c => c.w && c.w.indexOf('the world was full: 10 fungus lineages') === 0), '10 fungus lineages', e ? JSON.stringify((e.c || []).map(c => c.w)) : 'none');
+}
+{
+  const P = small(53), par = P.fungi[0];
+  fillTo(P, 'fungi', 10, p => P.makeFungus(p.g, Object.assign({}, p.L), p.mode, null), par);
+  P.fungi[1].share = 0.0005;
+  const victim = P.fungi.filter(s => s !== par).slice().sort((a, b) => a.share - b.share)[0];
+  const n0 = entries(P).length, r = P.designFungusAt(landCell(P), par.id, Object.assign({}, par.L), par.mode);
+  const e = Lg.last(P, x => x.k === 'extinct'), made = P.fungi[P.fungi.length - 1];
+  check('fungus design displacement is written by the real pathway', r.ok === true && entries(P).length === n0 + 1 && !!e, 'ok + one entry', JSON.stringify(r));
+  check('fungus design: the entry names the lineage the pathway removed', !!e && !!victim && e.p === victim.id, victim && victim.id, e ? e.p : 'none');
+  check('fungus design: the entry names the lineage that was set down', !!e && e.text === `${e.pn} was displaced by ${made.name}, a lineage you set down` && e.d.by === made.id, made.name, e ? e.text : 'none');
+  check('fungus design: the cause states the live cap of 10', !!e && (e.c || []).some(c => c.w === 'the world was full: 10 fungus lineages'), 'cap 10', e ? JSON.stringify((e.c || []).map(c => c.w)) : 'none');
+}
+{
+  const P = small(56), par = P.animals[0];
+  fillTo(P, 'animals', 12, p => P.makeAnimal(p.g, Object.assign({}, p.L), p.diet, null), par);
+  const { e, calls, added, before } = driveEvo(P, () => P.animals, () => P.evolveAnimals(), 400);
+  const by = e && P.animals.find(a => a.id === e.d.by);
+  check('animal evolution displacement (A2) is written by the real pathway', !!e, 'one entry', e ? `after ${calls} calls` : 'none after 400 calls');
+  check('animal evo: exactly one entry for that displacement', added === 1, '1', added);
+  check('animal evo: the lineage removed is the one the entry names', !!e && !P.animals.some(a => a.id === e.p) && P.deadLines.chain.some(c => c.id === e.p && c.died === P.year), 'gone, archived this year', e ? e.p : 'none');
+  check('animal evo: the victim was in the rarest class and old enough to be displaced', !!e && rarestClass(before, e.p, P.year), 'share ≤ 0.2 %, born ≥ 10 years back', e ? e.p : 'none');
+  check('animal evo: the entry names the newcomer the pathway added', !!e && !!by && e.text === `${e.pn} was crowded out by ${by.name}`, 'victim crowded out by newcomer', e ? e.text : 'none');
+  check('animal evo: the cap in the entry is the live cap of 12', !!e && P.animals.length === 12 && (e.c || []).some(c => c.w === 'the world was full: 12 animal lineages'), '12 animal lineages', e ? JSON.stringify((e.c || []).map(c => c.w)) : 'none');
+}
+{
+  const P = small(55), par = P.animals[0];
+  fillTo(P, 'animals', 12, p => P.makeAnimal(p.g, Object.assign({}, p.L), p.diet, null), par);
+  P.animals[1].share = 0.0005;
+  const victim = P.animals.filter(s => s !== par).slice().sort((a, b) => a.share - b.share)[0];
+  const n0 = entries(P).length, r = P.designAnimalAt(par.land ? landCell(P) : waterCell(P), par.id, Object.assign({}, par.L), par.diet);
+  const e = Lg.last(P, x => x.k === 'extinct'), made = P.animals[P.animals.length - 1];
+  check('animal design displacement (A3) is written by the real pathway', r.ok === true && entries(P).length === n0 + 1 && !!e, 'ok + one entry', JSON.stringify(r));
+  check('animal design: the entry names the lineage the pathway removed', !!e && !!victim && e.p === victim.id, victim && victim.id, e ? e.p : 'none');
+  check('animal design: the entry names the lineage that was set down', !!e && e.text === `${e.pn} was displaced by ${made.name}, a lineage you set down` && e.d.by === made.id, made.name, e ? e.text : 'none');
+  check('animal design: the cause states the live cap of 12', !!e && (e.c || []).some(c => c.w === 'the world was full: 12 animal lineages'), 'cap 12', e ? JSON.stringify((e.c || []).map(c => c.w)) : 'none');
 }
 
 /* 6 + 7. a player wipe: one entry for the group, and the archive keeps the group on every descendant */
