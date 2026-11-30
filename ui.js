@@ -72,11 +72,15 @@
     const rest = tiles.filter(t => !used.has(t[0])); if (rest.length) html += '<h3>Other</h3>' + rest.map(t => cell(t[0])).join('');
     $('stats').innerHTML = html;
   }
-  let linYear = -1;
+  let linYear = -1, linSig = '';
   /** Each animal lineage's portrait, drawn from its body plan (art.js), wherever a card has a canvas for one. */
   function drawPortraits(root) { if (!window.Art || !root) return; for (const c of root.querySelectorAll('canvas[data-por]')) { const id = +c.dataset.por, a = planet.animals.find(x => x.id === id) || planet.species.find(x => x.id === id) || planet.fungi.find(x => x.id === id); if (a) Art.portraitOf(c, a); } }
   function lineageList(force) {
-    if (!force && planet.year === linYear) return; linYear = planet.year; designerParents();
+    /* the panel follows the archive too: a death record leaving the chain for the tombstone ring within one year still
+     * changes what the marked line's fate says, so the year alone is not enough to decide a refresh */
+    const A = planet.deadLines, sig = (planet.markLine ? planet.markLine.id : '') + '|' + planet.year + '|' +
+      (A ? [A.chain.length, A.tomb.len, A.dropped, A.tombDropped].join(',') : 'none');
+    if (!force && sig === linSig) return; linYear = planet.year; linSig = sig; designerParents();
     const sp = planet.species.slice().sort((a, b) => b.share - a.share);
     const partsRow = '<div class="lin-parts">' + LINES.map(ln => { const top = Math.max(0, ...sp.map(x => x.L[ln.id])); return `<span class="${top > 0 ? 'on' : ''}">${ln.name}: ${ln.levels[top].name.toLowerCase()}</span>`; }).join('') +
       [...new Set(sp.filter(x => x.leafType !== 'broad').map(x => x.leafType))].map(t => `<span class="on">${LEAF_TYPES[t].name}</span>`).join('') + '</div>';

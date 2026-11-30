@@ -108,15 +108,33 @@ const tombOf = ids => ({ id: Uint32Array.from(ids.concat(new Array(256 - ids.len
     Insight.fate(P, 999999).sentence === 'There is no surviving evidence of whether a lineage of this world was ever recorded.');
 }
 
-// 9. reading a fate never changes the world
+// 9. reading a fate never changes the world, and the result cannot be used to change it either
 {
   const T = require('./lib.js');
   const P = T.openFixture('realms.s2w.txt').cur;
-  const sig = () => JSON.stringify({ year: P.year, n: [P.species.length, P.fungi.length, P.animals.length],
-    dl: P.deadLines ? { c: P.deadLines.chain.length, t: P.deadLines.tomb.len, d: P.deadLines.dropped, td: P.deadLines.tombDropped } : null });
-  const before = sig();
-  for (const id of [P.species[0] && P.species[0].id, 999999, 1000001]) Insight.fate(P, id);
-  check('fate is a read: the world is unchanged', sig() === before, before + ' vs ' + sig());
+  P.recordDeath({ id: 777001, name: 'Witness', cover: null, born: 0, parent: 0, parentName: '' }, 'plant');
+  /* a complete, stable picture of the world: every field of every lineage, every archive record and its order, the
+   * tombstone ring, every counter. Functions are dropped; typed arrays are compared by content. */
+  const snap = () => JSON.stringify(P, (k, v) => {
+    if (typeof v === 'function') return undefined;
+    if (v instanceof Uint32Array || v instanceof Uint8Array) return Array.from(v);
+    return v;
+  });
+  const before = snap();
+  /* the picture must be complete enough to notice a single changed field, or the invariant above would be vacuous */
+  check('the snapshot covers the archive and the lineages themselves', before.length > 2000 && before.includes('Witness') && before.includes('"species"'), before.length);
+  const probe = P.species[0] || P.animals[0] || P.fungi[0], kept = probe.name;
+  probe.name = 'probe-name'; check('the snapshot notices one changed lineage field', snap() !== before); probe.name = kept;
+  check('and the world is back as it was', snap() === before);
+  const F = Insight.fate(P, 777001);
+  check('a fate call leaves the whole world unchanged', snap() === before);
+  check('and reports the record it just read', F.state === 'held' && F.chain.name === 'Witness', JSON.stringify({ s: F.state, n: F.chain && F.chain.name }));
+  const died = P.deadLines.chain.find(e => e.id === 777001).died;
+  F.chain.died = -1; F.chain.name = 'tampered'; F.name = 'tampered'; F.sentence = 'tampered'; F.tomb = true;
+  check('the chain record returned is a copy, not the archive\'s own object',
+    P.deadLines.chain.find(e => e.id === 777001).died === died && Insight.fate(P, 777001).chain.died === died);
+  check('mutating the result changes nothing in the world', snap() === before);
+  check('an id absent from every list and ring is still read without a write', snap() === before && Insight.fate(P, 888002).state === 'unrecorded');
 }
 
 console.log(`${pass} passed, ${fail} failed`);

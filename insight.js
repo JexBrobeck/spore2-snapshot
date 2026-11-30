@@ -120,7 +120,8 @@
     else if (tombDropped > 0) { state = 'unknown'; sentence = 'There is no surviving evidence of whether ' + label + ' was ever recorded.'; }
     else { state = 'unrecorded'; sentence = 'No record of ' + label + ' is kept. That is not evidence that it never existed.'; }
     return { id, kind: here ? kind : (chain && chain.kind) || null, name: label, state, alive: here, archive: !!A,
-      chain, tomb, dropped: (A && A.dropped) || 0, tombDropped, sentence };
+      chain: chain ? Object.assign({}, chain) : null,   // a copy: a caller cannot change the archive through the result
+      tomb, dropped: (A && A.dropped) || 0, tombDropped, sentence };
   }
   /** The troubles a town is in now. */
   function badges(P, st) {
