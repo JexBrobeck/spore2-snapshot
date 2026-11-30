@@ -169,4 +169,30 @@ const W = 144, H = 72;
   for (let x = 0; x < keys.length; x++) for (let y = x + 1; y < keys.length; y++) if (keys[x] === keys[y]) dupes.push(lists[x].join(',') + ' = ' + lists[y].join(','));
   check('All 57 distinct moon-mass lists of length 0–2 get distinct keys', dupes.length === 0, '0 collisions', dupes.length ? dupes.join('; ') : lists.length + '/' + lists.length + ' distinct');
 }
+/* 13 — one mass rule for the key and the geometry: a missing or malformed imported mass is 0 in both (audit C4) */
+{
+  const cases = [
+    [0.4, 0.4], [1, 1], [1.9, 1.9], [2, 2], [2.5, 2], [0, 0], [-3, 0],
+    [NaN, 0], [Infinity, 0], [-Infinity, 0], [undefined, 0], [null, 0], ['1.2', 0], [{}, 0]
+  ];
+  let ok = 0; const bad = [];
+  for (const [input, want] of cases) {
+    const got = M.moonMass({ mass: input });
+    if (Object.is(got, want)) ok++; else bad.push(`${String(input)}\u2192${got} not ${want}`);
+  }
+  check('Malformed and out-of-range masses normalise to one number in 0\u20132', ok === cases.length, cases.length + '/' + cases.length, ok + '/' + cases.length + (bad.length ? ' (' + bad.join(', ') + ')' : ''));
+  check('A missing moon record itself normalises to 0', M.moonMass(null) === 0 && M.moonMass(undefined) === 0, '0', String(M.moonMass(null)));
+
+  const sys = { seed: 9 };
+  const k = mass => M.systemStructureKey(sys, [{ claimed: true, size: 1, moons: [{ mass, dist: 1 }] }]);
+  const encoded = mass => JSON.parse(k(mass))[1][0][2][0];
+  let same = 0; const diff = [];
+  for (const [input] of cases) {
+    const keyValue = encoded(input), geoValue = M.moonMass({ mass: input });
+    if (Object.is(keyValue, geoValue)) same++; else diff.push(`${String(input)}: key ${keyValue}, geometry ${geoValue}`);
+  }
+  check('The key encodes the same mass the geometry is built from', same === cases.length, cases.length + '/' + cases.length, same + '/' + cases.length + (diff.length ? ' (' + diff.join(', ') + ')' : ''));
+  check('Malformed masses do not rebuild a scene whose mass is already 0', k(undefined) === k(0) && k(NaN) === k(0) && k(-4) === k(0), 'same key', 'same');
+  check('Masses above the 2 cap still share a key, as their geometry does', k(2) === k(99) && M.moonMass({ mass: 2 }) === M.moonMass({ mass: 99 }), 'same key and radius input', 'same');
+}
 done();

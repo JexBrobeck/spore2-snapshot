@@ -341,3 +341,72 @@ are correct rather than a collision. Claim, size, moon count, moon order and moo
 No simulation, RNG, clock, save format, `SAVE_VERSION` or unrelated rendering code changed; V3–V7 untouched.
 **Browser gates remain NOT RUN** for the environmental reason in §10 — no claim of WebGL context-loss recovery,
 desktop/mobile visual correctness or measured performance is made here.
+
+## 16. C4: one mass rule for the key and the geometry (P2)
+
+The fourth audit accepted C3 and found a smaller divergence: the key normalised mass with `Math.min(2, m.mass || 0)`,
+while `vis3d.js` built the sphere with `Math.min(2, m.mass)`. `|| 0` turns a missing mass into 0; `Math.min(2,
+undefined)` is NaN, so the key and the geometry could disagree about the same imported record.
+
+### 16.1 Can a malformed moon record reach the renderer? Yes
+
+- `saves.js` never mentions moons (`grep -c moon saves.js` → 0). `checkGame` validates the system, every planet's maps
+  and its species lists, but a body's `moons` array passes through unexamined.
+- `vis3d-loader.js:45` puts `system.bodies` into the snapshot unchanged — nothing filters a loaded save on its way to
+  `buildSystem`.
+- `buildSystem` (`vis3d.js:177`) iterates `b.moons` directly.
+
+A world file with `"moons":[{}]`, `[{"mass":null}]` or `[{"mass":"1.5"}]` consists of ordinary JSON, passes the
+game's own checks, becomes the live system, and reaches the 3D layer.
+
+### 16.2 Desired behaviour
+
+One rule, in the pure layer, used by both callers:
+
+| mass in the record | effective mass | sphere radius |
+|---|---|---|
+| finite, 0 ≤ m ≤ 2 | m | 0.05 + 0.03·m |
+| finite, m > 2 | 2 | 0.11 |
+| finite, m < 0 | 0 | 0.05 |
+| missing / `null` / `NaN` / `±Infinity` / not a number | 0 | 0.05 |
+
+Negative masses clamp to 0 as well: a negative radius would build an inside-out sphere, which is no more meaningful than
+a minimum-size moon, and the key must describe the geometry it stands for. Valid masses (the generator's `[0.1, 1.9)`,
+the fixed 1 and 0.4) are unchanged, so no valid world's key changes.
+
+### 16.3 The fix
+
+`vis3d-core.moonMass(m)` is now the only mass rule:
+
+```js
+const v = m && typeof m === 'object' ? m.mass : 0;
+return Number.isFinite(v) ? Math.min(2, Math.max(0, v)) : 0;
+```
+
+`systemStructureKey` maps moons through it, and `vis3d.js:178` builds the sphere radius through it. The alternative the
+audit offered — reject malformed records during import — was not taken: it would change save validation, a format-facing
+path, for a rendering concern. Treating an unusable mass as the minimum moon keeps the import rules untouched and the
+renderer total.
+
+### 16.4 Tests
+
+`tests/t_vis3d.js` gains five checks (31 → **36**):
+
+- 14 malformed and out-of-range inputs (`0.4`, `1`, `1.9`, `2`, `2.5`, `0`, `-3`, `NaN`, `±Infinity`, `undefined`,
+  `null`, a string, an object) all normalise to the documented number.
+- A missing moon record itself (`null`/`undefined`) normalises to 0.
+- The key's encoded number equals `moonMass` for every one of those inputs — the exact divergence the audit found.
+- `undefined`, `NaN` and `-4` produce the same key as 0.
+- Masses 2 and 99 produce the same key *and* the same radius input, because the geometry caps at 2 too.
+
+Node tests cannot observe the scene graph, so the claim that `vis3d.js` calls the same function rests on inspection of
+line 178; its page gate remains unrun.
+
+### 16.5 Re-run
+
+`node tests/run.js --full --only t_loadorder,t_saves_model,t_determinism,t_shape,t_extinct_cause,t_vis3d`
+→ **6 of 6 suites, 154 checks, 0 failed, exit 0** (`t_vis3d` 36/36). `node --check` passes on `vis3d-core.js` and
+`tests/t_vis3d.js`; `vis3d.js` parses as an ES module.
+
+No simulation, RNG, clock, save format, `SAVE_VERSION` or unrelated rendering code changed; V3–V7 untouched.
+**Browser gates remain NOT RUN** (§10).

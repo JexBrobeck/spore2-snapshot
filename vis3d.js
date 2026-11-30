@@ -8,7 +8,7 @@
  */
 import * as THREE from './vendor/three/three.module.min.js';
 /* vis3d-core.js is a classic script, loaded before the game boots; it publishes itself here rather than as a module. */
-const { orbitLayout, orbitPoint, moonAngle, moonOrbitRadius, systemStructureKey, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
+const { orbitLayout, orbitPoint, moonAngle, moonOrbitRadius, moonMass, systemStructureKey, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
 
 const TAU = Math.PI * 2;
 
@@ -175,7 +175,7 @@ export function create(canvas, opts) {
       sysGroup.add(mesh); bodyMeshes.push(mesh);
       const moonList = [];
       (b.moons || []).forEach((m, q) => {
-        const mm = new THREE.Mesh(new THREE.SphereGeometry(0.05 + 0.03 * Math.min(2, m.mass), 12, 8), new THREE.MeshStandardMaterial({ color: 0xc9ced6, roughness: 1 }));
+        const mm = new THREE.Mesh(new THREE.SphereGeometry(0.05 + 0.03 * moonMass(m), 12, 8), new THREE.MeshStandardMaterial({ color: 0xc9ced6, roughness: 1 }));
         mm.userData.moonOf = n;
         sysGroup.add(mm); moonList.push(mm); moonMeshes.push(mm);
       });

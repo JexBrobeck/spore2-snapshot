@@ -23,17 +23,24 @@
     const d = Math.max(0.05, dist || 1);
     return bodyRadius + 0.14 + 0.36 * Math.min(1, Math.log(1 + d) / Math.log(3));
   }
+  /** A moon's mass as both the structural key and the sphere radius use it: a finite number clamped to 0–2. An imported
+   * world can carry a missing, null or non-finite mass (saves.js validates planets but never moons), and the old code
+   * disagreed about it — the key read a missing mass as 0 while the geometry got NaN. One rule, used in both places. */
+  function moonMass(m) {
+    const v = m && typeof m === 'object' ? m.mass : 0;
+    return Number.isFinite(v) ? Math.min(2, Math.max(0, v)) : 0;
+  }
   /** The scene's structural key: the properties buildSystem's geometry and markers are built from, in body and moon
-   * order. Claim state, body size and each moon's effective mass (the input to its sphere radius). One JSON structure,
-   * so no two numbers can run together: a flat join let two moons [1, 1] and one moon [1.1] both read "1.1". A moon's
-   * recorded distance is excluded on purpose: placement is recalculated every frame, so it must never rebuild the scene.
-   * Body colour is excluded for the same reason — it is refreshed per frame. */
+   * order. Claim state, body size and each moon's effective mass (the input to its sphere radius, see moonMass). One JSON
+   * structure, so no two numbers can run together: a flat join let two moons [1, 1] and one moon [1.1] both read "1.1".
+   * A moon's recorded distance is excluded on purpose: placement is recalculated every frame, so it must never rebuild
+   * the scene. Body colour is excluded for the same reason — it is refreshed per frame. */
   function systemStructureKey(system, bodies) {
     const seed = system && system.seed !== undefined ? system.seed : '';
     return JSON.stringify([seed, (bodies || []).map(b => [
       b.claimed ? 1 : 0,
       b.size,
-      (b.moons || []).map(m => Math.min(2, m.mass || 0))
+      (b.moons || []).map(moonMass)
     ])]);
   }
   /** Orbit radii as canvas fractions, log-scaled between the first and last body — sysPos:32-35's mapping. */
@@ -95,7 +102,7 @@
     if (!cap || cap.failed) return '2d';
     return cap.webgl2 || cap.webgl ? 'webgl' : '2d';
   }
-  const api = { TAU, orbitAngle, moonAngle, orbitLayout, orbitPoint, sunDirection, moonOrbitRadius, systemStructureKey, spherePointFromCell, cellFromSpherePoint, cellFromUV, uvFromCell, pickSphere, fitCanvas, decide3D };
+  const api = { TAU, orbitAngle, moonAngle, orbitLayout, orbitPoint, sunDirection, moonOrbitRadius, moonMass, systemStructureKey, spherePointFromCell, cellFromSpherePoint, cellFromUV, uvFromCell, pickSphere, fitCanvas, decide3D };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Vis3DMath = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
