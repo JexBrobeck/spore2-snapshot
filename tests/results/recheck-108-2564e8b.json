@@ -1,0 +1,24 @@
+{
+ "build": 108,
+ "tier": "full",
+ "gate": "model",
+ "commit": "2564e8b",
+ "when": "2026-11-30T14:21:00Z",
+ "baseline": false,
+ "purpose": "the three suites whose reference constants were re-cut at this commit",
+ "change": "t_herds, t_knowhow and t_towns now expect 1738def7c7ddf5d5 instead of ecec09ef88056d09; the difference is the death archive entering snapshot(), not a change in what the simulation does",
+ "previousReference": "ecec09ef88056d09",
+ "causeReproducer": "tests/cal/fate_hash_cause.js",
+ "supersedes": "the three FAIL rows in tests/results/baseline-108-38da612.json; that record is not rewritten",
+ "tests": [
+  { "name": "t_herds", "kind": "model", "ok": true, "passed": 4, "failed": 0, "seconds": 109.7 },
+  { "name": "t_knowhow", "kind": "model", "ok": true, "passed": 4, "failed": 0, "seconds": 47.7 },
+  { "name": "t_towns", "kind": "model", "ok": true, "passed": 5, "failed": 0, "seconds": 19.2 }
+ ],
+ "ran": ["t_herds", "t_knowhow", "t_towns"],
+ "notRun": [
+  { "name": "page gate", "reason": "no browser timing harness in this environment" },
+  { "name": "ref_planets, knockouts, t_slices (full tier)", "reason": "exceed the five-minute per-command limit here; recorded as not run in the baseline" }
+ ],
+ "totals": { "passed": 13, "failed": 0 }
+}

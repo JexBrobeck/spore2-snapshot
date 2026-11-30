@@ -2,6 +2,10 @@
 
 Run at commit `38da612`, 2026-11-30. Machine-readable record: `tests/results/baseline-108-38da612.json`.
 
+**Superseded in part.** The three failures recorded here were resolved by an authorised reference re-cut at `2564e8b`; see
+[Reference re-cut](#reference-re-cut-authorised-2026-11-30). The table above remains the record of the run at `38da612`
+and is not rewritten.
+
 Scope: every suite in the full list, run with `--full`, one Node process per group so the durations are not contended and
 no suite shares a process with another. Nothing was changed to make a result green.
 
@@ -138,11 +142,56 @@ that run; that dated record is not rewritten, and this document is where the lat
 - Earlier, the suites that ran in groups under `--only` without `--full` were quick-tier runs; this baseline is the first
   one that is full tier end to end, and `t_health` (50 checks) and `t_determinism` (6) show the difference.
 
+## Reference re-cut (authorised 2026-11-30)
+
+The director authorised the correction after the cause had been demonstrated and the reproducer committed. `t_herds`,
+`t_knowhow` and `t_towns` now expect **`1738def7c7ddf5d5`**, each with a dated comment that names the death archive as the
+reason — a persistent world property that `snapshot()` copies, not a change in what the simulation does — and keeps every
+earlier value on record, including the `ecec09ef88056d09` it replaces and that value's own explanation.
+
+No simulation, archive, save, RNG or lens file was touched: the diff at `2564e8b` is five lines across the three test
+files, the expected value appearing both in the comparison and in the check's expected field.
+
+Command, at `2564e8b` with a clean working tree, Node v24.22.1 (two commands only because of the five-minute cap; each
+suite still ran in its own process, as in the baseline):
+
+```
+node tests/run.js --full --only t_herds
+node tests/run.js --full --only t_knowhow,t_towns
+```
+
+Output:
+
+```
+Spore 2 tests — full
+ok   model t_herds                      4 passed  0 failed  109.7 s
+
+ALL GREEN: 1 of 1 tests, 4 checks passed, 0 failed.
+
+Spore 2 tests — full
+ok   model t_knowhow                    4 passed  0 failed  47.7 s
+ok   model t_towns                      5 passed  0 failed  19.2 s
+
+ALL GREEN: 2 of 2 tests, 9 checks passed, 0 failed.
+```
+
+| Suite | Result | Passed | Failed | Time |
+| --- | --- | --- | --- | --- |
+| t_herds | ok | 4 | 0 | 109.7 s |
+| t_knowhow | ok | 4 | 0 | 47.7 s |
+| t_towns | ok | 5 | 0 | 19.2 s |
+
+Thirteen checks, none failed, both commands exit 0. Machine-readable record: `tests/results/recheck-108-2564e8b.json`.
+The reference world is still the same world it always was: `tests/cal/fate_hash_cause.js` at the same commit hashes it
+with `planet.deadLines` deleted and gets `ecec09ef88056d09` back.
+
+The rest of the baseline is unchanged by this: the 30 suites that passed still pass as recorded, and the three timeouts
+remain not run.
+
 ## What remains outstanding
 
-1. The three reference-hash constants: a decision, then a re-run of `t_herds`, `t_knowhow`, `t_towns`. The audit of
-   `b11e7f9` recommends the re-cut and asks that it stay a director-approved change; **no re-cut has been made**, and the
-   three suites still fail as recorded above.
+1. ~~The three reference-hash constants~~ — **closed at `2564e8b`**: re-cut with the archive named as the cause, every
+   earlier value preserved, and all three suites re-run at full tier (13 checks, 0 failed).
 2. Full-tier runs of `ref_planets`, `knockouts`, `t_slices` on a host without the five-minute cap.
 3. The page gate — still not run; the UI-002 screenshots at `f2311ae` are rendering evidence, not a gate.
 4. `t_ledger` 161 s here against 57 s in the build-60 record; now measured twice in this environment (110 s and 161 s at
