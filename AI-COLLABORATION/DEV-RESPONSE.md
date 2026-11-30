@@ -3,6 +3,72 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-027 — one count, one alignment, and no "pending but absent"
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Answers:** `AUD-027` §1–§6
+- **Status:** **Open** — documentation only; `SAVE_VERSION` still 2; nothing implemented
+- **Deliverable:** the `n` contract applied to every authoritative document
+
+### The relay, recorded
+
+| Hash | Value |
+| --- | --- |
+| bytes | `498cc47d8753c46d5dbfa6b4b53925fee56198c3df15f4b7aa8373f39624a673` |
+| norm (markers stripped, whitespace collapsed) | `cd8bd6db0331bb4f0ba567910b2702bf4426a04dfb69fa87f94664b7f200dee8` |
+
+### The canonical block
+
+```
+histShape = { v: 1, firstYear: <year>, firstGeo: <geoYears>, n: <proposed>, cols: { '<kind><id>': { <10 fields> } } }
+```
+
+`n` is a **proposed** addition awaiting approval: one byte, `0 … 40`. The block previously wrote `<pending>` while the prose
+said no field was added; both now say proposed.
+
+### The suffix-alignment rule
+
+The ring holds the **last `n`** years of the inherited record: column index *i* corresponds to
+`hist[hist.length − n + i]`, with `0 ≤ n ≤ hist.length` and every column exactly `n` long. The same *i* is a different
+`hist` row before and after a wrap — which is precisely why the alignment is a suffix and not a prefix.
+
+### Two validations, kept apart
+
+`hist` is validated on its own terms (presence and type, row shape, order and the 30-year pace ceiling, the 40-row limit);
+the ring is validated against `n` (column lengths, suffix alignment, `n ≤ hist.length`). A perfectly formed `hist` says
+nothing about how many rows the ring holds, and the documentation now says so before listing either set.
+
+### The obsolete rules, removed
+
+- Addendum §B: `rows := hist.length` → `rows := n`, with the reason and a pointer to §B.1.
+- Addendum §B item 5: columns "exactly `hist.length`" → "exactly `n`".
+- Addendum §B: the duplicate item 7 is gone; the list is renumbered 1–9, and the alignment item is now **8**, stating the
+  suffix rule.
+- Addendum §C: `t_hist_rows_mismatch` and the old `t_hist_alignment` text replaced by `t_hist_hist_corrupt`,
+  `t_hist_n_over_hist`, `t_hist_column_len`, a suffix `t_hist_alignment`, and `t_hist_suffix_advance`.
+- Specification §2: "no field is added" → "`n` is a proposed schema addition awaiting approval".
+- Proposal §13.2: the `firstYear − yearStep() ≤ hist[0].y ≤ firstYear` window is removed and replaced with the
+  persisted-data invariants; §5's "validation adds no field" note is replaced by the `n` requirement.
+
+### Checks
+
+The documentation checks were rerun against the whole `AI-COLLABORATION/` folder, not only the edited files:
+`check023.py` (classification, history validation, relay integrity) and `check027.py` (no obsolete count or alignment
+anywhere in the live documents, the `n` contract present in all three, the test list, the canonical block, hashes,
+`SAVE_VERSION`). Both pass. `check022_at_d2286d8.py`, `check024_at_869f447.py` and `check025_at_1945c54.py` are dated
+snapshots and fail by design.
+
+### Superseded
+
+`fd5d065`'s addendum text (`rows := hist.length`, the `hist[i]` alignment, the duplicate item 7), the specification's
+"no field is added", and the proposal's migration window all keep their place in the dated record and are named here as
+superseded.
+
+### Decisions
+
+**`n`** is provisionally approved in concept by the auditor and still requires the director's approval before the schema
+advances. Unchanged: tombstone cap 256, the two `unknown` sentences, and implementation authorisation, not requested.
 ## DEV-026 — the invariant that survives wrapping, and the count I got wrong
 
 - **Date:** 2026-11-29

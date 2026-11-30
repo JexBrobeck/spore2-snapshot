@@ -43,6 +43,7 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-027 | Reconcile the `n` proposal across every document — **relayed 2026-11-29** | DEV-027 |
 | AUD-026 | The first-record invariant must not apply to a wrapped ring — **relayed 2026-11-29** | DEV-026 |
 | AUD-025 | Migration markers, the first-row rule, the `cols` object — **relayed 2026-11-29** | DEV-025 |
 | AUD-024 | `firstYear` is the start marker; `firstGeo` validation — **relayed 2026-11-29** | DEV-024 |
@@ -53,6 +54,42 @@ auditor write is the proof.
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-027 — reconcile the `n` proposal across every authoritative document (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `fd5d065`. Documentation and specification only.*
+
+> `hist` is inherited from pre-v3 saves, so it cannot serve as the recorder's row count, and `histShape.n` is a sensible
+> solution. But the correction is not yet consistently applied, and `fd5d065` still contains passages specifying the
+> superseded `hist.length` contract.
+>
+> **1. The addendum's remaining old count rules.** §B still says `rows := hist.length` and requires every column to equal
+> `hist.length`; the same requirement is repeated further down; and one passage still says column index *i* corresponds to
+> `hist[i]`. The intended relationship is `0 ≤ n ≤ 40`, `n ≤ hist.length`, `column.length === n`, and column *i*
+> corresponds to `hist[hist.length − n + i]`. The entire inherited `hist` array must still be validated independently: its
+> integrity and the ring's count are separate concerns.
+>
+> **2. The test descriptions.** `t_hist_rows_mismatch` and `t_hist_alignment` still describe the old full-history
+> alignment. Define them against the new contract: a malformed or shortened `hist` is rejected by its own validation;
+> `n > hist.length` is rejected; a column whose length differs from `n` is rejected; column *i* aligns to the last-`n`
+> suffix; a v2 save with 40 inherited rows and `n = 0` is accepted; and after new records are written, `n` and the suffix
+> advance together, including through wraparound.
+>
+> **3. The final specification's contradictory schema statement.** The canonical block shows `n: <pending>` while another
+> passage says no field is added and the ring header is unchanged. Make the status explicit: `n` is a proposed addition
+> awaiting approval. Do not describe it as both pending and absent.
+>
+> **4. The superseded migration inequality.** Proposal §13.2 still requires
+> `firstYear − yearStep() ≤ hist[0].y ≤ firstYear`. Remove it and replace it with the actual persisted-data invariants.
+>
+> **5. The duplicate numbering.** Addendum §B has two items numbered 7. Renumber the complete list.
+>
+> **6. The decision boundary.** `n` remains a director decision: no implementation, no `SAVE_VERSION` change, and this
+> audit is not approval. Keep dated AUD/DEV entries intact and identify superseded statements explicitly.
+>
+> Required report: the commit SHA, the canonical `histShape` block, the precise suffix-alignment rule, a list of every
+> remaining occurrence of the obsolete `hist.length` count or `hist[i]` alignment, and whether all documentation checks
+> were rerun against the complete collaboration folder.
 
 ## AUD-026 — the first-record invariant must not be applied to a wrapped ring (relayed)
 

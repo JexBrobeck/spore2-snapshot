@@ -75,7 +75,7 @@ Every stale reference in the live specification, found by searching the whole fo
 **The canonical block**, which every other document now refers to rather than restating:
 
 ```
-histShape = { v: 1, firstYear: <year>, firstGeo: <geoYears>, n: <pending>, cols: { '<kind><id>': { <10 fields> } } }
+histShape = { v: 1, firstYear: <year>, firstGeo: <geoYears>, n: <proposed>, cols: { '<kind><id>': { <10 fields> } } }
 deadLines = { chain: [...], shape: [...], tomb: { id, why, seq }, dropped, droppedProtected,
               deathsTotal, deathsRecorded, deathsRetained, deathsEvicted, tombDropped }
 ```
@@ -93,8 +93,9 @@ each entry the ten fields must be present exactly, each of its declared `$ta` ty
 
 The codec as committed accepts even-byte truncation, trailing values and missing fields, and refuses only odd byte
 counts and unknown types — five of seven malformed payloads pass today. `checkGame` gains these checks at the v3 migration. The nine `t_hist_*` tests in
-`UI-001-P2-ADDENDUM-DATA-INTEGRITY.md` §C are the acceptance criteria for the version bump; no field is added to the
-schema, and the ring header is unchanged.
+`UI-001-P2-ADDENDUM-DATA-INTEGRITY.md` §C are the acceptance criteria for the version bump. **`n` is a proposed schema
+addition awaiting the director's approval** — one byte, `0 … 40` — and the rest of the ring header is unchanged; it is not
+both pending and absent, and nothing here authorises it.
 
 **`hist` must be validated before it is trusted as the count.** `checkGame` as committed never mentions `hist` or
 `histShape`: its non-finite sweep covers typed arrays (`saves.js:194–195`), and `hist` is a plain array of objects. So the

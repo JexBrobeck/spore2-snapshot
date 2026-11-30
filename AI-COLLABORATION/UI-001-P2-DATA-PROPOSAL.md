@@ -172,8 +172,10 @@ All measured on this world (§14), 144 × 72 = 10,368 cells, 35 lineages, 40 rec
 | L2 packed the way the save already packs maps | 2-byte index + 1-byte value, non-zero cells only (9.2% occupancy here) | ≈ 2,855 | **3,996,720 B (4.00 MB)** | 2.7× the save |
 | L2 packed, worst case | every cell held: packing is 3 bytes a cell, worse than raw | 31,104 | 43,545,600 B (43.55 MB) | 30× the save |
 
-**Validation adds no field.** The expected row count is `hist.length`, the world's existing per-year record, and every
-column must equal it exactly (`UI-001-P2-ADDENDUM-DATA-INTEGRITY.md` §B).
+**Validation needs a field: `n`, proposed.** The inherited `hist` cannot supply the count — it predates v3 and survives
+migration with up to 40 rows the ring never recorded — so the ring carries its own one-byte count (`0 ≤ n ≤ 40`, `n ≤ hist.length`), every
+column equals it exactly, and row *i* is `hist[hist.length − n + i]` (`UI-001-P2-ADDENDUM-DATA-INTEGRITY.md` §B.1). This is
+a schema addition awaiting approval, not an adopted one.
 
 Two things this table settles:
 
@@ -432,10 +434,11 @@ world, empty ring or not; `null` is never written, because the uninitialised cas
 - **No silent downgrade**: a v3 save opened by v2 code is refused by the existing version check, so the fields cannot be
   dropped by an older build and then re-added as if they had always been there.
 - **`firstYear` never moves.** It is the permanent beginning of record, not the oldest retained row: the 40-row window
-  ages out beneath it. The validation requires `firstYear − yearStep() ≤ hist[0].y ≤ firstYear` — equality with
-  `firstYear` is the normal case, not an error, because the first row is the year in progress at the step — and refuses a
-  `hist[0].y` more than one step before it, a `firstYear` later than the planet's year, a `firstGeo` outside
-  `0 … geoYears`, and any null marker. Neither field is ever defaulted.
+  ages out beneath it, and after a wrap the oldest retained row is simply a later one. **No load-time rule compares
+  `hist[0].y` with `firstYear`** — `hist[0]` may be a pre-migration row or a later retained one. What is validated from
+  persisted data is: integer years, strictly increasing, last not beyond the planet's year, consecutive gaps ≤ 30 (the
+  pace's ceiling, `sim.js:3501`), `firstYear` not later than the planet's year, `firstGeo` in `0 … geoYears`, and no
+  null marker. The first record's own relation to `firstYear` is a writer property, tested where it is observable.
 - **One writer.** A single `beginRecord(P)` called only from the migration step may set `firstYear`/`firstGeo`; nothing
   else may.
 - **Tested on every fixture**, `v89` included: `firstYear === planet.year`, `firstGeo === planet.geoYears`, all arrays

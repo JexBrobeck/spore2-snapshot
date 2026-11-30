@@ -51,7 +51,8 @@ runs **once per simulated year** and keeps the last 40 entries (`sim.js:1703`, `
 front), and every entry carries its own `y`. So `hist` is already an independent per-row index *and* an independent
 per-row time stamp, saved in every world since build 58:
 
-- `rows := hist.length` — a count the packed columns cannot influence;
+- `rows := n` — the ring's own count (one byte, `0 … 40`), **not** `hist.length`, which at migration can already
+  hold 40 rows the ring never recorded (§B.1);
 - `histShape.firstYear` is the **permanent recording-start year**, stamped once by the migration (proposal §13.2) —
   *not* `hist[0].y`. It never moves: the 40-row window ages out beneath it, so `hist[0].y` is the oldest row still
   retained and changes as rows drop off;
@@ -95,11 +96,15 @@ out, so it belongs in a writer test and never in `checkGame`.
 **`hist` must earn that independence.** `checkGame` in the committed `saves.js` does not mention `hist` or `histShape` at
 all. It validates map arrays, map sizes, lineage lists, cover values and the year's waiting work — including a sweep for
 non-finite values over **every typed array** on the planet (`saves.js:194–195`) — but `hist` is a plain array of objects
-and `histNames` a plain object, so that sweep passes over both without looking. `hist.length` is independent of the packed
+and `histNames` a plain object, so that sweep passes over both without looking. `hist` is independent of the packed
 columns; it is not thereby trustworthy, and the auditor is right that this had to be said.
 
-Before `hist.length` may be used as the expected count, the implementation must validate, in `checkGame`, and **refuse the
-load** (`bad(...)`, the fatal path, not a warning) when any of these fails:
+**Two separate validations, not one.** The whole inherited `hist` array is checked on its own terms (items 1–4), and the
+shape ring is checked against its own count `n` (items 5, 7, 8). Neither may stand in for the other: `hist` can be
+perfectly formed and still say nothing about how many rows the ring holds.
+
+The implementation must validate, in `checkGame`, and **refuse the load** (`bad(...)`, the fatal path, not a warning)
+when any of these fails:
 
 1. **Presence and type.** `hist` is an array of objects. A planet with no `hist` is a planet that has never simulated, and
    it is accepted **only** when it has no `histShape` either — no recorder, no ring. It normalises to `[]`, and nothing is
@@ -110,7 +115,7 @@ load** (`bad(...)`, the fatal path, not a warning) when any of these fails:
    The step is not required to be constant: `yearStep()` changes as geological time does, so only strict increase and the
    upper bound are checked.
 4. **Length.** `hist.length ≤ 40`. The `H.length > 40` splice is the writer's guarantee; the reader does not assume it.
-5. **Every column matches.** Each `histShape` column has exactly `hist.length` entries — `===`, so a trailing value fails
+5. **Every column matches the ring.** Each `histShape` column has exactly `n` entries — `===`, so a trailing value fails
    as a short one does — with the ten declared fields, each of its declared type.
 6. **The start marker.** `firstYear` is an integer year not later than the planet's year, and `firstGeo` an integer in
    `0 … geoYears`. Both are set only by the migration, never defaulted, never recomputed from `hist`, and never `null` —
@@ -123,9 +128,10 @@ load** (`bad(...)`, the fatal path, not a warning) when any of these fails:
    (`sim.js:3501`). That bound comes from the pace rule, not from a stored step, so it holds after `p.geo` changes.
    **`hist[0].y` is not validated against `firstYear` at all.** A wrapped ring's oldest row is simply a later record, and
    a pre-migration row is an earlier one; both are legitimate.
-7. **The alignment.** Column index *i* corresponds to `hist[i]`, so with `hist.length` rows the window is exactly
-   `hist`. This is what makes a shortened column detectable; it is not a claim that `hist[0].y` is the start.
-8. **Nothing silently defaults.** Missing, malformed or inconsistent history is a clear validation error naming the
+8. **The alignment is a suffix.** Column index *i* corresponds to `hist[hist.length − n + i]`: the ring holds the last
+   `n` years of the record, so the same `i` is a different `hist` row before and after a wrap. This is what makes a
+   shifted or shortened column detectable; it is not a claim that `hist[0].y` is the start.
+9. **Nothing silently defaults.** Missing, malformed or inconsistent history is a clear validation error naming the
    planet and the field, never a zero, never an empty ring, never a repaired year.
 
 **The empty-history rule, exactly.** Two earlier drafts of this paragraph were wrong and are superseded here, not
@@ -175,8 +181,11 @@ All are `t_hist_*`, run at implementation time. Each must assert a **refusal wit
 | `t_hist_missing_field` | a field deleted from one entry | refused, naming the field |
 | `t_hist_odd_bytes` | a 5-byte payload | refused by the codec (regression guard) |
 | `t_hist_bad_type` | `$ta: "u24"` | refused by the codec (regression guard) |
-| `t_hist_rows_mismatch` | `hist` shortened by one, columns untouched | refused on the row count |
-| `t_hist_alignment` | one column shifted a row against `hist` | refused; index *i* is `hist[i]` |
+| `t_hist_hist_corrupt` | `hist` with a non-integer `y`, a 31-year gap, or 41 rows | refused by the inherited-record checks (items 1–4), columns untouched |
+| `t_hist_n_over_hist` | `n` greater than `hist.length` | refused |
+| `t_hist_column_len` | one column one value shorter or longer than `n` | refused |
+| `t_hist_alignment` | one column shifted a row against the suffix | refused; index *i* is `hist[hist.length − n + i]` |
+| `t_hist_suffix_advance` | records written past a wrap: `n` and the suffix grow together | accepted; row *i* tracks the last `n` rows |
 | `t_hist_wrap41` | 41 rows written so the first ages out; `firstYear` unchanged | **accepted** — a wrapped oldest row is not compared with `firstYear` |
 | `t_hist_resumed` | migration mid-year, the resumed year completes: first row `y === firstYear − yearStep()` | **accepted** |
 | `t_hist_first_record` | fresh migration, first record written (writer test, not `checkGame`) | `y` is `firstYear` or `firstYear − yearStep()` |
@@ -211,7 +220,7 @@ must be exercised, not just the one the diagnostic happened to hit.
 1. `UI-001-P2-SPEC-FINAL.md` §1: the `never recorded` row, plus the conservative-classification paragraph (§A above).
 2. `UI-001-P2-SPEC-FINAL.md` §2: the validation rule tied to `hist`, with the measured decoder table.
 3. `UI-001-P2-SPEC-FINAL.md` §5: tests split into measured now and implementation-time requirements.
-4. `UI-001-P2-DATA-PROPOSAL.md`: the ring's validation requirement, and a note that no field is added.
+4. `UI-001-P2-DATA-PROPOSAL.md`: the ring's validation requirement, and the note that `n` is proposed, not adopted.
 
 Nothing else changes. No implementation, no `SAVE_VERSION` change, no simulation, RNG, identity-hash or rendering change.
 
