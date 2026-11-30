@@ -167,3 +167,29 @@ needs a liveness test and a second `why = 2` sentence, which is a design questio
 
 **Boundaries held:** no implementation, no save-format change, no `SAVE_VERSION` change, no simulation, RNG, identity or lens
 change. The only live document touched in this series is `UI-001-P2-SPEC-FINAL.md`, corrected once in `e16853d`.
+
+---
+
+## 7. Addendum — director closure (after `65b73c8`)
+
+**Q1 approved:** tombstones record **death-record evictions only**; `why = 2` is invalid; shape-history loss writes no
+tombstone. Q2–Q5 approved as recommended, Q3 staying provisional; Q6 (implementation) remains separate and is **not**
+granted.
+
+**Measurement periods, corrected.** §3 said "120 years each" while discussing `frozen` at 150. The exact periods:
+
+| Fixture | Period(s) run | Deaths | Rate |
+| --- | --- | --- | --- |
+| `realms` | 120 yr | 8 | 0.0667 |
+| `mature` | 120 yr | 11 | 0.0917 |
+| `wartorn` | 120 yr | 11 | 0.0917 |
+| `ancient` | 120 yr | 9 | 0.0750 |
+| `living` | 120 yr **and** 150 yr | 9 / 15 | 0.0750 / 0.1000 |
+| `frozen` | 150 yr | 0 | 0.0000 |
+
+No rate is recomputed from a different period than the one stated; `living` carries both runs, and the design figure uses
+the faster (5,130 years to the first overwrite). No new mortality experiment was run.
+
+**One authoritative specification.** `UI-001-P2-SPEC-FINAL.md` has been rewritten to incorporate resolutions 1–7 and this
+package, including the corrected `why` rule. This package stays as the historical decision record; where it and the
+specification disagree, **the specification is authoritative** and this file is the defect.
