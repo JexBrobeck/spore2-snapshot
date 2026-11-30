@@ -9,8 +9,10 @@
  * Storage is preallocated and bounded; a frame that overflows is marked `truncated` rather than growing without limit.
  *
  * Identity. A body plan contains repeated categories — four legs, two eyes, two wings, three fins. An instance is
- * therefore identified by the agent plus the *descriptor part ordinal* (`part`), never by `shape` alone; `shape` is the
- * mesh category and stays recorded for cross-checking against the descriptor.
+ * therefore identified by the agent plus the *descriptor part ordinal* (`part`), never by `shape` alone. Two shape
+ * fields are recorded: `shape` is what the descriptor asked for, and `mesh` is the instanced category that actually drew
+ * it. They differ only where the renderer deliberately reuses a category (the descriptor's `box` feet are drawn by the
+ * `foot` mesh), so the distinction stays visible instead of being flattened into one field.
  */
 
 const SHAPES = ['body', 'belly', 'head', 'eye', 'leg', 'tail', 'fin', 'wing', 'beak', 'trunk', 'arm', 'foot', 'tooth'];
@@ -19,12 +21,17 @@ const OUTCOME_NAME = ['none', 'submitted', 'cropped', 'nospec', 'capacity', 'inv
 /* The species fields modelSpec() reads. They are copied as data so the verifier can rebuild the descriptor itself. */
 const SPEC_FIELDS = ['id', 'name', 'animal', 'fungus', 'diet', 'leafType', 'mode', 'color', 'L', 'g'];
 
+/**
+ * The supported diagnostic workload, shared by the production renderer and its tests so the two cannot drift apart.
+ * It covers the declared tier (160 animals) at the largest body plan the descriptors produce (17 parts, so 2720 parts)
+ * and the production per-category slot total (`max(8, need × 25 + 8)` summing to 4104), with margin.
+ */
+export const FRAME_LIMITS = Object.freeze({ maxAgents: 192, maxInstances: 6144 });
+
 export function createFrameRecorder(opts) {
   const o = opts || {};
-  /* Defaults cover the declared tier capacity (160 animals) at the largest body plan the descriptors can produce
-     (25 slots per animal across the thirteen categories): 160 x 25 + 8 spare per category = 4104. */
-  const maxAgents = Math.max(1, o.maxAgents || 192);
-  const maxInstances = Math.max(1, o.maxInstances || 6144);
+  const maxAgents = Math.max(1, o.maxAgents || FRAME_LIMITS.maxAgents);
+  const maxInstances = Math.max(1, o.maxInstances || FRAME_LIMITS.maxInstances);
 
   const inId = new Int32Array(maxAgents);
   const inX = new Float64Array(maxAgents), inY = new Float64Array(maxAgents), inTh = new Float64Array(maxAgents);
@@ -32,7 +39,9 @@ export function createFrameRecorder(opts) {
   const inSp = new Array(maxAgents);
   const capAgent = new Int32Array(maxInstances);
   const capPart = new Int32Array(maxInstances);
-  const capShape = new Uint8Array(maxInstances);
+  const capShape = new Array(maxInstances);   /* descriptor category, as text */
+  const capMesh = new Array(maxInstances);   /* the instanced category that drew it, as text */
+  const meshGiven = new Uint8Array(SHAPES.length);
   const capSlot = new Int32Array(maxInstances);
   const capLocal = new Float64Array(maxInstances * 16);
   const capWorld = new Float64Array(maxInstances * 16);
@@ -44,7 +53,13 @@ export function createFrameRecorder(opts) {
   const copySpec = sp => {
     if (!sp) return null;
     const out = {};
-    for (const f of SPEC_FIELDS) if (sp[f] !== undefined) out[f] = f === 'L' || f === 'g' ? Object.assign({}, sp[f]) : sp[f];
+    for (const f of SPEC_FIELDS) {
+      if (sp[f] === undefined) continue;
+      if (f === 'L' || f === 'g') out[f] = Object.assign({}, sp[f]);
+      /* `color` is the one mutable array the renderer reads. Copy it, so neither the authoritative species nor this
+         record can be changed through a returned snapshot. */
+      else out[f] = f === 'color' && Array.isArray(sp[f]) ? sp[f].slice() : sp[f];
+    }
     return out;
   };
 
@@ -60,7 +75,7 @@ export function createFrameRecorder(opts) {
     agentCount = agents.length;
     nAg = 0; nIn = 0;
     droppedAgents = 0; droppedInstances = 0;
-    meshCount.fill(0);
+    meshCount.fill(0); meshGiven.fill(0);
   }
 
   /** Record one authoritative agent input, in the order the renderer considered it. Returns its slot, or -1. */
@@ -83,16 +98,19 @@ export function createFrameRecorder(opts) {
   /**
    * Record one submitted instance. `buffer` is the InstancedMesh's own matrix array and `bufferSlot` the index written;
    * the world matrix is copied from there, not from the value the caller composed, so this observes the submission.
-   * `part` is the descriptor ordinal, which is what makes four legs four distinct parts.
+   * `part` is the descriptor ordinal, which is what makes four legs four distinct parts; `shape` is the descriptor's
+   * category and `mesh` the instanced category that drew it.
    */
-  function submit(slot, agentId, part, shape, instanceSlot, local, buffer, bufferSlot) {
+  function submit(slot, agentId, part, shape, mesh, instanceSlot, local, buffer, bufferSlot) {
     if (nIn >= maxInstances) { droppedInstances += 1; return false; }
     if (!buffer || !(bufferSlot >= 0) || (bufferSlot + 1) * 16 > buffer.length) return false;
     const i = nIn++;
     capAgent[i] = agentId | 0;
     capPart[i] = part | 0;
-    const si = SHAPES.indexOf(shape);
-    capShape[i] = si >= 0 ? si : 255;
+    /* Both are kept as text. The descriptor category and the instanced category differ where a category is reused
+       (the `box` feet), and flattening either to a slot index would erase exactly that distinction. */
+    capShape[i] = shape === undefined ? 'unknown' : String(shape);
+    capMesh[i] = mesh === undefined ? 'unknown' : String(mesh);
     capSlot[i] = instanceSlot | 0;
     if (local && local.length >= 16) for (let k = 0; k < 16; k++) capLocal[i * 16 + k] = +local[k];
     else for (let k = 0; k < 16; k++) capLocal[i * 16 + k] = NaN;
@@ -103,7 +121,11 @@ export function createFrameRecorder(opts) {
   /** The mesh count the renderer finished with, per category, so coverage can be checked against the buffers. */
   function meshCounts(counts) {
     if (!counts) return;
-    for (let i = 0; i < SHAPES.length; i++) meshCount[i] = counts[SHAPES[i]] | 0;
+    for (let i = 0; i < SHAPES.length; i++) {
+      meshCount[i] = counts[SHAPES[i]] | 0;
+      /* An absent entry is not the same as a count of zero, so it is recorded as absent. */
+      meshGiven[i] = Object.prototype.hasOwnProperty.call(counts, SHAPES[i]) ? 1 : 0;
+    }
   }
 
   function end() { return frameId; }
@@ -113,7 +135,7 @@ export function createFrameRecorder(opts) {
     frameId += 1; at = 0; focus = -1; agentCount = 0; nAg = 0; nIn = 0; tierCap = 0;
     winRef = null; winKey = ''; droppedAgents = 0; droppedInstances = 0;
     for (let i = 0; i < maxAgents; i++) { inSp[i] = null; inOut[i] = 0; }
-    meshCount.fill(0);
+    meshCount.fill(0); meshGiven.fill(0);
   }
 
   /**
@@ -129,18 +151,22 @@ export function createFrameRecorder(opts) {
     for (let i = 0; i < nIn; i++) {
       const local = new Array(16), world = new Array(16);
       for (let k = 0; k < 16; k++) { local[k] = capLocal[i * 16 + k]; world[k] = capWorld[i * 16 + k]; }
-      captured[i] = { agentId: capAgent[i], part: capPart[i], shape: SHAPES[capShape[i]] || 'unknown', slot: capSlot[i], local, world };
+      captured[i] = {
+        agentId: capAgent[i], part: capPart[i],
+        shape: capShape[i] || 'unknown', mesh: capMesh[i] || 'unknown',
+        slot: capSlot[i], local, world
+      };
     }
     const heights = winRef && winRef.heights && !stale ? Array.from(winRef.heights) : null;
-    const meshes = {};
-    for (let i = 0; i < SHAPES.length; i++) meshes[SHAPES[i]] = meshCount[i];
+    const meshes = {}, meshMissing = [];
+    for (let i = 0; i < SHAPES.length; i++) { meshes[SHAPES[i]] = meshCount[i]; if (!meshGiven[i]) meshMissing.push(SHAPES[i]); }
     return {
       frameId, at, focus, tierCap, agentCount, agentsRecorded: nAg, instances: nIn,
       truncated: droppedAgents > 0 || droppedInstances > 0,
       dropped: { agents: droppedAgents, instances: droppedInstances },
       caps: { maxAgents, maxInstances },
       shapes: SHAPES.slice(),
-      inputs, captured, meshes,
+      inputs, captured, meshes, meshMissing,
       winKey, winStale: stale,
       win: heights ? { n: winRef.n, cell: winRef.cell, size: winRef.size, centre: winRef.centre, heights } : null
     };

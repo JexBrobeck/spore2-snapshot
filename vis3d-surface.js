@@ -9,7 +9,7 @@
  */
 import * as THREE from './vendor/three/three.module.min.js';
 import { plantGeometry, fungusGeometry, animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
-import { createFrameRecorder } from './vis3d-frame-record.js';
+import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
 const S = window.Vis3DSurface;
 const SIZE = S.SIZE, CROP = S.CROP;
@@ -45,7 +45,7 @@ export function createSurface(opts) {
   const specs = new Map();
   let lastPatch = null, renderedAnimals = 0, animalCap = 0;
   /* Bounded, read-only record of what this frame submitted (vis3d-frame-record.js). Never consulted by rendering. */
-  const recorder = createFrameRecorder({ maxAgents: 96, maxInstances: 2048 });
+  const recorder = createFrameRecorder(FRAME_LIMITS);
   const outM = new THREE.Matrix4(), partM = new THREE.Matrix4();
 
   const color = c => new THREE.Color(c[0] / 255, c[1] / 255, c[2] / 255);
@@ -197,9 +197,15 @@ export function createSurface(opts) {
     }
   }
 
-  function poseMatrix(p, bob, gait, moving) {
+  /* Descriptor categories the renderer draws through an existing mesh. The animal descriptor writes `box` feet for
+     `L.ends === 2`; the foot mesh is the same unit box, with the same fixed colour and the same gait swing, so the
+     category is reused rather than duplicated. The descriptor shape is still recorded as the part's identity. */
+  const MESH_ALIAS = { box: 'foot' };
+  const meshCategory = shape => MESH_ALIAS[shape] || shape;
+
+  function poseMatrix(p, bob, gait, moving, cat) {
     let x = p.pos[0], y = p.pos[1], z = p.pos[2], rz = p.rot[2] || 0, ry = p.rot[1] || 0;
-    if (moving && (p.shape === 'leg' || p.shape === 'foot')) { const sw = Math.sin(gait + (x > 0 ? 1.7 : 0)) * 0.26; x += sw * 0.16; rz += sw * 0.2; }
+    if (moving && (cat === 'leg' || cat === 'foot')) { const sw = Math.sin(gait + (x > 0 ? 1.7 : 0)) * 0.26; x += sw * 0.16; rz += sw * 0.2; }
     if (moving && (p.shape === 'body' || p.shape === 'belly' || p.shape === 'head')) y += bob;
     if (moving && p.shape === 'tail') ry += Math.sin(gait * 0.7) * 0.22;
     if (p.shape === 'fin') rz += moving ? Math.sin(gait * 1.2) * 0.16 : 0;
@@ -239,16 +245,18 @@ export function createSurface(opts) {
       let wrote = 0, full = 0;
       for (let pi = 0; pi < d.parts.length; pi++) {
         const p = d.parts[pi];
-        const m = animals.meshes[p.shape]; if (!m) continue;
-        const i = counts[p.shape] || 0; if (i >= m.instanceMatrix.count) { full++; continue; }
-        outM.multiplyMatrices(group, poseMatrix(p, bob, gait, moving));
+        const cat = meshCategory(p.shape);
+        const m = animals.meshes[cat]; if (!m) continue;
+        const i = counts[cat] || 0; if (i >= m.instanceMatrix.count) { full++; continue; }
+        outM.multiplyMatrices(group, poseMatrix(p, bob, gait, moving, cat));
         m.setMatrixAt(i, outM);
-        const fixed = p.shape === 'eye' || p.shape === 'beak' || p.shape === 'foot' || p.shape === 'tooth';
+        const fixed = cat === 'eye' || cat === 'beak' || cat === 'foot' || cat === 'tooth';
         m.setColorAt(i, fixed ? c.setRGB(1, 1, 1) : c.setRGB(base[0] / 255 * tint, base[1] / 255 * tint, base[2] / 255 * tint));
-        counts[p.shape] = i + 1;
+        counts[cat] = i + 1;
         /* the world matrix is copied out of the buffer that was just written, not from outM; the descriptor ordinal
-           is the identity, so four legs are four parts rather than a duplicate category */
-        recorder.submit(slotA, a.id, pi, p.shape, i, partM.elements, m.instanceMatrix.array, i);
+           is the identity, so four legs are four parts rather than a duplicate category. The descriptor shape and the
+           mesh that drew it are both recorded, so a reused category stays visible. */
+        recorder.submit(slotA, a.id, pi, p.shape, cat, i, partM.elements, m.instanceMatrix.array, i);
         wrote++;
       }
       if (wrote) { renderedAnimals++; recorder.outcome(slotA, 'submitted'); }

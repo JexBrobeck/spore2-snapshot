@@ -118,15 +118,15 @@ module.exports = async (page, log) => {
   }));
   const first = sample.first, later = sample.later;
   const codesOf = v => v.failures.map(f => f.code);
-  const structural = v => v.failures.filter(f => f.code !== 'unsupported');
   const verdict = RF.verify(later, CORE, { frameId: later && later.frameId, focus: sample.focus, requireComplete: true });
   const vFirst = RF.verify(first, CORE, { frameId: first && first.frameId });
-  check('The submitted matrices and part coverage match the agents (read back from the buffers)', structural(verdict).length === 0, '0 structural failures', structural(verdict).length + ' of ' + verdict.stats.instances + ' instances — ' + RF.describe({ failures: structural(verdict) }));
-  check('The only descriptor category without a mesh is the known box gap', !codesOf(verdict).includes('unsupported') || Object.keys(verdict.stats.unsupported).join(',') === 'box', 'box only', JSON.stringify(verdict.stats.unsupported));
+  /* No exception for any failure code: the living-world frame must be fully faithful, unsupported geometry included. */
+  check('The submitted matrices and part coverage match the agents (read back from the buffers)', verdict.failures.length === 0, '0 fidelity failures', verdict.failures.length + ' of ' + verdict.stats.instances + ' instances — ' + RF.describe(verdict));
+  check('The frame carries no unsupported or mis-aliased descriptor geometry', verdict.failures.filter(f => f.code === 'unsupported' || f.code === 'alias-mismatch' || f.code === 'unknown-mesh').length === 0, '0 unsupported or alias faults', JSON.stringify(verdict.stats.unsupported) + ' aliased ' + JSON.stringify(verdict.stats.aliased));
   check('The tile reports a visible relief window', !!(sample.win && sample.win.n > 1 && sample.win.max > sample.win.min), 'relief', JSON.stringify(sample.win));
   check('A diagnostic read is repeatable within a frame', sample.repeatSame, 'same token and data', sample.repeatSame);
   check('Frames advance and the record belongs to the current patch', !!(first && later && later.frameId > first.frameId && later.focus === sample.focus), 'newer token, same focus', JSON.stringify({ first: first && first.frameId, later: later && later.frameId, focus: later && later.focus, observed: sample.focus }));
-  check('An earlier record still verifies against its own inputs', structural(vFirst).length === 0, '0 structural failures', structural(vFirst).length + ' — ' + RF.describe({ failures: structural(vFirst) }));
+  check('An earlier record still verifies against its own inputs', vFirst.failures.length === 0, '0 fidelity failures', vFirst.failures.length + ' — ' + RF.describe(vFirst));
   check('A stale frame token is rejected', codesOf(RF.verify(later, CORE, { frameId: (later ? later.frameId : 0) - 1 })).includes('stale'), 'stale', 'rejected');
   check('The rendered sample is not empty', !!(later && later.captured.length > 0), '> 0 instances', later && later.captured.length);
   await page.screenshot({ path: '/tmp/3d-surface-tile.png' });

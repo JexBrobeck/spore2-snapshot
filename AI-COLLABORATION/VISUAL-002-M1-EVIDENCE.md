@@ -396,3 +396,81 @@ Browser gates are **not run** in this environment: there is no browser or WebGL 
 `tests/v_3d_surface.js` is syntax-checked but unexecuted, and no screenshot gate is claimed. CPU-side verification of
 the recorded matrices remains a separate gate from rendered pixels. M1 is not accepted by this document; M2–M6 remain
 unauthorised.
+
+## 13. Production geometry and final diagnostic amendments (baseline `a5c257e`)
+
+The audit accepted the ordinal identity contract, expected-part coverage, freshness, record clearing and the restored
+investigation files, and authorised four bounded amendments: the missing `ends === 2` feet, the production recorder
+capacity, final mesh accounting, and snapshot isolation.
+
+### 13.1 The `ends === 2` feet are drawn (A)
+
+The animal descriptor writes four `box` parts for `L.ends === 2`; the renderer had no `box` category, so those four feet
+were silently absent. The correction reuses the existing **`foot`** mesh rather than adding a category:
+
+- `box` and `foot` are already the same geometry (`THREE.BoxGeometry(1, 1, 1)`, built by the same `unit()` branch), so
+  the appearance is identical by construction rather than by tuning.
+- The descriptor already passes the supported feet's exact scale and colour (`[0.09, 0.06, 0.07]`, the darkened body
+  colour); a regression compares the `ends === 2` and `ends === 1` feet and finds them identical.
+- The gait swing keys on the instanced category, so the aligned feet swing like feet instead of standing still.
+- The descriptor is untouched: it still emits four parts with shape `box` at their own ordinals. Only the *mesh* is
+  reused. The record now carries both fields — `shape` (what the descriptor asked for) and `mesh` (what drew it) — so the
+  reuse stays visible; `MESH_ALIAS = { box: 'foot' }` documents it in both the renderer and the verifier.
+
+Coverage for the affected real animal (`limbs 2, ends 2, tail 1, reach 3, eyes 1`): 17 descriptor parts, all submitted —
+body, belly, head, 2 eyes, 4 legs, **4 feet**, 2 arms, tail — with the foot mesh carrying 4 instances and no `box` mesh
+existing. Verified independently from `core.modelSpec`: 0 failures, 0 missing parts, 0 unsupported categories, 4 aliased.
+
+Fungal geometry is untouched: `fungusGeometry` still merges its `box` gill plates through the descriptor pipeline.
+
+Resources: no new draw-call category (still 13 instanced animal meshes, the same 13 `InstancedMesh` objects), no new
+geometry allocation (the shared `foot` geometry is reused), and no capacity change (the per-category `foot` cap is 4 and
+four feet is the maximum any plan has). Triangles: +48 per `ends === 2` animal (4 × 12), i.e. at most +7,680 at the
+160-animal tier, and the previously invisible feet are now drawn.
+
+The page gate no longer exempts `unsupported` failures: the living-world frame must report **zero** fidelity failures of
+any code, and a second assertion rejects any unsupported, alias or unknown-mesh fault by name.
+
+### 13.2 Production recorder capacity (B)
+
+`vis3d-surface.js` was constructing `createFrameRecorder({ maxAgents: 96, maxInstances: 2048 })`, so the 192/6144
+capacity every test exercised never reached the renderer. The constants now live once, in `vis3d-frame-record.js`:
+
+```js
+export const FRAME_LIMITS = Object.freeze({ maxAgents: 192, maxInstances: 6144 });
+```
+
+and production calls `createFrameRecorder(FRAME_LIMITS)`. A regression reads the production call out of
+`vis3d-surface.js` and requires exactly that identifier and no numeric literal, so the two cannot drift apart again; it
+then checks those limits against the swept worst body plan (17 parts, `limbs 2, ends 1, tail 1, reach 3, eyes 1`,
+carnivore → 160 × 17 = 2720 parts) and the production slot total (4104). A full tier of 160 real quadrupeds records
+2,560 instances with `truncated: false`, and overflow still reports `truncated` with dropped counts.
+
+### 13.3 Final mesh accounting (C)
+
+A mesh category is no longer skipped when nothing was submitted for it. The verifier now fails:
+
+- `mesh-phantom` when a category has a positive final count but no recorded instance;
+- `mesh-missing` when the renderer finished without reporting a count for a category;
+- `mesh-count` when a count disagrees with the highest submitted slot, and `slot-gap` for a hole below it.
+
+The recorder distinguishes an absent entry from a count of zero (`meshMissing`), because normalising the two hid the
+`mesh-missing` case. Both are covered by targeted regressions.
+
+### 13.4 Snapshot isolation (D)
+
+`copySpec` copied `L` and `g` but kept the species' `color` array by reference, so a caller mutating a returned snapshot
+could reach authoritative species state. `color` is now copied on every copy, including the second copy made by
+`snapshot()`. A regression mutates `sp.color[0]` and `sp.L.limbs` through a returned frame and confirms both the record
+and the original species are unchanged.
+
+### 13.5 Verification
+
+- `node tests/t_rendered_frame.js`: **40 passed, 0 failed**, including the `ends === 2` coverage, production-capacity,
+  phantom/missing mesh and isolation regressions.
+- Full subset: **7 of 7 tests, 172 checks, 0 failed.**
+- `tests/v_3d_surface.js` now holds **26 assertions**, including the zero-failure living-world verdict.
+- Browser gates are **not run** here: no browser or WebGL is available, so the page gate is syntax-checked only and no
+  screenshot claim is made. CPU-side verification remains a separate gate from rendered pixels.
+
+M1 is not accepted by this document; M2–M6 remain held.

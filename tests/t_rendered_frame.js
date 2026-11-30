@@ -24,7 +24,7 @@ const codes = v => v.failures.map(f => f.code);
 const structural = v => v.failures.filter(f => f.code !== 'unsupported');
 const shapeOf = (spec, shape) => spec.parts.filter(p => p.shape === shape).length;
 
-/** Build one frame the way production does: every descriptor part with a mesh category is composed and submitted. */
+/** Build one frame the way production does: every descriptor part is composed and submitted through its mesh category. */
 function buildFrame(rec, agents, o) {
   const opt = o || {};
   const buffer = { array: new Float32Array(4096 * 16) };
@@ -40,44 +40,47 @@ function buildFrame(rec, agents, o) {
     let wrote = 0;
     for (let pi = 0; pi < spec.parts.length; pi++) {
       const p = spec.parts[pi];
-      if (!RF.MESH_SHAPES.includes(p.shape)) continue;          /* no mesh category: production skips it too */
+      const mesh = RF.MESH_ALIAS[p.shape] || p.shape;
+      if (!RF.MESH_SHAPES.includes(mesh)) continue;             /* no category and no alias: production skips it */
       if (opt.dropPart === a.id + ':' + pi) continue;            /* planted missing anatomy */
-      const i = opt.gap && pi === 0 ? 1 : (counts[p.shape] || 0);
+      const i = opt.gap && pi === 0 ? 1 : (counts[mesh] || 0);
       const local = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, p.pos[0], p.pos[1], p.pos[2], 1];
       let world = RF.mul4(g, local);
       if (opt.displace === a.id) world = world.map((v, k) => (k === 12 ? v + 0.05 : v));
       if (opt.rotate === a.id) world = RF.mul4(RF.mul4(g, [0.99955, 0, -0.03, 0, 0, 1, 0, 0, 0.03, 0, 0.99955, 0, 0, 0, 0, 1]), local);
       if (opt.nan === a.id) world = world.map((v, k) => (k === 13 ? NaN : v));
       put(i, world, buffer);
-      rec.submit(slot, a.id, pi, p.shape, i, local, buffer.array, i);
-      counts[p.shape] = Math.max(counts[p.shape] || 0, i + 1);
+      rec.submit(slot, a.id, pi, p.shape, mesh, i, local, buffer.array, i);
+      counts[mesh] = Math.max(counts[mesh] || 0, i + 1);
       wrote++;
       if (opt.duplicatePart === a.id && pi === 0) {
-        const j = counts[p.shape];
+        const j = counts[mesh];
         put(j, world, buffer);
-        rec.submit(slot, a.id, pi, p.shape, j, local, buffer.array, j);
-        counts[p.shape] = j + 1; wrote++;
+        rec.submit(slot, a.id, pi, p.shape, mesh, j, local, buffer.array, j);
+        counts[mesh] = j + 1; wrote++;
       }
-      if (opt.slotCollide === a.id && pi === 1) rec.submit(slot, a.id, pi, p.shape, 0, local, buffer.array, 0);
+      if (opt.slotCollide === a.id && pi === 1) rec.submit(slot, a.id, pi, p.shape, mesh, 0, local, buffer.array, 0);
     }
     rec.outcome(slot, wrote ? 'submitted' : 'capacity');
   }
   const meshes = {};
   for (const s of RF.MESH_SHAPES) meshes[s] = (counts[s] || 0) + (opt.meshBump || 0);
+  if (opt.phantom) meshes[opt.phantom] = 3;
+  if (opt.dropCount) delete meshes[opt.dropCount];
   rec.meshCounts(meshes);
   return rec.snapshot('win-1');
 }
 
 (async () => {
-  const { createFrameRecorder } = await import('../vis3d-frame-record.js');
-  const rec = () => createFrameRecorder({ maxAgents: 192, maxInstances: 6144 });
+  const { createFrameRecorder, FRAME_LIMITS } = await import('../vis3d-frame-record.js');
+  const rec = () => createFrameRecorder(FRAME_LIMITS);
   const verdict = (label, v, code, expected) => check(label, codes(v).includes(code), expected, RF.describe(v));
 
   /* ---- real descriptors: repeated categories are legitimate parts ---- */
   const quadSpec = CORE.modelSpec(SPECIES.quad);
-  check('The real quadruped descriptor carries four legs and two eyes',
-    shapeOf(quadSpec, 'leg') === 4 && shapeOf(quadSpec, 'eye') === 2, '4 legs, 2 eyes',
-    shapeOf(quadSpec, 'leg') + ' legs, ' + shapeOf(quadSpec, 'eye') + ' eyes');
+  check('The real quadruped descriptor carries four legs, two eyes and four ends=2 feet',
+    shapeOf(quadSpec, 'leg') === 4 && shapeOf(quadSpec, 'eye') === 2 && shapeOf(quadSpec, 'box') === 4, '4 legs, 2 eyes, 4 box feet',
+    shapeOf(quadSpec, 'leg') + ' legs, ' + shapeOf(quadSpec, 'eye') + ' eyes, ' + shapeOf(quadSpec, 'box') + ' box feet');
 
   const quad = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5), OUTSIDE]);
   const vq = RF.verify(quad, CORE, { frameId: quad.frameId, focus: 7 });
@@ -87,6 +90,26 @@ function buildFrame(rec, agents, o) {
     codes(vq).filter(c => c === 'duplicate').length + ' duplicate failures');
   check('A cropped agent is not required to submit anatomy', !codes(vq).includes('missing-part'), 'no missing parts',
     codes(vq).filter(c => c === 'missing-part').length + ' missing-part failures');
+
+  /* ---- A: the ends=2 feet are drawn by the existing foot mesh ---- */
+  const feet = quad.captured.filter(i => i.shape === 'box');
+  check('All four ends=2 feet are submitted, as distinct descriptor parts on the foot mesh',
+    feet.length === 4 && feet.every(i => i.mesh === 'foot') && new Set(feet.map(i => i.part)).size === 4,
+    '4 box parts on the foot mesh', feet.length + ' box parts → ' + [...new Set(feet.map(i => i.mesh))].join(',') + ', ' + new Set(feet.map(i => i.part)).size + ' ordinals');
+  check('The foot mesh carries those four feet and no separate box category exists',
+    quad.meshes.foot === 4 && quad.meshes.box === undefined, 'foot 4, no box mesh',
+    'foot ' + quad.meshes.foot + ', box ' + quad.meshes.box);
+  check('The ends=2 animal has full descriptor coverage with no unsupported geometry',
+    vq.failures.length === 0 && Object.keys(vq.stats.unsupported).length === 0 && vq.stats.aliased.box === 4,
+    '4 aliased, 0 failures', JSON.stringify({ failures: vq.failures.length, unsupported: vq.stats.unsupported, aliased: vq.stats.aliased }));
+  { /* foot geometry, colour and gait come from the shared foot category, so nothing diverges */
+    const feetParts = quadSpec.parts.filter(p => p.shape === 'box');
+    const plainFeet = CORE.modelSpec(Object.assign({}, SPECIES.quad, { L: { limbs: 2, ends: 1, tail: 1, reach: 3, eyes: 1, skin: 1, size: 1 } })).parts.filter(p => p.shape === 'foot');
+    const sameGeom = feetParts.length === plainFeet.length && feetParts.every((p, i) =>
+      p.scale.every((v, k) => v === plainFeet[i].scale[k]) && p.color.every((v, k) => v === plainFeet[i].color[k]));
+    check('The ends=2 feet keep the dimensions and colour of the supported feet', sameGeom, 'identical scale and colour',
+      JSON.stringify({ box: feetParts[0] && feetParts[0].scale, foot: plainFeet[0] && plainFeet[0].scale }));
+  }
 
   const wingSpec = CORE.modelSpec(SPECIES.wing);
   const wing = buildFrame(rec(), [at(2, SPECIES.wing, -2.5, 2.5)]);
@@ -100,15 +123,11 @@ function buildFrame(rec, agents, o) {
     shapeOf(finSpec, 'fin') === 3 && structural(RF.verify(fin, CORE, { frameId: fin.frameId })).length === 0, '3 fins, 0 structural failures',
     shapeOf(finSpec, 'fin') + ' fins');
 
-  /* ---- the box category: a real production gap, reported not hidden ---- */
-  const quadBox = shapeOf(quadSpec, 'box');
-  check('A descriptor category with no mesh is reported as unsupported, not silently dropped',
-    vq.stats.unsupported.box === quadBox && codes(vq).includes('unsupported'), quadBox + ' box parts reported',
-    JSON.stringify(vq.stats.unsupported));
+  /* ---- every descriptor shape is either an instanced category or a documented alias ---- */
   const usedShapes = [...new Set([quadSpec, wingSpec, finSpec].flatMap(s => s.parts.map(p => p.shape)))];
-  const meshless = usedShapes.filter(s => !RF.MESH_SHAPES.includes(s));
-  check('The only descriptor category without a mesh is box (feet for ends=2, gill plates)',
-    meshless.length === 1 && meshless[0] === 'box', 'box', meshless.join(',') || 'none');
+  const unhandled = usedShapes.filter(s => !RF.MESH_SHAPES.includes(s) && !RF.MESH_ALIAS[s]);
+  check('Every descriptor category is instanced directly or through a documented alias',
+    unhandled.length === 0 && RF.MESH_ALIAS.box === 'foot', 'box → foot only', unhandled.join(',') || 'none');
 
   /* ---- planted faults ---- */
   { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { dropPart: '1:4' });
@@ -121,6 +140,10 @@ function buildFrame(rec, agents, o) {
     verdict('A gap inside the mesh count fails', RF.verify(f, CORE, { frameId: f.frameId }), 'slot-gap', 'slot-gap'); }
   { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { meshBump: 1 });
     verdict('A mesh count that disagrees with the submitted slots fails', RF.verify(f, CORE, { frameId: f.frameId }), 'mesh-count', 'mesh-count'); }
+  { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { phantom: 'wing' });
+    verdict('A positive mesh count with no recorded instances fails', RF.verify(f, CORE, { frameId: f.frameId }), 'mesh-phantom', 'mesh-phantom'); }
+  { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { dropCount: 'tooth' });
+    verdict('A missing required mesh-count entry fails', RF.verify(f, CORE, { frameId: f.frameId }), 'mesh-missing', 'mesh-missing'); }
   { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { displace: 1 });
     verdict('A deliberately displaced submitted instance fails', RF.verify(f, CORE, { frameId: f.frameId }), 'transform', 'transform'); }
   { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { rotate: 1 });
@@ -142,6 +165,36 @@ function buildFrame(rec, agents, o) {
   { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { put: (i, m, buf) => { for (let k = 0; k < 16; k++) buf.array[i * 16 + k] = (k === 12 ? m[k] + 0.08 : m[k]); } });
     verdict('A defect planted in the instance write path is caught by the readback', RF.verify(f, CORE, { frameId: f.frameId }), 'transform', 'transform'); }
 
+  /* ---- B: production capacity, from the production call itself ---- */
+  { const src = fs.readFileSync(path.join(__dirname, '..', 'vis3d-surface.js'), 'utf8');
+    const call = (src.match(/createFrameRecorder\(([^)]*)\)/) || [])[1] || '';
+    check('The production renderer uses the shared capacity constants, not a local literal',
+      call.trim() === 'FRAME_LIMITS' && !/\d/.test(call), 'createFrameRecorder(FRAME_LIMITS)', JSON.stringify(call.trim()));
+    let worst = 0, worstPlan = '';
+    for (const limbs of [0, 1, 2, 3]) for (const ends of [0, 1, 2]) for (const tail of [0, 1]) for (const reach of [0, 1, 2, 3]) for (const eyes of [0, 1]) for (const diet of ['herb', 'carn']) {
+      const n = CORE.modelSpec({ id: 1, animal: true, diet, color: [1, 2, 3], L: { limbs, ends, tail, reach, eyes, skin: 1, size: 1 } }).parts.length;
+      if (n > worst) { worst = n; worstPlan = 'limbs ' + limbs + ', ends ' + ends + ', tail ' + tail + ', reach ' + reach + ', eyes ' + eyes + ', ' + diet; }
+    }
+    const tier = 160, prod = createFrameRecorder(FRAME_LIMITS);
+    check('The production capacity covers the worst real body plan at the declared tier',
+      prod.caps.maxAgents >= tier && prod.caps.maxInstances >= tier * worst && prod.caps.maxInstances >= 4104,
+      '>= ' + tier + ' agents and ' + (tier * worst) + ' instances', prod.caps.maxAgents + ' agents, ' + prod.caps.maxInstances + ' instances; worst ' + worst + ' parts (' + worstPlan + ')');
+    const f = buildFrame(rec(), Array.from({ length: tier }, (_, i) => at(1000 + i, SPECIES.quad, (i % 8) - 4, Math.floor(i / 8) - 4)));
+    check('A full tier of real animals fits the production record without truncation',
+      !f.truncated && f.captured.length === f.instances && f.agentCount === tier && f.instances > 0,
+      tier + ' agents, no truncation', JSON.stringify({ agents: f.agentCount, instances: f.instances, truncated: f.truncated, caps: f.caps })); }
+
+  /* ---- D: a returned snapshot is isolated from authoritative species state ---- */
+  { const sp = { id: 71, name: 'iso', animal: true, diet: 'herb', color: [150, 120, 100], L: { limbs: 2, ends: 2, tail: 1, reach: 3, eyes: 1, skin: 1, size: 1 } };
+    const r = rec(); buildFrame(r, [{ id: 71, sp, x: CORE.PATCH_W / 2, y: CORE.PATCH_H / 2, th: 0.2 }]);
+    const before = JSON.stringify(r.snapshot('win-1').inputs[0].sp);
+    const view = r.snapshot('win-1');
+    view.inputs[0].sp.color[0] = 999; view.inputs[0].sp.L.limbs = 0;
+    const after = JSON.stringify(r.snapshot('win-1').inputs[0].sp);
+    check('Mutating the data returned by diagnostics cannot change the record', after === before, 'record unchanged', after === before ? 'unchanged' : 'changed');
+    check('Mutating the data returned by diagnostics cannot change the authoritative species',
+      sp.color[0] === 150 && sp.L.limbs === 2, 'species untouched', JSON.stringify({ color: sp.color[0], limbs: sp.L.limbs })); }
+
   /* ---- lifecycle, repeatability, bounds ---- */
   { const r = rec(); const f = buildFrame(r, [at(1, SPECIES.quad, 2.5, 1.5)]);
     const before = r.snapshot('win-1'); f.inputs[0].x = 999;
@@ -159,23 +212,15 @@ function buildFrame(rec, agents, o) {
     const dbg = (src.match(/debug\(\)\s*\{([\s\S]*?)\n    \},/) || [])[1] || '';
     check('The debug hook recomputes no poses and reads no animation state', !/fidelityRows|agentPose|states/.test(dbg), 'no pose recomputation', 'clean');
     check('The record is read back from the instance buffer that was written', /instanceMatrix\.array/.test(src), 'instanceMatrix.array', 'found');
-    check('The submission path clears the record when the surface exits', /recorder\.clear\(\)/.test(src), 'recorder.clear()', 'found'); }
+    check('The submission path clears the record when the surface exits', /recorder\.clear\(\)/.test(src), 'recorder.clear()', 'found');
+    check('The production submission passes the descriptor shape and the mesh that drew it',
+      /recorder\.submit\(slotA, a\.id, pi, p\.shape, cat, i,/.test(src), 'shape and mesh recorded', 'found'); }
   { const small = createFrameRecorder({ maxAgents: 2, maxInstances: 3 });
     const f = buildFrame(small, [at(1, SPECIES.quad, 1, 1), at(2, SPECIES.quad, 2, 2), at(3, SPECIES.quad, 3, 3)]);
     const v = RF.verify(f, CORE, { frameId: f.frameId, requireComplete: true });
     check('Storage stays bounded and overflow fails explicitly',
       f.captured.length === 3 && f.truncated === true && f.dropped.instances > 0 && codes(v).includes('truncated'),
       '3 instances, truncated', JSON.stringify({ kept: f.captured.length, dropped: f.dropped })); }
-  { /* the real worst case, swept over every limb/ends/tail/reach/eyes/diet combination the descriptors accept */
-    let worst = 0, worstPlan = '';
-    for (const limbs of [0, 1, 2, 3]) for (const ends of [0, 1, 2]) for (const tail of [0, 1]) for (const reach of [0, 1, 2, 3]) for (const eyes of [0, 1]) for (const diet of ['herb', 'carn']) {
-      const n = CORE.modelSpec({ id: 1, animal: true, diet, color: [1, 2, 3], L: { limbs, ends, tail, reach, eyes, skin: 1, size: 1 } }).parts.length;
-      if (n > worst) { worst = n; worstPlan = 'limbs ' + limbs + ', ends ' + ends + ', tail ' + tail + ', reach ' + reach + ', eyes ' + eyes + ', ' + diet; }
-    }
-    const cap = createFrameRecorder({}), tier = 160;
-    check('The diagnostic capacity covers the worst real body plan at the declared tier',
-      cap.caps.maxAgents >= tier && cap.caps.maxInstances >= tier * worst, '>= ' + tier + ' agents and ' + (tier * worst) + ' instances',
-      cap.caps.maxAgents + ' agents, ' + cap.caps.maxInstances + ' instances; worst plan ' + worst + ' parts (' + worstPlan + ')'); }
 
   done();
 })().catch(err => { console.error('TEST ERROR', (err && err.stack) || err); process.exitCode = 1; });
