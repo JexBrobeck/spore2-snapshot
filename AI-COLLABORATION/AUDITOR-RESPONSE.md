@@ -43,6 +43,7 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-030 | Eviction pathways, shared `n`, `nameLost`, the 41-row rule — **relayed 2026-11-29** | DEV-030 |
 | AUD-029 | Resolve the three remaining design decisions — **relayed 2026-11-29** | DEV-029 |
 | AUD-028 | Reconcile §6, the gap rule and the pending wording — **relayed 2026-11-29** | DEV-028 |
 | AUD-027 | Reconcile the `n` proposal across every document — **relayed 2026-11-29** | DEV-027 |
@@ -56,6 +57,57 @@ auditor write is the proof.
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-030 — close the measurement and consistency gaps (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `6f37363`. Investigation and recommendation only.*
+
+> The `wartorn` finding is the most important result: it invalidates a proposed fatal rule, and the distinction between a
+> writer's trimming convention and a save-format invariant is what this investigation needed to establish. The tombstone
+> conclusion is more conditional — death rate alone does not measure eviction rate, and the shape-only pathway may fill the
+> ring sooner. And the `n` recommendation contradicts itself: a shared scalar cannot hold different values per lineage.
+>
+> **1. Tombstone capacity: measure both eviction pathways.** The 64-entry shape archive, shape-only eviction before chain
+> eviction, and `why = 2` tombstones can produce insertions before the 256-chain archive begins evicting. Investigate when a
+> shape entry is created and evicted; whether every shape-only eviction creates a tombstone; whether one lineage can produce
+> a second tombstone later; whether duplicates are permitted and how classification selects among them; the counts of shape
+> insertions, shape-only evictions, chain insertions and chain evictions in representative worlds; the age at which the ring
+> actually overflows; and whether 64, 128 or 256 is proportionate once both pathways are counted. Do not infer shape
+> eviction rate from death rate unless the code or a replay establishes the relationship. Clarify whether `seq` is an
+> event id, a lineage id or a counter; whether two tombstones for one lineage can coexist; what makes the active entries
+> unambiguous across `Uint16` wrap; and confirm positional ordering.
+>
+> **2. Resolve the shared `n` versus per-lineage history contradiction.** The schema has one `n` and every column exactly
+> `n` long, yet the report says lineages may have different `n`. Confirm whether `n` is the global ring row count; define how
+> a lineage born after the ring began is represented for earlier rows; identify how a row with no shape is represented if
+> columns stay `n` long; determine whether membership in the `hist` row's `a`/`pl`/`f` map is authoritative for existence;
+> distinguish not-yet-existing, existed-without-shape, and recorded-empty; confirm suffix alignment through wrap and
+> migration; and specify tests for late births and two lineages born at different times. Do not describe per-lineage `n`
+> unless the schema stores one.
+>
+> **3. Complete the `unknown` classifier for `nameLost`.** Specify what puts an id in `nameLost`, whether membership proves
+> the lineage existed at a recorded year, whether such an id gets the known-record rendering, what happens when it ages out
+> and `namesDropped` rises, how the collections combine when an id appears in more than one, and whether first-match
+> precedence holds in every combination. Produce a complete classification table covering: `histNames` only; `nameLost`
+> only; `tomb` only; `histNames` plus a dropped tombstone; `nameLost` plus a tombstone; absent with zero counters; absent
+> with positive counters. Recommend the smallest sufficient state model and exact sentence for each, and extend tests so
+> each asserts both state and rendering.
+>
+> **4. Establish the 41-row compatibility rule.** Accepting 41 is necessary if the fixture is valid, but 41 is an observed
+> maximum, not a proven one. Investigate the fixture's provenance, whether any other save exceeds 41 rows, whether a prior
+> writer used a different cap, whether 41 is a known legacy boundary, and whether a hard limit is safe or a bounded
+> compatibility policy is needed. Do not silently trim. Recommend an explicit policy that preserves known valid data
+> without accepting unbounded malformed input.
+>
+> **5. Deliverable.** A dated follow-up reporting the measured or explained-unmeasurable eviction rates, the corrected
+> horizon and capacity, the exact global-`n` and per-lineage column invariant, the complete `nameLost` classification and
+> wording, the evidence and policy for the 41-row fixture, revised acceptance tests, remaining uncertainties and the
+> conditions that would change each recommendation.
+>
+> **Decision boundary.** Investigation, measurements and written recommendations only. Do not implement `n`, change
+> tombstone capacity or sequence handling, change classification or rendering, change `SAVE_VERSION`, or alter simulation,
+> RNG, identity, save or lens behaviour. Do not rewrite the live specification as though anything were approved. Preserve
+> all existing AUD and DEV entries.
 
 ## AUD-029 — resolve the remaining design decisions (relayed)
 

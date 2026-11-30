@@ -3,6 +3,74 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-030 — the shape pathway halves the horizon, and `n` is global
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Answers:** `AUD-030` §1–§4
+- **Status:** **Open** — investigation only; `SAVE_VERSION` still 2; nothing implemented
+- **Deliverable:** `UI-001-P2-DESIGN-RESOLUTION-2.md` (§1–§5)
+
+### The relay, recorded
+
+| Hash | Value |
+| --- | --- |
+| bytes | `a0f94daae2e3abcbf47d705ce34bccc2a4dff8ab7f9740a1f4aa82de9176bf7d` |
+| norm (markers stripped, whitespace collapsed) | `be1aa9cb10cca6d32a882c04dc448270d69e67e376cc58e2d3365d31fdd4a446` |
+
+### §1 — my 7,100-year figure was wrong, and the audit was right about why
+
+Shapes evict before chains, at a cap of 64, and every shape eviction stamps a `why = 2` tombstone. So the ring starts filling
+after **64** deaths, not 256, and one entry is added per death after that. The corrected closed form, with one tombstone per
+id, is `max(0, D − 64)` entries after `D` deaths, overflowing at **D = 320**: about **4,300 years** in `realms` and 2,300 in
+`frozen`, against the 7,100 I reported.
+
+The eviction counts themselves **cannot be measured**: the archive does not exist, so nothing evicts. What is measured is the
+death stream (0.0082–0.1393 a year across the ten fixtures), and everything else is closed-form from the specified policy.
+That distinction is stated in the deliverable rather than blurred.
+
+**256 still stands**, now on the corrected number: 128 would overflow at `D = 192` (~2,600 years in `realms`, 1,380 in
+`frozen`), inside a long session, for 896 B saved. The earlier conclusion survived; its arithmetic did not.
+
+**`seq`** is an eviction-event counter, and the active entries are unambiguous only because **one id holds at most one
+tombstone** — a rule the proposal lacked, and which the deliverable now recommends. Ordering is positional; comparing `seq`
+across its `Uint16` wrap would invert oldest and newest.
+
+### §2 — `n` is global; late births are a sentinel, not a shorter column
+
+`DEV-029` §1.5 was wrong to say lineages may have different `n`. `n` is the ring's row count, one field on `histShape`, and
+every column is exactly `n` long. A lineage born later carries `NO_SHAPE` (all ones) in `cells` for the earlier rows, with
+the other nine fields zero; `cells = 0` stays a **valid** reading meaning "recorded empty". Existence is settled by
+membership in `hist[i].pl`/`f`/`a`, which `recordYear` writes for every living lineage (`sim.js:1713–1719`).
+
+That gap exposed a defect of its own: `cells` is `u16` (max 65,535) while `saves.js:187` accepts maps up to 1024 × 512 =
+**524,288** tiles. Every fixture is 10,368 and fits, but a legal large world would saturate `cells` silently. Reported for a
+decision; not resolved here.
+
+### §3 — `nameLost` is evidence of existence, and I had omitted it
+
+An id reaches `nameLost` only because a record tried to name it, so membership proves the lineage existed at a record. It now
+takes the **known-record** rendering (row 5 of the table), not the existence-unknown one. The full seven-row table covers
+every combination the audit listed, including `histNames` + dropped tombstone, `nameLost` + tombstone, and the aged-out case
+that moves an id to `namesDropped` and therefore to the weaker sentence.
+
+### §4 — 41 rows is an observed maximum with no provenance
+
+`git log --follow` on the fixture returns one commit, the baseline zip of build 107; the tree holds no earlier history, so the
+writing build cannot be identified. No other save in the repository exceeds 40. Recommendation: accept `hist.length ≤ 41`,
+refuse above with the length named, **never trim** — a compatibility constant, not a format invariant, revisable when a
+larger real save appears.
+
+### Tests added
+
+`t_hist_evict_shape_first`, `t_hist_tomb_one_per_id`, `t_hist_tomb_positional`, `t_hist_born_late` (and `_near_wrap`,
+`_two_births`), `t_hist_empty_vs_absent`, `t_hist_map_too_big`, `t_hist_voice_matrix`, `t_hist_namelost_voice` (and `_aged`),
+`t_hist_41_rows`, `t_hist_42_rows`.
+
+### Boundary
+
+The live specification is unchanged: `n: <proposed>`, the 256 cap still a proposal, the earlier `unknown` wording intact. No
+implementation, no version bump, no simulation, RNG, identity, save or lens change.
 ## DEV-029 — three recommendations, and two of my own rules amended by measurement
 
 - **Date:** 2026-11-29
