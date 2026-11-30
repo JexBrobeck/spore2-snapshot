@@ -100,7 +100,16 @@
     const ft = planet.markLine && window.Insight && Insight.fate ? Insight.fate(planet, planet.markLine.id) : null;
     const fateRow = ft ? `<p class="note" id="linfate" style="margin-bottom:10px"><b>What became of it:</b> ${Saves.esc(ft.sentence)}</p>`
       : '<p class="note" id="linfate" style="margin-bottom:10px"><b>What became of a line:</b> mark one to follow it here. A line can be living, have its death record held, have that record discarded, be unknown because tombstone evidence was lost, or have no record kept at all — and no record is not proof that it never existed.</p>';
-    $('lin').innerHTML = fateRow + markRow + `<p class="note" style="margin-bottom:10px">${head}</p>` + partsRow + rows + fung + anim + (ev ? `<div class="lin-ev">Recent: ${Saves.esc(ev)}</div>` : '');
+    /* UI-003: the world's losses, from the death archive. Retained records only — a discarded record keeps no name, so it
+     * can be counted but never listed — and the count explains no individual line. */
+    const LOST_N = 8;
+    const ll = window.Insight && Insight.lostLines ? Insight.lostLines(planet, LOST_N) : null;
+    const lostRow = r => `<div class="lin-row"><span></span><span><b>${Saves.esc(r.name)}</b> <em>${Saves.esc(r.kind)}</em></span><span class="sh"></span><span class="dt">died in year ${r.died}${r.parentName ? ' — child of ' + Saves.esc(r.parentName) : ''}${r.years !== null ? ' — lived ' + r.years + ' years' : ''}</span></div>`;
+    const lostBlock = !ll ? '' : '<h2 style="margin:16px 0 8px">Recently lost lines</h2>' + (ll.rows.length
+      ? ll.rows.map(lostRow).join('') + (ll.held > ll.rows.length ? `<p class="note">Showing the ${ll.rows.length} most recent of ${ll.held} death records the archive still holds.</p>` : '')
+        + (ll.lost ? `<p class="note">${ll.lost.toLocaleString()} earlier death record${ll.lost === 1 ? ' is' : 's are'} no longer held: ${ll.lost === 1 ? 'its name was' : 'their names were'} discarded when the archive filled. The count does not say which lines they were.</p>` : '')
+      : `<p class="note">${planet.deadLines ? 'No line has died yet. When one does, its record is kept here.' : 'No death has been recorded in this world.'}</p>`);
+    $('lin').innerHTML = fateRow + markRow + lostBlock + `<p class="note" style="margin-bottom:10px">${head}</p>` + partsRow + rows + fung + anim + (ev ? `<div class="lin-ev">Recent: ${Saves.esc(ev)}</div>` : '');
     drawPortraits($('lin'));
   }
   $('lin').addEventListener('click', ev => { if (!ev.target.closest('[data-unmark]')) return; delete planet.markLine; lineageList(true); });

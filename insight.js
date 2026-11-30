@@ -7,6 +7,7 @@
  *   kin(P, sp)       a people's ancestors and descendants, and its relations (trade, war, shared realm, nearness of speech)
  *   lineage(P, id)   a marked lineage: every living line descended from it, how much of life it is, and its largest members
  *   fate(P, id)      what became of one lineage, from the living lists and the death archive (alive, held, lost, unknown, unrecorded)
+ *   lostLines(P, n)  the most recent death records the archive still holds, newest first: the world's losses as a list
  *   badges(P, st)    the troubles a town is in now: hunger, sickness, siege, sack, a wounded wonder
  *   sample(P) / series(P)   a record of the world through time (people, towns, realms, skills, wonders) and the story around any year, for the history scrubber
  * Engine-agnostic, no DOM. `sample` is called once a model year from society.js and keeps one sample in every few years.
@@ -123,6 +124,25 @@
       chain: chain ? Object.assign({}, chain) : null,   // a copy: a caller cannot change the archive through the result
       tomb, dropped: (A && A.dropped) || 0, tombDropped, sentence };
   }
+  /** The most recent death records the archive still holds, newest first — the world's losses, not one line's fate.
+   *  Retained records only: a discarded record keeps no name anywhere, so it can be counted but never listed. A living
+   *  lineage is skipped whatever the archive says, and every row is a copy, so a caller cannot write into the chain. */
+  function lostLines(P, n) {
+    const A = P.deadLines || null, cap = n === undefined ? 8 : Math.max(0, n | 0);
+    const live = new Set();
+    for (const key of ['animals', 'fungi', 'species']) for (const x of P[key] || []) live.add(x.id);
+    const chain = A && A.chain ? A.chain : [], rows = [];
+    for (let i = chain.length - 1; i >= 0 && rows.length < cap; i--) {
+      const e = chain[i];
+      if (!e || live.has(e.id)) continue;
+      const born = e.born || 0, died = e.died;
+      rows.push({ id: e.id, kind: e.kind || '', name: e.name || '', born, died, parentName: e.parentName || '',
+        years: born > 0 && died >= born ? died - born : null });
+    }
+    const T = A && A.tomb ? A.tomb : null;
+    return { rows, held: chain.length, lost: (T ? (T.len || 0) : 0) + ((A && A.tombDropped) || 0),
+      total: (A && A.deathsTotal) || 0 };
+  }
   /** The troubles a town is in now. */
   function badges(P, st) {
     const b = [];
@@ -152,7 +172,7 @@
     const sp = span || 15, all = why(P, 400);
     return all.filter(i => (geo ? Math.abs((i.geo || 0) - geo) < 1000 * sp : Math.abs(i.year - year) <= sp && !i.geo)).slice(0, 8);
   }
-  const api = { OFF, TIERS, tech, spread, why, kin, lineage, fate, badges, sample, series, around };
+  const api = { OFF, TIERS, tech, spread, why, kin, lineage, fate, lostLines, badges, sample, series, around };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Insight = api;
 })(typeof window !== 'undefined' ? window : globalThis);
