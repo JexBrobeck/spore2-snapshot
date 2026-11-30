@@ -87,6 +87,14 @@ const animal = (id, cover, limbs) => ({
   const s2 = S.surfaceStructureKey(P, K, 'high'), e2 = S.surfaceEcologyKey(P, K);
   check('Changing relief leaves the geometry key unchanged', s1 === s2, 'same key', s1 === s2 ? 'same' : 'changed');
   check('Changing relief changes the ecology key', e1 !== e2, 'different key', e1 === e2 ? 'same' : 'different');
+  P.elev[K - 1] += 400;
+  const e3 = S.surfaceEcologyKey(P, K);
+  check('A neighbouring relief change changes the ecology key', e2 !== e3, 'different key', e2 === e3 ? 'same' : 'different');
+  P.elev[K + 20 * W] += 400;
+  const e4 = S.surfaceEcologyKey(P, K);
+  check('Relief outside the sampled window does not change the ecology key', e3 === e4, 'same key', e3 === e4 ? 'same' : 'different');
+  const win = S.terrainWindow(P, K, 9), signature = win.n + ',' + S.reliefWindow(P, K).join(',');
+  check('The terrain window and ecology key use the same relief signature', S.reliefKey(win) === signature, 'same samples', S.reliefKey(win) === signature ? 'same' : 'different');
   P.species[0].L.stem = 1;
   check('A changed body plan does change the geometry key', s2 !== S.surfaceStructureKey(P, K, 'high'), 'different key', 'changed');
   P.species[0].cover[K] = 0.01;
@@ -162,6 +170,7 @@ const animal = (id, cover, limbs) => ({
     check(`The ${tier} aggregate is below the cap`, b.total[0] <= 150000, '<= 150000', b.total);
     num('surface_' + tier + '_tris', sum.tris); num('surface_' + tier + '_calls', sum.calls);
   }
+  check('Animal batching declares the thirteen shared part categories', S.budget('high').animals[1] === 13, '13 animal calls', S.budget('high').animals[1]);
   const h = S.tierProfile('high'), l = S.tierProfile('low');
   check('The low tier never renders more organisms than the high tier', l.plants <= h.plants && l.fungi <= h.fungi, 'non-increasing', l.plants + '/' + l.fungi);
   check('Every tier keeps every animal of the tile', h.animals === l.animals && h.animals >= 128, '>= 128 on both', h.animals + '/' + l.animals);

@@ -80,7 +80,7 @@ export function buildDescriptor(desc, detail) {
 export function plantGeometry(desc, detail) { return buildDescriptor(desc, detail); }
 export function fungusGeometry(desc, detail) { return buildDescriptor(desc, detail); }
 
-/** Shared animal part geometries. Every animal of every species uses these eight meshes. */
+/** Shared animal part geometries. Every animal of every species uses only the categories its body plan needs. */
 export const ANIMAL_PARTS = ['body', 'belly', 'head', 'eye', 'leg', 'tail', 'fin', 'wing', 'beak', 'trunk', 'arm', 'foot', 'tooth'];
 const FIXED = { eye: [0.07, 0.06, 0.05], beak: [0.84, 0.66, 0.28], tooth: [0.95, 0.94, 0.9], foot: [0.12, 0.1, 0.08] };
 /** The shared part geometries, each carrying the colour the per-instance tint multiplies. */

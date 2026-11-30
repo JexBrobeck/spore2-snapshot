@@ -145,11 +145,24 @@
     const s = presentSpecies(P, k);
     return JSON.stringify([k | 0, tier, P.biome[k], s.plants.map(formOf), s.fungi.map(formOf), s.animals.map(formOf)]);
   }
-  /** Appearance that may change without a species-set change: relief, cover, biome, productivity. */
+  /** Quantised relief for the whole sampled window; the terrain mesh uses every one of these samples. */
+  function reliefWindow(P, k) {
+    const q = v => Math.round((v || 0) * 1000) / 1000;
+    const n = WINDOW_CELLS + 1, ki = k % P.W, kj = (k / P.W) | 0, half = (n - 1) / 2, out = [];
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) out.push(q(heightAtCell(P, ki + c - half, kj + r - half)));
+    return out;
+  }
+  /** The same signature from an already-built window, so the scene can tell whether its terrain must be rebuilt. */
+  function reliefKey(win) {
+    const q = v => Math.round((v || 0) * 1000) / 1000, out = [win.n];
+    for (let i = 0; i < win.metres.length; i++) out.push(q(win.metres[i]));
+    return out.join(',');
+  }
+  /** Appearance that may change without a species-set change: relief (all neighbouring samples), cover, biome, productivity. */
   function surfaceEcologyKey(P, k) {
     const q = v => Math.round((v || 0) * 1000) / 1000;
     const s = presentSpecies(P, k);
-    return JSON.stringify([q(P.elev[k]), P.biome[k], q(P.plantTot ? P.plantTot[k] : 0), q(P.Tmean ? P.Tmean[k] : 0),
+    return JSON.stringify([reliefWindow(P, k), P.biome[k], q(P.plantTot ? P.plantTot[k] : 0), q(P.Tmean ? P.Tmean[k] : 0),
       s.plants.map(sp => q(sp.cover[k])), s.fungi.map(sp => q(sp.cover[k]))]);
   }
 
@@ -370,13 +383,13 @@
   };
   function tierProfile(tier) { return TIERS[tier] || TIERS.high; }
 
-  /* Per-category ceilings. Calls: 1 terrain + 1 water + <=5 plant species + <=3 fungus species + 8 animal part
-   * meshes + 2 effects = 20 on the high tier, well inside the aggregate. Triangles are the sum of the categories,
+  /* Per-category ceilings. Calls: 1 terrain + 1 water + <=5 plant species + <=3 fungus species + 13 animal part
+   * categories + 2 effects = 26 on the high tier, inside the aggregate. A body plan uses only a subset. Triangles are the sum of the categories,
    * which the totals leave headroom over. tests/t_vis3d_surface.js checks that the arithmetic holds. */
   const BUDGETS = {
-    high: { terrain: [10000, 1], water: [1000, 1], vegetation: [52000, 6], fungi: [12000, 3], animals: [55000, 8], effects: [2000, 2], total: [135000, 48] },
-    mid: { terrain: [6000, 1], water: [800, 1], vegetation: [36000, 5], fungi: [9000, 3], animals: [55000, 8], effects: [1500, 2], total: [110000, 40] },
-    low: { terrain: [3000, 1], water: [600, 1], vegetation: [22000, 4], fungi: [6000, 3], animals: [55000, 8], effects: [1000, 1], total: [88000, 40] }
+    high: { terrain: [10000, 1], water: [1000, 1], vegetation: [52000, 6], fungi: [12000, 3], animals: [55000, 13], effects: [2000, 2], total: [135000, 48] },
+    mid: { terrain: [6000, 1], water: [800, 1], vegetation: [36000, 5], fungi: [9000, 3], animals: [55000, 13], effects: [1500, 2], total: [110000, 40] },
+    low: { terrain: [3000, 1], water: [600, 1], vegetation: [22000, 4], fungi: [6000, 3], animals: [55000, 13], effects: [1000, 1], total: [88000, 40] }
   };
   function budget(tier) { return BUDGETS[tier] || BUDGETS.high; }
   function budgetSums(tier) {
@@ -399,7 +412,7 @@
     SIZE, WINDOW_CELLS, TERRAIN_H, PATCH_W, PATCH_H, CROP, FLAT_R, GROUND,
     clamp, lerp, smooth, mix, rgb, hash, hash2, wrapDelta,
     biomeProfile,
-    elevAt, heightAtCell, worldY, terrainWindow, heightAtWorld, gridAt,
+    elevAt, heightAtCell, worldY, terrainWindow, heightAtWorld, gridAt, reliefWindow, reliefKey,
     patchToWorld, patchVisible,
     presentSpecies, surfaceStructureKey, surfaceEcologyKey,
     placeVegetation, placeFungi,

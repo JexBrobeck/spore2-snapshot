@@ -486,9 +486,9 @@ The pixel cap is enforced: when it binds, the 3D buffer is ≈900,000 px on both
 | Water | ≤1k tris, 1 call | ≤600 tris, 1 call | One plane |
 | Vegetation | ≤52k tris, ≤6 calls | ≤22k tris, ≤4 calls | 260 × ≤184 tris, one merged mesh per species |
 | Fungi | ≤12k tris, ≤3 calls | ≤6k tris, ≤3 calls | 60 × ≤196 tris, one mesh per species |
-| Animals | ≤55k tris, ≤8 calls | ≤55k tris, ≤8 calls | ≤160 agents, 8 part meshes total, not per species |
+| Animals | ≤55k tris, ≤13 calls | ≤55k tris, ≤13 calls | ≤160 agents, 13 shared part categories; each body plan uses a subset |
 | Effects | ≤2k tris, ≤2 calls | ≤1k tris, ≤1 call | Sky, water tint; no particles in M1 |
-| **Total** | **≤135k tris, ≤48 calls** | **≤88k tris, ≤40 calls** | Category sums 132k/21 and 87.6k/18 |
+| **Total** | **≤135k tris, ≤48 calls** | **≤88k tris, ≤40 calls** | Category sums 132k/26 and 87.6k/23 |
 
 **Measurement method (safeguard C):**
 
@@ -506,7 +506,7 @@ The pixel cap is enforced: when it binds, the 3D buffer is ≈900,000 px on both
 - Page test logs the same numbers so regressions are visible.
 - First real numbers come from the independent desktop run; mobile numbers stay outstanding until suitable hardware
   is available. If a device cannot hold 30 fps at 88k tris, the order of reduction is vegetation density → effects →
-  terrain segments, **never animal count or body-plan identity**. The eight animal part meshes keep draw calls fixed
+  terrain segments, **never animal count or body-plan identity**. The thirteen shared animal part categories keep animal draw calls bounded (at most 13; each body plan uses a subset)
   as the population grows; the budget test checks that the categories still fit the aggregate.
 
 **Quality scaling** is the tier table in §4.4. The scene never drops below the identity minimums (3 plant
@@ -596,7 +596,7 @@ earlier numbers remain as the design intent; where they differ, this section and
 
 | Correction | Resolution | Evidence |
 |---|---|---|
-| **A. Budget arithmetic** | Category ceilings now sum to **132k tris / 21 calls** (high) and **87.6k / 18** (low), inside aggregates of 135k/48 and 88k/40. Animals use **eight shared part meshes**, so calls do not grow with population or species; plants/fungi are one merged mesh per lineage. | `tests/t_vis3d_surface.js` §7; `budgetSums()` |
+| **A. Budget arithmetic** | Category ceilings now sum to **132k tris / 26 calls** (high) and **87.6k / 23** (low), inside aggregates of 135k/48 and 88k/40. Animals use **thirteen shared part categories**, so calls do not grow with population or species; a body plan renders only its subset, and plants/fungi are one merged mesh per lineage. | `tests/t_vis3d_surface.js` §7; `tests/t_vis3d_surface_render.js`; `budgetSums()` |
 | **B. Camera acceptance** | A 1.15 s eased descent is implemented (60 → 15.5 scene units, 1.28 → 0.34 pitch); climb-out hands control back through the existing `climbOut()` and restores the 2D map. No direct-cut fallback is taken. | `vis3d-surface.js` `enter/updateCamera`; `tests/v_3d_surface.js` |
 | **C. Ecological authenticity** | Placement draws only from lineages with recorded cover on the tile; no lineage means no organisms, one lineage means one. The page test chooses the richest real tile; C1 is a labelled model sheet. | `placeVegetation`, `placeFungi`; tests §4 |
 | **D. Dynamic environmental fidelity** | Geometry is keyed by form/tile/tier; ecology is keyed separately by relief, biome, cover, productivity and temperature. Ecology changes update terrain and re-place instances without rebuilding geometry. | `surfaceStructureKey`, `surfaceEcologyKey`; tests §3 |

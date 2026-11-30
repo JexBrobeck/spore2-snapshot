@@ -10,8 +10,11 @@ environment (Playwright host libraries absent, no root), so no browser result is
 node tests/run.js --full --only t_loadorder,t_saves_model,t_determinism,t_shape,t_extinct_cause,t_vis3d,t_vis3d_surface
 ```
 
-7/7 tests, **204 checks, 0 failed** (2026-11-30). `t_vis3d_surface` is 50 checks: biome profiles, terrain sampling,
-structure/ecology keys, authentic placement, wrap/phase fidelity, silhouettes, budgets.
+7/7 tests, **204 checks, 0 failed** (2026-11-30), before the audit corrections. After the corrections: 5/5 tests,
+**120 checks, 0 failed**, including `t_vis3d_surface` (54 checks) and `t_vis3d_surface_render` (10 checks, which runs
+the Three.js animal-scene path in Node). The latter covers the two P1 audit findings: part-matrix argument wiring and
+the per-frame rendered count. The ecology key now covers all 81 relief samples in the 9×9 window; animal batching is
+13 shared part categories, with category sums of 132k/26 high and 87.6k/23 low.
 
 Syntax: `node --check` on the classic scripts; `node --input-type=module --check` on the ES modules; `git diff --check`.
 

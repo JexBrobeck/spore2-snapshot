@@ -209,13 +209,14 @@ export function createSurface(opts) {
 
   function updateAnimals(snapDt) {
     const patch = snap && snap.patch;
-    if (!patch) { renderedAnimals = 0; lastPatch = null; return; }
+    renderedAnimals = 0;
+    if (!patch) { lastPatch = null; return; }
     const alive = patch.agents.filter(a => a.alive);
     makeAnimals(alive.length);
     for (const t of ANIMAL_PARTS) animals.meshes[t].count = 0;
     if (patch !== lastPatch) { lastPatch = patch; states.clear(); }
     const counts = {};
-    const group = new THREE.Matrix4(), part = new THREE.Matrix4(), c = new THREE.Color();
+    const group = new THREE.Matrix4(), c = new THREE.Color();
     for (const a of alive) {
       let st = states.get(a.id); if (!st) states.set(a.id, st = S.agentState());
       const pose = S.agentPose(st, a, snapDt, win);
@@ -231,7 +232,7 @@ export function createSurface(opts) {
       for (const p of d.parts) {
         const m = animals.meshes[p.shape]; if (!m) continue;
         const i = counts[p.shape] || 0; if (i >= m.instanceMatrix.count) continue;
-        outM.multiplyMatrices(group, poseMatrix(bob, gait, moving));
+        outM.multiplyMatrices(group, poseMatrix(p, bob, gait, moving));
         m.setMatrixAt(i, outM);
         const fixed = p.shape === 'eye' || p.shape === 'beak' || p.shape === 'foot' || p.shape === 'tooth';
         m.setColorAt(i, fixed ? c.setRGB(1, 1, 1) : c.setRGB(base[0] / 255 * tint, base[1] / 255 * tint, base[2] / 255 * tint));
@@ -255,7 +256,7 @@ export function createSurface(opts) {
     makeTerrain(); makeWater(); makeInstances(); makeAnimals();
     structural = S.surfaceStructureKey(P, k, tier);
     ecology = S.surfaceEcologyKey(P, k);
-    terrainKey = (P.elev[k] | 0) + ':' + P.biome[k];
+    terrainKey = S.reliefKey(win);
     target.set(0, win.centre + 0.9, 0);
   }
 
@@ -263,8 +264,8 @@ export function createSurface(opts) {
     const now = S.surfaceEcologyKey(sn.planet, sn.focus);
     if (now === ecology) return;
     ecology = now; P = sn.planet; k = sn.focus;
-    const tk = (P.elev[k] | 0) + ':' + P.biome[k];
-    if (tk !== terrainKey) { terrainKey = tk; win = S.terrainWindow(P, k, prof.grid); updateTerrain(false); target.set(0, win.centre + 0.9, 0); }
+    const next = S.terrainWindow(P, k, prof.grid), rk = S.reliefKey(next);
+    if (rk !== terrainKey) { terrainKey = rk; win = next; updateTerrain(false); target.set(0, win.centre + 0.9, 0); }
     makeInstances();
   }
 
