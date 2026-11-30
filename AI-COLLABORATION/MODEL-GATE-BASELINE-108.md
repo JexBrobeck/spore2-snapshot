@@ -67,9 +67,9 @@ All three fail the same check with the same numbers:
 
 Expected `ecec09ef88056d09`, measured **`1738def7c7ddf5d5`**.
 
-**Cause, demonstrated rather than assumed.** `tests/cal/fate_hash_cause.js` (untracked diagnostic) grows the mature fixture
+**Cause, demonstrated rather than assumed.** `tests/cal/fate_hash_cause.js` grows the mature fixture
 10 years with every leap switch off, then hashes the same state twice — once as it is, once with `planet.deadLines`
-deleted:
+deleted (exact command and output under [Reproducer, kept with the evidence](#reproducer-kept-with-the-evidence)):
 
 | State hashed | Hash |
 | --- | --- |
@@ -85,6 +85,41 @@ reference bit for bit.
 **No expectation was edited.** Whether to re-cut the three constants — the comments in those files already record earlier
 re-cuts with dates and reasons — or to exclude the archive from that particular reference hash is the director's decision.
 
+## Reproducer, kept with the evidence
+
+The audit of `b11e7f9` noted that this experiment was untracked at the time: the result was in the record, the script that
+produced it was not. It is now committed with `tests/cal/README-fate-hash.md`, on the same footing as `select.js`, and it
+exits non-zero if the cause does not hold instead of only printing a boolean.
+
+Command, from the game directory, at `b11e7f9` (2026-11-30):
+
+```
+NODE_PATH=… node tests/cal/fate_hash_cause.js
+```
+
+Output:
+
+```
+archive present: true {
+  chain: 2,
+  shape: 2,
+  deathsTotal: 2,
+  dropped: 0,
+  tombDropped: 0,
+  tombLen: 0
+}
+with archive   : 1738def7c7ddf5d5
+without archive: ecec09ef88056d09
+reference      : ecec09ef88056d09
+archive alone explains it: true
+CAUSE CONFIRMED: the death archive is the only difference between the measured and stored reference worlds.
+```
+
+Exit code 0. The script restores `planet.deadLines` before the process ends, so the world it opened is left as it was
+found. This is present-day evidence at `b11e7f9`, not a reconstruction of the build at which the constants were cut.
+The machine record `tests/results/baseline-108-38da612.json` still describes the script as untracked, which was true of
+that run; that dated record is not rewritten, and this document is where the later state is stated.
+
 ## Environment limits, stated plainly
 
 - Every command here has a hard five-minute limit. `ref_planets` in full tier did not finish in either attempt (290 s and
@@ -97,7 +132,9 @@ re-cuts with dates and reasons — or to exclude the archive from that particula
 
 ## What remains outstanding
 
-1. The three reference-hash constants: a decision, then a re-run of `t_herds`, `t_knowhow`, `t_towns`.
+1. The three reference-hash constants: a decision, then a re-run of `t_herds`, `t_knowhow`, `t_towns`. The audit of
+   `b11e7f9` recommends the re-cut and asks that it stay a director-approved change; **no re-cut has been made**, and the
+   three suites still fail as recorded above.
 2. Full-tier runs of `ref_planets`, `knockouts`, `t_slices` on a host without the five-minute cap.
 3. The page gate — still not run; the UI-002 screenshots at `f2311ae` are rendering evidence, not a gate.
 4. `t_ledger` 161 s here against 57 s in the build-60 record; now measured twice in this environment (110 s and 161 s at
