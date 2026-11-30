@@ -1,0 +1,92 @@
+# VISUAL-002 M1 — evidence collection instructions
+
+**Candidate:** the commit that adds the surface (`vis3d-surface-*.js`); the delivery report records its exact SHA.
+**Status:** implementation candidate. Not accepted. The developer-side page gate could not launch in the Freebuff
+environment (Playwright host libraries absent, no root), so no browser result is claimed here.
+
+## 1. Developer-side results already obtained
+
+```
+node tests/run.js --full --only t_loadorder,t_saves_model,t_determinism,t_shape,t_extinct_cause,t_vis3d,t_vis3d_surface
+```
+
+7/7 tests, **204 checks, 0 failed** (2026-11-30). `t_vis3d_surface` is 50 checks: biome profiles, terrain sampling,
+structure/ecology keys, authentic placement, wrap/phase fidelity, silhouettes, budgets.
+
+Syntax: `node --check` on the classic scripts; `node --input-type=module --check` on the ES modules; `git diff --check`.
+
+## 2. Independent desktop run (Codex)
+
+From a clean clone at the candidate SHA:
+
+```
+npm ci                     # only if node_modules is absent; never change the lockfile
+node tests/run.js --full   # full model regression
+CHROME_ARGS="--no-sandbox --disable-dev-shm-usage" node tests/serve.js tests/v_3d_surface.js
+CHROME_ARGS="--no-sandbox --disable-dev-shm-usage" W=1400 H=850 node tests/serve.js tests/v_3d_surface.js
+```
+
+A pass requires the runner's final `N passed, 0 failed` line and `page errors: none`. A launch failure is **not run**,
+not a pass. Record browser version, OS, GPU and the exact command.
+
+## 3. Reaching the surface (desktop and phone)
+
+1. Open the game and press **3D** (right-hand controls).
+2. In the globe view, double-click/tap a land tile, or zoom in with the wheel/＋ until the view hands over.
+3. The eased descent runs for about 1.15 s into the living tile.
+4. Drag to orbit, wheel/＋ to move closer, wheel/－ at the closest point to climb back out (the 2D map returns).
+5. Press **3D** off at any point to restore the 2D close-up. That is the fallback path and must be checked.
+
+## 4. Screenshot matrix
+
+Save under `tests/results/visual-002-m1/` with these names. Use the richest real tile the world offers; never add
+organisms to satisfy a shot. If the tile has fewer body plans, record what is there and say so.
+
+| File | Size | Content |
+|---|---|---|
+| `D1-globe.png` | 1400×850 | globe before descent |
+| `D2-descent.png` | 1400×850 | mid-descent, terrain growing |
+| `D3-tile.png` | 1400×850 | standing tile: relief, coast/water, plants, fungi |
+| `D4-organisms.png` | 1400×850 | close plant/fungus: silhouettes, cap/gills |
+| `D5-animals.png` | 1400×850 | close animals: body plans, ground contact |
+| `D6-biome.png` | 1400×850 | a second biome (desert/ice) from the same pipeline |
+| `D7-night.png` | 1400×850 | the same tile at night |
+| `D8-climbout.png` | 1400×850 | 2D map restored, no surface geometry left |
+| `M1-tile.png` | 400×850 | standing tile at phone width |
+| `M2-organisms.png` | 400×850 | organisms at phone width |
+| `M3-descent.png` | 400×850 | mid-descent at phone width |
+| `C1-contact-sheet.png` | 1200×1200 | `surface-sheet.html` — labelled grammar sheet (not gameplay) |
+
+`C1` is captured from `surface-sheet.html` (serve the repository root; `?tier=low` for the low tier). It is a model
+sheet, explicitly not a world, and is the only place every archetype must appear.
+
+**Per-shot criteria:** three readable height bands; continuous coastline and flat water; mat/shrub/tree distinct by
+outline at 400 px; fungus cap+stalk distinct from plants (gills on broad caps); limbless/finned/four-legged/winged
+distinct; everything contacts the ground, one light direction, fog/depth, no floating parts, no near-field sprites;
+on mobile the HUD does not cover the subject. D5 must include the fidelity row dump from
+`window.__vis3d.surfaceDebug()` showing positions/headings equal to the patch agents.
+
+## 5. Performance and resources
+
+With the surface open, in the console:
+
+```js
+await window.__vis3d.bench(10)          // { frames, median, p95, p99, max, over2x }
+window.__vis3d.surfaceInfo()            // { calls, triangles, plants, fungi, animals }
+window.__vis3d.info()                   // renderer.info + the surface counts
+performance.memory && performance.memory.usedJSHeapSize
+```
+
+Record the numbers with D1, D3 and D5. Then run 20 enter/exit cycles (open a tile, climb out) and record
+`info().geometries`, `info().textures` and heap after each; acceptance is a return to baseline ±5 geometries and
+under 10 MB heap growth, with no monotonic accumulation.
+
+Desktop target: p99 ≤ 33 ms at 60 Hz and no frame over 100 ms during the descent. Mobile numbers stay outstanding
+until suitable hardware is available; do not infer them from desktop.
+
+## 6. What must not be claimed
+
+- A passed model suite is not visual acceptance.
+- A screenshot without `EVIDENCE.md` (device, SHA, command, counts) is not acceptance evidence.
+- The surface starts only after the user asks for 3D; the 2D close-up remains the fallback.
+- No simulation, save, clock or RNG change is part of M1. If any of those move, the candidate is defective.

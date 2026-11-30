@@ -210,18 +210,19 @@ a readable middle, a receding ridge) so the tile reads as a physical place rathe
 - Plants and fungi are placed per cell-species `cover[]`, with density from cover and `plantTot`; each instance is a
   species record plus a seeded transform.
 - Animals come only from `CloseUp.Patch` for the focus tile. No ambient invented population.
-- Both are rebuilt by the structural key, so walking to another tile is a rebuild, not a new scene type.
+- **Two keys, two jobs (safeguard D).** `surfaceStructureKey` carries the tile, tier and the *forms* of the lineages present (trait levels, leaf type, fungus mode), so geometry rebuilds only when a body plan changes. `surfaceEcologyKey` carries relief, biome, cover, productivity and temperature; a change there refreshes the terrain colours and re-places instances **without** re-building geometry. A changing world never freezes behind a stale structural key.
 
 ### 4.4 Quality tiers
 
 | Tier | Plants | Fungi | Animals | Terrain | Effects |
 |---|---|---|---|---|---|
-| high (desktop) | up to 300 instances, full leaf clusters | up to 80, gills | all patch agents | 64×64 grid | clouds, fog, ripples |
-| mid | 200, fewer clusters | 60 | all | 48×48 | fog, ripples |
-| low (phone) | 120, simplified leaves | 40 | all (behaviour matters) | 32×32 | fog only |
+| high (desktop) | up to 260 instances, full leaf clusters | up to 60, gills | all patch agents | 64×64 grid | clouds, fog, ripples |
+| mid | 180, fewer clusters | 45 | all patch agents | 48×48 | fog, ripples |
+| low (phone) | 110, simplified leaves | 30 | all patch agents | 32×32 | fog only |
 
-Density and detail degrade; **identity never does**: at least three plant silhouettes, two fungal forms and three
-animal body plans remain distinguishable at 400 px wide on the low tier.
+Density and detail degrade; **identity never does**: whatever lineages the tile actually holds stay distinguishable at
+400 px wide on the low tier. A barren tile stays barren, and a tile with one lineage shows one lineage (safeguard C).
+The C1 sheet, not a live tile, is where every archetype is demonstrated.
 
 ### 4.5 Model grammar
 
@@ -258,13 +259,14 @@ ribs); hue by mode (brown/violet/red-spotted). Roots/mat extent follows `roots`;
 
 Every level must change the silhouette; colour alone does not count.
 
-**Silhouette identity is an acceptance gate (safeguard B).** Trait-driven geometry alone does not satisfy it. For
-each lineage, adjacent trait levels must differ in outline, not tint. The C1 contact sheet is judged as art
-direction, and the model test renders orthographic silhouettes at 256 px and requires each adjacent level pair to
-differ by at least 12 % of silhouette pixels (a floor calibrated on the first render, and never a substitute for the
-human judgement). Named archetypes the sheet must show: plant — mat, rosette, shrub, tree; fungus — crust, button,
-broad cap, gilled; animal — limbless, finned, four-legged, winged. A row that reads as "same shape, different
-colour" fails.
+**Silhouette identity is an acceptance gate (safeguard B/E).** Trait-driven geometry alone does not satisfy it. The
+C1 contact sheet is judged as art direction. Quantitative silhouette checks apply to **major body-plan changes**
+(plant mat → herb → shrub → tree; fungus crust → mushroom; animal limbless → finned → quadruped → winged), where the
+model test requires a clear outline difference. Smaller features (eyes, reproductive structures, skin detail) are
+checked by their own geometry tests and must **not** be forced to change the whole outline; a 12 % universal
+threshold would push anatomy toward caricature. Named archetypes the sheet must show: plant — mat, rosette, shrub,
+tree; fungus — crust, button, broad cap, gilled; animal — limbless, finned, four-legged, winged. A row that reads as
+"same shape, different colour" fails.
 
 ### 4.6 Variation, materials, animation, LOD
 
@@ -275,8 +277,9 @@ colour" fails.
   Rendering must not consume planet RNG or advance time (§4.7, §4.8).
 - Shared untextured `MeshStandardMaterial`s with vertex colours (foliage, bark, flesh, chitin, cap, water, rock,
   snow); one star directional light + ambient/hemisphere; fog; no shadows in M1 (contact darkening instead).
-- Animation is procedural: stem sway, cap bob, gait from measured displacement, fin/wing cycles, tail sway, head
-  pitch. No skeletal rigs.
+- Animation is procedural: stem sway, cap bob, gait from measured displacement, tail sway and head pitch. Fins paddle
+  only where the patch records water locomotion. **Wings are folded and still in M1** — the fidelity contract (§4.7)
+  overrides any general animation description, because the patch has no altitude or flight state. No skeletal rigs.
 - LOD: full → simplified → **labelled billboard** (far only). Billboards are never counted as 3D models and never
   appear in the near-field acceptance shots.
 - Seeded local hash streams only: no `Math.random()`, no `planet.rand()`.
@@ -437,6 +440,11 @@ biome is a data change, not a rewrite.
 | M3 | 400×850 | Mid-descent, mobile | No blank frame; readable transition |
 | C1 | 1200×1200 | Silhouette contact sheet | Art-direction gate: every trait level in §4.5, labelled, adjacent levels visibly different in outline |
 
+**Diversity is observed, never staged (safeguard C).** D4/D5 are taken on the richest *real* tile the world offers (the
+page test selects it by recorded lineage count) or on a clearly labelled fixture; they are never populated with
+invented organisms. If that tile has one body plan, the shot records one body plan and the gate says so. The C1
+contact sheet is the only place all archetypes are shown, because it is explicitly a model sheet, not a world.
+
 **Per-shot pass criteria** (judged by a human; a failed shot fails the milestone):
 
 1. **Terrain is readable:** at least three distinct height bands or slope planes, a visible horizon or ridge, no
@@ -474,13 +482,13 @@ The pixel cap is enforced: when it binds, the 3D buffer is ≈900,000 px on both
 
 | Category | Desktop (high) | Low tier (phone) | Basis |
 |---|---|---|---|
-| Terrain | 1 mesh, ≤10k tris, 1 call | ≤4k tris, 1 call | 32–64² grid is cheap; relief is the point |
-| Water | ≤2k tris, 1 call | ≤1k, 1 call | A plane plus a rim |
-| Vegetation | ≤60k tris, ≤10 calls | ≤28k, ≤8 calls | 300 × ~200 tris, instanced per part/species |
-| Fungi | ≤8k tris, ≤6 calls | ≤3k, ≤4 calls | 80 × ~100 tris |
-| Animals | ≤24k tris, ≤24 calls | ≤24k, ≤24 calls | ≤40 agents × ~600 tris; 7 instanced parts × species |
-| Effects | ≤4k tris, ≤4 calls | ≤1k, ≤2 calls | Fog is free; particles capped |
-| **Total** | **≤150k tris, ≤46 calls** | **≤80k tris, ≤28 calls** | Headroom under the 900k px cap |
+| Terrain | 1 mesh, ≤10k tris, 1 call | ≤3k tris, 1 call | 32–64² grid; 8,192 tris at 64² |
+| Water | ≤1k tris, 1 call | ≤600 tris, 1 call | One plane |
+| Vegetation | ≤52k tris, ≤6 calls | ≤22k tris, ≤4 calls | 260 × ≤184 tris, one merged mesh per species |
+| Fungi | ≤12k tris, ≤3 calls | ≤6k tris, ≤3 calls | 60 × ≤196 tris, one mesh per species |
+| Animals | ≤55k tris, ≤8 calls | ≤55k tris, ≤8 calls | ≤160 agents, 8 part meshes total, not per species |
+| Effects | ≤2k tris, ≤2 calls | ≤1k tris, ≤1 call | Sky, water tint; no particles in M1 |
+| **Total** | **≤135k tris, ≤48 calls** | **≤88k tris, ≤40 calls** | Category sums 132k/21 and 87.6k/18 |
 
 **Measurement method (safeguard C):**
 
@@ -497,8 +505,9 @@ The pixel cap is enforced: when it binds, the 3D buffer is ≈900,000 px on both
 - CPU update time for instance matrices and animation, recorded separately; target ≤2 ms desktop, ≤4 ms phone.
 - Page test logs the same numbers so regressions are visible.
 - First real numbers come from the independent desktop run; mobile numbers stay outstanding until suitable hardware
-  is available. If a device cannot hold 30 fps at 80k tris, the order of reduction is vegetation density → effects →
-  terrain segments, **never animal count or body-plan identity**.
+  is available. If a device cannot hold 30 fps at 88k tris, the order of reduction is vegetation density → effects →
+  terrain segments, **never animal count or body-plan identity**. The eight animal part meshes keep draw calls fixed
+  as the population grows; the budget test checks that the categories still fit the aggregate.
 
 **Quality scaling** is the tier table in §4.4. The scene never drops below the identity minimums (3 plant
 silhouettes, 2 fungal forms, 3 animal plans). Memory: no new textures; geometry buffers only, sized by the caps above.
@@ -507,8 +516,9 @@ silhouettes, 2 fungal forms, 3 animal plans). Memory: no new textures; geometry 
 
 M1 gets **a basic functional descent and return only**: a 0.8–1.2 s eased move between globe altitude and standing
 height, cancelled by any input, with no cinematic spline, no system→globe flight and no camera work that delays the
-living tile. If the descent proves risky, M1 ships with a direct cut and says so; the living tile is the milestone.
-The polished journey is M2.
+living tile. **The descent must be attempted**, because D2 and M3 are defined during it. A direct cut is no longer a
+silent fallback: if the eased descent cannot be delivered safely, the candidate reports the blocker and requests an
+explicit acceptance exception. The polished journey is M2.
 
 ### 7.7 Files likely touched
 
@@ -562,8 +572,8 @@ growth; the 2D fallback still works; and the Director accepts the result. Any mi
 4. **Budgets:** confirm the per-category ceilings in §7.5 or set stricter ones; they remain provisional until the
    first measured numbers from the independent desktop run.
 5. **Billboards:** confirm far-LOD billboards are acceptable only when labelled and excluded from near-field shots.
-6. **Document status:** committed alone as a documentation-only change under the Director's authorisation; the
-   delivery report records the exact SHA. Implementation approval remains pending inspection of this document.
+6. **Document status:** committed as the documentation change under the Director's authorisation; the implementation
+   candidate adds code in a separate commit with its own SHA. The proposal and code are reviewed as one milestone.
 
 ---
 
@@ -575,4 +585,30 @@ types, species/animal/fungus records, caps), `saves.js`, `buildings.js`, `town.j
 
 Commands: `wc -l`, targeted `grep` for `BIOMES`, `LINES`, `FLINES`, `ALINES`, `MAX_*`, `moons`, `cloud/rain/weather`,
 `Patch`, `house`, `900000`, `a.thrust`/`a.sick`/`a.eating`, and `sed` windows for record constructors and the patch
-loop. No source, test or simulation file was modified for this document; the only commit is this proposal.
+loop. No source, test or simulation file was modified for this proposal's documentation commit.
+
+---
+
+## 10. M1 implementation resolutions (post-authorisation)
+
+This section records how the mandatory corrections A–G were resolved in the implementation candidate. The proposal's
+earlier numbers remain as the design intent; where they differ, this section and the code are authoritative.
+
+| Correction | Resolution | Evidence |
+|---|---|---|
+| **A. Budget arithmetic** | Category ceilings now sum to **132k tris / 21 calls** (high) and **87.6k / 18** (low), inside aggregates of 135k/48 and 88k/40. Animals use **eight shared part meshes**, so calls do not grow with population or species; plants/fungi are one merged mesh per lineage. | `tests/t_vis3d_surface.js` §7; `budgetSums()` |
+| **B. Camera acceptance** | A 1.15 s eased descent is implemented (60 → 15.5 scene units, 1.28 → 0.34 pitch); climb-out hands control back through the existing `climbOut()` and restores the 2D map. No direct-cut fallback is taken. | `vis3d-surface.js` `enter/updateCamera`; `tests/v_3d_surface.js` |
+| **C. Ecological authenticity** | Placement draws only from lineages with recorded cover on the tile; no lineage means no organisms, one lineage means one. The page test chooses the richest real tile; C1 is a labelled model sheet. | `placeVegetation`, `placeFungi`; tests §4 |
+| **D. Dynamic environmental fidelity** | Geometry is keyed by form/tile/tier; ecology is keyed separately by relief, biome, cover, productivity and temperature. Ecology changes update terrain and re-place instances without rebuilding geometry. | `surfaceStructureKey`, `surfaceEcologyKey`; tests §3 |
+| **E. Silhouette assessment** | Quantitative checks cover major body-plan changes; small features (eyes) are checked separately and deliberately do **not** move the whole outline. The C1 human gate remains decisive. | `silhouette/silhouetteDiff`; tests §6 |
+| **F. Animation fidelity** | Pose = recorded `x,y,th`; gait phase advances by the shortest wrapped distance actually moved; `thrust` gates effort only; `sick === 2`, death and out-of-crop agents are handled; wings are folded and still. | `agentPose`; tests §5; page fidelity rows |
+| **G. Spatial scale** | The 44-unit window is a compressed scene measurement. The planet grid stays 144×72; the 9×9 window covers 6.25 % of longitude and 12.5 % of latitude, and no scene unit is reported as a physical distance. | §4.2; `SIZE` comment |
+
+**Implementation files:** `vis3d-surface-core.js` (new, pure), `vis3d-models.js` (new, geometry), `vis3d-surface.js`
+(new, scene), `vis3d.js` (surface mode and routing), `vis3d-loader.js` (close view, patch snapshot, climb-out),
+`index.html` (core script), `tests/t_vis3d_surface.js` (new, 50 checks), `tests/v_3d_surface.js` (new page gate),
+`tests/run.js` (registration). No `sim.js`, `saves.js`, `SAVE_VERSION`, clock or RNG change.
+
+**Developer-side result:** `node tests/run.js --full --only t_loadorder,t_vis3d,t_vis3d_surface,t_saves_model` →
+4/4 tests, **106 checks, 0 failed**. The page gate could not launch in this environment (Playwright host libraries
+absent, no root); it is **not run**, not passed, and is handed to the independent desktop environment.

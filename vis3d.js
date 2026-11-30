@@ -7,6 +7,7 @@
  * time; the simulation is never stepped or read with rand() from here.
  */
 import * as THREE from './vendor/three/three.module.min.js';
+import { createSurface } from './vis3d-surface.js';
 /* vis3d-core.js is a classic script, loaded before the game boots; it publishes itself here rather than as a module. */
 const { orbitLayout, orbitPoint, moonAngle, moonOrbitRadius, moonMass, systemStructureKey, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
 
@@ -193,7 +194,7 @@ export function create(canvas, opts) {
 
   /* ---------- camera state, per mode ---------- */
   const camState = { globe: { yaw: 0.5, pitch: 0.25, dist: 3.1 }, system: { yaw: 0.55, pitch: 0.42, dist: 15 } };
-  let mode = 'globe';
+  let mode = 'globe', surface = null;
   function placeCamera(cam, s, target) {
     const cp = Math.cos(s.pitch);
     cam.position.set(s.dist * cp * Math.sin(s.yaw), s.dist * Math.sin(s.pitch), s.dist * cp * Math.cos(s.yaw));
@@ -217,7 +218,17 @@ export function create(canvas, opts) {
 
   const api = {
     /** Which view the module is drawing: 'globe' or 'system'. */
-    setMode(m) { if (m !== mode) { mode = m; focused = null; focusTarget.set(0, 0, 0); api.resize(api.cssW, api.cssH, api.dpr); } },
+    setMode(m) {
+      if (m === mode) return;
+      if (mode === 'surface' && surface) { surface.dispose(); surface = null; }
+      mode = m; focused = null; focusTarget.set(0, 0, 0);
+      if (m === 'surface') {
+        surface = createSurface({ tier: (snapshot && snapshot.tier) || o.tier || 'high' });
+        surface.enter(snapshot);
+        surface.resize(api.cssW || 640, api.cssH || 360);
+      }
+      api.resize(api.cssW, api.cssH, api.dpr);
+    },
     resize(cssW, cssH, dpr) {
       api.cssW = cssW; api.cssH = cssH; api.dpr = dpr;
       const s = fitCanvas(cssW, cssH, dpr, 900000);
@@ -225,6 +236,7 @@ export function create(canvas, opts) {
       api.buffer = { w: s.w, h: s.h };
       globeCam.aspect = s.w / Math.max(1, s.h); globeCam.updateProjectionMatrix();
       sysCam.aspect = globeCam.aspect; sysCam.updateProjectionMatrix();
+      if (surface) surface.resize(s.w, s.h);
     },
     /** One presented frame. snap: read-only planet/system data; dt seconds of presentation time. */
     frame(snap, dt) {
@@ -243,7 +255,11 @@ export function create(canvas, opts) {
       cloudMesh.rotation.y = cloudSpin - spin;
       if (snap.sun) sun.position.set(snap.sun.x * 8, snap.sun.y * 8, snap.sun.z * 8);
 
-      if (mode === 'globe') {
+      if (mode === 'surface') {
+        if (!surface) { surface = createSurface({ tier: snap.tier }); surface.enter(snap); }
+        surface.frame(snap, dt);
+        surface.render(renderer);
+      } else if (mode === 'globe') {
         placeCamera(globeCam, camState.globe);
         renderer.render(globeScene, globeCam);
       } else {
@@ -267,6 +283,7 @@ export function create(canvas, opts) {
       }
     },
     orbit(dx, dy) {
+      if (mode === 'surface' && surface) return surface.orbit(dx, dy);
       const s = camState[mode];
       if (mode === 'system') { focused = null; focusTarget.set(0, 0, 0); }
       s.yaw -= dx * 0.006; s.pitch = Math.max(-1.25, Math.min(1.25, s.pitch + dy * 0.006));
@@ -280,12 +297,16 @@ export function create(canvas, opts) {
       s.yaw = Math.atan2(focused.position.x, focused.position.z);
     },
     zoom(f) {
+      if (mode === 'surface' && surface) return surface.zoom(f);
       const s = camState[mode];
       const lo = mode === 'globe' ? 1.35 : 4.5, hi = mode === 'globe' ? 8 : 60;
       s.dist = Math.max(lo, Math.min(hi, s.dist / f));
+      if (mode === 'globe' && f > 1 && s.dist <= 1.36) { s.dist = 2.6; return 'in'; }
+      return null;
     },
     /** Picking: { body } in the system, { cell } on the globe, or null. */
     pick(clientX, clientY) {
+      if (mode === 'surface') return null;
       if (!snapshot || dead) return null;
       const r = canvas.getBoundingClientRect();
       const nx = ((clientX - r.left) / Math.max(1, r.width)) * 2 - 1, ny = -(((clientY - r.top) / Math.max(1, r.height)) * 2 - 1);
@@ -302,8 +323,16 @@ export function create(canvas, opts) {
       const cell = cellFromSpherePoint({ x: local.x, y: local.y, z: local.z }, P.W, P.H, 1);
       return cell >= 0 ? { cell } : null;
     },
-    info() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; },
+    info() {
+      return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
+        surface: surface ? surface.surfaceInfo() : null };
+    },
+    /** The live surface: counts, real agents and the pose the renderer used (page-test evidence). */
+    surfaceInfo() { return surface ? surface.surfaceInfo() : null; },
+    surfaceDebug() { return surface ? surface.debug() : null; },
+    surfaceExit() { if (surface) { surface.dispose(); surface = null; } if (mode === 'surface') mode = 'globe'; },
     dispose() {
+      if (surface) { surface.dispose(); surface = null; }
       if (surfaceTex) surfaceTex.dispose();
       if (cloudTex) cloudTex.dispose();
       disposeGroup(sysGroup);

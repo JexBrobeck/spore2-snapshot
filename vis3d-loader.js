@@ -13,11 +13,11 @@
   const M = window.Vis3DMath;
   let mod = null, starting = null, active = false, raf = 0, last = 0, cap = null, lost = false, shown = false;
   const ptr = new Map();
-  let pinch = 0, moved = 0, lastTap = 0, lastBody = -1;
+  let pinch = 0, moved = 0, lastTap = 0, lastBody = -1, lastCell = -1;
 
   const tier = () => (navigator.deviceMemory && navigator.deviceMemory <= 2 ? 'low' : (window.devicePixelRatio || 1) >= 2.5 ? 'mid' : 'high');
   const curView = () => (typeof view === 'string' ? view : 'globe');
-  const handles = v => active && (v === 'globe' || v === 'system');
+  const handles = v => active && (v === 'globe' || v === 'system' || v === 'close');
 
   function say(msg) {
     if (typeof window.__banner === 'function') { try { window.__banner(msg, 'life'); return; } catch (e) { /* banner not ready */ } }
@@ -41,13 +41,15 @@
     const sys = typeof system !== 'undefined' ? system : null;
     if (!P || !sys) return null;
     const B = sys.bodies, lay = M.orbitLayout(B), p = M.orbitPoint(B[cur], sys.t, lay[cur]);
+    const pt = (typeof patch !== 'undefined' && patch) ? patch : null;
+    const k = pt ? pt.k : (typeof probeAt !== 'undefined' && probeAt ? probeAt.j * P.W + probeAt.i : -1);
     return {
       planet: P, biomes: window.BIOMES, system: sys, bodies: B,
       sel: (typeof sel === 'number' ? sel : cur), cur: (typeof cur === 'number' ? cur : 0),
       sun: M.sunDirection(p), // points from the planet toward its star, not outward
 
       bodyColours: B.map(b => (typeof bodyColor === 'function' ? bodyColor(b) : [150, 130, 110])),
-      tier: tier()
+      tier: tier(), patch: pt, focus: k, view: curView()
     };
   }
 
@@ -72,15 +74,18 @@
 
   /* Shows whichever layer the current view needs. Never destroys the 2D canvas. */
   function apply() {
-    const on = handles(curView());
+    const v = curView(), on = handles(v);
     document.body.classList.toggle('using3d', on);
-    if (on && mod) { mod.setMode(curView() === 'system' ? 'system' : 'globe'); size(); start(); }
-    else stop();
+    if (on && mod) {
+      try { mod.setMode(v === 'system' ? 'system' : v === 'close' ? 'surface' : 'globe'); size(); start(); }
+      catch (err) { console.warn('The 3D view could not switch modes; keeping the flat map:', err); fallback(); return; }
+    } else { stop(); if (mod && mod.surfaceExit) mod.surfaceExit(); }
     if (!on && shown && typeof draw === 'function') draw(); // only repaint the flat map if the 3D layer had been covering it
     shown = on;
   }
 
   function fallback(reason) {
+    if (mod && mod.surfaceExit) mod.surfaceExit();
     active = false; stop(); shown = false;
     if (cap) cap.failed = true; // a lost context is not retried this session; the flat map is the reliable path
     if (reason === 'lost') lost = true;
@@ -92,6 +97,8 @@
 
   function enable() {
     if (active) { apply(); return Promise.resolve(true); }
+    if (cap && cap.failed) { say('The 3D view lost its graphics context. The flat map still works; reload to try 3D again.'); return Promise.resolve(false); }
+    if (mod) { active = true; lost = false; btn.setAttribute('aria-pressed', 'true'); apply(); return Promise.resolve(true); }
     if (starting) return starting;
     if (!M) { say('The 3D layer is missing its maths file, so the map stays flat.'); return Promise.resolve(false); }
     if (M.decide3D(probe()) === '2d') { say('This browser has no WebGL, so the map stays flat.'); return Promise.resolve(false); }
@@ -112,6 +119,7 @@
   }
 
   function disable() {
+    if (mod && mod.surfaceExit) mod.surfaceExit();
     active = false; stop(); shown = false;
     document.body.classList.remove('using3d');
     btn.setAttribute('aria-pressed', 'false');
@@ -132,7 +140,7 @@
     if (ptr.size >= 2) {
       p.x = e.clientX; p.y = e.clientY;
       const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinch > 0 && d > 0) mod.zoom(d / pinch);
+      if (pinch > 0 && d > 0) zoom3(d / pinch);
       pinch = d; moved += 8;
       return;
     }
@@ -159,14 +167,22 @@
     } else if (hit.cell >= 0) {
       if (typeof probeAt !== 'undefined') probeAt = { i: hit.cell % planet.W, j: (hit.cell / planet.W) | 0 };
       if (typeof showProbe === 'function') showProbe();
+      const now = performance.now(), twice = lastCell === hit.cell && now - lastTap < 400;
+      if (twice && typeof setView === 'function') { lastTap = 0; lastCell = -1; setView('close'); }
+      else { lastTap = now; lastCell = hit.cell; }
     }
   }
   cv3.addEventListener('pointerup', e => lift(e, true));
   cv3.addEventListener('pointercancel', e => lift(e, false));
+  function zoom3(f) {
+    const r = mod.zoom(f);
+    if (r === 'out' && typeof climbOut === 'function') climbOut();
+    else if (r === 'in' && typeof setView === 'function') setView('close');
+  }
   cv3.addEventListener('wheel', e => {
     if (!handles(curView()) || !mod) return;
     e.preventDefault();
-    mod.zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12);
+    zoom3(e.deltaY < 0 ? 1.12 : 1 / 1.12);
   }, { passive: false });
 
 
@@ -176,7 +192,7 @@
     const b = e.target.closest && e.target.closest('#zin,#zout');
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    mod.zoom(b.id === 'zin' ? 1.25 : 1 / 1.25);
+    zoom3(b.id === 'zin' ? 1.25 : 1 / 1.25);
   }, true);
 
   btn.addEventListener('click', () => { if (active) disable(); else enable(); });
@@ -187,6 +203,21 @@
   window.__vis3d = {
     handles, enable, disable, apply, lost: () => lost,
     active: () => active, info: () => (mod ? mod.info() : null), buffer: () => (mod ? mod.buffer : null),
+    surfaceInfo: () => (mod && mod.surfaceInfo ? mod.surfaceInfo() : null),
+    surfaceDebug: () => (mod && mod.surfaceDebug ? mod.surfaceDebug() : null),
+    /** Sample the running frame interval for the performance evidence (not a simulation clock). */
+    bench: seconds => new Promise(resolve => {
+      const times = []; let last = 0; const start = performance.now(), span = (seconds || 10) * 1000;
+      function step(ts) {
+        if (last) times.push(ts - last); last = ts;
+        if (performance.now() - start < span) { requestAnimationFrame(step); return; }
+        times.sort((a, b) => a - b);
+        const q = p => times[Math.min(times.length - 1, Math.max(0, Math.floor(times.length * p)))] || 0;
+        const median = q(0.5);
+        resolve({ frames: times.length, seconds: span / 1000, median, p95: q(0.95), p99: q(0.99), max: times[times.length - 1] || 0, over2x: times.filter(t => median > 0 && t > median * 2).length });
+      }
+      requestAnimationFrame(step);
+    }),
     pick: (x, y) => (mod && handles(curView()) ? mod.pick(x, y) : null),
     /** Called by setView after the view changes. */
     sync: apply
