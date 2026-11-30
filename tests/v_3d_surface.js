@@ -16,7 +16,7 @@ const fs = require('fs'), path = require('path');
 /* The patch geometry and the crop rule are pure modules, so the expected values can be built here, in Node, from the
    agents themselves — never from the renderer's own reported row values. */
 const CORE = require(path.join(__dirname, '..', 'vis3d-surface-core.js'));
-const F = require('./fidelity-check.js');
+const RF = require('./rendered-frame.js');
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms));
   let pass = 0, fail = 0;
@@ -100,17 +100,24 @@ module.exports = async (page, log) => {
      The expectations are then built in Node from the captured agents through the same pure patch geometry the
      renderer uses (vis3d-surface-core.js). The renderer's own x/z/yaw/visible are never used as expected values. */
   const sample = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => {
-    const dbg = window.__vis3d.surfaceDebug() || {}, P = window.__patch;
-    const agents = (P ? P.agents : []).filter(a => a.alive).map(a => ({ id: a.id, x: a.x, y: a.y, th: a.th }));
-    resolve({ rows: dbg.rows || [], agents, drawn: dbg.animals, hidden: dbg.hidden, win: dbg.win });
+    const dbg = window.__vis3d.surfaceDebug() || {};
+    const again = window.__vis3d.surfaceDebug() || {};
+    const frame = dbg.frame || null, twice = again.frame || null;
+    resolve({
+      frame, win: dbg.win,
+      repeatSame: !!(frame && twice && twice.frameId === frame.frameId && JSON.stringify(twice) === JSON.stringify(frame))
+    });
   })));
-  const byId = new Map(sample.agents.map(a => [a.id, a]));
-  const expected = sample.rows.map(r => F.expectedFrom(byId.get(r.id), CORE));
-  const wrong = F.mismatches(sample.rows, expected);
-  check('Every live agent is either drawn or reported hidden by the crop', Number.isFinite(sample.drawn) && Number.isFinite(sample.hidden) && sample.drawn + sample.hidden === sample.agents.length, sample.agents.length, sample.drawn + ' drawn + ' + sample.hidden + ' hidden');
+  /* Verified from the record the surface built while submitting: the world matrices are read back out of the instance
+     buffers, and the expectations are derived here from the agents and the terrain window, never from the renderer. */
+  const verdict = RF.verify(sample.frame, CORE, { frameId: sample.frame && sample.frame.frameId, requireComplete: true });
+  const codes = verdict.failures.map(f => f.code);
+  check('The submitted instance matrices equal the ones the agents require (read back from the buffers)', verdict.failures.length === 0, '0 failures', verdict.failures.length + ' of ' + verdict.stats.instances + ' instances — ' + RF.describe(verdict));
+  check('Every visible agent is accounted for, with unique part identities', !codes.includes('omitted') && !codes.includes('duplicate') && !codes.includes('crop'), 'no omission, duplicate or crop fault', JSON.stringify(verdict.stats));
   check('The tile reports a visible relief window', !!(sample.win && sample.win.n > 1 && sample.win.max > sample.win.min), 'relief', JSON.stringify(sample.win));
-  check('Rendered positions and headings equal the real agents', sample.rows.length > 0 && wrong.length === 0, '0 mismatches', wrong.length + '/' + sample.rows.length + (wrong.length ? ' — ' + F.describe(wrong) : ''));
-  check('The fidelity sample is not empty', sample.rows.length > 0, '> 0', sample.rows.length);
+  check('A diagnostic read is repeatable and does not advance the frame', sample.repeatSame, 'same frame token and data', sample.repeatSame);
+  check('A stale frame token is rejected', RF.verify(sample.frame, CORE, { frameId: (sample.frame ? sample.frame.frameId : 0) - 1 }).failures.some(f => f.code === 'stale'), 'stale', 'rejected');
+  check('The rendered sample is not empty', !!(sample.frame && sample.frame.captured.length > 0), '> 0 instances', sample.frame && sample.frame.captured.length);
   await page.screenshot({ path: '/tmp/3d-surface-tile.png' });
 
   /* the planet must not advance while the surface animates (the close-up pauses the planet by design; the step count
@@ -167,9 +174,9 @@ module.exports = async (page, log) => {
     info: window.__vis3d.surfaceInfo(), debug: window.__vis3d.surfaceDebug()
   }));
   check('The empty world opens a close-up and draws terrain', bare.cls && bare.view === 'close' && !!(bare.info && bare.info.triangles > 0), 'terrain, 3D', JSON.stringify({ cls: bare.cls, view: bare.view, tris: bare.info && bare.info.triangles }));
-  check('The empty world invents no life: no agents, no drawn animals, no hidden ones',
-    bare.agents === 0 && bare.lineages === 0 && !!bare.debug && bare.debug.animals === 0 && bare.debug.hidden === 0 && (bare.debug.rows || []).length === 0,
-    '0 agents, 0 rows', JSON.stringify({ agents: bare.agents, lineages: bare.lineages, drawn: bare.debug && bare.debug.animals, hidden: bare.debug && bare.debug.hidden, rows: bare.debug && (bare.debug.rows || []).length }));
+  check('The empty world invents no life: no agents and no submitted instances',
+    bare.agents === 0 && bare.lineages === 0 && !!bare.debug && !!bare.debug.frame && bare.debug.frame.inputs.length === 0 && bare.debug.frame.captured.length === 0,
+    '0 agents, 0 instances', JSON.stringify({ agents: bare.agents, lineages: bare.lineages, inputs: bare.debug && bare.debug.frame && bare.debug.frame.inputs.length, instances: bare.debug && bare.debug.frame && bare.debug.frame.captured.length }));
 
   log(pass + ' passed, ' + fail + ' failed');
   return { passed: pass, failed: fail };

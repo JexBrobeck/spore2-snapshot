@@ -9,6 +9,7 @@
  */
 import * as THREE from './vendor/three/three.module.min.js';
 import { plantGeometry, fungusGeometry, animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
+import { createFrameRecorder } from './vis3d-frame-record.js';
 
 const S = window.Vis3DSurface;
 const SIZE = S.SIZE, CROP = S.CROP;
@@ -43,6 +44,8 @@ export function createSurface(opts) {
   const states = new Map();
   const specs = new Map();
   let lastPatch = null, renderedAnimals = 0, animalCap = 0;
+  /* Bounded, read-only record of what this frame submitted (vis3d-frame-record.js). Never consulted by rendering. */
+  const recorder = createFrameRecorder({ maxAgents: 96, maxInstances: 2048 });
   const outM = new THREE.Matrix4(), partM = new THREE.Matrix4();
 
   const color = c => new THREE.Color(c[0] / 255, c[1] / 255, c[2] / 255);
@@ -210,35 +213,44 @@ export function createSurface(opts) {
   function updateAnimals(snapDt) {
     const patch = snap && snap.patch;
     renderedAnimals = 0;
-    if (!patch) { lastPatch = null; return; }
+    if (!patch) { lastPatch = null; recorder.clear(); return; }
     const alive = patch.agents.filter(a => a.alive);
     makeAnimals(alive.length);
     for (const t of ANIMAL_PARTS) animals.meshes[t].count = 0;
     if (patch !== lastPatch) { lastPatch = patch; states.clear(); }
+    /* The frame token ties these inputs to the matrices submitted below. */
+    recorder.begin({ time, win, winKey: win ? S.reliefKey(win) : '', agents: alive });
     const counts = {};
     const group = new THREE.Matrix4(), c = new THREE.Color();
     for (const a of alive) {
+      const slotA = recorder.agent(a);
       let st = states.get(a.id); if (!st) states.set(a.id, st = S.agentState());
       const pose = S.agentPose(st, a, snapDt, win);
-      if (!pose || !pose.visible) continue;
+      if (!pose) { recorder.outcome(slotA, 'invalid'); continue; }
+      if (!pose.visible) { recorder.outcome(slotA, 'cropped'); continue; }
       const d = specFor(a.sp);
-      if (!d) continue;
+      if (!d) { recorder.outcome(slotA, 'nospec'); continue; }
       group.compose(pos.set(pose.x, pose.y + 0.02, pose.z), quat.setFromEuler(euler.set(0, pose.yaw, 0)), scl.set(1, 1, 1));
       const moving = pose.moving && pose.effort > 0.02;
       const bob = Math.sin(pose.phase * 2) * 0.022;
       const gait = pose.phase;
       const tint = a.sick ? 0.72 : 1, base = d.color;
       c.setRGB(base[0] / 255 * tint, base[1] / 255 * tint, base[2] / 255 * tint);
+      let wrote = 0, full = 0;
       for (const p of d.parts) {
         const m = animals.meshes[p.shape]; if (!m) continue;
-        const i = counts[p.shape] || 0; if (i >= m.instanceMatrix.count) continue;
+        const i = counts[p.shape] || 0; if (i >= m.instanceMatrix.count) { full++; continue; }
         outM.multiplyMatrices(group, poseMatrix(p, bob, gait, moving));
         m.setMatrixAt(i, outM);
         const fixed = p.shape === 'eye' || p.shape === 'beak' || p.shape === 'foot' || p.shape === 'tooth';
         m.setColorAt(i, fixed ? c.setRGB(1, 1, 1) : c.setRGB(base[0] / 255 * tint, base[1] / 255 * tint, base[2] / 255 * tint));
         counts[p.shape] = i + 1;
+        /* the world matrix is copied out of the buffer that was just written, not from outM */
+        recorder.submit(slotA, a.id, p.shape, i, partM.elements, m.instanceMatrix.array, i);
+        wrote++;
       }
-      renderedAnimals++;
+      if (wrote) { renderedAnimals++; recorder.outcome(slotA, 'submitted'); }
+      else recorder.outcome(slotA, full ? 'capacity' : 'noparts');
     }
     for (const t of ANIMAL_PARTS) {
       const m = animals.meshes[t]; m.count = Math.min(counts[t] || 0, m.instanceMatrix.count);
@@ -343,12 +355,14 @@ export function createSurface(opts) {
       geoms = (plantCache.size || 0) + (animals ? ANIMAL_PARTS.length : 0) + (terrain ? 1 : 0) + (water ? 1 : 0);
       return { calls, triangles: Math.round(tris), geometries: geoms, plants: plantMeshes.reduce((a, m) => a + m.list.length, 0), fungi: fungusMeshes.reduce((a, m) => a + m.list.length, 0), animals: renderedAnimals, budget: prof };
     },
+    /** Read-only: a copy of the last submitted frame. Nothing here recomputes a pose or touches animation state. */
     debug() {
       const live = snap && snap.patch ? snap.patch.agents.filter(a => a.alive).length : 0;
       return {
-        focus: k, tier, structural, ecology, animals: renderedAnimals, agents: live, hidden: Math.max(0, live - renderedAnimals),
-        rows: S.fidelityRows(snap && snap.patch, win, states),
-        win: win ? { min: win.min, max: win.max, centre: win.centre, n: win.n } : null
+        focus: k, tier, structural, ecology, animals: renderedAnimals, agents: live,
+        hidden: Math.max(0, live - renderedAnimals),
+        win: win ? { min: win.min, max: win.max, centre: win.centre, n: win.n } : null,
+        frame: recorder.snapshot(win ? S.reliefKey(win) : '')
       };
     },
     clear() { clearContent(true); dropAnimals(); structural = ''; ecology = ''; },

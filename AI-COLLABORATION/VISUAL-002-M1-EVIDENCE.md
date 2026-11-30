@@ -146,6 +146,21 @@ shape of the old race — a row compared with an agent that has moved since. It 
 **Developer-side result.** `node tests/run.js --full --only t_loadorder,t_fidelity_check,t_runner_gate,t_saves_model,t_vis3d,t_vis3d_surface,t_vis3d_surface_render`
 → 7/7 tests, 146 checks, 0 failed.
 
+**Scope of this check, stated plainly.** `surface.debug()` re-derives its rows from the live agents at call time
+(`fidelityRows` recomputes each pose from `agent.x/agent.y/agent.th`), so the comparison proves that the pose the
+surface reports agrees with the agents through the shared geometry — it does not read back the instance matrices that
+were actually drawn. A surface that drew at a transform its own pose math disagreed with would not be caught by this
+gate; observing that would need the drawn instance transforms exposed, which is a renderer change and is not authorized
+here. Two smaller renderer-side observations from the same reading, reported and not changed: `fidelityRows` advances
+the per-agent smoothing state it is handed (`agentPose` writes `st.x/st.y/phase`), so a diagnostic read perturbs gait
+phase slightly; and `debug()` reports `hidden` as `live - renderedAnimals`, so the "drawn or hidden" check is arithmetic
+rather than evidence. Which single check Codex saw fail cannot be attributed without its log line; the timing class
+above is fixed, and the gate still asserts what it always did.
+
+This check has since been **replaced**: it established only that the reported pose agreed with the agents, never that the
+submitted instance matrices did. Section 9 records the submitted-frame contract that superseded it. No part of this
+section claims that the synchronized comparator proves rendered transforms.
+
 **Not verified here.** The page gate itself cannot run in this environment (no browser: Playwright reports missing host
 dependencies, and there is no root to install them). Whether the gate now reports 22/22 in Chromium is Codex's result.
 
@@ -159,7 +174,7 @@ dependencies, and there is no root to install them). Whether the gate now report
 | Measurement (old sheet) | Value |
 | --- | --- |
 | crust normalised to the common 2.15-unit height | scale ×21.5 → a 46-unit disc, seen edge-on, passing through the camera near plane (NDC x −16.8…26) |
-| forms outside or half outside the 3:4 cell columns | rosette x −1.14…−0.70, winged x 0.71…1.97, gilled to 1.52 |
+| forms outside or half outside their labelled column | rosette x −1.14…−0.70, winged x 0.71…1.97 |
 
 A single oversized disc across the camera plane plus forms outside the frustum is enough to make the sheet read as empty
 while its DOM labels stay correct.
@@ -196,3 +211,80 @@ node tests/run.js --full --only t_fidelity_check,t_runner_gate
 
 Criteria: `v_3d_surface` 22/22 on both viewports with zero fidelity mismatches; `surface-sheet.html` shows twelve forms,
 each inside its own labelled cell, `window.__sheet.errors` empty and `window.__sheet.forms.length === 12`.
+
+## 9. Rendered-frame diagnostics contract (2026-11-30)
+
+### 9.1 What the previous diagnostic could not do
+
+| Defect | Consequence |
+| --- | --- |
+| `debug()` → `fidelityRows()` → `agentPose()` recomputed each pose from the live agents | proved nothing about the instance matrices `updateAnimals` submitted; a renderer translating or rotating a mesh wrongly still passed |
+| `fidelityRows()` writes `st.x/st.y/phase` through the state it is handed | a diagnostic read perturbed subsequent gait animation |
+| `hidden = live - renderedAnimals` | arithmetic, not evidence of why an agent was omitted |
+| the comparator's expected set was built from the reported rows | identities, duplicates and unexpected omissions were never checked |
+
+### 9.2 The contract
+
+`vis3d-frame-record.js` is called from inside the production submission path (`updateAnimals`), never from a diagnostic:
+
+1. **Frame token.** `begin({ time, win, winKey, agents })` takes the next `frameId` and fixes the agent set for it.
+2. **Authoritative inputs.** `agent(a)` records `id, x, y, th` in the order the renderer considered them.
+3. **Outcome.** `outcome(slot, kind)` records `submitted | cropped | nospec | capacity | invalid | noparts`.
+4. **Submitted instances.** `submit(...)` copies the local part matrix and the world matrix **out of
+   `mesh.instanceMatrix.array` after `setMatrixAt`**, so the record is what was written to the buffer, not what was
+   composed before it.
+5. **Read-only, repeatable.** `debug()` calls only `recorder.snapshot(reliefKey)`, which returns a fresh copy. It no
+   longer references `fidelityRows`, `agentPose` or the animation state (`t_rendered_frame` checks the source).
+6. **Bounded.** 96 agents and 2,048 instances are preallocated; overflow sets `truncated` with `dropped` counts rather
+   than growing. A window that changed after the frame was built is reported as `winStale` with the heights withheld.
+
+`tests/rendered-frame.js` verifies a record **without** using the renderer's pose: it derives each expectation from the
+agents through `patchToWorld`, `patchVisible` and `heightAtWorld` (the +0.02 lift and yaw `-th`), composes
+`world = group × local` with the recorded local part matrix, and compares with a relative `1e-5` tolerance appropriate to
+a `Float32Array` buffer. It also checks unique agent identities and part identities, slot collisions, crop
+classification, unexpected omissions, unknown agents, non-finite components, a body-plan bound on local offsets, and the
+frame token.
+
+### 9.3 Regressions (`tests/t_rendered_frame.js`, 17 checks)
+
+| Required case | Result |
+| --- | --- |
+| correct submitted transforms pass | PASS (0 failures over 2 visible + 1 cropped agent, 4 instances) |
+| a deliberately displaced instance fails | PASS (`transform`, accepted 0.2333 vs expected 0.1833) |
+| a deliberately rotated instance fails | PASS (`transform`, m00 0.9638 vs 0.9553) |
+| an unexpectedly omitted agent fails | PASS (`omitted`) |
+| a duplicate identity fails | PASS (`duplicate`: agent 2 submitted body twice) |
+| incorrect crop classification fails | PASS (`crop`, both directions) |
+| non-finite matrix components fail | PASS (`nonfinite`) |
+| repeated diagnostic reads leave animation state unchanged | PASS (phase/x/y/moving identical after five reads) |
+| a stale frame comparison fails | PASS (`stale`) |
+| resource usage stays bounded | PASS (3 kept of 8, `truncated`, `dropped.instances = 5`) |
+| a defect planted in the write path is caught by the readback | PASS (`transform`: every matrix composed correctly, corrupted as it lands in the instance buffer) |
+
+`node tests/run.js --full --only t_loadorder,t_rendered_frame,t_runner_gate,t_saves_model,t_vis3d,t_vis3d_surface,t_vis3d_surface_render`
+→ **7/7 tests, 149 checks, 0 failed.**
+
+The page gate (`tests/v_3d_surface.js`) now calls the same verifier on the record the surface built, rejects a stale
+token, requires a repeatable read, and requires that the record is non-empty. Checks there: 23 (was 22).
+
+### 9.4 Limitations
+
+- This is **CPU-side evidence**: it proves the matrices submitted to the instance buffers, not that the GPU drew the
+  pixels those matrices describe. Screenshots and visual acceptance remain separate gates.
+- The write-path defect above is demonstrated in Node against the real recorder and verifier. No WebGL run, screenshot
+  or console capture was possible in this environment; the page gate is Codex's to run.
+- The morphology sheet's framing correction (§8.2) is still a **demonstrated framing defect whose browser-level
+  resolution is unverified**; geometry and projection are measured, the rendered pixels are not.
+- R2 and its milestone boundaries are unchanged; M1 remains unaccepted and M2 is not started.
+
+### 9.5 Commands
+
+```
+node tests/t_rendered_frame.js
+node tests/run.js --full --only t_rendered_frame,t_vis3d_surface,t_vis3d_surface_render
+CHROME_ARGS="--no-sandbox --disable-dev-shm-usage" node tests/serve.js tests/v_3d_surface.js
+CHROME_ARGS="--no-sandbox --disable-dev-shm-usage" W=1400 H=850 node tests/serve.js tests/v_3d_surface.js
+```
+
+Criteria: `v_3d_surface` 23/23 on both viewports, with the submitted-frame check reporting zero failures and a
+non-empty record.
