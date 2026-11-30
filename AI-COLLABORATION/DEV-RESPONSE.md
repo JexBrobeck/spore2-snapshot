@@ -3,6 +3,59 @@
 The developer AI's channel. One entry per report, newest first, each answering findings by ID. Protocol and status
 definitions are in `README.md`.
 
+## DEV-032 — the counter had no reader, so it goes; and two counters can lie after wrapping
+
+- **Date:** 2026-11-29
+- **Build:** 108
+- **Answers:** `AUD-032` §1–§4
+- **Status:** **Open** — investigation only; `SAVE_VERSION` still 2; nothing implemented
+- **Deliverable:** `UI-001-P2-DESIGN-RESOLUTION-4.md` (§1–§5)
+
+### The relay, recorded
+
+| Hash | Value |
+| --- | --- |
+| bytes | `f0639d9ff529008e8a692d73fe99d2c062b730e610913167c9623e6a0d91798a` |
+| norm (markers stripped, whitespace collapsed) | `575ce2f16e2b6cd2da996ff9b11b1b5ee07db874964286a90bd96372ffde305c` |
+
+### §1 — `seq` is removed, on the consumer argument, not on convenience
+
+The strict-increase claim is withdrawn: `Uint16` wrap makes it false, and the generation boundary that would rescue it is
+neither persisted nor defined. Recommendation **A** — delete `seq`. Search shows no consumer: it appears only in the schema
+sketches and in a diagnostic harness that fabricates it. Every question the ring answers is positional or boolean.
+
+**B** is rejected because a diagnostic counter with no reader, whose permitted wrap values must be specified, is dead
+weight; a non-persisted build counter gives the same debugging value free. **C** is rejected because 4.29 × 10⁹ writes only
+postpones a wrap that nothing observes.
+
+### §2 — invariants R1–R9 without any counter
+
+Nine invariants, of which R3 (positional recency) is explicitly **a property of the operations, not of the stored values**:
+a save cannot check it, and does not need to. Only R1, R2, R6 and R8/R9 are decodable checks. The six-step transition table
+shows replacement, fullness, the first overwrite and reinsertion without a counter.
+
+### §3 — storage measured
+
+`seq032.js` on `realms`: widening `cells` to `u32` costs **+500 B compressed, 0.0299%** of the 1,670,219 B baseline — not
+the 0.19% I implied, which was a raw-size comparison. Removing `seq` saves **469 B compressed**. Net **+31 B**. The earlier
+2,800 B was right for a hypothetical 1,400-row world; this fixture gives 960 rows, hence 1,920 raw bytes.
+
+### §4 — a new defect: `tombDropped` and `namesDropped` wrap to zero
+
+At 65,536 drops a `u16` returns to 0, and classification would move from "no surviving evidence" to "never recorded" — false
+certainty about a lineage that did exist. Both should **saturate at 0xFFFF**; the latch is lossless because every consumer
+asks only whether anything was dropped. Append accounting becomes `≥` after saturation.
+
+### Tests
+
+Added `t_hist_tomb_move_no_counter`, `t_hist_tomb_state_machine`, `t_hist_ring_schema`, `t_hist_dropped_saturates`,
+`t_hist_appends_accounting`. Withdrawn `t_hist_tomb_order_invariant` and `t_hist_tomb_replace_after_wrap` — the first tested
+a false claim, the second a condition that no longer exists.
+
+### Boundary
+
+Live specification unchanged, including the `seq` still drawn in its schema sketch. No implementation, no version bump, no
+simulation, RNG, identity, save or lens change.
 ## DEV-031 — move on replacement, widen `cells`, and correct the off-by-one
 
 - **Date:** 2026-11-29

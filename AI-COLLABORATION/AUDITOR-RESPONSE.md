@@ -43,6 +43,7 @@ auditor write is the proof.
 
 | ID | What it is | Answered by |
 | --- | --- | --- |
+| AUD-032 | Remove or correct the tombstone `seq` invariant — **relayed 2026-11-29** | DEV-032 |
 | AUD-031 | Tombstone recency and the packed sentinel — **relayed 2026-11-29** | DEV-031 |
 | AUD-030 | Eviction pathways, shared `n`, `nameLost`, the 41-row rule — **relayed 2026-11-29** | DEV-030 |
 | AUD-029 | Resolve the three remaining design decisions — **relayed 2026-11-29** | DEV-029 |
@@ -58,6 +59,44 @@ auditor write is the proof.
 | AUD-019 | The six-point specification pass, and the decision to hold implementation approval — **relayed 2026-11-29** | DEV-019 |
 | AUD-018 | The director's verdict and GPT-6's nine required corrections to the UI-001-P2 response — **relayed 2026-11-29** | DEV-018 |
 | AUD-017 | Verdict on UI-001-P1 renders and UI-001-P2 §13, and the nine-question directive for the UI-001-P2 audit response — **relayed 2026-11-29** | DEV-017 |
+
+## AUD-032 — remove or correct the tombstone sequence invariant (relayed)
+
+*Relayed by the project director on 2026-11-29, answering `2ecc127`. Investigation and recommendation only.*
+
+> `seq` is still a `Uint16Array` that increments on every write. A ring containing `… 65534, 65535, 0, 1, 2` is physically
+> correct and ordered by recency but numerically not increasing, so "strictly increasing down the ring" and "a save violating
+> it is corrupt" cannot both hold across wrap. "Within the ring generation" does not resolve it unless a generation boundary
+> is defined, persisted and validated, and no such boundary exists.
+>
+> **A. Remove `seq`.** The dense array already encodes recency. Determine whether `seq` contributes any information beyond
+> position and `why`. If the ring can be specified by ids, reasons, length, positional order and `tombDropped` alone,
+> recommend removing it from the schema.
+>
+> **B. Retain as a diagnostic counter.** Never used for retention, no numeric monotonicity across wrap, permitted
+> duplicate/wrapped values defined, only meaningful properties validated, and a stated diagnostic purpose.
+>
+> **C. Widen to `u32`.** Cost it, and establish whether it solves the problem or postpones it — a 32-bit counter still wraps
+> eventually.
+>
+> **Prove the ring invariants independently of sequence values:** unique active ids; positional recency; oldest-first
+> overwrite; replacement moving to newest; `why` upgrading from 2 to 1 and never downgrading; replacement of an id whose
+> prior tombstone was dropped; `tombDropped`; append accounting. Do not include a sequence-order invariant unless the chosen
+> representation makes it valid under all permitted operations. Provide a state-transition example across sequence wrap if
+> `seq` remains.
+>
+> **Recheck the storage claim.** The raw delta of 2,800 B is right for 1,400 rows × 2 bytes, but the compressed delta was not
+> measured, and compression of a whole save is not bounded by the raw delta because changing the payload changes compression
+> interactions. Either measure it with the real save encoder or label 0.19% as a raw-size comparison rather than a guaranteed
+> bound.
+>
+> **Deliverable.** A dated follow-up and developer entry reporting the selected `seq` policy and rationale, corrected ring
+> invariants, a wrap test if applicable, whether removing `seq` changes the packed storage, correctly labelled raw versus
+> compressed estimates, and remaining uncertainties.
+>
+> **Decision boundary.** Documentation, investigation and isolated proposed-logic testing only. Do not implement the ring,
+> remove or widen `seq`, change `cells`, `SAVE_VERSION`, or any save, simulation, RNG, identity or lens behaviour. The live
+> specification remains unchanged.
 
 ## AUD-031 — tombstone recency and the packed-shape sentinel (relayed)
 
