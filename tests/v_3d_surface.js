@@ -23,12 +23,13 @@ module.exports = async (page, log) => {
 
   /* ---- the living world: a committed save, loaded the way the Import world control loads one ---- */
   const LIVING = 'settled.s2w.txt', EMPTY = 'frozen.s2w.txt';
-  const loadWorld = (text, label) => page.evaluate(async (t, label) => {
+  /* Playwright takes ONE payload, so both values travel together: a second argument is silently dropped. */
+  const loadWorld = (text, label) => page.evaluate(async ({ text, label }) => {
     const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click();
-    const o = await Saves.open(t); Saves.apply(o, label);
+    const o = await Saves.open(text); Saves.apply(o, label);
     const P = window.__planet;
     return { year: P.year, W: P.W, N: P.N, animals: P.animals.length, plants: P.species.length, fungi: P.fungi.length, land: P.animals.filter(a => a.land).length };
-  }, text, label);
+  }, { text, label });
   const living = await loadWorld(fs.readFileSync(path.join(__dirname, 'fixtures', LIVING), 'utf8'), 'VISUAL-002 M1 gate');
   check('The committed world loads through the import path with animal lineages in it', living.animals > 0 && living.land > 0, '> 0 land animals', JSON.stringify(Object.assign({ fixture: LIVING }, living)));
 
