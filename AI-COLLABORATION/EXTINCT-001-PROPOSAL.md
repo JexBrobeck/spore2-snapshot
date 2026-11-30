@@ -88,9 +88,10 @@ Every plant and fungus death observed was a **displacement at the cap** (P2/P3/F
   ledger extinction entry **only for `sub.type === 'animal'`** (`story.js:151`). Plant and fungus subjects fall through to
   `explainPlant` (`story.js:107–119`), which explains a *declining share* from the yearly record and explicitly falls back
   to "not recorded" — it cannot see a displacement at all.
-- **Chronicle** aggregates `extinct` entries into one sentence per chapter (`chronicle.js:40`). New entries change that
-  sentence's count from "the animals that died" to "all lineages that died" — correct, but a visible change to an existing
-  surface that must be disclosed.
+- **Chronicle** aggregates `extinct` entries into one sentence per chapter (`chronicle.js:40`). It counts **entries**
+  (`const ex = by('extinct')` … `ex.length`), so a group wipe written as one entry would count as one lineage no matter
+  how many died. The count is only correct once it sums `d.lineages` (§3.3), and the visible sentence changes from "the
+  animals that died" to "all lineages that died" — a change that must be disclosed and tested.
 
 ## 2. Interpretation
 
@@ -163,7 +164,30 @@ and that descendant falls back to the inferred explanation. The fallback is sile
 entry is written and no group map is persisted. Cost on demand: a linear scan of at most 256 records, only when a Why? is
 asked for a dead lineage.
 
-### 3.3 What deliberately does **not** change
+### 3.3 Chronicle must count the losses, not the entries
+
+`chronicle.js:40`'s sentence is driven by `ex.length`, so without this change a five-lineage wipe would be told as one
+death. The minimal correction, in place of that line:
+
+```js
+const ex = by('extinct'), lost = ex.reduce((n, e) => n + ((e.d && e.d.lineages) || 1), 0);
+if (lost) P.push(ex.length === 1 ? `${clean(ex[0].text)}${lost > 1 ? ` (${lost} lineages)` : ''}.` : `${lost} lineages died out.`);
+```
+
+- an ordinary extinction entry contributes **1**, a group entry contributes its `d.lineages`, so a group entry is never
+  counted twice (once as itself and once as its members);
+- a single entry keeps its own sentence — the animal wording is unchanged — and a single group wipe adds its toll in
+  brackets rather than losing the lineage's name;
+- several entries in one chapter produce the total, e.g. one ordinary death plus a wipe of five gives "6 lineages died
+  out";
+- no new field is read: `d.lineages` is written by the helper in §3.1.
+
+The expression was evaluated at this revision against four constructed entry sets (the source was not modified): one
+ordinary entry → "Zeloson died out."; one group entry with `lineages = 5` → "… (5 lineages)"; a group entry plus an
+ordinary one → "6 lineages died out."; no entries → no sentence. Today's `Chronicle.chapter` on two ordinary entries
+returns "2 lineages died out." — the change leaves that case identical.
+
+### 3.4 What deliberately does **not** change
 
 No `saves.js`, no `SAVE_VERSION`, no `deadLines`/archive change, no new persisted field, no RNG, no new counter, no change
 to any extinction condition, threshold, cap or growth rule. UI-003 is untouched: the Lost Lines panel keeps showing name,
@@ -175,6 +199,7 @@ kind, dates and parent, and gets no cause column in this step.
 | --- | --- | --- |
 | `sim.js` | the helper + 9 call sites (`4354`, `4479`, `4795`, `4652`, `4204`, `4310`, `4334`, `3963`, `3998`) | bookkeeping only |
 | `story.js` | accept plant/fungus subjects in `fromLedger` (`151`) and add `extinctionEntry` (§3.2) | read-only display |
+| `chronicle.js` | count `d.lineages` instead of entries in the extinction sentence (`40`, §3.3) | read-only display |
 | `tests/t_extinct_cause.js` | new suite | test |
 | `tests/run.js` | register the suite | test |
 
@@ -219,6 +244,10 @@ Constructed worlds:
     per-descendant entry exists either way.
 12. **Wording exactness**: a wither entry contains "suitable conditions" and "at least 0.15", and contains the word
     "climate" nowhere; a cap entry names the newcomer and the cap number.
+13. **Chronicle counts losses, not entries** (`Chronicle.chapter`, called directly with constructed entries): a group
+    entry with `d.lineages = 5` contributes 5, not 1; one ordinary entry plus that wipe gives "6 lineages died out", not 7
+    and not 2; a single group wipe keeps its own sentence and reports "(5 lineages)"; a single ordinary death still reads
+    "X died out" exactly as today; no entries means no sentence.
 
 Regressions to re-run: `t_ledger`, `t_tomb`, `t_lineage_fate`, `t_lost_lines`, `t_determinism`, `t_saves_model`,
 `t_shape`, `t_herds` (10 years, ledger stripped), `t_loadorder`.
@@ -231,8 +260,9 @@ is the existing surfaces: Why? and Chronicle, to be checked by whoever has a bro
 
 1. **Wording risk is the main risk.** The wither entry must read as a record, not a verdict. Mitigation: no causal verb
    for the suitability factor; tests assert the exact strings.
-2. **Chronicle count changes** (`chronicle.js:40`) — chapters will now say "3 lineages died out" where they said "1". That
-   is more correct, but it is a visible change and should be expected in screenshots.
+2. **Chronicle count changes** (`chronicle.js:40`) — chapters will now say "3 lineages died out" where they said "1", and
+   a wipe reports its true toll. That is more correct, but it is a visible change and should be expected in screenshots;
+   test 13 pins both the total and the no-double-count rule.
 3. **Entries accumulate** in deep-time runs; the ledger caps at 3,000 and trims oldest non-major entries first, so the
    cost is bounded but old extinction entries can eventually be trimmed. The archive's death records remain the long-term
    list of *who*; this is the record of *why*.
@@ -258,6 +288,8 @@ The audit's three points are addressed above; what remains is confirmation.
    wording is left alone.
 5. **Confirm the group-wipe fallback is acceptable**: one entry per wipe, resolved through the archive's `group` field,
    silent fallback to inference once the death record is evicted, and no new persisted state.
+6. **Confirm `chronicle.js` joins the scope** with the one-line count correction in §3.3, so a wipe's chapter reports the
+   lineages actually lost.
 
 ## 9. One finding outside this scope, recorded not acted on
 
