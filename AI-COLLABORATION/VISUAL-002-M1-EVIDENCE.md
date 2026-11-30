@@ -321,3 +321,78 @@ attachment, the mat-versus-rosette labelling, and limited readability of some an
 The same document preserves the current renders as the **before-transformation baseline** and asks for the same twelve
 specimens to be re-rendered under identical conditions once M4 is complete. It does not accept M1, does not add M1
 requirements retroactively, and does not authorise M2–M6.
+
+## 12. Diagnostics hardening (corrective, baseline `eb876bf`)
+
+The independent source audit accepted the recorder architecture and the removal of diagnostic animation-state mutation,
+but found the diagnostics could both reject a correct frame and accept an incomplete one. Those findings are corrected
+here, without any simulation, RNG, clock, save-format, reference-hash or model change.
+
+### 12.1 Part identity (finding A)
+
+A part is identified by `agentId` plus its **ordinal in the descriptor's `parts` array** (`part`), never by mesh
+category and never by instance-buffer slot. `shape` is recorded separately and cross-checked, so a category change
+without a corresponding mesh is visible instead of silent. Four legs are four parts, two eyes are two parts.
+
+The verifier fails on a repeated `(agentId, part)` pair (`duplicate`) and on any instance slot written twice
+(`slot-collision`). Regression tests use production descriptors, not simplified specimens:
+
+| Body plan (real descriptor) | Parts | Result |
+| --- | --- | --- |
+| quadruped, `limbs 2, ends 2, tail 1, reach 3, eyes 1` | 17 (4 legs, 2 eyes, 2 arms, 4 `box` feet) | passes, 0 duplicate/missing |
+| winged, `limbs 3, ends 0, tail 1` | 10 (2 wings, 2 eyes) | passes, 0 failures |
+| finned, `limbs 1, ends 0, tail 0` | 9 (3 fins, 2 eyes) | passes, 0 failures |
+
+Planted faults each fail as intended: duplicated ordinal (`duplicate`), reused slot (`slot-collision`), missing leg
+(`missing-part`), gap below a mesh count (`slot-gap`), mesh count disagreeing with submitted slots (`mesh-count`),
+displacement, rotation and non-finite components (`transform`, `nonfinite`).
+
+### 12.2 Expected-part coverage (finding B)
+
+For every agent the record carries the species it was built from. The verifier rebuilds the expected part list with
+`core.modelSpec(sp)` and requires one submitted instance per expected ordinal, independent of the renderer's own
+submission loop. Each expectation is classified explicitly:
+
+| Class | Meaning | Verdict |
+| --- | --- | --- |
+| covered | expected ordinal has a submitted instance with a matching shape | pass |
+| unsupported | descriptor category has no mesh in `ANIMAL_PARTS` | `unsupported`, reported by category |
+| capacity | agent was visible but the frozen buffer/agent cap truncated it | `truncated`, plus `omitted` when it wrote nothing |
+| intentionally excluded | agent is outside the crop, so nothing is expected | pass (no anatomy required) |
+| unexpected omission | visible agent, expected ordinal missing | `missing-part` |
+
+`box` is the only descriptor category without a mesh. `animalDescriptor` emits four `box` feet when `L.ends === 2` and
+`fungusDescriptor` emits four `box` gill plates on `gilled`; `ANIMAL_PARTS` holds the thirteen supported categories and
+has no `box`, so those parts render nothing. Real animals **are** affected, but only the `ends === 2` plans: the swept
+worst body plan (17 parts, `limbs 2, ends 1, tail 1, reach 3, eyes 1`, carnivore) uses the supported `foot` category,
+and an `ends === 2` animal loses four of its seventeen parts. The diagnostics now report that as `unsupported` rather
+than dropping it. Correcting the production geometry is a scope of its own and awaits separate authorisation.
+
+### 12.3 Capacity and freshness (finding C)
+
+The declared tier is 160 animals. The swept maximum is 17 parts per animal (160 × 17 = 2720 parts); production
+allocates per category `max(8, need × 25 + 8)`, summing to 4104 instances at that tier. The recorder is therefore
+192 agents / 6144 instances, which covers both the part total and the production slot total with margin. Storage stays
+bounded: overflow sets `truncated`, counts dropped agents and instances, and fails verification explicitly.
+
+Freshness is no longer self-referential. The page gate takes two observations 300 ms apart across real frames, requires
+the frame token to advance, requires the record's `focus` to equal the active patch, verifies the later record with
+`requireComplete`, and *also* verifies the earlier record against its own token, so a record is shown to be bound to the
+patch, terrain window and frame it was built for. A deliberately stale token must be rejected. `recorder.clear()` runs
+on surface exit, clear and dispose.
+
+### 12.4 Restoration (finding D)
+
+`538e297` removed six files that were tracked at `2e067e4`. They are restored byte-exact and committed separately
+(`3869227`), and `git diff 2e067e4 -- tests/cal` is empty. The scratch material added during investigation stays
+untracked. No history was rewritten, squashed or force-pushed.
+
+### 12.5 Verification state
+
+`node tests/run.js --full --only t_loadorder,t_rendered_frame,t_runner_gate,t_saves_model,t_vis3d,t_vis3d_surface,t_vis3d_surface_render`
+is green: 7 of 7 tests, 162 checks, 0 failed, including the 30 real-descriptor diagnostics checks.
+
+Browser gates are **not run** in this environment: there is no browser or WebGL here, so the updated page gate in
+`tests/v_3d_surface.js` is syntax-checked but unexecuted, and no screenshot gate is claimed. CPU-side verification of
+the recorded matrices remains a separate gate from rendered pixels. M1 is not accepted by this document; M2–M6 remain
+unauthorised.

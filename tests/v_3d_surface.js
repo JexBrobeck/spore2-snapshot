@@ -99,25 +99,36 @@ module.exports = async (page, log) => {
 
      The expectations are then built in Node from the captured agents through the same pure patch geometry the
      renderer uses (vis3d-surface-core.js). The renderer's own x/z/yaw/visible are never used as expected values. */
-  const sample = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => {
-    const dbg = window.__vis3d.surfaceDebug() || {};
+  /* Two observations, separated by real frames: the earlier record is kept and later checked against its own inputs, so
+     freshness is demonstrated by the token advancing rather than assumed by passing the record its own frameId. */
+  const sample = await page.evaluate(() => new Promise(resolve => {
+    const a = window.__vis3d.surfaceDebug() || {};
     const again = window.__vis3d.surfaceDebug() || {};
-    const frame = dbg.frame || null, twice = again.frame || null;
-    resolve({
-      frame, win: dbg.win,
-      repeatSame: !!(frame && twice && twice.frameId === frame.frameId && JSON.stringify(twice) === JSON.stringify(frame))
-    });
-  })));
-  /* Verified from the record the surface built while submitting: the world matrices are read back out of the instance
-     buffers, and the expectations are derived here from the agents and the terrain window, never from the renderer. */
-  const verdict = RF.verify(sample.frame, CORE, { frameId: sample.frame && sample.frame.frameId, requireComplete: true });
-  const codes = verdict.failures.map(f => f.code);
-  check('The submitted instance matrices equal the ones the agents require (read back from the buffers)', verdict.failures.length === 0, '0 failures', verdict.failures.length + ' of ' + verdict.stats.instances + ' instances — ' + RF.describe(verdict));
-  check('Every visible agent is accounted for, with unique part identities', !codes.includes('omitted') && !codes.includes('duplicate') && !codes.includes('crop'), 'no omission, duplicate or crop fault', JSON.stringify(verdict.stats));
+    setTimeout(() => requestAnimationFrame(() => {
+      const b = window.__vis3d.surfaceDebug() || {};
+      const P = window.__patch;
+      resolve({
+        first: a.frame || null,
+        repeatSame: !!(a.frame && again.frame && again.frame.frameId === a.frame.frameId && JSON.stringify(again.frame) === JSON.stringify(a.frame)),
+        later: b.frame || null,
+        focus: P ? P.k : -1,
+        win: b.win || null
+      });
+    }), 300);
+  }));
+  const first = sample.first, later = sample.later;
+  const codesOf = v => v.failures.map(f => f.code);
+  const structural = v => v.failures.filter(f => f.code !== 'unsupported');
+  const verdict = RF.verify(later, CORE, { frameId: later && later.frameId, focus: sample.focus, requireComplete: true });
+  const vFirst = RF.verify(first, CORE, { frameId: first && first.frameId });
+  check('The submitted matrices and part coverage match the agents (read back from the buffers)', structural(verdict).length === 0, '0 structural failures', structural(verdict).length + ' of ' + verdict.stats.instances + ' instances — ' + RF.describe({ failures: structural(verdict) }));
+  check('The only descriptor category without a mesh is the known box gap', !codesOf(verdict).includes('unsupported') || Object.keys(verdict.stats.unsupported).join(',') === 'box', 'box only', JSON.stringify(verdict.stats.unsupported));
   check('The tile reports a visible relief window', !!(sample.win && sample.win.n > 1 && sample.win.max > sample.win.min), 'relief', JSON.stringify(sample.win));
-  check('A diagnostic read is repeatable and does not advance the frame', sample.repeatSame, 'same frame token and data', sample.repeatSame);
-  check('A stale frame token is rejected', RF.verify(sample.frame, CORE, { frameId: (sample.frame ? sample.frame.frameId : 0) - 1 }).failures.some(f => f.code === 'stale'), 'stale', 'rejected');
-  check('The rendered sample is not empty', !!(sample.frame && sample.frame.captured.length > 0), '> 0 instances', sample.frame && sample.frame.captured.length);
+  check('A diagnostic read is repeatable within a frame', sample.repeatSame, 'same token and data', sample.repeatSame);
+  check('Frames advance and the record belongs to the current patch', !!(first && later && later.frameId > first.frameId && later.focus === sample.focus), 'newer token, same focus', JSON.stringify({ first: first && first.frameId, later: later && later.frameId, focus: later && later.focus, observed: sample.focus }));
+  check('An earlier record still verifies against its own inputs', structural(vFirst).length === 0, '0 structural failures', structural(vFirst).length + ' — ' + RF.describe({ failures: structural(vFirst) }));
+  check('A stale frame token is rejected', codesOf(RF.verify(later, CORE, { frameId: (later ? later.frameId : 0) - 1 })).includes('stale'), 'stale', 'rejected');
+  check('The rendered sample is not empty', !!(later && later.captured.length > 0), '> 0 instances', later && later.captured.length);
   await page.screenshot({ path: '/tmp/3d-surface-tile.png' });
 
   /* the planet must not advance while the surface animates (the close-up pauses the planet by design; the step count

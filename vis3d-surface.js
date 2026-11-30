@@ -219,7 +219,7 @@ export function createSurface(opts) {
     for (const t of ANIMAL_PARTS) animals.meshes[t].count = 0;
     if (patch !== lastPatch) { lastPatch = patch; states.clear(); }
     /* The frame token ties these inputs to the matrices submitted below. */
-    recorder.begin({ time, win, winKey: win ? S.reliefKey(win) : '', agents: alive });
+    recorder.begin({ time, win, winKey: win ? S.reliefKey(win) : '', focus: k, tierCap: prof.animals, agents: alive });
     const counts = {};
     const group = new THREE.Matrix4(), c = new THREE.Color();
     for (const a of alive) {
@@ -237,7 +237,8 @@ export function createSurface(opts) {
       const tint = a.sick ? 0.72 : 1, base = d.color;
       c.setRGB(base[0] / 255 * tint, base[1] / 255 * tint, base[2] / 255 * tint);
       let wrote = 0, full = 0;
-      for (const p of d.parts) {
+      for (let pi = 0; pi < d.parts.length; pi++) {
+        const p = d.parts[pi];
         const m = animals.meshes[p.shape]; if (!m) continue;
         const i = counts[p.shape] || 0; if (i >= m.instanceMatrix.count) { full++; continue; }
         outM.multiplyMatrices(group, poseMatrix(p, bob, gait, moving));
@@ -245,8 +246,9 @@ export function createSurface(opts) {
         const fixed = p.shape === 'eye' || p.shape === 'beak' || p.shape === 'foot' || p.shape === 'tooth';
         m.setColorAt(i, fixed ? c.setRGB(1, 1, 1) : c.setRGB(base[0] / 255 * tint, base[1] / 255 * tint, base[2] / 255 * tint));
         counts[p.shape] = i + 1;
-        /* the world matrix is copied out of the buffer that was just written, not from outM */
-        recorder.submit(slotA, a.id, p.shape, i, partM.elements, m.instanceMatrix.array, i);
+        /* the world matrix is copied out of the buffer that was just written, not from outM; the descriptor ordinal
+           is the identity, so four legs are four parts rather than a duplicate category */
+        recorder.submit(slotA, a.id, pi, p.shape, i, partM.elements, m.instanceMatrix.array, i);
         wrote++;
       }
       if (wrote) { renderedAnimals++; recorder.outcome(slotA, 'submitted'); }
@@ -256,6 +258,9 @@ export function createSurface(opts) {
       const m = animals.meshes[t]; m.count = Math.min(counts[t] || 0, m.instanceMatrix.count);
       m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
+    const finished = {};
+    for (const t of ANIMAL_PARTS) finished[t] = animals.meshes[t].count;
+    recorder.meshCounts(finished);
   }
 
   function setStructural(sn) {
@@ -320,7 +325,7 @@ export function createSurface(opts) {
       snap = sn || snap; active = true; entering = 0; time = 0; yaw = 0.62; pitch = 0.34; dist = 15.5;
       if (sn && sn.focus >= 0) { setStructural(sn); updateSky(); updateCamera(0); }
     },
-    exit() { active = false; clearContent(true); dropAnimals(); if (scene.fog) { /* keep the scene for the next entry */ } structural = ''; ecology = ''; },
+    exit() { active = false; clearContent(true); dropAnimals(); recorder.clear(); if (scene.fog) { /* keep the scene for the next entry */ } structural = ''; ecology = ''; },
     frame(sn, dt) {
       if (!sn || !sn.planet || !(sn.focus >= 0)) return;
       snap = sn; time += Math.min(0.1, dt || 0.016);
@@ -365,9 +370,9 @@ export function createSurface(opts) {
         frame: recorder.snapshot(win ? S.reliefKey(win) : '')
       };
     },
-    clear() { clearContent(true); dropAnimals(); structural = ''; ecology = ''; },
+    clear() { clearContent(true); dropAnimals(); recorder.clear(); structural = ''; ecology = ''; },
     dispose() {
-      clearContent(true); dropAnimals();
+      clearContent(true); dropAnimals(); recorder.clear();
       matTerrain.dispose(); matPlant.dispose(); matFungus.dispose(); matWater.dispose(); matAnimal.dispose();
       scene.clear();
     }

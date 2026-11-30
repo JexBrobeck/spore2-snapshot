@@ -5,45 +5,62 @@
  * advanced the animation state it was given. This recorder is written *from the submission path*: every matrix is read
  * back out of the `InstancedMesh` buffer after `setMatrixAt`, so it records bytes that were actually submitted.
  *
- * It is read-only by construction: it never calls into the renderer or the pose code, and `snapshot()` returns a fresh
- * copy every time. Storage is preallocated and bounded; a frame that overflows is marked `truncated` rather than
- * growing without limit.
+ * Read-only by construction: it never calls into the renderer or the pose code, and `snapshot()` returns a fresh copy.
+ * Storage is preallocated and bounded; a frame that overflows is marked `truncated` rather than growing without limit.
  *
- * Frame token: every `begin()` takes the next `frameId`, and the agents, terrain window key and submissions of that
- * frame are tied to it. A comparison naming an older token is rejected by tests/rendered-frame.js.
+ * Identity. A body plan contains repeated categories — four legs, two eyes, two wings, three fins. An instance is
+ * therefore identified by the agent plus the *descriptor part ordinal* (`part`), never by `shape` alone; `shape` is the
+ * mesh category and stays recorded for cross-checking against the descriptor.
  */
 
 const SHAPES = ['body', 'belly', 'head', 'eye', 'leg', 'tail', 'fin', 'wing', 'beak', 'trunk', 'arm', 'foot', 'tooth'];
 const OUTCOME = { none: 0, submitted: 1, cropped: 2, nospec: 3, capacity: 4, invalid: 5, noparts: 6 };
 const OUTCOME_NAME = ['none', 'submitted', 'cropped', 'nospec', 'capacity', 'invalid', 'noparts'];
+/* The species fields modelSpec() reads. They are copied as data so the verifier can rebuild the descriptor itself. */
+const SPEC_FIELDS = ['id', 'name', 'animal', 'fungus', 'diet', 'leafType', 'mode', 'color', 'L', 'g'];
 
 export function createFrameRecorder(opts) {
   const o = opts || {};
-  const maxAgents = Math.max(1, o.maxAgents || 96);
-  const maxInstances = Math.max(1, o.maxInstances || 2048);
+  /* Defaults cover the declared tier capacity (160 animals) at the largest body plan the descriptors can produce
+     (25 slots per animal across the thirteen categories): 160 x 25 + 8 spare per category = 4104. */
+  const maxAgents = Math.max(1, o.maxAgents || 192);
+  const maxInstances = Math.max(1, o.maxInstances || 6144);
 
   const inId = new Int32Array(maxAgents);
   const inX = new Float64Array(maxAgents), inY = new Float64Array(maxAgents), inTh = new Float64Array(maxAgents);
   const inOut = new Uint8Array(maxAgents);
+  const inSp = new Array(maxAgents);
   const capAgent = new Int32Array(maxInstances);
+  const capPart = new Int32Array(maxInstances);
   const capShape = new Uint8Array(maxInstances);
   const capSlot = new Int32Array(maxInstances);
   const capLocal = new Float64Array(maxInstances * 16);
   const capWorld = new Float64Array(maxInstances * 16);
+  const meshCount = new Int32Array(SHAPES.length);
 
-  let frameId = 0, at = 0, agentCount = 0, nAg = 0, nIn = 0;
+  let frameId = 0, at = 0, focus = -1, agentCount = 0, nAg = 0, nIn = 0, tierCap = 0;
   let winRef = null, winKey = '', droppedAgents = 0, droppedInstances = 0;
+
+  const copySpec = sp => {
+    if (!sp) return null;
+    const out = {};
+    for (const f of SPEC_FIELDS) if (sp[f] !== undefined) out[f] = f === 'L' || f === 'g' ? Object.assign({}, sp[f]) : sp[f];
+    return out;
+  };
 
   function begin(meta) {
     const m = meta || {};
     frameId += 1;
     at = Number.isFinite(m.time) ? m.time : 0;
+    focus = Number.isFinite(m.focus) ? m.focus : -1;
+    tierCap = Number.isFinite(m.tierCap) ? m.tierCap : 0;
     winRef = m.win || null;
     winKey = m.winKey || '';
     const agents = Array.isArray(m.agents) ? m.agents : [];
     agentCount = agents.length;
     nAg = 0; nIn = 0;
     droppedAgents = 0; droppedInstances = 0;
+    meshCount.fill(0);
   }
 
   /** Record one authoritative agent input, in the order the renderer considered it. Returns its slot, or -1. */
@@ -53,6 +70,7 @@ export function createFrameRecorder(opts) {
     inId[i] = a.id | 0;
     inX[i] = +a.x; inY[i] = +a.y; inTh[i] = +(a.th || 0);
     inOut[i] = OUTCOME.none;
+    inSp[i] = copySpec(a.sp);
     return i;
   }
 
@@ -63,14 +81,16 @@ export function createFrameRecorder(opts) {
   }
 
   /**
-   * Record one submitted instance. `buffer` is the InstancedMesh's own matrix array and `slot` the index written;
+   * Record one submitted instance. `buffer` is the InstancedMesh's own matrix array and `bufferSlot` the index written;
    * the world matrix is copied from there, not from the value the caller composed, so this observes the submission.
+   * `part` is the descriptor ordinal, which is what makes four legs four distinct parts.
    */
-  function submit(slot, agentId, shape, instanceSlot, local, buffer, bufferSlot) {
+  function submit(slot, agentId, part, shape, instanceSlot, local, buffer, bufferSlot) {
     if (nIn >= maxInstances) { droppedInstances += 1; return false; }
     if (!buffer || !(bufferSlot >= 0) || (bufferSlot + 1) * 16 > buffer.length) return false;
     const i = nIn++;
     capAgent[i] = agentId | 0;
+    capPart[i] = part | 0;
     const si = SHAPES.indexOf(shape);
     capShape[i] = si >= 0 ? si : 255;
     capSlot[i] = instanceSlot | 0;
@@ -80,12 +100,20 @@ export function createFrameRecorder(opts) {
     return true;
   }
 
-  /** Only meaningful as a marker; the record is final once the caller stops submitting. */
+  /** The mesh count the renderer finished with, per category, so coverage can be checked against the buffers. */
+  function meshCounts(counts) {
+    if (!counts) return;
+    for (let i = 0; i < SHAPES.length; i++) meshCount[i] = counts[SHAPES[i]] | 0;
+  }
+
   function end() { return frameId; }
 
+  /** Drop the record. Called when the surface exits or is disposed, so no stale frame outlives its scene. */
   function clear() {
-    frameId += 1; at = 0; agentCount = 0; nAg = 0; nIn = 0;
+    frameId += 1; at = 0; focus = -1; agentCount = 0; nAg = 0; nIn = 0; tierCap = 0;
     winRef = null; winKey = ''; droppedAgents = 0; droppedInstances = 0;
+    for (let i = 0; i < maxAgents; i++) { inSp[i] = null; inOut[i] = 0; }
+    meshCount.fill(0);
   }
 
   /**
@@ -96,25 +124,27 @@ export function createFrameRecorder(opts) {
   function snapshot(currentWinKey) {
     const stale = currentWinKey !== undefined && currentWinKey !== winKey;
     const inputs = new Array(nAg);
-    for (let i = 0; i < nAg; i++) inputs[i] = { id: inId[i], x: inX[i], y: inY[i], th: inTh[i], outcome: OUTCOME_NAME[inOut[i]] };
+    for (let i = 0; i < nAg; i++) inputs[i] = { id: inId[i], x: inX[i], y: inY[i], th: inTh[i], outcome: OUTCOME_NAME[inOut[i]], sp: inSp[i] ? copySpec(inSp[i]) : null };
     const captured = new Array(nIn);
     for (let i = 0; i < nIn; i++) {
       const local = new Array(16), world = new Array(16);
       for (let k = 0; k < 16; k++) { local[k] = capLocal[i * 16 + k]; world[k] = capWorld[i * 16 + k]; }
-      captured[i] = { agentId: capAgent[i], shape: SHAPES[capShape[i]] || 'unknown', slot: capSlot[i], local, world };
+      captured[i] = { agentId: capAgent[i], part: capPart[i], shape: SHAPES[capShape[i]] || 'unknown', slot: capSlot[i], local, world };
     }
     const heights = winRef && winRef.heights && !stale ? Array.from(winRef.heights) : null;
+    const meshes = {};
+    for (let i = 0; i < SHAPES.length; i++) meshes[SHAPES[i]] = meshCount[i];
     return {
-      frameId, at, agentCount, agentsRecorded: nAg, instances: nIn,
+      frameId, at, focus, tierCap, agentCount, agentsRecorded: nAg, instances: nIn,
       truncated: droppedAgents > 0 || droppedInstances > 0,
       dropped: { agents: droppedAgents, instances: droppedInstances },
       caps: { maxAgents, maxInstances },
       shapes: SHAPES.slice(),
-      inputs, captured,
+      inputs, captured, meshes,
       winKey, winStale: stale,
       win: heights ? { n: winRef.n, cell: winRef.cell, size: winRef.size, centre: winRef.centre, heights } : null
     };
   }
 
-  return { begin, agent, outcome, submit, end, clear, snapshot, OUTCOME, OUTCOME_NAME, SHAPES, caps: { maxAgents, maxInstances } };
+  return { begin, agent, outcome, submit, meshCounts, end, clear, snapshot, OUTCOME, OUTCOME_NAME, SHAPES, SPEC_FIELDS, caps: { maxAgents, maxInstances } };
 }
