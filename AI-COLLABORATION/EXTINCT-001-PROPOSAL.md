@@ -1,7 +1,9 @@
 # EXTINCT-001 — plant and fungus extinction causes: proposal
 
 Investigation only. Nothing in the game, the tests, the save format or the UI was changed. Written 2026-11-30 at `0052195`
-under the director's Phase-1/2/3 authorisation.
+under the director's Phase-1/2/3 authorisation; **revised at `771af47` after the independent audit**, which asked for three
+clarifications — suitability wording, group-wipe lookup, and animal displacement. Sections 1.1–1.3, 3, 4, 6, 7 and 8 carry
+the revisions.
 
 The diagnostic behind the measured numbers is committed with this proposal: `tests/cal/extinct_cause_probe.js`. It is
 read-only on disk, wraps `recordDeath` in memory to count pathways, and changes nothing (re-run it with
@@ -27,7 +29,8 @@ fungus extinction is not one path but seven, and they have different causes.
 | A2 | animal | `evolveAnimals` (cap) | `sim.js:3963` | `MAX_ANIMALS` (12); rarest, with a habitat-kind tie-break | **no** |
 | A3 | animal | `designAnimalAt` (cap) | `sim.js:3998` | player sets one down while 12 exist | **no** |
 
-So 9 of 10 pathways are silent, and the one that speaks (A1) is the rarest in practice (§1.4).
+So 9 of 10 pathways are silent today, and the one that speaks (A1) is the rarest in practice (§1.4). This proposal raises
+all ten to one record each.
 
 ### 1.2 What is actually known at the moment of death
 
@@ -41,9 +44,10 @@ Verified in code, not inferred:
   only be displaced by a newcomer that gained a part or a leaf type (`up_`, `sim.js:4431`).
 - **The displacing lineage** — `d` is in scope at P2/P3/F2/F3, so its name and id can be recorded.
 - **Player authorship** — P3/P4/F3 are player actions; the code path knows it and P4 already writes a `note()`.
-- **`sp.suit`** — per-tile suitability for the *current* climate, recomputed each year (`computeSuit`, `sim.js:1937–1963`):
-  temperature against `g.tOpt`, a `Tmax` threshold, a rainfall threshold, rooting, minus upkeep, times CO₂/vigour
-  (`sim.js:1937–1963`). It is a deterministic read, needs no new state.
+- **`sp.suit`** — per-tile suitability, recomputed each year (`computeSuit`, `sim.js:1937–1963`): a temperature fit around
+  `g.tOpt`, a maximum-temperature threshold, a rainfall threshold, rooting or wet ground, minus its upkeep, times CO₂ and
+  vigour. **It is not a climate score alone**, and a low value does not mean the climate was unsuitable. Deterministic
+  read; needs no new state.
 - **`sp.cover`** — may be entirely zero at death: growth zeroes any cell under 1e-4 (`sim.js:2044`), so "where it last
   grew" can be gone by the time `share < 1e-4`.
 
@@ -51,11 +55,12 @@ Verified in code, not inferred:
 
 The growth equation has four sinks: shading (`space[k] -= v * sp.shade`, `sim.js:2047`), grazing (`aGraze`), parasitism
 (`fPara`), and insufficient suitability (`su[k]`). **None of these is stored per lineage.** At death the model can say
-*that* a lineage fell under the threshold, and it can measure the climate's fit, but it cannot say which sink did it.
-Any sentence of the form "the climate killed it" or "it was shaded out" would be an invention.
+*that* a lineage fell under the threshold, and it can measure the lineage's suitability, but it cannot say which sink did
+it. Any sentence of the form "the climate killed it" or "it was shaded out" would be an invention.
 
-Correspondingly, `suit` is a measurement of the climate's fit, not a verdict; and the cap branches are different in kind —
-there the code *chose* the victim, so the cause is exact and nameable.
+Correspondingly, `suit` is a measurement of the lineage's own suitability — climate, water, rooting, upkeep, CO₂, vigour —
+not a verdict; and the cap branches are different in kind: there the code *chose* the victim, so the cause is exact and
+nameable.
 
 ### 1.4 Measured behaviour, 200 world-years
 
@@ -72,7 +77,7 @@ Every plant and fungus death observed was a **displacement at the cap** (P2/P3/F
 1. The player-visible losses the director just shipped (UI-003) are, in practice, mostly **"a newcomer took its place"**,
    which is the one cause the code knows exactly.
 2. P1/F1 (withering) is real but rare enough not to appear in 200 years of either fixture. Its honest explanation is
-   necessarily weaker: the trigger plus the climate measurement, with no attribution.
+   necessarily weaker: the trigger plus the suitability measurement, with no attribution.
 
 ### 1.5 Existing machinery that should be reused, and one gap
 
@@ -102,39 +107,61 @@ few years; the yearly history is sampled and can miss the last years; and the di
 
 ## 3. Proposed design
 
-One helper on the planet, one entry per extinction, called from the seven call sites:
+One helper on the planet, one entry per extinction (one entry for a whole group wipe), called from the nine call sites:
 
 ```
 noteExtinction(sp, kind, how, extra)   // sim.js; returns the entry id, 0 when the ledger is off
 ```
 
-- writes `Lg.add(this, 'extinct', { text, p: sp.id, pn: sp.name, c: [...] })`;
-- computes the habitat measurement only when the ledger is on and only when `how === 'wither'`;
+- writes `Lg.add(this, 'extinct', { text, p: sp.id, pn: sp.name, c: [...] })`, plus `d: { group, lineages }` for a wipe;
+- computes the suitability measurement only when the ledger is on and only when `how === 'wither'`;
 - uses no random numbers, mutates nothing but `P.ledger`, and is skipped entirely when `Ledger.OFF.all` is true.
 
 ### 3.1 Wording, per pathway
 
 | Pathway | `text` | causes |
 | --- | --- | --- |
-| P1/F1 wither | `${sp.name} died out` | `W('fewer than 1 in 10,000 of the land for four years running')`, `F('share', sp.share, 'its share of the land at the end')`, `F('habitat', pct, 'the land its climate still allowed', '% of the land')` |
+| P1/F1 wither | `${sp.name} died out` | `W('fewer than 1 in 10,000 of the land for four years running')`, `F('share', sp.share, 'its share of the land at the end')`, `F('suitability', pct, 'the share of land where its suitability reached at least 0.15', '%')` |
 | P2 displacement (newcomer gained a part) | `${sp.name} was crowded out by ${d.name}` | `W('the world was full: 14 plant lineages, and a newcomer with a new part took the rarest place')`, `F('share', …)` |
 | P2 displacement (victim under 1 %) | same | `W('the world was full: 14 plant lineages, and a newcomer took the place of the rarest, which held less than 1% of the land')`, `F('share', …)` |
 | P3 player design | `${sp.name} was displaced by ${d.name}, a lineage you set down` | `W('the world was full: 14 plant lineages')`, `F('share', …)` |
-| P4 player wipe | `${top.name} and its descendants were wiped out` | `W('you wiped them out')`, `F('lineages', n, 'lineages lost with it')` |
+| P4 player wipe | `${top.name} and its descendants were wiped out` | `W('you wiped them out')`, `F('lineages', n, 'lineages lost with it')`; entry carries `d.group = top.id` |
+| A2 animal displacement | `${sp.name} was crowded out by ${d.name}` | `W('the world was full: 12 animal lineages')`, `F('share', sp.share, 'its share of the land or sea at the end')` |
+| A3 animal design displacement | `${sp.name} was displaced by ${d.name}, a lineage you set down` | `W('the world was full: 12 animal lineages')` |
 | F2/F3 | as P2/P3 with 10 and fungus wording | as above |
 
-Numbers in the sentences come from `MAX_SPECIES`/`MAX_FUNGI`, never typed in, so a future cap change cannot make them lie.
+Numbers in the sentences come from `MAX_SPECIES`/`MAX_FUNGI`/`MAX_ANIMALS`, never typed in, so a future cap change cannot
+make them lie.
 
-The habitat measurement is the area-weighted fraction of land where `sp.suit >= 0.15` — the same threshold the model
+The suitability measurement is the area-weighted fraction of land where `sp.suit >= 0.15` — the same threshold the model
 already uses when a seed or spore jumps ahead (`sim.js:2053`, `sim.js:4145`) and when a new fungus takes hold
-(`sim.js:4294`). It is labelled as what the climate still allowed,
-**not** as the cause; no sentence says the climate killed anything.
+(`sim.js:4294`). It is labelled as **land where this lineage still had suitable conditions**, and described as a share,
+not attributed to climate and not offered as the cause; no sentence says the climate killed anything. The phrase must
+survive review unchanged: `suit` mixes climate with water, rooting, upkeep, CO₂ and vigour.
 
-### 3.2 Why? must be told that plants and fungi now speak
+### 3.2 Why? must be able to read them — including a group wipe
 
-`story.js:151` accepts a ledger extinction entry only for animals. One line changes to accept `plant` and `fungus`
-subjects too, so a plant's Why? shows its recorded cause instead of falling through to the inferred decline path. This is
-the only change outside `sim.js`, and without it the entries would be written but never read by the surface they exist for.
+Two display-side changes in `story.js`:
+
+1. **Accept the kingdoms.** `fromLedger` (`story.js:151`) takes an `extinct` entry only when `sub.type === 'animal'`. It
+   becomes the three kingdoms, so a plant or fungus subject shows its recorded cause instead of falling through to the
+   inferred decline path.
+2. **Resolve a group wipe.** `killLineageAt` removes a lineage and all its descendants and the proposal writes **one**
+   entry with `p = top.id`. `recordDeath` already stores `group` on every archive chain entry (`sim.js:3241–3242`, called
+   with `top.id` at `sim.js:4652`), so a descendant resolves without any new persisted state:
+
+```
+extinctionEntry(P, id):
+  1. entry with k === 'extinct' and p === id              // its own death, or the top of a wipe
+  2. else the archive chain record for id, take its group
+     → entry with p === group, or with d.group === group  // the wipe that took it
+  3. else null                                            // evicted or never recorded: fall back as today
+```
+
+Step 2 reads `P.deadLines.chain`, capped at 256 records: a recent wipe resolves; a wipe older than 256 deaths does not,
+and that descendant falls back to the inferred explanation. The fallback is silent and honest — no per-descendant ledger
+entry is written and no group map is persisted. Cost on demand: a linear scan of at most 256 records, only when a Why? is
+asked for a dead lineage.
 
 ### 3.3 What deliberately does **not** change
 
@@ -146,8 +173,8 @@ kind, dates and parent, and gets no cause column in this step.
 
 | File | Change | Nature |
 | --- | --- | --- |
-| `sim.js` | the helper + 7 call sites (`4354`, `4479`, `4795`, `4652`, `4204`, `4310`, `4334`) | bookkeeping only |
-| `story.js` | one line in `fromLedger` (`151`) to accept plant/fungus subjects | read-only display |
+| `sim.js` | the helper + 9 call sites (`4354`, `4479`, `4795`, `4652`, `4204`, `4310`, `4334`, `3963`, `3998`) | bookkeeping only |
+| `story.js` | accept plant/fungus subjects in `fromLedger` (`151`) and add `extinctionEntry` (§3.2) | read-only display |
 | `tests/t_extinct_cause.js` | new suite | test |
 | `tests/run.js` | register the suite | test |
 
@@ -157,7 +184,7 @@ recommend it.
 
 ## 5. Cost
 
-- One habitat pass is **0.12 ms** on the 144×72 fixture (10,368 cells, measured). Scaling linearly, a legal maximum map
+- One suitability pass is **0.12 ms** on the 144×72 fixture (10,368 cells, measured). Scaling linearly, a legal maximum map
   (524,288 cells) would be about **6 ms**, paid once per withered lineage — not per year. Extrapolation, not a measurement.
 - Entry volume: 5 plant/fungus deaths per 100 years on `realms`, 5 on `ancient`. At roughly 200 bytes an entry that is
   about 10 bytes a year in the save, against 1.67 MB for a `realms` save.
@@ -168,22 +195,30 @@ recommend it.
 Constructed worlds:
 
 1. **Wither, plant**: drive a lineage under 1e-4 for four years; exactly one `extinct` entry, `p`/`pn` set, the
-   four-year trigger and the end share present, habitat present and in 0…100.
+   four-year trigger and the end share present, suitability present and in 0…100.
 2. **Wither, fungus**: same, with fungus wording and `fExtinct` still incremented once.
-3. **No fabrication**: a wither where no land reaches suit ≥ 0.15 → the habitat factor is **omitted**, and the entry
-   contains no climate claim.
+3. **No fabrication**: a wither where no land reaches suit ≥ 0.15 → the suitability factor is **omitted**, and the entry
+   contains neither a climate claim nor any causal claim.
 4. **Displacement, evolution**: fill the cap, force a newcomer; text names the newcomer, cause names the cap, victim is the
    rarest (assert against the population the code chose).
 5. **Displacement, player design**: text says "you set down", names the lineage.
-6. **Player wipe**: one entry for a group wipe, not one per descendant; `lineages` count correct.
-7. **Animal paths untouched**: A1 still writes exactly its existing entry; A2/A3 unchanged in this step.
+6. **Player wipe**: one entry for a group wipe, not one per descendant; `lineages` count correct; `d.group` set to the top
+   lineage.
+7. **Animal paths**: A1 writes exactly the entry it writes today (same text, same causes — unchanged); A2 and A3 now
+   write displacement entries naming the newcomer and the cap of 12.
 8. **No behaviour change (the important one)**: run the same fixture and seed 60 years twice, once with `Ledger.OFF.all`
    true and once false; the world hashes must be identical with the ledger stripped, and both must equal a pre-change
    recording. Run twice with the ledger on: identical hashes.
 9. **Save round trip**: save → load → save byte-identical with the new entries; a save written before this change loads
    unchanged.
-10. **Story surface**: a plant extinction entry is returned by `story.js` for a plant subject (the §3.2 line), and an
+10. **Story surface**: a plant extinction entry is returned by `story.js` for a plant subject (the §3.2 change), and an
     animal entry still is.
+11. **Group lookup, and its limit**: wipe a lineage that has descendants; asking for a descendant's subject returns the
+    group entry's text, and there is exactly one entry for the group. Then evict that descendant's archive record (record
+    more than 256 deaths) and ask again: the lookup returns null, the inferred path answers, and nothing throws. No
+    per-descendant entry exists either way.
+12. **Wording exactness**: a wither entry contains "suitable conditions" and "at least 0.15", and contains the word
+    "climate" nowhere; a cap entry names the newcomer and the cap number.
 
 Regressions to re-run: `t_ledger`, `t_tomb`, `t_lineage_fate`, `t_lost_lines`, `t_determinism`, `t_saves_model`,
 `t_shape`, `t_herds` (10 years, ledger stripped), `t_loadorder`.
@@ -195,7 +230,7 @@ is the existing surfaces: Why? and Chronicle, to be checked by whoever has a bro
 ## 7. Risks and trade-offs
 
 1. **Wording risk is the main risk.** The wither entry must read as a record, not a verdict. Mitigation: no causal verb
-   for the habitat factor; tests assert the exact strings.
+   for the suitability factor; tests assert the exact strings.
 2. **Chronicle count changes** (`chronicle.js:40`) — chapters will now say "3 lineages died out" where they said "1". That
    is more correct, but it is a visible change and should be expected in screenshots.
 3. **Entries accumulate** in deep-time runs; the ledger caps at 3,000 and trims oldest non-major entries first, so the
@@ -206,15 +241,23 @@ is the existing surfaces: Why? and Chronicle, to be checked by whoever has a bro
 5. **A1's wording stays as it is** — "fewer than 1 in 10,000 of the planet" — even though it says *planet* for a
    land-or-sea animal. Normalising the three kingdoms' wording is a separate, small decision; changing it silently would
    rewrite an existing record's style.
+6. **A group wipe older than the archive window loses its link.** The lookup in §3.2 needs the descendant's chain record,
+   and the chain holds 256 deaths. Beyond that the descendant falls back to the inferred explanation, which cannot say a
+   player did it. Adding a persistent group map would fix it at the cost of new saved state; this proposal does not, and
+   states the limit instead.
 
 ## 8. Decisions requested
 
-1. **Approve the ledger design** (§3) or ask for a different surface.
-2. **Approve the `sim.js` change** — seven call sites plus a helper, bookkeeping only, but it is `sim.js`.
-3. **Approve the one-line `story.js` change**, without which Why? ignores the new entries.
-4. **Extend to animal displacement (A2/A3) in the same step?** It is the same helper and would close the asymmetry
-   completely; leaving it out means animals still disappear silently on 2 of 3 paths. My recommendation: include it.
-5. **Player wipe (P4): one entry for the group** (recommended) or one per lineage.
+The audit's three points are addressed above; what remains is confirmation.
+
+1. **Approve the revised design** (§3), including the suitability wording in §3.1 — "land where this lineage still had
+   suitable conditions" — which replaces the earlier climate phrasing.
+2. **Approve the `sim.js` change**: a helper and nine call sites, bookkeeping only, but it is `sim.js`.
+3. **Approve the `story.js` changes**: the three-kingdom `fromLedger` and the `extinctionEntry` lookup (§3.2).
+4. **Confirm animal A2/A3 are included** (the audit recommended it; the proposal now does it) and that A1's existing
+   wording is left alone.
+5. **Confirm the group-wipe fallback is acceptable**: one entry per wipe, resolved through the archive's `group` field,
+   silent fallback to inference once the death record is evicted, and no new persisted state.
 
 ## 9. One finding outside this scope, recorded not acted on
 
