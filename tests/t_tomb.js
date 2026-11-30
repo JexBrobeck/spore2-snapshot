@@ -18,6 +18,14 @@ const withRing = (idArr, whyArr, len) => {
 };
 const refused = g => { try { Saves.checkGame(g); return null; } catch (e) { return e.message; } };
 
+const refused2 = g => { try { Saves.checkGame(g); return null; } catch (e) { return e.message; } };
+/** a complete, empty archive, with overrides, planted in a freshly decoded world */
+const archive = over => Object.assign({
+  chain: [], shape: [], dropped: 0, droppedProtected: 0, deathsTotal: 0, deathsRecorded: 0, deathsRetained: 0, tombDropped: 0,
+  tomb: { id: new Uint32Array(256), why: new Uint8Array(256), len: 0 }
+}, over || {});
+const withArchive = a => { const g = openFixture('realms.s2w.txt').g; planetOf(g).deadLines = a; return g; };
+const rec = (id, over) => Object.assign({ id, kind: 'plant', name: 'L' + id, parent: 0, parentName: '', born: 0, died: 0, group: id }, over || {});
 const o = openFixture('realms.s2w.txt'), p = o.cur;
 
 /* 1. a v2 world from before the archive still loads, and has none */
@@ -94,6 +102,49 @@ const lost = (live.extinct + live.fExtinct + live.aExtinct) - before;
 check('Every lineage lost in 60 years was recorded once', D.deathsRecorded === lost, lost, D.deathsRecorded);
 check('Every tombstone came from a dropped chain entry', D.tomb.len + D.tombDropped === D.dropped, D.dropped, `${D.tomb.len} + ${D.tombDropped}`);
 check('Chain ids are real lineage ids', D.chain.every(e => Number.isInteger(e.id) && e.id >= 1), 'all', 'checked');
+
+
+/* 10. a present archive must be complete: deadArchive() only initialises an absent field */
+check('A complete empty archive is accepted', refused2(withArchive(archive())) === null, 'accepted', refused2(withArchive(archive())) || 'accepted');
+const m1 = refused2(withArchive({}));
+check('An archive with no lists is refused', /death chain list is missing/.test(m1 || ''), 'refused', m1 || 'accepted');
+const noTomb = archive(); delete noTomb.tomb;
+const m2 = refused2(withArchive(noTomb));
+check('An archive with no tombstone block is refused', /tombstone block is missing/.test(m2 || ''), 'refused', m2 || 'accepted');
+const noCount = archive(); delete noCount.deathsTotal;
+const m3 = refused2(withArchive(noCount));
+check('An archive with a missing counter is refused', /deathsTotal count is missing/.test(m3 || ''), 'refused', m3 || 'accepted');
+const m4 = refused2(withArchive(archive({ chain: {} })));
+check('An archive whose chain is not a list is refused', /death chain list is missing/.test(m4 || ''), 'refused', m4 || 'accepted');
+const m5 = refused2(withArchive(archive({ chain: Array.from({ length: 257 }, (_, i) => rec(i + 1)) })));
+check('A chain past its cap is refused', /more than 256/.test(m5 || ''), 'refused', m5 || 'accepted');
+const m6 = refused2(withArchive(archive({ shape: Array.from({ length: 65 }, (_, i) => ({ id: i + 1, cells: 1 })) })));
+check('A shape list past its cap is refused', /more than 64/.test(m6 || ''), 'refused', m6 || 'accepted');
+const m7 = refused2(withArchive(archive({ chain: [rec(1, { born: 50, died: 40 })] })));
+check('A death record that died before it was born is refused', /impossible dates/.test(m7 || ''), 'refused', m7 || 'accepted');
+const m8 = refused2(withArchive(archive({ chain: [rec(0)] })));
+check('A death record naming no lineage is refused', /names no lineage/.test(m8 || ''), 'refused', m8 || 'accepted');
+const m9 = refused2(withArchive(archive({ chain: [rec(5), rec(5)] })));
+check('Two death records for one lineage are refused', /two death records name the same lineage/.test(m9 || ''), 'refused', m9 || 'accepted');
+const m10 = refused2(withArchive(archive({ chain: [rec(1, { died: 999999 })] })));
+check('A death record dated after the world is refused', /died after the world's year/.test(m10 || ''), 'refused', m10 || 'accepted');
+const m11 = refused2(withArchive(archive({ shape: [{ id: 3, cells: 9e9 }] })));
+check('A shape holding more cells than the map is refused', /impossible number of cells/.test(m11 || ''), 'refused', m11 || 'accepted');
+
+/* 11. protected ancestry: a living lineage's parent chain is evicted last, at any depth */
+const w = openFixture('realms.s2w.txt').cur, E = w.deadArchive();
+w.animals.push({ id: 99001, parent: 500, name: 'heir', cover: null });
+for (let i = 0; i < 256; i++) w.recordDeath(stub(500 + i), 'plant');
+E.chain.find(e => e.id === 500).parent = 600; /* 600 is also in the chain, so 500's own parent is protected too */
+w.recordDeath(stub(9999), 'plant');
+check('A protected ancestor survives while the oldest unprotected entry is evicted',
+  E.chain.some(e => e.id === 500) && E.chain.some(e => e.id === 600) && !E.chain.some(e => e.id === 501) && E.tomb.id[0] === 501,
+  '500 and 600 held, 501 evicted', `501 present: ${E.chain.some(e => e.id === 501)}, tomb[0] ${E.tomb.id[0]}`);
+const deep = openFixture('realms.s2w.txt').cur, F = deep.deadArchive();
+for (let i = 0; i < 200; i++) F.chain.push(rec(7000 + i, { parent: 7001 + i }));
+deep.animals.push({ id: 99002, parent: 7000, name: 'heir', cover: null });
+const held = deep.protectedChains(0);
+check('Protection follows a parent chain past 128 hops', held.size === 200, 200, held.size);
 
 num('deaths.60yr', D.deathsRecorded);
 num('deathsLost.60yr', lost);

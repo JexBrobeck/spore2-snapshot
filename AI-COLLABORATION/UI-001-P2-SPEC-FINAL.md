@@ -5,9 +5,11 @@
 disagree with this file, **this file wins**, and the discrepancy is a defect to be corrected here rather than there.
 
 **Status.** Design closed for Q1–Q5 (death-record tombstones, `u32` cells, capacity 256 provisional, global `n` with
-`NO_SHAPE`, 41-row compatibility). **Implementation is not authorised.** `SAVE_VERSION` is `2`; no code, save format,
-simulation, RNG, identity or lens behaviour has changed. Nothing in this document has been implemented, so nothing in it
-has been integration-tested — §10 keeps that distinction explicit.
+`NO_SHAPE`, 41-row compatibility). **Implementation status.** Q6 authorises the **death archive** (§1–§3 and the ring checks in §4), and it is
+implemented at `cc8d275` and hardened after audit: `sim.js` (`deadArchive`, `tombWrite`, `recordDeath`), `saves.js`
+validation, `tests/t_tomb.js`. **`histShape` (§4's columns, §6, §7's window) and the classifier (§8) are NOT
+implemented** — they are specification only. `SAVE_VERSION` is still `2`; the archive is an optional field and a
+world written before it has none.
 
 ---
 
@@ -236,13 +238,17 @@ No tombstone ring exists, so **no `t_hist_*` test has run against the game.** Th
 | `t_hist_schema`, `t_hist_schema_names` | 21 B a row, round-trip byte-identical, no stale names |
 | `t_hist_event_id`, `t_hist_animal_label`, `t_hist_calib` | identity, animal panel, calibration agreement |
 
-**What has actually run, against the implementation (`tests/t_tomb.js`, registered in `tests/run.js`): 29 checks, all
+**What has actually run, against the implementation (`tests/t_tomb.js`, registered in `tests/run.js`): 43 checks, all
 passing.** Admission, replacement (moves to newest, tail cleared), eviction at capacity dropping slot 0, the 65,535 latch,
 36 shape evictions writing no tombstone, a chain over its cap writing exactly one tombstone per evicted entry, a full
 256-ring passing load validation where `len = 256` has no zero slot, and five refusals: `why = 2`, a non-zero slot past
 `len`, a duplicate id, id 0, and `len = 257`. Also passing: save → load → save byte-identical with the archive present, a
 v2 world with no archive loading, and 60 years of `realms` recording each lost lineage exactly once
-(1 death, `deathsRecorded` 1). Regression: `t_saves_model` (15), `t_determinism` (5), `t_shape` (13), `t_lineage` (19) all
+(1 death, `deathsRecorded` 1). A **present** archive must be complete: an empty object, a missing tombstone block, a
+missing counter, a chain that is not a list, a chain of 257, a shape list of 65, a record that died before it was born, a
+record naming no lineage, two records for one id, a record dated after the world, and a shape past the map are each
+refused. Protection holds at any depth: a living lineage's parent chain is evicted last, tested at 200 hops, and an
+eviction with protected and unprotected entries present takes the oldest unprotected one. Regression: `t_saves_model` (15), `t_determinism` (5), `t_shape` (13), `t_lineage` (19) all
 green.
 
 **Not run, because the code does not exist:** everything in `histShape` (`n`, `cells`, `NO_SHAPE`, the 41-row policy is
@@ -253,8 +259,9 @@ exercised.
 
 ## 11. Boundaries and what remains before implementation
 
-**Not authorised and not done:** implementing the ring, changing the save format, changing `SAVE_VERSION`, changing
-simulation, RNG, lineage identity, or lens classification.
+**Done under Q6:** the death archive, its ring and its load validation. **Not done, and not authorised by this
+relay:** `histShape`, the classifier, any save-format or `SAVE_VERSION` change, and any change to simulation, RNG,
+lineage identity or lens rendering.
 
 Readiness, after the authorised implementation of the death archive:
 

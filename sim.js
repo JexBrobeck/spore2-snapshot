@@ -3224,7 +3224,8 @@ class Planet {
     protectedChains(exclude) {
       const A = this.deadArchive(), by = new Map(), out = new Set();
       for (const e of A.chain) by.set(e.id, e);
-      const walk = id => { let n = 0; while (id && by.has(id) && n++ < 128) { if (out.has(id)) break; out.add(id); id = by.get(id).parent; } };
+      /* no depth cap: the walk stops because every step adds a new id, and the chain is finite */
+      const walk = id => { while (id && by.has(id) && !out.has(id)) { out.add(id); id = by.get(id).parent; } };
       for (const key of ['animals', 'species', 'fungi']) for (const l of this[key] || []) if (l.id !== exclude) walk(l.parent);
       return out;
     }

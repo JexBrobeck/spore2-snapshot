@@ -205,30 +205,52 @@
             else if (ArrayBuffer.isView(c)) { if (c.length !== N) bad(`${nm}: a lineage's map is the wrong size`);
               if (c instanceof Float32Array || c instanceof Float64Array) for (let i = 0; i < c.length; i++) if (!okV(c[i])) bad(`${nm}: a lineage's ${f} holds an impossible value`); }
             else bad(`${nm}: where a lineage lives is damaged`); } } }
-      /* UI-001-P2: the death archive. A v2 save from before the archive has none, which is allowed; a present one is
-         checked and refused when damaged, never repaired. Tombstones are a dense ring: ids in [0, len) are present,
-         unique and at least 1, why is always 1 (a death record was discarded), and every slot from len on is zero. */
-      if (p.deadLines !== undefined) { const A = p.deadLines; if (!A || typeof A !== 'object') bad(`${nm}: its death archive is damaged`);
-        for (const key of ['chain', 'shape']) if (A[key] !== undefined && !Array.isArray(A[key])) bad(`${nm}: its death ${key} list is damaged`);
-        for (const k of ['dropped', 'droppedProtected', 'deathsTotal', 'deathsRecorded', 'deathsRetained', 'tombDropped'])
-          if (A[k] !== undefined && (!Number.isInteger(A[k]) || A[k] < 0)) bad(`${nm}: its ${k} count is damaged`);
-        for (const k of ['dropped', 'droppedProtected', 'tombDropped']) if (A[k] > 65535) bad(`${nm}: its ${k} count is past 65,535`);
-        const T = A.tomb;
-        if (T !== undefined) {
-          if (!T || !ArrayBuffer.isView(T.id) || !ArrayBuffer.isView(T.why)) bad(`${nm}: its tombstones are damaged`);
-          if (!(T.id instanceof Uint32Array) || !(T.why instanceof Uint8Array)) bad(`${nm}: its tombstones are the wrong kind of list`);
-          if (T.id.length !== 256 || T.why.length !== 256) bad(`${nm}: its tombstones are ${T.id.length} long, not 256`);
-          if (!Number.isInteger(T.len) || T.len < 0 || T.len > 256) bad(`${nm}: its tombstone length is not 0 to 256`);
-          const seen = new Set();
-          for (let i = 0; i < T.len; i++) { const id = T.id[i];
-            if (!Number.isInteger(id) || id < 1) bad(`${nm}: a tombstone names no lineage (id ${id})`);
-            if (seen.has(id)) bad(`${nm}: two tombstones name the same lineage (${id})`);
-            seen.add(id);
-            if (T.why[i] !== 1) bad(`${nm}: a tombstone gives a reason that is not a lost death record (${T.why[i]})`); }
-          for (let i = T.len; i < 256; i++) if (T.id[i] !== 0 || T.why[i] !== 0) bad(`${nm}: a tombstone sits past the ring's length`);
-          /* at len 256 the ring is full: there is no first zero slot, so that check applies only below the cap */
-          if (T.len < 256 && T.id[T.len] !== 0) bad(`${nm}: the first slot past the tombstone ring is not empty`);
+      /* UI-001-P2: the death archive. A world written before the archive has none at all, which is allowed — that is
+         what an older v2 save is. A world that has one must have all of it: `deadArchive()` in sim.js initialises only an
+         absent field, so a half-written archive would fail later in the middle of a simulation step instead of here.
+         Damaged archives are refused, never repaired. */
+      if (p.deadLines !== undefined) {
+        const A = p.deadLines;
+        if (!A || typeof A !== 'object' || Array.isArray(A)) bad(`${nm}: its death archive is damaged`);
+        for (const key of ['chain', 'shape']) if (!Array.isArray(A[key])) bad(`${nm}: its death ${key} list is missing`);
+        if (A.chain.length > 256) bad(`${nm}: its death chain holds ${A.chain.length} entries, more than 256`);
+        if (A.shape.length > 64) bad(`${nm}: its shape list holds ${A.shape.length} entries, more than 64`);
+        for (const k of ['dropped', 'droppedProtected', 'deathsTotal', 'deathsRecorded', 'deathsRetained', 'tombDropped']) {
+          if (!Number.isInteger(A[k]) || A[k] < 0) bad(`${nm}: its ${k} count is missing or not a whole number`);
+          if ((k === 'dropped' || k === 'droppedProtected' || k === 'tombDropped') && A[k] > 65535) bad(`${nm}: its ${k} count is past 65,535`);
         }
+        const seenChain = new Set();
+        A.chain.forEach((e, i) => {
+          if (!e || typeof e !== 'object' || Array.isArray(e)) bad(`${nm}: death record ${i} is damaged`);
+          if (!Number.isInteger(e.id) || e.id < 1) bad(`${nm}: death record ${i} names no lineage`);
+          if (seenChain.has(e.id)) bad(`${nm}: two death records name the same lineage (${e.id})`);
+          seenChain.add(e.id);
+          if (typeof e.kind !== 'string' || typeof e.name !== 'string' || typeof e.parentName !== 'string') bad(`${nm}: death record ${i} has no kind, name or parent name`);
+          if (!Number.isInteger(e.parent) || e.parent < 0) bad(`${nm}: death record ${i} has a damaged parent`);
+          if (!Number.isInteger(e.born) || !Number.isInteger(e.died) || e.died < e.born) bad(`${nm}: death record ${i} has impossible dates`);
+          if (e.died > g.year) bad(`${nm}: death record ${i} died after the world's year`);
+          if (e.group !== undefined && (!Number.isInteger(e.group) || e.group < 0)) bad(`${nm}: death record ${i} has a damaged group`);
+        });
+        A.shape.forEach((sh, i) => {
+          if (!sh || typeof sh !== 'object' || Array.isArray(sh)) bad(`${nm}: shape ${i} is damaged`);
+          if (!Number.isInteger(sh.id) || sh.id < 1) bad(`${nm}: shape ${i} names no lineage`);
+          if (!Number.isInteger(sh.cells) || sh.cells < 0 || sh.cells > N) bad(`${nm}: shape ${i} holds an impossible number of cells`);
+        });
+        const T = A.tomb;
+        if (!T || typeof T !== 'object' || Array.isArray(T)) bad(`${nm}: its tombstone block is missing`);
+        if (!ArrayBuffer.isView(T.id) || !ArrayBuffer.isView(T.why)) bad(`${nm}: its tombstones are damaged`);
+        if (!(T.id instanceof Uint32Array) || !(T.why instanceof Uint8Array)) bad(`${nm}: its tombstones are the wrong kind of list`);
+        if (T.id.length !== 256 || T.why.length !== 256) bad(`${nm}: its tombstones are ${T.id.length} long, not 256`);
+        if (!Number.isInteger(T.len) || T.len < 0 || T.len > 256) bad(`${nm}: its tombstone length is not 0 to 256`);
+        const seen = new Set();
+        for (let i = 0; i < T.len; i++) { const id = T.id[i];
+          if (!Number.isInteger(id) || id < 1) bad(`${nm}: a tombstone names no lineage (id ${id})`);
+          if (seen.has(id)) bad(`${nm}: two tombstones name the same lineage (${id})`);
+          seen.add(id);
+          if (T.why[i] !== 1) bad(`${nm}: a tombstone gives a reason that is not a lost death record (${T.why[i]})`); }
+        for (let i = T.len; i < 256; i++) if (T.id[i] !== 0 || T.why[i] !== 0) bad(`${nm}: a tombstone sits past the ring's length`);
+        /* at len 256 the ring is full: there is no first zero slot, so that check applies only below the cap */
+        if (T.len < 256 && T.id[T.len] !== 0) bad(`${nm}: the first slot past the tombstone ring is not empty`);
       }
       if (p._jd) { const d = p._jd; if (![d.i, d.n, d.nm].every(Number.isInteger) || d.i < 0 || d.i > d.n) bad(`${nm}: the year's waiting work is damaged`); }
     });
