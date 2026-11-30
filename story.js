@@ -140,6 +140,19 @@
     }
     return steps;
   }
+  /* EXTINCT-001: the entry for a lineage's death — its own, or the group wipe that took it. The death archive records
+   * the group on every record, so a descendant finds the one entry its group wrote. Past the archive's 256-record window
+   * that link is gone and this returns null, and Why? falls back to what the yearly record shows. */
+  function extinctionEntry(P, id) {
+    const L = LG(); if (!L || !P) return null;
+    const own = L.last(P, x => x.k === 'extinct' && x.p === id);
+    if (own) return own;
+    const ch = P.deadLines && P.deadLines.chain;
+    const rec = ch && ch.find(e => e.id === id);
+    const grp = rec && rec.group;
+    if (!grp || grp === id) return null;
+    return L.last(P, x => x.k === 'extinct' && (x.p === grp || (x.d && x.d.group === grp))) || null;
+  }
   function fromLedger(P, sub, n) {
     const L = LG(); if (!L || !P || !P.ledger) return null;
     const yr = P.year;
@@ -148,7 +161,7 @@
       const end = L.last(P, x => x.k === 'peace' && x.d && x.d.war === sub.id);
       return { title: w ? w.name : e.text, observation: w ? `Since year ${w.year}: ${w.raids || 0} raid${w.raids === 1 ? '' : 's'}, ${(w.takenA || 0) + (w.takenB || 0)} town${(w.takenA || 0) + (w.takenB || 0) === 1 ? '' : 's'} taken` + (end ? `. ${end.text}.` : '') : e.text, steps: ledgerSteps(P, e, 3), recorded: true }; }
     if (sub.type === 'skill') { const e = L.last(P, x => x.k === 'learned' && x.p === sub.id && x.d && x.d.skill === sub.skill); if (!e) return null; return { title: e.text, observation: `In year ${e.y}`, steps: ledgerSteps(P, e, 2), recorded: true }; }
-    if (sub.type === 'animal') { const e = L.last(P, x => x.k === 'extinct' && x.p === sub.id); if (!e) return null; return { title: e.text, observation: `In year ${e.y}`, steps: ledgerSteps(P, e, 1), recorded: true }; }
+    if (sub.type === 'animal' || sub.type === 'plant' || sub.type === 'fungus') { const e = extinctionEntry(P, sub.id); if (!e) return null; return { title: e.text, observation: `In year ${e.y}`, steps: ledgerSteps(P, e, 1), recorded: true }; }
     if (sub.type === 'town') {
       const ev = L.all(P, x => x.t === sub.id && ['famine', 'raid', 'sack', 'conquest', 'plague', 'abandoned', 'founded', 'wonder'].includes(x.k), n || 10);
       if (!ev.length) return null;

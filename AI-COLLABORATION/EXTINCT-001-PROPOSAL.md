@@ -122,7 +122,7 @@ noteExtinction(sp, kind, how, extra)   // sim.js; returns the entry id, 0 when t
 
 | Pathway | `text` | causes |
 | --- | --- | --- |
-| P1/F1 wither | `${sp.name} died out` | `W('fewer than 1 in 10,000 of the land for four years running')`, `F('share', sp.share, 'its share of the land at the end')`, `F('suitability', pct, 'the share of land where its suitability reached at least 0.15', '%')` |
+| P1/F1 wither | `${sp.name} died out` | `W('fewer than 1 in 10,000 of the land for four years running')`, `F('share', sp.share, 'its share of the land at the end')`, `F('suitability', pct, 'the share of land where this lineage still had suitable conditions (suitability at least 0.15)', '%')` |
 | P2 displacement (newcomer gained a part) | `${sp.name} was crowded out by ${d.name}` | `W('the world was full: 14 plant lineages, and a newcomer with a new part took the rarest place')`, `F('share', …)` |
 | P2 displacement (victim under 1 %) | same | `W('the world was full: 14 plant lineages, and a newcomer took the place of the rarest, which held less than 1% of the land')`, `F('share', …)` |
 | P3 player design | `${sp.name} was displaced by ${d.name}, a lineage you set down` | `W('the world was full: 14 plant lineages')`, `F('share', …)` |

@@ -3251,6 +3251,56 @@ class Planet {
       }
       A.deathsRetained = A.chain.length;
     }
+    /* EXTINCT-001: the share of land where a lineage's suitability still reached 0.15, area-weighted — the threshold
+     * the model already uses for a seed or spore. This is a measurement of suitable conditions, not a verdict about
+     * climate: suit mixes warmth, water, rooting, upkeep, CO2 and vigour. Returns a percentage, 0 when there is none. */
+    suitableShare(sp) {
+      const { W, H, N } = this;
+      if (!sp.suit || sp.suit.length !== N || !this.cosLat) return 0;
+      let land = 0, fits = 0;
+      for (let j = 0; j < H; j++) {
+        const cw = this.cosLat[j];
+        for (let i = 0; i < W; i++) {
+          const k = j * W + i;
+          if (this.elev[k] <= 0) continue;
+          land += cw;
+          if (sp.suit[k] >= 0.15) fits += cw;
+        }
+      }
+      return land ? (100 * fits) / land : 0;
+    }
+    /* EXTINCT-001: one record of why a lineage left the world, written at the moment it goes. Bookkeeping only: it
+     * reads what the year already computed, draws no random numbers, and is skipped whole when the ledger is off.
+     * how: 'wither' (under the four-year rule), 'cap' (an evolving newcomer took its place), 'design' (a lineage the
+     * player set down took its place), 'wipe' (the player removed it and its descendants). */
+    noteExtinction(sp, kind, how, o) {
+      o = o || {};
+      const Lg = ledger();
+      if (Lg.OFF.all) return 0;
+      const noun = kind === 'fungus' ? 'fungus' : kind === 'animal' ? 'animal' : 'plant',
+        ofWhat = kind === 'animal' ? (sp.land ? 'its share of the land at the end' : 'its share of the sea at the end') : 'its share of the land at the end',
+        c = [], d = {};
+      let text;
+      if (how === 'wither') {
+        text = `${sp.name} died out`;
+        c.push(Lg.W(kind === 'animal' ? 'fewer than 1 in 10,000 of the planet for four years running' : 'fewer than 1 in 10,000 of the land for four years running'));
+        c.push(Lg.F('share', sp.share || 0, ofWhat));
+        const fits = this.suitableShare(sp);
+        if (fits > 0) c.push(Lg.F('suitability', fits, 'the share of land where this lineage still had suitable conditions (suitability at least 0.15)', '%'));
+      } else if (how === 'cap' || how === 'design') {
+        text = how === 'cap' ? `${sp.name} was crowded out by ${o.by.name}` : `${sp.name} was displaced by ${o.by.name}, a lineage you set down`;
+        c.push(Lg.W(`the world was full: ${o.cap} ${noun} lineages${how === 'cap' && o.why ? ', ' + o.why : ''}`));
+        c.push(Lg.F('share', sp.share || 0, ofWhat));
+        d.by = o.by.id;
+      } else if (how === 'wipe') {
+        text = `${sp.name} and its descendants were wiped out`;
+        c.push(Lg.W('you wiped them out'));
+        c.push(Lg.F('lineages', o.lineages, 'lineages lost with it'));
+        d.group = o.group;
+        d.lineages = o.lineages;
+      } else return 0;
+      return Lg.add(this, 'extinct', Object.assign({ text, p: sp.id, pn: sp.name, c }, Object.keys(d).length ? { d } : {}));
+    }
     passOn(sp) {
       if (!sp.lore || !sp.skills || !Object.keys(sp.skills).length) return;
       const C = culture();
@@ -3960,6 +4010,7 @@ class Planet {
             this._spId--;
             continue;
           }
+          this.noteExtinction(w, 'animal', 'cap', { by: d, cap: MAX_ANIMALS });
           this.recordDeath(w, 'animal');
           this.passOn(w);
           A.splice(A.indexOf(w), 1);
@@ -3995,6 +4046,7 @@ class Planet {
           crowded = nl * 2 > this.animals.length ? true : nl * 2 < this.animals.length ? false : null;
         for (const sp of this.animals) if (sp !== par && !sp.peopleOf && (crowded === null || sp.land === crowded) && (!w || sp.share < w.share)) w = sp; /* (build 62) a people that split off is not crowded out by animals */
         if (w) {
+          this.noteExtinction(w, 'animal', 'design', { by: d, cap: MAX_ANIMALS });
           this.recordDeath(w, 'animal');
           this.passOn(w);
           this.animals.splice(this.animals.indexOf(w), 1);
@@ -4201,6 +4253,7 @@ class Planet {
         const sp = F[n];
         sp.low = sp.share < 1e-4 ? sp.low + 1 : 0;
         if (sp.low >= 4) {
+          this.noteExtinction(sp, 'fungus', 'wither');
           this.recordDeath(sp, 'fungus');
           F.splice(n, 1);
           this.fExtinct++;
@@ -4307,6 +4360,7 @@ class Planet {
             this._spId--;
             continue;
           }
+          this.noteExtinction(w, 'fungus', 'cap', { by: d, cap: MAX_FUNGI, why: gained && gained.startsWith('evolved') ? 'and a newcomer with a new form took the rarest place' : 'and a newcomer took the place of the rarest, which held less than 1% of the land' });
           this.recordDeath(w, 'fungus');
           F.splice(F.indexOf(w), 1);
           this.fExtinct++;
@@ -4331,6 +4385,7 @@ class Planet {
         let w = null;
         for (const sp of this.fungi) if (sp !== par && (!w || sp.share < w.share)) w = sp;
         if (w) {
+          this.noteExtinction(w, 'fungus', 'design', { by: d, cap: MAX_FUNGI });
           this.recordDeath(w, 'fungus');
           this.fungi.splice(this.fungi.indexOf(w), 1);
           this.fExtinct++;
@@ -4351,6 +4406,7 @@ class Planet {
         const sp = spp[n];
         sp.low = sp.share < 1e-4 ? sp.low + 1 : 0;
         if (sp.low >= 4) {
+          this.noteExtinction(sp, 'plant', 'wither');
           this.recordDeath(sp, 'plant');
           spp.splice(n, 1);
           this.extinct++;
@@ -4476,6 +4532,7 @@ class Planet {
             this._spId--;
             continue;
           }
+          this.noteExtinction(w, 'plant', 'cap', { by: d, cap: MAX_SPECIES, why: up_ ? 'and a newcomer with a new part took the rarest place' : 'and a newcomer took the place of the rarest, which held less than 1% of the land' });
           this.recordDeath(w, 'plant');
           spp.splice(spp.indexOf(w), 1);
           this.extinct++;
@@ -4649,6 +4706,7 @@ class Planet {
       const ids = new Set([top.id]);
       for (let n = 0; n < 20; n++) for (const sp of this.species) if (ids.has(sp.parent)) ids.add(sp.id);
       const gone = this.species.filter(sp => ids.has(sp.id));
+      this.noteExtinction(top, 'plant', 'wipe', { group: top.id, lineages: gone.length });
       for (const sp of gone) this.recordDeath(sp, 'plant', top.id);
       this.species = this.species.filter(sp => !ids.has(sp.id));
       this.extinct += gone.length;
@@ -4792,6 +4850,7 @@ class Planet {
         let w = null;
         for (const sp of this.species) if (sp !== par && (!w || sp.share < w.share)) w = sp;
         if (w) {
+          this.noteExtinction(w, 'plant', 'design', { by: d, cap: MAX_SPECIES });
           this.recordDeath(w, 'plant');
           this.species.splice(this.species.indexOf(w), 1);
           this.extinct++;

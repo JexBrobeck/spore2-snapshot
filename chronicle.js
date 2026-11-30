@@ -37,7 +37,9 @@
     const lr = by('learned'); if (lr.length) P.push(lr.length <= 3 ? lr.map(e => clean(e.text) + '.').join(' ') : `${lr.length} skills were learned, among them ${list(lr.map(e => clean(e.text).replace(/^The /, 'the ')), 4)}.`);
     const fg = by('forgot'); if (fg.length) P.push(`${clean(fg[0].text)}.`);
     for (const k of ['split', 'absorbed', 'wonder', 'belief', 'thought', 'turning', 'restored']) for (const e of by(k).slice(0, 2)) P.push(`${clean(e.text)}.`);
-    const ex = by('extinct'); if (ex.length) P.push(`${ex.length === 1 ? clean(ex[0].text) : ex.length + ' lineages died out'}.`);
+    /* EXTINCT-001: a group wipe writes one entry for several lineages, so count the losses it records, not the entries */
+    const ex = by('extinct'), lost = ex.reduce((n, e) => n + ((e.d && e.d.lineages) || 1), 0);
+    if (lost) P.push(ex.length === 1 ? `${clean(ex[0].text)}${lost > 1 ? ` (${lost} lineages)` : ''}.` : `${lost} lineages died out.`);
     const told = by('told'); if (told.length) P.push(`A voice from the sky spoke to them ${told.length} time${told.length > 1 ? 's' : ''}.`);
     return P;
   }
