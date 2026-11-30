@@ -55,6 +55,9 @@ What *is* irretrievable is a tombstone that was itself discarded, and only `tomb
 triggered by `tombDropped > 0` alone, and the sentence stays inside what a global counter can support: **something was
 lost, and this id may have been among it** — never *this lineage existed*, and never *it was recorded*.
 
+A global counter cannot establish that this particular id was among the lost records. It can only say that the set of
+lost tombstone records is not empty. Every sentence built on it is phrased to say exactly that much and no more.
+
 ### Precedence, in words
 
 1. If the id is in a living list it is `alive`, whatever else says otherwise — a living lineage cannot have a death record,
