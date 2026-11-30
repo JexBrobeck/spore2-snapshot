@@ -94,7 +94,7 @@ and not written into `planet` or `save`.
 ## 7. Verification actually run
 
 `node tests/run.js --full --only t_loadorder,t_saves_model,t_determinism,t_shape,t_extinct_cause,t_vis3d`
-— **6 of 6 suites, 137 checks, 0 failed, exit 0** (re-run after the corrections in §13; `t_vis3d` grew from 15 to 19).
+— **6 of 6 suites, 146 checks, 0 failed, exit 0** (re-run after the corrections in §13 and §14; `t_vis3d` grew from 15 to 28).
 
 | Suite | Checks | Result |
 |---|---|---|
@@ -103,7 +103,7 @@ and not written into `planet` or `save`.
 | `t_determinism` | 6 | pass |
 | `t_shape` | 13 | pass |
 | `t_extinct_cause` | 79 | pass |
-| `t_vis3d` | 19 | pass |
+| `t_vis3d` | 28 | pass |
 
 `t_vis3d` content (19 checks, four added in §13): 20/20 cells survive cell → sphere → ray → cell; a missing ray reports no cell (5/5); orbit angles
 match `sysPos` within the `6.283 → TAU` bound, worst 0.0058°, 12/12; moon angles match exactly, 9/9; radii match the
@@ -199,9 +199,10 @@ direction and light direction is **-1.000** at both, and the horizontal light ve
 ### C. System presentation went stale (P1)
 
 `buildSystem()` keyed on `seed:bodyCount`, so a claim, a size change or a changed moon list never rebuilt the scene. The
-key is now per body structural state — `claimed/size/moonCount` — while body colour is refreshed from `bodyColours`
-every frame. A claim therefore rebuilds once and shows its amber ring; a changing climate recolours without any
-reconstruction; ordinary animation never rebuilds. `t_vis3d` cannot observe this (it is scene-graph state); the change
+key is now produced by `systemStructureKey()` in the maths layer, from each body's `claimed/size` and each moon's
+effective mass, in order — while body colour is refreshed from `bodyColours` every frame. A claim therefore rebuilds
+once and shows its amber ring; a changing climate recolours without any reconstruction; ordinary animation never
+rebuilds. (§14 records the gap the follow-up audit found in the first version of this key.) `t_vis3d` cannot observe this (it is scene-graph state); the change
 is in `vis3d.js:152–155` and is the kind of thing the page audit should re-check.
 
 ### D. Moon spacing ignored the recorded distance (P1)
@@ -217,8 +218,44 @@ Evidence: `t_vis3d` shows a body of radius 0.2 drawing moons at **0.494, 0.598, 
 ### Re-run after the corrections
 
 `node tests/run.js --full --only t_loadorder,t_saves_model,t_determinism,t_shape,t_extinct_cause,t_vis3d` → **6 of 6
-suites, 137 checks, 0 failed, exit 0**. Syntax checks pass on all four new files; `vis3d.js` still parses as an ES module.
+suites, 146 checks, 0 failed, exit 0** (the final re-run, including §14). Syntax checks pass on every new file; `vis3d.js`
+still parses as an ES module.
 
 **Browser gates remain not run**, for the environmental reason in §10, including the new context-loss test. Nothing here
 claims context-loss recovery, mobile readiness, or visual correctness has been demonstrated — only that the code paths
 exist and their maths is tested.
+
+## 14. Follow-up correction: moon mass was missing from the structural key (C2)
+
+The second audit found the C correction incomplete, and it was right. Moon geometry is built from `m.mass`
+(`0.05 + 0.03 * min(2, m.mass)`), but the key only counted moons. A moon whose mass changed while the count stayed the
+same therefore kept its old sphere.
+
+**Fix.** The key moved out of the renderer into `vis3d-core.systemStructureKey(system, bodies)`, so it is directly
+testable:
+
+```
+seed + ':' + bodies.map(b => `${b.claimed ? 1 : 0}/${b.size}/${b.moons.map(m => Math.min(2, m.mass || 0)).join('.')}`).join(',')
+```
+
+It carries claim state, body size and **every moon's effective mass in moon order**. It deliberately omits a moon's
+recorded distance (placement is recalculated every frame) and body colour (refreshed every frame), so neither can cause
+reconstruction.
+
+**Evidence** — `t_vis3d`, nine added checks (28 in total):
+
+| Change | Key | Rebuilds? |
+|---|---|---|
+| nothing (identical structure) | `42:1/1/1` | no |
+| moon mass 1 → 2 | `42:1/1/2` | yes |
+| moon removed | `42:1/1/` | yes |
+| a second moon added with its own mass | different | yes |
+| claim true → false | `42:0/1/1` | yes |
+| body size 1 → 1.5 | `42:1/1.5/1` | yes |
+| moon distance 1 → 2.4, same mass | unchanged | **no** (as required) |
+| two moons, order swapped | different | yes |
+| unrelated property (`flux`, `name`) | unchanged | no |
+
+Final run: `node tests/run.js --full --only t_loadorder,t_saves_model,t_determinism,t_shape,t_extinct_cause,t_vis3d`
+→ **6 of 6 suites, 146 checks, 0 failed, exit 0**. Browser gates remain **NOT RUN** (§10); no claim of browser, mobile
+or visual correctness is made.

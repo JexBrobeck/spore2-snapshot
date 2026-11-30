@@ -136,4 +136,20 @@ const W = 144, H = 72;
   const same = M.moonOrbitRadius(1.2, R) === M.moonOrbitRadius(1.2, R) && M.moonOrbitRadius(0.6, R) < M.moonOrbitRadius(1.2, R) && M.moonOrbitRadius(1.2, R) < M.moonOrbitRadius(2, R);
   check('Recorded distances give a stable, increasing order', same, 'stable and increasing', ['0.6', '1.2', '2.0'].map(d => M.moonOrbitRadius(+d, R).toFixed(3)).join(' '));
 }
+/* 11 — the structural key: everything buildSystem builds geometry from, and nothing it animates */
+{
+  const sys = { seed: 42 };
+  const body = over => Object.assign({ claimed: true, size: 1, moons: [{ mass: 1, dist: 1 }] }, over || {});
+  const k = bs => M.systemStructureKey(sys, bs);
+  const base = k([body()]);
+  check('The structural key is stable for identical structure', k([body()]) === base, 'same key', base);
+  check('A moon\'s mass change rebuilds the scene', k([body({ moons: [{ mass: 2, dist: 1 }] })]) !== base, 'different key', k([body({ moons: [{ mass: 2, dist: 1 }] })]));
+  check('A moon count change rebuilds the scene', k([body({ moons: [] })]) !== base, 'different key', k([body({ moons: [] })]));
+  check('A second moon with its own mass changes the key', k([body({ moons: [{ mass: 1, dist: 1 }, { mass: 1.5, dist: 1.6 }] })]) !== base, 'different key', 'different');
+  check('A claim change rebuilds the scene', k([body({ claimed: false })]) !== base, 'different key', k([body({ claimed: false })]));
+  check('A body size change rebuilds the scene', k([body({ size: 1.5 })]) !== base, 'different key', k([body({ size: 1.5 })]));
+  check('A moon\'s recorded distance does not rebuild it', k([body({ moons: [{ mass: 1, dist: 2.4 }] })]) === base, 'same key', 'same');
+  check('Moon order survives in the key', k([body({ moons: [{ mass: 1, dist: 1 }, { mass: 2, dist: 2 }] })]) !== k([body({ moons: [{ mass: 2, dist: 2 }, { mass: 1, dist: 1 }] })]), 'different keys', 'ordered');
+  check('An unrelated property change does not rebuild it', k([body({ flux: 900, name: 'Renamed' })]) === base, 'same key', 'same');
+}
 done();

@@ -23,6 +23,16 @@
     const d = Math.max(0.05, dist || 1);
     return bodyRadius + 0.14 + 0.36 * Math.min(1, Math.log(1 + d) / Math.log(3));
   }
+  /** The scene's structural key: the properties buildSystem's geometry and markers are built from, in body and moon
+   * order. Claim state, body size and each moon's effective mass (the input to its sphere radius). A moon's recorded
+   * distance is excluded on purpose: placement is recalculated every frame, so it must never rebuild the scene. Body
+   * colour is excluded for the same reason — it is refreshed per frame. */
+  function systemStructureKey(system, bodies) {
+    const seed = system && system.seed !== undefined ? system.seed : '';
+    return seed + ':' + (bodies || []).map(b =>
+      `${b.claimed ? 1 : 0}/${b.size}/${(b.moons || []).map(m => Math.min(2, m.mass || 0)).join('.')}`
+    ).join(',');
+  }
   /** Orbit radii as canvas fractions, log-scaled between the first and last body — sysPos:32-35's mapping. */
   function orbitLayout(bodies) {
     const d0 = Math.log(bodies[0].dist), d1 = Math.log(bodies[bodies.length - 1].dist);
@@ -82,7 +92,7 @@
     if (!cap || cap.failed) return '2d';
     return cap.webgl2 || cap.webgl ? 'webgl' : '2d';
   }
-  const api = { TAU, orbitAngle, moonAngle, orbitLayout, orbitPoint, sunDirection, moonOrbitRadius, spherePointFromCell, cellFromSpherePoint, cellFromUV, uvFromCell, pickSphere, fitCanvas, decide3D };
+  const api = { TAU, orbitAngle, moonAngle, orbitLayout, orbitPoint, sunDirection, moonOrbitRadius, systemStructureKey, spherePointFromCell, cellFromSpherePoint, cellFromUV, uvFromCell, pickSphere, fitCanvas, decide3D };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Vis3DMath = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

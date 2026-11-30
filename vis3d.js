@@ -8,7 +8,7 @@
  */
 import * as THREE from './vendor/three/three.module.min.js';
 /* vis3d-core.js is a classic script, loaded before the game boots; it publishes itself here rather than as a module. */
-const { orbitLayout, orbitPoint, moonAngle, moonOrbitRadius, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
+const { orbitLayout, orbitPoint, moonAngle, moonOrbitRadius, systemStructureKey, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
 
 const TAU = Math.PI * 2;
 
@@ -149,9 +149,9 @@ export function create(canvas, opts) {
     g.traverse(n => { if (n.geometry && n.geometry.dispose) n.geometry.dispose(); if (n.material && n.material.dispose && n.material !== surfaceMat) n.material.dispose(); });
   }
   function buildSystem(snap) {
-    /* Structural state only: a claimed body, a new size or a different moon list must rebuild; colours are updated per
-     * frame below, so ordinary animation or a changing climate never reconstructs the scene. */
-    const key = snap.system.seed + ':' + snap.bodies.map(b => `${b.claimed ? 1 : 0}/${b.size}/${b.moons ? b.moons.length : 0}`).join(',');
+    /* Structural state only (see vis3d-core.systemStructureKey): claim, size and each moon's mass must rebuild; colour
+     * and a moon's distance are applied per frame, so ordinary animation or a changing climate never reconstructs. */
+    const key = systemStructureKey(snap.system, snap.bodies);
     if (key === sysKey) return;
     sysKey = key;
     disposeGroup(sysGroup);
