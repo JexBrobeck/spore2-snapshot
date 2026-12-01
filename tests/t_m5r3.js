@@ -158,5 +158,79 @@ eq('the gesture window is unchanged at 400 ms', NAV.TAP_MS, 400);
   check('the field is not trivially uniform (the comparison has teeth)', new Set(Array.from(a.pixels.slice(0, 4000))).size > 20, new Set(Array.from(a.pixels.slice(0, 4000))).size + ' distinct bytes');
 }
 
+/* ======================= QA-008 (Codex's reproducer): a same-seed replacement is a different world ============
+ *
+ * Codex's independent M5 R2 verification: replacing a world with another world of the same seed changed the geographic
+ * fingerprint, but the installed texture key and the build count did not change — so the old geography stayed on screen.
+ * The cause was the definition of "a different world": seed + grid + view target + tier. A replacement shares all four.
+ * These checks pin the corrected decision, including the case where the refresh floor has not yet elapsed (where the old
+ * code did nothing at all, rather than eventually fixing itself).
+ */
+{
+  const base = {
+    hasTexture: true, tier: 'high', lastTier: 'high', nowMs: 1000000, lastBuildAt: 0, refreshFloorMs: 20000,
+    worldKey: '424242:144:72:0:high', lastWorldKey: '424242:144:72:0:high', stId: 3
+  };
+  const world = { key: '424242:144:72:0:high:aaaa' }, worldB = { key: '424242:144:72:0:high:bbbb' };
+  const planet1 = { seed: 424242 }, planet2 = { seed: 424242 };
+
+  /* the reproducer: same seed, same grid, same view, same tier — a replaced world, with changed geography */
+  const sameReplacement = CACHE.fieldJob(Object.assign({}, base, {
+    fieldKey: worldB.key, lastFieldKey: world.key, planet: planet2, lastPlanet: planet1, stId: 3, lastStId: 3
+  }));
+  eq('a same-seed replacement is a different world, built at once', sameReplacement, 'world');
+  eq('and it is immediate even inside the refresh floor', CACHE.fieldJob(Object.assign({}, base, {
+    fieldKey: worldB.key, lastFieldKey: world.key, planet: planet2, lastPlanet: planet1, lastStId: 3
+  })), 'world');
+
+  /* the same, when the replacement also restarts the save generation (a save loaded over a live world) */
+  eq('a new save generation is a different world too', CACHE.fieldJob(Object.assign({}, base, {
+    fieldKey: worldB.key, lastFieldKey: world.key, planet: planet1, lastPlanet: planet1, stId: 0, lastStId: 3
+  })), 'world');
+
+  /* the world's own data moving is still a refresh, not an immediate rebuild (the QA-008 storm must not come back) */
+  eq('the same world whose arrays moved waits for the floor', CACHE.fieldJob(Object.assign({}, base, {
+    fieldKey: worldB.key, lastFieldKey: world.key, planet: planet1, lastPlanet: planet1, stId: 3, lastStId: 3,
+    nowMs: 1000000, lastBuildAt: 999000
+  })), 'none');
+  eq('and refreshes once the floor has passed', CACHE.fieldJob(Object.assign({}, base, {
+    fieldKey: worldB.key, lastFieldKey: world.key, planet: planet1, lastPlanet: planet1, stId: 3, lastStId: 3,
+    nowMs: 1000000 + 20001, lastBuildAt: 999000
+  })), 'refresh');
+  eq('an unchanged world owes nothing', CACHE.fieldJob(Object.assign({}, base, {
+    fieldKey: world.key, lastFieldKey: world.key, planet: planet1, lastPlanet: planet1, lastStId: 3
+  })), 'none');
+  eq('a new seed is a different world', CACHE.fieldJob(Object.assign({}, base, {
+    worldKey: '7:144:72:0:high', fieldKey: '7:144:72:0:high:aaaa', lastFieldKey: world.key, planet: planet2, lastPlanet: planet1, lastStId: 3
+  })), 'world');
+  eq('a tier change is a different world', CACHE.fieldJob(Object.assign({}, base, {
+    worldKey: '424242:144:72:0:low', fieldKey: '424242:144:72:0:low:aaaa', lastFieldKey: world.key, tier: 'low', planet: planet1, lastPlanet: planet1, lastStId: 3
+  })), 'world');
+  /* The reproducer with real data: two worlds of the same seed, advanced differently, so the fingerprints are the ones
+   * the game actually produces. No hand-written keys: the geography differs, and the decision must still rebuild. */
+  {
+    const SIM = require(path.join(ROOT, 'sim.js'));
+    const mk = years => { const P = new SIM.Planet(Object.assign({}, SIM.DEFAULTS, { seed: 12345 })); P.runYears(years); return P; };
+    const A = mk(1), B = mk(14);
+    const fa = GEO.fingerprint(A), fb = GEO.fingerprint(B);
+    const k = [12345, A.W, A.H, 0, 'high'].join(':');
+    check('two worlds of one seed, advanced differently, really do differ in geography', fa !== fb, 'different fingerprints', fa + ' vs ' + fb);
+    eq('a replacement with the same seed and grid still rebuilds at once', CACHE.fieldJob({
+      hasTexture: true, tier: 'high', lastTier: 'high', nowMs: 1000000, lastBuildAt: 0, refreshFloorMs: 20000,
+      worldKey: k, lastWorldKey: k, fieldKey: k + ':' + fb, lastFieldKey: k + ':' + fa,
+      planet: B, lastPlanet: A, stId: 0, lastStId: 0
+    }), 'world');
+    eq('the same two worlds without the new object would have been a deferred refresh', CACHE.fieldJob({
+      hasTexture: true, tier: 'high', lastTier: 'high', nowMs: 1000000, lastBuildAt: 0, refreshFloorMs: 20000,
+      worldKey: k, lastWorldKey: k, fieldKey: k + ':' + fb, lastFieldKey: k + ':' + fa,
+      planet: A, lastPlanet: A, stId: 0, lastStId: 0
+    }), 'refresh');
+  }
+
+  eq('the first texture of a session is built at once', CACHE.fieldJob(Object.assign({}, base, {
+    hasTexture: false, fieldKey: world.key, lastFieldKey: ''.padEnd(0), planet: planet1, lastPlanet: null, lastStId: 0
+  })), 'world');
+}
+
 console.log('\n' + (fail ? 'FAILED' : 'done') + ': ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

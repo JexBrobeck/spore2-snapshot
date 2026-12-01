@@ -30,13 +30,14 @@ function buildFrame(rec, agents, o) {
   const buffer = { array: new Float32Array(4096 * 16) };
   const put = opt.put || ((i, m, buf) => { for (let k = 0; k < 16; k++) buf.array[i * 16 + k] = m[k]; });
   const counts = {};
-  rec.begin({ time: 2.5, win: WIN, winKey: 'win-1', focus: 7, tierCap: 160, agents });
+  const win = opt.win || WIN;
+  rec.begin({ time: 2.5, win: win, winKey: opt.winKey || 'win-1', focus: 7, tierCap: 160, agents });
   for (const a of agents) {
     const slot = rec.agent(a);
     if (opt.cropLie === a.id) { rec.outcome(slot, 'cropped'); continue; }
     if (!CORE.patchVisible(a.x, a.y)) { rec.outcome(slot, 'cropped'); continue; }
     if (opt.omit === a.id) { rec.outcome(slot, 'capacity'); continue; }
-    const spec = CORE.modelSpec(a.sp), g = RF.expectedGroup(a, WIN, CORE);
+    const spec = CORE.modelSpec(a.sp), g = RF.expectedGroup(a, win, CORE);
     let wrote = 0;
     for (let pi = 0; pi < spec.parts.length; pi++) {
       const p = spec.parts[pi];
@@ -71,7 +72,7 @@ function buildFrame(rec, agents, o) {
   if (opt.phantom) meshes[opt.phantom] = 3;
   if (opt.dropCount) delete meshes[opt.dropCount];
   rec.meshCounts(meshes);
-  return rec.snapshot('win-1');
+  return rec.snapshot(opt.winKey || 'win-1');
 }
 
 (async () => {
@@ -235,6 +236,49 @@ function buildFrame(rec, agents, o) {
     check('Storage stays bounded and overflow fails explicitly',
       f.captured.length === 3 && f.truncated === true && f.dropped.instances > 0 && codes(v).includes('truncated'),
       '3 instances, truncated', JSON.stringify({ kept: f.captured.length, dropped: f.dropped })); }
+
+  /* ---- the placement rule, checked against the renderer's own pose (Codex's M5 R2 finding) ----------------------
+     The rest of this file builds its frames *from* `expectedGroup`, so it cannot see a disagreement between the
+     verifier's idea of where a body stands and the renderer's. Here the two are compared directly: `CORE.agentPose` is
+     the function the renderer poses with, and `RF.expectedGroup` is what the verifier expects. Before M5 R2 they agreed
+     on land and disagreed in water by up to 4.4 cm, because the verifier still pinned bodies to the seabed. */
+  {
+    const SEA = { n: 5, cell: 4, size: 16, centre: 0, min: 0, max: 0, heights: new Float32Array(25) };
+    const posed = (sp, win) => {
+      const a = Object.assign(at(5, sp, 0, 0, 0.3), { alive: true });
+      return { a: a, pose: CORE.agentPose(CORE.agentState(), a, 0.016, win) };
+    };
+    const dry = posed(SPECIES.quad, WIN), wader = posed(SPECIES.quad, SEA), fish = posed(SPECIES.fin, SEA);
+    const yOf = (x, win) => RF.expectedGroup(x.a, win, CORE)[13];
+
+    check('The placement rule is one exported function, not a copy in each consumer', typeof CORE.bodyY === 'function', 'core.bodyY', typeof CORE.bodyY);
+    check('A body on dry land is posed at the ground, and the verifier agrees exactly',
+      Math.abs(yOf(dry, WIN) - (dry.pose.y + 0.02)) < 1e-12 && Math.abs(dry.pose.y - CORE.heightAtWorld(WIN, 0, 0)) < 1e-12,
+      'ground + the 0.02 lift', yOf(dry, WIN).toFixed(4));
+    check('A wading body in water is posed at the waterline, and the verifier agrees exactly',
+      Math.abs(yOf(wader, SEA) - (wader.pose.y + 0.02)) < 1e-12 && Math.abs(wader.pose.y - (CORE.WATER_Y + 0.012)) < 1e-12,
+      'waterline + 0.012', yOf(wader, SEA).toFixed(4));
+    check('A finned body in water is posed just under the surface, and the verifier agrees to the bob',
+      Math.abs(yOf(fish, SEA) - (fish.pose.y + 0.02)) <= CORE.BODY_BOB + 1e-9 && Math.abs(fish.pose.y - (CORE.WATER_Y - 0.012)) < 1e-12,
+      'waterline - 0.012 ± ' + CORE.BODY_BOB, yOf(fish, SEA).toFixed(4));
+    check('The pre-M5-R2 seabed expectation is rejected by more than the tolerance',
+      Math.abs((CORE.heightAtWorld(SEA, 0, 0) + 0.02) - yOf(wader, SEA)) > 0.01,
+      '> 0.01 apart', Math.abs((CORE.heightAtWorld(SEA, 0, 0) + 0.02) - yOf(wader, SEA)).toFixed(3));
+    check('The swimming bob is allowed only for a finned body, and only in water',
+      RF.wobbleOf(fish.a, SEA, CORE) > 0 && RF.wobbleOf(wader.a, SEA, CORE) === 0 && RF.wobbleOf(fish.a, WIN, CORE) === 0,
+      'fish in water only', JSON.stringify({ fish: RF.wobbleOf(fish.a, SEA, CORE), wader: RF.wobbleOf(wader.a, SEA, CORE) }));
+
+    /* teeth: a frame built on the corrected rule passes, and one body left on the seabed still fails */
+    const okFrame = buildFrame(rec(), [at(7, SPECIES.quad, 0, 0, 0.3)], { win: SEA, winKey: 'sea' });
+    const okV = RF.verify(okFrame, CORE, { frameId: okFrame.frameId, requireComplete: true });
+    check('A wader in water verifies frame-by-frame against the rule', okV.failures.length === 0, '0 failures', RF.describe(okV));
+    const sankFrame = buildFrame(rec(), [at(7, SPECIES.quad, 0, 0, 0.3)], {
+      win: SEA, winKey: 'sea',
+      put: (i, m, buf) => { for (let k = 0; k < 16; k++) buf.array[i * 16 + k] = m[k]; buf.array[i * 16 + 13] -= 0.044; }
+    });
+    const sankV = RF.verify(sankFrame, CORE, { frameId: sankFrame.frameId, requireComplete: true });
+    check('A body drawn on the seabed instead of the waterline is caught', codes(sankV).includes('transform'), 'transform', RF.describe(sankV));
+  }
 
   done();
 })().catch(err => { console.error('TEST ERROR', (err && err.stack) || err); process.exitCode = 1; });

@@ -22,6 +22,9 @@
    * placed at "the ground" in shallow water stood below the surface with its legs through it. One constant, used by the
    * water mesh and by the animal pose, so the two cannot drift. */
   const WATER_Y = 0.032;
+  /* How far the swimming bob can lift or drop a body: a presentation wobble the frame record cannot predict, so the
+   * verifier must allow exactly this much and no more. Declared here, beside the rule it perturbs. */
+  const BODY_BOB = 0.006;
 
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -581,6 +584,19 @@
    * this frame (shortest way across the patch seam), so a blocked or sick animal cannot look like it is running.
    * `turn` is the recorded heading change per second; `effort` is the recorded thrust. Both drive presentation only.
    */
+  /**
+   * The placement rule for a body standing on the ground: the ground itself, or — when the ground is under the water —
+   * the waterline, with a finned body just in it and a wading body just clear of it.
+   *
+   * M5 R2 (B2) introduced this because a seabed pose drew shoreline animals under the sea. The frame verifier kept the
+   * older "ground height" expectation, so every animal in water failed its transform check (2 cm for a fish, 4.4 cm for
+   * a wader) while the renderer was right. The rule now lives here and nothing else restates it, so the renderer, the
+   * verifier and any future consumer cannot drift apart again.
+   */
+  function bodyY(groundY, swimming) {
+    return groundY < WATER_Y ? WATER_Y + (swimming ? -0.012 : 0.012) : groundY;
+  }
+
   function agentPose(st, a, dt, win) {
     if (!a || !a.alive) return null;
     const step = clamp(dt || 0, 0, 0.25);
@@ -617,8 +633,8 @@
      * body is Swimming, Walking or Standing. A finned body sits *in* the water; anything else that has waded in stands on
      * the bottom of it with its body clear of the surface, which is what shallow water looks like. */
     const wet = ground < WATER_Y;
-    const bob = swimming ? Math.sin((st.phase || 0) * 0.9) * 0.006 : 0;
-    const y = wet ? WATER_Y + bob + (swimming ? -0.012 : 0.012) : ground;
+    const bob = swimming && wet ? Math.sin((st.phase || 0) * 0.9) * BODY_BOB : 0;
+    const y = bodyY(ground, swimming) + bob;
     return {
       id: a.id, x: w.x, z: w.z, y, wet, yaw: -(a.th || 0), phase: st.phase,
       effort, moving, grazing, resting, flying, swimming, still: st.still || 0,
@@ -751,7 +767,7 @@
   }
 
   const api = {
-    SIZE, WINDOW_CELLS, TERRAIN_H, PATCH_W, PATCH_H, CROP, FLAT_R, WATER_Y, GROUND,
+    SIZE, WINDOW_CELLS, TERRAIN_H, PATCH_W, PATCH_H, CROP, FLAT_R, WATER_Y, BODY_BOB, bodyY, GROUND,
     clamp, lerp, smooth, mix, rgb, hash, hash2, wrapDelta, wrapAngle,
     biomeProfile,
     elevAt, heightAtCell, worldY, terrainWindow, heightAtWorld, gridAt, reliefWindow, reliefKey,

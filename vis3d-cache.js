@@ -71,7 +71,33 @@
     };
   }
 
-  const api = { createCache };
+  /**
+   * Which job the frame owes the field texture, given the world it is looking at now and the one it built last.
+   *
+   *   'none'    — the installed texture is the right one (or a refresh is not yet due)
+   *   'world'   — a different world: build it now, never show another world's geography late
+   *   'refresh' — the same world whose recorded data has moved: build it off the main thread, under the floor
+   *
+   * Why a function and not an inline condition: Codex's M5 R2 verification found that replacing a world with another
+   * world of the same seed and grid changed the geographic fingerprint but left the installed texture and the build
+   * count untouched. The old inline test called "a different world" a difference of seed, grid, view target and tier —
+   * and a same-seed replacement differs in none of them, so a *replacement* took the deferred-refresh path (or, if the
+   * floor had not passed, no path at all) and kept drawing the old geography. A world is now also identified by the
+   * planet object and by its save generation (`_stId`): either changing means a different world, not a newer year of
+   * this one. Those two are runtime identities — they decide *when* to rebuild — and neither is ever part of a content
+   * key, so a permanent identity is still what a save stores.
+   */
+  function fieldJob(o) {
+    const s = o || {}, floor = s.refreshFloorMs === undefined ? 20000 : s.refreshFloorMs;
+    const stale = !s.hasTexture || s.fieldKey !== s.lastFieldKey || s.tier !== s.lastTier;
+    if (!stale) return 'none';
+    const otherWorld = !s.hasTexture || s.worldKey !== s.lastWorldKey
+      || s.planet !== s.lastPlanet || (s.stId | 0) !== (s.lastStId | 0);
+    if (otherWorld) return 'world';
+    return s.nowMs - (s.lastBuildAt || 0) > floor ? 'refresh' : 'none';
+  }
+
+  const api = { createCache, fieldJob };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Vis3DCache = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

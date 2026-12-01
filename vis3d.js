@@ -411,7 +411,11 @@ export function create(canvas, opts) {
   let lastYear = -1, lastTier = '', lastTexKey = '', spin = 0, surfaceTex = null, cloudTex = null, oceanTex = null, snapshot = null, focused = null;
   let lastGeo = null; // M5.1: the summary of the last built surface field (drawn pixels, land share, apparent gain)
   let lastBuildAt = 0; // M5.1: wall-clock time of the last texture build (rate limit, never a simulation clock)
-  let lastIdKey = ''; // M5.1: which world the current texture belongs to (seed, grid, body, tier, data fingerprint)
+  let lastIdKey = ''; // M5.1: which world the current texture belongs to (seed, grid, body, tier)
+  /* QA-008 / Codex finding: a world is also its planet object and its save generation. A replacement that shares seed
+   * and grid is still a different world, and must not be served the previous one's geography. Runtime identities only:
+   * they decide when to rebuild, and are never part of a saved or content key. */
+  let lastPlanetRef = null, lastStIdRef = 0;
   /* M5 R2 (B1): the field is built off the main thread when the page can. A reply is a refinement of the planet already
    * on screen, never a different planet's geography, so it is installed only under the key it was asked for. */
   let geoWorker = null, geoWorkerOff = false, geoSeq = 0, geoPending = null, geoError = '';
@@ -436,11 +440,11 @@ export function create(canvas, opts) {
    * fingerprint, so a save loaded over a world cannot be served the old geography), and the weather keyed the same way.
    * Sizes are small on purpose: three worlds of surface is about 3.5 MB of pixels, and eviction is explicit. */
   const texCache = window.Vis3DCache ? Vis3DCache.createCache({ max: 3, dispose: f => { if (f && f.surface) f.surface.dispose(); } }) : null;
-  /* Which field we last drew for each world (five parts: seed, grid, view target, tier), so returning to a world can show
-   * its own last field at once instead of rebuilding to the same picture. Bounded, holds no textures, disposed with the
-   * cache. */
-  const fieldFor = new Map();
-  const worldOf = k => String(k).split(':').slice(0, 5).join(':');
+  /* QA-008 / Codex finding: there used to be a `fieldFor` map here, remembering "the field we last drew for this world"
+   * keyed by seed + grid + view target + tier. A world replaced by another of the same seed shares that key, so the map
+   * handed the *previous* incarnation's picture to the new one — the same defect as the world test itself, one layer
+   * deeper. The cache already answers the question it was trying to answer, keyed by the data: a warm return with
+   * unchanged geography has the same field key and is served from `texCache` at zero cost. Nothing else is remembered. */
   const wxCache = window.Vis3DCache ? Vis3DCache.createCache({ max: 3, dispose: w => { if (!w) return; if (w.cloud) w.cloud.dispose(); if (w.ocean) w.ocean.dispose(); } }) : null;
   function weatherFor(P, key) {
     const hit = wxCache && wxCache.get(key);
@@ -474,8 +478,6 @@ export function create(canvas, opts) {
     }
     lastGeo = field.summary; // the field summary lives in create()'s scope, where the evidence reader can see it
     lastTexKey = key;
-    fieldFor.set(worldOf(key), key);
-    if (fieldFor.size > 16) fieldFor.delete(fieldFor.keys().next().value);
     lastBuildAt = nowClock();
     geoBuilt = { mode, ms, pixels: field.summary.width, builds: geoBuilt.builds + 1,
       workerMs: mode === 'worker' ? ms : geoBuilt.workerMs,
@@ -643,7 +645,16 @@ export function create(canvas, opts) {
        * floor. Nothing that must not be stale is shared: two worlds differ in seed, grid, tier or fingerprint. */
       const worldKey = [(P.p && P.p.seed), P.W, P.H, snap.cur, snap.tier].join(':');
       const fieldKey = worldKey + ':' + GEO.fingerprint(P);
-      const stale = !surfaceTex || fieldKey !== lastTexKey || snap.tier !== lastTier;
+      /* QA-008 / Codex M5 R2 finding: a same-seed replacement is a different world. The decision is one pure function
+       * (Vis3DCache.fieldJob) so the tests can pin it without a browser; see its comment for the defect it fixes. */
+      const job = window.Vis3DCache
+        ? window.Vis3DCache.fieldJob({
+          hasTexture: !!surfaceTex, fieldKey: fieldKey, lastFieldKey: lastTexKey, tier: snap.tier, lastTier: lastTier,
+          worldKey: worldKey, lastWorldKey: lastIdKey, planet: P, lastPlanet: lastPlanetRef,
+          stId: P._stId, lastStId: lastStIdRef, nowMs: nowMs, lastBuildAt: lastBuildAt
+        })
+        /* No cache module: never risk showing one world's geography for another, so every change rebuilds at once. */
+        : (!surfaceTex || fieldKey !== lastTexKey || snap.tier !== lastTier ? 'world' : 'none');
       /* Two different jobs wear the word "stale". A different world cannot be shown late — the texture on screen would
        * be another planet's geography — so it is drawn here at once: at the fast size when a worker can refine it a
        * moment later, at full size when it cannot. A newer year of the same world can wait: the picture stays correct and
@@ -655,9 +666,11 @@ export function create(canvas, opts) {
        * of *data* on the same world is the refresh job, and it is what the 20 s floor is for. Showing another world late
        * would be another planet's geography, which is never allowed; showing this world's own field twenty seconds older is
        * bounded, disclosed, and correct. */
-      if (stale && (!surfaceTex || worldKey !== lastIdKey)) {
+      if (job === 'world') {
         lastIdKey = worldKey;
         lastTier = snap.tier;
+        lastPlanetRef = P;
+        lastStIdRef = P._stId;
         /* QA-008: a reply still in flight for the world we just left must be abandoned here. Key matching alone is not
          * enough when the new world is served from the cache, because then nothing replaces the pending request and a
          * late reply for the old world would install another planet's geography. Bumping the sequence makes it stale. */
@@ -665,15 +678,14 @@ export function create(canvas, opts) {
         /* QA-008: a warm return to a world we still hold at full size needs nothing — no fast build, no worker request,
          * no texture allocated or disposed. Only a world we do not have is built. */
         const full = fullGeo(snap.tier);
-        /* The world's own last field, if we still hold it at full size: the same planet's geography, a few seconds old, which
-         * is not the thing that must never be shown (that is another world's). The 20 s floor refreshes it. */
-        const remembered = fieldFor.get(worldKey);
-        const pick = remembered && texCache && texCache.has(remembered + '|' + full) ? remembered
-          : texCache && texCache.has(fieldKey + '|' + full) ? fieldKey : null;
+        /* Only this world's *own current data* may be served from the cache. A warm return to a world whose geography has
+         * not changed is exactly that (same field key, zero builds); a replacement that happens to share seed and grid is
+         * not, and now rebuilds. */
+        const pick = texCache && texCache.has(fieldKey + '|' + full) ? fieldKey : null;
         if (pick) refreshTextures(P, snap.biomes, full, pick);
         else if (requestGeo(P, snap.biomes, full, fieldKey)) refreshTextures(P, snap.biomes, fastGeo(snap.tier), fieldKey);
         else refreshTextures(P, snap.biomes, full, fieldKey);
-      } else if (stale && nowMs - lastBuildAt > 20000) {
+      } else if (job === 'refresh') {
         lastTier = snap.tier;
         if (!requestGeo(P, snap.biomes, fullGeo(snap.tier), fieldKey)) refreshTextures(P, snap.biomes, fullGeo(snap.tier), fieldKey);
       }

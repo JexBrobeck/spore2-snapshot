@@ -187,7 +187,79 @@ placement compatibility and persistent building identity (§13). Three R3 findin
 - **The 20 s refresh floor is a policy for data, not for time.** M6's streamed chunks should follow the same rule:
   a presentation update may lag, a different world may not.
 
-## 7. What this document does not claim
+## 7. Two findings from Codex's independent M5 R2 verification
+
+Codex verified M5 R2 independently and reported 24 of 26 page checks passing at both viewports, plus a cache reproducer.
+Both were R3's to answer and are answered here; the page numbers above are unchanged, and the two page checks are
+resolved by making the pose contract single-sourced rather than by changing either side's rendering.
+
+### 7.1 The surface transform disagreed because the placement rule lived twice
+
+`town`-independent, and mechanical: the renderer poses a body with `vis3d-surface-core.js`'s `agentPose`, which — since
+M5 R2 (B2) — stands a body at the **waterline** when the ground beneath it is under the water (a finned body just in the
+water, a wading body just clear of it). The frame verifier, `tests/rendered-frame.js`, restated the older rule itself:
+`heightAtWorld(...) + 0.02`, the **seabed**. Both cannot be right, and the renderer's is the documented requirement: the
+seabed rule is the defect M5 R2 was raised to fix (animals at the shoreline drawn as sticks with their limbs through
+the water).
+
+Measured disagreement on a still frame, in Node, with the production descriptors:
+
+| body | ground | renderer's group height | verifier expected | disagreement |
+|---|---:|---:|---:|---:|
+| wader (2 limbs) in water | 0.000 | 0.0640 | 0.0200 | **4.4 cm** |
+| finned body in water | 0.000 | 0.0400 | 0.0200 | **2.0 cm** |
+| any body on dry land | 0.400 | 0.4200 | 0.4200 | 0 |
+
+Every animal standing in water therefore failed `transform` while everything else passed — consistent with 24/26 at both
+viewports, since the failing checks are the two that read `RF.verify` on the whole frame.
+
+**The correct pose** is the renderer's, and the correction makes it the only copy: `core.bodyY(ground, swimming)` is now
+the placement rule, exported, used by `agentPose` and by the verifier's `expectedGroup`. The swimming body's bob (the one
+term a still frame cannot predict) is declared in core as `BODY_BOB = 0.006` and allowed by the verifier **only** for a
+finned body **only** in water, so the check keeps its teeth: a body drawn on the seabed instead of the waterline is still
+caught (verified — the planted 4.4 cm error fails with `transform` on 18 parts).
+
+Why this was not visible in the suite: `t_rendered_frame` built its frames *from* `expectedGroup`, so both sides of the
+comparison came from the same stale rule — a circular test. It now also compares `expectedGroup` against the renderer's
+own `agentPose` for a dry body, a wader in water and a finned body in water, and rejects the pre-R2 expectation
+(8 new checks).
+
+### 7.2 A same-seed replacement kept the previous world's geography
+
+Codex's reproducer: replace a world with another world of the same seed, and the geographic fingerprint changes while the
+installed texture key and the build count do not. Root cause was the definition of "a different world" in `vis3d.js`:
+`seed + grid + view target + tier`. A replacement shares all four, so it fell to the deferred-refresh path — and if the
+20 s floor had not elapsed, to no path at all, leaving the old geography on screen indefinitely.
+
+The decision is now one pure function, `Vis3DCache.fieldJob`, and a world is additionally identified by its **planet
+object** and its **save generation** (`P._stId`). Either changing means a *different world* (rebuild at once, never show
+it late); the same world's arrays moving is still a *refresh* under the 20 s floor, so the QA-008 rebuild storm cannot
+return. Both new identities are runtime-only: they decide *when* to rebuild and are never part of a content key or a
+saved identity — the separation the M6 directive requires.
+
+There was a **second layer of the same defect**, found by running the replacement in a browser: the field cache was keyed
+correctly, but a `fieldFor` map remembered "the field we last drew for this world" under seed + grid + view target + tier
+and served it to the replacement. The texture key therefore did not change while the build count rose — Codex's
+observation, one layer under the first cause. The map is gone: the texture cache already answers the same question,
+keyed by the data, so a warm return with unchanged geography is still a zero-cost hit and a replacement now rebuilds.
+
+Pinned by 12 new checks, including the reproducer with real data rather than hand-written keys: two worlds of seed 12345
+advanced 1 and 14 years produce different fingerprints, and the replacement rebuilds at once while the same planet's own
+drifted data would only have refreshed.
+
+### 7.3 What this does not establish
+
+The page checks themselves were **not** re-run here (this environment cannot start Chromium), so 26/26 is Codex's to
+confirm. What is established is the arithmetic that made two checks fail, the corrected contract, and the model checks
+that fail without it and pass with it.
+
+For the cache finding, the browser replacement was attempted directly (load `settled`, enable 3D, replace the planet with
+a same-seed world advanced differently): it exposed the `fieldFor` layer, but the observe-and-replace sequence outran this
+environment's 10 s evaluation limit, so the *end-to-end* replacement is Codex's to run with its own harness. What ran
+here and passed: 3D active with 34,160 triangles and no fallback after both changes, and the field key advancing with the
+live world's fingerprint under the 20 s floor.
+
+## 8. What this document does not claim
 
 - It does not claim the cold build is cheap: it is ~0.9–1.2 s, now behind a loading state and out of the gesture path.
   Moving it off the main thread would require a second authoritative simulation, which is prohibited.
