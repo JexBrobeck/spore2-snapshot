@@ -9,6 +9,7 @@ page gate, they read the game only through its own public handles, and they writ
 | `perf-closeup.js` | What are the frame intervals in the active close-up, 3D and 2D, over 10 s? | Why. That needs the trace and a profile. |
 | `memory-cycles.js` | Across twenty entry/exit cycles with forced GC, does the retained heap grow? | Whether a flat reading proves a leak-free build. It does not. |
 | `transitions.js` | What do the frames carrying the descent and climb-out cost? | Whether the easing curve is right; it times frames, not taste. |
+| `preflight.js` | Can a measurement be taken here at all — page contract, WebGL, fixture, tile, surface mount, playback, and the population PERF-001 §2 requires? | Any frame time. It times nothing; a green preflight means a run is possible, not that the build is fast. |
 
 Everything here is **measurement**. No acceptance threshold is set, changed or implied. The only frame gate used is
 `tests/v_bench.js`'s existing *"no frame over 50 ms in any view"*, cited in every result file. The 2 MiB band in
@@ -62,7 +63,10 @@ Run from the repository root, at the SHA you mean to measure.
 git rev-parse HEAD
 git merge-base --is-ancestor 2caed7592d12c417c87a0affb346bd037c8e2f56 HEAD && echo "frozen ancestor: yes"
 
-# 1. Close-up frame timing, 3D then 2D, 10 s each (phone profile, CPU throttled 4x as v_bench does)
+# 1. Preflight: can a measurement be taken here at all? (~15 s; names the failing step instead of a timeout)
+CPU=4 node tests/serve.js AI-COLLABORATION/reference/audit-tools/preflight.js
+
+# 1b. Close-up frame timing, 3D then 2D, 10 s each (phone profile, CPU throttled 4x as v_bench does)
 CPU=4 node tests/serve.js AI-COLLABORATION/reference/audit-tools/perf-closeup.js
 
 # 2. The same on the desktop viewport
@@ -186,7 +190,13 @@ Schema `audit-tool/1`:
 5. Timing on this VM would be meaningless even if the browser ran: it is a shared container with no GPU.
 
 **The first run on a real machine is therefore also the tools' first test.** Run `self-test.js` first (it must be
-green), then `perf-closeup.js` on the desktop profile, and read `preconditions` before reading `verdict`.
+green), then `preflight.js` — which checks the page contract in about fifteen seconds and names the step that failed —
+then `perf-closeup.js` on the desktop profile, and read `preconditions` before reading `verdict`.
+
+`preflight.js` also writes down the two variables PERF-001 §2 says no timing can be interpreted without: the live
+simulated population (`agents`), the rendered count (`animals`) and the hidden count (`hidden`), read from
+`surfaceDebug()`, beside the playback state. If a run is taken without those numbers, it joins the earlier measurement
+that could not be attributed.
 
 ---
 

@@ -279,6 +279,40 @@ const PERF = require('./perf-closeup');
   check('transitions: the browser verdict is distinguishable from a slow frame', t3.verdict === 'browser-error', t3.classification.reason);
   cleanup(browserCreated);
 
+  /* -------------------------------------------------------------- tool 4: preflight */
+
+  const PF = require('./preflight');
+  check('preflight: the module exports a page-test function', typeof PF === 'function' && PF.length === 2);
+
+  const pfHandlers = extra => Object.assign({
+    probeState: baseState,
+    loadFixture: loadedFixture,
+    findTile: tile,
+    goView: { ok: true, view: 'globe' },
+    set3d: arg => ({ ok: true, active: !!(arg && arg.on) }),
+    globeNow: { ok: true, triangles: 12048, calls: 5, active: true },
+    enterClose: { ok: true, view: 'close' },
+    surfaceNow: { ok: true, active: true, triangles: 54000, calls: 20, agents: 14, animals: 10, hidden: 38 },
+    startPlaying: { ok: true, playing: true, agents: 14 },
+    pause: { ok: true, playing: false },
+    leaveClose: { ok: true, view: 'surface' },
+  }, extra || {});
+
+  const pf = await runTool(PF, pfHandlers());
+  check('preflight: a healthy page passes every precondition', pf.out.passed === 1 && pf.out.failed === 0, JSON.stringify(pf.out));
+  const p1 = readResult(pf.created[0] || 'missing');
+  check('preflight: it reports the population PERF-001 needs', p1.measurements.population &&
+    p1.measurements.population.agents === 14 && p1.measurements.population.rendered === 10 && p1.measurements.population.hidden === 38,
+    JSON.stringify(p1.measurements.population));
+  check('preflight: it measures no frame time', !p1.measurements.modes && !p1.measurements.transitions);
+  cleanup(pf.created);
+
+  const pfBad = await runTool(PF, pfHandlers({ probeState: Object.assign({}, baseState, { webgl: false }) }));
+  const p2 = readResult(pfBad.created[0] || 'missing');
+  check('preflight: a missing WebGL names the failing step', p2.verdict === 'harness-error' &&
+    p2.measurements.steps.some(s => s.step === 'webgl' && !s.ok), p2.classification.reason);
+  cleanup(pfBad.created);
+
   /* ---------------------------------------------------------------- summary */
 
   console.log('');
