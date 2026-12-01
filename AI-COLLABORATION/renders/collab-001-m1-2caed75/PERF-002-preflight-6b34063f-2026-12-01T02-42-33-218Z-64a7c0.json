@@ -1,0 +1,175 @@
+{
+  "schema": "audit-tool/2",
+  "tool": "preflight",
+  "toolVersion": "2.0.0",
+  "startedAt": "2026-12-01T02:42:32.173Z",
+  "endedAt": "2026-12-01T02:42:32.218Z",
+  "durationMs": 45,
+  "repo": {
+    "head": "6b34063f04ca9727416c09f3ac3a29b9899aeade",
+    "branch": "HEAD",
+    "toolingHead": "6b34063f04ca9727416c09f3ac3a29b9899aeade",
+    "implementationHead": "6b34063f04ca9727416c09f3ac3a29b9899aeade",
+    "dirty": false,
+    "dirtyPaths": [],
+    "productionDirty": null,
+    "productionUntracked": [],
+    "frozenTarget": "2caed7592d12c417c87a0affb346bd037c8e2f56",
+    "frozenAncestor": true,
+    "productionMatchesFrozen": false,
+    "error": "Command failed: git status --porcelain --untracked-files=normal -- . ':(exclude)AI-COLLABORATION'"
+  },
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "win32",
+    "arch": "x64",
+    "cpus": 6,
+    "loadavg": [
+      0,
+      0,
+      0
+    ],
+    "viewport": [
+      1400,
+      850
+    ],
+    "cpuThrottle": 1,
+    "rafCap": null,
+    "query": "?nostart",
+    "chromeArgs": null,
+    "chromePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "page": {
+      "viewport": [
+        1400,
+        850
+      ],
+      "dpr": 2,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "cores": 6,
+      "deviceMemory": 16
+    }
+  },
+  "preconditions": [
+    {
+      "id": "page-ready",
+      "ok": true,
+      "detail": "window.__vis3d, window.__sys and window.__planet must all be present"
+    },
+    {
+      "id": "shared-scope",
+      "ok": true,
+      "detail": "setView and climbOut must be reachable (the classic scripts share one scope)"
+    },
+    {
+      "id": "webgl",
+      "ok": true,
+      "detail": "a WebGL context is required for any 3D measurement"
+    }
+  ],
+  "validity": {
+    "status": "valid",
+    "checked": 1,
+    "failed": 0,
+    "reasons": [],
+    "guards": [
+      {
+        "id": "preconditions",
+        "ok": true,
+        "detail": "every precondition must pass before a preflight can be reported as green"
+      }
+    ]
+  },
+  "measurements": {
+    "fixture": "settled.s2w.txt",
+    "steps": [
+      {
+        "step": "page-ready",
+        "ok": true,
+        "detail": "window.__vis3d, window.__sys and window.__planet"
+      },
+      {
+        "step": "shared-scope",
+        "ok": true,
+        "detail": "setView and climbOut reachable on the page"
+      },
+      {
+        "step": "webgl",
+        "ok": true,
+        "detail": "a WebGL context can be created"
+      }
+    ],
+    "page": {
+      "view": "surface",
+      "webgl": true,
+      "viewport": [
+        1400,
+        850
+      ],
+      "dpr": 2,
+      "cores": 6,
+      "deviceMemory": 16,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "hasVis3d": true,
+      "hasSys": true,
+      "hasPlanet": true,
+      "hasSetView": true,
+      "hasClimbOut": true
+    }
+  },
+  "reporting": null,
+  "acceptance": {
+    "scope": "criterion",
+    "status": "not-evaluated",
+    "evaluated": 0,
+    "total": 0,
+    "milestone": "withheld — M1 acceptance needs all five criteria plus the visual record; no single tool can grant it",
+    "criteria": [],
+    "notEvaluatedByThisTool": [
+      {
+        "id": "M1-P99-DESKTOP",
+        "requirement": "desktop standing p99 ≤ 33 ms",
+        "tool": "perf-closeup"
+      },
+      {
+        "id": "M1-DESCENT-MAX",
+        "requirement": "no frame over 100 ms during the descent",
+        "tool": "transitions"
+      },
+      {
+        "id": "M1-GEOMETRY-RETURN",
+        "requirement": "geometry returns to baseline ±5",
+        "tool": "memory-cycles"
+      },
+      {
+        "id": "M1-HEAP-GROWTH",
+        "requirement": "heap growth under 10 MB",
+        "tool": "memory-cycles"
+      },
+      {
+        "id": "M1-NO-MONOTONIC",
+        "requirement": "no monotonic resource accumulation",
+        "tool": "memory-cycles"
+      }
+    ],
+    "reason": "preflight measures nothing, so it evaluates no M1 criterion"
+  },
+  "verdict": "browser-error",
+  "classification": {
+    "kind": "browser",
+    "reason": "E_PAGE_ERROR — Cannot access 'frame' before initialization"
+  },
+  "errors": [
+    {
+      "phase": "browser",
+      "code": "E_PAGE_ERROR",
+      "message": "Cannot access 'frame' before initialization"
+    }
+  ],
+  "limits": [
+    "A green preflight says a measurement is possible, not that the build is fast. It times no frame.",
+    "The population and playback reading is the one PERF-001 §2 asks for; it is a point-in-time snapshot, and the snapshot itself allocates.",
+    "This tool measures and classifies. It sets no acceptance threshold; the criteria it evaluates are quoted from VISUAL-002-M1-EVIDENCE.md §5.",
+    "A result belongs only to the repo.implementationHead it names, and only when repo.productionMatchesFrozen is true.",
+    "The v_bench 50 ms gate and the 2 MiB band are reporting classifications, never acceptance."
+  ]
+}

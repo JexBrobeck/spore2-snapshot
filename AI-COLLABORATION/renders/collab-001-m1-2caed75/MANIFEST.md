@@ -21,6 +21,9 @@ Capture date: 2026-11-30. Phone entries are desktop Chrome viewport emulation, n
 | `M2-mobile-organism-FAILED-M2-organisms-phone.png` | M2 | Chrome phone viewport | 400×850 | Close-evidence procedure | Visual evidence failure: HUD/notification and tree obscure organisms; retained intentionally |
 | `surface-1400.png` | Browser gate surface | Windows desktop | 1400×850 | `tests/serve.js tests/v_3d_surface.js` | 26/26 gate evidence |
 | `surface-400.png` | Browser gate surface | Chrome phone viewport | 400×850 | `tests/serve.js tests/v_3d_surface.js` | 26/26 gate evidence; emulation only |
+| `PERF-002-EXECUTION-2026-11-30.md` | PERF-002 execution checkpoint | Windows desktop | 1400×850 | Authorized tools at `6b34063f`; syntax, self-test, preflight | Preflight blocked; later measurement tools not run |
+| `PERF-002-preflight-6b34063f-2026-12-01T02-42-33-218Z-64a7c0.json` | PERF-002 raw preflight result | Windows desktop | 1400×850 | `CPU=1 tests/serve.js .../preflight.js` | Browser-error; original JSON preserved |
+| `PERF-002-self-test-memory-cycles-6b34063f-2026-12-01T02-41-48-865Z-4eb096.json` | PERF-002 aborted self-test artifact | Mock/self-test | — | `self-test.js` | Invalid memory result preserved from self-test crash |
 
 ## Missing or non-qualifying evidence
 
