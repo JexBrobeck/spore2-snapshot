@@ -8,6 +8,9 @@
  */
 import * as THREE from './vendor/three/three.module.min.js';
 import { createSurface } from './vis3d-surface.js';
+/* VISUAL-006 M5.1: the continuous surface field and its shading, kept in a pure module so a node test can measure what
+ * the texture builder draws. */
+import * as GEO from './vis3d-geo.js';
 /* vis3d-core.js is a classic script, loaded before the game boots; it publishes itself here rather than as a module. */
 const { orbitLayout, orbitPoint, moonAngle, moonOrbitRadius, moonMass, systemStructureKey, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
 
@@ -112,28 +115,32 @@ function cellColour(P, biomes, k, out) {
   out[0] = r; out[1] = g; out[2] = bl;
 }
 
-function surfaceTexture(P, biomes, size) {
-  /* Paint one pixel per grid cell, then let the canvas interpolate up to the texture size: nearest-neighbour sampling at
-   * 2048 showed the grid as stair-stepped blocks, which read as broken rather than as a world. */
-  const w = size, h = size / 2;
-  const small = document.createElement('canvas'); small.width = Math.max(1, P.W); small.height = Math.max(1, P.H);
-  const sg = small.getContext('2d'), sim = sg.createImageData(small.width, small.height), sd = sim.data, col = [0, 0, 0];
-  for (let j = 0; j < P.H; j++) for (let i = 0; i < P.W; i++) {
-    const k = j * P.W + i, o = (j * P.W + i) * 4;
-    cellColour(P, biomes, k, col);
-    sd[o] = col[0]; sd[o + 1] = col[1]; sd[o + 2] = col[2]; sd[o + 3] = 255;
-  }
-  sg.putImageData(sim, 0, 0);
+/**
+ * VISUAL-006 M5.1: a world's surface texture, drawn from the continuous field instead of one flat pixel per cell.
+ *
+ * Before this, the texture was the 144x72 grid scaled up with smoothing: every coastline was a line between two coarse
+ * samples and every slope was a flat tint, which is what made a desktop globe look like a low-resolution map pasted on a
+ * ball. The recorded geography is unchanged — the same land cells are land — but the boundary between them is
+ * interpolated, the ground is shaded from its own relief, the sea deepens with its recorded depth, rivers follow the
+ * recorded flow and a seeded grain breaks up the interpolation without moving anything. The field is built once per
+ * planet (refreshTextures is keyed), never while the camera moves.
+ */
+function geoTexture(P, biomes, w, h, maxAniso) {
+  const built = GEO.buildPixels(P, biomes, w, h, { detail: true });
   const cv = document.createElement('canvas');
-  cv.width = w; cv.height = h;
+  cv.width = built.width; cv.height = built.height;
   const g = cv.getContext('2d');
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  g.drawImage(small, 0, 0, w, h);
+  g.putImageData(new ImageData(built.pixels, built.width, built.height), 0, 0);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
-  tex.anisotropy = 4;
-  return tex;
+  /* The sphere is drawn at a grazing angle at the limb, where an unfiltered texture aliases into a visible seam of
+   * blocks. Mipmaps plus the device's widest anisotropy is what keeps a coastline a coastline at that angle. */
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  if (maxAniso) tex.anisotropy = maxAniso;
+  return { texture: tex, summary: built.summary };
 }
 
 function cloudTexture(P) {
@@ -151,8 +158,14 @@ function cloudTexture(P) {
   const cv = document.createElement('canvas');
   cv.width = w; cv.height = h;
   const g = cv.getContext('2d');
+  /* M5.4: a recorded coverage field is close to binary, so bilinear upscaling leaves a hard-edged patch of weather on a
+   * world that has no hard edges. A small blur at build time is a drawing decision on a coarse field; the coverage the
+   * record reports is untouched, and the texture is still built once per key. A browser without canvas filters draws it
+   * exactly as before. */
+  if ('filter' in g) { g.filter = 'blur(6px)'; }
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(small, 0, 0, w, h);
+  if ('filter' in g) g.filter = 'none';
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
@@ -188,6 +201,8 @@ export function create(canvas, opts) {
    * strongest. ACES rolls the highlights off instead, so a bright limb keeps its colour and its coastlines. */
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
+  /* M5.1: the widest anisotropy the device offers (bounded), so the limb does not alias into blocks. */
+  const maxAniso = renderer.capabilities && renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy() || 1) : 4;
 
   /* ---------- planet ---------- */
   const globeScene = new THREE.Scene();
@@ -352,7 +367,9 @@ export function create(canvas, opts) {
       const col = snap.bodyColours[n] || [150, 130, 110];
       /* VISUAL-003 V-02: a claimed world shows its own geography in orbit, built from its recorded grid; a world with no
        * loaded planet keeps generated banding, and that is marked representative rather than passed off as its surface. */
-      const real = b.planet && b.planet.biome && b.planet.W ? surfaceTexture(b.planet, snap.biomes, snap.tier === 'low' ? 512 : 1024) : null;
+      /* M5.1: a claimed world in orbit shows the same interpolated field, at the resolution a body a few pixels wide can
+       * use — small on purpose: the system view is not where geography is read, and a body texture is per-body GPU memory. */
+      const real = b.planet && b.planet.biome && b.planet.W ? geoTexture(b.planet, snap.biomes, snap.tier === 'low' ? 256 : 384, snap.tier === 'low' ? 128 : 192, maxAniso).texture : null;
       const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(`rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`), roughness: 0.85, metalness: 0, emissive: new THREE.Color(0x0a0a0c), map: real || bodySurface(b.seed || (n + 1) * 977) });
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(rad, 48, 28), mat);
       mesh.userData.body = n;
@@ -392,6 +409,12 @@ export function create(canvas, opts) {
   }
 
   let lastYear = -1, lastTier = '', lastTexKey = '', spin = 0, surfaceTex = null, cloudTex = null, oceanTex = null, snapshot = null, focused = null;
+  let lastGeo = null; // M5.1: the summary of the last built surface field (drawn pixels, land share, apparent gain)
+  let lastBuildAt = 0; // M5.1: wall-clock time of the last texture build (rate limit, never a simulation clock)
+  let lastIdKey = ''; // M5.1: which world the current texture belongs to (seed, grid, body, tier)
+  let lastFit = 0; // M5.2: the framing distance the last frame asked for (evidence, never a control)
+  let globeArrive = null; // M5.2: a time-based arrival at a world, so coming back from the system is a move, not a cut
+  let entry = { yaw: 0.62, pitch: 0.34 }; // M5.2: the heading the ground camera inherits from the globe
   let travel = null; // a camera move toward a selected body, interruptible by the player
   let globeZoomed = false; // the player has zoomed the globe: automatic fitting must stop overriding it
   let systemZoomed = false; // the same for the system view
@@ -400,7 +423,9 @@ export function create(canvas, opts) {
 
   function refreshTextures(P, biomes, size, key) {
     if (surfaceTex) surfaceTex.dispose();
-    surfaceTex = surfaceTexture(P, biomes, size);
+    const built = geoTexture(P, biomes, size, Math.max(4, Math.round(size / 2)), maxAniso);
+    surfaceTex = built.texture;
+    lastGeo = built.summary; // the field summary lives in create()'s scope, where the evidence reader can see it
     surfaceMat.map = surfaceTex;
     surfaceMat.needsUpdate = true;
     if (cloudTex) cloudTex.dispose();
@@ -427,8 +452,13 @@ export function create(canvas, opts) {
         camState.globe.pitch = 0.22;
         globeZoomed = false; // arriving is not zooming: the fit applies again
         globeOrbited = false; // and neither is arriving a choice of viewing angle
-        camState.globe.dist = Math.max(camState.globe.dist, 4.3);
+        /* M5.2: start the arrival from well outside the frame and settle into it; the old distance is kept as the
+         * starting radius when it is already further out (coming back from a closer view reads as a pull-back). */
+        globeArrive = { t0: performance.now(), dur: 620, from: Math.max(camState.globe.dist, 7.5) };
       }
+      /* M5.2: descending keeps the heading the player is looking along. The ground camera starts at the globe camera's
+       * own bearing, so the horizon ahead is the horizon they were flying toward. */
+      if (m === 'surface') entry = PRES ? PRES.descentPose({ yaw: camState.globe.yaw, pitch: camState.globe.pitch }) : { yaw: camState.globe.yaw, pitch: 0.34 };
       if (m === 'system') systemZoomed = false; // arriving is not zooming: the screen's fit applies again
       if (m !== 'system') travel = null; // a camera move belongs to the system view it started in
       if (m === 'surface') {
@@ -456,9 +486,22 @@ export function create(canvas, opts) {
       /* VISUAL-003 V-02: the texture belongs to a planet, not to a year. Two worlds of the same age and tier have different
        * seeds, grids and years; the key names all of it, so switching planets can never keep the wrong geography. */
       const texKey = PRES ? PRES.textureKey(P, snap.tier, snap.cur) : String(P.p && P.p.seed) + ':' + P.W + 'x' + P.H + ':' + P.year + ':' + snap.tier;
-      if (!surfaceTex || texKey !== lastTexKey || snap.tier !== lastTier) {
+      const nowMs = (typeof performance !== 'undefined' ? performance.now() : 0);
+      /* Which world this texture belongs to: a change here is never deferred, because showing another planet's geography
+       * would be wrong, not merely late. A change of year — a new ice cover, a shifted biome — is a refresh, and a refresh
+       * waits at least 20 s of wall clock, so at x64 the clock cannot rebuild a 768x384 field every second. The drawn
+       * fields then lag a fast clock by at most that window, which is bounded and disclosed. */
+      const idKey = [(P.p && P.p.seed), P.W, P.H, snap.cur, snap.tier].join(':');
+      const stale = !surfaceTex || texKey !== lastTexKey || snap.tier !== lastTier;
+      if (stale && (!surfaceTex || idKey !== lastIdKey || nowMs - lastBuildAt > 20000)) {
+        lastIdKey = idKey;
         lastTier = snap.tier;
-        refreshTextures(P, snap.biomes, snap.tier === 'low' ? 512 : snap.tier === 'high' ? 2048 : 1024, texKey);
+        /* M5.1: 768 x 384 drawn from the continuous field on a wide screen, 512 x 256 on a low-memory device — 5.3x and
+         * 3.6x the recorded grid along a row. The source grid is unchanged; only the drawn resolution is. The build is
+         * 204-220 ms measured (see the M5 evidence), so it is also rate-limited below: a fast clock cannot turn texture
+         * refreshes into a steady stutter. */
+        refreshTextures(P, snap.biomes, snap.tier === 'low' ? 512 : snap.tier === 'high' ? 768 : 640, texKey);
+        lastBuildAt = nowMs;
       }
       const lk = (P.settlements ? P.settlements.length : 0) + ':' + P.W + 'x' + P.H + ':' + (P.year | 0) + ':' + (P.p && P.p.seed) + ':' + snap.cur;
       if (lk !== lightsKey) { lightsKey = lk; buildLights(P); }
@@ -502,8 +545,13 @@ export function create(canvas, opts) {
         cloudMats.forEach((m, i) => { m.opacity = look.clouds[i] ? look.clouds[i].opacity : 0.24; });
       }
 
+      /* M5.2/M5.4: the star's direction in this world's own frame, from the same transform the globe is drawn with. The
+       * ground reads it, so orbit and surface share one light instead of each keeping its own clock. */
+      const sunLocal = PRES && snap.sun && self ? PRES.localFromWorld(snap.sun, rot.angle, tiltRad(self), lockedNow) : null;
+      if (sunLocal) snap.sunLocal = sunLocal;
+
       if (mode === 'surface') {
-        if (!surface) { surface = createSurface({ tier: snap.tier }); surface.enter(snap); }
+        if (!surface) { surface = createSurface({ tier: snap.tier }); surface.enter(snap, entry); }
         surface.frame(snap, dt);
         surface.render(renderer);
       } else if (mode === 'globe') {
@@ -512,7 +560,19 @@ export function create(canvas, opts) {
          * stands. */
         const gv = (globeCam.fov * Math.PI / 180) / 2, gh = Math.atan(Math.tan(gv) * Math.max(0.2, globeCam.aspect));
         const gFit = 1.1 / Math.sin(Math.min(gv, gh));
-        if (!globeZoomed) { const d = camState.globe.dist; camState.globe.dist = Math.abs(gFit - d) < 0.02 ? gFit : d + (gFit - d) * 0.25; }
+        lastFit = gFit;
+        if (!globeZoomed) {
+          /* M5.2: a time-based arrival curve rather than a per-frame lerp, so the move lasts the same wall-clock time at
+           * 30 and 120 fps, decelerates into the frame instead of stopping dead, and can be interrupted at any point. */
+          if (globeArrive) {
+            const k = Math.min(1, Math.max(0, (performance.now() - globeArrive.t0) / globeArrive.dur));
+            const e = PRES ? PRES.arrivalEase(k) : k;
+            camState.globe.dist = globeArrive.from + (gFit - globeArrive.from) * e;
+            if (k >= 1) globeArrive = null;
+          } else if (Math.abs(gFit - camState.globe.dist) > 0.02) {
+            camState.globe.dist += (gFit - camState.globe.dist) * Math.min(1, Math.max(0.02, dt * 6));
+          }
+        }
         /* VISUAL-003 V-01: the sun now moves with the display clock, so a camera fixed at the moment of entry is back-lit
          * and the world reads as a dark ball. Until the player turns the globe themselves, keep the lit face toward them. */
         if (!globeOrbited && snapshot.sun) {
@@ -688,7 +748,16 @@ export function create(canvas, opts) {
       const cfg = PRES ? PRES.budgetFor(o.tier) : null;
       const budget = cfg ? { tier: cfg.tier, configured: cfg.ceilings, measured: { tris: triangles, calls }, within: PRES.within(o.tier, triangles, calls), enforced: false } : null;
       return { calls, triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, budget,
-        surface: surface ? surface.surfaceInfo() : null };
+        geo: lastGeo, surface: surface ? surface.surfaceInfo() : null };
+    },
+    /** VISUAL-006 M5.1: the last built surface field — drawn pixels, land share, the authoritative grid it came from. */
+    geo() { return lastGeo ? Object.assign({ texture: lastTexKey }, lastGeo) : null; },
+    /** VISUAL-006 M5.2: the heading the ground camera inherits, whether an arrival is in flight, and where the camera
+     * actually stands — so framing can be reported as a number instead of judged from a picture. */
+    transition() {
+      const c = camState[mode] || camState.globe;
+      return { mode, entry: { yaw: entry.yaw, pitch: entry.pitch }, arriving: !!globeArrive,
+        camera: { yaw: c.yaw, pitch: c.pitch, dist: c.dist, fov: (mode === 'system' ? sysCam : globeCam).fov, aspect: (mode === 'system' ? sysCam : globeCam).aspect, fit: lastFit } };
     },
     /** Presentation state, for tests and the frame recorder: time, the display clock and what the rotation is based on. */
     presentation() {

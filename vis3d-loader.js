@@ -89,7 +89,7 @@
     if (!handles(curView())) { last = 0; return; }
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
     last = ts;
-    try { mod.frame(snapshot(), dt); } catch (err) { console.warn('3D frame failed:', err); fallback(); return; }
+    try { mod.frame(snapshot(), dt); } catch (err) { console.warn('3D frame failed:', err); fallback('frame', err); return; }
     observeSync();
   }
 
@@ -102,13 +102,18 @@
     if (window.Presentation) document.body.dataset.activity = window.Presentation.activityFor(v);
     if (on && mod) {
       try { mod.setMode(v === 'system' ? 'system' : v === 'close' ? 'surface' : 'globe'); size(); start(); }
-      catch (err) { console.warn('The 3D view could not switch modes; keeping the flat map:', err); fallback(); return; }
+      catch (err) { console.warn('The 3D view could not switch modes; keeping the flat map:', err); fallback('mode', err); return; }
     } else { stop(); observeClear(); if (mod && mod.surfaceExit) mod.surfaceExit(); }
     if (!on && shown && typeof draw === 'function') draw(); // only repaint the flat map if the 3D layer had been covering it
     shown = on;
   }
 
-  function fallback(reason) {
+  /* M5: why the 3D layer last stood down. A silent fallback to the flat map is indistinguishable from "this browser has
+   * no WebGL", which is exactly the ambiguity that made a rendering fault look like a capability limit. The reason and
+   * the error message are kept for the interface and for the page tests. */
+  let lastFallback = null;
+  function fallback(reason, err) {
+    lastFallback = { reason: reason || 'error', message: (err && (err.message || String(err))) || null, at: Date.now() };
     if (mod && mod.surfaceExit) mod.surfaceExit();
     active = false; stop(); shown = false;
     if (cap) cap.failed = true; // a lost context is not retried this session; the flat map is the reliable path
@@ -135,7 +140,7 @@
       return true;
     }).catch(err => {
       console.warn('3D layer could not start; keeping the 2D map:', err);
-      starting = null; mod = null; fallback();
+      starting = null; mod = null; fallback('start', err);
       say('The 3D view could not start here, so the map stays flat.');
       return false;
     });
@@ -247,12 +252,18 @@
 
   window.__vis3d = {
     handles, enable, disable, apply, lost: () => lost,
+    /** M5: the reason the 3D layer last stood down, or null. Evidence, not a status message. */
+    fallback: () => lastFallback,
     active: () => active,     info: () => (mod ? mod.info() : null), buffer: () => (mod ? mod.buffer : null),
     /** VISUAL-004 M3 R2: clear the picked organism (the observation chip's close button). */
     clearSelection: () => { if (mod && mod.clearSelection) mod.clearSelection(); observeClear(); },
     selection: () => (mod && mod.selection ? mod.selection() : null),
     surfaceInfo: () => (mod && mod.surfaceInfo ? mod.surfaceInfo() : null),
     surfaceDebug: () => (mod && mod.surfaceDebug ? mod.surfaceDebug() : null),
+    /** VISUAL-006 M5.1: the built surface field — drawn resolution, land share, the authoritative grid behind it. */
+    geo: () => (mod && mod.geo ? mod.geo() : null),
+    /** VISUAL-006 M5.2: the heading a descent will inherit, and whether an arrival is in flight. */
+    transition: () => (mod && mod.transition ? mod.transition() : null),
     /** VISUAL-003: presentation time, rotation basis, display clock and the rendering budget as measured. */
     presentation: () => (mod && mod.presentation ? mod.presentation() : null),
     /** Sample the running frame interval for the performance evidence (not a simulation clock). */

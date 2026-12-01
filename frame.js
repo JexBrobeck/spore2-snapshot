@@ -134,6 +134,9 @@
   const obsChip = el('div', 'fr-observe'); obsChip.hidden = true; obsChip.setAttribute('role', 'status'); obsChip.setAttribute('aria-live', 'polite'); stage.appendChild(obsChip);
   let obsSig = '';
   window.__observe3d = rec => {
+    /* M5.5: while an organism is being observed, the map's editing tools and the speed readout step aside. The player is
+     * looking at one creature on one tile; the column of terrain tools and the rate warning are not part of that job. */
+    stage.classList.toggle('observing', !!rec);
     if (!rec) { if (!obsChip.hidden) { obsChip.hidden = true; obsChip.textContent = ''; obsSig = ''; } return; }
     const sig = [rec.kind, rec.id, rec.name, rec.behaviour, rec.form, (rec.traits || []).join('|')].join('~');
     if (sig === obsSig) return;

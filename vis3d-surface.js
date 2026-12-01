@@ -430,21 +430,61 @@ export function createSurface(opts) {
     if (releaseGeo) { for (const g of plantCache.values()) if (g) g.dispose(); plantCache.clear(); specs.clear(); }
   }
 
+  /* M5.4: the plane's own atmosphere, derived once per structural change from the same planetLook the globe uses, so the
+   * ground haze and the globe's limb are the same air rather than two guesses. */
+  let lookCache = { key: '', look: null };
+  function planetLookNow() {
+    const PR = window.Presentation;
+    if (!PR || !P) return null;
+    const p = (P.p || {}), st = P.stats || {};
+    const key = [p.seed, p.pressure, p.day, st.meanT, st.ocean, st.ice, st.cloud].join('~');
+    if (lookCache.key !== key) lookCache = { key, look: PR.planetLook(p, st) };
+    return lookCache.look;
+  }
+
   function updateSky() {
+    /*
+     * M5.4: one sun for orbit and ground. vis3d.js passes the star's direction in this world's own frame
+     * (`snapshot.sunLocal`), derived from the rotation the globe is actually drawn with; presentation.sunOver turns it
+     * into the star's height and bearing over the cell the player is standing on. So descending onto the day side lands
+     * in daylight, the terminator lands at sunrise, and the night side is night — because it is the same star, not
+     * because two clocks happen to agree. A snapshot without the field falls back to the old presentation cycle, which
+     * still never claims to be the record's actual time of day.
+     */
+    const PR = window.Presentation, K = snap && snap.focus >= 0 ? snap.focus : -1;
+    let star = null;
+    if (PR && snap && snap.sunLocal && P && K >= 0) {
+      const W = Math.max(1, P.W | 0), H = Math.max(1, P.H | 0);
+      const lon = ((K % W) + 0.5) / W * Math.PI * 2, lat = (0.5 - (((K / W) | 0) + 0.5) / H) * Math.PI;
+      star = PR.sunOver(snap.sunLocal, lon, lat);
+    }
     const day = (time / 72) % 1, up = Math.sin((day - 0.25) * Math.PI * 2);
-    const lit = S.clamp(0.22 + up * 1.2, 0.1, 1.4), night = S.clamp(1 - lit * 1.15, 0, 0.82);
-    const hi0 = S.mix(biome.skyLow, biome.skyTop, S.clamp(up, 0, 1)), lo = S.mix(biome.skyLow, [12, 16, 30], night * 0.7);
+    const level = star ? star.daylight : S.clamp(0.5 + up * 0.5, 0, 1);      // 0 night .. 1 noon
+    const warm = star ? S.clamp(star.warm, 0, 1) : S.clamp(1 - Math.abs(up) * 2.4, 0, 1);
+    const lit = S.clamp(0.22 + level * 1.5, 0.1, 1.4), night = S.clamp(1 - lit * 1.15, 0, 0.82);
+    const hi0 = S.mix(biome.skyLow, biome.skyTop, level), lo = S.mix(biome.skyLow, [12, 16, 30], night * 0.7);
     /* M4: a sunrise/sunset tint at the horizon of the sky itself, and a warmer star at the same moment. */
-    const warm = S.clamp(1 - Math.abs(up) * 2.4, 0, 1), hi = S.mix(hi0, [238, 156, 96], warm * 0.38);
+    const hi = S.mix(hi0, [238, 156, 96], warm * 0.38);
+    /* M5.4: horizon haze is the planet's own atmosphere colour, so the ground horizon and the globe's limb agree. */
+    const look = planetLookNow();
+    const fogCol = look ? S.mix(lo, look.haze, 0.14 + 0.2 * (1 - night)) : lo;
     scene.background.setRGB(hi[0] / 255, hi[1] / 255, hi[2] / 255);
     sun.color.setRGB(1, 0.95 - 0.1 * warm, 0.85 - 0.3 * warm);
-    if (scene.fog) scene.fog.color.setRGB(lo[0] / 255, lo[1] / 255, lo[2] / 255);
+    if (scene.fog) scene.fog.color.setRGB(fogCol[0] / 255, fogCol[1] / 255, fogCol[2] / 255);
     sun.intensity = 0.3 + 2.2 * lit;
     hemi.intensity = 0.28 + 0.6 * lit;
     hemi.color.setRGB(hi[0] / 255, hi[1] / 255, hi[2] / 255);
     hemi.groundColor.setRGB(biome.ground[0] / 255, biome.ground[1] / 255, biome.ground[2] / 255);
-    const sd = (snap && snap.sun) || { x: 0.6, y: 0.7, z: 0.4 };
-    sun.position.set(sd.x * 40, Math.max(8, sd.y * 40), sd.z * 40);
+    if (star) {
+      /* The star's bearing on this patch, in the patch's own frame (0 = north, +east), with its height above the
+       * horizon. A light placed this way is the same star the globe is lit by, and moves with the world's turn. */
+      const elev = Math.max(0.06, Math.min(1, star.height));
+      const horiz = Math.max(6, 40 * Math.sqrt(Math.max(0, 1 - elev * elev)));
+      sun.position.set(target.x + Math.sin(star.azimuth) * horiz, target.y + Math.max(6, 40 * elev), target.z - Math.cos(star.azimuth) * horiz);
+    } else {
+      const sd = (snap && snap.sun) || { x: 0.6, y: 0.7, z: 0.4 };
+      sun.position.set(sd.x * 40, Math.max(8, sd.y * 40), sd.z * 40);
+    }
     if (water) matWater.opacity = 0.78 + 0.025 * Math.sin(time * 0.8);
   }
 
@@ -459,8 +499,13 @@ export function createSurface(opts) {
   }
 
   const api = {
-    enter(sn) {
-      snap = sn || snap; active = true; entering = 0; time = 0; yaw = 0.62; pitch = 0.34; dist = 15.5;
+    enter(sn, pose) {
+      snap = sn || snap; active = true; entering = 0; time = 0;
+      /* M5.2: the descent inherits the globe camera's heading (presentation.descentPose), so the horizon the player was
+       * flying toward is the horizon ahead of them on the ground. Without a pose the old fixed north-west view stands. */
+      yaw = pose && Number.isFinite(pose.yaw) ? pose.yaw : 0.62;
+      pitch = pose && Number.isFinite(pose.pitch) ? pose.pitch : 0.34;
+      dist = 15.5;
       if (sn && sn.focus >= 0) { setStructural(sn); updateSky(); updateCamera(0); }
     },
     exit() { active = false; clearContent(true); dropAnimals(); recorder.clear(); if (scene.fog) { /* keep the scene for the next entry */ } structural = ''; ecology = ''; },

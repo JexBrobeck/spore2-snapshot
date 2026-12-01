@@ -391,3 +391,14 @@ body[data-activity="system"] #legend #sysinfo { overflow: auto; min-height: 0; }
   .fr-observe { width: min(calc(100% - 2 * var(--pad) - 148px), 244px); max-height: 120px; padding: 7px 9px; }
   .fr-observe .ob-traits span:nth-child(n+5) { display: none; }
 }
+
+/* ----- VISUAL-006 M5.5: observing one organism narrows the interface -----
+   The player who has tapped a creature is doing one job: reading it. The terrain-tool column and the clock-rate warning
+   are for a different job and they leave the view while the observation stands. Nothing is removed from the game: the
+   tools keep their handlers and their panel entry, and closing the observation (or tapping empty ground) brings the
+   column straight back. */
+#stage { --tools-fade: .18s ease; }
+.fr-tools, .fr-rate { transition: opacity var(--tools-fade); }
+#stage.observing .fr-tools { opacity: 0; pointer-events: none; }
+#stage.observing .fr-rate { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .fr-tools, .fr-rate { transition: none; } }

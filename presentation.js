@@ -244,6 +244,49 @@
     return ((i * 37) % 9 - 4) * 0.011;
   }
 
+  /* ---------- VISUAL-006 M5: one planet, seen from orbit and from the ground ---------------- */
+  /**
+   * The star's height over a point on a world, from the sub-stellar point the globe is already lit by.
+   *
+   * `sunLocal` is the star direction in the world's own frame — presentation.localFromWorld(sun, angle, tilt, locked) —
+   * so the ground and the globe read the same light instead of each keeping its own clock. `lon`/`lat` are the ground
+   * point's own coordinates in radians, longitude in the atan2(x, z) convention the surface mapping uses, latitude from
+   * the equator. Returns the cosine of the star's zenith angle (`height`), a `daylight` ramp, the strength of the
+   * sunrise/sunset band, and the star's bearing from that point (0 = north, +east). Pure geometry: no clock, no state.
+   */
+  function sunOver(sunLocal, lon, lat) {
+    const s = sunLocal || { x: 0, y: 0, z: 1 };
+    const len = Math.hypot(s.x || 0, s.y || 0, s.z || 0) || 1;
+    const y = Math.max(-1, Math.min(1, (s.y || 0) / len));
+    const subLat = Math.asin(y), subLon = Math.atan2((s.x || 0) / len, (s.z || 0) / len);
+    const la = Number(lat) || 0, lo = Number(lon) || 0, dLon = subLon - lo;
+    const height = Math.sin(la) * Math.sin(subLat) + Math.cos(la) * Math.cos(subLat) * Math.cos(dLon);
+    const daylight = clamp01((height + 0.11) / 0.32);            // full day above ~12°, night below ~-6°
+    const warm = Math.exp(-Math.pow((height - 0.03) / 0.14, 2));  // the band where the star grazes the horizon
+    const east = Math.sin(dLon) * Math.cos(subLat);
+    const north = Math.cos(la) * Math.sin(subLat) - Math.sin(la) * Math.cos(subLat) * Math.cos(dLon);
+    return { height, daylight, warm, azimuth: Math.atan2(east, north), subLat, subLon };
+  }
+
+  /**
+   * The camera's arrival curve: fast away from the old vantage, settling as it reaches the new one. `k` is the fraction
+   * of the move that has elapsed. Monotonic on [0,1], 0 at 0 and 1 at 1, so a transition can be interrupted at any
+   * point and continued from where it is.
+   */
+  function arrivalEase(k) { const t = clamp01(k); return 1 - Math.pow(1 - t, 3); }
+
+  /**
+   * Where the ground camera starts when a descent begins: the heading the player was already looking along, and an eye
+   * height that follows the orbit's tilt. Passing the globe's own yaw through is what makes the descent continuous —
+   * the horizon ahead of the player is the horizon they were flying toward, not a fixed north.
+   */
+  function descentPose(globe) {
+    const g = globe || {};
+    const yaw = Number.isFinite(g.yaw) ? g.yaw : 0.62;
+    const pitch = Number.isFinite(g.pitch) ? g.pitch : 0.22;
+    return { yaw, pitch: Math.max(0.08, Math.min(1.1, 0.16 + pitch * 0.8)) };
+  }
+
   /* ---------- one rendering-budget configuration (R3 §4.4, D-J) ---------- */
   const POOL = Object.freeze({
     ceilings: Object.freeze({ high: Object.freeze({ tris: 135000, calls: 48 }), low: Object.freeze({ tris: 88000, calls: 40 }) }),
@@ -276,7 +319,7 @@
     POOL, advance, reset, setOrbitSeconds, seconds: () => state.seconds, orbitSeconds: () => state.orbitSeconds, frames: () => state.frames,
     spinRate, orbitAngle, bodyRotation, substellarLongitude, starAzimuth, dayOf, lockedOf, hasPlanet,
     tiltOf, rotationMatrix, surfaceDirection, localFromWorld, sunFromAngle, sunForBody, textureKey, coveragePixel,
-    systemDisplayT, orbitAcceleration, activityFor, atmosphere, planetLook, orbitInclination, budgetFor, within, disclosure
+    systemDisplayT, orbitAcceleration, activityFor, atmosphere, planetLook, orbitInclination, sunOver, arrivalEase, descentPose, budgetFor, within, disclosure
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Presentation = api;

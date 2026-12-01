@@ -285,10 +285,13 @@
       parts.push(part('sphere', [0, size * 0.12, 0], [size * 0.18, size * 0.12, size * 0.18], dark));
     } else {
       const trunkH = type === 'herb' ? size * 0.55 : type === 'shrub' ? size * 0.5 : size * 0.78;
-      const trunkR = type === 'tree' ? size * 0.075 : size * 0.06;
+      /* M5.3: a trunk is a post only at the wrong proportion. At five cell-heights of stem per unit of radius the old
+       * values read as beams crossing at angles; a tree's own ratio is nearer one in fifteen, so a stand reads as a stand. */
+      const trunkR = type === 'tree' ? size * 0.034 : size * 0.042;
+
       /* VISUAL-004 M3: a species-specific lean and taper, so a stand of one species is not a rank of identical posts.
        * Deterministic from the lineage id: the same plant looks the same on every visit. */
-      const lean = ((sp.id | 0) % 3 - 1) * 0.07, taper = 0.82 + 0.06 * ((sp.id | 0) % 4);
+      const lean = ((sp.id | 0) % 3 - 1) * 0.07, taper = 0.7 + 0.05 * ((sp.id | 0) % 4);
       /* M3 R2: the stem is two segments, so a trunk bends with the lean instead of standing as one straight post, and
        * thins toward the crown. Two cylinders where there was one; the species is still a single instanced draw. */
       const lowerH = trunkH * 0.58, upperH = trunkH - lowerH;
@@ -324,6 +327,15 @@
         }
       }
       const leaf = leafShape(sp.leafType), sc0 = size * 0.2;
+      /* M5.3: a heavily branched shrub grows as a clump, not a single stem with a skirt. Clonal stems are what makes a
+       * scrubland read as scrub rather than as scattered sticks; the branch count is the recorded trait, not a new one. */
+      if (type === 'shrub' && branches >= 3) {
+        for (let i = 0; i < 2; i++) {
+          const a = 2.1 + i * 2.5, off = size * (0.15 + 0.03 * i), hh = trunkH * (0.62 - 0.12 * i);
+          parts.push(part('cyl', [Math.cos(a) * off, hh / 2, Math.sin(a) * off], [trunkR * 0.7, hh, trunkR * 0.7], bark, [0, 0, -0.12]));
+          parts.push(part(leaf, [Math.cos(a) * off, hh + size * 0.09, Math.sin(a) * off], [sc0 * 0.82, sc0 * 0.62, sc0 * 0.82], leafCol));
+        }
+      }
       if (canopy === 'conifer') {
         /* Tiered cones up the trunk: the silhouette a needle-leaved tree actually has, narrow at the top. */
         const tiers = 3 + Math.min(2, leaves + (branches >= 3 ? 1 : 0));
@@ -440,8 +452,11 @@
     /* Mass and proportions. A plant eater carries the bulk of a fermenting gut; a hunter stays lean and long. A runner
      * (hooves) stands taller on a longer leg than the same body on plain tips. */
     const bulk = herb ? 1 : carn ? 0.84 : 0.92;
-    const len = (limbs === 0 ? 0.94 : wings ? 0.62 : fins ? 0.74 : 0.68) + 0.3 * size * (herb ? 1.05 : 0.94) + (hooves ? 0.06 : 0);
-    const bh = ((limbs === 0 ? 0.18 : 0.25) + 0.1 * size) * bulk * (wings ? 0.9 : 1);
+    /* M5.3: a lineage's diet is already in its record, and it is the clearest thing about its outline. A plant eater
+     * carries a deep barrel; a hunter is longer and lower. The difference is proportional, so it holds at every size. */
+    const profile = carn ? { len: 1.1, bh: 0.92 } : herb ? { len: 0.97, bh: 1.1 } : { len: 1, bh: 1 };
+    const len = ((limbs === 0 ? 0.94 : wings ? 0.62 : fins ? 0.74 : 0.68) + 0.3 * size * (herb ? 1.05 : 0.94) + (hooves ? 0.06 : 0)) * profile.len;
+    const bh = ((limbs === 0 ? 0.18 : 0.25) + 0.1 * size) * bulk * (wings ? 0.9 : 1) * profile.bh;
     const legH = legs ? 0.22 + 0.15 * size + (hooves ? 0.08 : hands ? -0.02 : ends ? 0.02 : 0) : 0;
     const bodyY = legH + bh * 0.6;
     const parts = [];
@@ -451,8 +466,9 @@
     /* Neck and head. A browsing plant eater carries its head forward and up on a neck; a hunter's head sits low on the
      * shoulders. Head size follows body size and the recorded brain, so a large-brained lineage reads as larger-headed. */
     const neck = herb && legs ? bh * (0.42 + 0.2 * size) + (hooves ? 0.03 : 0) : fins || wings ? 0 : bh * 0.1;
-    const hx = len * (0.6 + (herb ? 0.05 : 0)) + neck * 0.22;
-    const hy = bodyY + bh * 0.3 + neck * 0.6;
+    /* A hunter reaches forward from the shoulders; a browsing grazer carries its head lower relative to a tall barrel. */
+    const hx = len * (0.6 + (herb ? 0.05 : 0)) + neck * 0.22 + (carn ? len * 0.05 : 0);
+    const hy = bodyY + bh * 0.3 + neck * 0.6 - (herb && !hooves ? bh * 0.07 : 0);
     const heads = 0.15 + 0.035 * size + 0.012 * brain + (carn ? 0.02 : 0);
     const hlen = heads * (herb ? 1.3 : carn ? 0.94 : 1.06), hh = heads * (carn ? 1.05 : 1);
     parts.push(part('head', [hx, hy, 0], [hlen, hh, heads * (carn ? 1.12 : 0.92)], col));
