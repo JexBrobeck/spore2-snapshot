@@ -1,0 +1,60 @@
+TEST ERROR locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#views [data-v="system"]')[22m
+[2m    - locator resolved to <button data-v="system" aria-pressed="false">System</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    55 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not visible[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at systemView (C:\Projects\spore2-snapshot\codex-m5-verification\AI-COLLABORATION\renders\collab-001-qa007-df56e1d\multi-planet-play.js:12:69)
+    at module.exports (C:\Projects\spore2-snapshot\codex-m5-verification\AI-COLLABORATION\renders\collab-001-qa007-df56e1d\multi-planet-play.js:18:11)
+    at async Server.<anonymous> (C:\Projects\spore2-snapshot\codex-m5-verification\tests\serve.js:21:60) {
+  log: [
+    `  - waiting for locator('#views [data-v="system"]')`,
+    '    - locator resolved to <button data-v="system" aria-pressed="false">System</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    55 × waiting for element to be visible, enabled and stable',
+    '       - element is not visible',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+page errors: none
+runner: 0 passed, 0 failed (none) — FAILED: the test threw: locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#views [data-v="system"]')[22m
+[2m    - locator resolved to <button data-v="system" aria-pressed="false">System</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    55 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not visible[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+exit=1

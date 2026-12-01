@@ -4,6 +4,7 @@
 // median and spread. The four causal chains are traced link by link with numbers.
 // Run: node tests/knockouts.js  (TIER=quick: K2 and K13, 2 seeds, short; full: all, 5 seeds, shortened years; stress: the plan's years). ONLY=K1,K5
 const path = require('path'), { spawn } = require('child_process');
+const { realmSpending } = require('./knockout-metrics');
 const T = require('./lib.js'), { S, check, num, done, tier, GAME } = T;
 const mod = n => require(path.join(GAME, n));
 const SEEDS = process.env.SEEDS ? process.env.SEEDS.split(',').map(Number) : tier === 'quick' ? [1, 2] : [1, 2, 3, 4, 5];
@@ -98,7 +99,7 @@ function chains(s) {
     out.industry = { burning: go(false), none: go(true) }; }
   /* 4 person to history: rulers and wonders, with and without persons (wars measured in K5) */
   { const yrs = Y(300, 80), go = off => { const p = T.openFixture('settled.s2w.txt').cur; reseed(p, s, 94); const seq0 = p.personSeq || 0; mod('persons.js').OFF.all = off; try { p.runYears(yrs); } finally { mod('persons.js').OFF.all = false; }
-      return { persons: (p.personSeq || 0) - seq0, wonders: M.wonders(p), spent: (p.realms || []).reduce((a, R) => a + (R.spent || 0), 0), army: (p.realms || []).reduce((a, R) => a + (R.army || 0), 0) }; };
+      return { persons: (p.personSeq || 0) - seq0, wonders: M.wonders(p), spent: realmSpending(p.realms), army: (p.realms || []).reduce((a, R) => a + (R.army || 0), 0) }; };
     out.person = { with: go(false), without: go(true) }; }
   return out;
 }

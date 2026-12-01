@@ -1,0 +1,12 @@
+PASS Alternate world opened for cycle 1
+PASS Home identity and clock retained for cycle 1
+PASS Alternate world opened for cycle 2
+PASS Home identity and clock retained for cycle 2
+PASS Alternate world opened for cycle 3
+PASS Home identity and clock retained for cycle 3
+PASS Home globe renders in 3D after repeated switches
+QA_WORLD_SWITCH [{"action":"home","cur":2,"sel":2,"view":"surface","name":"Ixlo","seed":12,"year":1,"step":50,"resources":null},{"action":"alternate","cycle":1,"cur":3,"sel":3,"view":"surface","name":"Junren","seed":147998,"year":1,"step":48,"resources":null},{"action":"return","cycle":1,"cur":2,"sel":2,"view":"surface","name":"Ixlo","seed":12,"year":1,"step":50,"resources":null},{"action":"alternate","cycle":2,"cur":3,"sel":3,"view":"surface","name":"Junren","seed":147998,"year":1,"step":48,"resources":null},{"action":"return","cycle":2,"cur":2,"sel":2,"view":"surface","name":"Ixlo","seed":12,"year":1,"step":50,"resources":null},{"action":"alternate","cycle":3,"cur":3,"sel":3,"view":"surface","name":"Junren","seed":147998,"year":1,"step":48,"resources":null},{"action":"return","cycle":3,"cur":2,"sel":2,"view":"surface","name":"Ixlo","seed":12,"year":1,"step":50,"resources":null},{"action":"home-globe","cur":2,"sel":2,"view":"globe","name":"Ixlo","seed":12,"year":1,"step":50,"resources":{"calls":5,"triangles":34160,"geometries":5,"textures":3,"budget":{"tier":"high","configured":{"tris":135000,"calls":48},"measured":{"tris":34160,"calls":5},"within":true,"enforced":false},"geo":{"width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":78284,"apparentGain":5.33},"surface":null}}]
+7 passed, 0 failed
+page errors: none
+runner: 7 passed, 0 failed (logged counts) — ok: every check passed
+exit=0

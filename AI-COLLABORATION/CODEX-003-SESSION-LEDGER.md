@@ -84,3 +84,6 @@ Session 69190 completed both revisions, 12 samples each, and wrote durable logs.
 ## CODEX-010 checkpoint
 
 Story coverage and clock gate corrections verified, canonical K2 reproduced, and paired dynamic runs finished. See `renders/collab-001-qa007-df56e1d/CODEX-010-FINDINGS.md` and adjacent raw artifacts. Keep QA-002 and MODEL-001 open. Next work: attribute cold-system and descent stalls, choose an authentic multi-planet fixture, exercise actual controls and organism observation, and target additional knockout expectations before considering any full rerun.
+## Spending, cold profiling and multi-planet follow-up
+
+Spending diagnostic corrected with 5/5 focused checks and original malformed evidence retained. Canonical K5 reproduced all three failures with durable five-seed evidence. Profiled M5 identified the geography pixel-generation CPU subtree, and observed normal breadcrumb/card switching plus home 3D reentry passed 7/7 at both viewports. See `renders/collab-001-qa007-df56e1d/QA-FOLLOWUP.md`. Continue targeted knockout reproduction, timeline-level cold-stall attribution and 3D switching with cache identity/resource lifecycle. QA-002 remains intermittent.
