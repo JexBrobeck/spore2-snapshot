@@ -1,0 +1,13 @@
+exit: 1
+signal: null
+error: none
+
+stdout:
+FAIL Site data cleared: every slot is empty
+PASS The world comes back identical from the exported text — da4706bb23923df9 vs da4706bb23923df9 · {"planet":"Ixlo","year":26,"step":1257,"planets":1,"species":7,"fungi":1,"animals":0,"animalPop":0,"peoples":0,"towns":0,"realms":0,"wars":0}
+1 passed, 1 failed
+page errors: none
+runner: 1 passed, 1 failed (logged counts) — FAILED: 1 check(s) failed
+
+
+stderr:

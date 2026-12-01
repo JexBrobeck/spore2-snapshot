@@ -1,0 +1,33 @@
+exit: 1
+signal: null
+error: none
+
+stdout:
+PASS Basic animal opens the editor
+PASS Components grid, card with Evolution list, drawn organism — {"grid":11,"lines":11,"card":true,"canvas":true}
+PASS Evolve adds one level (fins) and costs energy — {"l":1,"e":8,"txt":"Fins\n⚡ 5\n\nswims well\n\nEvolve → Legs (⚡10"}
+PASS Tapping the next level in the Evolution list evolves too
+PASS Undo goes back one change
+PASS Over budget: red warning, Set it down disabled — {"e":{"cost":75,"cap":32},"why":"Energy limit surpassed. Upgrade the digestive system.","shown":true,"txt":"Energy limit surpassed! Upgrade the digestive system
+Browser artifacts: C:\Users\Brendan\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{6b5d64b9-f8b4-41e0-a877-8fc5715562d0}\Temp\spore2-qa007-5bb2063e-3e97-4fe3-84d3-61c30a846a8f\spore2-browser-lJYwLn
+PASS Reset returns to the start
+PASS Export gives the design as text — {"spore2":1,"king":"animal","L":{"digest":0,"limbs":1,"ends":0,"tail":0,"reach":
+PASS Import brings it back
+PASS Switching to plants rebuilds the grid
+PASS Set it down closes the editor and arms the map
+TEST ERROR page.evaluate: TypeError: Cannot read properties of undefined (reading 'cover')
+    at eval (eval at evaluate (:370:30), <anonymous>:1:77)
+    at UtilityScript.evaluate (<anonymous>:372:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at module.exports (C:\Projects\spore2-snapshot\codex-m5-verification\tests\v_editor.js:33:13)
+    at async Server.<anonymous> (C:\Projects\spore2-snapshot\codex-m5-verification\tests\serve.js:21:60) {
+  log: []
+}
+page errors: none
+runner: 0 passed, 0 failed (none) — FAILED: the test threw: page.evaluate: TypeError: Cannot read properties of undefined (reading 'cover')
+    at eval (eval at evaluate (:370:30), <anonymous>:1:77)
+    at UtilityScript.evaluate (<anonymous>:372:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+
+
+stderr:

@@ -1,0 +1,33 @@
+exit: 0
+signal: null
+error: none
+
+stdout:
+PASS Bad design refused: not JSON — That is not a design: paste the text from Export. Nothing was changed.
+PASS Bad design refused: an array — That is not a design: paste the text from Export. Nothing was changed.
+PASS Bad design refused: wrong marker — That text is not a Spore 2 design. Nothing was changed.
+PASS Bad design refused: made-up kingdom — "dragon" is not a kingdom (plant, fungus or animal). Nothing was changed.
+PASS Bad design refused: prototype kingdom — "__proto__" is not a kingdom (plant, fungus or animal). Nothing was changed.
+PASS Bad design refused: no parts — The design has no parts. Nothing was changed.
+PASS Bad design refused: unknown part — "wings9" is not a part a plant has. Nothing was changed.
+PASS Bad design refused: missing part — The design is missing its roots. Nothing was changed.
+PASS Bad design refused: level too high — Roots level 99 does not exist (0 to 4). Nothing was changed.
+PASS Bad design refused: fractional level — Roots level 0.5 does not exist (0 to 4). Nothing was changed.
+PASS Bad design refused: unknown type — "laser" is not a type a plant can be. Nothing was changed.
+PASS Bad design refused: over budget — Not used: Feet, hooves and hands grow on legs. Evolve fins into legs first. Nothing was changed.
+PASS After 12 bad designs the editor is unchanged
+PASS A good design (another kingdom) is applied — {"imp":{"ok":true},"king":"fungus","hidden":true}
+PASS Export reports the copy and the save separately, as they happened — {"copied":true,"saved":true,"msg":"Copied. Saved on this device (Library)."}
+PASS When the device refuses to store, export says so — {"copied":true,"saved":false,"msg":"Copied. Could not save on this device."}
+PASS Library lists saved designs — 1
+PASS Save this design and Duplicate add entries
+PASS Rename works
+PASS Filter by kingdom — 0 animals, 3 fungi
+PASS Delete (with a second tap) removes one
+PASS Load from the library applies the design
+22 passed, 0 failed
+page errors: none
+runner: 22 passed, 0 failed (logged counts) — ok: every check passed
+
+
+stderr:
