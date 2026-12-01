@@ -309,3 +309,48 @@ CPU=4 node tests/serve.js AI-COLLABORATION/reference/audit-tools/descent-attribu
 That produces the per-descent windows, the shared-stamp attribution with its `outsideMs`, the fixture and tile
 equivalence records, the GL-wrapper installation/restoration report, the CPU profile and the reduced trace. Until it
 runs, **no attribution exists for the 550.6 ms interval** and none is inferred here.
+
+## 13. Execution infrastructure (revision B2)
+
+§12 stopped at the browser step because this development host cannot launch Chromium: the pinned browser downloads, but
+the system libraries it needs are missing and there is no root to install them. Retrying that installation would spend
+another cycle to fail the same way, so this revision does not retry it. It carries the experiment to a host that can run
+it, under constraints that keep the evidence honest.
+
+### What was added
+
+`.github/workflows/perf-003-attribution.yml` — a manual (`workflow_dispatch`) job that:
+
+| Requirement | How it is met |
+| --- | --- |
+| Pinned Playwright/browser environment | `PLAYWRIGHT_VERSION: 1.65.1` (the version the repository's lockfile pins), `npx playwright install --with-deps chromium`; the resolved version is written to `playwright.txt` |
+| Frozen checkout at `2b21e91` | a second checkout with `ref: 2b21e91bb0c0…` and `fetch-depth: 0`, then re-verified against the literal SHA before anything runs |
+| Tooling from the reviewed revision only | the audit tools are copied from the tooling checkout into `frozen/AI-COLLABORATION/reference/audit-tools`; the job records the copied paths and **fails if any file outside `AI-COLLABORATION` changed** |
+| Fatal production-identity guard retained | `lib/audit.js` still names `FROZEN_M1 = 2b21e91…` and every tool installs it. No flag, environment variable or workflow step disables it |
+| Mock tests before browser experiments | `self-test.js` runs first and the job stops on a non-zero exit |
+| CPU, browser, runner hardware and environment recorded | `environment.txt` (kernel, logical CPUs, CPU model, memory, Node/npm), `playwright.txt`, and `CPU=4` CDP throttling as in the earlier runs |
+| Raw traces, profiles and attribution reports retained | `results/**` (frames, traces, profiles, report JSON) plus both logs, uploaded as an artifact with `if: always()` |
+| No production changes | the job never writes outside the workspace and never pushes; the copy is confined to `AI-COLLABORATION`, which the guard's diff already excludes |
+| No automatic deployment or merge | `permissions: contents: read`, no deploy step, no push step |
+
+A preflight step (`preflight.js`) runs between the self-test and the experiment, so an unusable runner fails in about
+fifteen seconds with a named precondition instead of a timeout.
+
+### What a green run would, and would not, establish
+
+It would produce measured attribution for the descent: per-callback entry/exit times, shared-frame grouping, work outside
+the callbacks, the GL calls the renderer makes, the profile and the trace — on a machine that can actually run the page.
+
+It would **not** establish equivalence with the environment PERF-002 measured. A hosted runner is a different machine,
+with a different GPU (software rendering unless a GPU runner is provisioned), so its timings describe that runner. It
+would not resolve PERF-003, accept M1, or move a threshold. The 550.6 ms interval remains the property of the PERF-002
+evidence; a run here produces new evidence beside it.
+
+### Status
+
+Committed but **not executed** from this workspace: there is no way to dispatch a workflow from here, and a run needs CI
+minutes on the repository. To run it: **Actions → "PERF-003 descent attribution" → Run workflow**, with `descents` (default
+3) and `cpu` (default 4). The artifact is `perf-003-attribution-<run id>`.
+
+If a run happens, the result must be read with §12's stop condition still in force: attribution first, optimisations
+second, and no M1 claim from a different machine.
