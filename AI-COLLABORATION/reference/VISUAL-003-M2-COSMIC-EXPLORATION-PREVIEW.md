@@ -148,3 +148,60 @@ the GL driver's screenshot-readback warning.
   device.
 - The page's breadcrumb still sits under the clock bar on a narrow screen; that is the page's own layout, untouched here.
 - No allocator exists (`enforced: false`), no save-format, simulation, threshold or reference-hash change, no M3/M4 work.
+
+## 8. Revision 3 — acceptance verification
+
+Revision 3 answers the Director's Track A directive: it corrects the one outstanding interface defect (V-07) and does the
+nine verifications the directive asks for. **No simulation, save-format, threshold or reference-hash change** is in it;
+canonical `main` stays at `be6c610` and M1 stays unaccepted.
+
+### What changed in the code
+
+| File | Change | Why the directive needed it |
+| --- | --- | --- |
+| `frame.js` | `placeCrumbs()` measures the bottom of the whole top stack (the clock row *and* the story strip that lives inside it, plus the energy panel and icon row) and writes it to `--ch`; a `ResizeObserver` on both containers and a `MutationObserver` on the clock row re-place the crumb in the same frame the row changes height | Item 1. The crumb was positioned by a fixed pixel offset, so on a narrow screen the story strip or the clock wrapped over it. The measured value has no magic number to fall out of date |
+| `frame.css` | Comment on `--ch` records what it means | The rule that positions the crumb now names its own input |
+| `vis3d.js` | `orientation(i)` (read the quaternion, tilt, light and sub-stellar point the renderer *drew*) and `travelActive()` (is a camera move in progress) | Items 2 and 5. Both are read-only acceptance hooks — they return what the renderer already computed and change no behaviour |
+| `vis3d-loader.js` | Exposes the same two hooks on `__vis3d` | So the checks read the renderer through the loader's own API, not through internals |
+| `tests/t_orbit_cycle.js` | New suite: lighting and surface orientation over a full orbital cycle for freely rotating and tidally locked worlds, on the shipped chain (`presentation.js` + `vis3d-core.js`), driven by the display clock | Item 2, on the model side |
+| `tests/run.js` | Registers `t_orbit_cycle` in the quick and full gates | So the cycle check is part of the gates from now on |
+
+### Item-by-item
+
+| # | Directive item | Evidence | Result |
+| --- | --- | --- | --- |
+| 1 | Narrow-screen breadcrumb overlap | Measured with the page live at **320 × 850**, **400 × 850** and **1400 × 850**: crumb top `259 / 219 / 135` against top-stack bottom `253 / 213 / 129` — a 6 px gap at every width, no intersection with the clock row, the activity chip or the story strip, and `scrollWidth == clientWidth` (not clipped). A story strip injected into the clock row moves the crumb down with it (`--ch` 219 → 253) and removing it moves the crumb back, inside one frame | **fixed** |
+| 2 | Lighting and surface orientation over a complete orbital cycle, free and locked | Model side, `t_orbit_cycle` — **20 checks**: a locked world's sub-stellar longitude is constant to `1e-9` rad at 0°, 23.4° and 55° tilt across a whole orbit; its sub-stellar latitude never leaves ±(obliquity + star elevation); a free world's sub-stellar point travels exactly `2π`; obliquity is constant; the loader's sun equals `Presentation.sunForBody` to `<1e-12`. Renderer side, in the browser: 97 samples across one orbit of Ixlo (period 1 y = 60 s display) show the drawn sub-stellar point at longitude spread `6.193` rad, latitude `−0.309 … 0.508` rad (inside the `±0.508` the tilt and star elevation allow), the drawn sub-stellar point vs the loader's sun `dot = 1.0` (worst `0.9999999999999993` over 49 samples), and the mesh quaternion equal to `Presentation.rotationMatrix` to `1.1e-16` | **verified**; see the limitation on locked worlds below |
+| 3 | Planet identity across save/load, switching and simulation advancement | Seed `12`, grid `144 × 72`, biome fingerprint `2619943935` and the elevation sign map are identical before, after 160 simulation steps, and after a full `snapshot → encode → open → apply` round trip. The texture key tracks the year (`12:144:72:14:high:2` → `…:17:…`) while seed, grid, tier and index stay, so a save cannot pick up another world's geography. Only Ixlo carries a loaded planet in this system; the other five are keyed `none` and stay `appearance: 'representative'` | **verified** |
+| 4 | ≥ 50 mixed system / globe / surface transitions with lifecycle evidence | **50** cycles, each `globe → close → globe → system`, raw table in `AI-COLLABORATION/renders/visual-003-m2-r3-preview/m2r3-transitions-50.json`. System: `39` geometries / `10` textures / `23` calls / `18 604` triangles — identical on all 50. Globe: `26–39` geometries / `10` textures / `4` calls / `29 120` triangles. Surface: `41–47` geometries / `10` textures / `2–8` calls / `8 194–29 365` triangles, a surface module built on every one. Nothing grows monotonically; the ranges are the views' own, not a leak | **verified** (was 6 switches in rev 2) |
+| 5 | Travel cancellation, rapid navigation, polar selections, repeated descent/ascent, resizing | `travelActive()` measured: a drag cancels `true → false`; a bare pointer down cancels and stays cancelled; a wheel cancels; `+`/`−` zoom cancels; a tap on empty sky cancels and does not restart; a tap **on a body** cancels and re-focuses that body (the intended behaviour, not a failed cancel). Six focuses in 240 ms leave the scene drawing. A resize during travel leaves the view rendering. Three descents at the north pole (`j = 0, 1, 2`) build the surface with the probe preserved (`(30,0)`, `(37,1)`, `(44,2)`). Repeated descent/ascent is the 50-cycle run above | **verified** |
+| 6 | Close-up evidence from a populated ecosystem | Fixture `settled.s2w.txt` (year 45: 9 animal lineages, 10 plant species, 4 fungi, 3 settlements), descended at the tile carrying the most animal cover — cell `(7, 32)`, 6 lineages. The surface module reports **260 plants, 60 fungi, 14 animals**; the frame is `22` calls / `54 984` triangles, inside `48 / 135 000`. Capture: `renders/visual-003-m2-r3-preview/m2r3-living-closeup-1400.png` (conifers, gilled mushrooms, grazing quadrupeds, sea behind, a "new animal has appeared" story) | **verified**; this replaces the barren close-up figure as the nearest thing to the living-ecosystem case |
+| 7 | Frame-time distributions beside draw calls and triangles, with hardware and browser | Environment: `Chrome/158.0.0.0` (cloud browser), `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro)`, 18 logical cores, 32 GB, viewport `320 × 900` @ dpr 2. `bench(3)` per view: system median `50.0` ms, p95 `66.7`, max `66.7` (57 frames / 3 s); globe median `116.7`, p95 `133.4`; living close-up median `250.0`, p95 `266.7` (12 frames / 3 s). With the 3D layer switched **off** the same page medians `66.6` ms — i.e. this harness's own frame cadence (and its 16.7 ms quantisation) is the binding limit, not the renderer | **recorded, not a performance claim** — see limitations |
+| 8 | Applicable regression gates, pre-existing failures reported separately | Node: `t_orbit_cycle` 20, `t_presentation` 45, `t_vis3d` 36, `t_vis3d_surface` 54, `t_vis3d_surface_render` 10, `t_rendered_frame` 43, `t_loadorder` 5, `t_saves_model` 15, `t_determinism` 5 — **233 checks, 0 failures**, all exit 0. No reference hash was re-cut and no threshold moved. Page suites (`v_*`) and `audit-tools/self-test.js` need Chromium, which this environment does not have: `self-test.js` also has **8 pre-existing failures** on `perf-003-attribution` because that branch's production is not `2b21e91` — reported, not repaired, not re-baselined | **gates pass; browser gates not runnable here** |
+| 9 | Updated desktop and mobile screenshots and this report | `renders/visual-003-m2-r3-preview/`: `m2r3-system-1400.png`, `m2r3-globe-1400.png`, `m2r3-living-closeup-1400.png`, `m2r3-system-400.png`, `m2r3-globe-400.png`, plus the 50-transition table `m2r3-transitions-50.json` | **delivered** |
+
+### Measures, this build
+
+| View | Draw calls | Triangles | Organisms reported | Inside 135 000 / 48 |
+| --- | --- | --- | --- | --- |
+| System (6 bodies + moons + rings) | 23 | 18 604 | — | yes |
+| Globe | 4 | 29 120 | — | yes |
+| Close-up, populated (`settled`, cell 7,32) | 22 | 54 984 | 260 plants, 60 fungi, 14 animals | yes |
+
+### Known limitations
+
+- **No tidally locked world exists in this system.** All six bodies are free, and only Ixlo has a loaded planet, so the
+  browser could not be asked to draw a locked world without inventing one. The locked case is verified in
+  `t_orbit_cycle` against the same shipped matrix the renderer uses; the matrix → quaternion → mesh wiring is verified in
+  the browser on the free body (agreement `1.1e-16`), and it is one code path for both flags. That is strong, but it is
+  **not** a picture of a locked world turning.
+- Frame times above are the cloud browser's, at an emulated viewport, on a virtualised GPU. They are recorded because
+  the directive asks for distributions beside the counts — not as device performance, and not as a regression verdict.
+  The 2D baseline (`66.6` ms median with 3D off) is the reason: this harness cannot resolve sub-16.7 ms differences.
+- The polar descents (`j = 0, 1, 2`) landed on unpopulated cells (`8 194` triangles): the polar evidence is that the
+  surface builds and the probe survives, not that a polar ecosystem renders.
+- Organism counts are the surface module's own honest report of what it placed (`surfaceInfo()`), not a per-instance
+  triangle census; the triangles are for the whole frame.
+- The five screenshots come from an emulated viewport set through CDP in the cloud browser, as in rev 2 — the real
+  layout at those sizes, but not a second physical device.
+- Still no allocator (`enforced: false`), no M3/M4 work, no reference-hash change, no canonical merge, no M1 acceptance.

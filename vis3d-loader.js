@@ -237,6 +237,10 @@
       requestAnimationFrame(step);
     }),
     pick: (x, y) => (mod && handles(curView()) ? mod.pick(x, y) : null),
+    /** VISUAL-003 rev 3: is a camera move in progress (so "interruptible" can be checked, not guessed). */
+    travelActive: () => !!(mod && mod.travelActive && mod.travelActive()),
+    /** VISUAL-003 rev 3: the renderer's own orientation and light for a body, for the acceptance checks. */
+    orientation: i => (mod && mod.orientation && handles(curView()) ? mod.orientation(i) : null),
     /** Point the system camera at a body (a tap does this for the player; the walkthrough needs it too). */
     focus: i => { if (mod && mod.focus && handles(curView())) mod.focus(i); },
     /** Called by setView after the view changes. */

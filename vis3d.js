@@ -540,6 +540,42 @@ export function create(canvas, opts) {
     },
     /** Stop a camera move in progress: any deliberate drag, wheel or key press cancels it. */
     cancelTravel() { travel = null; },
+    /** Is a camera move in progress? (The acceptance check for "interruptible", without guessing from pixels.) */
+    travelActive() { return !!travel; },
+    /**
+     * VISUAL-003 rev 3 acceptance: the orientation and the light exactly as applied to a body this frame, so a check can
+     * ask "which point of this world faces the star" of the renderer itself rather than of the algebra beside it.
+     * Returns the model-space direction of the star (its longitude and latitude on that world) and the body's world
+     * pole. `i` selects a body in the system view; the globe answers for the world on screen.
+     */
+    orientation(i) {
+      if (dead || !snapshot || !snapshot.sun) return null;
+      const q = new THREE.Quaternion();
+      let idx = null, locked = false, tilt = 0;
+      if (mode === 'globe') {
+        planetMesh.getWorldQuaternion(q);
+        idx = snapshot.cur;
+      } else if (mode === 'system') {
+        idx = Number.isFinite(i) ? i : (Number.isFinite(snapshot.sel) ? snapshot.sel : snapshot.cur);
+        const m = bodyMeshes[idx];
+        if (!m) return null;
+        m.getWorldQuaternion(q);
+      } else return null;
+      const b = snapshot.bodies && snapshot.bodies[idx];
+      if (PRES) { locked = !!PRES.lockedOf(b); tilt = PRES.tiltOf(b); }
+      const sun = new THREE.Vector3(snapshot.sun.x, snapshot.sun.y, snapshot.sun.z).normalize();
+      const local = sun.clone().applyQuaternion(q.clone().invert());
+      const pole = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+      return {
+        i: idx, mode, locked, tilt,
+        quaternion: q.toArray(), sun: [sun.x, sun.y, sun.z],
+        subStellarLocal: [local.x, local.y, local.z],
+        longitude: Math.atan2(local.x, local.z),
+        latitude: Math.asin(Math.max(-1, Math.min(1, local.y))),
+        pole: [pole.x, pole.y, pole.z],
+        poleObliquity: Math.acos(Math.max(-1, Math.min(1, Math.abs(pole.y)))),
+      };
+    },
     /** The globe cell under the middle of the view: where a zoom-in should land when nothing has been picked. */
     centerCell() {
       if (mode !== 'globe' || !snapshot) return -1;

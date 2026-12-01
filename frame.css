@@ -25,7 +25,8 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 .fr-icon { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 9px; }
 .fr-icon span { display: none; }
 .fr-icon[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
-.fr-crumbs { position: absolute; z-index: 5; top: calc(var(--safeT) + var(--pad) + 168px + var(--st, 0px)); left: 50%; transform: translateX(-50%); max-width: 60vw; margin: 0 !important; padding: 3px 10px; border-radius: 99px; background: rgba(15,22,34,.62); color: #dfe6ef !important; font-size: 11.5px !important; }
+/* --ch is the measured bottom of the clock row (incl. the story strip), set by frame.js: the crumb sits just below it. */
+.fr-crumbs { position: absolute; z-index: 5; top: var(--ch, calc(var(--safeT) + var(--pad) + 168px + var(--st, 0px))); left: 50%; transform: translateX(-50%); max-width: min(92vw, 60ch); margin: 0 !important; padding: 3px 10px; border-radius: 99px; background: rgba(15,22,34,.62); color: #dfe6ef !important; font-size: 11.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fr-crumbs b { color: #fff !important; }
 .fr-crumbs:empty { display: none; }
 .fr-banners { position: absolute; z-index: 7; top: calc(var(--safeT) + var(--pad) + 194px + var(--st, 0px)); left: 50%; transform: translateX(-50%); width: min(92vw, 560px); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
@@ -117,7 +118,8 @@ body[data-activity="system"] #legend #sysinfo { overflow: auto; min-height: 0; }
   .fr-top { grid-template-columns: auto 1fr auto; grid-template-areas: "status time icons"; }
   .fr-time { align-self: center; }
   .fr-status { max-width: 340px; }
-  .fr-crumbs { top: calc(var(--safeT) + var(--pad) + 56px + var(--st, 0px)); }
+  /* On a phone the clock row is taller and wraps; the measured position above already accounts for it. */
+  .fr-crumbs { top: var(--ch, calc(var(--safeT) + var(--pad) + 56px + var(--st, 0px))); }
   .fr-advice { top: calc(var(--safeT) + var(--pad) + 74px + var(--st, 0px)); }
   .fr-tools { top: calc(var(--safeT) + var(--pad) + 130px + var(--st, 0px)); }
   .fr-toolcard { top: calc(var(--safeT) + var(--pad) + 130px + var(--st, 0px)); }

@@ -92,6 +92,21 @@
   window.__setActivity(__sys().view);
   const icons = el('div', 'fr-icons'); icons.setAttribute('role', 'tablist'); icons.setAttribute('aria-label', 'Panels'); top.appendChild(icons);
   const crumbs = $('crumbs'); stage.appendChild(crumbs); crumbs.classList.add('fr-crumbs');
+  /* VISUAL-003 rev 3: where the breadcrumb sits is measured from the clock row, not guessed. A fixed offset put it inside
+     the clock panel on a phone, where that panel wraps to three rows, and left it floating over the sky on a desktop. */
+  const placeCrumbs = () => {
+    const sr = stage.getBoundingClientRect(), r = top.getBoundingClientRect(), m = mid.getBoundingClientRect();
+    const bottom = Math.max(r.bottom, m.bottom);
+    if (!bottom) return;
+    const h = Math.round(bottom - sr.top + 6);
+    if (stage.style.getPropertyValue('--ch') !== h + 'px') stage.style.setProperty('--ch', h + 'px');
+  };
+  placeCrumbs();
+  if (window.ResizeObserver) { new ResizeObserver(placeCrumbs).observe(top); new ResizeObserver(placeCrumbs).observe(mid); }
+  /* The story strip appears and vanishes inside the clock row; watch the row's children so the crumb moves in the
+     same frame the row changes height, instead of lagging a frame and sitting under the strip. */
+  if (window.MutationObserver) new MutationObserver(placeCrumbs).observe(mid, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
+  window.addEventListener('resize', placeCrumbs);
   const banners = el('div', 'fr-banners'); banners.setAttribute('role', 'status'); banners.setAttribute('aria-live', 'polite'); stage.appendChild(banners);
   const adv = $('advice'); if (adv) { stage.appendChild(adv); adv.classList.add('fr-advice'); }
 
