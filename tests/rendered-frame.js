@@ -38,12 +38,37 @@ function mul4(a, b) {
   return o;
 }
 
-/** The group transform an agent's parts hang from: patch position, terrain height + the 0.02 lift, heading -th. */
+/**
+ * The group transform an agent's parts hang from: patch position, the placement rule's height + the 0.02 lift, heading
+ * -th. The height is asked of `core.bodyY` — the same function the renderer poses with — instead of restating a ground
+ * rule here. Restating it is what produced the M5 R2 disagreement: this file pinned every animal to the terrain height,
+ * while the renderer had (rightly) moved every body in water to the waterline, so each one failed by up to 4.4 cm.
+ */
 function expectedGroup(input, win, core) {
   const w = core.patchToWorld(input.x, input.y);
-  const y = core.heightAtWorld(win, w.x, w.z) + 0.02;
+  const y = bodyOf(input, win, core) + 0.02;
   const th = -(input.th || 0), c = Math.cos(th), s = Math.sin(th);
   return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, w.x, y, w.z, 1];
+}
+
+/** A finned body swims whenever it is in water; every other body wades. The rule the renderer uses, from the record. */
+const isSwimming = input => (((input.sp && input.sp.L) || {}).limbs | 0) === 1;
+
+function bodyOf(input, win, core) {
+  const w = core.patchToWorld(input.x, input.y);
+  const ground = core.heightAtWorld(win, w.x, w.z);
+  return core.bodyY ? core.bodyY(ground, isSwimming(input)) : ground;
+}
+
+/**
+ * The part of the height the record cannot predict: a swimming body in water bobs by up to `core.BODY_BOB`. Allowed for
+ * exactly that, and only there — a wader in water gets no allowance, so the waterline rule is still checked strictly.
+ */
+function wobbleOf(input, win, core) {
+  if (!core.bodyY) return 0;
+  const w = core.patchToWorld(input.x, input.y);
+  const ground = core.heightAtWorld(win, w.x, w.z);
+  return ground < core.WATER_Y && isSwimming(input) ? (core.BODY_BOB || 0) + 1e-6 : 0;
 }
 
 const same = (a, e) => Number.isFinite(a) && Math.abs(a - e) <= Math.max(ABS_TOL, REL_TOL * Math.abs(e));
@@ -170,8 +195,10 @@ function verify(frame, core, opts) {
     if (!f) { fail('unknown-agent', 'instances for agent ' + it.agentId + ', which this frame did not record'); continue; }
     if (!Array.isArray(it.local) || !Array.isArray(it.world) || it.local.length !== 16 || it.world.length !== 16) continue;
     const expect = mul4(expectedGroup(f, frame.win, core), it.local);
+    const wobble = wobbleOf(f, frame.win, core);
     for (let k = 0; k < 16; k++) {
-      if (!same(it.world[k], expect[k])) {
+      const slack = k === 13 ? wobble : 0; /* the swimming bob moves the body's height only */
+      if (!same(it.world[k], expect[k]) && Math.abs(it.world[k] - expect[k]) > slack) {
         fail('transform', 'agent ' + it.agentId + ' part ' + it.part + ' (' + it.shape + ') component ' + k + ': submitted ' + it.world[k] + ', expected ' + expect[k].toFixed(6));
         break;
       }
@@ -188,4 +215,4 @@ function describe(v, max) {
   return list.slice(0, cap).map(f => f.code + ' (' + f.detail + ')').join('; ') + (list.length > cap ? ' (+' + (list.length - cap) + ' more)' : '');
 }
 
-module.exports = { REL_TOL, ABS_TOL, LOCAL_LIMIT, MESH_SHAPES, MESH_ALIAS, mul4, expectedGroup, verify, describe };
+module.exports = { REL_TOL, ABS_TOL, LOCAL_LIMIT, MESH_SHAPES, MESH_ALIAS, mul4, expectedGroup, bodyOf, wobbleOf, isSwimming, verify, describe };
