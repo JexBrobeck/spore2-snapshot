@@ -13,6 +13,7 @@
 > | Decided here | D-E…D-K (the seven questions of R2 §17.4) |
 > | Still open | None of the seven. New items are listed in §9 as limitations, not decisions. |
 > | Authority note | The auditor's rulings are advisory and authorization-bearing within delegated scope, and remain subject to the project director's final authority. |
+> | **Errata (2026-12-01)** | R3 is accepted; three clauses are amended by `VISUAL-002-M2-M6-R3-DISPOSITION.md`. §2.2 — the depth argument is contingent on a fixed-clipping single chain and is weaker than stated here (dynamic clipping, reversed-Z or log depth would remove it). §3.7 — active-simulation equivalence compares authoritative **step counts**, not equal durations. §3.5 — the ancestral seed needs a defined fallback when an ancestor record is missing. The body below is preserved as written, not retrofitted. |
 
 ---
 

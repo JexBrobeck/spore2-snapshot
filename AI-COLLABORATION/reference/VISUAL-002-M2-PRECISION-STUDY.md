@@ -12,6 +12,7 @@
 > | Approval status | **Investigation.** A recommendation with numbers; authorizes no change to any camera |
 > | Verification | **Not verified.** Freebuff conducted it (D-I); Codex verifies independently at M2 authorization |
 > | Method limit | Analytic error propagation and ulp arithmetic on parameters read from source. Not a runtime measurement |
+> | **Errata (2026-12-01)** | Two figures in this study are superseded by the auditor's disposition (`VISUAL-002-M2-M6-R3-DISPOSITION.md`). (1) The globe depth ratio is **1:1,200** (0.05/60), not 1:8,000; the Δz values in §4 stand, having been computed from `near = 0.05`. (2) The "721 planet radii" boundary is **withdrawn as a point** and restated as a range of roughly 350–1,400 radii depending on the error model and camera distance. The recommendation and its conclusion are unchanged. The body below is preserved as written, not retrofitted. |
 
 ---
 
