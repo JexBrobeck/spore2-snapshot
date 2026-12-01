@@ -44,6 +44,10 @@ Every step is a *visual* dependency on the step before it; none of them is an ac
 | VISUAL-004 M3 R2 | **Conditional** | 52-check biology suite; three captures; organism tracking evidence | Independent visual judgement of lineage distinguishability at a glance |
 | VISUAL-005 M4 | **Conditional** | 14-check look suite; nine captures; budgets within | Page gates; physical-device verification; frame pacing (now measured for M5 and M4 in one environment, see §5) |
 | VISUAL-006 M5 | **Submitted** | 35 new checks; 303 regression checks; 16 captures; pacing measured before and after | Audit; page gates; the open pacing question in §5 |
+| VISUAL-006 M5 R2 | **Submitted** | Branch `visual-006-m5-living-planet` at `0b5b950`; 27-check R2 suite; 49 suites / 946 checks green (two invocations, see §4); worker field, waterline, shoreline vegetation, entry wash and narrow-screen controls each measured; three captures | Audit; page gates; real-hardware pacing (§5) |
+| VISUAL-007 M6 Continuous World | **Recorded, not started** | Director directive of 2026-12-01; system audit in the roadmap; architecture proposal submitted for audit | Independent audit of the proposal; the spike-0 measurements that set chunk size; the four decisions in the proposal §18 |
+| VISUAL-008 M7 Building Civilization | **Recorded, not started** | Directive; existing building, works and town-layout systems audited in the roadmap §3 | Its own architecture audit before any code; the building-identity decision (pin index identity or authorise a schema change) |
+| VISUAL-009 M8 Living Civilization · VISUAL-010 M9 Historical Landscapes · VISUAL-011 M10 Unified Experience | **Recorded, not started** | Directive; dependency order in the roadmap §4–§5 | Depend on M6 and M7; M8 additionally needs the decorative-versus-authoritative boundary specified before it is built |
 | Canonical visual integration | **Not authorised** | Director instruction | Director decision |
 
 ## 4. Verification executed this cycle
