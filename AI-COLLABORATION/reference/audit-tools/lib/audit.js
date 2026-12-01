@@ -31,8 +31,18 @@ const { execFileSync } = require('child_process');
 
 const SCHEMA = 'audit-tool/2';
 const VERSION = '2.0.0';
-/** The frozen M1 candidate every audit run must be attributable to. */
-const FROZEN_M1 = '2caed7592d12c417c87a0affb346bd037c8e2f56';
+/**
+ * The implementation identity every audit run must be attributable to: the accepted successor (BOOT-001) integrated
+ * at 2b21e91. It differs from the original baseline in startup ordering only — loop.js and index.html — and changes
+ * no criterion or threshold. The baseline itself stays recorded, because evidence already collected against it is
+ * never relabelled as successor evidence.
+ */
+const FROZEN_M1 = '2b21e91bb0c05656c61cf00b2b518e388a6a0550';
+/**
+ * The original M1 baseline (2caed75): the implementation every earlier measurement and capture was taken against, and
+ * the source of the acceptance criteria. Historical target only — it is never the identity check.
+ */
+const M1_BASELINE = '2caed7592d12c417c87a0affb346bd037c8e2f56';
 /** Repo root: this file is <repo>/AI-COLLABORATION/reference/audit-tools/lib/audit.js */
 const REPO = path.resolve(__dirname, '..', '..', '..', '..');
 const RESULTS = path.join(REPO, 'AI-COLLABORATION', 'reference', 'audit-tools', 'results');
@@ -40,11 +50,12 @@ const RESULTS = path.join(REPO, 'AI-COLLABORATION', 'reference', 'audit-tools', 
 const PRODUCTION_PATHSPEC = "' .' ':(exclude)AI-COLLABORATION'";
 
 /**
- * The frozen M1 acceptance criteria, quoted from VISUAL-002-M1-EVIDENCE.md §5 at 2caed75. This is the only
- * place acceptance numbers are defined; no tool may restate, relax or replace them.
+ * The M1 acceptance criteria, quoted from VISUAL-002-M1-EVIDENCE.md §5 at the original baseline 2caed75. This is
+ * the only place acceptance numbers are defined; no tool may restate, relax or replace them. The identity target
+ * moved to the accepted successor; the criteria did not move with it, which is why the source names M1_BASELINE.
  */
 const M1 = {
-  source: 'AI-COLLABORATION/VISUAL-002-M1-EVIDENCE.md §5 (frozen at ' + FROZEN_M1.slice(0, 8) + ')',
+  source: 'AI-COLLABORATION/VISUAL-002-M1-EVIDENCE.md §5 (frozen at ' + M1_BASELINE.slice(0, 8) + ')',
   desktopStandingP99Ms: 33,
   descentMaxFrameMs: 100,
   geometryReturnTolerance: 5,
@@ -548,7 +559,7 @@ async function waitFor(fn, timeoutMs, stepMs) {
 }
 
 module.exports = {
-  SCHEMA, VERSION, FROZEN_M1, FRAME_GATE_MS, V_BENCH, REPORT_BAND_MIB, M1,
+  SCHEMA, VERSION, FROZEN_M1, M1_BASELINE, FRAME_GATE_MS, V_BENCH, REPORT_BAND_MIB, M1,
   REPO, RESULTS, PRODUCTION_PATHSPEC,
   gitRun, gitText, classifyDiffExit, productionDiff, productionGuard, resetRepoState,
   repoState, environment, profileOf, summarize, reporting, percentile, round, MiB,

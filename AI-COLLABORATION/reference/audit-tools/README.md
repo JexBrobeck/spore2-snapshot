@@ -20,7 +20,8 @@ data cannot produce a pass**.
 and CDP CPU profiling.
 
 **Provenance.** Written at `3b0a8c3`/`cdaac11`, corrected at `89619e2`, under COLLAB-001's narrow tooling exception
-(PERF-002), against the frozen M1 candidate `2caed7592d12c417c87a0affb346bd037c8e2f56`.
+(PERF-002), against the M1 baseline `2caed7592d12c417c87a0affb346bd037c8e2f56`. The identity target is now the
+accepted successor `2b21e91bb0c05656c61cf00b2b518e388a6a0550`; §1.2 separates the two.
 
 ---
 
@@ -40,7 +41,7 @@ whose validity fails has no acceptance verdict at all, whatever its numbers look
 
 ### 1.1 The criteria, quoted from the frozen evidence document
 
-From `VISUAL-002-M1-EVIDENCE.md` §5 (M1, `2caed75`):
+From `VISUAL-002-M1-EVIDENCE.md` §5 (M1, `2caed75` — the criteria source, unchanged by the successor retarget):
 
 | id | Requirement | Threshold | Evaluated by |
 |---|---|---|---|
@@ -58,6 +59,19 @@ survives only inside `reporting`, labelled `role: "reporting classification only
 
 ---
 
+### 1.2 Two SHAs, two jobs
+
+| SHA | Role | Where it is enforced |
+|---|---|---|
+| `2b21e91bb0c05656c61cf00b2b518e388a6a0550` | **identity target** — the accepted successor (BOOT-001) every result must be attributable to | `FROZEN_M1`; `repo.frozenTarget`; `productionMatchesFrozen` |
+| `2caed7592d12c417c87a0affb346bd037c8e2f56` | **baseline** — what all earlier evidence was collected against, and the source of the acceptance criteria | `M1_BASELINE`; the criteria's `source` label |
+
+The successor differs from the baseline in exactly two production files — `loop.js`, where the loop counters are
+declared before `__sys` can read them, and `index.html`, where the game's parts load on `DOMContentLoaded` — plus
+`tests/v_boot_order.js`. It changes no criterion, threshold or tool. Moving `FROZEN_M1` did not move `M1_BASELINE`:
+a run is M1 evidence only when `productionMatchesFrozen` is true against the identity target, and no measurement may
+be attributed to one SHA while claiming the other.
+
 ## 2. Exact execution commands
 
 Run from the repository root, at the SHA you mean to measure. **The acceptance measurement is the unthrottled desktop
@@ -66,7 +80,7 @@ one**; the phone figure is supplementary and cannot evaluate the desktop criteri
 ```bash
 # 0. Which SHA is this, and are the shipped files still the frozen implementation?
 git rev-parse HEAD
-git diff --quiet 2caed75 -- . ':(exclude)AI-COLLABORATION' && echo "production matches frozen: yes"
+git diff --quiet 2b21e91 -- . ':(exclude)AI-COLLABORATION' && echo "production matches frozen: yes"
 
 # 1. Preflight (~15 s): can a measurement be taken here at all? Names the failing step.
 W=1400 H=850 CPU=1 node tests/serve.js AI-COLLABORATION/reference/audit-tools/preflight.js
@@ -240,7 +254,7 @@ The **100 ms** requirement is applied to the descent only. The climb-out is meas
 
 Two SHA identities are recorded per result: `repo.toolingHead` (last commit touching this directory) and
 `repo.implementationHead` (the commit the game is at), plus `repo.productionMatchesFrozen`, computed as
-`git diff --quiet 2caed75 -- . ':(exclude)AI-COLLABORATION'`. A result whose production files do not match the frozen
+`git diff --quiet 2b21e91 -- . ':(exclude)AI-COLLABORATION'`. A result whose production files do not match the frozen
 implementation is `invalid`, because it would not be M1 evidence.
 
 ---
@@ -254,7 +268,7 @@ random`). `results/` is git-ignored and nothing is ever overwritten.
 {
   "schema": "audit-tool/2", "tool": "perf-closeup", "toolVersion": "2.0.0",
   "repo": { "head": "…", "toolingHead": "…", "implementationHead": "…", "dirty": false,
-            "frozenTarget": "2caed759…", "frozenAncestor": true, "productionMatchesFrozen": true },
+            "frozenTarget": "2b21e91b…", "frozenAncestor": true, "productionMatchesFrozen": true },
   "environment": { "viewport": [1400,850], "cpuThrottle": 1, "…": "…" },
   "preconditions": [ { "id": "page-ready", "ok": true } ],
   "validity": { "status": "valid", "checked": 5, "failed": 0, "reasons": [], "guards": [ … ] },

@@ -605,6 +605,16 @@ const perfHandlers = o => {
   check('repoState: the identity comparison is answered, not left as a bare false',
     ['identical', 'differs'].indexOf(A.repoState().productionDiff.state) >= 0, JSON.stringify(A.repoState().productionDiff));
 
+  /* The identity target moved to the accepted successor (BOOT-001); the acceptance criteria did not move with it. */
+  check('identity: the frozen target is the accepted successor, not the original baseline',
+    A.FROZEN_M1 === '2b21e91bb0c05656c61cf00b2b518e388a6a0550' &&
+    A.M1_BASELINE === '2caed7592d12c417c87a0affb346bd037c8e2f56' && A.FROZEN_M1 !== A.M1_BASELINE);
+  check('identity: the acceptance criteria still name the original baseline as their source',
+    A.M1.source.indexOf(A.M1_BASELINE.slice(0, 8)) >= 0 && A.M1.source.indexOf(A.FROZEN_M1.slice(0, 8)) < 0, A.M1.source);
+  check('identity: no acceptance threshold moved with the successor',
+    A.M1.desktopStandingP99Ms === 33 && A.M1.descentMaxFrameMs === 100 && A.M1.geometryReturnTolerance === 5 &&
+    A.M1.heapGrowthMiB === 10);
+
   /* Probe the loud path with the console captured, then restore the counter: the probe is deliberate and must not
      leave a failure behind in an otherwise green run. */
   const realLog = console.log;
