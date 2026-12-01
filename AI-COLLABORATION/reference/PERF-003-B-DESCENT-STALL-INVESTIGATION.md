@@ -354,3 +354,74 @@ minutes on the repository. To run it: **Actions → "PERF-003 descent attributio
 
 If a run happens, the result must be read with §12's stop condition still in force: attribution first, optimisations
 second, and no M1 claim from a different machine.
+
+## 14. The supported execution path (revision B3)
+
+§13 built the job; this revision answers the question that decides whether it can ever run: **how does a manual
+workflow on a non-default branch become dispatchable, without merging experimental production code?**
+
+### The requirement, verified
+
+GitHub's documentation is explicit:
+
+> To trigger the `workflow_dispatch` event, your workflow must be in the default branch.
+> — [Manually running a workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+
+> This event will only trigger a workflow run if the workflow file exists on the default branch. … the "Run workflow"
+> button will be present if the workflow file exists on the default branch. Once a workflow has run at least once, you
+> can dispatch it against any branch or tag via the GitHub API or GitHub CLI.
+> — [Events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
+
+So the branch-only copy on `perf-003-attribution` cannot be dispatched, by the UI or the API. This is a property of the
+trigger, not a defect in the job, and it is exactly the deployment issue the auditor identified.
+
+### The smallest infrastructure-only change
+
+**One file, and nothing else.** Branch `perf-003-attribution-landing`, commit `a1f4be9`, based directly on the
+canonical `main` revision `be6c610`:
+
+```
+.github/workflows/perf-003-attribution.yml
+```
+
+- byte-identical to the reviewed copy on `perf-003-attribution` (sha256 `a474912e77c1bd7711d14537605b2edcb0c790001a67c039b74a692fc37ecbc2`);
+- `workflow_dispatch` only — no push, pull-request, schedule or release trigger;
+- `permissions: contents: read`, no deploy or push step, `if: always()` artifact upload;
+- it checks out the frozen successor `2b21e91` itself, so a run started from the default branch measures the same tree a
+  run started from the experiment branch would.
+
+No game source, simulation, save format, tool, threshold or reference hash is in that commit. `git show --stat a1f4be9`
+is the whole manifest.
+
+**This branch is submitted for separate approval.** It is not merged, and canonical `main` is still at `be6c610` in this
+workspace. If the Director prefers the file on `main` by another route (a direct commit, or a PR containing only this
+path), the content is the same.
+
+### Running it once the file is on the default branch
+
+Either, in the browser: **Actions → "PERF-003 descent attribution" → Run workflow**, choosing branch
+`perf-003-attribution`, `descents` 3, `cpu` 4.
+
+Or, from a machine with repository write access and the GitHub CLI:
+
+```
+gh workflow run "PERF-003 descent attribution" \
+  --ref perf-003-attribution \
+  -f descents=3 -f cpu=4
+```
+
+GitHub's note applies: the first dispatch is from the default-branch copy; after a run exists, the same workflow can be
+dispatched against `perf-003-attribution` directly. Both paths run the same reviewed file, and both check out
+`2b21e91` for measurement.
+
+### What is still unexecuted, and what may not be claimed
+
+- **No run has happened.** This workspace cannot dispatch a workflow, and this revision did not attempt to bypass that.
+  There are therefore no attribution numbers, no runner environment record, no traces, and no profiles from this work.
+- **No equivalence with PERF-002** may be inferred from the existence of the job, from a green run, or from a fast run.
+  A hosted runner is a different machine.
+- **No threshold moves.** The 550.6 ms interval stays the property of the PERF-002 evidence, and M1 remains unaccepted
+  until a run's evidence is reviewed on its own terms.
+
+A run's report should be read against §12's stop condition: attribution first, optimisation second, and a different
+machine's timings are new evidence beside PERF-002's, not a replacement for it.
