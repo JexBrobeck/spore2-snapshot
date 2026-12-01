@@ -416,6 +416,12 @@ export function create(canvas, opts) {
    * and grid is still a different world, and must not be served the previous one's geography. Runtime identities only:
    * they decide when to rebuild, and are never part of a saved or content key. */
   let lastPlanetRef = null, lastStIdRef = 0;
+  /* Codex asked for the two kinds of lag to be tellable apart in the evidence, not just in the code: an ordinary
+   * same-world refresh that is a few seconds behind (allowed) and geography left over from a different world (never
+   * allowed). `world` is the world the installed field belongs to, `live` is the world being drawn now, and the counters
+   * say which decision each change took. */
+  const jobCount = { world: 0, refresh: 0, none: 0 };
+  let lastJob = 'none', worldNow = '', liveFieldKey = '', replacedCount = 0;
   /* M5 R2 (B1): the field is built off the main thread when the page can. A reply is a refinement of the planet already
    * on screen, never a different planet's geography, so it is installed only under the key it was asked for. */
   let geoWorker = null, geoWorkerOff = false, geoSeq = 0, geoPending = null, geoError = '';
@@ -518,6 +524,16 @@ export function create(canvas, opts) {
   /** The first field after a switch, drawn where it is needed when no worker exists: 96 ms measured, against 217 ms. */
   const fastGeo = tier => (tier === 'low' ? 384 : 512);
 
+  /**
+   * Stop the field worker and abandon anything it owes. Used by `dispose()` and by context loss: a lost context leaves
+   * nothing that could ever show the result, and a running worker would hold this module alive through its handler.
+   * Bumping the sequence makes a reply already in flight stale, so it cannot arrive as news for a later request.
+   */
+  function geoWorkerStop() {
+    if (geoWorker) { try { geoWorker.terminate(); } catch (e) { /* already gone */ } }
+    geoWorker = null; geoPending = null; geoSeq++;
+  }
+
   function geoWorkerFor() {
     if (geoWorkerOff || typeof Worker !== 'function' || typeof URL !== 'function') return null;
     if (geoWorker) return geoWorker;
@@ -531,8 +547,14 @@ export function create(canvas, opts) {
 
   function onGeoResult(ev) {
     const m = ev.data || {};
-    if (!m.ok) { geoPending = null; geoWorkerOff = true; geoError = 'worker build: ' + String(m.error || 'failed'); try { geoWorker.terminate(); } catch (e) {} geoWorker = null; return; }
-    if (m.id !== geoSeq || m.key !== geoPending) return; // superseded by a later request
+    /* Codex's M5 R2 verification: an unsuccessful reply was handled before its request identity was checked, so a build
+     * for a world the player had already left could switch the worker off and report an error for a request nobody was
+     * waiting for. Identity first (Vis3DCache.geoReply), then the outcome. */
+    const verdict = window.Vis3DCache && window.Vis3DCache.geoReply
+      ? window.Vis3DCache.geoReply(m, geoSeq, geoPending)
+      : (m.id !== geoSeq || m.key !== geoPending ? 'stale' : m.ok ? 'accept' : 'failed');
+    if (verdict === 'stale') return; // this request is not the one that answered
+    if (verdict === 'failed') { geoPending = null; geoWorkerOff = true; geoError = 'worker build: ' + String(m.error || 'failed'); try { geoWorker.terminate(); } catch (e) {} geoWorker = null; return; }
     geoPending = null;
     if (dead || !snapshot || !snapshot.planet) return;
     const fresh = textureFromPixels(new Uint8ClampedArray(m.pixels), m.width, m.height);
@@ -655,6 +677,8 @@ export function create(canvas, opts) {
         })
         /* No cache module: never risk showing one world's geography for another, so every change rebuilds at once. */
         : (!surfaceTex || fieldKey !== lastTexKey || snap.tier !== lastTier ? 'world' : 'none');
+      lastJob = job; worldNow = worldKey; liveFieldKey = fieldKey;
+      jobCount[job] = (jobCount[job] || 0) + 1;
       /* Two different jobs wear the word "stale". A different world cannot be shown late — the texture on screen would
        * be another planet's geography — so it is drawn here at once: at the fast size when a worker can refine it a
        * moment later, at full size when it cannot. A newer year of the same world can wait: the picture stays correct and
@@ -667,6 +691,10 @@ export function create(canvas, opts) {
        * would be another planet's geography, which is never allowed; showing this world's own field twenty seconds older is
        * bounded, disclosed, and correct. */
       if (job === 'world') {
+        /* Counted only when the *incarnation* changed — another planet object, or a save loaded over the live world. A
+         * first texture is not a replacement, and a same-world refresh is not one either. This is the number that tells
+         * "the geometry is a few seconds old" apart from "a different world's geometry is on screen". */
+        if (surfaceTex && (P !== lastPlanetRef || (P._stId | 0) !== (lastStIdRef | 0))) replacedCount++;
         lastIdKey = worldKey;
         lastTier = snap.tier;
         lastPlanetRef = P;
@@ -941,7 +969,15 @@ export function create(canvas, opts) {
     geo() {
       const build = Object.assign({ mode: 'none', ms: 0, pixels: 0, builds: 0, workerMs: 0 }, geoBuilt);
       return lastGeo ? Object.assign({ texture: lastTexKey }, lastGeo,
-        { build, worker: !!geoWorker && !geoWorkerOff, pending: !!geoPending, error: geoError || null }) : null;
+        { build, worker: !!geoWorker && !geoWorkerOff, pending: !!geoPending, error: geoError || null,
+          /* the two lags, made tellable apart: same world + older data is a refresh; a different world on screen is
+           * stale geography and must never persist. */
+          job: lastJob, jobs: Object.assign({}, jobCount), world: lastIdKey, live: worldNow,
+          /* the two lags, directly comparable: `texture` is the field on screen, `liveField` the field this world's data
+           * would draw now, `replaced` how many times the world itself was replaced this session. Same world + older
+           * field = refresh lag (bounded by the floor). `replaced` rising is a replacement, and after it the two keys
+           * must converge. */
+          liveField: liveFieldKey, replaced: replacedCount }) : null;
     },
     /** VISUAL-006 M5.2: the heading the ground camera inherits, whether an arrival is in flight, and where the camera
      * actually stands — so framing can be reported as a number instead of judged from a picture. */
@@ -968,7 +1004,7 @@ export function create(canvas, opts) {
     surfaceDebug() { return surface ? surface.debug() : null; },
     surfaceExit() { if (surface) { surface.dispose(); surface = null; } if (mode === 'surface') mode = 'globe'; },
     dispose() {
-      if (geoWorker) { try { geoWorker.terminate(); } catch (e) {} geoWorker = null; geoPending = null; }
+      geoWorkerStop();
       if (surface) { surface.dispose(); surface = null; }
       /* QA-008: the caches own the textures, so clearing them disposes every one exactly once — including any that a
        * cache eviction would otherwise have orphaned. With no cache, the module still owns what it drew. */
@@ -983,7 +1019,11 @@ export function create(canvas, opts) {
     }
   };
   /* The module owns the context it created: loss must stop drawing and tell the loader, which restores the flat map. */
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; if (o.onLost) o.onLost(); });
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault(); dead = true;
+    geoWorkerStop(); // nothing can be shown through a lost context, so the build must not keep running
+    if (o.onLost) o.onLost();
+  });
   canvas.addEventListener('webglcontextrestored', () => {
     /* QA-008: textures held across a context loss must be re-uploaded, not reused as if the GPU still had them. */
     if (texCache) texCache.each(f => { if (f && f.surface) f.surface.needsUpdate = true; });

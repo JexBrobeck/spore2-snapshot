@@ -259,6 +259,69 @@ environment's 10 s evaluation limit, so the *end-to-end* replacement is Codex's 
 here and passed: 3D active with 34,160 triangles and no fallback after both changes, and the field key advancing with the
 live world's fingerprint under the 20 s floor.
 
+*Update (§7.4):* the replacement was subsequently run end to end in this environment, split across two evaluations
+instead of one — `replaced` 1, `jobs.world` 1 → 2, and the installed field converging on the live one within 1.5 s.
+
+### 7.4 Codex's R3 verification: four reproducers, four narrow answers
+
+Codex checked the published R3 tree (`5e49002`). Three of its findings were defects in code; the fourth was a keyboard
+gap in the observing interface. None of them changes the R3 design; each is a bounded correction, pinned by checks.
+
+**1. An unsuccessful worker reply was handled before its request identity was checked.** In `onGeoResult`, `if (!m.ok)`
+ran first: it cleared the pending key, set `geoWorkerOff`, recorded an error and terminated the worker. A build for a
+world the player had already left could therefore switch the worker off and report a failure for a request nobody was
+waiting for — the current request would then never be built. The decision is now one pure function,
+`Vis3DCache.geoReply(reply, seq, pendingKey) → 'stale' | 'failed' | 'accept'`, applied *first*: a reply is this
+request's news only if it carries this request's id **and** key, so an obsolete reply is stale whether it succeeded or
+failed. Six model checks cover the matrix (obsolete failure, obsolete success, reused id with a foreign key, own failure,
+own success, nothing outstanding), and two source checks pin the order in the handler.
+
+**2. A lost context left the field worker running.** `webglcontextlost` set `dead` and called the loader back, but
+nothing stopped the build: the worker kept running with a pending key and a reply that could never be drawn, holding the
+module alive through its message handler. `geoWorkerStop()` (terminate, clear the pending key, bump the sequence so
+anything in flight is stale) is now called from the lost handler, from `dispose()`, and nowhere else duplicated. Measured
+in the cloud browser with `WEBGL_lose_context.loseContext()`: the loader reports `lost`, the module is inactive, and
+`geo()` reports `worker: false`, `pending: false`, `error: null` — where before the worker stayed up.
+
+**3. The evidence could not tell a refresh lag from stale geography.** R3 already decided correctly (pure
+`Vis3DCache.fieldJob`), but `geo()` only exposed the installed key, so a reader could not distinguish "the same world's
+field is a few seconds old" (allowed, bounded by the floor) from "a replaced world's field is still on screen" (never
+allowed). `geo()` now reports `world` (the world the installed field belongs to) and `live` (the world being drawn),
+`texture` (the installed field key) and `liveField` (the field this world's data would draw now), `job` (the last
+decision), `jobs` (per-decision counters) and `replaced` (how many times the *incarnation* changed — another planet
+object, or a save loaded over the live world). The two cases are then directly comparable: same world, `texture ≠
+liveField`, `replaced` unchanged = refresh lag; `replaced` rising = a replacement, after which the two keys must
+converge. Measured live: with `settled` loaded and 3D active, a drifting world showed `texture …1om344q` against
+`liveField …9fk7y0` with `replaced 0` — ordinary lag; replacing the planet with the same seed advanced 17 years showed
+`replaced 1`, `jobs.world` 1 → 2, and `texture === liveField` within 1.5 s — no stale geography survived.
+
+**4. Observation toolbar keyboard focus.** While an organism is being observed the tool column is hidden with
+`visibility`, so a keyboard user standing on a tool had focus silently dropped to the body, and no key closed the chip.
+The column is now `inert` (and `aria-hidden`) while observing, so assistive technology agrees with the picture; if focus
+was on a tool when the pick arrived it moves to the chip's close button; Escape closes the observation through the same
+`clearSelection` path as the ×; and closing returns focus to the 3D canvas — which is now focusable (`tabindex="0"`) —
+only when focus was inside the panel that went away. Verified in the cloud browser: tool → chip focus, × → focus on
+`#map3d`, Escape → `clearSelection` called once and the chip hidden.
+
+**Re-run on the corrected tree.** Twelve suites, **378 checks, 0 failures**: `t_m5r3` **82 / 0** (was 64; +17 model and
+source checks, one more added during the focus work), `t_rendered_frame` 51 / 0, `t_vis3d` 36 / 0, `t_vis3d_surface`
+54 / 0, `t_vis3d_surface_render` 10 / 0, `t_m6_spike0` 42 / 0, `t_m5r2` 27 / 0, `t_m4_immersion` 14 / 0,
+`t_m5_geography` 18 / 0, `t_m5_exploration` 17 / 0, `t_runner_gate` 12 / 0, `t_saves_model` 15 / 0.
+
+One of those suites was red before this round, and not because of anything in this round's four answers. `t_m5r2`'s
+check "a different world is still drawn synchronously" pinned, by regex, the branch that `8503589` had rewritten; it had
+therefore failed from `8503589` to here, and the R3 register's "27 / 0" was wrong for that stretch. The cause was a stale
+assertion, not a regression: the property still holds in code — `job === 'world'` installs this world's own field on
+every path in the same frame (cache hit, fast build behind a worker, or a full build) — so the check now states *that*,
+over the branch as it is, instead of the source text it used to be written in.
+
+A cold-navigation reproducer ran again in the same session on the corrected tree: entering a world that had no planet
+(`Vesren`) accepted the first press and refused the duplicate (`true`, `false`), and the gate read `begins: 1`,
+`rejected: 0` after two presses — one build, one switch. Cross-world return re-used the cache (`build.mode: 'cache'`,
+no worker build), which is the R3 property, not a new one. The observation and replacement sequences were driven by
+calling the page's own entry points (`__observe3d`, `__enterPlanet`, the `WEBGL_lose_context` extension), not by
+simulating pointer input at the canvas; pointer-driven picking under a real player's click remains unverified here.
+
 ## 8. What this document does not claim
 
 - It does not claim the cold build is cheap: it is ~0.9–1.2 s, now behind a loading state and out of the gesture path.
