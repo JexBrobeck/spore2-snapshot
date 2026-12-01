@@ -425,3 +425,24 @@ dispatched against `perf-003-attribution` directly. Both paths run the same revi
 
 A run's report should be read against §12's stop condition: attribution first, optimisation second, and a different
 machine's timings are new evidence beside PERF-002's, not a replacement for it.
+
+## 15. Landing verification — what was checked before asking for a decision
+
+The audit recommended authorising the workflow-only landing "subject to confirming its permissions, frozen checkout,
+and absence of deployment or canonical game-source modifications". That check has now been run and is recorded in
+`PERF-003-LANDING-VERIFICATION.md`, with commands and output:
+
+- the landed file is byte-identical to the reviewed one (sha256 `a474912e…` on both branches);
+- one commit, one added file, 145 insertions, zero deletions against `be6c610`, and `main`/`origin/main` still at
+  `be6c610`;
+- `workflow_dispatch` is the only trigger; `permissions: contents: read`; no `secrets.`, no deploy, no push, no
+  self-hosted runner;
+- the measurement tree is checked out by commit at `2b21e91…` and re-verified against `FROZEN_SHA` before anything runs;
+- the tooling transfer fails the job if it touches any file outside `AI-COLLABORATION`.
+
+Residual risks are listed there rather than dismissed: two actions are pinned by major tag rather than by commit SHA, and
+`playwright@1.65.1` is downloaded at run time (pinned, and the only such dependency).
+
+**No run has happened, and canonical `main` has not moved.** Landing remains a Director decision, because GitHub requires
+a `workflow_dispatch` workflow to exist on the default branch before it can be dispatched at all. The moment it is
+authorised, the commands in §14 are the whole of the work.
