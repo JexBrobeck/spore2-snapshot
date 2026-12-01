@@ -29,9 +29,12 @@
     const mix = (to, f) => { c = [c[0] + (to[0] - c[0]) * f, c[1] + (to[1] - c[1]) * f, c[2] + (to[2] - c[2]) * f]; };
     mix([70, 150, 80], Math.min(0.8, s.plantCover * (1 - s.ocean))); mix([40, 95, 170], Math.min(0.9, s.ocean)); mix([235, 240, 245], Math.min(0.9, s.ice)); return c;
   }
+  /* VISUAL-003: the drew time and the 3D layer's must agree, so both read the same presentation clock (presentation.js).
+     The recorded system time is never written; the offset is a disclosed display acceleration. */
+  const sysT = () => (window.Presentation ? window.Presentation.systemDisplayT(system.t) : system.t);
   function sysPos(b) { // where a body sits on the canvas
     const B = system.bodies, d0 = Math.log(B[0].dist), d1 = Math.log(B[B.length - 1].dist), f = d1 > d0 ? (Math.log(b.dist) - d0) / (d1 - d0) : 0;
-    const rx = cv.width * (0.11 + 0.36 * f), a = b.angle + 6.283 * system.t / b.period; return { rx, ry: rx * 0.42, x: cv.width / 2 + rx * Math.cos(a), y: cv.height / 2 + rx * 0.42 * Math.sin(a), r: 9 + 9 * b.size };
+    const rx = cv.width * (0.11 + 0.36 * f), a = b.angle + 6.283 * sysT() / b.period; return { rx, ry: rx * 0.42, x: cv.width / 2 + rx * Math.cos(a), y: cv.height / 2 + rx * 0.42 * Math.sin(a), r: 9 + 9 * b.size };
   }
   function drawSystem() {
     ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, cv.width, cv.height);
@@ -44,7 +47,7 @@
     });
     system.bodies.forEach((b, i) => {
       const p = sysPos(b), c = bodyColor(b); ctx.fillStyle = `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
-      b.moons.forEach((m, n) => { const a = system.t * 12 / Math.pow(m.dist, 1.5) + n * 2.1; ctx.fillStyle = '#c9ced6'; ctx.beginPath(); ctx.arc(p.x + (p.r + 9 + 7 * n) * Math.cos(a), p.y + (p.r + 9 + 7 * n) * 0.6 * Math.sin(a), 3.2, 0, 7); ctx.fill(); });
+      b.moons.forEach((m, n) => { const a = sysT() * 12 / Math.pow(m.dist, 1.5) + n * 2.1; ctx.fillStyle = '#c9ced6'; ctx.beginPath(); ctx.arc(p.x + (p.r + 9 + 7 * n) * Math.cos(a), p.y + (p.r + 9 + 7 * n) * 0.6 * Math.sin(a), 3.2, 0, 7); ctx.fill(); });
       if (b.claimed) { ctx.strokeStyle = '#f0a93f'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 4, 0, 7); ctx.stroke(); }
       { const sh = ctx.createRadialGradient(p.x + (cx - p.x) * p.r / Math.max(1, Math.hypot(cx - p.x, cy - p.y)) * 0.5, p.y + (cy - p.y) * p.r / Math.max(1, Math.hypot(cx - p.x, cy - p.y)) * 0.5, p.r * 0.1, p.x, p.y, p.r * 1.05); sh.addColorStop(0, 'rgba(255,255,255,.28)'); sh.addColorStop(0.55, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); } /* lit from the sun's side */
       if (i === sel) { const e = p.r + 10, L = Math.max(6, p.r * 0.5); ctx.strokeStyle = '#f5d02a'; ctx.lineWidth = 2.5; ctx.beginPath(); for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ctx.moveTo(p.x + sx * e, p.y + sy * (e - L)); ctx.lineTo(p.x + sx * e, p.y + sy * e); ctx.lineTo(p.x + sx * (e - L), p.y + sy * e); } ctx.stroke(); } /* four yellow corner brackets, as Planetary Life marks the picked planet */
