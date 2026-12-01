@@ -445,7 +445,11 @@ body.using3d #map { visibility: hidden; }
 /* paint the start screen first, then let the climate settle */
 const BOOT = ["game.js","render.js","closeview.js","places.js","ui.js","input.js","powers.js","view.js","loop.js"]; /* build 60: the game's parts, loaded in order once the start screen has painted (they share one scope: classic scripts) */
 function bootGame(done) { let n = 0; for (const f of BOOT) { const s = document.createElement('script'); s.src = f; s.async = false; s.onload = () => { if (++n === BOOT.length) done(); }; s.onerror = () => { document.getElementById('splash').textContent = 'Could not load ' + f + '. Please reload.'; }; document.body.appendChild(s); } }
-requestAnimationFrame(() => setTimeout(() => bootGame(() => { document.getElementById('splash').hidden = true; }), 30));
+/* BOOT-001: the game's parts read Saves and the UI the scripts below assemble, so they load only after every
+   parser-inserted script has run. DOMContentLoaded is that moment; a timed delay was a guess, this is a guarantee. */
+function bootWhenReady() { requestAnimationFrame(() => bootGame(() => { document.getElementById('splash').hidden = true; })); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootWhenReady, { once: true });
+else bootWhenReady();
 </script>
 <script src="frame.js"></script>
 <script src="panel.js"></script>
