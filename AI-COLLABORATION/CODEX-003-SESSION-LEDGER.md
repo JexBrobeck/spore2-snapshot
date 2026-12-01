@@ -81,3 +81,6 @@ Reproduce probes with `$env:QA_GATE='v_gate53'` or `'v_editor'` and `node tests/
 ## PERF-004 standing results
 
 Session 69190 completed both revisions, 12 samples each, and wrote durable logs. Report and raw samples are under `renders/collab-001-qa007-df56e1d`. The paused 5 FPS cloud result did not reproduce. Next: dynamic measurements and integrated gameplay on the pinned revisions, along with stepclock half-step diagnosis and QA-002 investigation.
+## CODEX-010 checkpoint
+
+Story coverage and clock gate corrections verified, canonical K2 reproduced, and paired dynamic runs finished. See `renders/collab-001-qa007-df56e1d/CODEX-010-FINDINGS.md` and adjacent raw artifacts. Keep QA-002 and MODEL-001 open. Next work: attribute cold-system and descent stalls, choose an authentic multi-planet fixture, exercise actual controls and organism observation, and target additional knockout expectations before considering any full rerun.

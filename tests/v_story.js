@@ -78,6 +78,7 @@ module.exports = async (page, log) => {
   await s(1500);
   const tap = await page.evaluate(() => { const H = Ground.hits ? Ground.hits() : []; return H.map(h => ({ kind: h.kind, id: h.id, x: h.x, y: h.y })).slice(0, 40); });
   let tapped = 0, right = 0, info = [];
+  const verifiedKinds = new Set();
   for (const kind of ['animal', 'plant', 'town']) {
     const h = tap.find(x => x.kind === kind); if (!h) continue;
     const pt = await page.evaluate(h => { const cv = document.getElementById('map'), r = cv.getBoundingClientRect(); return { x: r.left + h.x * r.width / cv.width, y: r.top + h.y * r.height / cv.height }; }, h);
@@ -110,11 +111,12 @@ module.exports = async (page, log) => {
     await s(500); tapped++;
     const got = await page.evaluate(() => ({ dummy: 0, tap: window.__lastGroundTap && { kind: __lastGroundTap.kind, id: __lastGroundTap.id }, org: __sys().orgId, view: __sys().view, town: __sys().townId }));
     const ok = got.tap?.kind === kind && (kind === 'town' ? got.view === 'town' && got.town === got.tap.id : got.org === got.tap.id);
-    if (ok) right++; info.push(kind + ':' + JSON.stringify(got));
+    if (ok) { right++; verifiedKinds.add(kind); } info.push(kind + ':' + JSON.stringify(got));
     if (got.view !== 'ground') { await page.evaluate(k => __ground(k), gk); await s(1200); }
     await s(500); await page.evaluate(() => { const c = document.querySelector('#orgcard [data-oc="close"]'); if (c) c.click(); }); await s(300);
   }
-  check('Ground taps open the card of what was tapped', tapped > 0 && right === tapped, `${right}/${tapped} ${info.join(' ')}`);
+  check('Ground taps open the card of what was tapped', verifiedKinds.has('animal') && verifiedKinds.has('plant') && right === tapped,
+    `${right}/${tapped} required animal and plant; verified ${[...verifiedKinds].join(', ')} ${info.join(' ')}`);
   await page.screenshot({ path: artifactPath('story_ground.png') });
   // 12. two lineages with the same parts look different
   const vary = await page.evaluate(() => { const a = Ground.vary(11), b = Ground.vary(12); const L = { limbs: 4, ends: 1, tail: 1, eyes: 2, skin: 1 };

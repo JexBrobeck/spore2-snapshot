@@ -1,0 +1,12 @@
+PASS The page is in normal mode, where income is paid — creative off
+PASS A half step leaves the calendar and the bank untouched — nothing advanced, nothing paid
+PASS The completing half finishes the step and moves the counter by one — complete, one step
+PASS The completing half advances the calendar exactly once — +0.020833 years
+PASS The completing half pays the income once, and it is not zero — a positive payment
+FAIL A whole step advances the same calendar and pays the same income as the completed split step — the same as the completed split step
+PASS 24 whole steps and 24 completed split steps advance the planet and calendar by the same amount — planet 24 steps, calendar +0.5000 years either way
+PASS 24 whole steps and 24 completed split steps pay the same income — the same bank change either way
+7 passed, 1 failed
+page errors: none
+runner: 7 passed, 1 failed (logged counts) — FAILED: 1 check(s) failed
+exit=1

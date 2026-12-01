@@ -22,12 +22,18 @@ module.exports = async (page, log) => {
   check('The page is in normal mode, where income is paid', creative === false, 'creative off', `creative ${creative}${creative0 ? ' (switched off by the test)' : ''}`);
   if (creative) { log(pass + ' passed, ' + fail + ' failed'); return; }
 
+  const play = page.locator('#play');
+  if (await play.getAttribute('aria-pressed') === 'true') await play.click();
+  if (await play.getAttribute('aria-pressed') !== 'false') throw Error('Stepclock requires paused playback');
+
   const dtStep = await page.evaluate(() => 1 / (window.STEPS_PER_YEAR || 48));
 
   /* one step at a time, measuring immediately on either side of the call: no helper that hides the half-step state */
   const half = await page.evaluate(() => {
-    const p = __planet; p.splitSteps = true;
-    for (let i = 0; i < 12; i++) {
+    const p = __planet;
+    if (p._half) __test.step();
+    // The first annual work batch can be a full model year away.
+    for (let i = 0; i < 2 * (window.STEPS_PER_YEAR || 48); i++) {
       const a = { t: __sys().system.t, b: __sys().bank, s: p.step_ || 0 };
       const r = __test.step();
       if (r === false) return { a, z: { t: __sys().system.t, b: __sys().bank, s: p.step_ || 0 } };
@@ -35,7 +41,7 @@ module.exports = async (page, log) => {
     return null;
   });
   check('A half step leaves the calendar and the bank untouched', !!half && half.a.t === half.z.t && half.a.b === half.z.b && half.a.s === half.z.s, 'nothing advanced, nothing paid',
-    half ? `calendar ${half.a.t.toFixed(6)} → ${half.z.t.toFixed(6)}, bank ${half.a.b.toFixed(3)} → ${half.z.b.toFixed(3)}, step ${half.a.s} → ${half.z.s}` : 'no half step in 12 calls');
+    half ? `calendar ${half.a.t.toFixed(6)} → ${half.z.t.toFixed(6)}, bank ${half.a.b.toFixed(3)} → ${half.z.b.toFixed(3)}, step ${half.a.s} → ${half.z.s}` : 'no half step within two model years');
 
   const comp = await page.evaluate(() => {
     const p = __planet, a = { t: __sys().system.t, b: __sys().bank, s: p.step_ || 0 };
@@ -48,9 +54,16 @@ module.exports = async (page, log) => {
   check('The completing half pays the income once, and it is not zero', paid > 0, 'a positive payment', `+${paid.toFixed(4)} energy`);
 
   const whole = await page.evaluate(() => {
-    const p = __planet; p.splitSteps = false;
+    const p = __planet;
     const a = { t: __sys().system.t, b: __sys().bank, s: p.step_ || 0 };
-    const r = __test.step();
+    // stepAll chooses split mode for the watched world. Override that setting
+    // at the model entry point for this controlled comparison only.
+    const step = p.step;
+    const own = Object.hasOwn(p, 'step');
+    p.step = function () { this.splitSteps = false; return step.call(this); };
+    let r;
+    try { r = __test.step(); }
+    finally { if (own) p.step = step; else delete p.step; }
     return { r, a, z: { t: __sys().system.t, b: __sys().bank, s: p.step_ || 0 } };
   });
   check('A whole step advances the same calendar and pays the same income as the completed split step',
@@ -59,9 +72,11 @@ module.exports = async (page, log) => {
 
   /* the second guard: 24 steps whole and 24 completed split steps, totals equal */
   const run = (split, n) => page.evaluate(({ split, n }) => {
-    const p = window.__planet; p.splitSteps = split; p.sliced = true;
+    const p = window.__planet, step = p.step, own = Object.hasOwn(p, 'step');
     const a = window.__sys(), t0 = a.system.t, b0 = a.bank, s0 = p.step_ || 0;
-    window.__test.runSteps(n);
+    if (!split) p.step = function () { this.splitSteps = false; return step.call(this); };
+    try { window.__test.runSteps(n); }
+    finally { if (!split) { if (own) p.step = step; else delete p.step; } }
     const b = window.__sys();
     return { dt: b.system.t - t0, db: b.bank - b0, ds: (p.step_ || 0) - s0, spy: window.STEPS_PER_YEAR || 48 };
   }, { split, n });
