@@ -1,0 +1,41 @@
+Runner exit: 1
+ok   page  v_locked_orbit              19 passed  0 failed  39.0 s
+
+Test                              Result  Passed Failed  Time
+page v_clock                      ok          10      0  63.3 s
+page v_watch                      ok           2      0  57.0 s
+page v_gate53                     FAIL         1      1  37.5 s
+page v_edio                       ok          22      0  20.4 s
+page v_editor                     FAIL         0      0  24.9 s
+page v_frame3                     ok          25      0  35.6 s
+page v_panel                      ok          13      0  86.6 s
+page v_b47                        ok          11      0  25.7 s
+page v_b48                        ok          10      0  27.8 s
+page v_ground                     FAIL         3      4  46.0 s
+page v_startload                  ok           1      0  25.5 s
+page v_minimap                    ok           2      0  28.7 s
+page v_fixtures                   ok          30      0  33.2 s
+page v_lab                        ok           6      0  38.4 s
+page v_story                      FAIL        16      1  64.0 s
+page v_goals                      ok          16      0  61.0 s
+page v_ledger                     ok           8      0  29.7 s
+page v_shape                      ok           5      0  26.0 s
+page v_tellings                   ok           5      0  36.1 s
+page v_advice                     ok           2      0  24.2 s
+page v_folk                       ok           3      0  23.1 s
+page v_know                       ok           3      0  19.5 s
+page v_market                     ok           2      0  32.5 s
+page v_units                      ok           4      0  23.4 s
+page v_frame3 (desktop)           ok          25      0  78.2 s
+page v_edio (desktop)             ok          22      0  50.5 s
+page v_lab (desktop)              ok           6      0  59.8 s
+page v_story (desktop)            ok          17      0  58.0 s
+page v_goals (desktop)            ok          16      0  34.1 s
+page v_ledger (desktop)           ok           8      0  26.9 s
+page v_shape (desktop)            ok           5      0  25.4 s
+page v_tellings (desktop)         ok           5      0  15.6 s
+page v_xss                        ok           7      0  24.0 s
+page v_stepclock                  FAIL         0      0  67.2 s
+page v_locked_orbit               ok          19      0  39.0 s
+
+FAILED: 30 of 35 tests, 330 checks passed, 6 failed.

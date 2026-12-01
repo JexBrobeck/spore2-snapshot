@@ -1,9 +1,18 @@
 const { artifactPath } = require('./browser-artifacts');
+const fs = require('node:fs');
+const path = require('node:path');
 // build 49: the ground-level view — reached by zooming in past the close-up, drawn from the tile, and back out
 module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
  await s(6000); await page.evaluate(()=>{const w=document.getElementById('welcomeok'); if(w&&!document.getElementById('welcome').hidden) w.click();});
+ const livingWorld = fs.readFileSync(path.join(__dirname, 'fixtures', 'mature.s2w.txt'), 'utf8');
+ await page.evaluate(async text => {
+   if (document.getElementById('play').getAttribute('aria-pressed') === 'true') document.getElementById('play').click();
+   Saves.apply(await Saves.open(text), 'ground gate fixture');
+   setView('surface');
+ }, livingWorld);
  const find=b=>page.evaluate(b=>{const p=__planet;let best=-1,bs=-1;for(let k=0;k<p.N;k++){if(p.biome[k]!==b)continue;const c=p.species.reduce((a,sp)=>a+sp.cover[k],0)+p.animals.reduce((a,sp)=>a+sp.cover[k],0);if(c>bs){bs=c;best=k;}}return best;},b);
  const forest=(await find(8))>=0?await find(8):await find(12);
+ if (forest < 0) throw new Error('Ground gate fixture has no test forest tile');
  await page.evaluate(k=>__camFly(k,11.9,true),forest); await s(300);
  for(let i=0;i<12&&await page.evaluate(()=>__sys().view)!=='close';i++){await page.evaluate(()=>__zoomStep(1.8));await s(800);}
  check('Zooming in from the map reaches the close-up',await page.evaluate(()=>__sys().view==='close'));

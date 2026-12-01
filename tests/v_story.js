@@ -85,12 +85,31 @@ module.exports = async (page, log) => {
     const fresh = kind === 'animal' ? await page.evaluate(id => { const q = Ground.hits().find(x => x.kind === 'animal' && x.id === id); if (!q) return null; const cv = document.getElementById('map'), r = cv.getBoundingClientRect(); return { x: r.left + q.x * r.width / cv.width, y: r.top + q.y * r.height / cv.height }; }, h.id) : pt;
     await page.evaluate(() => { window.__lastGroundTap = undefined; });
     let p = fresh || pt;
-    if (kind === 'animal') { for (let a = 0; a < 6; a++) { const q = await page.evaluate(id => { const q = Ground.hits().find(x => x.kind === 'animal' && x.id === id); if (!q) return null; const cv = document.getElementById('map'), r = cv.getBoundingClientRect(); return { x: r.left + q.x * r.width / cv.width, y: r.top + q.y * r.height / cv.height }; }, h.id);
-      if (!q) break; await page.mouse.click(q.x, q.y); await s(300); if (await page.evaluate(() => !!window.__lastGroundTap)) break; } } /* a walking animal can step out from under the finger between reading and tapping: try again */
+    if (kind === 'animal') {
+      // The ground renderer keeps hit records for animals walking offscreen.
+      // Tap a visible animal only when its current hit resolves to that animal.
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const point = await page.evaluate(() => {
+          const canvas = document.getElementById('map'), rect = canvas.getBoundingClientRect();
+          for (const hit of Ground.hits()) {
+            if (hit.kind !== 'animal' || Ground.hit(hit.x, hit.y) !== hit) continue;
+            const x = rect.left + hit.x * rect.width / canvas.width;
+            const y = rect.top + hit.y * rect.height / canvas.height;
+            if (document.elementFromPoint(x, y) === canvas) return { x, y };
+          }
+          return null;
+        });
+        if (point) {
+          await page.mouse.click(point.x, point.y);
+          await s(300);
+          if (await page.evaluate(() => !!window.__lastGroundTap)) break;
+        } else await s(300);
+      }
+    }
     else await page.mouse.click(p.x, p.y);
     await s(500); tapped++;
     const got = await page.evaluate(() => ({ dummy: 0, tap: window.__lastGroundTap && { kind: __lastGroundTap.kind, id: __lastGroundTap.id }, org: __sys().orgId, view: __sys().view, town: __sys().townId }));
-    const ok = got.tap && (got.tap.kind === 'town' ? got.view === 'town' && got.town === got.tap.id : got.org === got.tap.id);
+    const ok = got.tap?.kind === kind && (kind === 'town' ? got.view === 'town' && got.town === got.tap.id : got.org === got.tap.id);
     if (ok) right++; info.push(kind + ':' + JSON.stringify(got));
     if (got.view !== 'ground') { await page.evaluate(k => __ground(k), gk); await s(1200); }
     await s(500); await page.evaluate(() => { const c = document.querySelector('#orgcard [data-oc="close"]'); if (c) c.click(); }); await s(300);

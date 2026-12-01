@@ -1,0 +1,23 @@
+PASS The town card has a Why? for that town — {"btn":true,"open":true,"sub":{"type":"town","id":1},"id":1}
+QA planned pointer {"x":459.32054395457413,"y":604.0377959049681,"width":400,"height":850,"target":null}
+QA ground pointer {"target":"","x":747.5442059326172,"y":982.8050009334788,"hit":{"kind":"animal","id":16,"x":747.9732132394688,"y":982.8050255724363,"r":60.117107107287204}}
+QA planned pointer {"x":-61.09520497469973,"y":604.0377959049681,"width":400,"height":850,"target":null}
+QA ground pointer {"target":"","x":-99.43244353294372,"y":982.8050009334788,"hit":{"kind":"animal","id":16,"x":-99.13956062550017,"y":982.8050255724363,"r":60.117107107287204}}
+QA planned pointer {"x":-58.99951990736708,"y":604.0377959049681,"width":400,"height":850,"target":null}
+QA ground pointer {"target":"","x":-96.02171773910523,"y":982.8050009334788,"hit":{"kind":"animal","id":16,"x":-95.59089934696408,"y":982.8050255724363,"r":60.117107107287204}}
+QA planned pointer {"x":-56.804223758696615,"y":604.0377959049681,"width":400,"height":850,"target":null}
+QA ground pointer {"target":"","x":-92.44887147903442,"y":982.8050009334788,"hit":{"kind":"animal","id":16,"x":-92.25630420897642,"y":982.8050255724363,"r":60.117107107287204}}
+QA planned pointer {"x":-54.654055281781254,"y":604.0377959049681,"width":400,"height":850,"target":null}
+QA ground pointer {"target":"","x":-88.94947703361511,"y":982.8050009334788,"hit":{"kind":"animal","id":16,"x":-88.52223836550843,"y":982.8050255724363,"r":60.117107107287204}}
+QA planned pointer {"x":-52.57928303786495,"y":604.0377959049681,"width":400,"height":850,"target":null}
+QA ground pointer {"target":"","x":-85.57278579711914,"y":982.8050009334788,"hit":{"kind":"animal","id":16,"x":-85.27452362773988,"y":982.8050255724363,"r":60.117107107287204}}
+QA planned pointer {"x":36.79701538607339,"y":511.9242716611431,"width":400,"height":850,"target":"map"}
+QA ground pointer {"target":"map","x":59.887143774032594,"y":832.9309263341568,"hit":{"kind":"plant","id":6,"x":59.88714254083444,"y":832.9309031851304,"r":106.30010329041706}}
+FAIL Ground taps open the card of what was tapped — 1/2 animal:{"dummy":0,"org":0,"view":"ground","town":1} plant:{"dummy":0,"tap":{"kind":"plant","id":6},"org":6,"view":"ground","town":1}
+PASS Two lineages with the same parts look different — {"diff":true,"pics":true}
+PASS No page errors — 
+16 passed, 1 failed
+QA final {"animals":12,"animalIds":[11,12,13,14,15,16,17,24,31,32,37,40],"hasPlanet":true,"slots":["Empty","Empty","Empty","Ixlo, year 160 · 1.4 MB · just now"],"localStorageKeys":["pl-welcomed"],"playing":"true","view":"ground"}
+page errors: none
+runner: 16 passed, 1 failed (logged counts) — FAILED: 1 check(s) failed
+exit v_story = 1
