@@ -102,9 +102,12 @@ check('it answers with the key it was asked for', /key: m\.key/.test(workerSrc))
 const visSrc = fs.readFileSync(path.join(ROOT, 'vis3d.js'), 'utf8');
 check('the module worker is created as a module', /new Worker\(new URL\('\.\/vis3d-geo-worker\.js', import\.meta\.url\), \{ type: 'module' \}\)/.test(visSrc));
 check('a reply is installed only under the requested key', /m\.id !== geoSeq \|\| m\.key !== geoPending/.test(visSrc));
-check('a different world is still drawn synchronously (never shown late)', /if \(stale && \(!surfaceTex \|\| idKey !== lastIdKey\)\)/.test(visSrc));
+/* M5 R3 renamed this test's key: the immediate branch now keys on the *world* (seed, grid, view target, tier), because
+ * keying it on the data fingerprint made every simulated year an undeferrable rebuild. The property is unchanged and is
+ * checked in its new form: a different world is still drawn at once, never shown late. */
+check('a different world is still drawn synchronously (never shown late)', /if \(stale && \(!surfaceTex \|\| worldKey !== lastIdKey\)\)/.test(visSrc));
 check('the worker is terminated with the module', /geoWorker\.terminate\(\)/.test(visSrc));
-check('the build mode is reported as evidence', /mode, ms, pixels: summary\.width, builds: geoBuilt\.builds \+ 1/.test(visSrc));
+check('the build mode is reported as evidence', /mode, ms, pixels: field\.summary\.width, builds: geoBuilt\.builds \+ 1/.test(visSrc));
 
 /* ---- 4. the entry wash is presentation, and it is bounded ----------------------------------------------- */
 check('the descent wash is tied to the existing entry animation', /washNow = 1 - S\.smooth\(0, 1, Math\.min\(1, entering\)\)/.test(surfaceSrc));

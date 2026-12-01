@@ -178,10 +178,15 @@
     p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
     mod.orbit(dx, dy);
   });
+  /* QA-007: a tap is timed by the event that carried it, never by when its handler finished. The cold double tap
+   * failed because the first tap's handler built a planet (about 1,461 ms) and the second tap was then read as a new
+   * selection; event timestamps cannot be stretched that way. The gesture window itself is unchanged. */
+  const NAV = window.Nav3D || { TAP_MS: 400, isDoubleTap: (p, t, a, b) => p >= 0 && p === t && b - a < 400 };
   function lift(e, tap) {
     const had = ptr.delete(e.pointerId);
     if (ptr.size < 2) pinch = 0;
     if (!had || !tap || !active || !mod || moved > 8) return;
+    const at = e && typeof e.timeStamp === 'number' ? e.timeStamp : performance.now();
     const hit = mod.pick(e.clientX, e.clientY);
     if (!hit) return;
     if (hit.organism) { // VISUAL-004 M3 R2: a tap on the ground opens the observation chip for what it found
@@ -189,20 +194,22 @@
       return;
     }
     if (hit.body !== undefined) {
-      const now = performance.now(), twice = lastBody === hit.body && now - lastTap < 400;
+      const twice = NAV.isDoubleTap(lastBody, hit.body, lastTap, at);
       if (typeof sel !== 'undefined') sel = hit.body;
       if (mod.focus) mod.focus(hit.body);
       if (typeof legendCard === 'function') legendCard();
       if (twice) { // a double tap steps to that planet, the way the card's "go" does
         lastTap = 0; lastBody = -1;
-        if (typeof switchTo === 'function') switchTo(hit.body);
-        if (typeof setView === 'function') setView('globe');
-      } else { lastTap = now; lastBody = hit.body; }
+        /* one door for entering: it ignores a duplicate press, shows the loading state while a cold world is made, and
+         * refuses to land the build if the player has picked another world in the meantime */
+        if (typeof enterPlanet === 'function') enterPlanet(hit.body, { view: 'globe' });
+        else if (typeof switchTo === 'function') { switchTo(hit.body); if (typeof setView === 'function') setView('globe'); }
+      } else { lastTap = at; lastBody = hit.body; }
     } else if (hit.cell >= 0) {
       /* VISUAL-003 rev 4: the second tap of a double tap descends to the cell the *first* tap chose. Requiring both taps
        * to land on the same cell made the gesture unreliable on a turning globe (the world moves between them), which is
        * exactly the phone case it exists for. */
-      const now = performance.now(), twice = lastCell >= 0 && now - lastTap < 400;
+      const twice = lastCell >= 0 && at - lastTap < NAV.TAP_MS;
       if (twice && typeof setView === 'function') {
         if (typeof probeAt !== 'undefined' && planet) probeAt = { i: lastCell % planet.W, j: (lastCell / planet.W) | 0 };
         lastTap = 0; lastCell = -1; setView('close');

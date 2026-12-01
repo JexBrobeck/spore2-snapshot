@@ -429,16 +429,57 @@ export function create(canvas, opts) {
 
   /* M5 R2 (B1): one place installs a field, whoever built it. `mode` is evidence, not decoration: 'sync' means this
    * thread blocked for `ms`, 'worker' means it did not. */
-  function installSurface(tex, summary, key, ms, mode) {
-    if (surfaceTex) surfaceTex.dispose();
-    surfaceTex = tex;
-    surfaceMat.map = tex;
-    surfaceMat.needsUpdate = true;
-    lastGeo = summary; // the field summary lives in create()'s scope, where the evidence reader can see it
+  /* ---- QA-008: textures belong to a world identity, not to the act of switching to it ----
+   * The switch path used to dispose the surface, cloud and ocean textures and immediately build replacements: three
+   * deletions and three allocations per identity, and the whole cost paid again on a warm return. Two bounded caches
+   * fix that without changing what is drawn — the surface keyed by the field identity (which already carries the data
+   * fingerprint, so a save loaded over a world cannot be served the old geography), and the weather keyed the same way.
+   * Sizes are small on purpose: three worlds of surface is about 3.5 MB of pixels, and eviction is explicit. */
+  const texCache = window.Vis3DCache ? Vis3DCache.createCache({ max: 3, dispose: f => { if (f && f.surface) f.surface.dispose(); } }) : null;
+  /* Which field we last drew for each world (five parts: seed, grid, view target, tier), so returning to a world can show
+   * its own last field at once instead of rebuilding to the same picture. Bounded, holds no textures, disposed with the
+   * cache. */
+  const fieldFor = new Map();
+  const worldOf = k => String(k).split(':').slice(0, 5).join(':');
+  const wxCache = window.Vis3DCache ? Vis3DCache.createCache({ max: 3, dispose: w => { if (!w) return; if (w.cloud) w.cloud.dispose(); if (w.ocean) w.ocean.dispose(); } }) : null;
+  function weatherFor(P, key) {
+    const hit = wxCache && wxCache.get(key);
+    if (hit) return hit;
+    const w = { cloud: cloudTexture(P), ocean: oceanRoughnessTexture(P) };
+    if (wxCache) wxCache.set(key, w);
+    return w;
+  }
+
+  /** Put a field (and, when the weather changed with it, its clouds and sea) on screen. Nothing is disposed here: the
+   * caches own the textures, and a texture this module is still drawing must never be disposed underneath the frame. */
+  function installField(field, weather, key, ms, mode) {
+    if (!texCache) { /* no cache: keep the old contract, dispose exactly what is being replaced */
+      const old = [surfaceTex, weather ? cloudTex : null, weather ? oceanTex : null];
+      surfaceTex = field.surface;
+      if (weather) { cloudTex = weather.cloud; oceanTex = weather.ocean; }
+      surfaceMat.map = surfaceTex;
+      if (weather) surfaceMat.roughnessMap = oceanTex;
+      for (const m of cloudMats) if (weather) { m.alphaMap = cloudTex; m.needsUpdate = true; }
+      surfaceMat.needsUpdate = true;
+      for (const t of old) if (t && t !== surfaceTex && t !== cloudTex && t !== oceanTex) t.dispose();
+    } else {
+      surfaceTex = field.surface;
+      surfaceMat.map = surfaceTex;
+      if (weather) {
+        cloudTex = weather.cloud; oceanTex = weather.ocean;
+        for (const m of cloudMats) { m.alphaMap = cloudTex; m.needsUpdate = true; }
+        surfaceMat.roughnessMap = oceanTex;
+      }
+      surfaceMat.needsUpdate = true;
+    }
+    lastGeo = field.summary; // the field summary lives in create()'s scope, where the evidence reader can see it
     lastTexKey = key;
+    fieldFor.set(worldOf(key), key);
+    if (fieldFor.size > 16) fieldFor.delete(fieldFor.keys().next().value);
     lastBuildAt = nowClock();
-    geoBuilt = { mode, ms, pixels: summary.width, builds: geoBuilt.builds + 1,
-      workerMs: mode === 'worker' ? ms : geoBuilt.workerMs };
+    geoBuilt = { mode, ms, pixels: field.summary.width, builds: geoBuilt.builds + 1,
+      workerMs: mode === 'worker' ? ms : geoBuilt.workerMs,
+      cache: texCache ? Object.assign(texCache.stats(), { weather: wxCache ? wxCache.stats() : null }) : null };
   }
 
   function textureFromPixels(px, w, h) {
@@ -455,24 +496,18 @@ export function create(canvas, opts) {
     return tex;
   }
 
-  /* Weather and the sea's roughness are small next to the field and belong to the same key: rebuilt with it, once.
-   * A worker reply upgrades only the field, because the weather has not changed under it. */
-  function rebuildWeather(P) {
-    if (cloudTex) cloudTex.dispose();
-    cloudTex = cloudTexture(P);
-    for (const m of cloudMats) { m.alphaMap = cloudTex; m.needsUpdate = true; }
-    if (oceanTex) oceanTex.dispose();
-    oceanTex = oceanRoughnessTexture(P);
-    surfaceMat.roughnessMap = oceanTex;
-    surfaceMat.needsUpdate = true;
-  }
-
   function refreshTextures(P, biomes, size, key) {
+    /* The cache key carries the resolution as well as the world: the fast first field and the full field are different
+     * pictures of the same identity, and a warm return must not be handed the fast one as though it were the full one. */
+    const ck = key + '|' + size;
+    const hit = texCache && texCache.get(ck); /* a warm return to a world: the same textures, no work */
+    if (hit) { installField(hit, weatherFor(P, key), key, 0, 'cache'); lastYear = P.year; return; }
     const t0 = nowClock();
     const built = GEO.buildPixels(P, biomes, size, Math.max(4, Math.round(size / 2)), { detail: true });
     const ms = +(nowClock() - t0).toFixed(1);
-    installSurface(textureFromPixels(built.pixels, built.width, built.height), built.summary, key, ms, 'sync');
-    rebuildWeather(P);
+    const field = { surface: textureFromPixels(built.pixels, built.width, built.height), summary: built.summary };
+    if (texCache) texCache.set(ck, field);
+    installField(field, weatherFor(P, key), key, ms, 'sync');
     lastYear = P.year;
   }
 
@@ -498,7 +533,22 @@ export function create(canvas, opts) {
     if (m.id !== geoSeq || m.key !== geoPending) return; // superseded by a later request
     geoPending = null;
     if (dead || !snapshot || !snapshot.planet) return;
-    installSurface(textureFromPixels(new Uint8ClampedArray(m.pixels), m.width, m.height), m.summary, m.key, m.ms, 'worker');
+    const fresh = textureFromPixels(new Uint8ClampedArray(m.pixels), m.width, m.height);
+    const ck = m.key + '|' + m.width; /* the same resolution-scoped key the first field was stored under */
+    /* Once the full field exists, the fast one that stood in for it has no further use: keep one entry per world, so a
+     * second world does not evict the first and a warm return is a hit rather than a rebuild. */
+    if (texCache) for (const k of texCache.keys()) if (k !== ck && k.indexOf(m.key + '|') === 0) texCache.delete(k);
+    const prev = texCache ? texCache.get(ck) : null;
+    if (prev) { /* upgrade the field in place; the weather has not changed under it */
+      const old = prev.surface;
+      prev.surface = fresh; prev.summary = m.summary;
+      installField(prev, null, m.key, m.ms, 'worker');
+      if (old && old !== fresh) old.dispose();
+    } else {
+      const field = { surface: fresh, summary: m.summary };
+      if (texCache) texCache.set(ck, field);
+      installField(field, null, m.key, m.ms, 'worker');
+    }
   }
 
   /**
@@ -580,31 +630,52 @@ export function create(canvas, opts) {
       snapshot = snap;
       if (!snap || !snap.planet) return;
       const P = snap.planet;
-      /* VISUAL-003 V-02: the texture belongs to a planet, not to a year. Two worlds of the same age and tier have different
-       * seeds, grids and years; the key names all of it, so switching planets can never keep the wrong geography. */
-      const texKey = PRES ? PRES.textureKey(P, snap.tier, snap.cur) : String(P.p && P.p.seed) + ':' + P.W + 'x' + P.H + ':' + P.year + ':' + snap.tier;
       const nowMs = (typeof performance !== 'undefined' ? performance.now() : 0);
       /* Which world this texture belongs to: a change here is never deferred, because showing another planet's geography
        * would be wrong, not merely late. A change of year — a new ice cover, a shifted biome — is a refresh, and a refresh
-       * waits at least 20 s of wall clock, so at x64 the clock cannot rebuild a 768x384 field every second. The drawn
-       * fields then lag a fast clock by at most that window, which is bounded and disclosed. */
-      /* M5 R2 (B1): the identity names the *data* too. A save loaded over this world, a world replaced, or an edited
-       * biome table can keep the seed and change every array the drawing reads. */
-      const idKey = [(P.p && P.p.seed), P.W, P.H, snap.cur, snap.tier, GEO.fingerprint(P)].join(':');
-      const stale = !surfaceTex || texKey !== lastTexKey || snap.tier !== lastTier;
+       * waits at least 20 s of wall clock, so at x64 the clock cannot rebuild a 768x384 field every second.
+       *
+       * VISUAL-003 V-02 named the planet by seed, grid and *year*. QA-008 found the cost of that: the drawn field is a pure
+       * function of the recorded arrays, so a year that changes nothing in them rebuilt and disposed an identical texture —
+       * once per year of clock, for ever, and again on every return to that world. The field's identity is now the data it
+       * was drawn from (M5 R2's fingerprint, which already catches a save loaded over a world or an edited biome table); the
+       * year is still part of the presentation key, and a world whose arrays really change still refreshes under the 20 s
+       * floor. Nothing that must not be stale is shared: two worlds differ in seed, grid, tier or fingerprint. */
+      const worldKey = [(P.p && P.p.seed), P.W, P.H, snap.cur, snap.tier].join(':');
+      const fieldKey = worldKey + ':' + GEO.fingerprint(P);
+      const stale = !surfaceTex || fieldKey !== lastTexKey || snap.tier !== lastTier;
       /* Two different jobs wear the word "stale". A different world cannot be shown late — the texture on screen would
        * be another planet's geography — so it is drawn here at once: at the fast size when a worker can refine it a
        * moment later, at full size when it cannot. A newer year of the same world can wait: the picture stays correct and
        * only ages, so it is built off the main thread and swapped in when it arrives. Either way the 20 s floor stands,
        * so a fast clock cannot turn refreshes into a steady stutter. */
-      if (stale && (!surfaceTex || idKey !== lastIdKey)) {
-        lastIdKey = idKey;
+      /* QA-008: "a different world" means a different world — seed, grid, view target, tier. It does not mean a different
+       * year. The immediate branch used to key on the data fingerprint too, so at x16 a world whose arrays move every year
+       * rebuilt and disposed a 768x384 field every few frames: 23 rebuilds in 4.4 s were measured on a warm return. A change
+       * of *data* on the same world is the refresh job, and it is what the 20 s floor is for. Showing another world late
+       * would be another planet's geography, which is never allowed; showing this world's own field twenty seconds older is
+       * bounded, disclosed, and correct. */
+      if (stale && (!surfaceTex || worldKey !== lastIdKey)) {
+        lastIdKey = worldKey;
         lastTier = snap.tier;
-        if (requestGeo(P, snap.biomes, fullGeo(snap.tier), texKey)) refreshTextures(P, snap.biomes, fastGeo(snap.tier), texKey);
-        else refreshTextures(P, snap.biomes, fullGeo(snap.tier), texKey);
+        /* QA-008: a reply still in flight for the world we just left must be abandoned here. Key matching alone is not
+         * enough when the new world is served from the cache, because then nothing replaces the pending request and a
+         * late reply for the old world would install another planet's geography. Bumping the sequence makes it stale. */
+        if (geoPending && geoPending !== fieldKey) { geoSeq++; geoPending = null; }
+        /* QA-008: a warm return to a world we still hold at full size needs nothing — no fast build, no worker request,
+         * no texture allocated or disposed. Only a world we do not have is built. */
+        const full = fullGeo(snap.tier);
+        /* The world's own last field, if we still hold it at full size: the same planet's geography, a few seconds old, which
+         * is not the thing that must never be shown (that is another world's). The 20 s floor refreshes it. */
+        const remembered = fieldFor.get(worldKey);
+        const pick = remembered && texCache && texCache.has(remembered + '|' + full) ? remembered
+          : texCache && texCache.has(fieldKey + '|' + full) ? fieldKey : null;
+        if (pick) refreshTextures(P, snap.biomes, full, pick);
+        else if (requestGeo(P, snap.biomes, full, fieldKey)) refreshTextures(P, snap.biomes, fastGeo(snap.tier), fieldKey);
+        else refreshTextures(P, snap.biomes, full, fieldKey);
       } else if (stale && nowMs - lastBuildAt > 20000) {
         lastTier = snap.tier;
-        if (!requestGeo(P, snap.biomes, fullGeo(snap.tier), texKey)) refreshTextures(P, snap.biomes, fullGeo(snap.tier), texKey);
+        if (!requestGeo(P, snap.biomes, fullGeo(snap.tier), fieldKey)) refreshTextures(P, snap.biomes, fullGeo(snap.tier), fieldKey);
       }
       const lk = (P.settlements ? P.settlements.length : 0) + ':' + P.W + 'x' + P.H + ':' + (P.year | 0) + ':' + (P.p && P.p.seed) + ':' + snap.cur;
       if (lk !== lightsKey) { lightsKey = lk; buildLights(P); }
@@ -887,9 +958,11 @@ export function create(canvas, opts) {
     dispose() {
       if (geoWorker) { try { geoWorker.terminate(); } catch (e) {} geoWorker = null; geoPending = null; }
       if (surface) { surface.dispose(); surface = null; }
-      if (surfaceTex) surfaceTex.dispose();
-      if (cloudTex) cloudTex.dispose();
-      if (oceanTex) oceanTex.dispose();
+      /* QA-008: the caches own the textures, so clearing them disposes every one exactly once — including any that a
+       * cache eviction would otherwise have orphaned. With no cache, the module still owns what it drew. */
+      if (texCache) texCache.clear(); else { if (surfaceTex) surfaceTex.dispose(); if (cloudTex) cloudTex.dispose(); if (oceanTex) oceanTex.dispose(); }
+      if (wxCache && !texCache) wxCache.clear();
+      surfaceTex = cloudTex = oceanTex = null;
       for (const m of cloudMats) m.dispose();
       disposeGroup(sysGroup);
       sphereGeo.dispose(); surfaceMat.dispose(); atmoMat.dispose();
@@ -899,7 +972,12 @@ export function create(canvas, opts) {
   };
   /* The module owns the context it created: loss must stop drawing and tell the loader, which restores the flat map. */
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; if (o.onLost) o.onLost(); });
-  canvas.addEventListener('webglcontextrestored', () => { if (o.onRestored) o.onRestored(); });
+  canvas.addEventListener('webglcontextrestored', () => {
+    /* QA-008: textures held across a context loss must be re-uploaded, not reused as if the GPU still had them. */
+    if (texCache) texCache.each(f => { if (f && f.surface) f.surface.needsUpdate = true; });
+    if (wxCache) wxCache.each(w => { if (w) for (const k of ['cloud', 'ocean']) if (w[k]) w[k].needsUpdate = true; });
+    if (o.onRestored) o.onRestored();
+  });
 
   api.cssW = canvas.clientWidth || 640; api.cssH = canvas.clientHeight || 360; api.dpr = o.dpr || 1;
   api.resize(api.cssW, api.cssH, api.dpr);

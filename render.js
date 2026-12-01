@@ -56,20 +56,29 @@
   }
   let sysMsg = ''; // stays on the card until another planet is selected
   function sysCard(infoOnly) {
-    const b = system.bodies[sel], P = ensurePlanet(b), s = P.stats, p = P.p, ord = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'][sel];
-    const o2 = p.o2, co2 = p.co2 / 1e4, ch4 = p.ch4 / 1e4, rest = Math.max(0, 100 - o2 - co2 - ch4);
+    const b = system.bodies[sel], P = b.planet || null, s = P ? P.stats : null, p = P ? P.p : null, ord = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'][sel];
+    /* QA-007: looking at a planet must not build it. This line used to read `P = ensurePlanet(b)`, which generated a
+     * whole world — about 1,461 ms on a cold planet — while the player was still tapping, and that is what broke the
+     * cold double tap. Building is now something only entering does (input.js enterPlanet); an unsurveyed world's card
+     * shows what the body itself records and says so. It also keeps a look from advancing a world by its first year. */
+    const built = !!P;
+    const o2 = p ? p.o2 : 0, co2 = p ? p.co2 / 1e4 : 0, ch4 = p ? p.ch4 / 1e4 : 0, rest = Math.max(0, 100 - o2 - co2 - ch4);
     const pct = v => v >= 10 ? v.toFixed(0) : v >= 0.1 ? v.toFixed(1) : v.toFixed(3);
     const row = (l, v) => `<div class="sc-r"><span>${l}</span><b>${v}</b></div>`, n2 = Math.max(0, rest);
-    const owned = b.claimed, plantsCover = Math.round((s.plantCover || 0) * 100), fungiCover = Math.round((s.fungiCover || 0) * 100);
-    /* laid out as Planetary Life's planet card: name, owned or not, an Unbalanced box, the planet's numbers, then life by kingdom */
+    const owned = b.claimed, plantsCover = s ? Math.round((s.plantCover || 0) * 100) : 0, fungiCover = s ? Math.round((s.fungiCover || 0) * 100) : 0;
+    /* laid out as Planetary Life's planet card: name, owned or not, an Unbalanced box, the planet's numbers, then life by kingdom.
+     * The rows that need a built world are absent — not zero — until the world exists, so the card never states a fact it has not got. */
     const info = `<div class="sc-name">${b.name} <small>${ord} planet${b.home ? ' · home world' : ''}</small></div>` +
-      `<div class="sc-own ${owned ? 'yes' : 'no'}">${owned ? 'Owned' : 'Not owned'}</div>` + (s.balanced ? '' : `<div class="sc-unbal">Unbalanced</div>`) +
-      row('Size', b.size < 0.8 ? 'Small' : b.size < 1.3 ? 'Medium' : 'Big') + row('Axial tilt', p.tilt.toFixed(1) + '°') + row('Temperature', n1(s.meanT) + ' °C') + row('Coverage of water', Math.round(s.ocean * 100) + '%') +
-      row('Nitrogen', pct(n2) + '%') + row('Oxygen', pct(o2) + '%') + row('Carbon dioxide', pct(co2) + '%') + row('Methane', pct(ch4) + '%') + row('Sunlight', Math.round(b.flux / 13.61) + '% of Earth') + row('Moons', b.moons.length) +
-      `<div class="sc-k cre">Creatures</div>` + row('Population', s.animalPop.toLocaleString()) + row('Current total species', s.nAnimals) +
-      `<div class="sc-k pla">Plants</div>` + row('Cover', plantsCover + '% of land') + row('Current total species', s.nSpecies) +
-      `<div class="sc-k fun">Fungi</div>` + row('Cover', fungiCover + '% of land') + row('Current total species', s.nFungi) +
-      (s.nCultures ? `<div class="sc-k">Peoples</div>` + row('With skills', s.nCultures) + row('Settlements', s.nSettlements) : '') +
+      `<div class="sc-own ${owned ? 'yes' : 'no'}">${owned ? 'Owned' : 'Not owned'}</div>` + (built && !s.balanced ? `<div class="sc-unbal">Unbalanced</div>` : '') +
+      row('Size', b.size < 0.8 ? 'Small' : b.size < 1.3 ? 'Medium' : 'Big') +
+      (built ? row('Axial tilt', p.tilt.toFixed(1) + '°') + row('Temperature', n1(s.meanT) + ' °C') + row('Coverage of water', Math.round(s.ocean * 100) + '%') : '') +
+      (built ? row('Nitrogen', pct(n2) + '%') + row('Oxygen', pct(o2) + '%') + row('Carbon dioxide', pct(co2) + '%') + row('Methane', pct(ch4) + '%') : '') +
+      row('Sunlight', Math.round(b.flux / 13.61) + '% of Earth') + row('Moons', b.moons.length) +
+      (built ? `<div class="sc-k cre">Creatures</div>` + row('Population', s.animalPop.toLocaleString()) + row('Current total species', s.nAnimals) : '') +
+      (built ? `<div class="sc-k pla">Plants</div>` + row('Cover', plantsCover + '% of land') + row('Current total species', s.nSpecies) : '') +
+      (built ? `<div class="sc-k fun">Fungi</div>` + row('Cover', fungiCover + '% of land') + row('Current total species', s.nFungi) : '') +
+      (built && s.nCultures ? `<div class="sc-k">Peoples</div>` + row('With skills', s.nCultures) + row('Settlements', s.nSettlements) : '') +
+      (built ? '' : `<div class="sc-msg">Its land and its life are made when you enter. Looking at it does not build it.</div>`) +
       /* VISUAL-003 V-07: the display's own speed, said plainly and kept apart from the simulation's clock. */
       (() => { const d = window.Presentation ? window.Presentation.disclosure() : null;
         return d ? `<div class="sc-disc">Orbits are shown at one year a minute; a ${d.turnSecondsAt24h}-second turn is a 24-hour day.<small>Presentation speed only — the world's clock and its steps are separate.</small></div>` : ''; })() +

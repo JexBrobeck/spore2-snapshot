@@ -75,6 +75,34 @@
   $('earth').addEventListener('click', () => busy('Resetting to Earth-like…', () => restart(Object.assign({}, DEFAULTS, { seed: planet.p.seed }))));
   $('barren').addEventListener('click', () => busy('Making a barren world…', () => { restart({ seed: (Math.random() * 1e6) | 0, ocean: 0, geo: 0 }); planet.wipePlants(); linYear = -1; readouts(); lineageList(); draw(); say('<b>A dry, lifeless world.</b> Bring water with the Comet tool, shape the land, then start life with First cells only or Design a plant.'); }));
   function switchTo(i) { cur = sel = i; planet = ensurePlanet(system.bodies[i]); window.__planet = planet; probeAt = null; held = false; buildSliders(); geoBtn(); linYear = -1; readouts(); lineageList(); designerParts(); legendCard(); draw(); $('probe').textContent = owned() ? 'Tap the map to read the climate at that spot.' : 'You are looking at an unclaimed planet. Claim it from the Solar system view to change it.'; }
+  /* ---- QA-007: entering a world, once, on purpose ----
+   * A planet is built by entering it and by nothing else. Before this, the planet card in the system view called
+   * ensurePlanet() just to list its numbers, which on a cold world meant ~1,461 ms of generation inside the two-tap
+   * window; the second tap was then measured against a clock that had already moved, so a double tap never entered.
+   *
+   * enterPlanet is the single door: it is idempotent for the same world, it shows the honest loading state while the
+   * world is made (the splash, painted before the work starts, so the page never looks frozen), and it refuses to land
+   * a build the player has since superseded. The world's own year is advanced once, by ensurePlanet, exactly as before,
+   * and no other world is touched. */
+  const enterGate = window.Nav3D ? Nav3D.createGate() : { begin: () => 1, cancel: () => 0, accepts: () => true, settle: () => {}, busy: () => false, current: () => -1, stats: () => ({}) };
+  function enterPlanet(i, opts) {
+    const b = system.bodies[i];
+    if (!b) return false;
+    const v = opts && opts.view ? opts.view : 'globe';
+    if (b.planet) { enterGate.cancel(); switchTo(i); setView(v); return true; } /* warm: nothing to build */
+    if (enterGate.busy(i)) return false; /* the same world is already being entered: one build, one switch */
+    const tok = enterGate.begin(i);
+    busy('Surveying ' + b.name + '…', () => {
+      if (!enterGate.accepts(tok)) return; /* superseded: the player chose another world, or cancelled */
+      switchTo(i); /* builds it once (ensurePlanet guards b.planet), then paints */
+      enterGate.settle(tok);
+      setView(v);
+    });
+    return true;
+  }
+  window.enterPlanet = enterPlanet;
+  window.__enterPlanet = enterPlanet; /* the 3D gesture layer calls this rather than switchTo */
+  window.__enterPlanetStats = () => enterGate.stats();
   /** The start screen (build 48): a fresh world from a random star or a custom system, in Normal or Unlimited mode. Sandbox only (Brendan, 26 Nov 2026). */
   window.__newGame = o => busy('Making your star system…', () => { const seed = o.seed || ((Math.random() * 1e5) | 0); system = o.custom ? makeCustom(o.custom, seed) : makeSystem(seed, !!o.plain);
     if (o.mode && (o.mode === 'unlimited') !== creativeMode) $('creative').click(); if (o.name) { try { localStorage.setItem('spore2.player', o.name); } catch (e) {} } switchTo(system.home); setView('surface'); });
@@ -82,9 +110,9 @@
   $('views').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) setView(b.dataset.v); });
   $('legend').addEventListener('click', ev => { const b = ev.target.closest('[data-sys]'); if (!b) return; const a = b.dataset.sys, n = system.bodies.length;
     if (a !== 'claim') sysMsg = '';
-    if (a === 'prev') sel = (sel + n - 1) % n; else if (a === 'next') sel = (sel + 1) % n;
-    else if (a === 'claim') { if (!spend(CLAIM_COST)) { sysMsg = `<b>Not enough energy.</b> Claiming costs ${CLAIM_COST.toLocaleString()}; you have ${Math.floor(energyBank).toLocaleString()}.`; legendCard(); return; } system.bodies[sel].claimed = true; ensurePlanet(system.bodies[sel]); bankText(); }
-    else if (a === 'go') { switchTo(sel); setView('surface'); return; }
+    if (a === 'prev') { enterGate.cancel(); sel = (sel + n - 1) % n; } else if (a === 'next') { enterGate.cancel(); sel = (sel + 1) % n; }
+    else if (a === 'claim') { enterGate.cancel(); if (!spend(CLAIM_COST)) { sysMsg = `<b>Not enough energy.</b> Claiming costs ${CLAIM_COST.toLocaleString()}; you have ${Math.floor(energyBank).toLocaleString()}.`; legendCard(); return; } system.bodies[sel].claimed = true; ensurePlanet(system.bodies[sel]); bankText(); }
+    else if (a === 'go') { enterPlanet(sel, { view: 'surface' }); return; }
     legendCard(); draw(); });
   // an unclaimed planet can be looked at but not changed
   document.addEventListener('click', ev => { if (!owned() && ev.target.closest('#tools, #geoRow, #seedall, #primordial, #wipe, #waterup, #waterdn, #dparts, #dtype, #dking, #dgo, #newp, #earth, #barren')) { ev.stopPropagation(); ev.preventDefault(); say('This planet is not yours yet. Open <b>Solar system</b>, select it and claim it first.'); } }, true);
