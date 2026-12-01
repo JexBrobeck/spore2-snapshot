@@ -355,8 +355,8 @@ themselves.
 ### 10.1 Branch and commits
 
 - `m6-spike-1`, cut from `0e58607` (M6 Spike 0 head, which descends from the published M5 head `13f407c`).
-- The commit that carries this document is recorded in the delivery message and in the register row; `main` is
-  untouched at `be6c610`.
+- Spike 1 delivered at **`e2b43aa502071f4bbcc522fe2d3cb2b21ed7c63d`**, pushed to `origin/m6-spike-1`.
+- `main` is untouched at `be6c610`; nothing is merged, and no pull request is opened.
 
 ### 10.2 Recommended candidate configurations (with justification)
 
