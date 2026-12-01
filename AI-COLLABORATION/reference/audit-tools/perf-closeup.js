@@ -164,8 +164,7 @@ module.exports = async (page, log) => {
     if (!ready) throw new Error('preconditions not met');
 
     const repo = A.repoState();
-    rec.guard('production-matches-frozen', repo.productionMatchesFrozen === true,
-      'the shipped files must equal the frozen M1 implementation (' + A.FROZEN_M1.slice(0, 8) + ') for a result to be M1 evidence');
+    A.productionGuard(rec, repo);
 
     const text = fs.readFileSync(path.join(A.REPO, 'tests', 'fixtures', FIXTURE), 'utf8');
     const loaded = await page.evaluate(P.loadFixture, { text, label: 'PERF-002 audit' });

@@ -27,7 +27,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const os = require('os');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 const SCHEMA = 'audit-tool/2';
 const VERSION = '2.0.0';
@@ -71,16 +71,65 @@ const FRAME_GATE_MS = V_BENCH.ms;
 /** This tool's own memory reporting band. Not acceptance; labelled as such everywhere it appears. */
 const REPORT_BAND_MIB = 2;
 
-function git(args) {
-  return execSync('git ' + args, { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-}
-function gitExit(args) {
+/**
+ * Git, always as an argument array.
+ *
+ * This used to build a shell string (`execSync('git ' + args)`). On Windows that is not merely a portability
+ * annoyance, it is a correctness bug: single quotes are not quoting there, and a pathspec like
+ * `':(exclude)AI-COLLABORATION'` arrives with literal quotes and unbalanced parentheses. Git then exits 128 —
+ * which the old code read as "the tree differs", so every run on Windows reported production drift that did not
+ * exist. Arguments are now passed as an array, so no shell parses them and a pathspec means what it says.
+ */
+function gitRun(args, opts) {
+  const list = Array.isArray(args) ? args : [String(args)];
   try {
-    execSync('git ' + args, { cwd: REPO, stdio: ['ignore', 'pipe', 'pipe'] });
-    return 0;
+    const stdout = execFileSync('git', list, {
+      cwd: (opts && opts.cwd) || REPO,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    return { ok: true, status: 0, stdout: String(stdout || ''), stderr: '', error: null, args: list };
   } catch (e) {
-    return typeof e.status === 'number' ? e.status : null;
+    return {
+      ok: false,
+      status: typeof e.status === 'number' ? e.status : null,
+      stdout: e.stdout ? String(e.stdout) : '',
+      stderr: e.stderr ? String(e.stderr) : '',
+      error: String((e && e.message) || e),
+      args: list,
+    };
   }
+}
+
+/** Convenience for a command that must succeed; returns { ok, stdout, ... } rather than throwing. */
+function gitText(args, opts) {
+  return gitRun(args, opts);
+}
+
+/**
+ * `git diff --quiet` exit codes: 0 = no difference, 1 = difference, anything else = git itself failed.
+ * The third case is the one that must never be read as drift.
+ */
+function classifyDiffExit(status) {
+  if (status === 0) return { state: 'identical', matches: true, error: null };
+  if (status === 1) return { state: 'differs', matches: false, error: null };
+  return {
+    state: 'unknown',
+    matches: null,
+    error: 'git exited ' + (status === null || status === undefined ? 'without a status' : status) +
+      ' instead of 0 (identical) or 1 (differs)',
+  };
+}
+
+/** Compare the shipped files with the frozen candidate. Answers identical / differs / unknown, never guessing. */
+function productionDiff() {
+  const r = gitRun(['diff', '--quiet', FROZEN_M1, '--', '.', ':(exclude)AI-COLLABORATION']);
+  const c = classifyDiffExit(r.status);
+  if (c.state === 'unknown') {
+    c.error = (r.stderr || r.error || c.error || '').trim().split('\n')[0] || c.error;
+  }
+  c.exitStatus = r.status;
+  return c;
 }
 
 /**
@@ -97,25 +146,35 @@ function repoState() {
     dirty: null, dirtyPaths: [], productionDirty: null, productionUntracked: [],
     frozenTarget: FROZEN_M1, frozenAncestor: null, productionMatchesFrozen: null, error: null,
   };
-  try {
-    out.head = git('rev-parse HEAD');
-    out.implementationHead = out.head;
-    out.branch = git('rev-parse --abbrev-ref HEAD');
-    try { out.toolingHead = git('log -1 --format=%H -- AI-COLLABORATION/reference/audit-tools'); } catch (e) { out.toolingHead = out.head; }
-    const dirty = git('status --porcelain --untracked-files=no');
-    out.dirty = dirty.length > 0;
-    if (dirty) out.dirtyPaths = dirty.split('\n').slice(0, 20);
-    const prod = git("status --porcelain --untracked-files=normal -- . ':(exclude)AI-COLLABORATION'");
-    out.productionDirty = prod.length > 0;
-    if (prod) out.productionUntracked = prod.split('\n').slice(0, 20);
-  } catch (e) {
-    out.error = String((e && e.message) || e).split('\n')[0];
+  const head = gitText(['rev-parse', 'HEAD']);
+  out.head = head.ok ? head.stdout.trim() : null;
+  out.implementationHead = out.head;
+  const branch = gitText(['rev-parse', '--abbrev-ref', 'HEAD']);
+  out.branch = branch.ok ? branch.stdout.trim() : null;
+  const tooling = gitText(['log', '-1', '--format=%H', '--', 'AI-COLLABORATION/reference/audit-tools']);
+  out.toolingHead = tooling.ok && tooling.stdout.trim() ? tooling.stdout.trim() : out.head;
+
+  const dirty = gitText(['status', '--porcelain', '--untracked-files=no']);
+  out.dirty = dirty.ok ? dirty.stdout.trim().length > 0 : null;
+  if (dirty.ok && dirty.stdout.trim()) out.dirtyPaths = dirty.stdout.trim().split('\n').slice(0, 20);
+
+  const prod = gitText(['status', '--porcelain', '--untracked-files=normal', '--', '.', ':(exclude)AI-COLLABORATION']);
+  out.productionDirty = prod.ok ? prod.stdout.trim().length > 0 : null;
+  if (prod.ok && prod.stdout.trim()) out.productionUntracked = prod.stdout.trim().split('\n').slice(0, 20);
+
+  if (!head.ok) out.error = (head.stderr || head.error || 'git rev-parse HEAD failed').trim().split('\n')[0];
+
+  /* 0 = ancestor, 1 = not an ancestor, anything else = git failed and the answer is unknown. */
+  const ancestor = gitRun(['merge-base', '--is-ancestor', FROZEN_M1, 'HEAD']);
+  out.frozenAncestor = ancestor.status === 0 ? true : (ancestor.status === 1 ? false : null);
+  if (ancestor.status !== 0 && ancestor.status !== 1) {
+    out.frozenAncestorError = (ancestor.stderr || ancestor.error || 'unknown git error').trim().split('\n')[0];
   }
-  try { execSync('git merge-base --is-ancestor ' + FROZEN_M1 + ' HEAD', { cwd: REPO, stdio: 'ignore' }); out.frozenAncestor = true; }
-  catch (e) { out.frozenAncestor = out.head ? false : null; }
+
   /* Tracked production files identical to the frozen candidate: the page a measurement loads is that build. */
-  const diff = gitExit('diff --quiet ' + FROZEN_M1 + ' -- . ' + "'" + ':(exclude)AI-COLLABORATION' + "'");
-  out.productionMatchesFrozen = diff === 0;
+  const diff = productionDiff();
+  out.productionDiff = { state: diff.state, error: diff.error, exitStatus: diff.exitStatus };
+  out.productionMatchesFrozen = diff.matches;
   /* The checkout cannot change under a single run, and every result in that run must name the same state. */
   repoCache = out;
   return out;
@@ -123,6 +182,26 @@ function repoState() {
 
 /** Only for tests that need to re-read the checkout after changing it. */
 function resetRepoState() { repoCache = null; }
+
+/**
+ * Record the production-identity guard, keeping three outcomes apart: identical, genuinely different, and
+ * "git could not tell us". The third is a harness problem and must never be reported as drift.
+ */
+function productionGuard(rec, repo) {
+  const r = repo || repoState();
+  if (r.productionMatchesFrozen === true) {
+    return rec.guard('production-matches-frozen', true, 'the shipped files equal the frozen implementation');
+  }
+  if (r.productionMatchesFrozen === false) {
+    return rec.guard('production-matches-frozen', false,
+      'the shipped files differ from the frozen implementation (' + String(FROZEN_M1).slice(0, 8) +
+      ') — a real difference, not a git failure');
+  }
+  return rec.guard('production-identity-check', false,
+    'git could not determine whether the shipped files match the frozen implementation (' +
+    ((r.productionDiff && r.productionDiff.error) || r.error || 'unknown git error') +
+    ') — identity is unknown, which is not evidence of drift');
+}
 
 function environment(extra) {
   const e = {
@@ -471,7 +550,8 @@ async function waitFor(fn, timeoutMs, stepMs) {
 module.exports = {
   SCHEMA, VERSION, FROZEN_M1, FRAME_GATE_MS, V_BENCH, REPORT_BAND_MIB, M1,
   REPO, RESULTS, PRODUCTION_PATHSPEC,
-  repoState, resetRepoState, environment, profileOf, summarize, reporting, percentile, round, MiB,
+  gitRun, gitText, classifyDiffExit, productionDiff, productionGuard, resetRepoState,
+  repoState, environment, profileOf, summarize, reporting, percentile, round, MiB,
   makeRecorder, validityOf, criterion, acceptance, watchPage, classify, uniquePath, writeJson,
   splitFrames, finish, waitFor,
 };

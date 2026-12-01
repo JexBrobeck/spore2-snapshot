@@ -137,7 +137,27 @@ async function runTool(mod, handlers) {
   };
 }
 
-const readResult = f => JSON.parse(fs.readFileSync(path.join(A.RESULTS, f), 'utf8'));
+/**
+ * Read a result file, or report its absence as a failed assertion.
+ *
+ * This used to be a bare JSON.parse(readFileSync(...)): one tool that failed to write took the whole suite down
+ * with ENOENT instead of naming the tool that failed. Every section that reads a result is now guarded, so a
+ * missing file produces explicit FAIL lines and the remaining tools still run.
+ */
+function readResult(f) {
+  if (!f || f === 'missing') {
+    fail++;
+    console.log('FAIL result file — the tool wrote no result file at all');
+    return null;
+  }
+  try {
+    return JSON.parse(fs.readFileSync(path.join(A.RESULTS, f), 'utf8'));
+  } catch (e) {
+    fail++;
+    console.log('FAIL result file ' + f + ' — ' + String((e && e.message) || e));
+    return null;
+  }
+}
 const cleanup = files => { for (const f of files) { try { fs.unlinkSync(path.join(A.RESULTS, f)); } catch (e) { } } };
 
 const desktopState = {
@@ -231,7 +251,8 @@ const perfHandlers = o => {
   const happy = await runTool(PERF, perfHandlers({}));
   check('perf-closeup: a clean desktop run is a pass', happy.out.passed === 1 && happy.out.failed === 0, JSON.stringify(happy.out));
   check('perf-closeup: one result file per run', happy.results.length === 1, happy.created.join(','));
-  const r1 = readResult(happy.results[0] || 'missing');
+  const r1 = readResult(happy.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (r1) {
   check('perf-closeup: schema 2 and tool identity', r1.schema === 'audit-tool/2' && r1.tool === 'perf-closeup');
   check('perf-closeup: both modes measured with raw intervals',
     !!(r1.measurements.modes['3d'] && r1.measurements.modes['2d']) &&
@@ -256,14 +277,18 @@ const perfHandlers = o => {
     JSON.stringify({ impl: r1.repo.implementationHead, tool: r1.repo.toolingHead, frozen: r1.repo.productionMatchesFrozen }));
   check('perf-closeup: a passing run is exit 0', happy.out.passed === 1);
   cleanup(happy.created);
+  }
 
   const slow = await runTool(PERF, perfHandlers({ slow: true }));
-  const r2 = readResult(slow.results[0] || 'missing');
+  const r2 = readResult(slow.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (r2) {
   check('perf-closeup: slow frames fail the M1 criterion, not the tool', r2.verdict === 'fail' && slow.out.passed === 1 && slow.out.failed === 0, r2.classification.reason);
   cleanup(slow.created);
+  }
 
   const empty = await runTool(PERF, perfHandlers({ sampler: { ok: true, frames: [], intervals: [], frameCount: 0, spanMs: 0, initialRafOffsetMs: 0 } }));
-  const r3 = readResult(empty.results[0] || 'missing');
+  const r3 = readResult(empty.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (r3) {
   check('perf-closeup: an empty frame sample is invalid, never a pass', r3.verdict === 'invalid' && empty.out.failed === 1, r3.classification.reason);
   check('perf-closeup: a failed sample records the advanced patch and restores the initial state',
     Array.isArray(r3.measurements.recovery) && r3.measurements.recovery.length >= 1 &&
@@ -271,24 +296,31 @@ const perfHandlers = o => {
     /no retry/.test(r3.measurements.recovery[0].note),
     JSON.stringify(r3.measurements.recovery && r3.measurements.recovery[0]));
   cleanup(empty.created);
+  }
 
   const noPop = await runTool(PERF, perfHandlers({ stateNow: Object.assign({}, perfHandlers({}).stateNow, { population: null }) }));
-  const r4 = readResult(noPop.results[0] || 'missing');
+  const r4 = readResult(noPop.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (r4) {
   check('perf-closeup: a null population is invalid, never a pass', r4.verdict === 'invalid' && noPop.out.failed === 1, r4.classification.reason);
   cleanup(noPop.created);
+  }
 
   const phone = await runTool(PERF, perfHandlers({ state: phoneState }));
-  const r5 = readResult(phone.results[0] || 'missing');
+  const r5 = readResult(phone.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (r5) {
   check('perf-closeup: a phone profile cannot evaluate the desktop criterion',
     r5.acceptance.status === 'not-evaluated' && r5.verdict === 'not-evaluated' && phone.out.failed === 1,
     r5.verdict + ' | ' + r5.acceptance.status + ' | exit failed=' + phone.out.failed + ' | ' + r5.acceptance.reason);
   cleanup(phone.created);
+  }
 
   const noProfile = await runTool(PERF, perfHandlers({ profile: null }));
-  const r6 = readResult(noProfile.results[0] || 'missing');
+  const r6 = readResult(noProfile.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (r6) {
   check('perf-closeup: a profile without samples is invalid, not a pass',
     r6.verdict === 'invalid' && noProfile.out.failed === 1, r6.classification.reason);
   cleanup(noProfile.created);
+  }
 
   /* ------------------------------------------------------------- tool 2: memory-cycles */
 
@@ -322,7 +354,8 @@ const perfHandlers = o => {
 
   const flat = await runTool(MEM, memHandlers({}));
   check('memory-cycles: a flat heap with stable geometry passes', flat.out.passed === 1 && flat.out.failed === 0, JSON.stringify(flat.out));
-  const m1 = readResult(flat.results[0] || 'missing');
+  const m1 = readResult(flat.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (m1) {
   check('memory-cycles: twenty recorded cycles plus two warm-ups', m1.measurements.rows.length === 20 && m1.measurements.warmup.length === 2);
   check('memory-cycles: the baseline is post-warm-up and exited',
     !!(m1.measurements.baseline && m1.measurements.baseline.retained.ok) && /exited/.test(m1.measurements.baseline.label));
@@ -336,24 +369,31 @@ const perfHandlers = o => {
     m1.acceptance.criteria.map(c => c.id + ':' + c.status).join(','));
   check('memory-cycles: a passing run is a verdict, exit 0', m1.verdict === 'pass' && flat.out.passed === 1);
   cleanup(flat.created);
+  }
 
   const leaky = await runTool(MEM, memHandlers({ heapStep: 400000 }));
-  const m2 = readResult(leaky.results[0] || 'missing');
+  const m2 = readResult(leaky.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (m2) {
   check('memory-cycles: growth over 10 MB fails M1', m2.verdict === 'fail' && leaky.out.passed === 1, m2.classification.reason);
   check('memory-cycles: growth is reported against the baseline',
     m2.measurements.analysis.exitHeap.growthMiB > 10, 'growth=' + m2.measurements.analysis.exitHeap.growthMiB + ' MiB');
   cleanup(leaky.created);
+  }
 
   const drift = await runTool(MEM, memHandlers({ geoStep: 2 }));
-  const m3 = readResult(drift.results[0] || 'missing');
+  const m3 = readResult(drift.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (m3) {
   check('memory-cycles: geometry drift beyond ±5 fails', m3.verdict === 'fail' && /M1-GEOMETRY-RETURN/.test(m3.classification.reason), m3.classification.reason);
   cleanup(drift.created);
+  }
 
   const noRenderer = await runTool(MEM, memHandlers({ rendererFails: true }));
-  const m4 = readResult(noRenderer.results[0] || 'missing');
+  const m4 = readResult(noRenderer.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (m4) {
   check('memory-cycles: an unreadable renderer counter is invalid, never a pass',
     m4.verdict === 'invalid' && noRenderer.out.failed === 1, m4.classification.reason);
   cleanup(noRenderer.created);
+  }
 
   /* -------------------------------------------------------------- tool 3: transitions */
 
@@ -412,7 +452,8 @@ const perfHandlers = o => {
 
   const clean = await runTool(TR, trHandlers({}));
   check('transitions: a clean run is a pass', clean.out.passed === 1 && clean.out.failed === 0, JSON.stringify(clean.out));
-  const t1 = readResult(clean.results[0] || 'missing');
+  const t1 = readResult(clean.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (t1) {
   check('transitions: the three periods are separated',
     !!(t1.measurements.transitions.descent3d.windows.pre && t1.measurements.transitions.descent3d.windows.transition &&
       t1.measurements.transitions.descent3d.windows.standing));
@@ -431,23 +472,30 @@ const perfHandlers = o => {
   check('transitions: the only criterion is the descent\'s 100 ms',
     t1.acceptance.criteria.length === 1 && t1.acceptance.criteria[0].id === 'M1-DESCENT-MAX' && t1.acceptance.criteria[0].threshold === 100);
   cleanup(clean.created);
+  }
 
   const slowDesc = await runTool(TR, trHandlers({ slowFrameAt: 30 }));
-  const t2 = readResult(slowDesc.results[0] || 'missing');
+  const t2 = readResult(slowDesc.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (t2) {
   check('transitions: a 130 ms frame inside the descent fails M1', t2.verdict === 'fail' && slowDesc.out.passed === 1, t2.classification.reason);
   cleanup(slowDesc.created);
+  }
 
   const noClimbView = await runTool(TR, trHandlers({ climbObservable: false }));
-  const t3 = readResult(noClimbView.results[0] || 'missing');
+  const t3 = readResult(noClimbView.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (t3) {
   check('transitions: an unobservable climb is reported, not invented',
     t3.measurements.transitions.climb3d.completion.observed === false &&
     /could not be observed/.test(t3.measurements.transitions.climb3d.completion.note));
   cleanup(noClimbView.created);
+  }
 
   const trHarness = await runTool(TR, Object.assign(trHandlers({}), { probeState: Object.assign({}, desktopState, { hasClimbOut: false }) }));
-  const t4 = readResult(trHarness.results[0] || 'missing');
+  const t4 = readResult(trHarness.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (t4) {
   check('transitions: a missing climbOut is a harness error', t4.verdict === 'harness-error' && trHarness.out.failed === 1, t4.classification.reason);
   cleanup(trHarness.created);
+  }
 
   /* A page error during the run outranks everything and fails the run. */
   let livePage = null;
@@ -462,9 +510,11 @@ const perfHandlers = o => {
   const browserOut = await TR(livePage, () => { });
   const browserCreated = [...resultsBefore()].filter(f => !beforeBrowser.has(f));
   check('transitions: a page error fails the run', browserOut.failed === 1, JSON.stringify(browserOut));
-  const t5 = readResult(browserCreated[0] || 'missing');
+  const t5 = readResult(browserCreated[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (t5) {
   check('transitions: the browser verdict is distinguishable from a slow frame', t5.verdict === 'browser-error', t5.classification.reason);
   cleanup(browserCreated);
+  }
 
   /* -------------------------------------------------------------- tool 4: preflight */
 
@@ -484,19 +534,23 @@ const perfHandlers = o => {
   }, extra || {});
 
   const pf = await runTool(PF, pfHandlers());
-  const p1 = readResult(pf.results[0] || 'missing');
+  const p1 = readResult(pf.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (p1) {
   check('preflight: a healthy page passes', pf.out.passed === 1 && pf.out.failed === 0, JSON.stringify(pf.out));
   check('preflight: it evaluates no criterion and still succeeds', p1.acceptance.status === 'not-evaluated' && p1.verdict === 'not-evaluated');
   check('preflight: it reports the population PERF-001 needs',
     p1.measurements.population && p1.measurements.population.agents === 14 && p1.measurements.population.hidden === 38,
     JSON.stringify(p1.measurements.population));
   cleanup(pf.created);
+  }
 
   const pfBad = await runTool(PF, pfHandlers({ probeState: Object.assign({}, desktopState, { webgl: false }) }));
-  const p2 = readResult(pfBad.results[0] || 'missing');
+  const p2 = readResult(pfBad.results[0] || 'missing');  /* guarded: a missing result is a failed assertion, not a crash */
+  if (p2) {
   check('preflight: a missing WebGL names the failing step', p2.verdict === 'harness-error' &&
     p2.measurements.steps.some(s => s.step === 'webgl' && !s.ok), p2.classification.reason);
   cleanup(pfBad.created);
+  }
 
   /* ------------------------------------------------- TOOL-06: a result that cannot be written */
 
@@ -515,6 +569,54 @@ const perfHandlers = o => {
   try { fs.unlinkSync(blocker); } catch (e) { }
   check('finish: an unwritable result file produces no pass', unwritable.passed === 0 && unwritable.failed === 1, JSON.stringify(unwritable.result.write));
   check('finish: the write failure is named in the verdict', unwritable.result.verdict === 'invalid' && /result-file-written/.test(unwritable.result.classification.reason), unwritable.result.classification.reason);
+
+  /* ---------------------------------------- git execution and identity (PERF-002-WIN) */
+
+  check('git: revisions resolve through an argument array', A.gitRun(['rev-parse', '--verify', A.FROZEN_M1]).status === 0);
+  const pathspec = A.gitRun(['diff', '--quiet', A.FROZEN_M1, '--', '.', ':(exclude)AI-COLLABORATION']);
+  check('git: the pathspec reaches git intact, with no shell quoting', pathspec.status === 0 || pathspec.status === 1,
+    'status=' + pathspec.status + ' ' + String(pathspec.stderr || '').slice(0, 240));
+  check('git: an intact pathspec produces no usage or pathspec error',
+    !/bad pathspec|unknown revision|not a git repository|Usage:/i.test(String(pathspec.stderr || '')));
+  check('git: a nonexistent revision fails as an error, not as a difference',
+    A.gitRun(['rev-parse', '--verify', 'no-such-revision-0000']).status !== 0);
+  check('git: a failed command carries a status and a message for the report',
+    (() => { const r = A.gitRun(['rev-parse', '--verify', 'no-such-revision-0000']); return r.ok === false && r.status !== 0 && typeof r.error === 'string'; })());
+
+  check('diff exit: 0 is identical', A.classifyDiffExit(0).state === 'identical' && A.classifyDiffExit(0).matches === true);
+  check('diff exit: 1 is a real difference', A.classifyDiffExit(1).state === 'differs' && A.classifyDiffExit(1).matches === false);
+  check('diff exit: 128 is unknown, never drift', A.classifyDiffExit(128).state === 'unknown' && A.classifyDiffExit(128).matches === null);
+  check('diff exit: a missing status is unknown, never drift',
+    A.classifyDiffExit(null).matches === null && A.classifyDiffExit(undefined).matches === null);
+
+  const rIdentical = A.makeRecorder(); A.productionGuard(rIdentical, { productionMatchesFrozen: true });
+  check('guard: identical production is recorded as a pass',
+    rIdentical.guards.length === 1 && rIdentical.guards[0].id === 'production-matches-frozen' && rIdentical.guards[0].ok === true);
+  const rDiffers = A.makeRecorder(); A.productionGuard(rDiffers, { productionMatchesFrozen: false, frozenTarget: A.FROZEN_M1 });
+  check('guard: a real difference is recorded as drift',
+    rDiffers.guards[0].id === 'production-matches-frozen' && rDiffers.guards[0].ok === false &&
+    /real difference/.test(rDiffers.guards[0].detail), rDiffers.guards[0].detail);
+  const rUnknown = A.makeRecorder();
+  A.productionGuard(rUnknown, { productionMatchesFrozen: null, productionDiff: { state: 'unknown', error: 'fatal: not a git repository' } });
+  check('guard: a git failure is its own guard, never mistaken for drift',
+    rUnknown.guards[0].id === 'production-identity-check' && rUnknown.guards[0].ok === false &&
+    !/real difference/.test(rUnknown.guards[0].detail) && /not a git repository/.test(rUnknown.guards[0].detail),
+    rUnknown.guards[0].detail);
+  check('repoState: the identity comparison is answered, not left as a bare false',
+    ['identical', 'differs'].indexOf(A.repoState().productionDiff.state) >= 0, JSON.stringify(A.repoState().productionDiff));
+
+  /* Probe the loud path with the console captured, then restore the counter: the probe is deliberate and must not
+     leave a failure behind in an otherwise green run. */
+  const realLog = console.log;
+  let logged = '';
+  console.log = m => { logged = String(m); };
+  const failBefore = fail;
+  const missingResult = readResult('no-such-result.json');
+  console.log = realLog;
+  const counted = fail === failBefore + 1 && /FAIL result file/.test(logged);
+  fail = failBefore;
+  check('readResult: a missing result is an explicit failed assertion, not a crash',
+    missingResult === null && counted, 'counted=' + counted + ' logged=' + JSON.stringify(logged).slice(0, 80));
 
   /* ---------------------------------------------------------------- summary */
 
