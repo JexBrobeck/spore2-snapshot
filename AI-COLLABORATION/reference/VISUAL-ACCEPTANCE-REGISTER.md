@@ -72,9 +72,11 @@ Method: `window.__vis3d.bench`, the intervals of the presented canvas. Environme
 | M5 system, 1400 × 900 | 33.4 ms | 50.1 ms |
 | M5 surface, 1400 × 900 | 183.3 ms | 183.4 ms |
 
-What this establishes: **no measurable pacing regression from M5.1** in the environment where both were measured, and a real, quantified gap between the globe's frame cost and the solar system's that draw calls, triangles and buffer resolution do not explain.
+What this establishes: **no measurable difference in the median frame interval between the M4 and M5 globe** in the session where both were measured (183.4 ms against 183.3 ms; 16 and 11 frames).
 
-What it does **not** establish: a player-machine frame rate. The cloud browser's presentation path is not a desktop session, and GPU timer queries are unavailable in this harness. The globe's per-frame cost is recorded as an open performance question (P1) with the measurements that frame it.
+What it does **not** establish: equivalence of any kind. The samples are tens of frames, the tab's own frame ceiling varied threefold between sessions on the same host (16.7 ms in one, 50.1 ms in another), and a headless cloud browser is not a player's machine. "No measurable regression" is the honest form of the claim; "performance equivalent" is not, and no such claim is made here.
+
+**Update, M5 R2:** the unexplained gap has since been attributed by ablation, not left as a question. On one host, with the scene held constant, the globe's frame is about half two transparent shells (clouds ~109 ms, atmosphere ~33 ms), about a quarter the textured planet (~58 ms), and the rest the tab's own ceiling. Draw calls, triangles, compositing and JavaScript were each ruled out by measurement. See `PERF-004-FRAME-PACING.md`; the item stays open until it is measured on real hardware.
 
 ## 6. Verification not executed (reported as unexecuted)
 

@@ -143,7 +143,7 @@ All inside the unchanged ceilings (high 48 calls / 135,000 triangles; low 40 / 8
 
 Two honest readings and one open question:
 
-1. **M5.1 introduced no measurable pacing regression**: 183.4 ms before, 183.3 ms after, same machine, same fixture, same viewport.
+1. **No measurable pacing regression from M5.1**: 183.4 ms before, 183.3 ms after, same machine, same fixture, same viewport — 16 and 11 frames. Small samples, so this says the medians did not move, not that the two builds are equivalent; PERF-004 (`PERF-004-FRAME-PACING.md`, M5 R2) later attributed the absolute cost rather than leaving it a mystery.
 2. **The absolute figure is not a player's.** This is a headless cloud browser presenting through its own path (`ANGLE Metal`, Apple M5 Pro, `maxAnisotropy` 16). It is reported as measured, and it is not a statement about a desktop session.
 3. **Open question, not attributed.** The globe holds a ~167–217 ms cost per presented frame while the solar system holds 33 ms — six draw calls and 34k triangles against 29 and 19k. Resolution does not explain it either: `fitCanvas` caps the buffer at 900k pixels, so both viewport sizes render the same pixel count. GPU timer queries are not available through this harness, so this is recorded as an open performance question (P1) with the measurement that frames it, not as a resolution.
 
