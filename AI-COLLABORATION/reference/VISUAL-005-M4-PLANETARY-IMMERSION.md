@@ -134,8 +134,8 @@ Regression tests rerun on this branch, all green: `t_m4_immersion` 14/0, `t_pres
 
 - **Page-level browser suites** (`tests/run.js` page lane) — unexecuted on this host: Chromium cannot start here. The
   cloud-browser checks above are manual driving, not those suites.
-- **Full model suite on this branch** — the model lane was run on the M3 R2 revision; the M4 branch's own full run is
-  reported with the delivery, or listed here as not run if it did not finish.
+- **Full model suite on this branch** — run on this branch: `ALL GREEN: 45 of 45 tests, 777 checks passed, 0 failed`.
+  That is the model lane (simulation, saves, presentation, and the M3/M4 visual-node checks), not the page lane below.
 - **Physical device verification** — unexecuted. No phone, no tablet, no discrete GPU.
 - **Performance on target hardware** — unexecuted. No frame-rate claim is made.
 
