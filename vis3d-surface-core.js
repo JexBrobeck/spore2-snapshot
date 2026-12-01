@@ -53,6 +53,11 @@
       seaLight: id === 0 ? [36, 94, 140] : [72, 148, 176],
       skyTop: rgb(skyTop), skyLow: rgb(skyLow),
       fog: rgb(mix(skyLow, g, 0.28)),
+      /* VISUAL-004 M3: atmospheric depth is a property of the place, not one constant for every world. Cold and wet ground
+       * holds haze; hot desert air does not. The renderer reads this instead of a fixed fog density. */
+      fogDensity: water ? 0.009 : cold ? 0.0125 : id === 10 || id === 11 ? 0.0065 : id === 12 || id === 13 ? 0.011 : 0.0095,
+      /* Ground that holds water reads darker and greener; dry ground keeps its own colour. */
+      moisture: clamp(water ? 1 : id === 10 || id === 11 || id === 14 ? 0.12 : id === 12 || id === 13 ? 0.9 : 0.45, 0, 1),
       foliage: rgb(c), trunk: [96, 72, 50], cap: rgb(mix(c, [190, 140, 120], 0.35)),
       density: water ? 0 : clamp(0.45 + (id >= 8 && id !== 10 && id !== 14 && id !== 15 ? 0.45 : 0.1), 0, 1),
       snow: cold ? 0.55 : 0
@@ -231,12 +236,36 @@
     } else {
       const trunkH = type === 'herb' ? size * 0.55 : type === 'shrub' ? size * 0.5 : size * 0.78;
       const trunkR = type === 'tree' ? size * 0.075 : size * 0.06;
-      parts.push(part('cyl', [0, trunkH / 2, 0], [trunkR, trunkH, trunkR], [96, 72, 50]));
+      /* VISUAL-004 M3: a species-specific lean and taper, so a stand of one species is not a rank of identical posts.
+       * Deterministic from the lineage id: the same plant looks the same on every visit. */
+      const lean = ((sp.id | 0) % 3 - 1) * 0.07, taper = 0.82 + 0.06 * ((sp.id | 0) % 4);
+      parts.push(part('cyl', [lean * trunkH * 0.25, trunkH / 2, 0], [trunkR * taper, trunkH, trunkR * taper], [96, 72, 50], [0, 0, -lean]));
+      const limbs = [];
       if (type !== 'herb') {
         const nb = type === 'tree' ? Math.max(2, branches) : Math.max(1, Math.min(2, branches));
         for (let i = 0; i < nb; i++) {
           const a = i / nb * Math.PI * 2 + 0.4, len = size * (0.22 + 0.05 * i), yy = trunkH * (0.62 + 0.1 * (i % 3));
-          parts.push(part('cyl', [Math.cos(a) * len * 0.45, yy + len * 0.35, Math.sin(a) * len * 0.45], [trunkR * 0.55, len, trunkR * 0.55], [88, 66, 48], [0.7, -a, 0]));
+          const bx = Math.cos(a) * len * 0.45, bz = Math.sin(a) * len * 0.45;
+          parts.push(part('cyl', [bx, yy + len * 0.35, bz], [trunkR * 0.55, len, trunkR * 0.55], [88, 66, 48], [0.7, -a, 0]));
+          limbs.push({ a, len, yy, bx, bz });
+        }
+        /* A branching crown: each primary limb carries secondaries when the lineage records more than one branch. Until
+         * now every tree was a trunk with spokes; this is what makes a canopy read as a canopy. */
+        if (type === 'tree' && branches >= 2) {
+          for (const b of limbs) {
+            const len2 = b.len * (0.55 + 0.06 * ((sp.id | 0) % 3));
+            for (const side of [-1, 1]) {
+              const a2 = b.a + side * 0.42;
+              parts.push(part('cyl', [b.bx + Math.cos(a2) * len2 * 0.4, b.yy + b.len * 0.62 + len2 * 0.3, b.bz + Math.sin(a2) * len2 * 0.4],
+                [trunkR * 0.34, len2, trunkR * 0.34], [82, 62, 45], [0.8, -a2, 0]));
+            }
+          }
+        }
+      }
+      if (type === 'shrub') { // low growth around the stem, so a shrub has a skirt rather than a single leaf
+        for (let i = 0; i < 2; i++) {
+          const a = i * 2.4 + (sp.id | 0) % 5;
+          parts.push(part('blade', [Math.cos(a) * size * 0.16, size * 0.12, Math.sin(a) * size * 0.16], [size * 0.07, size * 0.24, size * 0.07], leafCol, [0.25, a, 0]));
         }
       }
       const clusters = leaves === 0 ? 0 : type === 'herb' ? 1 : type === 'tree' ? 2 + Math.min(3, branches) : 2;
@@ -245,6 +274,13 @@
         const yy = type === 'herb' ? trunkH * 0.9 : trunkH * (0.78 + 0.07 * (i % 3));
         const sc = size * (0.2 + 0.03 * (i % 2));
         parts.push(part(leafShape(sp.leafType), [Math.cos(a) * rr, yy + sc * 0.35, Math.sin(a) * rr], [sc, sc * 0.72, sc], leafCol, [0, a, 0]));
+      }
+      /* A second, smaller canopy layer over the first when the lineage records dense foliage. */
+      if (type === 'tree' && leaves >= 2) {
+        for (let i = 0; i < 2; i++) {
+          const a = i * 3.1 + 0.9, sc = size * 0.15;
+          parts.push(part(leafShape(sp.leafType), [Math.cos(a) * size * 0.1, trunkH + size * (0.12 + 0.05 * i), Math.sin(a) * size * 0.1], [sc, sc * 0.7, sc], leafCol, [0, a, 0]));
+        }
       }
       if (repro >= 2 && type !== 'herb') parts.push(part('berry', [0, trunkH + size * 0.16, 0], [size * 0.1, size * 0.08, size * 0.1], [232, 180, 190]));
       if (repro >= 3) for (let i = 0; i < 3; i++) parts.push(part('berry', [Math.cos(i * 2.1) * size * 0.22, trunkH * 0.72, Math.sin(i * 2.1) * size * 0.22], [size * 0.06, size * 0.06, size * 0.06], [210, 96, 70]));
@@ -268,9 +304,22 @@
           for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; parts.push(part('box', [Math.cos(a) * r * 0.55, cy - 0.085, Math.sin(a) * r * 0.55], [r * 0.3, 0.018, 0.025], [198, 178, 150], [0, -a, 0])); }
         }
       } else if (type === 'bracket') {
-        parts.push(part('cap', [0.28, h, 0], [0.4, 0.1, 0.34], col));
+        /* VISUAL-004 M3: a bracket fungus grows as a stack of shelves up the stem, not one disc. Deterministic in the
+         * recorded digest trait, so a colony looks the same every visit. */
+        const shelves = 2 + Math.min(3, sp.L ? sp.L.digest | 0 : 0);
+        for (let i = 0; i < shelves; i++) {
+          const y = h * (0.35 + 0.22 * i), side = i % 2 ? -1 : 1, r = 0.4 - 0.05 * i;
+          parts.push(part('cap', [side * 0.22, y, 0], [r, 0.09, r * 0.85], rgb(mix(col, [255, 250, 240], 0.12 * i)), [0, side * 0.5, side * 0.1]));
+        }
       } else if (type === 'club') {
         parts.push(part('sphere', [0, h + 0.06, 0], [0.16, 0.2, 0.16], col));
+      }
+    } else {
+      /* A mat is a colony: a low disc with a few small caps on it, so it reads as a fungus and not as a stain. */
+      const n = 3 + ((sp.id | 0) % 3);
+      for (let i = 0; i < n; i++) {
+        const a = i / n * Math.PI * 2 + 0.6, r = 0.09 + 0.03 * (i % 2);
+        parts.push(part('cap', [Math.cos(a) * 0.22, 0.06, Math.sin(a) * 0.22], [r, 0.05, r], rgb(mix(col, [240, 232, 214], 0.25))));
       }
     }
     return { kingdom: 'fungus', type, parts, color: col, name: sp.name || 'fungus', id: sp.id };
@@ -286,14 +335,25 @@
     const parts = [];
     parts.push(part('body', [0, bodyY, 0], [len, bh, bh * 0.82], col));
     parts.push(part('belly', [0, bodyY - bh * 0.28, 0], [len * 0.72, bh * 0.34, bh * 0.62], belly));
-    const hx = len * 0.66, hy = bodyY + bh * (0.28 + (L.reach === 2 ? 0.18 : 0));
-    parts.push(part('head', [hx, hy, 0], [0.19 + 0.03 * size, 0.18 + 0.03 * size, 0.18 + 0.03 * size], col));
+    /* VISUAL-004 M3: proportions that follow the recorded traits, so a body plan is recognisable at a glance rather than
+     * by colour. A browsing herbivore carries its head forward on a neck; a large one carries horns; a predator with a
+     * beak carries a crest; a heavy body stands lower on thicker legs. All of it is deterministic in the record. */
+    const grazer = sp.diet === 'herb' && limbs === 2, heavy = size >= 2;
+    const neck = grazer ? bh * (0.5 + 0.18 * Math.min(2, size)) : 0;
+    const hx = len * (0.66 + (grazer ? 0.06 : 0)), hy = bodyY + bh * (0.28 + (L.reach === 2 ? 0.18 : 0)) + neck * 0.55;
+    /* The neck is carried by where the head sits and how it is proportioned, not by a fifth leg-shaped part: the body plan
+     * keeps exactly four legs, and t_rendered_frame checks that. */
+    const headScale = 0.19 + 0.03 * size + (sp.diet === 'carn' ? 0.03 : 0);
+    parts.push(part('head', [hx, hy, 0], [headScale, headScale * 0.95, headScale * 0.95], col));
     if (L.eyes) for (const z of [-1, 1]) parts.push(part('eye', [hx + 0.09, hy + 0.05, z * (0.09 + 0.01 * size)], [0.035, 0.035, 0.035], [24, 22, 20]));
+    if (grazer && heavy) for (const z of [-1, 1]) parts.push(part('tooth', [hx - 0.01, hy + 0.13, z * 0.08], [0.026, 0.1 + 0.02 * size, 0.026], [232, 226, 206], [0, 0, z * -0.35]));
+    if (sp.diet === 'carn' && L.reach === 1) parts.push(part('fin', [hx - 0.07, hy + 0.15, 0], [0.12, 0.17, 0.03], dark, [0, 0, 0.55]));
+
     if (limbs === 2) {
       for (let i = 0; i < 4; i++) {
         const fx = (i < 2 ? -1 : 1) * len * 0.34, fz = (i % 2 ? 1 : -1) * bh * 0.34;
         const foot = L.ends === 2 ? 'box' : 'foot';
-        parts.push(part('leg', [fx, legH / 2, fz], [0.055 + 0.01 * size, legH, 0.055 + 0.01 * size], col));
+        parts.push(part('leg', [fx, legH / 2, fz], [0.055 + 0.01 * size + (heavy ? 0.018 : 0), legH, 0.055 + 0.01 * size + (heavy ? 0.018 : 0)], col));
         if (L.ends) parts.push(part(foot, [fx, 0.045, fz], [0.09, 0.06, 0.07], dark));
       }
     } else if (limbs === 1) {
@@ -353,7 +413,7 @@
   }
 
   // ---- agents: exactly the recorded state, no invented behaviour ----------------------------------------------
-  function agentState() { return { x: null, y: null, phase: 0, moving: false }; }
+  function agentState() { return { x: null, y: null, phase: 0, moving: false, still: 0 }; }
   /**
    * One agent's pose. Position and heading come from the patch; gait phase advances by the distance actually moved
    * this frame (shortest way across the patch seam), so a blocked or sick animal cannot look like it is running.
@@ -365,12 +425,20 @@
     st.x = a.x; st.y = a.y;
     const dist = Math.hypot(dx, dy), sick = a.sick === 2;
     const moving = dist > 1e-4 && !sick;
-    if (moving) st.phase = (st.phase + dist * 0.24) % (Math.PI * 2);
+    if (moving) { st.phase = (st.phase + dist * 0.24) % (Math.PI * 2); st.still = 0; }
+    else st.still = (st.still || 0) + clamp(dt || 0, 0, 0.25);
     st.moving = moving;
+    /* VISUAL-004 M3: behaviour the presentation may show is derived from the simulation, never invented. Movement and
+     * sickness are recorded; stillness is the observed time since the last movement; diet comes from the lineage. */
+    const L = (a.sp && a.sp.L) || {}, limbs = L.limbs | 0, diet = a.sp && a.sp.diet;
+    const flying = limbs === 3 && moving, swimming = limbs === 1;
+    const resting = sick || (!moving && st.still > 3);
+    const grazing = !resting && !moving && diet === 'herb'; // a resting animal is not browsing
     const w = patchToWorld(a.x, a.y), y = win ? heightAtWorld(win, w.x, w.z) : 0;
     return {
       id: a.id, x: w.x, z: w.z, y, yaw: -(a.th || 0), phase: st.phase,
       effort: sick ? 0 : clamp(a.thrust === undefined ? 0 : a.thrust, 0, 1), moving,
+      grazing, resting, flying, swimming, still: st.still || 0,
       visible: patchVisible(a.x, a.y), sick: !!a.sick, alive: !!a.alive
     };
   }

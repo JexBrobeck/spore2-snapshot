@@ -43,17 +43,23 @@ export function createSurface(opts) {
   let animals = null; // { meshes: {type: InstancedMesh}, geos }
   const states = new Map();
   const specs = new Map();
-  let lastPatch = null, renderedAnimals = 0, animalCap = 0;
+  let lastPatch = null, renderedAnimals = 0, animalCap = 0, selected = null;
   /* Bounded, read-only record of what this frame submitted (vis3d-frame-record.js). Never consulted by rendering. */
   const recorder = createFrameRecorder(FRAME_LIMITS);
   const outM = new THREE.Matrix4(), partM = new THREE.Matrix4();
+  /* VISUAL-004 M3: the thing the player tapped. A ring that faces the camera, placed where the ray met the organism. */
+  const selMarker = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.045, 6, 20),
+    new THREE.MeshBasicMaterial({ color: 0xffd25a, transparent: true, opacity: 0.9, depthTest: false }));
+  selMarker.visible = false; selMarker.renderOrder = 6; scene.add(selMarker);
+  const raycaster = new THREE.Raycaster();
 
   const color = c => new THREE.Color(c[0] / 255, c[1] / 255, c[2] / 255);
   const mat4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), euler = new THREE.Euler(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
 
   function setSky(prof) {
     scene.background = new THREE.Color(prof.skyLow[0] / 255, prof.skyLow[1] / 255, prof.skyLow[2] / 255);
-    scene.fog = new THREE.FogExp2(new THREE.Color(prof.fog[0] / 255, prof.fog[1] / 255, prof.fog[2] / 255), 0.0105);
+    /* VISUAL-004 M3: atmospheric depth is the biome's (vis3d-surface-core biomeProfile), not one number for every world. */
+    scene.fog = new THREE.FogExp2(new THREE.Color(prof.fog[0] / 255, prof.fog[1] / 255, prof.fog[2] / 255), prof.fogDensity || 0.0105);
   }
 
   function makeTerrain() {
@@ -69,6 +75,8 @@ export function createSurface(opts) {
     const g = terrain.geometry, p = g.attributes.position, n = p.count;
     if (rebuild || !g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     const col = g.attributes.color, c = new THREE.Color();
+    const wetGround = S.mix(biome.groundDark, [42, 78, 50], 0.45);
+    const wetMix = Math.max(0, Math.min(0.25, ((biome.moisture === undefined ? 0.45 : biome.moisture) - 0.4) * 0.3));
     for (let i = 0; i < n; i++) {
       const x = p.getX(i), z = p.getZ(i), y = S.heightAtWorld(win, x, z);
       p.setY(i, y);
@@ -85,6 +93,9 @@ export function createSurface(opts) {
       else base = t > 0.82 ? biome.groundLight : t < 0.18 ? biome.groundDark : biome.ground;
       if (biome.snow > 0 && y > biome.snow * 2.4) base = S.mix(base, [238, 243, 247], 0.62);
       if (P.Tmean && P.Tmean[k] !== undefined && P.Tmean[k] < -2 && y > 0.2) base = S.mix(base, [230, 238, 242], 0.35);
+      /* VISUAL-004 M3: wet ground reads darker and greener than dry ground of the same biome, so a coastline and a desert
+       * of the same base colour no longer meet in the same shade. */
+      if (y > 0.05 && wetMix > 0) base = S.mix(base, wetGround, wetMix);
       c.setRGB(base[0] / 255, base[1] / 255, base[2] / 255);
       col.setXYZ(i, c.r, c.g, c.b);
     }
@@ -203,12 +214,27 @@ export function createSurface(opts) {
   const MESH_ALIAS = { box: 'foot' };
   const meshCategory = shape => MESH_ALIAS[shape] || shape;
 
-  function poseMatrix(p, bob, gait, moving, cat) {
+  /**
+   * VISUAL-004 M3: one part's matrix, given the behaviour the simulation actually shows. Every pose below is derived
+   * from recorded state: movement distance, sickness, stillness and the lineage's diet and limbs. Nothing here invents
+   * behaviour — an animal that the simulation stopped looking at does not wander because the animation felt like it.
+   */
+  function poseMatrix(p, pose, cat) {
+    const { bob, gait, moving, grazing, resting, flying, swimming } = pose;
     let x = p.pos[0], y = p.pos[1], z = p.pos[2], rz = p.rot[2] || 0, ry = p.rot[1] || 0;
     if (moving && (cat === 'leg' || cat === 'foot')) { const sw = Math.sin(gait + (x > 0 ? 1.7 : 0)) * 0.26; x += sw * 0.16; rz += sw * 0.2; }
     if (moving && (p.shape === 'body' || p.shape === 'belly' || p.shape === 'head')) y += bob;
     if (moving && p.shape === 'tail') ry += Math.sin(gait * 0.7) * 0.22;
-    if (p.shape === 'fin') rz += moving ? Math.sin(gait * 1.2) * 0.16 : 0;
+    if (p.shape === 'fin') rz += (moving || swimming) ? Math.sin(gait * 1.2) * 0.16 : 0;
+    if (flying && cat === 'wing') rz += Math.sin(gait * 2.1) * 0.5;
+    /* Browsing: the head comes down to the ground and the tail keeps a slow swish. */
+    if (grazing && (p.shape === 'head' || p.shape === 'beak' || p.shape === 'tooth' || p.shape === 'eye' || p.shape === 'trunk')) { y -= 0.13; rz -= 0.45; }
+    if (grazing && p.shape === 'tail') ry += Math.sin(time * 0.9 + gait) * 0.12;
+    /* Resting (sick, or still for a while): the body settles and the legs fold under it. */
+    if (resting) {
+      if (p.shape === 'body' || p.shape === 'belly' || p.shape === 'head') y -= 0.12;
+      if (cat === 'leg') rz += 1.15;
+    }
     euler.set(p.rot[0] || 0, ry, rz);
     quat.setFromEuler(euler);
     pos.set(x, y, z); scl.set(p.scale[0] || 1, p.scale[1] || 1, p.scale[2] || 1);
@@ -237,9 +263,11 @@ export function createSurface(opts) {
       const d = specFor(a.sp);
       if (!d) { recorder.outcome(slotA, 'nospec'); continue; }
       group.compose(pos.set(pose.x, pose.y + 0.02, pose.z), quat.setFromEuler(euler.set(0, pose.yaw, 0)), scl.set(1, 1, 1));
+      const near = cam.position.distanceTo(pos) < 22; // distance-dependent detail: a far animal keeps its pose, not its motion
       const moving = pose.moving && pose.effort > 0.02;
       const bob = Math.sin(pose.phase * 2) * 0.022;
       const gait = pose.phase;
+      const act = { bob, gait, moving: moving && near, grazing: pose.grazing && near, resting: pose.resting && near, flying: pose.flying && near, swimming: pose.swimming && near };
       const tint = a.sick ? 0.72 : 1, base = d.color;
       c.setRGB(base[0] / 255 * tint, base[1] / 255 * tint, base[2] / 255 * tint);
       let wrote = 0, full = 0;
@@ -248,8 +276,11 @@ export function createSurface(opts) {
         const cat = meshCategory(p.shape);
         const m = animals.meshes[cat]; if (!m) continue;
         const i = counts[cat] || 0; if (i >= m.instanceMatrix.count) { full++; continue; }
-        outM.multiplyMatrices(group, poseMatrix(p, bob, gait, moving, cat));
+        outM.multiplyMatrices(group, poseMatrix(p, act, cat));
         m.setMatrixAt(i, outM);
+        /* Remember whose instance this slot is, so a tap can name what it hit. */
+        m.userData.slots = m.userData.slots || [];
+        m.userData.slots[i] = a.sp;
         const fixed = cat === 'eye' || cat === 'beak' || cat === 'foot' || cat === 'tooth';
         m.setColorAt(i, fixed ? c.setRGB(1, 1, 1) : c.setRGB(base[0] / 255 * tint, base[1] / 255 * tint, base[2] / 255 * tint));
         counts[cat] = i + 1;
@@ -271,12 +302,48 @@ export function createSurface(opts) {
     recorder.meshCounts(finished);
   }
 
+  /** What a tap hit, in the player's terms: kingdom, name, and the record traits that distinguish it. */
+  function describe(sp, point) {
+    if (!sp) return null;
+    const kind = sp.animal ? 'animal' : sp.fungus ? 'fungus' : 'plant';
+    const bits = [];
+    if (sp.animal) {
+      bits.push(sp.land === false ? 'water' : 'land');
+      if (sp.diet) bits.push(sp.diet === 'carn' ? 'carnivore' : sp.diet === 'herb' ? 'herbivore' : 'omnivore');
+    } else if (sp.fungus) bits.push(sp.mode || 'spore');
+    else bits.push(sp.g && sp.g.h > 0.5 ? 'tall' : 'low');
+    return { kind, id: sp.id, name: sp.name || kind, detail: bits.join(' '), point };
+  }
+  function pickOrganism(ndcX, ndcY) {
+    if (!active || !finishable()) return null;
+    const targets = [];
+    for (const m of plantMeshes) targets.push(m.mesh);
+    for (const m of fungusMeshes) targets.push(m.mesh);
+    if (animals) for (const t of ANIMAL_PARTS) if (animals.meshes[t].count > 0) targets.push(animals.meshes[t]);
+    if (!targets.length) return null;
+    raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), cam);
+    const hit = raycaster.intersectObjects(targets, false)[0];
+    if (!hit) { selMarker.visible = false; selected = null; return null; }
+    const o = hit.object;
+    const sp = o.userData.slots ? o.userData.slots[hit.instanceId] : (o.userData.list && o.userData.list[hit.instanceId] ? o.userData.list[hit.instanceId].sp : null);
+    const info = describe(sp, { x: hit.point.x, y: hit.point.y, z: hit.point.z });
+    if (!info) { selMarker.visible = false; selected = null; return null; }
+    selected = info;
+    selMarker.visible = true;
+    selMarker.position.copy(hit.point);
+    selMarker.quaternion.copy(cam.quaternion);
+    selMarker.scale.setScalar(S.clamp(cam.position.distanceTo(hit.point) * 0.06, 0.35, 2.5));
+    return info;
+  }
+  const finishable = () => !!(terrain || plantMeshes.length || animalGroup.children.length);
+
   function setStructural(sn) {
     P = sn.planet; k = sn.focus; tier = sn.tier || 'high'; prof = S.tierProfile(tier);
     biome = S.biomeProfile(P.biome[k], sn.biomes);
     win = S.terrainWindow(P, k, prof.grid);
     setSky(biome);
     clearContent(true);
+    selMarker.visible = false;
     dropAnimals();
     makeTerrain(); makeWater(); makeInstances(); makeAnimals();
     structural = S.surfaceStructureKey(P, k, tier);
@@ -353,7 +420,8 @@ export function createSurface(opts) {
       dist = S.clamp(dist / f, 7, 30);
       return null;
     },
-    pick() { return null; },
+    /** VISUAL-004 M3: name the organism under a screen point, in normalised device coordinates. */
+    pick(ndcX, ndcY) { return pickOrganism(ndcX, ndcY); },
     surfaceInfo() {
       let tris = 0, calls = 0, geoms = 0;
       const add = (mesh, count) => {
@@ -366,7 +434,7 @@ export function createSurface(opts) {
       for (const m of fungusMeshes) add(m.mesh, m.mesh.count);
       if (animals) for (const t of ANIMAL_PARTS) { const m = animals.meshes[t]; if (m.count > 0) add(m, m.count); }
       geoms = (plantCache.size || 0) + (animals ? ANIMAL_PARTS.length : 0) + (terrain ? 1 : 0) + (water ? 1 : 0);
-      return { calls, triangles: Math.round(tris), geometries: geoms, plants: plantMeshes.reduce((a, m) => a + m.list.length, 0), fungi: fungusMeshes.reduce((a, m) => a + m.list.length, 0), animals: renderedAnimals, budget: prof };
+      return { calls, triangles: Math.round(tris), geometries: geoms, plants: plantMeshes.reduce((a, m) => a + m.list.length, 0), fungi: fungusMeshes.reduce((a, m) => a + m.list.length, 0), animals: renderedAnimals, budget: prof, selected, fogDensity: biome ? biome.fogDensity : null };
     },
     /** Read-only: a copy of the last submitted frame. Nothing here recomputes a pose or touches animation state. */
     debug() {

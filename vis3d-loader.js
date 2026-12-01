@@ -161,6 +161,11 @@
     if (!had || !tap || !active || !mod || moved > 8) return;
     const hit = mod.pick(e.clientX, e.clientY);
     if (!hit) return;
+    if (hit.organism) { // VISUAL-004 M3: a tap on the ground names what it found
+      const o = hit.organism;
+      say(o.name + ' — ' + o.kind + (o.detail ? ' · ' + o.detail : ''));
+      return;
+    }
     if (hit.body !== undefined) {
       const now = performance.now(), twice = lastBody === hit.body && now - lastTap < 400;
       if (typeof sel !== 'undefined') sel = hit.body;

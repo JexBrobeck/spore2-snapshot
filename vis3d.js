@@ -595,10 +595,15 @@ export function create(canvas, opts) {
     },
     /** Picking: { body } in the system, { cell } on the globe, or null. */
     pick(clientX, clientY) {
-      if (mode === 'surface') return null;
-      if (!snapshot || dead) return null;
       const r = canvas.getBoundingClientRect();
       const nx = ((clientX - r.left) / Math.max(1, r.width)) * 2 - 1, ny = -(((clientY - r.top) / Math.max(1, r.height)) * 2 - 1);
+      /* VISUAL-004 M3: on the ground, a tap names an organism instead of a cell. */
+      if (mode === 'surface') {
+        if (!surface || !surface.pick) return null;
+        const org = surface.pick(nx, ny);
+        return org ? { organism: org } : null;
+      }
+      if (!snapshot || dead) return null;
       const rc = new THREE.Raycaster(); rc.params.Line = { threshold: 0.02 };
       rc.setFromCamera(new THREE.Vector2(nx, ny), mode === 'globe' ? globeCam : sysCam);
       if (mode === 'system') {
