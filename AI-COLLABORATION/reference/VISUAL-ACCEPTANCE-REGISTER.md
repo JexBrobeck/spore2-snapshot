@@ -1,0 +1,94 @@
+# Visual acceptance register — M1 to M5
+
+**Purpose.** Close the verification gaps the audit named for Track A *without* declaring any milestone accepted, and establish the ancestry and dependency relationship between M1 and the visual milestones built after it.
+
+**Rule this register enforces.** A later milestone being implemented, tested and captured does not accept an earlier one. M1 has no formal acceptance and is not accepted by implication of M2–M5.
+
+**Date:** 2026-12-01. **Canonical:** `main` = `be6c610`, unchanged.
+
+---
+
+## 1. Ancestry and dependency
+
+Verified in this repository with `git merge-base --is-ancestor` for every consecutive pair:
+
+| Step | Commit | Branch | Contains | Depends on |
+| --- | --- | --- | --- | --- |
+| Canonical baseline | `be6c610` | `main` | PERF-002 successor evidence | — |
+| M1 (visual foundation) | `a4891fd` / earlier M1 work, archived in `codex/collab-001-m1-evidence` `964cff5` | `codex/collab-001-m1-evidence` | the living-tile renderer, its frame recorder and budgets | canonical baseline |
+| M2 | `982d5c8` | `visual-003-m2-cosmic-exploration` | presentation clock, rotation, atmosphere, system view | M1 |
+| M3 | `457afd6` | `visual-004-m3-living-worlds` | trait-shaped organisms, observation chip | M2 |
+| M3 R2 | `f20f36f` | `visual-004-m3-living-worlds` | record-derived anatomy, coordinated motion, botanical/fungal differentiation | M3 |
+| M4 | `188a496` | `visual-005-m4-planetary-immersion` | one look derived from the record: atmosphere, clouds, sea, orbit tilt, ground light | M3 R2 |
+| M5 | `visual-006-m5-living-planet` | same name | continuous geography, exploration continuity, one star, biodiversity proportions, observing interface | M4 |
+
+Every step is a *visual* dependency on the step before it; none of them is an acceptance of the step before it. The chain is linear and no branch contains a merge from another visual branch.
+
+## 2. Evidence inventory
+
+| Milestone | Model tests | Browser captures | Document |
+| --- | --- | --- | --- |
+| M1 | `t_vis3d`, `t_vis3d_surface`, `t_vis3d_surface_render`, `t_rendered_frame` | M1 render set | `VISUAL-002-M1-PERF-001-INVESTIGATION.md` |
+| M2 | `t_presentation`, `t_orbit_cycle`, `t_m3_visuals` | M2 preview set | `VISUAL-003-M2-COSMIC-EXPLORATION-PREVIEW.md` |
+| M3 / M3 R2 | `t_m3_visuals`, `t_m3r2_biology` | `visual-004-m3r2-preview/` (3 captures + evidence JSON) | `VISUAL-004-M3-LIVING-WORLDS.md`, `VISUAL-004-M3R2-BIOLOGICAL-FIDELITY.md` |
+| M4 | `t_m4_immersion` | `visual-005-m4-preview/` (9 captures + evidence JSON) | `VISUAL-005-M4-PLANETARY-IMMERSION.md` |
+| M5 | `t_m5_geography`, `t_m5_exploration` | `visual-006-m5-preview/` (16 captures + evidence JSON, incl. three M4 baselines) | `VISUAL-006-M5-LIVING-PLANET.md` |
+
+## 3. Register
+
+| Item | Disposition | Basis | Outstanding |
+| --- | --- | --- | --- |
+| VISUAL-002 M1 | **Pending** | Implementation exists and its model suites pass; no formal acceptance was ever recorded | Independent visual review of the M1 captures; formal acceptance decision |
+| VISUAL-003 M2 | **Conditional** | R3 disposition recorded; suites pass | Page-level acceptance in a supported environment |
+| VISUAL-004 M3 | **Conditional** | Superseded visually by M3 R2 | Formal acceptance |
+| VISUAL-004 M3 R2 | **Conditional** | 52-check biology suite; three captures; organism tracking evidence | Independent visual judgement of lineage distinguishability at a glance |
+| VISUAL-005 M4 | **Conditional** | 14-check look suite; nine captures; budgets within | Page gates; physical-device verification; frame pacing (now measured for M5 and M4 in one environment, see §5) |
+| VISUAL-006 M5 | **Submitted** | 35 new checks; 303 regression checks; 16 captures; pacing measured before and after | Audit; page gates; the open pacing question in §5 |
+| Canonical visual integration | **Not authorised** | Director instruction | Director decision |
+
+## 4. Verification executed this cycle
+
+Executed and recorded, not inferred:
+
+- **Ancestry** — `git merge-base --is-ancestor` over each consecutive pair above; all true.
+- **Branch preservation** — every visual branch still exists at the commit recorded here; nothing was force-updated or rewritten.
+- **Model regression on the M5 branch** — `t_presentation` 45, `t_orbit_cycle` 20, `t_m3_visuals` 29, `t_m3r2_biology` 52, `t_m4_immersion` 14, `t_m5_geography` 18, `t_m5_exploration` 17, `t_vis3d` 36, `t_vis3d_surface` 54, `t_vis3d_surface_render` 10, `t_rendered_frame` 43. 338 checks, 0 failures.
+- **Responsive captures at 320, 400, 850 and 1400 px** for globe, system and surface, with horizontal overflow measured (0 at every width).
+- **Organism observation** — a tap on a fungus produced the chip with kingdom, form, behaviour and traits, the `observing` stage class, a cleared tool column, and a 236 × 120 chip at 400 px.
+- **Camera navigation** — a globe drag of 280 px changed the yaw to −8.716954 rad and the descent inherited exactly that heading; the globe's own fit distance was measured at four widths and equals the requested fit at each.
+- **Repeated scene transitions** — globe ↔ system ↔ surface cycled repeatedly across sessions without a fallback, a lost context or a stale texture; each transition's draw calls and triangles were read from the renderer.
+- **Frame pacing, measured separately from budgets** — see §5.
+
+## 5. Frame pacing, stated exactly
+
+Method: `window.__vis3d.bench`, the intervals of the presented canvas. Environment: headless cloud browser, Chromium, WebGL2, `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro)`, device scale factor 2.
+
+| Measurement | Median | p95 |
+| --- | --- | --- |
+| Tab with the 3D layer off | 16.7 ms | 33.3 ms |
+| M4 globe (`188a496`), 1400 × 900 | 183.4 ms | 216.7 ms |
+| M5 globe, 1400 × 900 | 183.3 ms | 233.2 ms |
+| M5 system, 1400 × 900 | 33.4 ms | 50.1 ms |
+| M5 surface, 1400 × 900 | 183.3 ms | 183.4 ms |
+
+What this establishes: **no measurable pacing regression from M5.1** in the environment where both were measured, and a real, quantified gap between the globe's frame cost and the solar system's that draw calls, triangles and buffer resolution do not explain.
+
+What it does **not** establish: a player-machine frame rate. The cloud browser's presentation path is not a desktop session, and GPU timer queries are unavailable in this harness. The globe's per-frame cost is recorded as an open performance question (P1) with the measurements that frame it.
+
+## 6. Verification not executed (reported as unexecuted)
+
+1. **Automated page gates** (`tests/run.js --pages`): the local Chromium cannot launch here (missing system libraries, no root to install them). The browser evidence is manual driving of the cloud browser against the real build — measurements and captures, not an automated gate.
+2. **Save / load round trip in a browser** this cycle. The model suite covers it (`t_saves_model`, `t_identity_roundtrip`), and the browser path was not exercised here.
+3. **Selection clearing when an organism leaves the crop or dies** — covered by the M3 R2 page evidence, not re-exercised this cycle.
+4. **System-view camera travel and focus** — the code path is unchanged this cycle and was not re-exercised.
+5. **Physical devices, discrete GPUs, touch hardware.**
+6. **PERF-003 attribution** — blocked on Director authorisation of the default-branch workflow file; see `PERF-003-LANDING-VERIFICATION.md`.
+
+## 7. What would close the register
+
+- An acceptance decision on M1, made on its own evidence.
+- One automated page-gate run in an environment where Chromium starts (the workflow in `perf-003-attribution-landing` proves the project already knows how to get one).
+- Independent visual review of the captured sets, with the lineage-distinguishability question answered by a human looking at the contact sheets.
+- The pacing question in §5 attributed or explicitly accepted as an environment artefact.
+
+None of these is claimed to have happened.
