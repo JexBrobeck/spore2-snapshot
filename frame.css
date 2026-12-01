@@ -90,6 +90,13 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 .fr-close { width: 36px; height: 36px; padding: 0; border-radius: 50%; font: 600 20px/1 var(--display); background: #c4543f; color: #fff; border-color: transparent; }
 .fr-sheetbody { overflow-y: auto; padding: 12px 14px 20px; flex: 1; overscroll-behavior: contain; }
 .fr-sheetbody .tabpanel { gap: 12px; }
+/* VISUAL-003: in the system activity the actions come first and the planet's record scrolls beneath them, so a phone
+   keeps both the world being inspected and the way onward on screen. Capabilities are unchanged; only the order is. */
+body[data-activity="system"] #legend .sys { display: flex; flex-direction: column; max-height: 46vh; }
+body[data-activity="system"] #legend .sc-bar { order: -1; }
+body[data-activity="system"] #legend #sysinfo { overflow: auto; }
+/* VISUAL-003: the activity chip — what the player is doing, so the interface that follows makes sense. */
+.fr-activity { align-self: center; font: 600 11.5px var(--body); letter-spacing: .02em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
 @media (min-width: 900px) {
   .fr-sheet { left: auto; top: calc(var(--safeT) + var(--pad) + 66px); right: var(--pad); bottom: var(--pad); width: 400px; height: auto; border-radius: 14px; }
   .sheet-open .fr-right { right: calc(var(--pad) + 412px); }

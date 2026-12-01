@@ -12,6 +12,71 @@ import { createSurface } from './vis3d-surface.js';
 const { orbitLayout, orbitPoint, moonAngle, moonOrbitRadius, moonMass, systemStructureKey, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
 
 const TAU = Math.PI * 2;
+/* VISUAL-003: presentation time and its rules live in presentation.js (a classic script loaded before this module, so
+ * it is available by the time the lazy import runs). Without it the layer still draws, with the old fixed spin. */
+const PRES = (typeof window !== 'undefined' && window.Presentation) || null;
+const tiltRad = b => { const p = b && b.planet && b.planet.p; const t = p && Number.isFinite(p.tilt) ? p.tilt : b && Number.isFinite(b.tilt) ? b.tilt : 0; return Math.max(-85, Math.min(85, t)) * Math.PI / 180; };
+
+/** A deterministic starfield: the same sky every load, so a screenshot can be compared with the next one. */
+function starfield(count, radius, seed) {
+  let s = (seed || 12345) >>> 0;
+  const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const pos = new Float32Array(count * 3), col = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const u = rnd() * 2 - 1, a = rnd() * TAU, r = radius * (0.85 + rnd() * 0.3), q = Math.sqrt(1 - u * u);
+    pos[i * 3] = r * q * Math.cos(a); pos[i * 3 + 1] = r * u; pos[i * 3 + 2] = r * q * Math.sin(a);
+    const w = 0.55 + rnd() * 0.45, warm = rnd() < 0.25;
+    col[i * 3] = w; col[i * 3 + 1] = w * (warm ? 0.93 : 0.97); col[i * 3 + 2] = w * (warm ? 0.82 : 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ size: radius * 0.006, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false }));
+}
+
+/** A soft star glow: a radial gradient on one sprite, instead of a sphere whose edge shows as a disc. */
+function glowSprite(size, opacity) {
+  const s = 128, cv = document.createElement('canvas');
+  cv.width = cv.height = s;
+  const g = cv.getContext('2d'), grd = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  grd.addColorStop(0, 'rgba(255,250,232,1)'); grd.addColorStop(0.18, 'rgba(255,236,186,0.62)'); grd.addColorStop(0.45, 'rgba(255,206,120,0.2)'); grd.addColorStop(1, 'rgba(255,190,80,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, s, s);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: opacity === undefined ? 0.85 : opacity }));
+  sp.scale.setScalar(size);
+  return sp;
+}
+
+/** A planet's surface detail in greys, so the body's recorded colour still tints it: latitude bands, a few broad
+ * patches and a polar cap, all from the body's seed. Small (128 x 64) on purpose: it reads at system distance. */
+function bodySurface(seed) {
+  let s = ((seed || 1) * 2654435761) >>> 0;
+  const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const w = 256, h = 128, cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+  const bands = 3 + Math.floor(rnd() * 4), phase = rnd() * TAU, roughness = 0.18 + rnd() * 0.26;
+  const amp = []; for (let i = 0; i < bands; i++) amp.push(0.6 + rnd() * 0.4);
+  for (let y = 0; y < h; y++) {
+    const lat = (y + 0.5) / h * Math.PI - Math.PI / 2; // -pi/2 .. pi/2
+    const cap = Math.max(0, Math.abs(lat) - 1.15) * 1.6;
+    for (let x = 0; x < w; x++) {
+      const lon = (x + 0.5) / w * TAU;
+      let v = 0.82;
+      for (let i = 0; i < bands; i++) v += roughness * amp[i] * Math.sin(lat * (2 + i) + phase + i * 1.7);
+      v += 0.10 * Math.sin(lon * 3 + phase) * Math.cos(lat * 2.2);
+      v = v * (1 - Math.min(1, cap)) + 0.95 * Math.min(1, cap);
+      const q = Math.max(0, Math.min(1, v)) * 255, o = (y * w + x) * 4;
+      d[o] = d[o + 1] = d[o + 2] = q; d[o + 3] = 255;
+    }
+  }
+  g.putImageData(im, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
 
 /** One colour for a grid cell, following the same rules as the 2D surface layer (closeview.js drawView). */
 function cellColour(P, biomes, k, out) {
@@ -33,19 +98,22 @@ function cellColour(P, biomes, k, out) {
 }
 
 function surfaceTexture(P, biomes, size) {
-  const w = size, h = size / 2, cv = document.createElement('canvas');
-  cv.width = w; cv.height = h;
-  const g = cv.getContext('2d'), im = g.createImageData(w, h), d = im.data, col = [0, 0, 0];
-  for (let y = 0; y < h; y++) {
-    const j = Math.min(P.H - 1, Math.floor((y + 0.5) / h * P.H));
-    for (let x = 0; x < w; x++) {
-      const i = Math.min(P.W - 1, Math.floor((x + 0.5) / w * P.W)), k = j * P.W + i;
-      cellColour(P, biomes, k, col);
-      const o = (y * w + x) * 4;
-      d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
-    }
+  /* Paint one pixel per grid cell, then let the canvas interpolate up to the texture size: nearest-neighbour sampling at
+   * 2048 showed the grid as stair-stepped blocks, which read as broken rather than as a world. */
+  const w = size, h = size / 2;
+  const small = document.createElement('canvas'); small.width = Math.max(1, P.W); small.height = Math.max(1, P.H);
+  const sg = small.getContext('2d'), sim = sg.createImageData(small.width, small.height), sd = sim.data, col = [0, 0, 0];
+  for (let j = 0; j < P.H; j++) for (let i = 0; i < P.W; i++) {
+    const k = j * P.W + i, o = (j * P.W + i) * 4;
+    cellColour(P, biomes, k, col);
+    sd[o] = col[0]; sd[o + 1] = col[1]; sd[o + 2] = col[2]; sd[o + 3] = 255;
   }
-  g.putImageData(im, 0, 0);
+  sg.putImageData(sim, 0, 0);
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(small, 0, 0, w, h);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
@@ -55,18 +123,19 @@ function surfaceTexture(P, biomes, size) {
 
 function cloudTexture(P) {
   if (!P.cloud) return null;
-  const w = 1024, h = 512, cv = document.createElement('canvas');
-  cv.width = w; cv.height = h;
-  const g = cv.getContext('2d'), im = g.createImageData(w, h), d = im.data;
-  for (let y = 0; y < h; y++) {
-    const j = Math.min(P.H - 1, Math.floor((y + 0.5) / h * P.H));
-    for (let x = 0; x < w; x++) {
-      const i = Math.min(P.W - 1, Math.floor((x + 0.5) / w * P.W)), v = Math.max(0, Math.min(1, P.cloud[j * P.W + i] || 0));
-      const o = (y * w + x) * 4;
-      d[o] = 255; d[o + 1] = 255; d[o + 2] = 255; d[o + 3] = Math.round(255 * Math.pow(v, 0.8));
-    }
+  const w = 1024, h = 512;
+  const small = document.createElement('canvas'); small.width = Math.max(1, P.W); small.height = Math.max(1, P.H);
+  const sg = small.getContext('2d'), sim = sg.createImageData(small.width, small.height), sd = sim.data;
+  for (let j = 0; j < P.H; j++) for (let i = 0; i < P.W; i++) {
+    const v = Math.max(0, Math.min(1, P.cloud[j * P.W + i] || 0)), o = (j * P.W + i) * 4;
+    sd[o] = 255; sd[o + 1] = 255; sd[o + 2] = 255; sd[o + 3] = Math.round(255 * Math.pow(v, 0.8));
   }
-  g.putImageData(im, 0, 0);
+  sg.putImageData(sim, 0, 0);
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(small, 0, 0, w, h);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
@@ -79,18 +148,26 @@ export function create(canvas, opts) {
   let dead = false; // set by context loss; nothing is drawn or picked through a lost context
   renderer.setPixelRatio(1); // the buffer is sized explicitly below, under the same 900k-pixel cap as the 2D canvas
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  /* VISUAL-003: a lit planet clips to white without a film curve — the continents disappear exactly where the sun is
+   * strongest. ACES rolls the highlights off instead, so a bright limb keeps its colour and its coastlines. */
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
 
   /* ---------- planet ---------- */
   const globeScene = new THREE.Scene();
+  globeScene.add(starfield(700, 42, 7717));
   const globeCam = new THREE.PerspectiveCamera(42, 1, 0.05, 60);
   const tiltGroup = new THREE.Group();
   const spinGroup = new THREE.Group();
   tiltGroup.add(spinGroup);
   globeScene.add(tiltGroup);
-  const sun = new THREE.DirectionalLight(0xfff4e0, 2.6);
+  const sun = new THREE.DirectionalLight(0xfff4e0, 2.9);
   sun.position.set(4, 1.2, 2);
   globeScene.add(sun);
-  globeScene.add(new THREE.AmbientLight(0x8fa6c8, 0.22));
+  globeScene.add(new THREE.AmbientLight(0x8fa6c8, 0.07)); // a night side that reads as night, not as a dim day
+  const fill = new THREE.DirectionalLight(0x5f7dab, 0.1); // starlight on the dark hemisphere: enough shape to see, no daylight
+  fill.position.set(-4, -1.5, -3);
+  globeScene.add(fill);
 
   const sphereGeo = new THREE.SphereGeometry(1, o.tier === 'low' ? 64 : 128, o.tier === 'low' ? 32 : 64);
   const surfaceMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0 });
@@ -101,16 +178,21 @@ export function create(canvas, opts) {
   const cloudMesh = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 48), cloudMat);
   spinGroup.add(cloudMesh);
 
+  /* One atmosphere shell (R3 / R2 §6): a bright limb where the star grazes the horizon. The colour is the recorded
+   * atmosphere's (presentation.js atmosphere()), and the glow follows the star, so the night limb is dim rather than evenly
+   * blue — the terminator stays readable where the player inspects geography. It is drawn on its front faces only: a wider
+   * back-face shell put its ring outside the limb and read as a dark gap around the planet rather than as air. */
   const atmoMat = new THREE.ShaderMaterial({
-    uniforms: { uColor: { value: new THREE.Color(0x4f8bff) } },
-    vertexShader: 'varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vP = mv.xyz; gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform vec3 uColor; varying vec3 vN; varying vec3 vP; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(-vP))), 2.6); gl_FragColor = vec4(uColor, f * 0.85); }',
+    uniforms: { uColor: { value: new THREE.Color(0x4f8bff) }, uNight: { value: new THREE.Color(0x18304f) }, uSun: { value: new THREE.Vector3(1, 0, 0) }, uGlow: { value: 0.85 } },
+    vertexShader: 'varying vec3 vN; varying vec3 vW; varying vec3 vP; void main(){ vN = normalize(normalMatrix * normal); vW = normalize(mat3(modelMatrix) * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vP = mv.xyz; gl_Position = projectionMatrix * mv; }',
+    /* Front faces, so the shell only ever draws the ring at the limb and never an annulus behind the planet. */
+    fragmentShader: 'uniform vec3 uColor; uniform vec3 uNight; uniform vec3 uSun; uniform float uGlow; varying vec3 vN; varying vec3 vW; varying vec3 vP; void main(){ float rim = pow(1.0 - abs(dot(normalize(vN), normalize(-vP))), 2.3); float lit = clamp(dot(normalize(vW), normalize(uSun)) * 0.5 + 0.5, 0.0, 1.0); float day = smoothstep(0.18, 0.72, lit); vec3 c = mix(uNight, uColor, day); gl_FragColor = vec4(c, rim * uGlow * (0.18 + 0.82 * day)); }',
     blending: THREE.AdditiveBlending,
-    side: THREE.BackSide,
+    side: THREE.FrontSide,
     transparent: true,
     depthWrite: false
   });
-  const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.055, 64, 32), atmoMat);
+    const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.028, 64, 32), atmoMat);
   tiltGroup.add(atmo);
 
   let lights = null, lightsKey = '';
@@ -130,14 +212,15 @@ export function create(canvas, opts) {
 
   /* ---------- system ---------- */
   const sysScene = new THREE.Scene();
+  sysScene.add(starfield(1200, 180, 424242));
   const sysCam = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
-  const star = new THREE.Mesh(new THREE.SphereGeometry(0.9, 32, 16), new THREE.MeshBasicMaterial({ color: 0xfff1c2 }));
+  const star = new THREE.Mesh(new THREE.SphereGeometry(0.62, 32, 16), new THREE.MeshBasicMaterial({ color: 0xfff1c2 }));
   sysScene.add(star);
-  const glow = new THREE.Mesh(new THREE.SphereGeometry(1.35, 32, 16), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.16, depthWrite: false }));
-  sysScene.add(glow);
-  const starLight = new THREE.PointLight(0xfff0d0, 2.4, 0, 0);
+  sysScene.add(glowSprite(6.2, 0.8));
+  const starLight = new THREE.PointLight(0xfff0d0, 3.0, 0, 0);
   sysScene.add(starLight);
-  sysScene.add(new THREE.AmbientLight(0x5570a0, 0.35));
+  sysScene.add(new THREE.AmbientLight(0x5570a0, 0.2)); // dark enough that a body's night side is night
+  sysScene.add(new THREE.HemisphereLight(0x6f8fd0, 0x080c14, 0.3)); // a silhouette still reads when its face is turned away
   let sysGroup = null, sysKey = '', bodies = [], layouts = [], bodyMeshes = [], moonMeshes = [];
   const selRing = new THREE.Mesh(new THREE.TorusGeometry(1, 0.02, 8, 48), new THREE.MeshBasicMaterial({ color: 0xf5d02a }));
   selRing.rotation.x = Math.PI / 2; selRing.visible = false; sysScene.add(selRing);
@@ -147,7 +230,10 @@ export function create(canvas, opts) {
     if (!g) return;
     for (const m of g.children.slice()) g.remove(m);
     sysScene.remove(g);
-    g.traverse(n => { if (n.geometry && n.geometry.dispose) n.geometry.dispose(); if (n.material && n.material.dispose && n.material !== surfaceMat) n.material.dispose(); });
+    g.traverse(n => {
+      if (n.geometry && n.geometry.dispose) n.geometry.dispose();
+      if (n.material) { if (n.material.map && n.material.map.dispose) n.material.map.dispose(); if (n.material.dispose && n.material !== surfaceMat) n.material.dispose(); }
+    });
   }
   function buildSystem(snap) {
     /* Structural state only (see vis3d-core.systemStructureKey): claim, size and each moon's mass must rebuild; colour
@@ -162,16 +248,19 @@ export function create(canvas, opts) {
     const maxR = 10;
     bodies.forEach((b, n) => {
       const r = 0.11 + 0.36 * layouts[n].f; // the same fraction sysPos uses, scaled into scene units below
-      const orbitR = 2.2 + (r - 0.11) / 0.36 * (maxR - 2.2);
+      const orbitR = 2.8 + (r - 0.11) / 0.36 * (maxR - 2.8); // outside the star's glow, so the inner world reads
       layouts[n].sceneR = orbitR;
       const ringPts = [];
       for (let q = 0; q <= 180; q++) { const a = q / 180 * TAU; ringPts.push(new THREE.Vector3(orbitR * Math.cos(a), 0, orbitR * Math.sin(a))); }
       const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), new THREE.LineBasicMaterial({ color: 0x9fb2d6, transparent: true, opacity: n === snap.sel ? 0.75 : 0.3 }));
       sysGroup.add(ring);
-      const rad = 0.16 + 0.2 * Math.min(2, b.size);
+      const rad = 0.22 + 0.3 * Math.min(2, b.size);
       const col = snap.bodyColours[n] || [150, 130, 110];
-      const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(`rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`), roughness: 0.9, metalness: 0, emissive: new THREE.Color(0x111111) });
-      const mesh = new THREE.Mesh(new THREE.SphereGeometry(rad, 24, 16), mat);
+      /* VISUAL-003: a little surface detail in greys, tinted by the body's recorded colour each frame, so a world turns
+       * instead of a painted ball sliding round. 128 x 64: it reads at system distance and costs no extra draw call. */
+      const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(`rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`), roughness: 0.85, metalness: 0, emissive: new THREE.Color(0x0a0a0c), map: bodySurface(b.seed || (n + 1) * 977) });
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(rad, 48, 28), mat);
+      mesh.rotation.order = 'ZYX'; // spin about the body's own axis, then lean that axis: the tilt stays put while it turns
       mesh.userData.body = n;
       sysGroup.add(mesh); bodyMeshes.push(mesh);
       const moonList = [];
@@ -193,15 +282,19 @@ export function create(canvas, opts) {
   }
 
   /* ---------- camera state, per mode ---------- */
-  const camState = { globe: { yaw: 0.5, pitch: 0.25, dist: 3.1 }, system: { yaw: 0.55, pitch: 0.42, dist: 15 } };
+  const camState = { globe: { yaw: 0.5, pitch: 0.25, dist: 4.3 }, system: { yaw: 0.55, pitch: 0.42, dist: 15 } };
   let mode = 'globe', surface = null;
+  /* Orbit the camera around the point it is watching. VISUAL-003 fixes this: the position ignored the target entirely and
+   * lookAt was handed a Vector3 as its x, so a focused planet was never actually framed. With no target (the globe) the
+   * result is exactly what it was. */
   function placeCamera(cam, s, target) {
-    const cp = Math.cos(s.pitch);
-    cam.position.set(s.dist * cp * Math.sin(s.yaw), s.dist * Math.sin(s.pitch), s.dist * cp * Math.cos(s.yaw));
-    cam.lookAt(target || 0, target ? target.y : 0, target ? target.z : 0);
+    const tx = target ? target.x : 0, ty = target ? target.y : 0, tz = target ? target.z : 0, cp = Math.cos(s.pitch);
+    cam.position.set(tx + s.dist * cp * Math.sin(s.yaw), ty + s.dist * Math.sin(s.pitch), tz + s.dist * cp * Math.cos(s.yaw));
+    cam.lookAt(tx, ty, tz);
   }
 
-  let lastYear = -1, lastTier = '', spin = 0, cloudSpin = 0, surfaceTex = null, cloudTex = null, snapshot = null, focused = null;
+  let lastYear = -1, lastTier = '', spin = 0, surfaceTex = null, cloudTex = null, snapshot = null, focused = null;
+  let travel = null; // a camera move toward a selected body, interruptible by the player
   const tmp = [0, 0, 0];
 
   function refreshTextures(P, biomes, size) {
@@ -222,6 +315,12 @@ export function create(canvas, opts) {
       if (m === mode) return;
       if (mode === 'surface' && surface) { surface.dispose(); surface = null; }
       mode = m; focused = null; focusTarget.set(0, 0, 0);
+      /* VISUAL-003: arriving at a planet, stand on its day side. The star is where the light comes from, so the camera
+       * starts between it and the world instead of over the night hemisphere; the player can then orbit freely. */
+      if (m === 'globe' && snapshot && snapshot.sun) {
+        camState.globe.yaw = Math.atan2(snapshot.sun.x, snapshot.sun.z);
+        camState.globe.pitch = 0.22;
+      }
       if (m === 'surface') {
         surface = createSurface({ tier: (snapshot && snapshot.tier) || o.tier || 'high' });
         surface.enter(snapshot);
@@ -248,27 +347,56 @@ export function create(canvas, opts) {
       const lk = (P.settlements ? P.settlements.length : 0) + ':' + P.W + 'x' + P.H + ':' + (P.year | 0);
       if (lk !== lightsKey) { lightsKey = lk; buildLights(P); }
 
-      spin += dt * (TAU / 60); // one turn a minute, independent of simulation speed
-      cloudSpin += dt * (TAU / 95);
-      tiltGroup.rotation.z = -(P.p && P.p.tilt ? P.p.tilt : 0) * Math.PI / 180;
-      spinGroup.rotation.y = spin;
-      cloudMesh.rotation.y = cloudSpin - spin;
-      if (snap.sun) sun.position.set(snap.sun.x * 8, snap.sun.y * 8, snap.sun.z * 8);
+      /* VISUAL-003: presentation time, never the simulation's. Rotation is derived from the recorded day length, or from
+       * the orbit for a locked world (presentation.js §3.6); clouds drift over the ground. */
+      const secs = PRES ? PRES.advance(dt) : (spin += dt);
+      const self = snap.bodies && snap.bodies[snap.cur];
+      const orbNow = PRES && snap.system ? PRES.orbitAngle(self, PRES.systemDisplayT(snap.system.t)) : 0;
+      const rot = PRES ? PRES.bodyRotation(self, secs, orbNow) : { angle: secs * (TAU / 60) };
+      tiltGroup.rotation.z = -tiltRad(self);
+      spinGroup.rotation.y = rot.angle;
+      cloudMesh.rotation.y = rot.angle + secs * (TAU / 320);
+      if (snap.sun) {
+        sun.position.set(snap.sun.x * 8, snap.sun.y * 8, snap.sun.z * 8);
+        atmoMat.uniforms.uSun.value.set(snap.sun.x, snap.sun.y, snap.sun.z);
+      }
+      /* The sky is the recorded atmosphere's, not a constant: thicker air glows wider, a warm sea world hazes paler. */
+      const air = PRES ? PRES.atmosphere(P.p, P.stats) : null;
+      if (air) {
+        atmoMat.uniforms.uColor.value.setRGB(air.rim[0] / 255, air.rim[1] / 255, air.rim[2] / 255);
+        atmoMat.uniforms.uNight.value.setRGB(air.night[0] / 255, air.night[1] / 255, air.night[2] / 255);
+        atmoMat.uniforms.uGlow.value = air.glow;
+        cloudMat.opacity = 0.14 + 0.22 * air.cloud;
+      }
 
       if (mode === 'surface') {
         if (!surface) { surface = createSurface({ tier: snap.tier }); surface.enter(snap); }
         surface.frame(snap, dt);
         surface.render(renderer);
       } else if (mode === 'globe') {
+        /* Frame the whole planet on the screen it is on: a portrait phone is narrow, and a sphere fitted to the height is
+         * cut off at the sides. Fit the smaller half-angle, with a margin, so the limb and its air are both visible. */
+        const gv = (globeCam.fov * Math.PI / 180) / 2, gh = Math.atan(Math.tan(gv) * Math.max(0.2, globeCam.aspect));
+        const gFit = 1.1 / Math.sin(Math.min(gv, gh));
+        camState.globe.dist = Math.max(camState.globe.dist, gFit);
         placeCamera(globeCam, camState.globe);
         renderer.render(globeScene, globeCam);
       } else {
         buildSystem(snap);
-        const t = snap.system.t;
+        /* VISUAL-003 §4.6: frame the system for the screen it is on. A phone is narrow, and at a fixed distance the outer
+         * orbits fall outside it; the wide view keeps every orbit inside the frame, while a focused body still gets its
+         * own close vantage. */
+        const maxR = layouts.reduce((m, l) => Math.max(m, l.sceneR || 0), 0) || 10;
+        const vHalf = (sysCam.fov * Math.PI / 180) / 2, hHalf = Math.atan(Math.tan(vHalf) * Math.max(0.2, sysCam.aspect));
+        const fitDist = maxR * 1.14 / Math.tan(Math.min(vHalf, hHalf));
+        if (!focused && !travel) camState.system.dist = Math.max(camState.system.dist, fitDist);
+        const t = PRES ? PRES.systemDisplayT(snap.system.t) : snap.system.t; // orbits turn while the clock is paused
         bodies.forEach((b, n) => {
           const p = orbitPoint(b, t, layouts[n]), R = layouts[n].sceneR;
           const mesh = bodyMeshes[n];
           mesh.position.set(p.x / layouts[n].rx * R, 0, p.z / layouts[n].rx * R);
+          const rot = PRES ? PRES.bodyRotation(b, secs, p.a) : { angle: secs * (TAU / 60) };
+          mesh.rotation.set(0, rot.angle, -tiltRad(b));
           const col = snap.bodyColours[n];
           if (col) mesh.material.color.setRGB(col[0] / 255, col[1] / 255, col[2] / 255, THREE.SRGBColorSpace);
           if (n === snap.sel) { selRing.visible = true; selRing.position.copy(mesh.position); selRing.scale.setScalar(mesh.userData.rad * 1.9); }
@@ -278,6 +406,17 @@ export function create(canvas, opts) {
             mm.position.set(mesh.position.x + md * Math.cos(a), 0, mesh.position.z + md * Math.sin(a));
           });
         });
+        /* The camera's own move: a smooth approach to the body the player picked, eased and interruptible (a drag or a
+         * wheel cancels it in orbit()/zoom()). Never a modal state: the player keeps control throughout. */
+        if (travel) {
+          const nowMs = (typeof performance !== 'undefined' ? performance.now() : 0);
+          const k = travel.dur > 0 ? Math.min(1, Math.max(0, (nowMs - travel.t0) / travel.dur)) : 1;
+          const e = k * k * (3 - 2 * k), s = camState.system;
+          s.yaw = travel.from.yaw + (travel.to.yaw - travel.from.yaw) * e;
+          s.pitch = travel.from.pitch + (travel.to.pitch - travel.from.pitch) * e;
+          s.dist = travel.from.dist + (travel.to.dist - travel.from.dist) * e;
+          if (k >= 1) travel = null;
+        }
         placeCamera(sysCam, camState.system, focusTarget);
         renderer.render(sysScene, sysCam);
       }
@@ -285,21 +424,28 @@ export function create(canvas, opts) {
     orbit(dx, dy) {
       if (mode === 'surface' && surface) return surface.orbit(dx, dy);
       const s = camState[mode];
+      travel = null; // the player's hand wins over any camera move in progress
       if (mode === 'system') { focused = null; focusTarget.set(0, 0, 0); }
       s.yaw -= dx * 0.006; s.pitch = Math.max(-1.25, Math.min(1.25, s.pitch + dy * 0.006));
     },
-    /** Camera focus on a planet: a closer vantage aimed at it, as the 2D view marks the picked planet. */
+    /** Camera focus on a planet: an eased, interruptible move to a closer vantage aimed at it. */
     focus(i) {
       if (mode !== 'system' || !bodyMeshes[i]) return;
       focused = bodyMeshes[i];
       focusTarget.copy(focused.position);
-      const s = camState.system; s.dist = 8; s.pitch = 0.32;
-      s.yaw = Math.atan2(focused.position.x, focused.position.z);
+      const s = camState.system;
+      const yaw = Math.atan2(focused.position.x, focused.position.z) + Math.PI; // between star and planet: the lit face is the one we see
+      travel = {
+        t0: (typeof performance !== 'undefined' ? performance.now() : 0), dur: 900,
+        from: { yaw: s.yaw, pitch: s.pitch, dist: s.dist },
+        to: { yaw, pitch: 0.24, dist: 5.6 }
+      };
     },
     zoom(f) {
       if (mode === 'surface' && surface) return surface.zoom(f);
+      travel = null;
       const s = camState[mode];
-      const lo = mode === 'globe' ? 1.35 : 4.5, hi = mode === 'globe' ? 8 : 60;
+      const lo = mode === 'globe' ? 1.35 : 3.0, hi = mode === 'globe' ? 8 : 60;
       s.dist = Math.max(lo, Math.min(hi, s.dist / f));
       if (mode === 'globe' && f > 1 && s.dist <= 1.36) { s.dist = 2.6; return 'in'; }
       return null;
@@ -324,8 +470,20 @@ export function create(canvas, opts) {
       return cell >= 0 ? { cell } : null;
     },
     info() {
-      return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
+      const calls = renderer.info.render.calls, triangles = renderer.info.render.triangles;
+      const budget = PRES ? Object.assign(PRES.budgetFor(o.tier), { tris: triangles, calls, within: PRES.within(o.tier, triangles, calls) }) : null;
+      return { calls, triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, budget,
         surface: surface ? surface.surfaceInfo() : null };
+    },
+    /** Presentation state, for tests and the frame recorder: time, the display clock and what the rotation is based on. */
+    presentation() {
+      const snap = snapshot, self = snap && snap.bodies && snap.bodies[snap.cur];
+      return {
+        available: !!PRES, seconds: PRES ? PRES.seconds() : null,
+        displayT: PRES && snap && snap.system ? PRES.systemDisplayT(snap.system.t) : null,
+        rotation: PRES && self ? PRES.bodyRotation(self, PRES.seconds(), PRES.orbitAngle(self, PRES.systemDisplayT(snap.system ? snap.system.t : 0))) : null,
+        disclosure: PRES ? PRES.disclosure() : null, activity: PRES ? PRES.activityFor(snap ? snap.view : 'surface') : null
+      };
     },
     /** The live surface: counts, real agents and the pose the renderer used (page-test evidence). */
     surfaceInfo() { return surface ? surface.surfaceInfo() : null; },

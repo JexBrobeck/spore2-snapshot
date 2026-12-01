@@ -44,7 +44,9 @@
     const pt = (typeof patch !== 'undefined' && patch) ? patch : null;
     const k = pt ? pt.k : (typeof probeAt !== 'undefined' && probeAt ? probeAt.j * P.W + probeAt.i : -1);
     return {
-      planet: P, biomes: window.BIOMES, system: sys, bodies: B,
+      /* VISUAL-003: BIOMES is a top-level binding, not a window property, so `window.BIOMES` was always undefined and
+       * every cell of the 3D globe fell back to the grey default. Read the binding itself. */
+      planet: P, biomes: window.BIOMES || (typeof BIOMES !== 'undefined' ? BIOMES : null), system: sys, bodies: B,
       sel: (typeof sel === 'number' ? sel : cur), cur: (typeof cur === 'number' ? cur : 0),
       sun: M.sunDirection(p), // points from the planet toward its star, not outward
 
@@ -76,6 +78,7 @@
   function apply() {
     const v = curView(), on = handles(v);
     document.body.classList.toggle('using3d', on);
+    if (window.Presentation) document.body.dataset.activity = window.Presentation.activityFor(v);
     if (on && mod) {
       try { mod.setMode(v === 'system' ? 'system' : v === 'close' ? 'surface' : 'globe'); size(); start(); }
       catch (err) { console.warn('The 3D view could not switch modes; keeping the flat map:', err); fallback(); return; }
@@ -205,6 +208,8 @@
     active: () => active, info: () => (mod ? mod.info() : null), buffer: () => (mod ? mod.buffer : null),
     surfaceInfo: () => (mod && mod.surfaceInfo ? mod.surfaceInfo() : null),
     surfaceDebug: () => (mod && mod.surfaceDebug ? mod.surfaceDebug() : null),
+    /** VISUAL-003: presentation time, rotation basis, display clock and the rendering budget as measured. */
+    presentation: () => (mod && mod.presentation ? mod.presentation() : null),
     /** Sample the running frame interval for the performance evidence (not a simulation clock). */
     bench: seconds => new Promise(resolve => {
       const times = []; let last = 0; const start = performance.now(), span = (seconds || 10) * 1000;
@@ -219,6 +224,8 @@
       requestAnimationFrame(step);
     }),
     pick: (x, y) => (mod && handles(curView()) ? mod.pick(x, y) : null),
+    /** Point the system camera at a body (a tap does this for the player; the walkthrough needs it too). */
+    focus: i => { if (mod && mod.focus && handles(curView())) mod.focus(i); },
     /** Called by setView after the view changes. */
     sync: apply
   };

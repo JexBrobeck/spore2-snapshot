@@ -43,7 +43,7 @@
   }
   window.__fit = fit;
   new ResizeObserver(() => fit()).observe(stage);
-  window.__onView = v => { fit(); stage.dataset.view = v; legendMode(); };
+  window.__onView = v => { fit(); stage.dataset.view = v; legendMode(); if (window.__setActivity) window.__setActivity(v); };
 
   // ---------- top: status, time, banners ----------
   const top = el('div', 'fr-top'); stage.appendChild(top);
@@ -77,6 +77,19 @@
     rate.textContent = `${yr} years a minute` + (r.behind ? ` · ×${C.speed} asked, ×${r.x.toFixed(r.x < 10 ? 1 : 0)} reached: this device is behind` : '');
     rate.className = 'fr-rate' + (r.behind ? ' behind' : '');
   }, 700);
+  /* VISUAL-003 §4.7: an activity profile. Which job the player is doing decides which controls are offered; no capability
+     is removed, only its permanent presence on screen (the element stays, its handler still works, the tab still lists it). */
+  const actChip = el('div', 'fr-activity'); actChip.setAttribute('role', 'status'); actChip.setAttribute('aria-live', 'off');
+  const ACT_NAMES = { system: 'System exploration', planet: 'Planetary shaping', surface: 'Surface observation' };
+  window.__setActivity = v => {
+    const a = window.Presentation ? window.Presentation.activityFor(v) : (v === 'system' ? 'system' : v === 'globe' ? 'planet' : 'surface');
+    if (document.body.dataset.activity !== a) document.body.dataset.activity = a;
+    if (actChip.textContent !== ACT_NAMES[a]) actChip.textContent = ACT_NAMES[a];
+    const finder = document.querySelector('.finder'); if (finder) finder.hidden = a !== 'surface'; // finding a town is a surface job
+    const tabs = $('tabs'); if (tabs) tabs.dataset.activity = a;
+  };
+  top.appendChild(actChip);
+  window.__setActivity(__sys().view);
   const icons = el('div', 'fr-icons'); icons.setAttribute('role', 'tablist'); icons.setAttribute('aria-label', 'Panels'); top.appendChild(icons);
   const crumbs = $('crumbs'); stage.appendChild(crumbs); crumbs.classList.add('fr-crumbs');
   const banners = el('div', 'fr-banners'); banners.setAttribute('role', 'status'); banners.setAttribute('aria-live', 'polite'); stage.appendChild(banners);

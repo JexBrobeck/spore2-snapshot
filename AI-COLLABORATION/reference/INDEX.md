@@ -25,6 +25,7 @@ Archival follows `COLLABORATION-PROTOCOL.md` (COLLAB-001).
 | C1 artistic assessment | `AI-COLLABORATION/reference/VISUAL-002-artistic-direction/ASSESSMENT-INTERIM-DIRECTOR.md` | 1 | M1 C1 sheet | Subjective direction; not acceptance criteria | 2026-11-30 |
 | Screenshot-based visual assessment | `AI-COLLABORATION/reference/VISUAL-002-artistic-direction/ASSESSMENT-SCREENSHOTS-2026-11-30.md` | 1 | M1 `2caed75` | Recorded observations and the VC-01…VC-10 candidate register | 2026-11-30 |
 | Reference images and their manifest | `AI-COLLABORATION/reference/VISUAL-002-artistic-direction/` (`README.md`, `INDEX.md`, `MANIFEST.json`, 20 JPEGs) | capture 2026-11-30 | artistic calibration | Inspiration only; never shipped as assets | 2026-11-30 |
+| VISUAL-003 M2 Cosmic Exploration preview | `AI-COLLABORATION/reference/VISUAL-003-M2-COSMIC-EXPLORATION-PREVIEW.md` | 1 | branch `visual-003-m2-cosmic-exploration` on `be6c610` | Playable preview handover: presentation clock, rotation from recorded day length, tidal locking, atmosphere, camera travel, activity profiles. Browser-verified render, journey and budget; independent review and playtesting outstanding | 2026-12-01 |
 
 ## How to retrieve
 
