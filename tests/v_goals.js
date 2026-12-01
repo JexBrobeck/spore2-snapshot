@@ -1,3 +1,4 @@
+const { artifactPath } = require('./browser-artifacts');
 // Build 59: optional goals. Milestones are noticed by themselves and match the world; rewards are paid once (Normal mode only); goals never change the planet;
 // they can be hidden; the Lab experiments and export count; the start screen offers them.
 const fs = require('fs'), path = require('path');
@@ -60,7 +61,7 @@ module.exports = async (page, log) => {
   // start screen
   const st = await page.evaluate(async () => { const b = document.getElementById('newgame'); if (!b) return { btn: false }; b.click(); await new Promise(r => setTimeout(r, 300)); const r = { btn: true, toggle: !!document.querySelector('[data-goals="1"]') && !!document.querySelector('[data-goals="0"]') }; document.querySelector('[data-act="back"]').click(); return r; });
   check('The new-game screen offers goals or a pure sandbox', st.btn && st.toggle, JSON.stringify(st));
-  await page.evaluate(() => Goals.open()); await s(300); await page.screenshot({ path: '/tmp/goals.png' });
+  await page.evaluate(() => Goals.open()); await s(300); await page.screenshot({ path: artifactPath('goals.png') });
   check('No page errors', !errs.length, errs.slice(0, 3).join(' | '));
   log(pass + ' passed, ' + fail + ' failed');
 };

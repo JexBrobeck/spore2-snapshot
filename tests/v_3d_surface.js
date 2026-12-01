@@ -1,3 +1,4 @@
+const { artifactPath } = require('./browser-artifacts');
 // VISUAL-002 M1 (page): the living tile draws from the real close-up patch, keeps the simulation still, and hands the
 // view back cleanly. Requires a browser with WebGL; when Playwright or WebGL is absent this is NOT RUN, not passed.
 //
@@ -129,7 +130,7 @@ module.exports = async (page, log) => {
   check('An earlier record still verifies against its own inputs', vFirst.failures.length === 0, '0 fidelity failures', vFirst.failures.length + ' — ' + RF.describe(vFirst));
   check('A stale frame token is rejected', codesOf(RF.verify(later, CORE, { frameId: (later ? later.frameId : 0) - 1 })).includes('stale'), 'stale', 'rejected');
   check('The rendered sample is not empty', !!(later && later.captured.length > 0), '> 0 instances', later && later.captured.length);
-  await page.screenshot({ path: '/tmp/3d-surface-tile.png' });
+  await page.screenshot({ path: artifactPath('3d-surface-tile.png') });
 
   /* the planet must not advance while the surface animates (the close-up pauses the planet by design; the step count
      proves it, so an unchanged hash cannot come from a run that advanced a year without touching these three arrays) */

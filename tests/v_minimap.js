@@ -1,3 +1,4 @@
+const { artifactPath } = require('./browser-artifacts');
 // The minimap: tapping it from the globe or the map flies there and the map still draws (bug found by Brendan: from the globe it locked on a black screen)
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms)); let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? ' — ' + x : '')); };
@@ -12,6 +13,6 @@ module.exports = async (page, log) => {
     const r = await lit();
     check(`Tapping the minimap from the ${before} view flies to the map and it still draws`, r.view === 'surface' && Number.isFinite(r.z) && Number.isFinite(r.tz) && Number.isFinite(r.cx) && r.frac > 0.5, JSON.stringify(r));
   }
-  await page.screenshot({ path: '/tmp/minimap.png' });
+  await page.screenshot({ path: artifactPath('minimap.png') });
   log(pass + ' passed, ' + fail + ' failed');
 };

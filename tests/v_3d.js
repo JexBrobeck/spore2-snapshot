@@ -1,3 +1,4 @@
+const { artifactPath } = require('./browser-artifacts');
 // VISUAL-001 (page): the 3D layer lives on its own canvas, switches off cleanly, and never touches the simulation.
 // Requires a browser with WebGL; when Playwright is absent this test is NOT RUN, not passed.
 //
@@ -48,7 +49,7 @@ module.exports = async (page, log) => {
 
   const pick = await page.evaluate(() => { const r = document.getElementById('map3d').getBoundingClientRect(); return window.__vis3d.pick(r.left + r.width / 2, r.top + r.height / 2); });
   check('Picking the middle of the planet returns a grid cell', !!(pick && pick.cell >= 0), 'a cell', JSON.stringify(pick));
-  await page.screenshot({ path: '/tmp/3d-globe.png' });
+  await page.screenshot({ path: artifactPath('3d-globe.png') });
 
   /* the planet legitimately moves while it runs, so pause it — and prove the pause stops the clock, not just the label */
   const pause = await page.evaluate(async () => {
@@ -96,7 +97,7 @@ module.exports = async (page, log) => {
   check('The solar system also draws in 3D', sys.active && sys.cls && sys.v === 'system', 'system in 3D', JSON.stringify(sys));
   const pickB = await page.evaluate(() => { const r = document.getElementById('map3d').getBoundingClientRect(); return window.__vis3d.pick(r.left + r.width / 2, r.top + r.height / 2); });
   check('The middle of the system view is the star, not a planet', pickB === null, 'no body at the centre', JSON.stringify(pickB));
-  await page.screenshot({ path: '/tmp/3d-system.png' });
+  await page.screenshot({ path: artifactPath('3d-system.png') });
 
   log(pass + ' passed, ' + fail + ' failed');
   return { passed: pass, failed: fail }; /* the explicit counts tests/serve.js now decides the exit code from */

@@ -1,3 +1,4 @@
+const { artifactPath } = require('./browser-artifacts');
 // build 45 checks: frame pieces, panels, tools, old hooks, banners, no sideways scroll
 module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
  await s(6000); await page.evaluate(()=>{const w=document.getElementById('welcomeok'); if(w&&!document.getElementById('welcome').hidden) w.click();});
@@ -35,4 +36,4 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
  await page.evaluate(()=>__planet.impact(5000,{size:1,speed:1,icy:true})); let seenB=false; for(let i=0;i<20&&!seenB;i++){await s(500); seenB=await page.evaluate(()=>[...document.querySelectorAll('.fr-banner')].some(b=>/comet/.test(b.textContent)));}
  check('An impact shows a banner',seenB);
  check('No sideways scroll',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&scrollY===0));
- await page.screenshot({path:'/tmp/b45.png'}); log(pass+' passed, '+fail+' failed');};
+ await page.screenshot({path:artifactPath('b45.png')}); log(pass+' passed, '+fail+' failed');};

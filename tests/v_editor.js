@@ -1,3 +1,4 @@
+const { artifactPath } = require('./browser-artifacts');
 // build 50: the three-column editor
 module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
  await s(6000); await page.evaluate(()=>{const w=document.getElementById('welcomeok'); if(w&&!document.getElementById('welcome').hidden) w.click();});
@@ -15,7 +16,7 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
  for(const line of ['brain','size','eyes','skin','reach','tail']){await page.click(`#edgrid [data-line="${line}"]`); for(let i=0;i<4;i++){const b=await page.$('.ed-btns [data-act="evolve"]:not([disabled])'); if(!b)break; await b.click(); await s(40);} }
  const ov=await page.evaluate(()=>({e:__designer.energy(),why:__designer.why(),shown:!edover.hidden,txt:edover.textContent,go:document.querySelector('[data-act="go"]').disabled}));
  check('Over budget: red warning, Set it down disabled',ov.e.cost>ov.e.cap&&ov.shown&&/Energy limit surpassed/.test(ov.txt)&&ov.go,JSON.stringify(ov).slice(0,160));
- await page.screenshot({path:'/tmp/ed1.png'});
+ await page.screenshot({path:artifactPath('ed1.png')});
  await page.click('[data-act="reset"]'); await s(150); check('Reset returns to the start',await page.evaluate(()=>Object.values(__designer.state().L).every(v=>v===0)));
  // export / import
  await page.click('#edgrid [data-line="limbs"]'); await page.click('.ed-btns [data-act="evolve"]'); await s(80);
@@ -24,7 +25,7 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
  check('Import brings it back',await page.evaluate(()=>__designer.state().L.limbs===1));
  // kingdoms
  await page.click('.ed-king [data-k="plant"]'); await s(200); check('Switching to plants rebuilds the grid',await page.evaluate(()=>__designer.state().king==='plant'&&document.querySelectorAll('#edgrid button').length===__designer.K().lines.length));
- await page.screenshot({path:'/tmp/ed2.png'});
+ await page.screenshot({path:artifactPath('ed2.png')});
  // set it down
  await page.click('[data-act="go"]'); await s(200); check('Set it down closes the editor and arms the map',await page.evaluate(()=>document.querySelector('.ed').hidden&&dgo.getAttribute('aria-pressed')==='true'));
  // from the organism card

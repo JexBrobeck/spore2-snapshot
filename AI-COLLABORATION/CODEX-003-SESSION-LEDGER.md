@@ -1,0 +1,30 @@
+# CODEX-003 independent verification ledger
+
+- Canonical main after fetch: `be6c61002f4231f6db05c97392319f75af8c4c7c`.
+- Detached verification worktree: `C:\Projects\codex-m5-verification` at `965bcaf81f0713acadce40ea2425b73f48b77764`.
+- Verified direct ancestry: main → M2 `982d5c8e8ea6a8ec21b3486eb259b872524c324e` → M3 `f20f36f8a0132b0aefb69665e06b51bb28b2a927` → M4 `188a49640f0fa012e392afed986a2ebaeac051ec` → M5. Each preceding SHA is the pairwise merge base.
+- Node 24.22.3: `node tests/t_m5_geography.js` 18/18 and `node tests/t_m5_exploration.js` 17/17.
+- Page batch: `node tests/run.js --full --pages --only v_smoke,v_saves,v_3d,v_3d_loss,v_3d_surface,v_boot_order`. Process-local NODE_PATH used the existing audit package directory and CHROME_PATH used installed Chrome, with `--enable-webgl --use-angle=d3d11`. Runner does not register v_boot_order in this batch; invoke it directly if needed.
+- Browser batch session 35054. Initial smoke and save entries hit EPERM writing hard-coded paths `C:\tmp\smoke.png` and `C:\tmp\b53-export.txt`. Preserve these as infrastructure findings. Poll the existing session before any retry. Run only affected gates with approved access to their output paths.
+- Keep benchmarks separate from browser batches and knockouts. Pending: rest of browser gate inventory, isolated knockouts, M1 disposition gaps, PERF-004 measurements, gameplay and cache checks, and reviewed M5 R2 when delivered. PERF-003 workflow dispatch remains held.
+
+## CODEX-005 — QA-001
+
+Original batch exited 1. Each of the eight runs aborted at artifact output with EPERM, and the runner recorded 0 completed assertions per run.
+
+| Gate | Seconds | Failing output under C:\tmp |
+| --- | ---: | --- |
+| Smoke | 9.3 | smoke.png |
+| Saves phone | 31.7 | b53-export.txt |
+| Saves desktop | 34.2 | b53-export.txt |
+| 3D phone | 14.1 | 3d-globe.png |
+| Context loss | 17.6 | 3d-after-loss.png |
+| 3D desktop | 14.8 | 3d-globe.png |
+| Surface phone | 17.2 | 3d-surface-tile.png |
+| Surface desktop | 17.7 | 3d-surface-tile.png |
+
+QA branch: `codex/qa-001-browser-artifacts`, based on the exact M5 delivery above. Browser artifact paths now use a unique per-process directory under the system temp directory or an existing writable directory named by `BROWSER_ARTIFACT_DIR`. Browser evidence is retained. The legacy explicit `P` prefix on v_frame2 still works.
+
+Run `node tests/t_browser_artifacts.js` to check directory isolation, paths containing spaces, file writes and rejection of traversal. Passed on Windows. Linux browser execution remains unverified.
+
+Browser rerun session 52388. Run `node tests/run.js --full --pages --only v_smoke,v_saves,v_3d,v_3d_loss,v_3d_surface` with the browser environment above. Remaining non-page paths include the configurable knockout output (`KO_RAW`), fixture generation (`OUT`), fixture wrapping (`IN`) and optional legacy Acorn lookup fallback. For knockouts select a writable `KO_RAW` path and avoid overlap with timed rendering samples.
