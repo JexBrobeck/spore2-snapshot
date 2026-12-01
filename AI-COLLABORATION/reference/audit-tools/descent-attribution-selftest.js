@@ -115,17 +115,28 @@ function reset() {
   };
   globalThis.__onView = function (v) { globalThis.__mockOnViewCalls = (globalThis.__mockOnViewCalls || 0) + 1; };
 
+  /* Two of the observed methods live on a parent of the context prototype, as a real browser's inherited methods do:
+   * the wrapper must go on the owner, and the restore must put the original back there. */
+  const GLBase = {
+    bufferData() { }, texImage2D() { },
+  };
+  globalThis.__mockGLBase = GLBase;
   globalThis.WebGL2RenderingContext = class WebGL2RenderingContext {
     compileShader() { } linkProgram() { } createProgram() { return {}; }
     getProgramParameter() { return true; } getShaderParameter() { return true; }
     getProgramInfoLog() { return ''; } getShaderInfoLog() { return ''; }
-    bufferData() { } bufferSubData() { } texImage2D() { } texSubImage2D() { }
+    bufferSubData() { } texSubImage2D() { }
     useProgram() { } drawElements() { } drawArrays() { }
     drawElementsInstanced() { } drawArraysInstanced() { } readPixels() { }
   };
+  Object.setPrototypeOf(globalThis.WebGL2RenderingContext.prototype, GLBase);
   globalThis.WebGLRenderingContext = undefined;
 
-  originals = { setView: globalThis.setView, openPatch: globalThis.openPatch, orbitPoint: globalThis.Vis3DMath.orbitPoint };
+  originals = {
+    setView: globalThis.setView, openPatch: globalThis.openPatch, orbitPoint: globalThis.Vis3DMath.orbitPoint,
+    glDrawArrays: globalThis.WebGL2RenderingContext.prototype.drawArrays,
+    glInherited: GLBase.texImage2D, glBase: GLBase,
+  };
 }
 
 /** Run one queued animation-frame callback, advancing the clock. */
@@ -135,6 +146,17 @@ function tick(stepMs) {
   if (!cb) return false;
   cb(clock);
   return true;
+}
+
+/** Run `n` queued callbacks against ONE timestamp, the way a browser may run several callbacks in a single frame. */
+function tickShared(stepMs, n) {
+  clock += stepMs === undefined ? 16.7 : stepMs;
+  const cbs = [];
+  for (let i = 0; i < (n || 2); i++) { const cb = queue.shift(); if (cb) cbs.push(cb); }
+  if (!cbs.length) return 0;
+  const stamp = clock; // one timestamp for every callback in this frame, as a browser delivers it
+  for (const cb of cbs) cb(stamp);
+  return cbs.length;
 }
 
 function drive(n, stepMs) {
@@ -223,6 +245,13 @@ function drive(n, stepMs) {
     check('Uninstall restores every wrapper, including the frame clock',
       un.ok === true && un.rafRestored === true && globalThis.setView === originals.setView && globalThis.Vis3DMath.orbitPoint === originals.orbitPoint,
       'originals restored', JSON.stringify(un));
+    check('Install wrapped the inherited WebGL methods on the object that owns them',
+      inst.glDeclared.indexOf('GL.texImage2D') >= 0 && inst.glDeclared.indexOf('GL.bufferData') >= 0,
+      'GL.texImage2D and GL.bufferData declared', (inst.glDeclared || []).join(', '));
+    check('Uninstall restores every WebGL wrapper and removes the markers',
+      un.ok === true && un.glRestored > 0 && un.glMarkersRemoved > 0 && originals.glBase.texImage2D === originals.glInherited &&
+      globalThis.WebGL2RenderingContext.prototype.drawArrays === originals.glDrawArrays && !globalThis.WebGL2RenderingContext.prototype.__descentAuditWrapped,
+      'originals back on the owning objects, marker gone', JSON.stringify({ glRestored: un.glRestored, markers: un.glMarkersRemoved, inherited: originals.glBase.texImage2D === originals.glInherited, own: globalThis.WebGL2RenderingContext.prototype.drawArrays === originals.glDrawArrays }));
     check('After uninstall the probe is marked not installed', globalThis.__descentAudit.installed === false, 'installed false', String(globalThis.__descentAudit.installed));
 
     /* ---------- 3. the frame cap is honoured ---------- */
@@ -232,6 +261,34 @@ function drive(n, stepMs) {
     drive(4);
     const capped = probeReport({ fromIndex: 0 });
     check('The frame cap is honoured and overflow is reported', capped.window.count === 2 && capped.overflow === 2, '2 frames, 2 overflow', capped.window.count + ' frames, ' + capped.overflow + ' overflow');
+    probeUninstall();
+
+    /* ---------- 3b. several callbacks against one frame timestamp ---------- */
+    reset();
+    probeInstall({ apply: true, maxFrames: 100 });
+    /* Two callbacks run at one stamp: the first does 25 ms of work, the second 5 ms. A third runs at a later stamp. */
+    globalThis.requestAnimationFrame(function () { clock += 25; const p = new globalThis.CloseUp.Patch(globalThis.planet, 7); p.step(0.1); });
+    globalThis.requestAnimationFrame(function () { clock += 5; });
+    tickShared(60, 2);
+    globalThis.requestAnimationFrame(function () { clock += 2; globalThis.draw(); });
+    tick(300);
+    const shared = probeReport({ fromIndex: 0 });
+    const si = shared.intervals[0] || null;
+    check('Callbacks sharing a frame timestamp are grouped instead of counted as frames',
+      shared.frames.length === 3 && shared.stamps === 2 && shared.callbacksPerStamp === 1.5,
+      '3 callbacks, 2 stamps', JSON.stringify({ callbacks: shared.frames.length, stamps: shared.stamps }));
+    check('The interval between two stamps is described by the whole group that opened it',
+      !!si && si.ownerCount === 2 && si.owners.length === 2 && si.callbacksAtStamp.length === 2,
+      'two owners on the interval', JSON.stringify(si && { ownerCount: si.ownerCount, owners: si.owners }));
+    check('No single callback is credited with the whole interval',
+      !!si && si.ownerDurs.length === 2 && Math.max.apply(null, si.ownerDurs) < si.d && si.callbackWork === 30 && si.outsideMs === 300,
+      '30 ms of measured work in a 330 ms interval, 300 ms outside', JSON.stringify(si && { d: si.d, ownerDurs: si.ownerDurs, callbackWork: si.callbackWork, outsideMs: si.outsideMs }));
+    check('The longest interval names the group, not one callback, at the top level',
+      !!shared.maxInterval && shared.maxInterval.ownerCount === 2 && shared.maxInterval.owners.length === 2 && shared.maxInterval.outsideMs === 300,
+      'a group of two with 300 ms outside', JSON.stringify(shared.maxInterval && { owners: shared.maxInterval.owners, outsideMs: shared.maxInterval.outsideMs }));
+    check('The window\'s own call costs are reported separately from the session totals',
+      !!shared.windowCallsMs && Number.isFinite(shared.windowCallsMs.draw) && !!shared.callsMs && shared.callsMs !== shared.windowCallsMs,
+      'windowCallsMs beside callsMs', JSON.stringify({ windowCallsMs: shared.windowCallsMs, sessionCallsMs: shared.callsMs }));
     probeUninstall();
 
     /* ---------- 4. the descent trigger path, end to end against the mock ---------- */

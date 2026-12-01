@@ -237,7 +237,33 @@ M1 remains unaccepted. M2–M6 remain held.
 | PERF-002 successor evidence | `AI-COLLABORATION/renders/collab-001-perf-002-successor-2b21e91/` |
 | Raw descent measurement | `transitions-*.json` in that deposit; the 550.6 ms interval is preserved |
 | Attribution module | `AI-COLLABORATION/reference/audit-tools/descent-attribution.js` |
-| Its mock verification | `AI-COLLABORATION/reference/audit-tools/descent-attribution-selftest.js` (36 checks, no browser) |
+| Its mock verification | `AI-COLLABORATION/reference/audit-tools/descent-attribution-selftest.js` (43 checks, no browser) |
 | Path references | `input.js:81`; `loop.js` `tick`; `vis3d-loader.js:64,76`; `vis3d.js:221,226,259`; `vis3d-surface.js:18,59,67,118,158,219,283,288,319,334,361`; `closeview.js:68,218,220`; `closeup.js:149,194,270,771`; `frame.js:46` |
 
 Retrieval: `git log --follow -- AI-COLLABORATION/reference/PERF-003-B-DESCENT-STALL-INVESTIGATION.md`.
+
+## 11. The eight implementation corrections (module revision 2)
+
+The Director's corrections to the module were applied together, before any independent execution. Each one changes what
+the instrument reports, not what the game does: no production file on this branch is touched by them.
+
+| # | Correction | What the module does now | Coverage |
+| --- | --- | --- | --- |
+| 1 | Group callbacks by shared rAF timestamp; cut intervals between distinct stamps; attribute callback work by entry/exit; account for work outside callbacks separately | `probeReport` groups frames by stamp and builds one interval per pair of distinct stamps. Each interval carries `owners` (every callback at its opening stamp), `callbacksAtStamp` with each one's own duration, `callbackWork` (the sum actually occupied) and `outsideMs` (the rest: timer work, layout, paint, driver, GPU process). `stamps` and `callbacksPerStamp` are reported so a reader can see how many callbacks a frame carried | Mock: two callbacks at one stamp, a third later → 3 callbacks, 2 stamps, one interval with two owners, 30 ms measured work and 300 ms outside. Also asserted that no single callback owns the interval |
+| 2 | Never assign a whole interval to the immediately preceding callback when several share its stamp | The interval's owner is the frame stamp, not a record. `owner`/`ownerFrame` survive only as a compatibility field; `ownerCount`, `ownerFrames` and the per-callback durations are what the result reports | Mock: `maxInterval.ownerCount === 2` and `max(ownerDurs) < d` |
+| 3 | Install the production identity guard and explicitly verify the frozen successor; a run on unrelated production is not evidence | `A.productionGuard` is recorded first, then two fatal preconditions: the shipped files equal `2b21e91`, and that commit is an ancestor of HEAD. A run that fails them stops before the fixture, and the refusal names the differing production files, which are also recorded in `measurements.identity` | Node-side preconditions (no browser needed); the refusal path is visible in the result rather than inferred |
+| 4 | Verify installation and restoration of all GL wrappers, including inherited methods and markers | Each observed method is resolved to the object that owns it (walking the prototype chain) and wrapped there; the owner and the original are recorded, so restore puts the original back on that object and removes the `__descentAuditWrapped` / `__descentAuditGl` markers by name. Install fails if nothing was wrapped; `probeUninstall` reports `glRestored` and `glMarkersRemoved`, and both the session and fresh-page runs guard them | Mock: `texImage2D`/`bufferData` live on a parent object, are wrapped on it, and are restored on it; `drawArrays` restored on the prototype; marker gone; counts reported |
+| 5 | Fresh-page measurements must not be contaminated by a second actively rendering page | Before the fresh page opens, the session page's instrumentation is removed, its 3D layer is switched off and its simulation is paused; the resulting state (`playing:false`, `vis3dActive:false`, `probeInstalled:false`) is recorded and guarded. Residual differences (the page is still open; the fresh page's caches are cold) are listed, not hidden | Guard `fresh-first-page-stopped` |
+| 6 | Preserve playback, patch-step counts, fixture identity and the actual tile; restore equivalent initial world state and record what differs | The fixture is re-applied before every descent (`fixture-reloaded-<tag>`, fatal if it fails), its sha1 and byte count are recorded, the tile key is compared with the session's (`fresh-tile-identical`), playback and speed are compared across each window (`playback-preserved-<tag>`), patch-step counts stay in every descent record, and the equivalence record lists any field that changed | Guards above; per-descent `patchStepCalls` |
+| 7 | Distinguish cumulative session totals from each descent's own totals | A descent now reports its own `calls` (summed from its frames, `windowCallsMs`), its own `gl` counts, and — separately named — `sessionCalls`, `sessionCallsMs`, `sessionOutsideMs` and `sessionGl`, which accumulate from install | Mock: `windowCallsMs` present and different from `callsMs` |
+| 8 | Require fixture, globe, instrumentation, profile, trace and artifact prerequisites in both cases | The fresh page now guards `fresh-page-ready`, `fresh-fixture`, `fresh-tile`, `fresh-tile-identical`, `fresh-globe-3d`, `fresh-globe`, `fresh-install`, `fresh-calibration`, `fresh-profile`, `fresh-trace`, `fresh-artifact`, `fresh-page-uninstalled` and `fresh-gl-restored`; the session descents gained `fixture-reloaded-<tag>`, `playback-preserved-<tag>` and `artifact-<tag>`, and the run's uninstall guard now covers the GL wrappers | Mock: 43 checks pass. The browser run itself is still outstanding: this instrument needs a Chromium this environment does not have (`v_3d*` have the same limitation) |
+
+What the corrections did **not** change: the observation philosophy (no `gl.finish()`, no forced compilation, no
+inserted synchronization, no per-call stacks), the criteria (none), the fixture and tile selection, and the preserved
+550.6 ms interval, which remains the property of the PERF-002 evidence.
+
+**Status:** the module is corrected and mock-verified (43/43). It has still not been run in a browser, so it produces
+no attribution for the descent yet. Because of correction 3 it will refuse to run at all on this branch as it stands —
+the branch's production tree differs from `2b21e91` in `vis3d-surface.js`, `tests/run.js` and
+`tests/t_terrain_identity.js` — which is the intended behaviour: the run belongs on a checkout whose production is the
+frozen successor.

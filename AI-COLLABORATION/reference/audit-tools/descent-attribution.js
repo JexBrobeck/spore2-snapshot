@@ -8,6 +8,9 @@
  *
  * What it does
  *   • wraps requestAnimationFrame and records each callback's own entry and exit time, separately from its stamp;
+ *   • groups callbacks by shared rAF timestamp and cuts intervals between distinct stamps, so a browser that runs
+ *     several callbacks against one stamp cannot have a whole gap credited to whichever of them ran last;
+ *   • installs the production identity guard and refuses to measure unless the shipped files are the frozen successor;
  *   • classifies every callback by what it actually called — Patch.step / the game loop, the 3D loader's snapshot
  *     (Vis3DMath.orbitPoint) / presentation, the run's own sampler, or neither;
  *   • times the reachable structural and patch entry points (CloseUp.Patch, Patch.prototype.step, openPatch,
@@ -19,7 +22,8 @@
  *   • counts and times WebGL program creation, program-status queries, uploads and submission, per callback;
  *   • takes a CPU profile and a trace spanning the descent, and reduces the trace to a small named summary plus the
  *     longest main-thread task with its heaviest children;
- *   • descends three times in one session and once on a fresh page, restoring the same fixture and tile.
+ *   • descends three times in one session and once on a fresh page, re-applying the same fixture and tile before each
+ *     descent, and pausing, un-instrumenting and taking the session page out of 3D before the fresh page is measured.
  *
  * What it deliberately does not do
  *   • no gl.finish(), no readPixels of its own, no forced compilation, no inserted synchronization of any kind: the
@@ -35,6 +39,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const A = require('./lib/audit');
 const P = require('./lib/page');
 const Prof = require('./lib/profile');
@@ -169,6 +174,7 @@ function probeInstall(payload) {
     frames: [], cur: null, overflow: 0,
     counts: {}, callsMs: {}, outsideMs: {}, gl: {},
     declared: [], absent: [], optionalAbsent: [], knownAbsent: [], unreachable: [], originals: [],
+    glOriginals: [], glMarkers: [], glDeclared: [],
     onView: [], trigger: null, run: null,
   };
 
@@ -263,20 +269,40 @@ function probeInstall(payload) {
     ['useProgram', 'submit'], ['drawElements', 'submit'], ['drawArrays', 'submit'],
     ['drawElementsInstanced', 'submit'], ['drawArraysInstanced', 'submit'], ['readPixels', 'read'],
   ];
-  let wrappedProtos = 0;
-  for (const proto of [typeof WebGL2RenderingContext === 'function' ? WebGL2RenderingContext.prototype : null,
-    typeof WebGLRenderingContext === 'function' ? WebGLRenderingContext.prototype : null]) {
-    if (!proto || proto.__descentAuditWrapped) continue;
+  /* A method may be inherited: the object that owns it is the object to wrap, so the restore puts the original back on
+   * exactly that object. Wrapping the receiving prototype instead would leave an inherited method wrapped forever, and a
+   * wrapper installed twice on one chain would count every call twice. */
+  function ownerOf(obj, name) {
+    let o = obj;
+    while (o) { if (Object.prototype.hasOwnProperty.call(o, name)) return o; o = Object.getPrototypeOf(o); }
+    return null;
+  }
+  let wrappedProtos = 0, wrappedMethods = 0;
+  const glProtoList = [typeof WebGL2RenderingContext === 'function' ? WebGL2RenderingContext.prototype : null,
+    typeof WebGLRenderingContext === 'function' ? WebGLRenderingContext.prototype : null].filter(Boolean);
+  for (const proto of glProtoList) {
+    if (proto.__descentAuditWrapped) continue;
+    let here = 0;
     for (const [m] of GL_METHODS) {
-      if (typeof proto[m] !== 'function') continue;
-      const orig = proto[m];
-      proto[m] = function () { const t0 = now(); try { return orig.apply(this, arguments); } finally { bumpGL(m, now() - t0); } };
+      const owner = ownerOf(proto, m);
+      if (!owner || typeof owner[m] !== 'function') continue;
+      if (owner.__descentAuditGl && owner.__descentAuditGl[m]) continue; // already wrapped further up this chain
+      const orig = owner[m];
+      const w = function () { const t0 = now(); try { return orig.apply(this, arguments); } finally { bumpGL(m, now() - t0); } };
+      try { owner[m] = w; } catch (e) { state.absent.push('GL.' + m + ' (not writable)'); continue; }
+      if (owner[m] !== w) { state.absent.push('GL.' + m + ' (assignment did not take)'); continue; }
+      try { Object.defineProperty(owner, '__descentAuditGl', { value: Object.assign(owner.__descentAuditGl || {}, { [m]: true }), configurable: true }); } catch (e) { /* cosmetic */ }
+      state.glOriginals.push({ owner, name: m, orig, via: proto === glProtoList[0] ? 'webgl2' : 'webgl1' });
+      state.glDeclared.push('GL.' + m);
       state.declared.push('GL.' + m);
+      here += 1; wrappedMethods += 1;
     }
     try { Object.defineProperty(proto, '__descentAuditWrapped', { value: true, configurable: true }); } catch (e) { /* cosmetic */ }
-    wrappedProtos += 1;
+    if (proto.__descentAuditWrapped) state.glMarkers.push(proto);
+    if (here) wrappedProtos += 1;
   }
   if (!wrappedProtos) return { ok: false, apply: true, error: 'no WebGL context prototype could be wrapped' };
+  if (!wrappedMethods) return { ok: false, apply: true, error: 'no WebGL method on any prototype could be wrapped' };
 
   /* --- CloseUp.Patch: the constructor and its step. The constructor is wrapped with Reflect.construct so `new` and
    * instanceof keep working and the instance is a real Patch. --- */
@@ -399,6 +425,27 @@ function probeInstall(payload) {
         return window.requestAnimationFrame === raf;
       } catch (e) { return false; }
     },
+    /** Put every wrapped WebGL method back on the object that owned it, and remove the markers. */
+    restoreGl() {
+      let restored = 0; const mismatched = [];
+      for (const g of state.glOriginals) {
+        try {
+          if (g.owner[g.name] === g.orig) { restored += 1; continue; }
+          g.owner[g.name] = g.orig;
+          if (g.owner[g.name] === g.orig) restored += 1; else mismatched.push('GL.' + g.name);
+        } catch (e) { mismatched.push('GL.' + g.name); }
+      }
+      let markersRemoved = 0;
+      for (const p of state.glMarkers) {
+        try { delete p.__descentAuditWrapped; } catch (e) { /* report below */ }
+        if (!p.__descentAuditWrapped) markersRemoved += 1; else mismatched.push('GL marker still present');
+      }
+      const owners = [];
+      for (const g of state.glOriginals) if (owners.indexOf(g.owner) < 0) owners.push(g.owner);
+      for (const o of owners) { try { delete o.__descentAuditGl; } catch (e) { /* cosmetic */ } }
+      state.glOriginals = []; state.glMarkers = [];
+      return { ok: mismatched.length === 0, restored, markersRemoved, mismatched };
+    },
     restore() {
       let restored = 0; const mismatched = [];
       if (!api.restoreRaf()) mismatched.push('window.requestAnimationFrame');
@@ -410,9 +457,11 @@ function probeInstall(payload) {
         } catch (e) { mismatched.push(o.label); }
       }
       state.originals = [];
+      const gl = api.restoreGl();
+      if (!gl.ok) mismatched.push.apply(mismatched, gl.mismatched);
       state.installed = false;
       api.installed = false;
-      return { ok: mismatched.length === 0, restored, mismatched };
+      return { ok: mismatched.length === 0, restored: restored + gl.restored, glRestored: gl.restored, glMarkersRemoved: gl.markersRemoved, mismatched };
     },
   };
   window.__descentAudit = api;
@@ -422,7 +471,8 @@ function probeInstall(payload) {
     declared: state.declared.slice(), absent: state.absent.slice(),
     optionalAbsent: state.optionalAbsent.slice(),
     knownAbsent: state.knownAbsent.slice(), unreachable: state.unreachable.slice(),
-    caps: state.caps, glProtos: wrappedProtos,
+    caps: state.caps, glProtos: wrappedProtos, glMethods: wrappedMethods,
+    glDeclared: state.glDeclared.slice(), glDenied: state.glOriginals.map(g => g.via + ':' + g.name),
   };
 }
 
@@ -500,10 +550,33 @@ function probeReport(payload) {
       glCalls: f.glc || 0, glMs: r3(f.glt || 0), gl: f.gl || {}, ms: f.ms || {},
     });
   }
+  /*
+   * Intervals are cut between DISTINCT animation-frame timestamps, never between consecutive callback records. A browser
+   * may run several callbacks against one stamp: measured record-by-record, every one of those pairs is a 0 ms interval
+   * and the next real gap is credited to whichever callback happened to run last, as if it alone had owned the time. So
+   * the callbacks are grouped by stamp first; the interval between two stamps is described by the whole group that ran at
+   * its start, each callback keeps its own measured work, and the rest of the interval is work outside callbacks
+   * (timer work, layout, paint, the driver, the GPU process) — reported as such rather than assigned.
+   */
+  const byStamp = new Map();
+  for (const f of frames) { const k = f.t; let g = byStamp.get(k); if (!g) byStamp.set(k, g = []); g.push(f); }
+  const stamps = [...byStamp.keys()].sort((a, b) => a - b);
   const intervals = [];
-  for (let i = 1; i < frames.length; i++) {
-    const d = frames[i].t - frames[i - 1].t;
-    intervals.push({ i: frames[i].i, t: frames[i].t, d: r3(d), owner: frames[i - 1].i, ownerDur: frames[i - 1].dur, outsideMs: r3(d - (frames[i - 1].dur || 0)) });
+  for (let n = 1; n < stamps.length; n++) {
+    const fromT = stamps[n - 1], toT = stamps[n];
+    const group = byStamp.get(fromT);
+    let work = 0; for (const f of group) work += (f.dur || 0);
+    const d = toT - fromT;
+    intervals.push({
+      i: byStamp.get(toT)[0].i, t: toT, fromT,
+      d: r3(d), ownerCount: group.length,
+      owners: group.map(f => f.i),                       // every callback that ran at the interval's start
+      owner: group[group.length - 1].i,                  // the last of them, kept for cross-tool compatibility only
+      ownerDurs: group.map(f => f.dur),                  // each callback's own measured work
+      callbacksAtStamp: group.map(f => ({ i: f.i, dur: f.dur, kind: f.kind, patchSteps: f.patchSteps, glCalls: f.glCalls, glMs: f.glMs })),
+      callbackWork: r3(work),                            // what the instrumented callbacks actually occupied
+      outsideMs: r3(d - work),                           // the rest: not attributable to any one callback
+    });
   }
   let maxInterval = null, longestCallback = null, jsTotal = 0;
   for (const x of intervals) if (!maxInterval || x.d > maxInterval.d) maxInterval = x;
@@ -524,12 +597,19 @@ function probeReport(payload) {
   for (const m of Object.keys(gl)) { gl[m].ms = r3(gl[m].ms); gl[m].maxMs = r3(gl[m].maxMs); }
   const glSession = {};
   for (const k of Object.keys(s.gl || {})) glSession[k] = { n: s.gl[k].n, ms: r3(s.gl[k].ms), maxMs: r3(s.gl[k].maxMs) };
-  const span = frames.length > 1 ? frames[frames.length - 1].t - frames[0].t : 0;
+  const span = stamps.length > 1 ? stamps[stamps.length - 1] - stamps[0] : 0;
+  /* This window's own call costs, summed from its frame records; `s.calls` / `s.callsMs` / `s.gl` are session totals
+   * accumulated since install and are reported beside them, never in their place. */
+  const windowCallsMs = {};
+  for (const f of frames) for (const k of Object.keys(f.ms || {})) windowCallsMs[k] = (windowCallsMs[k] || 0) + f.ms[k];
+  for (const k of Object.keys(windowCallsMs)) windowCallsMs[k] = r3(windowCallsMs[k]);
   return {
     ok: true, caps: s.caps, overflow: s.overflow,
     window: { from: frames.length ? frames[0].i : null, to: frames.length ? frames[frames.length - 1].i : null, count: frames.length },
     frames, intervals, maxInterval, longestCallback,
+    stamps: stamps.length, callbacksPerStamp: frames.length / Math.max(1, stamps.length),
     jsTotal: r3(jsTotal), spanMs: r3(span), unaccountedMs: r3(span - jsTotal),
+    windowCallsMs,
     structuralFrames: frames.filter(f => f.structural > 0).map(f => f.i),
     keyFrames: frames.filter(f => f.keys > 0).map(f => f.i),
     vegFrames: frames.filter(f => f.veg > 0).map(f => f.i),
@@ -584,6 +664,7 @@ function probeUninstall() {
   const out = A.restore();
   return {
     ok: out.ok, mismatched: out.mismatched, restored: out.restored,
+    glRestored: out.glRestored || 0, glMarkersRemoved: out.glMarkersRemoved || 0,
     rafRestored: typeof A.restoreRaf === 'function' ? A.restoreRaf() : false,
   };
 }
@@ -690,6 +771,9 @@ module.exports = async (page, log) => {
   };
   const limits = [
     'This tool attributes work; it sets no threshold and evaluates no M1 criterion. Its verdict is not an acceptance verdict.',
+    'An interval belongs to a frame stamp, not to one callback: several callbacks can run against one timestamp, so the interval is reported with the whole group that opened it, each callback\'s own work, and the part no callback occupied.',
+    'Per-descent figures come from that descent\'s own frames; the session figures (sessionCalls, sessionCallsMs, sessionGl) accumulate from install and are reported beside them, never in their place.',
+    'The session page is paused, out of 3D and uninstrumented before the fresh page is measured, but it is still open: that, and the fresh page\'s cold caches, are recorded as residual differences.',
     'A cost paid inside the driver after a call returns, or in the GPU process, is not observable as JS here: it appears as a gap with no JS inside it, which is a finding about where to look next, not an attribution.',
     'Instrumentation is active during the measured window; the calibration in `calibration` estimates its per-call cost and is reported rather than assumed negligible.',
     'The three in-session descents share one page and one advancing world; the recorded state before and after each window is the evidence of equivalence, and any difference is listed.',
@@ -702,8 +786,13 @@ module.exports = async (page, log) => {
     const o = opts || {};
     const frames = report && report.frames ? report.frames : [];
     const maxI = report ? report.maxInterval : null;
-    const owner = maxI ? frames.find(f => f.i === maxI.owner) : null;
-    const after = maxI ? frames.find(f => f.i === maxI.i) : null;
+    /* Every callback that ran at the interval's opening stamp, not just the last one: with several callbacks sharing
+     * a stamp, naming one of them the owner of the whole gap is what this correction exists to stop. */
+    const owners = maxI && maxI.owners ? frames.filter(f => maxI.owners.indexOf(f.i) >= 0) : [];
+    const owner = owners.length ? owners[owners.length - 1] : null;
+    const nextGroup = maxI ? frames.filter(f => f.t === maxI.t) : [];
+    const after = nextGroup.length ? nextGroup[0] : null;
+    const pick = f => f ? ({ i: f.i, t: f.t, entry: f.entry, exit: f.exit, dur: f.dur, kind: f.kind, patchSteps: f.patchSteps, structural: f.structural, keys: f.keys, veg: f.veg, glCalls: f.glCalls, glMs: f.glMs, ms: f.ms }) : null;
     return {
       tag: o.tag || 'descent',
       profiled: !!o.profiled, traced: !!o.traced,
@@ -713,18 +802,27 @@ module.exports = async (page, log) => {
       frameCount: frames.length,
       summary: report ? { intervals: report.intervals.map(x => x.d), span: report.spanMs, jsTotal: report.jsTotal, unaccountedMs: report.unaccountedMs } : null,
       maxInterval: maxI,
-      ownerFrame: owner ? { i: owner.i, t: owner.t, entry: owner.entry, exit: owner.exit, dur: owner.dur, kind: owner.kind, patchSteps: owner.patchSteps, structural: owner.structural, keys: owner.keys, veg: owner.veg, glCalls: owner.glCalls, glMs: owner.glMs, ms: owner.ms } : null,
-      nextFrame: after ? { i: after.i, t: after.t, entry: after.entry, dur: after.dur, kind: after.kind, glCalls: after.glCalls, glMs: after.glMs } : null,
+      ownerFrame: pick(owner),                 // the last callback at the opening stamp (compatibility)
+      ownerFrames: owners.map(pick),           // all of them, each with its own work
+      ownerCount: maxI ? maxI.ownerCount : null,
+      callbackWork: maxI ? maxI.callbackWork : null,
+      outsideMs: maxI ? maxI.outsideMs : null,  // the part of the gap no instrumented callback occupied
+      nextFrame: pick(after),
+      nextFrames: nextGroup.map(f => f.i),
+      stamps: report ? report.stamps : null,
+      callbacksPerStamp: report ? report.callbacksPerStamp : null,
       longestCallback: report ? report.longestCallback : null,
       classes: report ? report.classes : null,
       patchStepCalls: report ? report.patchStepCalls : null,
       structuralFrames: report ? report.structuralFrames : null,
       keyFrames: report ? report.keyFrames : null,
       vegFrames: report ? report.vegFrames : null,
-      gl: report ? report.gl : null,
-      calls: report ? report.calls : null,
-      callsMs: report ? report.callsMs : null,
-      outsideMs: report ? report.outsideMs : null,
+      gl: report ? report.gl : null,                 // this descent's own GL counts
+      calls: report ? report.windowCallsMs : null,   // this descent's own call costs
+      sessionCalls: report ? report.calls : null,    // cumulative since install: a different quantity, kept apart
+      sessionCallsMs: report ? report.callsMs : null,
+      sessionOutsideMs: report ? report.outsideMs : null,
+      sessionGl: report ? report.glSession : null,
       onView: report ? report.onView : null,
       optionalAbsent: report ? report.optionalAbsent : null,
       state: report ? report.state : null,
@@ -743,6 +841,24 @@ module.exports = async (page, log) => {
     const st = await page.evaluate(P.probeState);
     env = A.environment({ page: { viewport: st.viewport, dpr: st.dpr, ua: st.ua, cores: st.cores, deviceMemory: st.mem } });
     measurements.page = { view: st.view, webgl: st.webgl, viewport: st.viewport, dpr: st.dpr, cores: st.cores, deviceMemory: st.mem, ua: st.ua, hasVis3d: st.hasVis3d, vis3dActive: st.vis3dActive };
+    /* Production identity, before anything is measured: a run on unrelated production is not evidence about this build. */
+    const repo = A.repoState();
+    A.productionGuard(rec, repo);
+    const differing = repo.productionMatchesFrozen === false
+      ? A.gitText(['diff', '--name-only', A.FROZEN_M1, '--', '.', ':(exclude)AI-COLLABORATION'])
+      : null;
+    const differingFiles = differing && differing.ok ? differing.stdout.trim().split('\n').filter(Boolean) : [];
+    measurements.identity = {
+      head: repo.head, frozen: A.FROZEN_M1, frozenAncestor: repo.frozenAncestor,
+      productionMatchesFrozen: repo.productionMatchesFrozen, differingProductionFiles: differingFiles,
+      implementationHead: repo.implementationHead, toolingHead: repo.toolingHead,
+    };
+    rec.precondition('frozen-successor', repo.productionMatchesFrozen === true,
+      'the shipped files must equal the frozen implementation ' + String(A.FROZEN_M1).slice(0, 8) +
+      '; an attribution run on other production is not evidence' +
+      (differingFiles.length ? ' — differing production files: ' + differingFiles.join(', ') : ''));
+    rec.precondition('frozen-successor-ancestor', repo.frozenAncestor === true,
+      'the frozen implementation ' + String(A.FROZEN_M1).slice(0, 8) + ' must be an ancestor of HEAD, so the successor is the one named');
     rec.precondition('page-ready', st.hasVis3d && st.hasSys && st.hasPlanet, 'window.__vis3d, window.__sys and window.__planet must all be present');
     rec.precondition('webgl', st.webgl, 'a WebGL context is required: the descent renders through it');
     if (rec.errors.length) throw new Error('the page contract is not what the harness assumes');
@@ -755,6 +871,8 @@ module.exports = async (page, log) => {
       throw new Error('fixture missing');
     }
     rec.precondition('fixture-present', true, fixturePath);
+    const fixtureSha1 = crypto.createHash('sha1').update(text).digest('hex');
+    measurements.fixtureIdentity = { file: FIXTURE, path: fixturePath, bytes: Buffer.byteLength(text), sha1: fixtureSha1 };
 
     const loaded = await page.evaluate(P.loadFixture, { text, label: 'PERF-003 attribution' });
     rec.precondition('fixture-loads', !!(loaded && loaded.ok), 'the committed world must load through Saves.open/Saves.apply');
@@ -799,6 +917,11 @@ module.exports = async (page, log) => {
     const inSession = [];
     for (let n = 1; n <= DESCENTS; n++) {
       const tag = 'session-' + n;
+      /* Same world for every descent: the fixture is re-applied first, so each window starts from the recorded initial
+       * state rather than from wherever the previous window left the world. What the reload could not restore is listed
+       * in the descent's own equivalence record. */
+      const reload = await page.evaluate(P.loadFixture, { text, label: 'PERF-003 attribution (' + tag + ')' });
+      guard('fixture-reloaded-' + tag, !!(reload && reload.ok), tag + ': the fixture could not be re-applied before the descent — ' + String((reload && reload.error) || 'no result'));
       /* Return to the globe with the surface gone, so every descent starts from the same view. */
       await page.evaluate(P.leaveClose);
       await page.evaluate(P.goView, { view: 'globe' });
@@ -864,6 +987,9 @@ module.exports = async (page, log) => {
       guard('descent-opened-' + tag, !!(run && run.endView === 'close'), tag + ': the descent must end in the close-up; ended in ' + String(run && run.endView));
       guard('frames-' + tag, !!(report && report.window.count >= MIN_FRAMES), tag + ': at least ' + MIN_FRAMES + ' frames are required, recorded ' + String(report && report.window.count));
       guard('patch-state-' + tag, !!(after && after.population !== null), tag + ': __patch reported no population, so the simulation state of the window is unknown');
+      guard('playback-preserved-' + tag, !!(before && after && before.playing === after.playing && before.speed === after.speed),
+        tag + ': playback changed across the window (' + JSON.stringify({ before: { playing: before && before.playing, speed: before && before.speed }, after: { playing: after && after.playing, speed: after && after.speed } }) + ')');
+      guard('artifact-' + tag, !!rawWrite.ok, tag + ': the descent record could not be written — ' + String(rawWrite.error || 'unknown'));
       guard('no-instrumentation-loss-' + tag, !!(report && report.absent && report.absent.length === 0), tag + ': a declared wrapper was not installed: ' + String(report && (report.absent || []).join(', ')));
       if (profiled) guard('profile-captured-' + tag, !!(profile && profile.ok && profile.attribution && profile.attribution.ok),
         tag + ': the CPU profile could not be attributed — ' + String((profile && (profile.error || (profile.attribution && profile.attribution.reason))) || 'no profile'));
@@ -874,22 +1000,52 @@ module.exports = async (page, log) => {
     if (FRESH_PAGE) {
       let p2 = null;
       const pageErrors = [];
+      /* A second page that is still rendering and simulating competes with the one being measured, so the fresh-page
+       * descent must not be taken while the session page is alive and busy: its instrumentation is removed, its 3D layer
+       * is switched off and its simulation is paused first, and that state is recorded rather than assumed. */
+      const stoppedFirst = await page.evaluate(function () {
+        try { if (window.__descentAudit && window.__descentAudit.installed) window.__descentAudit.restore(); } catch (e) { /* reported below */ }
+        try { if (window.__vis3d && window.__vis3d.disable) window.__vis3d.disable(); } catch (e) { /* reported below */ }
+        try { eval('playing = false'); } catch (e) { /* reported below */ }
+        let play = null;
+        try { play = typeof playing !== 'undefined' ? !!playing : null; } catch (e) { play = null; }
+        const s = (typeof window.__sys === 'function') ? window.__sys() : null;
+        return {
+          probeInstalled: !!(window.__descentAudit && window.__descentAudit.installed),
+          playing: play, view: s ? s.view : null,
+          vis3dActive: !!(window.__vis3d && window.__vis3d.active && window.__vis3d.active()),
+        };
+      });
+      measurements.freshPageFirstPage = stoppedFirst;
+      installed = false; // the session page is no longer instrumented; there is nothing to uninstall there
+      measurements.uninstall = { ok: stoppedFirst && stoppedFirst.probeInstalled === false, via: 'fresh-page preparation', detail: stoppedFirst };
+      guard('fresh-first-page-stopped', !!(stoppedFirst && stoppedFirst.playing === false && stoppedFirst.vis3dActive === false && stoppedFirst.probeInstalled === false),
+        'the session page must be paused, out of 3D and uninstalled before the fresh page is measured — ' + JSON.stringify(stoppedFirst));
       try {
         p2 = await page.context().newPage();
         p2.on('pageerror', e => pageErrors.push(String(e)));
         p2.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load/.test(m.text())) pageErrors.push('console: ' + m.text()); });
         await p2.goto(page.url(), { waitUntil: 'domcontentloaded' });
         await p2.waitForFunction(descentPageReady, null, { timeout: 30000 });
-        await p2.evaluate(P.loadFixture, { text, label: 'PERF-003 attribution (fresh page)' });
+        const ready2 = await p2.evaluate(descentPageReady);
+        guard('fresh-page-ready', !!ready2, 'the fresh page must finish booting before anything is measured on it');
+        const loaded2 = await p2.evaluate(P.loadFixture, { text, label: 'PERF-003 attribution (fresh page)' });
+        guard('fresh-fixture', !!(loaded2 && loaded2.ok), 'the fresh page must load the committed fixture — ' + String((loaded2 && loaded2.error) || 'no result'));
         const t2 = await p2.evaluate(P.findTile);
+        guard('fresh-tile', !!(t2 && t2.ok && t2.lineages >= 2), 'the fresh page must reach a land tile with at least two measured lineages — ' + JSON.stringify(t2));
+        guard('fresh-tile-identical', !!(t2 && tile && t2.k === tile.k), 'the fresh page must measure the same tile as the session descents — session ' + String(tile && tile.k) + ', fresh ' + String(t2 && t2.k));
         await p2.evaluate(P.goView, { view: 'globe' });
         const on2 = await p2.evaluate(P.set3d, { on: true });
+        guard('fresh-globe-3d', !!(on2 && on2.ok && on2.active), 'the 3D layer must be active on the fresh page before the descent — ' + JSON.stringify(on2));
         const g2 = await A.waitFor(async () => {
           const g = await p2.evaluate(P.globeNow);
           return g && g.ok && g.triangles > 0 ? g : null;
         }, 15000, 250);
+        guard('fresh-globe', !!g2, 'the fresh page\'s globe must report triangles before the descent is measured');
         const i2 = await p2.evaluate(probeInstall, { apply: true, maxFrames: 8000 });
+        guard('fresh-install', !!(i2 && i2.ok && i2.absent && i2.absent.length === 0), 'the fresh page\'s instrumentation must install completely — ' + String((i2 && (i2.error || (i2.absent || []).join(', '))) || 'no result'));
         const cal2 = await p2.evaluate(probeCalibrate, { n: 40000 });
+        guard('fresh-calibration', !!(cal2 && cal2.ok), 'the fresh page\'s wrapper overhead must be measured');
         const before2 = await p2.evaluate(P.stateNow);
         let cdp2 = null, profile2 = null;
         if (WANT_PROFILE) {
@@ -913,6 +1069,8 @@ module.exports = async (page, log) => {
         }
         const after2 = await p2.evaluate(P.stateNow);
         const report2 = await p2.evaluate(probeReport, { fromIndex: (run2 && run2.fromIndex) || 0 });
+        guard('fresh-profile', !WANT_PROFILE || !!(profile2 && profile2.ok && profile2.attribution && profile2.attribution.ok), 'the fresh page\'s CPU profile must be attributable — ' + String((profile2 && (profile2.error || (profile2.attribution && profile2.attribution.reason))) || 'no profile'));
+        guard('fresh-trace', !WANT_TRACE || !!(trace2 && trace2.ok && trace2.events > 0), 'the fresh page\'s trace must record events — ' + String(trace2 && trace2.events));
         const un2 = await p2.evaluate(probeUninstall);
         const rawFile2 = A.uniquePath(TOOL, '.frames.json', 'fresh');
         const rawWrite2 = A.writeJson(rawFile2, {
@@ -922,16 +1080,20 @@ module.exports = async (page, log) => {
           onView: report2.onView, calibration: cal2, uninstall: un2,
         });
         measurements.artifacts['fresh-frames'] = rawWrite2.ok ? rawFile2 : null;
+        guard('fresh-artifact', !!rawWrite2.ok, 'the fresh page\'s descent record must be written — ' + String(rawWrite2.error || 'unknown'));
         measurements.fresh = asDescent(run2, report2, {
           tag: 'fresh', profiled: WANT_PROFILE, traced: WANT_TRACE, before: before2, after: after2,
           profile: profile2, trace: trace2, rawFramesFile: rawWrite2.ok ? rawFile2 : null,
         });
         measurements.fresh.page = {
           sameTile: !!(t2 && tile && t2.k === tile.k), tile: t2, ready: !!g2, layer: on2, install: i2, calibration: cal2,
+          fixture: { file: FIXTURE, sha1: fixtureSha1, bytes: measurements.fixtureIdentity.bytes },
           errors: pageErrors, uninstall: un2,
+          firstPageStopped: stoppedFirst,
           residualDifferences: [
-            'a second page is open while this descent is measured, which the in-session descents did not have',
+            'the session page is still open but paused, out of 3D and uninstrumented; its paused loop can still wake',
             'the fresh page has never rendered the surface, so any once-per-page cache is cold here and warm later',
+            'the fixture is re-applied on the fresh page, so its patch time and culture state start from the file, not from wherever the session had reached',
           ],
         };
         guard('fresh-trigger', !!(run2 && run2.ok), 'the fresh-page descent trigger threw — ' + String((run2 && run2.error) || 'no result'));
@@ -939,6 +1101,7 @@ module.exports = async (page, log) => {
         guard('fresh-frames', !!(report2 && report2.window.count >= MIN_FRAMES), 'the fresh page recorded ' + String(report2 && report2.window.count) + ' frames');
         guard('fresh-page-errors', pageErrors.length === 0, 'the fresh page reported ' + pageErrors.length + ' error(s): ' + pageErrors.slice(0, 3).join(' | '));
         guard('fresh-page-uninstalled', !!(un2 && un2.ok), 'the fresh page\'s wrappers were not all restored: ' + String(un2 && (un2.mismatched || []).join(', ')));
+        guard('fresh-gl-restored', !!(un2 && Number.isFinite(un2.glRestored) && un2.glRestored > 0), 'the fresh page\'s WebGL wrappers must be restored by count — ' + String(un2 && un2.glRestored) + ' restored');
       } catch (e) {
         measurements.fresh = { ok: false, error: String((e && e.message) || e) };
         rec.guard('fresh-page', false, 'the fresh-page descent could not be measured — ' + String((e && e.message) || e));
@@ -965,6 +1128,7 @@ module.exports = async (page, log) => {
         const un = await page.evaluate(probeUninstall);
         measurements.uninstall = un;
         rec.guard('uninstalled', !!(un && un.ok), 'the page\'s wrappers were not all restored: ' + String(un && (un.mismatched || []).join(', ')));
+        rec.guard('gl-restored', !!(un && Number.isFinite(un.glRestored) && un.glRestored > 0), 'the WebGL wrappers were not restored by count: ' + String(un && un.glRestored) + ' restored, ' + String(un && un.glMarkersRemoved) + ' markers removed');
       } catch (e) { measurements.uninstall = { ok: false, error: String((e && e.message) || e) }; }
     }
     try { await page.evaluate(P.leaveClose); await page.evaluate(P.set3d, { on: false }); } catch (e) { /* best effort */ }
@@ -973,8 +1137,13 @@ module.exports = async (page, log) => {
       tool: TOOL, log, rec, measurements, env, limits, startedAt,
       acceptance: A.acceptance([], { reason: 'this tool attributes work during the descent; it evaluates no M1 criterion' }),
       reporting: {
-        descents: measurements.descents.map(d => ({ tag: d.tag, maxInterval: d.maxInterval, longestCallback: d.longestCallback && d.longestCallback.dur, kind: d.longestCallback && d.longestCallback.kind })),
+        descents: measurements.descents.map(d => ({
+          tag: d.tag, maxInterval: d.maxInterval, ownerCount: d.ownerCount, callbackWork: d.callbackWork, outsideMs: d.outsideMs,
+          longestCallback: d.longestCallback && d.longestCallback.dur, kind: d.longestCallback && d.longestCallback.kind,
+          stamps: d.stamps, callbacksPerStamp: d.callbacksPerStamp,
+        })),
         note: 'attribution evidence only: the M1 descent criterion belongs to transitions.js and its preserved 550.6 ms interval',
+        identity: measurements.identity,
       },
     });
     return { passed: done.passed, failed: done.failed };
