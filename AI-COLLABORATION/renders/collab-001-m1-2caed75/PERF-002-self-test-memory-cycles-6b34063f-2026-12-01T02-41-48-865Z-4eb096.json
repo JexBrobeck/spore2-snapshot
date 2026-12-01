@@ -1,0 +1,216 @@
+{
+  "schema": "audit-tool/2",
+  "tool": "memory-cycles",
+  "toolVersion": "2.0.0",
+  "startedAt": "2026-12-01T02:41:48.863Z",
+  "endedAt": "2026-12-01T02:41:48.865Z",
+  "durationMs": 2,
+  "repo": {
+    "head": "6b34063f04ca9727416c09f3ac3a29b9899aeade",
+    "branch": "HEAD",
+    "toolingHead": "6b34063f04ca9727416c09f3ac3a29b9899aeade",
+    "implementationHead": "6b34063f04ca9727416c09f3ac3a29b9899aeade",
+    "dirty": false,
+    "dirtyPaths": [],
+    "productionDirty": null,
+    "productionUntracked": [],
+    "frozenTarget": "2caed7592d12c417c87a0affb346bd037c8e2f56",
+    "frozenAncestor": true,
+    "productionMatchesFrozen": false,
+    "error": "Command failed: git status --porcelain --untracked-files=normal -- . ':(exclude)AI-COLLABORATION'"
+  },
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "win32",
+    "arch": "x64",
+    "cpus": 6,
+    "loadavg": [
+      0,
+      0,
+      0
+    ],
+    "viewport": [
+      400,
+      850
+    ],
+    "cpuThrottle": 1,
+    "rafCap": null,
+    "query": "?nostart",
+    "chromeArgs": null,
+    "chromePath": null,
+    "page": {
+      "viewport": [
+        1400,
+        850
+      ],
+      "dpr": 1,
+      "ua": "self-test",
+      "cores": 8,
+      "deviceMemory": 8
+    }
+  },
+  "preconditions": [
+    {
+      "id": "page-ready",
+      "ok": true,
+      "detail": "window.__vis3d, window.__planet and setView must all be present"
+    },
+    {
+      "id": "webgl",
+      "ok": true,
+      "detail": "a WebGL context is required for any 3D measurement"
+    },
+    {
+      "id": "globe-view",
+      "ok": true,
+      "detail": "view is globe"
+    },
+    {
+      "id": "globe-3d",
+      "ok": true,
+      "detail": "active"
+    }
+  ],
+  "validity": {
+    "status": "invalid",
+    "checked": 3,
+    "failed": 1,
+    "reasons": [
+      "production-matches-frozen: the shipped files must equal the frozen M1 implementation (2caed759) for a result to be M1 evidence"
+    ],
+    "guards": [
+      {
+        "id": "production-matches-frozen",
+        "ok": false,
+        "detail": "the shipped files must equal the frozen M1 implementation (2caed759) for a result to be M1 evidence"
+      },
+      {
+        "id": "fixture-loads",
+        "ok": true,
+        "detail": "settled.s2w.txt: 6 animal lineages"
+      },
+      {
+        "id": "living-tile",
+        "ok": true,
+        "detail": "tile 4021 carries 6 land lineages"
+      }
+    ]
+  },
+  "measurements": {
+    "fixture": "settled.s2w.txt",
+    "cycles": 20,
+    "warmupCycles": 2,
+    "rows": [],
+    "warmup": [],
+    "baseline": null,
+    "profile": {
+      "name": "desktop",
+      "viewport": [
+        1400,
+        850
+      ],
+      "dpr": 1,
+      "cpuThrottle": 1,
+      "criterionApplies": true,
+      "note": "unthrottled desktop viewport: the M1 desktop frame criterion applies"
+    },
+    "page": {
+      "view": "surface",
+      "webgl": true,
+      "viewport": [
+        1400,
+        850
+      ],
+      "dpr": 1,
+      "ua": "self-test"
+    },
+    "gpu": {
+      "ok": true,
+      "renderer": "Mock GPU (self-test)",
+      "vendor": "Mock",
+      "webglVersion": "WebGL 2.0",
+      "maxTexture": 8192,
+      "tier": "high"
+    },
+    "fixtureState": {
+      "ok": true,
+      "animals": 6,
+      "plants": 4,
+      "fungi": 2,
+      "land": 6,
+      "year": 12,
+      "W": 128,
+      "H": 64,
+      "N": 8192,
+      "settlements": 2
+    },
+    "tile": {
+      "ok": true,
+      "k": 4021,
+      "i": 53,
+      "j": 31,
+      "lineages": 6
+    },
+    "cdp": {
+      "ok": true
+    }
+  },
+  "reporting": null,
+  "acceptance": {
+    "scope": "criterion",
+    "status": "not-evaluated",
+    "evaluated": 0,
+    "total": 0,
+    "milestone": "withheld — M1 acceptance needs all five criteria plus the visual record; no single tool can grant it",
+    "criteria": [],
+    "notEvaluatedByThisTool": [
+      {
+        "id": "M1-P99-DESKTOP",
+        "requirement": "desktop standing p99 ≤ 33 ms",
+        "tool": "perf-closeup"
+      },
+      {
+        "id": "M1-DESCENT-MAX",
+        "requirement": "no frame over 100 ms during the descent",
+        "tool": "transitions"
+      },
+      {
+        "id": "M1-GEOMETRY-RETURN",
+        "requirement": "geometry returns to baseline ±5",
+        "tool": "memory-cycles"
+      },
+      {
+        "id": "M1-HEAP-GROWTH",
+        "requirement": "heap growth under 10 MB",
+        "tool": "memory-cycles"
+      },
+      {
+        "id": "M1-NO-MONOTONIC",
+        "requirement": "no monotonic resource accumulation",
+        "tool": "memory-cycles"
+      }
+    ],
+    "reason": "the run stopped before a criterion could be evaluated"
+  },
+  "verdict": "invalid",
+  "classification": {
+    "kind": "validity",
+    "reason": "production-matches-frozen: the shipped files must equal the frozen M1 implementation (2caed759) for a result to be M1 evidence"
+  },
+  "errors": [
+    {
+      "phase": "validity",
+      "code": "E_INVALID",
+      "message": "production-matches-frozen: the shipped files must equal the frozen M1 implementation (2caed759) for a result to be M1 evidence"
+    }
+  ],
+  "limits": [
+    "Forced collection is requested, not guaranteed: the trend and the node/listener/document deltas are reported beside the bytes for that reason.",
+    "Geometry counts come from renderer.info.memory.geometries through __vis3d.info(); they count live GPU resources, not retained JS objects.",
+    "A flat retained heap across these cycles is evidence about these cycles at this SHA, not proof of a leak-free build.",
+    "The 2 MiB figure in the result is a reporting band. M1 acceptance uses heap under 10 MB and geometry ±5.",
+    "This tool measures and classifies. It sets no acceptance threshold; the criteria it evaluates are quoted from VISUAL-002-M1-EVIDENCE.md §5.",
+    "A result belongs only to the repo.implementationHead it names, and only when repo.productionMatchesFrozen is true.",
+    "The v_bench 50 ms gate and the 2 MiB band are reporting classifications, never acceptance."
+  ]
+}
