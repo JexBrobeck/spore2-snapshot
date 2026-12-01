@@ -115,17 +115,23 @@ harness does not bypass initialization — it asserts the boot actually complete
 
 ## 4. Regression coverage
 
-`tests/v_boot_order.js` asserts the observable properties, not the source text:
+`tests/v_boot_order.js` asserts the observable properties, not the source text. It waits for the application to
+report that it is ready, then asserts:
 
-1. `Saves` is defined with a working `esc` when the game runs.
-2. `__sys()` does not throw, and reports a finite, non-negative `frame`.
-3. `frame` and `aTick` are `number` in the page's scope — not a temporal dead zone.
-4. `tick` is installed and the frame counter **advances** across a 700 ms window.
-5. The splash is cleared and the start screen finished initializing.
-6. **No page error** during boot or the observation window.
+1. Readiness within a 30 s ceiling, with the elapsed time, the initial state and the final state recorded.
+2. `Saves` is available with a working `esc`.
+3. `__sys()` is readable and does not throw, and reports a finite, non-negative `frame`.
+4. `frame` and `aTick` are `number` in the page's scope — not a temporal dead zone.
+5. `tick` is installed: the animation loop exists.
+6. The splash is cleared, and the start screen is actually initialized — its overlay and card exist, not merely
+   `window.__newGame`.
+7. Playback is active (`#play` `aria-pressed`), and the frame counter **advances**; advancement is required only once
+   readiness and playback are established.
+8. **No page error** from before the first observation to the end.
 
-A source-order assertion was deliberately avoided: it would pass even while the runtime order was still wrong, which
-is the bug being fixed.
+Two deliberate omissions. A source-order assertion would pass even while the runtime order was still wrong, which is
+the bug being fixed. And no fixed sleep stands in for readiness: a timeout names the conditions still unsatisfied
+rather than asserting against a page that may simply still be starting.
 
 ---
 
@@ -133,8 +139,9 @@ is the bug being fixed.
 
 - `node --check loop.js` and the ordering proof over the source (declaration offset < `__sys` offset < initial-call
   offset; boot gated on `DOMContentLoaded`; no `setTimeout` boot) — **executed here**.
-- `tests/v_boot_order.js` — **written and syntax-checked, not executed**: Chromium cannot start in this environment
-  (24 missing shared libraries, no root). Its first real run is on the machine that reproduces the defect.
+- `tests/v_boot_order.js` — syntax-checked here; **executed by independent verification on Windows** (`a4a97d0`).
+  Its R1 revision below is syntax-checked here and **not executed** (Chromium cannot start in this environment: 24
+  missing shared libraries, no root).
 - No browser was available in this environment. Chromium cannot start here (24 missing shared libraries, no root),
   so neither the cascade nor this correction has been observed running.
 - **What the evidence establishes, and what it does not.** The Windows evidence confirms that both defects fired in the
@@ -143,6 +150,37 @@ is the bug being fixed.
   navigated, so earlier boot errors are invisible to it. How many errors the chain produced, in what order, and whether
   `Saves is not defined` preceded the frame exception remain unestablished, and this document claims none of it. The
   correction addresses two confirmed ordering defects; it is not a validated repair of an observed cascade.
+
+### 5.1 Runtime evidence and the BOOT-001-R1 correction
+
+Independent verification of `15fb9a9` ran six fresh launches — three at 1400×850 and three at 400×850 emulated. One
+desktop launch passed all eleven assertions; the other two desktop launches and all three phone-emulated launches
+failed seven. **No launch raised a page error**, and `Saves` was available in every launch.
+
+Every failed launch reported `frame null -> 0`: `__sys()` was unreadable at the first observation, and the second
+observation 700 ms later reported `frame 0`. The counter and the snapshot became available *between* the two reads.
+
+That is the premature-observation qualification, observed rather than inferred, and it is narrower than it looks: it
+does **not** establish that the game stayed uninitialized through the window — it establishes the opposite, that
+startup completed after the first read. The first version asserted at the moment the page happened to be handed over.
+
+**BOOT-001-R1** corrects the test only:
+
+- The immediate first observation is replaced by a wait on eight named conditions the application establishes itself
+  (`Saves`, readable `__sys()`, initialized `frame` and `aTick`, installed loop, cleared splash, initialized start
+  screen), polled every 100 ms.
+- The ceiling is **30 s**, and it is an observation ceiling — not an application delay, not a performance acceptance
+  threshold. A startup slower than the old 700 ms window still passes.
+- Elapsed time, the initial state and the final state are recorded; on timeout the still-unsatisfied conditions are
+  named in the failure.
+- Frame progression is observed only after readiness, and only when playback is active; otherwise advancement is not
+  required and the reason is recorded.
+- Assertion messages state what was actually found instead of printing a fixed `ok`, and the page-error listener is
+  removed by its own callback reference.
+- Every substantive startup assertion from the first version is preserved.
+
+No production file is touched by R1: `index.html` and `loop.js` are unchanged, and nothing delays or resequences the
+application.
 
 **Known remaining limitation:** the ordering guarantee covers parser-inserted scripts. A future dependency loaded
 dynamically after `DOMContentLoaded` would need its own readiness signal; the loop now fails one panel instead of the
