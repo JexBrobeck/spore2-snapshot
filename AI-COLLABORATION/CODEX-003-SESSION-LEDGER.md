@@ -31,3 +31,9 @@ Browser rerun session 52388. Run `node tests/run.js --full --pages --only v_smok
 ## CODEX-006 — Publication checkpoint
 
 Browser batch 52388 completed with exit 0 and 164/164 checks across eight runs. See [runner output](QA-001-BROWSER-RUN.md). Check remote and working tree before selecting Publish branch in GitHub Desktop. Archive raw output and update this ledger at every meaningful checkpoint. Next independent assignment: run the excluded knockouts suite with an isolated writable KO_RAW destination.
+## CODEX-007 — Portability registration and expanded page verification
+
+- Published checkpoint `79318026cd4a4b4050636c1dc91c06bcd6c2decc` was approved for Windows verification use. Cross-platform and M5 acceptance remain pending.
+- Tooling checkpoint `df56e1dfe86cc324a669303618ad80bc9df5c075`. `node tests/run.js --only t_browser_artifacts` exited 0 with 12/12 checks in 1.0 s. Linux execution pending. `wsl -l -q` reported WSL is not installed.
+- Remaining registered browser gates running in session 80410 with `node tests/run.js --full --pages --only v_ --skip v_smoke,v_saves,v_3d,v_3d_loss,v_3d_surface`. Same Chrome and Playwright settings as above. Configured evidence folder basename `spore2-qa007-5bb2063e-3e97-4fe3-84d3-61c30a846a8f` under that process's sandbox temp directory. Poll and recover the raw logs and browser files before restarting any gate.
+- Full-tier knockouts session 46239 remains active. Output folder basename `spore2-knockouts-5b03de3d-2171-45f0-bca2-b4a47aaf1153`. Collect raw.json and report.json if emitted. Defer timed performance work until the active workloads finish.
