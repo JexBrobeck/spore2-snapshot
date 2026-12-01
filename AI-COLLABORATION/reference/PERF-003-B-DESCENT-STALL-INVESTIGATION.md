@@ -267,3 +267,45 @@ no attribution for the descent yet. Because of correction 3 it will refuse to ru
 the branch's production tree differs from `2b21e91` in `vis3d-surface.js`, `tests/run.js` and
 `tests/t_terrain_identity.js` — which is the intended behaviour: the run belongs on a checkout whose production is the
 frozen successor.
+
+## 12. Execution attempt in the frozen successor checkout
+
+The Director authorized controlled execution: prepare a checkout of the frozen successor, transfer only the audit
+tooling, verify identity, keep the guard fatal, run the mock self-test, then run the browser experiment where Chromium
+exists — and stop, documenting the failure, if a prerequisite fails.
+
+| Step | What was done | Result |
+| --- | --- | --- |
+| 1 | `git worktree add ../attr-frozen 2b21e91` (detached; the visual and performance worktrees stay separate, canonical `main` untouched) | `HEAD is now at 2b21e91 Integrate the accepted BOOT-001 startup correction.` |
+| 2 | Copied **only** `descent-attribution.js`, `descent-attribution-selftest.js` and `lib/audit.js` from `acc6103` into that checkout. Nothing else, and no production file | `git status --porcelain` there shows exactly `M …/audit-tools/lib/audit.js` and the two new tool files; `productionDirty: false`, `productionUntracked: []` |
+| 3 | Verified production identity with the tooling's own `repoState()` | `head 2b21e91…550`, `frozenTarget 2b21e91…550`, `frozenAncestor true`, **`productionMatchesFrozen true`**, `productionDiff { state: 'identical', exitStatus: 0 }` |
+| 4 | Guard preserved | The guard is unchanged and still fatal (`precondition`). The only edit inside it is the *target*: `FROZEN_M1` now names the accepted successor `2b21e91`, and the original baseline `2caed75` is kept as `M1_BASELINE` so earlier evidence is never relabelled. No tolerance, criterion or check was relaxed |
+| 5 | Mock self-test in the execution checkout | **43 passed, 0 failed** (Node `v24.22.1`), including the identity, shared-stamp attribution, wrapper-ownership and restoration checks |
+| 6 | Browser experiment where Chromium is available | **Stopped — no Chromium in this environment.** See below |
+| 7–8 | Per-descent windows, shared-frame attribution, outside-callback work, fixture equivalence, instrumentation restoration | **Not produced.** Nothing is reported that the instrument did not measure |
+| 9 | Stop and document instead of substituting an environment | Done in this section |
+
+### Why step 6 stopped
+
+- `tests/serve.js` requires the `playwright` module; it was installed (`playwright@1.49.1`) and `chromium-1148`
+  downloaded successfully (`PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers`).
+- Chromium then refused to launch: `Host system is missing dependencies to run browsers` — the image has no
+  `libnss3`, `libatk*`, `libgbm1`, `libasound2` and the rest of the headless runtime.
+- Installing them needs root: `sudo npx playwright install-deps chromium` →
+  `sudo: The "no new privileges" flag is set, which prevents sudo from running as root`. `apt-get update` /
+  `apt-get download` are unavailable in this sandbox (exit 100), so the packages could not even be unpacked locally.
+- The chat's cloud browser is **not** a substitute: it is a separate, user-facing browser this harness cannot drive,
+  its frame cadence is quantised to 16.7 ms (a 3D-off page medians 66.6 ms), and evidence taken there would not be the
+  instrument's output. Per item 9 the run stops rather than producing numbers from an unverified environment.
+
+### What is still outstanding, and exactly what unlocks it
+
+On a machine with Chromium and its runtime libraries, in the frozen checkout:
+
+```
+CPU=4 node tests/serve.js AI-COLLABORATION/reference/audit-tools/descent-attribution.js
+```
+
+That produces the per-descent windows, the shared-stamp attribution with its `outsideMs`, the fixture and tile
+equivalence records, the GL-wrapper installation/restoration report, the CPU profile and the reduced trace. Until it
+runs, **no attribution exists for the 550.6 ms interval** and none is inferred here.
