@@ -411,7 +411,11 @@ export function create(canvas, opts) {
   let lastYear = -1, lastTier = '', lastTexKey = '', spin = 0, surfaceTex = null, cloudTex = null, oceanTex = null, snapshot = null, focused = null;
   let lastGeo = null; // M5.1: the summary of the last built surface field (drawn pixels, land share, apparent gain)
   let lastBuildAt = 0; // M5.1: wall-clock time of the last texture build (rate limit, never a simulation clock)
-  let lastIdKey = ''; // M5.1: which world the current texture belongs to (seed, grid, body, tier)
+  let lastIdKey = ''; // M5.1: which world the current texture belongs to (seed, grid, body, tier, data fingerprint)
+  /* M5 R2 (B1): the field is built off the main thread when the page can. A reply is a refinement of the planet already
+   * on screen, never a different planet's geography, so it is installed only under the key it was asked for. */
+  let geoWorker = null, geoWorkerOff = false, geoSeq = 0, geoPending = null, geoError = '';
+  let geoBuilt = { mode: 'none', ms: 0, pixels: 0, builds: 0, workerMs: 0 };
   let lastFit = 0; // M5.2: the framing distance the last frame asked for (evidence, never a control)
   let globeArrive = null; // M5.2: a time-based arrival at a world, so coming back from the system is a move, not a cut
   let entry = { yaw: 0.62, pitch: 0.34 }; // M5.2: the heading the ground camera inherits from the globe
@@ -421,13 +425,39 @@ export function create(canvas, opts) {
   let globeOrbited = false; // the player has turned the globe themselves: leave the sun-chasing alone
   const tmp = [0, 0, 0];
 
-  function refreshTextures(P, biomes, size, key) {
+  const nowClock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+  /* M5 R2 (B1): one place installs a field, whoever built it. `mode` is evidence, not decoration: 'sync' means this
+   * thread blocked for `ms`, 'worker' means it did not. */
+  function installSurface(tex, summary, key, ms, mode) {
     if (surfaceTex) surfaceTex.dispose();
-    const built = geoTexture(P, biomes, size, Math.max(4, Math.round(size / 2)), maxAniso);
-    surfaceTex = built.texture;
-    lastGeo = built.summary; // the field summary lives in create()'s scope, where the evidence reader can see it
-    surfaceMat.map = surfaceTex;
+    surfaceTex = tex;
+    surfaceMat.map = tex;
     surfaceMat.needsUpdate = true;
+    lastGeo = summary; // the field summary lives in create()'s scope, where the evidence reader can see it
+    lastTexKey = key;
+    lastBuildAt = nowClock();
+    geoBuilt = { mode, ms, pixels: summary.width, builds: geoBuilt.builds + 1,
+      workerMs: mode === 'worker' ? ms : geoBuilt.workerMs };
+  }
+
+  function textureFromPixels(px, w, h) {
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    cv.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    if (maxAniso) tex.anisotropy = maxAniso;
+    return tex;
+  }
+
+  /* Weather and the sea's roughness are small next to the field and belong to the same key: rebuilt with it, once.
+   * A worker reply upgrades only the field, because the weather has not changed under it. */
+  function rebuildWeather(P) {
     if (cloudTex) cloudTex.dispose();
     cloudTex = cloudTexture(P);
     for (const m of cloudMats) { m.alphaMap = cloudTex; m.needsUpdate = true; }
@@ -435,8 +465,75 @@ export function create(canvas, opts) {
     oceanTex = oceanRoughnessTexture(P);
     surfaceMat.roughnessMap = oceanTex;
     surfaceMat.needsUpdate = true;
+  }
+
+  function refreshTextures(P, biomes, size, key) {
+    const t0 = nowClock();
+    const built = GEO.buildPixels(P, biomes, size, Math.max(4, Math.round(size / 2)), { detail: true });
+    const ms = +(nowClock() - t0).toFixed(1);
+    installSurface(textureFromPixels(built.pixels, built.width, built.height), built.summary, key, ms, 'sync');
+    rebuildWeather(P);
     lastYear = P.year;
-    lastTexKey = key;
+  }
+
+  /** The drawn size for a tier: 768x384 on a wide screen, 512x256 on a low-memory device. */
+  const fullGeo = tier => (tier === 'low' ? 512 : tier === 'high' ? 768 : 640);
+  /** The first field after a switch, drawn where it is needed when no worker exists: 96 ms measured, against 217 ms. */
+  const fastGeo = tier => (tier === 'low' ? 384 : 512);
+
+  function geoWorkerFor() {
+    if (geoWorkerOff || typeof Worker !== 'function' || typeof URL !== 'function') return null;
+    if (geoWorker) return geoWorker;
+    try {
+      geoWorker = new Worker(new URL('./vis3d-geo-worker.js', import.meta.url), { type: 'module' });
+      geoWorker.onmessage = onGeoResult;
+      geoWorker.onerror = ev => { geoWorkerOff = true; geoPending = null; geoError = 'worker error: ' + String((ev && ev.message) || 'load failed'); try { geoWorker.terminate(); } catch (e) {} geoWorker = null; };
+    } catch (e) { geoWorkerOff = true; geoWorker = null; }
+    return geoWorker;
+  }
+
+  function onGeoResult(ev) {
+    const m = ev.data || {};
+    if (!m.ok) { geoPending = null; geoWorkerOff = true; geoError = 'worker build: ' + String(m.error || 'failed'); try { geoWorker.terminate(); } catch (e) {} geoWorker = null; return; }
+    if (m.id !== geoSeq || m.key !== geoPending) return; // superseded by a later request
+    geoPending = null;
+    if (dead || !snapshot || !snapshot.planet) return;
+    installSurface(textureFromPixels(new Uint8ClampedArray(m.pixels), m.width, m.height), m.summary, m.key, m.ms, 'worker');
+  }
+
+  /**
+   * Exactly the data the builder reads, and nothing else: the five recorded fields, the grid size and the seed.
+   *
+   * The first version of this posted the whole planet snapshot, which failed to clone (a snapshot carries objects that
+   * are not structured-cloneable), and the failure path switched the worker off for the session — so the field was built
+   * on the main thread as before, and nothing said so. A payload that is *by construction* a set of typed arrays cannot
+   * fail to clone, and the biome table is reduced to the one property the drawing uses (`color`), so the worker's output
+   * is identical to the main thread's rather than merely similar.
+   */
+  function geoPayload(P, biomes) {
+    const copy = (a, T) => (a ? new T(a) : null);
+    const planet = {
+      W: P.W | 0, H: P.H | 0,
+      elev: copy(P.elev, Float32Array), ice: copy(P.ice, Float32Array),
+      flow: copy(P.flow, Float32Array), plank: copy(P.plank, Float32Array),
+      biome: copy(P.biome, Uint8Array),
+      p: { seed: (P.p && P.p.seed) | 0 }
+    };
+    const palette = biomes ? biomes.map(b => (b && b.color ? { color: [b.color[0], b.color[1], b.color[2]] } : null)) : null;
+    return { P: planet, biomes: palette };
+  }
+
+  /** Ask for a field off the main thread. False means "there is no worker here": the caller builds it itself. */
+  function requestGeo(P, biomes, size, key) {
+    const w = geoWorkerFor();
+    if (!w) return false;
+    const id = ++geoSeq;
+    try {
+      const payload = geoPayload(P, biomes);
+      w.postMessage({ id, key, width: size, height: Math.max(4, Math.round(size / 2)), P: payload.P, biomes: payload.biomes });
+      geoPending = key;
+      return true;
+    } catch (e) { geoWorkerOff = true; geoPending = null; geoError = String((e && e.name) + ': ' + (e && e.message)); return false; }
   }
 
   const api = {
@@ -491,17 +588,23 @@ export function create(canvas, opts) {
        * would be wrong, not merely late. A change of year — a new ice cover, a shifted biome — is a refresh, and a refresh
        * waits at least 20 s of wall clock, so at x64 the clock cannot rebuild a 768x384 field every second. The drawn
        * fields then lag a fast clock by at most that window, which is bounded and disclosed. */
-      const idKey = [(P.p && P.p.seed), P.W, P.H, snap.cur, snap.tier].join(':');
+      /* M5 R2 (B1): the identity names the *data* too. A save loaded over this world, a world replaced, or an edited
+       * biome table can keep the seed and change every array the drawing reads. */
+      const idKey = [(P.p && P.p.seed), P.W, P.H, snap.cur, snap.tier, GEO.fingerprint(P)].join(':');
       const stale = !surfaceTex || texKey !== lastTexKey || snap.tier !== lastTier;
-      if (stale && (!surfaceTex || idKey !== lastIdKey || nowMs - lastBuildAt > 20000)) {
+      /* Two different jobs wear the word "stale". A different world cannot be shown late — the texture on screen would
+       * be another planet's geography — so it is drawn here at once: at the fast size when a worker can refine it a
+       * moment later, at full size when it cannot. A newer year of the same world can wait: the picture stays correct and
+       * only ages, so it is built off the main thread and swapped in when it arrives. Either way the 20 s floor stands,
+       * so a fast clock cannot turn refreshes into a steady stutter. */
+      if (stale && (!surfaceTex || idKey !== lastIdKey)) {
         lastIdKey = idKey;
         lastTier = snap.tier;
-        /* M5.1: 768 x 384 drawn from the continuous field on a wide screen, 512 x 256 on a low-memory device — 5.3x and
-         * 3.6x the recorded grid along a row. The source grid is unchanged; only the drawn resolution is. The build is
-         * 204-220 ms measured (see the M5 evidence), so it is also rate-limited below: a fast clock cannot turn texture
-         * refreshes into a steady stutter. */
-        refreshTextures(P, snap.biomes, snap.tier === 'low' ? 512 : snap.tier === 'high' ? 768 : 640, texKey);
-        lastBuildAt = nowMs;
+        if (requestGeo(P, snap.biomes, fullGeo(snap.tier), texKey)) refreshTextures(P, snap.biomes, fastGeo(snap.tier), texKey);
+        else refreshTextures(P, snap.biomes, fullGeo(snap.tier), texKey);
+      } else if (stale && nowMs - lastBuildAt > 20000) {
+        lastTier = snap.tier;
+        if (!requestGeo(P, snap.biomes, fullGeo(snap.tier), texKey)) refreshTextures(P, snap.biomes, fullGeo(snap.tier), texKey);
       }
       const lk = (P.settlements ? P.settlements.length : 0) + ':' + P.W + 'x' + P.H + ':' + (P.year | 0) + ':' + (P.p && P.p.seed) + ':' + snap.cur;
       if (lk !== lightsKey) { lightsKey = lk; buildLights(P); }
@@ -750,8 +853,13 @@ export function create(canvas, opts) {
       return { calls, triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, budget,
         geo: lastGeo, surface: surface ? surface.surfaceInfo() : null };
     },
-    /** VISUAL-006 M5.1: the last built surface field — drawn pixels, land share, the authoritative grid it came from. */
-    geo() { return lastGeo ? Object.assign({ texture: lastTexKey }, lastGeo) : null; },
+    /** VISUAL-006 M5.1: the last built surface field — drawn pixels, land share, the authoritative grid it came from.
+     * M5 R2 adds how it was built: on this thread or a worker, and how long the build took. */
+    geo() {
+      const build = Object.assign({ mode: 'none', ms: 0, pixels: 0, builds: 0, workerMs: 0 }, geoBuilt);
+      return lastGeo ? Object.assign({ texture: lastTexKey }, lastGeo,
+        { build, worker: !!geoWorker && !geoWorkerOff, pending: !!geoPending, error: geoError || null }) : null;
+    },
     /** VISUAL-006 M5.2: the heading the ground camera inherits, whether an arrival is in flight, and where the camera
      * actually stands — so framing can be reported as a number instead of judged from a picture. */
     transition() {
@@ -777,6 +885,7 @@ export function create(canvas, opts) {
     surfaceDebug() { return surface ? surface.debug() : null; },
     surfaceExit() { if (surface) { surface.dispose(); surface = null; } if (mode === 'surface') mode = 'globe'; },
     dispose() {
+      if (geoWorker) { try { geoWorker.terminate(); } catch (e) {} geoWorker = null; geoPending = null; }
       if (surface) { surface.dispose(); surface = null; }
       if (surfaceTex) surfaceTex.dispose();
       if (cloudTex) cloudTex.dispose();

@@ -231,6 +231,29 @@ export function colourAt(P, biomes, u, v, opts, out) {
  * Returns the pixels and a small summary the evidence file records (land share, river pixels, the cost of the build).
  * One build per planet, never per frame: the caller caches it by the planet's texture key.
  */
+/**
+ * VISUAL-006 M5 R2: an identity for the *data* a field is drawn from, not for the planet that happens to own it.
+ *
+ * A cache key that names only the seed and the grid cannot tell two worlds apart when a save is loaded over this one, a
+ * world is replaced, or the biome table is edited: the seed can be identical while the arrays underneath it are not, and
+ * the texture on screen would then be geography that no longer exists. This walks the five recorded fields the drawing
+ * reads, at a stride that keeps the cost near a tenth of a millisecond, and folds them into one short string. It is a
+ * fingerprint for cache invalidation, not a checksum for integrity, and it is never shown to the player.
+ */
+export function fingerprint(P) {
+  if (!P) return '0';
+  let h = 2166136261 >>> 0, seen = 0;
+  for (const f of ['elev', 'ice', 'flow', 'plank', 'biome']) {
+    const a = P[f];
+    if (!a || !a.length) continue;
+    const stride = Math.max(1, Math.floor(a.length / 257));
+    for (let i = 0; i < a.length; i += stride) {
+      h ^= Math.round(a[i]) & 0xffff; h = Math.imul(h, 16777619) >>> 0; seen++;
+    }
+  }
+  return seen ? h.toString(36) + '.' + seen.toString(36) : '0';
+}
+
 export function buildPixels(P, biomes, width, height, opts) {
   const w = Math.max(8, width | 0), h = Math.max(4, height | 0);
   const px = new Uint8ClampedArray(w * h * 4);

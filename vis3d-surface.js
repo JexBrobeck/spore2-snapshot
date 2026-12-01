@@ -38,6 +38,8 @@ export function createSurface(opts) {
   let structural = '', ecology = '', terrainKey = '';
   let active = false, entering = 0, time = 0;
   let yaw = 0.62, pitch = 0.34, dist = 15.5, camDist = 15.5;
+  let fogBase = 0.0105;   // the biome's own fog density; the entry wash scales it, never replaces it
+  let washNow = 0;        // M5 R2 (B4): how much of the atmospheric entry wash is showing, 0..1
   const target = new THREE.Vector3();
   let terrain = null, water = null, plantMeshes = [], fungusMeshes = [], plantCache = new Map();
   /* M4: the plants shade the ground under them. The factor is computed from the same placements the instances use and
@@ -62,7 +64,8 @@ export function createSurface(opts) {
   function setSky(prof) {
     scene.background = new THREE.Color(prof.skyLow[0] / 255, prof.skyLow[1] / 255, prof.skyLow[2] / 255);
     /* VISUAL-004 M3: atmospheric depth is the biome's (vis3d-surface-core biomeProfile), not one number for every world. */
-    scene.fog = new THREE.FogExp2(new THREE.Color(prof.fog[0] / 255, prof.fog[1] / 255, prof.fog[2] / 255), prof.fogDensity || 0.0105);
+    fogBase = prof.fogDensity || 0.0105;
+    scene.fog = new THREE.FogExp2(new THREE.Color(prof.fog[0] / 255, prof.fog[1] / 255, prof.fog[2] / 255), fogBase);
   }
 
   function makeTerrain() {
@@ -117,7 +120,7 @@ export function createSurface(opts) {
     const g = new THREE.PlaneGeometry(SIZE, SIZE);
     g.rotateX(-Math.PI / 2);
     water = new THREE.Mesh(g, matWater);
-    water.position.y = 0.032;
+    water.position.y = S.WATER_Y; // the same height the animal pose floats a body at (M5 R2, B2)
     water.frustumCulled = false;
     content.add(water);
     matWater.color.setRGB(biome.sea[0] / 255, biome.sea[1] / 255, biome.sea[2] / 255);
@@ -464,13 +467,22 @@ export function createSurface(opts) {
     const lit = S.clamp(0.22 + level * 1.5, 0.1, 1.4), night = S.clamp(1 - lit * 1.15, 0, 0.82);
     const hi0 = S.mix(biome.skyLow, biome.skyTop, level), lo = S.mix(biome.skyLow, [12, 16, 30], night * 0.7);
     /* M4: a sunrise/sunset tint at the horizon of the sky itself, and a warmer star at the same moment. */
-    const hi = S.mix(hi0, [238, 156, 96], warm * 0.38);
+    const hiBase = S.mix(hi0, [238, 156, 96], warm * 0.38);
     /* M5.4: horizon haze is the planet's own atmosphere colour, so the ground horizon and the globe's limb agree. */
     const look = planetLookNow();
+    /* M5 R2 (B4): the descent starts inside the air. For the length of the entry swoop the sky is washed toward the
+     * planet's own atmosphere colour and the haze is thicker, then both clear. It is a presentation wash over an
+     * existing camera move, not a claim that the surface is reached continuously — the globe and the ground are still
+     * two representations, and this shortens the jump between them without pretending they are one. */
+    washNow = 1 - S.smooth(0, 1, Math.min(1, entering));
+    const hi = look ? S.mix(hiBase, look.haze, 0.55 * washNow) : hiBase;
     const fogCol = look ? S.mix(lo, look.haze, 0.14 + 0.2 * (1 - night)) : lo;
     scene.background.setRGB(hi[0] / 255, hi[1] / 255, hi[2] / 255);
     sun.color.setRGB(1, 0.95 - 0.1 * warm, 0.85 - 0.3 * warm);
-    if (scene.fog) scene.fog.color.setRGB(fogCol[0] / 255, fogCol[1] / 255, fogCol[2] / 255);
+    if (scene.fog) {
+      scene.fog.color.setRGB(fogCol[0] / 255, fogCol[1] / 255, fogCol[2] / 255);
+      scene.fog.density = fogBase * (1 + 1.8 * washNow);
+    }
     sun.intensity = 0.3 + 2.2 * lit;
     hemi.intensity = 0.28 + 0.6 * lit;
     hemi.color.setRGB(hi[0] / 255, hi[1] / 255, hi[2] / 255);
@@ -490,7 +502,9 @@ export function createSurface(opts) {
 
   function updateCamera(dt) {
     if (entering < 1) entering = Math.min(1, entering + dt / 1.15);
-    const t = S.smooth(0, 1, entering), d0 = 60, p0 = 1.28, y0 = yaw + 0.55;
+    /* M5 R2 (B4): the swoop starts on the heading the globe handed over, not 31 degrees off it. The old offset turned
+     * the descent into a swing followed by a correction; the entry now arrives where the player was looking. */
+    const t = S.smooth(0, 1, entering), d0 = 60, p0 = 1.28, y0 = yaw;
     camDist = S.lerp(d0, dist, t);
     const pp = S.lerp(p0, pitch, t), yy = S.lerp(y0, yaw, t);
     const cp = Math.cos(pp);
@@ -547,7 +561,7 @@ export function createSurface(opts) {
       for (const m of fungusMeshes) add(m.mesh, m.mesh.count);
       if (animals) for (const t of ANIMAL_PARTS) { const m = animals.meshes[t]; if (m.count > 0) add(m, m.count); }
       geoms = (plantCache.size || 0) + (animals ? ANIMAL_PARTS.length : 0) + (terrain ? 1 : 0) + (water ? 1 : 0);
-      return { calls, triangles: Math.round(tris), geometries: geoms, plants: plantMeshes.reduce((a, m) => a + m.list.length, 0), fungi: fungusMeshes.reduce((a, m) => a + m.list.length, 0), animals: renderedAnimals, budget: prof, selected, fogDensity: biome ? biome.fogDensity : null };
+      return { calls, triangles: Math.round(tris), geometries: geoms, plants: plantMeshes.reduce((a, m) => a + m.list.length, 0), fungi: fungusMeshes.reduce((a, m) => a + m.list.length, 0), animals: renderedAnimals, budget: prof, selected, fogDensity: biome ? biome.fogDensity : null, entering: +entering.toFixed(3), entryWash: +washNow.toFixed(3) };
     },
     /** Read-only: a copy of the last submitted frame. Nothing here recomputes a pose or touches animation state. */
     debug() {

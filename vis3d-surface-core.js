@@ -18,6 +18,10 @@
   const CROP = 0.8;              // the central 80 % of the patch is on screen; edge wraps stay hidden
   const CROP_HALF = CROP * SIZE / 2;
   const FLAT_R = 10;             // the playable centre is gently flattened inside this radius
+  /* M5 R2 (B2): the height the water is drawn at. The terrain under it is the recorded seabed, which is why an animal
+   * placed at "the ground" in shallow water stood below the surface with its legs through it. One constant, used by the
+   * water mesh and by the animal pose, so the two cannot drift. */
+  const WATER_Y = 0.032;
 
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -220,8 +224,13 @@
       if (!sp) break;
       const q = clusteredScatter(seed, k, i, centres, SIZE * 0.46);
       const h = heightAtCell(P, (k % P.W) + q.x / SIZE * WINDOW_CELLS, ((k / P.W) | 0) + q.z / SIZE * WINDOW_CELLS);
-      if (h <= 0.5) continue; // no plant in the sea
-      out.push({ sp, x: q.x, z: q.z, rot: q.rot, scale: 0.72 + 0.55 * hash2(seed, i, k + 5), phase: hash2(seed, i, k + 9) * Math.PI * 2, h });
+      /* M5 R2 (B3): no plant in the sea — except a reed. A blade-leaved, low-stemmed lineage is what the record calls
+       * shoreline growth, so it is allowed to stand at the water's edge, which is where it belongs and where the ground
+       * used to be bare. The type comes from the recorded traits; nothing new is placed. */
+      const reed = sp.leafType === 'blade' && ((sp.L && (sp.L.stem | 0)) || 0) <= 1;
+      if (h <= (reed ? 0.02 : 0.5)) continue;
+      const scale = (0.72 + 0.55 * hash2(seed, i, k + 5)) * (reed ? 0.85 : 1);
+      out.push({ sp, x: q.x, z: q.z, rot: q.rot, scale, phase: hash2(seed, i, k + 9) * Math.PI * 2, h });
     }
     return out;
   }
@@ -598,9 +607,20 @@
     const behaviour = sick ? 'Resting (sick)' : resting ? 'Resting' : grazing ? 'Feeding'
       : flying ? 'Flying' : swimming ? 'Swimming'
         : moving ? (effort > 0.55 ? 'Running' : 'Walking') : 'Standing';
-    const w = patchToWorld(a.x, a.y), y = win ? heightAtWorld(win, w.x, w.z) : 0;
+    const w = patchToWorld(a.x, a.y), ground = win ? heightAtWorld(win, w.x, w.z) : 0;
+    /* M5 R2 (B2): a body in the water is at the waterline, not on the seabed.
+     *
+     * The reported defect: animals at the shoreline read as sticks with limbs passing through the water. The cause was
+     * arithmetic, not art — the pose took the terrain height, and under the sea that height is the seabed, so a body in
+     * shallow water was drawn several metres below the surface the water mesh is at. Nothing here invents a habitat: the
+     * waterline is the height the renderer already draws the sea at, and the recorded behaviour still decides whether a
+     * body is Swimming, Walking or Standing. A finned body sits *in* the water; anything else that has waded in stands on
+     * the bottom of it with its body clear of the surface, which is what shallow water looks like. */
+    const wet = ground < WATER_Y;
+    const bob = swimming ? Math.sin((st.phase || 0) * 0.9) * 0.006 : 0;
+    const y = wet ? WATER_Y + bob + (swimming ? -0.012 : 0.012) : ground;
     return {
-      id: a.id, x: w.x, z: w.z, y, yaw: -(a.th || 0), phase: st.phase,
+      id: a.id, x: w.x, z: w.z, y, wet, yaw: -(a.th || 0), phase: st.phase,
       effort, moving, grazing, resting, flying, swimming, still: st.still || 0,
       turn, behaviour, visible: patchVisible(a.x, a.y), sick: !!a.sick, alive: !!a.alive
     };
@@ -731,7 +751,7 @@
   }
 
   const api = {
-    SIZE, WINDOW_CELLS, TERRAIN_H, PATCH_W, PATCH_H, CROP, FLAT_R, GROUND,
+    SIZE, WINDOW_CELLS, TERRAIN_H, PATCH_W, PATCH_H, CROP, FLAT_R, WATER_Y, GROUND,
     clamp, lerp, smooth, mix, rgb, hash, hash2, wrapDelta, wrapAngle,
     biomeProfile,
     elevAt, heightAtCell, worldY, terrainWindow, heightAtWorld, gridAt, reliefWindow, reliefKey,
