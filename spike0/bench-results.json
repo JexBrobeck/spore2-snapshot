@@ -1,0 +1,745 @@
+{
+  "planet": {
+    "seed": 424242,
+    "W": 144,
+    "H": 72,
+    "cells": 10368
+  },
+  "node": "v24.22.1",
+  "host": "AMD Ryzen 7 3800X 8-Core Processor",
+  "repeats": 7,
+  "locations": [
+    {
+      "name": "mid",
+      "i": 72,
+      "j": 36,
+      "elev": 44.73
+    },
+    {
+      "name": "ocean",
+      "i": 107,
+      "j": 52,
+      "elev": -7000
+    },
+    {
+      "name": "coast",
+      "i": 0,
+      "j": 41,
+      "elev": 17.16
+    },
+    {
+      "name": "mountain",
+      "i": 91,
+      "j": 38,
+      "elev": 6016
+    },
+    {
+      "name": "ice",
+      "i": 0,
+      "j": 0,
+      "elev": -4999.25
+    },
+    {
+      "name": "vegetated",
+      "i": 62,
+      "j": 23,
+      "elev": 109.82
+    }
+  ],
+  "matrix": [
+    {
+      "cells": 1,
+      "res": 5,
+      "ms": 0.05,
+      "p95": 3.08,
+      "tris": 90,
+      "kb": 2.46,
+      "msPerCell": 0.05,
+      "perLocation": [
+        {
+          "name": "mid",
+          "ms": 0.16
+        },
+        {
+          "name": "ocean",
+          "ms": 0.06
+        },
+        {
+          "name": "coast",
+          "ms": 0.05
+        },
+        {
+          "name": "mountain",
+          "ms": 0.05
+        },
+        {
+          "name": "ice",
+          "ms": 0.03
+        },
+        {
+          "name": "vegetated",
+          "ms": 0.03
+        }
+      ]
+    },
+    {
+      "cells": 1,
+      "res": 9,
+      "ms": 0.03,
+      "p95": 3.87,
+      "tris": 234,
+      "kb": 5.88,
+      "msPerCell": 0.03,
+      "perLocation": [
+        {
+          "name": "mid",
+          "ms": 0.09
+        },
+        {
+          "name": "ocean",
+          "ms": 0.03
+        },
+        {
+          "name": "coast",
+          "ms": 0.03
+        },
+        {
+          "name": "mountain",
+          "ms": 0.03
+        },
+        {
+          "name": "ice",
+          "ms": 0.03
+        },
+        {
+          "name": "vegetated",
+          "ms": 0.03
+        }
+      ]
+    },
+    {
+      "cells": 2,
+      "res": 5,
+      "ms": 0.04,
+      "p95": 1.8,
+      "tris": 90,
+      "kb": 2.46,
+      "msPerCell": 0.01,
+      "perLocation": [
+        {
+          "name": "mid",
+          "ms": 0.04
+        },
+        {
+          "name": "ocean",
+          "ms": 0.04
+        },
+        {
+          "name": "coast",
+          "ms": 0.04
+        },
+        {
+          "name": "mountain",
+          "ms": 0.04
+        },
+        {
+          "name": "ice",
+          "ms": 0.04
+        },
+        {
+          "name": "vegetated",
+          "ms": 0.04
+        }
+      ]
+    },
+    {
+      "cells": 2,
+      "res": 9,
+      "ms": 0.1,
+      "p95": 0.22,
+      "tris": 234,
+      "kb": 5.88,
+      "msPerCell": 0.02,
+      "perLocation": [
+        {
+          "name": "mid",
+          "ms": 0.1
+        },
+        {
+          "name": "ocean",
+          "ms": 0.1
+        },
+        {
+          "name": "coast",
+          "ms": 0.1
+        },
+        {
+          "name": "mountain",
+          "ms": 0.03
+        },
+        {
+          "name": "ice",
+          "ms": 0.03
+        },
+        {
+          "name": "vegetated",
+          "ms": 0.03
+        }
+      ]
+    },
+    {
+      "cells": 2,
+      "res": 17,
+      "ms": 0.09,
+      "p95": 0.68,
+      "tris": 714,
+      "kb": 16.95,
+      "msPerCell": 0.02,
+      "perLocation": [
+        {
+          "name": "mid",
+          "ms": 0.09
+        },
+        {
+          "name": "ocean",
+          "ms": 0.08
+        },
+        {
+          "name": "coast",
+          "ms": 0.08
+        },
+        {
+          "name": "mountain",
+          "ms": 0.09
+        },
+        {
+          "name": "ice",
+          "ms": 0.08
+        },
+        {
+          "name": "vegetated",
+          "ms": 0.09
+        }
+      ]
+    },
+    {
+      "cells": 3,
+      "res": 5,
+      "ms": 0.01,
+      "p95": 0.03,
+      "tris": 90,
+      "kb": 2.46,
+      "msPerCell": 0,
+      "perLocation": [
+        {
+          "name": "mid",
+          "ms": 0.01
+        },
+        {
+          "name": "ocean",
+          "ms": 0.01
+        },
+        {
+          "name": "coast",
+          "ms": 0.01
+        },
+        {
+          "name": "mountain",
+          "ms": 0.01
+        },
+        {
+          "name": "ice",
+          "ms": 0.01
+        },
+        {
+          "name": "vegetated",
+          "ms": 0.01
+        }
+      ]
+    },
+    {
+      "cells": 3,
+      "res": 9,
+      "ms": 0.03,
+      "p95": 0.04,
+      "tris": 234,
+      "kb": 5.88,
+      "msPerCell": 0,
+      "perLocation": [
+        {
+          "name": "mid",
+          "ms": 0.03
+        },
+        {
+          "name": "ocean",
+          "ms": 0.03
+        },
+        {
+          "name": "coast",
+          "ms": 0.03
+        },
+        {
+          "name": "mountain",
+          "ms": 0.03
+        },
+        {
+          "name": "ice",
+          "ms": 0.03
+        },
+        {
+          "name": "vegetated",
+          "ms": 0.03
+        }
+      ]
+    },
+    {
+      "cells": 3,
+      "res": 17,
+      "ms": 0.08,
+      "p95": 2.03,
+      "tris": 714,
+      "kb": 16.95,
+      "msPerCell": 0.01,
+      "perLocation": [
+        {
+          "name": "mid",
+          "ms": 0.09
+        },
+        {
+          "name": "ocean",
+          "ms": 0.08
+        },
+        {
+          "name": "coast",
+          "ms": 0.08
+        },
+        {
+          "name": "mountain",
+          "ms": 0.09
+        },
+        {
+          "name": "ice",
+          "ms": 0.08
+        },
+        {
+          "name": "vegetated",
+          "ms": 0.08
+        }
+      ]
+    },
+    {
+      "cells": 4,
+      "res": 5,
+      "ms": 0.01,
+      "p95": 0.02,
+      "tris": 90,
+      "kb": 2.46,
+      "msPerCell": 0,
+      "perLocation": [
+        {
+          "name": "mid",
+          "ms": 0.01
+        },
+        {
+          "name": "ocean",
+          "ms": 0.01
+        },
+        {
+          "name": "coast",
+          "ms": 0.01
+        },
+        {
+          "name": "mountain",
+          "ms": 0.01
+        },
+        {
+          "name": "ice",
+          "ms": 0.01
+        },
+        {
+          "name": "vegetated",
+          "ms": 0.01
+        }
+      ]
+    },
+    {
+      "cells": 4,
+      "res": 9,
+      "ms": 0.02,
+      "p95": 0.84,
+      "tris": 234,
+      "kb": 5.88,
+      "msPerCell": 0,
+      "perLocation": [
+        {
+          "name": "mid",
+          "ms": 0.02
+        },
+        {
+          "name": "ocean",
+          "ms": 0.02
+        },
+        {
+          "name": "coast",
+          "ms": 0.02
+        },
+        {
+          "name": "mountain",
+          "ms": 0.02
+        },
+        {
+          "name": "ice",
+          "ms": 0.02
+        },
+        {
+          "name": "vegetated",
+          "ms": 0.02
+        }
+      ]
+    },
+    {
+      "cells": 4,
+      "res": 17,
+      "ms": 0.07,
+      "p95": 6.29,
+      "tris": 714,
+      "kb": 16.95,
+      "msPerCell": 0,
+      "perLocation": [
+        {
+          "name": "mid",
+          "ms": 0.08
+        },
+        {
+          "name": "ocean",
+          "ms": 0.07
+        },
+        {
+          "name": "coast",
+          "ms": 0.06
+        },
+        {
+          "name": "mountain",
+          "ms": 0.07
+        },
+        {
+          "name": "ice",
+          "ms": 0.06
+        },
+        {
+          "name": "vegetated",
+          "ms": 0.07
+        }
+      ]
+    },
+    {
+      "cells": 6,
+      "res": 5,
+      "ms": 0.01,
+      "p95": 0.02,
+      "tris": 90,
+      "kb": 2.46,
+      "msPerCell": 0,
+      "perLocation": [
+        {
+          "name": "mid",
+          "ms": 0.01
+        },
+        {
+          "name": "ocean",
+          "ms": 0.01
+        },
+        {
+          "name": "coast",
+          "ms": 0.01
+        },
+        {
+          "name": "mountain",
+          "ms": 0.01
+        },
+        {
+          "name": "ice",
+          "ms": 0.01
+        },
+        {
+          "name": "vegetated",
+          "ms": 0.01
+        }
+      ]
+    },
+    {
+      "cells": 6,
+      "res": 9,
+      "ms": 0.02,
+      "p95": 0.51,
+      "tris": 234,
+      "kb": 5.88,
+      "msPerCell": 0,
+      "perLocation": [
+        {
+          "name": "mid",
+          "ms": 0.02
+        },
+        {
+          "name": "ocean",
+          "ms": 0.02
+        },
+        {
+          "name": "coast",
+          "ms": 0.02
+        },
+        {
+          "name": "mountain",
+          "ms": 0.02
+        },
+        {
+          "name": "ice",
+          "ms": 0.02
+        },
+        {
+          "name": "vegetated",
+          "ms": 0.02
+        }
+      ]
+    },
+    {
+      "cells": 6,
+      "res": 17,
+      "ms": 0.06,
+      "p95": 1.12,
+      "tris": 714,
+      "kb": 16.95,
+      "msPerCell": 0,
+      "perLocation": [
+        {
+          "name": "mid",
+          "ms": 0.06
+        },
+        {
+          "name": "ocean",
+          "ms": 0.06
+        },
+        {
+          "name": "coast",
+          "ms": 0.06
+        },
+        {
+          "name": "mountain",
+          "ms": 0.07
+        },
+        {
+          "name": "ice",
+          "ms": 0.06
+        },
+        {
+          "name": "vegetated",
+          "ms": 0.06
+        }
+      ]
+    },
+    {
+      "cells": 1,
+      "res": 9,
+      "mode": "equal-fidelity",
+      "terrainMs": 0.02,
+      "p95": 0.58,
+      "tris": 234,
+      "contentMs": 0.02,
+      "plants": 0,
+      "fungi": 0,
+      "totalMs": 0.04,
+      "msPerCell": 0.04
+    },
+    {
+      "cells": 2,
+      "res": 17,
+      "mode": "equal-fidelity",
+      "terrainMs": 0.06,
+      "p95": 0.17,
+      "tris": 714,
+      "contentMs": 0.23,
+      "plants": 234,
+      "fungi": 9,
+      "totalMs": 0.3,
+      "msPerCell": 0.07
+    },
+    {
+      "cells": 3,
+      "res": 25,
+      "mode": "equal-fidelity",
+      "terrainMs": 0.12,
+      "p95": 0.65,
+      "tris": 1450,
+      "contentMs": 0.8,
+      "plants": 795,
+      "fungi": 175,
+      "totalMs": 0.92,
+      "msPerCell": 0.1
+    },
+    {
+      "cells": 4,
+      "res": 33,
+      "mode": "equal-fidelity",
+      "terrainMs": 0.21,
+      "p95": 0.59,
+      "tris": 2442,
+      "contentMs": 0.6,
+      "plants": 694,
+      "fungi": 135,
+      "totalMs": 0.81,
+      "msPerCell": 0.05
+    },
+    {
+      "cells": 6,
+      "res": 49,
+      "mode": "equal-fidelity",
+      "terrainMs": 0.45,
+      "p95": 2.48,
+      "tris": 5194,
+      "contentMs": 0.53,
+      "plants": 913,
+      "fungi": 218,
+      "totalMs": 0.99,
+      "msPerCell": 0.03
+    }
+  ],
+  "rings": [
+    {
+      "cells": 1,
+      "res": 9,
+      "radius": 3,
+      "ms": 4.1,
+      "tris": 11466,
+      "mb": 0.28,
+      "built": 49
+    },
+    {
+      "cells": 2,
+      "res": 9,
+      "radius": 3,
+      "ms": 3.74,
+      "tris": 11466,
+      "mb": 0.28,
+      "built": 49
+    },
+    {
+      "cells": 3,
+      "res": 9,
+      "radius": 3,
+      "ms": 3.47,
+      "tris": 11466,
+      "mb": 0.28,
+      "built": 49
+    },
+    {
+      "cells": 4,
+      "res": 9,
+      "radius": 3,
+      "ms": 1.43,
+      "tris": 11466,
+      "mb": 0.28,
+      "built": 49
+    },
+    {
+      "cells": 6,
+      "res": 9,
+      "radius": 3,
+      "ms": 3.65,
+      "tris": 4914,
+      "mb": 0.12,
+      "built": 21
+    }
+  ],
+  "seams": [
+    {
+      "cells": 1,
+      "res": 9,
+      "dPos": 0,
+      "dNor": 0,
+      "dUv": 0
+    },
+    {
+      "cells": 2,
+      "res": 9,
+      "dPos": 0,
+      "dNor": 0,
+      "dUv": 0
+    },
+    {
+      "cells": 3,
+      "res": 9,
+      "dPos": 0,
+      "dNor": 0,
+      "dUv": 0
+    },
+    {
+      "cells": 4,
+      "res": 9,
+      "dPos": 0,
+      "dNor": 0,
+      "dUv": 0
+    },
+    {
+      "cells": 6,
+      "res": 9,
+      "dPos": 0,
+      "dNor": 0,
+      "dUv": 0
+    }
+  ],
+  "ringContent_1": {
+    "cells": 1,
+    "chunks": 49,
+    "cellsInRing": 49,
+    "ms": 4.86,
+    "plants": 5684,
+    "fungi": 1470
+  },
+  "ringContent_2": {
+    "cells": 2,
+    "chunks": 49,
+    "cellsInRing": 196,
+    "ms": 25.68,
+    "plants": 26362,
+    "fungi": 7056
+  },
+  "ringContent_3": {
+    "cells": 3,
+    "chunks": 49,
+    "cellsInRing": 441,
+    "ms": 33.23,
+    "plants": 73304,
+    "fungi": 17003
+  },
+  "ringContent_4": {
+    "cells": 4,
+    "chunks": 49,
+    "cellsInRing": 784,
+    "ms": 57.11,
+    "plants": 150626,
+    "fungi": 34790
+  },
+  "ringContent_6": {
+    "cells": 6,
+    "chunks": 49,
+    "cellsInRing": 1764,
+    "ms": 122.33,
+    "plants": 374066,
+    "fungi": 80850
+  },
+  "overshoot_1": {
+    "over": 0,
+    "of": 40,
+    "median": 0.02
+  },
+  "overshoot_2": {
+    "over": 0,
+    "of": 40,
+    "median": 0.02
+  },
+  "overshoot_3": {
+    "over": 0,
+    "of": 40,
+    "median": 0.02
+  }
+}

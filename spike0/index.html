@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M6 Spike 0 — continuous terrain prototype</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1020; color: #e8eefc; font: 13px/1.45 system-ui, sans-serif; overflow: hidden; }
+  #c { position: absolute; inset: 0; }
+  #hud { position: absolute; left: 12px; top: 12px; padding: 10px 12px; background: rgba(10, 16, 32, 0.82); border: 1px solid #2a3a5c; border-radius: 8px; min-width: 260px; }
+  #hud b { color: #9fd0ff; font-weight: 600; }
+  #hud .row { display: flex; justify-content: space-between; gap: 16px; }
+  #hud .k { color: #8fa3c4; }
+  #msg { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; color: #cfe0ff; background: #0b1020; }
+  #help { position: absolute; left: 12px; bottom: 12px; color: #8fa3c4; }
+  #warn { color: #ffcf7a; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div><b>M6 Spike 0</b> — continuous terrain</div>
+  <div class="row"><span class="k">focus chunk</span><span id="h-chunk">–</span></div>
+  <div class="row"><span class="k">geographic cell</span><span id="h-cell">–</span></div>
+  <div class="row"><span class="k">resident / wanted</span><span id="h-res">–</span></div>
+  <div class="row"><span class="k">built / evicted</span><span id="h-built">–</span></div>
+  <div class="row"><span class="k">last build</span><span id="h-ms">–</span></div>
+  <div class="row"><span class="k">tris resident</span><span id="h-tris">–</span></div>
+  <div class="row"><span class="k">plants (focus)</span><span id="h-plants">–</span></div>
+  <div class="row"><span class="k">configuration</span><span id="h-cfg">–</span></div>
+  <div id="warn"></div>
+</div>
+<div id="help">W A S D or arrows to walk · drag to look · the world wraps at the antimeridian</div>
+<div id="msg">Generating a world…</div>
+
+<!-- The simulation's own modules: sim.js loads these lazily through globalThis, so the spike page must load the same
+     files the game's index.html does before it builds a world. -->
+<script src="../language.js"></script>
+<script src="../buildings.js"></script>
+<script src="../society.js"></script>
+<script src="../culture.js"></script>
+<script src="../ledger.js"></script>
+<script src="../persons.js"></script>
+<script src="../memory.js"></script>
+<script src="../disease.js"></script>
+<script src="../boats.js"></script>
+<script src="../thought.js"></script>
+<script src="../names.js"></script>
+<script src="../sim.js"></script>
+<script src="../vis3d-surface-core.js"></script>
+<script src="world.js"></script>
+<script src="residency.js"></script>
+<script type="module">
+import * as THREE from '../vendor/three/three.module.min.js';
+
+const W6 = window.SpikeWorld, R6 = window.SpikeResidency, S = window.Vis3DSurface, SIM = window.PlanetSim;
+const $ = id => document.getElementById(id);
+const CELLS = 3, RES = 9, RADIUS = 3;   /* configuration under test; Spike 0 varies these from the console */
+const SKIRT = 0.35;
+
+function makePlanet() {
+  const P = new SIM.Planet(Object.assign({}, SIM.DEFAULTS, { seed: 90210 }));
+  P.runYears(1); P.seedAll(); P.runYears(3);
+  return P;
+}
+/* Start where there is something to look at: the most vegetated cell of this world, found from the species' own cover. */
+function richestCell(P, minElev) {
+  let best = -1, bestK = 0;
+  for (let k = 0; k < P.W * P.H; k++) {
+    if (P.elev[k] < minElev) continue;
+    let c = 0;
+    for (const sp of P.species || []) if (sp.cover && sp.cover[k] > 0) c += sp.cover[k];
+    if (c > best) { best = c; bestK = k; }
+  }
+  return { k: bestK, cover: best };
+}
+
+const P = makePlanet();
+const W = P.W, H = P.H;
+/* A chunk is one scene unit wide whatever its cell count (CELL_UNITS), so the scene measures distance in chunks and the
+ * geography measures it in cells. The two are converted in exactly one place: here. */
+const COUNT = W6.chunkCount(CELLS, W, H), CW = COUNT.cw, CH = COUNT.ch;
+/* Scene scale: the surface draws a 9-cell window 44 units wide and 4.2 units of relief tall. Five units per cell keeps
+ * that ratio exactly, so the prototype's hills, plants and eye height are all at the game's own scale. */
+const U = 5 * CELLS;
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1020);
+scene.fog = new THREE.FogExp2(0x0b1020, 0.022);
+/* The surface's own window is 4.2 units of relief across 44; at one scene unit per chunk that reads almost flat here,
+ * so the prototype exaggerates relief so seams can be judged. Stated, not hidden: the HUD reports the factor. */
+const YS = 1, EXAGGERATION = 1; /* no exaggeration: 5 units per cell is the surface's own relief-to-width ratio */
+const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 300);
+const sun = new THREE.DirectionalLight(0xfff2df, 1.15); sun.position.set(0.6, 1, 0.4); scene.add(sun);
+scene.add(new THREE.AmbientLight(0x9fb6d8, 0.55));
+scene.add(new THREE.HemisphereLight(0xbcd8ff, 0x22303f, 0.65));
+
+const terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+const waterMat = new THREE.MeshPhongMaterial({ color: 0x2a6f9e, transparent: true, opacity: 0.82, shininess: 60 });
+const waterGeo = new THREE.PlaneGeometry(U, U).rotateX(-Math.PI / 2);
+const plantMat = new THREE.MeshLambertMaterial({ color: 0x6fbf5a });
+
+/* Colours by height, sea through snow: a stand-in for the surface's own palette, good enough to judge seams. */
+/* Bands are in the authoritative units the geometry carries (worldY of the recorded relief, roughly -2.1..+2.1):
+ * sea, shore, lowland, upland, snow — a stand-in palette for judging seams, not a proposal for the final look. */
+function reliefColor(y, waterY) {
+  if (y < waterY - 0.02) return [0.13, 0.25, 0.33];
+  if (y < waterY + 0.06) return [0.66, 0.62, 0.45];
+  if (y < waterY + 1.0) return [0.26, 0.45, 0.24];
+  if (y < waterY + 1.65) return [0.35, 0.31, 0.24];
+  return [0.84, 0.87, 0.93];
+}
+
+/* Inland, vegetated ground: hills and plants in the same view, so a seam or a missing chunk would be visible. */
+const RICH = richestCell(P, 1200);
+let focus = W6.chunkOfCell(RICH.k % W, (RICH.k / W) | 0, CELLS, W, H);
+/* Chunk placement around the focus, not around a fixed centre: the same chunk can be reached from either side of the
+ * antimeridian, so its scene offset is the *shortest* way round. This is what makes walking across the seam continuous
+ * instead of stepping into empty space. */
+const wrapSigned = (d, n) => { let x = ((d % n) + n) % n; if (x > n / 2) x -= n; return x; };
+const chunkAt = (cx, cy, f) => ({ x: wrapSigned(cx - (f || focus).cx, CW) * U, z: (cy - (f || focus).cy) * U });
+const meshes = new Map();  /* key -> { group, geo, plants } */
+let lastBuildMs = 0, plantsFocus = 0;
+
+const res = R6.createResidency({
+  cells: CELLS, radius: RADIUS, maxResident: 80, budgetMs: 8, W: W, H: H,
+  worldId: W6.worldId(P, 0), revision: (cx, cy) => W6.chunkFingerprint(P, cx, cy, CELLS),
+  build(e) { return buildChunk(e); },
+  drop(e) { removeChunk(e); }
+});
+
+function buildChunk(e) {
+  const t0 = performance.now();
+  const g = W6.chunkGeometry(P, S, e.cx, e.cy, { cells: CELLS, res: RES });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(g.pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(g.nor, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2));
+  const col = new Float32Array(g.pos.length);
+  for (let i = 0; i < g.pos.length / 3; i++) {
+    const c = reliefColor(g.pos[i * 3 + 1], g.waterY);
+    col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setIndex(new THREE.BufferAttribute(g.idx, 1));
+  geo.computeBoundingSphere();
+  const mesh = new THREE.Mesh(geo, terrainMat);
+  const at = chunkAt(e.cx, e.cy, focus);
+  /* The surface draws 4.2 units of relief across a 44-unit, 9-cell window; the same ratio here keeps the slopes honest
+   * in a prototype whose chunk is one unit wide. The group's y scale carries that ratio, so vertex heights stay in the
+   * authoritative units and only their presentation is compressed. */
+  mesh.scale.set(U, YS, U);
+  const group = new THREE.Group();
+  group.position.set(at.x, 0, at.z);
+  group.add(mesh);
+  if (e.lod === 0) {
+    const water = new THREE.Mesh(waterGeo, waterMat);
+    water.position.set(0, g.waterY * YS, 0);
+    group.add(water);
+    /* plants: the focus chunk only in this prototype, and capped, because content is the measured cost */
+    const inst = new THREE.InstancedMesh(new THREE.ConeGeometry(0.16, 0.75, 5), plantMat, 220);
+    let n = 0; plantsFocus = 0;
+    const scaleOfCell = U / CELLS, size = S.SIZE || 44;
+    for (let j = g.j0; j < g.j0 + CELLS && j < H; j++) for (let i = g.i0; i < g.i0 + CELLS; i++) {
+      const k = j * W + ((i + W) % W);
+      for (const pl of S.placeVegetation(P, k, 'high')) {
+        plantsFocus++;
+        if (n >= 220) continue;
+        /* the surface's plant coords are in its own 44-unit cell window; map them into this chunk and compress y */
+        const lx = ((i - g.i0) + 0.5 + (pl.x || 0) / size) * scaleOfCell - U / 2;
+        const lz = ((j - g.j0) + 0.5 + (pl.z || 0) / size) * scaleOfCell - U / 2;
+        const m = new THREE.Matrix4().compose(
+          new THREE.Vector3(lx, (S.worldY(pl.h) || 0) * YS + 0.14, lz),
+          new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (pl.rot || 0)),
+          new THREE.Vector3(1, 1, 1)
+        );
+        inst.setMatrixAt(n++, m);
+      }
+    }
+    inst.count = n;
+    inst.instanceMatrix.needsUpdate = true;
+    group.add(inst);
+  }
+  scene.add(group);
+  const entry = { group: group, geo: geo, tris: g.tris, key: e.key, cx: e.cx, cy: e.cy, lod: e.lod };
+  meshes.set(e.key, entry);
+  lastBuildMs = performance.now() - t0;
+  return entry;
+}
+
+function removeChunk(e) {
+  const m = meshes.get(e.key || (e.data && e.data.key));
+  if (!m) return;
+  scene.remove(m.group);
+  m.group.traverse(o => { if (o.isInstancedMesh) o.geometry.dispose(); });
+  m.geo.dispose();
+  meshes.delete(e.key || (e.data && e.data.key));
+}
+
+/* ---- camera: walk on the ground, measured in chunks; crossing a chunk boundary moves the focus, never the world ---- */
+let pos = { fx: focus.cx + 0.5, fy: focus.cy + 0.5 };
+let yaw = 0.6, pitch = 0.30;
+const keys = new Set();
+addEventListener('keydown', e => keys.add(e.code));
+addEventListener('keyup', e => keys.delete(e.code));
+let dragging = false, lastX = 0;
+canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerup', e => { dragging = false; });
+canvas.addEventListener('pointermove', e => { if (!dragging) return; yaw -= (e.clientX - lastX) * 0.005; lastX = e.clientX; });
+
+/* The authoritative height under a scene point: scene chunk units -> geographic cells, one conversion. */
+function groundY(fx, fy) {
+  return S.worldY(S.heightAtCell(P, fx * CELLS, Math.min(H - 1e-6, fy * CELLS)));
+}
+
+function step(dt) {
+  const speed = 0.35 * dt; /* chunk widths per second */
+  let f = 0, s = 0;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1;
+  if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1;
+  if (keys.has('KeyA') || keys.has('ArrowLeft')) s -= 1;
+  if (keys.has('KeyD') || keys.has('ArrowRight')) s += 1;
+  pos.fx += (Math.sin(yaw) * f + Math.cos(yaw) * s) * speed;
+  pos.fy += (Math.cos(yaw) * f - Math.sin(yaw) * s) * speed;
+  /* longitude wraps continuously; latitude stops at the pole (the documented temporary boundary) */
+  pos.fx = ((pos.fx % CW) + CW) % CW;
+  pos.fy = Math.max(0.5, Math.min(CH - 0.5, pos.fy));
+
+  const c = { cx: Math.floor(pos.fx), cy: Math.floor(pos.fy) };
+  if (c.cx !== focus.cx || c.cy !== focus.cy) { focus = c; res.focusChunk(focus); }
+
+  /* the camera sits inside its own focus chunk, so the ring's offsets are the only world coordinates in the scene */
+  const wx = (pos.fx - Math.floor(pos.fx) - 0.5) * U, wz = (pos.fy - Math.floor(pos.fy) - 0.5) * U;
+  for (const e of meshes.values()) { const at = chunkAt(e.cx, e.cy, focus); e.group.position.set(at.x, 0, at.z); }
+  /* look a couple of chunks ahead along yaw, tilted down by pitch: a real view direction, not a nudge */
+  const D = 3.2 * U;
+  const fx2 = pos.fx + Math.sin(yaw) * (D / U / 2), fy2 = pos.fy + Math.cos(yaw) * (D / U / 2);
+  /* clear the highest ground on the way, so walking into a hill lifts the camera instead of burying it */
+  const camY = Math.max(groundY(pos.fx, pos.fy), groundY(fx2, fy2), groundY(pos.fx + Math.sin(yaw) * D / U, pos.fy + Math.cos(yaw) * D / U)) * YS + 2.4;
+  camera.position.set(wx, camY, wz);
+  const tx = wx + Math.sin(yaw) * Math.cos(pitch) * D, tz = wz + Math.cos(yaw) * Math.cos(pitch) * D;
+  camera.lookAt(tx, camY - Math.sin(pitch) * D, tz);
+}
+
+let acc = 0, frames = 0, last = performance.now();
+function loop() {
+  const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+  step(dt);
+  res.focusChunk(focus);
+  res.tick();
+  renderer.render(scene, camera);
+  if (++frames % 12 === 0) {
+    const st = res.stats();
+    let tris = 0;
+    for (const m of meshes.values()) tris += m.tris;
+    $('h-chunk').textContent = focus.cx + ', ' + focus.cy;
+    $('h-cell').textContent = Math.floor(pos.fx * CELLS % W) + ', ' + Math.min(H - 1, Math.floor(pos.fy * CELLS));
+    $('h-res').textContent = st.resident + ' / ' + res.wanted().length;
+    $('h-built').textContent = st.built + ' / ' + st.evicted;
+    $('h-ms').textContent = lastBuildMs.toFixed(2) + ' ms';
+    $('h-tris').textContent = tris.toLocaleString();
+    $('h-plants').textContent = plantsFocus.toLocaleString() + ' (last focus chunk)';
+    $('h-cfg').textContent = CELLS + ' cells, res ' + RES + ', ring ' + RADIUS + ', relief x' + EXAGGERATION.toFixed(1);
+    $('warn').textContent = st.overshoot ? st.overshoot + ' build(s) over the box' : '';
+  }
+  requestAnimationFrame(loop);
+}
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+res.focusChunk(focus);
+res.tick();
+$('msg').remove();
+/* Console hooks: read the counters, or place the camera somewhere specific for a traversal check. */
+window.__spike = {
+  res: res, meshes: meshes, P: P, camera: camera, scene: scene,
+  focus: () => focus, pos: () => pos, groundY: groundY,
+  set: o => { if (o.fx !== undefined) pos.fx = o.fx; if (o.fy !== undefined) pos.fy = o.fy; if (o.yaw !== undefined) yaw = o.yaw; if (o.pitch !== undefined) pitch = o.pitch; },
+  look: (from, at) => { camera.position.set(from.x, from.y, from.z); camera.lookAt(at.x, at.y, at.z); }
+};
+loop();
+</script>
+</body>
+</html>
