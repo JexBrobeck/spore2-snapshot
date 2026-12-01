@@ -93,16 +93,17 @@ here so a decision can be cited either way and mean the same thing.
 | D-B | — | Atmosphere: M2 globe / M3 surface | **Decided** — split accepted, with shared environmental inputs |
 | D-C | — | Triangle aggregate | **Decided** — retain 135k; shared dynamic allocation |
 | D-D | — | PERF-001 dependency | **Decided** — M3 gated on an accepted performance foundation, not on F-02 |
-| D-E | Q1 | M4 sequencing | Open |
-| D-F | Q2 | Distinct hoof geometry and removal of the alias | Open |
-| D-G | Q3 | Disclosure of generated settlement layouts | Open |
-| D-H | Q4 | Phenotype classification of `roots`, `size`, `diet` | Open |
-| D-I | Q5 | Ownership of the camera precision study | Open |
-| D-J | Q6 | Ownership of the geometry allocation policy | Open |
-| D-K | Q7 | Which M2 controls M6 may remove | Open |
+| D-E | Q1 | M4 sequencing | **Decided** — register order stands: M1→M2→M3→M4→M5→M6 |
+| D-F | Q2 | Distinct hoof geometry and removal of the alias | **Decided** — distinct foot/hoof/hand in M4; routing stays truthful, alias contract updated rather than preserved |
+| D-G | Q3 | Disclosure of generated settlement layouts | **Decided** — concise disclosure on first inspection and in the settlement panel |
+| D-H | Q4 | Phenotype classification of `roots`, `size`, `diet` | **Decided** — contract accepted in principle, corrected by R3 SPEC-01…SPEC-05 |
+| D-I | Q5 | Ownership of the camera precision study | **Decided** — Freebuff conducts (`VISUAL-002-M2-PRECISION-STUDY.md`); Codex verifies at M2 authorization |
+| D-J | Q6 | Ownership of the geometry allocation policy | **Decided** — Freebuff proposes policy and coefficients, auditor approves the policy, Codex verifies behaviour |
+| D-K | Q7 | Which M2 controls M6 may remove | **Decided** — capabilities preserved, controls may be relocated; destinations recorded in the profile |
 
-D-A…D-D are recorded from the audit of 2026-12-01. The open seven are resolved in the proposal's §17 or by a later
-directive, and this table is updated when they are.
+D-A…D-D were recorded from the audit of 2026-12-01. D-E…D-K are resolved by that audit on the same date and applied in
+`VISUAL-002-M2-M6-R3-AMENDMENT.md`; none remain open. A ruling here is the auditor's within delegated scope and stays
+subject to the project director's authority.
 
 ## 6. Distinctions that must survive in the record
 
@@ -124,11 +125,12 @@ disagreement is recorded rather than deleted.
 | M1 functional implementation | Approved |
 | M1 implementation freeze | Maintained at `2caed7592d12c417c87a0affb346bd037c8e2f56` |
 | PERF-001 runtime attribution | Awaiting Codex |
-| M2–M6 prospective design | Provisionally accepted; archived in `reference/` |
-| Prospective design refinement | Authorized |
+| M2–M6 prospective design (R2) | Accepted as design direction; archived in `reference/` |
+| Prospective design refinement (R3) | Authorized, archived, and the seven design questions resolved |
+| Camera precision study | Conducted by Freebuff; Codex verification outstanding |
 | Triangle budget increase | Not authorized |
 | New hydrological simulation | Not authorized |
-| M2–M6 implementation | Held |
+| M2–M6 implementation | Held — every milestone is gated on final M1 acceptance |
 | Final M1 acceptance | Withheld |
 
 ## 8. What this protocol does not authorize
