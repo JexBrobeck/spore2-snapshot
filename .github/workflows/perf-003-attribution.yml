@@ -1,0 +1,145 @@
+# PERF-003 — the descent-attribution experiment, in a controlled Chromium environment.
+#
+# Why this exists: the investigation stopped because this project's development host cannot launch Chromium (missing
+# system libraries, no root to install them). That is a property of that host, not of the experiment. This workflow runs
+# the same reviewed tools against the same frozen production tree on a runner that can.
+#
+# What it guarantees:
+#   · the production tree under measurement is the frozen successor, checked out by commit and re-verified by SHA;
+#   · the only files added to that tree are the reviewed audit tools, inside AI-COLLABORATION (which the production
+#     identity guard excludes), and the job records exactly what it copied;
+#   · Playwright and its Chromium build are pinned, and the runner's CPU, memory, kernel and tool versions are recorded;
+#   · the production-identity guard is retained and fatal — the tools refuse to measure if the shipped files are not the
+#     frozen successor, and this workflow does not weaken it;
+#   · the mock self-test runs and must pass before any browser is started;
+#   · raw frames, traces, CPU profiles and the attribution report are uploaded as artifacts, pass or fail;
+#   · nothing is pushed, deployed, merged or written back to the repository.
+#
+# What it does NOT do:
+#   · it does not establish equivalence with the environment PERF-002 measured in. A hosted runner is a different
+#     machine with a different GPU (software rendering unless a GPU runner is used), so its timings describe that runner;
+#   · it does not accept M1, resolve PERF-003, or set a threshold. The tools attribute work; they do not judge a build.
+
+name: PERF-003 descent attribution
+
+on:
+  workflow_dispatch:
+    inputs:
+      descents:
+        description: 'Descents per session (1-5)'
+        required: false
+        default: '3'
+      cpu:
+        description: 'CDP CPU throttle divisor applied to the page'
+        required: false
+        default: '4'
+
+permissions:
+  contents: read
+
+env:
+  FROZEN_SHA: 2b21e91bb0c05656c61cf00b2b518e388a6a0550
+  PLAYWRIGHT_VERSION: 1.65.1
+  CPU: '4'
+
+jobs:
+  attribution:
+    name: Frozen-checkout attribution
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out the reviewed tooling
+        uses: actions/checkout@v4
+        with:
+          path: tooling
+          fetch-depth: 0
+
+      - name: Check out the frozen production tree
+        uses: actions/checkout@v4
+        with:
+          path: frozen
+          ref: 2b21e91bb0c05656c61cf00b2b518e388a6a0550
+          fetch-depth: 0
+
+      - name: Verify the frozen checkout is the commit the guard names
+        run: |
+          set -euo pipefail
+          actual="$(git -C frozen rev-parse HEAD)"
+          echo "frozen HEAD: $actual"
+          if [ "$actual" != "$FROZEN_SHA" ]; then
+            echo "::error::the frozen checkout is $actual, the guard expects $FROZEN_SHA"
+            exit 1
+          fi
+
+      - name: Transfer only the reviewed audit tooling
+        run: |
+          set -euo pipefail
+          mkdir -p frozen/AI-COLLABORATION/reference
+          rm -rf frozen/AI-COLLABORATION/reference/audit-tools
+          cp -a tooling/AI-COLLABORATION/reference/audit-tools frozen/AI-COLLABORATION/reference/
+          {
+            echo "# files added to the frozen tree (all under AI-COLLABORATION, excluded from the production identity diff)"
+            git -C frozen status --porcelain --untracked-files=all -- AI-COLLABORATION
+            echo "# production files changed by the transfer (must be none):"
+            git -C frozen status --porcelain --untracked-files=all -- . ':(exclude)AI-COLLABORATION'
+          } | tee "$GITHUB_WORKSPACE/transferred.txt"
+          if [ -n "$(git -C frozen status --porcelain --untracked-files=all -- . ':(exclude)AI-COLLABORATION')" ]; then
+            echo "::error::the transfer touched a production file"
+            exit 1
+          fi
+
+      - name: Record the runner environment
+        run: |
+          {
+            echo "kernel: $(uname -srmo)"
+            echo "logical_cpus: $(nproc)"
+            grep -m1 'model name' /proc/cpuinfo || true
+            free -h || true
+            echo "node: $(node --version)"
+            echo "npm: $(npm --version)"
+          } | tee "$GITHUB_WORKSPACE/environment.txt"
+
+      - name: Install the pinned browser
+        working-directory: frozen
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+          npx playwright --version | tee "$GITHUB_WORKSPACE/playwright.txt"
+
+      - name: Mock self-test before any browser experiment
+        working-directory: frozen
+        run: |
+          set -euo pipefail
+          node AI-COLLABORATION/reference/audit-tools/self-test.js | tee "$GITHUB_WORKSPACE/selftest.txt"
+          echo "self-test: see selftest.txt; a failure here stops the job before a browser starts"
+
+      - name: Preflight — can this runner measure at all
+        working-directory: frozen
+        run: |
+          set -euo pipefail
+          CPU="$CPU" node tests/serve.js AI-COLLABORATION/reference/audit-tools/preflight.js | tee "$GITHUB_WORKSPACE/preflight.log"
+
+      - name: Descent attribution experiment
+        working-directory: frozen
+        env:
+          AUDIT_DESCENTS: ${{ inputs.descents }}
+        run: |
+          set -euo pipefail
+          CPU="$CPU" node tests/serve.js AI-COLLABORATION/reference/audit-tools/descent-attribution.js | tee "$GITHUB_WORKSPACE/attribution.log"
+
+      - name: Upload raw evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-003-attribution-${{ github.run_id }}
+          path: |
+            frozen/AI-COLLABORATION/reference/audit-tools/results/**
+            attribution.log
+            preflight.log
+            selftest.txt
+            environment.txt
+            transferred.txt
+            playwright.txt
+          if-no-files-found: warn
+          retention-days: 30
