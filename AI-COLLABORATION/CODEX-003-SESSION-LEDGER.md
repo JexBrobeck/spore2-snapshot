@@ -43,3 +43,19 @@ Browser batch 52388 completed with exit 0 and 164/164 checks across eight runs. 
 - Browser session 80410 still active. Five raw child logs archived under `renders/collab-001-qa007-df56e1d`. Clock 10/10, watch 2/2, and edio 22/22 passed. Site-data gate 1/2: slot-empty assertion failed, but export/import world hash matched. The test treats IndexedDB onblocked/onerror as completed deletion, so the cause remains unverified. Editor gate threw reading undefined cover at v_editor.js:33 after eleven logged PASS lines. Runner exit 1 with no completed assertion tally. Investigate placement and fixture state before classifying either as a production regression.
 - M1 records reviewed. Functional/browser gates already accepted within scope. Successor PERF-002 memory lifecycle passed, standing p99 failed at 33.4 ms versus 33 ms, and an interval of 550.6 ms exceeded the 100 ms budget in the source-estimated descent window. Later visual disposition closed the screenshot campaign with partial D4, outstanding authentic D7, partial rendered-pixel foot anatomy, and an unverified physical-mobile gate. The three historical model hash mismatches remain separate. Preserve this disposition when comparing newer milestones.
 - Continue polling 80410 and 46239. Archive complete raw logs, review screenshots before including them, and preserve earlier artifacts when recoverable. PERF-004 timed measurements await an idle machine.
+## CODEX-009 — Persistent verification queue
+
+| Assignment | Status | Evidence or next action |
+| --- | --- | --- |
+| Expanded registered page gates | In progress | 80410. Preserve raw logs and PNGs from the folder recorded below. Ground gate failed 4 assertions. |
+| Full knockouts | In progress | 46239. Preserve raw.json and report.json when available. |
+| QA-002 site-data clear | In progress | Original failure preserved. Instrumented M5 and main each passed 2/2 with successful IndexedDB deletion, four empty slots, and matching export/import hashes. Reopened localStorage contained only pl-welcomed. The original deletion outcome is unknown. |
+| QA-003 editor cover read | In progress | M5 reproduced after eleven logged passes. The planet existed and its animals array was empty, so animals[0] was undefined. The old test assumes an animal without installing a fixture. Compare identical gate source on main and M4 before correcting setup. |
+| Main/M4 baseline probes | In progress | 49338. M4 detached at 188a49640f0fa012e392afed986a2ebaeac051ec. Main at be6c61002f4231f6db05c97392319f75af8c4c7c. |
+| Boot-order and integrated gameplay | Pending | Run boot-order directly on M5. Exercise representative desktop and phone workflows. |
+| M1 gap register | In progress | Preserve prior evidence dispositions below. Verify applicability by revision and finish criteria mapping. |
+| PERF-004 M4/M5 comparison | Blocked | Wait for competing workloads to finish before collecting timed samples. |
+| Linux QA-001 | Awaiting external dependency | WSL is absent. No Linux runner was available locally. |
+| Successor delivery and integration rehearsal | Pending | Refresh refs periodically. Rehearse only after dependencies and supported revisions are established. |
+
+Reproduce probes with `$env:QA_GATE='v_gate53'` or `'v_editor'` and `node tests/serve.js <absolute-path-to-probe-page-gates.js>` in the revision under test. Use the Windows Chrome settings recorded below. The evidence probe observes deletion events and records planet state. For baseline editor runs it captures legacy hard-coded screenshots in memory to bypass the artifact path failure without editing the baseline test.

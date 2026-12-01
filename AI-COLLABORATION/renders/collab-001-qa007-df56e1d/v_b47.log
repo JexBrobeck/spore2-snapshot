@@ -1,0 +1,23 @@
+exit: 0
+signal: null
+error: none
+
+stdout:
+PASS Setting one down selects it and shows its buttons — {"n":1,"sel":true,"box":true,"type":"heat"}
+Browser artifacts: C:\Users\Brendan\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{6b5d64b9-f8b4-41e0-a877-8fc5715562d0}\Temp\spore2-qa007-5bb2063e-3e97-4fe3-84d3-61c30a846a8f\spore2-browser-i6a9Im
+PASS ▼ turns the heater into a cooler, and its effect flips — 12.0 → -12.0
+PASS Tapping elsewhere lets go
+PASS Tapping near it with Inspect selects it again
+PASS The bin removes it
+PASS Add life opens four cards
+PASS Basic plant opens the editor
+PASS Basic plant arms the designer with the most basic plant — {"k":"plant","p":"0","go":"true","strip":true}
+PASS Tapping a wet shore sets it down — Nendvorine (shore mat) set down, using 2 of its 30 energy. It earns 65% of a perfect living here. Wa
+PASS From cells opens the cell stage
+PASS The organism card docks at the top right — {"shown":true,"inStage":true,"right":8,"top":206,"txt":"Nendvorine\nTalocarpus tropicus\nshore mat, from sea algae\nWhy"}
+11 passed, 0 failed
+page errors: none
+runner: 11 passed, 0 failed (logged counts) — ok: every check passed
+
+
+stderr:

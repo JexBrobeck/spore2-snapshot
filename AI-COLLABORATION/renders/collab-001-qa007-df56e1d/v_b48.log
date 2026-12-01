@@ -1,0 +1,22 @@
+exit: 0
+signal: null
+error: none
+
+stdout:
+PASS First launch shows the start screen
+Browser artifacts: C:\Users\Brendan\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{6b5d64b9-f8b4-41e0-a877-8fc5715562d0}\Temp\spore2-qa007-5bb2063e-3e97-4fe3-84d3-61c30a846a8f\spore2-browser-WRVJWt
+PASS Four orbits, a performance note for a big planet
+PASS Start makes the custom system: 4 planets, home is orbit 2 (balanced, water) with 2 moons, orbit 4 big — {"n":4,"home":1,"cur":1,"creative":false,"homeWater":"water","moons":2,"big":1.6,"start":true,"player":"Brendan"}
+PASS Normal mode chosen (energy is counted) — 301
+PASS Name kept
+PASS Card: Owned, numbers, life by kingdom — Origor 2nd planet · home world | Owned | Size | Medium | Axial tilt | 23.4° | Temperature | 11.9 °C | Coverage of water | 70% | Nitrogen | 79% | Oxygen | 21% | Carbon dioxide | 0.028% | Methane | 0.00
+PASS Next planet: Not owned, Unbalanced box, claim price under the button — Kasha 3rd planet | Not owned | Unbalanced | Size | Small | Axial tilt | 1.5° | Temperature | -52.4 °C | Coverage of water | 0% | Nitrogen | 100% | Oxygen | 0.00
+PASS Orbit 4 (water, unbalanced) starts with some sea
+PASS New game… reopens it
+PASS Back closes it
+10 passed, 0 failed
+page errors: none
+runner: 10 passed, 0 failed (logged counts) — ok: every check passed
+
+
+stderr:

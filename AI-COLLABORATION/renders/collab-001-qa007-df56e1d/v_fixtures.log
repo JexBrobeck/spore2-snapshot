@@ -1,0 +1,41 @@
+exit: 0
+signal: null
+error: none
+
+stdout:
+PASS ancient: opens with the summary it was made with — expected year 443, species 14, fungi 10, animals 11, peoples 1, towns 11, realms 2, hash bfba19cb, measured year 443, species 14, fungi 10, animals 11, peoples 1, towns 11, realms 2, hash bfba19cb
+PASS ancient: healthy after 1 year(s) — expected no NaN, covers 0..1, measured none
+PASS ancient: the same world runs the same twice — expected equal hashes, measured equal (1393 ms a run)
+PASS frozen: opens with the summary it was made with — expected year 122, species 0, fungi 0, animals 0, peoples 0, towns 0, realms 0, hash 74178e31, measured year 122, species 0, fungi 0, animals 0, peoples 0, towns 0, realms 0, hash 74178e31
+PASS frozen: healthy after 1 year(s) — expected no NaN, covers 0..1, measured none
+PASS frozen: the same world runs the same twice — expected equal hashes, measured equal (533 ms a run)
+PASS hothouse: opens with the summary it was made with — expected year 122, species 14, fungi 7, animals 8, peoples 0, towns 0, realms 0, hash 33c1e454, measured year 122, species 14, fungi 7, animals 8, peoples 0, towns 0, realms 0, hash 33c1e454
+PASS hothouse: healthy after 1 year(s) — expected no NaN, covers 0..1, measured none
+PASS hothouse: the same world runs the same twice — expected equal hashes, measured equal (1038 ms a run)
+PASS living: opens with the summary it was made with — expected year 302, species 14, fungi 10, animals 10, peoples 0, towns 0, realms 0, hash 20ccf662, measured year 302, species 14, fungi 10, animals 10, peoples 0, towns 0, realms 0, hash 20ccf662
+PASS living: healthy after 1 year(s) — expected no NaN, covers 0..1, measured none
+PASS living: the same world runs the same twice — expected equal hashes, measured equal (761 ms a run)
+PASS mature: opens with the summary it was made with — expected year 148, species 14, fungi 8, animals 12, peoples 1, towns 9, realms 2, hash 7f3efc06, measured year 148, species 14, fungi 8, animals 12, peoples 1, towns 9, realms 2, hash 7f3efc06
+PASS mature: healthy after 1 year(s) — expected no NaN, covers 0..1, measured none
+PASS mature: the same world runs the same twice — expected equal hashes, measured equal (850 ms a run)
+PASS realms: opens with the summary it was made with — expected year 1542, species 14, fungi 10, animals 12, peoples 2, towns 17, realms 8, hash 4a494704, measured year 1542, species 14, fungi 10, animals 12, peoples 2, towns 17, realms 8, hash 4a494704
+PASS realms: healthy after 1 year(s) — expected no NaN, covers 0..1, measured none
+PASS realms: the same world runs the same twice — expected equal hashes, measured equal (828 ms a run)
+PASS seafaring: opens with the summary it was made with — expected year 46, species 8, fungi 6, animals 8, peoples 1, towns 4, realms 0, hash a6704a8c, measured year 46, species 8, fungi 6, animals 8, peoples 1, towns 4, realms 0, hash a6704a8c
+PASS seafaring: healthy after 1 year(s) — expected no NaN, covers 0..1, measured none
+PASS seafaring: the same world runs the same twice — expected equal hashes, measured equal (920 ms a run)
+PASS settled: opens with the summary it was made with — expected year 45, species 10, fungi 4, animals 9, peoples 1, towns 3, realms 0, hash b35d2399, measured year 45, species 10, fungi 4, animals 9, peoples 1, towns 3, realms 0, hash b35d2399
+PASS settled: healthy after 1 year(s) — expected no NaN, covers 0..1, measured none
+PASS settled: the same world runs the same twice — expected equal hashes, measured equal (754 ms a run)
+PASS wartorn: opens with the summary it was made with — expected year 446, species 14, fungi 10, animals 11, peoples 2, towns 12, realms 5, hash 77e2ade2, measured year 446, species 14, fungi 10, animals 11, peoples 2, towns 12, realms 5, hash 77e2ade2
+PASS wartorn: healthy after 1 year(s) — expected no NaN, covers 0..1, measured none
+PASS wartorn: the same world runs the same twice — expected equal hashes, measured equal (924 ms a run)
+PASS young: opens with the summary it was made with — expected year 7, species 7, fungi 3, animals 7, peoples 0, towns 0, realms 0, hash 3734f3b2, measured year 7, species 7, fungi 3, animals 7, peoples 0, towns 0, realms 0, hash 3734f3b2
+PASS young: healthy after 1 year(s) — expected no NaN, covers 0..1, measured none
+PASS young: the same world runs the same twice — expected equal hashes, measured equal (790 ms a run)
+30 passed, 0 failed
+page errors: none
+runner: 30 passed, 0 failed (logged counts) — ok: every check passed
+
+
+stderr:

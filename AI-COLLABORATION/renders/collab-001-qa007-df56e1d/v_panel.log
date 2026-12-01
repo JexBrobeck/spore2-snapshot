@@ -1,0 +1,26 @@
+exit: 0
+signal: null
+error: none
+
+stdout:
+PASS Panel: picture, six readouts, four tabs — {"pic":true,"reads":6,"tabs":4,"geo":6,"atmo":8,"bio":2,"sky":4,"half":0.5}
+PASS Sliders in their tabs (Geosphere 6, Atmosphere 8, Biosphere 2, Sky 4)
+PASS Half the screen on a phone — 0.50
+PASS Atmosphere tab shows its sliders
+seed 12
+PASS Its tip shows while it moves — Surface albedo How much light the ground and sea reflect. Higher cools the whole planet: i
+PASS The clock runs fast for a few seconds
+PASS The planet takes the new value
+PASS …then the clock goes back to normal
+PASS Colder — 14.3 → -2.7 °C over 71 years
+PASS Ice spreads and the sea falls — ice 11→37%, sea 0→-238 m, ocean 70.0→65.5%
+PASS The readouts say so — COLDEST -47.5 °C AVERAGE -2.7 °C ▼ Why? HOTTEST 26.6 °C SEA LEVEL −236 m ▼ Why? ICE COVER 37% Why? OCEAN 66%
+PASS The ocean slider follows — 0.655 vs 0.655
+Browser artifacts: C:\Users\Brendan\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{6b5d64b9-f8b4-41e0-a877-8fc5715562d0}\Temp\spore2-qa007-5bb2063e-3e97-4fe3-84d3-61c30a846a8f\spore2-browser-9rtzjM
+PASS Tidal locking switches on
+13 passed, 0 failed
+page errors: none
+runner: 13 passed, 0 failed (logged counts) — ok: every check passed
+
+
+stderr:

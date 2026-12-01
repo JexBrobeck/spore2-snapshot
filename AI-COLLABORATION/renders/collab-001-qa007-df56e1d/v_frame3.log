@@ -1,0 +1,37 @@
+exit: 0
+signal: null
+error: none
+
+stdout:
+PASS Frame is on, map fills the screen — {"framed":true,"stage":true,"cw":651,"ch":1383,"vw":400,"vh":850,"mini":true,"tools":15,"icons":6}
+PASS Tool column and panel icons
+PASS Canvas rect = the screen in map views — 400x850
+PASS A tool icon picks the tool
+PASS Its card shows
+PASS Panel tools opens in the sheet
+PASS Panel life opens in the sheet
+PASS Panel planet opens in the sheet
+PASS Panel peoples opens in the sheet
+PASS Panel powers opens in the sheet
+PASS Panel game opens in the sheet
+PASS Sheet covers half the screen on a phone (side panel on wide screens) — 0.50
+PASS The × closes it
+PASS Old hook opens the right panel
+PASS Tapping its icon again closes it
+PASS Energy opens Powers
+PASS Deep time button steps to 10 (the history pace, build 77)
+PASS …and back round to Off
+PASS Layer picked from the right column
+PASS A tap fills the tile card
+PASS Wheel zooms out to the solar system
+PASS Planet card shown in system view
+PASS Wheel zooms back to the map
+PASS An impact shows a banner
+PASS No sideways scroll
+Browser artifacts: C:\Users\Brendan\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{6b5d64b9-f8b4-41e0-a877-8fc5715562d0}\Temp\spore2-qa007-5bb2063e-3e97-4fe3-84d3-61c30a846a8f\spore2-browser-2rLydY
+25 passed, 0 failed
+page errors: none
+runner: 25 passed, 0 failed (logged counts) — ok: every check passed
+
+
+stderr:

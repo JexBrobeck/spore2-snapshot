@@ -1,0 +1,20 @@
+exit: 1
+signal: null
+error: none
+
+stdout:
+FAIL Zooming in from the map reaches the close-up
+FAIL One more step in stands on the ground
+FAIL It fills the screen — {"cw":864,"ch":432,"vw":400,"vh":850,"scale":"Water"}
+FAIL A forest tile has plants and animals standing in it — undefined things drawn
+PASS Sky and ground both drawn — [[48,128,155,255],[14,45,73,255]]
+Browser artifacts: C:\Users\Brendan\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{6b5d64b9-f8b4-41e0-a877-8fc5715562d0}\Temp\spore2-qa007-5bb2063e-3e97-4fe3-84d3-61c30a846a8f\spore2-browser-DYDpA4
+no biome 10
+PASS Desert, sea and ice tiles draw without error
+PASS Zooming out goes back to the close-up
+3 passed, 4 failed
+page errors: none
+runner: 3 passed, 4 failed (logged counts) — FAILED: 4 check(s) failed
+
+
+stderr:

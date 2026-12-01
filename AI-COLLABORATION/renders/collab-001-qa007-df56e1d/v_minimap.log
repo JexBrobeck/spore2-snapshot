@@ -1,0 +1,14 @@
+exit: 0
+signal: null
+error: none
+
+stdout:
+PASS Tapping the minimap from the globe view flies to the map and it still draws — {"frac":1,"view":"surface","z":1,"tz":1,"cx":43.50996412199504}
+PASS Tapping the minimap from the surface view flies to the map and it still draws — {"frac":1,"view":"surface","z":1,"tz":1,"cx":43.5}
+Browser artifacts: C:\Users\Brendan\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{6b5d64b9-f8b4-41e0-a877-8fc5715562d0}\Temp\spore2-qa007-5bb2063e-3e97-4fe3-84d3-61c30a846a8f\spore2-browser-c9MEZ8
+2 passed, 0 failed
+page errors: none
+runner: 2 passed, 0 failed (logged counts) — ok: every check passed
+
+
+stderr:
