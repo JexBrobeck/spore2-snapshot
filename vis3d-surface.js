@@ -224,8 +224,11 @@ export function createSurface(opts) {
     makeAnimals(alive.length);
     for (const t of ANIMAL_PARTS) animals.meshes[t].count = 0;
     if (patch !== lastPatch) { lastPatch = patch; states.clear(); }
-    /* The frame token ties these inputs to the matrices submitted below. */
-    recorder.begin({ time, win, winKey: win ? S.reliefKey(win) : '', focus: k, tierCap: prof.animals, agents: alive });
+    /* The frame token ties these inputs to the matrices submitted below. `terrainKey` is the mounted window's own
+       signature (mountWindow below), so the frame is stamped with the identity it was built against instead of
+       rebuilding a 37 KB string every frame. The diagnostic does not trust this value: debug() rebuilds the
+       signature from the window and compares, so a window that changed without a recorded frame still reads stale. */
+    recorder.begin({ time, win, winKey: win ? terrainKey : '', focus: k, tierCap: prof.animals, agents: alive });
     const counts = {};
     const group = new THREE.Matrix4(), c = new THREE.Color();
     for (const a of alive) {
@@ -271,17 +274,27 @@ export function createSurface(opts) {
     recorder.meshCounts(finished);
   }
 
+  /**
+   * The one place the mounted terrain window changes. `win` and its signature are assigned together, so the identity a
+   * recorded frame carries can never name a different window from the heights that frame was built against. Nothing
+   * else assigns either name. `knownKey` is passed when the caller has just computed the new window's signature, so a
+   * refresh does not build the same string twice.
+   */
+  function mountWindow(next, knownKey) {
+    win = next;
+    terrainKey = knownKey === undefined ? S.reliefKey(win) : knownKey;
+  }
+
   function setStructural(sn) {
     P = sn.planet; k = sn.focus; tier = sn.tier || 'high'; prof = S.tierProfile(tier);
     biome = S.biomeProfile(P.biome[k], sn.biomes);
-    win = S.terrainWindow(P, k, prof.grid);
+    mountWindow(S.terrainWindow(P, k, prof.grid));
     setSky(biome);
     clearContent(true);
     dropAnimals();
     makeTerrain(); makeWater(); makeInstances(); makeAnimals();
     structural = S.surfaceStructureKey(P, k, tier);
     ecology = S.surfaceEcologyKey(P, k);
-    terrainKey = S.reliefKey(win);
     target.set(0, win.centre + 0.9, 0);
   }
 
@@ -290,7 +303,7 @@ export function createSurface(opts) {
     if (now === ecology) return;
     ecology = now; P = sn.planet; k = sn.focus;
     const next = S.terrainWindow(P, k, prof.grid), rk = S.reliefKey(next);
-    if (rk !== terrainKey) { terrainKey = rk; win = next; updateTerrain(false); target.set(0, win.centre + 0.9, 0); }
+    if (rk !== terrainKey) { mountWindow(next, rk); updateTerrain(false); target.set(0, win.centre + 0.9, 0); }
     makeInstances();
   }
 
@@ -375,6 +388,8 @@ export function createSurface(opts) {
         focus: k, tier, structural, ecology, animals: renderedAnimals, agents: live,
         hidden: Math.max(0, live - renderedAnimals),
         win: win ? { min: win.min, max: win.max, centre: win.centre, n: win.n } : null,
+        /* Deliberately rebuilt here rather than read from `terrainKey`: this is the independent freshness check, and it
+           is what proves the recorded frame belongs to the window currently mounted. */
         frame: recorder.snapshot(win ? S.reliefKey(win) : '')
       };
     },
