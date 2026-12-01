@@ -26,6 +26,11 @@ let frame = 0, aTick = 0;                                                       
 call to `__sys()` in that window throws `ReferenceError: Cannot access 'frame' before initialization`. The three
 statements between publication and declaration — the initial UI and drawing calls — run inside exactly that window.
 
+**Confirmed by executed evidence.** The approved Windows run of PERF-002 (`88eb64d`, cherry-picked as `6cb4c93`)
+produced `E_PAGE_ERROR — Cannot access 'frame' before initialization` in its raw preflight JSON, and its checkpoint
+reads the same temporal dead zone out of frozen `loop.js` — line 10 calls `draw()`, line 11 declares `let frame`. The
+mechanism above is therefore confirmed against the frozen build, not inferred only from reading it.
+
 ### 1.2 `Saves` was not guaranteed to exist when the loop used it
 
 `saves.js` sets a **property**, not a lexical binding:
@@ -130,7 +135,14 @@ is the bug being fixed.
   offset; boot gated on `DOMContentLoaded`; no `setTimeout` boot) — **executed here**.
 - `tests/v_boot_order.js` — **written and syntax-checked, not executed**: Chromium cannot start in this environment
   (24 missing shared libraries, no root). Its first real run is on the machine that reproduces the defect.
-- No browser was available to confirm the cascade is gone, and nothing in this document claims it is.
+- No browser was available in this environment. Chromium cannot start here (24 missing shared libraries, no root),
+  so neither the cascade nor this correction has been observed running.
+- **What the evidence establishes, and what it does not.** The Windows evidence confirms that both defects fired in the
+  frozen build. It does **not** establish the failure chain. The checkpoint reports eighteen page errors; the preflight
+  JSON holds exactly one error and no stack trace, and its page-error listener attaches only after the runner has
+  navigated, so earlier boot errors are invisible to it. How many errors the chain produced, in what order, and whether
+  `Saves is not defined` preceded the frame exception remain unestablished, and this document claims none of it. The
+  correction addresses two confirmed ordering defects; it is not a validated repair of an observed cascade.
 
 **Known remaining limitation:** the ordering guarantee covers parser-inserted scripts. A future dependency loaded
 dynamically after `DOMContentLoaded` would need its own readiness signal; the loop now fails one panel instead of the
