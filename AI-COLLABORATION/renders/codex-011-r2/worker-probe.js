@@ -5,18 +5,25 @@ module.exports = async (page, log) => {
     const { buildPixels } = await import('/vis3d-geo.js');
     const p = __planet, P = { W: p.W, H: p.H, p: { seed: p.p.seed } };
     for (const name of ['elev', 'ice', 'flow', 'plank', 'biome']) P[name] = p[name];
-    const width = 72, height = 36;
-    const expected = buildPixels(P, null, width, height, { detail: true }).pixels;
     const worker = new Worker('/vis3d-geo-worker.js', { type: 'module' });
+    const biomes = PlanetSim.BIOMES.map(b => b?.color ? { color: [...b.color] } : null);
     try {
-      const reply = (await new Promise((resolve, reject) => {
-        worker.onmessage = resolve;
-        worker.onerror = reject;
-        worker.postMessage({ id: 3, key: 'probe', P, width, height });
-      })).data;
-      const actual = new Uint8ClampedArray(reply.pixels);
-      return { ok: reply.ok && reply.id === 3 && reply.key === 'probe' &&
-        actual.length === expected.length && expected.every((b, i) => b === actual[i]), bytes: actual.length };
+      const rows = [];
+      for (const width of [512, 640, 768]) {
+        const height = width / 2, key = 'probe-' + width;
+        const expected = buildPixels(P, biomes, width, height, { detail: true });
+        const reply = (await new Promise((resolve, reject) => {
+          worker.onmessage = resolve;
+          worker.onerror = reject;
+          worker.postMessage({ id: width, key, P, biomes, width, height });
+        })).data;
+        const actual = new Uint8ClampedArray(reply.pixels);
+        rows.push({ width, height, bytes: actual.length,
+          ok: reply.ok && reply.id === width && reply.key === key &&
+            actual.length === expected.pixels.length && expected.pixels.every((b, i) => b === actual[i]) &&
+            JSON.stringify(reply.summary) === JSON.stringify(expected.summary) });
+      }
+      return { ok: rows.every(row => row.ok), rows };
     } finally { worker.terminate(); }
   });
   if (mode === 'error') await page.route('**/vis3d-geo-worker.js', route => route.abort());

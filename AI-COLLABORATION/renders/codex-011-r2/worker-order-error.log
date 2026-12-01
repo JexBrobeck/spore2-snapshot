@@ -1,0 +1,6 @@
+QA_ORDER {"mode":"error","requests":[{"id":1,"key":"12:144:72:1:high:2"},{"id":2,"key":"147998:144:72:1:high:3"}],"before":{"texture":"147998:144:72:1:high:3","width":512,"height":256,"sourceGrid":"144x72","landPixels":131072,"landShare":1,"coastPixels":34216,"riverPixels":0,"icePixels":0,"apparentGain":3.56,"build":{"mode":"sync","ms":164.8,"pixels":512,"builds":2,"workerMs":0},"worker":true,"pending":true,"error":null},"afterOld":{"texture":"147998:144:72:1:high:3","width":512,"height":256,"sourceGrid":"144x72","landPixels":131072,"landShare":1,"coastPixels":34216,"riverPixels":0,"icePixels":0,"apparentGain":3.56,"build":{"mode":"sync","ms":164.8,"pixels":512,"builds":2,"workerMs":0},"worker":false,"pending":false,"error":"worker build: superseded QA reply"},"afterCurrent":{"texture":"147998:144:72:1:high:3","width":512,"height":256,"sourceGrid":"144x72","landPixels":131072,"landShare":1,"coastPixels":34216,"riverPixels":0,"icePixels":0,"apparentGain":3.56,"build":{"mode":"sync","ms":164.8,"pixels":512,"builds":2,"workerMs":0},"worker":false,"pending":false,"error":"worker build: superseded QA reply"},"terminations":1}
+FAIL Superseded reply leaves current worker, pending request and texture intact
+0 passed, 1 failed
+page errors: none
+runner: 0 passed, 1 failed (logged counts) — FAILED: 1 check(s) failed
+exit=1

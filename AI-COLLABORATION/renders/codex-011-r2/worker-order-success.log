@@ -1,0 +1,8 @@
+QA_ORDER {"mode":"success","requests":[{"id":1,"key":"12:144:72:1:high:2"},{"id":2,"key":"147998:144:72:1:high:3"}],"before":{"texture":"147998:144:72:1:high:3","width":512,"height":256,"sourceGrid":"144x72","landPixels":131072,"landShare":1,"coastPixels":34216,"riverPixels":0,"icePixels":0,"apparentGain":3.56,"build":{"mode":"sync","ms":183.3,"pixels":512,"builds":2,"workerMs":0},"worker":true,"pending":true,"error":null},"afterOld":{"texture":"147998:144:72:1:high:3","width":512,"height":256,"sourceGrid":"144x72","landPixels":131072,"landShare":1,"coastPixels":34216,"riverPixels":0,"icePixels":0,"apparentGain":3.56,"build":{"mode":"sync","ms":183.3,"pixels":512,"builds":2,"workerMs":0},"worker":true,"pending":true,"error":null},"afterCurrent":{"texture":"147998:144:72:1:high:3","width":768,"height":384,"sourceGrid":"144x72","landPixels":294912,"landShare":1,"coastPixels":76907,"riverPixels":0,"icePixels":0,"apparentGain":5.33,"build":{"mode":"worker","ms":368.4,"pixels":768,"builds":3,"workerMs":368.4},"worker":true,"pending":false,"error":null},"terminations":0,"disposal":{"active":false,"terminations":0}}
+PASS Superseded reply leaves current worker, pending request and texture intact
+PASS Current worker result refines the current globe
+FAIL Context loss disposes the worker
+2 passed, 1 failed
+page errors: none
+runner: 2 passed, 1 failed (logged counts) — FAILED: 1 check(s) failed
+exit=1

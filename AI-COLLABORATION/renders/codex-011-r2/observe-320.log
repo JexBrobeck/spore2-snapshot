@@ -1,0 +1,10 @@
+Browser artifacts: C:\Projects\spore2-snapshot\codex-m5-r2\AI-COLLABORATION\renders\codex-011-r2\spore2-browser-F3NTZI
+QA_OBSERVE {"narrow":{"width":320,"scroll":320,"buttonLeft":272},"focused":{"visibility":"visible","pointer":"none","toolFocused":true,"selected":{"kind":"plant","kingdom":"Plant","id":6,"name":"Broadleaf","form":"deciduous leaf · tall","behaviour":"Rooted","traits":["trunk","three branches","megaphylls","fruit"],"detail":"deciduous leaf · tall","lineage":{"id":6,"name":"Broadleaf","kingdom":"Plant","diet":null,"size":null},"point":{"x":-12.306287206457386,"y":0.836418265255285,"z":-15.190948840222486},"record":{"kind":"plant","kingdom":"Plant","id":6,"name":"Broadleaf","form":"deciduous leaf · tall","behaviour":"Rooted","traits":["trunk","three branches","megaphylls","fruit"],"detail":"deciduous leaf · tall","lineage":{"id":6,"name":"Broadleaf","kingdom":"Plant","diet":null,"size":null}},"agentId":null,"seen":true}},"restored":true}
+PASS Narrow document has no horizontal overflow
+PASS A real pointer click selects an organism
+FAIL Hidden toolbar cannot take pointer or keyboard focus
+PASS Close clears observation and restores toolbar
+3 passed, 1 failed
+page errors: none
+runner: 3 passed, 1 failed (logged counts) — FAILED: 1 check(s) failed
+exit=1
