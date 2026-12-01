@@ -6,9 +6,14 @@
    The order is load-bearing: game, render, closeview, places, ui, input, powers, view, loop. */
 'use strict';
   // ---- main loop ----------------------------------------------------------
+  /* BOOT-001: `frame` and `aTick` are declared before anything can read them. __sys() below closes over `frame`,
+     and the initial UI calls on the next line ran ahead of the old declaration site, so a caller in that window
+     got "Cannot access 'frame' before initialization". Worse, if one of those calls threw, the declaration was
+     never reached at all and __sys() threw for the life of the page. Declaring first removes both failures. */
+  let frame = 0, aTick = 0;
   window.__legend = () => legendCard(); window.__realmColor = id => realmColor(id); window.__watchFight = id => watchFight(id); window.__draw = () => draw(); window.__cam = cam; window.__camGo = camGo; window.__ground = k => { groundK = k; setView('ground'); draw(); }; window.__camFly = (k, z, i) => camFly(k, z, i); window.__zoomStep = (f, px, py) => zoomStep(f, px, py); window.__planet = planet; window.__sys = () => ({ system, cur, sel, view, bank: energyBank, creative: creativeMode, owned: [...unlocked], glon, glat, orgId, patch, frame, probe: probeAt, layer, tool, townId }); window.__grant = n => { if (creativeMode || !(n > 0)) return false; energyBank += n; bankText(); return true; }; /* build 59: goal rewards, Normal mode only */ window.__openOrg = id => { orgId = id; orgOpened = performance.now(); orgTab = 'stats'; orgYear = -1; orgCard(true); }; /* build 58: open any lineage's card (ground taps, Why? links) */ // handles for automated tests
   buildSliders(); legendCard(); readouts(); lineageList(); designerParts(); powersPanel(); draw();
-  let frame = 0, aTick = 0;
+  /* frame and aTick are declared above, before __sys() or the initial UI calls can read them (BOOT-001). */
   /** One step of every running planet (and each one's unwatched roamer). The clock (clock.js, build 52) decides how many a frame, by real time. */
   function stepAll() {
     /* build 81: the watched planet's steps may come in halves (its year's work, then its climate), so a frame need not carry both; a half step
