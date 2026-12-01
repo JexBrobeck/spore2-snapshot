@@ -1,0 +1,419 @@
+{
+ "environment": {
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "platform": "MacIntel",
+  "hardwareConcurrency": 18,
+  "deviceMemoryGB": 32,
+  "viewport": {
+   "w": 1280,
+   "h": 800,
+   "dpr": 1
+  },
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+  "vendor": "Google Inc. (Apple)",
+  "threeRevision": "160",
+  "note": "cloud browser on a shared virtual machine; not representative hardware performance"
+ },
+ "stages": {
+  "terrain": {
+   "buildMs": {
+    "n": 3,
+    "p50": 3.0999999998603016,
+    "p95": 6.699999999953434,
+    "p99": 6.699999999953434,
+    "worst": 6.699999999953434
+   },
+   "rings": 12,
+   "segments": 192,
+   "verts": 2305,
+   "triangles": 4416,
+   "drawCalls": 23,
+   "submittedTriangles": 486348,
+   "radiusCells": 23,
+   "spacing": [
+    {
+     "ring": 0,
+     "cells": 0.45,
+     "segmentCells": 0.015
+    },
+    {
+     "ring": 1,
+     "cells": 0.9,
+     "segmentCells": 0.029
+    },
+    {
+     "ring": 2,
+     "cells": 1.45,
+     "segmentCells": 0.047
+    },
+    {
+     "ring": 3,
+     "cells": 2.15,
+     "segmentCells": 0.07
+    },
+    {
+     "ring": 4,
+     "cells": 3.05,
+     "segmentCells": 0.1
+    },
+    {
+     "ring": 5,
+     "cells": 4.2,
+     "segmentCells": 0.137
+    },
+    {
+     "ring": 6,
+     "cells": 5.7,
+     "segmentCells": 0.187
+    },
+    {
+     "ring": 7,
+     "cells": 7.7,
+     "segmentCells": 0.252
+    },
+    {
+     "ring": 8,
+     "cells": 10.2,
+     "segmentCells": 0.334
+    },
+    {
+     "ring": 9,
+     "cells": 13.4,
+     "segmentCells": 0.439
+    },
+    {
+     "ring": 10,
+     "cells": 17.4,
+     "segmentCells": 0.569
+    },
+    {
+     "ring": 11,
+     "cells": 23,
+     "segmentCells": 0.753
+    }
+   ],
+   "terrainBytes": 135972
+  },
+  "population": {
+   "buildMs": {
+    "n": 3,
+    "p50": 3.199999999953434,
+    "p95": 3.4000000001396984,
+    "p99": 3.4000000001396984,
+    "worst": 3.4000000001396984
+   },
+   "instances": 2000,
+   "standInstances": 734,
+   "cards": 101,
+   "triangles": 464386,
+   "drawCalls": 23,
+   "counters": {
+    "individuals": 2000,
+    "residualStands": 30,
+    "stands": 243,
+    "impostors": 101,
+    "submitted": 2374,
+    "retained": 2000,
+    "candidates": 23003,
+    "residualPopulation": 558,
+    "droppedByBudget": 558,
+    "omittedStands": 25,
+    "partialStands": 5,
+    "doubleCounted": 0,
+    "represented": {
+     "plant": 18989,
+     "fungi": 4014
+    },
+    "authoritative": {
+     "plant": 18989,
+     "fungi": 4014
+    },
+    "distinctSpecies": 10
+   },
+   "content": {
+    "cells": 289,
+    "pending": 0,
+    "candidates": 23003,
+    "records": 11949,
+    "aggregates": 741,
+    "detailedCells": 133,
+    "summaryCells": 156,
+    "candidateBudget": 12000,
+    "detailMaxDist": 12,
+    "epoch": 0,
+    "staleRefused": 0,
+    "revised": 0,
+    "generationMs": 51.5
+   }
+  },
+  "frames": {
+   "idle": {
+    "interval": {
+     "n": 45,
+     "p50": 133.29999999998836,
+     "p95": 150.09999999997672,
+     "p99": 366.6000000000349,
+     "worst": 366.6000000000349
+    },
+    "cpu": {
+     "n": 45,
+     "p50": 0.4000000001396984,
+     "p95": 0.5,
+     "p99": 0.5,
+     "worst": 0.5
+    }
+   },
+   "walk": {
+    "interval": {
+     "n": 45,
+     "p50": 50.09999999997672,
+     "p95": 133.40000000002328,
+     "p99": 150,
+     "worst": 150
+    },
+    "cpu": {
+     "n": 45,
+     "p50": 0.5999999998603016,
+     "p95": 8.800000000046566,
+     "p99": 23.600000000093132,
+     "worst": 23.600000000093132
+    }
+   },
+   "turn": {
+    "interval": {
+     "n": 30,
+     "p50": 50,
+     "p95": 50.100000000034925,
+     "p99": 66.59999999997672,
+     "worst": 66.59999999997672
+    },
+    "cpu": {
+     "n": 30,
+     "p50": 0.6999999999534339,
+     "p95": 0.8000000000465661,
+     "p99": 0.8999999999068677,
+     "worst": 0.8999999999068677
+    }
+   },
+   "note": "rAF interval and in-page CPU time, this cloud browser, this viewport"
+  },
+  "cap": {
+   "budget": 300,
+   "rebuildMs": 0.9,
+   "counters": {
+    "individuals": 0,
+    "residualStands": 0,
+    "stands": 74,
+    "impostors": 49,
+    "submitted": 123,
+    "retained": 300,
+    "candidates": 6752,
+    "residualPopulation": 0,
+    "droppedByBudget": 0,
+    "omittedStands": 0,
+    "partialStands": 0,
+    "doubleCounted": 0,
+    "represented": {
+     "plant": 5542,
+     "fungi": 1210
+    },
+    "authoritative": {
+     "plant": 5542,
+     "fungi": 1210
+    },
+    "distinctSpecies": 10
+   }
+  },
+  "candidates": {
+   "budget": 2000,
+   "rebuildMs": 1.2,
+   "counters": {
+    "individuals": 0,
+    "residualStands": 0,
+    "stands": 74,
+    "impostors": 49,
+    "submitted": 123,
+    "retained": 1749,
+    "candidates": 6752,
+    "residualPopulation": 0,
+    "droppedByBudget": 0,
+    "omittedStands": 0,
+    "partialStands": 0,
+    "doubleCounted": 0,
+    "represented": {
+     "plant": 5542,
+     "fungi": 1210
+    },
+    "authoritative": {
+     "plant": 5542,
+     "fungi": 1210
+    },
+    "distinctSpecies": 10
+   },
+   "content": {
+    "cells": 289,
+    "pending": 0,
+    "candidates": 6752,
+    "records": 1749,
+    "aggregates": 242,
+    "detailedCells": 169,
+    "summaryCells": 120,
+    "candidateBudget": 2000,
+    "detailMaxDist": 12,
+    "epoch": 0,
+    "staleRefused": 0,
+    "revised": 0,
+    "generationMs": 51.7
+   }
+  },
+  "replacement": {
+   "ms": 1190.8,
+   "disposed": 1118,
+   "liveBefore": 45,
+   "liveAfter": 2,
+   "terrainRings": 12,
+   "populationInstances": 0,
+   "epoch": 1,
+   "fingerprint": "69968/1844045319/7/3/7",
+   "geometryObjects": 2
+  }
+ },
+ "seed": 424242,
+ "memory": {
+  "terrainAttributeBytes": 0,
+  "populationGeometryBytes": 0,
+  "instanceMatrixBytes": 13632,
+  "jsHeapMB": 32.1,
+  "rendererGeometries": 2,
+  "rendererTextures": 1
+ },
+ "counters": {
+  "seed": 69968,
+  "year": 4,
+  "focus": {
+   "i": 72,
+   "j": 36
+  },
+  "walker": {
+   "lonDeg": 0,
+   "latDeg": 0,
+   "headingDeg": 0,
+   "alt": 0.35,
+   "eyeHeight": 112.4
+  },
+  "band": {
+   "nearMax": 2.5,
+   "midMax": 5.5
+  },
+  "terrain": {
+   "rings": 12,
+   "segments": 192,
+   "verts": 2305,
+   "tris": 4416,
+   "built": 33,
+   "skipped": 3642,
+   "disposed": 4,
+   "overshoot": 9,
+   "avgMs": 6.655,
+   "worstMs": 17,
+   "lastMs": 3,
+   "spacing": []
+  },
+  "content": {
+   "cells": 0,
+   "pending": 0,
+   "candidates": 0,
+   "records": 0,
+   "aggregates": 0,
+   "detailedCells": 0,
+   "summaryCells": 0,
+   "candidateBudget": 12000,
+   "detailMaxDist": 12,
+   "epoch": 1,
+   "staleRefused": 0,
+   "revised": 0,
+   "generationMs": 51.7
+  },
+  "levels": null,
+  "draw": {
+   "calls": 20,
+   "triangles": 44434,
+   "geometries": 2,
+   "textures": 1,
+   "instancedMeshes": 0,
+   "terrainMeshes": 0,
+   "populationTriangles": 21877,
+   "instances": 0,
+   "standInstances": 164,
+   "cards": 49
+  },
+  "animals": {
+   "alive": 4,
+   "drawn": 4,
+   "cropped": 5,
+   "parts": 37,
+   "species": 2,
+   "behaviour": {
+    "Swimming": 4
+   },
+   "patchMs": 0.2,
+   "anchor": null,
+   "age": 0
+  },
+  "frame": {
+   "samples": 30,
+   "interval": {
+    "p50": 50,
+    "p95": 50.100000000034925,
+    "p99": 66.59999999997672,
+    "worst": 50
+   },
+   "cpu": {
+    "p50": 0.6999999999534339,
+    "p95": 0.8000000000465661,
+    "p99": 0.8999999999068677,
+    "worst": 0.8999999999068677
+   },
+   "last": 50
+  },
+  "timing": {
+   "generation": 0,
+   "rank": 1.5,
+   "population": 0.4,
+   "terrain": 0,
+   "cpu": 0.7
+  },
+  "memory": {
+   "terrainBytes": 0,
+   "geometryBytes": 0,
+   "instanceBytes": 13632,
+   "jsHeapMB": 32.1
+  },
+  "resources": {
+   "live": 2,
+   "created": 1152,
+   "disposed": 1118,
+   "worlds": 1
+  },
+  "streaming": {
+   "resident": 0,
+   "wanted": 0,
+   "newChunks": 0,
+   "rebands": 0,
+   "tracking": 0,
+   "settled": false,
+   "settleChanges": 0
+  },
+  "config": {
+   "candidateBudget": 12000,
+   "presentationBudget": 2000,
+   "detailMaxDist": 12,
+   "showBands": false,
+   "tier": "high",
+   "cells": 1,
+   "ringRadius": 8,
+   "terrainSegments": 192,
+   "terrainBudgetMs": 8
+  }
+ }
+}

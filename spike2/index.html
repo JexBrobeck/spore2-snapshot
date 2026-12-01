@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>M6 Spike 2 — a navigable 3D living landscape (experimental)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #060a14; color: #e8eefc; font: 12.5px/1.45 system-ui, sans-serif; overflow: hidden; }
+  #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #hud { position: absolute; left: 10px; top: 10px; width: min(312px, 48vw); padding: 9px 11px; background: rgba(8, 14, 28, 0.86); border: 1px solid #24365a; border-radius: 8px; max-height: calc(100% - 96px); overflow: auto; }
+  #hud h1 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #9fd0ff; }
+  #hud .group { margin-top: 7px; padding-top: 6px; border-top: 1px solid #1b2942; }
+  #hud .group b { display: block; color: #9fd0ff; font-weight: 600; margin-bottom: 2px; }
+  #hud .row { display: flex; justify-content: space-between; gap: 10px; }
+  #hud .k { color: #8fa3c4; }
+  #hud .v { text-align: right; }
+  #bar { position: absolute; right: 10px; bottom: 8px; padding: 8px 10px; background: rgba(8, 14, 28, 0.86); border: 1px solid #24365a; border-radius: 8px; max-width: min(560px, 52vw); }
+  #bar button { background: #16233c; color: #dce8ff; border: 1px solid #2c4269; border-radius: 6px; padding: 3px 8px; margin: 2px; font: inherit; cursor: pointer; }
+  #bar button.on { background: #2b5fa8; border-color: #5b8fd8; }
+  #bar .line { display: flex; align-items: center; flex-wrap: wrap; gap: 1px; }
+  #bar .lbl { color: #8fa3c4; margin-right: 4px; }
+  #help { position: absolute; left: 10px; bottom: 8px; color: #8fa3c4; max-width: 34vw; }
+  #msg { position: absolute; inset: 0; display: grid; place-items: center; background: #060a14; color: #cfe0ff; font-size: 14px; z-index: 4; }
+  #msg[hidden] { display: none; }
+  #note { color: #ffcf7a; }
+  #pad { display: none; }
+  @media (max-width: 860px), (pointer: coarse) {
+    #help { display: none; }
+    #hud { width: min(280px, 62vw); font-size: 11px; max-height: calc(100% - 150px); }
+    #bar { left: 10px; right: 10px; bottom: 8px; max-width: none; }
+    #pad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); gap: 4px; position: absolute; right: 12px; bottom: 96px; z-index: 3; }
+    #pad button { width: 46px; height: 46px; border-radius: 10px; background: rgba(18, 30, 52, 0.88); color: #dce8ff; border: 1px solid #2c4269; font-size: 17px; touch-action: none; user-select: none; }
+    #pad button.hi { background: rgba(43, 95, 168, 0.9); }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <h1>M6 Spike 2 — 3D living landscape</h1>
+  <div class="group"><b>Place (recorded)</b>
+    <div class="row"><span class="k">cell (i, j)</span><span class="v" id="h-cell">–</span></div>
+    <div class="row"><span class="k">longitude / latitude</span><span class="v" id="h-geo">–</span></div>
+    <div class="row"><span class="k">heading / eye</span><span class="v" id="h-head">–</span></div>
+    <div class="row"><span class="k">planet year / seed</span><span class="v" id="h-world">–</span></div>
+  </div>
+  <div class="group"><b>Population accounting</b>
+    <div class="row"><span class="k">authoritative candidates</span><span class="v" id="h-auth">–</span></div>
+    <div class="row"><span class="k">candidate records / budget</span><span class="v" id="h-records">–</span></div>
+    <div class="row"><span class="k">cells detailed / aggregate</span><span class="v" id="h-cells">–</span></div>
+    <div class="row"><span class="k">individuals / residual</span><span class="v" id="h-near">–</span></div>
+    <div class="row"><span class="k">stands / impostors</span><span class="v" id="h-mid">–</span></div>
+    <div class="row"><span class="k">represented of authoritative</span><span class="v" id="h-cover">–</span></div>
+    <div class="row"><span class="k">double counted</span><span class="v" id="h-double">–</span></div>
+  </div>
+  <div class="group"><b>Animals (live patch)</b>
+    <div class="row"><span class="k">alive / drawn / parts</span><span class="v" id="h-animals">–</span></div>
+    <div class="row"><span class="k">species / behaviour</span><span class="v" id="h-behav">–</span></div>
+  </div>
+  <div class="group"><b>Terrain</b>
+    <div class="row"><span class="k">rings / segments</span><span class="v" id="h-chunks">–</span></div>
+    <div class="row"><span class="k">vertices / triangles</span><span class="v" id="h-lods">–</span></div>
+    <div class="row"><span class="k">nearest / horizon spacing</span><span class="v" id="h-ttris">–</span></div>
+    <div class="row"><span class="k">disc build (avg / worst)</span><span class="v" id="h-tbuild">–</span></div>
+  </div>
+  <div class="group"><b>This frame (this page only)</b>
+    <div class="row"><span class="k">draw calls / triangles</span><span class="v" id="h-draw">–</span></div>
+    <div class="row"><span class="k">frame interval p50/p95/p99</span><span class="v" id="h-frame">–</span></div>
+    <div class="row"><span class="k">worst interval</span><span class="v" id="h-worst">–</span></div>
+    <div class="row"><span class="k">CPU update+submit p50</span><span class="v" id="h-cpu">–</span></div>
+    <div class="row"><span class="k">generation / rank / population</span><span class="v" id="h-pipe">–</span></div>
+    <div class="row"><span class="k">memory (attributes)</span><span class="v" id="h-mem">–</span></div>
+  </div>
+  <div class="group"><b>Streaming</b>
+    <div class="row"><span class="k">resident cells</span><span class="v" id="h-res">–</span></div>
+    <div class="row"><span class="k">new / re-banded</span><span class="v" id="h-builds">–</span></div>
+    <div class="row"><span class="k">settle / epoch</span><span class="v" id="h-settle">–</span></div>
+    <div class="row"><span class="k">resources live / disposed</span><span class="v" id="h-res2">–</span></div>
+    <div id="note">Not hardware performance evidence: cloud browser, shared VM.</div>
+  </div>
+</div>
+<div id="bar">
+  <div class="line"><span class="lbl">Go</span>
+    <button id="b-forest">Dense forest</button><button id="b-mixed">Mixed ecosystem</button><button id="b-sparse">Sparse</button>
+    <button id="b-coast">Coast</button><button id="b-seam">Antimeridian</button><button id="b-polar">High latitude</button>
+  </div>
+  <div class="line"><span class="lbl">Individuals</span><span id="b-caps"></span></div>
+  <div class="line"><span class="lbl">Candidates</span><span id="b-cands"></span></div>
+  <div class="line">
+    <button id="b-elev">Elevated</button><button id="b-bands">LOD bands</button><button id="b-pause">Pause</button>
+    <button id="b-same">Same seed</button><button id="b-new">New world</button><button id="b-bench">Bench</button>
+  </div>
+</div>
+<div id="pad">
+  <span></span><button data-act="fwd">▲</button><span></span>
+  <button data-act="left">◀</button><button data-act="rise" class="hi">⤒</button><button data-act="right">▶</button>
+  <span></span><button data-act="back">▼</button><button data-act="fall">⤓</button>
+</div>
+<div id="help">W A S D / arrows to walk · drag to look · Q E or wheel to rise and descend · Shift to run · experimental configuration, not a production limit</div>
+<div id="msg">Generating a planet and its landscape…</div>
+
+<script src="../language.js"></script>
+<script src="../buildings.js"></script>
+<script src="../society.js"></script>
+<script src="../culture.js"></script>
+<script src="../ledger.js"></script>
+<script src="../persons.js"></script>
+<script src="../memory.js"></script>
+<script src="../disease.js"></script>
+<script src="../boats.js"></script>
+<script src="../thought.js"></script>
+<script src="../names.js"></script>
+<script src="../sim.js"></script>
+<script src="../vis3d-surface-core.js"></script>
+<script src="../spike0/world.js"></script>
+<script src="../spike0/residency.js"></script>
+<script src="../spike1/lod.js"></script>
+<script src="../spike1/content.js"></script>
+<script src="../spike1/budget.js"></script>
+<script src="../spike1/present.js"></script>
+<script src="../spike2/planet.js"></script>
+<script src="../spike2/terrain.js"></script>
+<script src="../spike2/pop3d.js"></script>
+<script src="../closeup.js"></script>
+<script type="module">
+import { createLandscape } from './scene.js';
+
+const SIM = window.PlanetSim, S = window.Vis3DSurface, PL = window.SpikePlanet;
+const $ = id => document.getElementById(id);
+const canvas = $('c');
+const seed = 424242;
+const CONFIG = {
+  cells: 1, ringRadius: 8,
+  terrainSegments: 192, terrainBudgetMs: 8,
+  candidateBudget: 12000, detailMaxDist: 12,
+  presentationBudget: 2000,
+  nearMax: 2.5, midMax: 5.5,
+  patchWindow: 9
+};
+
+const P = new SIM.Planet(Object.assign({}, SIM.DEFAULTS, { seed: seed }));
+P.runYears(1); P.seedAll(); P.runYears(3);
+
+const L = createLandscape({ canvas: canvas, P: P, config: CONFIG, tier: 'high' });
+
+/* ---------------------------------------------------------------- places, found from the data ----------------- */
+function places() {
+  const W = P.W, H = P.H;
+  const cover = k => { let c = 0; for (const sp of P.species || []) if (sp.cover) c += sp.cover[k] || 0; return c; };
+  const fcover = k => { let c = 0; for (const fg of P.fungi || []) if (fg.cover) c += fg.cover[k] || 0; return c; };
+  const acover = k => { let c = 0; for (const a of P.animals || []) if (a.cover) c += a.cover[k] || 0; return c; };
+  let forest = -1, fBest = -1, sparse = -1, sBest = Infinity, coast = -1, seam = -1, polar = -1, polarJ = -1, mixed = -1, mBest = -1;
+  let clearing = -1, clearBest = -Infinity;
+  for (let j = 1; j < H - 1; j++) for (let i = 0; i < W; i++) {
+    const k = j * W + i, e = P.elev[k], c = cover(k);
+    if (e <= 8) continue; /* metres above sea level: a shoreline, not a wave-top */
+    if (c > fBest) { fBest = c; forest = k; }
+    if (c > 0 && c < sBest) { sBest = c; sparse = k; }
+    const coastN = P.elev[j * W + ((i + 1) % W)] <= 2 || P.elev[j * W + ((i - 1 + W) % W)] <= 2 || P.elev[(j - 1) * W + i] <= 2 || P.elev[(j + 1) * W + i] <= 2;
+    if (coastN && coast < 0) coast = k;
+    if (i === 0 && seam < 0) seam = k;
+    if (j > polarJ && c > 0.2) { polarJ = j; polar = k; }
+    const m = c * 0.6 + fcover(k) * 0.8 + acover(k) * 0.8;
+    if (m > mBest) { mBest = m; mixed = k; }
+    /* A clearing inside the forest: a cell with little of its own cover but dense neighbours within two cells. This is
+     * where an observer can stand at eye height and look into a stand instead of being inside a leaf. Presentation
+     * placement only; no cell's recorded cover is changed by choosing a viewpoint. */
+    const pt = P.plantTot ? P.plantTot[k] : 0;
+    if (c < 0.35 * (fBest > 0 ? fBest : 1) && pt === 0) {
+      let around = 0;
+      for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
+        if (!di && !dj) continue;
+        const jj = j + dj; if (jj < 0 || jj >= H) continue;
+        around = Math.max(around, cover(jj * W + ((i + di) % W + W) % W));
+      }
+      const score = around - c * 0.35;
+      if (score > clearBest) { clearBest = score; clearing = k; }
+    }
+  }
+  return {
+    forest: { i: forest % W, j: (forest / W) | 0 },
+    sparse: { i: sparse % W, j: (sparse / W) | 0 },
+    coast: { i: coast % W, j: (coast / W) | 0 },
+    seam: { i: seam % W, j: (seam / W) | 0 },
+    polar: { i: polar % W, j: (polar / W) | 0 },
+    mixed: { i: mixed % W, j: (mixed / W) | 0 },
+    clearing: { i: (clearing < 0 ? forest : clearing) % W, j: ((clearing < 0 ? forest : clearing) / W) | 0 },
+    coverAt: cover, fungiAt: fcover, animalsAt: acover
+  };
+}
+let PLACES = places();
+
+/** Face the neighbouring cell with the most of what this place is about. */
+function facing(i, j, score) {
+  const W = P.W, H = P.H;
+  let best = 0, bestS = -Infinity;
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    if (!dx && !dy) continue;
+    const ii = ((i + dx) % W + W) % W, jj = Math.max(0, Math.min(H - 1, j + dy));
+    if (jj === j && ii === i) continue;
+    const s = score(jj * W + ii) / Math.hypot(dx, dy);
+    if (s > bestS) { bestS = s; best = Math.atan2(dx * Math.cos((jj / H - 0.5) * Math.PI), dy); }
+  }
+  return best;
+}
+const headingFor = (p, kind) => kind === 'coast' ? facing(p.i, p.j, k => P.elev[k] <= 0 ? 1 : 0)
+  : kind === 'sparse' ? facing(p.i, p.j, k => PLACES.coverAt(k))
+  : facing(p.i, p.j, k => PLACES.coverAt(k) + PLACES.fungiAt(k) * 0.6);
+
+function go(kind, opts) {
+  const p = PLACES[kind] || PLACES.forest;
+  const heading = (opts && opts.heading !== undefined) ? opts.heading : headingFor(p, kind);
+  L.goToCell(p.i, p.j, heading);
+  L.setPitch((opts && opts.pitch !== undefined) ? opts.pitch : -0.10);
+  L.setElevated(!!(opts && opts.elevated));
+  L.settle();
+  return L.stats();
+}
+
+/* ---------------------------------------------------------------- HUD ------------------------------------------ */
+const fmt = n => n === null || n === undefined ? '–' : String(n);
+function hud(s) {
+  $('h-cell').textContent = s.focus.i + ', ' + s.focus.j;
+  $('h-geo').textContent = s.walker.lonDeg.toFixed(1) + '°, ' + s.walker.latDeg.toFixed(1) + '°';
+  $('h-head').textContent = s.walker.headingDeg.toFixed(0) + '° · ' + s.walker.alt.toFixed(2) + ' above ground';
+  $('h-world').textContent = 'year ' + s.year + ' · seed ' + s.seed;
+  $('h-auth').textContent = s.content.candidates + ' records';
+  $('h-records').textContent = s.content.records + ' / ' + (s.content.candidateBudget === null ? 'no cap' : s.content.candidateBudget);
+  $('h-cells').textContent = s.content.detailedCells + ' / ' + s.content.summaryCells;
+  $('h-near').textContent = s.levels ? s.levels.individuals + ' / ' + s.levels.residual : '–';
+  $('h-mid').textContent = s.levels ? s.levels.stands + ' / ' + s.levels.impostors : '–';
+  $('h-cover').textContent = s.levels ? (s.levels.represented.plant + s.levels.represented.fungi) + ' of ' + (s.levels.authoritative.plant + s.levels.authoritative.fungi) : '–';
+  $('h-double').textContent = s.levels ? s.levels.doubleCounted : '–';
+  $('h-animals').textContent = s.animals.alive + ' / ' + s.animals.drawn + ' / ' + s.animals.parts;
+  $('h-behav').textContent = s.animals.species + ' · ' + (Object.keys(s.animals.behaviour)[0] || 'none');
+  $('h-chunks').textContent = s.terrain.rings + ' / ' + s.terrain.segments;
+  $('h-lods').textContent = s.terrain.verts + ' / ' + s.terrain.tris;
+  const sp = s.terrain.spacing || [];
+  $('h-ttris').textContent = sp.length ? (sp[0].segmentCells + ' / ' + sp[sp.length - 1].segmentCells + ' cells') : '–';
+  $('h-tbuild').textContent = s.terrain.avgMs.toFixed(2) + ' / ' + s.terrain.worstMs.toFixed(1) + ' ms';
+  $('h-draw').textContent = s.draw.calls + ' / ' + s.draw.triangles;
+  const f = s.frame.interval;
+  $('h-frame').textContent = f.p50 === null ? 'measuring…' : f.p50.toFixed(1) + ' / ' + f.p95.toFixed(1) + ' / ' + f.p99.toFixed(1) + ' ms';
+  $('h-worst').textContent = f.worst === null ? '–' : f.worst.toFixed(1) + ' ms';
+  $('h-cpu').textContent = s.frame.cpu.p50 === null ? '–' : s.frame.cpu.p50.toFixed(2) + ' ms';
+  $('h-pipe').textContent = s.timing.generation.toFixed(1) + ' / ' + s.timing.rank.toFixed(2) + ' / ' + s.timing.population.toFixed(2) + ' ms';
+  $('h-mem').textContent = (s.memory.terrainBytes / 1048576).toFixed(2) + ' MB terrain + ' + (s.memory.geometryBytes / 1048576).toFixed(2) + ' MB geometry';
+  $('h-res').textContent = s.streaming.resident + ' cells';
+  $('h-builds').textContent = s.streaming.newChunks + ' / ' + s.streaming.rebands;
+  $('h-settle').textContent = (s.streaming.settled ? 'settled' : 'moving') + ' / epoch ' + s.content.epoch;
+  $('h-res2').textContent = s.resources.live + ' / ' + s.resources.disposed;
+  $('note').textContent = s.content.staleRefused ? s.content.staleRefused + ' stale installs refused' : 'Not hardware performance evidence: cloud browser, shared VM.';
+}
+L.setHud(hud);
+
+/* ---------------------------------------------------------------- controls ------------------------------------- */
+const keys = new Set();
+function applyInput() {
+  const k = keys;
+  L.input.forward = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0);
+  L.input.strafe = (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0);
+  L.input.turn = (k.has('arrowright') ? 1 : 0) - (k.has('arrowleft') ? 1 : 0);
+  L.input.pitch = (k.has('pageup') ? 1 : 0) - (k.has('pagedown') ? 1 : 0);
+  L.input.rise = (k.has('e') ? 1 : 0) - (k.has('q') ? 1 : 0);
+  L.input.run = k.has('shift');
+}
+addEventListener('keydown', e => { keys.add(e.key.toLowerCase()); applyInput(); if (e.key === ' ') e.preventDefault(); });
+addEventListener('keyup', e => { keys.delete(e.key.toLowerCase()); applyInput(); });
+addEventListener('blur', () => { keys.clear(); applyInput(); });
+
+let dragging = false, lastX = 0, lastY = 0;
+canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerup', () => { dragging = false; });
+canvas.addEventListener('pointermove', e => { if (!dragging) return; L.look(e.clientX - lastX, e.clientY - lastY); lastX = e.clientX; lastY = e.clientY; });
+canvas.addEventListener('wheel', e => { e.preventDefault(); const w = L.walker(); w.alt = Math.max(0, Math.min(PL.EYE_HIGH, w.alt - e.deltaY * 0.002)); }, { passive: false });
+
+const coarse = matchMedia('(pointer: coarse)').matches;
+if (coarse) {
+  for (const b of document.querySelectorAll('#pad button')) {
+    const act = b.dataset.act;
+    const on = e => { e.preventDefault(); b.classList.add('hi'); touch(act, 1); };
+    const off = e => { e.preventDefault(); b.classList.remove('hi'); touch(act, 0); };
+    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
+  }
+}
+function touch(act, v) {
+  if (act === 'fwd') L.input.forward = v;
+  else if (act === 'back') L.input.forward = -v;
+  else if (act === 'left') L.input.turn = -v;
+  else if (act === 'right') L.input.turn = v;
+  else if (act === 'rise') L.input.rise = v;
+  else if (act === 'fall') L.input.rise = -v;
+}
+
+/* ---------------------------------------------------------------- buttons -------------------------------------- */
+const CAPS = [300, 1000, 2000, 5000], CANDS = [3000, 12000, 40000, 0];
+function buttons() {
+  const caps = $('b-caps'); caps.textContent = '';
+  for (const n of CAPS) {
+    const b = document.createElement('button'); b.textContent = n;
+    b.className = CONFIG.presentationBudget === n ? 'on' : '';
+    b.onclick = () => { CONFIG.presentationBudget = n; L.setCap(n); hud(L.stats()); };
+    caps.appendChild(b);
+  }
+  const cands = $('b-cands'); cands.textContent = '';
+  for (const n of CANDS) {
+    const b = document.createElement('button'); b.textContent = n === 0 ? 'all' : n;
+    b.className = CONFIG.candidateBudget === n ? 'on' : '';
+    b.onclick = () => { CONFIG.candidateBudget = n; L.setCandidates(n || Infinity); hud(L.stats()); };
+    cands.appendChild(b);
+  }
+}
+$('b-forest').onclick = () => { go('forest'); hud(L.stats()); };
+$('b-mixed').onclick = () => { go('mixed'); hud(L.stats()); };
+$('b-sparse').onclick = () => { go('sparse'); hud(L.stats()); };
+$('b-coast').onclick = () => { go('coast'); hud(L.stats()); };
+$('b-seam').onclick = () => { go('seam'); hud(L.stats()); };
+$('b-polar').onclick = () => { go('polar'); hud(L.stats()); };
+$('b-elev').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); L.setElevated(on); };
+$('b-bands').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); L.setBands(on); };
+$('b-pause').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); on ? L.stop() : L.start(); };
+$('b-same').onclick = () => { const s = CONFIG.seed; const r = L.replaceWorld(seed); go('forest'); hud(L.stats()); return r; };
+$('b-new').onclick = () => { L.replaceWorld(); go('forest'); hud(L.stats()); };
+$('b-bench').onclick = () => { window.__spike2.bench().then(r => { window.__spike2.lastBench = r; console.log('bench', r); }); };
+
+/* ---------------------------------------------------------------- debug API ------------------------------------ */
+let paused = false;
+window.__spike2 = {
+  ready: false, lastBench: null, config: CONFIG,
+  stats: () => L.stats(),
+  go: (name, opts) => go(name, opts),
+  goToCell: (i, j, heading) => { L.goToCell(i, j, heading); hud(L.stats()); return L.stats(); },
+  places: () => PLACES,
+  setCap: n => { CONFIG.presentationBudget = n; return L.setCap(n); },
+  setCandidates: n => { CONFIG.candidateBudget = n; return L.setCandidates(n); },
+  setBands: on => L.setBands(on),
+  setElevated: on => L.setElevated(on),
+  setPose: o => { if (o.heading !== undefined) L.setHeading(o.heading); if (o.pitch !== undefined) L.setPitch(o.pitch); if (o.alt !== undefined) L.setAlt(o.alt); hud(L.stats()); return L.stats(); },
+  bench: () => L.bench(),
+  replaceWorld: seedOrPlanet => { const r = L.replaceWorld(seedOrPlanet); PLACES = places(); CONFIG.seed = L.planet().p.seed; return r; },
+  signature: () => L.signature(),
+  walkFor: (sec, opts) => L.walkFor(sec, opts),
+  walk: on => { L.input.forward = on ? 1 : 0; L.input.run = !!on; },
+  pause: () => { paused = true; L.stop(); },
+  resume: () => { paused = false; L.start(); },
+  planet: () => L.planet(),
+  levels: () => L.levels(),
+  content: () => L.content(),
+  terrain: () => L.terrain(),
+  vocabulary: () => L.vocabulary(),
+  layers: () => L.layers(),
+  inspectMeshes: () => L.inspectMeshes(),
+  toggle: (name, on) => L.toggle(name, on),
+  frameOnce: dt => L.frame(dt || 1 / 60)
+};
+
+/* ---------------------------------------------------------------- start ---------------------------------------- */
+requestAnimationFrame(() => setTimeout(() => {
+  try {
+    go('clearing', { pitch: -0.06 });
+    L.setAlt(1.35);
+    CONFIG.seed = P.p.seed;
+    buttons();
+    $('msg').hidden = true;
+    L.start();
+    window.__spike2.ready = true;
+  } catch (err) {
+    $('msg').textContent = 'Failed to start: ' + (err && err.message ? err.message : err);
+    console.error(err);
+  }
+}, 30));
+</script>
+</body>
+</html>

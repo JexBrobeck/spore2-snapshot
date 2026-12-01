@@ -30,15 +30,23 @@
   const MID_MAX = 18;
   const POP_MARGIN = 0.25;
 
-  function naturalLevel(dist) {
-    return dist <= NEAR_MAX ? 0 : dist <= MID_MAX ? 1 : 2;
+  function naturalLevel(dist, nearMax, midMax) {
+    const near = nearMax === undefined ? NEAR_MAX : nearMax, mid = midMax === undefined ? MID_MAX : midMax;
+    return dist <= near ? 0 : dist <= mid ? 1 : 2;
   }
-  /** Sticky level: refine immediately, coarsen only beyond the margin. */
-  function levelFor(dist, previous) {
-    const nat = naturalLevel(dist);
+  /**
+   * Sticky level: refine immediately, coarsen only beyond the margin.
+   *
+   * Spike 2 (VISUAL-008 M6) passes its own band edges: Spike 1's 6/18-cell bands were tuned for a top-down map where
+   * the whole ring was on screen, while a 3D observer has a horizon, so the bands are stated in cells of *that* view.
+   * The defaults are unchanged, so every Spike 1 rule and check still reads exactly as delivered.
+   */
+  function levelFor(dist, previous, nearMax, midMax) {
+    const near = nearMax === undefined ? NEAR_MAX : nearMax, mid = midMax === undefined ? MID_MAX : midMax;
+    const nat = naturalLevel(dist, near, mid);
     if (previous === undefined || previous === null) return nat;
     if (nat < previous) return nat;
-    const keepUntil = previous === 0 ? NEAR_MAX * (1 + POP_MARGIN) : previous === 1 ? MID_MAX * (1 + POP_MARGIN) : Infinity;
+    const keepUntil = previous === 0 ? near * (1 + POP_MARGIN) : previous === 1 ? mid * (1 + POP_MARGIN) : Infinity;
     return dist > keepUntil ? nat : previous;
   }
   function speciesId(sp) {
@@ -79,6 +87,8 @@
     const cells = o.cells || [];
     const retained = o.retained || [];
     const previous = o.previous || null;
+    const nearMax = o.nearMax === undefined ? NEAR_MAX : o.nearMax;
+    const midMax = o.midMax === undefined ? MID_MAX : o.midMax;
     const idx = o.membership ? { membership: o.membership, keptByStand: o.keptByStand || new Map() } : indexRetained(retained);
     const membership = idx.membership, keptByStand = idx.keptByStand;
 
@@ -108,7 +118,7 @@
       const dist = cell.dist === undefined ? 0 : cell.dist;
       const key = 'c' + cell.k;
       const prev = previous ? previous.get(key) : undefined;
-      const level = levelFor(dist, prev);
+      const level = levelFor(dist, prev, nearMax, midMax);
       nextLevels.set(key, level);
       const summary = summaryOf(cell);
       for (const kind of ['plant', 'fungi']) {
@@ -189,7 +199,7 @@
 
     return {
       near: near, residual: residual, intermediate: intermediate, distant: distant, levels: nextLevels,
-      byKind: byKind,
+      byKind: byKind, nearMax: nearMax, midMax: midMax,
       counters: {
         individuals: near.length,
         residualStands: residual.length,
