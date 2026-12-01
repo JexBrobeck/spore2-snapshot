@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M6 Spike 1 — living landscape streaming (experimental)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #070c18; color: #e8eefc; font: 12.5px/1.45 system-ui, sans-serif; overflow: hidden; }
+  #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #hud { position: absolute; left: 10px; top: 10px; width: min(300px, 46vw); padding: 9px 11px; background: rgba(8, 14, 28, 0.86); border: 1px solid #24365a; border-radius: 8px; max-height: calc(100% - 90px); overflow: auto; }
+  #hud h1 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #9fd0ff; }
+  #hud .group { margin-top: 7px; padding-top: 6px; border-top: 1px solid #1b2942; }
+  #hud .group b { display: block; color: #9fd0ff; font-weight: 600; margin-bottom: 2px; }
+  #hud .row { display: flex; justify-content: space-between; gap: 10px; }
+  #hud .k { color: #8fa3c4; }
+  #bar { position: absolute; right: 10px; bottom: 8px; padding: 9px 11px; background: rgba(8, 14, 28, 0.86); border: 1px solid #24365a; border-radius: 8px; }
+  #bar button { background: #16233c; color: #dce8ff; border: 1px solid #2c4269; border-radius: 6px; padding: 3px 8px; margin: 2px; font: inherit; cursor: pointer; }
+  #bar button.on { background: #2b5fa8; border-color: #5b8fd8; }
+  #help { position: absolute; left: 10px; bottom: 8px; color: #8fa3c4; }
+  #msg { position: absolute; inset: 0; display: grid; place-items: center; background: #070c18; color: #cfe0ff; font-size: 14px; }
+  #msg[hidden] { display: none; }
+  #note { color: #ffcf7a; }
+  @media (max-width: 780px) { #help { display: none; } #hud { font-size: 11.5px; } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <h1>M6 Spike 1 — living landscape</h1>
+  <div class="group"><b>Simulation records</b>
+    <div class="row"><span class="k">cell (i, j)</span><span id="h-cell">–</span></div>
+    <div class="row"><span class="k">elevation / biome</span><span id="h-place">–</span></div>
+    <div class="row"><span class="k">focus chunk</span><span id="h-chunk">–</span></div>
+    <div class="row"><span class="k">authoritative cover (chunk)</span><span id="h-auth">–</span></div>
+    <div class="row"><span class="k">planet year</span><span id="h-year">–</span></div>
+  </div>
+  <div class="group"><b>Resident content</b>
+    <div class="row"><span class="k">generated cells / pending</span><span id="h-cells">–</span></div>
+    <div class="row"><span class="k">candidates</span><span id="h-cand">–</span></div>
+    <div class="row"><span class="k">retained (plants/fungi)</span><span id="h-ret">–</span></div>
+    <div class="row"><span class="k">record memory</span><span id="h-mem">–</span></div>
+    <div class="row"><span class="k">generation cost</span><span id="h-gen">–</span></div>
+  </div>
+  <div class="group"><b>Rendered content</b>
+    <div class="row"><span class="k">individuals / stands / impostors</span><span id="h-levels">–</span></div>
+    <div class="row"><span class="k">draw operations</span><span id="h-draw">–</span></div>
+    <div class="row"><span class="k">frame (ms, this page)</span><span id="h-frame">–</span></div>
+  </div>
+  <div class="group"><b>Streaming</b>
+    <div class="row"><span class="k">resident chunks</span><span id="h-res">–</span></div>
+    <div class="row"><span class="k">new / re-banded</span><span id="h-builds">–</span></div>
+    <div class="row"><span class="k">LOD bands (0/1/2)</span><span id="h-bands">–</span></div>
+    <div class="row"><span class="k">cancelled generation</span><span id="h-cancel">–</span></div>
+    <div class="row"><span class="k">revisit check</span><span id="h-revisit">–</span></div>
+    <div id="note"></div>
+  </div>
+</div>
+<div id="bar">
+  <div>Budget <span id="b-label">5000</span></div>
+  <div id="b-budgets"></div>
+  <div><button id="b-forest">Forest</button><button id="b-sparse">Sparse</button><button id="b-coast">Coast</button></div>
+  <div><button id="b-revisit">Revisit check</button><button id="b-new">New world</button></div>
+  <div><button id="b-grid" class="on">Chunk grid</button><button id="b-pause">Pause walk</button></div>
+</div>
+<div id="help">W A S D or arrows to walk · the world wraps at the antimeridian · budget is an experimental configuration, not a production limit</div>
+<div id="msg">Generating a world…</div>
+
+<script src="../language.js"></script>
+<script src="../buildings.js"></script>
+<script src="../society.js"></script>
+<script src="../culture.js"></script>
+<script src="../ledger.js"></script>
+<script src="../persons.js"></script>
+<script src="../memory.js"></script>
+<script src="../disease.js"></script>
+<script src="../boats.js"></script>
+<script src="../thought.js"></script>
+<script src="../names.js"></script>
+<script src="../sim.js"></script>
+<script src="../vis3d-surface-core.js"></script>
+<script src="../spike0/world.js"></script>
+<script src="../spike0/residency.js"></script>
+<script src="lod.js"></script>
+<script src="content.js"></script>
+<script src="budget.js"></script>
+<script src="present.js"></script>
+<script>
+'use strict';
+const W6 = window.SpikeWorld, S = window.Vis3DSurface, SIM = window.PlanetSim;
+const LOD = window.SpikeLod, CONTENT = window.SpikeContent, BUDGET = window.SpikeBudget, PRESENT = window.SpikePresent;
+const $ = id => document.getElementById(id);
+const canvas = $('c'), ctx = canvas.getContext('2d');
+
+/* Configuration under test. The ring is wider than Spike 0's 3 because presentation levels are distances: a radius-3
+ * ring is 9 units across, all of it "near", and the intermediate and distant levels would never be exercised. */
+const CELLS = 3, RADIUS = 7;
+const BUDGETS = [500, 2000, 5000, 10000, 20000];
+let cap = 5000, showGrid = true, paused = false;
+
+let P, W, H, cwc, chc, walker, gen, seed = 90210;
+let player = { x: 0, y: 0 };           /* continuous cell coordinates; x wraps */
+let levels = { near: [], intermediate: [], distant: [], levels: new Map() };
+let lastPresent = null, frameMs = 0, drawOps = 0, frame = 0;
+let revisit = null, lastFocusKey = '';
+
+/* ---------- world ---------- */
+function newWorld(s) {
+  seed = s;
+  P = new SIM.Planet(Object.assign({}, SIM.DEFAULTS, { seed: seed }));
+  P.runYears(1); P.seedAll(); P.runYears(3);
+  W = P.W; H = P.H; cwc = Math.ceil(W / CELLS); chc = Math.ceil(H / CELLS);
+  walker = LOD.createWalker({ cells: CELLS, radius: RADIUS, W: W, H: H, margin: 1, cx: 0, cy: 0 });
+  gen = CONTENT.createGenerator({ P: P, surface: S, world: W6, cells: CELLS, tier: 'high', budgetMs: 4 });
+  moveTo(places().forest.i, places().forest.j);
+  $('msg').hidden = true;
+}
+
+/** The places the directive names, found from the data. */
+function places() {
+  let forest = 0, best = -1, sparse = -1, sparseC = Infinity, coast = -1;
+  const cover = k => { let c = 0; for (const sp of P.species) if (sp.cover) c += sp.cover[k] || 0; return c; };
+  for (let j = 1; j < H - 1; j++) for (let i = 0; i < W; i++) {
+    const k = j * W + i, e = P.elev[k], c = cover(k);
+    if (e > 0.5 && c > best) { best = c; forest = k; }
+    if (e > 0.5 && c > 0 && c < sparseC) { sparseC = c; sparse = k; }
+    if (e > 0.5 && coast < 0 && (P.elev[j * W + (i + 1) % W] <= 0 || P.elev[j * W + (i - 1 + W) % W] <= 0)) coast = k;
+  }
+  return { forest: { i: forest % W, j: (forest / W) | 0 }, sparse: { i: sparse % W, j: (sparse / W) | 0 }, coast: { i: coast % W, j: (coast / W) | 0 } };
+}
+
+/* ---------- walking ---------- */
+function moveTo(i, j) {
+  player.x = i + 0.5; player.y = j + 0.5;
+  const c = W6.chunkOfCell(Math.floor(player.x), Math.floor(player.y), CELLS, W, H);
+  walker = LOD.createWalker({ cells: CELLS, radius: RADIUS, W: W, H: H, margin: 1, cx: c.cx, cy: c.cy });
+  walker.step(0, 0);
+  syncFocus(true);
+}
+function chunkOfPlayer() { return W6.chunkOfCell(Math.floor(player.x), Math.floor(player.y), CELLS, W, H); }
+
+function syncFocus(force) {
+  const c = chunkOfPlayer();
+  const key = c.cx + ',' + c.cy;
+  if (!force && key === lastFocusKey) return;
+  lastFocusKey = key;
+  walker.step(c.cx - walker.focus().cx, c.cy - walker.focus().cy);
+  gen.refocus(walker.resident().map(e => ({ cx: e.cx, cy: e.cy, dist: e.dist })));
+  gen.plan(walker.resident().map(e => ({ cx: e.cx, cy: e.cy, dist: e.dist })));
+}
+
+/* ---------- content + presentation ---------- */
+function trail() { return 'x' + player.x.toFixed(3) + 'y' + player.y.toFixed(3); }
+
+let lastPresentAt = 0;
+/**
+ * Generation runs every frame (a few milliseconds of cells); the presentation pipeline — candidates, the cap, the three
+ * levels — is recomputed at most four times a second, because it walks every generated cell. That is a prototype
+ * scheduling decision, not a measurement: frame cost in this page is not hardware evidence either way.
+ */
+function stepContent(force) {
+  if (gen.pending()) gen.step(3);
+  const now = performance.now();
+  if (!force && lastStep && now - lastPresentAt < 250) return lastStep;
+  lastPresentAt = now;
+  const cells = gen.builtCells().map(c => {
+    const i = c.k % W, j = (c.k / W) | 0;
+    let dx = Math.abs((i + 0.5) - player.x); dx = Math.min(dx, W - dx);
+    const dy = Math.abs((j + 0.5) - player.y);
+    return { k: c.k, plants: c.plants, fungi: c.fungi, dist: Math.hypot(dx, dy) };
+  });
+  const candidates = [];
+  for (const c of cells) {
+    for (let i = 0; i < c.plants.length; i++) candidates.push({ kind: 'plant', k: c.k, index: i, dist: c.dist, item: c.plants[i] });
+    for (let i = 0; i < c.fungi.length; i++) candidates.push({ kind: 'fungi', k: c.k, index: i, dist: c.dist, item: c.fungi[i] });
+  }
+  const capped = BUDGET.applyCap(candidates, cap);
+  lastPresent = PRESENT.build({ cells: cells, retained: capped.retained, previous: levels.levels });
+  levels = lastPresent;
+  return { candidates: candidates.length, capped: capped, cells: cells };
+}
+
+/* ---------- drawing ---------- */
+const BIOME = { 0: '#2c6f8f', 1: '#3f7d4a', 2: '#6f7a3a', 3: '#8a6f42', 4: '#8f8f8f', 5: '#c9d8de' };
+function cellColour(k) {
+  const e = P.elev[k];
+  if (e <= 0) return e < -0.25 ? '#12384f' : '#1b5570';
+  if ((P.ice && P.ice[k] || 0) > 0.4) return '#d8e6ec';
+  const b = P.biome ? P.biome[k] : 0;
+  return BIOME[b] || '#3f7d4a';
+}
+function draw() {
+  const w = canvas.width = canvas.clientWidth, h = canvas.height = canvas.clientHeight;
+  const scale = Math.max(6, Math.min(w, h) / 26);        /* px per cell */
+  ctx.fillStyle = '#070c18'; ctx.fillRect(0, 0, w, h);
+  const spanX = Math.ceil(w / scale / 2) + 2, spanY = Math.ceil(h / scale / 2) + 2;
+  const ox = player.x, oy = player.y;
+  const screen = (x, y) => [w / 2 + (x - ox) * scale, h / 2 + (y - oy) * scale];
+  ctx.save();
+  /* terrain */
+  for (let dy = -spanY; dy <= spanY; dy++) for (let dx = -spanX; dx <= spanX; dx++) {
+    const j = Math.floor(oy) + dy;
+    if (j < 0 || j >= H) continue;
+    const i = ((Math.floor(ox) + dx) % W + W) % W, k = j * W + i;
+    const [sx, sy] = screen(Math.floor(ox) + dx, Math.floor(oy) + dy);
+    ctx.fillStyle = cellColour(k);
+    ctx.fillRect(sx, sy, scale + 1, scale + 1);
+  }
+  /* chunk grid and LOD bands */
+  if (showGrid) {
+    for (const c of walker.resident()) {
+      const c0 = W6.chunkCells(c.cx, c.cy, CELLS, W, H);
+      let base = c0.i0, best = 0;
+      /* the copy whose unwrapped longitude is nearest the player */
+      for (const k of [-W, 0, W]) { const d = Math.abs((c0.i0 + k) - ox); if (d < Math.abs(base - ox) || k === -W * 2) { } }
+      base = c0.i0; if (base - ox < -W / 2) base += W; if (base - ox > W / 2) base -= W;
+      const [sx, sy] = screen(base, c0.j0);
+      ctx.strokeStyle = c.band === 0 ? 'rgba(120,220,150,0.45)' : c.band === 1 ? 'rgba(240,200,110,0.35)' : 'rgba(150,170,200,0.22)';
+      ctx.lineWidth = c.band === 0 ? 1.5 : 1;
+      ctx.strokeRect(sx, sy, CELLS * scale, CELLS * scale);
+    }
+  }
+  /* content at three levels */
+  drawOps = 0;
+  if (levels && levels.intermediate) {
+    for (const s of levels.distant) {
+      /* one impostor per (cell, kind): the cell's own centre, so nothing moves when the level changes */
+      const [sx, sy] = screen((s.k % W) + 0.5, ((s.k / W) | 0) + 0.5);
+      ctx.fillStyle = s.kind === 'plant' ? 'rgba(110,170,90,0.20)' : 'rgba(190,170,120,0.20)';
+      ctx.beginPath(); ctx.arc(sx, sy, Math.max(6, Math.sqrt(s.count) * 1.6), 0, 6.3); ctx.fill();
+      drawOps++;
+    }
+    for (const s of levels.intermediate) {
+      const [sx, sy] = screen((s.k % W) + 0.5, ((s.k / W) | 0) + 0.5);
+      ctx.fillStyle = s.kind === 'plant' ? 'rgba(120,200,110,0.55)' : 'rgba(220,190,130,0.55)';
+      ctx.beginPath(); ctx.arc(sx, sy, Math.max(3.5, Math.sqrt(s.count) * 1.1), 0, 6.3); ctx.fill();
+      drawOps++;
+    }
+    for (const p of levels.near) {
+      const [sx, sy] = screen((p.k % W) + 0.5 + (p.x / S.SIZE) * 0.8, ((p.k / W) | 0) + 0.5 + (p.z / S.SIZE) * 0.8);
+      const hue = p.kind === 'plant' ? 105 + ((p.speciesId | 0) % 40) : 40;
+      ctx.fillStyle = 'hsl(' + hue + ', 55%, ' + (p.kind === 'plant' ? 55 : 68) + '%)';
+      ctx.beginPath(); ctx.arc(sx, sy, 1.6 + p.scale, 0, 6.3); ctx.fill();
+      drawOps++;
+    }
+  }
+  /* the player */
+  const [px, py] = screen(player.x, player.y);
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#0b1020';
+  ctx.beginPath(); ctx.arc(px, py, 4, 0, 6.3); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- HUD ---------- */
+let lastStep = null;
+function hud() {
+  const c = chunkOfPlayer();
+  const i = ((Math.floor(player.x) % W) + W) % W, j = Math.max(0, Math.min(H - 1, Math.floor(player.y)));
+  const k = j * W + i;
+  $('h-cell').textContent = i + ', ' + j;
+  $('h-place').textContent = P.elev[k].toFixed(2) + ' / ' + (P.biome ? P.biome[k] : '-');
+  $('h-chunk').textContent = c.cx + ', ' + c.cy + '  (cell ' + CELLS + ')';
+  const auth = CONTENT.authoritativeCounts(P, CELLS, W6, c.cx, c.cy);
+  $('h-auth').textContent = auth.cells + ' cells, cover ' + auth.cover.toFixed(2);
+  $('h-year').textContent = String((P.year | 0));
+  const counts = gen.counts(), st = gen.stats();
+  $('h-cells').textContent = counts.cellsBuilt + ' / ' + gen.pending();
+  $('h-cand').textContent = lastStep ? String(lastStep.candidates) : '–';
+  $('h-ret').textContent = lastStep ? lastStep.capped.total + ' (' + lastStep.capped.plants + '/' + lastStep.capped.fungi + ')' : '–';
+  $('h-mem').textContent = lastStep ? (lastStep.capped.total * BUDGET.INSTANCE_BYTES / 1048576).toFixed(2) + ' MB (estimate)' : '–';
+  $('h-gen').textContent = st.avgCellMs.toFixed(3) + ' ms/cell, ' + st.generationMs.toFixed(1) + ' ms total';
+  $('h-levels').textContent = levels ? (levels.counters.individuals + ' / ' + levels.counters.stands + ' / ' + levels.counters.impostors) : '–';
+  $('h-draw').textContent = String(drawOps);
+  $('h-frame').textContent = frameMs.toFixed(1);
+  const ws = walker.stats();
+  $('h-res').textContent = ws.resident + ' / ' + (2 * RADIUS + 1) * (2 * RADIUS + 1) + ' wanted';
+  $('h-builds').textContent = ws.newChunks + ' / ' + ws.rebands;
+  const bands = { 0: 0, 1: 0, 2: 0 };
+  for (const e of walker.resident()) bands[e.band]++;
+  $('h-bands').textContent = bands[0] + ' / ' + bands[1] + ' / ' + bands[2];
+  $('h-cancel').textContent = st.cancelled + ' (' + st.abandonedCells + ' cells)';
+  $('h-revisit').textContent = revisit || 'not run';
+}
+
+/* ---------- loop ---------- */
+let last = 0;
+function tick(now) {
+  const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
+  const t0 = performance.now();
+  if (!paused) {
+    const speed = 3.2;
+    if (keys.has('w') || keys.has('arrowup')) player.y -= speed * dt;
+    if (keys.has('s') || keys.has('arrowdown')) player.y += speed * dt;
+    if (keys.has('a') || keys.has('arrowleft')) player.x -= speed * dt;
+    if (keys.has('d') || keys.has('arrowright')) player.x += speed * dt;
+    player.y = Math.max(0.5, Math.min(H - 0.5, player.y));
+    player.x = ((player.x % W) + W) % W;
+  }
+  syncFocus(false);
+  lastStep = stepContent();
+  draw();
+  frameMs = performance.now() - t0;
+  if (++frame % 3 === 0) hud();
+  requestAnimationFrame(tick);
+}
+
+/* ---------- input ---------- */
+const keys = new Set();
+addEventListener('keydown', e => keys.add(e.key.toLowerCase()));
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+
+function budgetButtons() {
+  const box = $('b-budgets'); box.textContent = '';
+  for (const b of BUDGETS) {
+    const el = document.createElement('button');
+    el.textContent = String(b);
+    el.className = b === cap ? 'on' : '';
+    el.onclick = () => { cap = b; $('b-label').textContent = String(b); budgetButtons(); };
+    box.appendChild(el);
+  }
+}
+$('b-forest').onclick = () => { const p = places().forest; moveTo(p.i, p.j); };
+$('b-sparse').onclick = () => { const p = places().sparse; moveTo(p.i, p.j); };
+$('b-coast').onclick = () => { const p = places().coast; moveTo(p.i, p.j); };
+$('b-grid').onclick = e => { showGrid = !showGrid; e.target.classList.toggle('on', showGrid); };
+$('b-pause').onclick = e => { paused = !paused; e.target.classList.toggle('on', paused); };
+$('b-new').onclick = () => { levels = { near: [], intermediate: [], distant: [], levels: new Map() }; newWorld((seed * 7 + 13) % 99991); };
+$('b-revisit').onclick = () => { revisit = revisitCheck(); };
+
+/**
+ * Repeatable revisit: fingerprint what is drawn here, walk three chunks away, walk back, and compare. A mismatch would
+ * mean placement is not deterministic; an identical fingerprint is the prototype's evidence that it is.
+ */
+function revisitCheck() {
+  const at = { i: Math.floor(player.x), j: Math.floor(player.y) };
+  stepContent(true);
+  const key = s => s.standId + '@' + s.x.toFixed(4) + ',' + s.z.toFixed(4);
+  const before = new Map(levels.intermediate.map(s => [s.standId, key(s)]));
+  moveTo((at.i + 9) % W, Math.max(1, Math.min(H - 2, at.j + 9)));
+  for (let n = 0; n < 400 && gen.pending(); n++) gen.step(50);
+  moveTo(at.i, at.j);
+  for (let n = 0; n < 400 && gen.pending(); n++) gen.step(50);
+  stepContent(true);
+  /* Compare the stands the two visits share: the ring that came back may hold more or fewer cells than it did before,
+   * and that is a residency difference, not a placement one. */
+  let checked = 0, moved = 0;
+  for (const s of levels.intermediate) {
+    const was = before.get(s.standId);
+    if (was === undefined) continue;
+    checked++;
+    if (key(s) !== was) moved++;
+  }
+  return moved === 0 && checked > 0 ? 'identical (' + checked + ' stands compared)' : moved + ' moved of ' + checked;
+}
+
+/* ---------- debug hooks for the observation procedure ---------- */
+window.__spike1 = {
+  stats() {
+    const ws = walker.stats(), counts = gen.counts();
+    return {
+      focus: walker.focus(), player: { x: player.x, y: player.y }, cell: { i: ((Math.floor(player.x) % W) + W) % W, j: Math.floor(player.y) },
+      resident: ws.resident, newChunks: ws.newChunks, rebands: ws.rebands, bands: walker.resident().map(e => e.band),
+      candidates: lastStep && lastStep.candidates, retained: lastStep && lastStep.capped.total,
+      levels: levels && levels.counters, drawOps: drawOps, cap: cap,
+      cells: counts.cellsBuilt, pending: gen.pending(), generationMs: gen.stats().generationMs,
+      cancelled: gen.stats().cancelled, revisit: revisit, frameMs: frameMs
+    };
+  },
+  walkTo(i, j) { moveTo(i, j); },
+  setBudget(b) { cap = b; $('b-label').textContent = String(b); budgetButtons(); },
+  revisit() { revisit = revisitCheck(); return revisit; },
+  step(n) { for (let i = 0; i < n; i++) { if (gen.pending()) gen.step(4); syncFocus(false); } stepContent(true); return this.stats(); },
+  run(seconds) { /* deterministic headless walking for the observation procedure */
+    const n = Math.round((seconds * 1000) / 16);
+    for (let i = 0; i < n; i++) { player.x = ((player.x + 0.05) % W + W) % W; syncFocus(false); if (gen.pending()) gen.step(4); }
+    for (let i = 0; i < 400 && gen.pending(); i++) gen.step(20);
+    stepContent(true);
+    return this.stats();
+  },
+  give: () => P, world: () => W6, present: () => levels
+};
+
+newWorld(seed);
+budgetButtons();
+syncFocus(true);
+$('msg').hidden = true;
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
