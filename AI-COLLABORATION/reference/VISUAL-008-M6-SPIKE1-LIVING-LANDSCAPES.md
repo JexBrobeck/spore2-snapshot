@@ -4,23 +4,44 @@
 (published M5 head `13f407c`, M6 Spike 0 head `0e58607`)
 **Branch:** `m6-spike-1`, cut from `m6-spike-0` at `0e58607`
 **Canonical `main`:** `be6c610`, untouched
-**Status:** experimental spike delivered — stateful LOD, incremental content, experimental content budgets, three levels
-of biological presentation, and a traversable prototype page, with measurements and captures. **Nothing here is a
-production configuration.** No production streaming integration, no merge to `main`, no simulation change, no save-format
-change, no reference-hash change and no performance-threshold change.
+**Status:** experimental spike delivered — stateful LOD, incremental content, **two independent content-residency
+budgets**, three levels of biological presentation with **coverage-preserving residual stands**, a **replacement-safe**
+generator lifecycle, wrapped residency distances consistent across admission/ranking/eviction, and a traversable
+prototype page, with measurements and captures. **Nothing here is a production configuration.** No production streaming
+integration, no merge to `main`, no simulation change, no save-format change, no reference-hash change and no
+performance-threshold change.
+**Revision:** 2 — this document supersedes Revision 1 (`e2b43aa`). Revision 2 is the corrective response to the
+independent audit of Revision 1; §0 is the finding-by-finding resolution, §11 carries the new measurements. Revisions 1's
+findings on hysteresis, incremental generation, deterministic placement and the three-level concept are unchanged and
+re-asserted by the extended suite.
 
 M5 page acceptance, M1 acceptance and PERF-003 resolution remain pending and are not affected by this document.
 
 ---
+
+## 0. Revision 2 — resolution of the independent audit
+
+Audit findings A–G, what changed, and where the evidence is. **Spike 1 acceptance remains the Director's decision**; this
+section claims only that each finding was addressed and is measurable.
+
+| # | Finding | What changed | Evidence |
+|---|---|---|---|
+| **A** | Account for every residency class; independent bounds; no claim that the instance cap bounds memory; investigate compact summaries | `content.js` now keeps, per built cell, a `summary` (per kind × species: `sid, sp, n, sx, sz`) in addition to the placement records, and holds full records only while the cell is within `detailMaxDist` of the focus **and** inside `candidateBudget`; beyond either, the cell keeps only its summary (`degrade`) and is restored (`upgradeNear`) when it comes back. `candidateBudget` (full records) and `budget.js`'s presentation budget (individuals) are independently settable (`setCandidateBudget`, page buttons 10 k/50 k/100 k/all). Six quantities are reported separately (§11.1). Memory is reported as **measured heap bytes per record** (184.1 B measured vs the 48 B arithmetic layout, ×3.8) apart from the arithmetic estimate, and the document states plainly that **the individual cap does not bound total resident memory**. | §11.1, §11.7; `content.js` `counts()`; page HUD *candidate records / budget*, *aggregates*, *memory (arithmetic)*; bench `F` |
+| **B** | Remove expensive repeated searches, full sorts, per-frame allocations; avoid rebuilding unchanged representations; benchmark stages at 500–20 k incl. dense rings | `present.js` replaces per-candidate `retained.some(…)` with an indexed `Set` of `cell|kind|index` membership keys plus a `keptByStand` map, so retained lookup is O(1). `budget.js` sorts **cells** once (`rankCells`) and fills the budget in one pass; `applyCap` bucket-sorts by distance instead of sorting candidates. The page rebuilds presentation only when a content signature changes (14 rebuilds / 684 skips over an observed session; skip path ≈ 0.1 ms). Generation, ranking, grouping, selection/representation construction and eviction are timed **separately** at caps 500–20,000 on a dense forest ring, with a granularity scaling table. The source is asserted in the suite: no `.some(` remains in the presentation path. | §11.2; bench `B`; `t_m6_spike1` §G source assertions |
+| **C** | Fallback for near stands whose individuals are cut by the cap; count omitted/partial; no double counting; forests must not look barren; deterministic; plants and fungi separate; explicit zero-retained test | A near cell's excluded part is emitted as a **residual stand** per (cell, kind, species) carrying the exact excluded count (`residualStands`, `residualPopulation`). The presenter counts `omittedStands` (no individual content at all) and `partialStands` (some), and partitions every number by kind (`byKind`), with `doubleCounted` asserted 0: `represented == authoritative` exactly. A zero-cap run leaves 1,034 stands representing 31,429 / 31,429 plants at radius 3, so quality drops and the forest stays a forest. Placement stays deterministic: halving the cap moves **0 of 575** and **0 of 1,034** stand centres. The suite includes a near stand receiving **zero** retained individuals and asserts its residual population. | §11.3; bench `D`; page at cap 500 (500 individuals + 327 residual stands, 7,168 residual population, represented 49,822 of 49,822) |
+| **D** | Fix the `content.js` world-replacement ambiguity; test three replacement cases; no stale installs; test local invalidation of resident cells | `content.js` gains `replaceSource({ P, surface, world, tier })`: it clears the cache, the queue, the counters and the built-cell set, increments the epoch **and** a per-source cookie, and refuses any queued entry whose cookie is stale (`stat.staleRefused`). `worldReplaced()` is kept as the "drop everything, no new source" operation. `revise(keys)` regenerates named resident cells after authoritative vegetation/fungi change, bumping that cell's revision and leaving neighbours untouched. The suite covers different-seed replacement, same-seed identical geography, same-seed **divergent** geography (authoritative records mutated after generation), and a resident-cell change under `revise`. | §11.4; `t_m6_spike1` replacement and `revise` block |
+| **E** | Shortest wrapped longitude distance in admission, ranking and eviction; restricted caps at the antimeridian; idle settling in the real prototype; cost of finer bands; bounded hysteresis tracking | The walker's eviction and the cell-distance used by ranking now use wrapped Δlongitude (`min(d, 360−d)`), so a cap applied at the seam behaves exactly as inland. The suite and bench run every restricted cap **at the seam and inland** and assert identical residency. `settle()` sets `stat.settled` and `lastSettleChanges`; the page calls it after 600 ms idle and the HUD shows *hysteresis / settle* (observed `225 tracked, +0 bands on settle`, `stats().settled === true`). Tracking is reported (`stats().tracking`) and bounded by the ring. Finer-band cost is measured in representation records (§11.5); triangle cost is not measurable in a 2D prototype and is deferred, explicitly. | §11.5; bench `A2`; page HUD |
+| **F** | Instrument the whole pipeline; separate generation deadline from total sync cost; dirty-driven rebuilding; worst case for six scenarios; no bounded-frame claim | The page's presentation pipeline is timed as `gen / rank / build / total`, with the skip path timed separately as `idle`, and rebuilds are driven by a content signature rather than by the frame. `bench.js` section `E` records **cold entry (75–85 ms), sustained movement (worst 12–23 ms), rapid movement (worst 20–28 ms), cap change (worst 28–31 ms) and world replacement (8–14 ms)** as total synchronous work per rebuild, over two runs, and the report states explicitly that **these are not frame times and no bounded frame workload is claimed**. | §11.6; bench `E`; HUD *pipeline (ms)* |
+| **G** | Branch and commit, resolution table, negative regression tests, updated matrices, repeated traversal evidence, updated HUD, report and register, limitations, no integration, Spike 2 prepared not implemented | This document (§0, §11), the extended suite (**202 checks, 0 failures**, including §G negative regressions), the rebuilt bench (`A / A2 / B / C / C2 / D / E / F`), three Revision-2 captures, the revised HUD, the acceptance register row, §11.8 limitations, and the separate 3D Spike 2 architecture proposal. `spike0/world.js` and `spike0/residency.js` are untouched; the geographic identity and simulation non-mutation contracts are re-asserted in the suite. | §10.1, §11, `VISUAL-008-M6-SPIKE2-3D-ARCHITECTURE-PROPOSAL.md` |
 
 ## 1. What was built
 
 | Artefact | What it is | Lines |
 |---|---|---:|
 | `spore2/spike1/lod.js` | Stateful LOD hysteresis over Spike 0's chunk grid: `naturalBand`, `bandHigh`, `createPolicy` (margin, per-band stats, `errorOf`, seed/forget), `createWalker` (ring residency, longitude wrap, latitude clamp, `bandAudit`, `settle`), and the traversal scripts (one chunk, oscillation, diagonal, reversal, antimeridian, circumnavigation) | 215 |
-| `spore2/spike1/content.js` | Interruptible, cancellable, deterministic content generator: `plan` / `step` / `drain` / `refocus` / `worldReplaced`, built-cell cache with eviction, `instances()`, `authoritativeCounts()` | 217 |
-| `spore2/spike1/budget.js` | Experimental instance caps: distance → cell → index → kind ranking, `applyCap`, `visibleOf`, counters, and the 48-byte record layout that the memory figures are computed from | 75 |
-| `spore2/spike1/present.js` | Three presentation levels (individual / stand / impostor), sticky levels with `POP_MARGIN`, stand identity and centre from the *authoritative* placements | 165 |
+| `spore2/spike1/content.js` | Interruptible, cancellable, deterministic content generator: `plan` / `step` / `drain` / `refocus` / `replaceSource` / `worldReplaced` / `revise`, two-level residency (full records + compact cell summaries) under an independent `candidateBudget`, built-cell cache with eviction, `instances()`, `counts()`, `authoritativeCounts()` | 389 |
+| `spore2/spike1/budget.js` | Experimental instance caps: indexed membership keys, cell ranking (`rankCells`), bucket `applyCap`, `visibleOf`, counters, and the 48-byte record layout that the arithmetic memory figures are computed from | 154 |
+| `spore2/spike1/present.js` | Three presentation levels (individual / stand / impostor) decided **per cell**, sticky levels with `POP_MARGIN`, residual stands for near content excluded by the cap, stand identity and centre from the *authoritative* placements, per-kind partition counters | 219 |
 | `spore2/spike1/bench.js` | A (LOD), C (budgets, granularity × radius × place × cap), C2 (granularity and radius at 5,000), D (levels and placement stability) tables; writes `bench-results.json` | 267 |
 | `spore2/spike1/bench-results.json` | Machine-readable record of every row quoted below | — |
 | `spore2/spike1/index.html` | Traversable prototype page: top-down view, HUD in the three required groups, budget buttons, forest/sparse/coast jumps, revisit check, new world, chunk grid, pause; `window.__spike1` for scripted observation | 389 |
@@ -355,8 +376,9 @@ themselves.
 ### 10.1 Branch and commits
 
 - `m6-spike-1`, cut from `0e58607` (M6 Spike 0 head, which descends from the published M5 head `13f407c`).
-- Spike 1 implementation at **`e2b43aa502071f4bbcc522fe2d3cb2b21ed7c63d`**, pushed to `origin/m6-spike-1`; the branch
-  head that carries this document is that commit's child on the same ref.
+- Revision 1 (independently audited) at **`e2b43aa502071f4bbcc522fe2d3cb2b21ed7c63d`**, published on `origin/m6-spike-1`.
+- **Revision 2 is the branch head of `m6-spike-1`**, pushed to the same ref; it is the corrective commit that carries
+  this document, and its SHA is the delivery point for the audit response.
 - `main` is untouched at `be6c610`; nothing is merged, and no pull request is opened.
 
 ### 10.2 Recommended candidate configurations (with justification)
@@ -386,10 +408,252 @@ themselves.
 
 ```bash
 cd spore2
-node tests/t_m6_spike1.js          # 141 checks, 0 failures
-node spike1/bench.js --json        # writes spike1/bench-results.json (A, C, C2, D); ~32 s
-node scratch/serve.js spore2 3000  # then open http://localhost:3000/spike1/index.html
+node tests/t_m6_spike1.js                 # 202 checks, 0 failures
+node --expose-gc spike1/bench.js --json   # writes spike1/bench-results.json (A, A2, B, C, C2, D, E, F); ~3.1 s
+node scratch/serve.js spore2 3000         # then open http://localhost:3000/spike1/index.html
 ```
 
-Scripted observation in the page: `__spike1.stats()`, `.run(seconds)`, `.walkTo(i, j)`, `.setBudget(n)`, `.revisit()`,
-`.step(n)`, `.give()` (the live world and presentation objects).
+`--expose-gc` is required for the measured-memory columns in `F`; without it those columns print `–` and only the
+arithmetic layout is reported. Scripted page state: `__spike1.stats()` (now includes `candidateRecords`, `aggregates`,
+`detailedCells`, `summaryCells`, `rebuilds`, `skips`, `settled`, `tracking`, `bands`, `pipeline`),
+`__spike1.setCandidates(n)` in addition to the Revision 1 operations.
+
+Scripted observation in the page: `__spike1.stats()`, `.run(seconds)`, `.walkTo(i, j)`, `.setBudget(n)`, `.setCandidates(n)`,
+`.revisit()`, `.step(n)`, `.give()` (the live world and presentation objects).
+
+---
+
+## 11. Revision 2 — measurements and mechanics
+
+Everything below was produced by the Revision 2 code on `m6-spike-1`, with `node tests/t_m6_spike1.js` (202 checks, 0
+failures) and `node --expose-gc spike1/bench.js --json` (3.1 s, output in `spike1/bench-results.json`). CPU only: **no
+frame time, GPU or hardware claim is made anywhere in this section**.
+
+### 11.1 A — Residency accounting, two independent bounds, measured memory
+
+**Six quantities, reported separately.** No aggregate is reported without the class it belongs to:
+
+| # | Quantity | Reported by | Definition |
+|---|---|---|---|
+| 1 | Full generated candidate records | `content.counts().candidateRecords` | Placement descriptors actually held in the cell cache, after degradation |
+| 2 | Retained detailed instance records | `counts().detailedCells`, `present.counters().retained` | Cells within `detailMaxDist` whose candidates are individually representable, and the individuals selected from them |
+| 3 | Aggregate stand records | `counts().aggregates` | One compact summary per (cell, kind, species) — `sid, sp, n, sx, sz` — held for **every** built cell, detailed or not |
+| 4 | Impostor records | `counters().impostors` | One per (cell, kind) at the distant band |
+| 5 | Submitted rendering representations | `counters().submitted` | Individuals + residual stands + stands + impostors, i.e. what the renderer would consume |
+| 6 | Temporary working allocations | measured, not retained | Per-rebuild cell-rank array, membership `Set`, `keptByStand` map; freed at the end of the rebuild. When nothing changed the rebuild is skipped entirely (`pipeline.idle`) |
+
+**Two bounds, independently configurable.** `candidateBudget` (in `content.js`, full records; `0` = unbounded) and the
+presentation budget (in `budget.js`, individuals). They are not the same limit and neither implies the other:
+
+| candidate budget | records held | detailed cells | aggregate-only cells | aggregates | individuals retained | residual population | starved? |
+|---:|---:|---:|---:|---:|---:|---:|---|
+| 10,000 | 9,784 | 93 | 348 | 1,034 | 5,000 | 6,316 | no |
+| 25,000 | 24,859 | 311 | 130 | 1,034 | 5,000 | 6,316 | no |
+| 50,000 | 31,429 | 441 | 0 | 1,034 | 5,000 | 6,316 | no |
+| none | 31,429 | 441 | 0 | 1,034 | 5,000 | 6,316 | no |
+
+Forest, 3 cells, radius 3, presentation cap 5,000. **The presentation result is identical in all four rows** — a tighter
+candidate budget changes how much full geometry is resident, never what the player sees, because every cell keeps its
+summary. That is the property Revision 2 was required to establish, and it is asserted in the suite.
+
+**Measured memory is reported apart from the arithmetic layout.** Heap deltas were taken with forced GC over 100,000
+records and 50,000 aggregates (holding array included):
+
+| Record | Arithmetic layout | Measured heap | Ratio |
+|---|---:|---:|---:|
+| Placement record | 48 B | **183.7–184.1 B** (two runs) | ×3.8 |
+| Species aggregate (`sid, sp, n, sx, sz`) | 32 B | **104.4 B** | ×3.3 |
+
+| candidate budget | records | aggregates | arithmetic MB | measured-layout MB | ratio |
+|---:|---:|---:|---:|---:|---:|
+| 10,000 | 9,784 | 1,034 | 0.479 | 1.821 | ×3.8 |
+| 50,000 | 31,429 | 1,034 | 1.470 | 5.621 | ×3.8 |
+| none | 31,429 | 1,034 | 1.470 | 5.621 | ×3.8 |
+
+Revision 1's arithmetic figures were labelled estimates; they were also **3.8 × too low** for full records. Both facts are
+now in the document. Whole-ring live heap deltas were attempted and **rejected** as allocator noise: identical holdings
+differed by 0.001–3.9 MB between runs, which cannot support any conclusion. The measured per-record sizes above are the
+only measured-memory numbers quoted, and they describe V8 objects, not a production GPU buffer.
+
+**Explicit non-claim:** the individual-instance cap bounds *individuals*. Total resident memory is bounded by
+`candidateBudget` + summaries + presentation records, and by nothing else. In the observed page session (candidate budget
+50,000) that was 47,708 full records + 1,589 aggregates + 5,000 retained individuals: 8.8 MB + 0.17 MB by the measured
+sizes, before the renderer's own buffers, which are not measured here.
+
+### 11.2 B — Indexed selection and stage costs
+
+Removed from the presentation path: the per-candidate `retained.some(…)` scan (O(n²) in candidates × retained), the
+candidate-level full sort, and the per-frame reconstruction of unchanged content. In its place: a `Set` of
+`cell|kind|index` membership keys built once per rebuild, a `keptByStand` map from stand key to kept indices, a single
+sort of **cells** by distance, and a bucketed `applyCap`. The suite asserts the absent pattern at source level, so a
+future edit cannot quietly reintroduce it.
+
+**Pipeline stages, dense forest ring (3 cells, radius 3, 31,429 candidates), median of 5:**
+
+| Cap | gen ms | rank ms | build ms | evict ms | total ms | individuals | ind/stand/imp/residual | submitted |
+|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| 500 | 34.8 | 0.566 | 1.569 | 0.429 | **2.135** | 500 | 500/646/0/366 | 1,512 |
+| 2,000 | 34.8 | 1.967 | 3.824 | 0.131 | **5.792** | 2,000 | 2,000/646/0/306 | 2,952 |
+| 5,000 | 34.8 | 2.451 | 5.917 | 0.135 | **8.368** | 5,000 | 5,000/646/0/198 | 5,844 |
+| 10,000 | 34.8 | 7.799 | 6.477 | 0.151 | **14.276** | 10,000 | 10,000/646/0/50 | 10,696 |
+| 20,000 | 34.8 | 9.843 | 6.286 | 0.128 | **16.129** | 11,316 | 11,316/646/0/0 | 11,962 |
+
+These are the values in the committed `spike1/bench-results.json`. A previous run of the identical code measured the same
+row counts with totals 2.159 / 4.500 / 6.498 / 11.179 / 19.264 ms, so **host noise moves a median by up to ×1.3**; the
+composition columns are deterministic and identical between runs. No conclusion below depends on a single median.
+
+*gen* is a one-time fill of the ring (it is not paid per rebuild; the page pays it incrementally, §11.6). *total* excludes
+it, and is the per-rebuild cost. Ranking grows sub-linearly in cells and linearly in the cap (only retained candidates are
+sorted into buckets); eviction is effectively free at these sizes; the 20,000 row saturates at 11,316 because the ring has
+that many candidates.
+
+**Granularity scaling at cap 5,000 (rank only, which is the part that sees every candidate):**
+
+| Cells/chunk | Radius | Candidates | rank ms | µs per 1k candidates |
+|---:|---:|---:|---:|---:|
+| 2 | 3 | 14,840 | 3.991 | 268.9 |
+| 3 | 3 | 31,429 | 2.518 | 80.1 |
+| 4 | 3 | 40,036 | 2.041 | 51.0 |
+
+Dense rings are therefore the *cheap* case per candidate — the cost is per cell and per retained instance, not per
+candidate. (The previous run measured 2.685 / 2.743 / 2.607 ms for the same rows: the *ordering* of the first row varies
+with host noise, the per-candidate trend does not.)
+
+**Not rebuilding unchanged content.** The page computes a content signature (focus chunk, bands, epoch, caps, revision
+counters, levels version) and returns the previous representation untouched when it matches: an observed session shows
+**14 rebuilds and 684 skips**, with the skip path at ≈0.1 ms. Every rebuild in the tables above is a genuine change.
+
+### 11.3 C — Coverage under budget pressure
+
+Levels are decided **per cell**, not per stand, and a near cell whose individuals are cut by the cap emits the excluded
+remainder as a **residual stand** per (cell, kind, species), so `authoritative = individuals + residual` holds exactly.
+
+| Radius | near ind / residual / stands / impostors | omitted, partial | at d = 12 | at d = 30 | zero-cap residual | stands moved when cap halved |
+|---:|---|---:|---|---|---|---:|
+| 2 | 5,000 / 418 / 0 / 0 | 413, 5 | 0 / 575 / 0 | 0 / 0 / 164 | 575 stands, 18,148/18,148 | **0 / 575** |
+| 3 | 5,000 / 873 / 0 / 0 | 868, 5 | 0 / 1,034 / 0 | 0 / 0 / 278 | 1,034 stands, 31,429/31,429 | **0 / 1,034** |
+
+- **Zero-cap run:** with no individuals retained at all, the ring still submits 1,034 stands whose summed population is
+  31,429 of 31,429 plants. Reducing quality cannot make the forest barren, and the numbers say so rather than implying it.
+- **Omitted and partial are counted**, per kind, in the HUD and in `counters()`; `doubleCounted` is asserted 0, and the
+  suite compares `represented` against `authoritative` for plants and fungi separately at every cap it exercises.
+- **Deterministic placement:** halving the cap leaves every shared stand at exactly its previous centre (0 of 575, 0 of
+  1,034, float equality); a revisit after walking reports `identical (N stands compared)`.
+- **Explicit zero-retained test:** the suite constructs a near stand that receives **no** retained individuals and asserts
+  that its residual stand carries its full population and that it is counted once.
+- **Page evidence at cap 500** (a far harsher cap than the bench): 500 individuals + 327 residual stands + 1,084 stands +
+  43 impostors, residual population 7,168, 323 stands omitted, 4 partial, `doubleCounted 0`, represented 49,822 of 49,822
+  (41,396 plants + 8,426 fungi). The forest is visibly thinner, not absent.
+
+### 11.4 D — Replacement and local invalidation
+
+`replaceSource({ P, surface, world, tier })` is the supported lifecycle operation. It clears the built-cell cache, the
+queue, the counters and the instance set, increments the epoch and a **source cookie**, and records any queued entry that
+arrives with a stale cookie as refused (`stat.staleRefused`) instead of installing it. `worldReplaced()` (no new source)
+remains as the "drop everything" form. `revise(keys)` handles the other direction: authoritative vegetation or fungal
+records for a **resident** cell changed, so that cell is regenerated and its revision bumped while its neighbours keep
+their content and their identities.
+
+| Case | Assertion | Result |
+|---|---|---|
+| Different seed | New geography; no record, count or pending install from the previous world survives | passes |
+| Same seed, identical geography | Regenerated content is identical to the pre-replacement content, cell for cell | passes |
+| Same seed, **divergent** geography | The surface's authoritative biome at a cell is changed before replacement; the cell's regenerated content differs accordingly and no old record is installed | passes |
+| Stale pending install | An entry queued under the old cookie, delivered after replacement, is refused and counted | passes (`staleRefused > 0`) |
+| Local invalidation | `revise([k])` after mutating that cell's authoritative records: that cell's counts and content change, its `revision` rises, untouched neighbours are byte-identical, the world epoch does not change | passes |
+
+### 11.5 E — Wrapped distance, band cost, idle settling
+
+Admission, ranking and eviction now share one wrapped Δlongitude (`min(|Δ|, 360 − |Δ|)`), so a restricted cap at the
+antimeridian is the same problem as one inland:
+
+| Cap | Where | Resident | Worst kept | Tracking | Bands 0/1/2 | Natural 0/1/2 | Extra-fine retained |
+|---:|---|---:|---:|---:|---|---|---:|
+| 9 | seam | 9 | 1 | 9 | 9/0/0 | 9/0/0 | 0 |
+| 9 | interior | 9 | 1 | 9 | 9/0/0 | 9/0/0 | 0 |
+| 25 | seam | 25 | 2 | 25 | 9/16/0 | 9/16/0 | 0 |
+| 25 | interior | 25 | 2 | 25 | 9/16/0 | 9/16/0 | 0 |
+| 49 | seam | 49 | 3 | 49 | 9/16/24 | 9/16/24 | 0 |
+| 49 | interior | 49 | 3 | 49 | 9/16/24 | 9/16/24 | 0 |
+
+`tracking` is the number of chunks whose band state is held by the policy; it equals the resident count in every row, which
+is the bound the audit asked for. Retaining a finer band costs, in this 2D prototype, **one further representation record
+per band transition group** (an aggregate stand, measured 104.4 B) and, in 3D, would replace one stand draw with N
+individual draws — the triangle side of that trade is **not measurable here** and is deferred to Spike 2 (§11.8).
+
+**Idle settling is exercised by the prototype, not only by the test:** the page calls `walker.settle()` after 600 ms without
+movement, the HUD line reads `hysteresis / settle 225 tracked, +0 bands on settle`, and `stats().settled` is observed
+true with `stats().tracking === 225`. The bench's settle script shows the same correction from the other side: extra-fine
+bands 2 → 0 and slack 1 → 0 on settle.
+
+### 11.6 F — Whole-pipeline instrumentation and scenario worst cases
+
+`pipeline` reports `gen / rank / build / total` in the page HUD, plus `idle` for the skipped road. Generation is
+interruptible between cells and is **not** part of the rebuild cost; the two are reported separately and never added
+together to make a frame claim.
+
+| Scenario | Chunks | Cells | Candidates | gen/refill ms | rank ms | build ms | total ms | worst ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cold entry (radius 7) | 225 | 2,025 | 90,038 | 50.2 | – | 34.264 | **84.5** | – |
+| Sustained movement, 10 steps (radius 3) | 49 | 441 | 17,903 | 0.493 | 3.14 | 3.473 | **6.970** | **11.699** |
+| Rapid movement (boundary oscillation ×20) | 49 | 441 | 31,429 | – | – | – | **7.917** | **27.551** |
+| Cap change (500 ↔ 20,000) | 49 | 441 | 31,429 | – | – | – | **1.530** | **30.563** |
+| World replacement (different seed) | 49 | 441 | 13,310 | 11.7 | 13.872 | 1.737 | **13.600** | – |
+
+A previous run of the same code recorded cold entry **75.2 ms**, sustained 5.827 (worst 22.942), rapid 6.928 (worst 20.066),
+cap change 1.036 (worst 27.629) and replacement 7.7 ms. **The spread between runs is the honest uncertainty**: the worst
+case observed for a cap change is 27.6–30.6 ms, for rapid oscillation 20.1–27.6 ms, and cold entry 75–85 ms.
+
+Observed page values agree in magnitude: cold entry fills in the tens of ms, then steady-state rebuilds of 1–8 ms with
+0.1 ms skips. **These are synchronous CPU costs of a rebuild, not frame times.** The worst cases above are exactly why no
+bounded-frame claim is made.
+
+Dirty-driven work that Revision 2 added: cell ranking and summary construction run only on a content-signature change;
+level assignment is per cell and sticky, so a camera move inside the hysteresis margin rebuilds nothing; `revise` touches
+one cell rather than the ring.
+
+### 11.7 Revision 2 evidence in the prototype
+
+Session: 1280 × 820, seed 424242, radius 7, 3 cells per chunk, individuals 5,000, candidate budget 50,000, `detailMaxDist`
+18, captured in the cloud browser.
+
+| Observation | Result |
+|---|---|
+| Forest start | 225/225 resident chunks, 2,025 cells, **49,497 candidates → 47,708 full records + 1,589 aggregates**, 1,009 detailed / 1,016 summary cells, 5,000 individuals + 426 residual stands + 924 stands + 35 impostors, residual population 14,224, 422 omitted / 4 partial, `doubleCounted 0`, represented = authoritative, bands 9/160/56, `settled true` |
+| 3 s walk east | resident 225, cells 2,025, +45 new chunks, 54 re-banded, `settled false` while moving; `revisit` afterwards → `identical (952 stands compared)` |
+| Candidate budget 50,000 → 10,000 (page, individuals 5,000) | Full records **40,418 → 9,980**, detailed cells **1,319 → 195**, summary-only cells **706 → 1,830**, aggregates unchanged at 1,593, and the drawn levels **identical** (4,847 individuals / 92 residual stands / 1,084 stands / 43 impostors, residual population 2,821). The bound moves residency only |
+| Individual cap 5,000 → 500 | 500 individuals **+ 327 residual stands**, 1,084 stands, 43 impostors, residual population 7,168, 323 omitted / 4 partial, represented 49,822 of 49,822 |
+| Idle | `settle` runs after 600 ms, `+0 bands on settle`, pipeline `idle` ≈ 0.1 ms, rebuilds 14 / skips 684 |
+| Frame counter | 0.8–3.2 ms in the rebuilt pipeline readout — **the page's own clock in a throttled browser, not a frame time** |
+
+**Captures (1280 × 820, cloud browser; composition only):**
+
+| File | Shows |
+|---|---|
+| `spike1/renders/spike1-r2-forest.png` | Revision 2 HUD: candidate records / budget, aggregates, individuals / residual / stands / impostors, represented-of-authoritative, pipeline, hysteresis/settle |
+| `spike1/renders/spike1-r2-walk.png` | after the 3 s walk and `revisit`: resident unchanged, terrain continuous |
+| `spike1/renders/spike1-r2-cap500.png` | cap 500: near ground thinned to 500 individuals, the rest of the ring held as residual and distant stands — a forest, not a desert |
+
+### 11.8 Remaining limitations (Revision 2)
+
+- **No frame-time or frame-budget claim.** All timings are synchronous CPU costs in Node or in a throttled cloud browser;
+  the worst case measured is 75 ms (cold entry) and 27.6 ms (cap change). A frame-bounded implementation is not
+  demonstrated and is not claimed.
+- **Triangle cost, GPU cost, texture uploads, draw-call cost**: unmeasured. The 2D prototype has no triangles; the finer-band
+  trade is stated as a representation-record cost only.
+- **Measured memory is V8 object memory** including holding arrays, not a packed production buffer or a GPU allocation.
+- **Presentation rebuild is whole-ring.** Ranking and grouping are skip-cached by signature, but a genuine change rebuilds
+  the submitted list for the entire ring. Partial rebuilds are not implemented.
+- **`replaceSource` relies on the caller passing the new source.** It cannot detect a source that was mutated in place
+  without replacement; `revise(keys)` must be called for that case, and nothing tracks dependencies automatically.
+- **Polar clamp** is inherited from Spike 0 and still visible; spherical continuity is not attempted.
+- **Impostor art is a placeholder**; the 3D visual quality of every level is unverified because no 3D renderer exists in
+  this spike.
+- **No production integration, no merge to `main`, no save-format change, no threshold change, no permanent budget
+  selection** — all budget values in this document are experiments, and the Director's number remains the decision.
+
+### 11.9 Spike 2
+
+A proposed 3D architecture that reuses the existing production biological models is written up separately as
+`VISUAL-008-M6-SPIKE2-3D-ARCHITECTURE-PROPOSAL.md`. It is **prepared, not implemented**: no 3D code, no production files and
+no thresholds were touched in Revision 2.

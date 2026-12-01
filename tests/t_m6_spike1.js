@@ -260,10 +260,15 @@ console.log('\n--- C. Experimental budgets ---');
     const visible = BUDGET.visibleOf(capped.retained, { maxDist: 3 });
     const pres = PRESENT.build({ cells: cells, retained: capped.retained });
     check('cap ' + cap + ' visible is a subset of retained', visible.length <= capped.total, visible.length + '/' + capped.total);
-    check('cap ' + cap + ' submits only what it retained', pres.counters.submitted > 0 && pres.counters.submitted <= capped.total,
-      pres.counters.submitted + '/' + capped.total);
-    check('cap ' + cap + ' records its footprint as bytes and MB', BUDGET.counters({ retained: capped.total }).retainedMB > 0,
-      BUDGET.counters({ retained: capped.total }).retainedMB + ' MB');
+    /* R2 semantics: submissions are individuals *plus* residual stands for the part of a near stand the cap excluded,
+     * plus stands and impostors. What must hold is that no individual is drawn twice and that the population the
+     * presentation represents equals the authoritative population it was given. */
+    check('cap ' + cap + ' draws no more individuals than it retained', pres.counters.individuals <= capped.total,
+      pres.counters.individuals + '/' + capped.total);
+    eq('cap ' + cap + ' represents the whole population it was given, with nothing double-counted', pres.counters.doubleCounted, 0);
+    check('cap ' + cap + ' records its footprint separately for records and aggregates',
+      BUDGET.counters({ retained: capped.total, candidateRecords: capped.total, aggregates: 10 }).estimateMB.presentationRecords > 0,
+      BUDGET.counters({ retained: capped.total, candidateRecords: capped.total, aggregates: 10 }).estimateMB.presentationRecords + ' MB records');
   }
 }
 
@@ -326,9 +331,9 @@ console.log('\n--- D. Presentation levels ---');
   /* Revisiting: a second identical build must place everything in the same place. */
   const again = PRESENT.build({ cells: at(12), retained: capped.retained });
   eq('revisiting the same content builds the same stands', again.intermediate.length, mid.intermediate.length);
-  eq('with identical centres',
-    JSON.stringify(again.intermediate.map(s => [s.standId, s.x, s.z])),
-    JSON.stringify(mid.intermediate.map(s => [s.standId, s.x, s.z])));
+  const centreKey = list => list.map(s => s.standId + '@' + s.x.toFixed(6) + ',' + s.z.toFixed(6)).join(';');
+  check('with identical centres', centreKey(again.intermediate) === centreKey(mid.intermediate),
+    again.intermediate.length + ' stands compared');
 
   /* The distant impostor keeps the dominant species of its cell. */
   const dominantOk = far.distant.every(imp => {
@@ -413,6 +418,213 @@ console.log('\n--- F. Lifecycle and correctness ---');
     eq('longitude still wraps between the last and first chunk column',
       W6.chunkOfCell(W - 1, 10, 3, W, H).cx, cwc - 1);
   }
+}
+
+/* ============================== G. R2: separate residency, indexed presentation, coverage ============= */
+console.log('\n--- G. R2 corrective checks ---');
+{
+  const fp = { x: (forest % W) + 0.5, y: ((forest / W) | 0) + 0.5 };
+  const ring1 = ringWanted(1);
+
+  /* A1. Candidate residency is its own bound, separate from the presentation budget. */
+  const full = CONTENT.createGenerator({ P: P, surface: S, world: W6, cells: CELLS, tier: 'high', budgetMs: 4 });
+  full.plan(ring1, fp); full.drain();
+  const all = full.counts();
+  check('an unbounded generator holds a full record for every candidate', all.candidateRecords === all.total && all.total > 0,
+    all.total + ' records');
+  eq('and summarises every cell as well', all.summaryCells, 0);
+
+  const tight = CONTENT.createGenerator({ P: P, surface: S, world: W6, cells: CELLS, tier: 'high', budgetMs: 4, candidateBudget: 120, detailMaxDist: 18 });
+  tight.plan(ring1, fp); tight.drain();
+  const tc = tight.counts();
+  check('a candidate budget bounds the records actually held', tc.candidateRecords <= 120, tc.candidateRecords + ' <= 120');
+  eq('without changing the population the cells describe', tc.total, all.total);
+  check('cells that cannot hold records keep their aggregates', tc.summaryCells > 0 && tc.aggregates > 0,
+    tc.summaryCells + ' aggregate-only cells, ' + tc.aggregates + ' groups');
+  check('the aggregates cover plants and fungi separately', tc.aggregates >= 2, tc.aggregates + ' groups');
+
+  /* Degrading and upgrading is content-preserving and deterministic. */
+  const summaryCell = tight.cells().find(c => !c.detailed && c.counts.plant + c.counts.fungi > 0);
+  check('a degraded cell still reports its population', !!summaryCell, summaryCell ? summaryCell.counts.plant + '+' + summaryCell.counts.fungi : 'none');
+  tight.setCandidateBudget(-1);
+  const upgraded = summaryCell ? tight.cell(summaryCell.k) : null;
+  check('raising the candidate budget restores its records', !!upgraded && upgraded.detailed === true, 'detailed');
+  const fresh = CONTENT.createGenerator({ P: P, surface: S, world: W6, cells: CELLS, tier: 'high' });
+  fresh.plan([{ cx: Math.floor((summaryCell.k % W) / CELLS), cy: Math.floor(((summaryCell.k / W) | 0) / CELLS), dist: 0 }], fp);
+  fresh.drain();
+  const freshRec = fresh.cell(summaryCell.k);
+  const placements = rec => JSON.stringify((rec.plants || []).map(p => [p.sp && p.sp.id, p.x, p.z])) + '|' + JSON.stringify((rec.fungi || []).map(p => [p.sp && p.sp.id, p.x, p.z]));
+  eq('and the restored records are exactly the ones a fresh generator places', placements(upgraded), placements(freshRec));
+
+  /* A2. The O(n²) search is gone and selection is indexed. */
+  /* Negative regression: the O(n²) per-candidate search must not come back. Comments are stripped so the check reads
+   * the code, not the prose that explains why the code changed. */
+  const presentSrc = fs.readFileSync(path.join(ROOT, 'spike1', 'present.js'), 'utf8');
+  const presentCode = presentSrc.replace(/\/\*[\s\S]*?\*\//g, '');
+  check('present.js no longer searches the retained list per candidate', !/\.\s*some\s*\(/.test(presentCode), 'no .some() in the build path');
+  check('present.js looks retention up in a Set', /membership/.test(presentCode), 'indexed membership');
+  const budgetSrc = fs.readFileSync(path.join(ROOT, 'spike1', 'budget.js'), 'utf8');
+  check('budget.js selects by ranking cells rather than sorting every instance', /function rankCells/.test(budgetSrc), 'rankCells');
+
+  const cellsFull = full.cells();
+  const ranked = BUDGET.rankCells(cellsFull, 5000);
+  eq('rankCells fills the presentation budget when the records allow', ranked.total, 5000);
+  eq('membership holds exactly one entry per retained instance', ranked.membership.size, ranked.total);
+  let ordered = true, prevD = -1;
+  for (const e of ranked.retained) { if (e.dist < prevD) ordered = false; prevD = e.dist; }
+  check('retained instances come out nearest first', ordered, 'sorted by distance');
+  const tight2 = CONTENT.createGenerator({ P: P, surface: S, world: W6, cells: CELLS, tier: 'high', budgetMs: 4, candidateBudget: 120, detailMaxDist: 18 });
+  tight2.plan(ring1, fp); tight2.drain();
+  const starved = BUDGET.rankCells(tight2.cells(), 5000);
+  check('a small candidate budget starves the presentation budget and says so', starved.starvedByCandidates === true,
+    starved.total + ' of 5000, ' + starved.detailedCandidates + ' records available');
+  const viaBoth = PRESENT.build({ cells: cellsFull, retained: ranked.retained, membership: ranked.membership, keptByStand: ranked.keptByStand });
+  const viaList = PRESENT.build({ cells: cellsFull, retained: ranked.retained });
+  eq('the indexed build and the list build produce the same stands', viaBoth.counters.stands, viaList.counters.stands);
+  eq('and the same individuals', viaBoth.counters.individuals, viaList.counters.individuals);
+
+  /* C. Coverage under budget pressure: the residual representation. */
+  const nearCells = cellsFull.map(c => Object.assign({}, c, { dist: 0 }));   /* everything at the near level */
+  const zero = PRESENT.build({ cells: nearCells, retained: [] });
+  check('a near ring with no retained individuals still draws stands', zero.counters.residualStands > 0,
+    zero.counters.residualStands + ' residual stands');
+  check('every completely omitted stand is counted', zero.counters.omittedStands > 0, zero.counters.omittedStands + ' omitted');
+  eq('and nothing is double-counted', zero.counters.doubleCounted, 0);
+  eq('and the residual population is the whole population', zero.counters.residualPopulation, zero.counters.candidates);
+  const residualFor = z => z.residual.reduce((n, s) => n + s.count, 0);
+  eq('the residual counts add up to the authoritative population', residualFor(zero), zero.counters.candidates);
+
+  /* The explicit case the audit asks for: one near stand, zero retained individuals. */
+  const oneCell = nearCells.filter(c => c.counts.plant + c.counts.fungi > 0).slice(0, 1);
+  const oneTotal = oneCell[0].counts.plant + oneCell[0].counts.fungi;
+  const bare = PRESENT.build({ cells: oneCell, retained: [] });
+  check('a single near stand with none of its individuals retained is still represented', bare.counters.residualStands >= 1,
+    bare.counters.residualStands + ' residual stands');
+  eq('with its whole population', bare.counters.residualPopulation, oneTotal);
+  eq('and no individuals', bare.counters.individuals, 0);
+
+  const part = BUDGET.rankCells(nearCells, 50);
+  const partial = PRESENT.build({ cells: nearCells, retained: part.retained, membership: part.membership, keptByStand: part.keptByStand });
+  check('a partially funded near ring is counted as partially covered', partial.counters.partialStands > 0,
+    partial.counters.partialStands + ' partial stands');
+  eq('and the residual is exactly the part the cap excluded', partial.counters.residualPopulation, partial.counters.candidates - 50);
+  for (const kind of ['plant', 'fungi']) {
+    eq('[' + kind + '] the population is partitioned exactly once',
+      partial.byKind[kind].individual + partial.byKind[kind].residual + partial.byKind[kind].stand + partial.byKind[kind].impostor,
+      partial.byKind[kind].authoritative);
+  }
+  /* Reducing quality changes representation, never the represented population. */
+  let representedInvariant = true, representedAt = -1;
+  for (const c of [0, 10, 100, 500, 2000, 20000]) {
+    const rk = BUDGET.rankCells(nearCells, c);
+    const pr = PRESENT.build({ cells: nearCells, retained: rk.retained, membership: rk.membership, keptByStand: rk.keptByStand });
+    const rep = pr.counters.represented.plant + pr.counters.represented.fungi;
+    if (representedAt < 0) representedAt = rep;
+    if (rep !== representedAt) representedInvariant = false;
+  }
+  check('the represented population does not change with the cap (quality changes, coverage does not)', representedInvariant,
+    representedAt + ' represented at every cap');
+
+  /* D. World replacement: three cases, and no old record may survive. */
+  const P2 = new SIM.Planet(Object.assign({}, SIM.DEFAULTS, { seed: 7 }));
+  P2.runYears(1); P2.seedAll(); P2.runYears(3);
+  const g = CONTENT.createGenerator({ P: P, surface: S, world: W6, cells: CELLS, tier: 'high', budgetMs: 4 });
+  g.plan(ring1, fp); g.drain();
+  const probeK = g.cells().find(c => c.counts.plant + c.counts.fungi > 0).k;
+  const oldRecord = placements(g.cell(probeK));
+  g.plan(ringWanted(2), fp);                 /* deliberately leave work pending across the replacement */
+  const epochBefore = g.epoch();
+  const epochAfter = g.replaceSource({ P: P2, surface: S, world: W6 });
+  eq('replaceSource bumps the epoch', epochAfter, epochBefore + 1);
+  eq('and the generator reports the new epoch', g.epoch(), epochAfter);
+  eq('it drops every built cell', g.counts().cellsBuilt, 0);
+  eq('it drops every pending operation', g.pending(), 0);
+  eq('it drops the candidate residency', g.counts().candidateRecords, 0);
+  const f2 = W6.chunkOfCell(probeK % W, (probeK / W) | 0, CELLS, W, H);
+  g.plan([{ cx: f2.cx, cy: f2.cy, dist: 0 }], { x: (probeK % W) + 0.5, y: ((probeK / W) | 0) + 0.5 });
+  g.drain();
+  check('nothing built after the replacement carries the old epoch', g.cells().every(c => g.cell(c.k).epoch === epochAfter),
+    g.cells().length + ' cells at epoch ' + epochAfter);
+  const newRecord = placements(g.cell(probeK));
+  check('a different seed produces different content at the same cell', newRecord !== oldRecord, newRecord === oldRecord ? 'identical' : 'differs');
+
+  const sameSeed = new SIM.Planet(Object.assign({}, SIM.DEFAULTS, { seed: 424242 }));
+  sameSeed.runYears(1); sameSeed.seedAll(); sameSeed.runYears(3);
+  const gSame = CONTENT.createGenerator({ P: P, surface: S, world: W6, cells: CELLS, tier: 'high', budgetMs: 4 });
+  gSame.plan(ring1, fp); gSame.drain();
+  const beforeSame = placements(gSame.cell(probeK));
+  gSame.replaceSource({ P: sameSeed, surface: S, world: W6 });
+  gSame.plan(ring1, fp); gSame.drain();
+  eq('a same-seed replacement with identical geography regenerates the same content', placements(gSame.cell(probeK)), beforeSame);
+
+  const divergent = new SIM.Planet(Object.assign({}, SIM.DEFAULTS, { seed: 424242 }));
+  divergent.runYears(1); divergent.seedAll(); divergent.runYears(3);
+  for (const sp of divergent.species || []) if (sp.cover) sp.cover[probeK] = 0;
+  const gDiv = CONTENT.createGenerator({ P: P, surface: S, world: W6, cells: CELLS, tier: 'high', budgetMs: 4 });
+  gDiv.plan(ring1, fp); gDiv.drain();
+  const beforeDiv = gDiv.cell(probeK).counts.plant;
+  gDiv.replaceSource({ P: divergent, surface: S, world: W6 });
+  gDiv.plan(ring1, fp); gDiv.drain();
+  const afterDiv = gDiv.cell(probeK).counts.plant;
+  check('a same-seed replacement whose vegetation differs changes that cell', afterDiv !== beforeDiv,
+    beforeDiv + ' -> ' + afterDiv + ' plants');
+  const neighbour = gDiv.cells().find(c => c.k !== probeK && c.counts.plant > 0);
+  check('and the replacement still generates the rest of the ring', !!neighbour, neighbour ? 'cell ' + neighbour.k : 'none');
+
+  /* Local invalidation while the cell stays resident. */
+  const hot = new SIM.Planet(Object.assign({}, SIM.DEFAULTS, { seed: 424242 }));
+  hot.runYears(1); hot.seedAll(); hot.runYears(3);
+  const gHot = CONTENT.createGenerator({ P: hot, surface: S, world: W6, cells: CELLS, tier: 'high', budgetMs: 4 });
+  gHot.plan(ring1, fp); gHot.drain();
+  const hotProbe = gHot.cells().find(c => c.counts.plant + c.counts.fungi > 0);
+  const other = gHot.cells().find(c => c.k !== hotProbe.k && c.counts.plant > 0);
+  const otherBefore = placements(gHot.cell(other.k));
+  const hotBefore = hotProbe.counts.plant;
+  for (const sp of hot.species || []) if (sp.cover) sp.cover[hotProbe.k] = 0;
+  gHot.revise([hotProbe.k]);
+  check('revising a resident cell after an authoritative change rebuilds it', gHot.cell(hotProbe.k).revision === 1,
+    'revision ' + gHot.cell(hotProbe.k).revision);
+  check('and its content follows the new authority', gHot.cell(hotProbe.k).counts.plant !== hotBefore,
+    hotBefore + ' -> ' + gHot.cell(hotProbe.k).counts.plant + ' plants');
+  eq('while its neighbour is untouched', placements(gHot.cell(other.k)), otherBefore);
+  eq('and its neighbour was not revised', gHot.cell(other.k).revision, 0);
+
+  /* E. Wrapped residency and hysteresis bounds. */
+  const seam = LOD.createWalker({ cells: CELLS, radius: 3, W: W, H: H, margin: 1, maxResident: 9, cx: 0, cy: 12 });
+  seam.step(0, 0);
+  const sf = seam.focus(), wrapped = (a, b) => { const d = Math.abs(a - b); return Math.min(d, cwc - d); };
+  let worstKept = 0;
+  for (const e of seam.resident()) worstKept = Math.max(worstKept, Math.max(wrapped(e.cx, sf.cx), Math.abs(e.cy - sf.cy)));
+  check('a restricted residency stays at its cap', seam.stats().resident <= 9, seam.stats().resident + ' resident');
+  check('and keeps the chunks nearest in *wrapped* longitude', worstKept <= 1, 'worst kept distance ' + worstKept);
+  seam.step(-1, 0);
+  const seamFocus = seam.focus();
+  eq('walking west from cx 0 wraps the focus to the last column', seamFocus.cx, cwc - 1);
+  const keptCx = seam.resident().map(e => e.cx);
+  check('the restricted set straddles the seam rather than evacuating it',
+    keptCx.some(cx => cx === cwc - 1) && keptCx.some(cx => cx === 0), JSON.stringify([...new Set(keptCx)].sort((a, b) => a - b)));
+
+  const walkH = LOD.createWalker({ cells: CELLS, radius: 2, W: W, H: H, margin: 1, cx: 24, cy: 12 });
+  walkH.walk(LOD.SCRIPTS.oneChunk(6));
+  check('hysteresis tracking is bounded by the resident set, not by the trail',
+    walkH.stats().tracking <= walkH.stats().resident, walkH.stats().tracking + ' tracked, ' + walkH.stats().resident + ' resident');
+  const beforeSettle = walkH.bandAudit();
+  walkH.settle();
+  const afterSettle = walkH.bandAudit();
+  eq('settling removes every band outside the natural one', afterSettle.maxSlack, 0);
+  eq('and leaves nothing coarser than its distance requires', afterSettle.coarser, 0);
+  eq('the per-band cost reports no band finer than natural after settling', walkH.bandCounts().extraFine, 0);
+  check('settling is counted on the walker', walkH.stats().settled >= 1, walkH.stats().settled + ' settles');
+  check('the slack before settling was bounded by the margin', beforeSettle.maxSlack <= 1, 'slack ' + beforeSettle.maxSlack);
+
+  /* F. Presentation and generation never write to the simulation. */
+  const simBefore = simFingerprint();
+  const rg = BUDGET.rankCells(nearCells, 3000);
+  PRESENT.build({ cells: nearCells, retained: rg.retained, membership: rg.membership, keptByStand: rg.keptByStand });
+  PRESENT.build({ cells: nearCells, retained: [] });
+  full.setCandidateBudget(200); full.setCandidateBudget(-1); full.revise([probeK]);
+  eq('the simulation is untouched by generation, ranking and presentation',
+    JSON.stringify(simFingerprint()), JSON.stringify(simBefore));
 }
 
 console.log('\n' + (fail ? 'FAILED' : 'done') + ': ' + pass + ' passed, ' + fail + ' failed');

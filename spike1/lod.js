@@ -141,10 +141,13 @@
       for (const key of [...resident.keys()]) {
         if (!wantSet.has(key)) { resident.delete(key); stat.evicted++; policy.forget(...key.split(',').map(Number)); }
       }
+      /* A restricted residency cap evicts by *wrapped* longitude distance: at the antimeridian, cx 47 is next door to
+       * cx 0, and an unwrapped measure would evict the nearest chunk as if it were the farthest. */
       while (resident.size > cap) {
         let farKey = null, farD = -1;
         for (const [key, e] of resident) {
-          const d = Math.max(Math.abs(e.cx - focus.cx), Math.abs(e.cy - focus.cy));
+          const dx = Math.abs(e.cx - focus.cx), dy = Math.abs(e.cy - focus.cy);
+          const d = Math.max(Math.min(dx, cwc - dx), dy);
           if (d > farD) { farD = d; farKey = key; }
         }
         if (!farKey) break;
@@ -161,7 +164,7 @@
       focus() { return { cx: focus.cx, cy: focus.cy }; },
       resident: () => [...resident.values()],
       stats: () => Object.assign({}, stat, { resident: resident.size, cells: cells, radius: radius, cwc: cwc, chc: chc,
-        hysteresis: policy.enabled, margin: policy.margin }),
+        hysteresis: policy.enabled, margin: policy.margin, tracking: policy.stats().tracking, settled: stat.settled || 0 }),
       /**
        * The two properties that decide whether hysteresis is safe, measured over the *resident* set:
        *   coarser — chunks drawn less finely than the ring distance requires. Must be 0: refinement is immediate, so a
@@ -184,6 +187,7 @@
        * assumption. It costs a rebuild only for chunks that were still coarser or finer than necessary.
        */
       settle() {
+        let changed = 0;
         for (const key of [...resident.keys()]) {
           const e = resident.get(key), parts = key.split(',').map(Number);
           const nat = naturalBand(e.dist, policy.radius);
@@ -192,9 +196,20 @@
             e.band = nat;
             policy.seed(parts[0], parts[1], e.dist);
             stat.rebands++; stat.builds++;
+            changed++;
           }
         }
+        stat.settled = (stat.settled || 0) + 1;
+        stat.lastSettleChanges = changed;
         return this;
+      },
+      /** Per-band representation records: the additional cost of keeping a finer band than the distance needs. */
+      bandCounts() {
+        const c = [0, 0, 0];
+        for (const [, e] of resident) c[e.band]++;
+        const natural = [0, 0, 0];
+        for (const [, e] of resident) natural[naturalBand(e.dist, policy.radius)]++;
+        return { bands: c, natural: natural, extraFine: c[0] + c[1] - (natural[0] + natural[1]) };
       }
     };
   }

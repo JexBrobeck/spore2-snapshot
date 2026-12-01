@@ -36,13 +36,17 @@
   </div>
   <div class="group"><b>Resident content</b>
     <div class="row"><span class="k">generated cells / pending</span><span id="h-cells">–</span></div>
-    <div class="row"><span class="k">candidates</span><span id="h-cand">–</span></div>
-    <div class="row"><span class="k">retained (plants/fungi)</span><span id="h-ret">–</span></div>
-    <div class="row"><span class="k">record memory</span><span id="h-mem">–</span></div>
+    <div class="row"><span class="k">candidates (authoritative)</span><span id="h-cand">–</span></div>
+    <div class="row"><span class="k">candidate records / budget</span><span id="h-records">–</span></div>
+    <div class="row"><span class="k">aggregates</span><span id="h-agg">–</span></div>
+    <div class="row"><span class="k">retained individuals</span><span id="h-ret">–</span></div>
+    <div class="row"><span class="k">memory (arithmetic)</span><span id="h-mem">–</span></div>
     <div class="row"><span class="k">generation cost</span><span id="h-gen">–</span></div>
   </div>
   <div class="group"><b>Rendered content</b>
-    <div class="row"><span class="k">individuals / stands / impostors</span><span id="h-levels">–</span></div>
+    <div class="row"><span class="k">individuals / residual / stands / impostors</span><span id="h-levels">–</span></div>
+    <div class="row"><span class="k">represented of authoritative</span><span id="h-cover">–</span></div>
+    <div class="row"><span class="k">pipeline (ms)</span><span id="h-pipe">–</span></div>
     <div class="row"><span class="k">draw operations</span><span id="h-draw">–</span></div>
     <div class="row"><span class="k">frame (ms, this page)</span><span id="h-frame">–</span></div>
   </div>
@@ -52,12 +56,15 @@
     <div class="row"><span class="k">LOD bands (0/1/2)</span><span id="h-bands">–</span></div>
     <div class="row"><span class="k">cancelled generation</span><span id="h-cancel">–</span></div>
     <div class="row"><span class="k">revisit check</span><span id="h-revisit">–</span></div>
+    <div class="row"><span class="k">hysteresis / settle</span><span id="h-settle">–</span></div>
     <div id="note"></div>
   </div>
 </div>
 <div id="bar">
-  <div>Budget <span id="b-label">5000</span></div>
+  <div>Individuals <span id="b-label">5000</span></div>
   <div id="b-budgets"></div>
+  <div>Candidate records</div>
+  <div id="b-candidates"></div>
   <div><button id="b-forest">Forest</button><button id="b-sparse">Sparse</button><button id="b-coast">Coast</button></div>
   <div><button id="b-revisit">Revisit check</button><button id="b-new">New world</button></div>
   <div><button id="b-grid" class="on">Chunk grid</button><button id="b-pause">Pause walk</button></div>
@@ -95,13 +102,15 @@ const canvas = $('c'), ctx = canvas.getContext('2d');
  * ring is 9 units across, all of it "near", and the intermediate and distant levels would never be exercised. */
 const CELLS = 3, RADIUS = 7;
 const BUDGETS = [500, 2000, 5000, 10000, 20000];
-let cap = 5000, showGrid = true, paused = false;
+const CANDIDATES = [10000, 50000, 100000, 0];   /* 0 = unbounded candidate records */
+let cap = 5000, candidateBudget = 50000, showGrid = true, paused = false;
+let detailMaxDist = 18;                          /* records are held individually out to the intermediate threshold */
 
 let P, W, H, cwc, chc, walker, gen, seed = 90210;
 let player = { x: 0, y: 0 };           /* continuous cell coordinates; x wraps */
 let levels = { near: [], intermediate: [], distant: [], levels: new Map() };
 let lastPresent = null, frameMs = 0, drawOps = 0, frame = 0;
-let revisit = null, lastFocusKey = '';
+let revisit = null, lastFocusKey = '', idleSince = null, settledAt = null;
 
 /* ---------- world ---------- */
 function newWorld(s) {
@@ -110,7 +119,10 @@ function newWorld(s) {
   P.runYears(1); P.seedAll(); P.runYears(3);
   W = P.W; H = P.H; cwc = Math.ceil(W / CELLS); chc = Math.ceil(H / CELLS);
   walker = LOD.createWalker({ cells: CELLS, radius: RADIUS, W: W, H: H, margin: 1, cx: 0, cy: 0 });
-  gen = CONTENT.createGenerator({ P: P, surface: S, world: W6, cells: CELLS, tier: 'high', budgetMs: 4 });
+  gen = CONTENT.createGenerator({ P: P, surface: S, world: W6, cells: CELLS, tier: 'high', budgetMs: 4,
+    candidateBudget: candidateBudget || Infinity, detailMaxDist: detailMaxDist });
+  levels = { near: [], residual: [], intermediate: [], distant: [], levels: new Map() };
+  lastSignature = ''; rebuilds = 0; skips = 0; settledAt = null; idleSince = null;
   moveTo(places().forest.i, places().forest.j);
   $('msg').hidden = true;
 }
@@ -144,39 +156,45 @@ function syncFocus(force) {
   if (!force && key === lastFocusKey) return;
   lastFocusKey = key;
   walker.step(c.cx - walker.focus().cx, c.cy - walker.focus().cy);
-  gen.refocus(walker.resident().map(e => ({ cx: e.cx, cy: e.cy, dist: e.dist })));
-  gen.plan(walker.resident().map(e => ({ cx: e.cx, cy: e.cy, dist: e.dist })));
+  const focusPoint = { x: player.x, y: player.y };
+  gen.refocus(walker.resident().map(e => ({ cx: e.cx, cy: e.cy, dist: e.dist })), focusPoint);
+  gen.plan(walker.resident().map(e => ({ cx: e.cx, cy: e.cy, dist: e.dist })), focusPoint);
+  settledAt = null; idleSince = null;
 }
 
 /* ---------- content + presentation ---------- */
 function trail() { return 'x' + player.x.toFixed(3) + 'y' + player.y.toFixed(3); }
 
-let lastPresentAt = 0;
+let lastPresentAt = 0, pipeline = { gen: 0, rank: 0, build: 0, total: 0 }, rebuilds = 0, skips = 0;
+function contentSignature() {
+  const c = gen.counts(), ws = walker.stats();
+  return [c.epoch, c.cellsBuilt, c.total, c.aggregates, cap, candidateBudget, lastFocusKey, gen.pending(), ws.rebands, ws.settled].join('|');
+}
+let lastSignature = '';
 /**
- * Generation runs every frame (a few milliseconds of cells); the presentation pipeline — candidates, the cap, the three
- * levels — is recomputed at most four times a second, because it walks every generated cell. That is a prototype
- * scheduling decision, not a measurement: frame cost in this page is not hardware evidence either way.
+ * Generation runs every frame (a few milliseconds of cells); ranking and presentation are rebuilt only when something
+ * they depend on changed — content, cap, candidate budget, focus chunk, band rebuilds or a settle. That is dirty-driven,
+ * and the counters say how often it actually ran (`rebuilds` / `skips`). Frame cost in this page is not hardware
+ * evidence either way.
  */
 function stepContent(force) {
+  const t0 = performance.now();
   if (gen.pending()) gen.step(3);
   const now = performance.now();
-  if (!force && lastStep && now - lastPresentAt < 250) return lastStep;
-  lastPresentAt = now;
-  const cells = gen.builtCells().map(c => {
-    const i = c.k % W, j = (c.k / W) | 0;
-    let dx = Math.abs((i + 0.5) - player.x); dx = Math.min(dx, W - dx);
-    const dy = Math.abs((j + 0.5) - player.y);
-    return { k: c.k, plants: c.plants, fungi: c.fungi, dist: Math.hypot(dx, dy) };
-  });
-  const candidates = [];
-  for (const c of cells) {
-    for (let i = 0; i < c.plants.length; i++) candidates.push({ kind: 'plant', k: c.k, index: i, dist: c.dist, item: c.plants[i] });
-    for (let i = 0; i < c.fungi.length; i++) candidates.push({ kind: 'fungi', k: c.k, index: i, dist: c.dist, item: c.fungi[i] });
-  }
-  const capped = BUDGET.applyCap(candidates, cap);
-  lastPresent = PRESENT.build({ cells: cells, retained: capped.retained, previous: levels.levels });
+  pipeline.gen = now - t0;
+  const sig = contentSignature();
+  if (!force && lastStep && sig === lastSignature) { pipeline.idle = performance.now() - t0; skips++; return lastStep; }
+  lastSignature = sig; lastPresentAt = now; rebuilds++;
+  const t1 = performance.now();
+  const cells = gen.cells();
+  const ranked = BUDGET.rankCells(cells, cap);
+  const t2 = performance.now();
+  lastPresent = PRESENT.build({ cells: cells, retained: ranked.retained, membership: ranked.membership, keptByStand: ranked.keptByStand, previous: levels.levels });
   levels = lastPresent;
-  return { candidates: candidates.length, capped: capped, cells: cells };
+  pipeline.rank = t2 - t1;
+  pipeline.build = performance.now() - t2;
+  pipeline.total = performance.now() - t0;
+  return { candidates: ranked.candidates, capped: ranked, cells: cells };
 }
 
 /* ---------- drawing ---------- */
@@ -235,6 +253,13 @@ function draw() {
       ctx.beginPath(); ctx.arc(sx, sy, Math.max(3.5, Math.sqrt(s.count) * 1.1), 0, 6.3); ctx.fill();
       drawOps++;
     }
+    for (const s of levels.residual || []) {
+      /* the part of a near stand the presentation budget excluded: a stand at the same centre, never a hole */
+      const [sx, sy] = screen((s.k % W) + 0.5, ((s.k / W) | 0) + 0.5);
+      ctx.fillStyle = s.kind === 'plant' ? 'rgba(96,150,84,0.42)' : 'rgba(200,170,110,0.42)';
+      ctx.beginPath(); ctx.arc(sx, sy, Math.max(2.6, Math.sqrt(s.count) * 0.9), 0, 6.3); ctx.fill();
+      drawOps++;
+    }
     for (const p of levels.near) {
       const [sx, sy] = screen((p.k % W) + 0.5 + (p.x / S.SIZE) * 0.8, ((p.k / W) | 0) + 0.5 + (p.z / S.SIZE) * 0.8);
       const hue = p.kind === 'plant' ? 105 + ((p.speciesId | 0) % 40) : 40;
@@ -265,10 +290,16 @@ function hud() {
   const counts = gen.counts(), st = gen.stats();
   $('h-cells').textContent = counts.cellsBuilt + ' / ' + gen.pending();
   $('h-cand').textContent = lastStep ? String(lastStep.candidates) : '–';
+  $('h-records').textContent = counts.candidateRecords + ' / ' + (st.candidateBudget === null ? 'no cap' : st.candidateBudget);
+  $('h-agg').textContent = counts.aggregates + ' groups, ' + counts.summaryCells + ' cells aggregate-only';
   $('h-ret').textContent = lastStep ? lastStep.capped.total + ' (' + lastStep.capped.plants + '/' + lastStep.capped.fungi + ')' : '–';
-  $('h-mem').textContent = lastStep ? (lastStep.capped.total * BUDGET.INSTANCE_BYTES / 1048576).toFixed(2) + ' MB (estimate)' : '–';
+  $('h-mem').textContent = counts.candidateRecords * CONTENT.INSTANCE_BYTES / 1048576 * 1000 < 1
+    ? (counts.candidateRecords * CONTENT.INSTANCE_BYTES / 1024).toFixed(0) + ' KB records + ' + (counts.aggregates * CONTENT.AGGREGATE_BYTES / 1024).toFixed(0) + ' KB aggregates (arithmetic)'
+    : (counts.candidateRecords * CONTENT.INSTANCE_BYTES / 1048576).toFixed(2) + ' MB records + ' + (counts.aggregates * CONTENT.AGGREGATE_BYTES / 1048576).toFixed(2) + ' MB aggregates';
   $('h-gen').textContent = st.avgCellMs.toFixed(3) + ' ms/cell, ' + st.generationMs.toFixed(1) + ' ms total';
-  $('h-levels').textContent = levels ? (levels.counters.individuals + ' / ' + levels.counters.stands + ' / ' + levels.counters.impostors) : '–';
+  $('h-levels').textContent = levels ? (levels.counters.individuals + ' / ' + (levels.counters.residualStands || 0) + ' / ' + levels.counters.stands + ' / ' + levels.counters.impostors) : '–';
+  $('h-cover').textContent = levels ? (levels.counters.represented.plant + levels.counters.represented.fungi) + ' of ' + (levels.counters.authoritative.plant + levels.counters.authoritative.fungi) + ' (' + levels.counters.omittedStands + ' omitted, ' + levels.counters.partialStands + ' partial)' : '–';
+  $('h-pipe').textContent = 'gen ' + pipeline.gen.toFixed(1) + ' · rank ' + pipeline.rank.toFixed(1) + ' · build ' + pipeline.build.toFixed(1) + ' · total ' + pipeline.total.toFixed(1) + ' ms · ' + rebuilds + '/' + skips;
   $('h-draw').textContent = String(drawOps);
   $('h-frame').textContent = frameMs.toFixed(1);
   const ws = walker.stats();
@@ -279,6 +310,7 @@ function hud() {
   $('h-bands').textContent = bands[0] + ' / ' + bands[1] + ' / ' + bands[2];
   $('h-cancel').textContent = st.cancelled + ' (' + st.abandonedCells + ' cells)';
   $('h-revisit').textContent = revisit || 'not run';
+  $('h-settle').textContent = settledAt === null ? 'moving' : (ws.tracking + ' tracked, +' + (ws.lastSettleChanges || 0) + ' bands on settle');
 }
 
 /* ---------- loop ---------- */
@@ -296,6 +328,13 @@ function tick(now) {
     player.x = ((player.x % W) + W) % W;
   }
   syncFocus(false);
+  /* Idle settling: after 600 ms without a focus change the lazily kept bands converge to the natural band for the
+   * distance they are now at. This is the page's own use of `walker.settle()`, so the model's idle correction is
+   * exercised by the prototype and not only by a test. */
+  if (settledAt === null && !paused) {
+    if (!idleSince) idleSince = now;
+    else if (now - idleSince > 600) { walker.settle(); settledAt = now; }
+  } else if (settledAt !== null) idleSince = null;
   lastStep = stepContent();
   draw();
   frameMs = performance.now() - t0;
@@ -317,6 +356,20 @@ function budgetButtons() {
     el.onclick = () => { cap = b; $('b-label').textContent = String(b); budgetButtons(); };
     box.appendChild(el);
   }
+  const cbox = $('b-candidates'); cbox.textContent = '';
+  for (const b of CANDIDATES) {
+    const el = document.createElement('button');
+    el.textContent = b === 0 ? 'all' : String(b);
+    el.className = b === candidateBudget ? 'on' : '';
+    el.onclick = () => { setCandidateBudget(b); budgetButtons(); };
+    cbox.appendChild(el);
+  }
+}
+/** Candidate residency is its own bound: changing it degrades/upgrades records, it does not change the presentation cap. */
+function setCandidateBudget(b) {
+  candidateBudget = b;
+  gen.setCandidateBudget(b || Infinity);
+  lastSignature = '';
 }
 $('b-forest').onclick = () => { const p = places().forest; moveTo(p.i, p.j); };
 $('b-sparse').onclick = () => { const p = places().sparse; moveTo(p.i, p.j); };
@@ -360,13 +413,17 @@ window.__spike1 = {
       focus: walker.focus(), player: { x: player.x, y: player.y }, cell: { i: ((Math.floor(player.x) % W) + W) % W, j: Math.floor(player.y) },
       resident: ws.resident, newChunks: ws.newChunks, rebands: ws.rebands, bands: walker.resident().map(e => e.band),
       candidates: lastStep && lastStep.candidates, retained: lastStep && lastStep.capped.total,
-      levels: levels && levels.counters, drawOps: drawOps, cap: cap,
+      candidateRecords: gen.counts().candidateRecords, aggregates: gen.counts().aggregates,
+      candidateBudget: gen.stats().candidateBudget, detailedCells: gen.counts().detailedCells, summaryCells: gen.counts().summaryCells,
+      levels: levels && levels.counters, drawOps: drawOps, cap: cap, pipeline: Object.assign({}, pipeline), rebuilds: rebuilds, skips: skips,
+      settled: settledAt !== null, tracking: ws.tracking, bands: walker.bandCounts(),
       cells: counts.cellsBuilt, pending: gen.pending(), generationMs: gen.stats().generationMs,
       cancelled: gen.stats().cancelled, revisit: revisit, frameMs: frameMs
     };
   },
   walkTo(i, j) { moveTo(i, j); },
   setBudget(b) { cap = b; $('b-label').textContent = String(b); budgetButtons(); },
+  setCandidates(b) { setCandidateBudget(b); budgetButtons(); },
   revisit() { revisit = revisitCheck(); return revisit; },
   step(n) { for (let i = 0; i < n; i++) { if (gen.pending()) gen.step(4); syncFocus(false); } stepContent(true); return this.stats(); },
   run(seconds) { /* deterministic headless walking for the observation procedure */
