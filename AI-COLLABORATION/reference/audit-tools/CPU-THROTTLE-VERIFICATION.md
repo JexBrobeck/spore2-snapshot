@@ -1,0 +1,7 @@
+# PERF-003 target CPU control
+
+The frozen runner already issued a CDP CPU command to its initial page when CPU was set. The experimental fresh page never went through that path. The workflow still overlays only the audit-tools directory onto the pinned frozen implementation. Its updated entry point applies the requested rate before calling either workload. The experiment also applies it to the fresh page before navigation and records both acknowledged rates. Cleanup resets to one and detaches each session. Failed application prevents measurement. These records represent CDP acknowledgement.
+
+Use AUDIT_CPU (integer 1–20) and AUDIT_TARGET (preflight, descent or smoke) with `node tests/serve.js AI-COLLABORATION/reference/audit-tools/cpu-throttle-run.js`. Leave legacy CPU unset for the wrapper so the old runner does not also set it. The smoke expects AUDIT_CPU=4 and confirms the primary and a separate target. Mock verification: `node AI-COLLABORATION/reference/audit-tools/cpu-throttle-selftest.js`.
+
+Dispatch baseline `1c9c397ff56df1a1101e2ec0474600b7c00427cf`. Landing baseline `ea3b01c0c362b9d630145063a09b19398b77287e`. Apply the matching workflow on the landing ref for registration; run only from the independently approved dispatch revision that contains the full tooling. The landing ref by itself lacks descent attribution tooling. Production freeze, workflow permissions and acceptance thresholds are unchanged. No workflow was dispatched.

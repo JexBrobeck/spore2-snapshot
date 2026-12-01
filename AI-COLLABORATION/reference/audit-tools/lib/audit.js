@@ -222,7 +222,7 @@ function environment(extra) {
     cpus: (os.cpus() || []).length,
     loadavg: os.loadavg(),
     viewport: [Number(process.env.W) || 400, Number(process.env.H) || 850],
-    cpuThrottle: Number(process.env.CPU) || 1,
+    cpuThrottle: Number(process.env.AUDIT_CPU ?? process.env.CPU) || 1,
     rafCap: process.env.RAF ? Number(process.env.RAF) : null,
     query: process.env.Q === undefined ? '?nostart' : process.env.Q,
     chromeArgs: process.env.CHROME_ARGS || null,

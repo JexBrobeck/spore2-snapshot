@@ -178,25 +178,28 @@ jobs:
         run: |
           set -euo pipefail
           node AI-COLLABORATION/reference/audit-tools/self-test.js | tee "$GITHUB_WORKSPACE/selftest.txt"
+          node AI-COLLABORATION/reference/audit-tools/cpu-throttle-selftest.js | tee -a "$GITHUB_WORKSPACE/selftest.txt"
           echo "self-test: see selftest.txt; a failure here stops the job before a browser starts"
 
       # A1: the CPU the dispatch asked for, and the same value the experiment below runs at.
       - name: Preflight — can this runner measure at all
         working-directory: frozen
         env:
-          CPU: ${{ steps.config.outputs.cpu }}
+          AUDIT_CPU: ${{ steps.config.outputs.cpu }}
+          AUDIT_TARGET: preflight
         run: |
           set -euo pipefail
-          node tests/serve.js AI-COLLABORATION/reference/audit-tools/preflight.js | tee "$GITHUB_WORKSPACE/preflight.log"
+          node tests/serve.js AI-COLLABORATION/reference/audit-tools/cpu-throttle-run.js | tee "$GITHUB_WORKSPACE/preflight.log"
 
       - name: Descent attribution experiment
         working-directory: frozen
         env:
-          CPU: ${{ steps.config.outputs.cpu }}
+          AUDIT_CPU: ${{ steps.config.outputs.cpu }}
+          AUDIT_TARGET: descent
           AUDIT_DESCENTS: ${{ steps.config.outputs.descents }}
         run: |
           set -euo pipefail
-          node tests/serve.js AI-COLLABORATION/reference/audit-tools/descent-attribution.js | tee "$GITHUB_WORKSPACE/attribution.log"
+          node tests/serve.js AI-COLLABORATION/reference/audit-tools/cpu-throttle-run.js | tee "$GITHUB_WORKSPACE/attribution.log"
 
       - name: Upload raw evidence
         if: always()

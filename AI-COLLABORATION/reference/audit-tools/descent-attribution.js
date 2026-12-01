@@ -756,11 +756,13 @@ function equivalence(before, after) {
 }
 
 module.exports = async (page, log) => {
+  const { applyCpuThrottle, cpuThrottleStatus, requestedRate } = require('./lib/cpu-throttle');
   const startedAt = new Date().toISOString();
   const rec = A.makeRecorder();
   const watch = A.watchPage(page, rec);
   const measurements = {
     fixture: FIXTURE,
+    cpu: { session: cpuThrottleStatus(page), fresh: null },
     plan: {
       windowMs: WINDOW_MS, delayMs: DELAY_MS, descents: DESCENTS, freshPage: FRESH_PAGE,
       profile: WANT_PROFILE, trace: WANT_TRACE, traceCategories: TRACE_CATEGORIES,
@@ -838,6 +840,9 @@ module.exports = async (page, log) => {
   const guard = (id, ok, detail) => { rec.guard(id, !!ok, detail); return !!ok; };
 
   try {
+    const expectedCpu = requestedRate(process.env.AUDIT_CPU ?? process.env.CPU);
+    if (expectedCpu !== null && !guard('session-cpu-applied', measurements.cpu.session.applied === expectedCpu,
+      'session target must acknowledge requested CPU rate ' + expectedCpu)) throw Error('Session CPU rate not applied');
     const st = await page.evaluate(P.probeState);
     env = A.environment({ page: { viewport: st.viewport, dpr: st.dpr, ua: st.ua, cores: st.cores, deviceMemory: st.mem } });
     measurements.page = { view: st.view, webgl: st.webgl, viewport: st.viewport, dpr: st.dpr, cores: st.cores, deviceMemory: st.mem, ua: st.ua, hasVis3d: st.hasVis3d, vis3dActive: st.vis3dActive };
@@ -998,7 +1003,7 @@ module.exports = async (page, log) => {
 
     /* --- one descent on a fresh page, so a session effect can be told from a per-descent cost --- */
     if (FRESH_PAGE) {
-      let p2 = null;
+      let p2 = null, releaseFreshCpu;
       const pageErrors = [];
       /* A second page that is still rendering and simulating competes with the one being measured, so the fresh-page
        * descent must not be taken while the session page is alive and busy: its instrumentation is removed, its 3D layer
@@ -1023,6 +1028,8 @@ module.exports = async (page, log) => {
         'the session page must be paused, out of 3D and uninstalled before the fresh page is measured — ' + JSON.stringify(stoppedFirst));
       try {
         p2 = await page.context().newPage();
+        releaseFreshCpu = await applyCpuThrottle(p2, process.env.AUDIT_CPU ?? process.env.CPU);
+        measurements.cpu.fresh = cpuThrottleStatus(p2);
         p2.on('pageerror', e => pageErrors.push(String(e)));
         p2.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load/.test(m.text())) pageErrors.push('console: ' + m.text()); });
         await p2.goto(page.url(), { waitUntil: 'domcontentloaded' });
@@ -1106,6 +1113,10 @@ module.exports = async (page, log) => {
         measurements.fresh = { ok: false, error: String((e && e.message) || e) };
         rec.guard('fresh-page', false, 'the fresh-page descent could not be measured — ' + String((e && e.message) || e));
       } finally {
+        if (releaseFreshCpu) {
+          try { await releaseFreshCpu(); }
+          catch (e) { rec.guard('fresh-cpu-reset', false, 'fresh CPU configuration did not reset: ' + e.message); }
+        }
         if (p2) await p2.close().catch(() => { });
       }
     }
