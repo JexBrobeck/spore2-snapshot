@@ -128,7 +128,7 @@ New: `tests/t_m5r2.js` — **27 checks**, registered in both model lists in `tes
 
 Existing suites were re-run after every edit and stayed green: `t_m5_geography` 18, `t_m5_exploration` 17, `t_m3r2_biology` 52, `t_vis3d_surface` 54, `t_vis3d` 36, `t_rendered_frame` 43, `t_m4_immersion` 14, `t_m3_visuals` 29.
 
-The regression tier (`node tests/run.js --full --skip knockouts`) was run on the finished tree; its result is recorded in the acceptance register rather than duplicated here.
+The regression tier (`node tests/run.js --full --skip knockouts`) on the finished tree: **49 of 49 executed suites green, 946 checks, 0 failures.** `knockouts` is excluded by name (about two hours; this package touches no simulation file). The tier took two invocations because the cloud runner restarted mid-run: the first logged 28 suites and 388 checks before it was cut at `t_pace_wars`, the second ran the remaining 21 suites and 558 checks on the same tree. Every suite in the tier ran once; neither log contains a failure.
 
 ---
 
