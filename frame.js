@@ -88,7 +88,9 @@
     const finder = document.querySelector('.finder'); if (finder) finder.hidden = a !== 'surface'; // finding a town is a surface job
     const tabs = $('tabs'); if (tabs) tabs.dataset.activity = a;
   };
-  top.appendChild(actChip);
+  /* VISUAL-005 M4: the activity chip belongs inside the status card. As a direct child of the top grid it claimed an
+     implicit row of its own, which made the top stack taller than the clock and pushed the breadcrumb down the world. */
+  left.appendChild(actChip);
   window.__setActivity(__sys().view);
   const icons = el('div', 'fr-icons'); icons.setAttribute('role', 'tablist'); icons.setAttribute('aria-label', 'Panels'); top.appendChild(icons);
   const crumbs = $('crumbs'); stage.appendChild(crumbs); crumbs.classList.add('fr-crumbs');

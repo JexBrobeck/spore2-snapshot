@@ -1,0 +1,30 @@
+{
+  "visual": "VISUAL-005 M4 planetary immersion",
+  "branch": "visual-005-m4-planetary-immersion",
+  "parent": "f20f36f (VISUAL-004 M3 R2)",
+  "captured": "2026-12-01",
+  "browser": "cloud browser, Chromium, WebGL, deviceScaleFactor 2",
+  "world": "settled.s2w.txt fixture, planet Ixlo, year 45",
+  "scenes": [
+    { "scene": "globe", "size": "1400x900", "calls": 6, "triangles": 34160, "within": true, "capture": "m4-globe-1400.png" },
+    { "scene": "system", "size": "1400x900", "calls": 29, "triangles": 18616, "within": true, "capture": "m4-system-1400.png" },
+    { "scene": "surface", "size": "1400x900", "calls": 18, "triangles": 54188, "within": true, "capture": "m4-surface-1400.png", "plants": 196, "fungi": 42, "animals": 14 },
+    { "scene": "globe", "size": "400x860", "calls": 6, "triangles": 34160, "within": true, "capture": "m4-globe-400.png" },
+    { "scene": "system", "size": "400x860", "calls": 29, "triangles": 18616, "within": true, "capture": "m4-system-400.png" },
+    { "scene": "surface", "size": "400x860", "calls": 18, "triangles": 49280, "within": true, "capture": "m4-surface-400.png", "plants": 191, "fungi": 40, "animals": 13 },
+    { "scene": "globe", "size": "320x700", "calls": 6, "triangles": 34160, "within": true, "capture": "m4-globe-320.png" },
+    { "scene": "system", "size": "320x700", "calls": 29, "triangles": 18616, "within": true, "capture": "m4-system-320.png" },
+    { "scene": "surface", "size": "320x700", "calls": 17, "triangles": 49260, "within": true, "capture": "m4-surface-320.png", "plants": 191, "fungi": 40, "animals": 13 }
+  ],
+  "budget": { "tier": "high", "ceiling": { "calls": 48, "tris": 135000 }, "within": true, "enforced": false, "source": "window.__vis3d.info().budget as measured by the renderer" },
+  "interface": {
+    "horizontalOverflow": 0,
+    "activityChip": "one instance, inside the status card (was an implicit grid row of the top stack)",
+    "bannerClearance320": { "banner": [8, 256], "cameraColumn": [272, 312], "gap": 16 }
+  },
+  "unexecuted": [
+    "page-level test suites (tests/run.js page lane) - this host cannot launch Chromium; node model suite run separately",
+    "physical device verification",
+    "any measurement on a discrete GPU: this is software rendering on a cloud VM"
+  ]
+}

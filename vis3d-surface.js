@@ -40,6 +40,9 @@ export function createSurface(opts) {
   let yaw = 0.62, pitch = 0.34, dist = 15.5, camDist = 15.5;
   const target = new THREE.Vector3();
   let terrain = null, water = null, plantMeshes = [], fungusMeshes = [], plantCache = new Map();
+  /* M4: the plants shade the ground under them. The factor is computed from the same placements the instances use and
+   * baked into the terrain's vertex colours, so a canopy scene has depth without a shadow map and without a draw call. */
+  let shadePts = [];
   let animals = null; // { meshes: {type: InstancedMesh}, geos }
   const states = new Map();
   const specs = new Map();
@@ -96,6 +99,14 @@ export function createSurface(opts) {
       /* VISUAL-004 M3: wet ground reads darker and greener than dry ground of the same biome, so a coastline and a desert
        * of the same base colour no longer meet in the same shade. */
       if (y > 0.05 && wetMix > 0) base = S.mix(base, wetGround, wetMix);
+      if (shadePts.length && y > -0.02) {
+        let d = 0;
+        for (let s = 0; s < shadePts.length; s++) {
+          const q = shadePts[s], dx = x - q.x, dz = z - q.z, f = 1 - (dx * dx + dz * dz) / 2.4;
+          if (f > 0) d += f;
+        }
+        if (d > 0) base = S.mix(base, [24, 32, 22], Math.min(0.3, d * 0.17)); // a canopy's own shade, baked into the ground
+      }
       c.setRGB(base[0] / 255, base[1] / 255, base[2] / 255);
       col.setXYZ(i, c.r, c.g, c.b);
     }
@@ -163,7 +174,11 @@ export function createSurface(opts) {
       mesh.instanceColor.needsUpdate = true;
       content.add(mesh); fungusMeshes.push({ mesh, list });
     }
+    /* Remember where the plants stand so the terrain can be shaded under them (bounded: the nearest few hundred). */
+    shadePts = [];
+    for (const { list } of plantMeshes) for (const q of list) if (shadePts.length < 420) shadePts.push({ x: q.x, z: q.z });
     updatePlants(0);
+    updateTerrain(false); // re-tint the ground now that the stands are known
   }
 
   function makeAnimals(want) {
@@ -418,8 +433,11 @@ export function createSurface(opts) {
   function updateSky() {
     const day = (time / 72) % 1, up = Math.sin((day - 0.25) * Math.PI * 2);
     const lit = S.clamp(0.22 + up * 1.2, 0.1, 1.4), night = S.clamp(1 - lit * 1.15, 0, 0.82);
-    const hi = S.mix(biome.skyLow, biome.skyTop, S.clamp(up, 0, 1)), lo = S.mix(biome.skyLow, [12, 16, 30], night * 0.7);
+    const hi0 = S.mix(biome.skyLow, biome.skyTop, S.clamp(up, 0, 1)), lo = S.mix(biome.skyLow, [12, 16, 30], night * 0.7);
+    /* M4: a sunrise/sunset tint at the horizon of the sky itself, and a warmer star at the same moment. */
+    const warm = S.clamp(1 - Math.abs(up) * 2.4, 0, 1), hi = S.mix(hi0, [238, 156, 96], warm * 0.38);
     scene.background.setRGB(hi[0] / 255, hi[1] / 255, hi[2] / 255);
+    sun.color.setRGB(1, 0.95 - 0.1 * warm, 0.85 - 0.3 * warm);
     if (scene.fog) scene.fog.color.setRGB(lo[0] / 255, lo[1] / 255, lo[2] / 255);
     sun.intensity = 0.3 + 2.2 * lit;
     hemi.intensity = 0.28 + 0.6 * lit;

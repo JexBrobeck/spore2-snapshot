@@ -48,6 +48,21 @@ function glowSprite(size, opacity) {
   return sp;
 }
 
+/** VISUAL-005 M4: a body's own halo, so a planet reads as a world with air beside a star that is a point of light. */
+function haloSprite(colour, size, opacity) {
+  const s = 64, cv = document.createElement('canvas');
+  cv.width = cv.height = s;
+  const g = cv.getContext('2d'), grd = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2), c = colour || [150, 160, 200];
+  const rgb = `${c[0] | 0},${c[1] | 0},${c[2] | 0}`;
+  grd.addColorStop(0, `rgba(${rgb},0.6)`); grd.addColorStop(0.4, `rgba(${rgb},0.16)`); grd.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = grd; g.fillRect(0, 0, s, s);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: opacity === undefined ? 0.5 : opacity }));
+  sp.scale.setScalar(size);
+  return sp;
+}
+
 /** A planet's surface detail in greys, so the body's recorded colour still tints it: latitude bands, a few broad
  * patches and a polar cap, all from the body's seed. Small (128 x 64) on purpose: it reads at system distance. */
 function bodySurface(seed) {
@@ -144,6 +159,25 @@ function cloudTexture(P) {
   return tex;
 }
 
+/**
+ * VISUAL-005 M4: a roughness map built from the elevation grid. Black means smooth, so only the recorded sea catches the
+ * star's glint; land stays matte. It is a texture, not a draw call, and it is rebuilt with the planet's surface texture.
+ */
+function oceanRoughnessTexture(P) {
+  const w = Math.max(1, P.W), h = Math.max(1, P.H);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+  for (let k = 0; k < w * h; k++) {
+    const v = P.elev[k] > 0 ? 255 : 38; // roughnessMap multiplies the material's roughness
+    d[k * 4] = d[k * 4 + 1] = d[k * 4 + 2] = v; d[k * 4 + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.NoColorSpace;
+  return tex;
+}
+
 export function create(canvas, opts) {
   const o = opts || {};
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: o.tier !== 'low', alpha: false, powerPreference: 'high-performance' });
@@ -172,23 +206,32 @@ export function create(canvas, opts) {
   globeScene.add(fill);
 
   const sphereGeo = new THREE.SphereGeometry(1, o.tier === 'low' ? 64 : 128, o.tier === 'low' ? 32 : 64);
-  const surfaceMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0 });
+  /* M4: the roughness map lets the recorded sea glint while land stays matte; both come from the elevation grid. */
+  const surfaceMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, roughnessMap: null });
   const planetMesh = new THREE.Mesh(sphereGeo, surfaceMat);
   spinGroup.add(planetMesh);
 
-  const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false, alphaMap: null });
-  const cloudMesh = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 48), cloudMat);
-  spinGroup.add(cloudMesh);
+  /* VISUAL-005 M4: two cloud decks instead of one shell, and a lit material instead of an unlit one. An unlit cloud
+   * glowed on the night side; these receive the sun, so the terminator runs through the weather as it should. The decks
+   * drift at their own rates, which gives the cloud field depth without a second texture. */
+  const cloudMats = [], cloudMeshes = [];
+  for (const deck of [{ alt: 1.014, w: 96, h: 48 }, { alt: 1.021, w: 72, h: 36 }]) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, depthWrite: false, alphaMap: null, roughness: 1, metalness: 0 });
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(deck.alt, deck.w, deck.h), mat);
+    cloudMats.push(mat); cloudMeshes.push(mesh); spinGroup.add(mesh);
+  }
 
   /* One atmosphere shell (R3 / R2 §6): a bright limb where the star grazes the horizon. The colour is the recorded
    * atmosphere's (presentation.js atmosphere()), and the glow follows the star, so the night limb is dim rather than evenly
    * blue — the terminator stays readable where the player inspects geography. It is drawn on its front faces only: a wider
    * back-face shell put its ring outside the limb and read as a dark gap around the planet rather than as air. */
   const atmoMat = new THREE.ShaderMaterial({
-    uniforms: { uColor: { value: new THREE.Color(0x4f8bff) }, uNight: { value: new THREE.Color(0x18304f) }, uSun: { value: new THREE.Vector3(1, 0, 0) }, uGlow: { value: 0.85 } },
+    uniforms: { uColor: { value: new THREE.Color(0x4f8bff) }, uNight: { value: new THREE.Color(0x18304f) }, uSun: { value: new THREE.Vector3(1, 0, 0) }, uSunrise: { value: new THREE.Color(0xd08040) }, uGlow: { value: 0.85 }, uSunriseStrength: { value: 0.5 } },
     vertexShader: 'varying vec3 vN; varying vec3 vW; varying vec3 vP; void main(){ vN = normalize(normalMatrix * normal); vW = normalize(mat3(modelMatrix) * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vP = mv.xyz; gl_Position = projectionMatrix * mv; }',
-    /* Front faces, so the shell only ever draws the ring at the limb and never an annulus behind the planet. */
-    fragmentShader: 'uniform vec3 uColor; uniform vec3 uNight; uniform vec3 uSun; uniform float uGlow; varying vec3 vN; varying vec3 vW; varying vec3 vP; void main(){ float rim = pow(1.0 - abs(dot(normalize(vN), normalize(-vP))), 2.3); float lit = clamp(dot(normalize(vW), normalize(uSun)) * 0.5 + 0.5, 0.0, 1.0); float day = smoothstep(0.18, 0.72, lit); vec3 c = mix(uNight, uColor, day); gl_FragColor = vec4(c, rim * uGlow * (0.18 + 0.82 * day)); }',
+    /* Front faces, so the shell only ever draws the ring at the limb and never an annulus behind the planet.
+     * M4 adds a sunrise band: a warm term where the star grazes the horizon, strongest through thick, warm air. It is an
+     * approximation of forward scattering, not a radiative transfer model, and it is driven by the recorded atmosphere. */
+    fragmentShader: 'uniform vec3 uColor; uniform vec3 uNight; uniform vec3 uSun; uniform vec3 uSunrise; uniform float uGlow; uniform float uSunriseStrength; varying vec3 vN; varying vec3 vW; varying vec3 vP; void main(){ float rim = pow(1.0 - abs(dot(normalize(vN), normalize(-vP))), 2.3); float sunDot = dot(normalize(vW), normalize(uSun)); float lit = clamp(sunDot * 0.5 + 0.5, 0.0, 1.0); float day = smoothstep(0.18, 0.72, lit); float band = exp(-pow(sunDot / 0.26, 2.0)); vec3 c = mix(uNight, uColor, day) + uSunrise * band * uSunriseStrength; float a = rim * uGlow * (0.18 + 0.82 * day) + rim * band * 0.16 * uSunriseStrength; gl_FragColor = vec4(c, a); }',
     blending: THREE.AdditiveBlending,
     side: THREE.FrontSide,
     transparent: true,
@@ -293,8 +336,16 @@ export function create(canvas, opts) {
       const r = 0.11 + 0.36 * layouts[n].f; // the same fraction sysPos uses, scaled into scene units below
       const orbitR = 2.8 + (r - 0.11) / 0.36 * (maxR - 2.8); // outside the star's glow, so the inner world reads
       layouts[n].sceneR = orbitR;
+      /* VISUAL-005 M4: each body orbits in its own slightly tilted plane, and its path is drawn in that plane. A flat
+       * system read as a diagram; this gives depth. The angle is a disclosed presentation value (presentation.js
+       * orbitInclination), never a claim that the simulation models inclination. */
+      const inc = PRES ? PRES.orbitInclination(b, n) : 0;
+      layouts[n].inc = inc;
       const ringPts = [];
-      for (let q = 0; q <= 180; q++) { const a = q / 180 * TAU; ringPts.push(new THREE.Vector3(orbitR * Math.cos(a), 0, orbitR * Math.sin(a))); }
+      for (let q = 0; q <= 180; q++) {
+        const a = q / 180 * TAU, x = orbitR * Math.cos(a), z = orbitR * Math.sin(a);
+        ringPts.push(new THREE.Vector3(x, -z * Math.sin(inc), z * Math.cos(inc)));
+      }
       const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), new THREE.LineBasicMaterial({ color: 0x9fb2d6, transparent: true, opacity: n === snap.sel ? 0.75 : 0.3 }));
       sysGroup.add(ring);
       const rad = 0.22 + 0.3 * Math.min(2, b.size);
@@ -306,6 +357,9 @@ export function create(canvas, opts) {
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(rad, 48, 28), mat);
       mesh.userData.body = n;
       sysGroup.add(mesh); bodyMeshes.push(mesh);
+      /* A soft halo around every world, so a planet is a disc with air beside a star that is a point. */
+      const halo = haloSprite(col, rad * 4.8, n === snap.sel ? 0.62 : 0.36);
+      mesh.add(halo);
       const moonList = [];
       (b.moons || []).forEach((m, q) => {
         const mm = new THREE.Mesh(new THREE.SphereGeometry(0.05 + 0.03 * moonMass(m), 12, 8), new THREE.MeshStandardMaterial({ color: 0xc9ced6, roughness: 1 }));
@@ -337,7 +391,7 @@ export function create(canvas, opts) {
     cam.lookAt(tx, ty, tz);
   }
 
-  let lastYear = -1, lastTier = '', lastTexKey = '', spin = 0, surfaceTex = null, cloudTex = null, snapshot = null, focused = null;
+  let lastYear = -1, lastTier = '', lastTexKey = '', spin = 0, surfaceTex = null, cloudTex = null, oceanTex = null, snapshot = null, focused = null;
   let travel = null; // a camera move toward a selected body, interruptible by the player
   let globeZoomed = false; // the player has zoomed the globe: automatic fitting must stop overriding it
   let systemZoomed = false; // the same for the system view
@@ -351,8 +405,11 @@ export function create(canvas, opts) {
     surfaceMat.needsUpdate = true;
     if (cloudTex) cloudTex.dispose();
     cloudTex = cloudTexture(P);
-    cloudMat.alphaMap = cloudTex;
-    cloudMat.needsUpdate = true;
+    for (const m of cloudMats) { m.alphaMap = cloudTex; m.needsUpdate = true; }
+    if (oceanTex) oceanTex.dispose();
+    oceanTex = oceanRoughnessTexture(P);
+    surfaceMat.roughnessMap = oceanTex;
+    surfaceMat.needsUpdate = true;
     lastYear = P.year;
     lastTexKey = key;
   }
@@ -425,18 +482,24 @@ export function create(canvas, opts) {
       }
       /* The cloud shell is a child of the spin group, so it already carries the surface's turn: only the drift it has
        * relative to the ground is set here (it used to be turned twice). */
-      cloudMesh.rotation.y = secs * (TAU / 320);
+      /* VISUAL-005 M4: each deck drifts at its own rate, relative to the ground, so the cloud field has depth. */
+      const look = PRES ? PRES.planetLook(P.p, P.stats) : null;
+      cloudMeshes.forEach((m, i) => {
+        const deck = look && look.clouds[i];
+        m.rotation.y = secs * (deck ? deck.speed : (i ? TAU / 520 : TAU / 320));
+      });
       if (snap.sun) {
         sun.position.set(snap.sun.x * 8, snap.sun.y * 8, snap.sun.z * 8);
         atmoMat.uniforms.uSun.value.set(snap.sun.x, snap.sun.y, snap.sun.z);
       }
       /* The sky is the recorded atmosphere's, not a constant: thicker air glows wider, a warm sea world hazes paler. */
-      const air = PRES ? PRES.atmosphere(P.p, P.stats) : null;
-      if (air) {
-        atmoMat.uniforms.uColor.value.setRGB(air.rim[0] / 255, air.rim[1] / 255, air.rim[2] / 255);
-        atmoMat.uniforms.uNight.value.setRGB(air.night[0] / 255, air.night[1] / 255, air.night[2] / 255);
-        atmoMat.uniforms.uGlow.value = air.glow;
-        cloudMat.opacity = 0.14 + 0.22 * air.cloud;
+      if (look) {
+        atmoMat.uniforms.uColor.value.setRGB(look.rim[0] / 255, look.rim[1] / 255, look.rim[2] / 255);
+        atmoMat.uniforms.uNight.value.setRGB(look.night[0] / 255, look.night[1] / 255, look.night[2] / 255);
+        atmoMat.uniforms.uGlow.value = look.glow;
+        atmoMat.uniforms.uSunrise.value.setRGB(look.sunrise[0] / 255, look.sunrise[1] / 255, look.sunrise[2] / 255);
+        atmoMat.uniforms.uSunriseStrength.value = look.sunriseStrength;
+        cloudMats.forEach((m, i) => { m.opacity = look.clouds[i] ? look.clouds[i].opacity : 0.24; });
       }
 
       if (mode === 'surface') {
@@ -476,15 +539,17 @@ export function create(canvas, opts) {
         }
         const t = PRES ? PRES.systemDisplayT(snap.system.t) : snap.system.t; // orbits turn while the clock is paused
         bodies.forEach((b, n) => {
-          const p = orbitPoint(b, t, layouts[n]), R = layouts[n].sceneR;
+          const p = orbitPoint(b, t, layouts[n]), R = layouts[n].sceneR, inc = layouts[n].inc || 0;
           const mesh = bodyMeshes[n];
-          mesh.position.set(p.x / layouts[n].rx * R, 0, p.z / layouts[n].rx * R);
+          /* The body sits in the same tilted plane its orbit line was drawn in. */
+          const bx = p.x / layouts[n].rx * R, bz = p.z / layouts[n].rx * R;
+          mesh.position.set(bx, -bz * Math.sin(inc), bz * Math.cos(inc));
           const rot = PRES ? PRES.bodyRotation(b, secs, p.a) : { angle: secs * (TAU / 60) };
           orient(mesh, rot.angle, tiltRad(b), PRES ? PRES.lockedOf(b) : false);
           const col = snap.bodyColours[n];
           if (col) mesh.material.color.setRGB(col[0] / 255, col[1] / 255, col[2] / 255, THREE.SRGBColorSpace);
           if (n === snap.sel) {
-            selRing.visible = true; selRing.position.copy(mesh.position); selRing.scale.setScalar(mesh.userData.rad * 1.9);
+            selRing.visible = true; selRing.position.copy(mesh.position); selRing.scale.setScalar(mesh.userData.rad * (1.85 + 0.12 * Math.sin(secs * 2.6)));
             setLabel(b.name || 'planet');
             label.sp.visible = true;
             label.sp.position.set(mesh.position.x, mesh.position.y + mesh.userData.rad * 1.6 + 0.16, mesh.position.z);
@@ -646,8 +711,11 @@ export function create(canvas, opts) {
       if (surface) { surface.dispose(); surface = null; }
       if (surfaceTex) surfaceTex.dispose();
       if (cloudTex) cloudTex.dispose();
+      if (oceanTex) oceanTex.dispose();
+      for (const m of cloudMats) m.dispose();
       disposeGroup(sysGroup);
-      sphereGeo.dispose(); surfaceMat.dispose(); cloudMat.dispose(); atmoMat.dispose();
+      sphereGeo.dispose(); surfaceMat.dispose(); atmoMat.dispose();
+      for (const m of cloudMeshes) m.geometry.dispose();
       renderer.dispose();
     }
   };

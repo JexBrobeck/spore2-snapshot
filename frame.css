@@ -30,6 +30,12 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 .fr-crumbs b { color: #fff !important; }
 .fr-crumbs:empty { display: none; }
 .fr-banners { position: absolute; z-index: 7; top: calc(var(--safeT) + var(--pad) + 194px + var(--st, 0px)); left: 50%; transform: translateX(-50%); width: min(92vw, 560px); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+/* VISUAL-005 M4: on a phone the camera column owns the right edge. A centred banner used to run underneath the 3D toggle
+   and the zoom buttons, clipping its own text; it now stops short of them and reads from the left. */
+@media (max-width: 899px) {
+  .fr-banners { left: calc(var(--safeL) + var(--pad)); right: calc(var(--safeR) + var(--pad) + 56px); width: auto; transform: none; align-items: stretch; }
+  .fr-banner { text-align: left; }
+}
 .fr-banner { background: #e8a33c; color: #1d1305; font: 600 12.5px/1.3 var(--display); padding: 6px 14px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.35); text-align: center; opacity: 0; transform: translateY(-10px); transition: opacity .25s, transform .25s; max-width: 100%; }
 .fr-banner.in { opacity: 1; transform: none; }
 .fr-banner.war, .fr-banner.loss { background: #d9604c; color: #fff; } .fr-banner.life { background: #7fc46a; color: #0e2108; } .fr-banner.cool { background: #8cc3ea; color: #08202f; } .fr-banner.folk { background: #e7d3a4; }
@@ -109,6 +115,9 @@ body[data-activity="system"] #legend #sysinfo { overflow: auto; min-height: 0; }
 #legend .sys > #sysinfo { flex: 1 1 auto; min-height: 0; }
 /* VISUAL-003: the activity chip — what the player is doing, so the interface that follows makes sense. */
 .fr-activity { align-self: center; font: 600 11.5px var(--body); letter-spacing: .02em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+/* VISUAL-005 M4: inside the status card it is a caption, not another floating panel; it no longer claims a row of the
+   top grid, so the top stack is shorter and the breadcrumb sits higher over the world. */
+.fr-status .fr-activity { align-self: flex-start; border: 0; padding: 0; margin-top: 1px; font: 500 9.5px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 @media (min-width: 900px) {
   .fr-sheet { left: auto; top: calc(var(--safeT) + var(--pad) + 66px); right: var(--pad); bottom: var(--pad); width: 400px; height: auto; border-radius: 14px; }
   .sheet-open .fr-right { right: calc(var(--pad) + 412px); }
@@ -368,7 +377,7 @@ body[data-activity="system"] #legend #sysinfo { overflow: auto; min-height: 0; }
 .fr-observe .ob-head { display: flex; align-items: baseline; gap: 6px; }
 .fr-observe .ob-head b { font: 600 13px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fr-observe .ob-kingdom { font: 500 9.5px var(--body); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); flex: none; }
-.fr-observe .ob-close { margin-left: auto; width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 8px; font-size: 15px; line-height: 1; flex: none; }
+.fr-observe .ob-close { margin-left: auto; width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 8px; font-size: 15px; line-height: 1; flex: none; }
 .fr-observe .ob-line { color: var(--muted); margin-top: 2px; }
 .fr-observe .ob-traits { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
 .fr-observe .ob-traits span { background: var(--chip); border-radius: 99px; padding: 1px 7px; font-size: 10.5px; }

@@ -199,6 +199,51 @@
     };
   }
 
+  /* ---------- VISUAL-005 M4: one planet's presentation, derived from its record ---------------- */
+  /**
+   * Everything the globe draws about one world, in one place: the atmosphere's colours, a sunrise band at the
+   * terminator, two cloud decks with their own drift, and the sea's colour and glint. Each term is computed from the
+   * recorded pressure, temperature, ocean and ice cover, so two worlds of the same age still look like themselves.
+   * Presentation only: nothing here is a physical model, and nothing is written back to the record.
+   */
+  function planetLook(p, stats) {
+    const air = atmosphere(p, stats);
+    const t = stats && Number.isFinite(stats.meanT) ? stats.meanT : 10;
+    const ocean = stats ? clamp01(stats.ocean) : 0.5;
+    const ice = stats ? clamp01(stats.ice) : 0;
+    const pr = Math.max(0.01, Math.min(10, (p && p.pressure) || 1));
+    const thick = clamp01(Math.log10(pr * 10) / 2);
+    const warm = clamp01((t + 40) / 100);
+    /* Cloud legibility from the recorded cover where it is known, from the atmosphere's own hint otherwise. */
+    const cover = stats && Number.isFinite(stats.cloud) ? clamp01(stats.cloud) : air.cloud;
+    return {
+      rim: air.rim, night: air.night, haze: air.haze, glow: air.glow, ice: air.ice,
+      /* A warm band where the star grazes the horizon, strongest through thick, warm air. */
+      sunrise: [Math.round(206 + 48 * warm), Math.round(118 + 100 * warm), Math.round(64 + 46 * (1 - thick))],
+      sunriseStrength: 0.3 + 0.55 * thick,
+      /* Two decks: high, thin and fast; low, thick and slow. Speeds are display rates (radians a second). */
+      clouds: [
+        { altitude: 1.014, speed: 0.009 + 0.006 * ocean, opacity: 0.08 + 0.38 * cover },
+        { altitude: 1.021, speed: 0.017 + 0.009 * ocean, opacity: 0.04 + 0.22 * cover }
+      ],
+      /* Ocean colour follows the recorded mean temperature; the glint is a sea world's, not a desert's. */
+      sea: [Math.round(26 + 28 * warm + 22 * ocean), Math.round(72 + 62 * warm + 30 * ocean), Math.round(116 + 52 * warm + 34 * ocean)],
+      oceanGlint: 0.2 + 0.65 * ocean,
+      iceCap: ice
+    };
+  }
+
+  /**
+   * A system body's orbital plane tilt, in radians. A perfectly flat system read as a diagram; a small, deterministic
+   * inclination per body gives depth. This is a *presentation* angle, not the recorded orbit: nothing here claims the
+   * simulation models inclination.
+   */
+  function orbitInclination(b, index) {
+    if (b && Number.isFinite(b.inc)) return Math.max(-0.12, Math.min(0.12, b.inc));
+    const i = Number.isFinite(index) ? index | 0 : 0;
+    return ((i * 37) % 9 - 4) * 0.011;
+  }
+
   /* ---------- one rendering-budget configuration (R3 §4.4, D-J) ---------- */
   const POOL = Object.freeze({
     ceilings: Object.freeze({ high: Object.freeze({ tris: 135000, calls: 48 }), low: Object.freeze({ tris: 88000, calls: 40 }) }),
@@ -231,7 +276,7 @@
     POOL, advance, reset, setOrbitSeconds, seconds: () => state.seconds, orbitSeconds: () => state.orbitSeconds, frames: () => state.frames,
     spinRate, orbitAngle, bodyRotation, substellarLongitude, starAzimuth, dayOf, lockedOf, hasPlanet,
     tiltOf, rotationMatrix, surfaceDirection, localFromWorld, sunFromAngle, sunForBody, textureKey, coveragePixel,
-    systemDisplayT, orbitAcceleration, activityFor, atmosphere, budgetFor, within, disclosure
+    systemDisplayT, orbitAcceleration, activityFor, atmosphere, planetLook, orbitInclination, budgetFor, within, disclosure
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Presentation = api;
