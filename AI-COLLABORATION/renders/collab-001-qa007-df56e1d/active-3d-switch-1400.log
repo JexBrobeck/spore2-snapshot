@@ -1,0 +1,11 @@
+FAIL 3D globe and world identity for switch 0
+QA_SWITCH {"i":0,"target":3,"reached":false,"x":880,"y":552,"after":{"index":2,"seed":12,"step":50,"view":"system","active":true,"info":{"calls":13,"triangles":3534,"geometries":22,"textures":14,"budget":{"tier":"high","configured":{"tris":135000,"calls":48},"measured":{"tris":3534,"calls":13},"within":true,"enforced":false},"geo":{"width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":78284,"apparentGain":5.33},"surface":null},"geo":{"texture":"12:144:72:1:high:2","width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":78284,"apparentGain":5.33}}}
+TEST ERROR page.waitForFunction: Timeout 6000ms exceeded.
+    at module.exports (C:\Projects\spore2-snapshot\codex-m5-verification\AI-COLLABORATION\renders\collab-001-qa007-df56e1d\active-3d-switch.js:21:30)
+    at async Server.<anonymous> (C:\Projects\spore2-snapshot\codex-m5-verification\tests\serve.js:21:60) {
+  log: [],
+  name: 'TimeoutError'
+}
+page errors: none
+runner: 0 passed, 0 failed (none) — FAILED: the test threw: page.waitForFunction: Timeout 6000ms exceeded.
+exit=1

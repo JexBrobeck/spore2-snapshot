@@ -87,3 +87,6 @@ Story coverage and clock gate corrections verified, canonical K2 reproduced, and
 ## Spending, cold profiling and multi-planet follow-up
 
 Spending diagnostic corrected with 5/5 focused checks and original malformed evidence retained. Canonical K5 reproduced all three failures with durable five-seed evidence. Profiled M5 identified the geography pixel-generation CPU subtree, and observed normal breadcrumb/card switching plus home 3D reentry passed 7/7 at both viewports. See `renders/collab-001-qa007-df56e1d/QA-FOLLOWUP.md`. Continue targeted knockout reproduction, timeline-level cold-stall attribution and 3D switching with cache identity/resource lifecycle. QA-002 remains intermittent.
+## Active 3D and texture verification
+
+Cold canvas double-tap reproduced an input failure on both viewport sizes. Desktop instrumentation measured synchronous initialization retry delay. Warm switching passed 6/6 each viewport, and the controlled texture probe passed 6/6 with stable counters. Canonical K3 reproduced the M5 failure. See `renders/collab-001-qa007-df56e1d/ACTIVE-3D-SWITCH-FINDINGS.md`. Continue descent attribution and organism observation gameplay with actual inputs. Keep cold and warm results separate, and retain QA-002 as intermittent.

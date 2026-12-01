@@ -1,0 +1,50 @@
+QA_POINTER {"name":"pointerdown","element":"map3d","pick":{"body":3},"x":256,"y":468,"time":5687.899999976158}
+QA_POINTER {"name":"pointerup","element":"map3d","pick":{"body":3},"x":256,"y":468,"time":5688.799999952316}
+QA_POINTER {"name":"pointerdown","element":"map3d","pick":{"body":3},"x":256,"y":468,"time":5692.199999928474}
+QA_POINTER {"name":"pointerup","element":"map3d","pick":{"body":3},"x":256,"y":468,"time":5692.799999952316}
+PASS 3D globe and world identity for switch 0
+QA_SWITCH {"i":0,"target":3,"reached":true,"x":256,"y":468,"after":{"index":3,"selected":3,"seed":147998,"step":48,"view":"globe","active":true,"info":{"calls":5,"triangles":34160,"geometries":27,"textures":17,"budget":{"tier":"high","configured":{"tris":135000,"calls":48},"measured":{"tris":34160,"calls":5},"within":true,"enforced":false},"geo":{"width":768,"height":384,"sourceGrid":"144x72","landPixels":294912,"landShare":1,"coastPixels":76907,"riverPixels":0,"icePixels":0,"apparentGain":5.33},"surface":null},"geo":{"texture":"147998:144:72:1:high:3","width":768,"height":384,"sourceGrid":"144x72","landPixels":294912,"landShare":1,"coastPixels":76907,"riverPixels":0,"icePixels":0,"apparentGain":5.33}}}
+QA_POINTER {"name":"pointerdown","element":"","pick":{"cell":3193},"x":156.0500030517578,"y":279.5,"time":6860.199999928474}
+QA_POINTER {"name":"pointerup","element":"","pick":{"cell":3193},"x":156.0500030517578,"y":279.5,"time":6864.099999904633}
+QA_POINTER {"name":"pointerdown","element":"map3d","pick":{"body":2},"x":264,"y":396,"time":6943.399999976158}
+QA_POINTER {"name":"pointerup","element":"map3d","pick":{"body":2},"x":264,"y":396,"time":6944}
+QA_POINTER {"name":"pointerdown","element":"map3d","pick":{"body":2},"x":264,"y":396,"time":6946.699999928474}
+QA_POINTER {"name":"pointerup","element":"map3d","pick":{"body":2},"x":264,"y":396,"time":6947.299999952316}
+PASS 3D globe and world identity for switch 1
+QA_SWITCH {"i":1,"target":2,"reached":true,"x":264,"y":396,"after":{"index":2,"selected":2,"seed":12,"step":50,"view":"globe","active":true,"info":{"calls":5,"triangles":34160,"geometries":27,"textures":17,"budget":{"tier":"high","configured":{"tris":135000,"calls":48},"measured":{"tris":34160,"calls":5},"within":true,"enforced":false},"geo":{"width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":78284,"apparentGain":5.33},"surface":null},"geo":{"texture":"12:144:72:1:high:2","width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":78284,"apparentGain":5.33}}}
+QA_POINTER {"name":"pointerdown","element":"","pick":null,"x":164.02999877929688,"y":200.5,"time":7335.699999928474}
+QA_POINTER {"name":"pointerup","element":"","pick":null,"x":164.02999877929688,"y":200.5,"time":7337.899999976158}
+QA_POINTER {"name":"pointerdown","element":"map3d","pick":{"body":3},"x":248,"y":472,"time":7442.599999904633}
+QA_POINTER {"name":"pointerup","element":"map3d","pick":{"body":3},"x":248,"y":472,"time":7443.099999904633}
+QA_POINTER {"name":"pointerdown","element":"map3d","pick":{"body":3},"x":248,"y":472,"time":7446.299999952316}
+QA_POINTER {"name":"pointerup","element":"map3d","pick":{"body":3},"x":248,"y":472,"time":7446.799999952316}
+PASS 3D globe and world identity for switch 2
+QA_SWITCH {"i":2,"target":3,"reached":true,"x":248,"y":472,"after":{"index":3,"selected":3,"seed":147998,"step":48,"view":"globe","active":true,"info":{"calls":5,"triangles":34160,"geometries":27,"textures":17,"budget":{"tier":"high","configured":{"tris":135000,"calls":48},"measured":{"tris":34160,"calls":5},"within":true,"enforced":false},"geo":{"width":768,"height":384,"sourceGrid":"144x72","landPixels":294912,"landShare":1,"coastPixels":76907,"riverPixels":0,"icePixels":0,"apparentGain":5.33},"surface":null},"geo":{"texture":"147998:144:72:1:high:3","width":768,"height":384,"sourceGrid":"144x72","landPixels":294912,"landShare":1,"coastPixels":76907,"riverPixels":0,"icePixels":0,"apparentGain":5.33}}}
+QA_POINTER {"name":"pointerdown","element":"","pick":null,"x":156.0500030517578,"y":200.5,"time":7911.299999952316}
+QA_POINTER {"name":"pointerup","element":"","pick":null,"x":156.0500030517578,"y":200.5,"time":7911.799999952316}
+QA_POINTER {"name":"pointerdown","element":"map3d","pick":{"body":2},"x":268,"y":396,"time":7975.099999904633}
+QA_POINTER {"name":"pointerup","element":"map3d","pick":{"body":2},"x":268,"y":396,"time":7975.599999904633}
+QA_POINTER {"name":"pointerdown","element":"map3d","pick":{"body":2},"x":268,"y":396,"time":7978}
+QA_POINTER {"name":"pointerup","element":"map3d","pick":{"body":2},"x":268,"y":396,"time":7978.5}
+PASS 3D globe and world identity for switch 3
+QA_SWITCH {"i":3,"target":2,"reached":true,"x":268,"y":396,"after":{"index":2,"selected":2,"seed":12,"step":50,"view":"globe","active":true,"info":{"calls":5,"triangles":34160,"geometries":27,"textures":17,"budget":{"tier":"high","configured":{"tris":135000,"calls":48},"measured":{"tris":34160,"calls":5},"within":true,"enforced":false},"geo":{"width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":78284,"apparentGain":5.33},"surface":null},"geo":{"texture":"12:144:72:1:high:2","width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":78284,"apparentGain":5.33}}}
+QA_POINTER {"name":"pointerdown","element":"","pick":null,"x":164.02999877929688,"y":200.5,"time":8345.799999952316}
+QA_POINTER {"name":"pointerup","element":"","pick":null,"x":164.02999877929688,"y":200.5,"time":8346.399999976158}
+QA_POINTER {"name":"pointerdown","element":"map3d","pick":{"body":3},"x":248,"y":472,"time":8435.299999952316}
+QA_POINTER {"name":"pointerup","element":"map3d","pick":{"body":3},"x":248,"y":472,"time":8436.5}
+QA_POINTER {"name":"pointerdown","element":"map3d","pick":{"body":3},"x":248,"y":472,"time":8439.699999928474}
+QA_POINTER {"name":"pointerup","element":"map3d","pick":{"body":3},"x":248,"y":472,"time":8440.299999952316}
+PASS 3D globe and world identity for switch 4
+QA_SWITCH {"i":4,"target":3,"reached":true,"x":248,"y":472,"after":{"index":3,"selected":3,"seed":147998,"step":48,"view":"globe","active":true,"info":{"calls":5,"triangles":34160,"geometries":27,"textures":17,"budget":{"tier":"high","configured":{"tris":135000,"calls":48},"measured":{"tris":34160,"calls":5},"within":true,"enforced":false},"geo":{"width":768,"height":384,"sourceGrid":"144x72","landPixels":294912,"landShare":1,"coastPixels":76907,"riverPixels":0,"icePixels":0,"apparentGain":5.33},"surface":null},"geo":{"texture":"147998:144:72:1:high:3","width":768,"height":384,"sourceGrid":"144x72","landPixels":294912,"landShare":1,"coastPixels":76907,"riverPixels":0,"icePixels":0,"apparentGain":5.33}}}
+QA_POINTER {"name":"pointerdown","element":"","pick":null,"x":156.0500030517578,"y":200.5,"time":8895.299999952316}
+QA_POINTER {"name":"pointerup","element":"","pick":null,"x":156.0500030517578,"y":200.5,"time":8895.799999952316}
+QA_POINTER {"name":"pointerdown","element":"map3d","pick":{"body":2},"x":272,"y":396,"time":8974.5}
+QA_POINTER {"name":"pointerup","element":"map3d","pick":{"body":2},"x":272,"y":396,"time":8975.299999952316}
+QA_POINTER {"name":"pointerdown","element":"map3d","pick":{"body":2},"x":272,"y":396,"time":8979.099999904633}
+QA_POINTER {"name":"pointerup","element":"map3d","pick":{"body":2},"x":272,"y":396,"time":8979.799999952316}
+PASS 3D globe and world identity for switch 5
+QA_SWITCH {"i":5,"target":2,"reached":true,"x":272,"y":396,"after":{"index":2,"selected":2,"seed":12,"step":50,"view":"globe","active":true,"info":{"calls":5,"triangles":34160,"geometries":27,"textures":17,"budget":{"tier":"high","configured":{"tris":135000,"calls":48},"measured":{"tris":34160,"calls":5},"within":true,"enforced":false},"geo":{"width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":78284,"apparentGain":5.33},"surface":null},"geo":{"texture":"12:144:72:1:high:2","width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":78284,"apparentGain":5.33}}}
+6 passed, 0 failed
+page errors: none
+runner: 6 passed, 0 failed (logged counts) — ok: every check passed
+exit=0

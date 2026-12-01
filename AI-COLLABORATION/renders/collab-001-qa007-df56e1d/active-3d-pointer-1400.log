@@ -1,0 +1,10 @@
+QA_POINTER {"name":"pointerdown","element":"map3d","pick":{"body":3},"x":852,"y":524,"time":5303.399999976158}
+QA_POINTER {"name":"pointerup","element":"map3d","pick":{"body":3},"x":852,"y":524,"time":5304.100000023842}
+QA_POINTER {"name":"pointerdown","element":"map3d","pick":{"body":3},"x":852,"y":524,"time":6944.799999952316}
+QA_POINTER {"name":"pointerup","element":"map3d","pick":{"body":3},"x":852,"y":524,"time":6945.399999976158}
+FAIL 3D globe and world identity for switch 0
+QA_SWITCH {"i":0,"target":3,"reached":false,"x":852,"y":524,"after":{"index":2,"selected":3,"seed":12,"step":49,"view":"system","active":true,"info":{"calls":13,"triangles":3534,"geometries":22,"textures":14,"budget":{"tier":"high","configured":{"tris":135000,"calls":48},"measured":{"tris":3534,"calls":13},"within":true,"enforced":false},"geo":{"width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":78736,"apparentGain":5.33},"surface":null},"geo":{"texture":"12:144:72:1:high:2","width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":78736,"apparentGain":5.33}}}
+0 passed, 1 failed
+page errors: none
+runner: 0 passed, 1 failed (logged counts) — FAILED: 1 check(s) failed
+exit=1
