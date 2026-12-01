@@ -1,0 +1,37 @@
+# Reference index
+
+Everything in this folder is **reference material**: proposals, investigations and preserved design research. A
+document here is evidence of what was argued and decided, not an authorization to build. Authorization lives in the
+project director's directives and in the milestone register.
+
+Archival follows `COLLABORATION-PROTOCOL.md` (COLLAB-001).
+
+## Documents
+
+| Document | Path | Revision | About | Status | Added |
+|---|---|---|---|---|---|
+| Repository-based communication protocol | `AI-COLLABORATION/reference/COLLABORATION-PROTOCOL.md` | COLLAB-001 | collaboration practice | Standing policy | 2026-12-01 |
+| VISUAL-002 M2–M6 prospective proposal | `AI-COLLABORATION/reference/VISUAL-002-M2-M6-PROPOSAL.md` | R2 | M1 `2caed75` (design for M2–M6) | Design direction provisionally accepted; **not** an authorized specification | 2026-12-01 |
+| PERF-001 read-only investigation | `AI-COLLABORATION/reference/VISUAL-002-M1-PERF-001-INVESTIGATION.md` | 4 | M1 `2caed75` | Accepted with qualifications; no optimization authorized | 2026-12-01 |
+| Legacy concept recovery | `AI-COLLABORATION/reference/LEGACY-CONCEPT-RECOVERY.md` | 1.0 | VISUAL-002 M1–M6 | Nonbinding design archive; no implementation authority | 2026-11-30 |
+| C1 artistic assessment | `AI-COLLABORATION/reference/VISUAL-002-artistic-direction/ASSESSMENT-INTERIM-DIRECTOR.md` | 1 | M1 C1 sheet | Subjective direction; not acceptance criteria | 2026-11-30 |
+| Screenshot-based visual assessment | `AI-COLLABORATION/reference/VISUAL-002-artistic-direction/ASSESSMENT-SCREENSHOTS-2026-11-30.md` | 1 | M1 `2caed75` | Recorded observations and the VC-01…VC-10 candidate register | 2026-11-30 |
+| Reference images and their manifest | `AI-COLLABORATION/reference/VISUAL-002-artistic-direction/` (`README.md`, `INDEX.md`, `MANIFEST.json`, 20 JPEGs) | capture 2026-11-30 | artistic calibration | Inspiration only; never shipped as assets | 2026-11-30 |
+
+## How to retrieve
+
+```
+git log --follow -- AI-COLLABORATION/reference/<file>
+git show <commit>:AI-COLLABORATION/reference/<file>
+```
+
+Each archived document carries an archive record at the top with its revision, the implementation SHA it concerns, its
+approval status and its outstanding items. The commit that archived it is named in the delivery message and recoverable
+with `git log --follow`.
+
+## Standing distinctions
+
+- A **proposal** is not an authorized specification.
+- A **developer-reported** result is not an independent verification.
+- **Historical** evidence is never rewritten; superseded documents keep their revisions and gain a pointer to their
+  successor.

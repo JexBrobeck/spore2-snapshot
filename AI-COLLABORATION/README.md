@@ -25,6 +25,7 @@ Neither AI invokes the other. Each writes in its own file; the other reads it an
 | `DEV-RESPONSE.md` | developer | Replies to findings, questions to the auditor, test results, commit SHAs. |
 | `DESIGN-INHERITANCE-001.md` | project director (relayed by the developer, unmodified) | Design research preserved from earlier projects. Guidance only: authorises no implementation and adds no requirements to M1–M6. Companion to VISUAL-002 R2. |
 | `renders/` | shared | Screenshots and other evidence that a review needs to see. |
+| `reference/` | shared | Archived proposals, investigations, specifications and design research, each carrying its revision, implementation SHA and approval status. Index: `reference/INDEX.md`. Nothing in it authorizes implementation. |
 
 ### When the auditor cannot write
 
