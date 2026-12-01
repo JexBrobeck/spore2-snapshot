@@ -1,6 +1,6 @@
 # VISUAL-008 — M6 Spike 2: proposed 3D architecture (prepared, not implemented)
 
-**Status:** **proposal for review.** No 3D code, no production file, no threshold and no budget was changed to produce this
+**Status:** **proposal, implemented as an experimental spike on `m6-spike-2`** (implementation `94717e5`; results in `VISUAL-008-M6-SPIKE2-3D-LANDSCAPES.md`). The proposal text below is left as written for review; §7 records where the delivered spike departs from it and why. No production file, no threshold and no budget was changed to produce this
 document. It states how Spike 1's measured streaming and presentation rules map onto the existing 3D production biological
 models, what would have to be measured, and in what order, if the Director authorises Spike 2.
 **Inputs:** Spike 1 Revision 2 (`m6-spike-1`, this branch) for LOD, residency and representation rules; Spike 0
@@ -158,3 +158,21 @@ looking, not by counting.
 
 *Prepared as the Spike 2 deliverable required by the Revision 2 directive ("prepare — but do not implement"). It contains no
 implementation, no measurement of 3D rendering, and no production change.*
+
+---
+
+## 7. Implementation status (added when the spike was delivered)
+
+The proposal above was written before the spike; this section says what actually happened, without rewriting the plan.
+
+**Implemented.** The navigable page (`spike2/index.html`), the geography frame (`planet.js`), the ground, the population placement (`pop3d.js`), the scene and its resource accounting (`scene.js`), the tree crown builder (`crowns.js`), and the eight captures plus the bench are on `m6-spike-2` at `94717e5`. 62 new checks and the 202 Spike 1 checks pass.
+
+**Departed from the proposal.**
+
+1. **The ground is a single camera-centred geodesic disc, not chunked LOD with skirts.** Measured on the real planet, a coarse chunk edge beside a fine one separated by up to 1.46 scene units; a skirt deep enough to cover that is a visible wall at every boundary. One indexed mesh removes the boundary instead of covering it, and its ring spacing (0.015 → 0.753 cell) provides the camera-relative detail the chunk ring was for.
+2. **Detail is camera-relative by ring spacing at fixed topology, not by triangle-count LOD.** 4,416 terrain triangles are cheap next to 300–600k population triangles; the topology change bought nothing that the seam cost did not spend twice.
+3. **Tree geometry is a spike-local opt-in (`crowns.js`).** The production flat crown disc does not read at eye height. Species, parts, colours and placement are unchanged.
+4. **`spike1/present.js` gained optional `nearMax`/`midMax` bands** (2.5 / 5.5 cells) so an eye-level camera sees individuals near it. Defaults are untouched and the Spike 1 suite re-verifies them.
+5. **Packed candidate storage was not investigated.** It remains an open question; this spike claims nothing about it.
+
+**Still not answered by the spike.** Real-hardware frame pacing, GPU memory, automated page gates, video motion evidence, player collision, responsive mobile HUD, and a lighting decision for canopy interiors. The report's §6 and §7 enumerate them rather than closing them.
