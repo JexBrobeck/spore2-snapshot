@@ -1,0 +1,2292 @@
+{
+  "schema": "audit-tool/2",
+  "tool": "memory-cycles",
+  "toolVersion": "2.0.0",
+  "startedAt": "2026-12-01T03:43:28.696Z",
+  "endedAt": "2026-12-01T03:44:20.144Z",
+  "durationMs": 51448,
+  "repo": {
+    "head": "3919125fb2997d1188e3505818800f57f0c50d4d",
+    "branch": "HEAD",
+    "toolingHead": "bb90dec29e1508250095fda075e37901bad7467f",
+    "implementationHead": "3919125fb2997d1188e3505818800f57f0c50d4d",
+    "dirty": false,
+    "dirtyPaths": [],
+    "productionDirty": false,
+    "productionUntracked": [],
+    "frozenTarget": "2b21e91bb0c05656c61cf00b2b518e388a6a0550",
+    "frozenAncestor": true,
+    "productionMatchesFrozen": true,
+    "error": null,
+    "productionDiff": {
+      "state": "identical",
+      "error": null,
+      "exitStatus": 0
+    }
+  },
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "win32",
+    "arch": "x64",
+    "cpus": 6,
+    "loadavg": [
+      0,
+      0,
+      0
+    ],
+    "viewport": [
+      1400,
+      850
+    ],
+    "cpuThrottle": 1,
+    "rafCap": null,
+    "query": "?nostart",
+    "chromeArgs": null,
+    "chromePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "page": {
+      "viewport": [
+        1400,
+        850
+      ],
+      "dpr": 2,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "cores": 6,
+      "deviceMemory": 16
+    }
+  },
+  "preconditions": [
+    {
+      "id": "page-ready",
+      "ok": true,
+      "detail": "window.__vis3d, window.__planet and setView must all be present"
+    },
+    {
+      "id": "webgl",
+      "ok": true,
+      "detail": "a WebGL context is required for any 3D measurement"
+    },
+    {
+      "id": "globe-view",
+      "ok": true,
+      "detail": "view is globe"
+    },
+    {
+      "id": "globe-3d",
+      "ok": true,
+      "detail": "active"
+    }
+  ],
+  "validity": {
+    "status": "valid",
+    "checked": 7,
+    "failed": 0,
+    "reasons": [],
+    "guards": [
+      {
+        "id": "production-matches-frozen",
+        "ok": true,
+        "detail": "the shipped files equal the frozen implementation"
+      },
+      {
+        "id": "fixture-loads",
+        "ok": true,
+        "detail": "settled.s2w.txt: 9 animal lineages"
+      },
+      {
+        "id": "living-tile",
+        "ok": true,
+        "detail": "tile 4615 carries 6 land lineages"
+      },
+      {
+        "id": "baseline-collected",
+        "ok": true,
+        "detail": "a post-warm-up exited-state retained-heap baseline is required"
+      },
+      {
+        "id": "baseline-renderer",
+        "ok": true,
+        "detail": "renderer geometry/texture counts are required for the ±5 return criterion"
+      },
+      {
+        "id": "retained-samples",
+        "ok": true,
+        "detail": "20 retained exit samples for 20 cycles"
+      },
+      {
+        "id": "geometry-readings",
+        "ok": true,
+        "detail": "geometry counts must be readable at baseline and final exit"
+      }
+    ]
+  },
+  "measurements": {
+    "fixture": "settled.s2w.txt",
+    "cycles": 20,
+    "warmupCycles": 2,
+    "rows": [
+      {
+        "cycle": 1,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 1",
+          "at": "2026-12-01T03:43:38.049Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 14334372,
+            "jsHeapTotal": 18305024,
+            "nodes": 2593,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 13.67,
+            "at": "2026-12-01T03:43:38.053Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8506416,
+            "jsHeapTotal": 10031104,
+            "nodes": 2526,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 8.112,
+            "at": "2026-12-01T03:43:38.089Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 1",
+          "at": "2026-12-01T03:43:39.045Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 9651128,
+            "jsHeapTotal": 13963264,
+            "nodes": 2588,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 9.204,
+            "at": "2026-12-01T03:43:39.057Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 7581536,
+            "jsHeapTotal": 8982528,
+            "nodes": 2548,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 7.23,
+            "at": "2026-12-01T03:43:39.143Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.112,
+        "exitMiB": 7.23,
+        "naturalExitMiB": 9.204,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 2,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 2",
+          "at": "2026-12-01T03:43:40.209Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 14317944,
+            "jsHeapTotal": 17633280,
+            "nodes": 2593,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 13.655,
+            "at": "2026-12-01T03:43:40.246Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8485760,
+            "jsHeapTotal": 9768960,
+            "nodes": 2526,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 8.093,
+            "at": "2026-12-01T03:43:40.274Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 2",
+          "at": "2026-12-01T03:43:41.212Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 8851192,
+            "jsHeapTotal": 11603968,
+            "nodes": 2598,
+            "documents": 1,
+            "listeners": 230,
+            "frames": 1,
+            "heapMiB": 8.441,
+            "at": "2026-12-01T03:43:41.220Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 7678224,
+            "jsHeapTotal": 8720384,
+            "nodes": 2542,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 7.323,
+            "at": "2026-12-01T03:43:41.290Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.093,
+        "exitMiB": 7.323,
+        "naturalExitMiB": 8.441,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 3,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 3",
+          "at": "2026-12-01T03:43:42.396Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 13530768,
+            "jsHeapTotal": 17895424,
+            "nodes": 2587,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 12.904,
+            "at": "2026-12-01T03:43:42.397Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8618700,
+            "jsHeapTotal": 9506816,
+            "nodes": 2526,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 8.219,
+            "at": "2026-12-01T03:43:42.425Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 3",
+          "at": "2026-12-01T03:43:43.360Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 9728316,
+            "jsHeapTotal": 13176832,
+            "nodes": 2594,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 9.278,
+            "at": "2026-12-01T03:43:43.361Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 7763784,
+            "jsHeapTotal": 8720384,
+            "nodes": 2542,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 7.404,
+            "at": "2026-12-01T03:43:43.377Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.219,
+        "exitMiB": 7.404,
+        "naturalExitMiB": 9.278,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 4,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 4",
+          "at": "2026-12-01T03:43:44.384Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 13993536,
+            "jsHeapTotal": 18305024,
+            "nodes": 2587,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 13.345,
+            "at": "2026-12-01T03:43:44.399Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8705244,
+            "jsHeapTotal": 10031104,
+            "nodes": 2526,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 8.302,
+            "at": "2026-12-01T03:43:44.477Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 4",
+          "at": "2026-12-01T03:43:45.412Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 9968124,
+            "jsHeapTotal": 13438976,
+            "nodes": 2594,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 9.506,
+            "at": "2026-12-01T03:43:45.416Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 7786248,
+            "jsHeapTotal": 8982528,
+            "nodes": 2542,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 7.426,
+            "at": "2026-12-01T03:43:45.485Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.302,
+        "exitMiB": 7.426,
+        "naturalExitMiB": 9.506,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 5,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 5",
+          "at": "2026-12-01T03:43:46.591Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 14030212,
+            "jsHeapTotal": 17895424,
+            "nodes": 2591,
+            "documents": 1,
+            "listeners": 230,
+            "frames": 1,
+            "heapMiB": 13.38,
+            "at": "2026-12-01T03:43:46.594Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8748580,
+            "jsHeapTotal": 10031104,
+            "nodes": 2526,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 8.343,
+            "at": "2026-12-01T03:43:46.620Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 5",
+          "at": "2026-12-01T03:43:47.553Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 9738848,
+            "jsHeapTotal": 13701120,
+            "nodes": 2594,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 9.288,
+            "at": "2026-12-01T03:43:47.563Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 7862764,
+            "jsHeapTotal": 8982528,
+            "nodes": 2542,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 7.499,
+            "at": "2026-12-01T03:43:47.630Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.343,
+        "exitMiB": 7.499,
+        "naturalExitMiB": 9.288,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 6,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 6",
+          "at": "2026-12-01T03:43:48.730Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 13573552,
+            "jsHeapTotal": 18042880,
+            "nodes": 2587,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 12.945,
+            "at": "2026-12-01T03:43:48.736Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 9080184,
+            "jsHeapTotal": 10293248,
+            "nodes": 2526,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 8.66,
+            "at": "2026-12-01T03:43:48.765Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 6",
+          "at": "2026-12-01T03:43:49.687Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 9824192,
+            "jsHeapTotal": 13176832,
+            "nodes": 2594,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 9.369,
+            "at": "2026-12-01T03:43:49.692Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 7906852,
+            "jsHeapTotal": 8982528,
+            "nodes": 2542,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 7.541,
+            "at": "2026-12-01T03:43:49.773Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.66,
+        "exitMiB": 7.541,
+        "naturalExitMiB": 9.369,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 7,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 7",
+          "at": "2026-12-01T03:43:50.963Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 15379152,
+            "jsHeapTotal": 18567168,
+            "nodes": 2589,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 14.667,
+            "at": "2026-12-01T03:43:50.966Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8979664,
+            "jsHeapTotal": 10817536,
+            "nodes": 2526,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 8.564,
+            "at": "2026-12-01T03:43:51.004Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 7",
+          "at": "2026-12-01T03:43:51.954Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 10234716,
+            "jsHeapTotal": 13963264,
+            "nodes": 2593,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 9.761,
+            "at": "2026-12-01T03:43:51.957Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8079308,
+            "jsHeapTotal": 9244672,
+            "nodes": 2542,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 7.705,
+            "at": "2026-12-01T03:43:52.038Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.564,
+        "exitMiB": 7.705,
+        "naturalExitMiB": 9.761,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 8,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 8",
+          "at": "2026-12-01T03:43:53.138Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 15143876,
+            "jsHeapTotal": 18305024,
+            "nodes": 2595,
+            "documents": 1,
+            "listeners": 229,
+            "frames": 1,
+            "heapMiB": 14.442,
+            "at": "2026-12-01T03:43:53.143Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8988240,
+            "jsHeapTotal": 10555392,
+            "nodes": 2522,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.572,
+            "at": "2026-12-01T03:43:53.216Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 8",
+          "at": "2026-12-01T03:43:54.156Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 10008820,
+            "jsHeapTotal": 13701120,
+            "nodes": 2583,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 9.545,
+            "at": "2026-12-01T03:43:54.159Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8094584,
+            "jsHeapTotal": 9244672,
+            "nodes": 2538,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 7.72,
+            "at": "2026-12-01T03:43:54.241Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.572,
+        "exitMiB": 7.72,
+        "naturalExitMiB": 9.545,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 9,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 9",
+          "at": "2026-12-01T03:43:55.354Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 13434816,
+            "jsHeapTotal": 18157568,
+            "nodes": 2591,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 12.812,
+            "at": "2026-12-01T03:43:55.358Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 9036976,
+            "jsHeapTotal": 9768960,
+            "nodes": 2522,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.618,
+            "at": "2026-12-01T03:43:55.405Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 9",
+          "at": "2026-12-01T03:43:56.342Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 9319372,
+            "jsHeapTotal": 11603968,
+            "nodes": 2583,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.888,
+            "at": "2026-12-01T03:43:56.346Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8110076,
+            "jsHeapTotal": 9244672,
+            "nodes": 2538,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 7.734,
+            "at": "2026-12-01T03:43:56.414Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.618,
+        "exitMiB": 7.734,
+        "naturalExitMiB": 8.888,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 10,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 10",
+          "at": "2026-12-01T03:43:57.493Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 14202936,
+            "jsHeapTotal": 18157568,
+            "nodes": 2591,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 13.545,
+            "at": "2026-12-01T03:43:57.498Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8998684,
+            "jsHeapTotal": 10293248,
+            "nodes": 2522,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.582,
+            "at": "2026-12-01T03:43:57.571Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 10",
+          "at": "2026-12-01T03:43:58.496Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 10021744,
+            "jsHeapTotal": 13438976,
+            "nodes": 2583,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 9.557,
+            "at": "2026-12-01T03:43:58.507Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8111284,
+            "jsHeapTotal": 9244672,
+            "nodes": 2538,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 7.736,
+            "at": "2026-12-01T03:43:58.599Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.582,
+        "exitMiB": 7.736,
+        "naturalExitMiB": 9.557,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 11,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 11",
+          "at": "2026-12-01T03:43:59.659Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 13084240,
+            "jsHeapTotal": 18157568,
+            "nodes": 2591,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 12.478,
+            "at": "2026-12-01T03:43:59.662Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 9009124,
+            "jsHeapTotal": 10555392,
+            "nodes": 2522,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.592,
+            "at": "2026-12-01T03:43:59.699Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 11",
+          "at": "2026-12-01T03:44:00.644Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 9286776,
+            "jsHeapTotal": 12390400,
+            "nodes": 2583,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.857,
+            "at": "2026-12-01T03:44:00.648Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8115392,
+            "jsHeapTotal": 9244672,
+            "nodes": 2538,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 7.739,
+            "at": "2026-12-01T03:44:00.725Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.592,
+        "exitMiB": 7.739,
+        "naturalExitMiB": 8.857,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 12,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 12",
+          "at": "2026-12-01T03:44:01.746Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 14518456,
+            "jsHeapTotal": 18419712,
+            "nodes": 2591,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 13.846,
+            "at": "2026-12-01T03:44:01.751Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 9024836,
+            "jsHeapTotal": 10293248,
+            "nodes": 2522,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.607,
+            "at": "2026-12-01T03:44:01.829Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 12",
+          "at": "2026-12-01T03:44:02.783Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 10278708,
+            "jsHeapTotal": 13438976,
+            "nodes": 2583,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 9.803,
+            "at": "2026-12-01T03:44:02.788Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8144844,
+            "jsHeapTotal": 9244672,
+            "nodes": 2539,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 7.768,
+            "at": "2026-12-01T03:44:02.862Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.607,
+        "exitMiB": 7.768,
+        "naturalExitMiB": 9.803,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 13,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 13",
+          "at": "2026-12-01T03:44:03.915Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 14895884,
+            "jsHeapTotal": 18567168,
+            "nodes": 2590,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 14.206,
+            "at": "2026-12-01T03:44:03.920Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 9067248,
+            "jsHeapTotal": 10031104,
+            "nodes": 2522,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.647,
+            "at": "2026-12-01T03:44:03.959Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 13",
+          "at": "2026-12-01T03:44:04.899Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 10069788,
+            "jsHeapTotal": 13176832,
+            "nodes": 2583,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 9.603,
+            "at": "2026-12-01T03:44:04.904Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8149676,
+            "jsHeapTotal": 9244672,
+            "nodes": 2539,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 7.772,
+            "at": "2026-12-01T03:44:04.970Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.647,
+        "exitMiB": 7.772,
+        "naturalExitMiB": 9.603,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 14,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 14",
+          "at": "2026-12-01T03:44:06.068Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 14911628,
+            "jsHeapTotal": 19091456,
+            "nodes": 2590,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 14.221,
+            "at": "2026-12-01T03:44:06.072Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 9099496,
+            "jsHeapTotal": 10293248,
+            "nodes": 2522,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.678,
+            "at": "2026-12-01T03:44:06.134Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 14",
+          "at": "2026-12-01T03:44:07.070Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 10055968,
+            "jsHeapTotal": 13438976,
+            "nodes": 2584,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 9.59,
+            "at": "2026-12-01T03:44:07.077Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8184612,
+            "jsHeapTotal": 9244672,
+            "nodes": 2544,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 7.805,
+            "at": "2026-12-01T03:44:07.162Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.678,
+        "exitMiB": 7.805,
+        "naturalExitMiB": 9.59,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 15,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 15",
+          "at": "2026-12-01T03:44:08.198Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 15208380,
+            "jsHeapTotal": 18829312,
+            "nodes": 2589,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 14.504,
+            "at": "2026-12-01T03:44:08.214Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 9084552,
+            "jsHeapTotal": 10293248,
+            "nodes": 2522,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.664,
+            "at": "2026-12-01T03:44:08.272Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 15",
+          "at": "2026-12-01T03:44:09.212Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 10340544,
+            "jsHeapTotal": 13701120,
+            "nodes": 2590,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 9.862,
+            "at": "2026-12-01T03:44:09.217Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8171816,
+            "jsHeapTotal": 9244672,
+            "nodes": 2538,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 7.793,
+            "at": "2026-12-01T03:44:09.286Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.664,
+        "exitMiB": 7.793,
+        "naturalExitMiB": 9.862,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 16,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 16",
+          "at": "2026-12-01T03:44:10.382Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 13561888,
+            "jsHeapTotal": 18157568,
+            "nodes": 2583,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 12.934,
+            "at": "2026-12-01T03:44:10.387Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 9071856,
+            "jsHeapTotal": 10293248,
+            "nodes": 2522,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.652,
+            "at": "2026-12-01T03:44:10.420Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 16",
+          "at": "2026-12-01T03:44:11.355Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 9385876,
+            "jsHeapTotal": 12128256,
+            "nodes": 2590,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.951,
+            "at": "2026-12-01T03:44:11.358Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8176668,
+            "jsHeapTotal": 9244672,
+            "nodes": 2538,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 7.798,
+            "at": "2026-12-01T03:44:11.437Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.652,
+        "exitMiB": 7.798,
+        "naturalExitMiB": 8.951,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 17,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 17",
+          "at": "2026-12-01T03:44:12.527Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 14510860,
+            "jsHeapTotal": 18419712,
+            "nodes": 2583,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 13.839,
+            "at": "2026-12-01T03:44:12.558Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 9121052,
+            "jsHeapTotal": 10031104,
+            "nodes": 2522,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.699,
+            "at": "2026-12-01T03:44:12.588Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 17",
+          "at": "2026-12-01T03:44:13.526Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 10134916,
+            "jsHeapTotal": 13438976,
+            "nodes": 2590,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 9.665,
+            "at": "2026-12-01T03:44:13.530Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8205524,
+            "jsHeapTotal": 9244672,
+            "nodes": 2538,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 7.825,
+            "at": "2026-12-01T03:44:13.607Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.699,
+        "exitMiB": 7.825,
+        "naturalExitMiB": 9.665,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 18,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 18",
+          "at": "2026-12-01T03:44:14.697Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 15555668,
+            "jsHeapTotal": 19091456,
+            "nodes": 2583,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 14.835,
+            "at": "2026-12-01T03:44:14.710Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 9112616,
+            "jsHeapTotal": 10555392,
+            "nodes": 2522,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.69,
+            "at": "2026-12-01T03:44:14.776Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 18",
+          "at": "2026-12-01T03:44:15.731Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 10412912,
+            "jsHeapTotal": 13701120,
+            "nodes": 2591,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 9.931,
+            "at": "2026-12-01T03:44:15.741Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8205524,
+            "jsHeapTotal": 9244672,
+            "nodes": 2538,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 7.825,
+            "at": "2026-12-01T03:44:15.812Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.69,
+        "exitMiB": 7.825,
+        "naturalExitMiB": 9.931,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 19,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 19",
+          "at": "2026-12-01T03:44:16.906Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 14929508,
+            "jsHeapTotal": 18829312,
+            "nodes": 2585,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 14.238,
+            "at": "2026-12-01T03:44:16.909Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 9124688,
+            "jsHeapTotal": 10817536,
+            "nodes": 2522,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.702,
+            "at": "2026-12-01T03:44:16.940Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 19",
+          "at": "2026-12-01T03:44:17.890Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 10360064,
+            "jsHeapTotal": 13963264,
+            "nodes": 2589,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 9.88,
+            "at": "2026-12-01T03:44:17.897Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8205200,
+            "jsHeapTotal": 9244672,
+            "nodes": 2538,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 7.825,
+            "at": "2026-12-01T03:44:17.980Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.702,
+        "exitMiB": 7.825,
+        "naturalExitMiB": 9.88,
+        "geometries": 13,
+        "textures": 0
+      },
+      {
+        "cycle": 20,
+        "triangles": 55042,
+        "enter": {
+          "label": "enter 20",
+          "at": "2026-12-01T03:44:19.031Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 14976804,
+            "jsHeapTotal": 18829312,
+            "nodes": 2585,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 14.283,
+            "at": "2026-12-01T03:44:19.035Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 9113036,
+            "jsHeapTotal": 10555392,
+            "nodes": 2522,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 8.691,
+            "at": "2026-12-01T03:44:19.111Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 24,
+            "textures": 0,
+            "surface": {
+              "calls": 22,
+              "triangles": 55042,
+              "geometries": 24,
+              "plants": 260,
+              "fungi": 60,
+              "animals": 12
+            }
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "exit": {
+          "label": "exit 20",
+          "at": "2026-12-01T03:44:20.050Z",
+          "natural": {
+            "ok": true,
+            "jsHeapUsed": 10404804,
+            "jsHeapTotal": 13701120,
+            "nodes": 2589,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 9.923,
+            "at": "2026-12-01T03:44:20.058Z"
+          },
+          "retained": {
+            "ok": true,
+            "jsHeapUsed": 8214628,
+            "jsHeapTotal": 9506816,
+            "nodes": 2538,
+            "documents": 1,
+            "listeners": 228,
+            "frames": 1,
+            "heapMiB": 7.834,
+            "at": "2026-12-01T03:44:20.128Z"
+          },
+          "renderer": {
+            "ok": true,
+            "calls": 22,
+            "triangles": 55042,
+            "geometries": 13,
+            "textures": 0,
+            "surface": null
+          },
+          "page": {
+            "ok": false,
+            "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+          }
+        },
+        "enterMiB": 8.691,
+        "exitMiB": 7.834,
+        "naturalExitMiB": 9.923,
+        "geometries": 13,
+        "textures": 0
+      }
+    ],
+    "warmup": [
+      {
+        "cycle": -1,
+        "retainedMiB": 6.899,
+        "geometries": 13,
+        "triangles": 55042
+      },
+      {
+        "cycle": -2,
+        "retainedMiB": 7.039,
+        "geometries": 13,
+        "triangles": 55042
+      }
+    ],
+    "baseline": {
+      "label": "baseline (post-warm-up, exited)",
+      "at": "2026-12-01T03:43:37.000Z",
+      "natural": {
+        "ok": true,
+        "jsHeapUsed": 8079796,
+        "jsHeapTotal": 9244672,
+        "nodes": 2594,
+        "documents": 1,
+        "listeners": 229,
+        "frames": 1,
+        "heapMiB": 7.705,
+        "at": "2026-12-01T03:43:37.003Z"
+      },
+      "retained": {
+        "ok": true,
+        "jsHeapUsed": 7400616,
+        "jsHeapTotal": 8458240,
+        "nodes": 2542,
+        "documents": 1,
+        "listeners": 229,
+        "frames": 1,
+        "heapMiB": 7.058,
+        "at": "2026-12-01T03:43:37.024Z"
+      },
+      "renderer": {
+        "ok": true,
+        "calls": 22,
+        "triangles": 55042,
+        "geometries": 13,
+        "textures": 0,
+        "surface": null
+      },
+      "page": {
+        "ok": false,
+        "unavailable": "performance.measureUserAgentSpecificMemory is not exposed"
+      }
+    },
+    "profile": {
+      "name": "desktop",
+      "viewport": [
+        1400,
+        850
+      ],
+      "dpr": 2,
+      "cpuThrottle": 1,
+      "criterionApplies": true,
+      "note": "unthrottled desktop viewport: the M1 desktop frame criterion applies"
+    },
+    "page": {
+      "view": "surface",
+      "webgl": true,
+      "viewport": [
+        1400,
+        850
+      ],
+      "dpr": 2,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    },
+    "gpu": {
+      "ok": true,
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vendor": "Google Inc. (Intel)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "maxTexture": 16384,
+      "tier": null,
+      "bodyClass": "framed",
+      "error": null
+    },
+    "fixtureState": {
+      "ok": true,
+      "year": 45,
+      "W": 144,
+      "H": 72,
+      "N": 10368,
+      "animals": 9,
+      "plants": 10,
+      "fungi": 4,
+      "land": 6,
+      "settlements": 3
+    },
+    "tile": {
+      "ok": true,
+      "k": 4615,
+      "lineages": 6,
+      "i": 7,
+      "j": 32
+    },
+    "cdp": {
+      "ok": true
+    },
+    "analysis": {
+      "ok": true,
+      "samples": 20,
+      "baseline": {
+        "retainedBytes": 7400616,
+        "retainedMiB": 7.058,
+        "naturalBytes": 8079796,
+        "naturalMiB": 7.705,
+        "geometries": 13,
+        "textures": 0
+      },
+      "exitHeap": {
+        "firstBytes": 7581536,
+        "lastBytes": 8214628,
+        "growthBytes": 814012,
+        "growthMiB": 0.776,
+        "perCycleMiB": 0.041
+      },
+      "entryHeap": {
+        "firstMiB": 8.112,
+        "lastMiB": 8.691,
+        "growthMiB": 0.579
+      },
+      "geometry": {
+        "baseline": 13,
+        "last": 13,
+        "delta": 0,
+        "series": [
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13
+        ]
+      },
+      "textures": {
+        "baseline": 0,
+        "last": 0,
+        "delta": 0,
+        "series": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "nodes": {
+        "first": 2548,
+        "last": 2538,
+        "delta": -10
+      },
+      "listeners": {
+        "first": 229,
+        "last": 228,
+        "delta": -1
+      },
+      "documents": {
+        "first": 1,
+        "last": 1,
+        "delta": 0
+      },
+      "monotonic": {
+        "heap": false,
+        "geometries": false,
+        "textures": false,
+        "any": false
+      },
+      "reportingBandMiB": 2,
+      "note": "the reporting band is descriptive; acceptance uses the frozen M1 criteria, not this band"
+    },
+    "criteria": [
+      {
+        "id": "M1-HEAP-GROWTH",
+        "requirement": "heap growth under 10 MB",
+        "comparator": "lt",
+        "threshold": 10,
+        "measured": 0.776,
+        "unit": "MiB",
+        "status": "pass",
+        "source": "AI-COLLABORATION/VISUAL-002-M1-EVIDENCE.md §5 (frozen at 2caed759)",
+        "basis": "final exit retained heap minus the post-warm-up exited baseline",
+        "note": "a negative growth is a decrease and passes"
+      },
+      {
+        "id": "M1-GEOMETRY-RETURN",
+        "requirement": "geometry returns to baseline ±5",
+        "comparator": "abs-delta-lte",
+        "threshold": 5,
+        "measured": 0,
+        "unit": "geometries",
+        "status": "pass",
+        "source": "AI-COLLABORATION/VISUAL-002-M1-EVIDENCE.md §5 (frozen at 2caed759)",
+        "basis": "renderer.info.memory.geometries at final exit minus baseline",
+        "note": null
+      },
+      {
+        "id": "M1-NO-MONOTONIC",
+        "requirement": "no monotonic resource accumulation",
+        "comparator": "eq",
+        "threshold": 0,
+        "measured": 0,
+        "unit": "boolean",
+        "status": "pass",
+        "source": "AI-COLLABORATION/VISUAL-002-M1-EVIDENCE.md §5 (frozen at 2caed759)",
+        "basis": "strictly non-decreasing heap or geometry series across the recorded exits",
+        "note": "no series rose monotonically"
+      }
+    ]
+  },
+  "reporting": {
+    "growthMiB": 0.776,
+    "reportingBandMiB": 2,
+    "overBand": false,
+    "note": "the band is descriptive only; acceptance is the M1 criteria above"
+  },
+  "acceptance": {
+    "scope": "memory lifecycle",
+    "status": "pass",
+    "evaluated": 3,
+    "total": 3,
+    "milestone": "withheld — M1 acceptance needs all five criteria plus the visual record; no single tool can grant it",
+    "criteria": [
+      {
+        "id": "M1-HEAP-GROWTH",
+        "requirement": "heap growth under 10 MB",
+        "comparator": "lt",
+        "threshold": 10,
+        "measured": 0.776,
+        "unit": "MiB",
+        "status": "pass",
+        "source": "AI-COLLABORATION/VISUAL-002-M1-EVIDENCE.md §5 (frozen at 2caed759)",
+        "basis": "final exit retained heap minus the post-warm-up exited baseline",
+        "note": "a negative growth is a decrease and passes"
+      },
+      {
+        "id": "M1-GEOMETRY-RETURN",
+        "requirement": "geometry returns to baseline ±5",
+        "comparator": "abs-delta-lte",
+        "threshold": 5,
+        "measured": 0,
+        "unit": "geometries",
+        "status": "pass",
+        "source": "AI-COLLABORATION/VISUAL-002-M1-EVIDENCE.md §5 (frozen at 2caed759)",
+        "basis": "renderer.info.memory.geometries at final exit minus baseline",
+        "note": null
+      },
+      {
+        "id": "M1-NO-MONOTONIC",
+        "requirement": "no monotonic resource accumulation",
+        "comparator": "eq",
+        "threshold": 0,
+        "measured": 0,
+        "unit": "boolean",
+        "status": "pass",
+        "source": "AI-COLLABORATION/VISUAL-002-M1-EVIDENCE.md §5 (frozen at 2caed759)",
+        "basis": "strictly non-decreasing heap or geometry series across the recorded exits",
+        "note": "no series rose monotonically"
+      }
+    ],
+    "notEvaluatedByThisTool": [
+      {
+        "id": "M1-P99-DESKTOP",
+        "requirement": "desktop standing p99 ≤ 33 ms",
+        "tool": "perf-closeup"
+      },
+      {
+        "id": "M1-DESCENT-MAX",
+        "requirement": "no frame over 100 ms during the descent",
+        "tool": "transitions"
+      }
+    ],
+    "reason": null
+  },
+  "verdict": "pass",
+  "classification": {
+    "kind": "acceptance",
+    "reason": "every criterion this tool evaluates passed"
+  },
+  "errors": [],
+  "limits": [
+    "Forced collection is requested, not guaranteed: the trend and the node/listener/document deltas are reported beside the bytes for that reason.",
+    "Geometry counts come from renderer.info.memory.geometries through __vis3d.info(); they count live GPU resources, not retained JS objects.",
+    "A flat retained heap across these cycles is evidence about these cycles at this SHA, not proof of a leak-free build.",
+    "The 2 MiB figure in the result is a reporting band. M1 acceptance uses heap under 10 MB and geometry ±5.",
+    "This tool measures and classifies. It sets no acceptance threshold; the criteria it evaluates are quoted from VISUAL-002-M1-EVIDENCE.md §5.",
+    "A result belongs only to the repo.implementationHead it names, and only when repo.productionMatchesFrozen is true.",
+    "The v_bench 50 ms gate and the 2 MiB band are reporting classifications, never acceptance."
+  ]
+}

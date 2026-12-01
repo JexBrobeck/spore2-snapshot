@@ -1,0 +1,302 @@
+{
+  "schema": "audit-tool/2",
+  "tool": "preflight",
+  "toolVersion": "2.0.0",
+  "startedAt": "2026-12-01T03:41:26.001Z",
+  "endedAt": "2026-12-01T03:41:28.875Z",
+  "durationMs": 2874,
+  "repo": {
+    "head": "3919125fb2997d1188e3505818800f57f0c50d4d",
+    "branch": "HEAD",
+    "toolingHead": "bb90dec29e1508250095fda075e37901bad7467f",
+    "implementationHead": "3919125fb2997d1188e3505818800f57f0c50d4d",
+    "dirty": false,
+    "dirtyPaths": [],
+    "productionDirty": false,
+    "productionUntracked": [],
+    "frozenTarget": "2b21e91bb0c05656c61cf00b2b518e388a6a0550",
+    "frozenAncestor": true,
+    "productionMatchesFrozen": true,
+    "error": null,
+    "productionDiff": {
+      "state": "identical",
+      "error": null,
+      "exitStatus": 0
+    }
+  },
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "win32",
+    "arch": "x64",
+    "cpus": 6,
+    "loadavg": [
+      0,
+      0,
+      0
+    ],
+    "viewport": [
+      1400,
+      850
+    ],
+    "cpuThrottle": 1,
+    "rafCap": null,
+    "query": "?nostart",
+    "chromeArgs": null,
+    "chromePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "page": {
+      "viewport": [
+        1400,
+        850
+      ],
+      "dpr": 2,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "cores": 6,
+      "deviceMemory": 16
+    }
+  },
+  "preconditions": [
+    {
+      "id": "page-ready",
+      "ok": true,
+      "detail": "window.__vis3d, window.__sys and window.__planet must all be present"
+    },
+    {
+      "id": "shared-scope",
+      "ok": true,
+      "detail": "setView and climbOut must be reachable (the classic scripts share one scope)"
+    },
+    {
+      "id": "webgl",
+      "ok": true,
+      "detail": "a WebGL context is required for any 3D measurement"
+    },
+    {
+      "id": "fixture-loads",
+      "ok": true,
+      "detail": "the committed world must load through Saves.open/Saves.apply"
+    },
+    {
+      "id": "living-tile",
+      "ok": true,
+      "detail": "a land tile with at least two measured animal lineages is required"
+    },
+    {
+      "id": "globe-draws",
+      "ok": true,
+      "detail": "the 3D globe must report triangles before the close-up is opened"
+    },
+    {
+      "id": "surface-mounts",
+      "ok": true,
+      "detail": "the 3D surface must mount on the close-up before any frame timing can be taken"
+    },
+    {
+      "id": "playing",
+      "ok": true,
+      "detail": "the close-up must be able to run"
+    }
+  ],
+  "validity": {
+    "status": "valid",
+    "checked": 1,
+    "failed": 0,
+    "reasons": [],
+    "guards": [
+      {
+        "id": "preconditions",
+        "ok": true,
+        "detail": "every precondition must pass before a preflight can be reported as green"
+      }
+    ]
+  },
+  "measurements": {
+    "fixture": "settled.s2w.txt",
+    "steps": [
+      {
+        "step": "page-ready",
+        "ok": true,
+        "detail": "window.__vis3d, window.__sys and window.__planet"
+      },
+      {
+        "step": "shared-scope",
+        "ok": true,
+        "detail": "setView and climbOut reachable on the page"
+      },
+      {
+        "step": "webgl",
+        "ok": true,
+        "detail": "a WebGL context can be created"
+      },
+      {
+        "step": "fixture-present",
+        "ok": true,
+        "detail": "C:\\Projects\\spore2-perf002-successor\\tests\\fixtures\\settled.s2w.txt"
+      },
+      {
+        "step": "fixture-loads",
+        "ok": true,
+        "detail": "settled.s2w.txt: 9 animals, 3 settlements"
+      },
+      {
+        "step": "living-tile",
+        "ok": true,
+        "detail": "tile 4615 with 6 land lineages"
+      },
+      {
+        "step": "globe-view",
+        "ok": true,
+        "detail": "view is globe"
+      },
+      {
+        "step": "globe-3d",
+        "ok": true,
+        "detail": "active"
+      },
+      {
+        "step": "globe-draws",
+        "ok": true,
+        "detail": "29120 triangles, 4 calls"
+      },
+      {
+        "step": "close-up-opens",
+        "ok": true,
+        "detail": "view is close"
+      },
+      {
+        "step": "surface-mounts",
+        "ok": true,
+        "detail": "56467 triangles, 22 calls"
+      },
+      {
+        "step": "playing",
+        "ok": true,
+        "detail": "23 live agents"
+      },
+      {
+        "step": "population-readable",
+        "ok": true,
+        "detail": "agents 22, rendered 15, hidden 7"
+      }
+    ],
+    "page": {
+      "view": "surface",
+      "webgl": true,
+      "viewport": [
+        1400,
+        850
+      ],
+      "dpr": 2,
+      "cores": 6,
+      "deviceMemory": 16,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "hasVis3d": true,
+      "hasSys": true,
+      "hasPlanet": true,
+      "hasSetView": true,
+      "hasClimbOut": true
+    },
+    "fixtureState": {
+      "ok": true,
+      "year": 45,
+      "W": 144,
+      "H": 72,
+      "N": 10368,
+      "animals": 9,
+      "plants": 10,
+      "fungi": 4,
+      "land": 6,
+      "settlements": 3
+    },
+    "tile": {
+      "ok": true,
+      "k": 4615,
+      "lineages": 6,
+      "i": 7,
+      "j": 32
+    },
+    "surface": {
+      "ok": true,
+      "active": true,
+      "info": {
+        "calls": 22,
+        "triangles": 56467,
+        "geometries": 24,
+        "plants": 260,
+        "fungi": 60,
+        "animals": 17,
+        "budget": {
+          "plants": 260,
+          "fungi": 60,
+          "animals": 160,
+          "grid": 64,
+          "leaf": 1,
+          "gills": true,
+          "effects": true
+        }
+      },
+      "triangles": 56467,
+      "calls": 22,
+      "agents": 22,
+      "animals": 17,
+      "hidden": 5
+    },
+    "population": {
+      "agents": 22,
+      "rendered": 15,
+      "hidden": 7,
+      "playing": true,
+      "view": "close",
+      "source": "window.__vis3d.surfaceDebug() / surfaceNow()"
+    }
+  },
+  "reporting": null,
+  "acceptance": {
+    "scope": "criterion",
+    "status": "not-evaluated",
+    "evaluated": 0,
+    "total": 0,
+    "milestone": "withheld — M1 acceptance needs all five criteria plus the visual record; no single tool can grant it",
+    "criteria": [],
+    "notEvaluatedByThisTool": [
+      {
+        "id": "M1-P99-DESKTOP",
+        "requirement": "desktop standing p99 ≤ 33 ms",
+        "tool": "perf-closeup"
+      },
+      {
+        "id": "M1-DESCENT-MAX",
+        "requirement": "no frame over 100 ms during the descent",
+        "tool": "transitions"
+      },
+      {
+        "id": "M1-GEOMETRY-RETURN",
+        "requirement": "geometry returns to baseline ±5",
+        "tool": "memory-cycles"
+      },
+      {
+        "id": "M1-HEAP-GROWTH",
+        "requirement": "heap growth under 10 MB",
+        "tool": "memory-cycles"
+      },
+      {
+        "id": "M1-NO-MONOTONIC",
+        "requirement": "no monotonic resource accumulation",
+        "tool": "memory-cycles"
+      }
+    ],
+    "reason": "preflight measures nothing, so it evaluates no M1 criterion"
+  },
+  "verdict": "not-evaluated",
+  "classification": {
+    "kind": "acceptance",
+    "reason": "preflight measures nothing, so it evaluates no M1 criterion"
+  },
+  "errors": [],
+  "limits": [
+    "A green preflight says a measurement is possible, not that the build is fast. It times no frame.",
+    "The population and playback reading is the one PERF-001 §2 asks for; it is a point-in-time snapshot, and the snapshot itself allocates.",
+    "This tool measures and classifies. It sets no acceptance threshold; the criteria it evaluates are quoted from VISUAL-002-M1-EVIDENCE.md §5.",
+    "A result belongs only to the repo.implementationHead it names, and only when repo.productionMatchesFrozen is true.",
+    "The v_bench 50 ms gate and the 2 MiB band are reporting classifications, never acceptance."
+  ]
+}
