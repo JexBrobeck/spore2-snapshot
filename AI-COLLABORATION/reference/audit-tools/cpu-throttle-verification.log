@@ -1,0 +1,18 @@
+14 passed, 0 failed
+rate=4
+Audit CPU target: {"requested":4,"applied":4}
+CPU target evidence {"primary":{"requested":4,"applied":4},"secondary":{"requested":4,"applied":4}}
+1 passed, 0 failed
+page errors: none
+runner: 1 passed, 0 failed (logged counts) — ok: every check passed
+exit=0
+rate=21
+Audit CPU target failed: {}
+TEST ERROR Error: CPU must be a whole number from 1 to 20
+    at requestedRate (C:\Projects\spore2-snapshot\codex-perf003-cpu\AI-COLLABORATION\reference\audit-tools\lib\cpu-throttle.js:6:11)
+    at applyCpuThrottle (C:\Projects\spore2-snapshot\codex-perf003-cpu\AI-COLLABORATION\reference\audit-tools\lib\cpu-throttle.js:12:21)
+    at module.exports (C:\Projects\spore2-snapshot\codex-perf003-cpu\AI-COLLABORATION\reference\audit-tools\cpu-throttle-run.js:11:25)
+    at Server.<anonymous> (C:\Projects\spore2-snapshot\codex-perf003-cpu\tests\serve.js:21:66)
+page errors: none
+runner: 0 passed, 0 failed (none) — FAILED: the test threw: CPU must be a whole number from 1 to 20
+exit=1
