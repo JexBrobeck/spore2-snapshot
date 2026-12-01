@@ -118,13 +118,74 @@ The protocol is only useful if these three never blur.
 Two further rules carried over from the existing channel: an auditor entry is never edited by the developer, and a
 disagreement is recorded rather than deleted.
 
-## 7. Current position
+## 7. Codex automatic archival and one-click publication
+
+Codex does not deliver evidence through chat. It archives it, and a human publishes it. That is the standing workflow,
+recorded here so it survives the conversations it was established in.
+
+### 7.1 What Codex does automatically
+
+Codex works in its **own detached worktree**, separate from the evidence branch it publishes to, and on every
+authorized execution it archives the result without being asked:
+
+1. **Raw artifacts are committed unmodified.** Result JSON is copied in as it was written, including failures,
+   `"verdict": "invalid"` and `"verdict": "browser-error"`. Nothing is edited, retried, trimmed or filled in after the
+   fact. An aborted self-test artifact is preserved *because* it was aborted.
+2. **A checkpoint document is committed beside the artifacts**, stating the local date, the tooling SHA, the frozen
+   target SHA, the environment (Node, Chrome, viewport, DPR, CPU throttle), the exact commands, the observed exit
+   codes, the disposition, and the limitations. Where the narrative and the raw artifact disagree, the raw artifact
+   governs.
+3. **The deposit manifest is updated** — `AI-COLLABORATION/renders/<deposit>/MANIFEST.md` gains one row per artifact
+   with its device, viewport, command and status.
+4. **The commit lands on the evidence branch**, here `codex/collab-001-m1-evidence`, as a plain commit on top of the
+   existing line. No force-push, no squash, no rebase, no amendment.
+5. **It does not merge, cherry-pick or deploy.** Publication is a separate act by a human.
+
+### 7.2 Publication is one click, and approval is one commit reference
+
+Publishing the branch is a single action in the host's interface; the branch then carries the evidence at a stable
+SHA. Approval is expressed the same way — as a SHA, not as a summary:
+
+```
+Approved evidence commit: <40-hex SHA>
+Branch: codex/collab-001-m1-evidence
+Deposit: AI-COLLABORATION/renders/<deposit>/
+```
+
+### 7.3 How an approved SHA is consumed
+
+Only that commit is replayed onto the line under work:
+
+```
+git fetch origin refs/heads/codex/collab-001-m1-evidence:refs/remotes/origin/codex/collab-001-m1-evidence
+git cherry-pick <approved SHA>          # its own diff only — not a branch merge
+```
+
+The distinction matters. The approved commit's **tree** may contain files added by its parents (for example an
+unapproved `debug.log`); the cherry-pick applies only the commit's own diff, so those files are not imported. Every
+cherry-pick is verified afterwards: the frozen implementation is still identical
+(`git diff --quiet <frozen> HEAD -- . ':(exclude)AI-COLLABORATION'`), the produced commit is the only new one, and the
+raw artifacts are byte-identical to those reviewed.
+
+An approved SHA authorises those artifacts. It does not authorise the branch, and it does not endorse the checkpoint's
+narrative where the raw JSON does not support it.
+
+### 7.4 What this workflow never does
+
+- Never rewrites or backfills the evidence it archives.
+- Never merges the evidence branch.
+- Never treats publication as acceptance: publication makes evidence retrievable, and only a verifier can accept it.
+- Never lets an archival commit touch production code; evidence commits are `AI-COLLABORATION/` only.
+
+## 8. Current position
 
 | Workstream | Status |
 |---|---|
 | M1 functional implementation | Approved |
 | M1 implementation freeze | Maintained at `2caed7592d12c417c87a0affb346bd037c8e2f56` |
 | PERF-001 runtime attribution | Awaiting Codex |
+| PERF-002 Windows tooling correction | Delivered for review — `58f351bc97bb03850b090d2465193522b98e5d15` on `main` |
+| BOOT-001 startup-order candidate | Delivered for review — `2625b6e67d4128e750a862e68c9420e036028bf5` on `boot-001-frame-init`, not merged |
 | M2–M6 prospective design (R2) | Accepted as design direction; archived in `reference/` |
 | Prospective design refinement (R3) | Authorized, archived, and the seven design questions resolved |
 | Camera precision study | Conducted by Freebuff; Codex verification outstanding |
@@ -133,7 +194,7 @@ disagreement is recorded rather than deleted.
 | M2–M6 implementation | Held — every milestone is gated on final M1 acceptance |
 | Final M1 acceptance | Withheld |
 
-## 8. What this protocol does not authorize
+## 9. What this protocol does not authorize
 
 - No production, simulation, test, diagnostic, acceptance-threshold, reference-hash or save-format change.
 - No overwriting of historical evidence.
