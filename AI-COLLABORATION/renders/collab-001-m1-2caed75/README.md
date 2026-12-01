@@ -1,10 +1,8 @@
 # COLLAB-001 — M1 evidence deposit (`2caed75`)
 
-This folder is the **deposit slot** for Codex's M1 visual evidence campaign. It is currently **empty**: the artifacts
-have not been archived, because the checkpoint was supplied from a Windows path this repository's agents cannot reach
-(see `AI-COLLABORATION/COLLAB-001-EVIDENCE-DISPOSITION.md` §1).
-
-An empty folder here means "not deposited", never "nothing to deposit".
+This folder is the **deposit slot** for Codex's M1 visual evidence campaign. The accessible Windows artifacts were
+deposited without image modification; `MANIFEST.md` records each file, its classification, and evidence that was not
+available as a standalone raw artifact.
 
 ## What belongs here
 
@@ -31,11 +29,11 @@ An empty folder here means "not deposited", never "nothing to deposit".
 6. **Statuses are reported, not decided.** This folder records what was captured. Whether a capture is adequate, and
    whether a limitation becomes an exception, is the auditor's and the director's call — never the deposit's.
 
-## Status (as recorded, awaiting artifacts)
+## Status (deposited evidence)
 
 | Item | Status | Evidence here |
 |---|---|---|
-| D4 | Partial | — |
-| D6 | Captured | — |
-| D7 | Unavailable under tested conditions | — |
-| M2 | Visual evidence failure (retained) | — |
+| D4 | Partial | `D5-animals-close.png` is related close evidence; no qualifying standalone D4 |
+| D6 | Captured | `D6-second-biome.png` |
+| D7 | Unavailable under tested conditions | Recorded missing in `MANIFEST.md` |
+| M2 | Visual evidence failure (retained) | `M2-mobile-organism-FAILED-M2-organisms-phone.png` |
