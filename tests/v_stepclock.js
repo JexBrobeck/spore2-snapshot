@@ -11,7 +11,13 @@ module.exports = async (page, log) => {
 
   /* income is paid in normal mode only; the page starts in creative mode (powers.js), so the test turns it off before measuring */
   const creative0 = await page.evaluate(() => __sys().creative);
-  if (creative0) await page.click('#creative');
+  if (creative0) {
+    const welcome = page.locator('#welcomeok');
+    if (await welcome.isVisible()) await welcome.click();
+    const powersTab = page.locator('.fr-icon[data-tab="powers"], [role="tab"][data-tab="powers"]').filter({ visible: true }).first();
+    if (!(await page.locator('#creative').isVisible())) await powersTab.click();
+    await page.click('#creative');
+  }
   const creative = await page.evaluate(() => __sys().creative);
   check('The page is in normal mode, where income is paid', creative === false, 'creative off', `creative ${creative}${creative0 ? ' (switched off by the test)' : ''}`);
   if (creative) { log(pass + ' passed, ' + fail + ' failed'); return; }
