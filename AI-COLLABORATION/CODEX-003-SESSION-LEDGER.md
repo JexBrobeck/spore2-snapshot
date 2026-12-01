@@ -28,3 +28,6 @@ QA branch: `codex/qa-001-browser-artifacts`, based on the exact M5 delivery abov
 Run `node tests/t_browser_artifacts.js` to check directory isolation, paths containing spaces, file writes and rejection of traversal. Passed on Windows. Linux browser execution remains unverified.
 
 Browser rerun session 52388. Run `node tests/run.js --full --pages --only v_smoke,v_saves,v_3d,v_3d_loss,v_3d_surface` with the browser environment above. Remaining non-page paths include the configurable knockout output (`KO_RAW`), fixture generation (`OUT`), fixture wrapping (`IN`) and optional legacy Acorn lookup fallback. For knockouts select a writable `KO_RAW` path and avoid overlap with timed rendering samples.
+## CODEX-006 — Publication checkpoint
+
+Browser batch 52388 completed with exit 0 and 164/164 checks across eight runs. See [runner output](QA-001-BROWSER-RUN.md). Check remote and working tree before selecting Publish branch in GitHub Desktop. Archive raw output and update this ledger at every meaningful checkpoint. Next independent assignment: run the excluded knockouts suite with an isolated writable KO_RAW destination.
