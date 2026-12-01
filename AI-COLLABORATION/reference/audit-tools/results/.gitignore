@@ -1,0 +1,4 @@
+# Measurement artifacts are environment-specific and are never committed.
+# The JSON files and traces name the SHA and machine that produced them; keep them on that machine.
+*
+!.gitignore
