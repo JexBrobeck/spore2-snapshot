@@ -1,0 +1,2259 @@
+{
+  "schema": "audit-tool/2",
+  "tool": "perf-closeup",
+  "toolVersion": "2.0.0",
+  "startedAt": "2026-12-01T03:42:39.617Z",
+  "endedAt": "2026-12-01T03:43:06.933Z",
+  "durationMs": 27317,
+  "repo": {
+    "head": "3919125fb2997d1188e3505818800f57f0c50d4d",
+    "branch": "HEAD",
+    "toolingHead": "bb90dec29e1508250095fda075e37901bad7467f",
+    "implementationHead": "3919125fb2997d1188e3505818800f57f0c50d4d",
+    "dirty": false,
+    "dirtyPaths": [],
+    "productionDirty": false,
+    "productionUntracked": [],
+    "frozenTarget": "2b21e91bb0c05656c61cf00b2b518e388a6a0550",
+    "frozenAncestor": true,
+    "productionMatchesFrozen": true,
+    "error": null,
+    "productionDiff": {
+      "state": "identical",
+      "error": null,
+      "exitStatus": 0
+    }
+  },
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "win32",
+    "arch": "x64",
+    "cpus": 6,
+    "loadavg": [
+      0,
+      0,
+      0
+    ],
+    "viewport": [
+      1400,
+      850
+    ],
+    "cpuThrottle": 1,
+    "rafCap": null,
+    "query": "?nostart",
+    "chromeArgs": null,
+    "chromePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "page": {
+      "viewport": [
+        1400,
+        850
+      ],
+      "dpr": 2,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "cores": 6,
+      "deviceMemory": 16
+    }
+  },
+  "preconditions": [
+    {
+      "id": "page-ready",
+      "ok": true,
+      "detail": "window.__vis3d, window.__sys and window.__planet must all be present"
+    },
+    {
+      "id": "shared-scope",
+      "ok": true,
+      "detail": "setView must be reachable (the page's classic scripts share one scope)"
+    },
+    {
+      "id": "webgl",
+      "ok": true,
+      "detail": "a WebGL context is required for any 3D measurement"
+    }
+  ],
+  "validity": {
+    "status": "valid",
+    "checked": 13,
+    "failed": 0,
+    "reasons": [],
+    "guards": [
+      {
+        "id": "production-matches-frozen",
+        "ok": true,
+        "detail": "the shipped files equal the frozen implementation"
+      },
+      {
+        "id": "fixture-loads",
+        "ok": true,
+        "detail": "settled.s2w.txt: 9 animal lineages"
+      },
+      {
+        "id": "living-tile",
+        "ok": true,
+        "detail": "tile 4615 carries 6 land lineages"
+      },
+      {
+        "id": "frames-3d",
+        "ok": true,
+        "detail": "3d: 558 frames, at least 120 are required"
+      },
+      {
+        "id": "span-3d",
+        "ok": true,
+        "detail": "3d: sampled 10023.1 ms of a requested 10000 ms"
+      },
+      {
+        "id": "population-3d",
+        "ok": true,
+        "detail": "3d: population 23"
+      },
+      {
+        "id": "profile-artifact-3d",
+        "ok": true,
+        "detail": "3d: the CPU profile artifact C:\\Projects\\spore2-perf002-successor\\AI-COLLABORATION\\reference\\audit-tools\\results\\perf-closeup-profile-3d-3919125f-2026-12-01T03-42-54-997Z-17e03c.cpuprofile.json"
+      },
+      {
+        "id": "profile-attribution-3d",
+        "ok": true,
+        "detail": "3d: the profile could not be attributed"
+      },
+      {
+        "id": "frames-2d",
+        "ok": true,
+        "detail": "2d: 121 frames, at least 120 are required"
+      },
+      {
+        "id": "span-2d",
+        "ok": true,
+        "detail": "2d: sampled 10041.6 ms of a requested 10000 ms"
+      },
+      {
+        "id": "population-2d",
+        "ok": true,
+        "detail": "2d: population 24"
+      },
+      {
+        "id": "profile-artifact-2d",
+        "ok": true,
+        "detail": "2d: the CPU profile artifact C:\\Projects\\spore2-perf002-successor\\AI-COLLABORATION\\reference\\audit-tools\\results\\perf-closeup-profile-2d-3919125f-2026-12-01T03-43-06-906Z-4e3dfa.cpuprofile.json"
+      },
+      {
+        "id": "profile-attribution-2d",
+        "ok": true,
+        "detail": "2d: the profile could not be attributed"
+      }
+    ]
+  },
+  "measurements": {
+    "fixture": "settled.s2w.txt",
+    "seconds": 10,
+    "minFrames": 120,
+    "modes": {
+      "3d": {
+        "summary": {
+          "frames": 558,
+          "median": 16.7,
+          "p95": 33.3,
+          "p99": 33.6,
+          "max": 66.7,
+          "mean": 17.939,
+          "overGate": 3,
+          "over2xMedian": 8,
+          "gateMs": 50
+        },
+        "reporting": {
+          "gateMs": 50,
+          "source": "tests/v_bench.js — \"no frame over 50 ms in any view\"",
+          "role": "reporting classification only; M1 acceptance uses p99 ≤ 33 ms and ≤ 100 ms during the descent",
+          "frames": 558,
+          "p99": 33.6,
+          "max": 66.7,
+          "overGate": 3,
+          "classification": "over-reporting-gate",
+          "bandMiB": 2
+        },
+        "frames": 559,
+        "spanMs": 10023.1,
+        "initialRafOffsetMs": 3.3,
+        "agents": 23,
+        "alive": 23,
+        "selected": null,
+        "stateBefore": {
+          "ok": true,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "hasPatch": true,
+          "patchTime": 1.359,
+          "population": 23,
+          "alive": 23,
+          "food": 40,
+          "foodMax": 50,
+          "lineages": 6,
+          "selected": null,
+          "triangles": 54865,
+          "geometries": 28,
+          "textures": 2,
+          "at": 5609.3,
+          "error": null
+        },
+        "stateAfter": {
+          "ok": true,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "hasPatch": true,
+          "patchTime": 18.859,
+          "population": 37,
+          "alive": 37,
+          "food": 22,
+          "foodMax": 50,
+          "lineages": 6,
+          "selected": null,
+          "triangles": 60517,
+          "geometries": 28,
+          "textures": 2,
+          "at": 17437.9,
+          "error": null
+        },
+        "intervals": [
+          16.5,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.5,
+          16.8,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.8,
+          16.6,
+          16.7,
+          33.3,
+          16.7,
+          16.6,
+          16.8,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          33.4,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.9,
+          16.4,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.6,
+          16.9,
+          16.6,
+          16.6,
+          16.7,
+          16.8,
+          16.6,
+          16.6,
+          16.7,
+          16.8,
+          16.6,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.8,
+          16.6,
+          16.7,
+          16.6,
+          16.8,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.8,
+          16.6,
+          16.6,
+          16.8,
+          16.7,
+          33.3,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.6,
+          16.8,
+          16.6,
+          16.6,
+          16.8,
+          16.6,
+          16.8,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          33.6,
+          16.5,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.8,
+          16.6,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.8,
+          16.6,
+          16.7,
+          16.6,
+          16.7,
+          16.8,
+          16.6,
+          16.6,
+          16.8,
+          16.7,
+          16.6,
+          16.8,
+          16.6,
+          16.7,
+          16.8,
+          16.6,
+          16.9,
+          16.5,
+          16.6,
+          16.7,
+          16.6,
+          16.7,
+          16.8,
+          16.7,
+          16.6,
+          17.6,
+          15.8,
+          16.7,
+          16.9,
+          16.5,
+          16.6,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.8,
+          16.6,
+          16.7,
+          16.6,
+          16.8,
+          16.9,
+          16.4,
+          16.7,
+          16.7,
+          16.6,
+          16.8,
+          17.1,
+          16.2,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.8,
+          16.7,
+          16.6,
+          16.7,
+          16.6,
+          66.7,
+          16.7,
+          16.7,
+          16.6,
+          16.8,
+          16.6,
+          16.7,
+          16.7,
+          16.9,
+          16.5,
+          16.6,
+          16.9,
+          16.5,
+          16.8,
+          16.7,
+          16.8,
+          16.5,
+          16.9,
+          16.5,
+          16.8,
+          16.7,
+          16.6,
+          16.5,
+          16.8,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.8,
+          16.6,
+          16.8,
+          16.6,
+          16.8,
+          33.3,
+          16.7,
+          16.7,
+          16.6,
+          16.6,
+          16.8,
+          16.6,
+          16.8,
+          16.6,
+          16.7,
+          16.6,
+          16.7,
+          16.8,
+          17.1,
+          16.2,
+          16.8,
+          16.6,
+          16.7,
+          33.3,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.8,
+          16.7,
+          16.6,
+          16.7,
+          16.8,
+          16.7,
+          16.9,
+          17.5,
+          15.6,
+          33.3,
+          16.7,
+          16.6,
+          16.8,
+          16.6,
+          16.7,
+          16.7,
+          33.4,
+          33.4,
+          16.6,
+          16.8,
+          16.6,
+          16.8,
+          16.6,
+          33.4,
+          33.3,
+          16.6,
+          16.8,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.9,
+          16.6,
+          16.6,
+          16.8,
+          16.6,
+          17.7,
+          15.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.6,
+          16.8,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.6,
+          16.8,
+          16.6,
+          16.8,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.6,
+          16.8,
+          16.7,
+          16.5,
+          16.9,
+          16.6,
+          16.7,
+          16.6,
+          16.8,
+          50.2,
+          33.2,
+          16.6,
+          16.7,
+          16.8,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.8,
+          33.3,
+          17,
+          16.4,
+          16.8,
+          16.5,
+          16.6,
+          16.7,
+          16.8,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          17.1,
+          16.3,
+          16.7,
+          16.7,
+          16.7,
+          33.3,
+          17.4,
+          16,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          50.3,
+          16.5,
+          16.6,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.8,
+          17.2,
+          16.1,
+          16.8,
+          33.3,
+          16.7,
+          16.7,
+          49.9,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.8,
+          16.7,
+          16.8,
+          33.3,
+          16.6,
+          16.7,
+          16.6,
+          16.8,
+          16.6,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.8,
+          16.7,
+          16.6,
+          16.7,
+          16.6,
+          16.7,
+          16.8,
+          16.6,
+          16.8,
+          33.6,
+          16.4,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.8,
+          16.6,
+          33.4,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          17.3,
+          16.6,
+          32.9,
+          33.5,
+          16.5,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.9,
+          16.7,
+          16.5,
+          16.8,
+          16.6,
+          16.7,
+          33.3,
+          16.7,
+          33.4,
+          16.6,
+          16.7,
+          16.7,
+          16.6,
+          16.8,
+          16.6,
+          16.8,
+          16.6,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.8,
+          16.6,
+          16.7,
+          16.7,
+          33.3,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.5,
+          16.8,
+          16.7,
+          16.8,
+          17.1,
+          16.2,
+          33.4,
+          17.2,
+          16.1,
+          17.1,
+          16.3,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          33.4,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.6,
+          16.8,
+          16.8,
+          16.6,
+          16.7,
+          16.6,
+          16.7,
+          16.9,
+          16.5,
+          16.6,
+          16.9,
+          17,
+          16.4,
+          33.3,
+          33.2,
+          17.5,
+          16.7,
+          15.9,
+          33.4,
+          16.6,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.8,
+          16.8,
+          33.3,
+          18,
+          15.4,
+          33.2,
+          17.1,
+          16.2,
+          16.7,
+          16.7,
+          16.7,
+          16.8,
+          17.1,
+          17.2,
+          15.8,
+          16.5,
+          33.4,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.8,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          33.6,
+          17.9,
+          15.2,
+          33.4
+        ],
+        "trace": {
+          "ok": true,
+          "events": 16993,
+          "file": "C:\\Projects\\spore2-perf002-successor\\AI-COLLABORATION\\reference\\audit-tools\\results\\perf-closeup-trace-3d-3919125f-2026-12-01T03-42-54-224Z-183f24.trace.json",
+          "error": null
+        },
+        "profile": {
+          "started": true,
+          "intervalMicros": 100,
+          "ok": true,
+          "file": "C:\\Projects\\spore2-perf002-successor\\AI-COLLABORATION\\reference\\audit-tools\\results\\perf-closeup-profile-3d-3919125f-2026-12-01T03-42-54-997Z-17e03c.cpuprofile.json",
+          "bytes": 483003,
+          "samples": 13784,
+          "nodes": 361,
+          "durationMs": 11728910,
+          "attribution": {
+            "ok": true,
+            "totalMs": 11917.734,
+            "samples": 13784,
+            "functions": 307,
+            "top": [
+              {
+                "functionName": "(idle)",
+                "url": "",
+                "line": 0,
+                "selfMs": 3133.63,
+                "pct": 26.294
+              },
+              {
+                "functionName": "(program)",
+                "url": "",
+                "line": 0,
+                "selfMs": 2716.279,
+                "pct": 22.792
+              },
+              {
+                "functionName": "step",
+                "url": "http://localhost:65525/closeup.js",
+                "line": 771,
+                "selfMs": 1694.188,
+                "pct": 14.216
+              },
+              {
+                "functionName": "tick",
+                "url": "http://localhost:65525/loop.js",
+                "line": 36,
+                "selfMs": 1060.217,
+                "pct": 8.896
+              },
+              {
+                "functionName": "reliefKey",
+                "url": "http://localhost:65525/vis3d-surface-core.js",
+                "line": 156,
+                "selfMs": 591.783,
+                "pct": 4.966
+              },
+              {
+                "functionName": "dx",
+                "url": "http://localhost:65525/closeup.js",
+                "line": 638,
+                "selfMs": 409.873,
+                "pct": 3.439
+              },
+              {
+                "functionName": "dy",
+                "url": "http://localhost:65525/closeup.js",
+                "line": 644,
+                "selfMs": 375.834,
+                "pct": 3.154
+              },
+              {
+                "functionName": "think",
+                "url": "http://localhost:65525/closeup.js",
+                "line": 113,
+                "selfMs": 167.462,
+                "pct": 1.405
+              },
+              {
+                "functionName": "bufferSubData",
+                "url": "",
+                "line": 0,
+                "selfMs": 126.799,
+                "pct": 1.064
+              },
+              {
+                "functionName": "(garbage collector)",
+                "url": "",
+                "line": 0,
+                "selfMs": 76.634,
+                "pct": 0.643
+              },
+              {
+                "functionName": "updateAnimals",
+                "url": "http://localhost:65525/vis3d-surface.js",
+                "line": 219,
+                "selfMs": 75.024,
+                "pct": 0.63
+              },
+              {
+                "functionName": "patchCard",
+                "url": "http://localhost:65525/closeview.js",
+                "line": 163,
+                "selfMs": 53.039,
+                "pct": 0.445
+              },
+              {
+                "functionName": "brainRun",
+                "url": "http://localhost:65525/sim.js",
+                "line": 450,
+                "selfMs": 44.604,
+                "pct": 0.374
+              },
+              {
+                "functionName": "brainTrial",
+                "url": "http://localhost:65525/sim.js",
+                "line": 473,
+                "selfMs": 44.377,
+                "pct": 0.372
+              },
+              {
+                "functionName": "requestAnimationFrame",
+                "url": "",
+                "line": 0,
+                "selfMs": 44.134,
+                "pct": 0.37
+              },
+              {
+                "functionName": "Mem",
+                "url": "http://localhost:65525/closeup.js",
+                "line": 11,
+                "selfMs": 43.535,
+                "pct": 0.365
+              },
+              {
+                "functionName": "nextRand",
+                "url": "http://localhost:65525/sim.js",
+                "line": 857,
+                "selfMs": 40.691,
+                "pct": 0.341
+              },
+              {
+                "functionName": "submit",
+                "url": "http://localhost:65525/vis3d-frame-record.js",
+                "line": 104,
+                "selfMs": 40.55,
+                "pct": 0.34
+              },
+              {
+                "functionName": "frame",
+                "url": "http://localhost:65525/vis3d-surface.js",
+                "line": 337,
+                "selfMs": 35.543,
+                "pct": 0.298
+              },
+              {
+                "functionName": "poseMatrix",
+                "url": "http://localhost:65525/vis3d-surface.js",
+                "line": 206,
+                "selfMs": 33.981,
+                "pct": 0.285
+              }
+            ],
+            "buckets": [
+              {
+                "id": "other",
+                "what": "everything not in a named bucket",
+                "ms": 3643.436,
+                "pct": 30.572,
+                "functions": 299
+              },
+              {
+                "id": "idle",
+                "what": "idle (not attributable to script)",
+                "ms": 3133.63,
+                "pct": 26.294,
+                "functions": 1
+              },
+              {
+                "id": "program",
+                "what": "engine program overhead",
+                "ms": 2716.279,
+                "pct": 22.792,
+                "functions": 1
+              },
+              {
+                "id": "patch.step",
+                "what": "simulation step of the close-up patch",
+                "ms": 1694.188,
+                "pct": 14.216,
+                "functions": 1
+              },
+              {
+                "id": "reliefKey",
+                "what": "terrain window key / structural rebuild trigger",
+                "ms": 591.783,
+                "pct": 4.966,
+                "functions": 1
+              },
+              {
+                "id": "gc",
+                "what": "garbage collector",
+                "ms": 76.634,
+                "pct": 0.643,
+                "functions": 1
+              },
+              {
+                "id": "patchCard",
+                "what": "close-up card drawing",
+                "ms": 53.039,
+                "pct": 0.445,
+                "functions": 1
+              },
+              {
+                "id": "render.submit",
+                "what": "renderer submission (three.js render path and GL calls)",
+                "ms": 8.745,
+                "pct": 0.073,
+                "functions": 2
+              },
+              {
+                "id": "drawPatch",
+                "what": "close-up patch drawing",
+                "ms": 0,
+                "pct": 0,
+                "functions": 0
+              }
+            ],
+            "namedMissing": [
+              "drawPatch"
+            ],
+            "note": "these required buckets never appeared on the stack: drawPatch — the run cannot attribute them, which is not the same as zero cost"
+          },
+          "error": null
+        },
+        "criterionApplies": true
+      },
+      "2d": {
+        "summary": {
+          "frames": 121,
+          "median": 83.4,
+          "p95": 100.1,
+          "p99": 100.3,
+          "max": 116.7,
+          "mean": 82.589,
+          "overGate": 121,
+          "over2xMedian": 0,
+          "gateMs": 50
+        },
+        "reporting": {
+          "gateMs": 50,
+          "source": "tests/v_bench.js — \"no frame over 50 ms in any view\"",
+          "role": "reporting classification only; M1 acceptance uses p99 ≤ 33 ms and ≤ 100 ms during the descent",
+          "frames": 121,
+          "p99": 100.3,
+          "max": 116.7,
+          "overGate": 121,
+          "classification": "over-reporting-gate",
+          "bandMiB": 2
+        },
+        "frames": 122,
+        "spanMs": 10041.6,
+        "initialRafOffsetMs": 24.8,
+        "agents": 24,
+        "alive": 24,
+        "selected": null,
+        "stateBefore": {
+          "ok": true,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "hasPatch": true,
+          "patchTime": 0.89,
+          "population": 24,
+          "alive": 24,
+          "food": 45,
+          "foodMax": 50,
+          "lineages": 6,
+          "selected": null,
+          "triangles": 29120,
+          "geometries": 17,
+          "textures": 2,
+          "at": 18856.9,
+          "error": null
+        },
+        "stateAfter": {
+          "ok": true,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "hasPatch": true,
+          "patchTime": 16.457,
+          "population": 40,
+          "alive": 40,
+          "food": 32,
+          "foodMax": 50,
+          "lineages": 6,
+          "selected": null,
+          "triangles": 29120,
+          "geometries": 17,
+          "textures": 2,
+          "at": 29320.9,
+          "error": null
+        },
+        "intervals": [
+          100.1,
+          100.1,
+          100.1,
+          100.1,
+          83.5,
+          100,
+          100.1,
+          100.1,
+          83.4,
+          83.4,
+          100.2,
+          83.3,
+          100.2,
+          83.4,
+          100,
+          83.4,
+          83.6,
+          83.3,
+          100.2,
+          83.4,
+          83.7,
+          83.1,
+          66.7,
+          83.4,
+          66.7,
+          83.5,
+          83.3,
+          83.6,
+          66.7,
+          83.4,
+          83.4,
+          83.6,
+          83.2,
+          66.8,
+          100,
+          83.5,
+          66.7,
+          83.4,
+          83.6,
+          83.2,
+          66.9,
+          83.3,
+          83.5,
+          83.6,
+          83.2,
+          83.4,
+          83.4,
+          116.7,
+          100.1,
+          83.5,
+          83.6,
+          100,
+          83.4,
+          83.4,
+          83.4,
+          100.2,
+          83.2,
+          100.3,
+          83.2,
+          83.5,
+          83.4,
+          66.7,
+          83.5,
+          83.4,
+          83.5,
+          83.6,
+          83.2,
+          66.8,
+          83.5,
+          66.5,
+          83.4,
+          83.5,
+          66.7,
+          66.7,
+          83.4,
+          83.5,
+          83.6,
+          83.2,
+          83.4,
+          66.7,
+          83.5,
+          66.7,
+          66.7,
+          83.4,
+          66.7,
+          83.5,
+          66.8,
+          83.3,
+          66.8,
+          83.3,
+          66.8,
+          66.7,
+          83.5,
+          83.5,
+          83.4,
+          66.8,
+          83.2,
+          83.5,
+          66.7,
+          83.4,
+          83.5,
+          83.3,
+          83.4,
+          83.5,
+          83.4,
+          66.8,
+          83.3,
+          83.5,
+          83.5,
+          66.5,
+          83.6,
+          83.3,
+          83.6,
+          83.3,
+          66.7,
+          83.4,
+          83.5,
+          83.4,
+          83.3,
+          83.5,
+          83.4
+        ],
+        "trace": {
+          "ok": true,
+          "events": 5387,
+          "file": "C:\\Projects\\spore2-perf002-successor\\AI-COLLABORATION\\reference\\audit-tools\\results\\perf-closeup-trace-2d-3919125f-2026-12-01T03-43-06-752Z-95adee.trace.json",
+          "error": null
+        },
+        "profile": {
+          "started": true,
+          "intervalMicros": 100,
+          "ok": true,
+          "file": "C:\\Projects\\spore2-perf002-successor\\AI-COLLABORATION\\reference\\audit-tools\\results\\perf-closeup-profile-2d-3919125f-2026-12-01T03-43-06-906Z-4e3dfa.cpuprofile.json",
+          "bytes": 402076,
+          "samples": 15854,
+          "nodes": 133,
+          "durationMs": 10416083,
+          "attribution": {
+            "ok": true,
+            "totalMs": 10422.638,
+            "samples": 15854,
+            "functions": 111,
+            "top": [
+              {
+                "functionName": "(idle)",
+                "url": "",
+                "line": 0,
+                "selfMs": 8561.531,
+                "pct": 82.144
+              },
+              {
+                "functionName": "(program)",
+                "url": "",
+                "line": 0,
+                "selfMs": 526.771,
+                "pct": 5.054
+              },
+              {
+                "functionName": "leaf",
+                "url": "http://localhost:65525/art.js",
+                "line": 288,
+                "selfMs": 165.951,
+                "pct": 1.592
+              },
+              {
+                "functionName": "step",
+                "url": "http://localhost:65525/closeup.js",
+                "line": 771,
+                "selfMs": 135.65,
+                "pct": 1.301
+              },
+              {
+                "functionName": "tick",
+                "url": "http://localhost:65525/loop.js",
+                "line": 36,
+                "selfMs": 104.131,
+                "pct": 0.999
+              },
+              {
+                "functionName": "fill",
+                "url": "",
+                "line": 0,
+                "selfMs": 79.823,
+                "pct": 0.766
+              },
+              {
+                "functionName": "save",
+                "url": "",
+                "line": 0,
+                "selfMs": 79.54,
+                "pct": 0.763
+              },
+              {
+                "functionName": "plant",
+                "url": "http://localhost:65525/art.js",
+                "line": 309,
+                "selfMs": 71.501,
+                "pct": 0.686
+              },
+              {
+                "functionName": "drawPatch",
+                "url": "http://localhost:65525/closeview.js",
+                "line": 73,
+                "selfMs": 45.669,
+                "pct": 0.438
+              },
+              {
+                "functionName": "(garbage collector)",
+                "url": "",
+                "line": 0,
+                "selfMs": 41.978,
+                "pct": 0.403
+              },
+              {
+                "functionName": "creature",
+                "url": "http://localhost:65525/art.js",
+                "line": 15,
+                "selfMs": 40.461,
+                "pct": 0.388
+              },
+              {
+                "functionName": "ellipse",
+                "url": "",
+                "line": 0,
+                "selfMs": 36.591,
+                "pct": 0.351
+              },
+              {
+                "functionName": "restore",
+                "url": "",
+                "line": 0,
+                "selfMs": 35.627,
+                "pct": 0.342
+              },
+              {
+                "functionName": "stroke",
+                "url": "",
+                "line": 0,
+                "selfMs": 32.612,
+                "pct": 0.313
+              },
+              {
+                "functionName": "rotate",
+                "url": "",
+                "line": 0,
+                "selfMs": 31.588,
+                "pct": 0.303
+              },
+              {
+                "functionName": "dx",
+                "url": "http://localhost:65525/closeup.js",
+                "line": 638,
+                "selfMs": 29.95,
+                "pct": 0.287
+              },
+              {
+                "functionName": "dy",
+                "url": "http://localhost:65525/closeup.js",
+                "line": 644,
+                "selfMs": 28.002,
+                "pct": 0.269
+              },
+              {
+                "functionName": "stroke",
+                "url": "",
+                "line": 0,
+                "selfMs": 26.015,
+                "pct": 0.25
+              },
+              {
+                "functionName": "(anonymous)",
+                "url": "http://localhost:65525/art.js",
+                "line": 283,
+                "selfMs": 22.766,
+                "pct": 0.218
+              },
+              {
+                "functionName": "drawView",
+                "url": "http://localhost:65525/closeview.js",
+                "line": 219,
+                "selfMs": 20.507,
+                "pct": 0.197
+              }
+            ],
+            "buckets": [
+              {
+                "id": "idle",
+                "what": "idle (not attributable to script)",
+                "ms": 8561.531,
+                "pct": 82.144,
+                "functions": 1
+              },
+              {
+                "id": "other",
+                "what": "everything not in a named bucket",
+                "ms": 1104.823,
+                "pct": 10.6,
+                "functions": 105
+              },
+              {
+                "id": "program",
+                "what": "engine program overhead",
+                "ms": 526.771,
+                "pct": 5.054,
+                "functions": 1
+              },
+              {
+                "id": "patch.step",
+                "what": "simulation step of the close-up patch",
+                "ms": 135.65,
+                "pct": 1.301,
+                "functions": 1
+              },
+              {
+                "id": "drawPatch",
+                "what": "close-up patch drawing",
+                "ms": 45.669,
+                "pct": 0.438,
+                "functions": 1
+              },
+              {
+                "id": "gc",
+                "what": "garbage collector",
+                "ms": 41.978,
+                "pct": 0.403,
+                "functions": 1
+              },
+              {
+                "id": "patchCard",
+                "what": "close-up card drawing",
+                "ms": 6.216,
+                "pct": 0.06,
+                "functions": 1
+              },
+              {
+                "id": "reliefKey",
+                "what": "terrain window key / structural rebuild trigger",
+                "ms": 0,
+                "pct": 0,
+                "functions": 0
+              },
+              {
+                "id": "render.submit",
+                "what": "renderer submission (three.js render path and GL calls)",
+                "ms": 0,
+                "pct": 0,
+                "functions": 0
+              }
+            ],
+            "namedMissing": [
+              "reliefKey",
+              "render.submit"
+            ],
+            "note": "these required buckets never appeared on the stack: reliefKey, render.submit — the run cannot attribute them, which is not the same as zero cost"
+          },
+          "error": null
+        },
+        "criterionApplies": false
+      }
+    },
+    "profiles": {
+      "3d": {
+        "started": true,
+        "intervalMicros": 100,
+        "ok": true,
+        "file": "C:\\Projects\\spore2-perf002-successor\\AI-COLLABORATION\\reference\\audit-tools\\results\\perf-closeup-profile-3d-3919125f-2026-12-01T03-42-54-997Z-17e03c.cpuprofile.json",
+        "bytes": 483003,
+        "samples": 13784,
+        "nodes": 361,
+        "durationMs": 11728910,
+        "attribution": {
+          "ok": true,
+          "totalMs": 11917.734,
+          "samples": 13784,
+          "functions": 307,
+          "top": [
+            {
+              "functionName": "(idle)",
+              "url": "",
+              "line": 0,
+              "selfMs": 3133.63,
+              "pct": 26.294
+            },
+            {
+              "functionName": "(program)",
+              "url": "",
+              "line": 0,
+              "selfMs": 2716.279,
+              "pct": 22.792
+            },
+            {
+              "functionName": "step",
+              "url": "http://localhost:65525/closeup.js",
+              "line": 771,
+              "selfMs": 1694.188,
+              "pct": 14.216
+            },
+            {
+              "functionName": "tick",
+              "url": "http://localhost:65525/loop.js",
+              "line": 36,
+              "selfMs": 1060.217,
+              "pct": 8.896
+            },
+            {
+              "functionName": "reliefKey",
+              "url": "http://localhost:65525/vis3d-surface-core.js",
+              "line": 156,
+              "selfMs": 591.783,
+              "pct": 4.966
+            },
+            {
+              "functionName": "dx",
+              "url": "http://localhost:65525/closeup.js",
+              "line": 638,
+              "selfMs": 409.873,
+              "pct": 3.439
+            },
+            {
+              "functionName": "dy",
+              "url": "http://localhost:65525/closeup.js",
+              "line": 644,
+              "selfMs": 375.834,
+              "pct": 3.154
+            },
+            {
+              "functionName": "think",
+              "url": "http://localhost:65525/closeup.js",
+              "line": 113,
+              "selfMs": 167.462,
+              "pct": 1.405
+            },
+            {
+              "functionName": "bufferSubData",
+              "url": "",
+              "line": 0,
+              "selfMs": 126.799,
+              "pct": 1.064
+            },
+            {
+              "functionName": "(garbage collector)",
+              "url": "",
+              "line": 0,
+              "selfMs": 76.634,
+              "pct": 0.643
+            },
+            {
+              "functionName": "updateAnimals",
+              "url": "http://localhost:65525/vis3d-surface.js",
+              "line": 219,
+              "selfMs": 75.024,
+              "pct": 0.63
+            },
+            {
+              "functionName": "patchCard",
+              "url": "http://localhost:65525/closeview.js",
+              "line": 163,
+              "selfMs": 53.039,
+              "pct": 0.445
+            },
+            {
+              "functionName": "brainRun",
+              "url": "http://localhost:65525/sim.js",
+              "line": 450,
+              "selfMs": 44.604,
+              "pct": 0.374
+            },
+            {
+              "functionName": "brainTrial",
+              "url": "http://localhost:65525/sim.js",
+              "line": 473,
+              "selfMs": 44.377,
+              "pct": 0.372
+            },
+            {
+              "functionName": "requestAnimationFrame",
+              "url": "",
+              "line": 0,
+              "selfMs": 44.134,
+              "pct": 0.37
+            },
+            {
+              "functionName": "Mem",
+              "url": "http://localhost:65525/closeup.js",
+              "line": 11,
+              "selfMs": 43.535,
+              "pct": 0.365
+            },
+            {
+              "functionName": "nextRand",
+              "url": "http://localhost:65525/sim.js",
+              "line": 857,
+              "selfMs": 40.691,
+              "pct": 0.341
+            },
+            {
+              "functionName": "submit",
+              "url": "http://localhost:65525/vis3d-frame-record.js",
+              "line": 104,
+              "selfMs": 40.55,
+              "pct": 0.34
+            },
+            {
+              "functionName": "frame",
+              "url": "http://localhost:65525/vis3d-surface.js",
+              "line": 337,
+              "selfMs": 35.543,
+              "pct": 0.298
+            },
+            {
+              "functionName": "poseMatrix",
+              "url": "http://localhost:65525/vis3d-surface.js",
+              "line": 206,
+              "selfMs": 33.981,
+              "pct": 0.285
+            }
+          ],
+          "buckets": [
+            {
+              "id": "other",
+              "what": "everything not in a named bucket",
+              "ms": 3643.436,
+              "pct": 30.572,
+              "functions": 299
+            },
+            {
+              "id": "idle",
+              "what": "idle (not attributable to script)",
+              "ms": 3133.63,
+              "pct": 26.294,
+              "functions": 1
+            },
+            {
+              "id": "program",
+              "what": "engine program overhead",
+              "ms": 2716.279,
+              "pct": 22.792,
+              "functions": 1
+            },
+            {
+              "id": "patch.step",
+              "what": "simulation step of the close-up patch",
+              "ms": 1694.188,
+              "pct": 14.216,
+              "functions": 1
+            },
+            {
+              "id": "reliefKey",
+              "what": "terrain window key / structural rebuild trigger",
+              "ms": 591.783,
+              "pct": 4.966,
+              "functions": 1
+            },
+            {
+              "id": "gc",
+              "what": "garbage collector",
+              "ms": 76.634,
+              "pct": 0.643,
+              "functions": 1
+            },
+            {
+              "id": "patchCard",
+              "what": "close-up card drawing",
+              "ms": 53.039,
+              "pct": 0.445,
+              "functions": 1
+            },
+            {
+              "id": "render.submit",
+              "what": "renderer submission (three.js render path and GL calls)",
+              "ms": 8.745,
+              "pct": 0.073,
+              "functions": 2
+            },
+            {
+              "id": "drawPatch",
+              "what": "close-up patch drawing",
+              "ms": 0,
+              "pct": 0,
+              "functions": 0
+            }
+          ],
+          "namedMissing": [
+            "drawPatch"
+          ],
+          "note": "these required buckets never appeared on the stack: drawPatch — the run cannot attribute them, which is not the same as zero cost"
+        },
+        "error": null
+      },
+      "2d": {
+        "started": true,
+        "intervalMicros": 100,
+        "ok": true,
+        "file": "C:\\Projects\\spore2-perf002-successor\\AI-COLLABORATION\\reference\\audit-tools\\results\\perf-closeup-profile-2d-3919125f-2026-12-01T03-43-06-906Z-4e3dfa.cpuprofile.json",
+        "bytes": 402076,
+        "samples": 15854,
+        "nodes": 133,
+        "durationMs": 10416083,
+        "attribution": {
+          "ok": true,
+          "totalMs": 10422.638,
+          "samples": 15854,
+          "functions": 111,
+          "top": [
+            {
+              "functionName": "(idle)",
+              "url": "",
+              "line": 0,
+              "selfMs": 8561.531,
+              "pct": 82.144
+            },
+            {
+              "functionName": "(program)",
+              "url": "",
+              "line": 0,
+              "selfMs": 526.771,
+              "pct": 5.054
+            },
+            {
+              "functionName": "leaf",
+              "url": "http://localhost:65525/art.js",
+              "line": 288,
+              "selfMs": 165.951,
+              "pct": 1.592
+            },
+            {
+              "functionName": "step",
+              "url": "http://localhost:65525/closeup.js",
+              "line": 771,
+              "selfMs": 135.65,
+              "pct": 1.301
+            },
+            {
+              "functionName": "tick",
+              "url": "http://localhost:65525/loop.js",
+              "line": 36,
+              "selfMs": 104.131,
+              "pct": 0.999
+            },
+            {
+              "functionName": "fill",
+              "url": "",
+              "line": 0,
+              "selfMs": 79.823,
+              "pct": 0.766
+            },
+            {
+              "functionName": "save",
+              "url": "",
+              "line": 0,
+              "selfMs": 79.54,
+              "pct": 0.763
+            },
+            {
+              "functionName": "plant",
+              "url": "http://localhost:65525/art.js",
+              "line": 309,
+              "selfMs": 71.501,
+              "pct": 0.686
+            },
+            {
+              "functionName": "drawPatch",
+              "url": "http://localhost:65525/closeview.js",
+              "line": 73,
+              "selfMs": 45.669,
+              "pct": 0.438
+            },
+            {
+              "functionName": "(garbage collector)",
+              "url": "",
+              "line": 0,
+              "selfMs": 41.978,
+              "pct": 0.403
+            },
+            {
+              "functionName": "creature",
+              "url": "http://localhost:65525/art.js",
+              "line": 15,
+              "selfMs": 40.461,
+              "pct": 0.388
+            },
+            {
+              "functionName": "ellipse",
+              "url": "",
+              "line": 0,
+              "selfMs": 36.591,
+              "pct": 0.351
+            },
+            {
+              "functionName": "restore",
+              "url": "",
+              "line": 0,
+              "selfMs": 35.627,
+              "pct": 0.342
+            },
+            {
+              "functionName": "stroke",
+              "url": "",
+              "line": 0,
+              "selfMs": 32.612,
+              "pct": 0.313
+            },
+            {
+              "functionName": "rotate",
+              "url": "",
+              "line": 0,
+              "selfMs": 31.588,
+              "pct": 0.303
+            },
+            {
+              "functionName": "dx",
+              "url": "http://localhost:65525/closeup.js",
+              "line": 638,
+              "selfMs": 29.95,
+              "pct": 0.287
+            },
+            {
+              "functionName": "dy",
+              "url": "http://localhost:65525/closeup.js",
+              "line": 644,
+              "selfMs": 28.002,
+              "pct": 0.269
+            },
+            {
+              "functionName": "stroke",
+              "url": "",
+              "line": 0,
+              "selfMs": 26.015,
+              "pct": 0.25
+            },
+            {
+              "functionName": "(anonymous)",
+              "url": "http://localhost:65525/art.js",
+              "line": 283,
+              "selfMs": 22.766,
+              "pct": 0.218
+            },
+            {
+              "functionName": "drawView",
+              "url": "http://localhost:65525/closeview.js",
+              "line": 219,
+              "selfMs": 20.507,
+              "pct": 0.197
+            }
+          ],
+          "buckets": [
+            {
+              "id": "idle",
+              "what": "idle (not attributable to script)",
+              "ms": 8561.531,
+              "pct": 82.144,
+              "functions": 1
+            },
+            {
+              "id": "other",
+              "what": "everything not in a named bucket",
+              "ms": 1104.823,
+              "pct": 10.6,
+              "functions": 105
+            },
+            {
+              "id": "program",
+              "what": "engine program overhead",
+              "ms": 526.771,
+              "pct": 5.054,
+              "functions": 1
+            },
+            {
+              "id": "patch.step",
+              "what": "simulation step of the close-up patch",
+              "ms": 135.65,
+              "pct": 1.301,
+              "functions": 1
+            },
+            {
+              "id": "drawPatch",
+              "what": "close-up patch drawing",
+              "ms": 45.669,
+              "pct": 0.438,
+              "functions": 1
+            },
+            {
+              "id": "gc",
+              "what": "garbage collector",
+              "ms": 41.978,
+              "pct": 0.403,
+              "functions": 1
+            },
+            {
+              "id": "patchCard",
+              "what": "close-up card drawing",
+              "ms": 6.216,
+              "pct": 0.06,
+              "functions": 1
+            },
+            {
+              "id": "reliefKey",
+              "what": "terrain window key / structural rebuild trigger",
+              "ms": 0,
+              "pct": 0,
+              "functions": 0
+            },
+            {
+              "id": "render.submit",
+              "what": "renderer submission (three.js render path and GL calls)",
+              "ms": 0,
+              "pct": 0,
+              "functions": 0
+            }
+          ],
+          "namedMissing": [
+            "reliefKey",
+            "render.submit"
+          ],
+          "note": "these required buckets never appeared on the stack: reliefKey, render.submit — the run cannot attribute them, which is not the same as zero cost"
+        },
+        "error": null
+      }
+    },
+    "traces": {
+      "3d": {
+        "ok": true,
+        "events": 16993,
+        "file": "C:\\Projects\\spore2-perf002-successor\\AI-COLLABORATION\\reference\\audit-tools\\results\\perf-closeup-trace-3d-3919125f-2026-12-01T03-42-54-224Z-183f24.trace.json",
+        "error": null
+      },
+      "2d": {
+        "ok": true,
+        "events": 5387,
+        "file": "C:\\Projects\\spore2-perf002-successor\\AI-COLLABORATION\\reference\\audit-tools\\results\\perf-closeup-trace-2d-3919125f-2026-12-01T03-43-06-752Z-95adee.trace.json",
+        "error": null
+      }
+    },
+    "equivalence": {
+      "3d": {
+        "mode": "3d",
+        "conditions": {
+          "fixture": "settled.s2w.txt",
+          "tile": null
+        },
+        "before": {
+          "ok": true,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "hasPatch": true,
+          "patchTime": 1.359,
+          "population": 23,
+          "alive": 23,
+          "food": 40,
+          "foodMax": 50,
+          "lineages": 6,
+          "selected": null,
+          "triangles": 54865,
+          "geometries": 28,
+          "textures": 2,
+          "at": 5609.3,
+          "error": null
+        },
+        "after": {
+          "ok": true,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "hasPatch": true,
+          "patchTime": 18.859,
+          "population": 37,
+          "alive": 37,
+          "food": 22,
+          "foodMax": 50,
+          "lineages": 6,
+          "selected": null,
+          "triangles": 60517,
+          "geometries": 28,
+          "textures": 2,
+          "at": 17437.9,
+          "error": null
+        },
+        "deltas": {
+          "population": {
+            "before": 23,
+            "after": 37,
+            "changed": true
+          },
+          "alive": {
+            "before": 23,
+            "after": 37,
+            "changed": true
+          },
+          "food": {
+            "before": 40,
+            "after": 22,
+            "changed": true
+          },
+          "lineages": {
+            "before": 6,
+            "after": 6,
+            "changed": false
+          },
+          "playing": {
+            "before": true,
+            "after": true,
+            "changed": false
+          },
+          "speed": {
+            "before": null,
+            "after": null,
+            "changed": false
+          },
+          "view": {
+            "before": "close",
+            "after": "close",
+            "changed": false
+          }
+        },
+        "selected": {
+          "before": null,
+          "after": null,
+          "changed": false
+        },
+        "patchTime": {
+          "before": 1.359,
+          "after": 18.859
+        },
+        "equivalent": true
+      },
+      "2d": {
+        "mode": "2d",
+        "conditions": {
+          "fixture": "settled.s2w.txt",
+          "tile": null
+        },
+        "before": {
+          "ok": true,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "hasPatch": true,
+          "patchTime": 0.89,
+          "population": 24,
+          "alive": 24,
+          "food": 45,
+          "foodMax": 50,
+          "lineages": 6,
+          "selected": null,
+          "triangles": 29120,
+          "geometries": 17,
+          "textures": 2,
+          "at": 18856.9,
+          "error": null
+        },
+        "after": {
+          "ok": true,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "hasPatch": true,
+          "patchTime": 16.457,
+          "population": 40,
+          "alive": 40,
+          "food": 32,
+          "foodMax": 50,
+          "lineages": 6,
+          "selected": null,
+          "triangles": 29120,
+          "geometries": 17,
+          "textures": 2,
+          "at": 29320.9,
+          "error": null
+        },
+        "deltas": {
+          "population": {
+            "before": 24,
+            "after": 40,
+            "changed": true
+          },
+          "alive": {
+            "before": 24,
+            "after": 40,
+            "changed": true
+          },
+          "food": {
+            "before": 45,
+            "after": 32,
+            "changed": true
+          },
+          "lineages": {
+            "before": 6,
+            "after": 6,
+            "changed": false
+          },
+          "playing": {
+            "before": true,
+            "after": true,
+            "changed": false
+          },
+          "speed": {
+            "before": null,
+            "after": null,
+            "changed": false
+          },
+          "view": {
+            "before": "close",
+            "after": "close",
+            "changed": false
+          }
+        },
+        "selected": {
+          "before": null,
+          "after": null,
+          "changed": false
+        },
+        "patchTime": {
+          "before": 0.89,
+          "after": 16.457
+        },
+        "equivalent": true
+      }
+    },
+    "recovery": [],
+    "gpu": {
+      "ok": true,
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vendor": "Google Inc. (Intel)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "maxTexture": 16384,
+      "tier": null,
+      "bodyClass": "framed",
+      "error": null
+    },
+    "profile": {
+      "name": "desktop",
+      "viewport": [
+        1400,
+        850
+      ],
+      "dpr": 2,
+      "cpuThrottle": 1,
+      "criterionApplies": true,
+      "note": "unthrottled desktop viewport: the M1 desktop frame criterion applies"
+    },
+    "page": {
+      "view": "surface",
+      "webgl": true,
+      "viewport": [
+        1400,
+        850
+      ],
+      "dpr": 2,
+      "cores": 6,
+      "deviceMemory": 16,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "hasCam": true,
+      "hasCamMoving": true
+    },
+    "fixtureState": {
+      "ok": true,
+      "year": 45,
+      "W": 144,
+      "H": 72,
+      "N": 10368,
+      "animals": 9,
+      "plants": 10,
+      "fungi": 4,
+      "land": 6,
+      "settlements": 3
+    },
+    "tile": {
+      "ok": true,
+      "k": 4615,
+      "lineages": 6,
+      "i": 7,
+      "j": 32
+    },
+    "acceptanceInputs": {
+      "modes": {},
+      "profile": {
+        "name": "desktop",
+        "viewport": [
+          1400,
+          850
+        ],
+        "dpr": 2,
+        "cpuThrottle": 1,
+        "criterionApplies": true,
+        "note": "unthrottled desktop viewport: the M1 desktop frame criterion applies"
+      }
+    }
+  },
+  "reporting": {
+    "perMode": {
+      "3d": {
+        "gateMs": 50,
+        "source": "tests/v_bench.js — \"no frame over 50 ms in any view\"",
+        "role": "reporting classification only; M1 acceptance uses p99 ≤ 33 ms and ≤ 100 ms during the descent",
+        "frames": 558,
+        "p99": 33.6,
+        "max": 66.7,
+        "overGate": 3,
+        "classification": "over-reporting-gate",
+        "bandMiB": 2
+      },
+      "2d": {
+        "gateMs": 50,
+        "source": "tests/v_bench.js — \"no frame over 50 ms in any view\"",
+        "role": "reporting classification only; M1 acceptance uses p99 ≤ 33 ms and ≤ 100 ms during the descent",
+        "frames": 121,
+        "p99": 100.3,
+        "max": 116.7,
+        "overGate": 121,
+        "classification": "over-reporting-gate",
+        "bandMiB": 2
+      }
+    },
+    "note": "v_bench's 50 ms gate is descriptive. It is not M1 acceptance and was not used to decide one."
+  },
+  "acceptance": {
+    "scope": "M1-P99-DESKTOP",
+    "status": "fail",
+    "evaluated": 1,
+    "total": 1,
+    "milestone": "withheld — M1 acceptance needs all five criteria plus the visual record; no single tool can grant it",
+    "criteria": [
+      {
+        "id": "M1-P99-DESKTOP",
+        "requirement": "desktop standing p99 ≤ 33 ms",
+        "comparator": "lte",
+        "threshold": 33,
+        "measured": 33.6,
+        "unit": "ms",
+        "status": "fail",
+        "source": "AI-COLLABORATION/VISUAL-002-M1-EVIDENCE.md §5 (frozen at 2caed759)",
+        "basis": "rAF interval distribution over the 3D close-up at rest",
+        "note": null,
+        "mode": "3d"
+      }
+    ],
+    "notEvaluatedByThisTool": [
+      {
+        "id": "M1-DESCENT-MAX",
+        "requirement": "no frame over 100 ms during the descent",
+        "tool": "transitions"
+      },
+      {
+        "id": "M1-GEOMETRY-RETURN",
+        "requirement": "geometry returns to baseline ±5",
+        "tool": "memory-cycles"
+      },
+      {
+        "id": "M1-HEAP-GROWTH",
+        "requirement": "heap growth under 10 MB",
+        "tool": "memory-cycles"
+      },
+      {
+        "id": "M1-NO-MONOTONIC",
+        "requirement": "no monotonic resource accumulation",
+        "tool": "memory-cycles"
+      }
+    ],
+    "reason": null
+  },
+  "verdict": "fail",
+  "classification": {
+    "kind": "acceptance",
+    "reason": "M1-P99-DESKTOP: 33.6 ms (limit ≤ 33)"
+  },
+  "errors": [],
+  "limits": [
+    "Interval summaries include every task in the frame; only the CPU profile attributes cost to functions.",
+    "The 2D close-up is the control condition. M1 sets no 2D frame criterion, so its measurement is reported and not accepted.",
+    "A profile that never shows a required bucket means the run cannot attribute it — not that it cost nothing.",
+    "Throttled or narrow runs are supplementary: the desktop criterion is only evaluated on an unthrottled desktop viewport.",
+    "This tool measures and classifies. It sets no acceptance threshold; the criteria it evaluates are quoted from VISUAL-002-M1-EVIDENCE.md §5.",
+    "A result belongs only to the repo.implementationHead it names, and only when repo.productionMatchesFrozen is true.",
+    "The v_bench 50 ms gate and the 2 MiB band are reporting classifications, never acceptance."
+  ]
+}
