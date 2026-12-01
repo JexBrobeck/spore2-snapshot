@@ -89,11 +89,17 @@
    */
   function fieldJob(o) {
     const s = o || {}, floor = s.refreshFloorMs === undefined ? 20000 : s.refreshFloorMs;
-    const stale = !s.hasTexture || s.fieldKey !== s.lastFieldKey || s.tier !== s.lastTier;
-    if (!stale) return 'none';
+    /* Identity is decided **first**, before any key is compared. Two worlds of one seed start from the same geography,
+     * so a replacement can arrive with field keys identical to the ones on screen; while the key comparison ran first
+     * that case returned 'none', and the live texture kept belonging to the world that had been replaced — the bookkeeping
+     * (`lastPlanet`, the save generation, the world key) silently stayed on the old incarnation until some later drift
+     * made the keys differ. A different incarnation is a world job whatever its first field looks like; the cost is a
+     * cache hit when the picture really is the same, not a rebuild. */
     const otherWorld = !s.hasTexture || s.worldKey !== s.lastWorldKey
       || s.planet !== s.lastPlanet || (s.stId | 0) !== (s.lastStId | 0);
     if (otherWorld) return 'world';
+    const stale = s.fieldKey !== s.lastFieldKey || s.tier !== s.lastTier;
+    if (!stale) return 'none';
     return s.nowMs - (s.lastBuildAt || 0) > floor ? 'refresh' : 'none';
   }
 
