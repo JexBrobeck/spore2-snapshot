@@ -1,9 +1,10 @@
-# PERF-003-B — the 550.6 ms descent interruption: investigation and attribution procedure
+# PERF-003-B — the 550.6 ms descent interruption: investigation and attribution
 
-**Archive record.** Revision 1 · 2026-12-01. Concerns the accepted successor production `2b21e91` and the PERF-002
-successor evidence deposited beside `be6c610`. Status: read-only investigation. **Authorizes no implementation**, no
-threshold change, and no change to the frozen successor. Outstanding: the stall is not attributed; the procedure in §6
-has not been run.
+**Archive record.** Revision **2** · 2026-12-01. Concerns the accepted successor production `2b21e91` and the PERF-002
+successor evidence deposited beside `be6c610`. Status: read-only investigation, accepted with corrections; the four
+corrections (B-01…B-04) are applied in this revision and summarised in §7. **Authorizes no implementation**, no
+threshold change, and no change to the frozen successor. The runtime attribution has **not** been run; the module that
+performs it is `AI-COLLABORATION/reference/audit-tools/descent-attribution.js` (§6).
 
 A **proposal** is not an authorized specification, and a **hypothesis supported by frame timing** is not an attribution.
 Nothing here is an optimization, and nothing here replaces the preserved 550.6 ms interval.
@@ -14,23 +15,21 @@ M1's descent criterion — no frame over 100 ms during the descent — **failed*
 execution: one interval of **550.6 ms**. This document asks a single question: *what synchronous work occupied the main
 thread during that interval?* It does not ask whether the criterion is right, and it does not propose a correction.
 
-Three things this investigation cannot do, stated before anything else:
+It cannot:
 
-- It cannot use the standing CPU profile. That profile was taken over a **standing** close-up (`perf-closeup.js`), not
-  over a descent. Its `reliefKey` 4.966 % and `patch.step` 14.216 % shares describe a different window of time.
-- It cannot use the standing p99 (33.4 ms). The descent window and the standing window are different measurements.
-- It cannot test the descent here. This environment has no browser: `chromium.launch` fails for want of 24 shared
-  libraries and there is no root, so the procedure in §6 is a specification to be executed on the Windows machine that
-  produced the PERF-002 evidence, not a result.
+- use the standing CPU profile. That profile was taken over a **standing** close-up (`perf-closeup.js`). Its
+  `reliefKey` 4.966 % and `patch.step` 14.216 % shares describe a different window of time.
+- use the standing p99 (33.4 ms). The descent window and the standing window are different measurements.
+- test the descent here. This environment has no browser (`chromium.launch` fails for want of 24 shared libraries and
+  there is no root), so no run in this document is a measurement of the stall.
 
-## 2. The measured interruption, read precisely
+## 2. The measured interruption, read for what it does and does not show
 
-From the deposited `transitions-*.json` (3D descent, Viewport 1400 × 850, DPR 2, HeadlessChrome 158, ANGLE Intel UHD
-Graphics 630 / D3D11, 6 logical processors):
+From the deposited `transitions-*.json` (3D descent, 1400 × 850, DPR 2, HeadlessChrome 158, ANGLE Intel UHD 630 /
+D3D11, 6 logical processors, 16 GiB):
 
-| Frame index | rAF timestamp (ms, sampler-relative) | Interval (ms) |
+| Frame index | rAF stamp (ms, sampler-relative) | Interval (ms) |
 | ---: | ---: | ---: |
-| 20 | 383.8 | 16.9 |
 | 21 | **400.3** | 16.5 |
 | 22 | 450.3 | 50.0 |
 | 23 | **1000.9** | **550.6** |
@@ -39,162 +38,197 @@ Graphics 630 / D3D11, 6 logical processors):
 | 26 | 1067.7 | 16.7 |
 | 27 | 1101.0 | 33.3 |
 
-The trigger is recorded at `rafMs 400.3` — inside the callback whose timestamp is 400.3 — and `viewSettledAt` is the
-same 400.3, because `setView` assigns `view` synchronously (`input.js:81`). Window summaries: transition 67 frames,
-median 16.7 ms, p95 33.3 ms, **p99/max 550.6 ms**, one interval over the 50 ms reporting gate; standing 110 frames, max
-33.3 ms; climb 28 frames, p99/max 33.4 ms with completion observed at 518.5 ms. The descent window used was the
-source-derived 1,725 ms (`vis3d-surface.js` `updateCamera` eases `entering` by `dt / 1.15`), not a verified camera
-arrival.
+The trigger is recorded at `rafMs 400.3` — inside the callback whose stamp is 400.3 — and `viewSettledAt` is the same
+400.3, because `setView` assigns `view` synchronously (`input.js:81`). Window summaries: transition 67 frames, median
+16.7 ms, p95 33.3 ms, **p99/max 550.6 ms**, one interval over the 50 ms gate; standing 110 frames, max 33.3 ms; climb 28
+frames, p99/max 33.4 ms with completion observed at 518.5 ms. The descent window used was the source-derived 1,725 ms
+(`updateCamera` eases `entering` by `dt / 1.15`), not a verified camera arrival.
 
-Two readings of that table matter, and they are both consistent with it:
+**B-01, applied — what the stamps do and do not establish.** A `requestAnimationFrame` timestamp is the time the
+callback is *scheduled to start*, not a measurement of when it entered or left. The interval between two stamps is
+start-to-start. From that alone, the following is a reading and not a fact:
 
-1. **The trigger's synchronous work took ≈50 ms, not 550 ms.** The sampler's `step` callback is a rAF callback; its
-   timestamp is when it starts. The callback that triggered the descent starts at 400.3 and the next callback starts at
-   450.3. Every statement `setView('close')` makes — the surface mount, the patch construction, the 2D repaint — is
-   finished inside that callback. The 550.6 ms interval begins after it, on the callback stamped 450.3.
-2. **The 550.6 ms is start-to-start, so it does not by itself say what ran.** Either the callback stamped 450.3 ran for
-   ≈550 ms, or the browser did not deliver the next animation frame for ≈550 ms while the main thread was somewhere else.
-   Interval arithmetic cannot separate "long callback" from "stalled frame production". That is exactly the ambiguity
-   §6 exists to remove.
+> the callback stamped 400.3 finished before 450.3, so the whole synchronous descent — surface mount, patch
+> construction, the rest of `setView` — fitted in ≈50 ms.
 
-What the table does establish, without further work:
+That reading holds only if the browser did not skip or delay frames between 400.3 and 450.3, which the record cannot
+establish. It also says nothing about work *deferred* by that callback. Revision 1 treated ≈50 ms as an established
+bound and used it to exclude two candidates; that is withdrawn. What the stamps do establish is only the shape: **one**
+interval of 550.6 ms, and frames 24–27 back at 33.4 / 16.7 / 16.7 / 33.3 ms — a once-per-mount shape, not a rising
+per-frame cost.
 
-- The interruption is **one** interval, not a rising trend: frames 24–27 return to 33.4 / 16.7 / 16.7 / 33.3 ms.
-- It is **not** proportional to scene content per frame — the standing sample with the same content is 16.7 ms median.
-- It is consistent with a **once-per-mount** cost rather than a per-frame cost.
+**B-01, the structural half.** `vis3d.js:221` `setMode('surface')` creates the surface and calls `enter(snapshot)` with
+the loader's **previously retained** snapshot. Two consequences the revision-1 document missed:
 
-## 3. The descent path, stage by stage
+- If `snap.focus` is `-1` at that moment (no `patch` yet, no `probeAt`), `enter` does **not** call `setStructural` at
+  all (`if (sn && sn.focus >= 0)`), and the entire structural build — 65 × 65 terrain geometry, per-vertex heights,
+  normals, colours, vegetation placement and meshes, 13 animal instance buffers, the frame recorder's 1.57 MB — lands on
+  the **first rendered frame**, together with that frame's first-use GL work.
+- If `snap.focus` is set but the first frame's `focus` or structure key differs (a different tile, a different tier, a
+  changed species form), `vis3d-surface.js` `frame()` calls `setStructural` **again**, re-creating all of it.
 
-`setView('close')` (`input.js:81`) is one expression list in a single line; its order is load-bearing:
-`view = v` → `window.__vis3d.sync()` → `openPatch()` → DOM visibility toggles → `legendCard()` → `draw()`.
+So *deferred or repeated structural construction remains a live hypothesis*, and neither case can be ruled out from the
+deposited record. The attribution module measures exactly this discriminator: `Vis3DSurface.terrainWindow`,
+`surfaceStructureKey`, `surfaceEcologyKey`, `placeVegetation`, `placeFungi` and `modelSpec` calls are counted **per
+callback**, so a structural build shows up on the callback that performed it.
+
+## 3. The descent path, stage by stage (corrected)
+
+`setView('close')` (`input.js:81`) is one expression list; its order is load-bearing: `view = v` →
+`window.__vis3d.sync()` → `openPatch()` → DOM visibility toggles → `legendCard()` → `draw()`.
 
 | # | Stage | Entry point | Synchronous work |
 | ---: | --- | --- | --- |
 | 1 | Trigger | `input.js:81` | assigns `view`, then runs stages 2–5 in one callback |
-| 2 | Surface mount | `vis3d-loader.js:76` `apply()` → `vis3d.js:221` `setMode('surface')` → `vis3d.js:226–227` | `createSurface` (`vis3d-surface.js:18`): scene, camera, five materials, the frame recorder's preallocated arrays (`:48`, 2 × 6,144 × 16 doubles ≈ 1.57 MB); then `enter` → `setStructural` (`:288`) |
-| 2a | Terrain window | `setStructural` → `S.terrainWindow` | 65 × 65 bilinear samples, `Float32Array`s (112 µs measured by PERF-001) |
+| 2 | Surface mount | `vis3d-loader.js:76` `apply()` → `vis3d.js:221` `setMode('surface')` → `:226–227` | `createSurface` (`vis3d-surface.js:18`): scene, camera, five materials, the recorder's preallocated arrays (`:48`, 2 × 6,144 × 16 doubles ≈ 1.57 MB); then `enter` → `setStructural` only if `snap.focus >= 0` (§2, B-01) |
+| 2a | Terrain window | `setStructural` → `S.terrainWindow` | 65 × 65 bilinear samples (112 µs measured by PERF-001) |
 | 2b | Terrain mesh | `makeTerrain` `:59`, `updateTerrain` `:67` | `PlaneGeometry(44, 44, 64, 64)` (4,225 vertices), per-vertex `heightAtWorld`, `computeVertexNormals`, a second pass for colour, `computeBoundingSphere` |
 | 2c | Water | `makeWater` | one plane, one material colour |
 | 2d | Vegetation and fungi | `makeInstances` `:118` | `placeVegetation` + `placeFungi` (122 µs measured), one merged `InstancedMesh` per present lineage, two `THREE.Color` per instance |
-| 2e | Animals | `makeAnimals` `:158` | 13 `InstancedMesh` objects sized to capacity (PERF-001 computes ≈4,104 slots: ≈262 KB of matrices and ≈49 KB of colours), `specFor` per lineage |
-| 2f | Recorder | `createFrameRecorder` | the 1.57 MB of typed arrays above, plus `begin`/`submit` bookkeeping per frame |
+| 2e | Animals | `makeAnimals` `:158` | 13 `InstancedMesh` objects sized to capacity (PERF-001 computes ≈4,104 slots: ≈262 KB of matrices, ≈49 KB of colours), `specFor` per lineage |
+| 2f | Recorder | `createFrameRecorder` | the 1.57 MB of typed arrays, plus `begin`/`submit` bookkeeping per frame |
 | 3 | Patch construction | `closeview.js:68` `openPatch()` → `closeup.js:149` `new CloseUp.Patch(planet, k)` | own RNG stream; groves; fungal decoration; flora; up to `6 + 44 × rich` food items (`addFood`); `P.ensureLang(sp)` per lineage (`:194`); 2–22 agents per land lineage via `spawn` (`:270`), each with a `Float32Array` brain of width `NW`; then persons, folk, lives and disease applied to named agents |
-| 4 | 2D repaint | `closeview.js:218` `draw()` | `drawView()` for the whole patch — ground, tufts, crowns, settlement, fungi, food, every agent through `Art.creature`, bubbles with text wrapping — even though the 3D canvas covers it |
+| 4 | **The 2D repaint: corrected (B-03)** | `closeview.js:218` `draw()` → `:219` `drawView()` | `drawView()` **returns immediately** when `window.__vis3d.handles(view)` (`closeview.js:220`), so in a 3D close-up the patch is **not** repainted: no `drawPatch()`. `draw()` still runs `drawTrans()`, `drawScale()` and `crumbsBar()`, and `setView` still calls `legendCard()`; the game loop still calls `draw()`, `patchCard()` every sixth frame and `readouts()` every sixth frame. Those remain possible contributors; the full hidden repaint does not. |
 | 5 | Second surface pass | `syncEcology` (next `frame()`) | `surfaceEcologyKey`; on a change, `terrainWindow` + `reliefKey` + `updateTerrain(false)` + full vegetation rebuild |
-| 6 | First rendered frames | `vis3d-loader.js:64` `tick` → `vis3d.js:259–261` | `snapshot()` (per-frame allocations: `orbitLayout`, `orbitPoint`, `bodyColours` map), `surface.frame` (`updateSky`, `updatePlants`, `updateAnimals`, `updateCamera`), then **`surface.render` → `renderer.render(scene, cam)`** |
-| 7 | Resource preparation | inside stage 6's first render only | Three.js creates and links a GL program per distinct material configuration and uploads every geometry and every instance buffer on first use. The surface's five materials are new objects created per mount (`vis3d-surface.js:29–33`), and the globe's own program does not cover them |
+| 6 | Simulation in the close-up | `loop.js` `tick`, `playing && view === 'close'` | **B-02, corrected:** the planetary clock is idled, but the patch is **not**: `patch.step(dt / 4)` runs four times per game-loop iteration while playing. PERF-001 measured 0.76 ms per presented frame at 14 agents and 32.4 ms at 160. The transition harness neither pauses playback nor records it, so this was never excluded. |
+| 7 | First rendered frames | `vis3d-loader.js:64` `tick` → `vis3d.js:259–261` | `snapshot()` (per-frame allocations), `surface.frame` (`updateSky`, `updatePlants`, `updateAnimals`, `updateCamera`), then `surface.render` → `renderer.render(scene, cam)` |
+| 8 | Resource preparation | inside stage 7's first render only | Three.js creates and links a GL program per distinct material configuration and uploads every geometry and instance buffer on first use; the surface's five materials are new objects per mount (`vis3d-surface.js:29–33`) |
 
-## 4. Synchronous work that could explain the interruption
+## 4. Candidates, with the corrected verdicts
 
-| ID | Candidate | Mechanism | Evidence for | Evidence against | Confidence |
-| --- | --- | --- | --- | --- | --- |
-| H1 | **First surface render: program compile/link and first uploads** | Stages 6–7. `renderer.render` builds and links programs for terrain, plants, fungi and animals (all `vertexColors`, fog and two lights) and uploads 4,225 terrain vertices and 13 capacity-sized instance buffers, on the first render after a mount only | It is the only work in the path that is once-per-mount, that lands on the first frame after the trigger, and that can take hundreds of ms; frames 24+ return to 16.7 ms with identical content | Not measured on this path: no descent profile, trace or GL instrumentation exists | **Leading hypothesis** (medium-high) |
-| H2 | Patch construction | Stage 3: 22 agents with brains, languages, persons, folk, lives, disease, up to 50 food items | It is the largest single allocation burst in the path and must explain *something* | It ran inside the trigger callback, which completed in ≈50 ms (§2). It cannot be the 550 ms | **Excluded as the cause** (high) |
-| H3 | Surface mount geometry | Stages 2a–2f | Thousands of vertices, per-instance colours, 1.57 MB of recorder arrays | Same: it ran inside the trigger callback, ≈50 ms | **Excluded as the cause** (high) |
-| H4 | First presentation of a second canvas layer | `vis3d-loader.js:78` toggles `body.using3d`; a WebGL canvas is shown over the 2D one for the first time in this session | Layer promotion, style/layout, paint and a first composite can be expensive once | PERF-002's 3D trace put style/layout/paint at 60.6 / 9.4 / 7.3 / 6.0 ms — but over a standing window, not this one | Possible (low-medium) |
-| H5 | Driver or GPU-process stall | Compilation and uploads may execute in the GPU process; the main thread waits on a channel, or the compositor misses vsync | A 550 ms gap with an idle main thread would look exactly like this from the sampler | Nothing measured | Possible (low-medium) |
-| H6 | Garbage collection of the mount's allocations | ≈5 MB of fresh typed arrays, geometries and colours across stages 2–4 | GC appears in profiles at 0.643 % of a standing 3D window | A single major GC of a few MB is tens of ms, not 550 | Unlikely (low) |
+| ID | Candidate | Mechanism | Status after correction |
+| --- | --- | --- | --- |
+| H1 | Program preparation | First render builds and links programs for terrain, plants, fungi and animals (all `vertexColors`, fog, two lights) | **High priority.** Credible, not established. B-04: program *creation* does not imply the cost is paid inside `compileShader`/`linkProgram`; drivers may defer it to a status query, resource validation or the first draw |
+| H2 | Initial GPU uploads | 4,225 terrain vertices, 13 capacity-sized instance buffers, merged plant/fungus geometries, on first use | **High priority.** Observable through `bufferData`/`bufferSubData`/`texImage2D` counts and timing |
+| H3 | Patch construction | Stage 3: 22 agents with brains, languages, persons, folk, lives, disease, up to 50 food items | **Not excluded.** Revision 1 excluded it on the ≈50 ms reading; that reading is withdrawn (§2, B-01), and the harness never recorded whether it ran inside the trigger callback |
+| H4 | Patch stepping | Stage 6: four `Patch.step` per iteration while playing | **Not excluded.** Revision 1 wrongly said it does not run. It must be counted, and playback recorded |
+| H5 | Deferred or repeated structural construction | Stage 2 + 5 + 7: `enter` may skip `setStructural`; the first real frame may perform it, or perform it again | **Live, newly explicit (B-01).** The single most plausible way for mount-sized work to land inside the long interval |
+| H6 | Browser compositing / presentation | First presentation of a second canvas layer (`body.using3d`), layer promotion, paint, commit | **Remains possible.** PERF-002's standing trace put style/layout/paint at 60.6 / 9.4 / 7.3 / 6.0 ms, but over a standing window |
+| H7 | Deferred interface work | `legendCard`, `patchCard`, `readouts`, `drawTrans`/`drawScale`/`crumbsBar`, and the `__onView` path scheduled with `setTimeout` by `setView` | **Remains possible.** Recorded by the module, including `__onView` latency relative to the trigger |
+| H8 | Garbage collection | ≈5 MB of fresh typed arrays, geometries and colours across stages 2–4 | **Lower priority, not excluded** |
 
-**Explicitly not a candidate, and why.** `Patch.step` does not run: in close view the planet's clock is idled
-(`loop.js` `tick`), and PERF-001 measured paused close-up simulation at zero. The standing CPU profile is not evidence
-about any of H1–H6. The 550.6 ms interval cannot be attributed to "the descent" as a whole without knowing which
-callback owned it.
+Redundant terrain identity calculation (F-02, corrected separately in PERF-003-A) is **insufficient to explain the
+stall**: it is ≈0.47 ms per frame measured in Node, three orders of magnitude short of 550 ms.
 
-## 5. What the existing evidence already excludes
+## 5. What the evidence excludes, and what it does not
 
-- **Simulation stepping** (`patch.step`, 14.2 % of a standing window): not running during the descent.
-- **Patch construction and surface mount as the 550 ms cause**: they are bounded by the ≈50 ms trigger callback.
-- **A per-frame cost**: the frame after the interruption is 33.4 ms, then 16.7 ms.
-- **A rising population effect**: the close-up's population is fixed for the descent window.
+Excluded, with the evidence named:
 
-What it does **not** exclude: that the 550 ms is *triggered* by the mount (fresh programs, fresh buffers) but paid on
-the next frame; that it is environmental (headless compositing on this particular GPU); that it occurs only on the first
-descent per page or per session; that it is divisible — e.g. 300 ms of compile inside the render call and 250 ms of
-compositing.
+- **A per-frame cost.** Frames 24–27 return to 16.7–33.4 ms with identical scene content.
+- **A rising population effect.** The close-up population is fixed for the descent window (though it must be recorded,
+  not assumed — B-02).
+- **The full 2D patch repaint** as a contributor: `drawView()` returns before `drawPatch()` when 3D handles the view
+  (B-03).
+- **Redundant terrain-identity rebuilding** as the cause of a 550 ms interval (magnitude, not measurement).
 
-## 6. A focused attribution procedure
+Not excluded: which callback owned the interval; whether structural construction happened on the mount callback, the
+next frame, or twice; whether patch stepping ran; whether the time was JS at all; whether the work is once per page,
+once per mount, or per descent. Every one of those is what the module in §6 measures.
 
-No production file changes. Every probe is installed from the audit process with `page.evaluate`, wraps an existing
-function, calls the original with the same arguments and returns its result. The method is the one the audit-tools
-already use (`lib/page.js` samplers, `tests/serve.js` runner); what is new is the object of measurement.
+## 6. The attribution module
 
-**P0 — Session shape.** One page per case, the PERF-002 environment (1400 × 850, DPR 2, no CPU throttle, the same GPU
-profile), the same fixture, `?nostart` readiness wait as in `readiness-adapter.js`. Record the environment in the result
-as `perf-closeup.js` does.
+`AI-COLLABORATION/reference/audit-tools/descent-attribution.js`, run through the existing runner and readiness adapter:
 
-**P1 — Frame ownership.** Wrap `window.requestAnimationFrame` before enabling 3D, recording for every callback:
-`ts`, entry `performance.now()`, exit `performance.now()`, and a stack tag from three call sites (`tick` of the game,
-`tick` of `vis3d-loader`, other). This splits each interval into *JS inside the frame* and *gap before the next frame* —
-the single distinction §2 could not make.
+```
+CPU=4 node tests/serve.js AI-COLLABORATION/reference/audit-tools/descent-attribution.js
+# optionally, as the PERF-002 evidence was taken:
+AUDIT_MODULE=AI-COLLABORATION/reference/audit-tools/descent-attribution.js node tests/serve.js <readiness-adapter.js>
+```
 
-**P2 — Descent-stage timers.** Wrap, by assignment on the globals the page already exposes: `setView`, `openPatch`,
-`draw`, `window.__vis3d.sync`, `window.__vis3d.surfaceExit`, and on `window.Vis3DSurface` the pure functions
-`terrainWindow`, `reliefKey`, `surfaceStructureKey`, `surfaceEcologyKey`, `placeVegetation`, `placeFungi`, `modelSpec`,
-`tierProfile`. Each wrapper records one duration and a call count. This attributes stages 1–5 of §3 to the millisecond
-and proves which of them ran inside the trigger callback.
+It is one isolated file plus its own mock verification (`descent-attribution-selftest.js`, 36 checks, no browser). It
+does not modify `lib/`, the four PERF-002 tools, the canonical self-test, or any production file.
 
-**P3 — GL resource events.** Wrap `WebGL2RenderingContext.prototype.compileShader`, `linkProgram`, `bufferData`,
-`bufferSubData`, `drawElements` and `drawArrays` with counting, timing wrappers. This is the decisive probe for H1: a
-program count that increases by 4 on the first surface render, with `linkProgram` time inside the long frame, is a
-direct observation; no inference from Three.js internals is needed.
+What it records, against the nine points the correction asked for:
 
-**P4 — Long task and profile.** `PerformanceObserver({ type: 'longtask' })` for the run; and, started **before** the
-trigger, CDP `Profiler.start` (sampling interval 100 µs) and `Tracing.start` with `devtools.timeline`,
-`disabled-by-default-devtools.timeline`, `toplevel`, `v8`, `gpu` and `blink` categories. The standing profile cannot
-answer this; a profile that spans the trigger and the next three frames can.
+1. **Callback entry and exit separately from the stamp.** `requestAnimationFrame` is wrapped; each callback gets
+   `{i, t, entry, exit, dur}`, so JS inside a frame and the gap before the next frame are different numbers.
+2. **Which loop ran.** Classification is by observed calls, never by captured stacks: a callback that called
+   `CloseUp.Patch.prototype.step` is the game loop in the close-up; one that called `Vis3DMath.orbitPoint`/`orbitLayout`/
+   `sunDirection` is the 3D presentation path (the loader's `snapshot()` calls them every frame); the run's own sampler
+   tags itself; the rest are `other`.
+3. **Structural and patch entry points.** `CloseUp.Patch` (constructor, via `Reflect.construct` so `new` and
+   `instanceof` keep working), `Patch.prototype.step`, `openPatch`, `setView`, and on `Vis3DSurface`: `terrainWindow`,
+   `surfaceStructureKey`, `surfaceEcologyKey`, `reliefKey`, `placeVegetation`, `placeFungi`, `modelSpec`, `tierProfile`.
+   Counts are per callback, so H5 is answerable: a structural build appears on the callback that performed it.
+4. **Playback and actual stepping.** `__sys()`/`__patch` state before and after each window (`playing`, `speed`, `view`,
+   `patch.t`, population, alive, food, lineages), and the real `Patch.step` call count inside the window.
+5. **Deferred interface work.** `__onView` is wrapped — it exists at `frame.js:46` and `setView` schedules it with
+   `setTimeout` — so its arrival latency relative to the trigger is recorded. `legendCard`, `patchCard`, `readouts` and
+   `draw` are timed per callback.
+6. **WebGL activity without new synchronization.** `compileShader`, `linkProgram`, `createProgram`, `getProgramParameter`,
+   `getShaderParameter`, `getProgramInfoLog`, `getShaderInfoLog`, `bufferData`, `bufferSubData`, `texImage2D`,
+   `texSubImage2D`, `useProgram`, `drawElements`, `drawArrays`, `drawElementsInstanced`, `drawArraysInstanced` and the
+   page's own `readPixels` are counted and timed per callback. **No** `gl.finish()`, no `readPixels` of the tool's own,
+   no forced compilation, no inserted synchronization (B-04).
+7. **Profile and trace spanning the descent.** CDP `Profiler` (100 µs) and `Tracing` (`devtools.timeline`, `v8.execute`,
+   `blink.user_timing`, `toplevel`, `gpu`) start before the trigger and stop after the window; the raw `.cpuprofile.json`
+   and `.trace.json` are preserved, and the trace is reduced to named totals plus the longest main-thread task with its
+   heaviest children.
+8. **Three descents in a session and one on a fresh page.** Each descent re-enters from the globe with the surface gone;
+   the fresh page is created through the same context, waited on with the readiness checks, given the same fixture and
+   tile, and closed afterwards.
+9. **Equivalent conditions, residual differences named.** The fixture and tile are the same, and the state before and
+   after each window is recorded with any difference listed (`equivalence.differences`): population, alive, food,
+   `playing`, `speed`, `triangles`, `patch.t`. The residual differences this design cannot remove are stated in the
+   result: the three in-session descents share one advancing world; the fresh-page descent runs with a second page open;
+   the fresh page has never rendered the surface, so any once-per-page cache is cold there.
+10. **Raw results, overhead, limitations.** Per-descent frame arrays, GL counters and `__onView` records are written to
+    raw JSON files beside the result; wrapper overhead is measured in the page with a calibration loop and reported as
+    `calibration.perCallMicros` rather than assumed; the limits list says which conclusions the method cannot support.
 
-**P5 — The trigger.** Exactly as `transitions.js` performs it (`probeAt` set, `diveExact = true`, `setView('close')`),
-inside a rAF callback, with the P1 wrapper recording. Stop sampling after the source-derived 1,725 ms window plus the
-next three frames.
+**Reachability is verified before anything is installed.** The module runs in two passes: an inventory (`apply:false`)
+that resolves every declared target and installs nothing, then the install, which refuses if a required target is
+missing and verifies each wrapper by identity after assignment. Targets that cannot be reached are named with what is
+measured in their place (`surface.frame`, `surface.render`, `setStructural`, `makeTerrain`, `makeInstances`,
+`makeAnimals` are inside the surface closure). `window.__vis3d.surfaceExit` **does not exist** in the loader's public
+interface; the module records that it is absent and does not wrap it, so no zero cost is attributed to it. A missing
+target refuses the run rather than producing an inert wrapper that reports nothing.
 
-**P6 — Repeatability, without replacing the historical sample.** Run the descent sequence three times in one page
-session (descend → climb → descend → climb → descend) and once in a fresh page. The new runs are attribution evidence;
-the original 550.6 ms interval stays preserved and is never re-described as superseded.
+Reading the result — the module produces evidence, not a verdict. If the long callback's JS time is most of the interval
+and the profile's heaviest frames are program or upload code, H1/H2 are supported. If the JS time is near zero while the
+trace's longest task is a `GPUTask` or the gap has no trace activity, the work is outside JS and no cause is claimed. If
+`terrainWindow`/`placeVegetation` calls appear on the long callback, H5 is supported — which would be the first evidence
+that the mount is paid after `setView` returns. If `Patch.step` ran during the window, H4 is in play whether or not it
+is the cause. A run that fills none of these is a run that did not locate the stall, and it will be reported as such.
 
-**Reading the result.**
+## 7. The four corrections, on the record
 
-| Observation | Reading |
-| --- | --- |
-| The long frame's JS time ≈ its interval, profile top frames are `setProgram` / `WebGLProgram` / `linkProgram`, P3 shows new programs | H1: program creation in the render call. A correction would prepare the surface's programs off the visible path; **not authorized by this document** |
-| The long frame's JS time ≈ its interval, profile top frames are `makeTerrain` / `updateTerrain` / `makeInstances` / `placeVegetation` | H3 was not actually inside the trigger callback in that run; re-read the stage timers before concluding |
-| The long frame's JS time is small, gap is large, P3 and the trace show GL uploads / `GPUTask` | H1 paid in the driver or GPU process. Same conclusion, different owner |
-| The long frame's JS time is small, gap is large, no GL activity, trace shows `Commit` / raster / layerisation | H4 or H5: presentation, not the scene's construction |
-| No JS, no GL, no trace activity in the gap | No evidence of main-thread work. Do not conclude a cause; reproduce on the desktop browser and GPU profile before any code change |
-| The stall appears only on the first descent of a session | Once-per-session resource preparation; report the exact count (programs, buffers) rather than the word "warm-up" |
-| The stall appears on every descent | Per-mount work: the mount path itself, not a session cache |
+| ID | Revision 1 said | Revision 2 says |
+| --- | --- | --- |
+| B-01 | The trigger's synchronous work fitted in ≈50 ms, so mount and patch construction were excluded; surface mount happens once, in `setMode` | rAF stamps are not entry/exit times and the ≈50 ms is a reading with an unstated assumption; `setMode` uses a retained snapshot and the following `frame()` can skip or repeat `setStructural`. Mount and patch construction are **not** excluded; the module measures them per callback |
+| B-02 | `Patch.step` does not run during a close-up because the planet's clock is idled | The planetary clock is idled; the patch is not. Four `Patch.step` calls run per iteration while playing, and the harness recorded neither playback nor step counts. **Not excluded**, and now counted |
+| B-03 | The whole 2D patch is repainted behind the 3D canvas | `drawView()` returns before `drawPatch()` when `window.__vis3d.handles(view)`. The patch is not repainted; the remaining interface and overlay work is |
+| B-04 | Shader compilation is the leading hypothesis, to be confirmed by timing `compileShader`/`linkProgram` | Program preparation is credible but the cost may be paid later — at a status query, resource validation or draw. The module observes all of those, and adds no synchronization to force the issue |
 
-The procedure produces one of those rows or, honestly, none. A run that cannot fill the table is a run that did not
-locate the stall, and it will be reported as such.
-
-## 7. Qualification on the record of M1 measurements
+## 8. Qualification on the record of M1 measurements
 
 A succession register (`COLLAB-001-EVIDENCE-SUCCESSION.md` §3.4) states that no M1 criterion had ever been measured.
-That is **too broad** and is qualified here rather than by editing the register. Earlier **baseline** measurements
-exist, including failed p99 runs and inconclusive memory comparisons; "never measured" erases work that was done,
-whatever its verdict. The accurate statement is narrower:
+That is **too broad** and is qualified here rather than by editing the register. Earlier **baseline** measurements exist,
+including failed p99 runs and inconclusive memory comparisons; "never measured" erases work that was done, whatever its
+verdict. The accurate statement is narrower:
 
 - No valid PERF-002 acceptance measurement had been completed against the **successor** before the accepted execution.
 - That execution has now produced valid measurements against the successor: standing 3D p99 **33.4 ms** (FAIL), profiled
   **33.6 ms** (supporting failure), descent maximum **550.6 ms** (FAIL), geometry lifecycle PASS, heap growth PASS,
   monotonic accumulation PASS, zero browser errors.
-- Those measurements are **failures recorded as measurements**, not an absence of measurement. A later failed run must be
-  recorded the same way, and a later passing run does not retroactively make the earlier failures disappear.
+- Those are **failures recorded as measurements**, not an absence of measurement. A later failed run must be recorded the
+  same way; a later passing run does not erase them.
 
 M1 acceptance remains **withheld**: a failing p99 and a failing descent maximum are not acceptance.
 
-## 8. What this document does not authorize
+## 9. What this document and the module do not authorize
 
-- No descent optimization, no speculative fix for H1–H6, no pre-compilation, no deferred mount, no camera-easing change.
-- No change to thresholds, sampling, fixtures, tooling, or the frozen successor `2b21e91`.
-- No change to simulation stepping, agent behaviour, RNG, clock, save format or reference hashes.
+- No descent optimization, no shader prewarming, no deferred geometry construction, no camera-easing change, no
+  speculative fix for H1–H8.
+- No change to thresholds, fixtures, tooling, the frozen successor `2b21e91`, simulation stepping, agent behaviour,
+  RNG, clock, save format or reference hashes.
 - No reduction of organism counts, geometry or visual quality to pass a measurement.
 - No claim that PERF-003-A's terrain-identity correction explains the descent. It removes one ≈0.47 ms signature build
-  per rendered frame (measured here in Node, §7 of the PERF-002 checkpoint notwithstanding), which is not of the order
-  of a 550 ms interruption; the standing-window 4.966 % figure is a different measurement from this one.
+  per rendered frame (measured in Node), which is not of the order of a 550 ms interruption.
 
 M1 remains unaccepted. M2–M6 remain held.
 
-## 9. Files, identities and reproducibility
+## 10. Files, identities and reproducibility
 
 | Item | Value |
 | --- | --- |
@@ -202,6 +236,8 @@ M1 remains unaccepted. M2–M6 remain held.
 | Acceptance-criteria source | `2caed7592d12c417c87a0affb346bd037c8e2f56` |
 | PERF-002 successor evidence | `AI-COLLABORATION/renders/collab-001-perf-002-successor-2b21e91/` |
 | Raw descent measurement | `transitions-*.json` in that deposit; the 550.6 ms interval is preserved |
-| Path references | `input.js:81`; `vis3d-loader.js:64,76`; `vis3d.js:221,226,259`; `vis3d-surface.js:18,59,67,118,158,219,283,288,319,334,361`; `closeview.js:68,218`; `closeup.js:149,194,270` |
+| Attribution module | `AI-COLLABORATION/reference/audit-tools/descent-attribution.js` |
+| Its mock verification | `AI-COLLABORATION/reference/audit-tools/descent-attribution-selftest.js` (36 checks, no browser) |
+| Path references | `input.js:81`; `loop.js` `tick`; `vis3d-loader.js:64,76`; `vis3d.js:221,226,259`; `vis3d-surface.js:18,59,67,118,158,219,283,288,319,334,361`; `closeview.js:68,218,220`; `closeup.js:149,194,270,771`; `frame.js:46` |
 
 Retrieval: `git log --follow -- AI-COLLABORATION/reference/PERF-003-B-DESCENT-STALL-INVESTIGATION.md`.
