@@ -1,4 +1,6 @@
 const { artifactPath } = require('./browser-artifacts');
+const fs = require('node:fs');
+const path = require('node:path');
 // build 50: the three-column editor
 module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
  await s(6000); await page.evaluate(()=>{const w=document.getElementById('welcomeok'); if(w&&!document.getElementById('welcome').hidden) w.click();});
@@ -30,7 +32,14 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
  await page.click('[data-act="go"]'); await s(200); check('Set it down closes the editor and arms the map',await page.evaluate(()=>document.querySelector('.ed').hidden&&dgo.getAttribute('aria-pressed')==='true'));
  // from the organism card
  await page.evaluate(()=>{dgo.click();}); await s(100);
- await page.evaluate(()=>{const p=__planet,a=p.animals[0];let k=0,b=0;for(let i=0;i<p.N;i++)if(a.cover[i]>b){b=a.cover[i];k=i;} __camFly(k,3,true); window.__kk=k;}); await s(300);
+ const livingWorld = fs.readFileSync(path.join(__dirname, 'fixtures', 'settled.s2w.txt'), 'utf8');
+ await page.evaluate(async text => {
+   Saves.apply(await Saves.open(text), 'editor gate fixture');
+   if (!__planet.animals.some(animal => animal.cover.some(value => value > 0))) {
+     throw new Error('Editor gate fixture has no animal with tile coverage');
+   }
+ }, livingWorld);
+ await page.evaluate(()=>{const p=__planet,a=p.animals.find(animal=>animal.cover.some(value=>value>0));let k=0,b=0;for(let i=0;i<p.N;i++)if(a.cover[i]>b){b=a.cover[i];k=i;} __camFly(k,3,true); window.__kk=k;}); await s(300);
  const c=await page.evaluate(()=>{const k=__kk,q=__pos(k%__planet.W,(k/__planet.W)|0),r=map.getBoundingClientRect();return {x:r.left+q.x/map.width*r.width,y:r.top+q.y/map.height*r.height};});
  await page.click('.fr-tool[data-ftool="inspect"]'); await page.mouse.click(c.x,c.y); await s(600);
  const chip=await page.evaluate(()=>{const ids=__planet.animals.map(a=>String(a.id));const b=[...document.querySelectorAll('#probe [data-org]')].find(x=>ids.includes(x.dataset.org));return b?b.dataset.org:null;});

@@ -59,3 +59,9 @@ Browser batch 52388 completed with exit 0 and 164/164 checks across eight runs. 
 | Successor delivery and integration rehearsal | Pending | Refresh refs periodically. Rehearse only after dependencies and supported revisions are established. |
 
 Reproduce probes with `$env:QA_GATE='v_gate53'` or `'v_editor'` and `node tests/serve.js <absolute-path-to-probe-page-gates.js>` in the revision under test. Use the Windows Chrome settings recorded below. The evidence probe observes deletion events and records planet state. For baseline editor runs it captures legacy hard-coded screenshots in memory to bypass the artifact path failure without editing the baseline test.
+## Ground, story and editor baseline update
+
+- M4 reproduced the same four ground failures (3/7) and the story animal tap miss (16/17) as M5. Main comparison continues in 97348. Neither failure was introduced by M5. Story recorded a successful plant tap while the animal tap produced no ground hit. Exact cause still under investigation.
+- QA-003 reproduced on canonical main, M4 and M5 with no animals in the initialized starting world. The Codex test now imports the existing settled fixture immediately before the organism-card portion and requires an animal with positive tile coverage. On M5 `node tests/serve.js tests/v_editor.js` exited 0, 12/12, no page errors, and opened the editor for Krill from the organism card.
+- QA-002 M4 probe passed 2/2, deletion event success, identical round-trip hash, and only pl-welcomed in localStorage. Original failure remains intermittent and unclassified.
+- M5 direct boot session 76367: phone 17/17, no page errors, 3424 ms readiness. Desktop still running at this checkpoint. 80410 and 46239 still active. Archive completed logs after collecting remaining output.

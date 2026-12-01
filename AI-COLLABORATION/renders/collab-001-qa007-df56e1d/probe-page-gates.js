@@ -3,7 +3,7 @@ const path = require('node:path');
 
 module.exports = async (page, log) => {
   const gate = process.env.QA_GATE;
-  if (!['v_gate53', 'v_editor'].includes(gate)) throw Error('Set QA_GATE to v_gate53 or v_editor');
+  if (!['v_gate53', 'v_editor', 'v_ground', 'v_story'].includes(gate)) throw Error('Set QA_GATE to a supported page gate');
   await page.addInitScript(() => {
     const original = IDBFactory.prototype.deleteDatabase;
     IDBFactory.prototype.deleteDatabase = function (...args) {
@@ -23,7 +23,8 @@ module.exports = async (page, log) => {
     hasPlanet: Boolean(window.__planet),
     slots: Array.from(document.querySelectorAll('#svslots small'), item => item.textContent),
     localStorageKeys: Object.keys(localStorage),
-    playing: document.getElementById('play')?.getAttribute('aria-pressed')
+    playing: document.getElementById('play')?.getAttribute('aria-pressed'),
+    view: window.__sys?.()?.view ?? null
   }));
   // The initial page is already loaded by serve.js. Attach the deletion observer
   // before the gate's first deletion as well as on any subsequent navigation.
@@ -44,14 +45,14 @@ module.exports = async (page, log) => {
       if (String(fn).includes('a.cover[i]')) console.log('QA before editor cover read', JSON.stringify(await inspect()));
       return evaluate(fn, ...args);
     };
-    const screenshot = page.screenshot.bind(page);
-    page.screenshot = options => {
-      if (!options?.path?.startsWith('/tmp/')) return screenshot(options);
-      const { path: legacyPath, ...captureOptions } = options;
-      console.log('QA baseline screenshot captured in memory', legacyPath);
-      return screenshot(captureOptions);
-    };
   }
+  const screenshot = page.screenshot.bind(page);
+  page.screenshot = options => {
+    if (!options?.path?.startsWith('/tmp/')) return screenshot(options);
+    const { path: legacyPath, ...captureOptions } = options;
+    console.log('QA baseline screenshot captured in memory', legacyPath);
+    return screenshot(captureOptions);
+  };
   try {
     return await require(path.resolve('tests', gate + '.js'))(page, log);
   } finally {

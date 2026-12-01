@@ -1,0 +1,36 @@
+PASS The planet keeps a yearly record (12 years run → 12 entries or more) — {"n":23,"keys":["y","geo","T","ice","rain","landRain","plants","pop","co2","sea","dust","wars","towns","people","burned","a","pl","f","t"],"diet":12}
+PASS The Story has something to say about a mature world — 8
+PASS Every Story line names a change the record shows — []
+PASS Story candidates are in the fixed order of importance — extinction,climate,settlement,settlement,settlement,ordinary,ordinary,ordinary
+  Story lines: [extinction] Mirpela has died out. | [climate] The sea is rising: -19 → 18 m. | [settlement] Galzelmar was founded. | [settlement] Sylgalen was founded. | [settlement] Gallumen was founded. | [ordinary] People in Ilquer rising: 1,004 → 1,744 in 9 years.
+PASS The Story strip shows one line under the time row — {"shown":true,"text":"Mirpela has died out.","same":true,"inTime":true}
+PASS The Story holds a subject (no change within 30 s)
+PASS Forced picks never repeat a subject — {"seen":["ext:pl25","cli:sea2","set:16","set:17","set:18","ord:People in Ilquer","ord:People in Sylgal","ord:People in Junulmar"],"uniq":8}
+PASS Every evidence number in every Why? matches the yearly record — {"subjects":54,"n":116,"bad":[],"chains":39,"none":15}
+  54 subjects: 39 with a cause chain, 15 saying no clear cause / no change; 116 numbers checked
+PASS With nothing recorded it says "No clear cause recorded" — No clear cause recorded: the numbers the game keeps do not show what drove this.
+PASS Tapping the Story opens a Why? sheet with what happened — Mirpela was crowded out by Tekwort
+Close
+
+Mirpela has died out.
+
+WHAT HAPPENED
+In year 158
+RECORDED CAUSE
+Mirpela was crowded out by Tekwort: the world was full: 14 plant lineages, and a newcomer took the place of the rarest, which held less than 1% of the land
+its share of the land at the end: 0.00
+QA baseline screenshot captured in memory /tmp/story_sheet.png
+PASS Banners carry a Why? that opens the matching explanation — {"btn":true,"open":true,"sub":{"type":"animal","id":11},"name":"Krill","towns":"Ilquer,Zelverholm,Nornora,Sylgal,Galhy,Galkora,Junulmar,Galkorholm,Ilmira,Pelkoren,Ilar,Corxana,Sylluma,Belila,Galzelmar,Sylgalen,Gallumen,Beltoren"}
+PASS The temperature readout opens a Why? — {"el":true,"open":true,"what":"T"}
+PASS The organism card has a Why? for that lineage — {"btn":true,"open":true,"sub":{"type":"animal","id":11},"id":11}
+PASS The town card has a Why? for that town — {"btn":true,"open":true,"sub":{"type":"town","id":1},"id":1}
+FAIL Ground taps open the card of what was tapped — 1/2 animal:{"dummy":0,"org":0,"view":"ground","town":1} plant:{"dummy":0,"tap":{"kind":"plant","id":6},"org":6,"view":"ground","town":1}
+QA baseline screenshot captured in memory /tmp/story_ground.png
+PASS Two lineages with the same parts look different — {"diff":true,"pics":true}
+PASS No page errors — 
+16 passed, 1 failed
+QA final {"animals":12,"animalIds":[11,12,13,14,15,16,17,24,31,32,37,40],"hasPlanet":true,"slots":["Empty","Empty","Empty","Ixlo, year 160 · 1.4 MB · just now"],"localStorageKeys":["pl-welcomed"],"playing":"true","view":"ground"}
+page errors: none
+runner: 16 passed, 1 failed (logged counts) — FAILED: 1 check(s) failed
+exit v_story = 1
+be6c61002f4231f6db05c97392319f75af8c4c7c

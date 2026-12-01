@@ -1,0 +1,11 @@
+PASS Over budget: red warning, Set it down disabled — {"e":{"cost":75,"cap":32},"why":"Energy limit surpassed. Upgrade the digestive system.","shown":true,"txt":"Energy limit surpassed! Upgrade the digestive system
+Browser artifacts: C:\Users\Brendan\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{139510c0-bea0-4a8a-bb3a-395a60225a8c}\Temp\spore2-browser-SRwgOS
+PASS Reset returns to the start
+PASS Export gives the design as text — {"spore2":1,"king":"animal","L":{"digest":0,"limbs":1,"ends":0,"tail":0,"reach":
+PASS Import brings it back
+PASS Switching to plants rebuilds the grid
+PASS Set it down closes the editor and arms the map
+PASS Evolve on an organism card opens it in the editor — Evolving Krill
+12 passed, 0 failed
+page errors: none
+runner: 12 passed, 0 failed (logged counts) — ok: every check passed
