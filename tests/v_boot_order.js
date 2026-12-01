@@ -41,7 +41,6 @@
 const READINESS_CEILING_MS = 30000; /* observation ceiling only — see the note above */
 const POLL_MS = 100;
 const PROGRESS_CEILING_MS = 5000; /* how long an active loop may take to show one frame */
-const PROGRESS_WINDOW_MS = 700; /* the previous version's observation window, kept as a floor */
 
 module.exports = async (page, log) => {
   let passed = 0;
@@ -173,7 +172,6 @@ module.exports = async (page, log) => {
       await sleep(POLL_MS);
       after = await probe();
       if (after.sys && typeof after.sys.frame === 'number' && after.sys.frame > before) { advanced = true; break; }
-      if (Date.now() - progressStart >= PROGRESS_WINDOW_MS && advanced) break;
     }
     check('the frame counter advances while the page runs', advanced,
       'frame ' + before + ' -> ' + (after.sys ? after.sys.frame : 'unreadable (__sys stopped reading)') +
@@ -191,7 +189,9 @@ module.exports = async (page, log) => {
   }
 
   check('no page error during boot or the observation window', pageErrors.length === 0,
-    pageErrors.length ? pageErrors.slice(0, 3).join(' | ') : 'none observed across ' + elapsed + ' ms of readiness wait');
+    pageErrors.length ? pageErrors.slice(0, 3).join(' | ')
+      : 'none observed across the ' + elapsed + ' ms readiness wait and the ' + (Date.now() - startedAt - elapsed) +
+        ' ms that followed');
 
   if (page.off) page.off('pageerror', onPageError);
   return { passed, failed };
