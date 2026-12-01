@@ -69,7 +69,11 @@
       `<div class="sc-k cre">Creatures</div>` + row('Population', s.animalPop.toLocaleString()) + row('Current total species', s.nAnimals) +
       `<div class="sc-k pla">Plants</div>` + row('Cover', plantsCover + '% of land') + row('Current total species', s.nSpecies) +
       `<div class="sc-k fun">Fungi</div>` + row('Cover', fungiCover + '% of land') + row('Current total species', s.nFungi) +
-      (s.nCultures ? `<div class="sc-k">Peoples</div>` + row('With skills', s.nCultures) + row('Settlements', s.nSettlements) : '') + (sysMsg ? `<div class="sc-msg">${sysMsg}</div>` : '');
+      (s.nCultures ? `<div class="sc-k">Peoples</div>` + row('With skills', s.nCultures) + row('Settlements', s.nSettlements) : '') +
+      /* VISUAL-003 V-07: the display's own speed, said plainly and kept apart from the simulation's clock. */
+      (() => { const d = window.Presentation ? window.Presentation.disclosure() : null;
+        return d ? `<div class="sc-disc">Orbits are shown at one year a minute; a ${d.turnSecondsAt24h}-second turn is a 24-hour day.<small>Presentation speed only — the world's clock and its steps are separate.</small></div>` : ''; })() +
+      (sysMsg ? `<div class="sc-msg">${sysMsg}</div>` : '');
     if (infoOnly) return info;
     return `<div class="sys"><div id="sysinfo">${info}</div><div class="sc-bar"><button data-sys="prev" aria-label="Previous planet">←</button>` +
       (owned ? `<button data-sys="go" class="sc-main">${b.name}: go to surface</button>` : `<button data-sys="claim" class="sc-main claim">Claim this planet<small>${creativeMode ? 'free in Unlimited' : CLAIM_COST.toLocaleString() + ' energy'}</small></button>`) +

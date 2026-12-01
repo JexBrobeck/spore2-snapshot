@@ -127,8 +127,10 @@ function cloudTexture(P) {
   const small = document.createElement('canvas'); small.width = Math.max(1, P.W); small.height = Math.max(1, P.H);
   const sg = small.getContext('2d'), sim = sg.createImageData(small.width, small.height), sd = sim.data;
   for (let j = 0; j < P.H; j++) for (let i = 0; i < P.W; i++) {
-    const v = Math.max(0, Math.min(1, P.cloud[j * P.W + i] || 0)), o = (j * P.W + i) * 4;
-    sd[o] = 255; sd[o + 1] = 255; sd[o + 2] = 255; sd[o + 3] = Math.round(255 * Math.pow(v, 0.8));
+    /* VISUAL-003 V-04: an alpha map is sampled from the GREEN channel, so the coverage goes in the colour and the alpha
+     * stays opaque. Encoded the other way round, every cloud had the same opacity and the recorded field did nothing. */
+    const o = (j * P.W + i) * 4, px = PRES ? PRES.coveragePixel(P.cloud[j * P.W + i] || 0) : [255, 255, 255, 255];
+    sd[o] = px[0]; sd[o + 1] = px[1]; sd[o + 2] = px[2]; sd[o + 3] = px[3];
   }
   sg.putImageData(sim, 0, 0);
   const cv = document.createElement('canvas');
@@ -224,17 +226,58 @@ export function create(canvas, opts) {
   let sysGroup = null, sysKey = '', bodies = [], layouts = [], bodyMeshes = [], moonMeshes = [];
   const selRing = new THREE.Mesh(new THREE.TorusGeometry(1, 0.02, 8, 48), new THREE.MeshBasicMaterial({ color: 0xf5d02a }));
   selRing.rotation.x = Math.PI / 2; selRing.visible = false; sysScene.add(selRing);
+  /* VISUAL-003 V-07: the selected body's name over the body itself, so "which one am I looking at" needs no card. */
+  const label = (() => {
+    const cv = document.createElement('canvas'); cv.width = 320; cv.height = 72;
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.95 }));
+    sp.scale.set(2.6, 0.585, 1); sp.visible = false;
+    sysScene.add(sp);
+    return { sp, cv, tex, text: '' };
+  })();
+  function setLabel(text) {
+    if (!text || text === label.text) return;
+    label.text = text;
+    const g = label.cv.getContext('2d');
+    g.clearRect(0, 0, label.cv.width, label.cv.height);
+    g.font = '600 30px system-ui, -apple-system, Segoe UI, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const w = Math.min(label.cv.width - 8, g.measureText(text).width + 28);
+    g.fillStyle = 'rgba(6,10,18,0.52)';
+    g.beginPath();
+    if (g.roundRect) g.roundRect((label.cv.width - w) / 2, 10, w, 52, 12); else g.rect((label.cv.width - w) / 2, 10, w, 52);
+    g.fill();
+    g.fillStyle = '#f2f6ff'; g.fillText(text, label.cv.width / 2, 37);
+    label.tex.needsUpdate = true;
+  }
   const focusTarget = new THREE.Vector3();
 
   function disposeGroup(g) {
     if (!g) return;
+    /* VISUAL-003 V-03: traverse first. Removing the children first left them outside the group, so traverse() never
+     * reached them and their geometry, materials and textures were never disposed. Each resource is disposed once, and
+     * nothing shared with the surfaces still in use (surfaceMat and anything it holds) is touched. */
+    const seen = new Set();
+    g.traverse(n => {
+      if (n.geometry && n.geometry.dispose && !seen.has(n.geometry)) { seen.add(n.geometry); n.geometry.dispose(); }
+      const m = n.material;
+      if (!m || m === surfaceMat || seen.has(m)) return;
+      seen.add(m);
+      for (const t of [m.map, m.alphaMap]) if (t && t !== surfaceTex && t !== cloudTex && !seen.has(t)) { seen.add(t); t.dispose(); }
+      if (m.dispose) m.dispose();
+    });
     for (const m of g.children.slice()) g.remove(m);
     sysScene.remove(g);
-    g.traverse(n => {
-      if (n.geometry && n.geometry.dispose) n.geometry.dispose();
-      if (n.material) { if (n.material.map && n.material.map.dispose) n.material.map.dispose(); if (n.material.dispose && n.material !== surfaceMat) n.material.dispose(); }
-    });
   }
+  /* VISUAL-003 V-01: a body's orientation comes from presentation.js's own matrix, so the meridian that is drawn and the
+   * meridian the light calculation assumes are produced by one piece of code and cannot drift apart. */
+  const rotM = new THREE.Matrix4();
+  function orient(mesh, angle, tilt, locked) {
+    if (!PRES) { mesh.rotation.set(0, angle, -tilt); return; }
+    rotM.fromArray(PRES.rotationMatrix(angle, tilt, locked));
+    mesh.quaternion.setFromRotationMatrix(rotM);
+  }
+
   function buildSystem(snap) {
     /* Structural state only (see vis3d-core.systemStructureKey): claim, size and each moon's mass must rebuild; colour
      * and a moon's distance are applied per frame, so ordinary animation or a changing climate never reconstructs. */
@@ -256,11 +299,11 @@ export function create(canvas, opts) {
       sysGroup.add(ring);
       const rad = 0.22 + 0.3 * Math.min(2, b.size);
       const col = snap.bodyColours[n] || [150, 130, 110];
-      /* VISUAL-003: a little surface detail in greys, tinted by the body's recorded colour each frame, so a world turns
-       * instead of a painted ball sliding round. 128 x 64: it reads at system distance and costs no extra draw call. */
-      const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(`rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`), roughness: 0.85, metalness: 0, emissive: new THREE.Color(0x0a0a0c), map: bodySurface(b.seed || (n + 1) * 977) });
+      /* VISUAL-003 V-02: a claimed world shows its own geography in orbit, built from its recorded grid; a world with no
+       * loaded planet keeps generated banding, and that is marked representative rather than passed off as its surface. */
+      const real = b.planet && b.planet.biome && b.planet.W ? surfaceTexture(b.planet, snap.biomes, snap.tier === 'low' ? 512 : 1024) : null;
+      const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(`rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`), roughness: 0.85, metalness: 0, emissive: new THREE.Color(0x0a0a0c), map: real || bodySurface(b.seed || (n + 1) * 977) });
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(rad, 48, 28), mat);
-      mesh.rotation.order = 'ZYX'; // spin about the body's own axis, then lean that axis: the tilt stays put while it turns
       mesh.userData.body = n;
       sysGroup.add(mesh); bodyMeshes.push(mesh);
       const moonList = [];
@@ -278,6 +321,7 @@ export function create(canvas, opts) {
       mesh.userData.orbitR = orbitR;
       mesh.userData.rad = rad;
       mesh.userData.size = b.size;
+      mesh.userData.appearance = real ? 'recorded' : 'representative';
     });
   }
 
@@ -293,11 +337,14 @@ export function create(canvas, opts) {
     cam.lookAt(tx, ty, tz);
   }
 
-  let lastYear = -1, lastTier = '', spin = 0, surfaceTex = null, cloudTex = null, snapshot = null, focused = null;
+  let lastYear = -1, lastTier = '', lastTexKey = '', spin = 0, surfaceTex = null, cloudTex = null, snapshot = null, focused = null;
   let travel = null; // a camera move toward a selected body, interruptible by the player
+  let globeZoomed = false; // the player has zoomed the globe: automatic fitting must stop overriding it
+  let systemZoomed = false; // the same for the system view
+  let globeOrbited = false; // the player has turned the globe themselves: leave the sun-chasing alone
   const tmp = [0, 0, 0];
 
-  function refreshTextures(P, biomes, size) {
+  function refreshTextures(P, biomes, size, key) {
     if (surfaceTex) surfaceTex.dispose();
     surfaceTex = surfaceTexture(P, biomes, size);
     surfaceMat.map = surfaceTex;
@@ -307,6 +354,7 @@ export function create(canvas, opts) {
     cloudMat.alphaMap = cloudTex;
     cloudMat.needsUpdate = true;
     lastYear = P.year;
+    lastTexKey = key;
   }
 
   const api = {
@@ -320,7 +368,12 @@ export function create(canvas, opts) {
       if (m === 'globe' && snapshot && snapshot.sun) {
         camState.globe.yaw = Math.atan2(snapshot.sun.x, snapshot.sun.z);
         camState.globe.pitch = 0.22;
+        globeZoomed = false; // arriving is not zooming: the fit applies again
+        globeOrbited = false; // and neither is arriving a choice of viewing angle
+        camState.globe.dist = Math.max(camState.globe.dist, 4.3);
       }
+      if (m === 'system') systemZoomed = false; // arriving is not zooming: the screen's fit applies again
+      if (m !== 'system') travel = null; // a camera move belongs to the system view it started in
       if (m === 'surface') {
         surface = createSurface({ tier: (snapshot && snapshot.tier) || o.tier || 'high' });
         surface.enter(snapshot);
@@ -343,8 +396,14 @@ export function create(canvas, opts) {
       snapshot = snap;
       if (!snap || !snap.planet) return;
       const P = snap.planet;
-      if (!surfaceTex || P.year !== lastYear || snap.tier !== lastTier) { lastTier = snap.tier; refreshTextures(P, snap.biomes, snap.tier === 'low' ? 512 : snap.tier === 'high' ? 2048 : 1024); }
-      const lk = (P.settlements ? P.settlements.length : 0) + ':' + P.W + 'x' + P.H + ':' + (P.year | 0);
+      /* VISUAL-003 V-02: the texture belongs to a planet, not to a year. Two worlds of the same age and tier have different
+       * seeds, grids and years; the key names all of it, so switching planets can never keep the wrong geography. */
+      const texKey = PRES ? PRES.textureKey(P, snap.tier, snap.cur) : String(P.p && P.p.seed) + ':' + P.W + 'x' + P.H + ':' + P.year + ':' + snap.tier;
+      if (!surfaceTex || texKey !== lastTexKey || snap.tier !== lastTier) {
+        lastTier = snap.tier;
+        refreshTextures(P, snap.biomes, snap.tier === 'low' ? 512 : snap.tier === 'high' ? 2048 : 1024, texKey);
+      }
+      const lk = (P.settlements ? P.settlements.length : 0) + ':' + P.W + 'x' + P.H + ':' + (P.year | 0) + ':' + (P.p && P.p.seed) + ':' + snap.cur;
       if (lk !== lightsKey) { lightsKey = lk; buildLights(P); }
 
       /* VISUAL-003: presentation time, never the simulation's. Rotation is derived from the recorded day length, or from
@@ -353,9 +412,20 @@ export function create(canvas, opts) {
       const self = snap.bodies && snap.bodies[snap.cur];
       const orbNow = PRES && snap.system ? PRES.orbitAngle(self, PRES.systemDisplayT(snap.system.t)) : 0;
       const rot = PRES ? PRES.bodyRotation(self, secs, orbNow) : { angle: secs * (TAU / 60) };
-      tiltGroup.rotation.z = -tiltRad(self);
-      spinGroup.rotation.y = rot.angle;
-      cloudMesh.rotation.y = rot.angle + secs * (TAU / 320);
+      /* VISUAL-003 V-01: the same composition as presentation.rotationMatrix. A free world leans about a fixed axis (so it
+       * has seasons); a locked world's axis follows its orbit (the Cassini state), so the drawn meridian keeps facing the
+       * star the loader lights it from. */
+      const lockedNow = PRES ? PRES.lockedOf(self) : false;
+      if (lockedNow) {
+        tiltGroup.rotation.set(0, rot.angle, 0);
+        spinGroup.rotation.set(0, 0, -tiltRad(self));
+      } else {
+        tiltGroup.rotation.set(0, 0, -tiltRad(self));
+        spinGroup.rotation.set(0, rot.angle, 0);
+      }
+      /* The cloud shell is a child of the spin group, so it already carries the surface's turn: only the drift it has
+       * relative to the ground is set here (it used to be turned twice). */
+      cloudMesh.rotation.y = secs * (TAU / 320);
       if (snap.sun) {
         sun.position.set(snap.sun.x * 8, snap.sun.y * 8, snap.sun.z * 8);
         atmoMat.uniforms.uSun.value.set(snap.sun.x, snap.sun.y, snap.sun.z);
@@ -374,36 +444,60 @@ export function create(canvas, opts) {
         surface.frame(snap, dt);
         surface.render(renderer);
       } else if (mode === 'globe') {
-        /* Frame the whole planet on the screen it is on: a portrait phone is narrow, and a sphere fitted to the height is
-         * cut off at the sides. Fit the smaller half-angle, with a margin, so the limb and its air are both visible. */
+        /* VISUAL-003 V-05: the fit is the *initial* framing, not a floor. Enforced every frame it fought the player's own
+         * zoom, so the descent threshold could never be reached by zooming in. Once the player has zoomed, their distance
+         * stands. */
         const gv = (globeCam.fov * Math.PI / 180) / 2, gh = Math.atan(Math.tan(gv) * Math.max(0.2, globeCam.aspect));
         const gFit = 1.1 / Math.sin(Math.min(gv, gh));
-        camState.globe.dist = Math.max(camState.globe.dist, gFit);
+        if (!globeZoomed) { const d = camState.globe.dist; camState.globe.dist = Math.abs(gFit - d) < 0.02 ? gFit : d + (gFit - d) * 0.25; }
+        /* VISUAL-003 V-01: the sun now moves with the display clock, so a camera fixed at the moment of entry is back-lit
+         * and the world reads as a dark ball. Until the player turns the globe themselves, keep the lit face toward them. */
+        if (!globeOrbited && snapshot.sun) {
+          const want = Math.atan2(snapshot.sun.x, snapshot.sun.z);
+          const d = ((want - camState.globe.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+          camState.globe.yaw += d * 0.08;
+        }
         placeCamera(globeCam, camState.globe);
         renderer.render(globeScene, globeCam);
       } else {
         buildSystem(snap);
+        label.sp.visible = false; // shown again below, on the selected body
         /* VISUAL-003 §4.6: frame the system for the screen it is on. A phone is narrow, and at a fixed distance the outer
          * orbits fall outside it; the wide view keeps every orbit inside the frame, while a focused body still gets its
          * own close vantage. */
         const maxR = layouts.reduce((m, l) => Math.max(m, l.sceneR || 0), 0) || 10;
         const vHalf = (sysCam.fov * Math.PI / 180) / 2, hHalf = Math.atan(Math.tan(vHalf) * Math.max(0.2, sysCam.aspect));
         const fitDist = maxR * 1.14 / Math.tan(Math.min(vHalf, hHalf));
-        if (!focused && !travel) camState.system.dist = Math.max(camState.system.dist, fitDist);
+        /* VISUAL-003 V-05: the fit follows the screen, but only until the player zooms. It used to be a floor, so a narrow
+         * first frame (a phone) left the system tiny on a later wide window and the player's zoom could never tighten it. */
+        if (!focused && !travel && !systemZoomed) {
+          const d = camState.system.dist;
+          camState.system.dist = Math.abs(fitDist - d) < 0.01 ? fitDist : d + (fitDist - d) * 0.35;
+        }
         const t = PRES ? PRES.systemDisplayT(snap.system.t) : snap.system.t; // orbits turn while the clock is paused
         bodies.forEach((b, n) => {
           const p = orbitPoint(b, t, layouts[n]), R = layouts[n].sceneR;
           const mesh = bodyMeshes[n];
           mesh.position.set(p.x / layouts[n].rx * R, 0, p.z / layouts[n].rx * R);
           const rot = PRES ? PRES.bodyRotation(b, secs, p.a) : { angle: secs * (TAU / 60) };
-          mesh.rotation.set(0, rot.angle, -tiltRad(b));
+          orient(mesh, rot.angle, tiltRad(b), PRES ? PRES.lockedOf(b) : false);
           const col = snap.bodyColours[n];
           if (col) mesh.material.color.setRGB(col[0] / 255, col[1] / 255, col[2] / 255, THREE.SRGBColorSpace);
-          if (n === snap.sel) { selRing.visible = true; selRing.position.copy(mesh.position); selRing.scale.setScalar(mesh.userData.rad * 1.9); }
-          if (mesh === focused) focusTarget.copy(mesh.position);
+          if (n === snap.sel) {
+            selRing.visible = true; selRing.position.copy(mesh.position); selRing.scale.setScalar(mesh.userData.rad * 1.9);
+            setLabel(b.name || 'planet');
+            label.sp.visible = true;
+            label.sp.position.set(mesh.position.x, mesh.position.y + mesh.userData.rad * 1.6 + 0.16, mesh.position.z);
+            /* A fixed world size would be illegible in the wide view and huge in the close one: hold it at a steady share
+             * of the screen height instead. */
+            const lh = 2 * camState.system.dist * Math.tan((sysCam.fov * Math.PI / 180) / 2) * 0.052;
+            label.sp.scale.set(lh * 4.44, lh, 1);
+          }
+          if (mesh === focused && !travel) focusTarget.copy(mesh.position);
           (mesh.userData.moons || []).forEach((mm, q) => {
-            const m = b.moons[q], a = moonAngle(m, t, q), md = moonOrbitRadius(m.dist, mesh.userData.rad);
-            mm.position.set(mesh.position.x + md * Math.cos(a), 0, mesh.position.z + md * Math.sin(a));
+            /* A small, deterministic inclination per moon: a flat plane of moons read as a diagram, a tilted one as depth. */
+            const m = b.moons[q], a = moonAngle(m, t, q), md = moonOrbitRadius(m.dist, mesh.userData.rad), inc = 0.05 + 0.05 * ((q + n) % 3);
+            mm.position.set(mesh.position.x + md * Math.cos(inc) * Math.cos(a), mesh.position.y + md * Math.sin(inc) * Math.sin(a), mesh.position.z + md * Math.cos(inc) * Math.sin(a));
           });
         });
         /* The camera's own move: a smooth approach to the body the player picked, eased and interruptible (a drag or a
@@ -415,6 +509,7 @@ export function create(canvas, opts) {
           s.yaw = travel.from.yaw + (travel.to.yaw - travel.from.yaw) * e;
           s.pitch = travel.from.pitch + (travel.to.pitch - travel.from.pitch) * e;
           s.dist = travel.from.dist + (travel.to.dist - travel.from.dist) * e;
+          if (focused && travel.fromTarget) focusTarget.lerpVectors(travel.fromTarget, focused.position, e);
           if (k >= 1) travel = null;
         }
         placeCamera(sysCam, camState.system, focusTarget);
@@ -426,6 +521,7 @@ export function create(canvas, opts) {
       const s = camState[mode];
       travel = null; // the player's hand wins over any camera move in progress
       if (mode === 'system') { focused = null; focusTarget.set(0, 0, 0); }
+      if (mode === 'globe') globeOrbited = true; // the player has chosen a viewing angle: stop holding the lit face to us
       s.yaw -= dx * 0.006; s.pitch = Math.max(-1.25, Math.min(1.25, s.pitch + dy * 0.006));
     },
     /** Camera focus on a planet: an eased, interruptible move to a closer vantage aimed at it. */
@@ -438,12 +534,23 @@ export function create(canvas, opts) {
       travel = {
         t0: (typeof performance !== 'undefined' ? performance.now() : 0), dur: 900,
         from: { yaw: s.yaw, pitch: s.pitch, dist: s.dist },
-        to: { yaw, pitch: 0.24, dist: 5.6 }
+        to: { yaw, pitch: 0.24, dist: 5.6 },
+        fromTarget: focusTarget.clone() // ease the aim as well as the camera, so arrival is not a jump
       };
+    },
+    /** Stop a camera move in progress: any deliberate drag, wheel or key press cancels it. */
+    cancelTravel() { travel = null; },
+    /** The globe cell under the middle of the view: where a zoom-in should land when nothing has been picked. */
+    centerCell() {
+      if (mode !== 'globe' || !snapshot) return -1;
+      const r = canvas.getBoundingClientRect();
+      return (api.pick(r.left + r.width / 2, r.top + r.height / 2) || {}).cell;
     },
     zoom(f) {
       if (mode === 'surface' && surface) return surface.zoom(f);
       travel = null;
+      if (mode === 'globe') globeZoomed = true; // the player's distance wins from here on
+      else if (mode === 'system') systemZoomed = true;
       const s = camState[mode];
       const lo = mode === 'globe' ? 1.35 : 3.0, hi = mode === 'globe' ? 8 : 60;
       s.dist = Math.max(lo, Math.min(hi, s.dist / f));
@@ -471,7 +578,9 @@ export function create(canvas, opts) {
     },
     info() {
       const calls = renderer.info.render.calls, triangles = renderer.info.render.triangles;
-      const budget = PRES ? Object.assign(PRES.budgetFor(o.tier), { tris: triangles, calls, within: PRES.within(o.tier, triangles, calls) }) : null;
+      /* VISUAL-003 V-06: configuration, measurement and enforcement are three different things and are reported as such. */
+      const cfg = PRES ? PRES.budgetFor(o.tier) : null;
+      const budget = cfg ? { tier: cfg.tier, configured: cfg.ceilings, measured: { tris: triangles, calls }, within: PRES.within(o.tier, triangles, calls), enforced: false } : null;
       return { calls, triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, budget,
         surface: surface ? surface.surfaceInfo() : null };
     },

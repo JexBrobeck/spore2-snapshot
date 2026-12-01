@@ -102,9 +102,73 @@ const forbidden = ['planet.step', 'Clock.frame', 'stepAll', 'rand(', 'Math.rando
 const hits = forbidden.filter(f => src.includes(f));
 check('The presentation module never steps, clocks or draws the simulation', hits.length === 0, 'no stepping entry point', hits.length ? hits.join(', ') : 'none');
 
+/* 9b. V-01: the transform the renderer applies, and the star it is lit by */
+const axis = P.surfaceDirection(1.1, 0.4, { x: 0, y: 1, z: 0 });
+check('The model transform matches Three.js\'s ZYX Euler result', Math.abs(axis.x - 0.389418) < 2e-4 && Math.abs(axis.y - 0.921061) < 2e-4 && Math.abs(axis.z) < 1e-9,
+  'axis (0.389418, 0.921061, 0)', `(${axis.x.toFixed(6)}, ${axis.y.toFixed(6)}, ${axis.z.toFixed(6)})`);
+const wrapA = a => ((a + Math.PI) % TAU + TAU) % TAU - Math.PI;
+const unit = v => { const l = Math.hypot(v.x, v.y, v.z) || 1; return { x: v.x / l, y: v.y / l, z: v.z / l }; };
+P.reset();
+const tiltLocked = withPlanet(body({ angle: 0.2, period: 3, tilt: 55 }), { locked: 1, tilt: 55 });
+const tiltFree = withPlanet(body({ angle: 0.2, period: 3, tilt: 55 }), { locked: 0, tilt: 55 });
+const place = (b, secs, t) => ({ angle: P.bodyRotation(b, secs, P.orbitAngle(b, P.systemDisplayT(t))).angle, tilt: P.tiltOf(b), locked: !!P.lockedOf(b) });
+const subStellar = (b, secs, t) => { const s = place(b, secs, t); return P.localFromWorld(unit(P.sunForBody(b, t)), s.angle, s.tilt, s.locked); };
+const lonOf = v => wrapA(Math.atan2(v.x, v.z)), latOf = v => Math.asin(Math.max(-1, Math.min(1, v.y)));
+let worstLon = 0, worstRound = 0, worstLat = 0, refLon = null;
+for (let n = 0; n <= 12; n++) {
+  const t = n * 0.37, sun = unit(P.sunForBody(tiltLocked, t)), s = place(tiltLocked, 7.5, t);
+  /* Which point of this world faces the star, read back through the transform the renderer uses? */
+  const local = subStellar(tiltLocked, 7.5, t);
+  if (refLon === null) refLon = lonOf(local);
+  worstLon = Math.max(worstLon, Math.abs(wrapA(lonOf(local) - refLon)));
+  worstLat = Math.max(worstLat, Math.abs(latOf(local)));
+  const back = unit(P.surfaceDirection(s.angle, s.tilt, local, s.locked));
+  worstRound = Math.max(worstRound, Math.abs(back.x - sun.x) + Math.abs(back.y - sun.y) + Math.abs(back.z - sun.z));
+}
+check('A tilted, locked world turns the same model meridian toward the display\'s star at every phase', worstLon < 1e-9, '< 1e-9 rad', worstLon.toExponential(2));
+check('Its sub-stellar point stays within its own obliquity of the equator', worstLat <= Math.abs(P.tiltOf(tiltLocked)) + 1e-9, '|lat| <= 0.9599 rad', worstLat.toFixed(4) + ' rad');
+check('The transform round-trips that direction (so the test sees the renderer\'s own frame)', worstRound < 1e-9, '< 1e-9', worstRound.toExponential(2));
+const freeDrift = Math.abs(wrapA(lonOf(subStellar(tiltFree, 40, 1)) - lonOf(subStellar(tiltFree, 0, 1))));
+check('A free, tilted world does not keep one face to the star (control)', freeDrift > 0.01, '> 0.01 rad', freeDrift.toFixed(3) + ' rad');
+let freeAxisDrift = 0;
+for (let n = 0; n <= 6; n++) {
+  const s = place(tiltFree, 7.5, n * 0.37), pole = P.surfaceDirection(s.angle, s.tilt, { x: 0, y: 1, z: 0 }, s.locked);
+  freeAxisDrift = Math.max(freeAxisDrift, Math.abs(pole.x - Math.sin(s.tilt)) + Math.abs(pole.y - Math.cos(s.tilt)) + Math.abs(pole.z));
+}
+check('A free world keeps its lean fixed in space while it turns', freeAxisDrift < 1e-9, 'the pole never moves', freeAxisDrift.toExponential(2));
+check('The star direction is taken from the displayed orbit, not the recorded one',
+  (() => { P.reset(); const a0 = P.sunForBody(loose, 2.5); for (let i = 0; i < 240; i++) P.advance(0.25); const a1 = P.sunForBody(loose, 2.5); return Math.abs(a1.x - a0.x) + Math.abs(a1.z - a0.z) > 0.01; })(),
+  'the light follows the display clock', 'it does');
+
+/* 9c. V-02: a texture belongs to a planet */
+const worldA = { p: { seed: 11 }, W: 128, H: 64, year: 7 }, worldB = { p: { seed: 12 }, W: 128, H: 64, year: 7 };
+check('Two worlds of the same age do not share a texture key', P.textureKey(worldA, 'high', 0) !== P.textureKey(worldB, 'high', 0), 'different', P.textureKey(worldA, 'high', 0) + ' / ' + P.textureKey(worldB, 'high', 0));
+check('The same world at the same tier keeps one key', P.textureKey(worldA, 'high', 0) === P.textureKey(Object.assign({}, worldA, { p: { seed: 11 } }), 'high', 0), 'identical', P.textureKey(worldA, 'high', 0));
+check('A new terrain year, grid or tier is a new texture', P.textureKey(worldA, 'high', 0) !== P.textureKey(Object.assign({}, worldA, { year: 8 }), 'high', 0) &&
+  P.textureKey(worldA, 'high', 0) !== P.textureKey(worldA, 'low', 0) && P.textureKey(worldA, 'high', 0) !== P.textureKey(Object.assign({}, worldA, { W: 256 }), 'high', 0),
+  'year, tier and grid all count', 'all differ');
+
+/* 9d. V-04: what an alpha map actually samples */
+const px = P.coveragePixel(0.5);
+check('Cloud coverage rides in the channel a three.js alpha map reads', px[1] === Math.round(255 * Math.pow(0.5, 0.8)) && px[3] === 255 && px[0] === px[1] && px[2] === px[1],
+  'green = coverage, alpha = 255', JSON.stringify(px));
+check('Clear sky is fully transparent and full cover is opaque', P.coveragePixel(0)[1] === 0 && P.coveragePixel(1)[1] === 255, '0 and 255', P.coveragePixel(0)[1] + ' / ' + P.coveragePixel(1)[1]);
+
+/* 9e. V-06: the checker cannot be satisfied by a missing number */
+check('A missing or non-finite measurement is not compliance',
+  !P.within('high', NaN, 10) && !P.within('high', 10, undefined) && !P.within('high', null, null) && !P.within('high', Infinity, 1),
+  'false for each', [P.within('high', NaN, 10), P.within('high', 10, undefined), P.within('high', null, null), P.within('high', Infinity, 1)].join('/'));
+
 /* 10. the same assertion for the layers that draw: presenting cannot step the world, and the sky is not random */
 const layerHits = ['vis3d.js', 'vis3d-loader.js'].map(f => ({ f, hits: forbidden.concat(['Math.random']).filter(t => codeOf(f).includes(t)) })).filter(x => x.hits.length);
 check('The 3D layer never steps the simulation and draws no random sky', layerHits.length === 0, 'no stepping entry point and no Math.random', layerHits.length ? layerHits.map(x => x.f + ': ' + x.hits.join()).join('; ') : 'none');
+check('The loader lights the scene from the displayed orbit, not the recorded one', codeOf('vis3d-loader.js').includes('systemDisplayT'),
+  'systemDisplayT in the loader', codeOf('vis3d-loader.js').includes('systemDisplayT') ? 'present' : 'absent');
+check('The group is traversed before its children are removed', (() => {
+  const src2 = codeOf('vis3d.js');
+  const trav = src2.indexOf('g.traverse('), rem = src2.indexOf('g.children.slice()', trav > 0 ? trav : 0);
+  return trav > 0 && rem > trav;
+})(), 'traverse before remove', 'ordered');
 
 num('period24', +period24.toFixed(3));
 num('ratio12to40', +ratio.toFixed(4));

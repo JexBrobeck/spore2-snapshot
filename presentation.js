@@ -89,6 +89,71 @@
     return lon;
   }
 
+  /** A body's axial tilt in radians: the loaded planet's record first, then the body's own, clamped as the renderer does. */
+  function tiltOf(b) {
+    const p = b && b.planet && b.planet.p;
+    const t = p && Number.isFinite(p.tilt) ? p.tilt : b && Number.isFinite(b.tilt) ? b.tilt : 0;
+    return Math.max(-85, Math.min(85, t)) * Math.PI / 180;
+  }
+
+  /**
+   * The renderer's rotation of a body's model frame, as a column-major matrix (what `three.Matrix4.fromArray` takes).
+   * Both cases lean the axis by `tilt` and turn the world by `angle`:
+   *
+   *   free world    Rz(-tilt) · Ry(angle)   the axis keeps its lean in space, so the world has seasons
+   *   locked world  Ry(angle) · Rz(-tilt)   the axis follows the orbit (the Cassini state a 1:1 lock settles into),
+   *                                         so the same meridian keeps facing the star
+   *
+   * vis3d.js builds every body's quaternion from this one function, so what the tests transform is what is drawn.
+   */
+  function rotationMatrix(angle, tilt, locked) {
+    const a = Number(angle) || 0, t = Number(tilt) || 0;
+    const ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(t), st = Math.sin(t);
+    const ex = locked ? [ct * ca, -st, -ct * sa] : [ca * ct, -ca * st, -sa];
+    const ey = locked ? [st * ca, ct, -st * sa] : [st, ct, 0];
+    const ez = locked ? [sa, 0, ca] : [sa * ct, -sa * st, ca];
+    return [ex[0], ex[1], ex[2], 0, ey[0], ey[1], ey[2], 0, ez[0], ez[1], ez[2], 0, 0, 0, 0, 1];
+  }
+
+  /** A model-space direction as it is drawn, through that same matrix. */
+  function surfaceDirection(angle, tilt, local, locked) {
+    const m = rotationMatrix(angle, tilt, locked), v = local || { x: 0, y: 0, z: 1 };
+    return {
+      x: m[0] * v.x + m[4] * v.y + m[8] * v.z,
+      y: m[1] * v.x + m[5] * v.y + m[9] * v.z,
+      z: m[2] * v.x + m[6] * v.y + m[10] * v.z
+    };
+  }
+
+  /** The inverse of surfaceDirection (a rotation's transpose): a world direction as a point in the model's own frame.
+   * The tests ask it "which point of this world is facing the star", through the transform the renderer applies. */
+  function localFromWorld(dir, angle, tilt, locked) {
+    const m = rotationMatrix(angle, tilt, locked);
+    return {
+      x: m[0] * dir.x + m[1] * dir.y + m[2] * dir.z,
+      y: m[4] * dir.x + m[5] * dir.y + m[6] * dir.z,
+      z: m[8] * dir.x + m[9] * dir.y + m[10] * dir.z
+    };
+  }
+
+  /** The unit direction from a body toward its star, at the orbital angle the display is showing. */
+  function sunFromAngle(a) { return { x: -Math.cos(a), y: 0.1, z: -Math.sin(a) }; }
+  /** Sun direction for a body as displayed: the same clock the bodies are drawn on, never the record alone. */
+  function sunForBody(b, systemT) { return sunFromAngle(orbitAngle(b, systemDisplayT(systemT))); }
+
+  /** What identifies a surface texture: the planet, its grid, its year and the tier. Two worlds of the same age differ. */
+  function textureKey(planet, tier, index) {
+    if (!planet) return 'none';
+    const p = planet.p || {};
+    return [p.seed, planet.W, planet.H, planet.year, tier || '', Number.isFinite(index) ? index : ''].join(':');
+  }
+
+  /** One coverage sample as a three.js alpha map reads it: the green channel carries opacity, alpha stays opaque. */
+  function coveragePixel(v) {
+    const q = Math.round(255 * Math.pow(clamp01(v), 0.8));
+    return [q, q, q, 255];
+  }
+
   /* ---------- orbital presentation ---------- */
   /** The system time the display uses: recorded time plus a disclosed presentation advance. Never written back. */
   const systemDisplayT = systemT => (Number(systemT) || 0) + state.orbitSeconds * ORBIT_YEARS_PER_SEC;
@@ -144,10 +209,13 @@
   });
   const tierOf = t => (t === 'low' ? 'low' : 'high');
   function budgetFor(tier) { const t = tierOf(tier); return { tier: t, ceilings: POOL.ceilings[t] }; }
+  /** A missing or non-finite measurement is not compliance: the budget is met only by numbers that were measured. */
+  const measured = v => (v === null || v === undefined || v === '' ? NaN : Number(v));
   function within(tier, tris, calls) {
     const c = POOL.ceilings[tierOf(tier)];
-    const tr = Number(tris), ca = Number(calls);
-    return (Number.isFinite(tr) ? tr <= c.tris : true) && (Number.isFinite(ca) ? ca <= c.calls : true);
+    const tr = measured(tris), ca = measured(calls);
+    if (!Number.isFinite(tr) || !Number.isFinite(ca)) return false;
+    return tr <= c.tris && ca <= c.calls;
   }
   /** What the interface should say about the clock it is showing (directive §4.3: disclose acceleration). */
   function disclosure() {
@@ -158,6 +226,7 @@
     TAU, C, REFERENCE_DAY_HOURS, REFERENCE_TURN_S, UNLOADED_RATE, ORBIT_YEARS_PER_SEC, DT_CAP,
     POOL, advance, reset, seconds: () => state.seconds, orbitSeconds: () => state.orbitSeconds, frames: () => state.frames,
     spinRate, orbitAngle, bodyRotation, substellarLongitude, starAzimuth, dayOf, lockedOf, hasPlanet,
+    tiltOf, rotationMatrix, surfaceDirection, localFromWorld, sunFromAngle, sunForBody, textureKey, coveragePixel,
     systemDisplayT, orbitAcceleration, activityFor, atmosphere, budgetFor, within, disclosure
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

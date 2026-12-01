@@ -40,7 +40,10 @@
     const P = window.__planet || (typeof planet !== 'undefined' ? planet : null);
     const sys = typeof system !== 'undefined' ? system : null;
     if (!P || !sys) return null;
-    const B = sys.bodies, lay = M.orbitLayout(B), p = M.orbitPoint(B[cur], sys.t, lay[cur]);
+    /* VISUAL-003 V-01: the light must come from where the body is *drawn*, not from where the record has it. The bodies
+     * move on presentation time, so the star direction does too; authoritative system.t is read and never written. */
+    const tDisp = window.Presentation ? window.Presentation.systemDisplayT(sys.t) : sys.t;
+    const B = sys.bodies, lay = M.orbitLayout(B), p = M.orbitPoint(B[cur], tDisp, lay[cur]);
     const pt = (typeof patch !== 'undefined' && patch) ? patch : null;
     const k = pt ? pt.k : (typeof probeAt !== 'undefined' && probeAt ? probeAt.j * P.W + probeAt.i : -1);
     return {
@@ -132,6 +135,7 @@
   /* ---------- gestures on the 3D canvas ---------- */
   cv3.addEventListener('pointerdown', e => {
     if (!handles(curView())) return;
+    if (mod && mod.cancelTravel) mod.cancelTravel(); // a touch is a decision: it stops any camera move in progress
     ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { cv3.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
     if (ptr.size === 1) moved = 0;
@@ -178,9 +182,18 @@
   cv3.addEventListener('pointerup', e => lift(e, true));
   cv3.addEventListener('pointercancel', e => lift(e, false));
   function zoom3(f) {
+    const wasGlobe = curView() === 'globe';
     const r = mod.zoom(f);
     if (r === 'out' && typeof climbOut === 'function') climbOut();
-    else if (r === 'in' && typeof setView === 'function') setView('close');
+    else if (r === 'in' && typeof setView === 'function') {
+      /* VISUAL-003 V-05: arrive where the player was looking. Zooming in without having picked a cell lands on the cell
+       * under the centre of the view, so the descent is never to a stale or arbitrary location. */
+      if (wasGlobe && mod.centerCell) {
+        const k = mod.centerCell();
+        if (k >= 0 && typeof probeAt !== 'undefined' && typeof planet !== 'undefined' && planet) probeAt = { i: k % planet.W, j: (k / planet.W) | 0 };
+      }
+      setView('close');
+    }
   }
   cv3.addEventListener('wheel', e => {
     if (!handles(curView()) || !mod) return;

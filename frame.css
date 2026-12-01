@@ -93,8 +93,19 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 /* VISUAL-003: in the system activity the actions come first and the planet's record scrolls beneath them, so a phone
    keeps both the world being inspected and the way onward on screen. Capabilities are unchanged; only the order is. */
 body[data-activity="system"] #legend .sys { display: flex; flex-direction: column; max-height: 46vh; }
+/* VISUAL-003 V-07: in the system activity the advice line belongs to shaping and observing, and the subject region stays
+   clear; the panel takes less of a phone's screen. */
+body[data-activity="system"] .fr-advice { display: none !important; }
+@media (max-width: 620px) { body[data-activity="system"] #legend .sys { max-height: 34vh; } }
+.sc-disc { margin: 8px 0 2px; padding: 6px 8px; border-top: 1px dashed var(--line); font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.sc-disc small { display: block; opacity: .8; font-size: 10.5px; }
 body[data-activity="system"] #legend .sc-bar { order: -1; }
-body[data-activity="system"] #legend #sysinfo { overflow: auto; }
+body[data-activity="system"] #legend #sysinfo { overflow: auto; min-height: 0; }
+/* A flex child needs min-height: 0 to shrink; without it the long stat list overflowed the card and the action bar was
+   clipped off the top, which on a phone hid "go to surface" behind the header. */
+/* Only the figures may shrink; the buttons keep their size, so the action row is never squeezed to a sliver. */
+#legend .sys > .sc-bar, #legend .sys > .sc-look { flex: 0 0 auto; }
+#legend .sys > #sysinfo { flex: 1 1 auto; min-height: 0; }
 /* VISUAL-003: the activity chip — what the player is doing, so the interface that follows makes sense. */
 .fr-activity { align-self: center; font: 600 11.5px var(--body); letter-spacing: .02em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
 @media (min-width: 900px) {
