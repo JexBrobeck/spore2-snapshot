@@ -123,11 +123,13 @@ report that it is ready, then asserts:
 3. `__sys()` is readable and does not throw, and reports a finite, non-negative `frame`.
 4. `frame` and `aTick` are `number` in the page's scope — not a temporal dead zone.
 5. `tick` is installed: the animation loop exists.
-6. The splash is cleared, and the start screen is actually initialized — its overlay and card exist, not merely
-   `window.__newGame`.
+6. The splash is cleared, and the start screen is **initialized**: its overlay exists, `window.__startScreen.open`
+   and `.close` are functions, and `#newgame` exists. The card is not required at this point — see §5.2.
 7. Playback is active (`#play` `aria-pressed`), and the frame counter **advances**; advancement is required only once
    readiness and playback are established.
-8. **No page error** from before the first observation to the end.
+8. After progression, the start screen is **opened and closed through its own interface**, and the card is required
+   to render while it is open.
+9. **No page error** from before the first observation to the end.
 
 Two deliberate omissions. A source-order assertion would pass even while the runtime order was still wrong, which is
 the bug being fixed. And no fixed sleep stands in for readiness: a timeout names the conditions still unsatisfied
@@ -160,15 +162,16 @@ failed seven. **No launch raised a page error**, and `Saves` was available in ev
 Every failed launch reported `frame null -> 0`: `__sys()` was unreadable at the first observation, and the second
 observation 700 ms later reported `frame 0`. The counter and the snapshot became available *between* the two reads.
 
-That is the premature-observation qualification, observed rather than inferred, and it is narrower than it looks: it
-does **not** establish that the game stayed uninitialized through the window — it establishes the opposite, that
-startup completed after the first read. The first version asserted at the moment the page happened to be handed over.
+That is the premature-observation qualification, observed rather than inferred, and it is narrower than it looks. It
+establishes that **initialization progressed between the two reads**. It does **not** establish that the complete
+application had finished starting, that every subsystem was ready, or that boot had completed by the second read —
+only that something moved. The first version asserted at the moment the page happened to be handed over.
 
 **BOOT-001-R1** corrects the test only:
 
 - The immediate first observation is replaced by a wait on eight named conditions the application establishes itself
   (`Saves`, readable `__sys()`, initialized `frame` and `aTick`, installed loop, cleared splash, initialized start
-  screen), polled every 100 ms.
+  screen — overlay, interface and `#newgame`, not the unopened card), polled every 100 ms.
 - The ceiling is **30 s**, and it is an observation ceiling — not an application delay, not a performance acceptance
   threshold. A startup slower than the old 700 ms window still passes.
 - Elapsed time, the initial state and the final state are recorded; on timeout the still-unsatisfied conditions are
@@ -181,6 +184,31 @@ startup completed after the first read. The first version asserted at the moment
 
 No production file is touched by R1: `index.html` and `loop.js` are unchanged, and nothing delays or resequences the
 application.
+
+### 5.2 R1-01 — start-screen readiness under `?nostart`
+
+The first R1 predicate required the start screen's card (`.fr-startcard`) during readiness. That is wrong, and the
+source says so:
+
+- `start.js:48` publishes the interface — `window.__startScreen = { open, close }`.
+- `start.js:9` creates the overlay and appends it (`:49`), so the overlay exists from initialization.
+- `start.js:15` builds the card inside `render()`, and `render()` is called from `open()` (`:46`).
+- `start.js:55` opens the screen only when the world has not been started before **and** the query has no `nostart`.
+- `tests/serve.js:19` navigates with `?nostart` by default.
+
+So under the runner's own default a healthy application has an initialized, deliberately closed start screen and no
+card at all. Requiring the card during readiness would have failed a healthy build at the 30 s ceiling — a false
+negative in the test, not a defect in the game.
+
+**Initialization and presentation are now separate questions.**
+
+- Readiness requires the overlay, `window.__startScreen.open`/`.close` as functions, and `#newgame`.
+- After readiness and frame progression, the test calls `window.__startScreen.open()`, requires the card to exist with
+  its `NEW GAME` heading and the overlay to be visible, then calls `close()` and requires the overlay to be hidden
+  again.
+
+That exercises the interface the way the application does, instead of demanding that a suppressed screen behave as
+though it had been opened. Nothing is skipped: the card is still verified, at the moment it can legitimately exist.
 
 **Known remaining limitation:** the ordering guarantee covers parser-inserted scripts. A future dependency loaded
 dynamically after `DOMContentLoaded` would need its own readiness signal; the loop now fails one panel instead of the
