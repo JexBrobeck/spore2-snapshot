@@ -97,7 +97,21 @@
     return s.nowMs - (s.lastBuildAt || 0) > floor ? 'refresh' : 'none';
   }
 
-  const api = { createCache, fieldJob };
+  /**
+   * What to do with a worker's reply: 'stale', 'failed' or 'accept'.
+   *
+   * Identity comes first, and that order is the whole point. The handler used to test `!m.ok` before `m.id/m.key`, so an
+   * *obsolete* request's failure — a build for a world the player already left — disabled the worker, cleared the pending
+   * key and reported an error for a request nobody was waiting for. A reply is this request's news only when it carries
+   * this request's id and key; if it does not, it is stale whether it succeeded or failed.
+   */
+  function geoReply(reply, seq, pendingKey) {
+    const m = reply || {};
+    if (m.id !== seq || m.key !== pendingKey) return 'stale';
+    return m.ok ? 'accept' : 'failed';
+  }
+
+  const api = { createCache, fieldJob, geoReply };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Vis3DCache = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

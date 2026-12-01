@@ -132,12 +132,35 @@
      a game event cannot overwrite it, and it follows the selection by identity, so a moving animal keeps it while an
      organism that is gone clears it. Names and traits go in as text, never as markup. */
   const obsChip = el('div', 'fr-observe'); obsChip.hidden = true; obsChip.setAttribute('role', 'status'); obsChip.setAttribute('aria-live', 'polite'); stage.appendChild(obsChip);
+  /* Codex's keyboard focus reproducer: while an organism is being observed the tool column is hidden by *visibility*, so
+   * a keyboard user standing on a tool button had their focus dropped to the body with nothing said, and no key closed
+   * the chip. The column is now inert while observing (so assistive tech agrees with the picture), Escape closes the
+   * observation, and closing puts focus back on the 3D canvas that produced the pick. */
+  let toolColRef = null;
+  const canvas3 = () => document.getElementById('map3d');
+  const setObserving = on => {
+    stage.classList.toggle('observing', on);
+    if (!toolColRef) return;
+    if (on) { toolColRef.inert = true; toolColRef.setAttribute('aria-hidden', 'true'); }
+    else { toolColRef.inert = false; toolColRef.removeAttribute('aria-hidden'); }
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || obsChip.hidden) return;
+    e.preventDefault();
+    if (window.__vis3d && window.__vis3d.clearSelection) window.__vis3d.clearSelection();
+  });
   let obsSig = '';
   window.__observe3d = rec => {
     /* M5.5: while an organism is being observed, the map's editing tools and the speed readout step aside. The player is
      * looking at one creature on one tile; the column of terrain tools and the rate warning are not part of that job. */
-    stage.classList.toggle('observing', !!rec);
-    if (!rec) { if (!obsChip.hidden) { obsChip.hidden = true; obsChip.textContent = ''; obsSig = ''; } return; }
+    const inside = document.activeElement && ((toolColRef && toolColRef.contains(document.activeElement)) || obsChip.contains(document.activeElement));
+    setObserving(!!rec);
+    if (!rec) {
+      if (!obsChip.hidden) { obsChip.hidden = true; obsChip.textContent = ''; obsSig = ''; }
+      /* Only take focus back if it was in the panel that just went away; never steal it from the rest of the page. */
+      const c3 = canvas3(); if (inside && c3 && !c3.hidden && c3.focus) c3.focus();
+      return;
+    }
     const sig = [rec.kind, rec.id, rec.name, rec.behaviour, rec.form, (rec.traits || []).join('|')].join('~');
     if (sig === obsSig) return;
     obsSig = sig;
@@ -157,6 +180,9 @@
       obsChip.appendChild(tr);
     }
     if (rec.lineage) { const lin = el('div', 'ob-lin'); lin.textContent = 'Lineage ' + rec.lineage.id + ' · ' + (rec.lineage.kingdom || ''); obsChip.appendChild(lin); }
+    /* If the keyboard was standing on a tool when the pick arrived, that tool has just gone inert; put focus somewhere
+     * real (the chip's close button) instead of letting it fall to the body. */
+    if (inside) { const b = obsChip.querySelector('.ob-close'); if (b) b.focus(); }
   };
   const adv = $('advice'); if (adv) { stage.appendChild(adv); adv.classList.add('fr-advice'); }
 
@@ -193,6 +219,7 @@
   };
   const svg = p => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const toolCol = el('div', 'fr-tools'); toolCol.setAttribute('role', 'group'); toolCol.setAttribute('aria-label', 'Map tools'); stage.appendChild(toolCol);
+  toolColRef = toolCol;
   const toolCard = el('div', 'fr-toolcard'); toolCard.hidden = true; stage.appendChild(toolCard);
   const TIP = {
     inspect: ['Inspect', 'Tool', 'Tap the map to read a place and who lives there.'], raise: ['Raise land', 'Tool', 'Lifts the ground where you tap.'], lower: ['Lower land', 'Tool', 'Sinks the ground where you tap.'],

@@ -105,7 +105,15 @@ check('a reply is installed only under the requested key', /m\.id !== geoSeq \|\
 /* M5 R3 renamed this test's key: the immediate branch now keys on the *world* (seed, grid, view target, tier), because
  * keying it on the data fingerprint made every simulated year an undeferrable rebuild. The property is unchanged and is
  * checked in its new form: a different world is still drawn at once, never shown late. */
-check('a different world is still drawn synchronously (never shown late)', /if \(stale && \(!surfaceTex \|\| worldKey !== lastIdKey\)\)/.test(visSrc));
+/* `8503589` rewrote the immediate branch this check used to pin by regex, and the check was left pointing at the code it
+ * had replaced, so it failed from that commit on. What the property actually is: the world branch installs this world's
+ * own field on *every* path in the same frame — a cache hit, a fast build behind a worker that may refine it, or a full
+ * build when no worker can — so another world's geography is never shown while this one loads. */
+{
+  const wb = (visSrc.match(/if \(job === 'world'\) \{[\s\S]*?\n      \} else if \(job === 'refresh'\)/) || [''])[0];
+  check('a different world is still drawn synchronously (never shown late)',
+    !!wb && (wb.match(/refreshTextures\(/g) || []).length >= 3 && !/onGeoResult|await/.test(wb));
+}
 check('the worker is terminated with the module', /geoWorker\.terminate\(\)/.test(visSrc));
 check('the build mode is reported as evidence', /mode, ms, pixels: field\.summary\.width, builds: geoBuilt\.builds \+ 1/.test(visSrc));
 

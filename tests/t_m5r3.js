@@ -232,5 +232,48 @@ eq('the gesture window is unchanged at 400 ms', NAV.TAP_MS, 400);
   })), 'world');
 }
 
+/* ===================== Codex's second verification: worker reply identity, lifecycle, and the two lags ==========
+ *
+ * Three separate defects were reported against the published R3 tree, all narrow:
+ *   1. an unsuccessful worker reply was handled before its request identity was checked, so an obsolete build's failure
+ *      could switch the worker off for a request nobody was waiting for;
+ *   2. a lost context left the worker running (and the pending key set) with nothing that could ever show its result;
+ *   3. the evidence could not tell an ordinary same-world refresh lag from geography left over from a replaced world.
+ */
+{
+  /* 1. Identity before outcome. */
+  eq('a failed reply for an obsolete request is stale, not a failure', CACHE.geoReply({ id: 4, key: 'k-old', ok: false, error: 'x' }, 9, 'k-now'), 'stale');
+  eq('a successful reply for an obsolete request is stale too', CACHE.geoReply({ id: 4, key: 'k-old', ok: true }, 9, 'k-now'), 'stale');
+  eq('the same id with the wrong key is stale (a reused id is not identity)', CACHE.geoReply({ id: 9, key: 'k-old', ok: false }, 9, 'k-now'), 'stale');
+  eq('this request\'s own failure is a failure', CACHE.geoReply({ id: 9, key: 'k-now', ok: false, error: 'boom' }, 9, 'k-now'), 'failed');
+  eq('this request\'s own success is accepted', CACHE.geoReply({ id: 9, key: 'k-now', ok: true }, 9, 'k-now'), 'accept');
+  eq('a reply with no request outstanding is stale', CACHE.geoReply({ id: 9, key: 'k-now', ok: false }, 9, null), 'stale');
+
+  const vis = fs.readFileSync(path.join(ROOT, 'vis3d.js'), 'utf8');
+  check('The worker handler returns on stale before it looks at success or failure',
+    /verdict === 'stale'\) return;[\s\S]{0,400}verdict === 'failed'/.test(vis), 'stale first', 'ordered');
+  check('A stale reply cannot switch the worker off', !/if \(!m\.ok\)[\s\S]{0,200}geoPending = null/.test(vis), 'no failure path before identity', 'clean');
+
+  /* 2. Context loss stops the worker. */
+  check('Context loss stops the field worker', /webglcontextlost[\s\S]{0,240}geoWorkerStop\(\)/.test(vis), 'geoWorkerStop in the lost handler', 'wired');
+  check('Stopping the worker abandons anything in flight', /function geoWorkerStop\(\)[\s\S]{0,260}geoSeq\+\+/.test(vis), 'sequence bumped', 'abandoned');
+  check('Disposal and context loss stop the worker the same way', (vis.match(/geoWorkerStop\(\)/g) || []).length >= 3, 'one function, three callers', (vis.match(/geoWorkerStop\(\)/g) || []).length);
+
+  /* 3. The two lags, distinguishable in the evidence. */
+  check('The field evidence names the world it belongs to and the world being drawn',
+    /world: lastIdKey, live: worldNow/.test(vis), 'world / live', 'reported');
+  check('and counts which decision each change took', /job: lastJob, jobs: Object\.assign\(\{\}, jobCount\)/.test(vis), 'job / jobs', 'reported');
+
+  /* 4. Observation keyboard focus (Codex's toolbar reproducer). */
+  const frame = fs.readFileSync(path.join(ROOT, 'frame.js'), 'utf8');
+  check('The tool column is inert while an organism is being observed', /toolColRef\.inert = true/.test(frame) && /toolColRef\.inert = false/.test(frame), 'inert both ways', 'wired');
+  check('Escape closes the observation', /e\.key !== 'Escape' \|\| obsChip\.hidden/.test(frame) && /clearSelection/.test(frame), 'Escape -> clearSelection', 'wired');
+  check('Focus left on a tool moves into the chip rather than falling to the body',
+    /if \(inside\) \{ const b = obsChip\.querySelector\('\.ob-close'\); if \(b\) b\.focus\(\); \}/.test(frame), 'focus into the chip', 'wired');
+  check('Closing returns focus to the 3D canvas, and only if focus was in the panel',
+    /inside && c3 && !c3\.hidden && c3\.focus/.test(frame), 'conditional return', 'wired');
+  check('The 3D canvas is focusable, so that return has somewhere to go', /id="map3d" tabindex="0"/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), 'tabindex on #map3d', 'focusable');
+}
+
 console.log('\n' + (fail ? 'FAILED' : 'done') + ': ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
