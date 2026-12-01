@@ -1,21 +1,22 @@
-/* audit-tools/perf-closeup.js — PERF-002 tool 1: frame timing in the active close-up, 3D and 2D.
+/* audit-tools/perf-closeup.js — PERF-002 tool 1: standing frame time in the close-up, 3D and 2D.
  *
- * Run through the existing page gate, unchanged:
- *   node tests/serve.js AI-COLLABORATION/reference/audit-tools/perf-closeup.js
+ *   W=1400 H=850 CPU=1 node tests/serve.js AI-COLLABORATION/reference/audit-tools/perf-closeup.js
  *
- * What it measures: requestAnimationFrame intervals in the close-up for 10 s with the 3D surface mounted,
- * then the same window handed back to the flat 2D close-up as the control condition, on a committed world's
- * busiest land tile. Raw intervals travel in the result JSON; a CDP trace can be captured alongside them.
+ * Corrections applied (audit of 7d8a426 / 89619e2):
+ *   TOOL-01  The criterion is M1's desktop standing p99 ≤ 33 ms, quoted from VISUAL-002-M1-EVIDENCE.md §5.
+ *            v_bench's 50 ms gate is recorded as a REPORTING classification and never as acceptance.
+ *   TOOL-02  Each mode is wrapped in its own CDP CPU profile; the raw .cpuprofile is preserved and the
+ *            profile is reduced to function self-times plus named buckets (Patch.step, drawPatch, patchCard,
+ *            reliefKey, render submission). Separate 2D and 3D profiles, separate traces.
+ *   TOOL-03  Each mode restores the same fixture, tile, view, playback and speed independently, and the patch
+ *            population, food, selected agent, playing state, speed and patch time are recorded immediately
+ *            before and after every sample, with GPU renderer, tier, viewport and DPR. Desktop means an
+ *            unthrottled desktop viewport; a throttled or narrow run is supplementary and cannot evaluate the
+ *            desktop criterion.
+ *   TOOL-06  No success classification for an empty sample, a null population, a missing profile artifact or
+ *            a result file that could not be written and read back. Artifacts carry unique names.
  *
- * The entry order is the one tests/v_3d_surface.js proved: globe view -> 3D on -> open the close-up. The
- * surface only mounts on a view the layer handles, so entering the close-up before 3D is enabled leaves
- * nothing to measure — that is an ordering rule, not a game behaviour.
- *
- * What it does not do: set, relax or reinterpret any acceptance threshold. The only gate used is
- * tests/v_bench.js's existing "no frame over 50 ms in any view", cited in the result file.
- *
- * Exit codes (tests/runner-gate.js, unchanged): 0 measured · 1 harness/precondition error · 2 no browser.
- * A slow frame is exit 0 with verdict "perf-fail"; a broken harness is exit 1.
+ * Exit codes (tests/runner-gate.js, unchanged): 0 a valid verdict · 1 no verdict · 2 no browser.
  */
 'use strict';
 
@@ -23,17 +24,21 @@ const fs = require('fs');
 const path = require('path');
 const A = require('./lib/audit');
 const P = require('./lib/page');
+const Prof = require('./lib/profile');
 
 const TOOL = 'perf-closeup';
 const SECONDS = Math.max(1, Number(process.env.AUDIT_SECONDS) || 10);
-const SETTLE_MS = Math.max(0, Number(process.env.AUDIT_SETTLE_MS) || 900);
+const SETTLE_MS = process.env.AUDIT_SETTLE_MS === undefined ? 900 : Math.max(0, Number(process.env.AUDIT_SETTLE_MS) || 0);
 const FIXTURE = process.env.AUDIT_FIXTURE || 'settled.s2w.txt';
 const WANT_TRACE = process.env.AUDIT_TRACE === '1';
+const WANT_PROFILE = process.env.AUDIT_PROFILE !== '0';
+const MIN_FRAMES = Math.max(30, Number(process.env.AUDIT_MIN_FRAMES) || 120);
+const MIN_SPAN_RATIO = 0.8;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/** Trace a bounded window around one sampling job. Optional: a trace failure never fails the measurement. */
-async function traceAround(page, name, work) {
+/** Trace one bounded window. CDP schema: Tracing.start{traceConfig{includedCategories}, transferMode}. */
+async function traceAround(page, tag, work) {
   let cdp = null;
   try {
     cdp = await page.context().newCDPSession(page);
@@ -45,47 +50,111 @@ async function traceAround(page, name, work) {
       setTimeout(res, 60000);
     });
     await cdp.send('Tracing.start', {
-      categories: ['devtools.timeline', 'v8.execute', 'blink.user_timing'],
+      traceConfig: { includedCategories: ['devtools.timeline', 'v8.execute', 'blink.user_timing'] },
       transferMode: 'ReportEvents',
     });
     const out = await work();
-    await cdp.send('Tracing.end');
+    await cdp.send('Tracing.end', {});
     await complete;
     cdp.off('Tracing.dataCollected', onData);
-    fs.mkdirSync(A.RESULTS, { recursive: true });
-    const file = path.join(A.RESULTS, TOOL + '-' + name + '.trace.json');
-    fs.writeFileSync(file, JSON.stringify({ traceEvents: events }));
-    return { sample: out, trace: { ok: true, events: events.length, file } };
+    const file = A.uniquePath(TOOL, '.trace.json', 'trace-' + tag);
+    const written = A.writeJson(file, { tool: TOOL, tag, traceEvents: events });
+    return { ok: written.ok, events: events.length, file: written.ok ? file : null, error: written.ok ? null : written.error, sample: out };
   } catch (e) {
-    const fallback = await work().catch(err => ({ ok: false, error: String((err && err.message) || err) }));
-    return {
-      sample: fallback,
-      trace: { ok: false, error: String((e && e.message) || e), note: 'optional instrumentation; the frame summary does not depend on it' },
-    };
+    return { ok: false, error: String((e && e.message) || e), file: null, sample: null };
   } finally {
-    if (cdp) await cdp.detach().catch(() => {});
+    if (cdp) await cdp.detach().catch(() => { });
   }
+}
+
+/** Put the page back into the same starting conditions for one mode, and say what it actually is. */
+async function restoreState(page, opts) {
+  const { text, tile, mode, rec } = opts;
+  await page.evaluate(P.pause);
+  await page.evaluate(P.leaveClose);
+  await page.evaluate(P.goView, { view: 'globe' });
+  const on = await page.evaluate(P.set3d, { on: mode === '3d' });
+  if (!on.ok || on.active !== (mode === '3d')) {
+    rec.guard('mode-set', false, mode + ': 3D is ' + JSON.stringify(on.active) + ' — ' + (on.error || ''));
+    return { ok: false };
+  }
+  const loaded = await page.evaluate(P.loadFixture, { text, label: 'PERF-002 ' + mode });
+  if (!loaded.ok) {
+    rec.guard('mode-fixture', false, mode + ': ' + String(loaded.error));
+    return { ok: false };
+  }
+  const opened = await page.evaluate(P.enterClose, { i: tile.i, j: tile.j });
+  if (!opened.ok || opened.view !== 'close') {
+    rec.guard('mode-close-up', false, mode + ': ' + String(opened.error || opened.view));
+    return { ok: false };
+  }
+  if (mode === '3d') {
+    const mounted = await A.waitFor(async () => {
+      const s = await page.evaluate(P.surfaceNow);
+      return s.ok && s.triangles > 0 ? s : null;
+    }, 15000, 250);
+    if (!mounted) {
+      rec.guard('mode-surface-mounts', false, mode + ': the 3D surface never reported triangles');
+      return { ok: false };
+    }
+  }
+  await page.evaluate(P.setSpeed, { speed: 1 });
+  const play = await page.evaluate(P.startPlaying, { speed: 1 });
+  if (!play.ok || play.playing !== true) {
+    rec.guard('mode-playing', false, mode + ': ' + String(play.error || 'not playing'));
+    return { ok: false };
+  }
+  await sleep(SETTLE_MS);
+  return { ok: true, begin: await page.evaluate(P.stateNow) };
+}
+
+/** Differences that would make a 2D/3D comparison non-equivalent. */
+function equivalence(before, after, mode) {
+  const keys = ['population', 'alive', 'food', 'lineages', 'playing', 'speed', 'view'];
+  const deltas = {};
+  for (const k of keys) {
+    const b = before ? before[k] : null;
+    const a = after ? after[k] : null;
+    deltas[k] = { before: b, after: a, changed: b !== a };
+  }
+  const selectedBefore = before && before.selected ? before.selected.id : null;
+  const selectedAfter = after && after.selected ? after.selected.id : null;
+  return {
+    mode,
+    conditions: { fixture: FIXTURE, tile: null },
+    before, after, deltas,
+    selected: { before: selectedBefore, after: selectedAfter, changed: selectedBefore !== selectedAfter },
+    patchTime: { before: before ? before.patchTime : null, after: after ? after.patchTime : null },
+    equivalent: !deltas.playing.changed && !deltas.speed.changed && !deltas.view.changed,
+  };
 }
 
 module.exports = async (page, log) => {
   const startedAt = new Date().toISOString();
   const rec = A.makeRecorder();
   const watch = A.watchPage(page, rec);
-  const measurements = { fixture: FIXTURE, secondsPerMode: SECONDS, modes: {} };
+  const measurements = {
+    fixture: FIXTURE, seconds: SECONDS, minFrames: MIN_FRAMES,
+    modes: {}, profiles: {}, traces: {}, equivalence: {}, gpu: null, profile: null,
+  };
   const limits = [
-    'Frame intervals are rAF deltas, the same quantity the app\'s bench() reports; they include every task in the frame.',
-    'The 2D mode is the control condition: a 3D/2D difference is not attributable without a profile (enable AUDIT_TRACE=1).',
+    'Interval summaries include every task in the frame; only the CPU profile attributes cost to functions.',
+    'The 2D close-up is the control condition. M1 sets no 2D frame criterion, so its measurement is reported and not accepted.',
+    'A profile that never shows a required bucket means the run cannot attribute it — not that it cost nothing.',
+    'Throttled or narrow runs are supplementary: the desktop criterion is only evaluated on an unthrottled desktop viewport.',
   ];
   let env = null;
-  let perfFailure = null;
 
   try {
     const st = await page.evaluate(P.probeState);
     env = A.environment({ page: { viewport: st.viewport, dpr: st.dpr, ua: st.ua, cores: st.cores, deviceMemory: st.mem } });
+    measurements.profile = A.profileOf(env, st);
     measurements.page = {
       view: st.view, webgl: st.webgl, viewport: st.viewport, dpr: st.dpr,
       cores: st.cores, deviceMemory: st.mem, ua: st.ua,
+      hasCam: st.hasCam, hasCamMoving: st.hasCamMoving,
     };
+    measurements.gpu = await page.evaluate(P.gpuInfo);
 
     const ready =
       rec.precondition('page-ready', st.hasVis3d && st.hasSys && st.hasPlanet,
@@ -94,109 +163,163 @@ module.exports = async (page, log) => {
       rec.precondition('webgl', st.webgl, 'a WebGL context is required for any 3D measurement');
     if (!ready) throw new Error('preconditions not met');
 
+    const repo = A.repoState();
+    rec.guard('production-matches-frozen', repo.productionMatchesFrozen === true,
+      'the shipped files must equal the frozen M1 implementation (' + A.FROZEN_M1.slice(0, 8) + ') for a result to be M1 evidence');
+
     const text = fs.readFileSync(path.join(A.REPO, 'tests', 'fixtures', FIXTURE), 'utf8');
     const loaded = await page.evaluate(P.loadFixture, { text, label: 'PERF-002 audit' });
-    rec.precondition('fixture-loads', loaded.ok && loaded.animals > 0,
-      loaded.ok ? FIXTURE + ': ' + loaded.animals + ' animal lineages' : String(loaded.error));
+    if (!rec.guard('fixture-loads', loaded.ok && loaded.animals > 0,
+      loaded.ok ? FIXTURE + ': ' + loaded.animals + ' animal lineages' : String(loaded.error))) {
+      throw new Error('no fixture');
+    }
     measurements.fixtureState = loaded;
 
     const tile = await page.evaluate(P.findTile);
-    rec.precondition('living-tile', tile.ok && tile.lineages >= 2,
-      tile.ok ? 'tile ' + tile.k + ' carries ' + tile.lineages + ' land lineages' : String(tile.error));
+    if (!rec.guard('living-tile', tile.ok && tile.lineages >= 2,
+      tile.ok ? 'tile ' + tile.k + ' carries ' + tile.lineages + ' land lineages' : String(tile.error))) {
+      throw new Error('no tile');
+    }
     measurements.tile = tile;
-    if (rec.errors.length) throw new Error('preconditions not met');
 
-    /* 1. globe, then 3D, then the close-up — the entry order tests/v_3d_surface.js proved. */
-    const globe = await page.evaluate(P.goView, { view: 'globe' });
-    rec.precondition('globe-view', globe.ok && globe.view === 'globe', globe.ok ? 'view is ' + globe.view : String(globe.error));
-    const on = await page.evaluate(P.set3d, { on: true });
-    rec.precondition('globe-3d', on.ok && on.active === true, on.ok ? 'active' : String(on.error));
-    const globeGeom = await A.waitFor(async () => {
-      const g = await page.evaluate(P.globeNow);
-      return g.ok && g.triangles > 0 ? g : null;
-    }, 15000, 250);
-    rec.precondition('globe-draws', !!(globeGeom && globeGeom.triangles > 0),
-      globeGeom ? 'triangles ' + globeGeom.triangles + ', calls ' + globeGeom.calls : 'the globe never reported triangles');
-    measurements.globe = globeGeom;
-    if (rec.errors.length) throw new Error('preconditions not met');
+    for (const mode of ['3d', '2d']) {
+      const restored = await restoreState(page, { text, tile, mode, rec });
+      if (!restored.ok) continue;
 
-    const opened = await page.evaluate(P.enterClose, { i: tile.i, j: tile.j });
-    rec.precondition('close-up-opens', opened.ok && opened.view === 'close',
-      opened.ok ? 'view is ' + opened.view : String(opened.error));
-    const mounted = await A.waitFor(async () => {
-      const s = await page.evaluate(P.surfaceNow);
-      return s.ok && s.triangles > 0 ? s : null;
-    }, 15000, 250);
-    rec.precondition('surface-mounts', !!(mounted && mounted.triangles > 0),
-      mounted ? 'triangles ' + mounted.triangles + ', calls ' + mounted.calls : 'the 3D surface never reported triangles');
-    measurements.surfaceMounted = mounted;
-    await sleep(SETTLE_MS);
-    if (rec.errors.length) throw new Error('preconditions not met');
+      const before = restored.begin;
+      if (!before || before.population === null) {
+        rec.guard('population-' + mode, false, mode + ': __patch reported no population, so the run cannot be attributed');
+        continue;
+      }
 
-    /* 2. the 3D window. */
-    const play3d = await page.evaluate(P.startPlaying);
-    rec.precondition('playing-3d', play3d.ok && play3d.playing === true,
-      play3d.ok ? 'playing, ' + play3d.agents + ' live agents' : String(play3d.error));
-    if (rec.errors.length) throw new Error('preconditions not met');
-    await sleep(SETTLE_MS);
-    const job = async () => page.evaluate(P.sampler, { ms: Math.round(SECONDS * 1000) });
-    const run3d = WANT_TRACE ? await traceAround(page, '3d', job) : { sample: await job(), trace: null };
-    const before3d = await page.evaluate(P.surfaceNow);
-    measurements.modes['3d'] = {
-      summary: A.summarize((run3d.sample || {}).intervals || []),
-      raw: { frames: (run3d.sample || {}).frames || 0, spanMs: A.round((run3d.sample || {}).spanMs || 0) },
-      agents: play3d.agents,
-      surface: before3d,
-      trace: run3d.trace,
-      intervals: (run3d.sample || {}).intervals || [],
-    };
+      let prof = null;
+      let cdp = null;
+      if (WANT_PROFILE) {
+        try {
+          cdp = await page.context().newCDPSession(page);
+          const h = await Prof.start(cdp, { interval: 100 });
+          measurements.profiles[mode] = { started: true, intervalMicros: h.interval };
+        } catch (e) {
+          cdp = null;
+          measurements.profiles[mode] = { started: false, error: String((e && e.message) || e) };
+          rec.guard('profile-' + mode, false, mode + ': CPU profiling could not start — ' + String((e && e.message) || e));
+        }
+      }
 
-    /* 3. the 2D control: the same close-up with the layer handed back to 2D. */
-    const off = await page.evaluate(P.set3d, { on: false });
-    await sleep(600);
-    rec.precondition('2d-fallback', off.ok && off.active === false, 'the 2D close-up is the control condition');
-    if (rec.errors.length) throw new Error('preconditions not met');
-    const play2d = await page.evaluate(P.startPlaying);
-    rec.precondition('playing-2d', play2d.ok && play2d.playing === true,
-      play2d.ok ? 'playing, ' + play2d.agents + ' live agents' : String(play2d.error));
-    if (rec.errors.length) throw new Error('preconditions not met');
-    await sleep(SETTLE_MS);
-    const run2d = await job();
-    const after2d = await page.evaluate(P.surfaceNow);
-    measurements.modes['2d'] = {
-      summary: A.summarize((run2d || {}).intervals || []),
-      raw: { frames: (run2d || {}).frames || 0, spanMs: A.round((run2d || {}).spanMs || 0) },
-      agents: play2d.agents,
-      surface: after2d,
-      trace: null,
-      intervals: (run2d || {}).intervals || [],
-    };
+      const job = async () => page.evaluate(P.sampler, { ms: Math.round(SECONDS * 1000) });
+      let run = null;
+      if (WANT_TRACE) {
+        const traced = await traceAround(page, mode, job);
+        measurements.traces[mode] = { ok: traced.ok, events: traced.events, file: traced.file, error: traced.error };
+        run = traced.sample;
+      } else {
+        run = await job();
+      }
 
-    const over = [];
-    for (const mode of Object.keys(measurements.modes)) {
-      const s = measurements.modes[mode] && measurements.modes[mode].summary;
-      if (s && s.frames > 0 && s.overGate > 0) {
-        over.push(mode + ': ' + s.overGate + ' frame(s) over ' + s.gateMs + ' ms (max ' + s.max + ' ms)');
+      if (cdp) {
+        prof = await Prof.stop(cdp, { tool: TOOL, mode, implementationHead: repo.implementationHead, interval: measurements.profiles[mode].intervalMicros });
+        measurements.profiles[mode] = Object.assign(measurements.profiles[mode] || {}, {
+          ok: prof.ok, file: prof.file, bytes: prof.bytes || null, samples: prof.samples || null,
+          nodes: prof.nodes || null, durationMs: prof.durationMs || null,
+          attribution: prof.attribution || null, error: prof.error || null,
+        });
+        await cdp.detach().catch(() => { });
+      }
+
+      const after = await page.evaluate(P.stateNow);
+      measurements.equivalence[mode] = equivalence(before, after, mode);
+
+      const intervals = (run && run.intervals) || [];
+      const summary = A.summarize(intervals);
+      const frames = (run && run.frameCount) || intervals.length;
+      const span = (run && run.spanMs) || 0;
+
+      measurements.modes[mode] = {
+        summary,
+        reporting: A.reporting(summary),
+        frames,
+        spanMs: span,
+        initialRafOffsetMs: run ? run.initialRafOffsetMs : null,
+        agents: before.population,
+        alive: before.alive,
+        selected: before.selected,
+        stateBefore: before,
+        stateAfter: after,
+        intervals,
+        trace: measurements.traces[mode] || null,
+        profile: measurements.profiles[mode] || null,
+        criterionApplies: mode === '3d' && measurements.profile.criterionApplies,
+      };
+
+      rec.guard('frames-' + mode, summary.frames >= MIN_FRAMES,
+        mode + ': ' + summary.frames + ' frames, at least ' + MIN_FRAMES + ' are required');
+      rec.guard('span-' + mode, span >= SECONDS * 1000 * MIN_SPAN_RATIO,
+        mode + ': sampled ' + span + ' ms of a requested ' + SECONDS * 1000 + ' ms');
+      rec.guard('population-' + mode, before.population !== null && before.population > 0,
+        mode + ': population ' + before.population);
+      if (WANT_PROFILE) {
+        rec.guard('profile-artifact-' + mode, !!(prof && prof.ok && prof.file),
+          mode + ': the CPU profile artifact ' + (prof && prof.file ? prof.file : 'was not written'));
+        rec.guard('profile-attribution-' + mode, !!(prof && prof.attribution && prof.attribution.ok),
+          mode + ': ' + ((prof && prof.attribution && prof.attribution.reason) || 'the profile could not be attributed'));
       }
     }
-    measurements.gate = {
-      ms: A.FRAME_GATE_MS,
-      source: 'tests/v_bench.js — "no frame over 50 ms in any view" (reused, not set here)',
-    };
-    if (over.length) perfFailure = over.join('; ');
+
+    const s3 = measurements.modes['3d'] && measurements.modes['3d'].summary;
+    /* A phone or throttled run still produces a p99 — it just may not be judged against the DESKTOP criterion. */
+    const usable = measurements.profile.criterionApplies && s3 && s3.frames;
+    const criterion = A.criterion(
+      'M1-P99-DESKTOP',
+      'desktop standing p99 ≤ 33 ms',
+      'lte',
+      A.M1.desktopStandingP99Ms,
+      usable ? s3.p99 : null,
+      'ms',
+      {
+        basis: 'rAF interval distribution over the 3D close-up at rest',
+        note: measurements.profile.criterionApplies
+          ? null
+          : 'not evaluated: this run is ' + measurements.profile.name + ' (' +
+            measurements.profile.viewport.join('×') + ', CPU ×' + measurements.profile.cpuThrottle +
+            '); the M1 criterion is a desktop one',
+        mode: '3d',
+      }
+    );
+    measurements.acceptanceInputs = { modes: {}, profile: measurements.profile };
+    const acc = A.acceptance([criterion], {
+      scope: 'M1-P99-DESKTOP',
+      reason: measurements.profile.criterionApplies
+        ? null
+        : 'no desktop criterion was evaluated: the run was ' + measurements.profile.name,
+    });
+
+    const done = A.finish({
+      tool: TOOL, log, rec, measurements, env, limits, startedAt,
+      acceptance: acc,
+      reporting: {
+        perMode: {
+          '3d': measurements.modes['3d'] ? measurements.modes['3d'].reporting : null,
+          '2d': measurements.modes['2d'] ? measurements.modes['2d'].reporting : null,
+        },
+        note: 'v_bench\'s 50 ms gate is descriptive. It is not M1 acceptance and was not used to decide one.',
+      },
+    });
+    return { passed: done.passed, failed: done.failed };
   } catch (e) {
     if (!rec.errors.length) rec.harness('E_TOOL', e);
+    const done = A.finish({
+      tool: TOOL, log, rec, measurements, env, limits, startedAt,
+      acceptance: A.acceptance([], { reason: 'the run stopped before a criterion could be evaluated' }),
+    });
+    return { passed: done.passed, failed: done.failed };
   } finally {
     watch.detach();
     try {
       await page.evaluate(P.pause);
       await page.evaluate(P.leaveClose);
       await page.evaluate(P.set3d, { on: false });
-    } catch (e) { /* cleanup is best effort and never changes the verdict */ }
+    } catch (e) { /* cleanup never changes the verdict */ }
   }
-
-  const done = A.finish({ tool: TOOL, log, rec, measurements, perfFailure, env, limits, startedAt });
-  return { passed: done.passed, failed: done.failed };
 };
 
 module.exports.TOOL = TOOL;

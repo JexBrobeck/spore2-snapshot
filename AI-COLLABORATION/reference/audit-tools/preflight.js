@@ -24,7 +24,7 @@ const A = require('./lib/audit');
 const P = require('./lib/page');
 
 const TOOL = 'preflight';
-const SETTLE_MS = Math.max(0, Number(process.env.AUDIT_SETTLE_MS) || 900);
+const SETTLE_MS = process.env.AUDIT_SETTLE_MS === undefined ? 900 : Math.max(0, Number(process.env.AUDIT_SETTLE_MS) || 0);
 const FIXTURE = process.env.AUDIT_FIXTURE || 'settled.s2w.txt';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -146,7 +146,17 @@ module.exports = async (page, log) => {
     } catch (e) { /* best effort */ }
   }
 
-  const done = A.finish({ tool: TOOL, log, rec, measurements, perfFailure: null, env, limits, startedAt });
+  /* Preflight's validity is the precondition set itself: a green preflight is a valid statement about the harness. */
+  rec.guard('preconditions', rec.preconditions.length > 0 && rec.preconditions.every(p => p.ok),
+    'every precondition must pass before a preflight can be reported as green');
+
+  const done = A.finish({
+    tool: TOOL, log, rec, measurements, perfFailure: null, env, limits, startedAt,
+    /* Preflight takes no measurement, so it evaluates no criterion and must not pretend to. It succeeds when every
+       precondition passed, which is a statement about the harness, never about the build. */
+    acceptance: A.acceptance([], { reason: 'preflight measures nothing, so it evaluates no M1 criterion' }),
+    passOnNotEvaluated: true,
+  });
   return { passed: done.passed, failed: done.failed };
 };
 

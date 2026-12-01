@@ -1,69 +1,136 @@
-/* audit-tools/lib/audit.js — shared result plumbing for the external audit utilities (PERF-002).
+/* audit-tools/lib/audit.js — shared result plumbing for the external audit utilities (PERF-002, corrections).
  *
  * Pure Node, no browser, no Playwright. The page is passed in, never required, so every tool file can be
  * syntax-checked and loaded without a browser present.
  *
- * Contract of a result file (schema "audit-tool/1"):
- *   { schema, tool, toolVersion, repo{sha,branch,dirty,frozenAncestor}, startedAt, endedAt, durationMs,
- *     environment, preconditions[], measurements, verdict, classification{kind,reason}, errors[], limits[] }
+ * Three things are kept apart on purpose, because conflating them is how a slow build got called a broken
+ * harness and how a passing self-test got called a measurement:
  *
- * verdict is one of:  ok | perf-fail | harness-error | browser-error
- *   ok            — measured, and inside the gate cited in the file
- *   perf-fail     — measured, and outside it. A RESULT, not a tool failure
- *   harness-error — a precondition failed (wrong view, no patch, missing global); no usable measurement
- *   browser-error — the page threw, crashed or refused the request; no usable measurement
+ *   validity    — was a measurement actually taken, with the artifacts it needs?  valid | invalid
+ *   reporting   — descriptive classifications (v_bench's 50 ms gate, this tool's own bands). Never acceptance.
+ *   acceptance  — the frozen M1 criteria in VISUAL-002-M1-EVIDENCE.md §5, each pass | fail | not-evaluated.
+ *
+ * The 50 ms v_bench gate and the 2 MiB memory band are NOT acceptance criteria and are never substituted for
+ * one. M1's criteria are p99 ≤ 33 ms (desktop standing), no frame over 100 ms during the descent, geometry
+ * return to baseline ±5, heap growth under 10 MB, and no monotonic accumulation.
+ *
+ * verdict: pass | fail | not-evaluated | invalid | harness-error | browser-error
  *
  * Exit codes are carried by tests/serve.js and tests/runner-gate.js, unchanged:
- *   0 measured (whatever the verdict) · 1 harness or precondition error · 2 browser could not start.
- * So a slow frame is exit 0 with verdict "perf-fail", and a broken harness is exit 1. That is the whole
- * point of the split: performance must never look like infrastructure, and infrastructure must never look
- * like a verdict on the game.
+ *   0 a valid acceptance verdict was reached (pass or fail) · 1 the run produced no verdict · 2 no browser.
+ * A build that misses its criterion is exit 0 with verdict "fail": performance must never look like
+ * infrastructure, and infrastructure must never look like a verdict on the game.
  */
 'use strict';
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const os = require('os');
 const { execSync } = require('child_process');
 
-const SCHEMA = 'audit-tool/1';
-const VERSION = '1.0.0';
+const SCHEMA = 'audit-tool/2';
+const VERSION = '2.0.0';
 /** The frozen M1 candidate every audit run must be attributable to. */
 const FROZEN_M1 = '2caed7592d12c417c87a0affb346bd037c8e2f56';
-/** tests/v_bench.js's existing page gate, reused rather than invented: "no frame over 50 ms in any view". */
-const FRAME_GATE_MS = 50;
 /** Repo root: this file is <repo>/AI-COLLABORATION/reference/audit-tools/lib/audit.js */
 const REPO = path.resolve(__dirname, '..', '..', '..', '..');
 const RESULTS = path.join(REPO, 'AI-COLLABORATION', 'reference', 'audit-tools', 'results');
+/** Production = everything the game ships, i.e. the tree minus this audit channel. */
+const PRODUCTION_PATHSPEC = "' .' ':(exclude)AI-COLLABORATION'";
 
-/** Git state of the checkout running the tool. Every result names the SHA it belongs to. */
-function repoState() {
-  const out = { sha: null, branch: null, dirty: null, dirtyPaths: [], frozenAncestor: null, frozenTarget: FROZEN_M1, error: null };
+/**
+ * The frozen M1 acceptance criteria, quoted from VISUAL-002-M1-EVIDENCE.md §5 at 2caed75. This is the only
+ * place acceptance numbers are defined; no tool may restate, relax or replace them.
+ */
+const M1 = {
+  source: 'AI-COLLABORATION/VISUAL-002-M1-EVIDENCE.md §5 (frozen at ' + FROZEN_M1.slice(0, 8) + ')',
+  desktopStandingP99Ms: 33,
+  descentMaxFrameMs: 100,
+  geometryReturnTolerance: 5,
+  heapGrowthMiB: 10,
+  /** The five criteria, for the record and for `notEvaluated` lists. */
+  criteria: [
+    { id: 'M1-P99-DESKTOP', requirement: 'desktop standing p99 ≤ 33 ms', threshold: 33, unit: 'ms', tool: 'perf-closeup' },
+    { id: 'M1-DESCENT-MAX', requirement: 'no frame over 100 ms during the descent', threshold: 100, unit: 'ms', tool: 'transitions' },
+    { id: 'M1-GEOMETRY-RETURN', requirement: 'geometry returns to baseline ±5', threshold: 5, unit: 'geometries', tool: 'memory-cycles' },
+    { id: 'M1-HEAP-GROWTH', requirement: 'heap growth under 10 MB', threshold: 10, unit: 'MiB', tool: 'memory-cycles' },
+    { id: 'M1-NO-MONOTONIC', requirement: 'no monotonic resource accumulation', threshold: 0, unit: 'boolean', tool: 'memory-cycles' },
+  ],
+};
+
+/** Descriptive only. tests/v_bench.js's page gate; NOT an acceptance criterion. */
+const V_BENCH = {
+  ms: 50,
+  source: 'tests/v_bench.js — "no frame over 50 ms in any view"',
+  role: 'reporting classification only; M1 acceptance uses p99 ≤ 33 ms and ≤ 100 ms during the descent',
+};
+
+/** Kept for callers that still ask for the reporting gate by name. */
+const FRAME_GATE_MS = V_BENCH.ms;
+/** This tool's own memory reporting band. Not acceptance; labelled as such everywhere it appears. */
+const REPORT_BAND_MIB = 2;
+
+function git(args) {
+  return execSync('git ' + args, { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+}
+function gitExit(args) {
   try {
-    out.sha = execSync('git rev-parse HEAD', { cwd: REPO, encoding: 'utf8' }).trim();
-    out.branch = execSync('git rev-parse --abbrev-ref HEAD', { cwd: REPO, encoding: 'utf8' }).trim();
-    const dirty = execSync('git status --porcelain --untracked-files=no', { cwd: REPO, encoding: 'utf8' }).trim();
+    execSync('git ' + args, { cwd: REPO, stdio: ['ignore', 'pipe', 'pipe'] });
+    return 0;
+  } catch (e) {
+    return typeof e.status === 'number' ? e.status : null;
+  }
+}
+
+/**
+ * Git state of the checkout running the tool. Two SHAs are recorded separately, because the tooling and the
+ * implementation move independently: `toolingHead` is the last commit that touched this directory, and
+ * `implementationHead` is the commit the game code is at. `productionMatchesFrozen` says whether the shipped
+ * files still equal the frozen M1 candidate, which is the claim any M1 measurement rests on.
+ */
+let repoCache = null;
+function repoState() {
+  if (repoCache) return repoCache;
+  const out = {
+    head: null, branch: null, toolingHead: null, implementationHead: null,
+    dirty: null, dirtyPaths: [], productionDirty: null, productionUntracked: [],
+    frozenTarget: FROZEN_M1, frozenAncestor: null, productionMatchesFrozen: null, error: null,
+  };
+  try {
+    out.head = git('rev-parse HEAD');
+    out.implementationHead = out.head;
+    out.branch = git('rev-parse --abbrev-ref HEAD');
+    try { out.toolingHead = git('log -1 --format=%H -- AI-COLLABORATION/reference/audit-tools'); } catch (e) { out.toolingHead = out.head; }
+    const dirty = git('status --porcelain --untracked-files=no');
     out.dirty = dirty.length > 0;
     if (dirty) out.dirtyPaths = dirty.split('\n').slice(0, 20);
+    const prod = git("status --porcelain --untracked-files=normal -- . ':(exclude)AI-COLLABORATION'");
+    out.productionDirty = prod.length > 0;
+    if (prod) out.productionUntracked = prod.split('\n').slice(0, 20);
   } catch (e) {
     out.error = String((e && e.message) || e).split('\n')[0];
   }
-  try {
-    execSync('git merge-base --is-ancestor ' + FROZEN_M1 + ' HEAD', { cwd: REPO });
-    out.frozenAncestor = true;
-  } catch (e) {
-    out.frozenAncestor = out.sha ? false : null;
-  }
+  try { execSync('git merge-base --is-ancestor ' + FROZEN_M1 + ' HEAD', { cwd: REPO, stdio: 'ignore' }); out.frozenAncestor = true; }
+  catch (e) { out.frozenAncestor = out.head ? false : null; }
+  /* Tracked production files identical to the frozen candidate: the page a measurement loads is that build. */
+  const diff = gitExit('diff --quiet ' + FROZEN_M1 + ' -- . ' + "'" + ':(exclude)AI-COLLABORATION' + "'");
+  out.productionMatchesFrozen = diff === 0;
+  /* The checkout cannot change under a single run, and every result in that run must name the same state. */
+  repoCache = out;
   return out;
 }
 
-/** Node-side environment of the runner, so a result is attributable to more than the page. */
+/** Only for tests that need to re-read the checkout after changing it. */
+function resetRepoState() { repoCache = null; }
+
 function environment(extra) {
   const e = {
     node: process.version,
     platform: process.platform,
     arch: process.arch,
-    cpus: (require('os').cpus() || []).length,
-    loadavg: require('os').loadavg(),
+    cpus: (os.cpus() || []).length,
+    loadavg: os.loadavg(),
     viewport: [Number(process.env.W) || 400, Number(process.env.H) || 850],
     cpuThrottle: Number(process.env.CPU) || 1,
     rafCap: process.env.RAF ? Number(process.env.RAF) : null,
@@ -75,14 +142,36 @@ function environment(extra) {
   return e;
 }
 
-/** Nearest-rank percentile, matching the definition the app's own bench() uses (Math.floor(n * p)). */
+/**
+ * Which execution profile a run is. M1's frame criterion is a DESKTOP one; a phone viewport or CPU throttling
+ * is supplementary and must never be reported as the desktop acceptance measurement.
+ */
+function profileOf(env, pageState) {
+  const vp = (pageState && pageState.viewport) || (env && env.viewport) || [0, 0];
+  const cpu = (env && env.cpuThrottle) || 1;
+  const dpr = (pageState && pageState.dpr) || 1;
+  const desktop = vp[0] >= 1000 && cpu <= 1 && dpr <= 2;
+  return {
+    name: desktop ? 'desktop' : 'phone',
+    viewport: vp, dpr, cpuThrottle: cpu,
+    criterionApplies: desktop,
+    note: desktop
+      ? 'unthrottled desktop viewport: the M1 desktop frame criterion applies'
+      : 'throttled or narrow profile: supplementary only — the M1 desktop criterion is NOT evaluated on it',
+  };
+}
+
 function percentile(sorted, p) {
   const n = sorted.length;
   if (!n) return 0;
   return sorted[Math.min(n - 1, Math.max(0, Math.floor(n * p)))];
 }
 
-/** Frame-interval summary. intervals are rAF deltas in milliseconds. */
+function round(x) {
+  return Number.isFinite(x) ? Math.round(x * 1000) / 1000 : null;
+}
+
+/** Frame-interval summary. `overGate` counts frames over the v_bench REPORTING gate (50 ms), not over M1. */
 function summarize(intervals, gate) {
   const xs = (intervals || []).filter(x => Number.isFinite(x) && x >= 0).slice().sort((a, b) => a - b);
   const n = xs.length;
@@ -103,21 +192,39 @@ function summarize(intervals, gate) {
   };
 }
 
-function round(x) {
-  return Number.isFinite(x) ? Math.round(x * 1000) / 1000 : null;
+/** Descriptive classification against the v_bench gate. Never used to decide acceptance. */
+function reporting(summary) {
+  const s = summary || {};
+  return {
+    gateMs: V_BENCH.ms,
+    source: V_BENCH.source,
+    role: V_BENCH.role,
+    frames: s.frames || 0,
+    p99: s.p99 === undefined ? null : s.p99,
+    max: s.max === undefined ? null : s.max,
+    overGate: s.overGate === undefined ? null : s.overGate,
+    classification: s.frames ? (s.overGate > 0 ? 'over-reporting-gate' : 'within-reporting-gate') : 'no-frames',
+    bandMiB: REPORT_BAND_MIB,
+  };
 }
 
-/** Errors and preconditions for one run. */
 function makeRecorder() {
   const errors = [];
   const preconditions = [];
+  const guards = [];
   return {
     errors,
     preconditions,
-    /** Record a precondition; a false one is a harness error (exit 1), never a performance verdict. */
+    guards,
     precondition(id, ok, detail) {
       preconditions.push({ id, ok: !!ok, detail: detail === undefined ? null : detail });
       if (!ok) errors.push({ phase: 'precondition', code: 'E_PRECONDITION', message: id + (detail ? ': ' + detail : ' failed') });
+      return !!ok;
+    },
+    /** A validity guard: false means no qualifying verdict may be produced from this run. */
+    guard(id, ok, detail) {
+      guards.push({ id, ok: !!ok, detail: detail === undefined ? null : detail });
+      if (!ok) errors.push({ phase: 'validity', code: 'E_INVALID', message: id + (detail ? ': ' + detail : ' failed') });
       return !!ok;
     },
     harness(code, message) {
@@ -129,10 +236,64 @@ function makeRecorder() {
   };
 }
 
-/**
- * Watch the page for real browser failures. The filters mirror tests/serve.js so a font fetch or a
- * favicon 404 is not reported as a rendering error.
- */
+/** Validity is decided only by recorded guards: no guards, no verdict. */
+function validityOf(rec) {
+  const gs = (rec && rec.guards) || [];
+  const bad = gs.filter(g => !g.ok);
+  return {
+    status: gs.length === 0 ? 'invalid' : (bad.length ? 'invalid' : 'valid'),
+    checked: gs.length,
+    failed: bad.length,
+    reasons: bad.map(g => g.id + (g.detail ? ': ' + g.detail : ' failed')),
+    guards: gs,
+  };
+}
+
+/** One acceptance criterion. `measured` null/undefined ⇒ not-evaluated, never a pass. */
+function criterion(id, requirement, comparator, threshold, measured, unit, extra) {
+  let status = 'not-evaluated';
+  const m = measured === null || measured === undefined ? null : Number(measured);
+  if (m !== null && Number.isFinite(m)) {
+    if (comparator === 'lte') status = m <= threshold ? 'pass' : 'fail';
+    else if (comparator === 'lt') status = m < threshold ? 'pass' : 'fail';
+    else if (comparator === 'gte') status = m >= threshold ? 'pass' : 'fail';
+    else if (comparator === 'abs-delta-lte') status = Math.abs(m) <= threshold ? 'pass' : 'fail';
+    else if (comparator === 'eq') status = m === threshold ? 'pass' : 'fail';
+  }
+  return Object.assign({
+    id, requirement, comparator, threshold,
+    measured: m,
+    unit: unit || null,
+    status,
+    source: M1.source,
+    basis: null,
+    note: null,
+  }, extra || {});
+}
+
+/** The acceptance block: this tool's criteria, plus what it deliberately did not evaluate. */
+function acceptance(criteria, opts) {
+  const o = opts || {};
+  const cs = (criteria || []).filter(Boolean);
+  const evaluated = cs.filter(c => c.status !== 'not-evaluated').length;
+  const status = cs.some(c => c.status === 'fail')
+    ? 'fail'
+    : (cs.length > 0 && evaluated === cs.length ? 'pass' : 'not-evaluated');
+  const notEvaluated = M1.criteria
+    .filter(m => !cs.some(c => c.id === m.id))
+    .map(m => ({ id: m.id, requirement: m.requirement, tool: m.tool }));
+  return {
+    scope: o.scope || 'criterion',
+    status,
+    evaluated,
+    total: cs.length,
+    milestone: 'withheld — M1 acceptance needs all five criteria plus the visual record; no single tool can grant it',
+    criteria: cs,
+    notEvaluatedByThisTool: notEvaluated,
+    reason: o.reason || null,
+  };
+}
+
 function watchPage(page, rec) {
   const seen = { pageErrors: [], consoleErrors: [] };
   const ignore = /fonts\.g|ERR_|Failed to load/i;
@@ -161,25 +322,84 @@ function watchPage(page, rec) {
 }
 
 /**
- * The verdict. Browser failures outrank harness failures outrank performance, because a measurement that
- * could not be taken must never be reported as a measurement that came out badly.
+ * The verdict. Browser failures outrank harness failures outrank validity outrank acceptance, because a
+ * measurement that could not be taken must never be reported as a measurement that came out badly.
  */
-function classify(errors, perfFailure) {
+function classify(errors, validity, acc) {
   const es = Array.isArray(errors) ? errors : [];
   const browser = es.find(x => x.phase === 'browser');
   if (browser) return { verdict: 'browser-error', kind: 'browser', reason: browser.code + ' — ' + browser.message };
   const pre = es.find(x => x.phase === 'precondition');
   if (pre) return { verdict: 'harness-error', kind: 'precondition', reason: pre.message };
-  if (es.length) return { verdict: 'harness-error', kind: 'harness', reason: es[0].code + ' — ' + es[0].message };
-  if (perfFailure) return { verdict: 'perf-fail', kind: 'performance', reason: perfFailure };
-  return { verdict: 'ok', kind: 'ok', reason: 'measured, within the cited gate' };
+  const harness = es.find(x => x.phase === 'harness');
+  if (harness) return { verdict: 'harness-error', kind: 'harness', reason: harness.code + ' — ' + harness.message };
+  if (!validity || validity.status !== 'valid') {
+    const why = (validity && validity.reasons && validity.reasons[0]) || 'no validity guard was recorded';
+    return { verdict: 'invalid', kind: 'validity', reason: why };
+  }
+  const st = (acc && acc.status) || 'not-evaluated';
+  if (st === 'pass') return { verdict: 'pass', kind: 'acceptance', reason: 'every criterion this tool evaluates passed' };
+  if (st === 'fail') {
+    const failed = (acc.criteria || []).filter(c => c.status === 'fail');
+    const first = failed[0];
+    return {
+      verdict: 'fail', kind: 'acceptance',
+      reason: failed.map(c => c.id + ': ' + c.measured + ' ' + (c.unit || '') + ' (limit ' +
+        (c.comparator === 'lt' ? '<' : c.comparator === 'abs-delta-lte' ? '±' : '≤') + ' ' + c.threshold + ')').join('; ') ||
+        (first && first.id) || 'an M1 criterion failed',
+    };
+  }
+  return { verdict: 'not-evaluated', kind: 'acceptance', reason: (acc && acc.reason) || 'no criterion could be evaluated' };
 }
 
-/** Write the result JSON, print a one-line summary and the path, and return the counts for runner-gate. */
+/** A unique artifact path: tool, tag, SHA, timestamp and random suffix, so no run overwrites another. */
+function uniquePath(tool, ext, tag) {
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  let sha8 = 'nogit';
+  try { sha8 = (repoState().head || '').slice(0, 8) || 'nogit'; } catch (e) { }
+  const rand = crypto.randomBytes(3).toString('hex');
+  const name = [tool, tag, sha8, stamp, rand].filter(Boolean).join('-') + (ext || '.json');
+  return path.join(RESULTS, name);
+}
+
+/** Write JSON, then read it back. A write that cannot be verified is a failed run, never a silent success. */
+function writeJson(file, obj) {
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify(obj, null, 2));
+    const text = fs.readFileSync(file, 'utf8');
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== 'object') throw new Error('the written file did not parse as an object');
+    return { ok: true, file, bytes: text.length };
+  } catch (e) {
+    return { ok: false, file, error: String((e && e.message) || e) };
+  }
+}
+
+const MiB = n => round(n / 1048576);
+
+/** Split timestamped frames [{t,d}] at absolute frame timestamps. Ranges are (from, to] in frame time. */
+function splitFrames(frames, fromMs, toMs) {
+  const pre = [];
+  const during = [];
+  const post = [];
+  for (const f of frames || []) {
+    if (toMs !== null && toMs !== undefined && f.t > toMs) post.push(f.d);
+    else if (fromMs !== null && fromMs !== undefined && f.t > fromMs) during.push(f.d);
+    else pre.push(f.d);
+  }
+  return { pre, during, post };
+}
+
+/**
+ * Write the result JSON, print a one-line summary and return the counts for runner-gate.
+ * `passOnNotEvaluated` is only for a tool that intentionally takes no measurement (preflight).
+ */
 function finish(ctx) {
-  const { tool, rec, measurements, perfFailure, env, limits, startedAt } = ctx;
-  const classification = classify(rec.errors, perfFailure);
-  const completed = classification.verdict === 'ok' || classification.verdict === 'perf-fail';
+  const { tool, rec, measurements, env, limits, startedAt } = ctx;
+  const validity = ctx.validity || validityOf(rec);
+  const acc = ctx.acceptance || acceptance([], { reason: 'this tool records no M1 criterion' });
+  const classification = classify(rec.errors, validity, acc);
   const result = {
     schema: SCHEMA,
     tool,
@@ -190,36 +410,52 @@ function finish(ctx) {
     repo: repoState(),
     environment: env || environment(),
     preconditions: rec.preconditions,
+    validity,
     measurements: measurements || {},
+    reporting: ctx.reporting || null,
+    acceptance: acc,
     verdict: classification.verdict,
     classification: { kind: classification.kind, reason: classification.reason },
     errors: rec.errors,
     limits: (limits || []).concat([
-      'No acceptance threshold is set, changed or implied by this tool. Frame gates are cited from tests/v_bench.js.',
-      'A result belongs only to the repo.sha it names; a dirty tree (repo.dirty) is not evidence of a committed state.',
+      'This tool measures and classifies. It sets no acceptance threshold; the criteria it evaluates are quoted from VISUAL-002-M1-EVIDENCE.md §5.',
+      'A result belongs only to the repo.implementationHead it names, and only when repo.productionMatchesFrozen is true.',
+      'The v_bench 50 ms gate and the 2 MiB band are reporting classifications, never acceptance.',
     ]),
   };
-  let file = null;
-  try {
-    fs.mkdirSync(RESULTS, { recursive: true });
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const sha8 = (result.repo.sha || 'nogit').slice(0, 8);
-    file = path.join(RESULTS, tool + '-' + sha8 + '-' + stamp + '.json');
-    fs.writeFileSync(file, JSON.stringify(result, null, 2));
-  } catch (e) {
-    result.errors.push({ phase: 'harness', code: 'E_WRITE', message: String((e && e.message) || e) });
+
+  let written = { ok: false, file: null, error: 'not attempted' };
+  if (!ctx.noWrite) {
+    written = writeJson(ctx.file || uniquePath(tool, '.json'), result);
+    result.file = written.file;
+    result.write = { ok: written.ok, bytes: written.bytes || null, error: written.error || null };
+    if (!written.ok) {
+      rec.guard('result-file-written', false, written.error);
+      const again = classify(rec.errors, validityOf(rec), acc);
+      result.verdict = again.verdict;
+      result.classification = { kind: again.kind, reason: again.reason };
+      result.validity = validityOf(rec);
+    }
+  } else {
+    result.file = null;
+    result.write = { ok: false, error: 'writing disabled' };
   }
+
   const line = 'AUDIT ' + JSON.stringify({
-    tool, verdict: result.verdict, kind: classification.kind, reason: classification.reason,
-    sha: result.repo.sha, dirty: result.repo.dirty, file,
+    tool, verdict: result.verdict, kind: result.classification.kind, reason: result.classification.reason,
+    validity: result.validity.status, acceptance: acc.status,
+    implementationHead: result.repo.implementationHead, toolingHead: result.repo.toolingHead,
+    matchesFrozen: result.repo.productionMatchesFrozen, file: result.file,
   });
   if (typeof ctx.log === 'function') ctx.log(line);
-  if (!file) console.log(line);
-  // runner-gate: a completed measurement is a pass (whatever the performance verdict); an error is a failure.
-  return { passed: completed ? 1 : 0, failed: completed ? 0 : 1, result, file };
+  if (!ctx.log) console.log(line);
+
+  const verdict = result.verdict;
+  const completed = verdict === 'pass' || verdict === 'fail' ||
+    (verdict === 'not-evaluated' && ctx.passOnNotEvaluated === true);
+  return { passed: completed ? 1 : 0, failed: completed ? 0 : 1, result, file: result.file };
 }
 
-/** Poll until fn() is truthy or the deadline passes. Returns the last value. */
 async function waitFor(fn, timeoutMs, stepMs) {
   const deadline = Date.now() + (timeoutMs || 15000);
   const step = stepMs || 200;
@@ -233,7 +469,9 @@ async function waitFor(fn, timeoutMs, stepMs) {
 }
 
 module.exports = {
-  SCHEMA, VERSION, FROZEN_M1, FRAME_GATE_MS, REPO, RESULTS,
-  repoState, environment, summarize, percentile, round,
-  makeRecorder, watchPage, classify, finish, waitFor,
+  SCHEMA, VERSION, FROZEN_M1, FRAME_GATE_MS, V_BENCH, REPORT_BAND_MIB, M1,
+  REPO, RESULTS, PRODUCTION_PATHSPEC,
+  repoState, resetRepoState, environment, profileOf, summarize, reporting, percentile, round, MiB,
+  makeRecorder, validityOf, criterion, acceptance, watchPage, classify, uniquePath, writeJson,
+  splitFrames, finish, waitFor,
 };

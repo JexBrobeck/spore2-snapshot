@@ -1,210 +1,343 @@
-# External audit utilities — PERF-002
+# External audit utilities — PERF-002 (corrected)
 
 Standalone browser measurement tools for the three questions M1's acceptance still depends on. They are **external
 audit utilities**, not part of the game's test suite, and they change nothing in it: they are loaded by the existing
 page gate, they read the game only through its own public handles, and they write their results outside the tree.
 
+This revision answers the audit of `7d8a426` and `89619e2` (TOOL-01 … TOOL-06). The corrections and where each one
+lives are listed in §8; the important ones are that **M1's frozen criteria have replaced the 50 ms and 2 MiB
+substitutes**, that **each mode is profiled separately and restored independently**, and that **a run with missing
+data cannot produce a pass**.
+
 | Tool | Question it answers | Answers it does **not** answer |
 |---|---|---|
-| `perf-closeup.js` | What are the frame intervals in the active close-up, 3D and 2D, over 10 s? | Why. That needs the trace and a profile. |
-| `memory-cycles.js` | Across twenty entry/exit cycles with forced GC, does the retained heap grow? | Whether a flat reading proves a leak-free build. It does not. |
-| `transitions.js` | What do the frames carrying the descent and climb-out cost? | Whether the easing curve is right; it times frames, not taste. |
-| `preflight.js` | Can a measurement be taken here at all — page contract, WebGL, fixture, tile, surface mount, playback, and the population PERF-001 §2 requires? | Any frame time. It times nothing; a green preflight means a run is possible, not that the build is fast. |
+| `preflight.js` | Can a measurement be taken here at all — page contract, WebGL, fixture, tile, surface mount, playback, population? | Any frame time. It measures nothing. |
+| `perf-closeup.js` | What is the desktop standing p99 in the close-up, in 3D and in 2D, and where does the time go? | Why the build is slow overall; it profiles two windows, not the whole app. |
+| `memory-cycles.js` | Across twenty entry/exit cycles, does the retained heap grow past 10 MB, do geometries return to ±5, does anything accumulate monotonically? | Whether a flat reading proves a leak-free build. It does not. |
+| `transitions.js` | What do the frames carrying the descent and the climb-out cost, and which of those windows are actually observed? | The 3D camera's arrival. That cannot be observed, and the tool says so. |
 
-Everything here is **measurement**. No acceptance threshold is set, changed or implied. The only frame gate used is
-`tests/v_bench.js`'s existing *"no frame over 50 ms in any view"*, cited in every result file. The 2 MiB band in
-`memory-cycles.js` is that tool's own **reporting band**, labelled as such in the JSON, and it closes no gate.
+`lib/audit.js`, `lib/page.js` and `lib/profile.js` are shared plumbing: criteria and verdicts, the in-page functions,
+and CDP CPU profiling.
 
-**Provenance.** Written at `3b0a8c3`/`cdaac11` under COLLAB-001's narrow tooling exception (PERF-002), against the
-frozen M1 candidate `2caed7592d12c417c87a0affb346bd037c8e2f56`. See `VISUAL-002-M1-PERF-001-INVESTIGATION.md` for the
-findings they serve (F-01 population and playback, F-02 `reliefKey`, F-13 retention).
+**Provenance.** Written at `3b0a8c3`/`cdaac11`, corrected at `89619e2`, under COLLAB-001's narrow tooling exception
+(PERF-002), against the frozen M1 candidate `2caed7592d12c417c87a0affb346bd037c8e2f56`.
 
 ---
 
-## 1. Why they are not in `tests/`
+## 1. Three layers that must never be confused
 
-`tests/serve.js` loads a page test **by path**:
+The first version of these tools collapsed three different questions into one `verdict`. That is what produced a
+50 ms "gate" and a 2 MiB "band" standing where M1's criteria belong. They are now separate blocks in every result.
 
-```js
-const t = require(path.resolve(process.argv[2]));
-```
+| Layer | Field | Values | Meaning |
+|---|---|---|---|
+| **Validity** | `validity` | `valid` / `invalid` | Was a measurement actually obtained, with every artifact it requires? |
+| **Reporting** | `reporting` | `within-reporting-gate` / `over-reporting-gate` | Descriptive classification against `tests/v_bench.js`'s 50 ms page gate and this tool's 2 MiB note. **Never acceptance.** |
+| **Acceptance** | `acceptance` | `pass` / `fail` / `not-evaluated` | The frozen M1 criteria, each evaluated on its own with its threshold, measurement and source. |
 
-So a module anywhere in the repository can be run by the existing gate, with its existing browser launch, viewport
-handling, CPU throttling and `tests/runner-gate.js` exit codes. These tools therefore live under
-`AI-COLLABORATION/reference/audit-tools/` and `tests/` is not touched at all.
+`verdict` is the whole run: `pass`, `fail`, `not-evaluated`, `invalid`, `harness-error` or `browser-error`. A run
+whose validity fails has no acceptance verdict at all, whatever its numbers looked like.
 
-They are CommonJS modules exporting `async (page, log) => ({ passed, failed })` — the same contract every `tests/v_*.js`
-uses. No new runner, no new dependency: `playwright` is already the gate's dependency, and nothing else is required.
+### 1.1 The criteria, quoted from the frozen evidence document
+
+From `VISUAL-002-M1-EVIDENCE.md` §5 (M1, `2caed75`):
+
+| id | Requirement | Threshold | Evaluated by |
+|---|---|---|---|
+| `M1-P99-DESKTOP` | desktop standing p99 ≤ 33 ms | ≤ 33 ms | `perf-closeup.js` (3D, desktop profile only) |
+| `M1-DESCENT-MAX` | no frame over 100 ms during the descent | ≤ 100 ms | `transitions.js` |
+| `M1-GEOMETRY-RETURN` | geometry returns to baseline ±5 | ±5 geometries | `memory-cycles.js` |
+| `M1-HEAP-GROWTH` | heap growth under 10 MB | < 10 MiB | `memory-cycles.js` |
+| `M1-NO-MONOTONIC` | no monotonic resource accumulation | false | `memory-cycles.js` |
+
+Every criterion carries `source`, `basis`, `measured`, `threshold`, `comparator` and `status`. `acceptance.milestone`
+is **always** `withheld`: no single tool can grant M1, and the block says so rather than implying it.
+
+The **2 MiB** figure survives only as `reporting.bandMiB`, labelled a reporting band in the JSON. The **50 ms** figure
+survives only inside `reporting`, labelled `role: "reporting classification only"`. Neither can produce a verdict.
 
 ---
 
-## 2. Requirements
+## 2. Exact execution commands
 
-- The repository's usual Node (this delivery was checked on Node **v24.22.1**).
-- `playwright` and its Chromium, as `tests/serve.js` already needs.
-- **Chromium must be able to start.** In a container that means the platform libraries Playwright wants:
-
-  ```bash
-  npx playwright install-deps chromium     # needs root
-  CHROME_ARGS="--no-sandbox" node tests/serve.js ...   # or pass the flag
-  ```
-
-  This environment **could not run Chromium**: `ldd` reports 24 missing libraries (`libglib-2.0.so.0`, `libnss3.so`,
-  `libgbm.so.1`, …) and there is no root to install them. See §6 for exactly what that leaves unverified.
-
----
-
-## 3. Exact execution commands
-
-Run from the repository root, at the SHA you mean to measure.
+Run from the repository root, at the SHA you mean to measure. **The acceptance measurement is the unthrottled desktop
+one**; the phone figure is supplementary and cannot evaluate the desktop criterion (the tool refuses, see §3).
 
 ```bash
-# 0. Which SHA is this, and is it the frozen candidate's descendant?
+# 0. Which SHA is this, and are the shipped files still the frozen implementation?
 git rev-parse HEAD
-git merge-base --is-ancestor 2caed7592d12c417c87a0affb346bd037c8e2f56 HEAD && echo "frozen ancestor: yes"
+git diff --quiet 2caed75 -- . ':(exclude)AI-COLLABORATION' && echo "production matches frozen: yes"
 
-# 1. Preflight: can a measurement be taken here at all? (~15 s; names the failing step instead of a timeout)
-CPU=4 node tests/serve.js AI-COLLABORATION/reference/audit-tools/preflight.js
+# 1. Preflight (~15 s): can a measurement be taken here at all? Names the failing step.
+W=1400 H=850 CPU=1 node tests/serve.js AI-COLLABORATION/reference/audit-tools/preflight.js
 
-# 1b. Close-up frame timing, 3D then 2D, 10 s each (phone profile, CPU throttled 4x as v_bench does)
-CPU=4 node tests/serve.js AI-COLLABORATION/reference/audit-tools/perf-closeup.js
-
-# 2. The same on the desktop viewport
+# 2. ACCEPTANCE: desktop standing p99, 3D and 2D, 10 s each, with a CPU profile per mode
 W=1400 H=850 CPU=1 node tests/serve.js AI-COLLABORATION/reference/audit-tools/perf-closeup.js
 
-# 3. Twenty-cycle memory lifecycle, forced GC before every sample
-CPU=4 node tests/serve.js AI-COLLABORATION/reference/audit-tools/memory-cycles.js
+# 3. ACCEPTANCE: twenty-cycle memory lifecycle, post-warm-up baseline, forced GC, renderer counters
+W=1400 H=850 CPU=1 node tests/serve.js AI-COLLABORATION/reference/audit-tools/memory-cycles.js
 
-# 4. Descent and climb-out frame timing
-CPU=4 node tests/serve.js AI-COLLABORATION/reference/audit-tools/transitions.js
+# 4. ACCEPTANCE: descent (100 ms) and climb-out (reported, no threshold)
+W=1400 H=850 CPU=1 node tests/serve.js AI-COLLABORATION/reference/audit-tools/transitions.js
 
-# 5. Frame timing with a CDP trace captured alongside (large; slower)
-AUDIT_TRACE=1 AUDIT_SECONDS=10 CPU=4 node tests/serve.js AI-COLLABORATION/reference/audit-tools/perf-closeup.js
+# 5. Supplementary: the same frame timing under phone emulation (never a desktop acceptance run)
+W=400 H=850 CPU=4 node tests/serve.js AI-COLLABORATION/reference/audit-tools/perf-closeup.js
 
-# 6. The self-test: proves the modules load, run and emit the schema. No browser, no frame times.
+# 6. Optional: a CDP timeline trace beside each mode's profile (large, slower)
+AUDIT_TRACE=1 W=1400 H=850 CPU=1 node tests/serve.js AI-COLLABORATION/reference/audit-tools/perf-closeup.js
+
+# 7. The self-test: proves the modules load, run, classify and refuse. No browser, no frame times.
 node AI-COLLABORATION/reference/audit-tools/self-test.js
 ```
 
 Exit codes are `tests/runner-gate.js`'s, unchanged:
 
-| Code | Meaning | Where the detail is |
-|---|---|---|
-| `0` | A measurement was taken — **whatever its performance verdict** | the result JSON's `verdict` |
-| `1` | A harness or precondition error: no usable measurement | the result JSON's `errors[]` |
-| `2` | No browser could start (infrastructure, not a verdict on the game) | the runner's message |
-
-**A slow frame is `0`.** That is deliberate: performance must not look like infrastructure, and a broken harness must
-not look like a verdict on the game. Read `verdict`, not the exit code, for the performance answer.
+| Code | Meaning |
+|---|---|
+| `0` | A valid acceptance verdict was reached — `pass` **or** `fail`. A build that misses its criterion is `0`. |
+| `1` | No verdict: invalid measurement, failed precondition, or a result that could not be written. |
+| `2` | No browser could start — infrastructure, not a verdict on the game. |
 
 ---
 
-## 4. Environment variables
+## 3. Desktop versus phone extraction (TOOL-03)
+
+`profileOf()` decides from the page, not from intent: `viewport[0] >= 1000`, `devicePixelRatio <= 2`, and
+`CPU === 1`. Anything else is `phone`, and `M1-P99-DESKTOP` is recorded as `not-evaluated` with the reason, so a
+throttled run **cannot** be reported as the desktop acceptance measurement. The reason string names the viewport, DPR
+and throttle factor actually used.
+
+---
+
+## 4. Experimental equivalence (TOOL-03)
+
+Each mode is prepared **independently**, from scratch: pause → leave the close-up → globe → 3D on/off for that mode →
+reload the fixture → open the same tile → mount → speed ×1 → play → settle.
+
+`stateNow()` records, immediately **before and after** every sample:
+
+| Field | Source |
+|---|---|
+| `population`, `alive` | `window.__patch.agents` |
+| `food`, `foodMax` | `window.__patch.food`, `patch.foodMax` |
+| `selected` | `window.__patch.selected` (`id`, species id) |
+| `playing` | `playing` |
+| `speed` | `speed` / `__setSpeed` |
+| `patchTime` | `window.__patch.t` |
+| `triangles`, `geometries`, `textures` | `window.__vis3d.info()` |
+
+`equivalence[mode]` stores `before`, `after`, per-field `deltas` and `equivalent`. `gpuInfo()` records the WebGL
+renderer and vendor (via `WEBGL_debug_renderer_info`), the surface tier (`surfaceDebug().tier`), the viewport and the
+DPR. There is no "selected agent" setter in the public API, so the tool records the selection rather than pretending
+it controls it — a changed selection is visible in the deltas instead of being invisible.
+
+---
+
+## 5. Profiling (TOOL-02)
+
+Each mode is wrapped in its own CDP CPU profile:
+
+```js
+Profiler.enable → Profiler.setSamplingInterval { interval: 100 } → Profiler.start {} → … → Profiler.stop → { profile }
+```
+
+The raw profile is written as `.cpuprofile.json` with a unique name and is never deleted. `lib/profile.js` then
+attributes **self time** from `samples` + `timeDeltas` (not `hitCount`) into named buckets:
+
+| Bucket | Match |
+|---|---|
+| `patch.step` | `functionName === 'step'` in `closeup.js` |
+| `drawPatch` | `drawPatch` |
+| `patchCard` | `patchCard` |
+| `reliefKey` | `reliefKey` |
+| `render.submit` | three.js render path and GL submission calls (`drawElements`, `drawArrays`, …) |
+| `gc`, `idle`, `program`, `other` | the non-script remainder, kept separate so script cost is not inflated |
+
+A bucket that never appears on the stack is reported in `namedMissing`, and the note says the run **cannot attribute
+it** — which is not the same as it costing nothing. A profile with no `samples`/`timeDeltas` returns
+`{ ok: false, reason }`; the tool then fails validity and produces no verdict.
+
+### 5.1 CDP schemas were checked against the protocol, not the mock
+
+Read from `node_modules/playwright-core/types/protocol.d.ts`:
+
+- `Tracing.start` takes `traceConfig?: TraceConfig` with `includedCategories?: string[]` (and `excludedCategories`).
+  The previous version passed a `categories: string[]` array; the legacy `categories` field is a single
+  comma-separated **string**, so that call was wrong. It now uses `traceConfig.includedCategories`.
+- `Profiler.stop` returns `{ profile }`; `Profile` is `{ nodes, startTime, endTime, samples?, timeDeltas? }`.
+- `Performance.getMetrics` returns `{ metrics: Metric[] }` with `Metric = { name, value }`.
+- `HeapProfiler.collectGarbage` takes no parameters.
+
+---
+
+## 6. Memory lifecycle (TOOL-04)
+
+```
+warm-up cycles (discarded)
+→ pause, leave the close-up, settle
+→ BASELINE sample in the exited state          ← post-warm-up, before any recorded cycle
+→ [enter → settle → sample] → [exit → settle → sample] × 20
+```
+
+Every sample records, separately:
+
+- **natural** heap — `Performance.getMetrics` read *before* any collection;
+- **retained** heap — `Performance.getMetrics` after `HeapProfiler.collectGarbage`;
+- **renderer** — `__vis3d.info()`'s `geometries` and `textures`;
+- the page's own `performance.measureUserAgentSpecificMemory()` where exposed (usually only when cross-origin
+  isolated; recorded as unavailable, never estimated).
+
+`analysis` compares the **final exit** against the **baseline** for heap growth and geometry return, and separately
+computes monotonicity of the heap, geometry and texture series. Every intermediate row is preserved. If any row lacks
+a retained reading, or the renderer counters are unreadable at baseline or at the final exit, the run is `invalid` —
+the criteria are never evaluated on partial data.
+
+---
+
+## 7. Transitions (TOOL-05)
+
+`setView('close')` assigns `view` **synchronously** (`input.js:81`); the camera eases afterwards. So "the view became
+close" is not "the descent arrived", and the previous version's `settleMs` measured the former while claiming the
+latter.
+
+Every sampler now returns timestamped frames (`{ t, d }`), and the trigger is recorded **twice**:
+
+- `trigger.rafMs` — relative to the first rAF callback;
+- `trigger.nowMs` — relative to `performance.now()` at sampler start;
+- `initialRafOffsetMs` — the gap between them, so the alignment is auditable rather than assumed.
+
+Frames are cut by timestamp into `pre` (before the trigger), `transition` (the measured window) and `standing`
+(after it). All three are summarized separately.
+
+### 7.1 What completion can be observed
+
+| Transition | Completion | Window |
+|---|---|---|
+| 2D descent (control) | **Observed** — `camMoving()` false and the dive overlay `trans` cleared (`render.js:86-101`) | trigger → observed arrival |
+| Climb-out | **Observed** — same signal | trigger → observed arrival |
+| **3D descent** | **Not observable.** The ease is `entering += dt / 1.15` inside `vis3d-surface.js updateCamera`, a closure with no exposed handle | trigger → **1725 ms**, derived from the 1.15 s source constant × 1.5 |
+
+The 3D descent's window is labelled `windowBasis: "source-derived conservative window"`, `completionObserved: false`,
+with the reason in the result. A pass on it covers the whole ease as the source defines it, and it is never described
+as a verified camera arrival. If the sampling window ends before that conservative window closes, the criterion is
+`not-evaluated` rather than passed on a truncated sample.
+
+The **100 ms** requirement is applied to the descent only. The climb-out is measured and reported with
+`criterion: null` and a note that no M1 threshold exists for it — none is invented.
+
+---
+
+## 8. Corrections, and where each one lives
+
+| Item | Correction | Location |
+|---|---|---|
+| TOOL-01 | M1's five criteria replace the 50 ms gate and 2 MiB band; validity / reporting / acceptance separated | `lib/audit.js` (`M1`, `criterion`, `acceptance`, `classify`) |
+| TOOL-02 | Separate 2D and 3D CPU profiles, raw artifacts preserved, function attribution incl. `Patch.step`, `drawPatch`, `patchCard`, `reliefKey`, submission; CDP schemas verified | `lib/profile.js`, `perf-closeup.js` §2 |
+| TOOL-03 | Independent restore per mode; population/food/selection/playback/speed/patch-time before and after; GPU, tier, viewport, DPR; unthrottled desktop for acceptance | `perf-closeup.js` (`restoreState`, `equivalence`), `lib/page.js` (`stateNow`, `gpuInfo`) |
+| TOOL-04 | Post-warm-up exited baseline; natural and retained separately; renderer counts at every entry/exit; final exit vs baseline; partial data ⇒ invalid | `memory-cycles.js` |
+| TOOL-05 | Timestamped frames; pre/transition/standing; double-recorded trigger with initial rAF offset; observed vs conservative windows stated; 100 ms on descent only | `transitions.js`, `lib/page.js` (`transitionSampler`) |
+| TOOL-06 | No pass for empty samples, thin samples, null population, missing artifacts or failed writes; unique artifact names; tooling SHA + implementation SHA + frozen match | `lib/audit.js` (`validityOf`, `finish`, `repoState`), every tool's `rec.guard(...)` |
+
+Two SHA identities are recorded per result: `repo.toolingHead` (last commit touching this directory) and
+`repo.implementationHead` (the commit the game is at), plus `repo.productionMatchesFrozen`, computed as
+`git diff --quiet 2caed75 -- . ':(exclude)AI-COLLABORATION'`. A result whose production files do not match the frozen
+implementation is `invalid`, because it would not be M1 evidence.
+
+---
+
+## 9. Results
+
+One result JSON per run plus one `.cpuprofile.json` per profiled mode, all uniquely named (`tool-tag-sha8-timestamp-
+random`). `results/` is git-ignored and nothing is ever overwritten.
+
+```jsonc
+{
+  "schema": "audit-tool/2", "tool": "perf-closeup", "toolVersion": "2.0.0",
+  "repo": { "head": "…", "toolingHead": "…", "implementationHead": "…", "dirty": false,
+            "frozenTarget": "2caed759…", "frozenAncestor": true, "productionMatchesFrozen": true },
+  "environment": { "viewport": [1400,850], "cpuThrottle": 1, "…": "…" },
+  "preconditions": [ { "id": "page-ready", "ok": true } ],
+  "validity": { "status": "valid", "checked": 5, "failed": 0, "reasons": [], "guards": [ … ] },
+  "measurements": { "profile": { "name": "desktop", "criterionApplies": true },
+                    "modes": { "3d": { "summary": { "p99": 16.9, … }, "intervals": [ … ],
+                                       "profile": { "file": "…cpuprofile.json", "attribution": { … } },
+                                       "stateBefore": { "population": 14, "food": 30, "selected": {…}, … } },
+                               "2d": { … } },
+                    "equivalence": { "3d": { "before": {…}, "after": {…}, "deltas": {…} } },
+                    "gpu": { "renderer": "…", "tier": "high" } },
+  "reporting": { "perMode": { "3d": { "gateMs": 50, "overGate": 0, "role": "reporting classification only" } } },
+  "acceptance": { "status": "pass", "criteria": [ { "id": "M1-P99-DESKTOP", "threshold": 33, "measured": 16.9,
+                                                    "status": "pass", "source": "VISUAL-002-M1-EVIDENCE.md §5" } ],
+                  "notEvaluatedByThisTool": [ … ], "milestone": "withheld — …" },
+  "verdict": "pass", "classification": { "kind": "acceptance", "reason": "…" },
+  "errors": [], "limits": [ "…" ]
+}
+```
+
+What to read, in order: `validity` → `acceptance.criteria[]` → `verdict`. `repo.productionMatchesFrozen` must be
+`true`; `repo.dirty` must be `false`; every guard must be `ok`.
+
+---
+
+## 10. What was verified, and what was not
+
+**Verified in this environment:**
+
+1. `node --check` on all eight JavaScript files here.
+2. `node AI-COLLABORATION/reference/audit-tools/self-test.js` — **72 checks, 0 failures**, exit 0. The mock runs each
+   tool's whole control flow: restore, sampling, profiling, analysis, criteria, verdict, write.
+3. The failure paths, not just the happy ones: empty frame sample → `invalid`; null population → `invalid`;
+   unreadable renderer counters → `invalid`; a profile that never arrives → `invalid`; a climb whose completion cannot
+   be observed → reported as unobserved; a phone profile asked for the desktop criterion → `not-evaluated` with
+   exit 1; an unwritable result file → `invalid` with `E_WRITE`, executed for real against an ENOTDIR path.
+4. The CDP parameter and return shapes were read from `protocol.d.ts` (see §5.1). This found and fixed a real defect:
+   `Tracing.start` was being called with an invalid `categories` type.
+
+**Not verified, and not claimed:**
+
+1. **No tool has been run against a browser.** Chromium will not start here (24 missing shared libraries, no root), so
+   every frame time, heap number and profile these tools would produce is still unexecuted.
+2. The CDP calls have been checked against the protocol definition and exercised against a mock, **not** against a
+   live browser.
+3. `performance.measureUserAgentSpecificMemory()` is almost certainly unavailable over plain `http://localhost`; it is
+   recorded as unavailable, never estimated.
+4. Whether the surface mounts under headless software WebGL is untested; if it does not, `surface-mounts` fails and
+   the verdict is `harness-error`, which is the correct diagnosis.
+5. Timing on this shared, GPU-less container would be meaningless even if the browser ran.
+
+**The first run on a real machine is also the tools' first browser test.** Order: `self-test.js` (must be green) →
+`preflight.js` → `perf-closeup.js` on the desktop profile → `memory-cycles.js` → `transitions.js`. Read `validity`
+and the individual criteria, not just `verdict`.
+
+---
+
+## 11. Environment variables
 
 | Variable | Default | Used by | Meaning |
 |---|---|---|---|
 | `AUDIT_SECONDS` | `10` | perf-closeup | Sample window per mode |
+| `AUDIT_MIN_FRAMES` | `120` | perf-closeup | Fewer frames than this ⇒ invalid |
+| `AUDIT_PROFILE` | on | perf-closeup | `0` disables CPU profiling (and its artifact guard) |
 | `AUDIT_CYCLES` | `20` | memory-cycles | Recorded cycles |
-| `AUDIT_WARMUP` | `2` | memory-cycles | Discarded warm-up cycles |
-| `AUDIT_SETTLE_MS` | `900` | all | Settle after a view or lifecycle change |
+| `AUDIT_WARMUP` | `2` | memory-cycles | Discarded warm-up cycles (the baseline follows them) |
+| `AUDIT_SETTLE_MS` | `900` | all | Settle after a view or lifecycle change (`0` is honoured) |
 | `AUDIT_WINDOW_MS` | `4000` | transitions | Sampling window around the trigger |
 | `AUDIT_DELAY_MS` | `400` | transitions | Trigger delay inside the window |
+| `AUDIT_2D_DESCENT` | on | transitions | `0` skips the observed 2D control |
 | `AUDIT_FIXTURE` | `settled.s2w.txt` | all | Committed world, read from `tests/fixtures/` |
-| `AUDIT_TRACE` | off | perf-closeup | `1` captures a CDP trace beside the frame samples |
-| `W`, `H`, `CPU`, `RAF`, `Q`, `CHROME_ARGS`, `CHROME_PATH` | gate defaults | all | Handled by `tests/serve.js` itself |
+| `AUDIT_TRACE` | off | perf-closeup | `1` captures a CDP timeline trace per mode |
+| `W`, `H`, `CPU`, `RAF`, `Q`, `CHROME_ARGS`, `CHROME_PATH` | gate defaults | all | Handled by `tests/serve.js` |
 
-Fixtures are **read, never written**: they are loaded through the page's own import path (`Saves.open` → `Saves.apply`),
-the same route the Import world control uses.
-
----
-
-## 5. Results
-
-Each run writes **one JSON file** to `results/` (git-ignored) and prints a one-line `AUDIT {...}` summary naming it.
-The file is the evidence; stdout is only a pointer.
-
-```
-results/perf-closeup-<sha8>-<timestamp>.json
-results/transitions-<sha8>-<timestamp>.json
-results/memory-cycles-<sha8>-<timestamp>.json
-results/perf-closeup-3d.trace.json          # only with AUDIT_TRACE=1
-```
-
-Schema `audit-tool/1`:
-
-```jsonc
-{
-  "schema": "audit-tool/1",
-  "tool": "perf-closeup", "toolVersion": "1.0.0",
-  "startedAt": "...", "endedAt": "...", "durationMs": 41233,
-  "repo": { "sha": "...", "branch": "main", "dirty": false, "dirtyPaths": [],
-            "frozenAncestor": true, "frozenTarget": "2caed759..." },
-  "environment": { "node": "v24.22.1", "viewport": [400,850], "cpuThrottle": 4, "rafCap": null,
-                   "query": "?nostart", "chromeArgs": null, "page": { "ua": "...", "dpr": 2, "cores": 8 } },
-  "preconditions": [ { "id": "surface-mounts", "ok": true, "detail": "triangles 54000, calls 20" } ],
-  "measurements": { "modes": { "3d": { "summary": { ... }, "intervals": [16.7, ...] }, "2d": { ... } },
-                    "gate": { "ms": 50, "source": "tests/v_bench.js — ..." } },
-  "verdict": "ok",                                  // ok | perf-fail | harness-error | browser-error
-  "classification": { "kind": "ok", "reason": "measured, within the cited gate" },
-  "errors": [],                                     // { phase, code, message }
-  "limits": [ "..." ]
-}
-```
-
-`checks` of a result worth quoting:
-
-- `repo.sha` and `repo.dirty === false` — a result belongs only to the SHA it names, and a dirty tree is not evidence.
-- `preconditions` — every one `ok: true`, or the verdict is `harness-error` and nothing was measured.
-- `intervals` — the raw rAF deltas, so the percentiles can be recomputed rather than trusted.
-- `verdict` — the performance answer. `perf-fail` means *measured and outside the gate*, not *the tool broke*.
+Fixtures are read, never written: they load through the page's own `Saves.open` → `Saves.apply` path.
 
 ---
 
-## 6. What was verified, and what was not
+## 12. What these tools must never be used for
 
-**Verified in the environment that wrote these files:**
-
-1. `node --check` on every JavaScript file in this directory — no syntax errors, which is the failure this delivery is
-   specifically meant to remove.
-2. `node AI-COLLABORATION/reference/audit-tools/self-test.js` — every tool's full control flow executed against a mock
-   page and mock CDP session: precondition gating, the measurement loop, the analysis, the JSON schema, the four
-   verdicts, the exit-code counts, and the result files actually written and read back.
-3. The page-side API surface the tools call was read from the frozen source, not guessed: `window.__vis3d`
-   (`bench`, `enable`, `disable`, `active`, `info`, `surfaceInfo`, `surfaceDebug`), `window.__sys()`,
-   `window.__planet`, and the shared-scope names `setView` / `climbOut` / `probeAt` / `diveExact` / `playing` /
-   `view`. The entry order (globe → 3D → close) and the `eval` seam for `setView` are copied from
-   `tests/v_3d_surface.js`, which is proven to work against this build.
-4. The `#views [data-v=…]` buttons, `#btn3d`, `#play` and `__setSpeed` are the same controls `tests/v_bench.js`
-   and `tests/v_3d_surface.js` drive.
-
-**Not verified, and not claimed:**
-
-1. **No tool has ever been run against a real browser.** Chromium will not start here (24 missing shared libraries,
-   no root to install them). Every number these tools would produce is therefore unexecuted.
-2. The CDP calls (`HeapProfiler.collectGarbage`, `Performance.getMetrics`, `Tracing.*`) were exercised only against
-   the mock. They are standard, but standard is not verified.
-3. `performance.measureUserAgentSpecificMemory()` is almost certainly unavailable over plain `http://localhost`
-   (it needs `crossOriginIsolated`). The tools record that as *unavailable* and rely on the CDP metrics; they never
-   estimate the number.
-4. Whether the surface mounts in a **headless** browser with software WebGL is untested. If it does not, the tools
-   report `harness-error` with `surface-mounts` false — a correct diagnosis, but not a measurement.
-5. Timing on this VM would be meaningless even if the browser ran: it is a shared container with no GPU.
-
-**The first run on a real machine is therefore also the tools' first test.** Run `self-test.js` first (it must be
-green), then `preflight.js` — which checks the page contract in about fifteen seconds and names the step that failed —
-then `perf-closeup.js` on the desktop profile, and read `preconditions` before reading `verdict`.
-
-`preflight.js` also writes down the two variables PERF-001 §2 says no timing can be interpreted without: the live
-simulated population (`agents`), the rendered count (`animals`) and the hidden count (`hidden`), read from
-`surfaceDebug()`, beside the playback state. If a run is taken without those numbers, it joins the earlier measurement
-that could not be attributed.
-
----
-
-## 7. What these tools must never be used for
-
-- As acceptance evidence for M1 on their own. They measure; acceptance is the auditor's.
-- To attribute a cause. `perf-closeup` says a frame took 50 ms; only the trace and a profile say why (PERF-001 §2).
-- To close the memory gate. A flat retained heap across twenty cycles is evidence for those twenty cycles, at that
-  SHA, on that machine — not proof of a leak-free build.
-- To justify changing a threshold. If a measurement misses a gate, that is a finding for review, not a reason to
-  move the gate.
+- As M1 acceptance on their own. They evaluate criteria; the milestone stays withheld and the visual record is the
+  auditor's.
+- To substitute a convenient threshold. If a measurement misses 33 ms or 100 ms, that is a finding for review, not a
+  reason to move the number.
+- To attribute a cause the profile does not show. `namedMissing` means unattributable, not free.
+- To claim a descent camera arrival that was never observed.
+- To report a throttled phone run as the desktop acceptance measurement.
