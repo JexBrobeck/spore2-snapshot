@@ -377,8 +377,9 @@ themselves.
 
 - `m6-spike-1`, cut from `0e58607` (M6 Spike 0 head, which descends from the published M5 head `13f407c`).
 - Revision 1 (independently audited) at **`e2b43aa502071f4bbcc522fe2d3cb2b21ed7c63d`**, published on `origin/m6-spike-1`.
-- **Revision 2 is the branch head of `m6-spike-1`**, pushed to the same ref; it is the corrective commit that carries
-  this document, and its SHA is the delivery point for the audit response.
+- **Revision 2 at `0e90218a2175430b85eed11298b9af3cc43d5c53`**, the branch head of `origin/m6-spike-1`; it is the
+  corrective commit and the delivery point for the audit response. The commit that records this paragraph is its child on
+  the same ref.
 - `main` is untouched at `be6c610`; nothing is merged, and no pull request is opened.
 
 ### 10.2 Recommended candidate configurations (with justification)
