@@ -1,0 +1,30 @@
+ok   the waterline is exported as one number  [WATER_Y=0.032]
+ok   a body in the water is reported wet  [wet=true]
+ok   its pose is at the waterline, not the seabed  [y=0.0200, waterline=0.032]
+ok   the seabed under it really is below the waterline  [ground=-1.8480]
+ok   a body on land is not reported wet  [wet=false]
+ok   a land body keeps the recorded ground height  [got 0.9050999968528748, want 0.9050999968528748 ±1e-9]
+ok   the water mesh is drawn at the same constant the pose uses  [vis3d-surface.js]
+ok   two copies of the same arrays fingerprint the same  [got n5dfjp.dc, want n5dfjp.dc]
+ok   a changed elevation fingerprint differs  [5z5fyj.dc]
+ok   a changed biome fingerprint differs  [15btr8p.dc]
+ok   a changed year does not change the fingerprint (a refresh, not a new world)  [got n5dfjp.dc, want n5dfjp.dc]
+ok   a changed plankton field fingerprint differs  [gqno6i.dc]
+ok   the field worker exists
+ok   it imports the same pure builder instead of a copy
+ok   it transfers the pixel buffer rather than copying it back
+ok   it answers with the key it was asked for
+ok   the module worker is created as a module
+ok   a reply is installed only under the requested key
+ok   a different world is still drawn synchronously (never shown late)
+ok   the worker is terminated with the module
+ok   the build mode is reported as evidence
+ok   the descent wash is tied to the existing entry animation
+ok   the fog is scaled from the biome density, never replaced
+ok   the entry starts on the inherited heading
+ok   a grazer and a hunter still differ in silhouette  [diff=0.346]
+ok   a finned body differs from both  [diff=0.418]
+ok   a finned body carries no legs
+
+27 passed, 0 failed
+exit=0

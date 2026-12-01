@@ -1,0 +1,34 @@
+PASS The committed world loads through the import path with animal lineages in it — > 0 land animals
+PASS Measured coverage finds a land tile with a living community — ≥ 2 land lineages on one tile
+PASS The page is on the flat surface map, which the 3D layer hands back to 2D by design — 'surface'
+PASS The globe view is current before 3D is asked for — 'globe'
+PASS 3D is on before the descent — active on the globe
+PASS The 3D globe actually draws before the descent — > 0 triangles
+PASS The close-up view opens on the measured land tile — close on land
+PASS The surface takes over the close-up canvas — surface active
+PASS The surface reads a live close-up patch — a patch with agents
+PASS The patch holds the lineages measured on the tile — 6
+PASS The surface draws triangles and reports its categories — > 0
+R2_FIDELITY {"stats":{"agents":22,"recorded":22,"instances":144,"visible":10,"submitted":10,"cropped":12,"partsExpected":144,"partsSubmitted":144,"unsupported":{},"aliased":{"box":8},"missing":0},"failures":[{"code":"transform","detail":"agent 2 part 0 (body) component 13: submitted 0.7450000047683716, expected 0.615736"},{"code":"transform","detail":"agent 2 part 1 (belly) component 13: submitted 0.6525999903678894, expected 0.523336"},{"code":"transform","detail":"agent 2 part 2 (head) component 13: submitted 1.021720051765442, expected 0.892456"},{"code":"transform","detail":"agent 2 part 3 (eye) component 13: submitted 1.0844199657440186, expected 0.955156"},{"code":"transform","detail":"agent 2 part 4 (eye) component 13: submitted 1.0844199657440186, expected 0.955156"},{"code":"transform","detail":"agent 2 part 5 (tooth) component 13: submitted 1.1721999645233154, expected 1.042936"},{"code":"transform","detail":"agent 2 part 6 (tooth) component 13: submitted 1.1721999645233154, expected 1.042936"},{"code":"transform","detail":"agent 2 part 7 (leg) component 13: submitted 0.289000004529953, expected 0.159736"},{"code":"transform","detail":"agent 2 part 8 (box) component 13: submitted 0.10899999737739563, expected -0.020264"},{"code":"transform","detail":"agent 2 part 9 (leg) component 13: submitted 0.289000004529953, expected 0.159736"},{"code":"transform","detail":"agent 2 part 10 (box) component 13: submitted 0.10899999737739563, expected -0.020264"},{"code":"transform","detail":"agent 2 part 11 (leg) component 13: submitted 0.289000004529953, expected 0.159736"},{"code":"transform","detail":"agent 2 part 12 (box) component 13: submitted 0.10899999737739563, expected -0.020264"},{"code":"transform","detail":"agent 2 part 13 (leg) component 13: submitted 0.289000004529953, expected 0.159736"},{"code":"transform","detail":"agent 2 part 14 (box) component 13: submitted 0.10899999737739563, expected -0.020264"}]}
+R2_FIDELITY {"stats":{"agents":22,"recorded":22,"instances":144,"visible":10,"submitted":10,"cropped":12,"partsExpected":144,"partsSubmitted":144,"unsupported":{},"aliased":{"box":8},"missing":0},"failures":[]}
+FAIL The submitted matrices and part coverage match the agents (read back from the buffers) — 0 fidelity failures
+PASS The frame carries no unsupported or mis-aliased descriptor geometry — 0 unsupported or alias faults
+PASS The tile reports a visible relief window — relief
+PASS A diagnostic read is repeatable within a frame — same token and data
+PASS Frames advance and the record belongs to the current patch — newer token, same focus
+PASS An earlier record still verifies against its own inputs — 0 fidelity failures
+R2_FIDELITY {"stats":{"agents":22,"recorded":22,"instances":144,"visible":10,"submitted":10,"cropped":12,"partsExpected":144,"partsSubmitted":144,"unsupported":{},"aliased":{"box":8},"missing":0},"failures":[{"code":"stale","detail":"record is frame 173, comparison names 172"},{"code":"transform","detail":"agent 2 part 0 (body) component 13: submitted 0.7450000047683716, expected 0.615736"},{"code":"transform","detail":"agent 2 part 1 (belly) component 13: submitted 0.6525999903678894, expected 0.523336"},{"code":"transform","detail":"agent 2 part 2 (head) component 13: submitted 1.021720051765442, expected 0.892456"},{"code":"transform","detail":"agent 2 part 3 (eye) component 13: submitted 1.0844199657440186, expected 0.955156"},{"code":"transform","detail":"agent 2 part 4 (eye) component 13: submitted 1.0844199657440186, expected 0.955156"},{"code":"transform","detail":"agent 2 part 5 (tooth) component 13: submitted 1.1721999645233154, expected 1.042936"},{"code":"transform","detail":"agent 2 part 6 (tooth) component 13: submitted 1.1721999645233154, expected 1.042936"},{"code":"transform","detail":"agent 2 part 7 (leg) component 13: submitted 0.289000004529953, expected 0.159736"},{"code":"transform","detail":"agent 2 part 8 (box) component 13: submitted 0.10899999737739563, expected -0.020264"},{"code":"transform","detail":"agent 2 part 9 (leg) component 13: submitted 0.289000004529953, expected 0.159736"},{"code":"transform","detail":"agent 2 part 10 (box) component 13: submitted 0.10899999737739563, expected -0.020264"},{"code":"transform","detail":"agent 2 part 11 (leg) component 13: submitted 0.289000004529953, expected 0.159736"},{"code":"transform","detail":"agent 2 part 12 (box) component 13: submitted 0.10899999737739563, expected -0.020264"},{"code":"transform","detail":"agent 2 part 13 (leg) component 13: submitted 0.289000004529953, expected 0.159736"},{"code":"transform","detail":"agent 2 part 14 (box) component 13: submitted 0.10899999737739563, expected -0.020264"}]}
+PASS A stale frame token is rejected — stale
+PASS The rendered sample is not empty — > 0 instances
+Browser artifacts: C:\Projects\spore2-snapshot\codex-m5-r2\AI-COLLABORATION\renders\codex-011-r2\spore2-browser-aXYbzt
+PASS Two and a half seconds of surface animation leaves the planet unchanged — same hash and step count
+PASS Climbing out restores the 2D map — 2D drawn
+PASS Two entry/exit cycles do not accumulate geometries — <= 23
+PASS The empty world really is empty (authentic world state, not assumed) — no life of any kind
+PASS The empty world has land to look at — > 0 land tiles
+PASS The empty world opens a close-up and draws terrain — terrain, 3D
+PASS The empty world invents no life: no agents and no submitted instances — 0 agents, 0 instances
+25 passed, 1 failed
+page errors: none
+runner: 25 passed, 1 failed (returned counts) — FAILED: 1 check(s) failed
+exit=1

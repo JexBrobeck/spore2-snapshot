@@ -1,3 +1,4 @@
+const { artifactPath } = require('./browser-artifacts');
 // Build 58: the game explains itself. The Story names a real change; every number shown in a Why? matches the planet's record; ground taps open the right card;
 // two lineages with the same parts look different; banners, cards and readouts carry Why?.
 const fs = require('fs'), path = require('path');
@@ -54,7 +55,7 @@ module.exports = async (page, log) => {
   // 6. the sheet opens from the strip
   const sheet = await page.evaluate(async () => { Story.reset(); Story.tick(); document.querySelector('.fr-story').click(); await new Promise(r => setTimeout(r, 200)); const o = document.querySelector('.st-why'); const r = { open: !!o && !o.hidden, steps: o ? o.querySelectorAll('.st-step').length : 0, txt: o ? o.innerText.slice(0, 300) : '' }; return r; });
   check('Tapping the Story opens a Why? sheet with what happened', sheet.open && sheet.steps >= 1, sheet.txt);
-  await page.screenshot({ path: '/tmp/story_sheet.png' });
+  await page.screenshot({ path: artifactPath('story_sheet.png') });
   await page.evaluate(() => document.querySelector('.st-close').click());
   // 7. banner Why?
   const ban = await page.evaluate(async () => { const P = __planet, a = P.animals[0]; __banner(`${a.name} died out`, 'loss'); await new Promise(r => setTimeout(r, 300)); for (let i = 0; i < 100 && ![...document.querySelectorAll('.fr-banner')].some(d => d.textContent.includes(a.name + ' died out')); i++) await new Promise(r => setTimeout(r, 250)); const b = [...document.querySelectorAll('.fr-banner')].filter(d => d.textContent.includes(a.name + ' died out')).map(d => d.querySelector('.fr-why'))[0]; if (!b) return { btn: false }; b.click(); await new Promise(r => setTimeout(r, 150)); const o = document.querySelector('.st-why'); const res = { btn: true, open: !o.hidden, sub: window.__lastWhy && window.__lastWhy.sub, name: a.name, towns: P.settlements.map(x => x.name).join(',') }; o.hidden = true; return res; });
@@ -77,6 +78,7 @@ module.exports = async (page, log) => {
   await s(1500);
   const tap = await page.evaluate(() => { const H = Ground.hits ? Ground.hits() : []; return H.map(h => ({ kind: h.kind, id: h.id, x: h.x, y: h.y })).slice(0, 40); });
   let tapped = 0, right = 0, info = [];
+  const verifiedKinds = new Set();
   for (const kind of ['animal', 'plant', 'town']) {
     const h = tap.find(x => x.kind === kind); if (!h) continue;
     const pt = await page.evaluate(h => { const cv = document.getElementById('map'), r = cv.getBoundingClientRect(); return { x: r.left + h.x * r.width / cv.width, y: r.top + h.y * r.height / cv.height }; }, h);
@@ -84,18 +86,38 @@ module.exports = async (page, log) => {
     const fresh = kind === 'animal' ? await page.evaluate(id => { const q = Ground.hits().find(x => x.kind === 'animal' && x.id === id); if (!q) return null; const cv = document.getElementById('map'), r = cv.getBoundingClientRect(); return { x: r.left + q.x * r.width / cv.width, y: r.top + q.y * r.height / cv.height }; }, h.id) : pt;
     await page.evaluate(() => { window.__lastGroundTap = undefined; });
     let p = fresh || pt;
-    if (kind === 'animal') { for (let a = 0; a < 6; a++) { const q = await page.evaluate(id => { const q = Ground.hits().find(x => x.kind === 'animal' && x.id === id); if (!q) return null; const cv = document.getElementById('map'), r = cv.getBoundingClientRect(); return { x: r.left + q.x * r.width / cv.width, y: r.top + q.y * r.height / cv.height }; }, h.id);
-      if (!q) break; await page.mouse.click(q.x, q.y); await s(300); if (await page.evaluate(() => !!window.__lastGroundTap)) break; } } /* a walking animal can step out from under the finger between reading and tapping: try again */
+    if (kind === 'animal') {
+      // The ground renderer keeps hit records for animals walking offscreen.
+      // Tap a visible animal only when its current hit resolves to that animal.
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const point = await page.evaluate(() => {
+          const canvas = document.getElementById('map'), rect = canvas.getBoundingClientRect();
+          for (const hit of Ground.hits()) {
+            if (hit.kind !== 'animal' || Ground.hit(hit.x, hit.y) !== hit) continue;
+            const x = rect.left + hit.x * rect.width / canvas.width;
+            const y = rect.top + hit.y * rect.height / canvas.height;
+            if (document.elementFromPoint(x, y) === canvas) return { x, y };
+          }
+          return null;
+        });
+        if (point) {
+          await page.mouse.click(point.x, point.y);
+          await s(300);
+          if (await page.evaluate(() => !!window.__lastGroundTap)) break;
+        } else await s(300);
+      }
+    }
     else await page.mouse.click(p.x, p.y);
     await s(500); tapped++;
     const got = await page.evaluate(() => ({ dummy: 0, tap: window.__lastGroundTap && { kind: __lastGroundTap.kind, id: __lastGroundTap.id }, org: __sys().orgId, view: __sys().view, town: __sys().townId }));
-    const ok = got.tap && (got.tap.kind === 'town' ? got.view === 'town' && got.town === got.tap.id : got.org === got.tap.id);
-    if (ok) right++; info.push(kind + ':' + JSON.stringify(got));
+    const ok = got.tap?.kind === kind && (kind === 'town' ? got.view === 'town' && got.town === got.tap.id : got.org === got.tap.id);
+    if (ok) { right++; verifiedKinds.add(kind); } info.push(kind + ':' + JSON.stringify(got));
     if (got.view !== 'ground') { await page.evaluate(k => __ground(k), gk); await s(1200); }
     await s(500); await page.evaluate(() => { const c = document.querySelector('#orgcard [data-oc="close"]'); if (c) c.click(); }); await s(300);
   }
-  check('Ground taps open the card of what was tapped', tapped > 0 && right === tapped, `${right}/${tapped} ${info.join(' ')}`);
-  await page.screenshot({ path: '/tmp/story_ground.png' });
+  check('Ground taps open the card of what was tapped', verifiedKinds.has('animal') && verifiedKinds.has('plant') && right === tapped,
+    `${right}/${tapped} required animal and plant; verified ${[...verifiedKinds].join(', ')} ${info.join(' ')}`);
+  await page.screenshot({ path: artifactPath('story_ground.png') });
   // 12. two lineages with the same parts look different
   const vary = await page.evaluate(() => { const a = Ground.vary(11), b = Ground.vary(12); const L = { limbs: 4, ends: 1, tail: 1, eyes: 2, skin: 1 };
     const pic = v => { const c = document.createElement('canvas'); c.width = c.height = 120; const g = c.getContext('2d'); g.translate(60, 80); Ground.sideCreature(g, L, [130, 170, 100], 40, 0, { vary: v }); return c.toDataURL(); };

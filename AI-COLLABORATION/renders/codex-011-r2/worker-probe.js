@@ -1,0 +1,59 @@
+module.exports = async (page, log) => {
+  const mode = process.env.QA_WORKER || 'normal';
+  await page.waitForFunction(() => Number.isFinite(window.__sys?.()?.frame));
+  const bytes = await page.evaluate(async () => {
+    const { buildPixels } = await import('/vis3d-geo.js');
+    const p = __planet, P = { W: p.W, H: p.H, p: { seed: p.p.seed } };
+    for (const name of ['elev', 'ice', 'flow', 'plank', 'biome']) P[name] = p[name];
+    const width = 72, height = 36;
+    const expected = buildPixels(P, null, width, height, { detail: true }).pixels;
+    const worker = new Worker('/vis3d-geo-worker.js', { type: 'module' });
+    try {
+      const reply = (await new Promise((resolve, reject) => {
+        worker.onmessage = resolve;
+        worker.onerror = reject;
+        worker.postMessage({ id: 3, key: 'probe', P, width, height });
+      })).data;
+      const actual = new Uint8ClampedArray(reply.pixels);
+      return { ok: reply.ok && reply.id === 3 && reply.key === 'probe' &&
+        actual.length === expected.length && expected.every((b, i) => b === actual[i]), bytes: actual.length };
+    } finally { worker.terminate(); }
+  });
+  if (mode === 'error') await page.route('**/vis3d-geo-worker.js', route => route.abort());
+  await page.evaluate(mode => {
+    if (mode === 'absent') window.Worker = undefined;
+    if (playing) document.getElementById('play').click();
+    setView('globe');
+  }, mode);
+  await page.click('#btn3d');
+  const ready = await page.waitForFunction(mode => {
+    const geo = __vis3d.geo();
+    if (!geo || !__vis3d.active()) return false;
+    return mode === 'normal' ? geo.build.mode === 'worker' :
+      mode === 'error' ? !!geo.error && !geo.worker : geo.build.mode === 'sync' && !geo.worker;
+  }, mode, { timeout: 12000 }).then(() => true, () => false);
+  const geo = await page.evaluate(() => __vis3d.geo());
+  console.log('QA_WORKER', JSON.stringify({ mode, bytes, ready, geo }));
+  let pass = 0, fail = 0;
+  const check = (name, ok) => { if (ok) pass++; else fail++; log((ok ? 'PASS ' : 'FAIL ') + name); };
+  check('Worker bytes equal synchronous bytes', bytes.ok);
+  check('Expected worker or fallback mode reached', ready);
+  if (mode === 'normal' && ready) {
+    const replacement = await page.evaluate(async () => {
+      const { fingerprint } = await import('/vis3d-geo.js');
+      const before = { fingerprint: fingerprint(__planet), geo: __vis3d.geo(), seed: __planet.p.seed };
+      const saved = __save.snapshotGame();
+      const terrain = saved.system.bodies[saved.cur].planet;
+      terrain.elev[0] += 500;
+      __save.restoreGame(saved);
+      setView('globe');
+      return { before, nextFingerprint: fingerprint(__planet), seed: __planet.p.seed };
+    });
+    await page.waitForTimeout(2200);
+    const after = await page.evaluate(() => __vis3d.geo());
+    console.log('QA_REPLACEMENT', JSON.stringify({ ...replacement, after }));
+    check('Same-seed changed geography is rebuilt', replacement.seed === replacement.before.seed &&
+      replacement.nextFingerprint !== replacement.before.fingerprint && after.build.builds > replacement.before.geo.build.builds);
+  }
+  log(pass + ' passed, ' + fail + ' failed');
+};

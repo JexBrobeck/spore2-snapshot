@@ -1,0 +1,9 @@
+QA_WORKER {"mode":"normal","bytes":{"ok":true,"bytes":10368},"ready":true,"geo":{"texture":"12:144:72:1:high:2","width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":79275,"apparentGain":5.33,"build":{"mode":"worker","ms":309.2,"pixels":768,"builds":2,"workerMs":309.2},"worker":true,"pending":false,"error":null}}
+PASS Worker bytes equal synchronous bytes
+PASS Expected worker or fallback mode reached
+QA_REPLACEMENT {"before":{"fingerprint":"118holb.104","geo":{"texture":"12:144:72:1:high:2","width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":79275,"apparentGain":5.33,"build":{"mode":"worker","ms":309.2,"pixels":768,"builds":2,"workerMs":309.2},"worker":true,"pending":false,"error":null},"seed":12},"nextFingerprint":"1xss9v.104","seed":12,"after":{"texture":"12:144:72:1:high:2","width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":79275,"apparentGain":5.33,"build":{"mode":"worker","ms":309.2,"pixels":768,"builds":2,"workerMs":309.2},"worker":true,"pending":false,"error":null}}
+FAIL Same-seed changed geography is rebuilt
+2 passed, 1 failed
+page errors: none
+runner: 2 passed, 1 failed (logged counts) — FAILED: 1 check(s) failed
+exit=1

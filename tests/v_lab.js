@@ -1,3 +1,4 @@
+const { artifactPath } = require('./browser-artifacts');
 // Build 54: the in-game Lab — reachable from the Game panel and by ?lab, passes on this device in under a minute, and changes nothing.
 const FP = require('./fp.js');
 module.exports = async (page, log) => {
@@ -12,12 +13,12 @@ module.exports = async (page, log) => {
   const r = await page.evaluate(() => window.__labResults), secs = (Date.now() - t0) / 1000;
   check('Every Lab check passes', r && r.failed === 0, r ? r.results.map(x => (x.ok ? '' : 'FAIL ') + x.name + ': ' + x.measured).join(' | ') : 'no result');
   check('The Lab finishes in under a minute', secs < 60, secs.toFixed(1) + ' s');
-  await page.screenshot({ path: '/tmp/b54_lab' + (process.env.W ? '_desk' : '') + '.png' });
+  await page.screenshot({ path: artifactPath('b54_lab' + (process.env.W ? '_desk' : '') + '.png') });
   await page.evaluate(() => document.getElementById('labrep').click()); await s(400);
   const rep = await page.evaluate(() => ({ r: window.__labReport, cv: document.querySelectorAll('#labclimate canvas').length, txt: document.getElementById('labclimate').textContent }));
   check('Climate report: temperature and rain by latitude for 9 bands, with the ice line and sea level', rep.r && rep.r.T.length === 9 && rep.r.T.every(Number.isFinite) && rep.r.rain.every(Number.isFinite) && rep.cv === 2 && /Ice line/.test(rep.txt) && /Sea level/.test(rep.txt), rep.r ? 'T ' + rep.r.T.map(Math.round).join(',') + ' · ice ' + rep.r.iceN + '/' + rep.r.iceS : 'none');
   await page.evaluate(() => document.getElementById('labclimate').scrollIntoView({ block: 'start' })); await s(200);
-  await page.screenshot({ path: '/tmp/b55_report' + (process.env.W ? '_desk' : '') + '.png' });
+  await page.screenshot({ path: artifactPath('b55_report' + (process.env.W ? '_desk' : '') + '.png') });
   const after = await page.evaluate(src => { document.getElementById('labclose').click(); __runSteps(48 * 2); return eval(src).hash; }, FP);
   check('Running the Lab does not change the future', after === straight, after + ' vs ' + straight);
   check('The Lab results table has a row per check', await page.evaluate(() => document.querySelectorAll('#labrows tr').length === Lab.CHECKS.length));

@@ -1,0 +1,20 @@
+PASS The star's height over any point is the dot product of that point's normal with the star — expected exact at every sample, measured worst error 2.22e-16 over 800 points
+PASS The sub-stellar point is in full daylight, with the star overhead — expected daylight 1, height 1, measured daylight 1, height 1.000000
+PASS The antipode is night, with the star below the horizon — expected daylight 0, height near -1, measured daylight 0, height -1.0000
+PASS The terminator is a band of low sun, not a switch — expected height 0, daylight between 0.2 and 0.6 on both sides, measured height 5.9e-17, daylight 0.344
+PASS The sunrise/sunset band is strongest at the terminator and absent at noon — expected warm above 0.85 at the terminator, below 0.2 overhead, measured terminator 0.955 vs noon 0.000
+PASS A star to the north is borne on the point's meridian, not off it — expected bearing 0 (or π from the far side), measured 0.0000
+PASS A star 90° east is borne due east — expected bearing π/2, measured 1.570796
+PASS Walking from the sub-stellar point to the antipode, the star only ever sinks — expected monotone height, measured monotone over 32 steps
+PASS A missing star or an absurd coordinate still yields usable numbers — expected finite, daylight inside [0, 1], measured daylight 1.00
+PASS The same star over the same point gives the same answer — expected a pure function of its inputs, measured identical
+PASS The star vector is not modified — expected input untouched, measured unmodified
+PASS The arrival curve starts at 0 and ends at 1 — expected 0 -> 1, measured 0 -> 1
+PASS The arrival is an ease-out: most of the move happens early — expected more than 80% done at half time, measured 0.875 at half
+PASS The arrival curve never goes backwards, so an interrupted move can continue from where it is — expected monotone over 51 samples, measured monotone
+PASS A descent inherits the heading the player was looking along, unchanged — expected the globe's yaw exactly, measured 1.234
+PASS The ground pitch is bounded to something a camera can stand at — expected inside [0.08, 1.1], even with no input, measured 0.320 / 0.336
+PASS No rendering ceiling moved for M5 — expected high 48 / 135k, low 40 / 88k, measured 48 / 135000
+17 passed, 0 failed
+NUMBERS {"ground_light_worst":2.220446049250313e-16,"terminator_daylight":0.34375000000000017,"M5.2 checks":15}
+exit=0

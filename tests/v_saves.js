@@ -1,3 +1,4 @@
+const { artifactPath } = require('./browser-artifacts');
 // build 53: saves — slots, round trip, export/import, refusals, upgrade of a v89 save, determinism through save/load
 const fs=require('fs'),path=require('path');const FP=require('./fp.js');
 module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
@@ -26,7 +27,7 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
  const ex=await page.evaluate(async()=>{await Saves.exportWorld();const g=Saves.snapshot();return {text:__lastExport.text,name:__lastExport.name,size:__lastExport.size,hash:Saves.hash(g),msg:document.getElementById('svexpmsg').textContent};});
  check('Export names the file and is honest about downloads',/^spore2-.*-year\d+\.s2w$/.test(ex.name)&&/download/i.test(ex.msg),ex.name+' · '+ex.msg);
  check('Export starts with S2W: and is compressed',ex.text.startsWith('S2W:')&&ex.size<3e6,(ex.size/1024|0)+' KB');
- fs.writeFileSync('/tmp/b53-export.txt',ex.text);
+ fs.writeFileSync(artifactPath('b53-export.txt'),ex.text);
  await page.evaluate(()=>{__restart(Object.assign({},PlanetSim.DEFAULTS,{seed:77}));__runSteps(48*2);});
  const im=await page.evaluate(async t=>{const o=await Saves.open(t);Saves.apply(o,'test');const g=Saves.snapshot();return {hash:Saves.hash(g),pv:o.preview};},ex.text);
  check('Import of the export gives an identical fingerprint',im.hash===ex.hash,ex.hash+' vs '+im.hash);

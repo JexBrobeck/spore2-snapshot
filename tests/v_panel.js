@@ -1,3 +1,4 @@
+const { artifactPath } = require('./browser-artifacts');
 // build 46 page checks: planet panel layout, tabs, tips, live answer (albedo -> colder -> ice -> sea falls), sliders follow
 module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
  await s(6000); await page.evaluate(()=>{const w=document.getElementById('welcomeok'); if(w&&!document.getElementById('welcome').hidden) w.click();});
@@ -21,7 +22,7 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
  check('Ice spreads and the sea falls',after.ice>before.ice&&after.sea<before.sea-10&&after.ocean<=before.ocean,`ice ${(before.ice*100).toFixed(0)}→${(after.ice*100).toFixed(0)}%, sea ${before.sea}→${after.sea} m, ocean ${(before.ocean*100).toFixed(1)}→${(after.ocean*100).toFixed(1)}%`);
  check('The readouts say so',/Sea level\s*−\d+ m/i.test(after.read),after.read);
  check('The ocean slider follows',Math.abs(after.sl-after.ocean)<0.01,after.sl.toFixed(3)+' vs '+after.ocean.toFixed(3));
- await page.screenshot({path:'/tmp/panel.png'});
+ await page.screenshot({path:artifactPath('panel.png')});
  // tidal locking switch
  await page.click('.pptabs [data-pt="geo"]'); await page.evaluate(()=>{const r=document.getElementById('s-locked');r.value='1';r.dispatchEvent(new Event('input',{bubbles:true}));}); await s(300);
  check('Tidal locking switches on',await page.evaluate(()=>__planet.p.locked===1&&/locked/.test(document.getElementById('o-locked').textContent)));

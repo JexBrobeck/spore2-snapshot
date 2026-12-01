@@ -1,0 +1,21 @@
+PASS At a cell's own centre the field returns that cell's value — expected every cell exactly, measured worst error 0.00e+0 m over 648 cells
+PASS Every recorded land cell is drawn as land, every water cell as water — expected 0 cells reclassified, measured 0 reclassified
+PASS The same world builds the same texture, byte for byte — expected identical bytes, measured hash d8398b71
+PASS The build reports the grid it came from and the resolution it was drawn at — expected 36x18 source, 180x90 drawn, measured 36x18 source, 180x90 drawn
+PASS The apparent gain is a ratio of drawn pixels to recorded cells, not new data — expected 5 drawn pixels per cell along a row, measured 5.00
+PASS Detail changes the picture but not one pixel's land-or-water — expected identical land and coast pixel counts, measured 6072 / 6072 land pixels
+PASS Detail is a modulation, not a repaint — expected most pixels move a little, none more than 90/765, measured 6037 pixels moved, largest 60/765
+PASS The sea deepens with the recorded depth — expected deep water is darker and bluer than the shelf, measured shelf 117.5 -> deep 51.0
+PASS Recorded ice lightens the water it covers — expected frozen water is much brighter, measured open 107.2 -> ice 205.1
+PASS A low shore reads sandier than the same biome inland — expected the shore is warmer (more red) than the inland ground, measured shore 118,155,95 vs upland 80,140,70
+PASS High ground reads as rock and snow, not as the biome colour at sea level — expected high ground is much lighter, measured 600 m 122.2 -> 3600 m 172.8
+PASS A recorded river is drawn where the flow field says water moves — expected the river pixel is much bluer than the same ground without it, measured dry 80,140,70 vs river 89,147,165
+PASS Longitude 0 has no seam: both sides of it are drawn the same — expected at most 14 units on any channel, measured 3.374694919795644 units
+PASS The field wraps: longitude 0 and longitude 1 are the same place — expected identical samples, measured 3366.618 / 3366.618
+PASS The gradient points uphill, eastward, on ground that rises eastward — expected a positive east-west slope, measured dx 100.0, dy 0.0
+PASS Every pixel is an opaque, in-range colour — expected 0 bad channels, measured 0 bad
+PASS The summary's land count is the picture's own land count — expected the same count, measured 6072 / 6072
+PASS A recorded fixture world builds a texture with its own geography intact — expected a drawn texture and 0 reclassified cells, measured 0.1957 land, 0 reclassified, 144x72 source
+18 passed, 0 failed
+NUMBERS {"fixture_land_share":0.1957,"fixture_source":"144x72","apparent_gain":5,"land_share":0.3748,"seam_units":3.374694919795644,"detail_max_sum":60,"M5.1 checks":15}
+exit=0

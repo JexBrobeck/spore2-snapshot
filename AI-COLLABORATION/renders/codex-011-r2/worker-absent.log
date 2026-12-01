@@ -1,0 +1,7 @@
+QA_WORKER {"mode":"absent","bytes":{"ok":true,"bytes":10368},"ready":true,"geo":{"texture":"12:144:72:1:high:2","width":768,"height":384,"sourceGrid":"144x72","landPixels":61414,"landShare":0.2082,"coastPixels":51393,"riverPixels":3780,"icePixels":79275,"apparentGain":5.33,"build":{"mode":"sync","ms":368.4,"pixels":768,"builds":1,"workerMs":0},"worker":false,"pending":false,"error":null}}
+PASS Worker bytes equal synchronous bytes
+PASS Expected worker or fallback mode reached
+2 passed, 0 failed
+page errors: none
+runner: 2 passed, 0 failed (logged counts) — ok: every check passed
+exit=0

@@ -1,3 +1,4 @@
+const { artifactPath } = require('./browser-artifacts');
 // build 47: artifact rings and buttons, add-life strip, docked organism card
 module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
  await s(6000); await page.evaluate(()=>{const w=document.getElementById('welcomeok'); if(w&&!document.getElementById('welcome').hidden) w.click(); play.click();});
@@ -8,7 +9,7 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
  await page.mouse.click(r.x,r.y); await s(400);
  const a1=await page.evaluate(()=>({n:__planet.artifacts.length,sel:!!window.__artSel,box:!document.querySelector('.fr-artbox').hidden,type:window.__artSel&&__artSel.type}));
  check('Setting one down selects it and shows its buttons',a1.n===1&&a1.sel&&a1.box&&a1.type==='heat',JSON.stringify(a1));
- await page.screenshot({path:'/tmp/b47a.png'});
+ await page.screenshot({path:artifactPath('b47a.png')});
  const h0=await page.evaluate(()=>{const p=__planet,a=p.artifacts[0];return p.artHeat[a.k];});
  await page.click('.fr-artbox [data-a="dn"]'); await s(200);
  const a2=await page.evaluate(()=>{const p=__planet,a=p.artifacts[0];return {type:a.type,h:p.artHeat[a.k]};});
@@ -22,7 +23,7 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
  // add life
  await page.click('.fr-add'); await s(200);
  check('Add life opens four cards',await page.evaluate(()=>!document.querySelector('.fr-addstrip').hidden&&document.querySelectorAll('.fr-addcards button').length===4));
- await page.screenshot({path:'/tmp/b47b.png'});
+ await page.screenshot({path:artifactPath('b47b.png')});
  await page.click('[data-life="plant"]'); await s(400); check('Basic plant opens the editor',await page.evaluate(()=>!document.querySelector('.ed').hidden)); await page.click('.ed [data-act="go"]'); await s(300);
  const d=await page.evaluate(()=>({k:dking.value,p:dparent.value,go:dgo.getAttribute('aria-pressed'),strip:document.querySelector('.fr-addstrip').hidden}));
  check('Basic plant arms the designer with the most basic plant',d.k==='plant'&&d.p==='0'&&d.go==='true'&&d.strip,JSON.stringify(d));
@@ -42,5 +43,5 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
  const chip=await page.$('#probe [data-org]'); if(chip){await chip.click(); await s(700);}
  const dock=await page.evaluate(()=>{const o=orgcard,r=o.getBoundingClientRect();return {shown:!o.hidden,inStage:o.parentElement.id==='stage',right:innerWidth-r.right,top:r.top,txt:o.innerText.slice(0,60)};});
  check('The organism card docks at the top right',dock.shown&&dock.inStage&&dock.right<20&&dock.top<260,JSON.stringify(dock));
- await page.screenshot({path:'/tmp/b47c.png'});
+ await page.screenshot({path:artifactPath('b47c.png')});
  log(pass+' passed, '+fail+' failed');};

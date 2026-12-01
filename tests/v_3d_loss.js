@@ -1,3 +1,4 @@
+const { artifactPath } = require('./browser-artifacts');
 // VISUAL-001 (page): losing the WebGL context must actually hand the map back to 2D, not merely set a flag.
 // Requires a browser with WebGL; when Playwright is absent this test is NOT RUN, not passed.
 module.exports = async (page, log) => {
@@ -54,7 +55,7 @@ module.exports = async (page, log) => {
   const usable = await page.evaluate(() => ({ view: window.__sys().view, active: window.__vis3d.active() }));
   check('View navigation still works after the loss (back to the globe, still 2D)', usable.view === 'globe' && !usable.active, 'globe, 2D', JSON.stringify(usable));
 
-  await page.screenshot({ path: '/tmp/3d-after-loss.png' });
+  await page.screenshot({ path: artifactPath('3d-after-loss.png') });
   log(pass + ' passed, ' + fail + ' failed');
   return { passed: pass, failed: fail }; /* the explicit counts tests/serve.js now decides the exit code from */
 };
