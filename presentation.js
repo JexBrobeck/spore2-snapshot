@@ -33,6 +33,10 @@
     return state.seconds;
   }
   function reset() { state.seconds = 0; state.orbitSeconds = 0; state.frames = 0; state.advanced = 0; }
+  /* Test seam (VISUAL-003 rev 4, A2): place the *display* clock at an orbital phase so a complete cycle can be checked
+   * in one page session instead of being waited out in wall-clock time. It moves only the disclosed presentation
+   * acceleration — never system.t, never a save field, never the simulation. */
+  function setOrbitSeconds(v) { state.orbitSeconds = Math.max(0, Number(v) || 0); }
 
   /* ---------- rotation ---------- */
   const dayOf = b => {
@@ -224,7 +228,7 @@
 
   const api = {
     TAU, C, REFERENCE_DAY_HOURS, REFERENCE_TURN_S, UNLOADED_RATE, ORBIT_YEARS_PER_SEC, DT_CAP,
-    POOL, advance, reset, seconds: () => state.seconds, orbitSeconds: () => state.orbitSeconds, frames: () => state.frames,
+    POOL, advance, reset, setOrbitSeconds, seconds: () => state.seconds, orbitSeconds: () => state.orbitSeconds, frames: () => state.frames,
     spinRate, orbitAngle, bodyRotation, substellarLongitude, starAzimuth, dayOf, lockedOf, hasPlanet,
     tiltOf, rotationMatrix, surfaceDirection, localFromWorld, sunFromAngle, sunForBody, textureKey, coveragePixel,
     systemDisplayT, orbitAcceleration, activityFor, atmosphere, budgetFor, within, disclosure

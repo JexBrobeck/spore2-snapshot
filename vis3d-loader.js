@@ -172,11 +172,18 @@
         if (typeof setView === 'function') setView('globe');
       } else { lastTap = now; lastBody = hit.body; }
     } else if (hit.cell >= 0) {
-      if (typeof probeAt !== 'undefined') probeAt = { i: hit.cell % planet.W, j: (hit.cell / planet.W) | 0 };
-      if (typeof showProbe === 'function') showProbe();
-      const now = performance.now(), twice = lastCell === hit.cell && now - lastTap < 400;
-      if (twice && typeof setView === 'function') { lastTap = 0; lastCell = -1; setView('close'); }
-      else { lastTap = now; lastCell = hit.cell; }
+      /* VISUAL-003 rev 4: the second tap of a double tap descends to the cell the *first* tap chose. Requiring both taps
+       * to land on the same cell made the gesture unreliable on a turning globe (the world moves between them), which is
+       * exactly the phone case it exists for. */
+      const now = performance.now(), twice = lastCell >= 0 && now - lastTap < 400;
+      if (twice && typeof setView === 'function') {
+        if (typeof probeAt !== 'undefined' && planet) probeAt = { i: lastCell % planet.W, j: (lastCell / planet.W) | 0 };
+        lastTap = 0; lastCell = -1; setView('close');
+      } else {
+        if (typeof probeAt !== 'undefined') probeAt = { i: hit.cell % planet.W, j: (hit.cell / planet.W) | 0 };
+        if (typeof showProbe === 'function') showProbe();
+        lastTap = now; lastCell = hit.cell;
+      }
     }
   }
   cv3.addEventListener('pointerup', e => lift(e, true));

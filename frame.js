@@ -92,20 +92,38 @@
   window.__setActivity(__sys().view);
   const icons = el('div', 'fr-icons'); icons.setAttribute('role', 'tablist'); icons.setAttribute('aria-label', 'Panels'); top.appendChild(icons);
   const crumbs = $('crumbs'); stage.appendChild(crumbs); crumbs.classList.add('fr-crumbs');
-  /* VISUAL-003 rev 3: where the breadcrumb sits is measured from the clock row, not guessed. A fixed offset put it inside
-     the clock panel on a phone, where that panel wraps to three rows, and left it floating over the sky on a desktop. */
+  /* VISUAL-003 rev 3/rev 4: where the breadcrumb sits is measured, not guessed. A fixed offset put it inside the clock
+     panel on a phone, where that panel wraps to three rows, and left it floating over the sky on a desktop.
+     Rev 4 widens the measurement: the banner strip and the advice panel are laid out at fixed offsets of their own, and on
+     a tall phone clock row both land on the crumb (the R3 capture had no advice visible, so it missed them). The crumb now
+     sits below every visible member of the top stack, and only below the ones that are actually showing: banners fade in
+     with class `in`, and the advice counts only with text in it, so the crumb does not hover under empty boxes. */
+  const topStackBottom = () => {
+    let bottom = Math.max(top.getBoundingClientRect().bottom, mid.getBoundingClientRect().bottom);
+    for (const b of stage.querySelectorAll('.fr-banner.in')) {
+      const r = b.getBoundingClientRect();
+      if (r.height > 0) bottom = Math.max(bottom, r.bottom);
+    }
+    const a = stage.querySelector('.fr-advice');
+    if (a && a.offsetParent !== null && (a.textContent || '').trim()) {
+      const r = a.getBoundingClientRect();
+      if (r.height > 0) bottom = Math.max(bottom, r.bottom);
+    }
+    return bottom;
+  };
   const placeCrumbs = () => {
-    const sr = stage.getBoundingClientRect(), r = top.getBoundingClientRect(), m = mid.getBoundingClientRect();
-    const bottom = Math.max(r.bottom, m.bottom);
+    const sr = stage.getBoundingClientRect(), bottom = topStackBottom();
     if (!bottom) return;
     const h = Math.round(bottom - sr.top + 6);
     if (stage.style.getPropertyValue('--ch') !== h + 'px') stage.style.setProperty('--ch', h + 'px');
   };
+  /* Changes anywhere in the stage (a banner arriving, advice text rewritten, the clock row growing) are coalesced into
+     one measurement per frame, so a busy HUD cannot turn into a layout loop. */
+  let crumbRaf = 0;
+  const scheduleCrumbs = () => { if (crumbRaf) return; crumbRaf = requestAnimationFrame(() => { crumbRaf = 0; placeCrumbs(); }); };
   placeCrumbs();
   if (window.ResizeObserver) { new ResizeObserver(placeCrumbs).observe(top); new ResizeObserver(placeCrumbs).observe(mid); }
-  /* The story strip appears and vanishes inside the clock row; watch the row's children so the crumb moves in the
-     same frame the row changes height, instead of lagging a frame and sitting under the strip. */
-  if (window.MutationObserver) new MutationObserver(placeCrumbs).observe(mid, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
+  if (window.MutationObserver) new MutationObserver(scheduleCrumbs).observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
   window.addEventListener('resize', placeCrumbs);
   const banners = el('div', 'fr-banners'); banners.setAttribute('role', 'status'); banners.setAttribute('aria-live', 'polite'); stage.appendChild(banners);
   const adv = $('advice'); if (adv) { stage.appendChild(adv); adv.classList.add('fr-advice'); }

@@ -205,3 +205,125 @@ canonical `main` stays at `be6c610` and M1 stays unaccepted.
 - The five screenshots come from an emulated viewport set through CDP in the cloud browser, as in rev 2 — the real
   layout at those sizes, but not a second physical device.
 - Still no allocator (`enforced: false`), no M3/M4 work, no reference-hash change, no canonical merge, no M1 acceptance.
+
+## 9. Revision 4 — M2 acceptance items A1–A4
+
+Revision 4 does not add visual scope. It answers the two evidence questions R3 left open, closes the three verification
+gaps R3 recorded as limitations, and fixes two narrow-screen defects that the new measurements exposed.
+
+### 9.1 What changed in the code
+
+| File | Change | Why |
+| --- | --- | --- |
+| `frame.js` | `placeCrumbs` measures the whole visible top stack (clock row, banners marked `.in`, advice with text), coalesced to one measurement per frame | At 400 px the crumb sat under `.fr-banners` (234–274) and `.fr-advice` (238–282); R3 had no advice visible during its measurement, so it missed them. The crumb now lands at 288 and is the topmost element at its own centre |
+| `vis3d-loader.js` | A double tap descends to the cell the **first** tap chose | Requiring both taps to hit the same cell made the gesture fail on a turning globe — the exact phone case it exists for |
+| `presentation.js` | `setOrbitSeconds(v)` test seam | Lets a page test sweep one full orbit of the *display* clock without waiting 60 s. It moves no simulation time and writes no save field |
+| `tests/t_identity_roundtrip.js` | new | A1 |
+| `tests/v_locked_orbit.js` | new | A2 |
+| `tests/t_lifecycle_populated.js` | new | A3 |
+
+### 9.2 A1 — the save/load evidence discrepancy
+
+The R3 record contained `sameAfterLoad: false` beside `identityStable: true`. They were answers to different questions, and
+one was asked at the wrong moment:
+
+| Field | Intended meaning | What actually happened |
+| --- | --- | --- |
+| `before` / `after` | the world before and after a save/load | `before` was taken at **year 14, before 160 simulation steps**; `after` at **year 17, after them**. The comparison spanned three years of legitimate advancement |
+| `sameAfterLoad` | "the save lost nothing" | computed as `before.hash === after.hash`, so `false` — a vintage mismatch, not a defect |
+| `globeOrientation` | the globe's orientation at measurement time | read while the renderer had no globe to report (the hook answers only in globe/system view), so `null`. It carried no information and never indicated a rendering failure |
+
+The comparison that answers "did the save lose anything" is the advanced state **immediately before serialization** against
+the restored state **immediately after**, with no step between. `tests/t_identity_roundtrip.js` does exactly that and keeps
+three layers apart:
+
+| Layer | What it is | Measured |
+| --- | --- | --- |
+| Simulation state | `Saves.hash(snapshot())` | advanced `ef47073b2a593433` → restored `ef47073b2a593433` (**identical**), 3 471 287-byte snapshot |
+| Geography | seeded relief + seed + grid size | `3274374981` before advancement, after it, and after the load; biome map `2807787643` identical across the load |
+| Presentation | clock, rotation, texture key | never in the save; 12.5 s of presentation time leaves the simulation hash unchanged; the texture key follows the year (`…:14:…` → `…:18:…`) but not the reload |
+
+The R3 mistake is reproduced as a regression: the pre-advance hash `a071a366f4145857` **must not** equal the restored
+`ef47073b2a593433`, so a later run cannot "fix" the evidence by comparing two vintages. Forty further steps from the
+original and the restored world reach the same state (`d3607590337bda63`).
+
+### 9.3 A2 — a tidally locked world, rendered
+
+`tests/v_locked_orbit.js` sets the supported record field `planet.p.locked` on the current body (Ixlo), pauses the
+simulation so the sweep is presentation only, and asks the renderer itself — `__vis3d.orientation()`, the drawn mesh's
+world quaternion and the light the shader receives — once per phase of a complete orbit. The record is restored at the
+end and nothing is saved. No generation rule was touched.
+
+| Check | Result |
+| --- | --- |
+| Orbit swept | `6.283185307179593` rad (exactly one displayed orbit) |
+| Sub-stellar longitude spread, locked | `2.69e-14` rad |
+| Sub-stellar latitude spread, locked | `1.15e-14` rad |
+| Mesh orientation travelled across the cycle | `3.141592653589783` rad (a half turn over half the orbit — it turns, it is not a still image) |
+| Pole obliquity spread | `0` |
+| Drawn sub-stellar point · light direction | min `0.9999999999999997` |
+| Free control, same body, one flag apart | longitude travelled `6.367` rad, `locked` reported false |
+
+Two traps had to be handled to make this a real measurement: a quaternion and its negation are the **same** rotation (so
+distances are `2·acos|dot|`, never signed differences), and the simulation clock keeps running during a long sweep (so the
+test pauses the world and asserts the orbit angle it actually covered, rather than assuming sample 48 is half an orbit).
+
+### 9.4 A3 — populated lifecycle
+
+Fifty descents into three populated tiles of `settled.s2w.txt` (year 45), across all three tiers, vary tile and tier
+independently.
+
+| Measure | Node (`t_lifecycle_populated`) | Browser (12 descents, 3 cells) |
+| --- | --- | --- |
+| Tiles | `(9,27)`, `(8,28)`, `(7,30)` — 8 plant / 3 fungus / 4 animal lineages each | cells `6210`, `3897`, `4040` |
+| Draw calls | max `21` | `21`–`23` |
+| Triangles | max `54 906` (inside `135 000`) | `41 767`–`46 077` |
+| Geometries | `26` (`24` on the low tier), constant per tile and tier, never climbing | `30`–`31`, never climbing |
+| Textures | not visible to a Node process | `2`, unchanged across every descent |
+| Life placed | plants or fungi on 50/50 descents | 260/60, 142/31, 160/44 plants/fungi; 11–15 animals |
+| Determinism | same tile + tier builds the identical scene every visit | — |
+| Tier discipline | low `11 758` < high `39 716` triangles, same tile | — |
+| Heap | heap 14.9 → 27.9 MB, RSS 108.7 → 132.4 MB over the run | — |
+
+Stable counters are not claimed as proof that no GPU resource leaks: the Node heap is not GPU memory, no forced GC was
+available, and `renderer.info().textures` is a count, not a profile. What is established is that the surface module
+creates the same bounded set of geometries per tile and tier across fifty visits, and that the browser's texture count
+did not grow across twelve real descents.
+
+### 9.5 A4 — mobile presentation
+
+| Width | Crumb top | Crumb on top at its centre | Horizontal overflow | Frame |
+| --- | --- | --- | --- | --- |
+| 320 × 850 @ dpr 2 | 288 | yes | 0 | 23 calls / 45 573 tris, 260 plants, 60 fungi, 13 animals |
+| 400 × 850 @ dpr 2 | 288 | yes | 0 | identical scene |
+| 1400 × 850 @ dpr 2 | 170 | yes | 0 | identical scene |
+
+Captures: `renders/visual-003-m2-r4-preview/m2r4-close-320.png`, `-400.png`, `-1400.png`, `m2r4-touch-close-400.png`, and
+`m2r4-crumb-overlap-before-400.png` (the defect, before the fix).
+
+Touch, with `maxTouchPoints = 5` under CDP touch emulation: a single tap on the globe moved the probe from cell `(18,43)` to
+`(11,21)`; a double tap descended to the first tap's cell (close view, 3D active); a touch on empty sky cancelled a camera
+travel (`travelActive()` true → false); the zoom buttons, Pause and the 3D toggle are on screen and reachable at both
+widths. **This is emulated input on an emulated viewport in the cloud browser, not a physical device.**
+
+### 9.6 Gates
+
+Node: `t_identity_roundtrip` 14, `t_lifecycle_populated` 10, `t_orbit_cycle` 20, `t_presentation` 45, `t_vis3d` 36,
+`t_vis3d_surface` 54, `t_vis3d_surface_render` 10, `t_rendered_frame` 43, `t_loadorder` 5, `t_saves_model` 15,
+`t_determinism` 5 — **257 checks, 0 failures**, all exit 0. `t_loadorder` needs `acorn`; it was missing from the restored
+workspace and was reinstalled (`acorn@8`, `--no-save`) rather than skipped. No reference hash was re-cut and no threshold
+moved.
+
+The page suites (`v_*`, including the new `v_locked_orbit`) cannot run under `tests/serve.js` here — it needs a local
+Playwright with Chromium, which this host cannot launch. `v_locked_orbit`'s 19 checks were therefore executed against the
+cloud browser directly (the committed test file, run with its real `page` API): 19 passed, 0 failed.
+
+### 9.7 Still not done, and not claimed
+
+- **One physical-device check would still be worth doing.** Everything mobile above is CDP emulation.
+- The `+`/`−` zoom-button path did **not** reach the ground in the emulated run, while the double-tap and wheel paths did.
+  It is recorded as a finding rather than repaired in this revision.
+- No tidally locked world exists in the canonical system, so the renderer test builds one by flipping a supported record
+  field on a real body. That is a fixture, and it is labelled as one.
+- Banners and advice are measured only when visible; a banner that is fading out (no `.in`) does not push the crumb.
+- Still no allocator (`enforced: false`), no M3/M4 work, no reference-hash change, no canonical merge, no M1 acceptance.
