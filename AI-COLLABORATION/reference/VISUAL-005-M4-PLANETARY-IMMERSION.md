@@ -48,7 +48,10 @@ elevation grid — a texture, not a draw call — so recorded water glints and r
   the desktop top stack is measured at 107 px.
 - On phones the banner now stops short of the camera column instead of running underneath the 3D toggle and the zoom
   buttons, which used to clip its own "Why?" control. Measured at 320 px: banner 8–256, camera column 272–312, a 16 px
-  gap.
+  gap; at 400 px: banner 8–336, camera column 352–392.
+- The advice card is hidden below 900 px. It shared the banner's row and was drawn underneath it — unreadable, and a
+  panel over the world for nothing. The banner is the transient message there, and the standing "Next" hint is also in
+  the goal card above it, so nothing is lost.
 - The observation chip's close control is 36 px, not 32.
 - Horizontal overflow is 0 at 320, 400 and 1400.
 
@@ -80,11 +83,12 @@ what the renderer reported for that frame; this is software rendering on a VM, n
 | --- | --- | --- | --- |
 | Globe | 6 calls / 34 160 tris | 6 / 34 160 | 6 / 34 160 |
 | Solar system | 29 calls / 18 616 tris | 29 / 18 616 | 29 / 18 616 |
-| Surface | 17 calls / 49 260 tris | 18 / 49 280 | 18 / 54 188 |
+| Surface | 18 calls / 51 739 tris | 18 / 55 442 | 18 / 54 188 |
 
-Surface content in the same frames: 191 plants / 40 fungi / 13 animals at phone widths, 196 / 42 / 14 at 1400 — the
-same recorded stands, culled per view, never re-counted. All three views report `within: true` against the unchanged
-ceiling. The solar-system count (29) includes the orbit lines, the halos and the star.
+The close-up dives into whichever tile the renderer judges alive, so its stand — and therefore its triangle count —
+differs between reloads: 51 739–55 442 at phone widths. The globe (34 160 triangles) and the system (18 616) are the same
+at every size. All three views report `within: true` against the unchanged ceiling; the system's 29 calls include the
+orbit lines, the halos and the star.
 
 ## 4. Captures
 
@@ -121,9 +125,8 @@ Regression tests rerun on this branch, all green: `t_m4_immersion` 14/0, `t_pres
    camera may be looking at the day side; it is visible on the limb facing the star, not across the disc.
 3. **The close-up's plant silhouettes are inherited from M3 R2.** This revision shades the ground under them and warms
    the light; it does not restructure the vegetation, which is outside M4's contract.
-4. **The advice panel on a phone is still positioned under the top stack and therefore not readable at 320 px.** It is
-   behind the status card rather than over the world. Moving or hiding it is a behaviour change this revision did not
-   take on.
+4. **The advice card is hidden below 900 px, by choice.** It shared a row with the banner and lost that contest; hiding
+   it is the smallest honest fix. A future revision that wants it on a phone must give it a row of its own.
 5. **Frame rate was not measured.** `window.__vis3d.bench` exists, but a software-rendered VM frame interval would say
    nothing about a player's device.
 

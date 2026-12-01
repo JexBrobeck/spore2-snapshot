@@ -35,6 +35,10 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 @media (max-width: 899px) {
   .fr-banners { left: calc(var(--safeL) + var(--pad)); right: calc(var(--safeR) + var(--pad) + 56px); width: auto; transform: none; align-items: stretch; }
   .fr-banner { text-align: left; }
+  /* The advice card shares the banner's row on a phone and was drawn underneath it, unreadable. The banner is the
+     transient message and the goal card above already carries the standing hint, so the advice yields the row — even
+     when it has been opened, which sets display with !important. */
+  .fr-advice, .fr-advice.open { display: none !important; }
 }
 .fr-banner { background: #e8a33c; color: #1d1305; font: 600 12.5px/1.3 var(--display); padding: 6px 14px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.35); text-align: center; opacity: 0; transform: translateY(-10px); transition: opacity .25s, transform .25s; max-width: 100%; }
 .fr-banner.in { opacity: 1; transform: none; }
