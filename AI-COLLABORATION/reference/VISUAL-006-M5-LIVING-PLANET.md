@@ -165,7 +165,16 @@ The globe pair is the P1 finding answered directly: at 1400 px the M4 globe is a
 
 New: `tests/t_m5_geography.js` (18 checks), `tests/t_m5_exploration.js` (17 checks), registered in both model lists in `tests/run.js`.
 
-Regression, run individually on this branch: `t_presentation` 45, `t_orbit_cycle` 20, `t_m3_visuals` 29, `t_m3r2_biology` 52, `t_m4_immersion` 14, `t_vis3d` 36, `t_vis3d_surface` 54, `t_vis3d_surface_render` 10, `t_rendered_frame` 43 — 303 checks, 0 failures. The full model suite was started in the background; its result is in the delivery message, not in this document.
+Regression, run individually on this branch: `t_presentation` 45, `t_orbit_cycle` 20, `t_m3_visuals` 29, `t_m3r2_biology` 52, `t_m4_immersion` 14, `t_vis3d` 36, `t_vis3d_surface` 54, `t_vis3d_surface_render` 10, `t_rendered_frame` 43 — 303 checks, 0 failures.
+
+Then the regression tier end to end, on the committed tree:
+
+```
+node tests/run.js --full --skip knockouts
+ALL GREEN: 48 of 48 tests, 919 checks passed, 0 failed.
+```
+
+Every suite in the tier is green, including the three heaviest (`ref_planets` 62 checks / 930 s, `t_env` 4 / 176 s, `t_slices` 6 / 240 s) and the two new ones. `knockouts` — the switch-off suite that takes about two hours on two cores — was skipped **by name**, not silently: nothing in this milestone changes a simulation file, so it has nothing to catch here, and the skip is stated rather than implied. Nothing else was skipped, filtered or loosened.
 
 No existing check was weakened, skipped or relaxed to make any of this pass.
 
