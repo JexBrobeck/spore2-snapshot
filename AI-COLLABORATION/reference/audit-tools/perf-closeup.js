@@ -135,7 +135,7 @@ module.exports = async (page, log) => {
   const watch = A.watchPage(page, rec);
   const measurements = {
     fixture: FIXTURE, seconds: SECONDS, minFrames: MIN_FRAMES,
-    modes: {}, profiles: {}, traces: {}, equivalence: {}, gpu: null, profile: null,
+    modes: {}, profiles: {}, traces: {}, equivalence: {}, recovery: [], gpu: null, profile: null,
   };
   const limits = [
     'Interval summaries include every task in the frame; only the CPU profile attributes cost to functions.',
@@ -183,6 +183,7 @@ module.exports = async (page, log) => {
     measurements.tile = tile;
 
     for (const mode of ['3d', '2d']) {
+      const guardsBefore = rec.guards.length;
       const restored = await restoreState(page, { text, tile, mode, rec });
       if (!restored.ok) continue;
 
@@ -262,6 +263,23 @@ module.exports = async (page, log) => {
           mode + ': the CPU profile artifact ' + (prof && prof.file ? prof.file : 'was not written'));
         rec.guard('profile-attribution-' + mode, !!(prof && prof.attribution && prof.attribution.ok),
           mode + ': ' + ((prof && prof.attribution && prof.attribution.reason) || 'the profile could not be attributed'));
+      }
+
+      /* TOOL-06: a sample that failed must not be followed by measuring an advanced patch as though it were the same
+         one. The patch has run for the whole window, so its state is recorded as it stands, then the fixture and the
+         tile are restored from scratch before anything else happens in this mode. No retry is performed; the record
+         exists so that a retry could not silently measure a different patch. */
+      const failedGuards = rec.guards.slice(guardsBefore).filter(g => !g.ok);
+      if (failedGuards.length) {
+        const recStub = { guard() { return true; }, precondition() { return true; }, harness() { }, browser() { } };
+        const recovery = await restoreState(page, { text, tile, mode, rec: recStub });
+        measurements.recovery.push({
+          mode,
+          reason: failedGuards.map(g => g.id + (g.detail ? ' — ' + g.detail : '')).join('; '),
+          patchAtFailure: after ? { patchTime: after.patchTime, population: after.population, food: after.food } : null,
+          restored: recovery.ok ? { ok: true, state: recovery.begin } : { ok: false },
+          note: 'no retry is performed; the state was recorded and restored so a later run cannot be attributed to this one',
+        });
       }
     }
 

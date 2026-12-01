@@ -265,6 +265,11 @@ const perfHandlers = o => {
   const empty = await runTool(PERF, perfHandlers({ sampler: { ok: true, frames: [], intervals: [], frameCount: 0, spanMs: 0, initialRafOffsetMs: 0 } }));
   const r3 = readResult(empty.results[0] || 'missing');
   check('perf-closeup: an empty frame sample is invalid, never a pass', r3.verdict === 'invalid' && empty.out.failed === 1, r3.classification.reason);
+  check('perf-closeup: a failed sample records the advanced patch and restores the initial state',
+    Array.isArray(r3.measurements.recovery) && r3.measurements.recovery.length >= 1 &&
+    r3.measurements.recovery[0].patchAtFailure && r3.measurements.recovery[0].restored.ok === true &&
+    /no retry/.test(r3.measurements.recovery[0].note),
+    JSON.stringify(r3.measurements.recovery && r3.measurements.recovery[0]));
   cleanup(empty.created);
 
   const noPop = await runTool(PERF, perfHandlers({ stateNow: Object.assign({}, perfHandlers({}).stateNow, { population: null }) }));

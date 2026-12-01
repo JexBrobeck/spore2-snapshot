@@ -236,7 +236,7 @@ The **100 ms** requirement is applied to the descent only. The climb-out is meas
 | TOOL-03 | Independent restore per mode; population/food/selection/playback/speed/patch-time before and after; GPU, tier, viewport, DPR; unthrottled desktop for acceptance | `perf-closeup.js` (`restoreState`, `equivalence`), `lib/page.js` (`stateNow`, `gpuInfo`) |
 | TOOL-04 | Post-warm-up exited baseline; natural and retained separately; renderer counts at every entry/exit; final exit vs baseline; partial data ⇒ invalid | `memory-cycles.js` |
 | TOOL-05 | Timestamped frames; pre/transition/standing; double-recorded trigger with initial rAF offset; observed vs conservative windows stated; 100 ms on descent only | `transitions.js`, `lib/page.js` (`transitionSampler`) |
-| TOOL-06 | No pass for empty samples, thin samples, null population, missing artifacts or failed writes; unique artifact names; tooling SHA + implementation SHA + frozen match | `lib/audit.js` (`validityOf`, `finish`, `repoState`), every tool's `rec.guard(...)` |
+| TOOL-06 | No pass for empty samples, thin samples, null population, missing artifacts or failed writes; a failed sample records the advanced patch and restores the fixture before anything else; unique artifact names; tooling SHA + implementation SHA + frozen match | `lib/audit.js` (`validityOf`, `finish`, `repoState`), `perf-closeup.js` (`measurements.recovery`), every tool's `rec.guard(...)` |
 
 Two SHA identities are recorded per result: `repo.toolingHead` (last commit touching this directory) and
 `repo.implementationHead` (the commit the game is at), plus `repo.productionMatchesFrozen`, computed as
