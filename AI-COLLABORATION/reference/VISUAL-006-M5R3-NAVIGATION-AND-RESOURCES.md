@@ -322,6 +322,49 @@ no worker build), which is the R3 property, not a new one. The observation and r
 calling the page's own entry points (`__observe3d`, `__enterPlanet`, the `WEBGL_lose_context` extension), not by
 simulating pointer input at the canvas; pointer-driven picking under a real player's click remains unverified here.
 
+### 7.5 GPT's corrective audit: A1, A2, and what is approved so far
+
+The review approved in principle the shared `bodyY` contract, runtime world identity and the removal of the stale
+`fieldFor` lookup. **Final M5 R3 acceptance remains pending**, and nothing below claims page acceptance.
+
+**A1 — the rendered-frame verifier could let NaN through.** The transform comparison decided both tolerance and
+non-finiteness with `Math.abs(got - want) > slack`, and that is false when the difference is NaN. So a non-finite
+component — one the renderer submitted, or one the verifier computed from a bad core — passed the comparison exactly as
+if the transform were right; a submitted NaN was only caught by the separate identity pass, and a computed NaN by
+nothing at all (the frame could be reported correct). The comparison now rejects a non-finite component on **either
+side** before any tolerance is applied, rejects a non-finite or negative swimming allowance (same reason: `> NaN` is
+false), and keeps the allowance bounded, vertical and swimming-only, with strict checking for non-swimmers. Twelve new
+negative checks: submitted NaN, +Infinity and −Infinity; expected NaN, +Infinity and −Infinity; a bob beyond the bound;
+a bob inside the bound (still accepted); a horizontal offset on a swimmer; a non-vertical component on a swimmer; and a
+dry body shifted by the bob. `t_rendered_frame` 51 → **63 checks**.
+
+**A2 — a replacement whose first field is identical.** `fieldJob` compared keys before identity, so two same-seed
+worlds whose geography was still identical returned `'none'`. The picture was momentarily right and the fault was
+invisible, but the live texture still belonged to the incarnation that had been replaced, `replaced` never rose, and the
+bookkeeping (`lastPlanet`, the save generation, the world key) stayed on the old world until unrelated drift made the
+keys differ — at which point the old world's divergence could be read as the new world's. Identity is now decided
+**first**: a different incarnation is a `'world'` job whatever its first field looks like (a cache hit when the picture
+really is the same, not a rebuild), and the runtime abandons the pending reply on a replacement even when the field key
+matches, so a reply from the incarnation that went away cannot install. Twelve new checks in `t_m5r3` (82 → **94**): two
+real same-seed planets with one fingerprint at year 0; `'none'` on keys alone against `'world'` for a replacement and for
+a save load; the new world's own divergence waiting inside the refresh floor and refreshing after it; and old replies
+stale both when their key equals the live one and when it has diverged. Measured live in the cloud browser: replacing
+the world with a fresh same-seed planet, then again with a second fresh same-seed planet whose field key was *identical*
+to the first, gave `replaced` 1 → 2 and `jobs.world` 2 → 3 with the field converged on the live one and no fallback —
+before the fix that second replacement would have been `'none'` and the bookkeeping would still have named the first.
+
+**Re-run.** Twelve suites, **402 checks, 0 failures**: `t_m5r3` 94, `t_rendered_frame` 63, `t_vis3d` 36,
+`t_vis3d_surface` 54, `t_vis3d_surface_render` 10, `t_m6_spike0` 42, `t_m5r2` 27, `t_m4_immersion` 14,
+`t_m5_geography` 18, `t_m5_exploration` 17, `t_runner_gate` 12, `t_saves_model` 15.
+
+**Evidence levels, stated separately.** *Source approval:* GPT's review, in principle, for `bodyY`, runtime identity and
+the `fieldFor` removal — and this round's two corrections are answers to its findings, not acceptances. *Model
+verification:* the 402 checks above, on this tree. *Pending independent browser verification:* the full 26-check
+phone/desktop page suite and the end-to-end replacement reproduction remain Codex's, in an environment where Chromium
+and page gates run; the scripted cloud-browser observations quoted here (replacement, context loss, focus, cold entry)
+are supporting evidence from this session, not that suite, and are not a substitute for it. No page acceptance and no
+PERF-003 resolution is claimed anywhere in this document.
+
 ## 8. What this document does not claim
 
 - It does not claim the cold build is cheap: it is ~0.9–1.2 s, now behind a loading state and out of the gesture path.

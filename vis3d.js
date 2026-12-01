@@ -694,15 +694,18 @@ export function create(canvas, opts) {
         /* Counted only when the *incarnation* changed — another planet object, or a save loaded over the live world. A
          * first texture is not a replacement, and a same-world refresh is not one either. This is the number that tells
          * "the geometry is a few seconds old" apart from "a different world's geometry is on screen". */
-        if (surfaceTex && (P !== lastPlanetRef || (P._stId | 0) !== (lastStIdRef | 0))) replacedCount++;
+        const incarnationChanged = !!surfaceTex && (P !== lastPlanetRef || (P._stId | 0) !== (lastStIdRef | 0));
+        if (incarnationChanged) replacedCount++;
         lastIdKey = worldKey;
         lastTier = snap.tier;
         lastPlanetRef = P;
         lastStIdRef = P._stId;
         /* QA-008: a reply still in flight for the world we just left must be abandoned here. Key matching alone is not
          * enough when the new world is served from the cache, because then nothing replaces the pending request and a
-         * late reply for the old world would install another planet's geography. Bumping the sequence makes it stale. */
-        if (geoPending && geoPending !== fieldKey) { geoSeq++; geoPending = null; }
+         * late reply for the old world would install another planet's geography. Bumping the sequence makes it stale.
+         * It is also not enough when the two incarnations' first fields are identical (two same-seed worlds at year 0),
+         * so a replacement bumps it even when the key matches: identity, not the key, says whose data a reply carries. */
+        if (geoPending && (geoPending !== fieldKey || incarnationChanged)) { geoSeq++; geoPending = null; }
         /* QA-008: a warm return to a world we still hold at full size needs nothing — no fast build, no worker request,
          * no texture allocated or disposed. Only a world we do not have is built. */
         const full = fullGeo(snap.tier);

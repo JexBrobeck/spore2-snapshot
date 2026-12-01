@@ -227,6 +227,56 @@ eq('the gesture window is unchanged at 400 ms', NAV.TAP_MS, 400);
     }), 'refresh');
   }
 
+  /* ===================== A2 (GPT audit): a replacement whose first field is identical =========================
+   * The two-worlds-advanced-differently reproducer never covered the case where the fingerprints *agree* at the moment
+   * of replacement. Two same-seed worlds at year 0 are exactly that, and with the key comparison running first the
+   * decision was 'none': the texture stayed, and the bookkeeping (last planet, save generation, world key) stayed on the
+   * incarnation that had been replaced. Identity is now decided first, and a replacement bumps the sequence even when
+   * the key matches, so a reply from the old incarnation cannot install anything.
+   */
+  {
+    const SIM = require(path.join(ROOT, 'sim.js'));
+    const fresh = seed => new SIM.Planet(Object.assign({}, SIM.DEFAULTS, { seed }));
+    const A = fresh(777), B = fresh(777);
+    const fa0 = GEO.fingerprint(A), fb0 = GEO.fingerprint(B);
+    const k = [777, A.W, A.H, 0, 'high'].join(':');
+    const keys = { worldKey: k, lastWorldKey: k, tier: 'high', lastTier: 'high', refreshFloorMs: 20000, hasTexture: true };
+    check('two fresh worlds of one seed start from identical geography', fa0 === fb0 && fa0 === GEO.fingerprint(A),
+      'one fingerprint', fa0 + ' / ' + fb0);
+    eq('on identical keys alone, nothing has changed', CACHE.fieldJob(Object.assign({}, keys, {
+      nowMs: 1000, lastBuildAt: 0, fieldKey: k + ':' + fb0, lastFieldKey: k + ':' + fa0, planet: B, lastPlanet: B, stId: 0, lastStId: 0
+    })), 'none');
+    eq('but a replaced incarnation is a world job even with identical keys', CACHE.fieldJob(Object.assign({}, keys, {
+      nowMs: 1000, lastBuildAt: 0, fieldKey: k + ':' + fb0, lastFieldKey: k + ':' + fa0, planet: B, lastPlanet: A, stId: 0, lastStId: 0
+    })), 'world');
+    eq('a load over the live world is a world job with identical keys too', CACHE.fieldJob(Object.assign({}, keys, {
+      nowMs: 1000, lastBuildAt: 0, fieldKey: k + ':' + fb0, lastFieldKey: k + ':' + fa0, planet: A, lastPlanet: A, stId: 4, lastStId: 0
+    })), 'world');
+    /* and the bookkeeping follows the new world, so its own later drift is a bounded refresh */
+    B.runYears(6);
+    const fb1 = GEO.fingerprint(B);
+    check('the replacement really does diverge after a few years', fb1 !== fb0, 'different fingerprints', fb1 + ' vs ' + fb0);
+    eq('the new world left alone inside the floor owes nothing', CACHE.fieldJob(Object.assign({}, keys, {
+      nowMs: 1000, lastBuildAt: 900, fieldKey: k + ':' + fb1, lastFieldKey: k + ':' + fb1, planet: B, lastPlanet: B, stId: 0, lastStId: 0
+    })), 'none');
+    eq('and its own divergence refreshes once the floor passes', CACHE.fieldJob(Object.assign({}, keys, {
+      nowMs: 100000, lastBuildAt: 0, fieldKey: k + ':' + fb1, lastFieldKey: k + ':' + fb0, planet: B, lastPlanet: B, stId: 0, lastStId: 0
+    })), 'refresh');
+    eq('and inside the floor it still waits', CACHE.fieldJob(Object.assign({}, keys, {
+      nowMs: 1000, lastBuildAt: 900, fieldKey: k + ':' + fb1, lastFieldKey: k + ':' + fb0, planet: B, lastPlanet: B, stId: 0, lastStId: 0
+    })), 'none');
+    /* replies from the incarnation that went away install nothing, whether their key matches or not */
+    eq('a reply for the replaced incarnation is stale even when its key equals the live one',
+      CACHE.geoReply({ id: 5, key: k + ':' + fa0, ok: true }, 6, k + ':' + fb0), 'stale');
+    eq('a reply from before the divergence cannot install over the diverged field',
+      CACHE.geoReply({ id: 6, key: k + ':' + fa0, ok: true }, 6, k + ':' + fb1), 'stale');
+    eq('while the live request still installs its own reply',
+      CACHE.geoReply({ id: 6, key: k + ':' + fb1, ok: true }, 6, k + ':' + fb1), 'accept');
+    check('a replacement abandons the pending reply even when the field key is unchanged',
+      /geoPending !== fieldKey \|\| incarnationChanged/.test(fs.readFileSync(path.join(ROOT, 'vis3d.js'), 'utf8')),
+      'incarnation in the abandon test', 'wired');
+  }
+
   eq('the first texture of a session is built at once', CACHE.fieldJob(Object.assign({}, base, {
     hasTexture: false, fieldKey: world.key, lastFieldKey: ''.padEnd(0), planet: planet1, lastPlanet: null, lastStId: 0
   })), 'world');

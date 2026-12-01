@@ -165,6 +165,49 @@ function buildFrame(rec, agents, o) {
     verdict('A deliberately rotated submitted instance fails', RF.verify(f, CORE, { frameId: f.frameId }), 'transform', 'transform'); }
   { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { nan: 1 });
     verdict('A non-finite matrix component fails', RF.verify(f, CORE, { frameId: f.frameId }), 'nonfinite', 'nonfinite'); }
+
+  /* ---- A1 (GPT audit): the transform comparison must reject non-finite values itself, on either side, before any
+     tolerance is applied. `Math.abs(NaN) > slack` is false, so a NaN used to pass the comparison exactly as if the
+     transform were right — a submitted NaN was only caught by the identity pass, and a NaN the verifier computed was
+     caught by nothing. ---- */
+  {
+    const at13 = value => (i, m, buf) => { for (let k = 0; k < 16; k++) buf.array[i * 16 + k] = m[k]; buf.array[i * 16 + 13] = value; };
+    const shift = (k, delta) => (i, m, buf) => { for (let x = 0; x < 16; x++) buf.array[i * 16 + x] = m[x]; buf.array[i * 16 + k] += delta; };
+    const badCore = value => Object.assign(Object.create(CORE), { bodyY: () => value });
+
+    { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { put: at13(NaN) });
+      const v = RF.verify(f, CORE, { frameId: f.frameId });
+      check('A submitted NaN is rejected by the transform comparison, not only by the identity pass',
+        codes(v).includes('transform-nonfinite'), 'transform-nonfinite', RF.describe(v)); }
+    { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { put: at13(Infinity) });
+      verdict('A submitted +Infinity component fails', RF.verify(f, CORE, { frameId: f.frameId }), 'transform-nonfinite', 'transform-nonfinite'); }
+    { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { put: at13(-Infinity) });
+      verdict('A submitted -Infinity component fails', RF.verify(f, CORE, { frameId: f.frameId }), 'transform-nonfinite', 'transform-nonfinite'); }
+    { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)]);
+      verdict('An expected NaN fails instead of being excused by the tolerance', RF.verify(f, badCore(NaN), { frameId: f.frameId }), 'transform-nonfinite', 'transform-nonfinite'); }
+    { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)]);
+      verdict('An expected +Infinity fails', RF.verify(f, badCore(Infinity), { frameId: f.frameId }), 'transform-nonfinite', 'transform-nonfinite'); }
+    { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)]);
+      verdict('An expected -Infinity fails', RF.verify(f, badCore(-Infinity), { frameId: f.frameId }), 'transform-nonfinite', 'transform-nonfinite'); }
+
+    /* the swimming allowance stays bounded, vertical, and only for a swimming body */
+    const SEA = { n: 5, cell: 4, size: 16, centre: 0, min: 0, max: 0, heights: new Float32Array(25) };
+    const fish = at(3, SPECIES.fin, 0, 0, 0.3), dry = at(1, SPECIES.quad, 2.5, 1.5);
+    { const f = buildFrame(rec(), [fish], { win: SEA, winKey: 'sea' });
+      check('A finned body in water still verifies exactly as the renderer posed it',
+        RF.verify(f, CORE, { frameId: f.frameId }).failures.length === 0, '0 failures', RF.describe(RF.verify(f, CORE, { frameId: f.frameId }))); }
+    { const f = buildFrame(rec(), [fish], { win: SEA, winKey: 'sea', put: shift(13, CORE.BODY_BOB * 3) });
+      verdict('A swimming bob beyond the allowed bound fails', RF.verify(f, CORE, { frameId: f.frameId }), 'transform', 'transform'); }
+    { const f = buildFrame(rec(), [fish], { win: SEA, winKey: 'sea', put: shift(13, CORE.BODY_BOB * 0.5) });
+      check('A swimming bob inside the allowed bound is still accepted',
+        RF.verify(f, CORE, { frameId: f.frameId }).failures.length === 0, '0 failures', RF.describe(RF.verify(f, CORE, { frameId: f.frameId }))); }
+    { const f = buildFrame(rec(), [fish], { win: SEA, winKey: 'sea', put: shift(12, 0.01) });
+      verdict('A horizontal offset on a swimming body fails: the allowance is vertical only', RF.verify(f, CORE, { frameId: f.frameId }), 'transform', 'transform'); }
+    { const f = buildFrame(rec(), [fish], { win: SEA, winKey: 'sea', put: shift(4, 0.02) });
+      verdict('A non-vertical matrix component on a swimming body fails', RF.verify(f, CORE, { frameId: f.frameId }), 'transform', 'transform'); }
+    { const f = buildFrame(rec(), [dry], { put: shift(13, CORE.BODY_BOB) });
+      verdict('A non-swimming body gets no vertical allowance at all', RF.verify(f, CORE, { frameId: f.frameId }), 'transform', 'transform'); }
+  }
   { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { omit: 1 });
     verdict('A visible agent that submitted nothing fails as an omission', RF.verify(f, CORE, { frameId: f.frameId }), 'omitted', 'omitted'); }
   { const f = buildFrame(rec(), [at(1, SPECIES.quad, 2.5, 1.5)], { cropLie: 1 });

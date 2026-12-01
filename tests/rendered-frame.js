@@ -196,10 +196,26 @@ function verify(frame, core, opts) {
     if (!Array.isArray(it.local) || !Array.isArray(it.world) || it.local.length !== 16 || it.world.length !== 16) continue;
     const expect = mul4(expectedGroup(f, frame.win, core), it.local);
     const wobble = wobbleOf(f, frame.win, core);
+    /* The allowance must be a usable number before it can excuse anything: `Math.abs(got - want) > NaN` is false, so a
+     * broken allowance would silently approve every component it was meant to police. */
+    if (!Number.isFinite(wobble) || wobble < 0) {
+      fail('transform-nonfinite', 'agent ' + it.agentId + ' part ' + it.part + ' (' + it.shape + ') swimming allowance is ' + wobble);
+      continue;
+    }
     for (let k = 0; k < 16; k++) {
+      const got = it.world[k], want = expect[k];
+      /* Non-finite components are rejected here, explicitly and on either side, before any tolerance is applied. They
+       * used to be decided by the allowance test below, where `Math.abs(NaN) > slack` is false — so a NaN the renderer
+       * submitted, or one this verifier computed from a bad core, slipped through as though the transform were correct.
+       * A non-swimming transform is still checked strictly, and a swimming one still gets an allowance on its height
+       * alone. */
+      if (!Number.isFinite(got) || !Number.isFinite(want)) {
+        fail('transform-nonfinite', 'agent ' + it.agentId + ' part ' + it.part + ' (' + it.shape + ') component ' + k + ': submitted ' + got + ', expected ' + want);
+        break;
+      }
       const slack = k === 13 ? wobble : 0; /* the swimming bob moves the body's height only */
-      if (!same(it.world[k], expect[k]) && Math.abs(it.world[k] - expect[k]) > slack) {
-        fail('transform', 'agent ' + it.agentId + ' part ' + it.part + ' (' + it.shape + ') component ' + k + ': submitted ' + it.world[k] + ', expected ' + expect[k].toFixed(6));
+      if (!same(got, want) && Math.abs(got - want) > slack) {
+        fail('transform', 'agent ' + it.agentId + ' part ' + it.part + ' (' + it.shape + ') component ' + k + ': submitted ' + got + ', expected ' + want.toFixed(6));
         break;
       }
     }
