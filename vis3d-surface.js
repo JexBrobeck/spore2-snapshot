@@ -13,7 +13,7 @@ import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
 const S = window.Vis3DSurface;
 const SIZE = S.SIZE, CROP = S.CROP;
-const PART_CAP = { body: 1, belly: 1, head: 1, eye: 2, leg: 4, tail: 1, fin: 3, wing: 2, beak: 1, trunk: 1, arm: 2, foot: 4, tooth: 1 };
+const PART_CAP = { body: 1, belly: 1, head: 1, eye: 2, leg: 4, tail: 1, fin: 3, wing: 2, beak: 1, trunk: 1, arm: 2, foot: 4, tooth: 2 }; // a horned body carries a pair: the tooth cap is two, not one
 
 export function createSurface(opts) {
   const o = opts || {};
@@ -215,25 +215,54 @@ export function createSurface(opts) {
   const meshCategory = shape => MESH_ALIAS[shape] || shape;
 
   /**
-   * VISUAL-004 M3: one part's matrix, given the behaviour the simulation actually shows. Every pose below is derived
-   * from recorded state: movement distance, sickness, stillness and the lineage's diet and limbs. Nothing here invents
-   * behaviour — an animal that the simulation stopped looking at does not wander because the animation felt like it.
+   * VISUAL-004 M3 R2: one part's matrix, given the behaviour weights the simulation just produced. Legs swing in
+   * diagonal pairs, feet follow the leg that carries them and only lift on the swing, the body bobs at twice the stride
+   * and leans into a recorded turn. Every term is multiplied by the weight its state has eased to, so a walk becomes a
+   * rest over a few frames rather than cutting between two poses. Nothing here invents behaviour: with every weight at
+   * zero the animal stands exactly as its descriptor describes it.
    */
   function poseMatrix(p, pose, cat) {
-    const { bob, gait, moving, grazing, resting, flying, swimming } = pose;
+    const w = pose.w || {}, walk = w.walk || 0, run = w.run || 0, graze = w.graze || 0,
+      rest = w.rest || 0, fly = w.fly || 0, swim = w.swim || 0;
+    const gait = pose.gait || 0, onGround = Math.max(walk, run), turn = S.clamp(pose.turn || 0, -3.2, 3.2);
+    /* Diagonal pairs: front-left with back-right, front-right with back-left. The leg and the foot on that leg share the
+     * offset, so a foot never slides out from under the limb that carries it. */
+    const off = ((p.pos[0] > 0) !== (p.pos[2] > 0)) ? Math.PI : 0;
+    const swing = Math.sin(gait + off);
+    const stride = (0.1 + 0.16 * run) * onGround;
     let x = p.pos[0], y = p.pos[1], z = p.pos[2], rz = p.rot[2] || 0, ry = p.rot[1] || 0;
-    if (moving && (cat === 'leg' || cat === 'foot')) { const sw = Math.sin(gait + (x > 0 ? 1.7 : 0)) * 0.26; x += sw * 0.16; rz += sw * 0.2; }
-    if (moving && (p.shape === 'body' || p.shape === 'belly' || p.shape === 'head')) y += bob;
-    if (moving && p.shape === 'tail') ry += Math.sin(gait * 0.7) * 0.22;
-    if (p.shape === 'fin') rz += (moving || swimming) ? Math.sin(gait * 1.2) * 0.16 : 0;
-    if (flying && cat === 'wing') rz += Math.sin(gait * 2.1) * 0.5;
-    /* Browsing: the head comes down to the ground and the tail keeps a slow swish. */
-    if (grazing && (p.shape === 'head' || p.shape === 'beak' || p.shape === 'tooth' || p.shape === 'eye' || p.shape === 'trunk')) { y -= 0.13; rz -= 0.45; }
-    if (grazing && p.shape === 'tail') ry += Math.sin(time * 0.9 + gait) * 0.12;
-    /* Resting (sick, or still for a while): the body settles and the legs fold under it. */
-    if (resting) {
-      if (p.shape === 'body' || p.shape === 'belly' || p.shape === 'head') y -= 0.12;
-      if (cat === 'leg') rz += 1.15;
+    if (cat === 'leg' || cat === 'foot') {
+      x += swing * stride;
+      y += Math.max(0, Math.cos(gait + off)) * 0.035 * onGround; // the swing foot lifts; the stance foot stays down
+      rz += swing * 0.22 * onGround;
+    }
+    if (p.shape === 'body' || p.shape === 'belly' || p.shape === 'head') {
+      y += Math.sin(gait * 2) * 0.02 * onGround;
+      rz -= turn * 0.05; // the body banks into the heading change the simulation recorded
+    }
+    if (p.shape === 'tail') {
+      ry += Math.sin(gait * 0.7) * 0.24 * onGround;
+      ry -= turn * 0.06;
+      ry += Math.sin(time * 0.9 + gait) * 0.1 * graze;
+    }
+    if (cat === 'head' || p.shape === 'beak' || p.shape === 'tooth' || p.shape === 'eye' || p.shape === 'trunk') {
+      y -= 0.14 * graze; rz -= 0.5 * graze; // browsing: the head comes down to the ground
+      y += 0.06 * rest; rz += 0.35 * rest;  // resting: the head tucks rather than drops
+      ry += turn * 0.06;
+    }
+    if (p.shape === 'fin') {
+      rz += Math.sin(gait * 1.2) * 0.16 * Math.max(onGround, swim);
+      rz += Math.sin(gait * 1.5) * 0.1 * swim;
+    }
+    if (cat === 'wing') {
+      rz += Math.sin(gait * 2.1 + z * 2) * 0.5 * fly; // flying flaps fast
+      rz += 0.55 * (1 - fly);                         // on the ground the wings fold against the body
+      y += Math.sin(gait * 2.1) * 0.02 * fly;
+    }
+    if (rest) {
+      if (p.shape === 'body' || p.shape === 'belly') y += 0.02 * rest;
+      if (cat === 'leg') rz += 1.05 * rest; // legs fold under a settled body
+      else if (p.shape !== 'head') y -= 0.1 * rest;
     }
     euler.set(p.rot[0] || 0, ry, rz);
     quat.setFromEuler(euler);
@@ -249,7 +278,10 @@ export function createSurface(opts) {
     const alive = patch.agents.filter(a => a.alive);
     makeAnimals(alive.length);
     for (const t of ANIMAL_PARTS) animals.meshes[t].count = 0;
-    if (patch !== lastPatch) { lastPatch = patch; states.clear(); }
+    if (patch !== lastPatch) { lastPatch = patch; states.clear(); if (selected && selected.agentId != null) { selected = null; selMarker.visible = false; } }
+    /* The selected animal is re-found in this frame's patch: identity is the agent's, not the screen point it was tapped
+     * at, so the ring and the panel stay with it while it walks. */
+    if (selected && selected.agentId != null) selected.seen = false;
     /* The frame token ties these inputs to the matrices submitted below. */
     recorder.begin({ time, win, winKey: win ? S.reliefKey(win) : '', focus: k, tierCap: prof.animals, agents: alive });
     const counts = {};
@@ -259,15 +291,21 @@ export function createSurface(opts) {
       let st = states.get(a.id); if (!st) states.set(a.id, st = S.agentState());
       const pose = S.agentPose(st, a, snapDt, win);
       if (!pose) { recorder.outcome(slotA, 'invalid'); continue; }
+      st.behaviour = pose.behaviour; // kept for the next tap, so a pick can name the recorded behaviour at once
       if (!pose.visible) { recorder.outcome(slotA, 'cropped'); continue; }
       const d = specFor(a.sp);
       if (!d) { recorder.outcome(slotA, 'nospec'); continue; }
       group.compose(pos.set(pose.x, pose.y + 0.02, pose.z), quat.setFromEuler(euler.set(0, pose.yaw, 0)), scl.set(1, 1, 1));
       const near = cam.position.distanceTo(pos) < 22; // distance-dependent detail: a far animal keeps its pose, not its motion
-      const moving = pose.moving && pose.effort > 0.02;
-      const bob = Math.sin(pose.phase * 2) * 0.022;
-      const gait = pose.phase;
-      const act = { bob, gait, moving: moving && near, grazing: pose.grazing && near, resting: pose.resting && near, flying: pose.flying && near, swimming: pose.swimming && near };
+      /* M3 R2: the state the record reported is eased into the pose over about a fifth of a second. A far animal keeps
+       * the pose it had; nothing is invented for it. */
+      st.w = S.easeWeights(st.w, S.behaviourTargets(pose), snapDt);
+      const w = near ? st.w : { walk: 0, run: 0, graze: 0, rest: 0, fly: 0, swim: 0 };
+      const act = { gait: pose.phase, w, turn: pose.turn };
+      if (selected && selected.agentId === a.id) {
+        selected.seen = pose.visible;
+        if (pose.visible) { selected.point = { x: pose.x, y: pose.y + 0.55, z: pose.z }; selected.behaviour = pose.behaviour; }
+      }
       const tint = a.sick ? 0.72 : 1, base = d.color;
       c.setRGB(base[0] / 255 * tint, base[1] / 255 * tint, base[2] / 255 * tint);
       let wrote = 0, full = 0;
@@ -280,7 +318,7 @@ export function createSurface(opts) {
         m.setMatrixAt(i, outM);
         /* Remember whose instance this slot is, so a tap can name what it hit. */
         m.userData.slots = m.userData.slots || [];
-        m.userData.slots[i] = a.sp;
+        m.userData.slots[i] = { sp: a.sp, agentId: a.id };
         const fixed = cat === 'eye' || cat === 'beak' || cat === 'foot' || cat === 'tooth';
         m.setColorAt(i, fixed ? c.setRGB(1, 1, 1) : c.setRGB(base[0] / 255 * tint, base[1] / 255 * tint, base[2] / 255 * tint));
         counts[cat] = i + 1;
@@ -297,22 +335,28 @@ export function createSurface(opts) {
       const m = animals.meshes[t]; m.count = Math.min(counts[t] || 0, m.instanceMatrix.count);
       m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
+    /* An organism that left the patch (died, moved out, or the tile changed) takes its selection with it. */
+    if (selected && selected.agentId != null && !selected.seen) { selected = null; selMarker.visible = false; }
     const finished = {};
     for (const t of ANIMAL_PARTS) finished[t] = animals.meshes[t].count;
     recorder.meshCounts(finished);
   }
 
-  /** What a tap hit, in the player's terms: kingdom, name, and the record traits that distinguish it. */
-  function describe(sp, point) {
-    if (!sp) return null;
-    const kind = sp.animal ? 'animal' : sp.fungus ? 'fungus' : 'plant';
-    const bits = [];
-    if (sp.animal) {
-      bits.push(sp.land === false ? 'water' : 'land');
-      if (sp.diet) bits.push(sp.diet === 'carn' ? 'carnivore' : sp.diet === 'herb' ? 'herbivore' : 'omnivore');
-    } else if (sp.fungus) bits.push(sp.mode || 'spore');
-    else bits.push(sp.g && sp.g.h > 0.5 ? 'tall' : 'low');
-    return { kind, id: sp.id, name: sp.name || kind, detail: bits.join(' '), point };
+  /** What a tap hit, in the record's own terms: kingdom, name, form, behaviour and the traits that distinguish it. */
+  function describe(sp, point, behaviour) {
+    /* A tap only happens on a visible organism. An animal's behaviour comes from the pose the last frame used; before
+     * that arrives the record says only what is certain, that it is in view. */
+    const rec = S.organismRecord(sp, behaviour ? { behaviour } : sp && sp.animal ? { behaviour: 'In view' } : null);
+    if (!rec) return null;
+    return Object.assign({}, rec, { point: point || null, record: rec });
+  }
+  /** Keep the ring on the organism the player picked, at the size the current distance calls for. */
+  function syncSelectionMarker() {
+    if (!selected || !selected.point) { selMarker.visible = false; return; }
+    selMarker.visible = true;
+    selMarker.position.set(selected.point.x, selected.point.y, selected.point.z);
+    selMarker.quaternion.copy(cam.quaternion);
+    selMarker.scale.setScalar(S.clamp(cam.position.distanceTo(selMarker.position) * 0.06, 0.35, 2.5));
   }
   function pickOrganism(ndcX, ndcY) {
     if (!active || !finishable()) return null;
@@ -325,15 +369,15 @@ export function createSurface(opts) {
     const hit = raycaster.intersectObjects(targets, false)[0];
     if (!hit) { selMarker.visible = false; selected = null; return null; }
     const o = hit.object;
-    const sp = o.userData.slots ? o.userData.slots[hit.instanceId] : (o.userData.list && o.userData.list[hit.instanceId] ? o.userData.list[hit.instanceId].sp : null);
-    const info = describe(sp, { x: hit.point.x, y: hit.point.y, z: hit.point.z });
+    const slot = o.userData.slots ? o.userData.slots[hit.instanceId] : null;
+    const sp = slot ? slot.sp : (o.userData.list && o.userData.list[hit.instanceId] ? o.userData.list[hit.instanceId].sp : null);
+    const known = slot && slot.agentId != null && states.get(slot.agentId) ? states.get(slot.agentId).behaviour : null;
+    const info = describe(sp, { x: hit.point.x, y: hit.point.y, z: hit.point.z }, known);
     if (!info) { selMarker.visible = false; selected = null; return null; }
-    selected = info;
-    selMarker.visible = true;
-    selMarker.position.copy(hit.point);
-    selMarker.quaternion.copy(cam.quaternion);
-    selMarker.scale.setScalar(S.clamp(cam.position.distanceTo(hit.point) * 0.06, 0.35, 2.5));
-    return info;
+    /* An animal is tracked by its agent id from here on; a plant or fungus stays where it was found. */
+    selected = Object.assign(info, { point: { x: hit.point.x, y: hit.point.y, z: hit.point.z }, agentId: slot && slot.agentId != null ? slot.agentId : null, seen: true });
+    syncSelectionMarker();
+    return selected;
   }
   const finishable = () => !!(terrain || plantMeshes.length || animalGroup.children.length);
 
@@ -344,6 +388,7 @@ export function createSurface(opts) {
     setSky(biome);
     clearContent(true);
     selMarker.visible = false;
+    selected = null;
     dropAnimals();
     makeTerrain(); makeWater(); makeInstances(); makeAnimals();
     structural = S.surfaceStructureKey(P, k, tier);
@@ -410,6 +455,7 @@ export function createSurface(opts) {
       updateSky();
       updatePlants(dt);
       updateAnimals(dt);
+      syncSelectionMarker();
       updateCamera(dt);
     },
     render(renderer) { renderer.render(scene, cam); },
@@ -422,6 +468,10 @@ export function createSurface(opts) {
     },
     /** VISUAL-004 M3: name the organism under a screen point, in normalised device coordinates. */
     pick(ndcX, ndcY) { return pickOrganism(ndcX, ndcY); },
+    /** The organism the player picked, as the observation panel shows it (null when nothing is selected). */
+    selection() { return selected; },
+    /** Clear the selection (the panel's close button), so a player can dismiss it without tapping empty sky. */
+    clearSelection() { selected = null; selMarker.visible = false; },
     surfaceInfo() {
       let tris = 0, calls = 0, geoms = 0;
       const add = (mesh, count) => {

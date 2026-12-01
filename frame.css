@@ -6,7 +6,7 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 #stage .mapwrap { position: absolute; inset: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: hidden; }
 #stage canvas#map { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; touch-action: none; border-radius: 0; background: #070b14; }
 /* glass panels over the map */
-#stage .fr-glass, #stage .fr-top > *, #stage .fr-right > button, #stage .fr-layers, #stage .fr-bottom > .probe, #stage .fr-legend, #stage .fr-sheet, #stage .fr-toolcard, #stage .fr-welcome, #stage .fr-legbtn, #stage .fr-tools, #stage .fr-advice {
+#stage .fr-glass, #stage .fr-top > *, #stage .fr-right > button, #stage .fr-layers, #stage .fr-bottom > .probe, #stage .fr-legend, #stage .fr-sheet, #stage .fr-toolcard, #stage .fr-welcome, #stage .fr-legbtn, #stage .fr-tools, #stage .fr-advice, #stage .fr-observe {
   background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.28); }
 
 /* ----- top ----- */
@@ -358,3 +358,23 @@ body[data-activity="system"] #legend #sysinfo { overflow: auto; min-height: 0; }
 .fr-status .gl-row .clock { flex: 1 1 140px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .fr-status { overflow: hidden; }
 .gl-s { display: none; } @media (max-width: 520px) { .gl-w { display: none; } .gl-s { display: inline; } }
+
+/* ----- observation chip: the organism picked on the 3D ground (VISUAL-004 M3 R2) -----
+   A small standing panel, not a banner: game events cannot overwrite it, it follows the selection by identity, and it
+   clears when the organism is gone. It sits where the tile card sits, because in the 3D surface view that card is empty. */
+/* lifted clear of the pause pill that sits centred on the bottom edge */
+.fr-observe { position: absolute; z-index: 6; left: calc(var(--safeL) + var(--pad)); bottom: calc(var(--safeB) + var(--pad) + 56px); width: min(calc(100% - 2 * var(--pad) - 150px), 300px); max-height: 138px; overflow-y: auto; overscroll-behavior: contain; padding: 8px 10px; font-size: 12px; line-height: 1.35; }
+.fr-observe[hidden] { display: none; }
+.fr-observe .ob-head { display: flex; align-items: baseline; gap: 6px; }
+.fr-observe .ob-head b { font: 600 13px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-observe .ob-kingdom { font: 500 9.5px var(--body); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); flex: none; }
+.fr-observe .ob-close { margin-left: auto; width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 8px; font-size: 15px; line-height: 1; flex: none; }
+.fr-observe .ob-line { color: var(--muted); margin-top: 2px; }
+.fr-observe .ob-traits { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+.fr-observe .ob-traits span { background: var(--chip); border-radius: 99px; padding: 1px 7px; font-size: 10.5px; }
+.fr-observe .ob-lin { margin-top: 4px; font-size: 10.5px; color: var(--muted); }
+.sheet-open .fr-observe, #stage[data-view="ground"] .fr-observe { display: none !important; }
+@media (max-width: 700px) {
+  .fr-observe { width: min(calc(100% - 2 * var(--pad) - 148px), 244px); max-height: 120px; padding: 7px 9px; }
+  .fr-observe .ob-traits span:nth-child(n+5) { display: none; }
+}

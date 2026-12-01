@@ -126,6 +126,33 @@
   if (window.MutationObserver) new MutationObserver(scheduleCrumbs).observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
   window.addEventListener('resize', placeCrumbs);
   const banners = el('div', 'fr-banners'); banners.setAttribute('role', 'status'); banners.setAttribute('aria-live', 'polite'); stage.appendChild(banners);
+  /* VISUAL-004 M3 R2: the observation chip for an organism picked on the 3D ground. It is deliberately not a banner:
+     a game event cannot overwrite it, and it follows the selection by identity, so a moving animal keeps it while an
+     organism that is gone clears it. Names and traits go in as text, never as markup. */
+  const obsChip = el('div', 'fr-observe'); obsChip.hidden = true; obsChip.setAttribute('role', 'status'); obsChip.setAttribute('aria-live', 'polite'); stage.appendChild(obsChip);
+  let obsSig = '';
+  window.__observe3d = rec => {
+    if (!rec) { if (!obsChip.hidden) { obsChip.hidden = true; obsChip.textContent = ''; obsSig = ''; } return; }
+    const sig = [rec.kind, rec.id, rec.name, rec.behaviour, rec.form, (rec.traits || []).join('|')].join('~');
+    if (sig === obsSig) return;
+    obsSig = sig;
+    obsChip.hidden = false;
+    obsChip.textContent = '';
+    const head = el('div', 'ob-head'), title = el('b', '', undefined);
+    title.textContent = rec.name || rec.kingdom || 'Organism';
+    head.appendChild(title);
+    const king = el('span', 'ob-kingdom'); king.textContent = rec.kingdom || ''; head.appendChild(king);
+    const shut = el('button', 'ob-close', '×'); shut.type = 'button'; shut.setAttribute('aria-label', 'Close the observation');
+    shut.addEventListener('click', () => { if (window.__vis3d && window.__vis3d.clearSelection) window.__vis3d.clearSelection(); });
+    head.appendChild(shut); obsChip.appendChild(head);
+    const line = el('div', 'ob-line'); line.textContent = [rec.behaviour, rec.form].filter(Boolean).join(' · '); obsChip.appendChild(line);
+    if (rec.traits && rec.traits.length) {
+      const tr = el('div', 'ob-traits');
+      for (const t of rec.traits.slice(0, 8)) { const s = el('span'); s.textContent = t; tr.appendChild(s); }
+      obsChip.appendChild(tr);
+    }
+    if (rec.lineage) { const lin = el('div', 'ob-lin'); lin.textContent = 'Lineage ' + rec.lineage.id + ' · ' + (rec.lineage.kingdom || ''); obsChip.appendChild(lin); }
+  };
   const adv = $('advice'); if (adv) { stage.appendChild(adv); adv.classList.add('fr-advice'); }
 
   // ---------- right: zoom, layers, minimap ----------

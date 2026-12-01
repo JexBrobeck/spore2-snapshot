@@ -66,13 +66,31 @@
 
   function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; last = 0; }
 
+  /* VISUAL-004 M3 R2: the observation chip. The surface reports the organism the player picked; the chip follows it
+   * by identity (an agent id, not a screen point) and hides when the surface reports nothing. Only a change rewrites
+   * the DOM: the panel is checked once per frame, written when the record changes. */
+  let obsKey = '';
+  function observeSync() {
+    if (!mod || !mod.selection) return;
+    const sel = mod.selection();
+    const key = sel ? [sel.kind, sel.id, sel.name, sel.behaviour, sel.form].join('~') : '';
+    if (key === obsKey) return;
+    obsKey = key;
+    if (typeof window.__observe3d === 'function') window.__observe3d(sel || null);
+  }
+  function observeClear() {
+    obsKey = '';
+    if (typeof window.__observe3d === 'function') window.__observe3d(null);
+  }
+
   function tick(ts) {
     if (!active) return;
     raf = requestAnimationFrame(tick);
     if (!handles(curView())) { last = 0; return; }
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
     last = ts;
-    try { mod.frame(snapshot(), dt); } catch (err) { console.warn('3D frame failed:', err); fallback(); }
+    try { mod.frame(snapshot(), dt); } catch (err) { console.warn('3D frame failed:', err); fallback(); return; }
+    observeSync();
   }
 
   function start() { if (!raf && mod && handles(curView())) { last = 0; raf = requestAnimationFrame(tick); } }
@@ -85,7 +103,7 @@
     if (on && mod) {
       try { mod.setMode(v === 'system' ? 'system' : v === 'close' ? 'surface' : 'globe'); size(); start(); }
       catch (err) { console.warn('The 3D view could not switch modes; keeping the flat map:', err); fallback(); return; }
-    } else { stop(); if (mod && mod.surfaceExit) mod.surfaceExit(); }
+    } else { stop(); observeClear(); if (mod && mod.surfaceExit) mod.surfaceExit(); }
     if (!on && shown && typeof draw === 'function') draw(); // only repaint the flat map if the 3D layer had been covering it
     shown = on;
   }
@@ -161,9 +179,8 @@
     if (!had || !tap || !active || !mod || moved > 8) return;
     const hit = mod.pick(e.clientX, e.clientY);
     if (!hit) return;
-    if (hit.organism) { // VISUAL-004 M3: a tap on the ground names what it found
-      const o = hit.organism;
-      say(o.name + ' — ' + o.kind + (o.detail ? ' · ' + o.detail : ''));
+    if (hit.organism) { // VISUAL-004 M3 R2: a tap on the ground opens the observation chip for what it found
+      observeSync();
       return;
     }
     if (hit.body !== undefined) {
@@ -230,7 +247,10 @@
 
   window.__vis3d = {
     handles, enable, disable, apply, lost: () => lost,
-    active: () => active, info: () => (mod ? mod.info() : null), buffer: () => (mod ? mod.buffer : null),
+    active: () => active,     info: () => (mod ? mod.info() : null), buffer: () => (mod ? mod.buffer : null),
+    /** VISUAL-004 M3 R2: clear the picked organism (the observation chip's close button). */
+    clearSelection: () => { if (mod && mod.clearSelection) mod.clearSelection(); observeClear(); },
+    selection: () => (mod && mod.selection ? mod.selection() : null),
     surfaceInfo: () => (mod && mod.surfaceInfo ? mod.surfaceInfo() : null),
     surfaceDebug: () => (mod && mod.surfaceDebug ? mod.surfaceDebug() : null),
     /** VISUAL-003: presentation time, rotation basis, display clock and the rendering budget as measured. */

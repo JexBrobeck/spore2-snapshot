@@ -637,6 +637,9 @@ export function create(canvas, opts) {
     },
     /** The live surface: counts, real agents and the pose the renderer used (page-test evidence). */
     surfaceInfo() { return surface ? surface.surfaceInfo() : null; },
+    /** VISUAL-004 M3 R2: the organism the player picked, or null (never a stale selection from a closed surface). */
+    selection() { return surface && surface.selection ? surface.selection() : null; },
+    clearSelection() { if (surface && surface.clearSelection) surface.clearSelection(); },
     surfaceDebug() { return surface ? surface.debug() : null; },
     surfaceExit() { if (surface) { surface.dispose(); surface = null; } if (mode === 'surface') mode = 'globe'; },
     dispose() {
