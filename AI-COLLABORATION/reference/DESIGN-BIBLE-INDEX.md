@@ -1,4 +1,4 @@
-# Design Bible — consolidated index of sixteen preserved proposals
+# Design Bible — consolidated index of seventeen preserved proposals
 
 Twelve independent design specifications authored by the independent auditor (COSMOS-002 from a Director-originated
 concept; the Cosmos/MORPH/MASTER batch supplied by the Director). They are preserved here as documentation only. **Nothing in them is implemented**, no milestone in them is an
@@ -27,6 +27,7 @@ supplied documents' digests; the three Cosmos files also match the Git blobs alr
 | 14 | AGENCY-001 | `AI-COLLABORATION/reference/AGENCY-001.md` | 29,732 | `b51f828399cbc0955673051012aa410a762fcec813862b6ef4a3792bc84a43a3` | `d80ea3eace12c318fff983376017de6dfea102c0` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Creator/observer/inhabitant proposal only; no agency, controller, save or gameplay-system implementation authorized. |
 | 15 | CULTURE-001 | `AI-COLLABORATION/reference/CULTURE-001.md` | 28,142 | `b35d777f8bee02847522d9bdb9d4f5082a1be628b6c72bc965d17f47db740987` | `8a0a80d564833c1ba9bf1789394e1eed9235c4d6` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Comparative-culture proposal only; no civilization, population, institution, communication or gameplay-system implementation authorized. |
 | 16 | EVO-001 | `AI-COLLABORATION/reference/EVO-001.md` | 32,271 | `6a55af31c2d9e6ed71dd3eac7fd75ddca1d4434f75f9ffcf54020e0400daf71b` | `ac63805af1f291f2e42461d9eb7e8bc2a8c42283` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Evolutionary research proposal only; no mutation, calibration, speciation, save or biological-rule change authorized. |
+| 17 | DISCOVERY-001 | `AI-COLLABORATION/reference/DISCOVERY-001.md` | 28,283 | `af81f51e2eb13675d8312ddaf31634fc0ec0ded9cdeb511c97c04251a0e11215` | `4a357b515dfe3b7bbf82b5cde7145021dcfbd805` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Discovery/atlas proposal only; no discovery, research, knowledge, journal or save-system implementation authorized. |
 
 ## Verification notes
 
@@ -64,3 +65,5 @@ authoritative design or implementation authorization.
 - The nine earlier entries above are preserved unchanged, including historical wording about when each was published.
 - CULTURE-001 and EVO-001 were measured after writing: 28,142 B / `b35d777f…` / `8a0a80d5…` and 32,271 B / `6a55af31…` / `ac63805a…`, all matching the supplied identities, with no reformatting or normalisation.
 - Neither CULTURE-001 nor EVO-001 authorises implementation: civilization changes, population or institution simulation, communication systems, evolutionary experiments, mutation or calibration changes, biological-rule changes, save changes and new gameplay systems remain unauthorized. Both are proposals alongside the other fourteen.
+- DISCOVERY-001 was measured after writing: 28,283 B / `af81f51e…` / `4a357b51…`, all matching the supplied identities, with no reformatting or normalisation.
+- DISCOVERY-001 authorises no implementation: discovery systems, research mechanics, knowledge graphs, journals, player-facing catalogues, save changes and new gameplay systems remain unauthorized. It is a proposal alongside the other sixteen.
