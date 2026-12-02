@@ -31,6 +31,11 @@ check('Crumb buttons are sized for touch on phones', /\.fr-crumbs \.cr-btn \{ mi
 check('The armed notice sits with the clock, not over the map', /mid\.appendChild\(arm\)/.test(frame));
 check('Reduced motion is honoured for the new chrome', /prefers-reduced-motion: reduce\) \{ \.fr-arm/.test(css));
 
+check('The trail is a named navigation landmark', /setAttribute\('role', 'navigation'\)/.test(view) && /'Location trail'/.test(view));
+check('Two-stage tools state that cancelling does not undo a committed effect', /TWO_STAGE/.test(frame) && /cannot undo a ' \+ stage/.test(frame) && /twoStage/.test(frame));
+check('A brief save hold is watched between rail beats', /setInterval\(\(\) => \{ const h = !!window\.__saveHold;/.test(frame), 'save-hold watch');
+check('The r3 page test uses a real 2-D intersection with both controls', (() => { const t = require('fs').readFileSync(require('path').join(ROOT, 'tests/v_visual005_r3.js'), 'utf8'); return /a\.l < b\.r/.test(t) && /positive/.test(t) && /negative/.test(t) && /setViewportSize/.test(t); })());
+
 const untouched = ['sim.js', 'clock.js', 'loop.js', 'saves.js', 'render.js', 'view3d.js'];
 const status = require('child_process').execSync('git status --porcelain', { cwd: ROOT, encoding: 'utf8' });
 check('No simulation, clock, save or renderer file is modified', untouched.every(f => !new RegExp('^\\s*[MA]\\s+' + f + '$', 'm').test(status)), status.trim().split('\n').map(l => l.slice(3)).join(', '));

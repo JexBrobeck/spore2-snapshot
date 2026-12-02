@@ -34,7 +34,12 @@
   /* VISUAL-005 r2: every travel crumb is a real button, so Tab reaches it and Enter or Space activates it with no
      extra key handling. There is no form, so type="button" can never submit anything. */
   const crumbBtn = (cr, label, text, id) => `<button type="button" class="cr-btn" data-cr="${cr}"${id ? ` data-id="${id}"` : ''} aria-label="Travel to ${Saves.esc(label)}">${Saves.esc(text)}</button>`;
-  function crumbsBar() { const el = $('crumbs'); if (!el) return; const pn = Saves.esc(system.bodies[cur].name);
+  function crumbsBar() { const el = $('crumbs'); if (!el) return;
+    /* VISUAL-005 r3: the trail is a named navigation landmark in every mode, including ?frame=0 where the frame chrome
+       never loads. This is presentation of where you are, never a second way to change the world. */
+    if (el.getAttribute('role') !== 'navigation') el.setAttribute('role', 'navigation');
+    if (el.getAttribute('aria-label') !== 'Location trail') el.setAttribute('aria-label', 'Location trail');
+    const pn = Saves.esc(system.bodies[cur].name);
     let t = crumbBtn('system', 'the solar system', 'Solar system') + ' › ' + crumbBtn('planet', pn, pn);
     if (view === 'surface' || view === 'town' || view === 'close' || view === 'cells') { let k = -1; if (view === 'surface') k = Math.min(planet.H - 1, Math.floor(cam.cy)) * planet.W + (Math.floor(cam.cx) % planet.W); else if (view === 'town') { const st = townSettlement(); k = st ? st.k : -1; } else if (probeAt) k = probeAt.j * planet.W + probeAt.i;
       const o = k >= 0 ? planet.owner[k] : 0, st = o ? planet.settlements[o - 1] : null, R = st && st.realm ? (planet.realms || []).find(r => r.id === st.realm) : null;

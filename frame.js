@@ -123,6 +123,11 @@
   }
   const pausedOf = st => st.paused ? 1 : 0;
   setInterval(paintAtlas, 800); paintAtlas();
+  /* A save hold shorter than the 800 ms beat could pass unannounced. Watch the flag itself at 200 ms so a brief hold
+     still produces one honest reading. The scheduler is untouched; a hold shorter than this watch can still be missed,
+     which is recorded as a presentation limitation rather than papered over. */
+  let holdSeen = !!window.__saveHold;
+  setInterval(() => { const h = !!window.__saveHold; if (h !== holdSeen) { holdSeen = h; paintAtlas(); } }, 200);
   // the rail may make the top bar taller than the fixed offsets the floating cards assume: tell them how much
   function syncTop() { const base = innerWidth >= 900 ? 56 : 168; const extra = Math.max(0, Math.round(rawRect.call(top).height + 10 - base)); if (stage.style.getPropertyValue('--st') !== extra + 'px') stage.style.setProperty('--st', extra + 'px'); }
   new ResizeObserver(syncTop).observe(top); syncTop();
@@ -149,14 +154,21 @@
     const all = [...document.querySelectorAll('[data-tool][aria-pressed="true"]')];
     return all.find(b => b.dataset.tool !== 'inspect' && !b.hidden) || null;
   }
+  /* Tools whose effect is completed by a second tap. Cancelling after the first tap prevents the remaining action but
+     cannot undo what the first tap already committed, and the notice says so rather than implying a rollback. */
+  const TWO_STAGE = { moveland: 'land move', moveplants: 'plant move' };
   function armInfo() {
     const b = armedBtn(); if (!b) return null;
     const t = b.dataset.tool, label = (b.getAttribute('aria-label') || b.textContent || t).replace(/:.*$/, '').replace(/ then tap land/i, '').trim();
-    return { tool: t, label: label, target: ARM_TEXT[t] || 'tap the map', text: label + ' is armed: ' + (ARM_TEXT[t] || 'tap the map') + '. That tap changes the world.' };
+    const stage = TWO_STAGE[t] || null;
+    const note = stage ? ' Cancelling now stops the remaining tap; it cannot undo a ' + stage + ' already made.' : '';
+    return { tool: t, label: label, target: ARM_TEXT[t] || 'tap the map', twoStage: !!stage,
+      text: label + ' is armed: ' + (ARM_TEXT[t] || 'tap the map') + '. That tap changes the world.' + note };
   }
   function paintArm() {
     const a = armInfo(); arm.hidden = !a;
-    if (a) { armText.textContent = a.text; arm.dataset.tool = a.tool; arm.querySelector('.fr-arm-x').setAttribute('aria-label', 'Cancel ' + a.label + ' (Escape)'); }
+    if (a) { armText.textContent = a.text; arm.dataset.tool = a.tool;
+      arm.querySelector('.fr-arm-x').setAttribute('aria-label', 'Cancel ' + a.label + (a.twoStage ? ': stops the remaining tap' : '') + ' (Escape)'); }
     stage.classList.toggle('armed', !!a);
     window.__atlasArm = a;
   }
