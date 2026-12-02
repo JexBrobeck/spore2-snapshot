@@ -1,0 +1,14 @@
+node tests/t_m6_spike2_5_fixtures.js
+ok   wooded winner is the best score, not the first seen  [cell=2]
+ok   open winner is distinct
+ok   fungal winner is distinct
+ok   zero-cover winner is distinct
+ok   mixed is unavailable when no unreserved land meets the criteria  [no eligible land meets the mixed cover criteria]
+ok   valid mixed land habitat is selected from eco  [mixed=6 woody=0.55 fungal=0.45]
+ok   ineligible non-land habitat is rejected  [no eligible land meets the mixed cover criteria]
+ok   candidate without ecological composition is not selected  [a land candidate lacks recorded ecological composition]
+ok   mixed exclusion uses the finalised wooded winner, not the earlier leader  [forest=13 mixed=11]
+ok   genuine absence of eligible mixed habitat is reported, never a forest fallback  [no eligible land meets the mixed cover criteria]
+
+done: 10 passed, 0 failed
+exit 0

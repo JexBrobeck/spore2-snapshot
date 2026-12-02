@@ -1,0 +1,39 @@
+node tests/t_m6_spike2_5_distribute.js
+
+A. determinism
+ok   same seed and cell give the same point count  [121]
+ok   same points in the same order
+ok   same clusters
+ok   a different seed places differently
+ok   a different cell places differently
+
+B. habitat and bounds
+ok   every placed point is inside its cell
+ok   every placed point is on land  [min elevation 96.1 m]
+ok   water rejections are counted, not hidden
+ok   a sea cell places nothing  [elev -1159 m]
+
+C. accounting
+ok   placed + residual == count in all cells and seeds  [18/18]
+ok   aggregate accounting holds  [365 == 365]
+ok   no cell is double counted
+ok   a forest cell places most of its count  [121/121 placed]
+
+D. clustering, not a smear
+ok   between 2 and 5 clusters  [4]
+ok   nearest-neighbour spacing is below a uniform fill  [0.0241 vs 0.0455]
+ok   most points sit inside a cluster radius  [100%]
+ok   the cell is not filled uniformly (a quadrant can be empty)  [1 empty quadrants]
+
+E. no fabricated population
+ok   sea cells keep their count as residual  [6 sea cells checked]
+ok   a zero count stays zero
+
+F. purity
+ok   no randomness
+ok   no DOM
+ok   no simulation writes
+ok   simulation state is unchanged
+
+done: 23 passed, 0 failed
+exit 0
