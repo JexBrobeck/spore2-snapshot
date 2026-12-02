@@ -445,6 +445,6 @@ refused, so the sweep can no longer hide a skip.
 
 ### Cache suppression, per the disposition
 
-A failed geometry-cache admission still increments temptation-free `suppressed` without a distinct cause. Per the
+A failed geometry-cache admission still increments `suppressed` without a distinct cause. Per the
 auditor's own instruction this is deferred to cache-saturation verification rather than guessed at now; the cap has not
 been reached in any run (10 of 64 fungal variants, 20–22 of 240 flora entries).
