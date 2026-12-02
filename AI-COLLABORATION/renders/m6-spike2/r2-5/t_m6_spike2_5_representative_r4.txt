@@ -1,0 +1,17 @@
+ok   allocation exactly fills and never exceeds the budget with cover below one  [allocated=100]
+ok   relative shares preserved with cover below one
+ok   allocation exactly fills and never exceeds the budget with cover equal to one  [allocated=100]
+ok   relative shares preserved with cover equal to one
+ok   allocation exactly fills and never exceeds the budget with cover above one  [allocated=100]
+ok   relative shares preserved with cover above one
+ok   zero weights yield no representatives (never an even split)
+ok   empty weights yield no representatives
+ok   invalid weights are dropped and the valid one takes the budget
+ok   same key reproduces identical positions
+ok   different keys of equal length and first character differ  [0 shared u]
+ok   lineage survives separately from render model
+ok   representatives are labelled presentation, not individuals
+ok   habitat rejection is counted, not silently dropped
+ok   total cover is reported separately from normalised composition
+
+done: 13 passed
