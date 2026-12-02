@@ -1,0 +1,7 @@
+TEST ERROR Error: Startup observer was not attached before navigation
+    at Object.waitForBootstrap (C:\Projects\spore2-snapshot\codex-perf003-native-experiment\AI-COLLABORATION\renders\collab-001-perf003-native-bootstrap-recovery\bootstrap-readiness.js:58:27)
+    at module.exports (C:\Projects\spore2-snapshot\codex-perf003-shader-ready\AI-COLLABORATION\renders\collab-001-perf003-shader-readiness\program-ownership.js:6:50)
+    at Server.<anonymous> (C:\Projects\spore2-snapshot\codex-perf003-shader-ready\tests\serve.js:21:66)
+page errors: none
+runner: 0 passed, 0 failed (none) — FAILED: the test threw: Startup observer was not attached before navigation
+exit=1

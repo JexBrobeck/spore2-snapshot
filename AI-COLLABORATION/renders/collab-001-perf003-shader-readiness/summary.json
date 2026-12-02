@@ -1,0 +1,2608 @@
+{
+  "groups": [
+    {
+      "arm": "compile",
+      "entry": "cold",
+      "detailed": false,
+      "n": 3,
+      "maxIntervalMs": {
+        "median": 333.7,
+        "max": 350.3
+      },
+      "totalToSubmitMs": {
+        "median": 628.1,
+        "max": 657.1
+      },
+      "renderMs": {
+        "median": 110.5,
+        "max": 158.4
+      },
+      "startupReadyMs": {
+        "median": 2417,
+        "max": 2520
+      }
+    },
+    {
+      "arm": "compile",
+      "entry": "cold",
+      "detailed": true,
+      "n": 1,
+      "maxIntervalMs": {
+        "median": 233.5,
+        "max": 233.5
+      },
+      "totalToSubmitMs": {
+        "median": 485.3,
+        "max": 485.3
+      },
+      "renderMs": {
+        "median": 98.2,
+        "max": 98.2
+      },
+      "startupReadyMs": {
+        "median": 1806,
+        "max": 1806
+      }
+    },
+    {
+      "arm": "compile",
+      "entry": "warm",
+      "detailed": false,
+      "n": 3,
+      "maxIntervalMs": {
+        "median": 83.3,
+        "max": 116.8
+      },
+      "totalToSubmitMs": {
+        "median": 163.5,
+        "max": 258.7
+      },
+      "renderMs": {
+        "median": 38.2,
+        "max": 68.7
+      },
+      "startupReadyMs": {
+        "median": 2417,
+        "max": 2520
+      }
+    },
+    {
+      "arm": "compile",
+      "entry": "warm",
+      "detailed": true,
+      "n": 1,
+      "maxIntervalMs": {
+        "median": 100.1,
+        "max": 100.1
+      },
+      "totalToSubmitMs": {
+        "median": 181.9,
+        "max": 181.9
+      },
+      "renderMs": {
+        "median": 39.2,
+        "max": 39.2
+      },
+      "startupReadyMs": {
+        "median": 1806,
+        "max": 1806
+      }
+    },
+    {
+      "arm": "hold",
+      "entry": "cold",
+      "detailed": false,
+      "n": 3,
+      "maxIntervalMs": {
+        "median": 333.5,
+        "max": 333.6
+      },
+      "totalToSubmitMs": {
+        "median": 688.3,
+        "max": 723.8
+      },
+      "renderMs": {
+        "median": 319.3,
+        "max": 332.2
+      },
+      "startupReadyMs": {
+        "median": 1974,
+        "max": 1985
+      }
+    },
+    {
+      "arm": "hold",
+      "entry": "cold",
+      "detailed": true,
+      "n": 1,
+      "maxIntervalMs": {
+        "median": 350.3,
+        "max": 350.3
+      },
+      "totalToSubmitMs": {
+        "median": 777.7,
+        "max": 777.7
+      },
+      "renderMs": {
+        "median": 327.1,
+        "max": 327.1
+      },
+      "startupReadyMs": {
+        "median": 1981,
+        "max": 1981
+      }
+    },
+    {
+      "arm": "hold",
+      "entry": "warm",
+      "detailed": false,
+      "n": 3,
+      "maxIntervalMs": {
+        "median": 116.7,
+        "max": 116.8
+      },
+      "totalToSubmitMs": {
+        "median": 199.4,
+        "max": 205.6
+      },
+      "renderMs": {
+        "median": 114.4,
+        "max": 118.8
+      },
+      "startupReadyMs": {
+        "median": 1974,
+        "max": 1985
+      }
+    },
+    {
+      "arm": "hold",
+      "entry": "warm",
+      "detailed": true,
+      "n": 1,
+      "maxIntervalMs": {
+        "median": 133.4,
+        "max": 133.4
+      },
+      "totalToSubmitMs": {
+        "median": 245.2,
+        "max": 245.2
+      },
+      "renderMs": {
+        "median": 117.3,
+        "max": 117.3
+      },
+      "startupReadyMs": {
+        "median": 1981,
+        "max": 1981
+      }
+    },
+    {
+      "arm": "readiness",
+      "entry": "cold",
+      "detailed": false,
+      "n": 3,
+      "maxIntervalMs": {
+        "median": 266.9,
+        "max": 283.6
+      },
+      "totalToSubmitMs": {
+        "median": 666.6,
+        "max": 669.5
+      },
+      "renderMs": {
+        "median": 61.6,
+        "max": 107.8
+      },
+      "startupReadyMs": {
+        "median": 2121,
+        "max": 2686
+      }
+    },
+    {
+      "arm": "readiness",
+      "entry": "cold",
+      "detailed": true,
+      "n": 1,
+      "maxIntervalMs": {
+        "median": 216.8,
+        "max": 216.8
+      },
+      "totalToSubmitMs": {
+        "median": 550.2,
+        "max": 550.2
+      },
+      "renderMs": {
+        "median": 55.2,
+        "max": 55.2
+      },
+      "startupReadyMs": {
+        "median": 1838,
+        "max": 1838
+      }
+    },
+    {
+      "arm": "readiness",
+      "entry": "warm",
+      "detailed": false,
+      "n": 3,
+      "maxIntervalMs": {
+        "median": 66.7,
+        "max": 100.2
+      },
+      "totalToSubmitMs": {
+        "median": 180.2,
+        "max": 187.9
+      },
+      "renderMs": {
+        "median": 26.4,
+        "max": 31.6
+      },
+      "startupReadyMs": {
+        "median": 2121,
+        "max": 2686
+      }
+    },
+    {
+      "arm": "readiness",
+      "entry": "warm",
+      "detailed": true,
+      "n": 1,
+      "maxIntervalMs": {
+        "median": 100.0,
+        "max": 100.0
+      },
+      "totalToSubmitMs": {
+        "median": 202.5,
+        "max": 202.5
+      },
+      "renderMs": {
+        "median": 31.4,
+        "max": 31.4
+      },
+      "startupReadyMs": {
+        "median": 1838,
+        "max": 1838
+      }
+    },
+    {
+      "arm": "staged",
+      "entry": "cold",
+      "detailed": false,
+      "n": 3,
+      "maxIntervalMs": {
+        "median": 517.2,
+        "max": 633.9
+      },
+      "totalToSubmitMs": {
+        "median": 694.2,
+        "max": 777.7
+      },
+      "renderMs": {
+        "median": 318.4,
+        "max": 441.6
+      },
+      "startupReadyMs": {
+        "median": 2041,
+        "max": 2414
+      }
+    },
+    {
+      "arm": "staged",
+      "entry": "cold",
+      "detailed": true,
+      "n": 1,
+      "maxIntervalMs": {
+        "median": 567.3,
+        "max": 567.3
+      },
+      "totalToSubmitMs": {
+        "median": 717.5,
+        "max": 717.5
+      },
+      "renderMs": {
+        "median": 313.4,
+        "max": 313.4
+      },
+      "startupReadyMs": {
+        "median": 1965,
+        "max": 1965
+      }
+    },
+    {
+      "arm": "staged",
+      "entry": "warm",
+      "detailed": false,
+      "n": 3,
+      "maxIntervalMs": {
+        "median": 133.5,
+        "max": 150.1
+      },
+      "totalToSubmitMs": {
+        "median": 185.5,
+        "max": 204.6
+      },
+      "renderMs": {
+        "median": 105.8,
+        "max": 105.9
+      },
+      "startupReadyMs": {
+        "median": 2041,
+        "max": 2414
+      }
+    },
+    {
+      "arm": "staged",
+      "entry": "warm",
+      "detailed": true,
+      "n": 1,
+      "maxIntervalMs": {
+        "median": 150.1,
+        "max": 150.1
+      },
+      "totalToSubmitMs": {
+        "median": 181,
+        "max": 181
+      },
+      "renderMs": {
+        "median": 120,
+        "max": 120
+      },
+      "startupReadyMs": {
+        "median": 1965,
+        "max": 1965
+      }
+    }
+  ],
+  "matches": [
+    {
+      "pair": 1,
+      "entry": "cold",
+      "detailed": false,
+      "rgbaSha256": true,
+      "geometrySha256": true,
+      "before": true,
+      "after": true
+    },
+    {
+      "pair": 1,
+      "entry": "cold",
+      "detailed": true,
+      "rgbaSha256": true,
+      "geometrySha256": true,
+      "before": true,
+      "after": true
+    },
+    {
+      "pair": 1,
+      "entry": "warm",
+      "detailed": false,
+      "rgbaSha256": true,
+      "geometrySha256": true,
+      "before": true,
+      "after": true
+    },
+    {
+      "pair": 1,
+      "entry": "warm",
+      "detailed": true,
+      "rgbaSha256": true,
+      "geometrySha256": true,
+      "before": true,
+      "after": true
+    },
+    {
+      "pair": 2,
+      "entry": "cold",
+      "detailed": false,
+      "rgbaSha256": true,
+      "geometrySha256": true,
+      "before": true,
+      "after": true
+    },
+    {
+      "pair": 2,
+      "entry": "warm",
+      "detailed": false,
+      "rgbaSha256": true,
+      "geometrySha256": true,
+      "before": true,
+      "after": true
+    },
+    {
+      "pair": 3,
+      "entry": "cold",
+      "detailed": false,
+      "rgbaSha256": true,
+      "geometrySha256": true,
+      "before": true,
+      "after": true
+    },
+    {
+      "pair": 3,
+      "entry": "warm",
+      "detailed": false,
+      "rgbaSha256": true,
+      "geometrySha256": true,
+      "before": true,
+      "after": true
+    }
+  ],
+  "individual": [
+    {
+      "arm": "compile",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "cold",
+      "pair": 1,
+      "detailed": false,
+      "startupReadyMs": 2520,
+      "maxIntervalMs": 350.3000000000002,
+      "totalToSubmitMs": 628.1000000238419,
+      "renderMs": 110.5,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 213.29999995231628
+      },
+      "shader": null,
+      "phaseDurationsMs": {
+        "shader-precompile": [
+          192.30000007152557
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "compile",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "warm",
+      "pair": 1,
+      "detailed": false,
+      "startupReadyMs": 2520,
+      "maxIntervalMs": 116.79999999999927,
+      "totalToSubmitMs": 258.7000000476837,
+      "renderMs": 68.70000004768372,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 25.399999976158142
+      },
+      "shader": null,
+      "phaseDurationsMs": {
+        "shader-precompile": [
+          85.39999997615814
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "compile",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "cold",
+      "pair": 1,
+      "detailed": true,
+      "startupReadyMs": 1806,
+      "maxIntervalMs": 233.5,
+      "totalToSubmitMs": 485.2999999523163,
+      "renderMs": 98.19999992847443,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 232.40000009536743
+      },
+      "shader": null,
+      "phaseDurationsMs": {
+        "shader-precompile": [
+          61.200000047683716
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "compile",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "warm",
+      "pair": 1,
+      "detailed": true,
+      "startupReadyMs": 1806,
+      "maxIntervalMs": 100.10000000000036,
+      "totalToSubmitMs": 181.90000009536743,
+      "renderMs": 39.200000047683716,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 48.699999928474426
+      },
+      "shader": null,
+      "phaseDurationsMs": {
+        "shader-precompile": [
+          55.299999952316284
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "compile",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "cold",
+      "pair": 2,
+      "detailed": false,
+      "startupReadyMs": 2417,
+      "maxIntervalMs": 333.6999999999998,
+      "totalToSubmitMs": 657.1000000238419,
+      "renderMs": 158.39999997615814,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 342.60000002384186
+      },
+      "shader": null,
+      "phaseDurationsMs": {
+        "shader-precompile": [
+          58.799999952316284
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "compile",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "warm",
+      "pair": 2,
+      "detailed": false,
+      "startupReadyMs": 2417,
+      "maxIntervalMs": 50.0,
+      "totalToSubmitMs": 114.89999997615814,
+      "renderMs": 30.899999976158142,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 33.199999928474426
+      },
+      "shader": null,
+      "phaseDurationsMs": {
+        "shader-precompile": [
+          39.09999990463257
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "compile",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "cold",
+      "pair": 3,
+      "detailed": false,
+      "startupReadyMs": 1827,
+      "maxIntervalMs": 234.59999999999945,
+      "totalToSubmitMs": 521.3000000715256,
+      "renderMs": 88.89999997615814,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 262.2999999523163
+      },
+      "shader": null,
+      "phaseDurationsMs": {
+        "shader-precompile": [
+          52.10000002384186
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "compile",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "warm",
+      "pair": 3,
+      "detailed": false,
+      "startupReadyMs": 1827,
+      "maxIntervalMs": 83.29999999999927,
+      "totalToSubmitMs": 163.5,
+      "renderMs": 38.200000047683716,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 40.10000002384186
+      },
+      "shader": null,
+      "phaseDurationsMs": {
+        "shader-precompile": [
+          48.10000002384186
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "hold",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "cold",
+      "pair": 1,
+      "detailed": false,
+      "startupReadyMs": 1985,
+      "maxIntervalMs": 317.0,
+      "totalToSubmitMs": 688.3000000715256,
+      "renderMs": 299.39999997615814,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 291.5
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "hold",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "warm",
+      "pair": 1,
+      "detailed": false,
+      "startupReadyMs": 1985,
+      "maxIntervalMs": 50.100000000000364,
+      "totalToSubmitMs": 107.0,
+      "renderMs": 62.200000047683716,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 17.700000047683716
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "hold",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "cold",
+      "pair": 1,
+      "detailed": true,
+      "startupReadyMs": 1981,
+      "maxIntervalMs": 350.3000000000002,
+      "totalToSubmitMs": 777.6999999284744,
+      "renderMs": 327.09999990463257,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 334.7000000476837
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "hold",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "warm",
+      "pair": 1,
+      "detailed": true,
+      "startupReadyMs": 1981,
+      "maxIntervalMs": 133.39999999999964,
+      "totalToSubmitMs": 245.20000004768372,
+      "renderMs": 117.30000007152557,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 55.5
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "hold",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "cold",
+      "pair": 2,
+      "detailed": false,
+      "startupReadyMs": 1974,
+      "maxIntervalMs": 333.5,
+      "totalToSubmitMs": 723.7999999523163,
+      "renderMs": 319.2999999523163,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 307.2999999523163
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "hold",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "warm",
+      "pair": 2,
+      "detailed": false,
+      "startupReadyMs": 1974,
+      "maxIntervalMs": 116.79999999999927,
+      "totalToSubmitMs": 205.60000002384186,
+      "renderMs": 114.39999997615814,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 52.89999997615814
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "hold",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "cold",
+      "pair": 3,
+      "detailed": false,
+      "startupReadyMs": 1971,
+      "maxIntervalMs": 333.60000000000036,
+      "totalToSubmitMs": 644.2999999523163,
+      "renderMs": 332.2000000476837,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 229.29999995231628
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "hold",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "warm",
+      "pair": 3,
+      "detailed": false,
+      "startupReadyMs": 1971,
+      "maxIntervalMs": 116.69999999999891,
+      "totalToSubmitMs": 199.39999997615814,
+      "renderMs": 118.80000007152557,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 42.699999928474426
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "readiness",
+      "target": "9a2bdc8eb153923cdee5e6c81774c8058256353f",
+      "entry": "cold",
+      "pair": 1,
+      "detailed": false,
+      "startupReadyMs": 2121,
+      "maxIntervalMs": 216.79999999999927,
+      "totalToSubmitMs": 666.6000000238419,
+      "renderMs": 107.80000007152557,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 230.30000007152557
+      },
+      "shader": {
+        "state": "ready",
+        "strategy": "parallel",
+        "polls": 9,
+        "programCount": 4,
+        "reason": null,
+        "elapsedMs": 193.5,
+        "previous": null
+      },
+      "phaseDurationsMs": {
+        "shader-begin": [
+          65.89999997615814
+        ],
+        "shader-poll": [
+          0.19999992847442627,
+          0.0,
+          0.0,
+          0.0,
+          5.0,
+          0.09999990463256836,
+          0.20000004768371582,
+          0.10000002384185791,
+          2.700000047683716
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "readiness",
+      "target": "9a2bdc8eb153923cdee5e6c81774c8058256353f",
+      "entry": "warm",
+      "pair": 1,
+      "detailed": false,
+      "startupReadyMs": 2121,
+      "maxIntervalMs": 100.20000000000073,
+      "totalToSubmitMs": 180.19999992847443,
+      "renderMs": 26.399999976158142,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 36.800000071525574
+      },
+      "shader": {
+        "state": "ready",
+        "strategy": "parallel",
+        "polls": 2,
+        "programCount": 4,
+        "reason": null,
+        "elapsedMs": 88.39999997615814,
+        "previous": null
+      },
+      "phaseDurationsMs": {
+        "shader-begin": [
+          72.5
+        ],
+        "shader-poll": [
+          0.5,
+          0.10000002384185791
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null,
+          "shaderReadiness": {
+            "state": "ready",
+            "strategy": "parallel",
+            "polls": 9,
+            "programCount": 4,
+            "reason": null,
+            "elapsedMs": 193.5,
+            "previous": null
+          }
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "readiness",
+      "target": "9a2bdc8eb153923cdee5e6c81774c8058256353f",
+      "entry": "cold",
+      "pair": 1,
+      "detailed": true,
+      "startupReadyMs": 1838,
+      "maxIntervalMs": 216.80000000000018,
+      "totalToSubmitMs": 550.2000000476837,
+      "renderMs": 55.200000047683716,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 256.3000000715256
+      },
+      "shader": {
+        "state": "ready",
+        "strategy": "parallel",
+        "polls": 7,
+        "programCount": 4,
+        "reason": null,
+        "elapsedMs": 149.5,
+        "previous": null
+      },
+      "phaseDurationsMs": {
+        "shader-begin": [
+          55.5
+        ],
+        "shader-poll": [
+          0.9000000953674316,
+          0.0,
+          0.09999990463256836,
+          0.0,
+          0.10000002384185791,
+          0.10000002384185791,
+          0.3999999761581421
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "readiness",
+      "target": "9a2bdc8eb153923cdee5e6c81774c8058256353f",
+      "entry": "warm",
+      "pair": 1,
+      "detailed": true,
+      "startupReadyMs": 1838,
+      "maxIntervalMs": 100.0,
+      "totalToSubmitMs": 202.5,
+      "renderMs": 31.399999976158142,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 49
+      },
+      "shader": {
+        "state": "ready",
+        "strategy": "parallel",
+        "polls": 3,
+        "programCount": 4,
+        "reason": null,
+        "elapsedMs": 89.5,
+        "previous": null
+      },
+      "phaseDurationsMs": {
+        "shader-begin": [
+          70.60000002384186
+        ],
+        "shader-poll": [
+          0.10000002384185791,
+          0.0,
+          0.0
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null,
+          "shaderReadiness": {
+            "state": "ready",
+            "strategy": "parallel",
+            "polls": 7,
+            "programCount": 4,
+            "reason": null,
+            "elapsedMs": 149.5,
+            "previous": null
+          }
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "readiness",
+      "target": "9a2bdc8eb153923cdee5e6c81774c8058256353f",
+      "entry": "cold",
+      "pair": 2,
+      "detailed": false,
+      "startupReadyMs": 2686,
+      "maxIntervalMs": 266.90000000000055,
+      "totalToSubmitMs": 605.3999999761581,
+      "renderMs": 61.10000002384186,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 265.1999999284744
+      },
+      "shader": {
+        "state": "ready",
+        "strategy": "parallel",
+        "polls": 8,
+        "programCount": 4,
+        "reason": null,
+        "elapsedMs": 180.80000007152557,
+        "previous": null
+      },
+      "phaseDurationsMs": {
+        "shader-begin": [
+          68.0
+        ],
+        "shader-poll": [
+          2.9000000953674316,
+          0.0,
+          0.0,
+          0.3999999761581421,
+          0.10000002384185791,
+          0.0,
+          0.0,
+          0.7999999523162842
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "readiness",
+      "target": "9a2bdc8eb153923cdee5e6c81774c8058256353f",
+      "entry": "warm",
+      "pair": 2,
+      "detailed": false,
+      "startupReadyMs": 2686,
+      "maxIntervalMs": 66.69999999999891,
+      "totalToSubmitMs": 187.89999997615814,
+      "renderMs": 31.600000023841858,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 39.300000071525574
+      },
+      "shader": {
+        "state": "ready",
+        "strategy": "parallel",
+        "polls": 3,
+        "programCount": 4,
+        "reason": null,
+        "elapsedMs": 74.19999992847443,
+        "previous": null
+      },
+      "phaseDurationsMs": {
+        "shader-begin": [
+          42.39999997615814
+        ],
+        "shader-poll": [
+          0.20000004768371582,
+          0.2999999523162842,
+          0.10000002384185791
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null,
+          "shaderReadiness": {
+            "state": "ready",
+            "strategy": "parallel",
+            "polls": 8,
+            "programCount": 4,
+            "reason": null,
+            "elapsedMs": 180.80000007152557,
+            "previous": null
+          }
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "readiness",
+      "target": "9a2bdc8eb153923cdee5e6c81774c8058256353f",
+      "entry": "cold",
+      "pair": 3,
+      "detailed": false,
+      "startupReadyMs": 1691,
+      "maxIntervalMs": 283.60000000000036,
+      "totalToSubmitMs": 669.5,
+      "renderMs": 61.60000002384186,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 324.7999999523163
+      },
+      "shader": {
+        "state": "ready",
+        "strategy": "parallel",
+        "polls": 8,
+        "programCount": 4,
+        "reason": null,
+        "elapsedMs": 180.60000002384186,
+        "previous": null
+      },
+      "phaseDurationsMs": {
+        "shader-begin": [
+          67.89999997615814
+        ],
+        "shader-poll": [
+          0.8999999761581421,
+          0.0,
+          0.2999999523162842,
+          0.0,
+          0.09999990463256836,
+          0.0,
+          0.20000004768371582,
+          3.5
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "readiness",
+      "target": "9a2bdc8eb153923cdee5e6c81774c8058256353f",
+      "entry": "warm",
+      "pair": 3,
+      "detailed": false,
+      "startupReadyMs": 1691,
+      "maxIntervalMs": 33.399999999999636,
+      "totalToSubmitMs": 117.0,
+      "renderMs": 14.699999928474426,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 25
+      },
+      "shader": {
+        "state": "ready",
+        "strategy": "parallel",
+        "polls": 3,
+        "programCount": 4,
+        "reason": null,
+        "elapsedMs": 64.39999997615814,
+        "previous": null
+      },
+      "phaseDurationsMs": {
+        "shader-begin": [
+          15.5
+        ],
+        "shader-poll": [
+          0.0,
+          14.400000095367432,
+          0.20000004768371582
+        ]
+      },
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null,
+          "shaderReadiness": {
+            "state": "ready",
+            "strategy": "parallel",
+            "polls": 8,
+            "programCount": 4,
+            "reason": null,
+            "elapsedMs": 180.60000002384186,
+            "previous": null
+          }
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "staged",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "cold",
+      "pair": 1,
+      "detailed": false,
+      "startupReadyMs": 2041,
+      "maxIntervalMs": 517.1999999999998,
+      "totalToSubmitMs": 694.1999999284744,
+      "renderMs": 318.39999997615814,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 275.5
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "staged",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "warm",
+      "pair": 1,
+      "detailed": false,
+      "startupReadyMs": 2041,
+      "maxIntervalMs": 133.5,
+      "totalToSubmitMs": 185.5,
+      "renderMs": 105.79999995231628,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 41.699999928474426
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "staged",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "cold",
+      "pair": 1,
+      "detailed": true,
+      "startupReadyMs": 1965,
+      "maxIntervalMs": 567.3000000000002,
+      "totalToSubmitMs": 717.5,
+      "renderMs": 313.40000009536743,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 329.3000000715256
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "staged",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "warm",
+      "pair": 1,
+      "detailed": true,
+      "startupReadyMs": 1965,
+      "maxIntervalMs": 150.09999999999854,
+      "totalToSubmitMs": 181,
+      "renderMs": 120,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 30.899999976158142
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "staged",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "cold",
+      "pair": 2,
+      "detailed": false,
+      "startupReadyMs": 2414,
+      "maxIntervalMs": 633.9000000000005,
+      "totalToSubmitMs": 777.7000000476837,
+      "renderMs": 441.60000002384186,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 255.5
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "staged",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "warm",
+      "pair": 2,
+      "detailed": false,
+      "startupReadyMs": 2414,
+      "maxIntervalMs": 150.10000000000036,
+      "totalToSubmitMs": 204.60000002384186,
+      "renderMs": 105.89999997615814,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 42.39999997615814
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "staged",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "cold",
+      "pair": 3,
+      "detailed": false,
+      "startupReadyMs": 1759,
+      "maxIntervalMs": 467.0,
+      "totalToSubmitMs": 613.8000000715256,
+      "renderMs": 289.8000000715256,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 210.79999995231628
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": null,
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    },
+    {
+      "arm": "staged",
+      "target": "857332b23fdb8a6b0d64a71ff5006e55fa115dd0",
+      "entry": "warm",
+      "pair": 3,
+      "detailed": false,
+      "startupReadyMs": 1759,
+      "maxIntervalMs": 133.39999999999964,
+      "totalToSubmitMs": 168.89999997615814,
+      "renderMs": 94.60000002384186,
+      "preparation": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 40.39999997615814
+      },
+      "shader": null,
+      "phaseDurationsMs": {},
+      "rgbaSha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40,
+      "activeResources": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "exitResources": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "disposedResources": {
+        "geometries": 16,
+        "textures": 0
+      }
+    }
+  ],
+  "failures": []
+}
