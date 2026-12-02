@@ -1,0 +1,25 @@
+✔ P01 leave and return: exact projection (6.8116ms)
+✔ P02 LOD does not change site, structure, or footprint (0.9427ms)
+✔ P03 expansion leaves original footprint and identity unchanged (1.0395ms)
+✔ P04 vacancy preserves physical structure (0.6327ms)
+✔ P05 renovation preserves identity and construction year (0.6558ms)
+✔ P06 decay and destruction recorded, not confused with eviction (1.9311ms)
+✔ P07 resettlement and rebuilding retain site but not structure ID (0.9172ms)
+✔ P08 political transfer changes only realm in projection (0.518ms)
+✔ P09 round trip and deterministic next command (0.9277ms)
+✔ P10 discarded projections and mutations cannot change model (1.0528ms)
+✔ P11 observation is read-only and future command is identical (1.3676ms)
+✔ P12 identical seeds with distinct world namespaces do not alias (1.6507ms)
+✔ A01 reject overlap, cross-cell footprint and duplicate build atomically (0.918ms)
+✔ A02 reject backward time, occupied decay and active-site reclaim (1.0923ms)
+✔ A03 reject corrupted saved ownership, world identity, current pointer and sequence (1.7161ms)
+✔ A04 touching footprints legal, adjacent cells separate (0.7221ms)
+✔ A05 successful transaction does not mutate prior snapshot (0.5391ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 299.5651
