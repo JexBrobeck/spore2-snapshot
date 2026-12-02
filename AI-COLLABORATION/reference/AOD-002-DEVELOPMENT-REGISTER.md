@@ -326,3 +326,26 @@ band.
 | 5. Zero-cover, mixed coverage, cache saturation, traversal, return, independent scene accounting | **Open, untested** | No fixture covers them; they stay open by instruction. |
 
 Crown volume is retained as the distant representation, per the disposition; improving near foliage stays a later task.
+
+### Hard emitted-cost budget (WP-02b-fix R2 follow-up)
+
+The R2 review was right: an honest total is not a maximum. The flora path now prices each organism — wood, leaf cards
+and its 20-triangle crown — and admits only as many as the tile's remaining triangle budget can pay for, so emitted
+flora triangles cannot exceed `FLORA_TILE_TRIS` (12,000 per tile) by construction.
+
+Enforcement is demonstrated with negative controls, because a run that stays under the cap proves nothing:
+
+| Cap | Max tile | Total | Organisms | Suppressed | Attributed to triangles | Over cap |
+|---|---|---|---|---|---|---|
+| 12,000 (default) | 8,354 | 399,006 | 1,415 | 0 | 0 | 0 |
+| 2,000 | 1,992 | 118,924 | 528 | 887 | 887 | 0 |
+| 0 | 0 | 0 | 0 | 1,415 | 1,415 | 0 |
+
+`?floraTris=N` drives the cap for exactly this purpose. Default path re-checked afterwards: 60 tiles, flora never loads,
+3,234 presented, five crown kinds, no flora records.
+
+**Still open, and not closed by this:** FL-03 in `flora.js` itself — `treeSpec` can emit more triangles than the budget
+passed to it (69 against a 64 cap at the freeze, 84 at head; 90 and 108 with `trunkSides: 12`). The tile budget now
+prevents that overshoot from escaping a tile, but the per-tree contract inside the module is still unenforced. The
+extended verification gaps — zero-cover, mixed coverage, cache saturation, traversal, return, independent scene
+accounting — also remain open, as does cross-tile phenotype continuity, which depends on stable-anchor integration.
