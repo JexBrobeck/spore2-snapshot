@@ -1,0 +1,107 @@
+/* tests/t_aod_flora_budget.js — AOD-002 FL-03, tree geometry budgets.
+ *
+ * Node-only, no dependencies. This is the executable form of the 312-case sweep that was reported in the FL-03
+ * delivery, plus the exact historical regression fixture from AOD-002-AUDIT-02. What it checks, and why:
+ *
+ *   A. The historical fixture: budget 64 was 69 triangles at the freeze, 84 at the audited head, and both the reported
+ *      56 and the 64-with-custom-trunk-sides case must now sit at or under the requested budget. The exact numbers are
+ *      pinned so a silent reconstruction of the overshoot fails here rather than in a delivery.
+ *   B. The sweep: every species x LOD x boundary budget emits no more than its effective budget. This is the claim the
+ *      delivery made; a claim that only exists in prose cannot regress.
+ *   C. The floor: a request below the smallest representable tree is raised to 16 and says so in `stats.budgetFallback`,
+ *      so a caller with a strict external limit can see that its request was not honoured as written.
+ *
+ * Run: node tests/t_aod_flora_budget.js
+ */
+
+import assert from 'node:assert/strict';
+
+import { treeSpec, treeGeometry, SPECIES, SPECIES_NAMES, LOD_BUDGETS } from '../spike2/procedural/flora.js';
+
+/* `treeSpec` serves the woody families only. Ferns, grass and groundcover are `plantSpec`'s job (FL-04), so the sweep is
+ * defined over the eight tree/shrub species rather than every name in SPECIES_NAMES — the earlier reported sweep counted
+ * only the attempts that succeeded, which happened to be the same 312 and hid the refused herbaceous cases. */
+const WOODY = SPECIES_NAMES.filter(name => SPECIES[name].family === 'tree' || SPECIES[name].family === 'shrub');
+
+let passed = 0, failed = 0;
+function check(name, fn) {
+  try { fn(); passed += 1; console.log('ok   ' + name); }
+  catch (err) { failed += 1; console.log('FAIL ' + name + '\n     ' + (err && err.message)); }
+}
+
+/* The exact fixture AOD-002-AUDIT-02 used. No explicit species: the morphology is derived from the habitat, which is why
+ * this case emits 56 while an explicit `species: 'broadleaf'` fixture of the same budget emits 44 (different leaf style
+ * and quad count). Both are recorded so neither number can be quoted out of context again. */
+const FIXTURE = { light: 0.95, moisture: 0.95, wind: 0.2 };
+
+check('historical fixture, budget 64, emits 56 and never more than 64', () => {
+  const spec = treeSpec(4211, { ...FIXTURE, budget: 64 });
+  const geo = treeGeometry(spec);
+  assert.equal(spec.budget, 64);
+  assert.ok(geo.triangles <= 64, `emitted ${geo.triangles}`);
+  assert.equal(geo.triangles, 56);
+  assert.equal(geo.triangles, spec.stats.emittedTriangles);
+  assert.equal(spec.stats.budgetMet, true);
+});
+
+check('historical fixture, budget 64 with trunkSides 12, emits 64 and never more than 64', () => {
+  const spec = treeSpec(4211, { ...FIXTURE, budget: 64, trunkSides: 12 });
+  const geo = treeGeometry(spec);
+  assert.ok(geo.triangles <= 64, `emitted ${geo.triangles}`);
+  assert.equal(geo.triangles, 64);
+  assert.ok(spec.stats.prunedGenerations >= 1, 'the skeleton had to be pruned to fit');
+});
+
+/* The 44 quoted in the implementation commit came from this fixture: an explicit broadleaf with no habitat props, so it
+ * takes the default light/moisture/wind and a different leaf style from the audit fixture above. Same budget, a
+ * different organism, both under the cap. */
+check('explicit broadleaf with default habitat, budget 64, emits 44 (the commit-message fixture)', () => {
+  const spec = treeSpec(4211, { species: 'broadleaf', budget: 64 });
+  const geo = treeGeometry(spec);
+  assert.ok(geo.triangles <= 64, `emitted ${geo.triangles}`);
+  assert.equal(geo.triangles, 44);
+});
+
+check('budget below the floor is raised to 16 and reported, not silently honoured', () => {
+  const spec = treeSpec(4211, { ...FIXTURE, budget: 8 });
+  const geo = treeGeometry(spec);
+  assert.equal(spec.budget, 16);
+  assert.deepEqual(spec.stats.budgetFallback, { requested: 8, applied: 16 });
+  assert.equal(geo.triangles, 16);
+});
+
+const BUDGETS = [16, 24, 32, 48, 64, 80, 100, 150, 220, 400, 700, 1800];
+
+check('sweep: 312 configurations across every woody species, LOD and boundary budget never exceed their budget', () => {
+  let cases = 0, over = [];
+  assert.equal(WOODY.length, 8);
+  for (const species of WOODY) {
+    for (const lod of [0, 1, 2]) {
+      for (const budget of [...BUDGETS, LOD_BUDGETS[lod]]) {
+        const spec = treeSpec(4211, { species, lod, budget });
+        const geo = treeGeometry(spec);
+        cases += 1;
+        if (geo.triangles > spec.budget) over.push(`${species} lod ${lod} budget ${budget}: ${geo.triangles}`);
+        if (geo.triangles !== spec.stats.emittedTriangles) over.push(`${species} lod ${lod}: stats disagree`);
+      }
+    }
+  }
+  assert.equal(cases, 312, `attempted ${cases}, refused ${8 * 3 * 13 - cases}`);
+  assert.deepEqual(over, []);
+});
+
+check('sweep: the detail ladder survives enforcement (lod 0 > lod 1 > lod 2)', () => {
+  const tris = [0, 1, 2].map(lod => treeGeometry(treeSpec(4211, { species: 'broadleaf', lod })).triangles);
+  assert.ok(tris[0] > tris[1] && tris[1] > tris[2], `ladder collapsed: ${tris.join(' > ')}`);
+});
+
+check('foliage is reserved before leaves are chosen, and the reserve is reported', () => {
+  for (const budget of [64, 220, 700]) {
+    const spec = treeSpec(4211, { ...FIXTURE, budget });
+    assert.ok(spec.stats.leafReserve >= 0 && spec.stats.leafReserve <= Math.floor(budget * 0.25),
+      `reserve ${spec.stats.leafReserve} outside 0..25% of ${budget}`);
+  }
+});
+
+console.log(`\n${passed} passed, ${failed} failed`);
+if (failed > 0) process.exitCode = 1;

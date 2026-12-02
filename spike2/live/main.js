@@ -55,6 +55,14 @@ const PACE = (function () {
  */
 const FLORA_ON = /[?&]flora=1/.test(location.search);
 let FLORA_MODULE = null, floraLoadError = '';
+/* WP-03b: the fungal module is a separate, reversible path. `?fungi=1` opts in; without it nothing below runs and the
+ * crown loop keeps drawing the R3 fungal silhouette exactly as before. */
+const FUNGI_ON = /[?&]fungi=1/.test(location.search);
+const FUNGI_TILE_TRIS = (function () { const m = /[?&]fungiTris=(\d+)/.exec(location.search); return m ? Math.max(0, parseInt(m[1], 10)) : 6000; })();
+const FUNGI_TILE_CAP = (function () { const m = /[?&]fungiOrgs=(\d+)/.exec(location.search); return m ? Math.max(0, parseInt(m[1], 10)) : 220; })();
+const FUNGI_GEO_CAP = 64;        // kind|lod variants, bounded: one body per recorded kind and detail level
+const FUNGI_GEO = new Map();
+let FUNGI_MODULE = null, fungiLoadError = '', fungiDisposed = false;
 /* Organism ceiling per tile, the flora counterpart of VEG_CAP_PER_TILE. `?floraOrgs=N` drives it for negative controls
  * so organism and triangle suppression can be observed binding separately. */
 const FLORA_TILE_CAP = (function () {
@@ -94,6 +102,19 @@ if (FLORA_ON) {
       }
     })
     .catch(err => { floraLoadError = String((err && err.message) || err); });
+}
+
+if (FUNGI_ON) {
+  import('../procedural/fungi.js?v=aod2wp03b')
+    .then(m => {
+      if (disposed) return;
+      FUNGI_MODULE = m;
+      if (tiles.size) {
+        for (const [key, rec] of tiles) { disposeTile(rec); tiles.delete(key); }
+        updateResidency(true);
+      }
+    })
+    .catch(err => { fungiLoadError = String((err && err.message) || err); });
 }
 
 /* The record the flora assignment is derived from. It mirrors `kindOf` deliberately: the same recorded facts must not
@@ -182,7 +203,15 @@ function disposeFlora(reason) {
   FLORA_MAT_LEAF.dispose();
   FLORA_MAT_CANOPY.dispose();
   FLORA_BLOB.dispose();
-  return { alreadyDisposed: false, geometries: geometries, materials: 3 + 1, reason: reason || 'explicit' };
+  /* WP-03b geometry is owned here too: cached bodies outlive individual tiles, so the tile eviction path must never
+   * dispose them and this shutdown path must release every one exactly once. */
+  let fungal = 0;
+  if (!fungiDisposed) {
+    fungiDisposed = true;
+    for (const [, e] of FUNGI_GEO) if (e.geo) { e.geo.dispose(); fungal += 1; }
+    FUNGI_GEO.clear();
+  }
+  return { alreadyDisposed: false, geometries: geometries, fungalGeometries: fungal, materials: 3 + 1, reason: reason || 'explicit' };
 }
 
 /* Every resident organism, plants *and* fungi. Replacing this list with the flora records dropped the fungal identities
@@ -718,6 +747,118 @@ function crownGeometry(kind) {
     { geometry: new THREE.CylinderGeometry(1.32, 1.2, 0.12, 12), y: 1.54, color: [0.86, 0.78, 0.62] }
   ]);
 }
+/* -------------------------------------------------------------------------------------------- WP-03b fungal bodies */
+/* Cache entry per (recorded kind, LOD). The body is built from a descriptor produced by `fromRecord`, so every trait
+ * carries its own provenance and the module's own allowance check runs before anything is uploaded. */
+function fungalVariant(entry) {
+  const key = entry.kind + '|' + entry.lod + '|' + entry.variant;
+  const hit = FUNGI_GEO.get(key);
+  if (hit) return hit;
+  if (FUNGI_GEO.size >= FUNGI_GEO_CAP) return null;
+  const mod = FUNGI_MODULE;
+  let descriptor, built, allowance;
+  try {
+    descriptor = mod.fromRecord({ seed: entry.lineage + ':' + entry.variant, kind: entry.kind,
+      humidity: entry.habitat.humidity, substrate: entry.habitat.substrate, light: entry.habitat.light });
+    built = mod.buildAt(descriptor, entry.lod);
+    allowance = mod.budgetFor(descriptor, entry.lod).triangles;
+  } catch (err) {
+    return null;                                   // a refused body is a suppression, never a broken tile
+  }
+  if (built.triangles > allowance) return null;    // the module already refuses this; checked again at the seam
+  const geo = uploadFloraGeometry(built);
+  const rec = { key: key, geo: geo, triangles: built.triangles, allowance: allowance, descriptor: descriptor,
+    standIn: built.standIn, kind: entry.kind, lod: entry.lod };
+  FUNGI_GEO.set(key, rec);
+  return rec;
+}
+
+/* Grow one tile's fungal organisms through the WP-04 module. Accounting mirrors the flora path: written instances,
+ * matrices set, emitted triangles, and a named cause for every suppression. Placement uses the same terrain sampler
+ * the crown loop uses, and the module decides whether the footing is valid. */
+function addFungalInstances(group, kept, ctx) {
+  if (!(FUNGI_ON && FUNGI_MODULE) || fungiDisposed) return null;
+  const mod = FUNGI_MODULE;
+  const lod = ctx.it.band === 'near' ? 0 : 1;
+  const fungal = kept.filter(p => p.kind === KIND_OF.fungus);
+  let written = 0, triangles = 0, suppressed = 0, byOrganisms = 0, byTriangles = 0, byGrounding = 0;
+  const kinds = {}, provenance = { record: 0, 'record+derived': 0, derived: 0 }, records = [];
+  if (!fungal.length) return { written: 0, matrices: 0, triangles: 0, lod: lod, suppressed: 0, byOrganisms: 0,
+    byTriangles: 0, byGrounding: 0, kinds: kinds, provenance: provenance, records: records,
+    triangleCap: FUNGI_TILE_TRIS, triangleBudgetRemaining: FUNGI_TILE_TRIS };
+  let budget = FUNGI_TILE_CAP, triBudget = FUNGI_TILE_TRIS;
+  const buckets = new Map();
+  for (const p of fungal) {
+    const sp = p.record || {};
+    const g = sp.g || {};
+    const habitat = {
+      humidity: typeof g.moisture === 'number' ? g.moisture : 0.6,
+      substrate: typeof g.substrate === 'number' ? g.substrate : 0.55,
+      light: typeof g.light === 'number' ? g.light : 0.55,
+    };
+    let descriptor;
+    try {
+      descriptor = mod.fromRecord({ seed: String(p.lineage) + ':' + ctx.it.key, kind: sp.morphology || sp.kind,
+        humidity: habitat.humidity, substrate: habitat.substrate, light: habitat.light,
+        growth: Math.min(1, 0.6 + 0.4 * (p.scale || 1)) });
+    } catch (err) { suppressed += 1; byTriangles += 1; continue; }
+    const variant = fungalVariant({ kind: descriptor.kind, lod: lod, variant: 0, lineage: String(p.lineage), habitat: habitat });
+    if (!variant) { suppressed += 1; byTriangles += 1; continue; }
+    const cost = variant.triangles;
+    const affordable = cost > 0 ? Math.floor(triBudget / cost) : budget;
+    const allowed = Math.min(budget, affordable);
+    if (allowed <= 0) {
+      suppressed += 1;
+      if (affordable < budget) byTriangles += 1; else byOrganisms += 1;
+      continue;
+    }
+    const x = ctx.ex.x0 + p.u * ctx.width, z = ctx.ex.z0 + p.v * ctx.depth;
+    const surf = EC ? EC.surfaceAt({ segX: ctx.segX, segY: ctx.segY, heights: ctx.raw, holes: ctx.holes }, p.u, p.v) : null;
+    const fieldY = surf === null ? ctx.sampleGround(x, z) : surf;
+    let footing;
+    try {
+      footing = mod.ground(descriptor, { height: fieldY, slope: Math.abs(typeof g.slope === 'number' ? g.slope : 0),
+        water: false, gradient: g.gradient });
+    } catch (err) { suppressed += 1; byGrounding += 1; continue; }
+    if (!footing.valid) { suppressed += 1; byGrounding += 1; continue; }
+    budget -= 1; triBudget -= cost; written += 1; triangles += cost;
+    kinds[descriptor.kind] = (kinds[descriptor.kind] || 0) + 1;
+    provenance[descriptor.provenance] = (provenance[descriptor.provenance] || 0) + 1;
+    const bkey = descriptor.kind + '|' + lod;
+    let b = buckets.get(bkey);
+    if (!b) { b = { variant: variant, entries: [] }; buckets.set(bkey, b); }
+    b.entries.push({ x: x, y: footing.base, z: z,
+      scale: descriptor.scale * (p.scale || 1) * (ctx.it.band === 'near' ? 1 : 1.9) });
+    records.push({ lineage: p.lineage, kind: descriptor.kind, kingdom: 'fungi', u: p.u, v: p.v,
+      provenance: descriptor.provenance, ownerKey: descriptor.ownerKey,
+      id: String(p.lineage) + '@' + ctx.it.key + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6) });
+  }
+  for (const [, b] of buckets) {
+    const inst = new THREE.InstancedMesh(b.variant.geo, KIND_MATERIAL, b.entries.length);
+    inst.userData.kind = 'fungus:' + b.variant.kind;
+    inst.userData.owned = false;                    // geometry belongs to FUNGI_GEO, not to this tile
+    inst.frustumCulled = true;
+    trackDisposal(inst, 'instanced');
+    instancedBuilt += 1;
+    let w = 0;
+    for (const q of b.entries) {
+      ctx.dummy.position.set(q.x, q.y, q.z);
+      ctx.dummy.rotation.set(0, h2(ctx.it.i, ctx.it.j + ctx.it.sj, w * 7 + 41) * Math.PI * 2, 0);
+      ctx.dummy.scale.set(q.scale, q.scale, q.scale);
+      ctx.dummy.updateMatrix();
+      inst.setMatrixAt(w, ctx.dummy.matrix);
+      w += 1;
+    }
+    inst.instanceMatrix.needsUpdate = true;
+    inst.computeBoundingSphere();
+    group.add(inst);
+  }
+  return { written: written, matrices: written, triangles: triangles, lod: lod, suppressed: suppressed,
+    byOrganisms: byOrganisms, byTriangles: byTriangles, byGrounding: byGrounding, kinds: kinds,
+    provenance: provenance, records: records, triangleCap: FUNGI_TILE_TRIS, triangleBudgetRemaining: triBudget,
+    geometries: FUNGI_GEO.size, generated: true };
+}
+
 const KIND_GEOMETRY = {};
 const KIND_MATERIAL = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, flatShading: true });
 /* Flora's own materials and its crown volume are tracked here, once their dependencies exist. */
@@ -933,10 +1074,16 @@ function buildTile(it) {
   const dummy = new THREE.Object3D();
   const floraStats = addFloraInstances(group, kept, { ex: ex, width: width, depth: depth, it: it, dummy: dummy,
     sampleGround: gAt, segX: segX, segY: segY, raw: raw, holes: holes });
+  /* WP-03b: fungi leave the crown path only when their own module is active and has produced geometry. If the flag is
+   * off, the module failed to load, or every body was suppressed, `fungiStats` is null and the crown loop below draws
+   * them exactly as it always has. */
+  const fungiStats = addFungalInstances(group, kept, { ex: ex, width: width, depth: depth, it: it, dummy: dummy,
+    sampleGround: gAt, segX: segX, segY: segY, raw: raw, holes: holes });
   /* The crown loop always runs. With flora active it is skipped for every kingdom except fungi, so the fungal records
    * keep their own silhouette instead of vanishing behind the flora path (WP02B-01). */
   for (let kind = 0; kind < KINDS.length; kind++) {
     if (floraStats && kind !== KIND_OF.fungus) continue;
+    if (fungiStats && kind === KIND_OF.fungus) continue;   // WP-03b: drawn from the fungal module instead
     const n = perKind[kind];
     if (!n) continue;
     const inst = new THREE.InstancedMesh(KIND_GEOMETRY[KINDS[kind]], KIND_MATERIAL, n);
@@ -974,7 +1121,9 @@ function buildTile(it) {
   scene.add(group);
   group.position.set(ap.x, 0, ap.z);
   const rec = { key: tileKey(it), group: group, tris: idx.length / 3, veg: veg, width: width, depth: depth, anchor: anchor, perKind: perKind,
-    eco: { recorded: eco.total, estimated: estimatedStems, presented: floraStats ? floraStats.presented : veg,
+    eco: { recorded: eco.total, estimated: estimatedStems,
+      presented: fungiStats ? (floraStats ? floraStats.written : veg - perKind[KIND_OF.fungus]) + fungiStats.written
+        : (floraStats ? floraStats.presented : veg),
       woody: eco.woody, low: eco.low,
       fungal: eco.fungal, allocated: plan.allocated, habitatRejected: plan.habitatRejected,
       budgetSuppressed: plan.budgetSuppressed },
@@ -983,7 +1132,7 @@ function buildTile(it) {
     edge: edge, holes: holes, sig: holeSignature(it),
     edgesig: (EC && lastResolve && lastResolve.drawn) ? EC.boundarySignature(it, lastResolve.drawn, { W: W, H: H, R: R, latScale: LAT_SCALE }) : '',
     raw: raw, rawField: rawField, vegShifted: vegShifted, vegShiftMax: +vegShiftMax.toFixed(4), flora: floraStats,
-    quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
+    quads: idx.length / 6, segment: [segX, segY], fungi: fungiStats, builtMs: performance.now() - started };
   buildCount++;
   buildDurations.push(rec.builtMs);
   while (buildDurations.length > 400) buildDurations.shift();
@@ -1337,6 +1486,9 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
   flora: () => ({ enabled: FLORA_ON, loaded: !!FLORA_MODULE, error: floraLoadError, disposed: floraDisposed,
     geometries: FLORA_GEO.size, cap: FLORA_GEO_CAP, tileOrganismCap: FLORA_TILE_CAP, tileTriangleCap: FLORA_TILE_TRIS,
     variants: [...FLORA_GEO.values()].map(e => ({ key: e.key, triangles: e.triangles, crown: !!e.crown })) }),
+  fungi: () => ({ enabled: FUNGI_ON, loaded: !!FUNGI_MODULE, error: fungiLoadError, disposed: fungiDisposed,
+    geometries: FUNGI_GEO.size, cap: FUNGI_GEO_CAP, tileOrganismCap: FUNGI_TILE_CAP, tileTriangleCap: FUNGI_TILE_TRIS,
+    variants: [...FUNGI_GEO.values()].map(e => ({ key: e.key, triangles: e.triangles, allowance: e.allowance })) }),
   /* Rendered extent vs an independently computed geographic reference: cell width from longitude delta at the tile's
    * own latitude, not from the planner's numbers. */
   /* Actual transformed mesh vertices: convert a vertex back to geography, then forward through an independent
