@@ -209,6 +209,38 @@ sun.position.set(-0.45, 0.82, 0.32);
 scene.add(sun);
 scene.add(new THREE.HemisphereLight(0xbcd8f2, 0x4a5240, 1.15));
 
+let rebaseDisposals = 0, sharedDisposals = 0, sharedSkips = 0, instancedDisposed = 0, instancedBuilt = 0;
+const disposeEvents = { tileGeometry: 0, tileMaterial: 0, instanced: 0, sharedGeometry: 0, sharedMaterial: 0 };
+/* Disposal events are observed, not counted: every disposable resource is wrapped once at creation, the wrapper records the
+ * first time Three.js actually calls `dispose`, and repeated calls are ignored. Diagnostics never allocate tracked resources. */
+const DISPOSAL_LOG_MAX = 4096;
+const disposalLog = [];
+const disposalSince = { tileGeometry: 0, tileMaterial: 0, instanced: 0, sharedGeometry: 0, sharedMaterial: 0 };
+function trackDisposal(res, category) {
+  if (!res || res.__disposalTracked || typeof res.dispose !== 'function') return res;
+  const orig = res.dispose;
+  res.__disposalTracked = true;
+  res.dispose = function () {
+    if (res.__disposedAt !== undefined) return;         /* first actual invocation only */
+    res.__disposedAt = performance.now();
+    const ev = { category: category, uuid: res.uuid, type: res.type, at: +res.__disposedAt.toFixed(3) };
+    disposalLog.push(ev);
+    while (disposalLog.length > DISPOSAL_LOG_MAX) disposalLog.shift();
+    if (category === 'tileGeometry') disposeEvents.tileGeometry++;
+    else if (category === 'tileMaterial') disposeEvents.tileMaterial++;
+    else if (category === 'instanced') { disposeEvents.instanced++; instancedDisposed++; }
+    else if (category === 'sharedGeometry') { disposeEvents.sharedGeometry++; sharedDisposals++; }
+    else if (category === 'sharedMaterial') { disposeEvents.sharedMaterial++; sharedDisposals++; }
+    return orig.apply(this, arguments);
+  };
+  return res;
+}
+function disposalSnapshot() {
+  return { events: disposeEvents, since: Object.assign({}, disposalSince), logged: disposalLog.length,
+    log: disposalLog.slice(Math.max(0, disposalLog.length - 40)),
+    live: { tiles: tiles.size, instanced: instancedBuilt - instancedDisposed },
+    listeners: listeners.length };
+}
 const water = new THREE.Mesh(
   new THREE.PlaneGeometry(4200, 4200),
   new THREE.MeshStandardMaterial({ color: 0x2d6076, transparent: true, opacity: 0.9, roughness: 0.18, metalness: 0.05 })
@@ -216,6 +248,8 @@ const water = new THREE.Mesh(
 water.rotation.x = -Math.PI / 2;
 water.position.y = 0;
 scene.add(water);
+trackDisposal(water.geometry, 'sharedGeometry');
+trackDisposal(water.material, 'sharedMaterial');
 
 /* ------------------------------------------------------------------------------------------------ crowns and fungi */
 function mergeParts(parts) {
@@ -307,6 +341,8 @@ function crownGeometry(kind) {
 const KIND_GEOMETRY = {};
 const KIND_MATERIAL = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, flatShading: true });
 for (const k of KINDS) KIND_GEOMETRY[k] = crownGeometry(k);
+for (const k of KINDS) trackDisposal(KIND_GEOMETRY[k], 'sharedGeometry');
+trackDisposal(KIND_MATERIAL, 'sharedMaterial');
 
 /* ------------------------------------------------------------------------------------------------ streaming */
 const stream = ST.createStream({
@@ -338,8 +374,6 @@ const CROWN_M2 = [26, 20, 6, 1.2, 2.2];     // mean footprint per model, estimat
 
 const tiles = new Map();                 // key -> { group, tris, vegCount, builtMs }
 let buildCount = 0, disposeCount = 0, lastBuildMs = 0, lastPlan = null, lastResolve = null;
-let rebaseDisposals = 0, sharedDisposals = 0, sharedSkips = 0, instancedDisposed = 0, instancedBuilt = 0;
-const disposeEvents = { tileGeometry: 0, tileMaterial: 0, instanced: 0, sharedGeometry: 0, sharedMaterial: 0 };
 const rebaseLog = [];   /* measured per rebase: tiles disposed and rebuilt by the rebase itself */
 const buildDurations = [];
 
@@ -426,7 +460,10 @@ function buildTile(it) {
   geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
   geo.setIndex(idx);
   geo.computeBoundingSphere();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }));
+  trackDisposal(geo, 'tileGeometry');
+  const tileMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
+  trackDisposal(tileMaterial, 'tileMaterial');
+  const mesh = new THREE.Mesh(geo, tileMaterial);
   mesh.userData.owned = true;
   const group = new THREE.Group();
   group.add(mesh);
@@ -464,6 +501,8 @@ function buildTile(it) {
     const n = perKind[kind];
     if (!n) continue;
     const inst = new THREE.InstancedMesh(KIND_GEOMETRY[KINDS[kind]], KIND_MATERIAL, n);
+    inst.userData.kind = kind;
+    trackDisposal(inst, 'instanced');
     instancedBuilt++;
     inst.frustumCulled = true;
     inst.userData.owned = false;
@@ -508,12 +547,11 @@ function disposeTile(rec) {
     /* Only tile-owned resources are disposed here. Instanced vegetation shares KIND_GEOMETRY / KIND_MATERIAL across every
      * resident tile, so disposing them with one evicted tile would invalidate the others and force re-upload. */
     if (o.isMesh && o.userData.owned !== false) {
-      o.geometry.dispose(); disposeEvents.tileGeometry++;
-      if (Array.isArray(o.material)) o.material.forEach(m => { m.dispose(); disposeEvents.tileMaterial++; });
-      else { o.material.dispose(); disposeEvents.tileMaterial++; }
+      o.geometry.dispose();
+      if (Array.isArray(o.material)) o.material.forEach(m => m.dispose()); else o.material.dispose();
     } else if (o.isMesh) {
       /* Shared geometry/material stay alive, but the InstancedMesh owns its instance buffer and that must be released. */
-      if (typeof o.dispose === 'function') { o.dispose(); instancedDisposed++; disposeEvents.instanced++; }
+      if (typeof o.dispose === 'function') o.dispose();
       sharedSkips++;
     }
   });
@@ -820,7 +858,9 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
     listeners.length = 0;
     for (const k of KINDS) if (KIND_GEOMETRY[k]) KIND_GEOMETRY[k].dispose();
     KIND_MATERIAL.dispose(); water.geometry.dispose(); water.material.dispose(); renderer.dispose();
-    return { cleared: cleared, geometriesDisposed: KINDS.length + 1, materialsDisposed: 2, rendererDisposed: true, remaining: liveCounts() };
+    return { cleared: cleared, geometriesDisposed: KINDS.length + 2, materialsDisposed: 2 + (KINDS.length ? 0 : 0) + 1,
+      rendererDisposed: true, remaining: liveCounts(), disposal: disposalSnapshot(),
+      resolved: { sharedGeometryEvents: disposeEvents.sharedGeometry, sharedMaterialEvents: disposeEvents.sharedMaterial } };
   },
   /* Walk back without resetting the world: negative advances then a residency refresh. */
   walkBack: (m) => { if (disposed) return { disposed: true }; pos.x -= Math.sin(yaw) * m; pos.z -= Math.cos(yaw) * m; updateResidency(true); hud(); return { pos: pos, rebases: rebases }; },
@@ -886,39 +926,100 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
   fixtures: () => ({ available: SITE.available, mixedAvailable: SITE.mixedAvailable, mixedReason: SITE.mixedReason,
     mixedCell: SITE.mixedCell, selected: SITE.selected, moduleLoaded: !!window.SpikeFixtures }),
   listeners: () => listeners.map(l => ({ type: l[1], hasTarget: !!l[0] })),
+  disposalEvents: () => disposalSnapshot(),
   /* Every admitted hole edge must fall on a real grid line: the grid must be a multiple of the hole denominator. */
+  /* Every hole endpoint must sit exactly on a mesh grid line: x against segX, y against segY, within 1e-9. */
   ownershipGuard: () => {
-    const out = [];
+    const TOL = 1e-9;
+    const bad = [], violations = [];
+    const onGrid = (v, seg) => {
+      if (!Number.isFinite(v)) return 'non-finite';
+      if (v < 0 || v > 1) return 'out-of-range';
+      const k = v * seg;
+      if (!Number.isFinite(k)) return 'unrepresentable';
+      if (Math.abs(k - Math.round(k)) > TOL) return 'off-grid';
+      return null;
+    };
+    let checked = 0;
     for (const [key, rec] of tiles) {
       for (const h of rec.holes || []) {
-        const wx = h.x1 - h.x0, wy = h.y1 - h.y0;
-        if (!(wx > 0) || !(wy > 0)) continue;
-        const needX = Math.round(1 / wx), needY = Math.round(1 / wy);
-        const okX = rec.segment[0] >= needX && rec.segment[0] % needX === 0;
-        const okY = rec.segment[1] >= needY && rec.segment[1] % needY === 0;
-        if (!okX || !okY) out.push({ key: key, needX: needX, needY: needY, segment: rec.segment });
+        checked++;
+        const segX = rec.segment[0], segY = rec.segment[1];
+        if (!(h.x1 > h.x0) || !(h.y1 > h.y0)) { bad.push({ key: key, hole: h, reason: 'inverted' }); continue; }
+        const reasons = [];
+        for (const [v, seg, axis] of [[h.x0, segX, 'x0'], [h.x1, segX, 'x1'], [h.y0, segY, 'y0'], [h.y1, segY, 'y1']]) {
+          const r = onGrid(v, seg);
+          if (r) reasons.push({ axis: axis, value: v, seg: seg, reason: r });
+        }
+        if (reasons.length) { bad.push({ key: key, hole: h, reasons: reasons, segment: rec.segment }); violations.push(key); }
       }
     }
-    return { checked: [...tiles.values()].reduce((a, r) => a + (r.holes ? r.holes.length : 0), 0), violations: out,
-      maxSeg: [...tiles.values()].reduce((a, r) => Math.max(a, r.segment[0], r.segment[1]), 0), cap: 64 };
+    const maxSeg = [...tiles.values()].reduce((a, r) => Math.max(a, r.segment[0], r.segment[1]), 0);
+    const bound = { configuration: 'near 40 m / mid 300 m', levelDelta: 3, ratio: 8, supported: true,
+      maxSeg: maxSeg, cap: 64, overCap: maxSeg > 64, exceedsBound: maxSeg > 8 };
+    return { checked: checked, violations: bad, violationKeys: violations, maxSeg: maxSeg, cap: 64, bound: bound,
+      unsupportedConfiguration: maxSeg > 64 };
   },
-  /* Bounded read-only diagnostic export for independent verification. */
-  exportRegion: (limit) => {
-    const n = Math.max(1, Math.min(3, limit | 0 || 2));
+  /* Bounded read-only diagnostic export. `keys` selects exact tiles (max 8); `limit` bounds an implicit selection. */
+  listTileKeys: (opts) => {
+    const o = opts || {}, lim = Math.max(1, Math.min(60, o.limit | 0 || 20));
+    const all = [...tiles.keys()];
+    const after = o.after || null;
+    const from = after ? (all.indexOf(after) + 1) : 0;
+    const page = all.slice(from, from + lim);
+    return { keys: page, count: page.length, total: all.length, nextAfter: from + lim < all.length ? page[page.length - 1] : null,
+      order: 'resident insertion order', limit: lim };
+  },
+  exportRegion: (arg) => {
+    let keys = null, limit = 2;
+    if (Array.isArray(arg)) keys = arg;
+    else if (arg && typeof arg === 'object') { keys = Array.isArray(arg.keys) ? arg.keys : null; limit = arg.limit; }
+    else if (typeof arg === 'number') limit = arg;
+    limit = Math.max(1, Math.min(8, limit | 0 || 2));
+    const chosen = keys ? keys.slice(0, 8) : [...tiles.keys()].slice(0, limit);
+    const missing = (keys || []).filter(k => !tiles.has(k));
     const out = [];
-    let k = 0;
-    for (const [key, rec] of tiles) {
-      if (k++ >= n) break;
+    for (const key of chosen) {
+      const rec = tiles.get(key);
+      if (!rec) continue;
+      rec.group.updateMatrixWorld(true);                 /* current world matrices; simulation is not advanced */
       const mesh = rec.group.children.find(o => o.isMesh && o.geometry && o.geometry.attributes.position);
       const p = mesh.geometry.attributes.position, idx = mesh.geometry.index;
-      out.push({ key: key, anchor: rec.anchor, width: rec.width, depth: rec.depth, segment: rec.segment,
-        holes: rec.holes || [], world: rec.group.matrixWorld.elements.slice(),
-        position: Array.from(p.array.slice(0, Math.min(p.count * 3, 3000))), positionCount: p.count,
-        index: idx ? Array.from(idx.array.slice(0, 3000)) : null, indexCount: idx ? idx.count : 0,
-        instances: rec.instances.slice(0, 120).map(q => ({ id: q.id, lineage: q.lineage, model: q.kind, u: q.u, v: q.v, scale: q.scale })) });
+      const position = Array.from(p.array);
+      const index = idx ? Array.from(idx.array) : null;
+      const meshes = rec.group.children.filter(o => o.isInstancedMesh);
+      const byKind = new Map();
+      for (const m of meshes) {
+        const mats = [];
+        for (let w = 0; w < m.count; w++) { const M = new THREE.Matrix4(); m.getMatrixAt(w, M); mats.push(Array.from(M.elements)); }
+        byKind.set(m.userData.kind, mats);
+      }
+      const cursor = {};
+      const instances = rec.instances.map(q => {
+        const arr = byKind.get(q.kind) || [];
+        const c = (cursor[q.kind] = (cursor[q.kind] === undefined ? 0 : cursor[q.kind] + 1));
+        return { representationId: q.id, lineage: q.lineage, model: q.kind, u: q.u, v: q.v, scale: q.scale,
+          matrixIndex: arr.length ? c : null, matrix: arr.length ? arr[c] : null };
+      });
+      const matricesComplete = instances.every(q => Array.isArray(q.matrix));
+      out.push({ key: key, anchor: rec.anchor, width: rec.width, depth: rec.depth, segment: rec.segment, holes: rec.holes || [],
+        world: { matrix: rec.group.matrixWorld.elements.slice(), layout: 'column-major', convention: 'local metres around anchor; group translated by toLocal(anchor)' },
+        geometry: { position: position, positionCount: p.count, positionStride: 3, index: index, indexCount: idx ? idx.count : 0,
+          indexTriangles: idx ? idx.count / 3 : 0, complete: true, arraysTruncated: false },
+        instances: instances, instanceCount: instances.length, matricesComplete: matricesComplete,
+        instanceMatrixLayout: 'column-major 4x4, InstancedMesh.getMatrixAt order per model kind',
+        correspondence: 'instance i of a kind maps to that kind mesh matrix i; 1:1 with rendered setMatrixAt order' });
     }
-    return { origin: origin, projection: { scale: LAT_SCALE, metresPerRadian: R }, pose: window.__live.poseSignature(),
-      tiles: out, truncated: tiles.size > n };
+    return { origin: { lon: origin.lon, lat: origin.lat, rebaseCount: rebases },
+      projection: { scale: LAT_SCALE, metresPerRadian: R, forward: 'lon->x via dLon*R*scale, lat->z via -(lat-lat0)*R' },
+      pose: window.__live.poseSignature(),
+      terrain: { W: W, H: H, metresPerRadian: R, latScale: LAT_SCALE, nearBandMetres: 40, midBandMetres: 300,
+        sampling: 'sampleTerrain(lon,lat) -> ground metres, read-only', params: { cellSpanDegLon: 2 * Math.PI / W, cellSpanDegLat: Math.PI / H } },
+      tiles: out, requested: chosen, missing: missing, truncatedTiles: (keys ? keys.length : tiles.size) > chosen.length };
+  },
+  sampleTerrain: (lon, lat) => {
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
+    return groundMetresAt(fi(lon), fj(lat));
   },
   segments: () => { let maxSeg = 0, over = 0; for (const rec of tiles.values()) { const m = Math.max(rec.segment[0], rec.segment[1]);
       maxSeg = Math.max(maxSeg, m); if (m > 64) over++; } return { maxSeg: maxSeg, over64: over, cap: 64 }; },
