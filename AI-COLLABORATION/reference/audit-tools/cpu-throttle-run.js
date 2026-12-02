@@ -7,6 +7,10 @@ module.exports = async (page, log) => {
   const target = targets[process.env.AUDIT_TARGET];
   if (!target || !Object.hasOwn(targets, process.env.AUDIT_TARGET)) throw Error('Invalid AUDIT_TARGET');
   if (process.env.AUDIT_CPU === undefined) throw Error('AUDIT_CPU is required for a throttled audit');
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    const provenance = require('./lib/provenance').verifyHostedProvenance();
+    console.log('Audit provenance:', JSON.stringify(provenance));
+  }
   let release;
   try { release = await applyCpuThrottle(page, process.env.AUDIT_CPU); }
   catch (error) {

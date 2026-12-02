@@ -180,6 +180,7 @@ jobs:
           node AI-COLLABORATION/reference/audit-tools/self-test.js | tee "$GITHUB_WORKSPACE/selftest.txt"
           node AI-COLLABORATION/reference/audit-tools/descent-attribution-selftest.js | tee -a "$GITHUB_WORKSPACE/selftest.txt"
           node AI-COLLABORATION/reference/audit-tools/cpu-throttle-selftest.js | tee -a "$GITHUB_WORKSPACE/selftest.txt"
+          node AI-COLLABORATION/reference/audit-tools/provenance-selftest.js | tee -a "$GITHUB_WORKSPACE/selftest.txt"
           echo "self-test: see selftest.txt; a failure here stops the job before a browser starts"
 
       # A1: the CPU the dispatch asked for, and the same value the experiment below runs at.
@@ -187,6 +188,7 @@ jobs:
         working-directory: frozen
         env:
           AUDIT_CPU: ${{ steps.config.outputs.cpu }}
+          AUDIT_DESCENTS: ${{ steps.config.outputs.descents }}
           AUDIT_TARGET: preflight
         run: |
           set -euo pipefail

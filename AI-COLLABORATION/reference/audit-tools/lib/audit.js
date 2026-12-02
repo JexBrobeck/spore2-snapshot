@@ -487,6 +487,10 @@ function splitFrames(frames, fromMs, toMs) {
  */
 function finish(ctx) {
   const { tool, rec, measurements, env, limits, startedAt } = ctx;
+  const provenance = require('./provenance').current();
+  const historical = repoState();
+  const repo = provenance ? { ...historical, toolingHistoryHead: historical.toolingHead,
+    toolingHead: provenance.toolingCheckoutSha } : historical;
   const validity = ctx.validity || validityOf(rec);
   const acc = ctx.acceptance || acceptance([], { reason: 'this tool records no M1 criterion' });
   const classification = classify(rec.errors, validity, acc);
@@ -497,7 +501,8 @@ function finish(ctx) {
     startedAt,
     endedAt: new Date().toISOString(),
     durationMs: Date.now() - new Date(startedAt).getTime(),
-    repo: repoState(),
+    repo,
+    provenance,
     environment: env || environment(),
     preconditions: rec.preconditions,
     validity,

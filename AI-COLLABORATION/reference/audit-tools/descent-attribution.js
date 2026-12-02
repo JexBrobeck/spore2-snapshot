@@ -648,7 +648,7 @@ function probeCalibrate(payload) {
   for (let i = 0; i < 3000; i++) bare();
   let t0 = now(); for (let i = 0; i < n; i++) bare(); const bareMs = now() - t0;
   t0 = now(); for (let i = 0; i < n; i++) scratch.f(); const wrappedMs = now() - t0;
-  const perCallMicros = Math.round((wrappedMs - bareMs) / n * 1e6 * 1000) / 1000;
+  const perCallMicros = +(((wrappedMs - bareMs) / n) * 1000).toFixed(3);
   return {
     ok: true, n, bareMs: Math.round(bareMs * 1000) / 1000, wrappedMs: Math.round(wrappedMs * 1000) / 1000,
     perCallMicros,
@@ -764,7 +764,8 @@ module.exports = async (page, log) => {
     fixture: FIXTURE,
     cpu: { session: cpuThrottleStatus(page), fresh: null },
     plan: {
-      windowMs: WINDOW_MS, delayMs: DELAY_MS, descents: DESCENTS, freshPage: FRESH_PAGE,
+      windowMs: WINDOW_MS, delayMs: DELAY_MS, settleMs: SETTLE_MS, minimumCallbackRecords: MIN_FRAMES,
+      descents: DESCENTS, freshPage: FRESH_PAGE,
       profile: WANT_PROFILE, trace: WANT_TRACE, traceCategories: TRACE_CATEGORIES,
       instrumentation: 'rAF entry/exit, call classification by observed calls, reachable core and page entry points, GL program/status/upload/submit counters, __onView latency, playback and patch-step records',
       forbidden: 'no gl.finish(), no readPixels of our own, no forced compilation, no inserted synchronization, no per-call stack capture',
