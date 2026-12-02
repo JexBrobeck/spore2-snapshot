@@ -108,6 +108,10 @@ export function anatomy(seed = 'fauna', plan = 'quadruped', opts = {}) {
   const mass = opts.mass === undefined ? spec.refMass : opts.mass;
   if (!(mass > 0)) throw new Error('mass must be positive');
   const jitter = opts.jitter === undefined ? 0.02 : clamp(opts.jitter, 0, 0.15);
+  /* Optional plan-shape overrides: the live world carries a recorded tail and reach into the body this way. They default
+   * to the plan's own values, so every existing caller and test is unchanged. */
+  const tailSegs = opts.tailSegs === undefined ? spec.tailSegs : clamp(Math.round(opts.tailSegs), 0, 3);
+  const neckMul = opts.neck === undefined ? 1 : clamp(opts.neck, 0.6, 1.8);
 
   const rand = mulberry32(hashSeed(`${seed}|${plan}|${mass}`));
   const jit = () => 1 + (rand() * 2 - 1) * jitter;
@@ -129,16 +133,16 @@ export function anatomy(seed = 'fauna', plan = 'quadruped', opts = {}) {
     0.12 * L * girth * jit(), 0.13 * L * girth * jit());
   const chest = b.add('chest', 'spine', spine.tail, [0, hipH + 0.04 * L, 0.30 * L],
     0.13 * L * girth * jit(), 0.10 * L * girth * jit());
-  const neckTail = [0, hipH + 0.04 * L + spec.neck * L * 0.9, 0.30 * L + spec.neck * L];
+  const neckTail = [0, hipH + 0.04 * L + spec.neck * L * 0.9 * neckMul, 0.30 * L + spec.neck * L * neckMul];
   const neck = b.add('neck', 'chest', chest.tail, neckTail, 0.07 * L * girth * jit(), 0.055 * L * girth * jit());
   const headTail = [0, neckTail[1] + 0.04 * L, neckTail[2] + spec.head * L];
   b.add('head', 'neck', neckTail, headTail, 0.06 * L * girth * jit(), 0.035 * L * girth * jit());
 
   /* tail chain, backwards from the pelvis */
-  if (spec.tailSegs > 0) {
+  if (tailSegs > 0) {
     let parent = 'pelvis';
     let from = pelvisHead.slice();
-    for (let i = 0; i < spec.tailSegs; i++) {
+    for (let i = 0; i < tailSegs; i++) {
       const step = (0.10 + 0.02 * i) * L;
       const to = [0, from[1] - 0.02 * L, from[2] - step];
       const name = `tail${i + 1}`;
@@ -244,6 +248,7 @@ export function anatomy(seed = 'fauna', plan = 'quadruped', opts = {}) {
   const result = {
     seed, plan, mass, units: 'm',
     scale, bodyLength: round(L), hipHeight: round(hipH), legLength: round(legLen),
+    tailSegs: tailSegs, neck: round(neckMul),
     bones: b.bones, limbs, wing, spineSegments,
     allometry: { lengthExponent: 1 / 3, girthExponent: 0.37 },
     inertia,

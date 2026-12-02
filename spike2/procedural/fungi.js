@@ -363,8 +363,9 @@ function buildCoral(spec, t, habitat, rand, detail) {
         p[1] + (u[1] * Math.cos(a) + v[1] * Math.sin(a)) * r,
         p[2] + (u[2] * Math.cos(a) + v[2] * Math.sin(a)) * r,
       ];
-      /* Outward branch surface (FU-01). `basis` switches its reference axis near vertical branches, which flips the
-       * handedness of u × v, so the winding is chosen from the actual handedness rather than assumed. */
+      /* Outward branch surface (FU-01). A cross product does not change handedness because `basis` picked a different
+       * reference axis: u × v is +dir for one choice and -dir for the other, and the expression below measures that
+       * sign. The winding is chosen from the measured sign rather than assumed to be one way. */
       const handed = (u[1] * v[2] - u[2] * v[1]) * dir[0] + (u[2] * v[0] - u[0] * v[2]) * dir[1]
         + (u[0] * v[1] - u[1] * v[0]) * dir[2] > 0;
       if (handed) {
