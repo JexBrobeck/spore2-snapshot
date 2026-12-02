@@ -70,14 +70,20 @@ check('budget below the floor is raised to 16 and reported, not silently honoure
   assert.equal(geo.triangles, 16);
 });
 
-const BUDGETS = [16, 24, 32, 48, 64, 80, 100, 150, 220, 400, 700, 1800];
+/* The boundary budgets already include every LOD default (1800, 700, 220), so appending `LOD_BUDGETS[lod]` again would
+ * execute 24 configurations twice. The sweep runs the distinct set and states the duplicates it removed. */
+const BOUNDARY = [16, 24, 32, 48, 64, 80, 100, 150, 220, 400, 700, 1800];
+const BUDGETS = [...new Set([...BOUNDARY, ...Object.values(LOD_BUDGETS)])];
+const DUPLICATES = 8 * Object.values(LOD_BUDGETS).length;
 
-check('sweep: 312 configurations across every woody species, LOD and boundary budget never exceed their budget', () => {
+check('sweep: 288 unique configurations across every woody species, LOD and boundary budget never exceed their budget', () => {
   let cases = 0, over = [];
   assert.equal(WOODY.length, 8);
+  assert.equal(BUDGETS.length, 12);
+  assert.equal(DUPLICATES, 24);
   for (const species of WOODY) {
     for (const lod of [0, 1, 2]) {
-      for (const budget of [...BUDGETS, LOD_BUDGETS[lod]]) {
+      for (const budget of BUDGETS) {
         const spec = treeSpec(4211, { species, lod, budget });
         const geo = treeGeometry(spec);
         cases += 1;
@@ -86,7 +92,7 @@ check('sweep: 312 configurations across every woody species, LOD and boundary bu
       }
     }
   }
-  assert.equal(cases, 312, `attempted ${cases}, refused ${8 * 3 * 13 - cases}`);
+  assert.equal(cases, 288, `attempted ${cases}, refused ${8 * 3 * 12 - cases}`);
   assert.deepEqual(over, []);
 });
 

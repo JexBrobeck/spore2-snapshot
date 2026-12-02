@@ -216,11 +216,16 @@ function disposeFlora(reason) {
 
 /* Every resident organism, plants *and* fungi. Replacing this list with the flora records dropped the fungal identities
  * entirely, so the scene's resident set disagreed with the organisms actually drawn (correction 1). */
-function floraResidentRecords(kept, it, floraStats) {
+function floraResidentRecords(kept, it, floraStats, fungiStats) {
   const identity = (p) => (p.lineage === undefined ? 'unrecorded' : p.lineage) + '@' + it.i + ':' + it.j + ':' + it.si + ':' + it.sj
     + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6);
-  const fungal = kept.filter(p => p.kind === KIND_OF.fungus)
-    .map(p => ({ lineage: p.lineage, kind: p.kind, kingdom: 'fungi', u: p.u, v: p.v, scale: p.scale, id: identity(p) }));
+  /* When the fungal module is drawing them, the resident fungal identities are exactly the organisms it admitted; an
+   * allocated-but-suppressed fungus is not a resident and must not appear here (WP-03b-fix 1). */
+  const fungal = fungiStats
+    ? fungiStats.records.map(r => ({ lineage: r.lineage, kind: r.kind, kingdom: 'fungi', u: r.u, v: r.v, scale: r.scale,
+        id: r.id, provenance: r.provenance, provisional: r.provisional }))
+    : kept.filter(p => p.kind === KIND_OF.fungus)
+        .map(p => ({ lineage: p.lineage, kind: p.kind, kingdom: 'fungi', u: p.u, v: p.v, scale: p.scale, id: identity(p) }));
   const plants = floraStats
     ? floraStats.records.map(r => ({ lineage: r.lineage, kind: r.kind, kingdom: 'plant', morphology: r.morphology,
         u: r.u, v: r.v, scale: r.scale, id: identity(r) }))
@@ -748,89 +753,115 @@ function crownGeometry(kind) {
   ]);
 }
 /* -------------------------------------------------------------------------------------------- WP-03b fungal bodies */
-/* Cache entry per (recorded kind, LOD). The body is built from a descriptor produced by `fromRecord`, so every trait
- * carries its own provenance and the module's own allowance check runs before anything is uploaded. */
+/* A phenotype class is the documented normalisation of every geometry-defining input: the recorded species identity plus
+ * the recorded habitat quantised into three bins per axis, with the class centre used for construction. Two organisms in
+ * the same class are the same body by construction, so whichever is built first cannot decide an unrelated organism's
+ * appearance, and any change of input lands in a different class rather than a stale cache entry. Growth is not passed:
+ * it is a presentation number, not a recorded trait, so the module's own derived default is used and reported as such. */
+function fungalClass(p) {
+  const sp = p.record || {};
+  const g = sp.g || {};
+  const bin = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(2, Math.max(0, Math.floor(v * 3))) : 1);
+  const h = bin(g.moisture), sb = bin(g.substrate), l = bin(g.light);
+  return {
+    species: String(p.lineage),
+    key: String(p.lineage) + '|' + h + sb + l,
+    bins: [h, sb, l],
+    recorded: { moisture: typeof g.moisture === 'number', substrate: typeof g.substrate === 'number', light: typeof g.light === 'number' },
+    habitat: { humidity: (h + 0.5) / 3, substrate: (sb + 0.5) / 3, light: (l + 0.5) / 3 },
+  };
+}
+
+/* Returns {variant} or {error:'cache'|'construction'}, so the caller can name the cause instead of guessing. */
 function fungalVariant(entry) {
-  const key = entry.kind + '|' + entry.lod + '|' + entry.variant;
+  const key = entry.classKey + '|' + entry.lod;
   const hit = FUNGI_GEO.get(key);
-  if (hit) return hit;
-  if (FUNGI_GEO.size >= FUNGI_GEO_CAP) return null;
+  if (hit) return { variant: hit };
+  if (FUNGI_GEO.size >= FUNGI_GEO_CAP) return { error: 'cache' };
   const mod = FUNGI_MODULE;
   let descriptor, built, allowance;
   try {
-    descriptor = mod.fromRecord({ seed: entry.lineage + ':' + entry.variant, kind: entry.kind,
-      humidity: entry.habitat.humidity, substrate: entry.habitat.substrate, light: entry.habitat.light });
+    /* Only the species identity is passed as seed. No invented growth and no presentation defaults are presented as
+     * recorded biology; the class habitat is applied explicitly and the descriptor is marked as a derived class. */
+    descriptor = Object.assign({}, mod.fromRecord({ seed: entry.species }), {
+      habitat: { humidity: entry.habitat.humidity, substrate: entry.habitat.substrate, light: entry.habitat.light },
+      provenance: 'derived-class',
+    });
     built = mod.buildAt(descriptor, entry.lod);
     allowance = mod.budgetFor(descriptor, entry.lod).triangles;
   } catch (err) {
-    return null;                                   // a refused body is a suppression, never a broken tile
+    return { error: 'construction' };
   }
-  if (built.triangles > allowance) return null;    // the module already refuses this; checked again at the seam
+  if (!built || !(built.triangles > 0) || built.triangles > allowance) return { error: 'construction' };
   const geo = uploadFloraGeometry(built);
   const rec = { key: key, geo: geo, triangles: built.triangles, allowance: allowance, descriptor: descriptor,
-    standIn: built.standIn, kind: entry.kind, lod: entry.lod };
+    standIn: built.standIn || { width: 1, height: 1 }, kind: descriptor.kind, lod: entry.lod, classKey: key };
   FUNGI_GEO.set(key, rec);
-  return rec;
+  return { variant: rec };
 }
 
-/* Grow one tile's fungal organisms through the WP-04 module. Accounting mirrors the flora path: written instances,
- * matrices set, emitted triangles, and a named cause for every suppression. Placement uses the same terrain sampler
- * the crown loop uses, and the module decides whether the footing is valid. */
+/* Grow one tile's fungal organisms through the WP-04 module. Every suppression has exactly one classified cause:
+ * organism limit, triangle limit, grounding rejection, invalid descriptor/construction failure, or cache refusal.
+ * Accounting is reconciled three ways: allocated, written, and instances enumerated independently from the scene graph. */
 function addFungalInstances(group, kept, ctx) {
   if (!(FUNGI_ON && FUNGI_MODULE) || fungiDisposed) return null;
   const mod = FUNGI_MODULE;
   const lod = ctx.it.band === 'near' ? 0 : 1;
   const fungal = kept.filter(p => p.kind === KIND_OF.fungus);
-  let written = 0, triangles = 0, suppressed = 0, byOrganisms = 0, byTriangles = 0, byGrounding = 0;
-  const kinds = {}, provenance = { record: 0, 'record+derived': 0, derived: 0 }, records = [];
-  if (!fungal.length) return { written: 0, matrices: 0, triangles: 0, lod: lod, suppressed: 0, byOrganisms: 0,
-    byTriangles: 0, byGrounding: 0, kinds: kinds, provenance: provenance, records: records,
-    triangleCap: FUNGI_TILE_TRIS, triangleBudgetRemaining: FUNGI_TILE_TRIS };
+  const allocated = fungal.length;
+  let written = 0, triangles = 0, suppressed = 0;
+  let byOrganisms = 0, byTriangles = 0, byGrounding = 0, byInvalid = 0, byCache = 0;
+  const kinds = {}, provenance = {}, classes = new Set(), records = [];
+  const empty = () => ({ allocated: allocated, written: 0, matrices: 0, instancesEnumerated: 0, triangles: 0, lod: lod,
+    suppressed: 0, byOrganisms: 0, byTriangles: 0, byGrounding: 0, byInvalid: 0, byCache: 0, kinds: kinds,
+    provenance: provenance, classes: 0, classesUsed: [], records: records, triangleCap: FUNGI_TILE_TRIS,
+    triangleBudgetRemaining: FUNGI_TILE_TRIS, generated: true });
+  if (!fungal.length) return empty();
   let budget = FUNGI_TILE_CAP, triBudget = FUNGI_TILE_TRIS;
   const buckets = new Map();
   for (const p of fungal) {
-    const sp = p.record || {};
-    const g = sp.g || {};
-    const habitat = {
-      humidity: typeof g.moisture === 'number' ? g.moisture : 0.6,
-      substrate: typeof g.substrate === 'number' ? g.substrate : 0.55,
-      light: typeof g.light === 'number' ? g.light : 0.55,
-    };
-    let descriptor;
-    try {
-      descriptor = mod.fromRecord({ seed: String(p.lineage) + ':' + ctx.it.key, kind: sp.morphology || sp.kind,
-        humidity: habitat.humidity, substrate: habitat.substrate, light: habitat.light,
-        growth: Math.min(1, 0.6 + 0.4 * (p.scale || 1)) });
-    } catch (err) { suppressed += 1; byTriangles += 1; continue; }
-    const variant = fungalVariant({ kind: descriptor.kind, lod: lod, variant: 0, lineage: String(p.lineage), habitat: habitat });
-    if (!variant) { suppressed += 1; byTriangles += 1; continue; }
+    const cls = fungalClass(p);
+    const built = fungalVariant({ species: cls.species, classKey: cls.key, lod: lod, habitat: cls.habitat });
+    if (built.error === 'cache') { suppressed += 1; byCache += 1; continue; }
+    if (built.error) { suppressed += 1; byInvalid += 1; continue; }
+    const variant = built.variant;
     const cost = variant.triangles;
-    const affordable = cost > 0 ? Math.floor(triBudget / cost) : budget;
-    const allowed = Math.min(budget, affordable);
-    if (allowed <= 0) {
-      suppressed += 1;
-      if (affordable < budget) byTriangles += 1; else byOrganisms += 1;
-      continue;
-    }
+    if (budget <= 0 && cost <= triBudget) { suppressed += 1; byOrganisms += 1; continue; }
+    if (cost > triBudget) { suppressed += 1; byTriangles += 1; continue; }
     const x = ctx.ex.x0 + p.u * ctx.width, z = ctx.ex.z0 + p.v * ctx.depth;
     const surf = EC ? EC.surfaceAt({ segX: ctx.segX, segY: ctx.segY, heights: ctx.raw, holes: ctx.holes }, p.u, p.v) : null;
     const fieldY = surf === null ? ctx.sampleGround(x, z) : surf;
+    if (!Number.isFinite(fieldY)) { suppressed += 1; byGrounding += 1; continue; }
+    const sp = p.record || {};
+    const g = sp.g || {};
+    const instScale = variant.descriptor.scale * (p.scale || 1) * (ctx.it.band === 'near' ? 1 : 1.9);
+    /* The footprint handed to grounding is the built body's own, scaled by the transform that will actually be applied,
+     * so a large body sinks by its real footprint rather than an unscaled unit one. */
+    const body = Object.assign({}, variant.descriptor, {
+      standIn: { width: variant.standIn.width * instScale, height: variant.standIn.height * instScale },
+    });
     let footing;
     try {
-      footing = mod.ground(descriptor, { height: fieldY, slope: Math.abs(typeof g.slope === 'number' ? g.slope : 0),
-        water: false, gradient: g.gradient });
+      footing = mod.ground(body, {
+        height: fieldY,
+        slope: Math.abs(typeof g.slope === 'number' && Number.isFinite(g.slope) ? g.slope : 0),
+        water: sp.water === true || sp.submerged === true || g.water === true,
+        gradient: Array.isArray(g.gradient) ? g.gradient : undefined,
+      });
     } catch (err) { suppressed += 1; byGrounding += 1; continue; }
     if (!footing.valid) { suppressed += 1; byGrounding += 1; continue; }
     budget -= 1; triBudget -= cost; written += 1; triangles += cost;
-    kinds[descriptor.kind] = (kinds[descriptor.kind] || 0) + 1;
-    provenance[descriptor.provenance] = (provenance[descriptor.provenance] || 0) + 1;
-    const bkey = descriptor.kind + '|' + lod;
+    kinds[variant.kind] = (kinds[variant.kind] || 0) + 1;
+    classes.add(cls.key);
+    provenance['derived-class'] = (provenance['derived-class'] || 0) + 1;
+    const bkey = cls.key + '|' + lod;
     let b = buckets.get(bkey);
     if (!b) { b = { variant: variant, entries: [] }; buckets.set(bkey, b); }
-    b.entries.push({ x: x, y: footing.base, z: z,
-      scale: descriptor.scale * (p.scale || 1) * (ctx.it.band === 'near' ? 1 : 1.9) });
-    records.push({ lineage: p.lineage, kind: descriptor.kind, kingdom: 'fungi', u: p.u, v: p.v,
-      provenance: descriptor.provenance, ownerKey: descriptor.ownerKey,
+    b.entries.push({ x: x, y: footing.base, z: z, scale: instScale });
+    records.push({ lineage: p.lineage, kind: variant.kind, kingdom: 'fungi', u: p.u, v: p.v, scale: instScale,
+      provenance: 'derived-class', morphologySource: 'derived', classKey: cls.key,
+      ownerKey: variant.descriptor.ownerKey, provisional: variant.descriptor.ownerKey == null,
+      habitatBins: cls.bins.slice(), recordedHabitat: cls.recorded,
       id: String(p.lineage) + '@' + ctx.it.key + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6) });
   }
   for (const [, b] of buckets) {
@@ -853,10 +884,14 @@ function addFungalInstances(group, kept, ctx) {
     inst.computeBoundingSphere();
     group.add(inst);
   }
-  return { written: written, matrices: written, triangles: triangles, lod: lod, suppressed: suppressed,
-    byOrganisms: byOrganisms, byTriangles: byTriangles, byGrounding: byGrounding, kinds: kinds,
-    provenance: provenance, records: records, triangleCap: FUNGI_TILE_TRIS, triangleBudgetRemaining: triBudget,
-    geometries: FUNGI_GEO.size, generated: true };
+  /* Independent enumeration: walk the scene graph rather than trusting the counter above. */
+  let enumerated = 0;
+  group.traverse(o => { if (o.isInstancedMesh && String(o.userData.kind || '').indexOf('fungus:') === 0) enumerated += o.count; });
+  return { allocated: allocated, written: written, matrices: written, instancesEnumerated: enumerated,
+    triangles: triangles, lod: lod, suppressed: suppressed, byOrganisms: byOrganisms, byTriangles: byTriangles,
+    byGrounding: byGrounding, byInvalid: byInvalid, byCache: byCache, kinds: kinds, provenance: provenance,
+    classes: classes.size, classesUsed: [...classes], records: records, triangleCap: FUNGI_TILE_TRIS,
+    triangleBudgetRemaining: triBudget, geometries: FUNGI_GEO.size, generated: true };
 }
 
 const KIND_GEOMETRY = {};
@@ -1128,7 +1163,7 @@ function buildTile(it) {
       fungal: eco.fungal, allocated: plan.allocated, habitatRejected: plan.habitatRejected,
       budgetSuppressed: plan.budgetSuppressed },
     allocated: kept.length,
-    instances: floraResidentRecords(kept, it, floraStats),
+    instances: floraResidentRecords(kept, it, floraStats, fungiStats),
     edge: edge, holes: holes, sig: holeSignature(it),
     edgesig: (EC && lastResolve && lastResolve.drawn) ? EC.boundarySignature(it, lastResolve.drawn, { W: W, H: H, R: R, latScale: LAT_SCALE }) : '',
     raw: raw, rawField: rawField, vegShifted: vegShifted, vegShiftMax: +vegShiftMax.toFixed(4), flora: floraStats,
