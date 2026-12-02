@@ -197,6 +197,34 @@ function groundAtLocal(x, z) {
   return groundMetresAt(fi(lon), fj(lat));
 }
 
+/* ------------------------------------------------------------------------------------ rendered surface (M6-EDGE-01 B)
+ * Presentation-only. The authoritative field stays available through `groundAtLocal`; these two answer what the owned
+ * rendered triangle under a point actually is, and say "no surface" instead of quietly substituting the field. */
+let surfaceHits = 0, surfaceMisses = 0;
+function renderedSurfaceAtLocal(x, z) {
+  if (!EC || !lastResolve || !lastResolve.drawn) return null;
+  const lon = origin.lon + x / (R * LAT_SCALE), lat = origin.lat - z / R;
+  const geo = { W: W, H: H, R: R, latScale: LAT_SCALE };
+  for (const it of lastResolve.drawn) {
+    const ext = EC.extentFor(it, geo);
+    if (!(lon >= ext.lon0 - 1e-12 && lon <= ext.lon1 + 1e-12 && lat <= ext.lat0 + 1e-12 && lat >= ext.lat1 - 1e-12)) continue;
+    const rec = tiles.get(tileKey(it));
+    if (!rec || !rec.raw) continue;
+    const u = (lon - ext.lon0) / (ext.lon1 - ext.lon0), v = (lat - ext.lat0) / (ext.lat1 - ext.lat0);
+    const h = EC.surfaceAt({ segX: rec.segment[0], segY: rec.segment[1], heights: rec.raw, holes: rec.holes }, u, v);
+    if (h === null || !isFinite(h)) continue;
+    surfaceHits++;
+    return { height: h, key: rec.key, u: u, v: v };
+  }
+  surfaceMisses++;
+  return null;
+}
+/** Rendered triangle height, or the field when no owned surface covers the point (the fallback is reported). */
+function groundForCamera(x, z) {
+  const s = renderedSurfaceAtLocal(x, z);
+  return s ? { height: s.height, source: 'rendered', key: s.key } : { height: groundAtLocal(x, z), source: 'field' };
+}
+
 /* ------------------------------------------------------------------------------------------------ renderer */
 const canvas = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
@@ -441,6 +469,7 @@ function buildTile(it) {
     for (let a = 0; a <= segX; a++) row.push(gAt(ex.x0 + (a / segX) * width, ex.z0 + (b / segY) * depth));
     raw.push(row);
   }
+  const rawField = raw.map(r => r.slice());          /* unconstrained field, kept so the departure stays measurable */
   let edge = { constrained: 0, maxAdjust: 0, perLine: {} };
   if (EC && lastResolve && lastResolve.drawn) {
     const geo = { W: W, H: H, R: R, latScale: LAT_SCALE };
@@ -453,7 +482,8 @@ function buildTile(it) {
         lines: plan.lines
       });
       for (let b = 0; b <= segY; b++) for (let a = 0; a <= segX; a++) raw[b][a] = adj.heights[b][a];
-      edge = { constrained: plan.lines.length, maxAdjust: +adj.maxAdjust.toFixed(4), perLine: adj.perLine };
+      edge = { constrained: plan.lines.length, maxAdjust: +adj.maxAdjust.toFixed(4), perLine: adj.perLine,
+        cornerConflicts: adj.cornerConflicts, maxCornerConflict: +adj.maxCornerConflict.toFixed(4) };
     }
   }
   for (let b = 0; b <= segY; b++) {
@@ -522,6 +552,7 @@ function buildTile(it) {
     kept.push({ u: rp.u, v: rp.v, kind: kind, scale: rp.scale, lineage: rp.lineage });
     perKind[kind]++;
   }
+  let vegShifted = 0, vegShiftMax = 0;
   const dummy = new THREE.Object3D();
   for (let kind = 0; kind < KINDS.length; kind++) {
     const n = perKind[kind];
@@ -536,7 +567,14 @@ function buildTile(it) {
     for (const p of kept) {
       if (p.kind !== kind) continue;
       const x = ex.x0 + p.u * width, z = ex.z0 + p.v * depth;
-      dummy.position.set(x, gAt(x, z), z);
+      /* Translation Y comes from the owned rendered triangle (presentation only). The field value is used only where the
+       * point falls in a hole, which the eligibility filter above already excludes; the shift is counted, not hidden. */
+      const surf = EC ? EC.surfaceAt({ segX: segX, segY: segY, heights: raw, holes: holes }, p.u, p.v) : null;
+      const fieldY = gAt(x, z);
+      const y = surf === null ? fieldY : surf;
+      const shift = Math.abs(y - fieldY);
+      if (shift > 1e-9) { vegShifted++; vegShiftMax = Math.max(vegShiftMax, shift); }
+      dummy.position.set(x, y, z);
       dummy.rotation.set(0, h2(it.i, it.j + it.sj, w * 7 + kind) * Math.PI * 2, 0);
       const big = it.band === 'near' ? 1 : 1.9;
       const sc = (p.scale || 1) * big;
@@ -553,13 +591,16 @@ function buildTile(it) {
   for (const c of perKind) veg += c;
   scene.add(group);
   group.position.set(ap.x, 0, ap.z);
-  const rec = { group: group, tris: idx.length / 3, veg: veg, width: width, depth: depth, anchor: anchor, perKind: perKind,
+  const rec = { key: tileKey(it), group: group, tris: idx.length / 3, veg: veg, width: width, depth: depth, anchor: anchor, perKind: perKind,
     eco: { recorded: eco.total, estimated: estimatedStems, presented: veg, woody: eco.woody, low: eco.low,
       fungal: eco.fungal, allocated: plan.allocated, habitatRejected: plan.habitatRejected,
       budgetSuppressed: plan.budgetSuppressed },
     instances: kept.map(p => ({ lineage: p.lineage, kind: p.kind, u: p.u, v: p.v, scale: p.scale,
       id: p.lineage + '@' + it.i + ':' + it.j + ':' + it.si + ':' + it.sj + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6) })),
-    edge: edge, holes: holes, sig: holeSignature(it), quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
+    edge: edge, holes: holes, sig: holeSignature(it),
+    edgesig: (EC && lastResolve && lastResolve.drawn) ? EC.boundarySignature(it, lastResolve.drawn, { W: W, H: H, R: R, latScale: LAT_SCALE }) : '',
+    raw: raw, rawField: rawField, vegShifted: vegShifted, vegShiftMax: +vegShiftMax.toFixed(4),
+    quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
   buildCount++;
   buildDurations.push(rec.builtMs);
   while (buildDurations.length > 400) buildDurations.shift();
@@ -590,6 +631,7 @@ let lastResidency = 0;
 const median = a => { const b = a.slice().sort((x, y) => x - y); return +b[Math.floor(b.length / 2)].toFixed(3); };
 const MAX_HISTORY = 400;                 /* bounded diagnostics: a long session cannot grow these without limit */
 const profile = { planMs: [], resolveMs: [] };
+let boundaryRebuilds = 0;
 function updateResidency(force) {
   if (disposed) return;
   const now = performance.now();
@@ -614,7 +656,11 @@ function updateResidency(force) {
   for (const [key, it] of want) {
     const have = tiles.get(key);
     if (!have) { tiles.set(key, buildTile(it)); continue; }
-    if (have.sig !== holeSignature(it)) { disposeTile(have); tiles.delete(key); tiles.set(key, buildTile(it)); }
+    const bsig = EC && lastResolve ? EC.boundarySignature(it, lastResolve.drawn, { W: W, H: H, R: R, latScale: LAT_SCALE }) : '';
+    if (have.sig !== holeSignature(it) || have.edgesig !== bsig) {
+      boundaryRebuilds += have.edgesig !== bsig ? 1 : 0;
+      disposeTile(have); tiles.delete(key); tiles.set(key, buildTile(it));
+    }
   }
   /* Origin rebasing moves the coordinate anchor, not the world. Resident tile geometry stays allocated and each group is
    * translated by the anchor delta, so no tile is disposed or rebuilt for a rebase. */
@@ -685,7 +731,7 @@ function hud() {
   el('h-pos').textContent = lat * 180 / Math.PI >= 0
     ? (lat * 180 / Math.PI).toFixed(4) + '° N, ' + (lon * 180 / Math.PI).toFixed(4) + '°'
     : (-lat * 180 / Math.PI).toFixed(4) + '° S, ' + (lon * 180 / Math.PI).toFixed(4) + '°';
-  const g = groundAtLocal(pos.x, pos.z);
+  const g = (function () { const r = groundForCamera(pos.x, pos.z); return r.height + (r.source === 'field' ? 0 : 0); })();
   el('h-ground').textContent = g.toFixed(1) + ' m' + (g < 0 ? ' (submerged)' : '');
   el('h-rebase').textContent = String(rebases);
   el('h-tiles').textContent = String(tiles.size);
@@ -743,7 +789,7 @@ function step(dt) {
     const dz = (Math.cos(yaw) * f - Math.sin(yaw) * s) / len * run * dt;
     pos.x += dx; pos.z += dz;
   }
-  const gy = groundAtLocal(pos.x, pos.z);
+  const gy = groundForCamera(pos.x, pos.z).height;
   camera.position.set(pos.x, Math.max(gy, 0) + EYE, pos.z);
   camera.rotation.set(0, 0, 0);
   camera.rotateY(Math.PI + yaw);
@@ -1046,6 +1092,17 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
   sampleTerrain: (lon, lat) => {
     if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
     return groundMetresAt(fi(lon), fj(lat));
+  },
+  surfaceAt: (x, z) => renderedSurfaceAtLocal(x, z),
+  grounding: () => {
+    const r = groundForCamera(pos.x, pos.z);
+    let shifted = 0, worst = 0;
+    for (const rec of tiles.values()) { shifted += rec.vegShifted || 0; worst = Math.max(worst, rec.vegShiftMax || 0); }
+    return { camera: { height: +r.height.toFixed(4), source: r.source, key: r.key || null },
+      field: +groundAtLocal(pos.x, pos.z).toFixed(4), surfaceHits: surfaceHits, surfaceMisses: surfaceMisses,
+      instancesRetranslated: shifted, maxInstanceShift: +worst.toFixed(4),
+      boundaryRebuilds: boundaryRebuilds,
+      note: 'instance X/Z, rotation, scale and identity unchanged; only translation Y follows the rendered triangle' };
   },
   edgeReport: () => {
     const out = [];

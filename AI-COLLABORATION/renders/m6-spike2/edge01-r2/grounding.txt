@@ -1,0 +1,1 @@
+{"lines":["west","east","north","south"],"maxAdjust":7.0463,"cornerConflicts":0,"samples":1600,"moved":675,"share":"42.2%","meanShift":0.6278,"maxShift":6.4258}

@@ -23,3 +23,7 @@ Recorded terrain, declared field and rendered approximation stay separate: `cons
 ## Not verified
 
 No browser run: residency changes, ownership-mask changes, rebases and antimeridian wrap are reasoned from plan independence, not measured. No native performance measurement. Terrain fidelity at the seam is measured against the field, not against the recorded reference fingerprint.
+
+## Revision 2
+
+Retention now also depends on a deterministic boundary signature (neighbour identity, its subdivision, the shared span quantised, hole counts, wrap and corner participation), so a retained tile rebuilds when its boundary contract changes and not when it does not. Corner constraints shared by two lines take a deterministic mean and any spread above 1e-9 m is reported. Grounding uses the owned rendered triangle surface (`surfaceAt`, with holes returning no surface) for camera height and instance translation Y only; X/Z, rotation, scale, lineage and allocation are unchanged. `tests/t_m6_edge01_continuity_r2.js`: 18 passed, 0 failed, 32 constrained seams compared with worst 5.53e-10 m. 675 of 1,600 sampled positions (42.2%) differ from the unconstrained grid, mean 0.628 m, max 6.43 m. Still unexecuted: browser residency, rebase and mask changes, the five stationary fixtures, collision, and native performance.

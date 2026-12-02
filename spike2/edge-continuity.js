@@ -200,11 +200,15 @@
    * Snap every vertex on each line to the reference polyline: reference heights are the field at the reference's own
    * sample positions, and each of our vertices takes the linear interpolation between the two samples that straddle it.
    * Returns the new heights plus every adjustment, so the departure from the field stays visible.
+   *
+   * A corner can belong to two constrained lines (or to two neighbours on one edge). Each line proposes a height; where
+   * the proposals disagree the vertex takes their mean, which is deterministic and symmetric in the lines' order, and the
+   * conflict is recorded in `cornerConflicts` so an unresolved disagreement is reported rather than hidden.
    */
   function constrainGrid(o) {
     const segX = o.segX, segY = o.segY;
     const heights = o.heights.map(r => r.slice());
-    const adjust = [], perLine = {};
+    const adjust = [], perLine = {}, proposals = new Map();
     for (const line of o.lines || []) {
       const ref = line.ref.map(p => ({ x: p[0], y: p[1], h: o.fieldAt(p[0], p[1]) }));
       /* Parameter along the line by position, not by index, so unequal subdivisions are compared honestly. */
@@ -218,16 +222,80 @@
         const t = Math.max(0, Math.min(1, (val - r0) / (r1 - r0 || 1)));
         const x = t * rn, i = Math.min(rn - 1, Math.floor(x)), f = x - i;
         const want = ref[i].h * (1 - f) + ref[i + 1].h * f;
-        const before = heights[v.b][v.a];
-        heights[v.b][v.a] = want;
-        const d = Math.abs(want - before);
-        maxAdj = Math.max(maxAdj, d); sum += d;
-        adjust.push({ line: line.name, i: v.a, j: v.b, before: before, after: want, delta: want - before });
+        if (!proposals.has(v.b * (segX + 1) + v.a)) proposals.set(v.b * (segX + 1) + v.a, []);
+        proposals.get(v.b * (segX + 1) + v.a).push(want);
+        adjust.push({ line: line.name, i: v.a, j: v.b, before: o.heights[v.b][v.a], after: want,
+          delta: want - o.heights[v.b][v.a] });
       }
       perLine[line.name] = { vertices: verts.length, maxAdjust: +maxAdj.toFixed(6), meanAdjust: +(sum / verts.length).toFixed(6) };
     }
-    return { heights: heights, adjust: adjust, perLine: perLine,
+    const cornerConflicts = [];
+    for (const [flat, list] of proposals) {
+      const i = flat % (segX + 1), j = (flat - i) / (segX + 1);
+      const want = list.reduce((a, b) => a + b, 0) / list.length;
+      const spread = Math.max.apply(null, list) - Math.min.apply(null, list);
+      if (list.length > 1 && spread > 1e-9) cornerConflicts.push({ i: i, j: j, spread: spread, lines: list.length });
+      heights[j][i] = want;
+    }
+    return { heights: heights, adjust: adjust, perLine: perLine, cornerConflicts: cornerConflicts,
+      maxCornerConflict: cornerConflicts.reduce((m, c) => Math.max(m, c.spread), 0),
       maxAdjust: adjust.reduce((m, a) => Math.max(m, Math.abs(a.delta)), 0) };
+  }
+
+  /**
+   * Deterministic boundary-dependency signature: everything a tile's constrained edge depends on besides its own holes.
+   * Retention compares this alongside the hole signature, so a retained tile is rebuilt when a neighbour's subdivision or
+   * the shared interval changes even though its holes did not, and is not rebuilt when nothing about the contract moved.
+   * Entries are sorted and every number is quantised, so plan enumeration order cannot affect the string.
+   */
+  function boundarySignature(it, items, geo) {
+    const ext = extentFor(it, geo), g = gridFor(it.holes);
+    const sides = sidesFor(it, items, geo);
+    const parts = [];
+    for (const side of ['west', 'east', 'north', 'south']) {
+      const s = sides[side];
+      if (!s) continue;
+      const og = gridFor(s.item.holes);
+      /* Shared span along the edge, in cell coordinates of this tile; quantised so float noise cannot churn rebuilds. */
+      const along = (side === 'west' || side === 'east')
+        ? [Math.max(ext.lat1, s.extent.lat1), Math.min(ext.lat0, s.extent.lat0)]
+        : [Math.max(ext.lon0, s.extent.lon0), Math.min(ext.lon1, s.extent.lon1)];
+      const wrap = Math.abs(s.extent.lon - ext.lon) > Math.PI;
+      parts.push([side, s.key, og.segX, og.segY, g.segX, g.segY,
+        s.constrain ? 1 : 0, s.onBoundary ? 1 : 0, wrap ? 1 : 0,
+        +(along[0] * 1e6).toFixed(0), +(along[1] * 1e6).toFixed(0),
+        (s.item.holes || []).length].join(':'));
+    }
+    parts.sort();
+    return parts.join('|');
+  }
+
+  /**
+   * Height of the actual rendered surface at tile-local (u,v) in [0,1], using the post-constraint grid and the same
+   * diagonal the index buffer uses (i0-i2-i1 and i1-i2-i3). Returns null when the point falls in an ownership hole, so a
+   * caller can tell "no surface here" from a valid sample instead of silently falling back to the field.
+   */
+  function surfaceAt(grid, u, v) {
+    if (!grid || !grid.heights) return null;
+    const segX = grid.segX, segY = grid.segY;
+    if (!(u >= 0 && u <= 1 && v >= 0 && v <= 1)) return null;
+    for (const h of grid.holes || []) {
+      if (u > h.x0 + 1e-9 && u < h.x1 - 1e-9 && v > h.y0 + 1e-9 && v < h.y1 - 1e-9) return null;
+    }
+    const fx = Math.min(segX - 1e-12, u * segX), fy = Math.min(segY - 1e-12, v * segY);
+    const a = Math.max(0, Math.floor(fx)), b = Math.max(0, Math.floor(fy));
+    const tx = fx - a, ty = fy - b;
+    const h00 = grid.heights[b][a], h10 = grid.heights[b][a + 1];
+    const h01 = grid.heights[b + 1][a], h11 = grid.heights[b + 1][a + 1];
+    /* The index buffer splits each quad along the i1-i2 diagonal: (00,01,10) and (10,01,11). */
+    return tx + ty <= 1
+      ? h00 + tx * (h10 - h00) + ty * (h01 - h00)
+      : h11 + (1 - tx) * (h01 - h11) + (1 - ty) * (h10 - h11);
+  }
+
+  /** A grid the surface query can use, from a built tile record. */
+  function gridOf(tileRec) {
+    return { segX: tileRec.segment[0], segY: tileRec.segment[1], heights: tileRec.raw, holes: tileRec.holes };
   }
 
   /** Boundary height of a tile along one side at fraction t, interpolated from its own vertices. */
@@ -271,7 +339,7 @@
   const api = { gridFor: gridFor, levelsOf: levelsOf, extentFor: extentFor, boundsOf: boundsOf, containsPoint: containsPoint,
     sidesFor: sidesFor, constrainGrid: constrainGrid, edgePoints: edgePoints, edgeIndices: edgeIndices,
     lineFor: lineFor, refAlong: refAlong, linesForTile: linesForTile, spacingAlong: spacingAlong, edgeHeight: edgeHeight, disagreement: disagreement,
-    generatedDetail: generatedDetail };
+    boundarySignature: boundarySignature, surfaceAt: surfaceAt, gridOf: gridOf, generatedDetail: generatedDetail };
   root.SpikeEdge = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

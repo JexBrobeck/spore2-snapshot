@@ -1,0 +1,37 @@
+
+G. Every constrained boundary, not only the worst one
+ok   every constrained seam agrees with its reference within 1e-9 m  [32 seams compared, worst 5.53e-10 m]
+
+H. One coarse edge meeting several finer tiles
+ok   all finer tiles along one coarse edge agree with the same reference  [2 finer tiles, worst 2.45e-10 m (c76:10:L10x11:511:1022:2.4e-10, c76:10:L10x11:511:1021:1.2e-10)]
+ok   equal-resolution neighbours are not constrained against each other
+
+I. Conflicting corner constraints
+ok   a conflicting corner is reported, not hidden  [[{"i":0,"j":0,"spread":10,"lines":2}]]
+ok   the conflict resolves to the deterministic mean  [corner 15]
+ok   reversing the line order changes nothing
+
+J. A neighbour change with an unchanged hole signature
+ok   the same plan gives an identical signature regardless of order
+ok   a changed neighbour subdivision changes the signature  [221 -> 118 chars]
+ok   the hole signature of that tile is unchanged by the neighbour change
+
+K. Retention does not churn on an unchanged contract
+ok   60 resident tiles produce identical signatures on repeat  [56 stable, 0 changed]
+
+L. Antimeridian wrapping
+ok   resident tiles near the antimeridian have a boundary signature  [68 tiles]
+ok   no signature contains NaN at the wrap
+
+M. The rendered-surface query answers from the owned triangles
+ok   a point inside the first triangle interpolates its own triangle  [229.342396 vs 229.342396]
+ok   a grid corner returns that vertex height
+ok   a point inside an ownership hole returns no surface  [null]
+ok   an out-of-range point returns no surface
+ok   the rendered surface equals the constrained edge, not the field  [surface 233.6658 m, edge 233.6658 m]
+ok   the constrained sample differs from the unconstrained field (and says so)  [this seam needed no adjustment]
+
+Five stationary fixtures: not executed in Node
+     the fixture ecology is only built by the browser page (spike2/live/main.js); recorded as unexecuted.
+
+18 passed, 0 failed
