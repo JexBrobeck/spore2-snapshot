@@ -1,0 +1,179 @@
+2b21e91bb0c05656c61cf00b2b518e388a6a0550
+v24.22.3
+node --check cpu-throttle-browser.js
+node --check cpu-throttle-run.js
+node --check cpu-throttle-selftest.js
+node --check descent-attribution-selftest.js
+node --check descent-attribution.js
+node --check memory-cycles.js
+node --check perf-closeup.js
+node --check preflight.js
+node --check provenance-selftest.js
+node --check self-test.js
+node --check transitions.js
+node --check audit.js
+node --check cpu-throttle.js
+node --check page.js
+node --check profile.js
+node --check provenance.js
+node AI-COLLABORATION/reference/audit-tools/self-test.js
+PASS classify: a valid run inside its criterion passes
+PASS classify: a valid run outside it fails
+PASS classify: no verdict without validity
+PASS classify: a failed precondition outranks everything
+PASS classify: a page error outranks acceptance
+PASS M1: the criteria are the frozen ones, not v_bench — ["M1-P99-DESKTOP","M1-DESCENT-MAX","M1-GEOMETRY-RETURN","M1-HEAP-GROWTH","M1-NO-MONOTONIC"]
+PASS reporting: the 50 ms gate is labelled as reporting
+PASS criterion: null measured is not-evaluated
+PASS criterion: 33 ms is inside p99 ≤ 33
+PASS criterion: 10 MiB is outside "under 10 MB"
+PASS criterion: geometry −5 is inside ±5
+PASS acceptance: one unevaluated criterion withholds the verdict
+PASS acceptance: any failure dominates
+PASS acceptance: the milestone is always withheld
+PASS summarize: percentiles use the app bench definition — {"frames":5,"median":30,"p95":100,"p99":100,"max":100,"mean":40,"overGate":1,"over2xMedian":1,"gateMs":50}
+PASS summarize: empty input is frames 0
+PASS splitFrames: cuts by timestamp, not by index — {"pre":[16,20],"during":[40],"post":[16]}
+PASS profile: attribution succeeds on a real profile shape
+PASS profile: Patch.step is attributed by url and name — ["idle:40","render.submit:2","patch.step:1.5","drawPatch:0.5","patchCard:0.25","reliefKey:0.25","gc:0","program:0"]
+PASS profile: drawPatch, patchCard, reliefKey and render submission are attributed — ["idle:40","render.submit:2","patch.step:1.5","drawPatch:0.5","patchCard:0.25","reliefKey:0.25","gc:0","program:0"]
+PASS profile: idle is separated from script cost
+PASS profile: a profile with no samples is refused, not zeroed
+PASS perf-closeup: the module exports a page-test function
+PASS perf-closeup: a clean desktop run is a pass — {"passed":1,"failed":0}
+PASS perf-closeup: one result file per run — perf-closeup-2b21e91b-2026-12-02T02-13-06-652Z-27e723.json,perf-closeup-profile-2d-2b21e91b-2026-12-02T02-13-06-643Z-753ed4.cpuprofile.json,perf-closeup-profile-3d-2b21e91b-2026-12-02T02-13-06-628Z-900ac5.cpuprofile.json
+PASS perf-closeup: schema 2 and tool identity
+PASS perf-closeup: both modes measured with raw intervals
+PASS perf-closeup: a separate CPU profile artifact per mode — perf-closeup-profile-2d-2b21e91b-2026-12-02T02-13-06-643Z-753ed4.cpuprofile.json,perf-closeup-profile-3d-2b21e91b-2026-12-02T02-13-06-628Z-900ac5.cpuprofile.json
+PASS perf-closeup: the profile is attributed to app functions
+PASS perf-closeup: the criterion is M1's p99 ≤ 33 ms
+PASS perf-closeup: v_bench 50 ms appears only as reporting
+PASS perf-closeup: equivalence is recorded before and after each mode
+PASS perf-closeup: GPU, tier, viewport and DPR recorded
+PASS perf-closeup: both SHAs recorded, production matching the frozen implementation — {"impl":"2b21e91bb0c05656c61cf00b2b518e388a6a0550","tool":"58f351bc97bb03850b090d2465193522b98e5d15","frozen":true}
+PASS perf-closeup: a passing run is exit 0
+PASS perf-closeup: slow frames fail the M1 criterion, not the tool — M1-P99-DESKTOP: 57.5 ms (limit ≤ 33)
+PASS perf-closeup: an empty frame sample is invalid, never a pass — frames-3d: 3d: 0 frames, at least 120 are required
+PASS perf-closeup: a failed sample records the advanced patch and restores the initial state — {"mode":"3d","reason":"frames-3d — 3d: 0 frames, at least 120 are required; span-3d — 3d: sampled 0 ms of a requested 10000 ms","patchAtFailure":{"patchTime":12.5,"population":14,"food":30},"restored":{"ok":true,"state":{"ok":true,"view":"close","playing":true,"speed":1,"hasPatch":true,"patchTime":12.5,"population":14,"alive":14,"food":30,"foodMax":40,"lineages":6,"selected":{"id":3,"sp":2},"triangles":54000,"geometries":120,"textures":8}},"note":"no retry is performed; the state was recorded and restored so a later run cannot be attributed to this one"}
+PASS perf-closeup: a null population is invalid, never a pass — population-3d: 3d: __patch reported no population, so the run cannot be attributed
+PASS perf-closeup: a phone profile cannot evaluate the desktop criterion — not-evaluated | not-evaluated | exit failed=1 | no desktop criterion was evaluated: the run was phone
+PASS perf-closeup: a profile without samples is invalid, not a pass — profile-artifact-3d: 3d: the CPU profile artifact was not written
+PASS memory-cycles: the module exports a page-test function
+PASS memory-cycles: a flat heap with stable geometry passes — {"passed":1,"failed":0}
+PASS memory-cycles: twenty recorded cycles plus two warm-ups
+PASS memory-cycles: the baseline is post-warm-up and exited
+PASS memory-cycles: natural and retained heap are recorded separately
+PASS memory-cycles: renderer geometry and textures at every entry and exit
+PASS memory-cycles: the M1 criteria are evaluated — M1-HEAP-GROWTH:pass,M1-GEOMETRY-RETURN:pass,M1-NO-MONOTONIC:pass
+PASS memory-cycles: a passing run is a verdict, exit 0
+PASS memory-cycles: growth over 10 MB fails M1 — M1-HEAP-GROWTH: 15.259 MiB (limit < 10); M1-NO-MONOTONIC: 1 boolean (limit ≤ 0)
+PASS memory-cycles: growth is reported against the baseline — growth=15.259 MiB
+PASS memory-cycles: geometry drift beyond ±5 fails — M1-GEOMETRY-RETURN: 80 geometries (limit ± 5); M1-NO-MONOTONIC: 1 boolean (limit ≤ 0)
+PASS memory-cycles: an unreadable renderer counter is invalid, never a pass — baseline-renderer: renderer geometry/texture counts are required for the ±5 return criterion
+PASS transitions: the module exports a page-test function
+PASS transitions: the 3D descent window is derived from the source constant — 1725
+PASS transitions: a clean run is a pass — {"passed":1,"failed":0}
+PASS transitions: the three periods are separated
+PASS transitions: the descent window is source-derived and says so
+PASS transitions: the trigger is recorded both rAF-relative and now-relative
+PASS transitions: the climb is observed and carries no criterion
+PASS transitions: the 2D descent is a control with observed completion
+PASS transitions: the only criterion is the descent's 100 ms
+PASS transitions: a 130 ms frame inside the descent fails M1 — M1-DESCENT-MAX: 130 ms (limit ≤ 100)
+PASS transitions: an unobservable climb is reported, not invented
+PASS transitions: a missing climbOut is a harness error — shared-scope: setView and climbOut must be reachable: the page's classic scripts share one scope
+PASS transitions: a page error fails the run — {"passed":0,"failed":1}
+PASS transitions: the browser verdict is distinguishable from a slow frame — E_PAGE_ERROR — WebGL context lost
+PASS preflight: a healthy page passes — {"passed":1,"failed":0}
+PASS preflight: it evaluates no criterion and still succeeds
+PASS preflight: it reports the population PERF-001 needs — {"agents":14,"rendered":10,"hidden":38,"playing":true,"view":"close","source":"window.__vis3d.surfaceDebug() / surfaceNow()"}
+PASS preflight: a missing WebGL names the failing step — webgl: a WebGL context is required for any 3D measurement
+AUDIT {"tool":"self-test-write","verdict":"invalid","kind":"validity","reason":"result-file-written: EEXIST: file already exists, mkdir 'C:\\Projects\\spore2-snapshot\\codex-perf003-frozen-check\\AI-COLLABORATION\\reference\\audit-tools\\results\\.write-blocker'","validity":"invalid","acceptance":"pass","implementationHead":"2b21e91bb0c05656c61cf00b2b518e388a6a0550","toolingHead":"58f351bc97bb03850b090d2465193522b98e5d15","matchesFrozen":true,"file":"C:\\Projects\\spore2-snapshot\\codex-perf003-frozen-check\\AI-COLLABORATION\\reference\\audit-tools\\results\\.write-blocker\\result.json"}
+PASS finish: an unwritable result file produces no pass — {"ok":false,"bytes":null,"error":"EEXIST: file already exists, mkdir 'C:\\Projects\\spore2-snapshot\\codex-perf003-frozen-check\\AI-COLLABORATION\\reference\\audit-tools\\results\\.write-blocker'"}
+PASS finish: the write failure is named in the verdict — result-file-written: EEXIST: file already exists, mkdir 'C:\Projects\spore2-snapshot\codex-perf003-frozen-check\AI-COLLABORATION\reference\audit-tools\results\.write-blocker'
+PASS git: revisions resolve through an argument array
+PASS git: the pathspec reaches git intact, with no shell quoting — status=0 
+PASS git: an intact pathspec produces no usage or pathspec error
+PASS git: a nonexistent revision fails as an error, not as a difference
+PASS git: a failed command carries a status and a message for the report
+PASS diff exit: 0 is identical
+PASS diff exit: 1 is a real difference
+PASS diff exit: 128 is unknown, never drift
+PASS diff exit: a missing status is unknown, never drift
+PASS guard: identical production is recorded as a pass
+PASS guard: a real difference is recorded as drift — the shipped files differ from the frozen implementation (2b21e91b) — a real difference, not a git failure
+PASS guard: a git failure is its own guard, never mistaken for drift — git could not determine whether the shipped files match the frozen implementation (fatal: not a git repository) — identity is unknown, which is not evidence of drift
+PASS repoState: the identity comparison is answered, not left as a bare false — {"state":"identical","error":null,"exitStatus":0}
+PASS identity: the frozen target is the accepted successor, not the original baseline
+PASS identity: the acceptance criteria still name the original baseline as their source — AI-COLLABORATION/VISUAL-002-M1-EVIDENCE.md §5 (frozen at 2caed759)
+PASS identity: no acceptance threshold moved with the successor
+PASS readResult: a missing result is an explicit failed assertion, not a crash — counted=true logged="FAIL result file no-such-result.json — ENOENT: no such file or directory, open 
+
+90 passed, 0 failed
+NOTE: this is a mock-page self-test. It proves the tools load, run, classify and refuse.
+It is not a browser measurement and no frame time in it is real. CDP shapes were checked against
+node_modules/playwright-core/types/protocol.d.ts; they were not exercised on a live browser.
+exit 0
+node AI-COLLABORATION/reference/audit-tools/descent-attribution-selftest.js
+PASS Inventory succeeds when every declared target is present — expected ok, measured {"missing":[],"present":26}
+PASS Inventory lists the core functions it will wrap — expected reliefKey, Patch.step, orbitPoint, setView, measured window.__vis3d (object), window.setView, window.openPatch, window.climbOut, window.draw, window.legendCard, window.patchCard, window.readouts, window.__vis3d.sync, window.__vis3d.apply, CloseUp.Patch, CloseUp.Patch.prototype.step, Vis3DMath.orbitPoint, Vis3DMath.orbitLayout, Vis3DMath.sunDirection, Vis3DSurface.terrainWindow, Vis3DSurface.surfaceStructureKey, Vis3DSurface.surfaceEcologyKey, Vis3DSurface.reliefKey, Vis3DSurface.placeVegetation, Vis3DSurface.placeFungi, Vis3DSurface.modelSpec, Vis3DSurface.tierProfile, WebGL2RenderingContext, WebGLRenderingContext, window.__onView (optional)
+PASS Inventory verifies window.__vis3d.surfaceExit is absent rather than wrapping it — expected absent and unwrapped, measured [{"path":"window.__vis3d.surfaceExit","type":"undefined","wrapped":false,"note":"the loader does not expose it; nothing is wrapped"}]
+PASS Inventory documents the surface internals it cannot reach — expected 6 unreachable targets named, measured 6
+PASS Inventory installs nothing — expected no probe object, measured undefined
+PASS Inventory names a missing required target and fails — expected Vis3DSurface.reliefKey reported missing, measured Vis3DSurface.reliefKey
+PASS Install succeeds and reports nothing absent — expected ok with no absent target, measured {"ok":true,"absent":[]}
+PASS Install proves the wrapper took effect by identity — expected a different function, measured replaced
+PASS Install reports the optional interfaces it could not wrap separately — expected an optionalAbsent list, measured []
+PASS A wrapper preserves the receiver and the return value — expected 5 and this.v = 9, measured 5 and 9
+PASS A wrapper re-raises the original exception — expected boom, measured boom
+PASS Every callback gets its own record — expected 3 frames, measured 3
+PASS A callback that stepped the patch and ran the 3D path is classified as both — expected game+vis3d, measured game+vis3d
+PASS Patch steps are counted, not inferred — expected 2 steps, measured 2
+PASS Structural construction is counted through terrainWindow — expected >= 1, measured 1
+PASS A GL program link is counted on the callback that made it — expected 1 link, measured {"n":1,"ms":0,"maxMs":0}
+PASS A callback that only repainted is not classified as game or 3D — expected other with draw timed, measured {"kind":"other","ms":{"draw":0}}
+PASS Entry and exit are recorded separately from the rAF stamp — expected entry, exit and duration recorded as their own fields, measured {"t":1016.7,"entry":1016.7,"exit":1016.7,"dur":0}
+PASS The interval and its owning callback are both reported — expected an interval with an owner and an outside part, measured {"i":1,"t":1033.4,"fromT":1016.7,"d":16.7,"ownerCount":1,"owners":[0],"owner":0,"ownerDurs":[0],"callbacksAtStamp":[{"i":0,"dur":0,"kind":"game+vis3d","patchSteps":2,"glCalls":1,"glMs":0}],"callbackWork":0,"outsideMs":16.7}
+PASS Deferred interface work is recorded through __onView with its latency — expected an __onView record naming the view, measured [{"at":1016.7,"sinceTriggerMs":null,"view":"close"}]
+PASS Wrapper overhead is measured, not assumed — expected a per-call figure, measured {"ok":true,"n":3000,"bareMs":0,"wrappedMs":0,"perCallMicros":0,"note":"cost of one wrapped call including the counter update; a lower bound on the instrument's distortion"}
+PASS Uninstall restores every wrapper, including the frame clock — expected originals restored, measured {"ok":true,"mismatched":[],"restored":42,"glRestored":17,"glMarkersRemoved":1,"rafRestored":true}
+PASS Install wrapped the inherited WebGL methods on the object that owns them — expected GL.texImage2D and GL.bufferData declared, measured GL.compileShader, GL.linkProgram, GL.createProgram, GL.getProgramParameter, GL.getShaderParameter, GL.getProgramInfoLog, GL.getShaderInfoLog, GL.bufferData, GL.bufferSubData, GL.texImage2D, GL.texSubImage2D, GL.useProgram, GL.drawElements, GL.drawArrays, GL.drawElementsInstanced, GL.drawArraysInstanced, GL.readPixels
+PASS Uninstall restores every WebGL wrapper and removes the markers — expected originals back on the owning objects, marker gone, measured {"glRestored":17,"markers":1,"inherited":true,"own":true}
+PASS After uninstall the probe is marked not installed — expected installed false, measured false
+PASS The frame cap is honoured and overflow is reported — expected 2 frames, 2 overflow, measured 2 frames, 2 overflow
+PASS Callbacks sharing a frame timestamp are grouped instead of counted as frames — expected 3 callbacks, 2 stamps, measured {"callbacks":3,"stamps":2}
+PASS The interval between two stamps is described by the whole group that opened it — expected two owners on the interval, measured {"ownerCount":2,"owners":[0,1]}
+PASS No single callback is credited with the whole interval — expected 30 ms of measured work in a 330 ms interval, 300 ms outside, measured {"d":330,"ownerDurs":[25,5],"callbackWork":30,"outsideMs":300}
+PASS The longest interval names the group, not one callback, at the top level — expected a group of two with 300 ms outside, measured {"owners":[0,1],"outsideMs":300}
+PASS The window's own call costs are reported separately from the session totals — expected windowCallsMs beside callsMs, measured {"windowCallsMs":{"CloseUp.Patch":0,"step":0,"draw":0},"sessionCallsMs":{"patch:CloseUp.Patch":0,"game:step":0,"ui:draw":0}}
+PASS The descent trigger fires without throwing — expected ok, measured {"error":null}
+PASS The trigger records its rAF stamp and its own time — expected both times, measured {"rafTs":1050.1,"at":1050.1}
+PASS The view settles in the close-up and the patch is built — expected close with a patch, measured close
+PASS The trigger happened after the requested delay — expected >= 50 ms, measured 50.1
+PASS The descent window is cut from its own first frame — expected a window from fromIndex, measured 0..23
+PASS The sampler callback is classified and the trigger frame carries the patch construction — expected a sampler frame and a game frame, measured {"game":1,"vis3d":0,"sampler":23,"other":0}
+PASS The trigger frame is timed as its own work — expected setView / openPatch / Patch timed, measured 1 frames with timings
+PASS The window records the playback state it ran in — expected playing false, close, measured {"playing":false,"view":"close"}
+PASS The probe reports no absent target after a full run — expected none absent, measured []
+PASS Late callbacks from trace and profile shutdown are excluded — expected frozen count despite live tail growth, measured {"id":"48ebd8aa-c3e8-4cb7-ba28-5b16894d9676","kind":"descent","startedAt":1000,"stoppedAt":1400.8,"startIndex":0,"endIndexExclusive":24,"triggerAt":1050.1,"viewSettledAt":1050.1,"callbacksAtStop":24,"distinctStampsAtStop":24,"overflow":0}
+PASS Repeated descents cannot contaminate earlier bounds — expected nonoverlap and immutable earlier rows, measured 27
+PASS Post-descent diagnostics are bounded separately and never qualify a descent — expected disjoint and diagnostic only, measured {"id":"af18063f-d451-493a-8dd9-128556ef006b","kind":"post-descent","startedAt":2335,"stoppedAt":2735.8,"startIndex":51,"endIndexExclusive":75,"triggerAt":null,"viewSettledAt":null,"callbacksAtStop":24,"distinctStampsAtStop":24,"overflow":0}
+PASS Previous page IDs cannot be used against fresh instrumentation — expected missing completed ID, measured 48ebd8aa-c3e8-4cb7-ba28-5b16894d9676
+PASS original-session-2 stays insufficient with intact capture — expected immutable counts and no sufficiency pass, measured {"captureIntegrity":"intact","sampleSufficiency":"insufficient","minimumDistinctStamps":40,"distinctStamps":12,"attributionConfidence":"exploratory-only","acceptanceEvaluation":"not-evaluated"}
+PASS original-fresh stays insufficient with intact capture — expected immutable counts and no sufficiency pass, measured {"captureIntegrity":"intact","sampleSufficiency":"insufficient","minimumDistinctStamps":40,"distinctStamps":8,"attributionConfidence":"exploratory-only","acceptanceEvaluation":"not-evaluated"}
+PASS exactly-39 stays insufficient with intact capture — expected immutable counts and no sufficiency pass, measured {"captureIntegrity":"intact","sampleSufficiency":"insufficient","minimumDistinctStamps":40,"distinctStamps":39,"attributionConfidence":"exploratory-only","acceptanceEvaluation":"not-evaluated"}
+PASS callbacks-are-not-frames stays insufficient with intact capture — expected immutable counts and no sufficiency pass, measured {"captureIntegrity":"intact","sampleSufficiency":"insufficient","minimumDistinctStamps":40,"distinctStamps":20,"attributionConfidence":"exploratory-only","acceptanceEvaluation":"not-evaluated"}
+PASS Exactly forty distinct stamps clear the floor — expected sufficient, no acceptance, measured {"captureIntegrity":"intact","sampleSufficiency":"sufficient","minimumDistinctStamps":40,"distinctStamps":40,"attributionConfidence":"bounded-callback-only","acceptanceEvaluation":"not-evaluated"}
+PASS Empty interrupted samples are invalid with no fabricated intervals — expected invalid empty, measured {"captureIntegrity":"invalid","sampleSufficiency":"insufficient","minimumDistinctStamps":40,"distinctStamps":0,"attributionConfidence":"exploratory-only","acceptanceEvaluation":"not-evaluated"}
+PASS A missing trigger or incomplete transition cannot pass even with many records — expected capture invalid despite adequate numeric sample size, measured {"captureIntegrity":"invalid","sampleSufficiency":"sufficient","minimumDistinctStamps":40,"distinctStamps":45,"attributionConfidence":"exploratory-only","acceptanceEvaluation":"not-evaluated"}
+PASS A missing required target refuses the install instead of wrapping nothing — expected refused, target named, measured ["Vis3DSurface.placeVegetation (absent)"]
+PASS The trace reducer sums the events that can own a long gap — expected GPUTask 400 ms, two RunTasks, measured [{"name":"RunTask","n":2,"ms":570,"maxMs":550},{"name":"GPUTask","n":1,"ms":400,"maxMs":400},{"name":"FunctionCall","n":1,"ms":12,"maxMs":12},{"name":"Paint","n":1,"ms":3,"maxMs":3}]
+PASS The trace reducer names the longest task and its heaviest children — expected 550 ms with GPUTask first, measured {"name":"GPUTask","ms":400}
+54 passed, 0 failed
+exit 0
+node AI-COLLABORATION/reference/audit-tools/cpu-throttle-selftest.js
+14 passed, 0 failed
+exit 0
+node AI-COLLABORATION/reference/audit-tools/provenance-selftest.js
+10 passed, 0 failed
+exit 0

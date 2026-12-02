@@ -53,7 +53,7 @@ const DESCENTS = Math.max(1, Math.min(5, Number(process.env.AUDIT_DESCENTS) || 3
 const FRESH_PAGE = process.env.AUDIT_DESCENT_FRESH !== '0';
 const WANT_PROFILE = process.env.AUDIT_PROFILE !== '0';
 const WANT_TRACE = process.env.AUDIT_TRACE !== '0';
-const MIN_FRAMES = Math.max(10, Number(process.env.AUDIT_MIN_FRAMES) || 40);
+const MIN_FRAMES = 40;
 
 /* Trace categories. `gpu` is included because the question is partly "did the GPU process, not the page, hold the
  * main thread". `devtools.timeline` carries RunTask/FunctionCall/Program/GPUTask; `v8.execute` carries script time. */
@@ -490,15 +490,22 @@ function probeRunDescent(payload) {
   const ms = Math.max(400, Math.min(20000, Number(p.ms) || 2600));
   const delay = Math.max(0, Math.min(5000, p.delay === undefined ? 300 : Number(p.delay)));
   const s = A.state;
+  if (s.run && s.run.endedAt === null) return Promise.resolve({ ok: false, error: 'another sample is active on this page' });
+  const id = globalThis.crypto.randomUUID();
+  const kind = p.kind === 'post-descent' ? 'post-descent' : 'descent';
+  if (!s.samples) s.samples = new Map();
   return new Promise(resolve => {
     const startedAt = now();
     s.trigger = null;
-    s.run = { startedAt: r3(startedAt), fromIndex: s.frames.length, startedAtRaf: null, triggerRafTs: null, endedAt: null, viewAtTrigger: null, viewSettledAt: null, endView: null };
-    let first = null;
+    const startIndex = s.frames.length, overflowAtStart = s.overflow;
+    s.run = { id, kind, startedAt: r3(startedAt), fromIndex: startIndex, startedAtRaf: null, triggerRafTs: null, endedAt: null, viewAtTrigger: null, viewSettledAt: null, endView: null };
+    let first = null, completed = false;
+    const watchdog = setTimeout(() => finish('animation-frame sampler did not stop before the watchdog'), ms + 1500);
     function step(t) {
+      if (completed) return;
       if (first === null) { first = t; s.run.startedAtRaf = t; }
       A.tag('sampler');
-      if (s.trigger === null && now() - startedAt >= delay) {
+      if (kind === 'descent' && s.trigger === null && now() - startedAt >= delay) {
         s.trigger = { rafTs: t, at: now() };
         s.run.triggerRafTs = t;
         try {
@@ -513,13 +520,29 @@ function probeRunDescent(payload) {
       if (s.trigger && s.run.viewSettledAt === null && v === 'close') s.run.viewSettledAt = r3(now());
       s.run.endView = v;
       if (now() - startedAt < ms) { window.requestAnimationFrame(step); return; }
+      finish(null);
+    }
+    function finish(interrupted) {
+      if (completed) return;
+      completed = true;
+      clearTimeout(watchdog);
       s.run.endedAt = r3(now());
+      s.run.stopReason = interrupted ? 'watchdog' : 'duration';
+      const endIndexExclusive = s.frames.length;
+      const boundary = Object.freeze({
+        id, kind, startedAt: s.run.startedAt, stoppedAt: s.run.endedAt, startIndex, endIndexExclusive,
+        triggerAt: s.trigger ? r3(s.trigger.at) : null, viewSettledAt: s.run.viewSettledAt,
+        callbacksAtStop: endIndexExclusive - startIndex,
+        distinctStampsAtStop: new Set(s.frames.slice(startIndex, endIndexExclusive).map(f => f.t)).size,
+        overflow: s.overflow - overflowAtStart
+      });
+      s.samples.set(id, { boundary, run: Object.freeze({ ...s.run }), trigger: s.trigger ? Object.freeze({ ...s.trigger }) : null });
       resolve({
-        ok: !(s.trigger && s.trigger.error),
-        error: (s.trigger && s.trigger.error) || null,
+        ok: !interrupted && !(s.trigger && s.trigger.error),
+        error: interrupted || (s.trigger && s.trigger.error) || null,
         trigger: { rafTs: r3(s.trigger ? s.trigger.rafTs : null), at: r3(s.trigger ? s.trigger.at : null) },
-        run: s.run, fromIndex: s.run.fromIndex, framesSoFar: s.frames.length,
-        viewAtTrigger: s.run.viewAtTrigger, viewSettledAt: s.run.viewSettledAt, endView: v,
+        run: s.run, boundary, fromIndex: startIndex, framesSoFar: endIndexExclusive,
+        viewAtTrigger: s.run.viewAtTrigger, viewSettledAt: s.run.viewSettledAt, endView: s.run.endView,
         elapsedMs: r3(now() - startedAt),
       });
     }
@@ -538,10 +561,18 @@ function probeReport(payload) {
   if (!A) return { ok: false, error: 'no probe is installed, so there is nothing to report' };
   const s = A.state;
   const r3 = v => (typeof v === 'number' && isFinite(v) ? Math.round(v * 1000) / 1000 : v);
-  const from = Math.max(0, p.fromIndex === undefined ? 0 : p.fromIndex | 0);
+  const sample = s.samples?.get(p.sampleId);
+  if (!sample && !p.diagnosticSnapshot) {
+    return { ok: false, error: 'no completed sample with that ID on this page', frames: [], intervals: [], window: { count: 0 }, stamps: 0 };
+  }
+  const boundary = sample?.boundary;
+  const from = boundary ? boundary.startIndex : Math.max(0, p.fromIndex | 0);
+  const until = boundary ? boundary.endIndexExclusive : s.frames.length;
   const frames = [];
-  for (let i = from; i < s.frames.length; i++) {
+  const rawStamps = [];
+  for (let i = from; i < until; i++) {
     const f = s.frames[i] || {};
+    rawStamps.push(f.t);
     const cl = f.cls || {};
     frames.push({
       i: f.i, t: r3(f.t), entry: r3(f.entry), exit: r3(f.exit), dur: r3(f.dur),
@@ -559,7 +590,13 @@ function probeReport(payload) {
    * (timer work, layout, paint, the driver, the GPU process) — reported as such rather than assigned.
    */
   const byStamp = new Map();
-  for (const f of frames) { const k = f.t; let g = byStamp.get(k); if (!g) byStamp.set(k, g = []); g.push(f); }
+  for (let i = 0; i < frames.length; i++) {
+    const k = rawStamps[i];
+    if (!Number.isFinite(k)) continue;
+    let g = byStamp.get(k);
+    if (!g) byStamp.set(k, g = []);
+    g.push(frames[i]);
+  }
   const stamps = [...byStamp.keys()].sort((a, b) => a - b);
   const intervals = [];
   for (let n = 1; n < stamps.length; n++) {
@@ -604,7 +641,8 @@ function probeReport(payload) {
   for (const f of frames) for (const k of Object.keys(f.ms || {})) windowCallsMs[k] = (windowCallsMs[k] || 0) + f.ms[k];
   for (const k of Object.keys(windowCallsMs)) windowCallsMs[k] = r3(windowCallsMs[k]);
   return {
-    ok: true, caps: s.caps, overflow: s.overflow,
+    ok: !boundary || (rawStamps.every(Number.isFinite) && frames.length === boundary.callbacksAtStop && stamps.length === boundary.distinctStampsAtStop),
+    boundary, caps: s.caps, overflow: boundary?.overflow ?? s.overflow,
     window: { from: frames.length ? frames[0].i : null, to: frames.length ? frames[frames.length - 1].i : null, count: frames.length },
     frames, intervals, maxInterval, longestCallback,
     stamps: stamps.length, callbacksPerStamp: frames.length / Math.max(1, stamps.length),
@@ -621,7 +659,8 @@ function probeReport(payload) {
       other: frames.filter(f => f.kind === 'other').length,
     },
     calls: s.counts, callsMs: s.callsMs, outsideMs: s.outsideMs, gl, glSession,
-    onView: (s.onView || []).slice(), trigger: s.trigger, run: s.run,
+    onView: (s.onView || []).filter(e => !boundary || (e.at >= boundary.startedAt && e.at <= boundary.stoppedAt)),
+    trigger: sample ? sample.trigger : s.trigger, run: sample ? sample.run : s.run,
     declared: (s.declared || []).slice(), absent: (s.absent || []).slice(),
     optionalAbsent: (s.optionalAbsent || []).slice(),
     knownAbsent: (s.knownAbsent || []).slice(), unreachable: (s.unreachable || []).slice(),
@@ -755,6 +794,26 @@ function equivalence(before, after) {
   };
 }
 
+function captureQuality(run, report, { profiled = false, traced = false, profile, trace } = {}) {
+  const boundary = report?.boundary;
+  const captureIntegrity = !!(run?.ok && report?.ok && boundary && run.boundary?.id === boundary.id &&
+    boundary.kind === 'descent' && Number.isFinite(boundary.startedAt) &&
+    Number.isFinite(boundary.triggerAt) && boundary.startedAt <= boundary.triggerAt &&
+    Number.isFinite(boundary.viewSettledAt) && boundary.triggerAt <= boundary.viewSettledAt &&
+    Number.isFinite(boundary.stoppedAt) && boundary.viewSettledAt <= boundary.stoppedAt &&
+    run.endView === 'close' && boundary.overflow === 0);
+  const sampleSufficiency = !!report?.ok && boundary?.kind === 'descent' && report.stamps >= MIN_FRAMES;
+  return {
+    captureIntegrity: captureIntegrity ? 'intact' : 'invalid',
+    sampleSufficiency: sampleSufficiency ? 'sufficient' : 'insufficient',
+    minimumDistinctStamps: MIN_FRAMES,
+    distinctStamps: report?.stamps ?? 0,
+    attributionConfidence: !captureIntegrity || !sampleSufficiency ? 'exploratory-only' :
+      profiled && traced && profile?.ok && trace?.ok ? 'bounded-multi-source' : 'bounded-callback-only',
+    acceptanceEvaluation: 'not-evaluated'
+  };
+}
+
 module.exports = async (page, log) => {
   const { applyCpuThrottle, cpuThrottleStatus, requestedRate } = require('./lib/cpu-throttle');
   const startedAt = new Date().toISOString();
@@ -764,7 +823,7 @@ module.exports = async (page, log) => {
     fixture: FIXTURE,
     cpu: { session: cpuThrottleStatus(page), fresh: null },
     plan: {
-      windowMs: WINDOW_MS, delayMs: DELAY_MS, settleMs: SETTLE_MS, minimumCallbackRecords: MIN_FRAMES,
+      windowMs: WINDOW_MS, delayMs: DELAY_MS, settleMs: SETTLE_MS, minimumDistinctStamps: MIN_FRAMES,
       descents: DESCENTS, freshPage: FRESH_PAGE,
       profile: WANT_PROFILE, trace: WANT_TRACE, traceCategories: TRACE_CATEGORIES,
       instrumentation: 'rAF entry/exit, call classification by observed calls, reachable core and page entry points, GL program/status/upload/submit counters, __onView latency, playback and patch-step records',
@@ -802,7 +861,8 @@ module.exports = async (page, log) => {
       trigger: run ? run.trigger : null, window: run ? run.run : null,
       endView: run ? run.endView : null, viewAtTrigger: run ? run.viewAtTrigger : null,
       elapsedMs: run ? run.elapsedMs : null,
-      frameCount: frames.length,
+      frameCount: report?.stamps ?? 0, callbackCount: frames.length,
+      boundary: report?.boundary ?? null, quality: captureQuality(run, report, o),
       summary: report ? { intervals: report.intervals.map(x => x.d), span: report.spanMs, jsTotal: report.jsTotal, unaccountedMs: report.unaccountedMs } : null,
       maxInterval: maxI,
       ownerFrame: pick(owner),                 // the last callback at the opening stamp (compatibility)
@@ -973,11 +1033,11 @@ module.exports = async (page, log) => {
         await cdp.detach().catch(() => { });
       }
       const after = await page.evaluate(P.stateNow);
-      const report = await page.evaluate(probeReport, { fromIndex: (run && run.fromIndex) || 0 });
+      const report = await page.evaluate(probeReport, { sampleId: run?.boundary?.id });
       const rawFile = A.uniquePath(TOOL, '.frames.json', tag);
       const rawWrite = A.writeJson(rawFile, {
         tool: TOOL, tag, fixture: FIXTURE, tile,
-        run, declared: report.declared, absent: report.absent,
+        run, boundary: report.boundary, declared: report.declared, absent: report.absent,
         knownAbsent: report.knownAbsent, unreachable: report.unreachable,
         frames: report.frames, intervals: report.intervals, gl: report.gl,
         calls: report.calls, callsMs: report.callsMs, outsideMs: report.outsideMs,
@@ -991,7 +1051,8 @@ module.exports = async (page, log) => {
 
       guard('trigger-' + tag, !!(run && run.ok), tag + ': the descent trigger threw — ' + String((run && run.error) || 'no result'));
       guard('descent-opened-' + tag, !!(run && run.endView === 'close'), tag + ': the descent must end in the close-up; ended in ' + String(run && run.endView));
-      guard('frames-' + tag, !!(report && report.window.count >= MIN_FRAMES), tag + ': at least ' + MIN_FRAMES + ' frames are required, recorded ' + String(report && report.window.count));
+      guard('capture-integrity-' + tag, d.quality.captureIntegrity === 'intact', tag + ': capture must have a completed, lossless descent boundary');
+      guard('frames-' + tag, d.quality.sampleSufficiency === 'sufficient', tag + ': at least ' + MIN_FRAMES + ' distinct timestamps are required, recorded ' + d.quality.distinctStamps);
       guard('patch-state-' + tag, !!(after && after.population !== null), tag + ': __patch reported no population, so the simulation state of the window is unknown');
       guard('playback-preserved-' + tag, !!(before && after && before.playing === after.playing && before.speed === after.speed),
         tag + ': playback changed across the window (' + JSON.stringify({ before: { playing: before && before.playing, speed: before && before.speed }, after: { playing: after && after.playing, speed: after && after.speed } }) + ')');
@@ -1076,14 +1137,14 @@ module.exports = async (page, log) => {
           await cdp2.detach().catch(() => { });
         }
         const after2 = await p2.evaluate(P.stateNow);
-        const report2 = await p2.evaluate(probeReport, { fromIndex: (run2 && run2.fromIndex) || 0 });
+        const report2 = await p2.evaluate(probeReport, { sampleId: run2?.boundary?.id });
         guard('fresh-profile', !WANT_PROFILE || !!(profile2 && profile2.ok && profile2.attribution && profile2.attribution.ok), 'the fresh page\'s CPU profile must be attributable — ' + String((profile2 && (profile2.error || (profile2.attribution && profile2.attribution.reason))) || 'no profile'));
         guard('fresh-trace', !WANT_TRACE || !!(trace2 && trace2.ok && trace2.events > 0), 'the fresh page\'s trace must record events — ' + String(trace2 && trace2.events));
         const un2 = await p2.evaluate(probeUninstall);
         const rawFile2 = A.uniquePath(TOOL, '.frames.json', 'fresh');
         const rawWrite2 = A.writeJson(rawFile2, {
           tool: TOOL, tag: 'fresh', fixture: FIXTURE, tile: t2,
-          run: run2, frames: report2.frames, intervals: report2.intervals, gl: report2.gl,
+          run: run2, boundary: report2.boundary, frames: report2.frames, intervals: report2.intervals, gl: report2.gl,
           calls: report2.calls, callsMs: report2.callsMs, outsideMs: report2.outsideMs,
           onView: report2.onView, calibration: cal2, uninstall: un2,
         });
@@ -1106,7 +1167,8 @@ module.exports = async (page, log) => {
         };
         guard('fresh-trigger', !!(run2 && run2.ok), 'the fresh-page descent trigger threw — ' + String((run2 && run2.error) || 'no result'));
         guard('fresh-descent-opened', !!(run2 && run2.endView === 'close'), 'the fresh-page descent must end in the close-up; ended in ' + String(run2 && run2.endView));
-        guard('fresh-frames', !!(report2 && report2.window.count >= MIN_FRAMES), 'the fresh page recorded ' + String(report2 && report2.window.count) + ' frames');
+        guard('fresh-capture-integrity', measurements.fresh.quality.captureIntegrity === 'intact', 'fresh capture must have a completed, lossless descent boundary');
+        guard('fresh-frames', measurements.fresh.quality.sampleSufficiency === 'sufficient', 'the fresh page recorded ' + measurements.fresh.quality.distinctStamps + ' distinct timestamps; minimum ' + MIN_FRAMES);
         guard('fresh-page-errors', pageErrors.length === 0, 'the fresh page reported ' + pageErrors.length + ' error(s): ' + pageErrors.slice(0, 3).join(' | '));
         guard('fresh-page-uninstalled', !!(un2 && un2.ok), 'the fresh page\'s wrappers were not all restored: ' + String(un2 && (un2.mismatched || []).join(', ')));
         guard('fresh-gl-restored', !!(un2 && Number.isFinite(un2.glRestored) && un2.glRestored > 0), 'the fresh page\'s WebGL wrappers must be restored by count — ' + String(un2 && un2.glRestored) + ' restored');
@@ -1164,5 +1226,6 @@ module.exports = async (page, log) => {
 
 module.exports.TOOL = TOOL;
 module.exports.probes = { descentPageReady, probeInstall, probeRunDescent, probeReport, probeCalibrate, probeUninstall };
+module.exports.captureQuality = captureQuality;
 module.exports.traceSummary = traceSummary;
 module.exports.traceCategories = TRACE_CATEGORIES;

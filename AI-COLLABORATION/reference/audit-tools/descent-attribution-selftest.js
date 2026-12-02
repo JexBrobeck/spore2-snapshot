@@ -219,7 +219,7 @@ function drive(n, stepMs) {
     globalThis.requestAnimationFrame(function () { });
     drive(3);
 
-    const report = probeReport({ fromIndex: 0 });
+    const report = probeReport({ diagnosticSnapshot: true, fromIndex: 0 });
     check('Every callback gets its own record', report.window.count === 3, '3 frames', report.window.count);
     const f0 = report.frames[0], f1 = report.frames[1];
     check('A callback that stepped the patch and ran the 3D path is classified as both',
@@ -259,7 +259,7 @@ function drive(n, stepMs) {
     probeInstall({ apply: true, maxFrames: 2 });
     for (let i = 0; i < 4; i++) globalThis.requestAnimationFrame(function () { });
     drive(4);
-    const capped = probeReport({ fromIndex: 0 });
+    const capped = probeReport({ diagnosticSnapshot: true, fromIndex: 0 });
     check('The frame cap is honoured and overflow is reported', capped.window.count === 2 && capped.overflow === 2, '2 frames, 2 overflow', capped.window.count + ' frames, ' + capped.overflow + ' overflow');
     probeUninstall();
 
@@ -272,7 +272,7 @@ function drive(n, stepMs) {
     tickShared(60, 2);
     globalThis.requestAnimationFrame(function () { clock += 2; globalThis.draw(); });
     tick(300);
-    const shared = probeReport({ fromIndex: 0 });
+    const shared = probeReport({ diagnosticSnapshot: true, fromIndex: 0 });
     const si = shared.intervals[0] || null;
     check('Callbacks sharing a frame timestamp are grouped instead of counted as frames',
       shared.frames.length === 3 && shared.stamps === 2 && shared.callbacksPerStamp === 1.5,
@@ -297,13 +297,19 @@ function drive(n, stepMs) {
     const runPromise = probeRunDescent({ i: 3, j: 4, ms: 200, delay: 50 });
     drive(400);
     const run = await runPromise;
+    // Model callbacks delivered while the trace and CPU profile finish.
+    requestAnimationFrame(() => {});
+    requestAnimationFrame(() => {});
+    tickShared(200, 2);
+    requestAnimationFrame(() => {});
+    tickShared(300, 1);
     check('The descent trigger fires without throwing', run.ok === true, 'ok', JSON.stringify({ error: run.error }));
     check('The trigger records its rAF stamp and its own time',
       run.trigger && Number.isFinite(run.trigger.rafTs) && Number.isFinite(run.trigger.at), 'both times', JSON.stringify(run.trigger));
     check('The view settles in the close-up and the patch is built', run.endView === 'close' && !!globalThis.__patch, 'close with a patch', run.endView);
     check('The trigger happened after the requested delay', run.trigger.at - run.run.startedAt >= 50, '>= 50 ms', (run.trigger.at - run.run.startedAt).toFixed(1));
 
-    const report2 = probeReport({ fromIndex: run.fromIndex });
+    const report2 = probeReport({ sampleId: run.boundary.id });
     check('The descent window is cut from its own first frame', report2.window.count > 3 && report2.window.from === run.fromIndex, 'a window from fromIndex', report2.window.from + '..' + report2.window.to);
     check('The sampler callback is classified and the trigger frame carries the patch construction',
       report2.classes.sampler >= 1 && report2.frames.some(f => f.kind === 'game'),
@@ -313,6 +319,72 @@ function drive(n, stepMs) {
       'setView / openPatch / Patch timed', report2.frames.filter(f => f.ms && Object.keys(f.ms).length).length + ' frames with timings');
     check('The window records the playback state it ran in', !!report2.state && report2.state.playing === false && report2.state.view === 'close', 'playing false, close', JSON.stringify({ playing: report2.state.playing, view: report2.state.view }));
     check('The probe reports no absent target after a full run', report2.absent.length === 0, 'none absent', JSON.stringify(report2.absent));
+    check('Late callbacks from trace and profile shutdown are excluded',
+      run.boundary.endIndexExclusive < window.__descentAudit.state.frames.length &&
+      report2.frames.length === run.boundary.callbacksAtStop && report2.stamps === run.boundary.distinctStampsAtStop,
+      'frozen count despite live tail growth', JSON.stringify(run.boundary));
+    await Promise.resolve(); // the snapshot is fetched after asynchronous teardown in the real harness
+    const oldFrames = JSON.stringify(report2.frames);
+    const laterPromise = probeRunDescent({ i: 4, j: 5, ms: 400, delay: 50 });
+    drive(45);
+    const later = await laterPromise;
+    const laterReport = probeReport({ sampleId: later.boundary.id });
+    check('Repeated descents cannot contaminate earlier bounds',
+      later.boundary.startIndex >= run.boundary.endIndexExclusive && laterReport.frames.length > 0 &&
+      JSON.stringify(probeReport({ sampleId: run.boundary.id }).frames) === oldFrames,
+      'nonoverlap and immutable earlier rows', later.boundary.startIndex);
+    const postPromise = probeRunDescent({ kind: 'post-descent', ms: 400 });
+    drive(45);
+    const post = await postPromise;
+    check('Post-descent diagnostics are bounded separately and never qualify a descent',
+      post.boundary.startIndex >= later.boundary.endIndexExclusive && post.boundary.triggerAt === null &&
+      Tool.captureQuality(post, probeReport({ sampleId: post.boundary.id })).sampleSufficiency === 'insufficient',
+      'disjoint and diagnostic only', JSON.stringify(post.boundary));
+    probeUninstall();
+
+    reset();
+    probeInstall({ apply: true });
+    check('Previous page IDs cannot be used against fresh instrumentation',
+      !probeReport({ sampleId: run.boundary.id }).ok, 'missing completed ID', run.boundary.id);
+    const stateForFixtures = window.__descentAudit.state;
+    stateForFixtures.samples = new Map();
+    function replay(id, callbacks, stamps, appended, interrupted = false) {
+      stateForFixtures.frames = Array.from({ length: callbacks + appended }, (_, i) => ({
+        i, t: i < callbacks ? Math.floor(i * stamps / callbacks) * 100 : 4000 + i, dur: 1
+      }));
+      const boundary = Object.freeze({
+        id, kind: 'descent', startIndex: 0, endIndexExclusive: callbacks, callbacksAtStop: callbacks,
+        distinctStampsAtStop: stamps, startedAt: 0, stoppedAt: 4000, triggerAt: interrupted ? null : 100,
+        viewSettledAt: interrupted ? null : 110, overflow: 0
+      });
+      stateForFixtures.samples.set(id, { boundary, trigger: null, run: null });
+      const report = probeReport({ sampleId: id });
+      return { report, quality: Tool.captureQuality({ ok: !interrupted, boundary, endView: interrupted ? 'globe' : 'close' }, report) };
+    }
+    for (const [id, callbacks, stamps, appended] of [
+      ['original-session-2', 37, 12, 2], ['original-fresh', 25, 8, 10],
+      ['exactly-39', 39, 39, 0], ['callbacks-are-not-frames', 60, 20, 0]
+    ]) {
+      const { report, quality } = replay(id, callbacks, stamps, appended);
+      check(id + ' stays insufficient with intact capture',
+        report.frames.length === callbacks && report.stamps === stamps && report.intervals.length === stamps - 1 &&
+        quality.captureIntegrity === 'intact' && quality.sampleSufficiency === 'insufficient' &&
+        quality.attributionConfidence === 'exploratory-only',
+        'immutable counts and no sufficiency pass', JSON.stringify(quality));
+    }
+    const exact = replay('exactly-40', 40, 40, 0);
+    check('Exactly forty distinct stamps clear the floor',
+      exact.quality.sampleSufficiency === 'sufficient' && exact.quality.acceptanceEvaluation === 'not-evaluated',
+      'sufficient, no acceptance', JSON.stringify(exact.quality));
+    const empty = replay('empty', 0, 0, 0, true);
+    check('Empty interrupted samples are invalid with no fabricated intervals',
+      empty.quality.captureIntegrity === 'invalid' && empty.report.intervals.length === 0,
+      'invalid empty', JSON.stringify(empty.quality));
+    const interrupted = replay('interrupted', 45, 45, 0, true);
+    check('A missing trigger or incomplete transition cannot pass even with many records',
+      interrupted.quality.captureIntegrity === 'invalid' && interrupted.quality.sampleSufficiency === 'sufficient' &&
+      interrupted.quality.attributionConfidence === 'exploratory-only',
+      'capture invalid despite adequate numeric sample size', JSON.stringify(interrupted.quality));
     probeUninstall();
 
     /* ---------- 5. a missing required target refuses the install ---------- */
