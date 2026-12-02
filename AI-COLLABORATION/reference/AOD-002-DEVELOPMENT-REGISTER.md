@@ -619,3 +619,74 @@ unchanged, fungi 2,487/281,962 unchanged, no tile over cap, no page or console e
 
 **Next:** experimental live fauna integration with recorded lineage characteristics, bounded geometry and animation
 costs, explicit representative identity and a reversible flag.
+
+### WP-03c experimental live fauna (`?fauna=1`)
+
+Recorded animal lineages are now drawn in the live world behind a reversible flag. The mapping from record to body plan
+lives in `spike2/procedural/fauna-record.js` (pure, no three.js), so the renderer is not a second authority on what an
+animal is; the existing `fauna.js` / `rig.js` / `animation.js` modules are used unchanged apart from two optional
+plan-shape parameters (`tailSegs`, `neck`) that default to the plan's own values.
+
+**Identity and authority.** Every drawn animal is a *presentation representative* of a recorded lineage, never an
+authoritative individual: `representative: true`, `individualId: null`, a `recordId` beside a stable representative id
+`fauna:<recordId>@<tileKey>:<slot>`, and no population, position or collision value written back. With the flag off the
+page is unchanged (0 fauna instances, 0 fauna records, identical flora/fungi output).
+
+**Record → anatomy, all declared as derived.**
+
+| Recorded | Maps to | Source label |
+|---|---|---|
+| `L.limbs` 0 or 1 (none, fins) | `serpent` (axial) | `derived-record` |
+| `L.limbs` 2 (legs) | `quadruped` | `derived-record` |
+| `L.limbs` 3 (wings) | `flyer` (mass capped at 20 kg, `clamped: true`) | `derived-record` |
+| `biped`, `hexapod` | not reachable from these records; reported in `unreachablePlans` | — |
+| `L.size` 0/1/2 | 4 / 90 / 900 kg reference mass | `derived-class` |
+| `L.tail` 0/1/2 | 0 / 2 / 3 tail segments | `derived-class` |
+| `L.reach` 0..3 | neck ×1 / 1.08 / 1.18 / 1.05 | `derived-class` |
+| `diet` | quadruped gait: herb `graze`, omni `trot`, carn `canter`; palette hue | `derived-class` |
+| `L.skin` | palette value (thin ×1.0, scales ×0.82, fur ×1.14) | `derived-class` |
+| `land` / `L.breath` | contact: `land`, `air` (wings), `water` | `derived-record` |
+
+**Determinism.** A tile's animals are ordered by `hash32(tileKey|recordId)` and capped; the body cache key is
+`plan|mass|tail|neck|seed`, so arrival order cannot change any animal. A 12-shuffle test pins identical picks.
+
+**Budgets, enforced and reported.** Per tile: 4 organisms, 4000 triangles (24 per bone segment near, 20 per proxy far);
+suppression has named causes (organism, triangle, habitat, variant, grounding). Animation: 24 organisms per frame in a
+round-robin cursor — the first version spent a fixed 8 on the same animals and froze the rest, which is a defect with a
+counter, not a budget. Grounding for land animals uses the measured downhill direction; a flyer keeps a stated clearance
+and a swimmer sits at sea level. `directionless` counts a slope with no direction instead of tilting toward +y.
+
+**Measured scenes** (1280×800, cloud browser):
+
+| Scene | Result |
+|---|---|
+| `site=forest&fauna=1` | 239 animals / 60 tiles: 211 land quadrupeds, 28 airborne flyers; 72 aquatic suppressed as habitat; 0 over budget; 0 directionless; 0 console/page errors |
+| `lat=17.5&lon=-167.5&fauna=1` (coastal fixture) | 62 water serpents, 29 land quadrupeds, 51 flyers — three locomotion families at once |
+| `site=fungus&flora=1&fungi=1&fauna=1` | flora 1,093 / 314,756 tris; fungi 2,487 / 281,962 tris (unchanged); fauna 222; 0 over budget; fungi lean `measured` 2,487 and `directionless` 0; no errors |
+| `advance(160)` then `walkBack(160)` | rebases 1 → 2, tiles 53 → 56, live counts restored exactly (1,078 instanced / 7,696 instances / 57 meshes); animals still animating at the far point (209) |
+| `disposeRenderer()` | remaining 0 tiles, 1 mesh (water); fauna released 5 variants, flora 34+6 geometries; no errors |
+
+Motion is measured from emitted matrices, not inferred: 24 animals updated per frame, positions changing by up to 2.4 m
+and heading by up to 0.4 rad over 3.5 s; every animal is reached by the cursor within `deferred/24` frames (198 deferred
+means 9 frames per cycle, ~1.2 s at the cloud browser's ~5 fps).
+
+**Visual assessment — seen, not inferred.** Wide forest frames show quadrupeds standing on grass at the expected scale,
+with distant ones reading as green/brown bodies. A 6 m frozen close-up on bare ground shows a quadruped with four legs,
+body, neck and tail; the serpent fixture reads as a tapering segmented body lying on sand. What is *not* good: the
+skeleton is unskinned cylinders without the joint balls the procedural lab adds, so at close range it reads as jointed
+sticks; the 900 kg serpent fixtures are up to ~9 m long and dominate the frame at 6 m; animals overlap plants, fungi and
+each other without collision; and one flyer capture landed inside another animal, so the airborne body plan was not
+visually assessed. These are limitations of the presentation, not findings about the rig, whose rest pose and weld are
+covered by its own tests. No production visual quality is claimed.
+
+**Three follow-ups from the disposition.**
+
+1. A fallback recorded gradient is now carried into the world-space lean (`leanSources: recorded-gradient`), and a slope
+   with no direction is counted (`directionless`) rather than applied as a vertical lean.
+2. `morphologySource` survives the reduced resident-record interface for fungi.
+3. The coral basis comment now says what the code does: changing the reference axis does not reverse a cross product; the
+   measured sign of `u × v` selects the winding.
+
+**Still open, unchanged by this work:** bracket and interior-coral orientation coverage, complete foliage orientation
+coverage, and a visual assessment of the earlier winding fixes. The FL-01/FL-02/FU-01 probe closures are not a universal
+geometry certification. Repository reconciliation, the ordinary test runner and Codex's track are untouched.
