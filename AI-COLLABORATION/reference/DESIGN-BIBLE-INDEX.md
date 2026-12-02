@@ -1,6 +1,6 @@
-# Design Bible — consolidated index of twenty-eight preserved proposals
+# Design Bible — consolidated index of twenty-nine preserved proposals
 
-Twenty-eight design specifications authored by the independent auditor or supplied by the Director are indexed here. They
+Twenty-nine design specifications authored by the independent auditor or supplied by the Director are indexed here. They
 are preserved as documentation only. **Nothing in them is implemented**, no milestone in them is an implementation
 authorization, and no simulation, renderer, save or reference-hash behaviour depends on them. Counts in this heading and
 in the introduction describe the current index; older per-document verification notes below record the counts that were
@@ -8,7 +8,7 @@ accurate when each batch was published, and are preserved rather than renumbered
 **MASTER-001** is the proposed integrated design strategy; it coordinates the other proposals and **does not supersede any
 active technical acceptance gate**.
 
-Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All twenty-eight match the
+Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All twenty-nine match the
 supplied documents' digests; the three Cosmos files also match the Git blobs already published at `61273da`.
 
 | # | Document | Path | Bytes | SHA-256 | Git blob | Status |
@@ -41,6 +41,7 @@ supplied documents' digests; the three Cosmos files also match the Git blobs alr
 | 26 | ECONOMY-001 | `AI-COLLABORATION/reference/ECONOMY-001.md` | 34,239 | `9f82244b94e0ef4b3db41e3a9f04de35b0b3fb365012daf0b94bfe91bc034ac8` | `db65a0721c100a5a3cdda47af53104ef160042c5` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Economic design proposal only; authorizes no gameplay, simulation, trade, household or save implementation. |
 | 27 | GOVERNANCE-001 | `AI-COLLABORATION/reference/GOVERNANCE-001.md` | 36,872 | `6753634a55883629da1e268363c392a4c6c25bb3ef9cea85392354dd900370a5` | `f9bfcd393fdad15cb7b3f88c18b89336c0256ba1` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Political design proposal only; authorizes no governance, simulation, political-mechanism or save implementation. |
 | 28 | ARCHITECTURE-001 | `AI-COLLABORATION/reference/ARCHITECTURE-001.md` | 36,845 | `3f32f4e9a737ff71c6c8cd1136ad2a11bbc7655e31003a39cc44da950d237e25` | `2a17f8f54b46db97c8088ce28f583a796d7ed21b` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Architectural design proposal only; authorizes no architectural, settlement-renderer or simulation implementation. |
+| 29 | CONTACT-001 | `AI-COLLABORATION/reference/CONTACT-001.md` | 42,575 | `fb4c922dc9a9eb0ab83e2d26625d3afe92e1618a0ea39b186f6f41b9d201ac93` | `b99b6ad608a7d5b135880d30502e0a117d7292ee` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Contact design proposal only; authorises no contact, diplomacy, signal or simulation implementation. |
 
 ## Verification notes
 
@@ -97,3 +98,5 @@ authoritative design or implementation authorization.
 - GOVERNANCE-001 is a proposal alongside the other twenty-six and authorizes no governance or simulation implementation: none of its GOV-0–GOV-7 checkpoints or G01–G24 scenarios is executed or ratified by publication.
 - ARCHITECTURE-001 was measured after writing: 36,845 B / `3f32f4e9…` / `2a17f8f5…`, matching the supplied identities, with no reformatting or normalisation.
 - ARCHITECTURE-001 is a proposal alongside the other twenty-seven and authorises no architectural or simulation implementation: none of its ARCH-0–ARCH-7 checkpoints or ARCH-T01–ARCH-T24 scenarios is executed or ratified by publication.
+- CONTACT-001 was measured after writing: 42,575 B / `fb4c922d…` / `b99b6ad6…`, matching the supplied identities, with no reformatting or normalisation.
+- CONTACT-001 is a proposal alongside the other twenty-eight and authorises no corresponding contact, diplomacy, signal, save or simulation implementation; none of its CONTACT-0–CONTACT-7 checkpoints or CT01–CT24 scenarios is executed or ratified by publication.
