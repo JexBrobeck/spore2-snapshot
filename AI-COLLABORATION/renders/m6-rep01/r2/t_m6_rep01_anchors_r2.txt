@@ -1,0 +1,41 @@
+PASS both neighbouring tiles have a population — 13 / 13
+PASS no id is rendered by two resident tiles — shared 0
+PASS ownership audit reports one owner per id — 26 ids
+PASS control: a duplicated id across tiles is detected — [{"id":"x|2","a":"t1","b":"t2"}]
+PASS every anchor lies inside the tile rendering it
+PASS canonical position reconstructs from tile-local position — worst 0.00e+0
+PASS control: the old (si + u)/nw mapping is detectably wrong — 0.2444 vs 0.2442
+PASS anchors inside an ownership hole are rejected by the outer tile — rejected 6
+PASS no hole anchor is rendered by the outer tile — kept 7
+PASS canonical sub-bucket is 4 m — SUB_M 4
+PASS a dense fixture has a non-empty local population — 11 anchors
+PASS density tracks the qualified planner within a factor — 11 vs ~8.3 in 442 m²
+PASS candidate work is bounded by the tile area — 30 candidates for 442 m²
+PASS control: zero cover renders nothing — kept 0
+PASS less cover yields fewer representatives — 2 < 11
+PASS candidate count is not multiplied per lineage — 30 buckets
+PASS mid tile has a population — 426 anchors
+PASS fine tiles never duplicate an id among themselves — 9506 rendered / 9506 unique
+PASS mid-band anchors are produced by the near-band tiles too — 426 compared
+PASS rotation, scale, model and lineage survive the band change — 426/426
+PASS retained representatives do not move horizontally across bands — max displacement 0
+PASS presentation share comes from the declared band — share 0.0429
+PASS fine population is the larger set — 9506 > 426
+PASS mid set is nested in the fine set — missing 0 of 426
+PASS mid budget is binding and suppression recorded — 6 kept, 420 suppressed
+PASS near budgets are binding at the same time — suppressed 306 across 1,024 tiles
+PASS nested while both budgets actively constrain — 6 mid anchors checked, missing 0
+PASS control: a non-nested id is detected — w424242|40,30|L11|B0.0
+PASS every anchor got a matrix — 426/426
+PASS matrices carry finite position, rotation and scale
+PASS no anchor is reported rendered without a matrix
+PASS control: no owned surface means no rendered id — rendered 0
+PASS control: anchors from another world share no identity
+PASS no duplicate identities inside a plan — 426 unique of 426
+PASS the antimeridian addresses one cell from both sides — i 143
+PASS wrapped requests mint identical identities — 436 / 436
+PASS identity uses the wrapped cell index
+PASS wrapped requests keep identical positions
+PASS high latitude keeps finite anchors — 400 anchors
+
+39 passed, 0 failed

@@ -42,3 +42,23 @@ Allocation is lazy and bounded: only requested cells are planned, per-bucket and
 ## Limitations
 
 **No browser execution of the hook**, so there is no rendered evidence here: no screenshot, no measured instance matrices, no confirmation that the anchors look right on the mesh. Everything above is mathematical and Node-measured. The anchor quota also uses a presentation budget (`cover × cap`) as a second ceiling beside the physical stem estimate, because the experimental cell is ~9.6e9 m² and the physical estimate saturates for any real cover; that is a presentation decision, stated rather than hidden. Native performance is not measured.
+
+## Revision 2 — geographic ownership and vegetation-scale anchors
+
+Revision 1 mapped anchors with `(si + u)/nw`, which put the same population in every tile of a cell; the audit rejected
+rendered continuity. Revision 2 converts canonical to local as `u = a.u*nw - si` and rejects anything outside the owned
+rectangle, leaves ownership-hole ground to the nested tile, and uses a canonical **4 m sub-bucket** inside the cell
+addressed by index arithmetic, so density is vegetation-scale without a planet-wide inventory.
+
+Membership is a hash threshold rather than a list prefix: an anchor exists in a band when `hash(id) < p`, with `p`
+proportional to recorded cover (normalised across lineages) and to the band's density. That makes mid a strict subset of
+near regardless of which tile asks, and removes the order dependence a truncated list would have.
+
+Morphology is the anchor's own rotation and scale; retained individuals no longer take the tile-index rotation or the
+mid-band 1.9 stand multiplier, which stay with the aggregate representation. World identity is the planet seed
+(`w424242`), not the constant `live`.
+
+Measured: Node 39/39, edge suites preserved. Browser: 3,291 anchored instances over 60 resident tiles with 0 duplicate
+ids and 0 rendered without a matrix; after walking away and back, 3,291/3,291 ids retained at 0 displacement. Known
+limits: no explicit LOD swap, eviction/reconstruction or native performance measured in the browser; a suppressed anchor
+is never relocated, but same-position anchors of different lineages are legal and drawn as separate individuals.

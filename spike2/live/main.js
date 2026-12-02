@@ -555,19 +555,27 @@ function buildTile(it) {
   const RP = window.SpikeRepresentative;
   const SA = window.SpikeStableAnchors;
   /* M6-REP-01 prototype, opt-in with ?anchors=1 so the qualified default path is untouched while it is experimental.
-   * One model cell per tile; the tile covers the sub-rectangle (si/nw, sj/nh) of that cell, so an anchor's canonical
-   * position inside the cell maps into tile-local coordinates without changing its identity. */
+   * Revision 2: a canonical 4 m sub-bucket belongs to the tile whose owned rectangle contains its centre, and the tile
+   * converts that canonical position into its own local frame (u = a.u*nw - si). It never maps the whole cell into every
+   * tile, and a bucket inside an ownership hole is left to the nested tile that actually owns it. */
   const ANCHORS_ON = SA && /[?&]anchors=1\b/.test(location.search);
+  const WORLD_ID = 'w' + (window.__planet && (window.__planet.seed !== undefined ? __planet.seed : (__planet.id || 0)) || 424242);
   let anchorPlan = null, plan;
   if (ANCHORS_ON) {
-    anchorPlan = SA.planRegion({ world: 'live', worldW: W, totalCap: 240, perBucketCap: 48,
-      bandShare: ex.nw >= 8 ? 1 : ex.nw >= 2 ? 1 / 4 : 1 / 8,
-      cells: [{ i: it.i, j: it.j, areaM2: Math.max(1, (width * ex.nw) * (depth * ex.nh)),
-        entries: eco.list.map(o => ({ lineage: o.e.sp.id, cover: o.cover, model: o.e.kind })) }] });
+    const drawnIds = new Set();
+    if (lastResolve && lastResolve.drawn) for (const t of lastResolve.drawn) for (const q of (t.instances || [])) if (q.stable) drawnIds.add(q.id);
+    anchorPlan = SA.planOwnedRegion({
+      world: WORLD_ID, worldW: W, i: it.i, j: it.j, nw: ex.nw, nh: ex.nh, si: it.si, sj: it.sj,
+      cellWM: width * ex.nw, cellHM: depth * ex.nh, band: it.band,
+      cap: VEG_CAP_PER_TILE, retained: drawnIds,
+      inHole: (u, v) => insideHole(u, v) || gAt(ex.x0 + u * width, ex.z0 + v * depth) < 0.4,
+      entries: eco.list.map(o => ({ lineage: o.e.sp.id, cover: o.cover, model: o.e.kind }))
+    });
     plan = { representatives: anchorPlan.anchors.map(a => ({
-      u: (it.si + a.u) / ex.nw, v: (it.sj + a.v) / ex.nh,
-      lineage: a.lineage, model: a.model, scale: a.scale, anchorId: a.id, anchorSlot: a.slot })),
-      allocated: anchorPlan.kept, habitatRejected: 0, budgetSuppressed: anchorPlan.suppressed };
+      u: a.lu, v: a.lv, lineage: a.lineage, model: a.model, scale: a.scale, rotation: a.rotation,
+      anchorId: a.id, anchorSlot: a.slot })),
+      allocated: anchorPlan.kept, habitatRejected: anchorPlan.habitatRejected, budgetSuppressed: anchorPlan.suppressed,
+      candidates: anchorPlan.candidates, collisions: anchorPlan.collisions };
   } else {
     plan = (RP && RP.localRepresentatives)
       ? RP.localRepresentatives({ seed: 424242, key: it.key, count: target, weights: weights, lineage: lineage, model: modelIdx,
@@ -581,10 +589,12 @@ function buildTile(it) {
     const x = ex.x0 + rp.u * width, z = ex.z0 + rp.v * depth;
     if (gAt(x, z) < 0.4) continue;                       // terrestrial organisms never appear underwater
     const kind = typeof rp.model === 'number' ? rp.model : 1;
-    kept.push({ u: rp.u, v: rp.v, kind: kind, scale: rp.scale, lineage: rp.lineage, anchorId: rp.anchorId });
+    kept.push({ u: rp.u, v: rp.v, kind: kind, scale: rp.scale, rotation: rp.rotation, lineage: rp.lineage, anchorId: rp.anchorId });
     perKind[kind]++;
   }
   let vegShifted = 0, vegShiftMax = 0;
+  const matrixSamples = [];            // anchored ids with the matrix actually written, for independent verification
+  let anchorRendered = 0;              // every anchored instance that reached setMatrixAt, not just the samples
   const dummy = new THREE.Object3D();
   for (let kind = 0; kind < KINDS.length; kind++) {
     const n = perKind[kind];
@@ -607,12 +617,17 @@ function buildTile(it) {
       const shift = Math.abs(y - fieldY);
       if (shift > 1e-9) { vegShifted++; vegShiftMax = Math.max(vegShiftMax, shift); }
       dummy.position.set(x, y, z);
-      dummy.rotation.set(0, h2(it.i, it.j + it.sj, w * 7 + kind) * Math.PI * 2, 0);
-      const big = it.band === 'near' ? 1 : 1.9;
+      /* A retained anchored individual keeps its own rotation and scale: no tile-index rotation, no mid-band 1.9 stand
+       * multiplier. Those belong to the aggregate/stand representation, which is a separate presentation. */
+      const anchored = !!p.anchorId;
+      dummy.rotation.set(0, anchored ? p.rotation : h2(it.i, it.j + it.sj, w * 7 + kind) * Math.PI * 2, 0);
+      const big = anchored ? 1 : (it.band === 'near' ? 1 : 1.9);
       const sc = (p.scale || 1) * big;
       dummy.scale.set(sc, sc, sc);
       dummy.updateMatrix();
       inst.setMatrixAt(w, dummy.matrix);
+      if (p.anchorId) anchorRendered++;
+      if (p.anchorId && matrixSamples.length < 40) matrixSamples.push({ id: p.anchorId, matrixIndex: w, matrix: dummy.matrix.elements.slice() });
       w++;
     }
     inst.instanceMatrix.needsUpdate = true;
@@ -628,6 +643,8 @@ function buildTile(it) {
       fungal: eco.fungal, allocated: plan.allocated, habitatRejected: plan.habitatRejected,
       budgetSuppressed: plan.budgetSuppressed },
     anchors: anchorPlan ? { kept: anchorPlan.kept, suppressed: anchorPlan.suppressed, bandShare: anchorPlan.bandShare,
+      band: anchorPlan.band, candidates: anchorPlan.candidates, habitatRejected: anchorPlan.habitatRejected,
+      collisions: anchorPlan.collisions, world: anchorPlan.world,
       ids: anchorPlan.anchors.slice(0, 40).map(a => a.id) } : null,
     instances: kept.map(p => ({ lineage: p.lineage, kind: p.kind, u: p.u, v: p.v, scale: p.scale,
       id: p.anchorId || (p.lineage + '@' + it.i + ':' + it.j + ':' + it.si + ':' + it.sj + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6)),
@@ -635,6 +652,7 @@ function buildTile(it) {
     edge: edge, holes: holes, sig: holeSignature(it),
     edgesig: (EC && lastResolve && lastResolve.drawn) ? EC.boundarySignature(it, lastResolve.drawn, { W: W, H: H, R: R, latScale: LAT_SCALE }) : '',
     raw: raw, rawField: rawField, vegShifted: vegShifted, vegShiftMax: +vegShiftMax.toFixed(4),
+    matrixSamples: matrixSamples, anchorRendered: anchorRendered,
     quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
   buildCount++;
   buildDurations.push(rec.builtMs);
@@ -1164,6 +1182,11 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
       construction: 'every shared interval is enumerated (outer edges and hole edges, several neighbours per side, modulo-wrap); the finer side follows the coarser grid line; conflicting corners are reported, never averaged' };
   },
   /* M6-REP-01 prototype report: opt-in anchors only, presentation only. */
+  anchorIds: () => {
+    const out = [];
+    for (const rec of tiles.values()) if (rec.anchors) out.push({ key: rec.key, ids: rec.instances.filter(q => q.stable).map(q => q.id) });
+    return out;
+  },
   anchorReport: () => {
     const out = { enabled: !!(window.SpikeStableAnchors && /[?&]anchors=1\b/.test(location.search)), tiles: 0,
       anchors: 0, suppressed: 0, bands: {}, sample: [] };
@@ -1171,8 +1194,10 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
       if (!rec.anchors) continue;
       out.tiles++; out.anchors += rec.anchors.kept; out.suppressed += rec.anchors.suppressed;
       out.bands[rec.anchors.bandShare] = (out.bands[rec.anchors.bandShare] || 0) + 1;
-      if (out.sample.length < 8) out.sample.push({ key: rec.key, bandShare: rec.anchors.bandShare,
-        ids: rec.anchors.ids.slice(0, 3), stable: rec.instances.slice(0, 3).map(i => i.stable) });
+      out.renderedWithoutMatrix = (out.renderedWithoutMatrix || 0) + Math.max(0, rec.anchors.kept - rec.anchorRendered);
+      if (out.sample.length < 8) out.sample.push({ key: rec.key, band: rec.anchors.band, bandShare: rec.anchors.bandShare,
+        candidates: rec.anchors.candidates, kept: rec.anchors.kept, matrices: rec.matrixSamples.length,
+        ids: rec.matrixSamples.slice(0, 2).map(m => ({ id: m.id, matrixIndex: m.matrixIndex, e: m.matrix.slice(0, 4).map(v => +v.toFixed(4)) })) });
     }
     return out;
   },

@@ -205,8 +205,146 @@
       bounded: plan.anchors.length <= plan.totalCap };
   }
 
+  /* ----------------------------------------------------------------------------------------------------------------
+   * Revision 2: sub-bucket anchors at vegetation scale, owned by geography rather than by whoever builds first.
+   *
+   * The Revision 1 lattice was 16 slots across a whole model cell (~109 km), about 6.8 km apart — a cell-level identity
+   * with no vegetation density. These anchors use a canonical SUB_M-metre sub-bucket inside the cell. Membership is a
+   * threshold on the hash of the canonical sub-bucket, so a band keeps exactly the buckets whose hash passes its own
+   * density threshold: no enumeration of the planet, no list to truncate, identical membership wherever the bucket is
+   * asked for. Because the mid threshold is always below the near threshold, mid ⊂ near by construction.
+   * ---------------------------------------------------------------------------------------------------------------- */
+  const SUB_M = 4;                       // canonical sub-bucket edge, metres — vegetation presentation scale
+  const NEAR_PER_M2 = 0.021;              // same presentation ceiling the qualified planner uses (main.js VEG_PER_M2)
+  const MID_PER_M2 = 0.0009;              // ditto, mid band (VEG_MID_PER_M2)
+
+  function bandShareOf(band) { return band === 'mid' ? MID_PER_M2 / NEAR_PER_M2 : 1; }
+  function densityOf(band) { return band === 'mid' ? MID_PER_M2 : NEAR_PER_M2; }
+
+  /** Sub-bucket index inside a model cell, from metres. Canonical: depends on cell extent and SUB_M only. */
+  function subOf(xM, yM) { return { sx: Math.floor(xM / SUB_M), sy: Math.floor(yM / SUB_M) }; }
+
+  /** Revision-2 identity: world | cell | lineage | sub-bucket. No tile, no level, no order. */
+  function subIdentity(world, i, j, lineage, sx, sy) {
+    return world + '|' + i + ',' + j + '|L' + lineage + '|B' + sx + '.' + sy;
+  }
+
+  /**
+   * Plan the anchors a tile actually owns.
+   *
+   * The tile covers the sub-rectangle (si/nw, sj/nh) of model cell (i, j). Ownership is decided by geography first:
+   * every canonical sub-bucket whose centre lies inside that rectangle belongs to this tile, and to no other. A bucket
+   * that falls inside an ownership hole is *not* owned here — the nested tile whose rectangle the hole is owns it — so
+   * no id is ever rendered twice.
+   *
+   * @param object o { world, i, j, worldW, nw, nh, si, sj, cellWM, cellHM, entries:[{lineage, cover, model}], band,
+   *                    cap, retained:Set of ids, inHole(u,v) }
+   * @returns { anchors, candidates, keptPerLineage, suppressed, habitatRejected, collisions, bandShare }
+   */
+  function planOwnedRegion(o) {
+    const world = o.world || WORLD_DEFAULT;
+    const W = o.worldW === undefined ? 0 : o.worldW | 0;
+    const iRaw = o.i | 0;
+    const i = W > 0 ? ((iRaw % W) + W) % W : iRaw;
+    const j = o.j | 0;
+    const nw = Math.max(1, o.nw | 0), nh = Math.max(1, o.nh | 0);
+    const si = o.si | 0, sj = o.sj | 0;
+    const cellWM = o.cellWM > 0 ? o.cellWM : 1, cellHM = o.cellHM > 0 ? o.cellHM : 1;
+    const band = o.band === 'mid' ? 'mid' : 'near';
+    const share = Number.isFinite(o.bandShare) ? Math.max(0, Math.min(1, o.bandShare)) : bandShareOf(band);
+    const density = Number.isFinite(o.density) ? o.density : densityOf(band);
+    const cap = o.cap === undefined ? 900 : Math.max(0, o.cap | 0);
+    const retained = o.retained instanceof Set ? o.retained : new Set();
+    const inHole = typeof o.inHole === 'function' ? o.inHole : () => false;
+    const entries = Array.isArray(o.entries) ? o.entries : [];
+
+    /* The owned rectangle in cell-local metres, and the sub-buckets whose centres fall inside it. */
+    const x0 = (si / nw) * cellWM, x1 = ((si + 1) / nw) * cellWM;
+    const y0 = (sj / nh) * cellHM, y1 = ((sj + 1) / nh) * cellHM;
+    const bx0 = Math.ceil(x0 / SUB_M - 0.5), bx1 = Math.floor(x1 / SUB_M - 0.5);
+    const by0 = Math.ceil(y0 / SUB_M - 0.5), by1 = Math.floor(y1 / SUB_M - 0.5);
+    const nx = Math.max(0, bx1 - bx0 + 1), ny = Math.max(0, by1 - by0 + 1);
+
+    const anchors = [];
+    const bucketCount = nx * ny;                 // distinct sub-buckets the tile owns, counted once
+    /* Coverage is normalised across lineages so the tile's total density matches the qualified planner; without this a
+     * cell with three lineages rendered three times the intended ceiling. */
+    const totalCover = entries.reduce((a, e) => a + Math.max(0, Math.min(1, Number.isFinite(e.cover) ? e.cover : 0)), 0) || 1;
+    let habitatRejected = 0, suppressed = 0, collisions = 0;
+    const perLineage = [];
+    for (const e of entries) {
+      const lineage = e.lineage;
+      const cover = Number.isFinite(e.cover) ? Math.max(0, Math.min(1, e.cover)) : 0;
+      /* Per-sub-bucket keep probability. The band's density already carries the band share, so multiplying by share
+       * again would apply it twice and flatten the mid band to a handful of anchors. */
+      const p = (cover / totalCover) * density * SUB_M * SUB_M;
+      if (!(p > 0)) { perLineage.push({ lineage: lineage, candidates: bucketCount, kept: 0 }); continue; }
+      let keptHere = 0;
+      for (let sy = by0; sy <= by1; sy++) {
+        for (let sx = bx0; sx <= bx1; sx++) {
+          const cu = ((sx + 0.5) * SUB_M) / cellWM, cv = ((sy + 0.5) * SUB_M) / cellHM;   // canonical
+          const id = subIdentity(world, i, j, lineage, sx, sy);
+          const score = hash01(world, 'kai', i, j, lineage, sx, sy, 'keep');
+          if (!(score < p) && !retained.has(id)) continue;
+          const lu = cu * nw - si, lv = cv * nh - sj;                                    // tile-local (Revision 2 A)
+          if (!(lu >= 0 && lu < 1 && lv >= 0 && lv < 1)) continue;                       // outside what we own
+          if (inHole(lu, lv)) { habitatRejected++; continue; }                            // the nested tile owns it
+          anchors.push({
+            id: id, world: world, i: i, j: j, lineage: lineage, slot: { sx: sx, sy: sy },
+            u: cu, v: cv, lu: lu, lv: lv, rank: score,
+            model: e.model === undefined ? 0 : e.model,
+            scale: 0.75 + 0.5 * hash01(world, i, j, lineage, sx, sy, 'scale'),
+            rotation: hash01(world, i, j, lineage, sx, sy, 'turn') * Math.PI * 2,
+            retained: retained.has(id),
+            presentation: true, representativeOnly: true, individual: false
+          });
+          keptHere++;
+        }
+      }
+      perLineage.push({ lineage: lineage, candidates: bucketCount, kept: keptHere });
+    }
+    /* Canonical order: retained first (a rebuild must not replace an anchor already on screen), then by hash rank. */
+    anchors.sort((a, b) => (b.retained - a.retained) || (a.rank - b.rank) || (a.id < b.id ? -1 : 1));
+    const kept = anchors.slice(0, cap);
+    suppressed += anchors.length - kept.length;
+    /* Same-position, different-lineage pairs are legal and stay; identical ids would be a defect and are counted. */
+    const seen = new Set();
+    for (const a of kept) { if (seen.has(a.id)) collisions++; else seen.add(a.id); }
+    return { world: world, cell: { i: i, j: j }, tile: { si: si, sj: sj, nw: nw, nh: nh }, band: band,
+      bandShare: density / NEAR_PER_M2, density: density, subM: SUB_M, candidates: bucketCount,
+      anchors: kept, kept: kept.length, suppressed: suppressed,
+      habitatRejected: habitatRejected, collisions: collisions, perLineage: perLineage,
+      bounds: { x0: x0, x1: x1, y0: y0, y1: y1 }, bounded: true, planetWideInventory: false };
+  }
+
+  /**
+   * Pure render contract: one matrix per anchor, or none at all. No anchor may be reported as rendered without one, and
+   * no matrix may exist without an id. Morphology is the anchor's own; the caller may not substitute a tile rotation or
+   * a band scale multiplier for a retained individual.
+   */
+  function renderEntries(anchors, groundOf) {
+    const out = [];
+    for (const a of anchors) {
+      const y = typeof groundOf === 'function' ? groundOf(a) : null;
+      if (!Number.isFinite(y)) continue;                       // no owned surface here: not rendered
+      out.push({ id: a.id, lineage: a.lineage, model: a.model,
+        position: { u: a.lu, v: a.lv, y: y }, rotationY: a.rotation, scale: a.scale });
+    }
+    return out;
+  }
+
+  /** Ownership audit across resident tiles: each id must appear once. */
+  function auditOwnership(tiles) {
+    const owners = new Map(), dups = [];
+    for (const t of tiles || []) for (const id of t.ids || []) {
+      if (owners.has(id)) dups.push({ id: id, a: owners.get(id), b: t.key }); else owners.set(id, t.key);
+    }
+    return { ids: owners.size, duplicates: dups.length, sample: dups.slice(0, 4) };
+  }
+
   const api = { LATTICE, SLOTS, WORLD_DEFAULT, hash01, slotUV, identity, rankedSlots, anchorQuota,
-    planCellAnchors, planRegion, idSet, retainedIds, isNested, audit };
+    planCellAnchors, planRegion, idSet, retainedIds, isNested, audit,
+    SUB_M, NEAR_PER_M2, MID_PER_M2, bandShareOf, densityOf, subOf, subIdentity, planOwnedRegion, renderEntries, auditOwnership };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.SpikeStableAnchors = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
