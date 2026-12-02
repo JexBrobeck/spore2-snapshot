@@ -1,0 +1,8 @@
+browser exit 1
+verifier exit 1
+unique locations exit 1
+negative controls exit 1
+complete verifier exit 0
+complete unique locations exit 0
+complete controls exit 1
+supplemental reducer exit 0
