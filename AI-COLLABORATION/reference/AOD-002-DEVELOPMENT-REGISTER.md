@@ -25,8 +25,8 @@ CANDIDATE READY FOR AUDIT / BLOCKED / EXPERIMENTAL / SUPERSEDED / REJECTED BY DE
 
 | # | Target | Why it is queued |
 |---|--------|------------------|
-| B-1 | `spike2/procedural/index.html?view=wide&seed=1` | First render of the harness: proves lighting, terrain bands, fog, sky, no black screen |
-| B-2 | same page, `?view=forest`, `?view=fungi`, `?view=fauna`, `?view=town` | Subjects framed and legible; triangle counts from `renderer.info`, not arithmetic |
+| B-1 | `spike2/procedural/index.html?view=wide&seed=1` | **PARTIAL** — rendered at 320x899: scene is lit, sky/fog/terrain visible, HUD shows 223 instances / 25,105 tris / 25 draw calls. Defects seen: pale near-white ground and large white settlement fields, trees read as bare twigs at this distance, and the legend panel overlaps the HUD at narrow widths. |
+| B-2 | same page, `?view=forest`, `?view=fungi`, `?view=fauna`, `?view=town` | **QUEUED** — the four subject views were not opened; the count above is the harness's arithmetic total, not `renderer.info`. |
 | B-3 | `?seed=1` twice, `?stats=1` | Determinism of instance and triangle counts across loads |
 | B-4 | Wire `flora`/`fungi` into `spike2/live/main.js` behind a flag, then the same four views | Integration with real terrain, not the synthetic patch |
 | B-5 | `tilestream` adopted in `main.js` residency | Multi-tile ring, hysteresis feel, frame cost |
