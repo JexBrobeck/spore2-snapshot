@@ -1,0 +1,27 @@
+[
+  {
+    "site": "forest",
+    "keys": 60,
+    "errors": []
+  },
+  {
+    "site": "grass",
+    "keys": 56,
+    "errors": []
+  },
+  {
+    "site": "fungus",
+    "keys": 56,
+    "errors": []
+  },
+  {
+    "site": "mixed",
+    "keys": 56,
+    "errors": []
+  },
+  {
+    "site": "zero",
+    "keys": 56,
+    "errors": []
+  }
+]

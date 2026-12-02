@@ -1,0 +1,1 @@
+[{"scenario":"straight","display":{"before":60,"after":60},"errors":[]},{"scenario":"multidirectional","display":{"before":56,"after":56},"errors":[]},{"scenario":"antimeridian","display":{"before":54,"after":54},"errors":[]},{"scenario":"high-latitude","display":{"before":70,"after":70},"errors":[]}]
