@@ -18,6 +18,16 @@ Observed on 2026-12-02 in this cloud chat (`/workspace/chats/24cd7c935e4f6b1f6a2
 | Browser | Cloud browser panel with a ticketed preview origin; WebGL renders at a few frames per second; port 3000 is the only served port and serves whichever worktree started it. Verified. Browser sessions are expendable and can be exhausted mid-turn. |
 | Static server | `python3 -m http.server` works; `pkill -f "http.server 3000"` once killed the agent's own shell — start with `setsid`, stop by PID. Verified. |
 
+## Session 2 browser findings (verified)
+
+| Capability | Finding |
+|---|---|
+| Viewport control | `preview_playwright` with `page.setViewportSize({width,height})` plus `page.screenshot({path})` writes real 1280×800 PNGs into the workspace. `preview_screenshot` on its own captured a 320 px-wide viewport even after `setViewportSize`; use the Playwright path for review images. |
+| Same-origin URL checks | A page can `fetch('./module.js')` and assert on its text, which is how a stale cached ES module was identified rather than guessed at. |
+| ES module caching | The static server sends no cache headers, and Chromium reused a cached module across reloads even with a cache-busting query on the page URL. Module imports must carry their own `?v=` suffix. |
+| Renderer measurement | `renderer.info.render.triangles/calls` and `renderer.info.memory.geometries` are readable per frame and differ substantially from build arithmetic (e.g. 43,033 built vs 99,217 submitted). Both must be reported; neither substitutes for the other. |
+| Screenshot inspection | PNGs in the workspace can be read back as images through `read_files`, so visual claims can be checked against the picture instead of inferred from statistics. |
+
 ## Assumptions, stated as such
 
 - That a new Director message is always available to resume work. The environment offers no way to create one.

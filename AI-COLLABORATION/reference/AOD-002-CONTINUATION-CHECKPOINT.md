@@ -1,38 +1,59 @@
 # AOD-002 continuation checkpoint
 
-Written at the end of the first AOD-002 session. Read this first; it is enough to resume.
+Written at the end of the second AOD-002 session. Read this first; it is enough to resume.
 
 ## State
 
-- Branch `aod-001/surfaces` at `d14fe95` (pushed). Base `eefd5fe`.
-- Ten modules in `spike2/procedural/`, six suites plus the harness export test, **128 checks passing**:
-  `flora` 22, `fauna` 29, `fungi` 13, `camera+materials` 19, `settlement+budget` 29, `tilestream+hud` 16.
-- Harness `spike2/procedural/index.html` committed but **never rendered**. Browser queue item B-1.
-- M6-REP-01 R4 `c3dabc9` on `m6-rep-01-stable-anchors`, awaiting independent audit; do not revise it again this campaign.
+- Branch `aod-001/surfaces` at `fd3deb7` (pushed). Session 1 head `d14fe95`.
+- Eleven modules in `spike2/procedural/` (ten ES modules plus UMD `settlement.js`/`budget.js`), seven suites plus
+  the harness export test — **241 checks passing**: rig 30, fauna 29, fungi 29, settlement 67, tilestream 23,
+  flora 32, camera+materials 19, harness exports 12.
+- The harness page has now been rendered in a cloud browser at 1280×800 in all five views, and at 320/480/768/1280
+  for the panel layout. Screenshots and measurements:
+  `spore2-docs/AI-COLLABORATION/renders/aod-002/wp09-lab/`.
+- M6-REP-01 R4 `c3dabc9` on `m6-rep-01-stable-anchors`, awaiting independent audit; not revised this campaign.
 - Register: `AOD-002-DEVELOPMENT-REGISTER.md`. Environment limits: `AOD-002-ENVIRONMENT-CAPABILITIES.md`.
+
+## What the browser changed
+
+Four of this session's six fixes exist because the harness was actually looked at: vertex colours were uploaded
+as linear (chalk ground), leaf thinning assumed two quads per anchor (frond trees overran their cap), coarse LODs
+shrank the tree, and the rig's root ignored its rest orientation (animals stood on their tails). Each now has a
+check that fails on the old behaviour. Trust the picture over the green suite.
 
 ## Next three tasks, in order
 
-1. **B-1/B-2** — serve `spore2-aod` on port 3000, open `spike2/procedural/index.html?view=wide&seed=1`, screenshot,
-   confirm a lit scene and a readable HUD, then the four subject views; record what is actually visible and replace the
-   arithmetic triangle count with `renderer.info`.
-2. **WP-02b** — integrate `flora.js` into `spike2/live/main.js` behind `?flora=1`, replacing the current instanced
-   vegetation on the real terrain while keeping the existing path as the default. Node-check, then browser item B-4.
-3. **WP-03b** — same treatment for `fungi.js` and one animated `fauna.js` creature, then `tilestream.js` for the
-   multi-tile ring (B-5).
+1. **WP-02b — flora into the real renderer.** In `spike2/live/main.js`, behind `?flora=1`, replace instanced
+   vegetation with `flora.js`: species from the site's ecological records, model seed = species + canonical anchor
+   id, LOD by distance with geometry cached and never rebuilt on camera motion, per-region triangle/instance
+   budgets from `budget.js`, geometry disposed on tile eviction, existing renderer untouched as the default path.
+   Mark M6-REP-01 R4 as an experimental dependency wherever anchor ids are consumed.
+2. **WP-03b/WP-04b** — `?fungi=1` (all five kinds, record → morphology, independent budget) and `?fauna=1`
+   (one rigged creature, `poseLocomotion` per plan, ground-following) in the same renderer.
+3. **B-4 then B-5** — browser-verify those flags on real terrain and record `renderer.info`; then add the missing
+   admission hook to `spike2/stream.js` so `tilestream.planFrame` can order builds rather than only rank them.
 
-If no browser is available: do WP-02b/WP-03b source integration anyway, keep Node suites green, commit each with
-"browser verification pending", and move to the next module rather than waiting.
+If no browser is available: do WP-02b source integration anyway, keep the suites green, commit with "browser
+verification pending", and queue B-4 rather than waiting.
 
 ## Commands that work
 
-- Suites: `cd spore2-aod && for t in tests/t_aod_*.js; do node "$t"; done`
+- Suites: `cd spore2-aod && for t in tests/t_aod_*.js; do node "$t"; done` (each prints `N passed, M failed`)
 - Export contract: `node spike2/procedural/lab-exports.test.mjs`
-- Serve: `cd spore2-aod && setsid nohup python3 -m http.server 3000 --bind 0.0.0.0 > /tmp/srv.log 2>&1 &`
-  then stop by PID; never `pkill -f`.
+- Serve: `cd spore2-aod && setsid nohup python3 -m http.server 3000 --bind 0.0.0.0 > /tmp/srv-aod.log 2>&1 &`
+  then `cloud_show_dev_server(3000)` for a ticketed origin; stop by PID, never `pkill -f`.
+- Harness flags: `?view=wide|forest|fungi|fauna|town`, `?plan=quadruped|biped|hexapod|serpent|flyer`,
+  `?seed=`, `?stats=1` (sets `window.__labStats`), `?ui=0` (no panels), `?flora=0` (stand-in crowns), `?fog=0`.
+- Browser work needs `preview_open` with `mode: "browser"`, then `preview_playwright` with
+  `page.setViewportSize({width:1280,height:800})`; `preview_screenshot` alone captures a 320 px viewport.
 - Push: `git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' push origin <branch>`
+
+## Bump on change
+
+`lab.js` imports every module with `?v=aod2s2`. A stale ES module in the browser cache once made a correct rig fix
+look inert. Bump `LAB_BUILD`, the import suffixes and the two `<script src>` tags in `index.html` together.
 
 ## Do not
 
 Merge to main, re-cut reference hashes, alter save formats, touch terrain R3.1 `d08d5b1`, VISUAL-005 R3 `810af9c`,
-or M6-REP-01 R3 `6053228` evidence, or mark anything accepted.
+or M6-REP-01 R3 `6053228` evidence, or mark anything accepted. M6-REP-01 R4 is audited, not revised.
