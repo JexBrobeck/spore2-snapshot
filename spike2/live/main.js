@@ -174,6 +174,31 @@ function disposeFlora(reason) {
   return { alreadyDisposed: false, geometries: geometries, materials: 3 + 1, reason: reason || 'explicit' };
 }
 
+/* Every resident organism, plants *and* fungi. Replacing this list with the flora records dropped the fungal identities
+ * entirely, so the scene's resident set disagreed with the organisms actually drawn (correction 1). */
+function floraResidentRecords(kept, it, floraStats) {
+  const identity = (p) => (p.lineage === undefined ? 'unrecorded' : p.lineage) + '@' + it.i + ':' + it.j + ':' + it.si + ':' + it.sj
+    + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6);
+  const fungal = kept.filter(p => p.kind === KIND_OF.fungus)
+    .map(p => ({ lineage: p.lineage, kind: p.kind, kingdom: 'fungi', u: p.u, v: p.v, scale: p.scale, id: identity(p) }));
+  const plants = floraStats
+    ? floraStats.records.map(r => ({ lineage: r.lineage, kind: r.kind, kingdom: 'plant', morphology: r.morphology,
+        u: r.u, v: r.v, scale: r.scale, id: identity(r) }))
+    : kept.filter(p => p.kind !== KIND_OF.fungus)
+        .map(p => ({ lineage: p.lineage, kind: p.kind, kingdom: 'plant', u: p.u, v: p.v, scale: p.scale, id: identity(p) }));
+  return plants.concat(fungal);
+}
+
+/* Variant choice is per organism, derived from its own stable identity. Aggregating a bucket's coordinates made the
+ * appearance of a survivor depend on which neighbours happened to be admitted, which is exactly the aliasing the audit
+ * flagged (correction 3). */
+function floraVariantFor(lineage, tileKey, u, v) {
+  const text = lineage + '@' + tileKey + ':' + Math.round(u * 1e6) + ':' + Math.round(v * 1e6);
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < text.length; i += 1) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h % 2;
+}
+
 /* Grow one tile's plants. Returns null when the flag is off or the module has not arrived, so the caller falls back to
  * the crown path wholesale; with flora active the crown loop still runs for fungi only (WP02B-01).
  *
@@ -195,24 +220,22 @@ function addFloraInstances(group, kept, ctx) {
     eligible += 1;
     const chosen = mod.speciesFor(floraRecord(p.record));
     const lineage = String(p.lineage === undefined ? 'unrecorded' : p.lineage);
-    const bkey = lineage + '|' + chosen.name;
+    const variant = floraVariantFor(lineage, it.key, p.u, p.v);
+    const bkey = lineage + '|' + chosen.name + '|' + variant;
     let b = buckets.get(bkey);
-    if (!b) { b = { lineage: lineage, morphology: chosen.name, entries: [] }; buckets.set(bkey, b); }
+    if (!b) { b = { lineage: lineage, morphology: chosen.name, variant: variant, entries: [] }; buckets.set(bkey, b); }
     b.entries.push(p);
   }
   const order = [...buckets.values()].sort((a, b) => (a.morphology < b.morphology ? -1 : a.morphology > b.morphology ? 1 : (a.lineage < b.lineage ? -1 : 1)));
-  let budget = FLORA_TILE_CAP, organisms = 0, matrices = 0, triangles = 0, meshes = 0, suppressed = 0;
+  let budget = FLORA_TILE_CAP, organisms = 0, matrices = 0, canopyMatrices = 0, triangles = 0, crownTriangles = 0,
+    meshes = 0, suppressed = 0;
   const speciesList = [], records = [], perMorphology = {};
   for (const b of order) {
     if (budget <= 0) { suppressed += b.entries.length; continue; }
     const take = b.entries.slice(0, budget);
     suppressed += b.entries.length - take.length;
     budget -= take.length;
-    /* One variant per tile per lineage: the variant is chosen from the anchor, not from the tile index, so the same
-     * organism is the same organism on a revisit. */
-    let variant = 0;
-    for (const p of take) variant = (variant + Math.round((p.u * 7919 + p.v * 104729) * 1e6)) % 2;
-    const variantEntry = floraVariant({ lineage: b.lineage, morphology: b.morphology, lod: lod, variant: variant });
+    const variantEntry = floraVariant({ lineage: b.lineage, morphology: b.morphology, lod: lod, variant: b.variant });
     if (!variantEntry) { suppressed += take.length; continue; }
     speciesList.push(b.morphology);
     perMorphology[b.morphology] = (perMorphology[b.morphology] || 0) + take.length;
@@ -281,13 +304,19 @@ function addFloraInstances(group, kept, ctx) {
       inst.instanceMatrix.needsUpdate = true;
       if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
       inst.computeBoundingSphere();
+      canopyMatrices += placed.length;
+      crownTriangles += 20 * placed.length;
       triangles += 20 * placed.length;
       meshes += 1;
       group.add(inst);
     }
   }
-  return { allocated: allocated, eligible: eligible, written: organisms, resident: organisms, matrices: matrices,
-    fungus: fungus, presented: organisms + fungus, triangles: triangles, meshes: meshes, lod: lod, species: speciesList,
+  return { allocated: allocated, eligible: eligible, written: organisms, resident: organisms,
+    matrices: matrices, canopyMatrices: canopyMatrices, totalMatrices: matrices + canopyMatrices,
+    fungus: fungus, presented: organisms + fungus,
+    triangles: triangles, crownTriangles: crownTriangles,
+    trianglesPerOrganism: organisms ? +(triangles / organisms).toFixed(1) : 0,
+    meshes: meshes, lod: lod, species: speciesList,
     perMorphology: perMorphology, suppressed: suppressed, records: records, generated: true };
 }
 
@@ -913,8 +942,7 @@ function buildTile(it) {
       fungal: eco.fungal, allocated: plan.allocated, habitatRejected: plan.habitatRejected,
       budgetSuppressed: plan.budgetSuppressed },
     allocated: kept.length,
-    instances: floraStats ? floraStats.records : kept.map(p => ({ lineage: p.lineage, kind: p.kind, u: p.u, v: p.v, scale: p.scale,
-      id: p.lineage + '@' + it.i + ':' + it.j + ':' + it.si + ':' + it.sj + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6) })),
+    instances: floraResidentRecords(kept, it, floraStats),
     edge: edge, holes: holes, sig: holeSignature(it),
     edgesig: (EC && lastResolve && lastResolve.drawn) ? EC.boundarySignature(it, lastResolve.drawn, { W: W, H: H, R: R, latScale: LAT_SCALE }) : '',
     raw: raw, rawField: rawField, vegShifted: vegShifted, vegShiftMax: +vegShiftMax.toFixed(4), flora: floraStats,
