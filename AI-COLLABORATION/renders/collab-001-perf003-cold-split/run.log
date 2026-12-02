@@ -1,0 +1,9 @@
+pair 1, split=false, observations=1
+pair 1, split=true, observations=1
+pair 2, split=true, observations=1
+pair 2, split=false, observations=1
+pair 3, split=false, observations=1
+pair 3, split=true, observations=1
+page errors: none
+runner: 6 passed, 0 failed (returned counts) — ok: every check passed
+exit 0

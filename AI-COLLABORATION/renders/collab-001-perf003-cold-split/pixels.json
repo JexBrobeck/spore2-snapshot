@@ -1,0 +1,44 @@
+[
+  {
+    "pair": 1,
+    "size": [
+      651,
+      1383
+    ],
+    "rgbaSha256": [
+      "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+    ],
+    "differentPixels": 0,
+    "pixelsOverOne": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "pair": 2,
+    "size": [
+      651,
+      1383
+    ],
+    "rgbaSha256": [
+      "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+    ],
+    "differentPixels": 0,
+    "pixelsOverOne": 0,
+    "maximumChannelDelta": 0
+  },
+  {
+    "pair": 3,
+    "size": [
+      651,
+      1383
+    ],
+    "rgbaSha256": [
+      "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+    ],
+    "differentPixels": 0,
+    "pixelsOverOne": 0,
+    "maximumChannelDelta": 0
+  }
+]
