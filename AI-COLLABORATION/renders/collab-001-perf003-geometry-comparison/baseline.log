@@ -1,0 +1,6 @@
+pair 1, detailed=true, observations=2
+pair 2, detailed=true, observations=2
+pair 3, detailed=true, observations=2
+page errors: none
+runner: 3 passed, 0 failed (returned counts) — ok: every check passed
+exit 0
