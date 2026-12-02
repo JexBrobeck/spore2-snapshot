@@ -218,3 +218,178 @@ export function ikTwoBone(hip, target, l1, l2, pole = [0, 0, 1]) {
 }
 
 export default { GAITS, GAIT_NAMES, gaitNames, gait, footfall, blend, ikTwoBone };
+
+/* ================================================================ AOD-002 §6: per-plan locomotion contracts
+ *
+ * Appended for the hierarchical rig. Nothing above this line changed: GAITS, GAIT_NAMES, gaitNames, gait, footfall,
+ * blend and ikTwoBone keep their exact previous behaviour, and the default export is untouched.
+ *
+ * §6.9/§6.10 ask for a distinct locomotion contract per body plan. The quadruped gait table above describes four legs
+ * with fore/aft hip swing; a serpent has no hips and a flyer's wings are not legs, so `planPose` dispatches per plan and
+ * `contractFor` exposes which gaits a plan actually has. No plan is silently given the quadruped offsets.
+ */
+
+function legChainFor(id) {
+  return [`${id}_upper`, `${id}_lower`, `${id}_foot`];
+}
+
+function contract(plan, family, legs, gaits, extra) {
+  const chains = {};
+  for (const id of legs) chains[id] = legChainFor(id);
+  return Object.freeze({
+    plan,
+    family,
+    body: 'pelvis',
+    legs: Object.freeze(legs.slice()),
+    chains: Object.freeze(chains),
+    gaits: Object.freeze(gaits.slice()),
+    axial: true,
+    arms: Object.freeze((extra && extra.arms) || []),
+    wings: extra && extra.wings ? extra.wings : null,
+    usable: true,
+  });
+}
+
+const WINGS = Object.freeze({
+  L: Object.freeze(['wingL_humerus', 'wingL_forearm', 'wingL_hand']),
+  R: Object.freeze(['wingR_humerus', 'wingR_forearm', 'wingR_hand']),
+});
+
+export const PLAN_CONTRACTS = Object.freeze({
+  quadruped: contract('quadruped', 'limbed', ['hindL', 'hindR', 'frontL', 'frontR'],
+    ['walk', 'trot', 'canter', 'graze', 'flee']),
+  biped: contract('biped', 'limbed', ['legL', 'legR'], ['stride', 'amble'], { arms: ['armL', 'armR'] }),
+  hexapod: contract('hexapod', 'limbed', ['hindL', 'hindR', 'midL', 'midR', 'frontL', 'frontR'],
+    ['tripod', 'ripple']),
+  serpent: contract('serpent', 'axial', [], ['undulate', 'glide']),
+  flyer: contract('flyer', 'flight', ['legL', 'legR'], ['flap', 'glide'], { wings: WINGS }),
+});
+
+export function contractFor(plan) {
+  const found = PLAN_CONTRACTS[plan];
+  if (!found) {
+    throw new Error(`no locomotion contract for ${plan}; expected ${Object.keys(PLAN_CONTRACTS).join(', ')}`);
+  }
+  return found;
+}
+
+/* Biped: alternating legs, counter-swinging arms, one hip cycle. Feet land flat at the extreme of the stride. */
+function bipedPose(phase, params) {
+  const amp = (params.amp === undefined ? 1 : params.amp) * 0.42;
+  const joints = {};
+  const legs = {};
+  const legsAt = [['legL', 0], ['legR', 0.5]];
+  for (const [id, offset] of legsAt) {
+    const local = wrapPhase(phase + offset);
+    const swing = Math.sin(TWO_PI * local);
+    const lift = 0.5 - 0.5 * Math.cos(TWO_PI * local);
+    const stance = local < 0.6;
+    joints[`${id}_upper`] = { rot: [round(amp * swing), 0, 0] };
+    joints[`${id}_lower`] = { rot: [round(0.75 * amp * lift), 0, 0] };
+    joints[`${id}_foot`] = { rot: [round(-0.35 * amp * swing), 0, 0] };
+    legs[id] = { offset: round(offset), phase: round(local), stance, lift: round(lift), swing: round(swing) };
+  }
+  for (const [id, offset] of [['armL', 0.5], ['armR', 0]]) {
+    const swing = Math.sin(TWO_PI * wrapPhase(phase + offset));
+    joints[`${id}_upper`] = { rot: [round(-0.55 * amp * swing), 0, 0] };
+    joints[`${id}_lower`] = { rot: [round(0.25 * amp * (0.5 + 0.5 * Math.cos(TWO_PI * wrapPhase(phase + offset)))), 0, 0] };
+  }
+  joints.pelvis = { pos: [0, round(0.018 * Math.cos(TWO_PI * 2 * phase)), 0], rot: [0, round(0.05 * Math.sin(TWO_PI * phase)), 0] };
+  joints.spine = { rot: [round(0.03 * Math.sin(TWO_PI * 2 * phase)), 0, 0] };
+  joints.chest = { rot: [round(0.02 * Math.sin(TWO_PI * 2 * phase)), 0, 0] };
+  joints.neck = { rot: [round(-0.04 * Math.sin(TWO_PI * 2 * phase)), 0, 0] };
+  joints.head = { rot: [round(0.03 * Math.sin(TWO_PI * 2 * phase)), 0, 0] };
+  return { joints, legs, duty: 0.6, stride: 0.7 };
+}
+
+/* Hexapod: alternating tripods. hind-left / mid-right / front-left swing together, the other three are planted. */
+function hexapodPose(phase, params) {
+  const amp = (params.amp === undefined ? 1 : params.amp) * 0.30;
+  const joints = {};
+  const legs = {};
+  const groupA = ['hindL', 'midR', 'frontL'];
+  for (const id of ['hindL', 'hindR', 'midL', 'midR', 'frontL', 'frontR']) {
+    const offset = groupA.includes(id) ? 0 : 0.5;
+    const local = wrapPhase(phase + offset);
+    const swing = Math.sin(TWO_PI * local);
+    const lift = 0.5 - 0.5 * Math.cos(TWO_PI * local);
+    joints[`${id}_upper`] = { rot: [round(amp * swing), 0, 0] };
+    joints[`${id}_lower`] = { rot: [round(0.6 * amp * lift), 0, 0] };
+    joints[`${id}_foot`] = { rot: [round(-0.25 * amp * swing), 0, 0] };
+    legs[id] = { offset, phase: round(local), stance: local < 0.5, lift: round(lift), swing: round(swing) };
+  }
+  joints.pelvis = { pos: [0, round(0.006 * Math.cos(TWO_PI * 2 * phase)), 0], rot: [0, round(0.02 * Math.sin(TWO_PI * phase)), 0] };
+  joints.spine = { rot: [0, round(0.02 * Math.sin(TWO_PI * phase)), 0] };
+  return { joints, legs, duty: 0.5, stride: 0.4 };
+}
+
+/* Serpent: no legs at all. A travelling yaw wave down the axial chain, with the head leading and the body lagging so
+ * the animal reads as advancing rather than shivering. */
+function serpentPose(phase, params) {
+  const chain = Array.isArray(params.chain) && params.chain.length
+    ? params.chain
+    : ['spine', 'chest', 'neck', 'head'];
+  const amp = (params.amp === undefined ? 1 : params.amp) * 0.20;
+  const lag = params.lag === undefined ? 0.11 : params.lag;
+  const joints = {};
+  chain.forEach((name, i) => {
+    joints[name] = { rot: [0, round(amp * Math.sin(TWO_PI * (phase - i * lag))), 0] };
+  });
+  joints.pelvis = { pos: [0, 0, 0], rot: [0, round(-0.5 * amp * Math.sin(TWO_PI * phase)), 0] };
+  return { joints, legs: {}, duty: 0, stride: 0, axialWave: { amp: round(amp), lag: round(lag), joints: chain.length } };
+}
+
+/* Flyer: wings beat together, forearm and hand lag the humerus, and the legs tuck instead of walking. */
+function flyerPose(phase, params) {
+  const amp = (params.amp === undefined ? 1 : params.amp) * 0.85;
+  const joints = {};
+  for (const side of ['L', 'R']) {
+    const sign = side === 'L' ? 1 : -1;
+    joints[`wing${side}_humerus`] = { rot: [0, 0, round(sign * amp * Math.sin(TWO_PI * phase))] };
+    joints[`wing${side}_forearm`] = { rot: [0, 0, round(sign * 0.45 * amp * Math.sin(TWO_PI * phase - 0.35))] };
+    joints[`wing${side}_hand`] = { rot: [0, 0, round(sign * 0.25 * amp * Math.sin(TWO_PI * phase - 0.6))] };
+  }
+  joints[`legL_upper`] = { rot: [round(0.55 * amp), 0, 0] };
+  joints[`legR_upper`] = { rot: [round(0.55 * amp), 0, 0] };
+  joints[`legL_lower`] = { rot: [round(-0.7 * amp), 0, 0] };
+  joints[`legR_lower`] = { rot: [round(-0.7 * amp), 0, 0] };
+  joints.pelvis = { pos: [0, round(0.010 * Math.sin(TWO_PI * 2 * phase)), 0], rot: [round(0.04 * Math.sin(TWO_PI * 2 * phase)), 0, 0] };
+  joints.spine = { rot: [round(-0.02 * Math.sin(TWO_PI * 2 * phase)), 0, 0] };
+  return { joints, legs: { legL: { stance: false, tucked: true }, legR: { stance: false, tucked: true } }, duty: 0, stride: 0 };
+}
+
+/* planPose(plan, phase, params) → { plan, family, gait, phase, joints, legs, duty, stride }
+ * Dispatch is by plan. `params.gait` must name one of that plan's own gaits, or the plan's first gait is used. */
+export function planPose(plan, phase = 0, params = {}) {
+  const found = contractFor(plan);
+  const p = wrapPhase(phase);
+  const gaitName = params.gait === undefined ? found.gaits[0] : params.gait;
+  if (!found.gaits.includes(gaitName)) {
+    throw new Error(`${plan} has no gait ${gaitName}; expected ${found.gaits.join(', ')}`);
+  }
+  let body;
+  if (plan === 'quadruped') {
+    /* A quadruped's own table is the only place quadrupedal offsets are legal. 'graze' and 'flee' are already there. */
+    const pose = gait(gaitName, p, params);
+    body = { joints: pose.joints, legs: pose.legs, duty: pose.duty, stride: pose.stride };
+  } else if (plan === 'biped') {
+    body = bipedPose(p, params);
+  } else if (plan === 'hexapod') {
+    body = hexapodPose(p, params);
+  } else if (plan === 'serpent') {
+    body = serpentPose(p, params);
+  } else {
+    body = flyerPose(p, params);
+  }
+  return {
+    plan,
+    family: found.family,
+    gait: gaitName,
+    phase: round(p),
+    joints: body.joints,
+    legs: body.legs,
+    duty: body.duty,
+    stride: body.stride,
+    axialWave: body.axialWave || null,
+  };
+}

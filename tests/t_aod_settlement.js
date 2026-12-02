@@ -157,5 +157,150 @@ const B = SET.layout(1, makeSite(600, { camera: { lat: 9, lon: 9 }, session: 'ot
 check('unknown session fields cannot move a settlement',
   JSON.stringify(A.buildings) === JSON.stringify(B.buildings));
 
+/* J. world identity (§7.1) ---------------------------------------------------------------------- */
+const W1 = SET.layout(1, makeSite(600, { worldId: 'planet-alpha' }));
+const W2 = SET.layout(1, makeSite(600, { worldId: 'planet-beta' }));
+const W0 = SET.layout(1, makeSite(600));
+const idW0 = SET.identity(W0);
+check('world identity changes the settlement id', W1.id !== W2.id, W1.id + ' vs ' + W2.id);
+check('world identity is recorded on the layout',
+  SET.identity(W1).worldId === 'planet-alpha' && SET.identity(W1).worldIdSource === 'site');
+check('a missing world identity is labelled, not invented',
+  idW0.worldIdSource === 'default' && idW0.worldId === SET.DEFAULT_WORLD_ID, idW0.worldId);
+check('the same world and geography give the same id',
+  SET.layout(1, makeSite(600, { worldId: 'planet-alpha' })).id === W1.id);
+check('the same geography in another world is another settlement',
+  SET.identity(W1).derivedId !== SET.identity(W2).derivedId);
+
+/* K. authoritative identity and provenance (§7.2, §7.6) ----------------------------------------- */
+const authSite = makeSite(600, {
+  worldId: 'planet-alpha', settlementId: 'recorded-harbour-17', synthetic: false,
+  records: [
+    { id: 'bld-aa', x: 30, z: 20, w: 10, d: 8, storeys: 2, use: 'workshop' },
+    { id: 'bld-bb', x: -40, z: 55, w: 12, d: 9, storeys: 1 }
+  ]
+});
+const AL = SET.layout(9, authSite);
+const recorded = AL.buildings.filter(b => b.provenance === 'recorded');
+const regenerated = AL.buildings.filter(b => b.provenance === 'regenerated');
+check('an authoritative settlement id is preserved verbatim',
+  AL.id === 'recorded-harbour-17' && AL.authoritativeId === 'recorded-harbour-17', AL.id);
+check('layout provenance follows the authoritative id',
+  AL.provenance === 'recorded' && SET.identity(AL).idProvenance === 'authoritative');
+check('an explicitly non-synthetic site is labelled as such', AL.synthetic === false);
+check('a synthetic site is labelled as such', W1.synthetic === true);
+check('authoritative building records survive with their ids',
+  recorded.length === 2 && recorded.some(b => b.id === 'bld-aa') && recorded.every(b => b.authoritativeId === b.id),
+  recorded.map(b => b.id).join(','));
+check('regenerated buildings never claim an authoritative id',
+  regenerated.length > 0 && regenerated.every(b => b.authoritativeId === null && b.provenance === 'regenerated'),
+  regenerated.length + ' regenerated');
+check('record ingestion is deterministic',
+  JSON.stringify(SET.layout(9, authSite).buildings.map(b => b.id)) ===
+  JSON.stringify(SET.layout(9, authSite).buildings.map(b => b.id)));
+
+/* L. identity independent of camera, session and layout seed (§7.3) ------------------------------ */
+const K1 = SET.layout(3, makeSite(800, { worldId: 'w-keys' }));
+const K2 = SET.layout(3, makeSite(800, { worldId: 'w-keys', camera: { x: 99, y: -4 }, session: 'other' }));
+check('building keys ignore the camera and the session',
+  K1.buildings.length === K2.buildings.length &&
+  K1.buildings.every((b, i) => SET.buildingKey(K1, b) === SET.buildingKey(K2, K2.buildings[i])), K1.buildings.length + ' keys');
+const K3 = SET.layout(4, makeSite(800, { worldId: 'w-keys' }));
+const candA = SET.candidate(K1, 0), candB = SET.candidate(K3, 0);
+check('a slot key depends on geography, not on the layout seed',
+  candA && candB && SET.buildingKey(K1, candA) === SET.buildingKey(K3, candB), candA && SET.buildingKey(K1, candA));
+
+/* M. growth audit (§7.4) ------------------------------------------------------------------------ */
+const sSmall = SET.layout(11, makeSite(150));
+const sBig = SET.layout(11, makeSite(1500));
+const audit = SET.growthAudit(sSmall, sBig);
+check('growth audit counts what was kept, added and removed',
+  audit.keptCount === sSmall.buildings.length &&
+  audit.addedCount === sBig.buildings.length - sSmall.buildings.length &&
+  audit.removedCount === 0,
+  audit.keptCount + ' kept, ' + audit.addedCount + ' added, ' + audit.removedCount + ' removed');
+check('a kept building keeps its slot key across growth', audit.collisions.length === 0);
+
+/* N. lifecycle rules (§7.5) --------------------------------------------------------------------- */
+const LC = SET.layout(21, makeSite(700));
+const doomed = LC.buildings[0];
+const dem = SET.retireBuilding(LC, doomed.id, 'demolished', { authorised: true });
+check('demolition removes the building and records why',
+  dem.ok === true && LC.retired.some(b => b.id === doomed.id) &&
+  !LC.buildings.some(b => b.id === doomed.id) && LC.lifecycle[0].code === 'demolished');
+check('a lifecycle event states whether it was authorised or simulated',
+  dem.event.authorised === true && dem.event.simulated === false);
+check('an unknown lifecycle code is refused loudly', (() => {
+  try { SET.retireBuilding(LC, LC.buildings[0].id, 'vanished'); return false; }
+  catch (e) { return /unknown lifecycle code/.test(e.message); }
+})());
+const keptId = LC.buildings[0].id;
+const ab = SET.retireBuilding(LC, keptId, 'abandoned');
+check('abandonment keeps the footprint and records the status',
+  ab.ok === true && ab.status === 'abandoned' && LC.buildings.some(b => b.id === keptId));
+const repl = LC.buildings[1];
+const genBefore = repl.generation;
+const reps = SET.retireBuilding(LC, SET.buildingKey(LC, repl), 'replaced');
+check('replacement reuses the slot with a new generation counter',
+  reps.ok === true && reps.generation === genBefore + 1 && repl.generation === genBefore + 1,
+  'generation ' + genBefore + ' -> ' + repl.generation);
+const recTarget = recorded[0];
+const refused = SET.retireBuilding(AL, recTarget.id, 'demolished');
+check('a recorded building cannot be retired without authorisation',
+  refused.ok === false && refused.reason === 'recorded-building-requires-authorisation' &&
+  AL.buildings.some(b => b.id === recTarget.id));
+check('authorised retirement of a recorded building proceeds',
+  SET.retireBuilding(AL, recTarget.id, 'demolished', { authorised: true }).ok === true);
+check('canDemote refuses a recorded building', SET.canDemote(recTarget).allowed === false);
+check('canDemote allows a regenerated building', SET.canDemote(LC.buildings[1]).allowed === true);
+
+/* O. duplicate and boundary audit (§7.10, §7.11) ------------------------------------------------ */
+const siteDup = makeSite(900, { worldId: 'w-dup' });
+const DX1 = SET.layout(31, siteDup);
+const DX2 = SET.layout(31, makeSite(900, { worldId: 'w-dup', camera: { x: 5 } }));
+check('one layout claims each slot once', SET.checkDuplicates(DX1, null, { tileSize: 40 }).duplicates.length === 0);
+const dup = SET.checkDuplicates(DX1, DX2, { tileSize: 40 });
+check('two samplings of one geography collide on every slot',
+  dup.duplicates.length === DX1.buildings.length, dup.duplicates.length + ' duplicates over ' + dup.checkedBuildings + ' claims');
+check('footprints crossing a tile edge are reported',
+  SET.checkDuplicates(DX1, null, { tileSize: 40 }).boundaryWarnings.length > 0,
+  SET.checkDuplicates(DX1, null, { tileSize: 40 }).boundaryWarnings.length + ' warnings');
+check('settlements with different worlds do not collide',
+  SET.checkDuplicates(DX1, SET.layout(31, makeSite(900, { worldId: 'w-other', camera: { x: 5 } })), { tileSize: 40 }).duplicates.length === 0);
+
+/* P. grounding against the sampler (§7.8, §7.9) -------------------------------------------------- */
+const GR = SET.layout(41, makeSite(800));
+const preGround = SET.foundationReport(GR);
+const placementBefore = GR.buildings.map(b => ({ id: b.id, key: SET.buildingKey(GR, b), x: b.x, z: b.z, w: b.w, d: b.d }));
+const grounded = SET.groundLayout(GR);
+check('foundation report measures before grounding',
+  preGround.count === GR.buildings.length && Number.isFinite(preGround.maxPenetration), preGround.count + ' buildings');
+check('grounding puts every base at the lowest ground',
+  grounded.grounding.buildings.every(e => e.float <= 1e-6),
+  'max float ' + Math.max.apply(null, grounded.grounding.buildings.map(e => e.float)).toFixed(3) + ' m');
+check('foundation relief is bounded on walkable terrain',
+  grounded.grounding.maxRelief <= 6, grounded.grounding.maxRelief.toFixed(2) + ' m');
+check('buildings over the tolerance are counted, not hidden',
+  grounded.grounding.exceeds === GR.buildings.filter(b => b.foundation.exceeds).length &&
+  grounded.grounding.exceeds <= grounded.grounding.count);
+check('grounded geometry stays finite and keeps its building count',
+  (() => { const g = SET.groundGeometry(SET.layout(41, makeSite(300)));
+    return g.positions.every(Number.isFinite) && g.grounding.count === g.parts.buildings; })());
+/* Q. a string seed is a seed, not a silent zero (§7.4 determinism) ------------------------------- */
+const strA = SET.layout('lab:seed-a', makeSite(400));
+const strB = SET.layout('lab:seed-b', makeSite(400));
+const strA2 = SET.layout('lab:seed-a', makeSite(400));
+check('different string seeds build different towns',
+  JSON.stringify(strA.buildings) !== JSON.stringify(strB.buildings));
+check('the same string seed reproduces the town',
+  JSON.stringify(strA.buildings) === JSON.stringify(strA2.buildings));
+check('a string seed still claims the same slots',
+  strA.buildings.every(b => typeof b.persistentKey === 'string' && b.persistentKey.indexOf('w:') === 0));
+
+check('grounding does not change identity or placement',
+  GR.buildings.length === placementBefore.length &&
+  GR.buildings.every((b, i) => b.id === placementBefore[i].id && SET.buildingKey(GR, b) === placementBefore[i].key &&
+    b.x === placementBefore[i].x && b.z === placementBefore[i].z && b.w === placementBefore[i].w));
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

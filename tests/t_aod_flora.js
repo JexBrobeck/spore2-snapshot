@@ -19,6 +19,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
+import * as FLORA from '../spike2/procedural/flora.js';
 import {
   treeSpec, treeGeometry, plantSpec, plantGeometry, floraBudget, leafColourFor,
   DEFAULT_TREE_BUDGET, FLORA_VERSION,
@@ -255,6 +256,149 @@ check('the module has no clock, random or DOM dependency', () => {
 
 check('the version tag is present so evidence can name it', () => {
   assert.match(FLORA_VERSION, /aod-002-wp02/);
+});
+
+/* ---------------------------------------------------------------------------------------- H */
+
+/* AOD-002 S2 §4: species morphology descriptors. A species must change the silhouette, not just a tint, and the
+ * families must not collapse into one branching shape with different colours. */
+
+function bbox(geom) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (let i = 0; i < geom.positions.length; i += 3) {
+    minX = Math.min(minX, geom.positions[i]); maxX = Math.max(maxX, geom.positions[i]);
+    minY = Math.min(minY, geom.positions[i + 1]); maxY = Math.max(maxY, geom.positions[i + 1]);
+  }
+  return { width: maxX - minX, height: maxY - minY };
+}
+
+check('every species descriptor builds a tree with a crown', () => {
+  for (const name of FLORA.TREE_SPECIES) {
+    const s = treeSpec('species-check', { species: name, light: 0.6, moisture: 0.55, wind: 0.2 });
+    assert.equal(s.species, name);
+    assert.ok(s.leaves.length > 0, `${name} has no leaves`);
+    const g = treeGeometry(s);
+    assert.ok(g.triangles > 40, `${name} produced ${g.triangles} triangles`);
+    assert.ok(g.triangles <= s.budget, `${name} overran its budget`);
+    assert.equal(g.triangles, floraBudget(s).triangles, `${name} budget disagrees with its buffer`);
+    assertFinite(g, name);
+  }
+});
+
+check('tree families are visually distinguishable, not one shape recoloured', () => {
+  const aspects = new Map();
+  const counts = new Map();
+  for (const name of FLORA.TREE_SPECIES) {
+    const g = treeGeometry(treeSpec('silhouette', { species: name, light: 0.6, moisture: 0.55, wind: 0.2 }));
+    const b = bbox(g);
+    aspects.set(name, b.width / Math.max(0.001, b.height));
+    counts.set(name, g.triangles);
+  }
+  const names = [...aspects.keys()];
+  let distinctPairs = 0;
+  for (let i = 0; i < names.length; i += 1) {
+    for (let j = i + 1; j < names.length; j += 1) {
+      const da = Math.abs(aspects.get(names[i]) - aspects.get(names[j]));
+      const dt = Math.abs(counts.get(names[i]) - counts.get(names[j]));
+      if (da > 0.06 || dt > 100) distinctPairs += 1;
+      else assert.fail(`${names[i]} and ${names[j]} are too similar (aspect delta ${da.toFixed(3)}, tri delta ${dt})`);
+    }
+  }
+  assert.ok(distinctPairs >= 15, `only ${distinctPairs} distinguishable species pairs`);
+  const row = names.map((n) => `${n} ${aspects.get(n).toFixed(2)}`).join(' · ');
+  console.log(`  species aspect: ${row}`);
+});
+
+check('speciesFor maps records to species and marks the assignment as derived', () => {
+  assert.equal(FLORA.speciesFor({ kind: 'conifer' }).name, 'conifer');
+  assert.equal(FLORA.speciesFor({ kind: 'fern' }).name, 'fern');
+  assert.equal(FLORA.speciesFor({ kind: 'grass' }).name, 'grass');
+  assert.equal(FLORA.speciesFor({ kind: 'shrub' }).name, 'shrub');
+  assert.equal(FLORA.speciesFor({ slope: 1.0 }).name, 'arid');
+  assert.equal(FLORA.speciesFor({ meanTempC: 28, moisture: 0.9 }).name, 'tropical');
+  assert.equal(FLORA.speciesFor({ form: 'alien' }).name, 'alien');
+  for (const record of [{ kind: 'conifer' }, { slope: 1.0 }, { meanTempC: 28, moisture: 0.9 }]) {
+    const picked = FLORA.speciesFor(record);
+    assert.equal(picked.derived, true, 'species assignment claimed to be recorded');
+    assert.ok(picked.basis.length > 0, 'species assignment has no stated basis');
+  }
+});
+
+check('model seeds are stable per species and anchor', () => {
+  assert.equal(FLORA.modelSeed('conifer', 'anchor-1'), FLORA.modelSeed('conifer', 'anchor-1'));
+  assert.notEqual(FLORA.modelSeed('conifer', 'anchor-1'), FLORA.modelSeed('conifer', 'anchor-2'));
+  assert.notEqual(FLORA.modelSeed('conifer', 'anchor-1'), FLORA.modelSeed('broadleaf', 'anchor-1'));
+});
+
+/* AOD-002 S2 §3.8–3.10: detail levels. Low LOD must be cheap and still recognisable in silhouette. */
+check('LOD levels get cheaper and stay inside their budgets', () => {
+  const tris = [];
+  for (const lod of [0, 1, 2]) {
+    const s = treeSpec('lod-check', { species: 'broadleaf', lod, light: 0.6, moisture: 0.6, wind: 0.2 });
+    const g = treeGeometry(s);
+    assert.equal(s.lod, lod);
+    assert.equal(g.triangles, floraBudget(s).triangles);
+    assert.ok(g.triangles <= FLORA.LOD_BUDGETS[lod], `lod ${lod}: ${g.triangles} > ${FLORA.LOD_BUDGETS[lod]}`);
+    tris.push(g.triangles);
+    const b = bbox(g);
+    assert.ok(b.height > 0.4, `lod ${lod} has no height`);
+    assert.ok(b.width > 0.2, `lod ${lod} has no crown width`);
+  }
+  assert.ok(tris[0] > tris[1] && tris[1] > tris[2], `LOD triangles are not descending: ${tris.join(', ')}`);
+  console.log(`  lod triangles: ${tris.join(' > ')}`);
+});
+
+check('a low-detail tree keeps a recognisable silhouette', () => {
+  const high = bbox(treeGeometry(treeSpec('sil', { species: 'conifer', lod: 0, light: 0.6, moisture: 0.5, wind: 0.2 })));
+  const low = bbox(treeGeometry(treeSpec('sil', { species: 'conifer', lod: 2, light: 0.6, moisture: 0.5, wind: 0.2 })));
+  const aspectHigh = high.width / high.height;
+  const aspectLow = low.width / low.height;
+  assert.ok(Math.abs(aspectHigh - aspectLow) < 0.35, `aspect moved from ${aspectHigh.toFixed(2)} to ${aspectLow.toFixed(2)}`);
+  assert.ok(Math.abs(low.height - high.height) / high.height < 0.35, 'low LOD changed the tree height substantially');
+});
+
+check('wood and leaves split cleanly and recombine to the whole tree', () => {
+  const s = treeSpec('parts', { species: 'tropical', light: 0.7, moisture: 0.8, wind: 0.2 });
+  const parts = FLORA.treeParts(s);
+  const whole = treeGeometry(s);
+  assert.equal(parts.wood.triangles + parts.leaves.triangles, whole.triangles);
+  assert.equal(parts.wood.vertices + parts.leaves.vertices, whole.vertices);
+  assert.equal(parts.leaves.triangles, s.leaves.length * 2 * s.leafQuads);
+  assert.ok(parts.wood.triangles > 0 && parts.leaves.triangles > 0);
+  assertFinite(parts.wood, 'wood');
+  assertFinite(parts.leaves, 'leaves');
+});
+
+check('each leaf style emits the quad count its budget assumes', () => {
+  for (const name of FLORA.TREE_SPECIES) {
+    const s = treeSpec('leafstyle', { species: name, light: 0.6, moisture: 0.6, wind: 0.2 });
+    const quads = FLORA.LEAF_QUADS[s.leafStyle];
+    assert.ok(quads > 0, `${name} has an unknown leaf style ${s.leafStyle}`);
+    assert.equal(s.leafQuads, quads);
+    const parts = FLORA.treeParts(s);
+    assert.equal(parts.leaves.vertices, s.leaves.length * 4 * quads, `${name} leaf vertex count drifted`);
+  }
+});
+
+check('ground cover is a mat, lower and wider than grass', () => {
+  const mat = plantSpec('cover', { kind: 'groundcover', moisture: 0.6, light: 0.7 });
+  const grass = plantSpec('cover', { kind: 'grass', moisture: 0.6, light: 0.7 });
+  assert.equal(mat.kind, 'groundcover');
+  const gm = plantGeometry(mat);
+  const gg = plantGeometry(grass);
+  const bm = bbox(gm);
+  const bg = bbox(gg);
+  assert.ok(bm.width > bg.width, `mat width ${bm.width.toFixed(2)} not wider than grass ${bg.width.toFixed(2)}`);
+  assert.ok(bm.height < bg.height, `mat height ${bm.height.toFixed(2)} not lower than grass ${bg.height.toFixed(2)}`);
+  assert.equal(gm.triangles, floraBudget(mat).triangles);
+  assertFinite(gm, 'groundcover');
+});
+
+check('morphology is labelled presentation and the record is named', () => {
+  const s = treeSpec('prov', { species: 'arid', recordId: 'anchor-9', light: 0.6, moisture: 0.3 });
+  assert.equal(s.provenance.speciesAssignment, 'presentation');
+  assert.equal(s.provenance.morphology, 'presentation');
+  assert.equal(s.provenance.record, 'anchor-9');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
