@@ -50,3 +50,4 @@ with `git log --follow`.
 - A **developer-reported** result is not an independent verification.
 - **Historical** evidence is never rewritten; superseded documents keep their revisions and gain a pointer to their
   successor.
+| M6 Spike 2.5 Revision 9 — independent verification handoff | `AI-COLLABORATION/reference/R9-HANDOFF.md` | 9 | `m6-spike-2-5-scale` at `b27450c9613821fc864092cb756d354a7c83bf27` | Registered as the **independent diagnostic target** for external verification: fixture contract fixed, diagnostic export of actual geometry and instance matrices, disposal-event instrumentation, endpoint ownership guard. Spike 2.5 acceptance withheld | 2026-12-02 |

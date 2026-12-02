@@ -1,4 +1,4 @@
-# Design Bible — consolidated index of twenty-one preserved proposals
+# Design Bible — consolidated index of twenty-two preserved proposals
 
 Twenty-one design specifications authored by the independent auditor or supplied by the Director are indexed here. They
 are preserved as documentation only. **Nothing in them is implemented**, no milestone in them is an implementation
@@ -8,7 +8,7 @@ accurate when each batch was published, and are preserved rather than renumbered
 **MASTER-001** is the proposed integrated design strategy; it coordinates the other proposals and **does not supersede any
 active technical acceptance gate**.
 
-Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All twenty-one match the
+Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All twenty-two match the
 supplied documents' digests; the three Cosmos files also match the Git blobs already published at `61273da`.
 
 | # | Document | Path | Bytes | SHA-256 | Git blob | Status |
@@ -34,6 +34,7 @@ supplied documents' digests; the three Cosmos files also match the Git blobs alr
 | 19 | ROADMAP-001 | `AI-COLLABORATION/reference/ROADMAP-001.md` | 46,056 | `bcc822bdec17486cd5ef6f0bc4ad6ab65365b3346ca4df2238a4ede5ca374cb5` | `ff7828867035baf50ba741be29d4e81db72d095f` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Integrated development backlog that coordinates proposed future assignments; it does not authorize any of its work packages or alter an accepted gate. |
 | 20 | UX-001 | `AI-COLLABORATION/reference/UX-001.md` | 31,871 | `902aa4ebad087fec6901cf4c7b3eacfef7a0c07ca48c6ef597e8c9dbaedc04cd` | `1cfe73f76dc4c35c08fe3d0a154324cbe7d1c24a` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Interface design proposal only; no interface implementation, persistence, clock or save change authorized. |
 | 21 | GENESIS-001 | `AI-COLLABORATION/reference/GENESIS-001.md` | 33,242 | `7f679596b751dcb0a88088a066a98331402919d467cc8f7a1fdf0b7367bfc504` | `c3df26792792201a0b0e1a321ea4937920679851` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Origin-of-life design proposal only; no microbial ecology, abiogenesis, biological-rule or save change authorized. |
+| 22 | ECOLOGY-001 | `AI-COLLABORATION/reference/ECOLOGY-001.md` | 29,133 | `2fa4a6672634582a3e89cca941493eeed1250a1e792c4a5f8935ee5c94edbd2b` | `580fb3ee4d63e85c77c2ad2e9a709f114f35b39d` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Ecological design and research proposal only; authorizes no ecological, simulation, renderer or gameplay implementation. |
 
 ## Verification notes
 
@@ -79,3 +80,6 @@ authoritative design or implementation authorization.
 - UX-001 and GENESIS-001 were measured after writing: 31,871 B / `902aa4eb…` / `1cfe73f7…` and 33,242 B / `7f679596…` / `c3df2679…`, all matching the supplied identities, with no reformatting or normalisation.
 - UX-001 is an interface design proposal with schematic wireframes and unexecuted verification scenarios; it authorizes no interface implementation, and no renderer, persistence, clock, save or production change. GENESIS-001 is an origin-of-life proposal; it authorizes no microbial ecology, abiogenesis, biological-rule, save-format or performance work, and none of its GENESIS sub-gates or GNS scenarios is executed or ratified by publication.
 - Both are proposals alongside the other nineteen, and neither authorises implementation.
+- ECOLOGY-001 was measured after writing: 29,133 B / `2fa4a667…` / `580fb3ee…`, matching the supplied identities, with no reformatting or normalisation.
+- ECOLOGY-001 is a proposal alongside the other twenty-one and authorizes no ecological, simulation, renderer or gameplay implementation; none of its ECOLOGY checkpoints or E01–E24 scenarios is executed or ratified by publication.
+- The Revision 9 implementation `b27450c9613821fc864092cb756d354a7c83bf27` is recorded as the independent diagnostic target for verification. Recording the target accepts no landscape result.
