@@ -154,3 +154,27 @@ important.
 
 **None of this is authorized.** Spike 3 implementation requires a Director decision after Spike 2 Revision 2 is reviewed.
 This document exists so that decision can be made against a concrete, costed plan rather than an ambition.
+
+---
+
+## Revision 3 findings that change this proposal's prerequisites
+
+Revision 3 measured three things that reorder Spike 3's work. They are recorded here because Spike 3 should not build
+animal identity and behaviour on ground that still has these properties.
+
+1. **One simulation cell is drawn at 4.89 units, production draws it at 44.** The consequence is measured, not
+   estimated: relief is nine times steeper per cell, and a cell's recorded population occupies 1/81 of its area, giving
+   a drawn canopy of 2.86× the cell area on average and 18.7× at worst. Revision 3 implemented the 44-unit cell as a
+   trial; the streaming ring, near/mid bands and animal patch window are all expressed in cells, so the trial spread the
+   near population over ~350 units and the opening frame lost its near vegetation. **Prerequisite:** rebuild the world
+   at production patch width (bands in units, not cells) before animal residency is layered on top of it.
+2. **The coastal ground/waterline offset.** The disc samples the field bilinearly between cell corners, so a coastal
+   cell is drawn as an average of land and sea and the rendered ground under the eye differs from the analytic field by
+   1.57 units at the forest edge. Trees stand at the waterline and bays read as lakes. **Prerequisite:** choose a
+   ground-sampling convention that is both cell-faithful and smooth at the production cell width, and test it against
+   the waterline at every coastal preset.
+3. **Fill rate.** 183× overdraw at the near detail level, with 1.86 M triangles at L2. Animal parts, motion and
+   interaction will add draw calls to an already fill-bound frame. **Prerequisite:** budget overdraw the way Revision 2
+   budgeted population, and measure GPU timing on hardware (not the cloud browser) before claiming smooth motion.
+
+Nothing in this section authorizes implementation. Spike 3 remains a proposal.

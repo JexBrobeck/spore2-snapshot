@@ -75,13 +75,19 @@ export function createLandscape(opts) {
   const matFungus = new THREE.MeshLambertMaterial({ vertexColors: true });
   const matCard = new THREE.MeshLambertMaterial({ vertexColors: true, map: cardTexture(), side: THREE.DoubleSide, alphaTest: 0.38, transparent: false });
   const matAnimal = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const matWater = new THREE.MeshLambertMaterial({ color: 0x2e6f96, transparent: true, opacity: 0.8, depthWrite: false });
+  /* The water is a transparent surface drawn *after* the opaque terrain (the transparent pass), so submerged ground is
+   * seen through it instead of overwriting it. R2 drew it first with renderOrder -1, which is why a shore could show a
+   * dark band where the two surfaces disagreed. */
+  const matWater = new THREE.MeshLambertMaterial({ color: 0x2e6f96, transparent: true, opacity: 0.82, depthWrite: false });
   const materials = [matTerrain, matPlant, matFungus, matCard, matAnimal, matWater];
 
-  const sun = new THREE.DirectionalLight(0xfff1d8, 1.5);
-  const fill = new THREE.DirectionalLight(0xbfd6e8, 0.38);
-  const hemi = new THREE.HemisphereLight(0xa9c3dc, 0x5d6845, 0.95);
-  const ambient = new THREE.AmbientLight(0x9fb0c4, 0.42);
+  /* Recorded sun, a weak opposite fill, and a stronger sky/ground hemisphere than R2. Under a canopy the sun is blocked
+   * by geometry, so the fill and hemisphere are the only light on a trunk; at R2 values the understory was nearly black
+   * and the only readable thing was the lit crown above. These are presentation values and the report says so. */
+  const sun = new THREE.DirectionalLight(0xfff1d8, 1.45);
+  const fill = new THREE.DirectionalLight(0xbfd6e8, 0.52);
+  const hemi = new THREE.HemisphereLight(0xbcd4e8, 0x6d7a52, 1.18);
+  const ambient = new THREE.AmbientLight(0x9fb0c4, 0.40);
   scene.add(sun, sun.target, fill, fill.target, hemi, ambient);
 
   /* ---------------------------------------------------------------- state ------------------------------------- */
@@ -94,6 +100,9 @@ export function createLandscape(opts) {
     candidateBudget: 12000, detailMaxDist: 12,
     presentationBudget: 2400,
     nearMax: 2.5, midMax: 5.5,
+    /* Track B2: the per-cell canopy budget, in multiples of the cell's ground area. Individuals beyond it are represented
+     * by their cell's residual stand, so the population total does not change. */
+    canopyCover: 0.9,
     patchWindow: 9
   };
   if (o.config) Object.assign(demo, o.config);
@@ -191,16 +200,20 @@ export function createLandscape(opts) {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     sky = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
     sky.frustumCulled = false;
+    sky.renderOrder = -2;
     scene.add(sky);
     track(g);
-    /* Sea level sits a little below the recorded coast so the waterline does not z-fight with the shore. */
-    const sg = new THREE.SphereGeometry(PL.R_PLANET - 0.06, 128, 64);
+    /* Sea level sits exactly WATER_GAP below the recorded zero waterline — the same constant the terrain colours and
+     * the shore probe use. One number, so the visible shore cannot disagree with the shaded one. */
+    const sg = new THREE.SphereGeometry(PL.R_PLANET - T.WATER_GAP, 128, 64);
     sea = new THREE.Mesh(sg, matWater);
     sea.frustumCulled = false;
-    sea.renderOrder = -1;
+    sea.renderOrder = 3;
     scene.add(sea);
     track(sg);
     scene.fog = new THREE.FogExp2(new THREE.Color(0.62, 0.70, 0.74), 0.011);
+    /* Nothing may ever read as a black hole in the world. Whatever a gap exposes, it is sky. */
+    scene.background = new THREE.Color(0.62, 0.70, 0.74);
   }
 
   /* ---------------------------------------------------------------- atmosphere and sun ---------------------- */
@@ -232,7 +245,11 @@ export function createLandscape(opts) {
     const prof = focusProfile();
     const bg = prof ? prof.skyLow : [190, 205, 212];
     scene.fog.color.setRGB(bg[0] / 255, bg[1] / 255, bg[2] / 255);
-    scene.fog.density = (prof ? prof.fogDensity : 0.011) * 1.25;
+    /* R2 multiplied the recorded density by 1.25 and the forest interiors were hazy-green at 30 units. R3 keeps the
+     * recorded density but never exceeds a readable ceiling, and the background matches the fog so distance reads as
+     * atmosphere instead of as a grey wall. */
+    scene.fog.density = Math.min(0.0125, (prof ? prof.fogDensity : 0.011) * 0.9);
+    if (scene.background) scene.background.setRGB(bg[0] / 255, bg[1] / 255, bg[2] / 255);
     if (sky) sky.material.color.setRGB(1, 1, 1);
     /* Biome tint on the light: cold ground reads cooler, tropical ground warmer. Presentation only. */
     const warm = prof && (prof.id === 10 || prof.id === 11) ? 1 : 0;
@@ -518,6 +535,60 @@ export function createLandscape(opts) {
   function focusCell() { return PL.cellIndex(walker, W, H); }
   function focusKey() { const c = focusCell(); return c.i + ',' + c.j; }
 
+  /** The resident cells the streaming walker currently holds. The path-dependent part of the presentation. */
+  function residentKeys() { return lodWalker.resident().map(e => e.cx + ',' + e.cy).sort().join('|'); }
+
+  /**
+   * Presentation signature: the instance partition, not the place. It hashes each drawn mesh's own identity, count and
+   * geometry plus the population counters. Two visits to the same pose may legitimately give different values here if
+   * the walker still holds a different set of cells; the canonical re-plan below is the path-independent answer.
+   */
+  function presentationSignature() {
+    const parts = ['n' + lodWalker.resident().length];
+    for (const m of plantMeshes) parts.push('p', m.count, m.userData.detail || 0, m.geometry.userData.triangles || 0);
+    for (const m of standMeshes) parts.push('s', m.count, m.geometry.userData.triangles || 0);
+    if (cardMesh) parts.push('c', cardMesh.count);
+    if (levels) parts.push(levels.counters.represented.plant, levels.counters.represented.fungi, levels.counters.individuals, levels.counters.stands, levels.counters.impostors);
+    let h = 2166136261 >>> 0;
+    const s = parts.join(',');
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(36) + ':' + s.length;
+  }
+
+  /**
+   * Re-plan the presentation from the pose alone: rebuild the streaming walker at the observer's own cell, plan and drain
+   * generation, settle, and re-apply the layer. Any path-dependent residue is discarded, so this is the presentation a
+   * first visit to this pose would show. Used by the bench and by the A1 regression check.
+   */
+  function canonicalPresentation() {
+    const c = focusCell();
+    lodWalker = LOD.createWalker({ cells: demo.cells, radius: demo.ringRadius, W: W, H: H, margin: 1, cx: c.i, cy: c.j });
+    lodWalker.step(0, 0);
+    const frac = PL.cellOfWalker(walker, W, H);
+    const wanted = lodWalker.resident().map(e => ({ cx: e.cx, cy: e.cy, dist: e.dist }));
+    gen.refocus(wanted, { x: frac.i, y: frac.j });
+    gen.plan(wanted, { x: frac.i, y: frac.j });
+    for (let n = 0; n < 80 && gen.pending(); n++) gen.step(8);
+    lodWalker.settle();
+    lastFocusKey = focusKey(); lastSignature = ''; settledAt = performance.now(); idleSince = null;
+    stepContent(true);
+    return { signature: presentationSignature(), counters: levels ? levels.counters : null, resident: lodWalker.stats().resident, keys: residentKeys() };
+  }
+
+  /** The four components of R3's equivalence contract, plus the presentation state that is allowed to differ. */
+  function signatures() {
+    const rec = terrain.record();
+    if (!rec) return null;
+    const fr = PL.frameOfGeo(walker.lon, walker.lat);
+    return {
+      terrain: T.signature(rec, P),
+      presentation: presentationSignature(),
+      walker: { lon: walker.lon, lat: walker.lat, heading: walker.heading, alt: walker.alt, frame: fr },
+      residency: residentKeys().split('|').filter(Boolean),
+      counters: levels ? levels.counters : null
+    };
+  }
+
   function syncFocus(force) {
     const key = focusKey();
     if (!force && key === lastFocusKey) return false;
@@ -559,7 +630,8 @@ export function createLandscape(opts) {
     });
     levels = pres;
     const layer = P3.build({ P: P, S: S, PL: PL, radius: PL.R_PLANET, near: pres.near, residual: pres.residual,
-      intermediate: pres.intermediate, distant: pres.distant, counters: pres.counters, ground: groundForPop, cellDist: cellDist });
+      intermediate: pres.intermediate, distant: pres.distant, counters: pres.counters, ground: groundForPop, cellDist: cellDist,
+      canopyCover: demo.canopyCover });
     lastLayer = layer;
     applyLayer(layer);
     populationMs = performance.now() - t2;
@@ -795,6 +867,7 @@ export function createLandscape(opts) {
       detail: populationInfo.detailMix || { 0: 0, 1: 0, 2: 0 },
       detailTriangles: populationInfo.byDetail || { 0: 0, 1: 0, 2: 0 },
       draw: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, instancedMeshes: plantMeshes.length + standMeshes.length + (cardMesh ? 1 : 0) + (animal ? ANIMAL_PARTS.length : 0), terrainMeshes: terrainMesh ? 1 : 0, populationTriangles: populationInfo.triangles, instances: populationInfo.instances, standInstances: populationInfo.standInstances, cards: populationInfo.cards },
+      canopy: lastLayer && lastLayer.canopy ? lastLayer.canopy : null,
       animals: { alive: animalInfo.alive, drawn: animalInfo.drawn, cropped: animalInfo.cropped, parts: animalInfo.parts, species: animalInfo.species, behaviour: animalInfo.behaviour, patchMs: +patchMs.toFixed(1), anchor: patchAnchor, age: +patchAge.toFixed(1) },
       frame: fc,
       timing: { generation: +generationMs.toFixed(2), rank: +rankMs.toFixed(2), population: +populationMs.toFixed(2), terrain: +terrainMs.toFixed(2), cpu: fc.cpu.p50 === null ? null : +fc.cpu.p50.toFixed(2) },
@@ -916,7 +989,9 @@ export function createLandscape(opts) {
       radiusCells: trec ? trec.rings[trec.rings.length - 1] : 0,
       spacing: trec ? trec.spacing : [], terrainBytes: stats().memory.terrainBytes,
       integrity: trec ? T.meshIntegrity(trec) : null,
-      rim: trec ? [0.35, 1.35, 4, 7.5].map(alt => ({ alt: alt, maxExposure: T.rimExposure(trec, { alt: alt }).maxExposure })) : [],
+      /* Track A2: the empirical interpolation distribution, separated by annulus, terrain type and latitude. */
+      interpolation: trec ? T.interpolationReport(trec, { P: P, S: S, stride: 3 }) : null,
+      rim: trec ? [0.95, 1.35, 4, 7.5].map(alt => ({ alt: alt, maxExposure: T.rimExposure(trec, { alt: alt }).maxExposure })) : [],
       anchorsMeasured: anchorSamples.length, rebuildsMeasured: buildSamples.length
     };
 
@@ -936,13 +1011,22 @@ export function createLandscape(opts) {
     };
     const levelsOut = {};
     for (const d of [0, 1, 2]) {
-      forceDetail = d; lastSignature = ''; stepContent(true);
+      forceDetail = d; lastSignature = '';
+      const t0 = performance.now();
+      stepContent(true);
+      const buildMs = performance.now() - t0;
       renderer.info.reset(); renderer.render(scene, camera);
-      levelsOut[d] = { triangles: populationInfo.triangles, submitted: renderer.info.render.triangles, calls: renderer.info.render.calls, instances: populationInfo.instances + populationInfo.standInstances, overdraw: measureOverdraw() };
+      levelsOut[d] = {
+        triangles: populationInfo.triangles, submitted: renderer.info.render.triangles, calls: renderer.info.render.calls,
+        instances: populationInfo.instances + populationInfo.standInstances, buildMs: +buildMs.toFixed(1),
+        byDetail: populationInfo.byDetail, overdraw: measureOverdraw()
+      };
     }
     forceDetail = null; lastSignature = ''; stepContent(true);
     result.stages.levels = levelsOut;
     result.stages.overdraw = measureOverdraw();
+    /* Track B2/D: how much canopy the drawn woodland asks for, and whether it fits its own footprint. */
+    result.stages.density = lastLayer ? P3.densityReport({ near: lastLayer.near, stands: lastLayer.stands, P: P, S: S, PL: PL }) : null;
 
     /* 3. Frame distribution: real rAF frames, idle / walking / turning. */
     const rafSample = (n, setup, teardown) => new Promise(resolve => {
@@ -989,21 +1073,60 @@ export function createLandscape(opts) {
     result.stages.replacement = { runs: repRuns, count: repRuns.length };
     const after = stats();
 
-    /* 6. Traversal across the antimeridian: steps, residency, anchors, determinism. */
-    goToCell(138, 25, Math.PI / 2);
-    const sigA = api.signature();
+    /* 6. Traversal and repeatability (Track A1). Go somewhere, come back to the same pose, and compare the four
+     * components of the equivalence contract separately, naming the first that differs. */
+    const startCell = focusCell();
+    const startHeading = walker.heading;
+    goToCell(startCell.i, startCell.j, startHeading);
+    const snap = r => ({
+      pos: r.pos.slice(), nor: r.nor.slice(), col: r.col.slice(), h: r.h.slice(), fi: r.fi.slice(), fj: r.fj.slice(),
+      idx: r.idx.slice(), lon: r.lon.slice(), lat: r.lat.slice(), focus: { i: r.focus.i, j: r.focus.j },
+      /* The probes intersect the snapshot with the disc, which needs the layout and the focus geography: without these
+       * the bench's surface-probe step threw on the snapshot (R3's first bench run). */
+      focusGeo: r.focusGeo, layout: r.layout, maxR: r.maxR,
+      rings: r.rings, segments: r.segments, verts: r.verts, tris: r.tris, radius: r.radius, anchors: r.anchors, version: r.version
+    });
+    const probeR = r => T.SURFACE_PROBES.map(p => {
+      const hit = T.renderedRadiusAt(r, P, r.focus.i + p[0], r.focus.j + p[1]);
+      return hit.radius === null ? 0 : hit.radius;
+    });
+    const recA = snap(terrain.record());
+    const sigA = T.signature(terrain.record(), P);
+    const headingA = walker.heading, frameA = PL.frameOfGeo(walker.lon, walker.lat);
+    const residencyA = residentKeys().split('|').filter(Boolean);
+    const presentationA = presentationSignature();
     const countersA = JSON.stringify(levels ? levels.counters : null);
+    const canonA = canonicalPresentation();
     const trav = traverse(420, Math.PI / 2 + 0.05);
     result.stages.traversal = trav;
-    goToCell(138, 25, Math.PI / 2);
-    lastSignature = ''; stepContent(true);
-    /* Two different questions, deliberately separated: is the *population* the same on return, and is the instanced mesh
-     * partition the same? The first must hold; the second depends on which cells the streaming walker still holds, and the
-     * bench reports it rather than hiding a false determinism claim. */
+    goToCell(startCell.i, startCell.j, startHeading);
+    const recB = terrain.record();
+    const sigB = T.signature(recB, P);
+    const headingB = walker.heading, frameB = PL.frameOfGeo(walker.lon, walker.lat);
+    const residencyB = residentKeys().split('|').filter(Boolean);
+    const presentationB = presentationSignature();
+    const divergence = T.firstDivergence(recA, recB, {
+      headingA: headingA, headingB: headingB, frameA: frameA, frameB: frameB,
+      residencyA: residencyA, residencyB: residencyB, probeA: probeR(recA), probeB: probeR(recB)
+    });
+    const canonB = canonicalPresentation();
     result.stages.traversalRepeat = {
-      signature: api.signature(), first: sigA, sameMeshSignature: api.signature() === sigA,
-      counters: levels ? levels.counters : null, countersSame: JSON.stringify(levels ? levels.counters : null) === countersA,
-      note: 'sameMeshSignature false means the same population is partitioned into a different number of instanced meshes after a traversal (resident-set state), not that the population changed'
+      start: { i: startCell.i, j: startCell.j, headingDeg: +(startHeading * PL.R2D).toFixed(2) },
+      divergence: divergence,
+      firstDivergentComponent: divergence.component,
+      geographySame: sigA.geography === sigB.geography, topologySame: sigA.topology === sigB.topology,
+      surfaceSame: sigA.surface === sigB.surface, headingSame: Math.abs(headingA - headingB) < 1e-9,
+      countersSame: JSON.stringify(levels ? levels.counters : null) === countersA,
+      presentationLiveSame: presentationA === presentationB,
+      /* The path-independent answer: re-planning from the same pose gives the same presentation after a 420-step
+       * traversal, even though the live resident set differs. */
+      canonical: {
+        sameAfterTraversal: canonA.signature === canonB.signature,
+        countersSame: JSON.stringify(canonA.counters) === JSON.stringify(canonB.counters),
+        liveDiffersFromCanonical: presentationB !== canonB.signature
+      },
+      signatures: { before: sigA, after: sigB },
+      note: 'geography/topology/surface are pose functions and must match; presentation differs only because the live resident set is path-dependent. The canonical re-plan is the path-independent presentation.'
     };
 
     /* 7. Memory. */
@@ -1026,34 +1149,81 @@ export function createLandscape(opts) {
    * with canopy (this happened at the first R2 opening view). The correction is a few small geodesic steps away from the
    * nearest instance, never into water, and only at spawn — walking is not teleported.
    */
-  function spawnClearance(minDist) {
-    if (!lastLayer) return 0;
-    const items = [];
-    for (const g of lastLayer.near.concat(lastLayer.stands)) for (const it of g.items) items.push(it);
-    if (!items.length) return 0;
-    let moved = 0;
-    for (let iter = 0; iter < 8; iter++) {
-      const p = PL.walkerFrame(S, P, walker, groundForPop).position;
-      let nearest = null, nd = Infinity;
-      for (const it of items) {
-        const d = Math.hypot(it.x - p.x, it.y - p.y, it.z - p.z);
-        if (d < nd) { nd = d; nearest = it; }
-      }
-      if (nd >= minDist || !nearest) break;
-      const f = PL.frameOfGeo(walker.lon, walker.lat);
-      const dx = p.x - nearest.x, dy = p.y - nearest.y, dz = p.z - nearest.z;
-      const te = dx * f.east.x + dy * f.east.y + dz * f.east.z;
-      const tn = dx * f.north.x + dy * f.north.y + dz * f.north.z;
-      let len = Math.hypot(te, tn);
-      const ue = len > 1e-6 ? te / len : 1, un = len > 1e-6 ? tn / len : 0;
-      const step = Math.min(2.2, (minDist - nd) + 0.5);
-      const lon2 = PL.wrapLon(walker.lon + ue * step / (PL.R_PLANET * Math.max(0.1, Math.cos(walker.lat))));
-      const lat2 = clamp(walker.lat + un * step / PL.R_PLANET, -PL.LAT_LIMIT, PL.LAT_LIMIT);
-      const c2 = PL.cellOfGeo({ lon: lon2, lat: lat2 }, W, H);
-      if (!(S.heightAtCell(P, c2.i, c2.j) > 0)) break; /* do not back into the sea */
-      walker.lon = lon2; walker.lat = lat2; moved += step;
+  /** The horizontal reach of a species' foliage, and whether any of it reaches an ordinary eye. Cached per species. */
+  const blockReachCache = new Map();
+  function blockReach(sp) {
+    const key = sp && (sp.id !== undefined ? 'id:' + sp.id : 'n:' + sp.name);
+    const hit = blockReachCache.get(key); if (hit) return hit;
+    const desc = S.modelSpec(sp);
+    let r = Math.max(0.12, (desc && desc.size ? desc.size : 1) * 0.06), low = false;
+    for (const p of (desc && desc.parts) || []) {
+      if (p.shape === 'cyl' || p.shape === 'cap' || p.shape === 'berry') continue;
+      const reach = Math.hypot((p.pos && p.pos[0]) || 0, (p.pos && p.pos[2]) || 0) + 0.5 * Math.hypot((p.scale && p.scale[0]) || 0, (p.scale && p.scale[2]) || 0);
+      if (reach > r) r = reach;
+      const bottom = ((p.pos && p.pos[1]) || 0) - 0.5 * Math.abs((p.scale && p.scale[1]) || 0);
+      if (bottom < PL.EYE_GROUND + 0.3) low = true;
     }
-    return moved;
+    const out = { r: r, low: low };
+    blockReachCache.set(key, out);
+    return out;
+  }
+
+  function spawnClearance(minDist, maxRadius) {
+    if (!lastLayer) return 0;
+    /* Only woody plants block a spawn. R2 measured distance to every instance, so a 3-unit clearance was impossible in a
+     * forest and the loop gave up inside a trunk (the R3 diagnostic capture is a purple trunk filling the frame). Grass
+     * and herbs are not obstacles; a tree is. */
+    const items = [];
+    for (const g of lastLayer.near.concat(lastLayer.stands)) {
+      if (!speciesIsTree(g.sp)) continue;
+      const reach = blockReach(g.sp);
+      for (const it of g.items) items.push({ x: it.x, y: it.y, z: it.z, r: reach.r * (it.scale || 1), low: reach.low });
+    }
+    if (!items.length) return 0;
+    const need = minDist === undefined ? 2.2 : Math.max(0.35, minDist * 0.7);
+    const bearing = walker.heading;
+    const p0 = PL.walkerFrame(S, P, walker, groundForPop).position;
+    /* A species whose foliage reaches below the eye blocks by its crown, not only by its bole: a conifer keeps its
+     * needles to the ground, so spawning beside one put the camera inside a green wall (R3's first 0.95-unit capture).
+     * A species whose crown starts above the head is passed under, and only its trunk is an obstacle. */
+    const nearestAt = p => {
+      let nd = Infinity;
+      for (const it of items) {
+        /* Low crowns block at chest height, where the eye is; high crowns only at the bole. */
+        const r = it.low ? it.r : it.r * 0.18 + 0.12;
+        const d = Math.hypot(it.x - p.x, it.z - p.z) - r;
+        if (d < nd) nd = d;
+      }
+      return nd;
+    };
+    const clear0 = nearestAt(p0);
+    if (clear0 >= need) return 0;
+    /* Search the tangent plane around the spawn for the open spot nearest to it, on dry ground. Sampling 24 bearings at
+     * three radii is a few hundred distance tests, once, at start. */
+    let best = null;
+    const start = { lon: walker.lon, lat: walker.lat };
+    const reach = maxRadius === undefined ? 4.6 : Math.max(0.5, maxRadius);
+    for (const rad of [1.0, 2.0, 3.2, 4.6].filter(r => r <= reach + 1e-9)) {
+      for (let k = 0; k < 24; k++) {
+        const a = (k / 24) * PL.TAU;
+        const g = PL.destination(start.lon, start.lat, rad, a, PL.LAT_LIMIT);
+        const c = PL.cellOfGeo(g, W, H);
+        /* Dry ground, not a beach: the first R3 pass accepted 2 cm above the waterline and a Places jump could land on a
+         * shelf whose cell is labelled shallow sea. */
+        if (!(PL.heightAt(S, P, c.i, c.j) > 0.3)) continue;
+        const pos = PL.pointAtCell(S, P, c.i, c.j, 0, groundForPop);
+        const cl = nearestAt(pos);
+        if (!best || cl > best.clear + 1e-9) best = { lon: g.lon, lat: g.lat, clear: cl, rad: rad };
+        if (cl >= need + 1.0) { best = { lon: g.lon, lat: g.lat, clear: cl, rad: rad }; k = 24; }
+      }
+      if (best && best.clear >= need) break;
+    }
+    if (!best || best.clear <= clear0 + 0.15) return 0;
+    const from = PL.walkerFrame(S, P, walker, groundForPop).position;
+    walker.lon = best.lon; walker.lat = best.lat;
+    const to = PL.walkerFrame(S, P, walker, groundForPop).position;
+    walker.heading = bearing;
+    return Math.max(0, Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z));
   }
 
   function goToCell(i, j, heading) {
@@ -1073,8 +1243,8 @@ export function createLandscape(opts) {
   /** Spawn clearance is a one-time presentation action, not part of every jump: applying it on each goToCell made a return
    * to the same cell produce a different instanced signature (the bench's traversalRepeat check caught it), because the
    * nudge depended on the streaming state left by the previous visit. */
-  function clearSpawn(minDist) {
-    const moved = spawnClearance(minDist === undefined ? 3.0 : minDist);
+  function clearSpawn(minDist, maxRadius) {
+    const moved = spawnClearance(minDist === undefined ? 3.0 : minDist, maxRadius);
     syncFocus(true);
     syncTerrain();
     stepContent(true);
@@ -1195,16 +1365,17 @@ export function createLandscape(opts) {
       settle();
       return { walkMs: +walkMs.toFixed(1), settleMs: +(performance.now() - t1).toFixed(1), stats: stats() };
     },
-    signature() {
-      const parts = [];
-      for (const m of plantMeshes) parts.push(m.count, m.instanceMatrix.array[0], m.instanceMatrix.array[1], m.instanceMatrix.array[2]);
-      for (const m of standMeshes) parts.push(m.count, m.instanceMatrix.array[0], m.instanceMatrix.array[1], m.instanceMatrix.array[2]);
-      if (cardMesh) parts.push(cardMesh.count, cardMesh.instanceMatrix.array[0]);
-      if (levels) parts.push(levels.counters.represented.plant, levels.counters.represented.fungi);
-      let h = 2166136261 >>> 0;
-      for (const v of parts) { const s = String(Math.round(v * 1000)); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } }
-      return h.toString(36) + ':' + parts.length;
-    },
+    /** The R2 single signature, kept for comparison. Prefer `signatures()`: it separates the four components. */
+    signature() { return presentationSignature(); },
+    signatures: signatures,
+    canonicalPresentation: canonicalPresentation,
+    presentationSignature: presentationSignature,
+    interpolation: () => { const r = terrain.record(); return r ? T.interpolationReport(r, { P: P, S: S }) : null; },
+    density: () => lastLayer ? P3.densityReport({ near: lastLayer.near, stands: lastLayer.stands, P: P, S: S, PL: PL }) : null,
+    canopy: () => (lastLayer && lastLayer.canopy ? lastLayer.canopy : null),
+    /** Diagnostic view of the render graph, for isolating a rendering defect layer by layer. */
+    view() { return { scene: scene, camera: camera, renderer: renderer, sea: sea, sky: sky, matWater: matWater, matTerrain: matTerrain }; },
+    setWaterVisible(on) { if (sea) sea.visible = !!on; return sea ? sea.visible : null; },
     measureOverdraw: measureOverdraw,
     gpuTimer: gpuTimerProbe,
     dispose() {

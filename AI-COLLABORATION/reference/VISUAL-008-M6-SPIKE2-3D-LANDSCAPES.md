@@ -516,3 +516,226 @@ acceptance register.
 Revision 2 is pushed to the isolated branch `m6-spike-2` and is **not merged**. Spike 2 acceptance is **not** self-granted,
 M6 is **not** declared complete, and no production integration is proposed here. Spike 3 is a separate proposal
 (`VISUAL-008-M6-SPIKE3-PROPOSAL.md`) and remains unauthorized.
+
+---
+
+# Revision 3 — landscape coherence, determinism and exploration
+
+Branch `m6-spike-2`, based on Revision 2 `74c3bb5`. Experimental only: `main` untouched, no merge, no self-acceptance,
+no threshold change, no simulation or save-format change. Acceptance remains with the independent auditor.
+
+Revision 3 addressed the auditor's tracks A–G. It also found and fixed three defects that Revision 2's report could not
+name: the black coastal band was **NaN vertex colour** (not water ordering), crown geometry was **cracked open** by a
+per-vertex jitter on non-indexed geometry, and the recorded canopy density was being drawn in a cell **nine times too
+small**. The first two are fixed; the third is measured, mitigated without deleting an individual, and documented as the
+main unresolved scale problem.
+
+## 22. Track A1 — geography repeatability, answered
+
+Revision 2 reported `sameMeshSignature: false` because one hash covered four different things. Revision 3 splits the
+question and answers each part separately:
+
+| Signature | Covers | Path-dependent? |
+| --- | --- | --- |
+| `geography` | per-vertex radius/height, sampled at each vertex's own coordinate | no |
+| `topology` | ring/segment counts, index buffer, winding | no |
+| `surface` | vertex normals and rendered-ground intersection radii | no (floating-point only) |
+| `colour` | vertex colours from biome, slope, shore, ice | **yes** — refreshed every 32 anchors and derived from normals, so a smoothstep edge can flip a vertex between rock and biome |
+| `presentation` | resident cell set, instance matrices, stand/clump composition | **yes** — it is the streaming state, not the geography |
+
+`firstDivergence` walks an ordered component list (focus → heading → tangent frame → geography → topology → surface →
+residency → probes → colour) and names the first that differs. Colours are compared only when `compareColours` is set,
+with a 0.02 tolerance, and never before geography; the contract is written in `terrain.js` (`equivalenceContract`) and
+tested (colour +0.2 is `colours` when requested and `none` otherwise).
+
+**Measured result (`spike2/bench-results.json`, `stages.traversalRepeat`):** after 420 anchors of travel and a return to
+the identical pose,
+
+```
+divergence: { component: "none", magnitude: 0 }
+geographySame: true   topologySame: true   surfaceSame: true   headingSame: true
+```
+
+Canonical re-planning (`canonicalPresentation`) reproduces the presentation from the pose alone. The R2 failure is
+therefore explained: geography, topology and surface are path-independent; only colour and the resident set are
+path-dependent, and both are now classified as presentation.
+
+## 23. Track A2 — interpolation distributions
+
+Empirical, over 2,240 sampled triangle interiors (`stages.terrain.interpolation`), in scene units (1 u = 1.75 m):
+
+| Quantity | p50 | p95 | p99 | max |
+| --- | --- | --- | --- | --- |
+| Field deviation (vertex vs recorded field) | 0.048 | 0.485 | 1.055 | 2.179 |
+| Chord sag | 0.177 | 1.45 | 3.27 | 4.83 |
+| Rendered-ground intersection | 1.2e-14 | 2.6e-14 | 4.3e-14 | 1.2e-13 |
+
+By terrain type (field deviation): land p50 0.032, water 0.054, coast 0.197 (5 samples).
+By latitude: low 0.053, mid 0.044, high 0.054. By annulus (0–17) the field p50 stays between 0.005 and 0.147.
+
+These are measured distributions, not bounds. The sag (up to 4.8 u on the outer rings) is the honest cost of a
+18-ring disc: the mesh is a chord approximation of a curved, steep field, and the report does not replace it with a
+theoretical figure.
+
+## 24. Track A3 — the 85° clamp is gone
+
+`LAT_LIMIT` is 90°. `writeExact` was rewritten in tangent-basis form because the old pole build produced 6,615
+degenerate triangles; a disc built exactly at either pole is now a clean manifold (tests assert zero degenerate, wrong
+winding and overlap triangles, exact radii and a rim below the nearer terrain at both poles).
+
+Pole crossing is tested by walking: from 84.5° N, a geodesic crosses 89.875° N, the longitude advances 180° and the
+walker comes down the far side at ~83.5° N; the south pole behaves identically. No capture was taken *at* a pole —
+the high-latitude evidence is 61.1° S tundra and 86.3° N sea ice at the antimeridian (see §31).
+
+## 25. Track B — forests
+
+**B1, crown-to-ground.** `crownplan.js` derives clearance from the species' own bole (`0.62 × bole + 0.12`, ±10 % from
+the species hash, headroom floor 1.05), capped at `min(bole × 0.95, height × 0.75)`. There is no global crown height;
+the R2 constant 1.35 is asserted absent. Species whose foliage genuinely starts low (conifer, palm, shrub) are not
+lifted. The primary eye is 0.95 u (1.6625 m) and passes under every tall crown.
+
+**B2, spatial organization.** `groveWarp` compresses each cell's plants into 2–4 groves with deterministic jitter,
+leaving open corridors between groves; the tests require that no placement leaves its cell and that organization is
+deterministic and cell-specific.
+
+**The density finding.** Measured drawn canopy: 1,247 woody individuals, 3,205 u² of crown over 46 cells of 23.9 u² —
+**mean 2.86× the cell area, max 18.7×, 19/46 cells above 1.0**. A cell of 121 trees (545 u² of crown in 23.9 u²) cannot
+be drawn as 121 full crowns in an 8.6 m square; R2's solid green masses were that mismatch, not a geometry bug.
+
+**Representation, not deletion.** `canopyCapacity` keeps the nearest individuals as individual crowns up to a canopy
+budget and places the rest into that cell's residual stand, which represents their population in a few instances. The
+accounting is exact: `represented == authoritative` (23,003 plant + fungi at the forest), `doubleCounted == 0`. At the
+forest cell 872 individuals stay individual and 612 move to residual stands; the fungal cell moves 982; the ridge 297.
+
+If the cell were drawn at the production patch width (44 u), the same population would cover 3,205 u² of 1,936 u² per
+cell — a mean of **0.04×**: the mismatch is the 9× cell scale, not the population. Rebuilding the world at that scale
+is proposed for Spike 3; R3 attempted it and measured why it is not a one-line change (§30).
+
+**B3, silhouettes.** Crowns are 4–6 jittered lumps per mass (one at the far level), not a single ellipsoid; conifers are
+twisted stacked cones, palms have drooping fronds, broadleaves and shrubs lumpy masses, and the far level is one
+aggregate silhouette per individual in the species' own colour. Fungi are now built by the fungus builder (R2 sent them
+through the plant path because the descriptor marks `kingdom`, not `fungus`), so caps, rims and moulds are distinct.
+
+**B4, non-tree life.** The fungal capture shows caps, shelves and moulds among trees; herbs, mats, shrubs and trees have
+separate geometry families and separate signatures. The report does not claim a non-tree morphotype beyond these.
+
+**B5, scale.** 1 unit = 1.75 m is documented; eye 1.6625 m; trunks 0.16–0.6 u; crowns 0.5–3.4 u. The vertical ground
+mapping is a square-root compression (±5000 m → ±4.2 u; 21 m → 0.28 u), documented as presentation.
+
+## 26. Track C — coast, water and readability
+
+**C1, the black band: cause found.** The band was not water ordering, fog or depth. In `colourAt`, the submerged branch
+passed a **pair of colours** to `S.mix`:
+
+```js
+S.mix(shelf, [prof.groundDark, prof.sea], depth * 0.8)   // R2
+```
+
+so every vertex below the drawn waterline had NaN in its colour channels, and WebGL writes NaN as black. 3,072 of
+3,457 vertices of a coastal disc were affected. The band followed the coast exactly and the water hid the seabed that
+caused it. Fixed to a single mixed colour with a visible floor; tests now assert no NaN colour, no near-black vertex and
+a visible seabed luminance at four poses including the reproducing cell (72, 8).
+
+**Second coastal fix.** `WATER_GAP` was 0.06 units ≈ 71 m of recorded relief, putting the drawn sea surface 71 m above
+the datum and drowning every lowland below it. It is now 0.004 u ≈ 4.8 m, and the seabed is turquoise shelf → sea
+colour instead of near-black.
+
+**C2, transitions.** Water is drawn after the opaque terrain with `depthWrite: false`; a wet-sand band and a shallow
+shelf are coloured from the same constant as the water surface, so shore colour and waterline agree. Vegetation
+placement does not test the waterline — see the limitation in §30.
+
+**C3, readability.** Sun + opposite fill + hemisphere + ambient, all documented as presentation; `scene.background` is
+the fog colour so no gap can be black; fog density is the recorded biome density, capped.
+
+## 27. Track D — exploration
+
+Walking is continuous through the forest interior, edge, savanna and ridge; three consecutive movement frames are
+captured with coordinates (`r3-move-1..3.png`: lat 33.24° → 35.36° → 37.36°, altitude constant). Cell crossings and
+LOD transitions show no rebuild (`terrain.builds` stays 1 across 600 re-anchors in the R2 suite).
+
+Mobile (390 × 844): the chip, Places button and pad are visible; Places opens the dock and hides the pad; choosing
+Grass closes the dock and the canvas returns to the full viewport (390 × 844 verified). Drag-look and touch-cancel were
+not exercised programmatically; that gap is stated in §30.
+
+## 28. Track E — performance and storage
+
+Page bench (`spike2/bench-results.json`), **cloud browser on a shared VM**, 1440 × 900:
+
+| Quantity | Value |
+| --- | --- |
+| Terrain build | p50 2.5 ms, p95 6.1, p99 10.7 (n = 50) |
+| Terrain anchor | p50 0.5 ms, p95 0.8, p99 1.7 (n = 200) |
+| Population build | p50 10.8 ms, p95 15.1 (n = 3) |
+| Resident population | 23,003 candidates, 11,913 records, 741 aggregates, 130 detailed / 159 aggregate cells |
+| Drawn | 1,669 near instances + 734 stand instances + 103 cards; 41 draw calls; 813,885 submitted triangles |
+| Geometry levels | L0 303,911 / L1 818,262 / L2 1,858,530 triangles |
+| Overdraw | **183.6×** (2.64 M fragments for 14,400 covered pixels) |
+| Frame interval | idle p50 433 ms, walk 83.3 ms, turn 66.7 ms |
+| In-page CPU | idle p50 1.8 ms, walk 1.7 ms, worst 38.6 ms |
+| Memory | terrain attributes 343,372 B; population geometry 646,596 B; instance matrices 640 B; JS heap 72.3 MB |
+
+The GPU timer extension is present but not measured; rAF in cloud Chrome is quantised at 250 ms, so the interval
+figures are **not** hardware frame pacing and no GPU timing is claimed. The overdraw figure is a fill-rate warning for
+mobile, reported rather than hidden.
+
+Storage is unchanged from Revision 2 (object / packed / hybrid experiments retained, no adoption).
+
+## 29. Track F — animals
+
+The nine-animal local patch is preserved and grounded on the rendered surface; animals are drawn at every captured
+land pose and move during traversal. No identity, migration, CloseUp or behaviour work was started.
+
+## 30. Unresolved and failed
+
+These are deliverables, not omissions.
+
+1. **Coastal ground is still drawn too low.** At the forest-edge pose the rendered ground under the eye differs from
+   the analytic field by **+1.57 u**: the disc samples the field bilinearly between cell *corners* while a cell's own
+   elevation is a single value, so a coastal cell is drawn as an average of land and sea. Trees then stand at the
+   waterline and a bay reads as a lake (`r3-forest-edge.png`, `r3-grass.png`). Sampling at the cell's own index instead
+   of the interpolated corner removes the offset but turns each cell into a flat-topped mesa at this cell scale — both
+   were implemented and measured in R3; neither is acceptable without the scale change below.
+2. **Cell scale.** One cell is drawn at 4.89 u; production spreads one cell's population and relief over a 44 u patch.
+   R3 measured the consequences (relief 9× too steep, canopy 81× too dense) and implemented the 44 u cell as a trial.
+   It broke presentation: the streaming ring, near/mid split and animal patch window are all expressed in cells, so a
+   2,400-individual near list spread over ~350 u and the opening frame contained almost no near vegetation. The trial
+   was reverted; the measurements and the reason are recorded here.
+3. **Vertical mapping.** The square-root compression lifts lowlands but creates visible cell-edge steps (the savanna
+   capture). A production-scale world would not need it.
+4. **Mesh approximation.** Charter sag p99 3.27 u and field error max 2.18 u; far rings are visibly faceted at high
+   relief.
+5. **Fill rate.** 183.6× overdraw at L2; mobile GPU cost unmeasured.
+6. **No GPU timing, no video.** Cloud browser only; sequential frames instead of a recording.
+7. **Mobile gestures.** Dock and Places verified; drag-look, touch cancel and restoration were not driven
+   programmatically.
+8. **No pole capture.** Pole traversal is tested numerically, not photographed.
+9. **Fungi.** Caps still read as flat bracket plates; distinct, but not domed.
+10. **HUD cell index.** The reported cell is the floored continuous coordinate and the biome label uses that floor, so a
+    pose at a cell centre reports `(i, j)` with fraction `i+0.5` and can name the neighbouring cell's biome at a coast.
+11. **Colour is presentation.** Compared at 0.02 tolerance only when requested; a normal-noise flip at a biome edge is
+    not a geography failure.
+
+## 31. Evidence table
+
+| # | Capture | Pose (cell; lon, lat; eye) | What it establishes |
+| --- | --- | --- | --- |
+| 1 | `r3-forest-095.png` | 62, 23; −23.2°, 31.4°; 0.95 u | Forest interior at the primary height: trunks, layered crowns, sky gaps, understory |
+| 2 | `r3-forest-095-b.png` | same; heading 138° | Same place, different direction |
+| 3 | `r3-forest-edge.png` | 17, 28; −136.3°, 18.8°; 0.95 u | Woodland/open boundary; also the coastal ground offset |
+| 4 | `r3-grass.png` | 137, 31; 163.7°, 11.3°; 0.95 u | Open savanna and its cell-edge relief |
+| 5 | `r3-ridge.png` | 18, 21; −133.3°, 36.6°; 1.35 u | Steppe ridge; relief readable, population sparse |
+| 6 | `r3-coast-095.png`, `r3-coast-450.png` | 72, 8; 1.3°, 68.8°; 0.95 / 4.0 u | Coast without the black band; shelf, sand, sea |
+| 7 | `r3-distant.png` | 17, 28; 2.2 u | Distant woodland silhouette across water |
+| 8 | `r3-fungal.png` | 51, 51; −51.5°, −38.5°; 0.95 u | Fungal/mixed environment, caps and shelves |
+| 9 | `r3-mixed.png` | 62, 24; 1.2 u | Mixed ecosystem with a clearing |
+| 10 | `r3-mobile.png`, `r3-mobile-dock.png`, `r3-mobile-after.png` | 62, 23; 390 × 844 | Mobile view, dock open, after Places |
+| 11 | `r3-move-1..3.png` | 33.24° → 37.36° N | Continuous movement with coordinates |
+| 12 | `r3-highlat.png`, `r3-antimeridian.png` | 40, 60 (−78.8°, −61.1°); 0, 1 (−178.8°, 86.3°) | High latitude; antimeridian |
+| — | `r1-forest-56/135.png`, `r2-forest-055/135/56.png`, `r2-coast.png` | Revision 1 / 2 poses | Before/after comparison |
+
+## 32. Files, tests, governance
+
+Changed files and captures: `spike2/R3-MANIFEST.md`. Tests: `t_m6_spike2.js` **111/111**, `t_m6_spike2_r3.js`
+**110/110**, `t_m6_spike1.js` **202/202**. Benchmarks: `spike2/bench-results.json` (page), `spike2/bench-node.json`
+(Node, unchanged from R2). No merge, no production integration, no threshold change, no self-acceptance; Spike 3
+remains unauthorized.

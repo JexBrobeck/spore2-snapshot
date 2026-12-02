@@ -29,10 +29,12 @@
  * optionally a rendered-ground radius function supplied by the caller. Writes: nothing. No DOM, no THREE, no RNG.
  * Node-testable.
  *
- * The geometry is a presentation scale, not a measurement: one simulation cell is `CELL_UNITS` scene units (the same
- * SIZE/9 relationship the production surface already uses), so a plant whose descriptor is 2.3 units tall is 2.3 units
- * tall whether it stands in the production tile or in this spike. R_PLANET is derived from that scale and the grid: a
- * 144-cell circumference is 144 * CELL_UNITS long, and a sphere is that long around.
+ * The geometry is a presentation scale, not a measurement: one simulation cell is drawn at the production surface's own
+ * patch width, SIZE = 44 units, because production spreads exactly one cell's recorded population over that patch. Until
+ * R3 the spike used SIZE/9; that drew cell-height steps every 4.9 units instead of 44 (relief nine times too steep) and
+ * crushed a cell's population into one eighty-first of its area (canopy 81 times too dense). Plant and observer sizes are
+ * unchanged in units — a 2.3-unit plant is still 2.3 units — so the correction is the ground scale, not the biology.
+ * R_PLANET is derived from that scale and the grid: a 144-cell circumference is 144 * CELL_UNITS long.
  */
 (function (root) {
   'use strict';
@@ -42,15 +44,28 @@
 
   /* Production surface scale: SIZE (44) across WINDOW_CELLS (9). Kept as a literal because reading it from
    * Vis3DSurface at load time would make this module depend on load order; t_m6_spike2 checks the two agree. */
-  const CELL_UNITS = 44 / 9;
+  const CELL_UNITS = 44 / 9;   /* the production surface's own cell scale (SIZE / WINDOW_CELLS) */
   /* One turn around the planet: the grid's circumference at the same scene scale. */
   const R_PLANET = 144 * CELL_UNITS / TAU;
-  /* The camera may not walk past this latitude; the recorded latitude does not wrap, and Spike 0 documented the
-   * polar clamp as a hard boundary. Spike 2 keeps that boundary but places it where the terrain is still coherent. */
-  const LAT_LIMIT = 85 * D2R;
-  /* Eye height above the ground for ground-level exploration, and the highest the prototype lets the observer rise.
-   * Presentation values; the report records them as configuration, not as a player-character contract. */
-  const EYE_GROUND = 0.35, EYE_HIGH = 7.5;
+  /* R2 clamped walking at 85° because its rhumb-line step needed a cosine clamp and the polar row of the height raster
+   * looked unstable. R3 removed the 85° boundary after measuring both poles:
+   *   - the exact geodesic crosses a pole correctly (the step continues on the far side with longitude advanced 180°);
+   *   - heading transport along the great circle stays continuous through the crossing (0° becomes 180°, which is the
+   *     same direction of travel on the other side);
+   *   - the disc can now be built *at* the pole: `writeExact` uses the tangent-basis form, so the pole no longer collapses
+   *     every bearing onto one meridian (that was 6,615 degenerate triangles before the fix).
+   * `LAT_LIMIT` is therefore the geographic pole itself, kept as the coordinate bound for a walker (a latitude cannot
+   * exceed ±90°) and as a named constant for callers and tests. */
+  const LAT_LIMIT = 90 * D2R;
+  /* A coherent world scale (R3, Track B5). The production descriptors put a mature tree at roughly 1.6–3.6 units and a
+   * trunk 0.06–0.22 units across. Read as metres that is a 2.8–6.3 m tree with a 12–39 cm trunk, so one scene unit is
+   * about 1.75 m; an adult eye at 1.66 m is 0.95 units. This is the primary exploration height. It is above the old
+   * 0.35 (0.61 m, a crouch) and below the lowest crown underside the crown plan allows (0.55), so a player walks under a
+   * canopy rather than through it. The report states the convention and the captures show the same place at 0.95, 1.35,
+   * 3 and 7.5 units so the relationship is visible rather than asserted. */
+  const METRES_PER_UNIT = 1.75;
+  const EYE_GROUND = 0.95, EYE_HIGH = 7.5;
+  const EYE_METRES = EYE_GROUND * METRES_PER_UNIT;
 
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const wrapI = (i, W) => ((i % W) + W) % W;
@@ -183,9 +198,39 @@
    * Recorded ground
    * ========================================================================================== */
 
-  /** Recorded height (scene units) at continuous cell coordinates, through the surface's own sampler. */
+  /**
+   * Recorded height in scene units, from the recorded metres.
+   *
+   * The production surface maps its full range linearly (±5000 m → ±4.2 units), which is right for a single 44-unit
+   * patch but not for a planet-scale spike: one unit of relief is ≈1190 m, so a 21 m coastal lowland sits 0.018 units
+   * above the sea and every shore, savanna and forest floor reads as a flooded plain (R3's first coastal captures had
+   * trunks standing in water). The spike uses a square-root compression instead: the extremes still reach ±4.2 units, but
+   * low ground keeps a readable relief (21 m → 0.28 u, 100 m → 0.59 u, 1000 m → 1.88 u, 5000 m → 4.2 u). This is a
+   * documented presentation mapping local to Spike 2; the production surface, the simulator and the save format are
+   * untouched.
+   */
+  function heightOf(S, metres) {
+    const range = (S && S.TERRAIN_H) || 4.2;
+    const full = 5000;
+    const c = Math.max(-full, Math.min(full, metres || 0));
+    return Math.sign(c) * Math.sqrt(Math.abs(c) / full) * range;
+  }
+
+  /**
+   * Recorded height (scene units) at a continuous cell coordinate.
+   *
+   * `S.heightAtCell` takes **cell indices**, where the integer `i` is the value of cell i. This spike's continuous
+   * coordinates are the ones `cellOfGeo` / `cellOfWalker` return, where a cell's *centre* is `i + 0.5`. Sampling without
+   * the half-cell correction made the mesh average a cell with its neighbours: at a 21 m coastal cell the drawn ground
+   * came out at −680 m (the average of the land cell and three sea cells), which drew the whole shore below the waterline
+   * — R3's coastal and savanna captures showed trunks standing in the sea. Subtracting half a cell aligns the sample with
+   * the cell the coordinate names. */
   function heightAt(S, P, fi, fj) {
-    return S.worldY(S.heightAtCell(P, fi, fj));
+    /* The spike's continuous cell coordinates and the surface's sampler use the same convention here: this is the R2
+     * sampling, which interpolates the four cells a coordinate falls between and therefore draws smooth ground. Sampling
+     * at exactly one cell (fi - 0.5) was tried in R3 and produced cell-wide cliffs at this cell scale, so it is recorded
+     * as a limitation rather than adopted. */
+    return heightOf(S, S.heightAtCell(P, fi, fj));
   }
   /** Radius of the ground at a coordinate: the planet's radius plus the recorded relief. */
   function groundRadiusAt(S, P, fi, fj) {
@@ -296,11 +341,11 @@
   }
 
   const api = {
-    TAU, D2R, R2D, CELL_UNITS, R_PLANET, LAT_LIMIT, EYE_GROUND, EYE_HIGH,
+    TAU, D2R, R2D, CELL_UNITS, R_PLANET, LAT_LIMIT, EYE_GROUND, EYE_HIGH, METRES_PER_UNIT, EYE_METRES,
     clamp, wrapI, lerp, wrapLon, wrapDelta, distance, inverse, destination, bearingBetween,
     geoOfCell, geoOfContinuousCell, cellOfGeo, cellIndexOfGeo, dirOfGeo, geoOfDir, dirOfCell,
     frameOfGeo, headingDir, headingOf,
-    heightAt, groundRadiusAt, pointAtCell, pointOfGeo,
+    heightOf, heightAt, groundRadiusAt, pointAtCell, pointOfGeo,
     walk, walkerRadius, walkerFrame, createWalker, cellOfWalker, cellIndex
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

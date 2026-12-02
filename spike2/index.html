@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>M6 Spike 2 R2 — a navigable 3D living landscape (experimental)</title>
+<title>M6 Spike 2 R3 — a navigable 3D living landscape (experimental)</title>
 <style>
   :root { --panel: rgba(8, 14, 28, 0.88); --edge: #24365a; --ink: #e8eefc; --dim: #8fa3c4; --key: #9fd0ff; }
   html, body { margin: 0; height: 100%; background: #060a14; color: var(--ink); font: 12.5px/1.45 system-ui, sans-serif; overflow: hidden; }
@@ -73,7 +73,7 @@
 </div>
 
 <div id="hud" hidden>
-  <h1>M6 Spike 2 R2 — 3D living landscape</h1>
+  <h1>M6 Spike 2 R3 — 3D living landscape</h1>
   <div class="group"><b>Place (recorded)</b>
     <div class="row"><span class="k">cell (i, j) / fraction</span><span class="v" id="h-cell">–</span></div>
     <div class="row"><span class="k">longitude / latitude</span><span class="v" id="h-geo">–</span></div>
@@ -91,6 +91,7 @@
     <div class="row"><span class="k">represented of authoritative</span><span class="v" id="h-cover">–</span></div>
     <div class="row"><span class="k">double counted</span><span class="v" id="h-double">–</span></div>
     <div class="row"><span class="k">geometry levels 2 / 1 / 0</span><span class="v" id="h-detail">–</span></div>
+    <div class="row"><span class="k">drawn / canopy-moved to stands</span><span class="v" id="h-canopy">–</span></div>
   </div>
   <div class="group"><b>Animals (live patch)</b>
     <div class="row"><span class="k">alive / drawn / parts</span><span class="v" id="h-animals">–</span></div>
@@ -123,7 +124,8 @@
 
 <div id="bar">
   <div class="line"><span class="lbl">Go</span>
-    <button id="b-forest">Dense forest</button><button id="b-mixed">Mixed</button><button id="b-sparse">Grass</button>
+    <button id="b-forest">Dense forest</button><button id="b-edge">Forest edge</button><button id="b-mixed">Mixed</button>
+    <button id="b-sparse">Grass</button><button id="b-fungal">Fungal</button>
     <button id="b-coast">Coast</button><button id="b-ridge">Ridge</button><button id="b-seam">Antimeridian</button>
     <button id="b-polar">High latitude</button>
   </div>
@@ -142,7 +144,7 @@
   <button data-act="left">◀</button><button data-act="rise" class="hi">⤒</button><button data-act="right">▶</button>
   <span></span><button data-act="back">▼</button><button data-act="fall">⤓</button>
 </div>
-<div id="help">W A S D / arrows to walk · drag to look · Q E or wheel to rise and descend · Shift to run · experimental configuration, not a production limit</div>
+<div id="help">W A S D / arrows to walk · drag to look · Q E or wheel to rise and descend · Shift to run · eye 0.95 u ≈ 1.66 m at the documented 1.75 m/unit scale · experimental configuration, not a production limit</div>
 <div id="msg">Generating a planet and its landscape…</div>
 
 <script src="../language.js"></script>
@@ -165,6 +167,7 @@
 <script src="../spike1/budget.js"></script>
 <script src="../spike1/present.js"></script>
 <script src="../spike2/planet.js"></script>
+<script src="../spike2/crownplan.js"></script>
 <script src="../spike2/terrain.js"></script>
 <script src="../spike2/pop3d.js"></script>
 <script src="../spike2/collide.js"></script>
@@ -197,13 +200,41 @@ function places() {
   const cover = k => { let c = 0; for (const sp of P.species || []) if (sp.cover) c += sp.cover[k] || 0; return c; };
   const fcover = k => { let c = 0; for (const fg of P.fungi || []) if (fg.cover) c += fg.cover[k] || 0; return c; };
   const acover = k => { let c = 0; for (const a of P.animals || []) if (a.cover) c += a.cover[k] || 0; return c; };
-  let forest = -1, fBest = -1, sparse = -1, sBest = Infinity, coast = -1, seam = -1, polar = -1, polarJ = -1, mixed = -1, mBest = -1;
+  /* Lifeform cover, not total cover: the Grass place has to be open ground that grows something, not the cell with the
+   * least of a closed forest. */
+  const lifeform = sp => { const t = S.modelSpec(sp); return t && t.type ? t.type : ''; };
+  const treeCover = k => { let c = 0; for (const sp of P.species || []) { const t = lifeform(sp); if (t === 'tree' || t === 'shrub') c += (sp.cover && sp.cover[k]) || 0; } return c; };
+  const herbCover = k => { let c = 0; for (const sp of P.species || []) { const t = lifeform(sp); if (t === 'herb' || t === 'mat') c += (sp.cover && sp.cover[k]) || 0; } return c; };
+  let forest = -1, fBest = -1, sparse = -1, sBest = -Infinity, coast = -1, seam = -1, polar = -1, polarJ = -1, mixed = -1, mBest = -1;
   let ridge = -1, ridgeBest = -Infinity, clearing = -1, clearBest = -Infinity;
+  let edge = -1, edgeBest = -Infinity, fungal = -1, fungusBest = -1;
   for (let j = 1; j < H - 1; j++) for (let i = 0; i < W; i++) {
     const k = j * W + i, e = P.elev[k], c = cover(k);
+    /* A forest edge: woodland next to genuinely open ground, chosen by the contrast across the boundary. */
+    if (e > 2 && c > 0.2) {
+      let open = 0, inside = 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+        const jj = Math.max(0, Math.min(H - 1, j + dy));
+        const cc = cover(jj * W + ((i + dx) % W + W) % W);
+        if (cc < 0.06) open++; else if (cc > c * 0.7) inside++;
+      }
+      const score = open * Math.min(4, c) + inside * 0.2;
+      if (open > 0 && score > edgeBest) { edgeBest = score; edge = k; }
+    }
+    const fg = fcover(k);
+    if (e > 2 && fg > fungusBest) { fungusBest = fg; fungal = k; }
+    const ic = P.ice ? P.ice[k] : 0;
+    const warm = P.Tmean ? P.Tmean[k] : 0;
+    const bname = (S.biomeProfile(P.biome ? P.biome[k] : 0) || {}).name || '';
+    /* Open grassland: warm, dry, herb and mat cover with almost no woody cover, and not a shore or a snowfield. The
+     * first R3 pass picked a marsh labelled Shallow sea, so the biome label is checked as well as the cover. */
+    if (e > 6 && ic < 0.15 && warm > 4 && !/sea|ocean|ice|glacier|snow/i.test(bname)) {
+      const gs = herbCover(k) - 2.2 * treeCover(k);
+      if (gs > sBest && herbCover(k) > 0.12) { sBest = gs; sparse = k; }
+    }
     if (e > 8) {
       if (c > fBest) { fBest = c; forest = k; }
-      if (c > 0 && c < sBest) { sBest = c; sparse = k; }
+      if (sparse < 0 && c > 0 && c < sBest) { sBest = c; sparse = k; }
       /* High-relief ground: the cell and its neighbours at least 400 m above their own neighbourhood mean. */
       let mean = 0, n = 0;
       for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
@@ -214,7 +245,11 @@ function places() {
       /* Readable relief, not the highest ground on the planet: the unconstrained maximum was an ice sheet at e > 40,
        * which showed a white plateau at eye level instead of slopes.
        */
-      if (e <= 34 && relief > ridgeBest) { ridgeBest = relief; ridge = k; }
+      /* Readable relief, not the highest ground on the planet: the unconstrained maximum was an ice sheet at e > 40,
+       * which showed a white plateau at eye level instead of slopes. Ice and snow are excluded, and the cell must be
+       * inland enough to have a slope rather than a sea cliff. */
+      const inland = P.elev[j * W + ((i + 1) % W)] > 2 && P.elev[j * W + ((i - 1 + W) % W)] > 2 && P.elev[(j - 1) * W + i] > 2 && P.elev[(j + 1) * W + i] > 2;
+      if (e <= 30 && e > 5 && ic < 0.12 && warm > 2 && inland && !/sea|ocean/i.test(bname) && relief > ridgeBest) { ridgeBest = relief; ridge = k; }
     }
     const coastN = P.elev[j * W + ((i + 1) % W)] <= 2 || P.elev[j * W + ((i - 1 + W) % W)] <= 2 || P.elev[(j - 1) * W + i] <= 2 || P.elev[(j + 1) * W + i] <= 2;
     if (coastN && e > 2 && coast < 0) coast = k;
@@ -245,7 +280,9 @@ function places() {
   }
   return {
     forest: { i: forest % W, j: (forest / W) | 0 },
-    sparse: { i: sparse % W, j: (sparse / W) | 0 },
+    edge: { i: (edge < 0 ? forest : edge) % W, j: ((edge < 0 ? forest : edge) / W) | 0 },
+    fungal: { i: (fungal < 0 ? mixed : fungal) % W, j: ((fungal < 0 ? mixed : fungal) / W) | 0 },
+    sparse: { i: (sparse < 0 ? forest : sparse) % W, j: ((sparse < 0 ? forest : sparse) / W) | 0 },
     coast: { i: coast % W, j: (coast / W) | 0 },
     ridge: { i: (ridge < 0 ? forest : ridge) % W, j: ((ridge < 0 ? forest : ridge) / W) | 0 },
     seam: { i: seam % W, j: (seam / W) | 0 },
@@ -272,12 +309,18 @@ function facing(i, j, score) {
 }
 const headingFor = (p, kind) => kind === 'coast' ? facing(p.i, p.j, k => P.elev[k] <= 0 ? 1 : 0)
   : kind === 'sparse' ? facing(p.i, p.j, k => PLACES.coverAt(k))
-  : facing(p.i, p.j, k => PLACES.coverAt(k) + PLACES.fungiAt(k) * 0.6);
+    : kind === 'edge' ? facing(p.i, p.j, k => PLACES.coverAt(k) < 0.06 ? 1 : 0)
+      : kind === 'fungal' ? facing(p.i, p.j, k => PLACES.fungiAt(k))
+        : facing(p.i, p.j, k => PLACES.coverAt(k) + PLACES.fungiAt(k) * 0.6);
 
 function go(kind, opts) {
   const p = PLACES[kind] || PLACES.forest;
   const heading = (opts && opts.heading !== undefined) ? opts.heading : headingFor(p, kind);
   L.goToCell(p.i, p.j, heading);
+  /* A Places jump is a teleport, so it may land inside a thicket. Nudge only when the eye is actually inside a trunk or
+   * a low crown (a small threshold, not the opening's 2.6-unit clearance): a large clearance moved the pose by a whole
+   * cell, and a capture then no longer showed the place it named. Walking is never teleported. */
+  L.clearSpawn(0.9, 1.5);
   L.setPitch((opts && opts.pitch !== undefined) ? opts.pitch : -0.10);
   L.setElevated(!!(opts && opts.elevated));
   L.settle();
@@ -305,6 +348,7 @@ function hud(s) {
   $('h-cover').textContent = s.levels ? (s.levels.represented.plant + s.levels.represented.fungi) + ' of ' + (s.levels.authoritative.plant + s.levels.authoritative.fungi) : '–';
   $('h-double').textContent = s.levels ? s.levels.doubleCounted : '–';
   $('h-detail').textContent = s.detail[2] + ' / ' + s.detail[1] + ' / ' + s.detail[0];
+  $('h-canopy').textContent = s.canopy ? (s.canopy.keptWoody + ' / ' + s.canopy.movedWoody) : '–';
   $('h-animals').textContent = s.animals.alive + ' / ' + s.animals.drawn + ' / ' + s.animals.parts;
   $('h-behav').textContent = s.animals.species + ' · ' + (Object.keys(s.animals.behaviour)[0] || 'none');
   $('h-chunks').textContent = s.terrain.rings + ' / ' + s.terrain.segments;
@@ -404,8 +448,10 @@ $('b-bar').onclick = () => {
   $('b-bar').setAttribute('aria-expanded', open ? 'true' : 'false');
 };
 $('b-forest').onclick = () => { go('forest'); closeBar(); hud(L.stats()); };
+$('b-edge').onclick = () => { go('edge'); closeBar(); hud(L.stats()); };
 $('b-mixed').onclick = () => { go('mixed'); closeBar(); hud(L.stats()); };
 $('b-sparse').onclick = () => { go('sparse'); closeBar(); hud(L.stats()); };
+$('b-fungal').onclick = () => { go('fungal'); closeBar(); hud(L.stats()); };
 $('b-coast').onclick = () => { go('coast'); closeBar(); hud(L.stats()); };
 $('b-ridge').onclick = () => { go('ridge'); closeBar(); hud(L.stats()); };
 $('b-seam').onclick = () => { go('seam'); closeBar(); hud(L.stats()); };
@@ -440,6 +486,14 @@ window.__spike2 = {
   setPose: o => { if (o.heading !== undefined) L.setHeading(o.heading); if (o.pitch !== undefined) L.setPitch(o.pitch); if (o.alt !== undefined) L.setAlt(o.alt); hud(L.stats()); return L.stats(); },
   clearSpawn: d => { const moved = L.clearSpawn(d); hud(L.stats()); return { moved: moved, stats: L.stats() }; },
   bench: () => L.bench(),
+  signatures: () => L.signatures(),
+  canonicalPresentation: () => L.canonicalPresentation(),
+  presentationSignature: () => L.presentationSignature(),
+  interpolation: () => L.interpolation(),
+  density: () => L.density(),
+  canopy: () => L.canopy(),
+  view: () => L.view(),
+  setWaterVisible: on => L.setWaterVisible(on),
   overdraw: () => L.measureOverdraw(),
   gpuTimer: () => L.gpuTimer(),
   traverse: (steps, turn) => L.traverse(steps, turn),
@@ -477,11 +531,12 @@ window.__spike2 = {
 /* ---------------------------------------------------------------- start ---------------------------------------- */
 requestAnimationFrame(() => setTimeout(() => {
   try {
-    /* Open on a raised view of the forest canopy, not at the foot of a trunk: at 0.6 the opening frame was one tree and a
-     * slope of bare ground. The eye can be lowered to 0 with Q; the elevated envelope is the point of the first view. */
-    go('forest', { pitch: -0.30 });
-    L.setAlt(5.6);
-    L.clearSpawn(3.0);
+    /* Open at the primary exploration height (0.95 u ≈ 1.66 m), inside the forest, after clearing a spawn spot free of
+     * trunks. R2 opened at 5.6 u because the forest floor was unreadable; that hid the defect instead of fixing it, and
+     * the R3 crown plan lifts canopies and organizes groves so the floor is the place to start. */
+    go('forest', { pitch: -0.06 });
+    L.setAlt(PL.EYE_GROUND);
+    L.clearSpawn(2.6);
     CONFIG.seed = P.p.seed;
     buttons();
     $('msg').hidden = true;

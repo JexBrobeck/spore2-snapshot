@@ -41,7 +41,20 @@
    * every radial gap at or below 1.7 cells for 768 more vertices, which is cheaper than any other correction. */
   const RINGS = [0.45, 0.9, 1.45, 2.15, 3.05, 4.2, 5.7, 7.7, 10.2, 11.7, 13.4, 15.2, 16.5, 17.8, 18.9, 20.4, 21.7, 23];
   const SEGMENTS = 192;
-  const CELL_UNITS = 44 / 9;       /* the production surface's own scene scale (SIZE / WINDOW_CELLS); tested */
+  /* The drawn sea surface, in units below the recorded zero waterline. Terrain colour, the water mesh and the shore
+   * probe all use this one constant, so a coast cannot disagree with itself.
+   *
+   * R3 corrected this from 0.06 to 0.004. One unit is 5000/TERRAIN_H ≈ 1190 m of recorded relief, so 0.06 units put the
+   * drawn sea surface 71 m above the recorded datum: every lowland below 71 m was flooded, and R3's savanna and coastal
+   * captures showed trunks standing in water and animals walking on the sea. 0.004 units ≈ 4.8 m keeps the surface just
+   * below the datum (no z-fighting at h = 0) without drowning the coast. */
+  const WATER_GAP = 0.004;
+  /* The production surface's own scene scale (SIZE / WINDOW_CELLS). R3 measured what drawing a cell at the full 44-unit
+   * patch width would do; it makes the ground scale match production, but the streaming ring, near band and animal patch
+   * window are all expressed in cells and the prototype is not rebuilt for that scale in this revision. The measured
+   * consequence at 4.89 units is in the report: relief is nine times steeper than production and a cell's population is
+   * drawn in one eighty-first of its area. */
+  const CELL_UNITS = 44 / 9;
   const R_PLANET = 144 * CELL_UNITS / TAU;
 
   const planet = () => {
@@ -122,17 +135,19 @@
    * destination call that recomputes the sphere each time.
    */
   function writeExact(rec, P, S, v, focusGeo, dist, bearing) {
-    const lay = rec.layout;
+    /* The tangent-basis form, not the longitude form. They are the same point, but the longitude form multiplies by
+     * cos(latitude): at the exact pole that factor is 0 and every bearing collapses onto one meridian, which made a
+     * disc built at either pole 6,615 degenerate triangles. The basis form is twist-free and well defined at the pole,
+     * and R3 needs it because crossing a pole is now supported. */
     const delta = dist / R_PLANET;
     const sinD = Math.sin(delta), cosD = Math.cos(delta);
-    const sinB = Math.sin(bearing), cosB = Math.cos(bearing);
-    const sinP = Math.sin(focusGeo.lat), cosP = Math.cos(focusGeo.lat);
-    const sinLat2 = sinP * cosD + cosP * sinD * cosB;
-    const lat2 = Math.asin(clamp(sinLat2, -1, 1));
-    const dLon = Math.atan2(sinB * sinD * cosP, cosD - sinP * sinLat2);
-    const lon2 = wrapLon(focusGeo.lon + dLon);
-    const cosLat2 = Math.sqrt(Math.max(0, 1 - sinLat2 * sinLat2));
-    setVertex(rec, P, S, v, lon2, lat2, sinLat2, cosLat2 * Math.sin(lon2), cosLat2 * Math.cos(lon2));
+    const cb = Math.cos(bearing), sb = Math.sin(bearing);
+    const fr = planet().frameOfGeo(focusGeo.lon, focusGeo.lat);
+    const nx = cosD * fr.up.x + sinD * (cb * fr.north.x + sb * fr.east.x);
+    const ny = cosD * fr.up.y + sinD * (cb * fr.north.y + sb * fr.east.y);
+    const nz = cosD * fr.up.z + sinD * (cb * fr.north.z + sb * fr.east.z);
+    const lon2 = Math.atan2(nx, nz), lat2 = Math.asin(clamp(ny, -1, 1));
+    setVertex(rec, P, S, v, lon2, lat2, ny, nx, nz);
   }
 
   const wrapLon = lon => { let x = ((lon + Math.PI) % TAU + TAU) % TAU - Math.PI; return x === -Math.PI ? Math.PI - 1e-12 : x; };
@@ -141,7 +156,7 @@
   function setVertex(rec, P, S, v, lon, lat, y, x, z) {
     const fi = ((lon + Math.PI) / TAU) * P.W;
     const fj = clamp(((Math.PI / 2 - lat) / Math.PI) * P.H, 0, P.H - 1e-9);
-    const h = S.worldY(S.heightAtCell(P, fi, fj));
+    const h = planet().heightAt(S, P, fi, fj);
     const r = rec.radius + h;
     rec.pos[v * 3] = x * r; rec.pos[v * 3 + 1] = y * r; rec.pos[v * 3 + 2] = z * r;
     rec.dir[v * 3] = x; rec.dir[v * 3 + 1] = y; rec.dir[v * 3 + 2] = z;
@@ -196,15 +211,28 @@
     const seed = (P.p && P.p.seed) | 0;
     const noise = S.hash ? S.hash(seed, Math.floor(fi) * 71 + Math.floor(fj) * 131) : 0.5;
     let c = base;
-    if (h < 0) {
-      /* Submerged ground reads as its own sea floor, darker with depth; the water mesh above it is transparent. */
-      const depth = smoothstep(0, -1.4, h);
-      c = S.mix([prof ? prof.groundDark : [26, 60, 92], prof ? prof.sea : [20, 58, 96]], depth * 0.72);
+    if (h + WATER_GAP < 0) {
+      /* Submerged ground reads as its own sea floor: a turquoise shelf first, then the recorded sea colour darkening
+       * with depth. The shelf is what makes a shallow coast read as shallow water instead of a navy wall. */
+      const below = h + WATER_GAP;
+      const depth = smoothstep(0, -1.6, below);
+      const shelf = S.mix([86, 150, 154], prof ? prof.sea : [20, 58, 96], smoothstep(0, -0.35, below));
+      /* R2's unexplained black coastal band was here: this line passed a *pair of colours* to S.mix instead of one, so
+       * every vertex with h below the drawn waterline came out NaN. WebGL writes NaN colour components as black, and the
+       * band followed the coast exactly. The deep colour is one mix, and the floor keeps a visible seabed rather than a
+       * void, so the defect cannot silently return as "deep water is just dark". */
+      const deep = prof ? S.mix(prof.groundDark, prof.sea, 0.7) : [26, 60, 92];
+      c = S.mix(shelf, deep, depth * 0.8).map(x => Math.max(x, 30));
     } else {
       /* A beach band around the recorded waterline, then the biome, then rock on the steep faces. Smooth blends keep
-       * coastlines and biome edges from reading as contour bands. */
-      const beach = smoothstep(0.16, 0.0, h);
+       * coastlines and biome edges from reading as contour bands. R3 measures the shore against the *drawn* water
+       * surface (WATER_GAP below zero), not against h = 0, so the wet sand band and the waterline agree. */
+      const above = h + WATER_GAP;
+      const beach = smoothstep(0.22, 0.0, above);
       if (prof && prof.sand) c = S.mix(base, prof.sand, clamp(beach * 0.92, 0, 1));
+      /* Wet sand is darker and cooler just above the waterline: the contact cue an eye uses to read a shore. */
+      const wet = smoothstep(0.16, 0.0, above);
+      c = S.mix(c, [c[0] * 0.66, c[1] * 0.68, c[2] * 0.74], wet * 0.55);
       const rock = smoothstep(0.12, 0.42, slope);
       if (prof && prof.rock) c = S.mix(c, prof.rock, rock * 0.85);
       if (noise > 0.82) c = S.mix(c, [255, 250, 225], 0.08);
@@ -535,7 +563,229 @@
   }
 
   /* ============================================================================================
-   * 4. Residency: one persistent surface, re-anchored continuously
+   * 4. Equivalence: four separate signatures, and the first component that diverges
+   * ========================================================================================== */
+
+  /*
+   * The R2 bench asked one question — "is the mesh signature the same after a traversal?" — and a false answer was
+   * read as a determinism failure. It was not one: the same population was partitioned into a different set of
+   * instanced meshes because the streaming walker still held the cells it had collected on the way out. Geography,
+   * topology, rendered surface and presentation are four different quantities, and R3 measures them separately.
+   *
+   * The equivalence contract (`equivalenceContract`, exported for the report) is:
+   *   geography   MUST match for the same pose: focus longitude/latitude and every vertex's own coordinate and height.
+   *               Our re-anchor is a function of the focus alone, so this is exact up to floating point (tested to
+   *               1e-9 rad). A different heading is *not* a geography difference.
+   *   topology    MUST be identical for the life of a record: ring radii, segment count, indices. A rebuild may only
+   *               happen for a new world or a new layout.
+   *   surface     MUST match for the same pose: the rendered radius the placement code queries at fixed cell offsets
+   *               from the focus. This is what a plant stands on.
+   *   present.    MAY differ between two visits to the same pose. It is the resident set's partition into instances, a
+   *               function of the path, not of the place. `canonicalPresentation` (scene.js) re-plans from the pose to
+   *               get the path-independent answer, and the bench reports both.
+   */
+  const equivalenceContract = {
+    geography: 'must match for an identical pose (focus + every vertex coordinate/height, 1e-9 rad)',
+    topology: 'must be identical for the life of a record (rings, segments, indices)',
+    surface: 'must match for an identical pose (rendered radius at fixed offsets from the focus, 1e-6 units)',
+    presentation: 'may differ by path; compare the canonical re-plan, not the live resident set',
+    colour: 'vertex colours are presentation and are refreshed every 32 anchors, so they may lag the pose; a freshly refreshed record must match a fresh build'
+  };
+
+  function hashString(s) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(36) + ':' + s.length;
+  }
+
+  /** Canonical geography: the focus and the disc's own coordinates and heights. Orientation-free by construction. */
+  function geographySignature(rec, opts) {
+    const o = opts || {}, stride = o.stride || 7;
+    const f = rec.focusGeo || { lon: 0, lat: 0 };
+    const parts = [rec.radius.toFixed(4), f.lon.toFixed(12), f.lat.toFixed(12), rec.rings.length, rec.segments];
+    for (let v = 0; v < rec.verts; v += stride) parts.push(rec.lon[v].toFixed(10), rec.lat[v].toFixed(10), rec.h[v].toFixed(4));
+    return hashString(parts.join(','));
+  }
+
+  /** Vertex colours: presentation, refreshed periodically, so this is deliberately not part of the geography signature. */
+  function colourSignature(rec, opts) {
+    const stride = (opts && opts.stride) || 11;
+    const parts = [];
+    for (let v = 0; v < rec.verts; v += stride) parts.push(rec.col[v * 3].toFixed(3), rec.col[v * 3 + 1].toFixed(3), rec.col[v * 3 + 2].toFixed(3));
+    return hashString(parts.join(','));
+  }
+
+  /** Topology: rings, segments and the index buffer. Constant unless the record is rebuilt. */
+  function topologySignature(rec) {
+    const parts = [rec.rings.length, rec.segments, rec.tris];
+    for (let i = 0; i < rec.idx.length; i += 5) parts.push(rec.idx[i]);
+    return hashString(parts.join(','));
+  }
+
+  /* Fixed offsets in cells from the focus, all inside the innermost 12 rings, where an observer actually stands. */
+  const SURFACE_PROBES = [[0, 0], [0.5, 0], [1.5, 0.5], [-0.75, 1.25], [0, 3], [2.5, -2.5], [-4, 2], [0, 7], [3, 3], [0, -11]];
+
+  /** Rendered surface: the radius the placement code gets at fixed offsets from the focus. */
+  function surfaceSignature(rec, P, opts) {
+    const o = opts || {};
+    const probes = o.probes || SURFACE_PROBES;
+    const base = rec.focus;
+    const parts = [];
+    for (const p of probes) {
+      const hit = renderedRadiusAt(rec, P, base.i + p[0], base.j + p[1]);
+      parts.push(hit.radius === null ? 'n' : hit.radius.toFixed(6));
+    }
+    return hashString(parts.join(','));
+  }
+
+  function signature(rec, P, opts) {
+    return {
+      geography: geographySignature(rec, opts), topology: topologySignature(rec), surface: surfaceSignature(rec, P, opts), colour: colourSignature(rec, opts),
+      focus: { i: +rec.focus.i.toFixed(6), j: +rec.focus.j.toFixed(6) }, anchors: rec.anchors, version: rec.version
+    };
+  }
+
+  const maxDiff = (a, b, stride) => {
+    const n = Math.min(a.length, b.length);
+    const s = stride || 1;
+    let m = 0;
+    for (let i = 0; i < n; i += s) { const d = Math.abs(a[i] - b[i]); if (d > m) m = d; if (!Number.isFinite(d)) return Infinity; }
+    return m;
+  };
+
+  /**
+   * The first component that differs between two records, in the order the audit asked for: focus coordinates,
+   * transported heading, local tangent basis, vertex positions and normals, terrain radii and sampled field, vertex
+   * colours and refresh state, triangle indices, content residency, rendered-ground queries. Returns `component:'none'`
+   * when the two are equivalent. `opts` carries the non-terrain components (headingA/B, frameA/B, residencyA/B, P).
+   */
+  function firstDivergence(a, b, opts) {
+    const o = opts || {};
+    /* Colour tolerance is deliberately loose (2 %): a colour is a smoothstep of slope and height, so a 1e-9 normal
+     *      difference between two equivalent surfaces can move one vertex's colour by more than float noise. Colour is
+     * presentation, compared only when `compareColours` is set, and never before geography. */
+    const tol = Object.assign({ focus: 1e-6, heading: 1e-9, frame: 1e-9, position: 1e-6, normal: 1e-6, radius: 1e-6, field: 1e-9, probe: 1e-6, colour: 0.02 }, o.tol || {});
+    const step = (component, magnitude, limit) => (magnitude > limit ? { component: component, magnitude: magnitude } : null);
+    const pairs = [
+      ['focus', Math.abs(a.focus.i - b.focus.i) + Math.abs(a.focus.j - b.focus.j), tol.focus],
+      ['heading', o.headingA === undefined || o.headingB === undefined ? 0 : Math.abs(o.headingA - o.headingB), tol.heading],
+      ['frame', o.frameA === undefined || o.frameB === undefined ? 0 : Math.max(
+        Math.abs(o.frameA.up.x - o.frameB.up.x), Math.abs(o.frameA.up.y - o.frameB.up.y), Math.abs(o.frameA.up.z - o.frameB.up.z)), tol.frame],
+      ['positions', maxDiff(a.pos, b.pos, 3), tol.position],
+      ['normals', maxDiff(a.nor, b.nor, 3), tol.normal],
+      ['radius', maxDiff(a.h, b.h), tol.field],
+      ['field coordinates', Math.max(maxDiff(a.fi, b.fi), maxDiff(a.fj, b.fj)), tol.field],
+      ['indices', a.idx.length !== b.idx.length ? Infinity : maxDiff(a.idx, b.idx), 0],
+      ['residency', o.residencyA === undefined || o.residencyB === undefined ? 0 : (JSON.stringify(o.residencyA) === JSON.stringify(o.residencyB) ? 0 : 1), 0],
+      /* Colour is derived from slope and relief through smoothsteps, so a float-noise normal at a band edge can flip a
+       * vertex between rock and biome. It is presentation, refreshed every 32 anchors, and is compared only on request. */
+      ['colours', o.compareColours ? maxDiff(a.col, b.col, 3) : 0, tol.colour]
+    ];
+    for (const [name, mag, limit] of pairs) { const hit = step(name, mag, limit); if (hit) return hit; }
+    if (o.probeA !== undefined && o.probeB !== undefined) {
+      const mag = maxDiff(o.probeA, o.probeB);
+      const hit = step('rendered-ground queries', mag, tol.probe);
+      if (hit) return hit;
+    }
+    return { component: 'none', magnitude: 0 };
+  }
+
+  /* ============================================================================================
+   * 5. Interpolation distributions (R3 Track A2)
+   * ========================================================================================== */
+
+  function percentile(sorted, p) {
+    if (!sorted.length) return null;
+    return sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor(p * (sorted.length - 1))))];
+  }
+  function statsOf(values) {
+    const a = values.slice().sort((x, y) => x - y);
+    return { n: a.length, p50: percentile(a, 0.5), p95: percentile(a, 0.95), p99: percentile(a, 0.99), max: a.length ? a[a.length - 1] : null, mean: a.length ? a.reduce((x, y) => x + y, 0) / a.length : null };
+  }
+  function roundStats(s) {
+    const out = { n: s.n };
+    for (const k of ['p50', 'p95', 'p99', 'max', 'mean']) out[k] = s[k] === null ? null : +s[k].toPrecision(4);
+    return out;
+  }
+
+  /**
+   * The empirical interpolation distribution, not a theoretical bound (Track A2). Three separate quantities are
+   * measured at barycentric samples inside every triangle (or every `stride`th triangle):
+   *
+   *   field        |plane radius − radius of the recorded bilinear field at the sample's own coordinate|. This is the
+   *                error that decides whether a plant or an eye on the analytic field would float or sink.
+   *   intersection |plane radius − renderedRadiusAt(sample)|. This checks the query placement actually uses against the
+   *                triangle the sample is on; it should be ~0 apart from cell-edge rounding.
+   *   sag          max vertex radius − the smallest radius the plane reaches, i.e. how far the chord itself dips below
+   *                the sampled sphere. Geometric, independent of the recorded field.
+   *
+   * Each is reported overall and separated by annulus (the ring the sample falls in), terrain type (land / water /
+   * coast, from the recorded height) and latitude band. No tolerance is chosen anywhere in here.
+   */
+  function interpolationReport(rec, opts) {
+    const o = opts || {};
+    const P = o.P;
+    if (!P) throw new Error('interpolationReport needs P');
+    const stride = Math.max(1, o.stride || 1);
+    const BCS = [[1 / 3, 1 / 3, 1 / 3], [0.62, 0.19, 0.19], [0.19, 0.62, 0.19], [0.19, 0.19, 0.62], [0.5, 0.25, 0.25], [0.25, 0.5, 0.25], [0.25, 0.25, 0.5]];
+    const all = { field: [], intersection: [], sag: [] };
+    const byRing = new Map(), byTerrain = { land: [], water: [], coast: [] }, byLat = { low: [], mid: [], high: [] };
+    const ringB = new Map();
+    let skipped = 0;
+    for (let t = 0; t < rec.tris; t += stride) {
+      const vs = triVertices(rec, t);
+      const pts = vs.map(v => [rec.pos[v * 3], rec.pos[v * 3 + 1], rec.pos[v * 3 + 2]]);
+      const vr = pts.map(p => Math.hypot(p[0], p[1], p[2]));
+      const vMax = Math.max.apply(null, vr);
+      let lowest = Infinity, fieldSum = 0, interSum = 0, n = 0;
+      for (const bc of BCS) {
+        let x = 0, y = 0, z = 0;
+        for (let k = 0; k < 3; k++) { x += pts[k][0] * bc[k]; y += pts[k][1] * bc[k]; z += pts[k][2] * bc[k]; }
+        const r = Math.hypot(x, y, z);
+        if (r < lowest) lowest = r;
+        const g = planet().geoOfDir({ x: x, y: y, z: z }), c = planet().cellOfGeo(g, P.W, P.H);
+        const field = rec.radius + planet().heightAt(o.S, P, c.i, c.j);
+        fieldSum += Math.abs(r - field);
+        const hit = renderedRadiusAt(rec, P, c.i, c.j);
+        if (hit.radius === null) { skipped++; } else interSum += Math.abs(r - hit.radius);
+        n++;
+      }
+      const sag = vMax - lowest;
+      const fieldErr = fieldSum / n, interErr = interSum / n;
+      all.field.push(fieldErr); all.intersection.push(interErr); all.sag.push(sag);
+      /* Ring of the triangle's centroid, by geodesic radius in cells. */
+      let cx = 0, cy = 0, cz = 0;
+      for (const p of pts) { cx += p[0] / 3; cy += p[1] / 3; cz += p[2] / 3; }
+      const cg = planet().geoOfDir({ x: cx, y: cy, z: cz });
+      const rCells = planet().inverse(rec.focusGeo.lon, rec.focusGeo.lat, cg.lon, cg.lat).dist / CELL_UNITS;
+      let ring = 0;
+      for (let i = 0; i < rec.rings.length; i++) if (rCells >= rec.rings[i]) ring = i + 1;
+      const rb = ringB.get(ring) || { field: [], intersection: [], sag: [] };
+      rb.field.push(fieldErr); rb.intersection.push(interErr); rb.sag.push(sag); ringB.set(ring, rb);
+      /* Terrain type from the recorded height at the centroid. */
+      const cc = planet().cellOfGeo(cg, P.W, P.H);
+      const h = planet().heightAt(o.S, P, cc.i, cc.j);
+      const type = h < -0.02 ? 'water' : h < 0.2 ? 'coast' : 'land';
+      byTerrain[type].push(fieldErr);
+      const latDeg = Math.abs(cg.lat) * 180 / Math.PI;
+      byLat[latDeg < 30 ? 'low' : latDeg < 60 ? 'mid' : 'high'].push(fieldErr);
+    }
+    const pack = (b) => ({ field: roundStats(statsOf(b.field)), intersection: roundStats(statsOf(b.intersection)), sag: roundStats(statsOf(b.sag)) });
+    const ringsOut = {};
+    for (const k of [...ringB.keys()].sort((x, y) => x - y)) ringsOut[k] = pack(ringB.get(k));
+    const terrainOut = {}, latOut = {};
+    for (const k of Object.keys(byTerrain)) terrainOut[k] = roundStats(statsOf(byTerrain[k]));
+    for (const k of Object.keys(byLat)) latOut[k] = roundStats(statsOf(byLat[k]));
+    return Object.assign(pack(all), {
+      triangles: Math.ceil(rec.tris / stride), stride: stride, skippedIntersections: skipped,
+      byRing: ringsOut, byTerrain: terrainOut, byLatitude: latOut,
+      units: 'scene units (1 unit = ' + (planet().METRES_PER_UNIT || 1.75) + ' m per the R3 scale convention)',
+      note: 'empirical distributions over triangle interiors; no theoretical bound is substituted'
+    });
+  }
+
+  /* ============================================================================================
+   * 6. Residency: one persistent surface, re-anchored continuously
    * ========================================================================================== */
 
   /**
@@ -611,9 +861,11 @@
   }
 
   const api = {
-    RINGS, SEGMENTS, CELL_UNITS, R_PLANET, RING_COUNT: RINGS.length,
+    RINGS, SEGMENTS, CELL_UNITS, R_PLANET, RING_COUNT: RINGS.length, WATER_GAP,
     destination, discLayout, buildDisc, updateDisc, computeNormals,
     renderedRadiusAt, groundRadiusAt, rimExposure, meshIntegrity, barycentric, triVertices, triangleOf,
+    geographySignature, topologySignature, surfaceSignature, colourSignature, signature, firstDivergence, equivalenceContract, SURFACE_PROBES,
+    interpolationReport, percentile, statsOf,
     createTerrain
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

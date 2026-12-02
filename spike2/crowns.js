@@ -24,6 +24,9 @@
  */
 import * as THREE from '../vendor/three/three.module.min.js';
 
+/* The biology/render contract lives in a pure module (no THREE), loaded as a classic script before this one. */
+const PLAN = (typeof window !== 'undefined' && window.SpikeCrownPlan) || (typeof globalThis !== 'undefined' && globalThis.SpikeCrownPlan) || null;
+
 const cache = new Map();
 const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _dir = new THREE.Vector3(), _mid = new THREE.Vector3();
@@ -70,14 +73,36 @@ function bladeGeometry(curve, sides) {
   return g.toNonIndexed();
 }
 
-function unitMesh(shape, detail) {
-  const key = 'u:' + shape + ':' + detail;
+/**
+ * Radial jitter of a unit sphere, from the species' own hash stream. Two species with the same part list still have
+ * different outlines, and the same species is identical on every load. This is what stops a crown reading as a
+ * mathematically perfect icosahedron at every distance.
+ */
+function jitterRadial(g, seed, amount) {
+  const a = g.attributes.position.array, n = g.attributes.position.count;
+  for (let i = 0; i < n; i++) {
+    const x = a[i * 3], y = a[i * 3 + 1], z = a[i * 3 + 2];
+    /* Hash the *position*, not the vertex index. The geometry is non-indexed, so each triangle carries its own copy of
+     * every shared vertex; hashing by index moved those copies apart and split the surface open (R3's first capture had
+     * blue sky through the crowns). Coincident vertices get the same quantised key and therefore the same displacement. */
+    const q = ((Math.imul(Math.round(x * 4096), 73856093) ^ Math.imul(Math.round(y * 4096), 19349663) ^ Math.imul(Math.round(z * 4096), 83492791)) >>> 0);
+    const k = 1 + amount * ((PLAN ? PLAN.hash01(seed, q) : 0.5) - 0.5) * 2;
+    a[i * 3] = x * k; a[i * 3 + 1] = y * k; a[i * 3 + 2] = z * k;
+  }
+  g.attributes.position.needsUpdate = true;
+  g.computeVertexNormals();
+  return g;
+}
+
+function unitMesh(shape, detail, seed) {
+  const s = (seed | 0) & 1023;
+  const key = 'u:' + shape + ':' + detail + ':' + (shape === 'blob' || shape === 'blobHi' || shape === 'sphere' ? s % 23 : 0);
   const hit = cache.get(key); if (hit) return hit;
   const seg = detail >= 2 ? 8 : detail >= 1 ? 6 : 5;
   let g;
   switch (shape) {
-    case 'blob': g = new THREE.IcosahedronGeometry(1, 0); break;
-    case 'blobHi': g = new THREE.IcosahedronGeometry(1, 1); break;
+    case 'blob': g = jitterRadial(new THREE.IcosahedronGeometry(1, 0), s, 0.24); break;
+    case 'blobHi': g = jitterRadial(new THREE.IcosahedronGeometry(1, 1), s, 0.18); break;
     case 'disc': g = new THREE.CylinderGeometry(1, 1, 1, Math.max(6, seg)); break;
     case 'cyl': g = new THREE.CylinderGeometry(0.7, 1, 1, seg); break;
     case 'cone': g = new THREE.ConeGeometry(0.62, 1, seg); break;
@@ -94,7 +119,7 @@ function unitMesh(shape, detail) {
       break;
     }
     case 'box': g = new THREE.BoxGeometry(1, 1, 1); break;
-    case 'sphere': g = new THREE.SphereGeometry(1, detail >= 2 ? 7 : 5, detail >= 2 ? 5 : 4); break;
+    case 'sphere': g = jitterRadial(new THREE.SphereGeometry(1, detail >= 2 ? 7 : 5, detail >= 2 ? 5 : 4), s, 0.12); break;
     case 'octa': g = new THREE.OctahedronGeometry(1, 0); break;
     default: g = new THREE.IcosahedronGeometry(1, 0);
   }
@@ -151,7 +176,7 @@ export function createFloraBuilder(THREE_) {
   }
 
   function placed(shape, p, detail, colour, bbox, opts) {
-    const g = unitMesh(shape, detail);
+    const g = unitMesh(shape, detail, (opts && opts.seed) || 0);
     /* Descriptors are not uniform: some leaf parts carry no rotation, and relying on that crashed the first pass at a
      * forest with a species the opening cell did not contain. Defaults are identity, not guesswork. */
     const pos = p.pos || [0, 0, 0], rot = p.rot || [0, 0, 0], scale = p.scale || [1, 1, 1];
@@ -216,73 +241,100 @@ export function createFloraBuilder(THREE_) {
     return { top: top || (desc.size || 1) * 0.7, r: r };
   }
 
-  /** A volumetric cluster around one recorded leaf plate. */
-  function crownCluster(p, detail, bbox, out) {
-    const rx = Math.max(0.02, Math.abs(p.scale[0])), rz = Math.max(0.02, Math.abs(p.scale[2]));
-    const r = Math.max(rx, rz), ry = Math.max(0.03, Math.abs(p.scale[1]));
-    /* Vertical half-thickness. Using the plate's *width* for it hung the crown underside to eye height on a big-crowned
-     * tree: plate at y 2.2, r 1.45, ry 0.33 gave a blob bottom at 1.35, exactly the old default eye, and the ground view
-     * was the inside of a green shell. The plate's own height sets the thickness, with a floor for volume. */
-    const hy = Math.max(0.14, Math.min(r * 0.68, ry * 1.6 + 0.18));
-    const blobs = detail >= 2 ? 4 : detail >= 1 ? 3 : 2;
-    const dark = p.color ? shade(p.color, 0.82) : [80, 110, 70];
-    /* Centre mass, wider than tall: a crown is a lump, not a plate. Only the centre carries the 80-face sphere at the
-     * nearest level; the satellites are 20-face icosahedra. A plate drawn as five 80-face blobs cost 2.6M triangles for
-     * 2,400 individuals in the forest view, and the extra subdivision of a satellite is invisible inside the silhouette. */
-    out.push(placed(detail >= 2 ? 'blobHi' : 'blob', { pos: [p.pos[0], p.pos[1] + hy * 0.55, p.pos[2]], scale: [r * 0.95, hy, rz * 0.95], rot: p.rot }, detail, p.color, bbox, { ao: 0.42 }));
-    if (blobs >= 2) out.push(placed('blob', { pos: [p.pos[0], p.pos[1] + hy * 0.55 + hy * 0.9, p.pos[2]], scale: [r * 0.55, hy * 0.6, rz * 0.55], rot: p.rot }, detail, p.color, bbox, { ao: 0.5 }));
-    if (blobs >= 3) {
-      const ring = detail >= 2 ? 3 : 1;
-      for (let k = 0; k < ring; k++) {
-        const a = (k / ring) * Math.PI * 2 + 0.6;
-        out.push(placed('blob', {
-          pos: [p.pos[0] + Math.cos(a) * r * 0.62, p.pos[1] + hy * 0.3 - (k % 2) * hy * 0.25, p.pos[2] + Math.sin(a) * rz * 0.62],
-          scale: [r * 0.48, hy * 0.55, rz * 0.48], rot: [0, a, 0]
-        }, detail, k % 2 ? dark : p.color, bbox, { ao: 0.3 }));
-      }
-    }
-    return { r: r, y: p.pos[1] + ry * 0.3 };
-  }
-
+  /**
+   * Tree, shrub and herb geometry from the species' own plan. The trunk and any recorded wood/berries keep their exact
+   * descriptor transforms; the foliage comes from `crownplan.js`, which has already lifted each crown mass clear of the
+   * species' head space and arranged the masses from the species' own hash stream.
+   *
+   * Silhouettes are preserved by family: conifer tiers stay cones, palms keep drooping fronds, broadleaves and shrubs
+   * are lumpy masses, and the far level is one aggregate crown silhouette rather than a fixed pair of spheres — so a
+   * distant conifer still reads as a conifer and a distant broadleaf still has the species' colour.
+   */
   function treeGeometry(desc, detail) {
     const bbox = bboxOf(desc.parts || []);
+    const d = PLAN ? PLAN.describe(desc) : null;
+    const seed = d ? d.seed : 0;
     const out = [];
     const trunk = trunkOf(desc);
     const wood = (desc.parts.find(p => p.shape === 'cyl') || {}).color || [96, 72, 50];
-    const crown = { x: 0, y: trunk.top * 0.82, z: 0 };
-    let leafParts = 0;
+    const leafPlates = [];
     for (const p of desc.parts || []) {
-      if (p.shape === 'cyl') { out.push(placed('cyl', p, detail, p.color, bbox, { ao: 0.22 })); continue; }
-      if (p.shape === 'berry') { out.push(placed('octa', p, detail, p.color, bbox)); continue; }
-      if (p.shape === 'disc') { if (desc.type !== 'tree' && desc.type !== 'shrub') out.push(placed('disc', p, detail, p.color, bbox)); continue; }
-      if (p.shape === 'leafNeedle') {
-        /* A conifer tier: three overlapping cones, so the silhouette is broken rather than one smooth hat. */
+      if (p.shape === 'cyl') { out.push(placed('cyl', p, detail, p.color, bbox, { ao: 0.22, seed })); continue; }
+      if (p.shape === 'berry') { out.push(placed('octa', p, detail, p.color, bbox, { seed })); continue; }
+      if (p.shape === 'disc') { if (desc.type !== 'tree' && desc.type !== 'shrub') out.push(placed('disc', p, detail, p.color, bbox, { ao: 0.12, seed })); continue; }
+      leafPlates.push(p);
+    }
+    if (!d || !leafPlates.length) return out.length ? merge(out) : null;
+
+    if (d.silhouette === 'conifer') {
+      /* Stacked, slightly irregular cone tiers: the tier count and twist come from the species, so two conifers are not
+       * the same hat. The tiers follow the descriptor's own leafNeedle plates and heights. */
+      let tier = 0;
+      for (const p of leafPlates) {
+        if (p.shape !== 'leafNeedle') continue;
         const r = Math.max(0.02, Math.abs(p.scale[0])), h = Math.max(0.05, Math.abs(p.scale[1]));
+        const twist = (PLAN ? PLAN.hash01(seed, tier * 7 + 1) : 0.5) * Math.PI * 2;
         for (let k = 0; k < (detail >= 2 ? 3 : 2); k++) {
-          const a = k * 2.1, off = k ? r * 0.22 : 0;
-          out.push(placed('cone', { pos: [p.pos[0] + Math.cos(a) * off, p.pos[1] - k * h * 0.14, p.pos[2] + Math.sin(a) * off], scale: [r * (1 - k * 0.16), h * (1 - k * 0.12), Math.abs(p.scale[2]) * (1 - k * 0.16)], rot: p.rot }, detail, p.color, bbox, { ao: 0.38 }));
+          const a = twist + k * 2.1, off = k ? r * (0.16 + 0.1 * k) : 0;
+          out.push(placed('cone', {
+            pos: [p.pos[0] + Math.cos(a) * off, p.pos[1] - k * h * 0.13, p.pos[2] + Math.sin(a) * off],
+            scale: [r * (1 - k * 0.15), h * (1 - k * 0.11), Math.abs(p.scale[2]) * (1 - k * 0.15)],
+            rot: [0, a * 0.3, 0]
+          }, detail, p.color, bbox, { ao: 0.38, seed: seed + tier * 31 + k }));
         }
-        if (detail >= 2 && leafParts < 5) out.push(limb([crown.x, crown.y * 0.9, crown.z], [p.pos[0], p.pos[1] - h * 0.1, p.pos[2]], trunk.r * 0.26, trunk.r * 0.12, wood, bbox));
-        leafParts++;
-        continue;
+        if (detail >= 2 && tier < 4) out.push(limb([0, trunk.top * 0.85, 0], [p.pos[0], p.pos[1] - h * 0.1, p.pos[2]], trunk.r * 0.26, trunk.r * 0.12, wood, bbox));
+        tier++;
       }
-      if (p.shape === 'leafDrip') {
-        const r = Math.max(0.02, Math.abs(p.scale[0]));
-        out.push(placed('blob', { pos: [p.pos[0], p.pos[1] + Math.abs(p.scale[1]) * 0.3, p.pos[2]], scale: [r * 0.95, Math.abs(p.scale[1]) * 0.9, Math.abs(p.scale[2]) * 0.95], rot: p.rot }, detail, p.color, bbox, { ao: 0.4 }));
-        if (detail >= 1) for (let k = 0; k < 3; k++) {
-          const a = k / 3 * Math.PI * 2 + 0.4;
-          out.push(placed('blob', { pos: [p.pos[0] + Math.cos(a) * r * 0.5, p.pos[1], p.pos[2] + Math.sin(a) * Math.abs(p.scale[2]) * 0.5], scale: [r * 0.45, Math.abs(p.scale[1]) * 0.5, r * 0.45] }, detail, p.color, bbox, { ao: 0.35 }));
-        }
-        leafParts++;
-        continue;
+      return out.length ? merge(out) : null;
+    }
+
+    /* Broadleaf, palm, shrub, herb, tuft: the plan's masses. */
+    const masses = PLAN.crownMasses(desc, detail);
+    if (!masses.length) return out.length ? merge(out) : null;
+    const cyTop = d.clearance + d.crownHeight * 0.55;
+    for (let i = 0; i < masses.length; i++) {
+      const m = masses[i];
+      const plate = leafPlates[Math.min(leafPlates.length - 1, m.plate || 0)] || leafPlates[0];
+      const colour = plate.color || [120, 150, 110];
+      /* A crown is a cluster of foliage, not one solid ellipsoid: on R3's first captures a 2.4-unit crown at a 0.95-unit
+       * eye read as a faceted boulder, because its only surface structure was its 20 facets. Each mass is now built from
+       * 4-6 smaller lumps, offset inside the mass, so the silhouette is bumpy at roughly a quarter of the crown radius and
+       * the surface has the break-up a player reads as leaves. The far levels stay one lump per mass for the silhouette. */
+      const lumps = detail >= 2 ? 6 : detail >= 1 ? 4 : 1;
+      for (let j = 0; j < lumps; j++) {
+        const h = PLAN ? PLAN.hash01(seed, i * 131 + j * 17 + 3) : (j / lumps);
+        const h2 = PLAN ? PLAN.hash01(seed, i * 137 + j * 23 + 7) : 0.5;
+        const yaw = (PLAN ? PLAN.hash01(seed, i * 19 + 5) : 0.5) * Math.PI * 2 + j * 2.4;
+        const tilt = (PLAN ? PLAN.hash01(seed, i * 23 + 9) - 0.5 : 0) * 0.5;
+        /* The first lump sits at the mass centre and carries most of the volume; the others ring it. */
+        const ring = j === 0 ? 0 : 0.5 + 0.22 * h2;
+        const a = yaw + j * 2.399963;
+        const lift = j === 0 ? 0 : (h - 0.5) * 0.7;
+        const shrink = j === 0 ? 0.72 : 0.42 + 0.14 * h;
+        out.push(placed(detail >= 2 && j === 0 && !m.satellite ? 'blobHi' : 'blob', {
+          pos: [m.x + Math.cos(a) * m.rx * ring, m.y + m.ry * lift * 0.6, m.z + Math.sin(a) * m.rz * ring],
+          scale: [m.rx * shrink, m.ry * shrink * (0.9 + 0.25 * h2), m.rz * shrink], rot: [tilt, a, 0]
+        }, detail, shade(colour, m.shade * (j === 0 ? 1 : 0.94 + 0.12 * h)), bbox, { ao: m.satellite ? 0.34 : 0.44, seed: seed + i * 13 + j * 5 }));
       }
-      if (p.shape === 'leafSucculent') { out.push(placed('sphere', p, detail, p.color, bbox, { ao: 0.3 })); leafParts++; continue; }
-      /* Broadleaf / blade leaf plates: a volumetric cluster. */
-      const c = crownCluster(p, detail, bbox, out);
-      /* Twigs read as branches only if they are thin. At trunk.r * 0.45 they were 0.08–0.1 units across and, at eye height,
-       * looked like dark logs lying across the canopy (first R2 desktop capture). */
-      if (detail >= 2 && leafParts < 6) out.push(limb([crown.x, crown.y, crown.z], [p.pos[0], c.y, p.pos[2]], trunk.r * 0.28, trunk.r * 0.12, wood, bbox));
-      leafParts++;
+    }
+    /* A palm's fronds droop from the crown; without them a palm reads as a broadleaf bush on a stick. */
+    if (d.silhouette === 'palm' && detail >= 1) {
+      const top = leafPlates[0].pos, r = Math.max(0.25, d.radius * 0.85);
+      for (let k = 0; k < 5; k++) {
+        const a = (PLAN ? PLAN.hash01(seed, k * 11 + 3) : k / 5) * Math.PI * 2;
+        out.push(placed('cone', {
+          pos: [top[0] + Math.cos(a) * r * 0.45, top[1] + 0.12, top[2] + Math.sin(a) * r * 0.45],
+          scale: [r * 0.3, r * 1.15, r * 0.3], rot: [0.95, a, 0]
+        }, detail, shade(leafPlates[0].color || [90, 130, 80], 0.92), bbox, { ao: 0.3, seed: seed + k * 7 }));
+      }
+    }
+    /* Thin twigs from the bole to the crown: branches, not the logs the first R2 pass drew. */
+    if (detail >= 2 && !d.low && masses.length > 1) {
+      const base = [0, Math.max(0.05, d.clearance * 0.75), 0];
+      for (let k = 0; k < Math.min(2, masses.length); k++) {
+        const m = masses[k];
+        out.push(limb([base[0], base[1], base[2]], [m.x, m.y - m.ry * 0.6, m.z], trunk.r * 0.26, trunk.r * 0.1, wood, bbox));
+      }
     }
     if (!out.length) return null;
     return merge(out);
@@ -357,7 +409,9 @@ export function createFloraBuilder(THREE_) {
       const key = 'f:' + floraSignature(desc) + ':' + detail;
       const hit = cache.get(key);
       if (hit) return hit;
-      const g = desc.fungus ? fungusGeometry(desc, detail) : plantGeometry(desc, detail);
+      /* `modelSpec` marks a fungus by kingdom, not by a `fungus` flag (the R2 check read the flag, so fungi were built
+       * with the plant builder all through Revision 2). Accept both forms. */
+      const g = (desc.fungus || desc.kingdom === 'fungus') ? fungusGeometry(desc, detail) : plantGeometry(desc, detail);
       if (g) cache.set(key, g);
       return g;
     },

@@ -123,3 +123,24 @@ What it does **not** establish: equivalence of any kind. The samples are tens of
 - The pacing question in §5 attributed or explicitly accepted as an environment artefact.
 
 None of these is claimed to have happened.
+
+## 4. M6 Spike 2, Revision 3 (experimental, acceptance pending)
+
+Branch `m6-spike-2`, based on Revision 2 `74c3bb5`. Production, `main` and the save format are untouched.
+
+| Question | Revision 2 | Revision 3 | Status |
+| --- | --- | --- | --- |
+| Why `sameMeshSignature: false`? | unexplained | split into geography / topology / surface / colour / presentation; return to the same pose reports `component: "none"` over four signatures | **established** |
+| Interpolation quality | bound only | empirical p50/p95/p99/max by ring, terrain and latitude, sag and intersection separated | **established** |
+| 85° clamp | necessary? | removed; both poles crossed by a walker, polar discs clean | **established** |
+| Black coastal band | undiagnosed | caused by NaN vertex colour from a malformed `mix`; fixed and regression-tested | **established** |
+| Forest interiors | fail | readable at 0.95 u in the flagship cell (trunks, layered crowns, sky gaps, corridors) | **partially established** |
+| Canopy density | 18.7× over one cell | measured; the mismatch is the 9× cell scale; individuals beyond budget move to residual stands with exact accounting | **established as a scale defect, mitigated** |
+| Coastal ground | fail | still drawn low: rendered ground under the eye differs from the field by 1.57 u at the edge pose | **not established** |
+| Silhouette diversity | partial | lumped crowns, conifer tiers, palm fronds, fungus builder fix, distinct signatures | **established** |
+| Mobile usability | provisional | dock open/close and Places verified; drag and touch-cancel not driven | **partial** |
+| Performance | incomplete | CPU and cloud-browser distributions; no GPU timing; 183× overdraw reported | **incomplete by design** |
+| Continuous traversal | provisional | three-frame walk with coordinates; no rebuild over 600 anchors | **established** |
+
+**What this register does not do:** it does not accept Spike 2, does not authorize merging, and does not authorize Spike 3.
+Revision 3 remains subject to independent audit.
