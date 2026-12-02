@@ -1,0 +1,82 @@
+{
+  "forest.json": {
+    "equal": {
+      "endpointSamples": 1496,
+      "uniqueCoordinates": 721,
+      "medianM": 0,
+      "p95M": 0,
+      "maxM": 0
+    },
+    "mixed": {
+      "endpointSamples": 448,
+      "uniqueCoordinates": 224,
+      "medianM": 0.000030517578125,
+      "p95M": 0.00006103515625,
+      "maxM": 0.000091552734375
+    }
+  },
+  "grass.json": {
+    "equal": {
+      "endpointSamples": 1404,
+      "uniqueCoordinates": 679,
+      "medianM": 0,
+      "p95M": 0,
+      "maxM": 0
+    },
+    "mixed": {
+      "endpointSamples": 384,
+      "uniqueCoordinates": 192,
+      "medianM": 0.000003814697265625,
+      "p95M": 0.0000095367431640625,
+      "maxM": 0.0000133514404296875
+    }
+  },
+  "fungus.json": {
+    "equal": {
+      "endpointSamples": 1404,
+      "uniqueCoordinates": 679,
+      "medianM": 0,
+      "p95M": 0,
+      "maxM": 0
+    },
+    "mixed": {
+      "endpointSamples": 384,
+      "uniqueCoordinates": 192,
+      "medianM": 0.000003814697265625,
+      "p95M": 0.000011444091796875,
+      "maxM": 0.0000133514404296875
+    }
+  },
+  "mixed.json": {
+    "equal": {
+      "endpointSamples": 1404,
+      "uniqueCoordinates": 679,
+      "medianM": 0,
+      "p95M": 0,
+      "maxM": 0
+    },
+    "mixed": {
+      "endpointSamples": 384,
+      "uniqueCoordinates": 192,
+      "medianM": 0.00000762939453125,
+      "p95M": 0.0000152587890625,
+      "maxM": 0.00002288818359375
+    }
+  },
+  "zero.json": {
+    "equal": {
+      "endpointSamples": 1404,
+      "uniqueCoordinates": 679,
+      "medianM": 0,
+      "p95M": 0,
+      "maxM": 0
+    },
+    "mixed": {
+      "endpointSamples": 384,
+      "uniqueCoordinates": 192,
+      "medianM": 0.000003814697265625,
+      "p95M": 0.0000095367431640625,
+      "maxM": 0.0000133514404296875
+    }
+  }
+}

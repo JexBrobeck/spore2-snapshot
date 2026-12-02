@@ -1,0 +1,1 @@
+Initial synthetic control exited 1: exported gridOf expects a built tile record with segment and raw fields. The control now supplies explicit segment counts for the synthetic layout.

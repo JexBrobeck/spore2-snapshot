@@ -1,0 +1,203 @@
+127.0.0.1 - - [02/Dec/2026 00:37:19] "GET /spike2/live/index.html HTTP/1.1" 200 -
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 49397)
+Traceback (most recent call last):
+  File "C:\Users\Brendan\AppData\Local\Programs\Python\Python311\Lib\socketserver.py", line 691, in process_request_thread
+    self.finish_request(request, client_address)
+  File "C:\Users\Brendan\AppData\Local\Programs\Python\Python311\Lib\socketserver.py", line 361, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "C:\Users\Brendan\AppData\Local\Programs\Python\Python311\Lib\http\server.py", line 671, in __init__
+    super().__init__(*args, **kwargs)
+  File "C:\Users\Brendan\AppData\Local\Programs\Python\Python311\Lib\socketserver.py", line 755, in __init__
+    self.handle()
+  File "C:\Users\Brendan\AppData\Local\Programs\Python\Python311\Lib\http\server.py", line 436, in handle
+    self.handle_one_request()
+  File "C:\Users\Brendan\AppData\Local\Programs\Python\Python311\Lib\http\server.py", line 424, in handle_one_request
+    method()
+  File "C:\Users\Brendan\AppData\Local\Programs\Python\Python311\Lib\http\server.py", line 678, in do_GET
+    self.copyfile(f, self.wfile)
+  File "C:\Users\Brendan\AppData\Local\Programs\Python\Python311\Lib\http\server.py", line 877, in copyfile
+    shutil.copyfileobj(source, outputfile)
+  File "C:\Users\Brendan\AppData\Local\Programs\Python\Python311\Lib\shutil.py", line 200, in copyfileobj
+    fdst_write(buf)
+  File "C:\Users\Brendan\AppData\Local\Programs\Python\Python311\Lib\socketserver.py", line 834, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] An established connection was aborted by the software in your host machine
+----------------------------------------
+127.0.0.1 - - [02/Dec/2026 00:37:19] "GET /spike2/live/index.html HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:22] "GET /spike2/live/index.html?site=forest HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /society.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /buildings.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /culture.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /names.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /language.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /vis3d-surface-core.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /ledger.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /persons.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /memory.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /disease.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /boats.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /sim.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /spike2/planet.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /spike2/sampling.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /spike2/scale.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /spike2/stream.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /spike2/fixtures.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /spike2/representative.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /spike2/edge-continuity.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /spike2/live/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:23] "GET /vendor/three/three.module.min.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:43] "GET /spike2/live/index.html?site=grass HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /vis3d-surface-core.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /buildings.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /culture.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /names.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /language.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /society.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /ledger.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /persons.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /memory.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /disease.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /boats.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /spike2/planet.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /sim.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /spike2/sampling.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /spike2/scale.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /spike2/stream.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /spike2/fixtures.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /spike2/edge-continuity.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /spike2/representative.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /spike2/live/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:37:44] "GET /vendor/three/three.module.min.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /spike2/live/index.html?site=fungus HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /vis3d-surface-core.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /language.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /names.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /culture.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /buildings.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /society.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /ledger.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /persons.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /memory.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /disease.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /boats.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /sim.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /spike2/planet.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /spike2/sampling.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /spike2/scale.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /spike2/stream.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /spike2/fixtures.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /spike2/edge-continuity.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /spike2/representative.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /spike2/live/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:03] "GET /vendor/three/three.module.min.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /spike2/live/index.html?site=mixed HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /society.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /buildings.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /culture.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /names.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /language.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /vis3d-surface-core.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /ledger.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /persons.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /memory.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /disease.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /boats.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /sim.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /spike2/planet.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /spike2/sampling.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /spike2/scale.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /spike2/stream.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /spike2/fixtures.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /spike2/representative.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /spike2/edge-continuity.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /spike2/live/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:19] "GET /vendor/three/three.module.min.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:40] "GET /spike2/live/index.html?site=zero HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:40] "GET /vis3d-surface-core.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:40] "GET /language.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /names.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /buildings.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /culture.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /ledger.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /society.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /persons.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /memory.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /disease.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /boats.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /sim.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /spike2/planet.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /spike2/sampling.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /spike2/scale.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /spike2/fixtures.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /spike2/representative.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /spike2/stream.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /spike2/edge-continuity.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /spike2/live/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:41] "GET /vendor/three/three.module.min.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /spike2/live/index.html?site=forest HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /vis3d-surface-core.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /language.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /names.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /culture.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /buildings.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /society.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /ledger.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /persons.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /memory.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /disease.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /boats.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /sim.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /spike2/planet.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /spike2/scale.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /spike2/sampling.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /spike2/stream.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /spike2/fixtures.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /spike2/representative.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /spike2/edge-continuity.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /spike2/live/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:38:50] "GET /vendor/three/three.module.min.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /spike2/live/index.html?site=mixed HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /vis3d-surface-core.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /language.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /names.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /culture.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /buildings.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /society.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /ledger.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /persons.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /disease.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /boats.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /memory.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /sim.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /spike2/planet.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /spike2/sampling.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /spike2/stream.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /spike2/scale.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /spike2/fixtures.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /spike2/representative.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /spike2/edge-continuity.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /spike2/live/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:08] "GET /vendor/three/three.module.min.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /spike2/live/index.html?lat=12&lon=179.999 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /language.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /names.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /vis3d-surface-core.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /society.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /culture.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /buildings.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /persons.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /ledger.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /memory.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /disease.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /boats.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /sim.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /spike2/planet.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /spike2/sampling.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /spike2/scale.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /spike2/stream.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /spike2/fixtures.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /spike2/representative.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /spike2/edge-continuity.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /spike2/live/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 00:39:30] "GET /vendor/three/three.module.min.js HTTP/1.1" 200 -
