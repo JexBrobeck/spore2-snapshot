@@ -60,6 +60,13 @@ let FLORA_MODULE = null, floraLoadError = '';
 const FUNGI_ON = /[?&]fungi=1/.test(location.search);
 const FUNGI_TILE_TRIS = (function () { const m = /[?&]fungiTris=(\d+)/.exec(location.search); return m ? Math.max(0, parseInt(m[1], 10)) : 6000; })();
 const FUNGI_TILE_CAP = (function () { const m = /[?&]fungiOrgs=(\d+)/.exec(location.search); return m ? Math.max(0, parseInt(m[1], 10)) : 220; })();
+/* Verification fixture, off by default: `?fungiKinds=mat` forces the morphology class so the grounding transform can be
+ * exercised where the site itself contains no mat species. It is a test control, never a product path. */
+const FUNGI_KIND_FIXTURE = (function () {
+  const m = /[?&]fungiKinds=([a-z]+)/.exec(location.search);
+  return m && ['cap', 'bracket', 'coral', 'puffball', 'mat'].includes(m[1]) ? m[1] : null;
+})();
+const FUNGI_SLOPE_FIXTURE = (function () { const m = /[?&]fungiSlope=([\d.]+)/.exec(location.search); return m ? Math.min(0.61, parseFloat(m[1])) : null; })();
 const FUNGI_GEO_CAP = 64;        // kind|lod variants, bounded: one body per recorded kind and detail level
 const FUNGI_GEO = new Map();
 let FUNGI_MODULE = null, fungiLoadError = '', fungiDisposed = false;
@@ -774,7 +781,7 @@ function fungalClass(p) {
 
 /* Returns {variant} or {error:'cache'|'construction'}, so the caller can name the cause instead of guessing. */
 function fungalVariant(entry) {
-  const key = entry.classKey + '|' + entry.lod;
+  const key = entry.classKey + (FUNGI_KIND_FIXTURE ? '|' + FUNGI_KIND_FIXTURE : '') + '|' + entry.lod;
   const hit = FUNGI_GEO.get(key);
   if (hit) return { variant: hit };
   if (FUNGI_GEO.size >= FUNGI_GEO_CAP) return { error: 'cache' };
@@ -785,8 +792,12 @@ function fungalVariant(entry) {
      * recorded biology; the class habitat is applied explicitly and the descriptor is marked as a derived class. */
     descriptor = Object.assign({}, mod.fromRecord({ seed: entry.species }), {
       habitat: { humidity: entry.habitat.humidity, substrate: entry.habitat.substrate, light: entry.habitat.light },
-      provenance: 'derived-class',
+      provenance: FUNGI_KIND_FIXTURE ? 'derived-fixture' : 'derived-class',
     });
+    if (FUNGI_KIND_FIXTURE) {
+      descriptor.kind = FUNGI_KIND_FIXTURE;
+      descriptor.traits = Object.assign({}, descriptor.traits, { kind: { value: FUNGI_KIND_FIXTURE, source: 'fixture' } });
+    }
     built = mod.buildAt(descriptor, entry.lod);
     allowance = mod.budgetFor(descriptor, entry.lod).triangles;
   } catch (err) {
@@ -794,8 +805,15 @@ function fungalVariant(entry) {
   }
   if (!built || !(built.triangles > 0) || built.triangles > allowance) return { error: 'construction' };
   const geo = uploadFloraGeometry(built);
+  /* `buildAt` returns the measured extent under `built.descriptor.standIn`; a top-level `built.standIn` does not exist.
+   * Reading it substituted a unit footprint, which then scaled and grounded every body against the wrong size. */
+  const measured = (built.descriptor && built.descriptor.standIn) || null;
+  const standIn = measured && Number.isFinite(measured.width) && Number.isFinite(measured.height)
+    ? { width: Math.max(0.02, measured.width), height: Math.max(0.01, measured.height),
+        minY: measured.minY, maxY: measured.maxY, radius: measured.radius }
+    : { width: 1, height: 1 };
   const rec = { key: key, geo: geo, triangles: built.triangles, allowance: allowance, descriptor: descriptor,
-    standIn: built.standIn || { width: 1, height: 1 }, kind: descriptor.kind, lod: entry.lod, classKey: key };
+    standIn: standIn, kind: descriptor.kind, lod: entry.lod, classKey: key };
   FUNGI_GEO.set(key, rec);
   return { variant: rec };
 }
@@ -809,11 +827,11 @@ function addFungalInstances(group, kept, ctx) {
   const lod = ctx.it.band === 'near' ? 0 : 1;
   const fungal = kept.filter(p => p.kind === KIND_OF.fungus);
   const allocated = fungal.length;
-  let written = 0, triangles = 0, suppressed = 0;
+  let written = 0, triangles = 0, suppressed = 0, tilted = 0;
   let byOrganisms = 0, byTriangles = 0, byGrounding = 0, byInvalid = 0, byCache = 0;
   const kinds = {}, provenance = {}, classes = new Set(), records = [];
-  const empty = () => ({ allocated: allocated, written: 0, matrices: 0, instancesEnumerated: 0, triangles: 0, lod: lod,
-    suppressed: 0, byOrganisms: 0, byTriangles: 0, byGrounding: 0, byInvalid: 0, byCache: 0, kinds: kinds,
+  const empty = () => ({ allocated: allocated, written: 0, matrices: 0, instancesEnumerated: 0, tilted: 0, triangles: 0,
+    lod: lod, suppressed: 0, byOrganisms: 0, byTriangles: 0, byGrounding: 0, byInvalid: 0, byCache: 0, kinds: kinds,
     provenance: provenance, classes: 0, classesUsed: [], records: records, triangleCap: FUNGI_TILE_TRIS,
     triangleBudgetRemaining: FUNGI_TILE_TRIS, generated: true });
   if (!fungal.length) return empty();
@@ -840,13 +858,32 @@ function addFungalInstances(group, kept, ctx) {
     const body = Object.assign({}, variant.descriptor, {
       standIn: { width: variant.standIn.width * instScale, height: variant.standIn.height * instScale },
     });
+    /* Terrain conditions are measured, not assumed: the sampler is differenced on a small cross to get the slope and the
+     * downhill direction. Without a gradient the module correctly returns no tilt, which is why mats stayed flat. The
+     * recorded slope is used only when the sampler gives nothing usable.
+     * `?fungiSlope=<radians>` is a verification fixture that substitutes a known incline; it is never set by the product
+     * path and changes nothing when absent. */
+    let gradX = 0, gradZ = 0, measuredSlope = 0;
+    const reach = 0.5;
+    const hL = ctx.sampleGround(x - reach, z), hR = ctx.sampleGround(x + reach, z);
+    const hD = ctx.sampleGround(x, z - reach), hU = ctx.sampleGround(x, z + reach);
+    if ([hL, hR, hD, hU].every(Number.isFinite)) {
+      const dx = (hR - hL) / (2 * reach), dz = (hU - hD) / (2 * reach);
+      const mag = Math.hypot(dx, dz);
+      measuredSlope = Math.atan(mag);
+      if (mag > 1e-9) { gradX = dx / mag; gradZ = dz / mag; }
+    }
+    const recordedSlope = typeof g.slope === 'number' && Number.isFinite(g.slope) ? Math.abs(g.slope) : null;
+    const slope = FUNGI_SLOPE_FIXTURE === null
+      ? (measuredSlope > 0 ? measuredSlope : (recordedSlope === null ? 0 : recordedSlope))
+      : FUNGI_SLOPE_FIXTURE;
     let footing;
     try {
       footing = mod.ground(body, {
         height: fieldY,
-        slope: Math.abs(typeof g.slope === 'number' && Number.isFinite(g.slope) ? g.slope : 0),
+        slope: slope,
         water: sp.water === true || sp.submerged === true || g.water === true,
-        gradient: Array.isArray(g.gradient) ? g.gradient : undefined,
+        gradient: (gradX !== 0 || gradZ !== 0) ? [gradX, gradZ] : (Array.isArray(g.gradient) ? g.gradient : undefined),
       });
     } catch (err) { suppressed += 1; byGrounding += 1; continue; }
     if (!footing.valid) { suppressed += 1; byGrounding += 1; continue; }
@@ -857,7 +894,8 @@ function addFungalInstances(group, kept, ctx) {
     const bkey = cls.key + '|' + lod;
     let b = buckets.get(bkey);
     if (!b) { b = { variant: variant, entries: [] }; buckets.set(bkey, b); }
-    b.entries.push({ x: x, y: footing.base, z: z, scale: instScale });
+    b.entries.push({ x: x, y: footing.base, z: z, scale: instScale,
+      tilt: Array.isArray(footing.tilt) ? footing.tilt : [0, 0] });
     records.push({ lineage: p.lineage, kind: variant.kind, kingdom: 'fungi', u: p.u, v: p.v, scale: instScale,
       provenance: 'derived-class', morphologySource: 'derived', classKey: cls.key,
       ownerKey: variant.descriptor.ownerKey, provisional: variant.descriptor.ownerKey == null,
@@ -874,7 +912,10 @@ function addFungalInstances(group, kept, ctx) {
     let w = 0;
     for (const q of b.entries) {
       ctx.dummy.position.set(q.x, q.y, q.z);
-      ctx.dummy.rotation.set(0, h2(ctx.it.i, ctx.it.j + ctx.it.sj, w * 7 + 41) * Math.PI * 2, 0);
+      /* The grounding transform is applied, not just reported: yaw stays, and the mat's lean is composed on top of it in
+       * YXZ order so a sloped mat actually follows its slope in the emitted matrix. */
+      ctx.dummy.rotation.set(q.tilt[1], h2(ctx.it.i, ctx.it.j + ctx.it.sj, w * 7 + 41) * Math.PI * 2, -q.tilt[0], 'YXZ');
+      if (Math.abs(q.tilt[0]) > 1e-9 || Math.abs(q.tilt[1]) > 1e-9) tilted += 1;
       ctx.dummy.scale.set(q.scale, q.scale, q.scale);
       ctx.dummy.updateMatrix();
       inst.setMatrixAt(w, ctx.dummy.matrix);
@@ -887,7 +928,7 @@ function addFungalInstances(group, kept, ctx) {
   /* Independent enumeration: walk the scene graph rather than trusting the counter above. */
   let enumerated = 0;
   group.traverse(o => { if (o.isInstancedMesh && String(o.userData.kind || '').indexOf('fungus:') === 0) enumerated += o.count; });
-  return { allocated: allocated, written: written, matrices: written, instancesEnumerated: enumerated,
+  return { allocated: allocated, written: written, matrices: written, instancesEnumerated: enumerated, tilted: tilted,
     triangles: triangles, lod: lod, suppressed: suppressed, byOrganisms: byOrganisms, byTriangles: byTriangles,
     byGrounding: byGrounding, byInvalid: byInvalid, byCache: byCache, kinds: kinds, provenance: provenance,
     classes: classes.size, classesUsed: [...classes], records: records, triangleCap: FUNGI_TILE_TRIS,
@@ -1523,7 +1564,9 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
     variants: [...FLORA_GEO.values()].map(e => ({ key: e.key, triangles: e.triangles, crown: !!e.crown })) }),
   fungi: () => ({ enabled: FUNGI_ON, loaded: !!FUNGI_MODULE, error: fungiLoadError, disposed: fungiDisposed,
     geometries: FUNGI_GEO.size, cap: FUNGI_GEO_CAP, tileOrganismCap: FUNGI_TILE_CAP, tileTriangleCap: FUNGI_TILE_TRIS,
-    variants: [...FUNGI_GEO.values()].map(e => ({ key: e.key, triangles: e.triangles, allowance: e.allowance })) }),
+    slopeFixture: FUNGI_SLOPE_FIXTURE,
+    variants: [...FUNGI_GEO.values()].map(e => ({ key: e.key, triangles: e.triangles, allowance: e.allowance,
+      standIn: { width: +e.standIn.width.toFixed(3), height: +e.standIn.height.toFixed(3) } })) }),
   /* Rendered extent vs an independently computed geographic reference: cell width from longitude delta at the tile's
    * own latitude, not from the planner's numbers. */
   /* Actual transformed mesh vertices: convert a vertex back to geography, then forward through an independent
