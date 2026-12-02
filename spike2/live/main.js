@@ -20,6 +20,7 @@ const ST = window.SpikeStream;
 const RP = window.SpikeRepresentative;
 const SC = window.SpikeScale;
 const SIM = window.PlanetSim;
+const EC = window.SpikeEdge;
 
 const R = 2500000;                       // experimental planet radius (metres), the spike's declared convention
 const START = { lon: -23.17 * Math.PI / 180, lat: 31.38 * Math.PI / 180 };
@@ -430,10 +431,35 @@ function buildTile(it) {
   }
   const insideHole = (u, v) => holes.some(h => u * 1 > h.x0 - 1e-9 && u * 1 < h.x1 - 1e-9 && v > h.y0 - 1e-9 && v < h.y1 - 1e-9);
   const verts = [], norms = [], cols = [], idx = [];
+  /* Boundary continuity (M6-EDGE-01): the field alone makes two tiles of different subdivision disagree by metres at
+   * the edge they share. Heights are sampled first, then the edges that meet a coarser neighbour are snapped to that
+   * neighbour's piecewise-linear edge. The construction is a function of the deterministic plan only, so build order,
+   * residency changes and rebases cannot alter it. Normals and colours still come from the field. */
+  const raw = [];
+  for (let b = 0; b <= segY; b++) {
+    const row = [];
+    for (let a = 0; a <= segX; a++) row.push(gAt(ex.x0 + (a / segX) * width, ex.z0 + (b / segY) * depth));
+    raw.push(row);
+  }
+  let edge = { constrained: 0, maxAdjust: 0, perLine: {} };
+  if (EC && lastResolve && lastResolve.drawn) {
+    const geo = { W: W, H: H, R: R, latScale: LAT_SCALE };
+    const plan = EC.linesForTile(it, lastResolve.drawn, geo);
+    if (plan.lines.length) {
+      const adj = EC.constrainGrid({
+        segX: segX, segY: segY, heights: raw,
+        pointAt: (a, b) => [anchor.lon + (ex.x0 + (a / segX) * width) / (R * cosA), anchor.lat - (ex.z0 + (b / segY) * depth) / R],
+        fieldAt: (lon, lat) => groundMetresAt(fi(lon), fj(lat)),
+        lines: plan.lines
+      });
+      for (let b = 0; b <= segY; b++) for (let a = 0; a <= segX; a++) raw[b][a] = adj.heights[b][a];
+      edge = { constrained: plan.lines.length, maxAdjust: +adj.maxAdjust.toFixed(4), perLine: adj.perLine };
+    }
+  }
   for (let b = 0; b <= segY; b++) {
     for (let a = 0; a <= segX; a++) {
       const x = ex.x0 + (a / segX) * width, z = ex.z0 + (b / segY) * depth;
-      const y = gAt(x, z);
+      const y = raw[b][a];
       verts.push(x, y, z);
       const e = Math.max(0.6, width / segX * 0.5);
       const dyx = gAt(x + e, z) - gAt(x - e, z);
@@ -533,7 +559,7 @@ function buildTile(it) {
       budgetSuppressed: plan.budgetSuppressed },
     instances: kept.map(p => ({ lineage: p.lineage, kind: p.kind, u: p.u, v: p.v, scale: p.scale,
       id: p.lineage + '@' + it.i + ':' + it.j + ':' + it.si + ':' + it.sj + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6) })),
-    holes: holes, sig: holeSignature(it), quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
+    edge: edge, holes: holes, sig: holeSignature(it), quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
   buildCount++;
   buildDurations.push(rec.builtMs);
   while (buildDurations.length > 400) buildDurations.shift();
@@ -1020,6 +1046,18 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
   sampleTerrain: (lon, lat) => {
     if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
     return groundMetresAt(fi(lon), fj(lat));
+  },
+  edgeReport: () => {
+    const out = [];
+    let worst = 0, adjusted = 0, constrained = 0;
+    for (const [key, rec] of tiles) {
+      if (!rec.edge || !rec.edge.constrained) continue;
+      constrained++; adjusted += Object.keys(rec.edge.perLine).length;
+      worst = Math.max(worst, rec.edge.maxAdjust);
+      out.push({ key: key, maxAdjust: rec.edge.maxAdjust, perLine: rec.edge.perLine, segment: rec.segment });
+    }
+    return { tilesConstrained: constrained, worstAdjust: worst, lines: adjusted, tiles: out.slice(0, 12), truncated: out.length > 12,
+      construction: 'finer boundary vertices snapped to the coarser tile\'s piecewise-linear edge; plan-order independent' };
   },
   segments: () => { let maxSeg = 0, over = 0; for (const rec of tiles.values()) { const m = Math.max(rec.segment[0], rec.segment[1]);
       maxSeg = Math.max(maxSeg, m); if (m > 64) over++; } return { maxSeg: maxSeg, over64: over, cap: 64 }; },
