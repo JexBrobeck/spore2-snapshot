@@ -18,10 +18,30 @@ supplied files, including the earlier EMERGENT-COSMOS-001 copy, whose provisiona
 pending the Director's own comparison. The attachment interface exposes no separate digest to compare against, so this
 equality is the strongest check available from inside this session.
 
+## Additional design documents (second publication)
+
+Three further specifications are preserved with the same rules: original supplied bytes, measured SHA-256, documentation
+only. **None of their systems is implemented**, and none is an implementation authorization.
+
+| Document | Path | Bytes | Measured SHA-256 | Status |
+|---|---|---|---|---|
+| COSMOS-001 | `AI-COLLABORATION/reference/COSMOS-001.md` | 32,471 | `3dca767635c76936e271592fb7d5568055d32ff3e550d90c06dfa0e9514a6495` | Long-term design proposal authored by the independent auditor; documentation only; not implemented; not an implementation authorization. |
+| MYSTERY-001 | `AI-COLLABORATION/reference/MYSTERY-001.md` | 35,303 | `0cbf0f3c1e22a225dfbd41df9bb3306aea3dff52017a61c6a3b8bb01b2a29f6a` | Long-term design proposal authored by the independent auditor; documentation only; not implemented; not an implementation authorization. |
+| COSMOS-002 | `AI-COLLABORATION/reference/COSMOS-002.md` | 21,495 | `ce7c35925ac67c65eb6125aa3692f33af8d9dcad813e5ed930ecfa173ca6da14` | Director-originated concept developed into an architecture proposal by the independent auditor; documentation only; not implemented; not an implementation authorization. |
+
+All three measured digests equal the digests supplied with the directive and the byte counts equal the declared attachment
+sizes, so these repository copies are byte-identical to the supplied files.
+
+**PLAYER-001** is preserved from the existing `docs/player-001` publication (commit `61fccaff7c77342c2e4af3c40f26e8b5c3bf87d6`),
+using its exact published blob rather than a reconstruction. That file is copied by the main agent, not by this index
+update; its checksum is recorded with that copy.
+
 ## Scope
 
-- Authorship: independent auditor/design work, per the Director's direction.
-- Implementation: deferred. No milestone in any of the three documents has been started.
+- Authorship: independent auditor/design work, per the Director's direction; COSMOS-002 originates as a Director concept
+developed into an architecture proposal by the independent auditor.
+- Implementation: deferred. No milestone in any of these documents has been started, and publication of a document is not
+  an implementation authorization.
 - Precedence: where a document's proposal conflicts with current behaviour, current behaviour stands until a separately
   authorized migration is approved.
 - Subsequent corrections to any of these files must be made as a new documented replacement, never by silent editing.
