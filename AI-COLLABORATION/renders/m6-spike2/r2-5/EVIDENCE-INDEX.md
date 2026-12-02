@@ -1,0 +1,73 @@
+# Evidence index — M6 Spike 2.5 (planetary scale + sampling contract)
+
+**Implementation branch:** `m6-spike-2-5-scale`
+**Base:** `82c33dd` (cleaned Revision 3 tip; Revision 3 itself is `18a4256`)
+**Captured:** 2026-12-02, seed 424242, planet year 4
+**Report:** [`VISUAL-008-M6-SPIKE2-5-SCALE.md`](../../../reference/VISUAL-008-M6-SPIKE2-5-SCALE.md)
+**Reconciliation:** [`M6-SPIKE2-5-RECONCILIATION.md`](../../../reference/M6-SPIKE2-5-RECONCILIATION.md)
+
+## Environment
+
+| Item | Value |
+| --- | --- |
+| Browser | Chrome 158.0.0.0, `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro)` — GPU-backed, but no GPU timer was used |
+| Platform | macOS (cloud VM host), 18 logical cores, 32 GB reported device memory |
+| Viewport | 1440 × 900, DPR 1 |
+| Node (tests and Node bench) | v24.22.1 |
+| Server | local no-store static server on port 3000 (adds `Cache-Control: no-store`; a plain `http.server` served stale modules in Revision 3) |
+| Cache-busting | page loaded with `?r25sampling=1`; module identities recorded as SHA-256 in `environment/module-checksums.txt` |
+| Settings | default presentation: geometry Auto (levels 2/1/0), individuals 2400, candidates 12000, LOD bands on |
+
+Full machine-readable record: `environment/page-environment.json` (extracted from the page's own bench environment block).
+
+## Captures (`screenshots/`)
+
+All three are desktop 1440 × 900 at the primary eye height, camera heading 0°, taken **after** the sampling fix. The HUD
+in each capture shows cell, longitude/latitude, biome, eye height and "ground under eye vs field".
+
+| File | Pose (cell i, j) | Lon, lat | Biome | Eye | Expected | Observed |
+| --- | --- | --- | --- | --- | --- | --- |
+| `edge-095-corrected.png` | 17, 28 | −136.3°, 18.8° | Temperate forest | 0.95 u | Forest edge on solid ground; no trunks below the waterline | Green slope, trunks on land, water plane left; ground-vs-field `+0.0000 u` |
+| `grass-095-corrected.png` | 137, 31 | 163.7°, 11.3° | Savanna | 0.95 u | Open savanna, dry ground; no flooded foreground | Dry slope in the foreground, water beyond; far shore still shows the cell staircase (unresolved, §4.1 of the report) |
+| `coast-095-corrected.png` | 72, 8 | 1.3°, 68.8° | Barren ground | 0.95 u | Coast without the black band; sea and shelf distinct | Flat sea, no black band, shelf visible, ground-vs-field `+0.0000 u` |
+
+Checksums: `environment/screenshot-checksums.txt`. Each capture's meaning is argued in the report; a screenshot alone is
+not treated as proof of a property.
+
+## Benchmarks (`benchmarks/`)
+
+| File | What it holds |
+| --- | --- |
+| `sampling.json` | `spike2/bench-sampling.json`: three sampling conventions measured at all 10,368 cell centres, by terrain type, plus continuity and coastal classification |
+
+Revision 3 page and Node benches are indexed separately under `../r3/benchmarks/`.
+
+## Tests (`tests/`)
+
+| File | Suite | Result |
+| --- | --- | --- |
+| `scale.log` | `tests/t_m6_spike2_5_scale.js` | **60 passed, 0 failed** |
+| `sampling.log` | `tests/t_m6_spike2_5_sampling.js` | **32 passed, 0 failed** |
+| `r3-suite-on-2-5.log` | `tests/t_m6_spike2_r3.js` re-run on this branch | **110 passed, 0 failed** (unchanged expectations) |
+| `r2-suite-on-2-5.log` | `tests/t_m6_spike2.js` re-run on this branch | **111 passed, 0 failed** (unchanged expectations) |
+| `spike1-suite.log` | `tests/t_m6_spike1.js` | **202 passed, 0 failed** |
+
+## Reproduction
+
+```
+git checkout m6-spike-2-5-scale
+node tests/t_m6_spike2_5_scale.js
+node tests/t_m6_spike2_5_sampling.js
+node spike2/sampling-report.js          # rewrites spike2/bench-sampling.json
+python3 -m http.server 3000             # or the no-store server; open /spike2/index.html?fresh=N
+```
+
+In the page: `window.__spike2.goToCell(17, 28, 0); window.__spike2.setPose({alt: 0.95, heading: 0})`, then compare the
+HUD's "ground under eye vs field" with the report's tolerance table.
+
+## What this evidence does not show
+
+- No GPU timing, no hardware frame pacing, no overdraw re-measurement (Track F is untouched by this milestone).
+- No mobile captures for 2.5; Revision 3's mobile evidence stands unchanged.
+- No distance-streaming evidence, because Track D is not implemented yet.
+- The captures show three poses, not a matrix; they are chosen to test the specific defect that was fixed.

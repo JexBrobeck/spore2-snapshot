@@ -1,0 +1,20 @@
+{
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "platform": "MacIntel",
+  "hardwareConcurrency": 18,
+  "deviceMemoryGB": 32,
+  "viewport": {
+    "w": 1440,
+    "h": 900,
+    "dpr": 1
+  },
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+  "vendor": "Google Inc. (Apple)",
+  "threeRevision": "160",
+  "gpuTimer": {
+    "available": true,
+    "extension": "EXT_disjoint_timer_query_webgl2",
+    "note": "available but not measured here (asynchronous readback needs a settled frame; the extension is frequently disabled in cloud Chrome)"
+  },
+  "note": "cloud browser on a shared virtual machine; not representative hardware performance"
+}

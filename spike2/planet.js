@@ -220,17 +220,16 @@
    * Recorded height (scene units) at a continuous cell coordinate.
    *
    * `S.heightAtCell` takes **cell indices**, where the integer `i` is the value of cell i. This spike's continuous
-   * coordinates are the ones `cellOfGeo` / `cellOfWalker` return, where a cell's *centre* is `i + 0.5`. Sampling without
-   * the half-cell correction made the mesh average a cell with its neighbours: at a 21 m coastal cell the drawn ground
-   * came out at −680 m (the average of the land cell and three sea cells), which drew the whole shore below the waterline
-   * — R3's coastal and savanna captures showed trunks standing in the sea. Subtracting half a cell aligns the sample with
-   * the cell the coordinate names. */
+   * coordinates are the ones `cellOfGeo` / `cellOfWalker` return, where a cell's *centre* is `i + 0.5`: geoOfCell(i)
+   * and geoOfContinuousCell(i + 0.5) are the same longitude. Passing the continuous coordinate straight in therefore
+   * read the average of cells i and i+1 — a half-cell shift east and south. Revision 3 measured the consequence but
+   * misattributed it to the vertical mapping: at cell centres the shift left a p50 error of 100 m, a p95 of 824 m and
+   * a maximum of 6.3 km, and drew **289 of 1,425 coastal cells on the wrong side of the sea datum** (measured in
+   * spike2/bench-sampling.json). Subtracting half a cell before sampling is exact at every cell centre and leaves the
+   * surface continuous; it is now the contract in spike2/sampling.js (cellCentredBilinear). The nearest-cell
+   * alternative was also measured: exact at centres, but discontinuous at every boundary (mesas, 307 m jumps). */
   function heightAt(S, P, fi, fj) {
-    /* The spike's continuous cell coordinates and the surface's sampler use the same convention here: this is the R2
-     * sampling, which interpolates the four cells a coordinate falls between and therefore draws smooth ground. Sampling
-     * at exactly one cell (fi - 0.5) was tried in R3 and produced cell-wide cliffs at this cell scale, so it is recorded
-     * as a limitation rather than adopted. */
-    return heightOf(S, S.heightAtCell(P, fi, fj));
+    return heightOf(S, S.heightAtCell(P, fi - 0.5, fj - 0.5));
   }
   /** Radius of the ground at a coordinate: the planet's radius plus the recorded relief. */
   function groundRadiusAt(S, P, fi, fj) {

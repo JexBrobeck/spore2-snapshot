@@ -1,0 +1,252 @@
+{
+  "generated": "2026-12-02T02:35:13.321Z",
+  "seed": 424242,
+  "note": "Sampling conventions measured at cell centres and across a cell boundary, seed 424242.",
+  "scale": {
+    "metresPerUnit": 1.75,
+    "terrainUnits": 4.2,
+    "sceneUnitsPerMetreOfRelief": 0.0005600000000000001,
+    "cellWidthMetresEquator": 8.555555555555555
+  },
+  "conventions": {
+    "cornerBilinear": {
+      "centreErrorMetres": {
+        "convention": "cornerBilinear",
+        "all": {
+          "n": 10368,
+          "mean": 207.79542418057673,
+          "p50": 100.4234619140625,
+          "p95": 823.8712005615234,
+          "p99": 2145.994864463806,
+          "max": 6255.6898193359375,
+          "min": 0.0024871826171875
+        },
+        "land": {
+          "n": 2448,
+          "mean": 229.66364242782925,
+          "p50": 66.09444093704224,
+          "p95": 1001.3646593093872,
+          "p99": 3340.2592010498047,
+          "max": 6255.6898193359375,
+          "min": 0.0024871826171875
+        },
+        "sea": {
+          "n": 7920,
+          "mean": 201.03615672233505,
+          "p50": 109.6280517578125,
+          "p95": 784.9193572998047,
+          "p99": 1794.7195053100586,
+          "max": 5226.581954956055,
+          "min": 0.00927734375
+        },
+        "coast": {
+          "n": 1425,
+          "mean": 184.55032872505356,
+          "p50": 42.00436973571777,
+          "p95": 902.8753929138184,
+          "p99": 2493.177622795105,
+          "max": 4098.196132659912,
+          "min": 0.06809616088867188
+        },
+        "signed": {
+          "n": 10368,
+          "mean": -1.9023159403859833,
+          "p50": -1.888916015625,
+          "p95": 454.9683074951172,
+          "p99": 1348.2799263000488,
+          "max": 5226.581954956055,
+          "min": -6255.6898193359375
+        }
+      },
+      "centreErrorUnits": {
+        "absP50": 0.056237138671875006,
+        "absMax": 3.5031862988281253,
+        "signedMin": -3.5031862988281253,
+        "signedMax": 2.926885894775391
+      },
+      "classification": {
+        "convention": "cornerBilinear",
+        "coastal": 1425,
+        "disagree": 289,
+        "fraction": 0.20280701754385966,
+        "worst": {
+          "i": 80,
+          "j": 60,
+          "truth": 53.00929641723633,
+          "drawn": -3786.2936964035034
+        }
+      },
+      "continuity": {
+        "convention": "cornerBilinear",
+        "maxJumpMetres": 0.780342407227181,
+        "maxSlopeMetresPerCell": 312.13696289075256,
+        "at": {
+          "i": 10,
+          "j": 18,
+          "fi": 10.005
+        }
+      }
+    },
+    "cellCentredBilinear": {
+      "centreErrorMetres": {
+        "convention": "cellCentredBilinear",
+        "all": {
+          "n": 10368,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0,
+          "min": 0
+        },
+        "land": {
+          "n": 2448,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0,
+          "min": 0
+        },
+        "sea": {
+          "n": 7920,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0,
+          "min": 0
+        },
+        "coast": {
+          "n": 1425,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0,
+          "min": 0
+        },
+        "signed": {
+          "n": 10368,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0,
+          "min": 0
+        }
+      },
+      "centreErrorUnits": {
+        "absP50": 0,
+        "absMax": 0,
+        "signedMin": 0,
+        "signedMax": 0
+      },
+      "classification": {
+        "convention": "cellCentredBilinear",
+        "coastal": 1425,
+        "disagree": 0,
+        "fraction": 0,
+        "worst": null
+      },
+      "continuity": {
+        "convention": "cellCentredBilinear",
+        "maxJumpMetres": 0.7686535644536434,
+        "maxSlopeMetresPerCell": 307.46142578133663,
+        "at": {
+          "i": 10,
+          "j": 36,
+          "fi": 10.5225
+        }
+      }
+    },
+    "nearestCell": {
+      "centreErrorMetres": {
+        "convention": "nearestCell",
+        "all": {
+          "n": 10368,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0,
+          "min": 0
+        },
+        "land": {
+          "n": 2448,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0,
+          "min": 0
+        },
+        "sea": {
+          "n": 7920,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0,
+          "min": 0
+        },
+        "coast": {
+          "n": 1425,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0,
+          "min": 0
+        },
+        "signed": {
+          "n": 10368,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0,
+          "min": 0
+        }
+      },
+      "centreErrorUnits": {
+        "absP50": 0,
+        "absMax": 0,
+        "signedMin": 0,
+        "signedMax": 0
+      },
+      "classification": {
+        "convention": "nearestCell",
+        "coastal": 1425,
+        "disagree": 0,
+        "fraction": 0,
+        "worst": null
+      },
+      "continuity": {
+        "convention": "nearestCell",
+        "maxJumpMetres": 307.46142578125,
+        "maxSlopeMetresPerCell": 122984.57031252446,
+        "at": {
+          "i": 10,
+          "j": 36,
+          "fi": 11
+        }
+      }
+    }
+  },
+  "contract": {
+    "chosen": "cellCentredBilinear",
+    "coordinate": "continuous cell coordinate; cell i centre at fi = i + 0.5, cell j centre at fj = j + 0.5",
+    "sampler": "S.heightAtCell(P, fi - 0.5, fj - 0.5); bilinear between recorded cell values",
+    "exactness": "exact at cell centres (the property the coastal render depends on)",
+    "continuity": "continuous everywhere; the slope is the recorded gradient, not a mesh artefact",
+    "rejected": {
+      "cornerBilinear": "half-cell shift: exact nowhere, and a coast is drawn as an average of land and sea",
+      "nearestCell": "exact at centres but discontinuous at every boundary (mesas)"
+    },
+    "tolerances": {
+      "centreErrorMetres": 0.000001,
+      "classificationDisagreement": 0
+    }
+  }
+}

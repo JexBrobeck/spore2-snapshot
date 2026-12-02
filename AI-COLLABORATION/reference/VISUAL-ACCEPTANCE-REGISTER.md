@@ -144,3 +144,20 @@ Branch `m6-spike-2`, based on Revision 2 `74c3bb5`. Production, `main` and the s
 
 **What this register does not do:** it does not accept Spike 2, does not authorize merging, and does not authorize Spike 3.
 Revision 3 remains subject to independent audit.
+
+## 5. M6 Spike 2.5 — planetary scale and sampling contract (experimental, acceptance pending)
+
+Branch `m6-spike-2-5-scale`, based on `82c33dd`. Production, saves and `main` untouched.
+
+| Question | Finding | Status |
+| --- | --- | --- |
+| Was Revision 3's "cell drawn 9× too small" correct? | No. Production's `SIZE = 44` is a **9-cell window** (`WINDOW_CELLS = 9`), so production is 4.889 u/cell — the same local scale. The comparison was a category error. | **corrected** |
+| Why did coastal ground flood? | `heightAt` sampled the continuous coordinate as if it were a cell index, shifting every sample half a cell east and south: 20.3 % of coastal cell centres were drawn on the wrong side of the sea datum, maximum error 6.3 km. | **established and fixed** |
+| Which sampling convention is correct? | Cell-centred bilinear: exact at cell centres, continuous (1.5 m maximum boundary jump), zero land/sea disagreement. Nearest-cell is exact but discontinuous (307 m jumps). | **established** |
+| What is authoritative vs presentation? | 144 × 72 angular cells, 2.5°, metres, counts-per-cell (no area) are authoritative; units per cell, metres per unit, observer height, radius and vertical mapping are declared presentation. | **established** |
+| Is the current scale coherent? | No: circumference 1,232 m vs 7,500 m relief (6.1×), relief 876× a cell, observer 19.4 % of a cell. | **quantified, not resolved** |
+| Which architecture? | Candidate 3 (authoritative metres + observer-relative frame), with candidate 1 retained as a stylised system view. Track D is the migration. | **decided, not implemented** |
+| Distance-based streaming | Not implemented; residency is still 18 rings. | **not started** |
+| Overdraw / GPU bottleneck | Unchanged from R3 (183.6×); no GPU timing. | **unverified** |
+
+**This register does not accept Spike 2 or Spike 2.5, does not authorize merging, and does not authorize Spike 3.**

@@ -1,0 +1,44 @@
+
+A. coordinate convention
+ok   cell centre is index + 0.5
+ok   geoOfCell(62) equals geoOfContinuousCell(62.5)
+ok   round trip returns the centre fraction  [62.500, 23.500]
+ok   sampling uses cell indices, not continuous coordinates
+
+B. the three conventions behave as claimed
+ok   the contract chooses cell-centred bilinear
+ok   all three conventions are implemented
+ok   cellMetres wraps longitude and clamps latitude
+ok   cell-centred sampler is exact at 400 cell centres  [0.0e+0 m]
+ok   the old sampler equals the 2x2 block average  [0.0e+0 m]
+ok   the old sampler is wrong at nearly every sampled cell  [394/400]
+ok   nearest-cell is flat inside a cell
+ok   nearest-cell has a discontinuity at the boundary  [307.5 m]
+ok   cell-centred bilinear is continuous  [1.5 m]
+ok   continuity is better by an order of magnitude  [200x]
+
+C. land/sea classification at coastal cell centres
+ok   the old convention misclassifies coastal cells  [289/1425 (20.3%)]
+ok   the worst old error is kilometres  [-3839 m]
+ok   the chosen convention misclassifies none  [0/1425]
+ok   the contract requires zero disagreement
+ok   centre error is zero for land, sea and coast
+
+D. the spike is wired to the chosen convention
+ok   heightAt at the centre of cell (62, 23) is the recorded cell  [0.5784 u]
+ok   heightAt at the centre of cell (17, 28) is the recorded cell  [0.1488 u]
+ok   heightAt at the centre of cell (137, 31) is the recorded cell  [0.1502 u]
+ok   heightAt at the centre of cell (72, 8) is the recorded cell  [0.3816 u]
+ok   heightAt at the centre of cell (51, 51) is the recorded cell  [0.5523 u]
+ok   heightAt at the centre of cell (0, 1) is the recorded cell  [-4.2000 u]
+ok   heightAt at the centre of cell (40, 60) is the recorded cell  [0.0597 u]
+ok   heightAt at the centre of cell (18, 21) is the recorded cell  [0.1912 u]
+ok   no preset is off by more than 1e-9 u  [0.0e+0]
+ok   the source subtracts half a cell before sampling
+
+E. no simulation writes
+ok   simulation state is unchanged
+ok   sampling module never assigns to the planet
+ok   sampling module has no randomness
+
+done: 32 passed, 0 failed
