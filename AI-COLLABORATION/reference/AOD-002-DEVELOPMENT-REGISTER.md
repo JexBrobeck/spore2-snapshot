@@ -46,6 +46,20 @@ Branch: `aod-001/surfaces`. Session 2 head: `fd3deb7` (pushed). Session 1 head: 
   `AOD-002-AUDIT-PART-1-RUN-AT-fd3deb7.md`. That run is a diagnostic, not the independent verification; Codex runs
   the authoritative pass after PERF-003.
 
+  **Publication record.** Commit `ac2802c7d9f22b4618d9ce73a795a4e1d1d6bb72` on `m6-spike-2-5-scale`. Published
+  paths, with SHA-256 re-measured from the published bytes:
+
+  - `AI-COLLABORATION/reference/AOD-002-AUDIT-PART-1.md` — 9,480 B —
+    `1b13724fad4f4e19df0d123374d4c2e4a44ec942e66b0991463933c38e7da164`
+  - `AI-COLLABORATION/reference/audit-tools/aod002-independent-probes.cjs` — 5,488 B —
+    `89a48c21c3d91d5e35d621f2679c950fa436468e791a9d156e2ab85476571cb6`
+  - `AI-COLLABORATION/reference/AOD-002-AUDIT-PART-1-RUN-AT-fd3deb7.md` —
+    `a1b585d41e9a3ee71a808c160206c52fecfb34178d74f9283a5f28baf689b91e` (Freebuff diagnostic, not the audited document)
+
+  Both archived files hash to the same values the supplied documents carry, so the archive is byte-identical to
+  what the auditor delivered. `DESIGN-BIBLE-INDEX.md` was not modified and still lists twenty-nine proposals; no
+  existing specification and no milestone numbering was touched.
+
 **D — Integration.** Not started. Requires B-4/B-5 evidence plus Director authorisation.
 
 **E — Audit corrections (AOD-002-AUDIT-01).** Queued as their own track. **Do not start these inside the flora,

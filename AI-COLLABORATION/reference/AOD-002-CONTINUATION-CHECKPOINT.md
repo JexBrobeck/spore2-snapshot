@@ -17,7 +17,8 @@ Written at the end of the second AOD-002 session. Read this first; it is enough 
   probe at `AI-COLLABORATION/reference/audit-tools/aod002-independent-probes.cjs` and a Freebuff diagnostic run at
   `AOD-002-AUDIT-PART-1-RUN-AT-fd3deb7.md` (3 passed, 11 failed at `fd3deb7`). Its corrections live in **Queue E**
   of the register and must not be started inside the visual or biologic integration work. Codex runs the
-  authoritative probe pass after PERF-003.
+  authoritative probe pass after PERF-003. Published at `ac2802c` on `m6-spike-2-5-scale`; the two archived files
+  are byte-identical to the supplied documents (SHA-256 `1b13724f…` and `89a48c21…`).
 - Register: `AOD-002-DEVELOPMENT-REGISTER.md`. Environment limits: `AOD-002-ENVIRONMENT-CAPABILITIES.md`.
 
 ## What the browser changed
