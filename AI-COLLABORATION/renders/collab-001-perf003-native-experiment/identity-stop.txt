@@ -1,0 +1,14 @@
+Execution stopped before offline tests, preflight or browser launch. Exit code 1.
+run-native.ps1 line 30: Transfer mismatch AI-COLLABORATION/reference/audit-tools/lib/provenance.js
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          A0B8D1338F4FC6EFEDDFDEDFB77A37395215ECFEEB797764D98580D8B0CB91FC       C:\Projects\spore2-snapshot\code…
+SHA256          F3FB2E6DA66CF6EE0144D54B3BC027FD91A4E547AB110076750D731E498645B7       C:\Projects\spore2-snapshot\code…
+
+
+reviewed blob: 3383001eb4b4e9b79296c51719d8db3f1034ed0a
+source normalized blob: 3383001eb4b4e9b79296c51719d8db3f1034ed0a
+overlay normalized blob: 3383001eb4b4e9b79296c51719d8db3f1034ed0a
+codex-perf003-provenance/AI-COLLABORATION/reference/audit-tools/lib/provenance.js {"lf":87,"crlf":0}
+codex-perf003-native-frozen/AI-COLLABORATION/reference/audit-tools/lib/provenance.js {"lf":87,"crlf":87}
