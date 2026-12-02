@@ -105,7 +105,7 @@ ok   the canopy-density mismatch is measured, not assumed  [mean cover 2.86, max
 canopy density: mean cover 2.86x cell area, max 18.7x, 19/46 cells above 1.0 (1256 drawn trees)
 ok   600 continuous re-anchors never rebuild the ground  [got 1, want 1]
 ok   ...and never produce a non-finite vertex  [got 0, want 0]
-ok   ...with frame-to-frame movement bounded by the step's own relief  [max 0.921 units, worst anchor 3.9 ms]
+ok   ...with frame-to-frame movement bounded by the step's own relief  [max 0.921 units, worst anchor 11.0 ms]
 ok   sixty steps across the antimeridian travel exactly their length  [72 ~ 72 ±1e-9]
 ok   ...and land on a finite pose on the far side  [-139.76°, 22.57°]
 ok   the ground at 84.4° N is still a clean manifold at the primary eye  [degenerate 0, winding 0, overlaps 0]

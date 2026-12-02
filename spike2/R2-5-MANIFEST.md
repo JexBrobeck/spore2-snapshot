@@ -56,3 +56,26 @@ Node benches copied to the new evidence tree.
 
 Simulation (`sim.js`, `cells.js`), saves, reference hashes, the canonical renderer (`vis3d-*`), production entry points,
 `main`. No merge, no deployment, no threshold change, no self-acceptance.
+
+---
+
+## Continuation (after the contract review) — Track D–G implementation
+
+| File | State | What it does |
+| --- | --- | --- |
+| `spike2/stream.js` | **new** | Observer-relative, distance-based streaming: metre bands, target-size subdivision pruned to the disc, origin rebasing, geographic keys independent of the origin, LRU disposal with reported evictions, antimeridian and pole handling. Pure. |
+| `spike2/distribute.js` | **new** | Habitat-constrained, deterministic clustering of a recorded count: 2–5 grove centres, water/outside rejection, `placed + residual == count`, `doubleCounted == 0`. Pure. |
+| `spike2/radius-study.js` | **new** | Five experimental radii priced on the same arithmetic (cell footprint, relief/cell, walking time, implied vegetation spacing, band composition, float32 spacing). |
+| `spike2/fidelity-report.js` | **new** | Three seeds × four difficult regions: between-centre field error, chord sag, ground intersection, camera separation. |
+| `spike2/bench-radii.json` | **new** | Output of the radius study. |
+| `spike2/bench-fidelity.json` | **new** | Output of the fidelity harness. |
+| `tests/t_m6_spike2_5_stream.js` | **new** | 38 checks: bands, bounds, continuous walking, rebasing, deterministic return, disposal, antimeridian, poles, purity. |
+| `tests/t_m6_spike2_5_distribute.js` | **new** | 23 checks: determinism, habitat, accounting identity, clustering, no fabricated population, purity. |
+| `AI-COLLABORATION/reference/VISUAL-008-M6-SPIKE2-5-SCALE.md` | appended | The continuation: radius table, fidelity table, distribution and streaming measurements, honest visual status, open items. |
+| `AI-COLLABORATION/reference/M6-SPIKE2-5-RECONCILIATION.md` | corrected | `tests/cal/`: 6 → 94 (+88) → 6 (−88); the earlier "82" replaced with `git ls-tree`/`--diff-filter` counts. |
+| `AI-COLLABORATION/reference/VISUAL-ACCEPTANCE-REGISTER.md` | appended | Continuation row for the register. |
+| `AI-COLLABORATION/renders/m6-spike2/r2-5/` | extended | New test transcripts, the two new benches, refreshed module checksums, index rows. |
+
+**Unchanged:** the renderer (`scene.js`, `terrain.js`, `crowns.js`, `pop3d.js`, `index.html`) — the streaming and
+distribution models are not wired into the page in this delivery, and no capture is claimed for them. The scale contract,
+the sampling fix and `planet.js` from the previous delivery are unchanged except for checksum re-recording.

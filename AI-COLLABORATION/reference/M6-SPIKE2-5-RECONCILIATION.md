@@ -26,19 +26,21 @@ is established from history, not guessed:
 
 | Evidence | Finding |
 | --- | --- |
-| `git ls-tree 74c3bb5 tests/cal` | the Revision 2 base tracked **6** files |
+| `git ls-tree -r 74c3bb5 tests/cal` | the Revision 2 base tracked **6** files |
 | `538e297` | "Remove local calibration scratch files from the tree" — these files were deliberately removed |
 | `3869227` | "Restore the six tracked investigation files removed by the scratch cleanup" — exactly six came back |
-| `18a4256` | added **88** files under `tests/cal/` |
+| `git show --diff-filter=A 18a4256 -- tests/cal` | added **88** files; total tracked became **94** |
+| `git show --diff-filter=D 82c33dd -- tests/cal` | removed **88** files; total tracked is **6** again |
 
-Mechanism: the Revision 3 delivery staged with `git add -A spike2 tests AI-COLLABORATION`. The `tests` path contained 82
-untracked calibration scratch files that had been sitting in the working tree since earlier investigation; the broad add
-swept them into the delivery commit. It was Freebuff's staging command, not a change of intent: no simulation, save or
+Mechanism: the Revision 3 delivery staged with `git add -A spike2 tests AI-COLLABORATION`. The `tests` path contained
+**88 untracked calibration scratch files** (94 tracked after the commit, minus the 6 that were already tracked) that had
+been sitting in the working tree since earlier investigation; the broad add swept them into the delivery commit. It was Freebuff's staging command, not a change of intent: no simulation, save or
 production file was affected, and the six legitimate investigation files were untouched.
 
-Correction: commit `82c33dd` on `m6-spike-2` removes the 82 unrelated files in a **new commit** (no history rewrite).
-`tests/cal/` is back to the six tracked files at the Revision 2 base, and the removal is recoverable from `18a4256`'s
-history if any of it is ever wanted.
+Correction: commit `82c33dd` on `m6-spike-2` removes all **88** added files in a **new commit** (no history rewrite).
+The exact tracked-file count is therefore **6 before, 94 after `18a4256`, 88 removed, 6 now**. `tests/cal/` is back to the
+Revision 2 base, and the removal is recoverable from `18a4256`'s history if any of it is ever wanted. An earlier version
+of this document said "82"; the counts above are from `git ls-tree` and `--diff-filter`, not from an estimate.
 
 ```
 git show --stat 82c33dd   → 88 files changed, 4971 deletions(-)

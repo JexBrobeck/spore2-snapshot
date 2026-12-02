@@ -161,3 +161,17 @@ Branch `m6-spike-2-5-scale`, based on `82c33dd`. Production, saves and `main` un
 | Overdraw / GPU bottleneck | Unchanged from R3 (183.6×); no GPU timing. | **unverified** |
 
 **This register does not accept Spike 2 or Spike 2.5, does not authorize merging, and does not authorize Spike 3.**
+
+## 6. M6 Spike 2.5, continuation — radius, fidelity, distribution, streaming
+
+| Question | Finding | Status |
+| --- | --- | --- |
+| Is 2,500 km an established radius? | No. It is an experimental parameter; five radii were priced and all show the same failure of recorded density. | **corrected as a claim, parameterised in code** |
+| Does any radius make recorded counts a forest? | No: 121 trees per cell is 661× (1,000 km) to 4,212× (6,371 km) sparser than a 6 m canopy. The 144 × 72 grid is a map, not a human-scale surface. | **established** |
+| Is cell-centre exactness terrain fidelity? | No. Between centres the field error is p95 739 m / max 7,243 m and chord sag p95 2,511 m; the ground query itself is exact against the triangle (4.8×10⁻¹³ u). | **over-claim corrected and measured** |
+| Population distribution | Habitat-constrained deterministic clusters; `placed + residual == count` in 18/18 cells; sea cells keep their count as residual, never fabricated. | **established at model level** |
+| Distance-based streaming | Implemented as a pure model with tests: metre bands, pruned subdivision, 29 rebases over 1,195 m, identical keys on return, bounded disposal, finite plans at the antimeridian and poles. | **model established; renderer not migrated** |
+| Visual re-evaluation at local scale | Not delivered: nothing visible changed, no capture is claimed. Requires the scene migration plus a declared density convention. | **not established** |
+| Fill rate / GPU | Unchanged from R3; no GPU timing. | **unverified** |
+
+**Not accepted, not merged, Spike 3 still unauthorized.**

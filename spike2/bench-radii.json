@@ -1,0 +1,134 @@
+{
+  "generated": "2026-12-02T02:49:29.017Z",
+  "seed": 424242,
+  "note": "Experimental radii; the simulator defines no physical radius. 121 woody individuals per cell is the Revision 3 forest-cell count, used here only to show what a count without an area implies.",
+  "canopyDiameterMetres": 6,
+  "recordedWoodyPerCell": 121,
+  "radii": [
+    {
+      "radiusKm": 1000,
+      "cellWidthMetres": 43633.2,
+      "cellHeightMetres": 43633.2,
+      "cellAreaKm2": 1903.9,
+      "reliefToCell": 0.2,
+      "observerToCellPercent": 0.004,
+      "walkingMinutesPerCell": 519.4,
+      "recordedSpacingMetres": 3966.66,
+      "recordedSpacingOverCanopy": 661.11,
+      "readsAsForest": false,
+      "streaming": {
+        "near": 46,
+        "mid": 71,
+        "far": 448,
+        "dropped": 0,
+        "total": 565,
+        "levels": {
+          "near": 10,
+          "mid": 7,
+          "far": 3
+        }
+      },
+      "float32SpacingUnits": 0.0625
+    },
+    {
+      "radiusKm": 1750,
+      "cellWidthMetres": 76358.2,
+      "cellHeightMetres": 76358.2,
+      "cellAreaKm2": 5830.6,
+      "reliefToCell": 0.1,
+      "observerToCellPercent": 0.002,
+      "walkingMinutesPerCell": 909,
+      "recordedSpacingMetres": 6941.65,
+      "recordedSpacingOverCanopy": 1156.94,
+      "readsAsForest": false,
+      "streaming": {
+        "near": 58,
+        "mid": 90,
+        "far": 579,
+        "dropped": 0,
+        "total": 727,
+        "levels": {
+          "near": 11,
+          "mid": 8,
+          "far": 4
+        }
+      },
+      "float32SpacingUnits": 0.0625
+    },
+    {
+      "radiusKm": 2500,
+      "cellWidthMetres": 109083.1,
+      "cellHeightMetres": 109083.1,
+      "cellAreaKm2": 11899.1,
+      "reliefToCell": 0.1,
+      "observerToCellPercent": 0.002,
+      "walkingMinutesPerCell": 1298.6,
+      "recordedSpacingMetres": 9916.64,
+      "recordedSpacingOverCanopy": 1652.77,
+      "readsAsForest": false,
+      "streaming": {
+        "near": 26,
+        "mid": 46,
+        "far": 700,
+        "dropped": 441,
+        "total": 772,
+        "levels": {
+          "near": 11,
+          "mid": 8,
+          "far": 5
+        }
+      },
+      "float32SpacingUnits": 0.125
+    },
+    {
+      "radiusKm": 4000,
+      "cellWidthMetres": 174532.9,
+      "cellHeightMetres": 174532.9,
+      "cellAreaKm2": 30461.7,
+      "reliefToCell": 0,
+      "observerToCellPercent": 0.001,
+      "walkingMinutesPerCell": 2077.8,
+      "recordedSpacingMetres": 15866.63,
+      "recordedSpacingOverCanopy": 2644.44,
+      "readsAsForest": false,
+      "streaming": {
+        "near": 44,
+        "mid": 72,
+        "far": 442,
+        "dropped": 0,
+        "total": 558,
+        "levels": {
+          "near": 12,
+          "mid": 9,
+          "far": 5
+        }
+      },
+      "float32SpacingUnits": 0.25
+    },
+    {
+      "radiusKm": 6371,
+      "cellWidthMetres": 277987.3,
+      "cellHeightMetres": 277987.3,
+      "cellAreaKm2": 77276.9,
+      "reliefToCell": 0,
+      "observerToCellPercent": 0.001,
+      "walkingMinutesPerCell": 3309.4,
+      "recordedSpacingMetres": 25271.57,
+      "recordedSpacingOverCanopy": 4211.93,
+      "readsAsForest": false,
+      "streaming": {
+        "near": 72,
+        "mid": 114,
+        "far": 698,
+        "dropped": 0,
+        "total": 884,
+        "levels": {
+          "near": 13,
+          "mid": 10,
+          "far": 6
+        }
+      },
+      "float32SpacingUnits": 0.25
+    }
+  ]
+}

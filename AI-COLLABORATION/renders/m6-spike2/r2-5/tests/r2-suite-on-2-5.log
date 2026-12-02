@@ -45,7 +45,7 @@ ok   interpolation error has a finite distribution (no non-finite sample)  [4704
 ok   the median triangle interior is within 2 % of a cell of the field  [4.69e-2 units]
 ok   the disc rim is below the nearer terrain at every supported eye height and viewpoint  [worst exposure -0.103 rad at alt 7.5]
 ok   ...at the highest supported eye too
-ok   200 continuous re-anchors took place without a rebuild  [max anchor 9.76 ms]
+ok   200 continuous re-anchors took place without a rebuild  [max anchor 12.10 ms]
 ok   no vertex jumps in one 0.004-cell step (continuous transition)  [max vertex movement 0.471 units (0.004 cell = 0.18 units of ground)]
 ok   the re-anchored disc is the same surface as a fresh build at the same focus  [worst 0.00e+0 units]
 ok   represented equals authoritative  [got 23003, want 23003]
@@ -94,7 +94,7 @@ ok   the rank order retains exactly the budget  [got 500, want 500]
 ok   the packed layout regenerates byte-identically
 ok   eviction removes records without corrupting the rest  [1206 of 2412 records retained]
 ok   a post-eviction packed store still ranks  [500 retained]
-storage ranking: object 3.96 ms, packed 12.81 ms, hybrid 2.86 ms over 2412 records
+storage ranking: object 3.09 ms, packed 3.76 ms, hybrid 0.94 ms over 2412 records
 ok   walking into a trunk produces a push  [push 0.300]
 ok   the push moves the body out of the trunk radius  [moved 0.300 units; distance to trunk 0.500]
 ok   the push is geographic, not a world-space teleport  [lon 0.396949, lat held]

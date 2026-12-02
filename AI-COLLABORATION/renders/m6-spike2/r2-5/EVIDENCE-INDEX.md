@@ -40,6 +40,8 @@ not treated as proof of a property.
 | File | What it holds |
 | --- | --- |
 | `sampling.json` | `spike2/bench-sampling.json`: three sampling conventions measured at all 10,368 cell centres, by terrain type, plus continuity and coastal classification |
+| `radii.json` | Five experimental radii: cell footprint, relief/cell, walking time, implied vegetation spacing, band composition, float32 spacing |
+| `fidelity.json` | Three seeds × four difficult regions: between-centre field error, chord sag, ground intersection, camera separation |
 
 Revision 3 page and Node benches are indexed separately under `../r3/benchmarks/`.
 
@@ -52,6 +54,8 @@ Revision 3 page and Node benches are indexed separately under `../r3/benchmarks/
 | `r3-suite-on-2-5.log` | `tests/t_m6_spike2_r3.js` re-run on this branch | **110 passed, 0 failed** (unchanged expectations) |
 | `r2-suite-on-2-5.log` | `tests/t_m6_spike2.js` re-run on this branch | **111 passed, 0 failed** (unchanged expectations) |
 | `spike1-suite.log` | `tests/t_m6_spike1.js` | **202 passed, 0 failed** |
+| `stream.log` | `tests/t_m6_spike2_5_stream.js` | **38 passed, 0 failed** |
+| `distribute.log` | `tests/t_m6_spike2_5_distribute.js` | **23 passed, 0 failed** |
 
 ## Reproduction
 
@@ -66,9 +70,19 @@ python3 -m http.server 3000             # or the no-store server; open /spike2/i
 In the page: `window.__spike2.goToCell(17, 28, 0); window.__spike2.setPose({alt: 0.95, heading: 0})`, then compare the
 HUD's "ground under eye vs field" with the report's tolerance table.
 
+## Rejected trials preserved
+
+- **Brute-force subdivision** (enumerate 4^level subcells per cell) was implemented first and rejected: at a 109 km cell
+  and a 40 m target it requires level ~11 (4.2 M leaves per cell). It is preserved as a documented failure in
+  `spike2/stream.js` (the `subcellsInCell` comment) and in the follow-up test expectations. It produced no screenshot
+  because it never reached the renderer.
+- **Nearest-cell terrain sampling** is preserved in `spike2/sampling.js` as a rejected convention with its measurement
+  (307.5 m boundary jumps), not deleted.
+
 ## What this evidence does not show
 
 - No GPU timing, no hardware frame pacing, no overdraw re-measurement (Track F is untouched by this milestone).
 - No mobile captures for 2.5; Revision 3's mobile evidence stands unchanged.
-- No distance-streaming evidence, because Track D is not implemented yet.
+- No capture of streaming or distribution: both are models with tests, not wired into the page. The screenshots here
+  predate them and demonstrate only the sampling fix.
 - The captures show three poses, not a matrix; they are chosen to test the specific defect that was fixed.

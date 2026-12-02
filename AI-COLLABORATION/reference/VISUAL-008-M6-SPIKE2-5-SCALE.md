@@ -166,3 +166,135 @@ wide is a staircase at the shore, and that is a *scale* consequence, not a sampl
 No production simulation semantics, saves, reference hashes or the canonical renderer were modified. No merge, no
 threshold change, no self-acceptance. Revision 3's evidence is preserved, and its scale diagnosis is corrected here
 rather than silently rewritten in place.
+
+---
+
+# Continuation — Tracks A–G after the contract review
+
+**Base:** `09b4b20`. Branch `m6-spike-2-5-scale`. Still experimental, still unaccepted.
+
+The contract review accepted the cell-centred sampling direction and the hierarchical architecture, and asked for four
+things this section answers with arithmetic: the radius as an experimental parameter, terrain fidelity beyond cell
+centres, non-uniform population distribution, and observer-relative streaming. It also asked for two corrections, both
+made: the reconciliation's file counts (§F below) and the over-claim that cell-centre exactness is terrain fidelity
+(§B — it is not, and the measurements say so).
+
+## A. The radius is a parameter, and no radius makes the recorded counts a forest
+
+`spike2/radius-study.js` → `spike2/bench-radii.json`. Four quantities, five radii, one arithmetic:
+
+| Radius | Cell width | Cell area | Relief / cell | Walk across a cell | Spacing implied by 121 recorded trees | Spacing / 6 m canopy | float32 at the rim |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1,000 km | 43.6 km | 1,904 km² | 0.2 | 8.7 h | 3,967 m | **661×** | 0.06 u |
+| 1,750 km | 76.4 km | 5,831 km² | 0.1 | 15.2 h | 6,942 m | 1,157× | 0.06 u |
+| **2,500 km** | **109.1 km** | **11,899 km²** | **0.1** | **21.6 h** | **9,917 m** | **1,653×** | **0.125 u** |
+| 4,000 km | 174.5 km | 30,462 km² | 0.0 | 34.6 h | 15,867 m | 2,644× | 0.25 u |
+| 6,371 km | 278.0 km | 77,277 km² | 0.0 | 55.2 h | 25,272 m | 4,212× | 0.25 u |
+
+The last three columns are the finding. The simulation records a count per cell and never an area, so a count becomes a
+density only through a choice of radius. At every planetary radius tested, 121 recorded trees in one cell is **hundreds
+to thousands of times sparser than a closed canopy**. At the spike's current presentation (a 4.889-unit cell, 8.6 m) the
+same count is a thicket. There is no radius in between: the 144 × 72 grid is a *map*, not a human-scale surface.
+
+Consequences, stated as decisions rather than preferences:
+
+1. **The radius is not the thing to fix.** Treating 2,500 km as "the" radius would be false precision; the table shows
+   every radius fails the same density test. 2,500 km stays the experimental default only because it keeps a cell near
+   109 km, which makes global geography (`scale.js`) and local streaming (`stream.js`) testable in the same units.
+2. **Density is a presentation parameter.** A forest must be declared as "so many rendered representatives per recorded
+   individual", with `represented`/`doubleCounted` accounting, exactly as the canopy budget already does. It must never be
+   described as the recorded population.
+3. **Human-scale surface detail has to be generated below the grid**, constrained by the recorded cell values. That is a
+   separate, clearly labelled layer (§B) — not a reinterpretation of the simulation.
+
+## B. Terrain fidelity beyond cell centres (and the over-claim corrected)
+
+Cell-centred sampling is exact at cell centres. It is **not** terrain fidelity, and this revision does not claim it is.
+`spike2/fidelity-report.js` → `spike2/bench-fidelity.json`, three seeds × four difficult regions (dense forest, coast,
+high relief, high latitude), measured at triangle interiors:
+
+| Property | p95 | max | Units |
+| --- | --- | --- | --- |
+| Field error (mesh radius vs recorded field at the same point) | **739 m** | **7,243 m** | recorded metres |
+| Chord sag (flat triangle below the field) | **2,511 m** | **10,139 m** | recorded metres |
+| Ground-query intersection | 2×10⁻¹³ | 4.8×10⁻¹³ | scene units |
+| Camera separation (query ground vs rendered triangle along a 40 m walk) | — | **2,077 m** | recorded metres |
+
+Read together: the *query* is exact against the triangle (10⁻¹³), and the *triangle* is a poor approximation of the field
+(kilometres of sag). At a 4.889-unit cell with a 7,500 m relief range, an 18-ring chord mesh cannot do better: the
+recorded gradient between neighbouring cell centres can exceed 1 km per 8.6 m. This is the strongest argument yet that
+the surface must be generated below the grid rather than interpolated across it.
+
+Coast classification after the sampling fix is 0/1,425 disagreements **at cell centres** (measured in
+`bench-sampling.json`); between centres the classification is only as good as the triangle, which is why the number above
+is reported in metres rather than described as "fixed".
+
+## C. Population distribution: clusters, habitat, and an exact accounting identity
+
+`spike2/distribute.js`, `tests/t_m6_spike2_5_distribute.js` (23 checks). A recorded count is apportioned over 2–5
+deterministic grove centres per cell, each individual placed by a hashed radial offset; a placement is rejected if the
+ground there is water or outside the cell, retried deterministically, and after the retries the individual becomes
+**residual** — represented by a stand, never invented as extra geometry.
+
+- Accounting: `placed + residual == count` in 18/18 cells across three seeds, `doubleCounted == 0`.
+- Habitat: 0 placed points on water; a sea cell keeps its whole count as residual (6/6 checked).
+- Clustering: 4 clusters, median nearest-neighbour spacing 0.0241 of a cell versus 0.0455 for a uniform fill; 76 % of
+  points inside a cluster radius; one quadrant of the forest cell empty.
+- Determinism: same seed and cell reproduce identical points in identical order; a different seed or cell does not.
+
+Note what this does *not* do: it does not make the forest denser. At a 109 km cell the same 121 individuals are placed as
+four groves separated by kilometres, which is ecologically honest and visually empty — the density decision in §A is what
+changes the picture, and it must be declared.
+
+## D. Observer-relative streaming
+
+`spike2/stream.js`, `tests/t_m6_spike2_5_stream.js` (38 checks). Bands are radii in metres (near 150 m, mid 1.5 km, far
+60 km), each with a target subcell size; the level is derived per cell from its own width, and enumeration is pruned to
+the disc rather than to 4^level, which is what makes a 40 m target inside a 109 km cell affordable at all.
+
+| Observation | Measurement |
+| --- | --- |
+| Band composition at the forest (2,500 km) | 26 near (level 11), 46 mid (level 8), 700 far (level 5), 441 dropped by the far cap |
+| Walking at 1.2 m/step, 240 steps | 0.2 new items per step; no step replaces the plan; no NaN |
+| Origin rebasing | 29 rebases over 1,195 m at a 40 m threshold; authoritative position identical to the walk |
+| Deterministic return | same keys, same order, same subcells, same geography after a 3 km round trip |
+| Disposal | resident map capped at 400; 76,865 evictions reported over 120 moves; re-entry regenerates identical keys |
+| Antimeridian / poles | finite, non-empty, bounded plans at ±180° and at ±89.9°; no NaN |
+
+The keys are `c<i>:<j>:L<level>:<si>:<sj>` and contain no origin component, so geographic identity is independent of the
+rendering origin by construction. What is **not** done: the live renderer still uses its cell-ring residency. The model is
+not wired into `scene.js`; claiming otherwise would be false, and the visual consequence is stated next.
+
+## E. Visual and biological evaluation — honest status
+
+The biological geometry from Revision 3 is preserved untouched; nothing in this revision draws a new organism. The
+evaluation that *was* possible is quantitative, and it is not encouraging:
+
+- at 2,500 km, recorded woody counts give one tree per ~98 km² (9,917 m spacing) — the landscapes in Revision 3's
+  captures look like forests because the presentation drew a cell 8.6 m wide, not because the simulation holds a forest;
+- the terrain mesh sags kilometres between cell centres, so hills read as coarse facets at any radius;
+- therefore "a landscape that can be explored, not enlarged tiles" **cannot be delivered by re-scaling the current
+  pipeline**. It requires the sub-cell generated layer (§A.3) and the renderer migration to distance bands (§D), neither of
+  which exists yet.
+
+No new captures are presented for this revision, because nothing visible changed. The Revision 3 captures remain the
+visual evidence, and their limitations stand.
+
+## F. Evidence, and the two record corrections
+
+- Reconciliation corrected: `tests/cal/` went **6 → 94 (+88) → 6 (−88)**; the earlier "82" is replaced with counts taken
+  from `git ls-tree` and `--diff-filter`.
+- Over-claim corrected: cell-centre exactness is no longer described as terrain fidelity; §B measures what remains.
+- Evidence for this continuation: `bench-radii.json`, `bench-fidelity.json`, the two new test transcripts, module
+  checksums, and the existing Revision 3 index — all under `AI-COLLABORATION/renders/m6-spike2/`.
+
+## G. What is still open
+
+| Item | Status |
+| --- | --- |
+| Renderer migration to distance-based residency | **not implemented** (model + tests only) |
+| Sub-cell generated terrain detail | **not implemented**; constrained design documented in §A.3 |
+| Density convention (rendered representatives per recorded individual) | **decided in principle, not wired** |
+| Visual re-evaluation at the local scale | **not possible until the two items above exist** |
+| GPU bottleneck / overdraw | unchanged (183.6×), no GPU timing; hardware workstream owns it |
+| Hardware qualification of streaming budgets | pending the native-environment workstream |
