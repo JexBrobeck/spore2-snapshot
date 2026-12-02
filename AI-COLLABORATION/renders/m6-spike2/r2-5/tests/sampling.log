@@ -41,4 +41,13 @@ ok   simulation state is unchanged
 ok   sampling module never assigns to the planet
 ok   sampling module has no randomness
 
-done: 32 passed, 0 failed
+F. the contract does not over-claim
+ok   the contract states that centre exactness is not terrain fidelity
+ok   the contract records what is not established
+ok   the limits quote the measured mesh error
+ok   the continuity claim is scoped to the field, not the mesh
+ok   no stale claim that production spreads one cell over 44 units
+ok   no stale "nine times too steep" conclusion
+ok   heightAt documents that centre exactness is not terrain fidelity
+
+done: 39 passed, 0 failed

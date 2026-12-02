@@ -129,5 +129,22 @@ console.log('\nE. no simulation writes');
   check('sampling module has no randomness', !/Math\.random/.test(src));
 }
 
+console.log('\nF. the contract does not over-claim');
+{
+  const c = SP.contract();
+  check('the contract states that centre exactness is not terrain fidelity',
+    /not a claim that the rendered terrain is correct/.test(c.exactness));
+  check('the contract records what is not established', !!c.limits && /chord/.test(c.limits.whatIsNotEstablished));
+  check('the limits quote the measured mesh error', /739 m/.test(c.limits.whatIsNotEstablished) &&
+    /2,511 m/.test(c.limits.whatIsNotEstablished));
+  check('the continuity claim is scoped to the field, not the mesh', /piecewise flat/.test(c.continuity));
+  const planetSrc = require('fs').readFileSync(path.join(ROOT, 'spike2/planet.js'), 'utf8');
+  check('no stale claim that production spreads one cell over 44 units',
+    !/because production spreads exactly one cell/.test(planetSrc));
+  check('no stale "nine times too steep" conclusion', !/nine times too steep/.test(planetSrc));
+  check('heightAt documents that centre exactness is not terrain fidelity',
+    /exactness of the \*\*sample\*\*, not of the terrain/.test(planetSrc));
+}
+
 console.log('\ndone: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

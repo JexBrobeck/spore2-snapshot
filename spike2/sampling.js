@@ -10,7 +10,7 @@
  * `S.heightAtCell(P, i, j)`, takes **cell indices**: the integer `i` means "cell i's value", and it interpolates
  * bilinearly between them.
  *
- * Revison 3's `heightAt` passed the continuous coordinate straight through:
+ * Revision 3's `heightAt` passed the continuous coordinate straight through:
  *
  *   S.heightAtCell(P, fi, fj)          // fi = 62.5 for the centre of cell 62
  *
@@ -22,13 +22,19 @@
  *
  *   cornerBilinear     the Revision 3 call, unchanged (the shift, for the record);
  *   cellCentredBilinear  sample at (fi − 0.5, fj − 0.5): exact cell values at cell centres, still continuous across
- *                        boundaries, and the surface is a bilinear patch of the recorded grid;
+ *                        boundaries, and the sampled **field** is a bilinear patch of the recorded grid;
  *   nearestCell        snap to the containing cell's value: exact at centres, flat inside the cell, discontinuous at
  *                        every boundary. Implemented to demonstrate the mesas Revision 3 reported when it tried to
  *                        "fix" the offset by snapping.
  *
  * Everything here is measured in recorded metres (the authoritative unit), not scene units, so the numbers do not
  * depend on the presentation scale.
+ *
+ * What this does **not** establish: exactness at cell centres is exactness of the sample, not of the terrain. The
+ * rendered mesh is a chord approximation of this field, so between centres it can be kilometres from it — measured
+ * across three seeds and four difficult regions at p95 739 m / max 7,243 m field error and p95 2,511 m / max 10,139 m
+ * chord sag (spike2/bench-fidelity.json). A correct centre sample is a necessary condition for a correct coast and a
+ * sufficient one for nothing; `contract().limits` records this so no caller can read the tolerances as a fidelity claim.
  *
  * No DOM, no THREE, no RNG, no writes. Node-testable.
  */
@@ -130,8 +136,9 @@
 
   /**
    * Continuity across a cell boundary. Samples a line east-west through a row in fine steps and reports the largest
-   * jump between consecutive samples (metres) and the largest slope (metres per cell). A continuous surface has a
-   * bounded slope; a mesa has a jump equal to the difference between two recorded values.
+   * jump between consecutive samples (metres) and the largest slope (metres per cell). A continuous *field* has a
+   * bounded slope; a mesa has a jump equal to the difference between two recorded values. This measures the sampled
+   * field, not the rendered mesh — a mesh of chords is piecewise flat regardless of how continuous the field is.
    */
   function continuityReport(S, P, convention, steps) {
     const n = steps || 400;
@@ -160,8 +167,11 @@
       chosen: CHOSEN,
       coordinate: 'continuous cell coordinate; cell i centre at fi = i + 0.5, cell j centre at fj = j + 0.5',
       sampler: 'S.heightAtCell(P, fi - 0.5, fj - 0.5); bilinear between recorded cell values',
-      exactness: 'exact at cell centres (the property the coastal render depends on)',
-      continuity: 'continuous everywhere; the slope is the recorded gradient, not a mesh artefact',
+      exactness: 'exact at cell centres: the sampled value equals the recorded cell value (measured |error| < 1e-6 m at '
+        + 'all 10,368 centres). This is a property of the sample only; it is not a claim that the rendered terrain is '
+        + 'correct.',
+      continuity: 'the sampled field is continuous everywhere and its slope is the recorded gradient. The rendered mesh '
+        + 'is a chord approximation of that field and is piecewise flat, so this is not a claim about the mesh either.',
       rejected: {
         cornerBilinear: 'half-cell shift: exact nowhere, and a coast is drawn as an average of land and sea',
         nearestCell: 'exact at centres but discontinuous at every boundary (mesas)'
@@ -169,6 +179,15 @@
       tolerances: {
         centreErrorMetres: 1e-6,
         classificationDisagreement: 0
+      },
+      limits: {
+        whatIsEstablished: 'where the ground query sits at a cell centre, and that the land/sea sign there matches the '
+          + 'recorded cell',
+        whatIsNotEstablished: 'the shape of the ground between centres. The mesh is a chord approximation: measured '
+          + 'field error p95 739 m / max 7,243 m and chord sag p95 2,511 m / max 10,139 m over three seeds and four '
+          + 'difficult regions (spike2/bench-fidelity.json)',
+        alsoNotEstablished: 'that a coastline reads correctly at the rendered resolution, or that hills and slopes are '
+          + 'faithful; both require sub-cell detail and a denser mesh, neither of which exists in this spike'
       }
     };
   }

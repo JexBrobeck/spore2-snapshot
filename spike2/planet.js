@@ -29,11 +29,13 @@
  * optionally a rendered-ground radius function supplied by the caller. Writes: nothing. No DOM, no THREE, no RNG.
  * Node-testable.
  *
- * The geometry is a presentation scale, not a measurement: one simulation cell is drawn at the production surface's own
- * patch width, SIZE = 44 units, because production spreads exactly one cell's recorded population over that patch. Until
- * R3 the spike used SIZE/9; that drew cell-height steps every 4.9 units instead of 44 (relief nine times too steep) and
- * crushed a cell's population into one eighty-first of its area (canopy 81 times too dense). Plant and observer sizes are
- * unchanged in units — a 2.3-unit plant is still 2.3 units — so the correction is the ground scale, not the biology.
+ * The geometry is a presentation scale, not a measurement: one simulation cell is drawn at 44/9 = 4.889 units, which is
+ * the production window's own local scale (SIZE = 44 across WINDOW_CELLS = 9 — production's source labels that window
+ * "stylised, never reported as metres"). Revision 3 misread the 44 as one cell and concluded the spike was nine times
+ * too compressed; Revision 2.5 corrected that reading, and this comment no longer repeats it. No radius and no cell
+ * width is authoritative: the simulator defines neither, its counts carry no area, and the 144 x 72 grid is a map
+ * rather than a human-scale surface (spike2/scale.js, spike2/bench-radii.json). Plant and observer sizes are unchanged
+ * in units — a 2.3-unit plant is still 2.3 units.
  * R_PLANET is derived from that scale and the grid: a 144-cell circumference is 144 * CELL_UNITS long.
  */
 (function (root) {
@@ -226,8 +228,14 @@
    * misattributed it to the vertical mapping: at cell centres the shift left a p50 error of 100 m, a p95 of 824 m and
    * a maximum of 6.3 km, and drew **289 of 1,425 coastal cells on the wrong side of the sea datum** (measured in
    * spike2/bench-sampling.json). Subtracting half a cell before sampling is exact at every cell centre and leaves the
-   * surface continuous; it is now the contract in spike2/sampling.js (cellCentredBilinear). The nearest-cell
-   * alternative was also measured: exact at centres, but discontinuous at every boundary (mesas, 307 m jumps). */
+   * sampled field continuous; it is now the contract in spike2/sampling.js (cellCentredBilinear). The nearest-cell
+   * alternative was also measured: exact at centres, but discontinuous at every boundary (mesas, 307 m jumps).
+   *
+   * Exactness at a cell centre is exactness of the **sample**, not of the terrain. Between centres the rendered mesh is a
+   * chord approximation of this field, and that is where the remaining error lives: across three seeds and four difficult
+   * regions the field error is p95 739 m and max 7,243 m, and chord sag is p95 2,511 m and max 10,139 m
+   * (spike2/bench-fidelity.json). Returning the recorded value at a centre says nothing about how faithful the triangle
+   * between two centres is; no comment here should be read as a terrain-fidelity claim. */
   function heightAt(S, P, fi, fj) {
     return heightOf(S, S.heightAtCell(P, fi - 0.5, fj - 0.5));
   }
