@@ -1,47 +1,35 @@
-# Design Bible — preserved design proposals
+# Design Bible — consolidated index of nine preserved proposals
 
-Three independent design specifications authored by the independent auditor. They are preserved here as documentation
-only. **Nothing in them is implemented**, none of their milestones is authorized, and no simulation, renderer, save or
-reference-hash behaviour depends on them.
+Nine independent design specifications authored by the independent auditor (COSMOS-002 from a Director-originated
+concept). They are preserved here as documentation only. **Nothing in them is implemented**, no milestone in them is an
+implementation authorization, and no simulation, renderer, save or reference-hash behaviour depends on them.
+**MASTER-001** is the proposed integrated design strategy; it coordinates the other eight and **does not supersede any
+active technical acceptance gate**.
 
-| Document | Path | Bytes | SHA-256 | Status |
-|---|---|---|---|---|
-| EMERGENT-COSMOS-001 | `AI-COLLABORATION/reference/EMERGENT-COSMOS-001.md` | 21,337 | `673cb1199cec429e7e77b9027c8024c0c983523b1066fb8f26f96caf685a6474` | Long-term design proposal authored by the independent auditor; documentation only; not implemented. Transcribed in an earlier delivery from the attachment interface and therefore recorded as provisional until compared with the original supplied file. |
-| LIFE-001 | `AI-COLLABORATION/reference/LIFE-001.md` | 31,190 | `a2cfb2cbb44cec25da39570ab908fe1a623e63598a0411c931203ca95f3e827d` | Long-term design proposal authored by the independent auditor; documentation only; not implemented. |
-| CIV-001 | `AI-COLLABORATION/reference/CIV-001.md` | 32,789 | `4172c7cf6d859a37b3bfd3eb446962f3bb893251229b5db971f7e41f661d3ad2` | Long-term design proposal authored by the independent auditor; documentation only; not implemented. |
+Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All nine match the
+supplied documents' digests, and the three Cosmos files match the Git blobs already published at `61273da`.
 
-## Verification note
+| # | Document | Path | Bytes | SHA-256 | Git blob | Status |
+|---|---|---|---|---|---|---|
+| 1 | EMERGENT-COSMOS-001 | `AI-COLLABORATION/reference/EMERGENT-COSMOS-001.md` | 21,337 | `673cb1199cec429e7e77b9027c8024c0c983523b1066fb8f26f96caf685a6474` | `11a2b7e7b4aa006af88ab3f5820353caf4e5e17a` | Published; verified byte-identical to the supplied file. Design proposal, documentation only, not implemented. |
+| 2 | LIFE-001 | `AI-COLLABORATION/reference/LIFE-001.md` | 31,190 | `a2cfb2cbb44cec25da39570ab908fe1a623e63598a0411c931203ca95f3e827d` | `87c8437093c90b6097f09c304c777fe56ccd7c6c` | Published; verified. Design proposal, documentation only, not implemented. |
+| 3 | CIV-001 | `AI-COLLABORATION/reference/CIV-001.md` | 32,789 | `4172c7cf6d859a37b3bfd3eb446962f3bb893251229b5db971f7e41f661d3ad2` | `023b5e08407c8f12cf3f12fe933a6052afcbf230` | Published; verified. Design proposal, documentation only, not implemented. |
+| 4 | PLAYER-001 | `AI-COLLABORATION/reference/PLAYER-001.md` | 32,760 | `afd27ccf0397f21a248d91ac0a8b8cacca50258f6222521e6c6380e6d6ce36a1` | `13748c899a3f96ab818ccd1676f6cd909f012ddf` | Consolidated from the existing `docs/player-001` publication (commit `61fccaff`) by copying that exact Git blob; not reconstructed. Design proposal, documentation only, not implemented. |
+| 5 | COSMOS-001 | `AI-COLLABORATION/reference/COSMOS-001.md` | 32,471 | `3dca767635c76936e271592fb7d5568055d32ff3e550d90c06dfa0e9514a6495` | `302a8985750baf28f359021743652492b0129cec` | Published at `61273da` and independently verified; blob re-checked here. Design proposal, documentation only, not implemented. |
+| 6 | MYSTERY-001 | `AI-COLLABORATION/reference/MYSTERY-001.md` | 35,303 | `0cbf0f3c1e22a225dfbd41df9bb3306aea3dff52017a61c6a3b8bb01b2a29f6a` | `89755830cf614fe346dca6c164852b9af664426e` | Published at `61273da` and independently verified; blob re-checked here. Design proposal, documentation only, not implemented. |
+| 7 | COSMOS-002 | `AI-COLLABORATION/reference/COSMOS-002.md` | 21,495 | `ce7c35925ac67c65eb6125aa3692f33af8d9dcad813e5ed930ecfa173ca6da14` | `cfe9c122d8eac3c8666a9d803037a167dbbaf8ab` | Published at `61273da` and independently verified; blob re-checked here. Director-originated concept developed into an architecture proposal by the independent auditor. Documentation only, not implemented. |
+| 8 | MORPH-001 | `AI-COLLABORATION/reference/MORPH-001.md` | 38,369 | `12efdd7fff18d9a65c9261df05f4ecdb5111f87cefee6216da9a6ae90ff8a0fe` | `660224f029fe0f21f0e8d4d1a386f37908acee0b` | **New in this publication**; byte-identical to the supplied file (SHA-256 and blob both match). Design proposal, documentation only, not implemented. |
+| 9 | MASTER-001 | `AI-COLLABORATION/reference/MASTER-001.md` | 34,760 | `4f3d862572e211ce86b6b2fc97050d2bcb51dece6572258e1f1b17c3db184c57` | `26ed4de2fdddc0090ea278c205e3af86a30cdc19` | **New in this publication**; byte-identical to the supplied file (SHA-256 and blob both match). Proposed integrated design strategy; documentation only, not implemented, and does not supersede technical acceptance gates. |
 
-The byte counts above equal the declared sizes of the supplied attachments, and each SHA-256 equals the reference id the
-attachment interface assigned to that document. That is consistent with the repository copies being byte-identical to the
-supplied files, including the earlier EMERGENT-COSMOS-001 copy, whose provisional status can now be treated as resolved
-pending the Director's own comparison. The attachment interface exposes no separate digest to compare against, so this
-equality is the strongest check available from inside this session.
+## Verification notes
 
-## Additional design documents (second publication)
-
-Three further specifications are preserved with the same rules: original supplied bytes, measured SHA-256, documentation
-only. **None of their systems is implemented**, and none is an implementation authorization.
-
-| Document | Path | Bytes | Measured SHA-256 | Status |
-|---|---|---|---|---|
-| COSMOS-001 | `AI-COLLABORATION/reference/COSMOS-001.md` | 32,471 | `3dca767635c76936e271592fb7d5568055d32ff3e550d90c06dfa0e9514a6495` | Long-term design proposal authored by the independent auditor; documentation only; not implemented; not an implementation authorization. |
-| MYSTERY-001 | `AI-COLLABORATION/reference/MYSTERY-001.md` | 35,303 | `0cbf0f3c1e22a225dfbd41df9bb3306aea3dff52017a61c6a3b8bb01b2a29f6a` | Long-term design proposal authored by the independent auditor; documentation only; not implemented; not an implementation authorization. |
-| COSMOS-002 | `AI-COLLABORATION/reference/COSMOS-002.md` | 21,495 | `ce7c35925ac67c65eb6125aa3692f33af8d9dcad813e5ed930ecfa173ca6da14` | Director-originated concept developed into an architecture proposal by the independent auditor; documentation only; not implemented; not an implementation authorization. |
-
-All three measured digests equal the digests supplied with the directive and the byte counts equal the declared attachment
-sizes, so these repository copies are byte-identical to the supplied files.
-
-**PLAYER-001** is preserved from the existing `docs/player-001` publication (commit `61fccaff7c77342c2e4af3c40f26e8b5c3bf87d6`),
-using its exact published blob rather than a reconstruction. That file is copied by the main agent, not by this index
-update; its checksum is recorded with that copy.
-
-## Scope
-
-- Authorship: independent auditor/design work, per the Director's direction; COSMOS-002 originates as a Director concept
-developed into an architecture proposal by the independent auditor.
-- Implementation: deferred. No milestone in any of these documents has been started, and publication of a document is not
-  an implementation authorization.
-- Precedence: where a document's proposal conflicts with current behaviour, current behaviour stands until a separately
-  authorized migration is approved.
-- Subsequent corrections to any of these files must be made as a new documented replacement, never by silent editing.
+- MORPH-001 and MASTER-001 were transcribed from the supplied attachments and then measured: 38,369 B /
+  `12efdd7f…a0fe` / blob `660224f0…0b`, and 34,760 B / `4f3d8625…c57` / blob `26ed4de2…19`. No reformatting or
+  normalisation was applied.
+- COSMOS-001, MYSTERY-001 and COSMOS-002 already matched the expected Git blobs, so they were **not** rewritten and no
+  replacement commit was created for them.
+- PLAYER-001 was copied from the existing `docs/player-001` blob rather than reconstructed; its blob
+  (`13748c899a3f96ab818ccd1676f6cd909f012ddf`) is unchanged by the copy.
+- The earlier index's "provisional" wording for EMERGENT-COSMOS-001 is obsolete: its repository copy matches the supplied
+  digest and blob, so it is recorded here as verified.
+- Only this index and the two new documents were added by this publication. None of the nine specifications was modified.
