@@ -85,7 +85,7 @@
   }
 
   function fallback(reason) {
-    if (mod && mod.surfaceExit) mod.surfaceExit();
+    if (mod && mod.surfaceExit) mod.surfaceExit(false);
     active = false; stop(); shown = false;
     if (cap) cap.failed = true; // a lost context is not retried this session; the flat map is the reliable path
     if (reason === 'lost') lost = true;
@@ -119,7 +119,7 @@
   }
 
   function disable() {
-    if (mod && mod.surfaceExit) mod.surfaceExit();
+    if (mod && mod.surfaceExit) mod.surfaceExit(false);
     active = false; stop(); shown = false;
     document.body.classList.remove('using3d');
     btn.setAttribute('aria-pressed', 'false');

@@ -7,7 +7,7 @@
  * time; the simulation is never stepped or read with rand() from here.
  */
 import * as THREE from './vendor/three/three.module.min.js';
-import { createSurface } from './vis3d-surface.js';
+import { createSurface, createSurfaceGeometryCache } from './vis3d-surface.js';
 /* vis3d-core.js is a classic script, loaded before the game boots; it publishes itself here rather than as a module. */
 const { orbitLayout, orbitPoint, moonAngle, moonOrbitRadius, moonMass, systemStructureKey, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
 
@@ -74,6 +74,7 @@ function cloudTexture(P) {
 }
 
 export function create(canvas, opts) {
+  const geometryCache = createSurfaceGeometryCache();
   const o = opts || {};
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: o.tier !== 'low', alpha: false, powerPreference: 'high-performance' });
   let dead = false; // set by context loss; nothing is drawn or picked through a lost context
@@ -220,10 +221,10 @@ export function create(canvas, opts) {
     /** Which view the module is drawing: 'globe' or 'system'. */
     setMode(m) {
       if (m === mode) return;
-      if (mode === 'surface' && surface) { surface.dispose(); surface = null; }
+      if (mode === 'surface' && surface) { surface.dispose(true); surface = null; }
       mode = m; focused = null; focusTarget.set(0, 0, 0);
       if (m === 'surface') {
-        surface = createSurface({ tier: (snapshot && snapshot.tier) || o.tier || 'high' });
+        surface = createSurface({ tier: (snapshot && snapshot.tier) || o.tier || 'high', geometryCache });
         surface.enter(snapshot);
         surface.resize(api.cssW || 640, api.cssH || 360);
       }
@@ -244,6 +245,7 @@ export function create(canvas, opts) {
       snapshot = snap;
       if (!snap || !snap.planet) return;
       const P = snap.planet;
+      geometryCache.invalidate(P, snap.system || P, snap.tier || 'high');
       if (!surfaceTex || P.year !== lastYear || snap.tier !== lastTier) { lastTier = snap.tier; refreshTextures(P, snap.biomes, snap.tier === 'low' ? 512 : snap.tier === 'high' ? 2048 : 1024); }
       const lk = (P.settlements ? P.settlements.length : 0) + ':' + P.W + 'x' + P.H + ':' + (P.year | 0);
       if (lk !== lightsKey) { lightsKey = lk; buildLights(P); }
@@ -256,7 +258,7 @@ export function create(canvas, opts) {
       if (snap.sun) sun.position.set(snap.sun.x * 8, snap.sun.y * 8, snap.sun.z * 8);
 
       if (mode === 'surface') {
-        if (!surface) { surface = createSurface({ tier: snap.tier }); surface.enter(snap); }
+        if (!surface) { surface = createSurface({ tier: snap.tier, geometryCache }); surface.enter(snap); }
         surface.frame(snap, dt);
         surface.render(renderer);
       } else if (mode === 'globe') {
@@ -330,9 +332,14 @@ export function create(canvas, opts) {
     /** The live surface: counts, real agents and the pose the renderer used (page-test evidence). */
     surfaceInfo() { return surface ? surface.surfaceInfo() : null; },
     surfaceDebug() { return surface ? surface.debug() : null; },
-    surfaceExit() { if (surface) { surface.dispose(); surface = null; } if (mode === 'surface') mode = 'globe'; },
+    surfaceExit(retainGeometry = true) {
+      if (surface) { surface.dispose(retainGeometry); surface = null; }
+      if (!retainGeometry) geometryCache.clear();
+      if (mode === 'surface') mode = 'globe';
+    },
     dispose() {
       if (surface) { surface.dispose(); surface = null; }
+      geometryCache.clear();
       if (surfaceTex) surfaceTex.dispose();
       if (cloudTex) cloudTex.dispose();
       disposeGroup(sysGroup);
@@ -341,7 +348,7 @@ export function create(canvas, opts) {
     }
   };
   /* The module owns the context it created: loss must stop drawing and tell the loader, which restores the flat map. */
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; if (o.onLost) o.onLost(); });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; api.surfaceExit(false); if (o.onLost) o.onLost(); });
   canvas.addEventListener('webglcontextrestored', () => { if (o.onRestored) o.onRestored(); });
 
   api.cssW = canvas.clientWidth || 640; api.cssH = canvas.clientHeight || 360; api.dpr = o.dpr || 1;

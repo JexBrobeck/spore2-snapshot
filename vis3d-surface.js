@@ -14,6 +14,41 @@ import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 const S = window.Vis3DSurface;
 const SIZE = S.SIZE, CROP = S.CROP;
 const PART_CAP = { body: 1, belly: 1, head: 1, eye: 2, leg: 4, tail: 1, fin: 3, wing: 2, beak: 1, trunk: 1, arm: 2, foot: 4, tooth: 1 };
+const RETAINED_FORMS = 32;
+
+// One detached tile per renderer. The cache owns only buffer geometries and
+// the terrain's input stamp. It never owns meshes, materials or a live world.
+export function createSurfaceGeometryCache() {
+  let entry = null;
+  function clear() {
+    if (!entry) return;
+    entry.terrain.geometry.dispose();
+    for (const geometry of entry.forms.values()) geometry.dispose();
+    entry = null;
+  }
+  function invalidate(planet, world, tier) {
+    if (entry && (entry.planet.deref() !== planet || entry.world.deref() !== world || entry.tier !== tier)) clear();
+  }
+  return {
+    clear, invalidate,
+    take(planet, world, tile, tier) {
+      invalidate(planet, world, tier);
+      if (entry && entry.tile !== tile) clear();
+      const owned = entry;
+      entry = null;
+      return owned;
+    },
+    store({ planet, world, tile, tier, terrain, forms }) {
+      clear();
+      const retained = new Map();
+      for (const [key, geometry] of forms) {
+        if (retained.size < RETAINED_FORMS) retained.set(key, geometry);
+        else geometry.dispose();
+      }
+      entry = { planet: new WeakRef(planet), world: new WeakRef(world), tile, tier, terrain, forms: retained };
+    }
+  };
+}
 
 export function createSurface(opts) {
   const o = opts || {};
@@ -34,12 +69,13 @@ export function createSurface(opts) {
   const matAnimal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, flatShading: true });
 
   let tier = o.tier || 'high', prof = S.tierProfile(tier);
-  let snap = null, P = null, k = -1, win = null, biome = null;
+  let snap = null, P = null, world = null, k = -1, win = null, biome = null;
   let structural = '', ecology = '', terrainKey = '';
   let active = false, entering = 0, time = 0;
   let yaw = 0.62, pitch = 0.34, dist = 15.5, camDist = 15.5;
   const target = new THREE.Vector3();
-  let terrain = null, water = null, plantMeshes = [], fungusMeshes = [], plantCache = new Map();
+  let terrain = null, terrainStamp = null, water = null, plantMeshes = [], fungusMeshes = [];
+  const plantCache = new Map();
   let animals = null; // { meshes: {type: InstancedMesh}, geos }
   const states = new Map();
   const specs = new Map();
@@ -56,13 +92,27 @@ export function createSurface(opts) {
     scene.fog = new THREE.FogExp2(new THREE.Color(prof.fog[0] / 255, prof.fog[1] / 255, prof.fog[2] / 255), 0.0105);
   }
 
-  function makeTerrain() {
-    const g = new THREE.PlaneGeometry(SIZE, SIZE, prof.grid, prof.grid);
-    g.rotateX(-Math.PI / 2);
+  function currentTerrainStamp() {
+    return { heights: win.heights, centre: win.centre, palette: JSON.stringify(biome),
+      seed: (P.p && P.p.seed) | 0, frost: P.Tmean?.[k] < -2 };
+  }
+  function makeTerrain(cached) {
+    const stamp = currentTerrainStamp(), old = cached?.stamp;
+    const matches = old && stamp.centre === old.centre && stamp.palette === old.palette &&
+      stamp.seed === old.seed && stamp.frost === old.frost && stamp.heights.length === old.heights.length &&
+      stamp.heights.every((height, i) => height === old.heights[i]);
+    let g;
+    if (matches) g = cached.geometry;
+    else {
+      if (cached) cached.geometry.dispose();
+      g = new THREE.PlaneGeometry(SIZE, SIZE, prof.grid, prof.grid);
+      g.rotateX(-Math.PI / 2);
+    }
     terrain = new THREE.Mesh(g, matTerrain);
     terrain.frustumCulled = false;
     content.add(terrain);
-    updateTerrain(true);
+    if (!matches) updateTerrain(true);
+    else terrainStamp = stamp;
   }
   function updateTerrain(rebuild) {
     if (!terrain || !win) return;
@@ -88,8 +138,10 @@ export function createSurface(opts) {
       c.setRGB(base[0] / 255, base[1] / 255, base[2] / 255);
       col.setXYZ(i, c.r, c.g, c.b);
     }
+    p.needsUpdate = true;
     col.needsUpdate = true;
     g.computeBoundingSphere();
+    terrainStamp = currentTerrainStamp();
   }
   function makeWater() {
     const g = new THREE.PlaneGeometry(SIZE, SIZE);
@@ -101,11 +153,10 @@ export function createSurface(opts) {
     matWater.color.setRGB(biome.sea[0] / 255, biome.sea[1] / 255, biome.sea[2] / 255);
   }
 
-  function formKey(sp) { return sp.id + ':' + JSON.stringify(sp.L || {}) + ':' + (sp.leafType || '') + ':' + (sp.mode || '') + ':' + (sp.diet || ''); }
   function specFor(sp) { let d = specs.get(sp.id); if (!d) { d = S.modelSpec(sp); specs.set(sp.id, d); } return d; }
   function geoFor(sp) {
-    const key = formKey(sp), hit = plantCache.get(key); if (hit) return hit;
-    const d = specFor(sp);
+    const d = S.modelSpec(sp);
+    const key = JSON.stringify([d.kingdom, d.parts]), hit = plantCache.get(key); if (hit) return hit;
     const g = sp.fungus ? fungusGeometry(d, prof.leaf > 0.7 ? 1 : 0) : plantGeometry(d, prof.leaf > 0.7 ? 1 : 0);
     plantCache.set(key, g); return g;
   }
@@ -118,12 +169,14 @@ export function createSurface(opts) {
   function makeInstances() {
     dropPlants();
     if (!P) return;
+    const used = new Set();
     const plants = S.placeVegetation(P, k, tier), fungi = S.placeFungi(P, k, tier);
     const by = new Map();
     for (const q of plants) { const id = q.sp.id; let a = by.get(id); if (!a) by.set(id, a = []); a.push(q); }
     for (const [id, list] of by) {
       const sp = list[0].sp, geo = geoFor(sp);
       if (!geo) continue;
+      used.add(geo);
       const mesh = new THREE.InstancedMesh(geo, matPlant, list.length);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false;
       mesh.userData.kind = 'plant'; mesh.userData.list = list;
@@ -141,6 +194,7 @@ export function createSurface(opts) {
     for (const [id, list] of fy) {
       const sp = list[0].sp, geo = geoFor(sp);
       if (!geo) continue;
+      used.add(geo);
       const mesh = new THREE.InstancedMesh(geo, matFungus, list.length);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false;
       mesh.userData.kind = 'fungus'; mesh.userData.list = list;
@@ -151,6 +205,9 @@ export function createSurface(opts) {
       }
       mesh.instanceColor.needsUpdate = true;
       content.add(mesh); fungusMeshes.push({ mesh, list });
+    }
+    for (const [key, geometry] of plantCache) {
+      if (!used.has(geometry)) { geometry.dispose(); plantCache.delete(key); }
     }
     updatePlants(0);
   }
@@ -272,13 +329,15 @@ export function createSurface(opts) {
   }
 
   function setStructural(sn) {
-    P = sn.planet; k = sn.focus; tier = sn.tier || 'high'; prof = S.tierProfile(tier);
+    P = sn.planet; world = sn.system || P; k = sn.focus; tier = sn.tier || 'high'; prof = S.tierProfile(tier);
     biome = S.biomeProfile(P.biome[k], sn.biomes);
     win = S.terrainWindow(P, k, prof.grid);
     setSky(biome);
     clearContent(true);
     dropAnimals();
-    makeTerrain(); makeWater(); makeInstances(); makeAnimals();
+    const cached = o.geometryCache?.take(P, world, k, tier);
+    if (cached) for (const [key, geometry] of cached.forms) plantCache.set(key, geometry);
+    makeTerrain(cached?.terrain); makeWater(); makeInstances(); makeAnimals();
     structural = S.surfaceStructureKey(P, k, tier);
     ecology = S.surfaceEcologyKey(P, k);
     terrainKey = S.reliefKey(win);
@@ -294,11 +353,13 @@ export function createSurface(opts) {
     makeInstances();
   }
 
-  function clearContent(releaseGeo) {
-    for (const m of plantMeshes) { content.remove(m.mesh); m.mesh.dispose(); }
-    for (const m of fungusMeshes) { content.remove(m.mesh); m.mesh.dispose(); }
-    plantMeshes = []; fungusMeshes = [];
-    if (terrain) { content.remove(terrain); terrain.geometry.dispose(); terrain = null; }
+  function clearContent(releaseGeo, retainedTerrain) {
+    dropPlants();
+    if (terrain) {
+      content.remove(terrain);
+      if (terrain.geometry !== retainedTerrain) terrain.geometry.dispose();
+      terrain = null; terrainStamp = null;
+    }
     if (water) { content.remove(water); water.geometry.dispose(); water = null; }
     if (releaseGeo) { for (const g of plantCache.values()) if (g) g.dispose(); plantCache.clear(); specs.clear(); }
   }
@@ -338,7 +399,7 @@ export function createSurface(opts) {
       if (!sn || !sn.planet || !(sn.focus >= 0)) return;
       snap = sn; time += Math.min(0.1, dt || 0.016);
       const key = S.surfaceStructureKey(sn.planet, sn.focus, sn.tier || 'high');
-      if (key !== structural || !terrain) setStructural(sn);
+      if (key !== structural || !terrain || sn.planet !== P || (sn.system || sn.planet) !== world) setStructural(sn);
       else syncEcology(sn);
       updateSky();
       updatePlants(dt);
@@ -379,8 +440,15 @@ export function createSurface(opts) {
       };
     },
     clear() { clearContent(true); dropAnimals(); recorder.clear(); structural = ''; ecology = ''; },
-    dispose() {
-      clearContent(true); dropAnimals(); recorder.clear();
+    dispose(retainGeometry = false) {
+      let retainedTerrain;
+      if (retainGeometry && o.geometryCache && terrain) {
+        retainedTerrain = terrain.geometry;
+        o.geometryCache.store({ planet: P, world, tile: k, tier,
+          terrain: { geometry: retainedTerrain, stamp: terrainStamp }, forms: plantCache });
+        plantCache.clear();
+      }
+      clearContent(true, retainedTerrain); dropAnimals(); recorder.clear();
       matTerrain.dispose(); matPlant.dispose(); matFungus.dispose(); matWater.dispose(); matAnimal.dispose();
       scene.clear();
     }
