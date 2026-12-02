@@ -36,6 +36,145 @@ const PACE = (function () {
   return m ? Math.max(0.1, Math.min(400, parseFloat(m[1]))) : 1;
 })();
 
+/* ------------------------------------------------------------------------------------------------ procedural flora
+ * WP-02b, behind `?flora=1`. The crown vocabulary below is the default path and is not modified; with the flag on, each
+ * tile's already-recorded ecological assignment is *grown* into a pipe-model organism instead of assembled from cones.
+ * The module is a dynamic import so the default page still requests exactly the files it requested before, and a failed
+ * load leaves the page on the crown path with the error reported rather than rendering nothing.
+ *
+ * Kingdom stays a record: plants become flora, fungi keep their R3 silhouette until WP-03b owns them. */
+const FLORA_ON = /[?&]flora=1/.test(location.search);
+let FLORA_MODULE = null, floraLoadError = '';
+if (FLORA_ON) {
+  import('../procedural/flora.js?v=aod2s3')
+    .then(m => {
+      FLORA_MODULE = m;
+      /* Tiles built while the module was in flight used the crown path. Rebuild the resident set once, so the flag takes
+       * effect immediately instead of waiting for the next rebase to happen to replace them. */
+      if (tiles.size) {
+        for (const [key, rec] of tiles) { disposeTile(rec); tiles.delete(key); }
+        updateResidency(true);
+      }
+    })
+    .catch(err => { floraLoadError = String((err && err.message) || err); });
+}
+const FLORA_TILE_CAP = 220;      // presentation ceiling per tile, the flora counterpart of VEG_CAP_PER_TILE
+const FLORA_GEO_CAP = 240;       // uploaded variant geometries kept alive across tiles
+const FLORA_GEO = new Map();     // variant key -> BufferGeometry shared by every resident tile
+
+/* The record the flora assignment is derived from. It mirrors `kindOf` deliberately: the same recorded facts must not
+ * yield a different growth form on the two paths. */
+function floraRecord(sp) {
+  const g = (sp && sp.g) || {};
+  const form = String((sp && sp.kind) || '').toLowerCase();
+  const h = typeof g.h === 'number' ? g.h : 1;
+  const kind = (form === 'moss' || form === 'lichen') ? 'groundcover'
+    : (form === 'grass' || form === 'herb' || h < 0.35) ? 'grass'
+      : (sp && sp.leafType === 'needle') ? 'conifer'
+        : h < 0.55 ? 'shrub' : undefined;
+  return { kind: kind, moisture: g.moisture, light: g.light, meanTempC: g.meanTempC, slope: g.slope };
+}
+
+/* One uploaded geometry per species, detail level and variant. Variants are keyed by a small tile bucket rather than by
+ * the tile itself, so the planet does not show the same two trees in every tile while the cache stays bounded. */
+function floraVariantGeometry(name, lod, variant, it) {
+  const mod = FLORA_MODULE;
+  const key = name + '|' + lod + '|' + variant + '|' + (((it.i * 31 + it.j * 17 + it.si * 7 + it.sj) % 6) + 6) % 6;
+  const hit = FLORA_GEO.get(key);
+  if (hit) return hit;
+  /* At the cap, reuse a variant this species already has rather than disposing one a resident tile is still drawing with.
+   * Evicting live shared geometry would corrupt the tiles that reference it, which is a worse defect than repetition. */
+  if (FLORA_GEO.size >= FLORA_GEO_CAP) {
+    const alt = [name + '|' + lod + '|' + variant + '|', name + '|' + lod + '|0|']
+      .flatMap(pre => [...FLORA_GEO.keys()].filter(k => k.startsWith(pre)));
+    return alt.length ? FLORA_GEO.get(alt[0]) : null;
+  }
+  const seed = mod.modelSeed(name, key);
+  const family = mod.SPECIES[name] ? mod.SPECIES[name].family : 'tree';
+  /* Shrubs are morphology descriptors with a woody skeleton, so they come from `treeSpec`; ferns, grass and ground cover
+   * are herbaceous and come from `plantSpec`. A species name never picks the builder by guesswork. */
+  const spec = (family === 'tree' || family === 'shrub')
+    ? mod.treeSpec(seed, { species: name, lod: lod })
+    : mod.plantSpec(seed, { kind: name, lod: lod });
+  let raw;
+  if (spec.kind === 'tree') raw = mod.treeGeometry(spec);
+  else if (typeof mod.plantGeometry === 'function') raw = mod.plantGeometry(spec);
+  else return null;                       /* no herbaceous builder exported: draw nothing rather than mis-build a tree */
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(raw.positions, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(raw.normals, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(raw.colors, 3));
+  geo.setIndex(new THREE.BufferAttribute(raw.indices, 1));
+  geo.computeBoundingSphere();
+  geo.userData.triangles = raw.triangles;
+  trackDisposal(geo, 'sharedGeometry');
+  FLORA_GEO.set(key, geo);
+  return geo;
+}
+
+/* Returns null when the flag is off or the module has not arrived: the caller then falls through to the crown path.
+ * Everything grown here is presentation. The recorded assignment decides *which* species and *where*; the skeleton, the
+ * leaf thinning and the detail level are generated. */
+function addFloraInstances(group, kept, ex, width, depth, it, segX, segY, raw, holes, dummy) {
+  if (!(FLORA_ON && FLORA_MODULE)) return null;
+  const mod = FLORA_MODULE;
+  const lod = it.band === 'near' ? 1 : 2;                 // LOD 0 is the inspection budget, not a streaming one
+  const buckets = new Map();
+  let suppressed = 0;
+  for (const p of kept) {
+    if (p.kind === KIND_OF.fungus) continue;              // fungi are WP-03's kingdom, not this one's
+    const chosen = mod.speciesFor(floraRecord(p.record));
+    let b = buckets.get(chosen.name);
+    if (!b) { b = { name: chosen.name, basis: chosen.basis, entries: [] }; buckets.set(chosen.name, b); }
+    b.entries.push(p);
+  }
+  /* Sort for determinism: the same cell and cover must always produce the same buckets in the same order. */
+  const order = [...buckets.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  let budget = FLORA_TILE_CAP, instances = 0, triangles = 0, meshes = 0, fungusInstances = 0;
+  const species = [];
+  for (const p of kept) if (p.kind === KIND_OF.fungus) fungusInstances++;
+  for (const b of order) {
+    if (budget <= 0) { suppressed += b.entries.length; continue; }
+    const take = b.entries.slice(0, budget);
+    suppressed += b.entries.length - take.length;
+    budget -= take.length;
+    species.push(b.name);
+    for (let v = 0; v < 2; v++) {
+      const slice = take.filter((_, k) => k % 2 === v);
+      if (!slice.length) continue;
+      const geo = floraVariantGeometry(b.name, lod, v, it);
+      if (!geo) { suppressed += slice.length; continue; }
+      const inst = new THREE.InstancedMesh(geo, KIND_MATERIAL, slice.length);
+      inst.userData.kind = 'flora:' + b.name;
+      inst.userData.owned = false;                        // shared variant geometry and material outlive the tile
+      trackDisposal(inst, 'instanced');
+      instancedBuilt++;
+      let w = 0;
+      for (const p of slice) {
+        const x = ex.x0 + p.u * width, z = ex.z0 + p.v * depth;
+        const surf = EC ? EC.surfaceAt({ segX: segX, segY: segY, heights: raw, holes: holes }, p.u, p.v) : null;
+        const y = surf === null ? gAt(x, z) : surf;
+        dummy.position.set(x, y, z);
+        dummy.rotation.set(0, h2(it.i, it.j + it.sj, w * 7 + v + 11) * Math.PI * 2, 0);
+        const sc = (p.scale || 1) * (it.band === 'near' ? 1 : 1.9);
+        dummy.scale.set(sc, sc, sc);
+        dummy.updateMatrix();
+        inst.setMatrixAt(w, dummy.matrix);
+        w++;
+      }
+      inst.instanceMatrix.needsUpdate = true;
+      inst.computeBoundingSphere();
+      instances += w;
+      triangles += (geo.userData.triangles || 0) * w;
+      meshes++;
+      group.add(inst);
+    }
+  }
+  /* Fungi still draw through their own silhouette, so what the tile presents is flora plus that count, not flora alone. */
+  return { instances: instances, presented: instances + fungusInstances, fungus: fungusInstances, triangles: triangles,
+    meshes: meshes, lod: lod, species: species, suppressed: suppressed, generated: true };
+}
+
 /* ------------------------------------------------------------------------------------------------ deterministic noise */
 function h2(a, b, c) {
   let n = Math.imul(a | 0, 0x27d4eb2f) ^ Math.imul(b | 0, 0x165667b1) ^ Math.imul(c | 0, 0x9e3779b1);
@@ -594,17 +733,21 @@ function buildTile(it) {
     : { representatives: [] };
   const perKind = new Array(KINDS.length).fill(0);
   const kept = [];
+  const spById = new Map(eco.list.map(o => [o.e.sp.id, o.e.sp]));
   for (const rp of plan.representatives) {
     if (insideHole(rp.u, rp.v)) continue;
     const x = ex.x0 + rp.u * width, z = ex.z0 + rp.v * depth;
     if (gAt(x, z) < 0.4) continue;                       // terrestrial organisms never appear underwater
     const kind = typeof rp.model === 'number' ? rp.model : 1;
-    kept.push({ u: rp.u, v: rp.v, kind: kind, scale: rp.scale, lineage: rp.lineage });
+    kept.push({ u: rp.u, v: rp.v, kind: kind, scale: rp.scale, lineage: rp.lineage, record: spById.get(rp.lineage) });
     perKind[kind]++;
   }
   let vegShifted = 0, vegShiftMax = 0;
   const dummy = new THREE.Object3D();
-  for (let kind = 0; kind < KINDS.length; kind++) {
+  const floraStats = addFloraInstances(group, kept, ex, width, depth, it, segX, segY, raw, holes, dummy);
+  /* `if`/`for` without a block is deliberate: the crown path is the unchanged text below, and the flora path replaces it
+   * wholesale rather than editing it. Fungal records still take the crown path on both. */
+  if (!floraStats) for (let kind = 0; kind < KINDS.length; kind++) {
     const n = perKind[kind];
     if (!n) continue;
     const inst = new THREE.InstancedMesh(KIND_GEOMETRY[KINDS[kind]], KIND_MATERIAL, n);
@@ -642,14 +785,15 @@ function buildTile(it) {
   scene.add(group);
   group.position.set(ap.x, 0, ap.z);
   const rec = { key: tileKey(it), group: group, tris: idx.length / 3, veg: veg, width: width, depth: depth, anchor: anchor, perKind: perKind,
-    eco: { recorded: eco.total, estimated: estimatedStems, presented: veg, woody: eco.woody, low: eco.low,
+    eco: { recorded: eco.total, estimated: estimatedStems, presented: floraStats ? floraStats.presented : veg,
+      woody: eco.woody, low: eco.low,
       fungal: eco.fungal, allocated: plan.allocated, habitatRejected: plan.habitatRejected,
       budgetSuppressed: plan.budgetSuppressed },
     instances: kept.map(p => ({ lineage: p.lineage, kind: p.kind, u: p.u, v: p.v, scale: p.scale,
       id: p.lineage + '@' + it.i + ':' + it.j + ':' + it.si + ':' + it.sj + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6) })),
     edge: edge, holes: holes, sig: holeSignature(it),
     edgesig: (EC && lastResolve && lastResolve.drawn) ? EC.boundarySignature(it, lastResolve.drawn, { W: W, H: H, R: R, latScale: LAT_SCALE }) : '',
-    raw: raw, rawField: rawField, vegShifted: vegShifted, vegShiftMax: +vegShiftMax.toFixed(4),
+    raw: raw, rawField: rawField, vegShifted: vegShifted, vegShiftMax: +vegShiftMax.toFixed(4), flora: floraStats,
     quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
   buildCount++;
   buildDurations.push(rec.builtMs);
@@ -998,7 +1142,9 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
     metrics: [...tiles.values()].reduce((a, r) => a + r.instances.reduce((b, q) => (b + q.id.length * 31 + q.scale * 1e6) % 1e9, 0), 0) }),
   site: () => ({ name: SITE.name, cell: SITE.cell, lat: SITE.lat, lon: SITE.lon, eco: SITE.eco,
     alt: SITE.alt, years: ecologyYears, ran: ecologyRan, errors: [] }),
-  vegetation: () => [...tiles.values()].map(r => ({ veg: r.veg, segment: r.segment, eco: r.eco })),
+  vegetation: () => [...tiles.values()].map(r => ({ veg: r.veg, segment: r.segment, eco: r.eco, flora: r.flora })),
+  flora: () => ({ enabled: FLORA_ON, loaded: !!FLORA_MODULE, error: floraLoadError,
+    geometries: FLORA_GEO.size, cap: FLORA_GEO_CAP }),
   /* Rendered extent vs an independently computed geographic reference: cell width from longitude delta at the tile's
    * own latitude, not from the planner's numbers. */
   /* Actual transformed mesh vertices: convert a vertex back to geography, then forward through an independent
