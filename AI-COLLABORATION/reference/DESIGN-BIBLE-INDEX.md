@@ -1,4 +1,4 @@
-# Design Bible — consolidated index of twenty-two preserved proposals
+# Design Bible — consolidated index of twenty-three preserved proposals
 
 Twenty-one design specifications authored by the independent auditor or supplied by the Director are indexed here. They
 are preserved as documentation only. **Nothing in them is implemented**, no milestone in them is an implementation
@@ -8,7 +8,7 @@ accurate when each batch was published, and are preserved rather than renumbered
 **MASTER-001** is the proposed integrated design strategy; it coordinates the other proposals and **does not supersede any
 active technical acceptance gate**.
 
-Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All twenty-two match the
+Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All twenty-three match the
 supplied documents' digests; the three Cosmos files also match the Git blobs already published at `61273da`.
 
 | # | Document | Path | Bytes | SHA-256 | Git blob | Status |
@@ -35,6 +35,7 @@ supplied documents' digests; the three Cosmos files also match the Git blobs alr
 | 20 | UX-001 | `AI-COLLABORATION/reference/UX-001.md` | 31,871 | `902aa4ebad087fec6901cf4c7b3eacfef7a0c07ca48c6ef597e8c9dbaedc04cd` | `1cfe73f76dc4c35c08fe3d0a154324cbe7d1c24a` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Interface design proposal only; no interface implementation, persistence, clock or save change authorized. |
 | 21 | GENESIS-001 | `AI-COLLABORATION/reference/GENESIS-001.md` | 33,242 | `7f679596b751dcb0a88088a066a98331402919d467cc8f7a1fdf0b7367bfc504` | `c3df26792792201a0b0e1a321ea4937920679851` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Origin-of-life design proposal only; no microbial ecology, abiogenesis, biological-rule or save change authorized. |
 | 22 | ECOLOGY-001 | `AI-COLLABORATION/reference/ECOLOGY-001.md` | 29,133 | `2fa4a6672634582a3e89cca941493eeed1250a1e792c4a5f8935ee5c94edbd2b` | `580fb3ee4d63e85c77c2ad2e9a709f114f35b39d` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Ecological design and research proposal only; authorizes no ecological, simulation, renderer or gameplay implementation. |
+| 23 | CHRONICLE-001 | `AI-COLLABORATION/reference/CHRONICLE-001.md` | 30,993 | `77f5eaafb4598823374cb0c4ff9579c7610d2600385f3c543671ff6e34ff39fb` | `26ce118fa10ae93e8091f18f74a3052eef733232` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Historical design proposal only; authorizes no historical, simulation, save, renderer or gameplay implementation. |
 
 ## Verification notes
 
@@ -83,3 +84,5 @@ authoritative design or implementation authorization.
 - ECOLOGY-001 was measured after writing: 29,133 B / `2fa4a667…` / `580fb3ee…`, matching the supplied identities, with no reformatting or normalisation.
 - ECOLOGY-001 is a proposal alongside the other twenty-one and authorizes no ecological, simulation, renderer or gameplay implementation; none of its ECOLOGY checkpoints or E01–E24 scenarios is executed or ratified by publication.
 - The Revision 9 implementation `b27450c9613821fc864092cb756d354a7c83bf27` is recorded as the independent diagnostic target for verification. Recording the target accepts no landscape result.
+- CHRONICLE-001 was measured after writing: 30,993 B / `77f5eaaf…` / `26ce118f…`, matching the supplied identities, with no reformatting or normalisation.
+- CHRONICLE-001 is a proposal alongside the other twenty-two and authorizes no historical, simulation, save, renderer or gameplay implementation; none of its CH-01–CH-24 scenarios is executed or ratified by publication, and the independent diagnostic target `b27450c9613821fc864092cb756d354a7c83bf27` is unchanged.
