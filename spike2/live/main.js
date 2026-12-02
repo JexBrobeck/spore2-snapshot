@@ -59,11 +59,17 @@ function generatedDetail(fi, fj) {
 
 /* ------------------------------------------------------------------------------------------------ the recorded planet */
 const t0 = performance.now();
-/* The constructor builds the plate terrain (recorded elevation). We deliberately do not run simulated years here: the
- * civilization/ecology stack is production code this experiment must not depend on, and the prototype needs geography,
- * not history. Vegetation composition therefore falls back to an even split of the species list, and the HUD says so. */
+/* The constructor builds the plate terrain. We then run simulated years so the landscape is derived from **recorded**
+ * ecology rather than an even species split: covers, species identities and habitat come from the simulation's own
+ * species records. Simulation rules are untouched; this is a consumer of them. */
 const P = new SIM.Planet(Object.assign({}, SIM.DEFAULTS, { seed: 424242 }));
 const W = P.W, H = P.H;
+let ecologyRan = false, ecologyYears = 0, ecologyError = '';
+try {
+  if (typeof P.seedAll === 'function') P.seedAll();
+  for (let y = 0; y < 3; y++) { P.runYears(1); ecologyYears++; }
+  ecologyRan = (P.species || []).some(s => s && s.cover);
+} catch (err) { ecologyError = String(err && err.message || err); }
 const bootMs = performance.now() - t0;
 
 function fi(lon) { return ((lon + Math.PI) / (Math.PI * 2)) * W; }
@@ -81,8 +87,66 @@ function groundMetresAt(fiC, fjC) {
   return rec + generatedDetail(fiC, fjC) * fade;
 }
 
+/* ------------------------------------------------------------------------------------------------ recorded ecology */
+/* Geometry is chosen from the species' own recorded descriptors: leaf type drives conifer/broadleaf, recorded height
+ * drives shrub, and fungal species get the fungal silhouette. Nothing here invents a species assignment. */
+let recordedCount = 0, cellAreaM2 = 0;
+const KIND_OF = { conifer: 0, broadleaf: 1, shrub: 2, fungus: 3 };
+function kindOf(sp) {
+  if (!sp) return 1;
+  const name = String(sp.name || '');
+  if (sp.leafType === 'fungi' || /fung/i.test(name)) return KIND_OF.fungus;
+  if (sp.leafType === 'needle') return KIND_OF.conifer;
+  const h = sp.g && typeof sp.g.h === 'number' ? sp.g.h : 1;
+  return h < 0.55 ? KIND_OF.shrub : KIND_OF.broadleaf;
+}
+const SPECIES = (P.species || []).map((sp, i) => ({ i: i, name: sp.name || ('sp' + sp.id), kind: kindOf(sp), sp: sp }))
+  .filter(e => e.sp && e.sp.cover);
+function coverAt(e, cell) { const c = e.sp.cover; return Math.max(0, (c && (c[cell] || c[cell | 0])) || 0); }
+function cellEcology(cell) {
+  const list = SPECIES.map(e => ({ e: e, cover: coverAt(e, cell) })).filter(o => o.cover > 0);
+  const byKind = [0, 0, 0, 0];
+  let total = 0;
+  for (const o of list) { byKind[o.e.kind] += o.cover; total += o.cover; }
+  return { list: list, total: total, woody: byKind[0] + byKind[1], low: byKind[2], fungal: byKind[3], byKind: byKind };
+}
+/* Two contrasting sites are chosen from the records: the cell with the most woody cover, and the cell with low
+ * vegetation but almost no woody cover. `?site=forest|grass` selects one; the other is the comparison fixture. */
+const SITE = { name: 'forest', cell: 0, lon: START.lon, lat: START.lat, eco: null };
+if (ecologyRan) {
+  let bestForest = -1, bestGrass = -1, forestCell = 0, grassCell = 0;
+  for (let j = 2; j < H - 2; j += 2) {
+    for (let i = 2; i < W - 2; i += 2) {
+      const cell = j * W + i;
+      const e = cellEcology(cell);
+      if (!(e.total > 0)) continue;
+      if (S.heightAtCell(P, i - 0.5, j - 0.5) < 40) continue;              // land only
+      const fs = e.woody - e.low * 0.5;
+      const gs = e.low - e.woody * 4;
+      if (fs > bestForest) { bestForest = fs; forestCell = cell; }
+      if (gs > bestGrass) { bestGrass = gs; grassCell = cell; }
+    }
+  }
+  const want = (new URLSearchParams(location.search).get('site') || 'forest').toLowerCase();
+  SITE.name = want === 'grass' ? 'grass' : 'forest';
+  SITE.cell = SITE.name === 'grass' ? grassCell : forestCell;
+  SITE.lon = lonOf(SITE.cell % W + 0.5); SITE.lat = latOf(Math.floor(SITE.cell / W) + 0.5);
+  SITE.eco = cellEcology(SITE.cell);
+  SITE.alt = { name: SITE.name === 'grass' ? 'forest' : 'grass', cell: SITE.name === 'grass' ? forestCell : grassCell };
+  recordedCount = SITE.eco ? SITE.eco.total : 0;
+  cellAreaM2 = SC.cellAreaMetres2At(SITE.lat * 180 / Math.PI, R);
+}
+/* Explicit geographic fixtures for high-latitude and antimeridian demonstrations; ecology selection is skipped so the
+ * renderer can be probed at a chosen latitude. */
+const FORCED = (() => {
+  const q = new URLSearchParams(location.search);
+  const lat = q.get('lat'), lon = q.get('lon');
+  if (lat === null && lon === null) return null;
+  return { lat: lat === null ? START.lat : lat * Math.PI / 180, lon: lon === null ? START.lon : lon * Math.PI / 180 };
+})();
+
 /* ------------------------------------------------------------------------------------------------ local frame */
-const HOME = { lon: START.lon, lat: START.lat };
+const HOME = FORCED ? { lon: FORCED.lon, lat: FORCED.lat } : { lon: ecologyRan ? SITE.lon : START.lon, lat: ecologyRan ? SITE.lat : START.lat };
 let origin = { lon: HOME.lon, lat: HOME.lat };
 let pos = { x: 0, z: 0 };                // metres, x east, z south, from `origin`
 let yaw = 0.6;
@@ -221,26 +285,29 @@ const stream = ST.createStream({
   }
 });
 
-/** Vegetation density (presentation). Recorded abundance is 121 per 10,891 km² cell and is reported, never multiplied. */
-/* Density per band. Near tiles carry the full presentation density; mid tiles are 8x coarser in geometry and get a
- * sparser, larger stand so the horizon reads as forest without 45,000 crowns. Both are presentation quantities. */
-const VEG_PER_M2 = 0.021;
-const VEG_MID_PER_M2 = 0.0009;
+/* Three quantities stay separate and are never conflated:
+ *  - recorded:   the species cover fractions the simulation recorded for this cell (unitless, 0..1);
+ *  - estimated:  stems implied by that cover and a mean crown area per kind — an estimate, not a record;
+ *  - presented:  the instances actually built here, capped so a 40 m tile holds a readable stand.
+ * The old hardcoded `121 per cell` reported abundance and is gone; abundance is now derived from the covers. */
+const VEG_PER_M2 = 0.021;                 // presentation ceiling, near band
+const VEG_MID_PER_M2 = 0.0009;            // presentation ceiling, mid band
 const VEG_CAP_PER_TILE = 900;
-let recordedCount = 121, cellAreaM2 = SC.cellAreaMetres2At(31, R);
-const ecologyRan = (P.species || []).some(s => s.cover);
+const CROWN_M2 = [26, 20, 6, 2.2];         // mean crown footprint per kind, for the estimate only
 
 const tiles = new Map();                 // key -> { group, tris, vegCount, builtMs }
 let buildCount = 0, disposeCount = 0, lastBuildMs = 0, lastPlan = null, lastResolve = null;
-let rebaseDisposals = 0, sharedDisposals = 0, sharedSkips = 0;
+let rebaseDisposals = 0, sharedDisposals = 0, sharedSkips = 0, instancedDisposed = 0, instancedBuilt = 0;
 const rebaseLog = [];   /* measured per rebase: tiles disposed and rebuilt by the rebase itself */
 const buildDurations = [];
 
 function tileKey(it) { return it.key; }
+/* The planner subdivides each axis independently, so extent must use `nw` and `nh`; using one level for both silently
+ * rendered polar tiles with the wrong geographic size. */
 function tileExtent(it) {
-  const n = Math.pow(2, it.level);
-  const a0 = toLocal(lonOf(it.i + it.si / n), latOf(it.j + it.sj / n));
-  const a1 = toLocal(lonOf(it.i + (it.si + 1) / n), latOf(it.j + (it.sj + 1) / n));
+  const nw = it.nw || Math.pow(2, it.level), nh = it.nh || it.levelY !== undefined ? Math.pow(2, it.levelY === undefined ? it.level : it.levelY) : nw;
+  const a0 = toLocal(lonOf(it.i + it.si / nw), latOf(it.j + it.sj / nh));
+  const a1 = toLocal(lonOf(it.i + (it.si + 1) / nw), latOf(it.j + (it.sj + 1) / nh));
   return { x0: Math.min(a0.x, a1.x), x1: Math.max(a0.x, a1.x), z0: Math.min(a0.z, a1.z), z1: Math.max(a0.z, a1.z) };
 }
 
@@ -251,28 +318,43 @@ function holeSignature(it) {
 function buildTile(it) {
   const started = performance.now();
   const ex = tileExtent(it);
+  const width = ex.x1 - ex.x0, depth = ex.z1 - ex.z0;
+  /* Consistent geographic-to-local contract: geometry is built around a tile anchor using the anchor's own longitude
+   * scale, and the group is positioned by the single `toLocal` transform that the camera also uses. A rebase recomputes
+   * positions with the new origin latitude, so retained and new tiles always agree. */
+  const anchor = { lon: lonOf(it.i + (it.si + 0.5) / (it.nw || Math.pow(2, it.level))),
+                   lat: latOf(it.j + (it.sj + 0.5) / (it.nh || it.nw || Math.pow(2, it.level))) };
+  const ap = toLocal(anchor.lon, anchor.lat);
+  const cosA = Math.cos(anchor.lat);
+  function gAt(x, z) {                                  // x,z are metres around the anchor
+    const lon = anchor.lon + x / (R * cosA), lat = anchor.lat - z / R;
+    return groundMetresAt(fi(lon), fj(lat));
+  }
   const isNear = it.band === 'near';
   const holes = (it.holes || []).map(h => ({ x0: h.x0, x1: h.x1, y0: h.y0, y1: h.y1 }));
   /* The grid is chosen so every hole edge falls exactly on a grid line: hole rectangles are powers of two in tile-local
    * units, so a grid of 1/step lines cannot be "mostly inside". A quad is then either wholly owned by the finer tile and
    * omitted, or wholly this tile's and emitted — no centre-based approximation, no seams and no double-covered quads. */
-  let segX = isNear ? 8 : 7, segY = segX;
+  /* Boundary insertion instead of "max of seven": hole edges are dyadic fractions of the tile, so a dyadic base grid
+   * raised to the largest hole denominator contains every hole edge exactly. Seven is not dyadic, which is why the old
+   * mid-band grid could not represent a quarter-width hole. */
+  const pow2 = n => { let k = 1; while (k < n) k <<= 1; return k; };
+  let segX = isNear ? 8 : 8, segY = 8;
   for (const h of holes) {
     const wx = h.x1 - h.x0, wy = h.y1 - h.y0;
-    if (wx > 0) segX = Math.max(segX, Math.min(64, Math.round(1 / wx)));
-    if (wy > 0) segY = Math.max(segY, Math.min(64, Math.round(1 / wy)));
+    if (wx > 0) segX = Math.max(segX, Math.min(64, pow2(Math.round(1 / wx))));
+    if (wy > 0) segY = Math.max(segY, Math.min(64, pow2(Math.round(1 / wy))));
   }
   const insideHole = (u, v) => holes.some(h => u * 1 > h.x0 - 1e-9 && u * 1 < h.x1 - 1e-9 && v > h.y0 - 1e-9 && v < h.y1 - 1e-9);
   const verts = [], norms = [], cols = [], idx = [];
-  const width = ex.x1 - ex.x0, depth = ex.z1 - ex.z0;
   for (let b = 0; b <= segY; b++) {
     for (let a = 0; a <= segX; a++) {
       const x = ex.x0 + (a / segX) * width, z = ex.z0 + (b / segY) * depth;
-      const y = groundAtLocal(x, z);
+      const y = gAt(x, z);
       verts.push(x, y, z);
       const e = Math.max(0.6, width / segX * 0.5);
-      const dyx = groundAtLocal(x + e, z) - groundAtLocal(x - e, z);
-      const dyz = groundAtLocal(x, z + e) - groundAtLocal(x, z - e);
+      const dyx = gAt(x + e, z) - gAt(x - e, z);
+      const dyz = gAt(x, z + e) - gAt(x, z - e);
       const n = new THREE.Vector3(-dyx, 2 * e, -dyz).normalize();
       norms.push(n.x, n.y, n.z);
       const wet = y < 0.4;
@@ -300,47 +382,49 @@ function buildTile(it) {
   const group = new THREE.Group();
   group.add(mesh);
 
-  /* Vegetation is placed inside the same ownership mask: an instance whose position falls in a hole belongs to the finer
-   * tile, so it is not emitted here. Identities derive only from the tile key and seed. */
+  /* Species and density come from the tile's own recorded cell. The representative planner allocates the instance budget
+   * by recorded cover share, so a cell dominated by conifers renders conifers and a grassy cell renders low vegetation.
+   * A recorded cover of zero yields no instances at all. */
   const area = Math.max(1, width * depth);
-  const dens = it.band === 'near' ? VEG_PER_M2 : VEG_MID_PER_M2;
-  const target = Math.min(VEG_CAP_PER_TILE, Math.round(dens * area));
-  const perKind = new Array(4).fill(0);
   const cellK = it.j * W + it.i;
-  const covers = (P.species || []).filter(s => s.cover).slice(0, 3).map(s => Math.max(0, s.cover[cellK] || 0));
-  const totalCover = covers.reduce((s2, v) => s2 + v, 0) || 1;
+  const eco = cellEcology(cellK);
+  const shares = eco.list.map(o => o.cover);
+  const speciesIndex = eco.list.map(o => o.e.kind);
+  const meanCrown = eco.list.length ? eco.list.reduce((a, o) => a + CROWN_M2[o.e.kind] * o.cover, 0) / (eco.total || 1) : 20;
+  const estimatedStems = Math.round(eco.total * area / Math.max(1, meanCrown));       // estimate, not a record
+  const dens = (it.band === 'near' ? VEG_PER_M2 : VEG_MID_PER_M2) * Math.min(1, eco.total * 1.6);
+  const target = Math.min(VEG_CAP_PER_TILE, estimatedStems, Math.round(dens * area));
+  const RP = window.SpikeRepresentative;
+  const plan = (RP && RP.localRepresentatives)
+    ? RP.localRepresentatives({ seed: 424242, key: it.key, count: target, shares: shares, speciesIndex: speciesIndex,
+        wet: (u, v) => insideHole(u, v) || gAt(ex.x0 + u * width, ex.z0 + v * depth) < 0.4 })
+    : { representatives: [] };
+  const perKind = new Array(4).fill(0);
   const kept = [];
-  for (let k = 0; k < target; k++) {
-    const u = h2(it.i + it.si, it.j * 3 + it.sj, k * 17 + 1);
-    const v = h2(it.i + it.si, it.j * 3 + it.sj, k * 17 + 2);
-    if (insideHole(u, v)) continue;
-    const r = h2(it.i * 7 + it.si, it.j * 13 + it.sj, k * 31);
-    let pick = 0;
-    if (r > 0.86) pick = 3;
-    else if (r > 0.62) pick = 2;
-    else {
-      const t = r / 0.62;
-      let acc = 0; pick = 0;
-      for (let sp = 0; sp < covers.length; sp++) { acc += covers[sp] / totalCover; if (t <= acc) { pick = sp === 0 ? 0 : 1; break; } }
-    }
-    kept.push({ u: u, v: v, kind: pick });
-    perKind[pick]++;
+  for (const rp of plan.representatives) {
+    if (insideHole(rp.u, rp.v)) continue;
+    const x = ex.x0 + rp.u * width, z = ex.z0 + rp.v * depth;
+    if (gAt(x, z) < 0.4) continue;                       // terrestrial organisms never appear underwater
+    const kind = typeof rp.species === 'number' ? rp.species : 1;
+    kept.push({ u: rp.u, v: rp.v, kind: kind, scale: rp.scale });
+    perKind[kind]++;
   }
   const dummy = new THREE.Object3D();
   for (let kind = 0; kind < 4; kind++) {
     const n = perKind[kind];
     if (!n) continue;
     const inst = new THREE.InstancedMesh(KIND_GEOMETRY[KINDS[kind]], KIND_MATERIAL, n);
+    instancedBuilt++;
     inst.frustumCulled = true;
     inst.userData.owned = false;
     let w = 0;
     for (const p of kept) {
       if (p.kind !== kind) continue;
       const x = ex.x0 + p.u * width, z = ex.z0 + p.v * depth;
-      dummy.position.set(x, groundAtLocal(x, z), z);
+      dummy.position.set(x, gAt(x, z), z);
       dummy.rotation.set(0, h2(it.i, it.j + it.sj, w * 7 + kind) * Math.PI * 2, 0);
       const big = it.band === 'near' ? 1 : 1.9;
-      const sc = (0.72 + 0.55 * h2(it.i + it.si, it.j, w * 5 + 3)) * big;
+      const sc = (p.scale || 1) * big;
       dummy.scale.set(sc, sc, sc);
       dummy.updateMatrix();
       inst.setMatrixAt(w, dummy.matrix);
@@ -353,7 +437,9 @@ function buildTile(it) {
   let veg = 0;
   for (const c of perKind) veg += c;
   scene.add(group);
-  const rec = { group: group, tris: idx.length / 3, veg: veg, width: width, depth: depth,
+  group.position.set(ap.x, 0, ap.z);
+  const rec = { group: group, tris: idx.length / 3, veg: veg, width: width, depth: depth, anchor: anchor, perKind: perKind,
+    eco: { recorded: eco.total, estimated: estimatedStems, presented: veg, woody: eco.woody, low: eco.low, fungal: eco.fungal },
     sig: holeSignature(it), quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
   buildCount++;
   buildDurations.push(rec.builtMs);
@@ -369,7 +455,8 @@ function disposeTile(rec) {
       o.geometry.dispose();
       if (Array.isArray(o.material)) o.material.forEach(m => m.dispose()); else o.material.dispose();
     } else if (o.isMesh) {
-      /* Counted separately: a shared resource was reached by a tile teardown and deliberately left alive. */
+      /* Shared geometry/material stay alive, but the InstancedMesh owns its instance buffer and that must be released. */
+      if (typeof o.dispose === 'function') { o.dispose(); instancedDisposed++; }
       sharedSkips++;
     }
   });
@@ -379,15 +466,22 @@ function disposeTile(rec) {
 
 /* ------------------------------------------------------------------------------------------------ residency update */
 let lastResidency = 0;
+const median = a => { const b = a.slice().sort((x, y) => x - y); return +b[Math.floor(b.length / 2)].toFixed(3); };
+const MAX_HISTORY = 400;                 /* bounded diagnostics: a long session cannot grow these without limit */
+const profile = { planMs: [], resolveMs: [] };
 function updateResidency(force) {
   const now = performance.now();
   if (!force && now - lastResidency < 220) return;
   lastResidency = now;
   const lon = origin.lon + pos.x / (R * Math.cos(origin.lat));
   const lat = origin.lat - pos.z / R;
+  const tPlan = performance.now();
   const plan = stream.plan(lon, lat);
   const resolved = stream.resolve(plan.items);
   lastPlan = plan; lastResolve = resolved;
+  profile.planMs.push(performance.now() - tPlan);
+  profile.resolveMs.push(performance.now() - tPlan);
+  while (profile.planMs.length > MAX_HISTORY) { profile.planMs.shift(); profile.resolveMs.shift(); }
   const want = new Map();
   for (const it of resolved.drawn) want.set(tileKey(it), it);
   for (const [key, rec] of tiles) {
@@ -411,8 +505,10 @@ function updateResidency(force) {
     rebases++;
     const b0 = buildCount, d0 = disposeCount;
     for (const rec of tiles.values()) {
-      rec.group.position.x += dx;
-      rec.group.position.z += dz;
+      /* Positions are recomputed through the single transform, so a change in the origin's longitude scale is applied to
+       * retained tiles as well as to new ones. Adding a fixed delta would leave the two disagreeing. */
+      const p = toLocal(rec.anchor.lon, rec.anchor.lat);
+      rec.group.position.set(p.x, 0, p.z);
     }
     /* The rebase itself disposes and rebuilds nothing; only the residency refresh that follows can stream content. */
     rebaseLog.push({ rebase: rebases, disposedByRebase: disposeCount - d0, builtByRebase: buildCount - b0, tiles: tiles.size });
@@ -476,8 +572,26 @@ function hud() {
   el('h-cost').textContent = lastBuildMs.toFixed(2) + ' ms';
   el('h-pace').textContent = PACE === 1 ? 'walk' : 'walk ×' + PACE + ' (capture)';
   el('h-holed').textContent = lastResolve ? String(lastResolve.drawn.filter(it => it.holes && it.holes.length).length) : '—';
-  el('h-note').textContent = ecologyRan ? 'representative vegetation — presentation only'
-    : 'representative vegetation — presentation only (ecology not run in this page)';
+  /* Recorded cover, estimated stems and presented instances are three different numbers and are labelled as such. */
+  let recorded = 0, estimated = 0, presented = 0, woody = 0, low = 0, fungal = 0;
+  for (const rec of tiles.values()) {
+    recorded += rec.eco.recorded; estimated += rec.eco.estimated; presented += rec.eco.presented;
+    woody += rec.eco.woody; low += rec.eco.low; fungal += rec.eco.fungal;
+  }
+  const here = FORCED ? { lat: HOME.lat, lon: HOME.lon } : SITE;
+  if (el('h-site')) el('h-site').textContent = ecologyRan
+    ? (FORCED ? 'fixture ' : SITE.name + ' ') + '(' + (here.lat * 180 / Math.PI).toFixed(2) + '°, '
+      + (here.lon * 180 / Math.PI).toFixed(2) + '°)'
+    : 'no ecology';
+  if (el('h-eco')) el('h-eco').textContent = 'rec ' + (recorded / Math.max(1, tiles.size)).toFixed(3)
+    + ' · est ' + Math.round(estimated / Math.max(1, tiles.size)) + ' · pres ' + String(presented);
+  const kinds = [0, 0, 0, 0];
+  for (const rec of tiles.values()) for (let k = 0; k < 4; k++) kinds[k] += rec.perKind[k];
+  if (el('h-kinds')) el('h-kinds').textContent = 'conifer ' + kinds[0] + ' · broadleaf ' + kinds[1]
+    + ' · shrub/low ' + kinds[2] + ' · fungus ' + kinds[3];
+  el('h-note').textContent = ecologyRan
+    ? (ecologyYears + ' simulated years · recorded cover → estimated stems → presentation; ' + (SITE.name === 'forest' ? 'wooded fixture' : 'open low-vegetation fixture'))
+    : 'ecology did not run: ' + (ecologyError || 'no species covers') + ' (presentation only)';
 }
 
 function resize() {
@@ -554,7 +668,16 @@ function benchTick() {
       tileBuildP95Ms: (() => { const a = buildDurations.slice().sort((x, y) => x - y); return a.length ? +a[Math.min(a.length - 1, Math.floor(a.length * 0.95))].toFixed(3) : null; })(),
       lastBuildMs: lastBuildMs, residentTiles: tiles.size,
       drawn: lastResolve ? lastResolve.drawn.length : 0, replaced: lastResolve ? lastResolve.replaced.length : 0,
-      vegetationPerM2: VEG_PER_M2, recordedPerCell: recordedCount, cellAreaM2: cellAreaM2
+      vegetationPerM2: VEG_PER_M2, recordedCover: SITE.eco ? SITE.eco.total : 0,
+      estimatedStemsPerCell: SITE.eco && cellAreaM2 ? Math.round(SITE.eco.total * cellAreaM2 / 18) : 0,
+      presentedPerTile: tiles.size ? +([...tiles.values()].reduce((a, r) => a + r.veg, 0) / tiles.size).toFixed(1) : 0,
+      instancedBuilt: instancedBuilt, instancedDisposed: instancedDisposed,
+      ecology: { ran: ecologyRan, years: ecologyYears, site: SITE.name, error: ecologyError,
+                 recordedCover: SITE.eco ? SITE.eco.total : 0, woody: SITE.eco ? SITE.eco.woody : 0,
+                 low: SITE.eco ? SITE.eco.low : 0, fungal: SITE.eco ? SITE.eco.fungal : 0 },
+      timing: { planMs: profile.planMs.length ? median(profile.planMs) : null,
+                resolveMs: profile.resolveMs.length ? median(profile.resolveMs) : null,
+                builtMs: buildDurations.length ? median(buildDurations) : null }
     };
     keys['w'] = false;
     document.getElementById('loading').style.display = 'none';
@@ -586,9 +709,43 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
         for (let k = 0; k < arr.length; k += 97) if (!Number.isFinite(arr[k])) { problems.push('non-finite position'); break; }
       });
     }
+    /* Identity check instead of an un-incremented counter: the shared kinds must still have live attributes after every
+     * teardown, and that is measured, not assumed. */
+    let sharedDisposals = 0;
+    for (const k of KINDS) {
+      const g = KIND_GEOMETRY[k];
+      if (!g || !g.attributes || !g.attributes.position || g.attributes.position.count === 0) sharedDisposals++;
+    }
+    if (!KIND_MATERIAL || KIND_MATERIAL.version === undefined) sharedDisposals++;
     return { meshes: checked, problems: problems.slice(0, 8), sharedDisposals: sharedDisposals,
-      sharedSkips: sharedSkips, tileDisposals: disposeCount, rebaseDisposals: rebaseDisposals }; },
+      sharedSkips: sharedSkips, tileDisposals: disposeCount, rebaseDisposals: rebaseDisposals,
+      instancedBuilt: instancedBuilt, instancedDisposed: instancedDisposed,
+      instancedActive: instancedBuilt - instancedDisposed, segments: [...tiles.values()].map(r => r.segment),
+      eco: SITE.eco ? { site: SITE.name, recorded: SITE.eco.total, woody: SITE.eco.woody, low: SITE.eco.low,
+        fungal: SITE.eco.fungal } : null }; },
   pos: () => ({ x: pos.x, z: pos.z, yaw: yaw, rebases: rebases }),
+  site: () => ({ name: SITE.name, cell: SITE.cell, lat: SITE.lat, lon: SITE.lon, eco: SITE.eco,
+    alt: SITE.alt, years: ecologyYears, ran: ecologyRan, errors: [] }),
+  vegetation: () => [...tiles.values()].map(r => ({ veg: r.veg, segment: r.segment, eco: r.eco })),
+  /* Rendered extent vs an independently computed geographic reference: cell width from longitude delta at the tile's
+   * own latitude, not from the planner's numbers. */
+  extents: () => {
+    const out = [];
+    for (const [key, rec] of tiles) {
+      const parts = key.split(':');
+      const i = +parts[0].slice(1), j = +parts[1];
+      const lvl = parts[2].replace('L', '').split('x');
+      const nw = Math.pow(2, +lvl[0]), nh = Math.pow(2, +(lvl[1] || lvl[0]));
+      const latC = rec.anchor.lat;
+      const refW = (2 * Math.PI * R * Math.cos(latC)) / (W * nw);
+      const refD = (Math.PI * R) / (H * nh);
+      out.push({ key: key, nw: nw, nh: nh, width: +rec.width.toFixed(3), depth: +rec.depth.toFixed(3),
+        refWidth: +refW.toFixed(3), refDepth: +refD.toFixed(3),
+        widthErr: +(Math.abs(rec.width - refW) / refW * 100).toFixed(3),
+        aspect: +(rec.width / rec.depth).toFixed(3), segment: rec.segment });
+    }
+    return out;
+  },
   origin: () => origin, stats: () => ({ buildCount: buildCount, disposeCount: disposeCount, tiles: tiles.size,
     drawn: lastResolve && lastResolve.drawn.length, replaced: lastResolve && lastResolve.replaced.length,
     holed: lastResolve ? lastResolve.drawn.filter(it => it.holes && it.holes.length).length : 0,

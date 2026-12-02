@@ -526,3 +526,81 @@ Both are cloud-browser measurements at ~3 fps rAF. **No hardware smoothness clai
   not run simulation years. `representative.js` is not yet driving placement. This remains the largest gap.
 - **Track F (biomes):** forest only; grassland, coast, mountain, fungal and mixed scenes are not integrated.
 - Ground detail still uses a planar metric approximation rather than seam-aware spherical generation.
+
+---
+
+# Revision 3 — ecology first, then geometry
+
+The directive's primary objective was ecological integration; this revision leads with it.
+
+## Track A — the landscape is derived from recorded ecology
+
+The page now runs **3 simulated years** of the production simulation (seed 424242, rules untouched) and reads the
+recorded species covers. Species identity, mix and density all come from those records:
+
+- geometry is chosen from each species' own descriptors (`leafType` → conifer/broadleaf, recorded height → shrub,
+  fungal species → fungal silhouette) rather than a fixed split;
+- the instance budget is allocated by recorded cover share through `representative.localRepresentatives`, a tile-scoped
+  extension of `planCell` that keeps its largest-remainder allocation and presentation labelling but never enumerates a
+  whole cell;
+- a cell whose recorded cover is zero produces **no** instances; terrestrial instances below 0.4 m are excluded;
+- the hardcoded `121 per cell` and the even species split are gone. Recorded cover, estimated stems and presented
+  instances are reported as three separate numbers.
+
+Two contrasting fixtures, both chosen from the records and captured in the browser:
+
+| Fixture | Recorded cover | Woody / low | Presented | Composition |
+| --- | --- | --- | --- | --- |
+| wooded (36.25°S 41.25°E) | 1.098 | 0.959 / 0.138 | 3,404 | conifer 907, broadleaf 2,158, shrub 339 |
+| open low vegetation (16.25°S 3.75°W) | 1.313 | 0 / 1.313 | 4,637 | low vegetation 4,637, no trees |
+
+The same renderer produces both; only the ecology differs. Screenshots: `r3-forest.png`, `r3-grass.png`.
+
+## Track B — anisotropic rendering
+
+`tileExtent` and every other consumer now use both `nw` and `nh`. Rendered extents were compared against an independent
+geographic reference (cell width from the longitude span at the tile's own latitude):
+
+| Fixture | Max width error | Anisotropic keys observed | Aspect range |
+| --- | --- | --- | --- |
+| wooded | 0.016 % | `L8x9`, `L11` | 0.81–1.61 |
+| open | 0.006 % | `L8x9`, `L11` | 0.96–1.92 |
+| 70°N | 0.059 % | `L7x9`, `L10x11` | 0.68–1.37 |
+| antimeridian (179.99°) | 0 % | `L11`, `L9` | 1.00 |
+
+Screenshots: `r3-high-latitude.png`, `r3-antimeridian.png`. The 70°N fixture has zero recorded cover (oceanic cell), so
+it demonstrates geometry, not vegetation.
+
+## Track C — exact ownership
+
+Mesh grids are now dyadic (8, raised to the largest hole denominator as a power of two), so every hole edge is a grid
+line; a quad is wholly owned or omitted. Planner ownership compares **both** axes, and the "fully replaced" decision uses
+the exact union area of the hole rectangles instead of an 8×8 sample. No sampled ownership counter is used as evidence
+for mesh correctness: `selfTest()` reports mesh problems, and the extents probe checks dimensions independently.
+
+## Track D — resource lifecycle
+
+Instanced meshes now release their instance buffers (`InstancedMesh.dispose()`), while shared geometry and material stay
+alive. The un-incremented `sharedDisposals` counter was replaced by a measured identity check over all four shared kinds.
+Observed: 180 instanced meshes built, 0 shared disposals, 0 mesh problems. Diagnostic histories are bounded at 400 samples.
+Context-loss restore was **not** tested.
+
+## Track E — geographic rebasing
+
+Tile geometry is built around a per-tile anchor with the anchor's own longitude scale, and placed by the single transform
+the camera uses. A rebase recomputes every resident group's position with the new origin latitude instead of adding a
+fixed delta, so retained and new tiles agree. Measured previously: 0 tiles disposed or built by a rebase.
+
+## Track G — evidence
+
+`r3-ecology.json` holds the fixture measurements, extents, resource counts and the explicit not-claimed list. The
+revision-2 screenshot `r2-1-interior.png` **was** absent from the published tree at `61273da`; it is republished here and
+the absence is recorded rather than hidden.
+
+## Not delivered
+
+- Fungal habitat and coastline/mountain environments: fungal cover was zero in both selected fixtures, so no fungal
+  scene was demonstrated.
+- Low vegetation uses the shrub silhouette; there is no grass-blade geometry.
+- Context loss and restoration were not exercised.
+- No native performance measurement; all frame numbers are cloud-browser environment measurements.

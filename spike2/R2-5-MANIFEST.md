@@ -144,3 +144,18 @@ documentation only. Nothing in it is implemented, and its content is unchanged.
 
 **Open:** Track C (ecological integration — `representative.js` still does not drive placement) and Track F (other biomes).
 **Not claimed:** hardware performance; the native Intel UHD 630 rig was not used.
+
+---
+
+## Revision 3 — ecology, anisotropic rendering, exact ownership, lifecycle
+
+| File | State | What it does |
+| --- | --- | --- |
+| `spike2/live/main.js` | reworked | Runs 3 simulated years, reads recorded covers, per-tile ecology, anchored geometry with one transform, dyadic hole-aligned grids, instanced-buffer disposal, extents probe, separate recorded/estimated/presented reporting. |
+| `spike2/representative.js` | extended | `localRepresentatives` — tile-scoped extension of `planCell` with the same allocation and presentation labels. |
+| `spike2/stream.js` | corrected | Both axes compared for ownership; exact union area replaces 8×8 sampling. |
+| `AI-COLLABORATION/reference/MORPH-001.md`, `MASTER-001.md` | **new** | Byte-identical to supplied digests and Git blobs. |
+| `AI-COLLABORATION/reference/DESIGN-BIBLE-INDEX.md` | consolidated | All nine documents, digests, status. |
+| `AI-COLLABORATION/renders/m6-spike2/r2-5/live/r3-*.png`, `r3-ecology.json` | **new** | Two ecology fixtures plus high-latitude and antimeridian captures and measurements. |
+
+**Open:** fungal, coastline and mountain environments; grass-blade geometry; context-loss restore; native performance.

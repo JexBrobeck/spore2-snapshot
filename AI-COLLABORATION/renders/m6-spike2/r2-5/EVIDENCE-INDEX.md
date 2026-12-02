@@ -122,3 +122,14 @@ HUD's "ground under eye vs field" with the report's tolerance table.
 | Captures | `live/r2-1-interior.png`, `r2-2-after-rebase.png`, `r2-3-return.png` | same forest, after rebase, on return |
 | Ownership transcript | `t_m6_spike2_5_ownership.txt` | 33 checks, positive polar gate |
 | Stream transcript | `t_m6_spike2_5_stream.txt` | 39 checks |
+
+## Revision 3 — ecology and geographic correctness
+
+| Artefact | Path | Notes |
+| --- | --- | --- |
+| Ecology measurements | `live/r3-ecology.json` | two fixtures, extents vs reference, resource counts, not-claimed list |
+| Wooded fixture | `live/r3-forest.png` | conifer/broadleaf mix from recorded woody cover |
+| Open low-vegetation fixture | `live/r3-grass.png` | no trees; low cover only |
+| High latitude | `live/r3-high-latitude.png` | anisotropic extents at 70°N (zero recorded cover) |
+| Antimeridian | `live/r3-antimeridian.png` | wrap handled, extents exact |
+| Revision 2 screenshot | `live/r2-1-interior.png` | absent from the tree at `61273da`; republished here |

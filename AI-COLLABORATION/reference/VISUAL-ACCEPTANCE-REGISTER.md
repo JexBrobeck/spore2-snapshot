@@ -212,3 +212,16 @@ Branch `m6-spike-2-5-scale`, based on `82c33dd`. Production, saves and `main` un
 | Is deterministic return exact? | Yes: ground identical to 1e-9 both ways; earlier 0.4 m difference was a stale HUD read. | **established** |
 | Is the ecosystem actually integrated? | No. Fixed presentation density and even species split; `representative.js` does not drive placement. | **open, largest gap** |
 | Additional biomes | Forest only. | **not delivered** |
+
+### Revision 3 — ecology and geographic correctness
+
+| Question | Finding | Status |
+| --- | --- | --- |
+| Does the landscape respond to recorded ecology? | Yes: two fixtures from the records differ visibly and in composition (907 conifers + 2,158 broadleaves vs 4,637 low plants); zero cover yields zero instances. | **fixed** |
+| Is recorded abundance still hardcoded? | No; `121` removed, cover → estimated stems → presentation reported separately. | **fixed** |
+| Does the renderer honour anisotropic subdivision? | Yes: extents match an independent geographic reference within 0.06 %, anisotropic keys observed at 70°N and the antimeridian. | **fixed** |
+| Is ownership exact? | Dyadic grids with hole edges as grid lines; both axes compared; exact union area replaces sampling. | **fixed at source** |
+| Are instance buffers released? | Yes, `InstancedMesh.dispose()` on eviction; shared identity check replaces the dead counter. | **fixed** |
+| Are rebases geographically consistent? | Positions recomputed through one transform; no accumulated delta. | **fixed at source** |
+| Fungal / coastline / mountain environments | Not demonstrated. | **open** |
+| Context loss and restore | Not tested. | **open** |

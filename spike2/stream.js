@@ -337,7 +337,11 @@
       }
       const drawn = [], replaced = [];
       for (const it of items) {
-        const finer = (byCell.get(it.i + ':' + it.j) || []).filter(o => o.level > it.level && containsItem(it, o));
+        /* Anisotropic cells can be finer along one axis only, so ownership must compare both subdivisions rather than
+         * one level number. */
+        const finer = (byCell.get(it.i + ':' + it.j) || []).filter(o =>
+          ((o.nw || Math.pow(2, o.level)) > (it.nw || Math.pow(2, it.level)) ||
+           (o.nh || o.nw || Math.pow(2, o.level)) > (it.nh || it.nw || Math.pow(2, it.level))) && containsItem(it, o));
         const aw = it.nw || Math.pow(2, it.level), ah = it.nh || aw;
         const holes = finer.map(o => {
           const bw = o.nw || Math.pow(2, o.level), bh = o.nh || bw;
@@ -345,22 +349,36 @@
           const y0 = (o.sj / bh - it.sj / ah) * ah, y1 = ((o.sj + 1) / bh - it.sj / ah) * ah;
           return { x0: x0, x1: x1, y0: y0, y1: y1, key: o.key };
         });
-        let covered = 0, total = 0;
-        if (holes.length) {
-          for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++) {
-            const u = (a + 0.5) / 8, v = (b + 0.5) / 8;
-            total++;
-            if (holes.some(h => u >= h.x0 && u < h.x1 && v >= h.y0 && v < h.y1)) covered++;
-          }
-        }
-        const remaining = total ? 1 - covered / total : 1;
+        /* Exact union area, not a sample: 8x8 sampling called a tile "fully replaced" when 0.2% was owned, and could
+         * not distinguish nested holes from disjoint ones. Coordinate compression gives the exact union. */
+        const remaining = 1 - unionArea(holes);
         const withHoles = Object.assign({}, it, { holes: holes, uncoveredFraction: remaining });
-        if (remaining <= 0.001 && holes.length) replaced.push(withHoles); else drawn.push(withHoles);
+        if (remaining <= 1e-9 && holes.length) replaced.push(withHoles); else drawn.push(withHoles);
       }
       return { drawn: drawn, replaced: replaced,
         stats: { items: items.length, drawn: drawn.length, replaced: replaced.length,
           holed: drawn.filter(it => it.holes && it.holes.length).length,
-          overlapArea: drawn.reduce((s2, it) => s2 + (it.holes || []).reduce((h, x) => h + (x.x1 - x.x0) * (x.y1 - x.y0), 0), 0) } };
+          overlapArea: drawn.reduce((s2, it) => s2 + unionArea(it.holes || []), 0) } };
+    }
+
+    /** Exact area of the union of axis-aligned rectangles, in tile-local units. */
+    function unionArea(rects) {
+      if (!rects.length) return 0;
+      const xs = [], ys = [];
+      for (const r of rects) { xs.push(r.x0, r.x1); ys.push(r.y0, r.y1); }
+      xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
+      let area = 0;
+      for (let a = 0; a + 1 < xs.length; a++) {
+        const w = xs[a + 1] - xs[a];
+        if (!(w > 0)) continue;
+        for (let b = 0; b + 1 < ys.length; b++) {
+          const h = ys[b + 1] - ys[b];
+          if (!(h > 0)) continue;
+          const cx = (xs[a] + xs[a + 1]) / 2, cy = (ys[b] + ys[b + 1]) / 2;
+          if (rects.some(r => cx > r.x0 && cx < r.x1 && cy > r.y0 && cy < r.y1)) area += w * h;
+        }
+      }
+      return Math.min(1, Math.max(0, area));
     }
 
     /** True if point (u, v) in cell-local units is covered by this item and not inside one of its holes. */

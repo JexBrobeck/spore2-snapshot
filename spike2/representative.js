@@ -129,7 +129,36 @@
     };
   }
 
-  const api = { STRATEGIES, speciesShares, allocate, planCell };
+  /**
+   * Observer-local representatives for one render tile.
+   *
+   * This is the extension the live renderer uses: the same largest-remainder species allocation and presentation
+   * labelling as `planCell`, but scoped to a tile-sized window instead of a whole 10,000 km2 cell, so a few hundred
+   * instances stand for a recorded abundance that could never be materialised in full. `shares` must come from the
+   * recorded cover of the tile's own cell; `count` is a presentation decision derived from that cover, not a population.
+   */
+  function localRepresentatives(o) {
+    const seed = (o.seed | 0) || 424242;
+    const key = o.key || 'tile';
+    const count = Math.max(0, o.count | 0);
+    const shares = (o.shares || []).filter(v => v > 0);
+    const counts = allocate(count, shares.length ? shares : [1]);
+    const out = [];
+    const wet = typeof o.wet === 'function' ? o.wet : () => false;
+    for (let s = 0; s < counts.length; s++) {
+      for (let n = 0; n < counts[s]; n++) {
+        const q = s * 100000 + n * 7;
+        const u = ST.hash01(seed, key.length + s, key.charCodeAt(0) + n, q, 11);
+        const v = ST.hash01(seed, key.length + s, key.charCodeAt(0) + n, q, 29);
+        if (wet(u, v)) continue;
+        out.push({ u: u, v: v, species: (o.speciesIndex && o.speciesIndex[s] !== undefined) ? o.speciesIndex[s] : s,
+          scale: 0.75 + 0.5 * ST.hash01(seed, n, s, q, 41), presentation: true });
+      }
+    }
+    return { representatives: out, counts: counts, materialized: out.length, target: count };
+  }
+
+  const api = { STRATEGIES, speciesShares, allocate, planCell, localRepresentatives };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.SpikeRepresentative = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,0 +1,18 @@
+{
+  "what": "Spike 2.5 revision 3: ecology-derived vegetation, measured in the cloud browser at 1280x800",
+  "method": "The page runs 3 simulated years with the production simulation (seed 424242), untouched rules, then reads the recorded species covers. Site fixtures are chosen from the records: the cell with the most woody cover, and the cell with low-vegetation cover and no woody cover.",
+  "fixtures": {
+    "forest": { "lat": -36.25, "lon": 41.25, "recordedCover": 1.0977, "woodyCover": 0.9593, "lowCover": 0.1384,
+      "presented": 3404, "kinds": { "conifer": 907, "broadleaf": 2158, "shrubLow": 339, "fungus": 0 } },
+    "grass": { "lat": -16.25, "lon": -3.75, "recordedCover": 1.3126, "woodyCover": 0, "lowCover": 1.3126,
+      "presented": 4637, "kinds": { "conifer": 0, "broadleaf": 0, "shrubLow": 4637, "fungus": 0 } }
+  },
+  "quantitiesKeptSeparate": { "recorded": "cover fractions from the simulation", "estimated": "stems = cover x area / mean crown area, labelled an estimate", "presented": "instances actually built, capped per tile" },
+  "rules": ["geometry comes from the species' own leaf type and recorded height", "no invented species assignment", "recorded cover of zero yields no instances", "terrestrial instances are excluded below 0.4 m", "observer-local representatives through representative.localRepresentatives (tile-scoped extension of planCell)"],
+  "resourceLifecycle": { "sharedDisposals": 0, "instancedBuilt": 180, "instancedDisposedAfterEvictions": 0, "problems": [] },
+  "geometry": { "maxWidthErrorVsGeographicReferencePercent": { "forest": 0.016, "grass": 0.006, "highLatitude70N": 0.059, "antimeridian": 0 },
+    "anisotropicKeysObserved": ["L8x9", "L7x9", "L10x11", "L11"], "meshSegments": "dyadic, hole edges inserted exactly" },
+  "highLatitude": { "lat": 70, "lon": 20, "tiles": 72, "recordedCover": 0, "presented": 0, "note": "recorded cover is zero at this oceanic cell; the fixture demonstrates anisotropic rendered extents, not vegetation" },
+  "antimeridian": { "lon": 179.99, "tiles": 68, "presented": 3307, "note": "no duplicate or missing tiles; extents match the geographic reference exactly" },
+  "notClaimed": ["native performance", "grass blade geometry: low vegetation uses the shrub silhouette", "fungal habitat demonstration: fungal cover was zero in both selected cells"]
+}
