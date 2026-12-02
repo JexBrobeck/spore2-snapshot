@@ -9,7 +9,7 @@
  */
 import { createShaderReadiness } from './vis3d-shader-readiness.js';
 import * as THREE from './vendor/three/three.module.min.js';
-import { plantGeometry, fungusGeometry, animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
+import { buildDescriptorParts, animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
 
 const S = window.Vis3DSurface;
@@ -157,10 +157,10 @@ export function createSurface(opts) {
   }
 
   function specFor(sp) { let d = specs.get(sp.id); if (!d) { d = S.modelSpec(sp); specs.set(sp.id, d); } return d; }
-  function geoFor(sp) {
+  function* geoFor(sp) {
     const d = S.modelSpec(sp);
     const key = JSON.stringify([d.kingdom, d.parts]), hit = plantCache.get(key); if (hit) return hit;
-    const g = sp.fungus ? fungusGeometry(d, prof.leaf > 0.7 ? 1 : 0) : plantGeometry(d, prof.leaf > 0.7 ? 1 : 0);
+    const g = yield* buildDescriptorParts(d, prof.leaf > 0.7 ? 1 : 0);
     plantCache.set(key, g); return g;
   }
 
@@ -169,50 +169,62 @@ export function createSurface(opts) {
     for (const m of fungusMeshes) { content.remove(m.mesh); m.mesh.dispose(); }
     plantMeshes = []; fungusMeshes = [];
   }
-  function makeInstances() {
+  function* buildInstances() {
     dropPlants();
     if (!P) return;
     const used = new Set();
+    // Both placement lists describe the same ecology snapshot. Only their geometry work is spread across frames.
     const plants = S.placeVegetation(P, k, tier), fungi = S.placeFungi(P, k, tier);
-    const by = new Map();
-    for (const q of plants) { const id = q.sp.id; let a = by.get(id); if (!a) by.set(id, a = []); a.push(q); }
-    for (const [id, list] of by) {
-      const sp = list[0].sp, geo = geoFor(sp);
-      if (!geo) continue;
-      used.add(geo);
-      const mesh = new THREE.InstancedMesh(geo, matPlant, list.length);
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false;
-      mesh.userData.kind = 'plant'; mesh.userData.list = list;
-      for (let i = 0; i < list.length; i++) {
-        const q = list[i], tint = 0.9 + 0.2 * S.hash((P.p && P.p.seed) | 0, q.sp.id * 97 + i);
-        mesh.setColorAt(i, new THREE.Color(tint, tint, tint));
-        q.y = S.heightAtWorld(win, q.x, q.z);
-        q.baseRot = q.rot; q.baseScale = q.scale;
+    for (const [kind, records, material, tintSalt, destination] of [
+      ['plant', plants, matPlant, 97, plantMeshes], ['fungus', fungi, matFungus, 89, fungusMeshes]
+    ]) {
+      const groups = new Map();
+      for (const q of records) {
+        if (!groups.has(q.sp.id)) groups.set(q.sp.id, []);
+        groups.get(q.sp.id).push(q);
       }
-      mesh.instanceColor.needsUpdate = true;
-      content.add(mesh); plantMeshes.push({ mesh, list });
-    }
-    const fy = new Map();
-    for (const q of fungi) { const id = q.sp.id; let a = fy.get(id); if (!a) fy.set(id, a = []); a.push(q); }
-    for (const [id, list] of fy) {
-      const sp = list[0].sp, geo = geoFor(sp);
-      if (!geo) continue;
-      used.add(geo);
-      const mesh = new THREE.InstancedMesh(geo, matFungus, list.length);
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false;
-      mesh.userData.kind = 'fungus'; mesh.userData.list = list;
-      for (let i = 0; i < list.length; i++) {
-        const q = list[i], tint = 0.9 + 0.2 * S.hash((P.p && P.p.seed) | 0, q.sp.id * 89 + i);
-        mesh.setColorAt(i, new THREE.Color(tint, tint, tint));
-        q.y = S.heightAtWorld(win, q.x, q.z); q.baseRot = q.rot; q.baseScale = q.scale;
+      yield;
+      for (const list of groups.values()) {
+        const geo = yield* geoFor(list[0].sp);
+        if (!geo) continue;
+        used.add(geo);
+        const mesh = new THREE.InstancedMesh(geo, material, list.length);
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false;
+        mesh.userData.kind = kind; mesh.userData.list = list;
+        // Register ownership before suspension so a cancelled scene releases the mesh.
+        content.add(mesh); destination.push({mesh,list});
+        for (let i = 0; i < list.length; i++) {
+          const q = list[i], tint = 0.9 + 0.2 * S.hash((P.p && P.p.seed) | 0, q.sp.id * tintSalt + i);
+          mesh.setColorAt(i, new THREE.Color(tint, tint, tint));
+          q.y = S.heightAtWorld(win, q.x, q.z);
+          q.baseRot = q.rot; q.baseScale = q.scale;
+          if ((i + 1) % 16 === 0) yield;
+        }
+        mesh.instanceColor.needsUpdate = true;
+        yield;
       }
-      mesh.instanceColor.needsUpdate = true;
-      content.add(mesh); fungusMeshes.push({ mesh, list });
     }
     for (const [key, geometry] of plantCache) {
       if (!used.has(geometry)) { geometry.dispose(); plantCache.delete(key); }
     }
     updatePlants(0);
+  }
+
+  function makeInstances() {
+    const work = buildInstances();
+    while (!work.next().done) { /* live ecology refresh stays synchronous */ }
+  }
+
+  // Cooperative scheduling. Each non-barrier yield accounts for a primitive transform/copy,
+  // a small batch of instance writes, or a complete bounded placement or allocation step.
+  function advancePreparation(work) {
+    const started = performance.now();
+    for (let units = 0; units < 128; units++) {
+      const step = work.next();
+      if (step.done) return true;
+      if (step.value === true || performance.now() - started >= 8) return false;
+    }
+    return false;
   }
 
   function makeAnimals(want) {
@@ -343,7 +355,7 @@ export function createSurface(opts) {
     makeTerrain(cached?.terrain);
     makeWater();
     terrainKey = S.reliefKey(win);
-    if (staged) yield;
+    if (staged) yield true;
     ecology = S.surfaceEcologyKey(P, k);
     // Terrain can change in place while the playing simulation advances between work units.
     if (staged) {
@@ -355,8 +367,11 @@ export function createSurface(opts) {
         updateTerrain(false);
       }
     }
-    makeInstances();
+    const bounded = staged && o.boundedConstruction;
+    if (bounded) yield* buildInstances();
+    else makeInstances();
     makeAnimals();
+    if (bounded && !cached) yield true; // keep cold construction and shader compile in separate callbacks
     structural = S.surfaceStructureKey(P, k, tier);
     target.set(0, win.centre + 0.9, 0);
   }
@@ -433,9 +448,11 @@ export function createSurface(opts) {
         preparationStarted ??= performance.now();
         preparationFrames++;
         if (!preparation || preparation.key !== key || sn.planet !== P || (sn.system || sn.planet) !== world) {
+          preparation?.work.return();
           preparation = { key, work: prepareStructure(sn, true) };
         }
-        if (!preparation.work.next().done) return false;
+        const done = o.boundedConstruction ? advancePreparation(preparation.work) : preparation.work.next().done;
+        if (!done) return false;
         preparation = null;
         preparationMs = performance.now() - preparationStarted;
         if (renderer) {
@@ -501,6 +518,7 @@ export function createSurface(opts) {
     clear() { clearContent(true); dropAnimals(); recorder.clear(); structural = ''; ecology = ''; },
     dispose(retainGeometry = false, reason = 'surface-disposed') {
       if (!submitted) shaders?.cancel(reason);
+      preparation?.work.return();
       let retainedTerrain;
       preparation = null;
       if (retainGeometry && o.geometryCache && terrain && (!o.stagedEntry || submitted)) {

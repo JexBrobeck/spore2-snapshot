@@ -48,33 +48,52 @@ function place(geo, p) {
   return geo.applyMatrix4(_m);
 }
 
-/** One descriptor -> one merged, vertex-coloured, non-indexed BufferGeometry. */
-export function buildDescriptor(desc, detail) {
+/** Yield after bounded transforms and copies without publishing a partly merged geometry. */
+export function* buildDescriptorParts(desc, detail) {
   const parts = [];
-  for (const p of desc.parts || []) {
-    const g = place(unit(p.shape, detail).clone(), p).toNonIndexed();
-    const n = g.attributes.position.count, col = new Float32Array(n * 3), c = p.color || [200, 200, 200];
-    for (let i = 0; i < n; i++) { col[i * 3] = c[0] / 255; col[i * 3 + 1] = c[1] / 255; col[i * 3 + 2] = c[2] / 255; }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    parts.push(g);
+  let total = 0;
+  try {
+    for (const p of desc.parts || []) {
+      const clone = place(unit(p.shape, detail).clone(), p);
+      const g = clone.index ? clone.toNonIndexed() : clone;
+      if (g !== clone) clone.dispose();
+      parts.push(g);
+      const n = g.attributes.position.count, col = new Float32Array(n * 3), c = p.color || [200, 200, 200];
+      for (let i = 0; i < n; i++) { col[i * 3] = c[0] / 255; col[i * 3 + 1] = c[1] / 255; col[i * 3 + 2] = c[2] / 255; }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      total += n;
+      yield;
+    }
+    if (!parts.length) return null;
+    const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), col = new Float32Array(total * 3);
+    let offset = 0;
+    for (let i = 0; i < parts.length; i++) {
+      const g = parts[i], n = g.attributes.position.count;
+      pos.set(g.attributes.position.array, offset);
+      if (g.attributes.normal) nor.set(g.attributes.normal.array, offset);
+      col.set(g.attributes.color.array, offset);
+      offset += n * 3;
+      g.dispose();
+      parts[i] = null;
+      yield;
+    }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    out.computeBoundingSphere();
+    return out;
+  } finally {
+    for (const g of parts) g?.dispose();
   }
-  if (!parts.length) return null;
-  let total = 0; for (const g of parts) total += g.attributes.position.count;
-  const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), col = new Float32Array(total * 3);
-  let o = 0;
-  for (const g of parts) {
-    pos.set(g.attributes.position.array, o * 3);
-    nor.set(g.attributes.normal ? g.attributes.normal.array : new Float32Array(g.attributes.position.count * 3), o * 3);
-    col.set(g.attributes.color.array, o * 3);
-    o += g.attributes.position.count;
-    g.dispose();
-  }
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  out.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  out.computeBoundingSphere();
-  return out;
+}
+
+/** Synchronous consumers use the same geometry and ordering without frame boundaries. */
+export function buildDescriptor(desc, detail) {
+  const work = buildDescriptorParts(desc, detail);
+  let step;
+  do { step = work.next(); } while (!step.done);
+  return step.value;
 }
 
 export function plantGeometry(desc, detail) { return buildDescriptor(desc, detail); }

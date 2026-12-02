@@ -406,3 +406,34 @@ test('replacing a pending scene cancels its programs before starting the new tie
     surface.dispose();
   }
 });
+
+test('bounded construction publishes the same scene and clock after genuine work slices', () => {
+  const sn = {...fixture(),patch:{agents:[]}};
+  const candidate = createSurface({stagedEntry:true,boundedConstruction:true});
+  const sync = createSurface({});
+  let compiles = 0;
+  const renderer = {compile(){compiles++;return new Set();}};
+  const saved = JSON.stringify(sn.planet);
+  try {
+    candidate.enter(sn);
+    let finished = false;
+    for(let i=0;i<80&&!finished;i++){
+      finished = candidate.frame(sn,0.016,renderer);
+      if(!finished) {
+        assert.equal(candidate.isSubmitted(),false);
+        assert.equal(candidate.debug().frame.at,0);
+      }
+    }
+    assert.ok(finished);
+    assert.ok(candidate.preparationInfo().frames>=3);
+    assert.equal(compiles,1);
+    sync.enter(sn);
+    sync.frame(sn,0.016);
+    assert.deepEqual(snapshot(candidate).descriptors,snapshot(sync).descriptors);
+    assert.equal(candidate.debug().frame.at,0.016);
+    assert.equal(JSON.stringify(sn.planet),saved);
+  } finally {
+    candidate.dispose();
+    sync.dispose();
+  }
+});

@@ -233,7 +233,7 @@ export function create(canvas, opts) {
       mode = m; focused = null; focusTarget.set(0, 0, 0);
       if (m === 'surface') {
         lastShaderState = null;
-        surface = createSurface({ tier: (snapshot && snapshot.tier) || o.tier || 'high', geometryCache, stagedEntry: true });
+        surface = createSurface({ tier: (snapshot && snapshot.tier) || o.tier || 'high', geometryCache, stagedEntry: true, boundedConstruction: true });
         surface.enter(snapshot);
         surface.resize(api.cssW || 640, api.cssH || 360);
       }
@@ -267,7 +267,7 @@ export function create(canvas, opts) {
       if (snap.sun) sun.position.set(snap.sun.x * 8, snap.sun.y * 8, snap.sun.z * 8);
 
       if (mode === 'surface') {
-        if (!surface) { surface = createSurface({ tier: snap.tier, geometryCache, stagedEntry: true }); surface.enter(snap); }
+        if (!surface) { surface = createSurface({ tier: snap.tier, geometryCache, stagedEntry: true, boundedConstruction: true }); surface.enter(snap); }
         if (surface.frame(snap, dt, renderer)) surface.render(renderer);
       } else if (mode === 'globe') {
         placeCamera(globeCam, camState.globe);
