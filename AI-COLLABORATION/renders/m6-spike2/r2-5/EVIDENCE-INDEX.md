@@ -133,3 +133,11 @@ HUD's "ground under eye vs field" with the report's tolerance table.
 | High latitude | `live/r3-high-latitude.png` | anisotropic extents at 70°N (zero recorded cover) |
 | Antimeridian | `live/r3-antimeridian.png` | wrap handled, extents exact |
 | Revision 2 screenshot | `live/r2-1-interior.png` | absent from the tree at `61273da`; republished here |
+
+## Revision 4 — allocation, kingdoms, geography, lifecycle
+
+| Artefact | Path | Notes |
+| --- | --- | --- |
+| Revision 4 measurements | `live/r4-ecology.json` | five habitats, vertex error, eviction campaign, reset return |
+| Captures | `live/r4-forest.png`, `r4-grass.png`, `r4-fungus.png`, `r4-mixed.png`, `r4-zero.png` | one per habitat |
+| Allocation contract transcript | `t_m6_spike2_5_representative_r4.txt` | 13 arithmetic checks |

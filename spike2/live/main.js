@@ -91,21 +91,27 @@ function groundMetresAt(fiC, fjC) {
 /* Geometry is chosen from the species' own recorded descriptors: leaf type drives conifer/broadleaf, recorded height
  * drives shrub, and fungal species get the fungal silhouette. Nothing here invents a species assignment. */
 let recordedCount = 0, cellAreaM2 = 0;
-const KIND_OF = { conifer: 0, broadleaf: 1, shrub: 2, fungus: 3 };
-function kindOf(sp) {
+/* Two kingdoms from the canonical records: plants live in P.species, fungi in P.fungi. Kingdom is a record, never a
+ * guess from a name. Geometry follows recorded traits, and low herbaceous plants get a grass silhouette, not a shrub. */
+const KINDS = ['conifer', 'broadleaf', 'shrub', 'grass', 'fungus'];
+const KIND_OF = { conifer: 0, broadleaf: 1, shrub: 2, grass: 3, fungus: 4 };
+function kindOf(sp, kingdom) {
+  if (kingdom === 'fungi') return KIND_OF.fungus;
   if (!sp) return 1;
-  const name = String(sp.name || '');
-  if (sp.leafType === 'fungi' || /fung/i.test(name)) return KIND_OF.fungus;
   if (sp.leafType === 'needle') return KIND_OF.conifer;
   const h = sp.g && typeof sp.g.h === 'number' ? sp.g.h : 1;
+  const form = String(sp.kind || '');
+  if (form === 'moss' || form === 'grass' || form === 'herb' || h < 0.35) return KIND_OF.grass;
   return h < 0.55 ? KIND_OF.shrub : KIND_OF.broadleaf;
 }
-const SPECIES = (P.species || []).map((sp, i) => ({ i: i, name: sp.name || ('sp' + sp.id), kind: kindOf(sp), sp: sp }))
+const SPECIES = []
+  .concat((P.species || []).map((sp, i) => ({ i: i, name: sp.name || ('sp' + sp.id), kind: kindOf(sp, 'plant'), kingdom: 'plant', sp: sp })))
+  .concat((P.fungi || []).map((sp, i) => ({ i: (P.species || []).length + i, name: sp.name || ('fungus' + sp.id), kind: KIND_OF.fungus, kingdom: 'fungi', sp: sp })))
   .filter(e => e.sp && e.sp.cover);
 function coverAt(e, cell) { const c = e.sp.cover; return Math.max(0, (c && (c[cell] || c[cell | 0])) || 0); }
 function cellEcology(cell) {
   const list = SPECIES.map(e => ({ e: e, cover: coverAt(e, cell) })).filter(o => o.cover > 0);
-  const byKind = [0, 0, 0, 0];
+  const byKind = new Array(KINDS.length).fill(0);
   let total = 0;
   for (const o of list) { byKind[o.e.kind] += o.cover; total += o.cover; }
   return { list: list, total: total, woody: byKind[0] + byKind[1], low: byKind[2], fungal: byKind[3], byKind: byKind };
@@ -114,25 +120,31 @@ function cellEcology(cell) {
  * vegetation but almost no woody cover. `?site=forest|grass` selects one; the other is the comparison fixture. */
 const SITE = { name: 'forest', cell: 0, lon: START.lon, lat: START.lat, eco: null };
 if (ecologyRan) {
-  let bestForest = -1, bestGrass = -1, forestCell = 0, grassCell = 0;
+  const best = { forest: -1, grass: -1, fungus: -1, mixed: -1, zero: -1 };
+  const cellOf = { forest: 0, grass: 0, fungus: 0, mixed: 0, zero: 0 };
   for (let j = 2; j < H - 2; j += 2) {
     for (let i = 2; i < W - 2; i += 2) {
       const cell = j * W + i;
       const e = cellEcology(cell);
-      if (!(e.total > 0)) continue;
-      if (S.heightAtCell(P, i - 0.5, j - 0.5) < 40) continue;              // land only
-      const fs = e.woody - e.low * 0.5;
-      const gs = e.low - e.woody * 4;
-      if (fs > bestForest) { bestForest = fs; forestCell = cell; }
-      if (gs > bestGrass) { bestGrass = gs; grassCell = cell; }
+      const land = S.heightAtCell(P, i - 0.5, j - 0.5) >= 40;
+      const scores = {
+        forest: land && e.total > 0 ? e.woody - e.low * 0.5 : -1,
+        grass: land && e.total > 0 ? e.low - e.woody * 4 : -1,
+        fungus: land && e.fungal > 0 ? e.fungal - e.woody * 0.2 : -1,
+        mixed: land && e.fungal > 0 && e.woody > 0 ? Math.min(e.fungal, e.woody) : -1,
+        zero: land && e.total === 0 ? 1 : -1
+      };
+      for (const k in scores) if (scores[k] > best[k]) { best[k] = scores[k]; cellOf[k] = cell; }
     }
   }
   const want = (new URLSearchParams(location.search).get('site') || 'forest').toLowerCase();
-  SITE.name = want === 'grass' ? 'grass' : 'forest';
-  SITE.cell = SITE.name === 'grass' ? grassCell : forestCell;
+  SITE.name = best[want] > -1 ? want : (best.forest > -1 ? 'forest' : 'forest');
+  SITE.cell = cellOf[SITE.name];
   SITE.lon = lonOf(SITE.cell % W + 0.5); SITE.lat = latOf(Math.floor(SITE.cell / W) + 0.5);
   SITE.eco = cellEcology(SITE.cell);
-  SITE.alt = { name: SITE.name === 'grass' ? 'forest' : 'grass', cell: SITE.name === 'grass' ? forestCell : grassCell };
+  SITE.available = Object.keys(best).filter(k => best[k] > -1);
+  const other = SITE.name === 'forest' ? 'grass' : 'forest';
+  SITE.alt = { name: other, cell: cellOf[other] };
   recordedCount = SITE.eco ? SITE.eco.total : 0;
   cellAreaM2 = SC.cellAreaMetres2At(SITE.lat * 180 / Math.PI, R);
 }
@@ -153,11 +165,11 @@ let yaw = 0.6;
 let rebases = 0;
 
 function toLocal(lon, lat) {
-  const mPerRad = R;
-  return {
-    x: (lon - origin.lon) * mPerRad * Math.cos(origin.lat),
-    z: -(lat - origin.lat) * mPerRad
-  };
+  /* The longitude difference must be wrapped, or two points either side of the antimeridian land ~40,000 km apart. */
+  let dLon = lon - origin.lon;
+  while (dLon > Math.PI) dLon -= Math.PI * 2;
+  while (dLon < -Math.PI) dLon += Math.PI * 2;
+  return { x: dLon * R * Math.cos(origin.lat), z: -(lat - origin.lat) * R };
 }
 function groundAtLocal(x, z) {
   const lon = origin.lon + x / (R * Math.cos(origin.lat));
@@ -254,6 +266,17 @@ function crownGeometry(kind) {
     }
     return mergeParts(parts);
   }
+  if (kind === 'grass') {
+    /* Low-vegetation tuft: a fan of thin blades, distinct from the shrub mass. */
+    const parts = [];
+    for (let k = 0; k < 7; k++) {
+      const a = k * 0.9, lean = 0.22 + 0.1 * (k % 3);
+      parts.push({ geometry: new THREE.ConeGeometry(0.09, 0.85 + 0.1 * (k % 4), 3), x: Math.cos(a) * 0.16,
+        y: 0.42, z: Math.sin(a) * 0.16, rz: Math.cos(a) * lean, rx: -Math.sin(a) * lean,
+        color: [0.28 + 0.03 * (k % 2), 0.46 + 0.04 * (k % 3), 0.18] });
+    }
+    return mergeParts(parts);
+  }
   /* fungus: stalk, dome cap, rim — the R3 fungal silhouette */
   return mergeParts([
     { geometry: cyl(0.16, 0.24, 1.5, 7), y: 0.75, color: [0.72, 0.66, 0.54] },
@@ -262,7 +285,6 @@ function crownGeometry(kind) {
     { geometry: new THREE.CylinderGeometry(1.32, 1.2, 0.12, 12), y: 1.54, color: [0.86, 0.78, 0.62] }
   ]);
 }
-const KINDS = ['conifer', 'broadleaf', 'shrub', 'fungus'];
 const KIND_GEOMETRY = {};
 const KIND_MATERIAL = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, flatShading: true });
 for (const k of KINDS) KIND_GEOMETRY[k] = crownGeometry(k);
@@ -293,7 +315,7 @@ const stream = ST.createStream({
 const VEG_PER_M2 = 0.021;                 // presentation ceiling, near band
 const VEG_MID_PER_M2 = 0.0009;            // presentation ceiling, mid band
 const VEG_CAP_PER_TILE = 900;
-const CROWN_M2 = [26, 20, 6, 2.2];         // mean crown footprint per kind, for the estimate only
+const CROWN_M2 = [26, 20, 6, 1.2, 2.2];     // mean footprint per model, estimate only
 
 const tiles = new Map();                 // key -> { group, tris, vegCount, builtMs }
 let buildCount = 0, disposeCount = 0, lastBuildMs = 0, lastPlan = null, lastResolve = null;
@@ -304,11 +326,19 @@ const buildDurations = [];
 function tileKey(it) { return it.key; }
 /* The planner subdivides each axis independently, so extent must use `nw` and `nh`; using one level for both silently
  * rendered polar tiles with the wrong geographic size. */
+/* One coordinate contract: vertices are metres around the tile's own anchor, and the group is placed by toLocal(anchor).
+ * Extents are anchor-relative, not origin-relative, so the anchor translation is never applied twice. */
+function tileAnchor(it) {
+  const nw = it.nw || Math.pow(2, it.level);
+  const nh = it.nh || (it.levelY !== undefined ? Math.pow(2, it.levelY) : nw);
+  return { lon: lonOf(it.i + (it.si + 0.5) / nw), lat: latOf(it.j + (it.sj + 0.5) / nh) };
+}
 function tileExtent(it) {
-  const nw = it.nw || Math.pow(2, it.level), nh = it.nh || it.levelY !== undefined ? Math.pow(2, it.levelY === undefined ? it.level : it.levelY) : nw;
-  const a0 = toLocal(lonOf(it.i + it.si / nw), latOf(it.j + it.sj / nh));
-  const a1 = toLocal(lonOf(it.i + (it.si + 1) / nw), latOf(it.j + (it.sj + 1) / nh));
-  return { x0: Math.min(a0.x, a1.x), x1: Math.max(a0.x, a1.x), z0: Math.min(a0.z, a1.z), z1: Math.max(a0.z, a1.z) };
+  const anchor = tileAnchor(it), nw = it.nw || Math.pow(2, it.level);
+  const nh = it.nh || (it.levelY !== undefined ? Math.pow(2, it.levelY) : nw);
+  const w = (2 * Math.PI / W / nw) * R * Math.cos(anchor.lat);
+  const d = (Math.PI / H / nh) * R;
+  return { x0: -w / 2, x1: w / 2, z0: -d / 2, z1: d / 2, anchor: anchor, nw: nw, nh: nh };
 }
 
 function holeSignature(it) {
@@ -322,8 +352,7 @@ function buildTile(it) {
   /* Consistent geographic-to-local contract: geometry is built around a tile anchor using the anchor's own longitude
    * scale, and the group is positioned by the single `toLocal` transform that the camera also uses. A rebase recomputes
    * positions with the new origin latitude, so retained and new tiles always agree. */
-  const anchor = { lon: lonOf(it.i + (it.si + 0.5) / (it.nw || Math.pow(2, it.level))),
-                   lat: latOf(it.j + (it.sj + 0.5) / (it.nh || it.nw || Math.pow(2, it.level))) };
+  const anchor = ex.anchor;
   const ap = toLocal(anchor.lon, anchor.lat);
   const cosA = Math.cos(anchor.lat);
   function gAt(x, z) {                                  // x,z are metres around the anchor
@@ -388,29 +417,30 @@ function buildTile(it) {
   const area = Math.max(1, width * depth);
   const cellK = it.j * W + it.i;
   const eco = cellEcology(cellK);
-  const shares = eco.list.map(o => o.cover);
-  const speciesIndex = eco.list.map(o => o.e.kind);
+  const weights = eco.list.map(o => o.cover);        // raw recorded covers; normalised inside the planner
+  const lineage = eco.list.map(o => o.e.i);          // species record identity, kept apart from the render category
+  const modelIdx = eco.list.map(o => o.e.kind);
   const meanCrown = eco.list.length ? eco.list.reduce((a, o) => a + CROWN_M2[o.e.kind] * o.cover, 0) / (eco.total || 1) : 20;
   const estimatedStems = Math.round(eco.total * area / Math.max(1, meanCrown));       // estimate, not a record
   const dens = (it.band === 'near' ? VEG_PER_M2 : VEG_MID_PER_M2) * Math.min(1, eco.total * 1.6);
   const target = Math.min(VEG_CAP_PER_TILE, estimatedStems, Math.round(dens * area));
   const RP = window.SpikeRepresentative;
   const plan = (RP && RP.localRepresentatives)
-    ? RP.localRepresentatives({ seed: 424242, key: it.key, count: target, shares: shares, speciesIndex: speciesIndex,
+    ? RP.localRepresentatives({ seed: 424242, key: it.key, count: target, weights: weights, lineage: lineage, model: modelIdx,
         wet: (u, v) => insideHole(u, v) || gAt(ex.x0 + u * width, ex.z0 + v * depth) < 0.4 })
     : { representatives: [] };
-  const perKind = new Array(4).fill(0);
+  const perKind = new Array(KINDS.length).fill(0);
   const kept = [];
   for (const rp of plan.representatives) {
     if (insideHole(rp.u, rp.v)) continue;
     const x = ex.x0 + rp.u * width, z = ex.z0 + rp.v * depth;
     if (gAt(x, z) < 0.4) continue;                       // terrestrial organisms never appear underwater
-    const kind = typeof rp.species === 'number' ? rp.species : 1;
-    kept.push({ u: rp.u, v: rp.v, kind: kind, scale: rp.scale });
+    const kind = typeof rp.model === 'number' ? rp.model : 1;
+    kept.push({ u: rp.u, v: rp.v, kind: kind, scale: rp.scale, lineage: rp.lineage });
     perKind[kind]++;
   }
   const dummy = new THREE.Object3D();
-  for (let kind = 0; kind < 4; kind++) {
+  for (let kind = 0; kind < KINDS.length; kind++) {
     const n = perKind[kind];
     if (!n) continue;
     const inst = new THREE.InstancedMesh(KIND_GEOMETRY[KINDS[kind]], KIND_MATERIAL, n);
@@ -439,7 +469,9 @@ function buildTile(it) {
   scene.add(group);
   group.position.set(ap.x, 0, ap.z);
   const rec = { group: group, tris: idx.length / 3, veg: veg, width: width, depth: depth, anchor: anchor, perKind: perKind,
-    eco: { recorded: eco.total, estimated: estimatedStems, presented: veg, woody: eco.woody, low: eco.low, fungal: eco.fungal },
+    eco: { recorded: eco.total, estimated: estimatedStems, presented: veg, woody: eco.woody, low: eco.low,
+      fungal: eco.fungal, allocated: plan.allocated, habitatRejected: plan.habitatRejected,
+      budgetSuppressed: plan.budgetSuppressed },
     sig: holeSignature(it), quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
   buildCount++;
   buildDurations.push(rec.builtMs);
@@ -475,12 +507,14 @@ function updateResidency(force) {
   lastResidency = now;
   const lon = origin.lon + pos.x / (R * Math.cos(origin.lat));
   const lat = origin.lat - pos.z / R;
-  const tPlan = performance.now();
+  const t0Plan = performance.now();
   const plan = stream.plan(lon, lat);
+  const t1Plan = performance.now();
   const resolved = stream.resolve(plan.items);
+  const t2Plan = performance.now();
   lastPlan = plan; lastResolve = resolved;
-  profile.planMs.push(performance.now() - tPlan);
-  profile.resolveMs.push(performance.now() - tPlan);
+  profile.planMs.push(t1Plan - t0Plan);            // planning only
+  profile.resolveMs.push(t2Plan - t1Plan);         // ownership resolution only
   while (profile.planMs.length > MAX_HISTORY) { profile.planMs.shift(); profile.resolveMs.shift(); }
   const want = new Map();
   for (const it of resolved.drawn) want.set(tileKey(it), it);
@@ -729,6 +763,28 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
   vegetation: () => [...tiles.values()].map(r => ({ veg: r.veg, segment: r.segment, eco: r.eco })),
   /* Rendered extent vs an independently computed geographic reference: cell width from longitude delta at the tile's
    * own latitude, not from the planner's numbers. */
+  /* Actual transformed mesh vertices: convert a vertex back to geography, then forward through an independent
+   * wrapped transform, and compare with where the mesh really is. Metadata extents cannot prove this. */
+  vertexProbe: () => {
+    const out = [];
+    for (const [key, rec] of tiles) {
+      const mesh = rec.group.children.find(o => o.isMesh && o.geometry && o.geometry.attributes.position);
+      if (!mesh || !rec.anchor) continue;
+      const v = mesh.geometry.attributes.position;
+      const idx = Math.max(0, v.count - 1);
+      const lx = v.getX(idx), ly = v.getY(idx), lz = v.getZ(idx);
+      const lon = rec.anchor.lon + lx / (R * Math.cos(rec.anchor.lat));
+      const lat = rec.anchor.lat - lz / R;
+      let dLon = lon - origin.lon;
+      while (dLon > Math.PI) dLon -= Math.PI * 2;
+      while (dLon < -Math.PI) dLon += Math.PI * 2;
+      const ex = dLon * R * Math.cos(origin.lat), ez = -(lat - origin.lat) * R;
+      const ax = rec.group.position.x + lx, az = rec.group.position.z + lz;
+      out.push({ key: key, errX: Math.abs(ax - ex), errZ: Math.abs(az - ez), ly: ly, v: v.count });
+      if (out.length >= 6) break;
+    }
+    return out;
+  },
   extents: () => {
     const out = [];
     for (const [key, rec] of tiles) {

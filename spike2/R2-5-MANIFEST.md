@@ -159,3 +159,16 @@ documentation only. Nothing in it is implemented, and its content is unchanged.
 | `AI-COLLABORATION/renders/m6-spike2/r2-5/live/r3-*.png`, `r3-ecology.json` | **new** | Two ecology fixtures plus high-latitude and antimeridian captures and measurements. |
 
 **Open:** fungal, coastline and mountain environments; grass-blade geometry; context-loss restore; native performance.
+
+---
+
+## Revision 4 — allocation contract, kingdoms, geography, lifecycle
+
+| File | State | What it does |
+| --- | --- | --- |
+| `spike2/representative.js` | corrected | Normalised weights, budget cap, zero/invalid cover handling, full-key hash, lineage separate from model, status counts. |
+| `spike2/live/main.js` | corrected | Two-kingdom catalogue, grass model, anchor-frame extents, wrapped `toLocal`, vertex probe, split plan/resolve timings, five habitat fixtures. |
+| `tests/t_m6_spike2_5_representative_r4.js` | **new** | 13 independent arithmetic checks for the allocation contract. |
+| `AI-COLLABORATION/reference/{ART-001,EMERGENCE-001,AUDIO-001}.md`, `AI-COLLABORATION/BUILD-PROCESS-001.md`, `AGENTS.md` | **new** | Supplied documents, byte-identical to supplied digests and blobs. |
+
+**Open:** context-loss restore, 64-subdivision ownership cap, walk-back return, triangle-intersection continuity.

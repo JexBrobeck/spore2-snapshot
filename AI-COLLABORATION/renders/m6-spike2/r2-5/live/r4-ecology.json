@@ -1,0 +1,16 @@
+{
+  "what": "Spike 2.5 revision 4: corrected representative allocation, two kingdoms, five habitats, vertex probes, eviction campaign",
+  "allocationContract": { "weights": "raw recorded covers, normalised inside the planner", "budgetCap": "allocated <= count for cover sums below, equal to and above one", "zeroCover": "no representatives, never an even split", "invalidWeights": "NaN, negative and non-finite weights dropped", "identity": "lineage index kept separate from render model", "hash": "FNV-1a over the complete tile key" },
+  "fixtures": {
+    "forest": { "lat": -36.25, "lon": 41.25, "cover": 2.528, "woody": 0.959, "low": 0.036, "fungal": 0.102, "presented": 3234, "kinds": { "conifer": 361, "broadleaf": 852, "shrubLow": 59, "fungus": 143 } },
+    "grass": { "lat": -16.25, "lon": -3.75, "cover": 2.318, "woody": 0, "low": 0.756, "fungal": 0.557, "presented": 3600 },
+    "fungus": { "lat": -16.25, "lon": 6.25, "cover": 0.860, "woody": 0, "low": 0, "fungal": 0.852, "presented": 3622, "kinds": { "fungus": 3598 } },
+    "mixed": { "lat": -41.25, "lon": 31.25, "cover": 2.546, "woody": 0.485, "low": 0.084, "fungal": 0.429, "presented": 3008, "kinds": { "conifer": 600, "shrubLow": 119, "fungus": 476 } },
+    "zero": { "lat": 63.75, "lon": 11.25, "cover": 0, "presented": 0, "note": "land cell with no recorded cover: no vegetation of any model" }
+  },
+  "geography": { "maxVertexErrorMetres": 0.0163, "maxExtentWidthErrorPercent": 0, "method": "each mesh vertex converted back to geography then forward through an independent wrapped transform", "antimeridian": "longitude difference wrapped in toLocal" },
+  "evictionCampaign": { "advances": 12, "metres": 480, "tileDisposals": 123, "instancedDisposed": 597, "instancedBuilt": 907, "instancedActive": 310, "sharedDisposals": 0, "meshProblems": [] },
+  "resetReturn": { "tilesBefore": 62, "tilesAfter": 60, "problems": [], "note": "reset restores the starting tile set; ground values before/after are sampled at different poses and are not a return test" },
+  "tests": { "representative_r4": "13 passed", "representative": "22 passed", "ownership": "33 passed", "stream": "39 passed" },
+  "notClaimed": ["native performance", "context-loss restore", "walk-back return (reset-return only)", "triangle-intersection continuity between resolutions"]
+}

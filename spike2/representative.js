@@ -129,33 +129,55 @@
     };
   }
 
+  /** Deterministic 32-bit hash of a whole string, folded to [0,1). Used for tile identity, not for `length + charAt(0)`. */
+  function keyHash(seed, key, salt) {
+    let h = (2166136261 ^ seed) >>> 0;
+    for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
+    h = Math.imul(h ^ salt, 2246822519) >>> 0;
+    h ^= h >>> 13; h = Math.imul(h, 3266489917) >>> 0; h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+
   /**
    * Observer-local representatives for one render tile.
    *
-   * This is the extension the live renderer uses: the same largest-remainder species allocation and presentation
-   * labelling as `planCell`, but scoped to a tile-sized window instead of a whole 10,000 km2 cell, so a few hundred
-   * instances stand for a recorded abundance that could never be materialised in full. `shares` must come from the
-   * recorded cover of the tile's own cell; `count` is a presentation decision derived from that cover, not a population.
+   * Corrected contract (Revision 4): `weights` are **raw recorded covers** and are normalised here; the allocation can
+   * never exceed `count`. Total cover is returned separately as a density input. `lineage` is the species record index
+   * and `model` the render category, so two conifer lineages stay distinguishable while sharing a silhouette.
+   * Each representative is reported as allocated, habitat-rejected, budget-suppressed or materialised.
    */
   function localRepresentatives(o) {
     const seed = (o.seed | 0) || 424242;
-    const key = o.key || 'tile';
-    const count = Math.max(0, o.count | 0);
-    const shares = (o.shares || []).filter(v => v > 0);
-    const counts = allocate(count, shares.length ? shares : [1]);
-    const out = [];
+    const key = String(o.key === undefined ? 'tile' : o.key);
+    const count = Math.max(0, Math.floor(Number.isFinite(o.count) ? o.count : 0));
+    const weightsRaw = Array.isArray(o.weights) ? o.weights : [];
+    const lineage = Array.isArray(o.lineage) ? o.lineage : [];
+    const modelIdx = Array.isArray(o.model) ? o.model : [];
+    const weights = weightsRaw.map(w => (Number.isFinite(w) && w > 0 ? w : 0));
+    const total = weights.reduce((a, b) => a + b, 0);
+    const info = { key: key, budget: count, totalWeight: total, allocated: 0, habitatRejected: 0,
+      budgetSuppressed: 0, materialized: 0, representatives: [], counts: [] };
+    if (!count || !weights.length || !(total > 0)) return info;   // zero cover means no representatives, never an even split
+    const shares = weights.map(w => w / total);
+    const counts = allocate(count, shares);
+    info.counts = counts;
+    info.allocated = counts.reduce((a, b) => a + b, 0);
     const wet = typeof o.wet === 'function' ? o.wet : () => false;
     for (let s = 0; s < counts.length; s++) {
       for (let n = 0; n < counts[s]; n++) {
-        const q = s * 100000 + n * 7;
-        const u = ST.hash01(seed, key.length + s, key.charCodeAt(0) + n, q, 11);
-        const v = ST.hash01(seed, key.length + s, key.charCodeAt(0) + n, q, 29);
-        if (wet(u, v)) continue;
-        out.push({ u: u, v: v, species: (o.speciesIndex && o.speciesIndex[s] !== undefined) ? o.speciesIndex[s] : s,
-          scale: 0.75 + 0.5 * ST.hash01(seed, n, s, q, 41), presentation: true });
+        const u = keyHash(seed + s * 7919 + n * 104729, key, 11);
+        const v = keyHash(seed + s * 7919 + n * 104729, key, 29);
+        if (wet(u, v)) { info.habitatRejected++; continue; }
+        info.representatives.push({ u: u, v: v,
+          lineage: lineage[s] === undefined ? s : lineage[s],
+          model: modelIdx[s] === undefined ? 0 : modelIdx[s],
+          scale: 0.75 + 0.5 * keyHash(seed + n * 31 + s, key, 41),
+          presentation: true, representativeOnly: true });
+        info.materialized++;
       }
     }
-    return { representatives: out, counts: counts, materialized: out.length, target: count };
+    info.budgetSuppressed = Math.max(0, count - info.allocated);
+    return info;
   }
 
   const api = { STRATEGIES, speciesShares, allocate, planCell, localRepresentatives };

@@ -604,3 +604,54 @@ the absence is recorded rather than hidden.
 - Low vegetation uses the shrub silhouette; there is no grass-blade geometry.
 - Context loss and restoration were not exercised.
 - No native performance measurement; all frame numbers are cloud-browser environment measurements.
+
+---
+
+# Revision 4 — allocation contract, two kingdoms, rendered-geography probes
+
+## Track A — allocation contract (LIVE-R3-01, LIVE-R3-02)
+
+`localRepresentatives` now takes **raw recorded covers** and normalises them itself; the allocation can never exceed the
+presentation budget for cover sums below, equal to or above one. Zero cover yields **no** representatives (never an even
+split), invalid weights are dropped, and the reported totals separate allocated, habitat-rejected, budget-suppressed and
+materialised representatives. Positions hash the **complete tile key** with FNV-1a, so keys of equal length and first
+character no longer share layouts. Lineage identity travels separately from the render model, so two conifer lineages
+remain distinguishable while sharing a silhouette. Thirteen independent arithmetic checks cover this contract.
+
+## Track B — two kingdoms and five habitats (LIVE-R3-03)
+
+The catalogue is built from `P.species` **and** `P.fungi`; kingdom is a record, never a name match. Low herbaceous plants
+now use a grass tuft rather than a shrub.
+
+| Fixture | Cover | Woody / low / fungal | Presented |
+| --- | --- | --- | --- |
+| wooded 36.25°S 41.25°E | 2.528 | 0.959 / 0.036 / 0.102 | 3,234 |
+| open 16.25°S 3.75°W | 2.318 | 0 / 0.756 / 0.557 | 3,600 |
+| fungal 16.25°S 6.25°E | 0.860 | 0 / 0 / 0.852 | 3,622 (3,598 fungal) |
+| mixed 41.25°S 31.25°E | 2.546 | 0.485 / 0.084 / 0.429 | 3,008 (600 conifer, 476 fungal) |
+| zero 63.75°N 11.25°E | 0 | 0 / 0 / 0 | 0 |
+
+The fungal fixture is the evidence the previous revision lacked: fungal cover now drives fungal instances.
+
+## Track C — one coordinate contract (LIVE-R3-04, LIVE-R3-05)
+
+Vertices are metres around each tile's own anchor; the group is placed by the single `toLocal(anchor)` transform, and
+`tileExtent` is anchor-relative, so the anchor translation is never applied twice. `toLocal` wraps the longitude
+difference. Verification uses actual transformed vertices: each is converted back to geography and forward again through
+an independent wrapped transform. Maximum vertex error: **0.016 m** across all five fixtures; extent width error 0 %.
+
+## Track E — eviction campaign (LIVE-R3-06)
+
+Twelve advances (480 m) produced 123 tile evictions and **597 instanced-mesh disposals** against 907 constructions, 310
+live, **0 shared disposals** and 0 mesh problems. The disposal path is exercised, not merely present.
+
+## Track G — split timings (LIVE-R3-07)
+
+Planning and ownership resolution are timed in separate intervals (`t1 - t0` and `t2 - t1`). Timing arrays and build
+durations are bounded at 400 samples. Native performance remains unmeasured.
+
+## Not delivered
+
+- Context-loss restore, triangle-intersection continuity between resolutions, and the 64-subdivision ownership cap were
+  not exercised.
+- A walk-back return test was not run; the reset-return fixture is reported alone.
