@@ -1,0 +1,5 @@
+Audit CPU target: {"requested":4,"applied":4}
+AUDIT {"tool":"preflight","verdict":"not-evaluated","kind":"acceptance","reason":"preflight measures nothing, so it evaluates no M1 criterion","validity":"valid","acceptance":"not-evaluated","implementationHead":"2b21e91bb0c05656c61cf00b2b518e388a6a0550","toolingHead":"58f351bc97bb03850b090d2465193522b98e5d15","matchesFrozen":true,"file":"C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\preflight-2b21e91b-2026-12-02T02-24-31-557Z-2e48e3.json"}
+page errors: none
+runner: 1 passed, 0 failed (returned counts) — ok: every check passed
+Exit 0

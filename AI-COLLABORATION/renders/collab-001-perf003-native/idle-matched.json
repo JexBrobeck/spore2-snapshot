@@ -1,0 +1,1758 @@
+{
+  "browser": "158.0.8127.38",
+  "headed": false,
+  "system": {
+    "gpu": {
+      "devices": [
+        {
+          "vendorId": 32902,
+          "deviceId": 16018,
+          "subSysId": 154144808,
+          "revision": 0,
+          "vendorString": "",
+          "deviceString": "Intel(R) UHD Graphics 630",
+          "driverVendor": "Intel",
+          "driverVersion": "31.0.101.2141"
+        },
+        {
+          "vendorId": 4098,
+          "deviceId": 27039,
+          "subSysId": 3172210710,
+          "revision": 199,
+          "vendorString": "",
+          "deviceString": "Radeon RX550/550 Series",
+          "driverVendor": "",
+          "driverVersion": "31.0.21924.61"
+        },
+        {
+          "vendorId": 5140,
+          "deviceId": 140,
+          "subSysId": 0,
+          "revision": 0,
+          "vendorString": "",
+          "deviceString": "Microsoft Basic Render Driver",
+          "driverVendor": "",
+          "driverVersion": "10.0.26100.10068"
+        }
+      ],
+      "auxAttributes": {
+        "amdSwitchable": false,
+        "bgra8OverlaySupport": "DIRECT",
+        "canSupportThreadedTextureMailbox": false,
+        "directComposition": true,
+        "directMLFeatureLevel": "Not supported",
+        "directRenderingVersion": "",
+        "displayType": "ANGLE_D3D11",
+        "dx12FeatureLevel": "Not supported",
+        "glExtensions": "GL_AMD_performance_monitor GL_ANGLE_base_vertex_base_instance_shader_builtin GL_ANGLE_blob_cache GL_ANGLE_client_arrays GL_ANGLE_clip_cull_distance GL_ANGLE_copy_texture_3d GL_ANGLE_depth_texture GL_ANGLE_framebuffer_blit GL_ANGLE_framebuffer_multisample GL_ANGLE_get_serialized_context_string GL_ANGLE_get_tex_level_parameter GL_ANGLE_instanced_arrays GL_ANGLE_memory_size GL_ANGLE_multiview_multisample GL_ANGLE_pack_reverse_row_order GL_ANGLE_polygon_mode GL_ANGLE_program_binary_readiness_query GL_ANGLE_program_cache_control GL_ANGLE_provoking_vertex GL_ANGLE_renderability_validation GL_ANGLE_request_extension GL_ANGLE_robust_client_memory GL_ANGLE_shader_pixel_local_storage GL_ANGLE_shader_pixel_local_storage_coherent GL_ANGLE_stencil_texturing GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ANGLE_texture_multisample GL_ANGLE_texture_usage GL_ANGLE_translated_shader_source GL_APPLE_clip_distance GL_ARM_rgba8 GL_CHROMIUM_bind_generates_resource GL_CHROMIUM_bind_uniform_location GL_CHROMIUM_copy_compressed_texture GL_CHROMIUM_copy_texture GL_CHROMIUM_lose_context GL_EXT_EGL_image_external_wrap_modes GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_debug_label GL_EXT_debug_marker GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB GL_EXT_shader_texture_lod GL_EXT_texture_border_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_filter_anisotropic GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_rg GL_EXT_texture_storage GL_EXT_texture_type_2_10_10_10_REV GL_EXT_unpack_subimage GL_KHR_debug GL_KHR_parallel_shader_compile GL_KHR_robustness GL_NV_EGL_stream_consumer_external GL_NV_fence GL_NV_framebuffer_blit GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_shader_noperspective_interpolation GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_depth24 GL_OES_depth32 GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_get_program_binary GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_surfaceless_context GL_OES_texture_border_clamp GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_vertex_array_object GL_OVR_multiview GL_OVR_multiview2 ",
+        "glImplementationParts": "(gl=egl-angle,angle=d3d11)",
+        "glRenderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.2141)",
+        "glResetNotificationStrategy": 33362,
+        "glVendor": "Google Inc. (Intel)",
+        "glVersion": "OpenGL ES 3.0 (ANGLE 2.1.29257 git hash: 1f6526a566c2)",
+        "glWsExtensions": "EGL_EXT_create_context_robustness EGL_ANGLE_d3d_share_handle_client_buffer EGL_ANGLE_d3d_texture_client_buffer EGL_ANGLE_surface_d3d_texture_2d_share_handle EGL_ANGLE_query_surface_pointer EGL_ANGLE_window_fixed_size EGL_ANGLE_keyed_mutex EGL_ANGLE_surface_orientation EGL_ANGLE_direct_composition EGL_NV_post_sub_buffer EGL_KHR_create_context EGL_KHR_image EGL_KHR_image_base EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_gl_renderbuffer_image EGL_KHR_get_all_proc_addresses EGL_KHR_stream EGL_KHR_stream_consumer_gltexture EGL_NV_stream_consumer_gltexture_yuv EGL_ANGLE_stream_producer_d3d_texture EGL_ANGLE_create_context_webgl_compatibility EGL_CHROMIUM_create_context_bind_generates_resource EGL_CHROMIUM_sync_control EGL_EXT_pixel_format_float EGL_KHR_surfaceless_context EGL_ANGLE_display_texture_share_group EGL_ANGLE_display_semaphore_share_group EGL_ANGLE_create_context_client_arrays EGL_ANGLE_program_cache_control EGL_ANGLE_robust_resource_initialization EGL_ANGLE_create_context_extensions_enabled EGL_ANDROID_blob_cache EGL_ANDROID_recordable EGL_ANGLE_image_d3d11_texture EGL_ANGLE_create_context_backwards_compatible EGL_KHR_no_config_context EGL_KHR_create_context_no_error EGL_KHR_reusable_sync EGL_ANGLE_memory_usage_report ",
+        "glWsVendor": "Google Inc. (Intel)",
+        "glWsVersion": "1.5 (ANGLE 2.1.29257 git hash: 1f6526a566c2)",
+        "inProcessGpu": false,
+        "initializationTime": 0.281755,
+        "isAsan": false,
+        "isClangCoverage": false,
+        "jpegDecodeAcceleratorSupported": false,
+        "maxMsaaSamples": "16",
+        "nv12OverlaySupport": "DIRECT",
+        "optimus": false,
+        "p010OverlaySupport": "SOFTWARE",
+        "passthroughCmdDecoder": true,
+        "pixelShaderVersion": "5.0",
+        "processCrashCount": 0,
+        "rgb10a2OverlaySupport": "SOFTWARE",
+        "sandboxed": false,
+        "skiaBackendType": "GaneshGL",
+        "subpixelFontRendering": true,
+        "supportsD3dSharedImages": true,
+        "supportsDirectML": false,
+        "supportsDx12": false,
+        "supportsOverlays": true,
+        "supportsVulkan": false,
+        "targetCpuBits": 64,
+        "vertexShaderVersion": "5.0",
+        "visibilityCallbackCallCount": 0,
+        "vulkanVersion": "Not supported",
+        "yuy2OverlaySupport": "DIRECT"
+      },
+      "featureStatus": {
+        "2d_canvas": "enabled",
+        "direct_rendering_display_compositor": "disabled_off_ok",
+        "gpu_compositing": "enabled",
+        "multiple_raster_threads": "enabled_on",
+        "opengl": "enabled_on",
+        "rasterization": "enabled",
+        "skia_graphite": "disabled_off",
+        "trees_in_viz": "disabled_off",
+        "video_decode": "enabled",
+        "video_encode": "enabled",
+        "webgl": "enabled",
+        "webgpu": "enabled",
+        "webnn": "disabled_off"
+      },
+      "driverBugWorkarounds": [
+        "check_ycbcr_studio_g22_left_p709_for_nv12_support",
+        "d3d12_encode_packed_format_dpb_sizing",
+        "disable_accelerated_vp9_encode",
+        "disable_d3d12_av1_multi_ref_encoding",
+        "disable_d3d12_h264_encoder_non_reference_frames",
+        "disable_d3d12_hevc_encoding",
+        "disable_d3d12_video_encoder",
+        "disable_decode_swap_chain",
+        "disable_direct_composition_sw_video_overlays",
+        "disable_hevc_hmft_cbr_encoding",
+        "disable_video_overlay_if_moving",
+        "disable_vp9_hmft_temporal_encoding",
+        "disable_vp_auto_hdr",
+        "disable_vp_super_resolution",
+        "enable_bgra8_overlays_with_yuv_overlay_support",
+        "enable_webgl_timer_query_extensions",
+        "exit_on_context_lost",
+        "limit_d3d12_av1_profile_to_main",
+        "max_msaa_sample_count_4",
+        "msaa_is_slow",
+        "msaa_is_slow_2",
+        "no_downscaled_overlay_promotion",
+        "use_first_valid_ref_for_av1_invalid_ref",
+        "disabled_extension_GL_KHR_blend_equation_advanced",
+        "disabled_extension_GL_KHR_blend_equation_advanced_coherent"
+      ],
+      "videoDecoding": [],
+      "videoEncoding": []
+    },
+    "modelName": "",
+    "modelVersion": "",
+    "commandLine": "\"C:/Program Files/Google/Chrome/Application/chrome.exe\" --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=\"C:\\Users\\Brendan\\AppData\\Local\\Temp\\playwright_chromiumdev_profile-KHUx7S\" --remote-debugging-pipe --no-startup-window --noerrdialogs --flag-switches-begin --flag-switches-end --enable-unsafe-swiftshader"
+  },
+  "samples": [
+    {
+      "name": "idle-matched",
+      "viewport": {
+        "width": 400,
+        "height": 850,
+        "dpr": 2,
+        "visibility": "visible"
+      },
+      "throttle": {
+        "requested": 1,
+        "applied": 1
+      },
+      "requestedMs": 2600,
+      "elapsedMs": 2609.0999999046326,
+      "callbacks": [
+        {
+          "stamp": 2693.2,
+          "observed": 2705.5
+        },
+        {
+          "stamp": 2709.8,
+          "observed": 2710.100000023842
+        },
+        {
+          "stamp": 2726.5,
+          "observed": 2726.899999976158
+        },
+        {
+          "stamp": 2743.2,
+          "observed": 2743.5
+        },
+        {
+          "stamp": 2759.9,
+          "observed": 2760.399999976158
+        },
+        {
+          "stamp": 2776.6,
+          "observed": 2778.7999999523163
+        },
+        {
+          "stamp": 2793.3,
+          "observed": 2793.899999976158
+        },
+        {
+          "stamp": 2810.1,
+          "observed": 2810.600000023842
+        },
+        {
+          "stamp": 2826.6,
+          "observed": 2828.7999999523163
+        },
+        {
+          "stamp": 2843.3,
+          "observed": 2843.7000000476837
+        },
+        {
+          "stamp": 2860,
+          "observed": 2860.2999999523163
+        },
+        {
+          "stamp": 2876.6,
+          "observed": 2876.899999976158
+        },
+        {
+          "stamp": 2893.4,
+          "observed": 2893.7000000476837
+        },
+        {
+          "stamp": 2910,
+          "observed": 2910.5
+        },
+        {
+          "stamp": 2926.8,
+          "observed": 2927.2000000476837
+        },
+        {
+          "stamp": 2943.4,
+          "observed": 2943.7000000476837
+        },
+        {
+          "stamp": 2960.1,
+          "observed": 2960.399999976158
+        },
+        {
+          "stamp": 2976.8,
+          "observed": 2977.2000000476837
+        },
+        {
+          "stamp": 2993.5,
+          "observed": 2993.899999976158
+        },
+        {
+          "stamp": 3010.2,
+          "observed": 3010.7000000476837
+        },
+        {
+          "stamp": 3026.9,
+          "observed": 3027.2999999523163
+        },
+        {
+          "stamp": 3043.5,
+          "observed": 3044
+        },
+        {
+          "stamp": 3060.2,
+          "observed": 3064.100000023842
+        },
+        {
+          "stamp": 3077,
+          "observed": 3077.7000000476837
+        },
+        {
+          "stamp": 3093.6,
+          "observed": 3097.2999999523163
+        },
+        {
+          "stamp": 3110.3,
+          "observed": 3110.600000023842
+        },
+        {
+          "stamp": 3127.2,
+          "observed": 3127.5
+        },
+        {
+          "stamp": 3143.6,
+          "observed": 3146.399999976158
+        },
+        {
+          "stamp": 3160.3,
+          "observed": 3170.100000023842
+        },
+        {
+          "stamp": 3177,
+          "observed": 3180.2999999523163
+        },
+        {
+          "stamp": 3193.9,
+          "observed": 3196.2999999523163
+        },
+        {
+          "stamp": 3210.4,
+          "observed": 3218.100000023842
+        },
+        {
+          "stamp": 3227,
+          "observed": 3227.399999976158
+        },
+        {
+          "stamp": 3243.7,
+          "observed": 3247.100000023842
+        },
+        {
+          "stamp": 3260.4,
+          "observed": 3260.7999999523163
+        },
+        {
+          "stamp": 3277.1,
+          "observed": 3277.399999976158
+        },
+        {
+          "stamp": 3293.8,
+          "observed": 3296.7999999523163
+        },
+        {
+          "stamp": 3310.4,
+          "observed": 3310.7999999523163
+        },
+        {
+          "stamp": 3327.2,
+          "observed": 3327.5
+        },
+        {
+          "stamp": 3343.8,
+          "observed": 3344.100000023842
+        },
+        {
+          "stamp": 3360.5,
+          "observed": 3360.899999976158
+        },
+        {
+          "stamp": 3377.2,
+          "observed": 3377.600000023842
+        },
+        {
+          "stamp": 3393.8,
+          "observed": 3394.2999999523163
+        },
+        {
+          "stamp": 3410.5,
+          "observed": 3414
+        },
+        {
+          "stamp": 3427.2,
+          "observed": 3427.600000023842
+        },
+        {
+          "stamp": 3444,
+          "observed": 3444.2000000476837
+        },
+        {
+          "stamp": 3460.6,
+          "observed": 3461.100000023842
+        },
+        {
+          "stamp": 3477.3,
+          "observed": 3480.2999999523163
+        },
+        {
+          "stamp": 3494,
+          "observed": 3496.899999976158
+        },
+        {
+          "stamp": 3510.8,
+          "observed": 3513.100000023842
+        },
+        {
+          "stamp": 3527.3,
+          "observed": 3530.100000023842
+        },
+        {
+          "stamp": 3544.1,
+          "observed": 3547.7999999523163
+        },
+        {
+          "stamp": 3560.9,
+          "observed": 3564.399999976158
+        },
+        {
+          "stamp": 3577.4,
+          "observed": 3580.2999999523163
+        },
+        {
+          "stamp": 3594,
+          "observed": 3594.7000000476837
+        },
+        {
+          "stamp": 3610.7,
+          "observed": 3611.399999976158
+        },
+        {
+          "stamp": 3627.5,
+          "observed": 3629.899999976158
+        },
+        {
+          "stamp": 3644.1,
+          "observed": 3645.2000000476837
+        },
+        {
+          "stamp": 3660.8,
+          "observed": 3661.399999976158
+        },
+        {
+          "stamp": 3677.7,
+          "observed": 3678
+        },
+        {
+          "stamp": 3694.2,
+          "observed": 3694.600000023842
+        },
+        {
+          "stamp": 3710.8,
+          "observed": 3711.2999999523163
+        },
+        {
+          "stamp": 3727.5,
+          "observed": 3727.899999976158
+        },
+        {
+          "stamp": 3744.2,
+          "observed": 3744.5
+        },
+        {
+          "stamp": 3760.9,
+          "observed": 3761.2000000476837
+        },
+        {
+          "stamp": 3777.6,
+          "observed": 3778
+        },
+        {
+          "stamp": 3794.3,
+          "observed": 3795.100000023842
+        },
+        {
+          "stamp": 3810.9,
+          "observed": 3811.2000000476837
+        },
+        {
+          "stamp": 3827.7,
+          "observed": 3828
+        },
+        {
+          "stamp": 3844.4,
+          "observed": 3844.600000023842
+        },
+        {
+          "stamp": 3861,
+          "observed": 3861.2999999523163
+        },
+        {
+          "stamp": 3877.7,
+          "observed": 3878
+        },
+        {
+          "stamp": 3894.6,
+          "observed": 3894.7000000476837
+        },
+        {
+          "stamp": 3911.1,
+          "observed": 3911.600000023842
+        },
+        {
+          "stamp": 3927.7,
+          "observed": 3929.399999976158
+        },
+        {
+          "stamp": 3944.5,
+          "observed": 3944.7000000476837
+        },
+        {
+          "stamp": 3961.1,
+          "observed": 3963.7999999523163
+        },
+        {
+          "stamp": 3977.8,
+          "observed": 3980.2000000476837
+        },
+        {
+          "stamp": 3994.5,
+          "observed": 3995
+        },
+        {
+          "stamp": 4011.2,
+          "observed": 4011.5
+        },
+        {
+          "stamp": 4027.9,
+          "observed": 4028.2000000476837
+        },
+        {
+          "stamp": 4044.5,
+          "observed": 4047.5
+        },
+        {
+          "stamp": 4061.3,
+          "observed": 4061.7999999523163
+        },
+        {
+          "stamp": 4078.1,
+          "observed": 4079.100000023842
+        },
+        {
+          "stamp": 4094.6,
+          "observed": 4097
+        },
+        {
+          "stamp": 4111.3,
+          "observed": 4111.600000023842
+        },
+        {
+          "stamp": 4132.5,
+          "observed": 4134.700000047684
+        },
+        {
+          "stamp": 4144.6,
+          "observed": 4150
+        },
+        {
+          "stamp": 4161.3,
+          "observed": 4161.899999976158
+        },
+        {
+          "stamp": 4178,
+          "observed": 4178.399999976158
+        },
+        {
+          "stamp": 4194.7,
+          "observed": 4195.700000047684
+        },
+        {
+          "stamp": 4211.3,
+          "observed": 4215.200000047684
+        },
+        {
+          "stamp": 4228.1,
+          "observed": 4230.200000047684
+        },
+        {
+          "stamp": 4244.7,
+          "observed": 4245.200000047684
+        },
+        {
+          "stamp": 4261.4,
+          "observed": 4264
+        },
+        {
+          "stamp": 4278.1,
+          "observed": 4283.100000023842
+        },
+        {
+          "stamp": 4294.8,
+          "observed": 4303.100000023842
+        },
+        {
+          "stamp": 4311.4,
+          "observed": 4315.799999952316
+        },
+        {
+          "stamp": 4328.2,
+          "observed": 4333.899999976158
+        },
+        {
+          "stamp": 4344.8,
+          "observed": 4345.299999952316
+        },
+        {
+          "stamp": 4361.5,
+          "observed": 4367
+        },
+        {
+          "stamp": 4378.1,
+          "observed": 4381.399999976158
+        },
+        {
+          "stamp": 4395,
+          "observed": 4395.5
+        },
+        {
+          "stamp": 4411.6,
+          "observed": 4420.399999976158
+        },
+        {
+          "stamp": 4428.2,
+          "observed": 4428.700000047684
+        },
+        {
+          "stamp": 4444.9,
+          "observed": 4445.399999976158
+        },
+        {
+          "stamp": 4461.6,
+          "observed": 4467.899999976158
+        },
+        {
+          "stamp": 4478.3,
+          "observed": 4481.399999976158
+        },
+        {
+          "stamp": 4495,
+          "observed": 4497.200000047684
+        },
+        {
+          "stamp": 4511.8,
+          "observed": 4513.200000047684
+        },
+        {
+          "stamp": 4528.3,
+          "observed": 4537
+        },
+        {
+          "stamp": 4545,
+          "observed": 4546.299999952316
+        },
+        {
+          "stamp": 4561.7,
+          "observed": 4564.200000047684
+        },
+        {
+          "stamp": 4578.4,
+          "observed": 4580.799999952316
+        },
+        {
+          "stamp": 4595.1,
+          "observed": 4598.600000023842
+        },
+        {
+          "stamp": 4611.7,
+          "observed": 4612.600000023842
+        },
+        {
+          "stamp": 4628.4,
+          "observed": 4629.5
+        },
+        {
+          "stamp": 4645.1,
+          "observed": 4645.399999976158
+        },
+        {
+          "stamp": 4661.8,
+          "observed": 4663.799999952316
+        },
+        {
+          "stamp": 4678.7,
+          "observed": 4680.399999976158
+        },
+        {
+          "stamp": 4695.2,
+          "observed": 4698.5
+        },
+        {
+          "stamp": 4711.9,
+          "observed": 4716.200000047684
+        },
+        {
+          "stamp": 4728.6,
+          "observed": 4731.5
+        },
+        {
+          "stamp": 4745.2,
+          "observed": 4748.5
+        },
+        {
+          "stamp": 4761.9,
+          "observed": 4765.5
+        },
+        {
+          "stamp": 4778.6,
+          "observed": 4780.899999976158
+        },
+        {
+          "stamp": 4795.3,
+          "observed": 4798.600000023842
+        },
+        {
+          "stamp": 4811.9,
+          "observed": 4817.799999952316
+        },
+        {
+          "stamp": 4828.6,
+          "observed": 4829.100000023842
+        },
+        {
+          "stamp": 4845.4,
+          "observed": 4845.700000047684
+        },
+        {
+          "stamp": 4862,
+          "observed": 4863
+        },
+        {
+          "stamp": 4878.9,
+          "observed": 4881.100000023842
+        },
+        {
+          "stamp": 4895.4,
+          "observed": 4895.700000047684
+        },
+        {
+          "stamp": 4912,
+          "observed": 4912.700000047684
+        },
+        {
+          "stamp": 4928.8,
+          "observed": 4931
+        },
+        {
+          "stamp": 4945.5,
+          "observed": 4945.799999952316
+        },
+        {
+          "stamp": 4962.1,
+          "observed": 4963.899999976158
+        },
+        {
+          "stamp": 4978.8,
+          "observed": 4979.299999952316
+        },
+        {
+          "stamp": 4995.5,
+          "observed": 4996
+        },
+        {
+          "stamp": 5012.2,
+          "observed": 5012.700000047684
+        },
+        {
+          "stamp": 5028.9,
+          "observed": 5029.700000047684
+        },
+        {
+          "stamp": 5045.6,
+          "observed": 5046
+        },
+        {
+          "stamp": 5062.2,
+          "observed": 5063.299999952316
+        },
+        {
+          "stamp": 5078.9,
+          "observed": 5080.899999976158
+        },
+        {
+          "stamp": 5095.6,
+          "observed": 5096.299999952316
+        },
+        {
+          "stamp": 5112.2,
+          "observed": 5113.200000047684
+        },
+        {
+          "stamp": 5128.9,
+          "observed": 5129.5
+        },
+        {
+          "stamp": 5145.6,
+          "observed": 5147.399999976158
+        },
+        {
+          "stamp": 5162.3,
+          "observed": 5163.299999952316
+        },
+        {
+          "stamp": 5179,
+          "observed": 5179.600000023842
+        },
+        {
+          "stamp": 5195.7,
+          "observed": 5196.399999976158
+        },
+        {
+          "stamp": 5212.5,
+          "observed": 5214.899999976158
+        },
+        {
+          "stamp": 5229,
+          "observed": 5231
+        },
+        {
+          "stamp": 5245.7,
+          "observed": 5247.600000023842
+        },
+        {
+          "stamp": 5262.5,
+          "observed": 5263.399999976158
+        },
+        {
+          "stamp": 5279.1,
+          "observed": 5281.5
+        },
+        {
+          "stamp": 5295.8,
+          "observed": 5297.600000023842
+        },
+        {
+          "stamp": 5312.6,
+          "observed": 5314.299999952316
+        }
+      ],
+      "callbackCount": 158,
+      "distinctTimestamps": 158,
+      "intervals": [
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.700000000000273,
+        16.699999999999818,
+        16.700000000000273,
+        16.799999999999727,
+        16.5,
+        16.700000000000273,
+        16.699999999999818,
+        16.59999999999991,
+        16.800000000000182,
+        16.59999999999991,
+        16.800000000000182,
+        16.59999999999991,
+        16.699999999999818,
+        16.700000000000273,
+        16.699999999999818,
+        16.699999999999818,
+        16.700000000000273,
+        16.59999999999991,
+        16.699999999999818,
+        16.800000000000182,
+        16.59999999999991,
+        16.700000000000273,
+        16.899999999999636,
+        16.40000000000009,
+        16.700000000000273,
+        16.699999999999818,
+        16.90000000000009,
+        16.5,
+        16.59999999999991,
+        16.699999999999818,
+        16.700000000000273,
+        16.699999999999818,
+        16.700000000000273,
+        16.59999999999991,
+        16.799999999999727,
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.800000000000182,
+        16.59999999999991,
+        16.700000000000273,
+        16.699999999999818,
+        16.800000000000182,
+        16.5,
+        16.799999999999727,
+        16.800000000000182,
+        16.5,
+        16.59999999999991,
+        16.699999999999818,
+        16.800000000000182,
+        16.59999999999991,
+        16.700000000000273,
+        16.899999999999636,
+        16.5,
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.700000000000273,
+        16.699999999999818,
+        16.700000000000273,
+        16.59999999999991,
+        16.799999999999727,
+        16.700000000000273,
+        16.59999999999991,
+        16.699999999999818,
+        16.90000000000009,
+        16.5,
+        16.59999999999991,
+        16.800000000000182,
+        16.59999999999991,
+        16.700000000000273,
+        16.699999999999818,
+        16.699999999999818,
+        16.700000000000273,
+        16.59999999999991,
+        16.800000000000182,
+        16.799999999999727,
+        16.5,
+        16.700000000000273,
+        21.199999999999818,
+        12.100000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.600000000000364,
+        16.800000000000182,
+        16.599999999999454,
+        16.699999999999818,
+        16.700000000000728,
+        16.699999999999818,
+        16.599999999999454,
+        16.800000000000182,
+        16.600000000000364,
+        16.699999999999818,
+        16.600000000000364,
+        16.899999999999636,
+        16.600000000000364,
+        16.599999999999454,
+        16.699999999999818,
+        16.700000000000728,
+        16.699999999999818,
+        16.699999999999818,
+        16.800000000000182,
+        16.5,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.700000000000728,
+        16.599999999999454,
+        16.699999999999818,
+        16.700000000000728,
+        16.699999999999818,
+        16.899999999999636,
+        16.5,
+        16.699999999999818,
+        16.700000000000728,
+        16.599999999999454,
+        16.699999999999818,
+        16.700000000000728,
+        16.699999999999818,
+        16.599999999999454,
+        16.700000000000728,
+        16.799999999999272,
+        16.600000000000364,
+        16.899999999999636,
+        16.5,
+        16.600000000000364,
+        16.800000000000182,
+        16.699999999999818,
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.700000000000728,
+        16.599999999999454,
+        16.699999999999818,
+        16.700000000000728,
+        16.599999999999454,
+        16.699999999999818,
+        16.700000000000728,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.800000000000182,
+        16.5,
+        16.699999999999818,
+        16.800000000000182,
+        16.600000000000364,
+        16.699999999999818,
+        16.800000000000182
+      ]
+    },
+    {
+      "name": "idle-matched",
+      "viewport": {
+        "width": 400,
+        "height": 850,
+        "dpr": 2,
+        "visibility": "visible"
+      },
+      "throttle": {
+        "requested": 4,
+        "applied": 4
+      },
+      "requestedMs": 2600,
+      "elapsedMs": 2608.100000023842,
+      "callbacks": [
+        {
+          "stamp": 6196.7,
+          "observed": 6210.5
+        },
+        {
+          "stamp": 6213.3,
+          "observed": 6216.700000047684
+        },
+        {
+          "stamp": 6230,
+          "observed": 6235.200000047684
+        },
+        {
+          "stamp": 6246.7,
+          "observed": 6254.899999976158
+        },
+        {
+          "stamp": 6263.4,
+          "observed": 6266.600000023842
+        },
+        {
+          "stamp": 6280.1,
+          "observed": 6287.700000047684
+        },
+        {
+          "stamp": 6296.8,
+          "observed": 6300.399999976158
+        },
+        {
+          "stamp": 6313.5,
+          "observed": 6318.600000023842
+        },
+        {
+          "stamp": 6330.1,
+          "observed": 6330.399999976158
+        },
+        {
+          "stamp": 6346.8,
+          "observed": 6349.799999952316
+        },
+        {
+          "stamp": 6363.5,
+          "observed": 6365.799999952316
+        },
+        {
+          "stamp": 6380.2,
+          "observed": 6380.600000023842
+        },
+        {
+          "stamp": 6396.9,
+          "observed": 6397.700000047684
+        },
+        {
+          "stamp": 6413.6,
+          "observed": 6415.700000047684
+        },
+        {
+          "stamp": 6430.2,
+          "observed": 6430.899999976158
+        },
+        {
+          "stamp": 6446.9,
+          "observed": 6448.100000023842
+        },
+        {
+          "stamp": 6463.6,
+          "observed": 6472.799999952316
+        },
+        {
+          "stamp": 6480.5,
+          "observed": 6488.299999952316
+        },
+        {
+          "stamp": 6496.9,
+          "observed": 6509.600000023842
+        },
+        {
+          "stamp": 6513.6,
+          "observed": 6523.200000047684
+        },
+        {
+          "stamp": 6530.3,
+          "observed": 6536.200000047684
+        },
+        {
+          "stamp": 6547,
+          "observed": 6552.799999952316
+        },
+        {
+          "stamp": 6563.7,
+          "observed": 6566.100000023842
+        },
+        {
+          "stamp": 6580.3,
+          "observed": 6585.899999976158
+        },
+        {
+          "stamp": 6597,
+          "observed": 6599.899999976158
+        },
+        {
+          "stamp": 6613.8,
+          "observed": 6619.799999952316
+        },
+        {
+          "stamp": 6630.5,
+          "observed": 6637.700000047684
+        },
+        {
+          "stamp": 6647.1,
+          "observed": 6652.799999952316
+        },
+        {
+          "stamp": 6663.8,
+          "observed": 6666.399999976158
+        },
+        {
+          "stamp": 6680.5,
+          "observed": 6681.200000047684
+        },
+        {
+          "stamp": 6697.1,
+          "observed": 6707.200000047684
+        },
+        {
+          "stamp": 6713.8,
+          "observed": 6718.600000023842
+        },
+        {
+          "stamp": 6730.6,
+          "observed": 6735.899999976158
+        },
+        {
+          "stamp": 6747.3,
+          "observed": 6752.700000047684
+        },
+        {
+          "stamp": 6763.9,
+          "observed": 6767.299999952316
+        },
+        {
+          "stamp": 6780.5,
+          "observed": 6784.399999976158
+        },
+        {
+          "stamp": 6797.4,
+          "observed": 6803.100000023842
+        },
+        {
+          "stamp": 6813.9,
+          "observed": 6817.899999976158
+        },
+        {
+          "stamp": 6830.6,
+          "observed": 6837.5
+        },
+        {
+          "stamp": 6847.3,
+          "observed": 6850.899999976158
+        },
+        {
+          "stamp": 6864,
+          "observed": 6870.700000047684
+        },
+        {
+          "stamp": 6880.7,
+          "observed": 6890.299999952316
+        },
+        {
+          "stamp": 6897.4,
+          "observed": 6901.600000023842
+        },
+        {
+          "stamp": 6914.1,
+          "observed": 6918.200000047684
+        },
+        {
+          "stamp": 6930.7,
+          "observed": 6937.200000047684
+        },
+        {
+          "stamp": 6947.4,
+          "observed": 6954.100000023842
+        },
+        {
+          "stamp": 6964.1,
+          "observed": 6970
+        },
+        {
+          "stamp": 6980.7,
+          "observed": 6987.399999976158
+        },
+        {
+          "stamp": 6997.5,
+          "observed": 7003.5
+        },
+        {
+          "stamp": 7014.1,
+          "observed": 7025.399999976158
+        },
+        {
+          "stamp": 7030.8,
+          "observed": 7039.5
+        },
+        {
+          "stamp": 7047.5,
+          "observed": 7055.600000023842
+        },
+        {
+          "stamp": 7064.2,
+          "observed": 7071.100000023842
+        },
+        {
+          "stamp": 7080.9,
+          "observed": 7088.899999976158
+        },
+        {
+          "stamp": 7097.6,
+          "observed": 7105.399999976158
+        },
+        {
+          "stamp": 7114.3,
+          "observed": 7121.899999976158
+        },
+        {
+          "stamp": 7131,
+          "observed": 7137.799999952316
+        },
+        {
+          "stamp": 7147.6,
+          "observed": 7151.399999976158
+        },
+        {
+          "stamp": 7164.4,
+          "observed": 7164.700000047684
+        },
+        {
+          "stamp": 7181,
+          "observed": 7193.5
+        },
+        {
+          "stamp": 7197.7,
+          "observed": 7200.799999952316
+        },
+        {
+          "stamp": 7214.4,
+          "observed": 7223.299999952316
+        },
+        {
+          "stamp": 7231.1,
+          "observed": 7231.700000047684
+        },
+        {
+          "stamp": 7247.7,
+          "observed": 7251.600000023842
+        },
+        {
+          "stamp": 7264.4,
+          "observed": 7267
+        },
+        {
+          "stamp": 7281.1,
+          "observed": 7287.700000047684
+        },
+        {
+          "stamp": 7297.8,
+          "observed": 7305.899999976158
+        },
+        {
+          "stamp": 7314.4,
+          "observed": 7322.700000047684
+        },
+        {
+          "stamp": 7331.1,
+          "observed": 7334.5
+        },
+        {
+          "stamp": 7347.8,
+          "observed": 7356.299999952316
+        },
+        {
+          "stamp": 7364.5,
+          "observed": 7375.700000047684
+        },
+        {
+          "stamp": 7381.2,
+          "observed": 7388.299999952316
+        },
+        {
+          "stamp": 7397.9,
+          "observed": 7398.5
+        },
+        {
+          "stamp": 7414.5,
+          "observed": 7420.299999952316
+        },
+        {
+          "stamp": 7431.3,
+          "observed": 7437.100000023842
+        },
+        {
+          "stamp": 7447.9,
+          "observed": 7455.200000047684
+        },
+        {
+          "stamp": 7464.6,
+          "observed": 7470.899999976158
+        },
+        {
+          "stamp": 7481.2,
+          "observed": 7488.200000047684
+        },
+        {
+          "stamp": 7498,
+          "observed": 7505.5
+        },
+        {
+          "stamp": 7514.6,
+          "observed": 7525.600000023842
+        },
+        {
+          "stamp": 7531.3,
+          "observed": 7531.799999952316
+        },
+        {
+          "stamp": 7548,
+          "observed": 7556.399999976158
+        },
+        {
+          "stamp": 7564.7,
+          "observed": 7565.700000047684
+        },
+        {
+          "stamp": 7581.4,
+          "observed": 7586.799999952316
+        },
+        {
+          "stamp": 7598,
+          "observed": 7601.200000047684
+        },
+        {
+          "stamp": 7614.7,
+          "observed": 7620.700000047684
+        },
+        {
+          "stamp": 7631.4,
+          "observed": 7635.299999952316
+        },
+        {
+          "stamp": 7648.1,
+          "observed": 7651.100000023842
+        },
+        {
+          "stamp": 7664.8,
+          "observed": 7670.600000023842
+        },
+        {
+          "stamp": 7681.5,
+          "observed": 7688.899999976158
+        },
+        {
+          "stamp": 7698.2,
+          "observed": 7705.100000023842
+        },
+        {
+          "stamp": 7714.8,
+          "observed": 7721.600000023842
+        },
+        {
+          "stamp": 7731.5,
+          "observed": 7735.399999976158
+        },
+        {
+          "stamp": 7748.3,
+          "observed": 7756.299999952316
+        },
+        {
+          "stamp": 7764.9,
+          "observed": 7770.600000023842
+        },
+        {
+          "stamp": 7781.7,
+          "observed": 7784.899999976158
+        },
+        {
+          "stamp": 7798.2,
+          "observed": 7803.600000023842
+        },
+        {
+          "stamp": 7815,
+          "observed": 7816.799999952316
+        },
+        {
+          "stamp": 7831.6,
+          "observed": 7835
+        },
+        {
+          "stamp": 7848.3,
+          "observed": 7848.600000023842
+        },
+        {
+          "stamp": 7865,
+          "observed": 7872.600000023842
+        },
+        {
+          "stamp": 7881.9,
+          "observed": 7888
+        },
+        {
+          "stamp": 7898.4,
+          "observed": 7906.600000023842
+        },
+        {
+          "stamp": 7915,
+          "observed": 7918.5
+        },
+        {
+          "stamp": 7931.8,
+          "observed": 7937.600000023842
+        },
+        {
+          "stamp": 7948.4,
+          "observed": 7952.700000047684
+        },
+        {
+          "stamp": 7965.1,
+          "observed": 7968
+        },
+        {
+          "stamp": 7981.8,
+          "observed": 7985.399999976158
+        },
+        {
+          "stamp": 7998.5,
+          "observed": 8000.399999976158
+        },
+        {
+          "stamp": 8015.1,
+          "observed": 8018.700000047684
+        },
+        {
+          "stamp": 8031.9,
+          "observed": 8033.100000023842
+        },
+        {
+          "stamp": 8048.5,
+          "observed": 8057.600000023842
+        },
+        {
+          "stamp": 8065.4,
+          "observed": 8069.200000047684
+        },
+        {
+          "stamp": 8081.9,
+          "observed": 8089.299999952316
+        },
+        {
+          "stamp": 8098.6,
+          "observed": 8106
+        },
+        {
+          "stamp": 8115.2,
+          "observed": 8119.600000023842
+        },
+        {
+          "stamp": 8132,
+          "observed": 8134.200000047684
+        },
+        {
+          "stamp": 8148.6,
+          "observed": 8157.700000047684
+        },
+        {
+          "stamp": 8165.3,
+          "observed": 8168.799999952316
+        },
+        {
+          "stamp": 8182,
+          "observed": 8186.200000047684
+        },
+        {
+          "stamp": 8198.7,
+          "observed": 8199.299999952316
+        },
+        {
+          "stamp": 8215.3,
+          "observed": 8217
+        },
+        {
+          "stamp": 8232,
+          "observed": 8237.899999976158
+        },
+        {
+          "stamp": 8248.7,
+          "observed": 8251.799999952316
+        },
+        {
+          "stamp": 8265.4,
+          "observed": 8271.899999976158
+        },
+        {
+          "stamp": 8282.1,
+          "observed": 8289.200000047684
+        },
+        {
+          "stamp": 8298.8,
+          "observed": 8301.100000023842
+        },
+        {
+          "stamp": 8315.4,
+          "observed": 8317.700000047684
+        },
+        {
+          "stamp": 8332.1,
+          "observed": 8335.799999952316
+        },
+        {
+          "stamp": 8348.8,
+          "observed": 8349
+        },
+        {
+          "stamp": 8365.6,
+          "observed": 8366.5
+        },
+        {
+          "stamp": 8382.3,
+          "observed": 8385.299999952316
+        },
+        {
+          "stamp": 8398.9,
+          "observed": 8405.200000047684
+        },
+        {
+          "stamp": 8415.5,
+          "observed": 8417.5
+        },
+        {
+          "stamp": 8432.4,
+          "observed": 8435.399999976158
+        },
+        {
+          "stamp": 8448.9,
+          "observed": 8453.200000047684
+        },
+        {
+          "stamp": 8465.6,
+          "observed": 8471.5
+        },
+        {
+          "stamp": 8482.4,
+          "observed": 8485.899999976158
+        },
+        {
+          "stamp": 8498.9,
+          "observed": 8499.299999952316
+        },
+        {
+          "stamp": 8515.8,
+          "observed": 8519.100000023842
+        },
+        {
+          "stamp": 8532.3,
+          "observed": 8533.899999976158
+        },
+        {
+          "stamp": 8549,
+          "observed": 8549.299999952316
+        },
+        {
+          "stamp": 8565.7,
+          "observed": 8566
+        },
+        {
+          "stamp": 8582.4,
+          "observed": 8586.799999952316
+        },
+        {
+          "stamp": 8599.1,
+          "observed": 8599.600000023842
+        },
+        {
+          "stamp": 8615.7,
+          "observed": 8620.399999976158
+        },
+        {
+          "stamp": 8632.4,
+          "observed": 8636.5
+        },
+        {
+          "stamp": 8649,
+          "observed": 8651.899999976158
+        },
+        {
+          "stamp": 8665.7,
+          "observed": 8668.5
+        },
+        {
+          "stamp": 8682.5,
+          "observed": 8682.700000047684
+        },
+        {
+          "stamp": 8699.1,
+          "observed": 8701.200000047684
+        },
+        {
+          "stamp": 8715.8,
+          "observed": 8719.200000047684
+        },
+        {
+          "stamp": 8732.5,
+          "observed": 8734.899999976158
+        },
+        {
+          "stamp": 8749.2,
+          "observed": 8753.200000047684
+        },
+        {
+          "stamp": 8765.8,
+          "observed": 8769.100000023842
+        },
+        {
+          "stamp": 8782.6,
+          "observed": 8785.200000047684
+        },
+        {
+          "stamp": 8799.2,
+          "observed": 8801.600000023842
+        },
+        {
+          "stamp": 8816,
+          "observed": 8818.100000023842
+        }
+      ],
+      "callbackCount": 158,
+      "distinctTimestamps": 158,
+      "intervals": [
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.700000000000728,
+        16.699999999999818,
+        16.699999999999818,
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.700000000000728,
+        16.599999999999454,
+        16.699999999999818,
+        16.700000000000728,
+        16.899999999999636,
+        16.399999999999636,
+        16.700000000000728,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.600000000000364,
+        16.699999999999818,
+        16.800000000000182,
+        16.699999999999818,
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.600000000000364,
+        16.699999999999818,
+        16.800000000000182,
+        16.699999999999818,
+        16.599999999999454,
+        16.600000000000364,
+        16.899999999999636,
+        16.5,
+        16.700000000000728,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.700000000000728,
+        16.599999999999454,
+        16.699999999999818,
+        16.700000000000728,
+        16.599999999999454,
+        16.800000000000182,
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.700000000000728,
+        16.699999999999818,
+        16.699999999999818,
+        16.600000000000364,
+        16.799999999999272,
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.700000000000728,
+        16.599999999999454,
+        16.699999999999818,
+        16.700000000000728,
+        16.699999999999818,
+        16.599999999999454,
+        16.700000000000728,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.600000000000364,
+        16.800000000000182,
+        16.599999999999454,
+        16.700000000000728,
+        16.599999999999454,
+        16.800000000000182,
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.700000000000728,
+        16.699999999999818,
+        16.699999999999818,
+        16.699999999999818,
+        16.600000000000364,
+        16.699999999999818,
+        16.800000000000182,
+        16.599999999999454,
+        16.800000000000182,
+        16.5,
+        16.800000000000182,
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.899999999999636,
+        16.5,
+        16.600000000000364,
+        16.800000000000182,
+        16.599999999999454,
+        16.700000000000728,
+        16.699999999999818,
+        16.699999999999818,
+        16.600000000000364,
+        16.799999999999272,
+        16.600000000000364,
+        16.899999999999636,
+        16.5,
+        16.700000000000728,
+        16.599999999999454,
+        16.800000000000182,
+        16.600000000000364,
+        16.699999999999818,
+        16.699999999999818,
+        16.700000000000728,
+        16.599999999998545,
+        16.700000000000728,
+        16.700000000000728,
+        16.69999999999891,
+        16.700000000000728,
+        16.69999999999891,
+        16.600000000000364,
+        16.700000000000728,
+        16.69999999999891,
+        16.80000000000109,
+        16.69999999999891,
+        16.600000000000364,
+        16.600000000000364,
+        16.899999999999636,
+        16.5,
+        16.700000000000728,
+        16.799999999999272,
+        16.5,
+        16.899999999999636,
+        16.5,
+        16.700000000000728,
+        16.700000000000728,
+        16.69999999999891,
+        16.700000000000728,
+        16.600000000000364,
+        16.69999999999891,
+        16.600000000000364,
+        16.700000000000728,
+        16.799999999999272,
+        16.600000000000364,
+        16.69999999999891,
+        16.700000000000728,
+        16.700000000000728,
+        16.599999999998545,
+        16.80000000000109,
+        16.600000000000364,
+        16.799999999999272
+      ]
+    }
+  ],
+  "idleRenderer": {
+    "vendor": "Google Inc. (Intel)",
+    "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  }
+}

@@ -1,0 +1,35 @@
+
+Name                      : Intel(R) Core(TM) i5-9500 CPU @ 3.00GHz
+NumberOfLogicalProcessors : 6
+
+
+Name                        : Radeon RX550/550 Series
+DriverVersion               : 31.0.21924.61
+CurrentRefreshRate          : 59
+CurrentHorizontalResolution : 1920
+CurrentVerticalResolution   : 1080
+
+Name                        : Intel(R) UHD Graphics 630
+DriverVersion               : 31.0.101.2141
+CurrentRefreshRate          : 59
+CurrentHorizontalResolution : 1920
+CurrentVerticalResolution   : 1080
+
+
+TotalPhysicalMemory : 16979660800
+
+
+Capacity : 8589934592
+
+Capacity : 8589934592
+
+
+Caption     : Microsoft Windows 11 Pro
+Version     : 10.0.26300
+BuildNumber : 26300
+
+v24.22.3
+11.19.1
+1.65.1 C:\Users\Brendan\AppData\Local\ms-playwright\chromium-1255\chrome-win64\chrome.exe false
+158.0.8127.38
+
