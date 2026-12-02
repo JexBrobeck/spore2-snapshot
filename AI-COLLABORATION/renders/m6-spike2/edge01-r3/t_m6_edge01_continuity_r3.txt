@@ -1,0 +1,40 @@
+
+N. Every shared interval, not one midpoint per side
+ok   the enumeration finds shared intervals across the plan  [484 intervals over 56 tiles]
+ok   hole-edge intervals are enumerated, not only outer edges  [256 hole intervals]
+ok   at least one side is shared with more than one neighbour  [36 tiles with a multi-neighbour side]
+ok   every tile with a side also has a boundary contract  [tiles without intervals: 0]
+
+O. Every constrained interval compared against the neighbour's emitted geometry
+ok   every constrained interval was compared (no per-tile break)  [256 intervals compared of 256 constrainable; 0 chains left unsupported]
+ok   every compared interval agrees with the emitted neighbour within Float32 tolerance  [worst 0.00e+0 m]
+ok   no measurement was non-finite  [0 non-finite samples]
+ok   chain configurations are reported, not silently passed  [0 chains]
+
+P. Negative controls
+ok   perturbing a second, previously untested boundary is detected  [before 2.260 m, after 3.260 m on east]
+ok   a neighbour level change with unchanged holes changes the signature  [holes identical]
+ok   the signature is stable under plan order
+ok   a conflicting corner is reported as unsupported  [[{"kind":"corner","i":0,"j":4,"spread":7.5,"chosen":20,"values":[20,12.5],"lines":["south","west"]}]]
+ok   the corner is not averaged into a third value  [corner 20]
+ok   line order cannot change the corner
+
+Q. Non-finite measurements are rejected, not skipped
+ok   a non-finite field value produces no silent adjustment  [1 proposals, 0 non-finite applied]
+
+R. The antimeridian genuinely straddles the wrap
+ok   the wrap plan has tiles on both sides of the seam  [12 tiles near the seam]
+ok   wrapped intervals are enumerated  [12 wrapping intervals, 0 constrainable in the resident plan]
+ok   a fine tile at u = 0 is constrained against a coarser tile at u = W  [[["west","wrap:coarse",true]]]
+ok   a tile at u = 0 and a tile at u = W are recognised as neighbours across the seam  [6 at u=0, 6 at u=W]
+ok   no wrapped signature contains NaN
+
+S. Grounding against emitted triangles
+ok   the emitted triangle and the constrained plan agree at a triangle interior  [mesh 229.7693 m, plan 229.7693 m]
+ok   a point inside a hole returns no emitted surface  [c76:10:L7x9:64:255, hole 0,0.125,0.75,1]
+ok   a constrained boundary vertex is emitted where the plan put it, not on the field  [west: emitted 233.666 m, field 233.666 m]
+
+Five stationary fixtures: not executed in Node — the page builds their ecology.
+Browser residency, rebases, mask changes and native performance: not executed.
+
+23 passed, 0 failed

@@ -1,0 +1,31 @@
+
+A. Codex's zero-life pair and its shared seam
+ok   both tiles are in the deterministic plan  [c76:10:L7x9:64:255 / c76:10:L10x11:513:1021]
+ok   the finer tile is constrained against the coarser one  [west against c76:10:L7x9:64:255]
+     coarse 8x8 (727.6 x 213.1 m), fine 8x8 (90.9 x 53.3 m)
+ok   the seam is the coarse tile's hole boundary  [hole index {"a0":1,"a1":2,"b0":2,"b1":4}]
+     west: unconstrained disagreement 0.6821 m
+     east: unconstrained disagreement 1.0743 m
+     north: unconstrained disagreement 7.0463 m
+     south: unconstrained disagreement 2.1488 m
+
+B. The defect exists before the correction
+ok   unconstrained edges disagree by more than 1 m  [7.0463 m at t=0.000]
+
+C. After the correction the shared edge agrees
+ok   constrained disagreement is zero within 1e-9 m  [2.54e-10 m]
+     per line: {"westH":{"vertices":9,"proposedMax":0.682071,"appliedMax":0.682071,"meanAbsApplied":0.259193},"westH#2":{"vertices":9,"proposedMax":0.682071,"appliedMax":0.682071,"meanAbsApplied":0.259193},"eastH#3":{"vertices":9,"proposedMax":1.074291,"appliedMax":1.074291,"meanAbsApplied":0.384584},"northH#4":{"vertices":9,"proposedMax":7.046319,"appliedMax":7.046319,"meanAbsApplied":2.365874},"southH#5":{"vertices":9,"proposedMax":2.148837,"appliedMax":2.148837,"meanAbsApplied":0.789953},"southH#6":{"vertices":9,"proposedMax":2.148837,"appliedMax":2.148837,"meanAbsApplied":0.789953}}
+
+D. Equal-resolution neighbours were already continuous
+ok   equal-resolution neighbours agree exactly  [8.63e-10 m]
+ok   equal-resolution tiles are only constrained where they meet a coarser boundary  [constrained on west,east,north,south (coarse hole edges), shared edge untouched]
+
+E. The construction does not depend on build order
+ok   lines are identical when the plan is enumerated backwards
+ok   constrained heights are identical
+
+F. Departure from the declared field is measured
+ok   adjustment is reported and finite  [max 7.0463 m, 32 boundary vertices]
+     26 of 32 constrained vertices moved from the field value
+
+10 passed, 0 failed

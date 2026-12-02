@@ -201,24 +201,36 @@ function groundAtLocal(x, z) {
  * Presentation-only. The authoritative field stays available through `groundAtLocal`; these two answer what the owned
  * rendered triangle under a point actually is, and say "no surface" instead of quietly substituting the field. */
 let surfaceHits = 0, surfaceMisses = 0;
-function renderedSurfaceAtLocal(x, z) {
+/* Longitude difference across the antimeridian, in [-pi, pi]. A wrapped tile's own extent uses the same convention, so a
+ * point one world-width away must not be reported as outside it. */
+function wrapLon(d) { while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; }
+/**
+ * Height of the owned rendered surface under a local point. `probe` leaves the operational hit/miss counters alone, so a
+ * diagnostic read cannot be mistaken for a camera or placement query.
+ */
+function surfaceQueryLocal(x, z, probe) {
   if (!EC || !lastResolve || !lastResolve.drawn) return null;
   const lon = origin.lon + x / (R * LAT_SCALE), lat = origin.lat - z / R;
   const geo = { W: W, H: H, R: R, latScale: LAT_SCALE };
   for (const it of lastResolve.drawn) {
     const ext = EC.extentFor(it, geo);
-    if (!(lon >= ext.lon0 - 1e-12 && lon <= ext.lon1 + 1e-12 && lat <= ext.lat0 + 1e-12 && lat >= ext.lat1 - 1e-12)) continue;
+    const halfW = Math.abs(ext.lon1 - ext.lon0) / 2;
+    const dLon = wrapLon(lon - ext.lon);
+    if (!(Math.abs(dLon) <= halfW + 1e-12 && lat <= ext.lat0 + 1e-12 && lat >= ext.lat1 - 1e-12)) continue;
     const rec = tiles.get(tileKey(it));
     if (!rec || !rec.raw) continue;
-    const u = (lon - ext.lon0) / (ext.lon1 - ext.lon0), v = (lat - ext.lat0) / (ext.lat1 - ext.lat0);
+    const u = 0.5 + dLon / (2 * halfW), v = (lat - ext.lat0) / (ext.lat1 - ext.lat0);
     const h = EC.surfaceAt({ segX: rec.segment[0], segY: rec.segment[1], heights: rec.raw, holes: rec.holes }, u, v);
     if (h === null || !isFinite(h)) continue;
-    surfaceHits++;
-    return { height: h, key: rec.key, u: u, v: v };
+    if (!probe) surfaceHits++;
+    /* The identity returned is the tile whose triangles were actually sampled, not the first candidate. */
+    return { height: h, key: rec.key, tile: rec.key, u: u, v: v, samples: rec.segment };
   }
-  surfaceMisses++;
+  if (!probe) surfaceMisses++;
   return null;
 }
+function renderedSurfaceAtLocal(x, z) { return surfaceQueryLocal(x, z, false); }
+function probeSurfaceAtLocal(x, z) { return surfaceQueryLocal(x, z, true); }
 /** Rendered triangle height, or the field when no owned surface covers the point (the fallback is reported). */
 function groundForCamera(x, z) {
   const s = renderedSurfaceAtLocal(x, z);
@@ -482,8 +494,11 @@ function buildTile(it) {
         lines: plan.lines
       });
       for (let b = 0; b <= segY; b++) for (let a = 0; a <= segX; a++) raw[b][a] = adj.heights[b][a];
-      edge = { constrained: plan.lines.length, maxAdjust: +adj.maxAdjust.toFixed(4), perLine: adj.perLine,
-        cornerConflicts: adj.cornerConflicts, maxCornerConflict: +adj.maxCornerConflict.toFixed(4) };
+      edge = { constrained: plan.lines.length, intervals: plan.intervals.length,
+        maxAdjust: +adj.maxAdjust.toFixed(4), proposedMax: +adj.proposedMax.toFixed(4), appliedMax: +adj.appliedMax.toFixed(4),
+        perLine: adj.perLine, unsupportedCorners: adj.unsupportedCorners,
+        cornerConflicts: adj.cornerConflicts, maxCornerConflict: +adj.maxCornerConflict.toFixed(4),
+        unsupportedIntervals: plan.unsupported };
     }
   }
   for (let b = 0; b <= segY; b++) {
@@ -1093,7 +1108,9 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
     if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
     return groundMetresAt(fi(lon), fj(lat));
   },
-  surfaceAt: (x, z) => renderedSurfaceAtLocal(x, z),
+  surfaceAt: (x, z) => probeSurfaceAtLocal(x, z),
+  surfaceAtMetered: (x, z) => renderedSurfaceAtLocal(x, z),
+  surfaceStats: () => ({ hits: surfaceHits, misses: surfaceMisses, note: 'operational camera/placement queries only; surfaceAt is a probe' }),
   grounding: () => {
     const r = groundForCamera(pos.x, pos.z);
     let shifted = 0, worst = 0;
@@ -1113,8 +1130,18 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
       worst = Math.max(worst, rec.edge.maxAdjust);
       out.push({ key: key, maxAdjust: rec.edge.maxAdjust, perLine: rec.edge.perLine, segment: rec.segment });
     }
-    return { tilesConstrained: constrained, worstAdjust: worst, lines: adjusted, tiles: out.slice(0, 12), truncated: out.length > 12,
-      construction: 'finer boundary vertices snapped to the coarser tile\'s piecewise-linear edge; plan-order independent' };
+    let unsupportedCorners = 0, unsupportedIntervals = 0, proposedMax = 0, worstCorner = 0;
+    for (const rec of tiles.values()) {
+      if (!rec.edge) continue;
+      unsupportedCorners += (rec.edge.unsupportedCorners || []).length;
+      unsupportedIntervals += (rec.edge.unsupportedIntervals || []).length;
+      proposedMax = Math.max(proposedMax, rec.edge.proposedMax || 0);
+      worstCorner = Math.max(worstCorner, rec.edge.maxCornerConflict || 0);
+    }
+    return { tilesConstrained: constrained, worstAdjust: worst, lines: adjusted, proposedMax: +proposedMax.toFixed(4),
+      worstCornerConflict: +worstCorner.toFixed(4), unsupportedCorners: unsupportedCorners, unsupportedIntervals: unsupportedIntervals,
+      surface: { hits: surfaceHits, misses: surfaceMisses }, tiles: out.slice(0, 12), truncated: out.length > 12,
+      construction: 'every shared interval is enumerated (outer edges and hole edges, several neighbours per side, modulo-wrap); the finer side follows the coarser grid line; conflicting corners are reported, never averaged' };
   },
   segments: () => { let maxSeg = 0, over = 0; for (const rec of tiles.values()) { const m = Math.max(rec.segment[0], rec.segment[1]);
       maxSeg = Math.max(maxSeg, m); if (m > 64) over++; } return { maxSeg: maxSeg, over64: over, cap: 64 }; },

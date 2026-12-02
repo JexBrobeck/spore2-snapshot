@@ -71,68 +71,38 @@
     return len / Math.max(1, seg);
   }
 
-  /* Which tile is immediately across each edge: the item containing a point a whisker outside it. Resolved plans list
-   * only drawn tiles, so a tile hidden inside a finer one is not considered. The comparison is in metres per segment:
-   * a tile can have eight segments and still be far coarser than a neighbour if it spans a larger area. */
-  function sidesFor(it, items, geo) {
-    const b = boundsOf(it), g = gridFor(it.holes), own = extentFor(it, geo);
-    const epsU = 1e-7 * (b.u1 - b.u0), epsV = 1e-7 * (b.v1 - b.v0);
-    const cu = (b.u0 + b.u1) / 2, cv = (b.v0 + b.v1) / 2;
-    const probe = { west: [b.u0 - epsU, cv], east: [b.u1 + epsU, cv], north: [cu, b.v0 - epsV], south: [cu, b.v1 + epsV] };
-    const out = { west: null, east: null, north: null, south: null };
-    for (const side in probe) {
-      const [u, v] = probe[side];
-      const ownSeg = (side === 'west' || side === 'east') ? g.segY : g.segX;
-      const ownSpacing = spacingAlong(side, own, ownSeg);
-      let best = null;
-      for (const o of items || []) {
-        if (o === it || o.key === it.key) continue;
-        if (!containsPoint(o, u, v)) continue;
-        const og = gridFor(o.holes), oe = extentFor(o, geo);
-        const oSeg = (side === 'west' || side === 'east') ? og.segY : og.segX;
-        const oSpacing = spacingAlong(side, oe, oSeg);
-        /* The coarsest drawn neighbour at that point is the one whose edge is the reference. */
-        if (!best || oSpacing > best.spacing) best = { item: o, seg: oSeg, extent: oe, spacing: oSpacing };
-      }
-      if (best) {
-        /* Only constrain where the two tiles actually meet: our edge must lie on the neighbour's outer edge or on one of
-         * its hole boundaries. A coarse tile also lies behind the surface of equal tiles, and snapping to its interior
-         * grid line there would pull a correct equal-resolution seam apart. */
-        const onBoundary = (() => {
-          const eps = 1e-9;
-          const ownEdgeLon = side === 'west' ? own.lon0 : side === 'east' ? own.lon1 : null;
-          const ownEdgeLat = side === 'north' ? own.lat0 : side === 'south' ? own.lat1 : null;
-          const near = (a, b) => Math.abs(a - b) <= eps;
-          if (ownEdgeLon !== null) {
-            if (near(ownEdgeLon, best.extent.lon0) || near(ownEdgeLon, best.extent.lon1)) return true;
-            for (const h of best.item.holes || []) {
-              const lon = best.extent.lon0 + (h.x0 === 0 ? 0 : h.x1 === 1 ? 1 : h.x0) * (best.extent.lon1 - best.extent.lon0);
-              const lon1 = best.extent.lon0 + (h.x1 === 1 ? 1 : h.x1) * (best.extent.lon1 - best.extent.lon0);
-              if (near(ownEdgeLon, lon) || near(ownEdgeLon, lon1)) return true;
-              /* our edge may coincide with either vertical side of the hole */
-              const lx0 = best.extent.lon0 + h.x0 * (best.extent.lon1 - best.extent.lon0);
-              const lx1 = best.extent.lon0 + h.x1 * (best.extent.lon1 - best.extent.lon0);
-              if (near(ownEdgeLon, lx0) || near(ownEdgeLon, lx1)) return true;
-            }
-            return false;
-          }
-          if (near(ownEdgeLat, best.extent.lat0) || near(ownEdgeLat, best.extent.lat1)) return true;
-          for (const h of best.item.holes || []) {
-            const ly0 = best.extent.lat0 + h.y0 * (best.extent.lat1 - best.extent.lat0);
-            const ly1 = best.extent.lat0 + h.y1 * (best.extent.lat1 - best.extent.lat0);
-            if (near(ownEdgeLat, ly0) || near(ownEdgeLat, ly1)) return true;
-          }
-          return false;
-        })();
-        out[side] = { item: best.item, key: best.item.key, extent: best.extent, seg: best.seg, spacing: best.spacing,
-          ownSeg: ownSeg, ownSpacing: ownSpacing, onBoundary: onBoundary,
-          constrain: onBoundary && ownSpacing < best.spacing - 1e-9 };
-      }
-    }
-    return out;
+  /* ------------------------------------------------------------------------------------ boundary enumeration
+   * Revision 2 probed one midpoint per side and kept a single neighbour. A side can be shared with several neighbours
+   * over different spans and at different levels, and a neighbour's *hole* edge can coincide with our side while neither
+   * outer edge does. The functions below enumerate every actual shared interval in cell coordinates.
+   *
+   * The antimeridian is treated as the seam it is: cell u is compared modulo W, so a west side at u = 0 meets an east
+   * side at u = W. Subdivision identity is dyadic by construction (levelsOf), and coincidence comparisons are exact
+   * within 1e-9 rather than derived from a midpoint or a hole count.
+   */
+
+  /** Metres of ground per grid segment across the whole tile: the quantity that decides which side is coarser. */
+  function spacingOf(it, geo) {
+    const ex = extentFor(it, geo), g = gridFor(it.holes);
+    return Math.max(ex.width / g.segX, ex.depth / g.segY);
   }
 
-  /** Geographic positions of a tile's vertices along one side, in order. */
+  /** Cell-coordinate bounds, which are the coordinate in which neighbouring and wrapping are exact. */
+  function cellBounds(it) { return boundsOf(it); }
+
+  /** Vertical span of a tile between two of its own hole edges, in cell coordinates. */
+  function spanOf(bounds, vertical, a0, a1) {
+    return vertical ? [bounds.v0 + a0 * (bounds.v1 - bounds.v0), bounds.v0 + a1 * (bounds.v1 - bounds.v0)]
+      : [bounds.u0 + a0 * (bounds.u1 - bounds.u0), bounds.u0 + a1 * (bounds.u1 - bounds.u0)];
+  }
+
+  /** True when a point lies inside a tile's bounds (used by the compatibility view and the tests). */
+  function containsPoint(it, u, v) {
+    const b = boundsOf(it);
+    return u > b.u0 - 1e-9 && u < b.u1 + 1e-9 && v > b.v0 - 1e-9 && v < b.v1 + 1e-9;
+  }
+
+  /** Geographic positions of a tile's vertices along one side, in order (revision 1/2 compatibility). */
   function edgePoints(extent, side, seg) {
     const out = [];
     for (let k = 0; k <= seg; k++) {
@@ -151,14 +121,12 @@
     return out;
   }
 
-  /** A line descriptor: our vertices, and the reference samples (geo) they must lie on. */
+  /** A line descriptor in the revision 2 shape: our indices and the reference's samples. */
   function lineFor(side, extent, segX, segY, refExtent, refSeg) {
     return { name: side, idx: edgeIndices(segX, segY, side), ref: edgePoints(refExtent, side, refSeg) };
   }
 
-  /** The reference samples on the coarse tile's grid that lie on the same line as our edge, restricted to the span we
-   *  share (with the two samples that straddle our endpoints). Handles the case where our edge lies inside the neighbour
-   *  (a hole boundary): the reference is then the neighbour's interior grid line, not its outer edge. */
+  /** Reference samples of a neighbour's grid line over the span our side covers (revision 2 compatibility). */
   function refAlong(neighbourExtent, segX, segY, side, ownExtent) {
     const out = [];
     if (side === 'west' || side === 'east') {
@@ -181,65 +149,244 @@
     return out;
   }
 
-  /** Every line of one tile that must follow a coarser neighbour, ready for constrainGrid. */
-  function linesForTile(it, items, geo) {
-    const ext = extentFor(it, geo), g = gridFor(it.holes);
-    const sides = sidesFor(it, items, geo);
-    const lines = [];
-    for (const side of ['west', 'east', 'north', 'south']) {
-      const s = sides[side];
-      if (!s || !s.constrain) continue;
-      const seg = (side === 'west' || side === 'east') ? g.segY : g.segX;
-      lines.push({ name: side, idx: edgeIndices(g.segX, g.segY, side),
-        ref: refAlong(s.extent, gridFor(s.item.holes).segX, gridFor(s.item.holes).segY, side, ext) });
+  /**
+   * Every shared interval of one tile, one entry per (side, neighbour, span):
+   *   {side, axis, from, to, item, key, kind: 'outer'|'hole', seg, spacing, ownSeg, ownSpacing, constrain, wrap}
+   * `from`/`to` are cell coordinates along the side (v for west/east, u for north/south). A side open to the void (world
+   * edge, or a neighbour not drawn) simply produces no interval; nothing is invented for it.
+   */
+  function intervalsFor(it, items, geo) {
+    const b = boundsOf(it), g = gridFor(it.holes), own = extentFor(it, geo);
+    const W = geo.W, out = [];
+    const sides = [['west', b.u0], ['east', b.u1], ['north', b.v0], ['south', b.v1]];
+    for (const [side, at] of sides) {
+      const vertical = side === 'west' || side === 'east';
+      const lo = vertical ? b.v0 : b.u0, hi = vertical ? b.v1 : b.u1;
+      const ownSeg = vertical ? g.segY : g.segX;
+      const ownSpacing = spacingAlong(side, own, ownSeg);
+      for (const o of items || []) {
+        if (!o || o === it || o.key === it.key) continue;
+        const ob = boundsOf(o), og = gridFor(o.holes), oe = extentFor(o, geo);
+        const oSeg = vertical ? og.segY : og.segX;
+        const oSpacing = spacingAlong(side, oe, oSeg);
+        const wrap = Math.abs(oe.lon - own.lon) > Math.PI;
+        /* Outer side coincidence: our line is the neighbour's opposite side. Wrapped by one world width if needed. */
+        let d = vertical
+          ? (side === 'west' ? ob.u1 - at : ob.u0 - at)
+          : (side === 'north' ? ob.v1 - at : ob.v0 - at);
+        if (vertical) { if (Math.abs(d - W) < 1e-9) d -= W; if (Math.abs(d + W) < 1e-9) d += W; }
+        if (Math.abs(d) <= 1e-9) {
+          const olo = vertical ? ob.v0 : ob.u0, ohi = vertical ? ob.v1 : ob.u1;
+          const a = Math.max(lo, olo), z = Math.min(hi, ohi);
+          if (z - a > 1e-9) out.push({ side: side, axis: vertical ? 'v' : 'u', from: a, to: z, item: o, key: o.key,
+            kind: 'outer', seg: oSeg, spacing: oSpacing, ownSeg: ownSeg, ownSpacing: ownSpacing,
+            constrain: ownSpacing < oSpacing - 1e-9, wrap: wrap,
+            outerFrom: vertical ? ob.v0 : ob.u0, outerTo: vertical ? ob.v1 : ob.u1,
+            refFrom: vertical ? ob.v0 : ob.u0, refTo: vertical ? ob.v1 : ob.u1, refSeg: oSeg });
+        }
+        /* Hole coincidence: one vertical side of a hole rectangle lies on our line (u), or one horizontal side (v).
+         * The reference is then the neighbour's own grid line through that hole edge. */
+        for (const h of o.holes || []) {
+          const hSpan = vertical ? [h.y0, h.y1] : [h.x0, h.x1];
+          const hFixed = vertical ? [h.x0, h.x1] : [h.y0, h.y1];
+          for (const hf of hFixed) {
+            let e = vertical ? (ob.u0 + hf * (ob.u1 - ob.u0)) - at : (ob.v0 + hf * (ob.v1 - ob.v0)) - at;
+            if (vertical) { if (Math.abs(e - W) < 1e-9) e -= W; if (Math.abs(e + W) < 1e-9) e += W; }
+            if (Math.abs(e) > 1e-9) continue;
+            const sp = spanOf(ob, vertical, hSpan[0], hSpan[1]);
+            const a = Math.max(lo, sp[0]), z = Math.min(hi, sp[1]);
+            if (z - a <= 1e-9) continue;
+            out.push({ side: side, axis: vertical ? 'v' : 'u', from: a, to: z, item: o, key: o.key,
+              kind: 'hole', seg: oSeg, spacing: oSpacing, ownSeg: ownSeg, ownSpacing: ownSpacing,
+              constrain: ownSpacing < oSpacing - 1e-9, wrap: wrap, hole: { x0: h.x0, x1: h.x1, y0: h.y0, y1: h.y1 },
+              outerFrom: sp[0], outerTo: sp[1],
+              /* The neighbour's grid step is uniform across its whole side; a hole edge is only part of it. */
+              refFrom: vertical ? ob.v0 : ob.u0, refTo: vertical ? ob.v1 : ob.u1, refSeg: oSeg });
+          }
+        }
+      }
     }
-    return { lines: lines, sides: sides };
+    /* A hole that spans the full side names the same edge twice; keep one interval per (side, neighbour, span). */
+    const seen = new Set(), uniq = [];
+    for (const iv of out) {
+      const id = [iv.side, iv.kind, iv.key, iv.from.toFixed(12), iv.to.toFixed(12)].join('|');
+      if (seen.has(id)) continue;
+      seen.add(id); uniq.push(iv);
+    }
+    /* Stable order: by side, then span, then neighbour, so nothing downstream depends on plan order. */
+    uniq.sort((p, q) => (p.side < q.side ? -1 : p.side > q.side ? 1 : p.from - q.from || p.to - q.to || (p.key < q.key ? -1 : p.key > q.key ? 1 : 0)));
+    return out;
+  }
+
+  /** Compatibility view of the enumeration: the coarsest interval on each side, if any. */
+  function sidesFor(it, items, geo) {
+    const out = { west: null, east: null, north: null, south: null };
+    for (const iv of intervalsFor(it, items, geo)) {
+      const cur = out[iv.side];
+      if (!cur || iv.spacing > cur.spacing) out[iv.side] = iv;
+    }
+    return out;
+  }
+
+  /** Every reference polyline a tile must follow, one per constrained interval. */
+  function refPointsFor(iv, geo) {
+    const pts = [];
+    const n = Math.max(1, iv.refSeg || iv.seg);
+    const rf = (iv.refFrom === undefined ? iv.outerFrom : iv.refFrom), rt = (iv.refTo === undefined ? iv.outerTo : iv.refTo);
+    for (let k = 0; k <= n; k++) {
+      const p = rf + (rt - rf) * (k / n);
+      if (p < iv.from - 1e-9 || p > iv.to + 1e-9) continue;
+      pts.push(p);
+    }
+    if (!pts.length || pts[0] > iv.from + 1e-9) pts.unshift(iv.from);
+    if (pts[pts.length - 1] < iv.to - 1e-9) pts.push(iv.to);
+    return pts;
+  }
+
+  /** Linear interpolation of a polyline given as [{p, h}] at cell coordinate p; clamped at both ends. */
+  function interpAt(pts, p) {
+    if (!pts.length) return NaN;
+    if (p <= pts[0].p) return pts[0].h;
+    if (p >= pts[pts.length - 1].p) return pts[pts.length - 1].h;
+    let lo = 0, hi = pts.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (pts[mid].p <= p) lo = mid; else hi = mid; }
+    const a = pts[lo], b = pts[hi], f = (p - a.p) / ((b.p - a.p) || 1);
+    return a.h * (1 - f) + b.h * f;
+  }
+
+  /** Geographic position of a cell-coordinate point on a side, used only to sample the field at reference points. */
+  function geoAtCell(ext, side, p, bounds) {
+    const cb = bounds || { u0: 0, u1: 1, v0: 0, v1: 1 };
+    if (side === 'west' || side === 'east') {
+      return [side === 'west' ? ext.lon0 : ext.lon1, ext.lat0 + (ext.lat1 - ext.lat0) * ((p - cb.v0) / ((cb.v1 - cb.v0) || 1))];
+    }
+    return [ext.lon0 + (ext.lon1 - ext.lon0) * ((p - cb.u0) / ((cb.u1 - cb.u0) || 1)), side === 'north' ? ext.lat0 : ext.lat1];
   }
 
   /**
-   * Snap every vertex on each line to the reference polyline: reference heights are the field at the reference's own
-   * sample positions, and each of our vertices takes the linear interpolation between the two samples that straddle it.
-   * Returns the new heights plus every adjustment, so the departure from the field stays visible.
+   * Lines for one tile. A line is {name, side, spacing, verts:[{a,b,p}], target(p), interval}. The target is the field
+   * sampled on the *neighbour's* grid over the shared span, so it reproduces the neighbour's own piecewise-linear edge
+   * without reading the neighbour's constrained heights (that would make the result depend on build order).
    *
-   * A corner can belong to two constrained lines (or to two neighbours on one edge). Each line proposes a height; where
-   * the proposals disagree the vertex takes their mean, which is deterministic and symmetric in the lines' order, and the
-   * conflict is recorded in `cornerConflicts` so an unresolved disagreement is reported rather than hidden.
+   * `unsupported` records configurations this construction does not claim to solve: a neighbour that is itself finer than
+   * something else on the same line (a chain across three levels). Nothing is silently averaged to hide one.
+   */
+  function linesForTile(it, items, geo) {
+    const ext = extentFor(it, geo), cb = boundsOf(it), g = gridFor(it.holes), intervals = intervalsFor(it, items, geo);
+    const lines = [], unsupported = [];
+    let k = 0;
+    for (const iv of intervals) {
+      if (!iv.constrain) continue;
+      const vertical = iv.side === 'west' || iv.side === 'east';
+      const seg = vertical ? g.segY : g.segX;
+      const refPts = refPointsFor(iv, geo);
+      const pts = refPts.map(p => { const gp = geoAtCell(ext, iv.side, p, cb); return { p: p, h: 0, lon: gp[0], lat: gp[1] }; });
+      const lo = refPts[0], hi = refPts[refPts.length - 1];
+      /* A neighbour that is itself constrained on this same line would need its own final values; that chain is not
+       * claimed continuous here. */
+      const chain = intervalsFor(iv.item, items, geo).some(o => o.constrain && o.key !== it.key && o.spacing > iv.spacing + 1e-9);
+      if (chain) unsupported.push({ reason: 'neighbour-constrained-against-coarser', side: iv.side, key: iv.key });
+      const verts = [];
+      for (let m = 0; m <= seg; m++) {
+        const p = vertical ? cb.v0 + (cb.v1 - cb.v0) * (m / seg) : cb.u0 + (cb.u1 - cb.u0) * (m / seg);
+        if (p < iv.from - 1e-9 || p > iv.to + 1e-9) continue;
+        const a = vertical ? (iv.side === 'west' ? 0 : g.segX) : m;
+        const b = vertical ? m : (iv.side === 'north' ? 0 : g.segY);
+        verts.push({ a: a, b: b, p: p, lon: 0, lat: 0 });
+      }
+      lines.push({ name: iv.side + (iv.kind === 'hole' ? 'H' : '') + (k++ ? '#' + k : ''), side: iv.side, kind: iv.kind,
+        spacing: iv.spacing, interval: iv, verts: verts, pts: pts, lo: lo, hi: hi });
+    }
+    return { lines: lines, sides: sidesFor(it, items, geo), intervals: intervals, unsupported: unsupported };
+  }
+
+  /**
+   * Apply every line's requirement to the tile's vertex grid.
+   *
+   * Two rules replaced revision 2's behaviour:
+   *  - nothing is averaged. A vertex reached by two lines gets one value only when their proposals agree within the
+   *    tolerance; when they do not, the configuration is reported as unsupported and the coarser reference wins (ties by
+   *    line name), so the failure is visible rather than smoothed into a third number;
+   *  - statistics separate what was *proposed* from what was finally *applied*, and both departures from the field are
+   *    measured per line.
+   *
+   * A line is {name, verts:[{a,b,p}], target(p), spacing} in the new contract, or {name, idx:[[a,b]], ref:[[lon,lat]]}
+   * from revision 2, in which case the target is the field sampled on the reference polyline.
    */
   function constrainGrid(o) {
-    const segX = o.segX, segY = o.segY;
-    const heights = o.heights.map(r => r.slice());
-    const adjust = [], perLine = {}, proposals = new Map();
-    for (const line of o.lines || []) {
-      const ref = line.ref.map(p => ({ x: p[0], y: p[1], h: o.fieldAt(p[0], p[1]) }));
-      /* Parameter along the line by position, not by index, so unequal subdivisions are compared honestly. */
-      const axis = (line.name === 'west' || line.name === 'east' || line.name === 'holeW' || line.name === 'holeE') ? 1 : 0;
-      const r0 = ref[0][axis === 1 ? 'y' : 'x'], r1 = ref[ref.length - 1][axis === 1 ? 'y' : 'x'];
-      const rn = ref.length - 1;
-      let maxAdj = 0, sum = 0;
-      const verts = line.verts || line.idx.map(([a, b]) => ({ a: a, b: b, x: o.pointAt(a, b)[0], y: o.pointAt(a, b)[1] }));
-      for (const v of verts) {
-        const val = axis === 1 ? v.y : v.x;
-        const t = Math.max(0, Math.min(1, (val - r0) / (r1 - r0 || 1)));
-        const x = t * rn, i = Math.min(rn - 1, Math.floor(x)), f = x - i;
-        const want = ref[i].h * (1 - f) + ref[i + 1].h * f;
-        if (!proposals.has(v.b * (segX + 1) + v.a)) proposals.set(v.b * (segX + 1) + v.a, []);
-        proposals.get(v.b * (segX + 1) + v.a).push(want);
-        adjust.push({ line: line.name, i: v.a, j: v.b, before: o.heights[v.b][v.a], after: want,
-          delta: want - o.heights[v.b][v.a] });
+    const segX = o.segX, segY = o.segY, stride = segX + 1;
+    const initial = o.heights.map(r => r.slice());
+    const proposals = new Map();
+    const lines = [];
+    for (const raw of o.lines || []) {
+      let verts = raw.verts, target = raw.target;
+      /* The new contract supplies the reference as geographic points on the neighbour's grid; the revision 2 contract
+       * supplied `ref` as a polyline of [lon, lat] pairs. Both end up as one target(p) over cell coordinates p. */
+      if (!target && raw.pts && raw.pts.length) {
+        const pts = raw.pts.map(q => ({ p: q.p, h: o.fieldAt(q.lon, q.lat) }));
+        target = p => interpAt(pts, p);
       }
-      perLine[line.name] = { vertices: verts.length, maxAdjust: +maxAdj.toFixed(6), meanAdjust: +(sum / verts.length).toFixed(6) };
+      if (!target && raw.ref) {
+        const ref = raw.ref.map(p => ({ p: 0, h: o.fieldAt(p[0], p[1]), x: p[0], y: p[1] }));
+        const vertical = raw.name === 'west' || raw.name === 'east';
+        for (const r of ref) r.p = vertical ? r.y : r.x;
+        target = p => interpAt(ref, p);
+      }
+      if (!verts && raw.idx) {
+        const vertical = raw.name === 'west' || raw.name === 'east';
+        verts = raw.idx.map(([a, b]) => { const q = o.pointAt(a, b); return { a: a, b: b, p: vertical ? q[1] : q[0] }; });
+      }
+      if (!verts || !target) continue;
+      lines.push({ name: raw.name, side: raw.side, spacing: raw.spacing, verts: verts, target: target });
     }
-    const cornerConflicts = [];
+    for (const line of lines) {
+      for (const v of line.verts) {
+        const want = line.target(v.p);
+        if (!isFinite(want)) continue;
+        const flat = v.b * stride + v.a;
+        if (!proposals.has(flat)) proposals.set(flat, []);
+        proposals.get(flat).push({ h: want, spacing: (line.spacing === undefined ? Infinity : line.spacing), line: line.name });
+      }
+    }
+    const heights = initial.map(r => r.slice());
+    const adjust = [], lineStats = {}, unsupported = [];
+    for (const line of lines) lineStats[line.name] = { vertices: 0, proposedMax: 0, appliedMax: 0, meanAbsApplied: 0, sumAbs: 0 };
     for (const [flat, list] of proposals) {
-      const i = flat % (segX + 1), j = (flat - i) / (segX + 1);
-      const want = list.reduce((a, b) => a + b, 0) / list.length;
-      const spread = Math.max.apply(null, list) - Math.min.apply(null, list);
-      if (list.length > 1 && spread > 1e-9) cornerConflicts.push({ i: i, j: j, spread: spread, lines: list.length });
-      heights[j][i] = want;
+      const i = flat % stride, j = (flat - i) / stride;
+      const values = list.map(p => p.h);
+      const spread = Math.max.apply(null, values) - Math.min.apply(null, values);
+      let chosen;
+      if (spread <= 1e-9) { chosen = values[0]; }
+      else {
+        const sorted = list.slice().sort((a, b) => (b.spacing - a.spacing) || (a.line < b.line ? -1 : a.line > b.line ? 1 : 0));
+        chosen = sorted[0].h;
+        unsupported.push({ kind: 'corner', i: i, j: j, spread: +spread.toFixed(6), chosen: +chosen.toFixed(6),
+          values: values.map(v => +v.toFixed(6)), lines: list.map(p => p.line) });
+      }
+      heights[j][i] = chosen;
+      const applied = chosen - initial[j][i];
+      const proposed = values.map(v => v - initial[j][i]);
+      adjust.push({ i: i, j: j, before: initial[j][i], proposed: proposed, after: chosen, delta: applied,
+        lines: list.map(p => p.line) });
+      for (const p of list) {
+        const st = lineStats[p.line];
+        if (!st) continue;
+        st.vertices++; st.proposedMax = Math.max(st.proposedMax, Math.abs(p.h - initial[j][i]));
+        st.appliedMax = Math.max(st.appliedMax, Math.abs(applied)); st.sumAbs += Math.abs(applied);
+      }
     }
-    return { heights: heights, adjust: adjust, perLine: perLine, cornerConflicts: cornerConflicts,
-      maxCornerConflict: cornerConflicts.reduce((m, c) => Math.max(m, c.spread), 0),
-      maxAdjust: adjust.reduce((m, a) => Math.max(m, Math.abs(a.delta)), 0) };
+    for (const name in lineStats) {
+      const st = lineStats[name];
+      st.meanAbsApplied = +(st.vertices ? st.sumAbs / st.vertices : 0).toFixed(6);
+      st.proposedMax = +st.proposedMax.toFixed(6); st.appliedMax = +st.appliedMax.toFixed(6);
+      delete st.sumAbs;
+    }
+    const appliedDel = adjust.map(a => Math.abs(a.delta));
+    const proposedMax = adjust.reduce((m, a) => Math.max(m, ...a.proposed.map(Math.abs)), 0);
+    return { heights: heights, adjust: adjust, perLine: lineStats, unsupportedCorners: unsupported,
+      cornerConflicts: unsupported, maxCornerConflict: unsupported.reduce((m, c) => Math.max(m, c.spread), 0),
+      maxAdjust: appliedDel.length ? Math.max.apply(null, appliedDel) : 0, proposedMax: proposedMax,
+      appliedMax: appliedDel.length ? Math.max.apply(null, appliedDel) : 0 };
   }
 
   /**
@@ -249,25 +396,14 @@
    * Entries are sorted and every number is quantised, so plan enumeration order cannot affect the string.
    */
   function boundarySignature(it, items, geo) {
-    const ext = extentFor(it, geo), g = gridFor(it.holes);
-    const sides = sidesFor(it, items, geo);
-    const parts = [];
-    for (const side of ['west', 'east', 'north', 'south']) {
-      const s = sides[side];
-      if (!s) continue;
-      const og = gridFor(s.item.holes);
-      /* Shared span along the edge, in cell coordinates of this tile; quantised so float noise cannot churn rebuilds. */
-      const along = (side === 'west' || side === 'east')
-        ? [Math.max(ext.lat1, s.extent.lat1), Math.min(ext.lat0, s.extent.lat0)]
-        : [Math.max(ext.lon0, s.extent.lon0), Math.min(ext.lon1, s.extent.lon1)];
-      const wrap = Math.abs(s.extent.lon - ext.lon) > Math.PI;
-      parts.push([side, s.key, og.segX, og.segY, g.segX, g.segY,
-        s.constrain ? 1 : 0, s.onBoundary ? 1 : 0, wrap ? 1 : 0,
-        +(along[0] * 1e6).toFixed(0), +(along[1] * 1e6).toFixed(0),
-        (s.item.holes || []).length].join(':'));
-    }
+    const intervals = intervalsFor(it, items, geo);
+    const parts = intervals.map(iv => [iv.side, iv.kind, iv.key, iv.constrain ? 1 : 0,
+      iv.seg, iv.ownSeg, iv.wrap ? 1 : 0,
+      +(iv.from * 1e9).toFixed(0), +(iv.to * 1e9).toFixed(0),
+      iv.hole ? [iv.hole.x0, iv.hole.x1, iv.hole.y0, iv.hole.y1].join(',') : '-'].join(':'));
     parts.sort();
-    return parts.join('|');
+    /* A complete contract must also notice a neighbour that disappears; the count is part of the identity. */
+    return intervals.length + '|' + parts.join('|');
   }
 
   /**
@@ -291,6 +427,31 @@
     return tx + ty <= 1
       ? h00 + tx * (h10 - h00) + ty * (h01 - h00)
       : h11 + (1 - tx) * (h01 - h11) + (1 - ty) * (h10 - h11);
+  }
+
+  /**
+   * Height of the *emitted* triangle mesh under a point, in the tile's own local metres.
+   *
+   * `positions` is the Float32Array the renderer uploads (x,y,z per vertex) and `index` its triangle list. This is
+   * deliberately independent of `surfaceAt`: it searches the triangles that were actually built, so a test can compare
+   * the plan against what the page really emitted. Returns null where no emitted triangle covers the point.
+   */
+  function surfaceFromPositions(positions, index, x, z) {
+    if (!positions || !index) return null;
+    const px = i => positions[i * 3], pz = i => positions[i * 3 + 2], py = i => positions[i * 3 + 1];
+    for (let t = 0; t + 2 < index.length; t += 3) {
+      const a = index[t], b = index[t + 1], c = index[t + 2];
+      const x0 = px(a), z0 = pz(a), x1 = px(b), z1 = pz(b), x2 = px(c), z2 = pz(c);
+      const den = (z1 - z2) * (x0 - x2) + (x2 - x1) * (z0 - z2);
+      if (Math.abs(den) < 1e-12) continue;
+      const l0 = ((z1 - z2) * (x - x2) + (x2 - x1) * (z - z2)) / den;
+      const l1 = ((z2 - z0) * (x - x2) + (x0 - x2) * (z - z2)) / den;
+      const l2 = 1 - l0 - l1;
+      const eps = -1e-7;
+      if (l0 < eps || l1 < eps || l2 < eps) continue;
+      return l0 * py(a) + l1 * py(b) + l2 * py(c);
+    }
+    return null;
   }
 
   /** A grid the surface query can use, from a built tile record. */
@@ -339,7 +500,9 @@
   const api = { gridFor: gridFor, levelsOf: levelsOf, extentFor: extentFor, boundsOf: boundsOf, containsPoint: containsPoint,
     sidesFor: sidesFor, constrainGrid: constrainGrid, edgePoints: edgePoints, edgeIndices: edgeIndices,
     lineFor: lineFor, refAlong: refAlong, linesForTile: linesForTile, spacingAlong: spacingAlong, edgeHeight: edgeHeight, disagreement: disagreement,
-    boundarySignature: boundarySignature, surfaceAt: surfaceAt, gridOf: gridOf, generatedDetail: generatedDetail };
+    boundarySignature: boundarySignature, surfaceAt: surfaceAt, surfaceFromPositions: surfaceFromPositions,
+    gridOf: gridOf, generatedDetail: generatedDetail, intervalsFor: intervalsFor, spacingOf: spacingOf,
+    cellBounds: cellBounds, geoAtCell: geoAtCell, interpAt: interpAt, containsPoint: containsPoint };
   root.SpikeEdge = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -192,7 +192,10 @@ const c1 = EC.constrainGrid(Object.assign(synth(0), { fieldAt: fieldByPoint }));
 const c2 = EC.constrainGrid(Object.assign(synth(0), { fieldAt: fieldByPoint, lines: synth(0).lines.slice().reverse() }));
 check('a conflicting corner is reported, not hidden', c1.cornerConflicts.length === 1 && c1.maxCornerConflict > 0,
   JSON.stringify(c1.cornerConflicts));
-check('the conflict resolves to the deterministic mean', Math.abs(c1.heights[0][0] - 15) < 1e-9, 'corner ' + c1.heights[0][0]);
+/* Revision 3 replaced averaging with an explicit unsupported report: a corner reached by disagreeing lines takes the
+ * coarser reference (ties by line name) and the discrepancy is recorded — it is never smoothed into a third value. */
+check('the conflict is reported as unsupported, not averaged', c1.unsupportedCorners.length === 1 && Math.abs(c1.heights[0][0] - 20) < 1e-9,
+  'corner ' + c1.heights[0][0] + ', ' + JSON.stringify(c1.unsupportedCorners[0]));
 check('reversing the line order changes nothing', JSON.stringify(c1.heights) === JSON.stringify(c2.heights));
 
 console.log('\nJ. A neighbour change with an unchanged hole signature');
