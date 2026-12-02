@@ -1,4 +1,4 @@
-# Design Bible — consolidated index of twelve preserved proposals
+# Design Bible — consolidated index of fourteen preserved proposals
 
 Twelve independent design specifications authored by the independent auditor (COSMOS-002 from a Director-originated
 concept; the Cosmos/MORPH/MASTER batch supplied by the Director). They are preserved here as documentation only. **Nothing in them is implemented**, no milestone in them is an
@@ -23,6 +23,8 @@ supplied documents' digests; the three Cosmos files also match the Git blobs alr
 | 10 | ART-001 | `AI-COLLABORATION/reference/ART-001.md` | 31,464 | `25ce99c8a4f1a4c8fb5b72366f1fd3140ca4a2bc4baccacc8d60970b423bc458` | `ff01a5b18635d86c90f8e3de88d0eb84ea61333d` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Artistic-direction proposal only; no implementation authorized. |
 | 11 | EMERGENCE-001 | `AI-COLLABORATION/reference/EMERGENCE-001.md` | 16,535 | `69d75bed174892b3fab6b3a43e29929b962b32fb472bd303b10eca153aef02ac` | `f8c8a9d96377a0d5d3f8a47292564e90232d5637` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Research/evaluation proposal only; changes no gate or threshold. |
 | 12 | AUDIO-001 | `AI-COLLABORATION/reference/AUDIO-001.md` | 30,417 | `20b57f27f174226eac99f6c1f026773367f010a32ad9ef81ce0aa5509fd0558a` | `1424d6361f20deff24b690bc083cf9de5cdf1e00` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Long-term audio/design proposal only; no audio system, asset or implementation authorized. |
+| 13 | GEO-001 | `AI-COLLABORATION/reference/GEO-001.md` | 23,255 | `6532d75a0c84fe9e693c50a78f4585053e490453467b167fde13bca4beae8327` | `7bfac05eb5996bec5c6bb74f518c74cd0b6aec84` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Living-geography proposal only; no terrain, radius, lake, persistence or renderer change authorized. |
+| 14 | AGENCY-001 | `AI-COLLABORATION/reference/AGENCY-001.md` | 29,732 | `b51f828399cbc0955673051012aa410a762fcec813862b6ef4a3792bc84a43a3` | `d80ea3eace12c318fff983376017de6dfea102c0` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Creator/observer/inhabitant proposal only; no agency, controller, save or gameplay-system implementation authorized. |
 
 ## Verification notes
 
@@ -55,4 +57,6 @@ authoritative design or implementation authorization.
 - BUILD-PROCESS-001 and AGENTS.md were measured the same way and also match all three identities.
 - None of these documents authorises implementation of new gameplay, audio or emergence systems. ART-001, AUDIO-001 and
   EMERGENCE-001 are design proposals; MASTER-001 remains a proposal and does not supersede any technical acceptance gate.
+- GEO-001 and AGENCY-001 were measured after writing: 23,255 B / `6532d75a…` / `7bfac05e…` and 29,732 B / `b51f8283…` / `d80ea3ea…`, all matching the supplied identities, with no reformatting or normalisation.
+- Neither GEO-001 nor AGENCY-001 authorises implementation: geography, geology, terrain edits, radius changes, lakes, persistence, inhabitant mode, controllers, saves or new gameplay systems remain unauthorized. Both are proposals alongside the other twelve.
 - The nine earlier entries above are preserved unchanged, including historical wording about when each was published.
