@@ -40,10 +40,20 @@ Every leap switch off: exactly the reference world
   expected 1738def7c7ddf5d5, measured 58b00dc47b11db82
 ```
 
-This is the **unmodified pin** producing a different world digest than the one committed in those three suites. It is
-reported here as a baseline finding, not explained away. The leading hypothesis is runtime dependence — the committed
-expectation was recorded under Node 24.22.x and this host runs 24.23.0 — but that was **not yet confirmed** when this
-record was written, so it is a hypothesis and nothing more.
+This is the **unmodified pin** producing a different world digest than the one committed in those three suites.
+
+**The runtime hypothesis is refuted, and the mismatch is not R2's.** The same suite was then run under four
+combinations, and every one measured `58b00dc47b11db82` while the committed expectation stayed `1738def7c7ddf5d5`:
+
+| commit | Node 24.22.1 | Node 24.23.0 |
+|---|---|---|
+| `5011a3cd` (canonical main) | — | `58b00dc4` (fail) |
+| `15906d9d` (R2 pin) | `58b00dc4` (fail) | `58b00dc4` (fail) |
+| `f15e0bd` (this candidate) | — | `58b00dc4` (fail) |
+
+So the digest disagreement predates this candidate, predates the R2 pin, and does not follow the Node patch version.
+It is a repository-level baseline finding for the auditor, not a WP-03c R3 regression, and it is **not explained here**:
+the cause was not established. Nothing was re-cut and no expectation was changed to make it pass.
 
 ## 3. Matched measurements (24 animated animals, default settings)
 
