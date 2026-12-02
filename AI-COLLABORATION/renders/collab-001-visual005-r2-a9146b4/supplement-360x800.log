@@ -1,0 +1,12 @@
+PASS Atlas and clock rectangles do not intersect {"tag":"DIV","role":null,"button":"BUTTON","label":"Travel to the solar system","overlapX":165.0625,"overlapY":0}
+FAIL Breadcrumb container exposes a navigation landmark {"tag":"DIV","role":null,"button":"BUTTON","label":"Travel to the solar system","overlapX":165.0625,"overlapY":0}
+PASS Tab then Enter travels to Solar system {"tabCount":13,"focused":true,"state":{"view":"system","focus":"system"}}
+PASS Game panel is nonmodal and Escape restores icon focus {"open":{"focused":true,"modal":"false","role":"dialog"},"closed":{"hidden":true,"focus":"game"}}
+FAIL normal cancellation and two-stage application {"error":"TimeoutError: page.waitForFunction: Timeout 30000ms exceeded."}
+FAIL Real save hold, manual pause text and exact stored-byte readback {"capture":{"ok":true,"during":1,"states":[],"released":true,"roundTrip":{"ok":true,"bytes":772426}}}
+PASS Measured behind-speed is shown alongside deep time {"clock":{"x":18.686215321415798,"behind":true,"measured":true},"state":{"state":"World running","paused":false,"reasons":[],"deepTime":10,"behind":{"asked":64,"reached":18.677213798186553},"requested":true,"view":"surface","saveHold":false,"viewSuspend":false},"meta":"deep time 10 yr a step · asked ×64, reaching ×19: this device is behind"}
+PASS Load restores saved world, energy and speed after simulated advancement {"saved":{"hash":"ff1374bf51142a33","bank":300,"mode":false,"year":1,"speed":1,"steps":0,"species":0,"carry":false,"tool":"quake","view":"surface","probe":"Earthquake is locked. Unlock it under Powers for 300 energy."},"changed":{"hash":"7c41ec54d992be11","bank":310.6000000000024,"mode":false,"year":21,"speed":64,"steps":106,"species":7,"carry":false,"tool":"quake","view":"surface","probe":"Earthquake is locked. Unlock it under Powers for 300 energy."},"loaded":{"hash":"ff1374bf51142a33","bank":300,"mode":false,"year":1,"speed":1,"steps":106,"species":0,"carry":false,"tool":"inspect","view":"surface","probe":"Tap the map to read the climate at that spot."},"ok":true}
+PASS Resume advances the clock again {"hash":"796bb6d5b2c85a73","bank":300.1,"mode":false,"year":1,"speed":1,"steps":107,"species":0,"carry":false,"tool":"inspect","view":"surface","probe":"Tap the map to read the climate at that spot."}
+page errors: none
+runner: 6 passed, 3 failed (returned counts) — FAILED: 3 check(s) failed
+exit 1

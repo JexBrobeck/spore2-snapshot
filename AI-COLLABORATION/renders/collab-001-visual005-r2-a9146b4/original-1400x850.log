@@ -1,0 +1,21 @@
+PASS The atlas rail states the world is running — "World running"
+PASS Manual pause is attributed to the player — ["by you"]
+PASS A save hold is reported alongside the manual pause — ["by you","while a save is written"]
+PASS Deep time is named in the rail — deep time 10 yr a step
+PASS An armed tool is announced with its target — Earthquake is armed: tap the map to shake it. That tap changes the world.
+PASS Escape disarms without applying an effect — pressed=false
+PASS Cancelling spends nothing — ∞ → ∞
+PASS A tool outside #tools (Set it down) is detected — "design"
+PASS A two-stage tool describes both taps — pick a tile, then tap where it goes
+PASS The panel is named by its own title — Game
+PASS Opening moves focus into the panel — dialog
+PASS Escape closes the panel and returns focus to its icon — game
+FAIL A travel crumb is a button with an accessible name — Travel to the solar system
+PASS A crumb can hold keyboard focus
+PASS Enter on a crumb travels to that scale — system
+PASS Focus stays on the trail after travelling — Travel to the solar system
+FAIL The rail is not truncated and does not overlap the clock — {"aClip":false,"mClip":false,"overlap":true}
+15 passed, 2 failed
+page errors: none
+runner: 15 passed, 2 failed (returned counts) — FAILED: 2 check(s) failed
+exit 1

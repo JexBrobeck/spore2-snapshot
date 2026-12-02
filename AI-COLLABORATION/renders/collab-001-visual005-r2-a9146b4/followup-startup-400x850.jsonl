@@ -1,0 +1,8 @@
+{"elapsedMs":138,"event":"navigation-committed","detail":"http://localhost:50971/?nostart"}
+{"elapsedMs":194,"event":"console-error","detail":"Failed to load resource: net::ERR_FAILED"}
+{"elapsedMs":426,"event":"domcontentloaded"}
+{"elapsedMs":442,"event":"navigation-load"}
+{"elapsedMs":450,"event":"navigation-returned-to-runner","detail":null}
+{"elapsedMs":470,"event":"bootstrap-state","detail":{"documentState":"complete","vis3d":true,"sys":false,"planet":false,"setView":false,"climbOut":false,"saves":true,"frameInitialized":false,"sysError":null,"splashHidden":false,"splashError":null}}
+{"elapsedMs":2414,"event":"bootstrap-state","detail":{"documentState":"complete","vis3d":true,"sys":true,"planet":true,"setView":true,"climbOut":true,"saves":true,"frameInitialized":true,"sysError":null,"splashHidden":true,"splashError":null}}
+{"elapsedMs":2431,"event":"ready","detail":{"elapsedWaitMs":1981,"fromPageCreationMs":2431}}
