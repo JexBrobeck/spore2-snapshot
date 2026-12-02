@@ -1,0 +1,3529 @@
+{
+  "summary": [
+    {
+      "arm": "baseline",
+      "detail": true,
+      "entry": "cold",
+      "n": 3,
+      "submit": 362.6,
+      "totalToSubmit": 813.0,
+      "longest": 767.4,
+      "unclassifiedSubmit": 118.6,
+      "submitClassified": {
+        "program": 233.4,
+        "upload": 10.4,
+        "draw": 0.5,
+        "traversal": 0.4
+      },
+      "submitCalls": {
+        "program": 40,
+        "upload": 143,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "baseline",
+      "detail": true,
+      "entry": "warm",
+      "n": 3,
+      "submit": 107.6,
+      "totalToSubmit": 290.3,
+      "longest": 166.8,
+      "unclassifiedSubmit": 56.6,
+      "submitClassified": {
+        "program": 56.3,
+        "upload": 1.8,
+        "draw": 0.2,
+        "traversal": 0.1
+      },
+      "submitCalls": {
+        "program": 40,
+        "upload": 78,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "staged",
+      "detail": true,
+      "entry": "cold",
+      "n": 3,
+      "submit": 343.1,
+      "totalToSubmit": 730.5,
+      "longest": 550.6,
+      "unclassifiedSubmit": 101.3,
+      "submitClassified": {
+        "program": 232.0,
+        "upload": 6.9,
+        "draw": 0.4,
+        "traversal": 0.8
+      },
+      "submitCalls": {
+        "program": 40,
+        "upload": 143,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "staged",
+      "detail": true,
+      "entry": "warm",
+      "n": 3,
+      "submit": 89.6,
+      "totalToSubmit": 174.8,
+      "longest": 116.8,
+      "unclassifiedSubmit": 46.4,
+      "submitClassified": {
+        "program": 42.6,
+        "upload": 0.2,
+        "draw": 0.5,
+        "traversal": 0.1
+      },
+      "submitCalls": {
+        "program": 40,
+        "upload": 46,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "warm",
+      "detail": true,
+      "entry": "cold",
+      "n": 3,
+      "submit": 356.2,
+      "totalToSubmit": 791.0,
+      "longest": 750.7,
+      "unclassifiedSubmit": 86.5,
+      "submitClassified": {
+        "program": 267.2,
+        "upload": 10.0,
+        "draw": 0.7,
+        "traversal": 0.4
+      },
+      "submitCalls": {
+        "program": 40,
+        "upload": 143,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "warm",
+      "detail": true,
+      "entry": "warm",
+      "n": 3,
+      "submit": 107.4,
+      "totalToSubmit": 183.3,
+      "longest": 133.4,
+      "unclassifiedSubmit": 58.2,
+      "submitClassified": {
+        "program": 48.9,
+        "upload": 0.3,
+        "draw": 0.4,
+        "traversal": 0.0
+      },
+      "submitCalls": {
+        "program": 40,
+        "upload": 46,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "compile",
+      "detail": false,
+      "entry": "cold",
+      "n": 3,
+      "submit": 104.0,
+      "totalToSubmit": 505.4,
+      "longest": 250.2,
+      "unclassifiedSubmit": 104.0,
+      "heldCallback": 255.1,
+      "precompile": 59.9
+    },
+    {
+      "arm": "compile",
+      "detail": false,
+      "entry": "warm",
+      "n": 3,
+      "submit": 48.1,
+      "totalToSubmit": 167.5,
+      "longest": 83.3,
+      "unclassifiedSubmit": 48.1,
+      "heldCallback": 77.5,
+      "precompile": 49.4
+    },
+    {
+      "arm": "compile",
+      "detail": true,
+      "entry": "cold",
+      "n": 3,
+      "submit": 117.3,
+      "totalToSubmit": 535.4,
+      "longest": 186.0,
+      "unclassifiedSubmit": 48.1,
+      "heldCallback": 172.4,
+      "precompile": 41.4,
+      "precompileClassified": {
+        "program": 0.4,
+        "upload": 0,
+        "draw": 0,
+        "traversal": 0
+      },
+      "submitClassified": {
+        "program": 55.8,
+        "upload": 6.0,
+        "draw": 0.5,
+        "traversal": 0.1
+      },
+      "submitCalls": {
+        "program": 193,
+        "upload": 143,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "compile",
+      "detail": true,
+      "entry": "warm",
+      "n": 3,
+      "submit": 50.6,
+      "totalToSubmit": 164.6,
+      "longest": 66.7,
+      "unclassifiedSubmit": 19.6,
+      "heldCallback": 52.4,
+      "precompile": 27.3,
+      "precompileClassified": {
+        "program": 0.3,
+        "upload": 0,
+        "draw": 0,
+        "traversal": 0
+      },
+      "submitClassified": {
+        "program": 30.6,
+        "upload": 0.3,
+        "draw": 0.0,
+        "traversal": 0.0
+      },
+      "submitCalls": {
+        "program": 193,
+        "upload": 46,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "hold",
+      "detail": false,
+      "entry": "cold",
+      "n": 3,
+      "submit": 361.5,
+      "totalToSubmit": 744.1,
+      "longest": 367.0,
+      "unclassifiedSubmit": 361.5,
+      "heldCallback": 222.9
+    },
+    {
+      "arm": "hold",
+      "detail": false,
+      "entry": "warm",
+      "n": 3,
+      "submit": 121.4,
+      "totalToSubmit": 188.4,
+      "longest": 116.7,
+      "unclassifiedSubmit": 121.4,
+      "heldCallback": 18.7
+    },
+    {
+      "arm": "hold",
+      "detail": true,
+      "entry": "cold",
+      "n": 3,
+      "submit": 348.2,
+      "totalToSubmit": 729.6,
+      "longest": 367.1,
+      "unclassifiedSubmit": 98.3,
+      "heldCallback": 192.5,
+      "submitClassified": {
+        "program": 237.3,
+        "upload": 6.9,
+        "draw": 0.5,
+        "traversal": 0.6
+      },
+      "submitCalls": {
+        "program": 209,
+        "upload": 143,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "hold",
+      "detail": true,
+      "entry": "warm",
+      "n": 3,
+      "submit": 115.7,
+      "totalToSubmit": 217.3,
+      "longest": 116.8,
+      "unclassifiedSubmit": 65.3,
+      "heldCallback": 35.5,
+      "submitClassified": {
+        "program": 48.2,
+        "upload": 1.4,
+        "draw": 0.5,
+        "traversal": 0.1
+      },
+      "submitCalls": {
+        "program": 209,
+        "upload": 46,
+        "draw": 22,
+        "traversal": 1
+      }
+    }
+  ],
+  "matches": [
+    {
+      "pair": 1,
+      "detail": false,
+      "entry": "cold",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 1,
+      "detail": false,
+      "entry": "warm",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 1,
+      "detail": true,
+      "entry": "cold",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 1,
+      "detail": true,
+      "entry": "warm",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 2,
+      "detail": false,
+      "entry": "cold",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 2,
+      "detail": false,
+      "entry": "warm",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 2,
+      "detail": true,
+      "entry": "cold",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 2,
+      "detail": true,
+      "entry": "warm",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 3,
+      "detail": false,
+      "entry": "cold",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 3,
+      "detail": false,
+      "entry": "warm",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 3,
+      "detail": true,
+      "entry": "cold",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 3,
+      "detail": true,
+      "entry": "warm",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    }
+  ],
+  "historical": [
+    {
+      "readyMs": 3284,
+      "arm": "baseline",
+      "pair": 1,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 355,
+        "start": 9835,
+        "end": 10190,
+        "classified": {
+          "traversal": 0.3999999761581421,
+          "upload": 7.700000166893005,
+          "program": 233.40000009536743,
+          "draw": 0.10000002384185791
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.3999999761581421,
+          "GL.bufferData": 7.700000166893005,
+          "GL.createProgram": 0.0,
+          "GL.compileShader": 0.0,
+          "GL.linkProgram": 0.2999999523162842,
+          "GL.getProgramInfoLog": 229.59999978542328,
+          "GL.getShaderInfoLog": 2.2000001668930054,
+          "GL.getProgramParameter": 1.3000001907348633,
+          "GL.drawElements": 0.10000002384185791,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.0
+        },
+        "unclassified": 113.39999973773956
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 684.0999999999985,
+      "totalToSubmit": 749.2999999523163,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 3284,
+      "arm": "baseline",
+      "pair": 1,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 105.89999997615814,
+        "start": 18469.600000023842,
+        "end": 18575.5,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 1.7999999523162842,
+          "program": 56.300000071525574,
+          "draw": 0.20000004768371582
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 78,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.10000002384185791,
+          "GL.bufferData": 1.7999999523162842,
+          "GL.createProgram": 0.10000002384185791,
+          "GL.compileShader": 0.0,
+          "GL.linkProgram": 0.10000002384185791,
+          "GL.getProgramInfoLog": 49.09999990463257,
+          "GL.getShaderInfoLog": 5.200000047683716,
+          "GL.getProgramParameter": 1.8000000715255737,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.20000004768371582
+        },
+        "unclassified": 47.49999988079071
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 166.79999999999927,
+      "totalToSubmit": 276.89999997615814,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 3004,
+      "arm": "baseline",
+      "pair": 2,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 409.3000000715256,
+        "start": 8670.799999952316,
+        "end": 9080.100000023842,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 12.300000309944153,
+          "program": 267.8000000715256,
+          "draw": 0.7999999523162842
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.10000002384185791,
+          "GL.bufferData": 12.300000309944153,
+          "GL.createProgram": 0.20000004768371582,
+          "GL.compileShader": 1.100000023841858,
+          "GL.linkProgram": 0.10000002384185791,
+          "GL.getProgramInfoLog": 259.89999997615814,
+          "GL.getShaderInfoLog": 3.899999976158142,
+          "GL.getProgramParameter": 2.600000023841858,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.39999985694885254,
+          "GL.drawElementsInstanced": 0.40000009536743164
+        },
+        "unclassified": 128.2999997138977
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 767.5,
+      "totalToSubmit": 816.3000000715256,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 3004,
+      "arm": "baseline",
+      "pair": 2,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 183.89999997615814,
+        "start": 15352.100000023842,
+        "end": 15536,
+        "classified": {
+          "traversal": 0.09999990463256836,
+          "upload": 0.5999997854232788,
+          "program": 57.00000023841858,
+          "draw": 0.6000000238418579
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 78,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.09999990463256836,
+          "GL.bufferData": 0.5999997854232788,
+          "GL.createProgram": 0.40000009536743164,
+          "GL.compileShader": 0.6000000238418579,
+          "GL.linkProgram": 0.09999990463256836,
+          "GL.getProgramInfoLog": 47.60000014305115,
+          "GL.getShaderInfoLog": 3.5999999046325684,
+          "GL.getProgramParameter": 4.700000166893005,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.3999999761581421,
+          "GL.drawElementsInstanced": 0.20000004768371582
+        },
+        "unclassified": 125.60000002384186
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 433.7999999999993,
+      "totalToSubmit": 600.1000000238419,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2460,
+      "arm": "baseline",
+      "pair": 3,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 362.60000002384186,
+        "start": 8019,
+        "end": 8381.600000023842,
+        "classified": {
+          "traversal": 0.7000000476837158,
+          "upload": 10.399999976158142,
+          "program": 232.400000333786,
+          "draw": 0.49999988079071045
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.7000000476837158,
+          "GL.bufferData": 10.399999976158142,
+          "GL.createProgram": 0.40000009536743164,
+          "GL.compileShader": 0.10000002384185791,
+          "GL.linkProgram": 0.20000004768371582,
+          "GL.getProgramInfoLog": 223.10000014305115,
+          "GL.getShaderInfoLog": 6.099999904632568,
+          "GL.getProgramParameter": 2.5000001192092896,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.19999992847442627,
+          "GL.drawElementsInstanced": 0.2999999523162842
+        },
+        "unclassified": 118.59999978542328
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 767.3999999999996,
+      "totalToSubmit": 813.0,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2460,
+      "arm": "baseline",
+      "pair": 3,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 107.60000002384186,
+        "start": 13310.700000047684,
+        "end": 13418.300000071526,
+        "classified": {
+          "traversal": 0.09999990463256836,
+          "upload": 5.699999928474426,
+          "program": 45.00000023841858,
+          "draw": 0.19999992847442627
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 78,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.09999990463256836,
+          "GL.bufferData": 5.699999928474426,
+          "GL.createProgram": 0.0,
+          "GL.compileShader": 0.20000004768371582,
+          "GL.linkProgram": 0.20000004768371582,
+          "GL.getProgramInfoLog": 41.59999990463257,
+          "GL.getShaderInfoLog": 1.9000000953674316,
+          "GL.getProgramParameter": 1.1000001430511475,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.19999992847442627
+        },
+        "unclassified": 56.60000002384186
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 166.8000000000011,
+      "totalToSubmit": 290.3000000715256,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2749,
+      "arm": "staged",
+      "pair": 1,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 334.40000009536743,
+        "start": 7992.099999904633,
+        "end": 8326.5,
+        "classified": {
+          "traversal": 0.8000000715255737,
+          "upload": 6.8999998569488525,
+          "program": 231.0000001192093,
+          "draw": 0.10000002384185791
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.8000000715255737,
+          "GL.bufferData": 6.8999998569488525,
+          "GL.createProgram": 0.40000009536743164,
+          "GL.compileShader": 0.0,
+          "GL.linkProgram": 0.10000002384185791,
+          "GL.getProgramInfoLog": 225.20000004768372,
+          "GL.getShaderInfoLog": 2.2999998331069946,
+          "GL.getProgramParameter": 3.0000001192092896,
+          "GL.drawElements": 0.10000002384185791,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.0
+        },
+        "unclassified": 95.60000002384186
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 567.2000000000007,
+      "totalToSubmit": 730.5,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2749,
+      "arm": "staged",
+      "pair": 1,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 89.60000002384186,
+        "start": 13166.099999904633,
+        "end": 13255.699999928474,
+        "classified": {
+          "traversal": 0.0,
+          "upload": 1.0,
+          "program": 42.19999980926514,
+          "draw": 0.0
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.0,
+          "GL.bufferData": 1.0,
+          "GL.createProgram": 0.0,
+          "GL.compileShader": 0.0,
+          "GL.linkProgram": 0.3999999761581421,
+          "GL.getProgramInfoLog": 38.69999980926514,
+          "GL.getShaderInfoLog": 2.200000047683716,
+          "GL.getProgramParameter": 0.8999999761581421,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.0
+        },
+        "unclassified": 46.40000021457672
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 100.19999999999891,
+      "totalToSubmit": 139.5,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1969,
+      "arm": "staged",
+      "pair": 2,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 350.1999999284744,
+        "start": 7366.300000071526,
+        "end": 7716.5,
+        "classified": {
+          "traversal": 0.7999999523162842,
+          "upload": 5.700000166893005,
+          "program": 241.200000166893,
+          "draw": 0.40000009536743164
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.7999999523162842,
+          "GL.bufferData": 5.700000166893005,
+          "GL.createProgram": 0.0,
+          "GL.compileShader": 0.0,
+          "GL.linkProgram": 0.7000000476837158,
+          "GL.getProgramInfoLog": 233.0000001192093,
+          "GL.getShaderInfoLog": 5.899999976158142,
+          "GL.getProgramParameter": 1.600000023841858,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.10000002384185791,
+          "GL.drawElementsInstanced": 0.30000007152557373
+        },
+        "unclassified": 102.0999995470047
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 550.6000000000004,
+      "totalToSubmit": 720.5,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1969,
+      "arm": "staged",
+      "pair": 2,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 122.0,
+        "start": 12862.600000023842,
+        "end": 12984.600000023842,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 0.19999992847442627,
+          "program": 54.40000009536743,
+          "draw": 0.5000001192092896
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.10000002384185791,
+          "GL.bufferData": 0.19999992847442627,
+          "GL.createProgram": 0.3999999761581421,
+          "GL.compileShader": 0.0,
+          "GL.linkProgram": 0.30000007152557373,
+          "GL.getProgramInfoLog": 42.80000019073486,
+          "GL.getShaderInfoLog": 9.100000023841858,
+          "GL.getProgramParameter": 1.7999998331069946,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.5000001192092896
+        },
+        "unclassified": 66.799999833107
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 166.8000000000011,
+      "totalToSubmit": 197.39999997615814,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2250,
+      "arm": "staged",
+      "pair": 3,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 343.09999990463257,
+        "start": 8052.600000023842,
+        "end": 8395.699999928474,
+        "classified": {
+          "traversal": 1.100000023841858,
+          "upload": 8.199999809265137,
+          "program": 231.9999998807907,
+          "draw": 0.5
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 1.100000023841858,
+          "GL.bufferData": 8.199999809265137,
+          "GL.createProgram": 0.7000000476837158,
+          "GL.compileShader": 0.19999992847442627,
+          "GL.linkProgram": 0.20000004768371582,
+          "GL.getProgramInfoLog": 226.10000002384186,
+          "GL.getShaderInfoLog": 2.700000047683716,
+          "GL.getProgramParameter": 2.099999785423279,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.5,
+          "GL.drawElementsInstanced": 0.0
+        },
+        "unclassified": 101.30000019073486
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 550.5,
+      "totalToSubmit": 896.0,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2250,
+      "arm": "staged",
+      "pair": 3,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 89.39999997615814,
+        "start": 13762,
+        "end": 13851.399999976158,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 0.10000002384185791,
+          "program": 42.60000014305115,
+          "draw": 0.7999999523162842
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.10000002384185791,
+          "GL.bufferData": 0.10000002384185791,
+          "GL.createProgram": 0.30000007152557373,
+          "GL.compileShader": 0.6000000238418579,
+          "GL.linkProgram": 0.19999992847442627,
+          "GL.getProgramInfoLog": 37.90000009536743,
+          "GL.getShaderInfoLog": 2.1999999284744263,
+          "GL.getProgramParameter": 1.4000000953674316,
+          "GL.drawElements": 0.10000002384185791,
+          "GL.drawArraysInstanced": 0.39999985694885254,
+          "GL.drawElementsInstanced": 0.30000007152557373
+        },
+        "unclassified": 45.799999833106995
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 116.79999999999927,
+      "totalToSubmit": 174.79999995231628,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2402,
+      "arm": "warm",
+      "pair": 1,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 356.2000000476837,
+        "start": 8138.899999976158,
+        "end": 8495.100000023842,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 1.6999998092651367,
+          "program": 267.2000000476837,
+          "draw": 0.7000000476837158
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.10000002384185791,
+          "GL.bufferData": 1.6999998092651367,
+          "GL.createProgram": 0.20000004768371582,
+          "GL.compileShader": 0.0,
+          "GL.linkProgram": 0.30000007152557373,
+          "GL.getProgramInfoLog": 263.6999999284744,
+          "GL.getShaderInfoLog": 1.7999999523162842,
+          "GL.getProgramParameter": 1.2000000476837158,
+          "GL.drawElements": 0.10000002384185791,
+          "GL.drawArraysInstanced": 0.6000000238418579,
+          "GL.drawElementsInstanced": 0.0
+        },
+        "unclassified": 86.50000011920929
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 750.7000000000007,
+      "totalToSubmit": 799.3999999761581,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2402,
+      "arm": "warm",
+      "pair": 1,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 131.29999995231628,
+        "start": 14828.700000047684,
+        "end": 14960,
+        "classified": {
+          "traversal": 0.0,
+          "upload": 0.20000004768371582,
+          "program": 42.90000009536743,
+          "draw": 0.5
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.0,
+          "GL.bufferData": 0.20000004768371582,
+          "GL.createProgram": 0.10000002384185791,
+          "GL.compileShader": 0.10000002384185791,
+          "GL.linkProgram": 0.0,
+          "GL.getProgramInfoLog": 36.09999990463257,
+          "GL.getShaderInfoLog": 2.399999976158142,
+          "GL.getProgramParameter": 4.200000166893005,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.5
+        },
+        "unclassified": 87.69999980926514
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 133.5,
+      "totalToSubmit": 200.10000002384186,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1867,
+      "arm": "warm",
+      "pair": 2,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 334.60000002384186,
+        "start": 7391.599999904633,
+        "end": 7726.199999928474,
+        "classified": {
+          "traversal": 0.3999999761581421,
+          "upload": 9.99999988079071,
+          "program": 239.09999990463257,
+          "draw": 0.5999999046325684
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.3999999761581421,
+          "GL.bufferData": 9.99999988079071,
+          "GL.createProgram": 0.10000002384185791,
+          "GL.compileShader": 0.2999999523162842,
+          "GL.linkProgram": 0.10000002384185791,
+          "GL.getProgramInfoLog": 234.59999990463257,
+          "GL.getShaderInfoLog": 1.9999998807907104,
+          "GL.getProgramParameter": 2.0000001192092896,
+          "GL.drawElements": 0.2999999523162842,
+          "GL.drawArraysInstanced": 0.2999999523162842,
+          "GL.drawElementsInstanced": 0.0
+        },
+        "unclassified": 84.50000035762787
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 667.4000000000005,
+      "totalToSubmit": 709.3999999761581,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1867,
+      "arm": "warm",
+      "pair": 2,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 107.39999997615814,
+        "start": 13206.799999952316,
+        "end": 13314.199999928474,
+        "classified": {
+          "traversal": 0.0,
+          "upload": 0.30000007152557373,
+          "program": 48.90000009536743,
+          "draw": 0.0
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.0,
+          "GL.bufferData": 0.30000007152557373,
+          "GL.createProgram": 0.10000002384185791,
+          "GL.compileShader": 0.20000004768371582,
+          "GL.linkProgram": 0.0,
+          "GL.getProgramInfoLog": 34.09999990463257,
+          "GL.getShaderInfoLog": 9.600000023841858,
+          "GL.getProgramParameter": 4.900000095367432,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.0
+        },
+        "unclassified": 58.19999980926514
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 133.39999999999964,
+      "totalToSubmit": 183.10000002384186,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2054,
+      "arm": "warm",
+      "pair": 3,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 398.10000002384186,
+        "start": 7967.799999952316,
+        "end": 8365.899999976158,
+        "classified": {
+          "traversal": 1.5,
+          "upload": 12.099999785423279,
+          "program": 271.69999980926514,
+          "draw": 0.6999999284744263
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 1.5,
+          "GL.bufferData": 12.099999785423279,
+          "GL.createProgram": 0.0,
+          "GL.compileShader": 0.10000002384185791,
+          "GL.linkProgram": 0.0,
+          "GL.getProgramInfoLog": 267.59999990463257,
+          "GL.getShaderInfoLog": 2.299999952316284,
+          "GL.getProgramParameter": 1.6999999284744263,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.5,
+          "GL.drawElementsInstanced": 0.19999992847442627
+        },
+        "unclassified": 112.10000050067902
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 750.7000000000007,
+      "totalToSubmit": 791.0,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2054,
+      "arm": "warm",
+      "pair": 3,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 104.5,
+        "start": 14135.199999928474,
+        "end": 14239.699999928474,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 0.8999999761581421,
+          "program": 67.90000009536743,
+          "draw": 0.3999999761581421
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 40,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.10000002384185791,
+          "GL.bufferData": 0.8999999761581421,
+          "GL.createProgram": 0.3999999761581421,
+          "GL.compileShader": 0.3999999761581421,
+          "GL.linkProgram": 0.10000002384185791,
+          "GL.getProgramInfoLog": 57.199999928474426,
+          "GL.getShaderInfoLog": 6.5000001192092896,
+          "GL.getProgramParameter": 3.3000000715255737,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.3999999761581421
+        },
+        "unclassified": 35.199999928474426
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 116.80000000000109,
+      "totalToSubmit": 183.29999995231628,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    }
+  ],
+  "samples": [
+    {
+      "readyMs": 2247,
+      "arm": "compile",
+      "pair": 1,
+      "detail": false,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 104.0,
+        "start": 7607.100000023842,
+        "end": 7711.100000023842,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 104.0
+      },
+      "prepare": {
+        "elapsed": 59.89999997615814,
+        "start": 7544.399999976158,
+        "end": 7604.299999952316,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 59.89999997615814
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 215.89999997615814,
+      "longestEntryInterval": 216.80000000000018,
+      "totalToSubmit": 487.2000000476837,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2247,
+      "arm": "compile",
+      "pair": 1,
+      "detail": false,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 48.10000002384186,
+        "start": 12240.5,
+        "end": 12288.600000023842,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 48.10000002384186
+      },
+      "prepare": {
+        "elapsed": 38.199999928474426,
+        "start": 12201.100000023842,
+        "end": 12239.299999952316,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 38.199999928474426
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 63.299999952316284,
+      "longestEntryInterval": 66.70000000000073,
+      "totalToSubmit": 165.20000004768372,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2398,
+      "arm": "compile",
+      "pair": 1,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 110.39999997615814,
+        "start": 7785.400000095367,
+        "end": 7895.800000071526,
+        "classified": {
+          "traversal": 0.20000004768371582,
+          "upload": 3.900000214576721,
+          "program": 55.80000019073486,
+          "draw": 4.399999976158142
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 193,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.20000004768371582,
+          "GL.bufferData": 3.900000214576721,
+          "GL.getProgramInfoLog": 47.89999997615814,
+          "GL.getShaderInfoLog": 4.0000001192092896,
+          "GL.getProgramParameter": 1.9999998807907104,
+          "GL.getActiveUniform": 0.8000001907348633,
+          "GL.getUniformLocation": 0.6000000238418579,
+          "GL.getActiveAttrib": 0.10000002384185791,
+          "GL.getAttribLocation": 0.3999999761581421,
+          "GL.useProgram": 0.0,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 4.399999976158142
+        },
+        "unclassified": 46.0999995470047
+      },
+      "prepare": {
+        "elapsed": 41.39999997615814,
+        "start": 7742.600000023842,
+        "end": 7784,
+        "classified": {
+          "program": 0.3999999761581421
+        },
+        "calls": {
+          "program": 16
+        },
+        "methods": {
+          "GL.createProgram": 0.09999990463256836,
+          "GL.compileShader": 0.10000002384185791,
+          "GL.linkProgram": 0.20000004768371582
+        },
+        "unclassified": 41.0
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 170.79999995231628,
+      "longestEntryInterval": 186.0,
+      "totalToSubmit": 420.10000002384186,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2398,
+      "arm": "compile",
+      "pair": 1,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 41.90000009536743,
+        "start": 14035.5,
+        "end": 14077.400000095367,
+        "classified": {
+          "traversal": 0.0,
+          "upload": 0.2999999523162842,
+          "program": 31.99999988079071,
+          "draw": 0.0
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 193,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.0,
+          "GL.bufferData": 0.2999999523162842,
+          "GL.getProgramInfoLog": 22.800000071525574,
+          "GL.getShaderInfoLog": 3.899999976158142,
+          "GL.getProgramParameter": 1.9999998807907104,
+          "GL.getActiveUniform": 2.7000001668930054,
+          "GL.getUniformLocation": 0.49999988079071045,
+          "GL.getActiveAttrib": 0.09999990463256836,
+          "GL.getAttribLocation": 0.0,
+          "GL.useProgram": 0.0,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.0
+        },
+        "unclassified": 9.600000262260437
+      },
+      "prepare": {
+        "elapsed": 23.600000023841858,
+        "start": 14011,
+        "end": 14034.600000023842,
+        "classified": {
+          "program": 0.2999999523162842
+        },
+        "calls": {
+          "program": 16
+        },
+        "methods": {
+          "GL.createProgram": 0.10000002384185791,
+          "GL.compileShader": 0.0,
+          "GL.linkProgram": 0.19999992847442627
+        },
+        "unclassified": 23.300000071525574
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 65.60000002384186,
+      "longestEntryInterval": 66.79999999999927,
+      "totalToSubmit": 210.5,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1904,
+      "arm": "compile",
+      "pair": 2,
+      "detail": false,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 118.69999992847443,
+        "start": 7531.200000047684,
+        "end": 7649.899999976158,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 118.69999992847443
+      },
+      "prepare": {
+        "elapsed": 117.80000007152557,
+        "start": 7410,
+        "end": 7527.800000071526,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 117.80000007152557
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 289.7999999523163,
+      "longestEntryInterval": 283.6999999999998,
+      "totalToSubmit": 532.0999999046326,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1904,
+      "arm": "compile",
+      "pair": 2,
+      "detail": false,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 82.0,
+        "start": 13438.300000071526,
+        "end": 13520.300000071526,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 82.0
+      },
+      "prepare": {
+        "elapsed": 98.20000004768372,
+        "start": 13336,
+        "end": 13434.200000047684,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 98.20000004768372
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 152.90000009536743,
+      "longestEntryInterval": 183.39999999999964,
+      "totalToSubmit": 388.10000002384186,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2359,
+      "arm": "compile",
+      "pair": 2,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 117.29999995231628,
+        "start": 7736.200000047684,
+        "end": 7853.5,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 8.699999690055847,
+          "program": 60.39999961853027,
+          "draw": 0.0
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 193,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.10000002384185791,
+          "GL.bufferData": 8.699999690055847,
+          "GL.getProgramInfoLog": 47.89999985694885,
+          "GL.getShaderInfoLog": 7.599999904632568,
+          "GL.getProgramParameter": 1.5,
+          "GL.getActiveUniform": 2.5999999046325684,
+          "GL.getUniformLocation": 0.40000009536743164,
+          "GL.getActiveAttrib": 0.19999992847442627,
+          "GL.getAttribLocation": 0.09999990463256836,
+          "GL.useProgram": 0.10000002384185791,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.0
+        },
+        "unclassified": 48.100000619888306
+      },
+      "prepare": {
+        "elapsed": 61.5,
+        "start": 7671.600000023842,
+        "end": 7733.100000023842,
+        "classified": {
+          "program": 0.6000001430511475
+        },
+        "calls": {
+          "program": 16
+        },
+        "methods": {
+          "GL.createProgram": 0.0,
+          "GL.compileShader": 0.10000002384185791,
+          "GL.linkProgram": 0.5000001192092896
+        },
+        "unclassified": 60.89999985694885
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 274.7999999523163,
+      "longestEntryInterval": 283.59999999999945,
+      "totalToSubmit": 554.0,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2359,
+      "arm": "compile",
+      "pair": 2,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 50.60000002384186,
+        "start": 13434.300000071526,
+        "end": 13484.900000095367,
+        "classified": {
+          "traversal": 0.0,
+          "upload": 0.40000009536743164,
+          "program": 30.5999995470047,
+          "draw": 0.0
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 193,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.0,
+          "GL.bufferData": 0.40000009536743164,
+          "GL.getProgramInfoLog": 16.799999952316284,
+          "GL.getShaderInfoLog": 10.599999904632568,
+          "GL.getProgramParameter": 1.3000000715255737,
+          "GL.getActiveUniform": 0.8999998569488525,
+          "GL.getUniformLocation": 0.6999999284744263,
+          "GL.getActiveAttrib": 0.0,
+          "GL.getAttribLocation": 0.10000002384185791,
+          "GL.useProgram": 0.19999980926513672,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.0
+        },
+        "unclassified": 19.600000381469727
+      },
+      "prepare": {
+        "elapsed": 39.39999997615814,
+        "start": 13393.300000071526,
+        "end": 13432.700000047684,
+        "classified": {
+          "program": 0.2999999523162842
+        },
+        "calls": {
+          "program": 16
+        },
+        "methods": {
+          "GL.createProgram": 0.09999990463256836,
+          "GL.compileShader": 0.0,
+          "GL.linkProgram": 0.20000004768371582
+        },
+        "unclassified": 39.10000002384186
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 52.39999997615814,
+      "longestEntryInterval": 66.69999999999891,
+      "totalToSubmit": 164.60000002384186,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2199,
+      "arm": "compile",
+      "pair": 3,
+      "detail": false,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 97.60000002384186,
+        "start": 7452,
+        "end": 7549.600000023842,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 97.60000002384186
+      },
+      "prepare": {
+        "elapsed": 53.39999997615814,
+        "start": 7395.200000047684,
+        "end": 7448.600000023842,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 53.39999997615814
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 255.10000002384186,
+      "longestEntryInterval": 250.19999999999982,
+      "totalToSubmit": 505.39999997615814,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2199,
+      "arm": "compile",
+      "pair": 3,
+      "detail": false,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 34.700000047683716,
+        "start": 12248.899999976158,
+        "end": 12283.600000023842,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 34.700000047683716
+      },
+      "prepare": {
+        "elapsed": 49.39999997615814,
+        "start": 12197,
+        "end": 12246.399999976158,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 49.39999997615814
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 77.5,
+      "longestEntryInterval": 83.29999999999927,
+      "totalToSubmit": 167.5,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1843,
+      "arm": "compile",
+      "pair": 3,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 181.0,
+        "start": 7284.799999952316,
+        "end": 7465.799999952316,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 6.0,
+          "program": 24.799999833106995,
+          "draw": 0.5
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 193,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.10000002384185791,
+          "GL.bufferData": 6.0,
+          "GL.getProgramInfoLog": 17.300000071525574,
+          "GL.getShaderInfoLog": 2.600000023841858,
+          "GL.getProgramParameter": 2.1999999284744263,
+          "GL.getActiveUniform": 0.6999999284744263,
+          "GL.getUniformLocation": 1.7999999523162842,
+          "GL.getActiveAttrib": 0.0,
+          "GL.getAttribLocation": 0.19999992847442627,
+          "GL.useProgram": 0.0,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.5
+        },
+        "unclassified": 149.60000014305115
+      },
+      "prepare": {
+        "elapsed": 35.200000047683716,
+        "start": 7245.199999928474,
+        "end": 7280.399999976158,
+        "classified": {
+          "program": 0.2999999523162842
+        },
+        "calls": {
+          "program": 16
+        },
+        "methods": {
+          "GL.createProgram": 0.0,
+          "GL.compileShader": 0.2999999523162842,
+          "GL.linkProgram": 0.0
+        },
+        "unclassified": 34.90000009536743
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 172.39999997615814,
+      "longestEntryInterval": 183.5,
+      "totalToSubmit": 535.3999999761581,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1843,
+      "arm": "compile",
+      "pair": 3,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 56.0,
+        "start": 13302.5,
+        "end": 13358.5,
+        "classified": {
+          "traversal": 0.0,
+          "upload": 0.30000007152557373,
+          "program": 21.199999690055847,
+          "draw": 0.6000000238418579
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 193,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.0,
+          "GL.bufferData": 0.30000007152557373,
+          "GL.getProgramInfoLog": 12.299999833106995,
+          "GL.getShaderInfoLog": 4.0,
+          "GL.getProgramParameter": 1.2999999523162842,
+          "GL.getActiveUniform": 1.899999976158142,
+          "GL.getUniformLocation": 1.399999976158142,
+          "GL.getActiveAttrib": 0.19999992847442627,
+          "GL.getAttribLocation": 0.10000002384185791,
+          "GL.useProgram": 0.0,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.30000007152557373,
+          "GL.drawElementsInstanced": 0.2999999523162842
+        },
+        "unclassified": 33.90000021457672
+      },
+      "prepare": {
+        "elapsed": 27.300000071525574,
+        "start": 13274.299999952316,
+        "end": 13301.600000023842,
+        "classified": {
+          "program": 1.7000000476837158
+        },
+        "calls": {
+          "program": 16
+        },
+        "methods": {
+          "GL.createProgram": 0.10000002384185791,
+          "GL.compileShader": 1.399999976158142,
+          "GL.linkProgram": 0.20000004768371582
+        },
+        "unclassified": 25.600000023841858
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 39.5,
+      "longestEntryInterval": 50.0,
+      "totalToSubmit": 129.80000007152557,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2310,
+      "arm": "hold",
+      "pair": 1,
+      "detail": false,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 341.7999999523163,
+        "start": 8312.700000047684,
+        "end": 8654.5,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 341.7999999523163
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 193.29999995231628,
+      "longestEntryInterval": 350.3000000000011,
+      "totalToSubmit": 680.3999999761581,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2310,
+      "arm": "hold",
+      "pair": 1,
+      "detail": false,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 121.40000009536743,
+        "start": 13285.899999976158,
+        "end": 13407.300000071526,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 121.40000009536743
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 18.699999928474426,
+      "longestEntryInterval": 116.70000000000073,
+      "totalToSubmit": 188.40000009536743,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2625,
+      "arm": "hold",
+      "pair": 1,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 348.2000000476837,
+        "start": 8501.100000023842,
+        "end": 8849.300000071526,
+        "classified": {
+          "traversal": 0.6000000238418579,
+          "upload": 6.899999737739563,
+          "program": 237.30000019073486,
+          "draw": 0.7000001668930054
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 209,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.6000000238418579,
+          "GL.bufferData": 6.899999737739563,
+          "GL.createProgram": 2.600000023841858,
+          "GL.compileShader": 0.10000002384185791,
+          "GL.linkProgram": 0.5,
+          "GL.getProgramInfoLog": 222.5,
+          "GL.getShaderInfoLog": 4.100000023841858,
+          "GL.getProgramParameter": 5.099999785423279,
+          "GL.getActiveUniform": 0.9000002145767212,
+          "GL.getUniformLocation": 1.2000000476837158,
+          "GL.getActiveAttrib": 0.30000007152557373,
+          "GL.getAttribLocation": 0.0,
+          "GL.useProgram": 0.0,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.5000001192092896,
+          "GL.drawElementsInstanced": 0.20000004768371582
+        },
+        "unclassified": 102.69999992847443
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 192.5,
+      "longestEntryInterval": 367.10000000000036,
+      "totalToSubmit": 744.6000000238419,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2625,
+      "arm": "hold",
+      "pair": 1,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 100.30000007152557,
+        "start": 15345.5,
+        "end": 15445.800000071526,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 0.5000001192092896,
+          "program": 48.199999928474426,
+          "draw": 1.2999999523162842
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 209,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.10000002384185791,
+          "GL.bufferData": 0.5000001192092896,
+          "GL.createProgram": 0.10000002384185791,
+          "GL.compileShader": 0.0,
+          "GL.linkProgram": 0.0,
+          "GL.getProgramInfoLog": 41.199999928474426,
+          "GL.getShaderInfoLog": 2.5,
+          "GL.getProgramParameter": 1.9000000953674316,
+          "GL.getActiveUniform": 0.6999996900558472,
+          "GL.getUniformLocation": 1.4000002145767212,
+          "GL.getActiveAttrib": 0.20000004768371582,
+          "GL.getAttribLocation": 0.0,
+          "GL.useProgram": 0.19999992847442627,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.6000000238418579,
+          "GL.drawElementsInstanced": 0.6999999284744263
+        },
+        "unclassified": 50.200000047683716
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 16.90000009536743,
+      "longestEntryInterval": 100.10000000000036,
+      "totalToSubmit": 170.0,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2351,
+      "arm": "hold",
+      "pair": 2,
+      "detail": false,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 394.59999990463257,
+        "start": 7499.900000095367,
+        "end": 7894.5,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 394.59999990463257
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 285.3000000715256,
+      "longestEntryInterval": 400.5,
+      "totalToSubmit": 883.5,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2351,
+      "arm": "hold",
+      "pair": 2,
+      "detail": false,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 91.60000002384186,
+        "start": 12550.200000047684,
+        "end": 12641.800000071526,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 91.60000002384186
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 11.5,
+      "longestEntryInterval": 100.10000000000036,
+      "totalToSubmit": 147.20000004768372,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2115,
+      "arm": "hold",
+      "pair": 2,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 368.6999999284744,
+        "start": 7896.700000047684,
+        "end": 8265.399999976158,
+        "classified": {
+          "traversal": 2.399999976158142,
+          "upload": 12.699999213218689,
+          "program": 254.89999985694885,
+          "draw": 0.40000009536743164
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 209,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 2.399999976158142,
+          "GL.bufferData": 12.699999213218689,
+          "GL.createProgram": 0.0,
+          "GL.compileShader": 0.20000004768371582,
+          "GL.linkProgram": 0.19999992847442627,
+          "GL.getProgramInfoLog": 248.0,
+          "GL.getShaderInfoLog": 3.0,
+          "GL.getProgramParameter": 1.600000023841858,
+          "GL.getActiveUniform": 1.2999998331069946,
+          "GL.getUniformLocation": 0.6000000238418579,
+          "GL.getActiveAttrib": 0.0,
+          "GL.getAttribLocation": 0.0,
+          "GL.useProgram": 0.0,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.20000004768371582,
+          "GL.drawElementsInstanced": 0.20000004768371582
+        },
+        "unclassified": 98.30000078678131
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 200.10000002384186,
+      "longestEntryInterval": 383.7999999999993,
+      "totalToSubmit": 729.6000000238419,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2115,
+      "arm": "hold",
+      "pair": 2,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 115.69999992847443,
+        "start": 13292.100000023842,
+        "end": 13407.799999952316,
+        "classified": {
+          "traversal": 0.19999992847442627,
+          "upload": 1.3999998569488525,
+          "program": 48.30000019073486,
+          "draw": 0.5
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 209,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.19999992847442627,
+          "GL.bufferData": 1.3999998569488525,
+          "GL.createProgram": 0.10000002384185791,
+          "GL.compileShader": 0.0,
+          "GL.linkProgram": 1.3000000715255737,
+          "GL.getProgramInfoLog": 39.5,
+          "GL.getShaderInfoLog": 3.3000000715255737,
+          "GL.getProgramParameter": 2.299999952316284,
+          "GL.getActiveUniform": 0.7999999523162842,
+          "GL.getUniformLocation": 0.6000000238418579,
+          "GL.getActiveAttrib": 0.10000002384185791,
+          "GL.getAttribLocation": 0.30000007152557373,
+          "GL.useProgram": 0.0,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.10000002384185791,
+          "GL.drawElementsInstanced": 0.3999999761581421
+        },
+        "unclassified": 65.29999995231628
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 35.5,
+      "longestEntryInterval": 116.79999999999927,
+      "totalToSubmit": 217.29999995231628,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2131,
+      "arm": "hold",
+      "pair": 3,
+      "detail": false,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 361.5,
+        "start": 7430.899999976158,
+        "end": 7792.399999976158,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 361.5
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 222.89999997615814,
+      "longestEntryInterval": 367.0,
+      "totalToSubmit": 744.0999999046326,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2131,
+      "arm": "hold",
+      "pair": 3,
+      "detail": false,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 127.10000002384186,
+        "start": 12462.5,
+        "end": 12589.600000023842,
+        "classified": {},
+        "calls": {},
+        "methods": {},
+        "unclassified": 127.10000002384186
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 36.39999997615814,
+      "longestEntryInterval": 133.39999999999964,
+      "totalToSubmit": 211.70000004768372,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2218,
+      "arm": "hold",
+      "pair": 3,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 275.60000002384186,
+        "start": 7533.5,
+        "end": 7809.100000023842,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 5.200000286102295,
+          "program": 198.69999957084656,
+          "draw": 0.49999988079071045
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 209,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.10000002384185791,
+          "GL.bufferData": 5.200000286102295,
+          "GL.createProgram": 0.19999992847442627,
+          "GL.compileShader": 0.3999999761581421,
+          "GL.linkProgram": 0.39999985694885254,
+          "GL.getProgramInfoLog": 192.5,
+          "GL.getShaderInfoLog": 2.399999976158142,
+          "GL.getProgramParameter": 0.8999999761581421,
+          "GL.getActiveUniform": 0.6999999284744263,
+          "GL.getUniformLocation": 0.9999998807907104,
+          "GL.getActiveAttrib": 0.20000004768371582,
+          "GL.getAttribLocation": 0.0,
+          "GL.useProgram": 0.0,
+          "GL.drawElements": 0.09999990463256836,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.3999999761581421
+        },
+        "unclassified": 71.10000026226044
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 186.20000004768372,
+      "longestEntryInterval": 283.60000000000036,
+      "totalToSubmit": 602.6000000238419,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2218,
+      "arm": "hold",
+      "pair": 3,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 121.60000002384186,
+        "start": 12565.5,
+        "end": 12687.100000023842,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 2.199999690055847,
+          "program": 45.300000071525574,
+          "draw": 0.0
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 209,
+          "draw": 22
+        },
+        "methods": {
+          "scene-matrix-traversal": 0.10000002384185791,
+          "GL.bufferData": 2.199999690055847,
+          "GL.createProgram": 0.3999999761581421,
+          "GL.compileShader": 0.20000004768371582,
+          "GL.linkProgram": 0.10000002384185791,
+          "GL.getProgramInfoLog": 35.799999952316284,
+          "GL.getShaderInfoLog": 2.299999952316284,
+          "GL.getProgramParameter": 0.8000000715255737,
+          "GL.getActiveUniform": 4.699999928474426,
+          "GL.getUniformLocation": 0.9000000953674316,
+          "GL.getActiveAttrib": 0.10000002384185791,
+          "GL.getAttribLocation": 0.0,
+          "GL.useProgram": 0.0,
+          "GL.drawElements": 0.0,
+          "GL.drawArraysInstanced": 0.0,
+          "GL.drawElementsInstanced": 0.0
+        },
+        "unclassified": 74.00000023841858
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 37.39999997615814,
+      "longestEntryInterval": 116.80000000000109,
+      "totalToSubmit": 220.5,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    }
+  ],
+  "failures": []
+}

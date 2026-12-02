@@ -1,0 +1,3049 @@
+{
+  "summary": [
+    {
+      "arm": "baseline",
+      "detail": true,
+      "entry": "cold",
+      "n": 3,
+      "submit": 362.6,
+      "totalToSubmit": 813.0,
+      "longest": 767.4,
+      "unclassifiedSubmit": 118.6,
+      "submitClassified": {
+        "program": 233.4,
+        "upload": 10.4,
+        "draw": 0.5,
+        "traversal": 0.4
+      },
+      "submitCalls": {
+        "program": 40,
+        "upload": 143,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "baseline",
+      "detail": true,
+      "entry": "warm",
+      "n": 3,
+      "submit": 107.6,
+      "totalToSubmit": 290.3,
+      "longest": 166.8,
+      "unclassifiedSubmit": 56.6,
+      "submitClassified": {
+        "program": 56.3,
+        "upload": 1.8,
+        "draw": 0.2,
+        "traversal": 0.1
+      },
+      "submitCalls": {
+        "program": 40,
+        "upload": 78,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "staged",
+      "detail": true,
+      "entry": "cold",
+      "n": 3,
+      "submit": 343.1,
+      "totalToSubmit": 730.5,
+      "longest": 550.6,
+      "unclassifiedSubmit": 101.3,
+      "submitClassified": {
+        "program": 232.0,
+        "upload": 6.9,
+        "draw": 0.4,
+        "traversal": 0.8
+      },
+      "submitCalls": {
+        "program": 40,
+        "upload": 143,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "staged",
+      "detail": true,
+      "entry": "warm",
+      "n": 3,
+      "submit": 89.6,
+      "totalToSubmit": 174.8,
+      "longest": 116.8,
+      "unclassifiedSubmit": 46.4,
+      "submitClassified": {
+        "program": 42.6,
+        "upload": 0.2,
+        "draw": 0.5,
+        "traversal": 0.1
+      },
+      "submitCalls": {
+        "program": 40,
+        "upload": 46,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "warm",
+      "detail": true,
+      "entry": "cold",
+      "n": 3,
+      "submit": 356.2,
+      "totalToSubmit": 791.0,
+      "longest": 750.7,
+      "unclassifiedSubmit": 86.5,
+      "submitClassified": {
+        "program": 267.2,
+        "upload": 10.0,
+        "draw": 0.7,
+        "traversal": 0.4
+      },
+      "submitCalls": {
+        "program": 40,
+        "upload": 143,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "warm",
+      "detail": true,
+      "entry": "warm",
+      "n": 3,
+      "submit": 107.4,
+      "totalToSubmit": 183.3,
+      "longest": 133.4,
+      "unclassifiedSubmit": 58.2,
+      "submitClassified": {
+        "program": 48.9,
+        "upload": 0.3,
+        "draw": 0.4,
+        "traversal": 0.0
+      },
+      "submitCalls": {
+        "program": 40,
+        "upload": 46,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "compile",
+      "detail": false,
+      "entry": "cold",
+      "n": 3,
+      "submit": 120.0,
+      "totalToSubmit": 654.4,
+      "longest": 233.7,
+      "unclassifiedSubmit": 120.0,
+      "heldCallback": 58.9,
+      "precompile": 51.4
+    },
+    {
+      "arm": "compile",
+      "detail": false,
+      "entry": "warm",
+      "n": 3,
+      "submit": 31.2,
+      "totalToSubmit": 229.9,
+      "longest": 100.1,
+      "unclassifiedSubmit": 31.2,
+      "heldCallback": 69.8,
+      "precompile": 30.7
+    },
+    {
+      "arm": "compile",
+      "detail": true,
+      "entry": "cold",
+      "n": 3,
+      "submit": 111.4,
+      "totalToSubmit": 649.8,
+      "longest": 266.9,
+      "unclassifiedSubmit": 75.7,
+      "heldCallback": 34.4,
+      "precompile": 67.0,
+      "precompileClassified": {
+        "program": 0.8,
+        "upload": 0,
+        "draw": 0,
+        "traversal": 0
+      },
+      "submitClassified": {
+        "program": 24.4,
+        "upload": 9.3,
+        "draw": 0.3,
+        "traversal": 0.5
+      },
+      "submitCalls": {
+        "program": 193,
+        "upload": 143,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "compile",
+      "detail": true,
+      "entry": "warm",
+      "n": 3,
+      "submit": 43.1,
+      "totalToSubmit": 340.5,
+      "longest": 116.8,
+      "unclassifiedSubmit": 25.1,
+      "heldCallback": 36.1,
+      "precompile": 46.5,
+      "precompileClassified": {
+        "program": 0.1,
+        "upload": 0,
+        "draw": 0,
+        "traversal": 0
+      },
+      "submitClassified": {
+        "program": 15.9,
+        "upload": 0.8,
+        "draw": 0.4,
+        "traversal": 0.0
+      },
+      "submitCalls": {
+        "program": 193,
+        "upload": 78,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "hold",
+      "detail": false,
+      "entry": "cold",
+      "n": 3,
+      "submit": 322.6,
+      "totalToSubmit": 815.5,
+      "longest": 417.0,
+      "unclassifiedSubmit": 322.6,
+      "heldCallback": 45.3
+    },
+    {
+      "arm": "hold",
+      "detail": false,
+      "entry": "warm",
+      "n": 3,
+      "submit": 97.6,
+      "totalToSubmit": 270.7,
+      "longest": 183.6,
+      "unclassifiedSubmit": 97.6,
+      "heldCallback": 38.3
+    },
+    {
+      "arm": "hold",
+      "detail": true,
+      "entry": "cold",
+      "n": 3,
+      "submit": 348.6,
+      "totalToSubmit": 922.6,
+      "longest": 450.5,
+      "unclassifiedSubmit": 94.6,
+      "heldCallback": 63.4,
+      "submitClassified": {
+        "program": 244.4,
+        "upload": 8.9,
+        "draw": 0.4,
+        "traversal": 0.6
+      },
+      "submitCalls": {
+        "program": 209,
+        "upload": 143,
+        "draw": 22,
+        "traversal": 1
+      }
+    },
+    {
+      "arm": "hold",
+      "detail": true,
+      "entry": "warm",
+      "n": 3,
+      "submit": 118.7,
+      "totalToSubmit": 337.8,
+      "longest": 200.2,
+      "unclassifiedSubmit": 53.2,
+      "heldCallback": 60.7,
+      "submitClassified": {
+        "program": 51.0,
+        "upload": 2.5,
+        "draw": 0.3,
+        "traversal": 0.1
+      },
+      "submitCalls": {
+        "program": 209,
+        "upload": 78,
+        "draw": 22,
+        "traversal": 1
+      }
+    }
+  ],
+  "matches": [
+    {
+      "pair": 1,
+      "detail": false,
+      "entry": "cold",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 1,
+      "detail": false,
+      "entry": "warm",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 1,
+      "detail": true,
+      "entry": "cold",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 1,
+      "detail": true,
+      "entry": "warm",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 2,
+      "detail": false,
+      "entry": "cold",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 2,
+      "detail": false,
+      "entry": "warm",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 2,
+      "detail": true,
+      "entry": "cold",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 2,
+      "detail": true,
+      "entry": "warm",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 3,
+      "detail": false,
+      "entry": "cold",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 3,
+      "detail": false,
+      "entry": "warm",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 3,
+      "detail": true,
+      "entry": "cold",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    },
+    {
+      "pair": 3,
+      "detail": true,
+      "entry": "warm",
+      "equivalent": true,
+      "agreesWithPublishedComparators": true
+    }
+  ],
+  "historical": [
+    {
+      "readyMs": 3284,
+      "arm": "baseline",
+      "pair": 1,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 355,
+        "start": 9835,
+        "end": 10190,
+        "classified": {
+          "traversal": 0.3999999761581421,
+          "upload": 7.700000166893005,
+          "program": 233.40000009536743,
+          "draw": 0.10000002384185791
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 113.39999973773956
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 684.0999999999985,
+      "totalToSubmit": 749.2999999523163,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 3284,
+      "arm": "baseline",
+      "pair": 1,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 105.89999997615814,
+        "start": 18469.600000023842,
+        "end": 18575.5,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 1.7999999523162842,
+          "program": 56.300000071525574,
+          "draw": 0.20000004768371582
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 78,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 47.49999988079071
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 166.79999999999927,
+      "totalToSubmit": 276.89999997615814,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 3004,
+      "arm": "baseline",
+      "pair": 2,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 409.3000000715256,
+        "start": 8670.799999952316,
+        "end": 9080.100000023842,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 12.300000309944153,
+          "program": 267.8000000715256,
+          "draw": 0.7999999523162842
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 128.2999997138977
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 767.5,
+      "totalToSubmit": 816.3000000715256,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 3004,
+      "arm": "baseline",
+      "pair": 2,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 183.89999997615814,
+        "start": 15352.100000023842,
+        "end": 15536,
+        "classified": {
+          "traversal": 0.09999990463256836,
+          "upload": 0.5999997854232788,
+          "program": 57.00000023841858,
+          "draw": 0.6000000238418579
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 78,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 125.60000002384186
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 433.7999999999993,
+      "totalToSubmit": 600.1000000238419,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2460,
+      "arm": "baseline",
+      "pair": 3,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 362.60000002384186,
+        "start": 8019,
+        "end": 8381.600000023842,
+        "classified": {
+          "traversal": 0.7000000476837158,
+          "upload": 10.399999976158142,
+          "program": 232.400000333786,
+          "draw": 0.49999988079071045
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 118.59999978542328
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 767.3999999999996,
+      "totalToSubmit": 813.0,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2460,
+      "arm": "baseline",
+      "pair": 3,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 107.60000002384186,
+        "start": 13310.700000047684,
+        "end": 13418.300000071526,
+        "classified": {
+          "traversal": 0.09999990463256836,
+          "upload": 5.699999928474426,
+          "program": 45.00000023841858,
+          "draw": 0.19999992847442627
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 78,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 56.60000002384186
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 166.8000000000011,
+      "totalToSubmit": 290.3000000715256,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2749,
+      "arm": "staged",
+      "pair": 1,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 334.40000009536743,
+        "start": 7992.099999904633,
+        "end": 8326.5,
+        "classified": {
+          "traversal": 0.8000000715255737,
+          "upload": 6.8999998569488525,
+          "program": 231.0000001192093,
+          "draw": 0.10000002384185791
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 95.60000002384186
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 567.2000000000007,
+      "totalToSubmit": 730.5,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2749,
+      "arm": "staged",
+      "pair": 1,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 89.60000002384186,
+        "start": 13166.099999904633,
+        "end": 13255.699999928474,
+        "classified": {
+          "traversal": 0.0,
+          "upload": 1.0,
+          "program": 42.19999980926514,
+          "draw": 0.0
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 46.40000021457672
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 100.19999999999891,
+      "totalToSubmit": 139.5,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1969,
+      "arm": "staged",
+      "pair": 2,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 350.1999999284744,
+        "start": 7366.300000071526,
+        "end": 7716.5,
+        "classified": {
+          "traversal": 0.7999999523162842,
+          "upload": 5.700000166893005,
+          "program": 241.200000166893,
+          "draw": 0.40000009536743164
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 102.0999995470047
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 550.6000000000004,
+      "totalToSubmit": 720.5,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1969,
+      "arm": "staged",
+      "pair": 2,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 122.0,
+        "start": 12862.600000023842,
+        "end": 12984.600000023842,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 0.19999992847442627,
+          "program": 54.40000009536743,
+          "draw": 0.5000001192092896
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 66.799999833107
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 166.8000000000011,
+      "totalToSubmit": 197.39999997615814,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2250,
+      "arm": "staged",
+      "pair": 3,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 343.09999990463257,
+        "start": 8052.600000023842,
+        "end": 8395.699999928474,
+        "classified": {
+          "traversal": 1.100000023841858,
+          "upload": 8.199999809265137,
+          "program": 231.9999998807907,
+          "draw": 0.5
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 101.30000019073486
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 550.5,
+      "totalToSubmit": 896.0,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2250,
+      "arm": "staged",
+      "pair": 3,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 89.39999997615814,
+        "start": 13762,
+        "end": 13851.399999976158,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 0.10000002384185791,
+          "program": 42.60000014305115,
+          "draw": 0.7999999523162842
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 45.799999833106995
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 116.79999999999927,
+      "totalToSubmit": 174.79999995231628,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2402,
+      "arm": "warm",
+      "pair": 1,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 356.2000000476837,
+        "start": 8138.899999976158,
+        "end": 8495.100000023842,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 1.6999998092651367,
+          "program": 267.2000000476837,
+          "draw": 0.7000000476837158
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 86.50000011920929
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 750.7000000000007,
+      "totalToSubmit": 799.3999999761581,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2402,
+      "arm": "warm",
+      "pair": 1,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 131.29999995231628,
+        "start": 14828.700000047684,
+        "end": 14960,
+        "classified": {
+          "traversal": 0.0,
+          "upload": 0.20000004768371582,
+          "program": 42.90000009536743,
+          "draw": 0.5
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 87.69999980926514
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 133.5,
+      "totalToSubmit": 200.10000002384186,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1867,
+      "arm": "warm",
+      "pair": 2,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 334.60000002384186,
+        "start": 7391.599999904633,
+        "end": 7726.199999928474,
+        "classified": {
+          "traversal": 0.3999999761581421,
+          "upload": 9.99999988079071,
+          "program": 239.09999990463257,
+          "draw": 0.5999999046325684
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 84.50000035762787
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 667.4000000000005,
+      "totalToSubmit": 709.3999999761581,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1867,
+      "arm": "warm",
+      "pair": 2,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 107.39999997615814,
+        "start": 13206.799999952316,
+        "end": 13314.199999928474,
+        "classified": {
+          "traversal": 0.0,
+          "upload": 0.30000007152557373,
+          "program": 48.90000009536743,
+          "draw": 0.0
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 58.19999980926514
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 133.39999999999964,
+      "totalToSubmit": 183.10000002384186,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2054,
+      "arm": "warm",
+      "pair": 3,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 398.10000002384186,
+        "start": 7967.799999952316,
+        "end": 8365.899999976158,
+        "classified": {
+          "traversal": 1.5,
+          "upload": 12.099999785423279,
+          "program": 271.69999980926514,
+          "draw": 0.6999999284744263
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 112.10000050067902
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 750.7000000000007,
+      "totalToSubmit": 791.0,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2054,
+      "arm": "warm",
+      "pair": 3,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 104.5,
+        "start": 14135.199999928474,
+        "end": 14239.699999928474,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 0.8999999761581421,
+          "program": 67.90000009536743,
+          "draw": 0.3999999761581421
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 46,
+          "program": 40,
+          "draw": 22
+        },
+        "unclassified": 35.199999928474426
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": null,
+      "longestEntryInterval": 116.80000000000109,
+      "totalToSubmit": 183.29999995231628,
+      "resourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    }
+  ],
+  "samples": [
+    {
+      "readyMs": 2253,
+      "arm": "compile",
+      "pair": 1,
+      "detail": false,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 141.0,
+        "start": 7974.899999976158,
+        "end": 8115.899999976158,
+        "classified": {},
+        "calls": {},
+        "unclassified": 141.0
+      },
+      "prepare": {
+        "elapsed": 50.200000047683716,
+        "start": 7800.299999952316,
+        "end": 7850.5,
+        "classified": {},
+        "calls": {},
+        "unclassified": 50.200000047683716
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 58.89999997615814,
+      "longestEntryInterval": 233.70000000000073,
+      "totalToSubmit": 609.8999999761581,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2253,
+      "arm": "compile",
+      "pair": 1,
+      "detail": false,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 40.300000071525574,
+        "start": 13767.799999952316,
+        "end": 13808.100000023842,
+        "classified": {},
+        "calls": {},
+        "unclassified": 40.300000071525574
+      },
+      "prepare": {
+        "elapsed": 57.799999952316284,
+        "start": 13559.700000047684,
+        "end": 13617.5,
+        "classified": {},
+        "calls": {},
+        "unclassified": 57.799999952316284
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 83.29999995231628,
+      "longestEntryInterval": 100.10000000000036,
+      "totalToSubmit": 333.5,
+      "resourceCounts": {
+        "ids": [
+          194,
+          213,
+          222,
+          227,
+          237,
+          252,
+          257,
+          264,
+          271,
+          274
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2103,
+      "arm": "compile",
+      "pair": 1,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 111.39999997615814,
+        "start": 7189.799999952316,
+        "end": 7301.199999928474,
+        "classified": {
+          "traversal": 0.5,
+          "upload": 9.299999475479126,
+          "program": 24.399999856948853,
+          "draw": 0.10000002384185791
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 193,
+          "draw": 22
+        },
+        "unclassified": 77.1000006198883
+      },
+      "prepare": {
+        "elapsed": 38.09999990463257,
+        "start": 6981.100000023842,
+        "end": 7019.199999928474,
+        "classified": {
+          "program": 0.5
+        },
+        "calls": {
+          "program": 16
+        },
+        "unclassified": 37.59999990463257
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 34.40000009536743,
+      "longestEntryInterval": 266.90000000000055,
+      "totalToSubmit": 649.7999999523163,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2103,
+      "arm": "compile",
+      "pair": 1,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 47.0,
+        "start": 12843.699999928474,
+        "end": 12890.699999928474,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 0.7999999523162842,
+          "program": 11.799999952316284,
+          "draw": 0.3999999761581421
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 78,
+          "program": 193,
+          "draw": 22
+        },
+        "unclassified": 33.90000009536743
+      },
+      "prepare": {
+        "elapsed": 22.100000023841858,
+        "start": 12732,
+        "end": 12754.100000023842,
+        "classified": {
+          "program": 0.10000002384185791
+        },
+        "calls": {
+          "program": 16
+        },
+        "unclassified": 22.0
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 31.899999976158142,
+      "longestEntryInterval": 100.09999999999854,
+      "totalToSubmit": 200.59999990463257,
+      "resourceCounts": {
+        "ids": [
+          194,
+          213,
+          222,
+          227,
+          237,
+          252,
+          257,
+          264,
+          271,
+          274
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2176,
+      "arm": "compile",
+      "pair": 2,
+      "detail": false,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 120.0,
+        "start": 7654.200000047684,
+        "end": 7774.200000047684,
+        "classified": {},
+        "calls": {},
+        "unclassified": 120.0
+      },
+      "prepare": {
+        "elapsed": 60.89999997615814,
+        "start": 7444.399999976158,
+        "end": 7505.299999952316,
+        "classified": {},
+        "calls": {},
+        "unclassified": 60.89999997615814
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 59.60000002384186,
+      "longestEntryInterval": 233.60000000000036,
+      "totalToSubmit": 654.4000000953674,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2176,
+      "arm": "compile",
+      "pair": 2,
+      "detail": false,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 28.700000047683716,
+        "start": 12847.299999952316,
+        "end": 12876,
+        "classified": {},
+        "calls": {},
+        "unclassified": 28.700000047683716
+      },
+      "prepare": {
+        "elapsed": 30.699999928474426,
+        "start": 12709.100000023842,
+        "end": 12739.799999952316,
+        "classified": {},
+        "calls": {},
+        "unclassified": 30.699999928474426
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 21.799999952316284,
+      "longestEntryInterval": 116.70000000000073,
+      "totalToSubmit": 226.29999995231628,
+      "resourceCounts": {
+        "ids": [
+          194,
+          213,
+          222,
+          227,
+          237,
+          252,
+          257,
+          264,
+          271,
+          274
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2283,
+      "arm": "compile",
+      "pair": 2,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 76.10000002384186,
+        "start": 7767.100000023842,
+        "end": 7843.200000047684,
+        "classified": {
+          "traversal": 0.0,
+          "upload": 1.7999999523162842,
+          "program": 42.199999928474426,
+          "draw": 0.40000009536743164
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 193,
+          "draw": 22
+        },
+        "unclassified": 31.700000047683716
+      },
+      "prepare": {
+        "elapsed": 80.40000009536743,
+        "start": 7573.799999952316,
+        "end": 7654.200000047684,
+        "classified": {
+          "program": 0.7999999523162842
+        },
+        "calls": {
+          "program": 16
+        },
+        "unclassified": 79.60000014305115
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 33.39999997615814,
+      "longestEntryInterval": 266.90000000000055,
+      "totalToSubmit": 556.6000000238419,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2283,
+      "arm": "compile",
+      "pair": 2,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 41.799999952316284,
+        "start": 13236.5,
+        "end": 13278.299999952316,
+        "classified": {
+          "traversal": 0.0,
+          "upload": 0.39999985694885254,
+          "program": 21.5,
+          "draw": 0.8000000715255737
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 78,
+          "program": 193,
+          "draw": 22
+        },
+        "unclassified": 19.100000023841858
+      },
+      "prepare": {
+        "elapsed": 77.79999995231628,
+        "start": 13018.5,
+        "end": 13096.299999952316,
+        "classified": {
+          "program": 9.49999988079071
+        },
+        "calls": {
+          "program": 16
+        },
+        "unclassified": 68.30000007152557
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 58.10000002384186,
+      "longestEntryInterval": 116.79999999999927,
+      "totalToSubmit": 358.89999997615814,
+      "resourceCounts": {
+        "ids": [
+          194,
+          213,
+          222,
+          227,
+          237,
+          252,
+          257,
+          264,
+          271,
+          274
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2316,
+      "arm": "compile",
+      "pair": 3,
+      "detail": false,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 108.5,
+        "start": 7798.200000047684,
+        "end": 7906.700000047684,
+        "classified": {},
+        "calls": {},
+        "unclassified": 108.5
+      },
+      "prepare": {
+        "elapsed": 51.40000009536743,
+        "start": 7610.5,
+        "end": 7661.900000095367,
+        "classified": {},
+        "calls": {},
+        "unclassified": 51.40000009536743
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 45.10000002384186,
+      "longestEntryInterval": 250.30000000000018,
+      "totalToSubmit": 666.6000000238419,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2316,
+      "arm": "compile",
+      "pair": 3,
+      "detail": false,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 31.200000047683716,
+        "start": 12365.5,
+        "end": 12396.700000047684,
+        "classified": {},
+        "calls": {},
+        "unclassified": 31.200000047683716
+      },
+      "prepare": {
+        "elapsed": 17.100000023841858,
+        "start": 12213.600000023842,
+        "end": 12230.700000047684,
+        "classified": {},
+        "calls": {},
+        "unclassified": 17.100000023841858
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 69.79999995231628,
+      "longestEntryInterval": 100.09999999999854,
+      "totalToSubmit": 229.89999997615814,
+      "resourceCounts": {
+        "ids": [
+          194,
+          213,
+          222,
+          227,
+          237,
+          252,
+          257,
+          264,
+          271,
+          274
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2259,
+      "arm": "compile",
+      "pair": 3,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 139.10000002384186,
+        "start": 7867.799999952316,
+        "end": 8006.899999976158,
+        "classified": {
+          "traversal": 0.6000000238418579,
+          "upload": 40.5,
+          "program": 21.99999988079071,
+          "draw": 0.30000007152557373
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 193,
+          "draw": 22
+        },
+        "unclassified": 75.70000004768372
+      },
+      "prepare": {
+        "elapsed": 67.0,
+        "start": 7624.199999928474,
+        "end": 7691.199999928474,
+        "classified": {
+          "program": 1.399999976158142
+        },
+        "calls": {
+          "program": 16
+        },
+        "unclassified": 65.60000002384186
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 78.60000002384186,
+      "longestEntryInterval": 300.3000000000002,
+      "totalToSubmit": 793.5,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2259,
+      "arm": "compile",
+      "pair": 3,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 43.09999990463257,
+        "start": 13587.5,
+        "end": 13630.599999904633,
+        "classified": {
+          "traversal": 0.0,
+          "upload": 1.6999998092651367,
+          "program": 15.899999856948853,
+          "draw": 0.40000009536743164
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 78,
+          "program": 193,
+          "draw": 22
+        },
+        "unclassified": 25.100000143051147
+      },
+      "prepare": {
+        "elapsed": 46.5,
+        "start": 13395.099999904633,
+        "end": 13441.599999904633,
+        "classified": {
+          "program": 0.0
+        },
+        "calls": {
+          "program": 16
+        },
+        "unclassified": 46.5
+      },
+      "programs": {
+        "before": 4,
+        "after": 8
+      },
+      "heldCallback": 36.10000002384186,
+      "longestEntryInterval": 150.10000000000036,
+      "totalToSubmit": 340.5,
+      "resourceCounts": {
+        "ids": [
+          194,
+          213,
+          222,
+          227,
+          237,
+          252,
+          257,
+          264,
+          271,
+          274
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2738,
+      "arm": "hold",
+      "pair": 1,
+      "detail": false,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 348.10000002384186,
+        "start": 8315.299999952316,
+        "end": 8663.399999976158,
+        "classified": {},
+        "calls": {},
+        "unclassified": 348.10000002384186
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 49.5,
+      "longestEntryInterval": 417.0,
+      "totalToSubmit": 815.5,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2738,
+      "arm": "hold",
+      "pair": 1,
+      "detail": false,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 105.10000002384186,
+        "start": 13383.899999976158,
+        "end": 13489,
+        "classified": {},
+        "calls": {},
+        "unclassified": 105.10000002384186
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 11.799999952316284,
+      "longestEntryInterval": 133.5,
+      "totalToSubmit": 225.10000002384186,
+      "resourceCounts": {
+        "ids": [
+          194,
+          213,
+          222,
+          227,
+          237,
+          252,
+          257,
+          264,
+          271,
+          274
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2356,
+      "arm": "hold",
+      "pair": 1,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 317.89999997615814,
+        "start": 7697.799999952316,
+        "end": 8015.699999928474,
+        "classified": {
+          "traversal": 0.6000000238418579,
+          "upload": 3.7999998331069946,
+          "program": 229.4999998807907,
+          "draw": 0.3999999761581421
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 209,
+          "draw": 22
+        },
+        "unclassified": 83.60000026226044
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 48.89999997615814,
+      "longestEntryInterval": 417.1999999999998,
+      "totalToSubmit": 754.5,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2356,
+      "arm": "hold",
+      "pair": 1,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 118.70000004768372,
+        "start": 15662.899999976158,
+        "end": 15781.600000023842,
+        "classified": {
+          "traversal": 0.0,
+          "upload": 0.7000001668930054,
+          "program": 65.700000166893,
+          "draw": 0.0
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 78,
+          "program": 209,
+          "draw": 22
+        },
+        "unclassified": 52.299999713897705
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 41.199999928474426,
+      "longestEntryInterval": 166.79999999999927,
+      "totalToSubmit": 302.8000000715256,
+      "resourceCounts": {
+        "ids": [
+          194,
+          213,
+          222,
+          227,
+          237,
+          252,
+          257,
+          264,
+          271,
+          274
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1982,
+      "arm": "hold",
+      "pair": 2,
+      "detail": false,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 315.10000002384186,
+        "start": 7728.399999976158,
+        "end": 8043.5,
+        "classified": {},
+        "calls": {},
+        "unclassified": 315.10000002384186
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 45.300000071525574,
+      "longestEntryInterval": 417.1999999999998,
+      "totalToSubmit": 773.6999999284744,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1982,
+      "arm": "hold",
+      "pair": 2,
+      "detail": false,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 97.60000002384186,
+        "start": 12283,
+        "end": 12380.600000023842,
+        "classified": {},
+        "calls": {},
+        "unclassified": 97.60000002384186
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 38.300000071525574,
+      "longestEntryInterval": 183.60000000000036,
+      "totalToSubmit": 270.7000000476837,
+      "resourceCounts": {
+        "ids": [
+          194,
+          213,
+          222,
+          227,
+          237,
+          252,
+          257,
+          264,
+          271,
+          274
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2157,
+      "arm": "hold",
+      "pair": 2,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 379.7999999523163,
+        "start": 7849.600000023842,
+        "end": 8229.399999976158,
+        "classified": {
+          "traversal": 0.5999999046325684,
+          "upload": 15.999999642372131,
+          "program": 256.0,
+          "draw": 0.6000000238418579
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 209,
+          "draw": 22
+        },
+        "unclassified": 106.60000038146973
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 63.39999997615814,
+      "longestEntryInterval": 483.7000000000007,
+      "totalToSubmit": 1044.1000000238419,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2157,
+      "arm": "hold",
+      "pair": 2,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 109.60000002384186,
+        "start": 14052.600000023842,
+        "end": 14162.200000047684,
+        "classified": {
+          "traversal": 1.5999999046325684,
+          "upload": 8.200000047683716,
+          "program": 45.40000009536743,
+          "draw": 1.2000000476837158
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 78,
+          "program": 209,
+          "draw": 22
+        },
+        "unclassified": 53.199999928474426
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 60.700000047683716,
+      "longestEntryInterval": 216.6999999999989,
+      "totalToSubmit": 337.8000000715256,
+      "resourceCounts": {
+        "ids": [
+          194,
+          213,
+          222,
+          227,
+          237,
+          252,
+          257,
+          264,
+          271,
+          274
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1849,
+      "arm": "hold",
+      "pair": 3,
+      "detail": false,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 322.60000002384186,
+        "start": 7157.100000023842,
+        "end": 7479.700000047684,
+        "classified": {},
+        "calls": {},
+        "unclassified": 322.60000002384186
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 43.300000071525574,
+      "longestEntryInterval": 400.3000000000002,
+      "totalToSubmit": 817.5,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 1849,
+      "arm": "hold",
+      "pair": 3,
+      "detail": false,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 72.20000004768372,
+        "start": 12340.399999976158,
+        "end": 12412.600000023842,
+        "classified": {},
+        "calls": {},
+        "unclassified": 72.20000004768372
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 43.700000047683716,
+      "longestEntryInterval": 183.60000000000036,
+      "totalToSubmit": 284.60000002384186,
+      "resourceCounts": {
+        "ids": [
+          194,
+          213,
+          222,
+          227,
+          237,
+          252,
+          257,
+          264,
+          271,
+          274
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2145,
+      "arm": "hold",
+      "pair": 3,
+      "detail": true,
+      "entry": "cold",
+      "submit": {
+        "elapsed": 348.59999990463257,
+        "start": 7910.5,
+        "end": 8259.099999904633,
+        "classified": {
+          "traversal": 0.40000009536743164,
+          "upload": 8.899999737739563,
+          "program": 244.39999961853027,
+          "draw": 0.2999999523162842
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 143,
+          "program": 209,
+          "draw": 22
+        },
+        "unclassified": 94.60000050067902
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 76.5,
+      "longestEntryInterval": 450.5,
+      "totalToSubmit": 922.5999999046326,
+      "resourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    },
+    {
+      "readyMs": 2145,
+      "arm": "hold",
+      "pair": 3,
+      "detail": true,
+      "entry": "warm",
+      "submit": {
+        "elapsed": 124.89999997615814,
+        "start": 13607.899999976158,
+        "end": 13732.799999952316,
+        "classified": {
+          "traversal": 0.10000002384185791,
+          "upload": 2.5,
+          "program": 50.99999976158142,
+          "draw": 0.29999983310699463
+        },
+        "calls": {
+          "traversal": 1,
+          "upload": 78,
+          "program": 209,
+          "draw": 22
+        },
+        "unclassified": 71.00000035762787
+      },
+      "prepare": null,
+      "programs": null,
+      "heldCallback": 68.10000002384186,
+      "longestEntryInterval": 200.20000000000073,
+      "totalToSubmit": 390.89999997615814,
+      "resourceCounts": {
+        "ids": [
+          194,
+          213,
+          222,
+          227,
+          237,
+          252,
+          257,
+          264,
+          271,
+          274
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "pixelHash": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7",
+      "geometryHash": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingCount": 40
+    }
+  ],
+  "failures": []
+}
