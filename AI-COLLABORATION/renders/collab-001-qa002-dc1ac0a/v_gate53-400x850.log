@@ -1,0 +1,9 @@
+QA initial {"animals":null,"animalIds":null,"hasPlanet":false,"slots":[],"localStorageKeys":[],"playing":"true","view":null}
+QA deleteDatabase spore2 success
+PASS Site data cleared: every slot is empty
+PASS The world comes back identical from the exported text — da4706bb23923df9 vs da4706bb23923df9 · {"planet":"Ixlo","year":26,"step":1257,"planets":1,"species":7,"fungi":1,"animals":0,"animalPop":0,"peoples":0,"towns":0,"realms":0,"wars":0}
+2 passed, 0 failed
+QA final {"animals":0,"animalIds":[],"hasPlanet":true,"slots":["Empty","Empty","Empty","Empty"],"localStorageKeys":["pl-welcomed"],"playing":"false","view":"surface"}
+page errors: none
+runner: 2 passed, 0 failed (logged counts) — ok: every check passed
+exit=0

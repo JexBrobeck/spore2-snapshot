@@ -1,0 +1,5 @@
+# QA-002 bounded independent retest
+
+Pinned QA checkout dc1ac0afa58325993153807909323946ace3f384. Node 24.22.3 and Chrome 158.0.8127.89, Windows. One fresh headless test per viewport, 400×850 and 1400×850. From the pinned checkout set QA_GATE=v_gate53 and W/H to the profile, and run node tests/serve.js with the absolute path to the existing probe-page-gates.js under collab-001-qa007-df56e1d. The original gate and observer are unchanged.
+
+Both runs passed 2/2 with exit zero, no page errors, an observed successful IndexedDB delete, four actual empty slot elements and matching export/import hashes within the run. The phone and desktop world hashes differ across launches, which this bounded test does not investigate. Each same-launch round trip matched exactly. The earlier failed slot-empty assertion and successful world round trip are preserved byte-for-byte from the archived original. The deletion result in that earlier run is unknown because the test treats success, blocked and error as completion. QA-002 remains intermittent and open.
