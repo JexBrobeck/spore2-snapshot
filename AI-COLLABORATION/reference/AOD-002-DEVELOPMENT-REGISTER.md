@@ -267,3 +267,50 @@ is now complete. The next priority is reconciliation against newer revisions rat
 reviewing independent regression results, inspecting the combined living-world renderer, establishing the LP-01
 technical disposition, and finally an independent playable review. That places **B-4 (integration)** — not another
 module — as the strategic next step for this workstream.
+
+## WP-02b-fix — audit corrections folded into the flora integration
+
+Independently audited candidate: `a624bf0014ab8defbe34015aac8e8b662be789eb`. Corrections land in the same track, not a
+new one. Production acceptance is still held and the flag is still `?flora=1`.
+
+| Finding | Correction | Verified how |
+|---|---|---|
+| WP02B-01 | Fungi keep drawing. The crown loop always runs; with flora active it skips every kind except `KIND_OF.fungus`. | Forest fixture: kind `4` = 1,819 fungal instances in the scene, `ecology.presented` = 3,234 = `allocated`. |
+| WP02B-02 | `disposeFlora()` releases every cached wood/leaf geometry and the three materials exactly once; the map is cleared. | `disposeRenderer()` → `floraReleased {geometries: 32, materials: 4}`; second call `alreadyDisposed: true`; `flora().geometries` 0 afterwards. |
+| WP02B-03 | The terrain sampler is a parameter (`sampleGround: gAt`), not a free variable. | The fallback is now reachable by construction; `gAt` is no longer referenced outside `buildTile`. |
+| WP02B-04 | `allocated`, `eligible`, `written`, `resident` and `matrices` are separate; one identity per organism, not per part. | Forest: allocated 3,234 / eligible 1,415 / written 1,415 / matrices 2,687 / fungus 1,819; `written + fungus = presented = allocated`. Grass: 3,600 / 2,057 / 2,057 / 3,235 / 1,543, sum exact. |
+| WP02B-05 | Cache keys are `lineage \| morphology \| lod \| variant`; lineage is the authoritative record id, morphology is derived. | 20 cached variants, keys such as `23\|broadleaf\|2\|0`; no name-only key exists. |
+| WP02B-06 | Split wood/leaf geometry, leaf cards two-sided by construction, wood front-sided, vertex colours converted sRGB→linear once at upload, canopy uses instance colour. | Visible in the capture: trunks and canopies shade differently, foliage no longer vanishes from one side. |
+| WP02B-07 | Seed from `modelSeed(morphology, lineage + ':' + variant)` — no tile index or subdivision in the seed. | Variant keys carry no tile coordinates; the same lineage resolves to one geometry across tiles. |
+| WP02B-08 | The dynamic import returns immediately after shutdown; `addFloraInstances` refuses when disposed. | Shutdown path above; no resources created after `disposeRenderer()`. |
+
+**Canopy correction.** Every tree now carries a 20-triangle crown at the species' own canopy height (`0.78 × height`)
+and radius, so a distant LOD keeps a silhouette instead of a bare pole. Crown instances: 1,213 forest, 830 fungus, 0
+grass (the grass fixture has no trees, which is the correct zero case for crowns rather than a failure).
+
+**Verification matrix actually run** (cloud browser, 1280×800, `?flora=1&ui=0` unless stated):
+
+| Fixture | Tiles | Flora organisms | Fungal | Presented | Matrices | Meshes/tile |
+|---|---|---|---|---|---|---|
+| forest | 60 | 1,415 | 1,819 | 3,234 | 2,687 | 10.0 |
+| grass | 56 | 2,057 | 1,543 | 3,600 | 3,235 | 5.0 |
+| fungus | 56 | 1,093 | 2,647 | 3,740 | 2,055 | 10.2 |
+| default (`?ui=0`) | 60 | 0 | 0 | 3,234 | 0 | 0 |
+
+Default-path regression: flora never loads, five crown kinds draw, presented 3,234, no console or page errors — the
+pre-WP-02b behaviour is intact. No empty flora tile in any fixture.
+
+**What the run does not cover.** There is no zero-cover fixture on this page, so that case is unverified rather than
+passing. The geometry cache never approached its 240-entry cap (20–22 entries), so saturation behaviour is untested.
+Traversal-and-return was not exercised; only cold loads. The visual check is one 1280 capture per fixture, not a
+silhouette comparison.
+
+**Two defects found by doing this.** The first build crashed the page outright: `trackDisposal` is hoisted, but its log
+and counters are `const` declared later, so calling it from the flora block hit the temporal dead zone — the page was a
+blank 502-looking failure that was actually a module-init exception. Registration now happens beside the other tracked
+resources. The first accounting pass also reported `presented` as the sum of wood, leaf and canopy matrices, which
+inflated it above `allocated`; identities are now per organism and matrices are counted separately.
+
+**Remaining visual issue, recorded not hidden:** the crowns are stylised low-poly volumes and read dark. They fix the
+bare-pole defect and keep a silhouette across LOD, but a leaf-card or billboard canopy would look better at the near
+band.
