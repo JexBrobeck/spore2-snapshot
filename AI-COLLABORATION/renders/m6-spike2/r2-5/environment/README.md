@@ -1,5 +1,6 @@
 # Environment record — Spike 2.5 captures and measurements
 
+**Implementation commit:** `f1c5612` (branch `m6-spike-2-5-scale`).
 - **Captured:** 2026-12-02, seed 424242, planet year 4, page loaded with `?r25sampling=1` from a no-store server.
 - **Browser:** Chrome 158.0.0.0; renderer `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro)`; platform macOS on the
   cloud VM; 18 logical cores; 32 GB reported device memory. GPU-backed, but **no GPU timer was read** — frame intervals

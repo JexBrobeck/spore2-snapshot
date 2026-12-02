@@ -2,6 +2,7 @@
 
 **Implementation branch:** `m6-spike-2-5-scale`
 **Base:** `82c33dd` (cleaned Revision 3 tip; Revision 3 itself is `18a4256`)
+**Delivery commit:** `f1c5612`
 **Captured:** 2026-12-02, seed 424242, planet year 4
 **Report:** [`VISUAL-008-M6-SPIKE2-5-SCALE.md`](../../../reference/VISUAL-008-M6-SPIKE2-5-SCALE.md)
 **Reconciliation:** [`M6-SPIKE2-5-RECONCILIATION.md`](../../../reference/M6-SPIKE2-5-RECONCILIATION.md)
