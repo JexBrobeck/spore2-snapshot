@@ -469,3 +469,60 @@ stays below 50 % so the defect cannot be quietly forgotten or quietly "fixed" by
 | D — interaction evidence | scripted walk captured in five screenshots plus JSON; continuous movement is real frames, but the capture used a distance-per-step multiplier because the cloud browser runs at ~3 fps |
 | E — performance | integrated measurements recorded; **no hardware claim**, native rig not used |
 | Polar coverage | **open defect**, 12.7 % at 89.9° |
+
+---
+
+# Revision 2 — renderer correctness, polar fix and design bible
+
+Reference: audit of `b1a16c4` (LIVE-01 … LIVE-10). This revision addresses A, B, D, E and G of the directive. Track C
+(real ecological fixtures) and Track F (additional biomes) are **not** delivered.
+
+## Resource ownership (LIVE-01, LIVE-05)
+
+Instanced vegetation geometry and material are shared across resident tiles and are tagged `userData.owned = false`;
+teardown counts them as *skipped* rather than disposing them. Terrain buffers and per-tile materials are tile-owned. In the
+captured runs: **0 shared disposals**, 165–339 shared resources reached by teardowns and preserved, 55–113 tile-owned
+disposals. `mergeParts` now expands indexed parts *before* sizing its buffers, so triangles can no longer be truncated;
+`selfTest()` reports 0 problems over 232–236 meshes (complete triangles, matching attribute lengths, finite positions).
+
+## Hierarchical ownership (LIVE-03, LIVE-04)
+
+The mesh grid is chosen so every hole edge lies on a grid line, so a quad is either wholly the finer tile's (omitted) or
+wholly the coarser tile's (emitted) — no centre approximation, no seams. Vegetation is filtered through the same mask.
+Resident tiles store a hole signature and are rebuilt when it changes even though their geographic key has not. Measured:
+2–4 resident tiles carrying 30–33 holes at the captured poses.
+
+## Rebase without reconstruction (LIVE-06)
+
+A rebase translates each resident group by the anchor delta instead of disposing and rebuilding. The rebase log records
+`{disposedByRebase: 0, builtByRebase: 0}` at the observed rebase; total rebase-attributable disposals are **0**. Residency
+now runs before the camera is placed, removing the one-frame stale camera frame.
+
+## Polar coverage (LIVE-07) — now a positive gate
+
+The old scheme chose one level from cell width; at 89.9° that produced 2.97 m × 1,704 m subcells (573:1) and 12.7 %
+coverage. Three changes fix it: level chosen **per axis**, cell width taken as the narrower of row-centre and observer
+latitude, and wrapped column enumeration made duplicate-free. Measured coverage is now **100 %** at the equator, 31°N, 60°N,
+85°N, ±89.9° and the antimeridian, with 36–41 near items and a 1.12:1 polar subcell (47.6 m × 53.3 m). The known-defect
+assertion has been replaced by `> 97 %` gates; that replacement is recorded here deliberately.
+
+## Benchmark and deterministic return (LIVE-08, LIVE-09)
+
+The bench finalises once (verified immutable across a 3 s re-read) and separates measured tile builds (930 samples: median
+0.1 ms, p95 0.4 ms) from frame intervals. A rebase re-check gives **identical ground** before and after return
+(66.12897116121557 m both times); the earlier 66.1 vs 65.7 discrepancy was a stale HUD read, not terrain drift, and the
+HUD now refreshes on demand.
+
+| Run | median frame | p95 | worst | triangles peak | calls peak |
+| --- | --- | --- | --- | --- | --- |
+| revision 1 | 352.7 ms | 397.5 ms | 425.1 ms | 313,750 | 106 |
+| revision 2 | 244.6 ms | 287.6 ms | 333.9 ms | 139,922 | 56 |
+
+Both are cloud-browser measurements at ~3 fps rAF. **No hardware smoothness claim.**
+
+## Not delivered
+
+- **Track C (real ecology):** the page still uses fixed presentation density with an even species split because it does
+  not run simulation years. `representative.js` is not yet driving placement. This remains the largest gap.
+- **Track F (biomes):** forest only; grassland, coast, mountain, fungal and mixed scenes are not integrated.
+- Ground detail still uses a planar metric approximation rather than seam-aware spherical generation.

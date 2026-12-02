@@ -127,3 +127,20 @@ documentation only. Nothing in it is implemented, and its content is unchanged.
 **Open defect:** polar near-band coverage is 12.7 % at 89.9° (573:1 subcells). A polar-aware subdivision is required.
 
 **Not delivered:** native-rig performance, other biomes, and any claim of hardware smoothness.
+
+---
+
+## Revision 2 — correctness, polar and Design Bible continuation
+
+| File | State | What it does |
+| --- | --- | --- |
+| `spike2/live/main.js` | reworked | Tile-owned vs shared resources, non-indexed merge sizing, hole-aligned grids, mask-signature rebuilds, transform-only rebasing, single-shot benchmark, test hooks (`advance`, `selfTest`, `rebaseLog`). |
+| `spike2/stream.js` | corrected | Anisotropic per-axis subdivision, observer-width cell sizing, duplicate-free wrapped columns, axial containment/holes/leaf expansion. |
+| `tests/t_m6_spike2_5_ownership.js` | rewritten | 33 checks; coverage from independent point sampling at seven fixtures including both poles; polar known-defect gate replaced by a positive one. |
+| `tests/t_m6_spike2_5_stream.js` | amended | Key format accepts axial levels. |
+| `AI-COLLABORATION/reference/COSMOS-001.md`, `MYSTERY-001.md`, `COSMOS-002.md` | **new** | Supplied documents, byte-identical to the supplied SHA-256 digests. |
+| `AI-COLLABORATION/reference/PLAYER-001.md` | **new** | Copied from the existing `docs/player-001` blob `13748c89…`, not reconstructed. |
+| `AI-COLLABORATION/reference/DESIGN-BIBLE-INDEX.md` | extended | Six documents with digests and status. |
+
+**Open:** Track C (ecological integration — `representative.js` still does not drive placement) and Track F (other biomes).
+**Not claimed:** hardware performance; the native Intel UHD 630 rig was not used.

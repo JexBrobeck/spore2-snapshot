@@ -1,0 +1,14 @@
+{
+  "what": "polar and global coverage after anisotropic subdivision and the observer-width cell correction",
+  "previous": { "lat": 89.9, "coverage": 0.127, "subcell": "2.97 m x 1704 m", "aspect": 573 },
+  "current": {
+    "coverage": { "equator": 1.0, "31N": 1.0, "60N": 1.0, "85N": 1.0, "89.9N": 1.0, "89.9S": 1.0, "antimeridian": 1.0 },
+    "polarSubcell": "47.6 m x 53.3 m", "polarAspect": 1.12,
+    "nearItems": { "equator": 39, "31N": 41, "60N": 36, "85N": 37, "89.9N": 38, "89.9S": 38 },
+    "causesFixed": ["level chosen per axis instead of from cell width only",
+                     "cell width taken as the narrower of row-centre and observer latitude",
+                     "wrapped column enumeration no longer emits the same cell twice"],
+    "gate": "positive: near-band coverage > 97 % at seven fixtures; the known-defect assertion was replaced"
+  },
+  "note": "Coverage is measured by independent point sampling of a local grid, not by the planner's own counters."
+}

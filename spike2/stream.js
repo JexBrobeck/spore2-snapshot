@@ -127,7 +127,7 @@
     }
 
     /* ---- content plan --------------------------------------------------------------------------------------------- */
-    const keyOf = (i, j, level, si, sj) => 'c' + i + ':' + j + ':L' + level + ':' + si + ':' + sj;
+    const keyOf = (i, j, lw, lh, si, sj) => 'c' + i + ':' + j + ':L' + (lw === lh ? lw : lw + 'x' + lh) + ':' + si + ':' + sj;
 
     /**
      * Enumerate the subcells of one cell that can intersect a circle of `radiusMetres` around the observer.
@@ -139,13 +139,23 @@
      */
     function subcellsInCell(observer, i, j, band) {
       const latC = Math.PI / 2 - (j + 0.5) / H * Math.PI;
-      const cellW = Math.max(1, cellArcMetres * Math.cos(latC));
+      /* A cell near the pole spans a wide range of latitude, so its width at the observer's own latitude can be far
+       * smaller than at the row centre (190 m vs 2,378 m at 89.9°). Sizing from the row centre made the circle look a
+       * sixth of a cell wide when it was really four fifths, so the neighbouring column was never admitted. The narrower
+       * of the two is used: it never overestimates the cell, and the finer subdivision that follows is bounded by the
+       * band's item cap. */
+      const cellW = Math.max(1, Math.min(cellArcMetres * Math.cos(latC), cellArcMetres * Math.cos(observer.lat)));
       const cellH = cellLatMetres;
       /* Level chosen so that a subcell is about `targetMetres` across, capped by the band. */
       const target = band.targetMetres || Math.max(8, band.radiusMetres / 3);
-      const level = Math.max(0, Math.min(band.maxLevel === undefined ? 14 : band.maxLevel,
-        Math.round(Math.log2(cellW / target))));
-      const sub = Math.pow(2, level);
+      const cap = band.maxLevel === undefined ? 14 : band.maxLevel;
+      /* Anisotropic subdivision. A lat/lon cell narrows toward the pole: at 89.9° it is 190 m wide and 109 km tall. One
+       * isotropic level chosen from the width produced 2.97 m x 1,704 m subcells (573:1) and covered 12.7% of a 150 m
+       * disc. Both axes are now subdivided to their own target size, so a subcell is roughly square at every latitude and
+       * the item count stays proportional to the disc, not to the finer axis' nominal resolution. */
+      const lw = Math.max(0, Math.min(cap, Math.round(Math.log2(cellW / target))));
+      const lh = Math.max(0, Math.min(cap, Math.round(Math.log2(cellH / target))));
+      const su = Math.pow(2, lw), sv = Math.pow(2, lh);
       /* The cell's geographic box, as fractions of the cell. */
       const lon0 = wrapLon((i / W) * TAU - Math.PI);
       const dLonCell = TAU / W, dLatCell = Math.PI / H;
@@ -155,17 +165,17 @@
       const rv = band.radiusMetres / cellH;
       /* The circle can only touch this cell if its box reaches it. */
       if (du + ru < 0 || du - ru > 1 || dv + rv < 0 || dv - rv > 1) return [];
-      const siLo = Math.max(0, Math.floor((du - ru) * sub));
-      const siHi = Math.min(sub - 1, Math.ceil((du + ru) * sub));
-      const sjLo = Math.max(0, Math.floor((dv - rv) * sub));
-      const sjHi = Math.min(sub - 1, Math.ceil((dv + rv) * sub));
+      const siLo = Math.max(0, Math.floor((du - ru) * su));
+      const siHi = Math.min(su - 1, Math.ceil((du + ru) * su));
+      const sjLo = Math.max(0, Math.floor((dv - rv) * sv));
+      const sjHi = Math.min(sv - 1, Math.ceil((dv + rv) * sv));
       const out = [];
       for (let sj = sjLo; sj <= sjHi; sj++) {
         for (let si = siLo; si <= siHi; si++) {
-          const fi = i + (si + 0.5) / sub, fj = j + (sj + 0.5) / sub;
+          const fi = i + (si + 0.5) / su, fj = j + (sj + 0.5) / sv;
           const g = geoOf(fi, fj);
-          out.push({ key: keyOf(i, j, level, si, sj), band: band.name, i: i, j: j,
-            level: level, si: si, sj: sj, fi: fi, fj: fj, lon: g.lon, lat: g.lat });
+          out.push({ key: keyOf(i, j, lw, lh, si, sj), band: band.name, i: i, j: j,
+            level: lw, levelY: lh, nw: su, nh: sv, si: si, sj: sj, fi: fi, fj: fj, lon: g.lon, lat: g.lat });
         }
       }
       return out;
@@ -184,19 +194,30 @@
       const jHi = Math.min(H - 1, Math.ceil(c0.j + rows));
       for (let j = jLo; j <= jHi; j++) {
         const latC = Math.PI / 2 - (j + 0.5) / H * Math.PI;
-        const cellW = Math.max(1, cellArcMetres * Math.cos(latC));
+        const cellW = Math.max(1, Math.min(cellArcMetres * Math.cos(latC), cellArcMetres * Math.cos(observer.lat)));
         const cols = band.radiusMetres / cellW + 1;
         const i0 = Math.round(c0.i);
-        for (let di = -Math.ceil(cols); di <= Math.ceil(cols); di++) {
-          const i = wrapI(i0 + di, W);
+        /* Longitude wraps, so a band wider than the planet would enumerate the same cell twice. Iterate every column
+         * once when the span covers the grid, and keep a set of the wrapped indices otherwise. */
+        const span = Math.ceil(cols);
+        const columns = [];
+        if (2 * span + 1 >= W) {
+          for (let i = 0; i < W; i++) columns.push(i);
+        } else {
+          const seenI = new Set();
+          for (let di = -span; di <= span; di++) {
+            const i = wrapI(i0 + di, W);
+            if (!seenI.has(i)) { seenI.add(i); columns.push(i); }
+          }
+        }
+        for (const i of columns) {
           for (const it of subcellsInCell(observer, i, j, band)) {
             /* Conservative rectangle-vs-disc intersection, not a centre test. Near the poles a subcell can be metres wide
              * and kilometres tall (at 89.9° the aspect measured 573:1), so its centre may lie far outside the band while
              * its body still covers the observer. A centre test left 87% of a 150 m polar disc uncovered; this test
              * admits any subcell whose nearest point is inside the radius, which is also what bounds the overlap: a
              * subcell can extend beyond the radius, but only by its own extent, never further. */
-            const sub = Math.pow(2, it.level);
-            const hw = 0.5 * (cellW / sub), hh = 0.5 * (cellLatMetres / sub);
+            const hw = 0.5 * (cellW / it.nw), hh = 0.5 * (cellLatMetres / it.nh);
             const dx = wrapLon(it.lon - observer.lon) * radiusMetres * Math.cos(observer.lat);
             const dz = (it.lat - observer.lat) * radiusMetres;
             const nx = Math.max(0, Math.abs(dx) - hw), nz = Math.max(0, Math.abs(dz) - hh);
@@ -282,16 +303,20 @@
 
     /** Does item `par` at level L contain the point (u, v) in cell-local units? */
     function containsPoint(it, u, v) {
-      const n = Math.pow(2, it.level);
-      const x0 = it.si / n, x1 = (it.si + 1) / n, y0 = it.sj / n, y1 = (it.sj + 1) / n;
+      const nw = it.nw || Math.pow(2, it.level), nh = it.nh || nw;
+      const x0 = it.si / nw, x1 = (it.si + 1) / nw, y0 = it.sj / nh, y1 = (it.sj + 1) / nh;
       return u >= x0 && u < x1 && v >= y0 && v < y1;
     }
 
     /** Does item a contain item b (same cell, b at a finer level)? */
     function containsItem(a, b) {
-      if (a.i !== b.i || a.j !== b.j || b.level <= a.level) return false;
-      const na = Math.pow(2, a.level), nb = Math.pow(2, b.level), k = nb / na;
-      return b.si >= a.si * k && b.si < (a.si + 1) * k && b.sj >= a.sj * k && b.sj < (a.sj + 1) * k;
+      if (a.i !== b.i || a.j !== b.j) return false;
+      const aw = a.nw || Math.pow(2, a.level), ah = a.nh || aw;
+      const bw = b.nw || Math.pow(2, b.level), bh = b.nh || bw;
+      if (bw < aw || bh < ah) return false;
+      const x0 = b.si / bw, x1 = (b.si + 1) / bw, y0 = b.sj / bh, y1 = (b.sj + 1) / bh;
+      return x0 >= a.si / aw - 1e-12 && x1 <= (a.si + 1) / aw + 1e-12 &&
+        y0 >= a.sj / ah - 1e-12 && y1 <= (a.sj + 1) / ah + 1e-12;
     }
 
     /**
@@ -313,11 +338,11 @@
       const drawn = [], replaced = [];
       for (const it of items) {
         const finer = (byCell.get(it.i + ':' + it.j) || []).filter(o => o.level > it.level && containsItem(it, o));
-        const la = Math.pow(2, it.level);
+        const aw = it.nw || Math.pow(2, it.level), ah = it.nh || aw;
         const holes = finer.map(o => {
-          const lb = Math.pow(2, o.level);
-          const x0 = (o.si / lb - it.si / la) * la, x1 = ((o.si + 1) / lb - it.si / la) * la;
-          const y0 = (o.sj / lb - it.sj / la) * la, y1 = ((o.sj + 1) / lb - it.sj / la) * la;
+          const bw = o.nw || Math.pow(2, o.level), bh = o.nh || bw;
+          const x0 = (o.si / bw - it.si / aw) * aw, x1 = ((o.si + 1) / bw - it.si / aw) * aw;
+          const y0 = (o.sj / bh - it.sj / ah) * ah, y1 = ((o.sj + 1) / bh - it.sj / ah) * ah;
           return { x0: x0, x1: x1, y0: y0, y1: y1, key: o.key };
         });
         let covered = 0, total = 0;
@@ -341,8 +366,8 @@
     /** True if point (u, v) in cell-local units is covered by this item and not inside one of its holes. */
     function covers(item, u, v) {
       if (!containsPoint(item, u, v)) return false;
-      const n = Math.pow(2, item.level);
-      const lu = (u * n) - item.si, lv = (v * n) - item.sj;
+      const nw = item.nw || Math.pow(2, item.level), nh = item.nh || nw;
+      const lu = (u * nw) - item.si, lv = (v * nh) - item.sj;
       for (const h of item.holes || []) if (lu >= h.x0 && lu < h.x1 && lv >= h.y0 && lv < h.y1) return false;
       return true;
     }
@@ -436,9 +461,9 @@
       const out = new Set();
       for (const it of items) {
         if (it.band !== bandName) continue;
-        const k = Math.pow(2, leaf - it.level);
-        for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) {
-          out.add(it.i + ':' + it.j + ':' + (it.si * k + a) + ':' + (it.sj * k + b));
+        const kw = Math.pow(2, leaf - (it.level)), kh = Math.pow(2, leaf - (it.levelY === undefined ? it.level : it.levelY));
+        for (let a = 0; a < kw; a++) for (let b = 0; b < kh; b++) {
+          out.add(it.i + ':' + it.j + ':' + (it.si * kw + a) + ':' + (it.sj * kh + b));
         }
       }
       return out;

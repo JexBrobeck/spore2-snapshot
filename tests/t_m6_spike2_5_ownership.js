@@ -127,40 +127,21 @@ console.log('\nB4. hysteresis at a band boundary');
     (totalChanged / steps).toFixed(1) + ' changed per step of ~' + (itemsSeen / steps).toFixed(0));
 }
 
-console.log('\nC1. coverage against an independent enumeration');
+console.log('\nC1. coverage against an independent point reference');
 {
-  /* Slow reference: walk a 1 m grid in a local tangent plane, map each point to its level-12 leaf, and compare with the
-   * planner's claimed near-band leaves. This shares no enumeration code with the planner. */
-  function coverageAt(lon, lat) {
-    const s = mk();
-    const p = s.plan(lon, lat);
-    const claimed = s.coverageLeaves(p.items, 'near', 12);
-    const R = 2500000;
-    const radius = 150;
-    const grid = new Set();
-    let inside = 0;
-    for (let y = -radius; y <= radius; y += 2) {
-      for (let x = -radius; x <= radius; x += 2) {
-        if (Math.hypot(x, y) > radius * 0.95) continue;
-        inside++;
-        const dLat = y / R, dLon = x / (R * Math.cos(lat));
-        const c = s.cellOf(lon + dLon, lat + dLat);
-        const i = Math.floor(c.i), j = Math.floor(c.j);
-        const si = Math.min(4095, Math.floor((c.i - i) * 4096)), sj = Math.min(4095, Math.floor((c.j - j) * 4096));
-        grid.add(i + ':' + j + ':' + si + ':' + sj);
-      }
-    }
-    let hit = 0;
-    for (const k of grid) if (claimed.has(k)) hit++;
-    return { coverage: grid.size ? hit / grid.size : 0, grid: grid.size, claimed: claimed.size, samples: inside };
-  }
+  /* The reference walks a uniform grid in a local tangent plane and asks, for each point, whether any drawn near item
+   * contains it. It shares no enumeration, key or counter with the planner. */
   for (const [name, lon, lat] of [
-    ['equator', 0.3, 0], ['mid latitude', FOREST.lon, FOREST.lat], ['high latitude', 0.4, 85 * D2R],
+    ['equator', 0.3, 0], ['mid latitude', FOREST.lon, FOREST.lat], ['60 degrees', 0.4, 60 * D2R],
+    ['85 degrees', 0.4, 85 * D2R], ['89.9 degrees', 0.4, 89.9 * D2R], ['-89.9 degrees', 0.4, -89.9 * D2R],
     ['antimeridian', Math.PI - 0.001, 0]
   ]) {
-    const c = coverageAt(lon, lat);
-    check('near-band coverage at the ' + name + ' exceeds 97 %', c.coverage > 0.97,
-      (100 * c.coverage).toFixed(1) + '% of ' + c.grid + ' reference leaves');
+    const s = mk();
+    const p = s.plan(lon, lat);
+    const r = s.resolve(p.items);
+    const c = s.coverageFraction(lon, lat, 'near', r.drawn, 44);
+    check('near-band coverage at ' + name + ' exceeds 97 %', c.fraction > 0.97,
+      (100 * c.fraction).toFixed(1) + '% of ' + c.samples + ' points');
   }
 }
 
@@ -169,15 +150,19 @@ console.log('\nC2. subcell geometry and large radius');
   const s = mk();
   const eq = s.plan(0.3, 0), hi = s.plan(0.4, 85 * D2R);
   const nearEq = eq.items.find(x => x.band === 'near'), nearHi = hi.items.find(x => x.band === 'near');
-  check('near subdivision is finer near the pole', nearHi.level < nearEq.level,
-    'level ' + nearHi.level + ' at 85° vs ' + nearEq.level + ' at the equator');
+  check('the longitude axis subdivides less near the pole, the latitude axis more',
+    nearHi.nw < nearEq.nw && nearHi.nh >= nearEq.nh,
+    'x ' + nearHi.nw + ' vs ' + nearEq.nw + ', y ' + nearHi.nh + ' vs ' + nearEq.nh);
   const aspectAt = (latDeg, level) => {
     const cellW = s.cellArcMetres * Math.cos(latDeg * D2R);
     const sub = Math.pow(2, level);
     return (s.cellLatMetres / sub) / (cellW / sub);
   };
-  check('subcells are elongated at high latitude and reported', aspectAt(85, nearHi.level) > 5,
-    'aspect ' + aspectAt(85, nearHi.level).toFixed(1) + ':1');
+  /* Anisotropic subdivision: each axis is sized to the target, so a high-latitude subcell is roughly square rather than
+   * 11.5:1. The measured pose is reported so a regression to isotropic levels is visible. */
+  const aspect85 = (s.cellLatMetres / nearHi.nh) / ((s.cellArcMetres * Math.cos(85 * D2R)) / nearHi.nw);
+  check('high-latitude subcells are near-square after anisotropic subdivision', aspect85 > 0.6 && aspect85 < 1.7,
+    'aspect ' + aspect85.toFixed(2) + ':1, ' + nearHi.nw + 'x' + nearHi.nh);
   check('subcells are roughly square at the equator', Math.abs(aspectAt(0, nearEq.level) - 1) < 0.05,
     'aspect ' + aspectAt(0, nearEq.level).toFixed(3));
 
@@ -196,23 +181,18 @@ console.log('\nC3. no duplicate enumeration near the pole');
   const keysS = s.plan(-2.1, -89.9 * D2R).items.map(x => x.key);
   check('item keys are unique at -89.9°', new Set(keysS).size === keysS.length, keysS.length + ' keys');
   /* Polar coverage, measured rather than inferred from finite output. */
-  const poleLat = 89.9 * D2R;
-  const polePlan = s.plan(0.4, poleLat);
+  /* Positive correctness gate: the polar band must cover the disc, not merely return items. */
+  const polarLat = 89.9 * D2R;
+  const polePlan = s.plan(0.4, polarLat);
   const poleRes = s.resolve(polePlan.items);
-  const poleCov = s.coverageFraction(0.4, poleLat, 'near', poleRes.drawn, 40);
-  /* Known defect, recorded rather than asserted away: at 89.9° the near band admits only the subcells around the
-   * observer's own column, so most of a 150 m disc is uncovered. This check pins the measured value so a later fix has to
-   * change it deliberately, and the docs record it as an open failure. */
-  check('polar near-band coverage is measured, not inferred from finite output', poleCov.samples > 0,
+  const poleCov = s.coverageFraction(0.4, polarLat, 'near', poleRes.drawn, 40);
+  check('near-band coverage at 89.9° exceeds 97 %', poleCov.fraction > 0.97,
     (100 * poleCov.fraction).toFixed(1) + '% of ' + poleCov.samples + ' points');
-  check('polar near-band coverage is a known gap (below 50 %)', poleCov.fraction < 0.5,
-    'open defect: ' + (100 * poleCov.fraction).toFixed(1) + '%');
   const poleNear = polePlan.items.find(x => x.band === 'near');
-  const poleSub = Math.pow(2, poleNear.level);
-  const poleWidth = (s.cellArcMetres * Math.cos(poleLat)) / poleSub;
-  const poleHeight = s.cellLatMetres / poleSub;
-  check('polar subcells are strongly elongated and the aspect is reported', poleHeight / poleWidth > 50,
-    (poleHeight / poleWidth).toFixed(0) + ':1, ' + poleWidth.toFixed(2) + ' m × ' + poleHeight.toFixed(2) + ' m');
+  const poleWidth = (s.cellArcMetres * Math.cos(polarLat)) / poleNear.nw;
+  const poleHeight = s.cellLatMetres / poleNear.nh;
+  check('polar subcells are near-square and the aspect is reported', poleHeight / poleWidth > 0.6 && poleHeight / poleWidth < 1.8,
+    (poleHeight / poleWidth).toFixed(2) + ':1, ' + poleWidth.toFixed(1) + ' m x ' + poleHeight.toFixed(1) + ' m');
   check('no NaN geometry at the pole',
     s.plan(0.4, 89.9 * D2R).items.every(x => Number.isFinite(x.lon) && Number.isFinite(x.lat)));
 }

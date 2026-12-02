@@ -112,3 +112,13 @@ HUD's "ground under eye vs field" with the report's tolerance table.
 | Captures | `live/c1..c5-*.png` | interior, boundary, new region, return, mobile controls |
 | Rejected attempts | `live/attempt-1..3.png` | missing scene add; 45k-crown frame; density/height tuning |
 | Design bible index | `AI-COLLABORATION/reference/DESIGN-BIBLE-INDEX.md` | three documents with SHA-256 and status |
+
+## Revision 2 — correctness and polar
+
+| Artefact | Path | Notes |
+| --- | --- | --- |
+| Correctness measurements | `live/r2-correctness.json` | resource ownership, merge completeness, holes, rebase log, ground equality, bench |
+| Polar and global coverage | `live/r2-polar.json` | 100 % at seven fixtures, 1.12:1 polar subcell |
+| Captures | `live/r2-1-interior.png`, `r2-2-after-rebase.png`, `r2-3-return.png` | same forest, after rebase, on return |
+| Ownership transcript | `t_m6_spike2_5_ownership.txt` | 33 checks, positive polar gate |
+| Stream transcript | `t_m6_spike2_5_stream.txt` | 39 checks |

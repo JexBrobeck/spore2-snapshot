@@ -1,0 +1,25 @@
+{
+  "what": "Spike 2.5 revision 2 correctness checks, measured in the cloud browser (Chrome 158, ANGLE Metal, 1280x800)",
+  "resourceOwnership": {
+    "sharedDisposals": 0,
+    "sharedResourcesSkippedDuringTeardown": [0, 27, 222, 165, 339],
+    "tileDisposals": [0, 9, 74, 55, 113],
+    "note": "Instanced vegetation geometry/material are tagged userData.owned=false; teardowns reach them and deliberately leave them alive, counted as skips. Terrain buffers and per-tile materials are disposed with the tile."
+  },
+  "mergeParts": { "problems": [], "meshesChecked": [236, 232, 236], "checks": ["triangles complete", "normal count == position count", "colour count == position count", "finite positions"] },
+  "hierarchicalOwnership": {
+    "holedTiles": [2, 4, 2], "holes": [30, 33, 30],
+    "gridRule": "grid lines chosen so every hole edge is a grid line; a quad is wholly owned or wholly omitted",
+    "maskChangeRebuilds": "tiles rebuild when their hole signature changes even if the geographic key is unchanged"
+  },
+  "rebase": { "log": [{ "rebase": 1, "disposedByRebase": 0, "builtByRebase": 0, "tiles": 56 }],
+              "disposedByRebaseTotal": 0, "note": "groups are translated by the anchor delta; no tile is disposed or rebuilt" },
+  "deterministicReturn": { "groundAtStart": 66.12897116121557, "groundAfterReturn": 66.12897116121557,
+                            "groundEqual": true, "camerasAndMasks": "same pose, same 2 holed tiles / 30 holes" },
+  "bench": { "steps": 150, "wallMs": 37124.8, "frames": 145, "medianFrameMs": 244.6, "p95FrameMs": 287.6, "worstFrameMs": 333.9,
+             "rebases": 17, "tilesMax": 65, "trianglesMax": 139922, "drawCallsMax": 56, "tilesBuilt": 930, "tilesDisposed": 871,
+             "tileBuildMedianMs": 0.1, "tileBuildP95Ms": 0.4, "finalizedOnce": true,
+             "environment": "cloud browser, ~3 fps rAF; environment measurement, not a hardware claim" },
+  "crossRun": { "previous": { "medianFrameMs": 352.7, "trianglesMax": 313750, "drawCallsMax": 106 },
+                "current": { "medianFrameMs": 244.6, "trianglesMax": 139922, "drawCallsMax": 56 } }
+}

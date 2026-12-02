@@ -124,13 +124,19 @@ scene.add(water);
 
 /* ------------------------------------------------------------------------------------------------ crowns and fungi */
 function mergeParts(parts) {
+  /* Indexed parts are expanded before the destination buffers are sized. Counting the indexed vertices and then writing
+   * the non-indexed ones truncated the buffer, which silently dropped triangles. */
+  const prepared = parts.map(p => {
+    const g = p.geometry.index ? p.geometry.toNonIndexed() : p.geometry;
+    return Object.assign({}, p, { geometry: g });
+  });
   let count = 0;
-  for (const p of parts) count += p.geometry.attributes.position.count;
+  for (const p of prepared) count += p.geometry.attributes.position.count;
   const posA = new Float32Array(count * 3), norA = new Float32Array(count * 3), colA = new Float32Array(count * 3);
   let o = 0;
   const m = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3();
-  for (const p of parts) {
-    const g = p.geometry.index ? p.geometry.toNonIndexed() : p.geometry;
+  for (const p of prepared) {
+    const g = p.geometry;
     const n = g.attributes.position.count;
     m.compose(new THREE.Vector3(p.x || 0, p.y || 0, p.z || 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(p.rx || 0, p.ry || 0, p.rz || 0)), new THREE.Vector3(p.sx || 1, p.sy || 1, p.sz || 1));
     nm.getNormalMatrix(m);
@@ -226,6 +232,9 @@ const ecologyRan = (P.species || []).some(s => s.cover);
 
 const tiles = new Map();                 // key -> { group, tris, vegCount, builtMs }
 let buildCount = 0, disposeCount = 0, lastBuildMs = 0, lastPlan = null, lastResolve = null;
+let rebaseDisposals = 0, sharedDisposals = 0, sharedSkips = 0;
+const rebaseLog = [];   /* measured per rebase: tiles disposed and rebuilt by the rebase itself */
+const buildDurations = [];
 
 function tileKey(it) { return it.key; }
 function tileExtent(it) {
@@ -235,23 +244,33 @@ function tileExtent(it) {
   return { x0: Math.min(a0.x, a1.x), x1: Math.max(a0.x, a1.x), z0: Math.min(a0.z, a1.z), z1: Math.max(a0.z, a1.z) };
 }
 
+function holeSignature(it) {
+  return (it.holes || []).map(h => [h.x0, h.x1, h.y0, h.y1].map(v => v.toFixed(5)).join(',')).join('|');
+}
+
 function buildTile(it) {
   const started = performance.now();
   const ex = tileExtent(it);
   const isNear = it.band === 'near';
-  const seg = isNear ? 8 : 7;
   const holes = (it.holes || []).map(h => ({ x0: h.x0, x1: h.x1, y0: h.y0, y1: h.y1 }));
+  /* The grid is chosen so every hole edge falls exactly on a grid line: hole rectangles are powers of two in tile-local
+   * units, so a grid of 1/step lines cannot be "mostly inside". A quad is then either wholly owned by the finer tile and
+   * omitted, or wholly this tile's and emitted — no centre-based approximation, no seams and no double-covered quads. */
+  let segX = isNear ? 8 : 7, segY = segX;
+  for (const h of holes) {
+    const wx = h.x1 - h.x0, wy = h.y1 - h.y0;
+    if (wx > 0) segX = Math.max(segX, Math.min(64, Math.round(1 / wx)));
+    if (wy > 0) segY = Math.max(segY, Math.min(64, Math.round(1 / wy)));
+  }
+  const insideHole = (u, v) => holes.some(h => u * 1 > h.x0 - 1e-9 && u * 1 < h.x1 - 1e-9 && v > h.y0 - 1e-9 && v < h.y1 - 1e-9);
   const verts = [], norms = [], cols = [], idx = [];
-  const stride = seg + 1;
   const width = ex.x1 - ex.x0, depth = ex.z1 - ex.z0;
-  for (let b = 0; b <= seg; b++) {
-    for (let a = 0; a <= seg; a++) {
-      const u = a / seg, v = b / seg;
-      const x = ex.x0 + u * width, z = ex.z0 + v * depth;
+  for (let b = 0; b <= segY; b++) {
+    for (let a = 0; a <= segX; a++) {
+      const x = ex.x0 + (a / segX) * width, z = ex.z0 + (b / segY) * depth;
       const y = groundAtLocal(x, z);
       verts.push(x, y, z);
-      /* slope from finite differences, in metres */
-      const e = Math.max(0.6, width / seg * 0.5);
+      const e = Math.max(0.6, width / segX * 0.5);
       const dyx = groundAtLocal(x + e, z) - groundAtLocal(x - e, z);
       const dyz = groundAtLocal(x, z + e) - groundAtLocal(x, z - e);
       const n = new THREE.Vector3(-dyx, 2 * e, -dyz).normalize();
@@ -261,11 +280,11 @@ function buildTile(it) {
       cols.push(wet ? 0.42 : 0.30 + shade * 0.14, wet ? 0.36 : 0.40 + shade * 0.16, wet ? 0.24 : 0.22 + shade * 0.05);
     }
   }
-  /* Skip quads that a finer tile owns: this is where the renderer honours stream.resolve's holes. */
-  for (let b = 0; b < seg; b++) {
-    for (let a = 0; a < seg; a++) {
-      const cu = (a + 0.5) / seg, cv = (b + 0.5) / seg;
-      if (holes.some(h => cu >= h.x0 && cu < h.x1 && cv >= h.y0 && cv < h.y1)) continue;
+  const stride = segX + 1;
+  for (let b = 0; b < segY; b++) {
+    for (let a = 0; a < segX; a++) {
+      const cu = (a + 0.5) / segX, cv = (b + 0.5) / segY;
+      if (insideHole(cu, cv)) continue;
       const i0 = b * stride + a, i1 = i0 + 1, i2 = i0 + stride, i3 = i2 + 1;
       idx.push(i0, i2, i1, i1, i2, i3);
     }
@@ -277,28 +296,34 @@ function buildTile(it) {
   geo.setIndex(idx);
   geo.computeBoundingSphere();
   const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }));
+  mesh.userData.owned = true;
   const group = new THREE.Group();
   group.add(mesh);
 
-  /* Vegetation: count and identities derive only from the tile key, so a revisited tile regenerates identically. */
+  /* Vegetation is placed inside the same ownership mask: an instance whose position falls in a hole belongs to the finer
+   * tile, so it is not emitted here. Identities derive only from the tile key and seed. */
   const area = Math.max(1, width * depth);
   const dens = it.band === 'near' ? VEG_PER_M2 : VEG_MID_PER_M2;
   const target = Math.min(VEG_CAP_PER_TILE, Math.round(dens * area));
-  const counts = [0, 0, 0, 0];
   const perKind = new Array(4).fill(0);
   const cellK = it.j * W + it.i;
   const covers = (P.species || []).filter(s => s.cover).slice(0, 3).map(s => Math.max(0, s.cover[cellK] || 0));
-  const totalCover = covers.reduce((s, v) => s + v, 0) || 1;
+  const totalCover = covers.reduce((s2, v) => s2 + v, 0) || 1;
+  const kept = [];
   for (let k = 0; k < target; k++) {
+    const u = h2(it.i + it.si, it.j * 3 + it.sj, k * 17 + 1);
+    const v = h2(it.i + it.si, it.j * 3 + it.sj, k * 17 + 2);
+    if (insideHole(u, v)) continue;
     const r = h2(it.i * 7 + it.si, it.j * 13 + it.sj, k * 31);
     let pick = 0;
-    if (r > 0.86) pick = 3;                        // fungus
-    else if (r > 0.62) pick = 2;                   // shrub
+    if (r > 0.86) pick = 3;
+    else if (r > 0.62) pick = 2;
     else {
-      const t = (r - 0) / 0.62;
+      const t = r / 0.62;
       let acc = 0; pick = 0;
-      for (let s = 0; s < covers.length; s++) { acc += covers[s] / totalCover; if (t <= acc) { pick = s === 0 ? 0 : 1; break; } }
+      for (let sp = 0; sp < covers.length; sp++) { acc += covers[sp] / totalCover; if (t <= acc) { pick = sp === 0 ? 0 : 1; break; } }
     }
+    kept.push({ u: u, v: v, kind: pick });
     perKind[pick]++;
   }
   const dummy = new THREE.Object3D();
@@ -307,39 +332,45 @@ function buildTile(it) {
     if (!n) continue;
     const inst = new THREE.InstancedMesh(KIND_GEOMETRY[KINDS[kind]], KIND_MATERIAL, n);
     inst.frustumCulled = true;
-    for (let k = 0; k < n; k++) {
-      const q = k + kind * 977;
-      const u = h2(it.i + it.si, it.j * 3 + it.sj, q * 17 + 1);
-      const v = h2(it.i + it.si, it.j * 3 + it.sj, q * 17 + 2);
-      const x = ex.x0 + u * width, z = ex.z0 + v * depth;
+    inst.userData.owned = false;
+    let w = 0;
+    for (const p of kept) {
+      if (p.kind !== kind) continue;
+      const x = ex.x0 + p.u * width, z = ex.z0 + p.v * depth;
       dummy.position.set(x, groundAtLocal(x, z), z);
-      dummy.rotation.set(0, h2(it.i, it.j + it.sj, q) * Math.PI * 2, 0);
+      dummy.rotation.set(0, h2(it.i, it.j + it.sj, w * 7 + kind) * Math.PI * 2, 0);
       const big = it.band === 'near' ? 1 : 1.9;
-      const s = (0.72 + 0.55 * h2(it.i + it.si, it.j, q * 5 + 3)) * big;
-      dummy.scale.set(s, s, s);
+      const sc = (0.72 + 0.55 * h2(it.i + it.si, it.j, w * 5 + 3)) * big;
+      dummy.scale.set(sc, sc, sc);
       dummy.updateMatrix();
-      inst.setMatrixAt(k, dummy.matrix);
+      inst.setMatrixAt(w, dummy.matrix);
+      w++;
     }
     inst.instanceMatrix.needsUpdate = true;
     inst.computeBoundingSphere();
     group.add(inst);
-    counts[kind] = n;
   }
-  const tris = idx.length / 3;
   let veg = 0;
-  for (const c of counts) veg += c;
+  for (const c of perKind) veg += c;
   scene.add(group);
-  const rec = { group: group, tris: tris, veg: veg, width: width, depth: depth };
-  lastBuildMs = performance.now() - started;
+  const rec = { group: group, tris: idx.length / 3, veg: veg, width: width, depth: depth,
+    sig: holeSignature(it), quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
   buildCount++;
+  buildDurations.push(rec.builtMs);
+  lastBuildMs = rec.builtMs;
   return rec;
 }
 
 function disposeTile(rec) {
   rec.group.traverse(o => {
-    if (o.isMesh) {
+    /* Only tile-owned resources are disposed here. Instanced vegetation shares KIND_GEOMETRY / KIND_MATERIAL across every
+     * resident tile, so disposing them with one evicted tile would invalidate the others and force re-upload. */
+    if (o.isMesh && o.userData.owned !== false) {
       o.geometry.dispose();
       if (Array.isArray(o.material)) o.material.forEach(m => m.dispose()); else o.material.dispose();
+    } else if (o.isMesh) {
+      /* Counted separately: a shared resource was reached by a tile teardown and deliberately left alive. */
+      sharedSkips++;
     }
   });
   scene.remove(rec.group);
@@ -363,17 +394,30 @@ function updateResidency(force) {
     if (!want.has(key)) { disposeTile(rec); tiles.delete(key); }
   }
   for (const [key, it] of want) {
-    if (!tiles.has(key)) tiles.set(key, buildTile(it));
+    const have = tiles.get(key);
+    if (!have) { tiles.set(key, buildTile(it)); continue; }
+    if (have.sig !== holeSignature(it)) { disposeTile(have); tiles.delete(key); tiles.set(key, buildTile(it)); }
   }
-  /* origin rebasing: the anchor is a quantised geographic point, never a screen coordinate */
+  /* Origin rebasing moves the coordinate anchor, not the world. Resident tile geometry stays allocated and each group is
+   * translated by the anchor delta, so no tile is disposed or rebuilt for a rebase. */
   const dist = Math.hypot(pos.x, pos.z);
   if (dist > REBASE) {
     const nlon = origin.lon + pos.x / (R * Math.cos(origin.lat));
     const nlat = origin.lat - pos.z / R;
+    const dx = (origin.lon - nlon) * R * Math.cos(nlat);
+    const dz = -(origin.lat - nlat) * R;
     origin = { lon: nlon, lat: nlat };
     pos = { x: 0, z: 0 };
     rebases++;
-    for (const [key, rec] of tiles) { disposeTile(rec); tiles.delete(key); }
+    const b0 = buildCount, d0 = disposeCount;
+    for (const rec of tiles.values()) {
+      rec.group.position.x += dx;
+      rec.group.position.z += dz;
+    }
+    /* The rebase itself disposes and rebuilds nothing; only the residency refresh that follows can stream content. */
+    rebaseLog.push({ rebase: rebases, disposedByRebase: disposeCount - d0, builtByRebase: buildCount - b0, tiles: tiles.size });
+    rebaseDisposals += disposeCount - d0;
+    lastResidency = 0;
     updateResidency(true);
   }
 }
@@ -473,8 +517,10 @@ function frame() {
   const dt = Math.min(0.05, (now - lastF) / 1000);
   frameMs = now - lastF; lastF = now;
   sumFrame += frameMs; worstFrame = Math.max(worstFrame, frameMs); frames++;
-  step(dt);
+  /* Residency runs before the camera is placed, so a rebase inside this frame resets the local position before the
+   * camera reads it. The old order left one frame of camera in the previous frame. */
   updateResidency(false);
+  step(dt);
   renderer.render(scene, camera);
   if (frames % 12 === 0) hud();
   if (BENCH) benchTick(dt);
@@ -484,6 +530,7 @@ function frame() {
 let benchN = 0;
 const bench = { started: performance.now(), buildMs: [], frames: [], tilesMax: 0, rebaseCount0: rebases, trisMax: 0, callsMax: 0 };
 function benchTick() {
+  if (bench.finalized) return;
   benchN++;
   bench.buildMs.push(lastBuildMs);
   bench.frames.push(frameMs);
@@ -493,6 +540,7 @@ function benchTick() {
   keys['w'] = true;
   if (benchN % 90 === 45) yaw += 0.9;
   if (benchN >= 150) {
+    bench.finalized = true;
     const f = bench.frames.slice(5).sort((a, b) => a - b);
     const q = p => f[Math.min(f.length - 1, Math.floor(p * f.length))] || 0;
     window.__liveBench = {
@@ -501,6 +549,9 @@ function benchTick() {
       tilesMax: bench.tilesMax, trisMax: bench.trisMax, callsMax: bench.callsMax,
       frames: f.length, medianFrameMs: q(0.5), p95FrameMs: q(0.95), worstFrameMs: f[f.length - 1] || 0,
       buildCount: buildCount, disposeCount: disposeCount,
+      tileBuildsMeasured: buildDurations.length,
+      tileBuildMedianMs: (() => { const a = buildDurations.slice().sort((x, y) => x - y); return a.length ? +a[Math.floor(a.length / 2)].toFixed(3) : null; })(),
+      tileBuildP95Ms: (() => { const a = buildDurations.slice().sort((x, y) => x - y); return a.length ? +a[Math.min(a.length - 1, Math.floor(a.length * 0.95))].toFixed(3) : null; })(),
       lastBuildMs: lastBuildMs, residentTiles: tiles.size,
       drawn: lastResolve ? lastResolve.drawn.length : 0, replaced: lastResolve ? lastResolve.replaced.length : 0,
       vegetationPerM2: VEG_PER_M2, recordedPerCell: recordedCount, cellAreaM2: cellAreaM2
@@ -512,7 +563,32 @@ function benchTick() {
 
 document.getElementById('loading').style.display = 'none';
 frame();
-window.__live = { P: P, S: S, stream: stream, tiles: tiles, pos: () => ({ x: pos.x, z: pos.z, yaw: yaw, rebases: rebases }),
+window.__live = { P: P, S: S, stream: stream, tiles: tiles,
+  ground: () => groundAtLocal(0, 0),
+  /* Test hook: advance along the view direction and refresh residency. Used to exercise rebasing without waiting for a
+   * throttled browser to walk 150 m. */
+  advance: (m) => { pos.x += Math.sin(yaw) * m; pos.z += Math.cos(yaw) * m; updateResidency(true); hud(); return { pos: pos, rebases: rebases }; },
+  rebaseLog: () => rebaseLog.slice(),
+  selfTest: () => {
+    const problems = [];
+    let checked = 0;
+    for (const rec of tiles.values()) {
+      rec.group.traverse(o => {
+        if (!o.isMesh) return;
+        checked++;
+        const pos2 = o.geometry.attributes.position;
+        if (!pos2 || pos2.count === 0) problems.push('empty geometry');
+        if (o.geometry.index && o.geometry.index.count % 3 !== 0) problems.push('index not triangles');
+        if (!o.geometry.index && pos2.count % 3 !== 0) problems.push('non-indexed vertices not triangles');
+        if (o.geometry.attributes.normal && o.geometry.attributes.normal.count !== pos2.count) problems.push('normal length mismatch');
+        if (o.geometry.attributes.color && o.geometry.attributes.color.count !== pos2.count) problems.push('colour length mismatch');
+        const arr = pos2.array;
+        for (let k = 0; k < arr.length; k += 97) if (!Number.isFinite(arr[k])) { problems.push('non-finite position'); break; }
+      });
+    }
+    return { meshes: checked, problems: problems.slice(0, 8), sharedDisposals: sharedDisposals,
+      sharedSkips: sharedSkips, tileDisposals: disposeCount, rebaseDisposals: rebaseDisposals }; },
+  pos: () => ({ x: pos.x, z: pos.z, yaw: yaw, rebases: rebases }),
   origin: () => origin, stats: () => ({ buildCount: buildCount, disposeCount: disposeCount, tiles: tiles.size,
     drawn: lastResolve && lastResolve.drawn.length, replaced: lastResolve && lastResolve.replaced.length,
     holed: lastResolve ? lastResolve.drawn.filter(it => it.holes && it.holes.length).length : 0,

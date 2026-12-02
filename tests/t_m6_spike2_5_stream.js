@@ -114,7 +114,7 @@ console.log('\nC. origin rebasing');
   check('local metres are small after rebasing',
     Math.abs(p.localMetres.east) < 200 && Math.abs(p.localMetres.north) < 200,
     p.localMetres.east.toFixed(1) + ', ' + p.localMetres.north.toFixed(1) + ' m');
-  check('keys do not mention the origin', p.keys.every(k => /^c\d+:\d+:L\d+:\d+:\d+$/.test(k)));
+  check('keys do not mention the origin', p.keys.every(k => /^c\d+:\d+:L\d+(x\d+)?:\d+:\d+$/.test(k)));
 }
 
 console.log('\nD. deterministic return');

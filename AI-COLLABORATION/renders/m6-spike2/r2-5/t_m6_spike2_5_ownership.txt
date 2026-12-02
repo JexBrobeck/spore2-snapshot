@@ -13,35 +13,37 @@ ok   the probe detects overlap when replacement is off  [880/880 duplicated befo
 ok   the probe is not a constant zero  [max cover 3 → 1]
 
 B3. budget priority keeps the nearest
-ok   the plan exceeds the cap in this fixture  [807 items]
+ok   the plan exceeds the cap in this fixture  [860 items]
 ok   budget keeps exactly the cap  [100]
 ok   kept items are the nearest ones
-ok   nothing farther is kept while something nearer is dropped  [1354.4 <= 1367.5]
+ok   nothing farther is kept while something nearer is dropped  [958.2 <= 968.7]
 ok   under extreme pressure the five nearest survive
-ok   the drop is reported  [802 dropped]
+ok   the drop is reported  [855 dropped]
 
 B4. hysteresis at a band boundary
-ok   band flicker is reported and small  [0.0 changed per step of ~806]
+ok   band flicker is reported and small  [0.0 changed per step of ~859]
 
-C1. coverage against an independent enumeration
-ok   near-band coverage at the equator exceeds 97 %  [100.0% of 112 reference leaves]
-ok   near-band coverage at the mid latitude exceeds 97 %  [100.0% of 126 reference leaves]
-ok   near-band coverage at the high latitude exceeds 97 %  [100.0% of 1160 reference leaves]
-ok   near-band coverage at the antimeridian exceeds 97 %  [100.0% of 114 reference leaves]
+C1. coverage against an independent point reference
+ok   near-band coverage at equator exceeds 97 %  [100.0% of 1528 points]
+ok   near-band coverage at mid latitude exceeds 97 %  [100.0% of 1528 points]
+ok   near-band coverage at 60 degrees exceeds 97 %  [100.0% of 1528 points]
+ok   near-band coverage at 85 degrees exceeds 97 %  [100.0% of 1528 points]
+ok   near-band coverage at 89.9 degrees exceeds 97 %  [100.0% of 1528 points]
+ok   near-band coverage at -89.9 degrees exceeds 97 %  [100.0% of 1528 points]
+ok   near-band coverage at antimeridian exceeds 97 %  [100.0% of 1528 points]
 
 C2. subcell geometry and large radius
-ok   near subdivision is finer near the pole  [level 7 at 85° vs 11 at the equator]
-ok   subcells are elongated at high latitude and reported  [aspect 11.5:1]
+ok   the longitude axis subdivides less near the pole, the latitude axis more  [x 128 vs 2048, y 2048 vs 2048]
+ok   high-latitude subcells are near-square after anisotropic subdivision  [aspect 0.72:1, 128x2048]
 ok   subcells are roughly square at the equator  [aspect 1.000]
 ok   a 6,371 km radius still plans a bounded near band  [94 near items]
 ok   large radius stays finite
 
 C3. no duplicate enumeration near the pole
-ok   item keys are unique at 89.9°  [74 keys]
-ok   item keys are unique at -89.9°  [75 keys]
-ok   polar near-band coverage is measured, not inferred from finite output  [12.7% of 1264 points]
-ok   polar near-band coverage is a known gap (below 50 %)  [open defect: 12.7%]
-ok   polar subcells are strongly elongated and the aspect is reported  [573:1, 2.97 m × 1704.42 m]
+ok   item keys are unique at 89.9°  [944 keys]
+ok   item keys are unique at -89.9°  [941 keys]
+ok   near-band coverage at 89.9° exceeds 97 %  [100.0% of 1264 points]
+ok   polar subcells are near-square and the aspect is reported  [1.12:1, 47.6 m x 53.3 m]
 ok   no NaN geometry at the pole
 
-done: 31 passed, 0 failed
+done: 33 passed, 0 failed

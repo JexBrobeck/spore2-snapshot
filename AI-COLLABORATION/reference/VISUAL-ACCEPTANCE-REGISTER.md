@@ -199,3 +199,16 @@ Branch `m6-spike-2-5-scale`, based on `82c33dd`. Production, saves and `main` un
 | Is polar coverage sound? | No. At 89.9° the near band covers 12.7 % of a 150 m disc; subcell aspect 573:1. Level choice, not the intersection test, is at fault. | **open defect, measured and pinned** |
 | Is there a live explorable landscape? | Yes, experimentally: one forest biome, streamed tiles, rebasing, disposal, deterministic return, captured walk. | **delivered as a slice, not accepted** |
 | Integrated performance | Cloud browser only (~3 fps rAF): median 352.7 ms, p95 397.5 ms, 106 draw calls, 313,750 triangles peak. | **measured, no hardware claim** |
+
+### Revision 2 — renderer correctness
+
+| Question | Finding | Status |
+| --- | --- | --- |
+| Are shared vegetation resources safe from tile teardown? | Yes: 0 shared disposals; 165–339 skips recorded; tile-owned terrain/material disposed normally. | **fixed** |
+| Is crown geometry complete after merging? | Yes: indexed parts expanded before sizing; 0 problems over 232–236 meshes. | **fixed** |
+| Is hierarchical ownership exact? | Yes: grid aligned to hole edges, so quads are wholly owned or omitted; vegetation filtered too; masks rebuild on change. | **fixed** |
+| Does a rebase rebuild the world? | No: groups translate; 0 tiles disposed or rebuilt by a rebase. | **fixed** |
+| Is polar coverage correct? | Yes: 100 % at seven fixtures including ±89.9°, 1.12:1 subcells, 36–41 items; positive > 97 % gates replaced the known-defect assertion. | **fixed, gated** |
+| Is deterministic return exact? | Yes: ground identical to 1e-9 both ways; earlier 0.4 m difference was a stale HUD read. | **established** |
+| Is the ecosystem actually integrated? | No. Fixed presentation density and even species split; `representative.js` does not drive placement. | **open, largest gap** |
+| Additional biomes | Forest only. | **not delivered** |

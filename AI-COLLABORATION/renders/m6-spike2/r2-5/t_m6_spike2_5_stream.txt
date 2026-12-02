@@ -2,7 +2,7 @@
 A. distance bands and bounds
 ok   three bands are planned
 ok   near band is capped  [44/320]
-ok   mid band is capped  [63/900]
+ok   mid band is capped  [116/900]
 ok   far band is capped  [700/700]
 ok   items are sorted by distance
 ok   every item is inside its band radius plus half a subcell diagonal
@@ -10,12 +10,12 @@ ok   band-edge excess is bounded by half a subcell, not open-ended  [max -0.0% o
 ok   near items are finely subdivided  [level 11]
 ok   band resolution is ordered near < mid < far  [near:11 mid:8 far:5]
 ok   band counts are reported
-ok   plans are bounded in total  [807]
+ok   plans are bounded in total  [860]
 
 B. continuous walking
 ok   no NaN in local coordinates over 240 steps
 ok   residency changes incrementally  [0.2 items/step]
-ok   no single step replaces the whole plan  [2/803 items]
+ok   no single step replaces the whole plan  [3/856 items]
 ok   the plan stays bounded while walking
 ok   walking accumulates distance
 
@@ -27,14 +27,14 @@ ok   local metres are small after rebasing  [-15.5, 19.8 m]
 ok   keys do not mention the origin
 
 D. deterministic return
-ok   the same position yields the same item count  [807 vs 807]
+ok   the same position yields the same item count  [860 vs 860]
 ok   the same position yields the same keys
 ok   the same position yields the same subcell assignments
 ok   subcell geography is identical
 
 E. disposal
 ok   resident map never exceeds the cap  [400/400]
-ok   evictions are reported  [49563 evicted]
+ok   evictions are reported  [55165 evicted]
 ok   resident count is bounded after the walk
 ok   re-entering a disposed region regenerates identical keys
 
@@ -42,7 +42,7 @@ F. antimeridian and poles
 ok   antimeridian plans are finite
 ok   antimeridian plans are bounded
 ok   polar plans are finite
-ok   polar plans are bounded and non-empty  [74 items]
+ok   polar plans are bounded and non-empty  [944 items]
 ok   no NaN keys or distances
 
 G. purity
