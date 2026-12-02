@@ -31,10 +31,14 @@
   $('zin').addEventListener('click', () => zoomStep(1.7)); $('zout').addEventListener('click', () => zoomStep(1 / 1.7));
   document.addEventListener('keydown', ev => { if (ev.target && /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return; if (ev.key === '+' || ev.key === '=') zoomStep(1.5); else if (ev.key === '-' || ev.key === '_') zoomStep(1 / 1.5); });
   // ---- breadcrumbs and Find: where you are, and a way to go straight to a place ----
-  function crumbsBar() { const el = $('crumbs'); if (!el) return; const pn = Saves.esc(system.bodies[cur].name); let t = `<a data-cr="system" title="Travel to the solar system">Solar system</a> › <a data-cr="planet" title="Travel to the planet">${pn}</a>`;
+  /* VISUAL-005 r2: every travel crumb is a real button, so Tab reaches it and Enter or Space activates it with no
+     extra key handling. There is no form, so type="button" can never submit anything. */
+  const crumbBtn = (cr, label, text, id) => `<button type="button" class="cr-btn" data-cr="${cr}"${id ? ` data-id="${id}"` : ''} aria-label="Travel to ${Saves.esc(label)}">${Saves.esc(text)}</button>`;
+  function crumbsBar() { const el = $('crumbs'); if (!el) return; const pn = Saves.esc(system.bodies[cur].name);
+    let t = crumbBtn('system', 'the solar system', 'Solar system') + ' › ' + crumbBtn('planet', pn, pn);
     if (view === 'surface' || view === 'town' || view === 'close' || view === 'cells') { let k = -1; if (view === 'surface') k = Math.min(planet.H - 1, Math.floor(cam.cy)) * planet.W + (Math.floor(cam.cx) % planet.W); else if (view === 'town') { const st = townSettlement(); k = st ? st.k : -1; } else if (probeAt) k = probeAt.j * planet.W + probeAt.i;
       const o = k >= 0 ? planet.owner[k] : 0, st = o ? planet.settlements[o - 1] : null, R = st && st.realm ? (planet.realms || []).find(r => r.id === st.realm) : null;
-      if (R && view === 'surface' && cam.tz >= 1.5) t += ` › <a data-cr="realm" data-id="${R.id}">${Saves.esc(R.name)}</a>`; if (st && (view === 'town' || (view === 'surface' && cam.tz >= 4))) t += ` › ${view === 'town' ? '<b>' + Saves.esc(st.name) + '</b>' : '<a data-cr="town" data-id="' + st.id + '">' + Saves.esc(st.name) + '</a>'}`; }
+      if (R && view === 'surface' && cam.tz >= 1.5) t += ' › ' + crumbBtn('realm', R.name, R.name, R.id); if (st && (view === 'town' || (view === 'surface' && cam.tz >= 4))) t += ` › ${view === 'town' ? '<b>' + Saves.esc(st.name) + '</b>' : crumbBtn('town', st.name, st.name, st.id)}`; }
     /* VISUAL-005: selecting a tile is not travelling to it. The crumb names the had scale, and a chip appears only when
        the selected tile is somewhere the camera is not, so the two actions stay distinguishable. */
     let selChip = '';
@@ -43,8 +47,14 @@
       const sk = probeAt.j * planet.W + probeAt.i;
       if (sk !== ck) selChip = `<span class="cr-sel" title="Selected on the map. The camera has not travelled there.">selected</span>`;
     }
-    t += selChip + ` › <b aria-current="page">${scaleName()}</b>`; if (el._t !== t) { el._t = t; el.innerHTML = t; } }
-  $('crumbs').addEventListener('click', ev => { const a = ev.target.closest('[data-cr]'); if (!a) return; const c = a.dataset.cr; if (c === 'system') setView('system'); else if (c === 'planet') setView('globe'); else if (c === 'realm') { const R = (planet.realms || []).find(r => r.id === +a.dataset.id), st = R && planet.settlements.find(q => q.id === R.seat); if (st) flyToTile(st.k, 3); } else if (c === 'town') { const st = planet.settlements.find(q => q.id === +a.dataset.id); if (st) flyToTile(st.k, 8); } });
+    t += selChip + ` › <b aria-current="page">${scaleName()}</b>`;
+    /* Traveling re-renders the trail, which would drop keyboard focus on the floor. Remember which crumb was focused
+       and put focus back on the same stop (or on the trail itself) so a keyboard reader is not thrown to the body. */
+    if (el._t !== t) { el._t = t; const had = el.contains(document.activeElement) ? document.activeElement.getAttribute('data-cr') : null;
+      el.innerHTML = t; if (had) { const again = el.querySelector(`[data-cr="${had}"]`) || el; try { again.focus({ preventScroll: true }); } catch (e) {} } } }
+  $('crumbs').addEventListener('click', ev => { const a = ev.target.closest('[data-cr]'); if (!a) return; const c = a.dataset.cr; if (c === 'system') setView('system'); else if (c === 'planet') setView('globe'); else if (c === 'realm') { const R = (planet.realms || []).find(r => r.id === +a.dataset.id), st = R && planet.settlements.find(q => q.id === R.seat); if (st) flyToTile(st.k, 3); } else if (c === 'town') { const st = planet.settlements.find(q => q.id === +a.dataset.id); if (st) flyToTile(st.k, 8); }
+    /* A keyboard activation (detail 0) keeps focus on the trail after the re-render; a pointer click does not move it. */
+    if (ev.detail === 0) requestAnimationFrame(() => { const bar = $('crumbs'); const again = bar.querySelector(`[data-cr="${c}"]`) || bar; try { again.focus({ preventScroll: true }); } catch (e) {} }); });
   function flyToTile(k, z) { if (!Number.isFinite(k)) return; if (view !== 'surface') { cam.z = cam.tz = 1; cam.cx = cam.tcx = planet.W / 2; cam.cy = cam.tcy = planet.H / 2; setView('surface'); } probeAt = { i: k % planet.W, j: (k / planet.W) | 0 }; camFly(k, z); showProbe(); }
   window.__flyTo = flyToTile; window.__toolsHtml = st => toolsHtml(st); window.__wonderHtml = st => wonderHtml(st); window.__openTown = id => { townId = id; townSel = null; setView("town"); };
   function findPlaces(q) { q = q.trim().toLowerCase(); if (q.length < 2) return []; const out = [], W = planet.W;

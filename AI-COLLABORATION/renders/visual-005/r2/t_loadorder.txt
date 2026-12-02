@@ -1,0 +1,7 @@
+PASS Every script the page names exists — expected all present, measured 48 found
+PASS The game parts load in their written order — expected game.js → render.js → closeview.js → places.js → ui.js → input.js → powers.js → view.js → loop.js, measured game.js → render.js → closeview.js → places.js → ui.js → input.js → powers.js → view.js → loop.js
+PASS Each game part exists and is preloaded — expected all, measured checked
+PASS No two parts declare the same name — expected none, measured none
+PASS While loading, no part uses a name from a later part — expected none, measured none
+5 passed, 0 failed
+NUMBERS {}

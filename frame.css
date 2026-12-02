@@ -156,7 +156,7 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 .fr-atlas[data-paused="1"] .fr-atlas-state::before { background: #e8a33c; }
 .fr-atlas-mm { font: 500 10px/1.25 var(--body); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fr-atlas-mm:empty { display: none; }
-.fr-arm { position: absolute; z-index: 8; left: 50%; transform: translateX(-50%); bottom: calc(var(--safeB) + var(--pad) + 46px); max-width: calc(100vw - 2 * var(--pad)); display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 11px; border-radius: 12px; background: #7a2f2f; color: #fff; border: 1px solid rgba(255,255,255,.35); box-shadow: 0 4px 16px rgba(0,0,0,.4); font: 600 11.5px/1.3 var(--display); }
+.fr-arm { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-size: 11px; width: 100%; padding: 4px 5px 4px 10px; border-radius: 10px; background: #7a2f2f; color: #fff; border: 1px solid rgba(255,255,255,.35); box-shadow: 0 4px 16px rgba(0,0,0,.4); font: 600 11.5px/1.3 var(--display); }
 .fr-arm[hidden] { display: none; }
 .fr-arm-t { min-width: 0; }
 .fr-arm-dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 0 2px rgba(255,255,255,.35); }
@@ -166,15 +166,17 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 .fr-sheethead { padding: 6px 8px 6px 16px; }
 .fr-close { width: 44px; height: 44px; }
 /* selection is not travel: the crumb says which is which */
+.fr-crumbs .cr-btn { background: none; border: 0; padding: 2px 4px; margin: -2px -2px; min-height: 0; color: inherit; font: inherit; text-decoration: underline dotted; cursor: pointer; border-radius: 4px; }
+.fr-crumbs .cr-btn:focus-visible { outline: 2px solid var(--accent, #f0a93f); outline-offset: 1px; }
+@media (max-width: 899px) { .fr-crumbs .cr-btn { min-height: 30px; padding: 4px 6px; } .fr-crumbs { max-width: calc(100vw - 24px); white-space: nowrap; overflow-x: auto; overflow-y: hidden; text-overflow: clip; line-height: 1.5; scrollbar-width: none; } .fr-crumbs::-webkit-scrollbar { display: none; } }
 .fr-crumbs .cr-sel { margin-left: 6px; padding: 1px 7px 1px 6px; border-radius: 99px; background: rgba(232,163,60,.22); border: 1px solid rgba(232,163,60,.65); color: #ffd9a3 !important; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; }
 .fr-crumbs [aria-current="page"] { color: #fff !important; }
-@media (max-width: 899px) { /* phones: the rail keeps one line of state and drops the secondary readout before it crowds the clock */
-  .fr-atlas-state { font-size: 10px; }
-  .fr-atlas-mm { font-size: 9.5px; }
-  .fr-arm { bottom: calc(var(--safeB) + var(--pad) + 6px); left: calc(var(--safeL) + var(--pad)); right: calc(var(--safeR) + var(--pad)); transform: none; }
+@media (max-width: 899px) { /* phones: the rail wraps rather than truncating, so a pause reason is never cut off */
+  .fr-atlas-state { font-size: 10px; white-space: normal; }
+  .fr-atlas-mm { font-size: 9.5px; white-space: normal; }
   .fr-pausebadge { display: none; } /* the rail already says the world is paused and why; two badges compete */
 }
-@media (max-width: 380px) { .fr-atlas-mm { display: none; } }
+@media (max-width: 420px) { .fr-atlas-state, .fr-atlas-mm { font-size: 10px; line-height: 1.3; } }
 @media (prefers-reduced-motion: reduce) { .fr-arm { transition: none; } .fr-banner { transition: none !important; } }
 
 /* ----- build 45: the start screen and the sheet, as before ----- */
