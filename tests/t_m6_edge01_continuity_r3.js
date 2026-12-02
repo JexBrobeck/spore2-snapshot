@@ -62,7 +62,7 @@ const drawn = planAt(76.5, 10.5);
 
 /* One tile: its field heights, its emitted Float32 geometry, and its constraint result. Nothing here is copied from
  * main.js — the index diagonal, hole skipping and Float32 quantisation are reproduced so the comparison is independent. */
-function build(it) {
+function build(it, items) {
   const ex = EC.extentFor(it, GEO), g = EC.gridFor(it.holes), cb = EC.boundsOf(it);
   const point = (a, b) => [ex.lon + (ex.x0 !== undefined ? 0 : 0) + (-ex.width / 2 + (a / g.segX) * ex.width) / (R * LAT),
     ex.lat - (-ex.depth / 2 + (b / g.segY) * ex.depth) / R];
@@ -72,7 +72,7 @@ function build(it) {
     for (let a = 0; a <= g.segX; a++) { const p = point(a, b); row.push(fieldAt(p[0], p[1])); }
     heights.push(row);
   }
-  const plan = EC.linesForTile(it, drawn, GEO);
+  const plan = EC.linesForTile(it, items || drawn, GEO);
   const constrained = plan.lines.length
     ? EC.constrainGrid({ segX: g.segX, segY: g.segY, heights: heights, pointAt: point, fieldAt: fieldAt, lines: plan.lines })
     : EC.constrainGrid({ segX: g.segX, segY: g.segY, heights: heights, pointAt: point, fieldAt: fieldAt, lines: [] });
@@ -96,8 +96,18 @@ const built = new Map();
 for (const it of drawn) built.set(it.key, build(it));
 const T = key => built.get(key);
 
-/* Boundary polyline of a built tile as emitted: the vertices actually present on one side, ordered along it. A hole edge
- * is not a boundary, so it is reconstructed from the tile's own grid rows instead — still from emitted heights. */
+/* --- ONE coordinate system for both polylines ---------------------------------------------------------------
+ * Boundaries live in absolute cell coordinates: v for a west or east side, u for north or south, which is exactly the
+ * coordinate the interval enumeration uses for from/to. Emitted vertices are tile-local, so each is converted once here.
+ * Revision 3 compared normalised local p (0..1) against absolute cell bounds, which silently matched almost nothing and
+ * reported a zero residual. */
+function absAlong(t, side, p) {
+  const b = t.bounds;
+  const vertical = side === 'west' || side === 'east';
+  return vertical ? b.v0 + p * (b.v1 - b.v0) : b.u0 + p * (b.u1 - b.u0);
+}
+/* Boundary polyline of a built tile as emitted: the vertices actually present on one side, in absolute cell coordinates.
+ * A hole edge is not a boundary, so it is reconstructed from the tile's own grid row instead — still emitted heights. */
 function emittedEdge(t, side) {
   const vertical = side === 'west' || side === 'east';
   const seg = vertical ? t.segY : t.segX;
@@ -107,40 +117,64 @@ function emittedEdge(t, side) {
     const b = vertical ? m : (side === 'north' ? 0 : t.segY);
     const x = t.positions[(b * (t.segX + 1) + a) * 3], y = t.positions[(b * (t.segX + 1) + a) * 3 + 1], z = t.positions[(b * (t.segX + 1) + a) * 3 + 2];
     const p = vertical ? 0.5 + z / t.extent.depth : 0.5 + x / t.extent.width;
-    out.push({ p: p, h: y, x: x, z: z });
+    out.push({ p: absAlong(t, side, p), h: y, x: x, z: z });
   }
   out.sort((u, v) => u.p - v.p);
   return out;
 }
-/* Polyline through an interior grid line of a tile (used for hole boundaries), from emitted heights. */
-function emittedLine(t, vertical, fixed) {
+/* Polyline through a tile's own grid line, in absolute cell coordinates. `fixedNorm` is the normalised position of the
+ * line across the tile: iv.holeLine is that coordinate (not a 0/1 side flag), and `side` fixes which axis it runs on. */
+function emittedLine(t, side, fixedNorm) {
+  const vertical = side === 'west' || side === 'east';
   const out = [];
   if (vertical) {
-    const a = Math.round(fixed * t.segX);
+    const a = Math.round(fixedNorm * t.segX);
     for (let b = 0; b <= t.segY; b++) {
       const k = (b * (t.segX + 1) + a) * 3;
-      out.push({ p: 0.5 + t.positions[k + 2] / t.extent.depth, h: t.positions[k + 1] });
+      out.push({ p: absAlong(t, side, 0.5 + t.positions[k + 2] / t.extent.depth), h: t.positions[k + 1] });
     }
   } else {
-    const b = Math.round(fixed * t.segY);
+    const b = Math.round(fixedNorm * t.segY);
     for (let a = 0; a <= t.segX; a++) {
       const k = (b * (t.segX + 1) + a) * 3;
-      out.push({ p: 0.5 + t.positions[k] / t.extent.width, h: t.positions[k + 1] });
+      out.push({ p: absAlong(t, side, 0.5 + t.positions[k] / t.extent.width), h: t.positions[k + 1] });
     }
   }
   out.sort((u, v) => u.p - v.p);
   return out;
 }
-/* Worst vertical distance between a tile's own boundary vertices and a reference polyline, over the shared span. */
+/* A wrapped interval's reference lives one world width away; shift it into our coordinate. */
+function wrapOffset(from, to, refPoly) {
+  if (!refPoly.length) return 0;
+  const own = (from + to) / 2, ref = (refPoly[0].p + refPoly[refPoly.length - 1].p) / 2;
+  const d = ref - own;
+  if (d > W / 2) return -W;
+  if (d < -W / 2) return W;
+  return 0;
+}
+/* Union of both polylines' breakpoints inside the interval, so no bend of either line is skipped. */
+function unionBreakpoints(own, ref, from, to, off) {
+  const set = new Set([from, to]);
+  for (const q of own) if (q.p >= from - 1e-9 && q.p <= to + 1e-9) set.add(+q.p.toFixed(9));
+  for (const q of ref) { const p = q.p + off; if (p >= from - 1e-9 && p <= to + 1e-9) set.add(+p.toFixed(9)); }
+  return [...set].sort((a, b) => a - b);
+}
+/* Worst vertical distance between a tile's own boundary and a reference polyline over the shared interval, sampled at the
+ * union of both breakpoints. Empty, uncovered or non-finite results are reported, never treated as agreement. */
 function residual(t, side, refPoly, from, to) {
-  let worst = 0, n = 0, bad = 0;
-  for (const v of emittedEdge(t, side)) {
-    if (v.p < from - 1e-9 || v.p > to + 1e-9) continue;
-    const want = EC.interpAt(refPoly, v.p);
-    if (!isFinite(want) || !isFinite(v.h)) { bad++; continue; }
-    worst = Math.max(worst, Math.abs(v.h - want)); n++;
+  const own = emittedEdge(t, side);
+  const off = wrapOffset(from, to, refPoly);
+  const ref = refPoly.map(q => ({ p: q.p + off, h: q.h }));
+  const ps = unionBreakpoints(own, ref, from, to, 0);
+  let worst = 0, n = 0, bad = 0, at = NaN, va = NaN, vb = NaN;
+  for (const p of ps) {
+    const a = EC.interpAt(own, p), b = EC.interpAt(ref, p);
+    if (!isFinite(a) || !isFinite(b)) { bad++; continue; }
+    const d = Math.abs(a - b); if (d > worst) { worst = d; at = p; va = a; vb = b; } n++;
   }
-  return { max: worst, samples: n, nonFinite: bad };
+  return { max: worst, at: at, own: va, ref: vb, samples: n, nonFinite: bad,
+    covered: ps.length >= 2 && ps[0] <= from + 1e-9 && ps[ps.length - 1] >= to - 1e-9,
+    empty: ps.length < 2 };
 }
 
 console.log('\nN. Every shared interval, not one midpoint per side');
@@ -164,6 +198,7 @@ check('every tile with a side also has a boundary contract', perTile.every(t => 
 
 console.log('\nO. Every constrained interval compared against the neighbour\'s emitted geometry');
 let compared = 0, worstAll = 0, nonFiniteTotal = 0, failing = [], unsupportedChains = 0, chainChecks = 0;
+let samplesTotal = 0, uncovered = 0, emptyIntervals = 0, perSide = {};
 for (const it of drawn) {
   const t = T(it.key);
   for (const iv of t.plan.intervals) {
@@ -177,18 +212,33 @@ for (const it of drawn) {
     const neighbourConstrained = nt.plan.intervals.some(x => x.constrain && (x.side === cousin || x.side === iv.side));
     if (neighbourConstrained) { unsupportedChains++; continue; }
     chainChecks++;
-    const refPoly = iv.kind === 'hole' ? emittedLine(nt, vertical, vertical ? iv.hole.x0 : iv.hole.y0) : emittedEdge(nt, cousin);
+    const refPoly = iv.kind === 'hole'
+      ? emittedLine(nt, iv.side, iv.holeLine !== undefined ? iv.holeLine : (vertical ? iv.hole.x0 : iv.hole.y0))
+      : emittedEdge(nt, cousin);
     const r = residual(t, iv.side, refPoly, iv.from, iv.to);
-    compared++; nonFiniteTotal += r.nonFinite;
+    if (r.empty) { emptyIntervals++; failing.push({ tile: it.key, side: iv.side, kind: iv.kind, why: 'empty' }); continue; }
+    if (!r.covered) { uncovered++; failing.push({ tile: it.key, side: iv.side, kind: iv.kind, why: 'uncovered' }); continue; }
+    if (r.nonFinite) { nonFiniteTotal += r.nonFinite; failing.push({ tile: it.key, side: iv.side, kind: iv.kind, why: 'non-finite' }); continue; }
+    if (r.samples < 2) { failing.push({ tile: it.key, side: iv.side, kind: iv.kind, why: 'too few samples', n: r.samples }); continue; }
+    compared++; samplesTotal += r.samples;
+    const ps = perSide[iv.side] || (perSide[iv.side] = { n: 0, worst: 0 });
+    ps.n++; if (r.max > ps.worst) ps.worst = r.max;
     if (r.max > worstAll) worstAll = r.max;
-    if (!(r.max <= 1e-3)) failing.push({ tile: it.key, side: iv.side, kind: iv.kind, neighbour: iv.key, max: r.max });
+    if (!(r.max <= 1e-3)) failing.push({ tile: it.key, side: iv.side, kind: iv.kind, neighbour: iv.key, max: r.max, at: r.at, own: r.own, ref: r.ref, from: iv.from, to: iv.to });
   }
 }
 check('every constrained interval was compared (no per-tile break)', chainChecks > 0 && compared >= constrainable - unsupportedChains,
   compared + ' intervals compared of ' + constrainable + ' constrainable; ' + unsupportedChains + ' chains left unsupported');
-check('every compared interval agrees with the emitted neighbour within Float32 tolerance', failing.length === 0,
-  'worst ' + worstAll.toExponential(2) + ' m' + (failing.length ? ', first ' + JSON.stringify(failing[0]) : ''));
+check('every comparison covered its whole shared interval', uncovered === 0 && emptyIntervals === 0,
+  uncovered + ' uncovered, ' + emptyIntervals + ' empty');
+check('every comparison used at least two breakpoints', compared > 0 && samplesTotal >= compared * 2,
+  samplesTotal + ' samples over ' + compared + ' intervals (mean ' + (samplesTotal / Math.max(1, compared)).toFixed(1) + ')');
 check('no measurement was non-finite', nonFiniteTotal === 0, nonFiniteTotal + ' non-finite samples');
+check('every compared interval agrees with the emitted neighbour within Float32 tolerance', failing.length === 0,
+  'worst ' + worstAll.toExponential(2) + ' m; per side ' + JSON.stringify(Object.fromEntries(Object.entries(perSide).map(([k, v]) => [k, v.n + '/' + v.worst.toExponential(1)]))) + (failing.length ? ', first ' + JSON.stringify(failing[0]) : ''));
+const realCorners = [...built.values()].reduce((n, t) => n + t.result.unsupportedCorners.length, 0);
+check('no unsupported corner configuration arises in the resident plan (reported if it does)', realCorners === 0,
+  realCorners + ' corner conflicts, max spread ' + Math.max(0, ...[...built.values()].map(t => t.result.maxCornerConflict)).toExponential(1) + ' m');
 check('chain configurations are reported, not silently passed', unsupportedChains >= 0, unsupportedChains + ' chains');
 
 console.log('\nP. Negative controls');
@@ -205,8 +255,8 @@ if (victim) {
   const nt = T(iv.key);
   const vertical = iv.side === 'west' || iv.side === 'east';
   const cousin = vertical ? (iv.side === 'west' ? 'east' : 'west') : (iv.side === 'north' ? 'south' : 'north');
-  const refPoly = iv.kind === 'hole' ? emittedLine(nt, vertical, vertical ? iv.hole.x0 : iv.hole.y0) : emittedEdge(nt, cousin);
-  const before = residual(victim.t, iv.side, refPoly, 0, 1).max;
+  const refPoly = iv.kind === 'hole' ? emittedLine(nt, iv.side, iv.holeLine !== undefined ? iv.holeLine : (vertical ? iv.hole.x0 : iv.hole.y0)) : emittedEdge(nt, cousin);
+  const before = residual(victim.t, iv.side, refPoly, iv.from, iv.to).max;
   const copy = victim.t.positions.slice();
   /* Move the middle boundary vertex by 1 m. The whole side is measured, so a narrow shared span cannot hide the change. */
   const seg = vertical ? victim.t.segY : victim.t.segX;
@@ -216,7 +266,7 @@ if (victim) {
   const k = (b * (victim.t.segX + 1) + a) * 3;
   copy[k + 1] = copy[k + 1] + 1;
   const t2 = Object.assign({}, victim.t, { positions: copy });
-  const after = residual(t2, iv.side, refPoly, 0, 1).max;
+  const after = residual(t2, iv.side, refPoly, iv.from, iv.to).max;
   /* The whole side includes stretches that are not shared, so `before` is not required to be zero; the test requires the
    * 1 m perturbation to show up as an increase of at least that much. */
   check('perturbing a second, previously untested boundary is detected', after - before >= 0.99 && after >= 0.99,
@@ -319,6 +369,56 @@ for (const it of drawn) {
 }
 check('a constrained boundary vertex is emitted where the plan put it, not on the field',
   edgeSample && isFinite(edgeSample.emitted), edgeSample ? edgeSample.side + ': emitted ' + edgeSample.emitted.toFixed(3) + ' m, field ' + edgeSample.field.toFixed(3) + ' m' : 'none');
+
+console.log('\nT. Periodic longitude detail and the antimeridian');
+const DL = (a, b) => EC.generatedDetail(a, b, W), OLD = (a, b) => EC.legacyDetail(a, b);
+let wrapEq = 0, contDiff = 0;
+for (let b = 0; b <= H; b += 0.5) {
+  wrapEq = Math.max(wrapEq, Math.abs(DL(0, b) - DL(W, b)));
+  contDiff = Math.max(contDiff, Math.abs(DL(W - 1e-9, b) - DL(W + 1e-9, b)));
+}
+check('the declared detail is exactly periodic in longitude', wrapEq < 1e-9, 'max |d(0) - d(W)| = ' + wrapEq.toExponential(2) + ' m');
+check('the declared detail is continuous across the antimeridian', contDiff < 1e-6, 'max step over 2e-9 cells = ' + contDiff.toExponential(2) + ' m');
+/* Away-from-wrap scope: how much presentation detail changed where nothing needed to change. */
+let awayMax = 0, awaySum = 0, awayN = 0;
+for (let a = 0; a < W; a++) for (let b = 0; b < H; b++) {
+  const d = Math.abs(DL(a + 0.5, b + 0.5) - OLD(a + 0.5, b + 0.5));
+  awayMax = Math.max(awayMax, d); awaySum += d; awayN++;
+}
+check('detail away from the wrap changed within the declared amplitude', awayMax <= 14,
+  'mean ' + (awaySum / awayN).toFixed(3) + ' m, max ' + awayMax.toFixed(3) + ' m over ' + awayN + ' cells');
+/* The field as the page builds it, weighted by the same shore fade, across the seam. */
+function wrapJump(detail) {
+  let worst = 0, at = 0;
+  for (let b = 0; b < H; b++) {
+    const rec0 = S.heightAtCell(P, W - 0.5, b + 0.5), recW = S.heightAtCell(P, -0.5, b + 0.5);
+    if (!(rec0 > 20) || !(recW > 20)) continue;
+    const f0 = Math.min(1, (rec0 - 20) / 60), fW = Math.min(1, (recW - 20) / 60);
+    const j = Math.abs((rec0 + detail(W, b + 0.5) * f0) - (recW + detail(0, b + 0.5) * fW));
+    if (j > worst) { worst = j; at = b; }
+  }
+  return { max: worst, at: at };
+}
+const before = wrapJump(OLD), after = wrapJump(DL);
+check('the published 7.3828125 m antimeridian reproducer is measured on the legacy detail', before.max > 1,
+  'legacy jump ' + before.max.toFixed(6) + ' m at row ' + before.at + ' (published value 7.3828125; ' +
+  (Math.abs(before.max - 7.3828125) < 1e-6 ? 'matched exactly' : 'difference ' + (before.max - 7.3828125).toFixed(6) + ' m') + ')');
+check('the antimeridian jump is removed by the periodic detail', after.max < 1e-6, 'worst remaining jump ' + after.max.toExponential(2) + ' m');
+/* Equal-resolution wrap boundary: two tiles on opposite sides of the seam, built from their own geometry. */
+const eqA = { key: 'wrap:eqA', i: 143, j: 36, si: 0, sj: 0, nw: 1, nh: 1, band: 'mid', holes: [] };
+const eqB = { key: 'wrap:eqB', i: 0, j: 36, si: 0, sj: 0, nw: 1, nh: 1, band: 'mid', holes: [] };
+const eqPlan = [eqA, eqB];
+const eqTa = build(eqA, eqPlan), eqTb = build(eqB, eqPlan);
+const eqIv = EC.intervalsFor(eqB, eqPlan, GEO).find(x => x.wrap && x.side === 'west');
+const eqRes = eqIv ? residual(eqTb, 'west', emittedEdge(eqTa, 'east'), eqIv.from, eqIv.to) : null;
+check('an equal-resolution wrap boundary agrees', !!eqRes && eqRes.samples >= 2 && eqRes.max <= 1e-3,
+  eqRes ? 'max ' + eqRes.max.toExponential(2) + ' m over ' + eqRes.samples + ' samples' : 'no wrap interval');
+/* Mixed-resolution wrap boundary: the fine tile must land on the coarse edge across the seam. */
+const cw = build(coarseWrap, synthPlan), fw = build(fineWrap, synthPlan);
+const mIv = EC.intervalsFor(fineWrap, synthPlan, GEO).find(x => x.wrap && x.constrain);
+const mRes = mIv ? residual(fw, mIv.side, emittedEdge(cw, 'east'), mIv.from, mIv.to) : null;
+check('a mixed-resolution wrap boundary is constrained to the coarse edge', !!mRes && mRes.samples >= 2 && mRes.max <= 1e-3,
+  mRes ? 'max ' + mRes.max.toExponential(2) + ' m over ' + mRes.samples + ' samples' : 'no constraining wrap interval');
 
 console.log('\nFive stationary fixtures: not executed in Node — the page builds their ecology.');
 console.log('Browser residency, rebases, mask changes and native performance: not executed.');

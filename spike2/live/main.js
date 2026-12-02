@@ -51,11 +51,11 @@ function valueNoise(x, z, scale, seed) {
   const c = h2(x0, z0 + 1, seed), d = h2(x0 + 1, z0 + 1, seed);
   return (a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz;
 }
-/* Generated presentation detail in metres. Continuous in cell coordinates, so adjacent tiles agree at their shared edge. */
+/* Generated presentation detail in metres. ONE implementation, in spike2/edge-continuity.js, so the page and the tests
+ * cannot drift apart; it is periodic in longitude, so the seam at +-180 degrees is continuous instead of a jump. */
 function generatedDetail(fi, fj) {
-  const x = fi * 109000, z = fj * 109000;      // approximate metre coordinates inside the grid
-  return (valueNoise(x, z, 34, 11) - 0.5) * 9 + (valueNoise(x, z, 9, 23) - 0.5) * 2.4
-    + (valueNoise(x, z, 3.1, 37) - 0.5) * 0.7;
+  if (!window.SpikeEdge) throw new Error('edge-continuity.js must load before main.js');
+  return window.SpikeEdge.generatedDetail(fi, fj, W);
 }
 
 /* ------------------------------------------------------------------------------------------------ the recorded planet */

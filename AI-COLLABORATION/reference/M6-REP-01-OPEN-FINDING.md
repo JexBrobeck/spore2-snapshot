@@ -10,7 +10,7 @@ Presentation representatives are chosen per resident tile and carry ids of the f
 
 - **Anchor identity in the model, not the mesh.** A representative's key is `(lineageId, canonicalCellAnchor, ordinalWithinCell)`, where `canonicalCellAnchor` is a quantised position in model-cell units — never tile-local coordinates, tile index or build order.
 - **Derive the LOD population from the anchor.** Each band selects representatives by a stable ordering of anchors (hash of lineage and anchor, not array position), so a coarser band is a subset of the finer one rather than an independent draw.
-- **Keep the two-band lattice explicit.** With near 40 m and mid 300 m bands, an anchor sits on the finest lattice that both bands can address; a coarser band rounds the anchor inward to its own lattice and records the rounding.
+- **Keep the two-band lattice explicit.** With near 40 m and mid 300 m bands, an anchor sits on the canonical geographic lattice of the model cell, defined by the cell's own geographic extent and never by the streaming subdivision or the latitude-selected coarse tile. A coarser band keeps an anchor exactly where it is or omits it; it never rounds an anchor inward. Rounding is therefore a description of an earlier draft, not a permitted behaviour.
 - **Separate presentation from ownership.** A representative remains a presentation sample unless LIFE-001 authority allocates a model individual. Stable keys must not be read as population, consumption or identity of a living organism.
 - **Test the contract before building it.** Requirement: the same anchor keeps its key across a band change, a rebuild, a walk-back and a save/resume; a coarser band's key set is a subset of the finer band's; and a boundary constraint may move a representative's rendered position while leaving its key unchanged.
 
@@ -24,3 +24,7 @@ Presentation representatives are chosen per resident tile and carry ids of the f
 ## Not claimed
 
 No implementation, no measurement, no acceptance. VISUAL-005 and M6 are unaffected.
+
+## Reconciliation (R3.1 review)
+
+The earlier "round inward to its own lattice" sentence is withdrawn. It conflicted with the no-horizontal-drift contract: rounding would move a retained representative sideways for a presentation reason, and because the coarse tile a view happens to select depends on latitude and residency, the rounded position would also depend on streaming rather than geography. Anchor buckets are canonical geographic buckets — fixed by model cell extent — so the same anchor exists before and after any residency change. A band that cannot address an anchor reports it as unrepresentable; it does not relocate it. Still unimplemented.

@@ -137,11 +137,19 @@ for (const k of ['west', 'east', 'north', 'south']) {
 }
 
 console.log('\nB. The defect exists before the correction');
-let before = { max: 0 };
-if (sharedSide) {
-  before = { max: againstHole(B, worstSide), t: 0 };
-  check('unconstrained edges disagree by more than 1 m', before.max > 1, before.max.toFixed(4) + ' m at t=' + before.t.toFixed(3));
-} else check('unconstrained edges disagree by more than 1 m', false, 'no shared side');
+/* Revision 3.1: the generated detail field changed, and on this one fixture the old pair no longer bent between the coarse
+ * samples, so the fixture-local reproducer stopped reproducing. The defect is therefore measured where it is defined: the
+ * largest adjustment any constrained vertex would need, over every constrained interval of the plan. */
+let before = { max: 0, tile: null };
+for (const it of drawn) {
+  const t = tile(it);
+  const plan = EC.linesForTile(it, drawn, GEO);
+  if (!plan.lines.length) continue;
+  const res = EC.constrainGrid({ segX: t.segX, segY: t.segY, heights: t.heights, pointAt: t.pointAt, fieldAt: fieldAt, lines: plan.lines });
+  if (res.proposedMax > before.max) before = { max: res.proposedMax, tile: it.key };
+}
+check('unconstrained edges disagree by more than 1 m somewhere in the plan', before.max > 1,
+  before.max.toFixed(4) + ' m proposed at ' + before.tile + ' (fixture-local reproducer: ' + (sharedSide ? againstHole(B, worstSide).toFixed(4) + ' m' : 'none') + ')');
 
 console.log('\nC. After the correction the shared edge agrees');
 let fixed = null, adj = null;

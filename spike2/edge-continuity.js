@@ -199,6 +199,9 @@
             out.push({ side: side, axis: vertical ? 'v' : 'u', from: a, to: z, item: o, key: o.key,
               kind: 'hole', seg: oSeg, spacing: oSpacing, ownSeg: ownSeg, ownSpacing: ownSpacing,
               constrain: ownSpacing < oSpacing - 1e-9, wrap: wrap, hole: { x0: h.x0, x1: h.x1, y0: h.y0, y1: h.y1 },
+              /* Which side of the hole rectangle lies on our line (0 = low edge, 1 = high edge). A test must not assume
+               * the low side: the neighbour's grid line through the high edge is a different line. */
+              holeLine: hf,
               outerFrom: sp[0], outerTo: sp[1],
               /* The neighbour's grid step is uniform across its whole side; a hole edge is only part of it. */
               refFrom: vertical ? ob.v0 : ob.u0, refTo: vertical ? ob.v1 : ob.u1, refSeg: oSeg });
@@ -215,7 +218,7 @@
     }
     /* Stable order: by side, then span, then neighbour, so nothing downstream depends on plan order. */
     uniq.sort((p, q) => (p.side < q.side ? -1 : p.side > q.side ? 1 : p.from - q.from || p.to - q.to || (p.key < q.key ? -1 : p.key > q.key ? 1 : 0)));
-    return out;
+    return uniq;
   }
 
   /** Compatibility view of the enumeration: the coarsest interval on each side, if any. */
@@ -228,19 +231,23 @@
     return out;
   }
 
-  /** Every reference polyline a tile must follow, one per constrained interval. */
+  /**
+   * Reference breakpoints for one constrained interval: the coarser tile's grid positions, including the points that
+   * BRACKET the interval. Revision 3 clipped to the interval and then padded its ends with fresh field samples, which
+   * silently re-introduced the fine tile's own curvature at the ends (a measured 0.104 m mismatch against the neighbour's
+   * straight edge on a 1/1024-cell tile). Bracketing samples make the interpolation between them the coarse straight
+   * edge everywhere on the interval, which is the quantity the finer tile must copy.
+   */
   function refPointsFor(iv, geo) {
-    const pts = [];
     const n = Math.max(1, iv.refSeg || iv.seg);
     const rf = (iv.refFrom === undefined ? iv.outerFrom : iv.refFrom), rt = (iv.refTo === undefined ? iv.outerTo : iv.refTo);
+    const step = (rt - rf) / n, out = [];
     for (let k = 0; k <= n; k++) {
-      const p = rf + (rt - rf) * (k / n);
-      if (p < iv.from - 1e-9 || p > iv.to + 1e-9) continue;
-      pts.push(p);
+      const p = rf + step * k;
+      if (p >= iv.from - Math.abs(step) - 1e-9 && p <= iv.to + Math.abs(step) + 1e-9) out.push(p);
     }
-    if (!pts.length || pts[0] > iv.from + 1e-9) pts.unshift(iv.from);
-    if (pts[pts.length - 1] < iv.to - 1e-9) pts.push(iv.to);
-    return pts;
+    if (out.length < 2) out.push(iv.from - Math.abs(step), iv.to + Math.abs(step));
+    return out;
   }
 
   /** Linear interpolation of a polyline given as [{p, h}] at cell coordinate p; clamped at both ends. */
@@ -488,8 +495,40 @@
     return { max: worst, t: at };
   }
 
-  /** Declared presentation detail in metres, continuous in cell coordinates so adjacent tiles agree on the field. */
-  function generatedDetail(fi, fj) {
+  /* Smooth value noise in noise-lattice units (period 1 in each argument). */
+  function latticeNoise(x, z, seed) {
+    const h2 = (a, b, c) => { let n = Math.imul(a | 0, 0x27d4eb2f) ^ Math.imul(b | 0, 0x165667b1) ^ Math.imul(c | 0, 0x9e3779b1); n = Math.imul(n ^ (n >>> 15), 0x2545f491); n ^= n >>> 13; return (n >>> 0) / 4294967296; };
+    const sm = t => t * t * (3 - 2 * t);
+    const gx = x, gz = z, x0 = Math.floor(gx), z0 = Math.floor(gz);
+    const fx = sm(gx - x0), fz = sm(gz - z0);
+    const a = h2(x0, z0, seed), b = h2(x0 + 1, z0, seed), c = h2(x0, z0 + 1, seed), d = h2(x0 + 1, z0 + 1, seed);
+    return (a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz;
+  }
+  /*
+   * Declared presentation detail in metres — THE single implementation, used by the page and the tests.
+   *
+   * Longitude is genuinely periodic: instead of sampling a flat lattice at `u * circumference` (which jumps when u wraps),
+   * longitude is mapped onto a circle of the same circumference and the noise is sampled at that circle's coordinates,
+   * `cos(2*pi*u)*rho` and `sin(2*pi*u)*rho`. Equivalent longitudes therefore give the same point, the field is continuous
+   * across the antimeridian, and the detail keeps its original character: the same three noise scales (34 m, 9 m, 3.1 m)
+   * and the same amplitudes as the revision-3 field. Latitude stays a straight coordinate (a sphere needs no seam away
+   * from the poles). This is a periodic construction, not a wrapped call to a non-periodic function.
+   */
+  function generatedDetail(fi, fj, W) {
+    const w = W || 144, TAU = Math.PI * 2, METRES_PER_CELL = 109000;
+    const u = fi / w, v = fj / 72;
+    const at = (scale, seed, phase) => {
+      const rho = w * METRES_PER_CELL / (TAU * scale);
+      const z = v * 72 * METRES_PER_CELL / scale + phase;
+      const x = Math.cos(TAU * u) * rho, y = Math.sin(TAU * u) * rho;
+      return 0.5 * (latticeNoise(x, z, seed) + latticeNoise(y, z + 0.37, seed));
+    };
+    return (at(34, 11, 0) - 0.5) * 9 + (at(9, 23, 1.7) - 0.5) * 2.4 + (at(3.1, 37, 3.3) - 0.5) * 0.7;
+  }
+
+  /** The detail the renderer used before revision 3.1 — kept only so the test can measure what changed and reproduce the
+   *  antimeridian defect. Not used by the page. */
+  function legacyDetail(fi, fj) {
     const h2 = (a, b, c) => { let n = Math.imul(a | 0, 0x27d4eb2f) ^ Math.imul(b | 0, 0x165667b1) ^ Math.imul(c | 0, 0x9e3779b1); n = Math.imul(n ^ (n >>> 15), 0x2545f491); n ^= n >>> 13; return (n >>> 0) / 4294967296; };
     const sm = t => t * t * (3 - 2 * t);
     const noise = (x, z, scale, seed) => { const gx = x / scale, gz = z / scale, x0 = Math.floor(gx), z0 = Math.floor(gz), fx = sm(gx - x0), fz = sm(gz - z0); const a = h2(x0, z0, seed), b = h2(x0 + 1, z0, seed), c = h2(x0, z0 + 1, seed), d = h2(x0 + 1, z0 + 1, seed); return (a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz; };
@@ -501,7 +540,7 @@
     sidesFor: sidesFor, constrainGrid: constrainGrid, edgePoints: edgePoints, edgeIndices: edgeIndices,
     lineFor: lineFor, refAlong: refAlong, linesForTile: linesForTile, spacingAlong: spacingAlong, edgeHeight: edgeHeight, disagreement: disagreement,
     boundarySignature: boundarySignature, surfaceAt: surfaceAt, surfaceFromPositions: surfaceFromPositions,
-    gridOf: gridOf, generatedDetail: generatedDetail, intervalsFor: intervalsFor, spacingOf: spacingOf,
+    gridOf: gridOf, generatedDetail: generatedDetail, legacyDetail: legacyDetail, intervalsFor: intervalsFor, spacingOf: spacingOf,
     cellBounds: cellBounds, geoAtCell: geoAtCell, interpAt: interpAt, containsPoint: containsPoint };
   root.SpikeEdge = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
