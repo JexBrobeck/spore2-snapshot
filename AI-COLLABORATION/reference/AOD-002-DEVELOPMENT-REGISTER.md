@@ -314,3 +314,15 @@ inflated it above `allocated`; identities are now per organism and matrices are 
 **Remaining visual issue, recorded not hidden:** the crowns are stylised low-poly volumes and read dark. They fix the
 bare-pole defect and keep a silhouette across LOD, but a leaf-card or billboard canopy would look better at the near
 band.
+
+### WP-02b-fix, second pass (reviewed `1fef95e` / `2e0638e`)
+
+| Correction | State | Evidence |
+|---|---|---|
+| 1. Resident identities must include fungi | **Closed** | 3,234 identities = 1,415 plants + 1,819 fungi, zero duplicate ids; plants still come from the flora records, fungi from the crown path, and `instances` is no longer replaced wholesale. |
+| 2. Canopy matrices uncounted | **Closed** | Parts 2,687 + canopy 1,213 = 3,900 total, reported separately and combined. |
+| 3. Variant choice aggregated across a bucket | **Closed** | Variant now hashed per organism from `lineage@tile:u:v`; bucket membership can change without altering a survivor's shape. |
+| 4. Canopy outside the per-organism triangle budget | **Closed** | Crown triangles 24,260 inside the 399,006 total; `trianglesPerOrganism` 282. |
+| 5. Zero-cover, mixed coverage, cache saturation, traversal, return, independent scene accounting | **Open, untested** | No fixture covers them; they stay open by instruction. |
+
+Crown volume is retained as the distant representation, per the disposition; improving near foliage stays a later task.
