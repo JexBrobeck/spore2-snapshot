@@ -120,3 +120,18 @@ director: priority / feature
 ```
 
 A finding is closed only when the ledger says `Verified` or `Rejected`, or the director records `Deferred` with a reason.
+
+## Onboarding cross-references (added with the 1 December 2026 documentation publication)
+
+The documents above remain the binding sources. For a consolidated restatement of the same rules, plus role handoffs,
+gate records, evidence-deposit conventions and closeout templates, see:
+
+- [`BUILD-PROCESS-001.md`](BUILD-PROCESS-001.md) — proposed collaboration and build handbook. It consolidates existing
+  rules and relayed working practices; where it conflicts with a ratified rule here, this README and the ratified rule
+  govern until the Director records a resolution. Not an implementation authorization.
+- [`../AGENTS.md`](../AGENTS.md) — proposed root collaborator entry point, pointing back to this README, the collaboration
+  protocol, gate policy, playtest charter, ledger and the active assignment.
+- [`reference/DESIGN-BIBLE-INDEX.md`](reference/DESIGN-BIBLE-INDEX.md) — index of the twelve design proposals, with the
+  operational onboarding documents listed separately.
+
+The sections above are unchanged; this pointer adds no new rule and closes no finding.

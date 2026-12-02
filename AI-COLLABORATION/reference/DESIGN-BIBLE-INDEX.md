@@ -1,13 +1,13 @@
-# Design Bible — consolidated index of nine preserved proposals
+# Design Bible — consolidated index of twelve preserved proposals
 
-Nine independent design specifications authored by the independent auditor (COSMOS-002 from a Director-originated
-concept). They are preserved here as documentation only. **Nothing in them is implemented**, no milestone in them is an
+Twelve independent design specifications authored by the independent auditor (COSMOS-002 from a Director-originated
+concept; the Cosmos/MORPH/MASTER batch supplied by the Director). They are preserved here as documentation only. **Nothing in them is implemented**, no milestone in them is an
 implementation authorization, and no simulation, renderer, save or reference-hash behaviour depends on them.
-**MASTER-001** is the proposed integrated design strategy; it coordinates the other eight and **does not supersede any
+**MASTER-001** is the proposed integrated design strategy; it coordinates the other eleven and **does not supersede any
 active technical acceptance gate**.
 
-Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All nine match the
-supplied documents' digests, and the three Cosmos files match the Git blobs already published at `61273da`.
+Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All twelve match the
+supplied documents' digests; the three Cosmos files also match the Git blobs already published at `61273da`.
 
 | # | Document | Path | Bytes | SHA-256 | Git blob | Status |
 |---|---|---|---|---|---|---|
@@ -20,6 +20,9 @@ supplied documents' digests, and the three Cosmos files match the Git blobs alre
 | 7 | COSMOS-002 | `AI-COLLABORATION/reference/COSMOS-002.md` | 21,495 | `ce7c35925ac67c65eb6125aa3692f33af8d9dcad813e5ed930ecfa173ca6da14` | `cfe9c122d8eac3c8666a9d803037a167dbbaf8ab` | Published at `61273da` and independently verified; blob re-checked here. Director-originated concept developed into an architecture proposal by the independent auditor. Documentation only, not implemented. |
 | 8 | MORPH-001 | `AI-COLLABORATION/reference/MORPH-001.md` | 38,369 | `12efdd7fff18d9a65c9261df05f4ecdb5111f87cefee6216da9a6ae90ff8a0fe` | `660224f029fe0f21f0e8d4d1a386f37908acee0b` | **New in this publication**; byte-identical to the supplied file (SHA-256 and blob both match). Design proposal, documentation only, not implemented. |
 | 9 | MASTER-001 | `AI-COLLABORATION/reference/MASTER-001.md` | 34,760 | `4f3d862572e211ce86b6b2fc97050d2bcb51dece6572258e1f1b17c3db184c57` | `26ed4de2fdddc0090ea278c205e3af86a30cdc19` | **New in this publication**; byte-identical to the supplied file (SHA-256 and blob both match). Proposed integrated design strategy; documentation only, not implemented, and does not supersede technical acceptance gates. |
+| 10 | ART-001 | `AI-COLLABORATION/reference/ART-001.md` | 31,464 | `25ce99c8a4f1a4c8fb5b72366f1fd3140ca4a2bc4baccacc8d60970b423bc458` | `ff01a5b18635d86c90f8e3de88d0eb84ea61333d` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Artistic-direction proposal only; no implementation authorized. |
+| 11 | EMERGENCE-001 | `AI-COLLABORATION/reference/EMERGENCE-001.md` | 16,535 | `69d75bed174892b3fab6b3a43e29929b962b32fb472bd303b10eca153aef02ac` | `f8c8a9d96377a0d5d3f8a47292564e90232d5637` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Research/evaluation proposal only; changes no gate or threshold. |
+| 12 | AUDIO-001 | `AI-COLLABORATION/reference/AUDIO-001.md` | 30,417 | `20b57f27f174226eac99f6c1f026773367f010a32ad9ef81ce0aa5509fd0558a` | `1424d6361f20deff24b690bc083cf9de5cdf1e00` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Long-term audio/design proposal only; no audio system, asset or implementation authorized. |
 
 ## Verification notes
 
@@ -33,3 +36,23 @@ supplied documents' digests, and the three Cosmos files match the Git blobs alre
 - The earlier index's "provisional" wording for EMERGENT-COSMOS-001 is obsolete: its repository copy matches the supplied
   digest and blob, so it is recorded here as verified.
 - Only this index and the two new documents were added by this publication. None of the nine specifications was modified.
+
+
+## Operational onboarding documents (not gameplay design specifications)
+
+These are operational handbooks and entry points. They are indexed separately so they are never mistaken for
+authoritative design or implementation authorization.
+
+| Document | Path | Bytes | SHA-256 | Git blob | Status |
+| --- | --- | --- | --- | --- | --- |
+| BUILD-PROCESS-001 | `AI-COLLABORATION/BUILD-PROCESS-001.md` | 27,836 | `ed916671889b484b07ea6c1597f5ac32de970805626ec99bcfa2c80473960a94` | `3edea54e6af775050983a5a42cf811256afbb2b0` | Proposed collaboration and build handbook; byte-identical to the supplied file. Operational guidance for Director ratification, not a design specification and not an implementation authorization. |
+| AGENTS.md | `AGENTS.md` | 2,802 | `681fa9eed15453fd732f7155d8948fa906a685e1f322c7fc2ee90421fc59271d` | `9d041886800709c534c6658714f57f2d11c61dde` | Proposed root collaborator entry point; byte-identical to the supplied file. Points to the existing protocol, gate policy, playtest charter, ledger and assignment sources. Not an implementation authorization. |
+
+## Status of this publication
+
+- ART-001, EMERGENCE-001 and AUDIO-001 were measured after writing: byte counts, SHA-256 and Git blobs all equal the
+  supplied identities. No reformatting or normalisation was applied.
+- BUILD-PROCESS-001 and AGENTS.md were measured the same way and also match all three identities.
+- None of these documents authorises implementation of new gameplay, audio or emergence systems. ART-001, AUDIO-001 and
+  EMERGENCE-001 are design proposals; MASTER-001 remains a proposal and does not supersede any technical acceptance gate.
+- The nine earlier entries above are preserved unchanged, including historical wording about when each was published.
