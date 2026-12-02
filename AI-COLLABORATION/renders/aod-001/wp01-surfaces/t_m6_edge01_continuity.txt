@@ -1,0 +1,31 @@
+
+A. Codex's zero-life pair and its shared seam
+ok   both tiles are in the deterministic plan  [c76:10:L7x9:64:255 / c76:10:L10x11:513:1021]
+ok   the finer tile is constrained against the coarser one  [west against c76:10:L7x9:64:255]
+     coarse 8x8 (727.6 x 213.1 m), fine 8x8 (90.9 x 53.3 m)
+ok   the seam is the coarse tile's hole boundary  [hole index {"a0":1,"a1":2,"b0":2,"b1":4}]
+     west: unconstrained disagreement 0.5407 m
+     east: unconstrained disagreement 0.9320 m
+     north: unconstrained disagreement 2.1571 m
+     south: unconstrained disagreement 1.8757 m
+
+B. The defect exists before the correction
+ok   unconstrained edges disagree by more than 1 m somewhere in the plan  [2.9934 m proposed at c76:10:L10x11:514:1024 (fixture-local reproducer: 2.1571 m)]
+
+C. After the correction the shared edge agrees
+ok   constrained disagreement is zero within 1e-9 m  [2.96e-10 m]
+     per line: {"eastH":{"vertices":9,"proposedMax":0.93199,"appliedMax":0.93199,"meanAbsApplied":0.306943},"northH#2":{"vertices":9,"proposedMax":2.157094,"appliedMax":2.157094,"meanAbsApplied":0.835703},"southH#3":{"vertices":9,"proposedMax":1.875728,"appliedMax":1.875728,"meanAbsApplied":0.932172},"westH#4":{"vertices":9,"proposedMax":0.540718,"appliedMax":0.540718,"meanAbsApplied":0.213236}}
+
+D. Equal-resolution neighbours were already continuous
+ok   equal-resolution neighbours agree exactly  [3.57e-10 m]
+ok   equal-resolution tiles are only constrained where they meet a coarser boundary  [constrained on west,east,north,south (coarse hole edges), shared edge untouched]
+
+E. The construction does not depend on build order
+ok   lines are identical when the plan is enumerated backwards
+ok   constrained heights are identical
+
+F. Departure from the declared field is measured
+ok   adjustment is reported and finite  [max 2.1571 m, 32 boundary vertices]
+     26 of 32 constrained vertices moved from the field value
+
+10 passed, 0 failed

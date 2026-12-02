@@ -1,0 +1,76 @@
+
+A. contract agrees with the simulator
+ok   simulator grid is 144 x 72  [144 x 72]
+ok   contract declares the same grid
+ok   longitude step is 2.5°
+ok   latitude step is 2.5°
+ok   row 0 centre is 88.75° N
+ok   row 71 centre is 88.75° S
+ok   column 0 centre is -178.75°
+ok   simulator computes the same row centres
+ok   contract matches the spike radius  [112.0451 vs 112.0451]
+ok   contract matches the spike cell scale
+ok   contract matches the spike eye height
+ok   contract matches metres per unit
+ok   observer height in metres is 1.6625  [1.6624999999999999 m]
+
+B. spherical geometry is exact
+ok   10,368 cells sum to 4πR²  [157759.472551 vs 157759.472551]
+ok   row 17 area matches a numerical integral  [2379.84547087 vs 2379.84547087]
+ok   72 north-south cells span πR
+ok   row 0 is the polar row, not the equator
+ok   equatorial cell is ~46x the polar cell  [45.83x]
+ok   area ratio matches the sin-difference identity
+ok   cos(lat) shrinks the east-west width toward the pole
+ok   cell at the equator is about 23.9 u²  [23.894 u²]
+ok   polar cell is about 0.52 u²  [0.521 u²]
+
+C. arc and chord are distinct quantities
+ok   chord < arc at 0°
+ok   chord < arc at 45°
+ok   chord < arc at 75°
+ok   chord < arc at 88.75°
+ok   chord approaches arc on this 2.5° grid  [0.999921]
+ok   equatorial cell width is 8.556 m at 1.75 m/u  [8.5556 m]
+
+D. the current presentation is contradictory, and measured
+ok   five findings are reported  [5]
+ok   every finding has a positive finite severity
+ok   planet circumference is about 1.23 km  [1232.0 m]
+ok   recorded relief exceeds the planet circumference  [6.1x]
+ok   recorded relief exceeds one cell by ~876x  [877x]
+ok   the observer occupies about a fifth of a cell  [5.15x]
+ok   the contract states that counts have no metric area
+ok   polar cells are ~46x smaller than equatorial cells  [45.8x]
+
+E. candidates are priced with the same arithmetic
+ok   three candidates
+ok   each candidate has strengths and limitations
+ok   compressed radius equals the spike radius
+ok   expanded radius is the declared 2,500 km
+ok   expanded cell arc is ~109 km  [109.1 km]
+ok   hierarchical has no global radius
+ok   float32 precision degrades with radius
+ok   expanded precision exceeds what a 1.66 m eye needs  [0.125 u]
+ok   hierarchical keeps positions precise  [1.2e-4 u]
+ok   the expanded limitation names camera-relative frames
+ok   each candidate declares its residency model
+
+F. the production window is a presentation, not a cell width
+ok   production declares SIZE = 44
+ok   production declares WINDOW_CELLS = 9
+ok   production's own units per cell equals the spike's  [4.8889 vs 4.8889]
+ok   production labels the window as stylised, not metres
+ok   the contract says a window does not define a cell
+
+G. the contract is a pure description
+ok   contract objects are frozen
+ok   no randomness
+ok   no DOM
+ok   no filesystem or storage
+ok   no evaluation of simulation state
+ok   local frame round-trips metres and units
+ok   local frame cell width is latitude-dependent  [77.1 km at 45°]
+ok   local frame metres per degree latitude is πR/180
+
+done: 60 passed, 0 failed

@@ -1,0 +1,24 @@
+
+A1. habitat equals the recorded cell at cell centres
+ok   cell-centre habitat equals the recorded array  [360 samples, worst 0.0e+0 m]
+
+A2. habitat equals an independent bilinear reference between centres
+ok   habitat matches the independent bilinear reference  [180 samples, worst 9.1e-13 m]
+
+A3. the old sampler disagrees, and the difference is the defect
+ok   the previous call path differs on coastal habitat samples  [48/48 samples differ by > 1 m]
+
+A4. analytic terrain agrees with the contract sampler
+ok   heightAt and habitat are the same field  [54/54]
+
+A5. rendered terrain agrees in classification at cell centres
+ok   rendered mesh classifies cells away from the datum as recorded  [6/6, worst |h| 4393.3 m]
+ok   near-datum mesh classification is measured, not asserted  [5/12 within ±300 m of the datum differ (chord sag)]
+
+A6. habitat placement never accepts a point the corrected field calls water
+ok   every placed habitat point is above the datum on both references  [246/246 points]
+
+A7. water classification by the module agrees with the recorded neighbours
+ok   shore cells read land and sea cells read water  [12/12 fixtures]
+
+done: 8 passed, 0 failed

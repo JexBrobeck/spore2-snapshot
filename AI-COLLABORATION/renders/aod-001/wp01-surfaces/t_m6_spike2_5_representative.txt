@@ -1,0 +1,36 @@
+
+A. determinism and labelling
+ok   same inputs give the same instances
+ok   every instance is labelled presentation
+ok   the plan is labelled presentation
+ok   a different seed changes placement
+
+B. recorded abundance is never exceeded
+ok   representedRecorded never exceeds the recorded count  [12/12]
+ok   the cap bounds materialized geometry  [100/100]
+ok   suppression is reported, not hidden  [300]
+ok   unrepresented recorded individuals are reported  [300]
+
+C. species composition preserved
+ok   all instances have a species
+ok   species counts sum to the materialized instances  [121/121]
+ok   each species share is within one instance of the recorded share
+ok   no species is invented
+
+D. strategies differ and state their targets
+ok   recorded strategy materializes the recorded count  [121]
+ok   canopy strategy has a different target  [121 vs 197866364]
+ok   density strategy has a different target  [121 vs 254297256]
+ok   representative-only instances are declared when the target exceeds the records  [4879 representative-only]
+ok   the strategy is reported
+
+E. duplicate ownership is measured
+ok   duplicateOwnership equals an independent recount  [121 vs 121]
+ok   the value is measured, not a hard-coded zero
+
+F. habitat constraints survive
+ok   a sea cell materializes nothing  [0]
+ok   its count is reported as unrepresented  [50]
+ok   simulation state is unchanged
+
+done: 22 passed, 0 failed

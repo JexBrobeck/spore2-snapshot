@@ -243,12 +243,19 @@ const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powe
 renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
 renderer.setClearColor(0x9fc4e0, 1);
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xa8c6dd, 190, 760);
+const prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+scene.fog = new THREE.Fog(0xa8c6dd, 230, 900);       /* distance haze: the far tile edge fades rather than cutting */
 const camera = new THREE.PerspectiveCamera(72, 1, 0.08, 2200);
-const sun = new THREE.DirectionalLight(0xfff3dd, 2.35);
+const sun = new THREE.DirectionalLight(0xfff3dd, 2.6);
 sun.position.set(-0.45, 0.82, 0.32);
 scene.add(sun);
-scene.add(new THREE.HemisphereLight(0xbcd8f2, 0x4a5240, 1.15));
+/* Lower ambient, stronger key: slopes read as slopes instead of flat colour fields. */
+scene.add(new THREE.HemisphereLight(0xbcd8f2, 0x4a5240, 0.85));
+
+/* Presentation helpers for the surface pass. Deterministic, no RNG stream and no simulation state. */
+function smoothstep(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a || 1))); return t * t * (3 - 2 * t); }
+function lerp3(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+function hash2(x, z) { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n); }
 
 let rebaseDisposals = 0, sharedDisposals = 0, sharedSkips = 0, instancedDisposed = 0, instancedBuilt = 0;
 const disposeEvents = { tileGeometry: 0, tileMaterial: 0, instanced: 0, sharedGeometry: 0, sharedMaterial: 0 };
@@ -289,6 +296,17 @@ const water = new THREE.Mesh(
 water.rotation.x = -Math.PI / 2;
 water.position.y = 0;
 scene.add(water);
+/* Inexpensive surface ripple: a small vertical displacement in the water's own local space, driven by one clock uniform.
+ * Presentation only — it never feeds the simulation and it switches off under prefers-reduced-motion. */
+const waterUniforms = { uT: { value: 0 }, uAmp: { value: prefersReducedMotion ? 0 : 1 } };
+water.material.onBeforeCompile = shader => {
+  shader.uniforms.uT = waterUniforms.uT; shader.uniforms.uAmp = waterUniforms.uAmp;
+  shader.vertexShader = 'uniform float uT;\nuniform float uAmp;\n' + shader.vertexShader.replace('#include <begin_vertex>',
+    `#include <begin_vertex>
+     float wA = sin(transformed.x * 0.075 + uT * 0.9) + sin(transformed.y * 0.105 - uT * 1.25) * 0.7;
+     transformed.z += wA * 0.045 * uAmp;`);
+};
+water.material.needsUpdate = true;
 trackDisposal(water.geometry, 'sharedGeometry');
 trackDisposal(water.material, 'sharedMaterial');
 
@@ -455,6 +473,9 @@ function buildTile(it) {
     return groundMetresAt(fi(lon), fj(lat));
   }
   const isNear = it.band === 'near';
+  /* Recorded ecology of this tile's own cell, read once so the surface palette and the instance planner share it. */
+  const cellK = it.j * W + it.i;
+  const eco = cellEcology(cellK);
   const holes = (it.holes || []).map(h => ({ x0: h.x0, x1: h.x1, y0: h.y0, y1: h.y1 }));
   /* The grid is chosen so every hole edge falls exactly on a grid line: hole rectangles are powers of two in tile-local
    * units, so a grid of 1/step lines cannot be "mostly inside". A quad is then either wholly owned by the finer tile and
@@ -511,9 +532,25 @@ function buildTile(it) {
       const dyz = gAt(x, z + e) - gAt(x, z - e);
       const n = new THREE.Vector3(-dyx, 2 * e, -dyz).normalize();
       norms.push(n.x, n.y, n.z);
-      const wet = y < 0.4;
+      /* Surface palette, built once per vertex at tile-build time: slope exposes rock, recorded cover greens the
+       * ground, altitude above the snow line whitens it, and the band just above the waterline reads as wet sediment.
+       * The detail term is deterministic hash noise, so it never touches a random stream or the simulation. */
+      const slope = Math.max(0, 1 - n.y);
+      const h = hash2(x * 0.37, z * 0.37);
+      const cover = Math.min(1, eco.total);
+      const woodyShare = eco.total > 0 ? eco.woody / eco.total : 0;
+      const fungalShare = eco.total > 0 ? eco.fungal / eco.total : 0;
       const shade = Math.min(1, Math.max(0, (y - 2) / 240));
-      cols.push(wet ? 0.42 : 0.30 + shade * 0.14, wet ? 0.36 : 0.40 + shade * 0.16, wet ? 0.24 : 0.22 + shade * 0.05);
+      const dry = [0.47 + shade * 0.07, 0.42 + shade * 0.09, 0.29 + shade * 0.05];
+      const living = [0.23 + shade * 0.06, 0.36 + shade * 0.12 + woodyShare * 0.05, 0.17 + fungalShare * 0.05];
+      let col = lerp3(dry, living, Math.min(1, cover * 1.6));
+      col = lerp3(col, [0.40, 0.35, 0.26], (1 - smoothstep(0.4, 4.0, y)) * 0.85);          /* wet sediment at the shore */
+      const rockAmt = smoothstep(0.16, 0.52, slope) * (0.82 + 0.18 * h);
+      col = lerp3(col, [0.40 + 0.09 * h, 0.385 + 0.08 * h, 0.35 + 0.06 * h], rockAmt);      /* exposed stone on slopes */
+      const snowAmt = smoothstep(3400, 5200, y) * (1 - smoothstep(0.55, 0.78, slope));
+      col = lerp3(col, [0.90, 0.93, 0.96], snowAmt);                                        /* snow and ice on high ground */
+      const d = 0.93 + 0.07 * h;
+      cols.push(col[0] * d, col[1] * d, col[2] * d);
     }
   }
   const stride = segX + 1;
@@ -543,8 +580,6 @@ function buildTile(it) {
    * by recorded cover share, so a cell dominated by conifers renders conifers and a grassy cell renders low vegetation.
    * A recorded cover of zero yields no instances at all. */
   const area = Math.max(1, width * depth);
-  const cellK = it.j * W + it.i;
-  const eco = cellEcology(cellK);
   const weights = eco.list.map(o => o.cover);        // raw recorded covers; normalised inside the planner
   const lineage = eco.list.map(o => o.e.sp.id);          // species record identity, kept apart from the render category
   const modelIdx = eco.list.map(o => o.e.kind);
@@ -829,6 +864,7 @@ function frame() {
    * camera reads it. The old order left one frame of camera in the previous frame. */
   updateResidency(false);
   step(dt);
+  waterUniforms.uT.value = (waterUniforms.uT.value + dt) % 3600;
   renderer.render(scene, camera);
   if (frames % 12 === 0) hud();
   if (BENCH) benchTick(dt);
@@ -882,6 +918,9 @@ document.getElementById('loading').style.display = 'none';
 frame();
 window.__live = { P: P, S: S, stream: stream, tiles: tiles,
   ground: () => groundAtLocal(0, 0),
+  /* Presentation-only surface state, for evidence: no simulation value is read or written here. */
+  surface: () => ({ palette: 'slope+cover+altitude', snowLine: [3400, 5200], shoreBand: 4.0,
+    rippleAmplitude: waterUniforms.uAmp.value, reducedMotion: prefersReducedMotion, fog: [230, 900], sun: 2.6, ambient: 0.85 }),
   /* Test hook: advance along the view direction and refresh residency. Used to exercise rebasing without waiting for a
    * throttled browser to walk 150 m. */
   advance: (m) => { if (disposed) return { disposed: true }; pos.x += Math.sin(yaw) * m; pos.z += Math.cos(yaw) * m; updateResidency(true); hud(); return { pos: pos, rebases: rebases }; },

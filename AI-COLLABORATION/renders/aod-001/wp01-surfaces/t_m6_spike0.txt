@@ -1,0 +1,44 @@
+ok   our cell point is the globe's cell point for all 10,368 cells  [worst 0.00e+0 at ]
+ok   geo -> cell returns every sampled cell  [got 0, want 0]
+ok   the globe's own picker returns that cell  [got 7237, want 7237]
+ok   the antimeridian is one seam, not a wall  [143 / 0]
+ok   latitude clamps at the pole  [got 71, want 71]
+ok   heights match across a chunk edge  [max 0]
+ok   normals match across a chunk edge  [max 0.00e+0]
+ok   texture coordinates match across a chunk edge  [max 0]
+ok   the seam vertex is heightAtCell at that cell boundary  [got -1.499828577, want -1.499828579 ±0.000001]
+ok   the antimeridian seam is continuous too  [max 0]
+ok   an LOD step is measured, not assumed away
+ok   the coarse chunk carries a skirt  [45 verts]
+ok   the skirt drops below the edge it hangs from
+ok   every cell has exactly one owning chunk  [got 10368, want 10368]
+ok   no chunk is handed more cells than it contains  [got 0, want 0]
+ok   the chunk containing the anchor owns the feature
+ok   the neighbouring chunk does not
+ok   a feature keeps one local spot wherever it is asked for  [got {"x":0.891,"z":0.113,"yaw":3.914424446372882}, want {"x":0.891,"z":0.113,"yaw":3.914424446372882}]
+ok   a change 40 cells away does not invalidate this chunk  [got np6tpj.3h, want np6tpj.3h]
+ok   a change inside the chunk does invalidate it  [np6tpj.3h -> z4t4vn.3h]
+ok   and restoring the cell restores the revision  [got np6tpj.3h, want np6tpj.3h]
+ok   the ring wants (2r+1)^2 chunks  [got 25, want 25]
+ok   the first tick builds the whole ring  [got 25, want 25]
+ok   and nothing is resident beyond the ring  [got 25, want 25]
+ok   the nearest chunk is built first  [got true, want true]
+ok   the far ring is a coarser level of detail
+ok   crossing one chunk admits exactly the new column  [got 5, want 5]
+ok   the rest of the rebuild work is LOD re-banding, not new ground  [got 6, want 6]
+ok   the resident count is the ring, not the path  [got 25, want 25]
+ok   a focus on the antimeridian holds chunks on both sides  [0,1,2,46,47]
+ok   the resident count never exceeds the cap  [9 of cap 9]
+ok   a new incarnation bumps the epoch  [got 1, want 1]
+ok   and empties the residency  [got 0, want 0]
+ok   a build belonging to the previous incarnation is refused  [got 0, want 0]
+ok   and that refusal is counted  [got 1, want 1]
+ok   two chunks share one resource
+ok   and it is referenced twice  [got 2, want 2]
+ok   evicting one chunk leaves the resource alive  [got referenced, want referenced]
+ok   nothing has been disposed yet  [got 0, want 0]
+ok   with no references it can be disposed  [got disposed, want disposed]
+ok   exactly once  [got terrain.png, want terrain.png]
+ok   and the pool knows it is gone  [got false, want false]
+
+done: 42 passed, 0 failed
