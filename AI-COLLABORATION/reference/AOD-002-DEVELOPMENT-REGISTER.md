@@ -391,3 +391,60 @@ than double-counted, and no tile exceeded its cap in any configuration.
 `AOD-002-AUDIT-02`), so ferns and grass remain unbounded by their caller. Regional budgets, cache saturation, cross-tile
 phenotype continuity (M6-REP-01 dependent), zero-cover and mixed-coverage fixtures, traversal, return and independently
 enumerated scene accounting all stay open. WP-03b (fungal integration) has not started.
+
+### WP-03b — fungal bodies in the live path, behind `?fungi=1`
+
+Fungal organisms can now be drawn from `spike2/procedural/fungi.js` instead of the shared R3 crown silhouette. The flag
+is opt-in and reversible: with `?fungi=1` absent, the module is never imported, the crown loop is untouched, and the
+default path is byte-for-byte the same code as before.
+
+What the path does per organism: builds a descriptor with `fromRecord` (so every trait reports `record`, `derived` or
+`record+derived`), reads the site's recorded habitat (`g.moisture`, `g.light`, slope), asks the module for the body at the
+tile's LOD, uploads it once per `kind|lod` into an owned cache, and asks `ground()` for the footing before placing it.
+Bodies are never emitted past the module's own `budgetFor` allowance, and the tile has its own organism and triangle
+ceilings (`?fungiOrgs`, `?fungiTris`).
+
+Measured in the live renderer, `site=fungus`, 56 tiles:
+
+| Configuration | Bodies | Triangles | Suppressed | By organisms | By triangles | By grounding | Worst tile | Over cap |
+|---|---|---|---|---|---|---|---|---|
+| crown path (no flag) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `fungi=1` | 2,381 | 288,969 | 266 | 0 | 266 | 0 | 5,992 / 6,000 | 0 |
+| `fungi=1&fungiTris=400` | 224 | 20,348 | 2,423 | 0 | 2,423 | 0 | 400 / 400 | 0 |
+| `fungi=1&fungiOrgs=5` | 280 (= 5 × 56) | 36,900 | 2,367 | 2,367 | 0 | 0 | 1,100 / 6,000 | 0 |
+
+Kinds in the default run: cap 496, bracket 509, coral 437, puffball 514, mat 425 — five recorded morphologies, not one
+silhouette. Every descriptor reported provenance `record+derived`: the habitat numbers come from the record, the kind is
+derived because the recorded morphology names are not the module's vocabulary. No page or console errors. The default
+flora path was re-checked afterwards: 60 tiles, 3,234 presented, unchanged.
+
+Geometry is owned by `FUNGI_GEO` and registered with the existing disposal tracker; `disposeFlora` releases the cache
+once at shutdown, so evicting a tile can never dispose a body another tile still draws. `?fungi=1` was **not** enabled by
+default, and nothing about production acceptance changed.
+
+### Reconciliation: the 44 and the 56
+
+Both numbers are real and they are different organisms, not a disagreement about the same case:
+
+| Fixture | Emitted |
+|---|---|
+| `treeSpec(4211, {light .95, moisture .95, wind .2, budget 64})` — the AOD-002-AUDIT-02 fixture | **56** |
+| `treeSpec(4211, {species: 'broadleaf', budget 64})` — explicit species, default habitat | **44** |
+
+The commit message quoted 44 (its own broadleaf fixture); the delivery table quoted 56 (the audit fixture). The habitat
+props change leaf style and density, hence the count. Both are under 64, and both are now pinned in
+`tests/t_aod_flora_budget.js`.
+
+### Correction to the sweep's composition
+
+The reported "312 configurations" was measured with a `try/catch` that skipped refused species, so it counted the
+attempts that succeeded — which happened to be exactly 312 while 117 herbaceous attempts were refused and hidden. The
+honest definition: **8 woody species × 3 LODs × 13 budgets = 312**, with `treeSpec` refusing ferns, grass and groundcover
+because those belong to `plantSpec` (FL-04). The executable test asserts the case count and fails if any attempt is
+refused, so the sweep can no longer hide a skip.
+
+### Cache suppression, per the disposition
+
+A failed geometry-cache admission still increments temptation-free `suppressed` without a distinct cause. Per the
+auditor's own instruction this is deferred to cache-saturation verification rather than guessed at now; the cap has not
+been reached in any run (10 of 64 fungal variants, 20–22 of 240 flora entries).
