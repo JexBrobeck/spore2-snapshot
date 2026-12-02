@@ -1,0 +1,72 @@
+FAIL SET-01 distinct planets cannot share settlement identity: Expected "actual" to be strictly unequal to:
+
+'stl-1ensfjz'
+FAIL SET-01 distinct settlements at same site are not the same historical entity: Expected "actual" to be strictly unequal to:
+
+'stl-1ensfjz'
+FAIL SET-02 stable wall ID cannot silently move on growth: stl-1ensfjz-w0
++ actual - expected
+
+  [
++   -513,
++   -513,
++   513,
++   -513
+-   -243,
+-   -243,
+-   243,
+-   -243
+  ]
+
+FAIL SET-03 zero population with no recorded structures does not invent buildings: Expected values to be strictly equal:
+
+4 !== 0
+
+FAIL SET-04 emitted horizontal top surfaces face upward: normal y=-48
+FAIL BUD-01 variable-size admission must match reversed request order: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+-   'a',
+    'c'
+  ]
+
+FAIL BUD-02 impossible total-cap request is rejected, not deferred forever: Expected values to be strictly equal:
++ actual - expected
+
++ 'deferred'
+- 'rejected'
+
+FAIL BUD-03 global-cap competition must match reversed request order: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
++   'a'
+-   'b'
+  ]
+
+FAIL BUD-04 uncapped category usage is accurately reported: Expected values to be strictly equal:
+
+0 !== 3
+
+FAIL STR-01 camera tile residency requires an emitted build request: camera tile t|3927r|7854c|1963|3927 absent from build list
+FAIL STR-02 zero build budget cannot invent a resident tile: Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL STR-03 far resident tiles remain eligible for eviction outside candidate search: stale key t|3927r|7854c|1963|3927 not evicted
+FAIL STR-04 residency cap cannot be exceeded by mandatory camera tile: residentAfter=2
+FAIL STR-05 residentAfter is exactly the result of the explicit operations: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    't|3927r|7854c|1962|3926',
+    't|3927r|7854c|1963|3926',
+-   't|3927r|7854c|1963|3927',
+    't|3927r|7854c|1964|3926',
+    't|3927r|7854c|1964|3927'
+  ]
+
+
+0 passed, 14 failed
+exit=1
