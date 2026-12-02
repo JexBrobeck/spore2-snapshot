@@ -1,0 +1,5 @@
+  float32 drift over 11 km: 0.815 m; double accumulation error: 0 m
+  slope sweep max albedo delta: 0.00037
+  snow line at 0/45/75 deg: 4200 / 2563 / 1246 m
+19 passed, 0 failed
+exit=0

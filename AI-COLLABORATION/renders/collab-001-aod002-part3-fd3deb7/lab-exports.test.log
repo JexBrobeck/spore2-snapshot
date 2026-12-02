@@ -1,0 +1,15 @@
+ok terrainAlbedo returns an albedo triple
+ok fogDensity and skyGradient are finite and positive
+ok treeSpec honours the harness budget and treeGeometry emits indexed soup
+ok plantSpec takes {kind} and plantGeometry emits soup
+ok fungi KINDS all build a body with colours and indices
+ok fauna anatomy and skeletonGeometry expose bones and capsules
+ok animation gait returns the joint names the harness pivots
+ok settlement layout and non-indexed geometry
+  (budget has no create(); exercised by its own suite)
+ok budget contract admits within caps
+ok hud model supplies compass, focus, prompts and notices used by the page
+ok tilestream is importable (used by a later integration, not this page)
+ok same seed builds identical trees twice
+12 passed, 0 failed
+exit=0

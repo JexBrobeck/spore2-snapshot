@@ -1,0 +1,32 @@
+ok   anatomy is deterministic for seed, plan and mass
+ok   an unknown body plan is rejected
+ok   every plan builds bones with valid, earlier parents
+ok   bone radii and lengths are finite and positive
+ok   bilateral limbs are mirrored with identical lengths and radii
+ok   quadruped, biped, hexapod, serpent and flyer have the expected limb counts
+ok   serpent spine is a chain of at least 12 segments
+ok   flyer has a mirrored wing chain and a reported span
+ok   limb radius grows monotonically with mass, and as mass^0.37
+ok   body length follows mass^(1/3)
+ok   larger animals have proportionally thicker limbs than legs are long
+ok   budget and skeleton geometry agree on bone and capsule counts
+ok   inertia estimates are finite and ordered by axis
+ok   gait poses are deterministic
+ok   poses close exactly at the loop seam (phase 0 == phase 1)
+ok   poses are continuous approaching the seam
+ok   every gait pose is finite
+ok   footfall duty matches the gait table and stance + swing is 1
+ok   trot moves diagonal legs together
+ok   walk footfall has at least two feet down and never all four swinging
+ok   blend endpoints are exact copies of their inputs
+ok   a stationary blend does not drift
+ok   blend interpolates between two poses
+ok   blend rejects poses with different joint sets
+ok   IK reaches a target it can reach, with both bones at their lengths
+ok   IK keeps the knee on the pole side
+ok   IK flags an out-of-reach target instead of producing NaN
+ok   IK flags a target closer than the bones allow
+ok   IK rejects non-positive bone lengths
+
+29 passed, 0 failed
+exit=0

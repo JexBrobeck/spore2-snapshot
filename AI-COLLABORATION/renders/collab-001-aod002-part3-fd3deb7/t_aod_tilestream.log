@@ -1,0 +1,28 @@
+  ok   A. tile identity is stable across equivalent longitudes and clamped latitudes
+  ok   B. bounds wrap at the antimeridian and report latitude-dependent width
+  ok   C. reversed resident ordering produces a byte-identical plan
+  ok   D. no plan ever builds a tile that is already resident, or builds the same tile twice
+  ok   E. the camera tile is resident from the first frame and is never evicted
+  ok   F. per-frame budgets are respected on every frame of a walk
+  ok   G. a 200-frame shuttle across a tile boundary builds each tile once and evicts nothing
+  ok   H. deferred work drains and every wanted tile is built within the frame bound
+  ok   I. raising the budget admits the deferred tiles in the same order they were deferred
+  ok   J. a near-polar camera plans without duplicates and keeps the pole row
+  ok   K. crossing the antimeridian keeps one identity per tile and no duplicate plans
+  ok   Q. a plan is proposal-only: it does not write its inputs and never builds what it releases
+  ok   Q2. proposals join against the owner's drawn keys and nothing outside them is offered
+  ok   R. an owner-aligned tile carries the owner's own key and its edges fall on owner edges
+       enumeration: 0deg=77(full) 60deg=113(full) 80deg=175(full) 89.5deg=3530(distance-ordered)
+  ok   S. candidate enumeration stays inside its cap from the equator to 89.5 degrees
+       traversal: 598 tiles, 598 builds, 586 advisory releases, 0 rebuilds
+  ok   T. 480 frames of travel never rebuild a resident tile and never double-own one
+  ok   U. returning to a visited place regenerates exactly the same tiles
+  ok   V. antimeridian and 85-degree frames stay finite, deterministic and bounded
+  ok   L. notices expire on ticks, not wall-clock, and can be dismissed early
+  ok   M. the prompt bar keeps at most three actions, highest priority first
+  ok   N. formatters round-trip and switch units without changing the model
+  ok   O. an unchanged focus keeps its object identity and fields across ticks
+  ok   P. the snapshot is JSON-safe and independent of the live model
+
+23 passed, 0 failed
+exit=0

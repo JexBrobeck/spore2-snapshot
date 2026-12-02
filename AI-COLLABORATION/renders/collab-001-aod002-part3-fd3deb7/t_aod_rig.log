@@ -1,0 +1,33 @@
+ok   a bone that precedes its parent is refused
+ok   duplicate bone names are refused
+ok   a zero-length bone is refused
+ok   every body plan builds with parents before children and a root
+ok   the rest pose reproduces the anatomy, not merely a self-consistent hierarchy
+ok   at rest every welded joint sits exactly on its parent tail, for all five plans
+ok   at rest every joint keeps its rigid rest offset inside its parent frame
+ok   limb roots attach away from the parent tail and that offset is preserved
+ok   a rotated pelvis moves distal joints, so children inherit parent motion
+ok   a joint rotates about its own head, so its own position does not change
+ok   connectivity holds through a full quadruped cycle at every sampled phase
+ok   connectivity holds through a full cycle of every body plan
+ok   no posed joint, tail or quaternion is ever NaN, for any plan or phase
+ok   poseLocomotion only applies joints the rig actually has
+ok   the quadruped contract owns four legs and the five quadruped gaits
+ok   the biped contract has two legs and two arms, and no quadruped leg ids
+ok   the hexapod contract has six legs in antiphase tripods
+ok   the serpent contract has no legs and poses an axial wave instead
+ok   the flyer contract drives wings, not legs, and keeps both legs tucked
+ok   a plan refuses another plan's gait instead of reinterpreting it
+ok   IK reaches a reachable ankle target and the recovered pose matches it
+ok   IK reaches a low target near the ground, not only one above the hip
+ok   IK reports an unreachable target instead of producing NaN
+ok   IK reports a target closer than the two bones allow
+ok   IK rejects an unknown leg and a non-finite target
+ok   the axial chain excludes limbs and varies by plan
+ok   the same inputs always give the same rig, pose and IK solve
+ok   the sphere of animation.js exports is unchanged by the rig additions
+ok   quaternion helpers invert and stay normalised
+ok   frameAt is a thin alias and PLAN_CONTRACTS covers every fauna plan
+
+30 passed, 0 failed
+exit=0

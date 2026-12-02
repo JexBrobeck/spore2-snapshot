@@ -1,0 +1,6 @@
+  forest: 200 trees, 322879 triangles, 640.0 ms
+  species aspect: broadleaf 0.86 · conifer 0.30 · columnar 0.25 · spreading 0.95 · arid 0.74 · tropical 0.66 · alien 0.78
+  lod triangles: 1183 > 430 > 142
+
+32 passed, 0 failed
+exit=0
