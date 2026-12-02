@@ -1,6 +1,6 @@
-# Design Bible — consolidated index of nineteen preserved proposals
+# Design Bible — consolidated index of twenty-one preserved proposals
 
-Nineteen design specifications authored by the independent auditor or supplied by the Director are indexed here. They
+Twenty-one design specifications authored by the independent auditor or supplied by the Director are indexed here. They
 are preserved as documentation only. **Nothing in them is implemented**, no milestone in them is an implementation
 authorization, and no simulation, renderer, save or reference-hash behaviour depends on them. Counts in this heading and
 in the introduction describe the current index; older per-document verification notes below record the counts that were
@@ -8,7 +8,7 @@ accurate when each batch was published, and are preserved rather than renumbered
 **MASTER-001** is the proposed integrated design strategy; it coordinates the other proposals and **does not supersede any
 active technical acceptance gate**.
 
-Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All nineteen match the
+Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All twenty-one match the
 supplied documents' digests; the three Cosmos files also match the Git blobs already published at `61273da`.
 
 | # | Document | Path | Bytes | SHA-256 | Git blob | Status |
@@ -32,6 +32,8 @@ supplied documents' digests; the three Cosmos files also match the Git blobs alr
 | 17 | DISCOVERY-001 | `AI-COLLABORATION/reference/DISCOVERY-001.md` | 28,283 | `af81f51e2eb13675d8312ddaf31634fc0ec0ded9cdeb511c97c04251a0e11215` | `4a357b515dfe3b7bbf82b5cde7145021dcfbd805` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Discovery/atlas proposal only; no discovery, research, knowledge, journal or save-system implementation authorized. |
 | 18 | RELEASE-001 | `AI-COLLABORATION/reference/RELEASE-001.md` | 28,610 | `be9e4fc25fbc486a4a14ecebeac05c454c324fe9e5717d352f48c6b14a2aaf60` | `15a27f5eab179c7088563fe43d24069e55454a6a` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Proposed product-scope and release-planning companion to MASTER-001; a proposed release boundary, not release approval or an implementation authorization. |
 | 19 | ROADMAP-001 | `AI-COLLABORATION/reference/ROADMAP-001.md` | 46,056 | `bcc822bdec17486cd5ef6f0bc4ad6ab65365b3346ca4df2238a4ede5ca374cb5` | `ff7828867035baf50ba741be29d4e81db72d095f` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Integrated development backlog that coordinates proposed future assignments; it does not authorize any of its work packages or alter an accepted gate. |
+| 20 | UX-001 | `AI-COLLABORATION/reference/UX-001.md` | 31,871 | `902aa4ebad087fec6901cf4c7b3eacfef7a0c07ca48c6ef597e8c9dbaedc04cd` | `1cfe73f76dc4c35c08fe3d0a154324cbe7d1c24a` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Interface design proposal only; no interface implementation, persistence, clock or save change authorized. |
+| 21 | GENESIS-001 | `AI-COLLABORATION/reference/GENESIS-001.md` | 33,242 | `7f679596b751dcb0a88088a066a98331402919d467cc8f7a1fdf0b7367bfc504` | `c3df26792792201a0b0e1a321ea4937920679851` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Origin-of-life design proposal only; no microbial ecology, abiogenesis, biological-rule or save change authorized. |
 
 ## Verification notes
 
@@ -74,3 +76,6 @@ authoritative design or implementation authorization.
 - RELEASE-001 and ROADMAP-001 were measured after writing: 28,610 B / `be9e4fc2…` / `15a27f5e…` and 46,056 B / `bcc822bd…` / `ff782886…`, all matching the supplied identities, with no reformatting or normalisation. The ROADMAP's own Appendix A is preserved exactly as supplied, including its historical note that DISCOVERY-001 and RELEASE-001 should be checked against the remote before publication is claimed.
 - RELEASE-001 is a proposed release boundary and product-scope companion, not release approval, a schedule commitment or an implementation authorization. ROADMAP-001 coordinates proposed future assignments; it does not activate any of its work packages, and no package or milestone becomes authorized by its publication.
 - Both are proposals alongside the other seventeen, and neither authorises implementation.
+- UX-001 and GENESIS-001 were measured after writing: 31,871 B / `902aa4eb…` / `1cfe73f7…` and 33,242 B / `7f679596…` / `c3df2679…`, all matching the supplied identities, with no reformatting or normalisation.
+- UX-001 is an interface design proposal with schematic wireframes and unexecuted verification scenarios; it authorizes no interface implementation, and no renderer, persistence, clock, save or production change. GENESIS-001 is an origin-of-life proposal; it authorizes no microbial ecology, abiogenesis, biological-rule, save-format or performance work, and none of its GENESIS sub-gates or GNS scenarios is executed or ratified by publication.
+- Both are proposals alongside the other nineteen, and neither authorises implementation.
