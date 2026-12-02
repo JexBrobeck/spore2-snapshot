@@ -1,0 +1,220 @@
+# PERF-003 — the descent-attribution experiment, in a controlled Chromium environment.
+#
+# Why this exists: the investigation stopped because this project's development host cannot launch Chromium (missing
+# system libraries, no root to install them). That is a property of that host, not of the experiment. This workflow runs
+# the same reviewed tools against the same frozen production tree on a runner that can.
+#
+# What it guarantees:
+#   · the production tree under measurement is the frozen successor, checked out by commit and re-verified by SHA;
+#   · the only files added to that tree are the reviewed audit tools, inside AI-COLLABORATION (which the production
+#     identity guard excludes), and the job records exactly what it copied;
+#   · Playwright and its Chromium build are pinned, and the runner's CPU, memory, kernel and tool versions are recorded;
+#   · the production-identity guard is retained and fatal — the tools refuse to measure if the shipped files are not the
+#     frozen successor, and this workflow does not weaken it;
+#   · the mock self-test runs and must pass before any browser is started;
+#   · raw frames, traces, CPU profiles and the attribution report are uploaded as artifacts, pass or fail;
+#   · nothing is pushed, deployed, merged or written back to the repository.
+#
+# What it does NOT do:
+#   · it does not establish equivalence with the environment PERF-002 measured in. A hosted runner is a different
+#     machine with a different GPU (software rendering unless a GPU runner is used), so its timings describe that runner;
+#   · it does not accept M1, resolve PERF-003, or set a threshold. The tools attribute work; they do not judge a build.
+#
+# Reviewed corrections (M5 R2, A1-A4):
+#   A1. both the preflight and the experiment now run at the CPU throttle the dispatch asked for. Before this, the input
+#       was declared and then ignored: the environment hardcoded 4, so a dispatch asking for 8 measured 4 and said so in
+#       its inputs.
+#   A2. the dispatch inputs are validated before anything runs: an out-of-range or non-integer value fails the job
+#       instead of being clamped or silently replaced by the harness's default. The harness itself clamps descents to
+#       1-5 and falls back to CPU 1 on an unparsable value, so a bad input would otherwise produce a *different
+#       experiment* than the one the dispatch named.
+#   A3. the uploaded evidence now records the tooling commit SHA, the workflow's own identity, the resolved experiment
+#       configuration and the audit tools' checksums, so a result can be tied to the exact code that produced it.
+#   A4. the two GitHub Actions are pinned to immutable commit SHAs (kept readable by the tag in a trailing comment).
+
+name: PERF-003 descent attribution
+
+on:
+  workflow_dispatch:
+    inputs:
+      descents:
+        description: 'Descents per session (integer 1-5)'
+        required: false
+        default: '3'
+      cpu:
+        description: 'CDP CPU throttle divisor applied to the page (integer 1-20; 1 = unthrottled)'
+        required: false
+        default: '4'
+
+permissions:
+  contents: read
+
+env:
+  FROZEN_SHA: 2b21e91bb0c05656c61cf00b2b518e388a6a0550
+  PLAYWRIGHT_VERSION: 1.65.1
+
+jobs:
+  attribution:
+    name: Frozen-checkout attribution
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out the reviewed tooling
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: tooling
+          fetch-depth: 0
+
+      - name: Check out the frozen production tree
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: frozen
+          ref: 2b21e91bb0c05656c61cf00b2b518e388a6a0550
+          fetch-depth: 0
+
+      - name: Verify the frozen checkout is the commit the guard names
+        run: |
+          set -euo pipefail
+          actual="$(git -C frozen rev-parse HEAD)"
+          echo "frozen HEAD: $actual"
+          if [ "$actual" != "$FROZEN_SHA" ]; then
+            echo "::error::the frozen checkout is $actual, the guard expects $FROZEN_SHA"
+            exit 1
+          fi
+
+      # A2: validate before anything is transferred, installed or measured. An unreadable input must stop the job, never
+      # become a different experiment. Empty means "not supplied": the declared default is applied here, once, so the
+      # value that runs is the value recorded in identity.txt.
+      - name: Validate the dispatch configuration
+        id: config
+        env:
+          DESCENTS_IN: ${{ inputs.descents }}
+          CPU_IN: ${{ inputs.cpu }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          descents="${DESCENTS_IN:-3}"
+          cpu="${CPU_IN:-4}"
+          case "$descents" in ''|*[!0-9]*) fail "descents must be a whole number 1-5, got '${DESCENTS_IN}'";; esac
+          case "$cpu" in ''|*[!0-9]*) fail "cpu must be a whole number 1-20, got '${CPU_IN}'";; esac
+          if [ "$descents" -lt 1 ] || [ "$descents" -gt 5 ]; then fail "descents must be 1-5, got $descents"; fi
+          # CDP's CPU throttle rate is a divisor: 1 is unthrottled, and DevTools' own range stops at 20. The audit
+          # harness treats anything <= 1 as an unthrottled desktop profile (lib/audit.js profileOf), so a fraction here
+          # would silently change which profile a result claims to be.
+          if [ "$cpu" -lt 1 ] || [ "$cpu" -gt 20 ]; then fail "cpu must be 1-20, got $cpu"; fi
+          echo "descents=$descents" >> "$GITHUB_OUTPUT"
+          echo "cpu=$cpu" >> "$GITHUB_OUTPUT"
+          echo "resolved: descents=$descents cpu=$cpu"
+
+      - name: Transfer only the reviewed audit tooling
+        run: |
+          set -euo pipefail
+          mkdir -p frozen/AI-COLLABORATION/reference
+          rm -rf frozen/AI-COLLABORATION/reference/audit-tools
+          cp -a tooling/AI-COLLABORATION/reference/audit-tools frozen/AI-COLLABORATION/reference/
+          {
+            echo "# files added to the frozen tree (all under AI-COLLABORATION, excluded from the production identity diff)"
+            git -C frozen status --porcelain --untracked-files=all -- AI-COLLABORATION
+            echo "# production files changed by the transfer (must be none):"
+            git -C frozen status --porcelain --untracked-files=all -- . ':(exclude)AI-COLLABORATION'
+          } | tee "$GITHUB_WORKSPACE/transferred.txt"
+          if [ -n "$(git -C frozen status --porcelain --untracked-files=all -- . ':(exclude)AI-COLLABORATION')" ]; then
+            echo "::error::the transfer touched a production file"
+            exit 1
+          fi
+
+      - name: Record the runner environment
+        run: |
+          {
+            echo "kernel: $(uname -srmo)"
+            echo "logical_cpus: $(nproc)"
+            grep -m1 'model name' /proc/cpuinfo || true
+            free -h || true
+            echo "node: $(node --version)"
+            echo "npm: $(npm --version)"
+          } | tee "$GITHUB_WORKSPACE/environment.txt"
+
+      - name: Install the pinned browser
+        working-directory: frozen
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+          npx playwright --version | tee "$GITHUB_WORKSPACE/playwright.txt"
+
+      # A3: the evidence has to name the code that produced it. The tooling SHA is the commit this ref resolved to, the
+      # workflow fields identify the file and the dispatch, and the config is the value that was actually validated —
+      # not the one the operator typed.
+      - name: Record the identity of this run
+        env:
+          DESCENTS: ${{ steps.config.outputs.descents }}
+          CPU: ${{ steps.config.outputs.cpu }}
+        run: |
+          set -euo pipefail
+          {
+            echo "# what produced this evidence"
+            echo "tooling_sha: $(git -C tooling rev-parse HEAD)"
+            echo "tooling_ref: ${{ github.ref }}"
+            echo "workflow: ${{ github.workflow }}"
+            echo "workflow_ref: ${{ github.workflow_ref }}"
+            echo "workflow_sha: ${{ github.workflow_sha }}"
+            echo "run_id: ${{ github.run_id }}"
+            echo "run_attempt: ${{ github.run_attempt }}"
+            echo "event: ${{ github.event_name }}"
+            echo "actor: ${{ github.actor }}"
+            echo "runner: ${{ runner.os }} / ${{ runner.arch }}"
+            echo "playwright: $(cat "$GITHUB_WORKSPACE/playwright.txt" 2>/dev/null || echo 'not recorded')"
+            echo "# resolved experiment configuration (validated, not as typed)"
+            echo "descents: $DESCENTS"
+            echo "cpu_throttle: $CPU"
+            echo "frozen_sha: $FROZEN_SHA"
+            echo "frozen_head: $(git -C frozen rev-parse HEAD)"
+            echo "# audit tooling as transferred (a changed tool invalidates a comparison with an earlier run)"
+            (cd frozen/AI-COLLABORATION/reference/audit-tools && find . -type f -name '*.js' -print0 | sort -z | xargs -0 sha256sum)
+          } | tee "$GITHUB_WORKSPACE/identity.txt"
+
+      - name: Mock self-test before any browser experiment
+        working-directory: frozen
+        run: |
+          set -euo pipefail
+          node AI-COLLABORATION/reference/audit-tools/self-test.js | tee "$GITHUB_WORKSPACE/selftest.txt"
+          node AI-COLLABORATION/reference/audit-tools/descent-attribution-selftest.js | tee -a "$GITHUB_WORKSPACE/selftest.txt"
+          node AI-COLLABORATION/reference/audit-tools/cpu-throttle-selftest.js | tee -a "$GITHUB_WORKSPACE/selftest.txt"
+          echo "self-test: see selftest.txt; a failure here stops the job before a browser starts"
+
+      # A1: the CPU the dispatch asked for, and the same value the experiment below runs at.
+      - name: Preflight — can this runner measure at all
+        working-directory: frozen
+        env:
+          AUDIT_CPU: ${{ steps.config.outputs.cpu }}
+          AUDIT_TARGET: preflight
+        run: |
+          set -euo pipefail
+          node tests/serve.js AI-COLLABORATION/reference/audit-tools/cpu-throttle-run.js | tee "$GITHUB_WORKSPACE/preflight.log"
+
+      - name: Descent attribution experiment
+        working-directory: frozen
+        env:
+          AUDIT_CPU: ${{ steps.config.outputs.cpu }}
+          AUDIT_TARGET: descent
+          AUDIT_DESCENTS: ${{ steps.config.outputs.descents }}
+        run: |
+          set -euo pipefail
+          node tests/serve.js AI-COLLABORATION/reference/audit-tools/cpu-throttle-run.js | tee "$GITHUB_WORKSPACE/attribution.log"
+
+      - name: Upload raw evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: perf-003-attribution-${{ github.run_id }}
+          path: |
+            frozen/AI-COLLABORATION/reference/audit-tools/results/**
+            attribution.log
+            preflight.log
+            selftest.txt
+            environment.txt
+            transferred.txt
+            playwright.txt
+            identity.txt
+          if-no-files-found: warn
+          retention-days: 30
