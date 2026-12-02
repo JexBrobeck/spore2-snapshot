@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import * as FR from '../spike2/procedural/fauna-record.js';
 import { PLAN_CONTRACTS } from '../spike2/procedural/animation.js';
 import { anatomy, budget } from '../spike2/procedural/fauna.js';
+import { bodyParts } from '../spike2/procedural/fauna-body.js';
 
 let passed = 0;
 let failed = 0;
@@ -171,13 +172,14 @@ check('colour is finite, and skin changes it without leaving range', () => {
   assert.notDeepEqual(thin, fur);
 });
 
-check('cost is 24 triangles per bone near and 20 per proxy far, and never negative', () => {
-  assert.equal(FR.BONE_TRIANGLES, 24);
-  assert.equal(FR.PROXY_TRIANGLES, 20);
-  assert.equal(FR.costPerOrganism(16, true), 384);
-  assert.equal(FR.costPerOrganism(16, false), 20);
+check('cost charges real part counts near and two proxy capsules far, and never goes negative', () => {
+  assert.equal(FR.CAPSULE_TRIANGLES, 48);
+  assert.equal(FR.PROXY_CAPSULES, 2);
+  assert.equal(FR.PROXY_TRIANGLES, 96);
+  assert.equal(FR.costPerOrganism(1200, true), 1200);
+  assert.equal(FR.costPerOrganism(1200, false), 96);
   assert.equal(FR.costPerOrganism(-5, true), 0);
-  assert.equal(FR.costPerOrganism(0, false), 20);
+  assert.equal(FR.costPerOrganism(0, false), 96);
 });
 
 check('selection never invents a plan the records cannot support', () => {
@@ -186,6 +188,123 @@ check('selection never invents a plan the records cannot support', () => {
   assert.ok(!FR.UNREACHABLE_PLANS.includes(pick.plan));
   const every = FR.selectForTile([animal(1, { limbs: 0 }), animal(2, { limbs: 1 }), animal(3, { limbs: 3 })], 'k', 9);
   for (const p of every) assert.ok(['serpent', 'quadruped', 'flyer'].includes(p.plan), p.plan);
+});
+
+
+/* ---------------------------------------------------------------- R2: local ecology, identity, body */
+
+const covered = (sp, cells) => {
+  sp.cover = new Float32Array(64);
+  for (const k of Object.keys(cells || {})) sp.cover[Number(k)] = cells[k];
+  return sp;
+};
+
+check('a lineage is admitted only where it has recorded local coverage', () => {
+  const a = covered(animal(101), { 5: 0.20 });
+  const b = covered(animal(102), { 5: 0.05 });
+  const none = covered(animal(103), { 5: 0 });
+  const picks = FR.selectForTile([a, b, none], 'tile:ec', 10, { cell: 5 });
+  assert.deepEqual(picks.map(p => p.lineage), [101, 102]);
+  assert.equal(picks[0].coverage, 0.20);
+  assert.equal(picks[1].coverage, 0.05);
+  assert.equal(picks[0].localPresence, 'recorded');
+  /* Coverage is a record; density is derived presentation weight and never exceeds 1. */
+  assert.equal(picks[0].density, FR.densityFromCoverage(0.20));
+  for (const p of picks) assert.ok(p.density > 0 && p.density <= 1);
+});
+
+check('zero coverage means absent, even for a large global population', () => {
+  const absent = covered(animal(111, {}, { pop: 5000 }), { 5: 0 });
+  assert.deepEqual(FR.selectForTile([absent], 'tile:ec', 10, { cell: 5 }), []);
+  const unrecorded = animal(112, {}, { pop: 5000 });
+  assert.deepEqual(FR.selectForTile([unrecorded], 'tile:ec', 10, { cell: 5 }), []);
+  /* The fixture control is the only path that admits an absent lineage, and it says so. */
+  const forced = FR.selectForTile([absent], 'tile:ec', 10, { cell: 5, fixturePlan: 'quadruped' });
+  assert.equal(forced.length, 1);
+  assert.equal(forced[0].planSource, 'derived-fixture');
+});
+
+check('geographically separated lineages do not appear on each other cells', () => {
+  const west = covered(animal(121), { 5: 0.4 });
+  const east = covered(animal(122), { 9: 0.3 });
+  const list = [west, east];
+  assert.deepEqual(FR.selectForTile(list, 'tile:w', 10, { cell: 5 }).map(p => p.lineage), [121]);
+  assert.deepEqual(FR.selectForTile(list, 'tile:e', 10, { cell: 9 }).map(p => p.lineage), [122]);
+});
+
+check('an empty local animal ecology yields no representatives', () => {
+  const list = [covered(animal(131), { 1: 0.1 }), covered(animal(132), { 2: 0.1 })];
+  assert.deepEqual(FR.selectForTile(list, 'tile:none', 10, { cell: 7 }), []);
+  assert.deepEqual(FR.selectForTile([], 'tile:none', 10, { cell: 7 }), []);
+});
+
+check('a representative slot is independent of suppression, budget and arrival order', () => {
+  const list = [covered(animal(141), { 5: 0.4 }), covered(animal(142), { 5: 0.3 }),
+    covered(animal(143), { 5: 0.2 }), covered(animal(144), { 5: 0.1 })];
+  const all = FR.selectForTile(list, 'tile:s', 4, { cell: 5 });
+  const two = FR.selectForTile(list, 'tile:s', 2, { cell: 5 });
+  for (let k = 0; k < two.length; k++) {
+    const survivor = all.find(p => p.lineage === two[k].lineage);
+    assert.ok(survivor, 'survivor must be in the unrestricted set');
+    assert.equal(two[k].id, survivor.id, 'suppression must not rename a survivor');
+    assert.equal(two[k].slot, survivor.slot);
+  }
+  for (let k = 0; k < 20; k++) {
+    const shuffled = list.slice().sort(() => Math.random() - 0.5);
+    assert.deepEqual(FR.selectForTile(shuffled, 'tile:s', 4, { cell: 5 }).map(p => p.id), all.map(p => p.id));
+  }
+});
+
+check('finned and limbless animals are different forms with different parts', () => {
+  assert.equal(FR.formFor({ limbs: 0 }), 'worm');
+  assert.equal(FR.formFor({ limbs: 1 }), 'fish');
+  assert.equal(FR.formFor({ limbs: 2 }), 'quadruped');
+  assert.equal(FR.formFor({ limbs: 3 }), 'flyer');
+  const wormShape = FR.shapeFor(animal(1, { limbs: 0 }));
+  const fishShape = FR.shapeFor(animal(2, { limbs: 1 }));
+  assert.equal(wormShape.finned, false);
+  assert.equal(fishShape.finned, true);
+
+  const wormAnatomy = anatomy('form-w', 'serpent', { tailSegs: 2 });
+  const fishAnatomy = anatomy('form-f', 'serpent', { tailSegs: 2 });
+  const worm = bodyParts(animal(151, { limbs: 0 }), wormAnatomy);
+  const fish = bodyParts(animal(152, { limbs: 1 }), fishAnatomy);
+  assert.equal(worm.form, 'worm');
+  assert.equal(fish.form, 'fish');
+  assert.equal(worm.membranes.length, 0, 'a limbless animal gets no fins');
+  assert.ok(fish.membranes.length >= 3, 'paired pectoral fins plus a tail fin');
+  assert.ok(fish.membranes.some(m => m.role === 'tail-fin'));
+});
+
+check('a body has volume, a head and the extremities the record supports', () => {
+  const quadAnatomy = anatomy('form-q', 'quadruped');
+  const quad = bodyParts(animal(161, { limbs: 2, eyes: 2, ends: 2, reach: 2 }), quadAnatomy);
+  assert.equal(quad.form, 'quadruped');
+  assert.ok(quad.capsules.some(c => c.role === 'body'));
+  assert.ok(quad.capsules.some(c => c.role === 'head'));
+  assert.equal(quad.capsules.filter(c => c.role === 'eye').length, 2);
+  assert.equal(quad.capsules.filter(c => c.role === 'foot').length, 4);
+  assert.ok(quad.capsules.some(c => c.role === 'muzzle'), 'reach 2 is a mouth that can hold something');
+
+  const blind = bodyParts(animal(162, { limbs: 2, eyes: 0, reach: 0 }), quadAnatomy);
+  assert.equal(blind.capsules.filter(c => c.role === 'eye').length, 0);
+  assert.ok(!blind.capsules.some(c => c.role === 'muzzle'));
+
+  const flyer = bodyParts(animal(163, { limbs: 3, size: 0 }), anatomy('form-y', 'flyer', { mass: 4 }));
+  assert.equal(flyer.form, 'flyer');
+  assert.equal(flyer.membranes.filter(m => m.role === 'wing-membrane').length, 4);
+  assert.equal(flyer.capsules.filter(c => c.role === 'foot').length, 2);
+});
+
+check('body part cost is counted from emitted parts, not from a per-bone guess', () => {
+  const quad = bodyParts(animal(171, { limbs: 2 }), anatomy('cost-q', 'quadruped'));
+  const fish = bodyParts(animal(172, { limbs: 1 }), anatomy('cost-f', 'serpent', { tailSegs: 2 }));
+  assert.equal(quad.cost, quad.capsules.length * FR.CAPSULE_TRIANGLES + quad.membranes.length * FR.MEMBRANE_TRIANGLES);
+  assert.equal(fish.cost, fish.capsules.length * FR.CAPSULE_TRIANGLES + fish.membranes.length * FR.MEMBRANE_TRIANGLES);
+  for (const c of quad.capsules.concat(fish.capsules)) assert.ok(c.radius > 0 && c.length >= 0);
+  assert.ok(quad.capsules.length >= 6, 'axial volume, head, eyes and feet are all emitted');
+  assert.equal(quad.triangles.capsules, quad.capsules.length * FR.CAPSULE_TRIANGLES);
+  assert.equal(quad.triangles.membranes, quad.membranes.length * FR.MEMBRANE_TRIANGLES);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

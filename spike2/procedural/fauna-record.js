@@ -5,14 +5,15 @@
  * than in the renderer is what makes it testable and keeps the renderer from becoming a second authority on what an
  * animal is.
  *
- * Provenance, stated once: `L` (digest, limbs, ends, tail, reach, breath, eyes, skin, size, brain, social) is a record.
- * The plan mapping, the mass table, the gait choice, the neck/tail shape factors and the colour palette are derived
- * from that record and are labelled as derived — they are presentation choices, not recorded measurements. No
- * simulation value is written here.
+ * Provenance: `L` (digest, limbs, ends, tail, reach, breath, eyes, skin, size, brain, social) and the per-cell `cover`
+ * array are records. The plan mapping, mass table, gait, shape factors and palette are derived from those records and
+ * labelled as derived. No simulation value is written here.
  *
- * Not reachable from these records: `biped` and `hexapod`. The simulation records limb *count* and what the limb ends
- * in, not a stance or a six-legged body; inventing either would be a competing anatomy authority, so the mapping
- * reports them as unreachable instead.
+ * Local presence: a lineage is *present* in a cell only when its recorded fractional coverage there is above zero.
+ * Coverage is a record; the density number reported beside it is a derived presentation weight, never a population.
+ *
+ * Not reachable from these records: `biped` and `hexapod`. The simulation records limb count and what the limb ends
+ * in, not a stance or a six-legged body; inventing either would be a competing anatomy authority.
  */
 
 export const SIZE_MASS = Object.freeze([4, 90, 900]);   // kg by recorded size level: Small, Medium, Large
@@ -43,6 +44,17 @@ export function planFor(L) {
   return { plan, source: 'derived-record', limbs };
 }
 
+/* The morphology a record actually describes. A finned animal and a limbless animal share the axial plan but are not
+ * the same animal: one has paired fins and a tail fin, the other has neither. */
+export function formFor(L) {
+  if (!L || typeof L !== 'object') return null;
+  if (L.limbs === 0) return 'worm';
+  if (L.limbs === 1) return 'fish';
+  if (L.limbs === 2) return 'quadruped';
+  if (L.limbs === 3) return 'flyer';
+  return null;
+}
+
 /* Where the animal meets the world. Lungs plus legs/wings is the simulation's own land test; wings are airborne even
  * though they still have legs. */
 export function contactFor(sp) {
@@ -60,7 +72,34 @@ export function massFor(sp) {
   return { mass: clamped ? FLYER_MASS_LIMIT : base, base, clamped, size, source: 'derived-class' };
 }
 
-/* Shape options passed to `fauna.anatomy`. Tail level 0..2 becomes 0..3 segments; reach lengthens the neck. */
+/* Shape factors driven by recorded traits. Everything here is a declared presentation choice, not a record. */
+export function shapeFor(sp) {
+  const L = (sp && sp.L) || {};
+  const form = formFor(L) || 'quadruped';
+  const eyes = Number.isInteger(L.eyes) ? Math.max(0, Math.min(2, L.eyes)) : 0;
+  const ends = Number.isInteger(L.ends) ? Math.max(0, Math.min(3, L.ends)) : 0;
+  const reach = Number.isInteger(L.reach) ? Math.max(0, Math.min(3, L.reach)) : 0;
+  const tail = Number.isInteger(L.tail) ? Math.max(0, Math.min(2, L.tail)) : 0;
+  const worm = form === 'worm';
+  const fish = form === 'fish';
+  return {
+    form, finned: fish, wings: form === 'flyer', limbless: worm,
+    eyes, ends, reach, tailLevel: tail,
+    headScale: worm ? 1.25 : fish ? 1.45 : 1.9,
+    bodyBulge: worm ? 1.0 : fish ? 1.1 : 1.4,
+    eyeScale: [0, 0.20, 0.30][eyes] * (worm ? 0.7 : 1),
+    footScale: [0.85, 1.0, 0.72, 1.25][ends],           // plain tips, feet, hooves, hands
+    /* A mouth that can hold something reads as a muzzle; only on a legged body, and only when the record supports it. */
+    muzzle: (reach > 0 && form === 'quadruped') ? [0, 0.5, 0.9, 0.6][reach] : 0,
+    source: 'derived-class',
+  };
+}
+
+export function shapeKey(sp) {
+  const s = shapeFor(sp);
+  return [s.form, 'e' + s.eyes, 'd' + s.ends, 'r' + s.reach, 't' + s.tailLevel].join('|');
+}
+
 export function anatomyOptionsFor(sp) {
   const L = (sp && sp.L) || {};
   const tail = Number.isInteger(L.tail) ? Math.max(0, Math.min(2, L.tail)) : 0;
@@ -88,8 +127,26 @@ export function colourFor(sp) {
     source: 'derived-class' };
 }
 
-/* Stable identity of a *presentation representative*, never of an authoritative individual. The record id is carried
- * beside it so the two can never be confused. */
+/* Recorded fractional coverage in the tile's own cell, 0 when absent or unrecorded. This is the authoritative local
+ * presence test; it is a coverage fraction, not an organism count. */
+export function coverageAt(sp, cell) {
+  if (!sp || !sp.cover || !Number.isInteger(cell) || cell < 0) return 0;
+  const v = sp.cover[cell];
+  /* The record stores coverage in a Float32Array; report it at six decimals so the float32 artefact is not mistaken
+   * for measurement precision. */
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? Number(v.toFixed(6)) : 0;
+}
+
+/* Derived presentation weight from recorded coverage. Reported beside coverage so the two are never conflated; it does
+ * not decide how many animals exist and it is not a population. */
+export function densityFromCoverage(coverage) {
+  if (!(coverage > 0)) return 0;
+  return Math.min(1, Number((coverage * 8).toFixed(4)));
+}
+
+/* Stable identity of a *presentation representative*, never of an authoritative individual. `slot` is the candidate's
+ * position in the tile's stable ordering, not its admission index, so losing a neighbour cannot rename a survivor. The
+ * tile key is provisional until the corrected M6-REP-01 contract exists. */
 export function representativeId(sp, tileKey, slot) {
   const lineage = sp && sp.id !== undefined ? String(sp.id) : 'unrecorded';
   return 'fauna:' + lineage + '@' + tileKey + ':' + slot;
@@ -101,37 +158,58 @@ export function provenanceFor(fixturePlan) {
     : { provenance: 'derived-record', morphologySource: 'record' };
 }
 
-/* Deterministic per-tile selection. The order is a function of the tile key and the record identity only, so a
- * species' presence never depends on the order `P.animals` happens to arrive in, nor on which tile was built first. */
-export function selectForTile(animals, tileKey, cap, fixturePlan) {
+/* Deterministic per-tile selection.
+ *
+ * With `cell` supplied (the product path), a lineage must have recorded coverage in that cell; a lineage with none is
+ * not admitted, however large its global population. Ordering is by recorded coverage then by a hash of tile and record
+ * identity, so a species' slot never depends on arrival order, budget or which neighbours were suppressed.
+ *
+ * `fixturePlan` is a test control: it forces the plan for every admitted lineage and labels it as a fixture.
+ */
+export function selectForTile(animals, tileKey, cap, opts = {}) {
+  /* A bare plan string is the older call shape; accept it as the fixture control. */
+  if (typeof opts === 'string') opts = { fixturePlan: opts };
+  const { fixturePlan = null, cell = null, requireCoverage = cell !== null } = opts;
   const out = [];
   if (!Array.isArray(animals) || !(cap > 0)) return out;
   for (const sp of animals) {
     if (!sp || !(sp.pop > 0) || sp.viable === false) continue;
     const mapped = planFor(sp.L);
     if (!mapped) continue;
-    /* A plan fixture forces the plan for every admitted lineage and says so; it is a way to look at one body plan, not a
-     * claim that the record maps to it. It is never set by the product path. */
+    const coverage = cell === null ? null : coverageAt(sp, cell);
+    if (requireCoverage && !fixturePlan && !(coverage > 0)) continue;
     const plan = fixturePlan || mapped.plan;
     const key = String(tileKey) + '|' + String(sp.id);
     out.push({ species: sp, lineage: sp.id, plan, planSource: fixturePlan ? 'derived-fixture' : mapped.source,
-      key, order: hash32(key), id: representativeId(sp, tileKey, 0) });
+      form: formFor(sp.L), key, slot: 0, order: hash32(key), coverage: coverage === null ? null : coverage,
+      density: coverage === null ? null : densityFromCoverage(coverage),
+      localPresence: cell === null ? 'unavailable' : coverage > 0 ? 'recorded' : 'absent' });
   }
-  out.sort((a, b) => (a.order - b.order) || (a.species.id - b.species.id));
-  return out.slice(0, Math.max(0, cap));
+  out.sort((a, b) => {
+    const ca = a.coverage === null ? 0 : a.coverage;
+    const cb = b.coverage === null ? 0 : b.coverage;
+    if (cb !== ca) return cb - ca;
+    return (a.order - b.order) || (a.species.id - b.species.id);
+  });
+  const kept = out.slice(0, Math.max(0, cap));
+  kept.forEach((p, i) => { p.slot = i; p.id = representativeId(p.species, tileKey, i); });
+  return kept;
 }
 
-/* Per-organism cost, in the units the tile budget is enforced in. Skeletal (near) animals pay 24 triangles per bone;
- * distant animals pay a single 20-triangle proxy. */
-export const BONE_TRIANGLES = 24;
-export const PROXY_TRIANGLES = 20;
+/* Per-organism cost, in the units the tile budget is enforced in. Skeletal (near) animals pay for every capsule and
+ * membrane they emit; distant animals pay for two proxy capsules. */
+export const CAPSULE_TRIANGLES = 48;
+export const MEMBRANE_TRIANGLES = 2;
+export const PROXY_CAPSULES = 2;
+export const PROXY_TRIANGLES = PROXY_CAPSULES * CAPSULE_TRIANGLES;
 
-export function costPerOrganism(bones, near) {
-  return near ? Math.max(0, bones | 0) * BONE_TRIANGLES : PROXY_TRIANGLES;
+export function costPerOrganism(partCost, near) {
+  return near ? Math.max(0, partCost | 0) : PROXY_TRIANGLES;
 }
 
 export default {
-  SIZE_MASS, FLYER_MASS_LIMIT, REACH_NECK, UNREACHABLE_PLANS, BONE_TRIANGLES, PROXY_TRIANGLES,
-  hash32, hash01, planFor, contactFor, massFor, anatomyOptionsFor, gaitFor, colourFor, representativeId,
-  provenanceFor, selectForTile, costPerOrganism,
+  SIZE_MASS, FLYER_MASS_LIMIT, REACH_NECK, UNREACHABLE_PLANS, CAPSULE_TRIANGLES, MEMBRANE_TRIANGLES,
+  PROXY_CAPSULES, PROXY_TRIANGLES,
+  hash32, hash01, planFor, formFor, contactFor, massFor, shapeFor, shapeKey, anatomyOptionsFor, gaitFor, colourFor,
+  coverageAt, densityFromCoverage, representativeId, provenanceFor, selectForTile, costPerOrganism,
 };
