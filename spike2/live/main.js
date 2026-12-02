@@ -37,20 +37,46 @@ const PACE = (function () {
 })();
 
 /* ------------------------------------------------------------------------------------------------ procedural flora
- * WP-02b, behind `?flora=1`. The crown vocabulary below is the default path and is not modified; with the flag on, each
- * tile's already-recorded ecological assignment is *grown* into a pipe-model organism instead of assembled from cones.
- * The module is a dynamic import so the default page still requests exactly the files it requested before, and a failed
- * load leaves the page on the crown path with the error reported rather than rendering nothing.
+ * WP-02b, behind `?flora=1`, corrected under audit findings WP02B-01…08.
  *
- * Kingdom stays a record: plants become flora, fungi keep their R3 silhouette until WP-03b owns them. */
+ * The crown vocabulary is the default path and is not modified. With the flag on, each tile's already-recorded
+ * ecological assignment is grown into a pipe-model organism. The module is a dynamic import, so the default page
+ * requests exactly the files it requested before and a failed load leaves the page on the crown path.
+ *
+ * Kingdom stays a record. Plants become flora; fungi keep their R3 silhouette and keep rendering through the crown loop
+ * whether or not flora is active (WP02B-01).
+ *
+ * Ownership (WP02B-02): every uploaded geometry and material is registered with `trackDisposal`, and `disposeFlora`
+ * releases the cache exactly once. Nothing is created after shutdown (WP02B-08).
+ *
+ * Identity (WP02B-05, WP02B-07): a variant is keyed by the authoritative lineage, the derived morphology, the detail
+ * level and a variant index — never by a morphology name alone, and never by the tile that happens to build it. The
+ * seed is derived from lineage and variant only, so a lineage grows into the same organism wherever it appears.
+ */
 const FLORA_ON = /[?&]flora=1/.test(location.search);
 let FLORA_MODULE = null, floraLoadError = '';
+const FLORA_TILE_CAP = 220;      // presentation ceiling per tile, the flora counterpart of VEG_CAP_PER_TILE
+const FLORA_GEO_CAP = 240;       // uploaded variant entries kept alive across tiles
+const FLORA_GEO = new Map();     // lineage|morphology|lod|variant -> {wood, leaf, triangles, ...}
+let floraDisposed = false;
+
+/* One conversion at upload, matching the laboratory: the palettes are authored in sRGB and three.js expects linear. */
+const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+
+/* Split materials (WP02B-06): wood is a closed surface and stays front-sided; leaf cards are one-sided quads, so they
+ * are two-sided by construction rather than masking a winding defect. The canopy shell is the distant foliage volume. */
+const FLORA_MAT_WOOD = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.90, metalness: 0, flatShading: true });
+const FLORA_MAT_LEAF = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, flatShading: true, side: THREE.DoubleSide });
+const FLORA_MAT_CANOPY = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, flatShading: true, side: THREE.DoubleSide });
+const FLORA_BLOB = new THREE.IcosahedronGeometry(1, 0);     // 20 triangles: the foliage volume at every LOD
+/* Registration happens further down, beside the other tracked resources: `trackDisposal` is hoisted, but the log and
+ * counters it touches are initialised after this block, so calling it here would hit the temporal dead zone. */
+
 if (FLORA_ON) {
-  import('../procedural/flora.js?v=aod2s3')
+  import('../procedural/flora.js?v=aod2s4')
     .then(m => {
+      if (disposed) return;                       // WP02B-08: never retain resources after shutdown
       FLORA_MODULE = m;
-      /* Tiles built while the module was in flight used the crown path. Rebuild the resident set once, so the flag takes
-       * effect immediately instead of waiting for the next rebase to happen to replace them. */
       if (tiles.size) {
         for (const [key, rec] of tiles) { disposeTile(rec); tiles.delete(key); }
         updateResidency(true);
@@ -58,9 +84,6 @@ if (FLORA_ON) {
     })
     .catch(err => { floraLoadError = String((err && err.message) || err); });
 }
-const FLORA_TILE_CAP = 220;      // presentation ceiling per tile, the flora counterpart of VEG_CAP_PER_TILE
-const FLORA_GEO_CAP = 240;       // uploaded variant geometries kept alive across tiles
-const FLORA_GEO = new Map();     // variant key -> BufferGeometry shared by every resident tile
 
 /* The record the flora assignment is derived from. It mirrors `kindOf` deliberately: the same recorded facts must not
  * yield a different growth form on the two paths. */
@@ -75,104 +98,197 @@ function floraRecord(sp) {
   return { kind: kind, moisture: g.moisture, light: g.light, meanTempC: g.meanTempC, slope: g.slope };
 }
 
-/* One uploaded geometry per species, detail level and variant. Variants are keyed by a small tile bucket rather than by
- * the tile itself, so the planet does not show the same two trees in every tile while the cache stays bounded. */
-function floraVariantGeometry(name, lod, variant, it) {
-  const mod = FLORA_MODULE;
-  const key = name + '|' + lod + '|' + variant + '|' + (((it.i * 31 + it.j * 17 + it.si * 7 + it.sj) % 6) + 6) % 6;
-  const hit = FLORA_GEO.get(key);
-  if (hit) return hit;
-  /* At the cap, reuse a variant this species already has rather than disposing one a resident tile is still drawing with.
-   * Evicting live shared geometry would corrupt the tiles that reference it, which is a worse defect than repetition. */
-  if (FLORA_GEO.size >= FLORA_GEO_CAP) {
-    const alt = [name + '|' + lod + '|' + variant + '|', name + '|' + lod + '|0|']
-      .flatMap(pre => [...FLORA_GEO.keys()].filter(k => k.startsWith(pre)));
-    return alt.length ? FLORA_GEO.get(alt[0]) : null;
-  }
-  const seed = mod.modelSeed(name, key);
-  const family = mod.SPECIES[name] ? mod.SPECIES[name].family : 'tree';
-  /* Shrubs are morphology descriptors with a woody skeleton, so they come from `treeSpec`; ferns, grass and ground cover
-   * are herbaceous and come from `plantSpec`. A species name never picks the builder by guesswork. */
-  const spec = (family === 'tree' || family === 'shrub')
-    ? mod.treeSpec(seed, { species: name, lod: lod })
-    : mod.plantSpec(seed, { kind: name, lod: lod });
-  let raw;
-  if (spec.kind === 'tree') raw = mod.treeGeometry(spec);
-  else if (typeof mod.plantGeometry === 'function') raw = mod.plantGeometry(spec);
-  else return null;                       /* no herbaceous builder exported: draw nothing rather than mis-build a tree */
+/** Upload one flora buffer with linear colour, registered for exactly-once disposal. */
+function uploadFloraGeometry(raw) {
   const geo = new THREE.BufferGeometry();
+  const col = raw.colors;
+  const lin = new Float32Array(col.length);
+  for (let i = 0; i < col.length; i += 1) lin[i] = srgbToLinear(col[i]);
   geo.setAttribute('position', new THREE.BufferAttribute(raw.positions, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(raw.normals, 3));
-  geo.setAttribute('color', new THREE.BufferAttribute(raw.colors, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(lin, 3));
   geo.setIndex(new THREE.BufferAttribute(raw.indices, 1));
   geo.computeBoundingSphere();
   geo.userData.triangles = raw.triangles;
   trackDisposal(geo, 'sharedGeometry');
-  FLORA_GEO.set(key, geo);
   return geo;
 }
 
-/* Returns null when the flag is off or the module has not arrived: the caller then falls through to the crown path.
- * Everything grown here is presentation. The recorded assignment decides *which* species and *where*; the skeleton, the
- * leaf thinning and the detail level are generated. */
-function addFloraInstances(group, kept, ex, width, depth, it, segX, segY, raw, holes, dummy) {
-  if (!(FLORA_ON && FLORA_MODULE)) return null;
+/** Crown metrics from the species descriptor. Used to keep a canopy volume across LOD changes (canopy correction). */
+function crownMetrics(speciesName) {
+  const sp = FLORA_MODULE.SPECIES[speciesName];
+  if (!sp || sp.family !== 'tree') return null;
+  const height = ((sp.heightRange[0] + sp.heightRange[1]) / 2) * sp.heightMul;
+  const radius = Math.min(sp.crownMax, Math.max(0.9, sp.crownWidth * height * 0.34));
+  const colour = (sp.leafColour || [0.24, 0.4, 0.17]).map(srgbToLinear);
+  return { height: height, radius: radius, colour: colour };
+}
+
+/* One cache entry per (lineage, morphology, LOD, variant). Entries carry split wood/leaf geometry and crown metrics. */
+function floraVariant(entry) {
+  const key = entry.lineage + '|' + entry.morphology + '|' + entry.lod + '|' + entry.variant;
+  const hit = FLORA_GEO.get(key);
+  if (hit) return hit;
+  /* At the cap, reuse an entry for the same lineage and LOD rather than disposing one a resident tile still draws with. */
+  if (FLORA_GEO.size >= FLORA_GEO_CAP) {
+    const prefix = entry.lineage + '|' + entry.morphology + '|' + entry.lod + '|';
+    for (const [k, v] of FLORA_GEO) if (k.startsWith(prefix)) return v;
+    return null;
+  }
   const mod = FLORA_MODULE;
-  const lod = it.band === 'near' ? 1 : 2;                 // LOD 0 is the inspection budget, not a streaming one
+  const seed = mod.modelSeed(entry.morphology, entry.lineage + ':' + entry.variant);   // stable identity, not tile
+  const family = mod.SPECIES[entry.morphology] ? mod.SPECIES[entry.morphology].family : 'tree';
+  let wood = null, leaf = null, triangles = 0;
+  if (family === 'tree' || family === 'shrub') {
+    const spec = mod.treeSpec(seed, { species: entry.morphology, lod: entry.lod });
+    const parts = mod.treeParts(spec);
+    wood = parts.wood.triangles ? uploadFloraGeometry(parts.wood) : null;
+    leaf = parts.leaves.triangles ? uploadFloraGeometry(parts.leaves) : null;
+    triangles = (parts.wood.triangles || 0) + (parts.leaves.triangles || 0);
+  } else {
+    const spec = mod.plantSpec(seed, { kind: entry.morphology, lod: entry.lod });
+    if (typeof mod.plantGeometry !== 'function') return null;
+    const raw = mod.plantGeometry(spec);
+    leaf = raw.triangles ? uploadFloraGeometry(raw) : null;
+    triangles = raw.triangles || 0;
+  }
+  const record = { key: key, lineage: entry.lineage, morphology: entry.morphology, lod: entry.lod, variant: entry.variant,
+    wood: wood, leaf: leaf, crown: crownMetrics(entry.morphology), triangles: triangles, canopyTriangles: 0 };
+  FLORA_GEO.set(key, record);
+  return record;
+}
+
+/** Exactly-once release of every cached geometry and material (WP02B-02). */
+function disposeFlora(reason) {
+  if (floraDisposed) return { alreadyDisposed: true, geometries: 0, materials: 0 };
+  floraDisposed = true;
+  let geometries = 0;
+  for (const [, e] of FLORA_GEO) {
+    for (const g of [e.wood, e.leaf]) if (g) { g.dispose(); geometries += 1; }
+  }
+  FLORA_GEO.clear();
+  FLORA_MAT_WOOD.dispose();
+  FLORA_MAT_LEAF.dispose();
+  FLORA_MAT_CANOPY.dispose();
+  FLORA_BLOB.dispose();
+  return { alreadyDisposed: false, geometries: geometries, materials: 3 + 1, reason: reason || 'explicit' };
+}
+
+/* Grow one tile's plants. Returns null when the flag is off or the module has not arrived, so the caller falls back to
+ * the crown path wholesale; with flora active the crown loop still runs for fungi only (WP02B-01).
+ *
+ * `sampleGround` is supplied by the caller (WP02B-03): this function must never reach for a sampler that only exists
+ * inside `buildTile`, or the fallback path dies the moment the terrain sampler is unavailable.
+ *
+ * Accounting (WP02B-04): `allocated` is what the planner admitted, `eligible` is the plant subset, `written` is the
+ * matrices actually set, and every written instance has an identity string. Nothing else is reported as resident. */
+function addFloraInstances(group, kept, ctx) {
+  if (!(FLORA_ON && FLORA_MODULE) || floraDisposed) return null;
+  const mod = FLORA_MODULE;
+  const { ex, width, depth, it, sampleGround, dummy } = ctx;
+  const lod = it.band === 'near' ? 1 : 2;
   const buckets = new Map();
-  let suppressed = 0;
+  let allocated = 0, eligible = 0, fungus = 0;
   for (const p of kept) {
-    if (p.kind === KIND_OF.fungus) continue;              // fungi are WP-03's kingdom, not this one's
+    allocated += 1;
+    if (p.kind === KIND_OF.fungus) { fungus += 1; continue; }   // fungi draw through the crown path
+    eligible += 1;
     const chosen = mod.speciesFor(floraRecord(p.record));
-    let b = buckets.get(chosen.name);
-    if (!b) { b = { name: chosen.name, basis: chosen.basis, entries: [] }; buckets.set(chosen.name, b); }
+    const lineage = String(p.lineage === undefined ? 'unrecorded' : p.lineage);
+    const bkey = lineage + '|' + chosen.name;
+    let b = buckets.get(bkey);
+    if (!b) { b = { lineage: lineage, morphology: chosen.name, entries: [] }; buckets.set(bkey, b); }
     b.entries.push(p);
   }
-  /* Sort for determinism: the same cell and cover must always produce the same buckets in the same order. */
-  const order = [...buckets.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-  let budget = FLORA_TILE_CAP, instances = 0, triangles = 0, meshes = 0, fungusInstances = 0;
-  const species = [];
-  for (const p of kept) if (p.kind === KIND_OF.fungus) fungusInstances++;
+  const order = [...buckets.values()].sort((a, b) => (a.morphology < b.morphology ? -1 : a.morphology > b.morphology ? 1 : (a.lineage < b.lineage ? -1 : 1)));
+  let budget = FLORA_TILE_CAP, organisms = 0, matrices = 0, triangles = 0, meshes = 0, suppressed = 0;
+  const speciesList = [], records = [], perMorphology = {};
   for (const b of order) {
     if (budget <= 0) { suppressed += b.entries.length; continue; }
     const take = b.entries.slice(0, budget);
     suppressed += b.entries.length - take.length;
     budget -= take.length;
-    species.push(b.name);
-    for (let v = 0; v < 2; v++) {
-      const slice = take.filter((_, k) => k % 2 === v);
-      if (!slice.length) continue;
-      const geo = floraVariantGeometry(b.name, lod, v, it);
-      if (!geo) { suppressed += slice.length; continue; }
-      const inst = new THREE.InstancedMesh(geo, KIND_MATERIAL, slice.length);
-      inst.userData.kind = 'flora:' + b.name;
-      inst.userData.owned = false;                        // shared variant geometry and material outlive the tile
+    /* One variant per tile per lineage: the variant is chosen from the anchor, not from the tile index, so the same
+     * organism is the same organism on a revisit. */
+    let variant = 0;
+    for (const p of take) variant = (variant + Math.round((p.u * 7919 + p.v * 104729) * 1e6)) % 2;
+    const variantEntry = floraVariant({ lineage: b.lineage, morphology: b.morphology, lod: lod, variant: variant });
+    if (!variantEntry) { suppressed += take.length; continue; }
+    speciesList.push(b.morphology);
+    perMorphology[b.morphology] = (perMorphology[b.morphology] || 0) + take.length;
+    const parts = [{ geo: variantEntry.wood, mat: FLORA_MAT_WOOD, kind: 'wood' },
+      { geo: variantEntry.leaf, mat: FLORA_MAT_LEAF, kind: 'leaf' }];
+    const crown = variantEntry.crown;
+    const placed = [];
+    for (const p of take) {
+      const x = ex.x0 + p.u * width, z = ex.z0 + p.v * depth;
+      const surf = EC ? EC.surfaceAt({ segX: ctx.segX, segY: ctx.segY, heights: ctx.raw, holes: ctx.holes }, p.u, p.v) : null;
+      const y = surf === null ? sampleGround(x, z) : surf;     // exercised, not assumed
+      placed.push({ x: x, y: y, z: z, sc: (p.scale || 1) * (it.band === 'near' ? 1 : 1.9), p: p });
+    }
+    /* One identity per organism, pushed once. Parts are representations of the same organism, so counting them as
+     * separate residents would inflate every reported figure (WP02B-04). */
+    for (const q of placed) {
+      organisms += 1;
+      records.push({ lineage: b.lineage, morphology: b.morphology, kind: q.p.kind,
+        u: q.p.u, v: q.p.v, scale: q.p.scale, parts: parts.filter(x => x.geo).length + (crown ? 1 : 0),
+        id: b.lineage + '@' + it.key + ':' + Math.round(q.p.u * 1e6) + ':' + Math.round(q.p.v * 1e6) });
+    }
+    for (const part of parts) {
+      if (!part.geo) continue;
+      const inst = new THREE.InstancedMesh(part.geo, part.mat, placed.length);
+      inst.userData.kind = 'flora:' + b.morphology + ':' + part.kind;
+      inst.userData.owned = false;                              // shared cached geometry and material
+      inst.frustumCulled = true;
       trackDisposal(inst, 'instanced');
-      instancedBuilt++;
+      instancedBuilt += 1;
       let w = 0;
-      for (const p of slice) {
-        const x = ex.x0 + p.u * width, z = ex.z0 + p.v * depth;
-        const surf = EC ? EC.surfaceAt({ segX: segX, segY: segY, heights: raw, holes: holes }, p.u, p.v) : null;
-        const y = surf === null ? gAt(x, z) : surf;
-        dummy.position.set(x, y, z);
-        dummy.rotation.set(0, h2(it.i, it.j + it.sj, w * 7 + v + 11) * Math.PI * 2, 0);
-        const sc = (p.scale || 1) * (it.band === 'near' ? 1 : 1.9);
-        dummy.scale.set(sc, sc, sc);
+      for (const q of placed) {
+        dummy.position.set(q.x, q.y, q.z);
+        dummy.rotation.set(0, h2(it.i, it.j + it.sj, w * 7 + 11) * Math.PI * 2, 0);
+        dummy.scale.set(q.sc, q.sc, q.sc);
         dummy.updateMatrix();
         inst.setMatrixAt(w, dummy.matrix);
-        w++;
+        w += 1;
       }
       inst.instanceMatrix.needsUpdate = true;
       inst.computeBoundingSphere();
-      instances += w;
-      triangles += (geo.userData.triangles || 0) * w;
-      meshes++;
+      matrices += w;                                            // matrices set for this part
+      triangles += (part.geo.userData.triangles || 0) * w;
+      meshes += 1;
+      group.add(inst);
+    }
+    /* Foliage volume across LODs: a 20-triangle crown at the species' own canopy height and radius, so a distant tree
+     * keeps its silhouette instead of becoming a bare pole. */
+    if (crown && placed.length) {
+      const inst = new THREE.InstancedMesh(FLORA_BLOB, FLORA_MAT_CANOPY, placed.length);
+      inst.userData.kind = 'flora:' + b.morphology + ':canopy';
+      inst.userData.owned = false;
+      inst.frustumCulled = true;
+      trackDisposal(inst, 'instanced');
+      instancedBuilt += 1;
+      const col = new THREE.Color(crown.colour[0], crown.colour[1], crown.colour[2]);
+      let w = 0;
+      for (const q of placed) {
+        dummy.position.set(q.x, q.y + crown.height * 0.78 * q.sc, q.z);
+        dummy.rotation.set(0, h2(it.i, it.j, w + 23) * Math.PI, 0);
+        dummy.scale.set(crown.radius * q.sc, crown.height * 0.30 * q.sc, crown.radius * q.sc);
+        dummy.updateMatrix();
+        inst.setMatrixAt(w, dummy.matrix);
+        inst.setColorAt(w, col);
+        w += 1;
+      }
+      inst.instanceMatrix.needsUpdate = true;
+      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+      inst.computeBoundingSphere();
+      triangles += 20 * placed.length;
+      meshes += 1;
       group.add(inst);
     }
   }
-  /* Fungi still draw through their own silhouette, so what the tile presents is flora plus that count, not flora alone. */
-  return { instances: instances, presented: instances + fungusInstances, fungus: fungusInstances, triangles: triangles,
-    meshes: meshes, lod: lod, species: species, suppressed: suppressed, generated: true };
+  return { allocated: allocated, eligible: eligible, written: organisms, resident: organisms, matrices: matrices,
+    fungus: fungus, presented: organisms + fungus, triangles: triangles, meshes: meshes, lod: lod, species: speciesList,
+    perMorphology: perMorphology, suppressed: suppressed, records: records, generated: true };
 }
 
 /* ------------------------------------------------------------------------------------------------ deterministic noise */
@@ -538,9 +654,14 @@ function crownGeometry(kind) {
 }
 const KIND_GEOMETRY = {};
 const KIND_MATERIAL = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, flatShading: true });
+/* Flora's own materials and its crown volume are tracked here, once their dependencies exist. */
 for (const k of KINDS) KIND_GEOMETRY[k] = crownGeometry(k);
 for (const k of KINDS) trackDisposal(KIND_GEOMETRY[k], 'sharedGeometry');
 trackDisposal(KIND_MATERIAL, 'sharedMaterial');
+trackDisposal(FLORA_MAT_WOOD, 'sharedMaterial');
+trackDisposal(FLORA_MAT_LEAF, 'sharedMaterial');
+trackDisposal(FLORA_MAT_CANOPY, 'sharedMaterial');
+trackDisposal(FLORA_BLOB, 'sharedGeometry');
 
 /* ------------------------------------------------------------------------------------------------ streaming */
 const stream = ST.createStream({
@@ -744,10 +865,12 @@ function buildTile(it) {
   }
   let vegShifted = 0, vegShiftMax = 0;
   const dummy = new THREE.Object3D();
-  const floraStats = addFloraInstances(group, kept, ex, width, depth, it, segX, segY, raw, holes, dummy);
-  /* `if`/`for` without a block is deliberate: the crown path is the unchanged text below, and the flora path replaces it
-   * wholesale rather than editing it. Fungal records still take the crown path on both. */
-  if (!floraStats) for (let kind = 0; kind < KINDS.length; kind++) {
+  const floraStats = addFloraInstances(group, kept, { ex: ex, width: width, depth: depth, it: it, dummy: dummy,
+    sampleGround: gAt, segX: segX, segY: segY, raw: raw, holes: holes });
+  /* The crown loop always runs. With flora active it is skipped for every kingdom except fungi, so the fungal records
+   * keep their own silhouette instead of vanishing behind the flora path (WP02B-01). */
+  for (let kind = 0; kind < KINDS.length; kind++) {
+    if (floraStats && kind !== KIND_OF.fungus) continue;
     const n = perKind[kind];
     if (!n) continue;
     const inst = new THREE.InstancedMesh(KIND_GEOMETRY[KINDS[kind]], KIND_MATERIAL, n);
@@ -789,7 +912,8 @@ function buildTile(it) {
       woody: eco.woody, low: eco.low,
       fungal: eco.fungal, allocated: plan.allocated, habitatRejected: plan.habitatRejected,
       budgetSuppressed: plan.budgetSuppressed },
-    instances: kept.map(p => ({ lineage: p.lineage, kind: p.kind, u: p.u, v: p.v, scale: p.scale,
+    allocated: kept.length,
+    instances: floraStats ? floraStats.records : kept.map(p => ({ lineage: p.lineage, kind: p.kind, u: p.u, v: p.v, scale: p.scale,
       id: p.lineage + '@' + it.i + ':' + it.j + ':' + it.si + ':' + it.sj + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6) })),
     edge: edge, holes: holes, sig: holeSignature(it),
     edgesig: (EC && lastResolve && lastResolve.drawn) ? EC.boundarySignature(it, lastResolve.drawn, { W: W, H: H, R: R, latScale: LAT_SCALE }) : '',
@@ -1126,9 +1250,11 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
     running = false;
     for (const ev of listeners) ev[0].removeEventListener(ev[1], ev[2], ev[3]);
     listeners.length = 0;
+    const floraRelease = disposeFlora('disposeRenderer');
     for (const k of KINDS) if (KIND_GEOMETRY[k]) KIND_GEOMETRY[k].dispose();
     KIND_MATERIAL.dispose(); water.geometry.dispose(); water.material.dispose(); renderer.dispose();
     return { cleared: cleared, geometriesDisposed: KINDS.length + 2, materialsDisposed: 2 + (KINDS.length ? 0 : 0) + 1,
+      floraReleased: floraRelease,
       rendererDisposed: true, remaining: liveCounts(), disposal: disposalSnapshot(),
       resolved: { sharedGeometryEvents: disposeEvents.sharedGeometry, sharedMaterialEvents: disposeEvents.sharedMaterial } };
   },
@@ -1143,8 +1269,9 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
   site: () => ({ name: SITE.name, cell: SITE.cell, lat: SITE.lat, lon: SITE.lon, eco: SITE.eco,
     alt: SITE.alt, years: ecologyYears, ran: ecologyRan, errors: [] }),
   vegetation: () => [...tiles.values()].map(r => ({ veg: r.veg, segment: r.segment, eco: r.eco, flora: r.flora })),
-  flora: () => ({ enabled: FLORA_ON, loaded: !!FLORA_MODULE, error: floraLoadError,
-    geometries: FLORA_GEO.size, cap: FLORA_GEO_CAP }),
+  flora: () => ({ enabled: FLORA_ON, loaded: !!FLORA_MODULE, error: floraLoadError, disposed: floraDisposed,
+    geometries: FLORA_GEO.size, cap: FLORA_GEO_CAP,
+    variants: [...FLORA_GEO.values()].map(e => ({ key: e.key, triangles: e.triangles, crown: !!e.crown })) }),
   /* Rendered extent vs an independently computed geographic reference: cell width from longitude delta at the tile's
    * own latitude, not from the planner's numbers. */
   /* Actual transformed mesh vertices: convert a vertex back to geography, then forward through an independent
