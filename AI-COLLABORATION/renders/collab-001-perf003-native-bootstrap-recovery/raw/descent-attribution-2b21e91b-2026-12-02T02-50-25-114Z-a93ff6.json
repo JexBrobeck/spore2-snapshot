@@ -1,0 +1,5863 @@
+{
+  "schema": "audit-tool/2",
+  "tool": "descent-attribution",
+  "toolVersion": "2.0.0",
+  "startedAt": "2026-12-02T02:49:19.833Z",
+  "endedAt": "2026-12-02T02:50:25.114Z",
+  "durationMs": 65281,
+  "repo": {
+    "head": "2b21e91bb0c05656c61cf00b2b518e388a6a0550",
+    "branch": "HEAD",
+    "toolingHead": "58f351bc97bb03850b090d2465193522b98e5d15",
+    "implementationHead": "2b21e91bb0c05656c61cf00b2b518e388a6a0550",
+    "dirty": true,
+    "dirtyPaths": [
+      "M AI-COLLABORATION/reference/audit-tools/README.md",
+      " M AI-COLLABORATION/reference/audit-tools/lib/audit.js",
+      " M AI-COLLABORATION/reference/audit-tools/self-test.js"
+    ],
+    "productionDirty": false,
+    "productionUntracked": [],
+    "frozenTarget": "2b21e91bb0c05656c61cf00b2b518e388a6a0550",
+    "frozenAncestor": true,
+    "productionMatchesFrozen": true,
+    "error": null,
+    "productionDiff": {
+      "state": "identical",
+      "error": null,
+      "exitStatus": 0
+    }
+  },
+  "provenance": null,
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "win32",
+    "arch": "x64",
+    "cpus": 6,
+    "loadavg": [
+      0,
+      0,
+      0
+    ],
+    "viewport": [
+      400,
+      850
+    ],
+    "cpuThrottle": 4,
+    "rafCap": null,
+    "query": "?nostart",
+    "chromeArgs": null,
+    "chromePath": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "page": {
+      "viewport": [
+        400,
+        850
+      ],
+      "dpr": 2,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "cores": 6,
+      "deviceMemory": 16
+    }
+  },
+  "preconditions": [
+    {
+      "id": "frozen-successor",
+      "ok": true,
+      "detail": "the shipped files must equal the frozen implementation 2b21e91b; an attribution run on other production is not evidence"
+    },
+    {
+      "id": "frozen-successor-ancestor",
+      "ok": true,
+      "detail": "the frozen implementation 2b21e91b must be an ancestor of HEAD, so the successor is the one named"
+    },
+    {
+      "id": "page-ready",
+      "ok": true,
+      "detail": "window.__vis3d, window.__sys and window.__planet must all be present"
+    },
+    {
+      "id": "webgl",
+      "ok": true,
+      "detail": "a WebGL context is required: the descent renders through it"
+    },
+    {
+      "id": "fixture-present",
+      "ok": true,
+      "detail": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\tests\\fixtures\\settled.s2w.txt"
+    },
+    {
+      "id": "fixture-loads",
+      "ok": true,
+      "detail": "the committed world must load through Saves.open/Saves.apply"
+    },
+    {
+      "id": "living-tile",
+      "ok": true,
+      "detail": "a land tile with at least two measured animal lineages is required"
+    },
+    {
+      "id": "globe-3d",
+      "ok": true,
+      "detail": "the 3D layer must be active before the descent is measured"
+    },
+    {
+      "id": "globe-draws",
+      "ok": true,
+      "detail": "the globe must report triangles before the descent is measured"
+    }
+  ],
+  "validity": {
+    "status": "valid",
+    "checked": 55,
+    "failed": 0,
+    "reasons": [],
+    "guards": [
+      {
+        "id": "session-cpu-applied",
+        "ok": true,
+        "detail": "session target must acknowledge requested CPU rate 4"
+      },
+      {
+        "id": "production-matches-frozen",
+        "ok": true,
+        "detail": "the shipped files equal the frozen implementation"
+      },
+      {
+        "id": "targets-verified",
+        "ok": true,
+        "detail": "26 targets present; 6 unreachable targets documented; 1 verified absent and not wrapped"
+      },
+      {
+        "id": "probe-installed",
+        "ok": true,
+        "detail": "55 wrappers installed and verified by identity"
+      },
+      {
+        "id": "calibration-recorded",
+        "ok": true,
+        "detail": "the wrapper overhead must be measured, not assumed"
+      },
+      {
+        "id": "fixture-reloaded-session-1",
+        "ok": true,
+        "detail": "session-1: the fixture could not be re-applied before the descent — no result"
+      },
+      {
+        "id": "trigger-session-1",
+        "ok": true,
+        "detail": "session-1: the descent trigger threw — no result"
+      },
+      {
+        "id": "descent-opened-session-1",
+        "ok": true,
+        "detail": "session-1: the descent must end in the close-up; ended in close"
+      },
+      {
+        "id": "capture-integrity-session-1",
+        "ok": true,
+        "detail": "session-1: capture must have a completed, lossless descent boundary"
+      },
+      {
+        "id": "frames-session-1",
+        "ok": true,
+        "detail": "session-1: at least 40 distinct timestamps are required, recorded 62"
+      },
+      {
+        "id": "patch-state-session-1",
+        "ok": true,
+        "detail": "session-1: __patch reported no population, so the simulation state of the window is unknown"
+      },
+      {
+        "id": "playback-preserved-session-1",
+        "ok": true,
+        "detail": "session-1: playback changed across the window ({\"before\":{\"playing\":true,\"speed\":null},\"after\":{\"playing\":true,\"speed\":null}})"
+      },
+      {
+        "id": "artifact-session-1",
+        "ok": true,
+        "detail": "session-1: the descent record could not be written — unknown"
+      },
+      {
+        "id": "no-instrumentation-loss-session-1",
+        "ok": true,
+        "detail": "session-1: a declared wrapper was not installed: "
+      },
+      {
+        "id": "profile-captured-session-1",
+        "ok": true,
+        "detail": "session-1: the CPU profile could not be attributed — no profile"
+      },
+      {
+        "id": "trace-captured-session-1",
+        "ok": true,
+        "detail": "session-1: the trace recorded 26835 events"
+      },
+      {
+        "id": "fixture-reloaded-session-2",
+        "ok": true,
+        "detail": "session-2: the fixture could not be re-applied before the descent — no result"
+      },
+      {
+        "id": "trigger-session-2",
+        "ok": true,
+        "detail": "session-2: the descent trigger threw — no result"
+      },
+      {
+        "id": "descent-opened-session-2",
+        "ok": true,
+        "detail": "session-2: the descent must end in the close-up; ended in close"
+      },
+      {
+        "id": "capture-integrity-session-2",
+        "ok": true,
+        "detail": "session-2: capture must have a completed, lossless descent boundary"
+      },
+      {
+        "id": "frames-session-2",
+        "ok": true,
+        "detail": "session-2: at least 40 distinct timestamps are required, recorded 81"
+      },
+      {
+        "id": "patch-state-session-2",
+        "ok": true,
+        "detail": "session-2: __patch reported no population, so the simulation state of the window is unknown"
+      },
+      {
+        "id": "playback-preserved-session-2",
+        "ok": true,
+        "detail": "session-2: playback changed across the window ({\"before\":{\"playing\":true,\"speed\":null},\"after\":{\"playing\":true,\"speed\":null}})"
+      },
+      {
+        "id": "artifact-session-2",
+        "ok": true,
+        "detail": "session-2: the descent record could not be written — unknown"
+      },
+      {
+        "id": "no-instrumentation-loss-session-2",
+        "ok": true,
+        "detail": "session-2: a declared wrapper was not installed: "
+      },
+      {
+        "id": "fixture-reloaded-session-3",
+        "ok": true,
+        "detail": "session-3: the fixture could not be re-applied before the descent — no result"
+      },
+      {
+        "id": "trigger-session-3",
+        "ok": true,
+        "detail": "session-3: the descent trigger threw — no result"
+      },
+      {
+        "id": "descent-opened-session-3",
+        "ok": true,
+        "detail": "session-3: the descent must end in the close-up; ended in close"
+      },
+      {
+        "id": "capture-integrity-session-3",
+        "ok": true,
+        "detail": "session-3: capture must have a completed, lossless descent boundary"
+      },
+      {
+        "id": "frames-session-3",
+        "ok": true,
+        "detail": "session-3: at least 40 distinct timestamps are required, recorded 99"
+      },
+      {
+        "id": "patch-state-session-3",
+        "ok": true,
+        "detail": "session-3: __patch reported no population, so the simulation state of the window is unknown"
+      },
+      {
+        "id": "playback-preserved-session-3",
+        "ok": true,
+        "detail": "session-3: playback changed across the window ({\"before\":{\"playing\":true,\"speed\":null},\"after\":{\"playing\":true,\"speed\":null}})"
+      },
+      {
+        "id": "artifact-session-3",
+        "ok": true,
+        "detail": "session-3: the descent record could not be written — unknown"
+      },
+      {
+        "id": "no-instrumentation-loss-session-3",
+        "ok": true,
+        "detail": "session-3: a declared wrapper was not installed: "
+      },
+      {
+        "id": "profile-captured-session-3",
+        "ok": true,
+        "detail": "session-3: the CPU profile could not be attributed — no profile"
+      },
+      {
+        "id": "trace-captured-session-3",
+        "ok": true,
+        "detail": "session-3: the trace recorded 32086 events"
+      },
+      {
+        "id": "fresh-first-page-stopped",
+        "ok": true,
+        "detail": "the session page must be paused, out of 3D and uninstalled before the fresh page is measured — {\"probeInstalled\":false,\"playing\":false,\"view\":\"close\",\"vis3dActive\":false}"
+      },
+      {
+        "id": "fresh-page-ready",
+        "ok": true,
+        "detail": "the fresh page must finish booting before anything is measured on it"
+      },
+      {
+        "id": "fresh-fixture",
+        "ok": true,
+        "detail": "the fresh page must load the committed fixture — no result"
+      },
+      {
+        "id": "fresh-tile",
+        "ok": true,
+        "detail": "the fresh page must reach a land tile with at least two measured lineages — {\"ok\":true,\"k\":4615,\"lineages\":6,\"i\":7,\"j\":32}"
+      },
+      {
+        "id": "fresh-tile-identical",
+        "ok": true,
+        "detail": "the fresh page must measure the same tile as the session descents — session 4615, fresh 4615"
+      },
+      {
+        "id": "fresh-globe-3d",
+        "ok": true,
+        "detail": "the 3D layer must be active on the fresh page before the descent — {\"ok\":true,\"active\":true,\"handoff\":true,\"using3d\":false,\"surfaceInfo\":null}"
+      },
+      {
+        "id": "fresh-globe",
+        "ok": true,
+        "detail": "the fresh page's globe must report triangles before the descent is measured"
+      },
+      {
+        "id": "fresh-install",
+        "ok": true,
+        "detail": "the fresh page's instrumentation must install completely — no result"
+      },
+      {
+        "id": "fresh-calibration",
+        "ok": true,
+        "detail": "the fresh page's wrapper overhead must be measured"
+      },
+      {
+        "id": "fresh-profile",
+        "ok": true,
+        "detail": "the fresh page's CPU profile must be attributable — no profile"
+      },
+      {
+        "id": "fresh-trace",
+        "ok": true,
+        "detail": "the fresh page's trace must record events — 27190"
+      },
+      {
+        "id": "fresh-artifact",
+        "ok": true,
+        "detail": "the fresh page's descent record must be written — unknown"
+      },
+      {
+        "id": "fresh-trigger",
+        "ok": true,
+        "detail": "the fresh-page descent trigger threw — no result"
+      },
+      {
+        "id": "fresh-descent-opened",
+        "ok": true,
+        "detail": "the fresh-page descent must end in the close-up; ended in close"
+      },
+      {
+        "id": "fresh-capture-integrity",
+        "ok": true,
+        "detail": "fresh capture must have a completed, lossless descent boundary"
+      },
+      {
+        "id": "fresh-frames",
+        "ok": true,
+        "detail": "the fresh page recorded 60 distinct timestamps; minimum 40"
+      },
+      {
+        "id": "fresh-page-errors",
+        "ok": true,
+        "detail": "the fresh page reported 0 error(s): "
+      },
+      {
+        "id": "fresh-page-uninstalled",
+        "ok": true,
+        "detail": "the fresh page's wrappers were not all restored: "
+      },
+      {
+        "id": "fresh-gl-restored",
+        "ok": true,
+        "detail": "the fresh page's WebGL wrappers must be restored by count — 32 restored"
+      }
+    ]
+  },
+  "measurements": {
+    "fixture": "settled.s2w.txt",
+    "cpu": {
+      "session": {
+        "requested": 4,
+        "applied": 4
+      },
+      "fresh": {
+        "requested": 4,
+        "applied": 4
+      }
+    },
+    "plan": {
+      "windowMs": 2600,
+      "delayMs": 300,
+      "settleMs": 900,
+      "minimumDistinctStamps": 40,
+      "descents": 3,
+      "freshPage": true,
+      "profile": true,
+      "trace": true,
+      "traceCategories": [
+        "devtools.timeline",
+        "v8.execute",
+        "blink.user_timing",
+        "toplevel",
+        "gpu",
+        "disabled-by-default-devtools.timeline.frame"
+      ],
+      "instrumentation": "rAF entry/exit, call classification by observed calls, reachable core and page entry points, GL program/status/upload/submit counters, __onView latency, playback and patch-step records",
+      "forbidden": "no gl.finish(), no readPixels of our own, no forced compilation, no inserted synchronization, no per-call stack capture"
+    },
+    "targets": {
+      "ok": true,
+      "apply": false,
+      "at": "2026-12-02T02:49:27.714Z",
+      "present": [
+        {
+          "label": "window.__vis3d (object)",
+          "type": "object"
+        },
+        {
+          "label": "window.setView",
+          "type": "function"
+        },
+        {
+          "label": "window.openPatch",
+          "type": "function"
+        },
+        {
+          "label": "window.climbOut",
+          "type": "function"
+        },
+        {
+          "label": "window.draw",
+          "type": "function"
+        },
+        {
+          "label": "window.legendCard",
+          "type": "function"
+        },
+        {
+          "label": "window.patchCard",
+          "type": "function"
+        },
+        {
+          "label": "window.readouts",
+          "type": "function"
+        },
+        {
+          "label": "window.__vis3d.sync",
+          "type": "function"
+        },
+        {
+          "label": "window.__vis3d.apply",
+          "type": "function"
+        },
+        {
+          "label": "CloseUp.Patch",
+          "type": "function"
+        },
+        {
+          "label": "CloseUp.Patch.prototype.step",
+          "type": "function"
+        },
+        {
+          "label": "Vis3DMath.orbitPoint",
+          "type": "function"
+        },
+        {
+          "label": "Vis3DMath.orbitLayout",
+          "type": "function"
+        },
+        {
+          "label": "Vis3DMath.sunDirection",
+          "type": "function"
+        },
+        {
+          "label": "Vis3DSurface.terrainWindow",
+          "type": "function"
+        },
+        {
+          "label": "Vis3DSurface.surfaceStructureKey",
+          "type": "function"
+        },
+        {
+          "label": "Vis3DSurface.surfaceEcologyKey",
+          "type": "function"
+        },
+        {
+          "label": "Vis3DSurface.reliefKey",
+          "type": "function"
+        },
+        {
+          "label": "Vis3DSurface.placeVegetation",
+          "type": "function"
+        },
+        {
+          "label": "Vis3DSurface.placeFungi",
+          "type": "function"
+        },
+        {
+          "label": "Vis3DSurface.modelSpec",
+          "type": "function"
+        },
+        {
+          "label": "Vis3DSurface.tierProfile",
+          "type": "function"
+        },
+        {
+          "label": "WebGL2RenderingContext",
+          "type": "function"
+        },
+        {
+          "label": "WebGLRenderingContext",
+          "type": "function"
+        },
+        {
+          "label": "window.__onView (optional)",
+          "type": "function"
+        }
+      ],
+      "missing": [],
+      "optionalMissing": [],
+      "unreachable": [
+        {
+          "target": "surface.frame",
+          "note": "inside the surface closure; measured through the loader frame (Vis3DMath.orbitPoint) and GL submission"
+        },
+        {
+          "target": "surface.render",
+          "note": "inside the surface closure; measured through the loader frame (Vis3DMath.orbitPoint) and GL submission"
+        },
+        {
+          "target": "setStructural",
+          "note": "inside the surface closure; measured through the core functions it calls (terrainWindow, placeVegetation, modelSpec, reliefKey)"
+        },
+        {
+          "target": "makeTerrain",
+          "note": "inside the surface closure; measured through the core functions it calls (terrainWindow, placeVegetation, modelSpec, reliefKey)"
+        },
+        {
+          "target": "makeInstances",
+          "note": "inside the surface closure; measured through the core functions it calls (terrainWindow, placeVegetation, modelSpec, reliefKey)"
+        },
+        {
+          "target": "makeAnimals",
+          "note": "inside the surface closure; measured through the core functions it calls (terrainWindow, placeVegetation, modelSpec, reliefKey)"
+        }
+      ],
+      "knownAbsent": [
+        {
+          "path": "window.__vis3d.surfaceExit",
+          "type": "undefined",
+          "wrapped": false,
+          "note": "the loader does not expose it; nothing is wrapped"
+        }
+      ]
+    },
+    "install": {
+      "ok": true,
+      "apply": true,
+      "at": "2026-12-02T02:49:27.970Z",
+      "declared": [
+        "GL.compileShader",
+        "GL.linkProgram",
+        "GL.createProgram",
+        "GL.getProgramParameter",
+        "GL.getShaderParameter",
+        "GL.getProgramInfoLog",
+        "GL.getShaderInfoLog",
+        "GL.bufferData",
+        "GL.bufferSubData",
+        "GL.texImage2D",
+        "GL.texSubImage2D",
+        "GL.useProgram",
+        "GL.drawElements",
+        "GL.drawArrays",
+        "GL.drawElementsInstanced",
+        "GL.drawArraysInstanced",
+        "GL.readPixels",
+        "GL.compileShader",
+        "GL.linkProgram",
+        "GL.createProgram",
+        "GL.getProgramParameter",
+        "GL.getShaderParameter",
+        "GL.getProgramInfoLog",
+        "GL.getShaderInfoLog",
+        "GL.bufferData",
+        "GL.bufferSubData",
+        "GL.texImage2D",
+        "GL.texSubImage2D",
+        "GL.useProgram",
+        "GL.drawElements",
+        "GL.drawArrays",
+        "GL.readPixels",
+        "CloseUp.Patch",
+        "CloseUp.Patch.prototype.step",
+        "setView",
+        "openPatch",
+        "draw",
+        "climbOut",
+        "legendCard",
+        "patchCard",
+        "readouts",
+        "window.__vis3d.sync",
+        "window.__vis3d.apply",
+        "Vis3DMath.orbitPoint",
+        "Vis3DMath.orbitLayout",
+        "Vis3DMath.sunDirection",
+        "Vis3DSurface.terrainWindow",
+        "Vis3DSurface.surfaceStructureKey",
+        "Vis3DSurface.surfaceEcologyKey",
+        "Vis3DSurface.reliefKey",
+        "Vis3DSurface.placeVegetation",
+        "Vis3DSurface.placeFungi",
+        "Vis3DSurface.modelSpec",
+        "Vis3DSurface.tierProfile",
+        "window.__onView"
+      ],
+      "absent": [],
+      "optionalAbsent": [],
+      "knownAbsent": [
+        {
+          "path": "window.__vis3d.surfaceExit",
+          "type": "undefined",
+          "wrapped": false,
+          "note": "the loader does not expose it; nothing is wrapped and no cost is claimed for it"
+        }
+      ],
+      "unreachable": [
+        {
+          "target": "surface.frame",
+          "note": "inside the surface closure; observed through the loader frame (Vis3DMath.orbitPoint), the core calls it makes, and GL submission"
+        },
+        {
+          "target": "surface.render",
+          "note": "inside the surface closure; observed through the loader frame (Vis3DMath.orbitPoint), the core calls it makes, and GL submission"
+        },
+        {
+          "target": "setStructural",
+          "note": "inside the surface closure; observed through terrainWindow / placeVegetation / modelSpec / reliefKey and GL upload counts"
+        },
+        {
+          "target": "makeTerrain",
+          "note": "inside the surface closure; observed through terrainWindow / placeVegetation / modelSpec / reliefKey and GL upload counts"
+        },
+        {
+          "target": "makeInstances",
+          "note": "inside the surface closure; observed through terrainWindow / placeVegetation / modelSpec / reliefKey and GL upload counts"
+        },
+        {
+          "target": "makeAnimals",
+          "note": "inside the surface closure; observed through terrainWindow / placeVegetation / modelSpec / reliefKey and GL upload counts"
+        }
+      ],
+      "caps": {
+        "frames": 8000,
+        "events": 400
+      },
+      "glProtos": 2,
+      "glMethods": 32,
+      "glDeclared": [
+        "GL.compileShader",
+        "GL.linkProgram",
+        "GL.createProgram",
+        "GL.getProgramParameter",
+        "GL.getShaderParameter",
+        "GL.getProgramInfoLog",
+        "GL.getShaderInfoLog",
+        "GL.bufferData",
+        "GL.bufferSubData",
+        "GL.texImage2D",
+        "GL.texSubImage2D",
+        "GL.useProgram",
+        "GL.drawElements",
+        "GL.drawArrays",
+        "GL.drawElementsInstanced",
+        "GL.drawArraysInstanced",
+        "GL.readPixels",
+        "GL.compileShader",
+        "GL.linkProgram",
+        "GL.createProgram",
+        "GL.getProgramParameter",
+        "GL.getShaderParameter",
+        "GL.getProgramInfoLog",
+        "GL.getShaderInfoLog",
+        "GL.bufferData",
+        "GL.bufferSubData",
+        "GL.texImage2D",
+        "GL.texSubImage2D",
+        "GL.useProgram",
+        "GL.drawElements",
+        "GL.drawArrays",
+        "GL.readPixels"
+      ],
+      "glDenied": [
+        "webgl2:compileShader",
+        "webgl2:linkProgram",
+        "webgl2:createProgram",
+        "webgl2:getProgramParameter",
+        "webgl2:getShaderParameter",
+        "webgl2:getProgramInfoLog",
+        "webgl2:getShaderInfoLog",
+        "webgl2:bufferData",
+        "webgl2:bufferSubData",
+        "webgl2:texImage2D",
+        "webgl2:texSubImage2D",
+        "webgl2:useProgram",
+        "webgl2:drawElements",
+        "webgl2:drawArrays",
+        "webgl2:drawElementsInstanced",
+        "webgl2:drawArraysInstanced",
+        "webgl2:readPixels",
+        "webgl1:compileShader",
+        "webgl1:linkProgram",
+        "webgl1:createProgram",
+        "webgl1:getProgramParameter",
+        "webgl1:getShaderParameter",
+        "webgl1:getProgramInfoLog",
+        "webgl1:getShaderInfoLog",
+        "webgl1:bufferData",
+        "webgl1:bufferSubData",
+        "webgl1:texImage2D",
+        "webgl1:texSubImage2D",
+        "webgl1:useProgram",
+        "webgl1:drawElements",
+        "webgl1:drawArrays",
+        "webgl1:readPixels"
+      ]
+    },
+    "calibration": {
+      "ok": true,
+      "n": 40000,
+      "bareMs": 1.2,
+      "wrappedMs": 137.7,
+      "perCallMicros": 3.412,
+      "note": "cost of one wrapped call including the counter update; a lower bound on the instrument's distortion"
+    },
+    "descents": [
+      {
+        "tag": "session-1",
+        "profiled": true,
+        "traced": true,
+        "trigger": {
+          "rafTs": 17190.9,
+          "at": 17195.8
+        },
+        "window": {
+          "id": "0c4ce0de-4f45-4080-8055-2d5cd2e6da74",
+          "kind": "descent",
+          "startedAt": 16883.5,
+          "fromIndex": 98,
+          "startedAtRaf": 16873.8,
+          "triggerRafTs": 17190.9,
+          "endedAt": 19515,
+          "viewAtTrigger": "globe",
+          "viewSettledAt": 17219.2,
+          "endView": "close",
+          "stopReason": "duration"
+        },
+        "endView": "close",
+        "viewAtTrigger": "globe",
+        "elapsedMs": 2632.9,
+        "frameCount": 62,
+        "callbackCount": 188,
+        "boundary": {
+          "id": "0c4ce0de-4f45-4080-8055-2d5cd2e6da74",
+          "kind": "descent",
+          "startedAt": 16883.5,
+          "stoppedAt": 19515,
+          "startIndex": 98,
+          "endIndexExclusive": 286,
+          "triggerAt": 17195.8,
+          "viewSettledAt": 17219.2,
+          "callbacksAtStop": 188,
+          "distinctStampsAtStop": 62,
+          "overflow": 0
+        },
+        "quality": {
+          "captureIntegrity": "intact",
+          "sampleSufficiency": "sufficient",
+          "minimumDistinctStamps": 40,
+          "distinctStamps": 62,
+          "attributionConfidence": "bounded-multi-source",
+          "acceptanceEvaluation": "not-evaluated"
+        },
+        "summary": {
+          "intervals": [
+            16.4,
+            16.8,
+            16.7,
+            33.3,
+            16.7,
+            16.7,
+            66.6,
+            66.8,
+            16.7,
+            33.4,
+            17,
+            33,
+            734.1,
+            66.7,
+            66.8,
+            83.4,
+            16.7,
+            16.7,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            33.4,
+            16.6,
+            16.8,
+            16.7,
+            16.6,
+            33.4,
+            33.3,
+            16.7,
+            16.7,
+            16.7,
+            33.3,
+            16.8,
+            16.6,
+            66.8,
+            50,
+            50.2,
+            49.9,
+            33.3,
+            50.1,
+            50,
+            16.8,
+            66.8,
+            33.2,
+            16.7,
+            33.4,
+            50,
+            50,
+            16.8,
+            33.3,
+            50.1,
+            33.3,
+            33.4,
+            16.7,
+            33.3,
+            16.8,
+            16.7,
+            16.6,
+            16.7,
+            16.7
+          ],
+          "span": 2602.4,
+          "jsTotal": 2016.1,
+          "unaccountedMs": 586.3
+        },
+        "maxInterval": {
+          "i": 138,
+          "t": 17958,
+          "fromT": 17223.9,
+          "d": 734.1,
+          "ownerCount": 4,
+          "owners": [
+            134,
+            135,
+            136,
+            137
+          ],
+          "owner": 137,
+          "ownerDurs": [
+            12.7,
+            714.1,
+            0.2,
+            1.4
+          ],
+          "callbacksAtStamp": [
+            {
+              "i": 134,
+              "dur": 12.7,
+              "kind": "game",
+              "patchSteps": 4,
+              "glCalls": 0,
+              "glMs": 0
+            },
+            {
+              "i": 135,
+              "dur": 714.1,
+              "kind": "vis3d",
+              "patchSteps": 0,
+              "glCalls": 208,
+              "glMs": 307.5
+            },
+            {
+              "i": 136,
+              "dur": 0.2,
+              "kind": "sampler",
+              "patchSteps": 0,
+              "glCalls": 0,
+              "glMs": 0
+            },
+            {
+              "i": 137,
+              "dur": 1.4,
+              "kind": "other",
+              "patchSteps": 0,
+              "glCalls": 0,
+              "glMs": 0
+            }
+          ],
+          "callbackWork": 728.4,
+          "outsideMs": 5.7
+        },
+        "ownerFrame": {
+          "i": 137,
+          "t": 17223.9,
+          "entry": 17957.3,
+          "exit": 17958.7,
+          "dur": 1.4,
+          "kind": "other",
+          "patchSteps": 0,
+          "structural": 0,
+          "keys": 0,
+          "veg": 0,
+          "glCalls": 0,
+          "glMs": 0,
+          "ms": {
+            "draw": 0.8999999761581421
+          }
+        },
+        "ownerFrames": [
+          {
+            "i": 134,
+            "t": 17223.9,
+            "entry": 17228.6,
+            "exit": 17241.3,
+            "dur": 12.7,
+            "kind": "game",
+            "patchSteps": 4,
+            "structural": 0,
+            "keys": 0,
+            "veg": 0,
+            "glCalls": 0,
+            "glMs": 0,
+            "ms": {
+              "step": 5.300000071525574,
+              "draw": 0
+            }
+          },
+          {
+            "i": 135,
+            "t": 17223.9,
+            "entry": 17242.6,
+            "exit": 17956.7,
+            "dur": 714.1,
+            "kind": "vis3d",
+            "patchSteps": 0,
+            "structural": 4,
+            "keys": 2,
+            "veg": 16,
+            "glCalls": 208,
+            "glMs": 307.5,
+            "ms": {
+              "orbitLayout": 0,
+              "orbitPoint": 0,
+              "sunDirection": 0,
+              "surfaceStructureKey": 0.5,
+              "tierProfile": 0,
+              "terrainWindow": 13.5,
+              "placeVegetation": 16.90000009536743,
+              "placeFungi": 3.200000047683716,
+              "modelSpec": 16.899999976158142,
+              "surfaceEcologyKey": 4.799999952316284,
+              "reliefKey": 4.300000071525574
+            }
+          },
+          {
+            "i": 136,
+            "t": 17223.9,
+            "entry": 17957,
+            "exit": 17957.2,
+            "dur": 0.2,
+            "kind": "sampler",
+            "patchSteps": 0,
+            "structural": 0,
+            "keys": 0,
+            "veg": 0,
+            "glCalls": 0,
+            "glMs": 0,
+            "ms": {}
+          },
+          {
+            "i": 137,
+            "t": 17223.9,
+            "entry": 17957.3,
+            "exit": 17958.7,
+            "dur": 1.4,
+            "kind": "other",
+            "patchSteps": 0,
+            "structural": 0,
+            "keys": 0,
+            "veg": 0,
+            "glCalls": 0,
+            "glMs": 0,
+            "ms": {
+              "draw": 0.8999999761581421
+            }
+          }
+        ],
+        "ownerCount": 4,
+        "callbackWork": 728.4,
+        "outsideMs": 5.7,
+        "nextFrame": {
+          "i": 138,
+          "t": 17958,
+          "entry": 17979.3,
+          "exit": 18006,
+          "dur": 26.7,
+          "kind": "game",
+          "patchSteps": 4,
+          "structural": 0,
+          "keys": 0,
+          "veg": 0,
+          "glCalls": 0,
+          "glMs": 0,
+          "ms": {
+            "step": 26.600000023841858,
+            "draw": 0
+          }
+        },
+        "nextFrames": [
+          138,
+          139,
+          140
+        ],
+        "stamps": 62,
+        "callbacksPerStamp": 3.032258064516129,
+        "longestCallback": {
+          "i": 135,
+          "t": 17223.9,
+          "entry": 17242.6,
+          "exit": 17956.7,
+          "dur": 714.1,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "structural": 4,
+          "keys": 2,
+          "veg": 16,
+          "glCalls": 208,
+          "glMs": 307.5,
+          "gl": {
+            "bufferData": [
+              142,
+              4.1000001430511475
+            ],
+            "createProgram": [
+              4,
+              0
+            ],
+            "compileShader": [
+              8,
+              0.10000002384185791
+            ],
+            "linkProgram": [
+              4,
+              0.09999990463256836
+            ],
+            "getProgramInfoLog": [
+              4,
+              289.9999998807907
+            ],
+            "getShaderInfoLog": [
+              8,
+              5.6000001430511475
+            ],
+            "getProgramParameter": [
+              12,
+              7.300000071525574
+            ],
+            "useProgram": [
+              5,
+              0.10000002384185791
+            ],
+            "drawElements": [
+              2,
+              0
+            ],
+            "drawArraysInstanced": [
+              9,
+              0.19999992847442627
+            ],
+            "drawElementsInstanced": [
+              10,
+              0
+            ]
+          },
+          "ms": {
+            "orbitLayout": 0,
+            "orbitPoint": 0,
+            "sunDirection": 0,
+            "surfaceStructureKey": 0.5,
+            "tierProfile": 0,
+            "terrainWindow": 13.5,
+            "placeVegetation": 16.90000009536743,
+            "placeFungi": 3.200000047683716,
+            "modelSpec": 16.899999976158142,
+            "surfaceEcologyKey": 4.799999952316284,
+            "reliefKey": 4.300000071525574
+          }
+        },
+        "classes": {
+          "game": 52,
+          "vis3d": 62,
+          "sampler": 61,
+          "other": 13
+        },
+        "patchStepCalls": 206,
+        "structuralFrames": [
+          135,
+          139,
+          142,
+          145,
+          148,
+          151,
+          154,
+          157,
+          160,
+          163,
+          166,
+          169,
+          172,
+          175,
+          178,
+          181,
+          184,
+          187,
+          190,
+          193,
+          196,
+          199,
+          202,
+          205,
+          208,
+          211,
+          214,
+          217,
+          220,
+          223,
+          226,
+          229,
+          232,
+          235,
+          238,
+          241,
+          244,
+          248,
+          251,
+          254,
+          257,
+          260,
+          263,
+          266,
+          269,
+          272,
+          275,
+          278,
+          281,
+          284
+        ],
+        "keyFrames": [
+          135,
+          139,
+          142,
+          145,
+          148,
+          151,
+          154,
+          157,
+          160,
+          163,
+          166,
+          169,
+          172,
+          175,
+          178,
+          181,
+          184,
+          187,
+          190,
+          193,
+          196,
+          199,
+          202,
+          205,
+          208,
+          211,
+          214,
+          217,
+          220,
+          223,
+          226,
+          229,
+          232,
+          235,
+          238,
+          241,
+          244,
+          248,
+          251,
+          254,
+          257,
+          260,
+          263,
+          266,
+          269,
+          272,
+          275,
+          278,
+          281,
+          284
+        ],
+        "vegFrames": [
+          133,
+          135,
+          148
+        ],
+        "gl": {
+          "useProgram": {
+            "n": 390,
+            "ms": 8.5,
+            "maxMs": 2.9
+          },
+          "drawElements": {
+            "n": 136,
+            "ms": 2.2,
+            "maxMs": 0.8
+          },
+          "drawArrays": {
+            "n": 12,
+            "ms": 0.4,
+            "maxMs": 0.2
+          },
+          "bufferData": {
+            "n": 143,
+            "ms": 4.1,
+            "maxMs": 4.1
+          },
+          "createProgram": {
+            "n": 4,
+            "ms": 0,
+            "maxMs": 0
+          },
+          "compileShader": {
+            "n": 8,
+            "ms": 0.1,
+            "maxMs": 0.1
+          },
+          "linkProgram": {
+            "n": 4,
+            "ms": 0.1,
+            "maxMs": 0.1
+          },
+          "getProgramInfoLog": {
+            "n": 4,
+            "ms": 290,
+            "maxMs": 290
+          },
+          "getShaderInfoLog": {
+            "n": 8,
+            "ms": 5.6,
+            "maxMs": 5.6
+          },
+          "getProgramParameter": {
+            "n": 12,
+            "ms": 7.3,
+            "maxMs": 7.3
+          },
+          "drawArraysInstanced": {
+            "n": 450,
+            "ms": 2.7,
+            "maxMs": 0.8
+          },
+          "drawElementsInstanced": {
+            "n": 546,
+            "ms": 3.5,
+            "maxMs": 1
+          },
+          "bufferSubData": {
+            "n": 1613,
+            "ms": 28,
+            "maxMs": 2
+          }
+        },
+        "calls": {
+          "draw": 7,
+          "orbitLayout": 1.9,
+          "orbitPoint": 0.3,
+          "sunDirection": 1,
+          "readouts": 16.2,
+          "step": 534,
+          "tierProfile": 0.1,
+          "sync": 4.1,
+          "CloseUp.Patch": 8.3,
+          "openPatch": 13.9,
+          "patchCard": 17.3,
+          "legendCard": 2.8,
+          "setView": 23,
+          "surfaceStructureKey": 12.5,
+          "terrainWindow": 13.5,
+          "placeVegetation": 16.9,
+          "placeFungi": 3.2,
+          "modelSpec": 17.1,
+          "surfaceEcologyKey": 16.9,
+          "reliefKey": 111.4
+        },
+        "sessionCalls": {
+          "game": 700,
+          "ui": 272,
+          "vis3d": 645,
+          "veg": 19,
+          "patch": 1,
+          "structure": 310,
+          "key": 155
+        },
+        "sessionCallsMs": {
+          "game:step": 2419.2999995946884,
+          "ui:draw": 96.69999933242798,
+          "vis3d:orbitLayout": 4.399999976158142,
+          "vis3d:orbitPoint": 5.399999618530273,
+          "vis3d:sunDirection": 2.5,
+          "ui:readouts": 63.49999988079071,
+          "ui:legendCard": 4.400000095367432,
+          "ui:sync": 49.50000011920929,
+          "ui:setView": 99.60000002384186,
+          "veg:tierProfile": 0.09999990463256836,
+          "patch:CloseUp.Patch": 8.300000071525574,
+          "ui:openPatch": 13.900000095367432,
+          "ui:patchCard": 37.700000166893005,
+          "structure:surfaceStructureKey": 21.00000011920929,
+          "structure:terrainWindow": 13.5,
+          "veg:placeVegetation": 16.90000009536743,
+          "veg:placeFungi": 3.200000047683716,
+          "veg:modelSpec": 17.100000023841858,
+          "structure:surfaceEcologyKey": 30.700000166893005,
+          "key:reliefKey": 374.900000333786
+        },
+        "sessionOutsideMs": {
+          "game:step": 28.90000021457672,
+          "ui:draw": 68.69999992847443,
+          "vis3d:orbitLayout": 0,
+          "vis3d:orbitPoint": 0,
+          "vis3d:sunDirection": 0.2999999523162842,
+          "gl:useProgram": 0,
+          "gl:drawElements": 0.10000002384185791,
+          "gl:drawArrays": 0.20000004768371582,
+          "ui:readouts": 7.799999952316284,
+          "ui:legendCard": 1.600000023841858,
+          "ui:sync": 45.40000009536743,
+          "ui:setView": 76.60000002384186
+        },
+        "sessionGl": {
+          "useProgram": {
+            "n": 1314,
+            "ms": 22,
+            "maxMs": 2.9
+          },
+          "drawElements": {
+            "n": 491,
+            "ms": 7.1,
+            "maxMs": 0.5
+          },
+          "drawArrays": {
+            "n": 61,
+            "ms": 1.4,
+            "maxMs": 0.2
+          },
+          "bufferData": {
+            "n": 143,
+            "ms": 4.1,
+            "maxMs": 0.4
+          },
+          "createProgram": {
+            "n": 4,
+            "ms": 0,
+            "maxMs": 0
+          },
+          "compileShader": {
+            "n": 8,
+            "ms": 0.1,
+            "maxMs": 0.1
+          },
+          "linkProgram": {
+            "n": 4,
+            "ms": 0.1,
+            "maxMs": 0.1
+          },
+          "getProgramInfoLog": {
+            "n": 4,
+            "ms": 290,
+            "maxMs": 102.7
+          },
+          "getShaderInfoLog": {
+            "n": 8,
+            "ms": 5.6,
+            "maxMs": 2.2
+          },
+          "getProgramParameter": {
+            "n": 12,
+            "ms": 7.3,
+            "maxMs": 4.3
+          },
+          "drawArraysInstanced": {
+            "n": 1386,
+            "ms": 5.2,
+            "maxMs": 0.6
+          },
+          "drawElementsInstanced": {
+            "n": 1690,
+            "ms": 8.6,
+            "maxMs": 1.7
+          },
+          "bufferSubData": {
+            "n": 5045,
+            "ms": 85.2,
+            "maxMs": 4.4
+          }
+        },
+        "onView": [
+          {
+            "at": 17228.1,
+            "sinceTriggerMs": 32.3,
+            "view": "close"
+          }
+        ],
+        "optionalAbsent": [],
+        "state": {
+          "ok": true,
+          "at": 22812.7,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "patchTime": 7.104,
+          "population": 32,
+          "alive": 31,
+          "food": 24,
+          "foodMax": 50,
+          "lineages": 6,
+          "triangles": 58922,
+          "geometries": 28,
+          "textures": 2,
+          "error": null
+        },
+        "stateBefore": {
+          "ok": true,
+          "view": "globe",
+          "playing": true,
+          "speed": null,
+          "hasPatch": false,
+          "patchTime": null,
+          "population": null,
+          "alive": null,
+          "food": null,
+          "foodMax": null,
+          "lineages": null,
+          "selected": null,
+          "triangles": 29120,
+          "geometries": 4,
+          "textures": 2,
+          "at": 14865.5,
+          "error": null
+        },
+        "stateAfter": {
+          "ok": true,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "hasPatch": true,
+          "patchTime": 7.05,
+          "population": 32,
+          "alive": 31,
+          "food": 24,
+          "foodMax": 50,
+          "lineages": 6,
+          "selected": null,
+          "triangles": 58922,
+          "geometries": 28,
+          "textures": 2,
+          "at": 22688.1,
+          "error": null
+        },
+        "equivalence": {
+          "before": {
+            "ok": true,
+            "view": "globe",
+            "playing": true,
+            "speed": null,
+            "hasPatch": false,
+            "patchTime": null,
+            "population": null,
+            "alive": null,
+            "food": null,
+            "foodMax": null,
+            "lineages": null,
+            "selected": null,
+            "triangles": 29120,
+            "geometries": 4,
+            "textures": 2,
+            "at": 14865.5,
+            "error": null
+          },
+          "after": {
+            "ok": true,
+            "view": "close",
+            "playing": true,
+            "speed": null,
+            "hasPatch": true,
+            "patchTime": 7.05,
+            "population": 32,
+            "alive": 31,
+            "food": 24,
+            "foodMax": 50,
+            "lineages": 6,
+            "selected": null,
+            "triangles": 58922,
+            "geometries": 28,
+            "textures": 2,
+            "at": 22688.1,
+            "error": null
+          },
+          "differences": [
+            {
+              "field": "population",
+              "before": null,
+              "after": 32
+            },
+            {
+              "field": "alive",
+              "before": null,
+              "after": 31
+            },
+            {
+              "field": "food",
+              "before": null,
+              "after": 24
+            },
+            {
+              "field": "triangles",
+              "before": 29120,
+              "after": 58922
+            },
+            {
+              "field": "patchTime",
+              "before": null,
+              "after": 7.05
+            }
+          ],
+          "note": "the window changed population, alive, food, triangles, patchTime; a descent compared with another must account for it"
+        },
+        "profile": {
+          "started": true,
+          "intervalMicros": 100,
+          "ok": true,
+          "file": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\descent-attribution-profile-session-1-2b21e91b-2026-12-02T02-49-38-659Z-638b5c.cpuprofile.json",
+          "bytes": 340684,
+          "samples": 3749,
+          "nodes": 582,
+          "durationMs": 7491081,
+          "attribution": {
+            "ok": true,
+            "totalMs": 7519.651,
+            "samples": 3749,
+            "functions": 443,
+            "top": [
+              {
+                "functionName": "(program)",
+                "url": "",
+                "line": 0,
+                "selfMs": 2833.435,
+                "pct": 37.68
+              },
+              {
+                "functionName": "step",
+                "url": "http://localhost:58253/closeup.js",
+                "line": 771,
+                "selfMs": 827.965,
+                "pct": 11.011
+              },
+              {
+                "functionName": "w",
+                "url": "",
+                "line": 117,
+                "selfMs": 537.091,
+                "pct": 7.142
+              },
+              {
+                "functionName": "(idle)",
+                "url": "",
+                "line": 0,
+                "selfMs": 428.322,
+                "pct": 5.696
+              },
+              {
+                "functionName": "getProgramInfoLog",
+                "url": "",
+                "line": 0,
+                "selfMs": 278.939,
+                "pct": 3.709
+              },
+              {
+                "functionName": "reliefKey",
+                "url": "http://localhost:58253/vis3d-surface-core.js",
+                "line": 156,
+                "selfMs": 265.522,
+                "pct": 3.531
+              },
+              {
+                "functionName": "(garbage collector)",
+                "url": "",
+                "line": 0,
+                "selfMs": 138.096,
+                "pct": 1.836
+              },
+              {
+                "functionName": "dy",
+                "url": "http://localhost:58253/closeup.js",
+                "line": 644,
+                "selfMs": 131.255,
+                "pct": 1.745
+              },
+              {
+                "functionName": "dx",
+                "url": "http://localhost:58253/closeup.js",
+                "line": 638,
+                "selfMs": 105.836,
+                "pct": 1.407
+              },
+              {
+                "functionName": "step",
+                "url": "http://localhost:58253/sim.js",
+                "line": 1384,
+                "selfMs": 97.9,
+                "pct": 1.302
+              },
+              {
+                "functionName": "updateAnimals",
+                "url": "http://localhost:58253/vis3d-surface.js",
+                "line": 219,
+                "selfMs": 69.553,
+                "pct": 0.925
+              },
+              {
+                "functionName": "setFromEuler",
+                "url": "http://localhost:58253/vendor/three/three.module.min.js",
+                "line": 6,
+                "selfMs": 67.86,
+                "pct": 0.902
+              },
+              {
+                "functionName": "Kt",
+                "url": "http://localhost:58253/vendor/three/three.module.min.js",
+                "line": 6,
+                "selfMs": 65.118,
+                "pct": 0.866
+              },
+              {
+                "functionName": "(anonymous)",
+                "url": "http://localhost:58253/vendor/three/three.module.min.js",
+                "line": 6,
+                "selfMs": 46.17,
+                "pct": 0.614
+              },
+              {
+                "functionName": "bufferSubData",
+                "url": "",
+                "line": 0,
+                "selfMs": 45.936,
+                "pct": 0.611
+              },
+              {
+                "functionName": "(anonymous)",
+                "url": "http://localhost:58253/vendor/three/three.module.min.js",
+                "line": 6,
+                "selfMs": 41.011,
+                "pct": 0.545
+              },
+              {
+                "functionName": "nextRand",
+                "url": "http://localhost:58253/sim.js",
+                "line": 857,
+                "selfMs": 39.578,
+                "pct": 0.526
+              },
+              {
+                "functionName": "step",
+                "url": "http://localhost:58253/closeup.js",
+                "line": 771,
+                "selfMs": 39.153,
+                "pct": 0.521
+              },
+              {
+                "functionName": "think",
+                "url": "http://localhost:58253/closeup.js",
+                "line": 113,
+                "selfMs": 37.751,
+                "pct": 0.502
+              },
+              {
+                "functionName": "frame",
+                "url": "http://localhost:58253/vis3d-surface.js",
+                "line": 337,
+                "selfMs": 35.868,
+                "pct": 0.477
+              }
+            ],
+            "buckets": [
+              {
+                "id": "other",
+                "what": "everything not in a named bucket",
+                "ms": 2960.574,
+                "pct": 39.371,
+                "functions": 432
+              },
+              {
+                "id": "program",
+                "what": "engine program overhead",
+                "ms": 2833.435,
+                "pct": 37.68,
+                "functions": 1
+              },
+              {
+                "id": "patch.step",
+                "what": "simulation step of the close-up patch",
+                "ms": 867.118,
+                "pct": 11.531,
+                "functions": 2
+              },
+              {
+                "id": "idle",
+                "what": "idle (not attributable to script)",
+                "ms": 428.322,
+                "pct": 5.696,
+                "functions": 1
+              },
+              {
+                "id": "reliefKey",
+                "what": "terrain window key / structural rebuild trigger",
+                "ms": 272.741,
+                "pct": 3.627,
+                "functions": 2
+              },
+              {
+                "id": "gc",
+                "what": "garbage collector",
+                "ms": 138.096,
+                "pct": 1.836,
+                "functions": 1
+              },
+              {
+                "id": "patchCard",
+                "what": "close-up card drawing",
+                "ms": 15.978,
+                "pct": 0.212,
+                "functions": 2
+              },
+              {
+                "id": "render.submit",
+                "what": "renderer submission (three.js render path and GL calls)",
+                "ms": 3.387,
+                "pct": 0.045,
+                "functions": 2
+              },
+              {
+                "id": "drawPatch",
+                "what": "close-up patch drawing",
+                "ms": 0,
+                "pct": 0,
+                "functions": 0
+              }
+            ],
+            "namedMissing": [
+              "drawPatch"
+            ],
+            "note": "these required buckets never appeared on the stack: drawPatch — the run cannot attribute them, which is not the same as zero cost"
+          },
+          "error": null
+        },
+        "trace": {
+          "ok": true,
+          "error": null,
+          "events": 26835,
+          "file": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\descent-attribution-trace-session-1-2b21e91b-2026-12-02T02-49-37-223Z-1cca76.trace.json",
+          "writeError": null,
+          "summary": {
+            "events": 26835,
+            "totals": [
+              {
+                "name": "FunctionCall",
+                "n": 298,
+                "ms": 2085.314,
+                "maxMs": 714.136
+              },
+              {
+                "name": "TimerFire",
+                "n": 60,
+                "ms": 27.25,
+                "maxMs": 4.259
+              },
+              {
+                "name": "UpdateLayoutTree",
+                "n": 33,
+                "ms": 16.781,
+                "maxMs": 6.247
+              },
+              {
+                "name": "PrePaint",
+                "n": 63,
+                "ms": 16.338,
+                "maxMs": 2.573
+              },
+              {
+                "name": "Layout",
+                "n": 13,
+                "ms": 16.285,
+                "maxMs": 3.088
+              },
+              {
+                "name": "MajorGC",
+                "n": 2,
+                "ms": 15.416,
+                "maxMs": 10.168
+              },
+              {
+                "name": "MinorGC",
+                "n": 7,
+                "ms": 12.289,
+                "maxMs": 3.549
+              },
+              {
+                "name": "ParseHTML",
+                "n": 28,
+                "ms": 11.185,
+                "maxMs": 2.713
+              },
+              {
+                "name": "Paint",
+                "n": 26,
+                "ms": 6.428,
+                "maxMs": 0.685
+              },
+              {
+                "name": "DrawFrame",
+                "n": 74,
+                "ms": 0,
+                "maxMs": 0
+              },
+              {
+                "name": "BeginFrame",
+                "n": 160,
+                "ms": 0,
+                "maxMs": 0
+              },
+              {
+                "name": "Commit",
+                "n": 130,
+                "ms": 0,
+                "maxMs": 0
+              }
+            ],
+            "longestTask": {
+              "name": "FunctionCall",
+              "ms": 714.136,
+              "startMs": 908514603.099,
+              "heaviestInside": [
+                {
+                  "name": "GLES2Implementation::GetProgramiv",
+                  "ms": 102.046
+                },
+                {
+                  "name": "ImplementationBase::WaitForCmd",
+                  "ms": 102.034
+                },
+                {
+                  "name": "CommandBufferHelper::Finish",
+                  "ms": 102.032
+                },
+                {
+                  "name": "CommandBufferProxyImpl::WaitForGetOffset",
+                  "ms": 101.815
+                },
+                {
+                  "name": "ThreadControllerImpl::RunTask",
+                  "ms": 101.465
+                },
+                {
+                  "name": "Scheduler::RunTask",
+                  "ms": 101.455
+                },
+                {
+                  "name": "GpuChannel::ExecuteDeferredRequest",
+                  "ms": 101.445
+                },
+                {
+                  "name": "WebGL",
+                  "ms": 101.371
+                },
+                {
+                  "name": "CommandBuffer::Flush",
+                  "ms": 101.367
+                },
+                {
+                  "name": "CommandBufferStub::OnAsyncFlush",
+                  "ms": 101.365
+                },
+                {
+                  "name": "CommandBufferService:PutChanged",
+                  "ms": 101.348
+                },
+                {
+                  "name": "ThreadPool_RunTask",
+                  "ms": 81.24
+                }
+              ],
+              "note": "a task this long whose heaviest children are not script names is consistent with driver or GPU-process work; it is a candidate, not an attribution"
+            }
+          }
+        },
+        "rawFramesFile": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\descent-attribution-session-1-2b21e91b-2026-12-02T02-49-39-375Z-4f7706.frames.json",
+        "absent": [],
+        "overflow": 0
+      },
+      {
+        "tag": "session-2",
+        "profiled": false,
+        "traced": false,
+        "trigger": {
+          "rafTs": 26516.6,
+          "at": 26546.5
+        },
+        "window": {
+          "id": "41f14275-7bd8-46c7-b320-d887e8ae3439",
+          "kind": "descent",
+          "startedAt": 26226.2,
+          "fromIndex": 586,
+          "startedAtRaf": 26232.9,
+          "triggerRafTs": 26516.6,
+          "endedAt": 28847.5,
+          "viewAtTrigger": "globe",
+          "viewSettledAt": 26560.8,
+          "endView": "close",
+          "stopReason": "duration"
+        },
+        "endView": "close",
+        "viewAtTrigger": "globe",
+        "elapsedMs": 2621.9,
+        "frameCount": 81,
+        "callbackCount": 244,
+        "boundary": {
+          "id": "41f14275-7bd8-46c7-b320-d887e8ae3439",
+          "kind": "descent",
+          "startedAt": 26226.2,
+          "stoppedAt": 28847.5,
+          "startIndex": 586,
+          "endIndexExclusive": 830,
+          "triggerAt": 26546.5,
+          "viewSettledAt": 26560.8,
+          "callbacksAtStop": 244,
+          "distinctStampsAtStop": 81,
+          "overflow": 0
+        },
+        "quality": {
+          "captureIntegrity": "intact",
+          "sampleSufficiency": "sufficient",
+          "minimumDistinctStamps": 40,
+          "distinctStamps": 81,
+          "attributionConfidence": "bounded-callback-only",
+          "acceptanceEvaluation": "not-evaluated"
+        },
+        "summary": {
+          "intervals": [
+            16.7,
+            16.7,
+            16.8,
+            16.5,
+            50.1,
+            33.3,
+            16.9,
+            16.8,
+            16.5,
+            16.6,
+            33.4,
+            16.7,
+            16.7,
+            33.4,
+            216.9,
+            33.2,
+            16.7,
+            33.5,
+            50,
+            33.3,
+            16.6,
+            16.8,
+            33.3,
+            33.4,
+            16.7,
+            16.7,
+            16.7,
+            83.4,
+            50,
+            33.4,
+            50,
+            33.4,
+            50.1,
+            50,
+            16.7,
+            16.7,
+            33.3,
+            16.7,
+            33.4,
+            33.3,
+            33.6,
+            49.8,
+            33.5,
+            16.6,
+            16.7,
+            50.1,
+            16.7,
+            33.3,
+            33.4,
+            16.8,
+            16.5,
+            16.7,
+            33.6,
+            16.7,
+            16.5,
+            16.7,
+            33.4,
+            33.2,
+            33.4,
+            33.4,
+            16.7,
+            33.3,
+            33.4,
+            16.7,
+            33.4,
+            50,
+            50.1,
+            16.7,
+            16.7,
+            100,
+            33.4,
+            16.8,
+            16.5,
+            16.8,
+            16.7,
+            33.3,
+            50,
+            50.1,
+            33.4,
+            33.4
+          ],
+          "span": 2569.3,
+          "jsTotal": 1888.1,
+          "unaccountedMs": 681.2
+        },
+        "maxInterval": {
+          "i": 632,
+          "t": 26766.9,
+          "fromT": 26550,
+          "d": 216.9,
+          "ownerCount": 4,
+          "owners": [
+            628,
+            629,
+            630,
+            631
+          ],
+          "owner": 631,
+          "ownerDurs": [
+            4.3,
+            182.8,
+            0,
+            0.5
+          ],
+          "callbacksAtStamp": [
+            {
+              "i": 628,
+              "dur": 4.3,
+              "kind": "game",
+              "patchSteps": 4,
+              "glCalls": 0,
+              "glMs": 0
+            },
+            {
+              "i": 629,
+              "dur": 182.8,
+              "kind": "vis3d",
+              "patchSteps": 0,
+              "glCalls": 141,
+              "glMs": 59.8
+            },
+            {
+              "i": 630,
+              "dur": 0,
+              "kind": "sampler",
+              "patchSteps": 0,
+              "glCalls": 0,
+              "glMs": 0
+            },
+            {
+              "i": 631,
+              "dur": 0.5,
+              "kind": "other",
+              "patchSteps": 0,
+              "glCalls": 0,
+              "glMs": 0
+            }
+          ],
+          "callbackWork": 187.6,
+          "outsideMs": 29.3
+        },
+        "ownerFrame": {
+          "i": 631,
+          "t": 26550,
+          "entry": 26777.9,
+          "exit": 26778.4,
+          "dur": 0.5,
+          "kind": "other",
+          "patchSteps": 0,
+          "structural": 0,
+          "keys": 0,
+          "veg": 0,
+          "glCalls": 0,
+          "glMs": 0,
+          "ms": {
+            "draw": 0.10000002384185791
+          }
+        },
+        "ownerFrames": [
+          {
+            "i": 628,
+            "t": 26550,
+            "entry": 26590.7,
+            "exit": 26595,
+            "dur": 4.3,
+            "kind": "game",
+            "patchSteps": 4,
+            "structural": 0,
+            "keys": 0,
+            "veg": 0,
+            "glCalls": 0,
+            "glMs": 0,
+            "ms": {
+              "step": 3.799999952316284,
+              "draw": 0.10000002384185791
+            }
+          },
+          {
+            "i": 629,
+            "t": 26550,
+            "entry": 26595,
+            "exit": 26777.8,
+            "dur": 182.8,
+            "kind": "vis3d",
+            "patchSteps": 0,
+            "structural": 4,
+            "keys": 2,
+            "veg": 17,
+            "glCalls": 141,
+            "glMs": 59.8,
+            "ms": {
+              "orbitLayout": 0,
+              "orbitPoint": 0,
+              "sunDirection": 0,
+              "surfaceStructureKey": 0.10000002384185791,
+              "tierProfile": 0,
+              "terrainWindow": 1.2999999523162842,
+              "placeVegetation": 0.7999999523162842,
+              "placeFungi": 0.10000002384185791,
+              "modelSpec": 0.10000002384185791,
+              "surfaceEcologyKey": 0,
+              "reliefKey": 2.8000000715255737
+            }
+          },
+          {
+            "i": 630,
+            "t": 26550,
+            "entry": 26777.8,
+            "exit": 26777.8,
+            "dur": 0,
+            "kind": "sampler",
+            "patchSteps": 0,
+            "structural": 0,
+            "keys": 0,
+            "veg": 0,
+            "glCalls": 0,
+            "glMs": 0,
+            "ms": {}
+          },
+          {
+            "i": 631,
+            "t": 26550,
+            "entry": 26777.9,
+            "exit": 26778.4,
+            "dur": 0.5,
+            "kind": "other",
+            "patchSteps": 0,
+            "structural": 0,
+            "keys": 0,
+            "veg": 0,
+            "glCalls": 0,
+            "glMs": 0,
+            "ms": {
+              "draw": 0.10000002384185791
+            }
+          }
+        ],
+        "ownerCount": 4,
+        "callbackWork": 187.6,
+        "outsideMs": 29.3,
+        "nextFrame": {
+          "i": 632,
+          "t": 26766.9,
+          "entry": 26789.1,
+          "exit": 26807.4,
+          "dur": 18.3,
+          "kind": "game",
+          "patchSteps": 4,
+          "structural": 0,
+          "keys": 0,
+          "veg": 0,
+          "glCalls": 0,
+          "glMs": 0,
+          "ms": {
+            "step": 18.199999928474426,
+            "draw": 0
+          }
+        },
+        "nextFrames": [
+          632,
+          633,
+          634
+        ],
+        "stamps": 81,
+        "callbacksPerStamp": 3.0123456790123457,
+        "longestCallback": {
+          "i": 629,
+          "t": 26550,
+          "entry": 26595,
+          "exit": 26777.8,
+          "dur": 182.8,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "structural": 4,
+          "keys": 2,
+          "veg": 17,
+          "glCalls": 141,
+          "glMs": 59.8,
+          "gl": {
+            "bufferData": [
+              76,
+              1.1999999284744263
+            ],
+            "createProgram": [
+              4,
+              0.09999990463256836
+            ],
+            "compileShader": [
+              8,
+              0.20000004768371582
+            ],
+            "linkProgram": [
+              4,
+              0
+            ],
+            "getProgramInfoLog": [
+              4,
+              53.299999952316284
+            ],
+            "getShaderInfoLog": [
+              8,
+              3
+            ],
+            "getProgramParameter": [
+              12,
+              1.8000000715255737
+            ],
+            "useProgram": [
+              5,
+              0.10000002384185791
+            ],
+            "drawElements": [
+              2,
+              0.10000002384185791
+            ],
+            "drawArraysInstanced": [
+              9,
+              0
+            ],
+            "drawElementsInstanced": [
+              9,
+              0
+            ]
+          },
+          "ms": {
+            "orbitLayout": 0,
+            "orbitPoint": 0,
+            "sunDirection": 0,
+            "surfaceStructureKey": 0.10000002384185791,
+            "tierProfile": 0,
+            "terrainWindow": 1.2999999523162842,
+            "placeVegetation": 0.7999999523162842,
+            "placeFungi": 0.10000002384185791,
+            "modelSpec": 0.10000002384185791,
+            "surfaceEcologyKey": 0,
+            "reliefKey": 2.8000000715255737
+          }
+        },
+        "classes": {
+          "game": 69,
+          "vis3d": 81,
+          "sampler": 80,
+          "other": 14
+        },
+        "patchStepCalls": 274,
+        "structuralFrames": [
+          629,
+          633,
+          636,
+          639,
+          642,
+          645,
+          648,
+          651,
+          654,
+          657,
+          660,
+          663,
+          666,
+          669,
+          672,
+          675,
+          678,
+          681,
+          684,
+          687,
+          690,
+          693,
+          696,
+          699,
+          702,
+          705,
+          708,
+          711,
+          714,
+          717,
+          720,
+          723,
+          726,
+          729,
+          732,
+          735,
+          738,
+          741,
+          744,
+          747,
+          750,
+          753,
+          756,
+          759,
+          762,
+          765,
+          768,
+          771,
+          774,
+          777,
+          780,
+          783,
+          786,
+          789,
+          792,
+          795,
+          798,
+          801,
+          804,
+          807,
+          810,
+          813,
+          816,
+          819,
+          822,
+          825,
+          828
+        ],
+        "keyFrames": [
+          629,
+          633,
+          636,
+          639,
+          642,
+          645,
+          648,
+          651,
+          654,
+          657,
+          660,
+          663,
+          666,
+          669,
+          672,
+          675,
+          678,
+          681,
+          684,
+          687,
+          690,
+          693,
+          696,
+          699,
+          702,
+          705,
+          708,
+          711,
+          714,
+          717,
+          720,
+          723,
+          726,
+          729,
+          732,
+          735,
+          738,
+          741,
+          744,
+          747,
+          750,
+          753,
+          756,
+          759,
+          762,
+          765,
+          768,
+          771,
+          774,
+          777,
+          780,
+          783,
+          786,
+          789,
+          792,
+          795,
+          798,
+          801,
+          804,
+          807,
+          810,
+          813,
+          816,
+          819,
+          822,
+          825,
+          828
+        ],
+        "vegFrames": [
+          627,
+          629,
+          642
+        ],
+        "gl": {
+          "useProgram": {
+            "n": 517,
+            "ms": 9.2,
+            "maxMs": 1.6
+          },
+          "drawElements": {
+            "n": 176,
+            "ms": 2,
+            "maxMs": 0.4
+          },
+          "drawArrays": {
+            "n": 14,
+            "ms": 0.1,
+            "maxMs": 0.1
+          },
+          "bufferData": {
+            "n": 78,
+            "ms": 1.4,
+            "maxMs": 1.2
+          },
+          "createProgram": {
+            "n": 4,
+            "ms": 0.1,
+            "maxMs": 0.1
+          },
+          "compileShader": {
+            "n": 8,
+            "ms": 0.2,
+            "maxMs": 0.2
+          },
+          "linkProgram": {
+            "n": 4,
+            "ms": 0,
+            "maxMs": 0
+          },
+          "getProgramInfoLog": {
+            "n": 4,
+            "ms": 53.3,
+            "maxMs": 53.3
+          },
+          "getShaderInfoLog": {
+            "n": 8,
+            "ms": 3,
+            "maxMs": 3
+          },
+          "getProgramParameter": {
+            "n": 12,
+            "ms": 1.8,
+            "maxMs": 1.8
+          },
+          "drawArraysInstanced": {
+            "n": 603,
+            "ms": 2.2,
+            "maxMs": 0.3
+          },
+          "drawElementsInstanced": {
+            "n": 641,
+            "ms": 5.4,
+            "maxMs": 2
+          },
+          "bufferSubData": {
+            "n": 2170,
+            "ms": 74.9,
+            "maxMs": 12.4
+          }
+        },
+        "calls": {
+          "draw": 12.5,
+          "orbitLayout": 13.7,
+          "orbitPoint": 0.8,
+          "sunDirection": 0.3,
+          "readouts": 18.7,
+          "step": 711.8,
+          "tierProfile": 0,
+          "sync": 10,
+          "CloseUp.Patch": 3.6,
+          "openPatch": 3.6,
+          "patchCard": 12.8,
+          "legendCard": 0.3,
+          "setView": 14.2,
+          "surfaceStructureKey": 7,
+          "terrainWindow": 1.3,
+          "placeVegetation": 0.8,
+          "placeFungi": 0.1,
+          "modelSpec": 0.3,
+          "surfaceEcologyKey": 8.1,
+          "reliefKey": 197.8
+        },
+        "sessionCalls": {
+          "game": 1042,
+          "ui": 448,
+          "vis3d": 1026,
+          "veg": 38,
+          "patch": 2,
+          "structure": 462,
+          "key": 231
+        },
+        "sessionCallsMs": {
+          "game:step": 3472.0000005960464,
+          "ui:draw": 291.499999165535,
+          "vis3d:orbitLayout": 19.09999966621399,
+          "vis3d:orbitPoint": 6.7999995946884155,
+          "vis3d:sunDirection": 2.9000000953674316,
+          "ui:readouts": 123.70000004768372,
+          "ui:legendCard": 8.000000238418579,
+          "ui:sync": 127.60000014305115,
+          "ui:setView": 218.19999992847443,
+          "veg:tierProfile": 0.09999990463256836,
+          "patch:CloseUp.Patch": 11.899999976158142,
+          "ui:openPatch": 17.5,
+          "ui:patchCard": 51.89999997615814,
+          "structure:surfaceStructureKey": 28.799999833106995,
+          "structure:terrainWindow": 14.799999952316284,
+          "veg:placeVegetation": 17.700000047683716,
+          "veg:placeFungi": 3.3000000715255737,
+          "veg:modelSpec": 17.40000009536743,
+          "structure:surfaceEcologyKey": 39.39999997615814,
+          "key:reliefKey": 597.2000000476837
+        },
+        "sessionOutsideMs": {
+          "game:step": 28.90000021457672,
+          "ui:draw": 188,
+          "vis3d:orbitLayout": 0,
+          "vis3d:orbitPoint": 0,
+          "vis3d:sunDirection": 0.2999999523162842,
+          "gl:useProgram": 0,
+          "gl:drawElements": 0.10000002384185791,
+          "gl:drawArrays": 0.20000004768371582,
+          "ui:readouts": 13,
+          "ui:legendCard": 4.900000095367432,
+          "ui:sync": 113.50000011920929,
+          "ui:setView": 181
+        },
+        "sessionGl": {
+          "useProgram": {
+            "n": 2039,
+            "ms": 33.2,
+            "maxMs": 2.9
+          },
+          "drawElements": {
+            "n": 797,
+            "ms": 10.5,
+            "maxMs": 0.7
+          },
+          "drawArrays": {
+            "n": 113,
+            "ms": 1.7,
+            "maxMs": 0.2
+          },
+          "bufferData": {
+            "n": 221,
+            "ms": 5.5,
+            "maxMs": 0.6
+          },
+          "createProgram": {
+            "n": 8,
+            "ms": 0.1,
+            "maxMs": 0.1
+          },
+          "compileShader": {
+            "n": 16,
+            "ms": 0.3,
+            "maxMs": 0.1
+          },
+          "linkProgram": {
+            "n": 8,
+            "ms": 0.1,
+            "maxMs": 0.1
+          },
+          "getProgramInfoLog": {
+            "n": 8,
+            "ms": 343.3,
+            "maxMs": 102.7
+          },
+          "getShaderInfoLog": {
+            "n": 16,
+            "ms": 8.6,
+            "maxMs": 2.2
+          },
+          "getProgramParameter": {
+            "n": 24,
+            "ms": 9.1,
+            "maxMs": 4.3
+          },
+          "drawArraysInstanced": {
+            "n": 2061,
+            "ms": 7.6,
+            "maxMs": 0.6
+          },
+          "drawElementsInstanced": {
+            "n": 2415,
+            "ms": 14.3,
+            "maxMs": 2
+          },
+          "bufferSubData": {
+            "n": 7479,
+            "ms": 164.6,
+            "maxMs": 11.5
+          }
+        },
+        "onView": [
+          {
+            "at": 26590,
+            "sinceTriggerMs": 43.5,
+            "view": "close"
+          }
+        ],
+        "optionalAbsent": [],
+        "state": {
+          "ok": true,
+          "at": 28877.6,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "patchTime": 3.235,
+          "population": 19,
+          "alive": 19,
+          "food": 33,
+          "foodMax": 50,
+          "lineages": 6,
+          "triangles": 55267,
+          "geometries": 28,
+          "textures": 2,
+          "error": null
+        },
+        "stateBefore": {
+          "ok": true,
+          "view": "globe",
+          "playing": true,
+          "speed": null,
+          "hasPatch": true,
+          "patchTime": 7.749,
+          "population": 32,
+          "alive": 32,
+          "food": 24,
+          "foodMax": 50,
+          "lineages": 6,
+          "selected": null,
+          "triangles": 29120,
+          "geometries": 17,
+          "textures": 2,
+          "at": 26207.3,
+          "error": null
+        },
+        "stateAfter": {
+          "ok": true,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "hasPatch": true,
+          "patchTime": 3.235,
+          "population": 19,
+          "alive": 19,
+          "food": 33,
+          "foodMax": 50,
+          "lineages": 6,
+          "selected": null,
+          "triangles": 55267,
+          "geometries": 28,
+          "textures": 2,
+          "at": 28863.1,
+          "error": null
+        },
+        "equivalence": {
+          "before": {
+            "ok": true,
+            "view": "globe",
+            "playing": true,
+            "speed": null,
+            "hasPatch": true,
+            "patchTime": 7.749,
+            "population": 32,
+            "alive": 32,
+            "food": 24,
+            "foodMax": 50,
+            "lineages": 6,
+            "selected": null,
+            "triangles": 29120,
+            "geometries": 17,
+            "textures": 2,
+            "at": 26207.3,
+            "error": null
+          },
+          "after": {
+            "ok": true,
+            "view": "close",
+            "playing": true,
+            "speed": null,
+            "hasPatch": true,
+            "patchTime": 3.235,
+            "population": 19,
+            "alive": 19,
+            "food": 33,
+            "foodMax": 50,
+            "lineages": 6,
+            "selected": null,
+            "triangles": 55267,
+            "geometries": 28,
+            "textures": 2,
+            "at": 28863.1,
+            "error": null
+          },
+          "differences": [
+            {
+              "field": "population",
+              "before": 32,
+              "after": 19
+            },
+            {
+              "field": "alive",
+              "before": 32,
+              "after": 19
+            },
+            {
+              "field": "food",
+              "before": 24,
+              "after": 33
+            },
+            {
+              "field": "triangles",
+              "before": 29120,
+              "after": 55267
+            },
+            {
+              "field": "patchTime",
+              "before": 7.749,
+              "after": 3.235
+            }
+          ],
+          "note": "the window changed population, alive, food, triangles, patchTime; a descent compared with another must account for it"
+        },
+        "profile": null,
+        "trace": null,
+        "rawFramesFile": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\descent-attribution-session-2-2b21e91b-2026-12-02T02-49-45-381Z-865475.frames.json",
+        "absent": [],
+        "overflow": 0
+      },
+      {
+        "tag": "session-3",
+        "profiled": true,
+        "traced": true,
+        "trigger": {
+          "rafTs": 32772.8,
+          "at": 32842.2
+        },
+        "window": {
+          "id": "695e6ed8-0a25-4eb1-9b06-618f7acea71f",
+          "kind": "descent",
+          "startedAt": 32469.2,
+          "fromIndex": 874,
+          "startedAtRaf": 32455.8,
+          "triggerRafTs": 32772.8,
+          "endedAt": 35071.4,
+          "viewAtTrigger": "globe",
+          "viewSettledAt": 32869.1,
+          "endView": "close",
+          "stopReason": "duration"
+        },
+        "endView": "close",
+        "viewAtTrigger": "globe",
+        "elapsedMs": 2602.3,
+        "frameCount": 99,
+        "callbackCount": 298,
+        "boundary": {
+          "id": "695e6ed8-0a25-4eb1-9b06-618f7acea71f",
+          "kind": "descent",
+          "startedAt": 32469.2,
+          "stoppedAt": 35071.4,
+          "startIndex": 874,
+          "endIndexExclusive": 1172,
+          "triggerAt": 32842.2,
+          "viewSettledAt": 32869.1,
+          "callbacksAtStop": 298,
+          "distinctStampsAtStop": 99,
+          "overflow": 0
+        },
+        "quality": {
+          "captureIntegrity": "intact",
+          "sampleSufficiency": "sufficient",
+          "minimumDistinctStamps": 40,
+          "distinctStamps": 99,
+          "attributionConfidence": "bounded-multi-source",
+          "acceptanceEvaluation": "not-evaluated"
+        },
+        "summary": {
+          "intervals": [
+            16.7,
+            17.4,
+            15.9,
+            16.7,
+            50.1,
+            16.6,
+            16.8,
+            16.6,
+            16.7,
+            16.7,
+            16.9,
+            16.5,
+            33.3,
+            16.7,
+            16.6,
+            16.8,
+            100.1,
+            216.8,
+            50.1,
+            33.3,
+            16.7,
+            16.7,
+            33.3,
+            50.1,
+            50,
+            33.4,
+            16.8,
+            33.4,
+            16.6,
+            16.7,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            33.4,
+            33.4,
+            33.3,
+            16.7,
+            33.4,
+            33.3,
+            33.6,
+            16.5,
+            16.7,
+            33.3,
+            16.7,
+            33.4,
+            16.6,
+            16.8,
+            33.4,
+            16.6,
+            16.7,
+            16.7,
+            33.3,
+            33.4,
+            16.8,
+            16.6,
+            16.7,
+            33.3,
+            33.4,
+            16.7,
+            33.3,
+            33.4,
+            16.7,
+            33.4,
+            33.3,
+            16.7,
+            16.8,
+            33.3,
+            16.7,
+            16.7,
+            33.3,
+            33.3,
+            16.8,
+            16.7,
+            16.7,
+            16.7,
+            33.3,
+            33.4,
+            33.3,
+            16.7,
+            16.7,
+            16.7,
+            33.3,
+            16.8,
+            16.6,
+            33.3,
+            33.4,
+            33.5,
+            16.6,
+            16.7,
+            16.7,
+            16.7,
+            16.7,
+            16.6,
+            16.6,
+            33.5
+          ],
+          "span": 2602.6,
+          "jsTotal": 1888.8,
+          "unaccountedMs": 713.8
+        },
+        "maxInterval": {
+          "i": 929,
+          "t": 33089.7,
+          "fromT": 32872.9,
+          "d": 216.8,
+          "ownerCount": 4,
+          "owners": [
+            925,
+            926,
+            927,
+            928
+          ],
+          "owner": 928,
+          "ownerDurs": [
+            10.2,
+            181.8,
+            0,
+            0.2
+          ],
+          "callbacksAtStamp": [
+            {
+              "i": 925,
+              "dur": 10.2,
+              "kind": "game",
+              "patchSteps": 4,
+              "glCalls": 0,
+              "glMs": 0
+            },
+            {
+              "i": 926,
+              "dur": 181.8,
+              "kind": "vis3d",
+              "patchSteps": 0,
+              "glCalls": 145,
+              "glMs": 51.4
+            },
+            {
+              "i": 927,
+              "dur": 0,
+              "kind": "sampler",
+              "patchSteps": 0,
+              "glCalls": 0,
+              "glMs": 0
+            },
+            {
+              "i": 928,
+              "dur": 0.2,
+              "kind": "other",
+              "patchSteps": 0,
+              "glCalls": 0,
+              "glMs": 0
+            }
+          ],
+          "callbackWork": 192.2,
+          "outsideMs": 24.6
+        },
+        "ownerFrame": {
+          "i": 928,
+          "t": 32872.9,
+          "entry": 33094.7,
+          "exit": 33094.9,
+          "dur": 0.2,
+          "kind": "other",
+          "patchSteps": 0,
+          "structural": 0,
+          "keys": 0,
+          "veg": 0,
+          "glCalls": 0,
+          "glMs": 0,
+          "ms": {
+            "draw": 0
+          }
+        },
+        "ownerFrames": [
+          {
+            "i": 925,
+            "t": 32872.9,
+            "entry": 32902.5,
+            "exit": 32912.7,
+            "dur": 10.2,
+            "kind": "game",
+            "patchSteps": 4,
+            "structural": 0,
+            "keys": 0,
+            "veg": 0,
+            "glCalls": 0,
+            "glMs": 0,
+            "ms": {
+              "step": 9.900000095367432,
+              "draw": 0
+            }
+          },
+          {
+            "i": 926,
+            "t": 32872.9,
+            "entry": 32912.8,
+            "exit": 33094.6,
+            "dur": 181.8,
+            "kind": "vis3d",
+            "patchSteps": 0,
+            "structural": 4,
+            "keys": 2,
+            "veg": 17,
+            "glCalls": 145,
+            "glMs": 51.4,
+            "ms": {
+              "orbitLayout": 0,
+              "orbitPoint": 0,
+              "sunDirection": 0,
+              "surfaceStructureKey": 0.10000002384185791,
+              "tierProfile": 0.30000007152557373,
+              "terrainWindow": 0.6999999284744263,
+              "placeVegetation": 9.600000023841858,
+              "placeFungi": 1.399999976158142,
+              "modelSpec": 0.3999999761581421,
+              "surfaceEcologyKey": 0,
+              "reliefKey": 1
+            }
+          },
+          {
+            "i": 927,
+            "t": 32872.9,
+            "entry": 33094.7,
+            "exit": 33094.7,
+            "dur": 0,
+            "kind": "sampler",
+            "patchSteps": 0,
+            "structural": 0,
+            "keys": 0,
+            "veg": 0,
+            "glCalls": 0,
+            "glMs": 0,
+            "ms": {}
+          },
+          {
+            "i": 928,
+            "t": 32872.9,
+            "entry": 33094.7,
+            "exit": 33094.9,
+            "dur": 0.2,
+            "kind": "other",
+            "patchSteps": 0,
+            "structural": 0,
+            "keys": 0,
+            "veg": 0,
+            "glCalls": 0,
+            "glMs": 0,
+            "ms": {
+              "draw": 0
+            }
+          }
+        ],
+        "ownerCount": 4,
+        "callbackWork": 192.2,
+        "outsideMs": 24.6,
+        "nextFrame": {
+          "i": 929,
+          "t": 33089.7,
+          "entry": 33112.9,
+          "exit": 33131.5,
+          "dur": 18.6,
+          "kind": "game",
+          "patchSteps": 4,
+          "structural": 0,
+          "keys": 0,
+          "veg": 0,
+          "glCalls": 0,
+          "glMs": 0,
+          "ms": {
+            "step": 15.300000071525574,
+            "draw": 0.2999999523162842,
+            "patchCard": 2.899999976158142
+          }
+        },
+        "nextFrames": [
+          929,
+          930,
+          931
+        ],
+        "stamps": 99,
+        "callbacksPerStamp": 3.01010101010101,
+        "longestCallback": {
+          "i": 926,
+          "t": 32872.9,
+          "entry": 32912.8,
+          "exit": 33094.6,
+          "dur": 181.8,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "structural": 4,
+          "keys": 2,
+          "veg": 17,
+          "glCalls": 145,
+          "glMs": 51.4,
+          "gl": {
+            "bufferData": [
+              78,
+              0.2999999523162842
+            ],
+            "createProgram": [
+              4,
+              0
+            ],
+            "compileShader": [
+              8,
+              0.20000004768371582
+            ],
+            "linkProgram": [
+              4,
+              0.19999992847442627
+            ],
+            "getProgramInfoLog": [
+              4,
+              41
+            ],
+            "getShaderInfoLog": [
+              8,
+              4.600000023841858
+            ],
+            "getProgramParameter": [
+              12,
+              3.9000000953674316
+            ],
+            "useProgram": [
+              5,
+              0.2999999523162842
+            ],
+            "drawElements": [
+              2,
+              0.8999999761581421
+            ],
+            "drawArraysInstanced": [
+              9,
+              0
+            ],
+            "drawElementsInstanced": [
+              11,
+              0
+            ]
+          },
+          "ms": {
+            "orbitLayout": 0,
+            "orbitPoint": 0,
+            "sunDirection": 0,
+            "surfaceStructureKey": 0.10000002384185791,
+            "tierProfile": 0.30000007152557373,
+            "terrainWindow": 0.6999999284744263,
+            "placeVegetation": 9.600000023841858,
+            "placeFungi": 1.399999976158142,
+            "modelSpec": 0.3999999761581421,
+            "surfaceEcologyKey": 0,
+            "reliefKey": 1
+          }
+        },
+        "classes": {
+          "game": 85,
+          "vis3d": 99,
+          "sampler": 98,
+          "other": 16
+        },
+        "patchStepCalls": 340,
+        "structuralFrames": [
+          926,
+          930,
+          933,
+          936,
+          939,
+          942,
+          945,
+          948,
+          951,
+          954,
+          957,
+          960,
+          963,
+          966,
+          969,
+          972,
+          975,
+          978,
+          981,
+          984,
+          987,
+          990,
+          993,
+          996,
+          999,
+          1002,
+          1005,
+          1008,
+          1011,
+          1014,
+          1017,
+          1020,
+          1023,
+          1026,
+          1029,
+          1032,
+          1035,
+          1038,
+          1041,
+          1044,
+          1047,
+          1050,
+          1053,
+          1056,
+          1059,
+          1062,
+          1065,
+          1068,
+          1071,
+          1074,
+          1077,
+          1080,
+          1083,
+          1086,
+          1089,
+          1092,
+          1095,
+          1098,
+          1101,
+          1104,
+          1107,
+          1110,
+          1113,
+          1116,
+          1119,
+          1122,
+          1125,
+          1128,
+          1131,
+          1134,
+          1137,
+          1140,
+          1143,
+          1146,
+          1149,
+          1152,
+          1155,
+          1158,
+          1161,
+          1164,
+          1167,
+          1170
+        ],
+        "keyFrames": [
+          926,
+          930,
+          933,
+          936,
+          939,
+          942,
+          945,
+          948,
+          951,
+          954,
+          957,
+          960,
+          963,
+          966,
+          969,
+          972,
+          975,
+          978,
+          981,
+          984,
+          987,
+          990,
+          993,
+          996,
+          999,
+          1002,
+          1005,
+          1008,
+          1011,
+          1014,
+          1017,
+          1020,
+          1023,
+          1026,
+          1029,
+          1032,
+          1035,
+          1038,
+          1041,
+          1044,
+          1047,
+          1050,
+          1053,
+          1056,
+          1059,
+          1062,
+          1065,
+          1068,
+          1071,
+          1074,
+          1077,
+          1080,
+          1083,
+          1086,
+          1089,
+          1092,
+          1095,
+          1098,
+          1101,
+          1104,
+          1107,
+          1110,
+          1113,
+          1116,
+          1119,
+          1122,
+          1125,
+          1128,
+          1131,
+          1134,
+          1137,
+          1140,
+          1143,
+          1146,
+          1149,
+          1152,
+          1155,
+          1158,
+          1161,
+          1164,
+          1167,
+          1170
+        ],
+        "vegFrames": [
+          924,
+          926,
+          948
+        ],
+        "gl": {
+          "useProgram": {
+            "n": 478,
+            "ms": 10.8,
+            "maxMs": 5.7
+          },
+          "drawElements": {
+            "n": 215,
+            "ms": 4.4,
+            "maxMs": 1.9
+          },
+          "drawArrays": {
+            "n": 17,
+            "ms": 0.2,
+            "maxMs": 0.2
+          },
+          "bufferData": {
+            "n": 78,
+            "ms": 0.3,
+            "maxMs": 0.3
+          },
+          "createProgram": {
+            "n": 4,
+            "ms": 0,
+            "maxMs": 0
+          },
+          "compileShader": {
+            "n": 8,
+            "ms": 0.2,
+            "maxMs": 0.2
+          },
+          "linkProgram": {
+            "n": 4,
+            "ms": 0.2,
+            "maxMs": 0.2
+          },
+          "getProgramInfoLog": {
+            "n": 4,
+            "ms": 41,
+            "maxMs": 41
+          },
+          "getShaderInfoLog": {
+            "n": 8,
+            "ms": 4.6,
+            "maxMs": 4.6
+          },
+          "getProgramParameter": {
+            "n": 12,
+            "ms": 3.9,
+            "maxMs": 3.9
+          },
+          "drawArraysInstanced": {
+            "n": 738,
+            "ms": 2.8,
+            "maxMs": 0.6
+          },
+          "drawElementsInstanced": {
+            "n": 811,
+            "ms": 7.3,
+            "maxMs": 1.9
+          },
+          "bufferSubData": {
+            "n": 2673,
+            "ms": 58.2,
+            "maxMs": 5.7
+          }
+        },
+        "calls": {
+          "draw": 10.1,
+          "readouts": 24.6,
+          "orbitLayout": 2.1,
+          "orbitPoint": 1.4,
+          "sunDirection": 0.9,
+          "step": 798.2,
+          "tierProfile": 0.3,
+          "sync": 3.6,
+          "CloseUp.Patch": 19,
+          "openPatch": 19.2,
+          "patchCard": 21.5,
+          "legendCard": 1.7,
+          "setView": 26.8,
+          "surfaceStructureKey": 11.6,
+          "terrainWindow": 0.7,
+          "placeVegetation": 9.6,
+          "placeFungi": 1.4,
+          "modelSpec": 0.5,
+          "surfaceEcologyKey": 8.7,
+          "reliefKey": 186.1
+        },
+        "sessionCalls": {
+          "game": 2044,
+          "ui": 787,
+          "vis3d": 1824,
+          "veg": 57,
+          "patch": 3,
+          "structure": 938,
+          "key": 469
+        },
+        "sessionCallsMs": {
+          "game:step": 6375,
+          "ui:draw": 452.899999499321,
+          "vis3d:orbitLayout": 26.100000023841858,
+          "vis3d:orbitPoint": 10.699999332427979,
+          "vis3d:sunDirection": 4.0000001192092896,
+          "ui:readouts": 176.79999995231628,
+          "ui:legendCard": 10.400000095367432,
+          "ui:sync": 135.700000166893,
+          "ui:setView": 300.60000002384186,
+          "veg:tierProfile": 0.3999999761581421,
+          "patch:CloseUp.Patch": 30.899999976158142,
+          "ui:openPatch": 36.700000047683716,
+          "ui:patchCard": 111.09999918937683,
+          "structure:surfaceStructureKey": 58.50000059604645,
+          "structure:terrainWindow": 15.49999988079071,
+          "veg:placeVegetation": 27.300000071525574,
+          "veg:placeFungi": 4.700000047683716,
+          "veg:modelSpec": 17.90000009536743,
+          "structure:surfaceEcologyKey": 61.5,
+          "key:reliefKey": 1098.7999992370605
+        },
+        "sessionOutsideMs": {
+          "game:step": 28.90000021457672,
+          "ui:draw": 304.3000000715256,
+          "vis3d:orbitLayout": 0,
+          "vis3d:orbitPoint": 0,
+          "vis3d:sunDirection": 0.2999999523162842,
+          "gl:useProgram": 0,
+          "gl:drawElements": 0.10000002384185791,
+          "gl:drawArrays": 0.20000004768371582,
+          "ui:readouts": 15.599999904632568,
+          "ui:legendCard": 5.600000023841858,
+          "ui:sync": 118.00000023841858,
+          "ui:setView": 236.60000014305115
+        },
+        "sessionGl": {
+          "useProgram": {
+            "n": 3352,
+            "ms": 51.9,
+            "maxMs": 5.6
+          },
+          "drawElements": {
+            "n": 1358,
+            "ms": 19.3,
+            "maxMs": 1.9
+          },
+          "drawArrays": {
+            "n": 142,
+            "ms": 5.6,
+            "maxMs": 3.5
+          },
+          "bufferData": {
+            "n": 299,
+            "ms": 5.8,
+            "maxMs": 0.6
+          },
+          "createProgram": {
+            "n": 12,
+            "ms": 0.1,
+            "maxMs": 0.1
+          },
+          "compileShader": {
+            "n": 24,
+            "ms": 0.5,
+            "maxMs": 0.2
+          },
+          "linkProgram": {
+            "n": 12,
+            "ms": 0.3,
+            "maxMs": 0.2
+          },
+          "getProgramInfoLog": {
+            "n": 12,
+            "ms": 384.3,
+            "maxMs": 102.7
+          },
+          "getShaderInfoLog": {
+            "n": 24,
+            "ms": 13.2,
+            "maxMs": 2.2
+          },
+          "getProgramParameter": {
+            "n": 36,
+            "ms": 13,
+            "maxMs": 4.3
+          },
+          "drawArraysInstanced": {
+            "n": 4194,
+            "ms": 18.2,
+            "maxMs": 2.8
+          },
+          "drawElementsInstanced": {
+            "n": 4569,
+            "ms": 29.4,
+            "maxMs": 2
+          },
+          "bufferSubData": {
+            "n": 15267,
+            "ms": 321.3,
+            "maxMs": 11.5
+          }
+        },
+        "onView": [
+          {
+            "at": 32901.2,
+            "sinceTriggerMs": 59,
+            "view": "close"
+          }
+        ],
+        "optionalAbsent": [],
+        "state": {
+          "ok": true,
+          "at": 39579.2,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "patchTime": 9.229,
+          "population": 31,
+          "alive": 30,
+          "food": 40,
+          "foodMax": 50,
+          "lineages": 6,
+          "triangles": 58361,
+          "geometries": 28,
+          "textures": 2,
+          "error": null
+        },
+        "stateBefore": {
+          "ok": true,
+          "view": "globe",
+          "playing": true,
+          "speed": null,
+          "hasPatch": true,
+          "patchTime": 3.902,
+          "population": 19,
+          "alive": 19,
+          "food": 35,
+          "foodMax": 50,
+          "lineages": 6,
+          "selected": null,
+          "triangles": 29120,
+          "geometries": 17,
+          "textures": 2,
+          "at": 31553.9,
+          "error": null
+        },
+        "stateAfter": {
+          "ok": true,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "hasPatch": true,
+          "patchTime": 8.795,
+          "population": 30,
+          "alive": 30,
+          "food": 37,
+          "foodMax": 50,
+          "lineages": 6,
+          "selected": null,
+          "triangles": 58124,
+          "geometries": 28,
+          "textures": 2,
+          "at": 39219.4,
+          "error": null
+        },
+        "equivalence": {
+          "before": {
+            "ok": true,
+            "view": "globe",
+            "playing": true,
+            "speed": null,
+            "hasPatch": true,
+            "patchTime": 3.902,
+            "population": 19,
+            "alive": 19,
+            "food": 35,
+            "foodMax": 50,
+            "lineages": 6,
+            "selected": null,
+            "triangles": 29120,
+            "geometries": 17,
+            "textures": 2,
+            "at": 31553.9,
+            "error": null
+          },
+          "after": {
+            "ok": true,
+            "view": "close",
+            "playing": true,
+            "speed": null,
+            "hasPatch": true,
+            "patchTime": 8.795,
+            "population": 30,
+            "alive": 30,
+            "food": 37,
+            "foodMax": 50,
+            "lineages": 6,
+            "selected": null,
+            "triangles": 58124,
+            "geometries": 28,
+            "textures": 2,
+            "at": 39219.4,
+            "error": null
+          },
+          "differences": [
+            {
+              "field": "population",
+              "before": 19,
+              "after": 30
+            },
+            {
+              "field": "alive",
+              "before": 19,
+              "after": 30
+            },
+            {
+              "field": "food",
+              "before": 35,
+              "after": 37
+            },
+            {
+              "field": "triangles",
+              "before": 29120,
+              "after": 58124
+            },
+            {
+              "field": "patchTime",
+              "before": 3.902,
+              "after": 8.795
+            }
+          ],
+          "note": "the window changed population, alive, food, triangles, patchTime; a descent compared with another must account for it"
+        },
+        "profile": {
+          "started": true,
+          "intervalMicros": 100,
+          "ok": true,
+          "file": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\descent-attribution-profile-session-3-2b21e91b-2026-12-02T02-49-55-276Z-de59ca.cpuprofile.json",
+          "bytes": 293478,
+          "samples": 4178,
+          "nodes": 452,
+          "durationMs": 7211485,
+          "attribution": {
+            "ok": true,
+            "totalMs": 7227.771,
+            "samples": 4178,
+            "functions": 347,
+            "top": [
+              {
+                "functionName": "(program)",
+                "url": "",
+                "line": 0,
+                "selfMs": 1936.578,
+                "pct": 26.794
+              },
+              {
+                "functionName": "(idle)",
+                "url": "",
+                "line": 0,
+                "selfMs": 805.261,
+                "pct": 11.141
+              },
+              {
+                "functionName": "step",
+                "url": "http://localhost:58253/closeup.js",
+                "line": 771,
+                "selfMs": 759.938,
+                "pct": 10.514
+              },
+              {
+                "functionName": "w",
+                "url": "",
+                "line": 117,
+                "selfMs": 437.015,
+                "pct": 6.046
+              },
+              {
+                "functionName": "reliefKey",
+                "url": "http://localhost:58253/vis3d-surface-core.js",
+                "line": 156,
+                "selfMs": 350.898,
+                "pct": 4.855
+              },
+              {
+                "functionName": "dx",
+                "url": "http://localhost:58253/closeup.js",
+                "line": 638,
+                "selfMs": 282.55,
+                "pct": 3.909
+              },
+              {
+                "functionName": "dy",
+                "url": "http://localhost:58253/closeup.js",
+                "line": 644,
+                "selfMs": 215.948,
+                "pct": 2.988
+              },
+              {
+                "functionName": "updatePlants",
+                "url": "http://localhost:58253/vis3d-surface.js",
+                "line": 179,
+                "selfMs": 146.524,
+                "pct": 2.027
+              },
+              {
+                "functionName": "brainRun",
+                "url": "http://localhost:58253/sim.js",
+                "line": 450,
+                "selfMs": 117.222,
+                "pct": 1.622
+              },
+              {
+                "functionName": "brainTrial",
+                "url": "http://localhost:58253/sim.js",
+                "line": 473,
+                "selfMs": 107.728,
+                "pct": 1.49
+              },
+              {
+                "functionName": "(anonymous)",
+                "url": "http://localhost:58253/vendor/three/three.module.min.js",
+                "line": 6,
+                "selfMs": 96.371,
+                "pct": 1.333
+              },
+              {
+                "functionName": "bufferSubData",
+                "url": "",
+                "line": 0,
+                "selfMs": 91.273,
+                "pct": 1.263
+              },
+              {
+                "functionName": "setFromEuler",
+                "url": "http://localhost:58253/vendor/three/three.module.min.js",
+                "line": 6,
+                "selfMs": 86.59,
+                "pct": 1.198
+              },
+              {
+                "functionName": "bindBuffer",
+                "url": "",
+                "line": 0,
+                "selfMs": 70.873,
+                "pct": 0.981
+              },
+              {
+                "functionName": "step",
+                "url": "http://localhost:58253/sim.js",
+                "line": 1384,
+                "selfMs": 67.421,
+                "pct": 0.933
+              },
+              {
+                "functionName": "updateAnimals",
+                "url": "http://localhost:58253/vis3d-surface.js",
+                "line": 219,
+                "selfMs": 64.746,
+                "pct": 0.896
+              },
+              {
+                "functionName": "nextRand",
+                "url": "http://localhost:58253/sim.js",
+                "line": 857,
+                "selfMs": 57.503,
+                "pct": 0.796
+              },
+              {
+                "functionName": "Mem",
+                "url": "http://localhost:58253/closeup.js",
+                "line": 11,
+                "selfMs": 57.296,
+                "pct": 0.793
+              },
+              {
+                "functionName": "patchCard",
+                "url": "http://localhost:58253/closeview.js",
+                "line": 163,
+                "selfMs": 56.291,
+                "pct": 0.779
+              },
+              {
+                "functionName": "think",
+                "url": "http://localhost:58253/closeup.js",
+                "line": 113,
+                "selfMs": 55.658,
+                "pct": 0.77
+              }
+            ],
+            "buckets": [
+              {
+                "id": "other",
+                "what": "everything not in a named bucket",
+                "ms": 3251.337,
+                "pct": 44.984,
+                "functions": 337
+              },
+              {
+                "id": "program",
+                "what": "engine program overhead",
+                "ms": 1936.578,
+                "pct": 26.794,
+                "functions": 1
+              },
+              {
+                "id": "idle",
+                "what": "idle (not attributable to script)",
+                "ms": 805.261,
+                "pct": 11.141,
+                "functions": 1
+              },
+              {
+                "id": "patch.step",
+                "what": "simulation step of the close-up patch",
+                "ms": 786.818,
+                "pct": 10.886,
+                "functions": 2
+              },
+              {
+                "id": "reliefKey",
+                "what": "terrain window key / structural rebuild trigger",
+                "ms": 359.578,
+                "pct": 4.975,
+                "functions": 2
+              },
+              {
+                "id": "patchCard",
+                "what": "close-up card drawing",
+                "ms": 58.076,
+                "pct": 0.804,
+                "functions": 2
+              },
+              {
+                "id": "gc",
+                "what": "garbage collector",
+                "ms": 26.782,
+                "pct": 0.371,
+                "functions": 1
+              },
+              {
+                "id": "render.submit",
+                "what": "renderer submission (three.js render path and GL calls)",
+                "ms": 3.341,
+                "pct": 0.046,
+                "functions": 1
+              },
+              {
+                "id": "drawPatch",
+                "what": "close-up patch drawing",
+                "ms": 0,
+                "pct": 0,
+                "functions": 0
+              }
+            ],
+            "namedMissing": [
+              "drawPatch"
+            ],
+            "note": "these required buckets never appeared on the stack: drawPatch — the run cannot attribute them, which is not the same as zero cost"
+          },
+          "error": null
+        },
+        "trace": {
+          "ok": true,
+          "error": null,
+          "events": 32086,
+          "file": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\descent-attribution-trace-session-3-2b21e91b-2026-12-02T02-49-52-805Z-d2fa99.trace.json",
+          "writeError": null,
+          "summary": {
+            "events": 32086,
+            "totals": [
+              {
+                "name": "FunctionCall",
+                "n": 448,
+                "ms": 1972.028,
+                "maxMs": 181.877
+              },
+              {
+                "name": "PrePaint",
+                "n": 101,
+                "ms": 32.577,
+                "maxMs": 3.471
+              },
+              {
+                "name": "TimerFire",
+                "n": 78,
+                "ms": 31.419,
+                "maxMs": 3.977
+              },
+              {
+                "name": "ParseHTML",
+                "n": 42,
+                "ms": 21.914,
+                "maxMs": 7.881
+              },
+              {
+                "name": "Layout",
+                "n": 15,
+                "ms": 13.56,
+                "maxMs": 2.736
+              },
+              {
+                "name": "MinorGC",
+                "n": 5,
+                "ms": 12.682,
+                "maxMs": 4.488
+              },
+              {
+                "name": "UpdateLayoutTree",
+                "n": 37,
+                "ms": 11.48,
+                "maxMs": 2.492
+              },
+              {
+                "name": "Paint",
+                "n": 28,
+                "ms": 6.963,
+                "maxMs": 1.232
+              },
+              {
+                "name": "DrawFrame",
+                "n": 100,
+                "ms": 0,
+                "maxMs": 0
+              },
+              {
+                "name": "BeginFrame",
+                "n": 158,
+                "ms": 0,
+                "maxMs": 0
+              },
+              {
+                "name": "Commit",
+                "n": 196,
+                "ms": 0,
+                "maxMs": 0
+              }
+            ],
+            "longestTask": {
+              "name": "FunctionCall",
+              "ms": 181.877,
+              "startMs": 908530273.244,
+              "heaviestInside": [
+                {
+                  "name": "ThreadControllerImpl::RunTask",
+                  "ms": 16.687
+                },
+                {
+                  "name": "ThreadControllerImpl::RunTask",
+                  "ms": 16.682
+                },
+                {
+                  "name": "ThreadControllerImpl::RunTask",
+                  "ms": 16.681
+                },
+                {
+                  "name": "ThreadControllerImpl::RunTask",
+                  "ms": 16.679
+                },
+                {
+                  "name": "ThreadControllerImpl::RunTask",
+                  "ms": 16.675
+                },
+                {
+                  "name": "ThreadControllerImpl::RunTask",
+                  "ms": 16.671
+                },
+                {
+                  "name": "ThreadControllerImpl::RunTask",
+                  "ms": 16.671
+                },
+                {
+                  "name": "ThreadControllerImpl::RunTask",
+                  "ms": 16.67
+                },
+                {
+                  "name": "ThreadControllerImpl::RunTask",
+                  "ms": 16.668
+                },
+                {
+                  "name": "ThreadControllerImpl::RunTask",
+                  "ms": 16.667
+                },
+                {
+                  "name": "ThreadControllerImpl::RunTask",
+                  "ms": 16.664
+                },
+                {
+                  "name": "GLES2Implementation::GetProgramiv",
+                  "ms": 13.445
+                }
+              ],
+              "note": "a task this long whose heaviest children are not script names is consistent with driver or GPU-process work; it is a candidate, not an attribution"
+            }
+          }
+        },
+        "rawFramesFile": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\descent-attribution-session-3-2b21e91b-2026-12-02T02-49-56-236Z-7cd248.frames.json",
+        "absent": [],
+        "overflow": 0
+      }
+    ],
+    "fresh": {
+      "tag": "fresh",
+      "profiled": true,
+      "traced": true,
+      "trigger": {
+        "rafTs": 20921.1,
+        "at": 20941.3
+      },
+      "window": {
+        "id": "b597fcab-d627-4edf-ae9d-403204ee6a0d",
+        "kind": "descent",
+        "startedAt": 20632,
+        "fromIndex": 10,
+        "startedAtRaf": 20604.1,
+        "triggerRafTs": 20921.1,
+        "endedAt": 23272.5,
+        "viewAtTrigger": "globe",
+        "viewSettledAt": 20997.6,
+        "endView": "close",
+        "stopReason": "duration"
+      },
+      "endView": "close",
+      "viewAtTrigger": "globe",
+      "elapsedMs": 2640.9,
+      "frameCount": 60,
+      "callbackCount": 181,
+      "boundary": {
+        "id": "b597fcab-d627-4edf-ae9d-403204ee6a0d",
+        "kind": "descent",
+        "startedAt": 20632,
+        "stoppedAt": 23272.5,
+        "startIndex": 10,
+        "endIndexExclusive": 191,
+        "triggerAt": 20941.3,
+        "viewSettledAt": 20997.6,
+        "callbacksAtStop": 181,
+        "distinctStampsAtStop": 60,
+        "overflow": 0
+      },
+      "quality": {
+        "captureIntegrity": "intact",
+        "sampleSufficiency": "sufficient",
+        "minimumDistinctStamps": 40,
+        "distinctStamps": 60,
+        "attributionConfidence": "bounded-multi-source",
+        "acceptanceEvaluation": "not-evaluated"
+      },
+      "summary": {
+        "intervals": [
+          66.8,
+          116.7,
+          16.7,
+          33.4,
+          66.7,
+          16.7,
+          100.1,
+          633.9,
+          66.7,
+          33.4,
+          50.1,
+          50.1,
+          66.7,
+          50,
+          116.8,
+          66.8,
+          16.6,
+          33.4,
+          83.5,
+          16.6,
+          16.7,
+          33.3,
+          16.7,
+          33.4,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.7,
+          16.6,
+          16.7,
+          16.7,
+          33.4,
+          16.6,
+          16.7,
+          33.4,
+          50.1,
+          16.7,
+          50,
+          50,
+          33.4,
+          33.3,
+          16.8,
+          33.3,
+          33.4,
+          16.7,
+          33.3,
+          33.4,
+          16.7,
+          16.6,
+          16.8,
+          16.6,
+          16.8,
+          16.5,
+          16.8
+        ],
+        "span": 2619.3,
+        "jsTotal": 1923.8,
+        "unaccountedMs": 695.5
+      },
+      "maxInterval": {
+        "i": 35,
+        "t": 21655.1,
+        "fromT": 21021.2,
+        "d": 633.9,
+        "ownerCount": 4,
+        "owners": [
+          31,
+          32,
+          33,
+          34
+        ],
+        "owner": 34,
+        "ownerDurs": [
+          29.1,
+          590.6,
+          0.2,
+          0.8
+        ],
+        "callbacksAtStamp": [
+          {
+            "i": 31,
+            "dur": 29.1,
+            "kind": "game",
+            "patchSteps": 4,
+            "glCalls": 0,
+            "glMs": 0
+          },
+          {
+            "i": 32,
+            "dur": 590.6,
+            "kind": "vis3d",
+            "patchSteps": 0,
+            "glCalls": 210,
+            "glMs": 50.8
+          },
+          {
+            "i": 33,
+            "dur": 0.2,
+            "kind": "sampler",
+            "patchSteps": 0,
+            "glCalls": 0,
+            "glMs": 0
+          },
+          {
+            "i": 34,
+            "dur": 0.8,
+            "kind": "other",
+            "patchSteps": 0,
+            "glCalls": 0,
+            "glMs": 0
+          }
+        ],
+        "callbackWork": 620.7,
+        "outsideMs": 13.2
+      },
+      "ownerFrame": {
+        "i": 34,
+        "t": 21021.2,
+        "entry": 21664.7,
+        "exit": 21665.5,
+        "dur": 0.8,
+        "kind": "other",
+        "patchSteps": 0,
+        "structural": 0,
+        "keys": 0,
+        "veg": 0,
+        "glCalls": 0,
+        "glMs": 0,
+        "ms": {
+          "draw": 0.19999992847442627
+        }
+      },
+      "ownerFrames": [
+        {
+          "i": 31,
+          "t": 21021.2,
+          "entry": 21043.3,
+          "exit": 21072.4,
+          "dur": 29.1,
+          "kind": "game",
+          "patchSteps": 4,
+          "structural": 0,
+          "keys": 0,
+          "veg": 0,
+          "glCalls": 0,
+          "glMs": 0,
+          "ms": {
+            "step": 24.799999952316284,
+            "draw": 0
+          }
+        },
+        {
+          "i": 32,
+          "t": 21021.2,
+          "entry": 21073.6,
+          "exit": 21664.2,
+          "dur": 590.6,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "structural": 4,
+          "keys": 2,
+          "veg": 17,
+          "glCalls": 210,
+          "glMs": 50.8,
+          "ms": {
+            "orbitLayout": 0,
+            "orbitPoint": 0,
+            "sunDirection": 0,
+            "surfaceStructureKey": 4,
+            "tierProfile": 0.2999999523162842,
+            "terrainWindow": 16.399999976158142,
+            "placeVegetation": 16,
+            "placeFungi": 2.6999999284744263,
+            "modelSpec": 21.40000021457672,
+            "surfaceEcologyKey": 1.7999999523162842,
+            "reliefKey": 22.90000009536743
+          }
+        },
+        {
+          "i": 33,
+          "t": 21021.2,
+          "entry": 21664.4,
+          "exit": 21664.6,
+          "dur": 0.2,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "structural": 0,
+          "keys": 0,
+          "veg": 0,
+          "glCalls": 0,
+          "glMs": 0,
+          "ms": {}
+        },
+        {
+          "i": 34,
+          "t": 21021.2,
+          "entry": 21664.7,
+          "exit": 21665.5,
+          "dur": 0.8,
+          "kind": "other",
+          "patchSteps": 0,
+          "structural": 0,
+          "keys": 0,
+          "veg": 0,
+          "glCalls": 0,
+          "glMs": 0,
+          "ms": {
+            "draw": 0.19999992847442627
+          }
+        }
+      ],
+      "ownerCount": 4,
+      "callbackWork": 620.7,
+      "outsideMs": 13.2,
+      "nextFrame": {
+        "i": 35,
+        "t": 21655.1,
+        "entry": 21682.1,
+        "exit": 21699.2,
+        "dur": 17.1,
+        "kind": "game",
+        "patchSteps": 4,
+        "structural": 0,
+        "keys": 0,
+        "veg": 0,
+        "glCalls": 0,
+        "glMs": 0,
+        "ms": {
+          "step": 15.700000047683716,
+          "draw": 0
+        }
+      },
+      "nextFrames": [
+        35,
+        36,
+        37
+      ],
+      "stamps": 60,
+      "callbacksPerStamp": 3.0166666666666666,
+      "longestCallback": {
+        "i": 32,
+        "t": 21021.2,
+        "entry": 21073.6,
+        "exit": 21664.2,
+        "dur": 590.6,
+        "kind": "vis3d",
+        "patchSteps": 0,
+        "structural": 4,
+        "keys": 2,
+        "veg": 17,
+        "glCalls": 210,
+        "glMs": 50.8,
+        "gl": {
+          "bufferData": [
+            143,
+            2.799999713897705
+          ],
+          "createProgram": [
+            4,
+            0.10000002384185791
+          ],
+          "compileShader": [
+            8,
+            0
+          ],
+          "linkProgram": [
+            4,
+            0
+          ],
+          "getProgramInfoLog": [
+            4,
+            40.200000166893005
+          ],
+          "getShaderInfoLog": [
+            8,
+            5
+          ],
+          "getProgramParameter": [
+            12,
+            2.3999998569488525
+          ],
+          "useProgram": [
+            5,
+            0
+          ],
+          "drawElements": [
+            2,
+            0
+          ],
+          "drawArraysInstanced": [
+            9,
+            0.10000002384185791
+          ],
+          "drawElementsInstanced": [
+            11,
+            0.20000004768371582
+          ]
+        },
+        "ms": {
+          "orbitLayout": 0,
+          "orbitPoint": 0,
+          "sunDirection": 0,
+          "surfaceStructureKey": 4,
+          "tierProfile": 0.2999999523162842,
+          "terrainWindow": 16.399999976158142,
+          "placeVegetation": 16,
+          "placeFungi": 2.6999999284744263,
+          "modelSpec": 21.40000021457672,
+          "surfaceEcologyKey": 1.7999999523162842,
+          "reliefKey": 22.90000009536743
+        }
+      },
+      "classes": {
+        "game": 55,
+        "vis3d": 60,
+        "sampler": 59,
+        "other": 7
+      },
+      "patchStepCalls": 218,
+      "structuralFrames": [
+        32,
+        36,
+        39,
+        42,
+        45,
+        48,
+        51,
+        54,
+        57,
+        60,
+        63,
+        66,
+        69,
+        72,
+        75,
+        78,
+        81,
+        84,
+        87,
+        90,
+        93,
+        96,
+        99,
+        102,
+        105,
+        108,
+        111,
+        114,
+        117,
+        120,
+        123,
+        126,
+        129,
+        132,
+        135,
+        138,
+        141,
+        144,
+        147,
+        150,
+        153,
+        156,
+        159,
+        162,
+        165,
+        168,
+        171,
+        174,
+        177,
+        180,
+        183,
+        186,
+        189
+      ],
+      "keyFrames": [
+        32,
+        36,
+        39,
+        42,
+        45,
+        48,
+        51,
+        54,
+        57,
+        60,
+        63,
+        66,
+        69,
+        72,
+        75,
+        78,
+        81,
+        84,
+        87,
+        90,
+        93,
+        96,
+        99,
+        102,
+        105,
+        108,
+        111,
+        114,
+        117,
+        120,
+        123,
+        126,
+        129,
+        132,
+        135,
+        138,
+        141,
+        144,
+        147,
+        150,
+        153,
+        156,
+        159,
+        162,
+        165,
+        168,
+        171,
+        174,
+        177,
+        180,
+        183,
+        186,
+        189
+      ],
+      "vegFrames": [
+        30,
+        32,
+        132
+      ],
+      "gl": {
+        "useProgram": {
+          "n": 276,
+          "ms": 1.7,
+          "maxMs": 0.4
+        },
+        "drawElements": {
+          "n": 127,
+          "ms": 2.8,
+          "maxMs": 0.6
+        },
+        "drawArrays": {
+          "n": 7,
+          "ms": 0.2,
+          "maxMs": 0.2
+        },
+        "bufferData": {
+          "n": 143,
+          "ms": 2.8,
+          "maxMs": 2.8
+        },
+        "createProgram": {
+          "n": 4,
+          "ms": 0.1,
+          "maxMs": 0.1
+        },
+        "compileShader": {
+          "n": 8,
+          "ms": 0,
+          "maxMs": 0
+        },
+        "linkProgram": {
+          "n": 4,
+          "ms": 0,
+          "maxMs": 0
+        },
+        "getProgramInfoLog": {
+          "n": 4,
+          "ms": 40.2,
+          "maxMs": 40.2
+        },
+        "getShaderInfoLog": {
+          "n": 8,
+          "ms": 5,
+          "maxMs": 5
+        },
+        "getProgramParameter": {
+          "n": 12,
+          "ms": 2.4,
+          "maxMs": 2.4
+        },
+        "drawArraysInstanced": {
+          "n": 477,
+          "ms": 1.5,
+          "maxMs": 0.6
+        },
+        "drawElementsInstanced": {
+          "n": 513,
+          "ms": 2.3,
+          "maxMs": 0.4
+        },
+        "bufferSubData": {
+          "n": 1716,
+          "ms": 27.9,
+          "maxMs": 3.1
+        }
+      },
+      "calls": {
+        "draw": 6.5,
+        "orbitLayout": 1.4,
+        "orbitPoint": 13.1,
+        "sunDirection": 0.5,
+        "step": 555.7,
+        "readouts": 7.7,
+        "tierProfile": 0.6,
+        "sync": 20,
+        "CloseUp.Patch": 20,
+        "openPatch": 25.6,
+        "patchCard": 30.5,
+        "legendCard": 7.4,
+        "setView": 55.5,
+        "surfaceStructureKey": 14.9,
+        "terrainWindow": 16.4,
+        "placeVegetation": 16,
+        "placeFungi": 2.7,
+        "modelSpec": 21.7,
+        "surfaceEcologyKey": 15.8,
+        "reliefKey": 149.8
+      },
+      "sessionCalls": {
+        "game": 758,
+        "ui": 232,
+        "vis3d": 576,
+        "veg": 19,
+        "patch": 1,
+        "structure": 360,
+        "key": 180
+      },
+      "sessionCallsMs": {
+        "game:step": 2369.6999999284744,
+        "ui:draw": 33.50000011920929,
+        "vis3d:orbitLayout": 4.199999690055847,
+        "vis3d:orbitPoint": 14.100000023841858,
+        "vis3d:sunDirection": 2.1000001430511475,
+        "ui:readouts": 22.300000071525574,
+        "veg:tierProfile": 0.6000000238418579,
+        "ui:sync": 20,
+        "patch:CloseUp.Patch": 20,
+        "ui:openPatch": 25.600000023841858,
+        "ui:patchCard": 63.60000002384186,
+        "ui:legendCard": 7.399999976158142,
+        "ui:setView": 55.5,
+        "structure:surfaceStructureKey": 26.000000834465027,
+        "structure:terrainWindow": 16.399999976158142,
+        "veg:placeVegetation": 16,
+        "veg:placeFungi": 2.6999999284744263,
+        "veg:modelSpec": 21.700000166893005,
+        "structure:surfaceEcologyKey": 32.39999973773956,
+        "key:reliefKey": 360.49999940395355
+      },
+      "sessionOutsideMs": {
+        "game:step": 23.40000021457672,
+        "ui:draw": 0.2999999523162842,
+        "vis3d:orbitLayout": 0,
+        "vis3d:orbitPoint": 0,
+        "vis3d:sunDirection": 0,
+        "gl:useProgram": 0,
+        "gl:drawElements": 0,
+        "gl:drawArrays": 0
+      },
+      "sessionGl": {
+        "useProgram": {
+          "n": 930,
+          "ms": 18.6,
+          "maxMs": 11.2
+        },
+        "drawElements": {
+          "n": 397,
+          "ms": 5.6,
+          "maxMs": 0.9
+        },
+        "drawArrays": {
+          "n": 13,
+          "ms": 0.2,
+          "maxMs": 0.2
+        },
+        "bufferData": {
+          "n": 143,
+          "ms": 2.8,
+          "maxMs": 0.2
+        },
+        "createProgram": {
+          "n": 4,
+          "ms": 0.1,
+          "maxMs": 0.1
+        },
+        "compileShader": {
+          "n": 8,
+          "ms": 0,
+          "maxMs": 0
+        },
+        "linkProgram": {
+          "n": 4,
+          "ms": 0,
+          "maxMs": 0
+        },
+        "getProgramInfoLog": {
+          "n": 4,
+          "ms": 40.2,
+          "maxMs": 13.3
+        },
+        "getShaderInfoLog": {
+          "n": 8,
+          "ms": 5,
+          "maxMs": 1.2
+        },
+        "getProgramParameter": {
+          "n": 12,
+          "ms": 2.4,
+          "maxMs": 0.7
+        },
+        "drawArraysInstanced": {
+          "n": 1611,
+          "ms": 7,
+          "maxMs": 0.8
+        },
+        "drawElementsInstanced": {
+          "n": 1755,
+          "ms": 15.9,
+          "maxMs": 7.9
+        },
+        "bufferSubData": {
+          "n": 5874,
+          "ms": 123,
+          "maxMs": 15.2
+        }
+      },
+      "onView": [
+        {
+          "at": 21037.3,
+          "sinceTriggerMs": 96,
+          "view": "close"
+        }
+      ],
+      "optionalAbsent": [],
+      "state": {
+        "ok": true,
+        "at": 27128.4,
+        "view": "close",
+        "playing": true,
+        "speed": null,
+        "patchTime": 8.108,
+        "population": 34,
+        "alive": 33,
+        "food": 37,
+        "foodMax": 50,
+        "lineages": 6,
+        "triangles": 57660,
+        "geometries": 28,
+        "textures": 2,
+        "error": null
+      },
+      "stateBefore": {
+        "ok": true,
+        "view": "globe",
+        "playing": true,
+        "speed": null,
+        "hasPatch": false,
+        "patchTime": null,
+        "population": null,
+        "alive": null,
+        "food": null,
+        "foodMax": null,
+        "lineages": null,
+        "selected": null,
+        "triangles": 29120,
+        "geometries": 4,
+        "textures": 2,
+        "at": 18379.1,
+        "error": null
+      },
+      "stateAfter": {
+        "ok": true,
+        "view": "close",
+        "playing": true,
+        "speed": null,
+        "hasPatch": true,
+        "patchTime": 8.018,
+        "population": 34,
+        "alive": 33,
+        "food": 38,
+        "foodMax": 50,
+        "lineages": 6,
+        "selected": null,
+        "triangles": 57373,
+        "geometries": 28,
+        "textures": 2,
+        "at": 27102,
+        "error": null
+      },
+      "equivalence": {
+        "before": {
+          "ok": true,
+          "view": "globe",
+          "playing": true,
+          "speed": null,
+          "hasPatch": false,
+          "patchTime": null,
+          "population": null,
+          "alive": null,
+          "food": null,
+          "foodMax": null,
+          "lineages": null,
+          "selected": null,
+          "triangles": 29120,
+          "geometries": 4,
+          "textures": 2,
+          "at": 18379.1,
+          "error": null
+        },
+        "after": {
+          "ok": true,
+          "view": "close",
+          "playing": true,
+          "speed": null,
+          "hasPatch": true,
+          "patchTime": 8.018,
+          "population": 34,
+          "alive": 33,
+          "food": 38,
+          "foodMax": 50,
+          "lineages": 6,
+          "selected": null,
+          "triangles": 57373,
+          "geometries": 28,
+          "textures": 2,
+          "at": 27102,
+          "error": null
+        },
+        "differences": [
+          {
+            "field": "population",
+            "before": null,
+            "after": 34
+          },
+          {
+            "field": "alive",
+            "before": null,
+            "after": 33
+          },
+          {
+            "field": "food",
+            "before": null,
+            "after": 38
+          },
+          {
+            "field": "triangles",
+            "before": 29120,
+            "after": 57373
+          },
+          {
+            "field": "patchTime",
+            "before": null,
+            "after": 8.018
+          }
+        ],
+        "note": "the window changed population, alive, food, triangles, patchTime; a descent compared with another must account for it"
+      },
+      "profile": {
+        "started": true,
+        "intervalMicros": 100,
+        "ok": true,
+        "file": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\descent-attribution-profile-fresh-2b21e91b-2026-12-02T02-50-23-582Z-24af37.cpuprofile.json",
+        "samples": 3113,
+        "durationMs": 8132632,
+        "attribution": {
+          "ok": true,
+          "totalMs": 8161.729,
+          "samples": 3113,
+          "functions": 423,
+          "top": [
+            {
+              "functionName": "(program)",
+              "url": "",
+              "line": 0,
+              "selfMs": 3072.087,
+              "pct": 37.64
+            },
+            {
+              "functionName": "step",
+              "url": "http://localhost:58253/closeup.js",
+              "line": 771,
+              "selfMs": 790.18,
+              "pct": 9.682
+            },
+            {
+              "functionName": "w",
+              "url": "",
+              "line": 117,
+              "selfMs": 506.565,
+              "pct": 6.207
+            },
+            {
+              "functionName": "(idle)",
+              "url": "",
+              "line": 0,
+              "selfMs": 439.731,
+              "pct": 5.388
+            },
+            {
+              "functionName": "dy",
+              "url": "http://localhost:58253/closeup.js",
+              "line": 644,
+              "selfMs": 257.804,
+              "pct": 3.159
+            },
+            {
+              "functionName": "reliefKey",
+              "url": "http://localhost:58253/vis3d-surface-core.js",
+              "line": 156,
+              "selfMs": 257.346,
+              "pct": 3.153
+            },
+            {
+              "functionName": "think",
+              "url": "http://localhost:58253/closeup.js",
+              "line": 113,
+              "selfMs": 157.113,
+              "pct": 1.925
+            },
+            {
+              "functionName": "dx",
+              "url": "http://localhost:58253/closeup.js",
+              "line": 638,
+              "selfMs": 149.641,
+              "pct": 1.833
+            },
+            {
+              "functionName": "(garbage collector)",
+              "url": "",
+              "line": 0,
+              "selfMs": 149.639,
+              "pct": 1.833
+            },
+            {
+              "functionName": "bufferSubData",
+              "url": "",
+              "line": 0,
+              "selfMs": 115.028,
+              "pct": 1.409
+            },
+            {
+              "functionName": "patchCard",
+              "url": "http://localhost:58253/closeview.js",
+              "line": 163,
+              "selfMs": 98.13,
+              "pct": 1.202
+            },
+            {
+              "functionName": "step",
+              "url": "http://localhost:58253/sim.js",
+              "line": 1384,
+              "selfMs": 81.948,
+              "pct": 1.004
+            },
+            {
+              "functionName": "nextRand",
+              "url": "http://localhost:58253/sim.js",
+              "line": 857,
+              "selfMs": 65.486,
+              "pct": 0.802
+            },
+            {
+              "functionName": "Mem",
+              "url": "http://localhost:58253/closeup.js",
+              "line": 11,
+              "selfMs": 52.703,
+              "pct": 0.646
+            },
+            {
+              "functionName": "vl",
+              "url": "http://localhost:58253/vendor/three/three.module.min.js",
+              "line": 6,
+              "selfMs": 51.413,
+              "pct": 0.63
+            },
+            {
+              "functionName": "now",
+              "url": "",
+              "line": 4,
+              "selfMs": 50.036,
+              "pct": 0.613
+            },
+            {
+              "functionName": "updateAnimals",
+              "url": "http://localhost:58253/vis3d-surface.js",
+              "line": 219,
+              "selfMs": 41.997,
+              "pct": 0.515
+            },
+            {
+              "functionName": "Jl.render",
+              "url": "http://localhost:58253/vendor/three/three.module.min.js",
+              "line": 6,
+              "selfMs": 38.131,
+              "pct": 0.467
+            },
+            {
+              "functionName": "q",
+              "url": "http://localhost:58253/vis3d-surface-core.js",
+              "line": 157,
+              "selfMs": 35.575,
+              "pct": 0.436
+            },
+            {
+              "functionName": "(anonymous)",
+              "url": "http://localhost:58253/vendor/three/three.module.min.js",
+              "line": 6,
+              "selfMs": 35.45,
+              "pct": 0.434
+            }
+          ],
+          "buckets": [
+            {
+              "id": "other",
+              "what": "everything not in a named bucket",
+              "ms": 3320.127,
+              "pct": 40.679,
+              "functions": 411
+            },
+            {
+              "id": "program",
+              "what": "engine program overhead",
+              "ms": 3072.087,
+              "pct": 37.64,
+              "functions": 1
+            },
+            {
+              "id": "patch.step",
+              "what": "simulation step of the close-up patch",
+              "ms": 813.136,
+              "pct": 9.963,
+              "functions": 3
+            },
+            {
+              "id": "idle",
+              "what": "idle (not attributable to script)",
+              "ms": 439.731,
+              "pct": 5.388,
+              "functions": 1
+            },
+            {
+              "id": "reliefKey",
+              "what": "terrain window key / structural rebuild trigger",
+              "ms": 262.222,
+              "pct": 3.213,
+              "functions": 2
+            },
+            {
+              "id": "gc",
+              "what": "garbage collector",
+              "ms": 149.639,
+              "pct": 1.833,
+              "functions": 1
+            },
+            {
+              "id": "patchCard",
+              "what": "close-up card drawing",
+              "ms": 98.293,
+              "pct": 1.204,
+              "functions": 2
+            },
+            {
+              "id": "render.submit",
+              "what": "renderer submission (three.js render path and GL calls)",
+              "ms": 6.494,
+              "pct": 0.08,
+              "functions": 2
+            },
+            {
+              "id": "drawPatch",
+              "what": "close-up patch drawing",
+              "ms": 0,
+              "pct": 0,
+              "functions": 0
+            }
+          ],
+          "namedMissing": [
+            "drawPatch"
+          ],
+          "note": "these required buckets never appeared on the stack: drawPatch — the run cannot attribute them, which is not the same as zero cost"
+        },
+        "error": null
+      },
+      "trace": {
+        "ok": true,
+        "error": null,
+        "events": 27190,
+        "file": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\descent-attribution-trace-fresh-2b21e91b-2026-12-02T02-50-22-127Z-ffdd02.trace.json",
+        "writeError": null,
+        "summary": {
+          "events": 27190,
+          "totals": [
+            {
+              "name": "FunctionCall",
+              "n": 381,
+              "ms": 2107.115,
+              "maxMs": 591.781
+            },
+            {
+              "name": "TimerFire",
+              "n": 128,
+              "ms": 135.755,
+              "maxMs": 31.386
+            },
+            {
+              "name": "MinorGC",
+              "n": 10,
+              "ms": 88.337,
+              "maxMs": 51.562
+            },
+            {
+              "name": "Layout",
+              "n": 18,
+              "ms": 70.254,
+              "maxMs": 30.19
+            },
+            {
+              "name": "UpdateLayoutTree",
+              "n": 47,
+              "ms": 50.199,
+              "maxMs": 31.941
+            },
+            {
+              "name": "PrePaint",
+              "n": 66,
+              "ms": 38.893,
+              "maxMs": 11.481
+            },
+            {
+              "name": "Paint",
+              "n": 36,
+              "ms": 18.129,
+              "maxMs": 2.951
+            },
+            {
+              "name": "ParseHTML",
+              "n": 32,
+              "ms": 12.914,
+              "maxMs": 3.084
+            },
+            {
+              "name": "BeginFrame",
+              "n": 347,
+              "ms": 0,
+              "maxMs": 0
+            },
+            {
+              "name": "DrawFrame",
+              "n": 63,
+              "ms": 0,
+              "maxMs": 0
+            },
+            {
+              "name": "Commit",
+              "n": 128,
+              "ms": 0,
+              "maxMs": 0
+            }
+          ],
+          "longestTask": {
+            "name": "FunctionCall",
+            "ms": 591.781,
+            "startMs": 908558979.861,
+            "heaviestInside": [
+              {
+                "name": "ThreadControllerImpl::RunTask",
+                "ms": 29.826
+              },
+              {
+                "name": "ThreadPool_RunTask",
+                "ms": 22.043
+              },
+              {
+                "name": "ThreadPool_RunTask",
+                "ms": 16.786
+              },
+              {
+                "name": "ThreadControllerImpl::RunTask",
+                "ms": 16.778
+              },
+              {
+                "name": "ThreadControllerImpl::RunTask",
+                "ms": 16.704
+              },
+              {
+                "name": "ThreadControllerImpl::RunTask",
+                "ms": 16.694
+              },
+              {
+                "name": "ThreadControllerImpl::RunTask",
+                "ms": 16.693
+              },
+              {
+                "name": "ThreadControllerImpl::RunTask",
+                "ms": 16.692
+              },
+              {
+                "name": "ThreadControllerImpl::RunTask",
+                "ms": 16.692
+              },
+              {
+                "name": "ThreadControllerImpl::RunTask",
+                "ms": 16.687
+              },
+              {
+                "name": "ThreadControllerImpl::RunTask",
+                "ms": 16.684
+              },
+              {
+                "name": "ThreadControllerImpl::RunTask",
+                "ms": 16.681
+              }
+            ],
+            "note": "a task this long whose heaviest children are not script names is consistent with driver or GPU-process work; it is a candidate, not an attribution"
+          }
+        }
+      },
+      "rawFramesFile": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\descent-attribution-fresh-2b21e91b-2026-12-02T02-50-24-350Z-3b2c64.frames.json",
+      "absent": [],
+      "overflow": 0,
+      "page": {
+        "sameTile": true,
+        "tile": {
+          "ok": true,
+          "k": 4615,
+          "lineages": 6,
+          "i": 7,
+          "j": 32
+        },
+        "ready": true,
+        "layer": {
+          "ok": true,
+          "active": true,
+          "handoff": true,
+          "using3d": false,
+          "surfaceInfo": null
+        },
+        "install": {
+          "ok": true,
+          "apply": true,
+          "at": "2026-12-02T02:50:14.518Z",
+          "declared": [
+            "GL.compileShader",
+            "GL.linkProgram",
+            "GL.createProgram",
+            "GL.getProgramParameter",
+            "GL.getShaderParameter",
+            "GL.getProgramInfoLog",
+            "GL.getShaderInfoLog",
+            "GL.bufferData",
+            "GL.bufferSubData",
+            "GL.texImage2D",
+            "GL.texSubImage2D",
+            "GL.useProgram",
+            "GL.drawElements",
+            "GL.drawArrays",
+            "GL.drawElementsInstanced",
+            "GL.drawArraysInstanced",
+            "GL.readPixels",
+            "GL.compileShader",
+            "GL.linkProgram",
+            "GL.createProgram",
+            "GL.getProgramParameter",
+            "GL.getShaderParameter",
+            "GL.getProgramInfoLog",
+            "GL.getShaderInfoLog",
+            "GL.bufferData",
+            "GL.bufferSubData",
+            "GL.texImage2D",
+            "GL.texSubImage2D",
+            "GL.useProgram",
+            "GL.drawElements",
+            "GL.drawArrays",
+            "GL.readPixels",
+            "CloseUp.Patch",
+            "CloseUp.Patch.prototype.step",
+            "setView",
+            "openPatch",
+            "draw",
+            "climbOut",
+            "legendCard",
+            "patchCard",
+            "readouts",
+            "window.__vis3d.sync",
+            "window.__vis3d.apply",
+            "Vis3DMath.orbitPoint",
+            "Vis3DMath.orbitLayout",
+            "Vis3DMath.sunDirection",
+            "Vis3DSurface.terrainWindow",
+            "Vis3DSurface.surfaceStructureKey",
+            "Vis3DSurface.surfaceEcologyKey",
+            "Vis3DSurface.reliefKey",
+            "Vis3DSurface.placeVegetation",
+            "Vis3DSurface.placeFungi",
+            "Vis3DSurface.modelSpec",
+            "Vis3DSurface.tierProfile",
+            "window.__onView"
+          ],
+          "absent": [],
+          "optionalAbsent": [],
+          "knownAbsent": [
+            {
+              "path": "window.__vis3d.surfaceExit",
+              "type": "undefined",
+              "wrapped": false,
+              "note": "the loader does not expose it; nothing is wrapped and no cost is claimed for it"
+            }
+          ],
+          "unreachable": [
+            {
+              "target": "surface.frame",
+              "note": "inside the surface closure; observed through the loader frame (Vis3DMath.orbitPoint), the core calls it makes, and GL submission"
+            },
+            {
+              "target": "surface.render",
+              "note": "inside the surface closure; observed through the loader frame (Vis3DMath.orbitPoint), the core calls it makes, and GL submission"
+            },
+            {
+              "target": "setStructural",
+              "note": "inside the surface closure; observed through terrainWindow / placeVegetation / modelSpec / reliefKey and GL upload counts"
+            },
+            {
+              "target": "makeTerrain",
+              "note": "inside the surface closure; observed through terrainWindow / placeVegetation / modelSpec / reliefKey and GL upload counts"
+            },
+            {
+              "target": "makeInstances",
+              "note": "inside the surface closure; observed through terrainWindow / placeVegetation / modelSpec / reliefKey and GL upload counts"
+            },
+            {
+              "target": "makeAnimals",
+              "note": "inside the surface closure; observed through terrainWindow / placeVegetation / modelSpec / reliefKey and GL upload counts"
+            }
+          ],
+          "caps": {
+            "frames": 8000,
+            "events": 400
+          },
+          "glProtos": 2,
+          "glMethods": 32,
+          "glDeclared": [
+            "GL.compileShader",
+            "GL.linkProgram",
+            "GL.createProgram",
+            "GL.getProgramParameter",
+            "GL.getShaderParameter",
+            "GL.getProgramInfoLog",
+            "GL.getShaderInfoLog",
+            "GL.bufferData",
+            "GL.bufferSubData",
+            "GL.texImage2D",
+            "GL.texSubImage2D",
+            "GL.useProgram",
+            "GL.drawElements",
+            "GL.drawArrays",
+            "GL.drawElementsInstanced",
+            "GL.drawArraysInstanced",
+            "GL.readPixels",
+            "GL.compileShader",
+            "GL.linkProgram",
+            "GL.createProgram",
+            "GL.getProgramParameter",
+            "GL.getShaderParameter",
+            "GL.getProgramInfoLog",
+            "GL.getShaderInfoLog",
+            "GL.bufferData",
+            "GL.bufferSubData",
+            "GL.texImage2D",
+            "GL.texSubImage2D",
+            "GL.useProgram",
+            "GL.drawElements",
+            "GL.drawArrays",
+            "GL.readPixels"
+          ],
+          "glDenied": [
+            "webgl2:compileShader",
+            "webgl2:linkProgram",
+            "webgl2:createProgram",
+            "webgl2:getProgramParameter",
+            "webgl2:getShaderParameter",
+            "webgl2:getProgramInfoLog",
+            "webgl2:getShaderInfoLog",
+            "webgl2:bufferData",
+            "webgl2:bufferSubData",
+            "webgl2:texImage2D",
+            "webgl2:texSubImage2D",
+            "webgl2:useProgram",
+            "webgl2:drawElements",
+            "webgl2:drawArrays",
+            "webgl2:drawElementsInstanced",
+            "webgl2:drawArraysInstanced",
+            "webgl2:readPixels",
+            "webgl1:compileShader",
+            "webgl1:linkProgram",
+            "webgl1:createProgram",
+            "webgl1:getProgramParameter",
+            "webgl1:getShaderParameter",
+            "webgl1:getProgramInfoLog",
+            "webgl1:getShaderInfoLog",
+            "webgl1:bufferData",
+            "webgl1:bufferSubData",
+            "webgl1:texImage2D",
+            "webgl1:texSubImage2D",
+            "webgl1:useProgram",
+            "webgl1:drawElements",
+            "webgl1:drawArrays",
+            "webgl1:readPixels"
+          ]
+        },
+        "calibration": {
+          "ok": true,
+          "n": 40000,
+          "bareMs": 1,
+          "wrappedMs": 130.7,
+          "perCallMicros": 3.243,
+          "note": "cost of one wrapped call including the counter update; a lower bound on the instrument's distortion"
+        },
+        "fixture": {
+          "file": "settled.s2w.txt",
+          "sha1": "d4ef8938f1caf2441b731147cd53f4f823c8218d",
+          "bytes": 1623208
+        },
+        "errors": [],
+        "uninstall": {
+          "ok": true,
+          "mismatched": [],
+          "restored": 55,
+          "glRestored": 32,
+          "glMarkersRemoved": 2,
+          "rafRestored": true
+        },
+        "firstPageStopped": {
+          "probeInstalled": false,
+          "playing": false,
+          "view": "close",
+          "vis3dActive": false
+        },
+        "residualDifferences": [
+          "the session page is still open but paused, out of 3D and uninstrumented; its paused loop can still wake",
+          "the fresh page has never rendered the surface, so any once-per-page cache is cold here and warm later",
+          "the fixture is re-applied on the fresh page, so its patch time and culture state start from the file, not from wherever the session had reached"
+        ]
+      }
+    },
+    "artifacts": {
+      "session-1-frames": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\descent-attribution-session-1-2b21e91b-2026-12-02T02-49-39-375Z-4f7706.frames.json",
+      "session-2-frames": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\descent-attribution-session-2-2b21e91b-2026-12-02T02-49-45-381Z-865475.frames.json",
+      "session-3-frames": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\descent-attribution-session-3-2b21e91b-2026-12-02T02-49-56-236Z-7cd248.frames.json",
+      "fresh-frames": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\AI-COLLABORATION\\reference\\audit-tools\\results\\descent-attribution-fresh-2b21e91b-2026-12-02T02-50-24-350Z-3b2c64.frames.json"
+    },
+    "page": {
+      "view": "surface",
+      "webgl": true,
+      "viewport": [
+        400,
+        850
+      ],
+      "dpr": 2,
+      "cores": 6,
+      "deviceMemory": 16,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "hasVis3d": true,
+      "vis3dActive": false
+    },
+    "identity": {
+      "head": "2b21e91bb0c05656c61cf00b2b518e388a6a0550",
+      "frozen": "2b21e91bb0c05656c61cf00b2b518e388a6a0550",
+      "frozenAncestor": true,
+      "productionMatchesFrozen": true,
+      "differingProductionFiles": [],
+      "implementationHead": "2b21e91bb0c05656c61cf00b2b518e388a6a0550",
+      "toolingHead": "58f351bc97bb03850b090d2465193522b98e5d15"
+    },
+    "fixtureIdentity": {
+      "file": "settled.s2w.txt",
+      "path": "C:\\Projects\\spore2-snapshot\\codex-perf003-native-frozen\\tests\\fixtures\\settled.s2w.txt",
+      "bytes": 1623208,
+      "sha1": "d4ef8938f1caf2441b731147cd53f4f823c8218d"
+    },
+    "fixtureState": {
+      "ok": true,
+      "year": 45,
+      "W": 144,
+      "H": 72,
+      "N": 10368,
+      "animals": 9,
+      "plants": 10,
+      "fungi": 4,
+      "land": 6,
+      "settlements": 3
+    },
+    "tile": {
+      "ok": true,
+      "k": 4615,
+      "lineages": 6,
+      "i": 7,
+      "j": 32
+    },
+    "globe": {
+      "ok": true,
+      "active": true,
+      "info": {
+        "calls": 4,
+        "triangles": 29120,
+        "geometries": 4,
+        "textures": 2,
+        "surface": null
+      },
+      "triangles": 29120,
+      "calls": 4
+    },
+    "freshPageFirstPage": {
+      "probeInstalled": false,
+      "playing": false,
+      "view": "close",
+      "vis3dActive": false
+    },
+    "uninstall": {
+      "ok": true,
+      "via": "fresh-page preparation",
+      "detail": {
+        "probeInstalled": false,
+        "playing": false,
+        "view": "close",
+        "vis3dActive": false
+      }
+    },
+    "comparison": {
+      "maxIntervals": [
+        734.1,
+        216.9,
+        216.8
+      ],
+      "firstOnly": true,
+      "note": "a maximum present only in the first descent of a session is the shape of one-time resource preparation; a maximum in every descent is per-mount work"
+    }
+  },
+  "reporting": {
+    "descents": [
+      {
+        "tag": "session-1",
+        "maxInterval": {
+          "i": 138,
+          "t": 17958,
+          "fromT": 17223.9,
+          "d": 734.1,
+          "ownerCount": 4,
+          "owners": [
+            134,
+            135,
+            136,
+            137
+          ],
+          "owner": 137,
+          "ownerDurs": [
+            12.7,
+            714.1,
+            0.2,
+            1.4
+          ],
+          "callbacksAtStamp": [
+            {
+              "i": 134,
+              "dur": 12.7,
+              "kind": "game",
+              "patchSteps": 4,
+              "glCalls": 0,
+              "glMs": 0
+            },
+            {
+              "i": 135,
+              "dur": 714.1,
+              "kind": "vis3d",
+              "patchSteps": 0,
+              "glCalls": 208,
+              "glMs": 307.5
+            },
+            {
+              "i": 136,
+              "dur": 0.2,
+              "kind": "sampler",
+              "patchSteps": 0,
+              "glCalls": 0,
+              "glMs": 0
+            },
+            {
+              "i": 137,
+              "dur": 1.4,
+              "kind": "other",
+              "patchSteps": 0,
+              "glCalls": 0,
+              "glMs": 0
+            }
+          ],
+          "callbackWork": 728.4,
+          "outsideMs": 5.7
+        },
+        "ownerCount": 4,
+        "callbackWork": 728.4,
+        "outsideMs": 5.7,
+        "longestCallback": 714.1,
+        "kind": "vis3d",
+        "stamps": 62,
+        "callbacksPerStamp": 3.032258064516129
+      },
+      {
+        "tag": "session-2",
+        "maxInterval": {
+          "i": 632,
+          "t": 26766.9,
+          "fromT": 26550,
+          "d": 216.9,
+          "ownerCount": 4,
+          "owners": [
+            628,
+            629,
+            630,
+            631
+          ],
+          "owner": 631,
+          "ownerDurs": [
+            4.3,
+            182.8,
+            0,
+            0.5
+          ],
+          "callbacksAtStamp": [
+            {
+              "i": 628,
+              "dur": 4.3,
+              "kind": "game",
+              "patchSteps": 4,
+              "glCalls": 0,
+              "glMs": 0
+            },
+            {
+              "i": 629,
+              "dur": 182.8,
+              "kind": "vis3d",
+              "patchSteps": 0,
+              "glCalls": 141,
+              "glMs": 59.8
+            },
+            {
+              "i": 630,
+              "dur": 0,
+              "kind": "sampler",
+              "patchSteps": 0,
+              "glCalls": 0,
+              "glMs": 0
+            },
+            {
+              "i": 631,
+              "dur": 0.5,
+              "kind": "other",
+              "patchSteps": 0,
+              "glCalls": 0,
+              "glMs": 0
+            }
+          ],
+          "callbackWork": 187.6,
+          "outsideMs": 29.3
+        },
+        "ownerCount": 4,
+        "callbackWork": 187.6,
+        "outsideMs": 29.3,
+        "longestCallback": 182.8,
+        "kind": "vis3d",
+        "stamps": 81,
+        "callbacksPerStamp": 3.0123456790123457
+      },
+      {
+        "tag": "session-3",
+        "maxInterval": {
+          "i": 929,
+          "t": 33089.7,
+          "fromT": 32872.9,
+          "d": 216.8,
+          "ownerCount": 4,
+          "owners": [
+            925,
+            926,
+            927,
+            928
+          ],
+          "owner": 928,
+          "ownerDurs": [
+            10.2,
+            181.8,
+            0,
+            0.2
+          ],
+          "callbacksAtStamp": [
+            {
+              "i": 925,
+              "dur": 10.2,
+              "kind": "game",
+              "patchSteps": 4,
+              "glCalls": 0,
+              "glMs": 0
+            },
+            {
+              "i": 926,
+              "dur": 181.8,
+              "kind": "vis3d",
+              "patchSteps": 0,
+              "glCalls": 145,
+              "glMs": 51.4
+            },
+            {
+              "i": 927,
+              "dur": 0,
+              "kind": "sampler",
+              "patchSteps": 0,
+              "glCalls": 0,
+              "glMs": 0
+            },
+            {
+              "i": 928,
+              "dur": 0.2,
+              "kind": "other",
+              "patchSteps": 0,
+              "glCalls": 0,
+              "glMs": 0
+            }
+          ],
+          "callbackWork": 192.2,
+          "outsideMs": 24.6
+        },
+        "ownerCount": 4,
+        "callbackWork": 192.2,
+        "outsideMs": 24.6,
+        "longestCallback": 181.8,
+        "kind": "vis3d",
+        "stamps": 99,
+        "callbacksPerStamp": 3.01010101010101
+      }
+    ],
+    "note": "attribution evidence only: the M1 descent criterion belongs to transitions.js and its preserved 550.6 ms interval",
+    "identity": {
+      "head": "2b21e91bb0c05656c61cf00b2b518e388a6a0550",
+      "frozen": "2b21e91bb0c05656c61cf00b2b518e388a6a0550",
+      "frozenAncestor": true,
+      "productionMatchesFrozen": true,
+      "differingProductionFiles": [],
+      "implementationHead": "2b21e91bb0c05656c61cf00b2b518e388a6a0550",
+      "toolingHead": "58f351bc97bb03850b090d2465193522b98e5d15"
+    }
+  },
+  "acceptance": {
+    "scope": "criterion",
+    "status": "not-evaluated",
+    "evaluated": 0,
+    "total": 0,
+    "milestone": "withheld — M1 acceptance needs all five criteria plus the visual record; no single tool can grant it",
+    "criteria": [],
+    "notEvaluatedByThisTool": [
+      {
+        "id": "M1-P99-DESKTOP",
+        "requirement": "desktop standing p99 ≤ 33 ms",
+        "tool": "perf-closeup"
+      },
+      {
+        "id": "M1-DESCENT-MAX",
+        "requirement": "no frame over 100 ms during the descent",
+        "tool": "transitions"
+      },
+      {
+        "id": "M1-GEOMETRY-RETURN",
+        "requirement": "geometry returns to baseline ±5",
+        "tool": "memory-cycles"
+      },
+      {
+        "id": "M1-HEAP-GROWTH",
+        "requirement": "heap growth under 10 MB",
+        "tool": "memory-cycles"
+      },
+      {
+        "id": "M1-NO-MONOTONIC",
+        "requirement": "no monotonic resource accumulation",
+        "tool": "memory-cycles"
+      }
+    ],
+    "reason": "this tool attributes work during the descent; it evaluates no M1 criterion"
+  },
+  "verdict": "not-evaluated",
+  "classification": {
+    "kind": "acceptance",
+    "reason": "this tool attributes work during the descent; it evaluates no M1 criterion"
+  },
+  "errors": [],
+  "limits": [
+    "This tool attributes work; it sets no threshold and evaluates no M1 criterion. Its verdict is not an acceptance verdict.",
+    "An interval belongs to a frame stamp, not to one callback: several callbacks can run against one timestamp, so the interval is reported with the whole group that opened it, each callback's own work, and the part no callback occupied.",
+    "Per-descent figures come from that descent's own frames; the session figures (sessionCalls, sessionCallsMs, sessionGl) accumulate from install and are reported beside them, never in their place.",
+    "The session page is paused, out of 3D and uninstrumented before the fresh page is measured, but it is still open: that, and the fresh page's cold caches, are recorded as residual differences.",
+    "A cost paid inside the driver after a call returns, or in the GPU process, is not observable as JS here: it appears as a gap with no JS inside it, which is a finding about where to look next, not an attribution.",
+    "Instrumentation is active during the measured window; the calibration in `calibration` estimates its per-call cost and is reported rather than assumed negligible.",
+    "The three in-session descents share one page and one advancing world; the recorded state before and after each window is the evidence of equivalence, and any difference is listed.",
+    "Nothing here replaces the preserved 550.6 ms interval of the PERF-002 evidence; this is new evidence taken beside it.",
+    "This tool measures and classifies. It sets no acceptance threshold; the criteria it evaluates are quoted from VISUAL-002-M1-EVIDENCE.md §5.",
+    "A result belongs only to the repo.implementationHead it names, and only when repo.productionMatchesFrozen is true.",
+    "The v_bench 50 ms gate and the 2 MiB band are reporting classifications, never acceptance."
+  ]
+}

@@ -1,0 +1,14 @@
+node --test C:\Projects\spore2-snapshot\codex-perf003-native-experiment\AI-COLLABORATION\renders\collab-001-perf003-native-bootstrap-recovery/bootstrap-readiness.test.js
+✔ delayed readiness waits for all globals and splash clearance (7.8747ms)
+✔ uncaught startup error terminates waiting even if the probe is hung (3.6314ms)
+✔ explicit bootstrap load failure is immediately fatal (0.7352ms)
+✔ missing readiness reaches the bounded timeout (45.3644ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 502.2691
+exit 0

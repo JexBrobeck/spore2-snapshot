@@ -1,0 +1,7956 @@
+{
+  "tool": "descent-attribution",
+  "tag": "session-1",
+  "fixture": "settled.s2w.txt",
+  "tile": {
+    "ok": true,
+    "k": 4615,
+    "lineages": 6,
+    "i": 7,
+    "j": 32
+  },
+  "run": {
+    "ok": true,
+    "error": null,
+    "trigger": {
+      "rafTs": 17190.9,
+      "at": 17195.8
+    },
+    "run": {
+      "id": "0c4ce0de-4f45-4080-8055-2d5cd2e6da74",
+      "kind": "descent",
+      "startedAt": 16883.5,
+      "fromIndex": 98,
+      "startedAtRaf": 16873.8,
+      "triggerRafTs": 17190.9,
+      "endedAt": 19515,
+      "viewAtTrigger": "globe",
+      "viewSettledAt": 17219.2,
+      "endView": "close",
+      "stopReason": "duration"
+    },
+    "boundary": {
+      "id": "0c4ce0de-4f45-4080-8055-2d5cd2e6da74",
+      "kind": "descent",
+      "startedAt": 16883.5,
+      "stoppedAt": 19515,
+      "startIndex": 98,
+      "endIndexExclusive": 286,
+      "triggerAt": 17195.8,
+      "viewSettledAt": 17219.2,
+      "callbacksAtStop": 188,
+      "distinctStampsAtStop": 62,
+      "overflow": 0
+    },
+    "fromIndex": 98,
+    "framesSoFar": 286,
+    "viewAtTrigger": "globe",
+    "viewSettledAt": 17219.2,
+    "endView": "close",
+    "elapsedMs": 2632.9
+  },
+  "boundary": {
+    "id": "0c4ce0de-4f45-4080-8055-2d5cd2e6da74",
+    "kind": "descent",
+    "startedAt": 16883.5,
+    "stoppedAt": 19515,
+    "startIndex": 98,
+    "endIndexExclusive": 286,
+    "triggerAt": 17195.8,
+    "viewSettledAt": 17219.2,
+    "callbacksAtStop": 188,
+    "distinctStampsAtStop": 62,
+    "overflow": 0
+  },
+  "declared": [
+    "GL.compileShader",
+    "GL.linkProgram",
+    "GL.createProgram",
+    "GL.getProgramParameter",
+    "GL.getShaderParameter",
+    "GL.getProgramInfoLog",
+    "GL.getShaderInfoLog",
+    "GL.bufferData",
+    "GL.bufferSubData",
+    "GL.texImage2D",
+    "GL.texSubImage2D",
+    "GL.useProgram",
+    "GL.drawElements",
+    "GL.drawArrays",
+    "GL.drawElementsInstanced",
+    "GL.drawArraysInstanced",
+    "GL.readPixels",
+    "GL.compileShader",
+    "GL.linkProgram",
+    "GL.createProgram",
+    "GL.getProgramParameter",
+    "GL.getShaderParameter",
+    "GL.getProgramInfoLog",
+    "GL.getShaderInfoLog",
+    "GL.bufferData",
+    "GL.bufferSubData",
+    "GL.texImage2D",
+    "GL.texSubImage2D",
+    "GL.useProgram",
+    "GL.drawElements",
+    "GL.drawArrays",
+    "GL.readPixels",
+    "CloseUp.Patch",
+    "CloseUp.Patch.prototype.step",
+    "setView",
+    "openPatch",
+    "draw",
+    "climbOut",
+    "legendCard",
+    "patchCard",
+    "readouts",
+    "window.__vis3d.sync",
+    "window.__vis3d.apply",
+    "Vis3DMath.orbitPoint",
+    "Vis3DMath.orbitLayout",
+    "Vis3DMath.sunDirection",
+    "Vis3DSurface.terrainWindow",
+    "Vis3DSurface.surfaceStructureKey",
+    "Vis3DSurface.surfaceEcologyKey",
+    "Vis3DSurface.reliefKey",
+    "Vis3DSurface.placeVegetation",
+    "Vis3DSurface.placeFungi",
+    "Vis3DSurface.modelSpec",
+    "Vis3DSurface.tierProfile",
+    "window.__onView"
+  ],
+  "absent": [],
+  "knownAbsent": [
+    {
+      "path": "window.__vis3d.surfaceExit",
+      "type": "undefined",
+      "wrapped": false,
+      "note": "the loader does not expose it; nothing is wrapped and no cost is claimed for it"
+    }
+  ],
+  "unreachable": [
+    {
+      "target": "surface.frame",
+      "note": "inside the surface closure; observed through the loader frame (Vis3DMath.orbitPoint), the core calls it makes, and GL submission"
+    },
+    {
+      "target": "surface.render",
+      "note": "inside the surface closure; observed through the loader frame (Vis3DMath.orbitPoint), the core calls it makes, and GL submission"
+    },
+    {
+      "target": "setStructural",
+      "note": "inside the surface closure; observed through terrainWindow / placeVegetation / modelSpec / reliefKey and GL upload counts"
+    },
+    {
+      "target": "makeTerrain",
+      "note": "inside the surface closure; observed through terrainWindow / placeVegetation / modelSpec / reliefKey and GL upload counts"
+    },
+    {
+      "target": "makeInstances",
+      "note": "inside the surface closure; observed through terrainWindow / placeVegetation / modelSpec / reliefKey and GL upload counts"
+    },
+    {
+      "target": "makeAnimals",
+      "note": "inside the surface closure; observed through terrainWindow / placeVegetation / modelSpec / reliefKey and GL upload counts"
+    }
+  ],
+  "frames": [
+    {
+      "i": 98,
+      "t": 16873.8,
+      "entry": 16885,
+      "exit": 16885.2,
+      "dur": 0.2,
+      "kind": "other",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "draw": 0
+      }
+    },
+    {
+      "i": 99,
+      "t": 16873.8,
+      "entry": 16885.2,
+      "exit": 16887.5,
+      "dur": 2.3,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 8,
+      "glMs": 1,
+      "gl": {
+        "useProgram": [
+          4,
+          0.19999992847442627
+        ],
+        "drawElements": [
+          3,
+          0.7999999523162842
+        ],
+        "drawArrays": [
+          1,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0
+      }
+    },
+    {
+      "i": 100,
+      "t": 16873.8,
+      "entry": 16887.6,
+      "exit": 16888.2,
+      "dur": 0.6,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 101,
+      "t": 16890.2,
+      "entry": 16897.1,
+      "exit": 16897.2,
+      "dur": 0.1,
+      "kind": "other",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "draw": 0
+      }
+    },
+    {
+      "i": 102,
+      "t": 16890.2,
+      "entry": 16897.5,
+      "exit": 16902.1,
+      "dur": 4.6,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 8,
+      "glMs": 0,
+      "gl": {
+        "useProgram": [
+          4,
+          0
+        ],
+        "drawElements": [
+          3,
+          0
+        ],
+        "drawArrays": [
+          1,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0
+      }
+    },
+    {
+      "i": 103,
+      "t": 16890.2,
+      "entry": 16902.5,
+      "exit": 16902.8,
+      "dur": 0.3,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 104,
+      "t": 16907,
+      "entry": 16910.2,
+      "exit": 16910.3,
+      "dur": 0.1,
+      "kind": "other",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "draw": 0
+      }
+    },
+    {
+      "i": 105,
+      "t": 16907,
+      "entry": 16910.3,
+      "exit": 16911.4,
+      "dur": 1.1,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 8,
+      "glMs": 0,
+      "gl": {
+        "useProgram": [
+          4,
+          0
+        ],
+        "drawElements": [
+          3,
+          0
+        ],
+        "drawArrays": [
+          1,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0
+      }
+    },
+    {
+      "i": 106,
+      "t": 16907,
+      "entry": 16913.6,
+      "exit": 16913.6,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 107,
+      "t": 16923.7,
+      "entry": 16930,
+      "exit": 16939.8,
+      "dur": 9.8,
+      "kind": "other",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "draw": 0.7000000476837158,
+        "readouts": 7.700000047683716
+      }
+    },
+    {
+      "i": 108,
+      "t": 16923.7,
+      "entry": 16941.1,
+      "exit": 16945,
+      "dur": 3.9,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 8,
+      "glMs": 0,
+      "gl": {
+        "useProgram": [
+          4,
+          0
+        ],
+        "drawElements": [
+          3,
+          0
+        ],
+        "drawArrays": [
+          1,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0.09999990463256836,
+        "sunDirection": 0
+      }
+    },
+    {
+      "i": 109,
+      "t": 16923.7,
+      "entry": 16949,
+      "exit": 16949,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 110,
+      "t": 16957,
+      "entry": 16961.5,
+      "exit": 16962.8,
+      "dur": 1.3,
+      "kind": "other",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "draw": 0
+      }
+    },
+    {
+      "i": 111,
+      "t": 16957,
+      "entry": 16963.3,
+      "exit": 16965.6,
+      "dur": 2.3,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 8,
+      "glMs": 0,
+      "gl": {
+        "useProgram": [
+          4,
+          0
+        ],
+        "drawElements": [
+          3,
+          0
+        ],
+        "drawArrays": [
+          1,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0
+      }
+    },
+    {
+      "i": 112,
+      "t": 16957,
+      "entry": 16965.7,
+      "exit": 16965.7,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 113,
+      "t": 16973.7,
+      "entry": 16979.2,
+      "exit": 16979.3,
+      "dur": 0.1,
+      "kind": "other",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "draw": 0.09999990463256836
+      }
+    },
+    {
+      "i": 114,
+      "t": 16973.7,
+      "entry": 16979.4,
+      "exit": 16984.5,
+      "dur": 5.1,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 8,
+      "glMs": 0.3,
+      "gl": {
+        "useProgram": [
+          4,
+          0.10000002384185791
+        ],
+        "drawElements": [
+          3,
+          0
+        ],
+        "drawArrays": [
+          1,
+          0.20000004768371582
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0.10000002384185791,
+        "orbitPoint": 0,
+        "sunDirection": 0
+      }
+    },
+    {
+      "i": 115,
+      "t": 16973.7,
+      "entry": 16985.1,
+      "exit": 16985.2,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 116,
+      "t": 16990.4,
+      "entry": 16996.6,
+      "exit": 17062.6,
+      "dur": 66,
+      "kind": "game",
+      "patchSteps": 6,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 22.300000071525574,
+        "draw": 0
+      }
+    },
+    {
+      "i": 117,
+      "t": 16990.4,
+      "entry": 17062.6,
+      "exit": 17066.7,
+      "dur": 4.1,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 8,
+      "glMs": 0.4,
+      "gl": {
+        "useProgram": [
+          4,
+          0.3999999761581421
+        ],
+        "drawElements": [
+          3,
+          0
+        ],
+        "drawArrays": [
+          1,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0.10000002384185791,
+        "sunDirection": 0
+      }
+    },
+    {
+      "i": 118,
+      "t": 16990.4,
+      "entry": 17067.1,
+      "exit": 17067.3,
+      "dur": 0.2,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 119,
+      "t": 17057,
+      "entry": 17127.6,
+      "exit": 17127.7,
+      "dur": 0.1,
+      "kind": "other",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "draw": 0
+      }
+    },
+    {
+      "i": 120,
+      "t": 17057,
+      "entry": 17127.7,
+      "exit": 17131.4,
+      "dur": 3.7,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 8,
+      "glMs": 0.5,
+      "gl": {
+        "useProgram": [
+          4,
+          0.20000004768371582
+        ],
+        "drawElements": [
+          3,
+          0.19999992847442627
+        ],
+        "drawArrays": [
+          1,
+          0.10000002384185791
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0
+      }
+    },
+    {
+      "i": 121,
+      "t": 17057,
+      "entry": 17131.6,
+      "exit": 17131.8,
+      "dur": 0.2,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 122,
+      "t": 17123.8,
+      "entry": 17141.5,
+      "exit": 17144.2,
+      "dur": 2.7,
+      "kind": "other",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "draw": 0.2999999523162842
+      }
+    },
+    {
+      "i": 123,
+      "t": 17123.8,
+      "entry": 17144.6,
+      "exit": 17148.2,
+      "dur": 3.6,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 8,
+      "glMs": 0,
+      "gl": {
+        "useProgram": [
+          4,
+          0
+        ],
+        "drawElements": [
+          3,
+          0
+        ],
+        "drawArrays": [
+          1,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0.10000002384185791,
+        "orbitPoint": 0,
+        "sunDirection": 0.10000002384185791
+      }
+    },
+    {
+      "i": 124,
+      "t": 17123.8,
+      "entry": 17148.4,
+      "exit": 17148.4,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 125,
+      "t": 17140.5,
+      "entry": 17155.2,
+      "exit": 17165.4,
+      "dur": 10.2,
+      "kind": "other",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "draw": 0.10000002384185791,
+        "readouts": 8.5
+      }
+    },
+    {
+      "i": 126,
+      "t": 17140.5,
+      "entry": 17167.4,
+      "exit": 17168.3,
+      "dur": 0.9,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 8,
+      "glMs": 0,
+      "gl": {
+        "useProgram": [
+          4,
+          0
+        ],
+        "drawElements": [
+          3,
+          0
+        ],
+        "drawArrays": [
+          1,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0
+      }
+    },
+    {
+      "i": 127,
+      "t": 17140.5,
+      "entry": 17168.4,
+      "exit": 17168.4,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 128,
+      "t": 17173.9,
+      "entry": 17177.1,
+      "exit": 17177.1,
+      "dur": 0,
+      "kind": "other",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "draw": 0
+      }
+    },
+    {
+      "i": 129,
+      "t": 17173.9,
+      "entry": 17177.2,
+      "exit": 17177.8,
+      "dur": 0.6,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 8,
+      "glMs": 0.1,
+      "gl": {
+        "useProgram": [
+          4,
+          0.10000002384185791
+        ],
+        "drawElements": [
+          3,
+          0
+        ],
+        "drawArrays": [
+          1,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0
+      }
+    },
+    {
+      "i": 130,
+      "t": 17173.9,
+      "entry": 17177.9,
+      "exit": 17177.9,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 131,
+      "t": 17190.9,
+      "entry": 17195.3,
+      "exit": 17195.3,
+      "dur": 0,
+      "kind": "other",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "draw": 0
+      }
+    },
+    {
+      "i": 132,
+      "t": 17190.9,
+      "entry": 17195.3,
+      "exit": 17195.8,
+      "dur": 0.5,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 8,
+      "glMs": 0.1,
+      "gl": {
+        "useProgram": [
+          4,
+          0
+        ],
+        "drawElements": [
+          3,
+          0
+        ],
+        "drawArrays": [
+          1,
+          0.09999990463256836
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0.10000002384185791
+      }
+    },
+    {
+      "i": 133,
+      "t": 17190.9,
+      "entry": 17195.8,
+      "exit": 17219.4,
+      "dur": 23.6,
+      "kind": "game",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 1,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "tierProfile": 0.09999990463256836,
+        "sync": 4.100000023841858,
+        "CloseUp.Patch": 8.300000071525574,
+        "openPatch": 13.900000095367432,
+        "patchCard": 2.8000000715255737,
+        "legendCard": 2.8000000715255737,
+        "draw": 1.0999999046325684,
+        "setView": 23
+      }
+    },
+    {
+      "i": 134,
+      "t": 17223.9,
+      "entry": 17228.6,
+      "exit": 17241.3,
+      "dur": 12.7,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 5.300000071525574,
+        "draw": 0
+      }
+    },
+    {
+      "i": 135,
+      "t": 17223.9,
+      "entry": 17242.6,
+      "exit": 17956.7,
+      "dur": 714.1,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 4,
+      "keys": 2,
+      "veg": 16,
+      "glCalls": 208,
+      "glMs": 307.5,
+      "gl": {
+        "bufferData": [
+          142,
+          4.1000001430511475
+        ],
+        "createProgram": [
+          4,
+          0
+        ],
+        "compileShader": [
+          8,
+          0.10000002384185791
+        ],
+        "linkProgram": [
+          4,
+          0.09999990463256836
+        ],
+        "getProgramInfoLog": [
+          4,
+          289.9999998807907
+        ],
+        "getShaderInfoLog": [
+          8,
+          5.6000001430511475
+        ],
+        "getProgramParameter": [
+          12,
+          7.300000071525574
+        ],
+        "useProgram": [
+          5,
+          0.10000002384185791
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0.19999992847442627
+        ],
+        "drawElementsInstanced": [
+          10,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.5,
+        "tierProfile": 0,
+        "terrainWindow": 13.5,
+        "placeVegetation": 16.90000009536743,
+        "placeFungi": 3.200000047683716,
+        "modelSpec": 16.899999976158142,
+        "surfaceEcologyKey": 4.799999952316284,
+        "reliefKey": 4.300000071525574
+      }
+    },
+    {
+      "i": 136,
+      "t": 17223.9,
+      "entry": 17957,
+      "exit": 17957.2,
+      "dur": 0.2,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 137,
+      "t": 17223.9,
+      "entry": 17957.3,
+      "exit": 17958.7,
+      "dur": 1.4,
+      "kind": "other",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "draw": 0.8999999761581421
+      }
+    },
+    {
+      "i": 138,
+      "t": 17958,
+      "entry": 17979.3,
+      "exit": 18006,
+      "dur": 26.7,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 26.600000023841858,
+        "draw": 0
+      }
+    },
+    {
+      "i": 139,
+      "t": 17958,
+      "entry": 18006.1,
+      "exit": 18024.3,
+      "dur": 18.2,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 58,
+      "glMs": 0.2,
+      "gl": {
+        "bufferSubData": [
+          32,
+          0.20000004768371582
+        ],
+        "useProgram": [
+          5,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          10,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 0.8999999761581421
+      }
+    },
+    {
+      "i": 140,
+      "t": 17958,
+      "entry": 18024.4,
+      "exit": 18029,
+      "dur": 4.6,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 141,
+      "t": 18024.7,
+      "entry": 18040.4,
+      "exit": 18068.2,
+      "dur": 27.8,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 26.899999976158142,
+        "draw": 0.20000004768371582
+      }
+    },
+    {
+      "i": 142,
+      "t": 18024.7,
+      "entry": 18068.6,
+      "exit": 18093.3,
+      "dur": 24.7,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 58,
+      "glMs": 1.2,
+      "gl": {
+        "bufferSubData": [
+          32,
+          1.2000000476837158
+        ],
+        "useProgram": [
+          5,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          10,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.7000000476837158,
+        "surfaceEcologyKey": 0.3999999761581421,
+        "reliefKey": 5.100000023841858
+      }
+    },
+    {
+      "i": 143,
+      "t": 18024.7,
+      "entry": 18093.3,
+      "exit": 18093.3,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 144,
+      "t": 18091.5,
+      "entry": 18100.8,
+      "exit": 18122.7,
+      "dur": 21.9,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 17,
+        "draw": 0,
+        "patchCard": 4.600000023841858
+      }
+    },
+    {
+      "i": 145,
+      "t": 18091.5,
+      "entry": 18124.4,
+      "exit": 18170,
+      "dur": 45.6,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 58,
+      "glMs": 1.6,
+      "gl": {
+        "bufferSubData": [
+          32,
+          1.0999999046325684
+        ],
+        "useProgram": [
+          5,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0.30000007152557373
+        ],
+        "drawElementsInstanced": [
+          10,
+          0.20000004768371582
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 1,
+        "surfaceEcologyKey": 1,
+        "reliefKey": 4.300000071525574
+      }
+    },
+    {
+      "i": 146,
+      "t": 18091.5,
+      "entry": 18170.1,
+      "exit": 18170.1,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 147,
+      "t": 18174.9,
+      "entry": 18189.1,
+      "exit": 18192.8,
+      "dur": 3.7,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 3.4999998807907104,
+        "draw": 0
+      }
+    },
+    {
+      "i": 148,
+      "t": 18174.9,
+      "entry": 18192.8,
+      "exit": 18197.3,
+      "dur": 4.5,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 1,
+      "glCalls": 62,
+      "glMs": 0.2,
+      "gl": {
+        "bufferSubData": [
+          32,
+          0.20000004768371582
+        ],
+        "bufferData": [
+          1,
+          0
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0.10000002384185791,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.3999999761581421,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 0.6999999284744263,
+        "modelSpec": 0.20000004768371582
+      }
+    },
+    {
+      "i": 149,
+      "t": 18174.9,
+      "entry": 18197.3,
+      "exit": 18197.4,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 150,
+      "t": 18191.6,
+      "entry": 18200.6,
+      "exit": 18205.2,
+      "dur": 4.6,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 4.600000023841858,
+        "draw": 0
+      }
+    },
+    {
+      "i": 151,
+      "t": 18191.6,
+      "entry": 18205.3,
+      "exit": 18209.1,
+      "dur": 3.8,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.3,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.19999992847442627
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0.10000002384185791
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.10000002384185791,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 0.8000000715255737
+      }
+    },
+    {
+      "i": 152,
+      "t": 18191.6,
+      "entry": 18209.2,
+      "exit": 18209.6,
+      "dur": 0.4,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 153,
+      "t": 18208.3,
+      "entry": 18210.2,
+      "exit": 18215.5,
+      "dur": 5.3,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 5,
+        "draw": 0
+      }
+    },
+    {
+      "i": 154,
+      "t": 18208.3,
+      "entry": 18215.6,
+      "exit": 18219.5,
+      "dur": 3.9,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.4,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.2999999523162842
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0.10000002384185791
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 1.2000000476837158
+      }
+    },
+    {
+      "i": 155,
+      "t": 18208.3,
+      "entry": 18219.5,
+      "exit": 18219.6,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 156,
+      "t": 18224.9,
+      "entry": 18233.7,
+      "exit": 18237.7,
+      "dur": 4,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 3.700000047683716,
+        "draw": 0
+      }
+    },
+    {
+      "i": 157,
+      "t": 18224.9,
+      "entry": 18237.7,
+      "exit": 18247.4,
+      "dur": 9.7,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.7,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.5
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0.09999990463256836
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0.10000002384185791
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.09999990463256836,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 0.5
+      }
+    },
+    {
+      "i": 158,
+      "t": 18224.9,
+      "entry": 18247.5,
+      "exit": 18247.5,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 159,
+      "t": 18241.7,
+      "entry": 18257.3,
+      "exit": 18264.1,
+      "dur": 6.8,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 6.600000023841858,
+        "draw": 0
+      }
+    },
+    {
+      "i": 160,
+      "t": 18241.7,
+      "entry": 18264.1,
+      "exit": 18267.6,
+      "dur": 3.5,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.1,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.09999990463256836
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.10000002384185791,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 0.8000000715255737
+      }
+    },
+    {
+      "i": 161,
+      "t": 18241.7,
+      "entry": 18267.7,
+      "exit": 18267.7,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 162,
+      "t": 18258.3,
+      "entry": 18268.2,
+      "exit": 18272,
+      "dur": 3.8,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 2.5,
+        "draw": 0.09999990463256836,
+        "patchCard": 1.2000000476837158
+      }
+    },
+    {
+      "i": 163,
+      "t": 18258.3,
+      "entry": 18272.3,
+      "exit": 18290.5,
+      "dur": 18.2,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.3,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.2999999523162842
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 15.799999952316284
+      }
+    },
+    {
+      "i": 164,
+      "t": 18258.3,
+      "entry": 18290.6,
+      "exit": 18290.6,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 165,
+      "t": 18275,
+      "entry": 18291.1,
+      "exit": 18297.5,
+      "dur": 6.4,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 6.199999928474426,
+        "draw": 0.10000002384185791
+      }
+    },
+    {
+      "i": 166,
+      "t": 18275,
+      "entry": 18297.5,
+      "exit": 18300.9,
+      "dur": 3.4,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.6,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.5
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0.10000002384185791
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 0.6000000238418579
+      }
+    },
+    {
+      "i": 167,
+      "t": 18275,
+      "entry": 18300.9,
+      "exit": 18301,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 168,
+      "t": 18308.4,
+      "entry": 18310.5,
+      "exit": 18315.8,
+      "dur": 5.3,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 5,
+        "draw": 0
+      }
+    },
+    {
+      "i": 169,
+      "t": 18308.4,
+      "entry": 18315.8,
+      "exit": 18319.4,
+      "dur": 3.6,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.9,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.9000000953674316
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.10000002384185791,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 0.6999999284744263
+      }
+    },
+    {
+      "i": 170,
+      "t": 18308.4,
+      "entry": 18319.5,
+      "exit": 18319.5,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 171,
+      "t": 18325,
+      "entry": 18331.7,
+      "exit": 18334.9,
+      "dur": 3.2,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 2.9999998807907104,
+        "draw": 0.10000002384185791
+      }
+    },
+    {
+      "i": 172,
+      "t": 18325,
+      "entry": 18334.9,
+      "exit": 18343.6,
+      "dur": 8.7,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.3,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.29999983310699463
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 0.5999999046325684
+      }
+    },
+    {
+      "i": 173,
+      "t": 18325,
+      "entry": 18343.8,
+      "exit": 18343.8,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 174,
+      "t": 18341.8,
+      "entry": 18344.4,
+      "exit": 18347.6,
+      "dur": 3.2,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 3,
+        "draw": 0
+      }
+    },
+    {
+      "i": 175,
+      "t": 18341.8,
+      "entry": 18347.6,
+      "exit": 18353.4,
+      "dur": 5.8,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.9,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.8000000715255737
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0.10000002384185791
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.09999990463256836,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 0.6000000238418579
+      }
+    },
+    {
+      "i": 176,
+      "t": 18341.8,
+      "entry": 18353.5,
+      "exit": 18353.5,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 177,
+      "t": 18358.5,
+      "entry": 18374.5,
+      "exit": 18377.2,
+      "dur": 2.7,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 2.600000023841858,
+        "draw": 0
+      }
+    },
+    {
+      "i": 178,
+      "t": 18358.5,
+      "entry": 18377.4,
+      "exit": 18386.8,
+      "dur": 9.4,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.3,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.20000004768371582
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0.10000002384185791
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.19999992847442627,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 0.8999999761581421
+      }
+    },
+    {
+      "i": 179,
+      "t": 18358.5,
+      "entry": 18386.9,
+      "exit": 18386.9,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 180,
+      "t": 18375.1,
+      "entry": 18389.1,
+      "exit": 18400.9,
+      "dur": 11.8,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 11.100000023841858,
+        "draw": 0.09999990463256836,
+        "patchCard": 0.40000009536743164
+      }
+    },
+    {
+      "i": 181,
+      "t": 18375.1,
+      "entry": 18401.4,
+      "exit": 18416.5,
+      "dur": 15.1,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.5,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.30000007152557373
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0.10000002384185791
+        ],
+        "drawElementsInstanced": [
+          11,
+          0.09999990463256836
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 3.6999999284744263,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 4.700000047683716
+      }
+    },
+    {
+      "i": 182,
+      "t": 18375.1,
+      "entry": 18416.5,
+      "exit": 18416.6,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 183,
+      "t": 18408.5,
+      "entry": 18417.4,
+      "exit": 18420,
+      "dur": 2.6,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 2.3000000715255737,
+        "draw": 0.10000002384185791
+      }
+    },
+    {
+      "i": 184,
+      "t": 18408.5,
+      "entry": 18420,
+      "exit": 18445.6,
+      "dur": 25.6,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 3.1,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.19999992847442627
+        ],
+        "useProgram": [
+          7,
+          2.899999976158142
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 0.7000000476837158
+      }
+    },
+    {
+      "i": 185,
+      "t": 18408.5,
+      "entry": 18445.7,
+      "exit": 18445.7,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 186,
+      "t": 18441.8,
+      "entry": 18449.3,
+      "exit": 18451.2,
+      "dur": 1.9,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 1.7000000476837158,
+        "draw": 0.10000002384185791
+      }
+    },
+    {
+      "i": 187,
+      "t": 18441.8,
+      "entry": 18451.2,
+      "exit": 18453.4,
+      "dur": 2.2,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.3,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.19999992847442627
+        ],
+        "useProgram": [
+          7,
+          0.10000002384185791
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 0.5
+      }
+    },
+    {
+      "i": 188,
+      "t": 18441.8,
+      "entry": 18453.5,
+      "exit": 18453.5,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 189,
+      "t": 18458.5,
+      "entry": 18469.2,
+      "exit": 18471,
+      "dur": 1.8,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 1.5999999046325684,
+        "draw": 0.10000002384185791
+      }
+    },
+    {
+      "i": 190,
+      "t": 18458.5,
+      "entry": 18471,
+      "exit": 18479.6,
+      "dur": 8.6,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 1.7,
+      "gl": {
+        "bufferSubData": [
+          33,
+          1.7000000476837158
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.10000002384185791,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 1.100000023841858
+      }
+    },
+    {
+      "i": 191,
+      "t": 18458.5,
+      "entry": 18479.6,
+      "exit": 18479.6,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 192,
+      "t": 18475.2,
+      "entry": 18480.6,
+      "exit": 18495.2,
+      "dur": 14.6,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 14.399999976158142,
+        "draw": 0.10000002384185791
+      }
+    },
+    {
+      "i": 193,
+      "t": 18475.2,
+      "entry": 18495.2,
+      "exit": 18508.5,
+      "dur": 13.3,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 3.3,
+      "gl": {
+        "bufferSubData": [
+          33,
+          1.9000000953674316
+        ],
+        "useProgram": [
+          7,
+          0.20000004768371582
+        ],
+        "drawElements": [
+          2,
+          0.20000004768371582
+        ],
+        "drawArraysInstanced": [
+          9,
+          0.7999999523162842
+        ],
+        "drawElementsInstanced": [
+          11,
+          0.20000004768371582
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.10000002384185791,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 0.7999999523162842
+      }
+    },
+    {
+      "i": 194,
+      "t": 18475.2,
+      "entry": 18508.8,
+      "exit": 18508.9,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 195,
+      "t": 18491.9,
+      "entry": 18510.6,
+      "exit": 18516,
+      "dur": 5.4,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 5.299999952316284,
+        "draw": 0
+      }
+    },
+    {
+      "i": 196,
+      "t": 18491.9,
+      "entry": 18516,
+      "exit": 18518.5,
+      "dur": 2.5,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.1,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.10000002384185791
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0.20000004768371582,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0.09999990463256836,
+        "reliefKey": 0.7000000476837158
+      }
+    },
+    {
+      "i": 197,
+      "t": 18491.9,
+      "entry": 18518.6,
+      "exit": 18518.6,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 198,
+      "t": 18525.2,
+      "entry": 18528.3,
+      "exit": 18533,
+      "dur": 4.7,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 3.3000000715255737,
+        "draw": 0,
+        "patchCard": 1.2999999523162842
+      }
+    },
+    {
+      "i": 199,
+      "t": 18525.2,
+      "entry": 18533.2,
+      "exit": 18536.8,
+      "dur": 3.6,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.5,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.3999999761581421
+        ],
+        "useProgram": [
+          7,
+          0.09999990463256836
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0.09999990463256836,
+        "reliefKey": 0.6000000238418579
+      }
+    },
+    {
+      "i": 200,
+      "t": 18525.2,
+      "entry": 18536.8,
+      "exit": 18536.9,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 201,
+      "t": 18542,
+      "entry": 18547.1,
+      "exit": 18549.4,
+      "dur": 2.3,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 2.100000023841858,
+        "draw": 0
+      }
+    },
+    {
+      "i": 202,
+      "t": 18542,
+      "entry": 18549.4,
+      "exit": 18551.7,
+      "dur": 2.3,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.3,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.2999999523162842
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 0.5999999046325684
+      }
+    },
+    {
+      "i": 203,
+      "t": 18542,
+      "entry": 18552.3,
+      "exit": 18552.4,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 204,
+      "t": 18558.6,
+      "entry": 18564.1,
+      "exit": 18602.7,
+      "dur": 38.6,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 38.09999990463257,
+        "draw": 0.20000004768371582
+      }
+    },
+    {
+      "i": 205,
+      "t": 18558.6,
+      "entry": 18603,
+      "exit": 18624.9,
+      "dur": 21.9,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.8,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.19999992847442627
+        ],
+        "useProgram": [
+          7,
+          0.3999999761581421
+        ],
+        "drawElements": [
+          2,
+          0.19999992847442627
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.30000007152557373,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 3.299999952316284
+      }
+    },
+    {
+      "i": 206,
+      "t": 18558.6,
+      "entry": 18629.9,
+      "exit": 18630.1,
+      "dur": 0.2,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 207,
+      "t": 18625.4,
+      "entry": 18638.1,
+      "exit": 18671.1,
+      "dur": 33,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 31.799999833106995,
+        "draw": 0.10000002384185791
+      }
+    },
+    {
+      "i": 208,
+      "t": 18625.4,
+      "entry": 18671.3,
+      "exit": 18678.2,
+      "dur": 6.9,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.3,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.30000007152557373
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.10000002384185791,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 1
+      }
+    },
+    {
+      "i": 209,
+      "t": 18625.4,
+      "entry": 18678.3,
+      "exit": 18678.3,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 210,
+      "t": 18675.4,
+      "entry": 18699.3,
+      "exit": 18723.5,
+      "dur": 24.2,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 23.800000071525574,
+        "draw": 0
+      }
+    },
+    {
+      "i": 211,
+      "t": 18675.4,
+      "entry": 18723.7,
+      "exit": 18737.1,
+      "dur": 13.4,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.7,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.3999999761581421
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0.20000004768371582
+        ],
+        "drawArraysInstanced": [
+          9,
+          0.10000002384185791
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.20000004768371582,
+        "surfaceEcologyKey": 0.2999999523162842,
+        "reliefKey": 1.2000000476837158
+      }
+    },
+    {
+      "i": 212,
+      "t": 18675.4,
+      "entry": 18737.2,
+      "exit": 18737.3,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 213,
+      "t": 18725.6,
+      "entry": 18740.9,
+      "exit": 18769.4,
+      "dur": 28.5,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 28.200000047683716,
+        "draw": 0.10000002384185791
+      }
+    },
+    {
+      "i": 214,
+      "t": 18725.6,
+      "entry": 18769.6,
+      "exit": 18781.1,
+      "dur": 11.5,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.7,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.6000000238418579
+        ],
+        "useProgram": [
+          7,
+          0.09999990463256836
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.10000002384185791,
+        "surfaceEcologyKey": 0.09999990463256836,
+        "reliefKey": 2.6999999284744263
+      }
+    },
+    {
+      "i": 215,
+      "t": 18725.6,
+      "entry": 18781.2,
+      "exit": 18781.2,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 216,
+      "t": 18775.5,
+      "entry": 18783.2,
+      "exit": 18799.7,
+      "dur": 16.5,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 12.299999833106995,
+        "draw": 0.10000002384185791,
+        "patchCard": 3.399999976158142
+      }
+    },
+    {
+      "i": 217,
+      "t": 18775.5,
+      "entry": 18801.6,
+      "exit": 18820.2,
+      "dur": 18.6,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 1.6,
+      "gl": {
+        "bufferSubData": [
+          33,
+          1.5000001192092896
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0.09999990463256836
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0.19999992847442627,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.09999990463256836,
+        "surfaceEcologyKey": 0.30000007152557373,
+        "reliefKey": 2.3000000715255737
+      }
+    },
+    {
+      "i": 218,
+      "t": 18775.5,
+      "entry": 18820.4,
+      "exit": 18820.6,
+      "dur": 0.2,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 219,
+      "t": 18808.8,
+      "entry": 18829.4,
+      "exit": 18840.6,
+      "dur": 11.2,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 10.600000023841858,
+        "draw": 0.09999990463256836
+      }
+    },
+    {
+      "i": 220,
+      "t": 18808.8,
+      "entry": 18840.9,
+      "exit": 18855.3,
+      "dur": 14.4,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 1.1,
+      "gl": {
+        "bufferSubData": [
+          33,
+          1.0000001192092896
+        ],
+        "useProgram": [
+          7,
+          0.10000002384185791
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.19999992847442627,
+        "surfaceEcologyKey": 0.20000004768371582,
+        "reliefKey": 0.8000000715255737
+      }
+    },
+    {
+      "i": 221,
+      "t": 18808.8,
+      "entry": 18855.5,
+      "exit": 18855.7,
+      "dur": 0.2,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 222,
+      "t": 18858.9,
+      "entry": 18879.2,
+      "exit": 18895.9,
+      "dur": 16.7,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 15.899999976158142,
+        "draw": 0.30000007152557373
+      }
+    },
+    {
+      "i": 223,
+      "t": 18858.9,
+      "entry": 18897.5,
+      "exit": 18915.8,
+      "dur": 18.3,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 1.6,
+      "gl": {
+        "bufferSubData": [
+          33,
+          1.2000000476837158
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0.19999992847442627
+        ],
+        "drawElementsInstanced": [
+          11,
+          0.19999992847442627
+        ]
+      },
+      "ms": {
+        "orbitLayout": 1.100000023841858,
+        "orbitPoint": 0,
+        "sunDirection": 0.20000004768371582,
+        "surfaceStructureKey": 0.20000004768371582,
+        "surfaceEcologyKey": 0.5,
+        "reliefKey": 0.9000000953674316
+      }
+    },
+    {
+      "i": 224,
+      "t": 18858.9,
+      "entry": 18915.9,
+      "exit": 18916,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 225,
+      "t": 18908.9,
+      "entry": 18917.8,
+      "exit": 18921.1,
+      "dur": 3.3,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 3.100000023841858,
+        "draw": 0.10000002384185791
+      }
+    },
+    {
+      "i": 226,
+      "t": 18908.9,
+      "entry": 18921.1,
+      "exit": 18929.7,
+      "dur": 8.6,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 1.2,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.2999999523162842
+        ],
+        "useProgram": [
+          7,
+          0.10000002384185791
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0.2999999523162842
+        ],
+        "drawElementsInstanced": [
+          11,
+          0.5
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0.09999990463256836,
+        "reliefKey": 1.5
+      }
+    },
+    {
+      "i": 227,
+      "t": 18908.9,
+      "entry": 18929.8,
+      "exit": 18929.8,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 228,
+      "t": 18925.7,
+      "entry": 18931,
+      "exit": 18967.5,
+      "dur": 36.5,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 35.800000071525574,
+        "draw": 0
+      }
+    },
+    {
+      "i": 229,
+      "t": 18925.7,
+      "entry": 18968.1,
+      "exit": 18989.7,
+      "dur": 21.6,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 1.6,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.20000004768371582
+        ],
+        "useProgram": [
+          7,
+          0.20000004768371582
+        ],
+        "drawElements": [
+          2,
+          0.10000002384185791
+        ],
+        "drawArraysInstanced": [
+          9,
+          0.10000002384185791
+        ],
+        "drawElementsInstanced": [
+          11,
+          1.0000001192092896
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0.20000004768371582,
+        "surfaceStructureKey": 0.09999990463256836,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 2.5
+      }
+    },
+    {
+      "i": 230,
+      "t": 18925.7,
+      "entry": 18990.3,
+      "exit": 18990.4,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 231,
+      "t": 18992.5,
+      "entry": 19005.4,
+      "exit": 19024.7,
+      "dur": 19.3,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 18.399999976158142,
+        "draw": 0.40000009536743164
+      }
+    },
+    {
+      "i": 232,
+      "t": 18992.5,
+      "entry": 19024.9,
+      "exit": 19037.3,
+      "dur": 12.4,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.3,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.20000004768371582
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0.10000002384185791
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0.20000004768371582,
+        "surfaceStructureKey": 2.799999952316284,
+        "surfaceEcologyKey": 3.100000023841858,
+        "reliefKey": 1.600000023841858
+      }
+    },
+    {
+      "i": 233,
+      "t": 18992.5,
+      "entry": 19037.4,
+      "exit": 19037.4,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 234,
+      "t": 19025.7,
+      "entry": 19039.8,
+      "exit": 19045.2,
+      "dur": 5.4,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 4.700000047683716,
+        "draw": 0.20000004768371582,
+        "patchCard": 0.3999999761581421
+      }
+    },
+    {
+      "i": 235,
+      "t": 19025.7,
+      "entry": 19045.6,
+      "exit": 19051.8,
+      "dur": 6.2,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.2,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.19999992847442627
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.10000002384185791,
+        "surfaceEcologyKey": 3.5,
+        "reliefKey": 0.6000000238418579
+      }
+    },
+    {
+      "i": 236,
+      "t": 19025.7,
+      "entry": 19051.9,
+      "exit": 19051.9,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 237,
+      "t": 19042.4,
+      "entry": 19055,
+      "exit": 19058.7,
+      "dur": 3.7,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 3.5,
+        "draw": 0
+      }
+    },
+    {
+      "i": 238,
+      "t": 19042.4,
+      "entry": 19058.8,
+      "exit": 19085.7,
+      "dur": 26.9,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 1.9,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.20000004768371582
+        ],
+        "useProgram": [
+          7,
+          1.7000000476837158
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 11.299999952316284
+      }
+    },
+    {
+      "i": 239,
+      "t": 19042.4,
+      "entry": 19086.2,
+      "exit": 19086.3,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 240,
+      "t": 19075.8,
+      "entry": 19099.6,
+      "exit": 19107.3,
+      "dur": 7.7,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 7,
+        "draw": 0.20000004768371582
+      }
+    },
+    {
+      "i": 241,
+      "t": 19075.8,
+      "entry": 19107.7,
+      "exit": 19124.1,
+      "dur": 16.4,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 2.7,
+      "gl": {
+        "bufferSubData": [
+          33,
+          2
+        ],
+        "useProgram": [
+          7,
+          0.3999999761581421
+        ],
+        "drawElements": [
+          2,
+          0.19999992847442627
+        ],
+        "drawArraysInstanced": [
+          9,
+          0.10000002384185791
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.19999992847442627,
+        "surfaceEcologyKey": 0.40000009536743164,
+        "reliefKey": 0.5
+      }
+    },
+    {
+      "i": 242,
+      "t": 19075.8,
+      "entry": 19124.2,
+      "exit": 19124.4,
+      "dur": 0.2,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 243,
+      "t": 19125.8,
+      "entry": 19141.7,
+      "exit": 19159.8,
+      "dur": 18.1,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 17,
+        "draw": 0
+      }
+    },
+    {
+      "i": 244,
+      "t": 19125.8,
+      "entry": 19159.8,
+      "exit": 19170.7,
+      "dur": 10.9,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.4,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.30000007152557373
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0.10000002384185791
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 1.1999999284744263
+      }
+    },
+    {
+      "i": 245,
+      "t": 19125.8,
+      "entry": 19170.9,
+      "exit": 19170.9,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 246,
+      "t": 19125.8,
+      "entry": 19171.1,
+      "exit": 19171.1,
+      "dur": 0,
+      "kind": "other",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 247,
+      "t": 19175.8,
+      "entry": 19185.5,
+      "exit": 19199.3,
+      "dur": 13.8,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 13.399999856948853,
+        "draw": 0
+      }
+    },
+    {
+      "i": 248,
+      "t": 19175.8,
+      "entry": 19199.3,
+      "exit": 19201.3,
+      "dur": 2,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.2,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.10000002384185791
+        ],
+        "useProgram": [
+          7,
+          0.10000002384185791
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.10000002384185791,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 0.3999999761581421
+      }
+    },
+    {
+      "i": 249,
+      "t": 19175.8,
+      "entry": 19201.3,
+      "exit": 19201.4,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 250,
+      "t": 19192.6,
+      "entry": 19202.3,
+      "exit": 19207.2,
+      "dur": 4.9,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 4.400000095367432,
+        "draw": 0.10000002384185791
+      }
+    },
+    {
+      "i": 251,
+      "t": 19192.6,
+      "entry": 19207.4,
+      "exit": 19239.8,
+      "dur": 32.4,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 1.5,
+      "gl": {
+        "bufferSubData": [
+          33,
+          1.0000001192092896
+        ],
+        "useProgram": [
+          7,
+          0.20000004768371582
+        ],
+        "drawElements": [
+          2,
+          0.09999990463256836
+        ],
+        "drawArraysInstanced": [
+          9,
+          0.20000004768371582
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.20000004768371582,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 7.300000071525574
+      }
+    },
+    {
+      "i": 252,
+      "t": 19192.6,
+      "entry": 19240.8,
+      "exit": 19240.8,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 253,
+      "t": 19225.9,
+      "entry": 19251,
+      "exit": 19267.4,
+      "dur": 16.4,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 13.299999952316284,
+        "draw": 0.09999990463256836,
+        "patchCard": 2.399999976158142
+      }
+    },
+    {
+      "i": 254,
+      "t": 19225.9,
+      "entry": 19268,
+      "exit": 19284.1,
+      "dur": 16.1,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 1.3,
+      "gl": {
+        "bufferSubData": [
+          33,
+          1.2000001668930054
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0.10000002384185791
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0.10000002384185791,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.10000002384185791,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 1.3000000715255737
+      }
+    },
+    {
+      "i": 255,
+      "t": 19225.9,
+      "entry": 19284.1,
+      "exit": 19284.1,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 256,
+      "t": 19276,
+      "entry": 19288.8,
+      "exit": 19302,
+      "dur": 13.2,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 13,
+        "draw": 0
+      }
+    },
+    {
+      "i": 257,
+      "t": 19276,
+      "entry": 19302,
+      "exit": 19323.8,
+      "dur": 21.8,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 1.3,
+      "gl": {
+        "bufferSubData": [
+          33,
+          1.100000023841858
+        ],
+        "useProgram": [
+          7,
+          0.20000004768371582
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.10000002384185791,
+        "surfaceEcologyKey": 0.09999990463256836,
+        "reliefKey": 2.200000047683716
+      }
+    },
+    {
+      "i": 258,
+      "t": 19276,
+      "entry": 19324,
+      "exit": 19324.2,
+      "dur": 0.2,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 259,
+      "t": 19309.3,
+      "entry": 19335.1,
+      "exit": 19341.4,
+      "dur": 6.3,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 5.599999904632568,
+        "draw": 0
+      }
+    },
+    {
+      "i": 260,
+      "t": 19309.3,
+      "entry": 19341.6,
+      "exit": 19346.1,
+      "dur": 4.5,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.1,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.09999990463256836
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0.09999990463256836,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.09999990463256836,
+        "surfaceEcologyKey": 0.20000004768371582,
+        "reliefKey": 0.8000000715255737
+      }
+    },
+    {
+      "i": 261,
+      "t": 19309.3,
+      "entry": 19346.2,
+      "exit": 19346.2,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 262,
+      "t": 19342.7,
+      "entry": 19347,
+      "exit": 19349.2,
+      "dur": 2.2,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 2,
+        "draw": 0
+      }
+    },
+    {
+      "i": 263,
+      "t": 19342.7,
+      "entry": 19349.4,
+      "exit": 19356.2,
+      "dur": 6.8,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.5,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.5
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 0.40000009536743164
+      }
+    },
+    {
+      "i": 264,
+      "t": 19342.7,
+      "entry": 19356.6,
+      "exit": 19356.8,
+      "dur": 0.2,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 265,
+      "t": 19359.4,
+      "entry": 19367.2,
+      "exit": 19382.1,
+      "dur": 14.9,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 14.400000095367432,
+        "draw": 0
+      }
+    },
+    {
+      "i": 266,
+      "t": 19359.4,
+      "entry": 19382.9,
+      "exit": 19399.3,
+      "dur": 16.4,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 1,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.6000000238418579
+        ],
+        "useProgram": [
+          7,
+          0.30000007152557373
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0.10000002384185791
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0.19999992847442627,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 3.8000000715255737
+      }
+    },
+    {
+      "i": 267,
+      "t": 19359.4,
+      "entry": 19399.7,
+      "exit": 19399.7,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 268,
+      "t": 19392.7,
+      "entry": 19401.2,
+      "exit": 19404.6,
+      "dur": 3.4,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 3.1999999284744263,
+        "draw": 0
+      }
+    },
+    {
+      "i": 269,
+      "t": 19392.7,
+      "entry": 19404.7,
+      "exit": 19410.8,
+      "dur": 6.1,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.1,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.10000002384185791
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.09999990463256836,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 3.200000047683716
+      }
+    },
+    {
+      "i": 270,
+      "t": 19392.7,
+      "entry": 19410.8,
+      "exit": 19410.8,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 271,
+      "t": 19409.5,
+      "entry": 19413.6,
+      "exit": 19419.7,
+      "dur": 6.1,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 5.199999928474426,
+        "draw": 0,
+        "patchCard": 0.8000000715255737
+      }
+    },
+    {
+      "i": 272,
+      "t": 19409.5,
+      "entry": 19419.9,
+      "exit": 19433.3,
+      "dur": 13.4,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.4,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.19999992847442627
+        ],
+        "useProgram": [
+          7,
+          0.10000002384185791
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0.09999990463256836
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.10000002384185791,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 9.399999976158142
+      }
+    },
+    {
+      "i": 273,
+      "t": 19409.5,
+      "entry": 19433.3,
+      "exit": 19433.3,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 274,
+      "t": 19426.2,
+      "entry": 19437.3,
+      "exit": 19443.7,
+      "dur": 6.4,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 6.400000095367432,
+        "draw": 0
+      }
+    },
+    {
+      "i": 275,
+      "t": 19426.2,
+      "entry": 19443.8,
+      "exit": 19447.3,
+      "dur": 3.5,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.4,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.3999999761581421
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 1.399999976158142
+      }
+    },
+    {
+      "i": 276,
+      "t": 19426.2,
+      "entry": 19447.4,
+      "exit": 19447.5,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 277,
+      "t": 19442.8,
+      "entry": 19453.5,
+      "exit": 19455.5,
+      "dur": 2,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 1.899999976158142,
+        "draw": 0
+      }
+    },
+    {
+      "i": 278,
+      "t": 19442.8,
+      "entry": 19455.5,
+      "exit": 19464.1,
+      "dur": 8.6,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.2,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0
+        ],
+        "useProgram": [
+          7,
+          0.10000002384185791
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0.10000002384185791
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0.09999990463256836,
+        "reliefKey": 0.7999999523162842
+      }
+    },
+    {
+      "i": 279,
+      "t": 19442.8,
+      "entry": 19464.2,
+      "exit": 19464.2,
+      "dur": 0,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 280,
+      "t": 19459.5,
+      "entry": 19465.7,
+      "exit": 19468.5,
+      "dur": 2.8,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 2.4999998807907104,
+        "draw": 0.10000002384185791
+      }
+    },
+    {
+      "i": 281,
+      "t": 19459.5,
+      "entry": 19468.5,
+      "exit": 19470.9,
+      "dur": 2.4,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 0.2,
+      "gl": {
+        "bufferSubData": [
+          33,
+          0.20000004768371582
+        ],
+        "useProgram": [
+          7,
+          0
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0,
+        "surfaceEcologyKey": 0.10000002384185791,
+        "reliefKey": 0.8000000715255737
+      }
+    },
+    {
+      "i": 282,
+      "t": 19459.5,
+      "entry": 19470.9,
+      "exit": 19471,
+      "dur": 0.1,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    },
+    {
+      "i": 283,
+      "t": 19476.2,
+      "entry": 19484.2,
+      "exit": 19498.9,
+      "dur": 14.7,
+      "kind": "game",
+      "patchSteps": 4,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {
+        "step": 12.899999976158142,
+        "draw": 0.6999999284744263
+      }
+    },
+    {
+      "i": 284,
+      "t": 19476.2,
+      "entry": 19499,
+      "exit": 19510.1,
+      "dur": 11.1,
+      "kind": "vis3d",
+      "patchSteps": 0,
+      "structural": 2,
+      "keys": 1,
+      "veg": 0,
+      "glCalls": 62,
+      "glMs": 2.5,
+      "gl": {
+        "bufferSubData": [
+          33,
+          2.0000001192092896
+        ],
+        "useProgram": [
+          7,
+          0.10000002384185791
+        ],
+        "drawElements": [
+          2,
+          0
+        ],
+        "drawArraysInstanced": [
+          9,
+          0
+        ],
+        "drawElementsInstanced": [
+          11,
+          0.3999999761581421
+        ]
+      },
+      "ms": {
+        "orbitLayout": 0,
+        "orbitPoint": 0,
+        "sunDirection": 0,
+        "surfaceStructureKey": 0.10000002384185791,
+        "surfaceEcologyKey": 0,
+        "reliefKey": 0.7000000476837158
+      }
+    },
+    {
+      "i": 285,
+      "t": 19476.2,
+      "entry": 19514.2,
+      "exit": 19516.4,
+      "dur": 2.2,
+      "kind": "sampler",
+      "patchSteps": 0,
+      "structural": 0,
+      "keys": 0,
+      "veg": 0,
+      "glCalls": 0,
+      "glMs": 0,
+      "gl": {},
+      "ms": {}
+    }
+  ],
+  "intervals": [
+    {
+      "i": 101,
+      "t": 16890.2,
+      "fromT": 16873.8,
+      "d": 16.4,
+      "ownerCount": 3,
+      "owners": [
+        98,
+        99,
+        100
+      ],
+      "owner": 100,
+      "ownerDurs": [
+        0.2,
+        2.3,
+        0.6
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 98,
+          "dur": 0.2,
+          "kind": "other",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 99,
+          "dur": 2.3,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 8,
+          "glMs": 1
+        },
+        {
+          "i": 100,
+          "dur": 0.6,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 3.1,
+      "outsideMs": 13.3
+    },
+    {
+      "i": 104,
+      "t": 16907,
+      "fromT": 16890.2,
+      "d": 16.8,
+      "ownerCount": 3,
+      "owners": [
+        101,
+        102,
+        103
+      ],
+      "owner": 103,
+      "ownerDurs": [
+        0.1,
+        4.6,
+        0.3
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 101,
+          "dur": 0.1,
+          "kind": "other",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 102,
+          "dur": 4.6,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 8,
+          "glMs": 0
+        },
+        {
+          "i": 103,
+          "dur": 0.3,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 5,
+      "outsideMs": 11.8
+    },
+    {
+      "i": 107,
+      "t": 16923.7,
+      "fromT": 16907,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        104,
+        105,
+        106
+      ],
+      "owner": 106,
+      "ownerDurs": [
+        0.1,
+        1.1,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 104,
+          "dur": 0.1,
+          "kind": "other",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 105,
+          "dur": 1.1,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 8,
+          "glMs": 0
+        },
+        {
+          "i": 106,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 1.2,
+      "outsideMs": 15.5
+    },
+    {
+      "i": 110,
+      "t": 16957,
+      "fromT": 16923.7,
+      "d": 33.3,
+      "ownerCount": 3,
+      "owners": [
+        107,
+        108,
+        109
+      ],
+      "owner": 109,
+      "ownerDurs": [
+        9.8,
+        3.9,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 107,
+          "dur": 9.8,
+          "kind": "other",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 108,
+          "dur": 3.9,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 8,
+          "glMs": 0
+        },
+        {
+          "i": 109,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 13.7,
+      "outsideMs": 19.6
+    },
+    {
+      "i": 113,
+      "t": 16973.7,
+      "fromT": 16957,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        110,
+        111,
+        112
+      ],
+      "owner": 112,
+      "ownerDurs": [
+        1.3,
+        2.3,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 110,
+          "dur": 1.3,
+          "kind": "other",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 111,
+          "dur": 2.3,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 8,
+          "glMs": 0
+        },
+        {
+          "i": 112,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 3.6,
+      "outsideMs": 13.1
+    },
+    {
+      "i": 116,
+      "t": 16990.4,
+      "fromT": 16973.7,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        113,
+        114,
+        115
+      ],
+      "owner": 115,
+      "ownerDurs": [
+        0.1,
+        5.1,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 113,
+          "dur": 0.1,
+          "kind": "other",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 114,
+          "dur": 5.1,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 8,
+          "glMs": 0.3
+        },
+        {
+          "i": 115,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 5.3,
+      "outsideMs": 11.4
+    },
+    {
+      "i": 119,
+      "t": 17057,
+      "fromT": 16990.4,
+      "d": 66.6,
+      "ownerCount": 3,
+      "owners": [
+        116,
+        117,
+        118
+      ],
+      "owner": 118,
+      "ownerDurs": [
+        66,
+        4.1,
+        0.2
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 116,
+          "dur": 66,
+          "kind": "game",
+          "patchSteps": 6,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 117,
+          "dur": 4.1,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 8,
+          "glMs": 0.4
+        },
+        {
+          "i": 118,
+          "dur": 0.2,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 70.3,
+      "outsideMs": -3.7
+    },
+    {
+      "i": 122,
+      "t": 17123.8,
+      "fromT": 17057,
+      "d": 66.8,
+      "ownerCount": 3,
+      "owners": [
+        119,
+        120,
+        121
+      ],
+      "owner": 121,
+      "ownerDurs": [
+        0.1,
+        3.7,
+        0.2
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 119,
+          "dur": 0.1,
+          "kind": "other",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 120,
+          "dur": 3.7,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 8,
+          "glMs": 0.5
+        },
+        {
+          "i": 121,
+          "dur": 0.2,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 4,
+      "outsideMs": 62.8
+    },
+    {
+      "i": 125,
+      "t": 17140.5,
+      "fromT": 17123.8,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        122,
+        123,
+        124
+      ],
+      "owner": 124,
+      "ownerDurs": [
+        2.7,
+        3.6,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 122,
+          "dur": 2.7,
+          "kind": "other",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 123,
+          "dur": 3.6,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 8,
+          "glMs": 0
+        },
+        {
+          "i": 124,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 6.3,
+      "outsideMs": 10.4
+    },
+    {
+      "i": 128,
+      "t": 17173.9,
+      "fromT": 17140.5,
+      "d": 33.4,
+      "ownerCount": 3,
+      "owners": [
+        125,
+        126,
+        127
+      ],
+      "owner": 127,
+      "ownerDurs": [
+        10.2,
+        0.9,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 125,
+          "dur": 10.2,
+          "kind": "other",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 126,
+          "dur": 0.9,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 8,
+          "glMs": 0
+        },
+        {
+          "i": 127,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 11.1,
+      "outsideMs": 22.3
+    },
+    {
+      "i": 131,
+      "t": 17190.9,
+      "fromT": 17173.9,
+      "d": 17,
+      "ownerCount": 3,
+      "owners": [
+        128,
+        129,
+        130
+      ],
+      "owner": 130,
+      "ownerDurs": [
+        0,
+        0.6,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 128,
+          "dur": 0,
+          "kind": "other",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 129,
+          "dur": 0.6,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 8,
+          "glMs": 0.1
+        },
+        {
+          "i": 130,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 0.6,
+      "outsideMs": 16.4
+    },
+    {
+      "i": 134,
+      "t": 17223.9,
+      "fromT": 17190.9,
+      "d": 33,
+      "ownerCount": 3,
+      "owners": [
+        131,
+        132,
+        133
+      ],
+      "owner": 133,
+      "ownerDurs": [
+        0,
+        0.5,
+        23.6
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 131,
+          "dur": 0,
+          "kind": "other",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 132,
+          "dur": 0.5,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 8,
+          "glMs": 0.1
+        },
+        {
+          "i": 133,
+          "dur": 23.6,
+          "kind": "game",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 24.1,
+      "outsideMs": 8.9
+    },
+    {
+      "i": 138,
+      "t": 17958,
+      "fromT": 17223.9,
+      "d": 734.1,
+      "ownerCount": 4,
+      "owners": [
+        134,
+        135,
+        136,
+        137
+      ],
+      "owner": 137,
+      "ownerDurs": [
+        12.7,
+        714.1,
+        0.2,
+        1.4
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 134,
+          "dur": 12.7,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 135,
+          "dur": 714.1,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 208,
+          "glMs": 307.5
+        },
+        {
+          "i": 136,
+          "dur": 0.2,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 137,
+          "dur": 1.4,
+          "kind": "other",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 728.4,
+      "outsideMs": 5.7
+    },
+    {
+      "i": 141,
+      "t": 18024.7,
+      "fromT": 17958,
+      "d": 66.7,
+      "ownerCount": 3,
+      "owners": [
+        138,
+        139,
+        140
+      ],
+      "owner": 140,
+      "ownerDurs": [
+        26.7,
+        18.2,
+        4.6
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 138,
+          "dur": 26.7,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 139,
+          "dur": 18.2,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 58,
+          "glMs": 0.2
+        },
+        {
+          "i": 140,
+          "dur": 4.6,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 49.5,
+      "outsideMs": 17.2
+    },
+    {
+      "i": 144,
+      "t": 18091.5,
+      "fromT": 18024.7,
+      "d": 66.8,
+      "ownerCount": 3,
+      "owners": [
+        141,
+        142,
+        143
+      ],
+      "owner": 143,
+      "ownerDurs": [
+        27.8,
+        24.7,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 141,
+          "dur": 27.8,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 142,
+          "dur": 24.7,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 58,
+          "glMs": 1.2
+        },
+        {
+          "i": 143,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 52.5,
+      "outsideMs": 14.3
+    },
+    {
+      "i": 147,
+      "t": 18174.9,
+      "fromT": 18091.5,
+      "d": 83.4,
+      "ownerCount": 3,
+      "owners": [
+        144,
+        145,
+        146
+      ],
+      "owner": 146,
+      "ownerDurs": [
+        21.9,
+        45.6,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 144,
+          "dur": 21.9,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 145,
+          "dur": 45.6,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 58,
+          "glMs": 1.6
+        },
+        {
+          "i": 146,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 67.5,
+      "outsideMs": 15.9
+    },
+    {
+      "i": 150,
+      "t": 18191.6,
+      "fromT": 18174.9,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        147,
+        148,
+        149
+      ],
+      "owner": 149,
+      "ownerDurs": [
+        3.7,
+        4.5,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 147,
+          "dur": 3.7,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 148,
+          "dur": 4.5,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.2
+        },
+        {
+          "i": 149,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 8.3,
+      "outsideMs": 8.4
+    },
+    {
+      "i": 153,
+      "t": 18208.3,
+      "fromT": 18191.6,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        150,
+        151,
+        152
+      ],
+      "owner": 152,
+      "ownerDurs": [
+        4.6,
+        3.8,
+        0.4
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 150,
+          "dur": 4.6,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 151,
+          "dur": 3.8,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.3
+        },
+        {
+          "i": 152,
+          "dur": 0.4,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 8.8,
+      "outsideMs": 7.9
+    },
+    {
+      "i": 156,
+      "t": 18224.9,
+      "fromT": 18208.3,
+      "d": 16.6,
+      "ownerCount": 3,
+      "owners": [
+        153,
+        154,
+        155
+      ],
+      "owner": 155,
+      "ownerDurs": [
+        5.3,
+        3.9,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 153,
+          "dur": 5.3,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 154,
+          "dur": 3.9,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.4
+        },
+        {
+          "i": 155,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 9.3,
+      "outsideMs": 7.3
+    },
+    {
+      "i": 159,
+      "t": 18241.7,
+      "fromT": 18224.9,
+      "d": 16.8,
+      "ownerCount": 3,
+      "owners": [
+        156,
+        157,
+        158
+      ],
+      "owner": 158,
+      "ownerDurs": [
+        4,
+        9.7,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 156,
+          "dur": 4,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 157,
+          "dur": 9.7,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.7
+        },
+        {
+          "i": 158,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 13.7,
+      "outsideMs": 3.1
+    },
+    {
+      "i": 162,
+      "t": 18258.3,
+      "fromT": 18241.7,
+      "d": 16.6,
+      "ownerCount": 3,
+      "owners": [
+        159,
+        160,
+        161
+      ],
+      "owner": 161,
+      "ownerDurs": [
+        6.8,
+        3.5,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 159,
+          "dur": 6.8,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 160,
+          "dur": 3.5,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.1
+        },
+        {
+          "i": 161,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 10.3,
+      "outsideMs": 6.3
+    },
+    {
+      "i": 165,
+      "t": 18275,
+      "fromT": 18258.3,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        162,
+        163,
+        164
+      ],
+      "owner": 164,
+      "ownerDurs": [
+        3.8,
+        18.2,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 162,
+          "dur": 3.8,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 163,
+          "dur": 18.2,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.3
+        },
+        {
+          "i": 164,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 22,
+      "outsideMs": -5.3
+    },
+    {
+      "i": 168,
+      "t": 18308.4,
+      "fromT": 18275,
+      "d": 33.4,
+      "ownerCount": 3,
+      "owners": [
+        165,
+        166,
+        167
+      ],
+      "owner": 167,
+      "ownerDurs": [
+        6.4,
+        3.4,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 165,
+          "dur": 6.4,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 166,
+          "dur": 3.4,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.6
+        },
+        {
+          "i": 167,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 9.9,
+      "outsideMs": 23.5
+    },
+    {
+      "i": 171,
+      "t": 18325,
+      "fromT": 18308.4,
+      "d": 16.6,
+      "ownerCount": 3,
+      "owners": [
+        168,
+        169,
+        170
+      ],
+      "owner": 170,
+      "ownerDurs": [
+        5.3,
+        3.6,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 168,
+          "dur": 5.3,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 169,
+          "dur": 3.6,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.9
+        },
+        {
+          "i": 170,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 8.9,
+      "outsideMs": 7.7
+    },
+    {
+      "i": 174,
+      "t": 18341.8,
+      "fromT": 18325,
+      "d": 16.8,
+      "ownerCount": 3,
+      "owners": [
+        171,
+        172,
+        173
+      ],
+      "owner": 173,
+      "ownerDurs": [
+        3.2,
+        8.7,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 171,
+          "dur": 3.2,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 172,
+          "dur": 8.7,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.3
+        },
+        {
+          "i": 173,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 11.9,
+      "outsideMs": 4.9
+    },
+    {
+      "i": 177,
+      "t": 18358.5,
+      "fromT": 18341.8,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        174,
+        175,
+        176
+      ],
+      "owner": 176,
+      "ownerDurs": [
+        3.2,
+        5.8,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 174,
+          "dur": 3.2,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 175,
+          "dur": 5.8,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.9
+        },
+        {
+          "i": 176,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 9,
+      "outsideMs": 7.7
+    },
+    {
+      "i": 180,
+      "t": 18375.1,
+      "fromT": 18358.5,
+      "d": 16.6,
+      "ownerCount": 3,
+      "owners": [
+        177,
+        178,
+        179
+      ],
+      "owner": 179,
+      "ownerDurs": [
+        2.7,
+        9.4,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 177,
+          "dur": 2.7,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 178,
+          "dur": 9.4,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.3
+        },
+        {
+          "i": 179,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 12.1,
+      "outsideMs": 4.5
+    },
+    {
+      "i": 183,
+      "t": 18408.5,
+      "fromT": 18375.1,
+      "d": 33.4,
+      "ownerCount": 3,
+      "owners": [
+        180,
+        181,
+        182
+      ],
+      "owner": 182,
+      "ownerDurs": [
+        11.8,
+        15.1,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 180,
+          "dur": 11.8,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 181,
+          "dur": 15.1,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.5
+        },
+        {
+          "i": 182,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 27,
+      "outsideMs": 6.4
+    },
+    {
+      "i": 186,
+      "t": 18441.8,
+      "fromT": 18408.5,
+      "d": 33.3,
+      "ownerCount": 3,
+      "owners": [
+        183,
+        184,
+        185
+      ],
+      "owner": 185,
+      "ownerDurs": [
+        2.6,
+        25.6,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 183,
+          "dur": 2.6,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 184,
+          "dur": 25.6,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 3.1
+        },
+        {
+          "i": 185,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 28.2,
+      "outsideMs": 5.1
+    },
+    {
+      "i": 189,
+      "t": 18458.5,
+      "fromT": 18441.8,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        186,
+        187,
+        188
+      ],
+      "owner": 188,
+      "ownerDurs": [
+        1.9,
+        2.2,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 186,
+          "dur": 1.9,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 187,
+          "dur": 2.2,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.3
+        },
+        {
+          "i": 188,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 4.1,
+      "outsideMs": 12.6
+    },
+    {
+      "i": 192,
+      "t": 18475.2,
+      "fromT": 18458.5,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        189,
+        190,
+        191
+      ],
+      "owner": 191,
+      "ownerDurs": [
+        1.8,
+        8.6,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 189,
+          "dur": 1.8,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 190,
+          "dur": 8.6,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 1.7
+        },
+        {
+          "i": 191,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 10.4,
+      "outsideMs": 6.3
+    },
+    {
+      "i": 195,
+      "t": 18491.9,
+      "fromT": 18475.2,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        192,
+        193,
+        194
+      ],
+      "owner": 194,
+      "ownerDurs": [
+        14.6,
+        13.3,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 192,
+          "dur": 14.6,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 193,
+          "dur": 13.3,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 3.3
+        },
+        {
+          "i": 194,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 28,
+      "outsideMs": -11.3
+    },
+    {
+      "i": 198,
+      "t": 18525.2,
+      "fromT": 18491.9,
+      "d": 33.3,
+      "ownerCount": 3,
+      "owners": [
+        195,
+        196,
+        197
+      ],
+      "owner": 197,
+      "ownerDurs": [
+        5.4,
+        2.5,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 195,
+          "dur": 5.4,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 196,
+          "dur": 2.5,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.1
+        },
+        {
+          "i": 197,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 7.9,
+      "outsideMs": 25.4
+    },
+    {
+      "i": 201,
+      "t": 18542,
+      "fromT": 18525.2,
+      "d": 16.8,
+      "ownerCount": 3,
+      "owners": [
+        198,
+        199,
+        200
+      ],
+      "owner": 200,
+      "ownerDurs": [
+        4.7,
+        3.6,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 198,
+          "dur": 4.7,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 199,
+          "dur": 3.6,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.5
+        },
+        {
+          "i": 200,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 8.4,
+      "outsideMs": 8.4
+    },
+    {
+      "i": 204,
+      "t": 18558.6,
+      "fromT": 18542,
+      "d": 16.6,
+      "ownerCount": 3,
+      "owners": [
+        201,
+        202,
+        203
+      ],
+      "owner": 203,
+      "ownerDurs": [
+        2.3,
+        2.3,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 201,
+          "dur": 2.3,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 202,
+          "dur": 2.3,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.3
+        },
+        {
+          "i": 203,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 4.7,
+      "outsideMs": 11.9
+    },
+    {
+      "i": 207,
+      "t": 18625.4,
+      "fromT": 18558.6,
+      "d": 66.8,
+      "ownerCount": 3,
+      "owners": [
+        204,
+        205,
+        206
+      ],
+      "owner": 206,
+      "ownerDurs": [
+        38.6,
+        21.9,
+        0.2
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 204,
+          "dur": 38.6,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 205,
+          "dur": 21.9,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.8
+        },
+        {
+          "i": 206,
+          "dur": 0.2,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 60.7,
+      "outsideMs": 6.1
+    },
+    {
+      "i": 210,
+      "t": 18675.4,
+      "fromT": 18625.4,
+      "d": 50,
+      "ownerCount": 3,
+      "owners": [
+        207,
+        208,
+        209
+      ],
+      "owner": 209,
+      "ownerDurs": [
+        33,
+        6.9,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 207,
+          "dur": 33,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 208,
+          "dur": 6.9,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.3
+        },
+        {
+          "i": 209,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 39.9,
+      "outsideMs": 10.1
+    },
+    {
+      "i": 213,
+      "t": 18725.6,
+      "fromT": 18675.4,
+      "d": 50.2,
+      "ownerCount": 3,
+      "owners": [
+        210,
+        211,
+        212
+      ],
+      "owner": 212,
+      "ownerDurs": [
+        24.2,
+        13.4,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 210,
+          "dur": 24.2,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 211,
+          "dur": 13.4,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.7
+        },
+        {
+          "i": 212,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 37.7,
+      "outsideMs": 12.5
+    },
+    {
+      "i": 216,
+      "t": 18775.5,
+      "fromT": 18725.6,
+      "d": 49.9,
+      "ownerCount": 3,
+      "owners": [
+        213,
+        214,
+        215
+      ],
+      "owner": 215,
+      "ownerDurs": [
+        28.5,
+        11.5,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 213,
+          "dur": 28.5,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 214,
+          "dur": 11.5,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.7
+        },
+        {
+          "i": 215,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 40,
+      "outsideMs": 9.9
+    },
+    {
+      "i": 219,
+      "t": 18808.8,
+      "fromT": 18775.5,
+      "d": 33.3,
+      "ownerCount": 3,
+      "owners": [
+        216,
+        217,
+        218
+      ],
+      "owner": 218,
+      "ownerDurs": [
+        16.5,
+        18.6,
+        0.2
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 216,
+          "dur": 16.5,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 217,
+          "dur": 18.6,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 1.6
+        },
+        {
+          "i": 218,
+          "dur": 0.2,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 35.3,
+      "outsideMs": -2
+    },
+    {
+      "i": 222,
+      "t": 18858.9,
+      "fromT": 18808.8,
+      "d": 50.1,
+      "ownerCount": 3,
+      "owners": [
+        219,
+        220,
+        221
+      ],
+      "owner": 221,
+      "ownerDurs": [
+        11.2,
+        14.4,
+        0.2
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 219,
+          "dur": 11.2,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 220,
+          "dur": 14.4,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 1.1
+        },
+        {
+          "i": 221,
+          "dur": 0.2,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 25.8,
+      "outsideMs": 24.3
+    },
+    {
+      "i": 225,
+      "t": 18908.9,
+      "fromT": 18858.9,
+      "d": 50,
+      "ownerCount": 3,
+      "owners": [
+        222,
+        223,
+        224
+      ],
+      "owner": 224,
+      "ownerDurs": [
+        16.7,
+        18.3,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 222,
+          "dur": 16.7,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 223,
+          "dur": 18.3,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 1.6
+        },
+        {
+          "i": 224,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 35.1,
+      "outsideMs": 14.9
+    },
+    {
+      "i": 228,
+      "t": 18925.7,
+      "fromT": 18908.9,
+      "d": 16.8,
+      "ownerCount": 3,
+      "owners": [
+        225,
+        226,
+        227
+      ],
+      "owner": 227,
+      "ownerDurs": [
+        3.3,
+        8.6,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 225,
+          "dur": 3.3,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 226,
+          "dur": 8.6,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 1.2
+        },
+        {
+          "i": 227,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 11.9,
+      "outsideMs": 4.9
+    },
+    {
+      "i": 231,
+      "t": 18992.5,
+      "fromT": 18925.7,
+      "d": 66.8,
+      "ownerCount": 3,
+      "owners": [
+        228,
+        229,
+        230
+      ],
+      "owner": 230,
+      "ownerDurs": [
+        36.5,
+        21.6,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 228,
+          "dur": 36.5,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 229,
+          "dur": 21.6,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 1.6
+        },
+        {
+          "i": 230,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 58.2,
+      "outsideMs": 8.6
+    },
+    {
+      "i": 234,
+      "t": 19025.7,
+      "fromT": 18992.5,
+      "d": 33.2,
+      "ownerCount": 3,
+      "owners": [
+        231,
+        232,
+        233
+      ],
+      "owner": 233,
+      "ownerDurs": [
+        19.3,
+        12.4,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 231,
+          "dur": 19.3,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 232,
+          "dur": 12.4,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.3
+        },
+        {
+          "i": 233,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 31.7,
+      "outsideMs": 1.5
+    },
+    {
+      "i": 237,
+      "t": 19042.4,
+      "fromT": 19025.7,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        234,
+        235,
+        236
+      ],
+      "owner": 236,
+      "ownerDurs": [
+        5.4,
+        6.2,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 234,
+          "dur": 5.4,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 235,
+          "dur": 6.2,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.2
+        },
+        {
+          "i": 236,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 11.6,
+      "outsideMs": 5.1
+    },
+    {
+      "i": 240,
+      "t": 19075.8,
+      "fromT": 19042.4,
+      "d": 33.4,
+      "ownerCount": 3,
+      "owners": [
+        237,
+        238,
+        239
+      ],
+      "owner": 239,
+      "ownerDurs": [
+        3.7,
+        26.9,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 237,
+          "dur": 3.7,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 238,
+          "dur": 26.9,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 1.9
+        },
+        {
+          "i": 239,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 30.7,
+      "outsideMs": 2.7
+    },
+    {
+      "i": 243,
+      "t": 19125.8,
+      "fromT": 19075.8,
+      "d": 50,
+      "ownerCount": 3,
+      "owners": [
+        240,
+        241,
+        242
+      ],
+      "owner": 242,
+      "ownerDurs": [
+        7.7,
+        16.4,
+        0.2
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 240,
+          "dur": 7.7,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 241,
+          "dur": 16.4,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 2.7
+        },
+        {
+          "i": 242,
+          "dur": 0.2,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 24.3,
+      "outsideMs": 25.7
+    },
+    {
+      "i": 247,
+      "t": 19175.8,
+      "fromT": 19125.8,
+      "d": 50,
+      "ownerCount": 4,
+      "owners": [
+        243,
+        244,
+        245,
+        246
+      ],
+      "owner": 246,
+      "ownerDurs": [
+        18.1,
+        10.9,
+        0,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 243,
+          "dur": 18.1,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 244,
+          "dur": 10.9,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.4
+        },
+        {
+          "i": 245,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 246,
+          "dur": 0,
+          "kind": "other",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 29,
+      "outsideMs": 21
+    },
+    {
+      "i": 250,
+      "t": 19192.6,
+      "fromT": 19175.8,
+      "d": 16.8,
+      "ownerCount": 3,
+      "owners": [
+        247,
+        248,
+        249
+      ],
+      "owner": 249,
+      "ownerDurs": [
+        13.8,
+        2,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 247,
+          "dur": 13.8,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 248,
+          "dur": 2,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.2
+        },
+        {
+          "i": 249,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 15.9,
+      "outsideMs": 0.9
+    },
+    {
+      "i": 253,
+      "t": 19225.9,
+      "fromT": 19192.6,
+      "d": 33.3,
+      "ownerCount": 3,
+      "owners": [
+        250,
+        251,
+        252
+      ],
+      "owner": 252,
+      "ownerDurs": [
+        4.9,
+        32.4,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 250,
+          "dur": 4.9,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 251,
+          "dur": 32.4,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 1.5
+        },
+        {
+          "i": 252,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 37.3,
+      "outsideMs": -4
+    },
+    {
+      "i": 256,
+      "t": 19276,
+      "fromT": 19225.9,
+      "d": 50.1,
+      "ownerCount": 3,
+      "owners": [
+        253,
+        254,
+        255
+      ],
+      "owner": 255,
+      "ownerDurs": [
+        16.4,
+        16.1,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 253,
+          "dur": 16.4,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 254,
+          "dur": 16.1,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 1.3
+        },
+        {
+          "i": 255,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 32.5,
+      "outsideMs": 17.6
+    },
+    {
+      "i": 259,
+      "t": 19309.3,
+      "fromT": 19276,
+      "d": 33.3,
+      "ownerCount": 3,
+      "owners": [
+        256,
+        257,
+        258
+      ],
+      "owner": 258,
+      "ownerDurs": [
+        13.2,
+        21.8,
+        0.2
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 256,
+          "dur": 13.2,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 257,
+          "dur": 21.8,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 1.3
+        },
+        {
+          "i": 258,
+          "dur": 0.2,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 35.2,
+      "outsideMs": -1.9
+    },
+    {
+      "i": 262,
+      "t": 19342.7,
+      "fromT": 19309.3,
+      "d": 33.4,
+      "ownerCount": 3,
+      "owners": [
+        259,
+        260,
+        261
+      ],
+      "owner": 261,
+      "ownerDurs": [
+        6.3,
+        4.5,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 259,
+          "dur": 6.3,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 260,
+          "dur": 4.5,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.1
+        },
+        {
+          "i": 261,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 10.8,
+      "outsideMs": 22.6
+    },
+    {
+      "i": 265,
+      "t": 19359.4,
+      "fromT": 19342.7,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        262,
+        263,
+        264
+      ],
+      "owner": 264,
+      "ownerDurs": [
+        2.2,
+        6.8,
+        0.2
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 262,
+          "dur": 2.2,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 263,
+          "dur": 6.8,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.5
+        },
+        {
+          "i": 264,
+          "dur": 0.2,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 9.2,
+      "outsideMs": 7.5
+    },
+    {
+      "i": 268,
+      "t": 19392.7,
+      "fromT": 19359.4,
+      "d": 33.3,
+      "ownerCount": 3,
+      "owners": [
+        265,
+        266,
+        267
+      ],
+      "owner": 267,
+      "ownerDurs": [
+        14.9,
+        16.4,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 265,
+          "dur": 14.9,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 266,
+          "dur": 16.4,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 1
+        },
+        {
+          "i": 267,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 31.3,
+      "outsideMs": 2
+    },
+    {
+      "i": 271,
+      "t": 19409.5,
+      "fromT": 19392.7,
+      "d": 16.8,
+      "ownerCount": 3,
+      "owners": [
+        268,
+        269,
+        270
+      ],
+      "owner": 270,
+      "ownerDurs": [
+        3.4,
+        6.1,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 268,
+          "dur": 3.4,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 269,
+          "dur": 6.1,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.1
+        },
+        {
+          "i": 270,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 9.5,
+      "outsideMs": 7.3
+    },
+    {
+      "i": 274,
+      "t": 19426.2,
+      "fromT": 19409.5,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        271,
+        272,
+        273
+      ],
+      "owner": 273,
+      "ownerDurs": [
+        6.1,
+        13.4,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 271,
+          "dur": 6.1,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 272,
+          "dur": 13.4,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.4
+        },
+        {
+          "i": 273,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 19.5,
+      "outsideMs": -2.8
+    },
+    {
+      "i": 277,
+      "t": 19442.8,
+      "fromT": 19426.2,
+      "d": 16.6,
+      "ownerCount": 3,
+      "owners": [
+        274,
+        275,
+        276
+      ],
+      "owner": 276,
+      "ownerDurs": [
+        6.4,
+        3.5,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 274,
+          "dur": 6.4,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 275,
+          "dur": 3.5,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.4
+        },
+        {
+          "i": 276,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 10,
+      "outsideMs": 6.6
+    },
+    {
+      "i": 280,
+      "t": 19459.5,
+      "fromT": 19442.8,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        277,
+        278,
+        279
+      ],
+      "owner": 279,
+      "ownerDurs": [
+        2,
+        8.6,
+        0
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 277,
+          "dur": 2,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 278,
+          "dur": 8.6,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.2
+        },
+        {
+          "i": 279,
+          "dur": 0,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 10.6,
+      "outsideMs": 6.1
+    },
+    {
+      "i": 283,
+      "t": 19476.2,
+      "fromT": 19459.5,
+      "d": 16.7,
+      "ownerCount": 3,
+      "owners": [
+        280,
+        281,
+        282
+      ],
+      "owner": 282,
+      "ownerDurs": [
+        2.8,
+        2.4,
+        0.1
+      ],
+      "callbacksAtStamp": [
+        {
+          "i": 280,
+          "dur": 2.8,
+          "kind": "game",
+          "patchSteps": 4,
+          "glCalls": 0,
+          "glMs": 0
+        },
+        {
+          "i": 281,
+          "dur": 2.4,
+          "kind": "vis3d",
+          "patchSteps": 0,
+          "glCalls": 62,
+          "glMs": 0.2
+        },
+        {
+          "i": 282,
+          "dur": 0.1,
+          "kind": "sampler",
+          "patchSteps": 0,
+          "glCalls": 0,
+          "glMs": 0
+        }
+      ],
+      "callbackWork": 5.3,
+      "outsideMs": 11.4
+    }
+  ],
+  "gl": {
+    "useProgram": {
+      "n": 390,
+      "ms": 8.5,
+      "maxMs": 2.9
+    },
+    "drawElements": {
+      "n": 136,
+      "ms": 2.2,
+      "maxMs": 0.8
+    },
+    "drawArrays": {
+      "n": 12,
+      "ms": 0.4,
+      "maxMs": 0.2
+    },
+    "bufferData": {
+      "n": 143,
+      "ms": 4.1,
+      "maxMs": 4.1
+    },
+    "createProgram": {
+      "n": 4,
+      "ms": 0,
+      "maxMs": 0
+    },
+    "compileShader": {
+      "n": 8,
+      "ms": 0.1,
+      "maxMs": 0.1
+    },
+    "linkProgram": {
+      "n": 4,
+      "ms": 0.1,
+      "maxMs": 0.1
+    },
+    "getProgramInfoLog": {
+      "n": 4,
+      "ms": 290,
+      "maxMs": 290
+    },
+    "getShaderInfoLog": {
+      "n": 8,
+      "ms": 5.6,
+      "maxMs": 5.6
+    },
+    "getProgramParameter": {
+      "n": 12,
+      "ms": 7.3,
+      "maxMs": 7.3
+    },
+    "drawArraysInstanced": {
+      "n": 450,
+      "ms": 2.7,
+      "maxMs": 0.8
+    },
+    "drawElementsInstanced": {
+      "n": 546,
+      "ms": 3.5,
+      "maxMs": 1
+    },
+    "bufferSubData": {
+      "n": 1613,
+      "ms": 28,
+      "maxMs": 2
+    }
+  },
+  "calls": {
+    "game": 700,
+    "ui": 272,
+    "vis3d": 645,
+    "veg": 19,
+    "patch": 1,
+    "structure": 310,
+    "key": 155
+  },
+  "callsMs": {
+    "game:step": 2419.2999995946884,
+    "ui:draw": 96.69999933242798,
+    "vis3d:orbitLayout": 4.399999976158142,
+    "vis3d:orbitPoint": 5.399999618530273,
+    "vis3d:sunDirection": 2.5,
+    "ui:readouts": 63.49999988079071,
+    "ui:legendCard": 4.400000095367432,
+    "ui:sync": 49.50000011920929,
+    "ui:setView": 99.60000002384186,
+    "veg:tierProfile": 0.09999990463256836,
+    "patch:CloseUp.Patch": 8.300000071525574,
+    "ui:openPatch": 13.900000095367432,
+    "ui:patchCard": 37.700000166893005,
+    "structure:surfaceStructureKey": 21.00000011920929,
+    "structure:terrainWindow": 13.5,
+    "veg:placeVegetation": 16.90000009536743,
+    "veg:placeFungi": 3.200000047683716,
+    "veg:modelSpec": 17.100000023841858,
+    "structure:surfaceEcologyKey": 30.700000166893005,
+    "key:reliefKey": 374.900000333786
+  },
+  "outsideMs": {
+    "game:step": 28.90000021457672,
+    "ui:draw": 68.69999992847443,
+    "vis3d:orbitLayout": 0,
+    "vis3d:orbitPoint": 0,
+    "vis3d:sunDirection": 0.2999999523162842,
+    "gl:useProgram": 0,
+    "gl:drawElements": 0.10000002384185791,
+    "gl:drawArrays": 0.20000004768371582,
+    "ui:readouts": 7.799999952316284,
+    "ui:legendCard": 1.600000023841858,
+    "ui:sync": 45.40000009536743,
+    "ui:setView": 76.60000002384186
+  },
+  "onView": [
+    {
+      "at": 17228.1,
+      "sinceTriggerMs": 32.3,
+      "view": "close"
+    }
+  ],
+  "calibration": {
+    "ok": true,
+    "n": 40000,
+    "bareMs": 1.2,
+    "wrappedMs": 137.7,
+    "perCallMicros": 3.412,
+    "note": "cost of one wrapped call including the counter update; a lower bound on the instrument's distortion"
+  }
+}

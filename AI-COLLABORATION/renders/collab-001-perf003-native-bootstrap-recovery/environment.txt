@@ -1,0 +1,3 @@
+node -e const os=require("node:os");const p=require("playwright/package.json").version; console.log(process.version,os.version(),os.release(),os.cpus()[0].model,os.cpus().length,os.totalmem(),p); if(p!=="1.65.1" || !os.cpus()[0].model.includes("i5-9500")) process.exitCode=1;
+v24.22.3 Windows 11 Pro 10.0.26300 Intel(R) Core(TM) i5-9500 CPU @ 3.00GHz 6 16979660800 1.65.1
+exit 0
