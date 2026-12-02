@@ -1,0 +1,90 @@
+{
+ "image": "C:\\Users\\Brendan\\.freebuff\\worktrees\\e86fa32d\\9b42ec14f949e163e896ba59c93b5ee2591496c452578897\\visual\\setA\\A-worm.png",
+ "set": "A",
+ "at": "2026-12-02T22:30:21.858Z",
+ "pageErrors": [],
+ "setLabel": "A: isolated fixture (frozen subject, inspection camera)",
+ "plan": "worm",
+ "inspect": {
+  "found": false,
+  "reason": "no representative for worm"
+ },
+ "contact": [
+  {
+   "id": "fauna:31@c88:50:L8x9:128:255:0",
+   "plan": "quadruped",
+   "form": "quadruped",
+   "contact": "land",
+   "kind": "land",
+   "x": 134.648,
+   "z": -124.728,
+   "lowest": 2019.67,
+   "ground": 2019.65,
+   "error": 0.02,
+   "footError": null,
+   "depth": null,
+   "lowestBelowSurface": null,
+   "clearance": null,
+   "heading": -1.98,
+   "emittedMatrices": 2
+  },
+  {
+   "id": "fauna:30@c88:50:L8x9:128:255:0",
+   "plan": "quadruped",
+   "form": "quadruped",
+   "contact": "land",
+   "kind": "land",
+   "x": 265.025,
+   "z": -51.014,
+   "lowest": 2021.681,
+   "ground": 2021.661,
+   "error": 0.02,
+   "footError": null,
+   "depth": null,
+   "lowestBelowSurface": null,
+   "clearance": null,
+   "heading": -0.621,
+   "emittedMatrices": 2
+  },
+  {
+   "id": "fauna:32@c88:50:L8x9:128:255:0",
+   "plan": "quadruped",
+   "form": "quadruped",
+   "contact": "land",
+   "kind": "land",
+   "x": 80.82,
+   "z": -163.619,
+   "lowest": 2018.374,
+   "ground": 2018.354,
+   "error": 0.02,
+   "footError": null,
+   "depth": null,
+   "lowestBelowSurface": null,
+   "clearance": null,
+   "heading": -1.133,
+   "emittedMatrices": 2
+  }
+ ],
+ "subject": {
+  "animation": {
+   "animated": 24,
+   "held": 0,
+   "deferred": 155,
+   "matrixWrites": 101,
+   "capsuleMatrices": 101,
+   "membraneMatrices": 0,
+   "moved": 24,
+   "budget": 24,
+   "frames": 1268,
+   "lastMs": 0.8,
+   "clock": 21.306,
+   "maxStarvation": 7,
+   "starvedOver60": 0,
+   "poseMs": 0.2,
+   "writeMs": 0,
+   "matrixBudget": 4000,
+   "matrixBudgetDeferred": 0
+  },
+  "tiles": 60
+ }
+}

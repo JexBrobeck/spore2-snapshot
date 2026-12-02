@@ -1,0 +1,333 @@
+{
+ "set": "A",
+ "root": "C:\\Users\\Brendan\\.freebuff\\worktrees\\e86fa32d\\9b42ec14f949e163e896ba59c93b5ee2591496c452578897\\R3-fauna",
+ "when": "2026-12-02T22:30:27.369Z",
+ "shots": [
+  {
+   "image": "C:\\Users\\Brendan\\.freebuff\\worktrees\\e86fa32d\\9b42ec14f949e163e896ba59c93b5ee2591496c452578897\\visual\\setA\\A-quadruped.png",
+   "set": "A",
+   "at": "2026-12-02T22:29:32.169Z",
+   "pageErrors": [],
+   "setLabel": "A: isolated fixture (frozen subject, inspection camera)",
+   "plan": "quadruped",
+   "inspect": {
+    "found": true,
+    "id": "fauna:31@c88:50:L11:1024:1023:0",
+    "plan": "quadruped",
+    "form": "quadruped",
+    "gap": 3.4,
+    "lift": 1.1,
+    "pitch": -0.458,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "waterHidden": false,
+    "animal": {
+     "x": 33.95,
+     "z": -14.148
+    },
+    "camera": {
+     "x": 35.997,
+     "z": -16.862,
+     "y": 2019.772
+    }
+   },
+   "contact": [
+    {
+     "id": "fauna:31@c88:50:L11:1024:1023:0",
+     "plan": "quadruped",
+     "form": "quadruped",
+     "contact": "land",
+     "kind": "land",
+     "x": 34.051,
+     "z": -14.104,
+     "lowest": 2016.693,
+     "ground": 2016.683,
+     "error": 0.01,
+     "footError": 0.01,
+     "depth": null,
+     "lowestBelowSurface": null,
+     "clearance": null,
+     "heading": -0.646,
+     "emittedMatrices": 29,
+     "stance": 0.1424
+    }
+   ],
+   "subject": {
+    "animation": {
+     "animated": 24,
+     "held": 0,
+     "deferred": 216,
+     "matrixWrites": 48,
+     "capsuleMatrices": 48,
+     "membraneMatrices": 0,
+     "moved": 24,
+     "budget": 24,
+     "frames": 9,
+     "lastMs": 0.6,
+     "clock": 0.268,
+     "maxStarvation": 9,
+     "starvedOver60": 0,
+     "poseMs": 0,
+     "writeMs": 0,
+     "matrixBudget": 4000,
+     "matrixBudgetDeferred": 0
+    },
+    "tiles": 60
+   }
+  },
+  {
+   "image": "C:\\Users\\Brendan\\.freebuff\\worktrees\\e86fa32d\\9b42ec14f949e163e896ba59c93b5ee2591496c452578897\\visual\\setA\\A-fish.png",
+   "set": "A",
+   "at": "2026-12-02T22:29:57.163Z",
+   "pageErrors": [],
+   "setLabel": "A: isolated fixture (frozen subject, inspection camera)",
+   "plan": "fish",
+   "inspect": {
+    "found": false,
+    "reason": "no representative for fish"
+   },
+   "contact": [
+    {
+     "id": "fauna:31@c88:50:L8x9:128:255:0",
+     "plan": "quadruped",
+     "form": "quadruped",
+     "contact": "land",
+     "kind": "land",
+     "x": 134.54,
+     "z": -124.776,
+     "lowest": 2019.667,
+     "ground": 2019.647,
+     "error": 0.02,
+     "footError": null,
+     "depth": null,
+     "lowestBelowSurface": null,
+     "clearance": null,
+     "heading": -2.005,
+     "emittedMatrices": 2
+    },
+    {
+     "id": "fauna:30@c88:50:L8x9:128:255:0",
+     "plan": "quadruped",
+     "form": "quadruped",
+     "contact": "land",
+     "kind": "land",
+     "x": 265.006,
+     "z": -50.987,
+     "lowest": 2021.683,
+     "ground": 2021.663,
+     "error": 0.02,
+     "footError": null,
+     "depth": null,
+     "lowestBelowSurface": null,
+     "clearance": null,
+     "heading": -0.617,
+     "emittedMatrices": 2
+    },
+    {
+     "id": "fauna:32@c88:50:L8x9:128:255:0",
+     "plan": "quadruped",
+     "form": "quadruped",
+     "contact": "land",
+     "kind": "land",
+     "x": 80.791,
+     "z": -163.605,
+     "lowest": 2018.373,
+     "ground": 2018.353,
+     "error": 0.02,
+     "footError": null,
+     "depth": null,
+     "lowestBelowSurface": null,
+     "clearance": null,
+     "heading": -1.116,
+     "emittedMatrices": 2
+    }
+   ],
+   "subject": {
+    "animation": {
+     "animated": 24,
+     "held": 0,
+     "deferred": 155,
+     "matrixWrites": 48,
+     "capsuleMatrices": 48,
+     "membraneMatrices": 0,
+     "moved": 24,
+     "budget": 24,
+     "frames": 1274,
+     "lastMs": 0.2,
+     "clock": 21.31,
+     "maxStarvation": 7,
+     "starvedOver60": 0,
+     "poseMs": 0,
+     "writeMs": 0,
+     "matrixBudget": 4000,
+     "matrixBudgetDeferred": 0
+    },
+    "tiles": 60
+   }
+  },
+  {
+   "image": "C:\\Users\\Brendan\\.freebuff\\worktrees\\e86fa32d\\9b42ec14f949e163e896ba59c93b5ee2591496c452578897\\visual\\setA\\A-worm.png",
+   "set": "A",
+   "at": "2026-12-02T22:30:21.858Z",
+   "pageErrors": [],
+   "setLabel": "A: isolated fixture (frozen subject, inspection camera)",
+   "plan": "worm",
+   "inspect": {
+    "found": false,
+    "reason": "no representative for worm"
+   },
+   "contact": [
+    {
+     "id": "fauna:31@c88:50:L8x9:128:255:0",
+     "plan": "quadruped",
+     "form": "quadruped",
+     "contact": "land",
+     "kind": "land",
+     "x": 134.648,
+     "z": -124.728,
+     "lowest": 2019.67,
+     "ground": 2019.65,
+     "error": 0.02,
+     "footError": null,
+     "depth": null,
+     "lowestBelowSurface": null,
+     "clearance": null,
+     "heading": -1.98,
+     "emittedMatrices": 2
+    },
+    {
+     "id": "fauna:30@c88:50:L8x9:128:255:0",
+     "plan": "quadruped",
+     "form": "quadruped",
+     "contact": "land",
+     "kind": "land",
+     "x": 265.025,
+     "z": -51.014,
+     "lowest": 2021.681,
+     "ground": 2021.661,
+     "error": 0.02,
+     "footError": null,
+     "depth": null,
+     "lowestBelowSurface": null,
+     "clearance": null,
+     "heading": -0.621,
+     "emittedMatrices": 2
+    },
+    {
+     "id": "fauna:32@c88:50:L8x9:128:255:0",
+     "plan": "quadruped",
+     "form": "quadruped",
+     "contact": "land",
+     "kind": "land",
+     "x": 80.82,
+     "z": -163.619,
+     "lowest": 2018.374,
+     "ground": 2018.354,
+     "error": 0.02,
+     "footError": null,
+     "depth": null,
+     "lowestBelowSurface": null,
+     "clearance": null,
+     "heading": -1.133,
+     "emittedMatrices": 2
+    }
+   ],
+   "subject": {
+    "animation": {
+     "animated": 24,
+     "held": 0,
+     "deferred": 155,
+     "matrixWrites": 101,
+     "capsuleMatrices": 101,
+     "membraneMatrices": 0,
+     "moved": 24,
+     "budget": 24,
+     "frames": 1268,
+     "lastMs": 0.8,
+     "clock": 21.306,
+     "maxStarvation": 7,
+     "starvedOver60": 0,
+     "poseMs": 0.2,
+     "writeMs": 0,
+     "matrixBudget": 4000,
+     "matrixBudgetDeferred": 0
+    },
+    "tiles": 60
+   }
+  },
+  {
+   "image": "C:\\Users\\Brendan\\.freebuff\\worktrees\\e86fa32d\\9b42ec14f949e163e896ba59c93b5ee2591496c452578897\\visual\\setA\\A-flyer.png",
+   "set": "A",
+   "at": "2026-12-02T22:30:27.040Z",
+   "pageErrors": [],
+   "setLabel": "A: isolated fixture (frozen subject, inspection camera)",
+   "plan": "flyer",
+   "inspect": {
+    "found": true,
+    "id": "fauna:31@c88:50:L11:1024:1023:0",
+    "plan": "flyer",
+    "form": "quadruped",
+    "gap": 3.2,
+    "lift": 1.6,
+    "pitch": -0.644,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "waterHidden": false,
+    "animal": {
+     "x": 33.203,
+     "z": -13.315
+    },
+    "camera": {
+     "x": 35.534,
+     "z": -15.508,
+     "y": 2020.127
+    }
+   },
+   "contact": [
+    {
+     "id": "fauna:31@c88:50:L11:1024:1023:0",
+     "plan": "flyer",
+     "form": "quadruped",
+     "contact": "land",
+     "kind": "land",
+     "x": 33.341,
+     "z": -13.263,
+     "lowest": 2011.813,
+     "ground": 2016.595,
+     "error": -4.781,
+     "footError": 0.01,
+     "depth": null,
+     "lowestBelowSurface": null,
+     "clearance": null,
+     "heading": -0.816,
+     "emittedMatrices": 27,
+     "stance": -0.1165
+    }
+   ],
+   "subject": {
+    "animation": {
+     "animated": 24,
+     "held": 0,
+     "deferred": 216,
+     "matrixWrites": 672,
+     "capsuleMatrices": 660,
+     "membraneMatrices": 12,
+     "moved": 24,
+     "budget": 24,
+     "frames": 26,
+     "lastMs": 3.9,
+     "clock": 0.548,
+     "maxStarvation": 9,
+     "starvedOver60": 0,
+     "poseMs": 2.1,
+     "writeMs": 0,
+     "matrixBudget": 4000,
+     "matrixBudgetDeferred": 0
+    },
+    "tiles": 59
+   }
+  }
+ ]
+}
