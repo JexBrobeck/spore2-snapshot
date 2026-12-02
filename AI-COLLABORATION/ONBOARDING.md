@@ -5,9 +5,12 @@ consider onboarding integration independently of the experimental renderer.
 
 ## What an incoming collaborator needs
 
-- **Collaboration protocol, protected decisions, gate policy** — `AI-COLLABORATION/README.md` on the experimental branch,
-  which also indexes `GATE-POLICY.md`, `PLAYTEST-CHARTER.md` and `PLAYTEST-SCENARIOS.md`.
-- **Playtest charter and scenarios** — those same files; scenarios are the only accepted basis for a visual claim.
+- **Collaboration protocol, protected decisions, gate policy** — `AI-COLLABORATION/README.md`, which indexes
+  `GATE-POLICY.md`, `PLAYTEST-CHARTER.md` and `PLAYTEST-SCENARIOS.md`. These documents exist on canonical `main`; the
+  experimental branch carries the same collaboration record, not a private copy.
+- **Playtest charter and scenarios** — those same files. The charter authorises structured, exploratory **and stress**
+  play, so exploratory observation is valid evidence; the scenarios are the reproducible core, not the only permitted
+  form of play. Evidence must be preserved and attributed either way.
 - **Evidence preservation** — captures, transcripts and measurement JSON live under `AI-COLLABORATION/renders/<milestone>/`
   and are committed with the work they describe. A claim without a committed artefact is not evidence.
 - **Build process** — `BUILD-PROCESS-001.md` in this directory.
@@ -20,6 +23,13 @@ consider onboarding integration independently of the experimental renderer.
 
 ## Roles
 
-The Director sets acceptance gates and supplies specifications; the auditor reviews against those gates and withholds
-acceptance; Codebuff implements and publishes measured evidence on a working branch without merging to main. No participant
-self-accepts, and no document in the design bible overrides a technical acceptance gate.
+- **Director** — final authority: sets acceptance gates, supplies specifications, decides merges.
+- **Freebuff** — developer: implements corrections, runs the browser and Node measurements, publishes evidence on a
+  working branch, never merges and never self-accepts.
+- **Codex** — technical engineer: native-environment execution and, where independent, execution verification.
+- **GPT** — auditor and advisor: reviews source, evidence and repository identity against the gates and withholds
+  acceptance.
+- **Claude** — independent playtester: explores the built landscape and reports observations without changing gates.
+
+No participant self-accepts. No document in the design bible, including MASTER-001, overrides a technical acceptance gate
+or authorises implementation.
