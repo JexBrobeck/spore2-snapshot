@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spore 2 — procedural lab (AOD-002)</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0b0f14; overflow: hidden;
+    font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: #e8eef6; }
+  #view { position: fixed; inset: 0; display: block; }
+  .panel { position: fixed; background: rgba(10, 16, 22, 0.82); border: 1px solid #2b3a4a;
+    border-radius: 8px; padding: 10px 12px; backdrop-filter: blur(6px); }
+  #hud { left: 14px; top: 14px; width: 290px; }
+  #hud h1 { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #8fb6d8; }
+  #hud .row { display: flex; justify-content: space-between; gap: 10px; }
+  #hud .k { color: #93a7ba; }
+  #hud .v { text-align: right; }
+  #compass { margin: 8px 0 6px; font-size: 12px; color: #cfe3f5; }
+  #focus { margin-top: 8px; border-top: 1px solid #24313e; padding-top: 7px; }
+  #focus .name { color: #ffe1a8; }
+  #focus .field { display: flex; justify-content: space-between; gap: 8px; color: #b9c9d8; }
+  #prompts { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  #prompts span { border: 1px solid #3a5165; border-radius: 999px; padding: 2px 9px; color: #d7e7f5; }
+  #notices { margin-top: 8px; color: #c9d8c4; }
+  #notices div { opacity: 0.9; }
+  #legend { right: 14px; top: 14px; width: 250px; }
+  #legend ul { margin: 6px 0 0; padding-left: 16px; color: #b9c9d8; }
+  #legend .meta { margin-top: 8px; color: #8fb6d8; }
+  #legend .proto { margin-top: 6px; color: #f0c36a; }
+  #err { left: 14px; bottom: 14px; right: 14px; color: #ffb4a8; border-color: #6a3630; display: none; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" class="panel">
+  <h1>Procedural lab</h1>
+  <div><span id="where"></span></div>
+  <div id="compass"></div>
+  <div class="row"><span class="k">instances</span><span class="v" id="count-instances"></span></div>
+  <div class="row"><span class="k">triangles</span><span class="v" id="count-triangles"></span></div>
+  <div class="row"><span class="k">draw calls</span><span class="v" id="count-calls"></span></div>
+  <div class="row"><span class="k">seed</span><span class="v" id="seed"></span></div>
+  <div id="focus"></div>
+  <div id="prompts"></div>
+  <div id="notices"></div>
+</div>
+
+<div id="legend" class="panel">
+  <strong>Views</strong> — <span id="view-name"></span>
+  <ul>
+    <li>terrain: materials.js bands + fog</li>
+    <li>trees and plants: flora.js</li>
+    <li>fruiting bodies: fungi.js</li>
+    <li>animal: fauna.js + animation.js</li>
+    <li>settlement: settlement.js</li>
+  </ul>
+  <div class="meta">?view=forest|fungi|fauna|town|wide · ?seed=&lt;int&gt; · ?stats=1</div>
+  <div class="proto">Prototype geometry: nothing here is production content.</div>
+</div>
+
+<div id="err" class="panel"></div>
+
+<!-- settlement.js and budget.js are UMD (they attach to the global), unlike the other modules in this folder. -->
+<script src="./settlement.js"></script>
+<script src="./budget.js"></script>
+<script type="module" src="./lab.js"></script>
+</body>
+</html>

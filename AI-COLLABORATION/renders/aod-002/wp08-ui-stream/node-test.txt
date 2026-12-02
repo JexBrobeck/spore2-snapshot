@@ -1,0 +1,18 @@
+  ok   A. tile identity is stable across equivalent longitudes and clamped latitudes
+  ok   B. bounds wrap at the antimeridian and report latitude-dependent width
+  ok   C. reversed resident ordering produces a byte-identical plan
+  ok   D. no plan ever builds a tile that is already resident, or builds the same tile twice
+  ok   E. the camera tile is resident from the first frame and is never evicted
+  ok   F. per-frame budgets are respected on every frame of a walk
+  ok   G. a 200-frame shuttle across a tile boundary builds each tile once and evicts nothing
+  ok   H. deferred work drains and every wanted tile is built within the frame bound
+  ok   I. raising the budget admits the deferred tiles in the same order they were deferred
+  ok   J. a near-polar camera plans without duplicates and keeps the pole row
+  ok   K. crossing the antimeridian keeps one identity per tile and no duplicate plans
+  ok   L. notices expire on ticks, not wall-clock, and can be dismissed early
+  ok   M. the prompt bar keeps at most three actions, highest priority first
+  ok   N. formatters round-trip and switch units without changing the model
+  ok   O. an unchanged focus keeps its object identity and fields across ticks
+  ok   P. the snapshot is JSON-safe and independent of the live model
+
+16 passed, 0 failed
