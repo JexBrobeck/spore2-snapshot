@@ -485,13 +485,16 @@ function pushVertex(out, pos, normal, color) {
   out.colors.push(color[0], color[1], color[2]);
 }
 
-function addCap(out, center, normal, color, ringStart, sides) {
+function addCap(out, center, normal, color, ringStart, sides, flip) {
   const centerIndex = out.positions.length / 3;
   pushVertex(out, center, normal, color);
   for (let i = 0; i < sides; i += 1) {
     const a = ringStart + i;
     const b = ringStart + ((i + 1) % sides);
-    out.indices.push(centerIndex, b, a);
+    /* The cap normal is the declared outward direction; the fan must wind CCW seen from outside it. The two ends face
+     * opposite ways along the segment, so they need opposite winding (FL-01). */
+    if (flip) out.indices.push(centerIndex, b, a);
+    else out.indices.push(centerIndex, a, b);
   }
 }
 
@@ -521,11 +524,13 @@ function addTube(out, seg, color) {
     const b = ringStart + ((i + 1) % sides);
     const c = ringStart + sides + i;
     const d = ringStart + sides + ((i + 1) % sides);
-    out.indices.push(a, c, b, b, c, d);
+    /* Outward winding: the ring basis has u × v = dir, so (a, b, c) faces radially out. The previous (a, c, b) emitted
+     * every wood triangle facing inward while its vertex normals faced outward (FL-01). */
+    out.indices.push(a, b, c, b, d, c);
   }
 
-  if (seg.capStart) addCap(out, seg.a, mul(dir, -1), color, ringStart, sides);
-  if (seg.capEnd) addCap(out, seg.b, dir, color, ringStart + sides, sides);
+  if (seg.capStart) addCap(out, seg.a, mul(dir, -1), color, ringStart, sides, true);
+  if (seg.capEnd) addCap(out, seg.b, dir, color, ringStart + sides, sides, false);
 }
 
 function addQuadSized(out, center, ex, ey, width, height, color) {
@@ -563,10 +568,15 @@ function addLeafCluster(out, anchor, baseColor) {
   };
 
   if (style === 'needle') {
+    let k = 0;
     for (const roll of [0, Math.PI / 3, (2 * Math.PI) / 3]) {
       const ex = rolled(roll);
       const ey = normalise(cross(dir, ex));
-      addQuadSized(out, anchor.pos, ex, ey, size * 0.42, size * 1.9, color);
+      /* Alternate the card plane between the tangent plane and one containing the shoot axis, so consecutive cards cross
+       * instead of lying in one plane (FL-02). */
+      if (k % 2 === 0) addQuadSized(out, anchor.pos, ex, ey, size * 0.42, size * 1.9, color);
+      else addQuadSized(out, anchor.pos, dir, ey, size * 1.9, size * 0.42, color);
+      k += 1;
     }
     return;
   }
@@ -582,23 +592,30 @@ function addLeafCluster(out, anchor, baseColor) {
     const side = normalise(cross(dir, up));
     const flat = normalise(add(mul(dir, 0.25), [0, 0.95, 0]));
     addQuadSized(out, anchor.pos, side, normalise(cross(flat, side)), size * 2.4, size * 1.5, color);
-    addQuadSized(out, anchor.pos, rolled(Math.PI / 2), normalise(cross(dir, rolled(Math.PI / 2))), size * 1.4, size * 1.4, color);
+    /* The second pad card is perpendicular to the first: its plane contains the flat card's normal, so the two cards
+     * cross instead of stacking in the same plane (FL-02). */
+    addQuadSized(out, anchor.pos, flat, side, size * 1.4, size * 1.4, color);
     return;
   }
   if (style === 'frond') {
+    let k = 0;
     for (const [roll, droop] of [[0, 0], [Math.PI / 3, -0.35], [(-Math.PI) / 3, -0.35]]) {
       const ex = rolled(roll);
       const tip = normalise([dir[0] + ex[0] * 0.5, dir[1] + droop, dir[2] + ex[2] * 0.5]);
       const ey = normalise(cross(tip, ex));
-      addQuadSized(out, anchor.pos, ex, ey, size * 1.6, size * 0.6, color);
+      /* Alternating planes: a frond set that all face the same way is a flat fan, not a crown (FL-02). */
+      if (k % 2 === 0) addQuadSized(out, anchor.pos, ex, ey, size * 1.6, size * 0.6, color);
+      else addQuadSized(out, anchor.pos, dir, ey, size * 1.6, size * 0.6, color);
+      k += 1;
     }
     return;
   }
-  for (const roll of [0, Math.PI / 2]) {
-    const ex = rolled(roll);
-    const ey = normalise(cross(dir, ex));
-    addQuadSized(out, anchor.pos, ex, ey, size, size, color);
-  }
+  /* Two cards in perpendicular planes: the first lies in the tangent plane, the second contains the shoot direction, so
+   * their normals are orthogonal instead of identical and the cluster has volume from every angle (FL-02). */
+  const first = rolled(0);
+  const second = rolled(Math.PI / 2);
+  addQuadSized(out, anchor.pos, first, normalise(cross(dir, first)), size, size, color);
+  addQuadSized(out, anchor.pos, dir, normalise(cross(dir, second)), size, size, color);
 }
 
 export function leafColourFor(habitat = {}, speciesName) {

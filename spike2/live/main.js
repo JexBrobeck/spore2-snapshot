@@ -66,6 +66,12 @@ const FUNGI_KIND_FIXTURE = (function () {
   const m = /[?&]fungiKinds=([a-z]+)/.exec(location.search);
   return m && ['cap', 'bracket', 'coral', 'puffball', 'mat'].includes(m[1]) ? m[1] : null;
 })();
+/* Verification fixture for direction: `?fungiDir=x|z|diag` fixes the downhill direction so the emitted up vector can be
+ * compared to an independently computed expectation. Never set by the product path. */
+const FUNGI_DIR_FIXTURE = (function () {
+  const m = /[?&]fungiDir=(x|z|diag)/.exec(location.search);
+  return m ? m[1] : null;
+})();
 const FUNGI_SLOPE_FIXTURE = (function () { const m = /[?&]fungiSlope=([\d.]+)/.exec(location.search); return m ? Math.min(0.61, parseFloat(m[1])) : null; })();
 const FUNGI_GEO_CAP = 64;        // kind|lod variants, bounded: one body per recorded kind and detail level
 const FUNGI_GEO = new Map();
@@ -863,19 +869,25 @@ function addFungalInstances(group, kept, ctx) {
      * recorded slope is used only when the sampler gives nothing usable.
      * `?fungiSlope=<radians>` is a verification fixture that substitutes a known incline; it is never set by the product
      * path and changes nothing when absent. */
-    let gradX = 0, gradZ = 0, measuredSlope = 0;
+    let gradX = 0, gradZ = 0, measuredSlope = 0, measured = false;
     const reach = 0.5;
     const hL = ctx.sampleGround(x - reach, z), hR = ctx.sampleGround(x + reach, z);
     const hD = ctx.sampleGround(x, z - reach), hU = ctx.sampleGround(x, z + reach);
     if ([hL, hR, hD, hU].every(Number.isFinite)) {
       const dx = (hR - hL) / (2 * reach), dz = (hU - hD) / (2 * reach);
       const mag = Math.hypot(dx, dz);
+      measured = true;                              // a genuine measurement, even when it is exactly zero
       measuredSlope = Math.atan(mag);
       if (mag > 1e-9) { gradX = dx / mag; gradZ = dz / mag; }
     }
+    if (FUNGI_DIR_FIXTURE) {
+      const d = FUNGI_DIR_FIXTURE === 'x' ? [1, 0] : FUNGI_DIR_FIXTURE === 'z' ? [0, 1] : [Math.SQRT1_2, Math.SQRT1_2];
+      gradX = d[0]; gradZ = d[1];
+    }
     const recordedSlope = typeof g.slope === 'number' && Number.isFinite(g.slope) ? Math.abs(g.slope) : null;
+    /* A measured flat surface is flat. Only an unavailable measurement falls back to the recorded slope. */
     const slope = FUNGI_SLOPE_FIXTURE === null
-      ? (measuredSlope > 0 ? measuredSlope : (recordedSlope === null ? 0 : recordedSlope))
+      ? (measured ? measuredSlope : (recordedSlope === null ? 0 : recordedSlope))
       : FUNGI_SLOPE_FIXTURE;
     let footing;
     try {
@@ -890,14 +902,18 @@ function addFungalInstances(group, kept, ctx) {
     budget -= 1; triBudget -= cost; written += 1; triangles += cost;
     kinds[variant.kind] = (kinds[variant.kind] || 0) + 1;
     classes.add(cls.key);
-    provenance['derived-class'] = (provenance['derived-class'] || 0) + 1;
+    const prov = FUNGI_KIND_FIXTURE ? 'derived-fixture' : 'derived-class';
+    provenance[prov] = (provenance[prov] || 0) + 1;
     const bkey = cls.key + '|' + lod;
     let b = buckets.get(bkey);
     if (!b) { b = { variant: variant, entries: [] }; buckets.set(bkey, b); }
     b.entries.push({ x: x, y: footing.base, z: z, scale: instScale,
-      tilt: Array.isArray(footing.tilt) ? footing.tilt : [0, 0] });
+      tilt: Array.isArray(footing.tilt) ? footing.tilt : [0, 0],
+      /* The downhill direction in world space, so the world-space lean can be composed independently of yaw. */
+      lean: (Array.isArray(footing.tilt) && (footing.tilt[0] !== 0 || footing.tilt[1] !== 0))
+        ? [gradX, gradZ] : [0, 0] });
     records.push({ lineage: p.lineage, kind: variant.kind, kingdom: 'fungi', u: p.u, v: p.v, scale: instScale,
-      provenance: 'derived-class', morphologySource: 'derived', classKey: cls.key,
+      provenance: prov, morphologySource: FUNGI_KIND_FIXTURE ? 'fixture' : 'derived', classKey: cls.key,
       ownerKey: variant.descriptor.ownerKey, provisional: variant.descriptor.ownerKey == null,
       habitatBins: cls.bins.slice(), recordedHabitat: cls.recorded,
       id: String(p.lineage) + '@' + ctx.it.key + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6) });
@@ -914,8 +930,22 @@ function addFungalInstances(group, kept, ctx) {
       ctx.dummy.position.set(q.x, q.y, q.z);
       /* The grounding transform is applied, not just reported: yaw stays, and the mat's lean is composed on top of it in
        * YXZ order so a sloped mat actually follows its slope in the emitted matrix. */
-      ctx.dummy.rotation.set(q.tilt[1], h2(ctx.it.i, ctx.it.j + ctx.it.sj, w * 7 + 41) * Math.PI * 2, -q.tilt[0], 'YXZ');
-      if (Math.abs(q.tilt[0]) > 1e-9 || Math.abs(q.tilt[1]) > 1e-9) tilted += 1;
+      /* World-space lean composed with the organism's own yaw: the lean is built from the world downhill direction and
+       * applied after a local yaw, so rotating the body cannot rotate the slope out from under it. */
+      const yaw = h2(ctx.it.i, ctx.it.j + ctx.it.sj, w * 7 + 41) * Math.PI * 2;
+      const leanMag = Math.hypot(q.tilt[0], q.tilt[1]);
+      if (leanMag > 1e-9) {
+        const downhillX = q.lean[0] === 0 && q.lean[1] === 0 ? 0 : -q.lean[0];
+        const downhillZ = q.lean[0] === 0 && q.lean[1] === 0 ? 0 : -q.lean[1];
+        const sin = Math.sin(leanMag);
+        qUp.set(downhillX * sin, Math.cos(leanMag), downhillZ * sin).normalize();
+        qLean.setFromUnitVectors(WORLD_UP, qUp);
+        qYaw.setFromAxisAngle(WORLD_UP, yaw);
+        ctx.dummy.quaternion.copy(qLean).multiply(qYaw);
+        tilted += 1;
+      } else {
+        ctx.dummy.rotation.set(0, yaw, 0);
+      }
       ctx.dummy.scale.set(q.scale, q.scale, q.scale);
       ctx.dummy.updateMatrix();
       inst.setMatrixAt(w, ctx.dummy.matrix);
@@ -934,6 +964,12 @@ function addFungalInstances(group, kept, ctx) {
     classes: classes.size, classesUsed: [...classes], records: records, triangleCap: FUNGI_TILE_TRIS,
     triangleBudgetRemaining: triBudget, geometries: FUNGI_GEO.size, generated: true };
 }
+
+/* Reused during matrix composition; allocated once, never per instance. */
+const WORLD_UP = new THREE.Vector3(0, 1, 0);
+const qUp = new THREE.Vector3(0, 1, 0);
+const qLean = new THREE.Quaternion();
+const qYaw = new THREE.Quaternion();
 
 const KIND_GEOMETRY = {};
 const KIND_MATERIAL = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, flatShading: true });

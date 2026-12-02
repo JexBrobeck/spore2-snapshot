@@ -196,11 +196,12 @@ function buildCap(spec, t, habitat, rand, detail) {
   for (let i = 0; i < SEG; i++) {
     const a0 = (i / SEG) * TAU, a1 = ((i + 1) / SEG) * TAU;
     const r0 = stemR * 1.15, r1 = stemR;
+    /* Wound outward: (a0, a1, b1, b0) produced a normal pointing at the axis (FU-01). */
     mesh.quad(
       [Math.cos(a0) * r0, yBase, Math.sin(a0) * r0],
-      [Math.cos(a1) * r0, yBase, Math.sin(a1) * r0],
-      [Math.cos(a1) * r1, yShoulder, Math.sin(a1) * r1],
       [Math.cos(a0) * r1, yShoulder, Math.sin(a0) * r1],
+      [Math.cos(a1) * r1, yShoulder, Math.sin(a1) * r1],
+      [Math.cos(a1) * r0, yBase, Math.sin(a1) * r0],
       stemColour,
     );
   }
@@ -220,9 +221,10 @@ function buildCap(spec, t, habitat, rand, detail) {
       const c = shade(colour, 0.92 + ring0.v * 0.16);
       const p = (ring, a) => [Math.cos(a) * ring.r, ring.y, Math.sin(a) * ring.r];
       if (ring1.r < 1e-6) {
-        mesh.tri(p(ring0, a0), p(ring0, a1), [0, ring1.y, 0], c);
+        mesh.tri(p(ring0, a1), p(ring0, a0), [0, ring1.y, 0], c);
       } else {
-        mesh.quad(p(ring0, a0), p(ring0, a1), p(ring1, a1), p(ring1, a0), c);
+        /* Outward-facing cap surface: the lathe ring runs CCW, so the quad order is reversed (FU-01). */
+        mesh.quad(p(ring0, a0), p(ring1, a0), p(ring1, a1), p(ring0, a1), c);
       }
     }
   }
@@ -361,7 +363,15 @@ function buildCoral(spec, t, habitat, rand, detail) {
         p[1] + (u[1] * Math.cos(a) + v[1] * Math.sin(a)) * r,
         p[2] + (u[2] * Math.cos(a) + v[2] * Math.sin(a)) * r,
       ];
-      mesh.quad(ring(from, a0, radius), ring(from, a1, radius), ring(to, a1, radius * 0.82), ring(to, a0, radius * 0.82), c);
+      /* Outward branch surface (FU-01). `basis` switches its reference axis near vertical branches, which flips the
+       * handedness of u × v, so the winding is chosen from the actual handedness rather than assumed. */
+      const handed = (u[1] * v[2] - u[2] * v[1]) * dir[0] + (u[2] * v[0] - u[0] * v[2]) * dir[1]
+        + (u[0] * v[1] - u[1] * v[0]) * dir[2] > 0;
+      if (handed) {
+        mesh.quad(ring(from, a0, radius), ring(from, a1, radius), ring(to, a1, radius * 0.82), ring(to, a0, radius * 0.82), c);
+      } else {
+        mesh.quad(ring(from, a0, radius), ring(to, a0, radius * 0.82), ring(to, a1, radius * 0.82), ring(from, a1, radius), c);
+      }
     }
     branches++;
   }
@@ -460,6 +470,7 @@ function buildMat(spec, t, habitat, rand, detail) {
       const a0 = (i / SEG) * TAU, a1 = ((i + 1) / SEG) * TAU;
       const y = (r, a) => Math.sin(a * 3 + r * 4) * wave * (r / (radius || 1));
       const p = (r, a) => [Math.cos(a) * r, y(r, a), Math.sin(a) * r];
+      /* Mat surface faces up: the original ring order already gives an upward normal, so it is preserved. */
       mesh.quad(p(r0, a0), p(r0, a1), p(r1, a1), p(r1, a0), shade(colour, 0.94 + k * 0.04));
     }
   }
