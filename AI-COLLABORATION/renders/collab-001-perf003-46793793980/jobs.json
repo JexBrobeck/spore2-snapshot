@@ -1,0 +1,161 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 143162681339,
+      "run_id": 46793793980,
+      "workflow_name": "PERF-003 descent attribution",
+      "head_branch": "codex/perf-003-provenance",
+      "run_url": "https://api.github.com/repos/JexBrobeck/spore2-snapshot/actions/runs/46793793980",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_k3Ss8AAAAhVSkn-w",
+      "head_sha": "1fb2447be05876b16b6efcc019c0d823f5224bcb",
+      "url": "https://api.github.com/repos/JexBrobeck/spore2-snapshot/actions/jobs/143162681339",
+      "html_url": "https://github.com/JexBrobeck/spore2-snapshot/actions/runs/46793793980/job/143162681339",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-02T02:16:38Z",
+      "started_at": "2026-12-02T02:16:40Z",
+      "completed_at": "2026-12-02T02:18:17Z",
+      "name": "Frozen-checkout attribution",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T02:16:41Z",
+          "completed_at": "2026-12-02T02:16:42Z"
+        },
+        {
+          "name": "Check out the reviewed tooling",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T02:16:42Z",
+          "completed_at": "2026-12-02T02:16:45Z"
+        },
+        {
+          "name": "Check out the frozen production tree",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T02:16:45Z",
+          "completed_at": "2026-12-02T02:16:49Z"
+        },
+        {
+          "name": "Verify the frozen checkout is the commit the guard names",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T02:16:49Z",
+          "completed_at": "2026-12-02T02:16:49Z"
+        },
+        {
+          "name": "Validate the dispatch configuration",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T02:16:49Z",
+          "completed_at": "2026-12-02T02:16:49Z"
+        },
+        {
+          "name": "Transfer only the reviewed audit tooling",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T02:16:49Z",
+          "completed_at": "2026-12-02T02:16:49Z"
+        },
+        {
+          "name": "Record the runner environment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T02:16:49Z",
+          "completed_at": "2026-12-02T02:16:51Z"
+        },
+        {
+          "name": "Install the pinned browser",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T02:16:51Z",
+          "completed_at": "2026-12-02T02:17:25Z"
+        },
+        {
+          "name": "Record the identity of this run",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T02:17:25Z",
+          "completed_at": "2026-12-02T02:17:25Z"
+        },
+        {
+          "name": "Mock self-test before any browser experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T02:17:25Z",
+          "completed_at": "2026-12-02T02:17:26Z"
+        },
+        {
+          "name": "Preflight — can this runner measure at all",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T02:17:26Z",
+          "completed_at": "2026-12-02T02:17:34Z"
+        },
+        {
+          "name": "Descent attribution experiment",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 12,
+          "started_at": "2026-12-02T02:17:34Z",
+          "completed_at": "2026-12-02T02:18:14Z"
+        },
+        {
+          "name": "Upload raw evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-02T02:18:14Z",
+          "completed_at": "2026-12-02T02:18:15Z"
+        },
+        {
+          "name": "Post Check out the frozen production tree",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-02T02:18:15Z",
+          "completed_at": "2026-12-02T02:18:15Z"
+        },
+        {
+          "name": "Post Check out the reviewed tooling",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-02T02:18:15Z",
+          "completed_at": "2026-12-02T02:18:16Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-02T02:18:16Z",
+          "completed_at": "2026-12-02T02:18:16Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/JexBrobeck/spore2-snapshot/check-runs/143162681339",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000000001,
+      "runner_name": "GitHub Actions 1000000001",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

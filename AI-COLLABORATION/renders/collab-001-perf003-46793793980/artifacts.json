@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 15563390645,
+      "node_id": "MDg6QXJ0aWZhY3QxNTU2MzM5MDY0NQ==",
+      "name": "perf-003-attribution-46793793980",
+      "size_in_bytes": 994254,
+      "url": "https://api.github.com/repos/JexBrobeck/spore2-snapshot/actions/artifacts/15563390645",
+      "archive_download_url": "https://api.github.com/repos/JexBrobeck/spore2-snapshot/actions/artifacts/15563390645/zip",
+      "expired": false,
+      "digest": "sha256:fa12f802f14466be6722724d4f6b0ad45a06f7de44a045b39efdef0ecd6fb97e",
+      "created_at": "2026-12-02T02:18:15Z",
+      "updated_at": "2026-12-02T02:18:15Z",
+      "expires_at": "2027-01-01T02:18:14Z",
+      "workflow_run": {
+        "id": 46793793980,
+        "repository_id": 1475950410,
+        "head_repository_id": 1475950410,
+        "head_branch": "codex/perf-003-provenance",
+        "head_sha": "1fb2447be05876b16b6efcc019c0d823f5224bcb"
+      }
+    }
+  ]
+}
