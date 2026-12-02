@@ -496,3 +496,41 @@ included 24 repeated executions. The test now runs 288 unique configurations and
 **Still open, not claimed:** FL-04 herbaceous budgets; the fungal winding and continuity findings; regional budgets; cache
 saturation (6 of 64 fungal variants, 20–22 of 240 flora entries — the refusal cause is implemented but has not been
 exercised); M6-REP-01 continuity. No acceptance evidence was manufactured for unavailable fixtures.
+
+### FL-04 closed — herbaceous geometry budgets are enforced
+
+The plant path carried a declared budget on every spec (600 for ferns, 400 for grass and groundcover) and
+`plantGeometry` ignored it; the numbers were a label, not a limit. `plantSpec` now measures the exact emitted cost with the
+same formula the geometry builder uses — `(spine points − 1) × 2 + leaflets × 2` per frond or blade — and thins until the
+budget is met:
+
+- whole fronds/blades first, dropped evenly so the plant thins rather than loses one side;
+- then leaflets within the surviving frond;
+- then spine points, down to the two-point floor;
+- a request below two triangles is raised to the floor and recorded in `stats.budgetFallback`.
+
+Defaults are unchanged: current emissions already sit under the declared ceilings (fern 256/600, grass and groundcover
+112/400), so the live path builds the same geometry as before. Verification:
+
+| Check | Result |
+|---|---|
+| Herbaceous sweep: 3 kinds × 3 LODs × 10 budgets | 90 cases, 0 over budget |
+| Default geometry | fern 256, grass 112, groundcover 112 — unthinned |
+| Budget 8 | exactly 8 triangles, items pruned |
+| Budget 1 | floor 2, recorded as `{requested 1, applied 2}` |
+| Existing flora suite | 32 passed, 0 failed |
+| Live default path | 60 tiles, 1,415 written, 399,006 triangles, worst tile 8,354, 0 over cap |
+
+`tests/t_aod_flora_budget.js` now reports 11 passed: the three preserved FL-03 fixtures, the 288-unique sweep, the detail
+ladder, the foliage reserve, and four FL-04 checks. Live flags were re-exercised after the change: no flags (3,234
+presented), `flora=1` only (identical to before), `flora=1&fungi=1` (1,093 plants + 2,487 fungi), and a tight 1,500-triangle
+cap (1,055 suppressed, all attributed to triangles, no tile over cap). No page or console errors.
+
+**Status of the WP-03b-fix disposition:** all five items were delivered in `cbcfbce` (code) and `437e162` (record) before
+this increment — resident identities limited to admitted bodies with independent scene enumeration, phenotype-class cache
+keys, `derived-class` provenance with no invented growth, scaled-footprint grounding, and five disjoint suppression
+causes. The sweep now runs 288 unique configurations rather than 312 with 24 repeats.
+
+**Still open:** fungal winding and continuity findings; regional budgets; cache saturation (6 of 64 fungal variants,
+20–22 of 240 flora entries); M6-REP-01 stable-anchor continuity. No acceptance evidence was manufactured, and
+production flora acceptance remains held.
