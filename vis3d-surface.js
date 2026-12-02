@@ -430,6 +430,9 @@ export function createSurface(opts) {
         preparation = null;
         preparationMs = performance.now() - preparationStarted;
       }
+      // Only complete presentation frames advance this local clock. Pending work leaves it at zero,
+      // so the first staged frame matches the first synchronous frame at the same dt.
+      time += Math.min(0.1, dt || 0.016);
       if (key !== structural || !terrain || sn.planet !== P || (sn.system || sn.planet) !== world) setStructural(sn);
       else syncEcology(sn);
       updateSky();

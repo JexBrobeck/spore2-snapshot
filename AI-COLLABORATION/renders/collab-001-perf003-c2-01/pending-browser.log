@@ -1,0 +1,19 @@
+TEST ERROR AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at module.exports (C:\Projects\spore2-snapshot\codex-perf003-staged\AI-COLLABORATION\renders\collab-001-perf003-c2-01\pending-browser.js:8:10)
+    at async Server.<anonymous> (C:\Projects\spore2-snapshot\codex-perf003-staged\tests\serve.js:21:60) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+page errors: none
+runner: 0 passed, 0 failed (none) — FAILED: the test threw: Expected values to be strictly equal:
+
+false !== true
+
+exit=1

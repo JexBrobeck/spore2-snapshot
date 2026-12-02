@@ -1,0 +1,10 @@
+TEST ERROR cdpSession.send: Protocol error (Browser.getBrowserCommandLine): Command line not returned because --enable-automation not set.
+    at verifyBrowser (C:\Projects\spore2-snapshot\codex-perf003-staged\AI-COLLABORATION\renders\collab-001-perf003-c2-01\qualify.js:20:36)
+    at async qualify (C:\Projects\spore2-snapshot\codex-perf003-staged\AI-COLLABORATION\renders\collab-001-perf003-c2-01\qualify.js:37:18)
+    at async Server.<anonymous> (C:\Projects\spore2-snapshot\codex-perf003-staged\tests\serve.js:21:60) {
+  log: [],
+  name: 'Error'
+}
+page errors: none
+runner: 0 passed, 0 failed (none) — FAILED: the test threw: cdpSession.send: Protocol error (Browser.getBrowserCommandLine): Command line not returned because --enable-automation not set.
+exit=1

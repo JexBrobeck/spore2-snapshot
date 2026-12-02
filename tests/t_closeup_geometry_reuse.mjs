@@ -239,3 +239,102 @@ test('staged work restarts after replacement, quality change and rapid exit', ()
   pending.dispose(true); // no submission, so partial or unpublished resources must never be cached
   assert.equal(cache.take(replacement.planet, replacement.system, replacement.focus, 'low'), null);
 });
+
+test('successive complete frames advance sway, water and the recorder at matched presentation times', () => {
+  const sn = { ...fixture(), patch: { agents: [] }, tier: 'low' };
+  const model = JSON.stringify(sn);
+  const sync = createSurface({});
+  const staged = createSurface({ stagedEntry: true });
+  const read = surface => {
+    const { descriptors } = snapshot(surface);
+    const entries = descriptors.descriptions;
+    return {
+      plants: entries.find(m => m.kind === 'plant').hash,
+      fungi: entries.find(m => m.kind === 'fungus').hash,
+      water: entries[1].opacity,
+      at: surface.debug().frame.at,
+      frameId: surface.debug().frame.frameId,
+      camera: descriptors.camera
+    };
+  };
+  try {
+    sync.enter(sn);
+    staged.enter(sn);
+    assert.equal(staged.frame(sn, 0.09), false);
+    assert.equal(staged.debug().frame.at, 0);
+    let last, elapsed = 0;
+    for (const dt of [0.03, 0.02, 0.24, 0]) {
+      elapsed += Math.min(0.1, dt || 0.016);
+      assert.equal(sync.frame(sn, dt), true);
+      assert.equal(staged.frame(sn, dt), true);
+      const current = read(staged);
+      assert.deepEqual(current, read(sync));
+      assert.equal(current.at, elapsed);
+      assert.ok(Math.abs(current.water - (0.78 + 0.025 * Math.sin(elapsed * 0.8))) < 1e-12);
+      if (last) {
+        assert.notEqual(current.plants, last.plants);
+        assert.notEqual(current.fungi, last.fungi);
+        assert.ok(current.frameId > last.frameId);
+      }
+      last = current;
+    }
+    assert.equal(JSON.stringify(sn), model);
+  } finally {
+    sync.dispose();
+    staged.dispose();
+  }
+});
+
+test('the existing day cycle advances sky, fog and lights beyond the night clamps', () => {
+  const sn = { ...fixture(), tier: 'low' };
+  sn.planet.species = [];
+  sn.planet.fungi = [];
+  const sync = createSurface({});
+  const staged = createSurface({ stagedEntry: true });
+  const sky = surface => {
+    let result;
+    surface.render({ render(scene) {
+      result = {
+        background: scene.background.toArray(),
+        fog: scene.fog.color.toArray(),
+        lights: scene.children.filter(object => object.isLight).map(light => light.intensity)
+      };
+    } });
+    return result;
+  };
+  try {
+    sync.enter(sn);
+    staged.enter(sn);
+    const night = sky(sync);
+    assert.equal(staged.frame(sn, 0.1), false);
+    for (let i = 0; i < 250; i++) {
+      assert.equal(sync.frame(sn, 0.1), true);
+      assert.equal(staged.frame(sn, 0.1), true);
+      if (i === 0) staged.render({ render() {} });
+    }
+    const day = sky(staged);
+    assert.deepEqual(day, sky(sync));
+    assert.notDeepEqual(day.background, night.background);
+    assert.notDeepEqual(day.fog, night.fog);
+    assert.notDeepEqual(day.lights, night.lights);
+  } finally {
+    sync.dispose();
+    staged.dispose();
+  }
+});
+
+test('rapid staged cancellation disposes each acquired resource without caching it', () => {
+  const sn = fixture(), cache = createSurfaceGeometryCache();
+  for (let i = 0; i < 8; i++) {
+    const previous = enter(cache, sn);
+    const disposed = observeDisposal(previous.meshes[0].geometry);
+    previous.surface.dispose(true);
+    const pending = createSurface({ stagedEntry:true, geometryCache:cache });
+    pending.enter(sn);
+    assert.equal(pending.frame(sn, 0.016), false);
+    assert.equal(disposed(), 0);
+    pending.dispose(true);
+    assert.equal(disposed(), 1);
+    assert.equal(cache.take(sn.planet, sn.system, sn.focus, sn.tier), null);
+  }
+});

@@ -1,0 +1,7 @@
+PASS live save replacement restarts pending entry, disposes old geometry and submits the replacement
+PASS eight rapid pending entries dispose sixteen unique terrain and water geometries
+PASS actual WebGL context loss clears pending scene and releases partial geometry
+{"first":{"disposed":0,"surface":false,"state":{"pending":true,"frames":1,"elapsedMs":null},"losses":0},"pending":{"disposed":2,"surface":false,"state":{"pending":true,"frames":2,"elapsedMs":null},"losses":0},"cycles":[{"pending":true,"disposed":[114,115],"exit":true},{"pending":true,"disposed":[116,117],"exit":true},{"pending":true,"disposed":[118,119],"exit":true},{"pending":true,"disposed":[120,121],"exit":true},{"pending":true,"disposed":[122,123],"exit":true},{"pending":true,"disposed":[124,125],"exit":true},{"pending":true,"disposed":[126,127],"exit":true},{"pending":true,"disposed":[128,129],"exit":true}],"beforeLoss":{"disposed":70,"state":{"pending":true,"frames":1,"elapsedMs":null}},"afterLoss":{"disposed":72,"surface":false,"state":null,"losses":1}}
+page errors: none
+runner: 3 passed, 0 failed (returned counts) — ok: every check passed
+exit=0

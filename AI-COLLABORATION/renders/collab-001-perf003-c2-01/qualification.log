@@ -1,0 +1,4 @@
+PASS native executable, runtime, hardware WebGL, viewport, DPR, CDP apply and reset, distinct rAF timestamps
+page errors: none
+runner: 1 passed, 0 failed (returned counts) — ok: every check passed
+exit=0

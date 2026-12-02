@@ -1,0 +1,6 @@
+Error: Insufficient observation timestamps
+    at run (C:\Projects\spore2-snapshot\codex-perf003-staged\AI-COLLABORATION\renders\collab-001-perf003-c2-01\comparison.js:254:50)
+    at async Server.<anonymous> (C:\Projects\spore2-snapshot\codex-perf003-frozen-check\tests\serve.js:21:60)
+page errors: none
+runner: 0 passed, 1 failed (returned counts) — FAILED: 1 check(s) failed
+exit=1
