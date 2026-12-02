@@ -1,6 +1,6 @@
-# Design Bible — consolidated index of twenty-six preserved proposals
+# Design Bible — consolidated index of twenty-seven preserved proposals
 
-Twenty-six design specifications authored by the independent auditor or supplied by the Director are indexed here. They
+Twenty-seven design specifications authored by the independent auditor or supplied by the Director are indexed here. They
 are preserved as documentation only. **Nothing in them is implemented**, no milestone in them is an implementation
 authorization, and no simulation, renderer, save or reference-hash behaviour depends on them. Counts in this heading and
 in the introduction describe the current index; older per-document verification notes below record the counts that were
@@ -8,7 +8,7 @@ accurate when each batch was published, and are preserved rather than renumbered
 **MASTER-001** is the proposed integrated design strategy; it coordinates the other proposals and **does not supersede any
 active technical acceptance gate**.
 
-Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All twenty-six match the
+Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All twenty-seven match the
 supplied documents' digests; the three Cosmos files also match the Git blobs already published at `61273da`.
 
 | # | Document | Path | Bytes | SHA-256 | Git blob | Status |
@@ -39,6 +39,7 @@ supplied documents' digests; the three Cosmos files also match the Git blobs alr
 | 24 | BEHAVIOR-001 | `AI-COLLABORATION/reference/BEHAVIOR-001.md` | 30,286 | `93e391f231eb15b93fd46e9f6ed83a944ec9f19ff2c7ec45eda1d7b502414d72` | `4e707623e4ff4bbca0186bf1fff353f4dda07a69` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Behaviour design proposal only; authorizes no gameplay, simulation, neural, save or renderer implementation. |
 | 25 | TECHNOLOGY-001 | `AI-COLLABORATION/reference/TECHNOLOGY-001.md` | 33,854 | `6a7b1760bf85c84be557707bc97eaa029c4cd80f9481e305cf0ffca0a11dab2d` | `cf1a0d2ea27b7eca4549212c020135f9e4203c0a` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Technology design proposal only; authorizes no gameplay, simulation, production or save implementation. |
 | 26 | ECONOMY-001 | `AI-COLLABORATION/reference/ECONOMY-001.md` | 34,239 | `9f82244b94e0ef4b3db41e3a9f04de35b0b3fb365012daf0b94bfe91bc034ac8` | `db65a0721c100a5a3cdda47af53104ef160042c5` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Economic design proposal only; authorizes no gameplay, simulation, trade, household or save implementation. |
+| 27 | GOVERNANCE-001 | `AI-COLLABORATION/reference/GOVERNANCE-001.md` | 36,872 | `6753634a55883629da1e268363c392a4c6c25bb3ef9cea85392354dd900370a5` | `f9bfcd393fdad15cb7b3f88c18b89336c0256ba1` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Political design proposal only; authorizes no governance, simulation, political-mechanism or save implementation. |
 
 ## Verification notes
 
@@ -91,3 +92,5 @@ authoritative design or implementation authorization.
 - CHRONICLE-001 is a proposal alongside the other twenty-two and authorizes no historical, simulation, save, renderer or gameplay implementation; none of its CH-01–CH-24 scenarios is executed or ratified by publication, and the independent diagnostic target `b27450c9613821fc864092cb756d354a7c83bf27` is unchanged.
 - BEHAVIOR-001, TECHNOLOGY-001 and ECONOMY-001 were measured after writing: 30,286 B / `93e391f2…` / `4e707623…`, 33,854 B / `6a7b1760…` / `cf1a0d2e…`, and 34,239 B / `9f82244b…` / `db65a072…`; each byte count equals the supplied size and each SHA-256 equals the supplied attachment identity, with no reformatting or normalisation.
 - BEHAVIOR-001, TECHNOLOGY-001 and ECONOMY-001 are proposals alongside the other twenty-three and authorize no corresponding gameplay, simulation, ecological, technological or economic implementation. None of their checkpoints, scenarios or verification matrices is executed or ratified by publication.
+- GOVERNANCE-001 was measured after writing: 36,872 B / `6753634a…` / `f9bfcd39…`, matching the supplied identities, with no reformatting or normalisation.
+- GOVERNANCE-001 is a proposal alongside the other twenty-six and authorizes no governance or simulation implementation: none of its GOV-0–GOV-7 checkpoints or G01–G24 scenarios is executed or ratified by publication.
