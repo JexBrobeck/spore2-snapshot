@@ -569,3 +569,53 @@ no page or console errors.
 
 **Next in the track:** FL-01 surface winding and FL-02 leaf orientation, plus the fungal winding finding, then experimental
 live fauna integration with recorded characteristics and bounded ownership.
+
+### WP03B-04 qualifications closed; FL-01, FL-02 and FU-01 corrected
+
+**Directional grounding.** A world-space lean composed inside YXZ was rotated by the organism's yaw, so the inclination
+magnitude was right and its direction was arbitrary. The instance transform is now `qLean(world) × qYaw(local)`: the lean
+is built from the world downhill direction and applied after the local yaw. Verified against independently computed up
+vectors on slopes along x, z and the diagonal, across 218–849 distinct yaw values per run:
+
+| Fixture | Expected up | Mean measured up | Worst angular error |
+|---|---|---|---|
+| `fungiDir=x`, slope 0.4 | (∓0.1987, 0.9801, 0) | (−0.1987, 0.9801, 0) | 0.00000 rad |
+| `fungiDir=z`, slope 0.4 | (0, 0.9801, −0.1987) | (0, 0.9801, −0.1987) | 0.00000 rad |
+| `fungiDir=diag`, slope 0.4 | (−0.1405, 0.9801, −0.1405) | (−0.1405, 0.9801, −0.1405) | 0.00000 rad |
+| `fungiSlope=0` | (0, 1, 0) | (0, 1, 0) | 0 tilted |
+
+**Valid flat terrain.** A completed measurement now sets a `measured` flag; a measured zero slope is used as flat instead
+of falling back to a recorded slope. The recorded slope is consulted only when the sampler cannot be differenced.
+
+**Fixture provenance.** `?fungiKinds=` forces a morphology class, so its descriptors are reported as `derived-fixture`
+and `morphologySource: 'fixture'` through the resident records and the aggregate tally — 2,647/2,647 in the fixture runs,
+against `derived-class/derived` on the unforced run. A forced mat can no longer be mistaken for record-derived
+presentation.
+
+**Winding, measured from emitted positions, not materials.** The audit's own probes now pass:
+
+| Probe | Before | After |
+|---|---|---|
+| FL-01 trunk triangle orientation agrees with vertex normal | FAIL | **PASS** |
+| FL-02 crossed leaf cards are not coplanar | FAIL | **PASS** |
+| FU-01 cap stem faces outward | FAIL | **PASS** |
+
+Wood was 96–98% inward: the tube ring basis has `u × v = dir`, so `(a, c, b)` faced the axis. Side walls are now
+`(a, b, c)/(b, d, c)`, and the two caps are wound oppositely because they face opposite ways. Leaf styles now use cards in
+different planes: cluster and pad cross two planes, needle and frond alternate plane axes, sparse stays a single card and
+is stated as such. Fungal stem, cap lathe, apex fan, coral branch and mat surfaces were reversed where inward; coral's
+`basis()` switches reference axis near vertical branches, so its winding is chosen from the measured handedness of `u × v`
+rather than assumed.
+
+Independent results: **0 backfacing** wood/foliage triangles across 24 species × LOD configurations and all plant kinds;
+adjacent leaf-card normal dot 0.000 for cluster, needle and frond; cap stem radial +1.00 with 70 upward cap faces and no
+downward ones; mat 63 upward faces and 0 downward. `tests/t_aod_winding.js` (8 checks) pins all of it, and the flora
+suites still report 32/32 and 11/11.
+
+**Limitations, stated rather than hidden:** the radial metric is not valid for horizontal shelves or for branches far
+from the body axis, so bracket and interior coral faces are not asserted with it; only the root branch and the stem are.
+The live renderer was checked for counts and errors, not visually reviewed: 60 tiles/1,415 plants/399,006 triangles
+unchanged, fungi 2,487/281,962 unchanged, no tile over cap, no page or console errors.
+
+**Next:** experimental live fauna integration with recorded lineage characteristics, bounded geometry and animation
+costs, explicit representative identity and a reversible flag.
