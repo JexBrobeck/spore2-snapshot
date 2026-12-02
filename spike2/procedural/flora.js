@@ -743,6 +743,47 @@ function grassSpec(seed, habitat, rnd, opts) {
   };
 }
 
+/** Exact emitted cost of a herbaceous spec, matching plantGeometry's own formula. */
+function plantCostOf(items) {
+  return items.reduce((n, item) => n + (item.spine.length - 1) * 2 + item.leaflets.length * 2, 0);
+}
+
+/* FL-04: the declared budget was carried on the spec and never enforced. A spec whose emitted ribbons and leaflets cost
+ * more than its budget (or the caller's smaller request) is thinned until it fits: whole fronds/blades first, then
+ * leaflets, then spine points, down to one two-point ribbon. A request below that floor is raised and recorded. */
+function applyPlantBudget(spec, requested) {
+  const items = spec.kind === 'fern' ? spec.fronds : spec.blades;
+  const floor = 2;
+  const budget = Math.max(floor, requested);
+  const fallback = budget !== requested ? { requested: requested, applied: budget } : null;
+  const full = plantCostOf(items);
+  let prunedItems = 0, prunedLeaflets = 0, prunedPoints = 0;
+  if (full > budget) {
+    let kept = null;
+    for (let k = items.length - 1; k >= 1; k -= 1) {
+      const candidate = thinEvenly(items, k);
+      if (plantCostOf(candidate) <= budget) { kept = candidate; prunedItems = items.length - k; break; }
+    }
+    if (!kept) {
+      const one = [items[Math.floor(items.length / 2)]];
+      prunedItems = items.length - 1;
+      const item = one[0];
+      let leaflets = item.leaflets.length;
+      while (leaflets > 0 && (item.spine.length - 1) * 2 + leaflets * 2 > budget) { leaflets -= 1; prunedLeaflets += 1; }
+      let spine = item.spine;
+      while (spine.length > 2 && (spine.length - 1) * 2 + leaflets * 2 > budget) { spine = spine.slice(0, spine.length - 1); prunedPoints += 1; }
+      kept = [Object.assign({}, item, { spine: spine, leaflets: thinEvenly(item.leaflets, leaflets) })];
+    }
+    if (spec.kind === 'fern') spec.fronds = kept; else spec.blades = kept;
+  }
+  const emitted = plantCostOf(spec.kind === 'fern' ? spec.fronds : spec.blades);
+  spec.budget = budget;
+  spec.stats = { budget: budget, requested: requested, budgetFallback: fallback, emitted: emitted,
+    budgetMet: emitted <= budget, prunedItems: prunedItems, prunedLeaflets: prunedLeaflets, prunedPoints: prunedPoints };
+  if (emitted > budget) throw new Error(`plant emitted ${emitted} exceeds budget ${budget}`);
+  return spec;
+}
+
 export function plantSpec(seed, opts = {}) {
   const kind = String(opts.kind || 'fern').toLowerCase();
   const habitat = habitatOf(opts);
@@ -751,7 +792,7 @@ export function plantSpec(seed, opts = {}) {
   if (kind === 'grass') {
     const spec = grassSpec(seed, habitat, rnd, { ...opts, lod });
     spec.lod = lod;
-    return spec;
+    return applyPlantBudget(spec, Number.isFinite(opts.budget) ? opts.budget : spec.budget);
   }
   if (kind === 'groundcover' || kind === 'moss') {
     /* A mat, not a tuft: the same blade builder, flattened and splayed so it covers ground instead of standing up. */
@@ -762,12 +803,12 @@ export function plantSpec(seed, opts = {}) {
     }
     spec.kind = 'groundcover';
     spec.lod = lod;
-    return spec;
+    return applyPlantBudget(spec, Number.isFinite(opts.budget) ? opts.budget : spec.budget);
   }
   if (kind === 'fern') {
     const spec = fernSpec(seed, habitat, rnd, { ...opts, lod });
     spec.lod = lod;
-    return spec;
+    return applyPlantBudget(spec, Number.isFinite(opts.budget) ? opts.budget : spec.budget);
   }
   throw new Error(`unknown plant kind: ${kind}`);
 }

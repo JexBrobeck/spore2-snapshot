@@ -16,7 +16,7 @@
 
 import assert from 'node:assert/strict';
 
-import { treeSpec, treeGeometry, SPECIES, SPECIES_NAMES, LOD_BUDGETS } from '../spike2/procedural/flora.js';
+import { treeSpec, treeGeometry, plantSpec, plantGeometry, SPECIES, SPECIES_NAMES, LOD_BUDGETS } from '../spike2/procedural/flora.js';
 
 /* `treeSpec` serves the woody families only. Ferns, grass and groundcover are `plantSpec`'s job (FL-04), so the sweep is
  * defined over the eight tree/shrub species rather than every name in SPECIES_NAMES — the earlier reported sweep counted
@@ -106,6 +106,57 @@ check('foliage is reserved before leaves are chosen, and the reserve is reported
     const spec = treeSpec(4211, { ...FIXTURE, budget });
     assert.ok(spec.stats.leafReserve >= 0 && spec.stats.leafReserve <= Math.floor(budget * 0.25),
       `reserve ${spec.stats.leafReserve} outside 0..25% of ${budget}`);
+  }
+});
+
+/* FL-04: the herbaceous path carried a declared budget and ignored it. These checks are the same shape as the tree
+ * sweep, over the three plant kinds, every LOD and budgets from the floor upward. */
+const PLANT_KINDS = ['fern', 'grass', 'groundcover'];
+const PLANT_BUDGETS = [2, 3, 8, 16, 32, 64, 128, 240, 512, 1200];
+
+check('FL-04 sweep: 90 herbaceous configurations never exceed their budget', () => {
+  let cases = 0, over = [];
+  for (const kind of PLANT_KINDS) {
+    for (const lod of [0, 1, 2]) {
+      for (const budget of PLANT_BUDGETS) {
+        const spec = plantSpec(4211, { kind, lod, budget });
+        const geo = plantGeometry(spec);
+        cases += 1;
+        if (geo.triangles > spec.budget) over.push(`${kind} lod ${lod} budget ${budget}: ${geo.triangles}`);
+        if (geo.triangles !== spec.stats.emitted) over.push(`${kind} lod ${lod}: stats disagree`);
+      }
+    }
+  }
+  assert.equal(cases, 90);
+  assert.deepEqual(over, []);
+});
+
+check('FL-04: declared budgets are now the effective ones, and the default geometry is unchanged', () => {
+  const expected = { fern: 256, grass: 112, groundcover: 112 };
+  for (const kind of PLANT_KINDS) {
+    const spec = plantSpec(4211, { kind, lod: 0 });
+    const geo = plantGeometry(spec);
+    assert.equal(geo.triangles, expected[kind], `${kind} default changed`);
+    assert.ok(geo.triangles <= spec.budget);
+    assert.equal(spec.stats.budgetMet, true);
+    assert.equal(spec.stats.prunedItems, 0, 'the default path must not be thinned');
+  }
+});
+
+check('FL-04: a tight budget is met exactly by thinning, not by overrunning', () => {
+  for (const kind of PLANT_KINDS) {
+    const spec = plantSpec(4211, { kind, lod: 0, budget: 8 });
+    const geo = plantGeometry(spec);
+    assert.equal(geo.triangles, 8, `${kind} emitted ${geo.triangles}`);
+    assert.ok(spec.stats.prunedItems > 0);
+  }
+});
+
+check('FL-04: a request below the two-triangle floor is raised and recorded', () => {
+  for (const kind of PLANT_KINDS) {
+    const spec = plantSpec(4211, { kind, lod: 0, budget: 1 });
+    assert.deepEqual(spec.stats.budgetFallback, { requested: 1, applied: 2 });
+    assert.equal(plantGeometry(spec).triangles, 2);
   }
 });
 
