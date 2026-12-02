@@ -119,33 +119,47 @@ function cellEcology(cell) {
 }
 /* Two contrasting sites are chosen from the records: the cell with the most woody cover, and the cell with low
  * vegetation but almost no woody cover. `?site=forest|grass` selects one; the other is the comparison fixture. */
+let FIXTURES = null;
 const SITE = { name: 'forest', cell: 0, lon: START.lon, lat: START.lat, eco: null };
 if (ecologyRan) {
-  const best = { forest: -1, grass: -1, fungus: -1, mixed: -1, zero: -1 };
-  const cellOf = { forest: 0, grass: 0, fungus: 0, mixed: 0, zero: 0 };
+  /* Candidate input contract: geographic cell identity, land eligibility, recorded ecology and selection scores are
+   * separate fields. Selection itself is delegated to the tested module `spike2/fixtures.js`; the page does not keep a
+   * second selector. */
+  const CANDIDATES = [];
   for (let j = 2; j < H - 2; j += 2) {
     for (let i = 2; i < W - 2; i += 2) {
       const cell = j * W + i;
       const e = cellEcology(cell);
       const land = S.heightAtCell(P, i - 0.5, j - 0.5) >= 40;
-      const scores = {
-        forest: land && e.total > 0 ? e.woody - e.low * 0.5 : -1,
-        grass: land && e.total > 0 ? e.low - e.woody * 4 : -1,
-        fungus: land && e.fungal > 0 ? e.fungal - e.woody * 0.2 : -1,
-        mixed: land && e.fungal > 0.2 && e.woody > 0.2 && cell !== cellOf.forest ? Math.min(e.fungal, e.woody) : -1,
-        zero: land && e.total === 0 ? 1 : -1
-      };
-      for (const k in scores) if (scores[k] > best[k]) { best[k] = scores[k]; cellOf[k] = cell; }
+      CANDIDATES.push({ cell: cell, land: land,
+        eco: { total: e.total, woody: e.woody, low: e.low, fungal: e.fungal },
+        scores: {
+          forest: land && e.total > 0 ? e.woody - e.low * 0.5 : -1,
+          grass: land && e.total > 0 ? e.low - e.woody * 4 : -1,
+          fungus: land && e.fungal > 0 ? e.fungal - e.woody * 0.2 : -1,
+          mixed: land && e.fungal >= 0.2 && e.woody >= 0.2 ? Math.min(e.fungal, e.woody) : -1,
+          zero: land && e.total === 0 ? 1 : -1
+        } });
     }
   }
+  const FX = window.SpikeFixtures;
+  const selection = FX ? FX.selectFixtures(CANDIDATES) : null;
+  if (!selection) throw new Error('fixture selector module did not load');
+  FIXTURES = selection;
   const want = (new URLSearchParams(location.search).get('site') || 'forest').toLowerCase();
-  SITE.name = best[want] > -1 ? want : (best.forest > -1 ? 'forest' : 'forest');
-  SITE.cell = cellOf[SITE.name];
+  const chosen = (selection[want] && selection[want].land !== false) ? want : 'forest';
+  SITE.name = chosen;
+  SITE.cell = selection[chosen] ? selection[chosen].cell : 0;
   SITE.lon = lonOf(SITE.cell % W + 0.5); SITE.lat = latOf(Math.floor(SITE.cell / W) + 0.5);
   SITE.eco = cellEcology(SITE.cell);
-  SITE.available = Object.keys(best).filter(k => best[k] > -1);
+  SITE.available = Object.keys(selection).filter(k => selection[k] && k !== 'unavailable' && k !== 'criteria' && k !== 'mixedReason');
+  SITE.mixedAvailable = !!selection.mixed;
+  SITE.mixedReason = selection.mixedReason;
+  SITE.mixedCell = selection.mixed ? selection.mixed.cell : null;
+  SITE.selected = ['forest', 'grass', 'fungus', 'zero', 'mixed'].reduce((a, k) => {
+    a[k] = selection[k] ? { cell: selection[k].cell, eco: selection[k].eco } : null; return a; }, {});
   const other = SITE.name === 'forest' ? 'grass' : 'forest';
-  SITE.alt = { name: other, cell: cellOf[other] };
+  SITE.alt = { name: other, cell: selection[other] ? selection[other].cell : SITE.cell };
   recordedCount = SITE.eco ? SITE.eco.total : 0;
   cellAreaM2 = SC.cellAreaMetres2At(SITE.lat * 180 / Math.PI, R);
 }
@@ -325,6 +339,7 @@ const CROWN_M2 = [26, 20, 6, 1.2, 2.2];     // mean footprint per model, estimat
 const tiles = new Map();                 // key -> { group, tris, vegCount, builtMs }
 let buildCount = 0, disposeCount = 0, lastBuildMs = 0, lastPlan = null, lastResolve = null;
 let rebaseDisposals = 0, sharedDisposals = 0, sharedSkips = 0, instancedDisposed = 0, instancedBuilt = 0;
+const disposeEvents = { tileGeometry: 0, tileMaterial: 0, instanced: 0, sharedGeometry: 0, sharedMaterial: 0 };
 const rebaseLog = [];   /* measured per rebase: tiles disposed and rebuilt by the rebase itself */
 const buildDurations = [];
 
@@ -479,7 +494,7 @@ function buildTile(it) {
       budgetSuppressed: plan.budgetSuppressed },
     instances: kept.map(p => ({ lineage: p.lineage, kind: p.kind, u: p.u, v: p.v, scale: p.scale,
       id: p.lineage + '@' + it.i + ':' + it.j + ':' + it.si + ':' + it.sj + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6) })),
-    sig: holeSignature(it), quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
+    holes: holes, sig: holeSignature(it), quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
   buildCount++;
   buildDurations.push(rec.builtMs);
   while (buildDurations.length > 400) buildDurations.shift();
@@ -493,11 +508,12 @@ function disposeTile(rec) {
     /* Only tile-owned resources are disposed here. Instanced vegetation shares KIND_GEOMETRY / KIND_MATERIAL across every
      * resident tile, so disposing them with one evicted tile would invalidate the others and force re-upload. */
     if (o.isMesh && o.userData.owned !== false) {
-      o.geometry.dispose();
-      if (Array.isArray(o.material)) o.material.forEach(m => m.dispose()); else o.material.dispose();
+      o.geometry.dispose(); disposeEvents.tileGeometry++;
+      if (Array.isArray(o.material)) o.material.forEach(m => { m.dispose(); disposeEvents.tileMaterial++; });
+      else { o.material.dispose(); disposeEvents.tileMaterial++; }
     } else if (o.isMesh) {
       /* Shared geometry/material stay alive, but the InstancedMesh owns its instance buffer and that must be released. */
-      if (typeof o.dispose === 'function') { o.dispose(); instancedDisposed++; }
+      if (typeof o.dispose === 'function') { o.dispose(); instancedDisposed++; disposeEvents.instanced++; }
       sharedSkips++;
     }
   });
@@ -565,10 +581,10 @@ function updateResidency(force) {
 /* ------------------------------------------------------------------------------------------------ input */
 let running = true, disposed = false;
 const listeners = [];
-function on(target, type, fn, opts) { target.addEventListener(type, fn, opts); listeners.push([target, type, fn, opts]); }
+function listen(target, type, fn, opts) { target.addEventListener(type, fn, opts); listeners.push([target, type, fn, opts]); }
 
 const keys = Object.create(null);
-on(window, 'keydown', e => {
+listen(window, 'keydown', e => {
   keys[e.key.toLowerCase()] = true;
   if (e.key.toLowerCase() === 'r') {
     /* Return home means the same geographic anchor too, so the resident keys are the ones the start pose produced. */
@@ -579,11 +595,11 @@ on(window, 'keydown', e => {
   }
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(e.key.toLowerCase())) e.preventDefault();
 });
-on(window, 'keyup', e => { keys[e.key.toLowerCase()] = false; });
+listen(window, 'keyup', e => { keys[e.key.toLowerCase()] = false; });
 let dragging = false, lastX = 0;
-on(canvas, 'pointerdown', e => { dragging = true; lastX = e.clientX; });
-on(window, 'pointerup', () => { dragging = false; });
-on(window, 'pointermove', e => {
+listen(canvas, 'pointerdown', e => { dragging = true; lastX = e.clientX; });
+listen(window, 'pointerup', () => { dragging = false; });
+listen(window, 'pointermove', e => {
   if (!dragging) return;
   yaw -= (e.clientX - lastX) * 0.004;
   lastX = e.clientX;
@@ -592,7 +608,7 @@ for (const b of document.querySelectorAll('#pad button')) {
   const k = b.dataset.key;
   const on = e => { e.preventDefault(); keys[k] = true; };
   const off = e => { e.preventDefault(); keys[k] = false; };
-  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off);
+  listen(b, 'pointerdown', on); listen(b, 'pointerup', off); listen(b, 'pointerleave', off);
 }
 
 /* ------------------------------------------------------------------------------------------------ HUD + loop */
@@ -647,7 +663,7 @@ function resize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
-on(window, 'resize', resize);
+listen(window, 'resize', resize);
 resize();
 
 function step(dt) {
@@ -724,7 +740,7 @@ function benchTick() {
       vegetationPerM2: VEG_PER_M2, recordedCover: SITE.eco ? SITE.eco.total : 0,
       estimatedStemsPerCell: SITE.eco && cellAreaM2 ? Math.round(SITE.eco.total * cellAreaM2 / 18) : 0,
       presentedPerTile: tiles.size ? +([...tiles.values()].reduce((a, r) => a + r.veg, 0) / tiles.size).toFixed(1) : 0,
-      instancedBuilt: instancedBuilt, instancedDisposed: instancedDisposed,
+      instancedBuilt: instancedBuilt, instancedDisposed: instancedDisposed, disposeEvents: disposeEvents,
       ecology: { ran: ecologyRan, years: ecologyYears, site: SITE.name, error: ecologyError,
                  recordedCover: SITE.eco ? SITE.eco.total : 0, woody: SITE.eco ? SITE.eco.woody : 0,
                  low: SITE.eco ? SITE.eco.low : 0, fungal: SITE.eco ? SITE.eco.fungal : 0 },
@@ -866,6 +882,43 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
     })();
     return { available: true, wrongScaleDetected: wrongScale > 1, translationDetected: translated > 0.5,
       alteredHeightDetected: alteredHeight > 0.1, mismatchedEdgeDetected: edge < 0.01 ? 'no mismatch found' : 'mismatch ' + edge.toFixed(3) };
+  },
+  fixtures: () => ({ available: SITE.available, mixedAvailable: SITE.mixedAvailable, mixedReason: SITE.mixedReason,
+    mixedCell: SITE.mixedCell, selected: SITE.selected, moduleLoaded: !!window.SpikeFixtures }),
+  listeners: () => listeners.map(l => ({ type: l[1], hasTarget: !!l[0] })),
+  /* Every admitted hole edge must fall on a real grid line: the grid must be a multiple of the hole denominator. */
+  ownershipGuard: () => {
+    const out = [];
+    for (const [key, rec] of tiles) {
+      for (const h of rec.holes || []) {
+        const wx = h.x1 - h.x0, wy = h.y1 - h.y0;
+        if (!(wx > 0) || !(wy > 0)) continue;
+        const needX = Math.round(1 / wx), needY = Math.round(1 / wy);
+        const okX = rec.segment[0] >= needX && rec.segment[0] % needX === 0;
+        const okY = rec.segment[1] >= needY && rec.segment[1] % needY === 0;
+        if (!okX || !okY) out.push({ key: key, needX: needX, needY: needY, segment: rec.segment });
+      }
+    }
+    return { checked: [...tiles.values()].reduce((a, r) => a + (r.holes ? r.holes.length : 0), 0), violations: out,
+      maxSeg: [...tiles.values()].reduce((a, r) => Math.max(a, r.segment[0], r.segment[1]), 0), cap: 64 };
+  },
+  /* Bounded read-only diagnostic export for independent verification. */
+  exportRegion: (limit) => {
+    const n = Math.max(1, Math.min(3, limit | 0 || 2));
+    const out = [];
+    let k = 0;
+    for (const [key, rec] of tiles) {
+      if (k++ >= n) break;
+      const mesh = rec.group.children.find(o => o.isMesh && o.geometry && o.geometry.attributes.position);
+      const p = mesh.geometry.attributes.position, idx = mesh.geometry.index;
+      out.push({ key: key, anchor: rec.anchor, width: rec.width, depth: rec.depth, segment: rec.segment,
+        holes: rec.holes || [], world: rec.group.matrixWorld.elements.slice(),
+        position: Array.from(p.array.slice(0, Math.min(p.count * 3, 3000))), positionCount: p.count,
+        index: idx ? Array.from(idx.array.slice(0, 3000)) : null, indexCount: idx ? idx.count : 0,
+        instances: rec.instances.slice(0, 120).map(q => ({ id: q.id, lineage: q.lineage, model: q.kind, u: q.u, v: q.v, scale: q.scale })) });
+    }
+    return { origin: origin, projection: { scale: LAT_SCALE, metresPerRadian: R }, pose: window.__live.poseSignature(),
+      tiles: out, truncated: tiles.size > n };
   },
   segments: () => { let maxSeg = 0, over = 0; for (const rec of tiles.values()) { const m = Math.max(rec.segment[0], rec.segment[1]);
       maxSeg = Math.max(maxSeg, m); if (m > 64) over++; } return { maxSeg: maxSeg, over64: over, cap: 64 }; },
