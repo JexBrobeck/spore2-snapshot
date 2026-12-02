@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: P01 leave and return: exact projection
+ok 1 - P01 leave and return: exact projection
+  ---
+  duration_ms: 3.968485
+  type: 'test'
+  ...
+# Subtest: P02 LOD does not change site, structure, or footprint
+ok 2 - P02 LOD does not change site, structure, or footprint
+  ---
+  duration_ms: 1.080329
+  type: 'test'
+  ...
+# Subtest: P03 expansion leaves original footprint and identity unchanged
+ok 3 - P03 expansion leaves original footprint and identity unchanged
+  ---
+  duration_ms: 1.286231
+  type: 'test'
+  ...
+# Subtest: P04 vacancy preserves physical structure
+ok 4 - P04 vacancy preserves physical structure
+  ---
+  duration_ms: 0.583139
+  type: 'test'
+  ...
+# Subtest: P05 renovation preserves identity and construction year
+ok 5 - P05 renovation preserves identity and construction year
+  ---
+  duration_ms: 0.874809
+  type: 'test'
+  ...
+# Subtest: P06 decay and destruction recorded, not confused with eviction
+ok 6 - P06 decay and destruction recorded, not confused with eviction
+  ---
+  duration_ms: 2.607984
+  type: 'test'
+  ...
+# Subtest: P07 resettlement and rebuilding retain site but not structure ID
+ok 7 - P07 resettlement and rebuilding retain site but not structure ID
+  ---
+  duration_ms: 0.591682
+  type: 'test'
+  ...
+# Subtest: P08 political transfer changes only realm in projection
+ok 8 - P08 political transfer changes only realm in projection
+  ---
+  duration_ms: 0.376799
+  type: 'test'
+  ...
+# Subtest: P09 round trip and deterministic next command
+ok 9 - P09 round trip and deterministic next command
+  ---
+  duration_ms: 1.222213
+  type: 'test'
+  ...
+# Subtest: P10 discarded projections and mutations cannot change model
+ok 10 - P10 discarded projections and mutations cannot change model
+  ---
+  duration_ms: 0.981561
+  type: 'test'
+  ...
+# Subtest: P11 observation is read-only and future command is identical
+ok 11 - P11 observation is read-only and future command is identical
+  ---
+  duration_ms: 0.618573
+  type: 'test'
+  ...
+# Subtest: P12 identical seeds with distinct world namespaces do not alias
+ok 12 - P12 identical seeds with distinct world namespaces do not alias
+  ---
+  duration_ms: 0.845986
+  type: 'test'
+  ...
+# Subtest: A01 reject overlap, cross-cell footprint and duplicate build atomically
+ok 13 - A01 reject overlap, cross-cell footprint and duplicate build atomically
+  ---
+  duration_ms: 0.465312
+  type: 'test'
+  ...
+# Subtest: A02 reject backward time, occupied decay and active-site reclaim
+ok 14 - A02 reject backward time, occupied decay and active-site reclaim
+  ---
+  duration_ms: 1.520764
+  type: 'test'
+  ...
+# Subtest: A03 reject corrupted saved ownership, world identity, current pointer and sequence
+ok 15 - A03 reject corrupted saved ownership, world identity, current pointer and sequence
+  ---
+  duration_ms: 0.586494
+  type: 'test'
+  ...
+# Subtest: A04 touching footprints legal, adjacent cells separate
+ok 16 - A04 touching footprints legal, adjacent cells separate
+  ---
+  duration_ms: 0.509088
+  type: 'test'
+  ...
+# Subtest: A05 successful transaction does not mutate prior snapshot
+ok 17 - A05 successful transaction does not mutate prior snapshot
+  ---
+  duration_ms: 0.240192
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 135.588829
