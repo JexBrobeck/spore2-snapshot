@@ -349,3 +349,45 @@ passed to it (69 against a 64 cap at the freeze, 84 at head; 90 and 108 with `tr
 prevents that overshoot from escaping a tile, but the per-tree contract inside the module is still unenforced. The
 extended verification gaps — zero-cover, mixed coverage, cache saturation, traversal, return, independent scene
 accounting — also remain open, as does cross-tile phenotype continuity, which depends on stable-anchor integration.
+
+### FL-03 closed — the tree budget is now a construction rule
+
+`treeSpec` measured wood **after** growth, then clamped the leaf allowance to zero, so a tree could exceed the budget it
+was given and report a clean `stats` object anyway. Enforcement now happens during construction:
+
+- wood is measured from the emitted segments;
+- a quarter of the budget is reserved for foliage before leaves are chosen, so a skeleton cannot starve the canopy;
+- when the skeleton alone overruns, the deepest generation is pruned and the new tips are re-capped so the surface stays
+  closed;
+- a request below the smallest representable tree (one four-sided segment with both caps, 16 triangles) is raised to the
+  floor and the substitution is recorded in `stats.budgetFallback`, not hidden;
+- a final guard throws if any future change reintroduces an overrun.
+
+**Historical failures preserved**, same fixture as `AOD-002-AUDIT-02` (`treeSpec(4211, {light .95, moisture .95, wind .2})`):
+
+| Case | `d14fe95` (freeze) | `1fef95e` (head at audit) | now |
+|---|---|---|---|
+| `budget: 64` | 69 | 84 | **56** |
+| `budget: 64, trunkSides: 12` | 90 | 108 | **64** |
+
+**Extended sweep:** 312 configurations — 11 species × 3 LODs × budgets `{16, 24, 32, 48, 64, 80, 100, 150, 220, 400, 700,
+1800}` plus each LOD's own default — emitted **0** over-budget results. Smallest emitted geometry is 16, the floor. The
+existing flora suite still reports `32 passed, 0 failed`, and LOD ordering is unchanged (1183 > 430 > 142), so the change
+does not flatten the detail ladder.
+
+**Suppression attribution, measured in the live renderer** (`?floraOrgs=N`, `?floraTris=N`):
+
+| Configuration | Organisms | Suppressed | By organisms | By triangles | Reconciles |
+|---|---|---|---|---|---|
+| baseline | 1,415 | 0 | 0 | 0 | yes |
+| `floraOrgs=5` | 300 | 1,115 | 1,115 | 0 | yes |
+| `floraTris=2000` | 528 | 887 | 0 | 887 | yes |
+| `floraTris=1200&floraOrgs=60` | 336 | 1,079 | 0 | 1,079 | yes |
+
+Every loss has exactly one named cause; when both limits are already spent the triangle cause is reported once rather
+than double-counted, and no tile exceeded its cap in any configuration.
+
+**Not closed by this, and not claimed:** `plantSpec`/`plantGeometry` still ignore a requested budget (FL-04 in
+`AOD-002-AUDIT-02`), so ferns and grass remain unbounded by their caller. Regional budgets, cache saturation, cross-tile
+phenotype continuity (M6-REP-01 dependent), zero-cover and mixed-coverage fixtures, traversal, return and independently
+enumerated scene accounting all stay open. WP-03b (fungal integration) has not started.
