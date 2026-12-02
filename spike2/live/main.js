@@ -553,10 +553,27 @@ function buildTile(it) {
   const dens = (it.band === 'near' ? VEG_PER_M2 : VEG_MID_PER_M2) * Math.min(1, eco.total * 1.6);
   const target = Math.min(VEG_CAP_PER_TILE, estimatedStems, Math.round(dens * area));
   const RP = window.SpikeRepresentative;
-  const plan = (RP && RP.localRepresentatives)
-    ? RP.localRepresentatives({ seed: 424242, key: it.key, count: target, weights: weights, lineage: lineage, model: modelIdx,
-        wet: (u, v) => insideHole(u, v) || gAt(ex.x0 + u * width, ex.z0 + v * depth) < 0.4 })
-    : { representatives: [] };
+  const SA = window.SpikeStableAnchors;
+  /* M6-REP-01 prototype, opt-in with ?anchors=1 so the qualified default path is untouched while it is experimental.
+   * One model cell per tile; the tile covers the sub-rectangle (si/nw, sj/nh) of that cell, so an anchor's canonical
+   * position inside the cell maps into tile-local coordinates without changing its identity. */
+  const ANCHORS_ON = SA && /[?&]anchors=1\b/.test(location.search);
+  let anchorPlan = null, plan;
+  if (ANCHORS_ON) {
+    anchorPlan = SA.planRegion({ world: 'live', worldW: W, totalCap: 240, perBucketCap: 48,
+      bandShare: ex.nw >= 8 ? 1 : ex.nw >= 2 ? 1 / 4 : 1 / 8,
+      cells: [{ i: it.i, j: it.j, areaM2: Math.max(1, (width * ex.nw) * (depth * ex.nh)),
+        entries: eco.list.map(o => ({ lineage: o.e.sp.id, cover: o.cover, model: o.e.kind })) }] });
+    plan = { representatives: anchorPlan.anchors.map(a => ({
+      u: (it.si + a.u) / ex.nw, v: (it.sj + a.v) / ex.nh,
+      lineage: a.lineage, model: a.model, scale: a.scale, anchorId: a.id, anchorSlot: a.slot })),
+      allocated: anchorPlan.kept, habitatRejected: 0, budgetSuppressed: anchorPlan.suppressed };
+  } else {
+    plan = (RP && RP.localRepresentatives)
+      ? RP.localRepresentatives({ seed: 424242, key: it.key, count: target, weights: weights, lineage: lineage, model: modelIdx,
+          wet: (u, v) => insideHole(u, v) || gAt(ex.x0 + u * width, ex.z0 + v * depth) < 0.4 })
+      : { representatives: [] };
+  }
   const perKind = new Array(KINDS.length).fill(0);
   const kept = [];
   for (const rp of plan.representatives) {
@@ -564,7 +581,7 @@ function buildTile(it) {
     const x = ex.x0 + rp.u * width, z = ex.z0 + rp.v * depth;
     if (gAt(x, z) < 0.4) continue;                       // terrestrial organisms never appear underwater
     const kind = typeof rp.model === 'number' ? rp.model : 1;
-    kept.push({ u: rp.u, v: rp.v, kind: kind, scale: rp.scale, lineage: rp.lineage });
+    kept.push({ u: rp.u, v: rp.v, kind: kind, scale: rp.scale, lineage: rp.lineage, anchorId: rp.anchorId });
     perKind[kind]++;
   }
   let vegShifted = 0, vegShiftMax = 0;
@@ -610,8 +627,11 @@ function buildTile(it) {
     eco: { recorded: eco.total, estimated: estimatedStems, presented: veg, woody: eco.woody, low: eco.low,
       fungal: eco.fungal, allocated: plan.allocated, habitatRejected: plan.habitatRejected,
       budgetSuppressed: plan.budgetSuppressed },
+    anchors: anchorPlan ? { kept: anchorPlan.kept, suppressed: anchorPlan.suppressed, bandShare: anchorPlan.bandShare,
+      ids: anchorPlan.anchors.slice(0, 40).map(a => a.id) } : null,
     instances: kept.map(p => ({ lineage: p.lineage, kind: p.kind, u: p.u, v: p.v, scale: p.scale,
-      id: p.lineage + '@' + it.i + ':' + it.j + ':' + it.si + ':' + it.sj + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6) })),
+      id: p.anchorId || (p.lineage + '@' + it.i + ':' + it.j + ':' + it.si + ':' + it.sj + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6)),
+      stable: !!p.anchorId })),
     edge: edge, holes: holes, sig: holeSignature(it),
     edgesig: (EC && lastResolve && lastResolve.drawn) ? EC.boundarySignature(it, lastResolve.drawn, { W: W, H: H, R: R, latScale: LAT_SCALE }) : '',
     raw: raw, rawField: rawField, vegShifted: vegShifted, vegShiftMax: +vegShiftMax.toFixed(4),
@@ -1142,6 +1162,19 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
       worstCornerConflict: +worstCorner.toFixed(4), unsupportedCorners: unsupportedCorners, unsupportedIntervals: unsupportedIntervals,
       surface: { hits: surfaceHits, misses: surfaceMisses }, tiles: out.slice(0, 12), truncated: out.length > 12,
       construction: 'every shared interval is enumerated (outer edges and hole edges, several neighbours per side, modulo-wrap); the finer side follows the coarser grid line; conflicting corners are reported, never averaged' };
+  },
+  /* M6-REP-01 prototype report: opt-in anchors only, presentation only. */
+  anchorReport: () => {
+    const out = { enabled: !!(window.SpikeStableAnchors && /[?&]anchors=1\b/.test(location.search)), tiles: 0,
+      anchors: 0, suppressed: 0, bands: {}, sample: [] };
+    for (const rec of tiles.values()) {
+      if (!rec.anchors) continue;
+      out.tiles++; out.anchors += rec.anchors.kept; out.suppressed += rec.anchors.suppressed;
+      out.bands[rec.anchors.bandShare] = (out.bands[rec.anchors.bandShare] || 0) + 1;
+      if (out.sample.length < 8) out.sample.push({ key: rec.key, bandShare: rec.anchors.bandShare,
+        ids: rec.anchors.ids.slice(0, 3), stable: rec.instances.slice(0, 3).map(i => i.stable) });
+    }
+    return out;
   },
   segments: () => { let maxSeg = 0, over = 0; for (const rec of tiles.values()) { const m = Math.max(rec.segment[0], rec.segment[1]);
       maxSeg = Math.max(maxSeg, m); if (m > 64) over++; } return { maxSeg: maxSeg, over64: over, cap: 64 }; },

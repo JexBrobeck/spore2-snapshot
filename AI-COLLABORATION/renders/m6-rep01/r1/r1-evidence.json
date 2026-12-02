@@ -1,0 +1,14 @@
+{
+  "prototype": "M6-REP-01 stable geographic anchors",
+  "branch": "m6-rep-01-stable-anchors",
+  "base": "d08d5b1df2672049b90375ad86343599c57ffa41",
+  "defect_reproduced": { "fine_instances": 24, "coarse_instances": 24, "records_with_stable_id": 0, "points_matching_within_1e-6": "0 / 24" },
+  "contract": { "lattice": 16, "fine_anchors_cell_88_50": 43, "coarse_anchors_band_share_1_8": 6, "nested": true,
+    "retained": "6 / 6", "max_horizontal_displacement": 0, "max_scale_delta": 0, "lineage_changes": 0 },
+  "bounded": { "uncapped_four_cells": 172, "capped_total_cap_100": 100, "suppressed": 72, "canonical_prefix": true, "planet_wide_inventory": false },
+  "populations": { "mixed_plant": 24, "mixed_fungal": 12, "cover_reduction": "43 -> 14, all survivors previously known" },
+  "edges": { "high_latitude_anchors": 29, "antimeridian_wrapped_index_equal": true },
+  "negative_controls": { "changed_world_shared_ids": 0, "altered_anchor_detected": true, "duplicate_ids_detected": 1, "invalid_subset_rejected": true },
+  "suites": { "t_m6_rep01_anchors": "33 passed, 0 failed", "t_m6_edge01_continuity": "10 passed", "t_m6_edge01_continuity_r2": "18 passed", "t_m6_edge01_continuity_r3": "33 passed" },
+  "unverified": ["browser rendering of anchors (?anchors=1 hook not run in a page)", "actual rendered matrices", "native performance"]
+}
