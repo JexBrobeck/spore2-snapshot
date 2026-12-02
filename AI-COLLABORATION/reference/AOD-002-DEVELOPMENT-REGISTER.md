@@ -35,10 +35,45 @@ Branch: `aod-001/surfaces`. Session 2 head: `fd3deb7` (pushed). Session 1 head: 
 | B-6 | Camera and materials in `main.js` | **QUEUED** |
 | B-7 | HUD model in the real panel | **QUEUED** |
 
-**C — Independent audit.** `M6-REP-01` R4 `c3dabc9` (queued). AOD-002 at `fd3deb7`: ready to submit for source
-audit; a fair *visual* audit now has evidence, but the integrated renderer does not exist yet.
+**C — Independent audit.** Two separate items, deliberately not merged:
+
+- `M6-REP-01` R4 `c3dabc9` — audit requires further correction. Queued on its own and kept out of the visual
+  campaign. It is not revised here.
+- **AOD-002-AUDIT-01**, delivered 2026-12-02 against the frozen candidate `d14fe954…`, covering settlement,
+  shared budget and streaming. Archived at `AI-COLLABORATION/reference/AOD-002-AUDIT-PART-1.md`; companion probe at
+  `AI-COLLABORATION/reference/audit-tools/aod002-independent-probes.cjs`. A Freebuff read-only diagnostic of those
+  probes at head `fd3deb7` gives **3 passed, 11 failed** — recorded in
+  `AOD-002-AUDIT-PART-1-RUN-AT-fd3deb7.md`. That run is a diagnostic, not the independent verification; Codex runs
+  the authoritative pass after PERF-003.
 
 **D — Integration.** Not started. Requires B-4/B-5 evidence plus Director authorisation.
+
+**E — Audit corrections (AOD-002-AUDIT-01).** Queued as their own track. **Do not start these inside the flora,
+fauna, fungi, camera or visual integration work, and do not let them block it.** None of them authorises a
+production merge, a save-schema change, a simulation-rule change or an acceptance-threshold adjustment; the
+qualified M6 terrain R3.1 foundation stays approved within its tested scope.
+
+| ID | Correction | State at `fd3deb7` | Probe |
+|----|-----------|--------------------|-------|
+| AU-SET-01 | Namespace settlement identity by world **and** authoritative settlement; collision-safe structured refs; wrap normalised; successor communities distinguishable | World half done, settlement half open | 1 pass, 1 fail |
+| AU-SET-02 | Stable infrastructure identity and placement through growth; expansion adds or revises records with provenance instead of moving existing ones | Open, reproduced (wall ±243 → ±513 m, same id) | fail |
+| AU-SET-03 | Live presentation must not invent civic buildings or walls at zero population; an abandoned settlement may keep recorded structures | Open (4 buildings at population 0) | fail |
+| AU-SET-04 | Correct triangle winding and outward normals for every roof, body, street and field quad; one-sided visual test, no DoubleSide masking | Open (flat roof normal Y = −48) | fail |
+| AU-SET-05 | Rotated full-footprint and support-surface grounding with bounded grade and intervening samples; shoreline, steep and wrap cases | Open; the lab grounds against a sampler but the module still samples centre and unrotated corners | not probed |
+| AU-BUD-01 | Deterministic admission for a frozen batch, or an explicit statement that order affects the online policy; variable costs and permutations | Open | fail |
+| AU-BUD-02 | Reject or classify impossible requests; bound the deferred queue; validate configured capacities | Open | fail |
+| AU-BUD-03 | Cross-category priorities, fairness and reserved capacity under shared total pressure | Open | fail |
+| AU-BUD-04 | True per-category usage; reconcile totals; separate bookkeeping bytes from live resource ownership | Open | fail |
+| AU-BUD-05 | Explicit allocation/release/eviction deltas; charge pending allocations; release only on disposal acknowledgement | Open | fail |
+| AU-STR-01 | Camera tile must be an explicit build request charged against budget, never invented residency | Open | fail |
+| AU-STR-02 | No residency with `maxBuild: 0`; define the mandatory-camera exception and its loading state | Open | fail |
+| AU-STR-03 | Eviction must consider every resident key, not only the enumerated view ring | **Fixed in `fd3deb7`**, needs independent confirmation | pass |
+| AU-STR-04 | Residency cap cannot be exceeded by the camera tile | **Fixed in `fd3deb7`**, needs independent confirmation | pass |
+| AU-STR-05 | `residentAfter` must equal the result of the emitted operations | Open (same cause as AU-STR-01) | fail |
+
+Entry condition for this queue: the current visual/biologic integration work reaches a checkpoint, or the Director
+names an audit correction as the session's task. Correcting module behaviour is not the same as adopting it:
+`tilestream.js` and `budget.js` remain uninstalled as shared production authority until these invariants hold.
 
 ## Session 2 — defects the browser found
 

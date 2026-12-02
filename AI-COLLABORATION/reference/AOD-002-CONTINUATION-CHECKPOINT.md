@@ -11,7 +11,13 @@ Written at the end of the second AOD-002 session. Read this first; it is enough 
 - The harness page has now been rendered in a cloud browser at 1280×800 in all five views, and at 320/480/768/1280
   for the panel layout. Screenshots and measurements:
   `spore2-docs/AI-COLLABORATION/renders/aod-002/wp09-lab/`.
-- M6-REP-01 R4 `c3dabc9` on `m6-rep-01-stable-anchors`, awaiting independent audit; not revised this campaign.
+- M6-REP-01 R4 `c3dabc9` on `m6-rep-01-stable-anchors`, awaiting independent audit and requiring further correction;
+  queued separately and not revised this campaign.
+- **AOD-002-AUDIT-01** is archived at `AI-COLLABORATION/reference/AOD-002-AUDIT-PART-1.md`, with the auditor's
+  probe at `AI-COLLABORATION/reference/audit-tools/aod002-independent-probes.cjs` and a Freebuff diagnostic run at
+  `AOD-002-AUDIT-PART-1-RUN-AT-fd3deb7.md` (3 passed, 11 failed at `fd3deb7`). Its corrections live in **Queue E**
+  of the register and must not be started inside the visual or biologic integration work. Codex runs the
+  authoritative probe pass after PERF-003.
 - Register: `AOD-002-DEVELOPMENT-REGISTER.md`. Environment limits: `AOD-002-ENVIRONMENT-CAPABILITIES.md`.
 
 ## What the browser changed
