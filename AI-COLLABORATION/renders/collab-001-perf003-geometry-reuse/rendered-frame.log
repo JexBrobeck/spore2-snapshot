@@ -1,0 +1,45 @@
+PASS The real quadruped descriptor carries four legs, two eyes and four ends=2 feet — expected 4 legs, 2 eyes, 4 box feet, measured 4 legs, 2 eyes, 4 box feet
+PASS A real quadruped with four legs and two eyes passes — expected 0 structural failures, measured 0 — ok
+PASS Four legs and two eyes are not mistaken for duplicate parts — expected no duplicate, measured 0 duplicate failures
+PASS A cropped agent is not required to submit anatomy — expected no missing parts, measured 0 missing-part failures
+PASS All four ends=2 feet are submitted, as distinct descriptor parts on the foot mesh — expected 4 box parts on the foot mesh, measured 4 box parts → foot, 4 ordinals
+PASS The foot mesh carries those four feet and no separate box category exists — expected foot 4, no box mesh, measured foot 4, box undefined
+PASS The ends=2 animal has full descriptor coverage with no unsupported geometry — expected 4 aliased, 0 failures, measured {"failures":0,"unsupported":{},"aliased":{"box":4}}
+PASS A correct box descriptor shape drawn by the foot mesh passes — expected box → foot accepted, measured box→foot,box→foot,box→foot,box→foot
+PASS An aliased part recorded with the wrong descriptor shape fails — expected part-shape, measured part-shape (agent 1 part 6 is a box in the descriptor but was recorded as wing)
+PASS An aliased part drawn by the wrong mesh fails — expected alias-mismatch, measured slot-collision (body slot 0 written twice (agents 1 and 1)); alias-mismatch (agent 1 part 6 (box) must be drawn by the foot mesh, but was drawn by body); slot-gap (foot slot 0 is inside the mesh count but never written)
+PASS The ends=2 feet keep the dimensions and colour of the supported feet — expected identical scale and colour, measured {"box":[0.09,0.06,0.07],"foot":[0.09,0.06,0.07]}
+PASS A real winged animal carries two wings and passes — expected 2 wings, 0 structural failures, measured 2 wings, 0 failures
+PASS A real finned animal carries three fins and passes — expected 3 fins, 0 structural failures, measured 3 fins
+PASS Every descriptor category is instanced directly or through a documented alias — expected box → foot only, measured none
+PASS A missing leg is an unexpected omission, not a pass — expected missing-part, measured missing-part (agent 1 part 4 (eye) was never submitted)
+PASS A duplicated individual part identity fails — expected duplicate, measured duplicate (agent 1 submitted part ordinal 0 twice)
+PASS A duplicate instance-buffer slot fails — expected slot-collision, measured duplicate (agent 1 submitted part ordinal 1 twice); slot-collision (belly slot 0 written twice (agents 1 and 1))
+PASS A gap inside the mesh count fails — expected slot-gap, measured slot-gap (body slot 0 is inside the mesh count but never written)
+PASS A mesh count that disagrees with the submitted slots fails — expected mesh-count, measured mesh-count (body: mesh count 2 but the highest submitted slot is 0); slot-gap (body slot 1 is inside the mesh count but never written); mesh-count (belly: mesh count 2 but the highest submitted slot is 0) (+18 more)
+PASS A positive mesh count with no recorded instances fails — expected mesh-phantom, measured mesh-phantom (wing: final count 3 but no instance of that mesh was recorded)
+PASS A missing required mesh-count entry fails — expected mesh-missing, measured mesh-missing (the renderer finished without reporting a final count for the tooth mesh)
+PASS A deliberately displaced submitted instance fails — expected transform, measured transform (agent 1 part 0 (body) component 12: submitted 0.23333333432674408, expected 0.183333); transform (agent 1 part 1 (belly) component 12: submitted 0.23333333432674408, expected 0.183333); transform (agent 1 part 2 (head) component 12: submitted 0.8638554215431213, expected 0.813855) (+13 more)
+PASS A deliberately rotated submitted instance fails — expected transform, measured transform (agent 1 part 0 (body) component 0: submitted 0.963772177696228, expected 0.955336); transform (agent 1 part 1 (belly) component 0: submitted 0.963772177696228, expected 0.955336); transform (agent 1 part 2 (head) component 0: submitted 0.963772177696228, expected 0.955336) (+13 more)
+PASS A non-finite matrix component fails — expected nonfinite, measured nonfinite (agent 1 part 0 component 13); nonfinite (agent 1 part 1 component 13); nonfinite (agent 1 part 2 component 13) (+29 more)
+PASS A visible agent that submitted nothing fails as an omission — expected omitted, measured omitted (agent 1 is visible but submitted no instance (capacity)); missing-part (agent 1 part 0 (body) was never submitted); missing-part (agent 1 part 1 (belly) was never submitted) (+14 more)
+PASS Calling a visible agent cropped fails — expected crop, measured crop (agent 1 reported cropped but is inside the crop); omitted (agent 1 is visible but submitted no instance (cropped)); missing-part (agent 1 part 0 (body) was never submitted) (+15 more)
+PASS A comparison naming an older frame fails as stale — expected stale, measured stale (record is frame 1, comparison names 0)
+PASS A record from another patch focus fails — expected wrong-patch, measured wrong-patch (record is focus 7, observation is 8)
+PASS A record from another terrain window fails — expected stale-window, measured stale-window (record keeps terrain key win-1, observation is win-2)
+PASS A defect planted in the instance write path is caught by the readback — expected transform, measured transform (agent 1 part 0 (body) component 12: submitted 0.2633333206176758, expected 0.183333); transform (agent 1 part 1 (belly) component 12: submitted 0.2633333206176758, expected 0.183333); transform (agent 1 part 2 (head) component 12: submitted 0.8938553929328918, expected 0.813855) (+13 more)
+PASS The production renderer uses the shared capacity constants, not a local literal — expected createFrameRecorder(FRAME_LIMITS), measured "FRAME_LIMITS"
+PASS The production capacity covers the worst real body plan at the declared tier — expected >= 160 agents and 2720 instances, measured 192 agents, 6144 instances; worst 17 parts (limbs 2, ends 1, tail 1, reach 3, eyes 1, carn)
+PASS A full tier of real animals fits the production record without truncation — expected 160 agents, no truncation, measured {"agents":160,"instances":2560,"truncated":false,"caps":{"maxAgents":192,"maxInstances":6144}}
+PASS Mutating the data returned by diagnostics cannot change the record — expected record unchanged, measured unchanged
+PASS Mutating the data returned by diagnostics cannot change the authoritative species — expected species untouched, measured {"color":150,"limbs":2}
+PASS Repeated diagnostic reads cannot corrupt the record — expected identical copies, measured document unchanged
+PASS Exiting the surface clears the record — expected empty, newer token, measured {"inputs":0,"instances":0,"token":2}
+PASS Reading diagnostics leaves animation state untouched — expected {"phase":0,"x":null,"y":null,"moving":false}, measured {"phase":0,"x":null,"y":null,"moving":false}
+PASS The debug hook recomputes no poses and reads no animation state — expected no pose recomputation, measured clean
+PASS The record is read back from the instance buffer that was written — expected instanceMatrix.array, measured found
+PASS The submission path clears the record when the surface exits — expected recorder.clear(), measured found
+PASS The production submission passes the descriptor shape and the mesh that drew it — expected shape and mesh recorded, measured found
+PASS Storage stays bounded and overflow fails explicitly — expected 3 instances, truncated, measured {"kept":3,"dropped":{"agents":1,"instances":45}}
+43 passed, 0 failed
+NUMBERS {}

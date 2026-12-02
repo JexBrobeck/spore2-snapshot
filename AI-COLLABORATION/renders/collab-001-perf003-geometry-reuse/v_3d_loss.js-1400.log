@@ -1,0 +1,15 @@
+PASS The globe view is active before 3D is asked for — 'globe'
+PASS 3D is running before the loss — active
+PASS The loss event was cancelable and not swallowed by the page — default prevented (dispatch false)
+PASS The 3D layer stops on context loss — not active
+PASS The flat canvas is visible again — visible
+PASS The 3D button is no longer pressed — false
+PASS The loss is recorded for the player-facing notice — true
+PASS The 2D map is drawn and usable after the loss — > 100 lit pixels
+PASS Asking for 3D again does not retry the lost context — stays in 2D
+PASS View navigation still works after the loss (back to the flat map) — surface, 2D
+PASS View navigation still works after the loss (back to the globe, still 2D) — globe, 2D
+11 passed, 0 failed
+page errors: none
+runner: 11 passed, 0 failed (returned counts) — ok: every check passed
+exit 0
