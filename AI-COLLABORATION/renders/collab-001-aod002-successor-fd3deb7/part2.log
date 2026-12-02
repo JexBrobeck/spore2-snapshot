@@ -1,0 +1,15 @@
+FAIL FL-01 trunk triangle orientation agrees with vertex normal inward winding
+FAIL FL-02 crossed leaf cards are not coplanar leaf cards share one plane
+FAIL FL-03 a supported small tree cap is hard actual 84
+FAIL FL-03b custom sides cannot overrun the supported cap actual 108
+FAIL FL-04 fern requested budget is respected or explicitly rejected actual 352
+FAIL FL-04 grass requested budget is respected or explicitly rejected actual 152
+FAIL FA-01 limb lengths match emitted skeleton hindL_upper: recorded 0.3, actual 0.30080558505453314
+FAIL FA-02 torso girth follows declared girth exponent observed ratio 5.050489510489511
+FAIL AN-01 collinear IK pole produces valid reachable knee knee length 0.5
+FAIL AN-02 gait stance and footfall lift agree hindL: 0.5 != 0
+FAIL FU-01 cap stem faces outward inward stem winding
+PASS FU-02 mature descriptor agrees with built mature geometry descriptor
+FAIL FU-03 unsupported morphologies rejected explicitly Missing expected exception.
+1 passed, 12 failed (independent proposed requirements)
+exit=1
