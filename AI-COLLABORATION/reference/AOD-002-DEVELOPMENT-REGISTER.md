@@ -534,3 +534,38 @@ causes. The sweep now runs 288 unique configurations rather than 312 with 24 rep
 **Still open:** fungal winding and continuity findings; regional budgets; cache saturation (6 of 64 fungal variants,
 20–22 of 240 flora entries); M6-REP-01 stable-anchor continuity. No acceptance evidence was manufactured, and
 production flora acceptance remains held.
+
+### WP03B-04 corrected — measured extent and applied grounding transform
+
+**A. The footprint now comes from where the module puts it.** `buildAt` returns the measured extent under
+`built.descriptor.standIn`; a top-level `built.standIn` does not exist. Reading it produced the unit fallback, so every
+body was scaled and grounded against a 1 × 1 footprint. The live cache now reports the real extents: 1.642 square for one
+kind, 5.421 × 4.146 for another, 4.142 × 1.053 for a third, and 3.8 × 0.2 for the mat. Sink depth therefore follows the
+body that is actually drawn.
+
+**B. The tilt is applied, and required measured terrain to exist at all.** Two defects were stacked here: the instance
+rotation was yaw-only, and `ground()` only returns a lean when it is given a gradient — the integration passed only a
+recorded gradient, which this world does not supply. The path now differences the terrain sampler on a 0.5 m cross to get
+the slope and downhill direction, passes that gradient to `ground()`, and composes the returned lean into the instance
+matrix in YXZ order (`tiltY`, `yaw`, `−tiltX`). The recorded slope is used only when the sampler gives nothing usable.
+
+Verified by reading the emitted instance matrices, not the module's return values:
+
+| Fixture | Bodies | Mats | Tilted mats | Caps | Tilted caps | Max inclination | Up·Y |
+|---|---|---|---|---|---|---|---|
+| `fungiKinds=mat&fungiSlope=0.4` | 2,647 | 2,647 | 2,647 | 0 | 0 | 0.2000 rad | 0.9801 |
+| `fungiKinds=mat`, natural terrain | 2,647 | 2,647 | 2,542 | 0 | 0 | 0.2118 rad | 0.9777 |
+| `fungiKinds=cap&fungiSlope=0.4` | 2,391 | 0 | 0 | 2,391 | 0 | 0 | — |
+| default | 2,487 | 0 | 0 | 2,487 | 0 | 0 | — |
+
+The 0.4 rad fixture produces exactly the module's documented lean (slope × 0.5 = 0.2 rad, up·Y = cos 0.2). Upright bodies
+stay upright; only mats follow the slope. The product site contains no mat species, so `?fungiKinds=mat` and
+`?fungiSlope=` are verification fixtures, off by default and recorded as such, not a product path.
+
+Preserved: upstream water exclusion, provisional ownership distinct from authoritative identity, `derived-class`
+provenance, five disjoint suppression causes, the owned geometry cache, and no competing placement or residency authority.
+Default run unchanged at 2,487 written / 160 triangle-suppressed, allocating 2,647, reconciling exactly, no tile over cap,
+no page or console errors.
+
+**Next in the track:** FL-01 surface winding and FL-02 leaf orientation, plus the fungal winding finding, then experimental
+live fauna integration with recorded characteristics and bounded ownership.
