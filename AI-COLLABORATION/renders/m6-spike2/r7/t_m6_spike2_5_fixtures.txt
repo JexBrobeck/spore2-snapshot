@@ -1,0 +1,11 @@
+ok   wooded winner is the best score, not the first seen  [cell=2]
+ok   open winner is distinct
+ok   fungal winner is distinct
+ok   zero-cover winner is distinct
+ok   mixed is unavailable when no cell passes the criteria  [no eligible cell after excluding the wooded cell]
+ok   mixed candidate is chosen when criteria are met on another cell  [mixed=8]
+ok   mixed never reuses the finalised wooded cell
+ok   a winner that changes during enumeration is finalised correctly  [cell=13]
+ok   mixed exclusion uses the finalised wooded winner, not the earlier leader  [mixed=11]
+
+done: 9 passed, 0 failed

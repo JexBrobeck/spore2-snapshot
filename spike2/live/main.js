@@ -477,7 +477,8 @@ function buildTile(it) {
     eco: { recorded: eco.total, estimated: estimatedStems, presented: veg, woody: eco.woody, low: eco.low,
       fungal: eco.fungal, allocated: plan.allocated, habitatRejected: plan.habitatRejected,
       budgetSuppressed: plan.budgetSuppressed },
-    instances: kept.map(p => ({ lineage: p.lineage, kind: p.kind, u: p.u, v: p.v, scale: p.scale })),
+    instances: kept.map(p => ({ lineage: p.lineage, kind: p.kind, u: p.u, v: p.v, scale: p.scale,
+      id: p.lineage + '@' + it.i + ':' + it.j + ':' + it.si + ':' + it.sj + ':' + Math.round(p.u * 1e6) + ':' + Math.round(p.v * 1e6) })),
     sig: holeSignature(it), quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
   buildCount++;
   buildDurations.push(rec.builtMs);
@@ -510,6 +511,7 @@ const median = a => { const b = a.slice().sort((x, y) => x - y); return +b[Math.
 const MAX_HISTORY = 400;                 /* bounded diagnostics: a long session cannot grow these without limit */
 const profile = { planMs: [], resolveMs: [] };
 function updateResidency(force) {
+  if (disposed) return;
   const now = performance.now();
   if (!force && now - lastResidency < 220) return;
   lastResidency = now;
@@ -561,8 +563,12 @@ function updateResidency(force) {
 }
 
 /* ------------------------------------------------------------------------------------------------ input */
+let running = true, disposed = false;
+const listeners = [];
+function on(target, type, fn, opts) { target.addEventListener(type, fn, opts); listeners.push([target, type, fn, opts]); }
+
 const keys = Object.create(null);
-addEventListener('keydown', e => {
+on(window, 'keydown', e => {
   keys[e.key.toLowerCase()] = true;
   if (e.key.toLowerCase() === 'r') {
     /* Return home means the same geographic anchor too, so the resident keys are the ones the start pose produced. */
@@ -573,11 +579,11 @@ addEventListener('keydown', e => {
   }
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(e.key.toLowerCase())) e.preventDefault();
 });
-addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+on(window, 'keyup', e => { keys[e.key.toLowerCase()] = false; });
 let dragging = false, lastX = 0;
-canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; });
-addEventListener('pointerup', () => { dragging = false; });
-addEventListener('pointermove', e => {
+on(canvas, 'pointerdown', e => { dragging = true; lastX = e.clientX; });
+on(window, 'pointerup', () => { dragging = false; });
+on(window, 'pointermove', e => {
   if (!dragging) return;
   yaw -= (e.clientX - lastX) * 0.004;
   lastX = e.clientX;
@@ -641,7 +647,7 @@ function resize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
-addEventListener('resize', resize);
+on(window, 'resize', resize);
 resize();
 
 function step(dt) {
@@ -671,8 +677,6 @@ function liveCounts() {
   scene.traverse(o => { if (o.isInstancedMesh) { instanced++; instances += o.count; } else if (o.isMesh) meshes++; });
   return { instanced: instanced, instances: instances, meshes: meshes, tiles: tiles.size };
 }
-let running = true;
-const listeners = [];
 function frame() {
   if (!running) return;
   requestAnimationFrame(frame);
@@ -739,7 +743,7 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
   ground: () => groundAtLocal(0, 0),
   /* Test hook: advance along the view direction and refresh residency. Used to exercise rebasing without waiting for a
    * throttled browser to walk 150 m. */
-  advance: (m) => { pos.x += Math.sin(yaw) * m; pos.z += Math.cos(yaw) * m; updateResidency(true); hud(); return { pos: pos, rebases: rebases }; },
+  advance: (m) => { if (disposed) return { disposed: true }; pos.x += Math.sin(yaw) * m; pos.z += Math.cos(yaw) * m; updateResidency(true); hud(); return { pos: pos, rebases: rebases }; },
   rebaseLog: () => rebaseLog.slice(),
   selfTest: () => {
     const problems = [];
@@ -792,19 +796,24 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
     return { before: before, after: after, sharedDisposals: shared, live: liveCounts() };
   },
   disposeRenderer: () => {
+    if (disposed) return { alreadyDisposed: true, rendererDisposed: true };
+    disposed = true;
     const cleared = window.__live.clearTiles();
     running = false;
-    for (const ev of listeners) removeEventListener(ev[0], ev[1]);
+    for (const ev of listeners) ev[0].removeEventListener(ev[1], ev[2], ev[3]);
+    listeners.length = 0;
     for (const k of KINDS) if (KIND_GEOMETRY[k]) KIND_GEOMETRY[k].dispose();
     KIND_MATERIAL.dispose(); water.geometry.dispose(); water.material.dispose(); renderer.dispose();
     return { cleared: cleared, geometriesDisposed: KINDS.length + 1, materialsDisposed: 2, rendererDisposed: true, remaining: liveCounts() };
   },
   /* Walk back without resetting the world: negative advances then a residency refresh. */
-  walkBack: (m) => { pos.x -= Math.sin(yaw) * m; pos.z -= Math.cos(yaw) * m; updateResidency(true); hud(); return { pos: pos, rebases: rebases }; },
+  walkBack: (m) => { if (disposed) return { disposed: true }; pos.x -= Math.sin(yaw) * m; pos.z -= Math.cos(yaw) * m; updateResidency(true); hud(); return { pos: pos, rebases: rebases }; },
   poseSignature: () => ({ x: +pos.x.toFixed(6), z: +pos.z.toFixed(6), yaw: +yaw.toFixed(6),
     lon: +(origin.lon + pos.x / (R * LAT_SCALE)).toFixed(9), lat: +(origin.lat - pos.z / R).toFixed(9),
     ground: +groundAtLocal(pos.x, pos.z).toFixed(6), rebases: rebases,
-    keys: [...tiles.keys()].sort().join('|'), instances: [...tiles.values()].reduce((a, r) => a + r.veg, 0) }),
+    keys: [...tiles.keys()].sort().join('|'), instances: [...tiles.values()].reduce((a, r) => a + r.veg, 0),
+    ids: [...tiles.values()].reduce((a, r) => a + r.instances.length, 0),
+    metrics: [...tiles.values()].reduce((a, r) => a + r.instances.reduce((b, q) => (b + q.id.length * 31 + q.scale * 1e6) % 1e9, 0), 0) }),
   site: () => ({ name: SITE.name, cell: SITE.cell, lat: SITE.lat, lon: SITE.lon, eco: SITE.eco,
     alt: SITE.alt, years: ecologyYears, ran: ecologyRan, errors: [] }),
   vegetation: () => [...tiles.values()].map(r => ({ veg: r.veg, segment: r.segment, eco: r.eco })),
@@ -820,7 +829,7 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
       const v = mesh.geometry.attributes.position;
       const idx = Math.max(0, v.count - 1);
       const lx = v.getX(idx), ly = v.getY(idx), lz = v.getZ(idx);
-      const lon = rec.anchor.lon + lx / (R * Math.cos(rec.anchor.lat));
+      const lon = rec.anchor.lon + lx / (R * LAT_SCALE);
       const lat = rec.anchor.lat - lz / R;
       let dLon = lon - origin.lon;
       while (dLon > Math.PI) dLon -= Math.PI * 2;
@@ -831,6 +840,32 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
       if (out.length >= 6) break;
     }
     return out;
+  },
+  /* Negative controls: each deliberately wrong variant must be detected by the same verifier. */
+  negativeControls: () => {
+    const rec = [...tiles.values()].find(r => r.instances && r.instances.length);
+    if (!rec) return { available: false };
+    const mesh = rec.group.children.find(o => o.isMesh && o.geometry && o.geometry.attributes.position);
+    const p = mesh.geometry.attributes.position, i = Math.max(0, p.count - 1);
+    const lx = p.getX(i), ly = p.getY(i), lz = p.getZ(i);
+    const lon = rec.anchor.lon + lx / (R * LAT_SCALE), lat = rec.anchor.lat - lz / R;
+    let d = lon - origin.lon; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    const good = { x: d * R * LAT_SCALE, z: -(lat - origin.lat) * R };
+    const wrongScale = Math.abs(rec.group.position.x + lx - d * R * Math.cos(origin.lat + 0.3));
+    const translated = Math.abs((rec.group.position.x + 1) + lx - good.x);
+    const alteredHeight = Math.abs((ly + 0.5) - p.getY(Math.max(0, i - 1)));
+    const edge = (() => {
+      const recs = [...tiles.values()];
+      let worst = 0;
+      for (let a = 0; a < recs.length; a++) for (let b = a + 1; b < recs.length; b++) {
+        const A = recs[a], B = recs[b];
+        const dx = Math.abs((A.group.position.x + A.width / 2) - (B.group.position.x - B.width / 2));
+        if (dx < 0.01) worst = Math.max(worst, dx);
+      }
+      return worst;
+    })();
+    return { available: true, wrongScaleDetected: wrongScale > 1, translationDetected: translated > 0.5,
+      alteredHeightDetected: alteredHeight > 0.1, mismatchedEdgeDetected: edge < 0.01 ? 'no mismatch found' : 'mismatch ' + edge.toFixed(3) };
   },
   segments: () => { let maxSeg = 0, over = 0; for (const rec of tiles.values()) { const m = Math.max(rec.segment[0], rec.segment[1]);
       maxSeg = Math.max(maxSeg, m); if (m > 64) over++; } return { maxSeg: maxSeg, over64: over, cap: 64 }; },

@@ -14,4 +14,4 @@ ok   representatives are labelled presentation, not individuals
 ok   habitat rejection is counted, not silently dropped
 ok   total cover is reported separately from normalised composition
 
-done: 15 passed, 0 failed
+done: 13 passed
