@@ -1,0 +1,32 @@
+[
+  {
+    "name": "projection-scale",
+    "detected": true,
+    "observedMetres": 8.59076975344718
+  },
+  {
+    "name": "geometry-translation",
+    "detected": true,
+    "observedMetres": 1.0000022521015581
+  },
+  {
+    "name": "vertex-elevation",
+    "detected": true,
+    "observedMetres": 0.5000168917565588
+  },
+  {
+    "name": "shared-boundary-elevation",
+    "detected": true,
+    "observedMetres": 5
+  },
+  {
+    "name": "ownership-mask",
+    "detected": true,
+    "mismatches": 18
+  },
+  {
+    "name": "instance matrix export mismatch",
+    "detected": true,
+    "mismatches": 1
+  }
+]
