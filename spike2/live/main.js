@@ -132,7 +132,7 @@ if (ecologyRan) {
         forest: land && e.total > 0 ? e.woody - e.low * 0.5 : -1,
         grass: land && e.total > 0 ? e.low - e.woody * 4 : -1,
         fungus: land && e.fungal > 0 ? e.fungal - e.woody * 0.2 : -1,
-        mixed: land && e.fungal > 0 && e.woody > 0 ? Math.min(e.fungal, e.woody) : -1,
+        mixed: land && e.fungal > 0.2 && e.woody > 0.2 && cell !== cellOf.forest ? Math.min(e.fungal, e.woody) : -1,
         zero: land && e.total === 0 ? 1 : -1
       };
       for (const k in scores) if (scores[k] > best[k]) { best[k] = scores[k]; cellOf[k] = cell; }
@@ -177,7 +177,7 @@ function toLocal(lon, lat) {
   return { x: dLon * R * LAT_SCALE, z: -(lat - origin.lat) * R };
 }
 function groundAtLocal(x, z) {
-  const lon = origin.lon + x / (R * Math.cos(origin.lat));
+  const lon = origin.lon + x / (R * LAT_SCALE);
   const lat = origin.lat - z / R;
   return groundMetresAt(fi(lon), fj(lat));
 }
@@ -423,7 +423,7 @@ function buildTile(it) {
   const cellK = it.j * W + it.i;
   const eco = cellEcology(cellK);
   const weights = eco.list.map(o => o.cover);        // raw recorded covers; normalised inside the planner
-  const lineage = eco.list.map(o => o.e.i);          // species record identity, kept apart from the render category
+  const lineage = eco.list.map(o => o.e.sp.id);          // species record identity, kept apart from the render category
   const modelIdx = eco.list.map(o => o.e.kind);
   const meanCrown = eco.list.length ? eco.list.reduce((a, o) => a + CROWN_M2[o.e.kind] * o.cover, 0) / (eco.total || 1) : 20;
   const estimatedStems = Math.round(eco.total * area / Math.max(1, meanCrown));       // estimate, not a record
@@ -481,6 +481,8 @@ function buildTile(it) {
     sig: holeSignature(it), quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
   buildCount++;
   buildDurations.push(rec.builtMs);
+  while (buildDurations.length > 400) buildDurations.shift();
+  while (rebaseLog.length > 200) rebaseLog.shift();
   lastBuildMs = rec.builtMs;
   return rec;
 }
@@ -511,7 +513,7 @@ function updateResidency(force) {
   const now = performance.now();
   if (!force && now - lastResidency < 220) return;
   lastResidency = now;
-  const lon = origin.lon + pos.x / (R * Math.cos(origin.lat));
+  const lon = origin.lon + pos.x / (R * LAT_SCALE);
   const lat = origin.lat - pos.z / R;
   const t0Plan = performance.now();
   const plan = stream.plan(lon, lat);
@@ -536,7 +538,7 @@ function updateResidency(force) {
    * translated by the anchor delta, so no tile is disposed or rebuilt for a rebase. */
   const dist = Math.hypot(pos.x, pos.z);
   if (dist > REBASE) {
-    const nlon = origin.lon + pos.x / (R * Math.cos(origin.lat));
+    const nlon = origin.lon + pos.x / (R * LAT_SCALE);
     const nlat = origin.lat - pos.z / R;
     const dx = (origin.lon - nlon) * R * Math.cos(nlat);
     const dz = -(origin.lat - nlat) * R;
@@ -592,7 +594,7 @@ const el = id => document.getElementById(id);
 let frames = 0, lastF = performance.now(), frameMs = 0, worstFrame = 0, sumFrame = 0;
 
 function hud() {
-  const lon = origin.lon + pos.x / (R * Math.cos(origin.lat));
+  const lon = origin.lon + pos.x / (R * LAT_SCALE);
   const lat = origin.lat - pos.z / R;
   el('h-pos').textContent = lat * 180 / Math.PI >= 0
     ? (lat * 180 / Math.PI).toFixed(4) + '° N, ' + (lon * 180 / Math.PI).toFixed(4) + '°'
@@ -664,7 +666,15 @@ function step(dt) {
   water.position.z = pos.z;
 }
 
+function liveCounts() {
+  let instanced = 0, instances = 0, meshes = 0;
+  scene.traverse(o => { if (o.isInstancedMesh) { instanced++; instances += o.count; } else if (o.isMesh) meshes++; });
+  return { instanced: instanced, instances: instances, meshes: meshes, tiles: tiles.size };
+}
+let running = true;
+const listeners = [];
 function frame() {
+  if (!running) return;
   requestAnimationFrame(frame);
   const now = performance.now();
   const dt = Math.min(0.05, (now - lastF) / 1000);
@@ -773,17 +783,26 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
     return { instanced, instances, meshes, tris, tiles: tiles.size };
   },
   /* Final teardown: dispose every resident tile and report the accounting identities. */
-  teardown: () => {
+  clearTiles: () => {
     const before = { built: buildCount, disposed: disposeCount, instB: instancedBuilt, instD: instancedDisposed };
     for (const [key, rec] of tiles) { disposeTile(rec); tiles.delete(key); }
     const after = { built: buildCount, disposed: disposeCount, instB: instancedBuilt, instD: instancedDisposed };
     let shared = 0;
     for (const k of KINDS) { const g = KIND_GEOMETRY[k]; if (!g || !g.attributes.position || g.attributes.position.count === 0) shared++; }
-    return { before: before, after: after, sharedDisposals: shared, live: { instanced: scene.children.length } };
+    return { before: before, after: after, sharedDisposals: shared, live: liveCounts() };
+  },
+  disposeRenderer: () => {
+    const cleared = window.__live.clearTiles();
+    running = false;
+    for (const ev of listeners) removeEventListener(ev[0], ev[1]);
+    for (const k of KINDS) if (KIND_GEOMETRY[k]) KIND_GEOMETRY[k].dispose();
+    KIND_MATERIAL.dispose(); water.geometry.dispose(); water.material.dispose(); renderer.dispose();
+    return { cleared: cleared, geometriesDisposed: KINDS.length + 1, materialsDisposed: 2, rendererDisposed: true, remaining: liveCounts() };
   },
   /* Walk back without resetting the world: negative advances then a residency refresh. */
   walkBack: (m) => { pos.x -= Math.sin(yaw) * m; pos.z -= Math.cos(yaw) * m; updateResidency(true); hud(); return { pos: pos, rebases: rebases }; },
   poseSignature: () => ({ x: +pos.x.toFixed(6), z: +pos.z.toFixed(6), yaw: +yaw.toFixed(6),
+    lon: +(origin.lon + pos.x / (R * LAT_SCALE)).toFixed(9), lat: +(origin.lat - pos.z / R).toFixed(9),
     ground: +groundAtLocal(pos.x, pos.z).toFixed(6), rebases: rebases,
     keys: [...tiles.keys()].sort().join('|'), instances: [...tiles.values()].reduce((a, r) => a + r.veg, 0) }),
   site: () => ({ name: SITE.name, cell: SITE.cell, lat: SITE.lat, lon: SITE.lon, eco: SITE.eco,
@@ -806,13 +825,15 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
       let dLon = lon - origin.lon;
       while (dLon > Math.PI) dLon -= Math.PI * 2;
       while (dLon < -Math.PI) dLon += Math.PI * 2;
-      const ex = dLon * R * Math.cos(origin.lat), ez = -(lat - origin.lat) * R;
+      const ex = dLon * R * LAT_SCALE, ez = -(lat - origin.lat) * R;
       const ax = rec.group.position.x + lx, az = rec.group.position.z + lz;
       out.push({ key: key, errX: Math.abs(ax - ex), errZ: Math.abs(az - ez), ly: ly, v: v.count });
       if (out.length >= 6) break;
     }
     return out;
   },
+  segments: () => { let maxSeg = 0, over = 0; for (const rec of tiles.values()) { const m = Math.max(rec.segment[0], rec.segment[1]);
+      maxSeg = Math.max(maxSeg, m); if (m > 64) over++; } return { maxSeg: maxSeg, over64: over, cap: 64 }; },
   extents: () => {
     const out = [];
     for (const [key, rec] of tiles) {

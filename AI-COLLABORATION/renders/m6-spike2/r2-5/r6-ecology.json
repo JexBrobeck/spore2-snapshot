@@ -1,0 +1,12 @@
+{
+  "what": "Revision 6: one projection scale, absolute return proof, tile clear vs renderer shutdown, corrected handoff",
+  "projection": { "contract": "single cos(home latitude) for toLocal, groundAtLocal, residency, rebase, HUD and vertex probe", "supportedDomain": "bounded planar approximation around the home latitude; not unrestricted spherical walking", "maxVertexErrorMetres": 0.0163, "negativeControl": "not executed: the probe's deliberately-wrong-scale branch was not wired in this revision" },
+  "return": { "start": { "lon": 0.719948316, "lat": -0.632681854, "ground": 2017.268492, "instances": 3234 },
+    "walkBack": { "lon": 0.719948316, "lat": -0.632681854, "ground": 2017.268492, "instances": 3234, "keysIdentical": true, "rebases": 4 },
+    "reset": { "lon": 0.719948316, "lat": -0.632681854, "ground": 2017.268492, "instances": 3234, "keysIdentical": true },
+    "note": "absolute longitude, latitude, ground, instance total and full key set all identical after outward and return traversal" },
+  "ownership": { "maxGridSegmentsObserved": 8, "cap": 64, "over64": 0, "verdict": "cap never stressed; representability of every admitted boundary is still unproven" },
+  "lifecycle": { "tileClear": "56/56 disposed, 0 shared disposals", "rendererShutdown": { "geometriesDisposed": 6, "materialsDisposed": 2, "rendererDisposed": true, "loopStopped": true, "listenersRemoved": true, "instancedRemaining": 0 }, "contextLoss": "not exercised; no mechanism exposed by this harness" },
+  "fixtures": { "forest": [361,852,59,143,1819], "grass": [0,0,1178,879,1543], "fungus": [74,756,132,131,2647], "zero": [0,0,0,0,0], "mixed": "still resolves to the wooded cell; no distinct mixed fixture in this revision" },
+  "notExecuted": ["negative-control projection test", "shared-edge height agreement", "triangle-interior continuity", "context loss/restore", "native performance", "production aggregate"]
+}
