@@ -54,7 +54,7 @@ function variants(detailed) {
           to.replace("|| 'high' })", "|| 'high', geometryCache })"));
       }
       return replaceOnce(text,from,to);
-    }, original);
+    }, original.replace(/\r\n/g,'\n'));
     if (file === 'vis3d.js') body=replaceOnce(body,'  return api;',
       '  globalThis.__auditDispose=()=>{api.dispose();return {...renderer.info.memory};};\n  return api;');
     if (file === 'vis3d-surface.js') {
@@ -262,10 +262,15 @@ module.exports = async function run(seedPage, log) {
             const descentStamps=stamps.filter(stamp=>stamp<=measured.submission.stamp);
             const standingStamps=stamps.filter(stamp=>stamp>measured.submission.stamp);
             if (new Set(standingStamps).size < 40) throw Error('Insufficient independent standing timestamps');
-            if (JSON.stringify(before)!==JSON.stringify(await page.evaluate(fingerprint))) throw Error('Paused fingerprint changed');
+            const after = await page.evaluate(fingerprint);
+            window.pendingEvidence.before=before;
+            window.pendingEvidence.after=after;
+            save();
+            if (before.hash!==after.hash || before.year!==after.year || before.playing || after.playing) {
+              throw Error('Paused authoritative fingerprint changed: '+JSON.stringify({before,after}));
+            }
             const visual = await page.evaluate(P.surfaceNow);
             if (!visual.ok || !visual.triangles) throw Error('No surface geometry');
-            const after = await page.evaluate(fingerprint);
             await page.evaluate(()=>{window.__auditPixel=true;});
             await page.waitForFunction(()=>typeof window.__auditPixel==='object',null,{timeout:10000});
             const signature=await page.evaluate(()=>window.__auditPixel);

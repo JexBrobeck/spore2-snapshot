@@ -1,0 +1,11 @@
+Error: Expected exactly one frozen insertion point:     makeInstances();
+    makeAnimals();
+    at replaceOnce (C:\Projects\spore2-snapshot\codex-perf003-staged\AI-COLLABORATION\renders\collab-001-perf003-c2-01\comparison.js:10:44)
+    at C:\Projects\spore2-snapshot\codex-perf003-staged\AI-COLLABORATION\renders\collab-001-perf003-c2-01\comparison.js:66:30
+    at Array.map (<anonymous>)
+    at variants (C:\Projects\spore2-snapshot\codex-perf003-staged\AI-COLLABORATION\renders\collab-001-perf003-c2-01\comparison.js:42:51)
+    at run (C:\Projects\spore2-snapshot\codex-perf003-staged\AI-COLLABORATION\renders\collab-001-perf003-c2-01\comparison.js:186:25)
+    at async Server.<anonymous> (C:\Projects\spore2-snapshot\codex-perf003-staged\tests\serve.js:21:60)
+page errors: none
+runner: 0 passed, 1 failed (returned counts) — FAILED: 1 check(s) failed
+exit=1

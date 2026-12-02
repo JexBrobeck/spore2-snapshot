@@ -1,0 +1,2637 @@
+{
+  "groups": [
+    {
+      "variant": "baseline",
+      "entry": "cold",
+      "detailed": false,
+      "n": 3,
+      "pendingMs": null,
+      "firstCallbackMs": 553.3,
+      "submissionCallbackMs": 553.3,
+      "renderSubmitMs": 305.6,
+      "triggerToSubmitEndMs": 611.2,
+      "longestEntryIntervalMs": 567.2
+    },
+    {
+      "variant": "warm",
+      "entry": "cold",
+      "detailed": false,
+      "n": 3,
+      "pendingMs": null,
+      "firstCallbackMs": 729.2,
+      "submissionCallbackMs": 729.2,
+      "renderSubmitMs": 326.7,
+      "triggerToSubmitEndMs": 797.0,
+      "longestEntryIntervalMs": 750.7
+    },
+    {
+      "variant": "staged",
+      "entry": "cold",
+      "detailed": false,
+      "n": 3,
+      "pendingMs": 296.10000002384186,
+      "firstCallbackMs": 110.9,
+      "submissionCallbackMs": 534.6,
+      "renderSubmitMs": 320.7,
+      "triggerToSubmitEndMs": 707.5,
+      "longestEntryIntervalMs": 533.8
+    },
+    {
+      "variant": "baseline",
+      "entry": "warm",
+      "detailed": false,
+      "n": 3,
+      "pendingMs": null,
+      "firstCallbackMs": 98.4,
+      "submissionCallbackMs": 98.4,
+      "renderSubmitMs": 91.2,
+      "triggerToSubmitEndMs": 224.5,
+      "longestEntryIntervalMs": 116.8
+    },
+    {
+      "variant": "warm",
+      "entry": "warm",
+      "detailed": false,
+      "n": 3,
+      "pendingMs": null,
+      "firstCallbackMs": 110.1,
+      "submissionCallbackMs": 110.1,
+      "renderSubmitMs": 101.2,
+      "triggerToSubmitEndMs": 161.4,
+      "longestEntryIntervalMs": 116.7
+    },
+    {
+      "variant": "staged",
+      "entry": "warm",
+      "detailed": false,
+      "n": 3,
+      "pendingMs": 32,
+      "firstCallbackMs": 12.9,
+      "submissionCallbackMs": 116.5,
+      "renderSubmitMs": 99.0,
+      "triggerToSubmitEndMs": 157.6,
+      "longestEntryIntervalMs": 116.8
+    },
+    {
+      "variant": "baseline",
+      "entry": "cold",
+      "detailed": true,
+      "n": 3,
+      "pendingMs": null,
+      "firstCallbackMs": 731.7,
+      "submissionCallbackMs": 731.7,
+      "renderSubmitMs": 362.6,
+      "triggerToSubmitEndMs": 813.0,
+      "longestEntryIntervalMs": 767.4
+    },
+    {
+      "variant": "warm",
+      "entry": "cold",
+      "detailed": true,
+      "n": 3,
+      "pendingMs": null,
+      "firstCallbackMs": 728.5,
+      "submissionCallbackMs": 728.5,
+      "renderSubmitMs": 356.2,
+      "triggerToSubmitEndMs": 791.0,
+      "longestEntryIntervalMs": 750.7
+    },
+    {
+      "variant": "staged",
+      "entry": "cold",
+      "detailed": true,
+      "n": 3,
+      "pendingMs": 290.39999997615814,
+      "firstCallbackMs": 99.8,
+      "submissionCallbackMs": 546.7,
+      "renderSubmitMs": 343.1,
+      "triggerToSubmitEndMs": 730.5,
+      "longestEntryIntervalMs": 550.6
+    },
+    {
+      "variant": "baseline",
+      "entry": "warm",
+      "detailed": true,
+      "n": 3,
+      "pendingMs": null,
+      "firstCallbackMs": 123.8,
+      "submissionCallbackMs": 123.8,
+      "renderSubmitMs": 107.6,
+      "triggerToSubmitEndMs": 290.3,
+      "longestEntryIntervalMs": 166.8
+    },
+    {
+      "variant": "warm",
+      "entry": "warm",
+      "detailed": true,
+      "n": 3,
+      "pendingMs": null,
+      "firstCallbackMs": 128.9,
+      "submissionCallbackMs": 128.9,
+      "renderSubmitMs": 107.4,
+      "triggerToSubmitEndMs": 183.3,
+      "longestEntryIntervalMs": 133.4
+    },
+    {
+      "variant": "staged",
+      "entry": "warm",
+      "detailed": true,
+      "n": 3,
+      "pendingMs": 38.300000071525574,
+      "firstCallbackMs": 14.0,
+      "submissionCallbackMs": 116.9,
+      "renderSubmitMs": 89.6,
+      "triggerToSubmitEndMs": 174.8,
+      "longestEntryIntervalMs": 116.8
+    }
+  ],
+  "failures": [],
+  "matches": [
+    {
+      "detailed": false,
+      "pair": 1,
+      "entry": "cold",
+      "pixelMatch": true,
+      "geometryMatch": true,
+      "beforeMatch": true,
+      "afterMatch": true
+    },
+    {
+      "detailed": false,
+      "pair": 1,
+      "entry": "warm",
+      "pixelMatch": true,
+      "geometryMatch": true,
+      "beforeMatch": true,
+      "afterMatch": true
+    },
+    {
+      "detailed": false,
+      "pair": 2,
+      "entry": "cold",
+      "pixelMatch": true,
+      "geometryMatch": true,
+      "beforeMatch": true,
+      "afterMatch": true
+    },
+    {
+      "detailed": false,
+      "pair": 2,
+      "entry": "warm",
+      "pixelMatch": true,
+      "geometryMatch": true,
+      "beforeMatch": true,
+      "afterMatch": true
+    },
+    {
+      "detailed": false,
+      "pair": 3,
+      "entry": "cold",
+      "pixelMatch": true,
+      "geometryMatch": true,
+      "beforeMatch": true,
+      "afterMatch": true
+    },
+    {
+      "detailed": false,
+      "pair": 3,
+      "entry": "warm",
+      "pixelMatch": true,
+      "geometryMatch": true,
+      "beforeMatch": true,
+      "afterMatch": true
+    },
+    {
+      "detailed": true,
+      "pair": 1,
+      "entry": "cold",
+      "pixelMatch": true,
+      "geometryMatch": true,
+      "beforeMatch": true,
+      "afterMatch": true
+    },
+    {
+      "detailed": true,
+      "pair": 1,
+      "entry": "warm",
+      "pixelMatch": true,
+      "geometryMatch": true,
+      "beforeMatch": true,
+      "afterMatch": true
+    },
+    {
+      "detailed": true,
+      "pair": 2,
+      "entry": "cold",
+      "pixelMatch": true,
+      "geometryMatch": true,
+      "beforeMatch": true,
+      "afterMatch": true
+    },
+    {
+      "detailed": true,
+      "pair": 2,
+      "entry": "warm",
+      "pixelMatch": true,
+      "geometryMatch": true,
+      "beforeMatch": true,
+      "afterMatch": true
+    },
+    {
+      "detailed": true,
+      "pair": 3,
+      "entry": "cold",
+      "pixelMatch": true,
+      "geometryMatch": true,
+      "beforeMatch": true,
+      "afterMatch": true
+    },
+    {
+      "detailed": true,
+      "pair": 3,
+      "entry": "warm",
+      "pixelMatch": true,
+      "geometryMatch": true,
+      "beforeMatch": true,
+      "afterMatch": true
+    }
+  ],
+  "records": [
+    {
+      "variant": "baseline",
+      "pair": 1,
+      "detailed": false,
+      "entry": "cold",
+      "firstCallbackMs": 532.0,
+      "submissionCallbackMs": 532.0,
+      "renderSubmitMs": 285.0,
+      "triggerToSubmitEndMs": 555.2999999523163,
+      "longestEntryIntervalMs": 550.5,
+      "pending": null,
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "baseline",
+      "pair": 1,
+      "detailed": false,
+      "entry": "warm",
+      "firstCallbackMs": 99.09999990463257,
+      "submissionCallbackMs": 99.09999990463257,
+      "renderSubmitMs": 91.19999992847443,
+      "triggerToSubmitEndMs": 224.5,
+      "longestEntryIntervalMs": 116.80000000000109,
+      "pending": null,
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 17,
+          "textures": 2,
+          "surface": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "baseline",
+      "pair": 2,
+      "detailed": false,
+      "entry": "cold",
+      "firstCallbackMs": 553.2999999523163,
+      "submissionCallbackMs": 553.2999999523163,
+      "renderSubmitMs": 305.60000002384186,
+      "triggerToSubmitEndMs": 611.1999999284744,
+      "longestEntryIntervalMs": 567.1999999999998,
+      "pending": null,
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "baseline",
+      "pair": 2,
+      "detailed": false,
+      "entry": "warm",
+      "firstCallbackMs": 98.39999997615814,
+      "submissionCallbackMs": 98.39999997615814,
+      "renderSubmitMs": 96.5,
+      "triggerToSubmitEndMs": 156.0,
+      "longestEntryIntervalMs": 100.10000000000036,
+      "pending": null,
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 17,
+          "textures": 2,
+          "surface": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "baseline",
+      "pair": 3,
+      "detailed": false,
+      "entry": "cold",
+      "firstCallbackMs": 650.1999999284744,
+      "submissionCallbackMs": 650.1999999284744,
+      "renderSubmitMs": 327.2999999523163,
+      "triggerToSubmitEndMs": 732.0999999046326,
+      "longestEntryIntervalMs": 667.3999999999996,
+      "pending": null,
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "baseline",
+      "pair": 3,
+      "detailed": false,
+      "entry": "warm",
+      "firstCallbackMs": 89.29999995231628,
+      "submissionCallbackMs": 89.29999995231628,
+      "renderSubmitMs": 86.10000002384186,
+      "triggerToSubmitEndMs": 247.70000004768372,
+      "longestEntryIntervalMs": 166.79999999999927,
+      "pending": null,
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 17,
+          "textures": 2,
+          "surface": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "baseline",
+      "pair": 1,
+      "detailed": true,
+      "entry": "cold",
+      "firstCallbackMs": 674.3999999761581,
+      "submissionCallbackMs": 674.3999999761581,
+      "renderSubmitMs": 355,
+      "triggerToSubmitEndMs": 749.2999999523163,
+      "longestEntryIntervalMs": 684.0999999999985,
+      "pending": null,
+      "preparationSpansMs": {
+        "terrain-window": 16.899999976158142,
+        "terrain-construction": 81.10000002384186,
+        "vegetation-and-fungi": 153.09999990463257
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "baseline",
+      "pair": 1,
+      "detailed": true,
+      "entry": "warm",
+      "firstCallbackMs": 108.60000002384186,
+      "submissionCallbackMs": 108.60000002384186,
+      "renderSubmitMs": 105.89999997615814,
+      "triggerToSubmitEndMs": 276.89999997615814,
+      "longestEntryIntervalMs": 166.79999999999927,
+      "pending": null,
+      "preparationSpansMs": {
+        "terrain-window": 1.100000023841858,
+        "terrain-construction": 83.79999995231628,
+        "vegetation-and-fungi": 64.39999997615814
+      },
+      "firstResourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 17,
+          "textures": 2,
+          "surface": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "baseline",
+      "pair": 2,
+      "detailed": true,
+      "entry": "cold",
+      "firstCallbackMs": 731.6999999284744,
+      "submissionCallbackMs": 731.6999999284744,
+      "renderSubmitMs": 409.3000000715256,
+      "triggerToSubmitEndMs": 816.3000000715256,
+      "longestEntryIntervalMs": 767.5,
+      "pending": null,
+      "preparationSpansMs": {
+        "terrain-window": 5.799999952316284,
+        "terrain-construction": 53.800000071525574,
+        "vegetation-and-fungi": 189.20000004768372
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "baseline",
+      "pair": 2,
+      "detailed": true,
+      "entry": "warm",
+      "firstCallbackMs": 186.59999990463257,
+      "submissionCallbackMs": 186.59999990463257,
+      "renderSubmitMs": 183.89999997615814,
+      "triggerToSubmitEndMs": 600.1000000238419,
+      "longestEntryIntervalMs": 433.7999999999993,
+      "pending": null,
+      "preparationSpansMs": {
+        "terrain-window": 31.100000023841858,
+        "terrain-construction": 67.60000002384186,
+        "vegetation-and-fungi": 199.89999997615814
+      },
+      "firstResourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 17,
+          "textures": 2,
+          "surface": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "baseline",
+      "pair": 3,
+      "detailed": true,
+      "entry": "cold",
+      "firstCallbackMs": 752.0,
+      "submissionCallbackMs": 752.0,
+      "renderSubmitMs": 362.60000002384186,
+      "triggerToSubmitEndMs": 813.0,
+      "longestEntryIntervalMs": 767.3999999999996,
+      "pending": null,
+      "preparationSpansMs": {
+        "terrain-window": 10.0,
+        "terrain-construction": 83.69999992847443,
+        "vegetation-and-fungi": 187.5
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "baseline",
+      "pair": 3,
+      "detailed": true,
+      "entry": "warm",
+      "firstCallbackMs": 123.80000007152557,
+      "submissionCallbackMs": 123.80000007152557,
+      "renderSubmitMs": 107.60000002384186,
+      "triggerToSubmitEndMs": 290.3000000715256,
+      "longestEntryIntervalMs": 166.8000000000011,
+      "pending": null,
+      "preparationSpansMs": {
+        "terrain-window": 9.0,
+        "terrain-construction": 39.89999997615814,
+        "vegetation-and-fungi": 79.19999992847443
+      },
+      "firstResourceCounts": {
+        "ids": [
+          112,
+          131,
+          140,
+          145,
+          155,
+          170,
+          175,
+          182,
+          189,
+          192
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 17,
+          "textures": 2,
+          "surface": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "staged",
+      "pair": 1,
+      "detailed": true,
+      "entry": "cold",
+      "firstCallbackMs": 105.29999995231628,
+      "submissionCallbackMs": 561.3999999761581,
+      "renderSubmitMs": 334.40000009536743,
+      "triggerToSubmitEndMs": 730.5,
+      "longestEntryIntervalMs": 567.2000000000007,
+      "pending": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 313.60000002384186
+      },
+      "preparationSpansMs": {
+        "terrain-window": 21.100000023841858,
+        "terrain-construction": 67.39999997615814,
+        "vegetation-and-fungi": 174.29999995231628
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 4
+    },
+    {
+      "variant": "staged",
+      "pair": 1,
+      "detailed": true,
+      "entry": "warm",
+      "firstCallbackMs": 3.899999976158142,
+      "submissionCallbackMs": 102.89999997615814,
+      "renderSubmitMs": 89.60000002384186,
+      "triggerToSubmitEndMs": 139.5,
+      "longestEntryIntervalMs": 100.19999999999891,
+      "pending": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 30.399999976158142
+      },
+      "preparationSpansMs": {
+        "terrain-window": 1.0,
+        "terrain-construction": 0.6000000238418579,
+        "vegetation-and-fungi": 3.0
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 4
+    },
+    {
+      "variant": "staged",
+      "pair": 2,
+      "detailed": true,
+      "entry": "cold",
+      "firstCallbackMs": 99.80000007152557,
+      "submissionCallbackMs": 546.6999999284744,
+      "renderSubmitMs": 350.1999999284744,
+      "triggerToSubmitEndMs": 720.5,
+      "longestEntryIntervalMs": 550.6000000000004,
+      "pending": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 268.7000000476837
+      },
+      "preparationSpansMs": {
+        "terrain-window": 10.100000023841858,
+        "terrain-construction": 71.5,
+        "vegetation-and-fungi": 136.60000002384186
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 4
+    },
+    {
+      "variant": "staged",
+      "pair": 2,
+      "detailed": true,
+      "entry": "warm",
+      "firstCallbackMs": 14.0,
+      "submissionCallbackMs": 149.60000002384186,
+      "renderSubmitMs": 122.0,
+      "triggerToSubmitEndMs": 197.39999997615814,
+      "longestEntryIntervalMs": 166.8000000000011,
+      "pending": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 39.60000002384186
+      },
+      "preparationSpansMs": {
+        "terrain-window": 5.400000095367432,
+        "terrain-construction": 1.6999999284744263,
+        "vegetation-and-fungi": 8.899999976158142
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 4
+    },
+    {
+      "variant": "staged",
+      "pair": 3,
+      "detailed": true,
+      "entry": "cold",
+      "firstCallbackMs": 82.20000004768372,
+      "submissionCallbackMs": 533.5,
+      "renderSubmitMs": 343.09999990463257,
+      "triggerToSubmitEndMs": 896.0,
+      "longestEntryIntervalMs": 550.5,
+      "pending": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 290.39999997615814
+      },
+      "preparationSpansMs": {
+        "terrain-window": 5.0,
+        "terrain-construction": 60.39999997615814,
+        "vegetation-and-fungi": 142.69999992847443
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 4
+    },
+    {
+      "variant": "staged",
+      "pair": 3,
+      "detailed": true,
+      "entry": "warm",
+      "firstCallbackMs": 16.399999976158142,
+      "submissionCallbackMs": 116.89999997615814,
+      "renderSubmitMs": 89.39999997615814,
+      "triggerToSubmitEndMs": 174.79999995231628,
+      "longestEntryIntervalMs": 116.79999999999927,
+      "pending": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 38.300000071525574
+      },
+      "preparationSpansMs": {
+        "terrain-window": 4.200000047683716,
+        "terrain-construction": 1.8000000715255737,
+        "vegetation-and-fungi": 6.899999976158142
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 4
+    },
+    {
+      "variant": "warm",
+      "pair": 1,
+      "detailed": true,
+      "entry": "cold",
+      "firstCallbackMs": 731.3000000715256,
+      "submissionCallbackMs": 731.3000000715256,
+      "renderSubmitMs": 356.2000000476837,
+      "triggerToSubmitEndMs": 799.3999999761581,
+      "longestEntryIntervalMs": 750.7000000000007,
+      "pending": null,
+      "preparationSpansMs": {
+        "terrain-window": 18.100000023841858,
+        "terrain-construction": 89.40000009536743,
+        "vegetation-and-fungi": 189.5
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "warm",
+      "pair": 1,
+      "detailed": true,
+      "entry": "warm",
+      "firstCallbackMs": 133.40000009536743,
+      "submissionCallbackMs": 133.40000009536743,
+      "renderSubmitMs": 131.29999995231628,
+      "triggerToSubmitEndMs": 200.10000002384186,
+      "longestEntryIntervalMs": 133.5,
+      "pending": null,
+      "preparationSpansMs": {
+        "terrain-window": 2.4000000953674316,
+        "terrain-construction": 1.100000023841858,
+        "vegetation-and-fungi": 3.1999999284744263
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "warm",
+      "pair": 2,
+      "detailed": true,
+      "entry": "cold",
+      "firstCallbackMs": 646.7999999523163,
+      "submissionCallbackMs": 646.7999999523163,
+      "renderSubmitMs": 334.60000002384186,
+      "triggerToSubmitEndMs": 709.3999999761581,
+      "longestEntryIntervalMs": 667.4000000000005,
+      "pending": null,
+      "preparationSpansMs": {
+        "terrain-window": 2.600000023841858,
+        "terrain-construction": 77.39999997615814,
+        "vegetation-and-fungi": 146.60000002384186
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "warm",
+      "pair": 2,
+      "detailed": true,
+      "entry": "warm",
+      "firstCallbackMs": 128.89999997615814,
+      "submissionCallbackMs": 128.89999997615814,
+      "renderSubmitMs": 107.39999997615814,
+      "triggerToSubmitEndMs": 183.10000002384186,
+      "longestEntryIntervalMs": 133.39999999999964,
+      "pending": null,
+      "preparationSpansMs": {
+        "terrain-window": 8,
+        "terrain-construction": 2.0999999046325684,
+        "vegetation-and-fungi": 11.899999976158142
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "warm",
+      "pair": 3,
+      "detailed": true,
+      "entry": "cold",
+      "firstCallbackMs": 728.5,
+      "submissionCallbackMs": 728.5,
+      "renderSubmitMs": 398.10000002384186,
+      "triggerToSubmitEndMs": 791.0,
+      "longestEntryIntervalMs": 750.7000000000007,
+      "pending": null,
+      "preparationSpansMs": {
+        "terrain-window": 11.399999976158142,
+        "terrain-construction": 79.29999995231628,
+        "vegetation-and-fungi": 170.0
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "warm",
+      "pair": 3,
+      "detailed": true,
+      "entry": "warm",
+      "firstCallbackMs": 107.39999997615814,
+      "submissionCallbackMs": 107.39999997615814,
+      "renderSubmitMs": 104.5,
+      "triggerToSubmitEndMs": 183.29999995231628,
+      "longestEntryIntervalMs": 116.80000000000109,
+      "pending": null,
+      "preparationSpansMs": {
+        "terrain-window": 14.099999904632568,
+        "terrain-construction": 27.399999976158142,
+        "vegetation-and-fungi": 15.899999976158142
+      },
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "staged",
+      "pair": 1,
+      "detailed": false,
+      "entry": "cold",
+      "firstCallbackMs": 110.70000004768372,
+      "submissionCallbackMs": 430.8000000715256,
+      "renderSubmitMs": 262.0,
+      "triggerToSubmitEndMs": 592.1000000238419,
+      "longestEntryIntervalMs": 433.89999999999964,
+      "pending": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 253.10000002384186
+      },
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 4
+    },
+    {
+      "variant": "staged",
+      "pair": 1,
+      "detailed": false,
+      "entry": "warm",
+      "firstCallbackMs": 12.899999976158142,
+      "submissionCallbackMs": 113.39999997615814,
+      "renderSubmitMs": 97.5,
+      "triggerToSubmitEndMs": 156.0,
+      "longestEntryIntervalMs": 116.80000000000109,
+      "pending": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 32
+      },
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 4
+    },
+    {
+      "variant": "staged",
+      "pair": 2,
+      "detailed": false,
+      "entry": "cold",
+      "firstCallbackMs": 110.89999997615814,
+      "submissionCallbackMs": 534.6000000238419,
+      "renderSubmitMs": 320.7000000476837,
+      "triggerToSubmitEndMs": 707.5,
+      "longestEntryIntervalMs": 533.8000000000002,
+      "pending": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 296.10000002384186
+      },
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 4
+    },
+    {
+      "variant": "staged",
+      "pair": 2,
+      "detailed": false,
+      "entry": "warm",
+      "firstCallbackMs": 9.600000023841858,
+      "submissionCallbackMs": 116.5,
+      "renderSubmitMs": 99.0,
+      "triggerToSubmitEndMs": 157.60000002384186,
+      "longestEntryIntervalMs": 116.69999999999891,
+      "pending": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 30.899999976158142
+      },
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 4
+    },
+    {
+      "variant": "staged",
+      "pair": 3,
+      "detailed": false,
+      "entry": "cold",
+      "firstCallbackMs": 118.89999997615814,
+      "submissionCallbackMs": 724.5,
+      "renderSubmitMs": 341.6999999284744,
+      "triggerToSubmitEndMs": 912.8999999761581,
+      "longestEntryIntervalMs": 734.0,
+      "pending": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 481.2000000476837
+      },
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 4
+    },
+    {
+      "variant": "staged",
+      "pair": 3,
+      "detailed": false,
+      "entry": "warm",
+      "firstCallbackMs": 19.0,
+      "submissionCallbackMs": 170.59999990463257,
+      "renderSubmitMs": 134.60000002384186,
+      "triggerToSubmitEndMs": 249.10000002384186,
+      "longestEntryIntervalMs": 183.5,
+      "pending": {
+        "pending": false,
+        "frames": 2,
+        "elapsedMs": 75.80000007152557
+      },
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null,
+          "preparation": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 4
+    },
+    {
+      "variant": "warm",
+      "pair": 1,
+      "detailed": false,
+      "entry": "cold",
+      "firstCallbackMs": 519.7999999523163,
+      "submissionCallbackMs": 519.7999999523163,
+      "renderSubmitMs": 325.2999999523163,
+      "triggerToSubmitEndMs": 550.7999999523163,
+      "longestEntryIntervalMs": 533.8999999999996,
+      "pending": null,
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "warm",
+      "pair": 1,
+      "detailed": false,
+      "entry": "warm",
+      "firstCallbackMs": 101.30000007152557,
+      "submissionCallbackMs": 101.30000007152557,
+      "renderSubmitMs": 97.20000004768372,
+      "triggerToSubmitEndMs": 145.10000002384186,
+      "longestEntryIntervalMs": 100.0,
+      "pending": null,
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "warm",
+      "pair": 2,
+      "detailed": false,
+      "entry": "cold",
+      "firstCallbackMs": 729.1999999284744,
+      "submissionCallbackMs": 729.1999999284744,
+      "renderSubmitMs": 326.7000000476837,
+      "triggerToSubmitEndMs": 797.0,
+      "longestEntryIntervalMs": 750.8000000000002,
+      "pending": null,
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "warm",
+      "pair": 2,
+      "detailed": false,
+      "entry": "warm",
+      "firstCallbackMs": 110.10000002384186,
+      "submissionCallbackMs": 110.10000002384186,
+      "renderSubmitMs": 101.20000004768372,
+      "triggerToSubmitEndMs": 161.39999997615814,
+      "longestEntryIntervalMs": 116.69999999999891,
+      "pending": null,
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "warm",
+      "pair": 3,
+      "detailed": false,
+      "entry": "cold",
+      "firstCallbackMs": 729.2000000476837,
+      "submissionCallbackMs": 729.2000000476837,
+      "renderSubmitMs": 373.0,
+      "triggerToSubmitEndMs": 814.2999999523163,
+      "longestEntryIntervalMs": 750.7000000000007,
+      "pending": null,
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": null,
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    },
+    {
+      "variant": "warm",
+      "pair": 3,
+      "detailed": false,
+      "entry": "warm",
+      "firstCallbackMs": 116.89999997615814,
+      "submissionCallbackMs": 116.89999997615814,
+      "renderSubmitMs": 103.89999997615814,
+      "triggerToSubmitEndMs": 171.79999995231628,
+      "longestEntryIntervalMs": 133.5,
+      "pending": null,
+      "preparationSpansMs": null,
+      "firstResourceCounts": {
+        "ids": [
+          10,
+          32,
+          43,
+          49,
+          59,
+          75,
+          80,
+          88,
+          95,
+          98
+        ],
+        "resident": 28,
+        "textures": 2
+      },
+      "afterExit": {
+        "view": "surface",
+        "info": {
+          "calls": 22,
+          "triangles": 55117,
+          "geometries": 27,
+          "textures": 2,
+          "surface": null
+        }
+      },
+      "afterDisposal": {
+        "geometries": 16,
+        "textures": 0
+      },
+      "geometrySha256": "7d6437e85b5b3e2f91455144ef91de2732a70fde1485df9311fca63c6e222d29",
+      "pixels": {
+        "size": [
+          651,
+          1383
+        ],
+        "sha256": "37ffb2c113cb01c82e2615718c97d02775581413eaeaf3a9db3825e3fdc19ca7"
+      },
+      "before": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": null,
+        "agents": null
+      },
+      "after": {
+        "hash": "75c9a1ecc7bef735",
+        "year": 45,
+        "playing": false,
+        "patchTime": 0,
+        "agents": 22
+      },
+      "standingDistinctTimestamps": 40,
+      "prefixDistinctTimestamps": 3
+    }
+  ]
+}
