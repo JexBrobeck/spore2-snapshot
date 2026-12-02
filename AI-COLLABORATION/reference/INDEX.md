@@ -43,3 +43,4 @@ with `git log --follow`.
 - A **developer-reported** result is not an independent verification.
 - **Historical** evidence is never rewritten; superseded documents keep their revisions and gain a pointer to their
   successor.
+| VISUAL-005 Living Atlas interface, revision 1 | `AI-COLLABORATION/reference/VISUAL-005-LIVING-ATLAS-INTERFACE.md` | 1 | branch `visual-005-living-atlas-interface` from main `5011a3c` | Status rail for time and authority, breadcrumbs that separate selection from travel, dialog panel with Escape and focus return, armed-tool notice with Cancel. Browser-checked at three widths; no merge, no acceptance | 2026-12-02 |
