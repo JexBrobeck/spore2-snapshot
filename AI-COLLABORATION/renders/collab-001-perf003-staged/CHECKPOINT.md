@@ -1,0 +1,11 @@
+# PERF-003 Candidate 2 checkpoint
+
+This candidate uses warm reuse alone f8f443652e3b893576cba68ce5b07a4062549b4f as its exact parent. Frozen baseline 2b21e91bb0c05656c61cf00b2b518e388a6a0550 remains available for comparison. Production changes are limited to vis3d.js and vis3d-surface.js and keep the existing warm cache.
+
+Initial CloseUp work is advanced by the normal frame loop. The first work unit builds terrain and water, and the next prepares recorded vegetation, fungi and animals. A live snapshot is checked before advancing work. Changed tile, structural signature, tier, world or planet restarts the preparation. The renderer withholds surface submission and completed surface telemetry until preparation finishes. On exit and context loss the existing disposal path releases partial ownership, and unsubmitted geometry cannot be cached. Only presentation work changes. The units bound phase count, not execution time. No hard duration cap is claimed. Before submission, preparation telemetry exposes pending state and callback count. After submission it also reports elapsed preparation time.
+
+Focused geometry suite 12/12 including deterministic fixture state and geometry attributes, warm transfer, and pending replacement/exit. Existing rendered-frame gate 26/26 and context-loss gate 11/11 at 1400×850 and 400×850, all without page errors. Functional runs used installed Chrome 158.0.8127.89. A live playing world replaced during the pending interval and loss specifically inside that interval remain incompletely tested.
+
+The separately approved native timing attempt stopped before measuring a frame. The preflight guard expects Chrome 158.0.8127.38 and installed Chrome has advanced to 158.0.8127.89. The exact guard failure is in baseline-1.log. No version check was changed. No candidate timing gain, controlled pixel comparison, resource residency comparison, or first-visible latency is established. Eventual comparison should first qualify a native browser, then use the same browser and fixture for all three variants with rotated ordering. Keep instrumented attribution and minimally instrumented timing separate. CPU render submission timestamps do not establish GPU execution or physical display latency.
+
+No integration or performance acceptance.

@@ -224,7 +224,7 @@ export function create(canvas, opts) {
       if (mode === 'surface' && surface) { surface.dispose(true); surface = null; }
       mode = m; focused = null; focusTarget.set(0, 0, 0);
       if (m === 'surface') {
-        surface = createSurface({ tier: (snapshot && snapshot.tier) || o.tier || 'high', geometryCache });
+        surface = createSurface({ tier: (snapshot && snapshot.tier) || o.tier || 'high', geometryCache, stagedEntry: true });
         surface.enter(snapshot);
         surface.resize(api.cssW || 640, api.cssH || 360);
       }
@@ -258,9 +258,8 @@ export function create(canvas, opts) {
       if (snap.sun) sun.position.set(snap.sun.x * 8, snap.sun.y * 8, snap.sun.z * 8);
 
       if (mode === 'surface') {
-        if (!surface) { surface = createSurface({ tier: snap.tier, geometryCache }); surface.enter(snap); }
-        surface.frame(snap, dt);
-        surface.render(renderer);
+        if (!surface) { surface = createSurface({ tier: snap.tier, geometryCache, stagedEntry: true }); surface.enter(snap); }
+        if (surface.frame(snap, dt)) surface.render(renderer);
       } else if (mode === 'globe') {
         placeCamera(globeCam, camState.globe);
         renderer.render(globeScene, globeCam);
@@ -327,11 +326,11 @@ export function create(canvas, opts) {
     },
     info() {
       return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
-        surface: surface ? surface.surfaceInfo() : null };
+        surface: api.surfaceInfo(), preparation: surface?.preparationInfo() ?? null };
     },
     /** The live surface: counts, real agents and the pose the renderer used (page-test evidence). */
-    surfaceInfo() { return surface ? surface.surfaceInfo() : null; },
-    surfaceDebug() { return surface ? surface.debug() : null; },
+    surfaceInfo() { return surface?.isSubmitted() ? surface.surfaceInfo() : null; },
+    surfaceDebug() { return surface?.isSubmitted() ? surface.debug() : null; },
     surfaceExit(retainGeometry = true) {
       if (surface) { surface.dispose(retainGeometry); surface = null; }
       if (!retainGeometry) geometryCache.clear();

@@ -71,6 +71,8 @@ export function createSurface(opts) {
   let tier = o.tier || 'high', prof = S.tierProfile(tier);
   let snap = null, P = null, world = null, k = -1, win = null, biome = null;
   let structural = '', ecology = '', terrainKey = '';
+  let preparation = null, preparationStarted = null, preparationFrames = 0;
+  let preparationMs = null, submitted = false;
   let active = false, entering = 0, time = 0;
   let yaw = 0.62, pitch = 0.34, dist = 15.5, camDist = 15.5;
   const target = new THREE.Vector3();
@@ -328,7 +330,7 @@ export function createSurface(opts) {
     recorder.meshCounts(finished);
   }
 
-  function setStructural(sn) {
+  function* prepareStructure(sn, staged = false) {
     P = sn.planet; world = sn.system || P; k = sn.focus; tier = sn.tier || 'high'; prof = S.tierProfile(tier);
     biome = S.biomeProfile(P.biome[k], sn.biomes);
     win = S.terrainWindow(P, k, prof.grid);
@@ -337,11 +339,30 @@ export function createSurface(opts) {
     dropAnimals();
     const cached = o.geometryCache?.take(P, world, k, tier);
     if (cached) for (const [key, geometry] of cached.forms) plantCache.set(key, geometry);
-    makeTerrain(cached?.terrain); makeWater(); makeInstances(); makeAnimals();
-    structural = S.surfaceStructureKey(P, k, tier);
-    ecology = S.surfaceEcologyKey(P, k);
+    makeTerrain(cached?.terrain);
+    makeWater();
     terrainKey = S.reliefKey(win);
+    if (staged) yield;
+    ecology = S.surfaceEcologyKey(P, k);
+    // Terrain can change in place while the playing simulation advances between work units.
+    if (staged) {
+      const current = S.terrainWindow(P, k, prof.grid);
+      const currentKey = S.reliefKey(current);
+      if (currentKey !== terrainKey) {
+        win = current;
+        terrainKey = currentKey;
+        updateTerrain(false);
+      }
+    }
+    makeInstances();
+    makeAnimals();
+    structural = S.surfaceStructureKey(P, k, tier);
     target.set(0, win.centre + 0.9, 0);
+  }
+
+  function setStructural(sn) {
+    const work = prepareStructure(sn);
+    while (!work.next().done) { /* keep live scene rebuilds synchronous */ }
   }
 
   function syncEcology(sn) {
@@ -392,21 +413,39 @@ export function createSurface(opts) {
   const api = {
     enter(sn) {
       snap = sn || snap; active = true; entering = 0; time = 0; yaw = 0.62; pitch = 0.34; dist = 15.5;
-      if (sn && sn.focus >= 0) { setStructural(sn); updateSky(); updateCamera(0); }
+      if (!o.stagedEntry && sn && sn.focus >= 0) { setStructural(sn); updateSky(); updateCamera(0); }
     },
     exit() { active = false; clearContent(true); dropAnimals(); recorder.clear(); if (scene.fog) { /* keep the scene for the next entry */ } structural = ''; ecology = ''; },
     frame(sn, dt) {
       if (!sn || !sn.planet || !(sn.focus >= 0)) return;
-      snap = sn; time += Math.min(0.1, dt || 0.016);
+      snap = sn;
       const key = S.surfaceStructureKey(sn.planet, sn.focus, sn.tier || 'high');
+      if (o.stagedEntry && !submitted) {
+        preparationStarted ??= performance.now();
+        preparationFrames++;
+        if (!preparation || preparation.key !== key || sn.planet !== P || (sn.system || sn.planet) !== world) {
+          preparation = { key, work: prepareStructure(sn, true) };
+        }
+        if (!preparation.work.next().done) return false;
+        preparation = null;
+        preparationMs = performance.now() - preparationStarted;
+      }
       if (key !== structural || !terrain || sn.planet !== P || (sn.system || sn.planet) !== world) setStructural(sn);
       else syncEcology(sn);
       updateSky();
       updatePlants(dt);
       updateAnimals(dt);
       updateCamera(dt);
+      return true;
     },
-    render(renderer) { renderer.render(scene, cam); },
+    render(renderer) {
+      renderer.render(scene, cam);
+      submitted = true;
+    },
+    preparationInfo() {
+      return { pending: !submitted, frames: preparationFrames, elapsedMs: preparationMs };
+    },
+    isSubmitted() { return submitted; },
     resize(w, h) { cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); },
     orbit(dx, dy) { yaw -= dx * 0.005; pitch = S.clamp(pitch + dy * 0.004, 0.04, 1.18); },
     zoom(f) {
@@ -442,7 +481,8 @@ export function createSurface(opts) {
     clear() { clearContent(true); dropAnimals(); recorder.clear(); structural = ''; ecology = ''; },
     dispose(retainGeometry = false) {
       let retainedTerrain;
-      if (retainGeometry && o.geometryCache && terrain) {
+      preparation = null;
+      if (retainGeometry && o.geometryCache && terrain && (!o.stagedEntry || submitted)) {
         retainedTerrain = terrain.geometry;
         o.geometryCache.store({ planet: P, world, tile: k, tier,
           terrain: { geometry: retainedTerrain, stamp: terrainStamp }, forms: plantCache });

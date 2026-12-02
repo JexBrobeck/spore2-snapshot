@@ -193,3 +193,49 @@ test('an active relief change uploads updated positions before the tile can be r
   compareFresh(sn, warm);
   warm.surface.dispose();
 });
+
+test('staged entry submits only a complete scene and preserves warm geometry and state', () => {
+  const sn = fixture(), cache = createSurfaceGeometryCache();
+  const before = JSON.stringify(sn.planet);
+  const surface = createSurface({ geometryCache: cache, stagedEntry: true });
+  surface.enter(sn);
+  assert.equal(surface.frame(sn, 0.016), false);
+  assert.deepEqual(surface.preparationInfo(), { pending: true, frames: 1, elapsedMs: null });
+  assert.equal(surface.frame(sn, 0.016), true);
+  const result = snapshot(surface);
+  assert.equal(surface.preparationInfo().pending, false);
+  assert.equal(surface.preparationInfo().frames, 2);
+  assert.ok(Number.isFinite(surface.preparationInfo().elapsedMs));
+  const sync = createSurface({});
+  sync.enter(sn);
+  sync.frame(sn, 0.016);
+  assert.deepEqual(result.descriptors.descriptions, snapshot(sync).descriptors.descriptions);
+  sync.dispose();
+  surface.dispose(true);
+
+  const warm = createSurface({ geometryCache: cache, stagedEntry: true });
+  warm.enter(sn);
+  assert.equal(warm.frame(sn, 0.016), false);
+  assert.equal(warm.frame(sn, 0.016), true);
+  const again = snapshot(warm);
+  assert.equal(again.meshes[0].geometry, result.meshes[0].geometry);
+  assert.equal(JSON.stringify(sn.planet), before);
+  warm.dispose();
+});
+
+test('staged work restarts after replacement, quality change and rapid exit', () => {
+  const sn = fixture(), cache = createSurfaceGeometryCache();
+  const previous = enter(cache, sn);
+  const disposed = observeDisposal(previous.meshes[0].geometry);
+  previous.surface.dispose(true);
+  const pending = createSurface({ geometryCache: cache, stagedEntry: true });
+  pending.enter(sn);
+  assert.equal(pending.frame(sn, 0.016), false);
+  const replacement = { ...fixture(), tier: 'low' };
+  assert.equal(pending.frame(replacement, 0.016), false);
+  assert.equal(disposed(), 1);
+  assert.equal(pending.frame(replacement, 0.016), true);
+  assert.deepEqual(pending.surfaceInfo().budget, core.tierProfile('low'));
+  pending.dispose(true); // no submission, so partial or unpublished resources must never be cached
+  assert.equal(cache.take(replacement.planet, replacement.system, replacement.focus, 'low'), null);
+});
