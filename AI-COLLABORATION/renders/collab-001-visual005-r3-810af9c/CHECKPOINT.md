@@ -1,0 +1,9 @@
+# VISUAL-005 R3 independent review candidate
+
+Target 810af9c3d999968911fcbd886d040f8771bbeb72. The branch contains that playable target plus independent evidence. To play, serve the worktree root with python -m http.server 8015 --bind 127.0.0.1 and open http://127.0.0.1:8015/ in Chrome. No implementation or test source was changed.
+
+The delivered v_visual005_r3.js returned 14/14 per launch. Its internal 360 px resize sets height 850. The external exact-gate.js rerun preserved 360×800 and also passed 14/14, logging all three actual dimensions. The exact supplemental gate passed 12/12 at each of 1400×850, 400×850 and 360×800. The model suite passed 23/23. All browser runs exited zero with no page errors. Phone dimensions were emulated.
+
+The exact supplement exercises actual positive-size DOM rectangles, including a vertically overlapping horizontally disjoint pair. A 0.50 px overlap yields false and 0.75 px true for otherwise overlapping rectangles, reflecting the delivered predicate's strict per-axis half-pixel tolerance. Physical Tab and Enter traverse the named Location trail landmark. Game panel focus and restoration, real save hold, saved byte readback, deep-time and behind-speed display, Designer placement, finite-energy normal cancellation, exact world restoration and post-load clock advancement were observed. Move Land applied the first change, then Escape cleared pending placement without rolling back that first change, consistent with the revised message.
+
+Reproduction uses node tests/serve.js tests/v_visual005_r3.js with the archived bootstrap preload, NODE_PATH and CHROME_PATH, and W/H matching the intended viewport. For exact narrow height run the absolute exact-gate.js path; use exact-supplement.js for the independent checks. Screenshots and raw logs are adjacent.

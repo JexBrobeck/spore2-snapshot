@@ -1,0 +1,7 @@
+{"elapsedMs":106,"event":"navigation-committed","detail":"http://localhost:56986/?nostart"}
+{"elapsedMs":277,"event":"console-error","detail":"Failed to load resource: net::ERR_FAILED"}
+{"elapsedMs":758,"event":"domcontentloaded"}
+{"elapsedMs":770,"event":"navigation-load"}
+{"elapsedMs":784,"event":"navigation-returned-to-runner","detail":null}
+{"elapsedMs":3145,"event":"bootstrap-state","detail":{"documentState":"complete","vis3d":true,"sys":true,"planet":true,"setView":true,"climbOut":true,"saves":true,"frameInitialized":true,"sysError":null,"splashHidden":true,"splashError":null}}
+{"elapsedMs":3153,"event":"ready","detail":{"elapsedWaitMs":2369,"fromPageCreationMs":3153}}

@@ -1,0 +1,18 @@
+PASS No 2-D overlap at 360px (rail/time, rail/crumbs, crumbs/time) — {"R":{"l":19,"t":93.671875,"r":197,"b":110.671875},"T":{"l":8,"t":123.671875,"r":352,"b":189.96875},"C":{"l":93.6015625,"t":200,"r":266.3984375,"b":232}}
+PASS Rect intersection detects an overlap at 360px (positive control)
+PASS Rect intersection ignores a separated pair at 360px (negative control)
+PASS The rail and the trail are not clipped at 360px — [false,false]
+PASS No 2-D overlap at 400px (rail/time, rail/crumbs, crumbs/time) — {"R":{"l":19,"t":93.671875,"r":237,"b":110.671875},"T":{"l":8,"t":123.671875,"r":392,"b":189.96875},"C":{"l":113.6015625,"t":200,"r":286.3984375,"b":232}}
+PASS Rect intersection detects an overlap at 400px (positive control)
+PASS Rect intersection ignores a separated pair at 400px (negative control)
+PASS The rail and the trail are not clipped at 400px — [false,false]
+PASS No 2-D overlap at 1400px (rail/time, rail/crumbs, crumbs/time) — {"R":{"l":19,"t":93.671875,"r":224.109375,"b":110.796875},"T":{"l":472.359375,"t":29.75,"r":884.734375,"b":96.046875},"C":{"l":617.6015625,"t":128,"r":782.3984375,"b":149}}
+PASS Rect intersection detects an overlap at 1400px (positive control)
+PASS Rect intersection ignores a separated pair at 1400px (negative control)
+PASS The rail and the trail are not clipped at 1400px — [false,false]
+PASS The trail is a named navigation landmark — {"role":"navigation","name":"Location trail"}
+PASS A two-stage tool says cancelling cannot undo an effect already made — Move land is armed: pick a tile, then tap where it goes. That tap changes the world. Cancelling now stops the remaining tap; it cannot undo a land move already made.
+14 passed, 0 failed
+page errors: none
+runner: 14 passed, 0 failed (returned counts) — ok: every check passed
+exit=0

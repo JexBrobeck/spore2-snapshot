@@ -1,0 +1,4 @@
+{"elapsedMs":67,"event":"navigation-committed","detail":"http://localhost:56127/?nostart"}
+{"elapsedMs":136,"event":"console-error","detail":"Failed to load resource: net::ERR_FAILED"}
+{"elapsedMs":330,"event":"domcontentloaded"}
+{"elapsedMs":344,"event":"navigation-load"}
