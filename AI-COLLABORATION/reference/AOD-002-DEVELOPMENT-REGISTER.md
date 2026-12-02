@@ -171,3 +171,56 @@ had full canopies, so the flora path is currently a downgrade in silhouette. It 
 
 Cost, recorded not claimed: 171 draw calls and a 190 ms frame in this software-rendered cloud browser. Those numbers
 are the browser's, not a platform measurement, and are not a performance verdict.
+
+**F — Biology audit corrections (AOD-002-AUDIT-02).** Second independent review, frozen target `d14fe95`, archived at
+`AI-COLLABORATION/reference/AOD-002-AUDIT-PART-2-BIOLOGY.md` (byte-identical, `9160acaf…`). The auditor's probe is
+preserved at `audit-tools/aod002-biology-probes.mjs` and executed twice by Freebuff: **0 passed, 13 failed** on the
+frozen snapshot, **1 passed, 12 failed** at head `a624bf0`. Output in `AOD-002-AUDIT-PART-2-BIOLOGY-RUN.md`. Queued
+alongside E; same rules — no production merge, no new simulation semantics, no save change, no milestone acceptance.
+
+*Reconciliation with work already underway, so nothing is duplicated:*
+
+- **FU-02 is done.** `describe` and `build` now share one seed namespace; the probe passes at head and predates the
+  report. Do not re-open.
+- **FL-02 is the canopy defect I found by looking in WP-02b.** Two leaf cards per anchor are coplanar (both normals
+  equal `dir`), so a "crossed" card pair renders as a single plane — which is why the LOD trees read as bare poles.
+  WP-02b-fix and FL-02 are one task, not two.
+- **FL-06 explains the rest of WP-02b's look.** Changing the budget changes recursion depth *and* the RNG sequence, so
+  the low-detail tree is a different tree, not a cheaper one. A canopy LOD has to be a realization of a stable
+  morphology graph, which is exactly what FL-06 requires.
+- **FL-01, FU-01 and SET-04 are one defect family**: emitted triangles wound inward while declared normals point out,
+  invisible because materials are front-sided and normals are recomputed from winding. Correct them together across
+  settlement, flora and fungi rather than three times.
+- **FA-01 and AN-01 land on the rig**, not just the lab: `rig.js` poses through `applyIK`, which consumes the declared
+  limb lengths that FA-01 shows are shorter than the bones, and `ikTwoBone`'s degenerate pole is the collinear case
+  `rig.js` was never tested against. The rig's 30 checks are about connectivity and rest-pose equality, not these.
+- **AN-03 is partly covered by `rig.js`** (per-plan contracts, parent-child pose), but `animation.js` itself still has
+  quadruped-only gait offsets and no skeletal hierarchy, so the module finding stands.
+
+| ID | Correction | State at `a624bf0` | Probe |
+|----|-----------|--------------------|-------|
+| BIO-FL-01 | Outward winding for wood and both cap ends; geometric normal must agree with declared normal; front-sided browser test | Open | fail |
+| BIO-FL-02 | Distinct leaf card planes or volumetric crowns; measure normal separation and projected occupancy | Open; same task as WP-02b-fix | fail |
+| BIO-FL-03 | Enforce the triangle cap on wood *and* leaves, or reject/degrade explicitly; sweep boundaries, sides and seeds | **Open and worse** (69 → 84 tris at cap 64; 90 → 108 with 12 sides) | fail |
+| BIO-FL-04 | `fern`/`grass` must honour or reject the requested budget (352 and 152 against 16) | Open | fail |
+| BIO-FL-05 | `crownRadius` must constrain the emitted crown, not just be reported | Open, not probed | — |
+| BIO-FL-06 | Stable morphology graph with per-branch streams; LOD realizes it rather than regenerating the tree | Open; explains WP-02b's silhouettes | — |
+| BIO-FA-01 | Limb lengths derived from rest endpoints, or geometry built from declared lengths; all bones, all plans | Open (0.3008 m actual vs 0.3 declared on the first limb) | fail |
+| BIO-FA-02 | One dimensional scaling contract; torso radius currently scales ≈ mass^0.70, not the declared 0.37 (ratio 5.05 vs 2.34) | Open | fail |
+| BIO-FA-03 | Seed must exclude mass; mirrored pair draws instead of independent sides | Open, not probed | — |
+| BIO-FA-04 | One head-to-tail serpent chain; check order, lengths, overlap | Open, not probed | — |
+| BIO-AN-01 | Least-aligned axis fallback in `ikTwoBone`; collinear pole yields an invalid knee at 0.5 m with `reachable: true` | Open | fail |
+| BIO-AN-02 | One contact schedule; `gait` and `footfall` disagree on stance lift (0.5 vs 0) | Open | fail |
+| BIO-AN-03 | Plan-specific gait or explicit unsupported; hierarchical FK rather than independent pivots | Partially touched by `rig.js`; module open | — |
+| BIO-FU-01 | Outward winding for cap lathe, stem and coral; inspect front-sided render | Open | fail |
+| BIO-FU-02 | `describe` must equal built mature parameters | **Done in session 2** | pass |
+| BIO-FU-03 | Reject unsupported kinds and non-finite habitat; no silent substitution | Open | fail |
+| BIO-FU-04 | One deterministic shared profile for bracket lobes; validate edge continuity | Open, not probed | — |
+| BIO-FU-05 | Declared attachment point and bounds per morphology; puffball origin sits at y=0 | Open, not probed | — |
+| BIO-FU-06 | Caller-supplied geometry budget; growth-stable topology and anchors | Open, not probed | — |
+
+**BIO-ADAPTER-01 is queued as a contract, not implemented.** The auditor proposes it as a read-only phenotype
+integration shape, explicitly not an API migration, and warns against inventing meanings for record enums — including
+the existing finned/aquatic limb readings, which the five new templates do not supersede. It is recorded here as a
+design item because implementing it would be a new integration surface, and no such authorization exists. `MORPH-001`,
+`LIFE-001` and `ARCH-001` remain complementary proposals, not implementation authorizations.
