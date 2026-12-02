@@ -1,0 +1,21 @@
+Error: Fixture mismatch: {"before":{"hash":"75c9a1ecc7bef735","year":45,"playing":false,"patchTime":0,"agents":22},"tile":[7,32]} expected {"before":{"hash":"75c9a1ecc7bef735","year":45,"playing":false,"patchTime":null,"agents":null},"tile":[7,32]}
+    at run (C:\Projects\spore2-snapshot\codex-perf003-isolation\AI-COLLABORATION\renders\collab-001-perf003-bottleneck-isolation\native-isolation.js:190:46)
+    at async Server.<anonymous> (C:\Projects\spore2-snapshot\codex-perf003-native-frozen\tests\serve.js:21:60)
+Error: Fixture mismatch: {"before":{"hash":"75c9a1ecc7bef735","year":45,"playing":false,"patchTime":0,"agents":22},"tile":[7,32]} expected {"before":{"hash":"75c9a1ecc7bef735","year":45,"playing":false,"patchTime":null,"agents":null},"tile":[7,32]}
+    at run (C:\Projects\spore2-snapshot\codex-perf003-isolation\AI-COLLABORATION\renders\collab-001-perf003-bottleneck-isolation\native-isolation.js:190:46)
+    at async Server.<anonymous> (C:\Projects\spore2-snapshot\codex-perf003-native-frozen\tests\serve.js:21:60)
+Error: Fixture mismatch: {"before":{"hash":"75c9a1ecc7bef735","year":45,"playing":false,"patchTime":0,"agents":22},"tile":[7,32]} expected {"before":{"hash":"75c9a1ecc7bef735","year":45,"playing":false,"patchTime":null,"agents":null},"tile":[7,32]}
+    at run (C:\Projects\spore2-snapshot\codex-perf003-isolation\AI-COLLABORATION\renders\collab-001-perf003-bottleneck-isolation\native-isolation.js:190:46)
+    at async Server.<anonymous> (C:\Projects\spore2-snapshot\codex-perf003-native-frozen\tests\serve.js:21:60)
+Error: Fixture mismatch: {"before":{"hash":"75c9a1ecc7bef735","year":45,"playing":false,"patchTime":0,"agents":22},"tile":[7,32]} expected {"before":{"hash":"75c9a1ecc7bef735","year":45,"playing":false,"patchTime":null,"agents":null},"tile":[7,32]}
+    at run (C:\Projects\spore2-snapshot\codex-perf003-isolation\AI-COLLABORATION\renders\collab-001-perf003-bottleneck-isolation\native-isolation.js:190:46)
+    at async Server.<anonymous> (C:\Projects\spore2-snapshot\codex-perf003-native-frozen\tests\serve.js:21:60)
+Error: Fixture mismatch: {"before":{"hash":"75c9a1ecc7bef735","year":45,"playing":false,"patchTime":0,"agents":22},"tile":[7,32]} expected {"before":{"hash":"75c9a1ecc7bef735","year":45,"playing":false,"patchTime":null,"agents":null},"tile":[7,32]}
+    at run (C:\Projects\spore2-snapshot\codex-perf003-isolation\AI-COLLABORATION\renders\collab-001-perf003-bottleneck-isolation\native-isolation.js:190:46)
+    at async Server.<anonymous> (C:\Projects\spore2-snapshot\codex-perf003-native-frozen\tests\serve.js:21:60)
+Error: Fixture mismatch: {"before":{"hash":"75c9a1ecc7bef735","year":45,"playing":false,"patchTime":0,"agents":22},"tile":[7,32]} expected {"before":{"hash":"75c9a1ecc7bef735","year":45,"playing":false,"patchTime":null,"agents":null},"tile":[7,32]}
+    at run (C:\Projects\spore2-snapshot\codex-perf003-isolation\AI-COLLABORATION\renders\collab-001-perf003-bottleneck-isolation\native-isolation.js:190:46)
+    at async Server.<anonymous> (C:\Projects\spore2-snapshot\codex-perf003-native-frozen\tests\serve.js:21:60)
+page errors: none
+runner: 0 passed, 6 failed (returned counts) — FAILED: 6 check(s) failed
+exit 1

@@ -1,0 +1,223 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { setTimeout: delay } = require('node:timers/promises');
+const tools = path.resolve('AI-COLLABORATION/reference/audit-tools');
+const P = require(path.join(tools, 'lib/page'));
+const { applyCpuThrottle, cpuThrottleStatus } = require(path.join(tools, 'lib/cpu-throttle'));
+
+function replaceOnce(text, from, to) {
+  if (text.split(from).length !== 2) throw Error('Expected exactly one frozen insertion point: ' + from);
+  return text.replace(from, to);
+}
+
+function variants(detailed) {
+  const span = (name, body) => "globalThis.__isolation.span('" + name + "', () => " + body + ")";
+  const files = { 'vis3d-loader.js': [
+    ['try { mod.frame(snapshot(), dt); }', "try { if (curView() === 'close') __isolation.frame(ts, () => mod.frame(snapshot(), dt)); else mod.frame(snapshot(), dt); }"]
+  ] };
+  if (detailed) {
+    files['vis3d-loader.js'].push(['mod.frame(snapshot(), dt)); else', "mod.frame(" + span('snapshot', 'snapshot()') + ", dt)); else"]);
+    files['vis3d.js'] = [
+      ["surface = createSurface({ tier: (snapshot && snapshot.tier) || o.tier || 'high' });",
+       'surface = ' + span('scene-create', "createSurface({ tier: (snapshot && snapshot.tier) || o.tier || 'high' })") + ';'],
+      ['surface.enter(snapshot);', span('surface-enter', 'surface.enter(snapshot)') + ';'],
+      ['surface.frame(snap, dt);', span('surface-update', 'surface.frame(snap, dt)') + ';'],
+      ['surface.render(renderer);', span('render-submit', 'surface.render(renderer)') + ';'],
+      ["refreshTextures(P, snap.biomes, snap.tier === 'low' ? 512 : snap.tier === 'high' ? 2048 : 1024);",
+       span('planet-textures', "refreshTextures(P, snap.biomes, snap.tier === 'low' ? 512 : snap.tier === 'high' ? 2048 : 1024)") + ';']
+    ];
+    files['vis3d-surface.js'] = [
+      ['const scene = new THREE.Scene();', "const scene = new THREE.Scene();\n  const matrixUpdate = scene.updateMatrixWorld.bind(scene);\n  scene.updateMatrixWorld = force => " + span('scene-matrix-traversal', 'matrixUpdate(force)') + ';'],
+      ['win = S.terrainWindow(P, k, prof.grid);', 'win = ' + span('terrain-window', 'S.terrainWindow(P, k, prof.grid)') + ';'],
+      ['makeTerrain(); makeWater(); makeInstances(); makeAnimals();', ['makeTerrain','makeWater','makeInstances','makeAnimals'].map(fn => span(fn, fn + '()') + ';').join(' ')],
+      ['terrainKey = S.reliefKey(win);', 'terrainKey = ' + span('relief-key-entry', 'S.reliefKey(win)') + ';'],
+      ['const next = S.terrainWindow(P, k, prof.grid), rk = S.reliefKey(next);', 'const next = ' + span('terrain-window-sync', 'S.terrainWindow(P, k, prof.grid)') + ', rk = ' + span('relief-key-sync', 'S.reliefKey(next)') + ';'],
+      ['else syncEcology(sn);', 'else ' + span('ecology-sync', 'syncEcology(sn)') + ';'],
+      ['updateAnimals(dt);', span('animal-update', 'updateAnimals(dt)') + ';']
+    ];
+  }
+  return Object.fromEntries(Object.entries(files).map(([file, edits]) => {
+    const original = fs.readFileSync(file, 'utf8');
+    const body = edits.reduce((text,[from,to]) => replaceOnce(text,from,to), original);
+    return [file, { body, originalSha: sha(original), servedSha: sha(body) }];
+  }));
+}
+function sha(value) { return createHash('sha256').update(value).digest('hex'); }
+
+function install(detailed) {
+  let active = null;
+  const now = () => performance.now();
+  function span(name, fn) {
+    if (!active || !detailed) return fn();
+    const parent = active.parent;
+    const row = { name, start: now(), end: null, parent };
+    const index = active.rows.push(row) - 1;
+    active.parent = index;
+    try { return fn(); }
+    finally { row.end = now(); active.parent = parent; }
+  }
+  const probe = {
+    armed: false, first: null, trigger: null, stable: null, span,
+    frame(stamp, fn) {
+      if (!probe.armed && !probe.stable) return fn();
+      const first = probe.armed;
+      probe.armed = false;
+      const frame = { stamp, start: now(), end: null, rows: [], parent: null };
+      active = frame;
+      try { return fn(); }
+      finally {
+        frame.end = now();
+        active = null;
+        if (first) probe.first = frame;
+        if (probe.stable) probe.stable.push(frame);
+      }
+    },
+    measureTrigger(i, j) {
+      const record = { start: now(), rows: [], parent: null, end: null };
+      active = record;
+      try {
+        probeAt = { i, j };
+        diveExact = true;
+        setView('close');
+      } finally {
+        record.end = now();
+        active = null;
+        probe.trigger = record;
+        probe.armed = true;
+      }
+    }
+  };
+  window.__isolation = probe;
+  if (detailed) {
+    for (const name of ['createProgram','compileShader','linkProgram','getProgramInfoLog','getProgramParameter',
+      'getShaderInfoLog','getShaderParameter','bufferData','bufferSubData','texImage2D','texSubImage2D',
+      'texStorage2D','generateMipmap','drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']) {
+      const original = WebGL2RenderingContext.prototype[name];
+      WebGL2RenderingContext.prototype[name] = function (...args) {
+        if (!active) return Reflect.apply(original, this, args);
+        return span('GL.' + name, () => Reflect.apply(original, this, args));
+      };
+    }
+  }
+}
+
+function fingerprint() {
+  const state = __save.snapshotGame();
+  Saves.bindLive(state, __save.livePlanets());
+  return { hash: Saves.hash(state), year: __planet.year, playing,
+    patchTime: patch?.t ?? null, agents: patch?.agents.length ?? null };
+}
+function stable(ms) {
+  return new Promise(resolve => {
+    const probe = window.__isolation;
+    const started = performance.now();
+    const stamps = [];
+    probe.stable = [];
+    function sample(t) {
+      stamps.push(t);
+      if (performance.now() - started < ms) requestAnimationFrame(sample);
+      else {
+        const frames = probe.stable;
+        probe.stable = null;
+        resolve({ started, ended: performance.now(), stamps, frames });
+      }
+    }
+    requestAnimationFrame(sample);
+  });
+}
+
+module.exports = async function run(seedPage, log) {
+  const { attach, waitForBootstrap } = require(path.resolve(process.env.ISOLATION_BOOTSTRAP));
+  const browser = seedPage.context().browser();
+  const url = seedPage.url();
+  await seedPage.close();
+  if (browser.version() !== '158.0.8127.38') throw Error('Browser version mismatch');
+  const session = await browser.newBrowserCDPSession();
+  const { gpu } = await session.send('SystemInfo.getInfo');
+  await session.detach();
+  if (gpu.auxAttributes.displayType !== 'ANGLE_D3D11' || gpu.featureStatus.gpu_compositing !== 'enabled') throw Error('GPU acceleration mismatch');
+  const fixture = fs.readFileSync('tests/fixtures/settled.s2w.txt','utf8');
+  const result = { browser: browser.version(), headed: false, fixtureSha256: sha(fixture), gpu: gpu.auxAttributes.glRenderer,
+    featureStatus: gpu.featureStatus, windows: [] };
+  const save = () => fs.writeFileSync(process.env.ISOLATION_RESULT, JSON.stringify(result));
+  let expected;
+  for (const pair of [1,2,3]) {
+    for (const detailed of pair === 2 ? [true,false] : [false,true]) {
+      const window = { pair, detailed, startup: [], errors: [], observations: [] };
+      result.windows.push(window);
+      const context = await browser.newContext({ viewport:{width:400,height:850}, deviceScaleFactor:2, isMobile:true, hasTouch:true });
+      try {
+        const modules = variants(detailed);
+        window.modules = Object.fromEntries(Object.entries(modules).map(([name,m]) => [name,{ originalSha:m.originalSha, servedSha:m.servedSha }]));
+        await context.route(/\/(vis3d-loader|vis3d-surface|vis3d)\.js(?:\?|$)/, route => {
+          const module = modules[new URL(route.request().url()).pathname.split('/').at(-1)];
+          return module ? route.fulfill({contentType:'text/javascript',body:module.body}) : route.continue();
+        });
+        await context.route(/fonts\.(googleapis|gstatic)/, route => route.abort());
+        await context.addInitScript(install, detailed);
+        const page = await context.newPage();
+        attach(page, e => window.startup.push(e));
+        page.on('pageerror', e => window.errors.push(String(e)));
+        page.on('console', m => { if (m.type() === 'error' || /3D frame failed/.test(m.text())) window.errors.push(m.text()); });
+        await page.goto(url);
+        await waitForBootstrap(page);
+        const reset = await applyCpuThrottle(page, 4);
+        window.throttle = cpuThrottleStatus(page);
+        if (window.throttle.applied !== 4) throw Error('CPU throttle mismatch');
+        try {
+          for (const entry of ['cold','warm']) {
+            await page.evaluate(P.pause);
+            const loaded = await page.evaluate(P.loadFixture,{text:fixture,label:'Isolation fixture'});
+            if (!loaded.ok) throw Error(JSON.stringify(loaded));
+            if ((await page.evaluate(P.pause)).playing) throw Error('Fixture did not pause');
+            const tile = await page.evaluate(P.findTile);
+            if (!tile.ok) throw Error(JSON.stringify(tile));
+            const globe = await page.evaluate(P.goView,{view:'globe'});
+            const layer = await page.evaluate(P.set3d,{on:true});
+            if (!globe.ok || !layer.active) throw Error('Globe unavailable');
+            await page.waitForFunction(() => window.__vis3d.info()?.triangles > 0);
+            const renderer = await page.evaluate(() => {
+              const gl = document.querySelector('#map3d').getContext('webgl2');
+              const ext = gl.getExtension('WEBGL_debug_renderer_info');
+              return { id: ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL), viewport:[innerWidth,innerHeight], dpr:devicePixelRatio };
+            });
+            if (!renderer.id?.includes('Intel(R) UHD Graphics 630') || !renderer.id.includes('Direct3D11') ||
+                renderer.viewport.join('x') !== '400x850' || renderer.dpr !== 2) throw Error('Renderer or viewport mismatch');
+            const before = await page.evaluate(fingerprint);
+            const identity = JSON.stringify({before, tile:[tile.i,tile.j]});
+            if (expected === undefined) expected = identity;
+            if (identity !== expected) throw Error('Fixture mismatch: ' + identity + ' expected ' + expected);
+            await delay(900);
+            await page.evaluate(({i,j}) => { window.__isolation.first = null; window.__isolation.measureTrigger(i,j); }, tile);
+            await page.waitForFunction(() => window.__isolation.first, null, {timeout:15000});
+            const measured = await page.evaluate(() => ({ first:__isolation.first, trigger:__isolation.trigger }));
+            const visual = await page.evaluate(P.surfaceNow);
+            if (!visual.ok || !visual.triangles) throw Error('No surface geometry');
+            const after = await page.evaluate(fingerprint);
+            window.observations.push({entry, renderer, before, after, visual, ...measured});
+            save();
+          }
+          await delay(1725);
+          for (const mode of ['paused','playing']) {
+            if (mode === 'playing' && !(await page.evaluate(P.startPlaying)).playing) throw Error('Playback unavailable');
+            const before = await page.evaluate(fingerprint);
+            const measured = await page.evaluate(stable, 1300);
+            window.observations.push({entry:'stable-' + mode, before, ...measured});
+            save();
+          }
+        } finally { await reset(); }
+        log('pair ' + pair + ', detailed=' + detailed + ', observations=' + window.observations.length);
+      } catch (error) {
+        window.failure = error.stack || String(error);
+        log(window.failure);
+      } finally { await context.close(); save(); }
+    }
+  }
+  const failed = result.windows.filter(w => w.failure || w.errors.some(e => !/ERR_|Failed to load/.test(e))).length;
+  return { passed:result.windows.length-failed, failed };
+};
+
+module.exports.variants = variants;
+
+

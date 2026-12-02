@@ -1,0 +1,2030 @@
+[
+  {
+    "pair": 1,
+    "detailed": false,
+    "errors": [
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "observations": [
+      {
+        "entry": "cold",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": null,
+          "agents": null
+        },
+        "after": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "firstMs": 701.2000000476837,
+        "triggerMs": 98.29999995231628,
+        "first": {
+          "unlabeled": {
+            "inclusive": 701.2000000476837,
+            "exclusive": 701.2000000476837,
+            "calls": 1
+          }
+        },
+        "trigger": {
+          "unlabeled": {
+            "inclusive": 98.29999995231628,
+            "exclusive": 98.29999995231628,
+            "calls": 1
+          }
+        },
+        "visual": {
+          "ok": true,
+          "active": true,
+          "info": {
+            "calls": 22,
+            "triangles": 55117,
+            "geometries": 24,
+            "plants": 260,
+            "fungi": 60,
+            "animals": 12,
+            "budget": {
+              "plants": 260,
+              "fungi": 60,
+              "animals": 160,
+              "grid": 64,
+              "leaf": 1,
+              "gills": true,
+              "effects": true
+            }
+          },
+          "triangles": 55117,
+          "calls": 22,
+          "agents": 22,
+          "animals": 12,
+          "hidden": 10
+        }
+      },
+      {
+        "entry": "warm",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": null,
+          "agents": null
+        },
+        "after": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "firstMs": 479.2999999523163,
+        "triggerMs": 115.30000007152557,
+        "first": {
+          "unlabeled": {
+            "inclusive": 479.2999999523163,
+            "exclusive": 479.2999999523163,
+            "calls": 1
+          }
+        },
+        "trigger": {
+          "unlabeled": {
+            "inclusive": 115.30000007152557,
+            "exclusive": 115.30000007152557,
+            "calls": 1
+          }
+        },
+        "visual": {
+          "ok": true,
+          "active": true,
+          "info": {
+            "calls": 22,
+            "triangles": 55117,
+            "geometries": 24,
+            "plants": 260,
+            "fungi": 60,
+            "animals": 12,
+            "budget": {
+              "plants": 260,
+              "fungi": 60,
+              "animals": 160,
+              "grid": 64,
+              "leaf": 1,
+              "gills": true,
+              "effects": true
+            }
+          },
+          "triangles": 55117,
+          "calls": 22,
+          "agents": 22,
+          "animals": 12,
+          "hidden": 10
+        }
+      },
+      {
+        "entry": "stable-paused",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "elapsed": 1306.9000000953674,
+        "distinct": 29,
+        "frames": 29,
+        "p95": 150.10000000000218,
+        "max": 150.20000000000073,
+        "meanFrame": 23.589655165014594,
+        "total": {
+          "unlabeled": {
+            "inclusive": 684.0999997854233,
+            "exclusive": 684.0999997854233,
+            "calls": 29
+          }
+        }
+      },
+      {
+        "entry": "stable-playing",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": true,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "elapsed": 1328,
+        "distinct": 17,
+        "frames": 17,
+        "p95": 283.59999999999854,
+        "max": 283.59999999999854,
+        "meanFrame": 21.252941187690286,
+        "total": {
+          "unlabeled": {
+            "inclusive": 361.30000019073486,
+            "exclusive": 361.30000019073486,
+            "calls": 17
+          }
+        }
+      }
+    ]
+  },
+  {
+    "pair": 1,
+    "detailed": true,
+    "errors": [
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "observations": [
+      {
+        "entry": "cold",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": null,
+          "agents": null
+        },
+        "after": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "firstMs": 271.60000002384186,
+        "triggerMs": 46.60000002384186,
+        "first": {
+          "unlabeled": {
+            "inclusive": 271.60000002384186,
+            "exclusive": 0,
+            "calls": 1
+          },
+          "snapshot": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 1
+          },
+          "surface-update": {
+            "inclusive": 132.70000004768372,
+            "exclusive": 7.5000001192092896,
+            "calls": 1
+          },
+          "terrain-window": {
+            "inclusive": 19.200000047683716,
+            "exclusive": 19.200000047683716,
+            "calls": 1
+          },
+          "makeTerrain": {
+            "inclusive": 44.700000047683716,
+            "exclusive": 44.700000047683716,
+            "calls": 1
+          },
+          "makeWater": {
+            "inclusive": 0.2999999523162842,
+            "exclusive": 0.2999999523162842,
+            "calls": 1
+          },
+          "makeInstances": {
+            "inclusive": 49.39999997615814,
+            "exclusive": 49.39999997615814,
+            "calls": 1
+          },
+          "makeAnimals": {
+            "inclusive": 1.899999976158142,
+            "exclusive": 1.899999976158142,
+            "calls": 1
+          },
+          "relief-key-entry": {
+            "inclusive": 1.399999976158142,
+            "exclusive": 1.399999976158142,
+            "calls": 1
+          },
+          "animal-update": {
+            "inclusive": 8.299999952316284,
+            "exclusive": 8.299999952316284,
+            "calls": 1
+          },
+          "render-submit": {
+            "inclusive": 138.89999997615814,
+            "exclusive": 61.39999985694885,
+            "calls": 1
+          },
+          "scene-matrix-traversal": {
+            "inclusive": 0.10000002384185791,
+            "exclusive": 0.10000002384185791,
+            "calls": 1
+          },
+          "GL.bufferData": {
+            "inclusive": 1.600000262260437,
+            "exclusive": 1.600000262260437,
+            "calls": 143
+          },
+          "GL.createProgram": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 4
+          },
+          "GL.compileShader": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 8
+          },
+          "GL.linkProgram": {
+            "inclusive": 0.3999999761581421,
+            "exclusive": 0.3999999761581421,
+            "calls": 4
+          },
+          "GL.getProgramInfoLog": {
+            "inclusive": 70.29999995231628,
+            "exclusive": 70.29999995231628,
+            "calls": 4
+          },
+          "GL.getShaderInfoLog": {
+            "inclusive": 3.0999999046325684,
+            "exclusive": 3.0999999046325684,
+            "calls": 8
+          },
+          "GL.getProgramParameter": {
+            "inclusive": 1.899999976158142,
+            "exclusive": 1.899999976158142,
+            "calls": 12
+          },
+          "GL.drawElements": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 2
+          },
+          "GL.drawArraysInstanced": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 9
+          },
+          "GL.drawElementsInstanced": {
+            "inclusive": 0.10000002384185791,
+            "exclusive": 0.10000002384185791,
+            "calls": 11
+          }
+        },
+        "trigger": {
+          "unlabeled": {
+            "inclusive": 46.60000002384186,
+            "exclusive": 43.40000009536743,
+            "calls": 1
+          },
+          "scene-create": {
+            "inclusive": 3.0999999046325684,
+            "exclusive": 3.0999999046325684,
+            "calls": 1
+          },
+          "surface-enter": {
+            "inclusive": 0.10000002384185791,
+            "exclusive": 0.10000002384185791,
+            "calls": 1
+          }
+        },
+        "visual": {
+          "ok": true,
+          "active": true,
+          "info": {
+            "calls": 22,
+            "triangles": 55117,
+            "geometries": 24,
+            "plants": 260,
+            "fungi": 60,
+            "animals": 12,
+            "budget": {
+              "plants": 260,
+              "fungi": 60,
+              "animals": 160,
+              "grid": 64,
+              "leaf": 1,
+              "gills": true,
+              "effects": true
+            }
+          },
+          "triangles": 55117,
+          "calls": 22,
+          "agents": 22,
+          "animals": 12,
+          "hidden": 10
+        }
+      },
+      {
+        "entry": "warm",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": null,
+          "agents": null
+        },
+        "after": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "firstMs": 333,
+        "triggerMs": 27.899999976158142,
+        "first": {
+          "unlabeled": {
+            "inclusive": 333,
+            "exclusive": 1.1999999284744263,
+            "calls": 1
+          },
+          "snapshot": {
+            "inclusive": 0.20000004768371582,
+            "exclusive": 0.20000004768371582,
+            "calls": 1
+          },
+          "surface-update": {
+            "inclusive": 188,
+            "exclusive": 2.100000023841858,
+            "calls": 1
+          },
+          "terrain-window": {
+            "inclusive": 14,
+            "exclusive": 14,
+            "calls": 1
+          },
+          "makeTerrain": {
+            "inclusive": 64.80000007152557,
+            "exclusive": 64.80000007152557,
+            "calls": 1
+          },
+          "makeWater": {
+            "inclusive": 1.7000000476837158,
+            "exclusive": 1.7000000476837158,
+            "calls": 1
+          },
+          "makeInstances": {
+            "inclusive": 86.89999997615814,
+            "exclusive": 86.89999997615814,
+            "calls": 1
+          },
+          "makeAnimals": {
+            "inclusive": 4.399999976158142,
+            "exclusive": 4.399999976158142,
+            "calls": 1
+          },
+          "relief-key-entry": {
+            "inclusive": 6.5,
+            "exclusive": 6.5,
+            "calls": 1
+          },
+          "animal-update": {
+            "inclusive": 7.599999904632568,
+            "exclusive": 7.599999904632568,
+            "calls": 1
+          },
+          "render-submit": {
+            "inclusive": 143.60000002384186,
+            "exclusive": 82.39999997615814,
+            "calls": 1
+          },
+          "scene-matrix-traversal": {
+            "inclusive": 0.20000004768371582,
+            "exclusive": 0.20000004768371582,
+            "calls": 1
+          },
+          "GL.bufferData": {
+            "inclusive": 7.8999998569488525,
+            "exclusive": 7.8999998569488525,
+            "calls": 78
+          },
+          "GL.createProgram": {
+            "inclusive": 3.299999952316284,
+            "exclusive": 3.299999952316284,
+            "calls": 4
+          },
+          "GL.compileShader": {
+            "inclusive": 0.30000007152557373,
+            "exclusive": 0.30000007152557373,
+            "calls": 8
+          },
+          "GL.linkProgram": {
+            "inclusive": 0.5,
+            "exclusive": 0.5,
+            "calls": 4
+          },
+          "GL.getProgramInfoLog": {
+            "inclusive": 44.59999990463257,
+            "exclusive": 44.59999990463257,
+            "calls": 4
+          },
+          "GL.getShaderInfoLog": {
+            "inclusive": 2.1999999284744263,
+            "exclusive": 2.1999999284744263,
+            "calls": 8
+          },
+          "GL.getProgramParameter": {
+            "inclusive": 1.6000001430511475,
+            "exclusive": 1.6000001430511475,
+            "calls": 12
+          },
+          "GL.drawElements": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 2
+          },
+          "GL.drawArraysInstanced": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 9
+          },
+          "GL.drawElementsInstanced": {
+            "inclusive": 0.6000001430511475,
+            "exclusive": 0.6000001430511475,
+            "calls": 11
+          }
+        },
+        "trigger": {
+          "unlabeled": {
+            "inclusive": 27.899999976158142,
+            "exclusive": 19.799999952316284,
+            "calls": 1
+          },
+          "scene-create": {
+            "inclusive": 8.100000023841858,
+            "exclusive": 8.100000023841858,
+            "calls": 1
+          },
+          "surface-enter": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 1
+          }
+        },
+        "visual": {
+          "ok": true,
+          "active": true,
+          "info": {
+            "calls": 22,
+            "triangles": 55117,
+            "geometries": 24,
+            "plants": 260,
+            "fungi": 60,
+            "animals": 12,
+            "budget": {
+              "plants": 260,
+              "fungi": 60,
+              "animals": 160,
+              "grid": 64,
+              "leaf": 1,
+              "gills": true,
+              "effects": true
+            }
+          },
+          "triangles": 55117,
+          "calls": 22,
+          "agents": 22,
+          "animals": 12,
+          "hidden": 10
+        }
+      },
+      {
+        "entry": "stable-paused",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "elapsed": 1304.5,
+        "distinct": 52,
+        "frames": 52,
+        "p95": 33.5,
+        "max": 33.5,
+        "meanFrame": 18.426923077840073,
+        "total": {
+          "unlabeled": {
+            "inclusive": 958.2000000476837,
+            "exclusive": 19.699999690055847,
+            "calls": 52
+          },
+          "snapshot": {
+            "inclusive": 20.200000286102295,
+            "exclusive": 20.200000286102295,
+            "calls": 52
+          },
+          "surface-update": {
+            "inclusive": 509.5000001192093,
+            "exclusive": 132.89999985694885,
+            "calls": 52
+          },
+          "ecology-sync": {
+            "inclusive": 35.90000021457672,
+            "exclusive": 35.90000021457672,
+            "calls": 52
+          },
+          "animal-update": {
+            "inclusive": 340.7000000476837,
+            "exclusive": 340.7000000476837,
+            "calls": 52
+          },
+          "render-submit": {
+            "inclusive": 408.7999999523163,
+            "exclusive": 279.50000178813934,
+            "calls": 52
+          },
+          "scene-matrix-traversal": {
+            "inclusive": 5.799999952316284,
+            "exclusive": 5.799999952316284,
+            "calls": 52
+          },
+          "GL.bufferSubData": {
+            "inclusive": 92.39999890327454,
+            "exclusive": 92.39999890327454,
+            "calls": 1716
+          },
+          "GL.drawElements": {
+            "inclusive": 3.7999998331069946,
+            "exclusive": 3.7999998331069946,
+            "calls": 104
+          },
+          "GL.drawArraysInstanced": {
+            "inclusive": 9.999999642372131,
+            "exclusive": 9.999999642372131,
+            "calls": 468
+          },
+          "GL.drawElementsInstanced": {
+            "inclusive": 17.299999833106995,
+            "exclusive": 17.299999833106995,
+            "calls": 572
+          }
+        }
+      },
+      {
+        "entry": "stable-playing",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": true,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "elapsed": 1313.5,
+        "distinct": 27,
+        "frames": 27,
+        "p95": 83.5,
+        "max": 116.80000000000291,
+        "meanFrame": 16.962962958547806,
+        "total": {
+          "unlabeled": {
+            "inclusive": 457.9999998807907,
+            "exclusive": 2.700000047683716,
+            "calls": 27
+          },
+          "snapshot": {
+            "inclusive": 2.799999952316284,
+            "exclusive": 2.799999952316284,
+            "calls": 27
+          },
+          "surface-update": {
+            "inclusive": 256,
+            "exclusive": 36.49999952316284,
+            "calls": 27
+          },
+          "ecology-sync": {
+            "inclusive": 4.700000524520874,
+            "exclusive": 4.700000524520874,
+            "calls": 27
+          },
+          "animal-update": {
+            "inclusive": 214.79999995231628,
+            "exclusive": 214.79999995231628,
+            "calls": 27
+          },
+          "render-submit": {
+            "inclusive": 196.4999998807907,
+            "exclusive": 131.900000333786,
+            "calls": 27
+          },
+          "scene-matrix-traversal": {
+            "inclusive": 1.9999998807907104,
+            "exclusive": 1.9999998807907104,
+            "calls": 27
+          },
+          "GL.bufferSubData": {
+            "inclusive": 56.299999713897705,
+            "exclusive": 56.299999713897705,
+            "calls": 891
+          },
+          "GL.drawElements": {
+            "inclusive": 1.600000262260437,
+            "exclusive": 1.600000262260437,
+            "calls": 54
+          },
+          "GL.drawArraysInstanced": {
+            "inclusive": 2.700000047683716,
+            "exclusive": 2.700000047683716,
+            "calls": 243
+          },
+          "GL.drawElementsInstanced": {
+            "inclusive": 1.9999996423721313,
+            "exclusive": 1.9999996423721313,
+            "calls": 297
+          }
+        }
+      }
+    ]
+  },
+  {
+    "pair": 2,
+    "detailed": true,
+    "errors": [
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "observations": [
+      {
+        "entry": "cold",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": null,
+          "agents": null
+        },
+        "after": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "firstMs": 417.3000000715256,
+        "triggerMs": 35.699999928474426,
+        "first": {
+          "unlabeled": {
+            "inclusive": 417.3000000715256,
+            "exclusive": 0.9000000953674316,
+            "calls": 1
+          },
+          "snapshot": {
+            "inclusive": 0.3999999761581421,
+            "exclusive": 0.3999999761581421,
+            "calls": 1
+          },
+          "surface-update": {
+            "inclusive": 259.39999997615814,
+            "exclusive": 19.199999928474426,
+            "calls": 1
+          },
+          "terrain-window": {
+            "inclusive": 12.600000023841858,
+            "exclusive": 12.600000023841858,
+            "calls": 1
+          },
+          "makeTerrain": {
+            "inclusive": 63.200000047683716,
+            "exclusive": 63.200000047683716,
+            "calls": 1
+          },
+          "makeWater": {
+            "inclusive": 1.6999999284744263,
+            "exclusive": 1.6999999284744263,
+            "calls": 1
+          },
+          "makeInstances": {
+            "inclusive": 114.5,
+            "exclusive": 114.5,
+            "calls": 1
+          },
+          "makeAnimals": {
+            "inclusive": 15.800000071525574,
+            "exclusive": 15.800000071525574,
+            "calls": 1
+          },
+          "relief-key-entry": {
+            "inclusive": 4.800000071525574,
+            "exclusive": 4.800000071525574,
+            "calls": 1
+          },
+          "animal-update": {
+            "inclusive": 27.59999990463257,
+            "exclusive": 27.59999990463257,
+            "calls": 1
+          },
+          "render-submit": {
+            "inclusive": 156.60000002384186,
+            "exclusive": 95.59999942779541,
+            "calls": 1
+          },
+          "scene-matrix-traversal": {
+            "inclusive": 0.10000002384185791,
+            "exclusive": 0.10000002384185791,
+            "calls": 1
+          },
+          "GL.bufferData": {
+            "inclusive": 9.40000069141388,
+            "exclusive": 9.40000069141388,
+            "calls": 143
+          },
+          "GL.createProgram": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 4
+          },
+          "GL.compileShader": {
+            "inclusive": 0.40000009536743164,
+            "exclusive": 0.40000009536743164,
+            "calls": 8
+          },
+          "GL.linkProgram": {
+            "inclusive": 0.2999999523162842,
+            "exclusive": 0.2999999523162842,
+            "calls": 4
+          },
+          "GL.getProgramInfoLog": {
+            "inclusive": 45.59999990463257,
+            "exclusive": 45.59999990463257,
+            "calls": 4
+          },
+          "GL.getShaderInfoLog": {
+            "inclusive": 3.4000000953674316,
+            "exclusive": 3.4000000953674316,
+            "calls": 8
+          },
+          "GL.getProgramParameter": {
+            "inclusive": 1.7999998331069946,
+            "exclusive": 1.7999998331069946,
+            "calls": 12
+          },
+          "GL.drawElements": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 2
+          },
+          "GL.drawArraysInstanced": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 9
+          },
+          "GL.drawElementsInstanced": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 11
+          }
+        },
+        "trigger": {
+          "unlabeled": {
+            "inclusive": 35.699999928474426,
+            "exclusive": 16.49999988079071,
+            "calls": 1
+          },
+          "scene-create": {
+            "inclusive": 19.100000023841858,
+            "exclusive": 19.100000023841858,
+            "calls": 1
+          },
+          "surface-enter": {
+            "inclusive": 0.10000002384185791,
+            "exclusive": 0.10000002384185791,
+            "calls": 1
+          }
+        },
+        "visual": {
+          "ok": true,
+          "active": true,
+          "info": {
+            "calls": 22,
+            "triangles": 55117,
+            "geometries": 24,
+            "plants": 260,
+            "fungi": 60,
+            "animals": 12,
+            "budget": {
+              "plants": 260,
+              "fungi": 60,
+              "animals": 160,
+              "grid": 64,
+              "leaf": 1,
+              "gills": true,
+              "effects": true
+            }
+          },
+          "triangles": 55117,
+          "calls": 22,
+          "agents": 22,
+          "animals": 12,
+          "hidden": 10
+        }
+      },
+      {
+        "entry": "warm",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": null,
+          "agents": null
+        },
+        "after": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "firstMs": 324.60000002384186,
+        "triggerMs": 26.199999928474426,
+        "first": {
+          "unlabeled": {
+            "inclusive": 324.60000002384186,
+            "exclusive": 0,
+            "calls": 1
+          },
+          "snapshot": {
+            "inclusive": 0.20000004768371582,
+            "exclusive": 0.20000004768371582,
+            "calls": 1
+          },
+          "surface-update": {
+            "inclusive": 193.79999995231628,
+            "exclusive": 2.1999999284744263,
+            "calls": 1
+          },
+          "terrain-window": {
+            "inclusive": 6.5,
+            "exclusive": 6.5,
+            "calls": 1
+          },
+          "makeTerrain": {
+            "inclusive": 65.39999997615814,
+            "exclusive": 65.39999997615814,
+            "calls": 1
+          },
+          "makeWater": {
+            "inclusive": 0.8999999761581421,
+            "exclusive": 0.8999999761581421,
+            "calls": 1
+          },
+          "makeInstances": {
+            "inclusive": 87.20000004768372,
+            "exclusive": 87.20000004768372,
+            "calls": 1
+          },
+          "makeAnimals": {
+            "inclusive": 13.5,
+            "exclusive": 13.5,
+            "calls": 1
+          },
+          "relief-key-entry": {
+            "inclusive": 10.5,
+            "exclusive": 10.5,
+            "calls": 1
+          },
+          "animal-update": {
+            "inclusive": 7.600000023841858,
+            "exclusive": 7.600000023841858,
+            "calls": 1
+          },
+          "render-submit": {
+            "inclusive": 130.60000002384186,
+            "exclusive": 81.09999990463257,
+            "calls": 1
+          },
+          "scene-matrix-traversal": {
+            "inclusive": 0.20000004768371582,
+            "exclusive": 0.20000004768371582,
+            "calls": 1
+          },
+          "GL.bufferData": {
+            "inclusive": 3.099999785423279,
+            "exclusive": 3.099999785423279,
+            "calls": 78
+          },
+          "GL.createProgram": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 4
+          },
+          "GL.compileShader": {
+            "inclusive": 0.20000004768371582,
+            "exclusive": 0.20000004768371582,
+            "calls": 8
+          },
+          "GL.linkProgram": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 4
+          },
+          "GL.getProgramInfoLog": {
+            "inclusive": 40.799999952316284,
+            "exclusive": 40.799999952316284,
+            "calls": 4
+          },
+          "GL.getShaderInfoLog": {
+            "inclusive": 2.8000000715255737,
+            "exclusive": 2.8000000715255737,
+            "calls": 8
+          },
+          "GL.getProgramParameter": {
+            "inclusive": 1.7000001668930054,
+            "exclusive": 1.7000001668930054,
+            "calls": 12
+          },
+          "GL.drawElements": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 2
+          },
+          "GL.drawArraysInstanced": {
+            "inclusive": 0.5,
+            "exclusive": 0.5,
+            "calls": 9
+          },
+          "GL.drawElementsInstanced": {
+            "inclusive": 0.20000004768371582,
+            "exclusive": 0.20000004768371582,
+            "calls": 11
+          }
+        },
+        "trigger": {
+          "unlabeled": {
+            "inclusive": 26.199999928474426,
+            "exclusive": 15.799999952316284,
+            "calls": 1
+          },
+          "scene-create": {
+            "inclusive": 10.399999976158142,
+            "exclusive": 10.399999976158142,
+            "calls": 1
+          },
+          "surface-enter": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 1
+          }
+        },
+        "visual": {
+          "ok": true,
+          "active": true,
+          "info": {
+            "calls": 22,
+            "triangles": 55117,
+            "geometries": 24,
+            "plants": 260,
+            "fungi": 60,
+            "animals": 12,
+            "budget": {
+              "plants": 260,
+              "fungi": 60,
+              "animals": 160,
+              "grid": 64,
+              "leaf": 1,
+              "gills": true,
+              "effects": true
+            }
+          },
+          "triangles": 55117,
+          "calls": 22,
+          "agents": 22,
+          "animals": 12,
+          "hidden": 10
+        }
+      },
+      {
+        "entry": "stable-paused",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "elapsed": 1321.8000000715256,
+        "distinct": 62,
+        "frames": 62,
+        "p95": 33.400000000001455,
+        "max": 33.400000000001455,
+        "meanFrame": 15.161290316812453,
+        "total": {
+          "unlabeled": {
+            "inclusive": 939.9999996423721,
+            "exclusive": 10.899999737739563,
+            "calls": 62
+          },
+          "snapshot": {
+            "inclusive": 30.800000309944153,
+            "exclusive": 30.800000309944153,
+            "calls": 62
+          },
+          "surface-update": {
+            "inclusive": 519.6999999284744,
+            "exclusive": 120.99999976158142,
+            "calls": 62
+          },
+          "ecology-sync": {
+            "inclusive": 43.39999997615814,
+            "exclusive": 43.39999997615814,
+            "calls": 62
+          },
+          "animal-update": {
+            "inclusive": 355.30000019073486,
+            "exclusive": 355.30000019073486,
+            "calls": 62
+          },
+          "render-submit": {
+            "inclusive": 378.599999666214,
+            "exclusive": 284.00000071525574,
+            "calls": 62
+          },
+          "scene-matrix-traversal": {
+            "inclusive": 9.00000011920929,
+            "exclusive": 9.00000011920929,
+            "calls": 62
+          },
+          "GL.bufferSubData": {
+            "inclusive": 69.99999940395355,
+            "exclusive": 69.99999940395355,
+            "calls": 2046
+          },
+          "GL.drawElements": {
+            "inclusive": 2.300000309944153,
+            "exclusive": 2.300000309944153,
+            "calls": 124
+          },
+          "GL.drawArraysInstanced": {
+            "inclusive": 4.799999833106995,
+            "exclusive": 4.799999833106995,
+            "calls": 558
+          },
+          "GL.drawElementsInstanced": {
+            "inclusive": 8.499999284744263,
+            "exclusive": 8.499999284744263,
+            "calls": 682
+          }
+        }
+      },
+      {
+        "entry": "stable-playing",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": true,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "elapsed": 1318.6999999284744,
+        "distinct": 34,
+        "frames": 34,
+        "p95": 50.10000000000218,
+        "max": 66.69999999999709,
+        "meanFrame": 15.261764712193433,
+        "total": {
+          "unlabeled": {
+            "inclusive": 518.9000002145767,
+            "exclusive": 2.799999952316284,
+            "calls": 34
+          },
+          "snapshot": {
+            "inclusive": 5.700000166893005,
+            "exclusive": 5.700000166893005,
+            "calls": 34
+          },
+          "surface-update": {
+            "inclusive": 273.10000026226044,
+            "exclusive": 53.200000405311584,
+            "calls": 34
+          },
+          "ecology-sync": {
+            "inclusive": 5.199999928474426,
+            "exclusive": 5.199999928474426,
+            "calls": 34
+          },
+          "animal-update": {
+            "inclusive": 214.69999992847443,
+            "exclusive": 214.69999992847443,
+            "calls": 34
+          },
+          "render-submit": {
+            "inclusive": 237.299999833107,
+            "exclusive": 183.5000011920929,
+            "calls": 34
+          },
+          "scene-matrix-traversal": {
+            "inclusive": 12.299999833106995,
+            "exclusive": 12.299999833106995,
+            "calls": 34
+          },
+          "GL.bufferSubData": {
+            "inclusive": 25.19999897480011,
+            "exclusive": 25.19999897480011,
+            "calls": 1122
+          },
+          "GL.drawElements": {
+            "inclusive": 6.300000071525574,
+            "exclusive": 6.300000071525574,
+            "calls": 68
+          },
+          "GL.drawArraysInstanced": {
+            "inclusive": 6.600000023841858,
+            "exclusive": 6.600000023841858,
+            "calls": 306
+          },
+          "GL.drawElementsInstanced": {
+            "inclusive": 3.399999737739563,
+            "exclusive": 3.399999737739563,
+            "calls": 374
+          }
+        }
+      }
+    ]
+  },
+  {
+    "pair": 2,
+    "detailed": false,
+    "errors": [
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "observations": [
+      {
+        "entry": "cold",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": null,
+          "agents": null
+        },
+        "after": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "firstMs": 595.2000000476837,
+        "triggerMs": 16.700000047683716,
+        "first": {
+          "unlabeled": {
+            "inclusive": 595.2000000476837,
+            "exclusive": 595.2000000476837,
+            "calls": 1
+          }
+        },
+        "trigger": {
+          "unlabeled": {
+            "inclusive": 16.700000047683716,
+            "exclusive": 16.700000047683716,
+            "calls": 1
+          }
+        },
+        "visual": {
+          "ok": true,
+          "active": true,
+          "info": {
+            "calls": 22,
+            "triangles": 55117,
+            "geometries": 24,
+            "plants": 260,
+            "fungi": 60,
+            "animals": 12,
+            "budget": {
+              "plants": 260,
+              "fungi": 60,
+              "animals": 160,
+              "grid": 64,
+              "leaf": 1,
+              "gills": true,
+              "effects": true
+            }
+          },
+          "triangles": 55117,
+          "calls": 22,
+          "agents": 22,
+          "animals": 12,
+          "hidden": 10
+        }
+      },
+      {
+        "entry": "warm",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": null,
+          "agents": null
+        },
+        "after": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "firstMs": 368.6999999284744,
+        "triggerMs": 21,
+        "first": {
+          "unlabeled": {
+            "inclusive": 368.6999999284744,
+            "exclusive": 368.6999999284744,
+            "calls": 1
+          }
+        },
+        "trigger": {
+          "unlabeled": {
+            "inclusive": 21,
+            "exclusive": 21,
+            "calls": 1
+          }
+        },
+        "visual": {
+          "ok": true,
+          "active": true,
+          "info": {
+            "calls": 22,
+            "triangles": 55117,
+            "geometries": 24,
+            "plants": 260,
+            "fungi": 60,
+            "animals": 12,
+            "budget": {
+              "plants": 260,
+              "fungi": 60,
+              "animals": 160,
+              "grid": 64,
+              "leaf": 1,
+              "gills": true,
+              "effects": true
+            }
+          },
+          "triangles": 55117,
+          "calls": 22,
+          "agents": 22,
+          "animals": 12,
+          "hidden": 10
+        }
+      },
+      {
+        "entry": "stable-paused",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "elapsed": 1332,
+        "distinct": 74,
+        "frames": 74,
+        "p95": 33.30000000000109,
+        "max": 33.400000000001455,
+        "meanFrame": 11.362162167961532,
+        "total": {
+          "unlabeled": {
+            "inclusive": 840.8000004291534,
+            "exclusive": 840.8000004291534,
+            "calls": 74
+          }
+        }
+      },
+      {
+        "entry": "stable-playing",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": true,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "elapsed": 1321,
+        "distinct": 38,
+        "frames": 38,
+        "p95": 66.69999999999709,
+        "max": 66.70000000000073,
+        "meanFrame": 12.555263167933413,
+        "total": {
+          "unlabeled": {
+            "inclusive": 477.1000003814697,
+            "exclusive": 477.1000003814697,
+            "calls": 38
+          }
+        }
+      }
+    ]
+  },
+  {
+    "pair": 3,
+    "detailed": false,
+    "errors": [
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "observations": [
+      {
+        "entry": "cold",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": null,
+          "agents": null
+        },
+        "after": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "firstMs": 623.1000000238419,
+        "triggerMs": 63.700000047683716,
+        "first": {
+          "unlabeled": {
+            "inclusive": 623.1000000238419,
+            "exclusive": 623.1000000238419,
+            "calls": 1
+          }
+        },
+        "trigger": {
+          "unlabeled": {
+            "inclusive": 63.700000047683716,
+            "exclusive": 63.700000047683716,
+            "calls": 1
+          }
+        },
+        "visual": {
+          "ok": true,
+          "active": true,
+          "info": {
+            "calls": 22,
+            "triangles": 55117,
+            "geometries": 24,
+            "plants": 260,
+            "fungi": 60,
+            "animals": 12,
+            "budget": {
+              "plants": 260,
+              "fungi": 60,
+              "animals": 160,
+              "grid": 64,
+              "leaf": 1,
+              "gills": true,
+              "effects": true
+            }
+          },
+          "triangles": 55117,
+          "calls": 22,
+          "agents": 22,
+          "animals": 12,
+          "hidden": 10
+        }
+      },
+      {
+        "entry": "warm",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": null,
+          "agents": null
+        },
+        "after": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "firstMs": 367.5,
+        "triggerMs": 11,
+        "first": {
+          "unlabeled": {
+            "inclusive": 367.5,
+            "exclusive": 367.5,
+            "calls": 1
+          }
+        },
+        "trigger": {
+          "unlabeled": {
+            "inclusive": 11,
+            "exclusive": 11,
+            "calls": 1
+          }
+        },
+        "visual": {
+          "ok": true,
+          "active": true,
+          "info": {
+            "calls": 22,
+            "triangles": 55117,
+            "geometries": 24,
+            "plants": 260,
+            "fungi": 60,
+            "animals": 12,
+            "budget": {
+              "plants": 260,
+              "fungi": 60,
+              "animals": 160,
+              "grid": 64,
+              "leaf": 1,
+              "gills": true,
+              "effects": true
+            }
+          },
+          "triangles": 55117,
+          "calls": 22,
+          "agents": 22,
+          "animals": 12,
+          "hidden": 10
+        }
+      },
+      {
+        "entry": "stable-paused",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "elapsed": 1309,
+        "distinct": 64,
+        "frames": 64,
+        "p95": 33.400000000001455,
+        "max": 33.60000000000218,
+        "meanFrame": 13.585937498137355,
+        "total": {
+          "unlabeled": {
+            "inclusive": 869.4999998807907,
+            "exclusive": 869.4999998807907,
+            "calls": 64
+          }
+        }
+      },
+      {
+        "entry": "stable-playing",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": true,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "elapsed": 1315.4000000953674,
+        "distinct": 36,
+        "frames": 36,
+        "p95": 83.40000000000146,
+        "max": 100.10000000000218,
+        "meanFrame": 12.033333328035143,
+        "total": {
+          "unlabeled": {
+            "inclusive": 433.19999980926514,
+            "exclusive": 433.19999980926514,
+            "calls": 36
+          }
+        }
+      }
+    ]
+  },
+  {
+    "pair": 3,
+    "detailed": true,
+    "errors": [
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "observations": [
+      {
+        "entry": "cold",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": null,
+          "agents": null
+        },
+        "after": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "firstMs": 471.8000000715256,
+        "triggerMs": 64.39999997615814,
+        "first": {
+          "unlabeled": {
+            "inclusive": 471.8000000715256,
+            "exclusive": 0.40000009536743164,
+            "calls": 1
+          },
+          "snapshot": {
+            "inclusive": 0.3999999761581421,
+            "exclusive": 0.3999999761581421,
+            "calls": 1
+          },
+          "surface-update": {
+            "inclusive": 321.1999999284744,
+            "exclusive": 17.49999988079071,
+            "calls": 1
+          },
+          "terrain-window": {
+            "inclusive": 10.5,
+            "exclusive": 10.5,
+            "calls": 1
+          },
+          "makeTerrain": {
+            "inclusive": 77.30000007152557,
+            "exclusive": 77.30000007152557,
+            "calls": 1
+          },
+          "makeWater": {
+            "inclusive": 10.700000047683716,
+            "exclusive": 10.700000047683716,
+            "calls": 1
+          },
+          "makeInstances": {
+            "inclusive": 163,
+            "exclusive": 163,
+            "calls": 1
+          },
+          "makeAnimals": {
+            "inclusive": 13.5,
+            "exclusive": 13.5,
+            "calls": 1
+          },
+          "relief-key-entry": {
+            "inclusive": 2.1999999284744263,
+            "exclusive": 2.1999999284744263,
+            "calls": 1
+          },
+          "animal-update": {
+            "inclusive": 26.5,
+            "exclusive": 26.5,
+            "calls": 1
+          },
+          "render-submit": {
+            "inclusive": 149.80000007152557,
+            "exclusive": 79.70000040531158,
+            "calls": 1
+          },
+          "scene-matrix-traversal": {
+            "inclusive": 0.10000002384185791,
+            "exclusive": 0.10000002384185791,
+            "calls": 1
+          },
+          "GL.bufferData": {
+            "inclusive": 13.099999904632568,
+            "exclusive": 13.099999904632568,
+            "calls": 143
+          },
+          "GL.createProgram": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 4
+          },
+          "GL.compileShader": {
+            "inclusive": 0.29999983310699463,
+            "exclusive": 0.29999983310699463,
+            "calls": 8
+          },
+          "GL.linkProgram": {
+            "inclusive": 0.3999999761581421,
+            "exclusive": 0.3999999761581421,
+            "calls": 4
+          },
+          "GL.getProgramInfoLog": {
+            "inclusive": 51.39999997615814,
+            "exclusive": 51.39999997615814,
+            "calls": 4
+          },
+          "GL.getShaderInfoLog": {
+            "inclusive": 2.700000047683716,
+            "exclusive": 2.700000047683716,
+            "calls": 8
+          },
+          "GL.getProgramParameter": {
+            "inclusive": 1.600000023841858,
+            "exclusive": 1.600000023841858,
+            "calls": 12
+          },
+          "GL.drawElements": {
+            "inclusive": 0.09999990463256836,
+            "exclusive": 0.09999990463256836,
+            "calls": 2
+          },
+          "GL.drawArraysInstanced": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 9
+          },
+          "GL.drawElementsInstanced": {
+            "inclusive": 0.3999999761581421,
+            "exclusive": 0.3999999761581421,
+            "calls": 11
+          }
+        },
+        "trigger": {
+          "unlabeled": {
+            "inclusive": 64.39999997615814,
+            "exclusive": 49.39999997615814,
+            "calls": 1
+          },
+          "scene-create": {
+            "inclusive": 14.299999952316284,
+            "exclusive": 14.299999952316284,
+            "calls": 1
+          },
+          "surface-enter": {
+            "inclusive": 0.7000000476837158,
+            "exclusive": 0.7000000476837158,
+            "calls": 1
+          }
+        },
+        "visual": {
+          "ok": true,
+          "active": true,
+          "info": {
+            "calls": 22,
+            "triangles": 55117,
+            "geometries": 24,
+            "plants": 260,
+            "fungi": 60,
+            "animals": 12,
+            "budget": {
+              "plants": 260,
+              "fungi": 60,
+              "animals": 160,
+              "grid": 64,
+              "leaf": 1,
+              "gills": true,
+              "effects": true
+            }
+          },
+          "triangles": 55117,
+          "calls": 22,
+          "agents": 22,
+          "animals": 12,
+          "hidden": 10
+        }
+      },
+      {
+        "entry": "warm",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": null,
+          "agents": null
+        },
+        "after": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "firstMs": 307.5,
+        "triggerMs": 20.5,
+        "first": {
+          "unlabeled": {
+            "inclusive": 307.5,
+            "exclusive": 0.20000004768371582,
+            "calls": 1
+          },
+          "snapshot": {
+            "inclusive": 0.10000002384185791,
+            "exclusive": 0.10000002384185791,
+            "calls": 1
+          },
+          "surface-update": {
+            "inclusive": 159.29999995231628,
+            "exclusive": 3.299999952316284,
+            "calls": 1
+          },
+          "terrain-window": {
+            "inclusive": 6.100000023841858,
+            "exclusive": 6.100000023841858,
+            "calls": 1
+          },
+          "makeTerrain": {
+            "inclusive": 45.89999997615814,
+            "exclusive": 45.89999997615814,
+            "calls": 1
+          },
+          "makeWater": {
+            "inclusive": 0.8999999761581421,
+            "exclusive": 0.8999999761581421,
+            "calls": 1
+          },
+          "makeInstances": {
+            "inclusive": 84,
+            "exclusive": 84,
+            "calls": 1
+          },
+          "makeAnimals": {
+            "inclusive": 4.600000023841858,
+            "exclusive": 4.600000023841858,
+            "calls": 1
+          },
+          "relief-key-entry": {
+            "inclusive": 5.399999976158142,
+            "exclusive": 5.399999976158142,
+            "calls": 1
+          },
+          "animal-update": {
+            "inclusive": 9.100000023841858,
+            "exclusive": 9.100000023841858,
+            "calls": 1
+          },
+          "render-submit": {
+            "inclusive": 147.89999997615814,
+            "exclusive": 86.99999976158142,
+            "calls": 1
+          },
+          "scene-matrix-traversal": {
+            "inclusive": 0.09999990463256836,
+            "exclusive": 0.09999990463256836,
+            "calls": 1
+          },
+          "GL.bufferData": {
+            "inclusive": 5.9000004529953,
+            "exclusive": 5.9000004529953,
+            "calls": 78
+          },
+          "GL.createProgram": {
+            "inclusive": 0.10000002384185791,
+            "exclusive": 0.10000002384185791,
+            "calls": 4
+          },
+          "GL.compileShader": {
+            "inclusive": 0.09999990463256836,
+            "exclusive": 0.09999990463256836,
+            "calls": 8
+          },
+          "GL.linkProgram": {
+            "inclusive": 0.20000004768371582,
+            "exclusive": 0.20000004768371582,
+            "calls": 4
+          },
+          "GL.getProgramInfoLog": {
+            "inclusive": 46.800000071525574,
+            "exclusive": 46.800000071525574,
+            "calls": 4
+          },
+          "GL.getShaderInfoLog": {
+            "inclusive": 4.899999976158142,
+            "exclusive": 4.899999976158142,
+            "calls": 8
+          },
+          "GL.getProgramParameter": {
+            "inclusive": 2.1999999284744263,
+            "exclusive": 2.1999999284744263,
+            "calls": 12
+          },
+          "GL.drawElements": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 2
+          },
+          "GL.drawArraysInstanced": {
+            "inclusive": 0.39999985694885254,
+            "exclusive": 0.39999985694885254,
+            "calls": 9
+          },
+          "GL.drawElementsInstanced": {
+            "inclusive": 0.20000004768371582,
+            "exclusive": 0.20000004768371582,
+            "calls": 11
+          }
+        },
+        "trigger": {
+          "unlabeled": {
+            "inclusive": 20.5,
+            "exclusive": 9.799999952316284,
+            "calls": 1
+          },
+          "scene-create": {
+            "inclusive": 10.700000047683716,
+            "exclusive": 10.700000047683716,
+            "calls": 1
+          },
+          "surface-enter": {
+            "inclusive": 0,
+            "exclusive": 0,
+            "calls": 1
+          }
+        },
+        "visual": {
+          "ok": true,
+          "active": true,
+          "info": {
+            "calls": 22,
+            "triangles": 55117,
+            "geometries": 24,
+            "plants": 260,
+            "fungi": 60,
+            "animals": 12,
+            "budget": {
+              "plants": 260,
+              "fungi": 60,
+              "animals": 160,
+              "grid": 64,
+              "leaf": 1,
+              "gills": true,
+              "effects": true
+            }
+          },
+          "triangles": 55117,
+          "calls": 22,
+          "agents": 22,
+          "animals": 12,
+          "hidden": 10
+        }
+      },
+      {
+        "entry": "stable-paused",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": false,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "elapsed": 1332.1000000238419,
+        "distinct": 60,
+        "frames": 60,
+        "p95": 33.400000000001455,
+        "max": 50,
+        "meanFrame": 15.411666665474574,
+        "total": {
+          "unlabeled": {
+            "inclusive": 924.6999999284744,
+            "exclusive": 28.00000011920929,
+            "calls": 60
+          },
+          "snapshot": {
+            "inclusive": 14.700000047683716,
+            "exclusive": 14.700000047683716,
+            "calls": 60
+          },
+          "surface-update": {
+            "inclusive": 487.69999969005585,
+            "exclusive": 126.19999969005585,
+            "calls": 60
+          },
+          "ecology-sync": {
+            "inclusive": 19.00000023841858,
+            "exclusive": 19.00000023841858,
+            "calls": 60
+          },
+          "animal-update": {
+            "inclusive": 342.4999997615814,
+            "exclusive": 342.4999997615814,
+            "calls": 60
+          },
+          "render-submit": {
+            "inclusive": 394.3000000715256,
+            "exclusive": 301.099999666214,
+            "calls": 60
+          },
+          "scene-matrix-traversal": {
+            "inclusive": 5.899999499320984,
+            "exclusive": 5.899999499320984,
+            "calls": 60
+          },
+          "GL.bufferSubData": {
+            "inclusive": 69.90000069141388,
+            "exclusive": 69.90000069141388,
+            "calls": 1980
+          },
+          "GL.drawElements": {
+            "inclusive": 1.7000001668930054,
+            "exclusive": 1.7000001668930054,
+            "calls": 120
+          },
+          "GL.drawArraysInstanced": {
+            "inclusive": 5.100000262260437,
+            "exclusive": 5.100000262260437,
+            "calls": 540
+          },
+          "GL.drawElementsInstanced": {
+            "inclusive": 10.599999785423279,
+            "exclusive": 10.599999785423279,
+            "calls": 660
+          }
+        }
+      },
+      {
+        "entry": "stable-playing",
+        "before": {
+          "hash": "75c9a1ecc7bef735",
+          "year": 45,
+          "playing": true,
+          "patchTime": 0,
+          "agents": 22
+        },
+        "elapsed": 1306,
+        "distinct": 38,
+        "frames": 38,
+        "p95": 66.79999999999927,
+        "max": 116.79999999999927,
+        "meanFrame": 13.150000001254835,
+        "total": {
+          "unlabeled": {
+            "inclusive": 499.7000000476837,
+            "exclusive": 9.50000011920929,
+            "calls": 38
+          },
+          "snapshot": {
+            "inclusive": 4.300000190734863,
+            "exclusive": 4.300000190734863,
+            "calls": 38
+          },
+          "surface-update": {
+            "inclusive": 220.89999949932098,
+            "exclusive": 47.09999930858612,
+            "calls": 38
+          },
+          "ecology-sync": {
+            "inclusive": 3.7000004053115845,
+            "exclusive": 3.7000004053115845,
+            "calls": 38
+          },
+          "animal-update": {
+            "inclusive": 170.09999978542328,
+            "exclusive": 170.09999978542328,
+            "calls": 38
+          },
+          "render-submit": {
+            "inclusive": 265.0000002384186,
+            "exclusive": 154.30000042915344,
+            "calls": 38
+          },
+          "scene-matrix-traversal": {
+            "inclusive": 2.799999952316284,
+            "exclusive": 2.799999952316284,
+            "calls": 38
+          },
+          "GL.bufferSubData": {
+            "inclusive": 101.59999966621399,
+            "exclusive": 101.59999966621399,
+            "calls": 1254
+          },
+          "GL.drawElements": {
+            "inclusive": 1.3999998569488525,
+            "exclusive": 1.3999998569488525,
+            "calls": 76
+          },
+          "GL.drawArraysInstanced": {
+            "inclusive": 2.700000286102295,
+            "exclusive": 2.700000286102295,
+            "calls": 342
+          },
+          "GL.drawElementsInstanced": {
+            "inclusive": 2.200000047683716,
+            "exclusive": 2.200000047683716,
+            "calls": 418
+          }
+        }
+      }
+    ]
+  }
+]
