@@ -82,6 +82,51 @@
   const banners = el('div', 'fr-banners'); banners.setAttribute('role', 'status'); banners.setAttribute('aria-live', 'polite'); stage.appendChild(banners);
   const adv = $('advice'); if (adv) { stage.appendChild(adv); adv.classList.add('fr-advice'); }
 
+  // ---------- VISUAL-005: the atlas rail — what the world is doing, in words ----------
+  /* Read-only. Every fact comes from the controls that already own it: the play button, the deep-time row, the view and
+     the clock's own reach. Nothing here changes the simulation, the scheduler or the clock. */
+  const rail = el('div', 'fr-atlas'); rail.setAttribute('role', 'status'); rail.setAttribute('aria-live', 'polite'); rail.setAttribute('aria-atomic', 'true');
+  rail.innerHTML = '<b class="fr-atlas-state"></b><span class="fr-atlas-mm"></span>';
+  left.appendChild(rail);
+  const railState = rail.querySelector('.fr-atlas-state'), railMeta = rail.querySelector('.fr-atlas-mm');
+  const VIEW_PAUSE = { close: 'paused while you watch a close-up', cells: 'paused: the cell stage keeps its own time', battle: 'paused for the battle' };
+  let railKey = '';
+  function paintAtlas() {
+    const play = $('play'), C = window.Clock; if (!play || !window.__planet) return;
+    const v = __sys().view, playing = play.getAttribute('aria-pressed') === 'true';
+    const geo = [...$('geoRow').querySelectorAll('button[data-g]')].find(b => b.getAttribute('aria-pressed') === 'true');
+    const g = geo ? (+geo.dataset.g || 0) : 0;
+    let state, looks = 0;
+    if (VIEW_PAUSE[v]) { state = 'World ' + VIEW_PAUSE[v]; looks = 1; }
+    else if (playing) state = 'World running';
+    else { state = 'World paused by you'; looks = 1; }
+    const meta = [];
+    if (g) meta.push('deep time ' + (g >= 1e6 ? '1 million' : g.toLocaleString()) + ' yr a step');
+    if (playing && !VIEW_PAUSE[v] && C && C.reached) { const r = C.reached(); if (r.behind) meta.push('asked ×' + C.speed + ', reaching ×' + Math.round(r.x)); }
+    const key = state + '|' + meta.join(' · '); if (key === railKey) return; railKey = key;
+    railState.textContent = state; railMeta.textContent = meta.join(' · '); rail.dataset.paused = String(looks);
+  }
+  setInterval(paintAtlas, 800); paintAtlas();
+  // the rail may make the top bar taller than the fixed offsets the floating cards assume: tell them how much
+  function syncTop() { const base = innerWidth >= 900 ? 56 : 168; const extra = Math.max(0, Math.round(rawRect.call(top).height + 10 - base)); if (stage.style.getPropertyValue('--st') !== extra + 'px') stage.style.setProperty('--st', extra + 'px'); }
+  new ResizeObserver(syncTop).observe(top); syncTop();
+
+  // ---------- VISUAL-005: an armed tool is a world-changing state, so it says so and can be put down ----------
+  const arm = el('div', 'fr-arm'); arm.hidden = true; arm.setAttribute('role', 'status'); arm.setAttribute('aria-live', 'polite');
+  arm.innerHTML = '<span class="fr-arm-dot" aria-hidden="true"></span><span class="fr-arm-t"></span><button type="button" class="fr-arm-x">Cancel</button>';
+  stage.appendChild(arm);
+  const armText = arm.querySelector('.fr-arm-t');
+  function armedBtn() { const b = document.querySelector('#tools [data-tool][aria-pressed="true"]'); return b && b.dataset.tool !== 'inspect' && !b.hidden ? b : null; }
+  function paintArm() {
+    const b = armedBtn(); arm.hidden = !b;
+    if (b) armText.textContent = (b.textContent || b.dataset.tool).replace(/:.*$/, '').replace(/ then tap land/i, '') + ' is armed: the next tap on the map changes the world.';
+    stage.classList.toggle('armed', !!b);
+  }
+  // Cancel presses the existing tool button, which is what disarms it; no new effect is invented here
+  arm.querySelector('.fr-arm-x').addEventListener('click', () => { const b = armedBtn(); if (b) b.click(); paintArm(); });
+  new MutationObserver(paintArm).observe($('tools'), { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden'] });
+  paintArm();
+
   // ---------- right: zoom, layers, minimap ----------
   const right = el('div', 'fr-right'); stage.appendChild(right);
   right.appendChild($('camctl'));
@@ -147,7 +192,10 @@
   new MutationObserver(probeEmpty).observe(bottom, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] }); probeEmpty(); setInterval(probeEmpty, 800);
 
   // ---------- panels: the old tabs become a sheet ----------
-  const tabs = $('tabs'), sheet = el('section', 'fr-sheet'); sheet.id = 'sheet'; sheet.hidden = true; stage.appendChild(sheet);
+  const tabs = $('tabs'), sheet = el('section', 'fr-sheet'); sheet.id = 'sheet'; sheet.hidden = true;
+  sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'false'); sheet.setAttribute('aria-label', 'Panel');
+  let sheetOpener = null;
+  stage.appendChild(sheet);
   const sheetHead = el('div', 'fr-sheethead'), sheetTitle = el('h2'), close = el('button', 'fr-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Close the panel');
   sheetHead.appendChild(sheetTitle); sheetHead.appendChild(close); sheet.appendChild(sheetHead);
   const sheetBody = el('div', 'fr-sheetbody'); sheet.appendChild(sheetBody);
@@ -172,21 +220,29 @@
   const tabBtns = [...tabs.querySelectorAll('[data-tab]')];
   function sheetOpen(t, keep) {
     const want = t && (keep || sheet.dataset.tab !== t) ? t : null;
+    if (want && sheet.hidden) sheetOpener = document.activeElement; // where to put focus back when it closes
     for (const b of tabBtns) b.setAttribute('aria-selected', String(b.dataset.tab === want));
     for (const ic of icons.children) ic.setAttribute('aria-selected', String(ic.dataset.tab === want));
     for (const p of document.querySelectorAll('[data-tabpanel]')) p.hidden = p.dataset.tabpanel !== want;
     sheet.hidden = !want; sheet.dataset.tab = want || ''; stage.classList.toggle('sheet-open', !!want);
     if (want) { const b = tabBtns.find(x => x.dataset.tab === want); sheetTitle.textContent = b ? b.textContent : want; sheetBody.scrollTop = 0; if (want === 'peoples' && window.__peoples) __peoples(true); if (want === 'game' && window.__markSync) __markSync(); }
+    else if (sheetOpener && sheetOpener.isConnected && sheetOpener !== document.body) { try { sheetOpener.focus({ preventScroll: true }); } catch (e) {} sheetOpener = null; }
   }
   window.__sheet = sheetOpen;
   for (const b of tabBtns) {
     const ic = el('button', 'fr-icon'); ic.type = 'button'; ic.dataset.tab = b.dataset.tab; ic.setAttribute('role', 'tab'); ic.setAttribute('aria-selected', 'false'); ic.setAttribute('aria-label', b.textContent); ic.title = b.textContent;
     ic.innerHTML = svg(TAB_ICON[b.dataset.tab] || ICON.inspect) + `<span>${b.textContent}</span>`;
-    ic.addEventListener('click', () => sheetOpen(ic.dataset.tab)); icons.appendChild(ic);
+    ic.addEventListener('click', () => { const wasOpen = !sheet.hidden; sheetOpen(ic.dataset.tab); if (!wasOpen && (!sheetOpener || sheetOpener === document.body)) sheetOpener = ic; }); icons.appendChild(ic);
     // the old tab buttons still work (other code clicks them): they open the sheet instead of a panel under the map
     b.addEventListener('click', ev => { ev.stopImmediatePropagation(); sheetOpen(b.dataset.tab); }, true);
   }
   close.addEventListener('click', () => sheetOpen(null));
+  // Escape closes the panel; with no panel open it puts an armed tool down (the same button does both)
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Escape') return;
+    if (!sheet.hidden) { ev.preventDefault(); sheetOpen(null); return; }
+    const b = armedBtn(); if (b) { ev.preventDefault(); b.click(); paintArm(); }
+  });
   tabs.hidden = true;
   // code that opens a panel by hand (the old openTab, the test hook) lands in the sheet
   const oldFor = window.__openTabFor; window.__openTabFor = sel => { const e = document.querySelector(sel), p = e && e.closest('[data-tabpanel]'); if (p && p.hidden) sheetOpen(p.dataset.tabpanel); else if (oldFor && !p) oldFor(sel); };

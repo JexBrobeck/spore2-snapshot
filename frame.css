@@ -147,7 +147,37 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 @media (max-width: 899px) { #stage .fr-orgdock { top: calc(var(--safeT) + var(--pad) + 198px + var(--st, 0px)); max-height: calc(100% - 300px); } }
 .sheet-open .fr-orgdock { display: none; }
 
-/* ----- build 48: the planet card and the start screen ----- */
+/* ----- VISUAL-005: the Living Atlas chrome ------------------------------------------------
+   The status rail and the armed-tool notice are words first: an icon and colour may reinforce them, never carry the
+   meaning alone. Neither creates simulation state; both read controls that already own it. */
+.fr-atlas { display: flex; flex-direction: column; gap: 1px; margin-top: 2px; padding-top: 3px; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); min-width: 0; }
+.fr-atlas-state { display: flex; align-items: center; gap: 5px; font: 600 10.5px/1.25 var(--display); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-atlas-state::before { content: ''; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: #7fc46a; }
+.fr-atlas[data-paused="1"] .fr-atlas-state::before { background: #e8a33c; }
+.fr-atlas-mm { font: 500 10px/1.25 var(--body); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-atlas-mm:empty { display: none; }
+.fr-arm { position: absolute; z-index: 8; left: 50%; transform: translateX(-50%); bottom: calc(var(--safeB) + var(--pad) + 46px); max-width: calc(100vw - 2 * var(--pad)); display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 11px; border-radius: 12px; background: #7a2f2f; color: #fff; border: 1px solid rgba(255,255,255,.35); box-shadow: 0 4px 16px rgba(0,0,0,.4); font: 600 11.5px/1.3 var(--display); }
+.fr-arm[hidden] { display: none; }
+.fr-arm-t { min-width: 0; }
+.fr-arm-dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 0 2px rgba(255,255,255,.35); }
+.fr-arm-x { flex: 0 0 auto; min-height: 36px; padding: 4px 12px; border-radius: 99px; background: #fff; color: #5a1f1f; border: 0; font: 600 12px var(--display); }
+.fr-arm-x:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* the panel's close target stays comfortably beyond a thumb's width */
+.fr-sheethead { padding: 6px 8px 6px 16px; }
+.fr-close { width: 44px; height: 44px; }
+/* selection is not travel: the crumb says which is which */
+.fr-crumbs .cr-sel { margin-left: 6px; padding: 1px 7px 1px 6px; border-radius: 99px; background: rgba(232,163,60,.22); border: 1px solid rgba(232,163,60,.65); color: #ffd9a3 !important; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; }
+.fr-crumbs [aria-current="page"] { color: #fff !important; }
+@media (max-width: 899px) { /* phones: the rail keeps one line of state and drops the secondary readout before it crowds the clock */
+  .fr-atlas-state { font-size: 10px; }
+  .fr-atlas-mm { font-size: 9.5px; }
+  .fr-arm { bottom: calc(var(--safeB) + var(--pad) + 6px); left: calc(var(--safeL) + var(--pad)); right: calc(var(--safeR) + var(--pad)); transform: none; }
+  .fr-pausebadge { display: none; } /* the rail already says the world is paused and why; two badges compete */
+}
+@media (max-width: 380px) { .fr-atlas-mm { display: none; } }
+@media (prefers-reduced-motion: reduce) { .fr-arm { transition: none; } .fr-banner { transition: none !important; } }
+
+/* ----- build 45: the start screen and the sheet, as before ----- */
 #legend .sys { display: flex; flex-direction: column; gap: 1px; color: var(--ink); }
 .sc-name { font: 600 16px var(--display); } .sc-name small { font: 400 11.5px var(--body); color: var(--muted); margin-left: 4px; }
 .sc-own { font: 600 12.5px var(--display); } .sc-own.yes { color: #3f9a5a; } .sc-own.no { color: #d9604c; }
