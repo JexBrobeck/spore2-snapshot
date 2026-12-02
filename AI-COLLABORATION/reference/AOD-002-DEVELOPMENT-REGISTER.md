@@ -690,3 +690,75 @@ covered by its own tests. No production visual quality is claimed.
 **Still open, unchanged by this work:** bracket and interior-coral orientation coverage, complete foliage orientation
 coverage, and a visual assessment of the earlier winding fixes. The FL-01/FL-02/FU-01 probe closures are not a universal
 geometry certification. Repository reconciliation, the ordinary test runner and Codex's track are untouched.
+
+### WP-03c R2 — biological body fidelity and movement
+
+Status: **IMPLEMENTED — PARTIAL VERIFICATION.** Full integration acceptance remains held; no merge, simulation, save,
+reference-hash or threshold change is implied. Commit: this increment on `aod-001/surfaces` (code) and
+`m6-spike-2-5-scale` (this record).
+
+**FAUNA-LIVE-01 — geographic ecology.** `selectForTile` now takes the tile's own authoritative cell and admits a lineage
+only when that lineage's recorded fractional coverage there (`P.animals[].cover[cell]`) is above zero. It returns the
+recorded coverage beside a *derived* presentation density (`min(1, cover × 8)`), which never multiplies the organism
+count; `localPresence` is `recorded`/`absent`, and the ecology block reports `cell`, `lineagesPresent` and `coverageSum`.
+The fixture control is the only path that admits an absent lineage, and it labels itself `derived-fixture`. Answers cover
+positive coverage, zero coverage, two lineages in separate cells, and an empty local animal ecology (22 adapter checks,
+six of them new).
+
+**FAUNA-LIVE-02 — identity.** A representative's id is `fauna:<recordId>@<tileKey>:<slot>`, where `slot` is the position
+in the tile's coverage-then-hash ordering, computed before the organism/triangle budget is applied. Suppressing a
+neighbour therefore cannot rename a survivor; a 20-shuffle test and a 4-vs-2 budget comparison pin identical ids. Every
+record carries `identityContract: 'provisional-tile'` until the corrected M6-REP-01 contract exists. Traversal test:
+`advance(160)` then `walkBack(160)` across two origin rebases left **179/179 ids identical with 0 positional (u,v)
+changes**, not merely the same count.
+
+**FAUNA-LIVE-03 — body fidelity.** New pure module `spike2/procedural/fauna-body.js` turns an anatomy into volume parts:
+axial capsules, a neck trunk, a head, eyes when `L.eyes > 0`, feet whose width follows `L.ends`, a muzzle only when
+`L.reach` says the mouth can hold something, a tail tip, paired pectoral fins plus a tail fin **only** for `L.limbs === 1`,
+and wing membranes for `L.limbs === 3`. `L.limbs === 0` (worm) gets no fins; finned and limbless animals now differ in
+form (`fish`/`worm`) and in emitted parts. Parts are ellipsoids of one shared sphere, placed in each bone's posed frame;
+limb shafts carry 1.18× the rig radius for volume. Cost is counted from emitted parts (48 triangles per capsule, 2 per
+membrane), not from a per-bone guess.
+
+**FAUNA-LIVE-04 — movement and contact.** The path probe now rejects ownership holes on the centre and all eight rim
+probes, keeps the habitat test per contact, and shrinks the radius until every probe holds. Grounding is recomputed from
+the rendered surface at the animal's current position every time it moves, and the body is lowered so the lowest foot
+(legged) or belly point (limbless) sits on that surface: measured stance offset 0.005–0.017 m, contact error 0.010 m for
+every near land animal sampled. Swimmers are surface swimmers at depth 0 (the water plane is opaque); flyers keep a
+stated clearance measured above the **sea surface** when over water (measured 1.222–1.230 m over the coastal fixture,
+previously they hovered above the −354 m seabed). Placement separation is a bounded rejection at build time
+(`bySpacing`), not runtime steering, and no authoritative position is written.
+
+**FAUNA-LIVE-05 — animation budgets.** A distant proxy now writes **two** matrices (body and head), not its bone count;
+near animals write `bones + volume parts + membranes`. Forest measured 677 matrices for 24 animals updated per frame,
+`maxStarvation 7`, `starvedOver60 0`; coastal measured 240 capsule + 32 membrane matrices for 24 animals. The clock is
+monotonic with only the path angle wrapped, so a long session cannot jump at an hour boundary, and a rebuilt tile is
+written at the current clock instead of phase 0. Starvation is measured per animal (`maxStarvation`, `starvedOver60`).
+
+**FAUNA-LIVE-06 — resource accounting.** The two shared geometries and two shared materials are registered with
+`trackDisposal` as `sharedGeometry`/`sharedMaterial`. The cache holds CPU anatomy, rig and part plan only; the report
+separates `cache {entries, cap, hits, evictions, holds}` from `gpu {geometries: 2, materials: 2}`. It is now LRU with
+eviction counted (forest: 3/24 entries, 176 hits, 0 evictions; coast: 6/24, 70 hits, 0 evictions). `disposeFauna` still
+disposes what it created and returns the variant/eviction counts; teardown is reported through the existing tracker.
+
+**Measured live scenes** (cloud browser, HUD included; no desktop FPS claim):
+
+| Scene | Result |
+|---|---|
+| `site=forest&fauna=1&flora=1&fungi=1` | 179 representatives / 60 tiles, 3 locally present lineages, all quadruped; 0 over budget; 0 directionless; 0 errors; cache 3/24 |
+| `lat=17.5&lon=-167.5&fauna=1&flora=1&fungi=1` | 76 representatives: 12 fish / 42 flyers / 22 quadrupeds; 728 capsule + 96 membrane matrices at build; flyer clearance 1.22–1.23 m; 0 errors |
+| `advance(160)` + `walkBack(160)` | 2 rebases; 179/179 ids and 0 spot positions changed |
+
+**Visual evidence — what was and was not obtained.** The R2 body work was *not* captured legibly. A collision-safe
+inspection camera (`__live.inspectFauna(target, gap, lift, {hideWater})`, a labelled capture fixture that freezes the
+pose and can hide the opaque water plane) was added and aimed, but repeated attempts framed either a tree trunk or a
+mushroom cap between camera and animal, and the aquatic attempts placed the camera over deep water with no legible fish.
+The screenshots kept in `renders/aod-002/fauna-r2-*.png` are therefore **not usable as close-up evidence** and are not
+claimed as such; the R1 captures in the same folder predate this body work. Airborne and aquatic close-ups remain
+unobtained. The measured contact, membrane and accounting numbers above are from the live page, not from the fixture.
+
+**Follow-ups.** (1) Fix the inspection fixture's occlusion test (the vegetation raycast reports no hit where a trunk is
+plainly between camera and subject), then capture terrestrial/aquatic/airborne close, medium and distant views.
+(2) Worms are unit-tested but no limbless lineage was locally present at the inspected sites, so no worm capture exists.
+(3) The opaque water plane hides surface swimmers from above; a transparent-water or above-surface capture mode is a
+presentation decision for the integration owner, not made here.
