@@ -1,0 +1,5 @@
+{"mode": 2, "viewport": "1400x850", "tiles": 60, "plannedCandidates": 143468, "eligible": 10463,
+ "writtenMatrices": 10034, "renderedIds": 10034, "duplicates": 0, "occupancyCollisions": 1518,
+ "qualifiedPlannerInstances": 8195, "afterAdvance": {"before": 10806, "retained": 10806, "vanishedLineage": 0, "ids": 10806},
+ "afterReturn": {"before": 10034, "retained": 10034, "vanishedLineage": 0, "ids": 10034, "tiles": 60, "lon": 0.719948316, "lat": -0.632681854},
+ "notExercised": ["near-mid band swap", "eviction by object identity", "high latitude", "antimeridian", "budget saturation in browser"]}

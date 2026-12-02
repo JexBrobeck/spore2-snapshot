@@ -413,6 +413,9 @@ const VEG_MID_PER_M2 = 0.0009;            // presentation ceiling, mid band
 const VEG_CAP_PER_TILE = 900;
 const CROWN_M2 = [26, 20, 6, 1.2, 2.2];     // mean footprint per model, estimate only
 
+let ANCHOR_MODE = 0;                    // M6-REP-01 experiment selector: 0 off, 1 revision 2, 2 revision 3
+let lastResidentIds = null;             // ids actually rendered before the current refresh (M6-REP-01 r3)
+let lodTransition = null;               // retained / omitted / suppressed / vanished counts
 const tiles = new Map();                 // key -> { group, tris, vegCount, builtMs }
 let buildCount = 0, disposeCount = 0, lastBuildMs = 0, lastPlan = null, lastResolve = null;
 const rebaseLog = [];   /* measured per rebase: tiles disposed and rebuilt by the rebase itself */
@@ -558,10 +561,27 @@ function buildTile(it) {
    * Revision 2: a canonical 4 m sub-bucket belongs to the tile whose owned rectangle contains its centre, and the tile
    * converts that canonical position into its own local frame (u = a.u*nw - si). It never maps the whole cell into every
    * tile, and a bucket inside an ownership hole is left to the nested tile that actually owns it. */
-  const ANCHORS_ON = SA && /[?&]anchors=1\b/.test(location.search);
+  ANCHOR_MODE = !SA ? 0 : (/[?&]anchors=2\b/.test(location.search) ? 2 : (/[?&]anchors=1\b/.test(location.search) ? 1 : 0));
+  const ANCHORS_ON = ANCHOR_MODE > 0;
   const WORLD_ID = 'w' + (window.__planet && (window.__planet.seed !== undefined ? __planet.seed : (__planet.id || 0)) || 424242);
   let anchorPlan = null, plan;
-  if (ANCHORS_ON) {
+  if (ANCHOR_MODE === 2) {
+    /* Retention is read from the actual resident tile records that are on screen now, never from streaming-plan items. */
+    const drawn = new Map();
+    for (const rec of tiles.values()) for (const q of (rec.instances || [])) if (q.stable) drawn.set(q.id, { lineage: q.lineage, band: rec.anchors && rec.anchors.band });
+    anchorPlan = SA.planOwnedRegionR3({
+      world: WORLD_ID, planetR: R, worldW: W, worldH: H, i: it.i, j: it.j, nw: ex.nw, nh: ex.nh, si: it.si, sj: it.sj,
+      band: it.band, density: (it.band === 'near' ? VEG_PER_M2 : VEG_MID_PER_M2),
+      cap: VEG_CAP_PER_TILE, retained: new Set(drawn.keys()),
+      inHole: (u, v) => insideHole(u, v) || gAt(ex.x0 + u * width, ex.z0 + v * depth) < 0.4,
+      entries: eco.list.map(o => ({ lineage: o.e.sp.id, cover: o.cover, model: o.e.kind, crownM2: CROWN_M2[o.e.kind] }))
+    });
+    plan = { representatives: anchorPlan.anchors.map(a => ({
+      u: a.lu, v: a.lv, lineage: a.lineage, model: a.model, scale: a.scale, rotation: a.rotation,
+      anchorId: a.id, anchorSlot: a.slot })),
+      allocated: anchorPlan.kept, habitatRejected: anchorPlan.habitatRejected, budgetSuppressed: anchorPlan.suppressed,
+      candidates: anchorPlan.candidates, collisions: anchorPlan.occupancyCollisions };
+  } else if (ANCHORS_ON) {
     const drawnIds = new Set();
     if (lastResolve && lastResolve.drawn) for (const t of lastResolve.drawn) for (const q of (t.instances || [])) if (q.stable) drawnIds.add(q.id);
     anchorPlan = SA.planOwnedRegion({
@@ -643,6 +663,9 @@ function buildTile(it) {
       fungal: eco.fungal, allocated: plan.allocated, habitatRejected: plan.habitatRejected,
       budgetSuppressed: plan.budgetSuppressed },
     anchors: anchorPlan ? { kept: anchorPlan.kept, suppressed: anchorPlan.suppressed, bandShare: anchorPlan.bandShare,
+      planned: anchorPlan.candidates, eligible: anchorPlan.eligible, admitted: anchorPlan.admitted,
+      occupancyCollisions: anchorPlan.occupancyCollisions, duplicateIdentities: anchorPlan.duplicateIdentities,
+      written: anchorRendered,
       band: anchorPlan.band, candidates: anchorPlan.candidates, habitatRejected: anchorPlan.habitatRejected,
       collisions: anchorPlan.collisions, world: anchorPlan.world,
       ids: anchorPlan.anchors.slice(0, 40).map(a => a.id) } : null,
@@ -701,6 +724,14 @@ function updateResidency(force) {
   profile.planMs.push(t1Plan - t0Plan);            // planning only
   profile.resolveMs.push(t2Plan - t1Plan);         // ownership resolution only
   while (profile.planMs.length > MAX_HISTORY) { profile.planMs.shift(); profile.resolveMs.shift(); }
+  /* Snapshot of what is actually on screen before anything is disposed, used for transition accounting. */
+  if (ANCHOR_MODE === 2) {
+    const prev = new Map();
+    for (const rec of tiles.values()) {
+      for (const q of (rec.instances || [])) if (q.stable) prev.set(q.id, { lineage: q.lineage, band: rec.anchors && rec.anchors.band });
+    }
+    lastResidentIds = prev;
+  }
   const want = new Map();
   for (const it of resolved.drawn) want.set(tileKey(it), it);
   for (const [key, rec] of tiles) {
@@ -714,6 +745,26 @@ function updateResidency(force) {
       boundaryRebuilds += have.edgesig !== bsig ? 1 : 0;
       disposeTile(have); tiles.delete(key); tiles.set(key, buildTile(it));
     }
+  }
+  /* M6-REP-01 r3: what happened to the representatives that were on screen before this refresh. Categories are counted
+   * from actual tile records; an id is either retained, omitted by the target band, suppressed by budget, or gone
+   * because recorded ecology no longer supports it. No hysteresis: omission takes effect at once. */
+  if (ANCHOR_MODE === 2 && lastResidentIds && lastResidentIds.size) {
+    const nowIds = new Map(), lineageAlive = new Set();
+    for (const rec of tiles.values()) {
+      for (const q of (rec.instances || [])) if (q.stable) nowIds.set(q.id, q);
+      if (rec.anchors) for (const pl of (rec.anchors.perLineage || [])) if (pl.cover > 0) lineageAlive.add(pl.lineage);
+    }
+    const t = { before: lastResidentIds.size, after: nowIds.size, retained: 0, omittedByTargetLod: 0, budgetSuppressed: 0,
+      noLongerEligible: 0, vanishedLineage: 0 };
+    for (const [id, meta] of lastResidentIds) {
+      if (nowIds.has(id)) { t.retained++; continue; }
+      if (!lineageAlive.has(meta.lineage)) t.vanishedLineage++;
+      else if (meta.band === 'mid') t.omittedByTargetLod++;
+      else t.noLongerEligible++;
+    }
+    lodTransition = t;
+    lodTransition.suppressedRegion = [...tiles.values()].reduce((a, r) => a + (r.anchors ? r.anchors.suppressed : 0), 0);
   }
   /* Origin rebasing moves the coordinate anchor, not the world. Resident tile geometry stays allocated and each group is
    * translated by the anchor delta, so no tile is disposed or rebuilt for a rebase. */
@@ -1188,11 +1239,16 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
     return out;
   },
   anchorReport: () => {
-    const out = { enabled: !!(window.SpikeStableAnchors && /[?&]anchors=1\b/.test(location.search)), tiles: 0,
+    const out = { enabled: !!(window.SpikeStableAnchors && /[?&]anchors=(1|2)\b/.test(location.search)), mode: ANCHOR_MODE, tiles: 0,
+      transition: lodTransition, occupancyCollisions: 0, duplicateIdentities: 0, planned: 0, eligible: 0, writtenMatrices: 0,
       anchors: 0, suppressed: 0, bands: {}, sample: [] };
     for (const rec of tiles.values()) {
       if (!rec.anchors) continue;
       out.tiles++; out.anchors += rec.anchors.kept; out.suppressed += rec.anchors.suppressed;
+      out.planned += rec.anchors.planned || 0; out.eligible += rec.anchors.eligible || 0;
+      out.writtenMatrices += rec.anchors.written || 0;
+      out.occupancyCollisions += rec.anchors.occupancyCollisions || 0;
+      out.duplicateIdentities += rec.anchors.duplicateIdentities || 0;
       out.bands[rec.anchors.bandShare] = (out.bands[rec.anchors.bandShare] || 0) + 1;
       out.renderedWithoutMatrix = (out.renderedWithoutMatrix || 0) + Math.max(0, rec.anchors.kept - rec.anchorRendered);
       if (out.sample.length < 8) out.sample.push({ key: rec.key, band: rec.anchors.band, bandShare: rec.anchors.bandShare,

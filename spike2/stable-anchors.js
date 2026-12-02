@@ -342,9 +342,225 @@
     return { ids: owners.size, duplicates: dups.length, sample: dups.slice(0, 4) };
   }
 
+
+  /* ----------------------------------------------------------------------------------------------------------------
+   * Revision 3: canonical geometry, absolute density, shared region allocation, explicit transition accounting.
+   *
+   * Revision 2 derived its 4 m sub-buckets from the tile's own metre size, which carries the session's home-latitude
+   * projection scale: the same world seen from a different home latitude produced different buckets. It also normalised
+   * cover across lineages, so a cell's total cover stopped mattering. Both are corrected below. Revision 2's entry points
+   * are left intact so their evidence stays reproducible; the page selects this path with ?anchors=2.
+   * ---------------------------------------------------------------------------------------------------------------- */
+  const R_EARTH = 6371000;
+
+  /** Canonical model-cell extent in metres, from the planet radius and grid size only. No projection, no latitude. */
+  function cellExtentMetres(planetR, W, H) {
+    const R = planetR > 0 ? planetR : R_EARTH;
+    return { w: (2 * Math.PI * R) / Math.max(1, W | 0), h: (Math.PI * R) / Math.max(1, H | 0) };
+  }
+
+  /**
+   * Revision-3 bucket geometry for one cell. Bucket centres are pure cell fractions, so identity and horizontal
+   * position cannot depend on the session projection, on a tile or on camera latitude.
+   */
+  function bucketGeometry(o) {
+    const ext = cellExtentMetres(o.planetR, o.worldW, o.worldH);
+    const nbx = Math.max(1, Math.round(ext.w / SUB_M));
+    const nby = Math.max(1, Math.round(ext.h / SUB_M));
+    return { cellW: ext.w, cellH: ext.h, nbx: nbx, nby: nby, bucketArea: (ext.w / nbx) * (ext.h / nby),
+      uOf: sx => (sx + 0.5) / nbx, vOf: sy => (sy + 0.5) / nby };
+  }
+
+  /** Revision-3 identity: canonical cell and canonical bucket index. Indices are cell fractions, so latitude-free. */
+  function bucketIdentity(world, i, j, lineage, sx, sy) {
+    return world + '|' + i + ',' + j + '|L' + lineage + '|G' + sx + '.' + sy;
+  }
+
+  /**
+   * Absolute presentation density: the probability that a canonical bucket carries one representative of a lineage is
+   * `band density (per m²) x canonical bucket area x that lineage's recorded cover`. Cover therefore acts absolutely —
+   * a cell of 0.05 cover is visibly sparser than one of 0.9 — while relative lineage shares fall out of the same product
+   * rather than being imposed by a normalisation. Nothing here writes to ecology.
+   */
+  function bucketProbability(cover, bucketArea, densityPerM2) {
+    const c = Number.isFinite(cover) ? Math.max(0, Math.min(1, cover)) : 0;
+    if (!(c > 0) || !(bucketArea > 0) || !(densityPerM2 > 0)) return 0;
+    return Math.max(0, Math.min(1, densityPerM2 * bucketArea * c));
+  }
+
+  /**
+   * Plan the anchors one tile owns, Revision 3.
+   *
+   * Differences from Revision 2, all deliberate:
+   *  - bucket geometry comes from `cellExtentMetres(planetR, W, H)`, so changing the session's home latitude or local
+   *    origin cannot move an anchor;
+   *  - membership uses absolute cover (see bucketProbability), not cover normalised across lineages;
+   *  - candidates, eligible anchors, retained anchors and rendered anchors are counted separately;
+   *  - a bucket two lineages both claim is reported as an occupancy collision (legal: two individuals can share ground)
+   *    while a repeated identity is reported separately as a defect;
+   *  - retained anchors sort first but never bypass habitat eligibility, cover, or a vanished lineage.
+   *
+   * @param object o { world, planetR, worldW, worldH, i, j, nw, nh, si, sj, band, entries, cap, retained, inHole,
+   *                    region }
+   */
+  function planOwnedRegionR3(o) {
+    const world = o.world || WORLD_DEFAULT;
+    const W = o.worldW === undefined ? 144 : o.worldW | 0;
+    const H = o.worldH === undefined ? 72 : o.worldH | 0;
+    const iRaw = o.i | 0;
+    const i = W > 0 ? ((iRaw % W) + W) % W : iRaw;
+    const j = o.j | 0;
+    const nw = Math.max(1, o.nw | 0), nh = Math.max(1, o.nh | 0);
+    const si = o.si | 0, sj = o.sj | 0;
+    const band = o.band === 'mid' ? 'mid' : 'near';
+    const density = Number.isFinite(o.density) ? o.density : densityOf(band);
+    const cap = o.cap === undefined ? 900 : Math.max(0, o.cap | 0);
+    const retained = o.retained instanceof Set ? o.retained : new Set();
+    const inHole = typeof o.inHole === 'function' ? o.inHole : () => false;
+    const entries = Array.isArray(o.entries) ? o.entries : [];
+    const geo = bucketGeometry({ planetR: o.planetR, worldW: W, worldH: H });
+
+    const x0 = si / nw, x1 = (si + 1) / nw, y0 = sj / nh, y1 = (sj + 1) / nh;
+    const sx0 = Math.ceil(x0 * geo.nbx - 0.5), sx1 = Math.floor(x1 * geo.nbx - 0.5);
+    const sy0 = Math.ceil(y0 * geo.nby - 0.5), sy1 = Math.floor(y1 * geo.nby - 0.5);
+    const nx = Math.max(0, sx1 - sx0 + 1), ny = Math.max(0, sy1 - sy0 + 1);
+    const bucketCount = nx * ny;
+    const ownedArea = (x1 - x0) * geo.cellW * (y1 - y0) * geo.cellH;
+
+    const anchors = [];
+    let habitatRejected = 0, occupancyCollisions = 0;
+    const perLineage = [];
+    const seenCell = new Map();               /* bucket key -> lineages claiming it, for occupancy collisions */
+
+    for (const e of entries) {
+      const lineage = e.lineage;
+      const cover = Number.isFinite(e.cover) ? Math.max(0, Math.min(1, e.cover)) : 0;
+      const p = bucketProbability(cover, geo.bucketArea, density);
+      const crownM2 = e.crownM2 === undefined ? 20 : e.crownM2;
+      const physicalLimit = Math.floor((cover * ownedArea) / Math.max(1, crownM2));
+      const kept = { lineage: lineage, cover: cover, probability: p, candidates: bucketCount,
+        physicalLimit: physicalLimit, eligible: 0, kept: 0, retained: 0, rejected: 0, suppressed: 0 };
+      if (p > 0) {
+        for (let sy = sy0; sy <= sy1; sy++) {
+          for (let sx = sx0; sx <= sx1; sx++) {
+            const id = bucketIdentity(world, i, j, lineage, sx, sy);
+            const score = hash01(world, 'g3', i, j, lineage, sx, sy, 'keep');
+            const wasRetained = retained.has(id);
+            if (!(score < p) && !wasRetained) continue;
+            kept.eligible++;
+            const u = geo.uOf(sx), v = geo.vOf(sy);
+            const lu = u * nw - si, lv = v * nh - sj;
+            if (!(lu >= 0 && lu < 1 && lv >= 0 && lv < 1)) continue;
+            if (inHole(lu, lv)) { habitatRejected++; kept.rejected++; continue; }
+            const key = sx + '.' + sy;
+            const claim = seenCell.get(key);
+            if (claim === undefined) seenCell.set(key, lineage);
+            else if (claim !== lineage) occupancyCollisions++;
+            anchors.push({ id: id, world: world, i: i, j: j, lineage: lineage, slot: { sx: sx, sy: sy },
+              u: u, v: v, lu: lu, lv: lv, rank: score, retained: wasRetained,
+              model: e.model === undefined ? 0 : e.model,
+              scale: 0.75 + 0.5 * hash01(world, i, j, lineage, sx, sy, 'scale'),
+              rotation: hash01(world, i, j, lineage, sx, sy, 'turn') * Math.PI * 2,
+              presentation: true, representativeOnly: true, individual: false });
+            kept.kept++;
+            if (wasRetained) kept.retained++;
+          }
+        }
+      }
+      perLineage.push(kept);
+    }
+
+    /* Retained first, then hash rank, then id: deterministic and independent of the order buckets were visited. */
+    anchors.sort((a, b) => (b.retained - a.retained) || (a.rank - b.rank) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    /* Two distinct counts: what the density and habitat rules admit (sum of per-lineage eligible), and what survives
+     * habitat rejection plus the tile cap. Mixing them hid a hole that rejected everything behind a zero. */
+    const eligibleCount = perLineage.reduce((a, e) => a + e.eligible, 0);
+    const admitted = anchors.length;
+    const written = anchors.slice(0, cap);
+    const suppressed = admitted - written.length;
+    const ids = new Set(), duplicates = [];
+    for (const a of written) { if (ids.has(a.id)) duplicates.push(a.id); else ids.add(a.id); }
+    return { world: world, cell: { i: i, j: j }, tile: { si: si, sj: sj, nw: nw, nh: nh }, band: band,
+      density: density, geometry: { cellW: geo.cellW, cellH: geo.cellH, nbx: geo.nbx, nby: geo.nby, bucketArea: geo.bucketArea },
+      anchors: written, kept: written.length, candidates: bucketCount, eligible: eligibleCount, admitted: admitted,
+      suppressed: suppressed, habitatRejected: habitatRejected, occupancyCollisions: occupancyCollisions,
+      duplicateIdentities: duplicates.length, duplicateSample: duplicates.slice(0, 4), perLineage: perLineage,
+      ownedAreaM2: ownedArea, bounded: true, planetWideInventory: false };
+  }
+
+  /**
+   * Region-wide allocation. Per-tile caps stay as a secondary safeguard; this is the shared contract. Tiles are
+   * ordered canonically (cell, then subdivision), retained anchors sort first inside each tile, and the region caps are
+   * applied to candidates, residents and rendered presentation separately. Two different enumeration orders produce the
+   * same kept set.
+   *
+   * @param object o { tiles:[planOwnedRegionR3 inputs], regionCap, candidateCap }
+   */
+  function allocateRegionR3(o) {
+    const tiles = Array.isArray(o.tiles) ? o.tiles.slice() : [];
+    tiles.sort((a, b) => (a.j - b.j) || (a.i - b.i) || (a.si - b.si) || (a.sj - b.sj) || (a.band < b.band ? -1 : 1));
+    const regionCap = o.regionCap === undefined ? 4000 : Math.max(0, o.regionCap | 0);
+    const candidateCap = o.candidateCap === undefined ? Infinity : o.candidateCap;
+    const plans = [], kept = [];
+    let candidateWork = 0, suppressedRegion = 0;
+    for (const t of tiles) {
+      const p = planOwnedRegionR3(t);
+      candidateWork += p.candidates;
+      plans.push(p);
+      const room = Math.max(0, regionCap - kept.length);
+      const take = p.anchors.slice(0, room);
+      suppressedRegion += p.anchors.length - take.length;
+      for (const a of take) kept.push({ id: a.id, tile: p.tile, cell: p.cell, band: p.band, lineage: a.lineage });
+    }
+    return { plans: plans, kept: kept, count: kept.length, regionCap: regionCap, candidateWork: candidateWork,
+      candidateCapRespected: candidateWork <= candidateCap, suppressed: suppressedRegion,
+      order: tiles.map(t => t.i + ',' + t.j + ':' + t.si + '/' + t.sj), bounded: true };
+  }
+
+  /**
+   * Classify what happened to previously rendered ids across a rebuild. Categories are deliberately disjoint and are
+   * measured against the *new* plan, never against a streaming-plan item.
+   *
+   * No hysteresis: an anchor that the target band's population does not contain expires immediately, and retention can
+   * never keep a lineage that recorded cover has removed.
+   */
+  function classifyTransition(previous, plan, presentLineages) {
+    const byId = new Map();
+    for (const a of plan.anchors) byId.set(a.id, a);
+    const lineages = presentLineages instanceof Set ? presentLineages
+      : new Set((plan.perLineage || []).filter(p => p.cover > 0).map(p => p.lineage));
+    const out = { retained: [], omittedByTargetLod: [], budgetSuppressed: [], noLongerEligible: [], vanishedLineage: [] };
+    const before = previous instanceof Map ? previous : new Map(Object.entries(previous || {}));
+    for (const [id, meta] of before) {
+      const now = byId.get(id);
+      if (now) { out.retained.push(id); continue; }
+      const lineage = meta && meta.lineage !== undefined ? meta.lineage : null;
+      if (lineage !== null && !lineages.has(lineage)) { out.vanishedLineage.push(id); continue; }
+      if (meta && meta.suppressed) { out.budgetSuppressed.push(id); continue; }
+      if (meta && meta.band !== plan.band) { out.omittedByTargetLod.push(id); continue; }
+      out.noLongerEligible.push(id);
+    }
+    return out;
+  }
+
+  /** Independent count audit: planned, eligible, written matrices, resident instances, and the two collision kinds. */
+  function auditPlanR3(plan, rendered) {
+    const r = rendered || {};
+    return {
+      planned: plan.candidates, eligible: plan.eligible, writtenMatrices: r.written === undefined ? plan.kept : r.written,
+      residentInstances: r.instances === undefined ? null : r.instances,
+      occupancyCollisions: plan.occupancyCollisions, duplicateIdentities: plan.duplicateIdentities,
+      suppressed: plan.suppressed, habitatRejected: plan.habitatRejected, band: plan.band,
+      matricesMatchWritten: r.written === undefined ? null : r.written === plan.kept,
+      emptyPopulation: plan.kept === 0
+    };
+  }
+
   const api = { LATTICE, SLOTS, WORLD_DEFAULT, hash01, slotUV, identity, rankedSlots, anchorQuota,
     planCellAnchors, planRegion, idSet, retainedIds, isNested, audit,
-    SUB_M, NEAR_PER_M2, MID_PER_M2, bandShareOf, densityOf, subOf, subIdentity, planOwnedRegion, renderEntries, auditOwnership };
+    SUB_M, NEAR_PER_M2, MID_PER_M2, bandShareOf, densityOf, subOf, subIdentity, planOwnedRegion, renderEntries, auditOwnership,
+    R_EARTH, cellExtentMetres, bucketGeometry, bucketIdentity, bucketProbability, planOwnedRegionR3, allocateRegionR3,
+    classifyTransition, auditPlanR3 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.SpikeStableAnchors = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

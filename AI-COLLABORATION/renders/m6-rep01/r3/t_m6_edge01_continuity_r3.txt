@@ -1,0 +1,52 @@
+
+N. Every shared interval, not one midpoint per side
+ok   the enumeration finds shared intervals across the plan  [404 intervals over 56 tiles]
+ok   hole-edge intervals are enumerated, not only outer edges  [176 hole intervals]
+ok   at least one side is shared with more than one neighbour  [36 tiles with a multi-neighbour side]
+ok   every tile with a side also has a boundary contract  [tiles without intervals: 0]
+
+O. Every constrained interval compared against the neighbour's emitted geometry
+ok   every constrained interval was compared (no per-tile break)  [176 intervals compared of 176 constrainable; 0 chains left unsupported]
+ok   every comparison covered its whole shared interval  [0 uncovered, 0 empty]
+ok   every comparison used at least two breakpoints  [1900 samples over 176 intervals (mean 10.8)]
+ok   no measurement was non-finite  [0 non-finite samples]
+ok   every compared interval agrees with the emitted neighbour within Float32 tolerance  [worst 1.33e-5 m; per side {"east":"44/1.1e-5","north":"44/1.3e-5","south":"44/1.3e-5","west":"44/1.1e-5"}]
+ok   no unsupported corner configuration arises in the resident plan (reported if it does)  [0 corner conflicts, max spread 0.0e+0 m]
+ok   chain configurations are reported, not silently passed  [0 chains]
+
+P. Negative controls
+ok   perturbing a second, previously untested boundary is detected  [before 0.000 m, after 1.000 m on north]
+ok   a neighbour level change with unchanged holes changes the signature  [holes identical]
+ok   the signature is stable under plan order
+ok   a conflicting corner is reported as unsupported  [[{"kind":"corner","i":0,"j":4,"spread":7.5,"chosen":20,"values":[20,12.5],"lines":["south","west"]}]]
+ok   the corner is not averaged into a third value  [corner 20]
+ok   line order cannot change the corner
+
+Q. Non-finite measurements are rejected, not skipped
+ok   a non-finite field value produces no silent adjustment  [1 proposals, 0 non-finite applied]
+
+R. The antimeridian genuinely straddles the wrap
+ok   the wrap plan has tiles on both sides of the seam  [12 tiles near the seam]
+ok   wrapped intervals are enumerated  [12 wrapping intervals, 0 constrainable in the resident plan]
+ok   a fine tile at u = 0 is constrained against a coarser tile at u = W  [[["west","wrap:coarse",true]]]
+ok   a tile at u = 0 and a tile at u = W are recognised as neighbours across the seam  [6 at u=0, 6 at u=W]
+ok   no wrapped signature contains NaN
+
+S. Grounding against emitted triangles
+ok   the emitted triangle and the constrained plan agree at a triangle interior  [mesh 232.5877 m, plan 232.5877 m]
+ok   a point inside a hole returns no emitted surface  [c76:10:L7x9:64:255, hole 0,0.125,0.75,1]
+ok   a constrained boundary vertex is emitted where the plan put it, not on the field  [east: emitted 230.245 m, field 230.246 m]
+
+T. Periodic longitude detail and the antimeridian
+ok   the declared detail is exactly periodic in longitude  [max |d(0) - d(W)| = 0.00e+0 m]
+ok   the declared detail is continuous across the antimeridian  [max step over 2e-9 cells = 1.04e-9 m]
+ok   detail away from the wrap changed within the declared amplitude  [mean 1.984 m, max 8.245 m over 10368 cells]
+ok   the published 7.3828125 m antimeridian reproducer is measured on the legacy detail  [legacy jump 8.532766 m at row 48 (published value 7.3828125; difference 1.149954 m)]
+ok   the antimeridian jump is removed by the periodic detail  [worst remaining jump 0.00e+0 m]
+ok   an equal-resolution wrap boundary agrees  [max 0.00e+0 m over 11 samples]
+ok   a mixed-resolution wrap boundary is constrained to the coarse edge  [max 1.67e-5 m over 11 samples]
+
+Five stationary fixtures: not executed in Node — the page builds their ecology.
+Browser residency, rebases, mask changes and native performance: not executed.
+
+33 passed, 0 failed
