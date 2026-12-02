@@ -187,3 +187,15 @@ Branch `m6-spike-2-5-scale`, based on `82c33dd`. Production, saves and `main` un
 | Does coverage hold away from the equator? | Yes: 100 % against an independent leaf enumeration and 100 % point-in-item at the equator, 31°N, 85°N and the antimeridian. Subcells are 11.5:1 elongated at 85°N. | **established at model level** |
 | Can recorded abundance be scaled into a closed forest? | No. One 10,891 km² cell needs ~2×10⁸ instances for a 3 m canopy; recorded density is 121. Representatives must be observer-local. | **established; renderer not migrated** |
 | Live metre-scale landscape, captures, integrated performance | Not delivered. No capture, no GPU measurement, no smoothness claim. | **not established** |
+
+### Continuation — live slice, publication and design bible
+
+| Question | Finding | Status |
+| --- | --- | --- |
+| Is the unpublished work preserved? | Branch `m6-spike-2-5-scale` published: remote `c773f96` after `9bfe28d` (design doc) and `c773f96` (A–D). | **published** |
+| Are the design documents byte-identical? | Yes as far as the interface can show: each repository copy's SHA-256 equals the digest the attachment interface assigned (21,337 / 31,190 / 32,789 bytes). | **verified against supplied digests** |
+| Does the renderer honour hierarchical holes? | Yes: 2 resident tiles carried 35 holes and the mesh skipped every quad inside them. | **established in the live slice** |
+| What are the seven duplicate ownership observations? | Presentation-layer instances sharing a 1/64 microcell; recorded abundance untouched, recounted and matched independently. Not duplicate spatial ownership and not duplicate population. | **resolved** |
+| Is polar coverage sound? | No. At 89.9° the near band covers 12.7 % of a 150 m disc; subcell aspect 573:1. Level choice, not the intersection test, is at fault. | **open defect, measured and pinned** |
+| Is there a live explorable landscape? | Yes, experimentally: one forest biome, streamed tiles, rebasing, disposal, deterministic return, captured walk. | **delivered as a slice, not accepted** |
+| Integrated performance | Cloud browser only (~3 fps rAF): median 352.7 ms, p95 397.5 ms, 106 draw calls, 313,750 triangles peak. | **measured, no hardware claim** |

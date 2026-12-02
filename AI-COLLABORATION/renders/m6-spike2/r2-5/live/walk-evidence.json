@@ -1,0 +1,18 @@
+{
+  "what": "scripted walk capture: interior -> streaming boundary -> new resident region -> return home",
+  "environment": "cloud browser, viewport 1280x800, capture pace x90 (changes distance per step only; frame rate unchanged and reported)",
+  "start": { "origin": [-0.4043927876870862, 0.5476843192758206], "tiles": 52, "drawn": 52, "replaced": 0,
+             "holedTiles": 2, "holes": 35, "vegetation": 4165, "tileTriangles": 6098, "drawCalls": 103, "groundMetres": 66.1 },
+  "afterWalk": { "rebases": 2, "tiles": 50, "built": 212, "disposed": 162, "groundMetres": 63.9 },
+  "returnHome": { "rebases": 4, "tiles": 52, "built": 392, "disposed": 340, "tileKeysIdenticalToStart": true,
+                  "keyCounts": [52, 52], "groundMetres": 65.7 },
+  "checks": { "streamedAcrossBoundary": true, "originRebasedDuringWalk": true,
+              "returnRegeneratesIdenticalTileKeys": true,
+              "rendererSkipsHoleQuads": "2 resident tiles carried 35 holes at the start pose; only quads outside holes are emitted",
+              "resourcesDisposed": 340 },
+  "screenshots": ["c1-forest-interior.png", "c2-streaming-boundary.png", "c3-new-resident-region.png",
+                  "c4-returned-deterministic.png", "c5-mobile-controls.png"],
+  "rejectedAttempts": ["attempt-1.png: tiles created but never added to the scene (only the water plane rendered)",
+                        "attempt-2.png: 45k mid-band crowns produced a 1.5 s frame and a camera inside foliage",
+                        "attempt-3.png: band-aware density, crown bases raised, camera pitched down"]
+}

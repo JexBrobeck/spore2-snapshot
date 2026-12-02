@@ -106,3 +106,24 @@ passing. **Not delivered:** Tracks E, F, G — no live prototype, no capture, no
 
 **Status of `EMERGENT-COSMOS-001.md`:** a long-term design proposal authored by the independent auditor, published as
 documentation only. Nothing in it is implemented, and its content is unchanged.
+
+---
+
+## Live slice, ownership corrections and Design Bible
+
+| File | State | What it does |
+| --- | --- | --- |
+| `spike2/live/index.html`, `spike2/live/main.js` | **new** | Experimental metre-scale renderer: recorded geography through the Track A contract, streamed tiles, hole-aware meshes, generated sub-cell relief, representative vegetation, walking, origin rebasing, disposal, deterministic return. `?bench` and `?pace` are capture parameters. |
+| `spike2/stream.js` | corrected | Band admission is now a conservative rectangle/disc intersection instead of a centre test; `distanceMetres` is the nearest point of the subcell. |
+| `tests/t_m6_spike2_5_ownership.js` | extended | 31 checks: adds polar coverage (measured 12.7 %, pinned below 50 %) and the 573:1 polar aspect. |
+| `AI-COLLABORATION/reference/LIFE-001.md` | **new** | Supplied design document, 31,190 bytes, SHA-256 `a2cfb2cb…3e827d`. |
+| `AI-COLLABORATION/reference/CIV-001.md` | **new** | Supplied design document, 32,789 bytes, SHA-256 `4172c7cf…f661d3ad2`. |
+| `AI-COLLABORATION/reference/EMERGENT-COSMOS-001.md` | verified | 21,337 bytes, SHA-256 `673cb119…5a6474`, matching the supplied digest. |
+| `AI-COLLABORATION/reference/DESIGN-BIBLE-INDEX.md` | **new** | Index and status of the three proposals. |
+| `AI-COLLABORATION/renders/m6-spike2/r2-5/live/` | **new** | Five captures, three rejected attempts, walk evidence, integrated benchmark, README. |
+
+**Published:** `m6-spike-2-5-scale` — `9bfe28d` (design document), `c773f96` (Tracks A–D).
+
+**Open defect:** polar near-band coverage is 12.7 % at 89.9° (573:1 subcells). A polar-aware subdivision is required.
+
+**Not delivered:** native-rig performance, other biomes, and any claim of hardware smoothness.

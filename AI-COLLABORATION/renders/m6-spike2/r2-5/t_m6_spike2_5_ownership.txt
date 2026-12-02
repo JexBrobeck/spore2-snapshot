@@ -16,12 +16,12 @@ B3. budget priority keeps the nearest
 ok   the plan exceeds the cap in this fixture  [807 items]
 ok   budget keeps exactly the cap  [100]
 ok   kept items are the nearest ones
-ok   nothing farther is kept while something nearer is dropped  [1647.5 <= 1656.4]
+ok   nothing farther is kept while something nearer is dropped  [1354.4 <= 1367.5]
 ok   under extreme pressure the five nearest survive
 ok   the drop is reported  [802 dropped]
 
 B4. hysteresis at a band boundary
-ok   band flicker is reported and small  [0.0 changed per step of ~808]
+ok   band flicker is reported and small  [0.0 changed per step of ~806]
 
 C1. coverage against an independent enumeration
 ok   near-band coverage at the equator exceeds 97 %  [100.0% of 112 reference leaves]
@@ -30,7 +30,7 @@ ok   near-band coverage at the high latitude exceeds 97 %  [100.0% of 1160 refer
 ok   near-band coverage at the antimeridian exceeds 97 %  [100.0% of 114 reference leaves]
 
 C2. subcell geometry and large radius
-ok   near subdivision is finer near the pole  [level 8 at 85° vs 11 at the equator]
+ok   near subdivision is finer near the pole  [level 7 at 85° vs 11 at the equator]
 ok   subcells are elongated at high latitude and reported  [aspect 11.5:1]
 ok   subcells are roughly square at the equator  [aspect 1.000]
 ok   a 6,371 km radius still plans a bounded near band  [94 near items]
@@ -39,6 +39,9 @@ ok   large radius stays finite
 C3. no duplicate enumeration near the pole
 ok   item keys are unique at 89.9°  [74 keys]
 ok   item keys are unique at -89.9°  [75 keys]
+ok   polar near-band coverage is measured, not inferred from finite output  [12.7% of 1264 points]
+ok   polar near-band coverage is a known gap (below 50 %)  [open defect: 12.7%]
+ok   polar subcells are strongly elongated and the aspect is reported  [573:1, 2.97 m × 1704.42 m]
 ok   no NaN geometry at the pole
 
-done: 28 passed, 0 failed
+done: 31 passed, 0 failed

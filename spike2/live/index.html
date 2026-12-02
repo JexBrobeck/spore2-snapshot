@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spike 2.5 — live metre-scale landscape (experimental)</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0b0f14; overflow: hidden;
+    font: 13px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #e8eef5; }
+  #view { position: fixed; inset: 0; display: block; }
+  #hud { position: fixed; left: 12px; top: 12px; padding: 10px 12px; border-radius: 8px;
+    background: rgba(10, 16, 22, .72); border: 1px solid rgba(255,255,255,.14); max-width: 330px;
+    font-variant-numeric: tabular-nums; pointer-events: none; }
+  #hud h1 { margin: 0 0 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #8fd0ff; font-weight: 600; }
+  #hud .row { display: flex; justify-content: space-between; gap: 12px; }
+  #hud .muted { color: #9fb0c0; }
+  #hud .warn { color: #ffcf7a; }
+  #hud table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  #hud td { padding: 1px 0; }
+  #hud td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  #help { position: fixed; left: 12px; bottom: 12px; padding: 8px 10px; border-radius: 8px;
+    background: rgba(10,16,22,.72); border: 1px solid rgba(255,255,255,.14); color: #b9c8d6; max-width: 340px; }
+  #help b { color: #e8eef5; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; background: #0b0f14; z-index: 10; }
+  #loading div { text-align: center; color: #9fb0c0; }
+  #loading b { display: block; color: #e8eef5; margin-bottom: 4px; font-size: 15px; }
+  #pad { position: fixed; right: 16px; bottom: 16px; display: none; grid-template-columns: repeat(3, 54px);
+    grid-template-rows: repeat(3, 54px); gap: 6px; }
+  #pad button { border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(20,30,40,.8);
+    color: #dce8f2; font-size: 18px; }
+  #pad .up { grid-area: 1 / 2; } #pad .left { grid-area: 2 / 1; }
+  #pad .down { grid-area: 2 / 2; } #pad .right { grid-area: 2 / 3; }
+  @media (max-width: 720px) { #pad { display: grid; } #help { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="loading"><div><b>Building the world</b>running the recorded planet, then streaming the first tiles…</div></div>
+<div id="hud">
+  <h1>Spike 2.5 · live metre scale</h1>
+  <div class="row"><span class="muted">position</span><span id="h-pos">—</span></div>
+  <div class="row"><span class="muted">ground</span><span id="h-ground">—</span></div>
+  <div class="row"><span class="muted">origin rebases</span><span id="h-rebase">0</span></div>
+  <table>
+    <tr><td class="muted">resident tiles</td><td id="h-tiles">0</td></tr>
+    <tr><td class="muted">drawn / replaced</td><td id="h-own">0 / 0</td></tr>
+    <tr><td class="muted">tiles carrying holes</td><td id="h-holed">0</td></tr>
+    <tr><td class="muted">vegetation instances</td><td id="h-veg">0</td></tr>
+    <tr><td class="muted">triangles</td><td id="h-tris">0</td></tr>
+    <tr><td class="muted">draw calls</td><td id="h-calls">0</td></tr>
+    <tr><td class="muted">frame</td><td id="h-frame">—</td></tr>
+    <tr><td class="muted">built / disposed</td><td id="h-life">0 / 0</td></tr>
+    <tr><td class="muted">build cost (last)</td><td id="h-cost">—</td></tr>
+    <tr><td class="muted">pace</td><td id="h-pace">walk</td></tr>
+  </table>
+  <div class="row" style="margin-top:6px"><span class="warn" id="h-note">representative vegetation — presentation only</span></div>
+</div>
+<div id="help">
+  <b>W A S D</b> or arrows to walk · drag to turn · <b>Shift</b> to run · <b>R</b> to return to the start pose<br>
+  Terrain is recorded geography sampled through the cell-centred contract; the fine relief inside each cell is
+  <b>generated presentation detail</b>, not recorded elevation.
+</div>
+<div id="pad"><button class="up" data-key="w">▲</button><button class="left" data-key="a">◀</button>
+  <button class="down" data-key="s">▼</button><button class="right" data-key="d">▶</button></div>
+
+<script src="../../vis3d-surface-core.js"></script>
+<script src="../../sim.js"></script>
+<script src="../planet.js"></script>
+<script src="../sampling.js"></script>
+<script src="../scale.js"></script>
+<script src="../stream.js"></script>
+<script src="../representative.js"></script>
+<script>
+  /* Visible failure instead of a silent black page. This page is an experiment; a broken import should say so. */
+  window.addEventListener('error', function (e) {
+    var box = document.getElementById('loading');
+    if (box) { box.style.display = 'grid'; box.firstElementChild.innerHTML =
+      '<b>Prototype error</b><span style="color:#ffcf7a">' + (e.message || 'script error') + '</span>'; }
+  });
+</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

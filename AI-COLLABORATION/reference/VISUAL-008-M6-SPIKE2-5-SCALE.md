@@ -397,3 +397,75 @@ agrees with an independent recount (test E), rather than returning zero.
 
 Nothing in `scene.js`, `terrain.js`, `crowns.js`, `pop3d.js`, `index.html`, `sim.js`, saves or reference hashes changed.
 No merge, no threshold change, no self-acceptance.
+
+---
+
+# Live metre-scale landscape (Track B–E) and ownership corrections
+
+Experimental page: `spike2/live/index.html` (served at `/spike2/live/index.html`). It is isolated: no production module
+imports it, and it imports none of the production renderer.
+
+## What the slice actually does
+
+- Samples `P.elev` through `Vis3DSurface.heightAtCell(P, fi - 0.5, fj - 0.5)` — the Track A contract.
+- Plans and resolves residency with `stream.plan` / `stream.resolve`; **the mesh honours the hole rectangles**: quads whose
+  centre lies in a finer tile's hole are not emitted.
+- Builds one metre-scale terrain tile per resident subcell, with a generated relief term (three octaves, ≤ ~9 m, faded
+  below 20 m recorded elevation) and a water plane at the sea datum.
+- Instances representative vegetation from the recorded species shares (even split when ecology has not run), keyed by
+  tile and seed.
+- Walks continuously, turns, rebases its origin every 150 m, disposes evicted tiles, and regenerates identical keys on
+  return.
+
+## Measured on the integrated renderer (cloud browser, not the native rig)
+
+| Quantity | Value |
+| --- | --- |
+| Start pose | 52 resident tiles, 6,098 tile triangles, 4,165 vegetation instances, 103 draw calls, ground 66.1 m |
+| Resident tiles carrying holes | 2 (35 hole rectangles, quads skipped) |
+| Walk | 212 tiles built / 162 disposed, 2 rebases, tiles 50 |
+| Return home | 52 tiles, **tile keys identical to the start pose**, 392 built / 340 disposed total, 4 rebases |
+| Bench run (150 steps) | median frame 352.7 ms, p95 397.5 ms, worst 425.1 ms, 313,750 triangles / 106 calls peak, 18 rebases, 1,365 built / 1,314 disposed |
+| Boot | 547 ms |
+
+The frame times come from a cloud browser whose rAF runs at about 3 fps. They are an environment measurement; **no
+smoothness claim is made**.
+
+## Ownership questions resolved
+
+The seven duplicate observations in `representative.js` count instances sharing a 1/64 ownership microcell. They are
+**duplicate candidate proposals in the presentation layer**, not duplicate spatial ownership and not duplicate recorded
+population: the layer is presentation-labelled, recorded abundance is untouched, and the count is recomputed and matched
+against an independent recount in test E. After `resolve`, duplicate spatial ownership measured **0/1,188**, with the probe
+returning cover 3 when replacement is disabled, so the detector is real. Intentional transition overlap is bounded by
+construction: a coarser tile keeps its uncovered area and records finer tiles as holes, so the only overlap is a tile body
+crossing a band radius, never two levels drawing the same ground.
+
+## Polar coverage: an open defect
+
+Strengthening the polar check found a real failure rather than confirming one. At 89.9° the near band covers **12.7 %** of
+a 150 m disc, and the subcell aspect there is **573:1** (2.97 m east-west × 1,704 m north-south). The planner chooses the
+subdivision level from cell width, so at the pole it produces subcells far shorter in longitude than the disc while their
+north-south extent spans kilometres, and only the observer's own column is admitted. The rectangle/disc intersection test
+now used is correct and conservative; the level choice is what fails. A polar-aware subdivision (fewer longitude divisions
+toward the pole) is required and was **not** attempted here. The ownership suite records the measured 12.7 % and asserts it
+stays below 50 % so the defect cannot be quietly forgotten or quietly "fixed" by an assertion change.
+
+## Tracks F and G
+
+- Track F: `EMERGENT-COSMOS-001.md`, `LIFE-001.md` and `CIV-001.md` are published under
+  `AI-COLLABORATION/reference/`, indexed in `DESIGN-BIBLE-INDEX.md`. All three repository copies hash to the SHA-256
+  digests the attachment interface assigned to the supplied files (21,337 / 31,190 / 32,789 bytes), which is stronger
+  evidence of byte identity than the earlier transcription-only claim.
+- Track G: `spike2/live/` provides the reproducible entry point (`?bench=1&pace=90`, `window.__liveBench`) for the
+  qualified native rig. Integrated measurements exist for this environment only.
+
+## Status of Tracks B–E
+
+| Track | Status |
+| --- | --- |
+| B — minimum explorable landscape | **delivered as an experimental slice**: one forest biome, real tiles, streaming, holes honoured, rebasing, disposal, deterministic return |
+| C — visual quality | forest interior and edge are recognizable at human scale; grassland, coast, mountain and fungal scenes are **not** integrated |
+| D — interaction evidence | scripted walk captured in five screenshots plus JSON; continuous movement is real frames, but the capture used a distance-per-step multiplier because the cloud browser runs at ~3 fps |
+| E — performance | integrated measurements recorded; **no hardware claim**, native rig not used |
+| Polar coverage | **open defect**, 12.7 % at 89.9° |

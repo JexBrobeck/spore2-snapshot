@@ -1,0 +1,28 @@
+{
+  "what": "integrated live renderer, scripted walk (?bench=1&pace=90), Spike 2.5 Track E",
+  "measuredAt": "2026-12-02",
+  "environment": {
+    "kind": "cloud browser (Freebuff full-browser tab), not the qualified native Intel UHD 630 rig",
+    "userAgent": "Chrome/158 on macOS (Apple)",
+    "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro)",
+    "viewport": "1280x800",
+    "note": "requestAnimationFrame in this environment runs at roughly 3 frames per second, so these frame times are an environment measurement and not a hardware performance claim"
+  },
+  "scene": {
+    "planetRadiusMetres": 2500000,
+    "grid": "144x72 recorded elevation, constructor terrain only (ecology years not run in this page)",
+    "bands": { "near": { "radiusMetres": 130, "targetMetres": 40, "maxItems": 400 },
+               "mid": { "radiusMetres": 620, "targetMetres": 300, "maxItems": 700 } },
+    "vegetationPerM2": { "near": 0.021, "mid": 0.0009, "capPerTile": 900 },
+    "generatedDetailMetres": 9.0
+  },
+  "results": {
+    "bootMs": 547, "steps": 150, "wallMs": 51635.8, "frames": 145,
+    "medianFrameMs": 352.7, "p95FrameMs": 397.5, "worstFrameMs": 425.1,
+    "originRebases": 18, "residentTilesMax": 55, "residentTilesEnd": 51,
+    "trianglesMax": 313750, "drawCallsMax": 106,
+    "tilesBuilt": 1365, "tilesDisposed": 1314, "lastTileBuildMs": 0.1,
+    "drawn": 51, "replaced": 0, "vegetationInstances": 4165, "tileTriangles": 6098
+  },
+  "reproduce": "open spike2/live/index.html?bench=1&pace=90 and read window.__liveBench"
+}

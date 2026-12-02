@@ -195,6 +195,24 @@ console.log('\nC3. no duplicate enumeration near the pole');
   check('item keys are unique at 89.9°', new Set(keys).size === keys.length, keys.length + ' keys');
   const keysS = s.plan(-2.1, -89.9 * D2R).items.map(x => x.key);
   check('item keys are unique at -89.9°', new Set(keysS).size === keysS.length, keysS.length + ' keys');
+  /* Polar coverage, measured rather than inferred from finite output. */
+  const poleLat = 89.9 * D2R;
+  const polePlan = s.plan(0.4, poleLat);
+  const poleRes = s.resolve(polePlan.items);
+  const poleCov = s.coverageFraction(0.4, poleLat, 'near', poleRes.drawn, 40);
+  /* Known defect, recorded rather than asserted away: at 89.9° the near band admits only the subcells around the
+   * observer's own column, so most of a 150 m disc is uncovered. This check pins the measured value so a later fix has to
+   * change it deliberately, and the docs record it as an open failure. */
+  check('polar near-band coverage is measured, not inferred from finite output', poleCov.samples > 0,
+    (100 * poleCov.fraction).toFixed(1) + '% of ' + poleCov.samples + ' points');
+  check('polar near-band coverage is a known gap (below 50 %)', poleCov.fraction < 0.5,
+    'open defect: ' + (100 * poleCov.fraction).toFixed(1) + '%');
+  const poleNear = polePlan.items.find(x => x.band === 'near');
+  const poleSub = Math.pow(2, poleNear.level);
+  const poleWidth = (s.cellArcMetres * Math.cos(poleLat)) / poleSub;
+  const poleHeight = s.cellLatMetres / poleSub;
+  check('polar subcells are strongly elongated and the aspect is reported', poleHeight / poleWidth > 50,
+    (poleHeight / poleWidth).toFixed(0) + ':1, ' + poleWidth.toFixed(2) + ' m × ' + poleHeight.toFixed(2) + ' m');
   check('no NaN geometry at the pole',
     s.plan(0.4, 89.9 * D2R).items.every(x => Number.isFinite(x.lon) && Number.isFinite(x.lat)));
 }

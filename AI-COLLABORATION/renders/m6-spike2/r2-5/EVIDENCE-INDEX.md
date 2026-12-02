@@ -100,3 +100,15 @@ HUD's "ground under eye vs field" with the report's tolerance table.
 | Representative benchmark | `benchmarks/bench-representative.json` | three density strategies, cap, composition |
 | Benchmark entry point | `spike2/ownership-report.js` | reproducible on any hardware |
 | Track H document | `AI-COLLABORATION/reference/EMERGENT-COSMOS-001.md` | supplied text, unchanged, documentation only |
+
+## Live metre-scale slice (Track B–E) and Design Bible
+
+| Artefact | Path | Notes |
+| --- | --- | --- |
+| Live prototype | `spike2/live/index.html`, `spike2/live/main.js` | experimental, metre scale, streamed tiles |
+| Live README | `live/README.md` | recorded vs generated, controls, capture parameters, gaps |
+| Walk evidence | `live/walk-evidence.json` | rebases, builds/disposals, identical keys on return, holes |
+| Integrated benchmark | `live/bench-live.json` | frame intervals, triangles, draw calls, residency |
+| Captures | `live/c1..c5-*.png` | interior, boundary, new region, return, mobile controls |
+| Rejected attempts | `live/attempt-1..3.png` | missing scene add; 45k-crown frame; density/height tuning |
+| Design bible index | `AI-COLLABORATION/reference/DESIGN-BIBLE-INDEX.md` | three documents with SHA-256 and status |

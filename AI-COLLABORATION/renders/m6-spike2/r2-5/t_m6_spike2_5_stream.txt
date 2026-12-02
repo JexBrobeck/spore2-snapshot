@@ -6,7 +6,7 @@ ok   mid band is capped  [63/900]
 ok   far band is capped  [700/700]
 ok   items are sorted by distance
 ok   every item is inside its band radius plus half a subcell diagonal
-ok   band-edge excess is bounded by half a subcell, not open-ended  [max 17.8% of radius]
+ok   band-edge excess is bounded by half a subcell, not open-ended  [max -0.0% of radius]
 ok   near items are finely subdivided  [level 11]
 ok   band resolution is ordered near < mid < far  [near:11 mid:8 far:5]
 ok   band counts are reported
@@ -15,7 +15,7 @@ ok   plans are bounded in total  [807]
 B. continuous walking
 ok   no NaN in local coordinates over 240 steps
 ok   residency changes incrementally  [0.2 items/step]
-ok   no single step replaces the whole plan  [3/807 items]
+ok   no single step replaces the whole plan  [2/803 items]
 ok   the plan stays bounded while walking
 ok   walking accumulates distance
 
@@ -34,7 +34,7 @@ ok   subcell geography is identical
 
 E. disposal
 ok   resident map never exceeds the cap  [400/400]
-ok   evictions are reported  [49844 evicted]
+ok   evictions are reported  [49563 evicted]
 ok   resident count is bounded after the walk
 ok   re-entering a disposed region regenerates identical keys
 

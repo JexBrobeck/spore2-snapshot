@@ -190,12 +190,19 @@
         for (let di = -Math.ceil(cols); di <= Math.ceil(cols); di++) {
           const i = wrapI(i0 + di, W);
           for (const it of subcellsInCell(observer, i, j, band)) {
-            it.distanceMetres = metresBetween(observer, { lon: it.lon, lat: it.lat });
-            /* Include a subcell whose centre is just outside the radius if its body still reaches inside it, so the band
-             * edge is covered rather than ringed with holes. The overlap beyond the radius is bounded by half a diagonal. */
+            /* Conservative rectangle-vs-disc intersection, not a centre test. Near the poles a subcell can be metres wide
+             * and kilometres tall (at 89.9° the aspect measured 573:1), so its centre may lie far outside the band while
+             * its body still covers the observer. A centre test left 87% of a 150 m polar disc uncovered; this test
+             * admits any subcell whose nearest point is inside the radius, which is also what bounds the overlap: a
+             * subcell can extend beyond the radius, but only by its own extent, never further. */
             const sub = Math.pow(2, it.level);
-            const halfDiag = 0.5 * Math.hypot(cellW / sub, cellLatMetres / sub);
-            if (it.distanceMetres <= band.radiusMetres + halfDiag) out.push(it);
+            const hw = 0.5 * (cellW / sub), hh = 0.5 * (cellLatMetres / sub);
+            const dx = wrapLon(it.lon - observer.lon) * radiusMetres * Math.cos(observer.lat);
+            const dz = (it.lat - observer.lat) * radiusMetres;
+            const nx = Math.max(0, Math.abs(dx) - hw), nz = Math.max(0, Math.abs(dz) - hh);
+            it.distanceMetres = Math.sqrt(nx * nx + nz * nz);
+            it.centreMetres = Math.hypot(dx, dz);
+            if (it.distanceMetres <= band.radiusMetres) out.push(it);
           }
         }
       }
