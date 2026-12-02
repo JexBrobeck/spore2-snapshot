@@ -1,10 +1,11 @@
 """Compare decoded RGBA bytes. Identical dimensions are required."""
 import hashlib
 import json
+import sys
 from pathlib import Path
 from PIL import Image
 
-root = Path(__file__).resolve().parent
+root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent
 results = []
 for pair in (1, 2, 3):
     paths = [root / f"{variant}-{pair}.png" for variant in ("baseline", "candidate")]
@@ -25,3 +26,4 @@ for pair in (1, 2, 3):
         "maximumChannelDelta": max(deltas),
     })
 print(json.dumps(results, indent=2))
+

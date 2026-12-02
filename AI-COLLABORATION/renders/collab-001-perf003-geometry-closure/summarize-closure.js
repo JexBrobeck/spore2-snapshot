@@ -1,4 +1,4 @@
-const args=process.argv[2], sum=require(args+'/summarize-native.js');
+const args=require('node:path').resolve(process.argv[2] || __dirname), sum=require('./summarize-native.js');
 for(const p of [1,2,3])for(const k of ['baseline','candidate']){
  const r=require(args+'/'+k+'-'+p+'.json'), w=r.windows[0], times=sum.summarize(r)[0].observations;
  const round=x=>+x.toFixed(1);
@@ -11,3 +11,4 @@ for(const p of [1,2,3])for(const k of ['baseline','candidate']){
    cycles:w.resourceCycles.map(c=>[c.active.resident,c.exited.geometries,c.reentered.resident,c.exited.textures]),
    disposed:w.afterDispose,hashes:[w.activeFingerprint,w.finalFingerprint]}));
 }
+

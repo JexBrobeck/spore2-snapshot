@@ -28,6 +28,7 @@ The intercepted network records identify the generic net::ERR_FAILED in every co
 
 ## Reproduction
 
-Run run-comparison.ps1 from this evidence directory in the documented sibling-worktree layout. It uses the same installed Chrome and audit dependencies as the earlier comparison and alternates implementation order by pair. Use node summarize-closure.js with this evidence directory as the argument to regenerate the JSONL table, and python compare-pixels.py to regenerate decoded RGBA verification. The collection code archives the screenshots, request logs, nested spans, rAF stamps, renderer counts, and fingerprints.
+In the documented sibling-worktree layout, set ISOLATION_OUTPUT to an existing empty directory and run run-comparison.ps1 from this evidence directory. It uses the same installed Chrome and audit dependencies as the earlier comparison and alternates implementation order by pair. Use node summarize-closure.js with the result directory as the argument to regenerate the JSONL table, and python compare-pixels.py with that same argument to regenerate decoded RGBA verification. The collection code archives the screenshots, request logs, nested spans, rAF stamps, renderer counts, and fingerprints.
 
 The diagnostic comparison is complete. No production integration, further optimization, threshold or reference-hash changes, formal M1 performance run, or main merge. PERF-003 remains unresolved and acceptance remains withheld.
+
