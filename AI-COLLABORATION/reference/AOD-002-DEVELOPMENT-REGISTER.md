@@ -448,3 +448,51 @@ refused, so the sweep can no longer hide a skip.
 A failed geometry-cache admission still increments `suppressed` without a distinct cause. Per the
 auditor's own instruction this is deferred to cache-saturation verification rather than guessed at now; the cap has not
 been reached in any run (10 of 64 fungal variants, 20–22 of 240 flora entries).
+
+### WP-03b-fix — five corrections, each measured
+
+**1. Resident accounting.** With the fungal module active, `instances` now carries only organisms it admitted: an
+allocated-but-suppressed fungus is not a resident. The tile reports `allocated`, `written`, `suppressed`, and
+`instancesEnumerated` — the last counted by walking the tile's scene graph for `fungus:*` instanced meshes, not by
+trusting the write counter. Measured over 56 tiles: allocated 2,647 = written 2,487 + suppressed 160; enumerated 2,487 =
+written; resident fungal identities 2,487 = written.
+
+**2. Geometry identity.** Cache keys are now documented phenotype classes: `species | humidity bin | substrate bin |
+light bin` at three bins per axis, with the class centre used for construction. Every geometry-defining input is in the
+key, so the first-arrival lineage or habitat can no longer decide an unrelated organism's appearance; a different input
+lands in a different class. The site resolves to 168 classes over 6 variant geometries.
+
+**3. Provenance.** No invented growth or presentation default is passed as a recorded trait. The descriptor is built from
+the species identity alone and the class habitat applied explicitly, reporting `derived-class` — 2,487 of 2,487 in the
+default run. `morphologySource: 'derived'` is stated per record, and `provisional` distinguishes an unowned organism from
+an authoritative individual identity (owner key null → provisional, not a first-come claim).
+
+**4. Grounding.** The footprint handed to `ground()` is the built body's own extent multiplied by the scale that will
+actually be applied, so a larger body sinks by its real footprint. Water, slope above the module limit, non-finite
+heights and gradient-dependent mat tilt are exercised in `tests/t_wp03b_fungi.js`; a non-finite sample yields finite
+numbers rather than NaN reaching the scene.
+
+**5. Suppression.** Five distinct causes: organism limit, triangle limit, grounding rejection, invalid
+descriptor/construction failure, cache refusal. Every suppressed organism has exactly one; the totals reconcile to
+`suppressed` in every configuration measured.
+
+Live renderer, `site=fungus`, 56 tiles, flags exercised individually and together:
+
+| Configuration | Written | Suppressed | Triangles | Max tile | Over cap | Causes reconcile |
+|---|---|---|---|---|---|---|
+| default (no flags) | 0 | 0 | 0 | 0 | 0 | yes |
+| `flora=1` only | 0 | 0 | 0 | 0 | 0 | yes |
+| `fungi=1` only | 2,487 | 160 (triangles) | 281,962 | 5,856 / 6,000 | 0 | yes |
+| `flora=1&fungi=1` | 2,487 | 160 (triangles) | 281,962 | 5,856 / 6,000 | 0 | yes |
+| both, `fungiTris=0&floraTris=0` | 0 | 2,647 (triangles) | 0 | 0 | 0 | yes |
+| `fungi=1&fungiOrgs=3` | 168 (= 3 × 56) | 2,479 (organisms) | 14,976 | 360 | 0 | yes |
+
+Traversal and return: forest then back to the fungus site reproduced 2,487 bodies exactly. No page or console errors in
+any run. The default path remains untouched (3,740 presented on the fungus site with no flags, crown loop drawing fungi).
+
+**Sweep correction, per the disposition:** the boundary list already contained all three LOD defaults, so the earlier 312
+included 24 repeated executions. The test now runs 288 unique configurations and states the 24 duplicates it removed.
+
+**Still open, not claimed:** FL-04 herbaceous budgets; the fungal winding and continuity findings; regional budgets; cache
+saturation (6 of 64 fungal variants, 20–22 of 240 flora entries — the refusal cause is implemented but has not been
+exercised); M6-REP-01 continuity. No acceptance evidence was manufactured for unavailable fixtures.
