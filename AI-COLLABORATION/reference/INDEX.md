@@ -50,3 +50,4 @@ with `git log --follow`.
 - A **developer-reported** result is not an independent verification.
 - **Historical** evidence is never rewritten; superseded documents keep their revisions and gain a pointer to their
   successor.
+| M6-EDGE-01 mixed-resolution terrain continuity | `AI-COLLABORATION/reference/M6-EDGE-01-CONTINUITY.md` | 1 | branch `m6-edge-01-continuity` from `b27450c` | Fine boundary vertices constrained to the coarse piecewise-linear edge; 7.0463 m reproduced and reduced to 8.8e-11 m in Node. Normals and vegetation still sample the unconstrained field; no browser verification | 2026-12-02 |
