@@ -284,6 +284,7 @@ function leafAnchor(pos, dir, traits, depth, rnd) {
       dir[2] + (rnd() - 0.5) * 0.7,
     ]),
     size: traits.leafSize * (0.65 + 0.7 * rnd()) * (1 - depth * 0.08),
+    depth,
     quads: traits.leafQuads || 2,
     style: traits.leafStyle || 'cluster',
     roll: rnd() * TAU,
@@ -312,7 +313,12 @@ export function treeSpec(seed, opts = {}) {
   const lod = Number.isFinite(opts.lod) ? clamp(Math.round(opts.lod), 0, 2) : null;
   const traits = traitsFor(seed, habitat, chosen.species, lod);
   const lodBudget = lod === null ? DEFAULT_TREE_BUDGET : LOD_BUDGETS[lod];
-  const budget = Number.isFinite(opts.budget) ? Math.max(64, opts.budget) : lodBudget;
+  /* Documented bounded fallback: a request below the smallest representable tree (one four-sided segment with both caps,
+   * 16 triangles) is raised to that floor and the raise is recorded, rather than silently pretending to honour it. */
+  const requested = Number.isFinite(opts.budget) ? opts.budget : lodBudget;
+  const minimumRepresentable = 16;
+  const budget = Math.max(minimumRepresentable, requested);
+  const budgetFallback = budget !== requested ? { requested: requested, applied: budget } : null;
   /* The cap is a construction rule, not a report: a small budget gets a shallower, coarser skeleton instead of a tree
    * that overruns and then claims it did not. 400 triangles buys two generations at five sides; 64 buys one. */
   const depthCap = budget >= 1500 ? 4 : budget >= 400 ? 2 : 1;
@@ -320,8 +326,8 @@ export function treeSpec(seed, opts = {}) {
   const trunkSides = clamp(Math.round(opts.trunkSides || (budget >= 800 ? 7 : budget >= 300 ? 5 : 4)), 4, 12);
   const sidesFor = (depth) => (depth === 0 ? trunkSides : depth === 1 ? 6 : depth === 2 ? 5 : 4);
 
-  const segments = [];
-  const candidates = [];
+  let segments = [];
+  let candidates = [];
   const rnd = stream(seed, 'tree');
 
   function grow(start, dir, length, radius, depth) {
@@ -385,14 +391,39 @@ export function treeSpec(seed, opts = {}) {
   for (let k = 0, seg = 1; k < maxDepth; k += 1) { reach += seg; seg *= traits.internode; }
   grow([0, 0, 0], rootDir, traits.height / Math.max(1, reach), traits.trunkRadius, 0);
 
-  const woodTriangles = segments.reduce(
+  /* FL-03: the cap is enforced, not reported. Wood is measured from the emitted segments, a foliage allowance is
+   * reserved before leaves are chosen, and when the skeleton alone would overrun, the deepest generation is pruned and
+   * the new tips are capped so the surface stays closed. A budget that cannot pay for even one closed segment is
+   * rejected with an explicit error. */
+  const woodCost = (list) => list.reduce(
     (n, s) => n + s.sides * 2 + (s.capStart ? s.sides : 0) + (s.capEnd ? s.sides : 0), 0,
   );
+  const trisPerLeafPre = 2 * traits.leafQuads;
+  const leafReserve = Math.min(Math.floor(budget * 0.25), candidates.length * trisPerLeafPre);
+  let woodTriangles = woodCost(segments);
+  let usedDepth = maxDepth;
+  let pruned = 0;
+  while (woodTriangles + leafReserve > budget && usedDepth > 0) {
+    usedDepth -= 1;
+    for (const seg of segments) if (seg.depth >= usedDepth) seg.capEnd = true;
+    segments = segments.filter((seg) => seg.depth <= usedDepth);
+    candidates = candidates.filter((c) => c.depth <= usedDepth);
+    pruned += 1;
+    woodTriangles = woodCost(segments);
+  }
+  if (woodTriangles > budget) {
+    throw new Error(`tree budget ${budget} below the minimum representable ${woodTriangles} for this morphology`);
+  }
   const room = Math.max(0, budget - woodTriangles);
   /* Leaf styles emit 1, 2 or 3 quads per anchor (§4). The thinning divisor must be the style's own triangle count,
    * otherwise a frond tree overruns a budget that the two-quad maths said it fit. */
   const trisPerLeaf = 2 * traits.leafQuads;
   const leaves = thinEvenly(candidates, Math.min(candidates.length, Math.floor(room / trisPerLeaf)));
+  const emittedTriangles = woodTriangles + leaves.length * trisPerLeaf;
+  if (emittedTriangles > budget) {
+    /* Unreachable by construction; kept as a guard so a future change cannot silently reintroduce the overshoot. */
+    throw new Error(`emitted ${emittedTriangles} exceeds budget ${budget}`);
+  }
 
   return {
     kind: 'tree',
@@ -421,6 +452,12 @@ export function treeSpec(seed, opts = {}) {
       leaves: leaves.length,
       woodTriangles,
       leafTriangles: leaves.length * 2 * traits.leafQuads,
+      leafReserve,
+      emittedTriangles,
+      budgetMet: emittedTriangles <= budget,
+      prunedGenerations: pruned,
+      usedDepth,
+      budgetFallback,
     },
   };
 }

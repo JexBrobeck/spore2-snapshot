@@ -55,7 +55,12 @@ const PACE = (function () {
  */
 const FLORA_ON = /[?&]flora=1/.test(location.search);
 let FLORA_MODULE = null, floraLoadError = '';
-const FLORA_TILE_CAP = 220;      // organism ceiling per tile, the flora counterpart of VEG_CAP_PER_TILE
+/* Organism ceiling per tile, the flora counterpart of VEG_CAP_PER_TILE. `?floraOrgs=N` drives it for negative controls
+ * so organism and triangle suppression can be observed binding separately. */
+const FLORA_TILE_CAP = (function () {
+  const m = /[?&]floraOrgs=(\d+)/.exec(location.search);
+  return m ? Math.max(0, parseInt(m[1], 10)) : 220;
+})();
 /* Hard ceiling on emitted flora triangles per tile, canopy included. `?floraTris=N` overrides it for negative controls:
  * an enforcement claim is worthless unless the cap has been driven below demand and observed to bite. */
 const FLORA_TILE_TRIS = (function () {
@@ -235,12 +240,15 @@ function addFloraInstances(group, kept, ctx) {
   const order = [...buckets.values()].sort((a, b) => (a.morphology < b.morphology ? -1 : a.morphology > b.morphology ? 1 : (a.lineage < b.lineage ? -1 : 1)));
   let budget = FLORA_TILE_CAP, triBudget = FLORA_TILE_TRIS;
   let organisms = 0, matrices = 0, canopyMatrices = 0, triangles = 0, crownTriangles = 0,
-    meshes = 0, suppressed = 0, suppressedByTriangles = 0;
+    meshes = 0, suppressed = 0, suppressedByTriangles = 0, suppressedByOrganisms = 0;
   const speciesList = [], records = [], perMorphology = {};
   for (const b of order) {
     if (budget <= 0 || triBudget <= 0) {
+      /* Exhausted budget: every organism here is lost to a named cause, never left unattributed. When both limits are
+       * already spent the triangle cause is reported once, so a loss is still counted exactly once. */
       suppressed += b.entries.length;
-      if (triBudget <= 0 && budget > 0) suppressedByTriangles += b.entries.length;
+      if (budget <= 0 && triBudget > 0) suppressedByOrganisms += b.entries.length;
+      else suppressedByTriangles += b.entries.length;
       continue;
     }
     const variantEntry = floraVariant({ lineage: b.lineage, morphology: b.morphology, lod: lod, variant: b.variant });
@@ -250,12 +258,17 @@ function addFloraInstances(group, kept, ctx) {
      * for, so the emitted triangle count cannot exceed `FLORA_TILE_TRIS` by construction. */
     const cost = (variantEntry.triangles || 0) + (variantEntry.crown ? 20 : 0);
     const affordable = cost > 0 ? Math.floor(triBudget / cost) : budget;
-    const allowed = Math.min(budget, affordable);
+    const triRoom = affordable;
+    const orgRoom = budget;
+    const allowed = Math.min(orgRoom, triRoom);
     if (allowed <= 0) { suppressed += b.entries.length; suppressedByTriangles += b.entries.length; continue; }
     const take = b.entries.slice(0, allowed);
     if (b.entries.length > take.length) {
-      suppressed += b.entries.length - take.length;
-      if (affordable < b.entries.length) suppressedByTriangles += b.entries.length - take.length;
+      /* Disjoint attribution: when both limits bind, the one that actually stopped this bucket is reported, once. A loss
+       * is not counted against both causes, and the tighter limit is the one named. */
+      const lost = b.entries.length - take.length;
+      suppressed += lost;
+      if (triRoom < orgRoom) suppressedByTriangles += lost; else suppressedByOrganisms += lost;
     }
     budget -= take.length;
     triBudget -= take.length * cost;
@@ -338,7 +351,8 @@ function addFloraInstances(group, kept, ctx) {
     fungus: fungus, presented: organisms + fungus,
     triangles: triangles, crownTriangles: crownTriangles,
     trianglesPerOrganism: organisms ? +(triangles / organisms).toFixed(1) : 0,
-    triangleCap: FLORA_TILE_TRIS, triangleBudgetRemaining: triBudget, suppressedByTriangles: suppressedByTriangles,
+    triangleCap: FLORA_TILE_TRIS, triangleBudgetRemaining: triBudget,
+    suppressedByTriangles: suppressedByTriangles, suppressedByOrganisms: suppressedByOrganisms,
     meshes: meshes, lod: lod, species: speciesList,
     perMorphology: perMorphology, suppressed: suppressed, records: records, generated: true };
 }
