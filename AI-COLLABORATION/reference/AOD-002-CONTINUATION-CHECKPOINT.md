@@ -19,6 +19,12 @@ Written at the end of the second AOD-002 session. Read this first; it is enough 
   of the register and must not be started inside the visual or biologic integration work. Codex runs the
   authoritative probe pass after PERF-003. Published at `ac2802c` on `m6-spike-2-5-scale`; the two archived files
   are byte-identical to the supplied documents (SHA-256 `1b13724f…` and `89a48c21…`).
+- **AOD-002-AUDIT-02** (biology, 19 findings) is archived at `AI-COLLABORATION/reference/AOD-002-AUDIT-PART-2-BIOLOGY.md`
+  with its probe at `audit-tools/aod002-biology-probes.mjs`. Executed on an archive of the frozen target `d14fe95`
+  (0 passed, 13 failed) and at head `a624bf0` (1 passed, 12 failed), recorded in
+  `AOD-002-AUDIT-PART-2-BIOLOGY-RUN.md`. Queue F reconciles it: FU-02 already fixed, FL-02/FL-06 are the WP-02b
+  canopy defect, FL-01/FU-01/SET-04 are one winding family, and FL-03 regressed since the freeze. BIO-ADAPTER-01 is a
+  queued contract, not an authorization.
 - Register: `AOD-002-DEVELOPMENT-REGISTER.md`. Environment limits: `AOD-002-ENVIRONMENT-CAPABILITIES.md`.
 
 ## What the browser changed
