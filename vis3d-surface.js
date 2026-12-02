@@ -7,6 +7,7 @@
  * Rebuild discipline: surfaceStructureKey decides when geometry is rebuilt; surfaceEcologyKey decides when recorded
  * cover/relief changed and the scene is refreshed in place. A changing world never freezes behind a stale key.
  */
+import { createShaderReadiness } from './vis3d-shader-readiness.js';
 import * as THREE from './vendor/three/three.module.min.js';
 import { plantGeometry, fungusGeometry, animalGeometries, ANIMAL_PARTS } from './vis3d-models.js';
 import { createFrameRecorder, FRAME_LIMITS } from './vis3d-frame-record.js';
@@ -72,7 +73,7 @@ export function createSurface(opts) {
   let snap = null, P = null, world = null, k = -1, win = null, biome = null;
   let structural = '', ecology = '', terrainKey = '';
   let preparation = null, preparationStarted = null, preparationFrames = 0;
-  let preparationMs = null, submitted = false;
+  let preparationMs = null, submitted = false, shaders = null, previousShaderState = null;
   let active = false, entering = 0, time = 0;
   let yaw = 0.62, pitch = 0.34, dist = 15.5, camDist = 15.5;
   const target = new THREE.Vector3();
@@ -416,11 +417,19 @@ export function createSurface(opts) {
       if (!o.stagedEntry && sn && sn.focus >= 0) { setStructural(sn); updateSky(); updateCamera(0); }
     },
     exit() { active = false; clearContent(true); dropAnimals(); recorder.clear(); if (scene.fog) { /* keep the scene for the next entry */ } structural = ''; ecology = ''; },
-    frame(sn, dt) {
+    frame(sn, dt, renderer) {
       if (!sn || !sn.planet || !(sn.focus >= 0)) return;
       snap = sn;
       const key = S.surfaceStructureKey(sn.planet, sn.focus, sn.tier || 'high');
-      if (o.stagedEntry && !submitted) {
+      if (shaders && !submitted &&
+          (key !== structural || sn.planet !== P || (sn.system || sn.planet) !== world)) {
+        shaders.cancel('presentation-replaced');
+        previousShaderState = shaders.info();
+        shaders = null;
+      }
+      if (shaders && !submitted) {
+        if (!shaders.poll()) return false;
+      } else if (o.stagedEntry && !submitted) {
         preparationStarted ??= performance.now();
         preparationFrames++;
         if (!preparation || preparation.key !== key || sn.planet !== P || (sn.system || sn.planet) !== world) {
@@ -429,6 +438,13 @@ export function createSurface(opts) {
         if (!preparation.work.next().done) return false;
         preparation = null;
         preparationMs = performance.now() - preparationStarted;
+        if (renderer) {
+          shaders = createShaderReadiness();
+          shaders.begin(renderer, scene, cam);
+          // Let preparation finish in its own callback. Do not update the presentation clock
+          // or construct the scene again while the completed shader set is pending.
+          return false;
+        }
       }
       // Only complete presentation frames advance this local clock. Pending work leaves it at zero,
       // so the first staged frame matches the first synchronous frame at the same dt.
@@ -449,6 +465,7 @@ export function createSurface(opts) {
       return { pending: !submitted, frames: preparationFrames, elapsedMs: preparationMs };
     },
     isSubmitted() { return submitted; },
+    shaderInfo() { return shaders ? { ...shaders.info(), previous: previousShaderState } : previousShaderState; },
     resize(w, h) { cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); },
     orbit(dx, dy) { yaw -= dx * 0.005; pitch = S.clamp(pitch + dy * 0.004, 0.04, 1.18); },
     zoom(f) {
@@ -482,7 +499,8 @@ export function createSurface(opts) {
       };
     },
     clear() { clearContent(true); dropAnimals(); recorder.clear(); structural = ''; ecology = ''; },
-    dispose(retainGeometry = false) {
+    dispose(retainGeometry = false, reason = 'surface-disposed') {
+      if (!submitted) shaders?.cancel(reason);
       let retainedTerrain;
       preparation = null;
       if (retainGeometry && o.geometryCache && terrain && (!o.stagedEntry || submitted)) {

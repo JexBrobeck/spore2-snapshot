@@ -77,6 +77,7 @@ export function create(canvas, opts) {
   const geometryCache = createSurfaceGeometryCache();
   const o = opts || {};
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: o.tier !== 'low', alpha: false, powerPreference: 'high-performance' });
+  let disposed = false;
   let dead = false; // set by context loss; nothing is drawn or picked through a lost context
   renderer.setPixelRatio(1); // the buffer is sized explicitly below, under the same 900k-pixel cap as the 2D canvas
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -195,7 +196,7 @@ export function create(canvas, opts) {
 
   /* ---------- camera state, per mode ---------- */
   const camState = { globe: { yaw: 0.5, pitch: 0.25, dist: 3.1 }, system: { yaw: 0.55, pitch: 0.42, dist: 15 } };
-  let mode = 'globe', surface = null;
+  let mode = 'globe', surface = null, lastShaderState = null;
   function placeCamera(cam, s, target) {
     const cp = Math.cos(s.pitch);
     cam.position.set(s.dist * cp * Math.sin(s.yaw), s.dist * Math.sin(s.pitch), s.dist * cp * Math.cos(s.yaw));
@@ -217,13 +218,21 @@ export function create(canvas, opts) {
     lastYear = P.year;
   }
 
+  function disposeSurface(retainGeometry, reason) {
+    if (!surface) return;
+    surface.dispose(retainGeometry, reason);
+    lastShaderState = surface.shaderInfo();
+    surface = null;
+  }
+
   const api = {
     /** Which view the module is drawing: 'globe' or 'system'. */
     setMode(m) {
       if (m === mode) return;
-      if (mode === 'surface' && surface) { surface.dispose(true); surface = null; }
+      if (mode === 'surface') disposeSurface(true, 'view-changed');
       mode = m; focused = null; focusTarget.set(0, 0, 0);
       if (m === 'surface') {
+        lastShaderState = null;
         surface = createSurface({ tier: (snapshot && snapshot.tier) || o.tier || 'high', geometryCache, stagedEntry: true });
         surface.enter(snapshot);
         surface.resize(api.cssW || 640, api.cssH || 360);
@@ -259,7 +268,7 @@ export function create(canvas, opts) {
 
       if (mode === 'surface') {
         if (!surface) { surface = createSurface({ tier: snap.tier, geometryCache, stagedEntry: true }); surface.enter(snap); }
-        if (surface.frame(snap, dt)) surface.render(renderer);
+        if (surface.frame(snap, dt, renderer)) surface.render(renderer);
       } else if (mode === 'globe') {
         placeCamera(globeCam, camState.globe);
         renderer.render(globeScene, globeCam);
@@ -326,18 +335,24 @@ export function create(canvas, opts) {
     },
     info() {
       return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
-        surface: api.surfaceInfo(), preparation: surface?.preparationInfo() ?? null };
+        surface: api.surfaceInfo(), preparation: surface?.preparationInfo() ?? null,
+        shaderReadiness: surface ? surface.shaderInfo() : lastShaderState };
     },
     /** The live surface: counts, real agents and the pose the renderer used (page-test evidence). */
     surfaceInfo() { return surface?.isSubmitted() ? surface.surfaceInfo() : null; },
     surfaceDebug() { return surface?.isSubmitted() ? surface.debug() : null; },
-    surfaceExit(retainGeometry = true) {
-      if (surface) { surface.dispose(retainGeometry); surface = null; }
+    surfaceExit(retainGeometry = true, reason = 'surface-exit') {
+      disposeSurface(retainGeometry, reason);
       if (!retainGeometry) geometryCache.clear();
       if (mode === 'surface') mode = 'globe';
     },
     dispose() {
-      if (surface) { surface.dispose(); surface = null; }
+      if (disposed) return;
+      disposed = true;
+      dead = true;
+      canvas.removeEventListener('webglcontextlost', contextLost);
+      canvas.removeEventListener('webglcontextrestored', contextRestored);
+      disposeSurface(false, 'renderer-disposed');
       geometryCache.clear();
       if (surfaceTex) surfaceTex.dispose();
       if (cloudTex) cloudTex.dispose();
@@ -347,8 +362,15 @@ export function create(canvas, opts) {
     }
   };
   /* The module owns the context it created: loss must stop drawing and tell the loader, which restores the flat map. */
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; api.surfaceExit(false); if (o.onLost) o.onLost(); });
-  canvas.addEventListener('webglcontextrestored', () => { if (o.onRestored) o.onRestored(); });
+  function contextLost(event) {
+    event.preventDefault();
+    dead = true;
+    api.surfaceExit(false, 'context-lost');
+    o.onLost?.();
+  }
+  function contextRestored() { o.onRestored?.(); }
+  canvas.addEventListener('webglcontextlost', contextLost);
+  canvas.addEventListener('webglcontextrestored', contextRestored);
 
   api.cssW = canvas.clientWidth || 640; api.cssH = canvas.clientHeight || 360; api.dpr = o.dpr || 1;
   api.resize(api.cssW, api.cssH, api.dpr);

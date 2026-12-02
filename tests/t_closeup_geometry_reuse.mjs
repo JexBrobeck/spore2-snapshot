@@ -338,3 +338,71 @@ test('rapid staged cancellation disposes each acquired resource without caching 
     assert.equal(cache.take(sn.planet, sn.system, sn.focus, sn.tier), null);
   }
 });
+
+test('shader readiness preserves one completed scene and presentation clock while polling', () => {
+  const sn = {...fixture(), patch:{agents:[]}, tier:'low'};
+  const surface = createSurface({stagedEntry:true});
+  const sync = createSurface({});
+  const material = {}, program = {isReady:()=>ready};
+  let ready = false, compiles = 0;
+  const renderer = {
+    extensions:{has:()=>true},
+    properties:{get:()=>({currentProgram:program})},
+    compile(scene, camera) {
+      compiles++;
+      assert.ok(scene.children[0].children.some(mesh=>mesh.userData.kind==='plant'));
+      assert.ok(camera.isPerspectiveCamera);
+      return new Set([material]);
+    }
+  };
+  try {
+    surface.enter(sn);
+    assert.equal(surface.frame(sn,0.025,renderer),false);
+    assert.equal(surface.frame(sn,0.025,renderer),false);
+    for (let i=0;i<4;i++) assert.equal(surface.frame(sn,0.08,renderer),false);
+    assert.equal(surface.preparationInfo().frames,2);
+    assert.equal(surface.shaderInfo().polls,4);
+    assert.equal(surface.debug().frame.at,0);
+    assert.equal(compiles,1);
+    ready=true;
+    assert.equal(surface.frame(sn,0.025,renderer),true);
+    sync.enter(sn);
+    sync.frame(sn,0.025);
+    assert.deepEqual(snapshot(surface).descriptors,snapshot(sync).descriptors);
+    assert.equal(surface.debug().frame.at,0.025);
+  } finally {
+    surface.dispose();
+    sync.dispose();
+  }
+});
+
+test('replacing a pending scene cancels its programs before starting the new tier/world', () => {
+  const sn = fixture();
+  const replacement = {...fixture(),tier:'low'};
+  const surface = createSurface({stagedEntry:true});
+  let compiled = 0, stalePolls = 0;
+  const renderer = {
+    extensions:{has:()=>true},
+    properties:{get: token=>({currentProgram:{isReady() {
+      if (token===1) stalePolls++;
+      return token===2;
+    }}})},
+    compile(){return new Set([++compiled]);}
+  };
+  try {
+    surface.enter(sn);
+    surface.frame(sn,0.016,renderer);
+    surface.frame(sn,0.016,renderer);
+    assert.equal(surface.shaderInfo().state,'pending');
+    assert.equal(surface.frame(replacement,0.016,renderer),false);
+    assert.equal(surface.shaderInfo().state,'cancelled');
+    assert.equal(surface.frame(replacement,0.016,renderer),false);
+    assert.equal(surface.shaderInfo().previous.reason,'presentation-replaced');
+    assert.equal(surface.frame(replacement,0.016,renderer),true);
+    assert.equal(stalePolls,0);
+    assert.equal(compiled,2);
+    assert.deepEqual(surface.surfaceInfo().budget,core.tierProfile('low'));
+  } finally {
+    surface.dispose();
+  }
+});
