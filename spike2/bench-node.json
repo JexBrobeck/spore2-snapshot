@@ -1,0 +1,281 @@
+{
+  "generatedAt": "2026-12-01T23:54:01.311Z",
+  "environment": {
+    "node": "v24.22.1",
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "AMD Ryzen 7 3800X 8-Core Processor",
+    "cores": 2,
+    "exposeGc": true
+  },
+  "storage": {
+    "records": 11913,
+    "retained": 11913,
+    "residual": 0,
+    "near": 2558,
+    "layouts": {
+      "object": {
+        "retainedHeapKiB": 2418.118,
+        "retainedHeapBytesPerRecord": 207.853,
+        "heapMethod": "8 stores retained, settled heap delta / 8",
+        "constructionMs": 1.473,
+        "rankingMs": 6.31,
+        "arithmeticKiB": 1768.336,
+        "arithmeticBytesPerRecord": 152,
+        "deterministicReadBack": true,
+        "rankRetained": 500
+      },
+      "packed": {
+        "retainedHeapKiB": 5,
+        "retainedHeapBytesPerRecord": 0.43,
+        "heapMethod": "8 stores retained, settled heap delta / 8",
+        "constructionMs": 1.23,
+        "rankingMs": 4.522,
+        "arithmeticKiB": 360.647,
+        "arithmeticBytesPerRecord": 31,
+        "deterministicReadBack": true,
+        "rankRetained": 500
+      },
+      "hybrid": {
+        "retainedHeapKiB": 115.791,
+        "retainedHeapBytesPerRecord": 9.953,
+        "heapMethod": "8 stores retained, settled heap delta / 8",
+        "constructionMs": 2.692,
+        "rankingMs": 4.944,
+        "arithmeticKiB": 308.674,
+        "arithmeticBytesPerRecord": 26.533,
+        "deterministicReadBack": true,
+        "rankRetained": 500
+      }
+    },
+    "replacement": {
+      "cycles": 20,
+      "packedStoreKiB": 3.235,
+      "heapTrendKiB": 84.227,
+      "heapMaxMinusFirstKiB": 100.234,
+      "cycleMs": 5.004
+    },
+    "evictionRounds": [
+      {
+        "removed": 5956,
+        "remaining": 5957,
+        "rankable": true
+      },
+      {
+        "removed": 2978,
+        "remaining": 2979,
+        "rankable": true
+      },
+      {
+        "removed": 1489,
+        "remaining": 1490,
+        "rankable": true
+      },
+      {
+        "removed": 745,
+        "remaining": 745,
+        "rankable": true
+      },
+      {
+        "removed": 372,
+        "remaining": 373,
+        "rankable": true
+      },
+      {
+        "removed": 186,
+        "remaining": 187,
+        "rankable": true
+      },
+      {
+        "removed": 93,
+        "remaining": 94,
+        "rankable": true
+      },
+      {
+        "removed": 47,
+        "remaining": 47,
+        "rankable": true
+      },
+      {
+        "removed": 23,
+        "remaining": 24,
+        "rankable": true
+      },
+      {
+        "removed": 12,
+        "remaining": 12,
+        "rankable": true
+      }
+    ]
+  },
+  "terrain": {
+    "rebuilds": 50,
+    "rebuildMs": {
+      "mean": 7.483,
+      "median": 6.871,
+      "p95": 9.75,
+      "max": 21.143
+    },
+    "vertices": 3457,
+    "triangles": 6720,
+    "rings": 18,
+    "segments": 192,
+    "anchors": 49,
+    "anchorMs": {
+      "median": 6.38,
+      "p95": 8.753,
+      "max": 11.706
+    },
+    "geometryKiB": 213.789,
+    "integrity": {
+      "degenerate": 0,
+      "wrongWinding": 0,
+      "overlaps": 0,
+      "offLattice": 0,
+      "minArea": 0.07926768130320351
+    }
+  },
+  "traversal": {
+    "steps": 1000,
+    "surfaceDistanceUnits": 1490,
+    "circumferenceFraction": 2.116,
+    "distinctCells": 373,
+    "totalMs": 1.54,
+    "stepMs": {
+      "median": 0.001,
+      "p95": 0.002,
+      "max": 0.157
+    },
+    "finalLon": 0.35161927236683965,
+    "finalLat": 0.18034593411096314,
+    "finite": true
+  },
+  "worldReplacement": {
+    "count": 12,
+    "totalMs": {
+      "median": 1450.972,
+      "max": 1639.804
+    },
+    "heapMiB": {
+      "first": 13.666,
+      "last": 12.14,
+      "growthMiB": -1.526
+    },
+    "samples": [
+      {
+        "seed": 424242,
+        "cells": 289,
+        "simMs": 1342.984,
+        "contentMs": 13.248,
+        "terrainMs": 7.057,
+        "totalMs": 1363.289,
+        "tris": 6720
+      },
+      {
+        "seed": 424243,
+        "cells": 289,
+        "simMs": 1380.916,
+        "contentMs": 2.306,
+        "terrainMs": 12.685,
+        "totalMs": 1395.907,
+        "tris": 6720
+      },
+      {
+        "seed": 424244,
+        "cells": 289,
+        "simMs": 1323.467,
+        "contentMs": 2.507,
+        "terrainMs": 10.732,
+        "totalMs": 1336.706,
+        "tris": 6720
+      },
+      {
+        "seed": 424245,
+        "cells": 289,
+        "simMs": 1410.142,
+        "contentMs": 16.218,
+        "terrainMs": 8.724,
+        "totalMs": 1435.084,
+        "tris": 6720
+      },
+      {
+        "seed": 424246,
+        "cells": 289,
+        "simMs": 1395.846,
+        "contentMs": 4.091,
+        "terrainMs": 8.808,
+        "totalMs": 1408.745,
+        "tris": 6720
+      },
+      {
+        "seed": 424247,
+        "cells": 289,
+        "simMs": 1355.896,
+        "contentMs": 18.747,
+        "terrainMs": 6.577,
+        "totalMs": 1381.22,
+        "tris": 6720
+      },
+      {
+        "seed": 424248,
+        "cells": 289,
+        "simMs": 1554.618,
+        "contentMs": 13.603,
+        "terrainMs": 10.906,
+        "totalMs": 1579.127,
+        "tris": 6720
+      },
+      {
+        "seed": 424249,
+        "cells": 289,
+        "simMs": 1607.148,
+        "contentMs": 16.908,
+        "terrainMs": 15.748,
+        "totalMs": 1639.804,
+        "tris": 6720
+      },
+      {
+        "seed": 424250,
+        "cells": 289,
+        "simMs": 1496.384,
+        "contentMs": 19.147,
+        "terrainMs": 16.935,
+        "totalMs": 1532.465,
+        "tris": 6720
+      },
+      {
+        "seed": 424251,
+        "cells": 289,
+        "simMs": 1544.209,
+        "contentMs": 9.387,
+        "terrainMs": 11.334,
+        "totalMs": 1564.93,
+        "tris": 6720
+      },
+      {
+        "seed": 424252,
+        "cells": 289,
+        "simMs": 1531.524,
+        "contentMs": 16.035,
+        "terrainMs": 9.119,
+        "totalMs": 1556.679,
+        "tris": 6720
+      },
+      {
+        "seed": 424253,
+        "cells": 289,
+        "simMs": 1438.983,
+        "contentMs": 3.258,
+        "terrainMs": 8.732,
+        "totalMs": 1450.972,
+        "tris": 6720
+      }
+    ]
+  },
+  "notes": [
+    "Heap numbers are V8 heapUsed deltas after gc(); they include the store object graph and its arrays, not external GPU memory.",
+    "Storage layouts are compared, never adopted: packed and hybrid remain experimental.",
+    "Terrain rebuilds are 50 fresh discs, each measured separately; re-anchors include the every-32 colour refresh.",
+    "Browser bench (`__spike2.bench()`) measures draw submission and frame intervals separately; GPU timing depends on the extension probe."
+  ]
+}

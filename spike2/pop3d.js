@@ -44,24 +44,58 @@
   function cellLocal(S, cellK, localX, localZ, W) {
     const i = wrapI(cellK % W, W), j = Math.floor(cellK / W);
     const size = (S && S.SIZE) || SIZE;
-    return { i: i + 0.5 + localX / size, j: j + 0.5 + localZ / size };
+    /* Production's cluster centres (0.42 SIZE) plus its scatter (0.46 SIZE) can place a plant at 0.88 of the window from
+     * the tile centre, outside the cell this spike attributes it to. The window-to-cell mapping is already a presentation
+     * compression; this clamps its tails so an organism is never drawn in a cell whose recorded population did not
+     * produce it. Measured before the fix: 22 of 3,090 instances crossed a cell edge. */
+    const lim = size * 0.48;
+    const cl = (v) => (v < -lim ? -lim : v > lim ? lim : v);
+    return { i: i + 0.5 + cl(localX) / size, j: j + 0.5 + cl(localZ) / size };
   }
 
-  /** World position of a placement, on the recorded ground. */
-  function placementPos(PL, S, P, cellK, localX, localZ, radius) {
+  /**
+   * World position of a placement, on the ground. `ground` optionally returns the **rendered** surface radius at a
+   * continuous cell coordinate; without it the analytic recorded field is used. The distinction matters: a terrain
+   * triangle is a chord under the bilinear field, so an instance placed on the field floats above the mesh by the
+   * interpolation error (3.5 mm on average, 5.5 mm worst on the forest cell) and one placed under a ridge could sink.
+   */
+  function placementPos(PL, S, P, cellK, localX, localZ, radius, ground) {
     const c = cellLocal(S, cellK, localX, localZ, P.W);
-    return PL.pointAtCell(S, P, c.i, c.j, 0);
+    return PL.pointAtCell(S, P, c.i, c.j, 0, ground);
   }
 
-  /** One InstancedMesh group: all individuals of one species, across every cell that draws it individually. */
+  /**
+   * Distance-dependent geometry level for one individual. 2 is the near crown (twigs and 80-face blobs), 1 the mid
+   * crown (20-face blobs, fewer clusters), 0 the far form. The thresholds are fractions of the presentation's own near
+   * band, so the level follows the band the caller chose rather than a second configuration; the population is the same
+   * at every level and the accounting below proves it.
+   */
+  function detailFor(dist, nearMax) {
+    const n = nearMax === undefined ? 2.5 : nearMax;
+    return dist <= n * 0.5 ? 2 : dist <= n ? 1 : 0;
+  }
+
+  /** One InstancedMesh group: all individuals of one species at one geometry level, across the cells that draw it. */
   function nearGroups(o) {
-    const by = new Map();
+    const by = new Map(), focus = o.focus;
+    const nearMax = o.nearMax === undefined ? 2.5 : o.nearMax;
     for (const p of o.near || []) {
-      const sid = p.speciesId, gk = p.kind + '|' + sid;
+      const sid = p.speciesId;
+      const cell = cellLocal(o.S, p.k, p.x, p.z, o.P.W);
+      let dist = o.cellDist ? o.cellDist.get(p.k) : p.dist;
+      if (dist === undefined && focus) {
+        let dx = Math.abs(cell.i - focus.x); dx = Math.min(dx, o.P.W - dx);
+        dist = Math.hypot(dx, cell.j - focus.y);
+      }
+      const detail = detailFor(dist === undefined ? 0 : dist, nearMax);
+      const gk = p.kind + '|' + sid + '|' + detail;
       let g = by.get(gk);
-      if (!g) by.set(gk, g = { kind: p.kind, sid: sid, sp: p.species, items: [] });
-      const pos = placementPos(o.PL, o.S, o.P, p.k, p.x, p.z, o.radius);
-      g.items.push({ k: p.k, x: pos.x, y: pos.y, z: pos.z, yaw: p.rot || 0, scale: p.scale || 1, phase: p.phase || 0 });
+      if (!g) by.set(gk, g = { kind: p.kind, sid: sid, sp: p.species, detail: detail, items: [] });
+      const pos = placementPos(o.PL, o.S, o.P, p.k, p.x, p.z, o.radius, o.ground);
+      g.items.push({
+        k: p.k, x: pos.x, y: pos.y, z: pos.z, yaw: p.rot || 0, scale: p.scale || 1, phase: p.phase || 0,
+        fi: cell.i, fj: cell.j, dist: dist, detail: detail
+      });
     }
     return [...by.values()];
   }
@@ -82,10 +116,16 @@
       for (let r = 0; r < reps; r++) {
         const a = (o.S.hash ? o.S.hash(seed, s.k * 31 + r * 7 + (s.kind === 'plant' ? 0 : 999)) : 0.5) * Math.PI * 2;
         const rr = (0.06 + 0.16 * (o.S.hash ? o.S.hash(seed, s.k * 17 + r * 5 + 3) : 0.5)) * (residual ? 0.7 : 1);
-        const pos = placementPos(o.PL, o.S, o.P, s.k, s.x + Math.cos(a) * rr * ((o.S && o.S.SIZE) || SIZE),
-          s.z + Math.sin(a) * rr * ((o.S && o.S.SIZE) || SIZE), o.radius);
+        /* Keep the clump inside the cell it stands for. The aggregate centre can sit near the cell edge, and an
+         * unclamped jitter pushed 22 of 3,090 stand instances across a boundary — a stand drawn outside its own cell is
+         * a placement error even though the population count is right. */
+        const half = 0.45 * ((o.S && o.S.SIZE) || SIZE);
+        const lx = clamp(s.x + Math.cos(a) * rr * ((o.S && o.S.SIZE) || SIZE), -half, half);
+        const lz = clamp(s.z + Math.sin(a) * rr * ((o.S && o.S.SIZE) || SIZE), -half, half);
+        const pos = placementPos(o.PL, o.S, o.P, s.k, lx, lz, o.radius, o.ground);
         const scale = (residual ? 0.8 : 1) * (0.8 + 0.16 * reps) * (0.9 + 0.2 * (o.S.hash ? o.S.hash(seed, s.k * 13 + r) : 0.5));
-        g.items.push({ k: s.k, x: pos.x, y: pos.y, z: pos.z, yaw: a * 1.7, scale: scale, phase: a });
+        const cell = cellLocal(o.S, s.k, lx, lz, o.P.W);
+        g.items.push({ k: s.k, x: pos.x, y: pos.y, z: pos.z, yaw: a * 1.7, scale: scale, phase: a, fi: cell.i, fj: cell.j, detail: 0 });
       }
       g.represented += s.count || 0;
       g.stands++;
@@ -100,7 +140,7 @@
   function distantGroups(o) {
     const out = [];
     for (const d of o.distant || []) {
-      const pos = placementPos(o.PL, o.S, o.P, d.k, d.x, d.z, o.radius);
+      const pos = placementPos(o.PL, o.S, o.P, d.k, d.x, d.z, o.radius, o.ground);
       out.push({
         k: d.k, kind: d.kind, sid: d.speciesId, sp: d.species, count: d.count,
         x: pos.x, y: pos.y, z: pos.z,
@@ -121,9 +161,21 @@
     const items = near.reduce((a, g) => a + g.items.length, 0);
     const standItems = stands.reduce((a, g) => a + g.items.length, 0);
     let plant = 0, fungi = 0, residualPopulation = 0;
-    for (const g of stands) { if (g.kind === 'plant') plant += g.represented; else fungi += g.represented; residualPopulation += g.residual; }
-    for (const g of near) { if (g.kind === 'plant') plant += g.items.length; else fungi += g.items.length; }
-    for (const d of distant) { if (d.kind === 'plant') plant += d.count; else fungi += d.count; }
+    const byDetail = { 0: 0, 1: 0, 2: 0 };
+    const nearDetail = { 0: 0, 1: 0, 2: 0 };
+    const byKindDetail = { plant: { 0: 0, 1: 0, 2: 0 }, fungi: { 0: 0, 1: 0, 2: 0 } };
+    for (const g of stands) {
+      if (g.kind === 'plant') plant += g.represented; else fungi += g.represented;
+      residualPopulation += g.residual; byDetail[0] += g.items.length; byKindDetail[g.kind][0] += g.items.length;
+    }
+    for (const g of near) {
+      if (g.kind === 'plant') plant += g.items.length; else fungi += g.items.length;
+      byDetail[g.detail] += g.items.length; nearDetail[g.detail] += g.items.length;
+      byKindDetail[g.kind][g.detail] += g.items.length;
+    }
+    for (const d of distant) {
+      if (d.kind === 'plant') plant += d.count; else fungi += d.count;
+    }
     const representedPositive = plant + fungi;
     const counters = o.counters || {};
     const authoritative = counters.authoritative || { plant: 0, fungi: 0 };
@@ -132,6 +184,8 @@
       near: near, stands: stands, distant: distant,
       counts: {
         nearItems: items, standItems: standItems, distantCards: distant.length,
+        nearByDetail: nearDetail, detailByLevel: byDetail, nearByKindDetail: byKindDetail,
+        nearGroupsByDetail: { 0: near.filter(g => g.detail === 0).length, 1: near.filter(g => g.detail === 1).length, 2: near.filter(g => g.detail === 2).length },
         represented: { plant: plant, fungi: fungi },
         representedTotal: representedPositive,
         authoritativeTotal: authoritativeTotal,
@@ -181,7 +235,7 @@
       if (!a.alive) { out.dead++; continue; }
       const c = patchToCell(patch, a.x, a.y, anchor, windowCells);
       if (!c.visible) { out.cropped++; continue; }
-      const pos = PL.pointAtCell(o.S, o.P, c.i, c.j, 0);
+      const pos = PL.pointAtCell(o.S, o.P, c.i, c.j, 0, o.ground);
       const groundH = pos.radius - PL.R_PLANET;
       const swimmer = !!(a.sp && a.sp.land === false);
       const wet = groundH < 0.0;
@@ -218,7 +272,7 @@
       }
       out.animals.push({
         id: a.id, sp: a.sp, sid: speciesId(a.sp), parts: list.length, partList: list,
-        pos: [p.x, p.y, p.z], yaw: a.th || 0, wet: wet, thrust: thrust, turn: turn,
+        pos: [p.x, p.y, p.z], cell: { i: c.i, j: c.j }, groundH: groundH, wet: wet, thrust: thrust, turn: turn,
         gait: gait, behaviour: wet && swimmer ? 'Swimming' : thrust > 0.55 ? 'Moving' : 'Standing'
       });
       out.drawn++;
@@ -227,7 +281,7 @@
   }
 
   const api = {
-    SIZE, WINDOW_CELLS, CROP, speciesId, cellLocal, placementPos, build,
+    SIZE, WINDOW_CELLS, CROP, speciesId, cellLocal, placementPos, detailFor, build,
     specFor, clearSpecs, patchToCell, animalInstances
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -277,3 +277,242 @@ Nothing in `sim.js`, the save format, the canonical hashes, or the production re
 **Modified:** `spike1/present.js` (optional `nearMax`/`midMax`; defaults unchanged).
 
 **Unchanged and re-verified:** `spike1/content.js`, `spike1/budget.js`, `spike1/lod.js`, `spike0/world.js`, `spike0/residency.js`, `vis3d-surface-core.js`, `vis3d-models.js`, `closeup.js`, `sim.js`.
+
+---
+
+# Revision 2 — geographic integrity, landscape fidelity, exploration
+
+Revision 2 is an appendix to the delivery above, not a rewrite of it: the Revision 1 sections stand as delivered, and where
+Revision 2 contradicts them the contradiction is stated here. Everything remains experimental on `m6-spike-2`.
+
+## 11. What changed, by track
+
+| Track | Revision 1 | Revision 2 |
+| --- | --- | --- |
+| A | Terrain disc built with an approximate rhumb-line destination; cell-snapped rebuild on crossing; population placed on the analytic field | Exact spherical geodesic destination and transport; persistent disc re-anchored continuously on the continuous focus; every organism, animal and the observer placed on the **rendered triangle surface**; rim exposure measured; interpolation error bounded against the authoritative field |
+| B | Flat crown disc thickened into two blobs | Branching crown anatomy (skeleton, twigs, leaf cards) plus volumetric crown masses at three detail levels; crown thickness tied to the plate's own height; fungi/non-tree silhouettes rebuilt; exact population accounting at every level |
+| C | Dark under-canopy views, flat plates, no atmospheric distance | Recorded sun elevation/declination, biome-qualified fog, weak fill, volumetric crowns, grass prisms, coastline limit; difficult scenes captured |
+| D | No collision, HUD covering a 390 px scene | Terrain-following eye with ground separation reported, trunk push-out, run/walk/turn/pitch, responsive chip + Places dock + touch pad; interaction-driven traversal recorded |
+| E | Packed storage not investigated; three terrain rebuilds | Object vs packed vs hybrid measured with `--expose-gc` and `arrayBuffers`; 50 terrain rebuilds; 200 anchors; 1,000-step traversal; 12 world replacements; geometry levels and overdraw measured separately |
+| F | Not addressed | Patch ownership/anchor/residency prototype (`patchres.js`); 9-cell tiles, 144/9 and 72/9 exact, disjoint; identity and CloseUp limitations stated |
+
+## 12. Track A — geography and terrain
+
+**Exact geodesy.** `planet.destination()` is the spherical direct problem solved in 3D: rotate the start direction about the
+axis `up × heading` by `d/R`, then convert back to lon/lat. It is not a rhumb-line step and not a small-angle
+approximation. `walk()` transports the heading along the great circle, so walking east for a full circumference returns you
+facing east at the same place instead of spinning a compass bearing. Tests assert that a geodesic of length `d` lands
+exactly `d` away to 1e-9, that the result agrees with an independent haversine reference, that a zero-length step is the
+identity, and that both sides of the antimeridian are the same 3D direction.
+
+**No polar compression.** The Revision 1 disc was built with an approximate destination whose cosine clamp compressed east-
+west spacing above ~85°. The Revision 2 disc is built from exact directions, so ring chord length is a property of the mesh
+and not of the latitude: the suite checks that ring chords stay bounded by the mesh spacing and are **not** compressed to a
+point, and repeats the vertex-radius and finiteness checks at 84.5° N.
+
+**The disc.** 18 rings, 192 segments, **3,457 vertices / 6,720 triangles** in one indexed mesh; ring radius 0.45 → 23 cells;
+nearest spacing 0.0147 cell, horizon spacing 0.7527 cell. Every interior edge is shared by exactly two triangles, every
+triangle has finite non-zero area, a raster overlap test covers the disc exactly once, every vertex is its ring radius from
+the focus, and every vertex radius equals the recorded height at that vertex's own coordinate to 5.7e-6. Normals point away
+from the planet centre (the centre-fan sign bug found in R1 is fixed and tested).
+
+**Interpolation against the authoritative field.** The suite samples triangle interiors on a barycentric raster and compares
+each sample's height with the field at the sample's own geographic coordinate. Assertions: every sample finite; the **median
+interior error ≤ 0.1 u**; the bound is derived from the grid-node field range over the triangle plus the exact minimum
+triangle radius, not from a lucky sample. The suite does not export percentiles, so none are quoted here; this is listed in
+§18 as an unexported measurement rather than dressed up.
+
+**Rendered-ground separation.** Vegetation, animals and the observer all use `terrain.renderedRadiusAt`, which intersects the
+exact ray through the geographic point with the actual triangle, so an organism cannot hover over or sink into the surface
+the player sees even where the mesh and the analytic field disagree. The suite asserts each sampled individual, stand and
+animal stands on the rendered triangle surface, and that the observer cannot be placed under it. The page HUD reports
+"ground under eye vs field" and read **+0.0000 u** at every sampled forest, mixed, coast and ridge pose in this session.
+
+**Continuous transitions.** The disc is persistent and re-anchored every frame on the continuous focus (frame fraction, not
+cell index), so crossing a cell boundary no longer rebuilds the mesh. 200 continuous re-anchors took place with **no
+rebuild**, no vertex jump in one 0.004-cell step, and the re-anchored disc equals a fresh build at the same focus. The
+re-anchor itself is **p50 0.4 ms, p95 0.6 ms, worst 7.5 ms** over 200 events in the page (2.06–2.35 ms average anchor in the
+live HUD, worst 24.8 ms once).
+
+**Rim.** `rimExposure` is negative — the rim is below nearer terrain — at eye heights 0.35, 1.35, 4 and 7.5 u and at several
+viewpoints; this is asserted, not eyeballed.
+
+**Determinism.** Disc rebuilds are byte-identical and a re-anchored disc equals a fresh build at the same focus. Terrain
+construction over **50 rebuilds**: p50 4.8 ms, p95 20.2 ms, worst 41.5 ms (Node run: p50 4.8–6.9, p95 20, worst 43.6).
+
+**What this does not establish.** Latitude still clamps at 85°: the geographic frame is exact, but the walkable planet is not
+closed at the poles and the terrain is not defined there. The authoritative field itself is a cell-centre grid; the mesh
+interpolates it and the suite bounds that interpolation, it does not replace the field.
+
+## 13. Track B — biology
+
+`crowns.js` builds a crown from three kinds of part: a trunk-following skeleton, thin twigs (0.28/0.12 of trunk radius) and
+leaf cards, plus volumetric crown masses. The centre mass is the 80-face `blobHi`; satellites are 20-face blobs, so volume
+costs silhouettes, not a sphere per leaf. Vertical thickness is derived from the plate's own height (`hy =
+clamp(ry*1.6+0.18, 0.14, r*0.68)`), which fixed a real defect: with thickness taken from the plate's width, a big-crowned
+tree's crown hung to 1.35 u — exactly the old default eye height — and the ground view was the inside of a green shell.
+
+Species identity is untouched: species, parts, colours, scale and placement still come from `modelSpec` and the planet's
+records; the builder is spike-local and opt-in. Fungi and non-tree plants got dome+rim caps and curved 4-sided grass prisms so
+they read as themselves and not as small trees. Detail is distance-dependent in three levels (2 near, 1 mid, 0 far), split by
+ring band with no per-frame re-sort; stands and impostors keep their Revision 1 accounting.
+
+**Controlled geometry comparison (page, detail forced):**
+
+| Level | Triangles | Plant overdraw | Scene overdraw |
+| --- | --- | --- | --- |
+| 2 (near) | 1,614,904 | 2.26–2.28 | 3.58 |
+| 1 (mid) | 860,424 | 2.26–2.28 | — |
+| 0 (far) | 629,004 | 2.26–2.28 | — |
+
+Overdraw by layer in the all-levels scene: terrain 2.57, plants 2.89, stands 2.04, cards 1.97, animals 1.98. Overdraw is
+measured by a separate pass (draw-then-read coverage), not inferred from triangle count: the near level's triangles are 2.6×
+the far level's while its overdraw is flat, which is the useful result — the cost is fill-bound at close range and
+geometry-bound only when the camera is inside a crown.
+
+**Accounting.** At every visited pose the page reported `doubleCounted 0` and `represented = authoritative` for plants and
+fungi separately: 20,834/4,529 (forest at 1.35), 22,635/4,973 (forest at 0.55), 26,812/5,265 (coast), 21,057/4,481 (mixed),
+6,688/1,022 (ridge). 10 distinct species represented.
+
+## 14. Track C — presentation
+
+Captures (1440×900 unless noted) are in `spike2/renders/`: `r2-opening-1440.png`, `r2-forest-055.png`, `r2-forest-135.png`,
+`r2-forest-56.png`, `r2-mixed.png`, `r2-coast.png`, `r2-ridge-75.png`, `r2-mobile-closed.png`, `r2-mobile-places.png`,
+`r2-mobile-touch.png` (390×844), `r2-motion-0..3.png`.
+
+Lighting uses the recorded planet: sun elevation from `P.decl` and the latitude at local noon (clamped to 10–80° so a polar
+night is a documented clamp, not a black frame), azimuth from the hour angle, fog colour from the recorded biome, plus a weak
+fill so the shaded side of a trunk is readable. Nothing invents geography: the biome under the camera is the recorded biome.
+
+**Before and after, same pose and same cell** (R1 page from `abf36f3`, R2 page from this branch):
+
+| View | Revision 1 | Revision 2 |
+| --- | --- | --- |
+| Forest cell 62,23, eye 1.35 u | `r1-forest-135.png`: flat green canopy plateaus over a bare slope, no trunks, no understory | `r2-forest-135.png`: canopy overhead, a trunk at left, understory and an animal at right; still a black water band mid-frame (§18) |
+| Forest cell 62,23, eye 5.6 u | `r1-forest-56.png`: flat plateaus below the frame, one enormous flat animal over blue-grey water | `r2-forest-56.png`: a continuous mass of volumetric crowns filling the frame — no clearings, no trunks visible at that height (§18) |
+| Forest cell 62,23, eye 0.55 u | — (R1 had no ground-level clearance, the camera spawned inside geometry) | `r2-forest-055.png`: canopy, trunks, a sky gap, an animal |
+
+The mountain preset was also wrong in R1 and in the first R2 build: it selected the highest relief anywhere, which was an ice
+sheet at `e > 40` and showed a white plateau at eye level. Revision 2 constrains it to `e ≤ 34`, which now lands on barren
+high-relief ground at 58.75° N showing slope and horizon (`r2-ridge-75.png`).
+
+## 15. Track D — exploration
+
+**Controls.** WASD/arrows walk, Shift runs (8.5 u/s vs 2.9), drag looks, Q/E and the wheel change eye height 0–7.5 u, the pad
+works on touch. Heading is geographic and transported across the antimeridian.
+
+**Ground and trunk.** The eye follows the rendered ground: snap up immediately, ease down at 12/s so a descent does not
+stair-step. The suite asserts the observer cannot be placed under the rendered surface. Trunks within 4 u are collected from
+the near layer and push the body out tangentially (0.34 u radius); the suite walks into a trunk and asserts a push that
+moves the body 0.300 u out of the trunk and leaves it 0.500 u from the axis, in geographic coordinates rather than a
+world-space teleport.
+
+**Interaction-driven traversal, recorded.** With the real keyboard: Shift+W held from the forest at 31.25° N for 5.2 s
+produced **8.5 u/s**, focus `(62,23)` → `(63,8)` at 68.6° N (**86 u, 18 cells**), `newChunks` 355 → 661, 314 terrain
+re-anchors, 1 terrain build, and population 22,635 plants / 4,973 fungi at the start → **0 / 0** at the polar end. That is a
+real walk into a region that was not resident, and it is also the finding: the destination is barren, so the traversal shows
+streaming, not landscape continuity. A look drag of 250 px changed heading 0° → 314.2°.
+
+Touch: with the 390×844 layout, `pointerdown` on the pad's forward key for 1.3 s moved latitude 31.25° → 33.97° at 2.9 u/s,
+then the right key turned heading to 90.7°; focus moved `(62,23)` → `(62,22)`, `newChunks` 306, accounting still exact. The
+pad was **found broken for fine-pointer narrow windows**: its handlers were attached only when `(pointer: coarse)` matched,
+so a 390 px desktop window showed a live-looking pad that moved the walker 0. It is now wired unconditionally.
+
+**Mobile HUD.** At 390×844 the stats panel is hidden and replaced by a one-line chip (374×70 px at 8,8) plus a **Places**
+button; the dock is closed by default (`#bar` display none, 0×0) and the pad sits at 140×140 at (240,586). Opening Places
+gives a 374×127 dock at y 710 and hides the pad rather than half-covering it. The chip is 8% of the screen height; the world
+is not covered.
+
+## 16. Track E — memory and performance
+
+**Candidate storage, Node only, not adopted** (`tests/bench_spike2_r2.js`, `--expose-gc`, 11,913 real records; heap measured
+as `heapUsed + arrayBuffers` because typed arrays live outside `heapUsed`):
+
+| Layout | Retained (KiB) | Per record | Construction |
+| --- | --- | --- | --- |
+| Object records (current) | 2,418 | 207.9 B | 1.47 ms |
+| Packed typed arrays | 360.6 | 31 B (+5 KiB heap) | 1.23 ms |
+| Hybrid, shared species metadata | 115.8 | 9.95 B | 2.69 ms |
+
+Read-back is identical for all three (positions, rotation, scale, species, cell, kind), the packed layout regenerates
+byte-identically, ranking costs ~4.5–6.3 ms, 20 replacement cycles drift **+84 KiB** at 5.0 ms/cycle, and eviction rounds
+halve to 12 while a post-eviction packed store still ranks. The object layout is **not** replaced: 21× fewer bytes is real,
+but ranking, eviction and determinism on the real generator matter more than the byte count, and no production budget was
+authorized. This is an investigation result, not an adoption.
+
+**Traversal and replacement, Node.** 1,000 walk steps covered 1,490 u (**2.116 circumferences**) across 373 cells in 1.5–3.6 ms
+total. 12 world replacements took a median ~1,451 ms each with heap growth **−1.5 MiB** (no leak).
+
+**Terrain.** 50 rebuilds (above). **Anchors** 200 at p50 0.4 ms, worst 7.5 ms. **Page traversal** 420 steps / 93.1 u /
+15 cells in 399 ms with **0 terrain rebuilds** and 420 anchors (p50 0.4, worst 17.3 ms). **Page replacement** 10 cycles at
+970–1,249 ms each, 710 resources disposed, 2 live, 2 geometries.
+
+**Frame data (environment-qualified).** Idle interval p50 266.7 ms (worst 766/783); walking p50 66.7 / p95 216.7; turning p50
+50 / p95 66.7; walk CPU (update+submit) p50 1.4 / p95 7.4 / p99 50.2 ms. `EXT_disjoint_timer_query_webgl2` is present but
+**GPU time was not measured**. No hardware frame-rate claim is made: the cloud browser quantises rAF and has multi-second
+outliers, and the only defensible statement is the CPU work per frame, reported above.
+
+## 17. Track F — animal residency architecture
+
+`patchres.js` models the planet as disjoint 9-cell tiles (144 tiles at 16×9, 72 at 12×6), each with one deterministic anchor
+cell, so a local patch around the observer is six to nine tiles rather than a second global population. It asserts: an anchor
+exists for every tile; tiles are disjoint and cover the planet; residency is a 9-cell window around the walker; eviction
+happens as the window moves; and a patch's population is the sum of its resident tiles, which is exact per patch and never
+double-counted. This is an **architecture and isolated prototype only**: no individual identity across eviction, no migration,
+no CloseUp integration, and no claim that the animal layer is globally accounted. `closeup.js` is untouched. The migration
+path that would make identity possible — persistent per-tile individual records with a stable id and a hand-off at the
+boundary — is described, not implemented.
+
+## 18. Failed, weak and unexecuted checks
+
+Honest list; nothing here is hidden by a favourable viewpoint.
+
+1. **Dense forest interiors are still not readable at eye height 1.35 or 5.6.** At 1.35 the frame is dominated by the
+   underside of crowns and the ground; at 5.6 it is a continuous mass of crown blobs with no clearings and no trunks. Only
+   0.55 u reads as an interior (`r2-forest-055.png`). Track C is therefore **partially met**, not met.
+2. **A black band appears mid-frame in the 0.55 forest capture**, with what appear to be seabed plants and an animal at its
+   edge. The camera is at the sea surface where the ground is below sea level (`walkerRadius` already treats water as
+   walkable at `R+0.02`); the band is most likely the sea seen at a grazing angle plus near-shore vegetation drawn on the
+   seabed. It was **not diagnosed** and no fix was attempted.
+3. **Distant vegetation is a continuous broccoli mass.** No horizon treatment beyond fog and cards; the far band reads as
+   density, not as trees.
+4. **Interpolation percentiles are not exported.** The suite asserts a finite distribution and a median ≤ 0.1 u; p95/p99 are
+   not printed, so no distribution table is claimed.
+5. **`traversalRepeat` does not reproduce the same mesh signature** (`sameMeshSignature: false` in the last page run). The
+   counters were not compared after that run, so "repeated traversal leaves the world unchanged" is **unverified**.
+6. **No video.** No local Chromium or ffmpeg; motion evidence is four consecutive PNG frames (`r2-motion-0..3.png`) with the
+   positions and chunk counts recorded.
+7. **No GPU timing and no hardware frame pacing.** The timer extension exists; it was not queried. Every frame number is a
+   shared cloud VM with an emulated GPU stack.
+8. **No tolerance for the sea.** Walking across deep ocean keeps the eye at the sea surface and shows the seabed population
+   through it; a shoreline/wading decision is not made here.
+9. **Track F has no identity, migration or CloseUp behaviour**, by design, and no global animal accounting claim.
+10. **The full repository regression tier was not re-run**; only the two spike suites (111 + 202) were.
+11. **The revision-1 benchmark file and the page benchmark were taken before the final crown-thickness change**, which does
+    not alter triangle counts (the same pose measured 1,632,176 triangles before and after). Overdraw and frame figures
+    should be read as of that build.
+
+## 19. Environment
+
+Chromium 158 in the cloud browser, `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro)`, 18 logical cores, 32 GB, viewport
+1440×900 for desktop captures and 390×844 for mobile, device scale factor 1. Node v24.22.1 for the Node suites and the
+storage bench, with `--expose-gc`. The VM is shared and the browser is throttled; this is recorded wherever a time appears.
+
+## 20. Files (Revision 2)
+
+**New:** `spike2/collide.js`, `spike2/patchres.js`, `spike2/storage.js`, `spike2/bench-node.json`,
+`tests/bench_spike2_r2.js`, `spike2/renders/r2-*.png`, `spike2/renders/r1-forest-*.png`,
+`AI-COLLABORATION/reference/VISUAL-008-M6-SPIKE3-PROPOSAL.md`, `spike2/R2-MANIFEST.md`.
+
+**Modified:** `spike2/planet.js`, `spike2/terrain.js`, `spike2/crowns.js`, `spike2/pop3d.js`, `spike2/scene.js`,
+`spike2/index.html`, `spike2/bench-results.json`, `tests/t_m6_spike2.js`, this report, the architectural proposal (§8), the
+acceptance register.
+
+**Unchanged:** `sim.js`, the save format, the reference hashes, `vis3d-*.js`, `vis3d-surface-core.js`, `closeup.js`,
+`spike0/*`, `spike1/*` (including `present.js` from Revision 1). No acceptance threshold was modified.
+
+## 21. Governance
+
+Revision 2 is pushed to the isolated branch `m6-spike-2` and is **not merged**. Spike 2 acceptance is **not** self-granted,
+M6 is **not** declared complete, and no production integration is proposed here. Spike 3 is a separate proposal
+(`VISUAL-008-M6-SPIKE3-PROPOSAL.md`) and remains unauthorized.

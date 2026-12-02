@@ -1,20 +1,38 @@
-/* spike2/planet.js — VISUAL-008 M6 Spike 2: the geographic frame the 3D landscape is built on.
+/* spike2/planet.js — VISUAL-008 M6 Spike 2 R2: the geographic frame, on exact spherical geodesy.
  *
- * Spike 0 fixed the coordinate language (radians; lon in [-PI, PI); lat in [-PI/2, PI/2); cell centres at +0.5;
- * k = j*W + i). Spike 1 stayed in that flat cell plane because a 2D prototype is a top-down map. A navigable
- * landscape is not a map: the ground curves away, the horizon exists because the world is round, and walking west
- * across the antimeridian must not end at a wall. This module therefore turns the recorded cell grid into a sphere
- * and back, and it is the only place in Spike 2 that does so.
+ * Spike 2 R1 converted cells to lon/lat and then moved around the sphere with a **rhumb-line approximation**:
+ * dLat = d·cos(h)/R and dLon = d·sin(h)/(R·cos(lat)), with the cosine clamped at 0.05–0.08 so nothing divided by zero
+ * near a pole. That is not a geodesic. It overstates or understates the distance walked except exactly on a meridian or
+ * the equator, its longitude term is artificially compressed above ~85° (the clamp), and a walker who holds a compass
+ * heading follows a rhumb line that spirals into the pole instead of the great circle a body actually walks.
+ * The auditor was right to withhold acceptance on it.
  *
- * Contract — Owns: cell <-> geo <-> direction conversion, the recorded height as a radius, the local east/north/up
- * frame, geodesic walking that preserves heading, and the camera's world transform. Reads: the planet's recorded grid
- * through the surface's own `heightAtCell` / `worldY` (passed in as `S`), and nothing else. Writes: nothing.
- * No DOM, no THREE, no RNG, no simulation step. Node-testable.
+ * This module now uses the spherical direct and inverse geodesic formulae, with no cosine clamp anywhere:
+ *
+ *   destination(lon, lat, distance, bearing)   the point reached by walking `distance` along the great circle whose
+ *                                              initial azimuth is `bearing` (0 = north, +east);
+ *   inverse(lonA, latA, lonB, latB)            exact great-circle distance and initial bearing;
+ *   distance(...)                              the same distance, for callers that only need the length.
+ *
+ * A ring built with `destination` at constant distance is a true small circle of the sphere — every vertex is exactly
+ * that far from the focus — which is what removes the polar compression from terrain generation: segment spacing is a
+ * property of the mesh, not of the latitude the mesh happens to sit at. The ring is still the azimuthal-equidistant
+ * parametrisation around the focus, so (distance, bearing) is a bijection with points inside the disc and the terrain
+ * module can invert it to find the rendered triangle under an arbitrary point.
+ *
+ * Walking is a great-circle step, and the heading is carried forward as the azimuth of the same great circle at the new
+ * point (plus whatever the player is adding with the turn key). That is why a circumnavigation returns the walker to the
+ * same place still facing the way it was travelling, without a map seam or a compass rotation from the grid.
+ *
+ * Contract — Owns: cell <-> geo <-> direction, exact geodesy, the local east/north/up frame, walking, and the camera's
+ * world transform. Reads: the planet's recorded grid through the surface's own `heightAtCell` / `worldY` (`S`), and
+ * optionally a rendered-ground radius function supplied by the caller. Writes: nothing. No DOM, no THREE, no RNG.
+ * Node-testable.
  *
  * The geometry is a presentation scale, not a measurement: one simulation cell is `CELL_UNITS` scene units (the same
- * SIZE/9 relationship the production surface already uses), so a plant whose descriptor is 2.3 units tall is 2.3
- * units tall whether it stands in the production tile or in this spike. R_PLANET is derived from that scale and the
- * grid, not chosen for looks: a 144-cell circumference is 144 * CELL_UNITS long, and a sphere is that long around.
+ * SIZE/9 relationship the production surface already uses), so a plant whose descriptor is 2.3 units tall is 2.3 units
+ * tall whether it stands in the production tile or in this spike. R_PLANET is derived from that scale and the grid: a
+ * 144-cell circumference is 144 * CELL_UNITS long, and a sphere is that long around.
  */
 (function (root) {
   'use strict';
@@ -116,6 +134,55 @@
       v.x * f.north.x + v.y * f.north.y + v.z * f.north.z);
   }
 
+  /* ============================================================================================
+   * Exact spherical geodesy
+   * ========================================================================================== */
+
+  /**
+   * The point reached by travelling `dist` scene units along the great circle that leaves (lon, lat) with initial
+   * azimuth `bearing`. Standard spherical direct formula, no cosine clamp:
+   *
+   *   sin φ2 = sin φ1 cos δ + cos φ1 sin δ cos θ
+   *   Δλ     = atan2(sin θ sin δ cos φ1, cos δ − sin φ1 sin φ2)
+   *
+   * `latLimit` is a presentation boundary, not part of the geodesic: when supplied, a destination beyond it is
+   * returned at the limit with `clamped: true`, and the caller decides what to do. Terrain never passes it (a disc 23
+   * cells across cannot reach the limit from a supported focus); walking does, to keep the documented polar boundary.
+   */
+  function destination(lon, lat, dist, bearing, latLimit) {
+    const delta = dist / R_PLANET;
+    const sinP = Math.sin(lat), cosP = Math.cos(lat);
+    const sinD = Math.sin(delta), cosD = Math.cos(delta), sinB = Math.sin(bearing), cosB = Math.cos(bearing);
+    const sinLat2 = sinP * cosD + cosP * sinD * cosB;
+    const lat2 = Math.asin(clamp(sinLat2, -1, 1));
+    const dLon = Math.atan2(sinB * sinD * cosP, cosD - sinP * sinLat2);
+    const lon2 = wrapLon(lon + dLon);
+    if (latLimit === undefined || latLimit === null) return { lon: lon2, lat: lat2, clamped: false };
+    const limited = clamp(lat2, -latLimit, latLimit);
+    return { lon: lon2, lat: limited, clamped: limited !== lat2 };
+  }
+
+  /** Exact great-circle distance in scene units, and the initial bearing from A to B. */
+  function inverse(lonA, latA, lonB, latB) {
+    const dLon = wrapDelta(lonB, lonA);
+    const sd = Math.sin(dLon / 2), sl = Math.sin((latB - latA) / 2);
+    const h = sl * sl + Math.cos(latA) * Math.cos(latB) * sd * sd;
+    const dist = 2 * R_PLANET * Math.asin(Math.min(1, Math.sqrt(h)));
+    /* Initial bearing at A (0 = north, +east). */
+    const y = Math.sin(dLon) * Math.cos(latB);
+    const x = Math.cos(latA) * Math.sin(latB) - Math.sin(latA) * Math.cos(latB) * Math.cos(dLon);
+    return { dist: dist, bearing: Math.atan2(y, x) };
+  }
+
+  /** Exact great-circle distance between two geographic points, in scene units. */
+  function distance(lonA, latA, lonB, latB) {
+    return inverse(lonA, latA, lonB, latB).dist;
+  }
+
+  /* ============================================================================================
+   * Recorded ground
+   * ========================================================================================== */
+
   /** Recorded height (scene units) at continuous cell coordinates, through the surface's own sampler. */
   function heightAt(S, P, fi, fj) {
     return S.worldY(S.heightAtCell(P, fi, fj));
@@ -124,10 +191,15 @@
   function groundRadiusAt(S, P, fi, fj) {
     return R_PLANET + heightAt(S, P, fi, fj);
   }
-  /** World position of a continuous cell coordinate. `alt` is height above the ground (0 for the ground itself). */
-  function pointAtCell(S, P, fi, fj, alt) {
+  /**
+   * World position of a continuous cell coordinate. `alt` is height above the ground (0 for the ground itself).
+   * `groundRadius` optionally replaces the analytic ground with the rendered surface's own radius — this is what stops
+   * a plant or an eye floating above (or sinking below) the mesh, because a chord between two terrain samples lies
+   * below the bilinear field. When it is supplied it is the authority for the ground.
+   */
+  function pointAtCell(S, P, fi, fj, alt, groundRadius) {
     const g = geoOfContinuousCell(fi, fj, P.W, P.H);
-    const r = groundRadiusAt(S, P, fi, fj) + (alt || 0);
+    const r = (groundRadius ? groundRadius(fi, fj) : groundRadiusAt(S, P, fi, fj)) + (alt || 0);
     const d = dirOfGeo(g.lon, g.lat);
     return { x: d.x * r, y: d.y * r, z: d.z * r, lon: g.lon, lat: g.lat, radius: r };
   }
@@ -138,44 +210,64 @@
   }
 
   /* ============================================================================================
-   * Walking — continuous movement along the surface, heading preserved
+   * Walking — a great-circle step, heading carried along the geodesic
    * ========================================================================================== */
 
   /**
-   * Move a walker by `dist` scene units along the tangent, then project it back onto the ground.
+   * Move a walker by `dist` scene units along the ground.
    *
-   * The step is a great-circle step in the local frame (dLat = d*cos(h)/R, dLon = d*sin(h)/(R*cos(lat))), which is
-   * exactly what "walk forward" means on a sphere and is why the compass heading survives a circumnavigation: after
-   * 360 degrees of eastward travel the walker returns to the same longitude still facing east, rather than having
-   * turned by the map's own distortion. Latitude clamps at LAT_LIMIT (a documented boundary, not a wall the player
-   * can fall off); longitude wraps at the antimeridian without a seam because there is no coordinate seam in 3D.
+   * forward/strafe are combined into one tangent azimuth relative to the current heading; the step is a direct geodesic
+   * of exactly `dist` units, and the body heading is carried forward by the difference between the travel azimuth and
+   * its forward continuation at the destination. That is the "heading preserved" property done correctly: the compass
+   * bearing changes along a great circle (unless on a meridian or the equator), and the walker's body follows it, so
+   * walking east for a full circumference returns you facing east at the place you started instead of spinning.
+   *
+   * Latitude clamps at LAT_LIMIT (a documented boundary). Longitude wraps at the antimeridian; there is no coordinate
+   * seam in 3D.
    */
   function walk(S, P, walker, forward, strafe, dist) {
     const heading = walker.heading;
-    /* A strafe is a step along the heading 90 degrees to the right; the two combine into one tangent step. */
-    const hx = Math.sin(heading) * forward + Math.cos(heading) * strafe;
-    const hy = Math.cos(heading) * forward - Math.sin(heading) * strafe;
-    const mag = Math.hypot(hx, hy);
-    if (mag > 1e-9) {
-      const dLat = (dist * (hy / mag)) / R_PLANET;
-      const dLon = (dist * (hx / mag)) / (R_PLANET * Math.max(0.05, Math.cos(walker.lat)));
-      walker.lat = clamp(walker.lat + dLat, -LAT_LIMIT, LAT_LIMIT);
-      walker.lon = wrapLon(walker.lon + dLon);
+    /* The travel azimuth relative to the compass heading: forward is the heading, +strafe is 90° right of it. */
+    const moveAz = heading + Math.atan2(strafe || 0, forward || 0);
+    const travel = Math.hypot(forward || 0, strafe || 0);
+    if (travel < 1e-9 || !(dist > 0)) {
+      walker.alt = clamp(walker.alt, 0, EYE_HIGH);
+      return walker;
     }
+    const start = { lon: walker.lon, lat: walker.lat };
+    const p = destination(start.lon, start.lat, dist, moveAz, LAT_LIMIT);
+    /* Forward azimuth of the same great circle at the destination: step a hair further along the same circle from the
+     * start and take the bearing from the destination to that point. */
+    const beyondPoint = destination(start.lon, start.lat, dist + 0.5, moveAz);
+    const beyond = bearingBetween(p.lon, p.lat, beyondPoint.lon, beyondPoint.lat);
+    walker.lon = p.lon;
+    walker.lat = p.lat;
+    let h2 = heading + (beyond - moveAz);
+    h2 = ((h2 + Math.PI) % TAU + TAU) % TAU - Math.PI;
+    walker.heading = h2;
+    walker.lastStep = { dist: dist, clamped: p.clamped, moveAz: moveAz, convergence: beyond - moveAz };
     walker.alt = clamp(walker.alt, 0, EYE_HIGH);
     return walker;
   }
 
+  /** Bearing from A to B, initial azimuth at A. */
+  function bearingBetween(lonA, latA, lonB, latB) {
+    const dLon = wrapDelta(lonB, lonA);
+    const y = Math.sin(dLon) * Math.cos(latB);
+    const x = Math.cos(latA) * Math.sin(latB) - Math.sin(latA) * Math.cos(latB) * Math.cos(dLon);
+    return Math.atan2(y, x);
+  }
+
   /** Ground radius under a walker, with water treated as walkable (the sea surface, not the seabed). */
-  function walkerRadius(S, P, walker) {
+  function walkerRadius(S, P, walker, groundRadius) {
     const c = cellOfGeo(walker, P.W, P.H);
-    const ground = R_PLANET + heightAt(S, P, c.i, c.j);
+    const ground = groundRadius ? groundRadius(c.i, c.j) : R_PLANET + heightAt(S, P, c.i, c.j);
     return Math.max(ground, R_PLANET + 0.02) + (walker.alt || 0);
   }
   /** The walker's world position and the local frame it is standing in. */
-  function walkerFrame(S, P, walker) {
+  function walkerFrame(S, P, walker, groundRadius) {
     const f = frameOfGeo(walker.lon, walker.lat);
-    const r = walkerRadius(S, P, walker);
+    const r = walkerRadius(S, P, walker, groundRadius);
     return {
       position: { x: f.up.x * r, y: f.up.y * r, z: f.up.z * r },
       up: f.up, north: f.north, east: f.east,
@@ -203,16 +295,9 @@
     return cellIndexOfGeo(walker, W, H);
   }
 
-  /* Distance along the surface between two geographic points, in scene units. */
-  function distance(lonA, latA, lonB, latB) {
-    const dLon = wrapDelta(lonB, lonA);
-    const x = dLon * Math.cos((latA + latB) / 2), y = latB - latA;
-    return Math.hypot(x, y) * R_PLANET;
-  }
-
   const api = {
     TAU, D2R, R2D, CELL_UNITS, R_PLANET, LAT_LIMIT, EYE_GROUND, EYE_HIGH,
-    clamp, wrapI, lerp, wrapLon, wrapDelta, distance,
+    clamp, wrapI, lerp, wrapLon, wrapDelta, distance, inverse, destination, bearingBetween,
     geoOfCell, geoOfContinuousCell, cellOfGeo, cellIndexOfGeo, dirOfGeo, geoOfDir, dirOfCell,
     frameOfGeo, headingDir, headingOf,
     heightAt, groundRadiusAt, pointAtCell, pointOfGeo,

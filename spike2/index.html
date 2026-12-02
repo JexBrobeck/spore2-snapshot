@@ -3,45 +3,83 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>M6 Spike 2 — a navigable 3D living landscape (experimental)</title>
+<title>M6 Spike 2 R2 — a navigable 3D living landscape (experimental)</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #060a14; color: #e8eefc; font: 12.5px/1.45 system-ui, sans-serif; overflow: hidden; }
+  :root { --panel: rgba(8, 14, 28, 0.88); --edge: #24365a; --ink: #e8eefc; --dim: #8fa3c4; --key: #9fd0ff; }
+  html, body { margin: 0; height: 100%; background: #060a14; color: var(--ink); font: 12.5px/1.45 system-ui, sans-serif; overflow: hidden; }
   #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  #hud { position: absolute; left: 10px; top: 10px; width: min(312px, 48vw); padding: 9px 11px; background: rgba(8, 14, 28, 0.86); border: 1px solid #24365a; border-radius: 8px; max-height: calc(100% - 96px); overflow: auto; }
-  #hud h1 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #9fd0ff; }
+  #obs { position: absolute; left: 10px; top: 10px; z-index: 3; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    padding: 5px 9px; background: var(--panel); border: 1px solid var(--edge); border-radius: 999px; max-width: calc(100% - 20px); }
+  #obs b { color: var(--key); font-weight: 600; }
+  #obs .sep { color: #47618c; }
+  #obs button, #hud button, #bar button { background: #16233c; color: #dce8ff; border: 1px solid #2c4269; border-radius: 6px; padding: 3px 8px; margin: 2px; font: inherit; cursor: pointer; }
+  #obs button { padding: 2px 8px; border-radius: 999px; }
+  #hud { position: absolute; left: 10px; top: 52px; width: min(318px, 46vw); padding: 9px 11px; background: var(--panel);
+    border: 1px solid var(--edge); border-radius: 8px; max-height: calc(100% - 150px); overflow: auto; z-index: 3; }
+  #hud[hidden] { display: none; }
+  #hud h1 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--key); }
   #hud .group { margin-top: 7px; padding-top: 6px; border-top: 1px solid #1b2942; }
-  #hud .group b { display: block; color: #9fd0ff; font-weight: 600; margin-bottom: 2px; }
+  #hud .group b { display: block; color: var(--key); font-weight: 600; margin-bottom: 2px; }
   #hud .row { display: flex; justify-content: space-between; gap: 10px; }
-  #hud .k { color: #8fa3c4; }
+  #hud .k { color: var(--dim); }
   #hud .v { text-align: right; }
-  #bar { position: absolute; right: 10px; bottom: 8px; padding: 8px 10px; background: rgba(8, 14, 28, 0.86); border: 1px solid #24365a; border-radius: 8px; max-width: min(560px, 52vw); }
-  #bar button { background: #16233c; color: #dce8ff; border: 1px solid #2c4269; border-radius: 6px; padding: 3px 8px; margin: 2px; font: inherit; cursor: pointer; }
+  #bar { position: absolute; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding: 8px 10px; background: var(--panel);
+    border: 1px solid var(--edge); border-radius: 8px; max-width: min(620px, 54vw); z-index: 3; }
   #bar button.on { background: #2b5fa8; border-color: #5b8fd8; }
   #bar .line { display: flex; align-items: center; flex-wrap: wrap; gap: 1px; }
-  #bar .lbl { color: #8fa3c4; margin-right: 4px; }
-  #help { position: absolute; left: 10px; bottom: 8px; color: #8fa3c4; max-width: 34vw; }
-  #msg { position: absolute; inset: 0; display: grid; place-items: center; background: #060a14; color: #cfe0ff; font-size: 14px; z-index: 4; }
+  #bar .line[hidden] { display: none; }
+  #bar .lbl { color: var(--dim); margin-right: 4px; }
+  #help { position: absolute; left: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); color: var(--dim); max-width: 32vw; z-index: 2; }
+  #msg { position: absolute; inset: 0; display: grid; place-items: center; background: #060a14; color: #cfe0ff; font-size: 14px; z-index: 5; }
   #msg[hidden] { display: none; }
   #note { color: #ffcf7a; }
   #pad { display: none; }
+  #b-bar { display: none; }
+
+  /* Narrow screens and touch: the world must stay visible. The essential readout is a chip; details are opt-in; the
+   * tool dock collapses to one row and the pad sits clear of it. */
   @media (max-width: 860px), (pointer: coarse) {
     #help { display: none; }
-    #hud { width: min(280px, 62vw); font-size: 11px; max-height: calc(100% - 150px); }
-    #bar { left: 10px; right: 10px; bottom: 8px; max-width: none; }
-    #pad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); gap: 4px; position: absolute; right: 12px; bottom: 96px; z-index: 3; }
-    #pad button { width: 46px; height: 46px; border-radius: 10px; background: rgba(18, 30, 52, 0.88); color: #dce8ff; border: 1px solid #2c4269; font-size: 17px; touch-action: none; user-select: none; }
-    #pad button.hi { background: rgba(43, 95, 168, 0.9); }
+    #obs { left: 8px; right: 8px; top: calc(8px + env(safe-area-inset-top, 0px)); font-size: 11px; padding: 4px 8px; border-radius: 10px; }
+    #hud { left: 8px; right: 8px; top: calc(50px + env(safe-area-inset-top, 0px)); width: auto; font-size: 11px;
+      max-height: calc(100% - 210px); border-radius: 10px; }
+    /* The dock is opt-in on a phone: the chip and the pad are the interface, and the world is not covered by a panel of
+     * demo buttons. "Places" opens the same dock, scrolled if necessary; a preset closes it again. */
+    #b-bar { display: inline-block; }
+    #bar { display: none; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); max-width: none; padding: 6px 7px;
+      max-height: 52vh; overflow: auto; }
+    #bar.open { display: block; }
+    /* The dock is a menu while it is open: the pad behind it is not usable and must not be half-covered by it. */
+    #bar.open ~ #pad { display: none; }
+    #bar .band { display: none; }
+    #bar .line { gap: 0; }
+    #bar button { padding: 3px 6px; margin: 1px; }
+    #pad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 4px;
+      position: absolute; right: 10px; bottom: calc(118px + env(safe-area-inset-bottom, 0px)); z-index: 3; }
+    #pad button { width: 44px; height: 44px; border-radius: 10px; background: rgba(18, 30, 52, 0.9); color: #dce8ff;
+      border: 1px solid #2c4269; font-size: 17px; touch-action: none; user-select: none; }
+    #pad button.hi { background: rgba(43, 95, 168, 0.92); }
   }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud">
-  <h1>M6 Spike 2 — 3D living landscape</h1>
+
+<div id="obs">
+  <b id="o-place">–</b><span class="sep">|</span><span id="o-biome">–</span><span class="sep">|</span><span id="o-pose">–</span>
+  <span class="sep">|</span><span id="o-pop">–</span>
+  <button id="b-details" aria-expanded="false">Details</button>
+  <button id="b-bar" aria-expanded="false">Places</button>
+</div>
+
+<div id="hud" hidden>
+  <h1>M6 Spike 2 R2 — 3D living landscape</h1>
   <div class="group"><b>Place (recorded)</b>
-    <div class="row"><span class="k">cell (i, j)</span><span class="v" id="h-cell">–</span></div>
+    <div class="row"><span class="k">cell (i, j) / fraction</span><span class="v" id="h-cell">–</span></div>
     <div class="row"><span class="k">longitude / latitude</span><span class="v" id="h-geo">–</span></div>
-    <div class="row"><span class="k">heading / eye</span><span class="v" id="h-head">–</span></div>
+    <div class="row"><span class="k">biome</span><span class="v" id="h-biome">–</span></div>
+    <div class="row"><span class="k">heading / eye / ground</span><span class="v" id="h-head">–</span></div>
+    <div class="row"><span class="k">sun elevation / declination</span><span class="v" id="h-sun">–</span></div>
     <div class="row"><span class="k">planet year / seed</span><span class="v" id="h-world">–</span></div>
   </div>
   <div class="group"><b>Population accounting</b>
@@ -52,6 +90,7 @@
     <div class="row"><span class="k">stands / impostors</span><span class="v" id="h-mid">–</span></div>
     <div class="row"><span class="k">represented of authoritative</span><span class="v" id="h-cover">–</span></div>
     <div class="row"><span class="k">double counted</span><span class="v" id="h-double">–</span></div>
+    <div class="row"><span class="k">geometry levels 2 / 1 / 0</span><span class="v" id="h-detail">–</span></div>
   </div>
   <div class="group"><b>Animals (live patch)</b>
     <div class="row"><span class="k">alive / drawn / parts</span><span class="v" id="h-animals">–</span></div>
@@ -61,7 +100,9 @@
     <div class="row"><span class="k">rings / segments</span><span class="v" id="h-chunks">–</span></div>
     <div class="row"><span class="k">vertices / triangles</span><span class="v" id="h-lods">–</span></div>
     <div class="row"><span class="k">nearest / horizon spacing</span><span class="v" id="h-ttris">–</span></div>
-    <div class="row"><span class="k">disc build (avg / worst)</span><span class="v" id="h-tbuild">–</span></div>
+    <div class="row"><span class="k">rebuild avg / worst</span><span class="v" id="h-tbuild">–</span></div>
+    <div class="row"><span class="k">re-anchors / avg / worst</span><span class="v" id="h-anchor">–</span></div>
+    <div class="row"><span class="k">ground under eye vs field</span><span class="v" id="h-sep">–</span></div>
   </div>
   <div class="group"><b>This frame (this page only)</b>
     <div class="row"><span class="k">draw calls / triangles</span><span class="v" id="h-draw">–</span></div>
@@ -79,13 +120,18 @@
     <div id="note">Not hardware performance evidence: cloud browser, shared VM.</div>
   </div>
 </div>
+
 <div id="bar">
   <div class="line"><span class="lbl">Go</span>
-    <button id="b-forest">Dense forest</button><button id="b-mixed">Mixed ecosystem</button><button id="b-sparse">Sparse</button>
-    <button id="b-coast">Coast</button><button id="b-seam">Antimeridian</button><button id="b-polar">High latitude</button>
+    <button id="b-forest">Dense forest</button><button id="b-mixed">Mixed</button><button id="b-sparse">Grass</button>
+    <button id="b-coast">Coast</button><button id="b-ridge">Ridge</button><button id="b-seam">Antimeridian</button>
+    <button id="b-polar">High latitude</button>
   </div>
-  <div class="line"><span class="lbl">Individuals</span><span id="b-caps"></span></div>
-  <div class="line"><span class="lbl">Candidates</span><span id="b-cands"></span></div>
+  <div class="line band"><span class="lbl">Geometry</span>
+    <button id="b-detail-auto" class="on">Auto</button><button id="b-detail-2">Near</button><button id="b-detail-1">Mid</button><button id="b-detail-0">Far</button>
+  </div>
+  <div class="line band"><span class="lbl">Individuals</span><span id="b-caps"></span></div>
+  <div class="line band"><span class="lbl">Candidates</span><span id="b-cands"></span></div>
   <div class="line">
     <button id="b-elev">Elevated</button><button id="b-bands">LOD bands</button><button id="b-pause">Pause</button>
     <button id="b-same">Same seed</button><button id="b-new">New world</button><button id="b-bench">Bench</button>
@@ -121,6 +167,8 @@
 <script src="../spike2/planet.js"></script>
 <script src="../spike2/terrain.js"></script>
 <script src="../spike2/pop3d.js"></script>
+<script src="../spike2/collide.js"></script>
+<script src="../spike2/patchres.js"></script>
 <script src="../closeup.js"></script>
 <script type="module">
 import { createLandscape } from './scene.js';
@@ -133,7 +181,7 @@ const CONFIG = {
   cells: 1, ringRadius: 8,
   terrainSegments: 192, terrainBudgetMs: 8,
   candidateBudget: 12000, detailMaxDist: 12,
-  presentationBudget: 2000,
+  presentationBudget: 2400,
   nearMax: 2.5, midMax: 5.5,
   patchWindow: 9
 };
@@ -150,30 +198,48 @@ function places() {
   const fcover = k => { let c = 0; for (const fg of P.fungi || []) if (fg.cover) c += fg.cover[k] || 0; return c; };
   const acover = k => { let c = 0; for (const a of P.animals || []) if (a.cover) c += a.cover[k] || 0; return c; };
   let forest = -1, fBest = -1, sparse = -1, sBest = Infinity, coast = -1, seam = -1, polar = -1, polarJ = -1, mixed = -1, mBest = -1;
-  let clearing = -1, clearBest = -Infinity;
+  let ridge = -1, ridgeBest = -Infinity, clearing = -1, clearBest = -Infinity;
   for (let j = 1; j < H - 1; j++) for (let i = 0; i < W; i++) {
     const k = j * W + i, e = P.elev[k], c = cover(k);
-    if (e <= 8) continue; /* metres above sea level: a shoreline, not a wave-top */
-    if (c > fBest) { fBest = c; forest = k; }
-    if (c > 0 && c < sBest) { sBest = c; sparse = k; }
+    if (e > 8) {
+      if (c > fBest) { fBest = c; forest = k; }
+      if (c > 0 && c < sBest) { sBest = c; sparse = k; }
+      /* High-relief ground: the cell and its neighbours at least 400 m above their own neighbourhood mean. */
+      let mean = 0, n = 0;
+      for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
+        const jj = Math.min(H - 1, Math.max(0, j + dj));
+        mean += P.elev[jj * W + ((i + di) % W + W) % W]; n++;
+      }
+      const relief = e - mean / n + Math.abs(P.elev[j * W + ((i + 1) % W)] - P.elev[j * W + ((i - 1 + W) % W)]) * 0.5;
+      /* Readable relief, not the highest ground on the planet: the unconstrained maximum was an ice sheet at e > 40,
+       * which showed a white plateau at eye level instead of slopes.
+       */
+      if (e <= 34 && relief > ridgeBest) { ridgeBest = relief; ridge = k; }
+    }
     const coastN = P.elev[j * W + ((i + 1) % W)] <= 2 || P.elev[j * W + ((i - 1 + W) % W)] <= 2 || P.elev[(j - 1) * W + i] <= 2 || P.elev[(j + 1) * W + i] <= 2;
-    if (coastN && coast < 0) coast = k;
+    if (coastN && e > 2 && coast < 0) coast = k;
     if (i === 0 && seam < 0) seam = k;
     if (j > polarJ && c > 0.2) { polarJ = j; polar = k; }
     const m = c * 0.6 + fcover(k) * 0.8 + acover(k) * 0.8;
     if (m > mBest) { mBest = m; mixed = k; }
-    /* A clearing inside the forest: a cell with little of its own cover but dense neighbours within two cells. This is
-     * where an observer can stand at eye height and look into a stand instead of being inside a leaf. Presentation
-     * placement only; no cell's recorded cover is changed by choosing a viewpoint. */
-    const pt = P.plantTot ? P.plantTot[k] : 0;
-    if (c < 0.35 * (fBest > 0 ? fBest : 1) && pt === 0) {
+  }
+  /* The opening view is a dry clearing at the edge of the flagship stand. Searching the whole planet found dry ground 32
+   * cells away in barren terrain; searching only a shallow-sea neighbour found water. Both are wrong for a first view, so
+   * the search is restricted to open, dry ground within eight cells of the forest cell. */
+  if (forest >= 0) {
+    const fx = forest % W, fy = (forest / W) | 0, pt = k => (P.plantTot ? P.plantTot[k] : 0);
+    for (let j = 2; j < H - 2; j++) for (let i = 0; i < W; i++) {
+      const k = j * W + i, e = P.elev[k];
+      if (e <= 2 || pt(k)) continue;
+      let dx = Math.abs(i + 0.5 - (fx + 0.5)); dx = Math.min(dx, W - dx);
+      const d = Math.hypot(dx, j - fy);
+      if (d > 8) continue;
       let around = 0;
       for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
         if (!di && !dj) continue;
-        const jj = j + dj; if (jj < 0 || jj >= H) continue;
-        around = Math.max(around, cover(jj * W + ((i + di) % W + W) % W));
+        around = Math.max(around, cover((j + dj) * W + ((i + di) % W + W) % W));
       }
-      const score = around - c * 0.35;
+      const score = around - cover(k) * 0.35 - d * 0.08;
       if (score > clearBest) { clearBest = score; clearing = k; }
     }
   }
@@ -181,6 +247,7 @@ function places() {
     forest: { i: forest % W, j: (forest / W) | 0 },
     sparse: { i: sparse % W, j: (sparse / W) | 0 },
     coast: { i: coast % W, j: (coast / W) | 0 },
+    ridge: { i: (ridge < 0 ? forest : ridge) % W, j: ((ridge < 0 ? forest : ridge) / W) | 0 },
     seam: { i: seam % W, j: (seam / W) | 0 },
     polar: { i: polar % W, j: (polar / W) | 0 },
     mixed: { i: mixed % W, j: (mixed / W) | 0 },
@@ -198,8 +265,8 @@ function facing(i, j, score) {
     if (!dx && !dy) continue;
     const ii = ((i + dx) % W + W) % W, jj = Math.max(0, Math.min(H - 1, j + dy));
     if (jj === j && ii === i) continue;
-    const s = score(jj * W + ii) / Math.hypot(dx, dy);
-    if (s > bestS) { bestS = s; best = Math.atan2(dx * Math.cos((jj / H - 0.5) * Math.PI), dy); }
+    const sc = score(jj * W + ii) / Math.hypot(dx, dy);
+    if (sc > bestS) { bestS = sc; best = Math.atan2(dx * Math.cos((jj / H - 0.5) * Math.PI), dy); }
   }
   return best;
 }
@@ -220,9 +287,15 @@ function go(kind, opts) {
 /* ---------------------------------------------------------------- HUD ------------------------------------------ */
 const fmt = n => n === null || n === undefined ? '–' : String(n);
 function hud(s) {
-  $('h-cell').textContent = s.focus.i + ', ' + s.focus.j;
+  $('o-place').textContent = s.focus.i + ', ' + s.focus.j;
+  $('o-biome').textContent = s.biome;
+  $('o-pose').textContent = s.walker.headingDeg.toFixed(0) + '° · ' + s.walker.alt.toFixed(2);
+  $('o-pop').textContent = s.levels ? (s.levels.represented.plant + s.levels.represented.fungi) + ' pop' : '–';
+  $('h-cell').textContent = s.focus.i + ', ' + s.focus.j + ' / ' + s.focusFraction.i.toFixed(2) + ', ' + s.focusFraction.j.toFixed(2);
   $('h-geo').textContent = s.walker.lonDeg.toFixed(1) + '°, ' + s.walker.latDeg.toFixed(1) + '°';
-  $('h-head').textContent = s.walker.headingDeg.toFixed(0) + '° · ' + s.walker.alt.toFixed(2) + ' above ground';
+  $('h-biome').textContent = s.biome;
+  $('h-head').textContent = s.walker.headingDeg.toFixed(0) + '° · ' + s.walker.alt.toFixed(2) + ' · ' + s.walker.speed.toFixed(1) + ' u/s';
+  $('h-sun').textContent = s.sun ? s.sun.elevationDeg.toFixed(1) + '° / ' + s.sun.declinationDeg.toFixed(1) + '°' : '–';
   $('h-world').textContent = 'year ' + s.year + ' · seed ' + s.seed;
   $('h-auth').textContent = s.content.candidates + ' records';
   $('h-records').textContent = s.content.records + ' / ' + (s.content.candidateBudget === null ? 'no cap' : s.content.candidateBudget);
@@ -231,6 +304,7 @@ function hud(s) {
   $('h-mid').textContent = s.levels ? s.levels.stands + ' / ' + s.levels.impostors : '–';
   $('h-cover').textContent = s.levels ? (s.levels.represented.plant + s.levels.represented.fungi) + ' of ' + (s.levels.authoritative.plant + s.levels.authoritative.fungi) : '–';
   $('h-double').textContent = s.levels ? s.levels.doubleCounted : '–';
+  $('h-detail').textContent = s.detail[2] + ' / ' + s.detail[1] + ' / ' + s.detail[0];
   $('h-animals').textContent = s.animals.alive + ' / ' + s.animals.drawn + ' / ' + s.animals.parts;
   $('h-behav').textContent = s.animals.species + ' · ' + (Object.keys(s.animals.behaviour)[0] || 'none');
   $('h-chunks').textContent = s.terrain.rings + ' / ' + s.terrain.segments;
@@ -238,6 +312,8 @@ function hud(s) {
   const sp = s.terrain.spacing || [];
   $('h-ttris').textContent = sp.length ? (sp[0].segmentCells + ' / ' + sp[sp.length - 1].segmentCells + ' cells') : '–';
   $('h-tbuild').textContent = s.terrain.avgMs.toFixed(2) + ' / ' + s.terrain.worstMs.toFixed(1) + ' ms';
+  $('h-anchor').textContent = s.terrain.anchors + ' / ' + s.terrain.anchorMs.toFixed(2) + ' / ' + s.terrain.anchorWorst.toFixed(1) + ' ms';
+  $('h-sep').textContent = (s.walker.groundSeparation >= 0 ? '+' : '') + s.walker.groundSeparation.toFixed(4) + ' u';
   $('h-draw').textContent = s.draw.calls + ' / ' + s.draw.triangles;
   const f = s.frame.interval;
   $('h-frame').textContent = f.p50 === null ? 'measuring…' : f.p50.toFixed(1) + ' / ' + f.p95.toFixed(1) + ' / ' + f.p99.toFixed(1) + ' ms';
@@ -252,6 +328,16 @@ function hud(s) {
   $('note').textContent = s.content.staleRefused ? s.content.staleRefused + ' stale installs refused' : 'Not hardware performance evidence: cloud browser, shared VM.';
 }
 L.setHud(hud);
+
+const coarse = matchMedia('(pointer: coarse)').matches || innerWidth < 860;
+const hudEl = $('hud');
+function setDetails(on) {
+  hudEl.hidden = !on;
+  $('b-details').setAttribute('aria-expanded', on ? 'true' : 'false');
+  $('b-details').textContent = on ? 'Hide' : 'Details';
+}
+setDetails(!coarse);
+$('b-details').onclick = () => setDetails(hudEl.hidden);
 
 /* ---------------------------------------------------------------- controls ------------------------------------- */
 const keys = new Set();
@@ -272,16 +358,15 @@ let dragging = false, lastX = 0, lastY = 0;
 canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointerup', () => { dragging = false; });
 canvas.addEventListener('pointermove', e => { if (!dragging) return; L.look(e.clientX - lastX, e.clientY - lastY); lastX = e.clientX; lastY = e.clientY; });
-canvas.addEventListener('wheel', e => { e.preventDefault(); const w = L.walker(); w.alt = Math.max(0, Math.min(PL.EYE_HIGH, w.alt - e.deltaY * 0.002)); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); const w = L.walker(); w.alt = Math.max(0, Math.min(PL.EYE_HIGH, w.alt - e.deltaY * 0.002)); L.setAlt(w.alt); }, { passive: false });
 
-const coarse = matchMedia('(pointer: coarse)').matches;
-if (coarse) {
-  for (const b of document.querySelectorAll('#pad button')) {
-    const act = b.dataset.act;
-    const on = e => { e.preventDefault(); b.classList.add('hi'); touch(act, 1); };
-    const off = e => { e.preventDefault(); b.classList.remove('hi'); touch(act, 0); };
-    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
-  }
+/* The pad is visible on narrow layouts whether or not the pointer is coarse, so it is wired unconditionally: gating this
+ * on (pointer: coarse) left a 390 px desktop window with a visible but dead pad (measured: pointerdown moved the walker 0). */
+for (const b of document.querySelectorAll('#pad button')) {
+  const act = b.dataset.act;
+  const on = e => { e.preventDefault(); b.classList.add('hi'); touch(act, 1); };
+  const off = e => { e.preventDefault(); b.classList.remove('hi'); touch(act, 0); };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
 }
 function touch(act, v) {
   if (act === 'fwd') L.input.forward = v;
@@ -293,7 +378,7 @@ function touch(act, v) {
 }
 
 /* ---------------------------------------------------------------- buttons -------------------------------------- */
-const CAPS = [300, 1000, 2000, 5000], CANDS = [3000, 12000, 40000, 0];
+const CAPS = [300, 1000, 2400, 5000], CANDS = [3000, 12000, 40000, 0];
 function buttons() {
   const caps = $('b-caps'); caps.textContent = '';
   for (const n of CAPS) {
@@ -310,18 +395,33 @@ function buttons() {
     cands.appendChild(b);
   }
 }
-$('b-forest').onclick = () => { go('forest'); hud(L.stats()); };
-$('b-mixed').onclick = () => { go('mixed'); hud(L.stats()); };
-$('b-sparse').onclick = () => { go('sparse'); hud(L.stats()); };
-$('b-coast').onclick = () => { go('coast'); hud(L.stats()); };
-$('b-seam').onclick = () => { go('seam'); hud(L.stats()); };
-$('b-polar').onclick = () => { go('polar'); hud(L.stats()); };
+/* Narrow screens: "Places" toggles the dock; choosing a place closes it so the world is visible again. */
+function closeBar() { $('bar').classList.remove('open'); $('b-bar').textContent = 'Places'; $('b-bar').setAttribute('aria-expanded', 'false'); }
+$('b-bar').onclick = () => {
+  const open = !$('bar').classList.contains('open');
+  $('bar').classList.toggle('open', open);
+  $('b-bar').textContent = open ? 'Close' : 'Places';
+  $('b-bar').setAttribute('aria-expanded', open ? 'true' : 'false');
+};
+$('b-forest').onclick = () => { go('forest'); closeBar(); hud(L.stats()); };
+$('b-mixed').onclick = () => { go('mixed'); closeBar(); hud(L.stats()); };
+$('b-sparse').onclick = () => { go('sparse'); closeBar(); hud(L.stats()); };
+$('b-coast').onclick = () => { go('coast'); closeBar(); hud(L.stats()); };
+$('b-ridge').onclick = () => { go('ridge'); closeBar(); hud(L.stats()); };
+$('b-seam').onclick = () => { go('seam'); closeBar(); hud(L.stats()); };
+$('b-polar').onclick = () => { go('polar'); closeBar(); hud(L.stats()); };
 $('b-elev').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); L.setElevated(on); };
 $('b-bands').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); L.setBands(on); };
 $('b-pause').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); on ? L.stop() : L.start(); };
-$('b-same').onclick = () => { const s = CONFIG.seed; const r = L.replaceWorld(seed); go('forest'); hud(L.stats()); return r; };
+$('b-same').onclick = () => { const r = L.replaceWorld(seed); go('forest'); hud(L.stats()); return r; };
 $('b-new').onclick = () => { L.replaceWorld(); go('forest'); hud(L.stats()); };
 $('b-bench').onclick = () => { window.__spike2.bench().then(r => { window.__spike2.lastBench = r; console.log('bench', r); }); };
+for (const [id, d] of [['b-detail-auto', null], ['b-detail-2', 2], ['b-detail-1', 1], ['b-detail-0', 0]]) {
+  $(id).onclick = () => {
+    for (const other of ['b-detail-auto', 'b-detail-2', 'b-detail-1', 'b-detail-0']) $(other).classList.toggle('on', other === id);
+    L.setForceDetail(d); hud(L.stats());
+  };
+}
 
 /* ---------------------------------------------------------------- debug API ------------------------------------ */
 let paused = false;
@@ -335,8 +435,15 @@ window.__spike2 = {
   setCandidates: n => { CONFIG.candidateBudget = n; return L.setCandidates(n); },
   setBands: on => L.setBands(on),
   setElevated: on => L.setElevated(on),
+  setForceDetail: n => L.setForceDetail(n),
+  details: on => setDetails(on),
   setPose: o => { if (o.heading !== undefined) L.setHeading(o.heading); if (o.pitch !== undefined) L.setPitch(o.pitch); if (o.alt !== undefined) L.setAlt(o.alt); hud(L.stats()); return L.stats(); },
+  clearSpawn: d => { const moved = L.clearSpawn(d); hud(L.stats()); return { moved: moved, stats: L.stats() }; },
   bench: () => L.bench(),
+  overdraw: () => L.measureOverdraw(),
+  gpuTimer: () => L.gpuTimer(),
+  traverse: (steps, turn) => L.traverse(steps, turn),
+  observationInfo: () => L.observationInfo(),
   replaceWorld: seedOrPlanet => { const r = L.replaceWorld(seedOrPlanet); PLACES = places(); CONFIG.seed = L.planet().p.seed; return r; },
   signature: () => L.signature(),
   walkFor: (sec, opts) => L.walkFor(sec, opts),
@@ -351,14 +458,30 @@ window.__spike2 = {
   layers: () => L.layers(),
   inspectMeshes: () => L.inspectMeshes(),
   toggle: (name, on) => L.toggle(name, on),
-  frameOnce: dt => L.frame(dt || 1 / 60)
+  frameOnce: dt => L.frame(dt || 1 / 60),
+  /** Track F: K local animal patches around the observer, as an isolated report (nothing is rendered from it). */
+  patchResidency: (radius, stepRadius) => {
+    if (!window.SpikePatchResidency) return { error: 'patchres.js not loaded' };
+    const R = window.SpikePatchResidency.createResidency({
+      P: P, windowCells: CONFIG.patchWindow, radius: radius === undefined ? 1 : radius, stepRadius: stepRadius === undefined ? 1 : stepRadius,
+      factory: anchor => new window.CloseUp.Patch(P, anchor.k)
+    });
+    const cell = PL.cellIndex(L.walker(), P.W, P.H);
+    const t0 = performance.now();
+    const created = R.focus(cell);
+    const step = R.step(1 / 30);
+    return { created: created, step: step, counts: R.counts(cell), report: R.report(), buildMs: +(performance.now() - t0).toFixed(1), sample: R.view().slice(0, 5) };
+  }
 };
 
 /* ---------------------------------------------------------------- start ---------------------------------------- */
 requestAnimationFrame(() => setTimeout(() => {
   try {
-    go('clearing', { pitch: -0.06 });
-    L.setAlt(1.35);
+    /* Open on a raised view of the forest canopy, not at the foot of a trunk: at 0.6 the opening frame was one tree and a
+     * slope of bare ground. The eye can be lowered to 0 with Q; the elevated envelope is the point of the first view. */
+    go('forest', { pitch: -0.30 });
+    L.setAlt(5.6);
+    L.clearSpawn(3.0);
     CONFIG.seed = P.p.seed;
     buttons();
     $('msg').hidden = true;

@@ -1,25 +1,28 @@
-/* spike2/scene.js — VISUAL-008 M6 Spike 2: the navigable 3D landscape (browser only).
+/* spike2/scene.js — VISUAL-008 M6 Spike 2 R2: the navigable 3D living landscape (browser only).
  *
- * This module is the only place in Spike 2 that owns a GPU. It takes the pure modules — planet.js (geography),
- * terrain.js (chunked LOD), Spike 1's content/budget/present (population rules) and pop3d.js (3D placement) — and
- * turns them into Three.js objects. Nothing here decides where an organism stands: it asks the rules and uploads the
- * answer.
+ * This module is the only place in Spike 2 that owns a GPU. It takes the pure modules — planet.js (exact geodesy),
+ * terrain.js (persistent geodesic ground), Spike 1's content/budget/present (population rules), pop3d.js (placement),
+ * crowns.js (volumetric vegetation) and collide.js (ground/trunk collision) — and turns them into Three.js objects.
+ * Nothing here decides where an organism stands: it asks the rules and uploads the answer.
  *
- * Architecture:
- *   terrain      one Mesh for the camera-centred geodesic disc terrain.js builds; a single indexed surface, so
- *                there is no internal seam for a crack to open at, and rebuilt only on a cell crossing.
- *   population   one InstancedMesh per (kind, species) for individual plants/fungi, one for stand clumps, one for
- *                distant cards; rebuilt only when the population actually changed (dirty signature).
- *   animals      the 13 shared production part geometries, instanced once and refilled each frame from a live
- *                CloseUp patch anchored where the observer is standing.
- *   resources    every geometry, material and mesh is registered; disposal is counted and checked after replacement.
+ * What changed in Revision 2:
+ *   ground        the disc is re-anchored on the walker's **continuous** cell every frame (terrain.update), so there is
+ *                 no rebuild pop, no cell snap and no LOD transition. The mesh buffers are updated in place.
+ *   placement     vegetation, animals and the observer stand on the **rendered** triangle surface, not the bilinear
+ *                 field, which removes the measured 3.5 mm average / 5.5 mm worst float.
+ *   vegetation     three geometry levels (near/mid/far), volumetric crowns, curved blades, better fungus caps.
+ *   light         sun elevation and azimuth from the planet's recorded axial tilt and solar declination at the observer's
+ *                 latitude; fog colour and density from the recorded biome at the focus; a fill light for canopy interiors.
+ *   observation   accelerated walking/running, smooth turning and look, ground-following eye height, trunk collision.
+ *   evidence      terrain anchors, 50 rebuilds, repeated world replacement, extended traversal, per-level triangle and
+ *                 draw-call comparison, a GPU overdraw measurement, and an explicit GPU-timer capability probe.
  *
- * Frame statistics are measured here (rAF interval and CPU time around update+render) and are clearly labelled as this
- * page's own numbers on this machine. They are not a hardware claim.
+ * Frame statistics are measured here and are clearly labelled as this page's own numbers on this machine. They are not a
+ * hardware claim, and the report says so.
  */
 import * as THREE from '../vendor/three/three.module.min.js';
-import { plantGeometry, fungusGeometry, animalGeometries, ANIMAL_PARTS } from '../vis3d-models.js';
-import { createCrownBuilder } from './crowns.js';
+import { animalGeometries, ANIMAL_PARTS } from '../vis3d-models.js';
+import { createFloraBuilder } from './crowns.js';
 
 const S = window.Vis3DSurface;
 const PL = window.SpikePlanet;
@@ -29,6 +32,7 @@ const LOD = window.SpikeLod;
 const CONTENT = window.SpikeContent;
 const BUDGET = window.SpikeBudget;
 const PRESENT = window.SpikePresent;
+const COLLIDE = window.SpikeCollide;
 const W6 = window.SpikeWorld;
 
 const PART_CAP = { body: 1, belly: 1, head: 1, eye: 2, leg: 4, tail: 1, fin: 3, wing: 2, beak: 1, trunk: 1, arm: 2, foot: 4, tooth: 2 };
@@ -42,6 +46,10 @@ function speciesColor(sp) {
   const c = (sp && sp.color) || [120, 150, 110];
   return new THREE.Color(c[0] / 255, c[1] / 255, c[2] / 255);
 }
+function speciesIsTree(sp) {
+  const d = S.modelSpec(sp);
+  return !!(d && (d.type === 'tree' || d.type === 'shrub'));
+}
 
 export function createLandscape(opts) {
   const o = opts || {};
@@ -52,8 +60,8 @@ export function createLandscape(opts) {
   renderer.info.autoReset = false;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 700);
-  const crownGeometry = createCrownBuilder(THREE);
+  const camera = new THREE.PerspectiveCamera(64, 1, 0.05, 700);
+  const flora = createFloraBuilder(THREE);
   const terrainGroup = new THREE.Group();
   const plantGroup = new THREE.Group();
   const standGroup = new THREE.Group();
@@ -67,23 +75,24 @@ export function createLandscape(opts) {
   const matFungus = new THREE.MeshLambertMaterial({ vertexColors: true });
   const matCard = new THREE.MeshLambertMaterial({ vertexColors: true, map: cardTexture(), side: THREE.DoubleSide, alphaTest: 0.38, transparent: false });
   const matAnimal = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const matWater = new THREE.MeshLambertMaterial({ color: 0x2e6f96, transparent: true, opacity: 0.78, depthWrite: false });
+  const matWater = new THREE.MeshLambertMaterial({ color: 0x2e6f96, transparent: true, opacity: 0.8, depthWrite: false });
   const materials = [matTerrain, matPlant, matFungus, matCard, matAnimal, matWater];
 
-  const sun = new THREE.DirectionalLight(0xfff2dc, 1.35);
-  const hemi = new THREE.HemisphereLight(0x9fb9d8, 0x55603f, 0.75);
-  const ambient = new THREE.AmbientLight(0x93a7bb, 0.55);
-  scene.add(sun, hemi, ambient);
+  const sun = new THREE.DirectionalLight(0xfff1d8, 1.5);
+  const fill = new THREE.DirectionalLight(0xbfd6e8, 0.38);
+  const hemi = new THREE.HemisphereLight(0xa9c3dc, 0x5d6845, 0.95);
+  const ambient = new THREE.AmbientLight(0x9fb0c4, 0.42);
+  scene.add(sun, sun.target, fill, fill.target, hemi, ambient);
 
   /* ---------------------------------------------------------------- state ------------------------------------- */
   let P = o.P, W = P.W, H = P.H;
   let tier = o.tier || 'high';
-  let demo = {
+  const demo = {
     seed: (P.p && P.p.seed) || 0,
     cells: 1, ringRadius: 8,
     terrainSegments: 192, terrainBudgetMs: 8,
     candidateBudget: 12000, detailMaxDist: 12,
-    presentationBudget: 2000,
+    presentationBudget: 2400,
     nearMax: 2.5, midMax: 5.5,
     patchWindow: 9
   };
@@ -97,54 +106,54 @@ export function createLandscape(opts) {
   });
   const terrain = T.createTerrain({ P: P, S: S, segments: demo.terrainSegments, budgetMs: demo.terrainBudgetMs });
 
-  let levels = null, lastSignature = '', lastFocusKey = '', settledAt = null, idleSince = null;
+  let levels = null, lastLayer = null, lastSignature = '', lastFocusKey = '', settledAt = null, idleSince = null;
   let presentationBudget = demo.presentationBudget, candidateBudget = demo.candidateBudget, detailMaxDist = demo.detailMaxDist;
-  let showBands = false;
+  let showBands = false, forceDetail = null;
   let populationMs = 0, rankMs = 0, generationMs = 0;
-  let populationInfo = { instances: 0, standInstances: 0, cards: 0, triangles: 0, geometryBytes: 0 };
-  let terrainMs = 0, lastTerrainBuildMs = 0;
+  let populationInfo = { instances: 0, standInstances: 0, cards: 0, triangles: 0, geometryBytes: 0, byDetail: { 0: 0, 1: 0, 2: 0 } };
+  let terrainMs = 0, lastTerrainBuildMs = 0, lastAnchorMs = 0, coloursDirty = false;
+  let terrainAnchors = 0;
 
   let terrainMesh = null;
   const geoCache = new Map();
   const resources = { created: 0, disposed: 0 };
   const track = obj => { resources.created++; if (obj) obj.userData = Object.assign({}, obj.userData, { tracked: true }); return obj; };
-  function disposeObject(obj, disposeGeometry) {
-    if (!obj) return;
-    if (obj.isInstancedMesh) obj.dispose();
-    if (disposeGeometry && obj.geometry) obj.geometry.dispose();
-    resources.disposed++;
-  }
 
   /* Population meshes (instanced) are recreated on population change; their geometries are shared and cached. */
   const plantMeshes = [], standMeshes = [];
   let cardMesh = null;
-  let animal = null; /* { meshes, counts, capacity } */
+  let animal = null;
   let patch = null, patchAnchor = null, patchMs = 0, patchAge = 0;
+  let trunksNear = [];
+  let trunkHits = 0;
+  let groundSeparation = 0;
 
   /* ---------------------------------------------------------------- terrain meshes ---------------------------- */
-  /**
-   * The disc is one indexed mesh in planet coordinates: every ring shares its vertices with the ring inside it, so the
-   * surface is continuous by construction. Released explicitly when the disc is rebuilt and when the world is replaced.
-   */
-  function syncTerrainMesh() {
+  function syncTerrainMesh(force) {
     const rec = terrain.record();
     if (!rec) return 0;
-    if (terrainMesh && terrainMesh.userData.version === rec.version) return 0;
-    if (terrainMesh) { terrainGroup.remove(terrainMesh); terrainMesh.geometry.dispose(); resources.disposed++; terrainMesh = null; }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(rec.pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(rec.nor, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(rec.col, 3));
-    g.setIndex(new THREE.BufferAttribute(rec.idx, 1));
-    g.computeBoundingSphere();
-    const mesh = new THREE.Mesh(g, matTerrain);
-    mesh.frustumCulled = false;
-    mesh.userData.version = rec.version;
-    terrainGroup.add(mesh);
-    terrainMesh = mesh;
-    track(g);
-    resources.created++;
-    return 1;
+    if (!terrainMesh || terrainMesh.userData.version !== rec.version || force) {
+      if (terrainMesh) { terrainGroup.remove(terrainMesh); terrainMesh.geometry.dispose(); resources.disposed++; terrainMesh = null; }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(rec.pos, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(rec.nor, 3));
+      g.setAttribute('color', new THREE.BufferAttribute(rec.col, 3));
+      g.setIndex(new THREE.BufferAttribute(rec.idx, 1));
+      g.computeBoundingSphere();
+      const mesh = new THREE.Mesh(g, matTerrain);
+      mesh.frustumCulled = false;
+      mesh.userData.version = rec.version;
+      terrainGroup.add(mesh);
+      terrainMesh = mesh;
+      track(g);
+      resources.created++;
+      return 1;
+    }
+    const g = terrainMesh.geometry;
+    g.attributes.position.needsUpdate = true;
+    g.attributes.normal.needsUpdate = true;
+    if (coloursDirty) { g.attributes.color.needsUpdate = true; coloursDirty = false; }
+    return 0;
   }
   function clearTerrainMesh() {
     if (!terrainMesh) return false;
@@ -155,12 +164,23 @@ export function createLandscape(opts) {
     return true;
   }
 
+  /** Radius of the ground that is actually drawn under a continuous cell coordinate, or null outside the disc. */
+  function renderedGround(fi, fj) {
+    const rec = terrain.record();
+    if (rec) {
+      const hit = T.renderedRadiusAt(rec, P, fi, fj);
+      if (hit.radius !== null) return Math.max(hit.radius, PL.R_PLANET + 0.02);
+    }
+    return Math.max(PL.groundRadiusAt(S, P, fi, fj), PL.R_PLANET + 0.02);
+  }
+  const groundForPop = (fi, fj) => renderedGround(fi, fj);
+
   /* ---------------------------------------------------------------- sky and sea ------------------------------ */
   let sky = null, sea = null;
   function buildSkyAndSea() {
     const g = new THREE.SphereGeometry(PL.R_PLANET * 3.4, 32, 20);
     const n = g.attributes.position.count, col = new Float32Array(n * 3);
-    const top = [0.26, 0.42, 0.66], low = [0.72, 0.79, 0.84];
+    const top = [0.24, 0.40, 0.65], low = [0.74, 0.80, 0.85];
     for (let i = 0; i < n; i++) {
       const y = g.attributes.position.getY(i) / (PL.R_PLANET * 3.4);
       const f = clamp(y * 1.4 + 0.45, 0, 1);
@@ -180,7 +200,44 @@ export function createLandscape(opts) {
     sea.renderOrder = -1;
     scene.add(sea);
     track(sg);
-    scene.fog = new THREE.FogExp2(new THREE.Color(0.62, 0.70, 0.74), 0.016);
+    scene.fog = new THREE.FogExp2(new THREE.Color(0.62, 0.70, 0.74), 0.011);
+  }
+
+  /* ---------------------------------------------------------------- atmosphere and sun ---------------------- */
+  /** Recorded biome at a cell, for fog, light tint and the HUD. */
+  function focusProfile() {
+    const c = PL.cellIndex(walker, W, H), k = c.j * W + c.i;
+    return S.biomeProfile(P.biome ? P.biome[k] : 4, o.biomes);
+  }
+  /**
+   * The sun's direction in the observer's local frame, from recorded conditions only: the planet's axial tilt gives the
+   * current solar declination (`P.decl`), and the observer's latitude gives the noon elevation
+   * (90° − |lat − decl|). Local noon is a presentation choice; the elevation and azimuth are not invented geography.
+   * The elevation is clamped to [10°, 80°] so a polar night is documented as a lighting clamp rather than a black
+   * screen, and the report says so.
+   */
+  function sunForWalker() {
+    const decl = P.decl === undefined ? 0 : P.decl;
+    const lat = walker.lat;
+    const elev = clamp(Math.PI / 2 - Math.abs(lat - decl), 10 * PL.D2R, 80 * PL.D2R);
+    const az = lat >= decl ? Math.PI : 0; /* noon sun toward the equator */
+    const f = PL.frameOfGeo(walker.lon, walker.lat);
+    const h = PL.headingDir(f, az);
+    return {
+      elevation: elev, azimuth: az,
+      dir: { x: h.x * Math.cos(elev) + f.up.x * Math.sin(elev), y: h.y * Math.cos(elev) + f.up.y * Math.sin(elev), z: h.z * Math.cos(elev) + f.up.z * Math.sin(elev) }
+    };
+  }
+  function applyAtmosphere() {
+    const prof = focusProfile();
+    const bg = prof ? prof.skyLow : [190, 205, 212];
+    scene.fog.color.setRGB(bg[0] / 255, bg[1] / 255, bg[2] / 255);
+    scene.fog.density = (prof ? prof.fogDensity : 0.011) * 1.25;
+    if (sky) sky.material.color.setRGB(1, 1, 1);
+    /* Biome tint on the light: cold ground reads cooler, tropical ground warmer. Presentation only. */
+    const warm = prof && (prof.id === 10 || prof.id === 11) ? 1 : 0;
+    sun.color.setRGB(1, 0.93 + 0.04 * warm, 0.82 + 0.08 * (1 - warm));
+    hemi.groundColor.setRGB((prof ? prof.ground[0] : 90) / 255 * 0.55, (prof ? prof.ground[1] : 100) / 255 * 0.55, (prof ? prof.ground[2] : 70) / 255 * 0.55);
   }
 
   /* ---------------------------------------------------------------- population ------------------------------- */
@@ -190,10 +247,8 @@ export function createLandscape(opts) {
     if (hit) return hit;
     const desc = S.modelSpec(sp);
     if (!desc) return null;
-    /* Trees get the spike's volumetric crown; fungi and non-tree plants keep the production model exactly. */
-    const geo = sp.fungus ? fungusGeometry(desc, detail) : desc.type === 'tree' ? crownGeometry(desc, detail) : plantGeometry(desc, detail);
+    const geo = flora.flora(desc, detail);
     if (!geo) return null;
-    geo.userData = { triangles: geo.attributes.position.count / 3 };
     geoCache.set(key, geo);
     track(geo);
     return geo;
@@ -220,9 +275,10 @@ export function createLandscape(opts) {
   }
 
   /**
-   * Turn pop3d's groups into instanced meshes. Each species is one draw call per level; every instance is placed by
-   * the same quaternion composition (up from the planet's centre, then the placement's own yaw), so a plant that
-   * moves from individual to stand keeps its position and its orientation.
+   * Turn pop3d's groups into instanced meshes. Each species is one draw call per (level, geometry level); every instance
+   * is placed by the same quaternion composition (up from the planet's centre, then the placement's own yaw), so a plant
+   * that moves from individual to stand keeps its position and orientation. `forceDetail` lets the bench compare the
+   * three geometry levels on the same population in the same frame.
    */
   function applyLayer(layer) {
     clearPopulationMeshes();
@@ -232,38 +288,31 @@ export function createLandscape(opts) {
       far: new THREE.Color(0.65, 0.75, 1.0)
     };
     let tris = 0;
-    for (const g of layer.near) {
-      const geo = geoFor(g.sp, 1);
-      if (!geo || !g.items.length) continue;
+    const byDetail = { 0: 0, 1: 0, 2: 0 };
+    const addGroup = (g, isStand) => {
+      const detail = forceDetail === null ? (isStand ? 0 : g.detail) : forceDetail;
+      const geo = geoFor(g.sp, detail);
+      if (!geo || !g.items.length) return;
       const mesh = new THREE.InstancedMesh(geo, g.kind === 'plant' ? matPlant : matFungus, g.items.length);
       mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
       mesh.frustumCulled = false;
       const base = speciesColor(g.sp);
       for (let i = 0; i < g.items.length; i++) {
-        const tint = base.clone().multiplyScalar(showBands ? 1 : 0.92 + 0.16 * ((i * 37) % 100) / 100);
-        placeInstance(mesh, i, g.items[i], 1, showBands ? bandColors.near : tint);
+        const tint = base.clone().multiplyScalar(showBands ? 1 : (isStand ? (g.residual ? 0.78 : 0.92) : 0.94 + 0.10 * ((i * 37) % 100) / 100));
+        placeInstance(mesh, i, g.items[i], 1, showBands ? (isStand ? bandColors.stand : bandColors.near) : tint);
       }
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.instanceMatrix.needsUpdate = true;
-      plantGroup.add(mesh); plantMeshes.push(mesh); resources.created++;
-      tris += (geo.userData.triangles || 0) * g.items.length;
-    }
-    for (const g of layer.stands) {
-      const geo = geoFor(g.sp, 0);
-      if (!geo || !g.items.length) continue;
-      const mesh = new THREE.InstancedMesh(geo, g.kind === 'plant' ? matPlant : matFungus, g.items.length);
-      mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-      mesh.frustumCulled = false;
-      const base = speciesColor(g.sp);
-      for (let i = 0; i < g.items.length; i++) {
-        const tint = base.clone().multiplyScalar(g.residual ? 0.78 : 0.9 + 0.1 * ((i * 23) % 100) / 100);
-        placeInstance(mesh, i, g.items[i], 1, showBands ? bandColors.stand : tint);
-      }
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-      mesh.instanceMatrix.needsUpdate = true;
-      standGroup.add(mesh); standMeshes.push(mesh); resources.created++;
-      tris += (geo.userData.triangles || 0) * g.items.length;
-    }
+      mesh.userData.detail = detail;
+      (isStand ? standGroup : plantGroup).add(mesh);
+      (isStand ? standMeshes : plantMeshes).push(mesh);
+      resources.created++;
+      const t = (geo.userData.triangles || geo.attributes.position.count / 3) * g.items.length;
+      tris += t;
+      byDetail[detail] += t;
+    };
+    for (const g of layer.near) addGroup(g, false);
+    for (const g of layer.stands) addGroup(g, true);
     if (layer.distant.length) {
       const geo = cardGeometry();
       cardMesh = new THREE.InstancedMesh(geo, matCard, layer.distant.length);
@@ -283,26 +332,41 @@ export function createLandscape(opts) {
       cardMesh.instanceMatrix.needsUpdate = true;
       cardGroup.add(cardMesh); resources.created++;
       tris += 4 * layer.distant.length;
+      byDetail[0] += 4 * layer.distant.length;
     }
     populationInfo = {
       instances: layer.counts.nearItems, standInstances: layer.counts.standItems, cards: layer.counts.distantCards,
       groups: { near: layer.near.length, stands: layer.stands.length, distant: layer.distant.length },
-      triangles: Math.round(tris), geometryBytes: [...geoCache.values()].reduce((a, g) => a + g.attributes.position.array.byteLength, 0)
+      triangles: Math.round(tris), geometryBytes: [...geoCache.values()].reduce((a, g) => a + g.attributes.position.array.byteLength, 0),
+      byDetail: byDetail, detailMix: layer.counts.nearByDetail
     };
+    collectTrunks(layer);
   }
 
-  /**
-   * The distant representation: crossed cards carrying a canopy cut-out, tinted by the species' own colour. It is a
-   * silhouette of vegetation, not a new species — the same convention the proposal described. The cut-out is drawn as
-   * an opaque alpha-tested clump instead of a solid quad so a far coast reads as woodland rather than as flat sheets.
-   */
+  /** Trunk cylinders for collision: only tree/shrub instances, only those within 4 units of the walker. */
+  function collectTrunks(layer) {
+    const wp = PL.walkerFrame(S, P, walker, renderedGround).position;
+    trunksNear = [];
+    for (const g of layer.near) {
+      if (!speciesIsTree(g.sp)) continue;
+      const desc = S.modelSpec(g.sp);
+      const trunkR = (desc.size || 1) * 0.05;
+      for (const it of g.items) {
+        const dx = it.x - wp.x, dy = it.y - wp.y, dz = it.z - wp.z;
+        if (dx * dx + dy * dy + dz * dz > 36) continue;
+        trunksNear.push({ x: it.x, y: it.y, z: it.z, r: trunkR * (it.scale || 1) });
+      }
+    }
+  }
+
   function cardTexture() {
     if (cardTex) return cardTex;
     const c = document.createElement('canvas');
     c.width = c.height = 128;
     const g = c.getContext('2d');
     g.clearRect(0, 0, 128, 128);
-    const blobs = [[64, 92, 27], [46, 74, 22], [83, 77, 20], [62, 57, 25], [70, 40, 16], [52, 44, 14]];
+    /* A clump with a visible trunk and a broken crown, so a far coast reads as woodland rather than as a green cloud. */
+    const blobs = [[64, 84, 30], [44, 68, 24], [84, 70, 22], [60, 50, 26], [70, 34, 17], [50, 40, 15], [78, 96, 12]];
     for (const b of blobs) {
       const grd = g.createRadialGradient(b[0], b[1], b[2] * 0.15, b[0], b[1], b[2]);
       grd.addColorStop(0, 'rgba(255,255,255,1)');
@@ -312,7 +376,7 @@ export function createLandscape(opts) {
       g.beginPath(); g.arc(b[0], b[1], b[2], 0, Math.PI * 2); g.fill();
     }
     g.fillStyle = 'rgba(255,255,255,0.95)';
-    g.fillRect(60, 98, 7, 26);
+    g.fillRect(60, 102, 8, 26);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 1;
@@ -321,8 +385,7 @@ export function createLandscape(opts) {
   }
   function cardGeometry() {
     if (cardGeo) return cardGeo;
-    /* Three quads through the same vertical axis, so the clump has volume from every bearing. Unit footprint (x/z in
-     * [-0.5, 0.5], y in [0, 1]) is scaled by the instance matrix. */
+    /* Three quads through the same vertical axis, so the clump has volume from every bearing. */
     const quads = [
       [[-0.5, 0, 0], [0.5, 0, 0], [0.5, 1, 0], [-0.5, 1, 0]],
       [[0, 0, -0.5], [0, 0, 0.5], [0, 1, 0.5], [0, 1, -0.5]],
@@ -412,7 +475,8 @@ export function createLandscape(opts) {
     ensurePatch(dt);
     animalInfo.alive = 0; animalInfo.parts = 0; animalInfo.behaviour = {};
     if (!patch) { if (animal) for (const t of ANIMAL_PARTS) { animal.meshes[t].count = 0; } return; }
-    const set = P3.animalInstances({ P: P, S: S, PL: PL, radius: PL.R_PLANET, patch: patch, anchor: patchAnchor, windowCells: demo.patchWindow, time: clockTime });
+    const set = P3.animalInstances({ P: P, S: S, PL: PL, radius: PL.R_PLANET, patch: patch, anchor: patchAnchor,
+      windowCells: demo.patchWindow, time: clockTime, ground: groundForPop });
     animalInfo.drawn = set.drawn; animalInfo.cropped = set.cropped; animalInfo.alive = set.animals.length;
     animalInfo.species = new Set(set.animals.map(a => a.sid)).size;
     if (!set.animals.length) { if (animal) for (const t of ANIMAL_PARTS) { animal.meshes[t].count = 0; } return; }
@@ -465,13 +529,14 @@ export function createLandscape(opts) {
     gen.refocus(wanted, { x: frac.i, y: frac.j });
     gen.plan(wanted, { x: frac.i, y: frac.j });
     settledAt = null; idleSince = null;
+    applyAtmosphere();
     return true;
   }
 
   function contentSignature() {
     const c = gen.counts(), ws = lodWalker.stats();
     return [c.epoch, c.cellsBuilt, c.total, c.aggregates, presentationBudget, candidateBudget, detailMaxDist,
-      lastFocusKey, gen.pending(), ws.rebands, ws.settled, demo.nearMax, demo.midMax, showBands].join('|');
+      lastFocusKey, gen.pending(), ws.rebands, ws.settled, demo.nearMax, demo.midMax, showBands, forceDetail].join('|');
   }
 
   function stepContent(force) {
@@ -482,6 +547,8 @@ export function createLandscape(opts) {
     if (!force && sig === lastSignature && levels) return;
     lastSignature = sig;
     const cells = gen.cells();
+    const cellDist = new Map();
+    for (const c of cells) cellDist.set(c.k, c.dist);
     const t1 = performance.now();
     const ranked = BUDGET.rankCells(cells, presentationBudget);
     rankMs = performance.now() - t1;
@@ -491,17 +558,26 @@ export function createLandscape(opts) {
       previous: levels ? levels.levels : null, nearMax: demo.nearMax, midMax: demo.midMax
     });
     levels = pres;
-    const layer = P3.build({ P: P, S: S, PL: PL, radius: PL.R_PLANET, near: pres.near, residual: pres.residual, intermediate: pres.intermediate, distant: pres.distant, counters: pres.counters });
+    const layer = P3.build({ P: P, S: S, PL: PL, radius: PL.R_PLANET, near: pres.near, residual: pres.residual,
+      intermediate: pres.intermediate, distant: pres.distant, counters: pres.counters, ground: groundForPop, cellDist: cellDist });
+    lastLayer = layer;
     applyLayer(layer);
     populationMs = performance.now() - t2;
   }
 
-  /** Bring the ground under the observer up to date. The disc rebuilds itself only on a cell crossing. */
+  /** Bring the ground under the observer up to date: one persistent surface, re-anchored continuously. */
+  let lastFocusFraction = { i: 0, j: 0 };
   function syncTerrain() {
-    const c = focusCell();
+    const frac = PL.cellOfWalker(walker, W, H);
+    lastFocusFraction = { i: frac.i, j: frac.j };
     const t0 = performance.now();
-    const res = terrain.update({ i: c.i, j: c.j });
-    if (res.built) { syncTerrainMesh(); lastTerrainBuildMs = res.ms; }
+    const wantColour = frameCount % 32 === 0;
+    const res = terrain.update({ i: frac.i, j: frac.j }, { continuous: true, colours: wantColour });
+    if (wantColour) coloursDirty = true;
+    if (res.built) { syncTerrainMesh(true); lastTerrainBuildMs = res.ms; }
+    else if (res.updated) {
+      syncTerrainMesh(false); lastAnchorMs = res.ms; terrainAnchors++;
+    }
     terrainMs = performance.now() - t0;
     return res;
   }
@@ -509,32 +585,56 @@ export function createLandscape(opts) {
   /* ---------------------------------------------------------------- camera and input ------------------------ */
   const input = { forward: 0, strafe: 0, turn: 0, pitch: 0, rise: 0, run: false };
   let clockTime = 0, disposedWorlds = 0;
+  let speed = 0, eyeRadius = 0, lastGround = null;
 
-  function updateCamera() {
-    const f = PL.walkerFrame(S, P, walker);
-    camera.position.set(f.position.x, f.position.y, f.position.z);
-    camera.up.set(f.up.x, f.up.y, f.up.z);
+  function updateCamera(dt) {
+    const target = PL.walkerFrame(S, P, walker, renderedGround);
+    const targetR = target.radius;
+    /* Ground following: snap up (never let the eye enter the mesh), ease down (no stair-stepping on a descent). */
+    if (!eyeRadius || targetR > eyeRadius) eyeRadius = targetR;
+    else eyeRadius += (targetR - eyeRadius) * Math.min(1, (dt || 0) * 12);
+    if (eyeRadius < targetR - 0.0001) eyeRadius = targetR;
+    lastGround = targetR - (walker.alt || 0);
+    camera.position.set(target.up.x * eyeRadius, target.up.y * eyeRadius, target.up.z * eyeRadius);
+    camera.up.set(target.up.x, target.up.y, target.up.z);
     const cp = Math.cos(walker.pitch), sp = Math.sin(walker.pitch);
     _p.set(
-      camera.position.x + f.forward.x * cp * 30 + f.up.x * sp * 30,
-      camera.position.y + f.forward.y * cp * 30 + f.up.y * sp * 30,
-      camera.position.z + f.forward.z * cp * 30 + f.up.z * sp * 30
+      camera.position.x + target.forward.x * cp * 30 + target.up.x * sp * 30,
+      camera.position.y + target.forward.y * cp * 30 + target.up.y * sp * 30,
+      camera.position.z + target.forward.z * cp * 30 + target.up.z * sp * 30
     );
     camera.lookAt(_p);
-    /* The sun follows the local sky so a walker always has a lit landscape instead of a world that turns dark. */
-    sun.position.set(camera.position.x + f.up.x * 60 + 25, camera.position.y + f.up.y * 60 + 25, camera.position.z + f.up.z * 60 + 25);
+    /* Recorded-condition sun, plus a weak fill from the opposite side so canopy interiors are readable without
+     * flattening the shading. */
+    const sunInfo = sunForWalker();
+    sun.position.set(camera.position.x + sunInfo.dir.x * 80, camera.position.y + sunInfo.dir.y * 80, camera.position.z + sunInfo.dir.z * 80);
     sun.target.position.copy(camera.position);
     sun.target.updateMatrixWorld();
-    if (sea) matWater.opacity = 0.74 + 0.03 * Math.sin(clockTime * 0.6);
+    fill.position.set(camera.position.x - sunInfo.dir.x * 60 + target.up.x * 20, camera.position.y - sunInfo.dir.y * 60 + target.up.y * 20, camera.position.z - sunInfo.dir.z * 60 + target.up.z * 20);
+    fill.target.position.copy(camera.position);
+    fill.target.updateMatrixWorld();
+    if (sea) matWater.opacity = 0.78 + 0.03 * Math.sin(clockTime * 0.6);
+    return sunInfo;
   }
 
   function move(dt) {
-    const turnRate = 1.7;
-    walker.heading = PL.wrapLon(walker.heading + input.turn * turnRate * dt);
-    walker.pitch = clamp(walker.pitch + input.pitch * 1.1 * dt, -1.35, 1.25);
-    if (input.rise) walker.alt = clamp(walker.alt + input.rise * 2.2 * dt, 0, PL.EYE_HIGH);
-    const speed = (input.run ? 9 : 3.2) * dt;
-    if (input.forward || input.strafe) PL.walk(S, P, walker, input.forward, input.strafe, speed);
+    const turnRate = (input.run ? 1.35 : 1.9);
+    walker.heading = ((walker.heading + input.turn * turnRate * dt + Math.PI) % PL.TAU + PL.TAU) % PL.TAU - Math.PI;
+    walker.pitch = clamp(walker.pitch + input.pitch * 1.15 * dt, -1.32, 1.2);
+    if (input.rise) walker.alt = clamp(walker.alt + input.rise * 2.4 * dt, 0, PL.EYE_HIGH);
+    /* Acceleration: a walker starts and stops over a few tenths of a second, but running is immediately faster. */
+    const targetSpeed = (input.run ? 8.5 : 2.9) * Math.min(1, Math.hypot(input.forward, input.strafe));
+    speed += (targetSpeed - speed) * Math.min(1, dt * 9);
+    if (input.forward || input.strafe) PL.walk(S, P, walker, input.forward, input.strafe, speed * dt);
+    COLLIDE.clampAltitude(walker, 0);
+    /* Trunk collision: a short tangential push out of any trunk the body has entered. */
+    if (trunksNear.length) {
+      const fr = PL.walkerFrame(S, P, walker, renderedGround);
+      const pos = { x: fr.position.x, y: fr.position.y, z: fr.position.z };
+      const push = COLLIDE.trunkPush(walker, fr, pos, trunksNear, 0.34);
+      trunkHits = push.hits;
+      if (push.hits) COLLIDE.applyPush(PL, walker, push, PL.R_PLANET);
+    } else trunkHits = 0;
   }
 
   /* ---------------------------------------------------------------- frame statistics ------------------------- */
@@ -560,7 +660,7 @@ export function createLandscape(opts) {
   function resetFrames() { frames.intervals.length = 0; frames.cpu.length = 0; }
 
   /* ---------------------------------------------------------------- public API ------------------------------- */
-  let running = true, lastNow = 0, frameCount = 0;
+  let running = true, lastNow = 0, frameCount = 0, sunInfo = null;
 
   function frame(dt) {
     const t0 = performance.now();
@@ -574,7 +674,7 @@ export function createLandscape(opts) {
       else if (performance.now() - idleSince > 700 && !input.forward && !input.strafe && !input.turn) { lodWalker.settle(); settledAt = performance.now(); lastSignature = ''; }
     } else if (input.forward || input.strafe || input.turn) { settledAt = null; idleSince = null; }
     updateAnimals(dt);
-    updateCamera();
+    sunInfo = updateCamera(dt);
     renderer.info.reset();
     renderer.render(scene, camera);
     const cpu = performance.now() - t0;
@@ -600,8 +700,8 @@ export function createLandscape(opts) {
   }
 
   function look(dx, dy) {
-    walker.heading = PL.wrapLon(walker.heading + dx * 0.0032);
-    walker.pitch = clamp(walker.pitch - dy * 0.0026, -1.35, 1.25);
+    walker.heading = ((walker.heading + dx * 0.0032 + Math.PI) % PL.TAU + PL.TAU) % PL.TAU - Math.PI;
+    walker.pitch = clamp(walker.pitch - dy * 0.0026, -1.32, 1.2);
   }
 
   /* ---------------------------------------------------------------- world replacement ----------------------- */
@@ -628,6 +728,7 @@ export function createLandscape(opts) {
     terrain.replaceWorld(nextP, S);
     for (const g of geoCache.values()) { g.dispose(); resources.disposed++; }
     geoCache.clear();
+    flora.dispose();
     if (cardGeo) { cardGeo.dispose(); resources.disposed++; cardGeo = null; }
     P3.clearSpecs();
     /* 2. install the new authority in every consumer */
@@ -636,10 +737,12 @@ export function createLandscape(opts) {
     gen.setCandidateBudget(candidateBudget);
     gen.setDetailMaxDist(detailMaxDist);
     walker.lon = 0; walker.lat = 0; walker.alt = PL.EYE_GROUND; walker.heading = 0; walker.pitch = 0;
+    speed = 0; eyeRadius = 0; lastGround = null;
     lodWalker = LOD.createWalker({ cells: demo.cells, radius: demo.ringRadius, W: W, H: H, margin: 1, cx: 0, cy: 0 });
     levels = null; lastSignature = ''; lastFocusKey = ''; settledAt = null; idleSince = null;
     demo.seed = (P.p && P.p.seed) || 0;
     disposedWorlds++;
+    applyAtmosphere();
     return { ms: performance.now() - t0, epoch: gen.epoch(), disposed: resources.disposed, live: liveResources(), fingerprint: worldFingerprint(P) };
   }
 
@@ -656,16 +759,32 @@ export function createLandscape(opts) {
     const pc = levels ? levels.counters : null;
     const geometryBytes = [...geoCache.values()].reduce((a, g) => a + g.attributes.position.array.byteLength + (g.attributes.normal ? g.attributes.normal.array.byteLength : 0) + (g.attributes.color ? g.attributes.color.array.byteLength : 0), 0);
     const trec = terrain.record();
-    const terrainBytes = trec ? trec.pos.byteLength + trec.nor.byteLength + trec.col.byteLength + trec.idx.byteLength : 0;
+    const terrainBytes = trec ? trec.pos.byteLength + trec.nor.byteLength + trec.col.byteLength + trec.idx.byteLength + trec.lon.byteLength * 2 + trec.dir.byteLength : 0;
     const instBytes = (populationInfo.instances + populationInfo.standInstances + populationInfo.cards) * 64;
     const mem = (typeof performance !== 'undefined' && performance.memory) ? performance.memory.usedJSHeapSize / 1048576 : null;
-    const cell = focusCell();
+    const cell = focusCell(), prof = focusProfile();
+    const walkerFrame = PL.walkerFrame(S, P, walker, renderedGround);
+    const analytic = PL.groundRadiusAt(S, P, lastFocusFraction.i, lastFocusFraction.j);
+    groundSeparation = walkerFrame.radius - (walker.alt || 0) - analytic;
     return {
       seed: demo.seed, year: P.year | 0,
       focus: { i: cell.i, j: cell.j },
-      walker: { lonDeg: +(PL.wrapLon(walker.lon) * PL.R2D).toFixed(2), latDeg: +(walker.lat * PL.R2D).toFixed(2), headingDeg: +(((walker.heading * PL.R2D) % 360 + 360) % 360).toFixed(1), alt: +walker.alt.toFixed(2), eyeHeight: +PL.walkerFrame(S, P, walker).radius.toFixed(1) },
+      focusFraction: { i: +lastFocusFraction.i.toFixed(3), j: +lastFocusFraction.j.toFixed(3) },
+      biome: prof ? prof.name : 'unknown',
+      walker: {
+        lonDeg: +(PL.wrapLon(walker.lon) * PL.R2D).toFixed(2), latDeg: +(walker.lat * PL.R2D).toFixed(2),
+        headingDeg: +(((walker.heading * PL.R2D) % 360 + 360) % 360).toFixed(1), alt: +walker.alt.toFixed(2),
+        eyeHeight: +walkerFrame.radius.toFixed(2), groundSeparation: +groundSeparation.toFixed(4), speed: +speed.toFixed(2),
+        trunkHits: trunkHits
+      },
+      sun: sunInfo ? { elevationDeg: +(sunInfo.elevation * PL.R2D).toFixed(1), azimuthDeg: +(sunInfo.azimuth * PL.R2D).toFixed(0), declinationDeg: +((P.decl || 0) * PL.R2D).toFixed(1) } : null,
       band: { nearMax: demo.nearMax, midMax: demo.midMax },
-      terrain: { rings: ts.rings, segments: ts.segments, verts: ts.verts, tris: ts.tris, built: ts.builds, skipped: ts.skipped, disposed: ts.disposed, overshoot: ts.overshoot, avgMs: +ts.avgMs.toFixed(3), worstMs: +ts.worstMs.toFixed(2), lastMs: +lastTerrainBuildMs.toFixed(2), spacing: trec ? trec.spacing : [] },
+      terrain: {
+        rings: ts.rings, segments: ts.segments, verts: ts.verts, tris: ts.tris, built: ts.builds, anchors: ts.anchors,
+        disposed: ts.disposed, overshoot: ts.overshoot, avgMs: +ts.avgMs.toFixed(3), worstMs: +ts.worstMs.toFixed(2),
+        lastMs: +lastTerrainBuildMs.toFixed(2), anchorMs: +ts.avgAnchorMs.toFixed(3), anchorWorst: +ts.worstAnchorMs.toFixed(2),
+        spacing: trec ? trec.spacing : [], anchorEvents: terrainAnchors
+      },
       content: { cells: c.cellsBuilt, pending: gen.pending(), candidates: c.total, records: c.candidateRecords, aggregates: c.aggregates, detailedCells: c.detailedCells, summaryCells: c.summaryCells, candidateBudget: gs.candidateBudget, detailMaxDist: gs.detailMaxDist, epoch: c.epoch, staleRefused: gs.staleRefused, revised: gs.revisedCells, generationMs: +gs.generationMs.toFixed(1) },
       levels: pc ? {
         individuals: pc.individuals, residual: pc.residualStands, stands: pc.stands, impostors: pc.impostors,
@@ -673,6 +792,8 @@ export function createLandscape(opts) {
         represented: pc.represented, authoritative: pc.authoritative, doubleCounted: pc.doubleCounted,
         distinctSpecies: pc.distinctSpecies
       } : null,
+      detail: populationInfo.detailMix || { 0: 0, 1: 0, 2: 0 },
+      detailTriangles: populationInfo.byDetail || { 0: 0, 1: 0, 2: 0 },
       draw: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, instancedMeshes: plantMeshes.length + standMeshes.length + (cardMesh ? 1 : 0) + (animal ? ANIMAL_PARTS.length : 0), terrainMeshes: terrainMesh ? 1 : 0, populationTriangles: populationInfo.triangles, instances: populationInfo.instances, standInstances: populationInfo.standInstances, cards: populationInfo.cards },
       animals: { alive: animalInfo.alive, drawn: animalInfo.drawn, cropped: animalInfo.cropped, parts: animalInfo.parts, species: animalInfo.species, behaviour: animalInfo.behaviour, patchMs: +patchMs.toFixed(1), anchor: patchAnchor, age: +patchAge.toFixed(1) },
       frame: fc,
@@ -680,7 +801,7 @@ export function createLandscape(opts) {
       memory: { terrainBytes, geometryBytes, instanceBytes: instBytes, jsHeapMB: mem === null ? null : +mem.toFixed(1) },
       resources: { live: liveResources(), created: resources.created, disposed: resources.disposed, worlds: disposedWorlds },
       streaming: { resident: ws.resident, wanted: ws.wanted || 0, newChunks: ws.newChunks, rebands: ws.rebands, tracking: ws.tracking, settled: settledAt !== null, settleChanges: ws.lastSettleChanges || 0 },
-      config: { candidateBudget, presentationBudget, detailMaxDist, showBands, tier, cells: demo.cells, ringRadius: demo.ringRadius, terrainSegments: demo.terrainSegments, terrainBudgetMs: demo.terrainBudgetMs }
+      config: { candidateBudget, presentationBudget, detailMaxDist, showBands, forceDetail, tier, cells: demo.cells, ringRadius: demo.ringRadius, terrainSegments: demo.terrainSegments, terrainBudgetMs: demo.terrainBudgetMs }
     };
   }
 
@@ -695,10 +816,62 @@ export function createLandscape(opts) {
     return { n: a.length, p50: q(a, 50), p95: q(a, 95), p99: q(a, 99), worst: a[a.length - 1] };
   }
 
-  /**
-   * Staged measurement. Each stage is timed with performance.now and the frame distribution is measured over real
-   * rAF frames at a fixed pose (idle), while walking, and while turning. Nothing here is extrapolated.
-   */
+  /** GPU overdraw, measured by drawing each layer additively at 1/255 into an offscreen target and reading it back. */
+  function measureOverdraw() {
+    const Wd = 160, Hd = 90;
+    const rt = new THREE.WebGLRenderTarget(Wd, Hd, { type: THREE.UnsignedByteType, depthBuffer: true });
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1 / 255, blending: THREE.AdditiveBlending, depthTest: true, depthWrite: false, side: THREE.DoubleSide });
+    const prevOverride = scene.overrideMaterial, prevTarget = renderer.getRenderTarget();
+    scene.overrideMaterial = mat;
+    const out = {};
+    const layers = { all: [terrainGroup, plantGroup, standGroup, cardGroup, animalGroup], terrain: [terrainGroup], plants: [plantGroup], stands: [standGroup], cards: [cardGroup], animals: [animalGroup] };
+    const vis = {};
+    for (const g of layers.all) vis[g.uuid] = g.visible;
+    const buf = new Uint8Array(Wd * Hd * 4);
+    for (const [name, groups] of Object.entries(layers)) {
+      for (const g of layers.all) g.visible = groups.indexOf(g) >= 0;
+      renderer.setRenderTarget(rt);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(scene, camera);
+      renderer.readRenderTargetPixels(rt, 0, 0, Wd, Hd, buf);
+      let sum = 0, covered = 0;
+      for (let i = 0; i < Wd * Hd; i++) {
+        const v = buf[i * 4]; /* additive white: R counts fragments, 1 per fragment */
+        if (v > 0) { covered++; sum += v; }
+      }
+      out[name] = { fragments: sum, coveredPixels: covered, pixels: Wd * Hd, overdraw: covered ? +(sum / covered).toFixed(2) : 0, coverage: +(covered / (Wd * Hd)).toFixed(3) };
+    }
+    for (const g of layers.all) g.visible = vis[g.uuid];
+    scene.overrideMaterial = prevOverride;
+    renderer.setRenderTarget(prevTarget);
+    mat.dispose(); rt.dispose();
+    return out;
+  }
+
+  function gpuTimerProbe() {
+    const gl = renderer.getContext();
+    const ext2 = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+    const ext1 = ext2 ? null : gl.getExtension('EXT_disjoint_timer_query');
+    return {
+      available: !!(ext2 || ext1), extension: ext2 ? 'EXT_disjoint_timer_query_webgl2' : ext1 ? 'EXT_disjoint_timer_query' : null,
+      note: ext2 || ext1 ? 'available but not measured here (asynchronous readback needs a settled frame; the extension is frequently disabled in cloud Chrome)'
+        : 'GPU timing extension unavailable: no GPU time was measured. Renderer.info timing is submission counts only.'
+    };
+  }
+
+  /** Mobile/narrow observation: a compact information block that can be collapsed, leaving the world visible. */
+  function observationInfo() {
+    const s = stats();
+    return {
+      place: s.focus.i + ', ' + s.focus.j + ' · ' + s.walker.latDeg + '°',
+      biome: s.biome, heading: s.walker.headingDeg + '°', alt: s.walker.alt.toFixed(2), speed: s.walker.speed.toFixed(1),
+      population: s.levels ? s.levels.represented.plant + s.levels.represented.fungi : null,
+      authoritative: s.levels ? s.levels.authoritative.plant + s.levels.authoritative.fungi : null,
+      animals: s.animals.drawn, triangles: s.draw.triangles, calls: s.draw.calls
+    };
+  }
+
   async function bench() {
     const gl = renderer.getContext();
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
@@ -711,32 +884,43 @@ export function createLandscape(opts) {
       renderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'unknown',
       vendor: dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : 'unknown',
       threeRevision: THREE.REVISION,
+      gpuTimer: gpuTimerProbe(),
       note: 'cloud browser on a shared virtual machine; not representative hardware performance'
     };
-    const result = { environment, stages: {}, seed: demo.seed };
+    const result = { environment, stages: {}, seed: demo.seed, revision: 'spike2-r2' };
 
-    /* 1. Terrain: drop the ring, rebuild it from scratch, count what it cost and what it submits. */
-    clearTerrainMesh();
-    terrain.replaceWorld(P, S);
-    const samples = [];
-    for (let rep = 0; rep < 3; rep++) {
-      if (rep) { terrain.replaceWorld(P, S); clearTerrainMesh(); }
+    /* 1. Terrain: 50 full rebuilds (R1 measured three) and the continuous anchor path. */
+    const buildSamples = [], anchorSamples = [];
+    for (let rep = 0; rep < 50; rep++) {
+      clearTerrainMesh();
+      terrain.replaceWorld(P, S);
       const t0 = performance.now();
-      syncTerrain();
-      samples.push(performance.now() - t0);
+      terrain.update({ i: lastFocusFraction.i, j: lastFocusFraction.j }, { continuous: true, colours: true });
+      syncTerrainMesh(true);
+      buildSamples.push(performance.now() - t0);
     }
+    for (let rep = 0; rep < 200; rep++) {
+      const t0 = performance.now();
+      const res = terrain.update({ i: lastFocusFraction.i + rep * 0.01, j: lastFocusFraction.j + rep * 0.005 }, { continuous: true, colours: rep % 32 === 0 });
+      anchorSamples.push(res.ms);
+    }
+    terrain.update({ i: lastFocusFraction.i, j: lastFocusFraction.j }, { continuous: true, colours: true });
+    syncTerrainMesh(true);
     renderer.info.reset(); renderer.render(scene, camera);
     const trec = terrain.record();
     result.stages.terrain = {
-      buildMs: computeFrameStats(samples),
+      buildMs: computeFrameStats(buildSamples), anchors: computeFrameStats(anchorSamples),
       rings: trec ? trec.rings.length : 0, segments: trec ? trec.segments : 0,
       verts: trec ? trec.verts : 0, triangles: trec ? trec.tris : 0,
       drawCalls: renderer.info.render.calls, submittedTriangles: renderer.info.render.triangles,
       radiusCells: trec ? trec.rings[trec.rings.length - 1] : 0,
-      spacing: trec ? trec.spacing : [], terrainBytes: stats().memory.terrainBytes
+      spacing: trec ? trec.spacing : [], terrainBytes: stats().memory.terrainBytes,
+      integrity: trec ? T.meshIntegrity(trec) : null,
+      rim: trec ? [0.35, 1.35, 4, 7.5].map(alt => ({ alt: alt, maxExposure: T.rimExposure(trec, { alt: alt }).maxExposure })) : [],
+      anchorsMeasured: anchorSamples.length, rebuildsMeasured: buildSamples.length
     };
 
-    /* 2. Population: force a rebuild from cache, measure the whole pipeline. */
+    /* 2. Population: rebuild from cache; then each geometry level on the identical population. */
     const popSamples = [];
     for (let rep = 0; rep < 3; rep++) {
       const t0 = performance.now();
@@ -748,12 +932,19 @@ export function createLandscape(opts) {
     result.stages.population = {
       buildMs: computeFrameStats(popSamples), instances: populationInfo.instances, standInstances: populationInfo.standInstances,
       cards: populationInfo.cards, triangles: populationInfo.triangles, drawCalls: renderer.info.render.calls,
-      counters: levels ? levels.counters : null, content: stats().content
+      counters: levels ? levels.counters : null, content: stats().content, detailMix: populationInfo.detailMix
     };
+    const levelsOut = {};
+    for (const d of [0, 1, 2]) {
+      forceDetail = d; lastSignature = ''; stepContent(true);
+      renderer.info.reset(); renderer.render(scene, camera);
+      levelsOut[d] = { triangles: populationInfo.triangles, submitted: renderer.info.render.triangles, calls: renderer.info.render.calls, instances: populationInfo.instances + populationInfo.standInstances, overdraw: measureOverdraw() };
+    }
+    forceDetail = null; lastSignature = ''; stepContent(true);
+    result.stages.levels = levelsOut;
+    result.stages.overdraw = measureOverdraw();
 
-    /* 3. Frame distribution: real rAF frames at a fixed pose, while walking, and while turning. The interval is
-     * the browser's — on this host it includes the cloud browser's own throttling — and the CPU figure is what the
-     * page spent updating and submitting. Both are this environment's numbers, never a hardware claim. */
+    /* 3. Frame distribution: real rAF frames, idle / walking / turning. */
     const rafSample = (n, setup, teardown) => new Promise(resolve => {
       resetFrames();
       if (setup) setup();
@@ -766,12 +957,12 @@ export function createLandscape(opts) {
       };
       requestAnimationFrame(tick);
     });
-    const idle = await rafSample(45, () => { input.forward = 0; input.turn = 0; });
+    const idle = await rafSample(45, () => { input.forward = 0; input.turn = 0; input.run = false; });
     const walk = await rafSample(45, () => { input.forward = 1; input.run = true; }, () => { input.forward = 0; input.run = false; });
     const turn = await rafSample(30, () => { input.turn = 1; }, () => { input.turn = 0; });
     result.stages.frames = { idle, walk, turn, note: 'rAF interval and in-page CPU time, this cloud browser, this viewport' };
 
-    /* 4. Budget changes: presentation cap and candidate residency, with the accounting each produces. */
+    /* 4. Budget changes. */
     const capBefore = presentationBudget;
     const tCap = performance.now();
     presentationBudget = 300; lastSignature = ''; stepContent(true);
@@ -785,47 +976,111 @@ export function createLandscape(opts) {
     gen.setCandidateBudget(2000); lastSignature = ''; stepContent(true);
     const candMs = performance.now() - tCand;
     const candCounters = levels ? JSON.parse(JSON.stringify(levels.counters)) : null;
-    const candContent = stats().content;
     gen.setCandidateBudget(candBefore); lastSignature = ''; stepContent(true);
-    result.stages.candidates = { budget: 2000, rebuildMs: +candMs.toFixed(1), counters: candCounters, content: candContent };
+    result.stages.candidates = { budget: 2000, rebuildMs: +candMs.toFixed(1), counters: candCounters };
 
-    /* 5. Disposal: replace the world and check every resource the old world owned is gone. */
-    const before = stats();
-    const tRep = performance.now();
-    const rep = replaceWorld();
+    /* 5. Replacement: ten worlds in a row, and what each one released. */
+    const repRuns = [];
+    for (let i = 0; i < 10; i++) {
+      const before = stats();
+      const rep = replaceWorld();
+      repRuns.push({ ms: +rep.ms.toFixed(1), disposed: rep.disposed, liveBefore: before.resources.live, liveAfter: stats().resources.live, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, fingerprint: rep.fingerprint });
+    }
+    result.stages.replacement = { runs: repRuns, count: repRuns.length };
     const after = stats();
-    result.stages.replacement = {
-      ms: +rep.ms.toFixed(1), disposed: rep.disposed, liveBefore: before.resources.live, liveAfter: after.resources.live,
-      terrainRings: after.terrain.rings, populationInstances: after.draw.instances, epoch: rep.epoch,
-      fingerprint: rep.fingerprint, geometryObjects: renderer.info.memory.geometries
+
+    /* 6. Traversal across the antimeridian: steps, residency, anchors, determinism. */
+    goToCell(138, 25, Math.PI / 2);
+    const sigA = api.signature();
+    const countersA = JSON.stringify(levels ? levels.counters : null);
+    const trav = traverse(420, Math.PI / 2 + 0.05);
+    result.stages.traversal = trav;
+    goToCell(138, 25, Math.PI / 2);
+    lastSignature = ''; stepContent(true);
+    /* Two different questions, deliberately separated: is the *population* the same on return, and is the instanced mesh
+     * partition the same? The first must hold; the second depends on which cells the streaming walker still holds, and the
+     * bench reports it rather than hiding a false determinism claim. */
+    result.stages.traversalRepeat = {
+      signature: api.signature(), first: sigA, sameMeshSignature: api.signature() === sigA,
+      counters: levels ? levels.counters : null, countersSame: JSON.stringify(levels ? levels.counters : null) === countersA,
+      note: 'sameMeshSignature false means the same population is partitioned into a different number of instanced meshes after a traversal (resident-set state), not that the population changed'
     };
 
-    /* 6. Memory, measured where it can be measured: attribute bytes we allocated, and the JS heap if exposed. */
+    /* 7. Memory. */
     result.memory = {
-      terrainAttributeBytes: after.memory.terrainBytes,
-      populationGeometryBytes: after.memory.geometryBytes,
-      instanceMatrixBytes: after.memory.instanceBytes,
-      jsHeapMB: after.memory.jsHeapMB,
+      terrainAttributeBytes: stats().memory.terrainBytes,
+      populationGeometryBytes: stats().memory.geometryBytes,
+      instanceMatrixBytes: stats().memory.instanceBytes,
+      jsHeapMB: stats().memory.jsHeapMB,
       rendererGeometries: renderer.info.memory.geometries,
       rendererTextures: renderer.info.memory.textures
     };
-    result.counters = after;
+    result.counters = stats();
     return result;
   }
 
   /* ---------------------------------------------------------------- debug hooks ------------------------------- */
+  /**
+   * Move the observer out of any plant standing on the spawn point. A cell centre is not guaranteed to be open ground: a
+   * tree in the neighbouring cell, compressed into its own footprint, can stand a unit from the eye and fill the frame
+   * with canopy (this happened at the first R2 opening view). The correction is a few small geodesic steps away from the
+   * nearest instance, never into water, and only at spawn — walking is not teleported.
+   */
+  function spawnClearance(minDist) {
+    if (!lastLayer) return 0;
+    const items = [];
+    for (const g of lastLayer.near.concat(lastLayer.stands)) for (const it of g.items) items.push(it);
+    if (!items.length) return 0;
+    let moved = 0;
+    for (let iter = 0; iter < 8; iter++) {
+      const p = PL.walkerFrame(S, P, walker, groundForPop).position;
+      let nearest = null, nd = Infinity;
+      for (const it of items) {
+        const d = Math.hypot(it.x - p.x, it.y - p.y, it.z - p.z);
+        if (d < nd) { nd = d; nearest = it; }
+      }
+      if (nd >= minDist || !nearest) break;
+      const f = PL.frameOfGeo(walker.lon, walker.lat);
+      const dx = p.x - nearest.x, dy = p.y - nearest.y, dz = p.z - nearest.z;
+      const te = dx * f.east.x + dy * f.east.y + dz * f.east.z;
+      const tn = dx * f.north.x + dy * f.north.y + dz * f.north.z;
+      let len = Math.hypot(te, tn);
+      const ue = len > 1e-6 ? te / len : 1, un = len > 1e-6 ? tn / len : 0;
+      const step = Math.min(2.2, (minDist - nd) + 0.5);
+      const lon2 = PL.wrapLon(walker.lon + ue * step / (PL.R_PLANET * Math.max(0.1, Math.cos(walker.lat))));
+      const lat2 = clamp(walker.lat + un * step / PL.R_PLANET, -PL.LAT_LIMIT, PL.LAT_LIMIT);
+      const c2 = PL.cellOfGeo({ lon: lon2, lat: lat2 }, W, H);
+      if (!(S.heightAtCell(P, c2.i, c2.j) > 0)) break; /* do not back into the sea */
+      walker.lon = lon2; walker.lat = lat2; moved += step;
+    }
+    return moved;
+  }
+
   function goToCell(i, j, heading) {
-    const c = PL.cellOfGeo(PL.geoOfCell(i, j, W, H), W, H);
-    walker.lon = PL.geoOfCell(i, j, W, H).lon;
-    walker.lat = PL.geoOfCell(i, j, W, H).lat;
+    const g = PL.geoOfCell(i, j, W, H);
+    walker.lon = g.lon; walker.lat = g.lat;
     if (heading !== undefined) walker.heading = heading;
+    speed = 0; eyeRadius = 0;
     lastFocusKey = ''; lastSignature = '';
     syncFocus(true);
     syncTerrain();
     stepContent(true);
     updateAnimals(0);
-    updateCamera();
+    updateCamera(1);
     return stats();
+  }
+
+  /** Spawn clearance is a one-time presentation action, not part of every jump: applying it on each goToCell made a return
+   * to the same cell produce a different instanced signature (the bench's traversalRepeat check caught it), because the
+   * nudge depended on the streaming state left by the previous visit. */
+  function clearSpawn(minDist) {
+    const moved = spawnClearance(minDist === undefined ? 3.0 : minDist);
+    syncFocus(true);
+    syncTerrain();
+    stepContent(true);
+    updateAnimals(0);
+    updateCamera(1);
+    return moved;
   }
 
   function settle() {
@@ -836,19 +1091,57 @@ export function createLandscape(opts) {
     return stats();
   }
 
+  /** Walk without rAF for a measured traversal: real geodesic steps, real content and terrain updates. */
+  function traverse(steps, turnBias) {
+    const dt = 1 / 30;
+    let moved = 0, previous = { lon: walker.lon, lat: walker.lat }, anchors0 = terrain.stats().anchors, builds0 = terrain.stats().builds;
+    const visited = new Set(), resident = [], signatures = [];
+    const t0 = performance.now();
+    const anchorMs = [];
+    for (let i = 0; i < steps; i++) {
+      input.forward = 1; input.run = true;
+      input.turn = turnBias ? Math.sin(i / 37) * 0.3 : 0;
+      move(dt);
+      const before = terrain.stats();
+      syncFocus(false);
+      syncTerrain();
+      const after = terrain.stats();
+      if (after.anchors > before.anchors) anchorMs.push(after.anchorMs - before.anchorMs);
+      stepContent(false);
+      moved += PL.distance(previous.lon, previous.lat, walker.lon, walker.lat);
+      previous = { lon: walker.lon, lat: walker.lat };
+      const cell = focusCell();
+      visited.add(cell.i + ',' + cell.j);
+      if (i % 60 === 0) { resident.push(lodWalker.stats().resident); signatures.push(api.signature()); }
+    }
+    input.forward = 0; input.turn = 0; input.run = false;
+    const ms = performance.now() - t0;
+    settle();
+    const ts = terrain.stats();
+    return {
+      steps: steps, distanceUnits: +moved.toFixed(1), distanceCells: +(moved / PL.CELL_UNITS).toFixed(1),
+      wallMs: +ms.toFixed(0), cellsVisited: visited.size,
+      resident: resident, signatures: signatures.length, distinctSignatures: new Set(signatures).size,
+      terrainAnchors: ts.anchors - anchors0, terrainBuilds: ts.builds - builds0,
+      anchorMs: computeFrameStats(anchorMs),
+      final: { lonDeg: +(walker.lon * PL.R2D).toFixed(2), latDeg: +(walker.lat * PL.R2D).toFixed(2), cell: focusCell() },
+      popDoubleCounted: levels ? levels.counters.doubleCounted : null
+    };
+  }
+
   const api = {
-    frame, loop, resize, look, goToCell, settle, bench, replaceWorld, stats, resetFrames,
-    setHud, worldFingerprint,
+    frame, loop, resize, look, goToCell, clearSpawn, settle, bench, traverse, replaceWorld, stats, resetFrames,
+    setHud, worldFingerprint, observationInfo,
     setCap(n) { presentationBudget = n; lastSignature = ''; stepContent(true); return stats(); },
     setCandidates(n) { candidateBudget = n; gen.setCandidateBudget(n); lastSignature = ''; stepContent(true); return stats(); },
     setDetail(n) { detailMaxDist = n; gen.setDetailMaxDist(n); lastSignature = ''; stepContent(true); return stats(); },
     setBands(on) { showBands = !!on; lastSignature = ''; stepContent(true); return stats(); },
-    setElevated(on) { walker.alt = on ? PL.EYE_HIGH : PL.EYE_GROUND; updateCamera(); return stats(); },
-    setAlt(h) { walker.alt = clamp(h, 0, PL.EYE_HIGH); updateCamera(); return stats(); },
-    setPitch(p) { walker.pitch = clamp(p, -1.35, 1.25); updateCamera(); return stats(); },
-    setHeading(h) { walker.heading = h; updateCamera(); return stats(); },
+    setForceDetail(n) { forceDetail = n === null || n === undefined ? null : n; lastSignature = ''; stepContent(true); return stats(); },
+    setElevated(on) { walker.alt = on ? PL.EYE_HIGH : PL.EYE_GROUND; eyeRadius = 0; updateCamera(1); return stats(); },
+    setAlt(h) { walker.alt = clamp(h, 0, PL.EYE_HIGH); eyeRadius = 0; updateCamera(1); return stats(); },
+    setPitch(p) { walker.pitch = clamp(p, -1.32, 1.2); updateCamera(1); return stats(); },
+    setHeading(h) { walker.heading = h; updateCamera(1); return stats(); },
     input, walker: () => walker,
-    /** Layer visibility and material inspection, used while judging the captures. Read-only otherwise. */
     toggle(name, on) {
       const g = { terrain: terrainGroup, plants: plantGroup, stands: standGroup, cards: cardGroup, animals: animalGroup }[name];
       if (g) g.visible = !!on;
@@ -861,10 +1154,9 @@ export function createLandscape(opts) {
         visible: { terrain: terrainGroup.visible, plants: plantGroup.visible, stands: standGroup.visible, cards: cardGroup.visible, animals: animalGroup.visible },
         cardMaterial: { hasMap: !!matCard.map, alphaTest: matCard.alphaTest, transparent: matCard.transparent },
         cardCount: cardMesh ? cardMesh.count : 0, cardCapacity: cardMesh ? cardMesh.instanceMatrix.count : 0,
-        triangles: { terrain: terrainMesh ? terrainMesh.geometry.index.count / 3 : 0, instances: populationInfo.instances, stands: populationInfo.standInstances, cards: populationInfo.cards }
+        detail: populationInfo.detailMix, triangles: { terrain: terrainMesh ? terrainMesh.geometry.index.count / 3 : 0, instances: populationInfo.instances, stands: populationInfo.standInstances, cards: populationInfo.cards, byDetail: populationInfo.byDetail }
       };
     },
-    /** Geometry and instance extents, used while judging what a mesh really contributes to the frame. */
     inspectMeshes() {
       const out = [];
       const scan = (list, kind) => {
@@ -880,7 +1172,7 @@ export function createLandscape(opts) {
           }
           m.geometry.computeBoundingBox();
           const bb = m.geometry.boundingBox, sz = new THREE.Vector3(); bb.getSize(sz);
-          out.push({ kind: kind, name: m.userData.name || '', count: m.count, maxScale: +maxS.toFixed(2), maxRadius: +maxT.toFixed(1), nan: nan, geometry: [+sz.x.toFixed(2), +sz.y.toFixed(2), +sz.z.toFixed(2)] });
+          out.push({ kind: kind, detail: m.userData.detail, count: m.count, maxScale: +maxS.toFixed(2), maxRadius: +maxT.toFixed(1), nan: nan, geometry: [+sz.x.toFixed(2), +sz.y.toFixed(2), +sz.z.toFixed(2)] });
         }
       };
       scan(plantMeshes, 'plant'); scan(standMeshes, 'stand'); if (cardMesh) scan([cardMesh], 'card');
@@ -888,11 +1180,9 @@ export function createLandscape(opts) {
       return out.sort((x, y) => Math.max(y.geometry[0], y.geometry[1]) - Math.max(x.geometry[0], x.geometry[1]));
     },
     planet: () => P, levels: () => levels, content: () => gen, terrain: () => terrain,
-    vocabulary() { return { S: S, PL: PL, T: T, P3: P3, LOD: LOD, CONTENT: CONTENT, BUDGET: BUDGET, PRESENT: PRESENT }; },
-    /** Start the render loop (called after the page has settled the first ring). */
+    vocabulary() { return { S: S, PL: PL, T: T, P3: P3, LOD: LOD, CONTENT: CONTENT, BUDGET: BUDGET, PRESENT: PRESENT, COLLIDE: COLLIDE }; },
     start() { running = true; lastNow = 0; requestAnimationFrame(loop); },
     stop() { running = false; },
-    /** One deterministic camera move for the traversal capture: walk `seconds` at a fixed step without rAF. */
     walkFor(seconds, opts) {
       const w = opts || {};
       const dt = 1 / 30, n = Math.round((seconds || 1) / dt);
@@ -905,7 +1195,6 @@ export function createLandscape(opts) {
       settle();
       return { walkMs: +walkMs.toFixed(1), settleMs: +(performance.now() - t1).toFixed(1), stats: stats() };
     },
-    /** A stable fingerprint of what is drawn here, used to check deterministic regeneration. */
     signature() {
       const parts = [];
       for (const m of plantMeshes) parts.push(m.count, m.instanceMatrix.array[0], m.instanceMatrix.array[1], m.instanceMatrix.array[2]);
@@ -916,13 +1205,15 @@ export function createLandscape(opts) {
       for (const v of parts) { const s = String(Math.round(v * 1000)); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } }
       return h.toString(36) + ':' + parts.length;
     },
+    measureOverdraw: measureOverdraw,
+    gpuTimer: gpuTimerProbe,
     dispose() {
       api.stop();
-      clearPopulationMeshes(); clearAnimals(); clearTerrainMeshes();
+      clearPopulationMeshes(); clearAnimals(); clearTerrainMesh();
       if (sky) { scene.remove(sky); sky.geometry.dispose(); resources.disposed++; }
       if (sea) { scene.remove(sea); sea.geometry.dispose(); resources.disposed++; }
       for (const g of geoCache.values()) { g.dispose(); resources.disposed++; }
-      geoCache.clear();
+      geoCache.clear(); flora.dispose();
       for (const m of materials) m.dispose();
       renderer.dispose();
     }
@@ -930,5 +1221,6 @@ export function createLandscape(opts) {
 
   buildSkyAndSea();
   resize();
+  applyAtmosphere();
   return api;
 }

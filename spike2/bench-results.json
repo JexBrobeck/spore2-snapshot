@@ -5,66 +5,78 @@
   "hardwareConcurrency": 18,
   "deviceMemoryGB": 32,
   "viewport": {
-   "w": 1280,
-   "h": 800,
+   "w": 1440,
+   "h": 900,
    "dpr": 1
   },
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
   "vendor": "Google Inc. (Apple)",
   "threeRevision": "160",
+  "gpuTimer": {
+   "available": true,
+   "extension": "EXT_disjoint_timer_query_webgl2",
+   "note": "available but not measured here (asynchronous readback needs a settled frame; the extension is frequently disabled in cloud Chrome)"
+  },
   "note": "cloud browser on a shared virtual machine; not representative hardware performance"
  },
  "stages": {
   "terrain": {
    "buildMs": {
-    "n": 3,
-    "p50": 3.0999999998603016,
-    "p95": 6.699999999953434,
-    "p99": 6.699999999953434,
-    "worst": 6.699999999953434
+    "n": 50,
+    "p50": 4.800000000046566,
+    "p95": 20.20000000006985,
+    "p99": 41.5,
+    "worst": 41.5
    },
-   "rings": 12,
+   "anchors": {
+    "n": 200,
+    "p50": 0.40000000002328306,
+    "p95": 0.6000000000931323,
+    "p99": 3.900000000023283,
+    "worst": 7.5
+   },
+   "rings": 18,
    "segments": 192,
-   "verts": 2305,
-   "triangles": 4416,
-   "drawCalls": 23,
-   "submittedTriangles": 486348,
+   "verts": 3457,
+   "triangles": 6720,
+   "drawCalls": 41,
+   "submittedTriangles": 1025225,
    "radiusCells": 23,
    "spacing": [
     {
      "ring": 0,
      "cells": 0.45,
-     "segmentCells": 0.015
+     "segmentCells": 0.0147
     },
     {
      "ring": 1,
      "cells": 0.9,
-     "segmentCells": 0.029
+     "segmentCells": 0.0295
     },
     {
      "ring": 2,
      "cells": 1.45,
-     "segmentCells": 0.047
+     "segmentCells": 0.0475
     },
     {
      "ring": 3,
      "cells": 2.15,
-     "segmentCells": 0.07
+     "segmentCells": 0.0704
     },
     {
      "ring": 4,
      "cells": 3.05,
-     "segmentCells": 0.1
+     "segmentCells": 0.0998
     },
     {
      "ring": 5,
      "cells": 4.2,
-     "segmentCells": 0.137
+     "segmentCells": 0.1374
     },
     {
      "ring": 6,
      "cells": 5.7,
-     "segmentCells": 0.187
+     "segmentCells": 0.1865
     },
     {
      "ring": 7,
@@ -74,51 +86,115 @@
     {
      "ring": 8,
      "cells": 10.2,
-     "segmentCells": 0.334
+     "segmentCells": 0.3338
     },
     {
      "ring": 9,
-     "cells": 13.4,
-     "segmentCells": 0.439
+     "cells": 11.7,
+     "segmentCells": 0.3829
     },
     {
      "ring": 10,
-     "cells": 17.4,
-     "segmentCells": 0.569
+     "cells": 13.4,
+     "segmentCells": 0.4385
     },
     {
      "ring": 11,
+     "cells": 15.2,
+     "segmentCells": 0.4974
+    },
+    {
+     "ring": 12,
+     "cells": 16.5,
+     "segmentCells": 0.54
+    },
+    {
+     "ring": 13,
+     "cells": 17.8,
+     "segmentCells": 0.5825
+    },
+    {
+     "ring": 14,
+     "cells": 18.9,
+     "segmentCells": 0.6185
+    },
+    {
+     "ring": 15,
+     "cells": 20.4,
+     "segmentCells": 0.6676
+    },
+    {
+     "ring": 16,
+     "cells": 21.7,
+     "segmentCells": 0.7101
+    },
+    {
+     "ring": 17,
      "cells": 23,
-     "segmentCells": 0.753
+     "segmentCells": 0.7527
     }
    ],
-   "terrainBytes": 135972
+   "terrainBytes": 343372,
+   "integrity": {
+    "triangles": 6720,
+    "minArea": 0.07930817681394778,
+    "maxArea": 12.859581003804038,
+    "medianArea": 6.652472753901631,
+    "p01Area": 0.07932512344656749,
+    "p99Area": 10.14548927099045,
+    "degenerate": 0,
+    "wrongWinding": 0,
+    "overlaps": 0,
+    "offLattice": 0,
+    "edgeCells": 67200,
+    "samples": 67200
+   },
+   "rim": [
+    {
+     "alt": 0.35,
+     "maxExposure": -0.39006512852476916
+    },
+    {
+     "alt": 1.35,
+     "maxExposure": -0.2804618453649055
+    },
+    {
+     "alt": 4,
+     "maxExposure": -0.20472777106224954
+    },
+    {
+     "alt": 7.5,
+     "maxExposure": -0.15223811424513822
+    }
+   ],
+   "anchorsMeasured": 200,
+   "rebuildsMeasured": 50
   },
   "population": {
    "buildMs": {
     "n": 3,
-    "p50": 3.199999999953434,
-    "p95": 3.4000000001396984,
-    "p99": 3.4000000001396984,
-    "worst": 3.4000000001396984
+    "p50": 7.699999999953434,
+    "p95": 9.800000000046566,
+    "p99": 9.800000000046566,
+    "worst": 9.800000000046566
    },
-   "instances": 2000,
-   "standInstances": 734,
+   "instances": 2400,
+   "standInstances": 690,
    "cards": 101,
-   "triangles": 464386,
-   "drawCalls": 23,
+   "triangles": 998065,
+   "drawCalls": 41,
    "counters": {
-    "individuals": 2000,
-    "residualStands": 30,
+    "individuals": 2400,
+    "residualStands": 12,
     "stands": 243,
     "impostors": 101,
-    "submitted": 2374,
-    "retained": 2000,
+    "submitted": 2756,
+    "retained": 2400,
     "candidates": 23003,
-    "residualPopulation": 558,
-    "droppedByBudget": 558,
-    "omittedStands": 25,
-    "partialStands": 5,
+    "residualPopulation": 158,
+    "droppedByBudget": 158,
+    "omittedStands": 10,
+    "partialStands": 2,
     "doubleCounted": 0,
     "represented": {
      "plant": 18989,
@@ -134,281 +210,733 @@
     "cells": 289,
     "pending": 0,
     "candidates": 23003,
-    "records": 11949,
+    "records": 11913,
     "aggregates": 741,
-    "detailedCells": 133,
-    "summaryCells": 156,
+    "detailedCells": 124,
+    "summaryCells": 165,
     "candidateBudget": 12000,
     "detailMaxDist": 12,
     "epoch": 0,
     "staleRefused": 0,
     "revised": 0,
-    "generationMs": 51.5
+    "generationMs": 18.4
+   },
+   "detailMix": {
+    "0": 0,
+    "1": 1684,
+    "2": 716
+   }
+  },
+  "levels": {
+   "0": {
+    "triangles": 629004,
+    "submitted": 656164,
+    "calls": 41,
+    "instances": 3090,
+    "overdraw": {
+     "all": {
+      "fragments": 41350,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 2.87,
+      "coverage": 1
+     },
+     "terrain": {
+      "fragments": 37212,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 2.58,
+      "coverage": 1
+     },
+     "plants": {
+      "fragments": 32562,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 2.26,
+      "coverage": 1
+     },
+     "stands": {
+      "fragments": 28424,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 1.97,
+      "coverage": 1
+     },
+     "cards": {
+      "fragments": 28424,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 1.97,
+      "coverage": 1
+     },
+     "animals": {
+      "fragments": 28424,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 1.97,
+      "coverage": 1
+     }
+    }
+   },
+   "1": {
+    "triangles": 860424,
+    "submitted": 887584,
+    "calls": 41,
+    "instances": 3090,
+    "overdraw": {
+     "all": {
+      "fragments": 41471,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 2.88,
+      "coverage": 1
+     },
+     "terrain": {
+      "fragments": 37212,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 2.58,
+      "coverage": 1
+     },
+     "plants": {
+      "fragments": 32683,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 2.27,
+      "coverage": 1
+     },
+     "stands": {
+      "fragments": 28424,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 1.97,
+      "coverage": 1
+     },
+     "cards": {
+      "fragments": 28424,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 1.97,
+      "coverage": 1
+     },
+     "animals": {
+      "fragments": 28424,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 1.97,
+      "coverage": 1
+     }
+    }
+   },
+   "2": {
+    "triangles": 1614904,
+    "submitted": 1642064,
+    "calls": 41,
+    "instances": 3090,
+    "overdraw": {
+     "all": {
+      "fragments": 41649,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 2.89,
+      "coverage": 1
+     },
+     "terrain": {
+      "fragments": 37212,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 2.58,
+      "coverage": 1
+     },
+     "plants": {
+      "fragments": 32861,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 2.28,
+      "coverage": 1
+     },
+     "stands": {
+      "fragments": 28424,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 1.97,
+      "coverage": 1
+     },
+     "cards": {
+      "fragments": 28424,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 1.97,
+      "coverage": 1
+     },
+     "animals": {
+      "fragments": 28424,
+      "coveredPixels": 14400,
+      "pixels": 14400,
+      "overdraw": 1.97,
+      "coverage": 1
+     }
+    }
+   }
+  },
+  "overdraw": {
+   "all": {
+    "fragments": 41649,
+    "coveredPixels": 14400,
+    "pixels": 14400,
+    "overdraw": 2.89,
+    "coverage": 1
+   },
+   "terrain": {
+    "fragments": 37212,
+    "coveredPixels": 14400,
+    "pixels": 14400,
+    "overdraw": 2.58,
+    "coverage": 1
+   },
+   "plants": {
+    "fragments": 32861,
+    "coveredPixels": 14400,
+    "pixels": 14400,
+    "overdraw": 2.28,
+    "coverage": 1
+   },
+   "stands": {
+    "fragments": 28424,
+    "coveredPixels": 14400,
+    "pixels": 14400,
+    "overdraw": 1.97,
+    "coverage": 1
+   },
+   "cards": {
+    "fragments": 28424,
+    "coveredPixels": 14400,
+    "pixels": 14400,
+    "overdraw": 1.97,
+    "coverage": 1
+   },
+   "animals": {
+    "fragments": 28424,
+    "coveredPixels": 14400,
+    "pixels": 14400,
+    "overdraw": 1.97,
+    "coverage": 1
    }
   },
   "frames": {
    "idle": {
     "interval": {
      "n": 45,
-     "p50": 133.29999999998836,
-     "p95": 150.09999999997672,
-     "p99": 366.6000000000349,
-     "worst": 366.6000000000349
+     "p50": 266.7000000000007,
+     "p95": 283.40000000000146,
+     "p99": 5183.0999999999985,
+     "worst": 5183.0999999999985
     },
     "cpu": {
      "n": 45,
-     "p50": 0.4000000001396984,
-     "p95": 0.5,
-     "p99": 0.5,
-     "worst": 0.5
+     "p50": 1.5,
+     "p95": 5.299999999930151,
+     "p99": 13.70000000006985,
+     "worst": 13.70000000006985
     }
    },
    "walk": {
     "interval": {
      "n": 45,
-     "p50": 50.09999999997672,
-     "p95": 133.40000000002328,
-     "p99": 150,
-     "worst": 150
+     "p50": 66.69999999999709,
+     "p95": 216.6999999999971,
+     "p99": 263.6000000000713,
+     "worst": 263.6000000000713
     },
     "cpu": {
      "n": 45,
-     "p50": 0.5999999998603016,
-     "p95": 8.800000000046566,
-     "p99": 23.600000000093132,
-     "worst": 23.600000000093132
+     "p50": 1.400000000023283,
+     "p95": 7.400000000023283,
+     "p99": 50.20000000006985,
+     "worst": 50.20000000006985
     }
    },
    "turn": {
     "interval": {
      "n": 30,
      "p50": 50,
-     "p95": 50.100000000034925,
-     "p99": 66.59999999997672,
-     "worst": 66.59999999997672
+     "p95": 66.70000000000437,
+     "p99": 83.40000000000146,
+     "worst": 83.40000000000146
     },
     "cpu": {
      "n": 30,
-     "p50": 0.6999999999534339,
-     "p95": 0.8000000000465661,
-     "p99": 0.8999999999068677,
-     "worst": 0.8999999999068677
+     "p50": 1.3000000000465661,
+     "p95": 5.5,
+     "p99": 18.29999999993015,
+     "worst": 18.29999999993015
     }
    },
    "note": "rAF interval and in-page CPU time, this cloud browser, this viewport"
   },
   "cap": {
    "budget": 300,
-   "rebuildMs": 0.9,
+   "rebuildMs": 2.1,
    "counters": {
     "individuals": 0,
     "residualStands": 0,
-    "stands": 74,
-    "impostors": 49,
-    "submitted": 123,
+    "stands": 73,
+    "impostors": 35,
+    "submitted": 108,
     "retained": 300,
-    "candidates": 6752,
+    "candidates": 5368,
     "residualPopulation": 0,
     "droppedByBudget": 0,
     "omittedStands": 0,
     "partialStands": 0,
     "doubleCounted": 0,
     "represented": {
-     "plant": 5542,
-     "fungi": 1210
+     "plant": 4621,
+     "fungi": 747
     },
     "authoritative": {
-     "plant": 5542,
-     "fungi": 1210
+     "plant": 4621,
+     "fungi": 747
     },
-    "distinctSpecies": 10
+    "distinctSpecies": 9
    }
   },
   "candidates": {
    "budget": 2000,
-   "rebuildMs": 1.2,
+   "rebuildMs": 1.4,
    "counters": {
     "individuals": 0,
     "residualStands": 0,
-    "stands": 74,
-    "impostors": 49,
-    "submitted": 123,
-    "retained": 1749,
-    "candidates": 6752,
+    "stands": 73,
+    "impostors": 35,
+    "submitted": 108,
+    "retained": 1996,
+    "candidates": 5368,
     "residualPopulation": 0,
     "droppedByBudget": 0,
     "omittedStands": 0,
     "partialStands": 0,
     "doubleCounted": 0,
     "represented": {
-     "plant": 5542,
-     "fungi": 1210
+     "plant": 4621,
+     "fungi": 747
     },
     "authoritative": {
-     "plant": 5542,
-     "fungi": 1210
+     "plant": 4621,
+     "fungi": 747
     },
-    "distinctSpecies": 10
-   },
-   "content": {
-    "cells": 289,
-    "pending": 0,
-    "candidates": 6752,
-    "records": 1749,
-    "aggregates": 242,
-    "detailedCells": 169,
-    "summaryCells": 120,
-    "candidateBudget": 2000,
-    "detailMaxDist": 12,
-    "epoch": 0,
-    "staleRefused": 0,
-    "revised": 0,
-    "generationMs": 51.7
+    "distinctSpecies": 9
    }
   },
   "replacement": {
-   "ms": 1190.8,
-   "disposed": 1118,
-   "liveBefore": 45,
-   "liveAfter": 2,
-   "terrainRings": 12,
-   "populationInstances": 0,
-   "epoch": 1,
-   "fingerprint": "69968/1844045319/7/3/7",
-   "geometryObjects": 2
+   "runs": [
+    {
+     "ms": 1172.6,
+     "disposed": 687,
+     "liveBefore": 56,
+     "liveAfter": 2,
+     "geometries": 2,
+     "textures": 1,
+     "fingerprint": "69968/1844045319/7/3/7"
+    },
+    {
+     "ms": 1249.4,
+     "disposed": 687,
+     "liveBefore": 2,
+     "liveAfter": 2,
+     "geometries": 2,
+     "textures": 1,
+     "fingerprint": "89825/418346545/7/3/7"
+    },
+    {
+     "ms": 1060.1,
+     "disposed": 687,
+     "liveBefore": 2,
+     "liveAfter": 2,
+     "geometries": 2,
+     "textures": 1,
+     "fingerprint": "28842/1334759674/7/3/8"
+    },
+    {
+     "ms": 1071.7,
+     "disposed": 687,
+     "liveBefore": 2,
+     "liveAfter": 2,
+     "geometries": 2,
+     "textures": 1,
+     "fingerprint": "1925/1849976315/8/3/7"
+    },
+    {
+     "ms": 1231.9,
+     "disposed": 687,
+     "liveBefore": 2,
+     "liveAfter": 2,
+     "geometries": 2,
+     "textures": 1,
+     "fingerprint": "13488/-1904832685/7/3/7"
+    },
+    {
+     "ms": 1020.6,
+     "disposed": 687,
+     "liveBefore": 2,
+     "liveAfter": 2,
+     "geometries": 2,
+     "textures": 1,
+     "fingerprint": "94429/707177743/8/3/7"
+    },
+    {
+     "ms": 1040.9,
+     "disposed": 687,
+     "liveBefore": 2,
+     "liveAfter": 2,
+     "geometries": 2,
+     "textures": 1,
+     "fingerprint": "61070/1869134437/8/3/8"
+    },
+    {
+     "ms": 1023.7,
+     "disposed": 687,
+     "liveBefore": 2,
+     "liveAfter": 2,
+     "geometries": 2,
+     "textures": 1,
+     "fingerprint": "27539/117297749/7/3/7"
+    },
+    {
+     "ms": 970.3,
+     "disposed": 687,
+     "liveBefore": 2,
+     "liveAfter": 2,
+     "geometries": 2,
+     "textures": 1,
+     "fingerprint": "92795/122160146/7/3/7"
+    },
+    {
+     "ms": 1032.5,
+     "disposed": 687,
+     "liveBefore": 2,
+     "liveAfter": 2,
+     "geometries": 2,
+     "textures": 1,
+     "fingerprint": "49632/343234618/7/3/7"
+    }
+   ],
+   "count": 10
+  },
+  "traversal": {
+   "steps": 420,
+   "distanceUnits": 93.1,
+   "distanceCells": 19,
+   "wallMs": 399,
+   "cellsVisited": 15,
+   "resident": [
+    289,
+    289,
+    289,
+    289,
+    289,
+    289,
+    289
+   ],
+   "signatures": 7,
+   "distinctSignatures": 6,
+   "terrainAnchors": 420,
+   "terrainBuilds": 0,
+   "anchorMs": {
+    "n": 420,
+    "p50": 0.40000000002328306,
+    "p95": 0.7000000000698492,
+    "p99": 2.699999999953434,
+    "worst": 17.300000000046566
+   },
+   "final": {
+    "lonDeg": -179.56,
+    "latDeg": 6.64,
+    "cell": {
+     "i": 0,
+     "j": 33
+    }
+   },
+   "popDoubleCounted": 0
+  },
+  "traversalRepeat": {
+   "signature": "a9ya80:100",
+   "first": "16fn1mq:90",
+   "same": false
   }
  },
  "seed": 424242,
+ "revision": "spike2-r2",
  "memory": {
-  "terrainAttributeBytes": 0,
-  "populationGeometryBytes": 0,
-  "instanceMatrixBytes": 13632,
-  "jsHeapMB": 32.1,
+  "terrainAttributeBytes": 343372,
+  "populationGeometryBytes": 1240380,
+  "instanceMatrixBytes": 211008,
+  "jsHeapMB": 122.1,
   "rendererGeometries": 2,
   "rendererTextures": 1
  },
  "counters": {
-  "seed": 69968,
+  "seed": 49632,
   "year": 4,
   "focus": {
-   "i": 72,
-   "j": 36
+   "i": 138,
+   "j": 25
   },
+  "focusFraction": {
+   "i": 138.5,
+   "j": 25.5
+  },
+  "biome": "Temperate forest",
   "walker": {
-   "lonDeg": 0,
-   "latDeg": 0,
-   "headingDeg": 0,
+   "lonDeg": 166.25,
+   "latDeg": 26.25,
+   "headingDeg": 90,
    "alt": 0.35,
-   "eyeHeight": 112.4
+   "eyeHeight": 112.48,
+   "groundSeparation": 0,
+   "speed": 0,
+   "trunkHits": 0
+  },
+  "sun": {
+   "elevationDeg": 37.9,
+   "azimuthDeg": 180,
+   "declinationDeg": -3
   },
   "band": {
    "nearMax": 2.5,
    "midMax": 5.5
   },
   "terrain": {
-   "rings": 12,
+   "rings": 18,
    "segments": 192,
-   "verts": 2305,
-   "tris": 4416,
-   "built": 33,
-   "skipped": 3642,
-   "disposed": 4,
-   "overshoot": 9,
-   "avgMs": 6.655,
-   "worstMs": 17,
-   "lastMs": 3,
-   "spacing": []
+   "verts": 3457,
+   "tris": 6720,
+   "built": 52,
+   "anchors": 821,
+   "disposed": 51,
+   "overshoot": 12,
+   "avgMs": 6.752,
+   "worstMs": 41.3,
+   "lastMs": 6.6,
+   "anchorMs": 0.648,
+   "anchorWorst": 17.5,
+   "spacing": [
+    {
+     "ring": 0,
+     "cells": 0.45,
+     "segmentCells": 0.0147
+    },
+    {
+     "ring": 1,
+     "cells": 0.9,
+     "segmentCells": 0.0295
+    },
+    {
+     "ring": 2,
+     "cells": 1.45,
+     "segmentCells": 0.0475
+    },
+    {
+     "ring": 3,
+     "cells": 2.15,
+     "segmentCells": 0.0704
+    },
+    {
+     "ring": 4,
+     "cells": 3.05,
+     "segmentCells": 0.0998
+    },
+    {
+     "ring": 5,
+     "cells": 4.2,
+     "segmentCells": 0.1374
+    },
+    {
+     "ring": 6,
+     "cells": 5.7,
+     "segmentCells": 0.1865
+    },
+    {
+     "ring": 7,
+     "cells": 7.7,
+     "segmentCells": 0.252
+    },
+    {
+     "ring": 8,
+     "cells": 10.2,
+     "segmentCells": 0.3338
+    },
+    {
+     "ring": 9,
+     "cells": 11.7,
+     "segmentCells": 0.3829
+    },
+    {
+     "ring": 10,
+     "cells": 13.4,
+     "segmentCells": 0.4385
+    },
+    {
+     "ring": 11,
+     "cells": 15.2,
+     "segmentCells": 0.4974
+    },
+    {
+     "ring": 12,
+     "cells": 16.5,
+     "segmentCells": 0.54
+    },
+    {
+     "ring": 13,
+     "cells": 17.8,
+     "segmentCells": 0.5825
+    },
+    {
+     "ring": 14,
+     "cells": 18.9,
+     "segmentCells": 0.6185
+    },
+    {
+     "ring": 15,
+     "cells": 20.4,
+     "segmentCells": 0.6676
+    },
+    {
+     "ring": 16,
+     "cells": 21.7,
+     "segmentCells": 0.7101
+    },
+    {
+     "ring": 17,
+     "cells": 23,
+     "segmentCells": 0.7527
+    }
+   ],
+   "anchorEvents": 620
   },
   "content": {
-   "cells": 0,
+   "cells": 289,
    "pending": 0,
-   "candidates": 0,
-   "records": 0,
-   "aggregates": 0,
-   "detailedCells": 0,
-   "summaryCells": 0,
+   "candidates": 19279,
+   "records": 11977,
+   "aggregates": 658,
+   "detailedCells": 107,
+   "summaryCells": 182,
    "candidateBudget": 12000,
    "detailMaxDist": 12,
-   "epoch": 1,
+   "epoch": 10,
    "staleRefused": 0,
    "revised": 0,
-   "generationMs": 51.7
+   "generationMs": 50.2
   },
-  "levels": null,
+  "levels": {
+   "individuals": 2400,
+   "residual": 72,
+   "stands": 248,
+   "impostors": 84,
+   "residualPopulation": 2207,
+   "omitted": 71,
+   "partial": 1,
+   "represented": {
+    "plant": 15900,
+    "fungi": 3379
+   },
+   "authoritative": {
+    "plant": 15900,
+    "fungi": 3379
+   },
+   "doubleCounted": 0,
+   "distinctSpecies": 10
+  },
+  "detail": {
+   "0": 0,
+   "1": 1172,
+   "2": 1228
+  },
+  "detailTriangles": {
+   "0": 130852,
+   "1": 264200,
+   "2": 562000
+  },
   "draw": {
-   "calls": 20,
-   "triangles": 44434,
+   "calls": 19,
+   "triangles": 49263,
    "geometries": 2,
    "textures": 1,
-   "instancedMeshes": 0,
-   "terrainMeshes": 0,
-   "populationTriangles": 21877,
-   "instances": 0,
-   "standInstances": 164,
-   "cards": 49
+   "instancedMeshes": 38,
+   "terrainMeshes": 1,
+   "populationTriangles": 957052,
+   "instances": 2400,
+   "standInstances": 813,
+   "cards": 84
   },
   "animals": {
-   "alive": 4,
-   "drawn": 4,
-   "cropped": 5,
-   "parts": 37,
-   "species": 2,
+   "alive": 6,
+   "drawn": 6,
+   "cropped": 4,
+   "parts": 84,
+   "species": 3,
    "behaviour": {
-    "Swimming": 4
+    "Standing": 2,
+    "Moving": 4
    },
-   "patchMs": 0.2,
-   "anchor": null,
+   "patchMs": 0.3,
+   "anchor": {
+    "i": 138,
+    "j": 25
+   },
    "age": 0
   },
   "frame": {
    "samples": 30,
    "interval": {
     "p50": 50,
-    "p95": 50.100000000034925,
-    "p99": 66.59999999997672,
-    "worst": 50
+    "p95": 66.70000000000437,
+    "p99": 83.40000000000146,
+    "worst": 66.70000000000437
    },
    "cpu": {
-    "p50": 0.6999999999534339,
-    "p95": 0.8000000000465661,
-    "p99": 0.8999999999068677,
-    "worst": 0.8999999999068677
+    "p50": 1.3000000000465661,
+    "p95": 5.5,
+    "p99": 18.29999999993015,
+    "worst": 18.29999999993015
    },
-   "last": 50
+   "last": 66.70000000000437
   },
   "timing": {
    "generation": 0,
-   "rank": 1.5,
-   "population": 0.4,
-   "terrain": 0,
-   "cpu": 0.7
+   "rank": 0.6,
+   "population": 4.2,
+   "terrain": 0.4,
+   "cpu": 1.3
   },
   "memory": {
-   "terrainBytes": 0,
-   "geometryBytes": 0,
-   "instanceBytes": 13632,
-   "jsHeapMB": 32.1
+   "terrainBytes": 343372,
+   "geometryBytes": 1240380,
+   "instanceBytes": 211008,
+   "jsHeapMB": 122.1
   },
   "resources": {
-   "live": 2,
-   "created": 1152,
-   "disposed": 1118,
-   "worlds": 1
+   "live": 70,
+   "created": 1405,
+   "disposed": 1283,
+   "worlds": 10
   },
   "streaming": {
-   "resident": 0,
+   "resident": 289,
    "wanted": 0,
-   "newChunks": 0,
-   "rebands": 0,
-   "tracking": 0,
+   "newChunks": 717,
+   "rebands": 350,
+   "tracking": 289,
    "settled": false,
-   "settleChanges": 0
+   "settleChanges": 36
   },
   "config": {
    "candidateBudget": 12000,
-   "presentationBudget": 2000,
+   "presentationBudget": 2400,
    "detailMaxDist": 12,
    "showBands": false,
+   "forceDetail": null,
    "tier": "high",
    "cells": 1,
    "ringRadius": 8,

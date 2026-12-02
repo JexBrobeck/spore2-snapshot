@@ -176,3 +176,41 @@ The proposal above was written before the spike; this section says what actually
 5. **Packed candidate storage was not investigated.** It remains an open question; this spike claims nothing about it.
 
 **Still not answered by the spike.** Real-hardware frame pacing, GPU memory, automated page gates, video motion evidence, player collision, responsive mobile HUD, and a lighting decision for canopy interiors. The report's §6 and §7 enumerate them rather than closing them.
+
+---
+
+## 8. Revision 2 status (geographic integrity, fidelity, exploration)
+
+Revision 2 of Spike 2 is on `m6-spike-2`. It is still an isolated experiment; acceptance is withheld and no production
+integration is proposed.
+
+**What Revision 2 did that this proposal did not plan for.**
+
+1. **The terrain is no longer rebuilt on a cell crossing.** The proposal's disc was re-anchored when the focus cell changed,
+   which resampled the whole surface and could shimmer. Revision 2 keeps one persistent disc and re-anchors it every frame on
+   the *continuous* focus, using the exact rotation `dir = cosδ·up + sinδ·(cosθ·north + sinθ·east)`. 200 consecutive
+   re-anchors rebuild nothing, and the re-anchored disc equals a fresh build at the same focus.
+2. **Placement is on the rendered triangle, not the analytic field.** `terrain.renderedRadiusAt` is now the single ground
+   query for vegetation, animals and the observer, which removes the hover/sink between what is drawn and what is stood on.
+3. **The geographic frame is exact.** The direct geodesic is solved in 3D, and heading is transported along it, so the
+   antimeridian and a full circumnavigation are continuous in the frame rather than in a clamped bearing.
+4. **Packed candidate storage was investigated and not adopted.** Object 207.9 B/record retained, packed 31 B, hybrid 9.95 B
+   over 11,913 real records with `heapUsed + arrayBuffers` measured under `--expose-gc`; read-back is identical and packed
+   regeneration byte-identical. The ranking, eviction and replacement behaviour — not the byte count — is why the object
+   layout stays in the page.
+5. **Animal residency is an architecture, not an implementation.** `patchres.js` defines disjoint 9-cell tiles with one
+   deterministic anchor each and a 9-cell residency window; identity, migration and CloseUp behaviour remain open.
+
+**What this proposal got wrong.**
+
+- It treated the crown disc as an art problem ("decimated or silhouetted"). At eye level the disc is a *geometry* problem:
+  a crown whose thickness comes from its width hangs into the walker. Revision 2 derives thickness from the plate's own
+  height and adds skeleton, twigs and leaf cards, at three detail levels.
+- It assumed a rebuilt terrain disc was cheap enough to ignore. It was 3–17 ms per crossing and visible on steep ground;
+  continuous re-anchoring is 0.4 ms p50.
+- It left the mobile HUD as "responsive CSS". At 390 px a stats panel covers the scene; Revision 2 hides it behind a chip and
+  a Places dock, and the dock hides the pad while open.
+
+**Still not answered.** Dense forest interiors are not readable at 1.35 or 5.6 u; a dark water band at a coastal pose is
+undiagnosed; distant vegetation is a density mass rather than trees; repeated traversal does not reproduce the same mesh
+signature; GPU timing and hardware frame pacing are unmeasured; the polar clamp remains. The report's §18 lists all of them.
