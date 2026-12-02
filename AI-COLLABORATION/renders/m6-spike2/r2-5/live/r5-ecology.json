@@ -1,0 +1,18 @@
+{
+  "what": "Revision 5 acceptance-candidate measurements: corrected five-category reporting, independent instance recount, dual return, teardown",
+  "categoryFix": { "catalogue": ["conifer","broadleaf","shrub","grass","fungus"], "lowVegetation": "shrub + grass", "fungal": "index 4", "hud": "iterates KINDS.length with labels from KINDS" },
+  "fixtures": {
+    "forest": { "cover": 2.528, "woody": 0.959, "low": 0.138, "fungal": 1.430, "perKind": [361,852,59,143,1819], "presented": 3234, "recount": 3234 },
+    "grass": { "cover": 2.318, "woody": 0, "low": 1.313, "fungal": 1.006, "perKind": [0,0,1178,879,1543], "presented": 3600, "recount": 3600 },
+    "fungus": { "cover": 3.416, "woody": 0.758, "low": 0.255, "fungal": 2.403, "perKind": [74,756,132,131,2647], "presented": 3740, "recount": 3740 },
+    "mixed": { "note": "regressed: the mixed selector resolved to the same cell as the wooded fixture, so mixed is NOT a distinct demonstration in this revision", "cover": 2.528, "perKind": [361,852,59,143,1819] },
+    "zero": { "cover": 0, "perKind": [0,0,0,0,0], "presented": 0 }
+  },
+  "recountMethod": "sum of per-tile perKind equals planner-presented total equals independent scene traversal of InstancedMesh.count in all four non-zero fixtures",
+  "geography": { "projectionScale": "one cos(home latitude) used by widths, vertex sampling and anchor placement", "maxVertexErrorMetres": 0.0163, "note": "still sampled, not a global bound" },
+  "walkReturn": { "startGround": 2017.268492, "returnGround": 2017.267808, "groundDeltaMetres": 0.000684, "pose": "x=0, z=0, yaw=0.6 identical", "keysIdentical": true, "instances": [3234, 3234], "rebases": 4 },
+  "resetReturn": { "ground": 2017.268492, "keysIdentical": true, "pose": "x=0, z=0, yaw=0.6 identical" },
+  "movement": { "advanceMetres": 400, "liveInstancedBefore": 299, "liveInstancedAfter": 324, "tiles": [60, 65] },
+  "teardown": { "tilesDisposed": 56, "disposedBefore": 0, "disposedAfter": 56, "sharedDisposals": 0 },
+  "notExecuted": ["context loss/restore (no mechanism exposed by this harness)", "triangle-intersection continuity between resolutions", "64-subdivision representability proof", "native performance"]
+}

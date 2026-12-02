@@ -1,8 +1,8 @@
 /* Revision 4 — representative allocation contract (LIVE-R3-01, LIVE-R3-02). Independent arithmetic, no renderer. */
 'use strict';
 const R = require('../spike2/representative.js');
-let failed = 0;
-const check = (name, ok, detail) => { console.log((ok ? 'ok   ' : 'FAIL ') + name + (detail ? '  [' + detail + ']' : '')); if (!ok) failed++; };
+let failed = 0, passed = 0;
+const check = (name, ok, detail) => { console.log((ok ? 'ok   ' : 'FAIL ') + name + (detail ? '  [' + detail + ']' : '')); if (ok) passed++; else failed++; };
 const rep = (count, weights, key, extra) => R.localRepresentatives(Object.assign({ seed: 7, key: key || 'c1:2:L8:3:4', count: count, weights: weights }, extra || {}));
 
 for (const pair of [['below one', [0.2, 0.3]], ['equal to one', [0.5, 0.5]], ['above one', [1.1, 0.9]]]) {
@@ -25,5 +25,5 @@ check('representatives are labelled presentation, not individuals', lin.represen
 const wet = R.localRepresentatives({ seed: 7, key: 'c5:6:L9:1:2', count: 30, weights: [1], wet: u => u < 0.5 });
 check('habitat rejection is counted, not silently dropped', wet.habitatRejected > 0 && wet.materialized + wet.habitatRejected === wet.allocated);
 check('total cover is reported separately from normalised composition', Math.abs(rep(10, [1.1, 0.9]).totalWeight - 2) < 1e-12);
-console.log('\ndone: ' + (failed ? failed + ' failed' : '13 passed'));
+console.log('\ndone: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

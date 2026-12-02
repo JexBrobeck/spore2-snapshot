@@ -114,7 +114,8 @@ function cellEcology(cell) {
   const byKind = new Array(KINDS.length).fill(0);
   let total = 0;
   for (const o of list) { byKind[o.e.kind] += o.cover; total += o.cover; }
-  return { list: list, total: total, woody: byKind[0] + byKind[1], low: byKind[2], fungal: byKind[3], byKind: byKind };
+  return { list: list, total: total, woody: byKind[0] + byKind[1], low: byKind[KIND_OF.shrub] + byKind[KIND_OF.grass],
+    fungal: byKind[KIND_OF.fungus], byKind: byKind };
 }
 /* Two contrasting sites are chosen from the records: the cell with the most woody cover, and the cell with low
  * vegetation but almost no woody cover. `?site=forest|grass` selects one; the other is the comparison fixture. */
@@ -159,17 +160,21 @@ const FORCED = (() => {
 
 /* ------------------------------------------------------------------------------------------------ local frame */
 const HOME = FORCED ? { lon: FORCED.lon, lat: FORCED.lat } : { lon: ecologyRan ? SITE.lon : START.lon, lat: ecologyRan ? SITE.lat : START.lat };
+let LAT_SCALE = 1;                      // one projection scale for the session, set from the home latitude
+LAT_SCALE = Math.cos(HOME.lat);
 let origin = { lon: HOME.lon, lat: HOME.lat };
 let pos = { x: 0, z: 0 };                // metres, x east, z south, from `origin`
 let yaw = 0.6;
 let rebases = 0;
 
+/* One projection scale for the session: cos(latitude of the home pose). Widths, vertex sampling and anchor placement all
+ * use it, so they cannot disagree; distortion away from that latitude is a known consequence, not an inconsistency. */
 function toLocal(lon, lat) {
   /* The longitude difference must be wrapped, or two points either side of the antimeridian land ~40,000 km apart. */
   let dLon = lon - origin.lon;
   while (dLon > Math.PI) dLon -= Math.PI * 2;
   while (dLon < -Math.PI) dLon += Math.PI * 2;
-  return { x: dLon * R * Math.cos(origin.lat), z: -(lat - origin.lat) * R };
+  return { x: dLon * R * LAT_SCALE, z: -(lat - origin.lat) * R };
 }
 function groundAtLocal(x, z) {
   const lon = origin.lon + x / (R * Math.cos(origin.lat));
@@ -336,7 +341,7 @@ function tileAnchor(it) {
 function tileExtent(it) {
   const anchor = tileAnchor(it), nw = it.nw || Math.pow(2, it.level);
   const nh = it.nh || (it.levelY !== undefined ? Math.pow(2, it.levelY) : nw);
-  const w = (2 * Math.PI / W / nw) * R * Math.cos(anchor.lat);
+  const w = (2 * Math.PI / W / nw) * R * LAT_SCALE;
   const d = (Math.PI / H / nh) * R;
   return { x0: -w / 2, x1: w / 2, z0: -d / 2, z1: d / 2, anchor: anchor, nw: nw, nh: nh };
 }
@@ -354,7 +359,7 @@ function buildTile(it) {
    * positions with the new origin latitude, so retained and new tiles always agree. */
   const anchor = ex.anchor;
   const ap = toLocal(anchor.lon, anchor.lat);
-  const cosA = Math.cos(anchor.lat);
+  const cosA = LAT_SCALE;
   function gAt(x, z) {                                  // x,z are metres around the anchor
     const lon = anchor.lon + x / (R * cosA), lat = anchor.lat - z / R;
     return groundMetresAt(fi(lon), fj(lat));
@@ -472,6 +477,7 @@ function buildTile(it) {
     eco: { recorded: eco.total, estimated: estimatedStems, presented: veg, woody: eco.woody, low: eco.low,
       fungal: eco.fungal, allocated: plan.allocated, habitatRejected: plan.habitatRejected,
       budgetSuppressed: plan.budgetSuppressed },
+    instances: kept.map(p => ({ lineage: p.lineage, kind: p.kind, u: p.u, v: p.v, scale: p.scale })),
     sig: holeSignature(it), quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
   buildCount++;
   buildDurations.push(rec.builtMs);
@@ -619,10 +625,9 @@ function hud() {
     : 'no ecology';
   if (el('h-eco')) el('h-eco').textContent = 'rec ' + (recorded / Math.max(1, tiles.size)).toFixed(3)
     + ' · est ' + Math.round(estimated / Math.max(1, tiles.size)) + ' · pres ' + String(presented);
-  const kinds = [0, 0, 0, 0];
-  for (const rec of tiles.values()) for (let k = 0; k < 4; k++) kinds[k] += rec.perKind[k];
-  if (el('h-kinds')) el('h-kinds').textContent = 'conifer ' + kinds[0] + ' · broadleaf ' + kinds[1]
-    + ' · shrub/low ' + kinds[2] + ' · fungus ' + kinds[3];
+  const kinds = new Array(KINDS.length).fill(0);
+  for (const rec of tiles.values()) for (let k = 0; k < KINDS.length; k++) kinds[k] += rec.perKind[k];
+  if (el('h-kinds')) el('h-kinds').textContent = KINDS.map((n, k) => n + ' ' + kinds[k]).join(' · ');
   el('h-note').textContent = ecologyRan
     ? (ecologyYears + ' simulated years · recorded cover → estimated stems → presentation; ' + (SITE.name === 'forest' ? 'wooded fixture' : 'open low-vegetation fixture'))
     : 'ecology did not run: ' + (ecologyError || 'no species covers') + ' (presentation only)';
@@ -758,6 +763,29 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
       eco: SITE.eco ? { site: SITE.name, recorded: SITE.eco.total, woody: SITE.eco.woody, low: SITE.eco.low,
         fungal: SITE.eco.fungal } : null }; },
   pos: () => ({ x: pos.x, z: pos.z, yaw: yaw, rebases: rebases }),
+  /* Independent enumeration of live scene objects, not built-minus-disposed. */
+  live: () => {
+    let instanced = 0, instances = 0, meshes = 0, tris = 0;
+    scene.traverse(o => {
+      if (o.isInstancedMesh) { instanced++; instances += o.count; }
+      else if (o.isMesh) { meshes++; if (o.geometry && o.geometry.index) tris += o.geometry.index.count / 3; }
+    });
+    return { instanced, instances, meshes, tris, tiles: tiles.size };
+  },
+  /* Final teardown: dispose every resident tile and report the accounting identities. */
+  teardown: () => {
+    const before = { built: buildCount, disposed: disposeCount, instB: instancedBuilt, instD: instancedDisposed };
+    for (const [key, rec] of tiles) { disposeTile(rec); tiles.delete(key); }
+    const after = { built: buildCount, disposed: disposeCount, instB: instancedBuilt, instD: instancedDisposed };
+    let shared = 0;
+    for (const k of KINDS) { const g = KIND_GEOMETRY[k]; if (!g || !g.attributes.position || g.attributes.position.count === 0) shared++; }
+    return { before: before, after: after, sharedDisposals: shared, live: { instanced: scene.children.length } };
+  },
+  /* Walk back without resetting the world: negative advances then a residency refresh. */
+  walkBack: (m) => { pos.x -= Math.sin(yaw) * m; pos.z -= Math.cos(yaw) * m; updateResidency(true); hud(); return { pos: pos, rebases: rebases }; },
+  poseSignature: () => ({ x: +pos.x.toFixed(6), z: +pos.z.toFixed(6), yaw: +yaw.toFixed(6),
+    ground: +groundAtLocal(pos.x, pos.z).toFixed(6), rebases: rebases,
+    keys: [...tiles.keys()].sort().join('|'), instances: [...tiles.values()].reduce((a, r) => a + r.veg, 0) }),
   site: () => ({ name: SITE.name, cell: SITE.cell, lat: SITE.lat, lon: SITE.lon, eco: SITE.eco,
     alt: SITE.alt, years: ecologyYears, ran: ecologyRan, errors: [] }),
   vegetation: () => [...tiles.values()].map(r => ({ veg: r.veg, segment: r.segment, eco: r.eco })),

@@ -655,3 +655,24 @@ durations are bounded at 400 samples. Native performance remains unmeasured.
 - Context-loss restore, triangle-intersection continuity between resolutions, and the 64-subdivision ownership cap were
   not exercised.
 - A walk-back return test was not run; the reset-return fixture is reported alone.
+
+---
+
+# Revision 5 — reporting repair, one projection scale, candidate evidence
+
+- **Five-category consumers corrected:** `cellEcology` groups low vegetation as shrub + grass and fungal cover from index
+  4; the HUD iterates the whole catalogue with labels derived from it, so no duplicated mapping remains. Corrected counts
+  now match an independent scene recount exactly (forest 3,234 = per-tile sum = `InstancedMesh.count` sum).
+- **One projection scale:** widths, vertex sampling and anchor placement all use `cos(home latitude)`, removing the
+  anchor-vs-observer scale mismatch. Sampled vertex error stays at 0.016 m.
+- **Two return campaigns:** walk-back returns to the identical pose, keys and instance total with a 0.0007 m ground
+  difference; reset returns the same pose and ground exactly.
+- **Live accounting:** residency is enumerated from the scene; final teardown disposes 56/56 resident tiles with zero
+  shared disposals.
+- **Test reporting:** the allocation transcript now derives its total from executed assertions (15 passed).
+
+## Defects found while doing this
+
+- The **mixed** fixture is not distinct: its selector resolved to the same cell as the wooded fixture.
+- Stable identity across LOD transitions remains unimplemented; identity is deterministic per tile key only.
+- Context restore, shared-edge height agreement, the 64-subdivision proof and native performance remain unexecuted.

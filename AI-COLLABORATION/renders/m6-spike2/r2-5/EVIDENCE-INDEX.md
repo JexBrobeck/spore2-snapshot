@@ -141,3 +141,12 @@ HUD's "ground under eye vs field" with the report's tolerance table.
 | Revision 4 measurements | `live/r4-ecology.json` | five habitats, vertex error, eviction campaign, reset return |
 | Captures | `live/r4-forest.png`, `r4-grass.png`, `r4-fungus.png`, `r4-mixed.png`, `r4-zero.png` | one per habitat |
 | Allocation contract transcript | `t_m6_spike2_5_representative_r4.txt` | 13 arithmetic checks |
+
+## Revision 5 — acceptance-candidate evidence
+
+| Artefact | Path | Notes |
+| --- | --- | --- |
+| Candidate matrix | `AI-COLLABORATION/reference/R5-ACCEPTANCE-CANDIDATE.md` | what is verified, what is known-defective, what is unexecuted |
+| Measurements | `live/r5-ecology.json` | corrected categories, recount equality, dual return, teardown |
+| Captures | `live/r5-forest.png`, `r5-grass.png`, `r5-fungus.png`, `r5-mixed.png`, `r5-zero.png` | corrected categories |
+| Allocation transcript | `t_m6_spike2_5_representative_r4.txt` | 15 assertions, dynamic total |
