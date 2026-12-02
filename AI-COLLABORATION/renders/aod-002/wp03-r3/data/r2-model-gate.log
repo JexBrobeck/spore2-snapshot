@@ -1,0 +1,110 @@
+node v24.23.0 @ 15906d9
+Spore 2 tests — quick
+ok   model t_loadorder                  5 passed  0 failed  1.4 s
+ok   model t_runner_gate               12 passed  0 failed  0.3 s
+ok   model t_rendered_frame            63 passed  0 failed  0.5 s
+ok   model t_saves_model               15 passed  0 failed  1.7 s
+ok   model t_determinism                5 passed  0 failed  28.1 s
+ok   model t_health                    15 passed  0 failed  3.7 s
+ok   model t_climate                    5 passed  0 failed  6.1 s
+ok   model ref_planets                 17 passed  0 failed  131.3 s
+ok   model knockouts                    4 passed  0 failed  21.4 s
+ok   model t_slices                     2 passed  0 failed  25.3 s
+ok   model t_ledger                    23 passed  0 failed  98.5 s
+ok   model t_peoples                    6 passed  0 failed  123.6 s
+FAIL model t_herds                      3 passed  1 failed  93.5 s
+       FAIL New herds and hunting switched off: exactly the reference world — expected 1738def7c7ddf5d5, measured 58b00dc47b11db82
+FAIL model t_knowhow                    3 passed  1 failed  89.8 s
+       FAIL Every leap switch off: exactly the reference world — expected 1738def7c7ddf5d5, measured 58b00dc47b11db82
+ok   model t_succession                 4 passed  0 failed  50.4 s
+FAIL model t_towns                      4 passed  1 failed  30.6 s
+       FAIL Every leap switch off: exactly the reference world — expected 1738def7c7ddf5d5, measured 58b00dc47b11db82
+ok   model t_shape                     13 passed  0 failed  107.8 s
+ok   model t_spread                    10 passed  0 failed  32.1 s
+ok   model t_wars                      15 passed  0 failed  146.2 s
+ok   model t_tellings                  14 passed  0 failed  140.6 s
+ok   model t_tongues                   17 passed  0 failed  136.8 s
+ok   model t_folk                      12 passed  0 failed  0.7 s
+ok   model t_diplomacy2                 6 passed  0 failed  153.6 s
+ok   model t_names                      7 passed  0 failed  10.0 s
+ok   model t_beliefs2                   9 passed  0 failed  162.9 s
+ok   model t_halfsteps                  5 passed  0 failed  6.0 s
+ok   model t_victory                    3 passed  0 failed  148.4 s
+ok   model t_talk                       5 passed  0 failed  3.0 s
+ok   model t_pace_wars                  4 passed  0 failed  70.0 s
+ok   model t_mind                       4 passed  0 failed  4.9 s
+ok   model t_lineage                   19 passed  0 failed  0.4 s
+ok   model t_lineage_fate              33 passed  0 failed  2.9 s
+ok   model t_lost_lines                26 passed  0 failed  0.4 s
+ok   model t_extinct_cause             79 passed  0 failed  4.6 s
+ok   model t_tomb                      43 passed  0 failed  35.4 s
+ok   model t_presentation              45 passed  0 failed  0.2 s
+ok   model t_orbit_cycle               20 passed  0 failed  0.2 s
+ok   model t_identity_roundtrip        14 passed  0 failed  9.2 s
+ok   model t_lifecycle_populated       10 passed  0 failed  1.5 s
+ok   model t_m3_visuals                29 passed  0 failed  0.7 s
+ok   model t_m3r2_biology              52 passed  0 failed  0.2 s
+ok   model t_m4_immersion              14 passed  0 failed  0.2 s
+ok   model t_m5_geography              18 passed  0 failed  0.5 s
+ok   model t_m5_exploration            17 passed  0 failed  0.2 s
+ok   model t_m5r2                      27 passed  0 failed  0.2 s
+ok   model t_m5r3                      94 passed  0 failed  10.8 s
+ok   model t_m6_spike0                 42 passed  0 failed  1.6 s
+ok   model t_vis3d                     36 passed  0 failed  0.2 s
+ok   model t_vis3d_surface             54 passed  0 failed  0.2 s
+ok   model t_vis3d_surface_render      10 passed  0 failed  0.3 s
+
+Test                              Result  Passed Failed  Time
+model t_loadorder                 ok           5      0  1.4 s
+model t_runner_gate               ok          12      0  0.3 s
+model t_rendered_frame            ok          63      0  0.5 s
+model t_saves_model               ok          15      0  1.7 s
+model t_determinism               ok           5      0  28.1 s
+model t_health                    ok          15      0  3.7 s
+model t_climate                   ok           5      0  6.1 s
+model ref_planets                 ok          17      0  131.3 s
+model knockouts                   ok           4      0  21.4 s
+model t_slices                    ok           2      0  25.3 s
+model t_ledger                    ok          23      0  98.5 s
+model t_peoples                   ok           6      0  123.6 s
+model t_herds                     FAIL         3      1  93.5 s
+model t_knowhow                   FAIL         3      1  89.8 s
+model t_succession                ok           4      0  50.4 s
+model t_towns                     FAIL         4      1  30.6 s
+model t_shape                     ok          13      0  107.8 s
+model t_spread                    ok          10      0  32.1 s
+model t_wars                      ok          15      0  146.2 s
+model t_tellings                  ok          14      0  140.6 s
+model t_tongues                   ok          17      0  136.8 s
+model t_folk                      ok          12      0  0.7 s
+model t_diplomacy2                ok           6      0  153.6 s
+model t_names                     ok           7      0  10.0 s
+model t_beliefs2                  ok           9      0  162.9 s
+model t_halfsteps                 ok           5      0  6.0 s
+model t_victory                   ok           3      0  148.4 s
+model t_talk                      ok           5      0  3.0 s
+model t_pace_wars                 ok           4      0  70.0 s
+model t_mind                      ok           4      0  4.9 s
+model t_lineage                   ok          19      0  0.4 s
+model t_lineage_fate              ok          33      0  2.9 s
+model t_lost_lines                ok          26      0  0.4 s
+model t_extinct_cause             ok          79      0  4.6 s
+model t_tomb                      ok          43      0  35.4 s
+model t_presentation              ok          45      0  0.2 s
+model t_orbit_cycle               ok          20      0  0.2 s
+model t_identity_roundtrip        ok          14      0  9.2 s
+model t_lifecycle_populated       ok          10      0  1.5 s
+model t_m3_visuals                ok          29      0  0.7 s
+model t_m3r2_biology              ok          52      0  0.2 s
+model t_m4_immersion              ok          14      0  0.2 s
+model t_m5_geography              ok          18      0  0.5 s
+model t_m5_exploration            ok          17      0  0.2 s
+model t_m5r2                      ok          27      0  0.2 s
+model t_m5r3                      ok          94      0  10.8 s
+model t_m6_spike0                 ok          42      0  1.6 s
+model t_vis3d                     ok          36      0  0.2 s
+model t_vis3d_surface             ok          54      0  0.2 s
+model t_vis3d_surface_render      ok          10      0  0.3 s
+
+FAILED: 47 of 50 tests, 992 checks passed, 3 failed.
+EXIT=1
