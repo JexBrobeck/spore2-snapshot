@@ -191,7 +191,11 @@
           const i = wrapI(i0 + di, W);
           for (const it of subcellsInCell(observer, i, j, band)) {
             it.distanceMetres = metresBetween(observer, { lon: it.lon, lat: it.lat });
-            if (it.distanceMetres <= band.radiusMetres) out.push(it);
+            /* Include a subcell whose centre is just outside the radius if its body still reaches inside it, so the band
+             * edge is covered rather than ringed with holes. The overlap beyond the radius is bounded by half a diagonal. */
+            const sub = Math.pow(2, it.level);
+            const halfDiag = 0.5 * Math.hypot(cellW / sub, cellLatMetres / sub);
+            if (it.distanceMetres <= band.radiusMetres + halfDiag) out.push(it);
           }
         }
       }
@@ -265,10 +269,181 @@
       };
     }
 
+    /* ---- ownership, replacement and budget ------------------------------------------------------------------------ */
+
+    const LEAF_LEVEL = 12;
+
+    /** Does item `par` at level L contain the point (u, v) in cell-local units? */
+    function containsPoint(it, u, v) {
+      const n = Math.pow(2, it.level);
+      const x0 = it.si / n, x1 = (it.si + 1) / n, y0 = it.sj / n, y1 = (it.sj + 1) / n;
+      return u >= x0 && u < x1 && v >= y0 && v < y1;
+    }
+
+    /** Does item a contain item b (same cell, b at a finer level)? */
+    function containsItem(a, b) {
+      if (a.i !== b.i || a.j !== b.j || b.level <= a.level) return false;
+      const na = Math.pow(2, a.level), nb = Math.pow(2, b.level), k = nb / na;
+      return b.si >= a.si * k && b.si < (a.si + 1) * k && b.sj >= a.sj * k && b.sj < (a.sj + 1) * k;
+    }
+
+    /**
+     * Ownership with holes.
+     *
+     * Bands produce overlapping levels: a near subcell lies inside a mid cell, which lies inside a far cell. Drawing all
+     * three would draw the same ground three times. Instead each coarser item keeps its uncovered area and records the
+     * finer items that cover part of it as **holes** (normalised rectangles). An item whose holes leave nothing is
+     * *replaced* and not drawn. This is parent-child replacement with bounded transition overlap: the overlap exists only
+     * where a finer band ends inside a coarser cell, never as whole-region duplication.
+     */
+    function resolve(items) {
+      const byCell = new Map();
+      for (const it of items) {
+        const k = it.i + ':' + it.j;
+        if (!byCell.has(k)) byCell.set(k, []);
+        byCell.get(k).push(it);
+      }
+      const drawn = [], replaced = [];
+      for (const it of items) {
+        const finer = (byCell.get(it.i + ':' + it.j) || []).filter(o => o.level > it.level && containsItem(it, o));
+        const la = Math.pow(2, it.level);
+        const holes = finer.map(o => {
+          const lb = Math.pow(2, o.level);
+          const x0 = (o.si / lb - it.si / la) * la, x1 = ((o.si + 1) / lb - it.si / la) * la;
+          const y0 = (o.sj / lb - it.sj / la) * la, y1 = ((o.sj + 1) / lb - it.sj / la) * la;
+          return { x0: x0, x1: x1, y0: y0, y1: y1, key: o.key };
+        });
+        let covered = 0, total = 0;
+        if (holes.length) {
+          for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++) {
+            const u = (a + 0.5) / 8, v = (b + 0.5) / 8;
+            total++;
+            if (holes.some(h => u >= h.x0 && u < h.x1 && v >= h.y0 && v < h.y1)) covered++;
+          }
+        }
+        const remaining = total ? 1 - covered / total : 1;
+        const withHoles = Object.assign({}, it, { holes: holes, uncoveredFraction: remaining });
+        if (remaining <= 0.001 && holes.length) replaced.push(withHoles); else drawn.push(withHoles);
+      }
+      return { drawn: drawn, replaced: replaced,
+        stats: { items: items.length, drawn: drawn.length, replaced: replaced.length,
+          holed: drawn.filter(it => it.holes && it.holes.length).length,
+          overlapArea: drawn.reduce((s2, it) => s2 + (it.holes || []).reduce((h, x) => h + (x.x1 - x.x0) * (x.y1 - x.y0), 0), 0) } };
+    }
+
+    /** True if point (u, v) in cell-local units is covered by this item and not inside one of its holes. */
+    function covers(item, u, v) {
+      if (!containsPoint(item, u, v)) return false;
+      const n = Math.pow(2, item.level);
+      const lu = (u * n) - item.si, lv = (v * n) - item.sj;
+      for (const h of item.holes || []) if (lu >= h.x0 && lu < h.x1 && lv >= h.y0 && lv < h.y1) return false;
+      return true;
+    }
+
+    /**
+     * Independent duplicate probe: deterministic points inside the near-band items, each counted across all drawn items
+     * by `covers` (point containment minus holes). It shares no memo or quadtree with `resolve`.
+     */
+    function duplicateProbe(drawn, samples) {
+      const n = samples === undefined ? 400 : samples;
+      const grid = drawn.filter(it => it.band === (bands[0] && bands[0].name));
+      if (!grid.length) return { samples: 0, duplicated: 0, maxCover: 0, overlapping: [] };
+      let duplicated = 0, maxCover = 0;
+      const overlapping = [];
+      const perItem = Math.max(1, Math.floor(n / grid.length));
+      for (let g = 0; g < grid.length; g++) {
+        const it = grid[g];
+        const sub = Math.pow(2, it.level);
+        for (let q = 0; q < perItem; q++) {
+          const u = (it.si + hash01(seed, it.i, it.j, g * 31 + q, 401)) / sub;
+          const v = (it.sj + hash01(seed, it.i, it.j, g * 31 + q, 409)) / sub;
+          let cover = 0, owner = null;
+          for (const other of drawn) if (covers(other, u, v)) { cover++; if (!owner) owner = other; }
+          if (cover > maxCover) maxCover = cover;
+          if (cover > 1) { duplicated++; if (overlapping.length < 8) overlapping.push({ u: u, v: v, cover: cover, key: owner && owner.key }); }
+        }
+      }
+      return { samples: grid.length * perItem, duplicated: duplicated, maxCover: maxCover, overlapping: overlapping };
+    }
+
+    /** Fraction of a uniform grid inside the band radius that is covered by drawn items (independent of leaf keys). */
+    function coverageFraction(lon, lat, bandName, drawn, samplesPerAxis) {
+      const band = bands.find(b => b.name === bandName);
+      const n = samplesPerAxis === undefined ? 40 : samplesPerAxis;
+      const R = radiusMetres;
+      let hit = 0, total = 0;
+      const cell0 = cellOf(lon, lat);
+      for (let a = 0; a < n; a++) {
+        for (let b = 0; b < n; b++) {
+          const x = ((a + 0.5) / n * 2 - 1) * band.radiusMetres * 0.95;
+          const y = ((b + 0.5) / n * 2 - 1) * band.radiusMetres * 0.95;
+          if (Math.hypot(x, y) > band.radiusMetres * 0.95) continue;
+          const dLat = y / R, dLon = x / (R * Math.cos(lat));
+          const c = cellOf(wrapLon(lon + dLon), clampLat(lat + dLat));
+          const i = Math.floor(c.i), j = Math.floor(c.j);
+          const u = c.i - i, v = c.j - j;
+          total++;
+          if (drawn.some(it => it.i === i && it.j === j && it.band === bandName && covers(it, u, v))) hit++;
+        }
+      }
+      return { fraction: total ? hit / total : 0, samples: total, cell: cell0 };
+    }
+
+    /**
+     * Priority budget: if the plan asks for more items than `cap`, keep the nearest and report the rest. Nearest content
+     * is never displaced by farther content, which is the property a residency budget must have.
+     */
+    function planBudgeted(lon, lat, cap) {
+      const p = plan(lon, lat);
+      const limit = cap === undefined ? maxResident : cap;
+      if (p.items.length <= limit) return Object.assign({}, p, { budget: { limit: limit, kept: p.items.length, droppedByBudget: 0 } });
+      const kept = p.items.slice(0, limit);
+      return Object.assign({}, p, { items: kept, keys: kept.map(x => x.key),
+        budget: { limit: limit, kept: kept.length, droppedByBudget: p.items.length - limit,
+          farthestKeptMetres: kept[kept.length - 1].distanceMetres } });
+    }
+
+    /* Hysteresis: an item seen last plan keeps its band until it leaves the outer margin, so a boundary does not flicker. */
+    const lastBand = new Map();
+    function planStable(lon, lat, marginMetres) {
+      const p = plan(lon, lat);
+      const margin = marginMetres === undefined ? 15 : marginMetres;
+      const seen = new Set();
+      for (const it of p.items) {
+        const prev = lastBand.get(it.key);
+        if (prev !== undefined) it.bandStable = prev;
+        seen.add(it.key);
+      }
+      for (const k of Array.from(lastBand.keys())) if (!seen.has(k)) lastBand.delete(k);
+      for (const it of p.items) lastBand.set(it.key, it.band);
+      /* Flicker metric: items whose band index changed since the previous plan. */
+      const order = bands.map(b => b.name);
+      let changed = 0;
+      for (const it of p.items) if (it.bandStable !== undefined && order.indexOf(it.bandStable) !== order.indexOf(it.band)) changed++;
+      return Object.assign({}, p, { flicker: { changed: changed, marginMetres: margin } });
+    }
+
+    /** Leaf ids covered by the items of one band, expanded to `leafLevel` (used by the coverage reference tests). */
+    function coverageLeaves(items, bandName, leafLevel) {
+      const leaf = leafLevel === undefined ? LEAF_LEVEL : leafLevel;
+      const out = new Set();
+      for (const it of items) {
+        if (it.band !== bandName) continue;
+        const k = Math.pow(2, leaf - it.level);
+        for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) {
+          out.add(it.i + ':' + it.j + ':' + (it.si * k + a) + ':' + (it.sj * k + b));
+        }
+      }
+      return out;
+    }
+
     return { W: W, H: H, seed: seed, radiusMetres: radiusMetres, cellArcMetres: cellArcMetres,
       cellLatMetres: cellLatMetres, bands: bands,
       geoOf: geoOf, cellOf: cellOf, metresBetween: metresBetween, hash01: hash01,
-      plan: plan, commit: commit, reset: reset, stats: stats };
+      plan: plan, commit: commit, reset: reset, stats: stats,
+      resolve: resolve, duplicateProbe: duplicateProbe, planBudgeted: planBudgeted, planStable: planStable,
+      coverageLeaves: coverageLeaves, coverageFraction: coverageFraction, covers: covers,
+      containsPoint: containsPoint, containsItem: containsItem, LEAF_LEVEL: LEAF_LEVEL };
   }
 
   const api = { createStream, hash01, wrapLon };

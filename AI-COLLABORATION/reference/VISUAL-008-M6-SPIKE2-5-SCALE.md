@@ -298,3 +298,102 @@ visual evidence, and their limitations stand.
 | Visual re-evaluation at the local scale | **not possible until the two items above exist** |
 | GPU bottleneck / overdraw | unchanged (183.6×), no GPU timing; hardware workstream owns it |
 | Hardware qualification of streaming budgets | pending the native-environment workstream |
+
+---
+
+# Track A–D correctness hardening (after `24e2a39`)
+
+Reference directive: M6 Spike 2.5 — Streaming Correctness and Live Landscape Revision. This section covers Tracks A, B, C
+and D. **Tracks E, F and G are not delivered** and no capture is claimed (see §Status).
+
+## A. Habitat sampling now uses the corrected contract
+
+`distribute.elevAt` had reintroduced the half-cell shift: it called `heightAtCell(P, i + x, j + y)` where `x, y` are
+already continuous cell-local coordinates. It now routes through `sampling.sample(..., CHOSEN)`.
+
+`tests/t_m6_spike2_5_habitat.js` (8 checks) compares five independent quantities on coastal and interior fixtures across
+seeds: recorded cell-centre elevation, habitat samples, an analytic bilinear reference computed in the test from `P.elev`,
+rendered ground queries, and water classification.
+
+- 360 cell-centre samples: exact.
+- 180 between-centre samples: worst |Δ| 9.1×10⁻¹³ m against the test-local bilinear reference.
+- The old half-cell path differs on **48/48** sampled points, so the two are genuinely different functions.
+- 246/246 placed points lie above the sea datum; 6/6 mesh triangles more than 300 m from the datum classify the same way
+  in both paths.
+- **5/12 triangles within 300 m of the datum disagree.** This is reported as a measurement, not asserted away: near the
+  shoreline the mesh's per-vertex sampling and the cell-centre contract can straddle the datum.
+
+## B. Ownership, replacement, duplicates, budget, hysteresis
+
+`stream.resolve(items)` now performs parent-child replacement with **holes**: a coarser item keeps its uncovered area and
+records every finer item inside it as a normalised hole rectangle. An item whose holes leave ≤ 0.1 % of its area is
+`replaced` and not drawn. `covers(item, u, v)` is point containment minus holes, and `duplicateProbe` shares no code with
+`resolve`.
+
+| Measurement (2,500 km, forest fixture, 3 bands) | Value |
+| --- | --- |
+| Planned / drawn / replaced | 807 / 807 / 0 (default bands; no coarse item is fully shadowed) |
+| Items carrying holes | 6 |
+| Overlap area recorded as holes | 1.68 subcell units |
+| Duplicate points after replacement | **0 / 1,188** (max cover 1) |
+| Duplicate points with replacement disabled | max cover **3** — the probe is not a constant zero |
+| Replacement fixture (near 700 m / mid 1,500 m) | 4 replaced of 1,063 planned, 16 holed, 0 shadowed items |
+| Budget cap 100 | exactly 100 kept, farthest kept 1,647.5 m, 707 dropped by budget |
+| Hysteresis, 12 steps of 3 m | 0.0 band changes per step over ~808 items |
+
+Band edges were also corrected: a subcell whose centre lies just outside a band radius is still admitted when its body
+reaches inside, so the edge is covered instead of ringed with holes. The excess is bounded by half a subcell diagonal —
+worst case 17.8 % of the near radius, and asserted to stay below 1.5× the radius.
+
+## C. Spherical coverage, checked against an independent enumeration
+
+Coverage is not inferred from finite output. Two independent checks run at the equator, 31°N, 85°N and across the
+antimeridian:
+
+1. a slow reference that maps a 2 m grid through `cellOf` to level-12 leaf keys and compares with the planner's expanded
+   leaves: **100 %** of reference leaves present at all four fixtures (112, 126, 1,160 and 114 reference leaves);
+2. point-in-item containment on a 44 × 44 local grid inside 95 % of the near radius: **100.0 %** at all four.
+
+| Geometry | Value |
+| --- | --- |
+| Near subcell at 31°N | 53.3 m (level 11) |
+| Near level at 85°N | 8 — finer subdivision per metre of latitude, coarser per degree |
+| Subcell aspect at 85°N | 11.5 : 1 elongated east-west |
+| Subcell aspect at the equator | 1.000 |
+| Item keys at ±89.9° | unique, no NaN geometry |
+| 6,371 km radius | near band still bounded (≤ 320 items), all distances finite |
+
+## D. Representatives, not new individuals
+
+`spike2/representative.js` separates recorded abundance, habitat distribution, representative density and materialized
+geometry, and labels every instance `presentation: true`. Species composition is allocated by largest remainder from the
+recorded per-species cover, so no species is invented and none is rounded away.
+
+Recorded forest cell at 31°N (seed 424242): 121 woody individuals, cell area **1.089×10¹⁰ m²** (10,891 km²), best cover
+cell on the planet.
+
+| Strategy | Target | Materialized (cap 240) | Representative-only | Unrepresented | Duplicate ownership |
+| --- | --- | --- | --- | --- | --- |
+| `recorded` | 121 | 93 | 0 | 28 (habitat rejection) | 7 (measured) |
+| `canopy` (0.55 cover, 3 m crowns) | 2.12×10⁸ | 188 | 67 | 0 | 25 |
+| `density` (250 ha⁻¹) | 2.72×10⁸ | 188 | 67 | 0 | 25 |
+
+The decisive number is the ratio: closing a 3 m canopy over one cell would need ~2×10⁸ instances. That is not a budget
+problem to tune away; it means **recorded abundance can never be multiplied into a closed forest**, and the renderer must
+build only the representatives local to the observer. Duplicate ownership is computed by recounting ownership keys, and
+agrees with an independent recount (test E), rather than returning zero.
+
+## Status after this revision
+
+| Track | Status |
+| --- | --- |
+| A — habitat sampling | **delivered**, 8 checks, one measured near-datum disagreement reported |
+| B — ownership, replacement, duplicates, budget, hysteresis | **delivered at model level**, 28 checks |
+| C — spherical coverage and subcell geometry | **delivered at model level**, independently referenced, 28 checks total with B |
+| D — representative layer | **delivered at model level**, 22 checks; not wired into the renderer |
+| E — live metre-scale landscape prototype | **not delivered**. No streaming integration, no sub-cell reconstruction in the page |
+| F — visual captures | **not delivered**. No new capture is claimed; Revision 3 remains the visual evidence |
+| G — integrated performance | **not delivered**. `ownership-report.js` is a reproducible Node entry point only; no GPU timing, no claim of smoothness |
+
+Nothing in `scene.js`, `terrain.js`, `crowns.js`, `pop3d.js`, `index.html`, `sim.js`, saves or reference hashes changed.
+No merge, no threshold change, no self-acceptance.

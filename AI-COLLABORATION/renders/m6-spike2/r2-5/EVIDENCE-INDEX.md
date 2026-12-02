@@ -86,3 +86,17 @@ HUD's "ground under eye vs field" with the report's tolerance table.
 - No capture of streaming or distribution: both are models with tests, not wired into the page. The screenshots here
   predate them and demonstrate only the sampling fix.
 - The captures show three poses, not a matrix; they are chosen to test the specific defect that was fixed.
+
+## Correctness hardening (Tracks A–D)
+
+| Artefact | Path | Notes |
+| --- | --- | --- |
+| Track A transcript | `t_m6_spike2_5_habitat.txt` | 8 checks, independent bilinear reference |
+| Track B/C transcript | `t_m6_spike2_5_ownership.txt` | 28 checks, coverage vs independent enumeration |
+| Track D transcript | `t_m6_spike2_5_representative.txt` | 22 checks |
+| Stream transcript | `t_m6_spike2_5_stream.txt` | 39 checks (band-edge rule amended) |
+| Scale / sampling / distribute | `t_m6_spike2_5_scale.txt`, `_sampling.txt`, `_distribute.txt` | 60 / 39 / 23 checks |
+| Ownership benchmark | `benchmarks/bench-ownership.json` | draw/replace/duplicate/budget/coverage |
+| Representative benchmark | `benchmarks/bench-representative.json` | three density strategies, cap, composition |
+| Benchmark entry point | `spike2/ownership-report.js` | reproducible on any hardware |
+| Track H document | `AI-COLLABORATION/reference/EMERGENT-COSMOS-001.md` | supplied text, unchanged, documentation only |

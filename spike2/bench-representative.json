@@ -1,0 +1,97 @@
+{
+  "generated": "2026-12-02T03:05:37.866Z",
+  "cell": {
+    "i": 141,
+    "j": 26
+  },
+  "recorded": 121,
+  "cap": 240,
+  "areaM2": 10890535294.164684,
+  "strategies": {
+    "recorded": {
+      "target": 121,
+      "materialized": 93,
+      "suppressedByCap": 28,
+      "representedRecorded": 93,
+      "representativeOnly": 0,
+      "unrepresented": 28,
+      "duplicateOwnership": 7,
+      "speciesCounts": {
+        "0": 11,
+        "1": 6,
+        "2": 21,
+        "3": 32,
+        "4": 23,
+        "5": 0,
+        "6": 0
+      },
+      "speciesShares": {
+        "0": 0.1173,
+        "1": 0.0683,
+        "2": 0.2228,
+        "3": 0.3446,
+        "4": 0.2471,
+        "5": 0,
+        "6": 0
+      },
+      "areaM2": 10890535294.164684
+    },
+    "canopy": {
+      "target": 211845642,
+      "materialized": 188,
+      "suppressedByCap": 211845454,
+      "representedRecorded": 121,
+      "representativeOnly": 67,
+      "unrepresented": 0,
+      "duplicateOwnership": 25,
+      "speciesCounts": {
+        "0": 22,
+        "1": 13,
+        "2": 42,
+        "3": 65,
+        "4": 46,
+        "5": 0,
+        "6": 0
+      },
+      "speciesShares": {
+        "0": 0.1173,
+        "1": 0.0683,
+        "2": 0.2228,
+        "3": 0.3446,
+        "4": 0.2471,
+        "5": 0,
+        "6": 0
+      },
+      "areaM2": 10890535294.164684
+    },
+    "density": {
+      "target": 272263382,
+      "materialized": 188,
+      "suppressedByCap": 272263194,
+      "representedRecorded": 121,
+      "representativeOnly": 67,
+      "unrepresented": 0,
+      "duplicateOwnership": 25,
+      "speciesCounts": {
+        "0": 22,
+        "1": 13,
+        "2": 42,
+        "3": 65,
+        "4": 46,
+        "5": 0,
+        "6": 0
+      },
+      "speciesShares": {
+        "0": 0.1173,
+        "1": 0.0683,
+        "2": 0.2228,
+        "3": 0.3446,
+        "4": 0.2471,
+        "5": 0,
+        "6": 0
+      },
+      "areaM2": 10890535294.164684
+    }
+  },
+  "note": "Representative instances are presentation geometry. Recorded abundance is unchanged; representativeOnly counts instances that stand for density, not for recorded individuals."
+}

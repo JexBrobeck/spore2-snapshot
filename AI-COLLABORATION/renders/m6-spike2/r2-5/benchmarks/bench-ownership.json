@@ -1,0 +1,150 @@
+{
+  "generated": "2026-12-02T03:05:37.866Z",
+  "radiusMetres": 2500000,
+  "fixture": {
+    "lon": -0.4043927876870862,
+    "lat": 0.5476843192758206
+  },
+  "plan": {
+    "items": 807,
+    "bands": {
+      "near": {
+        "radiusMetres": 150,
+        "targetMetres": 40,
+        "resident": 44,
+        "level": 11,
+        "subcellMetres": 53.26322180158476
+      },
+      "mid": {
+        "radiusMetres": 1500,
+        "targetMetres": 300,
+        "resident": 63,
+        "level": 8,
+        "subcellMetres": 426.1057744126781
+      },
+      "far": {
+        "radiusMetres": 60000,
+        "targetMetres": 4000,
+        "resident": 700,
+        "level": 5,
+        "subcellMetres": 3408.846195301425
+      }
+    }
+  },
+  "ownership": {
+    "resolveMicroseconds": 20351.828,
+    "stats": {
+      "items": 807,
+      "drawn": 807,
+      "replaced": 0,
+      "holed": 6,
+      "overlapArea": 1.6826171875
+    },
+    "duplicatesAfterReplacement": {
+      "samples": 1188,
+      "duplicated": 0,
+      "maxCover": 1,
+      "overlapping": []
+    },
+    "duplicatesWithoutReplacement": {
+      "samples": 1188,
+      "duplicated": 1188,
+      "maxCover": 3,
+      "overlapping": [
+        {
+          "u": 0.7322242672748871,
+          "v": 0.44794168205669394,
+          "cover": 3,
+          "key": "c62:23:L11:1499:917"
+        },
+        {
+          "u": 0.7319676559285426,
+          "v": 0.44811915856951146,
+          "cover": 3,
+          "key": "c62:23:L11:1499:917"
+        },
+        {
+          "u": 0.7323433311853478,
+          "v": 0.44821580131997507,
+          "cover": 3,
+          "key": "c62:23:L11:1499:917"
+        },
+        {
+          "u": 0.732153686372385,
+          "v": 0.4479330523178078,
+          "cover": 3,
+          "key": "c62:23:L11:1499:917"
+        },
+        {
+          "u": 0.732359027528446,
+          "v": 0.44779814001526574,
+          "cover": 3,
+          "key": "c62:23:L11:1499:917"
+        },
+        {
+          "u": 0.7322446508449048,
+          "v": 0.4480298429617733,
+          "cover": 3,
+          "key": "c62:23:L11:1499:917"
+        },
+        {
+          "u": 0.7322775380787334,
+          "v": 0.4479923304774047,
+          "cover": 3,
+          "key": "c62:23:L11:1499:917"
+        },
+        {
+          "u": 0.7323276497822917,
+          "v": 0.4480143648763715,
+          "cover": 3,
+          "key": "c62:23:L11:1499:917"
+        }
+      ]
+    },
+    "coverageFractionAt95PercentRadius": {
+      "equator": {
+        "fraction": 1,
+        "samples": 1528,
+        "cell": {
+          "i": 78.87549354156987,
+          "j": 36
+        }
+      },
+      "mid": {
+        "fraction": 1,
+        "samples": 1528,
+        "cell": {
+          "i": 62.73199999999999,
+          "j": 23.447999999999997
+        }
+      },
+      "high": {
+        "fraction": 1,
+        "samples": 1528,
+        "cell": {
+          "i": 81.16732472209317,
+          "j": 1.9999999999999976
+        }
+      },
+      "antimeridian": {
+        "fraction": 1,
+        "samples": 1528,
+        "cell": {
+          "i": 143.97708168819477,
+          "j": 36
+        }
+      }
+    }
+  },
+  "budget": {
+    "cap": 100,
+    "kept": 100,
+    "budget": {
+      "limit": 100,
+      "kept": 100,
+      "droppedByBudget": 707,
+      "farthestKeptMetres": 1647.5443655862687
+    }
+  },
+  "note": "Coverage is measured by point-in-item containment on a 44x44 local grid, independent of leaf keys."
+}

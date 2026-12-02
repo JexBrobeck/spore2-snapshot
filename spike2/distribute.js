@@ -23,6 +23,9 @@
   const ST = (typeof require === 'function' && typeof module !== 'undefined')
     ? require('./stream.js')
     : root.SpikeStream;
+  const SP = (typeof require === 'function' && typeof module !== 'undefined')
+    ? require('./sampling.js')
+    : root.SpikeSampling;
   const hash01 = ST.hash01;
 
   const DEFAULTS = Object.freeze({
@@ -33,9 +36,16 @@
     minElevMetres: 1       /* above the sea datum; a shoreline cell may still hold trees, a sea cell cannot */
   });
 
-  /** Recorded elevation at a cell-local point, through the surface's sampler. */
+  /**
+   * Recorded elevation at a cell-local point (x, y in [0, 1); (0.5, 0.5) is the cell centre).
+   *
+   * The sample goes through the Spike 2.5 sampling contract (`cellCentredBilinear`), which subtracts half a cell before
+   * calling the surface's index-based sampler. Passing `i + x` straight to `heightAtCell` — as this function did before
+   * the Track A correction — reads the average of the cell and its eastern/southern neighbour, so a coastal habitat test
+   * would accept points that the corrected terrain draws under water.
+   */
   function elevAt(S, P, i, j, x, y) {
-    return S.heightAtCell(P, i + x, j + y);
+    return SP.sample(S, P, i + x, j + y, SP.CHOSEN);
   }
 
   /**

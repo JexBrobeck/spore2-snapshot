@@ -46,8 +46,16 @@ console.log('\nA. distance bands and bounds');
   check('mid band is capped', p.bands.mid.resident <= 900, p.bands.mid.resident + '/900');
   check('far band is capped', p.bands.far.resident <= 700, p.bands.far.resident + '/700');
   check('items are sorted by distance', p.items.every((x, k, a) => k === 0 || x.distanceMetres >= a[k - 1].distanceMetres - 1e-9));
-  check('every item is inside its band radius',
-    p.items.every(x => x.distanceMetres <= s.bands.find(b => b.name === x.band).radiusMetres + 1e-6));
+  /* A band edge admits a subcell whose body still reaches inside the disc, so a centre may sit up to half a subcell
+   * diagonal beyond the radius. That excess must stay small and bounded, never open-ended. */
+  const halfDiag = x => 0.5 * Math.hypot(s.cellArcMetres / Math.pow(2, x.level), s.cellLatMetres / Math.pow(2, x.level));
+  check('every item is inside its band radius plus half a subcell diagonal',
+    p.items.every(x => x.distanceMetres <= s.bands.find(b => b.name === x.band).radiusMetres + halfDiag(x) + 1e-6));
+  check('band-edge excess is bounded by half a subcell, not open-ended',
+    p.items.every(x => {
+      const r = s.bands.find(b => b.name === x.band).radiusMetres;
+      return x.distanceMetres - r <= halfDiag(x) + 1e-6 && x.distanceMetres < r * 1.5;
+    }), 'max ' + (100 * Math.max(...p.items.map(x => x.distanceMetres / s.bands.find(b => b.name === x.band).radiusMetres - 1))).toFixed(1) + '% of radius');
   check('near items are finely subdivided', p.items.filter(x => x.band === 'near').every(x => x.level >= 8),
     'level ' + (p.items.find(x => x.band === 'near') || {}).level);
   check('band resolution is ordered near < mid < far', (() => {

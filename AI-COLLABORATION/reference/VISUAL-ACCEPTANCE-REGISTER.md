@@ -175,3 +175,15 @@ Branch `m6-spike-2-5-scale`, based on `82c33dd`. Production, saves and `main` un
 | Fill rate / GPU | Unchanged from R3; no GPU timing. | **unverified** |
 
 **Not accepted, not merged, Spike 3 still unauthorized.**
+
+### Continuation — correctness hardening (Tracks A–D)
+
+| Question | Finding | Status |
+| --- | --- | --- |
+| Does habitat placement use the corrected sampling contract? | Yes: `distribute.elevAt` routes through `sampling.sample(..., CHOSEN)`. The old path differs on 48/48 sampled points. | **corrected, tested against an independent bilinear reference** |
+| Is the shoreline fully resolved? | No. 5/12 triangles within 300 m of the datum classify differently between per-vertex mesh sampling and the cell-centre contract. Reported, not asserted away. | **open, measured** |
+| Does one representation level count the same ground twice? | No: 0/1,188 duplicate points after replacement, maximum cover 1. Before replacement the probe finds cover 3, so the detector is real. | **established at model level** |
+| Are nearer items protected under budget pressure? | Yes: cap 100 keeps exactly the 100 nearest, farthest kept 1,647.5 m; 707 dropped and reported. | **established at model level** |
+| Does coverage hold away from the equator? | Yes: 100 % against an independent leaf enumeration and 100 % point-in-item at the equator, 31°N, 85°N and the antimeridian. Subcells are 11.5:1 elongated at 85°N. | **established at model level** |
+| Can recorded abundance be scaled into a closed forest? | No. One 10,891 km² cell needs ~2×10⁸ instances for a 3 m canopy; recorded density is 121. Representatives must be observer-local. | **established; renderer not migrated** |
+| Live metre-scale landscape, captures, integrated performance | Not delivered. No capture, no GPU measurement, no smoothness claim. | **not established** |

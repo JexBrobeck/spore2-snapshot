@@ -79,3 +79,30 @@ Simulation (`sim.js`, `cells.js`), saves, reference hashes, the canonical render
 **Unchanged:** the renderer (`scene.js`, `terrain.js`, `crowns.js`, `pop3d.js`, `index.html`) — the streaming and
 distribution models are not wired into the page in this delivery, and no capture is claimed for them. The scale contract,
 the sampling fix and `planet.js` from the previous delivery are unchanged except for checksum re-recording.
+
+---
+
+## Correctness hardening (Tracks A–D, after `24e2a39`)
+
+| File | State | What it does |
+| --- | --- | --- |
+| `spike2/distribute.js` | corrected | `elevAt` routes through the cell-centred sampling contract instead of a half-shifted `heightAtCell`. |
+| `spike2/stream.js` | extended | `resolve` (parent-child replacement with hole rectangles), `covers`, `duplicateProbe`, `coverageLeaves`, `coverageFraction`, `planBudgeted` (nearest-first), `planStable` (hysteresis), band-edge admission within half a subcell diagonal. |
+| `spike2/representative.js` | **new** | Representative vegetation layer: recorded abundance, habitat distribution, representative density, materialized geometry kept separate; presentation-labelled; largest-remainder species allocation; duplicate ownership measured. |
+| `spike2/scale.js` | extended | `cellAreaMetres2At(j, radiusMetres)` — exact spherical cell area for an experimental radius. |
+| `spike2/ownership-report.js` | **new** | Reproducible benchmark entry point for Tracks B/C/D. |
+| `spike2/bench-ownership.json`, `spike2/bench-representative.json` | **new** | Outputs of the above. |
+| `tests/t_m6_spike2_5_habitat.js` | **new** | 8 checks, Track A, with a test-local independent bilinear reference. |
+| `tests/t_m6_spike2_5_ownership.js` | **new** | 28 checks, Tracks B and C. |
+| `tests/t_m6_spike2_5_representative.js` | **new** | 22 checks, Track D. |
+| `tests/t_m6_spike2_5_stream.js` | amended | Band-edge expectation now allows the half-diagonal admission rule; 39 checks. |
+| `AI-COLLABORATION/reference/EMERGENT-COSMOS-001.md` | **new** | Track H: the supplied design document, published unchanged as a documentation-only addition. |
+| `AI-COLLABORATION/reference/VISUAL-008-M6-SPIKE2-5-SCALE.md` | appended | Tracks A–D results and the explicit non-delivery of E–G. |
+| `AI-COLLABORATION/reference/VISUAL-ACCEPTANCE-REGISTER.md` | appended | Correctness-hardening rows. |
+| `AI-COLLABORATION/renders/m6-spike2/r2-5/` | extended | Seven test transcripts, two benchmarks, index rows. |
+
+**Suites (Node):** scale 60, sampling 39, stream 39, distribute 23, habitat 8, ownership 28, representative 22 — all
+passing. **Not delivered:** Tracks E, F, G — no live prototype, no capture, no integrated performance claim.
+
+**Status of `EMERGENT-COSMOS-001.md`:** a long-term design proposal authored by the independent auditor, published as
+documentation only. Nothing in it is implemented, and its content is unchanged.

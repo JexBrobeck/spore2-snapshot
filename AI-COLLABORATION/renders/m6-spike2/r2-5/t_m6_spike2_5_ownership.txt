@@ -1,0 +1,44 @@
+
+B1. parent-child replacement owns each region once
+ok   some coarser items are replaced by finer ones  [4 replaced]
+ok   drawn + replaced equals planned  [1059 + 4 = 1063]
+ok   every replaced item is coarser than its replacements
+ok   no drawn item is entirely shadowed by another  [0 shadowed, 16 holed]
+ok   drawn leaves are counted across levels  [6571104 leaves]
+
+B2. duplicates, measured
+ok   no point is covered twice after replacement  [0/880]
+ok   maximum cover is one  [1]
+ok   the probe detects overlap when replacement is off  [880/880 duplicated before culling]
+ok   the probe is not a constant zero  [max cover 3 → 1]
+
+B3. budget priority keeps the nearest
+ok   the plan exceeds the cap in this fixture  [807 items]
+ok   budget keeps exactly the cap  [100]
+ok   kept items are the nearest ones
+ok   nothing farther is kept while something nearer is dropped  [1647.5 <= 1656.4]
+ok   under extreme pressure the five nearest survive
+ok   the drop is reported  [802 dropped]
+
+B4. hysteresis at a band boundary
+ok   band flicker is reported and small  [0.0 changed per step of ~808]
+
+C1. coverage against an independent enumeration
+ok   near-band coverage at the equator exceeds 97 %  [100.0% of 112 reference leaves]
+ok   near-band coverage at the mid latitude exceeds 97 %  [100.0% of 126 reference leaves]
+ok   near-band coverage at the high latitude exceeds 97 %  [100.0% of 1160 reference leaves]
+ok   near-band coverage at the antimeridian exceeds 97 %  [100.0% of 114 reference leaves]
+
+C2. subcell geometry and large radius
+ok   near subdivision is finer near the pole  [level 8 at 85° vs 11 at the equator]
+ok   subcells are elongated at high latitude and reported  [aspect 11.5:1]
+ok   subcells are roughly square at the equator  [aspect 1.000]
+ok   a 6,371 km radius still plans a bounded near band  [94 near items]
+ok   large radius stays finite
+
+C3. no duplicate enumeration near the pole
+ok   item keys are unique at 89.9°  [74 keys]
+ok   item keys are unique at -89.9°  [75 keys]
+ok   no NaN geometry at the pole
+
+done: 28 passed, 0 failed

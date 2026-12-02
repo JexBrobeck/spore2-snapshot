@@ -121,6 +121,13 @@
   function cellAreaMetres2(j) {
     return cellAreaUnits2(j) * PRESENTATION.metresPerUnit * PRESENTATION.metresPerUnit;
   }
+  /** A cell's area in square metres for an arbitrary (experimental) planet radius, exact on the sphere. */
+  function cellAreaMetres2At(j, planetRadiusMetres) {
+    const Rm = planetRadiusMetres || DEFAULT_PLANET_RADIUS_M;
+    const top = (90 - j * AUTHORITATIVE.dLatDeg) * D2R;
+    const bottom = (90 - (j + 1) * AUTHORITATIVE.dLatDeg) * D2R;
+    return (TAU * Rm * Rm * Math.abs(Math.sin(top) - Math.sin(bottom))) / AUTHORITATIVE.cellsLon;
+  }
   /** float32 spacing at a given magnitude: the vertex precision a world of that radius can offer, in units. */
   function float32Spacing(value) {
     const a = Math.abs(value) || 1;
@@ -295,7 +302,7 @@
     radiusUnits, circumferenceUnits, circumferenceMetres, eyeMetres,
     EQUATOR_ROW, latOfRow, lonOfColumn, cosLatOfRow,
     cellAreaUnits2, totalAreaUnits2, cellWidthUnits, cellHeightUnits, cellChordUnits,
-    cellWidthMetres, cellAreaMetres2, float32Spacing,
+    cellWidthMetres, cellAreaMetres2, cellAreaMetres2At, float32Spacing,
     contractFindings, candidates, localFrame
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
