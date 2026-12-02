@@ -1010,6 +1010,12 @@ const FAUNA_ON = /[?&]fauna=1/.test(location.search);
 const FAUNA_TILE_ORGS = (function () { const m = /[?&]faunaOrgs=(\d+)/.exec(location.search); return m ? Math.max(0, parseInt(m[1], 10)) : 4; })();
 const FAUNA_TILE_TRIS = (function () { const m = /[?&]faunaTris=(\d+)/.exec(location.search); return m ? Math.max(0, parseInt(m[1], 10)) : 6000; })();
 const FAUNA_ANIM_ORGS = (function () { const m = /[?&]faunaAnim=(\d+)/.exec(location.search); return m ? Math.max(0, parseInt(m[1], 10)) : 24; })();
+/* WP-03c R3 (LIVE-05a): a bounded work allowance in emitted matrices, not only in organisms. One animal can emit fifty
+ * capsules; counting animals alone let a single frame's cost vary by an order of magnitude. */
+const FAUNA_MATRIX_BUDGET = (function () {
+  const m = /[?&]faunaMatrices=(\d+)/.exec(location.search);
+  return m ? Math.max(0, parseInt(m[1], 10)) : 4000;
+})();
 /* Test-only control: forces every admitted animal into one plan, and says so in the records (`derived-fixture`). It is
  * never set by the product path. */
 const FAUNA_PLAN_FIXTURE = (function () {
@@ -1025,10 +1031,17 @@ let camPitch = -0.17;                        // camera pitch; the ordinary walki
 const FAUNA_MAT = new THREE.MeshStandardMaterial({ roughness: 0.86, metalness: 0, flatShading: true });
 const FAUNA_FIN_MAT = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0, flatShading: true,
   side: THREE.DoubleSide });
+/* WP-03c R3: the budget charge and the emitted triangle count are different numbers and are reported separately. The
+ * charge stays conservative at 48 so a budget decision is never optimistic; the geometry actually emits what the index
+ * buffer says. */
 const FAUNA_PART_GEO = new THREE.SphereGeometry(1, 6, 4);
-FAUNA_PART_GEO.userData.triangles = 48;
+const FAUNA_PART_TRIS_CHARGED = 48;
+const FAUNA_PART_TRIS_ACTUAL = FAUNA_PART_GEO.index ? FAUNA_PART_GEO.index.count / 3 : 36;
+FAUNA_PART_GEO.userData.triangles = FAUNA_PART_TRIS_CHARGED;
+FAUNA_PART_GEO.userData.trianglesActual = FAUNA_PART_TRIS_ACTUAL;
 const FAUNA_FIN_GEO = new THREE.PlaneGeometry(1, 1);
 FAUNA_FIN_GEO.userData.triangles = 2;
+const FAUNA_FIN_TRIS_ACTUAL = FAUNA_FIN_GEO.index ? FAUNA_FIN_GEO.index.count / 3 : 2;
 trackDisposal(FAUNA_PART_GEO, 'sharedGeometry');
 trackDisposal(FAUNA_FIN_GEO, 'sharedGeometry');
 trackDisposal(FAUNA_MAT, 'sharedMaterial');
@@ -1084,6 +1097,36 @@ function faunaVariantFor(entry) {
   return rec;
 }
 
+/* WP-03c R3 (LIVE-06a): cache occupancy is not residency. The LRU map holds CPU anatomy and rig records up to
+ * FAUNA_GEO_CAP, but a resident tile also holds its own `variant` reference, so an evicted entry can still be alive and
+ * a cached entry can be referenced by nothing. Both are reported, and the two are never added together. */
+function faunaCacheReport() {
+  const referenced = new Set();
+  let residentEntries = 0;
+  for (const rec of tiles.values()) {
+    const rt = rec.faunaRuntime;
+    if (!rt) continue;
+    for (const e of rt.entries) {
+      residentEntries += 1;
+      if (e.variant && e.variant.key) referenced.add(e.variant.key);
+    }
+  }
+  let cachedReferenced = 0;
+  for (const key of FAUNA_GEO.keys()) if (referenced.has(key)) cachedReferenced += 1;
+  return {
+    capacity: FAUNA_GEO_CAP,
+    occupied: FAUNA_GEO.size,
+    residentEntries: residentEntries,
+    referencedDistinct: referenced.size,
+    cachedReferenced: cachedReferenced,
+    cachedNotReferenced: FAUNA_GEO.size - cachedReferenced,
+    referencedNotCached: referenced.size - cachedReferenced,
+    built: faunaVariantsBuilt, hits: faunaCacheHits, evictions: faunaCacheEvictions,
+    uploadedGeometries: 2, uploadedMaterials: 2,
+    note: 'occupancy is cache size; residency is what resident tiles reference. The two uploaded geometries are shared and never evicted.',
+  };
+}
+
 function faunaSpeedFor(contact, variant) {
   const an = variant.anatomy;
   if (contact === 'water') return Math.max(0.4, an.bodyLength * 0.55);
@@ -1112,22 +1155,13 @@ function faunaSpot(ctx, sp, pick) {
   if (contact === 'land' && ground < 0.4) return { error: 'habitat' };
   const halfW = Math.abs(w) / 2 - 0.5, halfD = Math.abs(d) / 2 - 0.5;
   let radius = Math.min(halfW, halfD, 3 + 5 * FR.hash01(pick.key + '|r'));
-  for (let shrink = 0; shrink < 5; shrink++) {
-    let ok = radius > 0;
-    for (let k = 0; k < 8 && ok; k++) {
-      const a = (k / 8) * Math.PI * 2;
-      const px = x + Math.cos(a) * radius, pz = z + Math.sin(a) * radius;
-      if (Math.abs(px) > halfW || Math.abs(pz) > halfD) { ok = false; break; }
-      if (inHole(u + Math.cos(a) * radius / w, v + Math.sin(a) * radius / d)) { ok = false; break; }
-      const g = ctx.sampleGround(px, pz);
-      if (!Number.isFinite(g)) { ok = false; break; }
-      if (contact === 'land' && g < 0.4) ok = false;
-      if (contact === 'water' && g >= 0.0) ok = false;
-    }
-    if (ok) break;
+  for (let shrink = 0; shrink < 5 && !faunaPathHolds(ctx, x, z, radius, contact, u, v, w, d, inHole); shrink++) {
     radius *= 0.55;
   }
-  if (!(radius >= 0.75)) radius = 0;
+  /* WP-03c R3 (LIVE-04c): the radius that will actually be walked is probed once more, independently of the shrink
+   * loop. A path that fails the final check becomes stationary; it is never walked unverified. */
+  const pathVerified = radius >= 0.75 && faunaPathHolds(ctx, x, z, radius, contact, u, v, w, d, inHole);
+  if (!pathVerified) radius = 0;
   /* Measured at the centre on a small cross; a flat measurement is flat, and a lost gradient is reported, not faked. */
   const reach = 0.6;
   const hL = ctx.sampleGround(x - reach, z), hR = ctx.sampleGround(x + reach, z);
@@ -1142,7 +1176,8 @@ function faunaSpot(ctx, sp, pick) {
   }
   const lean = (contact === 'land' && measured && slope > 1e-9 && (gradX !== 0 || gradZ !== 0)) ? [gradX, gradZ] : [0, 0];
   return { x: x, z: z, u: u, v: v, ground: ground, contact: contact, radius: radius, lean: lean, slope: slope,
-    measured: measured, dir: FR.hash01(pick.key + '|dir') < 0.5 ? -1 : 1, phase0: FR.hash01(pick.key + '|phase') };
+    measured: measured, pathStatus: pathVerified ? 'verified' : 'stationary', pathProbes: pathVerified ? 9 : 0,
+    dir: FR.hash01(pick.key + '|dir') < 0.5 ? -1 : 1, phase0: FR.hash01(pick.key + '|phase') };
 }
 
 /* Grow one tile's animals. Returns null when the flag is off or the modules have not arrived, so the page falls back to
@@ -1164,7 +1199,10 @@ function addFaunaInstances(group, ctx) {
   }
   const stats = { allocated: picks.length, written: 0, suppressed: 0, byOrganisms: 0, byTriangles: 0, byHabitat: 0,
     byVariant: 0, byGrounding: 0, bySpacing: 0, provenance: {}, plans: {}, forms: {}, contacts: {}, leanSources: {},
-    tilted: 0, tiltDirectionMissing: 0, triangles: 0, lod: lod, near: near, records: [], representatives: 0,
+    tilted: 0, tiltDirectionMissing: 0, triangles: 0, trianglesActual: 0, trianglesCharged: 0,
+    triangleCharge: { capsule: FAUNA_PART_TRIS_CHARGED, capsuleActual: FAUNA_PART_TRIS_ACTUAL, membrane: 2 },
+    leanSource: 'recomputed-per-write', stationaryPaths: 0, verifiedPaths: 0,
+    lod: lod, near: near, records: [], representatives: 0,
     organismCap: FAUNA_TILE_ORGS, triangleCap: FAUNA_TILE_TRIS,
     budgetRemaining: FAUNA_TILE_ORGS, triangleBudgetRemaining: FAUNA_TILE_TRIS, generated: true,
     ecology: { cell: cell, lineagesPresent: lineagesPresent, coverageSum: +coverageSum.toFixed(6),
@@ -1216,6 +1254,10 @@ function addFaunaInstances(group, ctx) {
       lastTick: 0, id: pick.id });
     solidTotal += capsules; membraneTotal += membranes;
     stats.written += 1; stats.representatives += 1; stats.triangles += cost;
+    stats.trianglesCharged += cost;
+    /* Emitted, not charged: the shared part geometry's actual index count, plus the real quad count per membrane. */
+    stats.trianglesActual += capsules * FAUNA_PART_TRIS_ACTUAL + membranes * FAUNA_FIN_TRIS_ACTUAL;
+    if (spot.radius > 0) stats.verifiedPaths += 1; else stats.stationaryPaths += 1;
     stats.plans[pick.plan] = (stats.plans[pick.plan] || 0) + 1;
     stats.forms[variant.body.form] = (stats.forms[variant.body.form] || 0) + 1;
     stats.contacts[spot.contact] = (stats.contacts[spot.contact] || 0) + 1;
@@ -1290,6 +1332,7 @@ function addFaunaInstances(group, ctx) {
 
 const FAUNA_UP = new THREE.Vector3(0, 1, 0);
 const faunaBodyM = new THREE.Matrix4(), faunaBoneM = new THREE.Matrix4(), faunaFinalM = new THREE.Matrix4();
+const faunaRotM = new THREE.Matrix4();   // body rotation without translation, for emitted-geometry stance
 const faunaMid = new THREE.Vector3(), faunaDir = new THREE.Vector3(), faunaScale = new THREE.Vector3();
 const faunaPos = new THREE.Vector3(), faunaQuat = new THREE.Quaternion();
 const faunaBoneQuat = new THREE.Quaternion(), faunaqUp = new THREE.Vector3();
@@ -1300,6 +1343,39 @@ function faunaGround(runtime, x, z) {
   const u = (x - runtime.ex.x0) / runtime.width, v = (z - runtime.ex.z0) / runtime.depth;
   const surf = EC ? EC.surfaceAt({ segX: runtime.segX, segY: runtime.segY, heights: runtime.raw, holes: runtime.holes }, u, v) : null;
   return surf === null ? runtime.sampleGround(x, z) : surf;
+}
+
+/* WP-03c R3 (LIVE-04a): terrain orientation at the animal's *current* position. The placement-time gradient is a fact
+ * about the centre of the path, not about where the animal is now; keeping it tilted every animal along the same
+ * slope for its whole walk. Measured on the same cross as placement, and reported as unmeasured rather than flat when a
+ * sample is missing. */
+function faunaLeanAt(runtime, x, z, reach) {
+  const r = reach || 0.6;
+  const hL = faunaGround(runtime, x - r, z), hR = faunaGround(runtime, x + r, z);
+  const hD = faunaGround(runtime, x, z - r), hU = faunaGround(runtime, x, z + r);
+  if (![hL, hR, hD, hU].every(Number.isFinite)) return { measured: false, slope: 0, lean: [0, 0] };
+  const dx = (hR - hL) / (2 * r), dz = (hU - hD) / (2 * r);
+  const mag = Math.hypot(dx, dz);
+  if (!(mag > 1e-9)) return { measured: true, slope: 0, lean: [0, 0] };
+  return { measured: true, slope: Math.atan(mag), lean: [dx / mag, dz / mag] };
+}
+
+/* WP-03c R3 (LIVE-04c): one definition of a legal path, used to shrink the radius and to re-verify the final one. */
+function faunaPathHolds(ctx, x, z, radius, contact, u, v, w, d, inHole) {
+  if (!(radius >= 0) || !Number.isFinite(radius)) return false;
+  if (!Number.isFinite(ctx.sampleGround(x, z))) return false;
+  const halfW = Math.abs(w) / 2 - 0.5, halfD = Math.abs(d) / 2 - 0.5;
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    const px = x + Math.cos(a) * radius, pz = z + Math.sin(a) * radius;
+    if (Math.abs(px) > halfW || Math.abs(pz) > halfD) return false;
+    if (inHole(u + Math.cos(a) * radius / w, v + Math.sin(a) * radius / d)) return false;
+    const g = ctx.sampleGround(px, pz);
+    if (!Number.isFinite(g)) return false;
+    if (contact === 'land' && g < 0.4) return false;
+    if (contact === 'water' && g >= 0.0) return false;
+  }
+  return true;
 }
 
 /* Bones and body parts are ellipsoids of the same shared sphere. A part is placed in its bone's local frame: y runs
@@ -1374,10 +1450,13 @@ function faunaWrite(runtime, e, clock) {
       clearance: spot.contact === 'air' ? +(y - standOn).toFixed(4) : null, offset: 0 };
     return;
   }
-  const leanMag = spot.lean[0] || spot.lean[1] ? spot.slope : 0;
+  /* Orientation is recomputed where the animal actually is (LIVE-04a), not reused from its placement point. */
+  const leanNow = spot.contact === 'land' ? faunaLeanAt(runtime, x, z) : { measured: false, slope: 0, lean: [0, 0] };
+  e.leanNow = leanNow;
+  const leanMag = leanNow.slope;
   if (leanMag > 1e-9) {
     const sin = Math.sin(leanMag);
-    faunaqUp.set(-spot.lean[0] * sin, Math.cos(leanMag), -spot.lean[1] * sin).normalize();
+    faunaqUp.set(-leanNow.lean[0] * sin, Math.cos(leanMag), -leanNow.lean[1] * sin).normalize();
     faunaLeanQ.setFromUnitVectors(FAUNA_UP, faunaqUp);
     faunaYawQ.setFromAxisAngle(FAUNA_UP, yaw0);
     faunaQuat.copy(faunaLeanQ).multiply(faunaYawQ);
@@ -1385,19 +1464,58 @@ function faunaWrite(runtime, e, clock) {
     faunaQuat.setFromAxisAngle(FAUNA_UP, yaw0);
   }
   const phase = ((e.dist / Math.max(0.4, variantStride(e))) + e.phase) % 1;
+  const poseT0 = performance.now();
   const frame = RIG_MODULE.poseLocomotion(e.variant.rig, e.plan, phase, e.gait ? { gait: e.gait } : {});
+  /* LIVE-05a: pose generation is measured apart from matrix submission, so the two costs can be reported honestly. */
+  faunaPoseMsFrame += performance.now() - poseT0;
   const posed = frame.posed;
   /* Stance: lowest foot (legged) or lowest belly point (limbless) in body-local space. */
-  let minY = Infinity;
+  /* WP-03c R3 (LIVE-04b): stance is measured on the geometry that is actually emitted. A capsule's lowest point is
+   * its centre minus the rotated half-extent, not its joint endpoint, so grounding on endpoints left a visible gap or
+   * burial that depended on the foot's radius. Both numbers are kept: `minY` is the skeletal endpoint, `minEmitted` is
+   * the visible surface. */
+  let minY = Infinity, minEmitted = Infinity;
   const useFeet = e.footIndices && e.footIndices.length;
+  faunaRotM.makeRotationFromQuaternion(faunaQuat);
   for (let i = 0; i < e.variant.rig.joints.length; i++) {
-    if (useFeet && !e.footIndices.includes(i)) continue;
-    const p = posed.joints[e.variant.rig.joints[i].name];
+    const joint = e.variant.rig.joints[i];
+    const p = posed.joints[joint.name];
     if (!p) continue;
     minY = Math.min(minY, p.tail[1], p.pos[1]);
+    if (useFeet && !e.footIndices.includes(i)) continue;
+    const limbBone = /^(hind|front|mid)/.test(joint.name);
+    const r = Math.max(0.004, (joint.radius[0] + joint.radius[1]) * 0.5) * (limbBone ? 1.18 : 1);
+    faunaMid.set((p.pos[0] + p.tail[0]) / 2, (p.pos[1] + p.tail[1]) / 2, (p.pos[2] + p.tail[2]) / 2);
+    faunaDir.set(p.tail[0] - p.pos[0], p.tail[1] - p.pos[1], p.tail[2] - p.pos[2]);
+    const len = faunaDir.length() || 1e-6;
+    faunaDir.multiplyScalar(1 / len);
+    faunaBoneQuat.setFromUnitVectors(FAUNA_UP, faunaDir);
+    faunaScale.set(r, len * 0.5 + r, r);
+    faunaBoneM.compose(faunaMid, faunaBoneQuat, faunaScale);
+    faunaFinalM.multiplyMatrices(faunaRotM, faunaBoneM);
+    minEmitted = Math.min(minEmitted, faunaMatrixLowest(faunaFinalM));
+  }
+  /* The visible foot parts can hang below their bone capsule, so they take part in contact as well. */
+  for (const part of e.variant.body.capsules) {
+    if (part.role !== 'foot') continue;
+    const joint = e.variant.rig.joints.find(j => j.name === part.bone);
+    const p = joint ? posed.joints[joint.name] : null;
+    if (!p) continue;
+    faunaDir.set(p.tail[0] - p.pos[0], p.tail[1] - p.pos[1], p.tail[2] - p.pos[2]);
+    const len = faunaDir.length() || 1e-6;
+    faunaDir.multiplyScalar(1 / len);
+    faunaBoneQuat.setFromUnitVectors(FAUNA_UP, faunaDir);
+    faunaOff.set(part.offset[0], part.offset[1], part.offset[2]).applyQuaternion(faunaBoneQuat);
+    faunaMid.set((p.pos[0] + p.tail[0]) / 2 + faunaOff.x, (p.pos[1] + p.tail[1]) / 2 + faunaOff.y,
+      (p.pos[2] + p.tail[2]) / 2 + faunaOff.z);
+    faunaScale.set(part.radius, part.length * 0.5 + part.radius, part.radius);
+    faunaBoneM.compose(faunaMid, faunaBoneQuat, faunaScale);
+    faunaFinalM.multiplyMatrices(faunaRotM, faunaBoneM);
+    minEmitted = Math.min(minEmitted, faunaMatrixLowest(faunaFinalM));
   }
   if (!Number.isFinite(minY)) minY = 0;
-  if (spot.contact === 'land') y = base - minY + 0.01;
+  if (!Number.isFinite(minEmitted)) minEmitted = minY;
+  if (spot.contact === 'land') y = base - minEmitted + 0.01;
   e.lastY = y;
   faunaPos.set(x, y, z);
   faunaScale.set(1, 1, 1);
@@ -1443,15 +1561,23 @@ function faunaWrite(runtime, e, clock) {
       faunaDir.set(p.tail[0] - p.pos[0], p.tail[1] - p.pos[1], p.tail[2] - p.pos[2]);
       const len = faunaDir.length() || 1e-6;
       faunaDir.multiplyScalar(1 / len);
-      faunaMid.set((p.pos[0] + p.tail[0]) / 2, (p.pos[1] + p.tail[1]) / 2, (p.pos[2] + p.tail[2]) / 2);
+      /* WP-03c R3 (LIVE-03a): the membrane's own offset was declared but never consumed, so every fin sat on its bone's
+       * midpoint. Paired pectoral fins also shared one side vector, so left and right landed on the same transform. The
+       * offset is applied in the bone frame and the declared side mirrors the pair. */
+      faunaBoneQuat.setFromUnitVectors(FAUNA_UP, faunaDir);
+      const mOff = m.offset || [0, 0, 0];
+      faunaOff.set(mOff[0], mOff[1], mOff[2]).applyQuaternion(faunaBoneQuat);
+      faunaMid.set((p.pos[0] + p.tail[0]) / 2 + faunaOff.x, (p.pos[1] + p.tail[1]) / 2 + faunaOff.y,
+        (p.pos[2] + p.tail[2]) / 2 + faunaOff.z);
       faunaBoneFrame(faunaMid, faunaDir, faunaSide, faunaCross);
+      const membraneSide = m.side === -1 ? -1 : 1;
       if (m.orient === 'vertical') {
         /* tail fin: tall, thin, trailing backwards */
         faunaMembrane(runtime.finMesh, f, faunaMid, faunaCross.clone().multiplyScalar(m.span),
           faunaDir.clone().multiplyScalar(m.chord), faunaSide.clone().setLength(0.01));
       } else if (m.orient === 'flat') {
-        /* pectoral fin: a blade out to the side, chord along the body */
-        faunaMembrane(runtime.finMesh, f, faunaMid, faunaSide.clone().multiplyScalar(m.span),
+        /* pectoral fin: a blade out to its own side, chord along the body */
+        faunaMembrane(runtime.finMesh, f, faunaMid, faunaSide.clone().multiplyScalar(m.span * membraneSide),
           faunaDir.clone().multiplyScalar(m.chord), faunaCross.clone().setLength(0.01));
       } else {
         /* wing: span along the wing bone, chord behind it */
@@ -1461,11 +1587,14 @@ function faunaWrite(runtime, e, clock) {
       f += 1;
     }
   }
-  const lowest = y + minY;
+  const lowest = y + minEmitted;
   e.contactState = { kind: spot.contact, footY: +lowest.toFixed(4), ground: +base.toFixed(4),
     error: spot.contact === 'land' ? +Math.abs(lowest - base).toFixed(4) : null,
+    /* The two numbers the finding asks to keep apart: what the skeleton says, and what is visible. */
+    skeletalFootY: +(y + minY).toFixed(4), skeletalError: spot.contact === 'land' ? +Math.abs(y + minY - base).toFixed(4) : null,
+    emittedError: spot.contact === 'land' ? +Math.abs(lowest - base).toFixed(4) : null,
     depth: spot.contact === 'water' ? +(-y).toFixed(4) : null,
-    clearance: spot.contact === 'air' ? +(y - standOn).toFixed(4) : null, stanceOffset: +(-minY).toFixed(4) };
+    clearance: spot.contact === 'air' ? +(y - standOn).toFixed(4) : null, stanceOffset: +(-minEmitted).toFixed(4) };
   e.lastY = y;
 }
 
@@ -1476,12 +1605,15 @@ function variantStride(e) {
 }
 
 const faunaAnim = { animated: 0, held: 0, deferred: 0, matrixWrites: 0, capsuleMatrices: 0, membraneMatrices: 0,
-  moved: 0, budget: FAUNA_ANIM_ORGS, frames: 0, lastMs: 0, clock: 0, maxStarvation: 0, starvedOver60: 0 };
+  moved: 0, budget: FAUNA_ANIM_ORGS, frames: 0, lastMs: 0, clock: 0, maxStarvation: 0, starvedOver60: 0,
+  poseMs: 0, writeMs: 0, matrixBudget: FAUNA_MATRIX_BUDGET, matrixBudgetDeferred: 0 };
+let faunaPoseMsFrame = 0;
 let faunaClock = 0, faunaCursor = 0, faunaFrame = 0, faunaFrozen = false;
 function updateFauna(dt) {
   if (!(FAUNA_ON && FAUNA_MODULE && RIG_MODULE && FR_MODULE && FB_MODULE) || faunaDisposed) return;
   if (faunaFrozen) return;                      // inspection fixture: a still pose, no simulation change
   const t0 = performance.now();
+  faunaPoseMsFrame = 0;
   faunaClock += Math.max(0, Math.min(0.25, dt));    // monotonic; the path angle is wrapped, not the clock
   faunaFrame += 1;
   const runtimes = [];
@@ -1501,10 +1633,15 @@ function updateFauna(dt) {
   const all = [];
   for (const rt of runtimes) for (const e of rt.entries) all.push({ rt: rt, e: e });
   const cap = Math.min(FAUNA_ANIM_ORGS, all.length);
-  let matrices = 0, capsules = 0, membranes = 0, moved = 0, maxStarve = 0, starved = 0;
+  let matrices = 0, capsules = 0, membranes = 0, moved = 0, maxStarve = 0, starved = 0, written = 0, budgetStop = 0;
   for (let k = 0; k < cap; k++) {
     const item = all[(faunaCursor + k) % all.length];
+    const costNow = item.e.capsules + item.e.membranes;
+    /* Work, not just count: stop before a frame spends more than the allowance. The cursor advances by what was
+     * written, so the animals left out are first in the next frame and none is permanently still. */
+    if (written > 0 && matrices + costNow > FAUNA_MATRIX_BUDGET) { budgetStop = cap - k; break; }
     faunaWrite(item.rt, item.e, faunaClock);
+    written += 1;
     item.e.lastTick = faunaFrame;
     item.rt.mesh.instanceMatrix.needsUpdate = true;
     if (item.rt.finMesh) item.rt.finMesh.instanceMatrix.needsUpdate = true;
@@ -1512,15 +1649,17 @@ function updateFauna(dt) {
     capsules += c; membranes += m; matrices += c + m;
     if (item.e.spot.radius > 0) moved += 1;
   }
-  if (all.length) faunaCursor = (faunaCursor + cap) % all.length;
+  if (all.length && written) faunaCursor = (faunaCursor + written) % all.length;
   for (const it of all) {
     const starve = faunaFrame - (it.e.lastTick || 0);
     if (starve > maxStarve) maxStarve = starve;
     if (starve > 60) starved += 1;
   }
-  faunaAnim.animated = cap;
+  faunaAnim.animated = written;
   faunaAnim.held = 0;
-  faunaAnim.deferred = Math.max(0, all.length - cap);
+  faunaAnim.deferred = Math.max(0, all.length - written);
+  faunaAnim.matrixBudgetDeferred = budgetStop;
+  faunaAnim.poseMs = +faunaPoseMsFrame.toFixed(3);
   faunaAnim.matrixWrites = matrices;
   faunaAnim.capsuleMatrices = capsules;
   faunaAnim.membraneMatrices = membranes;
@@ -2233,6 +2372,9 @@ document.getElementById('loading').style.display = 'none';
 frame();
 window.__live = { P: P, S: S, stream: stream, tiles: tiles,
   ground: () => groundAtLocal(0, 0),
+  /* WP-03c R3 evidence hooks: cache vs residency, and the per-frame animation/work counters. */
+  faunaCache: () => faunaCacheReport(),
+  faunaAnim: () => Object.assign({}, faunaAnim),
   /* Presentation-only surface state, for evidence: no simulation value is read or written here. */
   surface: () => ({ palette: 'slope+cover+altitude', snowLine: [3400, 5200], shoreBand: 4.0,
     rippleAmplitude: waterUniforms.uAmp.value, reducedMotion: prefersReducedMotion, fog: [230, 900], sun: 2.6, ambient: 0.85 }),

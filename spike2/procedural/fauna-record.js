@@ -128,13 +128,21 @@ export function colourFor(sp) {
 }
 
 /* Recorded fractional coverage in the tile's own cell, 0 when absent or unrecorded. This is the authoritative local
- * presence test; it is a coverage fraction, not an organism count. */
+ * presence test; it is a coverage fraction, not an organism count.
+ *
+ * WP-03c R3 (LIVE-01a): presence is decided by the record, not by a rounded copy of it. The previous form returned
+ * `Number(v.toFixed(6))`, so a real Float32 cover below 5e-7 rounded to zero and its lineage was suppressed even
+ * though the simulation recorded it as present. The value is now returned unchanged; rounding belongs to display only
+ * (`coverageDisplay`). */
 export function coverageAt(sp, cell) {
   if (!sp || !sp.cover || !Number.isInteger(cell) || cell < 0) return 0;
   const v = sp.cover[cell];
-  /* The record stores coverage in a Float32Array; report it at six decimals so the float32 artefact is not mistaken
-   * for measurement precision. */
-  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? Number(v.toFixed(6)) : 0;
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0;
+}
+
+/* The rounded form, for records and evidence. Never use it to decide eligibility: that is LIVE-01a. */
+export function coverageDisplay(coverage, places = 6) {
+  return coverage > 0 && Number.isFinite(coverage) ? Number(coverage.toFixed(places)) : 0;
 }
 
 /* Derived presentation weight from recorded coverage. Reported beside coverage so the two are never conflated; it does
@@ -144,12 +152,17 @@ export function densityFromCoverage(coverage) {
   return Math.min(1, Number((coverage * 8).toFixed(4)));
 }
 
-/* Stable identity of a *presentation representative*, never of an authoritative individual. `slot` is the candidate's
- * position in the tile's stable ordering, not its admission index, so losing a neighbour cannot rename a survivor. The
- * tile key is provisional until the corrected M6-REP-01 contract exists. */
-export function representativeId(sp, tileKey, slot) {
+/* Stable identity of a *presentation representative*, never of an authoritative individual.
+ *
+ * WP-03c R3 (LIVE-02a): the slot is fixed, not the admission index. There is one representative per lineage per tile,
+ * so an index carries no information and moves whenever a neighbour is admitted, suppressed, changes coverage or is
+ * hidden by the cap — which renamed survivors. Identity is now `lineage@tile:0`, assigned before ordering and slicing
+ * and therefore independent of both. Cross-LOD stability is deliberately NOT claimed: the tile key remains
+ * provisional until the corrected M6-REP-01 contract exists. */
+export const REPRESENTATIVE_SLOT = 0;
+export function representativeId(sp, tileKey) {
   const lineage = sp && sp.id !== undefined ? String(sp.id) : 'unrecorded';
-  return 'fauna:' + lineage + '@' + tileKey + ':' + slot;
+  return 'fauna:' + lineage + '@' + tileKey + ':' + REPRESENTATIVE_SLOT;
 }
 
 export function provenanceFor(fixturePlan) {
@@ -180,25 +193,34 @@ export function selectForTile(animals, tileKey, cap, opts = {}) {
     if (requireCoverage && !fixturePlan && !(coverage > 0)) continue;
     const plan = fixturePlan || mapped.plan;
     const key = String(tileKey) + '|' + String(sp.id);
+    /* Identity is assigned here, before any ordering or admission, so it cannot depend on either (LIVE-02a). */
     out.push({ species: sp, lineage: sp.id, plan, planSource: fixturePlan ? 'derived-fixture' : mapped.source,
-      form: formFor(sp.L), key, slot: 0, order: hash32(key), coverage: coverage === null ? null : coverage,
+      form: formFor(sp.L), key, slot: REPRESENTATIVE_SLOT, id: representativeId(sp, tileKey),
+      identityBasis: 'lineage-tile-fixed-slot', order: hash32(key),
+      coverage: coverage === null ? null : coverage,
+      coverageDisplay: coverage === null ? null : coverageDisplay(coverage),
       density: coverage === null ? null : densityFromCoverage(coverage),
       localPresence: cell === null ? 'unavailable' : coverage > 0 ? 'recorded' : 'absent' });
   }
+  /* Ordering decides *which* lineages are admitted under the cap. It must never decide *what* an admitted lineage is
+   * called, so the ids and slots above are already final before this sort runs. */
   out.sort((a, b) => {
     const ca = a.coverage === null ? 0 : a.coverage;
     const cb = b.coverage === null ? 0 : b.coverage;
     if (cb !== ca) return cb - ca;
     return (a.order - b.order) || (a.species.id - b.species.id);
   });
-  const kept = out.slice(0, Math.max(0, cap));
-  kept.forEach((p, i) => { p.slot = i; p.id = representativeId(p.species, tileKey, i); });
-  return kept;
+  return out.slice(0, Math.max(0, cap));
 }
 
 /* Per-organism cost, in the units the tile budget is enforced in. Skeletal (near) animals pay for every capsule and
- * membrane they emit; distant animals pay for two proxy capsules. */
+ * membrane they emit; distant animals pay for two proxy capsules.
+ *
+ * WP-03c R3: the charge and the emitted count are two different numbers and must not be conflated. The renderer's
+ * shared part geometry is `THREE.SphereGeometry(1, 6, 4)`, which emits 36 triangles, while the budget deliberately
+ * charges 48 so a budget decision is never optimistic. Both are exported and reported separately. */
 export const CAPSULE_TRIANGLES = 48;
+export const CAPSULE_TRIANGLES_ACTUAL = 36;
 export const MEMBRANE_TRIANGLES = 2;
 export const PROXY_CAPSULES = 2;
 export const PROXY_TRIANGLES = PROXY_CAPSULES * CAPSULE_TRIANGLES;
@@ -208,8 +230,8 @@ export function costPerOrganism(partCost, near) {
 }
 
 export default {
-  SIZE_MASS, FLYER_MASS_LIMIT, REACH_NECK, UNREACHABLE_PLANS, CAPSULE_TRIANGLES, MEMBRANE_TRIANGLES,
-  PROXY_CAPSULES, PROXY_TRIANGLES,
+  SIZE_MASS, FLYER_MASS_LIMIT, REACH_NECK, UNREACHABLE_PLANS, CAPSULE_TRIANGLES, CAPSULE_TRIANGLES_ACTUAL,
+  MEMBRANE_TRIANGLES, REPRESENTATIVE_SLOT, PROXY_CAPSULES, PROXY_TRIANGLES,
   hash32, hash01, planFor, formFor, contactFor, massFor, shapeFor, shapeKey, anatomyOptionsFor, gaitFor, colourFor,
-  coverageAt, densityFromCoverage, representativeId, provenanceFor, selectForTile, costPerOrganism,
+  coverageAt, coverageDisplay, densityFromCoverage, representativeId, provenanceFor, selectForTile, costPerOrganism,
 };

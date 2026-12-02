@@ -124,12 +124,17 @@ check('selection respects the cap, skips absent and non-viable lineages, and sta
 
 check('a representative id is stable and is never an authoritative individual id', () => {
   const sp = animal(41);
-  const id = FR.representativeId(sp, 'tile:a:b', 2);
-  assert.equal(id, 'fauna:41@tile:a:b:2');
+  const id = FR.representativeId(sp, 'tile:a:b');
+  assert.equal(id, 'fauna:41@tile:a:b:0');
+  assert.equal(FR.representativeId(sp, 'tile:a:b'), id);
+  /* WP-03c R3 (LIVE-02a): a slot argument no longer takes part in identity. R2 asserted
+   * `representativeId(sp, 'tile:a:b', 2) === 'fauna:41@tile:a:b:2'`, which is the defect this revision corrects: the
+   * slot was the admission index, so a suppressed neighbour renamed a survivor. The old expectation is recorded here
+   * rather than deleted, so the change of contract is auditable. */
   assert.equal(FR.representativeId(sp, 'tile:a:b', 2), id);
   assert.notEqual(id, String(sp.id));
   const pick = FR.selectForTile([sp], 'tile:a:b', 1)[0];
-  assert.equal(pick.id, FR.representativeId(sp, 'tile:a:b', 0));
+  assert.equal(pick.id, FR.representativeId(sp, 'tile:a:b'));
   assert.notEqual(pick.id, 'fauna:' + sp.id);
 });
 
@@ -205,8 +210,12 @@ check('a lineage is admitted only where it has recorded local coverage', () => {
   const none = covered(animal(103), { 5: 0 });
   const picks = FR.selectForTile([a, b, none], 'tile:ec', 10, { cell: 5 });
   assert.deepEqual(picks.map(p => p.lineage), [101, 102]);
-  assert.equal(picks[0].coverage, 0.20);
-  assert.equal(picks[1].coverage, 0.05);
+  /* WP-03c R3 (LIVE-01a): the pick carries the record's own float32 value. R2 asserted `=== 0.20` here because it
+   * rounded on the way out — the same rounding that turned a real sub-5e-7 cover into zero and suppressed the lineage.
+   * The tolerance is float32 width, not a loosened threshold; `coverageDisplay` is the rounded form. */
+  assert.ok(Math.abs(picks[0].coverage - 0.20) < 1e-7, 'raw coverage ' + picks[0].coverage);
+  assert.ok(Math.abs(picks[1].coverage - 0.05) < 1e-7, 'raw coverage ' + picks[1].coverage);
+  assert.equal(picks[0].coverageDisplay, 0.2, 'the displayed value is rounded separately');
   assert.equal(picks[0].localPresence, 'recorded');
   /* Coverage is a record; density is derived presentation weight and never exceeds 1. */
   assert.equal(picks[0].density, FR.densityFromCoverage(0.20));

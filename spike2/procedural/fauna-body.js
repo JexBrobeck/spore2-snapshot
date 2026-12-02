@@ -73,7 +73,9 @@ export function bodyParts(sp, anatomy) {
     const chest = byName.get('chest');
     if (chest) {
       for (const side of [-1, 1]) {
-        membranes.push({ role: 'pectoral-fin', bone: 'chest', orient: 'flat',
+        /* WP-03c R3 (LIVE-03a): `side` is part of the record, not decoration. The renderer consumes it to mirror the
+         * pair; without it both pectoral fins were written with the same side vector and overlapped. */
+        membranes.push({ role: 'pectoral-fin', bone: 'chest', orient: 'flat', side: side,
           offset: [side * rad(chest) * 1.5, 0, 0],
           span: anatomy.bodyLength * 0.22, chord: anatomy.bodyLength * 0.10 });
       }
