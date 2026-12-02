@@ -2374,6 +2374,12 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
   ground: () => groundAtLocal(0, 0),
   /* WP-03c R3 evidence hooks: cache vs residency, and the per-frame animation/work counters. */
   faunaCache: () => faunaCacheReport(),
+  /* Isolated-fixture view (Set A). `inspectFauna` already existed for exactly this purpose but had no caller, so the
+   * only isolated view available was a screenshot of whatever the walk happened to frame. The hook freezes the subject
+   * and returns the fixture provenance (gap, lift, plan, form, what blocked the line of sight) so a capture can be
+   * labelled as a fixture rather than presented as gameplay. Presentation only: no simulation value is written. */
+  inspect: (target, gap, lift, opts) => inspectFauna(target, gap, lift, opts),
+  faunaContact: () => faunaContactReport(),
   faunaAnim: () => Object.assign({}, faunaAnim),
   /* Presentation-only surface state, for evidence: no simulation value is read or written here. */
   surface: () => ({ palette: 'slope+cover+altitude', snowLine: [3400, 5200], shoreBand: 4.0,

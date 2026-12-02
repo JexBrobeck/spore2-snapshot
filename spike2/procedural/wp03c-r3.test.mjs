@@ -121,6 +121,35 @@ check('admission still prefers the highest recorded cover', () => {
   assert.equal(picks[0].lineage, 12, 'ordering must still admit the strongest local presence');
 });
 
+/* --------------------------------------- identity: admission order vs geographic transition */
+
+check('LIVE-02a identity is re-derived identically when a tile is rebuilt', () => {
+  /* A tile evicted and rebuilt starts from an empty admission list. Identity must be a function of the record and
+   * the tile key alone, so the same lineage is named the same way after the rebuild. */
+  const first = FR.selectForTile([c, a, b], 'tileA', 2, { cell: 0 });
+  const rebuilt = FR.selectForTile([b, a], 'tileA', 2, { cell: 0 });
+  assert.equal(idOf(rebuilt, 11), idOf(first, 11), 'rebuild must not rename a survivor');
+  assert.equal(idOf(rebuilt, 12), idOf(first, 12));
+});
+
+check('LIVE-02a identity is unchanged when the recorded cover changes', () => {
+  const strong = FR.selectForTile([animal(11, 2, [0.9])], 'tileA', 4, { cell: 0 })[0];
+  const weak = FR.selectForTile([animal(11, 2, [0.05])], 'tileA', 4, { cell: 0 })[0];
+  assert.equal(strong.id, weak.id);
+  assert.notEqual(strong.coverage, weak.coverage, 'the cover really did change');
+});
+
+check('identity is tile-scoped: a geographic transition re-derives a different representative id', () => {
+  /* This is the distinction the register requires be stated rather than blurred. Admission-order stability says that
+   * one tile plus one lineage yields one id. It does NOT say an animal keeps one id as it crosses into the
+   * neighbouring tile: the key includes the tile, because a representative is per-tile presentation, not one
+   * individual moving through the world. Continuity across tiles is carried by `lineage`, which is unchanged. */
+  const here = FR.selectForTile([a], 'tileA', 1, { cell: 0 })[0];
+  const there = FR.selectForTile([a], 'tileB', 1, { cell: 0 })[0];
+  assert.notEqual(here.id, there.id);
+  assert.equal(here.lineage, there.lineage, 'the lineage is the continuity handle');
+});
+
 /* ---------------------------------------------------------------- triangle accounting */
 
 check('the conservative charge and the emitted count are both declared and different', () => {
