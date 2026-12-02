@@ -1,0 +1,5 @@
+PASS projected camera reservation is not supplied owner residency or a build proposal
+PASS owner join selects only the supplied owned proposal and leaves the others unmatched
+PASS raw build falls back to cap, strict descriptor rejects, and record adapter marks kind derived
+PASS layout preserves string record IDs while the site helper derives a geographical identity
+exit=0
