@@ -1,0 +1,32 @@
+{
+  "forest": {
+    "beforeCount": 3234,
+    "afterCount": 3234,
+    "sameAllocationByKey": true,
+    "sameOwnerMasks": true
+  },
+  "grass": {
+    "beforeCount": 3600,
+    "afterCount": 3600,
+    "sameAllocationByKey": true,
+    "sameOwnerMasks": true
+  },
+  "fungus": {
+    "beforeCount": 3740,
+    "afterCount": 3740,
+    "sameAllocationByKey": true,
+    "sameOwnerMasks": true
+  },
+  "mixed": {
+    "beforeCount": 3686,
+    "afterCount": 3686,
+    "sameAllocationByKey": true,
+    "sameOwnerMasks": true
+  },
+  "zero": {
+    "beforeCount": 0,
+    "afterCount": 0,
+    "sameAllocationByKey": true,
+    "sameOwnerMasks": true
+  }
+}

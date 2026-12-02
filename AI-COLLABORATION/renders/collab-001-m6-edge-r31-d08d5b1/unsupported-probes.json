@@ -1,0 +1,45 @@
+{
+  "nonCollinearChain": {
+    "fineIntervals": [
+      {
+        "side": "east",
+        "neighbor": "middle",
+        "spacing": 30679.615757712825
+      }
+    ],
+    "middleIntervals": [
+      {
+        "side": "east",
+        "neighbor": "coarse",
+        "spacing": 61359.23151542565
+      }
+    ],
+    "unsupported": [
+      {
+        "reason": "neighbour-constrained-against-coarser",
+        "side": "east",
+        "key": "middle"
+      }
+    ]
+  },
+  "corner": {
+    "assigned": 2,
+    "unsupported": [
+      {
+        "kind": "corner",
+        "i": 0,
+        "j": 0,
+        "spread": 2,
+        "chosen": 2,
+        "values": [
+          2,
+          0
+        ],
+        "lines": [
+          "north",
+          "west"
+        ]
+      }
+    ]
+  }
+}

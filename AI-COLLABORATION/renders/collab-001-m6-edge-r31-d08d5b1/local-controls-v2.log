@@ -1,0 +1,4 @@
+PASS Empty topology
+PASS Isolated tile cannot report a passing seam
+PASS Matching corrected local vertex
+PASS Injected local half-metre vertex error

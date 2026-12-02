@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {verify,vertexDelta}=require('./breakpoints');
+const forest=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+const rows=[forest.tiles[0]];
+assert.throws(()=>verify({tiles:[],W:forest.terrain.W}),/Empty required/);
+assert.throws(()=>verify({tiles:rows,W:forest.terrain.W}),/Empty required/);
+const expected=rows[0].direct.position, changed=expected.slice(), index=5;
+assert.deepEqual(vertexDelta(expected,expected,index),[0,0,0]);
+changed[3*index+1]+=.5;
+assert.deepEqual(vertexDelta(expected,changed,index),[0,.5,0]);
+console.log('PASS Empty topology');console.log('PASS Isolated tile cannot report a passing seam');
+console.log('PASS Matching corrected local vertex');console.log('PASS Injected local half-metre vertex error');

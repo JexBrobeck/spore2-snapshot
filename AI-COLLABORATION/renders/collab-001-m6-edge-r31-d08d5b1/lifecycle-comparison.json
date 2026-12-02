@@ -1,0 +1,130 @@
+{
+  "straight": [
+    {
+      "root": "collab-001-m6-edge-r3-retest-6aeace7",
+      "returnM": 0,
+      "finalKeys": 60,
+      "maxKeys": 64,
+      "errors": 0,
+      "maskChanges": 22,
+      "rebuilt": 102,
+      "expectedEvents": 1506,
+      "actualEvents": 1506,
+      "missing": 0,
+      "unexpected": 0,
+      "listenersAfter": 0,
+      "repeatedEvents": 0
+    },
+    {
+      "root": "collab-001-m6-edge-r31-d08d5b1",
+      "returnM": 0,
+      "finalKeys": 60,
+      "maxKeys": 64,
+      "errors": 0,
+      "maskChanges": 22,
+      "rebuilt": 110,
+      "expectedEvents": 1562,
+      "actualEvents": 1562,
+      "missing": 0,
+      "unexpected": 0,
+      "listenersAfter": 0,
+      "repeatedEvents": 0
+    }
+  ],
+  "multidirectional": [
+    {
+      "root": "collab-001-m6-edge-r3-retest-6aeace7",
+      "returnM": 0,
+      "finalKeys": 56,
+      "maxKeys": 56,
+      "errors": 0,
+      "maskChanges": 22,
+      "rebuilt": 86,
+      "expectedEvents": 1297,
+      "actualEvents": 1297,
+      "missing": 0,
+      "unexpected": 0,
+      "listenersAfter": 0,
+      "repeatedEvents": 0
+    },
+    {
+      "root": "collab-001-m6-edge-r31-d08d5b1",
+      "returnM": 0,
+      "finalKeys": 56,
+      "maxKeys": 56,
+      "errors": 0,
+      "maskChanges": 22,
+      "rebuilt": 94,
+      "expectedEvents": 1353,
+      "actualEvents": 1353,
+      "missing": 0,
+      "unexpected": 0,
+      "listenersAfter": 0,
+      "repeatedEvents": 0
+    }
+  ],
+  "antimeridian": [
+    {
+      "root": "collab-001-m6-edge-r3-retest-6aeace7",
+      "returnM": 0,
+      "finalKeys": 54,
+      "maxKeys": 54,
+      "errors": 0,
+      "maskChanges": 20,
+      "rebuilt": 86,
+      "expectedEvents": 1232,
+      "actualEvents": 1232,
+      "missing": 0,
+      "unexpected": 0,
+      "listenersAfter": 0,
+      "repeatedEvents": 0
+    },
+    {
+      "root": "collab-001-m6-edge-r31-d08d5b1",
+      "returnM": 0,
+      "finalKeys": 54,
+      "maxKeys": 54,
+      "errors": 0,
+      "maskChanges": 20,
+      "rebuilt": 92,
+      "expectedEvents": 1274,
+      "actualEvents": 1274,
+      "missing": 0,
+      "unexpected": 0,
+      "listenersAfter": 0,
+      "repeatedEvents": 0
+    }
+  ],
+  "high-latitude": [
+    {
+      "root": "collab-001-m6-edge-r3-retest-6aeace7",
+      "returnM": 0,
+      "finalKeys": 70,
+      "maxKeys": 71,
+      "errors": 0,
+      "maskChanges": 26,
+      "rebuilt": 108,
+      "expectedEvents": 470,
+      "actualEvents": 470,
+      "missing": 0,
+      "unexpected": 0,
+      "listenersAfter": 0,
+      "repeatedEvents": 0
+    },
+    {
+      "root": "collab-001-m6-edge-r31-d08d5b1",
+      "returnM": 0,
+      "finalKeys": 70,
+      "maxKeys": 71,
+      "errors": 0,
+      "maskChanges": 26,
+      "rebuilt": 118,
+      "expectedEvents": 490,
+      "actualEvents": 490,
+      "missing": 0,
+      "unexpected": 0,
+      "listenersAfter": 0,
+      "repeatedEvents": 0
+    }
+  ]
+}
