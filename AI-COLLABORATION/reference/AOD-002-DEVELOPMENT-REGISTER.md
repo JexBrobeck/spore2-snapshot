@@ -135,3 +135,39 @@ Everything below was invisible to the module suites and visible in the first scr
 2. **WP-03b/WP-04b** — `?fungi=1` and `?fauna=1` in the same renderer using the same anchor and budget rules.
 3. **B-4** — browser-verify those flags on the real terrain, then add the `stream.js` admission hook so
    `tilestream` can order builds (B-5).
+
+## WP-02b — procedural flora in the live renderer (behind `?flora=1`)
+
+**State: integrated and running; not yet an improvement, and not the default.** `spike2/live/main.js` now grows each
+tile's own recorded ecological assignment through `flora.js` when `?flora=1` is present. The default page requests
+exactly the files it requested before and still uses the crown vocabulary, which is why the change is safe to land
+while the look is still wrong.
+
+What the integration does:
+
+- Kingdom stays a record. Plants become flora; fungi keep their R3 silhouette until WP-03b owns them, so a tile's
+  presented count is flora instances plus that fungal count rather than flora alone.
+- The module is a dynamic import. Tiles built while it is in flight use the crown path, and the arriving module
+  disposes and rebuilds the resident set once so the flag takes effect immediately; the first run of this build
+  proved the need for it — 60 tiles had been built on the crown path with zero flora geometries.
+- One uploaded geometry per species, detail level and variant, shared across resident tiles and capped at 240. At the
+  cap the code reuses an existing variant instead of disposing geometry a resident tile is still drawing with.
+- Detail level by band: LOD 1 near, LOD 2 mid. Per-tile presentation ceiling 220 plants.
+
+Measured in the cloud browser at 1280×800, `?flora=1&ui=0`, forest site:
+
+- 60/60 resident tiles on the flora path, 1,415 flora instances, 373,108 flora triangles, 90 cached variants.
+- Species actually grown: broadleaf, conifer, shrub, grass, groundcover — five, from the tile's own records.
+- `eco.presented` total 3,234, identical to the crown path over the same tiles: the allocation is unchanged, only the
+  geometry differs.
+- Default page `?ui=0`: 60 tiles, 3,234 presented, `flora.enabled false`, no console or page errors.
+
+**Defect found by looking (WP-02b-fix, queued).** At streaming LODs the pipe-model tree renders as a bare trunk with a
+few specks: the wood skeleton takes most of the triangle budget and leaf thinning removes nearly all foliage.
+Measured on a broadleaf at this seed: LOD 1 = 61 leaf clusters / 430 triangles; LOD 2 = 19 / 142; LOD 0 unbudgeted =
+178 / 1,183. The 1280 capture (`renders/aod-002/wp02b-flora-1280.png`) shows pale skeletal poles where the crown path
+had full canopies, so the flora path is currently a downgrade in silhouette. It needs a canopy level of detail
+(shell or clustered cards) and a per-tree budget that reserves leaf room, before it can be considered for the default.
+
+Cost, recorded not claimed: 171 draw calls and a 190 ms frame in this software-rendered cloud browser. Those numbers
+are the browser's, not a platform measurement, and are not a performance verdict.
