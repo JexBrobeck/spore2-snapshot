@@ -1,0 +1,44 @@
+M6-REP-01 R4 — stable geographic anchors
+
+PASS R4.1a dense plan produces anchors — kept=199 of 676 buckets
+PASS R4.1a every kept anchor passed its probability test
+PASS R4.1b supplying retained ids does not restore a reduced cover — dense=199 sparseWithRetained=9
+PASS R4.1b no anchor survives on retention alone — survivors=9
+PASS R4.1b retained survivors are only those still passing
+PASS R4.1c retained id with a failing score is absent — control kept=0
+PASS R4.1d an eligible retained id is prioritised under a tight cap — first=true
+PASS R4.1e near→mid drops retained ids that the mid band does not contain — near=199 midKept=6
+PASS R4.1e mid survivors are a subset of the mid band's own population
+PASS R4.2a canonical area is latitude-free — canonical=16.000 m²
+PASS R4.2a physical area shrinks with the latitude — 16.00 → 11.31 → 4.14 → 0.28 m²
+PASS R4.2a cos(75°) matches the physical ratio
+PASS R4.2a scene area reports the session projection separately
+PASS R4.2b canonical ids at one region do not move with the session projection — kept=45/45
+PASS R4.2b the same region keeps a nested population across latitudes — high=45 of equatorial=199
+PASS R4.2b the same cover yields fewer representatives at high latitude — equator=199 75°=45
+PASS R4.2b the planner reports both areas — equator canonical=16.00 physical=16.00 | 75° canonical=16.00 physical=4.14
+PASS R4.2c changing the session projection leaves ids and counts untouched — kept=199/199
+PASS R4.3a every previous identity receives exactly one category — total=8 counted=8
+PASS R4.3b an id in the target plan is retained
+PASS R4.3c a vanished lineage is named as such, not as extinction of a tile
+PASS R4.3d a tile outside target residency is classified separately
+PASS R4.3e a habitat-rejected bucket is its own category
+PASS R4.3f an id the band no longer contains is omitted by target LOD
+PASS R4.3g an admitted-but-unbudgeted id is budget-suppressed
+PASS R4.3h a resident tile that was never planned is unresolved, not extinct
+PASS R4.3i non-residency is not extinction — {"retained":0,"outsideTargetResidency":1,"omittedByTargetLod":0,"budgetSuppressed":0,"densityIneligible":0,"habitatIneligible":0,"lineageGone":0,"unresolved":0}
+PASS R4.4a the tiles plan different owned regions
+PASS R4.4b retained anchors in a later-ordered tile are admitted first — retained=6 cap=8
+PASS R4.4c reversing the tile order does not change the admitted set — 8/8
+PASS R4.4d region cap is enforced under simultaneous tile caps — kept=10 suppressed=2
+PASS R4.4e mid anchors are a subset of the near population at equal geography — mid=6 near=199
+PASS R4.4f candidate work is bounded by generation, not by post-filtering — buckets=120/676
+PASS R4.5a membership evaluations are counted per lineage, not as bucket count — evals=1352 buckets=676 lineages=2
+PASS R4.5a members evaluations match the single-lineage case — single lineage evals=676 buckets=676
+PASS R4.5b a consistent write/resident pair agrees — {"w":199,"r":199}
+PASS R4.5c a disagreement between matrix writes and resident records is detected — {"id":"w42|72,36|L7|G7999.8006","written":1,"resident":0,"kind":"writtenWithoutResident"}
+PASS R4.5d duplicate identities are detected in the audit path — dup=1
+PASS R4.5e occupancy collisions are counted apart from duplicate identities — collisions=0
+PASS R4.5f mid anchors under the same hash remain a nested subset — mid=6
+
+40 passed, 0 failed

@@ -413,9 +413,75 @@ const VEG_MID_PER_M2 = 0.0009;            // presentation ceiling, mid band
 const VEG_CAP_PER_TILE = 900;
 const CROWN_M2 = [26, 20, 6, 1.2, 2.2];     // mean footprint per model, estimate only
 
-let ANCHOR_MODE = 0;                    // M6-REP-01 experiment selector: 0 off, 1 revision 2, 2 revision 3
+/* Decided once, at module load: the region pipeline has to be selected before the first residency refresh, otherwise the
+ * first build would take the local path and the shared budget would not apply until some later refresh. */
+let ANCHOR_MODE = (!window.SpikeStableAnchors) ? 0 : (/[?&]anchors=2\b/.test(location.search) ? 2 : (/[?&]anchors=1\b/.test(location.search) ? 1 : 0));
+const ANCHORS_ON = ANCHOR_MODE > 0;
 let lastResidentIds = null;             // ids actually rendered before the current refresh (M6-REP-01 r3)
 let lodTransition = null;               // retained / omitted / suppressed / vanished counts
+/* M6-REP-01 revision 4: one region-wide plan per residency refresh, built before any tile is rebuilt and consumed by
+ * buildTile. The query overrides exist so budget pressure and candidate-work limits can be exercised in a browser. */
+let pendingRegion = null, regionStats = null;
+const REGION_CAP = (() => { const m = /[?&]regioncap=(\d+)/.exec(location.search); return m ? Math.max(1, +m[1]) : 12000; })();
+const CANDIDATE_CAP = (() => { const m = /[?&]candidatecap=(\d+)/.exec(location.search); return m ? Math.max(1, +m[1]) : 400000; })();
+function worldId() { const P = window.__planet; return 'w' + (((P && (P.seed !== undefined ? P.seed : (P.id || 0))) || 424242)); }
+/* The same hole-and-water test buildTile applies, available before the tile is built. */
+function tileHoleTest(it, ex) {
+  const holes = it.holes || [], w = ex.x1 - ex.x0, d = ex.z1 - ex.z0;
+  return (u, v) => {
+    if (holes.some(h => u > h.x0 - 1e-9 && u < h.x1 - 1e-9 && v > h.y0 - 1e-9 && v < h.y1 - 1e-9)) return true;
+    const lon = ex.anchor.lon + ((u - 0.5) * w) / (R * LAT_SCALE);
+    const lat = ex.anchor.lat - ((v - 0.5) * d) / R;
+    return groundMetresAt(fi(lon), fj(lat)) < 0.4;
+  };
+}
+/* Plan every target tile in canonical order under one candidate-work budget, allocate once across the region, and
+ * classify the identities that were on screen before this refresh. Nothing here disposes or mutates a tile. */
+function planRegionAnchors(items, prev) {
+  const SA = window.SpikeStableAnchors;
+  const out = { byTile: new Map(), plans: [], classification: null, ids: new Set(), skipped: 0, candidateWork: 0 };
+  if (!SA || !SA.planOwnedRegionR4) return out;
+  const retained = new Set(prev.keys());
+  const ordered = items.slice().sort((a, b) => (a.j - b.j) || (a.i - b.i) || ((a.si | 0) - (b.si | 0)) ||
+    ((a.sj | 0) - (b.sj | 0)) || (a.band < b.band ? -1 : a.band > b.band ? 1 : 0));
+  let budget = CANDIDATE_CAP;
+  for (const it of ordered) {
+    if (budget <= 0) { out.skipped++; continue; }
+    const ex = tileExtent(it);
+    const eco = cellEcology(it.j * W + it.i);
+    const p = SA.planOwnedRegionR4({
+      world: worldId(), planetR: R, worldW: W, worldH: H, i: it.i, j: it.j, nw: ex.nw, nh: ex.nh, si: it.si, sj: it.sj,
+      lat: ex.anchor.lat, sceneScale: LAT_SCALE, band: it.band,
+      density: (it.band === 'near' ? VEG_PER_M2 : VEG_MID_PER_M2), cap: VEG_CAP_PER_TILE,
+      retained: retained, maxBuckets: budget, inHole: tileHoleTest(it, ex),
+      entries: eco.list.map(o => ({ lineage: o.e.sp.id, cover: o.cover, model: o.e.kind, crownM2: CROWN_M2[o.e.kind] }))
+    });
+    budget -= p.buckets; out.candidateWork += p.buckets;
+    p.key = it.key; p.bandOfTile = it.band;
+    out.plans.push(p);
+  }
+  const region = SA.allocateRegionR4({ plans: out.plans, regionCap: REGION_CAP });
+  for (const p of region.plans) {
+    const list = [];
+    for (const a of p.anchors) if (region.ids.has(a.id)) list.push(a);
+    if (list.length) out.byTile.set(p.key, list);
+  }
+  out.ids = region.ids; out.region = region;
+  /* Evidence for the single classifier: which tiles were planned, which are resident, which ids were density- or
+   * habitat-rejected, the target band of each id, and the recorded cover of every lineage in the region. */
+  const densityEligibleIds = new Set(), habitatRejectedIds = new Set(), plannedTileKeys = new Set(),
+    tileKeyOf = new Map(), bandOf = new Map(), lineageCover = new Map();
+  for (const p of region.plans) {
+    plannedTileKeys.add(p.key);
+    for (const id of p.densityEligibleIds) { densityEligibleIds.add(id); tileKeyOf.set(id, p.key); bandOf.set(id, p.band); }
+    for (const id of p.habitatRejectedIds) { habitatRejectedIds.add(id); if (!tileKeyOf.has(id)) { tileKeyOf.set(id, p.key); bandOf.set(id, p.band); } }
+    for (const [lin, c] of p.lineageCover) lineageCover.set(lin, Math.max(lineageCover.get(lin) || 0, c));
+  }
+  out.classification = SA.classifyTransitionR4(prev, { ids: region.ids, residentTileKeys: new Set(ordered.map(i => i.key)),
+    plannedTileKeys: plannedTileKeys, suppressedIds: region.suppressedIds, densityEligibleIds: densityEligibleIds,
+    habitatRejectedIds: habitatRejectedIds, lineageCover: lineageCover, tileKeyOf: tileKeyOf, bandOf: bandOf });
+  return out;
+}
 const tiles = new Map();                 // key -> { group, tris, vegCount, builtMs }
 let buildCount = 0, disposeCount = 0, lastBuildMs = 0, lastPlan = null, lastResolve = null;
 const rebaseLog = [];   /* measured per rebase: tiles disposed and rebuilt by the rebase itself */
@@ -561,26 +627,35 @@ function buildTile(it) {
    * Revision 2: a canonical 4 m sub-bucket belongs to the tile whose owned rectangle contains its centre, and the tile
    * converts that canonical position into its own local frame (u = a.u*nw - si). It never maps the whole cell into every
    * tile, and a bucket inside an ownership hole is left to the nested tile that actually owns it. */
-  ANCHOR_MODE = !SA ? 0 : (/[?&]anchors=2\b/.test(location.search) ? 2 : (/[?&]anchors=1\b/.test(location.search) ? 1 : 0));
-  const ANCHORS_ON = ANCHOR_MODE > 0;
   const WORLD_ID = 'w' + (window.__planet && (window.__planet.seed !== undefined ? __planet.seed : (__planet.id || 0)) || 424242);
   let anchorPlan = null, plan;
   if (ANCHOR_MODE === 2) {
-    /* Retention is read from the actual resident tile records that are on screen now, never from streaming-plan items. */
-    const drawn = new Map();
-    for (const rec of tiles.values()) for (const q of (rec.instances || [])) if (q.stable) drawn.set(q.id, { lineage: q.lineage, band: rec.anchors && rec.anchors.band });
-    anchorPlan = SA.planOwnedRegionR3({
-      world: WORLD_ID, planetR: R, worldW: W, worldH: H, i: it.i, j: it.j, nw: ex.nw, nh: ex.nh, si: it.si, sj: it.sj,
-      band: it.band, density: (it.band === 'near' ? VEG_PER_M2 : VEG_MID_PER_M2),
-      cap: VEG_CAP_PER_TILE, retained: new Set(drawn.keys()),
+    /* Revision 4: this tile does not plan itself. updateResidency plans the whole region once, under one candidate-work
+     * budget and one shared presentation budget, then hands each tile the anchors it was admitted; the local fallback
+     * only runs if a tile is built outside that refresh. */
+    /* When the region planned this refresh, a tile with no admitted anchors renders none — it must not fall back to an
+     * unconstrained local population, which would make the shared budget meaningless. The local path exists only for a
+     * tile built outside a region refresh. */
+    const regionActive = !!(pendingRegion && pendingRegion.plans && pendingRegion.plans.length);
+    const assigned = regionActive ? (pendingRegion.byTile.get(it.key) || []) : null;
+    const local = !regionActive && SA.planOwnedRegionR4 ? SA.planOwnedRegionR4({
+      world: worldId(), planetR: R, worldW: W, worldH: H, i: it.i, j: it.j, nw: ex.nw, nh: ex.nh, si: it.si, sj: it.sj,
+      lat: ex.anchor.lat, sceneScale: LAT_SCALE, band: it.band, density: (it.band === 'near' ? VEG_PER_M2 : VEG_MID_PER_M2),
+      cap: VEG_CAP_PER_TILE, retained: new Set(), maxBuckets: CANDIDATE_CAP,
       inHole: (u, v) => insideHole(u, v) || gAt(ex.x0 + u * width, ex.z0 + v * depth) < 0.4,
       entries: eco.list.map(o => ({ lineage: o.e.sp.id, cover: o.cover, model: o.e.kind, crownM2: CROWN_M2[o.e.kind] }))
-    });
-    plan = { representatives: anchorPlan.anchors.map(a => ({
+    }) : null;
+    const anchors = assigned || (local ? local.anchors : []);
+    anchorPlan = { anchors: anchors, kept: anchors.length, admitted: anchors.length,
+      suppressed: local ? local.tileSuppressed : 0, candidates: local ? local.buckets : 0,
+      eligible: local ? local.densityEligible : anchors.length, occupancyCollisions: 0, duplicateIdentities: 0,
+      habitatRejected: local ? local.habitatRejected : 0, band: it.band, bandShare: (it.band === 'near' ? 1 : VEG_MID_PER_M2 / VEG_PER_M2),
+      perLineage: local ? local.perLineage : [], assigned: !!assigned };
+    plan = { representatives: anchors.map(a => ({
       u: a.lu, v: a.lv, lineage: a.lineage, model: a.model, scale: a.scale, rotation: a.rotation,
       anchorId: a.id, anchorSlot: a.slot })),
-      allocated: anchorPlan.kept, habitatRejected: anchorPlan.habitatRejected, budgetSuppressed: anchorPlan.suppressed,
-      candidates: anchorPlan.candidates, collisions: anchorPlan.occupancyCollisions };
+      allocated: anchors.length, habitatRejected: anchorPlan.habitatRejected, budgetSuppressed: anchorPlan.suppressed,
+      candidates: anchorPlan.candidates, collisions: 0 };
   } else if (ANCHORS_ON) {
     const drawnIds = new Set();
     if (lastResolve && lastResolve.drawn) for (const t of lastResolve.drawn) for (const q of (t.instances || [])) if (q.stable) drawnIds.add(q.id);
@@ -613,7 +688,8 @@ function buildTile(it) {
     perKind[kind]++;
   }
   let vegShifted = 0, vegShiftMax = 0;
-  const matrixSamples = [];            // anchored ids with the matrix actually written, for independent verification
+  const matrixSamples = [];            // a bounded sample of written matrices, for evidence exports
+  const anchorIdsWritten = [];         // every anchored id that reached setMatrixAt here — the audit's written side
   let anchorRendered = 0;              // every anchored instance that reached setMatrixAt, not just the samples
   const dummy = new THREE.Object3D();
   for (let kind = 0; kind < KINDS.length; kind++) {
@@ -646,7 +722,7 @@ function buildTile(it) {
       dummy.scale.set(sc, sc, sc);
       dummy.updateMatrix();
       inst.setMatrixAt(w, dummy.matrix);
-      if (p.anchorId) anchorRendered++;
+      if (p.anchorId) { anchorRendered++; anchorIdsWritten.push(p.anchorId); }
       if (p.anchorId && matrixSamples.length < 40) matrixSamples.push({ id: p.anchorId, matrixIndex: w, matrix: dummy.matrix.elements.slice() });
       w++;
     }
@@ -675,7 +751,7 @@ function buildTile(it) {
     edge: edge, holes: holes, sig: holeSignature(it),
     edgesig: (EC && lastResolve && lastResolve.drawn) ? EC.boundarySignature(it, lastResolve.drawn, { W: W, H: H, R: R, latScale: LAT_SCALE }) : '',
     raw: raw, rawField: rawField, vegShifted: vegShifted, vegShiftMax: +vegShiftMax.toFixed(4),
-    matrixSamples: matrixSamples, anchorRendered: anchorRendered,
+    matrixSamples: matrixSamples, anchorRendered: anchorRendered, anchorIdsWritten: anchorIdsWritten,
     quads: idx.length / 6, segment: [segX, segY], builtMs: performance.now() - started };
   buildCount++;
   buildDurations.push(rec.builtMs);
@@ -724,13 +800,18 @@ function updateResidency(force) {
   profile.planMs.push(t1Plan - t0Plan);            // planning only
   profile.resolveMs.push(t2Plan - t1Plan);         // ownership resolution only
   while (profile.planMs.length > MAX_HISTORY) { profile.planMs.shift(); profile.resolveMs.shift(); }
-  /* Snapshot of what is actually on screen before anything is disposed, used for transition accounting. */
+  /* Snapshot of what is actually on screen before anything is disposed or mutated, then plan the whole region from the
+   * destination state. The snapshot is immutable evidence for the classifier; it is never consulted for eligibility. */
+  let prevSnapshot = null;
   if (ANCHOR_MODE === 2) {
-    const prev = new Map();
+    prevSnapshot = new Map();
     for (const rec of tiles.values()) {
-      for (const q of (rec.instances || [])) if (q.stable) prev.set(q.id, { lineage: q.lineage, band: rec.anchors && rec.anchors.band });
+      for (const q of (rec.instances || [])) if (q.stable) prevSnapshot.set(q.id, { lineage: q.lineage, band: rec.anchors && rec.anchors.band, tileKey: rec.key });
     }
-    lastResidentIds = prev;
+    lastResidentIds = prevSnapshot;
+    pendingRegion = planRegionAnchors(resolved.drawn, prevSnapshot);
+    regionStats = { candidateWork: pendingRegion.candidateWork, skippedTiles: pendingRegion.skipped,
+      regionCap: REGION_CAP, candidateCap: CANDIDATE_CAP, planned: pendingRegion.plans.length };
   }
   const want = new Map();
   for (const it of resolved.drawn) want.set(tileKey(it), it);
@@ -746,25 +827,17 @@ function updateResidency(force) {
       disposeTile(have); tiles.delete(key); tiles.set(key, buildTile(it));
     }
   }
-  /* M6-REP-01 r3: what happened to the representatives that were on screen before this refresh. Categories are counted
-   * from actual tile records; an id is either retained, omitted by the target band, suppressed by budget, or gone
-   * because recorded ecology no longer supports it. No hysteresis: omission takes effect at once. */
-  if (ANCHOR_MODE === 2 && lastResidentIds && lastResidentIds.size) {
-    const nowIds = new Map(), lineageAlive = new Set();
-    for (const rec of tiles.values()) {
-      for (const q of (rec.instances || [])) if (q.stable) nowIds.set(q.id, q);
-      if (rec.anchors) for (const pl of (rec.anchors.perLineage || [])) if (pl.cover > 0) lineageAlive.add(pl.lineage);
-    }
-    const t = { before: lastResidentIds.size, after: nowIds.size, retained: 0, omittedByTargetLod: 0, budgetSuppressed: 0,
-      noLongerEligible: 0, vanishedLineage: 0 };
-    for (const [id, meta] of lastResidentIds) {
-      if (nowIds.has(id)) { t.retained++; continue; }
-      if (!lineageAlive.has(meta.lineage)) t.vanishedLineage++;
-      else if (meta.band === 'mid') t.omittedByTargetLod++;
-      else t.noLongerEligible++;
-    }
-    lodTransition = t;
-    lodTransition.suppressedRegion = [...tiles.values()].reduce((a, r) => a + (r.anchors ? r.anchors.suppressed : 0), 0);
+  /* M6-REP-01 r4: the classification was produced by the single module classifier from destination-state evidence, so
+   * the renderer no longer re-derives it. Actual residency is then observed independently of the plan. */
+  if (ANCHOR_MODE === 2 && pendingRegion && pendingRegion.classification) {
+    const t = pendingRegion.classification;
+    let residentIds = 0;
+    for (const rec of tiles.values()) for (const q of (rec.instances || [])) if (q.stable) residentIds++;
+    lodTransition = { before: t.total, after: residentIds, retainedNow: t.retained.length,
+      counts: t.counts, everyClassified: t.everyClassified, planned: pendingRegion.ids.size,
+      candidateWork: regionStats.candidateWork, skippedTiles: regionStats.skippedTiles,
+      regionSuppressed: pendingRegion.region ? pendingRegion.region.regionSuppressed : 0,
+      tileSuppressed: pendingRegion.region ? pendingRegion.region.tileSuppressed : 0, raw: t };
   }
   /* Origin rebasing moves the coordinate anchor, not the world. Resident tile geometry stays allocated and each group is
    * translated by the anchor delta, so no tile is disposed or rebuilt for a rebase. */
@@ -1239,9 +1312,15 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
     return out;
   },
   anchorReport: () => {
+    /* R4.5: each quantity is counted where it happens — buckets enumerated and membership evaluations come from the
+     * planner, matrix writes from setMatrixAt, resident instances from the tile records — never from one counter read
+     * twice. */
+    const SA = window.SpikeStableAnchors;
     const out = { enabled: !!(window.SpikeStableAnchors && /[?&]anchors=(1|2)\b/.test(location.search)), mode: ANCHOR_MODE, tiles: 0,
-      transition: lodTransition, occupancyCollisions: 0, duplicateIdentities: 0, planned: 0, eligible: 0, writtenMatrices: 0,
-      anchors: 0, suppressed: 0, bands: {}, sample: [] };
+      transition: lodTransition, planned: 0, eligible: 0, writtenMatrices: 0, residentInstances: 0, anchors: 0,
+      bucketsEnumerated: 0, membershipEvals: 0, densityEligible: 0, ownershipRejected: 0, habitatRejected: 0,
+      regionAdmitted: 0, tileSuppressed: 0, regionSuppressed: 0, occupancyCollisions: 0, duplicateIdentities: 0,
+      suppressed: 0, bands: {}, matrices: [], instances: [], sample: [] };
     for (const rec of tiles.values()) {
       if (!rec.anchors) continue;
       out.tiles++; out.anchors += rec.anchors.kept; out.suppressed += rec.anchors.suppressed;
@@ -1250,11 +1329,26 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
       out.occupancyCollisions += rec.anchors.occupancyCollisions || 0;
       out.duplicateIdentities += rec.anchors.duplicateIdentities || 0;
       out.bands[rec.anchors.bandShare] = (out.bands[rec.anchors.bandShare] || 0) + 1;
-      out.renderedWithoutMatrix = (out.renderedWithoutMatrix || 0) + Math.max(0, rec.anchors.kept - rec.anchorRendered);
+      for (const q of rec.instances) if (q.stable) { out.residentInstances++; out.instances.push(q.id); }
+      for (const id of (rec.anchorIdsWritten || [])) out.matrices.push(id);
       if (out.sample.length < 8) out.sample.push({ key: rec.key, band: rec.anchors.band, bandShare: rec.anchors.bandShare,
         candidates: rec.anchors.candidates, kept: rec.anchors.kept, matrices: rec.matrixSamples.length,
         ids: rec.matrixSamples.slice(0, 2).map(m => ({ id: m.id, matrixIndex: m.matrixIndex, e: m.matrix.slice(0, 4).map(v => +v.toFixed(4)) })) });
     }
+    const plans = (pendingRegion && pendingRegion.plans) || [];
+    for (const p of plans) {
+      out.bucketsEnumerated += p.buckets; out.membershipEvals += p.membershipEvals;
+      out.densityEligible += p.densityEligible; out.ownershipRejected += p.ownershipRejected;
+      out.habitatRejected += p.habitatRejected;
+    }
+    if (pendingRegion && pendingRegion.region) { out.regionAdmitted = pendingRegion.region.count;
+      out.regionSuppressed = pendingRegion.region.regionSuppressed; out.tileSuppressed = pendingRegion.region.tileSuppressed; }
+    out.maxCover = plans.reduce((a, p) => Math.max(a, ...[...p.lineageCover.values()]), 0);
+    out.lineages = new Set(plans.flatMap(p => [...p.lineageCover.keys()])).size;
+    out.region = regionStats;
+    out.audit = SA && SA.auditMatricesR4 ? SA.auditMatricesR4({ planned: pendingRegion ? pendingRegion.ids : new Set(),
+      written: out.matrices, resident: out.instances }) : null;
+    out.renderedWithoutMatrix = Math.max(0, out.anchors - out.writtenMatrices);
     return out;
   },
   segments: () => { let maxSeg = 0, over = 0; for (const rec of tiles.values()) { const m = Math.max(rec.segment[0], rec.segment[1]);

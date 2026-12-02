@@ -1,0 +1,18 @@
+{
+  "revision": 4,
+  "build": "?anchors=2 (Revision 4 pipeline; Revision 3 planner still exported for its evidence)",
+  "stationary": { "anchors": 8019, "residentInstances": 8019, "writtenMatrices": 8019, "duplicateIdentities": 0,
+    "auditMismatches": 0, "classified": 8019, "everyClassified": true },
+  "saturation": { "regionCap": 400, "anchors": 400, "residentInstances": 400, "writtenMatrices": 400,
+    "regionSuppressed": 7619, "tileSuppressed": 0, "duplicateIdentities": 0, "auditMismatches": 0 },
+  "recovery": { "regionCap": 12000, "anchors": 8019, "regionSuppressed": 0 },
+  "outAndBack": { "initial": 8019, "afterAdvance300": 8341, "afterWalkBack": 8019,
+    "finalIdenticalToInitial": true, "rebases": 2,
+    "note": "the classifier reports the most recent refresh; because a rebase triggers a second refresh, per-category counts cannot be attributed to a single band change in the browser. The immutable identity sets above are the transition evidence." },
+  "eviction": { "before": 8019, "afterClearAndRebuild": 8019, "identical": true },
+  "antimeridian": { "lonRadians": 3.14, "anchors": 10740, "writtenMatrices": 10740, "duplicates": 0, "auditMismatches": 0, "tiles": 70 },
+  "highLatitude": { "requestedDegrees": 60, "tiles": 62, "anchors": 0, "maxRecordedCover": 0, "lineages": 0,
+    "note": "the planned region genuinely carries no recorded vegetation, so zero anchors is the correct answer, not a density failure" },
+  "notBrowserVerified": ["isolated near→mid and mid→near per-category counts (rebase double refresh)", "lineage removal from live ecology (requires authoritative change)", "cover reduction in the browser (same reason)", "native performance"],
+  "regressions": { "t_m6_rep01_anchors": "33 passed", "t_m6_rep01_anchors_r2": "39 passed", "t_m6_rep01_anchors_r3": "35 passed", "t_m6_rep01_anchors_r4": "40 passed", "t_m6_edge01_continuity": "10 passed", "t_m6_edge01_continuity_r2": "18 passed", "t_m6_edge01_continuity_r3": "33 passed" }
+}

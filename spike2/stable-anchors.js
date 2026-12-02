@@ -556,11 +556,237 @@
     };
   }
 
+  /* ----------------------------------------------------------------------------------------------------------------
+   * Revision 4 (M6-REP-01 R4). Revision 3's planner let a previously rendered id pass the membership test whatever its
+   * current score, so retention could outlive a cover drop. This revision removes that exception: membership is the
+   * probability test alone, and retention only orders allocation among anchors that are already eligible. It also
+   * measures physical bucket area per latitude, integrates one region-wide allocation and one classifier, and counts
+   * actual membership evaluations rather than using bucket count as a proxy.
+   * -------------------------------------------------------------------------------------------------------------- */
+
+  /**
+   * Bucket areas, kept distinct. `canonical` is the equatorial figure that identity and bucket indices are built from;
+   * `physical` shrinks with cos(latitude) because a degree of longitude is shorter away from the equator; `scene`
+   * carries the session's own projection scale, which is reported for comparison and never used for identity.
+   */
+  function bucketAreaAt(geo, lat, sceneScale) {
+    const c = Math.max(0, Math.cos(Number.isFinite(lat) ? lat : 0));
+    const s = Number.isFinite(sceneScale) ? Math.max(0, sceneScale) : 1;
+    return { canonical: geo.bucketArea, physical: geo.bucketArea * c, scene: geo.bucketArea * s, cosLat: c };
+  }
+
+  /** Stable id for a tile in the experimental renderer, used as the classification key. */
+  function tileKeyOf(t) {
+    return 'c' + (t.i | 0) + ':' + (t.j | 0) + ':' + (t.si | 0) + '/' + (t.sj | 0) + ':' + (t.nw | 0) + 'x' + (t.nh | 0);
+  }
+
+  /**
+   * Plan the anchors one tile owns, Revision 4.
+   *
+   * Membership is `bucketProbability(cover, physicalBucketArea(lat), density)` and nothing else — a retained id whose
+   * score no longer passes is dropped exactly like a fresh one. The owned rectangle is decided first and every bucket
+   * is converted from canonical cell fractions into this tile's local frame before it can be admitted.
+   *
+   * `maxBuckets` bounds actual generation work for this tile: only that many canonical buckets are enumerated, so a
+   * region budget can stop work rather than discard results afterwards. Truncation is reported.
+   */
+  function planOwnedRegionR4(o) {
+    const world = o.world || WORLD_DEFAULT;
+    const W = o.worldW === undefined ? 144 : o.worldW | 0, H = o.worldH === undefined ? 72 : o.worldH | 0;
+    const iRaw = o.i | 0, i = W > 0 ? ((iRaw % W) + W) % W : iRaw, j = o.j | 0;
+    const nw = Math.max(1, o.nw | 0), nh = Math.max(1, o.nh | 0), si = o.si | 0, sj = o.sj | 0;
+    const band = o.band === 'mid' ? 'mid' : 'near';
+    const density = Number.isFinite(o.density) ? o.density : densityOf(band);
+    const cap = o.cap === undefined ? 900 : Math.max(0, o.cap | 0);
+    const retained = o.retained instanceof Set ? o.retained : new Set();
+    const inHole = typeof o.inHole === 'function' ? o.inHole : () => false;
+    const entries = Array.isArray(o.entries) ? o.entries : [];
+    const geo = bucketGeometry({ planetR: o.planetR, worldW: W, worldH: H });
+    const lat = Number.isFinite(o.lat) ? o.lat : 0;
+    const areas = bucketAreaAt(geo, lat, o.sceneScale);
+    const maxBuckets = o.maxBuckets === undefined ? Infinity : Math.max(0, o.maxBuckets | 0);
+
+    const x0 = si / nw, x1 = (si + 1) / nw, y0 = sj / nh, y1 = (sj + 1) / nh;
+    const sx0 = Math.ceil(x0 * geo.nbx - 0.5), sx1 = Math.floor(x1 * geo.nbx - 0.5);
+    const sy0 = Math.ceil(y0 * geo.nby - 0.5), sy1 = Math.floor(y1 * geo.nby - 0.5);
+    const ownedBuckets = Math.max(0, sx1 - sx0 + 1) * Math.max(0, sy1 - sy0 + 1);
+
+    /* Enumerate the owned buckets once, in canonical (sy, sx) order, and stop at the work budget. */
+    const buckets = [];
+    let truncated = false;
+    for (let sy = sy0; sy <= sy1 && !truncated; sy++) {
+      for (let sx = sx0; sx <= sx1; sx++) {
+        if (buckets.length >= maxBuckets) { truncated = true; break; }
+        const u = geo.uOf(sx), v = geo.vOf(sy);
+        const lu = u * nw - si, lv = v * nh - sj;
+        buckets.push({ sx: sx, sy: sy, u: u, v: v, lu: lu, lv: lv });
+      }
+    }
+
+    const anchors = [], perLineage = [], densityEligibleIds = new Set(), habitatRejectedIds = new Set(),
+      ownershipRejectedIds = new Set(), lineageCover = new Map(), seenBucket = new Map();
+    let membershipEvals = 0, densityEligible = 0, ownershipRejected = 0, habitatRejected = 0, occupancyCollisions = 0;
+    const ownedPhysical = (x1 - x0) * geo.cellW * (y1 - y0) * geo.cellH * areas.cosLat;
+
+    for (const e of entries) {
+      const lineage = e.lineage;
+      const cover = Number.isFinite(e.cover) ? Math.max(0, Math.min(1, e.cover)) : 0;
+      lineageCover.set(lineage, Math.max(lineageCover.get(lineage) || 0, cover));
+      const p = bucketProbability(cover, areas.physical, density);
+      const crownM2 = e.crownM2 === undefined ? 20 : e.crownM2;
+      const physicalLimit = Math.floor((cover * ownedPhysical) / Math.max(1, crownM2));
+      const kept = { lineage: lineage, cover: cover, probability: p, buckets: buckets.length, usesPhysicalArea: areas.physical,
+        physicalLimit: physicalLimit, eligible: 0, kept: 0, retained: 0, habitatRejected: 0, ownershipRejected: 0, suppressed: 0 };
+      if (p > 0) {
+        for (const b of buckets) {
+          membershipEvals++;
+          const id = bucketIdentity(world, i, j, lineage, b.sx, b.sy);
+          const score = hash01(world, 'g4', i, j, lineage, b.sx, b.sy, 'keep');
+          if (!(score < p)) continue;                       /* no retained-id exception: eligibility is current */
+          densityEligible++; densityEligibleIds.add(id); kept.eligible++;
+          if (!(b.lu >= 0 && b.lu < 1 && b.lv >= 0 && b.lv < 1)) { ownershipRejected++; kept.ownershipRejected++; ownershipRejectedIds.add(id); continue; }
+          if (inHole(b.lu, b.lv)) { habitatRejected++; kept.habitatRejected++; habitatRejectedIds.add(id); continue; }
+          const key = b.sx + '.' + b.sy;
+          const claim = seenBucket.get(key);
+          if (claim === undefined) seenBucket.set(key, lineage);
+          else if (claim !== lineage) occupancyCollisions++;
+          anchors.push({ id: id, world: world, i: i, j: j, lineage: lineage, slot: { sx: b.sx, sy: b.sy },
+            u: b.u, v: b.v, lu: b.lu, lv: b.lv, rank: score, retained: retained.has(id),
+            model: e.model === undefined ? 0 : e.model,
+            scale: 0.75 + 0.5 * hash01(world, i, j, lineage, b.sx, b.sy, 'scale'),
+            rotation: hash01(world, i, j, lineage, b.sx, b.sy, 'turn') * Math.PI * 2,
+            presentation: true, representativeOnly: true, individual: false });
+          kept.kept++;
+          if (retained.has(id)) kept.retained++;
+        }
+      }
+      perLineage.push(kept);
+    }
+
+    anchors.sort((a, b) => (b.retained - a.retained) || (a.rank - b.rank) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const written = anchors.slice(0, cap);
+    const tileSuppressed = anchors.length - written.length;
+    const ids = new Set();
+    let duplicates = 0;
+    for (const a of written) { if (ids.has(a.id)) duplicates++; else ids.add(a.id); }
+    const tile = { i: i, j: j, si: si, sj: sj, nw: nw, nh: nh };
+    return { world: world, cell: { i: i, j: j }, tile: tile, tileKey: tileKeyOf(tile), band: band, lat: lat,
+      density: density, areas: areas, geometry: { cellW: geo.cellW, cellH: geo.cellH, nbx: geo.nbx, nby: geo.nby, bucketArea: geo.bucketArea },
+      anchors: written, kept: written.length, admitted: anchors.length, buckets: buckets.length, ownedBuckets: ownedBuckets,
+      truncated: truncated, membershipEvals: membershipEvals, densityEligible: densityEligible, ownershipRejected: ownershipRejected,
+      habitatRejected: habitatRejected, tileSuppressed: tileSuppressed, occupancyCollisions: occupancyCollisions,
+      duplicateIdentities: duplicates, densityEligibleIds: densityEligibleIds, habitatRejectedIds: habitatRejectedIds,
+      ownershipRejectedIds: ownershipRejectedIds, lineageCover: lineageCover, perLineage: perLineage,
+      ownedAreaM2: (x1 - x0) * geo.cellW * (y1 - y0) * geo.cellH, ownedPhysicalM2: ownedPhysical, bounded: true,
+      planetWideInventory: false };
+  }
+
+  /**
+   * Region-wide allocation over already-planned tiles. Retention gives priority across the whole region — every retained
+   * and still-eligible anchor is admitted before any fresh anchor takes a slot — but it cannot admit an anchor the
+   * planner dropped, because dropped anchors never reach this function. Ordering is canonical and complete (cell,
+   * subdivision, band, id), so reversing tile enumeration cannot change the admitted set.
+   */
+  function allocateRegionR4(o) {
+    const plans = Array.isArray(o.plans) ? o.plans.slice() : [];
+    const regionCap = o.regionCap === undefined ? 4000 : Math.max(0, o.regionCap | 0);
+    plans.sort((a, b) => (a.cell.j - b.cell.j) || (a.cell.i - b.cell.i) || (a.tile.si - b.tile.si) ||
+      (a.tile.sj - b.tile.sj) || (a.tile.nw - b.tile.nw) || (a.tile.nh - b.tile.nh) ||
+      (a.band < b.band ? -1 : a.band > b.band ? 1 : 0));
+    const byTile = new Map(), ids = new Set(), suppressedIds = new Set();
+    let retainedAdmitted = 0, freshAdmitted = 0, regionSuppressed = 0;
+    const take = (a, p) => {
+      ids.add(a.id);
+      const list = byTile.get(p.tileKey) || []; list.push(a); byTile.set(p.tileKey, list);
+      if (a.retained) retainedAdmitted++; else freshAdmitted++;
+    };
+    for (const p of plans) for (const a of p.anchors) {
+      if (!a.retained) continue;
+      if (ids.has(a.id) || ids.size >= regionCap) { if (ids.size >= regionCap) { regionSuppressed++; suppressedIds.add(a.id); } continue; }
+      take(a, p);
+    }
+    for (const p of plans) for (const a of p.anchors) {
+      if (a.retained) continue;
+      if (ids.has(a.id)) continue;
+      if (ids.size >= regionCap) { regionSuppressed++; suppressedIds.add(a.id); continue; }
+      take(a, p);
+    }
+    const candidateWork = plans.reduce((a, p) => a + p.buckets, 0);
+    return { plans: plans, byTile: byTile, ids: ids, suppressedIds: suppressedIds, count: ids.size,
+      retainedAdmitted: retainedAdmitted, freshAdmitted: freshAdmitted, regionCap: regionCap,
+      regionSuppressed: regionSuppressed, candidateWork: candidateWork,
+      order: plans.map(p => p.tileKey), tilesPlanned: plans.length,
+      tileSuppressed: plans.reduce((a, p) => a + p.tileSuppressed, 0), bounded: true };
+  }
+
+  /**
+   * One authoritative transition classifier, used by the renderer as well as the tests. Each previous identity receives
+   * exactly one category, decided from evidence about the destination state — never from the fact that a tile is no
+   * longer resident alone.
+   */
+  function classifyTransitionR4(previous, evidence) {
+    const e = evidence || {};
+    const set = v => v instanceof Set ? v : new Set(v || []);
+    const ids = set(e.ids), resident = set(e.residentTileKeys), planned = set(e.plannedTileKeys),
+      suppressed = set(e.suppressedIds), densityIds = set(e.densityEligibleIds), habitatIds = set(e.habitatRejectedIds);
+    const cover = e.lineageCover instanceof Map ? e.lineageCover : new Map(Object.entries(e.lineageCover || {}));
+    const tileOf = e.tileKeyOf instanceof Map ? e.tileKeyOf : new Map(Object.entries(e.tileKeyOf || {}));
+    const bandOf = e.bandOf instanceof Map ? e.bandOf : new Map(Object.entries(e.bandOf || {}));
+    const out = { retained: [], outsideTargetResidency: [], omittedByTargetLod: [], budgetSuppressed: [],
+      densityIneligible: [], habitatIneligible: [], lineageGone: [], unresolved: [] };
+    const before = previous instanceof Map ? previous : new Map(Object.entries(previous || {}));
+    for (const [id, meta] of before) {
+      if (ids.has(id)) { out.retained.push(id); continue; }
+      const lineage = meta && meta.lineage !== undefined ? meta.lineage : null;
+      if (lineage !== null && cover.has(lineage) && !(cover.get(lineage) > 0)) { out.lineageGone.push(id); continue; }
+      const key = (meta && meta.tileKey) || tileOf.get(id) || null;
+      if (!key || !planned.has(key)) { out.unresolved.push(id); continue; }
+      if (!resident.has(key)) { out.outsideTargetResidency.push(id); continue; }
+      if (habitatIds.has(id)) { out.habitatIneligible.push(id); continue; }
+      const targetBand = bandOf.get(id) || e.band || null;
+      const bandChanged = !!(meta && meta.band && targetBand && meta.band !== targetBand);
+      if (!densityIds.has(id)) {
+        /* A coarser target band simply does not contain this anchor; that is an LOD omission, not a change in the
+         * place's ecology. Without a band change the same evidence means the place no longer supports it. */
+        if (bandChanged) out.omittedByTargetLod.push(id); else out.densityIneligible.push(id);
+        continue;
+      }
+      if (bandChanged) { out.omittedByTargetLod.push(id); continue; }
+      if (suppressed.has(id)) { out.budgetSuppressed.push(id); continue; }
+      out.unresolved.push(id);
+    }
+    const counted = Object.keys(out).reduce((a, k) => a + out[k].length, 0);
+    const counts = {}; for (const k of Object.keys(out)) counts[k] = out[k].length;
+    return Object.assign(out, { total: before.size, counted: counted, everyClassified: counted === before.size, counts: counts });
+  }
+
+  /**
+   * Independent matrix/resident audit. Matrix writes and resident records are supplied separately by the caller, so a
+   * disagreement cannot be hidden by reading one counter twice.
+   */
+  function auditMatricesR4(o) {
+    const written = Array.isArray(o.written) ? o.written : [], resident = Array.isArray(o.resident) ? o.resident : [];
+    const planned = o.planned instanceof Set ? o.planned : new Set(o.planned || []);
+    const count = a => { const m = new Map(); for (const id of a) m.set(id, (m.get(id) || 0) + 1); return m; };
+    const w = count(written), r = count(resident);
+    const disagreements = [];
+    for (const id of new Set([...w.keys(), ...r.keys()])) {
+      const a = w.get(id) || 0, b = r.get(id) || 0;
+      if (a !== b) disagreements.push({ id: id, written: a, resident: b, kind: a > b ? 'writtenWithoutResident' : 'residentWithoutWrite' });
+    }
+    const duplicateIdentities = [...w.values()].filter(n => n > 1).length + [...r.values()].filter(n => n > 1).length;
+    return { planned: planned.size, written: written.length, resident: resident.length,
+      writtenUnique: w.size, residentUnique: r.size, mismatches: disagreements.length,
+      samples: disagreements.slice(0, 4), duplicateIdentities: duplicateIdentities,
+      agrees: disagreements.length === 0 && duplicateIdentities === 0 };
+  }
+
   const api = { LATTICE, SLOTS, WORLD_DEFAULT, hash01, slotUV, identity, rankedSlots, anchorQuota,
     planCellAnchors, planRegion, idSet, retainedIds, isNested, audit,
     SUB_M, NEAR_PER_M2, MID_PER_M2, bandShareOf, densityOf, subOf, subIdentity, planOwnedRegion, renderEntries, auditOwnership,
     R_EARTH, cellExtentMetres, bucketGeometry, bucketIdentity, bucketProbability, planOwnedRegionR3, allocateRegionR3,
-    classifyTransition, auditPlanR3 };
+    classifyTransition, auditPlanR3,
+    bucketAreaAt, tileKeyOf, planOwnedRegionR4, allocateRegionR4, classifyTransitionR4, auditMatricesR4 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.SpikeStableAnchors = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

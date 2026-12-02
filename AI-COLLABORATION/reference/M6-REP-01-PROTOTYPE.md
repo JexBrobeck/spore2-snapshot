@@ -73,3 +73,40 @@ is never relocated, but same-position anchors of different lineages are legal an
 - **Diagnostics (E).** Planned, eligible, admitted, written-matrix and resident-instance counts are separate, and occupancy collisions (legal) are counted apart from duplicate identities (a defect). An independent audit asserts `writtenMatrices === residentInstances` rather than assuming it.
 - **Browser (F).** 60 tiles, 143,468 planned candidates, 10,463 eligible, **10,034 written matrices and rendered ids, 0 duplicates**, 1,518 same-bucket cross-lineage collisions. After `advance(60)` twice: 10,806 ids on screen, 10,806 retained, 0 vanished. After `walkBack(60)` twice: 10,034 ids, 10,034 retained, 60 tiles, the original pose. The count is ~22% higher than the qualified planner's 8,195, which absolute cover explains.
 - **Not exercised:** near↔mid band swap under camera movement, eviction/reconstruction by object identity, high latitude, antimeridian traversal and budget saturation in the browser. `tests/t_m6_rep01_anchors_r3.js` passes 35/35, Revision 1 33/33 and Revision 2 39/39; the three edge suites pass 10/18/33.
+
+## Revision 4 — corrections for the R3 audit
+
+`planOwnedRegionR4`, `allocateRegionR4`, `classifyTransitionR4`, `auditMatricesR4` and `bucketAreaAt` are the authoritative
+path; Revision 3's planner and classifier remain exported only so Revision 3 evidence stays reproducible. The page selects
+Revision 4 with `?anchors=2`.
+
+**Membership is current (R4.1).** The retained-id exception is gone: a bucket is admitted only when its hash passes
+`bucketProbability(cover, physicalArea(lat), density)`. Retention now merely orders allocation among eligible anchors.
+Measured: supply 199 ids from a 0.9-cover plan to a 0.05-cover plan and 9 survive — exactly those whose score still
+passes; supply a single id whose score fails and it is absent and the plan is empty. Near→mid with retained ids supplied
+drops 199 to 6, all from the mid band's own population.
+
+**Physical area (R4.2).** Canonical bucket area stays 16.000 m² at every latitude; physical area falls 16.00 → 11.31 →
+4.14 → 0.28 m² at 0°/45°/75°/89°, matching cos(latitude), and scene area reports the session projection separately. The
+same region at 75° keeps identical ids when the session projection changes.
+
+**One classifier (R4.3).** The renderer no longer classifies locally; it snapshots resident identities before disposing
+anything, passes that immutable map plus destination evidence into `classifyTransitionR4`, and reports the eight required
+categories. Every previous identity receives exactly one. Non-residency is never extinction.
+
+**Shared allocation in the renderer (R4.4).** `updateResidency` now plans every target tile in canonical order under one
+candidate-work budget, allocates once across the region with retained-eligible anchors first, distributes admitted anchors
+to their owning tiles, and only then builds. A tile with no admitted anchors renders none rather than falling back to a
+local population — that fallback was a real defect found while verifying saturation.
+
+**Diagnostics (R4.5).** Buckets enumerated, membership evaluations (counted per lineage, 1,147,744 in the forest fixture),
+density-eligible, ownership and habitat rejections, region-admitted, tile and region suppression, matrix writes and resident
+instances are all reported separately. Matrix writes and resident ids are collected independently; a deliberate
+disagreement between them is detected (test R4.5c), as are duplicate identities.
+
+**Browser (R4.6).** Verified: stationary (8,019 = 8,019 matrices = 8,019 residents, 0 duplicates, 0 mismatches), region cap
+400 (400/400/400, 7,619 suppressed) and recovery, 300 m out and back (8,019 → 8,341 → 8,019, final identical, 2 rebases),
+eviction and reconstruction (identical 8,019), antimeridian (10,740, no duplicates), 60° north (62 tiles, 0 anchors because
+the region records no vegetation). Not verified in the browser: per-category counts for an isolated band change (a rebase
+forces a second refresh, so the classifier's last reading mixes two), lineage removal and cover reduction from live
+ecology, and native performance.

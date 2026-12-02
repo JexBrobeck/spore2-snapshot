@@ -1,0 +1,35 @@
+PASS old planner emits instances for both levels — 24 fine, 24 coarse
+PASS old representatives carry no stable identity — no id field on 24 records
+PASS old fine points have no coarse counterpart at the same ground (defect reproduced) — 0 / 24 matched within 0.000001
+PASS fine plan produces anchors — 43 anchors
+PASS every anchor carries an identity
+PASS coarse band is a strict subset of the fine band — 6 of 43
+PASS coarse band is smaller than the fine band — 6 < 43
+PASS every retained anchor keeps identity, position, morphology and lineage — 6 / 6 retained
+PASS horizontal displacement across LOD is exactly zero — max 0
+PASS morphology is identical across LOD — max scale delta 0
+PASS lineage is preserved across LOD — 0 changed
+PASS rendered elevation may differ while identity does not — 6 grounded records keep their id
+PASS request order does not change the plan
+PASS walk away and return reproduces the same anchors — 43 anchors
+PASS a return after other cells were planned keeps identity
+PASS eviction then reconstruction reproduces identity — 0 after eviction, 43 rebuilt
+PASS a rebase does not change identity or position
+PASS wrapped indices address the same cell as their canonical form
+PASS cells either side of the seam stay distinct
+PASS no anchor coordinate is non-finite at the seam
+PASS high latitude plans finite, bounded anchors — 29 anchors, area 1295317026 m²
+PASS budget pressure truncates without relocating — 100 kept
+PASS the truncated set is the canonical prefix, not a rearrangement
+PASS budget suppression is reported — 72 suppressed
+PASS allocation is bounded and never a planet-wide inventory
+PASS mixed populations keep both lineages with distinct identities — 24 plant, 12 fungal
+PASS cover share is respected in the anchor counts — 24 > 12
+PASS a cover reduction removes anchors without renumbering the rest — 43 -> 14, all survivors previously known
+PASS negative control: a changed world changes every anchor identity — 0 shared ids
+PASS negative control: a deliberately changed anchor is detected
+PASS negative control: duplicate identities are detected — 1 duplicate(s)
+PASS negative control: an invalid subset is rejected
+PASS per-bucket allocation respects its cap — 5 anchors
+
+33 passed, 0 failed
