@@ -1,12 +1,14 @@
-# Design Bible — consolidated index of seventeen preserved proposals
+# Design Bible — consolidated index of nineteen preserved proposals
 
-Twelve independent design specifications authored by the independent auditor (COSMOS-002 from a Director-originated
-concept; the Cosmos/MORPH/MASTER batch supplied by the Director). They are preserved here as documentation only. **Nothing in them is implemented**, no milestone in them is an
-implementation authorization, and no simulation, renderer, save or reference-hash behaviour depends on them.
-**MASTER-001** is the proposed integrated design strategy; it coordinates the other eleven and **does not supersede any
+Nineteen design specifications authored by the independent auditor or supplied by the Director are indexed here. They
+are preserved as documentation only. **Nothing in them is implemented**, no milestone in them is an implementation
+authorization, and no simulation, renderer, save or reference-hash behaviour depends on them. Counts in this heading and
+in the introduction describe the current index; older per-document verification notes below record the counts that were
+accurate when each batch was published, and are preserved rather than renumbered.
+**MASTER-001** is the proposed integrated design strategy; it coordinates the other proposals and **does not supersede any
 active technical acceptance gate**.
 
-Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All twelve match the
+Every entry below was measured in this repository with `sha256sum`, `wc -c` and `git hash-object`. All nineteen match the
 supplied documents' digests; the three Cosmos files also match the Git blobs already published at `61273da`.
 
 | # | Document | Path | Bytes | SHA-256 | Git blob | Status |
@@ -28,6 +30,8 @@ supplied documents' digests; the three Cosmos files also match the Git blobs alr
 | 15 | CULTURE-001 | `AI-COLLABORATION/reference/CULTURE-001.md` | 28,142 | `b35d777f8bee02847522d9bdb9d4f5082a1be628b6c72bc965d17f47db740987` | `8a0a80d564833c1ba9bf1789394e1eed9235c4d6` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Comparative-culture proposal only; no civilization, population, institution, communication or gameplay-system implementation authorized. |
 | 16 | EVO-001 | `AI-COLLABORATION/reference/EVO-001.md` | 32,271 | `6a55af31c2d9e6ed71dd3eac7fd75ddca1d4434f75f9ffcf54020e0400daf71b` | `ac63805af1f291f2e42461d9eb7e8bc2a8c42283` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Evolutionary research proposal only; no mutation, calibration, speciation, save or biological-rule change authorized. |
 | 17 | DISCOVERY-001 | `AI-COLLABORATION/reference/DISCOVERY-001.md` | 28,283 | `af81f51e2eb13675d8312ddaf31634fc0ec0ded9cdeb511c97c04251a0e11215` | `4a357b515dfe3b7bbf82b5cde7145021dcfbd805` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Discovery/atlas proposal only; no discovery, research, knowledge, journal or save-system implementation authorized. |
+| 18 | RELEASE-001 | `AI-COLLABORATION/reference/RELEASE-001.md` | 28,610 | `be9e4fc25fbc486a4a14ecebeac05c454c324fe9e5717d352f48c6b14a2aaf60` | `15a27f5eab179c7088563fe43d24069e55454a6a` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Proposed product-scope and release-planning companion to MASTER-001; a proposed release boundary, not release approval or an implementation authorization. |
+| 19 | ROADMAP-001 | `AI-COLLABORATION/reference/ROADMAP-001.md` | 46,056 | `bcc822bdec17486cd5ef6f0bc4ad6ab65365b3346ca4df2238a4ede5ca374cb5` | `ff7828867035baf50ba741be29d4e81db72d095f` | Published; byte-identical to the supplied file (SHA-256 and blob both match). Integrated development backlog that coordinates proposed future assignments; it does not authorize any of its work packages or alter an accepted gate. |
 
 ## Verification notes
 
@@ -67,3 +71,6 @@ authoritative design or implementation authorization.
 - Neither CULTURE-001 nor EVO-001 authorises implementation: civilization changes, population or institution simulation, communication systems, evolutionary experiments, mutation or calibration changes, biological-rule changes, save changes and new gameplay systems remain unauthorized. Both are proposals alongside the other fourteen.
 - DISCOVERY-001 was measured after writing: 28,283 B / `af81f51e…` / `4a357b51…`, all matching the supplied identities, with no reformatting or normalisation.
 - DISCOVERY-001 authorises no implementation: discovery systems, research mechanics, knowledge graphs, journals, player-facing catalogues, save changes and new gameplay systems remain unauthorized. It is a proposal alongside the other sixteen.
+- RELEASE-001 and ROADMAP-001 were measured after writing: 28,610 B / `be9e4fc2…` / `15a27f5e…` and 46,056 B / `bcc822bd…` / `ff782886…`, all matching the supplied identities, with no reformatting or normalisation. The ROADMAP's own Appendix A is preserved exactly as supplied, including its historical note that DISCOVERY-001 and RELEASE-001 should be checked against the remote before publication is claimed.
+- RELEASE-001 is a proposed release boundary and product-scope companion, not release approval, a schedule commitment or an implementation authorization. ROADMAP-001 coordinates proposed future assignments; it does not activate any of its work packages, and no package or milestone becomes authorized by its publication.
+- Both are proposals alongside the other seventeen, and neither authorises implementation.
