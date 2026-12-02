@@ -224,3 +224,46 @@ integration shape, explicitly not an API migration, and warns against inventing 
 the existing finned/aquatic limb readings, which the five new templates do not supersede. It is recorded here as a
 design item because implementing it would be a new integration surface, and no such authorization exists. `MORPH-001`,
 `LIFE-001` and `ARCH-001` remain complementary proposals, not implementation authorizations.
+
+**G — Camera, materials and HUD (AOD-002-AUDIT-03).** Third independent review, delivered as text, reviewed candidate
+`fd3deb75`. Archived at `AI-COLLABORATION/reference/AOD-002-AUDIT-PART-3.md`; a transcription rather than a verified
+copy, since this audit had no attachment digest to compare against. Same rules as E and F: no save-schema change, no
+simulation-rule change, no acceptance-threshold change, no canonical merge.
+
+*Reconciliation:* none of these three modules has changed since the freeze. `git diff d14fe95..fd3deb75` and
+`fd3deb75..HEAD` are both empty for `camera.js`, `materials.js` and `hud.js`, so there is **no completed correction to
+duplicate** and all eighteen findings are open at head. The camera suite reproduces the developer-reported figure exactly
+when run here: `19 passed, 0 failed`. One gap worth naming: **the HUD has no suite of its own**. `hud.js` is exercised
+only incidentally inside `t_aod_tilestream.js`, so the 241-suite table's "Camera and materials 19" is the camera suite
+and HUD-01…07 currently have no direct coverage at all.
+
+| ID | Correction | State at head |
+|----|-----------|---------------|
+| CAM-01 | Swept collision or bounded movement subdivision; narrow obstacles and diagonal movement | Open |
+| CAM-02 | Explicit unavailable-terrain result; never substitute zero elevation; block movement into unloaded terrain | Open |
+| CAM-03 | Bounded three-dimensional local-coordinate envelope, not horizontal-only rebasing | Open |
+| CAM-04 | Separate front-facing, in-depth-range, in-viewport and actually visible in `projectPoint` | Open |
+| CAM-05 | Expose discarded time and accumulator semantics from `makeStepper` | Open |
+| CAM-06 | Explicit yaw-to-compass conversion; verify N/E/S/W against canonical geography | Open |
+| MAT-01 | Normalised ground/rock/snow weights, separated from shoreline factors | Open |
+| MAT-02 | Live snow from authoritative climate, not latitude; frozen/temperate/hothouse fixtures | Open (lab approximation only) |
+| MAT-03 | One fog contract, or a documented distinction, between `lightTransmission` and `FogExp2` | Open |
+| MAT-04 | Reject non-finite environmental inputs instead of emitting invalid colours | Open |
+| MAT-05 | Preserve a future atmospheric adapter; do not simulate atmosphere to satisfy it | Queued as design, not implemented |
+| HUD-01 | Fungal focus kind, independently inspectable — the validator still rejects `fungus` | Open (confirmed at `hud.js:111`) |
+| HUD-02 | Initial notices normalise against the current HUD tick | Open |
+| HUD-03 | Bounded notice storage with explicit overflow behaviour | Open |
+| HUD-04 | World/session reset contract for save load and world replacement | Open |
+| HUD-05 | No duplicate prompt identities, no ambiguous action routing | Open |
+| HUD-06 | Focus identity distinguishes world, lineage, individual, representative and reconstruction | Open |
+| HUD-07 | Live notice expiry on the declared clock, not rendered frames | Open |
+
+Entry conditions follow the auditor's order: CAM-01, CAM-02, HUD-01 and HUD-04 when their live integrations begin.
+HUD-01 is a small, isolated change in a tested pure-data module, so it is the natural first item if a single correction
+is wanted before integration starts — it requires adding a focus kind and coverage, not a contract change.
+
+**Campaign sequencing, recorded from the auditor.** The initial source-audit campaign across the ten procedural modules
+is now complete. The next priority is reconciliation against newer revisions rather than further specifications, then
+reviewing independent regression results, inspecting the combined living-world renderer, establishing the LP-01
+technical disposition, and finally an independent playable review. That places **B-4 (integration)** — not another
+module — as the strategic next step for this workstream.

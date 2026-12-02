@@ -25,6 +25,12 @@ Written at the end of the second AOD-002 session. Read this first; it is enough 
   `AOD-002-AUDIT-PART-2-BIOLOGY-RUN.md`. Queue F reconciles it: FU-02 already fixed, FL-02/FL-06 are the WP-02b
   canopy defect, FL-01/FU-01/SET-04 are one winding family, and FL-03 regressed since the freeze. BIO-ADAPTER-01 is a
   queued contract, not an authorization.
+- **AOD-002-AUDIT-03** (camera, materials, HUD; reviewed `fd3deb75`) is archived at
+  `AI-COLLABORATION/reference/AOD-002-AUDIT-PART-3.md` as a transcription of the text delivery. All eighteen findings are
+  open, because `camera.js`, `materials.js` and `hud.js` are unchanged since the freeze — there is nothing to
+  de-duplicate. Queue G holds them; the camera suite reproduces 19/0 here, and the HUD still has no suite of its own.
+  The audit campaign across the ten procedural modules is now complete; the next priority is integration (B-4) over
+  further specifications.
 - Register: `AOD-002-DEVELOPMENT-REGISTER.md`. Environment limits: `AOD-002-ENVIRONMENT-CAPABILITIES.md`.
 
 ## What the browser changed
