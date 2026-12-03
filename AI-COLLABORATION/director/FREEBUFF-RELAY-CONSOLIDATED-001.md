@@ -129,3 +129,7 @@ small commit on top of `44848f8`:
   first"), without touching `culture.js`.
 **Then:** GPT-6.2 audits that small diff only → **you run the formal captures on that SHA and release H-A2** → Codex
 C-A3-core + Claude C-A3-visual on the same SHA.
+
+**Update 12:15 CST:** `e2e2405` received (1a-9, 1a-10). Diff is 3 files (`frontdoor.js`, `ui.js`, implementation record); protected
+files untouched. Director's visual pass on `e2e2405` (DPR 2 phone included): **30/30**. **Wait for G-A2d** (GPT-6.2 on
+the `44848f8..e2e2405` diff). If clean: **formal captures on `e2e2405` and release H-A2.**
