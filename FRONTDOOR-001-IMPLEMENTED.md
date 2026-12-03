@@ -103,10 +103,10 @@ original 19. This branch's pins: `dc4a540` (19 items), `67419ab` (copy deck), `f
 | R2 | 11 | **Closed** in `bed1499` | `index.html` (`kill`, `newp`, `newsys`), Danger block; `frontdoor.js` `ask()` | Rail Kill species → "This can't be undone. Kill species?" with **Cancel** focused and the tool unarmed after Cancel; New planet / New solar system sit in the Danger group with the same question | The replacement confirmations were opened but not accepted (destructive) |
 | R3 | 3 | **Closed** in `bed1499` | `frontdoor.css` `#views.fr-views` | 1400×850: five buttons, 48 px tall, widths 51/41/31/45/35, no label clipping, group inside the stage. 400×850: 186 px, two columns, 48 px tall, no clipping | — |
 | R4 | 15, 16 | **Closed** in `bed1499` | `frontdoor.js` `largestLand`, `centreInView`, Play collapse; `frontdoor.css` toggle | Largest 4-connected landmass (1,170 tiles) placed at the centre of the visible area (591,485), delta 0,0, inside the rect; toggle at y=686 vs Next card y=289; Play at 400 folds the rail and the toggle restores it; a replaced world re-frames | Visible-area measurement taken at 1400; the 400 framing was verified by its own call, not by the automatic first-entry timer |
-| R5 | 8 | **Closed** in `bed1499` | `insight.js` `tech()`; `ui.js` `skills()` | `mature`: 4 "within reach" rows all with known prerequisites, 17 blocked, no errors. A latent `z` ReferenceError in the first version of this helper was found and fixed in the same commit | No fixture has a body-eligible skill whose prerequisite is unknown, so the blocked path is verified by construction, not by a world |
+| R5 | 8 | **Closed** in this revision (1a) | `insight.js` `tech()`; `ui.js` `skills()` | `wartorn`: Peoples > Technology lists 31 rows for each of the 2 peoples with no page exception; the `z` ReferenceError in the first helper is fixed. `mature`: 4 within reach, all with known prerequisites, 17 blocked | No fixture has a body-eligible skill whose prerequisite is unknown, so the blocked path is verified by construction |
 | R6 | 6 | **Closed** in `bed1499` | `frontdoor.js` `paintRecent` + row click | 7 rows carrying ledger ids 7, 6, 5; clicking the first opens the Why? sheet for that exact entry | — |
 | R7 | 5 | **Closed** in `bed1499` | `ui.js` `lostBlock` | With deep time at 1,000,000 a step and a retained record, the panel shows the lifetime in calendar years plus "(deep-time span not recorded)" and invents no span; no schema change | — |
-| R8 | 9 | **Closed** in `bed1499` | `frontdoor.js` `tidy`; `frame.js` `banner()` | All five copy-deck §8 examples produce the deck's output in the page ("Built storage pits", "Galkorholm grew into a village", "Galkora: Imisa resolved", "The Gripper had an idea of their own", "… in 1 year"); frame banners go through the formatter | — |
+| R8 | 9 | **Closed** in this revision (1a) | `frontdoor.js` `tidy`; `frame.js` `banner()`; `ui.js` `whyfeed` + Peoples feed | Deck §8 strings exact in the page, and the Peoples why feed and found feed render "Built storage pits" and "Gripper Belosshore grew into a village" instead of raw ledger text | — |
 | R9 | 13 | **Closed** in `bed1499` | `saves.js` `decode` | Pasted text and encoded text files share the stricter pre-decode limit (`MAX_FILE`); no limit relaxed | Limit boundary not exercised at size |
 | R10 | 1, 14 | **Closed** (`67419ab`; 3D in `67419ab`) | `index.html` welcome; `frontdoor.js` 3D handler | Welcome ends with the Close-up invitation; Map 3D → "3D isn't available on the map. Switch to Globe?" → Switch sets `view=globe` and `using3d`; rate and Deep time button do not wrap | — |
 | R11 | 3 | **Closed** in `bed1499` | `frontdoor.js` long-press; `frontdoor.css` `.fr-tool.lp` | Synthetic touch pointerdown on a rail tool shows its label ("Add life") after 450 ms and clears on release | Verified with synthetic pointer events, not a physical touchscreen |
@@ -115,3 +115,11 @@ original 19. This branch's pins: `dc4a540` (19 items), `67419ab` (copy deck), `f
 
 **Formal captures are not in this run.** They run on `bed1499` after GPT-6.2's G-A2b re-audit, at 1400×850 and
 400×850, against `5011a3c`.
+
+### Revision 1a (FD-R1-01, FD-R1-02)
+
+Exercised on `wartorn` at year 446 in the host browser, no console errors.
+
+- **FD-R1-01 (P1), item 8:** Peoples > Technology, selecting each of the two peoples lists 31 skills and raises no exception. The `z is not defined` fault from the first known-prerequisite helper (present in `6290d62`) is fixed.
+- **FD-R1-02, item 9:** the R8 formatter now covers the Peoples why feed and the found feed, not just banners and the tray: no raw "Built a storage pits"; town sentences read "Gripper Belosshore grew into a village". Ledger text is unchanged.
+- Re-checked on this version: Recent tray 20 rows, ids like `21`, Why? opens the entry; R3/R4/R11/R12 measurements are unaffected.

@@ -57,6 +57,8 @@
       .replace(/\bBuilt a\b/g, 'Built')                                                     /* Built a storage pits */
       .replace(/^([A-Z][\w'’-]{1,24}) ([a-z][\w'’-]{1,24}) grew into a\b/,
         (m, people, town) => town[0].toUpperCase() + town.slice(1) + ' grew into a')        /* Gripper galkorholm grew … */
+      .replace(/^([A-Z][\w'’-]{1,24})(?: \([^)]*\))? ([A-Z][\w'’-]{1,24}) grew into a\b/,
+        (m, people, town) => town + ' grew into a')                                         /* Gripper (land omnivore) Drator grew … */
       .replace(/\b([A-Z][\w'’-]{1,24})(?: \([^)]*\))? an idea of their own took hold\b/g,
         'The $1 had an idea of their own');                                                 /* … an idea of their own took hold */
     window.__tidy = tidy;

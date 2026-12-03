@@ -5,6 +5,8 @@
    The parts share one scope: they are classic scripts loaded in order by the page (see index.html, BOOT), so a name declared here is visible to the parts after it.
    The order is load-bearing: game, render, closeview, places, ui, input, powers, view, loop. */
 'use strict';
+  /* FRONTDOOR-001 R8: the display formatter, applied to feed text as it is drawn. Recorded text is never rewritten. */
+  const tidyText = t => (window.__tidy ? window.__tidy(String(t == null ? '' : t)) : t);
   // ---- readouts -----------------------------------------------------------
   function climateState(s) {
     if (planet.year < 1) return 'Forming';
@@ -201,7 +203,7 @@
   $('techbox').addEventListener('toggle', () => techPanel());
   const WHYCOL = { town: '#8a7a5a', realm: '#6b4fa0', wonder: '#c58b2a', war: '#c0392b', life: '#2a7f3a' };
   function whyPanel() { if (!window.Insight) return; const W = Insight.why(planet, 40);
-    $('whyfeed').innerHTML = W.length ? W.map(i => `<div class="whyrow"${i.k !== undefined ? ` data-fly="${i.k}"` : ''}><i style="background:${WHYCOL[i.kind] || '#999'}"></i><em>${i.geo > 0 ? (i.geo / 1e6).toFixed(1) + ' Myr' : 'year ' + i.year}</em> · ${i.town && i.kind !== 'life' ? '<b>' + Saves.esc(i.town) + '</b>: ' : ''}${Saves.esc(i.text)}</div>`).join('') : '<p class="note">Nothing yet.</p>'; }
+    $('whyfeed').innerHTML = W.length ? W.map(i => `<div class="whyrow"${i.k !== undefined ? ` data-fly="${i.k}"` : ''}><i style="background:${WHYCOL[i.kind] || '#999'}"></i><em>${i.geo > 0 ? (i.geo / 1e6).toFixed(1) + ' Myr' : 'year ' + i.year}</em> · ${i.town && i.kind !== 'life' ? '<b>' + Saves.esc(i.town) + '</b>: ' : ''}${Saves.esc(tidyText(i.text))}</div>`).join('') : '<p class="note">Nothing yet.</p>'; }
   $('whyfeed').addEventListener('click', ev => { const r = ev.target.closest('[data-fly]'); if (!r) return; setView('surface'); flyToTile(+r.dataset.fly, 8); });
   function histPanel() { if (!window.Insight || $('histbox').open === false) return; const S = Insight.series(planet), sl = $('histsl'); sl.max = String(Math.max(0, S.length - 1)); const atEnd = +sl.value >= +sl.dataset.n - 1 || sl.dataset.n === undefined; sl.dataset.n = String(S.length); if (atEnd) sl.value = String(Math.max(0, S.length - 1));
     const c = $('histcv'), g = c.getContext('2d'), w = c.width, h = c.height; g.clearRect(0, 0, w, h);
@@ -224,7 +226,7 @@
     drawPortraits(box); techPanel(); whyPanel(); histPanel();
     const items = []; for (const a of planet.animals) if (isPeople(a)) for (const l of a.log || []) items.push({ a, l });
     items.sort((x, y) => ((y.l.geo || 0) - (x.l.geo || 0)) || ((y.l.year || y.l.born || 0) - (x.l.year || x.l.born || 0)));
-    $('feed').innerHTML = items.length ? items.slice(0, 40).map(i => `<div class="feeditem"><em>${i.l.geo > 0 ? (i.l.geo / 1e6).toFixed(1) + ' Myr' : 'year ' + (i.l.year !== undefined ? i.l.year : '?')}</em> · <b>${Saves.esc(i.a.name)}</b> ${/^[A-Z][a-z]/.test(i.l.text) ? Saves.esc(i.l.text[0].toLowerCase() + i.l.text.slice(1)) : Saves.esc(i.l.text)}</div>`).join('') : '<p class="note">Nothing yet.</p>';
+    $('feed').innerHTML = items.length ? items.slice(0, 40).map(i => { const tx = tidyText(i.l.text), low = tx ? tx[0].toUpperCase() + tx.slice(1) : tx; /* the clock name reads as the subject: capitalise the town or the sentence */ return `<div class="feeditem"><em>${i.l.geo > 0 ? (i.l.geo / 1e6).toFixed(1) + ' Myr' : 'year ' + (i.l.year !== undefined ? i.l.year : '?')}</em> · <b>${Saves.esc(i.a.name)}</b> ${Saves.esc(low)}</div>`; }).join('') : '<p class="note">Nothing yet.</p>';
   }
   $('peoplelist').addEventListener('click', ev => { const r = ev.target.closest('[data-pl]'); if (!r) return; orgId = +r.dataset.pl; orgOpened = performance.now(); orgTab = 'stats'; orgCard(true); $('orgcard').scrollIntoView({ block: 'start' }); });
   window.__peoples = peoples;
