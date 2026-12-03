@@ -219,3 +219,24 @@ documents:
 4. **Recommendations:** what to rename, redesign or attribute, ranked by exposure. **Not legal advice**; it's a map for
    counsel.
 Deliverable `ORIGINALITY-AUDIT-001.md`, relayed per README rules. No host. Priority G-A2b > G-A8 > G-A6.
+
+---
+
+### G-A9 · POWERS-REVIEW-001 (request, added 2026-12-03 12:10 CST; DIR-D74)
+
+Read-only, `5011a3c`. Build a comparison matrix of **our** player interventions (`powers.js`, `sim.js` artifacts and
+energy, map tools, omens/dreams, town interventions such as Fallen star / Landslide / Good years) against **public**
+Planetary Life material (store page, developer announcements). Per item: our name, cost, effect, presentation;
+nearest public counterpart, if any; overlap class (*idea only* · *same mechanic* · *same name/presentation*);
+recommendation (keep · rename · redesign presentation · redesign mechanic). Any value change is flagged for
+REF-POLICY-001, never proposed as a quiet edit. Also note which interventions are **distinctively ours** (omens,
+dreams, town-level events, the cause ledger), as candidates to feature. Yields to G-A2d (the 1a-9/1a-10 diff).
+
+### G-A10 · CELL-SCIENCE-001 (request; after G-A9)
+
+Research brief for our own cell stage (DESIGN-CELL-STAGE-001): the real biology of (1) phototrophy, osmotrophy and
+phagotrophy, including mixotrophs and how lineages commit; (2) how real colonies become multicellular (Volvox,
+choanoflagellates, slime moulds, snowflake yeast experiments): what actually sets a size or specialisation
+threshold; (3) which early "parts" are defensible game abstractions (eyespot, flagellum, wall, chloroplast,
+extrusomes, adhesion molecules). Goal: give our colony threshold and kingdom-commitment rule a **scientific
+rationale of our own** (OR-05), with sources. No game-design decisions; that's the Director's job.
