@@ -1,0 +1,20 @@
+FD-POST-01 — lowercase "built a <plural>" (auditor table)
+PASS capitalised, sentence start — input "Built a storage pits" expected "Built storage pits", measured "Built storage pits"
+PASS lowercase, after a town — input "Hykormar built a storage pits" expected "Hykormar built storage pits", measured "Hykormar built storage pits"
+PASS capitalised harbour untouched — input "Built a harbour" expected "Built a harbour", measured "Built a harbour"
+PASS lowercase harbour untouched — input "Hykormar built a harbour" expected "Hykormar built a harbour", measured "Hykormar built a harbour"
+
+Negative controls beyond the table
+PASS singular is not a plural — input "Built a granary" expected "Built a granary", measured "Built a granary"
+PASS a plural second word is required — input "They built a harbour wall" expected "They built a harbour wall", measured "They built a harbour wall"
+PASS no article is left behind — input "They built a stone walls" expected "They built stone walls", measured "They built stone walls"
+PASS null reads as empty — input null expected "", measured ""
+
+Neighbouring tidy rules (targeted regression: same formatter, untouched rules)
+PASS duplicate place prefix — input "Galkora: Galkora: Imisa" expected "Galkora: Imisa", measured "Galkora: Imisa"
+PASS one year, not one years — input "grown in 1 years" expected "grown in 1 year", measured "grown in 1 year"
+PASS town name capitalised — input "Gripper galkorholm grew into a village" expected "Galkorholm grew into a village", measured "Galkorholm grew into a village"
+PASS species aside removed — input "Gripper (land omnivore) Drator grew into a village" expected "Drator grew into a village", measured "Drator grew into a village"
+PASS idea of their own — input "Galkora an idea of their own took hold" expected "The Galkora had an idea of their own", measured "The Galkora had an idea of their own"
+
+13 passed, 0 failed
