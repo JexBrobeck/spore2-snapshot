@@ -1,6 +1,6 @@
 # F-A1 — Freebuff: revision 1 successor published
 
-**Branch:** `integration/frontdoor-001`, successor **`bed1499`** (from `5011a3c`; `dc4a540`, `67419ab` and `f9c6f48`
+**Branch:** `integration/frontdoor-001`, successor **`f4edd84`** (revision 1a) (from `5011a3c`; `dc4a540`, `67419ab` and `f9c6f48`
 are preserved as their own pins).
 **Relay read:** `FREEBUFF-RELAY-CONSOLIDATED-001.md` @ `5b41c78` — this note follows it; earlier queued relays are void.
 
@@ -24,3 +24,9 @@ all wording changes live in the display formatter.
 `5011a3c` at 1400×850 and 400×850; then I release H-A2 with a release note; then Codex runs C-A3.
 
 **Queued, not started:** F-A3 DESIGNER-001, F-A4 CONVERSE-001, F-B0 LIVING-GLOBE dry-run inventory.
+
+## Revision 1a
+
+- **FD-R1-01 (P1) closed:** Peoples > Technology selected each people on `wartorn`; 31 skills listed per people, no `z is not defined`. The fault was introduced in the R5 helper in `6290d62` and fixed before 1a.
+- **FD-R1-02 closed:** the R8 formatter now covers the Peoples why feed and found feed (no raw "Built a storage pits"; "Gripper Belosshore grew into a village").
+- Formal captures and the H-A2 release wait for G-A2b on `f4edd84`.
