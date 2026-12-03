@@ -1,0 +1,225 @@
+TAP version 13
+# Subtest: initial expansion completes requested houses and farms
+ok 1 - initial expansion completes requested houses and farms
+  ---
+  duration_ms: 1.262027
+  type: 'test'
+  ...
+# Subtest: incremental expansion completes and retains all earlier parcel records
+not ok 2 - incremental expansion completes and retains all earlier parcel records
+  ---
+  duration_ms: 0.958291
+  type: 'test'
+  location: '/mnt/data/world-persistence-001-r3/tests/planner.test.mjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   farm: 1,
+    -   farm: 0,
+        house: 0
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    house: 0
+    farm: 0
+  actual:
+    house: 0
+    farm: 1
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/world-persistence-001-r3/tests/planner.test.mjs:10:91)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: existing roads are an unchanged prefix
+ok 3 - existing roads are an unchanged prefix
+  ---
+  duration_ms: 0.155313
+  type: 'test'
+  ...
+# Subtest: determinism for identical request and initial state
+ok 4 - determinism for identical request and initial state
+  ---
+  duration_ms: 30.176985
+  type: 'test'
+  ...
+# Subtest: source state not mutated by expansion
+ok 5 - source state not mutated by expansion
+  ---
+  duration_ms: 5.885781
+  type: 'test'
+  ...
+# Subtest: no footprint overlaps another or a road
+ok 6 - no footprint overlaps another or a road
+  ---
+  duration_ms: 0.514543
+  type: 'test'
+  ...
+# Subtest: all occupied cells and roads avoid water and respect freeboard
+ok 7 - all occupied cells and roads avoid water and respect freeboard
+  ---
+  duration_ms: 0.530618
+  type: 'test'
+  ...
+# Subtest: all internal cardinal footprint edges respect slope
+ok 8 - all internal cardinal footprint edges respect slope
+  ---
+  duration_ms: 0.260121
+  type: 'test'
+  ...
+# Subtest: road network is connected independently
+ok 9 - road network is connected independently
+  ---
+  duration_ms: 0.38602
+  type: 'test'
+  ...
+# Subtest: every parcel has cardinal road frontage
+ok 10 - every parcel has cardinal road frontage
+  ---
+  duration_ms: 0.675777
+  type: 'test'
+  ...
+# Subtest: LOD and return preserve site identities and boxes
+ok 11 - LOD and return preserve site identities and boxes
+  ---
+  duration_ms: 2.306598
+  type: 'test'
+  ...
+# Subtest: vacancy and ruins retain site; reclamation does not move it
+ok 12 - vacancy and ruins retain site; reclamation does not move it
+  ---
+  duration_ms: 1.521127
+  type: 'test'
+  ...
+# Subtest: vacant and ruined plots remain reserved during new construction
+ok 13 - vacant and ruined plots remain reserved during new construction
+  ---
+  duration_ms: 11.967555
+  type: 'test'
+  ...
+# Subtest: save restore exact roundtrip
+ok 14 - save restore exact roundtrip
+  ---
+  duration_ms: 1.643691
+  type: 'test'
+  ...
+# Subtest: different worlds give disjoint IDs on same terrain
+ok 15 - different worlds give disjoint IDs on same terrain
+  ---
+  duration_ms: 30.502814
+  type: 'test'
+  ...
+# Subtest: zero work budget neither places a parcel nor adds road
+ok 16 - zero work budget neither places a parcel nor adds road
+  ---
+  duration_ms: 0.198148
+  type: 'test'
+  ...
+# Subtest: bounded candidate count and accurate unmet report
+ok 17 - bounded candidate count and accurate unmet report
+  ---
+  duration_ms: 1.480616
+  type: 'test'
+  ...
+# Subtest: road budget stops growth without losing prior parcels
+ok 18 - road budget stops growth without losing prior parcels
+  ---
+  duration_ms: 1.081916
+  type: 'test'
+  ...
+# Subtest: isolated dry root cannot fabricate land across water
+ok 19 - isolated dry root cannot fabricate land across water
+  ---
+  duration_ms: 0.244638
+  type: 'test'
+  ...
+# Subtest: changed flood terrain reports conflict and refuses implicit relocation
+ok 20 - changed flood terrain reports conflict and refuses implicit relocation
+  ---
+  duration_ms: 1.337551
+  type: 'test'
+  ...
+# Subtest: changed hill terrain identifies slope conflict
+ok 21 - changed hill terrain identifies slope conflict
+  ---
+  duration_ms: 0.975597
+  type: 'test'
+  ...
+# Subtest: terrain fingerprint changes even if revision label is reused
+ok 22 - terrain fingerprint changes even if revision label is reused
+  ---
+  duration_ms: 0.45199
+  type: 'test'
+  ...
+# Subtest: terrain arrays are detached and immutable
+ok 23 - terrain arrays are detached and immutable
+  ---
+  duration_ms: 0.233361
+  type: 'test'
+  ...
+# Subtest: corrupt overlapping parcel rejected on restore
+ok 24 - corrupt overlapping parcel rejected on restore
+  ---
+  duration_ms: 0.633282
+  type: 'test'
+  ...
+# Subtest: corrupt disconnected road rejected
+ok 25 - corrupt disconnected road rejected
+  ---
+  duration_ms: 0.162845
+  type: 'test'
+  ...
+# Subtest: corrupt duplicate parcel identity rejected
+ok 26 - corrupt duplicate parcel identity rejected
+  ---
+  duration_ms: 0.333061
+  type: 'test'
+  ...
+# Subtest: out-of-grid parcel rejected
+ok 27 - out-of-grid parcel rejected
+  ---
+  duration_ms: 0.314212
+  type: 'test'
+  ...
+# Subtest: invalid lifecycle and backwards dates rejected
+ok 28 - invalid lifecycle and backwards dates rejected
+  ---
+  duration_ms: 0.825852
+  type: 'test'
+  ...
+# Subtest: physical dimensions explicit synthetic assumption
+ok 29 - physical dimensions explicit synthetic assumption
+  ---
+  duration_ms: 0.148253
+  type: 'test'
+  ...
+# Subtest: legacy house ordinals never imported; no recorded geography claim
+ok 30 - legacy house ordinals never imported; no recorded geography claim
+  ---
+  duration_ms: 1.352043
+  type: 'test'
+  ...
+# Subtest: invalid dimensions, NaN elevation and wet road root rejected
+ok 31 - invalid dimensions, NaN elevation and wet road root rejected
+  ---
+  duration_ms: 0.452
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 359.49356

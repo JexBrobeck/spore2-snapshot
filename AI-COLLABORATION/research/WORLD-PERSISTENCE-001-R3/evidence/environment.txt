@@ -1,0 +1,5 @@
+v22.16.0
+Linux 1e704614032a 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+Python 3.13.5
+matplotlib 3.10.8
+PowerShell: unavailable; byte validation only
