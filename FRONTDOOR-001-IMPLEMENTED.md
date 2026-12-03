@@ -136,12 +136,12 @@ the formal acceptance (captures at both viewports, 10-minute page-exception runs
 |---|---|---|---|---|
 | 1 | Atlas interface as-is | Accepted, unchanged | — | Merge commit `810af9c3` |
 | 2 | CL-001 welcome card, one next action | Implemented | R10 | Deck title, four steps, "Start watching"; closes for good |
-| 3 | CL-002 view switcher + rail labels (long-press on touch) | Implemented, execution pending | R3, R11 | Five views 48 px, no clipping at 1400/400; long-press shows the label (synthetic touch) |
+| 3 | CL-002 view switcher + rail labels (long-press on touch) | Implemented, execution pending | R3, R11 | Five views in two rows of three at 1400 and 400, no button outside the viewport (1a-7); long-press shows the label (synthetic touch) |
 | 4 | CL-003 Close-up live or paused prompt | Implemented | — | Live scene advanced 10.89→12.43 s with the planet clock paused; overlay on Pause |
 | 5 | CL-007 duration grammar / recorded endpoints | Implemented | R1, R7 | Retained record renders under deep time; "(deep-time span not recorded)"; no invented span |
 | 6 | CL-008 recent-events tray | Implemented | R6, 1a-5 | 20 rows bound to the producing world by identity; gone entry or other world invalidates and refreshes; no text fallback |
 | 7 | CL-009a Evolve/Devolve fixed positions | Implemented, execution pending | R12 | `.ed-btns` computes as two 157 px columns, 44 px buttons, one row |
-| 8 | CL-012 "within reach" only with known prerequisites | Implemented | R5, 1a-1 | Organism panel and Peoples panel both use `Culture.check()` with the known set; 31 rows, 0 mismatches on `wartorn` |
+| 8 | CL-012 "within reach" only with known prerequisites | Implemented | R5, 1a-1 | Organism panel and Peoples panel both use `Culture.check()` with the known set; 31 rows, 0 mismatches on `wartorn`. "Within reach" carries no percentage (1a-8) |
 | 9 | CL-014 template grammar | Implemented | R8, 1a-2, 1a-3 | Deck §8 strings exact; feeds formatted; "Built a harbour" preserved; "Drator grew into a town" without the people prefix; banners show formatted copy and keep raw text for Why? |
 | 10 | CL-016 Next card fits, no overlaps | Implemented | — | Measured at both viewports; toggle clear of the card |
 | 11 | CL-018 destructive actions separated and confirmed | Implemented, execution pending | R2 | Kill / New planet / New solar system ask in the Danger group with Cancel focused |
