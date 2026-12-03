@@ -1,0 +1,547 @@
+{
+  "provenance": "R4 count projection of actual aggregate extract; all identities, jobs, resources, needs and actions synthetic; no restored game runtime",
+  "fixtureBlob": "ade447c82c76a586f4e0829b33981a89130d2a92",
+  "fixtureSHA256": "9394a60bb85f855234489b3d2a530beebb82866e6f53220ecf7074f8513aa420",
+  "sourceFingerprint": "7b9e86adc47373aa465227d001757d630146a1366be98f8380ded9b7d720087c",
+  "allocation": [
+    {
+      "settlement": 1,
+      "lineage": 16,
+      "population": 74,
+      "counts": [
+        {
+          "family": 1,
+          "count": 38
+        },
+        {
+          "family": 3,
+          "count": 36
+        }
+      ],
+      "unassigned": 0,
+      "provenance": "experimental-count-allocation-not-recorded-individuals"
+    },
+    {
+      "settlement": 2,
+      "lineage": 16,
+      "population": 74,
+      "counts": [
+        {
+          "family": 1,
+          "count": 37
+        },
+        {
+          "family": 3,
+          "count": 37
+        }
+      ],
+      "unassigned": 0,
+      "provenance": "experimental-count-allocation-not-recorded-individuals"
+    },
+    {
+      "settlement": 3,
+      "lineage": 16,
+      "population": 0,
+      "counts": [
+        {
+          "family": 1,
+          "count": 0
+        }
+      ],
+      "unassigned": 0,
+      "provenance": "experimental-count-allocation-not-recorded-individuals"
+    }
+  ],
+  "total": 148,
+  "outputs": [
+    {
+      "name": "abundant",
+      "initialStockPerPopulatedSettlement": 74,
+      "fingerprint": "7d49bb64c01f50ef4c29d9f6ad16bdae1e8ba9e6d113d952dca72e0d8a0d3662",
+      "epochs": [
+        {
+          "epoch": 1,
+          "meanHunger": 33,
+          "meanEnergy": 77,
+          "meanBond": 0,
+          "hungerAt100": 0,
+          "meals": 148,
+          "foodDenied": 0,
+          "work": 0,
+          "produced": 0,
+          "social": 0,
+          "stock": 0
+        },
+        {
+          "epoch": 2,
+          "meanHunger": 41,
+          "meanEnergy": 69,
+          "meanBond": 5,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 0,
+          "produced": 0,
+          "social": 148,
+          "stock": 0
+        },
+        {
+          "epoch": 3,
+          "meanHunger": 49,
+          "meanEnergy": 78.43243243243244,
+          "meanBond": 5,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 144
+        },
+        {
+          "epoch": 4,
+          "meanHunger": 57,
+          "meanEnergy": 72.04729729729729,
+          "meanBond": 5,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 288
+        },
+        {
+          "epoch": 5,
+          "meanHunger": 65,
+          "meanEnergy": 71.70270270270271,
+          "meanBond": 5,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 432
+        },
+        {
+          "epoch": 6,
+          "meanHunger": 28,
+          "meanEnergy": 68.70270270270271,
+          "meanBond": 5,
+          "hungerAt100": 0,
+          "meals": 148,
+          "foodDenied": 0,
+          "work": 0,
+          "produced": 0,
+          "social": 0,
+          "stock": 284
+        },
+        {
+          "epoch": 7,
+          "meanHunger": 36,
+          "meanEnergy": 60.7027027027027,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 0,
+          "produced": 0,
+          "social": 148,
+          "stock": 284
+        },
+        {
+          "epoch": 8,
+          "meanHunger": 44,
+          "meanEnergy": 60.58108108108108,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 428
+        },
+        {
+          "epoch": 9,
+          "meanHunger": 52,
+          "meanEnergy": 69.50675675675676,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 444
+        },
+        {
+          "epoch": 10,
+          "meanHunger": 60,
+          "meanEnergy": 68.91891891891892,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 444
+        },
+        {
+          "epoch": 11,
+          "meanHunger": 23,
+          "meanEnergy": 65.91891891891892,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 148,
+          "foodDenied": 0,
+          "work": 0,
+          "produced": 0,
+          "social": 0,
+          "stock": 296
+        },
+        {
+          "epoch": 12,
+          "meanHunger": 31,
+          "meanEnergy": 65.1891891891892,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 440
+        }
+      ]
+    },
+    {
+      "name": "scarce",
+      "initialStockPerPopulatedSettlement": 2,
+      "fingerprint": "efa85717c46a7a7351eca2df5a67b80b14a7bb9567037bb4824e666a2a7de01e",
+      "epochs": [
+        {
+          "epoch": 1,
+          "meanHunger": 76.78378378378379,
+          "meanEnergy": 85.43243243243244,
+          "meanBond": 0,
+          "hungerAt100": 0,
+          "meals": 4,
+          "foodDenied": 144,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 144
+        },
+        {
+          "epoch": 2,
+          "meanHunger": 41,
+          "meanEnergy": 82.29729729729729,
+          "meanBond": 0.13513513513513514,
+          "hungerAt100": 0,
+          "meals": 144,
+          "foodDenied": 0,
+          "work": 0,
+          "produced": 0,
+          "social": 4,
+          "stock": 0
+        },
+        {
+          "epoch": 3,
+          "meanHunger": 49,
+          "meanEnergy": 74.21621621621621,
+          "meanBond": 5,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 3,
+          "produced": 9,
+          "social": 144,
+          "stock": 9
+        },
+        {
+          "epoch": 4,
+          "meanHunger": 57,
+          "meanEnergy": 69.83783783783784,
+          "meanBond": 5,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 153
+        },
+        {
+          "epoch": 5,
+          "meanHunger": 65,
+          "meanEnergy": 69.83108108108108,
+          "meanBond": 5,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 297
+        },
+        {
+          "epoch": 6,
+          "meanHunger": 28,
+          "meanEnergy": 66.83108108108108,
+          "meanBond": 5,
+          "hungerAt100": 0,
+          "meals": 148,
+          "foodDenied": 0,
+          "work": 0,
+          "produced": 0,
+          "social": 0,
+          "stock": 149
+        },
+        {
+          "epoch": 7,
+          "meanHunger": 36,
+          "meanEnergy": 58.83108108108108,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 0,
+          "produced": 0,
+          "social": 148,
+          "stock": 149
+        },
+        {
+          "epoch": 8,
+          "meanHunger": 44,
+          "meanEnergy": 67.8445945945946,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 293
+        },
+        {
+          "epoch": 9,
+          "meanHunger": 52,
+          "meanEnergy": 67.6891891891892,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 437
+        },
+        {
+          "epoch": 10,
+          "meanHunger": 60,
+          "meanEnergy": 67.10135135135135,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 444
+        },
+        {
+          "epoch": 11,
+          "meanHunger": 23,
+          "meanEnergy": 64.10135135135135,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 148,
+          "foodDenied": 0,
+          "work": 0,
+          "produced": 0,
+          "social": 0,
+          "stock": 296
+        },
+        {
+          "epoch": 12,
+          "meanHunger": 31,
+          "meanEnergy": 63.37162162162162,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 440
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "initialStockPerPopulatedSettlement": 0,
+      "fingerprint": "771031a1db174be7fa10a613d48ac95358126a7ec28bd3d2cfcfc9953b8e644b",
+      "epochs": [
+        {
+          "epoch": 1,
+          "meanHunger": 78,
+          "meanEnergy": 86.05405405405405,
+          "meanBond": 0,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 148,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 144
+        },
+        {
+          "epoch": 2,
+          "meanHunger": 42.21621621621622,
+          "meanEnergy": 82.66891891891892,
+          "meanBond": 0,
+          "hungerAt100": 0,
+          "meals": 144,
+          "foodDenied": 4,
+          "work": 3,
+          "produced": 9,
+          "social": 0,
+          "stock": 9
+        },
+        {
+          "epoch": 3,
+          "meanHunger": 49,
+          "meanEnergy": 74.87162162162163,
+          "meanBond": 4.797297297297297,
+          "hungerAt100": 0,
+          "meals": 4,
+          "foodDenied": 0,
+          "work": 0,
+          "produced": 0,
+          "social": 142,
+          "stock": 5
+        },
+        {
+          "epoch": 4,
+          "meanHunger": 57,
+          "meanEnergy": 69.79054054054055,
+          "meanBond": 4.9324324324324325,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 4,
+          "stock": 149
+        },
+        {
+          "epoch": 5,
+          "meanHunger": 65,
+          "meanEnergy": 69.43243243243244,
+          "meanBond": 5,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 2,
+          "stock": 293
+        },
+        {
+          "epoch": 6,
+          "meanHunger": 28,
+          "meanEnergy": 66.43243243243244,
+          "meanBond": 5,
+          "hungerAt100": 0,
+          "meals": 148,
+          "foodDenied": 0,
+          "work": 0,
+          "produced": 0,
+          "social": 0,
+          "stock": 145
+        },
+        {
+          "epoch": 7,
+          "meanHunger": 36,
+          "meanEnergy": 58.432432432432435,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 0,
+          "produced": 0,
+          "social": 148,
+          "stock": 145
+        },
+        {
+          "epoch": 8,
+          "meanHunger": 44,
+          "meanEnergy": 67.51351351351352,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 289
+        },
+        {
+          "epoch": 9,
+          "meanHunger": 52,
+          "meanEnergy": 67.35810810810811,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 433
+        },
+        {
+          "epoch": 10,
+          "meanHunger": 60,
+          "meanEnergy": 66.66216216216216,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 444
+        },
+        {
+          "epoch": 11,
+          "meanHunger": 23,
+          "meanEnergy": 63.66216216216216,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 148,
+          "foodDenied": 0,
+          "work": 0,
+          "produced": 0,
+          "social": 0,
+          "stock": 296
+        },
+        {
+          "epoch": 12,
+          "meanHunger": 31,
+          "meanEnergy": 62.63513513513514,
+          "meanBond": 10,
+          "hungerAt100": 0,
+          "meals": 0,
+          "foodDenied": 0,
+          "work": 48,
+          "produced": 144,
+          "social": 0,
+          "stock": 440
+        }
+      ]
+    }
+  ]
+}

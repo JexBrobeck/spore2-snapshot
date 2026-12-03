@@ -1,0 +1,172 @@
+TAP version 13
+# Subtest: R4 ledger bytes and identity preserved; external edits cannot change cohort
+ok 1 - R4 ledger bytes and identity preserved; external edits cannot change cohort
+  ---
+  duration_ms: 5.949399
+  type: 'test'
+  ...
+# Subtest: world namespaces remain distinct
+ok 2 - world namespaces remain distinct
+  ---
+  duration_ms: 1.987089
+  type: 'test'
+  ...
+# Subtest: food scarcity resolved once; no double spending
+ok 3 - food scarcity resolved once; no double spending
+  ---
+  duration_ms: 2.448897
+  type: 'test'
+  ...
+# Subtest: harvest cannot be consumed in same epoch
+ok 4 - harvest cannot be consumed in same epoch
+  ---
+  duration_ms: 1.943399
+  type: 'test'
+  ...
+# Subtest: group stores isolated
+ok 5 - group stores isolated
+  ---
+  duration_ms: 2.361899
+  type: 'test'
+  ...
+# Subtest: job competition bounded; denied workers rest
+ok 6 - job competition bounded; denied workers rest
+  ---
+  duration_ms: 1.063022
+  type: 'test'
+  ...
+# Subtest: storage overflow explicitly recorded as waste
+ok 7 - storage overflow explicitly recorded as waste
+  ---
+  duration_ms: 0.413377
+  type: 'test'
+  ...
+# Subtest: rotation changes the first eligible claimant
+ok 8 - rotation changes the first eligible claimant
+  ---
+  duration_ms: 1.600131
+  type: 'test'
+  ...
+# Subtest: reciprocal social choice increments both bonds
+ok 9 - reciprocal social choice increments both bonds
+  ---
+  duration_ms: 0.757505
+  type: 'test'
+  ...
+# Subtest: social rejection does not alter the bond
+ok 10 - social rejection does not alter the bond
+  ---
+  duration_ms: 1.703416
+  type: 'test'
+  ...
+# Subtest: unpaired person cannot invent a relationship
+ok 11 - unpaired person cannot invent a relationship
+  ---
+  duration_ms: 0.455879
+  type: 'test'
+  ...
+# Subtest: dead slots never act or consume and are not paired
+ok 12 - dead slots never act or consume and are not paired
+  ---
+  duration_ms: 0.49441
+  type: 'test'
+  ...
+# Subtest: empty and all-dead cohorts commit without actions
+ok 13 - empty and all-dead cohorts commit without actions
+  ---
+  duration_ms: 0.453277
+  type: 'test'
+  ...
+# Subtest: atomic publication: pending changes inaccessible
+ok 14 - atomic publication: pending changes inaccessible
+  ---
+  duration_ms: 1.173153
+  type: 'test'
+  ...
+# Subtest: cancel and retry produces identical committed state
+ok 15 - cancel and retry produces identical committed state
+  ---
+  duration_ms: 0.554144
+  type: 'test'
+  ...
+# Subtest: slice budgets and observations do not change causal state
+ok 16 - slice budgets and observations do not change causal state
+  ---
+  duration_ms: 20.726437
+  type: 'test'
+  ...
+# Subtest: resource order independent
+ok 17 - resource order independent
+  ---
+  duration_ms: 1.393351
+  type: 'test'
+  ...
+# Subtest: R4 camera selection remains noncausal
+ok 18 - R4 camera selection remains noncausal
+  ---
+  duration_ms: 1.378886
+  type: 'test'
+  ...
+# Subtest: detached person, stock and last summary
+ok 19 - detached person, stock and last summary
+  ---
+  duration_ms: 0.700381
+  type: 'test'
+  ...
+# Subtest: save and restore preserves committed state and next epoch
+ok 20 - save and restore preserves committed state and next epoch
+  ---
+  duration_ms: 1.157337
+  type: 'test'
+  ...
+# Subtest: snapshot corruption rejected
+ok 21 - snapshot corruption rejected
+  ---
+  duration_ms: 0.392198
+  type: 'test'
+  ...
+# Subtest: recomputed checksum cannot legalize invalid needs or action
+ok 22 - recomputed checksum cannot legalize invalid needs or action
+  ---
+  duration_ms: 0.852996
+  type: 'test'
+  ...
+# Subtest: recomputed checksum cannot legalize asymmetric bond
+ok 23 - recomputed checksum cannot legalize asymmetric bond
+  ---
+  duration_ms: 0.370397
+  type: 'test'
+  ...
+# Subtest: malformed resource groups rejected
+ok 24 - malformed resource groups rejected
+  ---
+  duration_ms: 0.559997
+  type: 'test'
+  ...
+# Subtest: invalid initial and malformed API calls rejected
+ok 25 - invalid initial and malformed API calls rejected
+  ---
+  duration_ms: 0.556541
+  type: 'test'
+  ...
+# Subtest: epoch overflow refused
+ok 26 - epoch overflow refused
+  ---
+  duration_ms: 0.286299
+  type: 'test'
+  ...
+# Subtest: long deterministic resource conservation and needs bounds
+ok 27 - long deterministic resource conservation and needs bounds
+  ---
+  duration_ms: 103.880104
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 275.346472
