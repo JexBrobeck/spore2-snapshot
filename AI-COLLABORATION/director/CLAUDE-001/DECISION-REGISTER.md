@@ -181,3 +181,12 @@ Recorded at `relayed/CL-A4-GPT-6.2-REVIEW.md`.
 | DIR-D29 | LG-01, LG-02, LG-05 → **G-A4 TECH-AND-GROWTH-PACE-001** (GPT-6.2, read-only). **No simulation tuning** until attribution is known. When it is, any change is its own decision record with matched before/after evidence. | Director |
 | DIR-D30 | LG-04 (battle sides indistinguishable; attacker label occluded) → Phase D battle-readability item. | Director |
 | DIR-D31 | LG-03 stays an observation pending G-A4. | Director |
+
+---
+
+## BRANCH-MAP-001 disposition (appended 2026-12-03 10:55 CST)
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D32 | **F-A2 complete.** `research/branch-map-001` `039e403b0a4a29dbca8d29692f42d7785c75e93f` (one document, from `5011a3c`). Freebuff delivered a full 69-head map instead of the narrowed delta; that **satisfies and supersedes** the F-A2 acceptance (union with IC-001 covers the live list, with the report's own head documented as excluded). Headline findings recorded as the current fragmentation baseline: only `main` is authoritative simulation; no head modifies root `sim.js`; one spike-local save module (`m6-spike-2`, superseded); 58 clean merges / 8 conflicts / 3 already merged, all 8 conflicts in `.github/workflows/perf-003-attribution.yml`; no product-code conflicts. Mode: developer-measured Git plumbing; not independently verified. | Director |
+| DIR-D33 | Archive candidates are **noted, not acted on**. No branch is deleted, renamed or retargeted. A later archival decision will use this map plus ACCEPTANCE-STATE-001, and evidence branches named in acceptance records are never archive candidates. | Director |
