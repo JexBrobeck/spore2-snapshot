@@ -1,0 +1,49 @@
+[
+  {
+    "settlement": 1,
+    "lineage": 16,
+    "population": 74,
+    "counts": [
+      {
+        "family": 1,
+        "count": 38
+      },
+      {
+        "family": 3,
+        "count": 36
+      }
+    ],
+    "unassigned": 0,
+    "provenance": "experimental-count-allocation-not-recorded-individuals"
+  },
+  {
+    "settlement": 2,
+    "lineage": 16,
+    "population": 74,
+    "counts": [
+      {
+        "family": 1,
+        "count": 37
+      },
+      {
+        "family": 3,
+        "count": 37
+      }
+    ],
+    "unassigned": 0,
+    "provenance": "experimental-count-allocation-not-recorded-individuals"
+  },
+  {
+    "settlement": 3,
+    "lineage": 16,
+    "population": 0,
+    "counts": [
+      {
+        "family": 1,
+        "count": 0
+      }
+    ],
+    "unassigned": 0,
+    "provenance": "experimental-count-allocation-not-recorded-individuals"
+  }
+]
