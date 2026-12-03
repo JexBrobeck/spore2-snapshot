@@ -141,14 +141,14 @@ the formal acceptance (captures at both viewports, 10-minute page-exception runs
 | 5 | CL-007 duration grammar / recorded endpoints | Implemented | R1, R7 | Retained record renders under deep time; "(deep-time span not recorded)"; no invented span |
 | 6 | CL-008 recent-events tray | Implemented | R6, 1a-5 | 20 rows bound to the producing world by identity; gone entry or other world invalidates and refreshes; no text fallback |
 | 7 | CL-009a Evolve/Devolve fixed positions | Implemented, execution pending | R12 | `.ed-btns` computes as two 157 px columns, 44 px buttons, one row |
-| 8 | CL-012 "within reach" only with known prerequisites | Implemented | R5, 1a-1 | Organism panel and Peoples panel both use `Culture.check()` with the known set; 31 rows, 0 mismatches on `wartorn`. "Within reach" carries no percentage (1a-8) |
+| 8 | CL-012 "within reach" only with known prerequisites | Implemented | R5, 1a-1 | Organism panel and Peoples panel both use `Culture.check()` with the known set; 31 rows, 0 mismatches on `wartorn`. "Within reach" carries no percentage (1a-8); a blocked skill names the prerequisites it is missing, "Needs X first" (1a-10) |
 | 9 | CL-014 template grammar | Implemented | R8, 1a-2, 1a-3 | Deck §8 strings exact; feeds formatted; "Built a harbour" preserved; "Drator grew into a town" without the people prefix; banners show formatted copy and keep raw text for Why? |
 | 10 | CL-016 Next card fits, no overlaps | Implemented | — | Measured at both viewports; toggle clear of the card |
 | 11 | CL-018 destructive actions separated and confirmed | Implemented, execution pending | R2 | Kill / New planet / New solar system ask in the Danger group with Cancel focused |
 | 12 | CL-006 doc: PLAYTEST-CHARTER Annex A paste route | Implemented | — | Annex A names the paste route |
 | 13 | DIR-D08 import accepts S2W: text | Implemented, execution pending | R9 | Content sniffing; pasted and encoded text share the stricter limit |
 | 14 | CL-004 3D button and toasts clear of controls | Implemented | R10 | Map 3D → Switch/Stay → `view=globe`, `using3d`; banner strip clear |
-| 15 | PH-01 frame the land / largest landmass | Implemented | R4, 1a-4 | Flood fill wraps longitude (synthetic 6-tile seam component chosen); centring is seam-aware, DPR-correct, bounded; delayed framing yields to manual navigation |
+| 15 | PH-01 frame the land / largest landmass | Implemented | R4, 1a-4 | Flood fill wraps longitude (synthetic 6-tile seam component chosen); centring is seam-aware, DPR-correct, bounded; each pending framing carries its world and a navigation generation, so a world replacement or a player move drops it (1a-9) |
 | 16 | PH-03 phone chrome collapse, tile card sheet | Implemented | R4 | Play folds the rail; toggle restores; toggle clear of Next card |
 | 17 | PH-04 fixed-width speed controls | Implemented | — | Widths held in the phone capture |
 | 18 | PH-05 custom-system editor only when chosen | Implemented | — | Orbit builder rendered only for a custom system |

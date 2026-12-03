@@ -257,10 +257,18 @@
       centreInView(k, window.innerWidth <= 520 ? 1.8 : 1.3);
       return true;
     }
-    /* 1a-4: a delayed framing never overrides navigation the player did after it was scheduled. */
+    /* 1a-9: a scheduled framing carries its world and a navigation generation. Every player move bumps the
+       generation, so an older frame is dropped even when the new view happens to sit at the same coordinates. */
+    let navGen = 0;
+    const navBump = () => { navGen++; };
+    document.addEventListener('pointerdown', ev => { const t = ev.target; if (t && t.closest && t.closest('#map,#minimap,#zin,#zout')) navBump(); }, true);
+    document.addEventListener('wheel', ev => { const t = ev.target; if (t && t.closest && t.closest('#map')) navBump(); }, true);
+    document.addEventListener('keydown', ev => { if (ev.key === '+' || ev.key === '=' || ev.key === '-' || ev.key === '_') navBump(); }, true);
     function frameLater(delay) {
-      const c = window.__cam, snap = c ? { cx: c.cx, cy: c.cy, z: c.z } : null;
+      const world = P(), gen = navGen, c = window.__cam, snap = c ? { cx: c.cx, cy: c.cy, z: c.z } : null;
       setTimeout(() => {
+        if (P() !== world) return;                     /* the world was replaced */
+        if (navGen !== gen) return;                    /* the player has navigated since */
         const c2 = window.__cam;
         if (snap && c2 && (Math.abs(c2.cx - snap.cx) > 0.01 || Math.abs(c2.cy - snap.cy) > 0.01 || Math.abs(c2.z - snap.z) > 0.001)) return;
         frameLand();
@@ -269,6 +277,7 @@
     window.__centreInView = centreInView;
     window.__frameLand = frameLand;
     window.__largestLand = largestLand;   /* dev check only: the wrap rule is testable with a synthetic planet */
+    window.__frameLater = frameLater;     /* dev check only: scheduling rules are testable without waiting for a world load */
     frameLater(1600);
     let deepFramed = false;
     const geoRow = $('geoRow');
