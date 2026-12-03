@@ -67,7 +67,7 @@ Freebuff implements with the Developer Preflight Checklist (DIR-D94), commits th
 
 **Device facts from the recording:** iPhone, **Safari (WebKit)**, about **430×932 CSS** with the bottom URL bar, playing at `jexbrobeck.github.io` (GitHub Pages, latest `main`). Chromium emulation alone is not enough. Add **430×932** to the viewport list and run the touch checks in **Playwright WebKit with an iPhone device profile** as well as Chromium.
 
-New Owner findings, observed in the 2-minute recording (not committed to the repo; the Owner's screen recording stays private):
+New Owner findings, observed in the 2-minute recording (recording and contact sheets: `evidence/owner-iphone-2026-12-03/`):
 
 | ID | Finding | Severity |
 |---|---|---|
