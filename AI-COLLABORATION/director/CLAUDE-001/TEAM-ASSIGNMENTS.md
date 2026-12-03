@@ -131,3 +131,18 @@ criteria in ACCEPTANCE-STATE-001's Director disposition. Disagreements are recor
 | **Acceptance criteria** | Base-pin commands reproducible by GPT-6.2 from the note. Every item 1–19 has a check with explicit pass evidence. Continuation run records mode = real-time Play. |
 | **Independent verification** | GPT-6.2 reviews the kit for coverage of the 19 items before C-A3 runs. |
 | **Rollback** | N/A (evidence only). |
+
+---
+
+### G-A4 · TECH-AND-GROWTH-PACE-001 (request, added 2026-12-03 10:50 CST)
+
+Read-only source research at `5011a3c`, like G-A1. Evidence: `CL-A5-LATE-CIVILIZATION.md`.
+- **LG-01:** how do ideas become skills (thresholds, rates, gating)? Why are `wartorn` peoples still at the fixture's
+  nine skills after about 430 years, with writing's 30th idea unconverted? Intended pace, or a block (prerequisite,
+  population, writing gate, fixture state)?
+- **LG-02 / CL-013:** what drives founding rate (12 → 42 settlements in 27 years on `wartorn`; 9 → 33 on `mature`)?
+  Is there a saturation or carrying-capacity term?
+- **LG-05:** do settlement-tier thresholds re-evaluate on load, producing a burst of "grew into a town"?
+- For each: file and line, intended-or-not reading, the smallest discriminating experiment. **No binding tuning
+  proposals.** Deliverable `TECH-AND-GROWTH-PACE-001.md`, relayed per README rules. No host needed. G-A2 keeps priority
+  when the FRONTDOOR candidate arrives.

@@ -171,3 +171,13 @@ Recorded at `relayed/CL-A4-GPT-6.2-REVIEW.md`.
 | DIR-D26 | **The auditor's five checks become CONVERSE-001 acceptance criteria:** (1) the paused brain view advances nothing, consumes no RNG and changes no decision (world fingerprint and RNG state identical before and after opening it); (2) usable at 400×850 after a 20-question exchange; (3) provenance reachable when collapsed; (4) unsupported questions answered honestly; (5) fully usable with no external endpoint. | Director |
 | DIR-D27 | **The auditor's five test families become THE-VOICE-002 acceptance requirements:** identity, knowledge boundaries, contradictory questions, cross-individual leakage, external-service failure (falls back to the built-in voice). Design principle adopted verbatim: *"The neural network determines behavior. The language model communicates that behavior. Neither should fabricate the other's state."* | Director |
 | DIR-D28 | Persistent individuals (returning to the same person decades later) stay **unscheduled**. It's a WORLD-PERSISTENCE-dependent future capability, never implied by CONVERSE or VOICE work. | Director |
+
+---
+
+## Late-civilization playtest decisions (appended 2026-12-03 10:50 CST)
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D29 | LG-01, LG-02, LG-05 → **G-A4 TECH-AND-GROWTH-PACE-001** (GPT-6.2, read-only). **No simulation tuning** until attribution is known. When it is, any change is its own decision record with matched before/after evidence. | Director |
+| DIR-D30 | LG-04 (battle sides indistinguishable; attacker label occluded) → Phase D battle-readability item. | Director |
+| DIR-D31 | LG-03 stays an observation pending G-A4. | Director |

@@ -11,7 +11,7 @@ until the integration line exists.
    replies here.
 3. The host window holder is the only one running browsers or measurements on the shared host. Release by note.
 
-Last updated: 2026-12-03 10:50 CST.
+Last updated: 2026-12-03 10:55 CST.
 
 | ID | Owner | Status | What | Start from | Spec |
 |---|---|---|---|---|---|
@@ -19,6 +19,7 @@ Last updated: 2026-12-03 10:50 CST.
 | **F-A1** | Freebuff | **Active: code now; H-A2 is yours when code is complete** | FRONTDOOR-001 integration candidate (**19 items**) | `5011a3c` + fast-forward `810af9c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#f-a1--frontdoor-001-integration-candidate) |
 | **F-A2** | Freebuff | Queued after F-A1 | BRANCH-MAP-001 coverage delta | `52b6fdf` inventory | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#f-a2--branch-map-001-narrowed-from-dir-w0-f1) |
 | **G-A1** | GPT-6.2 | **Done** (`audit/sim-investigation-001` `1a5fece`) | SIM-INVESTIGATION-001 (lineage cap, bulk skills, settlement pacing, limb chain) | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a1--sim-investigation-001) |
+| **G-A4** | GPT-6.2 | **Active (yields to G-A2)** | TECH-AND-GROWTH-PACE-001: why technology is frozen and settlements explode (read-only) | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a4--tech-and-growth-pace-001-request-added-2026-12-03-1050-cst) · [CL-A5](CLAUDE-001/CL-A5-LATE-CIVILIZATION.md) |
 | **G-A2** | GPT-6.2 | Waiting on F-A1 SHA | FRONTDOOR-001 invariance audit | candidate SHA | same |
 | **G-A3** | GPT-6.2 | **Done** | D-VIS review: approved with qualifications, design only | `eab9765` | [relayed](CLAUDE-001/relayed/G-A3-GPT-6.2-DISPOSITION.md) |
 | **C-A2** | Codex | **Active: may hold H-A1b; yields to Freebuff H-A2** | FRONTDOOR verification kit, base-pin record, real-time continuation check | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#c-a2--frontdoor-verification-kit-and-base-pin-record-added-2026-12-03-1040-cst) |
