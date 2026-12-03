@@ -332,3 +332,20 @@ tests unrun.
 
 | DIR-D69 | **SPEC-DESIGNER-001** published (sibling choice for `ends` only; editor-side categorical list; indices, costs, validator, formats unchanged; GPT-6.2's experiment as acceptance). **C-A3-visual** checklist published as a runnable script (`c-a3-visual/run_visual.py`). Dry run on `3d8ad7a`: 30 checks, 4 FAIL (R3 Cells clipped at both widths, now **1a-7**; R8 people prefix and "Built a harbour", already 1a-2), 2 MANUAL. | Director |
 | DIR-D70 | Revision 1a final `9237a9d` received (1a-1…1a-6 reported closed; protected files untouched). Director's C-A3-visual run on it, including DPR 2: **1a-7 (Cells clipped) still open; new 1a-8 ("within reach at 100%" wording)**. Both are a small follow-up commit. G-A2c audits `9237a9d` now, then the small diff, so the cycle doesn't restart. The checklist's people-prefix check is narrowed to town lines (deck scope). | Director |
+
+
+---
+
+## G-A2c and ORIGINALITY-AUDIT-001 (appended 2026-12-03 12:05 CST)
+
+Records: `relayed/G-A2c-and-G-A8-GPT-6.2-summary.md`; audit archived at `audit/originality-audit-001` `64cdcec`
+(body sha256 `7dd4269d…2ba3`).
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D71 | `44848f8` closes 1a-7/1a-8. Director's C-A3-visual dry run: **30/30 pass** (DPR 2 included). G-A2c: containment satisfactory, 1a-1…1a-8 confirmed at source, **two residuals → 1a-9, 1a-10**, as one last small commit. Formal acceptance withheld until then. | Director |
+| DIR-D72 | **Originality audit adopted as the release-readiness map.** The simulation stays (ideas and mechanics shared at a general level are not the risk). The work targets **named expressive surfaces**. **Historical source comments that credit Planetary Life are preserved**, never erased (provenance honesty). | Director |
+| DIR-D73 | **Originality becomes a requirement inside existing work, not a separate rewrite** (auditor's recommendation): **DESIGNER-001 stays the narrow UI fix**, but a later **DESIGNER-002** redesigns the organism designer's composition, art and interaction as our own (OR-03). The **New Game screen** gets an independent redesign as a FRONTDOOR follow-up, **NEWGAME-001**, after FRONTDOOR merges (OR-02). The **cell stage** redesign (DESIGN-CELL-STAGE-001) already replaces the coat rule and **re-derives the colony threshold from our own design** instead of the attributed 10 (OR-05; any rule change follows REF-POLICY-001). Living Globe and One Camera specs gain an originality note (OR-04). | Director |
+| DIR-D74 | **POWERS-REVIEW-001** (later, read-only, GPT-6.2): comparison matrix of our artifacts and powers (names, costs, effects, presentation) against public Planetary Life material (OR-06). Rename and redesign the **expression**. Any value change goes through REF-POLICY-001. | Director |
+| DIR-D75 | **THIRD-PARTY-NOTICES-001** (Freebuff, documentation, after FRONTDOOR): a notices register and asset/dependency manifest (three.js version and notice, OFL notices and exact font sources, favicon provenance, every image/audio/model/fixture), with source, licence, modifications and hash (OR-09, OR-10). Persisted identifiers (`spore2` keys, design marker) are **not** blanket-renamed; public strings are renamed later in the title candidate, with save migration preserved (OR-08). | Director |
+| DIR-D76 | Before any public release: a formal trademark search (classes 9 and 41) and **counsel review** of the release candidate with this audit as the map. "Second Spore" stays internal (auditor concurs). Human authorship and AI-assistance records are kept for counsel. | Director |

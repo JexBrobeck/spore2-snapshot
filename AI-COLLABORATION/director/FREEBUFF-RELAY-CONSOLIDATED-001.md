@@ -111,3 +111,21 @@ Next card; map opens on land.
 Not a defect: "(land omnivore)" on non-town lines ("came to believe", "settled at"), since the deck only covers town lines.
 **Sequence:** GPT-6.2 audits `9237a9d` now (G-A2c) and then only the small 1a-7/1a-8 diff. When both are clean, run the
 formal captures on the final SHA, release H-A2, then C-A3.
+
+---
+
+## Update 2026-12-03 12:05 CST: last two items before formal captures
+
+`44848f8` received: **1a-7 and 1a-8 closed.** The Director's visual run on `44848f8` (both viewports, **DPR 2 phone
+included**) = **30 checks, 0 FAIL**. Evidence `CLAUDE-001/evidence/frontdoor/visual-44848f8/`.
+
+GPT-6.2's G-A2c on `44848f8` confirms 1a-1…1a-8 at source level and finds **two last residual items**. Fix them as one
+small commit on top of `44848f8`:
+- **1a-9 (G-A2c-01, R4, item 15):** each scheduled auto-framing (`frontdoor.js:260–267`) must carry its **world identity
+  and a navigation generation**. Any world replacement or player navigation invalidates older pending framings, even
+  when the camera coordinates happen to be unchanged.
+- **1a-10 (G-A2c-02, item 8):** `insight.js:34` filters out explanations beginning with `learn `, so a skill blocked by
+  missing prerequisites shows **no reason**. Keep the prerequisite explanation in the presentation layer ("Needs X
+  first"), without touching `culture.js`.
+**Then:** GPT-6.2 audits that small diff only → **you run the formal captures on that SHA and release H-A2** → Codex
+C-A3-core + Claude C-A3-visual on the same SHA.
