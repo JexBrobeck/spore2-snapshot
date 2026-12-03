@@ -159,3 +159,15 @@ Evidence: `CL-A4-VOICE-PLAYTEST.md`, `evidence/voice/`.
 | DIR-D23 | **CONVERSE-001** authorized as a Phase A2 presentation-only candidate (owner Freebuff, F-A4, after F-A1 code-complete, cut from the FRONTDOOR-001 candidate). Scope: VO-01…VO-06 as specified in CL-A4. Brain, language, dossier generation and all simulation state are untouched. Text-source stop rule applies. Codex verifies; GPT-6.2 audits. | Director (DELEG-001) |
 | DIR-D24 | Phase E is redefined as **THE-VOICE-002**: an optional LLM voice through the existing endpoint, grounded strictly in the existing dossier (phrases, never invents), with the built-in voice as default and fallback. It replaces "THE-VOICE-001" in PRIORITIZED-ROADMAP. | Director (DELEG-001) |
 | DIR-D25 | F-A1 item 1 (welcome rewrite) gains one closing line pointing to Close-up conversation. It's copy only and stays within the 19 items. | Director |
+
+---
+
+## Auditor review of CL-A4 (appended 2026-12-03 10:40 CST)
+
+Recorded at `relayed/CL-A4-GPT-6.2-REVIEW.md`.
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D26 | **The auditor's five checks become CONVERSE-001 acceptance criteria:** (1) the paused brain view advances nothing, consumes no RNG and changes no decision (world fingerprint and RNG state identical before and after opening it); (2) usable at 400×850 after a 20-question exchange; (3) provenance reachable when collapsed; (4) unsupported questions answered honestly; (5) fully usable with no external endpoint. | Director |
+| DIR-D27 | **The auditor's five test families become THE-VOICE-002 acceptance requirements:** identity, knowledge boundaries, contradictory questions, cross-individual leakage, external-service failure (falls back to the built-in voice). Design principle adopted verbatim: *"The neural network determines behavior. The language model communicates that behavior. Neither should fabricate the other's state."* | Director |
+| DIR-D28 | Persistent individuals (returning to the same person decades later) stay **unscheduled**. It's a WORLD-PERSISTENCE-dependent future capability, never implied by CONVERSE or VOICE work. | Director |
