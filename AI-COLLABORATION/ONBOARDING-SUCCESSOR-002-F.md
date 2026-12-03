@@ -92,7 +92,7 @@ bind `0.0.0.0` for a review session.
 | Cosmic / planetary | `visual-003-m2-cosmic-exploration` `982d5c8e`; `visual-005-m4-planetary-immersion` `188a4964` | `/index.html` | System view; one derived planetary look | That “conditional” means accepted |
 | M6 terrain | `m6-spike-1` `ee3d925c` (2D); `m6-spike-2` `82c33dd8` (3D) | `/index.html`; Spike 2 also `/spike2/index.html` | Streamed continuous terrain | Production streaming, GPU/frame pacing |
 | Fauna R4 | `wp-03c-r4` `8e5c3897` | `/spike2/live/index.html?faunaFixture=biped` | Corrected inspection, fixtures, contact, budget | Ordinary gameplay; visual acceptance |
-| Fauna R5 | `wp-03c-r5` `0124dd54` | `/spike2/live/index.html?faunaFixture=fish&lat=17.5&lon=-167.5` | Habitat guards, area coverage, plan-aware fixtures | Visual acceptance of biped/hexapod/flyer |
+| Fauna R5 | `wp-03c-r5` `18b5653` | `/spike2/live/index.html?faunaFixture=fish&lat=17.5&lon=-167.5` | Habitat guards, area coverage, plan-aware fixtures | Visual acceptance of biped/hexapod/flyer |
 
 **Canonical 3D versus experimental visual advances.** Canonical `main` already contains the optional
 WebGL globe/system/close-up through `vis3d-loader.js`. The M2–M6 branches are later, separate,
@@ -115,7 +115,7 @@ canonical page.
 | M1–M5 visual milestones | Freebuff | M1 pending; M2–M4 conditional; M5 submitted, not accepted |
 | M6 continuous terrain | Freebuff / Director (budget) | Spikes 0/1/2 delivered; production not authorised |
 | M6-REP-01 stable anchors | Freebuff | R4 candidate; further correction required |
-| WP-03c fauna | Freebuff | R4 technical gates; R5 successor `0124dd54` with mixed visual result |
+| WP-03c fauna | Freebuff | R4 technical gates; R5 successor `18b5653` with mixed visual result |
 | PERF-003 | Codex | 13 evidence branches; no acceptance |
 | WORLD-PERSISTENCE-001 | Freebuff | R1–R3 published; R4 delivered for archival |
 | Independent verification | GPT / Codex | Per item; no self-acceptance |
@@ -146,7 +146,7 @@ coast in water at least 0.35 m deep; their **visual** qualification remains part
 | Class | Item | Basis |
 |---|---|---|
 | **Proposed** | This onboarding successor; R5 visual acceptance | Awaiting Director approval |
-| **Implemented** | R5 habitat/coverage/anatomy corrections; audit reconciliation | `wp-03c-r5` `0124dd54`; audit `d16bf79f` |
+| **Implemented** | R5 habitat/coverage/anatomy corrections; audit reconciliation | `wp-03c-r5` `18b5653`; audit `97e8b53` |
 | **Verified** | Coastal 12/42/22; non-finite/zero-sample refusals; diagonal probes; water depth; area gate; locomotion (23/24 moved, max 2.93 m in 2 s) | Reproduced measurements and tests |
 | **Verified (historical scope)** | AUD-001 naming, AUD-002 split timer, AUD-003 save markup, AUD-004 split-step and the other rows marked in the audit crosswalk | Original report; scope and caveats retained |
 | **Accepted** | No current milestone or visual surface | Director acceptance only |
@@ -165,8 +165,8 @@ findings above remain verified within their recorded scope.
 - **R3 published:** `research/world-persistence-001-r3` `2f4ec70b` (present on the remote; fetch it before
   citing locally).
 - **R4 delivered for archival:** package with its own README/tests; archival branch
-  `research/world-persistence-001-r4`. 40/40 population tests passed during delivery. No acceptance is
-  implied by archival.
+  `research/world-persistence-001-r4` (`ee0c6c8e`). 40/40 population tests passed on archival. No
+  acceptance is implied by archival.
 
 R2 fixture bytes remain byte-identical; do not recut them.
 
@@ -179,7 +179,7 @@ Three independent perspectives, not one:
 1. **Freebuff implementation audit** — branch `audit/hyper-audit-002-freebuff`,
    `AI-COLLABORATION/audits/HYPER-AUDIT-002/FREEBUFF-REPORT.md` (`6ed473c`), with its R4 image bytes.
 2. **Freebuff reconciliation (this cycle)** — same branch,
-   `AI-COLLABORATION/audits/HYPER-AUDIT-002/FREEBUFF-RECONCILIATION-002-F.md` (`d16bf79f`).
+   `AI-COLLABORATION/audits/HYPER-AUDIT-002/FREEBUFF-RECONCILIATION-002-F.md` (`97e8b53`).
 3. **Codex independent observations** — branch `codex/aod-002-audit-01` (`ff9542b5`).
 
 GPT's research ownership and Codex verification are recorded in `AUDITOR-RESPONSE.md` and
