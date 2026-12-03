@@ -15,7 +15,7 @@ until the integration line exists.
 
 Last updated: 2026-12-03 13:40 CST.
 
-**FRONTDOOR-001 is in formal qualification on `e2e2405`.**
+**FRONTDOOR-001 is in formal qualification on `e2e2405`: Freebuff captures done (`10b3ed6`), H-A2 released to Codex, Director C-A3-visual 30/30 + manual PASS (DIR-D91); waiting on Codex C-A3-core.**
 
 **Project target: independent release (OWN-REL-1). "Spore 2" is a working name.**
 
