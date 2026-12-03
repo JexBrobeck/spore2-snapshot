@@ -1,0 +1,99 @@
+{
+ "image": "A-hexapod-medium.png",
+ "set": "A",
+ "sha256": "d236b8bebb441e9ea58e381bc63502fcae6856236e7f9c90ca2bfebc60c8e021",
+ "at": "2026-12-03T03:13:40.655Z",
+ "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+ "fixture": {
+  "requested": "hexapod",
+  "active": true,
+  "id": "hexapod",
+  "family": "terrestrial-hexapod",
+  "plan": "hexapod",
+  "contact": "land",
+  "note": "fixture-only plan: the record has no six-legged body, so the plan is declared",
+  "provenance": "derived-fixture",
+  "environment": "diagnostic-isolated",
+  "refused": null
+ },
+ "framing": {
+  "label": "medium",
+  "gap": 9,
+  "lift": 1,
+  "angle": 0.3
+ },
+ "inspect": {
+  "found": true,
+  "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+  "plan": "hexapod",
+  "form": "quadruped",
+  "family": "terrestrial-hexapod",
+  "gap": 9,
+  "lift": 5.2,
+  "pitch": -0.632,
+  "blocked": null,
+  "liftTries": 3,
+  "rebase": 0,
+  "visibility": "qualified-unobstructed",
+  "qualified": true,
+  "gates": {
+   "found": true,
+   "framed": true,
+   "cameraInside": false,
+   "obstructed": false
+  },
+  "cameraInside": {
+   "inside": false
+  },
+  "framed": true,
+  "ndc": [
+   0,
+   0,
+   0.9857
+  ],
+  "occluders": 224,
+  "negativeControl": false,
+  "occluderProbe": null,
+  "waterHidden": false,
+  "animal": {
+   "x": -25.568,
+   "z": 26.632
+  },
+  "camera": {
+   "x": -19.935,
+   "z": 33.651,
+   "y": 162.288
+  }
+ },
+ "contact": {
+  "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+  "plan": "hexapod",
+  "form": "quadruped",
+  "contact": "land",
+  "kind": "land",
+  "x": -25.55,
+  "z": 26.652,
+  "lowest": 155.388,
+  "ground": 155.378,
+  "error": 0.01,
+  "footError": 0.01,
+  "depth": null,
+  "lowestBelowSurface": null,
+  "clearance": null,
+  "terrainClearance": 0.0025,
+  "seabedClearance": null,
+  "penetration": 0,
+  "parts": {
+   "foot": 0.01,
+   "torso": 0.1608,
+   "head": 0.2042,
+   "tail": 0.1812,
+   "appendage": 0.0025
+  },
+  "heading": 3.518,
+  "emittedMatrices": 39,
+  "stance": 0.0118
+ },
+ "pageErrors": [],
+ "disposition": "qualified"
+}

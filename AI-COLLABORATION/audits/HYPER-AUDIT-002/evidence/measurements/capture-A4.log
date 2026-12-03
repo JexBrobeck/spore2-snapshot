@@ -1,0 +1,29 @@
+A-quadruped-close-rear.png  qualified
+A-quadruped-close-side.png  NOT qualified: line-of-sight-obstructed
+A-quadruped-three-quarter.png  qualified
+A-quadruped-medium.png  qualified
+A-quadruped-distant.png  qualified
+A-quadruped-occlusion-control.png  correctly refused: camera-inside-geometry
+A-biped-close-rear.png  qualified
+A-biped-close-side.png  qualified
+A-biped-three-quarter.png  qualified
+A-biped-medium.png  qualified
+A-biped-distant.png  qualified
+A-biped-occlusion-control.png  correctly refused: camera-inside-geometry
+A-hexapod-close-rear.png  NOT qualified: camera-inside-geometry
+A-hexapod-close-side.png  qualified
+A-hexapod-three-quarter.png  qualified
+A-hexapod-medium.png  qualified
+A-hexapod-distant.png  NOT qualified: line-of-sight-obstructed
+A-hexapod-occlusion-control.png  correctly refused: camera-inside-geometry
+A-flyer-close-rear.png  qualified
+A-flyer-close-side.png  qualified
+A-flyer-three-quarter.png  qualified
+A-flyer-medium.png  qualified
+A-flyer-distant.png  qualified
+A-flyer-occlusion-control.png  correctly refused: camera-inside-geometry
+A-fish-absent.png  no subject: no representative for fish
+A-worm-absent.png  no subject: no representative for worm
+
+26 image(s) -> C:\Users\Brendan\.freebuff\worktrees\e86fa32d\9b42ec14f949e163e896ba59c93b5ee2591496c452578897\visual-r4\A
+A4_EXIT=0

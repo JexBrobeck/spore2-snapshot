@@ -1,0 +1,29 @@
+ok   recorded limb level maps to the four reachable plans and no other
+ok   the plan is the record, not the diet or the name
+ok   contact follows the recorded land test, with wings airborne
+ok   mass comes from the recorded size level and a flyer is clamped with a reason
+ok   tail level becomes segment count and reach lengthens the neck, both declared
+ok   fauna.anatomy honours the tail and neck options without changing the defaults
+ok   selection is independent of the order the records arrive in
+ok   selection respects the cap, skips absent and non-viable lineages, and stays stable per tile
+ok   a representative id is stable and is never an authoritative individual id
+ok   fixture provenance is labelled as a fixture, and records as records
+ok   the chosen gait belongs to the plan contract, and plans without a diet gait say so
+ok   colour is finite, and skin changes it without leaving range
+ok   cost charges real part counts near and two proxy capsules far, and never goes negative
+ok   selection never invents a plan the records cannot support
+ok   a lineage is admitted only where it has recorded local coverage
+ok   zero coverage means absent, even for a large global population
+ok   geographically separated lineages do not appear on each other cells
+ok   an empty local animal ecology yields no representatives
+ok   a representative slot is independent of suppression, budget and arrival order
+ok   finned and limbless animals are different forms with different parts
+ok   a body has volume, a head and the extremities the record supports
+ok   body part cost is counted from emitted parts, not from a per-bone guess
+
+22 passed, 0 failed
+TEST ERROR TypeError: t is not a function
+    at Server.<anonymous> (C:\Users\Brendan\.freebuff\worktrees\e86fa32d\9b42ec14f949e163e896ba59c93b5ee2591496c452578897\R4-fauna\tests\serve.js:21:66)
+page errors: none
+runner: 0 passed, 0 failed (none) — FAILED: the test threw: t is not a function
+LIVE=1

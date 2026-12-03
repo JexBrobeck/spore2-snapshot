@@ -1,0 +1,102 @@
+{
+ "image": "A-hexapod-close-rear.png",
+ "set": "A",
+ "sha256": "6247d1a021e44807bdda101ba2b62e69b83f68eb159d9d3350c78af6a2cbd22b",
+ "at": "2026-12-03T03:13:38.822Z",
+ "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+ "fixture": {
+  "requested": "hexapod",
+  "active": true,
+  "id": "hexapod",
+  "family": "terrestrial-hexapod",
+  "plan": "hexapod",
+  "contact": "land",
+  "note": "fixture-only plan: the record has no six-legged body, so the plan is declared",
+  "provenance": "derived-fixture",
+  "environment": "diagnostic-isolated",
+  "refused": null
+ },
+ "framing": {
+  "label": "close-rear",
+  "gap": 3,
+  "lift": 1.1,
+  "angle": 0
+ },
+ "inspect": {
+  "found": true,
+  "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+  "plan": "hexapod",
+  "form": "quadruped",
+  "family": "terrestrial-hexapod",
+  "gap": 3,
+  "lift": 1.1,
+  "pitch": -0.729,
+  "blocked": null,
+  "liftTries": 0,
+  "rebase": 0,
+  "visibility": "camera-inside-geometry",
+  "qualified": false,
+  "gates": {
+   "found": true,
+   "framed": true,
+   "cameraInside": true,
+   "obstructed": false
+  },
+  "cameraInside": {
+   "inside": true,
+   "kind": "2",
+   "instance": 11,
+   "radius": 2.14
+  },
+  "framed": true,
+  "ndc": [
+   0,
+   0,
+   0.9603
+  ],
+  "occluders": 212,
+  "negativeControl": false,
+  "occluderProbe": null,
+  "waterHidden": false,
+  "animal": {
+   "x": -25.568,
+   "z": 26.632
+  },
+  "camera": {
+   "x": -24.465,
+   "z": 29.422,
+   "y": 158.381
+  }
+ },
+ "contact": {
+  "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+  "plan": "hexapod",
+  "form": "quadruped",
+  "contact": "land",
+  "kind": "land",
+  "x": -25.55,
+  "z": 26.652,
+  "lowest": 155.388,
+  "ground": 155.378,
+  "error": 0.01,
+  "footError": 0.01,
+  "depth": null,
+  "lowestBelowSurface": null,
+  "clearance": null,
+  "terrainClearance": 0.0025,
+  "seabedClearance": null,
+  "penetration": 0,
+  "parts": {
+   "foot": 0.01,
+   "torso": 0.1608,
+   "head": 0.2042,
+   "tail": 0.1812,
+   "appendage": 0.0025
+  },
+  "heading": 3.518,
+  "emittedMatrices": 39,
+  "stance": 0.0118
+ },
+ "pageErrors": [],
+ "disposition": "NOT qualified: camera-inside-geometry"
+}

@@ -1,0 +1,52 @@
+{
+ "image": "B-forest-fauna-f1.png",
+ "set": "B",
+ "sha256": "6b82c795a3c107f06acd95687e13a76a2ddca2ddef7bd97ddfe63f660672417e",
+ "at": "2026-12-03T03:04:15.122Z",
+ "setLabel": "B: real landscape (ordinary first-person frame)",
+ "query": "?fauna=1&site=forest",
+ "faunaFlag": true,
+ "state": {
+  "enabled": true,
+  "animation": {
+   "animated": 24,
+   "held": 0,
+   "deferred": 147,
+   "matrixWrites": 239,
+   "capsuleMatrices": 239,
+   "membraneMatrices": 0,
+   "moved": 24,
+   "budget": 24,
+   "frames": 434,
+   "lastMs": 1.1,
+   "clock": 7.372,
+   "maxStarvation": 7,
+   "starvedOver60": 0,
+   "poseMs": 0.8,
+   "writeMs": 0,
+   "matrixBudget": 4000,
+   "matrixBudgetDeferred": 147,
+   "matrixBudgetUsed": 239,
+   "matrixBudgetLimit": 4000,
+   "budgetStopReason": "organism-budget",
+   "unaffordable": 0,
+   "budgetPolicy": "hard-matrix-cap;defer-in-order;skip-unaffordable"
+  },
+  "tiles": 58,
+  "pose": {
+   "x": 16.939274,
+   "z": 24.760068,
+   "yaw": 0.6,
+   "lon": 0.719956718,
+   "lat": -0.632691758,
+   "ground": 2014.993212,
+   "rebases": 0,
+   "keys": "c88:50:L11:1021:1022|c88:50:L11:1021:1023|c88:50:L11:1021:1024|c88:50:L11:1021:1025|c88:50:L11:1022:1022|c88:50:L11:1022:1023|c88:50:L11:1022:1024|c88:50:L11:1022:1025|c88:50:L11:1022:1026|c88:50:L11:1023:1022|c88:50:L11:1023:1023|c88:50:L11:1023:1024|c88:50:L11:1023:1025|c88:50:L11:1023:1026|c88:50:L11:1024:1022|c88:50:L11:1024:1023|c88:50:L11:1024:1024|c88:50:L11:1024:1025|c88:50:L11:1024:1026|c88:50:L11:1025:1022|c88:50:L11:1025:1023|c88:50:L11:1025:1024|c88:50:L11:1025:1025|c88:50:L11:1025:1026|c88:50:L11:1026:1022|c88:50:L11:1026:1023|c88:50:L11:1026:1024|c88:50:L11:1026:1025|c88:50:L11:1026:1026|c88:50:L11:1027:1023|c88:50:L11:1027:1024|c88:50:L11:1027:1025|c88:50:L8x9:126:253|c88:50:L8x9:126:254|c88:50:L8x9:126:255|c88:50:L8x9:126:256|c88:50:L8x9:126:257|c88:50:L8x9:126:258|c88:50:L8x9:127:253|c88:50:L8x9:127:254|c88:50:L8x9:127:255|c88:50:L8x9:127:256|c88:50:L8x9:127:257|c88:50:L8x9:127:258|c88:50:L8x9:127:259|c88:50:L8x9:128:253|c88:50:L8x9:128:254|c88:50:L8x9:128:255|c88:50:L8x9:128:256|c88:50:L8x9:128:257|c88:50:L8x9:128:258|c88:50:L8x9:128:259|c88:50:L8x9:129:253|c88:50:L8x9:129:254|c88:50:L8x9:129:255|c88:50:L8x9:129:256|c88:50:L8x9:129:257|c88:50:L8x9:129:258",
+   "instances": 3181,
+   "ids": 3352,
+   "metrics": 3361948151.3435283
+  }
+ },
+ "pageErrors": [],
+ "disposition": "landscape frame; subject may be out of frame"
+}

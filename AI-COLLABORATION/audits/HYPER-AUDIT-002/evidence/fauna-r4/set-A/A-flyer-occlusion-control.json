@@ -1,0 +1,81 @@
+{
+ "image": "A-flyer-occlusion-control.png",
+ "set": "A",
+ "sha256": "5760b9ce0072260fb73576262dd6214b1912a3e8adbdeaec9cf7ed47de085ef3",
+ "at": "2026-12-03T03:13:49.815Z",
+ "setLabel": "A: negative control (camera inside occluder geometry)",
+ "fixture": {
+  "requested": "flyer",
+  "active": true,
+  "id": "flyer",
+  "family": "airborne",
+  "plan": "flyer",
+  "contact": "air",
+  "note": "wings and a light body; compatible with an airborne contact",
+  "provenance": "derived-fixture",
+  "environment": "diagnostic-isolated",
+  "refused": null
+ },
+ "inspect": {
+  "found": true,
+  "id": "fauna:fixture:flyer@c70:42:L11:1023:1024:0",
+  "plan": "flyer",
+  "form": "flyer",
+  "family": "airborne",
+  "gap": 5,
+  "lift": 0,
+  "pitch": -0.065,
+  "blocked": {
+   "kind": "4",
+   "object": 4,
+   "distance": 0.77,
+   "surfaceToCamera": 1.85
+  },
+  "liftTries": 0,
+  "rebase": 0,
+  "visibility": "camera-inside-geometry",
+  "qualified": false,
+  "gates": {
+   "found": true,
+   "framed": true,
+   "cameraInside": true,
+   "obstructed": true
+  },
+  "cameraInside": {
+   "inside": true,
+   "kind": "4",
+   "instance": 4,
+   "radius": 2.23
+  },
+  "framed": true,
+  "ndc": [
+   0,
+   -0.082,
+   0.9388
+  ],
+  "occluders": 212,
+  "negativeControl": true,
+  "occluderProbe": {
+   "kind": "4",
+   "distance": 2.6,
+   "radius": 2.23,
+   "centre": [
+    -25.27,
+    155.85,
+    24.05
+   ]
+  },
+  "waterHidden": false,
+  "animal": {
+   "x": -25.568,
+   "z": 26.632
+  },
+  "camera": {
+   "x": -25.266,
+   "z": 24.054,
+   "y": 157.183
+  }
+ },
+ "pageErrors": [],
+ "disposition": "correctly refused: camera-inside-geometry"
+}

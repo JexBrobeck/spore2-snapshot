@@ -1,0 +1,24 @@
+{
+ "image": "A-worm-absent.png",
+ "set": "A",
+ "sha256": "724ea93083add9cb19535c216b5706f89786a19ec05b421b4b81238c08f59b05",
+ "at": "2026-12-03T03:14:32.180Z",
+ "setLabel": "A: isolated fixture",
+ "fixture": {
+  "requested": "worm",
+  "active": true,
+  "id": "worm",
+  "family": "limbless",
+  "plan": "serpent",
+  "contact": "water",
+  "note": "axial plan with no limbs and no fins; contact is water, not land",
+  "provenance": "derived-fixture",
+  "environment": "diagnostic-isolated",
+  "refused": null
+ },
+ "disposition": "no subject: no representative for worm",
+ "inspect": {
+  "found": false,
+  "reason": "no representative for worm"
+ }
+}

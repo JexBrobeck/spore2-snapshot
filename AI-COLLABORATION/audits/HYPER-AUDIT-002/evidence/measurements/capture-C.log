@@ -1,0 +1,4 @@
+C-invalid-fixture.png  correctly refused: unknown fixture id "unicorn"; expected one of quadruped, biped, hexapod, fish, worm, flyer
+
+1 image(s) -> C:\Users\Brendan\.freebuff\worktrees\e86fa32d\9b42ec14f949e163e896ba59c93b5ee2591496c452578897\visual-r4\C
+C_EXIT=0

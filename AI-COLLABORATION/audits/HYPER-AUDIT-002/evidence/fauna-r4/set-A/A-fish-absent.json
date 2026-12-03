@@ -1,0 +1,24 @@
+{
+ "image": "A-fish-absent.png",
+ "set": "A",
+ "sha256": "d6e584948196340e1415bc7e530024142cd76c25371f673d0a62a7085679e93b",
+ "at": "2026-12-03T03:14:11.431Z",
+ "setLabel": "A: isolated fixture",
+ "fixture": {
+  "requested": "fish",
+  "active": true,
+  "id": "fish",
+  "family": "finned-aquatic",
+  "plan": "serpent",
+  "contact": "water",
+  "note": "axial plan with paired fins and a tail fin; contact is water, not land",
+  "provenance": "derived-fixture",
+  "environment": "diagnostic-isolated",
+  "refused": null
+ },
+ "disposition": "no subject: no representative for fish",
+ "inspect": {
+  "found": false,
+  "reason": "no representative for fish"
+ }
+}

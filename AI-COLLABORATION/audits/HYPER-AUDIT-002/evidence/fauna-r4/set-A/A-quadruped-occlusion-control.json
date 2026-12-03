@@ -1,0 +1,81 @@
+{
+ "image": "A-quadruped-occlusion-control.png",
+ "set": "A",
+ "sha256": "9a0fc03025606fdb904db02a3aa865808ee7569c87967bd5e0c3beb0957ac6e4",
+ "at": "2026-12-03T03:13:25.641Z",
+ "setLabel": "A: negative control (camera inside occluder geometry)",
+ "fixture": {
+  "requested": "quadruped",
+  "active": true,
+  "id": "quadruped",
+  "family": "terrestrial-quadruped",
+  "plan": "quadruped",
+  "contact": "land",
+  "note": "record-derivable: two legs, feet, a tail",
+  "provenance": "derived-fixture",
+  "environment": "diagnostic-isolated",
+  "refused": null
+ },
+ "inspect": {
+  "found": true,
+  "id": "fauna:fixture:quadruped@c70:42:L11:1023:1024:0",
+  "plan": "quadruped",
+  "form": "quadruped",
+  "family": "terrestrial-quadruped",
+  "gap": 5,
+  "lift": 0.85,
+  "pitch": -0.368,
+  "blocked": {
+   "kind": "2",
+   "object": 2,
+   "distance": 2.5,
+   "surfaceToCamera": 1.25
+  },
+  "liftTries": 0,
+  "rebase": 0,
+  "visibility": "camera-inside-geometry",
+  "qualified": false,
+  "gates": {
+   "found": true,
+   "framed": true,
+   "cameraInside": true,
+   "obstructed": true
+  },
+  "cameraInside": {
+   "inside": true,
+   "kind": "2",
+   "instance": 1,
+   "radius": 1.65
+  },
+  "framed": true,
+  "ndc": [
+   0,
+   -0.238,
+   0.9568
+  ],
+  "occluders": 212,
+  "negativeControl": true,
+  "occluderProbe": {
+   "kind": "2",
+   "distance": 3.2,
+   "radius": 2.23,
+   "centre": [
+    -22.42,
+    157.94,
+    25.96
+   ]
+  },
+  "waterHidden": false,
+  "animal": {
+   "x": -25.568,
+   "z": 26.632
+  },
+  "camera": {
+   "x": -22.416,
+   "z": 25.964,
+   "y": 157.943
+  }
+ },
+ "pageErrors": [],
+ "disposition": "correctly refused: camera-inside-geometry"
+}

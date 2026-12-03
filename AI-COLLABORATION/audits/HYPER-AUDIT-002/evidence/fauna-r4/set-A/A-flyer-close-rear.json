@@ -1,0 +1,99 @@
+{
+ "image": "A-flyer-close-rear.png",
+ "set": "A",
+ "sha256": "6e1a3db2d24f86bd82b64f4c2043cc3c4da0db981ba7c27acc95804576814244",
+ "at": "2026-12-03T03:13:46.862Z",
+ "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+ "fixture": {
+  "requested": "flyer",
+  "active": true,
+  "id": "flyer",
+  "family": "airborne",
+  "plan": "flyer",
+  "contact": "air",
+  "note": "wings and a light body; compatible with an airborne contact",
+  "provenance": "derived-fixture",
+  "environment": "diagnostic-isolated",
+  "refused": null
+ },
+ "framing": {
+  "label": "close-rear",
+  "gap": 3,
+  "lift": 1.1,
+  "angle": 0
+ },
+ "inspect": {
+  "found": true,
+  "id": "fauna:fixture:flyer@c70:42:L11:1023:1024:0",
+  "plan": "flyer",
+  "form": "flyer",
+  "family": "airborne",
+  "gap": 3,
+  "lift": 1.1,
+  "pitch": -0.416,
+  "blocked": null,
+  "liftTries": 0,
+  "rebase": 0,
+  "visibility": "qualified-unobstructed",
+  "qualified": true,
+  "gates": {
+   "found": true,
+   "framed": true,
+   "cameraInside": false,
+   "obstructed": false
+  },
+  "cameraInside": {
+   "inside": false
+  },
+  "framed": true,
+  "ndc": [
+   0,
+   0,
+   0.9513
+  ],
+  "occluders": 212,
+  "negativeControl": false,
+  "occluderProbe": null,
+  "waterHidden": false,
+  "animal": {
+   "x": -25.568,
+   "z": 26.632
+  },
+  "camera": {
+   "x": -22.606,
+   "z": 26.156,
+   "y": 158.181
+  }
+ },
+ "contact": {
+  "id": "fauna:fixture:flyer@c70:42:L11:1023:1024:0",
+  "plan": "flyer",
+  "form": "flyer",
+  "contact": "air",
+  "kind": "air",
+  "x": -25.538,
+  "z": 26.627,
+  "lowest": 156.578,
+  "ground": 155.378,
+  "error": 1.2,
+  "footError": 1.201,
+  "depth": null,
+  "lowestBelowSurface": null,
+  "clearance": 1.2,
+  "terrainClearance": 1.2,
+  "seabedClearance": null,
+  "penetration": 0,
+  "parts": {
+   "foot": 1.2,
+   "torso": 1.2959,
+   "head": 1.3835,
+   "tail": 1.3642,
+   "appendage": 1.2013
+  },
+  "heading": 4.872,
+  "emittedMatrices": 33,
+  "stance": -0.0206
+ },
+ "pageErrors": [],
+ "disposition": "qualified"
+}

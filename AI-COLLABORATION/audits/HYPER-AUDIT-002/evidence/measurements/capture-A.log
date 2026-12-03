@@ -1,0 +1,24 @@
+A-quadruped-close-rear.png  qualified
+A-quadruped-close-side.png  NOT qualified: line-of-sight-obstructed
+A-quadruped-three-quarter.png  qualified
+A-quadruped-medium.png  qualified
+A-quadruped-distant.png  qualified
+A-quadruped-occlusion-control.png  correctly refused: subject-outside-frame
+A-biped-close-rear.png  qualified
+A-biped-close-side.png  qualified
+A-biped-three-quarter.png  qualified
+A-biped-medium.png  qualified
+A-biped-distant.png  qualified
+A-biped-occlusion-control.png  CONTROL FAILED: qualified a buried camera
+A-hexapod-refused.png  refused: null
+A-flyer-close-rear.png  qualified
+A-flyer-close-side.png  qualified
+A-flyer-three-quarter.png  qualified
+A-flyer-medium.png  qualified
+A-flyer-distant.png  qualified
+A-flyer-occlusion-control.png  CONTROL FAILED: qualified a buried camera
+A-fish-refused.png  refused: null
+A-worm-absent.png  no subject: no representative for worm
+
+21 image(s) -> C:\Users\Brendan\.freebuff\worktrees\e86fa32d\9b42ec14f949e163e896ba59c93b5ee2591496c452578897\visual-r4\A
+A_EXIT=0

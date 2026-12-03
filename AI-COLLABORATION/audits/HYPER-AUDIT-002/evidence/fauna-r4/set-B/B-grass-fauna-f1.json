@@ -1,0 +1,52 @@
+{
+ "image": "B-grass-fauna-f1.png",
+ "set": "B",
+ "sha256": "07b1bab348ab3df966e5c0a04baadfc0f86082ea69d6b9e60ee71a5a3c5e82d4",
+ "at": "2026-12-03T03:04:28.882Z",
+ "setLabel": "B: real landscape (ordinary first-person frame)",
+ "query": "?fauna=1&site=grass",
+ "faunaFlag": true,
+ "state": {
+  "enabled": true,
+  "animation": {
+   "animated": 24,
+   "held": 0,
+   "deferred": 187,
+   "matrixWrites": 240,
+   "capsuleMatrices": 232,
+   "membraneMatrices": 8,
+   "moved": 24,
+   "budget": 24,
+   "frames": 416,
+   "lastMs": 1,
+   "clock": 7.047,
+   "maxStarvation": 8,
+   "starvedOver60": 0,
+   "poseMs": 0.6,
+   "writeMs": 0,
+   "matrixBudget": 4000,
+   "matrixBudgetDeferred": 187,
+   "matrixBudgetUsed": 240,
+   "matrixBudgetLimit": 4000,
+   "budgetStopReason": "organism-budget",
+   "unaffordable": 0,
+   "budgetPolicy": "hard-matrix-cap;defer-in-order;skip-unaffordable"
+  },
+  "tiles": 53,
+  "pose": {
+   "x": 16.939274,
+   "z": 24.760068,
+   "yaw": 0.6,
+   "lon": -0.065442789,
+   "lat": -0.283625907,
+   "ground": 154.016996,
+   "rebases": 0,
+   "keys": "c70:42:L11:1021:1023|c70:42:L11:1021:1024|c70:42:L11:1021:1025|c70:42:L11:1022:1022|c70:42:L11:1022:1023|c70:42:L11:1022:1024|c70:42:L11:1022:1025|c70:42:L11:1022:1026|c70:42:L11:1023:1022|c70:42:L11:1023:1023|c70:42:L11:1023:1024|c70:42:L11:1023:1025|c70:42:L11:1023:1026|c70:42:L11:1024:1022|c70:42:L11:1024:1023|c70:42:L11:1024:1024|c70:42:L11:1024:1025|c70:42:L11:1024:1026|c70:42:L11:1025:1022|c70:42:L11:1025:1023|c70:42:L11:1025:1024|c70:42:L11:1025:1025|c70:42:L11:1025:1026|c70:42:L11:1026:1022|c70:42:L11:1026:1023|c70:42:L11:1026:1024|c70:42:L11:1026:1025|c70:42:L11:1026:1026|c70:42:L8x9:126:254|c70:42:L8x9:126:255|c70:42:L8x9:126:256|c70:42:L8x9:126:257|c70:42:L8x9:126:258|c70:42:L8x9:127:253|c70:42:L8x9:127:254|c70:42:L8x9:127:255|c70:42:L8x9:127:256|c70:42:L8x9:127:257|c70:42:L8x9:127:258|c70:42:L8x9:127:259|c70:42:L8x9:128:253|c70:42:L8x9:128:254|c70:42:L8x9:128:255|c70:42:L8x9:128:256|c70:42:L8x9:128:257|c70:42:L8x9:128:258|c70:42:L8x9:128:259|c70:42:L8x9:129:253|c70:42:L8x9:129:254|c70:42:L8x9:129:255|c70:42:L8x9:129:256|c70:42:L8x9:129:257|c70:42:L8x9:129:258",
+   "instances": 3468,
+   "ids": 3679,
+   "metrics": 3690482940.058136
+  }
+ },
+ "pageErrors": [],
+ "disposition": "landscape frame; subject may be out of frame"
+}

@@ -1,0 +1,127 @@
+{
+ "fixture": {
+  "requested": "biped",
+  "active": true,
+  "id": "biped",
+  "family": "terrestrial-biped",
+  "plan": "biped",
+  "contact": "land",
+  "note": "fixture-only plan: limb count cannot express a stance, so the plan is declared",
+  "provenance": "derived-fixture",
+  "environment": "diagnostic-isolated",
+  "refused": null
+ },
+ "envelope": {
+  "valid": true,
+  "step": 0.363,
+  "samples": 1,
+  "checked": 5,
+  "violations": [],
+  "method": "adaptive-centreline-plus-footprint",
+  "contact": "land",
+  "length": 0,
+  "tolerance": {
+   "maxGapMetres": 0.363,
+   "footprintProbes": 5,
+   "note": "a violation narrower than maxGapMetres can be missed"
+  }
+ },
+ "pressure": {
+  "diagnostic": true,
+  "requested": 40,
+  "before": {
+   "capacity": 24,
+   "cacheEntries": 1,
+   "cacheDistinctObjects": 1,
+   "residentEntries": 1,
+   "residentAnatomyObjects": 1,
+   "distinctLogicalKeys": 1,
+   "duplicateLiveObjects": 0,
+   "duplicateKeys": [],
+   "referencedObjectsAbsentFromCache": 0,
+   "cachedObjectsNotReferenced": 0,
+   "highWater": {
+    "residentAnatomyObjects": 1,
+    "cacheOccupied": 1
+   },
+   "built": 1,
+   "hits": 0,
+   "evictions": 0,
+   "disposal": "a variant is CPU anatomy, rig and part plan; dropping the last reference frees it. The two uploaded geometries and two materials are shared and never evicted.",
+   "uploadedGeometries": 2,
+   "uploadedMaterials": 2,
+   "note": "A map-size bound is not a residency bound: residentAnatomyObjects counts live objects, including ones evicted from the cache."
+  },
+  "after": {
+   "capacity": 24,
+   "cacheEntries": 24,
+   "cacheDistinctObjects": 24,
+   "residentEntries": 1,
+   "residentAnatomyObjects": 1,
+   "distinctLogicalKeys": 1,
+   "duplicateLiveObjects": 0,
+   "duplicateKeys": [],
+   "referencedObjectsAbsentFromCache": 1,
+   "cachedObjectsNotReferenced": 24,
+   "highWater": {
+    "residentAnatomyObjects": 1,
+    "cacheOccupied": 24
+   },
+   "built": 41,
+   "hits": 0,
+   "evictions": 17,
+   "disposal": "a variant is CPU anatomy, rig and part plan; dropping the last reference frees it. The two uploaded geometries and two materials are shared and never evicted.",
+   "uploadedGeometries": 2,
+   "uploadedMaterials": 2,
+   "note": "A map-size bound is not a residency bound: residentAnatomyObjects counts live objects, including ones evicted from the cache."
+  }
+ },
+ "anim": {
+  "animated": 1,
+  "held": 0,
+  "deferred": 0,
+  "matrixWrites": 24,
+  "capsuleMatrices": 24,
+  "membraneMatrices": 0,
+  "moved": 0,
+  "budget": 24,
+  "frames": 26,
+  "lastMs": 0.6,
+  "clock": 0.514,
+  "maxStarvation": 0,
+  "starvedOver60": 0,
+  "poseMs": 0.4,
+  "writeMs": 0,
+  "matrixBudget": 4000,
+  "matrixBudgetDeferred": 0,
+  "matrixBudgetUsed": 24,
+  "matrixBudgetLimit": 4000,
+  "budgetStopReason": "complete",
+  "unaffordable": 0,
+  "budgetPolicy": "hard-matrix-cap;defer-in-order;skip-unaffordable"
+ },
+ "cache": {
+  "capacity": 24,
+  "cacheEntries": 24,
+  "cacheDistinctObjects": 24,
+  "residentEntries": 1,
+  "residentAnatomyObjects": 1,
+  "distinctLogicalKeys": 1,
+  "duplicateLiveObjects": 0,
+  "duplicateKeys": [],
+  "referencedObjectsAbsentFromCache": 1,
+  "cachedObjectsNotReferenced": 24,
+  "highWater": {
+   "residentAnatomyObjects": 1,
+   "cacheOccupied": 24
+  },
+  "built": 41,
+  "hits": 0,
+  "evictions": 17,
+  "disposal": "a variant is CPU anatomy, rig and part plan; dropping the last reference frees it. The two uploaded geometries and two materials are shared and never evicted.",
+  "uploadedGeometries": 2,
+  "uploadedMaterials": 2,
+  "note": "A map-size bound is not a residency bound: residentAnatomyObjects counts live objects, including ones evicted from the cache."
+ },
+ "pageErrors": []
+}

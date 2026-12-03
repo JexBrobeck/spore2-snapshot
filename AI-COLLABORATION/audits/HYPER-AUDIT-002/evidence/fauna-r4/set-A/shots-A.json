@@ -1,0 +1,2373 @@
+{
+ "set": "A",
+ "root": "C:\\Users\\Brendan\\.freebuff\\worktrees\\e86fa32d\\9b42ec14f949e163e896ba59c93b5ee2591496c452578897\\R4-fauna",
+ "when": "2026-12-03T03:14:32.571Z",
+ "count": 26,
+ "shots": [
+  {
+   "image": "A-quadruped-close-rear.png",
+   "set": "A",
+   "sha256": "39a17b4f0f3ad9840c2af1a9f087e80d7125e9214497778f17c647e32017c1f9",
+   "at": "2026-12-03T03:13:22.808Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "quadruped",
+    "active": true,
+    "id": "quadruped",
+    "family": "terrestrial-quadruped",
+    "plan": "quadruped",
+    "contact": "land",
+    "note": "record-derivable: two legs, feet, a tail",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "close-rear",
+    "gap": 3,
+    "lift": 1.1,
+    "angle": 0
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:quadruped@c70:42:L11:1023:1024:0",
+    "plan": "quadruped",
+    "form": "quadruped",
+    "family": "terrestrial-quadruped",
+    "gap": 3,
+    "lift": 1.1,
+    "pitch": -0.681,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9586
+    ],
+    "occluders": 212,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -28.398,
+     "z": 27.627,
+     "y": 158.448
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:quadruped@c70:42:L11:1023:1024:0",
+    "plan": "quadruped",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.611,
+    "z": 26.641,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.014,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.01,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 0.5449,
+     "head": 0.6966,
+     "tail": 0.6709,
+     "appendage": 0.0138
+    },
+    "heading": 1.909,
+    "emittedMatrices": 31,
+    "stance": 0.0424
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-quadruped-close-side.png",
+   "set": "A",
+   "sha256": "f9913b9859e55aafae4f6ad10f3583e8e5aa87b47c2f14ffedf18465307a1915",
+   "at": "2026-12-03T03:13:23.437Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "quadruped",
+    "active": true,
+    "id": "quadruped",
+    "family": "terrestrial-quadruped",
+    "plan": "quadruped",
+    "contact": "land",
+    "note": "record-derivable: two legs, feet, a tail",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "close-side",
+    "gap": 3,
+    "lift": 1.1,
+    "angle": 1.571
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:quadruped@c70:42:L11:1023:1024:0",
+    "plan": "quadruped",
+    "form": "quadruped",
+    "family": "terrestrial-quadruped",
+    "gap": 3,
+    "lift": 15.1,
+    "pitch": -1.39,
+    "blocked": {
+     "kind": "2",
+     "object": 2,
+     "distance": 0.18,
+     "surfaceToCamera": 16.46
+    },
+    "liftTries": 10,
+    "rebase": 0,
+    "visibility": "line-of-sight-obstructed",
+    "qualified": false,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": true
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9905
+    ],
+    "occluders": 212,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -24.573,
+     "z": 29.462,
+     "y": 172.386
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:quadruped@c70:42:L11:1023:1024:0",
+    "plan": "quadruped",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.611,
+    "z": 26.641,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.014,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.01,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 0.5449,
+     "head": 0.6966,
+     "tail": 0.6709,
+     "appendage": 0.0138
+    },
+    "heading": 1.909,
+    "emittedMatrices": 31,
+    "stance": 0.0424
+   },
+   "pageErrors": [],
+   "disposition": "NOT qualified: line-of-sight-obstructed"
+  },
+  {
+   "image": "A-quadruped-three-quarter.png",
+   "set": "A",
+   "sha256": "8390f56c0234a88e549aa27f36ca9685b438cbaa8fe852708c7bc6a5afa47d1c",
+   "at": "2026-12-03T03:13:24.022Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "quadruped",
+    "active": true,
+    "id": "quadruped",
+    "family": "terrestrial-quadruped",
+    "plan": "quadruped",
+    "contact": "land",
+    "note": "record-derivable: two legs, feet, a tail",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "three-quarter",
+    "gap": 3.6,
+    "lift": 1.2,
+    "angle": 0.785
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:quadruped@c70:42:L11:1023:1024:0",
+    "plan": "quadruped",
+    "form": "quadruped",
+    "family": "terrestrial-quadruped",
+    "gap": 3.6,
+    "lift": 1.2,
+    "pitch": -0.632,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9642
+    ],
+    "occluders": 220,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -27.125,
+     "z": 29.877,
+     "y": 158.655
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:quadruped@c70:42:L11:1023:1024:0",
+    "plan": "quadruped",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.611,
+    "z": 26.641,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.014,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.01,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 0.5449,
+     "head": 0.6966,
+     "tail": 0.6709,
+     "appendage": 0.0138
+    },
+    "heading": 1.909,
+    "emittedMatrices": 31,
+    "stance": 0.0424
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-quadruped-medium.png",
+   "set": "A",
+   "sha256": "c55ffae2496e65aefa25728b21e858543ccd54c8772d1390dfd59fc290db5ca6",
+   "at": "2026-12-03T03:13:24.571Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "quadruped",
+    "active": true,
+    "id": "quadruped",
+    "family": "terrestrial-quadruped",
+    "plan": "quadruped",
+    "contact": "land",
+    "note": "record-derivable: two legs, feet, a tail",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "medium",
+    "gap": 9,
+    "lift": 1,
+    "angle": 0.3
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:quadruped@c70:42:L11:1023:1024:0",
+    "plan": "quadruped",
+    "form": "quadruped",
+    "family": "terrestrial-quadruped",
+    "gap": 9,
+    "lift": 1,
+    "pitch": -0.32,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9832
+    ],
+    "occluders": 220,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -32.797,
+     "z": 31.992,
+     "y": 158.999
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:quadruped@c70:42:L11:1023:1024:0",
+    "plan": "quadruped",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.611,
+    "z": 26.641,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.014,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.01,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 0.5449,
+     "head": 0.6966,
+     "tail": 0.6709,
+     "appendage": 0.0138
+    },
+    "heading": 1.909,
+    "emittedMatrices": 31,
+    "stance": 0.0424
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-quadruped-distant.png",
+   "set": "A",
+   "sha256": "6a67b93ae01d7705dc5daa56b54836e9908f7d8d25f35da01255b30977e6fcb7",
+   "at": "2026-12-03T03:13:25.159Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "quadruped",
+    "active": true,
+    "id": "quadruped",
+    "family": "terrestrial-quadruped",
+    "plan": "quadruped",
+    "contact": "land",
+    "note": "record-derivable: two legs, feet, a tail",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "distant",
+    "gap": 22,
+    "lift": 1.5,
+    "angle": 0.2
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:quadruped@c70:42:L11:1023:1024:0",
+    "plan": "quadruped",
+    "form": "quadruped",
+    "family": "terrestrial-quadruped",
+    "gap": 22,
+    "lift": 1.5,
+    "pitch": -0.16,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9929
+    ],
+    "occluders": 224,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -44.459,
+     "z": 37.906,
+     "y": 159.56
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:quadruped@c70:42:L11:1023:1024:0",
+    "plan": "quadruped",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.611,
+    "z": 26.641,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.014,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.01,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 0.5449,
+     "head": 0.6966,
+     "tail": 0.6709,
+     "appendage": 0.0138
+    },
+    "heading": 1.909,
+    "emittedMatrices": 31,
+    "stance": 0.0424
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-quadruped-occlusion-control.png",
+   "set": "A",
+   "sha256": "9a0fc03025606fdb904db02a3aa865808ee7569c87967bd5e0c3beb0957ac6e4",
+   "at": "2026-12-03T03:13:25.641Z",
+   "setLabel": "A: negative control (camera inside occluder geometry)",
+   "fixture": {
+    "requested": "quadruped",
+    "active": true,
+    "id": "quadruped",
+    "family": "terrestrial-quadruped",
+    "plan": "quadruped",
+    "contact": "land",
+    "note": "record-derivable: two legs, feet, a tail",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:quadruped@c70:42:L11:1023:1024:0",
+    "plan": "quadruped",
+    "form": "quadruped",
+    "family": "terrestrial-quadruped",
+    "gap": 5,
+    "lift": 0.85,
+    "pitch": -0.368,
+    "blocked": {
+     "kind": "2",
+     "object": 2,
+     "distance": 2.5,
+     "surfaceToCamera": 1.25
+    },
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "camera-inside-geometry",
+    "qualified": false,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": true,
+     "obstructed": true
+    },
+    "cameraInside": {
+     "inside": true,
+     "kind": "2",
+     "instance": 1,
+     "radius": 1.65
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     -0.238,
+     0.9568
+    ],
+    "occluders": 212,
+    "negativeControl": true,
+    "occluderProbe": {
+     "kind": "2",
+     "distance": 3.2,
+     "radius": 2.23,
+     "centre": [
+      -22.42,
+      157.94,
+      25.96
+     ]
+    },
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -22.416,
+     "z": 25.964,
+     "y": 157.943
+    }
+   },
+   "pageErrors": [],
+   "disposition": "correctly refused: camera-inside-geometry"
+  },
+  {
+   "image": "A-biped-close-rear.png",
+   "set": "A",
+   "sha256": "d07bae972b70c3ad0c669cae9ed5e9d8e05076ae9270c193207b44d5435dde4c",
+   "at": "2026-12-03T03:13:31.002Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "biped",
+    "active": true,
+    "id": "biped",
+    "family": "terrestrial-biped",
+    "plan": "biped",
+    "contact": "land",
+    "note": "fixture-only plan: limb count cannot express a stance, so the plan is declared",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "close-rear",
+    "gap": 3,
+    "lift": 1.1,
+    "angle": 0
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:biped@c70:42:L11:1023:1024:0",
+    "plan": "biped",
+    "form": "quadruped",
+    "family": "terrestrial-biped",
+    "gap": 3,
+    "lift": 1.1,
+    "pitch": -0.354,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.95
+    ],
+    "occluders": 212,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -22.608,
+     "z": 26.142,
+     "y": 158.182
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:biped@c70:42:L11:1023:1024:0",
+    "plan": "biped",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.397,
+    "z": 26.57,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.032,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.01,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 1.4687,
+     "head": 1.8715,
+     "tail": null,
+     "appendage": 0.0317
+    },
+    "heading": 4.876,
+    "emittedMatrices": 24,
+    "stance": -0.0952
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-biped-close-side.png",
+   "set": "A",
+   "sha256": "1a1ee6488560921701ff21f1e91f9ecfb8b99edb3697a80ee50ec82edfbaa4c8",
+   "at": "2026-12-03T03:13:31.825Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "biped",
+    "active": true,
+    "id": "biped",
+    "family": "terrestrial-biped",
+    "plan": "biped",
+    "contact": "land",
+    "note": "fixture-only plan: limb count cannot express a stance, so the plan is declared",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "close-side",
+    "gap": 3,
+    "lift": 1.1,
+    "angle": 1.571
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:biped@c70:42:L11:1023:1024:0",
+    "plan": "biped",
+    "form": "quadruped",
+    "family": "terrestrial-biped",
+    "gap": 3,
+    "lift": 1.1,
+    "pitch": -0.392,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9508
+    ],
+    "occluders": 212,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -26.058,
+     "z": 23.672,
+     "y": 158.313
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:biped@c70:42:L11:1023:1024:0",
+    "plan": "biped",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.397,
+    "z": 26.57,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.032,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.01,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 1.4687,
+     "head": 1.8715,
+     "tail": null,
+     "appendage": 0.0317
+    },
+    "heading": 4.876,
+    "emittedMatrices": 24,
+    "stance": -0.0952
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-biped-three-quarter.png",
+   "set": "A",
+   "sha256": "e7a977ff132977ecaca211df29c3533003d9270d01228a96a5035c4bfd23ca82",
+   "at": "2026-12-03T03:13:32.424Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "biped",
+    "active": true,
+    "id": "biped",
+    "family": "terrestrial-biped",
+    "plan": "biped",
+    "contact": "land",
+    "note": "fixture-only plan: limb count cannot express a stance, so the plan is declared",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "three-quarter",
+    "gap": 3.6,
+    "lift": 1.2,
+    "angle": 0.785
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:biped@c70:42:L11:1023:1024:0",
+    "plan": "biped",
+    "form": "quadruped",
+    "family": "terrestrial-biped",
+    "gap": 3.6,
+    "lift": 1.2,
+    "pitch": -0.372,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9587
+    ],
+    "occluders": 216,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -23.472,
+     "z": 23.704,
+     "y": 158.476
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:biped@c70:42:L11:1023:1024:0",
+    "plan": "biped",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.397,
+    "z": 26.57,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.032,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.01,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 1.4687,
+     "head": 1.8715,
+     "tail": null,
+     "appendage": 0.0317
+    },
+    "heading": 4.876,
+    "emittedMatrices": 24,
+    "stance": -0.0952
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-biped-medium.png",
+   "set": "A",
+   "sha256": "0f4a2a66d0e6d974e8317f3fa787161a85a50802cb68f4b5287850f698e9aaf2",
+   "at": "2026-12-03T03:13:32.995Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "biped",
+    "active": true,
+    "id": "biped",
+    "family": "terrestrial-biped",
+    "plan": "biped",
+    "contact": "land",
+    "note": "fixture-only plan: limb count cannot express a stance, so the plan is declared",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "medium",
+    "gap": 9,
+    "lift": 1,
+    "angle": 0.3
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:biped@c70:42:L11:1023:1024:0",
+    "plan": "biped",
+    "form": "quadruped",
+    "family": "terrestrial-biped",
+    "gap": 9,
+    "lift": 1,
+    "pitch": -0.141,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9825
+    ],
+    "occluders": 220,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -17.52,
+     "z": 22.603,
+     "y": 158.354
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:biped@c70:42:L11:1023:1024:0",
+    "plan": "biped",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.397,
+    "z": 26.57,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.032,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.01,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 1.4687,
+     "head": 1.8715,
+     "tail": null,
+     "appendage": 0.0317
+    },
+    "heading": 4.876,
+    "emittedMatrices": 24,
+    "stance": -0.0952
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-biped-distant.png",
+   "set": "A",
+   "sha256": "3992ce38d73df47c576354c7c420b1976f6ff62cb211cc0e22777ef1d24bbec8",
+   "at": "2026-12-03T03:13:33.618Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "biped",
+    "active": true,
+    "id": "biped",
+    "family": "terrestrial-biped",
+    "plan": "biped",
+    "contact": "land",
+    "note": "fixture-only plan: limb count cannot express a stance, so the plan is declared",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "distant",
+    "gap": 22,
+    "lift": 1.5,
+    "angle": 0.2
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:biped@c70:42:L11:1023:1024:0",
+    "plan": "biped",
+    "form": "quadruped",
+    "family": "terrestrial-biped",
+    "gap": 22,
+    "lift": 5.7,
+    "pitch": -0.255,
+    "blocked": null,
+    "liftTries": 3,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.993
+    ],
+    "occluders": 216,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -5.01,
+     "z": 18.798,
+     "y": 162.81
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:biped@c70:42:L11:1023:1024:0",
+    "plan": "biped",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.397,
+    "z": 26.57,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.032,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.01,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 1.4687,
+     "head": 1.8715,
+     "tail": null,
+     "appendage": 0.0317
+    },
+    "heading": 4.876,
+    "emittedMatrices": 24,
+    "stance": -0.0952
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-biped-occlusion-control.png",
+   "set": "A",
+   "sha256": "b36393167b8e5e931eec77f588768863e02f3f865da95588f1e69e0821a00f65",
+   "at": "2026-12-03T03:13:34.063Z",
+   "setLabel": "A: negative control (camera inside occluder geometry)",
+   "fixture": {
+    "requested": "biped",
+    "active": true,
+    "id": "biped",
+    "family": "terrestrial-biped",
+    "plan": "biped",
+    "contact": "land",
+    "note": "fixture-only plan: limb count cannot express a stance, so the plan is declared",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:biped@c70:42:L11:1023:1024:0",
+    "plan": "biped",
+    "form": "quadruped",
+    "family": "terrestrial-biped",
+    "gap": 5,
+    "lift": 0,
+    "pitch": -0.022,
+    "blocked": {
+     "kind": "4",
+     "object": 4,
+     "distance": 0.93,
+     "surfaceToCamera": 1.67
+    },
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "camera-inside-geometry",
+    "qualified": false,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": true,
+     "obstructed": true
+    },
+    "cameraInside": {
+     "inside": true,
+     "kind": "4",
+     "instance": 4,
+     "radius": 2.23
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     -0.028,
+     0.9385
+    ],
+    "occluders": 212,
+    "negativeControl": true,
+    "occluderProbe": {
+     "kind": "4",
+     "distance": 2.6,
+     "radius": 2.23,
+     "centre": [
+      -25.27,
+      155.85,
+      24.05
+     ]
+    },
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -25.266,
+     "z": 24.054,
+     "y": 157.183
+    }
+   },
+   "pageErrors": [],
+   "disposition": "correctly refused: camera-inside-geometry"
+  },
+  {
+   "image": "A-hexapod-close-rear.png",
+   "set": "A",
+   "sha256": "6247d1a021e44807bdda101ba2b62e69b83f68eb159d9d3350c78af6a2cbd22b",
+   "at": "2026-12-03T03:13:38.822Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "hexapod",
+    "active": true,
+    "id": "hexapod",
+    "family": "terrestrial-hexapod",
+    "plan": "hexapod",
+    "contact": "land",
+    "note": "fixture-only plan: the record has no six-legged body, so the plan is declared",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "close-rear",
+    "gap": 3,
+    "lift": 1.1,
+    "angle": 0
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+    "plan": "hexapod",
+    "form": "quadruped",
+    "family": "terrestrial-hexapod",
+    "gap": 3,
+    "lift": 1.1,
+    "pitch": -0.729,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "camera-inside-geometry",
+    "qualified": false,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": true,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": true,
+     "kind": "2",
+     "instance": 11,
+     "radius": 2.14
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9603
+    ],
+    "occluders": 212,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -24.465,
+     "z": 29.422,
+     "y": 158.381
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+    "plan": "hexapod",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.55,
+    "z": 26.652,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.01,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.0025,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 0.1608,
+     "head": 0.2042,
+     "tail": 0.1812,
+     "appendage": 0.0025
+    },
+    "heading": 3.518,
+    "emittedMatrices": 39,
+    "stance": 0.0118
+   },
+   "pageErrors": [],
+   "disposition": "NOT qualified: camera-inside-geometry"
+  },
+  {
+   "image": "A-hexapod-close-side.png",
+   "set": "A",
+   "sha256": "1098c0d30e85b85e587dd2a4e2c7f5da63d12ebdbe6921b6dfc2b10840164dd6",
+   "at": "2026-12-03T03:13:39.351Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "hexapod",
+    "active": true,
+    "id": "hexapod",
+    "family": "terrestrial-hexapod",
+    "plan": "hexapod",
+    "contact": "land",
+    "note": "fixture-only plan: the record has no six-legged body, so the plan is declared",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "close-side",
+    "gap": 3,
+    "lift": 1.1,
+    "angle": 1.571
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+    "plan": "hexapod",
+    "form": "quadruped",
+    "family": "terrestrial-hexapod",
+    "gap": 3,
+    "lift": 5.3,
+    "pitch": -1.152,
+    "blocked": null,
+    "liftTries": 3,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9784
+    ],
+    "occluders": 212,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -22.778,
+     "z": 25.529,
+     "y": 162.441
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+    "plan": "hexapod",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.55,
+    "z": 26.652,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.01,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.0025,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 0.1608,
+     "head": 0.2042,
+     "tail": 0.1812,
+     "appendage": 0.0025
+    },
+    "heading": 3.518,
+    "emittedMatrices": 39,
+    "stance": 0.0118
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-hexapod-three-quarter.png",
+   "set": "A",
+   "sha256": "75d5fdd3072aec8b23765493a4e39323348053a34c52de3270bd7509a6d16251",
+   "at": "2026-12-03T03:13:39.935Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "hexapod",
+    "active": true,
+    "id": "hexapod",
+    "family": "terrestrial-hexapod",
+    "plan": "hexapod",
+    "contact": "land",
+    "note": "fixture-only plan: the record has no six-legged body, so the plan is declared",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "three-quarter",
+    "gap": 3.6,
+    "lift": 1.2,
+    "angle": 0.785
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+    "plan": "hexapod",
+    "form": "quadruped",
+    "family": "terrestrial-hexapod",
+    "gap": 3.6,
+    "lift": 1.2,
+    "pitch": -0.634,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9643
+    ],
+    "occluders": 212,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -22.265,
+     "z": 28.064,
+     "y": 158.344
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+    "plan": "hexapod",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.55,
+    "z": 26.652,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.01,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.0025,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 0.1608,
+     "head": 0.2042,
+     "tail": 0.1812,
+     "appendage": 0.0025
+    },
+    "heading": 3.518,
+    "emittedMatrices": 39,
+    "stance": 0.0118
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-hexapod-medium.png",
+   "set": "A",
+   "sha256": "d236b8bebb441e9ea58e381bc63502fcae6856236e7f9c90ca2bfebc60c8e021",
+   "at": "2026-12-03T03:13:40.655Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "hexapod",
+    "active": true,
+    "id": "hexapod",
+    "family": "terrestrial-hexapod",
+    "plan": "hexapod",
+    "contact": "land",
+    "note": "fixture-only plan: the record has no six-legged body, so the plan is declared",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "medium",
+    "gap": 9,
+    "lift": 1,
+    "angle": 0.3
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+    "plan": "hexapod",
+    "form": "quadruped",
+    "family": "terrestrial-hexapod",
+    "gap": 9,
+    "lift": 5.2,
+    "pitch": -0.632,
+    "blocked": null,
+    "liftTries": 3,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9857
+    ],
+    "occluders": 224,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -19.935,
+     "z": 33.651,
+     "y": 162.288
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+    "plan": "hexapod",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.55,
+    "z": 26.652,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.01,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.0025,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 0.1608,
+     "head": 0.2042,
+     "tail": 0.1812,
+     "appendage": 0.0025
+    },
+    "heading": 3.518,
+    "emittedMatrices": 39,
+    "stance": 0.0118
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-hexapod-distant.png",
+   "set": "A",
+   "sha256": "f48bee77bcbe5699908dd0f90d7527dfc30f97d96d52bee66bcd2f03aa590571",
+   "at": "2026-12-03T03:13:41.336Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "hexapod",
+    "active": true,
+    "id": "hexapod",
+    "family": "terrestrial-hexapod",
+    "plan": "hexapod",
+    "contact": "land",
+    "note": "fixture-only plan: the record has no six-legged body, so the plan is declared",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "distant",
+    "gap": 22,
+    "lift": 1.5,
+    "angle": 0.2
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+    "plan": "hexapod",
+    "form": "quadruped",
+    "family": "terrestrial-hexapod",
+    "gap": 22,
+    "lift": 15.5,
+    "pitch": -0.613,
+    "blocked": {
+     "kind": "2",
+     "object": 2,
+     "distance": 2.43,
+     "surfaceToCamera": 24.46
+    },
+    "liftTries": 10,
+    "rebase": 0,
+    "visibility": "line-of-sight-obstructed",
+    "qualified": false,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": true
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9941
+    ],
+    "occluders": 220,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -13.58,
+     "z": 45.079,
+     "y": 171.159
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+    "plan": "hexapod",
+    "form": "quadruped",
+    "contact": "land",
+    "kind": "land",
+    "x": -25.55,
+    "z": 26.652,
+    "lowest": 155.388,
+    "ground": 155.378,
+    "error": 0.01,
+    "footError": 0.01,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": null,
+    "terrainClearance": 0.0025,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 0.01,
+     "torso": 0.1608,
+     "head": 0.2042,
+     "tail": 0.1812,
+     "appendage": 0.0025
+    },
+    "heading": 3.518,
+    "emittedMatrices": 39,
+    "stance": 0.0118
+   },
+   "pageErrors": [],
+   "disposition": "NOT qualified: line-of-sight-obstructed"
+  },
+  {
+   "image": "A-hexapod-occlusion-control.png",
+   "set": "A",
+   "sha256": "e41b518c9be48ddceaa0da175a1c7307cd367d2642d219ed72131a0d5d06e0ff",
+   "at": "2026-12-03T03:13:41.782Z",
+   "setLabel": "A: negative control (camera inside occluder geometry)",
+   "fixture": {
+    "requested": "hexapod",
+    "active": true,
+    "id": "hexapod",
+    "family": "terrestrial-hexapod",
+    "plan": "hexapod",
+    "contact": "land",
+    "note": "fixture-only plan: the record has no six-legged body, so the plan is declared",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:hexapod@c70:42:L11:1023:1024:0",
+    "plan": "hexapod",
+    "form": "quadruped",
+    "family": "terrestrial-hexapod",
+    "gap": 5,
+    "lift": 0,
+    "pitch": -0.27,
+    "blocked": {
+     "kind": "2",
+     "object": 2,
+     "distance": 0.16,
+     "surfaceToCamera": 2.31
+    },
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "camera-inside-geometry",
+    "qualified": false,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": true,
+     "obstructed": true
+    },
+    "cameraInside": {
+     "inside": true,
+     "kind": "2",
+     "instance": 6,
+     "radius": 2.18
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     -0.463,
+     0.9318
+    ],
+    "occluders": 220,
+    "negativeControl": true,
+    "occluderProbe": {
+     "kind": "2",
+     "distance": 2.06,
+     "radius": 2.18,
+     "centre": [
+      -23.55,
+      156.42,
+      26.27
+     ]
+    },
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -23.552,
+     "z": 26.268,
+     "y": 157.083
+    }
+   },
+   "pageErrors": [],
+   "disposition": "correctly refused: camera-inside-geometry"
+  },
+  {
+   "image": "A-flyer-close-rear.png",
+   "set": "A",
+   "sha256": "6e1a3db2d24f86bd82b64f4c2043cc3c4da0db981ba7c27acc95804576814244",
+   "at": "2026-12-03T03:13:46.862Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "flyer",
+    "active": true,
+    "id": "flyer",
+    "family": "airborne",
+    "plan": "flyer",
+    "contact": "air",
+    "note": "wings and a light body; compatible with an airborne contact",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "close-rear",
+    "gap": 3,
+    "lift": 1.1,
+    "angle": 0
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:flyer@c70:42:L11:1023:1024:0",
+    "plan": "flyer",
+    "form": "flyer",
+    "family": "airborne",
+    "gap": 3,
+    "lift": 1.1,
+    "pitch": -0.416,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9513
+    ],
+    "occluders": 212,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -22.606,
+     "z": 26.156,
+     "y": 158.181
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:flyer@c70:42:L11:1023:1024:0",
+    "plan": "flyer",
+    "form": "flyer",
+    "contact": "air",
+    "kind": "air",
+    "x": -25.538,
+    "z": 26.627,
+    "lowest": 156.578,
+    "ground": 155.378,
+    "error": 1.2,
+    "footError": 1.201,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": 1.2,
+    "terrainClearance": 1.2,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 1.2,
+     "torso": 1.2959,
+     "head": 1.3835,
+     "tail": 1.3642,
+     "appendage": 1.2013
+    },
+    "heading": 4.872,
+    "emittedMatrices": 33,
+    "stance": -0.0206
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-flyer-close-side.png",
+   "set": "A",
+   "sha256": "e8501ea5bda116e03c40e90621d6629bcfb0f7e199b302dcce881335072820e1",
+   "at": "2026-12-03T03:13:47.464Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "flyer",
+    "active": true,
+    "id": "flyer",
+    "family": "airborne",
+    "plan": "flyer",
+    "contact": "air",
+    "note": "wings and a light body; compatible with an airborne contact",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "close-side",
+    "gap": 3,
+    "lift": 1.1,
+    "angle": 1.571
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:flyer@c70:42:L11:1023:1024:0",
+    "plan": "flyer",
+    "form": "flyer",
+    "family": "airborne",
+    "gap": 3,
+    "lift": 1.1,
+    "pitch": -0.452,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9521
+    ],
+    "occluders": 212,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -26.043,
+     "z": 23.67,
+     "y": 158.312
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:flyer@c70:42:L11:1023:1024:0",
+    "plan": "flyer",
+    "form": "flyer",
+    "contact": "air",
+    "kind": "air",
+    "x": -25.538,
+    "z": 26.627,
+    "lowest": 156.578,
+    "ground": 155.378,
+    "error": 1.2,
+    "footError": 1.201,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": 1.2,
+    "terrainClearance": 1.2,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 1.2,
+     "torso": 1.2959,
+     "head": 1.3835,
+     "tail": 1.3642,
+     "appendage": 1.2013
+    },
+    "heading": 4.872,
+    "emittedMatrices": 33,
+    "stance": -0.0206
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-flyer-three-quarter.png",
+   "set": "A",
+   "sha256": "fb9c170c7d3ea0cbe9a9f4a3eed366ff20922abc98a7bccbfbe2560f9ac72214",
+   "at": "2026-12-03T03:13:48.046Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "flyer",
+    "active": true,
+    "id": "flyer",
+    "family": "airborne",
+    "plan": "flyer",
+    "contact": "air",
+    "note": "wings and a light body; compatible with an airborne contact",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "three-quarter",
+    "gap": 3.6,
+    "lift": 1.2,
+    "angle": 0.785
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:flyer@c70:42:L11:1023:1024:0",
+    "plan": "flyer",
+    "form": "flyer",
+    "family": "airborne",
+    "gap": 3.6,
+    "lift": 1.2,
+    "pitch": -0.423,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9595
+    ],
+    "occluders": 216,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -23.458,
+     "z": 23.715,
+     "y": 158.476
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:flyer@c70:42:L11:1023:1024:0",
+    "plan": "flyer",
+    "form": "flyer",
+    "contact": "air",
+    "kind": "air",
+    "x": -25.538,
+    "z": 26.627,
+    "lowest": 156.578,
+    "ground": 155.378,
+    "error": 1.2,
+    "footError": 1.201,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": 1.2,
+    "terrainClearance": 1.2,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 1.2,
+     "torso": 1.2959,
+     "head": 1.3835,
+     "tail": 1.3642,
+     "appendage": 1.2013
+    },
+    "heading": 4.872,
+    "emittedMatrices": 33,
+    "stance": -0.0206
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-flyer-medium.png",
+   "set": "A",
+   "sha256": "1c47767e5e71e2ac02cd6b4c3d950b2f3af7d91046c636ceffe320f5bc01bd80",
+   "at": "2026-12-03T03:13:48.613Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "flyer",
+    "active": true,
+    "id": "flyer",
+    "family": "airborne",
+    "plan": "flyer",
+    "contact": "air",
+    "note": "wings and a light body; compatible with an airborne contact",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "medium",
+    "gap": 9,
+    "lift": 1,
+    "angle": 0.3
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:flyer@c70:42:L11:1023:1024:0",
+    "plan": "flyer",
+    "form": "flyer",
+    "family": "airborne",
+    "gap": 9,
+    "lift": 1,
+    "pitch": -0.164,
+    "blocked": null,
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9825
+    ],
+    "occluders": 220,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -17.5,
+     "z": 22.643,
+     "y": 158.35
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:flyer@c70:42:L11:1023:1024:0",
+    "plan": "flyer",
+    "form": "flyer",
+    "contact": "air",
+    "kind": "air",
+    "x": -25.538,
+    "z": 26.627,
+    "lowest": 156.578,
+    "ground": 155.378,
+    "error": 1.2,
+    "footError": 1.201,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": 1.2,
+    "terrainClearance": 1.2,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 1.2,
+     "torso": 1.2959,
+     "head": 1.3835,
+     "tail": 1.3642,
+     "appendage": 1.2013
+    },
+    "heading": 4.872,
+    "emittedMatrices": 33,
+    "stance": -0.0206
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-flyer-distant.png",
+   "set": "A",
+   "sha256": "ceffe7664afcd602129419dd11e14ae57bf6ca626d591fca4f9c390b5bd8ff99",
+   "at": "2026-12-03T03:13:49.383Z",
+   "setLabel": "A: isolated diagnostic fixture (frozen subject, scripted inspection camera)",
+   "fixture": {
+    "requested": "flyer",
+    "active": true,
+    "id": "flyer",
+    "family": "airborne",
+    "plan": "flyer",
+    "contact": "air",
+    "note": "wings and a light body; compatible with an airborne contact",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "framing": {
+    "label": "distant",
+    "gap": 22,
+    "lift": 1.5,
+    "angle": 0.2
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:flyer@c70:42:L11:1023:1024:0",
+    "plan": "flyer",
+    "form": "flyer",
+    "family": "airborne",
+    "gap": 22,
+    "lift": 2.9,
+    "pitch": -0.142,
+    "blocked": null,
+    "liftTries": 1,
+    "rebase": 0,
+    "visibility": "qualified-unobstructed",
+    "qualified": true,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": false,
+     "obstructed": false
+    },
+    "cameraInside": {
+     "inside": false
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     0,
+     0.9929
+    ],
+    "occluders": 216,
+    "negativeControl": false,
+    "occluderProbe": null,
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -4.971,
+     "z": 18.899,
+     "y": 160.003
+    }
+   },
+   "contact": {
+    "id": "fauna:fixture:flyer@c70:42:L11:1023:1024:0",
+    "plan": "flyer",
+    "form": "flyer",
+    "contact": "air",
+    "kind": "air",
+    "x": -25.538,
+    "z": 26.627,
+    "lowest": 156.578,
+    "ground": 155.378,
+    "error": 1.2,
+    "footError": 1.201,
+    "depth": null,
+    "lowestBelowSurface": null,
+    "clearance": 1.2,
+    "terrainClearance": 1.2,
+    "seabedClearance": null,
+    "penetration": 0,
+    "parts": {
+     "foot": 1.2,
+     "torso": 1.2959,
+     "head": 1.3835,
+     "tail": 1.3642,
+     "appendage": 1.2013
+    },
+    "heading": 4.872,
+    "emittedMatrices": 33,
+    "stance": -0.0206
+   },
+   "pageErrors": [],
+   "disposition": "qualified"
+  },
+  {
+   "image": "A-flyer-occlusion-control.png",
+   "set": "A",
+   "sha256": "5760b9ce0072260fb73576262dd6214b1912a3e8adbdeaec9cf7ed47de085ef3",
+   "at": "2026-12-03T03:13:49.815Z",
+   "setLabel": "A: negative control (camera inside occluder geometry)",
+   "fixture": {
+    "requested": "flyer",
+    "active": true,
+    "id": "flyer",
+    "family": "airborne",
+    "plan": "flyer",
+    "contact": "air",
+    "note": "wings and a light body; compatible with an airborne contact",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "inspect": {
+    "found": true,
+    "id": "fauna:fixture:flyer@c70:42:L11:1023:1024:0",
+    "plan": "flyer",
+    "form": "flyer",
+    "family": "airborne",
+    "gap": 5,
+    "lift": 0,
+    "pitch": -0.065,
+    "blocked": {
+     "kind": "4",
+     "object": 4,
+     "distance": 0.77,
+     "surfaceToCamera": 1.85
+    },
+    "liftTries": 0,
+    "rebase": 0,
+    "visibility": "camera-inside-geometry",
+    "qualified": false,
+    "gates": {
+     "found": true,
+     "framed": true,
+     "cameraInside": true,
+     "obstructed": true
+    },
+    "cameraInside": {
+     "inside": true,
+     "kind": "4",
+     "instance": 4,
+     "radius": 2.23
+    },
+    "framed": true,
+    "ndc": [
+     0,
+     -0.082,
+     0.9388
+    ],
+    "occluders": 212,
+    "negativeControl": true,
+    "occluderProbe": {
+     "kind": "4",
+     "distance": 2.6,
+     "radius": 2.23,
+     "centre": [
+      -25.27,
+      155.85,
+      24.05
+     ]
+    },
+    "waterHidden": false,
+    "animal": {
+     "x": -25.568,
+     "z": 26.632
+    },
+    "camera": {
+     "x": -25.266,
+     "z": 24.054,
+     "y": 157.183
+    }
+   },
+   "pageErrors": [],
+   "disposition": "correctly refused: camera-inside-geometry"
+  },
+  {
+   "image": "A-fish-absent.png",
+   "set": "A",
+   "sha256": "d6e584948196340e1415bc7e530024142cd76c25371f673d0a62a7085679e93b",
+   "at": "2026-12-03T03:14:11.431Z",
+   "setLabel": "A: isolated fixture",
+   "fixture": {
+    "requested": "fish",
+    "active": true,
+    "id": "fish",
+    "family": "finned-aquatic",
+    "plan": "serpent",
+    "contact": "water",
+    "note": "axial plan with paired fins and a tail fin; contact is water, not land",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "disposition": "no subject: no representative for fish",
+   "inspect": {
+    "found": false,
+    "reason": "no representative for fish"
+   }
+  },
+  {
+   "image": "A-worm-absent.png",
+   "set": "A",
+   "sha256": "724ea93083add9cb19535c216b5706f89786a19ec05b421b4b81238c08f59b05",
+   "at": "2026-12-03T03:14:32.180Z",
+   "setLabel": "A: isolated fixture",
+   "fixture": {
+    "requested": "worm",
+    "active": true,
+    "id": "worm",
+    "family": "limbless",
+    "plan": "serpent",
+    "contact": "water",
+    "note": "axial plan with no limbs and no fins; contact is water, not land",
+    "provenance": "derived-fixture",
+    "environment": "diagnostic-isolated",
+    "refused": null
+   },
+   "disposition": "no subject: no representative for worm",
+   "inspect": {
+    "found": false,
+    "reason": "no representative for worm"
+   }
+  }
+ ]
+}

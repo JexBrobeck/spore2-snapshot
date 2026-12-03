@@ -1,0 +1,32 @@
+{
+ "set": "control",
+ "root": "C:\\Users\\Brendan\\.freebuff\\worktrees\\e86fa32d\\9b42ec14f949e163e896ba59c93b5ee2591496c452578897\\R4-fauna",
+ "when": "2026-12-03T03:05:07.197Z",
+ "count": 1,
+ "shots": [
+  {
+   "image": "C-invalid-fixture.png",
+   "set": "control",
+   "sha256": "5302a976b5f5f2a7cf2ad1441e93f96c069beacc14951c61823dcfefa3484f22",
+   "at": "2026-12-03T03:05:06.809Z",
+   "setLabel": "C: invalid fixture identifier control",
+   "fixture": {
+    "requested": "unicorn",
+    "active": false,
+    "id": null,
+    "family": null,
+    "plan": null,
+    "contact": null,
+    "note": null,
+    "provenance": null,
+    "environment": "diagnostic-isolated",
+    "refused": {
+     "requested": "unicorn",
+     "reason": "unknown fixture id \"unicorn\"; expected one of quadruped, biped, hexapod, fish, worm, flyer"
+    }
+   },
+   "pageErrors": [],
+   "disposition": "correctly refused: unknown fixture id \"unicorn\"; expected one of quadruped, biped, hexapod, fish, worm, flyer"
+  }
+ ]
+}
