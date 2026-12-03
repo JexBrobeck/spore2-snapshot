@@ -204,16 +204,34 @@
       }
       return bestN > 0 ? best : -1;
     }
+    /* R4: put the largest landmass at the centre of the visible map area, not the centre of the whole screen. */
+    function centreInView(k, z) {
+      const p = P(), cv = $('map'), c = window.__cam;
+      window.__camFly(k, z, true);
+      if (!p || !cv || !c) return;
+      const W = p.W, H = p.H, MS = Math.max(cv.width / W, cv.height / H), s = MS * (c.z || z || 1);
+      const topEl = document.querySelector('.fr-top'), railEl = document.querySelector('.fr-tools');
+      const cardEl = document.querySelector('.fr-bottom'), colEl = document.querySelector('.fr-right');
+      const top = topEl ? Math.max(0, topEl.getBoundingClientRect().bottom) : 0;
+      const left = window.innerWidth <= 520 && railEl && railEl.offsetParent !== null ? Math.max(0, railEl.getBoundingClientRect().right) : 0;
+      const bottom = cardEl && cardEl.offsetParent !== null ? Math.max(0, window.innerHeight - cardEl.getBoundingClientRect().top) : 0;
+      const right = colEl && colEl.offsetParent !== null ? Math.max(0, window.innerWidth - colEl.getBoundingClientRect().left) : 0;
+      if (!(s > 0)) return;
+      const vx = (left + (window.innerWidth - right)) / 2, vy = (top + (window.innerHeight - bottom)) / 2;
+      const i = k % W, j = (k / W) | 0;
+      c.cx = c.tcx = i + 0.5 - (vx - cv.width / 2) / s;
+      c.cy = c.tcy = j + 0.5 - (vy - cv.height / 2) / s;
+      if (window.__draw) window.__draw();
+    }
     function frameLand() {
       const p = P();
       if (!p || V() !== 'surface') return false;
       const k = largestLand(p);
       if (k < 0 || !window.__camFly) return false;
-      /* centre the component's own tile: the camera then sits on land by construction. The top bar is
-         accounted for by the zoom step, never by shifting the camera off the landmass. */
-      window.__camFly(k, window.innerWidth <= 520 ? 1.8 : 1.3, true);
+      centreInView(k, window.innerWidth <= 520 ? 1.8 : 1.3);
       return true;
     }
+    window.__centreInView = centreInView;
     window.__frameLand = frameLand;
     setTimeout(() => frameLand(), 1600);
     let deepFramed = false;

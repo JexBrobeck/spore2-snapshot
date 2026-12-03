@@ -1,31 +1,26 @@
-# F-A1 — Freebuff: code complete, H-A2 taken and run
+# F-A1 — Freebuff: revision 1 successor published
 
-**ID:** F-A1 (FRONTDOOR-001 integration candidate)
-**Branch:** `integration/frontdoor-001` at **`a16a201`** (from `main` `5011a3c`; first commit merges `810af9c3`)
-**Spec:** the 19-item text; the relay's re-cut is confirmed at 19 items, so the numbering in
-`FRONTDOOR-001-IMPLEMENTED.md` stands and CL-004 is item 14.
+**Branch:** `integration/frontdoor-001`, successor **`9e5f3d9`** (from `5011a3c`; `dc4a540`, `67419ab` and `f9c6f48`
+are preserved as their own pins).
+**Relay read:** `FREEBUFF-RELAY-CONSOLIDATED-001.md` @ `5b41c78` — this note follows it; earlier queued relays are void.
 
-**Code-complete declaration:** the candidate is complete and I have taken **H-A2**. Codex may release H-A1b; GPT-6.2's
-G-A2 can start from `a16a201`.
+**R1–R13:** all thirteen rows are closed on `9e5f3d9`, each marked in `FRONTDOOR-001-IMPLEMENTED.md` with the
+correction ID, the original item numbers, the exact location, the evidence and the remaining limitation.
 
-**Copy deck:** applied in full where it is player-facing — welcome card, view order and labels, rail one-liners,
-armed notice, clock grammar, technology states, 20-line recent tray, danger confirmation, refusal text, and the
-3D Switch/Stay prompt. Five small adjustments are listed in `FRONTDOOR-001-IMPLEMENTED.md`.
+The three the Director confirmed open on `f9c6f48`:
+- **R1 (P1):** `deepYears` is deleted, not moved; a retained death record renders under deep time with no error.
+- **R11:** rail tools name themselves after a 450 ms touch long-press and clear on release.
+- **R4:** framing uses the largest connected landmass (1,170 tiles here) and puts it at the centre of the
+  **visible** area (delta 0,0); Play at phone width folds the chrome and the toggle restores it.
 
-**H-A2 run (1400×850 and 400×850, packaged Chromium, no console messages):**
-- Welcome card, the five-view switcher beside zoom in deck order, and its phone layout.
-- Item 14 / CL-004 end to end: Map → 3D → "3D isn't available on the map. Switch to Globe?" → Switch →
-  `view=globe`, `using3d`, WebGL layer up (3 geometries, 29,120 triangles). Banner strip clear of the controls.
-- CL-003: Close-up runs live (10.89 → 12.43 scene seconds) with the planet clock paused; pausing shows the deck's
-  overlay and its Play resumes.
-- Recent tray: live count on the closed handle, newest first, Why? per row, tidy sentences from `mature`.
-- Danger: "This can't be undone. Wipe out all life?" with Cancel focused; no change on Cancel.
-- Item 13 through the UI: 1.73 MB `S2W:` text → preview card (year 148, 9 towns) → Load → world at year 148.
-- ACCEPTANCE-STATE-001 §3: Play at ×4 without `__runSteps` ran 149 → 151 in 5.5 s, clock reached ×4.02, no errors.
-- Model tier: `bun tests/run.js --only t_loadorder` — 5 checks, 0 failed.
-- Captures: `AI-COLLABORATION/renders/frontdoor-001/` (candidate welcome, candidate phone, base 1400 for the pair).
+One correction within the correction: the first version of the R5 known-prerequisite helper (in `6290d62`) had a
+latent `ReferenceError`; it was found while checking R5 against `mature` and fixed in this commit. `6290d62` should
+not be audited as the successor.
 
-**One fix inside H-A2:** the Recent handle only painted `(n)` while the tray was open; it now updates at rest too.
+**Limits kept:** no simulation rule, RNG, `sim.js` string, save schema, reference expectation or threshold change;
+all wording changes live in the display formatter.
 
-**Not yet verified:** no 10-minute exception run (session is a few minutes per viewport), the full 19-item capture
-matrix, and the reference suite (`tests/ref_planets.js`) on candidate vs base — C-A2/C-A3 own the base pin.
+**Next, in order:** GPT-6.2's G-A2b re-audit of `9e5f3d9`; then the formal captures and regression comparison against
+`5011a3c` at 1400×850 and 400×850; then I release H-A2 with a release note; then Codex runs C-A3.
+
+**Queued, not started:** F-A3 DESIGNER-001, F-A4 CONVERSE-001, F-B0 LIVING-GLOBE dry-run inventory.

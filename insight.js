@@ -23,7 +23,7 @@
   function tech(P, sp) {
     const C = Culture(), out = C.outlook(sp), L = sp.learning, known = sp.skills || {};
     const knownSet = new Set(Object.keys(known)), SN = {}; for (const c of C.SKILLS) SN[c.id] = c.name;
-    const missing = sk => sk.after.filter(a => !(Array.isArray(a) ? a.some(z => knownSet.has(z)) : knownSet.has(z)))
+    const missing = sk => sk.after.filter(a => !(Array.isArray(a) ? a.some(z => knownSet.has(z)) : knownSet.has(a)))
       .map(a => Array.isArray(a) ? a.map(z => SN[z] || z).join(' or ') : (SN[a] || a));
     /* R5: a skill with unknown prerequisites is not within reach, whatever the body would allow. */
     const rows = C.SKILLS.map(sk => {

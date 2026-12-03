@@ -143,7 +143,7 @@
       if (window.Culture) for (const k of Culture.SKILLS) SN[k.id] = k.name;
       /* R5: "within reach" needs its prerequisites actually known, not merely possible in this body. */
       const prereq = s => { const K = window.Culture && Culture.SKILLS.find(c => c.id === s.id); if (!K) return [];
-        return K.after.filter(a => !(Array.isArray(a) ? a.some(z => known.has(z)) : known.has(z)))
+        return K.after.filter(a => !(Array.isArray(a) ? a.some(z => known.has(z)) : known.has(a)))
           .map(a => Array.isArray(a) ? a.map(z => SN[z] || z).join(' or ') : (SN[a] || a)); };
       const reach = s => { try { return Culture.check(x, s.id, known).ok; } catch (e) { return false; } };
       const can = o.filter(s => reach(s)).length;
