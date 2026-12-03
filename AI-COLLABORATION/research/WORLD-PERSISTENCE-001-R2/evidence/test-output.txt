@@ -1,0 +1,172 @@
+TAP version 13
+# Subtest: F01 actual extracted save counts reconcile
+ok 1 - F01 actual extracted save counts reconcile
+  ---
+  duration_ms: 2.465617
+  type: 'test'
+  ...
+# Subtest: F02 real empty settlement stays empty
+ok 2 - F02 real empty settlement stays empty
+  ---
+  duration_ms: 1.32048
+  type: 'test'
+  ...
+# Subtest: F03 source cell indices map to canonical grid
+ok 3 - F03 source cell indices map to canonical grid
+  ---
+  duration_ms: 0.299752
+  type: 'test'
+  ...
+# Subtest: F04 actual occupancy resolves settlement-scoped lines
+ok 4 - F04 actual occupancy resolves settlement-scoped lines
+  ---
+  duration_ms: 0.297479
+  type: 'test'
+  ...
+# Subtest: F05 actual style version and current display separate
+ok 5 - F05 actual style version and current display separate
+  ---
+  duration_ms: 0.270989
+  type: 'test'
+  ...
+# Subtest: F06 frozen source and repeated observation unchanged
+ok 6 - F06 frozen source and repeated observation unchanged
+  ---
+  duration_ms: 0.912095
+  type: 'test'
+  ...
+# Subtest: F07 projection does not retain mutable source references
+ok 7 - F07 projection does not retain mutable source references
+  ---
+  duration_ms: 0.217819
+  type: 'test'
+  ...
+# Subtest: F08 no physical identities or counts fabricated
+ok 8 - F08 no physical identities or counts fabricated
+  ---
+  duration_ms: 0.636059
+  type: 'test'
+  ...
+# Subtest: F09 settlement ordering irrelevant
+ok 9 - F09 settlement ordering irrelevant
+  ---
+  duration_ms: 0.586274
+  type: 'test'
+  ...
+# Subtest: F10 world namespaces distinguish equal seeds
+ok 10 - F10 world namespaces distinguish equal seeds
+  ---
+  duration_ms: 1.474323
+  type: 'test'
+  ...
+# Subtest: F11 snapshot-local keys not persistent across years or snapshots
+ok 11 - F11 snapshot-local keys not persistent across years or snapshots
+  ---
+  duration_ms: 0.733115
+  type: 'test'
+  ...
+# Subtest: A01 missing explicit world/snapshot refused
+ok 12 - A01 missing explicit world/snapshot refused
+  ---
+  duration_ms: 0.195355
+  type: 'test'
+  ...
+# Subtest: A02 duplicate settlement refused
+ok 13 - A02 duplicate settlement refused
+  ---
+  duration_ms: 0.205359
+  type: 'test'
+  ...
+# Subtest: A03 duplicate household line refused
+ok 14 - A03 duplicate household line refused
+  ---
+  duration_ms: 0.152199
+  type: 'test'
+  ...
+# Subtest: A04 invalid cell refused
+ok 15 - A04 invalid cell refused
+  ---
+  duration_ms: 0.191299
+  type: 'test'
+  ...
+# Subtest: A05 dangling owner retained as uncertainty
+ok 16 - A05 dangling owner retained as uncertainty
+  ---
+  duration_ms: 0.19262
+  type: 'test'
+  ...
+# Subtest: A06 vacant owner anomaly not silently treated as occupied
+ok 17 - A06 vacant owner anomaly not silently treated as occupied
+  ---
+  duration_ms: 0.170337
+  type: 'test'
+  ...
+# Subtest: A07 unknown lifecycle not silently mapped
+ok 18 - A07 unknown lifecycle not silently mapped
+  ---
+  duration_ms: 0.165009
+  type: 'test'
+  ...
+# Subtest: A08 fallback architecture is not historical fact
+ok 19 - A08 fallback architecture is not historical fact
+  ---
+  duration_ms: 0.161393
+  type: 'test'
+  ...
+# Subtest: A09 rich overlay separated from recorded style
+ok 20 - A09 rich overlay separated from recorded style
+  ---
+  duration_ms: 0.196426
+  type: 'test'
+  ...
+# Subtest: A10 old footing does not inherit current lineage style
+ok 21 - A10 old footing does not inherit current lineage style
+  ---
+  duration_ms: 0.203908
+  type: 'test'
+  ...
+# Subtest: A11 ruin summary not expanded into invented homes
+ok 22 - A11 ruin summary not expanded into invented homes
+  ---
+  duration_ms: 0.231278
+  type: 'test'
+  ...
+# Subtest: A12 fractional households preserved
+ok 23 - A12 fractional households preserved
+  ---
+  duration_ms: 0.277187
+  type: 'test'
+  ...
+# Subtest: A13 missing house list differs from known empty list
+ok 24 - A13 missing house list differs from known empty list
+  ---
+  duration_ms: 0.379062
+  type: 'test'
+  ...
+# Subtest: A14 NaN condition rejected
+ok 25 - A14 NaN condition rejected
+  ---
+  duration_ms: 0.270568
+  type: 'test'
+  ...
+# Subtest: A15 missing lineage reported without invented architecture
+ok 26 - A15 missing lineage reported without invented architecture
+  ---
+  duration_ms: 0.239491
+  type: 'test'
+  ...
+# Subtest: A16 malformed style chronology rejected
+ok 27 - A16 malformed style chronology rejected
+  ---
+  duration_ms: 0.287984
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78.214337

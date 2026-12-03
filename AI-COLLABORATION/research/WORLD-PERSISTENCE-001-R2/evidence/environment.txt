@@ -1,0 +1,4 @@
+Linux 6.18.64 x86_64
+v22.16.0
+Host runtime: NOT RUN (container cannot resolve github.com; no mounted source checkout).
+PowerShell runtime: NOT AVAILABLE.
