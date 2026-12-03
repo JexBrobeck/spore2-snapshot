@@ -6,7 +6,7 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 #stage .mapwrap { position: absolute; inset: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: hidden; }
 #stage canvas#map { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; touch-action: none; border-radius: 0; background: #070b14; }
 /* glass panels over the map */
-#stage .fr-glass, #stage .fr-top > *, #stage .fr-right > button, #stage .fr-layers, #stage .fr-bottom > .probe, #stage .fr-legend, #stage .fr-sheet, #stage .fr-toolcard, #stage .fr-welcome, #stage .fr-legbtn, #stage .fr-tools, #stage .fr-advice {
+#stage .fr-glass, #stage .fr-top > *, #stage .fr-right > button, #stage .fr-layers, #stage .fr-bottom > .probe, #stage .fr-legend, #stage .fr-sheet, #stage .fr-toolcard, #stage .fr-welcome, #stage .fr-legbtn, #stage .fr-tools, #stage .fr-advice, #stage .fr-observe {
   background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.28); }
 
 /* ----- top ----- */
@@ -25,10 +25,22 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 .fr-icon { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 9px; }
 .fr-icon span { display: none; }
 .fr-icon[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
-.fr-crumbs { position: absolute; z-index: 5; top: calc(var(--safeT) + var(--pad) + 168px + var(--st, 0px)); left: 50%; transform: translateX(-50%); max-width: 60vw; margin: 0 !important; padding: 3px 10px; border-radius: 99px; background: rgba(15,22,34,.62); color: #dfe6ef !important; font-size: 11.5px !important; }
+/* --ch is the measured bottom of the clock row (incl. the story strip), set by frame.js: the crumb sits just below it. */
+.fr-crumbs { position: absolute; z-index: 5; top: var(--ch, calc(var(--safeT) + var(--pad) + 168px + var(--st, 0px))); left: 50%; transform: translateX(-50%); max-width: min(92vw, 60ch); margin: 0 !important; padding: 3px 10px; border-radius: 99px; background: rgba(15,22,34,.62); color: #dfe6ef !important; font-size: 11.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fr-crumbs b { color: #fff !important; }
 .fr-crumbs:empty { display: none; }
 .fr-banners { position: absolute; z-index: 7; top: calc(var(--safeT) + var(--pad) + 194px + var(--st, 0px)); left: 50%; transform: translateX(-50%); width: min(92vw, 560px); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+/* VISUAL-005 M4: on a phone the camera column owns the right edge. A centred banner used to run underneath the 3D toggle
+   and the zoom buttons, clipping its own text; it now stops short of them and reads from the left. */
+@media (max-width: 899px) {
+  .fr-banners { left: calc(var(--safeL) + var(--pad)); right: calc(var(--safeR) + var(--pad) + 56px); width: auto; transform: none; align-items: stretch; }
+  .fr-banner { text-align: left; }
+
+  /* The advice card shares the banner's row on a phone and was drawn underneath it, unreadable. The banner is the
+     transient message and the goal card above already carries the standing hint, so the advice yields the row — even
+     when it has been opened, which sets display with !important. */
+  .fr-advice, .fr-advice.open { display: none !important; }
+}
 .fr-banner { background: #e8a33c; color: #1d1305; font: 600 12.5px/1.3 var(--display); padding: 6px 14px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.35); text-align: center; opacity: 0; transform: translateY(-10px); transition: opacity .25s, transform .25s; max-width: 100%; }
 .fr-banner.in { opacity: 1; transform: none; }
 .fr-banner.war, .fr-banner.loss { background: #d9604c; color: #fff; } .fr-banner.life { background: #7fc46a; color: #0e2108; } .fr-banner.cool { background: #8cc3ea; color: #08202f; } .fr-banner.folk { background: #e7d3a4; }
@@ -90,6 +102,27 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 .fr-close { width: 36px; height: 36px; padding: 0; border-radius: 50%; font: 600 20px/1 var(--display); background: #c4543f; color: #fff; border-color: transparent; }
 .fr-sheetbody { overflow-y: auto; padding: 12px 14px 20px; flex: 1; overscroll-behavior: contain; }
 .fr-sheetbody .tabpanel { gap: 12px; }
+/* VISUAL-003: in the system activity the actions come first and the planet's record scrolls beneath them, so a phone
+   keeps both the world being inspected and the way onward on screen. Capabilities are unchanged; only the order is. */
+body[data-activity="system"] #legend .sys { display: flex; flex-direction: column; max-height: 46vh; }
+/* VISUAL-003 V-07: in the system activity the advice line belongs to shaping and observing, and the subject region stays
+   clear; the panel takes less of a phone's screen. */
+body[data-activity="system"] .fr-advice { display: none !important; }
+@media (max-width: 620px) { body[data-activity="system"] #legend .sys { max-height: 34vh; } }
+.sc-disc { margin: 8px 0 2px; padding: 6px 8px; border-top: 1px dashed var(--line); font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.sc-disc small { display: block; opacity: .8; font-size: 10.5px; }
+body[data-activity="system"] #legend .sc-bar { order: -1; }
+body[data-activity="system"] #legend #sysinfo { overflow: auto; min-height: 0; }
+/* A flex child needs min-height: 0 to shrink; without it the long stat list overflowed the card and the action bar was
+   clipped off the top, which on a phone hid "go to surface" behind the header. */
+/* Only the figures may shrink; the buttons keep their size, so the action row is never squeezed to a sliver. */
+#legend .sys > .sc-bar, #legend .sys > .sc-look { flex: 0 0 auto; }
+#legend .sys > #sysinfo { flex: 1 1 auto; min-height: 0; }
+/* VISUAL-003: the activity chip — what the player is doing, so the interface that follows makes sense. */
+.fr-activity { align-self: center; font: 600 11.5px var(--body); letter-spacing: .02em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+/* VISUAL-005 M4: inside the status card it is a caption, not another floating panel; it no longer claims a row of the
+   top grid, so the top stack is shorter and the breadcrumb sits higher over the world. */
+.fr-status .fr-activity { align-self: flex-start; border: 0; padding: 0; margin-top: 1px; font: 500 9.5px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 @media (min-width: 900px) {
   .fr-sheet { left: auto; top: calc(var(--safeT) + var(--pad) + 66px); right: var(--pad); bottom: var(--pad); width: 400px; height: auto; border-radius: 14px; }
   .sheet-open .fr-right { right: calc(var(--pad) + 412px); }
@@ -99,7 +132,8 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
   .fr-top { grid-template-columns: auto 1fr auto; grid-template-areas: "status time icons"; }
   .fr-time { align-self: center; }
   .fr-status { max-width: 340px; }
-  .fr-crumbs { top: calc(var(--safeT) + var(--pad) + 56px + var(--st, 0px)); }
+  /* On a phone the clock row is taller and wraps; the measured position above already accounts for it. */
+  .fr-crumbs { top: var(--ch, calc(var(--safeT) + var(--pad) + 56px + var(--st, 0px))); }
   .fr-advice { top: calc(var(--safeT) + var(--pad) + 74px + var(--st, 0px)); }
   .fr-tools { top: calc(var(--safeT) + var(--pad) + 130px + var(--st, 0px)); }
   .fr-toolcard { top: calc(var(--safeT) + var(--pad) + 130px + var(--st, 0px)); }
@@ -370,3 +404,54 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 .fr-status .gl-row .clock { flex: 1 1 140px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .fr-status { overflow: hidden; }
 .gl-s { display: none; } @media (max-width: 520px) { .gl-w { display: none; } .gl-s { display: inline; } }
+
+/* ----- observation chip: the organism picked on the 3D ground (VISUAL-004 M3 R2) -----
+   A small standing panel, not a banner: game events cannot overwrite it, it follows the selection by identity, and it
+   clears when the organism is gone. It sits where the tile card sits, because in the 3D surface view that card is empty. */
+/* lifted clear of the pause pill that sits centred on the bottom edge */
+.fr-observe { position: absolute; z-index: 6; left: calc(var(--safeL) + var(--pad)); bottom: calc(var(--safeB) + var(--pad) + 56px); width: min(calc(100% - 2 * var(--pad) - 150px), 300px); max-height: 138px; overflow-y: auto; overscroll-behavior: contain; padding: 8px 10px; font-size: 12px; line-height: 1.35; }
+.fr-observe[hidden] { display: none; }
+.fr-observe .ob-head { display: flex; align-items: baseline; gap: 6px; }
+.fr-observe .ob-head b { font: 600 13px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-observe .ob-kingdom { font: 500 9.5px var(--body); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); flex: none; }
+.fr-observe .ob-close { margin-left: auto; width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 8px; font-size: 15px; line-height: 1; flex: none; }
+.fr-observe .ob-line { color: var(--muted); margin-top: 2px; }
+.fr-observe .ob-traits { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+.fr-observe .ob-traits span { background: var(--chip); border-radius: 99px; padding: 1px 7px; font-size: 10.5px; }
+.fr-observe .ob-lin { margin-top: 4px; font-size: 10.5px; color: var(--muted); }
+.sheet-open .fr-observe, #stage[data-view="ground"] .fr-observe { display: none !important; }
+@media (max-width: 700px) {
+  .fr-observe { width: min(calc(100% - 2 * var(--pad) - 148px), 244px); max-height: 120px; padding: 7px 9px; }
+  .fr-observe .ob-traits span:nth-child(n+5) { display: none; }
+}
+
+/* ----- VISUAL-006 M5.5: observing one organism narrows the interface -----
+   The player who has tapped a creature is doing one job: reading it. The terrain-tool column and the clock-rate warning
+   are for a different job and they leave the view while the observation stands. Nothing is removed from the game: the
+   tools keep their handlers and their panel entry, and closing the observation (or tapping empty ground) brings the
+   column straight back. */
+#stage { --tools-fade: .18s ease; }
+/* M5 R2 (B5): fading a control is not hiding it. Opacity 0 left the tool column in the tab order and in the hit test, so
+   a control nobody could see could still be focused and pressed while an organism was being read. `visibility: hidden`
+   takes it out of both, and it is restored the moment the observation ends. */
+.fr-tools, .fr-rate { transition: opacity var(--tools-fade), visibility var(--tools-fade); }
+#stage.observing .fr-tools { opacity: 0; visibility: hidden; pointer-events: none; }
+#stage.observing .fr-rate { opacity: 0; visibility: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .fr-tools, .fr-rate { transition: none; } }
+
+/* ----- VISUAL-006 M5 R2 (B5): nothing on a phone may sit under the camera column -----
+   Measured at 320 px before this: the story strip spanned 13-307 while the 3D toggle starts at 272, so 35 px of the strip
+   and the toggle's own hit area were on top of each other — a control the player could not aim at reliably, and text that
+   ran under it. The banner already stopped short of the column; the story strip and the crumb did not. The id is here
+   deliberately: the base rules for both are defined above with the same class specificity, so a later rule of equal
+   weight would not win. */
+@media (max-width: 899px) {
+  /* A max-width alone was not enough: the strip is centred inside a container that still spans the whole width, so the
+     smaller box simply moved its edges *inward* and the right edge still landed under the column (measured at 400 px:
+     strip 36-364, toggle 352-392). The gutter has to be a margin on the item, inside its own flex line. */
+  #stage .fr-time .fr-story {
+    flex: 1 1 auto; width: auto; max-width: none;
+    margin-left: var(--pad); margin-right: calc(var(--pad) + 56px);
+  }
+  #stage .fr-crumbs { max-width: calc(100vw - var(--safeL) - var(--safeR, 0px) - 2 * var(--pad) - 56px); }
+}

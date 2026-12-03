@@ -1,0 +1,173 @@
+{
+  "revision": 4,
+  "commit": "this branch, revision 4 (see git log)",
+  "branch": "visual-003-m2-cosmic-exploration",
+  "generated": "2026-12-01",
+  "environment": {
+    "browser": "Chrome/158.0.0.0 (UA: Macintosh; Intel Mac OS X 10_15_7, AppleWebKit/537.36)",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+    "cores": 18,
+    "deviceMemory": 32,
+    "dpr": 2,
+    "viewport": "400x850 and 320x850, CDP Emulation.setDeviceMetricsOverride, isMobile",
+    "note": "Cloud browser driven by Playwright. Viewports and touch are emulated, not physical devices."
+  },
+  "a1_identity": {
+    "question": "Why did R3 record sameAfterLoad:false beside identityStable:true, and what is globeOrientation:null?",
+    "r3_fields": {
+      "before": "year 14, hash ad3384cc78c26c6b (taken BEFORE 160 simulation steps)",
+      "after": "year 17, hash c669b4da577279bc (taken AFTER those steps and a save/load)",
+      "sameAfterLoad": "computed as before.hash === after.hash, so false: the world had advanced three years, which is not a load defect",
+      "globeOrientation": "null because it was read while the renderer had no globe to report (the hook answers only in globe/system view); a null that could be misread as a failed measurement"
+    },
+    "authoritative_comparison": "advanced state immediately before serialization vs restored state immediately after, no step between",
+    "node_test": "tests/t_identity_roundtrip.js",
+    "measured": {
+      "yearBefore": 14,
+      "yearAdvanced": 18,
+      "simStep": 868,
+      "hashBeforeAdvance": "a071a366f4145857",
+      "hashAdvanced": "ef47073b2a593433",
+      "hashRestored": "ef47073b2a593433",
+      "sameVintage": true,
+      "sameAsPreAdvance": false,
+      "geographyHash": 3274374981,
+      "geographyStableAcrossAdvance": true,
+      "biomeMapHash": 2807787643,
+      "biomeMapAcrossLoad": "identical",
+      "textureKeyBefore": "12:144:72:14:high:2",
+      "textureKeyAfter": "12:144:72:18:high:2",
+      "futuresAgreeAfter40Steps": true,
+      "snapshotBytes": 3471287
+    },
+    "layers": {
+      "simulation": "Saves.hash(snapshot): must be identical across the round trip; is the only equality that answers 'did the save lose anything'",
+      "geography": "seeded relief (elev) + seed + grid size: independent of time, carried unchanged",
+      "presentation": "clock, rotation, texture key: derived, never saved, never compared for equality"
+    }
+  },
+  "a2_locked_orbit": {
+    "page_test": "tests/v_locked_orbit.js",
+    "fixture": "the current body's supported record field planet.p.locked set to 1, simulation paused, restored afterwards; no generation rule changed",
+    "measured": {
+      "body": "Ixlo",
+      "period": 1,
+      "tiltDegrees": 23.4,
+      "samples": 97,
+      "orbitSweepRad": 6.283185307179593,
+      "lockedLongitudeSpreadRad": 2.69e-14,
+      "lockedLatitudeSpreadRad": 1.15e-14,
+      "lockedOrientationTurnRad": 3.141592653589783,
+      "lockedPoleObliquitySpreadRad": 0.0,
+      "illuminationDotMin": 0.9999999999999997,
+      "freeControlLongitudeTurnRad": 6.366961111275339,
+      "framesPerSample": "each sample waited for the renderer frame counter to advance"
+    },
+    "renderer": "window.__vis3d.orientation(): the drawn mesh quaternion and the light the shader receives"
+  },
+  "a3_populated_lifecycle": {
+    "fixture": "settled.s2w.txt, year 45",
+    "node_test": "tests/t_lifecycle_populated.js",
+    "node_measured": {
+      "descents": 50,
+      "populatedTiles": 3,
+      "tiers": [
+        "high",
+        "mid",
+        "low"
+      ],
+      "tiles": [
+        "(9,27) 8p/3f/4a",
+        "(8,28) 8p/3f/4a",
+        "(7,30) 8p/3f/4a"
+      ],
+      "trianglesMax": 54906,
+      "callsMax": 21,
+      "geometriesMax": 26,
+      "geometrySeries": "26,26,26,26,26,26,24,26,... (constant per tile and tier, never climbing)",
+      "lowTierTriangles": 11758,
+      "highTierTriangles": 39716,
+      "heapStartMB": 14.9,
+      "heapEndMB": 27.9,
+      "rssStartMB": 108.7,
+      "rssEndMB": 132.4,
+      "heapVerdict": "reported for comparison only; a Node heap is not GPU memory and no forced GC was available"
+    },
+    "browser_measured": {
+      "descents": 12,
+      "cells": [
+        6210,
+        3897,
+        4040
+      ],
+      "textures": [
+        2
+      ],
+      "geometries": [
+        30,
+        31
+      ],
+      "calls": [
+        21,
+        23
+      ],
+      "triangles": [
+        41767,
+        46077
+      ],
+      "populations": [
+        "260 plants / 60 fungi / 11-15 animals",
+        "142 / 31 / 11-14",
+        "160 / 44 / 11-15"
+      ],
+      "note": "renderer.info().textures stayed at 2 across every descent; geometry count stayed within 30-31 and did not grow"
+    }
+  },
+  "a4_mobile": {
+    "emulated": true,
+    "physical_device": false,
+    "captures": {
+      "320": {
+        "file": "m2r4-close-320.png",
+        "crumbTop": 288,
+        "crumbVisible": true,
+        "horizontalOverflow": 0,
+        "calls": 23,
+        "triangles": 45573,
+        "plants": 260,
+        "fungi": 60,
+        "animals": 13
+      },
+      "400": {
+        "file": "m2r4-close-400.png",
+        "crumbTop": 288,
+        "crumbVisible": true,
+        "horizontalOverflow": 0,
+        "calls": 23,
+        "triangles": 45573,
+        "plants": 260,
+        "fungi": 60,
+        "animals": 13
+      },
+      "1400": {
+        "file": "m2r4-close-1400.png",
+        "crumbTop": 170,
+        "crumbVisible": true,
+        "horizontalOverflow": 0
+      }
+    },
+    "defect_found_and_fixed": {
+      "what": "at 400 px the breadcrumb was covered by the banner strip and the advice panel ('Next: ...'), which R3 never had visible during its measurement",
+      "before": "m2r4-crumb-overlap-before-400.png (crumb 234-255 under .fr-banners 234-274 and .fr-advice 238-282)",
+      "fix": "placeCrumbs measures the whole visible top stack (clock row, banners marked .in, advice with text), coalesced to one measurement per frame"
+    },
+    "touch": {
+      "maxTouchPoints": 5,
+      "singleTap": "globe probe moved from cell (18,43) to (11,21)",
+      "doubleTap": "descended to the first tap's cell (close view, 3D active)",
+      "cameraCancel": "system travel active true -> false after a touch on empty sky",
+      "zoomButtons": "on screen and reachable at both widths",
+      "knownLimitation": "the +/- button path did not reach the ground in this emulated run (the double-tap and wheel paths did); recorded, not fixed"
+    }
+  }
+}

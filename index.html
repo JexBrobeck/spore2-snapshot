@@ -257,7 +257,7 @@ body.using3d #map { visibility: hidden; }
   <div id="crumbs" class="crumbs" aria-label="Where you are"></div>
   <div class="mapwrap">
     <canvas id="map" width="864" height="432" aria-label="World map of the simulated planet"></canvas>
-    <canvas id="map3d" aria-label="The same planet and its solar system, drawn in 3D"></canvas>
+    <canvas id="map3d" tabindex="0" aria-label="The same planet and its solar system, drawn in 3D"></canvas>
     <div class="camctl" id="camctl"><span id="scalebar" role="status" aria-live="off"></span><button id="btn3d" aria-label="Switch the map between flat and 3D" aria-pressed="false">3D</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
     <div class="legend" id="legend"></div>
     <div class="legend" id="askbox" hidden><b id="askwho"></b> <span style="color:var(--muted)">Questions it would be glad to be asked (tap one, or type your own):</span><div class="btns" id="askchips"></div><div class="row" style="margin-top:6px;gap:6px"><input id="askin" type="text" maxlength="80" autocomplete="off" placeholder="Ask it anything…" aria-label="Ask this animal a question" style="flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid var(--line);font:inherit"><button id="askgo" class="org">Ask</button></div><div class="row" style="margin-top:4px;gap:6px"><button id="askcopy" class="org" title="Copy everything an AI needs to answer as this one, with your question">Copy for my AI</button><small id="askai" style="color:var(--muted)"></small></div><div id="askans"></div><details id="mindbox" style="margin-top:8px"><summary><b>Its mind, at work</b></summary><canvas id="mindcv" width="360" height="190" style="display:block;width:100%;height:auto;border-radius:8px;background:var(--chip)" aria-label="The evolved network of the animal you follow"></canvas><div id="mindcap" class="note"></div></details></div>
@@ -427,6 +427,7 @@ body.using3d #map { visibility: hidden; }
 <script src="ground.js"></script>
 <script src="battle.js"></script>
 <script src="clock.js"></script>
+<script src="presentation.js"></script>
 <script>
 
 'use strict';
@@ -467,6 +468,8 @@ else bootWhenReady();
     if (/[?&]lab(\b|=|&|$)/.test(location.search)) (function go() { if (window.__planet && window.Saves) window.__openLab(); else setTimeout(go, 300); })(); })();
 </script>
 <script src="editor.js"></script>
+<script src="vis3d-nav.js"></script>
+<script src="vis3d-cache.js"></script>
 <script src="vis3d-surface-core.js"></script>
 <script src="vis3d-loader.js"></script>
 </body>

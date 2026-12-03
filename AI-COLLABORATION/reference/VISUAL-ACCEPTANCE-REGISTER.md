@@ -1,0 +1,115 @@
+# Visual acceptance register — M1 to M5
+
+**Purpose.** Close the verification gaps the audit named for Track A *without* declaring any milestone accepted, and establish the ancestry and dependency relationship between M1 and the visual milestones built after it.
+
+**Rule this register enforces.** A later milestone being implemented, tested and captured does not accept an earlier one. M1 has no formal acceptance and is not accepted by implication of M2–M5.
+
+**Date:** 2026-12-01. **Canonical:** `main` = `be6c610`, unchanged.
+
+---
+
+## 1. Ancestry and dependency
+
+Verified in this repository with `git merge-base --is-ancestor` for every consecutive pair:
+
+| Step | Commit | Branch | Contains | Depends on |
+| --- | --- | --- | --- | --- |
+| Canonical baseline | `be6c610` | `main` | PERF-002 successor evidence | — |
+| M1 (visual foundation) | `a4891fd` / earlier M1 work, archived in `codex/collab-001-m1-evidence` `964cff5` | `codex/collab-001-m1-evidence` | the living-tile renderer, its frame recorder and budgets | canonical baseline |
+| M2 | `982d5c8` | `visual-003-m2-cosmic-exploration` | presentation clock, rotation, atmosphere, system view | M1 |
+| M3 | `457afd6` | `visual-004-m3-living-worlds` | trait-shaped organisms, observation chip | M2 |
+| M3 R2 | `f20f36f` | `visual-004-m3-living-worlds` | record-derived anatomy, coordinated motion, botanical/fungal differentiation | M3 |
+| M4 | `188a496` | `visual-005-m4-planetary-immersion` | one look derived from the record: atmosphere, clouds, sea, orbit tilt, ground light | M3 R2 |
+| M5 | `visual-006-m5-living-planet` | same name | continuous geography, exploration continuity, one star, biodiversity proportions, observing interface | M4 |
+
+Every step is a *visual* dependency on the step before it; none of them is an acceptance of the step before it. The chain is linear and no branch contains a merge from another visual branch.
+
+## 2. Evidence inventory
+
+| Milestone | Model tests | Browser captures | Document |
+| --- | --- | --- | --- |
+| M1 | `t_vis3d`, `t_vis3d_surface`, `t_vis3d_surface_render`, `t_rendered_frame` | M1 render set | `VISUAL-002-M1-PERF-001-INVESTIGATION.md` |
+| M2 | `t_presentation`, `t_orbit_cycle`, `t_m3_visuals` | M2 preview set | `VISUAL-003-M2-COSMIC-EXPLORATION-PREVIEW.md` |
+| M3 / M3 R2 | `t_m3_visuals`, `t_m3r2_biology` | `visual-004-m3r2-preview/` (3 captures + evidence JSON) | `VISUAL-004-M3-LIVING-WORLDS.md`, `VISUAL-004-M3R2-BIOLOGICAL-FIDELITY.md` |
+| M4 | `t_m4_immersion` | `visual-005-m4-preview/` (9 captures + evidence JSON) | `VISUAL-005-M4-PLANETARY-IMMERSION.md` |
+| M5 | `t_m5_geography`, `t_m5_exploration` | `visual-006-m5-preview/` (16 captures + evidence JSON, incl. three M4 baselines) | `VISUAL-006-M5-LIVING-PLANET.md` |
+
+## 3. Register
+
+| Item | Disposition | Basis | Outstanding |
+| --- | --- | --- | --- |
+| VISUAL-002 M1 | **Pending** | Implementation exists and its model suites pass; no formal acceptance was ever recorded | Independent visual review of the M1 captures; formal acceptance decision |
+| VISUAL-003 M2 | **Conditional** | R3 disposition recorded; suites pass | Page-level acceptance in a supported environment |
+| VISUAL-004 M3 | **Conditional** | Superseded visually by M3 R2 | Formal acceptance |
+| VISUAL-004 M3 R2 | **Conditional** | 52-check biology suite; three captures; organism tracking evidence | Independent visual judgement of lineage distinguishability at a glance |
+| VISUAL-005 M4 | **Conditional** | 14-check look suite; nine captures; budgets within | Page gates; physical-device verification; frame pacing (now measured for M5 and M4 in one environment, see §5) |
+| VISUAL-006 M5 | **Submitted** | 35 new checks; 303 regression checks; 16 captures; pacing measured before and after | Audit; page gates; the open pacing question in §5 |
+| VISUAL-006 M5 R2 | **Submitted** | Branch `visual-006-m5-living-planet` at `0b5b950`; 27-check R2 suite; 49 suites / 946 checks green (two invocations, see §4); worker field, waterline, shoreline vegetation, entry wash and narrow-screen controls each measured; three captures | Audit; page gates; real-hardware pacing (§5) |
+| VISUAL-006 M5 R3 | **Submitted** | R3 implementation `3826240`, corrections `8503589`; 64-check R3 suite; 215 checks across the touched suites; cold navigation measured cold/warm/duplicate/superseded in a browser session, and the texture lifecycle reduced to zero allocations on a cache hit (three disposals and three allocations before). Codex's independent verification then found two further defects, both answered in `8503589`: the frame verifier restated the pre-M5-R2 seabed pose, so every animal in water failed by up to 4.4 cm (the two failing page checks of 26 — the pose rule is now one exported function, `core.bodyY`), and a same-seed replacement kept the previous world's geography (the world test is now also the planet object and the save generation, and the remembered-field map keyed by seed+grid is removed). Codex's R3 verification then reported four further items, all answered in `573ab7e`: an unsuccessful worker reply was handled before its request identity was checked (now `Vis3DCache.geoReply`, identity first, so an obsolete reply is stale whether it succeeded or failed); a lost context left the field worker running with a pending key (now `geoWorkerStop` on loss and on disposal); `geo()` could not tell an ordinary refresh lag from post-replacement staleness (now reports the installed and live world and field, the last decision, per-decision counters and how many incarnations were replaced); and the observation toolbar dropped keyboard focus (the column is now inert, focus moves into the chip, Escape closes it, and closing returns focus to the now-focusable 3D canvas). The R3 suite is now 82 checks and the twelve touched suites total **378 checks, 0 failures**; `t_m5r2`'s "a different world is still drawn synchronously" had been red since `8503589` (a stale regex, not a regression) and is repaired in the same commit. GPT's corrective audit then found two more, both answered in `1c70c8a`: the rendered-frame verifier's tolerance let a non-finite component through on either side, because `Math.abs(NaN) > slack` is false (non-finite components are now rejected before any tolerance, with twelve negative checks, `t_rendered_frame` 51 → 63), and a same-seed replacement whose first field was identical returned `'none'`, leaving the live texture and the bookkeeping on the incarnation that had been replaced (identity is now decided before any field key, and a replacement abandons the pending reply even on a matching key, `t_m5r3` 82 → 94) | Independent verification of the 26 page checks by Codex; page gates; hardware frame pacing; the year-vs-data refresh policy reviewed as a simulation-visibility decision |
+| VISUAL-007 M6 Continuous World | **Recorded, not started** | Director directive of 2026-12-01; system audit in the roadmap; architecture proposal submitted for audit | Independent audit of the proposal; the spike-0 measurements that set chunk size; the four decisions in the proposal §18 |
+| VISUAL-008 M7 Building Civilization | **Recorded, not started** | Directive; existing building, works and town-layout systems audited in the roadmap §3 | Its own architecture audit before any code; the building-identity decision (pin index identity or authorise a schema change) |
+| VISUAL-009 M8 Living Civilization · VISUAL-010 M9 Historical Landscapes · VISUAL-011 M10 Unified Experience | **Recorded, not started** | Directive; dependency order in the roadmap §4–§5 | Depend on M6 and M7; M8 additionally needs the decorative-versus-authoritative boundary specified before it is built |
+| Canonical visual integration | **Not authorised** | Director instruction | Director decision |
+
+### 3.1 M5 R3: what is approved, what is verified, what is still pending
+
+Kept as separate levels on purpose, because they are not the same claim and must not be read as one.
+
+| Level | Status for M5 R3 |
+| --- | --- |
+| Source approval (independent review) | **Approved in principle** by GPT's review: the shared `bodyY` contract, runtime world identity (planet object plus save generation) and removal of the stale `fieldFor` lookup. The review's own findings (A1, A2) are answered in `1c70c8a`; approval in principle is not acceptance. |
+| Model verification (this repository) | **Green**: 402 checks across the twelve suites named in the R3 row, on the tree that carries `1c70c8a`. |
+| Independent browser verification | **Pending, and not substituted for**: the full 26-check phone/desktop page suite and the end-to-end replacement reproduction remain Codex's, in an environment where Chromium and the page gates run. The scripted cloud-browser observations in `VISUAL-006-M5R3-NAVIGATION-AND-RESOURCES.md` §7.4–7.5 are supporting evidence from this session, not that suite. |
+| Acceptance | **Pending.** No M5 R3 page acceptance is claimed, and no PERF-003 resolution is claimed. |
+
+## 4. Verification executed this cycle
+
+Executed and recorded, not inferred:
+
+- **Ancestry** — `git merge-base --is-ancestor` over each consecutive pair above; all true.
+- **Branch preservation** — every visual branch still exists at the commit recorded here; nothing was force-updated or rewritten.
+- **Model regression on the M5 branch** — `t_presentation` 45, `t_orbit_cycle` 20, `t_m3_visuals` 29, `t_m3r2_biology` 52, `t_m4_immersion` 14, `t_m5_geography` 18, `t_m5_exploration` 17, `t_vis3d` 36, `t_vis3d_surface` 54, `t_vis3d_surface_render` 10, `t_rendered_frame` 43. 338 checks, 0 failures.
+- **The whole regression tier** — `node tests/run.js --full --skip knockouts` on the committed tree at M5 R2: **49 of 49 executed suites green, 946 checks, 0 failures.** `knockouts` is the one suite excluded, by name, because it costs about two hours and this milestone touches no simulation file; the exclusion is reported, not hidden. The tier took **two invocations**: the cloud runner restarted mid-run, killing the first at `t_pace_wars` after 28 suites (388 checks), and the second ran the remaining 21 suites (558 checks) on the identical tree — so every suite in the tier ran once, and neither log contains a `FAIL`. (For comparison, the 45/45 and 777 checks the audit acknowledged were the *quick* tier, which remains a smaller claim.) The tier is Node only: it says nothing about page-level behaviour, which is covered by the manual browser evidence in §4 and is still not an automated page gate.
+- **Responsive captures at 320, 400, 850 and 1400 px** for globe, system and surface, with horizontal overflow measured (0 at every width).
+- **Organism observation** — a tap on a fungus produced the chip with kingdom, form, behaviour and traits, the `observing` stage class, a cleared tool column, and a 236 × 120 chip at 400 px.
+- **Camera navigation** — a globe drag of 280 px changed the yaw to −8.716954 rad and the descent inherited exactly that heading; the globe's own fit distance was measured at four widths and equals the requested fit at each.
+- **Repeated scene transitions** — globe ↔ system ↔ surface cycled repeatedly across sessions without a fallback, a lost context or a stale texture; each transition's draw calls and triangles were read from the renderer.
+- **Frame pacing, measured separately from budgets** — see §5.
+
+**M5 R3 cycle (implementation `3826240`).** Ten suites touched by the changed files were re-run: `t_m5r3` (new, 52 checks), `t_m5r2` (27), `t_vis3d` (36), `t_vis3d_surface` (54), `t_rendered_frame` (43), `t_m4_immersion` (14), `t_m5_geography` (18), `t_m5_exploration` (17), `t_runner_gate` (12), `t_saves_model` (15) — **288 checks, 0 failures**. The full tier was not re-run for this package. Browser evidence for both defects comes from a scripted cloud-browser session: cold card 1.4 ms (was 1,461 ms of world generation), cold entry 1,223 / 929 ms behind a painted loading state, warm entry 0 ms with year and play state preserved, duplicate press one build, superseded build never made; field first build 53–87.6 ms then a 122–259 ms worker refinement, warm hit 0 allocations and 0 disposals, and the 23-installs-in-4.4 s rebuild storm reduced to 1 in 3.6 s. The cloud browser is throttled to ~200 ms frames, so no frame-time claim is made.
+
+## 5. Frame pacing, stated exactly
+
+Method: `window.__vis3d.bench`, the intervals of the presented canvas. Environment: headless cloud browser, Chromium, WebGL2, `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro)`, device scale factor 2.
+
+| Measurement | Median | p95 |
+| --- | --- | --- |
+| Tab with the 3D layer off | 16.7 ms | 33.3 ms |
+| M4 globe (`188a496`), 1400 × 900 | 183.4 ms | 216.7 ms |
+| M5 globe, 1400 × 900 | 183.3 ms | 233.2 ms |
+| M5 system, 1400 × 900 | 33.4 ms | 50.1 ms |
+| M5 surface, 1400 × 900 | 183.3 ms | 183.4 ms |
+
+What this establishes: **no measurable difference in the median frame interval between the M4 and M5 globe** in the session where both were measured (183.4 ms against 183.3 ms; 16 and 11 frames).
+
+What it does **not** establish: equivalence of any kind. The samples are tens of frames, the tab's own frame ceiling varied threefold between sessions on the same host (16.7 ms in one, 50.1 ms in another), and a headless cloud browser is not a player's machine. "No measurable regression" is the honest form of the claim; "performance equivalent" is not, and no such claim is made here.
+
+**Update, M5 R2:** the unexplained gap has since been attributed by ablation, not left as a question. On one host, with the scene held constant, the globe's frame is about half two transparent shells (clouds ~109 ms, atmosphere ~33 ms), about a quarter the textured planet (~58 ms), and the rest the tab's own ceiling. Draw calls, triangles, compositing and JavaScript were each ruled out by measurement. See `PERF-004-FRAME-PACING.md`; the item stays open until it is measured on real hardware.
+
+## 6. Verification not executed (reported as unexecuted)
+
+1. **Automated page gates** (`tests/run.js --pages`): the local Chromium cannot launch here (missing system libraries, no root to install them). The browser evidence is manual driving of the cloud browser against the real build — measurements and captures, not an automated gate.
+2. **Save / load round trip in a browser** this cycle. The model suite covers it (`t_saves_model`, `t_identity_roundtrip`), and the browser path was not exercised here.
+3. **Selection clearing when an organism leaves the crop or dies** — covered by the M3 R2 page evidence, not re-exercised this cycle.
+4. **System-view camera travel and focus** — the code path is unchanged this cycle and was not re-exercised.
+5. **Physical devices, discrete GPUs, touch hardware.**
+6. **PERF-003 attribution** — blocked on Director authorisation of the default-branch workflow file; see `PERF-003-LANDING-VERIFICATION.md`.
+
+## 7. What would close the register
+
+- An acceptance decision on M1, made on its own evidence.
+- One automated page-gate run in an environment where Chromium starts (the workflow in `perf-003-attribution-landing` proves the project already knows how to get one).
+- Independent visual review of the captured sets, with the lineage-distinguishability question answered by a human looking at the contact sheets.
+- The pacing question in §5 attributed or explicitly accepted as an environment artefact.
+
+None of these is claimed to have happened.

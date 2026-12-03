@@ -1,0 +1,1290 @@
+{
+ "before": {
+  "seed": 12,
+  "W": 144,
+  "H": 72,
+  "year": 14,
+  "fp": 2619943935,
+  "key": "12:144:72:14:high:2",
+  "hash": "ad3384cc78c26c6b"
+ },
+ "advanced": {
+  "year": 17,
+  "fp": 2619943935,
+  "key": "12:144:72:17:high:2"
+ },
+ "after": {
+  "seed": 12,
+  "W": 144,
+  "H": 72,
+  "year": 17,
+  "fp": 2619943935,
+  "key": "12:144:72:17:high:2",
+  "hash": "c669b4da577279bc"
+ },
+ "sameAfterLoad": false,
+ "identityStable": true,
+ "fingerprintStableThroughLoad": true,
+ "globeOrientation": null,
+ "bodyKeys": [
+  {
+   "i": 0,
+   "name": "Vesren",
+   "key": "none",
+   "locked": false
+  },
+  {
+   "i": 1,
+   "name": "Drazar",
+   "key": "none",
+   "locked": false
+  },
+  {
+   "i": 2,
+   "name": "Ixlo",
+   "key": "12:144:72:17:low:2",
+   "locked": false
+  },
+  {
+   "i": 3,
+   "name": "Junren",
+   "key": "none",
+   "locked": false
+  },
+  {
+   "i": 4,
+   "name": "Ixeth",
+   "key": "none",
+   "locked": false
+  },
+  {
+   "i": 5,
+   "name": "Ethtau",
+   "key": "none",
+   "locked": false
+  }
+ ],
+ "transitions": {
+  "count": 50,
+  "system": {
+   "geo": {
+    "min": 39,
+    "max": 39,
+    "last": 39
+   },
+   "tex": {
+    "min": 10,
+    "max": 10,
+    "last": 10
+   },
+   "calls": {
+    "min": 23,
+    "max": 23,
+    "last": 23
+   },
+   "tris": {
+    "min": 18604,
+    "max": 18604,
+    "last": 18604
+   }
+  },
+  "globe": {
+   "geo": {
+    "min": 26,
+    "max": 39,
+    "last": 39
+   },
+   "tex": {
+    "min": 10,
+    "max": 10,
+    "last": 10
+   },
+   "calls": {
+    "min": 4,
+    "max": 4,
+    "last": 4
+   },
+   "tris": {
+    "min": 29120,
+    "max": 29120,
+    "last": 29120
+   }
+  },
+  "surface": {
+   "geo": {
+    "min": 41,
+    "max": 47,
+    "last": 41
+   },
+   "tex": {
+    "min": 10,
+    "max": 10,
+    "last": 10
+   },
+   "calls": {
+    "min": 2,
+    "max": 8,
+    "last": 2
+   },
+   "tris": {
+    "min": 8194,
+    "max": 29365,
+    "last": 8194
+   }
+  },
+  "allSurfaceBuilt": true,
+  "rows": [
+   {
+    "n": 0,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 26,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 1,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 43,
+     "tex": 10,
+     "calls": 4,
+     "tris": 13850,
+     "surface": true
+    }
+   },
+   {
+    "n": 2,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 46,
+     "tex": 10,
+     "calls": 7,
+     "tris": 16856,
+     "surface": true
+    }
+   },
+   {
+    "n": 3,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 4,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 5,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 6,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 7,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 8,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 9,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 10,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 43,
+     "tex": 10,
+     "calls": 4,
+     "tris": 14445,
+     "surface": true
+    }
+   },
+   {
+    "n": 11,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 12,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 13,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 14,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 15,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 16,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 17,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 18,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 19,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 20,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 21,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 22,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 23,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 24,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 25,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 26,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 27,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 28,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 29,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 30,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 31,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 47,
+     "tex": 10,
+     "calls": 8,
+     "tris": 18836,
+     "surface": true
+    }
+   },
+   {
+    "n": 32,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 33,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 34,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 35,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 46,
+     "tex": 10,
+     "calls": 7,
+     "tris": 21565,
+     "surface": true
+    }
+   },
+   {
+    "n": 36,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 45,
+     "tex": 10,
+     "calls": 6,
+     "tris": 29365,
+     "surface": true
+    }
+   },
+   {
+    "n": 37,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 38,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 39,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 40,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 41,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 43,
+     "tex": 10,
+     "calls": 4,
+     "tris": 14282,
+     "surface": true
+    }
+   },
+   {
+    "n": 42,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 46,
+     "tex": 10,
+     "calls": 7,
+     "tris": 18609,
+     "surface": true
+    }
+   },
+   {
+    "n": 43,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 44,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 45,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 46,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 47,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 48,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   },
+   {
+    "n": 49,
+    "t": 0,
+    "system": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 23,
+     "tris": 18604
+    },
+    "globe": {
+     "geo": 39,
+     "tex": 10,
+     "calls": 4,
+     "tris": 29120
+    },
+    "surface": {
+     "geo": 41,
+     "tex": 10,
+     "calls": 2,
+     "tris": 8194,
+     "surface": true
+    }
+   }
+  ]
+ },
+ "visibility": "visible"
+}

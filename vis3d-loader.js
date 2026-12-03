@@ -40,11 +40,16 @@
     const P = window.__planet || (typeof planet !== 'undefined' ? planet : null);
     const sys = typeof system !== 'undefined' ? system : null;
     if (!P || !sys) return null;
-    const B = sys.bodies, lay = M.orbitLayout(B), p = M.orbitPoint(B[cur], sys.t, lay[cur]);
+    /* VISUAL-003 V-01: the light must come from where the body is *drawn*, not from where the record has it. The bodies
+     * move on presentation time, so the star direction does too; authoritative system.t is read and never written. */
+    const tDisp = window.Presentation ? window.Presentation.systemDisplayT(sys.t) : sys.t;
+    const B = sys.bodies, lay = M.orbitLayout(B), p = M.orbitPoint(B[cur], tDisp, lay[cur]);
     const pt = (typeof patch !== 'undefined' && patch) ? patch : null;
     const k = pt ? pt.k : (typeof probeAt !== 'undefined' && probeAt ? probeAt.j * P.W + probeAt.i : -1);
     return {
-      planet: P, biomes: window.BIOMES, system: sys, bodies: B,
+      /* VISUAL-003: BIOMES is a top-level binding, not a window property, so `window.BIOMES` was always undefined and
+       * every cell of the 3D globe fell back to the grey default. Read the binding itself. */
+      planet: P, biomes: window.BIOMES || (typeof BIOMES !== 'undefined' ? BIOMES : null), system: sys, bodies: B,
       sel: (typeof sel === 'number' ? sel : cur), cur: (typeof cur === 'number' ? cur : 0),
       sun: M.sunDirection(p), // points from the planet toward its star, not outward
 
@@ -61,13 +66,31 @@
 
   function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; last = 0; }
 
+  /* VISUAL-004 M3 R2: the observation chip. The surface reports the organism the player picked; the chip follows it
+   * by identity (an agent id, not a screen point) and hides when the surface reports nothing. Only a change rewrites
+   * the DOM: the panel is checked once per frame, written when the record changes. */
+  let obsKey = '';
+  function observeSync() {
+    if (!mod || !mod.selection) return;
+    const sel = mod.selection();
+    const key = sel ? [sel.kind, sel.id, sel.name, sel.behaviour, sel.form].join('~') : '';
+    if (key === obsKey) return;
+    obsKey = key;
+    if (typeof window.__observe3d === 'function') window.__observe3d(sel || null);
+  }
+  function observeClear() {
+    obsKey = '';
+    if (typeof window.__observe3d === 'function') window.__observe3d(null);
+  }
+
   function tick(ts) {
     if (!active) return;
     raf = requestAnimationFrame(tick);
     if (!handles(curView())) { last = 0; return; }
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
     last = ts;
-    try { mod.frame(snapshot(), dt); } catch (err) { console.warn('3D frame failed:', err); fallback(); }
+    try { mod.frame(snapshot(), dt); } catch (err) { console.warn('3D frame failed:', err); fallback('frame', err); return; }
+    observeSync();
   }
 
   function start() { if (!raf && mod && handles(curView())) { last = 0; raf = requestAnimationFrame(tick); } }
@@ -76,15 +99,21 @@
   function apply() {
     const v = curView(), on = handles(v);
     document.body.classList.toggle('using3d', on);
+    if (window.Presentation) document.body.dataset.activity = window.Presentation.activityFor(v);
     if (on && mod) {
       try { mod.setMode(v === 'system' ? 'system' : v === 'close' ? 'surface' : 'globe'); size(); start(); }
-      catch (err) { console.warn('The 3D view could not switch modes; keeping the flat map:', err); fallback(); return; }
-    } else { stop(); if (mod && mod.surfaceExit) mod.surfaceExit(); }
+      catch (err) { console.warn('The 3D view could not switch modes; keeping the flat map:', err); fallback('mode', err); return; }
+    } else { stop(); observeClear(); if (mod && mod.surfaceExit) mod.surfaceExit(); }
     if (!on && shown && typeof draw === 'function') draw(); // only repaint the flat map if the 3D layer had been covering it
     shown = on;
   }
 
-  function fallback(reason) {
+  /* M5: why the 3D layer last stood down. A silent fallback to the flat map is indistinguishable from "this browser has
+   * no WebGL", which is exactly the ambiguity that made a rendering fault look like a capability limit. The reason and
+   * the error message are kept for the interface and for the page tests. */
+  let lastFallback = null;
+  function fallback(reason, err) {
+    lastFallback = { reason: reason || 'error', message: (err && (err.message || String(err))) || null, at: Date.now() };
     if (mod && mod.surfaceExit) mod.surfaceExit();
     active = false; stop(); shown = false;
     if (cap) cap.failed = true; // a lost context is not retried this session; the flat map is the reliable path
@@ -111,7 +140,7 @@
       return true;
     }).catch(err => {
       console.warn('3D layer could not start; keeping the 2D map:', err);
-      starting = null; mod = null; fallback();
+      starting = null; mod = null; fallback('start', err);
       say('The 3D view could not start here, so the map stays flat.');
       return false;
     });
@@ -129,6 +158,7 @@
   /* ---------- gestures on the 3D canvas ---------- */
   cv3.addEventListener('pointerdown', e => {
     if (!handles(curView())) return;
+    if (mod && mod.cancelTravel) mod.cancelTravel(); // a touch is a decision: it stops any camera move in progress
     ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { cv3.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
     if (ptr.size === 1) moved = 0;
@@ -148,36 +178,63 @@
     p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
     mod.orbit(dx, dy);
   });
+  /* QA-007: a tap is timed by the event that carried it, never by when its handler finished. The cold double tap
+   * failed because the first tap's handler built a planet (about 1,461 ms) and the second tap was then read as a new
+   * selection; event timestamps cannot be stretched that way. The gesture window itself is unchanged. */
+  const NAV = window.Nav3D || { TAP_MS: 400, isDoubleTap: (p, t, a, b) => p >= 0 && p === t && b - a < 400 };
   function lift(e, tap) {
     const had = ptr.delete(e.pointerId);
     if (ptr.size < 2) pinch = 0;
     if (!had || !tap || !active || !mod || moved > 8) return;
+    const at = e && typeof e.timeStamp === 'number' ? e.timeStamp : performance.now();
     const hit = mod.pick(e.clientX, e.clientY);
     if (!hit) return;
+    if (hit.organism) { // VISUAL-004 M3 R2: a tap on the ground opens the observation chip for what it found
+      observeSync();
+      return;
+    }
     if (hit.body !== undefined) {
-      const now = performance.now(), twice = lastBody === hit.body && now - lastTap < 400;
+      const twice = NAV.isDoubleTap(lastBody, hit.body, lastTap, at);
       if (typeof sel !== 'undefined') sel = hit.body;
       if (mod.focus) mod.focus(hit.body);
       if (typeof legendCard === 'function') legendCard();
       if (twice) { // a double tap steps to that planet, the way the card's "go" does
         lastTap = 0; lastBody = -1;
-        if (typeof switchTo === 'function') switchTo(hit.body);
-        if (typeof setView === 'function') setView('globe');
-      } else { lastTap = now; lastBody = hit.body; }
+        /* one door for entering: it ignores a duplicate press, shows the loading state while a cold world is made, and
+         * refuses to land the build if the player has picked another world in the meantime */
+        if (typeof enterPlanet === 'function') enterPlanet(hit.body, { view: 'globe' });
+        else if (typeof switchTo === 'function') { switchTo(hit.body); if (typeof setView === 'function') setView('globe'); }
+      } else { lastTap = at; lastBody = hit.body; }
     } else if (hit.cell >= 0) {
-      if (typeof probeAt !== 'undefined') probeAt = { i: hit.cell % planet.W, j: (hit.cell / planet.W) | 0 };
-      if (typeof showProbe === 'function') showProbe();
-      const now = performance.now(), twice = lastCell === hit.cell && now - lastTap < 400;
-      if (twice && typeof setView === 'function') { lastTap = 0; lastCell = -1; setView('close'); }
-      else { lastTap = now; lastCell = hit.cell; }
+      /* VISUAL-003 rev 4: the second tap of a double tap descends to the cell the *first* tap chose. Requiring both taps
+       * to land on the same cell made the gesture unreliable on a turning globe (the world moves between them), which is
+       * exactly the phone case it exists for. */
+      const twice = lastCell >= 0 && at - lastTap < NAV.TAP_MS;
+      if (twice && typeof setView === 'function') {
+        if (typeof probeAt !== 'undefined' && planet) probeAt = { i: lastCell % planet.W, j: (lastCell / planet.W) | 0 };
+        lastTap = 0; lastCell = -1; setView('close');
+      } else {
+        if (typeof probeAt !== 'undefined') probeAt = { i: hit.cell % planet.W, j: (hit.cell / planet.W) | 0 };
+        if (typeof showProbe === 'function') showProbe();
+        lastTap = now; lastCell = hit.cell;
+      }
     }
   }
   cv3.addEventListener('pointerup', e => lift(e, true));
   cv3.addEventListener('pointercancel', e => lift(e, false));
   function zoom3(f) {
+    const wasGlobe = curView() === 'globe';
     const r = mod.zoom(f);
     if (r === 'out' && typeof climbOut === 'function') climbOut();
-    else if (r === 'in' && typeof setView === 'function') setView('close');
+    else if (r === 'in' && typeof setView === 'function') {
+      /* VISUAL-003 V-05: arrive where the player was looking. Zooming in without having picked a cell lands on the cell
+       * under the centre of the view, so the descent is never to a stale or arbitrary location. */
+      if (wasGlobe && mod.centerCell) {
+        const k = mod.centerCell();
+        if (k >= 0 && typeof probeAt !== 'undefined' && typeof planet !== 'undefined' && planet) probeAt = { i: k % planet.W, j: (k / planet.W) | 0 };
+      }
+      setView('close');
+    }
   }
   cv3.addEventListener('wheel', e => {
     if (!handles(curView()) || !mod) return;
@@ -208,9 +265,20 @@
 
   window.__vis3d = {
     handles, enable, disable, apply, lost: () => lost,
-    active: () => active, info: () => (mod ? mod.info() : null), buffer: () => (mod ? mod.buffer : null),
+    /** M5: the reason the 3D layer last stood down, or null. Evidence, not a status message. */
+    fallback: () => lastFallback,
+    active: () => active,     info: () => (mod ? mod.info() : null), buffer: () => (mod ? mod.buffer : null),
+    /** VISUAL-004 M3 R2: clear the picked organism (the observation chip's close button). */
+    clearSelection: () => { if (mod && mod.clearSelection) mod.clearSelection(); observeClear(); },
+    selection: () => (mod && mod.selection ? mod.selection() : null),
     surfaceInfo: () => (mod && mod.surfaceInfo ? mod.surfaceInfo() : null),
     surfaceDebug: () => (mod && mod.surfaceDebug ? mod.surfaceDebug() : null),
+    /** VISUAL-006 M5.1: the built surface field — drawn resolution, land share, the authoritative grid behind it. */
+    geo: () => (mod && mod.geo ? mod.geo() : null),
+    /** VISUAL-006 M5.2: the heading a descent will inherit, and whether an arrival is in flight. */
+    transition: () => (mod && mod.transition ? mod.transition() : null),
+    /** VISUAL-003: presentation time, rotation basis, display clock and the rendering budget as measured. */
+    presentation: () => (mod && mod.presentation ? mod.presentation() : null),
     /** Sample the running frame interval for the performance evidence (not a simulation clock). */
     bench: seconds => new Promise(resolve => {
       const times = []; let last = 0; const start = performance.now(), span = (seconds || 10) * 1000;
@@ -225,6 +293,12 @@
       requestAnimationFrame(step);
     }),
     pick: (x, y) => (mod && handles(curView()) ? mod.pick(x, y) : null),
+    /** VISUAL-003 rev 3: is a camera move in progress (so "interruptible" can be checked, not guessed). */
+    travelActive: () => !!(mod && mod.travelActive && mod.travelActive()),
+    /** VISUAL-003 rev 3: the renderer's own orientation and light for a body, for the acceptance checks. */
+    orientation: i => (mod && mod.orientation && handles(curView()) ? mod.orientation(i) : null),
+    /** Point the system camera at a body (a tap does this for the player; the walkthrough needs it too). */
+    focus: i => { if (mod && mod.focus && handles(curView())) mod.focus(i); },
     /** Called by setView after the view changes. */
     sync: apply
   };

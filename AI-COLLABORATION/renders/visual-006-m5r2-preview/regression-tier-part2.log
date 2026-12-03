@@ -1,0 +1,47 @@
+Spore 2 tests — full
+ok   model t_pace_wars                  4 passed  0 failed  47.3 s
+ok   model t_mind                       4 passed  0 failed  5.8 s
+ok   model t_lineage                   19 passed  0 failed  0.3 s
+ok   model t_lineage_fate              33 passed  0 failed  2.4 s
+ok   model t_lost_lines                26 passed  0 failed  0.3 s
+ok   model t_extinct_cause             79 passed  0 failed  3.6 s
+ok   model t_tomb                      43 passed  0 failed  23.7 s
+ok   model t_env                        4 passed  0 failed  187.8 s
+ok   model t_presentation              45 passed  0 failed  0.0 s
+ok   model t_orbit_cycle               20 passed  0 failed  0.1 s
+ok   model t_identity_roundtrip        14 passed  0 failed  6.0 s
+ok   model t_lifecycle_populated       10 passed  0 failed  1.2 s
+ok   model t_m3_visuals                29 passed  0 failed  0.5 s
+ok   model t_m3r2_biology              52 passed  0 failed  0.1 s
+ok   model t_m4_immersion              14 passed  0 failed  0.0 s
+ok   model t_m5_geography              18 passed  0 failed  0.3 s
+ok   model t_m5_exploration            17 passed  0 failed  0.1 s
+ok   model t_m5r2                      27 passed  0 failed  0.0 s
+ok   model t_vis3d                     36 passed  0 failed  0.1 s
+ok   model t_vis3d_surface             54 passed  0 failed  0.1 s
+ok   model t_vis3d_surface_render      10 passed  0 failed  0.2 s
+
+Test                              Result  Passed Failed  Time
+model t_pace_wars                 ok           4      0  47.3 s
+model t_mind                      ok           4      0  5.8 s
+model t_lineage                   ok          19      0  0.3 s
+model t_lineage_fate              ok          33      0  2.4 s
+model t_lost_lines                ok          26      0  0.3 s
+model t_extinct_cause             ok          79      0  3.6 s
+model t_tomb                      ok          43      0  23.7 s
+model t_env                       ok           4      0  187.8 s
+model t_presentation              ok          45      0  0.0 s
+model t_orbit_cycle               ok          20      0  0.1 s
+model t_identity_roundtrip        ok          14      0  6.0 s
+model t_lifecycle_populated       ok          10      0  1.2 s
+model t_m3_visuals                ok          29      0  0.5 s
+model t_m3r2_biology              ok          52      0  0.1 s
+model t_m4_immersion              ok          14      0  0.0 s
+model t_m5_geography              ok          18      0  0.3 s
+model t_m5_exploration            ok          17      0  0.1 s
+model t_m5r2                      ok          27      0  0.0 s
+model t_vis3d                     ok          36      0  0.1 s
+model t_vis3d_surface             ok          54      0  0.1 s
+model t_vis3d_surface_render      ok          10      0  0.2 s
+
+ALL GREEN: 21 of 21 tests, 558 checks passed, 0 failed.

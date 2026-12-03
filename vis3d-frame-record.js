@@ -23,7 +23,7 @@ const SPEC_FIELDS = ['id', 'name', 'animal', 'fungus', 'diet', 'leafType', 'mode
 
 /**
  * The supported diagnostic workload, shared by the production renderer and its tests so the two cannot drift apart.
- * It covers the declared tier (160 animals) at the largest body plan the descriptors produce (17 parts, so 2720 parts)
+ * It covers the declared tier (160 animals) at the largest body plan the descriptors produce (18 parts, so 2880 parts)
  * and the production per-category slot total (`max(8, need × 25 + 8)` summing to 4104), with margin.
  */
 export const FRAME_LIMITS = Object.freeze({ maxAgents: 192, maxInstances: 6144 });

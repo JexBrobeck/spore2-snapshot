@@ -43,7 +43,7 @@
   }
   window.__fit = fit;
   new ResizeObserver(() => fit()).observe(stage);
-  window.__onView = v => { fit(); stage.dataset.view = v; legendMode(); };
+  window.__onView = v => { fit(); stage.dataset.view = v; legendMode(); if (window.__setActivity) window.__setActivity(v); };
 
   // ---------- top: status, time, banners ----------
   const top = el('div', 'fr-top'); stage.appendChild(top);
@@ -77,9 +77,113 @@
     rate.textContent = `${yr} years a minute` + (r.behind ? ` · ×${C.speed} asked, ×${r.x.toFixed(r.x < 10 ? 1 : 0)} reached: this device is behind` : '');
     rate.className = 'fr-rate' + (r.behind ? ' behind' : '');
   }, 700);
+  /* VISUAL-003 §4.7: an activity profile. Which job the player is doing decides which controls are offered; no capability
+     is removed, only its permanent presence on screen (the element stays, its handler still works, the tab still lists it). */
+  const actChip = el('div', 'fr-activity'); actChip.setAttribute('role', 'status'); actChip.setAttribute('aria-live', 'off');
+  const ACT_NAMES = { system: 'System exploration', planet: 'Planetary shaping', surface: 'Surface observation' };
+  window.__setActivity = v => {
+    const a = window.Presentation ? window.Presentation.activityFor(v) : (v === 'system' ? 'system' : v === 'globe' ? 'planet' : 'surface');
+    if (document.body.dataset.activity !== a) document.body.dataset.activity = a;
+    if (actChip.textContent !== ACT_NAMES[a]) actChip.textContent = ACT_NAMES[a];
+    const finder = document.querySelector('.finder'); if (finder) finder.hidden = a !== 'surface'; // finding a town is a surface job
+    const tabs = $('tabs'); if (tabs) tabs.dataset.activity = a;
+  };
+  /* VISUAL-005 M4: the activity chip belongs inside the status card. As a direct child of the top grid it claimed an
+     implicit row of its own, which made the top stack taller than the clock and pushed the breadcrumb down the world. */
+  left.appendChild(actChip);
+  window.__setActivity(__sys().view);
   const icons = el('div', 'fr-icons'); icons.setAttribute('role', 'tablist'); icons.setAttribute('aria-label', 'Panels'); top.appendChild(icons);
   const crumbs = $('crumbs'); stage.appendChild(crumbs); crumbs.classList.add('fr-crumbs');
+  /* VISUAL-003 rev 3/rev 4: where the breadcrumb sits is measured, not guessed. A fixed offset put it inside the clock
+     panel on a phone, where that panel wraps to three rows, and left it floating over the sky on a desktop.
+     Rev 4 widens the measurement: the banner strip and the advice panel are laid out at fixed offsets of their own, and on
+     a tall phone clock row both land on the crumb (the R3 capture had no advice visible, so it missed them). The crumb now
+     sits below every visible member of the top stack, and only below the ones that are actually showing: banners fade in
+     with class `in`, and the advice counts only with text in it, so the crumb does not hover under empty boxes. */
+  const topStackBottom = () => {
+    let bottom = Math.max(top.getBoundingClientRect().bottom, mid.getBoundingClientRect().bottom);
+    for (const b of stage.querySelectorAll('.fr-banner.in')) {
+      const r = b.getBoundingClientRect();
+      if (r.height > 0) bottom = Math.max(bottom, r.bottom);
+    }
+    const a = stage.querySelector('.fr-advice');
+    if (a && a.offsetParent !== null && (a.textContent || '').trim()) {
+      const r = a.getBoundingClientRect();
+      if (r.height > 0) bottom = Math.max(bottom, r.bottom);
+    }
+    return bottom;
+  };
+  const placeCrumbs = () => {
+    const sr = stage.getBoundingClientRect(), bottom = topStackBottom();
+    if (!bottom) return;
+    const h = Math.round(bottom - sr.top + 6);
+    if (stage.style.getPropertyValue('--ch') !== h + 'px') stage.style.setProperty('--ch', h + 'px');
+  };
+  /* Changes anywhere in the stage (a banner arriving, advice text rewritten, the clock row growing) are coalesced into
+     one measurement per frame, so a busy HUD cannot turn into a layout loop. */
+  let crumbRaf = 0;
+  const scheduleCrumbs = () => { if (crumbRaf) return; crumbRaf = requestAnimationFrame(() => { crumbRaf = 0; placeCrumbs(); }); };
+  placeCrumbs();
+  if (window.ResizeObserver) { new ResizeObserver(placeCrumbs).observe(top); new ResizeObserver(placeCrumbs).observe(mid); }
+  if (window.MutationObserver) new MutationObserver(scheduleCrumbs).observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
+  window.addEventListener('resize', placeCrumbs);
   const banners = el('div', 'fr-banners'); banners.setAttribute('role', 'status'); banners.setAttribute('aria-live', 'polite'); stage.appendChild(banners);
+  /* VISUAL-004 M3 R2: the observation chip for an organism picked on the 3D ground. It is deliberately not a banner:
+     a game event cannot overwrite it, and it follows the selection by identity, so a moving animal keeps it while an
+     organism that is gone clears it. Names and traits go in as text, never as markup. */
+  const obsChip = el('div', 'fr-observe'); obsChip.hidden = true; obsChip.setAttribute('role', 'status'); obsChip.setAttribute('aria-live', 'polite'); stage.appendChild(obsChip);
+  /* Codex's keyboard focus reproducer: while an organism is being observed the tool column is hidden by *visibility*, so
+   * a keyboard user standing on a tool button had their focus dropped to the body with nothing said, and no key closed
+   * the chip. The column is now inert while observing (so assistive tech agrees with the picture), Escape closes the
+   * observation, and closing puts focus back on the 3D canvas that produced the pick. */
+  let toolColRef = null;
+  const canvas3 = () => document.getElementById('map3d');
+  const setObserving = on => {
+    stage.classList.toggle('observing', on);
+    if (!toolColRef) return;
+    if (on) { toolColRef.inert = true; toolColRef.setAttribute('aria-hidden', 'true'); }
+    else { toolColRef.inert = false; toolColRef.removeAttribute('aria-hidden'); }
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || obsChip.hidden) return;
+    e.preventDefault();
+    if (window.__vis3d && window.__vis3d.clearSelection) window.__vis3d.clearSelection();
+  });
+  let obsSig = '';
+  window.__observe3d = rec => {
+    /* M5.5: while an organism is being observed, the map's editing tools and the speed readout step aside. The player is
+     * looking at one creature on one tile; the column of terrain tools and the rate warning are not part of that job. */
+    const inside = document.activeElement && ((toolColRef && toolColRef.contains(document.activeElement)) || obsChip.contains(document.activeElement));
+    setObserving(!!rec);
+    if (!rec) {
+      if (!obsChip.hidden) { obsChip.hidden = true; obsChip.textContent = ''; obsSig = ''; }
+      /* Only take focus back if it was in the panel that just went away; never steal it from the rest of the page. */
+      const c3 = canvas3(); if (inside && c3 && !c3.hidden && c3.focus) c3.focus();
+      return;
+    }
+    const sig = [rec.kind, rec.id, rec.name, rec.behaviour, rec.form, (rec.traits || []).join('|')].join('~');
+    if (sig === obsSig) return;
+    obsSig = sig;
+    obsChip.hidden = false;
+    obsChip.textContent = '';
+    const head = el('div', 'ob-head'), title = el('b', '', undefined);
+    title.textContent = rec.name || rec.kingdom || 'Organism';
+    head.appendChild(title);
+    const king = el('span', 'ob-kingdom'); king.textContent = rec.kingdom || ''; head.appendChild(king);
+    const shut = el('button', 'ob-close', '×'); shut.type = 'button'; shut.setAttribute('aria-label', 'Close the observation');
+    shut.addEventListener('click', () => { if (window.__vis3d && window.__vis3d.clearSelection) window.__vis3d.clearSelection(); });
+    head.appendChild(shut); obsChip.appendChild(head);
+    const line = el('div', 'ob-line'); line.textContent = [rec.behaviour, rec.form].filter(Boolean).join(' · '); obsChip.appendChild(line);
+    if (rec.traits && rec.traits.length) {
+      const tr = el('div', 'ob-traits');
+      for (const t of rec.traits.slice(0, 8)) { const s = el('span'); s.textContent = t; tr.appendChild(s); }
+      obsChip.appendChild(tr);
+    }
+    if (rec.lineage) { const lin = el('div', 'ob-lin'); lin.textContent = 'Lineage ' + rec.lineage.id + ' · ' + (rec.lineage.kingdom || ''); obsChip.appendChild(lin); }
+    /* If the keyboard was standing on a tool when the pick arrived, that tool has just gone inert; put focus somewhere
+     * real (the chip's close button) instead of letting it fall to the body. */
+    if (inside) { const b = obsChip.querySelector('.ob-close'); if (b) b.focus(); }
+  };
   const adv = $('advice'); if (adv) { stage.appendChild(adv); adv.classList.add('fr-advice'); }
 
   // ---------- VISUAL-005: the atlas rail — who controls time, and why ----------
@@ -213,6 +317,7 @@
   };
   const svg = p => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const toolCol = el('div', 'fr-tools'); toolCol.setAttribute('role', 'group'); toolCol.setAttribute('aria-label', 'Map tools'); stage.appendChild(toolCol);
+  toolColRef = toolCol;
   const toolCard = el('div', 'fr-toolcard'); toolCard.hidden = true; stage.appendChild(toolCard);
   const TIP = {
     inspect: ['Inspect', 'Tool', 'Tap to read a place'], raise: ['Raise land', 'Tool', 'Tap to lift the ground'], lower: ['Lower land', 'Tool', 'Tap to sink the ground'],

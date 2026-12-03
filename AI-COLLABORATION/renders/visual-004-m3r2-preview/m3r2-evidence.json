@@ -1,0 +1,69 @@
+{
+  "revision": "VISUAL-004 M3 R2 (biological visual fidelity)",
+  "branch": "visual-004-m3-living-worlds",
+  "parent": "457afd6 (M3 revision 1)",
+  "fixture": "tests/fixtures/settled.s2w.txt",
+  "capturedAt": "2026-12-01",
+  "browser": {
+    "chrome": "158.0.0.0",
+    "renderer": "ANGLE Metal (Apple M5 Pro)",
+    "dpr": 1,
+    "tier": "high",
+    "input": "synthesised pointer events on #map3d through vis3d-loader's own pointer handler (touch pointerType); viewports set with CDP Emulation.setDeviceMetricsOverride",
+    "physicalDevice": false
+  },
+  "surface": {
+    "tile": 6210,
+    "calls": 22,
+    "triangles": 76086,
+    "geometries": 25,
+    "plants": 260,
+    "fungi": 60,
+    "animals": 12,
+    "configuredCeiling": { "triangles": 135000, "calls": 48 },
+    "note": "counts are one presented frame on the captured tile; they are structural measurements, not frame times"
+  },
+  "observationChip": {
+    "selection": "Broadleaf / Plant / Rooted",
+    "traits": ["trunk", "three branches", "megaphylls", "fruit"],
+    "lineage": "6",
+    "viewports": [
+      { "width": 1400, "height": 850, "rect": { "x": 8, "y": 678, "w": 300, "h": 108 }, "overlapPauseBadge": false, "overlapBreadcrumb": false, "horizontalOverflow": false },
+      { "width": 400, "height": 850, "rect": { "x": 8, "y": 666, "w": 236, "h": 120 }, "overlapPauseBadge": false, "overlapBreadcrumb": false, "horizontalOverflow": false },
+      { "width": 320, "height": 700, "rect": { "x": 8, "y": 516, "w": 156, "h": 120 }, "overlapPauseBadge": false, "overlapBreadcrumb": false, "horizontalOverflow": false }
+    ]
+  },
+  "selectionTracking": {
+    "animal": "Gripper",
+    "agentId": 92,
+    "behaviourAtTap": "Running",
+    "before": { "x": -5.558, "z": -6.117 },
+    "after900ms": { "x": -4.26, "z": -7.975 },
+    "sameLineage": true,
+    "sameAgent": true,
+    "then": "the selection cleared (surfaceInfo().selected === null) when that animal's recorded motion carried it out of the crop; the chip hid",
+    "note": "the animal's position was advanced by 8 patch units for the check, because the close-up holds the planet paused; the renderer's own tracking is what moved the marker and the recorded behaviour"
+  },
+  "nodeTests": {
+    "t_m3r2_biology": { "passed": 52, "failed": 0 },
+    "t_m3_visuals": { "passed": 29, "failed": 0 },
+    "t_rendered_frame": { "passed": 43, "failed": 0 },
+    "t_vis3d_surface": { "passed": 54, "failed": 0 },
+    "t_vis3d_surface_render": { "passed": 10, "failed": 0 }
+  },
+  "measurements": {
+    "animalSizeProportionDiff": 0.092,
+    "animalDietSilhouetteDiff": 0.174,
+    "canopyMinimumPairwiseDiff": 0.382,
+    "worstAnimalDescriptorParts": 18,
+    "plantsPlacedOnTestTile": 260,
+    "plantInstanceCountFormula": "unchanged: tier.plants x coverage x leaf factor"
+  },
+  "limitations": [
+    "No physical device was available: all narrow-screen evidence is an emulated viewport with synthesised touch pointers.",
+    "The close-up holds the planet paused, so no animal was observed moving on its own during the capture; the selection-follows-identity check moved one agent's recorded patch position instead.",
+    "Markings are expressed through the existing flank panel: the animal draw-call ceiling fixes the categories at thirteen, so a patterned skin would need a new category or a shader, neither of which was authorised.",
+    "Tree canopies read as low-poly crowns; individual leaf shapes are not modelled.",
+    "No frame-time measurement was taken on this revision."
+  ]
+}

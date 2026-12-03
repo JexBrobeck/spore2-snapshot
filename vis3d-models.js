@@ -8,6 +8,44 @@ import * as THREE from './vendor/three/three.module.min.js';
 
 const cache = new Map();
 
+/** Merge non-indexed geometries into one, keeping position and normal. Local to this file: the surface layer caps its
+ *  draw calls per category, so a shape made of several pieces must still be one geometry. */
+function mergeGeos(list) {
+  const geos = list.map(g => g.toNonIndexed());
+  let n = 0; for (const g of geos) n += g.attributes.position.count;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3);
+  let o = 0;
+  for (const g of geos) {
+    pos.set(g.attributes.position.array, o * 3);
+    if (g.attributes.normal) nor.set(g.attributes.normal.array, o * 3);
+    o += g.attributes.position.count;
+    g.dispose();
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  return out;
+}
+
+/**
+ * VISUAL-006 M5.3: a leg with a knee.
+ *
+ * A single tapered cylinder reads as a post, so four of them read as a table — every quadruped had the same silhouette
+ * below the body. This shape bends at mid-length: a thigh angled back, a shank angled forward, and a joint that carries
+ * the bend. It is still one unit geometry in one draw category (the animal budget fixes thirteen of them), so an animal
+ * costs the same number of instances it did; only the outline below its body changes.
+ */
+function bentLeg(detail) {
+  const seg = detail >= 1 ? 6 : 4;
+  const thigh = new THREE.CylinderGeometry(0.52, 0.78, 0.54, seg);
+  thigh.translate(0, 0.27, 0); thigh.rotateX(-0.2); thigh.translate(0, -0.01, -0.05);
+  const shank = new THREE.CylinderGeometry(0.42, 0.56, 0.5, seg);
+  shank.translate(0, -0.25, 0); shank.rotateX(0.26); shank.translate(0, 0.02, 0);
+  const knee = new THREE.SphereGeometry(0.58, seg, 3);
+  knee.translate(0, 0.015, 0.01);
+  return mergeGeos([thigh, shank, knee]);
+}
+
 function unit(shape, detail) {
   const key = shape + ':' + detail;
   const hit = cache.get(key); if (hit) return hit;
@@ -20,7 +58,8 @@ function unit(shape, detail) {
     case 'cap': g = new THREE.SphereGeometry(1, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.55); break;
     case 'box': g = new THREE.BoxGeometry(1, 1, 1); break;
     case 'fin': case 'wing': g = new THREE.ConeGeometry(1, 1, 3); break;
-    case 'leg': case 'tail': case 'trunk': case 'arm': g = new THREE.CylinderGeometry(0.62, 0.9, 1, 5); break;
+    case 'leg': g = bentLeg(detail); break;
+    case 'tail': case 'trunk': case 'arm': g = new THREE.CylinderGeometry(0.62, 0.9, 1, 5); break;
     case 'foot': g = new THREE.BoxGeometry(1, 1, 1); break;
     case 'beak': case 'tooth': g = new THREE.ConeGeometry(1, 1, 5); break;
     case 'eye': g = new THREE.SphereGeometry(1, 4, 3); break;
