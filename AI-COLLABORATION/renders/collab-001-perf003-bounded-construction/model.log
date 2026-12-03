@@ -1,0 +1,33 @@
+✔ cancelling a partial descriptor disposes its owned part geometries (25.1735ms)
+✔ warm reentry transfers terrain and form ownership through repeated cycles (550.0604ms)
+✔ terrain invalidates on an exact height change and a frost boundary (68.5086ms)
+✔ ecology reentry rebuilds placements and drops incompatible forms (35.9567ms)
+✔ different tile disposes the previous tile (36.9042ms)
+✔ quality change disposes the previous tile (27.0332ms)
+✔ same-seed replacement planet disposes the previous tile (51.7324ms)
+✔ replacement world with the same planet object disposes the previous tile (50.9143ms)
+✔ active world replacement rebuilds matching descriptors without retaining old geometry (45.9998ms)
+✔ one tile and at most 32 forms survive capacity pressure (0.6052ms)
+✔ an active relief change uploads updated positions before the tile can be retained (35.4935ms)
+✔ staged entry submits only a complete scene and preserves warm geometry and state (31.6914ms)
+✔ staged work restarts after replacement, quality change and rapid exit (15.901ms)
+✔ successive complete frames advance sway, water and the recorder at matched presentation times (23.8389ms)
+✔ the existing day cycle advances sky, fog and lights beyond the night clamps (39.6703ms)
+✔ rapid staged cancellation disposes each acquired resource without caching it (110.0237ms)
+✔ shader readiness preserves one completed scene and presentation clock while polling (16.2633ms)
+✔ replacing a pending scene cancels its programs before starting the new tier/world (17.3455ms)
+✔ bounded construction publishes the same scene and clock after genuine work slices (32.9602ms)
+✔ parallel strategy awaits all variants, including new programs sharing a material (4.7833ms)
+✔ unsupported extension and missing polling hooks take the explicit fallback (0.4112ms)
+✔ deadline failure and cancellation prevent stale polls (1.4816ms)
+✔ compile and poll errors remain visible (1.6115ms)
+✔ a blocking compile that overruns the deadline fails even without the extension (0.7201ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1650.6829
+exit=0
