@@ -1,16 +1,15 @@
 # SESSION STATE — the single live operational authority
 
-**If this file disagrees with any other document, this file wins.** Other files are specs or history. Updated by the Director at each state change. Last update: 2026-12-03 15:35 CST (DIR-D98).
+**If this file disagrees with any other document, this file wins.** Other files are specs or history. Updated by the Director at each state change. Last update: 2026-12-03 15:35 CST (DIR-D99).
 
 | Field | Current value |
 |---|---|
-| Canonical main | `5011a3c` |
-| Active candidate | FRONTDOOR-001 `e2e24055c56942f9c940f5ad69576a94a8386364`, **frozen**, formal qualification |
-| Evidence so far | Freebuff captures `10b3ed6`; Director C-A3-visual (28 PASS + 2 manual PASS); G-A2e: no blocker |
+| Canonical main | **`9c17548`** (FRONTDOOR merged; rollback `git revert -m 1 9c17548`) |
+| Active candidate | FD-POST-01 `candidate/fd-post-01` `44d39ae` (Lightweight audit); next major: LIVING-GLOBE |
 | Host holder | **Free** (Codex released at `341ed83`) |
-| Blocking assignment | **GPT-6.2 final FRONTDOOR disposition.** Director disposition = MERGE `afc5fd6` (DIR-D98) |
-| Auditor assignment | GPT-6.2: (1) final FRONTDOOR disposition on C-A3-core evidence, top priority when it lands; (2) LIVING-GLOBE package draft delivered and adopted (DIR-D96); nothing else assigned |
-| Director next | Merge or hold decision, with recorded rollback route; then Owner play session on new main; then LIVING-GLOBE work-package plan |
+| Blocking assignment | **Owner play session on `main`** (phone), short note sheet |
+| Auditor assignment | GPT-6.2: Lightweight audit of FD-POST-01 `44d39ae` |
+| Director next | Merge FD-POST-01 after audit; LIVING-GLOBE candidate brief (LG-Q1 first) |
 | Freebuff | FD-POST-01 ready on `candidate/fd-post-01` `44d39ae`, held (DIR-D97); Lightweight audit after merge. Then THIRD-PARTY-NOTICES-001 → DESIGNER-001 |
 | After FRONTDOOR | Phase B LIVING-GLOBE (`13f407c` onto the merge commit) is the next integration candidate; Codex C-A6 then C-A5 |
 | Holds | DIR-D06 holds unchanged; BASELINE-001 OPEN / NO-RECUT |
