@@ -266,3 +266,15 @@ Archived unmodified at `audit/ref-policy-001` `f69836d` (zip sha256 `6a82234f…
 | DIR-D52 | **BASELINE-001 stays OPEN / NO-RECUT.** Any candidate that changes the measured `mature` ten-year digest (`58b00dc47b11db82` observed; `1738def7c7ddf5d5` committed) is **held from production acceptance**, even if it happens to match an old value. Isolated experiments stay permitted. | Director |
 | DIR-D53 | **Consequence acknowledged and acted on:** TECH-01, settlement pacing and any simulation fix serving the owner's evolving-technology vision are gated on BASELINE-001. **BASELINE-RESOLVE-001** is therefore opened as a priority workstream, after C-A3 for host use: Codex reproduces the historical diagnostic at the pins REF-POLICY-001 §5 names (`b11e7f9a…`, `b63eb2ea…`), recording resolved inputs, every RNG stream at open, switches, first annual stages and final state, and compares against the preserved `91170885` state trees to locate the earliest divergent field and year. GPT-6.2 then analyses the cause and tests a counterfactual. **If the historical evidence can't be recovered**, provenance is recorded as unresolved and the Director decides a prospective new oracle under a separate protected-policy record, never by quiet recut. | Director |
 | DIR-D54 | **C-A2 evidence review adopted.** The real-time Play continuation caveat is **closed within the six reviewed scenarios** (ACCEPTANCE-STATE-001 §3). QA-002-SAVE remains open. 27 suites remain unrun. The primary RNG digest, `?nostart` and browser-cleanup limitations are recorded. **The C-A3 kit must incorporate R1–R13** (CORRECTIONS-R1) as well as the 19 items. | Director |
+
+---
+
+## Codex budget plan (appended 2026-12-03 11:55 CST)
+
+Codex reports about 13% of its 5-hour session budget left.
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D55 | **Codex spends nothing until C-A3.** C-A5 (SIM-EXP-001), C-A6 (BASELINE-RESOLVE-001) and the remaining C-A2 suites wait for a fresh budget window. | Director |
+| DIR-D56 | **C-A3 is split by who must run it.** **C-A3-core (Codex):** only what needs Codex's real-GPU host and independence: (1) model tier + reference suite on the R1 successor vs `5011a3c`, same commands as C-A2, BASELINE-001 reproduced exactly; (2) zero page exceptions over 10 minutes at 1400×850 and 400×850, including the R1 lineage-archive path; (3) `living`/`settled`/`mature` round trip through the UI with real pointer events, both import forms (R9, item 13); (4) the item-14 3D Switch/Stay path on GPU. **C-A3-visual (Claude, own container):** copy, layout and item-completion checks for the other items and R-rows, against the COPY-DECK and CORRECTIONS-R1, at both viewports, with screenshots. Codex's verdict on the core is still required for merge. Claude's visual report never substitutes for it. | Director |
+| DIR-D57 | If Codex's budget refreshes before the R1 successor is published, run full C-A3 as originally specified. If C-A3-core can't finish, Codex stops at a clean point, publishes what ran, and resumes in the next window. Partial runs are reported as partial. | Director |

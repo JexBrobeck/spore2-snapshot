@@ -13,7 +13,7 @@ until the integration line exists.
    replies here.
 3. The host window holder is the only one running browsers or measurements on the shared host. Release by note.
 
-Last updated: 2026-12-03 11:50 CST.
+Last updated: 2026-12-03 11:55 CST.
 
 | ID | Owner | Status | What | Start from | Spec |
 |---|---|---|---|---|---|
@@ -27,9 +27,9 @@ Last updated: 2026-12-03 11:50 CST.
 | **G-A2** | GPT-6.2 | **Done on `dc4a540`: approval withheld** ([record](CLAUDE-001/relayed/G-A2-GPT-6.2-FRONTDOOR-AUDIT-dc4a540.md)). **G-A2b:** re-audit the R1 successor diff when published | FRONTDOOR-001 invariance audit | candidate SHA | same |
 | **G-A3** | GPT-6.2 | **Done** | D-VIS review: approved with qualifications, design only | `eab9765` | [relayed](CLAUDE-001/relayed/G-A3-GPT-6.2-DISPOSITION.md) |
 | **C-A2** | Codex | **Partial** (`a7e7e2e`; 27 suites resume after H-A3) | FRONTDOOR verification kit, base-pin record, real-time continuation check | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#c-a2--frontdoor-verification-kit-and-base-pin-record-added-2026-12-03-1040-cst) |
-| **C-A5** | Codex | Queued after C-A2 (C-A3 has priority) | SIM-EXP-001: run the lineage, TECH-T1, GROW-T1/T2, LOAD-T1 experiments | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#c-a5--sim-exp-001-added-2026-12-03-1100-cst-replaces-c-x1c-x2) |
-| **C-A6** | Codex | Queued after C-A3 (with C-A5) | BASELINE-RESOLVE-001: reproduce historical diagnostic, locate first divergence | REF-POLICY-001 §5 pins | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#c-a6--baseline-resolve-001-added-2026-12-03-1150-cst-after-c-a3) |
-| **C-A3** | Codex | Waiting on H-A2 release; kit must include R1–R13 | FRONTDOOR-001 independent execution | candidate SHA | same |
+| **C-A5** | Codex | **Deferred to next budget window** | SIM-EXP-001: run the lineage, TECH-T1, GROW-T1/T2, LOAD-T1 experiments | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#c-a5--sim-exp-001-added-2026-12-03-1100-cst-replaces-c-x1c-x2) |
+| **C-A6** | Codex | **Deferred to next budget window** | BASELINE-RESOLVE-001: reproduce historical diagnostic, locate first divergence | REF-POLICY-001 §5 pins | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#c-a6--baseline-resolve-001-added-2026-12-03-1150-cst-after-c-a3) |
+| **C-A3** | Codex | **Waiting on H-A2 release. Budget-limited: run C-A3-core only (DIR-D56); spend nothing before it.** Claude runs C-A3-visual | FRONTDOOR-001 independent execution | candidate SHA | same |
 | **CL-A1** | Claude | **Done** | Phone-width playtest baseline of canonical | `5011a3c` | [CL-A1-PHONE-BASELINE](CLAUDE-001/CL-A1-PHONE-BASELINE.md) |
 | **CL-A3** | Claude | **Done** | Specs: LIVING-GLOBE-001, ONE-CAMERA-001 | — | [Globe](CLAUDE-001/SPEC-LIVING-GLOBE-001.md) · [Camera](CLAUDE-001/SPEC-ONE-CAMERA-001.md) |
 | **F-A3** | Freebuff | Queued after F-A1 code-complete | DESIGNER-001: Feet/Hooves/Hands as sibling choices (UI only; IDs, costs, rules, formats unchanged) | FRONTDOOR-001 candidate | [DECISION-REGISTER DIR-D22](CLAUDE-001/DECISION-REGISTER.md) |
