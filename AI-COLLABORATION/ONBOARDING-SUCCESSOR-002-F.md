@@ -112,7 +112,7 @@ still exposes the same entry paths in §4.
 | Cosmic / planetary | `visual-003-m2-cosmic-exploration` `982d5c8e`; `visual-005-m4-planetary-immersion` `188a4964` | `/index.html` | System view; one derived planetary look | That “conditional” means accepted |
 | M6 terrain | `m6-spike-1` `ee3d925c` (2D); `m6-spike-2` `82c33dd8` (3D) | `/index.html`; Spike 2 also `/spike2/index.html` | Streamed continuous terrain | Production streaming, GPU/frame pacing |
 | Terrain R3.1 | `m6-edge-01-continuity` `d08d5b1` | `/spike2/index.html` (branch-only worktree) | Periodic detail and repaired seam comparison | Continuity, production streaming or M6 acceptance |
-| M5 living planet | `visual-006-m5-living-planet` `13f407c` | `/spike2/index.html` (branch-only worktree) | Living-planet surface presentation | Acceptance, worker cancellation or GPU qualification |
+| M5 living planet | `visual-006-m5-living-planet` `13f407c` | `/index.html` (branch-only pin; the branch has no `spike2/` tree) | Living-planet surface presentation | Acceptance, worker cancellation or GPU qualification |
 | Fauna R4 | `wp-03c-r4` `8e5c3897` | `/spike2/live/index.html?faunaFixture=biped` | Corrected inspection, fixtures, contact, budget | Ordinary gameplay; visual acceptance |
 | Fauna R5 | `wp-03c-r5` `18b5653` | `/spike2/live/index.html?faunaFixture=fish&lat=17.5&lon=-167.5` | Habitat guards, area coverage, plan-aware fixtures | Visual acceptance of biped/hexapod/flyer |
 
