@@ -1,15 +1,11 @@
 /* frontdoor.js — FRONTDOOR-001 (F-A1): the first hour, made truthful and navigable.
  *
- * Presentation only. This file reads controls and state that already own their facts and adds:
- *   CL-002  a view switcher beside the zoom, with the five views named in words;
- *   CL-003  an unmistakable paused state for the close-up, with one Play action;
- *   CL-008  a recent-events tray on the map that reads the existing ledger, with Why? on every row;
- *   CL-014  display-time tidying of recorded event text (the recorded text itself is never rewritten);
- *   PH-01   the map centres on the largest landmass when the land is off-screen (first entry, after deep time);
- *   PH-03   a phone rail toggle, so the tool column can fold away during play.
+ * Presentation only. Every fact comes from a control or state that already owns it, and every action here
+ * clicks the control that already performs it. Nothing touches the simulation, the clock, the RNG, a saved
+ * field or a reference value.
  *
- * It never touches the simulation, the clock, the RNG, a saved field or a reference value. Every button here
- * clicks the control that already owns the action.
+ * Copy follows AI-COLLABORATION/director/CLAUDE-001/FRONTDOOR-001-COPY-DECK.md; adjustments are listed in
+ * FRONTDOOR-001-IMPLEMENTED.md.
  */
 (function () {
   'use strict';
@@ -27,36 +23,68 @@
     const V = () => window.__sys().view;
     const esc = t => (window.Saves && Saves.esc ? Saves.esc(t) : String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
 
-    /* ---------- CL-014: the words a player reads ----------
-       Recorded event text is data (it is saved in the ledger and the year's events), so it is tidied as it is
-       displayed, never rewritten at the source. That keeps the save bytes, the world fingerprint and every
-       reference expectation exactly as they were. */
+    /* ---------- one confirmation surface: a real Cancel and one action ---------- */
+    const modal = document.createElement('div');
+    modal.className = 'fr-confirm';
+    modal.hidden = true;
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    stage.appendChild(modal);
+    let confirmAction = null;
+    function closeConfirm() { modal.hidden = true; confirmAction = null; }
+    function ask(q, actionLabel, onAction, stayLabel) {
+      confirmAction = onAction;
+      modal.innerHTML = '<div class="fr-confirm-card"><b></b><p>' + esc(q) + '</p>' +
+        '<div class="fr-confirm-row"><button type="button" data-cf="no">' + esc(stayLabel || 'Cancel') + '</button>' +
+        '<button type="button" data-cf="yes">' + esc(actionLabel) + '</button></div></div>';
+      modal.hidden = false;
+      const no = modal.querySelector('[data-cf="no"]');
+      try { no.focus({ preventScroll: true }); } catch (e) {}
+    }
+    modal.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-cf]');
+      if (!b) return;
+      const go = b.dataset.cf === 'yes', act = confirmAction;
+      closeConfirm();
+      if (go && act) act();
+    });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !modal.hidden) { ev.preventDefault(); closeConfirm(); } });
+
+    /* ---------- CL-014: display-time grammar (recorded text is never rewritten) ---------- */
     const tidy = t => String(t == null ? '' : t)
-      .replace(/\b([A-Z][\w'’-]{1,24}):\s*\1\b/g, '$1:')          /* "Galkora: Galkora:" → "Galkora:" */
-      .replace(/\bin 1 years\b/gi, 'in 1 year')                    /* "in 1 years" → "in 1 year" */
-      .replace(/\bBuilt a ([a-z]+(?:s|es))\b/g, 'Built $1')         /* "Built a storage pits" → "Built storage pits" */
-      .replace(/\b([A-Z][\w'’-]+) an idea of their own took hold\b/g, "$1's own idea took hold");
+      .replace(/\b([A-Z][\w'’-]{1,24}):\s*\1\b/g, '$1:')                                  /* Galkora: Galkora: */
+      .replace(/\bin 1 years\b/gi, 'in 1 year')                                            /* … in 1 years */
+      .replace(/\bBuilt a ([a-z]+(?:s|es))\b/g, 'Built $1')                                 /* Built a storage pits */
+      .replace(/^([A-Z][\w'’-]{1,24}) ([a-z][\w'’-]{1,24}) grew into a\b/,
+        (m, people, town) => town[0].toUpperCase() + town.slice(1) + ' grew into a')        /* Gripper galkorholm grew … */
+      .replace(/\b([A-Z][\w'’-]{1,24})(?: \([^)]*\))? an idea of their own took hold\b/g,
+        'The $1 had an idea of their own');                                                 /* … an idea of their own took hold */
     window.__tidy = tidy;
     const banner0 = window.__banner;
     if (typeof banner0 === 'function') window.__banner = (text, kind) => banner0(tidy(text), kind);
 
-    /* ---------- CL-002: a visible view switcher beside the zoom ----------
-       The real #views element moves here, so the buttons keep their handlers and their aria-pressed state. */
+    /* ---------- CL-002: the five views, in the deck's order, beside the zoom ----------
+       The real #views buttons move; their handlers and aria-pressed state stay authoritative. */
     const views = $('views');
+    const LABEL = { system: 'Solar system', globe: 'Globe', surface: 'Map', close: 'Close-up', cells: 'Cells' };
     if (views) {
+      const order = ['system', 'globe', 'surface', 'close', 'cells'];
+      const btn = v => views.querySelector(`[data-v="${v}"]`);
+      for (const v of order) { const b = btn(v); if (b) { views.appendChild(b); if (LABEL[v]) b.textContent = LABEL[v]; } }
+      const cells = btn('cells');
+      if (cells) { cells.title = 'cell stage'; cells.setAttribute('aria-label', 'Cells: cell stage'); }
       const right = document.querySelector('.fr-right') || stage;
       const cam = right.querySelector('.camctl');
       views.classList.add('fr-views');
-      views.setAttribute('aria-label', 'View: map, globe, solar system, close-up or cells');
+      views.setAttribute('aria-label', 'View: solar system, globe, map, close-up or cells');
       if (cam) right.insertBefore(views, cam.nextSibling); else right.appendChild(views);
     }
 
-    /* ---------- CL-003: the close-up says it is paused, and offers Play ---------- */
+    /* ---------- CL-003: a paused close-up says so, in the deck's words ---------- */
     const cp = document.createElement('div');
     cp.className = 'fr-closeplay';
     cp.hidden = true;
-    cp.innerHTML = '<b>Close-up is paused</b>' +
-      '<span>These animals are alive, but their time is stopped, so the scene looks still. Press Play to watch them feed, hunt and talk. The planet clock stays paused while you watch.</span>' +
+    cp.innerHTML = '<b>Paused</b><span>Press Play to watch them live. The planet clock stays paused while you watch.</span>' +
       '<button type="button">\u25B6 Play</button>';
     stage.appendChild(cp);
     cp.querySelector('button').addEventListener('click', () => {
@@ -70,11 +98,11 @@
     setInterval(() => { if (!document.hidden) checkClose(); }, 500);
     checkClose();
 
-    /* ---------- CL-008: recent events on the map, with Why? ---------- */
+    /* ---------- CL-008: recent events, twenty of them, each with Why? ---------- */
     const recentBtn = document.createElement('button');
     recentBtn.type = 'button';
     recentBtn.className = 'fr-recent-btn';
-    recentBtn.textContent = 'Recent';
+    recentBtn.textContent = 'Recent events';
     recentBtn.setAttribute('aria-expanded', 'false');
     recentBtn.setAttribute('aria-controls', 'frrecent');
     const recentPanel = document.createElement('div');
@@ -87,10 +115,11 @@
     timeBar.appendChild(recentBtn);
     stage.appendChild(recentPanel);
 
-    function fillRecent() {
-      const p = P();
-      const all = (window.Ledger && Ledger.entries && p) ? Ledger.entries(p) : [];
-      const rows = all.slice(-6).reverse().map(e =>
+    const ledger = () => { const p = P(); return (window.Ledger && Ledger.entries && p) ? Ledger.entries(p) : []; };
+    function paintRecent() {
+      const all = ledger(), n = all.length;
+      recentBtn.textContent = 'Recent events (' + n + ')';
+      const rows = all.slice(-20).reverse().map(e =>
         `<button type="button" class="fr-recent-row" data-why="${esc(e.text)}"><span class="fr-recent-y">${Number(e.y).toLocaleString()}</span><span>${esc(tidy(e.text))}</span></button>`);
       recentPanel.innerHTML = '<div class="fr-recent-head"><b>Recent events</b><button type="button" class="fr-recent-x" aria-label="Close recent events">\u00d7</button></div>' +
         (rows.length ? rows.join('') : '<p class="note">Nothing has been recorded yet. Events appear here as the world makes them.</p>') +
@@ -99,7 +128,7 @@
     const shutRecent = () => { recentPanel.hidden = true; recentBtn.setAttribute('aria-expanded', 'false'); };
     recentBtn.addEventListener('click', () => {
       const open = recentPanel.hidden;
-      if (open) fillRecent();
+      if (open) paintRecent();
       recentPanel.hidden = !open;
       recentBtn.setAttribute('aria-expanded', String(open));
     });
@@ -109,10 +138,36 @@
       if (row && window.Story && Story.whyForText) { Story.whyForText(row.dataset.why); shutRecent(); }
     });
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !recentPanel.hidden) shutRecent(); });
+    setInterval(() => { if (!recentPanel.hidden) paintRecent(); }, 4000);
 
-    /* ---------- PH-01: frame the land ----------
-       A summed-area table finds the densest land window; the camera goes there only when the land is not
-       already under it, so it never yanks a player who is watching something. */
+    /* ---------- CL-004: 3D in a view that cannot show it asks, then switches ---------- */
+    const b3 = $('btn3d');
+    if (b3) {
+      b3.addEventListener('click', ev => {
+        if (V() !== 'surface') return;                       /* globe, system and close are the 3D layer's own views */
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        ask("3D isn't available on the map. Switch to Globe?", 'Switch', () => {
+          if (typeof setView === 'function') setView('globe');
+          if (window.__vis3d && window.__vis3d.enable) window.__vis3d.enable();
+        }, 'Stay');
+      }, true);
+    }
+
+    /* ---------- item 11: destruction asks once, with a real Cancel ---------- */
+    document.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-danger]');
+      if (!b || b.dataset.danger === 'asked') return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      const label = b.dataset.danger;
+      ask("This can't be undone. " + label + '?', label, () => {
+        b.dataset.danger = 'asked';
+        try { b.click(); } finally { setTimeout(() => { delete b.dataset.danger; }, 0); }
+      });
+    }, true);
+
+    /* ---------- PH-01: frame the land, only when it is not already in front of the player ---------- */
     function landCentre(p) {
       const W = p.W, H = p.H;
       if (!W || !H) return -1;
@@ -146,7 +201,7 @@
       const p = P();
       if (!p || V() !== 'surface') return false;
       const here = centreTile();
-      if (!force && here >= 0 && p.elev[here] > 0) return false;   /* land is already in front of the player */
+      if (!force && here >= 0 && p.elev[here] > 0) return false;
       const k = landCentre(p);
       if (k < 0 || !window.__camFly) return false;
       window.__camFly(k, window.innerWidth <= 520 ? 1.8 : 1.3, true);

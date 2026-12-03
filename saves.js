@@ -157,7 +157,7 @@
           else throw new Error('the S2W: text does not hold a world');
         }
         else if (trimmed[0] === '{') text = trimmed;
-        else throw new Error('this is not a Spore 2 world file (it is neither a world file nor S2W: text)');
+        else throw new Error('this is not a Spore 2 world file');
       } }
     let tree; try { tree = JSON.parse(text); } catch (e) { throw new Error('the save is damaged or cut short (it would not read)'); }
     const problems = []; const g = fromTree(tree, problems);

@@ -1,52 +1,61 @@
 # FRONTDOOR-001 — implemented (code complete, captures pending H-A2)
 
-**Assignment:** F-A1 (Freebuff), branch `integration/frontdoor-001`, cut from `main` `5011a3c` and merged with
-`visual-005-living-atlas-interface` `810af9c3`.
-**Status:** all 19 items are in the working tree and committed. Nothing is merged to `main`.
+**Assignment:** F-A1 (Freebuff), branch `integration/frontdoor-001`, cut from `main` `5011a3c`, first commit the merge
+of `visual-005-living-atlas-interface` `810af9c3`.
 
-This record lists where each item lives and what could not be checked without the shared host. The host was
-Codex's for H-A1b while this code was written; no browser, capture or test process was run here.
+**Scope as issued:** the 19-item spec in `TEAM-ASSIGNMENTS.md` at `fe2ebe4` (CL-004 is item 14 there). The relay of
+2026-12-03 says F-A1 is being re-cut to 14 items with CL-004 as item 14; that text was not yet in the repository when
+this was written, so the table below keeps the issued numbering. No item was dropped.
+
+**Status:** code complete. No browser, capture or test process has run — the host was Codex's until the relay, and
+H-A2 is requested, not taken silently.
 
 | # | Item | Where it now lives | Verdict |
 |---|---|---|---|
-| 1 | Atlas as-is | merge of `810af9c3` | In (merge commit is the branch's first commit). |
-| 2 | CL-001 welcome card | `index.html` `#welcome` | Rewritten: no "Fast forward" (there is no such control), the deep-time target is `1 million yr` and matches the Next hint, one next action, and the panels are named where they actually are. |
-| 3 | CL-002 views and labels | `frontdoor.js` (`#views` → `.fr-views`), `frontdoor.css` | The real Map/Globe/System/Close-up/Cells buttons now sit beside the zoom. Rail tools state their names on hover and keyboard focus, and the existing tool card names them on tap. |
-| 4 | CL-003 close-up paused | `frontdoor.js` `.fr-closeplay` | Close-up shows an unmistakable paused card with one Play action; pressing it clicks the existing Play control, and the planet clock stays paused in that view. |
-| 5 | CL-004 3D button | `vis3d-loader.js` | In World view the button moves to the globe and then engages; a layer that cannot start says why (existing messages) instead of doing nothing. Toasts are pointer-transparent and sit under the top bar. |
-| 6 | CL-007 clock grammar | `ui.js` `deepYears` | A lineage's "lived N years" in deep time also states the geological span ("(10 Myr of deep time)"). |
-| 7 | CL-008 recent events | `frontdoor.js` `.fr-recent` | A Recent tray beside the time controls lists the last six ledger entries from the ledger itself; every row opens the existing Why? sheet. |
-| 8 | CL-009a Evolve/Devolve | `frontdoor.css` `.dline`, `powers.js` | Fixed two positions for every component (`minmax(72px,96px) 44px 1fr 44px`), with both buttons always present and named in their labels and titles. |
-| 9 | CL-012 "within reach" | `ui.js` `techWhy` | "Within reach" stays for a skill whose forerunners are known; a body-capable skill whose forerunners are missing says "needs X". |
-| 10 | CL-014 template grammar | `frontdoor.js` `tidy` | "Galkora: Galkora:", "in 1 years", "Built a …s" and the subjectless "an idea … took hold" are corrected **as displayed**. Recorded event text is not rewritten: that keeps save bytes, the world fingerprint and every reference expectation untouched (see the stop rule). |
-| 11 | CL-016 Next card | `frontdoor.css` | Three lines fit; the card no longer clips its last line at either viewport width. |
-| 12 | CL-018 destructive action | `index.html` `.fr-danger` | "Wipe out all life" is out of the plant row, in its own bordered Danger block, still behind the two-tap confirm. |
-| 13 | CL-006 doc | `AI-COLLABORATION/PLAYTEST-CHARTER.md` Annex A2 | The import route now names the paste box and says no renaming is needed. |
-| 14 | **Item 13 (DIR-D08)** | `saves.js` `decode` | `Choose file` accepts the `S2W:` text form. The reader decides by content, never by extension: text → base64 → gzip/JSON, a gzip file, or raw JSON. Same validation, no schema change. |
-| 15 | PH-01 frame the land | `frontdoor.js` `frameLand` | On first entry and after a deep-time change, the map centres on the densest land window (summed-area table) **only when no land is already under the camera**. Phones use a wider framing. |
-| 16 | PH-03 phone chrome | `frontdoor.css`, `frontdoor.js` | On a phone the tile card is a bounded bottom sheet, the tool column folds behind one Tools toggle, and the top bar is compacted. |
-| 17 | PH-04 speed row | `frontdoor.css` | Speed buttons are a fixed 44 px (40 px on phones) and Deep time a fixed width, so the row cannot shift under a tap. |
-| 18 | PH-05 custom system editor | `start.js` | The orbit builder is rendered only when "Create custom star system" is chosen, so Start is above the fold. |
-| 19 | PH-07 °F default | `units.js` | A browser whose locale is `en-US` starts in Fahrenheit; an explicit earlier choice wins, and the toggle is unchanged. |
+| 1 | Atlas as-is | merge of `810af9c3` | In. |
+| 2 | CL-001 welcome card | `index.html` `#welcome` | Deck text: "Welcome to your planet", four steps, **Start watching**. Names only controls that exist, and its deep-time target is the same 1 million the Next hint uses. |
+| 3 | CL-002 views and labels | `frontdoor.js`, `frontdoor.css` | The real `#views` buttons, reordered **Solar system · Globe · Map · Close-up · Cells**, beside the zoom, current one highlighted. Rail tools use the deck's names and one-liners on hover and focus; touch shows the same in the tool card. |
+| 4 | CL-003 close-up | `frontdoor.js` | Opens live when Play is on (the loop's rule is unchanged); when it opens paused, the deck's overlay says **Paused — Press Play to watch them live.** |
+| 5 | CL-004 3D button | `frontdoor.js`, `vis3d-loader.js` | On the map the button asks **"3D isn't available on the map. Switch to Globe?"** with **Switch** / **Stay**; Switch goes to the globe and engages. Missing WebGL keeps the existing message. Toasts are pointer-transparent and kept clear of the camera column. |
+| 6 | CL-007 clock grammar | `ui.js` `deepYears` | "lived 10 years (10 million years)"; singular/plural from `Number`: 1 year, 2 years. |
+| 7 | CL-008 recent events | `frontdoor.js` | Handle reads **Recent events ({n})**; expanded it lists the last **20** ledger entries, newest first, each opening the existing Why? sheet. |
+| 8 | CL-009a Evolve/Devolve | `frontdoor.css`, `powers.js` | Fixed two positions for every component; both buttons always present and named. |
+| 9 | CL-012 technology | `ui.js` `techWhy` | **Known · works at {q}% · learned {year}** / **Within reach** / **Needs A and B** / **Blocked: {reason}**. "Within reach at 100%" is retired. |
+| 10 | CL-014 template grammar | `frontdoor.js` `tidy` | Display-only: duplicate "Place: Place:", "in 1 years", "Built a …s", "Gripper galkorholm grew into a village" → "Galkorholm grew into a village", and "… an idea of their own took hold" → "The … had an idea of their own". |
+| 11 | CL-018 destruction | `index.html`, `frontdoor.js` | **Danger** group; wipe, replace planet and replace system ask **"This can't be undone. {Action}?"** with **Cancel** (focused) and the action. |
+| 12 | CL-006 doc | `PLAYTEST-CHARTER.md` Annex A2 | Names the paste box and says no renaming is needed. |
+| 13 | **Item 13 (DIR-D08)** | `saves.js` `decode` | `Choose file` accepts `S2W:` text; content decides, never extension. Refusal text is the deck's exact line. |
+| 14 | CL-004 (as above) | — | Same item as row 5; kept in the issued numbering. |
+| 15 | PH-01 frame the land | `frontdoor.js` | Centres on the densest land window on first entry and after a deep-time change, only when no land is under the camera. |
+| 16 | PH-03 phone chrome | `frontdoor.css`, `frontdoor.js` | Bounded bottom sheet, compact top bar, tool column behind one Tools toggle. |
+| 17 | PH-04 speed row | `frontdoor.css` | Fixed 44 px speed buttons (40 px phone) and fixed-width Deep time. |
+| 18 | PH-05 orbit builder | `start.js` | Rendered only when "Create custom star system" is chosen. |
+| 19 | PH-07 units | `units.js` | `en-US` locale starts in Fahrenheit; an explicit choice wins. |
 
-## What was verified here
+## Copy-deck adjustments (allowed only to fit space, listed per the deck)
 
-- Every touched script parses (`bun` on `saves.js`, `units.js`, `start.js`, `ui.js`, `vis3d-loader.js`,
-  `powers.js`, `frontdoor.js`; `index.html` is markup, not checked as JS).
-- **Item 13, data layer:** `tests/fixtures/{living,settled,mature,wartorn}.s2w.txt` each decode identically from
-  (a) the pasted text, (b) the file's bytes as `Choose file` now supplies them, and (c) a gzip export of the same
-  world — one fingerprint for all three (`living` = `20ccf6624731da8c`). Bytes that are neither a world nor
-  `S2W:` text are refused with a readable reason.
-- No change to `sim.js`, `tests/`, `reference/`, `storage.js` or any save-schema field; the only change in
-  `saves.js` is the reader's input handling.
+1. **Breadcrumb wording is unchanged.** The switcher says "Solar system"; the trail still uses the renderer's own
+   scale names. Changing `render.js` wording is outside F-A1's presentation set and would touch tested strings.
+2. **Cells note** appears as the button's title and accessible name ("Cells: cell stage"), not a visible sub-label.
+3. **Kill species** stays the map tool with Atlas's armed notice (the map is where it acts), rather than a Danger
+   modal. Wipe / replace planet / replace system use the new confirmation.
+4. **Close-up is not forced to auto-play.** It runs live when Play is on; the deck's paused overlay covers the other
+   case, and the planet clock keeps its existing view rule.
+5. **Armed notice** now reads exactly "{Tool} is armed: the next tap changes the world." — the old per-tool target
+   sentence moved into the tool card's one-line.
 
-## What is not verified (needs H-A2)
+## Verified here
 
-- Nothing was rendered. Layout at 1400×850 and 400×850, overlap, the phone toggle, the close-up card and the
-  Recent tray are **unseen**; CSS-only items (11, 17, 18) are reasoned, not observed.
-- No page-exception run, no fixture round trip through the real UI, no model tier, no reference suite — H-A2
-  deliverables.
-- Item 14's acceptance also needs the **UI** route (file picker → preview → Load) and a fingerprint comparison
-  through two forms of one world in the browser. The data-layer half is proven; the UI half is not.
-- CL-014's display-time fix covers banners and the Recent tray. The Peoples feed and Why? sheet still draw the
-  recorded text as recorded; widening the tidy is a follow-up, not a silent change to data.
+- All touched scripts parse (bun): `frontdoor.js`, `frame.js`, `saves.js`, `ui.js`, `units.js`, `start.js`,
+  `vis3d-loader.js`, `powers.js`.
+- **Item 13 data layer:** `living`, `settled`, `mature`, `wartorn` each decode to one fingerprint from pasted text,
+  from file bytes and from gzip (`living` = `20ccf6624731da8c`); unknown bytes are refused with the deck's line.
+- No change to `sim.js`, `tests/`, `reference/`, `storage.js` or any save-schema field.
+
+## Not verified (needs H-A2)
+
+- Nothing rendered: layout at 1400×850 / 400×850, the confirmations, the tray, the phone toggle and the close-up
+  overlay are unseen.
+- No page-exception run, no UI fixture round trip, no model tier or reference suite.
+- Item 13's UI half (picker → preview → Load) and the two-forms-one-fingerprint check through the interface.
+- CL-014 covers banners and the tray; the Peoples feed and Why? sheet still draw recorded text as recorded.

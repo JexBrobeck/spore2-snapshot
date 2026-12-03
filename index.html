@@ -228,11 +228,12 @@ body.using3d #map { visibility: hidden; }
     <h1>Planet Lab <span class="state" id="state">Forming</span></h1>
     <div class="clock" id="clock">Year 0</div>
   </header>
-  <div id="welcome" hidden><h2>Welcome to Planet Lab</h2><ol>
-    <li>Life evolves on its own. Tap the map to read a place and who lives there.</li>
-    <li>Press <b>Deep time</b> until it reads <b>1 million yr</b>, set the speed to <b>×16</b>, and watch the continents drift and turn green.</li>
-    <li><b>Map</b>, <b>Globe</b>, <b>System</b>, <b>Close-up</b> and <b>Cells</b> are the view buttons beside the zoom. The six icons at the top right open Tools, Life, Planet, Peoples, Powers and Game.</li>
-  </ol><button id="welcomeok">Got it</button></div>
+  <div id="welcome" hidden><h2>Welcome to your planet</h2><ol>
+    <li><b>Life starts in the sea.</b> Tap anywhere to see its climate and what lives there.</li>
+    <li><b>Speed up time.</b> Tap <b>Deep time</b> until it reads <b>1 million</b>, then press <b>Play</b>. Watch continents drift and land turn green.</li>
+    <li><b>Zoom with − and +</b> to move between the map, the globe and the solar system. <b>Close-up</b> shows single animals, each with its own brain.</li>
+    <li><b>Tap someone in Close-up to ask them a question.</b></li>
+  </ol><button id="welcomeok">Start watching</button></div>
   <div id="advice" ><b>Next:</b> <span id="advicetext"></span></div>
   <div class="row" id="timebar">
     <button id="play" aria-pressed="true">Pause</button>
@@ -320,7 +321,7 @@ body.using3d #map { visibility: hidden; }
     <button id="seedall" data-confirm="Tap again: replace all plants">Earth-like plants</button>
     <button id="primordial" data-confirm="Tap again: back to first cells">First cells only</button>
   </div>
-  <div class="fr-danger"><h3>Danger</h3><p>This cannot be undone. It removes every plant, fungus and animal on the planet, and the world keeps running without them.</p><button id="wipe" data-confirm="Tap again: wipe out all life">Wipe out all life</button></div>
+  <div class="fr-danger"><h3>Danger</h3><p>This cannot be undone. It removes every plant, fungus and animal on the planet, and the world keeps running without them.</p><button id="wipe" data-danger="Wipe out all life">Wipe out all life</button></div>
   <section class="ctl" id="designer"><h2>Design an organism</h2><div data-slot="editor-open"></div>
     <p class="note" style="margin-bottom:10px">Evolve or devolve one organism line by line, then set it down. Leaves earn its energy and every other part spends it, so it only survives and spreads where the place pays for it.</p>
     <div class="slider"><label for="dking">Kingdom</label><output></output><select id="dking"><option value="plant">Plant</option><option value="fungus">Fungus</option><option value="animal">Animal</option></select></div>
@@ -371,10 +372,10 @@ body.using3d #map { visibility: hidden; }
   </section>
   <section class="tabpanel" id="tab-game" data-tabpanel="game" hidden>
   <div class="row">
-    <button id="newp" data-confirm="Tap again: replace this planet">New planet</button>
+    <button id="newp" data-danger="Replace this planet">New planet</button>
     <button id="earth" data-confirm="Tap again: reset this planet">Reset to Earth-like</button>
     <button id="barren" data-confirm="Tap again: replace with a barren world">New barren planet</button>
-    <button id="newsys" data-confirm="Tap again: replace the whole system">New solar system</button>
+    <button id="newsys" data-danger="Replace the whole system">New solar system</button>
   </div>
   <div id="saves" class="sv"></div>
   <div id="savemsg" role="status" style="min-height:2.8em;font-size:13px;color:var(--muted)">Not saved yet. The game also saves itself every two minutes while it runs, and before anything that can't be undone.</div>

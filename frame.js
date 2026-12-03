@@ -163,7 +163,7 @@
     const stage = TWO_STAGE[t] || null;
     const note = stage ? ' Cancelling now stops the remaining tap; it cannot undo a ' + stage + ' already made.' : '';
     return { tool: t, label: label, target: ARM_TEXT[t] || 'tap the map', twoStage: !!stage,
-      text: label + ' is armed: ' + (ARM_TEXT[t] || 'tap the map') + '. That tap changes the world.' + note };
+      text: label + ' is armed: the next tap changes the world.' + note };
   }
   function paintArm() {
     const a = armInfo(); arm.hidden = !a;
@@ -215,11 +215,11 @@
   const toolCol = el('div', 'fr-tools'); toolCol.setAttribute('role', 'group'); toolCol.setAttribute('aria-label', 'Map tools'); stage.appendChild(toolCol);
   const toolCard = el('div', 'fr-toolcard'); toolCard.hidden = true; stage.appendChild(toolCard);
   const TIP = {
-    inspect: ['Inspect', 'Tool', 'Tap the map to read a place and who lives there.'], raise: ['Raise land', 'Tool', 'Lifts the ground where you tap.'], lower: ['Lower land', 'Tool', 'Sinks the ground where you tap.'],
-    moveland: ['Move land', 'Tool', 'Pick up land, then tap where it goes.'], quake: ['Earthquake', 'Tool', 'An earthquake that spreads from where you tap.'], comet: ['Impact', 'Tool', 'A comet (brings water) or a meteor strikes where you tap. Kind and size are in Tools.'],
-    dust: ['Remove dust', 'Tool', 'Clears dust from the air after impacts and eruptions.'], sow: ['Sow seeds', 'Tool', 'Plants the first plants where you tap.'], moveplants: ['Move plants', 'Tool', 'Pick plants up, then tap where they go.'],
-    kill: ['Kill species', 'Tool', 'Wipes out one species where you tap, with all its mutations.'], omen: ['Send an omen', 'Power', 'A sign to the people of a town. Kind is in Tools.'], dream: ['Send a dream', 'Power', 'A dream to one person of a town.'],
-    artifact: ['Place artifact', 'Artifact', 'Sets the chosen artifact down where you tap. Kind is in Tools.'], remove: ['Remove artifact', 'Artifact', 'Takes the nearest artifact away.']
+    inspect: ['Inspect', 'Tool', 'Tap to read a place'], raise: ['Raise land', 'Tool', 'Tap to lift the ground'], lower: ['Lower land', 'Tool', 'Tap to sink the ground'],
+    moveland: ['Move land', 'Tool', 'Drag land to a new place'], quake: ['Earthquake', 'Tool', 'Shake the ground where you tap'], comet: ['Impact', 'Tool', 'Drop a meteor or comet'],
+    dust: ['Remove dust', 'Tool', 'Clear dust from the air'], sow: ['Sow seeds', 'Tool', 'Plant a lineage where you tap'], moveplants: ['Move plants', 'Tool', 'Carry plants to a new place'],
+    kill: ['Kill species', 'Tool', 'Remove one lineage (cannot be undone)'], omen: ['Send an omen', 'Power', 'Give a people a sign'], dream: ['Send a dream', 'Power', 'Give one person a dream'],
+    artifact: ['Place artifact', 'Artifact', 'Set down an artifact'], remove: ['Remove artifact', 'Artifact', 'Take an artifact away']
   };
   let cardT = 0;
   for (const b of [...document.querySelectorAll('#tools button[data-tool]')]) {

@@ -102,3 +102,15 @@
   #stage.rail-open .fr-tools { max-height: calc(100% - 360px); }
   .fr-toolcard { left: calc(var(--safeL) + var(--pad) + 48px); }
 }
+
+/* The deck's confirmation card: one question, Cancel first, one action. */
+.fr-confirm { position: absolute; z-index: 22; inset: 0; display: grid; place-items: center; background: rgba(5, 8, 14, .55); padding: 16px; }
+.fr-confirm[hidden] { display: none; }
+.fr-confirm-card { width: min(92vw, 360px); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: 0 14px 44px rgba(0, 0, 0, .5); }
+.fr-confirm-card b { font: 600 15px var(--display); }
+.fr-confirm-card p { margin: 6px 0 12px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.fr-confirm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fr-confirm-row button { min-height: 44px; font-weight: 600; }
+.fr-confirm-row [data-cf="yes"] { background: #c63d2f; border-color: #c63d2f; color: #fff; }
+/* Toasts keep clear of the camera column, so a notice can never cover the 3D and zoom buttons. */
+@media (max-width: 899px) { .fr-banners { width: min(72vw, 420px); left: calc(50% - 26px); } }
