@@ -133,3 +133,17 @@ Evidence: Codex `codex/codex-007-qualification` `7994a980c3d2d4fc575e195443a5e40
 | DIR-D16 | **CL-005 closed: environment-only.** Codex selected agents with mouse and emulated touch on exposed targets. Claude's misses were headless picking or aim. Codex's obstructed-target and edge-miss runs are kept as evidence. | Director |
 | DIR-D17 | **CL-017 confirmed at the zoomed-in globe** (Codex). It's clear at default globe zoom (Claude phone session). Deferred to **Phase B**, where the M5 globe replaces it. No FRONTDOOR fix. | Director |
 | DIR-D18 | Phone findings PH-01, PH-03, PH-04, PH-05, PH-07 → F-A1 items 15–19 (presentation only). PH-02 and PH-06 → ONE-CAMERA-001 (Phase C). F-A1 acceptance now covers **19 items**. | Director |
+
+---
+
+## SIM-INVESTIGATION-001 dispositions (appended 2026-12-03 10:45 CST)
+
+Archived unmodified at `audit/sim-investigation-001` `1a5fece` (zip sha256 `6e2764b9…a51e`). Verification mode:
+independent source review. Proposed experiments unrun.
+
+| ID | Finding | Decision | Authority |
+|---|---|---|---|
+| DIR-D19 | **CL-010:** `MAX_ANIMALS = 12` is the ordinary admission/replacement threshold. Design, people-split and succession paths append without it. `animals` mixes biological and cultural records. | **Keep policy. No change in Phases A–B.** Copy stays as it is: the cause text may live in authoritative ledger records, so the FRONTDOOR stop rule applies. Queue GPT-6.2's discriminating experiments as **C-X1** (Codex, after C-A3), especially "can `designAnimalAt` admit a 13th record". A later decision will separate biological capacity, cultural identity and representation budget. | Director |
+| DIR-D20 | **CL-011:** the `mature` recipe grants nine starter skills at q=0.8 after 41 years. | **Closed: fixture construction, not a defect.** CL-020 (stale fixed names in fixtures) is noted alongside. Any fixture regeneration is a separate decision because fixtures are reference evidence. | Director |
+| DIR-D21 | **CL-013:** same displayed metric; 9→33 towns, about 9.24× population in 28 years. Plausible mechanisms named; no causal reproduction. | **No tuning.** Queue a matched-replay attribution study as **C-X2** after Phase B. Settlement pacing becomes a Phase C+ balance question, noting the owner's earlier wish for later settlement. | Director |
+| DIR-D22 = **DIR-D13 resolved** | **CL-009b:** the model treats feet, hooves and hands as categorical alternatives (`sim.js` comment: "Not a ladder"). The editor's ±1 control imposes a ladder. | **Authorize a UI-only correction as its own candidate, DESIGNER-001** (not smuggled into F-A1, per the auditor). Sibling choice for Feet / Hooves / Hands gated by Legs, Plain tips as reset. **Preserve numeric IDs, costs, traits, validator, mutation probabilities and save/library/export format.** Audit every designer entry point first. Acceptance = GPT-6.2's proposed experiment in full (direct sibling selection, no forced hooves, negative cases, byte-compatible library/export/import, no RNG/world change from editing, natural-mutation behaviour unchanged at fixed seeds, reference tests with BASELINE-001 reproduced exactly). Owner Freebuff (F-A3), cut from the FRONTDOOR-001 candidate after F-A1 is code-complete. Codex verifies, GPT-6.2 audits. | Director (DELEG-001), auditor-recommended |
