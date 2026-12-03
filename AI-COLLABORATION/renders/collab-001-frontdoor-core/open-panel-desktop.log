@@ -1,0 +1,8 @@
+1400 READY Spore 2 Planet Lab
+1400 DEATH {"before":0,"after":1,"record":{"id":17,"kind":"animal","name":"Flitter","parent":0,"parentName":"","born":0,"died":154,"group":17},"open":true}
+1400 PANEL {"open":true,"visible":true,"rows":["Flitter animal\ndied in year 154"],"deep":true}
+400 READY Spore 2 Planet Lab
+400 GAP Error: TypeError: Cannot read properties of undefined (reading 'restoreGame')
+    at Object.apply (http://127.0.0.1:62162/saves.js:412:31)
+    at <anonymous>:4:17
+1400 COMPLETE {"elapsed":600006,"errors":[],"open":true}

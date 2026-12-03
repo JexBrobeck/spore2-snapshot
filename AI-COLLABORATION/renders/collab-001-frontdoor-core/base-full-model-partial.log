@@ -1,0 +1,12 @@
+Spore 2 tests — full
+FAIL model t_loadorder                  3 passed  1 failed  1.4 s
+       FAIL acorn available for the load-order analysis — expected acorn, measured missing
+ok   model t_runner_gate               12 passed  0 failed  1.4 s
+ok   model t_rendered_frame            43 passed  0 failed  1.7 s
+ok   model t_saves_model               15 passed  0 failed  8.3 s
+ok   model t_determinism                6 passed  0 failed  292.7 s
+ok   model t_health                    50 passed  0 failed  119.3 s
+ok   model t_climate                    5 passed  0 failed  24.1 s
+ok   model t_icesea                    16 passed  0 failed  242.6 s
+ok   model t_slices                     6 passed  0 failed  407.3 s
+Model exit 1

@@ -1,0 +1,86 @@
+PASS R1 Earth-like [physical]: global mean temperature — expected 12 to 16 °C, measured 15.5 °C (seed 7); 14.5 °C (seed 12); 15.8 °C (seed 42) — 3 of 3 seeds
+PASS R1 Earth-like [physical]: ice and lasting snow — expected 6% to 16%, measured 12.6% (seed 7); 15.3% (seed 12); 11.6% (seed 42) — 3 of 3 seeds
+PASS R1 Earth-like [physical]: equator (0–10°) — expected 24 to 30 °C, measured 26.9 °C (seed 7); 26.1 °C (seed 12); 28.2 °C (seed 42) — 3 of 3 seeds
+PASS R1 Earth-like [physical]: poles (80–90°), mostly sea — expected −30 to −12 °C (accepted exception: Earth's ocean pole is about −18 °C; this model's sea ice does not insulate the air from the water below, so ocean poles run a few degrees milder), measured -13.7 °C (2% land) (seed 7); -15.9 °C (1% land) (seed 12) — 2 of 2 seeds
+PASS R1 Earth-like [physical]: pole-to-equator gradient, ocean poles — expected 36 to 65 °C (accepted exception: milder ocean poles, see above; Earth equator to Arctic is about 45), measured 40.6 °C (seed 7); 42.0 °C (seed 12) — 2 of 2 seeds
+PASS R1 Earth-like [physical]: global rain — expected 800 to 1,200 mm a year, measured 1146 mm (seed 7); 1032 mm (seed 12); 1166 mm (seed 42) — 3 of 3 seeds
+PASS R1 Earth-like [physical]: seasonal swing at 40–60° — expected 8 to 30 °C (oceans damp it, land widens it), measured 13.2 °C (seed 7); 12.5 °C (seed 12); 14.5 °C (seed 42) — 3 of 3 seeds
+PASS R1 Earth-like [physical]: ocean surface temperature — expected 13 to 21 °C (Earth about 17), measured 19.0 °C (seed 7); 16.2 °C (seed 12) — 2 of 2 seeds
+PASS R1 Earth-like [physical]: sea level still once the world has settled (years 90 to 120) — expected within 2 m over 30 years, ocean share within half a point, measured 0.0 m, standing at 13.0 m, ocean 0.0 points (the old years 20 to 50 window read 8.0 m, ocean 0.2 points; the first 20 years, while plants spread: 4.0 m) (seed 7); 0.0 m, standing at 22.0 m, ocean 0.0 points (the old years 20 to 50 window read 6.0 m, ocean 0.2 points; the first 20 years, while plants spread: 15.0 m) (seed 12); 1.0 m, standing at 26.0 m, ocean 0.0 points (the old years 20 to 50 window read 4.0 m, ocean 0.1 points; the first 20 years, while plants spread: 20.0 m) (seed 42) — 3 of 3 seeds
+PASS R1 Earth-like [physical]: poles (80–90°), mostly land — expected −40 to −15 °C, measured -15.8 °C (69% land) (seed 42) — 1 of 1 seeds
+PASS R1 Earth-like [physical]: pole-to-equator gradient — expected 40 to 65 °C (Earth about 50), measured 43.9 °C (seed 42) — 1 of 1 seeds
+PASS R1 Earth-like [physical]: ocean surface temperature, land at the poles — expected 13 to 22.5 °C (Earth about 17; with land at the poles the sea lies mostly at warmer latitudes, as seed 42's does), measured 21.1 °C (seed 42) — 1 of 1 seeds
+PASS R2 Earth rain belts [physical]: wettest band near the equator — expected within 10° of the equator, measured wettest 0–10° (2302, 1387, 851, 1071, 1079, 701, 258, 57, 18 mm) (seed 7); wettest 0–10° (2121, 1356, 761, 924, 906, 567, 184, 33, 8 mm) (seed 12); wettest 0–10° (2357, 1427, 874, 1065, 1066, 709, 275, 78, 27 mm) (seed 42) — 3 of 3 seeds
+PASS R2 Earth rain belts [physical]: dry belt at 20–30° — expected drier than 0–10° and than the storm-track maximum, measured 851 mm vs 2302 and 1079 (seed 7); 761 mm vs 2121 and 924 (seed 12); 874 mm vs 2357 and 1066 (seed 42) — 3 of 3 seeds
+PASS R2 Earth rain belts [physical]: wetter again in the storm tracks (30–60°) — expected a second maximum between 30° and 60°, measured 1079 mm at 40–50°, vs 851 at 20–30° and 258 at 60–70° (seed 7); 924 mm at 30–40°, vs 761 at 20–30° and 184 at 60–70° (seed 12); 1066 mm at 40–50°, vs 874 at 20–30° and 275 at 60–70° (seed 42) — 3 of 3 seeds
+PASS R3 No atmosphere [physical]: seasonal swing over land far wider than R1 — expected at least 1.5× R1, measured 35.5 vs R1 15.2 °C (2.34×) (seed 7); 30.7 vs R1 13.6 °C (2.26×) (seed 12); 41.8 vs R1 19.0 °C (2.20×) (seed 42) — 3 of 3 seeds
+PASS R3 No atmosphere [physical]: day and night (accepted exception) — expected not modelled: one step is a week, so there is no day and night to compare, measured not modelled (seed 7); not modelled (seed 12); not modelled (seed 42) — 3 of 3 seeds
+PASS R3 No atmosphere [physical]: no rain — expected under 50 mm a year, measured 1 mm (seed 7); 1 mm (seed 12); 1 mm (seed 42) — 3 of 3 seeds
+PASS R3 No atmosphere [physical]: no life in the sea — expected sea life under 5% of R1, measured 0.0000 vs R1 0.2108 (seed 7); 0.0000 vs R1 0.1993 (seed 12); 0.0000 vs R1 0.2197 (seed 42) — 3 of 3 seeds
+PASS R4 Thick CO2 (Venus-like) [physical]: mean above 60 °C — expected above 60 °C, measured 115.1 °C (seed 7); 115.2 °C (seed 12); 114.8 °C (seed 42) — 3 of 3 seeds
+PASS R4 Thick CO2 (Venus-like) [physical]: no ice — expected under 1%, measured 0.0% (seed 7); 0.0% (seed 12); 0.0% (seed 42) — 3 of 3 seeds
+PASS R4 Thick CO2 (Venus-like) [physical]: seas boil off or life dies out — expected ocean share falls by a third, or life under 10% of R1, measured ocean 70.0% → 70.0%, life 0.000 vs R1 0.310 (seed 7); ocean 70.0% → 70.0%, life 0.000 vs R1 0.330 (seed 12); ocean 70.0% → 70.0%, life 0.000 vs R1 0.325 (seed 42) — 3 of 3 seeds
+PASS R5 Dry world [physical]: wider temperature range — expected seasonal swing above R1, measured 25.5 vs R1 8.5 °C (seed 7); 25.2 vs R1 8.0 °C (seed 12); 26.1 vs R1 9.6 °C (seed 42) — 3 of 3 seeds
+PASS R5 Dry world [physical]: colder cold places — expected cold quarter below R1, measured -37.0 vs R1 -15.4 °C (seed 7); -33.5 vs R1 -16.7 °C (seed 12); -43.2 vs R1 -18.6 °C (seed 42) — 3 of 3 seeds
+PASS R5 Dry world [physical]: rain near zero — expected under 150 mm a year, measured 56 mm (seed 7); 61 mm (seed 12); 57 mm (seed 42) — 3 of 3 seeds
+PASS R5 Dry world [physical]: no open sea — expected ocean share under 2%, measured 0.0% (seed 7); 0.0% (seed 12); 0.0% (seed 42) — 3 of 3 seeds
+PASS R6 Water world [physical]: milder seasonal swing than R1 — expected below R1, measured 5.6 vs R1 8.5 °C (seed 7); 5.6 vs R1 8.0 °C (seed 12); 5.6 vs R1 9.6 °C (seed 42) — 3 of 3 seeds
+PASS R6 Water world [physical]: no land — expected ocean share above 98%, measured 100.0% (seed 7); 100.0% (seed 12); 100.0% (seed 42) — 3 of 3 seeds
+PASS R6 Water world [physical]: no land life — expected under 1% of R1, measured 0.0000 vs R1 0.0987 (seed 7); 0.0000 vs R1 0.1312 (seed 12); 0.0000 vs R1 0.1053 (seed 42) — 3 of 3 seeds
+PASS R7 Dim sun [physical]: snowball: mean below −20 °C — expected below −20 °C, measured -45.5 °C (seed 7); -45.2 °C (seed 12); -46.2 °C (seed 42) — 3 of 3 seeds
+PASS R7 Dim sun [physical]: ice over 80% — expected above 80%, measured 100.0% (seed 7); 100.0% (seed 12); 100.0% (seed 42) — 3 of 3 seeds
+PASS R8 Bright sun [physical]: hothouse: mean above 30 °C — expected above 30 °C, measured 129.1 °C (seed 7); 128.2 °C (seed 12); 128.3 °C (seed 42) — 3 of 3 seeds
+PASS R8 Bright sun [physical]: no ice — expected under 1%, measured 0.0% (seed 7); 0.0% (seed 12); 0.0% (seed 42) — 3 of 3 seeds
+PASS R9 Doubled CO2 [physical]: warmer than R1 by 1.5 to 4.5 °C — expected +1.5 to +4.5 °C (the real-world range), measured +3.1 °C (seed 7); +4.0 °C (seed 12); +2.6 °C (seed 42) — 3 of 3 seeds
+PASS R9 Doubled CO2 [physical]: poles warm more than the average (polar amplification) — expected polar warming above global warming, measured poles +4.7 °C, 1.5× the global (seed 7); poles +6.8 °C, 1.7× the global (seed 12); poles +3.5 °C, 1.4× the global (seed 42) — 3 of 3 seeds
+PASS R9 Doubled CO2 [physical]: less ice — expected ice share below R1, measured 8.3% vs 12.5% (seed 7); 10.0% vs 15.2% (seed 12); 9.4% vs 11.6% (seed 42) — 3 of 3 seeds
+PASS R9 Doubled CO2 [physical]: sea level not lower than R1 — expected sea at or above R1, within 4 m (each world sets its ice baseline from its own first year, so the warmer world starts from a different zero), measured 20.0 m vs 13.0 m (seed 7); 20.0 m vs 21.0 m (seed 12); 23.0 m vs 25.0 m (seed 42) — 3 of 3 seeds
+PASS R9 Doubled CO2 [physical]: CO2 stays near 560 ppm — expected 450 to 700 ppm after 60 years, measured 560 ppm (seed 7); 560 ppm (seed 12); 560 ppm (seed 42) — 3 of 3 seeds
+PASS R10 No tilt [physical]: smallest seasonal swing of R1, R10, R11 — expected below R1 and R11, measured 0.8 vs R1 8.5, R11 21.5 °C (seed 7); 0.8 vs R1 8.0, R11 20.3 °C (seed 12); 0.8 vs R1 9.6, R11 22.5 °C (seed 42) — 3 of 3 seeds
+PASS R11 Big tilt [physical]: largest seasonal swing — expected above R1, measured 21.5 vs R1 8.5 °C (seed 7); 20.3 vs R1 8.0 °C (seed 12); 22.5 vs R1 9.6 °C (seed 42) — 3 of 3 seeds
+PASS R11 Big tilt [physical]: poles warmer in summer than R1 — expected summer peak at 80–90° above R1, measured 46.7 vs R1 -9.3 °C (seed 7); 41.1 vs R1 -11.6 °C (seed 12); 51.4 vs R1 -3.1 °C (seed 42) — 3 of 3 seeds
+PASS R12 Tidally locked [physical]: day side above 50 °C — expected hottest quarter above 50 °C, measured 155.8 °C (seed 7); 123.1 °C (seed 12); 131.2 °C (seed 42) — 3 of 3 seeds
+PASS R12 Tidally locked [physical]: night side below −50 °C — expected coldest quarter below −50 °C, measured -91.9 °C (seed 7); -92.3 °C (seed 12); -92.6 °C (seed 42) — 3 of 3 seeds
+PASS R13 No Moon [physical]: tides about a third of R1 (the Sun's share) — expected 0.25 to 0.45 of R1, measured 0.31 of R1 (seed 7); 0.32 of R1 (seed 12); 0.31 of R1 (seed 42) — 3 of 3 seeds
+PASS R14 Ice age by albedo [stress]: colder with bright ground — expected mean below R1, measured 1.3 vs R1 15.5 °C (seed 7); -0.4 vs R1 14.5 °C (seed 12); 4.9 vs R1 15.8 °C (seed 42) — 3 of 3 seeds
+PASS R14 Ice age by albedo [stress]: ice grows — expected ice share above R1, measured 41.6% vs 12.6% (seed 7); 43.1% vs 15.3% (seed 12); 28.1% vs 11.6% (seed 42) — 3 of 3 seeds
+PASS R14 Ice age by albedo [stress]: sea falls 100 to 400 m — expected −100 to −400 m, measured -292.0 m (seed 7); -203.0 m (seed 12); -169.0 m (seed 42) — 3 of 3 seeds
+PASS R14 Ice age by albedo [stress]: returns within 2% of the starting ocean — expected ocean share within 2% of start, measured 70.0% → 70.2% (seed 7); 70.0% → 70.4% (seed 12); 70.0% → 70.5% (seed 42) — 3 of 3 seeds
+PASS R15 Snowball and thaw [stress]: freezes — expected ice over 80%, measured 100.0% (seed 7); 100.0% (seed 12); 100.0% (seed 42) — 3 of 3 seeds
+PASS R15 Snowball and thaw [stress]: thaws once CO2 is high enough — expected thaws at 20,000 to 300,000 ppm (ice under 20%, mean above 5 °C), measured thawed at 200,000 ppm (20k: -20 °C, 100% ice; 50k: -17.8 °C, 100% ice; 100k: 6.4 °C, 23% ice; 200k: 19.9 °C, 4% ice) (seed 7); thawed at 300,000 ppm (20k: -19.6 °C, 100% ice; 50k: -17.3 °C, 100% ice; 100k: -15.6 °C, 100% ice; 200k: -13.7 °C, 97% ice; 300k: 20.5 °C, 5% ice) (seed 12); thawed at 200,000 ppm (20k: -20.4 °C, 100% ice; 50k: -18.2 °C, 100% ice; 100k: -16.5 °C, 100% ice; 200k: 18.3 °C, 7% ice) (seed 42) — 3 of 3 seeds
+PASS R15 Snowball and thaw [stress]: needs more CO2 to thaw than the world it froze from (hysteresis) — expected thaw above 280 ppm, measured 200000 ppm (seed 7); 300000 ppm (seed 12); 200000 ppm (seed 42) — 3 of 3 seeds
+PASS R16 Dust winter [physical]: cools — expected the coldest year at least 1 °C below the same world untouched, measured -9.5 °C (seed 7); -9.3 °C (seed 12); -9.0 °C (seed 42) — 3 of 3 seeds
+PASS R16 Dust winter [physical]: for years, not centuries — expected 1 to 30 years more than 0.5 °C colder, measured 17 years (seed 7); 28 years (seed 12); 20 years (seed 42) — 3 of 3 seeds
+PASS R16 Dust winter [physical]: then recovers — expected within 1 °C by year 30, measured -0.1 °C (seed 7); -0.4 °C (seed 12); -0.1 °C (seed 42) — 3 of 3 seeds
+PASS R17 No life [consistency]: the same seed run without life from year 0 stays lifeless — expected no lineages, measured 0 lineages (seed 7); 0 lineages (seed 12); 0 lineages (seed 42) — 3 of 3 seeds
+PASS R17 No life [consistency]: life warms the world a little (0 to 2 °C), never cools it — expected the lifeless world 0 to 2 °C colder, measured 14.4 vs 15.5 °C (-1.1) (seed 7); 12.7 vs 14.5 °C (-1.7) (seed 12); 14.5 vs 15.8 °C (-1.2) (seed 42) — 3 of 3 seeds
+PASS R18 Hot core [physical]: more volcanism than R1 — expected outgassing above R1, measured 3.27 vs 1.09 (seed 7); 2.98 vs 0.99 (seed 12); 4.00 vs 1.58 (seed 42) — 3 of 3 seeds
+PASS R18 Hot core [physical]: faster plates (land rebuilt more often) — expected at least as many rebuilds as R1, measured 33 vs 11 (seed 7); 33 vs 11 (seed 12); 33 vs 11 (seed 42) — 3 of 3 seeds
+PASS R18 Hot core [physical]: CO2 rises over deep time — expected CO2 above R1 after 100 deep-time years, measured 428 vs 150 ppm (seed 7); 733 vs 198 ppm (seed 12); 831 vs 360 ppm (seed 42) — 3 of 3 seeds
+PASS R18 Hot core [physical]: more quakes (accepted exception) — expected the model has no natural earthquakes: core heat drives volcanism and plate motion instead; quakes come only from the player's tool, measured not modelled (seed 7); not modelled (seed 12); not modelled (seed 42) — 3 of 3 seeds
+PASS R19 Same seed twice [consistency]: identical after 40 years — expected equal fingerprints, measured equal (seed 42) — 1 of 1 seeds
+PASS R20 Save mid-run [consistency]: save at year 20, load, run to 40 = straight run — expected equal fingerprints, measured equal (seed 42) — 1 of 1 seeds
+
+pass R1 Earth-like (physical, 120 y)
+pass R2 Earth rain belts (physical, 50 y)
+pass R3 No atmosphere (physical, 30 y)
+pass R4 Thick CO2 (Venus-like) (physical, 60 y)
+pass R5 Dry world (physical, 30 y)
+pass R6 Water world (physical, 30 y)
+pass R7 Dim sun (physical, 60 y)
+pass R8 Bright sun (physical, 60 y)
+pass R9 Doubled CO2 (physical, 60 y)
+pass R10 No tilt (physical, 30 y)
+pass R11 Big tilt (physical, 30 y)
+pass R12 Tidally locked (physical, 30 y)
+pass R13 No Moon (physical, 10 y)
+pass R14 Ice age by albedo (stress, 190 y)
+pass R15 Snowball and thaw (stress, 190 y)
+pass R16 Dust winter (physical, 30 y)
+pass R17 No life (consistency, 50 y)
+pass R18 Hot core (physical, 100 y)
+pass R19 Same seed twice (consistency, 100 y)
+pass R20 Save mid-run (consistency, 100 y)
+62 passed, 0 failed
+NUMBERS {"R1":{"ok":true,"seeds":3},"R2":{"ok":true,"seeds":3},"R3":{"ok":true,"seeds":3},"R4":{"ok":true,"seeds":3},"R5":{"ok":true,"seeds":3},"R6":{"ok":true,"seeds":3},"R7":{"ok":true,"seeds":3},"R8":{"ok":true,"seeds":3},"R9":{"ok":true,"seeds":3,"seed7":{"warming":3.07,"poleWarming":4.7,"iceChange":-0.042,"seaChange":7,"rate":0.051},"seed12":{"warming":4.04,"poleWarming":6.8,"iceChange":-0.052,"seaChange":-1,"rate":0.067},"seed42":{"warming":2.56,"poleWarming":3.49,"iceChange":-0.022,"seaChange":-2,"rate":0.043}},"R10":{"ok":true,"seeds":3},"R11":{"ok":true,"seeds":3},"R12":{"ok":true,"seeds":3},"R13":{"ok":true,"seeds":3},"R14":{"ok":true,"seeds":3},"R15":{"ok":true,"seeds":3,"seed7":{"thawAt":200000,"ladder":[[20000,-20,1],[50000,-17.8,1],[100000,6.4,0.23],[200000,19.9,0.04]]},"seed12":{"thawAt":300000,"ladder":[[20000,-19.6,1],[50000,-17.3,1],[100000,-15.6,1],[200000,-13.7,0.97],[300000,20.5,0.05]]},"seed42":{"thawAt":200000,"ladder":[[20000,-20.4,1],[50000,-18.2,1],[100000,-16.5,1],[200000,18.3,0.07]]}},"R16":{"ok":true,"seeds":3,"seed7":{"cooling":-9.52,"years":17,"byYear":[-5.21,-9.27,-9.52,-8.44,-7.09,-5.83,-4.73,-3.79,-3.02,-2.43,-1.97,-1.61,-1.28,-1.03,-0.82,-0.64,-0.51,-0.4,-0.34,-0.31,-0.28,-0.23,-0.19,-0.16,-0.13,-0.11,-0.09,-0.09,-0.1,-0.1]},"seed12":{"cooling":-9.28,"years":28,"byYear":[-5.32,-9.02,-9.28,-8.48,-7.52,-6.6,-5.77,-5.08,-4.48,-3.95,-3.48,-3.06,-2.68,-2.36,-2.1,-1.88,-1.67,-1.49,-1.34,-1.22,-1.1,-0.99,-0.89,-0.81,-0.73,-0.63,-0.57,-0.51,-0.47,-0.42]},"seed42":{"cooling":-8.95,"years":20,"byYear":[-5.29,-8.95,-8.86,-7.73,-6.42,-5.25,-4.26,-3.47,-2.85,-2.37,-1.99,-1.67,-1.42,-1.22,-1.04,-0.9,-0.79,-0.7,-0.6,-0.51,-0.43,-0.36,-0.31,-0.26,-0.22,-0.18,-0.14,-0.11,-0.08,-0.06]}},"R17":{"ok":true,"seeds":3},"R18":{"ok":true,"seeds":3},"R19":{"ok":true,"seeds":1},"R20":{"ok":true,"seeds":1},"seconds":855}
+Reference exit 0
