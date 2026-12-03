@@ -1,0 +1,39 @@
+ENV {"sha":"5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5","scope":"canonical","node":"v24.22.3","playwright":"1.65.1","browser":"158.0.8127.89","viewport":["400","850",2],"pointer":"Playwright touchscreen tap","gpu":[{"vendorId":32902,"deviceId":16018,"subSysId":154144808,"revision":0,"vendorString":"","deviceString":"Intel(R) UHD Graphics 630","driverVendor":"Intel","driverVersion":"31.0.101.2141"},{"vendorId":4098,"deviceId":27039,"subSysId":3172210710,"revision":199,"vendorString":"","deviceString":"Radeon RX550/550 Series","driverVendor":"","driverVersion":"31.0.21924.61"},{"vendorId":5140,"deviceId":140,"subSysId":0,"revision":0,"vendorString":"","deviceString":"Microsoft Basic Render Driver","driverVendor":"","driverVersion":"10.0.26100.10068"}]}
+CASE "map-paused"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[400,850],"dpr":2}
+OCCLUDED {"x":372,"y":228,"hit":{"id":"","text":"Gripper (land omnivore) founded the League of Galkorholm at GalkorholmWhy?"}}
+BEFORE {"view":"surface","using3d":false,"armed":"false","active":false,"playing":"false","frame":68,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7124,"clock":1.3333333333333328,"message":"34 new species have appeared\nWhy?","info":null}
+POINT {"x":372,"y":228,"hit":{"id":"btn3d","button":"btn3d","text":"3D"}}
+AFTER {"view":"surface","using3d":false,"armed":"true","active":true,"playing":"false","frame":68,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7124,"clock":1.3333333333333328,"message":"34 new species have appeared\nWhy?","info":{"calls":0,"triangles":0,"geometries":0,"textures":0,"surface":null}}
+EVENTS {"test":"map-paused","events":[["error","Failed to load resource: net::ERR_FAILED"]]}
+CASE "map-playing"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[400,850],"dpr":2}
+BEFORE {"view":"surface","using3d":false,"armed":"false","active":false,"playing":"true","frame":85,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7127,"clock":1.3958333333333326,"message":null,"info":null}
+POINT {"x":372,"y":228,"hit":{"id":"btn3d","button":"btn3d","text":"3D"}}
+AFTER {"view":"surface","using3d":false,"armed":"true","active":true,"playing":"true","frame":220,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7137,"clock":1.6041666666666652,"message":null,"info":{"calls":0,"triangles":0,"geometries":0,"textures":0,"surface":null}}
+EVENTS {"test":"map-playing","events":[["error","Failed to load resource: net::ERR_FAILED"]]}
+CASE "follow-paused"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[400,850],"dpr":2}
+BEFORE {"view":"close","using3d":false,"armed":"false","active":false,"playing":"false","frame":84,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7124,"clock":1.3333333333333328,"message":"Gripper (land omnivore) founded the League of Galkorholm at Galkorholm\nWhy?","info":null}
+TARGET {"target":{"id":1,"x":131.3127102330327,"y":378.811421059072,"name":"Stalker"},"available":11,"before":null}
+SELECTION {"id":1,"name":"Stalker","t":0}
+TARGET {"target":{"id":4,"x":304.6511374413967,"y":494.6297228336334,"name":"Stalker"},"available":9,"before":1}
+SELECTION {"id":4,"name":"Stalker","t":0}
+TARGET {"target":{"id":5,"x":267.9491407237947,"y":361.7967246565968,"name":"Mecmi of the Chipi line, a builder of Ilquer"},"available":9,"before":4}
+SELECTION {"id":5,"name":"Mecmi of the Chipi line, a builder of Ilquer","t":0}
+EVENTS {"test":"follow-paused","events":[["error","Failed to load resource: net::ERR_FAILED"]]}
+CASE "follow-playing"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[400,850],"dpr":2}
+BEFORE {"view":"close","using3d":false,"armed":"false","active":false,"playing":"true","frame":69,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7125,"clock":1.354166666666666,"message":null,"info":null}
+TARGET {"target":{"id":1,"x":295.68847532614444,"y":485.1207449529521,"name":"Stalker"},"available":11,"before":null}
+SELECTION {"id":1,"name":"Stalker","t":1.6085999999642382}
+TARGET {"target":{"id":4,"x":72.662322152414,"y":342.1967247575034,"name":"Stalker"},"available":12,"before":1}
+SELECTION {"id":4,"name":"Stalker","t":2.808000000000002}
+TARGET {"target":{"id":5,"x":220.28651961731958,"y":335.3725285632618,"name":"Mecmi of the Chipi line, a builder of Ilquer"},"available":10,"before":4}
+SELECTION {"id":5,"name":"Mecmi of the Chipi line, a builder of Ilquer","t":4.385849999964237}
+EVENTS {"test":"follow-playing","events":[["error","Failed to load resource: net::ERR_FAILED"]]}
+CASE "globe"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[400,850],"dpr":2}
+POINT {"x":372,"y":228,"hit":{"id":"btn3d","button":"btn3d","text":"3D"}}
+GLOBE {"view":"globe","using3d":true,"armed":"true","active":true,"playing":"false","frame":70,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7124,"clock":1.3333333333333328,"message":null,"info":{"calls":4,"triangles":29120,"geometries":4,"textures":2,"surface":null}}
+EVENTS {"test":"globe","events":[["error","Failed to load resource: net::ERR_FAILED"]]}

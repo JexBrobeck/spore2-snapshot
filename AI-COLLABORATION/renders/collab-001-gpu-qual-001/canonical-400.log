@@ -1,0 +1,30 @@
+ENV {"sha":"5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5","scope":"canonical","node":"v24.22.3","playwright":"1.65.1","browser":"158.0.8127.89","viewport":["400","850",2],"pointer":"Playwright touchscreen tap","gpu":[{"vendorId":32902,"deviceId":16018,"subSysId":154144808,"revision":0,"vendorString":"","deviceString":"Intel(R) UHD Graphics 630","driverVendor":"Intel","driverVersion":"31.0.101.2141"},{"vendorId":4098,"deviceId":27039,"subSysId":3172210710,"revision":199,"vendorString":"","deviceString":"Radeon RX550/550 Series","driverVendor":"","driverVersion":"31.0.21924.61"},{"vendorId":5140,"deviceId":140,"subSysId":0,"revision":0,"vendorString":"","deviceString":"Microsoft Basic Render Driver","driverVendor":"","driverVersion":"10.0.26100.10068"}]}
+CASE "map-paused"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[400,850],"dpr":2}
+BEFORE {"view":"surface","using3d":false,"armed":"false","active":false,"playing":"false","frame":32,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7124,"clock":1.3333333333333328,"message":null,"info":null}
+POINT {"x":372,"y":228,"hit":{"id":"btn3d","button":"btn3d","text":"3D"}}
+AFTER {"view":"surface","using3d":false,"armed":"true","active":true,"playing":"false","frame":32,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7124,"clock":1.3333333333333328,"message":null,"info":{"calls":0,"triangles":0,"geometries":0,"textures":0,"surface":null}}
+EVENTS {"test":"map-paused","events":[["error","Failed to load resource: net::ERR_FAILED"]]}
+CASE "map-playing"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[400,850],"dpr":2}
+BEFORE {"view":"surface","using3d":false,"armed":"false","active":false,"playing":"true","frame":62,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7126,"clock":1.3749999999999993,"message":"Gripper (land omnivore) founded the League of Galkorholm at Galkorholm\nWhy?","info":null}
+POINT {"x":372,"y":228,"hit":{"id":"","text":"Gripper (land omnivore) founded the League of Galkorholm at GalkorholmWhy?"}}
+AFTER {"view":"surface","using3d":false,"armed":"false","active":false,"playing":"true","frame":208,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7136,"clock":1.583333333333332,"message":"Gripper (land omnivore) founded the League of Galkorholm at Galkorholm\nWhy?","info":null}
+EVENTS {"test":"map-playing","events":[["error","Failed to load resource: net::ERR_FAILED"]]}
+CASE "follow-paused"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[400,850],"dpr":2}
+BEFORE {"view":"close","using3d":false,"armed":"false","active":false,"playing":"false","frame":23,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7124,"clock":1.3333333333333328,"message":null,"info":null}
+TARGET {"target":null,"available":0,"before":null}
+EVENTS {"test":"follow-paused","events":[["error","Failed to load resource: net::ERR_FAILED"]]}
+CASE "follow-playing"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[400,850],"dpr":2}
+BEFORE {"view":"close","using3d":false,"armed":"false","active":false,"playing":"true","frame":57,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7124,"clock":1.3333333333333328,"message":"Gripper (land omnivore) founded the League of Galkorholm at Galkorholm\nWhy?","info":null}
+TARGET {"target":{"id":10,"x":396.46956089959014,"y":373.7894973578898,"name":"Peihip of the Pedih line, a weaver of Ilquer"},"available":2,"before":null}
+SELECTION {"id":null,"name":null,"t":1.1281500000357623}
+TARGET {"target":null,"available":0,"before":null}
+EVENTS {"test":"follow-playing","events":[["error","Failed to load resource: net::ERR_FAILED"]]}
+CASE "globe"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[400,850],"dpr":2}
+POINT {"x":372,"y":228,"hit":{"id":"","text":"Gripper (land omnivore) founded the League of Galkorholm at GalkorholmWhy?"}}
+CASE_ERROR {"test":"globe","error":"TimeoutError: page.waitForFunction: Timeout 20000ms exceeded."}
+EVENTS {"test":"globe","events":[["error","Failed to load resource: net::ERR_FAILED"]]}

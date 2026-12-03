@@ -1,0 +1,38 @@
+ENV {"sha":"5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5","scope":"canonical","node":"v24.22.3","playwright":"1.65.1","browser":"158.0.8127.89","viewport":["1400","850",1],"pointer":"Playwright mouse click","gpu":[{"vendorId":32902,"deviceId":16018,"subSysId":154144808,"revision":0,"vendorString":"","deviceString":"Intel(R) UHD Graphics 630","driverVendor":"Intel","driverVersion":"31.0.101.2141"},{"vendorId":4098,"deviceId":27039,"subSysId":3172210710,"revision":199,"vendorString":"","deviceString":"Radeon RX550/550 Series","driverVendor":"","driverVersion":"31.0.21924.61"},{"vendorId":5140,"deviceId":140,"subSysId":0,"revision":0,"vendorString":"","deviceString":"Microsoft Basic Render Driver","driverVendor":"","driverVersion":"10.0.26100.10068"}]}
+CASE "map-paused"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[1400,850],"dpr":1}
+BEFORE {"view":"surface","using3d":false,"armed":"false","active":false,"playing":"false","frame":20,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7124,"clock":1.3333333333333328,"message":null,"info":null}
+POINT {"x":1372,"y":96,"hit":{"id":"btn3d","button":"btn3d","text":"3D"}}
+AFTER {"view":"surface","using3d":false,"armed":"true","active":true,"playing":"false","frame":20,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7124,"clock":1.3333333333333328,"message":null,"info":{"calls":0,"triangles":0,"geometries":0,"textures":0,"surface":null}}
+EVENTS {"test":"map-paused","events":[["error","Failed to load resource: net::ERR_FAILED"]]}
+CASE "map-playing"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[1400,850],"dpr":1}
+BEFORE {"view":"surface","using3d":false,"armed":"false","active":false,"playing":"true","frame":56,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7126,"clock":1.3749999999999993,"message":"Gripper (land omnivore) founded the League of Galkorholm at Galkorholm\nWhy?","info":null}
+POINT {"x":1372,"y":96,"hit":{"id":"btn3d","button":"btn3d","text":"3D"}}
+AFTER {"view":"surface","using3d":false,"armed":"true","active":true,"playing":"true","frame":201,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7136,"clock":1.583333333333332,"message":"Gripper (land omnivore) founded the League of Galkorholm at Galkorholm\nWhy?","info":{"calls":0,"triangles":0,"geometries":0,"textures":0,"surface":null}}
+EVENTS {"test":"map-playing","events":[["error","Failed to load resource: net::ERR_FAILED"]]}
+CASE "follow-paused"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[1400,850],"dpr":1}
+BEFORE {"view":"close","using3d":false,"armed":"false","active":false,"playing":"false","frame":25,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7124,"clock":1.3333333333333328,"message":null,"info":null}
+TARGET {"target":{"id":1,"x":459.59448581561446,"y":263.33997370675206,"name":"Stalker"},"available":12,"before":null}
+SELECTION {"id":1,"name":"Stalker","t":0}
+TARGET {"target":{"id":3,"x":716.235674591735,"y":679.7706162789837,"name":"Stalker"},"available":11,"before":1}
+SELECTION {"id":3,"name":"Stalker","t":0}
+TARGET {"target":{"id":4,"x":1066.2789810448885,"y":668.704029917717,"name":"Stalker"},"available":11,"before":3}
+SELECTION {"id":4,"name":"Stalker","t":0}
+EVENTS {"test":"follow-paused","events":[["error","Failed to load resource: net::ERR_FAILED"]]}
+CASE "follow-playing"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[1400,850],"dpr":1}
+BEFORE {"view":"close","using3d":false,"armed":"false","active":false,"playing":"true","frame":33,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7124,"clock":1.3333333333333328,"message":null,"info":null}
+TARGET {"target":{"id":1,"x":479.31065805274824,"y":222.1391861467463,"name":"Stalker"},"available":13,"before":null}
+SELECTION {"id":1,"name":"Stalker","t":0.8371499998569486}
+TARGET {"target":{"id":3,"x":691.9302177295228,"y":730.8263274747712,"name":"Stalker"},"available":12,"before":1}
+SELECTION {"id":3,"name":"Stalker","t":1.4726999999284751}
+TARGET {"target":{"id":3,"x":680.7104570668381,"y":690.9529998001291,"name":"Stalker"},"available":14,"before":3}
+SELECTION {"id":3,"name":"Stalker","t":2.222699999928477}
+EVENTS {"test":"follow-playing","events":[["error","Failed to load resource: net::ERR_FAILED"]]}
+CASE "globe"
+RENDERER {"renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","backend":"ANGLE_D3D11","screen":[1400,850],"dpr":1}
+POINT {"x":1372,"y":96,"hit":{"id":"btn3d","button":"btn3d","text":"3D"}}
+GLOBE {"view":"globe","using3d":true,"armed":"true","active":true,"playing":"false","frame":23,"probe":{"i":22,"j":42},"layer":"biome","glon":0,"glat":0,"cur":2,"year":148,"step":7124,"clock":1.3333333333333328,"message":null,"info":{"calls":4,"triangles":29120,"geometries":4,"textures":2,"surface":null}}
+EVENTS {"test":"globe","events":[["error","Failed to load resource: net::ERR_FAILED"]]}
