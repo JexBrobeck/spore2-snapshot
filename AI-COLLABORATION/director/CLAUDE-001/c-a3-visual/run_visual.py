@@ -74,13 +74,13 @@ def run_fixture_checks():
         pg.get_by_role("button", name=re.compile("Pause")).first.click(); time.sleep(1)
         pg.mouse.click(1319, 35); time.sleep(1.5)  # Peoples panel (top-right icon)
         t = body(pg)
-        for bad, why in [("Built a storage pits", "R8 plural article"), ("(land omnivore)", "R8 people prefix in feed lines")]:
-            rec(9, f"wartorn feed has no '{bad}' ({why})", bad not in t)
+        rec(9, "wartorn feed has no 'Built a storage pits' (R8 plural article)", "Built a storage pits" not in t)
+        rec(9, "wartorn town lines have no people prefix (COPY-DECK §8)", not re.search(r"\((?:land|sea)[^)]*\) [A-Z][a-z]+ grew into a", t))
         rec(9, "wartorn: 'Built a harbour' preserved if present (1a-2)", "MANUAL" if "harbour" not in t else ("Built a harbour" in t or "built a harbour" in t))
         pg.get_by_text("TECHNOLOGY", exact=False).first.click(); time.sleep(1)
         t = body(pg); seg = t[t.find("TECHNOLOGY"):t.find("CHRONICLE")]
         rec(8, "Technology lists skills (FD-R1-01)", seg.count("Stone tools") + seg.count("Fire") >= 1, seg[:200])
-        rec(8, "'Within reach at 100%' retired", "within reach at 100%" not in seg.lower())
+        rec(8, "'Within reach at 100%' retired (COPY-DECK §7)", "within reach at 100%" not in seg.lower(), seg[seg.lower().find("within reach"):][:80])
         pg.screenshot(path=str(OUT / "fx-01-peoples.png"))
         rec("all", "page exceptions (fixture session)", not errs, " | ".join(errs[:3]))
         b.close()

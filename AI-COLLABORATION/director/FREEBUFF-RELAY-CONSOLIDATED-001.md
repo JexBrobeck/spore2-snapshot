@@ -101,3 +101,13 @@ Protected files untouched. Continue on top of `3d8ad7a`; report one SHA that clo
 All five must be fully inside the viewport at 1400×850 and 400×850 (wrap to two rows on phone). Evidence:
 `CLAUDE-001/evidence/frontdoor/visual-dryrun-3d8ad7a/`. Fixed in the dry run, for the record: Tools toggle clear of the
 Next card; map opens on land.
+
+**Update 11:55 CST, on `9237a9d` (revision 1a final):** received. Good work; protected files untouched. The Director's visual run
+(DPR 2 phone included) found **two small remaining items. Fix them as one small commit on top of `9237a9d`:**
+- **1a-7 (R3, item 3):** **Cells** still off-screen at 400×850 and clipped about 10 px at 1400×850. All five view buttons
+  fully inside the viewport (two rows on phone).
+- **1a-8 (item 8):** Technology still prints "Healers · within reach **at 100%**". Per COPY-DECK §7 the state text is just
+  **"Within reach"**. The rule itself is correct now.
+Not a defect: "(land omnivore)" on non-town lines ("came to believe", "settled at"), since the deck only covers town lines.
+**Sequence:** GPT-6.2 audits `9237a9d` now (G-A2c) and then only the small 1a-7/1a-8 diff. When both are clean, run the
+formal captures on the final SHA, release H-A2, then C-A3.
