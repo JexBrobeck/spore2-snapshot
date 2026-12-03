@@ -9,6 +9,7 @@ simulation rule, save schema or reference hash was changed. One new documentatio
 | Base | `main` = `5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5` |
 | Report branch | `research/branch-map-001`, cut from that commit |
 | Heads measured | **66** — every `git ls-remote --heads origin` entry at measurement time |
+| Heads now | **67** — this report branch is the 67th; a table cannot cite the commit that contains it, so it is excluded by construction and adds only this document |
 | Extends | `research/integration-compatibility-001` @ `52b6fdf58ab8ed7b1063734cf11b26ab48a86d31` |
 | Measured | 2026-12-03, from refreshed local Git objects |
 | Host | none used; only Git plumbing, no server, browser, build or test run |
@@ -212,7 +213,8 @@ without its parent would carry unreviewed parent content.
 - **Conflict detection is a merge simulation.** `merge-tree` reports content conflicts for the current tips;
   it does not prove the merged result compiles, runs or respects the contracts in `52b6fdf`.
 - **The head set is a snapshot.** A head pushed after measurement is not in this table; re-run the command
-  below to confirm the 66.
+  below to confirm the count. The one head that exists because of this report is `research/branch-map-001`
+  itself, deliberately not a row.
 
 ## What was not done
 
