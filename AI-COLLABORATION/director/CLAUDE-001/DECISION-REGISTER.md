@@ -278,3 +278,22 @@ Codex reports about 13% of its 5-hour session budget left.
 | DIR-D55 | **Codex spends nothing until C-A3.** C-A5 (SIM-EXP-001), C-A6 (BASELINE-RESOLVE-001) and the remaining C-A2 suites wait for a fresh budget window. | Director |
 | DIR-D56 | **C-A3 is split by who must run it.** **C-A3-core (Codex):** only what needs Codex's real-GPU host and independence: (1) model tier + reference suite on the R1 successor vs `5011a3c`, same commands as C-A2, BASELINE-001 reproduced exactly; (2) zero page exceptions over 10 minutes at 1400×850 and 400×850, including the R1 lineage-archive path; (3) `living`/`settled`/`mature` round trip through the UI with real pointer events, both import forms (R9, item 13); (4) the item-14 3D Switch/Stay path on GPU. **C-A3-visual (Claude, own container):** copy, layout and item-completion checks for the other items and R-rows, against the COPY-DECK and CORRECTIONS-R1, at both viewports, with screenshots. Codex's verdict on the core is still required for merge. Claude's visual report never substitutes for it. | Director |
 | DIR-D57 | If Codex's budget refreshes before the R1 successor is published, run full C-A3 as originally specified. If C-A3-core can't finish, Codex stops at a clean point, publishes what ran, and resumes in the next window. Partial runs are reported as partial. | Director |
+
+---
+
+## Independent release and our own cell stage (appended 2026-12-03 12:00 CST)
+
+Owner statements, 2026-12-03 11:17 CST: *"I actually want to design our own cell stage. I'm looking more towards
+independent release instead of collaboration with others so we should probably take that into consideration."* Plus
+answers to four Director questions.
+
+| ID | Decision | Authority |
+|---|---|---|
+| OWN-REL-1 | **Target is independent release.** This supersedes the earlier goal of giving the work to Planetary Life's developer. | **Owner** |
+| OWN-CELL-1 | Cell stage: **one cell you steer, then a colony you guide.** | **Owner** |
+| OWN-CELL-2 | **Strong carry-over** of cell-stage chemistry and parts into the lineage's starting body plan and limits. | **Owner** |
+| OWN-CELL-3 | **Kingdom emerges from how a cell eats** (photosynthesis / absorption / engulfing), not from a fixed switch. | **Owner** |
+| OWN-REL-2 | Start the originality audit now, and plan a new title. | **Owner** |
+| DIR-D58 | "Spore 2" is a **working name only**. "Spore" is a third-party trademark. The Director will propose original title candidates for owner choice before any public material. | Director |
+| DIR-D59 | `DESIGN-CELL-STAGE-001.md` (concept, draft 1) published for owner review. The current coat-sets-kingdom rule (labelled "as in Planetary Life" in `cells.js`) is **to be retired** by our design. No implementation until the spec is approved. | Director |
+| DIR-D60 | **G-A8 ORIGINALITY-AUDIT-001** requested from GPT-6.2 (read-only). Priority: G-A2b > G-A8 > G-A6. The audit maps; a qualified IP lawyer should review before launch. | Director |

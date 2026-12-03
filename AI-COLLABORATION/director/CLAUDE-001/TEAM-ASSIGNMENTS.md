@@ -202,3 +202,20 @@ Not located / Historical evidence unrecoverable.
 
 Attribute the first divergence and propose (not apply) a counterfactual test. If unrecoverable, draft the options for a
 prospective oracle under a separate protected-policy record for the Director.
+
+---
+
+### G-A8 · ORIGINALITY-AUDIT-001 (request, added 2026-12-03 12:00 CST)
+
+Context: the owner now targets **independent release** (OWN-REL-1). Read-only audit of `main` `5011a3c` and the project
+documents:
+1. **Planetary Life–derived expression:** names, terms, UI labels and layouts, artifact or power names and effects,
+   stage structure, numeric rules or constants, and comments that state a feature copies Planetary Life
+   (for example `cells.js` "as in Planetary Life"). For each: location, what it is, and **class**:
+   *mechanic/idea* · *specific expression (text, names, art, layout)* · *uncertain*.
+2. **"Spore" usage** anywhere player-facing or in package metadata (trademark exposure).
+3. **Third-party material:** vendored code (`vendor/three`), fonts, any images, sounds or data, with licence and
+   attribution status.
+4. **Recommendations:** what to rename, redesign or attribute, ranked by exposure. **Not legal advice**; it's a map for
+   counsel.
+Deliverable `ORIGINALITY-AUDIT-001.md`, relayed per README rules. No host. Priority G-A2b > G-A8 > G-A6.
