@@ -146,7 +146,7 @@ coast in water at least 0.35 m deep; their **visual** qualification remains part
 | Class | Item | Basis |
 |---|---|---|
 | **Proposed** | This onboarding successor; R5 visual acceptance | Awaiting Director approval |
-| **Implemented** | R5 habitat/coverage/anatomy corrections; audit reconciliation | `wp-03c-r5` `18b5653`; audit `97e8b53` |
+| **Implemented** | R5 habitat/coverage/anatomy corrections; audit reconciliation | `wp-03c-r5` `18b5653`; audit `5270ad9` |
 | **Verified** | Coastal 12/42/22; non-finite/zero-sample refusals; diagonal probes; water depth; area gate; locomotion (23/24 moved, max 2.93 m in 2 s) | Reproduced measurements and tests |
 | **Verified (historical scope)** | AUD-001 naming, AUD-002 split timer, AUD-003 save markup, AUD-004 split-step and the other rows marked in the audit crosswalk | Original report; scope and caveats retained |
 | **Accepted** | No current milestone or visual surface | Director acceptance only |
@@ -179,7 +179,7 @@ Three independent perspectives, not one:
 1. **Freebuff implementation audit** — branch `audit/hyper-audit-002-freebuff`,
    `AI-COLLABORATION/audits/HYPER-AUDIT-002/FREEBUFF-REPORT.md` (`6ed473c`), with its R4 image bytes.
 2. **Freebuff reconciliation (this cycle)** — same branch,
-   `AI-COLLABORATION/audits/HYPER-AUDIT-002/FREEBUFF-RECONCILIATION-002-F.md` (`97e8b53`).
+   `AI-COLLABORATION/audits/HYPER-AUDIT-002/FREEBUFF-RECONCILIATION-002-F.md` (`7bf0ba3`).
 3. **Codex independent observations** — branch `codex/aod-002-audit-01` (`ff9542b5`).
 
 GPT's research ownership and Codex verification are recorded in `AUDITOR-RESPONSE.md` and
