@@ -40,8 +40,8 @@ the verdicts, and confirmation that every browser, capture and test process has 
 | **Dependencies** | None to start coding. H-A2 for captures. |
 | **Deliverables** | Branch + SHA; per-item before/after captures at 1400×850 and 400×850; model-tier output on the candidate **and** on `5011a3c` with the same command; fixture round trip through the UI (`living`, `settled`, `mature`); `FRONTDOOR-001-IMPLEMENTED.md` listing every changed file and item. |
 | **Player-visible benefit** | A new player can start, understand, find every view, watch Close-up live, follow events at speed, and read units correctly. |
-| **Acceptance criteria** | All 12 items demonstrably present at both viewports. Model tier identical to base. Reference-hash results identical to base, BASELINE-001 mismatch reproduced exactly. No save-schema diff. Zero page exceptions in a 10-minute session at each viewport. Atlas's own verified behaviours still hold. |
-| **Independent verification** | Codex F-A3 executes. GPT-6.2 audits the diff for invariance. Claude playtests unprompted. Owner phone check. |
+| **Acceptance criteria** | All 13 items demonstrably present at both viewports. Model tier identical to base. Reference-hash results identical to base, BASELINE-001 mismatch reproduced exactly. No save-schema diff. Zero page exceptions in a 10-minute session at each viewport. Atlas's own verified behaviours still hold. Item 13: text, gzip and pasted inputs reach the same authoritative validation path; file extension never decides validity; both forms of one world give the same fingerprint (VIS review G-A3). |
+| **Independent verification** | Codex C-A3 executes. GPT-6.2 audits the diff for invariance. Claude playtests unprompted. Owner phone check. |
 | **Rollback** | Candidate is isolated; `main` untouched. If merged and later failed, revert the merge commit. No schema change, so saves stay compatible both ways. |
 
 ### F-A2 · BRANCH-MAP-001 (narrowed from DIR-W0-F1)

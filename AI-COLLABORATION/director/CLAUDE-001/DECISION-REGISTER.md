@@ -104,3 +104,18 @@ acceptance.
 | DIR-D11 | OWN-08 | **Roadmap A → E adopted**, including the reordering against INTEGRATION-COMPATIBILITY-001. | Director (DELEG-001) |
 | DIR-D12 | OWN-01 | **FRONTDOOR-001 merge** is decided by the Director after C-A3, G-A2 and CL-A2 all pass. Rollback: revert the merge commit. | Director (DELEG-001), pending evidence |
 | DIR-D13 | OWN-05 | **Designer limb chain** is decided by the Director after G-A1 reports. It's a protected simulation/design rule, so it gets its own decision record and tests. | Director (DELEG-001), pending G-A1 |
+
+---
+
+## G-A3 auditor disposition and Director response (appended 2026-12-03 10:18 CST)
+
+GPT-6.2's disposition is archived verbatim at `relayed/G-A3-GPT-6.2-DISPOSITION.md`
+(sha256 `df29d4a5ed33389f2686fd4b797f959651f5218c1d37fe82796da19db2b4e89c`), relayed by the Project Owner, unmodified.
+Its verdict: **D-VIS-01 and D-VIS-02 are approved with qualifications, design only. DIR-D04 remains in force.**
+
+| ID | Supersedes | Decision | Authority |
+|---|---|---|---|
+| D-VIS-01a | D-VIS-01 (amends) | Adopts **VIS-A01** (contact judged by habitat and gait: stance feet, ventral stations, water depth and seabed clearance, flight anchor and terrain clearance; swing-phase feet and fliers are not ground failures), **VIS-A02** (report signed delta, max absolute error, penetration and separation separately; 20 mm stays a research target, not a threshold) and **VIS-A03** (hash the full shared anchor, including root, scale, joints, contact fields and motion phase, before and after every representation operation). | Director, auditor-qualified |
+| D-VIS-02a | D-VIS-02 (amends) | Adopts **VIS-A05…A09**. On **VIS-A04**: B's tapered sleeves and C's proximal lofts with distal sleeves **remain part of B and C as specified**. They are how those representations treat limbs. What's deferred is only a separate fourth row whose subject is articulated segmented limbs. | Director, auditor-qualified |
+| DIR-D14 | — | VIS-A08 is recorded as a measurement-reporting rule. The **existing 48-triangle charging policy is preserved**. Emitted (36 per sphere) and charged counts are always reported side by side, never substituted for each other. | Director |
+| ADMIN-001 | TEAM-ASSIGNMENTS @ `eab9765` | F-A1 acceptance corrected to **13 items**. Verification reference corrected to **C-A3**. Item 13 acceptance now names the auditor's condition (same validation path; extension never decides). | Director |
