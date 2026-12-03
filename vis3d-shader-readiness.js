@@ -3,6 +3,12 @@
 const PARALLEL_COMPILE = 'KHR_parallel_shader_compile';
 const DEFAULT_TIMEOUT_MS = 1000;
 
+function deadlineError() {
+  const error = new Error('CloseUp shader readiness deadline exceeded');
+  error.code = 'CLOSEUP_SHADER_TIMEOUT';
+  return error;
+}
+
 export function createShaderReadiness({ now = () => performance.now(), timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
   let state = 'idle', strategy = null, started = null, ended = null;
   let polls = 0, programCount = 0, reason = null, programs = [];
@@ -28,12 +34,14 @@ export function createShaderReadiness({ now = () => performance.now(), timeoutMs
         const parallel = renderer.extensions?.has(PARALLEL_COMPILE) ?? false;
         const existing = new Set(renderer.info?.programs);
         const materials = renderer.compile(scene, camera);
-        if (now() - started >= timeoutMs) throw new Error('CloseUp shader readiness deadline exceeded');
-        // The pinned Three.js version uses these exact material records in compileAsync.
+        if (now() - started >= timeoutMs) throw deadlineError();
+        // The pinned Three.js stores every compatible variant per material. Its current
+        // pointer alone omits earlier variants when one material draws several mesh types.
         // A renderer without that capability keeps the normal synchronous validation path.
         const selected = parallel && materials && renderer.properties?.get
           ? [...new Set([
-              ...Array.from(materials, material => renderer.properties.get(material)?.currentProgram),
+              ...Array.from(materials, material => renderer.properties.get(material)).flatMap(properties =>
+                properties?.programs instanceof Map ? [...properties.programs.values()] : [properties?.currentProgram]),
               ...(renderer.info?.programs ?? []).filter(program => !existing.has(program))
             ])]
           : [];
@@ -52,7 +60,7 @@ export function createShaderReadiness({ now = () => performance.now(), timeoutMs
     poll() {
       if (state !== 'pending') return state === 'ready';
       try {
-        if (now() - started >= timeoutMs) throw new Error('CloseUp shader readiness deadline exceeded');
+        if (now() - started >= timeoutMs) throw deadlineError();
         polls++;
         if (programs.every(program => program.isReady())) finish('ready');
         return state === 'ready';

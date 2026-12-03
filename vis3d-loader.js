@@ -11,6 +11,7 @@
   if (!cv2 || !cv3 || !btn) return;
 
   const M = window.Vis3DMath;
+  let failureNotice = null;
   let mod = null, starting = null, active = false, raf = 0, last = 0, cap = null, lost = false, shown = false;
   const ptr = new Map();
   let pinch = 0, moved = 0, lastTap = 0, lastBody = -1, lastCell = -1;
@@ -67,7 +68,8 @@
     if (!handles(curView())) { last = 0; return; }
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
     last = ts;
-    try { mod.frame(snapshot(), dt); } catch (err) { console.warn('3D frame failed:', err); fallback(); }
+    try { mod.frame(snapshot(), dt); } catch (err) { console.warn('3D frame failed:', err);
+      fallback(err?.code === 'CLOSEUP_SHADER_TIMEOUT' ? 'shader-timeout' : 'frame-failed'); }
   }
 
   function start() { if (!raf && mod && handles(curView())) { last = 0; raf = requestAnimationFrame(tick); } }
@@ -91,13 +93,19 @@
     if (reason === 'lost') lost = true;
     document.body.classList.remove('using3d');
     btn.setAttribute('aria-pressed', 'false');
-    if (reason === 'lost') say('The 3D view lost its graphics context. The flat map still works; reload to try 3D again.');
+    const notices = {
+      lost: 'The 3D view lost its graphics context. The flat map still works; reload to try 3D again.',
+      'shader-timeout': '3D took too long to prepare this close-up. The flat map still works; reload to retry 3D.',
+      'frame-failed': 'The 3D view could not draw this scene. The flat map still works; reload to retry 3D.'
+    };
+    failureNotice = notices[reason] || 'The 3D view could not start. The flat map still works; reload to retry 3D.';
+    if (reason) say(failureNotice);
     if (typeof draw === 'function') draw();
   }
 
   function enable() {
     if (active) { apply(); return Promise.resolve(true); }
-    if (cap && cap.failed) { say('The 3D view lost its graphics context. The flat map still works; reload to try 3D again.'); return Promise.resolve(false); }
+    if (cap && cap.failed) { say(failureNotice); return Promise.resolve(false); }
     if (mod) { active = true; lost = false; btn.setAttribute('aria-pressed', 'true'); apply(); return Promise.resolve(true); }
     if (starting) return starting;
     if (!M) { say('The 3D layer is missing its maths file, so the map stays flat.'); return Promise.resolve(false); }

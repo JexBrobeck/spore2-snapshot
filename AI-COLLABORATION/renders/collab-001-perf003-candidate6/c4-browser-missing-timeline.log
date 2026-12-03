@@ -1,0 +1,19 @@
+C:\Users\Brendan\AppData\Local\spore2-audit-deps\packages\node_modules\playwright-core\lib\coreBundle.js:11980
+          throw error;
+          ^
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string or an instance of Buffer or URL. Received undefined
+    at Object.writeFileSync (node:fs:2479:14)
+    at appendFileSync (node:fs:2564:6)
+    at C:\Projects\spore2-snapshot\codex-perf003-native-experiment\AI-COLLABORATION\renders\collab-001-perf003-native-bootstrap-recovery\bootstrap-readiness.js:110:33
+    at record (C:\Projects\spore2-snapshot\codex-perf003-native-experiment\AI-COLLABORATION\renders\collab-001-perf003-native-bootstrap-recovery\bootstrap-readiness.js:13:36)
+    at _Page.framenavigated (C:\Projects\spore2-snapshot\codex-perf003-native-experiment\AI-COLLABORATION\renders\collab-001-perf003-native-bootstrap-recovery\bootstrap-readiness.js:21:64)
+    at _Page._callHandler (C:\Users\Brendan\AppData\Local\spore2-audit-deps\packages\node_modules\playwright-core\lib\coreBundle.js:11956:35)
+    at _Page.emit (C:\Users\Brendan\AppData\Local\spore2-audit-deps\packages\node_modules\playwright-core\lib\coreBundle.js:11944:16)
+    at Proxy.<anonymous> (C:\Users\Brendan\AppData\Local\spore2-audit-deps\packages\node_modules\playwright-core\lib\coreBundle.js:62323:24)
+    at Proxy._callHandler (C:\Users\Brendan\AppData\Local\spore2-audit-deps\packages\node_modules\playwright-core\lib\coreBundle.js:11956:35)
+    at Proxy.emit (C:\Users\Brendan\AppData\Local\spore2-audit-deps\packages\node_modules\playwright-core\lib\coreBundle.js:11944:16) {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+
+Node.js v24.22.3

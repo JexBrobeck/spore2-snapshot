@@ -1,0 +1,14 @@
+✔ parallel strategy awaits all variants, including new programs sharing a material (6.2621ms)
+✔ unsupported extension and missing polling hooks take the explicit fallback (0.3503ms)
+✔ deadline failure and cancellation prevent stale polls (0.8596ms)
+✔ compile and poll errors remain visible (0.3992ms)
+✔ a blocking compile that overruns the deadline fails even without the extension (0.278ms)
+✔ reused variants are polled even if the last material pointer is already ready (0.3168ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205.765

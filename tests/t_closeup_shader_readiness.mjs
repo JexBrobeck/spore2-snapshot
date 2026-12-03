@@ -72,3 +72,21 @@ test('a blocking compile that overruns the deadline fails even without the exten
   assert.throws(()=>shaders.begin({compile(){clock=22;return new Set();}}, {}, {}),/deadline exceeded/);
   assert.equal(shaders.info().state,'failed');
 });
+
+test('reused variants are polled even if the last material pointer is already ready', () => {
+  let firstReady=false;
+  const first={isReady:()=>firstReady};
+  const last={isReady:()=>true};
+  const renderer={
+    info:{programs:[first,last]},
+    extensions:{has:()=>true},
+    properties:{get:()=>({currentProgram:last,programs:new Map([['plain',first],['instanced',last]])})},
+    compile:()=>new Set([{}])
+  };
+  const pending=createShaderReadiness();
+  pending.begin(renderer,{},{});
+  assert.equal(pending.info().programCount,2);
+  assert.equal(pending.poll(),false);
+  firstReady=true;
+  assert.equal(pending.poll(),true);
+});
