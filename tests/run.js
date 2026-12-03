@@ -93,24 +93,37 @@ if (has('--planted')) {
   ];
   for (const d of DEFECTS) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'spore2-defect-'));
-    for (const f of fs.readdirSync(ROOT)) if (/\.(js|html|css)$/.test(f)) fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f));
-    fs.mkdirSync(path.join(tmp, 'tests')); for (const f of fs.readdirSync(__dirname)) { const s = path.join(__dirname, f); if (fs.statSync(s).isFile()) fs.copyFileSync(s, path.join(tmp, 'tests', f)); }
-    fs.mkdirSync(path.join(tmp, 'tests', 'fixtures')); for (const f of fs.readdirSync(path.join(__dirname, 'fixtures'))) fs.copyFileSync(path.join(__dirname, 'fixtures', f), path.join(tmp, 'tests', 'fixtures', f));
-    const src = fs.readFileSync(path.join(tmp, d.file), 'utf8');
-    if (!src.includes(d.from)) { rows.push({ kind: 'plant', name: d.name, ok: false, passed: 0, failed: 1, fails: ['the line to break was not found'] }); console.log('FAIL plant ' + d.name + ': the line to break was not found'); continue; }
-    fs.writeFileSync(path.join(tmp, d.file), src.split(d.from).join(d.to)); /* every copy of the line */
-    const caught = [], infrastructure = [];
     try {
-      for (const t of MODEL) {
-        const r = spawnSync(process.execPath, [path.join(tmp, 'tests', t + '.js')], { cwd: tmp, env: Object.assign({}, process.env, { TIER: 'quick', GAME: tmp }), encoding: 'utf8', timeout: 900e3 });
-        const out = (r.stdout || '') + (r.stderr || '');
-        const verdict = [...out.matchAll(/^(\d+) passed, (\d+) failed\r?$/gm)].at(-1);
-        if (!r.error && r.status === 1 && verdict && Number(verdict[2]) > 0 && /^FAIL/m.test(out)) caught.push(t);
-        else if (r.error || r.status !== 0 || !verdict || !Number(verdict[1]) || Number(verdict[2])) infrastructure.push({suite:t,exit:r.status,signal:r.signal,error:r.error?.message,tail:out.trim().split('\n').slice(-5)});
+      for (const f of fs.readdirSync(ROOT, {withFileTypes:true})) {
+        if (f.isFile() && /\.(js|html|css)$/.test(f.name)) fs.copyFileSync(path.join(ROOT,f.name),path.join(tmp,f.name));
+      }
+      fs.cpSync(__dirname,path.join(tmp,'tests'),{recursive:true,filter:file=>file!==path.join(__dirname,'results')});
+      const target = path.join(tmp, d.file);
+      const src = fs.readFileSync(target, 'utf8');
+      const from = src.includes('\r\n') ? d.from.replaceAll('\n','\r\n') : d.from;
+      const to = src.includes('\r\n') ? d.to.replaceAll('\n','\r\n') : d.to;
+      if (!src.includes(from)) {
+        rows.push({kind:'plant',name:d.name,ok:false,passed:0,failed:1,fails:['the line to break was not found']});
+        continue;
+      }
+      const {compare} = require('./planted-verdict.js');
+      const options = {cwd:tmp,env:{...process.env,TIER:'quick',GAME:tmp},encoding:'utf8',timeout:900e3};
+      const caught = [], comparisons = [], infrastructure = [];
+      for (const suite of MODEL) {
+        const command = [path.join(tmp, 'tests', suite + '.js')];
+        const control = spawnSync(process.execPath, command, options);
+        fs.writeFileSync(target, src.replaceAll(from, () => to));
+        let mutated;
+        try { mutated = spawnSync(process.execPath, command, options); }
+        finally { fs.writeFileSync(target, src); }
+        const comparison = compare(control, mutated);
+        comparisons.push({suite,...comparison});
+        if (comparison.issue) infrastructure.push(suite+': '+comparison.issue);
+        if (comparison.detected.length) caught.push({suite,assertions:comparison.detected});
       }
       const ok = caught.length > 0 && infrastructure.length === 0;
-      const fails = [...(caught.length ? [] : ['no test noticed']), ...infrastructure.map(e=>e.suite+': non-verdict child result')];
-      rows.push({kind:'plant',name:d.name,ok,passed:ok?1:0,failed:ok?0:1,fails,caught,infrastructure});
+      const fails = [...(caught.length ? [] : ['no previously passing assertion failed']), ...infrastructure];
+      rows.push({kind:'plant',name:d.name,ok,passed:ok?1:0,failed:ok?0:1,fails,caught,infrastructure,comparisons});
       console.log('PLANT_RESULT '+JSON.stringify(rows.at(-1)));
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });

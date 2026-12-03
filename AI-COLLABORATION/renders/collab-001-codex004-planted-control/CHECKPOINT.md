@@ -1,0 +1,5 @@
+# Planted-defect control checkpoint
+
+Base ba9f80263185792a677cde58853a2456cfb16631. Each suite runs in a fresh Node process against the unmodified scratch source, then against the mutated source with the same working directory, fixture paths, executable and environment. The changed source is restored before the next pair. A uniquely named check must change from PASS to FAIL in a matching assertion inventory. Existing failures, including a digest mismatch with a changed measured hash, receive no detection credit. Conflicting summaries, missing checks, timeouts and other infrastructure failures remain visible. No test thresholds or reference hashes changed.
+
+Command: node --test tests/t_planted_verdict.node.cjs tests/t_aggregate_integrity.node.cjs. Five tests passed, including four new synthetic discriminators. The full planted sweep remains unexecuted. Freebuff retains the intensive host. After release, prioritize the exact-pin startup and disposable-save induction checks before extended performance and research runs.

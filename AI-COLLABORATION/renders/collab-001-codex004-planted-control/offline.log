@@ -1,0 +1,13 @@
+✔ aggregate runner rejects incomplete plans and invalid child verdicts (13416.7105ms)
+✔ existing reference failure is never credited, even when its measured value changes (3.4429ms)
+✔ a new failure is credited even with an inherited failure in the same suite (0.6399ms)
+✔ timeout, exit mismatch, missing records and missing summaries are infrastructure (1.9852ms)
+✔ missing, reordered and ambiguous duplicate check names cannot be credited (0.4186ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13617.5099
