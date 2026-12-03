@@ -140,14 +140,25 @@
     else if (input instanceof Uint8Array) bytes = input;
     else if (input instanceof ArrayBuffer) bytes = new Uint8Array(input);
     else if (typeof input === 'string') { const s = input.trim(); if (!s) throw new Error('nothing was pasted');
-      if (s.length > MAX_FILE * 1.4) throw new Error('the pasted text is too long for a world');
+      if (s.length > MAX_FILE) throw new Error('the pasted text is too long for a world'); /* R9: the same limit a text file gets */
       if (s.startsWith(TEXT_HEAD)) { try { bytes = unb64(s.slice(TEXT_HEAD.length).replace(/\s+/g, '')); } catch (e) { throw new Error('the pasted text is damaged (not valid base64)'); } }
       else if (s[0] === '{') text = s; else throw new Error('this is not a Spore 2 world (it should start with S2W:)'); }
     else throw new Error('nothing to read');
     if (bytes) { if (bytes.length > MAX_FILE) throw new Error(`the save is ${fmtBytes(bytes.length)}; the limit is ${fmtBytes(MAX_FILE)}`);
       if (bytes[0] === 0x1f && bytes[1] === 0x8b) { try { text = await gunzip(bytes); } catch (e) { throw new Error(/limit|over|cannot/.test(e.message) ? e.message : 'the file is damaged or cut short (it would not unpack)'); } }
       else if (bytes[0] === 0x7b) text = new TextDecoder().decode(bytes);
-      else throw new Error('this is not a Spore 2 world file'); }
+      else { /* FRONTDOOR-001 item 13 (DIR-D08): the bytes decide, never the file's name. A text file holding an S2W: world is read as that world; a JSON world is read as JSON; anything else is refused with a reason. */
+        const text0 = new TextDecoder().decode(bytes).replace(/^\uFEFF/, ''), trimmed = text0.trim();
+        if (trimmed.startsWith(TEXT_HEAD)) {
+          try { bytes = unb64(trimmed.slice(TEXT_HEAD.length).replace(/\s+/g, '')); } catch (e) { throw new Error('the text file is damaged (not valid base64)'); }
+          if (bytes.length > MAX_FILE) throw new Error(`the save is ${fmtBytes(bytes.length)}; the limit is ${fmtBytes(MAX_FILE)}`);
+          if (bytes[0] === 0x1f && bytes[1] === 0x8b) { try { text = await gunzip(bytes); } catch (e) { throw new Error(/limit|over|cannot/.test(e.message) ? e.message : 'the file is damaged or cut short (it would not unpack)'); } }
+          else if (bytes[0] === 0x7b) text = new TextDecoder().decode(bytes);
+          else throw new Error('the S2W: text does not hold a world');
+        }
+        else if (trimmed[0] === '{') text = trimmed;
+        else throw new Error('this is not a Spore 2 world file');
+      } }
     let tree; try { tree = JSON.parse(text); } catch (e) { throw new Error('the save is damaged or cut short (it would not read)'); }
     const problems = []; const g = fromTree(tree, problems);
     if (problems.length) throw new Error('the save holds ' + problems[0]);
@@ -422,8 +433,8 @@
     sec.innerHTML = `<h3 class="sv-h">Saves</h3><div id="svslots" class="sv-slots"></div>
       <div class="row sv-row"><button id="svexport">Export world</button><button id="svimport">Import world</button></div>
       <div id="svexp" class="sv-box" hidden><p class="note" id="svexpmsg"></p><textarea id="svexptext" readonly rows="3" aria-label="World as text"></textarea><div class="row"><button id="svcopy">Copy</button><button id="svexpclose">Close</button></div></div>
-      <div id="svimp" class="sv-box" hidden><p class="note">Choose a world file (.s2w) or paste the text of one. It is checked before anything changes.</p>
-        <div class="row"><label class="sv-file"><input type="file" id="svfile" accept=".s2w,.json,application/gzip,application/json"><span>Choose file</span></label></div>
+      <div id="svimp" class="sv-box" hidden><p class="note">Choose a world file (.s2w, or a text file holding S2W:…) or paste the text of one. The content is what is checked, never the file name.</p>
+        <div class="row"><label class="sv-file"><input type="file" id="svfile" accept=".s2w,.s2w.txt,.txt,.json,application/gzip,application/json,text/plain"><span>Choose file</span></label></div>
         <textarea id="svpaste" rows="3" placeholder="…or paste S2W:… here" aria-label="Paste a world"></textarea>
         <div class="row"><button id="svcheck">Check pasted text</button><button id="svimpclose">Cancel</button></div>
         <div id="svprev" class="sv-prev" hidden></div></div>`;

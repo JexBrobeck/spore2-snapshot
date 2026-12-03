@@ -21,12 +21,17 @@
   const TIERS = ['Tribal', 'Early', 'Civil', 'Modern'];
   /** The skill tree of one people, tier by tier, each with its state. */
   function tech(P, sp) {
-    const C = Culture(), out = C.outlook(sp), L = sp.learning, known = sp.skills || {};
+    const C = Culture(), L = sp.learning, known = sp.skills || {};
+    const knownSet = new Set(Object.keys(known)), SN = {}; for (const c of C.SKILLS) SN[c.id] = c.name;
+    const chk = id => { try { const r = C.check(sp, id, knownSet); return { ok: !!r.ok, quality: r.quality || 0, why: r.why || [], how: r.how || [] }; } catch (e) { return { ok: false, quality: 0, why: [], how: [] }; } };
+    const missing = sk => sk.after.filter(a => !(Array.isArray(a) ? a.some(z => knownSet.has(z)) : knownSet.has(a)))
+      .map(a => Array.isArray(a) ? a.map(z => SN[z] || z).join(' or ') : (SN[a] || a));
+    /* R5: a skill with unknown prerequisites is not within reach, whatever the body would allow. */
     const rows = C.SKILLS.map(sk => {
-      const o = out.find(x => x.id === sk.id) || {}, k = known[sk.id];
-      const state = k ? 'known' : L && L.id === sk.id ? 'learning' : o.ok ? 'reach' : 'blocked';
+      const k = known[sk.id], r = chk(sk.id);
+      const miss = missing(sk), state = k ? 'known' : L && L.id === sk.id ? 'learning' : r.ok && !miss.length ? 'reach' : 'blocked';
       const who = P.animals.filter(a => a !== sp && a.skills && a.skills[sk.id] && (a.skills.language || a.skills.tools)).map(a => a.name);
-      return { id: sk.id, name: sk.name, tier: sk.tier, idea: sk.idea, gives: sk.gives, after: sk.after.map(a => (Array.isArray(a) ? a.join(' or ') : a)), state, quality: k ? k.q : o.quality || 0, year: k ? k.year : undefined, geo: k ? k.geo : undefined, progress: L && L.id === sk.id ? L.prog : 0, why: state === 'blocked' ? o.why || [] : [], how: o.how || [], others: who };
+      return { id: sk.id, name: sk.name, tier: sk.tier, idea: sk.idea, gives: sk.gives, after: sk.after.map(a => (Array.isArray(a) ? a.join(' or ') : a)), state, quality: k ? k.q : r.quality, year: k ? k.year : undefined, geo: k ? k.geo : undefined, progress: L && L.id === sk.id ? L.prog : 0, why: state === 'blocked' ? (r.ok && miss.length ? ['learn ' + miss.join(' and ') + ' first'] : r.why.filter(w => !w.startsWith('learn '))) : [], how: r.how, others: who };
     });
     const tiers = [...new Set(rows.map(r => r.tier))].map(t => ({ tier: t, rows: rows.filter(r => r.tier === t) }));
     return { name: sp.name, known: rows.filter(r => r.state === 'known').length, total: rows.length, tiers, next: rows.filter(r => r.state === 'reach' || r.state === 'learning') };

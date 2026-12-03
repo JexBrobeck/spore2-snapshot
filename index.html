@@ -218,6 +218,7 @@ body.using3d #map { visibility: hidden; }
 #findres { display: grid; } #findres button { text-align: left; border-radius: 0; border-width: 0 0 1px 0; background: var(--panel); } #findres button small { color: var(--muted); } #findres:empty { display: none; }
 </style>
 <link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="frontdoor.css">
 </head>
 <body>
 <div id="splash" role="status" aria-live="polite"><div><b>Planet Lab</b><span>Settling the climate…</span></div></div>
@@ -227,11 +228,12 @@ body.using3d #map { visibility: hidden; }
     <h1>Planet Lab <span class="state" id="state">Forming</span></h1>
     <div class="clock" id="clock">Year 0</div>
   </header>
-  <div id="welcome" hidden><h2>Welcome to Planet Lab</h2><ol>
-    <li>Life evolves here on its own. Tap any spot on the map to see its climate and who lives there.</li>
-    <li>Set <b>Deep time</b> to 10,000 and press <b>Fast forward</b> to watch peoples rise.</li>
-    <li><b>Close-up</b> shows single animals with their own brains; <b>Cells</b> lets you play the cell stage. The tabs at the bottom hold tools, designers and settings.</li>
-  </ol><button id="welcomeok">Got it</button></div>
+  <div id="welcome" hidden><h2>Welcome to your planet</h2><ol>
+    <li><b>Life starts in the sea.</b> Tap anywhere to see its climate and what lives there.</li>
+    <li><b>Speed up time.</b> Tap <b>Deep time</b> until it reads <b>1 million</b>, then press <b>Play</b>. Watch continents drift and land turn green.</li>
+    <li><b>Zoom with − and +</b> to move between the map, the globe and the solar system. <b>Close-up</b> shows single animals, each with its own brain.</li>
+    <li><b>Tap someone in Close-up to ask them a question.</b></li>
+  </ol><button id="welcomeok">Start watching</button></div>
   <div id="advice" ><b>Next:</b> <span id="advicetext"></span></div>
   <div class="row" id="timebar">
     <button id="play" aria-pressed="true">Pause</button>
@@ -286,7 +288,7 @@ body.using3d #map { visibility: hidden; }
     <button data-tool="dust" data-need="dust" aria-pressed="false">Remove dust</button>
     <button data-tool="sow" data-need="sow" aria-pressed="false">Sow seeds</button>
     <button data-tool="moveplants" data-need="moveplants" aria-pressed="false">Move plants</button>
-    <button data-tool="kill" data-need="kill" aria-pressed="false">Kill species</button>
+    <button data-tool="kill" data-need="kill" data-danger="Kill species" aria-pressed="false">Kill species</button>
     <button data-tool="omen" data-need="omen" aria-pressed="false">Send an omen</button>
     <button data-tool="dream" data-need="dream" aria-pressed="false">Send a dream</button>
     <button data-tool="artifact" aria-pressed="false">Place artifact</button>
@@ -318,8 +320,8 @@ body.using3d #map { visibility: hidden; }
     <span class="lbl">Plant life</span>
     <button id="seedall" data-confirm="Tap again: replace all plants">Earth-like plants</button>
     <button id="primordial" data-confirm="Tap again: back to first cells">First cells only</button>
-    <button id="wipe" data-confirm="Tap again: wipe out all life">Wipe out all life</button>
   </div>
+  <div class="fr-danger"><h3>Danger</h3><p>This cannot be undone. It removes every plant, fungus and animal on the planet, and the world keeps running without them.</p><button id="wipe" data-danger="Wipe out all life">Wipe out all life</button></div>
   <section class="ctl" id="designer"><h2>Design an organism</h2><div data-slot="editor-open"></div>
     <p class="note" style="margin-bottom:10px">Evolve or devolve one organism line by line, then set it down. Leaves earn its energy and every other part spends it, so it only survives and spreads where the place pays for it.</p>
     <div class="slider"><label for="dking">Kingdom</label><output></output><select id="dking"><option value="plant">Plant</option><option value="fungus">Fungus</option><option value="animal">Animal</option></select></div>
@@ -370,11 +372,10 @@ body.using3d #map { visibility: hidden; }
   </section>
   <section class="tabpanel" id="tab-game" data-tabpanel="game" hidden>
   <div class="row">
-    <button id="newp" data-confirm="Tap again: replace this planet">New planet</button>
     <button id="earth" data-confirm="Tap again: reset this planet">Reset to Earth-like</button>
     <button id="barren" data-confirm="Tap again: replace with a barren world">New barren planet</button>
-    <button id="newsys" data-confirm="Tap again: replace the whole system">New solar system</button>
   </div>
+  <div class="fr-danger"><h3>Danger</h3><p>This cannot be undone. It replaces the planet you are playing, or the whole system around it.</p><div class="row"><button id="newp" data-danger="Replace this planet">New planet</button><button id="newsys" data-danger="Replace the whole system">New solar system</button></div></div>
   <div id="saves" class="sv"></div>
   <div id="savemsg" role="status" style="min-height:2.8em;font-size:13px;color:var(--muted)">Not saved yet. The game also saves itself every two minutes while it runs, and before anything that can't be undone.</div>
   <div id="clockmsg" style="height:2.8em;overflow:hidden;font-size:13px;color:var(--muted)">Life and culture need deep time. History needs it slower: the clock eases itself down when a people starts farming, and again at industry.</div>
@@ -452,6 +453,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else bootWhenReady();
 </script>
 <script src="frame.js"></script>
+<script src="frontdoor.js"></script>
 <script src="panel.js"></script>
 <script src="mapui.js"></script>
 <script src="start.js"></script>

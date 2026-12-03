@@ -82,6 +82,104 @@
   const banners = el('div', 'fr-banners'); banners.setAttribute('role', 'status'); banners.setAttribute('aria-live', 'polite'); stage.appendChild(banners);
   const adv = $('advice'); if (adv) { stage.appendChild(adv); adv.classList.add('fr-advice'); }
 
+  // ---------- VISUAL-005: the atlas rail — who controls time, and why ----------
+  /* Read-only. Every fact comes from the controls that already own it: the play button, the deep-time row, the view and
+     the clock's own reach, plus the save hold the loop sets. Nothing here changes the simulation, the scheduler or the
+     clock, and no status is ever produced by simulating something that is not happening. */
+  const rail = el('div', 'fr-atlas'); rail.setAttribute('role', 'status'); rail.setAttribute('aria-live', 'polite'); rail.setAttribute('aria-atomic', 'true');
+  rail.innerHTML = '<b class="fr-atlas-state"></b><span class="fr-atlas-mm"></span>';
+  left.appendChild(rail);
+  const railState = rail.querySelector('.fr-atlas-state'), railMeta = rail.querySelector('.fr-atlas-mm');
+  /* The real suspension conditions, in the loop's own terms (loop.js: battle, cells, close, pause, save hold). */
+  const VIEW_PAUSE = { close: 'while you watch a close-up', cells: 'while the cell stage keeps its own time', battle: 'for the battle' };
+  let railKey = '';
+  function atlasState() {
+    const play = $('play'), C = window.Clock;
+    if (!play || !window.__planet) return null;
+    const v = __sys().view, requested = play.getAttribute('aria-pressed') === 'true';
+    const geo = [...$('geoRow').querySelectorAll('button[data-g]')].find(b => b.getAttribute('aria-pressed') === 'true');
+    const deepTime = geo ? (+geo.dataset.g || 0) : 0;
+    const reasons = [];                       // every reason the world is waiting, not just the first
+    if (!requested) reasons.push('by you');
+    if (VIEW_PAUSE[v]) reasons.push(VIEW_PAUSE[v]);
+    if (window.__saveHold) reasons.push('while a save is written');
+    const paused = reasons.length > 0;
+    let behind = null;
+    if (!paused && C && C.reached) { const r = C.reached(); if (r.behind) behind = { asked: C.speed, reached: r.x }; }
+    return { state: paused ? 'World paused' : 'World running', paused: paused, reasons: reasons, deepTime: deepTime,
+      behind: behind, requested: requested, view: v, saveHold: !!window.__saveHold, viewSuspend: !!VIEW_PAUSE[v] };
+  }
+  function paintAtlas() {
+    const st = atlasState(); if (!st) return;
+    const meta = [];
+    if (st.deepTime) meta.push('deep time ' + (st.deepTime >= 1e6 ? '1 million' : st.deepTime.toLocaleString()) + ' yr a step');
+    if (st.behind) meta.push('asked ×' + st.behind.asked + ', reaching ×' + Math.round(st.behind.reached) + ': this device is behind');
+    const head = st.state + (st.reasons.length ? ' — ' + st.reasons.join(', ') : '');
+    const full = head + (meta.length ? ' · ' + meta.join(' · ') : '');
+    if (full === railKey) return; railKey = full;
+    railState.textContent = head; railMeta.textContent = meta.join(' · ');
+    rail.title = full; rail.dataset.paused = String(pausedOf(st));
+    window.__atlasState = st;
+  }
+  const pausedOf = st => st.paused ? 1 : 0;
+  setInterval(paintAtlas, 800); paintAtlas();
+  /* A save hold shorter than the 800 ms beat could pass unannounced. Watch the flag itself at 200 ms so a brief hold
+     still produces one honest reading. The scheduler is untouched; a hold shorter than this watch can still be missed,
+     which is recorded as a presentation limitation rather than papered over. */
+  let holdSeen = !!window.__saveHold;
+  setInterval(() => { const h = !!window.__saveHold; if (h !== holdSeen) { holdSeen = h; paintAtlas(); } }, 200);
+  // the rail may make the top bar taller than the fixed offsets the floating cards assume: tell them how much
+  function syncTop() { const base = innerWidth >= 900 ? 56 : 168; const extra = Math.max(0, Math.round(rawRect.call(top).height + 10 - base)); if (stage.style.getPropertyValue('--st') !== extra + 'px') stage.style.setProperty('--st', extra + 'px'); }
+  new ResizeObserver(syncTop).observe(top); syncTop();
+
+  // ---------- VISUAL-005: an armed tool is a world-changing state, so it says so and can be put down ----------
+  /* Every supported tool carries data-tool, including the designer's "set it down" button outside #tools, so the
+     authoritative armed state is read from the document rather than from one container. */
+  const ARM_TEXT = {
+    raise: 'tap the land to lift it', lower: 'tap the land to sink it',
+    moveland: 'pick a tile, then tap where it goes', quake: 'tap the map to shake it',
+    comet: 'tap the map to strike it', dust: 'tap the map to clear the air',
+    sow: 'tap the land to sow', moveplants: 'pick a plant, then tap where it goes',
+    kill: 'tap the land to wipe a species out', omen: 'tap a settlement to send an omen',
+    dream: 'tap a settlement to send a dream', artifact: 'tap the land to set it down',
+    remove: 'tap near the artifact to remove it', design: 'tap the land to set the new species down'
+  };
+  const arm = el('div', 'fr-arm'); arm.hidden = true; arm.setAttribute('role', 'status'); arm.setAttribute('aria-live', 'polite');
+  arm.innerHTML = '<span class="fr-arm-dot" aria-hidden="true"></span><span class="fr-arm-t"></span><button type="button" class="fr-arm-x">Cancel</button>';
+  mid.appendChild(arm); // beside the clock: intervention state belongs with time authority, and it covers neither map nor card
+  const armText = arm.querySelector('.fr-arm-t');
+  function armedBtn() {
+    /* Armed is a state of the world-changing selection, not of layout: a tool stays armed even while its panel is closed,
+       so the notice must not depend on the button being on screen. */
+    const all = [...document.querySelectorAll('[data-tool][aria-pressed="true"]')];
+    return all.find(b => b.dataset.tool !== 'inspect' && !b.hidden) || null;
+  }
+  /* Tools whose effect is completed by a second tap. Cancelling after the first tap prevents the remaining action but
+     cannot undo what the first tap already committed, and the notice says so rather than implying a rollback. */
+  const TWO_STAGE = { moveland: 'land move', moveplants: 'plant move' };
+  function armInfo() {
+    const b = armedBtn(); if (!b) return null;
+    const t = b.dataset.tool, label = (b.getAttribute('aria-label') || b.textContent || t).replace(/:.*$/, '').replace(/ then tap land/i, '').trim();
+    const stage = TWO_STAGE[t] || null;
+    const note = stage ? ' Cancelling now stops the remaining tap; it cannot undo a ' + stage + ' already made.' : '';
+    return { tool: t, label: label, target: ARM_TEXT[t] || 'tap the map', twoStage: !!stage,
+      text: label + ' is armed: the next tap changes the world.' + note };
+  }
+  function paintArm() {
+    const a = armInfo(); arm.hidden = !a;
+    if (a) { armText.textContent = a.text; arm.dataset.tool = a.tool;
+      arm.querySelector('.fr-arm-x').setAttribute('aria-label', 'Cancel ' + a.label + (a.twoStage ? ': stops the remaining tap' : '') + ' (Escape)'); }
+    stage.classList.toggle('armed', !!a);
+    window.__atlasArm = a;
+  }
+  // Cancel presses the existing tool button, which is what disarms it; no new effect is invented here
+  arm.querySelector('.fr-arm-x').addEventListener('click', () => { const b = armedBtn(); if (b) b.click(); paintArm(); });
+  /* A document-wide attribute observer fires on every simulation-driven DOM change; instead the armed state is read
+     after a real tool click and on the same 800 ms beat as the rail. Cheap, and it cannot saturate the page. */
+  document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('[data-tool]')) setTimeout(paintArm, 0); }, true);
+  setInterval(paintArm, 800);
+  paintArm();
+
   // ---------- right: zoom, layers, minimap ----------
   const right = el('div', 'fr-right'); stage.appendChild(right);
   right.appendChild($('camctl'));
@@ -117,11 +215,11 @@
   const toolCol = el('div', 'fr-tools'); toolCol.setAttribute('role', 'group'); toolCol.setAttribute('aria-label', 'Map tools'); stage.appendChild(toolCol);
   const toolCard = el('div', 'fr-toolcard'); toolCard.hidden = true; stage.appendChild(toolCard);
   const TIP = {
-    inspect: ['Inspect', 'Tool', 'Tap the map to read a place and who lives there.'], raise: ['Raise land', 'Tool', 'Lifts the ground where you tap.'], lower: ['Lower land', 'Tool', 'Sinks the ground where you tap.'],
-    moveland: ['Move land', 'Tool', 'Pick up land, then tap where it goes.'], quake: ['Earthquake', 'Tool', 'An earthquake that spreads from where you tap.'], comet: ['Impact', 'Tool', 'A comet (brings water) or a meteor strikes where you tap. Kind and size are in Tools.'],
-    dust: ['Remove dust', 'Tool', 'Clears dust from the air after impacts and eruptions.'], sow: ['Sow seeds', 'Tool', 'Plants the first plants where you tap.'], moveplants: ['Move plants', 'Tool', 'Pick plants up, then tap where they go.'],
-    kill: ['Kill species', 'Tool', 'Wipes out one species where you tap, with all its mutations.'], omen: ['Send an omen', 'Power', 'A sign to the people of a town. Kind is in Tools.'], dream: ['Send a dream', 'Power', 'A dream to one person of a town.'],
-    artifact: ['Place artifact', 'Artifact', 'Sets the chosen artifact down where you tap. Kind is in Tools.'], remove: ['Remove artifact', 'Artifact', 'Takes the nearest artifact away.']
+    inspect: ['Inspect', 'Tool', 'Tap to read a place'], raise: ['Raise land', 'Tool', 'Tap to lift the ground'], lower: ['Lower land', 'Tool', 'Tap to sink the ground'],
+    moveland: ['Move land', 'Tool', 'Drag land to a new place'], quake: ['Earthquake', 'Tool', 'Shake the ground where you tap'], comet: ['Impact', 'Tool', 'Drop a meteor or comet'],
+    dust: ['Remove dust', 'Tool', 'Clear dust from the air'], sow: ['Sow seeds', 'Tool', 'Plant a lineage where you tap'], moveplants: ['Move plants', 'Tool', 'Carry plants to a new place'],
+    kill: ['Kill species', 'Tool', 'Remove one lineage (cannot be undone)'], omen: ['Send an omen', 'Power', 'Give a people a sign'], dream: ['Send a dream', 'Power', 'Give one person a dream'],
+    artifact: ['Place artifact', 'Artifact', 'Set down an artifact'], remove: ['Remove artifact', 'Artifact', 'Take an artifact away']
   };
   let cardT = 0;
   for (const b of [...document.querySelectorAll('#tools button[data-tool]')]) {
@@ -147,8 +245,13 @@
   new MutationObserver(probeEmpty).observe(bottom, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] }); probeEmpty(); setInterval(probeEmpty, 800);
 
   // ---------- panels: the old tabs become a sheet ----------
-  const tabs = $('tabs'), sheet = el('section', 'fr-sheet'); sheet.id = 'sheet'; sheet.hidden = true; stage.appendChild(sheet);
-  const sheetHead = el('div', 'fr-sheethead'), sheetTitle = el('h2'), close = el('button', 'fr-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Close the panel');
+  const tabs = $('tabs'), sheet = el('section', 'fr-sheet'); sheet.id = 'sheet'; sheet.hidden = true;
+  /* VISUAL-005 r2: a nonmodal dialog named by the panel's own title, focusable so opening it can move focus into it. */
+  sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'false'); sheet.setAttribute('tabindex', '-1');
+  sheet.setAttribute('aria-labelledby', 'sheet-title');
+  let sheetOpener = null;
+  stage.appendChild(sheet);
+  const sheetHead = el('div', 'fr-sheethead'), sheetTitle = el('h2'); sheetTitle.id = 'sheet-title', close = el('button', 'fr-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Close the panel');
   sheetHead.appendChild(sheetTitle); sheetHead.appendChild(close); sheet.appendChild(sheetHead);
   const sheetBody = el('div', 'fr-sheetbody'); sheet.appendChild(sheetBody);
   for (const p of [...document.querySelectorAll('[data-tabpanel]')]) sheetBody.appendChild(p);
@@ -171,22 +274,46 @@
   const TAB_ICON = { tools: ICON.artifact, life: ICON.sow, planet: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>', peoples: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M10 20c0-4 3-6 6-6s6 2 6 6"/>', powers: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', game: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>' };
   const tabBtns = [...tabs.querySelectorAll('[data-tab]')];
   function sheetOpen(t, keep) {
+    const wasOpen = !sheet.hidden, hadFocus = sheet.contains(document.activeElement);
     const want = t && (keep || sheet.dataset.tab !== t) ? t : null;
+    if (want && !wasOpen) sheetOpener = document.activeElement; // where to put focus back when it closes
     for (const b of tabBtns) b.setAttribute('aria-selected', String(b.dataset.tab === want));
     for (const ic of icons.children) ic.setAttribute('aria-selected', String(ic.dataset.tab === want));
     for (const p of document.querySelectorAll('[data-tabpanel]')) p.hidden = p.dataset.tabpanel !== want;
     sheet.hidden = !want; sheet.dataset.tab = want || ''; stage.classList.toggle('sheet-open', !!want);
-    if (want) { const b = tabBtns.find(x => x.dataset.tab === want); sheetTitle.textContent = b ? b.textContent : want; sheetBody.scrollTop = 0; if (want === 'peoples' && window.__peoples) __peoples(true); if (want === 'game' && window.__markSync) __markSync(); }
+    if (want) {
+      const b = tabBtns.find(x => x.dataset.tab === want);
+      sheetTitle.textContent = b ? b.textContent : want;   // the accessible name is the panel's own title
+      sheetBody.scrollTop = 0;
+      if (want === 'peoples' && window.__peoples) __peoples(true);
+      if (want === 'game' && window.__markSync) __markSync();
+      /* Opening moves focus to the panel itself (its title is announced); switching panels while the reader is inside
+         keeps their place instead of pulling focus on every change. */
+      if (!wasOpen || !hadFocus) { try { sheet.focus({ preventScroll: true }); } catch (e) {} }
+    } else {
+      const back = sheetOpener && sheetOpener.isConnected && sheetOpener !== document.body ? sheetOpener
+        : (icons.querySelector('[data-tab][aria-selected="true"]') || null);
+      sheetOpener = null;
+      if (back) { try { back.focus({ preventScroll: true }); } catch (e) {} }
+    }
   }
   window.__sheet = sheetOpen;
   for (const b of tabBtns) {
     const ic = el('button', 'fr-icon'); ic.type = 'button'; ic.dataset.tab = b.dataset.tab; ic.setAttribute('role', 'tab'); ic.setAttribute('aria-selected', 'false'); ic.setAttribute('aria-label', b.textContent); ic.title = b.textContent;
     ic.innerHTML = svg(TAB_ICON[b.dataset.tab] || ICON.inspect) + `<span>${b.textContent}</span>`;
-    ic.addEventListener('click', () => sheetOpen(ic.dataset.tab)); icons.appendChild(ic);
+    ic.addEventListener('click', () => { const wasOpen = !sheet.hidden; sheetOpen(ic.dataset.tab); if (!wasOpen && (!sheetOpener || sheetOpener === document.body)) sheetOpener = ic; }); icons.appendChild(ic);
     // the old tab buttons still work (other code clicks them): they open the sheet instead of a panel under the map
     b.addEventListener('click', ev => { ev.stopImmediatePropagation(); sheetOpen(b.dataset.tab); }, true);
   }
   close.addEventListener('click', () => sheetOpen(null));
+  /* Escape always puts an armed operation down first — that is the world-changing state — and only then closes a panel.
+     Both actions use the control that already owns them; nothing is invented here. */
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Escape') return;
+    const b = armedBtn();
+    if (b) { ev.preventDefault(); b.click(); paintArm(); return; }
+    if (!sheet.hidden) { ev.preventDefault(); sheetOpen(null); }
+  });
   tabs.hidden = true;
   // code that opens a panel by hand (the old openTab, the test hook) lands in the sheet
   const oldFor = window.__openTabFor; window.__openTabFor = sel => { const e = document.querySelector(sel), p = e && e.closest('[data-tabpanel]'); if (p && p.hidden) sheetOpen(p.dataset.tabpanel); else if (oldFor && !p) oldFor(sel); };
@@ -201,7 +328,7 @@
   const queue = []; let showing = false, lastEv = null, lastStatT = null, lastStatYear = -1, lastSpecies = -1;
   let lastText = '', lastAt = 0;
   function banner(text, kind) { const now = performance.now(); if (text === lastText && now - lastAt < 20000) return; lastText = text; lastAt = now; if (queue.length > 2) queue.shift(); queue.push({ text, kind }); if (!showing) nextBanner(); }
-  function nextBanner() { const b = queue.shift(); if (!b) { showing = false; return; } showing = true; const d = el('div', 'fr-banner ' + (b.kind || '')); d.textContent = b.text; let hold = false;
+  function nextBanner() { const b = queue.shift(); if (!b) { showing = false; return; } showing = true; const d = el('div', 'fr-banner ' + (b.kind || '')); d.textContent = window.__tidy ? window.__tidy(b.text) : b.text; /* 1a-3: display copy only; b.text stays raw for the Why? lookup */ let hold = false;
     if (window.Story && b.kind !== 'info' && b.kind !== '' && b.kind !== 'goal') { const w = el('button', 'fr-why'); w.type = 'button'; w.textContent = 'Why?'; w.setAttribute('aria-label', 'Why? ' + b.text); w.addEventListener('click', () => { hold = true; Story.whyForText(b.text); }); d.appendChild(w); d.classList.add('has-why'); } /* build 58: ask why */
     banners.appendChild(d); requestAnimationFrame(() => d.classList.add('in')); setTimeout(() => { d.classList.remove('in'); setTimeout(() => { d.remove(); nextBanner(); }, 260); }, d.classList.contains('has-why') ? 5200 : 3400); }
   window.__banner = banner;
