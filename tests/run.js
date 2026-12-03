@@ -8,7 +8,7 @@
 //   add --only name[,name]            run just those tests
 //   add --skip name[,name]            leave those out (e.g. --skip knockouts: the full switch-off suite takes about two hours on two cores)
 // Prints one line per case (case, expected, measured, verdict), then a table. Exit code 1 if anything failed.
-const { spawnSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
+const { spawnSync, execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const A = process.argv.slice(2), has = f => A.includes(f), arg = f => { const i = A.indexOf(f); return i >= 0 ? A[i + 1] : null; };
 const TIER = has('--stress') ? 'stress' : has('--full') ? 'full' : 'quick', ROOT = path.resolve(__dirname, '..'), BUILD = arg('--build'), ONLY = (arg('--only') || '').split(',').filter(Boolean), SKIP = (arg('--skip') || '').split(',').filter(Boolean);
 const MODEL = {
@@ -25,17 +25,47 @@ const PAGES = {
   stress: [['v_soak'], ['v_rate'], ['v_clock', { CPU: '4' }], ['v_bench', { CPU: '4' }], ['v_bench', Object.assign({ CPU: '4' }, D)], ['v_fixtures', { TIER: 'stress' }]]
 }[TIER];
 const rows = [];
+const selected = (file) => (!ONLY.length || ONLY.some(o => file.includes(o))) && !SKIP.includes(file);
+const available = [...MODEL, ...(has('--pages') ? PAGES.map(([name])=>name) : [])];
+const failPlan = reason => { console.error('INVALID TEST PLAN: ' + reason); process.exit(2); };
+for (const flag of ['--only','--skip','--build']) {
+  if (has(flag) && (!arg(flag) || arg(flag).startsWith('--'))) failPlan('missing value for ' + flag);
+}
+if (has('--only') && !ONLY.length) failPlan('empty --only selection');
+for (const token of ONLY) if (!available.some(name => name.includes(token))) failPlan('unmatched --only token: ' + token);
+for (const token of SKIP) if (!available.includes(token)) failPlan('unmatched --skip token: ' + token);
+if (!available.some(selected)) failPlan('no suites selected after skips');
+if (BUILD && !/^\d+$/.test(BUILD)) failPlan('invalid build number');
+const resultPath = BUILD && path.join(__dirname,'results',`${BUILD}${TIER === 'quick' ? '' : '-' + TIER}.json`);
+if (resultPath && fs.existsSync(resultPath)) failPlan('result already exists: ' + resultPath);
+const sha = resultPath ? execFileSync('git',['-C',ROOT,'rev-parse','HEAD'],{encoding:'utf8'}).trim() : null;
+
 function runOne(kind, file, env, gameDir) {
   const name = file + (env && env.W ? ' (desktop)' : env && env.CPU ? ` (CPU ÷${env.CPU})` : '');
-  if (ONLY.length && !ONLY.some(o => file.includes(o))) return null;
-  if (SKIP.some(o => file === o)) return null;
+  if (!selected(file)) return null;
   const t0 = Date.now(), script = kind === 'model' ? [path.join(__dirname, file + '.js')] : [path.join(__dirname, 'serve.js'), path.join(__dirname, file + '.js')];
   if (!fs.existsSync(script[script.length - 1])) { const r = { kind, name, ok: false, passed: 0, failed: 1, ms: 0, note: 'missing file' }; rows.push(r); return r; }
   const r = spawnSync(process.execPath, script, { cwd: gameDir || ROOT, env: Object.assign({}, process.env, { TIER, GAME: gameDir || ROOT }, env || {}), encoding: 'utf8', timeout: TIER === 'stress' ? 7200e3 : 3000e3, maxBuffer: 64e6 });
-  const out = (r.stdout || '') + (r.stderr || ''), m = out.match(/(\d+) passed, (\d+) failed(?![\s\S]*\d+ passed, \d+ failed)/), nums = (out.match(/^NUMBERS (.*)$/m) || [])[1];
-  const pageErr = (out.match(/page errors: (.*)/) || [])[1];
+  const out = (r.stdout || '') + (r.stderr || '');
+  const m = kind === 'page'
+    ? [...out.matchAll(/^runner: (\d+) passed, (\d+) failed .+$/gm)].at(-1)
+    : [...out.matchAll(/^(\d+) passed, (\d+) failed\r?$/gm)].at(-1);
+  const nums = (out.match(/^NUMBERS (.*)$/m) || [])[1];
+  const environment = (out.match(/^PAGE_ENV (.*)$/m) || [])[1];
+  const pageErr = (out.match(/^page errors: (.*)/m) || [])[1]?.trim();
   const passed = m ? +m[1] : 0, failed = m ? +m[2] : 1;
-  const res = { kind, name, passed, failed, ms: Date.now() - t0, ok: r.status === 0 && !!m && failed === 0 && (!pageErr || pageErr === 'none'), numbers: nums ? JSON.parse(nums) : undefined, fails: out.split('\n').filter(l => /^FAIL|TEST ERROR/.test(l)).slice(0, 8), pageErr };
+  const res = {kind,name,passed,failed,ms:Date.now()-t0,
+    ok:r.status===0 && !r.error && Number.isSafeInteger(passed) && passed>0 && failed===0 &&
+       (kind!=='page' || pageErr==='none'),
+    exit:r.status, signal:r.signal, infrastructure:r.error?.code || null,
+    fails:out.split('\n').filter(l=>/^FAIL|TEST ERROR/.test(l)).slice(0,8),pageErr};
+  try {
+    if (nums) res.numbers=JSON.parse(nums);
+    if (environment) res.environment=JSON.parse(environment);
+  } catch(error) {
+    res.ok=false;
+    res.fails.push('Malformed structured runner output: '+error.message);
+  }
   if (!m) res.fails.push('no result line' + (r.error ? ' (' + r.error.message + ')' : ''), ...out.trim().split('\n').slice(-3));
   if (!gameDir) { rows.push(res); console.log(`${res.ok ? 'ok  ' : 'FAIL'} ${kind.padEnd(5)} ${name.padEnd(26)} ${String(passed).padStart(3)} passed ${String(failed).padStart(2)} failed  ${(res.ms / 1000).toFixed(1)} s`); for (const f of res.fails) console.log('       ' + f); }
   return res;
@@ -73,8 +103,8 @@ console.log(`\n${bad.length ? 'FAILED' : 'ALL GREEN'}: ${rows.length - bad.lengt
 if (BUILD) {
   const dir = path.join(__dirname, 'results'); fs.mkdirSync(dir, { recursive: true });
   const prev = fs.readdirSync(dir).filter(f => /^\d+(-\w+)?\.json$/.test(f) && parseInt(f) < +BUILD).sort((a, b) => parseInt(b) - parseInt(a))[0];
-  const res = { build: +BUILD, tier: TIER, pages: has('--pages'), when: new Date().toISOString(), green: !bad.length, tests: rows };
-  const file = path.join(dir, `${BUILD}${TIER === 'quick' ? '' : '-' + TIER}.json`); fs.writeFileSync(file, JSON.stringify(res, null, 1)); console.log('Results written to ' + path.relative(ROOT, file));
+  const res = { sha, selection:{only:ONLY,skip:SKIP}, build: +BUILD, tier: TIER, pages: has('--pages'), when: new Date().toISOString(), green: !bad.length, tests: rows };
+  const file = path.join(dir, `${BUILD}${TIER === 'quick' ? '' : '-' + TIER}.json`); fs.writeFileSync(file, JSON.stringify(res, null, 1), {flag:'wx'}); console.log('Results written to ' + path.relative(ROOT, file));
   if (prev) { const old = JSON.parse(fs.readFileSync(path.join(dir, prev), 'utf8')), moved = [];
     for (const r of rows) { const o = (old.tests || []).find(x => x.name === r.name && x.kind === r.kind); if (!o || !o.numbers || !r.numbers) continue;
       for (const k of Object.keys(r.numbers)) { const a = o.numbers[k], b = r.numbers[k]; if (a === undefined) continue;
