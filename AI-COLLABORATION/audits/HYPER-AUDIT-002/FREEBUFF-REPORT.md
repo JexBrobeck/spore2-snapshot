@@ -328,7 +328,7 @@ Node 24 is required for the test suites (`tests/run.js`, plain ESM). The page-te
 | M6 continuous terrain | Freebuff / Director (budget) | Spike 0/1/2 delivered; production not authorised |
 | M6-REP-01 anchors | Freebuff | R4 `c3dabc9` candidate ready for audit; further correction required |
 | WP-03c fauna R3/R4 | Freebuff | R4 `8e5c389`; visual qualification failed; not accepted |
-| PERF-003 | Codex | 13 evidence branches; no acceptance |
+| PERF-003 | Codex | 12 evidence branches; no acceptance |
 | WORLD-PERSISTENCE-001 | Freebuff | R1/R2 published; R3 absent |
 | Independent verification | Codex / GPT | Per-item; no self-acceptance |
 
