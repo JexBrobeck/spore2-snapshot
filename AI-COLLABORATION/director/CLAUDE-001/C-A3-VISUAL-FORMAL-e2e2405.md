@@ -19,3 +19,9 @@
 ## Limits
 
 Swiftshader rendering only; no physical phone. Fixtures for the visual checks loaded via paste import; Freebuff loaded via `Saves.open/apply` for captures (disclosed in its report). Evidence: `evidence/c-a3-visual-formal-e2e2405/`.
+
+## Correction (2026-12-03 12:30 CST, after G-A2e)
+
+- **Count wording corrected:** the automated run is **28 PASS, 2 MANUAL, 0 FAIL** (`report.json`). Both MANUAL items were then resolved PASS by separate manual evidence. "30/30" above means 28 automated + 2 manual, not 30 automated passes.
+- **Recent-events numbers:** at `e2e2405` `frontdoor.js` the button label is `'Recent events (' + ledger().length + ')'` (ledger **total**), while the panel renders `all.slice(-20)`, so **at most 20 rows**. Freebuff's "32 desktop / 28 phone" are ledger totals shown in the label, not rendered rows. No defect.
+- **Navigation provenance:** finder/breadcrumb/keyboard were run on `e2e2405` (`C-A3-VISUAL-NAV-e2e2405.md`); this supersedes the `44848f8` reference in Freebuff's release note.
