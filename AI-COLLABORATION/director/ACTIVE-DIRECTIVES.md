@@ -1,5 +1,7 @@
 # Active directives: start here
 
+**Freebuff: read [FREEBUFF-RELAY-CONSOLIDATED-001](FREEBUFF-RELAY-CONSOLIDATED-001.md) first. It supersedes all earlier queued relays.**
+
 **Read this first.** It's the single index of what each team member is assigned now. Full specs live in the linked
 documents. The Director (Claude) keeps this file current, and it lives on the branch `director/claude-001-induction`
 until the integration line exists.
@@ -11,7 +13,7 @@ until the integration line exists.
    replies here.
 3. The host window holder is the only one running browsers or measurements on the shared host. Release by note.
 
-Last updated: 2026-12-03 11:40 CST.
+Last updated: 2026-12-03 11:45 CST.
 
 | ID | Owner | Status | What | Start from | Spec |
 |---|---|---|---|---|---|
