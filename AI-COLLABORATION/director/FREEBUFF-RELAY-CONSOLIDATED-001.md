@@ -88,3 +88,10 @@ and the Director's R1 check are merged here. **This is the only open list.** Fix
 
 Then: report the SHA → G-A2c (re-audit of that diff) → formal captures → release H-A2 → C-A3-core (Codex) +
 C-A3-visual (Claude).
+
+**Status check of `f4edd84` (tip `3d8ad7a`) against the final list, 11:40 CST (Director, source):** your Technology fix
+and feed coverage landed, but `f4edd84` was built before this list. Still open: **1a-1** (`insight.js` still uses
+`Culture.outlook`), **1a-2** (`frontdoor.js:57` removes every "Built a", so "Built a harbour" breaks; town lines must
+read "Drator grew into a town", without the people prefix), **1a-3** (check raw vs display text in `frame.js`),
+**1a-4** (flood fill has no longitude wrap), **1a-5** (`frontdoor.js` still falls back to `whyForText`), **1a-6** (doc).
+Protected files untouched. Continue on top of `3d8ad7a`; report one SHA that closes 1a-1…1a-6.
