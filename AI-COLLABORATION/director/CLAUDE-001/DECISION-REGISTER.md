@@ -206,3 +206,12 @@ source review; six proposed experiments unrun.
 | DIR-D37 | **LG-05** → **LOAD-T1** (restored snapshot vs serialized state, then paused UI import inspected without steps). | Director |
 | DIR-D38 | **New workstream SIM-EXP-001** (Codex, after C-A2, host-free where model-level; UI parts of LOAD-T1 need a window): run in one package the experiments from SIM-INVESTIGATION-001 (CL-010 threshold cases, `designAnimalAt` 13th record, `splitPeoples`) and TECH-AND-GROWTH-PACE-001 (TECH-T1, GROW-T1, GROW-T2, LOAD-T1). Replaces C-X1/C-X2. **Plus a decision this register needs before any sim fix: REF-POLICY-001**, which states how reference expectations may be updated with provenance once a rule change is authorized, separate from BASELINE-001's unexplained mismatch. GPT-6.2 is asked to draft REF-POLICY-001 (G-A5). The Director decides. | Director |
 | CL-A6 note | **Cells stage (observed briefly, `5011a3c`):** a lively water scene with varied cells (flagella, cilia, chloroplasts, walls), the player's cell bracketed, and "Planet paused: the cell stage runs on its own time". **No instructions or goal visible.** One tap and arrow keys gave no visible response in a single try (low confidence). Queued for a dedicated Cells playtest later. | Director |
+
+---
+
+## FRONTDOOR-001 candidate received (appended 2026-12-03 11:10 CST)
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D39 | F-A1 code-complete at `integration/frontdoor-001` `dc4a540`. H-A2 granted to Freebuff on Codex's H-A1b release. G-A2 starts now (source-only). C-A3 waits for H-A2 release. | Director |
+| DIR-D40 | Director's interim review (`CL-A2-INTERIM-FRONTDOOR-REVIEW.md`): **FD-01 (P1 page exception), FD-02, FD-03 must be fixed before C-A3**; FD-04 and FD-05 should be. Fixes are new commits on the same branch; the history isn't rewritten. | Director |
