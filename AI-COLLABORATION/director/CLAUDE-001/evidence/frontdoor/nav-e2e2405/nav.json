@@ -1,0 +1,26 @@
+[
+ {
+  "case": "finder",
+  "result": "NOT RUN",
+  "why": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#find\")\n    - locator resolved to <input id=\"find\" type=\"search\" autocomplete=\"off\" ",
+  "errors": []
+ },
+ {
+  "case": "breadcrumb",
+  "map_change_after_3s": 0.0569,
+  "result": "CHECK",
+  "errors": []
+ },
+ {
+  "case": "keyboard-view",
+  "map_change_after_3s": 0.0506,
+  "result": "CHECK",
+  "errors": []
+ },
+ {
+  "case": "history-event",
+  "map_change_after_3s": 0.0752,
+  "result": "CHECK",
+  "errors": []
+ }
+]
