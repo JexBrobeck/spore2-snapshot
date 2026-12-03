@@ -72,3 +72,35 @@ held technical criterion (answering the auditor's caution).
 - **ACCEPTANCE-STATE-001's 40 claim errata** are adopted as the reference for status vocabulary. The Director's
   documents use its terms (Accepted / Verified — executed / Verified — source review / Developer-tested / Approved design /
   Conditional / Held / Unrecorded).
+
+---
+
+## Delegation and resolution of owner decisions (appended 2026-12-03 10:14 CST)
+
+**DELEG-001.** The Project Owner, in writing on 2026-12-03 at 10:14 CST: *"I will defer to your judgement. you have
+director authority for the remainder of this project."* Claude therefore holds director authority for the rest of the
+project, including the items DIRECTOR-001 §1 and §7 had reserved: production merges, protected decisions and milestone
+acceptance.
+
+**How Claude will use it (self-imposed limits, binding on Claude):**
+1. **No self-verification.** A merge or acceptance happens only after independent execution (Codex) and an
+   independent audit (GPT-6.2) of the exact SHA. Claude never accepts its own specification as proof.
+2. **Independent findings stay independent.** GPT-6.2's findings are never overridden or concealed. A disagreement is
+   recorded beside the finding.
+3. **Protected decisions** (D-001 RNG naming, reference hashes, save schema, simulation rules, thresholds) change only
+   through a numbered decision record, with evidence and rollback, and never as a side effect of another change.
+   **BASELINE-001: no recut** until its cause is demonstrated and independently reviewed.
+4. **Irreversible actions** (deleting branches or history, rewriting published evidence, destructive save migrations)
+   are not taken. Archive-instead remains the rule.
+5. Every exercise of this authority is recorded here with SHA, evidence and rollback.
+
+| ID | Supersedes | Decision | Authority |
+|---|---|---|---|
+| DIR-D06 | OWN-02 | **Paused:** new implementation rounds in M6 production terrain, WP-03c R6, VIS-LAB-001 and new PERF-003 candidates, through Phase B. All evidence preserved. | Director (DELEG-001) |
+| DIR-D07 | OWN-03 | **Art direction: Candidate B, coherent low-poly naturalism.** Phase D qualifies it. Falsifier per DEVELOPMENT-DIRECTION §4. | Director (DELEG-001) |
+| DIR-D08 | OWN-04 | **Import › Choose file will accept the `S2W:` text form** as well as gzip. Added to FRONTDOOR-001 as F-A1 item 13: presentation-side reader only, same validation, **no schema change**. Codex must show both forms load the same world fingerprint. | Director (DELEG-001) |
+| DIR-D09 | OWN-06 | **Product promise adopted:** "Shape a world, watch life find its way, and ask it what happened." | Director (DELEG-001) |
+| DIR-D10 | OWN-07 | **Phone is the primary qualification tier** for player-facing work: 400×850 touch emulation plus a phone-class device where available. | Director (DELEG-001) |
+| DIR-D11 | OWN-08 | **Roadmap A → E adopted**, including the reordering against INTEGRATION-COMPATIBILITY-001. | Director (DELEG-001) |
+| DIR-D12 | OWN-01 | **FRONTDOOR-001 merge** is decided by the Director after C-A3, G-A2 and CL-A2 all pass. Rollback: revert the merge commit. | Director (DELEG-001), pending evidence |
+| DIR-D13 | OWN-05 | **Designer limb chain** is decided by the Director after G-A1 reports. It's a protected simulation/design rule, so it gets its own decision record and tests. | Director (DELEG-001), pending G-A1 |
