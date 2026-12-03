@@ -1,0 +1,29 @@
+CONFIG {"sha":"e2e24055c56942f9c940f5ad69576a94a8386364","w":"1400","h":"850","dpr":1,"browser":"158.0.8127.89","node":"v24.22.3","playwright":"1.65.1","gpu":[{"vendorId":32902,"deviceId":16018,"subSysId":154144808,"revision":0,"vendorString":"","deviceString":"Intel(R) UHD Graphics 630","driverVendor":"Intel","driverVersion":"31.0.101.2141"},{"vendorId":4098,"deviceId":27039,"subSysId":3172210710,"revision":199,"vendorString":"","deviceString":"Radeon RX550/550 Series","driverVendor":"","driverVersion":"31.0.21924.61"},{"vendorId":5140,"deviceId":140,"subSysId":0,"revision":0,"vendorString":"","deviceString":"Microsoft Basic Render Driver","driverVendor":"","driverVersion":"10.0.26100.10068"}]}
+ENV {"commandLine":"\"C:/Program Files/Google/Chrome/Application/chrome.exe\" --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist --disable-gpu-driver-bug-workarounds --user-data-dir=\"C:\\Users\\Brendan\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{5d7281b5-0fe5-461c-bb72-80847dde7b75}\\Temp\\playwright_chromiumdev_profile-QAHQEl\" --remote-debugging-pipe --no-startup-window --noerrdialogs --flag-switches-begin --flag-switches-end --enable-unsafe-swiftshader","renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","viewport":[1400,850],"screenViewport":[1400,850],"configuredViewport":{"width":1400,"height":850},"dpr":1,"backend":"ANGLE_D3D11","compositing":"enabled"}
+POINTER {"selector":"#welcomeok","point":{"x":565.953125,"y":536.8359375},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#play","point":{"x":543.5546875,"y":40},"hit":true,"kind":"mouse"}
+POINTER {"selector":".fr-icon[data-tab=\"game\"]","point":{"x":1367,"y":35},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#svimport","point":{"x":1177.6953125,"y":487.4375},"hit":true,"kind":"mouse"}
+POINTER {"selector":".sv-file","point":{"x":1064.7421875,"y":599.84375},"hit":true,"kind":"mouse"}
+PREVIEW {"name":"mature.txt","preview":"Ixlo, year 148\n14 plants, 8 fungi, 12 animals · 1 people, 9 towns\n1 claimed planet · 1.6 MB · saved 11/26/2026\n\nLoading replaces the world you are playing. It is autosaved first.\n\nLoad this world\nCancel"}
+POINTER {"selector":"#svload","point":{"x":1076.78125,"y":62.578125},"hit":true,"kind":"mouse"}
+PASS "load mature via real file chooser"
+POINTER {"selector":"#sheet .fr-close","point":{"x":1361,"y":103},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#frdt","point":{"x":803.421875,"y":33.25},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#frdt","point":{"x":803.421875,"y":40},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#frdt","point":{"x":803.421875,"y":40},"hit":true,"kind":"mouse"}
+POINTER {"selector":".fr-speed [data-x=\"64\"]","point":{"x":736.421875,"y":40},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#play","point":{"x":548.7578125,"y":40},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#play","point":{"x":598.4921875,"y":31.5},"hit":true,"kind":"mouse"}
+POINTER {"selector":".fr-icon[data-tab=\"life\"]","point":{"x":1191,"y":35},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#lineages summary","point":{"x":1192,"y":797.796875},"hit":true,"kind":"mouse"}
+ARCHIVE {"records":1,"geo":100,"note":true}
+POINTER {"selector":"#sheet .fr-close","point":{"x":1361,"y":103},"hit":true,"kind":"mouse"}
+PASS "lineage archive path with recorded deaths and deep time"
+POINTER {"selector":".fr-recent-btn","point":{"x":372.5625,"y":91.296875},"hit":true,"kind":"mouse"}
+POINTER {"selector":".fr-recent-row","point":{"x":700,"y":407},"hit":true,"kind":"mouse"}
+HISTORY {"before":{"view":"surface","probe":null,"glon":0,"glat":0.35},"after":{"view":"surface","probe":null,"glon":0,"glat":0.35},"later":{"view":"surface","probe":null,"glon":0,"glat":0.35},"moved":false}
+HISTORY_GAP "Reachable event did not move the camera"
+PASS "history event camera observation"
+SOAK_REMAINING_MS 567772.7528
+RESULT {"elapsedMs":600270.9611,"checks":[{"name":"load mature via real file chooser","ok":true},{"name":"lineage archive path with recorded deaths and deep time","ok":true},{"name":"history event camera observation","ok":true}],"errors":[],"messages":[["error","Failed to load resource: net::ERR_FAILED"]]}

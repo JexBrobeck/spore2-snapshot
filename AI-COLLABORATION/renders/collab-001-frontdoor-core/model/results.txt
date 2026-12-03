@@ -1,0 +1,3 @@
+t_herds exit=1 elapsedMs=326748
+t_knowhow exit=1 elapsedMs=153241
+t_towns exit=1 elapsedMs=67627

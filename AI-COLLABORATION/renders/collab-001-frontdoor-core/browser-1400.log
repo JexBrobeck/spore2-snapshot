@@ -1,0 +1,74 @@
+CONFIG {"sha":"e2e24055c56942f9c940f5ad69576a94a8386364","w":"1400","h":"850","dpr":1,"browser":"158.0.8127.89","node":"v24.22.3","playwright":"1.65.1","gpu":[{"vendorId":32902,"deviceId":16018,"subSysId":154144808,"revision":0,"vendorString":"","deviceString":"Intel(R) UHD Graphics 630","driverVendor":"Intel","driverVersion":"31.0.101.2141"},{"vendorId":4098,"deviceId":27039,"subSysId":3172210710,"revision":199,"vendorString":"","deviceString":"Radeon RX550/550 Series","driverVendor":"","driverVersion":"31.0.21924.61"},{"vendorId":5140,"deviceId":140,"subSysId":0,"revision":0,"vendorString":"","deviceString":"Microsoft Basic Render Driver","driverVendor":"","driverVersion":"10.0.26100.10068"}]}
+ENV {"commandLine":"\"C:/Program Files/Google/Chrome/Application/chrome.exe\" --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist --disable-gpu-driver-bug-workarounds --user-data-dir=\"C:\\Users\\Brendan\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{41925309-12c3-4126-9598-078e858ba7a5}\\Temp\\playwright_chromiumdev_profile-FueImX\" --remote-debugging-pipe --no-startup-window --noerrdialogs --flag-switches-begin --flag-switches-end --enable-unsafe-swiftshader","renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","viewport":[1400,850],"screenViewport":[1400,850],"configuredViewport":{"width":1400,"height":850},"dpr":1,"backend":"ANGLE_D3D11","compositing":"enabled"}
+POINTER {"selector":"#welcomeok","point":{"x":565.953125,"y":536.8359375},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#play","point":{"x":543.5703125,"y":40},"hit":true,"kind":"mouse"}
+POINTER {"selector":".fr-icon[data-tab=\"game\"]","point":{"x":1367,"y":35},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#svimport","point":{"x":1177.6953125,"y":487.4375},"hit":true,"kind":"mouse"}
+POINTER {"selector":".sv-file","point":{"x":1064.7421875,"y":599.84375},"hit":true,"kind":"mouse"}
+PREVIEW {"name":"living.txt","preview":"Ixlo, year 302\n14 plants, 10 fungi, 10 animals · 0 peoples, 0 towns\n1 claimed planet · 1.7 MB · saved 11/26/2026\n\nLoading replaces the world you are playing. It is autosaved first.\n\nLoad this world\nCancel"}
+POINTER {"selector":"#svload","point":{"x":1076.78125,"y":62.578125},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#svimport","point":{"x":1177.6953125,"y":488.4375},"hit":true,"kind":"mouse"}
+POINTER {"selector":".sv-file","point":{"x":1064.7421875,"y":600.84375},"hit":true,"kind":"mouse"}
+PREVIEW {"name":"living.s2w","preview":"Ixlo, year 302\n14 plants, 10 fungi, 10 animals · 0 peoples, 0 towns\n1 claimed planet · 1.3 MB · saved 11/26/2026\n\nLoading replaces the world you are playing. It is autosaved first.\n\nLoad this world\nCancel"}
+POINTER {"selector":"#svload","point":{"x":1076.78125,"y":62.578125},"hit":true,"kind":"mouse"}
+PAIR {"name":"living","textSha":"61d3939a8879d4fd9727af6dad1f8ab9362e6baadaf94c65847506536c925962","gzipSha":"c83c95025eb05adac3c9c295f1060a18ec398dc2c94e324ae43c82baeee5eb71","text":{"hash":"20ccf6624731da8c","planet":"Ixlo","seed":1102,"year":302,"step":14516,"towns":0},"binary":{"hash":"20ccf6624731da8c","planet":"Ixlo","seed":1102,"year":302,"step":14516,"towns":0}}
+POINTER {"selector":"#svexport","point":{"x":1060.859375,"y":488.4375},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#svimport","point":{"x":1177.6953125,"y":488.4375},"hit":true,"kind":"mouse"}
+POINTER {"selector":".sv-file","point":{"x":1064.7421875,"y":600.84375},"hit":true,"kind":"mouse"}
+PREVIEW {"name":"spore2-ixlo-year302.s2w","preview":"Ixlo, year 302\n14 plants, 10 fungi, 10 animals · 0 peoples, 0 towns\n1 claimed planet · 1.3 MB · saved just now\n\nLoading replaces the world you are playing. It is autosaved first.\n\nLoad this world\nCancel"}
+POINTER {"selector":"#svload","point":{"x":1076.78125,"y":62.578125},"hit":true,"kind":"mouse"}
+ROUNDTRIP {"name":"living","sha256":"93ca9792becb07b4fe085752abbe7bce19e095f5a83def47497d18088e76f305","exported":{"hash":"20ccf6624731da8c","planet":"Ixlo","seed":1102,"year":302,"step":14516,"towns":0}}
+PASS "living text/gzip import and exported file round trip"
+POINTER {"selector":"#svimport","point":{"x":1177.6953125,"y":488.4375},"hit":true,"kind":"mouse"}
+POINTER {"selector":".sv-file","point":{"x":1064.7421875,"y":600.84375},"hit":true,"kind":"mouse"}
+PREVIEW {"name":"settled.txt","preview":"Ixlo, year 45\n10 plants, 4 fungi, 9 animals · 1 people, 3 towns\n1 claimed planet · 1.5 MB · saved 11/26/2026\n\nLoading replaces the world you are playing. It is autosaved first.\n\nLoad this world\nCancel"}
+POINTER {"selector":"#svload","point":{"x":1076.78125,"y":62.578125},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#svimport","point":{"x":1177.6953125,"y":488.4375},"hit":true,"kind":"mouse"}
+POINTER {"selector":".sv-file","point":{"x":1064.7421875,"y":600.84375},"hit":true,"kind":"mouse"}
+PREVIEW {"name":"settled.s2w","preview":"Ixlo, year 45\n10 plants, 4 fungi, 9 animals · 1 people, 3 towns\n1 claimed planet · 1.2 MB · saved 11/26/2026\n\nLoading replaces the world you are playing. It is autosaved first.\n\nLoad this world\nCancel"}
+POINTER {"selector":"#svload","point":{"x":1076.78125,"y":62.578125},"hit":true,"kind":"mouse"}
+PAIR {"name":"settled","textSha":"ae9964246946508b2887c4ea8c96cebe589238c083689ef5c70b387d0dfa1961","gzipSha":"a416075d490ec49351f414a804c2e86d11ae8aaec2f7f74f8db4918656222a8e","text":{"hash":"b35d2399d43d9bce","planet":"Ixlo","seed":4242,"year":45,"step":2180,"towns":3},"binary":{"hash":"b35d2399d43d9bce","planet":"Ixlo","seed":4242,"year":45,"step":2180,"towns":3}}
+POINTER {"selector":"#svexport","point":{"x":1060.859375,"y":488.4375},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#svimport","point":{"x":1177.6953125,"y":488.4375},"hit":true,"kind":"mouse"}
+POINTER {"selector":".sv-file","point":{"x":1064.7421875,"y":600.84375},"hit":true,"kind":"mouse"}
+PREVIEW {"name":"spore2-ixlo-year45.s2w","preview":"Ixlo, year 45\n10 plants, 4 fungi, 9 animals · 1 people, 3 towns\n1 claimed planet · 1.2 MB · saved just now\n\nLoading replaces the world you are playing. It is autosaved first.\n\nLoad this world\nCancel"}
+POINTER {"selector":"#svload","point":{"x":1076.78125,"y":62.578125},"hit":true,"kind":"mouse"}
+ROUNDTRIP {"name":"settled","sha256":"4b470692f153c8873811126ddbfd8cead92e756b5fdd32f713b6f2364c81127f","exported":{"hash":"b35d2399d43d9bce","planet":"Ixlo","seed":4242,"year":45,"step":2180,"towns":3}}
+PASS "settled text/gzip import and exported file round trip"
+POINTER {"selector":"#svimport","point":{"x":1177.6953125,"y":488.4375},"hit":true,"kind":"mouse"}
+POINTER {"selector":".sv-file","point":{"x":1064.7421875,"y":600.84375},"hit":true,"kind":"mouse"}
+PREVIEW {"name":"mature.txt","preview":"Ixlo, year 148\n14 plants, 8 fungi, 12 animals · 1 people, 9 towns\n1 claimed planet · 1.6 MB · saved 11/26/2026\n\nLoading replaces the world you are playing. It is autosaved first.\n\nLoad this world\nCancel"}
+POINTER {"selector":"#svload","point":{"x":1076.78125,"y":62.578125},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#svimport","point":{"x":1177.6953125,"y":488.4375},"hit":true,"kind":"mouse"}
+POINTER {"selector":".sv-file","point":{"x":1064.7421875,"y":600.84375},"hit":true,"kind":"mouse"}
+PREVIEW {"name":"mature.s2w","preview":"Ixlo, year 148\n14 plants, 8 fungi, 12 animals · 1 people, 9 towns\n1 claimed planet · 1.2 MB · saved 11/26/2026\n\nLoading replaces the world you are playing. It is autosaved first.\n\nLoad this world\nCancel"}
+POINTER {"selector":"#svload","point":{"x":1076.78125,"y":62.578125},"hit":true,"kind":"mouse"}
+PAIR {"name":"mature","textSha":"a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6","gzipSha":"b94700ac3cccecca1f4770c0c3043026b63f72210645c3576873267ad2411349","text":{"hash":"7f3efc06216676d3","planet":"Ixlo","seed":4242,"year":148,"step":7124,"towns":9},"binary":{"hash":"7f3efc06216676d3","planet":"Ixlo","seed":4242,"year":148,"step":7124,"towns":9}}
+POINTER {"selector":"#svexport","point":{"x":1060.859375,"y":488.4375},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#svimport","point":{"x":1177.6953125,"y":488.4375},"hit":true,"kind":"mouse"}
+POINTER {"selector":".sv-file","point":{"x":1064.7421875,"y":600.84375},"hit":true,"kind":"mouse"}
+PREVIEW {"name":"spore2-ixlo-year148.s2w","preview":"Ixlo, year 148\n14 plants, 8 fungi, 12 animals · 1 people, 9 towns\n1 claimed planet · 1.2 MB · saved just now\n\nLoading replaces the world you are playing. It is autosaved first.\n\nLoad this world\nCancel"}
+POINTER {"selector":"#svload","point":{"x":1076.78125,"y":62.578125},"hit":true,"kind":"mouse"}
+ROUNDTRIP {"name":"mature","sha256":"f748c594a70f4e8fdf340709daf650b499a60fdf0258608107fa36c1ebf4f4c8","exported":{"hash":"7f3efc06216676d3","planet":"Ixlo","seed":4242,"year":148,"step":7124,"towns":9}}
+PASS "mature text/gzip import and exported file round trip"
+POINTER {"selector":"#svimport","point":{"x":1177.6953125,"y":488.4375},"hit":true,"kind":"mouse"}
+POINTER {"selector":".sv-file","point":{"x":1064.7421875,"y":600.84375},"hit":true,"kind":"mouse"}
+PREVIEW {"name":"invalid.s2w","preview":"Refused: this is not a Spore 2 world file. Nothing was changed."}
+POINTER {"selector":"#svimpclose","point":{"x":1195.8046875,"y":281.359375},"hit":true,"kind":"mouse"}
+PASS "malformed bytes with .s2w suffix refused, world unchanged"
+POINTER {"selector":"#sheet .fr-close","point":{"x":1361,"y":103},"hit":true,"kind":"mouse"}
+POINTER {"selector":"#frdt","point":{"x":803.421875,"y":33.25},"hit":true,"kind":"mouse"}
+POINTER {"selector":".fr-icon[data-tab=\"life\"]","point":{"x":1191,"y":35},"hit":true,"kind":"mouse"}
+FAIL {"name":"lineage archive path with recorded deaths and deep time","error":"TimeoutError: locator.waitFor: Timeout 8000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#lin').getByRole('heading', { name: 'Recently lost lines' }) to be visible\u001b[22m\n"}
+POINTER {"selector":"#btn3d","point":{"x":960,"y":173},"hit":true,"kind":"mouse"}
+POINTER {"selector":"[data-cf=\"no\"]","point":{"x":616.5,"y":443.421875},"hit":true,"kind":"mouse"}
+STAY {"view":"surface","using3d":false,"active":false,"info":null}
+POINTER {"selector":"#btn3d","point":{"x":960,"y":173},"hit":true,"kind":"mouse"}
+POINTER {"selector":"[data-cf=\"yes\"]","point":{"x":783.5,"y":443.421875},"hit":true,"kind":"mouse"}
+SWITCH {"view":"globe","using3d":true,"active":true,"info":{"calls":4,"triangles":29120,"geometries":4,"textures":2,"surface":null}}
+PASS "GPU prompt Stay and Switch"
+POINTER {"selector":".fr-recent-btn","point":{"x":684.75,"y":99.796875},"hit":true,"kind":"mouse"}
+HISTORY_GAP "No reachable event row"
+PASS "history event camera observation"
+SOAK_REMAINING_MS 565575.8661
+RESULT {"elapsedMs":600240.8803,"checks":[{"name":"living text/gzip import and exported file round trip","ok":true},{"name":"settled text/gzip import and exported file round trip","ok":true},{"name":"mature text/gzip import and exported file round trip","ok":true},{"name":"malformed bytes with .s2w suffix refused, world unchanged","ok":true},{"name":"lineage archive path with recorded deaths and deep time","ok":false,"error":"TimeoutError: locator.waitFor: Timeout 8000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#lin').getByRole('heading', { name: 'Recently lost lines' }) to be visible\u001b[22m\n"},{"name":"GPU prompt Stay and Switch","ok":true},{"name":"history event camera observation","ok":true}],"errors":[],"messages":[["error","Failed to load resource: net::ERR_FAILED"]]}
