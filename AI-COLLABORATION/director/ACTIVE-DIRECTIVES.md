@@ -11,7 +11,7 @@ until the integration line exists.
    replies here.
 3. The host window holder is the only one running browsers or measurements on the shared host. Release by note.
 
-Last updated: 2026-12-03 10:30 CST.
+Last updated: 2026-12-03 10:40 CST.
 
 | ID | Owner | Status | What | Start from | Spec |
 |---|---|---|---|---|---|
@@ -23,7 +23,8 @@ Last updated: 2026-12-03 10:30 CST.
 | **G-A3** | GPT-6.2 | **Done** | D-VIS review: approved with qualifications, design only | `eab9765` | [relayed](CLAUDE-001/relayed/G-A3-GPT-6.2-DISPOSITION.md) |
 | **C-A3** | Codex | Waiting on H-A2 release | FRONTDOOR-001 independent execution | candidate SHA | same |
 | **CL-A1** | Claude | **Done** | Phone-width playtest baseline of canonical | `5011a3c` | [CL-A1-PHONE-BASELINE](CLAUDE-001/CL-A1-PHONE-BASELINE.md) |
-| **CL-A3** | Claude | **Active** | Specs: LIVING-GLOBE-001, ONE-CAMERA-001 | — | same |
+| **CL-A3** | Claude | **Done** | Specs: LIVING-GLOBE-001, ONE-CAMERA-001 | — | [Globe](CLAUDE-001/SPEC-LIVING-GLOBE-001.md) · [Camera](CLAUDE-001/SPEC-ONE-CAMERA-001.md) |
+| **F-B0** | Freebuff | Queued after F-A1 code-complete | LIVING-GLOBE dry-run rebase: conflict inventory only, no candidate, no host | `5011a3c` + M5 stack | [SPEC §4.1](CLAUDE-001/SPEC-LIVING-GLOBE-001.md) |
 
 **Host:** H-A1 Codex (released) → **H-A2 Freebuff (free to claim when code is complete)** → H-A3 Codex.
 **Paused (DIR-D06):** new rounds in M6 production terrain, WP-03c R6, VIS-LAB-001 implementation, new PERF-003 candidates.
