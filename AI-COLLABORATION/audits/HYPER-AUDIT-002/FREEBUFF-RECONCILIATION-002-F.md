@@ -79,7 +79,8 @@ git ls-remote --heads origin | wc -l    # 60
 
 **60 remote heads.** New this cycle include:
 
-- `audit/hyper-audit-002-freebuff` (`97e8b53`, this reconciliation);
+- `audit/hyper-audit-002-freebuff` (this reconciliation; the branch head moves with documentation
+  follow-ups, so pin it with `git rev-parse` rather than a number in its own text);
 - `onboarding/current-status` (`b4e4f3a0`, documentation successor, pending approval);
 - `wp-03c-r5` (`18b5653`, fauna successor);
 - `research/world-persistence-001-r4` (`ee0c6c8e`, R4 archival, 40/40).
