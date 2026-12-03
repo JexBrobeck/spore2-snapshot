@@ -79,9 +79,9 @@ git ls-remote --heads origin | wc -l    # 60
 
 **60 remote heads.** New this cycle include:
 
-- `audit/hyper-audit-002-freebuff` (`d16bf79f`, this reconciliation);
+- `audit/hyper-audit-002-freebuff` (`97e8b53`, this reconciliation);
 - `onboarding/current-status` (`b4e4f3a0`, documentation successor, pending approval);
-- `wp-03c-r5` (`0124dd54`, fauna successor);
+- `wp-03c-r5` (`18b5653`, fauna successor);
 - `research/world-persistence-001-r4` (`ee0c6c8e`, R4 archival, 40/40).
 
 Other branches also appeared between the audit and this count, so “49 + 4” is not the arithmetic. Counts
@@ -89,7 +89,7 @@ drift with every evidence branch. Quote the method and date, not only the number
 
 ## F.6 R5 fauna successor — technical corrections and honest visual result
 
-Branch `wp-03c-r5` (`0124dd54`), isolated from R4. The R4 branch is preserved unchanged.
+Branch `wp-03c-r5` (`18b5653`), isolated from R4. The R4 branch is preserved unchanged.
 
 Corrected and tested:
 
