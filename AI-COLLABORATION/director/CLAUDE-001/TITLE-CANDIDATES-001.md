@@ -28,3 +28,10 @@ crowded board and video game space).
 (1) a formal trademark search in the classes for video games (software and entertainment), (2) domain and store-handle
 availability, (3) counsel review, then (4) rename the repository's player-facing strings in a dedicated candidate
 (never mixed into a feature candidate).
+
+## Addendum 2026-12-03 11:35 CST: the owner's "Second Spore"
+
+**"Second Spore"** is adopted as the **internal codename** (repo, team, devlogs among ourselves). It's **not for public
+use**: it contains EA's mark and works as a play on *Spore 2*, which is the likelihood-of-confusion risk.
+Public alternatives that keep the joke without the mark: **Second Seed**, **Seedfall**, **Driftseed**, **Panspermia**
+(not yet searched). Tellura remains the recommended public title until the owner chooses.

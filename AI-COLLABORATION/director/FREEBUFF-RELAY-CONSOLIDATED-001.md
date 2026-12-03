@@ -69,3 +69,22 @@ Your R1 successor `6290d62` is received. Before formal captures, fix two things 
    omnivore) Drator grew into a town", "Built a storage pits" still raw there).
 Then: report the 1a SHA → G-A2b covers the 1a diff → formal captures on 1a → release H-A2 → C-A3-core (Codex) and
 C-A3-visual (Claude). Keep using original item numbers.
+
+---
+
+## Update 2026-12-03 11:35 CST: revision 1a, FINAL LIST (supersedes the 12:20 update)
+
+GPT-6.2's G-A2b (on `6290d62`, `bed1499`, `84426a2`; recorded at `CLAUDE-001/relayed/G-A2b-GPT-6.2-FRONTDOOR-AUDIT-6290d62.md`)
+and the Director's R1 check are merged here. **This is the only open list.** Fix all rows on **one** successor SHA.
+
+| # | Row | Required |
+|---|---|---|
+| 1a-1 | R5 | `z` → `a` is closed in `bed1499`. **Unify eligibility:** the organism panel and `Insight.tech()` must use the **same current rule** (known skills checked by `Culture.check()`), not `Culture.outlook()`. `culture.js` unchanged. Simulation-facing functions in `insight.js` unchanged. |
+| 1a-2 | R8 | Apply the formatter on the **real feeds**: `ui.js:204` (Why feed) and `ui.js:227` (Peoples feed). Narrow transformations only: "Built a storage pits" → "Built storage pits", but **"Built a harbour" stays**; "Gripper (land omnivore) Drator grew into a town" → "Drator grew into a town". |
+| 1a-3 | R8 | `frame.js` banners: keep the **raw event text** for the Why lookup and format **only the displayed copy**. |
+| 1a-4 | R4 | Largest-landmass flood fill must **wrap longitude** (left and right edges connect). Centring must be seam-aware. `centreInView()` must convert CSS ↔ canvas backing-buffer coordinates correctly (check DPR 2) and keep camera bounds. A delayed framing never overrides the player's later manual navigation, and it re-runs correctly on world replacement and the first deep-time increase. |
+| 1a-5 | R6 | Recent rows are **bound to the world that produced them**. If the world changes or the entry is gone, invalidate the row and refresh the tray. **No fallback to `Story.whyForText()`.** World replacement is detected without a one-second polling gap. |
+| 1a-6 | doc | `FRONTDOOR-001-IMPLEMENTED.md`: mark the old misnumbered table and contradicting closure lines **superseded** (keep them for history) and add one current register with the original 19 numbers. Don't mark acceptance checks as complete when only code exists (R2, R3, R9, R11, R12, R13 are "implemented, execution pending"). |
+
+Then: report the SHA → G-A2c (re-audit of that diff) → formal captures → release H-A2 → C-A3-core (Codex) +
+C-A3-visual (Claude).

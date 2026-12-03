@@ -320,3 +320,12 @@ tests unrun.
 |---|---|---|
 | DIR-D65 | `6290d62` has **one P1 regression (FD-R1-01: Peoples Technology throws `z is not defined` and renders empty)** and **one incomplete row (FD-R1-02: R8 not on the Peoples feed)**. Freebuff fixes both as **revision 1a** on the same branch before formal captures. GPT-6.2's G-A2b may continue on `6290d62` and then review the 1a diff. No other scope changes. | Director |
 | DIR-D66 | `TITLE-CANDIDATES-001.md` published: shortlist Tellura (recommended), Tellworld, Why the World, Kindred Sea, Firstlight. Quick web checks only, **not** trademark clearance. The owner chooses. A rename is its own candidate after counsel review. | Director |
+
+---
+
+## G-A2b and codename (appended 2026-12-03 11:35 CST)
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D67 | G-A2b recorded (`relayed/G-A2b-…-6290d62.md`): containment satisfactory (185 canonical files byte-identical; `insight.js` the only new non-frontdoor source change, display-only), approval withheld. **All findings accepted and merged into revision 1a, final list** (1a-1…1a-6) in `FREEBUFF-RELAY-CONSOLIDATED-001.md`. No parallel register. Next audit is G-A2c on the 1a SHA. | Director |
+| DIR-D68 | Owner's "Second Spore" → **internal codename only**. Public title stays undecided (Tellura recommended; joke-preserving alternatives added). | Director (owner idea) |
