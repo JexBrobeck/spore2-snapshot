@@ -8,8 +8,8 @@ simulation rule, save schema or reference hash was changed. One new documentatio
 |---|---|
 | Base | `main` = `5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5` |
 | Report branch | `research/branch-map-001`, cut from that commit |
-| Heads measured | **66** — every `git ls-remote --heads origin` entry at measurement time |
-| Heads now | **67** — this report branch is the 67th; a table cannot cite the commit that contains it, so it is excluded by construction and adds only this document |
+| Heads measured | **69** — every `git ls-remote --heads origin` entry at measurement time, including three pushed during the work |
+| Heads now | **70** — this report branch is the 70th; a table cannot cite the commit that contains it, so it is excluded by construction and adds only this document |
 | Extends | `research/integration-compatibility-001` @ `52b6fdf58ab8ed7b1063734cf11b26ab48a86d31` |
 | Measured | 2026-12-03, from refreshed local Git objects |
 | Host | none used; only Git plumbing, no server, browser, build or test run |
@@ -73,7 +73,9 @@ Every remote head appears once. Rows are sorted by branch name so the table can 
 | Branch | Tip | Merge-base | Ahead / behind | Own delivery delta | Class | Sim / save / hash | Integrability with main | Archive candidate |
 |---|---|---|---|---|---|---|---|---|
 | `aod-001/surfaces` | `15906d9d6eabf4a82be04e2616980b7f793bd9ab` | `be6c61002f` | 85 / 2 | Δ15 · 63 files · docs:34 spike2:18 tests:11 · from m6-edge-01-continuity | derived presentation | hash/ref artifacts | clean — merge | no — current surface carrier (also carries later AOD-002 modules, see 52b6fdf) |
+| `audit/acceptance-state-001` | `b5c6c637efdb193e9cbf2a1fe22ed1286e95bdcb` | `5011a3cdb8` | 1 / 0 | Δ1 · 8 files · docs:8 · from main | harness-evidence | hash/ref artifacts | clean — fast-forward | no — current acceptance ledger |
 | `audit/hyper-audit-002-freebuff` | `7bf0ba326a89eed8b5d22cdde813c18309002c29` | `5011a3cdb8` | 7 / 0 | Δ7 · 97 files · docs:97 · from main | harness-evidence | hash/ref artifacts | clean — merge | yes — audit evidence, no unique code |
+| `audit/sim-investigation-001` | `1a5fecea7ee0dd65378434b289b9fd7fb8a5731f` | `5011a3cdb8` | 1 / 0 | Δ1 · 4 files · docs:4 · from main | harness-evidence | hash/ref artifacts | clean — fast-forward | no — current sim investigation (archives analysis; modifies no `sim.js`) |
 | `boot-001-frame-init` | `860d341fd8652eb2624597f12927386c6b363777` | `860d341fd8` | 0 / 12 | — (merged into main) | superseded | — | n/a — ancestor of main | yes — fully merged into main |
 | `codex/aod-002-audit-01` | `ff9542b538adcaedac605cf3825e98d1d6028f51` | `5011a3cdb8` | 5 / 0 | Δ5 · 42 files · docs:42 · from main | harness-evidence | — | clean — merge | yes — audit evidence |
 | `codex/baseline-001-attribution` | `91170885a483f65e630752e467c3bb6316f83b63` | `5011a3cdb8` | 2 / 0 | Δ2 · 17 files · docs:17 · from main | harness-evidence | — | clean — merge | yes — historical evidence |
@@ -106,6 +108,7 @@ Every remote head appears once. Rows are sorted by branch name so the table can 
 | `codex/visual005-r2-verification` | `d2cf0c79a65835aa619116b8d8f0b7a1408c4a4c` | `5011a3cdb8` | 5 / 0 | Δ5 · 55 files · docs:50 tests:2 core-ui:2 other:1 · from main | harness-evidence | — | clean — merge | yes — evidence |
 | `codex/visual005-r3-verification` | `9061d131b3aca4433696c5b52011d3de76ff49d3` | `5011a3cdb8` | 7 / 0 | Δ2 · 30 files · docs:30 · from visual-005-living-atlas-interface | harness-evidence | — | clean — merge | yes — evidence |
 | `codex/wp03c-independent` | `675fb37f7656a22705ce891d4b222e0fd773c045` | `5011a3cdb8` | 2 / 0 | Δ1 · 27 files · docs:27 · from handoff/codex-004-r3-harness | harness-evidence | hash/ref artifacts | clean — merge | yes — independent WP-03c evidence |
+| `director/claude-001-induction` | `ebb9be26ce60c7a0426b4b72face6e0c211c6475` | `5011a3cdb8` | 10 / 0 | Δ10 · 65 files · docs:65 · from main | harness-evidence | — | clean — fast-forward | no — active director record |
 | `docs/player-001` | `61fccaff7c77342c2e4af3c40f26e8b5c3bf87d6` | `5011a3cdb8` | 1 / 0 | Δ1 · 1 files · docs:1 · from main | harness-evidence | — | clean — merge | no — unique PLAYER-001 specification, not in main |
 | `handoff/codex-004-r3-harness` | `1092da2a4704d3d9c2f586fda9efd632877a1958` | `5011a3cdb8` | 1 / 0 | Δ1 · 6 files · docs:6 · from main | harness-evidence | hash/ref artifacts | clean — merge | yes — handoff harness archive |
 | `m6-edge-01-continuity` | `d08d5b1df2672049b90375ad86343599c57ffa41` | `be6c61002f` | 70 / 2 | Δ13 · 64 files · docs:56 tests:4 spike2:4 · from m6-spike2-candidate-5 | derived presentation | — | clean — merge | no — current terrain reference (R3.1) |
@@ -142,9 +145,10 @@ Every remote head appears once. Rows are sorted by branch name so the table can 
 
 ## What the map shows
 
-**Authority is concentrated in one head.** Of 66 heads, exactly one — `main` at `5011a3cdb8` — carries the
+**Authority is concentrated in one head.** Of 69 heads, exactly one — `main` at `5011a3cdb8` — carries the
 canonical `sim.js` and is classified authoritative simulation. **No head's delivery delta modifies root
-`sim.js`.** That is the strongest safety fact in this map: the branch population is presentation, evidence and
+`sim.js`** — including `audit/sim-investigation-001`, which archives an analysis and modifies no code. That is the
+strongest safety fact in this map: the branch population is presentation, evidence and
 experiment, not competing simulation authority.
 
 **One head touches a save module, and it is spike-local.** `m6-spike-2` at `82c33dd828` *adds*
@@ -153,7 +157,8 @@ an experimental M6 head, already superseded by `m6-spike2-candidate-5` and then 
 canonical save contract. `m6-spike2-candidate-5` merely mentions migration in a comment in `spike2/scale.js`;
 that is not a schema change and is not counted as one.
 
-**Integrability is almost entirely clean: 57 clean, 8 conflicts, 1 not applicable (`main` itself).** All eight
+**Integrability is almost entirely clean: 58 clean, 8 conflicts, and 3 not applicable because they are already
+merged into main or are main itself.** All eight
 conflicts are the same file — `.github/workflows/perf-003-attribution.yml` — and all eight heads are PERF-003
 workflow/evidence branches. The cause is structural, not semantic: `main` is the merge of `be6c6100` (first
 parent) and `e440d681` (perf-003 registration, second parent). Branches still based on `be6c6100` that also
@@ -162,17 +167,17 @@ edit that workflow file conflict with the registered version, while every produc
 **The graph has two trunks and one small subtree.**
 - 32 heads have merge-base `be6c61002f` — the pre-merge first parent. This is the whole VISUAL → M4 → M5 → M6
   line plus AOD/WP-03c and the PERF branches: the largest single family.
-- 25 heads have merge-base `5011a3cdb8` — direct children of main: documentation, onboarding, research
-  packages and verification archives.
+- 28 heads have merge-base `5011a3cdb8` — direct children of main: documentation, onboarding, research
+  packages, verification archives and the three heads pushed during this work.
 - 6 heads sit on `2b21e91bb0` (the M1 + BOOT merge), the PERF candidate line.
 - Three heads have unique merge-bases: `e440d681` (perf-003-registration), `89619e2a` (collab M1 evidence),
   `860d341f` (BOOT).
 
-**Most of the repository is evidence, not product.** 33 heads are harness-evidence, 13 experimental, 11
+**Most of the repository is evidence, not product.** 36 heads are harness-evidence, 13 experimental, 11
 superseded, 8 derived presentation, 1 authoritative simulation. The working product surface is carried by the
 eight presentation heads plus main; everything else is verification, archives or dead ends.
 
-**Most heads are small.** 42 add fewer than five commits, and only 21 touch ten files or fewer. The substantial carriers are narrow:
+**Most heads are small.** 44 add fewer than five commits, and only 23 touch ten files or fewer. The substantial carriers are narrow:
 `m6-spike-2-5-scale` (98 ahead, Δ41 over candidate-5), `wp-03c-r5` (93 ahead, Δ2 over R4), `aod-001/surfaces`
 (Δ15 over R3.1) and `m6-rep-01-stable-anchors` (Δ4 over R3.1).
 
@@ -212,9 +217,10 @@ without its parent would carry unreviewed parent content.
   not repeated here.
 - **Conflict detection is a merge simulation.** `merge-tree` reports content conflicts for the current tips;
   it does not prove the merged result compiles, runs or respects the contracts in `52b6fdf`.
-- **The head set is a snapshot.** A head pushed after measurement is not in this table; re-run the command
-  below to confirm the count. The one head that exists because of this report is `research/branch-map-001`
-  itself, deliberately not a row.
+- **The head set is a snapshot, and the remote is moving.** Three heads (`audit/acceptance-state-001`,
+  `audit/sim-investigation-001`, `director/claude-001-induction`) were pushed while this map was being written
+  and are included; a head pushed after that is not. Re-run the command below to confirm the count. The one
+  head that exists because of this report is `research/branch-map-001`, deliberately not a row.
 
 ## What was not done
 
