@@ -56,3 +56,16 @@ expectations or thresholds. Text fixes live in the display formatter only.
 
 Order: F-A3 and F-A4 are each cut from the accepted FRONTDOOR successor. F-B0 can run any time after FRONTDOOR is
 code-complete, because it's an inventory only.
+
+---
+
+## Update 2026-12-03 12:20 CST: revision 1a (supersedes §2's "one next action" now that `6290d62` exists)
+
+Your R1 successor `6290d62` is received. Before formal captures, fix two things the Director found by exercising
+`wartorn` (`CLAUDE-001/CL-A2-R1-CHECK-6290d62.md`):
+1. **FD-R1-01 (P1):** Peoples › Technology, select a people → page exception **`z is not defined`**, and the skill list
+   is **empty**. This regressed with R5.
+2. **FD-R1-02:** apply the R8 formatter on the **Peoples "What happened, and why" feed** as well ("Gripper (land
+   omnivore) Drator grew into a town", "Built a storage pits" still raw there).
+Then: report the 1a SHA → G-A2b covers the 1a diff → formal captures on 1a → release H-A2 → C-A3-core (Codex) and
+C-A3-visual (Claude). Keep using original item numbers.

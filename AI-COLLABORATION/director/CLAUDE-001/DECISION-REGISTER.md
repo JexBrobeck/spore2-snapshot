@@ -311,3 +311,11 @@ tests unrun.
 | DIR-D62 | The full external-voice redesign (findings 5 and 7 beyond C9) stays in **THE-VOICE-002**. Its 38 proposed qualification cases and the 25 matcher regression cases are adopted as the test inventory (matcher cases → CONVERSE C4 acceptance; the 38 → Phase E). | Director |
 | DIR-D63 | **Phase E pre-decisions recorded as open**, to be decided before Phase E implementation: (a) identity envelopes for folk, followed lives and named Persons (finding 1); (b) epistemic scope: community records and beliefs aren't personal memory or objective truth (finding 3); local counters aren't biography (finding 2); (c) external-data consent: the player must explicitly agree before a dossier is sent to any endpoint; (d) the observational-memory contract. | Director |
 | DIR-D64 | Priority correction for GPT-6.2: **G-A2b now (`6290d62`)**, then G-A8 (originality), then G-A7 when C-A6 evidence exists. | Director |
+
+---
+
+## R1 successor check (appended 2026-12-03 12:20 CST)
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D65 | `6290d62` has **one P1 regression (FD-R1-01: Peoples Technology throws `z is not defined` and renders empty)** and **one incomplete row (FD-R1-02: R8 not on the Peoples feed)**. Freebuff fixes both as **revision 1a** on the same branch before formal captures. GPT-6.2's G-A2b may continue on `6290d62` and then review the 1a diff. No other scope changes. | Director |
