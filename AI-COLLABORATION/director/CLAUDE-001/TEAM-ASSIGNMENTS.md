@@ -147,3 +147,25 @@ Read-only source research at `5011a3c`, like G-A1. Evidence: `CL-A5-LATE-CIVILIZ
 - For each: file and line, intended-or-not reading, the smallest discriminating experiment. **No binding tuning
   proposals.** Deliverable `TECH-AND-GROWTH-PACE-001.md`, relayed per README rules. No host needed. G-A2 keeps priority
   when the FRONTDOOR candidate arrives.
+
+---
+
+### C-A5 · SIM-EXP-001 (added 2026-12-03 11:00 CST; replaces C-X1/C-X2)
+
+| Field | Content |
+|---|---|
+| **Objective** | Turn three read-only investigations into measured facts before any simulation decision. |
+| **Starting commit** | `main` `5011a3c`; fixtures as committed (hashes untouched). |
+| **Scope** | Execute, unchanged code, in scratch state: SIM-INVESTIGATION-001's CL-010 cases (11→12; 12 + eligible victim; 12 + no victim; gain vs neutral; `designAnimalAt` 12→13?; `splitPeoples` count and conservation), and TECH-AND-GROWTH-PACE-001's **TECH-T1** (does `teach()` lose progress?), **GROW-T1**, **GROW-T2** (does founding deduct from the donor?), **LOAD-T1**. Positive and negative controls for each, as the reports specify. |
+| **Exclusions** | No code change, no fix, no fixture regeneration, no reference edits, no tuning proposals. |
+| **Host** | Model-level parts are host-free. LOAD-T1's UI part needs a window, scheduled after H-A3. |
+| **Deliverables** | One release note: per experiment, the verdict (Confirmed / Refuted / Inconclusive), commands, outputs, controls. |
+| **Acceptance** | Each experiment's verdict is reproducible by GPT-6.2 from the note. |
+| **Order** | After C-A2. **C-A3 (FRONTDOOR verification) always has priority.** |
+
+### G-A5 · REF-POLICY-001 draft (request)
+
+Draft a policy for how reference expectations may be updated, with provenance, **after** an authorized simulation-rule
+change. It must stay separate from BASELINE-001's unexplained mismatch, which remains no-recut. Include: who
+authorizes, the evidence required (matched before/after, causal attribution to the authorized change only), how old
+expectations are preserved, and how BASELINE-001's open state is carried forward unchanged. G-A2 keeps priority.
