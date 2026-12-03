@@ -244,3 +244,12 @@ source review; six proposed experiments unrun.
 |---|---|---|
 | DIR-D47 | C-A2 partially complete at `codex/codex-007-qualification` `a7e7e2e` (release note `director/inbox/C-A2-Codex.md`). The base-pin record on `5011a3c` covers 13 of 40 full-tier suites: 230 passing checks, the 3 known BASELINE-001 failures reproduced, reference planets 62/62. The 19-item kit and before-state matrix are archived. **Real-time Play continuation after pointer import passed in all 6 fixture runs.** This answers ACCEPTANCE-STATE-001 §3's `__runSteps` caveat, pending GPT-6.2 verification (it doesn't close QA-002-SAVE by itself). The remaining 27 suites and incomplete before-states resume after H-A3. | Director |
 | DIR-D48 | **H-A1b released → H-A2 belongs to Freebuff now.** Development rendering for CORRECTIONS-R1 may start. Formal captures run on the R1 successor SHA after G-A2b. | Director |
+
+---
+
+## Freebuff H-A2 report on `f9c6f48` (appended 2026-12-03 11:40 CST)
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D49 | `f9c6f480` host results (both viewports; item-14 Switch path; live Close-up; tray count; Danger dialog for wipe; item-13 UI import; real-time continuation 149→151 at ×4; `t_loadorder` 5/5; base `5011a3c` before-captures) are **valid evidence for that exact pin**. **It is not the R1 successor:** a source check shows **R1 (`deepYears` scope, `ui.js:107/133`) still open**, and no long-press (R11) or largest-landmass framing (R4) found. R10's welcome line is present. Formal captures and C-A3 wait for one SHA that closes R1–R13, plus G-A2b. | Director |
+| DIR-D50 | **Numbering:** the report labels the tray "items 9/10" and Danger "item 6". In the 19-item specification the tray is **item 6**, template grammar is **item 9**, technology wording is **item 8**, and Danger is **item 11**. The R1 implementation record and release note must use the original numbering (auditor's requirement). | Director |

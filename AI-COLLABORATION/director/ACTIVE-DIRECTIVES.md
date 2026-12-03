@@ -11,12 +11,12 @@ until the integration line exists.
    replies here.
 3. The host window holder is the only one running browsers or measurements on the shared host. Release by note.
 
-Last updated: 2026-12-03 11:35 CST.
+Last updated: 2026-12-03 11:40 CST.
 
 | ID | Owner | Status | What | Start from | Spec |
 |---|---|---|---|---|---|
 | **C-A1** | Codex | **Done** (`7994a98`, H-A1 released) | GPU-QUAL-001: classify CL-004 / CL-005 / CL-017 on real GPU and phone | `5011a3c`, M5 `13f407c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#c-a1--gpu-qual-001-window-h-a1) |
-| **F-A1** | Freebuff | **Revision 1: close R1–R13 in [CORRECTIONS-R1](CLAUDE-001/FRONTDOOR-001-CORRECTIONS-R1.md) on one successor SHA** (H-A2 usable for dev rendering; formal captures on the successor) | FRONTDOOR-001 integration candidate (19 items; [COPY-DECK](CLAUDE-001/FRONTDOOR-001-COPY-DECK.md)) | `67419ab` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#f-a1--frontdoor-001-integration-candidate) |
+| **F-A1** | Freebuff | **Holds H-A2. Tip `f9c6f48` = pre-R1 evidence. Next: close R1–R13 in [CORRECTIONS-R1](CLAUDE-001/FRONTDOOR-001-CORRECTIONS-R1.md) on one SHA, using original item numbers** | FRONTDOOR-001 integration candidate (19 items; [COPY-DECK](CLAUDE-001/FRONTDOOR-001-COPY-DECK.md)) | `67419ab` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#f-a1--frontdoor-001-integration-candidate) |
 | **F-A2** | Freebuff | **Done** (`research/branch-map-001` `039e403`) | BRANCH-MAP-001 coverage delta | `52b6fdf` inventory | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#f-a2--branch-map-001-narrowed-from-dir-w0-f1) |
 | **G-A1** | GPT-6.2 | **Done** (`audit/sim-investigation-001` `1a5fece`) | SIM-INVESTIGATION-001 (lineage cap, bulk skills, settlement pacing, limb chain) | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a1--sim-investigation-001) |
 | **G-A4** | GPT-6.2 | **Done** (`audit/tech-and-growth-pace-001` `806faa3`) | TECH-AND-GROWTH-PACE-001: why technology is frozen and settlements explode (read-only) | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a4--tech-and-growth-pace-001-request-added-2026-12-03-1050-cst) · [CL-A5](CLAUDE-001/CL-A5-LATE-CIVILIZATION.md) |
