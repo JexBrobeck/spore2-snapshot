@@ -1,0 +1,7 @@
+LG-01 PASS candidate 26af935 is a merge of ddc9503 (first parent) and 13f407c (second parent)
+LG-02 PASS protected simulation, ledger, persons, reference and fixture files identical to ddc9503
+LG-03 PASS no added SAVE_VERSION / Math.random / schema / RNG line in shipped code
+LG-04 PASS no M6, AOD, fauna-R5 or PERF-003 path outside documentation
+LG-05 PASS all 99 changed files are listed in manifest.paths, and it lists nothing else
+LG-06 PASS 11 new model suites and v_locked_orbit registered; existing suites kept; no assertion removed
+ALL PASS

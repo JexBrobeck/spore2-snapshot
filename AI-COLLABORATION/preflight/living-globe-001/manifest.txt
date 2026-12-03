@@ -1,0 +1,216 @@
+# Change manifest — candidate/living-globe-001 over ddc9503
+# Generated at 26af935 on 2026-12-03T22:22Z
+
+## git diff --stat ddc9503..HEAD
+ AI-COLLABORATION/reference/INDEX.md                |    6 +
+ .../reference/PERF-004-FRAME-PACING.md             |  101 ++
+ AI-COLLABORATION/reference/ROADMAP-M6-M10.md       |  202 +++
+ .../VISUAL-003-M2-COSMIC-EXPLORATION-PREVIEW.md    |  329 +++++
+ .../reference/VISUAL-004-M3-LIVING-WORLDS.md       |  139 +++
+ .../VISUAL-004-M3R2-BIOLOGICAL-FIDELITY.md         |  154 +++
+ .../reference/VISUAL-005-M4-PLANETARY-IMMERSION.md |  146 +++
+ .../reference/VISUAL-006-M5-LIVING-PLANET.md       |  209 ++++
+ .../reference/VISUAL-006-M5R2-REFINEMENT.md        |  149 +++
+ .../VISUAL-006-M5R3-NAVIGATION-AND-RESOURCES.md    |  373 ++++++
+ .../VISUAL-007-M6-ARCHITECTURE-PROPOSAL.md         |  310 +++++
+ .../reference/VISUAL-ACCEPTANCE-REGISTER.md        |  115 ++
+ .../visual-003-m2-r2-preview/m2r2-descent-1400.png |  Bin 0 -> 623896 bytes
+ .../visual-003-m2-r2-preview/m2r2-globe-1400.png   |  Bin 0 -> 886162 bytes
+ .../m2r2-globe-junren-1400.png                     |  Bin 0 -> 561795 bytes
+ .../visual-003-m2-r2-preview/m2r2-system-1400.png  |  Bin 0 -> 577664 bytes
+ .../visual-003-m2-r2-preview/m2r2-system-400.png   |  Bin 0 -> 274127 bytes
+ .../visual-003-m2-r3-preview/m2r3-globe-1400.png   |  Bin 0 -> 1411871 bytes
+ .../visual-003-m2-r3-preview/m2r3-globe-400.png    |  Bin 0 -> 565912 bytes
+ .../m2r3-living-closeup-1400.png                   |  Bin 0 -> 1484289 bytes
+ .../visual-003-m2-r3-preview/m2r3-system-1400.png  |  Bin 0 -> 578136 bytes
+ .../visual-003-m2-r3-preview/m2r3-system-400.png   |  Bin 0 -> 282821 bytes
+ .../m2r3-transitions-50.json                       | 1290 ++++++++++++++++++++
+ .../visual-003-m2-r4-preview/m2r4-close-1400.png   |  Bin 0 -> 1499995 bytes
+ .../visual-003-m2-r4-preview/m2r4-close-320.png    |  Bin 0 -> 426377 bytes
+ .../visual-003-m2-r4-preview/m2r4-close-400.png    |  Bin 0 -> 515336 bytes
+ .../m2r4-crumb-overlap-before-400.png              |  Bin 0 -> 511308 bytes
+ .../visual-003-m2-r4-preview/m2r4-evidence.json    |  173 +++
+ .../m2r4-touch-close-400.png                       |  Bin 0 -> 471329 bytes
+ .../visual-004-m3-preview/m3-living-1400.png       |  Bin 0 -> 1590409 bytes
+ .../visual-004-m3-preview/m3-living-400.png        |  Bin 0 -> 560950 bytes
+ .../visual-004-m3-preview/m3-selection-1400.png    |  Bin 0 -> 1623161 bytes
+ .../visual-004-m3r2-preview/m3r2-evidence.json     |   69 ++
+ .../m3r2-observation-1400.png                      |  Bin 0 -> 1885605 bytes
+ .../m3r2-observation-320.png                       |  Bin 0 -> 462906 bytes
+ .../m3r2-observation-400.png                       |  Bin 0 -> 668622 bytes
+ .../renders/visual-005-m4-preview/m4-evidence.json |   32 +
+ .../visual-005-m4-preview/m4-globe-1400.png        |  Bin 0 -> 1373940 bytes
+ .../renders/visual-005-m4-preview/m4-globe-320.png |  Bin 0 -> 383885 bytes
+ .../renders/visual-005-m4-preview/m4-globe-400.png |  Bin 0 -> 535797 bytes
+ .../visual-005-m4-preview/m4-surface-1400.png      |  Bin 0 -> 1712912 bytes
+ .../visual-005-m4-preview/m4-surface-320.png       |  Bin 0 -> 381012 bytes
+ .../visual-005-m4-preview/m4-surface-400.png       |  Bin 0 -> 561409 bytes
+ .../visual-005-m4-preview/m4-system-1400.png       |  Bin 0 -> 672274 bytes
+ .../visual-005-m4-preview/m4-system-320.png        |  Bin 0 -> 221969 bytes
+ .../visual-005-m4-preview/m4-system-400.png        |  Bin 0 -> 294996 bytes
+ .../m5-baseline-m4-globe-1400.png                  |  Bin 0 -> 1493957 bytes
+ .../m5-baseline-m4-globe-320.png                   |  Bin 0 -> 351320 bytes
+ .../m5-baseline-m4-surface-1400.png                |  Bin 0 -> 1377608 bytes
+ .../renders/visual-006-m5-preview/m5-evidence.json |  281 +++++
+ .../visual-006-m5-preview/m5-globe-1400.png        |  Bin 0 -> 1729639 bytes
+ .../renders/visual-006-m5-preview/m5-globe-320.png |  Bin 0 -> 356175 bytes
+ .../renders/visual-006-m5-preview/m5-globe-400.png |  Bin 0 -> 431576 bytes
+ .../renders/visual-006-m5-preview/m5-globe-850.png |  Bin 0 -> 915555 bytes
+ .../visual-006-m5-preview/m5-observe-1400.png      |  Bin 0 -> 1612558 bytes
+ .../visual-006-m5-preview/m5-observe-400.png       |  Bin 0 -> 625926 bytes
+ .../visual-006-m5-preview/m5-surface-1400.png      |  Bin 0 -> 1591339 bytes
+ .../visual-006-m5-preview/m5-surface-320.png       |  Bin 0 -> 409012 bytes
+ .../visual-006-m5-preview/m5-surface-400.png       |  Bin 0 -> 590221 bytes
+ .../visual-006-m5-preview/m5-surface-850.png       |  Bin 0 -> 1145179 bytes
+ .../visual-006-m5-preview/m5-system-1400.png       |  Bin 0 -> 668615 bytes
+ .../visual-006-m5-preview/m5-system-320.png        |  Bin 0 -> 224274 bytes
+ .../visual-006-m5-preview/m5-system-400.png        |  Bin 0 -> 294243 bytes
+ .../visual-006-m5r2-preview/m5r2-globe-320.png     |  Bin 0 -> 424346 bytes
+ .../visual-006-m5r2-preview/m5r2-observe-400.png   |  Bin 0 -> 594497 bytes
+ .../visual-006-m5r2-preview/m5r2-surface-1400.png  |  Bin 0 -> 1526798 bytes
+ .../regression-tier-part1.log                      |   29 +
+ .../regression-tier-part2.log                      |   47 +
+ frame.css                                          |   91 +-
+ frame.js                                           |  107 +-
+ index.html                                         |    5 +-
+ input.js                                           |   34 +-
+ presentation.js                                    |  326 +++++
+ render.js                                          |   42 +-
+ tests/rendered-frame.js                            |   53 +-
+ tests/run.js                                       |    6 +-
+ tests/t_identity_roundtrip.js                      |  117 ++
+ tests/t_lifecycle_populated.js                     |  139 +++
+ tests/t_m3_visuals.js                              |  183 +++
+ tests/t_m3r2_biology.js                            |  266 ++++
+ tests/t_m4_immersion.js                            |   99 ++
+ tests/t_m5_exploration.js                          |  111 ++
+ tests/t_m5_geography.js                            |  161 +++
+ tests/t_m5r2.js                                    |  136 +++
+ tests/t_m5r3.js                                    |  329 +++++
+ tests/t_orbit_cycle.js                             |  130 ++
+ tests/t_presentation.js                            |  176 +++
+ tests/t_rendered_frame.js                          |   93 +-
+ tests/v_locked_orbit.js                            |  198 +++
+ vis3d-cache.js                                     |  123 ++
+ vis3d-frame-record.js                              |    2 +-
+ vis3d-geo-worker.js                                |   28 +
+ vis3d-geo.js                                       |  296 +++++
+ vis3d-loader.js                                    |  110 +-
+ vis3d-models.js                                    |   41 +-
+ vis3d-nav.js                                       |   75 ++
+ vis3d-surface-core.js                              |  497 ++++++--
+ vis3d-surface.js                                   |  243 +++-
+ vis3d.js                                           |  870 +++++++++++--
+ 99 files changed, 9006 insertions(+), 235 deletions(-)
+
+## Reasons by area
+- Merge commit 26af935: takes M2-M5 stack 13f407c whole (SPEC-LIVING-GLOBE-001 §4.2).
+- vis3d*.js: globe rendering, field cache, geography worker, navigation, presentation clock (the feature).
+- presentation.js: new presentation clock, separate from the simulation clock.
+- index.html: adds presentation.js, vis3d-nav.js, vis3d-cache.js tags and tabindex on #map3d; keeps FRONTDOOR's script order.
+- frame.js / frame.css: M5 frame chrome; keeps FRONTDOOR banner formatter and status rail; view grid unchanged.
+- input.js: globe gesture routing from the stack.
+- render.js: globe draw changes from the stack.
+- tests/*: 11 new t_* suites, 1 new v_* suite, t_rendered_frame extended with non-finite transform checks, run.js registration.
+- AI-COLLABORATION/* and docs/*: the stack's own design, audit and evidence records (68 docs), no code.
+
+## Files by status
+M	AI-COLLABORATION/reference/INDEX.md
+A	AI-COLLABORATION/reference/PERF-004-FRAME-PACING.md
+A	AI-COLLABORATION/reference/ROADMAP-M6-M10.md
+A	AI-COLLABORATION/reference/VISUAL-003-M2-COSMIC-EXPLORATION-PREVIEW.md
+A	AI-COLLABORATION/reference/VISUAL-004-M3-LIVING-WORLDS.md
+A	AI-COLLABORATION/reference/VISUAL-004-M3R2-BIOLOGICAL-FIDELITY.md
+A	AI-COLLABORATION/reference/VISUAL-005-M4-PLANETARY-IMMERSION.md
+A	AI-COLLABORATION/reference/VISUAL-006-M5-LIVING-PLANET.md
+A	AI-COLLABORATION/reference/VISUAL-006-M5R2-REFINEMENT.md
+A	AI-COLLABORATION/reference/VISUAL-006-M5R3-NAVIGATION-AND-RESOURCES.md
+A	AI-COLLABORATION/reference/VISUAL-007-M6-ARCHITECTURE-PROPOSAL.md
+A	AI-COLLABORATION/reference/VISUAL-ACCEPTANCE-REGISTER.md
+A	AI-COLLABORATION/renders/visual-003-m2-r2-preview/m2r2-descent-1400.png
+A	AI-COLLABORATION/renders/visual-003-m2-r2-preview/m2r2-globe-1400.png
+A	AI-COLLABORATION/renders/visual-003-m2-r2-preview/m2r2-globe-junren-1400.png
+A	AI-COLLABORATION/renders/visual-003-m2-r2-preview/m2r2-system-1400.png
+A	AI-COLLABORATION/renders/visual-003-m2-r2-preview/m2r2-system-400.png
+A	AI-COLLABORATION/renders/visual-003-m2-r3-preview/m2r3-globe-1400.png
+A	AI-COLLABORATION/renders/visual-003-m2-r3-preview/m2r3-globe-400.png
+A	AI-COLLABORATION/renders/visual-003-m2-r3-preview/m2r3-living-closeup-1400.png
+A	AI-COLLABORATION/renders/visual-003-m2-r3-preview/m2r3-system-1400.png
+A	AI-COLLABORATION/renders/visual-003-m2-r3-preview/m2r3-system-400.png
+A	AI-COLLABORATION/renders/visual-003-m2-r3-preview/m2r3-transitions-50.json
+A	AI-COLLABORATION/renders/visual-003-m2-r4-preview/m2r4-close-1400.png
+A	AI-COLLABORATION/renders/visual-003-m2-r4-preview/m2r4-close-320.png
+A	AI-COLLABORATION/renders/visual-003-m2-r4-preview/m2r4-close-400.png
+A	AI-COLLABORATION/renders/visual-003-m2-r4-preview/m2r4-crumb-overlap-before-400.png
+A	AI-COLLABORATION/renders/visual-003-m2-r4-preview/m2r4-evidence.json
+A	AI-COLLABORATION/renders/visual-003-m2-r4-preview/m2r4-touch-close-400.png
+A	AI-COLLABORATION/renders/visual-004-m3-preview/m3-living-1400.png
+A	AI-COLLABORATION/renders/visual-004-m3-preview/m3-living-400.png
+A	AI-COLLABORATION/renders/visual-004-m3-preview/m3-selection-1400.png
+A	AI-COLLABORATION/renders/visual-004-m3r2-preview/m3r2-evidence.json
+A	AI-COLLABORATION/renders/visual-004-m3r2-preview/m3r2-observation-1400.png
+A	AI-COLLABORATION/renders/visual-004-m3r2-preview/m3r2-observation-320.png
+A	AI-COLLABORATION/renders/visual-004-m3r2-preview/m3r2-observation-400.png
+A	AI-COLLABORATION/renders/visual-005-m4-preview/m4-evidence.json
+A	AI-COLLABORATION/renders/visual-005-m4-preview/m4-globe-1400.png
+A	AI-COLLABORATION/renders/visual-005-m4-preview/m4-globe-320.png
+A	AI-COLLABORATION/renders/visual-005-m4-preview/m4-globe-400.png
+A	AI-COLLABORATION/renders/visual-005-m4-preview/m4-surface-1400.png
+A	AI-COLLABORATION/renders/visual-005-m4-preview/m4-surface-320.png
+A	AI-COLLABORATION/renders/visual-005-m4-preview/m4-surface-400.png
+A	AI-COLLABORATION/renders/visual-005-m4-preview/m4-system-1400.png
+A	AI-COLLABORATION/renders/visual-005-m4-preview/m4-system-320.png
+A	AI-COLLABORATION/renders/visual-005-m4-preview/m4-system-400.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-baseline-m4-globe-1400.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-baseline-m4-globe-320.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-baseline-m4-surface-1400.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-evidence.json
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-globe-1400.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-globe-320.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-globe-400.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-globe-850.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-observe-1400.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-observe-400.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-surface-1400.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-surface-320.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-surface-400.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-surface-850.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-system-1400.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-system-320.png
+A	AI-COLLABORATION/renders/visual-006-m5-preview/m5-system-400.png
+A	AI-COLLABORATION/renders/visual-006-m5r2-preview/m5r2-globe-320.png
+A	AI-COLLABORATION/renders/visual-006-m5r2-preview/m5r2-observe-400.png
+A	AI-COLLABORATION/renders/visual-006-m5r2-preview/m5r2-surface-1400.png
+A	AI-COLLABORATION/renders/visual-006-m5r2-preview/regression-tier-part1.log
+A	AI-COLLABORATION/renders/visual-006-m5r2-preview/regression-tier-part2.log
+M	frame.css
+M	frame.js
+M	index.html
+M	input.js
+A	presentation.js
+M	render.js
+M	tests/rendered-frame.js
+M	tests/run.js
+A	tests/t_identity_roundtrip.js
+A	tests/t_lifecycle_populated.js
+A	tests/t_m3_visuals.js
+A	tests/t_m3r2_biology.js
+A	tests/t_m4_immersion.js
+A	tests/t_m5_exploration.js
+A	tests/t_m5_geography.js
+A	tests/t_m5r2.js
+A	tests/t_m5r3.js
+A	tests/t_orbit_cycle.js
+A	tests/t_presentation.js
+M	tests/t_rendered_frame.js
+A	tests/v_locked_orbit.js
+A	vis3d-cache.js
+M	vis3d-frame-record.js
+A	vis3d-geo-worker.js
+A	vis3d-geo.js
+M	vis3d-loader.js
+M	vis3d-models.js
+A	vis3d-nav.js
+M	vis3d-surface-core.js
+M	vis3d-surface.js
+M	vis3d.js
