@@ -71,15 +71,21 @@ path.
 The original report enumerated **49 remote branches** at audit time. That table is preserved as the
 2026-12-03 audit observation and is not the current exhaustive count.
 
-Current inventory by the same method (`git branch -a --format='%(refname:short)'`, strip `origin/`,
-sort unique): **53 branch names**. New since the audit include:
+Current inventory on 2026-12-03, after publishing this cycle's branches:
 
-- `audit/hyper-audit-002-freebuff` (this report and its evidence);
-- `onboarding/current-status` (documentation overlay, pending approval);
-- `wp-03c-r5` (fauna successor, `0124dd54`);
-- `research/world-persistence-001-r4` (R4 archival, when published).
+```bash
+git ls-remote --heads origin | wc -l    # 60
+```
 
-Counts drift with every evidence branch. Quote the method and date, not only the number.
+**60 remote heads.** New this cycle include:
+
+- `audit/hyper-audit-002-freebuff` (`d16bf79f`, this reconciliation);
+- `onboarding/current-status` (`b4e4f3a0`, documentation successor, pending approval);
+- `wp-03c-r5` (`0124dd54`, fauna successor);
+- `research/world-persistence-001-r4` (`ee0c6c8e`, R4 archival, 40/40).
+
+Other branches also appeared between the audit and this count, so “49 + 4” is not the arithmetic. Counts
+drift with every evidence branch. Quote the method and date, not only the number.
 
 ## F.6 R5 fauna successor — technical corrections and honest visual result
 
