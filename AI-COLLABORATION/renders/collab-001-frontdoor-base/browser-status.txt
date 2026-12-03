@@ -1,0 +1,6 @@
+before-1400 exit=0
+before-400 exit=0
+continuation-1400 exit=0
+continuation-400 exit=1
+detail-1400 exit=0
+detail-400 exit=1

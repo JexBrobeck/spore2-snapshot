@@ -1,0 +1,4 @@
+t_herds exit=1 elapsedMs=211939
+t_knowhow exit=1 elapsedMs=110858
+t_towns exit=1 elapsedMs=41091
+cal/fate_hash_cause exit=1 elapsedMs=10757

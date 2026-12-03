@@ -1,0 +1,1 @@
+Verified and closed only disposable continuation Chrome 29252 (desktop) and 804 (phone) after observations finished; phone log retains cleanup timeout.

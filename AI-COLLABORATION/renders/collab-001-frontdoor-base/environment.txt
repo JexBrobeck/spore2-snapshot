@@ -1,0 +1,5 @@
+Node: v24.22.3
+Base: 5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5
+Full-model manifest: unmodified canonical tests/run.js full tier
+Browser inputs: coordinate mouse and touch events; read-only DOM and world diagnostics
+CPU timings: observational run durations only

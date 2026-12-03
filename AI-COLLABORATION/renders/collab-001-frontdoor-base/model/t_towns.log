@@ -1,0 +1,7 @@
+FAIL Every leap switch off: exactly the reference world — expected 1738def7c7ddf5d5, measured 58b00dc47b11db82
+PASS Towns differ in size with their land — expected spread > 10%, measured spread 56% over 31 towns (old rule: 0%)
+PASS A drought shrinks the towns (average size; a dry world may found more, smaller towns) — expected ≥ 5% smaller on average, measured 921 → 810 people a town (-12%); all towns 28,564 → 25,929
+PASS Every town's rank is the name for its size — expected 0 mismatches, measured 0 of 31
+PASS New towns are founded near towns that had filled up — expected all near an older town, measured 20 of 20
+4 passed, 1 failed
+NUMBERS {"towns":{"now":28564,"old":5368,"dry":25929,"n":31}}

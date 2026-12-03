@@ -1,0 +1,6 @@
+FAIL Every leap switch off: exactly the reference world — expected 1738def7c7ddf5d5, measured 58b00dc47b11db82
+PASS Different seeds learn in different orders (3,000 years at 100 a step) — expected ≥ 2 different orders, measured [  writing   philosophy sanitation science healers] [  writing   philosophy metal] [  metal writing   healers philosophy science germs bronze]
+PASS Nothing fills up: skills within reach are still unlearned — expected some left in every seed, measured 5, 7, 7
+PASS A crude craft improves with use, faster with teaching than alone — expected taught > alone > 0.3, measured taught 0.65, alone 0.43 (from 0.30, cap 0.80, 25 years)
+3 passed, 1 failed
+NUMBERS {"knowhow.quality":[0.65,0.426],"knowhow.orders":["  writing   philosophy sanitation science healers","  writing   philosophy metal","  metal writing   healers philosophy science germs bronze"]}

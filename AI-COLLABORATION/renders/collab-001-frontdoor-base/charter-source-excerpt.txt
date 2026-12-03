@@ -1,0 +1,9 @@
+
+> unchanged in substance so the playtester can read it from the repository. Annex A adds the project-specific surfaces,
+  instruments and limits; the ten numbered sections are the protocol itself and are not the developer's to edit.
+> ## Annex A — this project's surfaces, instruments and limits
+  
+> - **A saved world**: Game › Saves › **Import world** → *Choose file* → `tests/fixtures/<name>.s2w.txt`. If the file
+    picker filters by extension, rename the copy to `<name>.s2w`; the content is what is checked, not the name.
+
+

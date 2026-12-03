@@ -1,0 +1,6 @@
+FAIL New herds and hunting switched off: exactly the reference world — expected 1738def7c7ddf5d5, measured 58b00dc47b11db82
+PASS Predators off: the next year's plant eaters rise in every seed (one step from the same world) — expected 5 of 5, measured 5 of 5: 0.277 → 0.281 (+1%), 0.277 → 0.281 (+1%), 0.277 → 0.281 (+1%), 0.277 → 0.281 (+1%), 0.277 → 0.281 (+1%); over 30 years side by side: 0.296 → 0.322, 0.296 → 0.289, 0.294 → 0.322, 0.296 → 0.330, 0.300 → 0.319
+PASS Herds outgrow their food somewhere (overgrazing recorded) — expected > 0 tiles, measured 39216
+PASS Hunting thins the herds on towns' ground — expected less game with hunting, measured 0.398 with hunting, 0.410 without, the same year from the same world (0.012 cover per tile taken)
+3 passed, 1 failed
+NUMBERS {"herds.k2":[[0.2962096015234147,0.32180758208109317],[0.29602150036611774,0.28947429705664124],[0.29440099348914667,0.3220445869104411],[0.29594850190012784,0.3295049820724278],[0.3004773239271235,0.31928763750296113]],"herds.k2pair":[[0.2767625997910593,0.28086016902007255],[0.27652294237511615,0.2806474679129788],[0.27680285060340737,0.2808897681215913],[0.2766763554378803,0.280794045633376],[0.27736133425381326,0.28099446926299504]],"herds.game":[0.39807962962579957,0.41039137209503396],"herds.overhunt":0}
