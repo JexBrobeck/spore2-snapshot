@@ -52,10 +52,38 @@ H-A2 is requested, not taken silently.
   from file bytes and from gzip (`living` = `20ccf6624731da8c`); unknown bytes are refused with the deck's line.
 - No change to `sim.js`, `tests/`, `reference/`, `storage.js` or any save-schema field.
 
-## Not verified (needs H-A2)
+## Verified on the host (H-A2, 3 Dec, 1400×850 and 400×850)
 
-- Nothing rendered: layout at 1400×850 / 400×850, the confirmations, the tray, the phone toggle and the close-up
-  overlay are unseen.
-- No page-exception run, no UI fixture round trip, no model tier or reference suite.
-- Item 13's UI half (picker → preview → Load) and the two-forms-one-fingerprint check through the interface.
+Run against this branch at `67419ab` served on `127.0.0.1:8731` in the packaged Chromium. No console messages were
+recorded at any point.
+
+- **Item 1/2, welcome:** the card draws first over a running world with the deck's title, four steps and
+  **Start watching**; it closes for good and does not return.
+- **Item 3, the switcher:** `View: solar system, globe, map, close-up or cells` sits beside the zoom, in deck order,
+  with Map pressed; at 400 px it keeps its labels and does not overlap the zoom column.
+- **Item 14, 3D (CL-004):** pressing 3D on the map shows "3D isn't available on the map. Switch to Globe?" with
+  **Stay** focused and **Switch** available. Switch sets `view=globe`, `body.using3d`, and the WebGL layer comes up
+  (3 geometries, 29,120 triangles). Every screenshot shows the banner strip clear of the 3D and zoom controls.
+- **Close-up (CL-003):** opening it while Play is on hides the overlay and the local scene advances
+  (10.89 → 12.43 in one second) while the planet clock stays paused; pausing shows "Paused — Press Play to watch
+  them live." and its Play resumes.
+- **Recent events (items 9/10):** the handle carries the live count (`Recent events (7)`, `(53)` later) even while
+  shut, opens to the newest rows first, and ends the row with a Why? control; `mature`'s seven entries read as tidy
+  sentences ("Galkorholm built a harbour").
+- **Danger (item 6):** Wipe out all life opens "This can't be undone. Wipe out all life?" with **Cancel** focused
+  and the action inside the panel; Cancel returns with the world untouched.
+- **Item 13, UI half:** `mature.s2w.txt` (1.73 MB of `S2W:` text) goes through Import → check → preview
+  ("Ixlo, year 148, 14 plants, 8 fungi, 12 animals · 1 people, 9 towns") → Load, and the world comes up at year 148.
+- **Real-time continuation (ACCEPTANCE-STATE-001 §3):** from `mature`, Play at ×4 without `__runSteps` ran
+  149 → 151 in 5.5 s (clock reached ×4.02) with no page errors.
+- **Model tier:** `bun tests/run.js --only t_loadorder` — 5 checks, 0 failed.
+- **Phone (400 px):** the rail becomes two rows, speed keys keep their widths, the tap card opens from the map
+  with climate and the Hide card control, and the Game sheet scrolls inside its own panel.
+
+## Not verified yet
+
+- No 10-minute page-exception run at either size; the session so far is a few minutes per viewport.
+- The per-item capture matrix for all 19 items at both sizes (only welcome, world, close-up and 3D states were
+  captured), and the base `5011a3c` before-captures to pair with them.
+- The reference suite (`tests/ref_planets.js`) was not run here; C-A2's base run is the pin to compare against.
 - CL-014 covers banners and the tray; the Peoples feed and Why? sheet still draw recorded text as recorded.

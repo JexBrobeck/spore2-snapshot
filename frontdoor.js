@@ -138,7 +138,9 @@
       if (row && window.Story && Story.whyForText) { Story.whyForText(row.dataset.why); shutRecent(); }
     });
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !recentPanel.hidden) shutRecent(); });
-    setInterval(() => { if (!recentPanel.hidden) paintRecent(); }, 4000);
+    /* the handle carries the count even while the tray is shut */
+    setInterval(() => { if (!recentPanel.hidden) { paintRecent(); return; } const all = ledger(); recentBtn.textContent = 'Recent events (' + all.length + ')'; }, 2000);
+    recentBtn.textContent = 'Recent events (' + ledger().length + ')';
 
     /* ---------- CL-004: 3D in a view that cannot show it asks, then switches ---------- */
     const b3 = $('btn3d');
