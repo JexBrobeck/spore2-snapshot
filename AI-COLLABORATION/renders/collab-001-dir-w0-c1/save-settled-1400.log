@@ -1,0 +1,63 @@
+CONFIG {"pin":"5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5","url":"http://127.0.0.1:65014/index.html?nostart","profile":["1400","850",1],"rate":1,"browser":"158.0.8127.89","node":"v24.22.3","playwright":"1.65.1","scope":"save","headed":false}
+note: readiness elapsed 2401 ms
+note: initial state {"saves":true,"savesEsc":true,"hasSys":false,"sysFrame":null,"sysError":null,"scopeFrame":"undefined","scopeATick":"undefined","loop":false,"splashHidden":false,"startOverlay":false,"startApi":false,"newgame":false,"playback":true,"view":null,"pageErrors":0}
+note: final state   {"saves":true,"savesEsc":true,"hasSys":true,"sysFrame":2,"sysError":null,"scopeFrame":"number","scopeATick":"number","loop":true,"splashHidden":true,"startOverlay":true,"startApi":true,"newgame":true,"playback":true,"view":"surface","pageErrors":0}
+PASS readiness is reached within the 30 s ceiling — ready after 2401 ms
+PASS Saves is defined by the time the game runs — Saves.esc present: true
+PASS __sys() does not throw — readable
+PASS __sys() reports an initialized frame counter — frame=2
+PASS frame and aTick are initialized in the page scope, not a temporal dead zone — frame:number aTick:number
+PASS the loop is installed — typeof tick: function
+PASS the splash is cleared once boot completes — splash hidden: true
+PASS the start screen finished initializing — overlay: true, __startScreen.open/close: true, #newgame: true
+PASS playback is active before frame advancement is required — #play aria-pressed true: true
+PASS the frame counter advances while the page runs — frame 2 -> 5 in 447 ms
+PASS Saves is still present after the observation window
+PASS __sys() still does not throw after the observation window — readable
+PASS the start screen opens through its own interface — open() returned
+PASS the start screen card renders when it is opened — overlay: true, card: true, heading: "NEW GAME"
+PASS the start screen overlay is visible while it is open — overlay hidden: false
+PASS the start screen closes again — overlay hidden after close(): true
+note: start screen opened and closed; close() records spore2.started in localStorage, as it does for a player
+PASS no page error during boot or the observation window — none observed across the 2401 ms readiness wait and the 500 ms that followed
+STARTUP {"passed":17,"failed":0}
+ENV {"commandLine":"\"C:/Program Files/Google/Chrome/Application/chrome.exe\" --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist --disable-gpu-driver-bug-workarounds --user-data-dir=\"C:\\Users\\Brendan\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{6c5a0eb5-653d-483a-93f8-fc9ddccfc5b6}\\Temp\\playwright_chromiumdev_profile-zTMMdr\" --remote-debugging-pipe --no-startup-window --noerrdialogs --flag-switches-begin --flag-switches-end --enable-unsafe-swiftshader","renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","viewport":[1400,850],"screenViewport":[1400,850],"configuredViewport":{"width":1400,"height":850},"dpr":1,"backend":"ANGLE_D3D11","compositing":"enabled"}
+FIXTURE settled.s2w.txt ae9964246946508b2887c4ea8c96cebe589238c083689ef5c70b387d0dfa1961
+CHOOSE_TEXT Refused: this is not a Spore 2 world file. Nothing was changed.
+PASS file route reproduces text fixture refusal
+PASS file refusal preserves authoritative state
+PASTE_PREVIEW Ixlo, year 45
+10 plants, 4 fungi, 9 animals · 1 people, 3 towns
+1 claimed planet · 1.5 MB · saved 11/26/2026
+
+Loading replaces the world you are playing. It is autosaved first.
+
+Load this world
+Cancel
+IMPORTED {"world":"b35d2399d43d9bce","planet":"84e517f5e1846654","rng":"517b28e2fec16017","rngKeys":["rs","_rs","_ws"],"year":45,"step":2180,"lineages":{"species":[1,2,3,4,5,6,7,18,21,22],"fungi":[8,9,10,19],"animals":[11,12,13,14,15,16,17,20,24]},"towns":[[1,16,"Ilquer",74],[2,16,"Zelverholm",74],[3,16,"Nornora",0]]}
+PASS fixture restores living lineages
+PASS saved RNG fields observed
+PASS fixture restores settlements
+SAVE {"empty":true,"written":true,"roundTrip":true}
+PASS slot initially empty and stored bytes read back
+PASS manual slot persists across page reload
+PASS slot preserves authoritative state, lineages, towns and RNG
+PASS restored continuation matches direct steps
+EXPORT spore2-ixlo-year45.s2w 1214884 53a50bc97416466908bb742842c5b395dc16e71651a4861015df09ed44bb71c4
+PASS browser download is gzip
+CHOOSE_GZIP Ixlo, year 45
+10 plants, 4 fungi, 9 animals · 1 people, 3 towns
+1 claimed planet · 1.2 MB · saved just now
+
+Loading replaces the world you are playing. It is autosaved first.
+
+Load this world
+Cancel
+PASS file route accepts downloaded gzip
+PASS gzip import preserves authoritative state
+DELETE {"events":[],"terminal":"success"}
+PASS IndexedDB deletion reports success
+PASS manual slot absent after database deletion and navigation
+SAVE_VERDICT {"passed":14,"failed":0}
+VERDICT PASS
+BROWSER_EVENTS {"errors":[],"consoleErrors":["Failed to load resource: net::ERR_FAILED","Failed to load resource: net::ERR_FAILED","Failed to load resource: net::ERR_FAILED","Failed to load resource: net::ERR_FAILED"],"requestFailures":[["https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap","net::ERR_FAILED"],["https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap","net::ERR_FAILED"],["https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap","net::ERR_FAILED"],["https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap","net::ERR_FAILED"]]}

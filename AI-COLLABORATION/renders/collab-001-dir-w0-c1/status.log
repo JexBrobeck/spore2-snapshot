@@ -1,0 +1,17 @@
+smoke-1400 exit=1
+smoke-400 exit=1
+smoke-browser-1400 exit=0
+smoke-browser-1400 PNG 178094 bytes from disposable root
+smoke-browser-400 exit=0
+smoke-browser-400 PNG 247365 bytes from disposable root
+save-living-1400 exit=0
+save-living-400 exit=0
+save-settled-1400 exit=0
+save-settled-400 exit=0
+save-mature-1400 exit=0
+save-mature-400 exit=0
+fixture-source-comparison exit=0
+node-wp03c-r5 exit=0
+node-wp03c-r4 exit=0
+node-wp03c-r3 exit=0
+node-lab-exports exit=0

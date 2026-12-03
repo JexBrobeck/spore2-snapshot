@@ -1,0 +1,27 @@
+ok   LIVE-01a coverageAt returns the recorded value unrounded
+ok   LIVE-01a a lineage with sub-5e-7 cover is not suppressed
+ok   LIVE-01a display rounding is separate and may read zero
+ok   LIVE-01a the pick keeps both the raw and the displayed cover
+ok   LIVE-01a absent cover is still absent
+ok   LIVE-02a identity survives input reordering
+ok   LIVE-02a identity survives a neighbour changing coverage
+ok   LIVE-02a identity survives the admission cap
+ok   LIVE-02a identity survives a neighbour being suppressed
+ok   LIVE-02a the slot is fixed, not an admission index
+ok   LIVE-02a identity is unique per lineage per tile
+ok   LIVE-02a identity names the lineage and the tile, and claims no LOD stability
+ok   admission still prefers the highest recorded cover
+ok   LIVE-02a identity is re-derived identically when a tile is rebuilt
+ok   LIVE-02a identity is unchanged when the recorded cover changes
+ok   identity is tile-scoped: a geographic transition re-derives a different representative id
+ok   the conservative charge and the emitted count are both declared and different
+17 passed, 0 failed
+✔ spike2\procedural\wp03c-r3.test.mjs (219.0501ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 244.1491

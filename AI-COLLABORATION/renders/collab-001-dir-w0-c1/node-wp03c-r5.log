@@ -1,0 +1,17 @@
+✔ R5 habitat: a non-finite point is invalid and samples nothing (1.862ms)
+✔ R5 habitat: diagonal footprint probes catch a corner the axis probes miss (0.5097ms)
+✔ R5 habitat: water contact can require a real depth, not just a wet pixel (0.392ms)
+✔ R5 habitat: airborne contact without a flight level is unevaluated, not valid (0.2809ms)
+✔ R5 habitat: land margin is a parameter, not a buried constant (3.8889ms)
+✔ R5 inspection: area coverage is a gate, and a clear centre does not imply a clear subject (0.8185ms)
+✔ R5 anatomy: the biped fixture is a long slim torso on legs with a declared neck (3.0337ms)
+✔ R5 anatomy: the hexapod fixture holds its body clear of the ground (0.5544ms)
+✔ R5 anatomy: every fixture declares a shape and the override is reported (1.8059ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 361.172

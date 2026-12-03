@@ -1,0 +1,36 @@
+ok   R4.5 the R3 predicate really does overrun (the case this correction excludes)
+ok   R4.5 zero matrix budget writes nothing and says why
+ok   R4.5 zero organism budget writes nothing and does not touch the matrix allowance
+ok   R4.5 a budget smaller than one organism writes nothing and marks it unaffordable
+ok   R4.5 exact fit is admitted, one matrix more is not
+ok   R4.5 many high-complexity organisms never exceed the hard cap
+ok   R4.5 fairness: the candidate left out is first in the next frame
+ok   R4.5 fairness under sustained pressure eventually writes every affordable candidate
+ok   R4.5 recovery when the budget increases is immediate
+ok   R4.5 the cap holds for every deterministic combination of costs and allowances
+ok   R4.5 the policy is declared, not implied
+ok   R4.2 every required family has a fixture: quadruped, biped, finned, limbless, airborne
+ok   R4.2 fish and worm are admissible fixtures (R3 rejected both)
+ok   R4.2 an unknown fixture id is refused explicitly, never silently a normal run
+ok   R4.2 each fixture builds the production anatomy and a compatible body
+ok   R4.2 a fixture is labelled as a fixture and carries its family
+ok   R4.2 a fixture does not depend on retired plan strings
+ok   R4.1 the five states are distinct and ordered
+ok   R4.1 no ray hit is not a qualification when the camera is inside geometry
+ok   R4.1 only a fully clear view is qualified
+ok   R4.4 nine coarse probes miss a narrow invalid strip that the sweep catches
+ok   R4.4 the reported step bounds the sampling claim
+ok   R4.4 a valid centreline with an overhanging body is rejected
+ok   R4.4 a stationary fallback is validated like any other path
+ok   R4.4 water requires surface above bed and rejects land
+ok   R4.4 an unsampleable ground is a failure, not a skip
+26 passed, 0 failed
+✔ spike2\procedural\wp03c-r4.test.mjs (279.1929ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 302.4068

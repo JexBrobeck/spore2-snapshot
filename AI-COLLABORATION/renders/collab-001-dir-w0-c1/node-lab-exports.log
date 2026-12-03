@@ -1,0 +1,23 @@
+ok terrainAlbedo returns an albedo triple
+ok fogDensity and skyGradient are finite and positive
+ok treeSpec honours the harness budget and treeGeometry emits indexed soup
+ok plantSpec takes {kind} and plantGeometry emits soup
+ok fungi KINDS all build a body with colours and indices
+ok fauna anatomy and skeletonGeometry expose bones and capsules
+ok animation gait returns the joint names the harness pivots
+ok settlement layout and non-indexed geometry
+  (budget has no create(); exercised by its own suite)
+ok budget contract admits within caps
+ok hud model supplies compass, focus, prompts and notices used by the page
+ok tilestream is importable (used by a later integration, not this page)
+ok same seed builds identical trees twice
+12 passed, 0 failed
+✔ spike2\procedural\lab-exports.test.mjs (413.1351ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 435.8673
