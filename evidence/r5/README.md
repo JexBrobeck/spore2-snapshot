@@ -20,7 +20,7 @@ threshold or the accepted R4 branch.
 | Aquatic fixture placement sampled one random point | Deterministic tile scan for the deepest water ≥ 0.35 m | fish/worm captures |
 | Fixture could be admitted in a coarse tile the inspector cannot see | Fixture tiles build at full near-band detail | fish/worm captures |
 
-**Tests:** `node --test spike2/procedural/wp03c-r5.test.mjs` = 10/10; the R4 suite remains 26/26.
+**Tests:** `node --test spike2/procedural/wp03c-r5.test.mjs` = 9/9; the R4 suite remains 26/26.
 No R4 simulation record was edited.
 
 ## Coastal reproduction (R4, before any R5 change)
