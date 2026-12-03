@@ -253,3 +253,16 @@ source review; six proposed experiments unrun.
 |---|---|---|
 | DIR-D49 | `f9c6f480` host results (both viewports; item-14 Switch path; live Close-up; tray count; Danger dialog for wipe; item-13 UI import; real-time continuation 149→151 at ×4; `t_loadorder` 5/5; base `5011a3c` before-captures) are **valid evidence for that exact pin**. **It is not the R1 successor:** a source check shows **R1 (`deepYears` scope, `ui.js:107/133`) still open**, and no long-press (R11) or largest-landmass framing (R4) found. R10's welcome line is present. Formal captures and C-A3 wait for one SHA that closes R1–R13, plus G-A2b. | Director |
 | DIR-D50 | **Numbering:** the report labels the tray "items 9/10" and Danger "item 6". In the 19-item specification the tray is **item 6**, template grammar is **item 9**, technology wording is **item 8**, and Danger is **item 11**. The R1 implementation record and release note must use the original numbering (auditor's requirement). | Director |
+
+---
+
+## REF-POLICY-001 decision (appended 2026-12-03 11:50 CST)
+
+Archived unmodified at `audit/ref-policy-001` `f69836d` (zip sha256 `6a82234f…70e2`).
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D51 | **REF-POLICY-001 adopted as written**, including: separate authorization of a rule change and of any expectation change; staged workflow A–F (register → freeze base and oracle → rule-only candidate → causal discriminator with matched base / candidate / reverted-control → expectation proposal → separate expectation-only commit); distinct reference classes (physical ranges, knockout criteria, deterministic hashes, safety invariants, fixture/oracle changes); mandatory refusal conditions; `REFERENCE-CHANGE-TEMPLATE.md` required for every change. | Director (DELEG-001) |
+| DIR-D52 | **BASELINE-001 stays OPEN / NO-RECUT.** Any candidate that changes the measured `mature` ten-year digest (`58b00dc47b11db82` observed; `1738def7c7ddf5d5` committed) is **held from production acceptance**, even if it happens to match an old value. Isolated experiments stay permitted. | Director |
+| DIR-D53 | **Consequence acknowledged and acted on:** TECH-01, settlement pacing and any simulation fix serving the owner's evolving-technology vision are gated on BASELINE-001. **BASELINE-RESOLVE-001** is therefore opened as a priority workstream, after C-A3 for host use: Codex reproduces the historical diagnostic at the pins REF-POLICY-001 §5 names (`b11e7f9a…`, `b63eb2ea…`), recording resolved inputs, every RNG stream at open, switches, first annual stages and final state, and compares against the preserved `91170885` state trees to locate the earliest divergent field and year. GPT-6.2 then analyses the cause and tests a counterfactual. **If the historical evidence can't be recovered**, provenance is recorded as unresolved and the Director decides a prospective new oracle under a separate protected-policy record, never by quiet recut. | Director |
+| DIR-D54 | **C-A2 evidence review adopted.** The real-time Play continuation caveat is **closed within the six reviewed scenarios** (ACCEPTANCE-STATE-001 §3). QA-002-SAVE remains open. 27 suites remain unrun. The primary RNG digest, `?nostart` and browser-cleanup limitations are recorded. **The C-A3 kit must incorporate R1–R13** (CORRECTIONS-R1) as well as the 19 items. | Director |

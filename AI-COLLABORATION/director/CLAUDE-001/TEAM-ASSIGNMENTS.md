@@ -186,3 +186,19 @@ Read-only research at `5011a3c` to prepare THE-VOICE-002 (Phase E) and audit CON
    contradictory questions, cross-individual leakage, external-service failure), as concrete cases against the
    existing contract and prompt.
 Deliverable `VOICE-RESEARCH-001.md`, relayed per README rules. No host. **Priority: G-A2b > G-A5 > G-A6.**
+
+---
+
+### C-A6 · BASELINE-RESOLVE-001 (added 2026-12-03 11:50 CST; after C-A3)
+
+Execution half of DIR-D53. Starting pins per REF-POLICY-001 §5 (`b11e7f9aab349564991d7b01232bc36bfcd81bee`,
+`b63eb2eae130b9139f1f852a86da28d8110b1612`) and canonical `5011a3c`. Reproduce the historical committed diagnostic in
+its original environment where possible (reported Node 24.22.1), record every input listed in DIR-D53, and diff
+against the preserved `91170885` state trees to the earliest divergent field and year. **No recut, no fixture change,
+no expectation edit.** Deliverable: release note with divergence report and raw state dumps. Verdict: Cause located /
+Not located / Historical evidence unrecoverable.
+
+### G-A7 · BASELINE-RESOLVE-001 analysis (request; after C-A6 evidence)
+
+Attribute the first divergence and propose (not apply) a counterfactual test. If unrecoverable, draft the options for a
+prospective oracle under a separate protected-policy record for the Director.
