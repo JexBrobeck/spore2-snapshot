@@ -1,0 +1,12 @@
+✔ aggregate runner rejects incomplete plans and invalid child verdicts (4218.4133ms)
+✔ formal throttle, native and deliberate software configuration (5.5806ms)
+✔ acknowledged CDP apply and reset, plus failure handling (9.2063ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4550.2583
+exit=0
