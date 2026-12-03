@@ -54,7 +54,7 @@
     const tidy = t => String(t == null ? '' : t)
       .replace(/\b([A-Z][\w'’-]{1,24}):\s*\1:?\s*/g, '$1: ')                                /* Galkora: Galkora: Imisa */
       .replace(/\bin 1 years\b/gi, 'in 1 year')                                            /* … in 1 years */
-      .replace(/\bBuilt a\b/g, 'Built')                                                     /* Built a storage pits */
+      .replace(/\bBuilt a ([a-z]+ [a-z]+s)\b/g, 'Built $1')                                 /* Built a storage pits, but "Built a harbour" stays */
       .replace(/^([A-Z][\w'’-]{1,24}) ([a-z][\w'’-]{1,24}) grew into a\b/,
         (m, people, town) => town[0].toUpperCase() + town.slice(1) + ' grew into a')        /* Gripper galkorholm grew … */
       .replace(/^([A-Z][\w'’-]{1,24})(?: \([^)]*\))? ([A-Z][\w'’-]{1,24}) grew into a\b/,
@@ -116,14 +116,16 @@
     timeBar.appendChild(recentBtn);
     stage.appendChild(recentPanel);
 
+    /* 1a-5: a row belongs to the world that produced it, by object identity. No text matching, ever. */
+    const worldIds = new WeakMap(); let nextWorldId = 1;
+    const worldId = p => { if (!p) return 0; let id = worldIds.get(p); if (!id) { id = nextWorldId++; worldIds.set(p, id); } return id; };
     const ledger = () => { const p = P(); return (window.Ledger && Ledger.entries && p) ? Ledger.entries(p) : []; };
     const paintRecentLabel = () => { recentBtn.textContent = 'Recent events (' + ledger().length + ')'; };
     function paintRecent() {
-      const all = ledger(), n = all.length;
+      const all = ledger(), n = all.length, wid = worldId(P());
       paintRecentLabel();
-      /* R6: each row carries its ledger entry's own id, so Why? opens that entry and no text is ever matched. */
       const rows = all.slice(-20).reverse().map(e =>
-        `<button type="button" class="fr-recent-row" data-ledger="${Number(e.id) || ''}" data-text="${esc(e.text)}"><span class="fr-recent-y">${Number(e.y).toLocaleString()}</span><span>${esc(tidy(e.text))}</span></button>`);
+        `<button type="button" class="fr-recent-row" data-world="${wid}" data-ledger="${Number(e.id) || ''}"><span class="fr-recent-y">${Number(e.y).toLocaleString()}</span><span>${esc(tidy(e.text))}</span></button>`);
       recentPanel.innerHTML = '<div class="fr-recent-head"><b>Recent events</b><button type="button" class="fr-recent-x" aria-label="Close recent events">\u00d7</button></div>' +
         (rows.length ? rows.join('') : '<p class="note">Nothing has been recorded yet. Events appear here as the world makes them.</p>') +
         '<p class="note">Every row keeps its Why? sheet.</p>';
@@ -140,17 +142,31 @@
       const row = ev.target.closest('[data-ledger]');
       if (!row) return;
       const id = Number(row.dataset.ledger), p0 = P();
-      const entry = id && window.Ledger && Ledger.get ? Ledger.get(p0, id) : null;
-      if (window.Story) {
-        if (entry) Story.show({ type: 'event', id: entry.id });      /* the recorded entry itself */
-        else if (Story.whyForText) Story.whyForText(row.dataset.text);
+      if (!p0 || Number(row.dataset.world) !== worldId(p0)) {       /* a row from another world: invalidate and refresh */
+        paintRecent(); paintRecentLabel();
+        return;
       }
+      const entry = id && window.Ledger && Ledger.get ? Ledger.get(p0, id) : null;
+      if (entry && window.Story) Story.show({ type: 'event', id: entry.id });
+      else { paintRecent(); paintRecentLabel(); }                 /* the entry is gone: invalidate, never guess by text */
       shutRecent();
     });
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !recentPanel.hidden) shutRecent(); });
     /* the handle carries the count even while the tray is shut */
     setInterval(() => { if (!recentPanel.hidden) paintRecent(); else paintRecentLabel(); }, 2000);
     paintRecentLabel();
+    /* 1a-5: world replacement is seen on the next frame, not one second later. */
+    let lastWorldSeen = P();
+    const watchWorld = () => {
+      const p0 = P();
+      if (p0 && p0 !== lastWorldSeen) {
+        lastWorldSeen = p0; shutRecent(); paintRecentLabel();
+        if (!recentPanel.hidden) paintRecent();
+        frameLater(900);
+      }
+      requestAnimationFrame(watchWorld);
+    };
+    requestAnimationFrame(watchWorld);
 
     /* ---------- CL-004: 3D in a view that cannot show it asks, then switches ---------- */
     const b3 = $('btn3d');
@@ -193,15 +209,20 @@
         while (head < tail) {
           const k = q[head++], i = k % W, j = (k / W) | 0;
           sx += i; sy += j;
-          if (i > 0 && !seen[k - 1] && p.elev[k - 1] > 0) { seen[k - 1] = 1; q[tail++] = k - 1; }
-          if (i < W - 1 && !seen[k + 1] && p.elev[k + 1] > 0) { seen[k + 1] = 1; q[tail++] = k + 1; }
+          /* 1a-4: longitude wraps: the left and right edges are neighbours. */
+          const il = (i + W - 1) % W, ir = (i + 1) % W, kl = j * W + il, kr = j * W + ir;
+          if (!seen[kl] && p.elev[kl] > 0) { seen[kl] = 1; q[tail++] = kl; }
+          if (!seen[kr] && p.elev[kr] > 0) { seen[kr] = 1; q[tail++] = kr; }
           if (j > 0 && !seen[k - W] && p.elev[k - W] > 0) { seen[k - W] = 1; q[tail++] = k - W; }
           if (j < H - 1 && !seen[k + W] && p.elev[k + W] > 0) { seen[k + W] = 1; q[tail++] = k + W; }
         }
         if (tail <= bestN) continue;
-        const cx0 = sx / tail, cy0 = sy / tail;
+        /* seam-aware centre: the circular mean of the component's longitudes */
+        let cs = 0, sn = 0;
+        for (let t = 0; t < tail; t++) { const ang = (q[t] % W) / W * Math.PI * 2; cs += Math.cos(ang); sn += Math.sin(ang); }
+        const cen = ((Math.atan2(sn, cs) / (Math.PI * 2) * W) % W + W) % W, cy0 = sy / tail;
         let ck = q[0], cd = Infinity;
-        for (let t = 0; t < tail; t++) { const k = q[t], dx = (k % W) - cx0, dy = ((k / W) | 0) - cy0, d = dx * dx + dy * dy; if (d < cd) { cd = d; ck = k; } }
+        for (let t = 0; t < tail; t++) { const k = q[t], ii = k % W, raw = Math.abs(ii - cen), dx = Math.min(raw, W - raw), dy = ((k / W) | 0) - cy0, d = dx * dx + dy * dy; if (d < cd) { cd = d; ck = k; } }
         bestN = tail; best = ck;
       }
       return bestN > 0 ? best : -1;
@@ -212,6 +233,7 @@
       window.__camFly(k, z, true);
       if (!p || !cv || !c) return;
       const W = p.W, H = p.H, MS = Math.max(cv.width / W, cv.height / H), s = MS * (c.z || z || 1);
+      const rect = cv.getBoundingClientRect(), dpr = rect.width > 0 ? cv.width / rect.width : 1;   /* CSS ↔ backing buffer (DPR 2) */
       const topEl = document.querySelector('.fr-top'), railEl = document.querySelector('.fr-tools');
       const cardEl = document.querySelector('.fr-bottom'), colEl = document.querySelector('.fr-right');
       const top = topEl ? Math.max(0, topEl.getBoundingClientRect().bottom) : 0;
@@ -219,10 +241,12 @@
       const bottom = cardEl && cardEl.offsetParent !== null ? Math.max(0, window.innerHeight - cardEl.getBoundingClientRect().top) : 0;
       const right = colEl && colEl.offsetParent !== null ? Math.max(0, window.innerWidth - colEl.getBoundingClientRect().left) : 0;
       if (!(s > 0)) return;
-      const vx = (left + (window.innerWidth - right)) / 2, vy = (top + (window.innerHeight - bottom)) / 2;
-      const i = k % W, j = (k / W) | 0;
-      c.cx = c.tcx = i + 0.5 - (vx - cv.width / 2) / s;
+      const vx = (left + (window.innerWidth - right)) / 2 * dpr, vy = (top + (window.innerHeight - bottom)) / 2 * dpr;
+      const i = ((k % W) + W) % W, j = (k / W) | 0;
+      c.cx = c.tcx = ((i + 0.5 - (vx - cv.width / 2) / s) % W + W) % W;   /* seam-aware */
       c.cy = c.tcy = j + 0.5 - (vy - cv.height / 2) / s;
+      const hv = (cv.height / s) / 2;
+      c.cy = c.tcy = Math.min(H - hv, Math.max(hv, c.cy));                 /* camera bounds */
       if (window.__draw) window.__draw();
     }
     function frameLand() {
@@ -233,26 +257,27 @@
       centreInView(k, window.innerWidth <= 520 ? 1.8 : 1.3);
       return true;
     }
+    /* 1a-4: a delayed framing never overrides navigation the player did after it was scheduled. */
+    function frameLater(delay) {
+      const c = window.__cam, snap = c ? { cx: c.cx, cy: c.cy, z: c.z } : null;
+      setTimeout(() => {
+        const c2 = window.__cam;
+        if (snap && c2 && (Math.abs(c2.cx - snap.cx) > 0.01 || Math.abs(c2.cy - snap.cy) > 0.01 || Math.abs(c2.z - snap.z) > 0.001)) return;
+        frameLand();
+      }, delay);
+    }
     window.__centreInView = centreInView;
     window.__frameLand = frameLand;
-    setTimeout(() => frameLand(), 1600);
+    window.__largestLand = largestLand;   /* dev check only: the wrap rule is testable with a synthetic planet */
+    frameLater(1600);
     let deepFramed = false;
     const geoRow = $('geoRow');
     if (geoRow) geoRow.addEventListener('click', ev => {
       const b = ev.target.closest('[data-g]');
       if (!b || b.dataset.g === '0' || deepFramed) return;
       deepFramed = true;
-      setTimeout(() => frameLand(), 900);
+      frameLater(900);
     }, true);
-    /* a replaced world is framed again, and its tray starts empty */
-    let lastWorld = P();
-    setInterval(() => {
-      const p0 = P();
-      if (!p0 || p0 === lastWorld) return;
-      lastWorld = p0;
-      shutRecent(); paintRecentLabel();
-      setTimeout(() => frameLand(), 900);
-    }, 1000);
 
     /* ---------- PH-03: on a phone the tool column folds away ---------- */
     {

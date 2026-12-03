@@ -327,8 +327,8 @@
   // ---------- event banners ----------
   const queue = []; let showing = false, lastEv = null, lastStatT = null, lastStatYear = -1, lastSpecies = -1;
   let lastText = '', lastAt = 0;
-  function banner(text, kind) { text = window.__tidy ? window.__tidy(text) : text; /* R8: frame banners use the formatter */ const now = performance.now(); if (text === lastText && now - lastAt < 20000) return; lastText = text; lastAt = now; if (queue.length > 2) queue.shift(); queue.push({ text, kind }); if (!showing) nextBanner(); }
-  function nextBanner() { const b = queue.shift(); if (!b) { showing = false; return; } showing = true; const d = el('div', 'fr-banner ' + (b.kind || '')); d.textContent = b.text; let hold = false;
+  function banner(text, kind) { const now = performance.now(); if (text === lastText && now - lastAt < 20000) return; lastText = text; lastAt = now; if (queue.length > 2) queue.shift(); queue.push({ text, kind }); if (!showing) nextBanner(); }
+  function nextBanner() { const b = queue.shift(); if (!b) { showing = false; return; } showing = true; const d = el('div', 'fr-banner ' + (b.kind || '')); d.textContent = window.__tidy ? window.__tidy(b.text) : b.text; /* 1a-3: display copy only; b.text stays raw for the Why? lookup */ let hold = false;
     if (window.Story && b.kind !== 'info' && b.kind !== '' && b.kind !== 'goal') { const w = el('button', 'fr-why'); w.type = 'button'; w.textContent = 'Why?'; w.setAttribute('aria-label', 'Why? ' + b.text); w.addEventListener('click', () => { hold = true; Story.whyForText(b.text); }); d.appendChild(w); d.classList.add('has-why'); } /* build 58: ask why */
     banners.appendChild(d); requestAnimationFrame(() => d.classList.add('in')); setTimeout(() => { d.classList.remove('in'); setTimeout(() => { d.remove(); nextBanner(); }, 260); }, d.classList.contains('has-why') ? 5200 : 3400); }
   window.__banner = banner;

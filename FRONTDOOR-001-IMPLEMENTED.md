@@ -89,6 +89,9 @@ recorded at any point.
 - CL-014 covers banners and the tray; the Peoples feed and Why? sheet still draw recorded text as recorded.
 
 
+> **Revision history note.** The R1–R13 tables below are kept for the record and are **superseded** by the
+> current register at the end of this file. Where a closure line below contradicts it, the current register wins.
+
 ## R1–R13 — revision 1 status (consolidated relay 001)
 
 Corrections: `AI-COLLABORATION/director/CLAUDE-001/FRONTDOOR-001-CORRECTIONS-R1.md`. Item numbers are the
@@ -123,3 +126,33 @@ Exercised on `wartorn` at year 446 in the host browser, no console errors.
 - **FD-R1-01 (P1), item 8:** Peoples > Technology, selecting each of the two peoples lists 31 skills and raises no exception. The `z is not defined` fault from the first known-prerequisite helper (present in `6290d62`) is fixed.
 - **FD-R1-02, item 9:** the R8 formatter now covers the Peoples why feed and the found feed, not just banners and the tray: no raw "Built a storage pits"; town sentences read "Gripper Belosshore grew into a village". Ledger text is unchanged.
 - Re-checked on this version: Recent tray 20 rows, ids like `21`, Why? opens the entry; R3/R4/R11/R12 measurements are unaffected.
+
+## Current register (1a final list)
+
+One register, original item numbers. "Implemented, execution pending" means the code and the local check exist but
+the formal acceptance (captures at both viewports, 10-minute page-exception runs, C-A3) has not run.
+
+| Item | What (original scope) | Status | Correction rows | Evidence |
+|---|---|---|---|---|
+| 1 | Atlas interface as-is | Accepted, unchanged | — | Merge commit `810af9c3` |
+| 2 | CL-001 welcome card, one next action | Implemented | R10 | Deck title, four steps, "Start watching"; closes for good |
+| 3 | CL-002 view switcher + rail labels (long-press on touch) | Implemented, execution pending | R3, R11 | Five views 48 px, no clipping at 1400/400; long-press shows the label (synthetic touch) |
+| 4 | CL-003 Close-up live or paused prompt | Implemented | — | Live scene advanced 10.89→12.43 s with the planet clock paused; overlay on Pause |
+| 5 | CL-007 duration grammar / recorded endpoints | Implemented | R1, R7 | Retained record renders under deep time; "(deep-time span not recorded)"; no invented span |
+| 6 | CL-008 recent-events tray | Implemented | R6, 1a-5 | 20 rows bound to the producing world by identity; gone entry or other world invalidates and refreshes; no text fallback |
+| 7 | CL-009a Evolve/Devolve fixed positions | Implemented, execution pending | R12 | `.ed-btns` computes as two 157 px columns, 44 px buttons, one row |
+| 8 | CL-012 "within reach" only with known prerequisites | Implemented | R5, 1a-1 | Organism panel and Peoples panel both use `Culture.check()` with the known set; 31 rows, 0 mismatches on `wartorn` |
+| 9 | CL-014 template grammar | Implemented | R8, 1a-2, 1a-3 | Deck §8 strings exact; feeds formatted; "Built a harbour" preserved; "Drator grew into a town" without the people prefix; banners show formatted copy and keep raw text for Why? |
+| 10 | CL-016 Next card fits, no overlaps | Implemented | — | Measured at both viewports; toggle clear of the card |
+| 11 | CL-018 destructive actions separated and confirmed | Implemented, execution pending | R2 | Kill / New planet / New solar system ask in the Danger group with Cancel focused |
+| 12 | CL-006 doc: PLAYTEST-CHARTER Annex A paste route | Implemented | — | Annex A names the paste route |
+| 13 | DIR-D08 import accepts S2W: text | Implemented, execution pending | R9 | Content sniffing; pasted and encoded text share the stricter limit |
+| 14 | CL-004 3D button and toasts clear of controls | Implemented | R10 | Map 3D → Switch/Stay → `view=globe`, `using3d`; banner strip clear |
+| 15 | PH-01 frame the land / largest landmass | Implemented | R4, 1a-4 | Flood fill wraps longitude (synthetic 6-tile seam component chosen); centring is seam-aware, DPR-correct, bounded; delayed framing yields to manual navigation |
+| 16 | PH-03 phone chrome collapse, tile card sheet | Implemented | R4 | Play folds the rail; toggle restores; toggle clear of Next card |
+| 17 | PH-04 fixed-width speed controls | Implemented | — | Widths held in the phone capture |
+| 18 | PH-05 custom-system editor only when chosen | Implemented | — | Orbit builder rendered only for a custom system |
+| 19 | PH-07 °F default for US locale | Implemented | — | `en-US` defaults to °F |
+
+**Acceptance overall (R13): implemented, execution pending** — the 10-minute page-exception runs, the formal
+before/after captures and the reference comparison are still to run on the successor after G-A2c.

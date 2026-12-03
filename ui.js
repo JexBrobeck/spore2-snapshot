@@ -141,14 +141,14 @@
     const pre = need.map(w => w.replace('out of reach without ', '')).join(' and ');
     return 'Needs ' + pre + (body.length ? ' · Blocked: ' + body.join('; ') : '');
   };
-  const skills = () => { if (!x.animal) return '<div style="margin:8px 0">Only animals learn skills.</div>'; const o = Culture.outlook(x), known = new Set(Object.keys(x.skills || {})), SN = {};
+  const skills = () => { if (!x.animal) return '<div style="margin:8px 0">Only animals learn skills.</div>'; const known = new Set(Object.keys(x.skills || {})), SN = {};
       if (window.Culture) for (const k of Culture.SKILLS) SN[k.id] = k.name;
       /* R5: "within reach" needs its prerequisites actually known, not merely possible in this body. */
       const prereq = s => { const K = window.Culture && Culture.SKILLS.find(c => c.id === s.id); if (!K) return [];
         return K.after.filter(a => !(Array.isArray(a) ? a.some(z => known.has(z)) : known.has(a)))
           .map(a => Array.isArray(a) ? a.map(z => SN[z] || z).join(' or ') : (SN[a] || a)); };
       const reach = s => { try { return Culture.check(x, s.id, known).ok; } catch (e) { return false; } };
-      const can = o.filter(s => reach(s)).length;
+      const chk = sk => { try { const r = Culture.check(x, sk.id, known); return { ok: !!r.ok, quality: r.quality || 0, why: (r.why || []).filter(w => !w.startsWith('learn ')), how: r.how || [] }; } catch (e) { return { ok: false, quality: 0, why: [], how: [] }; } }; /* 1a-1: one rule for both panels, never the hypothetical outlook */ const o = Culture.SKILLS.map(sk => { const r = chk(sk); return { id: sk.id, name: sk.name, tier: sk.tier, gives: sk.gives, ok: r.ok, quality: r.quality, how: r.how, why: r.why }; }); const can = o.filter(s => reach(s)).length;
       const got = Object.keys(x.skills).length, L = x.learning, lg = x.skills.language && x.lang, kin = lg ? planet.animals.filter(o => o !== x && o.lang && o.skills.language).map(o => ({ o, s: Language.similarity(x.lang, o.lang), u: (x.under && x.under[o.id]) || 0 })).sort((a, b) => b.s - a.s) : [];
       const langHtml = lg ? `<div style="margin:8px 0"><b>Language: ${Saves.esc(x.lang.name)}</b>${x.lang.family !== x.lang.name ? ' (of the ' + Saves.esc(x.lang.family) + ' family)' : ''}. Fire is “${Saves.esc(x.lang.lex.fire)}”, water “${Saves.esc(x.lang.lex.water)}”, stone “${Saves.esc(x.lang.lex.stone)}”, people “${Saves.esc(x.lang.lex.people)}”. “${Saves.esc(Language.say(x.lang, ['what', 'you', 'see'], '?'))}” means “What did you see?”` + (kin.length ? '<br>' + kin.slice(0, 3).map(k => `${Saves.esc(k.o.name)} speak ${Saves.esc(k.o.lang.name)}: ${Math.round(k.s * 100)}% of words alike${k.o.lang.family === x.lang.family ? ' (related)' : ''}${k.u ? ', understood ' + Math.round(Math.max(k.s, k.u) * 100) + '% from living alongside' : ''}`).join('<br>') : '') + '</div>' : '';
       return `<div style="margin:8px 0">Skills are learned over the years, not grown. Body, brain and company decide which are within reach and how well they work. <b>${got} learned</b>, ${can} of ${o.length} within reach.</div><ol>` +
@@ -226,7 +226,7 @@
     drawPortraits(box); techPanel(); whyPanel(); histPanel();
     const items = []; for (const a of planet.animals) if (isPeople(a)) for (const l of a.log || []) items.push({ a, l });
     items.sort((x, y) => ((y.l.geo || 0) - (x.l.geo || 0)) || ((y.l.year || y.l.born || 0) - (x.l.year || x.l.born || 0)));
-    $('feed').innerHTML = items.length ? items.slice(0, 40).map(i => { const tx = tidyText(i.l.text), low = tx ? tx[0].toUpperCase() + tx.slice(1) : tx; /* the clock name reads as the subject: capitalise the town or the sentence */ return `<div class="feeditem"><em>${i.l.geo > 0 ? (i.l.geo / 1e6).toFixed(1) + ' Myr' : 'year ' + (i.l.year !== undefined ? i.l.year : '?')}</em> · <b>${Saves.esc(i.a.name)}</b> ${Saves.esc(low)}</div>`; }).join('') : '<p class="note">Nothing yet.</p>';
+    $('feed').innerHTML = items.length ? items.slice(0, 40).map(i => { const tx = tidyText(i.l.text), low = tx ? tx[0].toUpperCase() + tx.slice(1) : tx; /* the clock name reads as the subject: capitalise the town or the sentence */ return `<div class="feeditem"><em>${i.l.geo > 0 ? (i.l.geo / 1e6).toFixed(1) + ' Myr' : 'year ' + (i.l.year !== undefined ? i.l.year : '?')}</em> · ${/^[A-Z][\w'’-]+ grew into a\b/.test(low) ? '' : '<b>' + Saves.esc(i.a.name) + '</b> '}${Saves.esc(low)}</div>`; }).join('') : '<p class="note">Nothing yet.</p>';
   }
   $('peoplelist').addEventListener('click', ev => { const r = ev.target.closest('[data-pl]'); if (!r) return; orgId = +r.dataset.pl; orgOpened = performance.now(); orgTab = 'stats'; orgCard(true); $('orgcard').scrollIntoView({ block: 'start' }); });
   window.__peoples = peoples;
