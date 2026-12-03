@@ -1,0 +1,4 @@
+v22.16.0
+Linux 1e704614032a 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+2026-12-03T03:35:13Z
+{"arch":"x64","platform":"linux","endianness":"LE","cpu":"AMD EPYC 9V74 80-Core Processor"}

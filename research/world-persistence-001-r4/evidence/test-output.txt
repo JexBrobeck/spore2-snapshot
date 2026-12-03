@@ -1,0 +1,250 @@
+TAP version 13
+# Subtest: actual fixture apportionment conserves 148 and invents no people
+ok 1 - actual fixture apportionment conserves 148 and invents no people
+  ---
+  duration_ms: 3.463268
+  type: 'test'
+  ...
+# Subtest: largest remainder stable tie and order
+ok 2 - largest remainder stable tie and order
+  ---
+  duration_ms: 0.426952
+  type: 'test'
+  ...
+# Subtest: no weight leaves people unassigned
+ok 3 - no weight leaves people unassigned
+  ---
+  duration_ms: 0.182054
+  type: 'test'
+  ...
+# Subtest: no family rows leaves people unassigned
+ok 4 - no family rows leaves people unassigned
+  ---
+  duration_ms: 0.127853
+  type: 'test'
+  ...
+# Subtest: fractional canonical headcount explicitly refused
+ok 5 - fractional canonical headcount explicitly refused
+  ---
+  duration_ms: 0.51881
+  type: 'test'
+  ...
+# Subtest: negative and nonfinite weights refused
+ok 6 - negative and nonfinite weights refused
+  ---
+  duration_ms: 0.285069
+  type: 'test'
+  ...
+# Subtest: duplicate family refused
+ok 7 - duplicate family refused
+  ---
+  duration_ms: 0.105258
+  type: 'test'
+  ...
+# Subtest: deterministic apportionment conservation over 500 cases
+ok 8 - deterministic apportionment conservation over 500 cases
+  ---
+  duration_ms: 23.562449
+  type: 'test'
+  ...
+# Subtest: birth allocates monotonic IDs and authoritative census
+ok 9 - birth allocates monotonic IDs and authoritative census
+  ---
+  duration_ms: 0.79837
+  type: 'test'
+  ...
+# Subtest: same local ID distinct world namespace
+ok 10 - same local ID distinct world namespace
+  ---
+  duration_ms: 0.615325
+  type: 'test'
+  ...
+# Subtest: invalid world namespace refused
+ok 11 - invalid world namespace refused
+  ---
+  duration_ms: 0.205629
+  type: 'test'
+  ...
+# Subtest: birth capacity includes dead and no ID reuse
+ok 12 - birth capacity includes dead and no ID reuse
+  ---
+  duration_ms: 0.987104
+  type: 'test'
+  ...
+# Subtest: parent links preserved after parental death
+ok 13 - parent links preserved after parental death
+  ---
+  duration_ms: 0.305149
+  type: 'test'
+  ...
+# Subtest: unknown parent refused atomically
+ok 14 - unknown parent refused atomically
+  ---
+  duration_ms: 0.311779
+  type: 'test'
+  ...
+# Subtest: same-year parent refused
+ok 15 - same-year parent refused
+  ---
+  duration_ms: 0.288224
+  type: 'test'
+  ...
+# Subtest: dead parent refused
+ok 16 - dead parent refused
+  ---
+  duration_ms: 0.402215
+  type: 'test'
+  ...
+# Subtest: duplicate parent refused
+ok 17 - duplicate parent refused
+  ---
+  duration_ms: 0.37224
+  type: 'test'
+  ...
+# Subtest: cross-lineage parent refused
+ok 18 - cross-lineage parent refused
+  ---
+  duration_ms: 0.203055
+  type: 'test'
+  ...
+# Subtest: ancestry traversal bounded with truncation
+ok 19 - ancestry traversal bounded with truncation
+  ---
+  duration_ms: 0.300562
+  type: 'test'
+  ...
+# Subtest: shared ancestor deduplicated
+ok 20 - shared ancestor deduplicated
+  ---
+  duration_ms: 0.128373
+  type: 'test'
+  ...
+# Subtest: migration changes membership, not ID or count
+ok 21 - migration changes membership, not ID or count
+  ---
+  duration_ms: 0.175174
+  type: 'test'
+  ...
+# Subtest: unknown and cross-lineage migration refused
+ok 22 - unknown and cross-lineage migration refused
+  ---
+  duration_ms: 0.221793
+  type: 'test'
+  ...
+# Subtest: death clears assignments and cannot occur twice
+ok 23 - death clears assignments and cannot occur twice
+  ---
+  duration_ms: 0.184537
+  type: 'test'
+  ...
+# Subtest: backdated mutation refused
+ok 24 - backdated mutation refused
+  ---
+  duration_ms: 0.21276
+  type: 'test'
+  ...
+# Subtest: invalid assignment rejected before writes
+ok 25 - invalid assignment rejected before writes
+  ---
+  duration_ms: 0.160241
+  type: 'test'
+  ...
+# Subtest: snapshot round trip exact incl death and parent state
+ok 26 - snapshot round trip exact incl death and parent state
+  ---
+  duration_ms: 0.461824
+  type: 'test'
+  ...
+# Subtest: identical future commands after reload
+ok 27 - identical future commands after reload
+  ---
+  duration_ms: 0.306071
+  type: 'test'
+  ...
+# Subtest: payload corruption refused
+ok 28 - payload corruption refused
+  ---
+  duration_ms: 0.167813
+  type: 'test'
+  ...
+# Subtest: valid checksum does not bypass census validation
+ok 29 - valid checksum does not bypass census validation
+  ---
+  duration_ms: 0.249335
+  type: 'test'
+  ...
+# Subtest: valid checksum does not bypass parent-cycle validation
+ok 30 - valid checksum does not bypass parent-cycle validation
+  ---
+  duration_ms: 0.280652
+  type: 'test'
+  ...
+# Subtest: valid checksum does not bypass settlement validation
+ok 31 - valid checksum does not bypass settlement validation
+  ---
+  duration_ms: 0.271689
+  type: 'test'
+  ...
+# Subtest: future birth in rehashed save refused
+ok 32 - future birth in rehashed save refused
+  ---
+  duration_ms: 0.25983
+  type: 'test'
+  ...
+# Subtest: active selection bounded deterministic and deduplicated
+ok 33 - active selection bounded deterministic and deduplicated
+  ---
+  duration_ms: 0.264668
+  type: 'test'
+  ...
+# Subtest: observation and eviction leave authoritative bytes identical
+ok 34 - observation and eviction leave authoritative bytes identical
+  ---
+  duration_ms: 0.241313
+  type: 'test'
+  ...
+# Subtest: death invalidates active view without new person
+ok 35 - death invalidates active view without new person
+  ---
+  duration_ms: 0.140171
+  type: 'test'
+  ...
+# Subtest: world replacement clears active membership even with same local ID
+ok 36 - world replacement clears active membership even with same local ID
+  ---
+  duration_ms: 0.123155
+  type: 'test'
+  ...
+# Subtest: candidate pressure rejects without changing previous view
+ok 37 - candidate pressure rejects without changing previous view
+  ---
+  duration_ms: 0.135013
+  type: 'test'
+  ...
+# Subtest: zero active cap and nonfinite priorities handled
+ok 38 - zero active cap and nonfinite priorities handled
+  ---
+  duration_ms: 0.134603
+  type: 'test'
+  ...
+# Subtest: returned record cannot mutate population
+ok 39 - returned record cannot mutate population
+  ---
+  duration_ms: 0.162474
+  type: 'test'
+  ...
+# Subtest: record storage is exactly 34 bytes per allocated slot
+ok 40 - record storage is exactly 34 bytes per allocated slot
+  ---
+  duration_ms: 0.092879
+  type: 'test'
+  ...
+1..40
+# tests 40
+# suites 0
+# pass 40
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136.887611
