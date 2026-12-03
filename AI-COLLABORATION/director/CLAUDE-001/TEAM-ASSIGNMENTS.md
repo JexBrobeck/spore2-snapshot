@@ -114,3 +114,20 @@ criteria in ACCEPTANCE-STATE-001's Director disposition. Disagreements are recor
 | **CL-A2 FRONTDOOR exit test** | Unprompted first-10-minute session on the candidate at both viewports. Report against the exit test in DEVELOPMENT-DIRECTION §9. |
 | **CL-A3 Specs for Phases B–C** | LIVING-GLOBE-001 integration spec (with IC-001's worker/cache contract list) and ONE-CAMERA-001 spec, for owner approval before Phase A closes. |
 | **CL-A4 Owner relay** | Present FRONTDOOR evidence to the owner for a merge decision. Claude doesn't merge. |
+
+---
+
+### C-A2 · FRONTDOOR verification kit and base-pin record (added 2026-12-03 10:40 CST)
+
+| Field | Content |
+|---|---|
+| **Objective** | Make C-A3 a comparison, not an investigation: record the base pin's results now and prepare the per-item checks. |
+| **Starting commit** | `main` `5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5`. Evidence on `codex/codex-007-qualification` (or a new `codex/frontdoor-verify` branch). |
+| **Scope** | (1) **Base-pin record:** model tier and reference suite on `5011a3c` with the exact commands C-A3 will reuse; archive full output, assertion inventory and BASELINE-001 values as observed. (2) **Verification kit:** a written check procedure (and any harness scripts **outside** game files) for F-A1 items 1–19 at 1400×850 and 400×850, using real pointer and touch events, stating pass/fail evidence per item. (3) **Dry-run the kit on `5011a3c`** to record each item's *before* state, which is expected to fail for most items. (4) **Real-time continuation:** load `living`, `settled`, `mature` through the UI, press Play (no `__runSteps`), run 2 in-game years, record page exceptions and fixture identity. This answers ACCEPTANCE-STATE-001 §3's caveat. |
+| **Exclusions** | No game-code change, no fix, no PERF timing claims, no edits to `tests/` expectations. `tests/serve.js` stays Codex-owned and unchanged in behaviour. |
+| **Host** | **H-A1b:** Codex may take the shared host now for (1), (3) and (4). **Freebuff's H-A2 has priority**: when Freebuff declares code-complete, Codex finishes its current run, releases within 15 minutes, and resumes later. |
+| **Deliverables** | Release note with base-pin outputs, the kit, the dry-run before-state table and the continuation results. |
+| **Player-visible benefit** | Faster, fairer FRONTDOOR verification, plus closure of a save-qualification gap players depend on. |
+| **Acceptance criteria** | Base-pin commands reproducible by GPT-6.2 from the note. Every item 1–19 has a check with explicit pass evidence. Continuation run records mode = real-time Play. |
+| **Independent verification** | GPT-6.2 reviews the kit for coverage of the 19 items before C-A3 runs. |
+| **Rollback** | N/A (evidence only). |
