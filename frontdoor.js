@@ -54,7 +54,7 @@
     const tidy = t => String(t == null ? '' : t)
       .replace(/\b([A-Z][\w'’-]{1,24}):\s*\1:?\s*/g, '$1: ')                                /* Galkora: Galkora: Imisa */
       .replace(/\bin 1 years\b/gi, 'in 1 year')                                            /* … in 1 years */
-      .replace(/\bBuilt a ([a-z]+ [a-z]+s)\b/g, 'Built $1')                                 /* Built a storage pits, but "Built a harbour" stays */
+      .replace(/\b([Bb]uilt) a ([a-z]+ [a-z]+s)\b/g, '$1 $2')                              /* built/Built a storage pits; "built a harbour" stays */
       .replace(/^([A-Z][\w'’-]{1,24}) ([a-z][\w'’-]{1,24}) grew into a\b/,
         (m, people, town) => town[0].toUpperCase() + town.slice(1) + ' grew into a')        /* Gripper galkorholm grew … */
       .replace(/^([A-Z][\w'’-]{1,24})(?: \([^)]*\))? ([A-Z][\w'’-]{1,24}) grew into a\b/,
