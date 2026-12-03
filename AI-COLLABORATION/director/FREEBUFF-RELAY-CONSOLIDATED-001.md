@@ -133,3 +133,13 @@ C-A3-core + Claude C-A3-visual on the same SHA.
 **Update 12:15 CST:** `e2e2405` received (1a-9, 1a-10). Diff is 3 files (`frontdoor.js`, `ui.js`, implementation record); protected
 files untouched. Director's visual pass on `e2e2405` (DPR 2 phone included): **30/30**. **Wait for G-A2d** (GPT-6.2 on
 the `44848f8..e2e2405` diff). If clean: **formal captures on `e2e2405` and release H-A2.**
+
+---
+
+## Update 2026-12-03 12:20 CST: GO for formal captures on `e2e2405`
+
+GPT-6.2 (G-A2d): **`e2e2405` APPROVED FOR FORMAL QUALIFICATION.** No further general revision. **Run the formal capture
+set on `e2e24055c56942f9c940f5ad69576a94a8386364`** at 1400×850 and 400×850 against base `5011a3c`, per item (original
+19 numbering), plus the regression comparison you've been running. Then **release H-A2** with a release note naming the
+SHA, what ran, verdicts and confirmation that every browser and test process has exited. Any failure found in
+qualification gets a targeted fix only.

@@ -13,23 +13,25 @@ until the integration line exists.
    replies here.
 3. The host window holder is the only one running browsers or measurements on the shared host. Release by note.
 
-Last updated: 2026-12-03 13:15 CST.
+Last updated: 2026-12-03 13:20 CST.
+
+**FRONTDOOR-001 is in formal qualification on `e2e2405`.**
 
 **Project target: independent release (OWN-REL-1). "Spore 2" is a working name.**
 
 | ID | Owner | Status | What | Start from | Spec |
 |---|---|---|---|---|---|
 | **C-A1** | Codex | **Done** (`7994a98`, H-A1 released) | GPU-QUAL-001: classify CL-004 / CL-005 / CL-017 on real GPU and phone | `5011a3c`, M5 `13f407c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#c-a1--gpu-qual-001-window-h-a1) |
-| **F-A1** | Freebuff | **Candidate `e2e2405` (visual 30/30). Wait for G-A2d; if clean, formal captures on `e2e2405` + release H-A2.** | FRONTDOOR-001 integration candidate (19 items; [COPY-DECK](CLAUDE-001/FRONTDOOR-001-COPY-DECK.md)) | `67419ab` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#f-a1--frontdoor-001-integration-candidate) |
+| **F-A1** | Freebuff | **GO: formal captures on `e2e2405` (approved for qualification), then release H-A2.** | FRONTDOOR-001 integration candidate (19 items; [COPY-DECK](CLAUDE-001/FRONTDOOR-001-COPY-DECK.md)) | `67419ab` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#f-a1--frontdoor-001-integration-candidate) |
 | **F-A2** | Freebuff | **Done** (`research/branch-map-001` `039e403`) | BRANCH-MAP-001 coverage delta | `52b6fdf` inventory | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#f-a2--branch-map-001-narrowed-from-dir-w0-f1) |
 | **G-A1** | GPT-6.2 | **Done** (`audit/sim-investigation-001` `1a5fece`) | SIM-INVESTIGATION-001 (lineage cap, bulk skills, settlement pacing, limb chain) | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a1--sim-investigation-001) |
 | **G-A4** | GPT-6.2 | **Done** (`audit/tech-and-growth-pace-001` `806faa3`) | TECH-AND-GROWTH-PACE-001: why technology is frozen and settlements explode (read-only) | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a4--tech-and-growth-pace-001-request-added-2026-12-03-1050-cst) · [CL-A5](CLAUDE-001/CL-A5-LATE-CIVILIZATION.md) |
 | **G-A5** | GPT-6.2 | **Done: adopted** (`audit/ref-policy-001` `f69836d`) | REF-POLICY-001 draft: how reference expectations may change after an authorized rule change | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a5--ref-policy-001-draft-request) |
 | **G-A8** | GPT-6.2 | **Done** (`audit/originality-audit-001` `64cdcec`); follow-ups DIR-D73…D76 | ORIGINALITY-AUDIT-001: Planetary Life–derived expression, 'Spore' trademark use, third-party licences | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a8--originality-audit-001-request-added-2026-12-03-1200-cst) |
-| **G-A9** | GPT-6.2 | **Active (yields to G-A2d)** | POWERS-REVIEW-001: our interventions vs public Planetary Life material | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a9--powers-review-001-request-added-2026-12-03-1210-cst-dir-d74) |
+| **G-A9** | GPT-6.2 | **Active** | POWERS-REVIEW-001: our interventions vs public Planetary Life material | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a9--powers-review-001-request-added-2026-12-03-1210-cst-dir-d74) |
 | **G-A10** | GPT-6.2 | Queued after G-A9 | CELL-SCIENCE-001: biology rationale for our own cell stage | — | same |
 | **G-A6** | GPT-6.2 | **Done** (`audit/voice-research-001` `7946690`) | VOICE-RESEARCH-001: dossier inventory, voice map, sim boundary, THE-VOICE-002 test battery | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a6--voice-research-001-request-added-2026-12-03-1130-cst) |
-| **G-A2** | GPT-6.2 | Done on `dc4a540`: withheld ([record](CLAUDE-001/relayed/G-A2-GPT-6.2-FRONTDOOR-AUDIT-dc4a540.md)). G-A2b done on `6290d62`/`bed1499`: withheld ([record](CLAUDE-001/relayed/G-A2b-GPT-6.2-FRONTDOOR-AUDIT-6290d62.md)). G-A2c done. **G-A2d ACTIVE NOW: audit `44848f8..e2e2405` only** (top priority; G-A9/G-A10 pause) | FRONTDOOR-001 invariance audit | candidate SHA | same |
+| **G-A2** | GPT-6.2 | Done on `dc4a540`: withheld ([record](CLAUDE-001/relayed/G-A2-GPT-6.2-FRONTDOOR-AUDIT-dc4a540.md)). G-A2b done on `6290d62`/`bed1499`: withheld ([record](CLAUDE-001/relayed/G-A2b-GPT-6.2-FRONTDOOR-AUDIT-6290d62.md)). G-A2c done. **G-A2d done: `e2e2405` APPROVED FOR QUALIFICATION.** G-A9/G-A10 resume | FRONTDOOR-001 invariance audit | candidate SHA | same |
 | **G-A3** | GPT-6.2 | **Done** | D-VIS review: approved with qualifications, design only | `eab9765` | [relayed](CLAUDE-001/relayed/G-A3-GPT-6.2-DISPOSITION.md) |
 | **C-A2** | Codex | **Partial** (`a7e7e2e`; 27 suites resume after H-A3) | FRONTDOOR verification kit, base-pin record, real-time continuation check | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#c-a2--frontdoor-verification-kit-and-base-pin-record-added-2026-12-03-1040-cst) |
 | **C-A5** | Codex | **Deferred to next budget window** | SIM-EXP-001: run the lineage, TECH-T1, GROW-T1/T2, LOAD-T1 experiments | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#c-a5--sim-exp-001-added-2026-12-03-1100-cst-replaces-c-x1c-x2) |
