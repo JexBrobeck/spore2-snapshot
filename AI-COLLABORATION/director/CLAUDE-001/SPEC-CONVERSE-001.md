@@ -28,11 +28,15 @@ the individual is, thinks or does.
 | C4 | VO-04 | Matching in `ask()` prefers the closest suggested question over generic keyword rules. A generic keyword answer requires the question's **topic** to match, not only an interrogative ("who", "why"). Unmatched questions get the existing honest fallback **plus up to three nearest suggested questions** as buttons. |
 | C5 | VO-05 | Provenance stays one tap away ("How it knows") and never shows file names. |
 | C6 | VO-06 | Speech bubbles stay inside the canvas. The canvas fills its area (no black band) at 1440×900 and 400×850. |
+| C7 | VR-001 #4 | **Transcript isolation:** the conversation transcript is keyed by the individual's stable identity (world + individual, not patch-local animal ID), so one individual's transcript can never appear under another's. |
+| C8 | VR-001 #6 | **Single logical submission:** the Ask button and Enter take the same route. One question produces one answer (external if configured and healthy, otherwise built-in), never both. |
+| C9 | VR-001 #5, #7 (minimum only) | With an external endpoint configured: bounded wait (timeout), late or stale replies dropped when the individual, patch or world has changed, and a malformed reply rejected, all falling back to the built-in voice with a one-line notice. **Nothing more of the external voice is redesigned here** (that's THE-VOICE-002). |
 
 ## 4. Boundaries (hard)
 
-- **Only `ask()` may change inside `speech.js`.** Every other exported function stays **byte-identical**, and the
-  auditor verifies this by function-level diff. If C4 can't be done within `ask()`, stop and report.
+- **Only `ask()` may change inside `speech.js`.** **Every byte outside `ask()`, including private helpers and `lost()`
+  (also simulation-facing, per VOICE-RESEARCH-001), stays identical**, and the auditor verifies this by diff. If C4 can't
+  be done within `ask()`, stop and report.
 - No change to brain, network weights, language generation, dossier contents, the `spore2-voice/1` contract, the
   prompt text, persons, lives, folk or any simulation state.
 - Text-source stop rule as in F-A1.
@@ -40,6 +44,8 @@ the individual is, thinks or does.
 ## 5. Acceptance (DIR-D26 plus the above)
 
 1. Opening, closing and re-opening the paused mind view leaves the **world fingerprint and RNG state identical**.
+   Asking questions may change **only** the existing observational conversation memory (`Lives.spoken()` records for
+   the followed individual); the permitted delta is exactly those records, and everything else stays identical.
 2. At 400×850, after a **20-question** exchange, every control is reachable and the transcript is readable.
 3. "How it knows" reachable on every answer.
 4. An unsupported question gets the honest fallback and nearest-question buttons, never an unrelated answer. The test

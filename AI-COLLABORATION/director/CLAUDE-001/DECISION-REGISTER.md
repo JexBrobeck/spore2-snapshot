@@ -297,3 +297,17 @@ answers to four Director questions.
 | DIR-D58 | "Spore 2" is a **working name only**. "Spore" is a third-party trademark. The Director will propose original title candidates for owner choice before any public material. | Director |
 | DIR-D59 | `DESIGN-CELL-STAGE-001.md` (concept, draft 1) published for owner review. The current coat-sets-kingdom rule (labelled "as in Planetary Life" in `cells.js`) is **to be retired** by our design. No implementation until the spec is approved. | Director |
 | DIR-D60 | **G-A8 ORIGINALITY-AUDIT-001** requested from GPT-6.2 (read-only). Priority: G-A2b > G-A8 > G-A6. The audit maps; a qualified IP lawyer should review before launch. | Director |
+
+---
+
+## VOICE-RESEARCH-001 dispositions (appended 2026-12-03 12:10 CST)
+
+Archived unmodified at `audit/voice-research-001` `7946690` (zip sha256 `264e780b…2c9d`). Mode: source research;
+tests unrun.
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D61 | **CONVERSE-001 amended, narrowly** (auditor's caution respected): C7 transcript keyed by stable individual identity (finding 4); C8 single logical submission (finding 6); C9 the minimum external-endpoint safety needed for its existing acceptance #5 (bounded wait, stale-reply drop, malformed-reply rejection, built-in fallback). The fence widens to **every byte outside `ask()`**, including private helpers and `lost()` (finding 8). Acceptance #1 now defines the **permitted memory delta**: existing `Lives.spoken()` records only (finding 9). | Director |
+| DIR-D62 | The full external-voice redesign (findings 5 and 7 beyond C9) stays in **THE-VOICE-002**. Its 38 proposed qualification cases and the 25 matcher regression cases are adopted as the test inventory (matcher cases → CONVERSE C4 acceptance; the 38 → Phase E). | Director |
+| DIR-D63 | **Phase E pre-decisions recorded as open**, to be decided before Phase E implementation: (a) identity envelopes for folk, followed lives and named Persons (finding 1); (b) epistemic scope: community records and beliefs aren't personal memory or objective truth (finding 3); local counters aren't biography (finding 2); (c) external-data consent: the player must explicitly agree before a dossier is sent to any endpoint; (d) the observational-memory contract. | Director |
+| DIR-D64 | Priority correction for GPT-6.2: **G-A2b now (`6290d62`)**, then G-A8 (originality), then G-A7 when C-A6 evidence exists. | Director |

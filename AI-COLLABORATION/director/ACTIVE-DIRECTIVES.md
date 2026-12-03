@@ -13,7 +13,7 @@ until the integration line exists.
    replies here.
 3. The host window holder is the only one running browsers or measurements on the shared host. Release by note.
 
-Last updated: 2026-12-03 12:00 CST.
+Last updated: 2026-12-03 12:10 CST.
 
 **Project target: independent release (OWN-REL-1). "Spore 2" is a working name.**
 
@@ -26,8 +26,8 @@ Last updated: 2026-12-03 12:00 CST.
 | **G-A4** | GPT-6.2 | **Done** (`audit/tech-and-growth-pace-001` `806faa3`) | TECH-AND-GROWTH-PACE-001: why technology is frozen and settlements explode (read-only) | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a4--tech-and-growth-pace-001-request-added-2026-12-03-1050-cst) · [CL-A5](CLAUDE-001/CL-A5-LATE-CIVILIZATION.md) |
 | **G-A5** | GPT-6.2 | **Done: adopted** (`audit/ref-policy-001` `f69836d`) | REF-POLICY-001 draft: how reference expectations may change after an authorized rule change | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a5--ref-policy-001-draft-request) |
 | **G-A8** | GPT-6.2 | **Active (yields to G-A2b)** | ORIGINALITY-AUDIT-001: Planetary Life–derived expression, 'Spore' trademark use, third-party licences | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a8--originality-audit-001-request-added-2026-12-03-1200-cst) |
-| **G-A6** | GPT-6.2 | Queued after G-A8 (yields to G-A2b) | VOICE-RESEARCH-001: dossier inventory, voice map, sim boundary, THE-VOICE-002 test battery | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a6--voice-research-001-request-added-2026-12-03-1130-cst) |
-| **G-A2** | GPT-6.2 | **Done on `dc4a540`: approval withheld** ([record](CLAUDE-001/relayed/G-A2-GPT-6.2-FRONTDOOR-AUDIT-dc4a540.md)). **G-A2b:** re-audit the R1 successor diff when published | FRONTDOOR-001 invariance audit | candidate SHA | same |
+| **G-A6** | GPT-6.2 | **Done** (`audit/voice-research-001` `7946690`) | VOICE-RESEARCH-001: dossier inventory, voice map, sim boundary, THE-VOICE-002 test battery | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a6--voice-research-001-request-added-2026-12-03-1130-cst) |
+| **G-A2** | GPT-6.2 | Done on `dc4a540`: withheld ([record](CLAUDE-001/relayed/G-A2-GPT-6.2-FRONTDOOR-AUDIT-dc4a540.md)). **G-A2b ACTIVE NOW on `6290d62`** (top priority) | FRONTDOOR-001 invariance audit | candidate SHA | same |
 | **G-A3** | GPT-6.2 | **Done** | D-VIS review: approved with qualifications, design only | `eab9765` | [relayed](CLAUDE-001/relayed/G-A3-GPT-6.2-DISPOSITION.md) |
 | **C-A2** | Codex | **Partial** (`a7e7e2e`; 27 suites resume after H-A3) | FRONTDOOR verification kit, base-pin record, real-time continuation check | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#c-a2--frontdoor-verification-kit-and-base-pin-record-added-2026-12-03-1040-cst) |
 | **C-A5** | Codex | **Deferred to next budget window** | SIM-EXP-001: run the lineage, TECH-T1, GROW-T1/T2, LOAD-T1 experiments | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#c-a5--sim-exp-001-added-2026-12-03-1100-cst-replaces-c-x1c-x2) |
