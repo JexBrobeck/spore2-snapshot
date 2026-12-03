@@ -1,0 +1,224 @@
+{
+  "purpose": "synthetic offline planning; five sequential cold/warm-mixed repeats; not a browser, GPU, frame or gameplay gate",
+  "node": "v24.22.3",
+  "platform": "win32",
+  "arch": "x64",
+  "runs": [
+    {
+      "width": 40,
+      "height": 32,
+      "kind": "river",
+      "root": [
+        20,
+        16
+      ],
+      "first": {
+        "requested": {
+          "house": 12,
+          "farm": 4
+        },
+        "placed": {
+          "house": 12,
+          "farm": 4
+        },
+        "roadsAdded": 36,
+        "examined": 67216,
+        "reason": "complete",
+        "unmet": {
+          "house": 0,
+          "farm": 0
+        }
+      },
+      "second": {
+        "requested": {
+          "house": 20,
+          "farm": 8
+        },
+        "placed": {
+          "house": 20,
+          "farm": 7
+        },
+        "roadsAdded": 208,
+        "examined": 331277,
+        "reason": "no-road-frontier",
+        "unmet": {
+          "house": 0,
+          "farm": 1
+        }
+      },
+      "finalParcels": 43,
+      "finalRoadCells": 245,
+      "saveBytes": 8134,
+      "elapsedMs": [
+        350.7386,
+        276.53540000000004,
+        382.8926,
+        278.56680000000006,
+        271.2767000000001
+      ],
+      "medianMs": 278.56680000000006
+    },
+    {
+      "width": 40,
+      "height": 36,
+      "kind": "river",
+      "root": [
+        20,
+        16
+      ],
+      "first": {
+        "requested": {
+          "house": 12,
+          "farm": 4
+        },
+        "placed": {
+          "house": 12,
+          "farm": 4
+        },
+        "roadsAdded": 36,
+        "examined": 75312,
+        "reason": "complete",
+        "unmet": {
+          "house": 0,
+          "farm": 0
+        }
+      },
+      "second": {
+        "requested": {
+          "house": 20,
+          "farm": 8
+        },
+        "placed": {
+          "house": 20,
+          "farm": 8
+        },
+        "roadsAdded": 124,
+        "examined": 237945,
+        "reason": "complete",
+        "unmet": {
+          "house": 0,
+          "farm": 0
+        }
+      },
+      "finalParcels": 44,
+      "finalRoadCells": 161,
+      "saveBytes": 7945,
+      "elapsedMs": [
+        251.6815999999999,
+        270.38019999999983,
+        273.5812000000001,
+        244.9695999999999,
+        263.4078999999997
+      ],
+      "medianMs": 263.4078999999997
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "kind": "flat",
+      "root": [
+        32,
+        32
+      ],
+      "first": {
+        "requested": {
+          "house": 12,
+          "farm": 4
+        },
+        "placed": {
+          "house": 12,
+          "farm": 4
+        },
+        "roadsAdded": 36,
+        "examined": 210512,
+        "reason": "complete",
+        "unmet": {
+          "house": 0,
+          "farm": 0
+        }
+      },
+      "second": {
+        "requested": {
+          "house": 20,
+          "farm": 8
+        },
+        "placed": {
+          "house": 20,
+          "farm": 8
+        },
+        "roadsAdded": 73,
+        "examined": 418586,
+        "reason": "complete",
+        "unmet": {
+          "house": 0,
+          "farm": 0
+        }
+      },
+      "finalParcels": 44,
+      "finalRoadCells": 110,
+      "saveBytes": 7847,
+      "elapsedMs": [
+        737.1060000000002,
+        728.2615999999998,
+        742.5743000000002,
+        704.0899,
+        782.9328999999998
+      ],
+      "medianMs": 737.1060000000002
+    },
+    {
+      "width": 96,
+      "height": 96,
+      "kind": "river",
+      "root": [
+        48,
+        48
+      ],
+      "first": {
+        "requested": {
+          "house": 12,
+          "farm": 4
+        },
+        "placed": {
+          "house": 12,
+          "farm": 4
+        },
+        "roadsAdded": 36,
+        "examined": 473168,
+        "reason": "complete",
+        "unmet": {
+          "house": 0,
+          "farm": 0
+        }
+      },
+      "second": {
+        "requested": {
+          "house": 20,
+          "farm": 8
+        },
+        "placed": {
+          "house": 20,
+          "farm": 8
+        },
+        "roadsAdded": 73,
+        "examined": 928730,
+        "reason": "complete",
+        "unmet": {
+          "house": 0,
+          "farm": 0
+        }
+      },
+      "finalParcels": 44,
+      "finalRoadCells": 110,
+      "saveBytes": 7847,
+      "elapsedMs": [
+        1667.308,
+        1531.3387999999995,
+        1585.0998,
+        1395.2040000000015,
+        1504.9593999999997
+      ],
+      "medianMs": 1531.3387999999995
+    }
+  ]
+}

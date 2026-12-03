@@ -1,0 +1,10 @@
+TEST_PLAN {"tier":"quick","coverage":"selective","source":{"sha":"4427a6b22d1a9976ce71955764d0af7ac42e8f71","status":"","trackedDiffSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},"planned":[{"kind":"page","file":"v_smoke"}],"planted":false}
+Spore 2 tests — quick + pages
+FAIL page  v_smoke                      0 passed  0 failed  11.4 s
+       TEST ERROR Error: EPERM: operation not permitted, open 'C:\tmp\smoke.png'
+
+Test                              Result  Passed Failed  Time
+page v_smoke                      FAIL         0      0  11.4 s
+TEST_COVERAGE {"coverage":"selective","planned":1,"executed":1,"complete":true,"sourceStable":true,"after":{"sha":"4427a6b22d1a9976ce71955764d0af7ac42e8f71","status":"","trackedDiffSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}}
+
+FAILED: 0 of 1 tests, 0 checks passed, 0 failed.

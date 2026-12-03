@@ -1,0 +1,29 @@
+CONFIG {"pin":"810af9c3d999968911fcbd886d040f8771bbeb72","url":"http://127.0.0.1:61178/index.html?nostart","profile":["1400","850",1],"rate":1,"browser":"158.0.8127.89","node":"v24.22.3","playwright":"1.65.1","scope":"save","headed":false}
+note: readiness elapsed 1889 ms
+note: initial state {"saves":true,"savesEsc":true,"hasSys":true,"sysFrame":2,"sysError":null,"scopeFrame":"number","scopeATick":"number","loop":true,"splashHidden":true,"startOverlay":false,"startApi":false,"newgame":false,"playback":true,"view":"surface","pageErrors":0}
+note: final state   {"saves":true,"savesEsc":true,"hasSys":true,"sysFrame":3,"sysError":null,"scopeFrame":"number","scopeATick":"number","loop":true,"splashHidden":true,"startOverlay":true,"startApi":true,"newgame":true,"playback":true,"view":"surface","pageErrors":0}
+PASS readiness is reached within the 30 s ceiling — ready after 1889 ms
+PASS Saves is defined by the time the game runs — Saves.esc present: true
+PASS __sys() does not throw — readable
+PASS __sys() reports an initialized frame counter — frame=3
+PASS frame and aTick are initialized in the page scope, not a temporal dead zone — frame:number aTick:number
+PASS the loop is installed — typeof tick: function
+PASS the splash is cleared once boot completes — splash hidden: true
+PASS the start screen finished initializing — overlay: true, __startScreen.open/close: true, #newgame: true
+PASS playback is active before frame advancement is required — #play aria-pressed true: true
+PASS the frame counter advances while the page runs — frame 3 -> 8 in 441 ms
+PASS Saves is still present after the observation window
+PASS __sys() still does not throw after the observation window — readable
+PASS the start screen opens through its own interface — open() returned
+PASS the start screen card renders when it is opened — overlay: true, card: true, heading: "NEW GAME"
+PASS the start screen overlay is visible while it is open — overlay hidden: false
+PASS the start screen closes again — overlay hidden after close(): true
+note: start screen opened and closed; close() records spore2.started in localStorage, as it does for a player
+PASS no page error during boot or the observation window — none observed across the 1889 ms readiness wait and the 496 ms that followed
+STARTUP {"passed":17,"failed":0}
+ENV {"commandLine":"\"C:/Program Files/Google/Chrome/Application/chrome.exe\" --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist --disable-gpu-driver-bug-workarounds --user-data-dir=\"C:\\Users\\Brendan\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{c4b2dac5-54cf-4be9-8170-b56d0e4a719b}\\Temp\\playwright_chromiumdev_profile-dQQvwM\" --remote-debugging-pipe --no-startup-window --noerrdialogs --flag-switches-begin --flag-switches-end --enable-unsafe-swiftshader","renderer":"ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)","viewport":[1400,850],"screenViewport":[1400,850],"configuredViewport":{"width":1400,"height":850},"dpr":1,"backend":"ANGLE_D3D11","compositing":"enabled"}
+SAVE {"empty":true,"fingerprint":{"hash":"8ec79c07","year":1,"step":68,"species":0},"written":true,"roundTrip":{"ok":true,"bytes":920236}}
+RESTORE {"loaded":true,"fingerprint":{"hash":"8ec79c07","year":1,"step":68,"species":0}}
+RESUME {"hash":"ec2b8bf0","year":1,"step":70,"species":0}
+VERDICT PASS
+BROWSER_EVENTS {"errors":[],"consoleErrors":["Failed to load resource: net::ERR_FAILED","Failed to load resource: net::ERR_FAILED"],"requestFailures":[["https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap","net::ERR_FAILED"],["https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap","net::ERR_FAILED"]]}

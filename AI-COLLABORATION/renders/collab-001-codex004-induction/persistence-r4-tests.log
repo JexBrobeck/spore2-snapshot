@@ -1,0 +1,48 @@
+✔ actual fixture apportionment conserves 148 and invents no people (6.3448ms)
+✔ largest remainder stable tie and order (1.2112ms)
+✔ no weight leaves people unassigned (0.7149ms)
+✔ no family rows leaves people unassigned (0.4814ms)
+✔ fractional canonical headcount explicitly refused (1.4718ms)
+✔ negative and nonfinite weights refused (1.0077ms)
+✔ duplicate family refused (0.7977ms)
+✔ deterministic apportionment conservation over 500 cases (50.8945ms)
+✔ birth allocates monotonic IDs and authoritative census (2.6604ms)
+✔ same local ID distinct world namespace (1.3506ms)
+✔ invalid world namespace refused (0.4993ms)
+✔ birth capacity includes dead and no ID reuse (2.9545ms)
+✔ parent links preserved after parental death (1.0532ms)
+✔ unknown parent refused atomically (2.1969ms)
+✔ same-year parent refused (1.2959ms)
+✔ dead parent refused (1.0375ms)
+✔ duplicate parent refused (1.1132ms)
+✔ cross-lineage parent refused (0.8887ms)
+✔ ancestry traversal bounded with truncation (0.6175ms)
+✔ shared ancestor deduplicated (0.3889ms)
+✔ migration changes membership, not ID or count (0.5908ms)
+✔ unknown and cross-lineage migration refused (0.8239ms)
+✔ death clears assignments and cannot occur twice (0.5526ms)
+✔ backdated mutation refused (0.5479ms)
+✔ invalid assignment rejected before writes (0.4761ms)
+✔ snapshot round trip exact incl death and parent state (1.3169ms)
+✔ identical future commands after reload (0.792ms)
+✔ payload corruption refused (0.4695ms)
+✔ valid checksum does not bypass census validation (0.8904ms)
+✔ valid checksum does not bypass parent-cycle validation (1.268ms)
+✔ valid checksum does not bypass settlement validation (1.6377ms)
+✔ future birth in rehashed save refused (0.8245ms)
+✔ active selection bounded deterministic and deduplicated (1.2931ms)
+✔ observation and eviction leave authoritative bytes identical (0.9736ms)
+✔ death invalidates active view without new person (0.6139ms)
+✔ world replacement clears active membership even with same local ID (0.5368ms)
+✔ candidate pressure rejects without changing previous view (0.516ms)
+✔ zero active cap and nonfinite priorities handled (0.4361ms)
+✔ returned record cannot mutate population (0.3813ms)
+✔ record storage is exactly 34 bytes per allocated slot (0.2525ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 513.4168

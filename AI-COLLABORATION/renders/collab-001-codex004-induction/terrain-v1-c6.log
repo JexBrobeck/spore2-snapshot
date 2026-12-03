@@ -1,0 +1,9 @@
+Error: Expected exactly one frozen insertion point: g.rotateX(-Math.PI / 2)
+    at replaceOnce (C:\Projects\spore2-snapshot\codex-induction-evidence\AI-COLLABORATION\renders\collab-001-codex004-induction\terrain-attribution.cjs:13:44)
+    at C:\Projects\spore2-snapshot\codex-induction-evidence\AI-COLLABORATION\renders\collab-001-codex004-induction\terrain-attribution.cjs:76:17
+    at Array.map (<anonymous>)
+    at variants (C:\Projects\spore2-snapshot\codex-induction-evidence\AI-COLLABORATION\renders\collab-001-codex004-induction\terrain-attribution.cjs:45:51)
+    at run (C:\Projects\spore2-snapshot\codex-induction-evidence\AI-COLLABORATION\renders\collab-001-codex004-induction\terrain-attribution.cjs:230:25)
+    at async Server.<anonymous> (C:\Projects\spore2-snapshot\codex-perf003-c6\tests\serve.js:21:60)
+page errors: none
+runner: 0 passed, 1 failed (returned counts) — FAILED: 1 check(s) failed

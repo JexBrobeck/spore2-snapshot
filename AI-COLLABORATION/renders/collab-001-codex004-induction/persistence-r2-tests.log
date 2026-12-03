@@ -1,0 +1,35 @@
+✔ F01 actual extracted save counts reconcile (10.8664ms)
+✔ F02 real empty settlement stays empty (1.2567ms)
+✔ F03 source cell indices map to canonical grid (0.7705ms)
+✔ F04 actual occupancy resolves settlement-scoped lines (4.2035ms)
+✔ F05 actual style version and current display separate (0.9725ms)
+✔ F06 frozen source and repeated observation unchanged (1.9252ms)
+✔ F07 projection does not retain mutable source references (0.7034ms)
+✔ F08 no physical identities or counts fabricated (4.3256ms)
+✔ F09 settlement ordering irrelevant (5.4938ms)
+✔ F10 world namespaces distinguish equal seeds (1.2589ms)
+✔ F11 snapshot-local keys not persistent across years or snapshots (1.1981ms)
+✔ A01 missing explicit world/snapshot refused (0.3716ms)
+✔ A02 duplicate settlement refused (0.3131ms)
+✔ A03 duplicate household line refused (0.3491ms)
+✔ A04 invalid cell refused (0.3594ms)
+✔ A05 dangling owner retained as uncertainty (0.4697ms)
+✔ A06 vacant owner anomaly not silently treated as occupied (0.4013ms)
+✔ A07 unknown lifecycle not silently mapped (1.2802ms)
+✔ A08 fallback architecture is not historical fact (0.7172ms)
+✔ A09 rich overlay separated from recorded style (0.3957ms)
+✔ A10 old footing does not inherit current lineage style (5.2277ms)
+✔ A11 ruin summary not expanded into invented homes (5.0243ms)
+✔ A12 fractional households preserved (0.6909ms)
+✔ A13 missing house list differs from known empty list (0.5906ms)
+✔ A14 NaN condition rejected (0.3587ms)
+✔ A15 missing lineage reported without invented architecture (0.6446ms)
+✔ A16 malformed style chronology rejected (0.4192ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 517.2817

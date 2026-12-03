@@ -1,0 +1,44 @@
+✔ initial expansion completes requested houses and farms (3.5649ms)
+✔ incremental expansion completes and retains all earlier parcel records (0.4724ms)
+✔ existing roads are an unchanged prefix (0.2466ms)
+✔ determinism for identical request and initial state (93.9208ms)
+✔ source state not mutated by expansion (16.769ms)
+✔ no footprint overlaps another or a road (0.8778ms)
+✔ all occupied cells and roads avoid water and respect freeboard (0.94ms)
+✔ all internal cardinal footprint edges respect slope (0.6101ms)
+✔ road network is connected independently (0.5096ms)
+✔ every parcel has cardinal road frontage (0.7037ms)
+✔ LOD and return preserve site identities and boxes (5.04ms)
+✔ vacancy and ruins retain site; reclamation does not move it (4.399ms)
+✔ vacant and ruined plots remain reserved during new construction (32.4884ms)
+✔ save restore exact roundtrip (3.1943ms)
+✔ different worlds give disjoint IDs on same terrain (98.7417ms)
+✔ zero work budget neither places a parcel nor adds road (0.7026ms)
+✔ bounded candidate count and accurate unmet report (3.2669ms)
+✔ road budget stops growth without losing prior parcels (2.5322ms)
+✔ isolated dry root cannot fabricate land across water (0.5178ms)
+✔ changed flood terrain reports conflict and refuses implicit relocation (2.545ms)
+✔ changed hill terrain identifies slope conflict (1.6601ms)
+✔ terrain fingerprint changes even if revision label is reused (1.3882ms)
+✔ terrain arrays are detached and immutable (0.8748ms)
+✔ corrupt overlapping parcel rejected on restore (1.0036ms)
+✔ corrupt disconnected road rejected (0.4147ms)
+✔ corrupt duplicate parcel identity rejected (0.6024ms)
+✔ out-of-grid parcel rejected (0.6793ms)
+✔ invalid lifecycle and backwards dates rejected (1.4344ms)
+✔ physical dimensions explicit synthetic assumption (0.2214ms)
+✔ legacy house ordinals never imported; no recorded geography claim (1.6268ms)
+✔ invalid dimensions, NaN elevation and wet road root rejected (2.3819ms)
+✔ original constrained 40x32 valley reports one unmet farm, not a fictitious site (329.4414ms)
+✔ future road corridors and zoning remain free of incompatible parcels (0.4391ms)
+✔ negative budget and fractional requests rejected (0.4079ms)
+✔ zero demand creates no artificial geography (0.2183ms)
+✔ historical provenance cannot be planted on proposed parcels (0.3369ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1362.3988
