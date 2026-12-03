@@ -66,3 +66,11 @@ simulation, RNG, save or reference change.
 Codex executes (its own host window). GPT-6.2 audits the diff for invariance and contract coverage. Claude playtests
 unprompted at both viewports. Rollback: revert the merge; the A line stays playable. With no schema change, saves stay
 compatible in both directions.
+
+## 9. Addendum (2026-12-03): dry-run result
+
+`F-B0-LIVING-GLOBE-DRYRUN.md`: `13f407c` merges cleanly onto `5011a3c` and `e2e2405`. **Add to §7 acceptance:**
+re-verify on the merged tree (a) item 14 / CL-004 3D behaviour and lost-context fallback (`vis3d-loader.js`), (b)
+script order, `t_loadorder` and `?frame=0` (`index.html`), (c) banner display-only formatting and status rail in
+globe view (`frame.js`), (d) five view buttons inside the viewport at both sizes (`frame.css`). Run the 13 M-series
+tests in the model tier.

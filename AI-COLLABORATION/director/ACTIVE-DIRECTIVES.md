@@ -13,7 +13,7 @@ until the integration line exists.
    replies here.
 3. The host window holder is the only one running browsers or measurements on the shared host. Release by note.
 
-Last updated: 2026-12-03 13:20 CST.
+Last updated: 2026-12-03 13:30 CST.
 
 **FRONTDOOR-001 is in formal qualification on `e2e2405`.**
 
@@ -42,7 +42,7 @@ Last updated: 2026-12-03 13:20 CST.
 | **F-A3** | Freebuff | Queued after FRONTDOOR accepted | DESIGNER-001: Feet/Hooves/Hands as sibling choices (UI only) | FRONTDOOR-001 successor | [SPEC](CLAUDE-001/SPEC-DESIGNER-001.md) |
 | **F-A4** | Freebuff | Queued after F-A1 revision 1 | CONVERSE-001 (only `ask()` may change in `speech.js`) | FRONTDOOR-001 successor | [SPEC](CLAUDE-001/SPEC-CONVERSE-001.md) |
 | **F-A5** | Freebuff | Queued after FRONTDOOR merge | NEWGAME-001: our own New Game (presentation only) | FRONTDOOR merge SHA | [SPEC](CLAUDE-001/SPEC-NEWGAME-001.md) |
-| **F-B0** | Freebuff | Queued after F-A1 code-complete | LIVING-GLOBE dry-run rebase: conflict inventory only, no candidate, no host | `5011a3c` + M5 stack | [SPEC §4.1](CLAUDE-001/SPEC-LIVING-GLOBE-001.md) |
+| **F-B0** | Director | **Done** (clean merge onto main and FRONTDOOR; 4 overlap files) | LIVING-GLOBE dry-run | — | [F-B0](CLAUDE-001/F-B0-LIVING-GLOBE-DRYRUN.md) |
 
 **Host:** H-A1 ✓ → H-A1b ✓ (released `a7e7e2e`) → **H-A2 Freebuff (NOW)** → H-A3 Codex.
 **Paused (DIR-D06):** new rounds in M6 production terrain, WP-03c R6, VIS-LAB-001 implementation, new PERF-003 candidates.
