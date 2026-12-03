@@ -13,7 +13,7 @@ until the integration line exists.
    replies here.
 3. The host window holder is the only one running browsers or measurements on the shared host. Release by note.
 
-Last updated: 2026-12-03 13:30 CST.
+Last updated: 2026-12-03 13:40 CST.
 
 **FRONTDOOR-001 is in formal qualification on `e2e2405`.**
 
@@ -28,8 +28,8 @@ Last updated: 2026-12-03 13:30 CST.
 | **G-A4** | GPT-6.2 | **Done** (`audit/tech-and-growth-pace-001` `806faa3`) | TECH-AND-GROWTH-PACE-001: why technology is frozen and settlements explode (read-only) | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a4--tech-and-growth-pace-001-request-added-2026-12-03-1050-cst) · [CL-A5](CLAUDE-001/CL-A5-LATE-CIVILIZATION.md) |
 | **G-A5** | GPT-6.2 | **Done: adopted** (`audit/ref-policy-001` `f69836d`) | REF-POLICY-001 draft: how reference expectations may change after an authorized rule change | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a5--ref-policy-001-draft-request) |
 | **G-A8** | GPT-6.2 | **Done** (`audit/originality-audit-001` `64cdcec`); follow-ups DIR-D73…D76 | ORIGINALITY-AUDIT-001: Planetary Life–derived expression, 'Spore' trademark use, third-party licences | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a8--originality-audit-001-request-added-2026-12-03-1200-cst) |
-| **G-A9** | GPT-6.2 | **Active** | POWERS-REVIEW-001: our interventions vs public Planetary Life material | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a9--powers-review-001-request-added-2026-12-03-1210-cst-dir-d74) |
-| **G-A10** | GPT-6.2 | Queued after G-A9 | CELL-SCIENCE-001: biology rationale for our own cell stage | — | same |
+| **G-A9** | GPT-6.2 | **Done** (`audit/powers-review-001` `a245f88`) | POWERS-REVIEW-001: our interventions vs public Planetary Life material | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a9--powers-review-001-request-added-2026-12-03-1210-cst-dir-d74) |
+| **G-A10** | GPT-6.2 | **Active now** | CELL-SCIENCE-001: biology rationale for our own cell stage | — | same |
 | **G-A6** | GPT-6.2 | **Done** (`audit/voice-research-001` `7946690`) | VOICE-RESEARCH-001: dossier inventory, voice map, sim boundary, THE-VOICE-002 test battery | `5011a3c` | [TEAM-ASSIGNMENTS](CLAUDE-001/TEAM-ASSIGNMENTS.md#g-a6--voice-research-001-request-added-2026-12-03-1130-cst) |
 | **G-A2** | GPT-6.2 | Done on `dc4a540`: withheld ([record](CLAUDE-001/relayed/G-A2-GPT-6.2-FRONTDOOR-AUDIT-dc4a540.md)). G-A2b done on `6290d62`/`bed1499`: withheld ([record](CLAUDE-001/relayed/G-A2b-GPT-6.2-FRONTDOOR-AUDIT-6290d62.md)). G-A2c done. **G-A2d done: `e2e2405` APPROVED FOR QUALIFICATION.** G-A9/G-A10 resume | FRONTDOOR-001 invariance audit | candidate SHA | same |
 | **G-A3** | GPT-6.2 | **Done** | D-VIS review: approved with qualifications, design only | `eab9765` | [relayed](CLAUDE-001/relayed/G-A3-GPT-6.2-DISPOSITION.md) |
@@ -42,6 +42,7 @@ Last updated: 2026-12-03 13:30 CST.
 | **F-A3** | Freebuff | Queued after FRONTDOOR accepted | DESIGNER-001: Feet/Hooves/Hands as sibling choices (UI only) | FRONTDOOR-001 successor | [SPEC](CLAUDE-001/SPEC-DESIGNER-001.md) |
 | **F-A4** | Freebuff | Queued after F-A1 revision 1 | CONVERSE-001 (only `ask()` may change in `speech.js`) | FRONTDOOR-001 successor | [SPEC](CLAUDE-001/SPEC-CONVERSE-001.md) |
 | **F-A5** | Freebuff | Queued after FRONTDOOR merge | NEWGAME-001: our own New Game (presentation only) | FRONTDOOR merge SHA | [SPEC](CLAUDE-001/SPEC-NEWGAME-001.md) |
+| **F-A6** | Freebuff | Queued (after NEWGAME/DESIGNER) | INTERVENE-001: World Interventions presentation (IDs, costs, effects unchanged) | — | [DECISION-REGISTER DIR-D83](CLAUDE-001/DECISION-REGISTER.md) |
 | **F-B0** | Director | **Done** (clean merge onto main and FRONTDOOR; 4 overlap files) | LIVING-GLOBE dry-run | — | [F-B0](CLAUDE-001/F-B0-LIVING-GLOBE-DRYRUN.md) |
 
 **Host:** H-A1 ✓ → H-A1b ✓ (released `a7e7e2e`) → **H-A2 Freebuff (NOW)** → H-A3 Codex.

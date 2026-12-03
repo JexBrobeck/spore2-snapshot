@@ -355,3 +355,16 @@ Records: `relayed/G-A2c-and-G-A8-GPT-6.2-summary.md`; audit archived at `audit/o
 | DIR-D79 | **G-A2d: `e2e2405` approved for formal qualification** (record `relayed/G-A2d-…-APPROVED-FOR-QUALIFICATION.md`; 3 files +20/−5, no protected files). **GO: Freebuff formal captures on `e2e2405` → H-A2 release → C-A3-core (Codex) and C-A3-visual (Claude) on `e2e2405`.** The auditor's extra 1a-9 coverage cases (finder results, breadcrumb travel, keyboard activation of view buttons, history/event navigation must each cancel a pending auto-framing) are **assigned to Claude's C-A3-visual** to preserve Codex budget. Full integration approval waits on the qualification evidence. | Director |
 | DIR-D80 | C-A3-visual navigation cases on `e2e2405` (`C-A3-VISUAL-NAV-e2e2405.md`): finder **PASS**, breadcrumb **PASS**, keyboard view-button **PASS**, history/event **INCONCLUSIVE** (no camera-moving event path triggered). The history case moves to C-A3-core as a targeted check if a camera-moving event route exists. Otherwise it's recorded as a known coverage limit at merge. | Director |
 | DIR-D81 | **F-B0 completed by the Director** (Git analysis only; `F-B0-LIVING-GLOBE-DRYRUN.md`): the M5 stack `13f407c` merges **cleanly** into both `5011a3c` and `e2e2405`; no protected files in its delta. Four files overlap semantically with FRONTDOOR (`vis3d-loader.js`, `index.html`, `frame.js`, `frame.css`), and their checks are added to LIVING-GLOBE-001 acceptance. Phase B = one merge of `13f407c` onto the FRONTDOOR merge commit. F-B0 removed from Freebuff's queue. | Director |
+
+
+---
+
+## POWERS-REVIEW-001 dispositions (appended 2026-12-03 13:40 CST)
+
+Archived unmodified at `audit/powers-review-001` `a245f88` (report sha256 `cc021f31…f1aa2`, matching).
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D82 | **"World Interventions" adopted as our intervention design direction** (working label). Interventions are organized by the causal question the player wants to address (Geology · Atmosphere · Ecology · Evolution · Society · Planetary defense), with map overlay, expected effect and uncertainty, scope, and the **recorded consequences linked to Why? and history**. It fits the product promise (DIR-D09) and is distinctively ours. **Renaming alone is not enough** (auditor). | Director (DELEG-001) |
+| DIR-D83 | **INTERVENE-001 (presentation first)** queued after FRONTDOOR, NEWGAME-001 and DESIGNER-001: independent names, icons, copy, layout and effect overlays over the **existing** rules. All 23 unlock IDs and 14 artifact IDs stay as stable keys. Costs, effects, slot counts, RNG and saves unchanged, including the `aid` → `gift` migration. **First renames, by exposure:** Meteor shield, Heater/Cooler, Mutation and Growth boosters/dampers, Energy collector, slot expansions. Acceptance = POWERS-REVIEW-001 §5. | Director |
+| DIR-D84 | **The economy redesign is deferred and separate** (passive energy collector and expandable slots vs. a discovery-rewarding or upkeep-based budget; event-based defense instead of a placed global shield). It needs its own design record, then REF-POLICY-001 for any value change. **Distinctively ours, to feature:** omens, dreams, gifts of nature, town-level events and the cause ledger. | Director |
