@@ -21,6 +21,71 @@ export const FLYER_MASS_LIMIT = 20;                     // kg; a declared wing-l
 export const REACH_NECK = Object.freeze([1, 1.08, 1.18, 1.05]);  // plain mouth, beak, trunk, grasping arms
 export const UNREACHABLE_PLANS = Object.freeze(['biped', 'hexapod']);
 
+/* WP-03c R4 (LIVE-06b): validated isolated-fixture bodies.
+ *
+ * R3's fixture control was `?faunaPlan=<name>`, and it had two defects. First, its allow-list omitted `fish` and `worm`,
+ * so the two aquatic families were never admitted at all and the absence was read as "the landscape had no such
+ * animal". Second, a value outside the list parsed to `null`, which is the same value as "no fixture requested": an
+ * invalid identifier silently became an ordinary landscape run.
+ *
+ * A fixture is now an explicit descriptor, not a plan string. It carries the body plan, the recorded-shape inputs that
+ * decide which body parts are built, and the contact the fixture stands in, because the record cannot express all of
+ * these (a two-legged stance and a six-legged body are not derivable from limb count; `UNREACHABLE_PLANS` says so). The
+ * descriptor is labelled `derived-fixture` everywhere it is reported and never replaces the record-driven path.
+ *
+ * `fixtureFor` is total: it returns either a validated descriptor or an explicit refusal. It never falls back.
+ */
+export const FIXTURE_IDS = Object.freeze(['quadruped', 'biped', 'hexapod', 'fish', 'worm', 'flyer']);
+
+const FIXTURE_SPECS = {
+  quadruped: { plan: 'quadruped', family: 'terrestrial-quadruped', contact: 'land',
+    L: { limbs: 2, size: 1, eyes: 1, ends: 1, reach: 0, tail: 1, skin: 0 },
+    note: 'record-derivable: two legs, feet, a tail' },
+  biped: { plan: 'biped', family: 'terrestrial-biped', contact: 'land',
+    L: { limbs: 2, size: 2, eyes: 1, ends: 3, reach: 0, tail: 0, skin: 0 },
+    note: 'fixture-only plan: limb count cannot express a stance, so the plan is declared' },
+  hexapod: { plan: 'hexapod', family: 'terrestrial-hexapod', contact: 'land',
+    L: { limbs: 2, size: 0, eyes: 1, ends: 1, reach: 0, tail: 1, skin: 1 },
+    note: 'fixture-only plan: the record has no six-legged body, so the plan is declared' },
+  fish: { plan: 'serpent', family: 'finned-aquatic', contact: 'water',
+    L: { limbs: 1, size: 1, eyes: 1, ends: 0, reach: 0, tail: 2, skin: 2 },
+    note: 'axial plan with paired fins and a tail fin; contact is water, not land' },
+  worm: { plan: 'serpent', family: 'limbless', contact: 'water',
+    L: { limbs: 0, size: 0, eyes: 0, ends: 0, reach: 0, tail: 0, skin: 1 },
+    note: 'axial plan with no limbs and no fins; contact is water, not land' },
+  flyer: { plan: 'flyer', family: 'airborne', contact: 'air',
+    L: { limbs: 3, size: 0, eyes: 1, ends: 0, reach: 1, tail: 1, skin: 0 },
+    note: 'wings and a light body; compatible with an airborne contact' },
+};
+
+export const FIXTURE_BODIES = Object.freeze(Object.fromEntries(FIXTURE_IDS.map((id) => {
+  const s = FIXTURE_SPECS[id];
+  return [id, Object.freeze({ id, plan: s.plan, family: s.family, contact: s.contact,
+    L: Object.freeze(Object.assign({}, s.L)), note: s.note })];
+})));
+
+/** Validated fixture descriptor, or `{ ok: false, reason }`. Never a silent default. */
+export function fixtureFor(id) {
+  const key = typeof id === 'string' ? id.trim() : '';
+  if (!key) return { ok: false, requested: String(id), reason: 'no fixture id supplied' };
+  const spec = FIXTURE_BODIES[key];
+  if (!spec) {
+    return { ok: false, requested: key,
+      reason: 'unknown fixture id ' + JSON.stringify(key) + '; expected one of ' + FIXTURE_IDS.join(', ') };
+  }
+  return { ok: true, spec };
+}
+
+/* A synthetic species record for a fixture. It exists so an isolated view never depends on the chance admission of a
+ * compatible lineage in the landscape. Its id is namespaced and its provenance is the fixture, not a save. */
+export function fixtureSpecies(id) {
+  const f = fixtureFor(id);
+  if (!f.ok) return null;
+  const spec = f.spec;
+  return { id: 'fixture:' + spec.id, kind: 'fauna-fixture', pop: 1, land: spec.contact === 'land', diet: 'herb',
+    L: Object.assign({}, spec.L), cover: [1], fixture: spec };
+}
+
 export function hash32(text) {
   let h = 2166136261 >>> 0;
   const s = String(text);
@@ -158,7 +223,17 @@ export function densityFromCoverage(coverage) {
  * so an index carries no information and moves whenever a neighbour is admitted, suppressed, changes coverage or is
  * hidden by the cap — which renamed survivors. Identity is now `lineage@tile:0`, assigned before ordering and slicing
  * and therefore independent of both. Cross-LOD stability is deliberately NOT claimed: the tile key remains
- * provisional until the corrected M6-REP-01 contract exists. */
+ * provisional until the corrected M6-REP-01 contract exists.
+ *
+ * WP-03c R4 (LIVE-02b): the scope of this identity is stated once, here.
+ *  - It names a *presentation representative* of a lineage inside one tile. It is not an authoritative individual and
+ *    must never be stored as one.
+ *  - It is compatible with M6-REP-01, which separates authoritative geographic structures from their presentation
+ *    representatives. This module does not introduce a second permanent population identity: `lineage` remains the
+ *    record's own handle, and `individualId` stays null everywhere it is reported.
+ *  - A renderer eviction, a tile rebuild or a cache miss is NOT a death, a birth or a move. Nothing here is written back
+ *    to the simulation, and an id disappearing from the resident set says only that its tile is no longer resident.
+ *  - The tile-scoped form is a declared temporary limitation, not a contract to build on. */
 export const REPRESENTATIVE_SLOT = 0;
 export function representativeId(sp, tileKey) {
   const lineage = sp && sp.id !== undefined ? String(sp.id) : 'unrecorded';
@@ -182,7 +257,8 @@ export function provenanceFor(fixturePlan) {
 export function selectForTile(animals, tileKey, cap, opts = {}) {
   /* A bare plan string is the older call shape; accept it as the fixture control. */
   if (typeof opts === 'string') opts = { fixturePlan: opts };
-  const { fixturePlan = null, cell = null, requireCoverage = cell !== null } = opts;
+  const fixture = opts.fixture && typeof opts.fixture === 'object' ? opts.fixture : null;
+  const { fixturePlan = fixture ? fixture.plan : null, cell = null, requireCoverage = cell !== null } = opts;
   const out = [];
   if (!Array.isArray(animals) || !(cap > 0)) return out;
   for (const sp of animals) {
@@ -195,6 +271,7 @@ export function selectForTile(animals, tileKey, cap, opts = {}) {
     const key = String(tileKey) + '|' + String(sp.id);
     /* Identity is assigned here, before any ordering or admission, so it cannot depend on either (LIVE-02a). */
     out.push({ species: sp, lineage: sp.id, plan, planSource: fixturePlan ? 'derived-fixture' : mapped.source,
+      fixtureFamily: fixture ? fixture.family : null,
       form: formFor(sp.L), key, slot: REPRESENTATIVE_SLOT, id: representativeId(sp, tileKey),
       identityBasis: 'lineage-tile-fixed-slot', order: hash32(key),
       coverage: coverage === null ? null : coverage,
@@ -231,6 +308,7 @@ export function costPerOrganism(partCost, near) {
 
 export default {
   SIZE_MASS, FLYER_MASS_LIMIT, REACH_NECK, UNREACHABLE_PLANS, CAPSULE_TRIANGLES, CAPSULE_TRIANGLES_ACTUAL,
+  FIXTURE_IDS, FIXTURE_BODIES, fixtureFor, fixtureSpecies,
   MEMBRANE_TRIANGLES, REPRESENTATIVE_SLOT, PROXY_CAPSULES, PROXY_TRIANGLES,
   hash32, hash01, planFor, formFor, contactFor, massFor, shapeFor, shapeKey, anatomyOptionsFor, gaitFor, colourFor,
   coverageAt, coverageDisplay, densityFromCoverage, representativeId, provenanceFor, selectForTile, costPerOrganism,

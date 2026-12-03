@@ -1018,14 +1018,44 @@ const FAUNA_MATRIX_BUDGET = (function () {
 })();
 /* Test-only control: forces every admitted animal into one plan, and says so in the records (`derived-fixture`). It is
  * never set by the product path. */
-const FAUNA_PLAN_FIXTURE = (function () {
-  const m = /[?&]faunaPlan=([a-z]+)/.exec(location.search);
-  return m && ['quadruped', 'biped', 'hexapod', 'serpent', 'flyer'].includes(m[1]) ? m[1] : null;
+/* WP-03c R4 (LIVE-06b): the fixture is a validated descriptor, not a plan string. `faunaFixture=` is the real name;
+ * `faunaPlan=` is accepted only as the R3 spelling and is validated identically. An unknown value is refused out loud:
+ * R3's allow-list silently turned anything it did not know into `null`, which is indistinguishable from "no fixture". */
+const FAUNA_FIXTURE_REQUEST = (function () {
+  const m = /[?&]faunaFixture=([^&]*)/.exec(location.search) || /[?&]faunaPlan=([^&]*)/.exec(location.search);
+  return m ? decodeURIComponent(m[1]) : null;
 })();
+let FAUNA_FIXTURE = null, FAUNA_FIXTURE_ERROR = null;
+function fixtureBanner(text, bad) {
+  const el = document.createElement('div');
+  el.id = 'fauna-fixture-banner';
+  el.textContent = text;
+  el.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;padding:8px 10px;border-radius:4px;'
+    + 'font:12px/1.4 monospace;max-width:60ch;background:' + (bad ? '#3a0d0d' : '#0d233a') + ';color:#e8f0f8';
+  document.body.appendChild(el);
+  return el;
+}
+function applyFixture() {
+  FAUNA_FIXTURE = null; FAUNA_FIXTURE_ERROR = null;
+  if (FAUNA_FIXTURE_REQUEST === null) return;
+  const f = FR_MODULE.fixtureFor(FAUNA_FIXTURE_REQUEST);
+  if (!f.ok) {
+    FAUNA_FIXTURE_ERROR = f;
+    fixtureBanner('Fauna fixture refused: ' + f.reason, true);
+    return;
+  }
+  FAUNA_FIXTURE = f.spec;
+  fixtureBanner('Fauna fixture: ' + f.spec.id + ' (' + f.spec.family + ', contact ' + f.spec.contact
+    + ') — diagnostic, derived-fixture', false);
+}
 const FAUNA_GEO_CAP = 24;
 const FAUNA_GEO = new Map();                 // key -> cached CPU anatomy + rig + part plan
 let FAUNA_MODULE = null, RIG_MODULE = null, FR_MODULE = null, FB_MODULE = null, faunaLoadError = '', faunaDisposed = false;
+let BUDGET_MODULE = null, INSPECT_MODULE = null, HABITAT_MODULE = null;   // namespaces are frozen: never attach fields
 let faunaVariantsBuilt = 0, faunaVariantErrors = 0, faunaCacheHits = 0, faunaCacheEvictions = 0;
+/* R4 (LIVE-09a): high-water marks are kept separately for cache occupancy and for actual resident objects, because a
+ * full map is not the same thing as a bounded number of live anatomy objects. */
+let faunaResidentObjectHighWater = 0, faunaCacheOccupiedHighWater = 0, lastInspect = null;
 let camLift = 0;                             // inspection-camera lift above local ground; 0 in ordinary play
 let camPitch = -0.17;                        // camera pitch; the ordinary walking pitch unless a fixture aims it
 const FAUNA_MAT = new THREE.MeshStandardMaterial({ roughness: 0.86, metalness: 0, flatShading: true });
@@ -1049,14 +1079,20 @@ trackDisposal(FAUNA_FIN_MAT, 'sharedMaterial');
 
 if (FAUNA_ON) {
   Promise.all([
-    import('../procedural/fauna.js?v=aod2wp03c'),
-    import('../procedural/rig.js?v=aod2wp03c'),
-    import('../procedural/fauna-record.js?v=aod2wp03c'),
-    import('../procedural/fauna-body.js?v=aod2wp03c'),
+    import('../procedural/fauna.js?v=aod2wp04r4'),
+    import('../procedural/rig.js?v=aod2wp04r4'),
+    import('../procedural/fauna-record.js?v=aod2wp04r4'),
+    import('../procedural/fauna-body.js?v=aod2wp04r4'),
+    import('../procedural/fauna-budget.js?v=aod2wp04r4'),
+    import('../procedural/fauna-inspect.js?v=aod2wp04r4'),
+    import('../procedural/fauna-habitat.js?v=aod2wp04r4'),
   ])
-    .then(([fauna, rig, records, body]) => {
+    .then(([fauna, rig, records, body, budget, inspect, habitat]) => {
       if (disposed) return;
       FAUNA_MODULE = fauna; RIG_MODULE = rig; FR_MODULE = records; FB_MODULE = body;
+      BUDGET_MODULE = budget; INSPECT_MODULE = inspect; HABITAT_MODULE = habitat;
+      applyFixture();
+      if (FAUNA_FIXTURE_ERROR) return;                 // refused: no fauna is built, and the banner says why
       if (tiles.size) {
         for (const [key, rec] of tiles) { disposeTile(rec); tiles.delete(key); }
         updateResidency(true);
@@ -1101,29 +1137,49 @@ function faunaVariantFor(entry) {
  * FAUNA_GEO_CAP, but a resident tile also holds its own `variant` reference, so an evicted entry can still be alive and
  * a cached entry can be referenced by nothing. Both are reported, and the two are never added together. */
 function faunaCacheReport() {
-  const referenced = new Set();
-  let residentEntries = 0;
+  /* R4 (LIVE-09a): a key count is not a residency count. An evicted record can still be referenced by a resident tile
+   * while a new object with the same key lives in the cache, and the R3 report silently called both "one key". The
+   * report now counts object identities, duplicates per key, and references that fall outside the cache. */
+  const residentEntries = [];
+  const residentObjects = new Set();
+  const byKey = new Map();
   for (const rec of tiles.values()) {
     const rt = rec.faunaRuntime;
     if (!rt) continue;
     for (const e of rt.entries) {
-      residentEntries += 1;
-      if (e.variant && e.variant.key) referenced.add(e.variant.key);
+      residentEntries.push(e);
+      if (!e.variant) continue;
+      residentObjects.add(e.variant);
+      if (!byKey.has(e.variant.key)) byKey.set(e.variant.key, new Set());
+      byKey.get(e.variant.key).add(e.variant);
     }
   }
+  const cacheObjects = new Set(FAUNA_GEO.values());
   let cachedReferenced = 0;
-  for (const key of FAUNA_GEO.keys()) if (referenced.has(key)) cachedReferenced += 1;
+  for (const obj of residentObjects) if (cacheObjects.has(obj)) cachedReferenced += 1;
+  let duplicateLiveObjects = 0;
+  const duplicateKeys = [];
+  for (const [k2, set] of byKey) {
+    if (set.size > 1) { duplicateLiveObjects += set.size - 1; duplicateKeys.push(k2); }
+  }
+  if (residentObjects.size > faunaResidentObjectHighWater) faunaResidentObjectHighWater = residentObjects.size;
+  if (FAUNA_GEO.size > faunaCacheOccupiedHighWater) faunaCacheOccupiedHighWater = FAUNA_GEO.size;
   return {
     capacity: FAUNA_GEO_CAP,
-    occupied: FAUNA_GEO.size,
-    residentEntries: residentEntries,
-    referencedDistinct: referenced.size,
-    cachedReferenced: cachedReferenced,
-    cachedNotReferenced: FAUNA_GEO.size - cachedReferenced,
-    referencedNotCached: referenced.size - cachedReferenced,
+    cacheEntries: FAUNA_GEO.size,
+    cacheDistinctObjects: cacheObjects.size,
+    residentEntries: residentEntries.length,
+    residentAnatomyObjects: residentObjects.size,
+    distinctLogicalKeys: byKey.size,
+    duplicateLiveObjects: duplicateLiveObjects,
+    duplicateKeys: duplicateKeys,
+    referencedObjectsAbsentFromCache: residentObjects.size - cachedReferenced,
+    cachedObjectsNotReferenced: cacheObjects.size - cachedReferenced,
+    highWater: { residentAnatomyObjects: faunaResidentObjectHighWater, cacheOccupied: faunaCacheOccupiedHighWater },
     built: faunaVariantsBuilt, hits: faunaCacheHits, evictions: faunaCacheEvictions,
+    disposal: 'a variant is CPU anatomy, rig and part plan; dropping the last reference frees it. The two uploaded geometries and two materials are shared and never evicted.',
     uploadedGeometries: 2, uploadedMaterials: 2,
-    note: 'occupancy is cache size; residency is what resident tiles reference. The two uploaded geometries are shared and never evicted.',
+    note: 'A map-size bound is not a residency bound: residentAnatomyObjects counts live objects, including ones evicted from the cache.',
   };
 }
 
@@ -1142,7 +1198,9 @@ function faunaSpot(ctx, sp, pick) {
   const FR = FR_MODULE;
   /* A plan fixture also places the animal on land, because the point of the control is to look at a body plan and its
    * gait. Both the plan and the contact are then labelled `derived-fixture` in the records. */
-  const contact = FAUNA_PLAN_FIXTURE ? 'land' : FR.contactFor(sp);
+  /* R4 (LIVE-06b): a fixture declares its own contact. R3 forced every fixture to land, which is why a fish or a flyer
+   * could never be shown in its own habitat and why the flyer was grounded on terrestrial anatomy. */
+  const contact = FAUNA_FIXTURE ? FAUNA_FIXTURE.contact : FR.contactFor(sp);
   const ex = ctx.ex, w = ctx.width, d = ctx.depth;
   const u = 0.16 + 0.68 * FR.hash01(pick.key + '|u');
   const v = 0.16 + 0.68 * FR.hash01(pick.key + '|v');
@@ -1188,8 +1246,17 @@ function addFaunaInstances(group, ctx) {
   const near = ctx.it.band === 'near';
   const lod = near ? 0 : 1;
   const cell = Number.isInteger(ctx.cell) ? ctx.cell : null;
-  const picks = FR.selectForTile(P.animals || [], ctx.it.key, FAUNA_TILE_ORGS * 3,
-    { fixturePlan: FAUNA_PLAN_FIXTURE, cell: cell });
+  /* A fixture admits one synthetic representative in the first near tile and nothing anywhere else: it must not depend
+   * on the chance admission of a compatible lineage, and it must not populate the landscape with its own species. */
+  const fixturePlaced = (function () {
+    for (const rec of tiles.values()) {
+      if (rec.faunaRuntime && rec.faunaRuntime.entries.some(en => en.fixture)) return true;
+    }
+    return false;
+  })();
+  const fixturePool = FAUNA_FIXTURE && !fixturePlaced ? [FR.fixtureSpecies(FAUNA_FIXTURE.id)] : [];
+  const picks = FR.selectForTile(FAUNA_FIXTURE ? fixturePool : (P.animals || []), ctx.it.key, FAUNA_TILE_ORGS * 3,
+    { fixture: FAUNA_FIXTURE, cell: cell });
   let lineagesPresent = 0, coverageSum = 0;
   if (cell !== null) {
     for (const sp of (P.animals || [])) {
@@ -1221,7 +1288,8 @@ function addFaunaInstances(group, ctx) {
       break;
     }
     const sp = pick.species;
-    const spot = faunaSpot(ctx, sp, pick);
+    let spot = faunaSpot(ctx, sp, pick);
+    if (FAUNA_FIXTURE && !spot.error) spot = fixtureClearing(group, ctx, spot);
     if (spot.error === 'habitat') { stats.suppressed += 1; stats.byHabitat += 1; continue; }
     if (spot.error) { stats.suppressed += 1; stats.byGrounding += 1; continue; }
     const opts = FR.anatomyOptionsFor(sp);
@@ -1239,7 +1307,7 @@ function addFaunaInstances(group, ctx) {
     }
     budget -= 1; triBudget -= cost;
     const colour = FR.colourFor(sp);
-    const prov = FR.provenanceFor(FAUNA_PLAN_FIXTURE);
+    const prov = FR.provenanceFor(FAUNA_FIXTURE);
     const gait = FR.gaitFor(sp, pick.plan);
     const capsules = near ? variant.bones + variant.body.capsules.length : FR.PROXY_CAPSULES;
     const membranes = near ? variant.body.membranes.length : 0;
@@ -1251,7 +1319,7 @@ function addFaunaInstances(group, ctx) {
       /* The water plane is opaque, so a swimmer at depth would be invisible from the surface. Aquatic representatives
        * are surface swimmers: depth 0, their backs breaking the water. Depth is reported, not hidden. */
       depth: 0,
-      lastTick: 0, id: pick.id });
+      lastTick: 0, id: pick.id, fixture: !!FAUNA_FIXTURE, fixtureFamily: pick.fixtureFamily || null });
     solidTotal += capsules; membraneTotal += membranes;
     stats.written += 1; stats.representatives += 1; stats.triangles += cost;
     stats.trianglesCharged += cost;
@@ -1274,7 +1342,8 @@ function addFaunaInstances(group, ctx) {
       id: pick.id, slot: pick.slot, tileKey: ctx.it.key, identityContract: 'provisional-tile',
       localCoverage: pick.coverage, presentationDensity: pick.density, localPresence: pick.localPresence,
       provenance: prov.provenance, morphologySource: prov.morphologySource, planSource: pick.planSource,
-      colourSource: colour.source, contactSource: FAUNA_PLAN_FIXTURE ? 'fixture' : 'record',
+      colourSource: colour.source, contactSource: FAUNA_FIXTURE ? 'fixture' : 'record',
+      fixtureFamily: pick.fixtureFamily || null, clearanceSource: spot.clearanceSource || null,
       shape: shape, u: spot.u, v: spot.v, scale: 1 });
   }
   stats.budgetRemaining = budget;
@@ -1395,6 +1464,7 @@ function faunaBoneFrame(mid, dir, outSide, outCross) {
   outCross.copy(outSide).cross(dir).normalize();
 }
 
+let faunaMembraneLowestNow = Infinity;   // lowest emitted membrane point in body-local space, reset per write
 function faunaMembrane(mesh, index, centre, ax, ay, normal) {
   faunaBoneM.set(ax.x, ay.x, normal.x, centre.x,
     ax.y, ay.y, normal.y, centre.y,
@@ -1402,6 +1472,10 @@ function faunaMembrane(mesh, index, centre, ax, ay, normal) {
     0, 0, 0, 1);
   faunaFinalM.multiplyMatrices(faunaBodyM, faunaBoneM);
   mesh.setMatrixAt(index, faunaFinalM);
+  /* A quad's lowest point is its centre minus the vertical extent of both axes; no orientation assumption. */
+  const me = faunaFinalM.elements;
+  const low = me[13] - Math.abs(me[1]) - Math.abs(me[5]);
+  if (low < faunaMembraneLowestNow) faunaMembraneLowestNow = low;
 }
 
 function faunaFootIndices(e) {
@@ -1475,6 +1549,16 @@ function faunaWrite(runtime, e, clock) {
    * burial that depended on the foot's radius. Both numbers are kept: `minY` is the skeletal endpoint, `minEmitted` is
    * the visible surface. */
   let minY = Infinity, minEmitted = Infinity;
+  /* WP-03c R4 (LIVE-03b): contact is measured per body region, from the matrices that are emitted, so a buried torso
+   * cannot hide behind a correctly placed foot. */
+  const lows = { foot: Infinity, torso: Infinity, head: Infinity, tail: Infinity, appendage: Infinity };
+  const catOf = (name, role) => {
+    if (role === 'foot') return 'foot';
+    if (role === 'head' || role === 'neck' || role === 'muzzle' || role === 'eye') return 'head';
+    if (role === 'tail-tip' || /tail/.test(String(name))) return 'tail';
+    if (/^(hind|front|mid|leg|arm|wing|hand|foot)/.test(String(name))) return 'appendage';
+    return 'torso';
+  };
   const useFeet = e.footIndices && e.footIndices.length;
   faunaRotM.makeRotationFromQuaternion(faunaQuat);
   for (let i = 0; i < e.variant.rig.joints.length; i++) {
@@ -1516,6 +1600,11 @@ function faunaWrite(runtime, e, clock) {
   if (!Number.isFinite(minY)) minY = 0;
   if (!Number.isFinite(minEmitted)) minEmitted = minY;
   if (spot.contact === 'land') y = base - minEmitted + 0.01;
+  /* R4 (LIVE-03c): an airborne body keeps its declared clearance above the surface using the geometry it will emit,
+   * not the `hover` number it was asked for. Feet-based stance is deliberately NOT applied to an air contact. */
+  else if (spot.contact === 'air') y = standOn + Math.max(0.5, e.hover) - minEmitted;
+  /* A surface swimmer may not be pushed under its own bed; if the water is shallower than the body, it rides up. */
+  else if (spot.contact === 'water') y = Math.max(y, base + 0.05 - minEmitted);
   e.lastY = y;
   faunaPos.set(x, y, z);
   faunaScale.set(1, 1, 1);
@@ -1534,6 +1623,8 @@ function faunaWrite(runtime, e, clock) {
     const limbBone = /^(hind|front|mid)/.test(joint.name);
     const r = Math.max(0.004, (joint.radius[0] + joint.radius[1]) * 0.5) * (limbBone ? 1.18 : 1);
     faunaCapsuleLocal(runtime.mesh, index, faunaMid, faunaDir, r, len);
+    const lw = faunaMatrixLowest(faunaFinalM), cat = catOf(joint.name, 'bone');
+    if (lw < lows[cat]) lows[cat] = lw;
     index += 1;
   }
   /* Body volume: head, axial bulk, eyes, feet, muzzle, tail tip. */
@@ -1549,11 +1640,14 @@ function faunaWrite(runtime, e, clock) {
     faunaMid.set((p.pos[0] + p.tail[0]) / 2 + faunaOff.x, (p.pos[1] + p.tail[1]) / 2 + faunaOff.y,
       (p.pos[2] + p.tail[2]) / 2 + faunaOff.z);
     faunaCapsuleLocal(runtime.mesh, index, faunaMid, faunaDir, part.radius, part.length);
+    const lw = faunaMatrixLowest(faunaFinalM), cat = catOf(part.bone, part.role);
+    if (lw < lows[cat]) lows[cat] = lw;
     index += 1;
   }
   /* Membranes: fins and wings, sized from the bone they belong to. */
   if (runtime.finMesh) {
     let f = e.membraneOffset;
+    faunaMembraneLowestNow = Infinity;
     for (const m of e.variant.body.membranes) {
       const joint = e.variant.rig.joints.find(j => j.name === m.bone);
       const p = joint ? posed.joints[joint.name] : null;
@@ -1587,14 +1681,25 @@ function faunaWrite(runtime, e, clock) {
       f += 1;
     }
   }
+  if (Number.isFinite(faunaMembraneLowestNow) && faunaMembraneLowestNow < lows.appendage) {
+    lows.appendage = faunaMembraneLowestNow;
+  }
   const lowest = y + minEmitted;
+  const lowestAll = Math.min(lows.foot, lows.torso, lows.head, lows.tail, lows.appendage, lowest);
+  const clearanceOf = (v) => (Number.isFinite(v) ? +(v - base).toFixed(4) : null);
+  const parts = { foot: clearanceOf(lows.foot), torso: clearanceOf(lows.torso), head: clearanceOf(lows.head),
+    tail: clearanceOf(lows.tail), appendage: clearanceOf(lows.appendage) };
   e.contactState = { kind: spot.contact, footY: +lowest.toFixed(4), ground: +base.toFixed(4),
     error: spot.contact === 'land' ? +Math.abs(lowest - base).toFixed(4) : null,
     /* The two numbers the finding asks to keep apart: what the skeleton says, and what is visible. */
     skeletalFootY: +(y + minY).toFixed(4), skeletalError: spot.contact === 'land' ? +Math.abs(y + minY - base).toFixed(4) : null,
     emittedError: spot.contact === 'land' ? +Math.abs(lowest - base).toFixed(4) : null,
-    depth: spot.contact === 'water' ? +(-y).toFixed(4) : null,
-    clearance: spot.contact === 'air' ? +(y - standOn).toFixed(4) : null, stanceOffset: +(-minEmitted).toFixed(4) };
+    depth: spot.contact === 'water' ? +(-lowestAll).toFixed(4) : null,
+    clearance: spot.contact === 'air' ? +(lowestAll - standOn).toFixed(4) : null,
+    terrainClearance: +(lowestAll - base).toFixed(4),
+    seabedClearance: spot.contact === 'water' ? +(lowestAll - base).toFixed(4) : null,
+    parts: parts, lowest: +lowestAll.toFixed(4),
+    penetration: +Math.max(0, base - lowestAll).toFixed(4), stanceOffset: +(-minEmitted).toFixed(4) };
   e.lastY = y;
 }
 
@@ -1633,23 +1738,24 @@ function updateFauna(dt) {
   const all = [];
   for (const rt of runtimes) for (const e of rt.entries) all.push({ rt: rt, e: e });
   const cap = Math.min(FAUNA_ANIM_ORGS, all.length);
-  let matrices = 0, capsules = 0, membranes = 0, moved = 0, maxStarve = 0, starved = 0, written = 0, budgetStop = 0;
-  for (let k = 0; k < cap; k++) {
-    const item = all[(faunaCursor + k) % all.length];
-    const costNow = item.e.capsules + item.e.membranes;
-    /* Work, not just count: stop before a frame spends more than the allowance. The cursor advances by what was
-     * written, so the animals left out are first in the next frame and none is permanently still. */
-    if (written > 0 && matrices + costNow > FAUNA_MATRIX_BUDGET) { budgetStop = cap - k; break; }
-    faunaWrite(item.rt, item.e, faunaClock);
+  let matrices = 0, capsules = 0, membranes = 0, moved = 0, maxStarve = 0, starved = 0, written = 0;
+  /* WP-03c R4 (LIVE-07a): the budget decision is a pure contract in `fauna-budget.js`, not a loop condition here. R3's
+   * `written > 0 && ...` let the first organism exceed the allowance; the contract cannot. */
+  const decisions = BUDGET_MODULE.planFrame(
+    all.map(it => ({ cost: it.e.capsules + it.e.membranes, item: it })),
+    { matrixBudget: FAUNA_MATRIX_BUDGET, orgBudget: cap, cursor: faunaCursor });
+  for (const d of decisions.writes) {
+    const it = d.item;
+    faunaWrite(it.rt, it.e, faunaClock);
     written += 1;
-    item.e.lastTick = faunaFrame;
-    item.rt.mesh.instanceMatrix.needsUpdate = true;
-    if (item.rt.finMesh) item.rt.finMesh.instanceMatrix.needsUpdate = true;
-    const c = item.e.capsules, m = item.e.membranes;
+    it.e.lastTick = faunaFrame;
+    it.rt.mesh.instanceMatrix.needsUpdate = true;
+    if (it.rt.finMesh) it.rt.finMesh.instanceMatrix.needsUpdate = true;
+    const c = it.e.capsules, m = it.e.membranes;
     capsules += c; membranes += m; matrices += c + m;
-    if (item.e.spot.radius > 0) moved += 1;
+    if (it.e.spot.radius > 0) moved += 1;
   }
-  if (all.length && written) faunaCursor = (faunaCursor + written) % all.length;
+  faunaCursor = decisions.nextCursor;
   for (const it of all) {
     const starve = faunaFrame - (it.e.lastTick || 0);
     if (starve > maxStarve) maxStarve = starve;
@@ -1658,7 +1764,12 @@ function updateFauna(dt) {
   faunaAnim.animated = written;
   faunaAnim.held = 0;
   faunaAnim.deferred = Math.max(0, all.length - written);
-  faunaAnim.matrixBudgetDeferred = budgetStop;
+  faunaAnim.matrixBudgetDeferred = decisions.deferred;
+  faunaAnim.matrixBudgetUsed = decisions.matrices;
+  faunaAnim.matrixBudgetLimit = FAUNA_MATRIX_BUDGET;
+  faunaAnim.budgetStopReason = decisions.stopReason;
+  faunaAnim.unaffordable = decisions.unaffordable;
+  faunaAnim.budgetPolicy = decisions.policy;
   faunaAnim.poseMs = +faunaPoseMsFrame.toFixed(3);
   faunaAnim.matrixWrites = matrices;
   faunaAnim.capsuleMatrices = capsules;
@@ -1718,6 +1829,10 @@ function faunaContactReport() {
         depth: e.contact === 'water' ? +(-(e.lastY || 0)).toFixed(3) : null,
         lowestBelowSurface: e.contact === 'water' ? +(-lowest).toFixed(3) : null,
         clearance: e.contact === 'air' ? +(lowest - Math.max(ground, 0)).toFixed(3) : null,
+        terrainClearance: e.contactState ? e.contactState.terrainClearance : null,
+        seabedClearance: e.contactState ? e.contactState.seabedClearance : null,
+        penetration: e.contactState ? e.contactState.penetration : null,
+        parts: e.contactState ? e.contactState.parts : null,
         heading: +(e.lastYaw || 0).toFixed(3), emittedMatrices: e.capsules + e.membranes,
         stance: e.contactState ? e.contactState.stanceOffset : null });
       if (out.length >= 16) return out;
@@ -1739,12 +1854,198 @@ function disposeFauna(reason) {
 
 /* Collision-safe inspection camera: a scripted, clearly-labelled view of one representative from a stated gap. It moves
  * the camera only; it never moves or perturbs the animal, the terrain or any simulation value. */
+function faunaFixtureReport() {
+  return {
+    requested: FAUNA_FIXTURE_REQUEST,
+    active: !!FAUNA_FIXTURE,
+    id: FAUNA_FIXTURE ? FAUNA_FIXTURE.id : null,
+    family: FAUNA_FIXTURE ? FAUNA_FIXTURE.family : null,
+    plan: FAUNA_FIXTURE ? FAUNA_FIXTURE.plan : null,
+    contact: FAUNA_FIXTURE ? FAUNA_FIXTURE.contact : null,
+    note: FAUNA_FIXTURE ? FAUNA_FIXTURE.note : null,
+    provenance: FAUNA_FIXTURE ? 'derived-fixture' : null,
+    environment: 'diagnostic-isolated',
+    refused: FAUNA_FIXTURE_ERROR ? { requested: FAUNA_FIXTURE_ERROR.requested, reason: FAUNA_FIXTURE_ERROR.reason } : null,
+  };
+}
+
+/* Diagnostic only, never reachable from the product path: build N distinct variants to put real eviction and
+ * reconstruction pressure on the cache and report object identity before and after. Writes no simulation value. */
+function faunaPressure(times) {
+  const before = faunaCacheReport();
+  const n = Math.max(0, Math.min(400, times | 0));
+  const plans = ['quadruped', 'flyer', 'serpent'];
+  for (let i = 0; i < n; i += 1) {
+    faunaVariantFor({ seed: 'fauna:pressure:' + i, plan: plans[i % 3], mass: 4 + (i % 7) * 13,
+      tailSegs: i % 4, neck: 1 + (i % 3) * 0.05, shapeKey: 'pressure|' + (i % 5), sp: null });
+  }
+  const after = faunaCacheReport();
+  return { diagnostic: true, requested: n, before: before, after: after };
+}
+
+/* R4 (LIVE-04d): swept envelope for one resident representative, using the body's own half-length as its footprint.
+ * A moving animal sweeps the circle it walks; a stationary one is validated as a zero-length path. */
+function faunaEnvelope(id) {
+  if (!HABITAT_MODULE) return { ok: false, reason: 'habitat module not loaded' };
+  const found = faunaEntryById(id);
+  if (!found) return { ok: false, reason: 'no resident entry ' + String(id) };
+  const e = found.e, rt = found.rt, spot = e.spot;
+  const pts = [];
+  if (spot.radius > 0) {
+    const n = 32;
+    for (let k = 0; k <= n; k += 1) {
+      const a = (k / n) * Math.PI * 2;
+      pts.push({ x: spot.x + Math.cos(a) * spot.radius, z: spot.z + Math.sin(a) * spot.radius });
+    }
+  } else pts.push({ x: spot.x, z: spot.z });
+  return HABITAT_MODULE.validateSweep({ points: pts, step: 0.4,
+    bodyRadius: Math.max(0.2, e.variant.anatomy.bodyLength * 0.5),
+    ground: (x, z) => faunaGround(rt, x, z), contact: spot.contact });
+}
+
 function faunaEntryById(id) {
   for (const rec of tiles.values()) {
     if (!rec.faunaRuntime) continue;
     for (const e of rec.faunaRuntime.entries) if (e.id === id) return { rt: rec.faunaRuntime, e: e };
   }
   return null;
+}
+
+/* A fixture is a diagnostic view, so it is placed in a real clearing rather than in whatever cover the hash chose.
+ * R3's fixture landed inside a canopy: the camera was buried, the animal was inside vegetation, and the inspector —
+ * testing only instanced `kind` numbers — saw neither. Occluder positions are collected once per scene rebuild. */
+let faunaOccluderPointsCache = null;
+function faunaOccluderPoints() {
+  if (faunaOccluderPointsCache) return faunaOccluderPointsCache;
+  const pts = [];
+  const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), c = new THREE.Vector3();
+  scene.traverse(o => {
+    if (!o.isInstancedMesh || !o.visible) return;
+    const kind = String((o.userData && o.userData.kind) || '');
+    if (kind.indexOf('fauna') === 0) return;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    const bs = o.geometry.boundingSphere;
+    if (!bs) return;
+    for (let i = 0; i < o.count; i += 1) {
+      o.getMatrixAt(i, m4); m4.premultiply(o.matrixWorld);
+      p.setFromMatrixPosition(m4);
+      c.copy(bs.center).applyMatrix4(m4);
+      const sc = new THREE.Vector3().setFromMatrixScale(m4);
+      const r = bs.radius * Math.max(Math.abs(sc.x), Math.abs(sc.y), Math.abs(sc.z));
+      pts.push({ x: p.x, y: p.y, z: p.z, cx: c.x, cy: c.y, cz: c.z, r: r, kind: kind });
+    }
+  });
+  faunaOccluderPointsCache = pts;
+  return pts;
+}
+
+/* First spot in the tile whose ground is habitat-valid and which has no vegetation within 3.5 m of the subject; the
+ * search runs outward from the tile centre. If nothing clears, the original spot is kept and the record says so. */
+function fixtureClearing(group, ctx, base) {
+  const pts = faunaOccluderPoints();
+  const gx = group.position.x, gz = group.position.z;
+  const w = ctx.width, d = ctx.depth, ex = ctx.ex;
+  /* The ring must clear the *camera* as well as the subject: at a 3 m inspection gap a 3.5 m clearing still put the lens
+   * against a canopy, and the lift loop then turned a side view into a top-down one. 9 m clears both. */
+  for (let ring = 0; ring <= 14; ring += 1) {
+    const n = ring === 0 ? 1 : 12;
+    for (let a = 0; a < n; a += 1) {
+      const r = ring * 0.045;
+      const u = 0.5 + Math.cos((a / n) * Math.PI * 2) * r;
+      const v = 0.5 + Math.sin((a / n) * Math.PI * 2) * r;
+      if (u < 0.1 || u > 0.9 || v < 0.1 || v > 0.9) continue;
+      const x = ex.x0 + u * w, z = ex.z0 + v * d;
+      const ground = ctx.sampleGround(x, z);
+      if (!Number.isFinite(ground)) continue;
+      if (base.contact === 'land' && ground < 0.4) continue;
+      if (base.contact === 'water' && ground >= 0) continue;
+      /* Only tall vegetation constrains the view. Counting grass tufts rejected every candidate on a grass site (3,469
+       * instances in one tile), so the fixture kept its in-cover spot and the lift loop buried the camera. */
+      const blocked = pts.some(q => q.r >= 1.5 && Math.hypot(q.x - (gx + x), q.z - (gz + z)) < 5.0
+        && q.y > ground - 1 && q.y < ground + 12);
+      if (blocked) continue;
+      return Object.assign({}, base, { x: x, z: z, u: u, v: v, ground: ground, radius: 0,
+        pathStatus: 'stationary', pathProbes: 0, clearanceSource: 'fixture-clearing' });
+    }
+  }
+  return Object.assign({}, base, { clearanceSource: 'fixture-no-clearing' });
+}
+
+/* R4 (LIVE-08a): opaque scene geometry that can really hide a subject. R3 collected only instanced meshes whose `kind`
+ * was numeric or fungal — which excluded the tree canopies and trunks in the subject's own tile, the exact geometry that
+ * filled the failed R3 frames. The subject's own meshes and the transparent water surface are the only exclusions. */
+function faunaOccluders(subjectRt) {
+  const out = [];
+  scene.traverse(o => {
+    if (!(o.isMesh || o.isInstancedMesh) || !o.visible) return;
+    if (o === water) return;
+    if (subjectRt && (o === subjectRt.mesh || o === subjectRt.finMesh)) return;
+    const kind = String((o.userData && o.userData.kind) || '');
+    if (kind.indexOf('fauna') === 0) return;
+    const m = o.material;
+    if (m && (m.transparent || (typeof m.opacity === 'number' && m.opacity < 0.9))) return;
+    out.push(o);
+  });
+  return out;
+}
+
+/* World-space line of sight from the subject's body centre to the camera lens. */
+function faunaLineOfSight(origin, camPos, occluders) {
+  if (!occluders.length) return null;
+  const toCam = camPos.clone().sub(origin);
+  const dist = toCam.length();
+  if (!(dist > 0.3)) return null;
+  const ray = new THREE.Raycaster(origin, toCam.normalize(), 0.12, Math.max(0.2, dist - 0.25));
+  const hits = ray.intersectObjects(occluders, false);
+  if (!hits.length) return null;
+  const h = hits[0];
+  return { kind: String((h.object.userData && h.object.userData.kind) || h.object.name || 'mesh'),
+    object: h.object.userData && h.object.userData.kind ? h.object.userData.kind : 'mesh',
+    distance: +h.distance.toFixed(2), surfaceToCamera: +(dist - h.distance).toFixed(2) };
+}
+
+/* An explicit camera clearance volume: the camera is inside geometry when it lies inside an opaque instance's world
+ * bounding sphere. This is what "no ray intersection" could not answer — a camera buried in a canopy can miss every
+ * surface it tests and still see nothing. Coarse, conservative, and reported with the object that contains it. */
+function cameraInsideGeometry(occluders, point) {
+  const m4 = new THREE.Matrix4();
+  const p = new THREE.Vector3(), s = new THREE.Vector3();
+  for (const o of occluders) {
+    if (!o.geometry) continue;
+    /* Only instanced vegetation has a meaningful containment volume here. A terrain plate's bounding sphere encloses
+     * the space above it, so testing it reported every camera as "inside geometry"; the ray still treats terrain as an
+     * occluder, which is the correct test for a hill between lens and subject. */
+    if (!o.isInstancedMesh) continue;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    const bs = o.geometry.boundingSphere;
+    if (!bs) continue;
+    {
+      for (let i = 0; i < o.count; i += 1) {
+        o.getMatrixAt(i, m4);
+        m4.premultiply(o.matrixWorld);
+        p.copy(bs.center).applyMatrix4(m4);      // the volume's centre, not the instance's origin
+        s.setFromMatrixScale(m4);
+        const r = bs.radius * Math.max(Math.abs(s.x), Math.abs(s.y), Math.abs(s.z));
+        if (p.distanceTo(point) <= r) {
+          return { inside: true, kind: String((o.userData && o.userData.kind) || 'instanced'), instance: i,
+            radius: +r.toFixed(2) };
+        }
+      }
+    }
+  }
+  return { inside: false };
+}
+
+/* The subject is framed when its body centre projects inside the viewport with a margin, in front of the near plane. */
+function faunaFramed(origin, camY) {
+  camera.position.set(pos.x, camY, pos.z);
+  camera.rotation.set(0, 0, 0);
+  camera.rotateY(Math.PI + yaw);
+  camera.rotateX(camPitch);
+  camera.updateMatrixWorld(true);
+  const v = origin.clone().project(camera);
+  return { framed: Math.abs(v.x) <= 0.95 && Math.abs(v.y) <= 0.95 && v.z > -1 && v.z < 1,
+    ndc: [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(4)] };
 }
 
 function inspectFauna(target, gap, lift, opts) {
@@ -1763,11 +2064,13 @@ function inspectFauna(target, gap, lift, opts) {
   }
   if (!found) return { found: false, reason: 'no representative for ' + String(target) };
   const targetId = found.e.id;
+  /* `angle` orbits the camera around the subject: 0 is behind, PI/2 is a side view, PI/4 a three-quarter view. */
   const place = (hit) => {
     const wx = hit.rt.group.position.x + (hit.e.lastX || 0), wz = hit.rt.group.position.z + (hit.e.lastZ || 0);
-    const hx = Math.sin(hit.e.lastYaw || 0), hz = Math.cos(hit.e.lastYaw || 0);
+    const a = (hit.e.lastYaw || 0) + (opts && Number.isFinite(opts.angle) ? opts.angle : 0);
+    const hx = Math.sin(a), hz = Math.cos(a);
     pos.x = wx - hx * g; pos.z = wz - hz * g;
-    yaw = hit.e.lastYaw || 0;
+    yaw = a;
   };
   place(found);
   camLift = Number.isFinite(lift) ? lift : Math.max(0.6, found.e.variant.anatomy.hipHeight + 0.5);
@@ -1783,36 +2086,66 @@ function inspectFauna(target, gap, lift, opts) {
   }
   if (!settled) return { found: false, reason: 'representative left the residency set', id: targetId };
   const e = settled.e, rt = settled.rt;
+  /* Negative control: put the lens where the nearest occluder instance stands, which is the R3 failure — a camera inside
+   * foliage that sees nothing. The same gates must then refuse to qualify the view. */
+  let probe = null;
+  if (opts && opts.probeOccluder) {
+    const pts = faunaOccluderPoints();
+    const ax0 = rt.group.position.x + (e.lastX || 0), az0 = rt.group.position.z + (e.lastZ || 0);
+    /* A buried-lens control needs an occluder tall enough to matter: a grass tuft at the lens's feet blocks nothing. */
+    let best = null, bd = Infinity;
+    for (const q of pts) {
+      if (!(q.r >= 1.5)) continue;
+      const d = Math.hypot(q.x - ax0, q.z - az0);
+      if (d < bd) { bd = d; best = q; }
+    }
+    if (best && bd <= 25) {
+      /* Stand the lens at the occluder's own volume centre: that is a camera genuinely buried in foliage, which is the
+       * R3 failure. The pitch below still aims at the subject, so framing is not what refuses the view. */
+      pos.x = best.cx; pos.z = best.cz;
+      const gy0 = groundForCamera(pos.x, pos.z).height;
+      camLift = Math.max(0, best.cy - Math.max(gy0, 0) - EYE);
+      yaw = Math.atan2(ax0 - pos.x, az0 - pos.z);
+      probe = { kind: best.kind, distance: +bd.toFixed(2), radius: +best.r.toFixed(2),
+        centre: [+best.cx.toFixed(2), +best.cy.toFixed(2), +best.cz.toFixed(2)] };
+    } else {
+      probe = { kind: null, distance: null, reason: 'no occluder with radius >= 1.5 m within 25 m' };
+    }
+  }
   /* Collision-safe line of sight: lift the camera over vegetation between it and the animal. This moves the camera
    * only; nothing in the scene is hidden, moved or changed. */
   const targetY = rt.group.position.y + (e.lastY || 0) + Math.max(0.3, e.variant.anatomy.hipHeight * 0.8);
   let gy = groundForCamera(pos.x, pos.z).height;
-  let blocked = null, tries = 0;
-  const veg = [];
-  scene.traverse(o => {
-    if (!o.isInstancedMesh) return;
-    const k = o.userData.kind;
-    if (typeof k === 'number' || String(k || '').indexOf('fungus:') === 0) veg.push(o);
-  });
-  for (; tries < 10; tries++) {
+  let blocked = null, tries = 0, framed = false, ndc = null;
+  const occluders = faunaOccluders(rt);
+  /* noLift and probeOccluder are the two negative controls: either can reproduce a view that must not be qualified. */
+  const maxLift = opts && (opts.noLift || opts.probeOccluder) ? 0 : 10;
+  /* World-space, built once: x, y and z all come from the same tile translation. R3 subtracted the group's y a second
+   * time here while leaving x and z in world space, which aimed the pitch at a point kilometres away on a rebased tile. */
+  const origin = new THREE.Vector3(rt.group.position.x + (e.lastX || 0), targetY,
+    rt.group.position.z + (e.lastZ || 0));
+  for (;;) {
     gy = groundForCamera(pos.x, pos.z).height;
     const camY = Math.max(gy, 0) + EYE + camLift;
     camPitch = Math.atan2(targetY - camY, g);
-    if (!veg.length) break;
-    const origin = new THREE.Vector3(rt.group.position.x + (e.lastX || 0), targetY - rt.group.position.y,
-      rt.group.position.z + (e.lastZ || 0));
-    const toCam = new THREE.Vector3(pos.x - origin.x, camY - origin.y, pos.z - origin.z);
-    const dist = toCam.length();
-    const ray = new THREE.Raycaster(origin, toCam.normalize(), 0.15, Math.max(0.2, dist - 0.2));
-    const hits = ray.intersectObjects(veg, false);
-    if (!hits.length) break;
-    blocked = { kind: String(hits[0].object.userData.kind), distance: +hits[0].distance.toFixed(2), tries: tries };
+    const fr = faunaFramed(origin, camY);
+    framed = fr.framed; ndc = fr.ndc;
+    blocked = faunaLineOfSight(origin, new THREE.Vector3(pos.x, camY, pos.z), occluders);
+    if (!blocked || tries >= maxLift) break;
+    tries += 1;
     camLift += 1.4;
   }
+  const camY = Math.max(gy, 0) + EYE + camLift;
+  const inside = cameraInsideGeometry(occluders, new THREE.Vector3(pos.x, camY, pos.z));
+  const verdict = INSPECT_MODULE.visibilityState({ found: true, framed: framed,
+    cameraInside: inside.inside, obstructed: !!blocked });
   hud();
   const ax = rt.group.position.x + (e.lastX || 0), az = rt.group.position.z + (e.lastZ || 0);
-  return { found: true, id: e.id, plan: e.plan, form: e.form, gap: g, lift: +camLift.toFixed(2),
-    pitch: +camPitch.toFixed(3), blocked: blocked, liftTries: tries, rebase: rebases,
+  return { found: true, id: e.id, plan: e.plan, form: e.form, family: e.fixtureFamily || null, gap: g,
+    lift: +camLift.toFixed(2), pitch: +camPitch.toFixed(3), blocked: blocked, liftTries: tries, rebase: rebases,
+    visibility: verdict.state, qualified: verdict.qualified, gates: verdict.gates,
+    cameraInside: inside, framed: framed, ndc: ndc, occluders: occluders.length,
+    negativeControl: !!(opts && (opts.noLift || opts.probeOccluder)), occluderProbe: probe,
     waterHidden: !water.visible,
     animal: { x: +ax.toFixed(3), z: +az.toFixed(3) },
     camera: { x: +pos.x.toFixed(3), z: +pos.z.toFixed(3), y: +(Math.max(gy, 0) + EYE + camLift).toFixed(3) } };
@@ -2135,6 +2468,7 @@ const MAX_HISTORY = 400;                 /* bounded diagnostics: a long session 
 const profile = { planMs: [], resolveMs: [] };
 let boundaryRebuilds = 0;
 function updateResidency(force) {
+  faunaOccluderPointsCache = null;          // tile set may change; occluder positions are rebuilt on demand
   if (disposed) return;
   const now = performance.now();
   if (!force && now - lastResidency < 220) return;
@@ -2378,7 +2712,27 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
    * only isolated view available was a screenshot of whatever the walk happened to frame. The hook freezes the subject
    * and returns the fixture provenance (gap, lift, plan, form, what blocked the line of sight) so a capture can be
    * labelled as a fixture rather than presented as gameplay. Presentation only: no simulation value is written. */
-  inspect: (target, gap, lift, opts) => inspectFauna(target, gap, lift, opts),
+  inspect: (target, gap, lift, opts) => { lastInspect = inspectFauna(target, gap, lift, opts); return lastInspect; },
+  inspectionVerdict: () => (lastInspect && lastInspect.found ? { id: lastInspect.id, plan: lastInspect.plan,
+    family: lastInspect.family, visibility: lastInspect.visibility, qualified: lastInspect.qualified,
+    gates: lastInspect.gates, blocked: lastInspect.blocked, cameraInside: lastInspect.cameraInside,
+    framed: lastInspect.framed, ndc: lastInspect.ndc, occluders: lastInspect.occluders,
+    liftTries: lastInspect.liftTries, negativeControl: lastInspect.negativeControl } : null),
+  fixture: () => faunaFixtureReport(),
+  /* Where the subject actually projects, for evidence: the inspection's own numbers can agree while the rendered frame
+   * disagrees, and only this comparison tells the two apart. */
+  project: (id) => {
+    const f = faunaEntryById(id);
+    if (!f) return null;
+    const p = new THREE.Vector3(f.rt.group.position.x + (f.e.lastX || 0),
+      f.rt.group.position.y + (f.e.lastY || 0), f.rt.group.position.z + (f.e.lastZ || 0));
+    const ndc = p.clone().project(camera);
+    return { world: p.toArray().map(v => +v.toFixed(3)), ndc: ndc.toArray().map(v => +v.toFixed(4)),
+      camDistance: +p.distanceTo(camera.position).toFixed(3), cam: camera.position.toArray().map(v => +v.toFixed(3)),
+      pitch: +camPitch.toFixed(3), lift: +camLift.toFixed(3) };
+  },
+  faunaEnvelope: (id) => faunaEnvelope(id),
+  faunaPressure: (n) => faunaPressure(n),
   faunaContact: () => faunaContactReport(),
   faunaAnim: () => Object.assign({}, faunaAnim),
   /* Presentation-only surface state, for evidence: no simulation value is read or written here. */
@@ -2469,7 +2823,7 @@ window.__live = { P: P, S: S, stream: stream, tiles: tiles,
     geometries: FLORA_GEO.size, cap: FLORA_GEO_CAP, tileOrganismCap: FLORA_TILE_CAP, tileTriangleCap: FLORA_TILE_TRIS,
     variants: [...FLORA_GEO.values()].map(e => ({ key: e.key, triangles: e.triangles, crown: !!e.crown })) }),
   fauna: () => ({ enabled: FAUNA_ON, loaded: !!(FAUNA_MODULE && RIG_MODULE && FR_MODULE && FB_MODULE), error: faunaLoadError,
-    disposed: faunaDisposed, planFixture: FAUNA_PLAN_FIXTURE, variantsBuilt: faunaVariantsBuilt,
+    disposed: faunaDisposed, fixture: faunaFixtureReport(), variantsBuilt: faunaVariantsBuilt,
     variantErrors: faunaVariantErrors,
     cache: { entries: FAUNA_GEO.size, cap: FAUNA_GEO_CAP, hits: faunaCacheHits, evictions: faunaCacheEvictions,
       holds: 'cpu-anatomy-rig-and-part-plan' },
