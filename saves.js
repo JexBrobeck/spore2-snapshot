@@ -140,7 +140,7 @@
     else if (input instanceof Uint8Array) bytes = input;
     else if (input instanceof ArrayBuffer) bytes = new Uint8Array(input);
     else if (typeof input === 'string') { const s = input.trim(); if (!s) throw new Error('nothing was pasted');
-      if (s.length > MAX_FILE * 1.4) throw new Error('the pasted text is too long for a world');
+      if (s.length > MAX_FILE) throw new Error('the pasted text is too long for a world'); /* R9: the same limit a text file gets */
       if (s.startsWith(TEXT_HEAD)) { try { bytes = unb64(s.slice(TEXT_HEAD.length).replace(/\s+/g, '')); } catch (e) { throw new Error('the pasted text is damaged (not valid base64)'); } }
       else if (s[0] === '{') text = s; else throw new Error('this is not a Spore 2 world (it should start with S2W:)'); }
     else throw new Error('nothing to read');

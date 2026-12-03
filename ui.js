@@ -104,9 +104,12 @@
      * can be counted but never listed — and the count explains no individual line. */
     const LOST_N = 8;
     const ll = window.Insight && Insight.lostLines ? Insight.lostLines(planet, LOST_N) : null;
-    const lostRow = r => `<div class="lin-row"><span></span><span><b>${Saves.esc(r.name)}</b> <em>${Saves.esc(r.kind)}</em></span><span class="sh"></span><span class="dt">died in year ${r.died}${r.parentName ? ' — child of ' + Saves.esc(r.parentName) : ''}${r.years !== null ? ' — lived ' + r.years + ' years' + deepYears(r.years) : ''}</span></div>`;
+    const lostRow = r => `<div class="lin-row"><span></span><span><b>${Saves.esc(r.name)}</b> <em>${Saves.esc(r.kind)}</em></span><span class="sh"></span><span class="dt">died in year ${r.died}${r.parentName ? ' — child of ' + Saves.esc(r.parentName) : ''}${r.years !== null ? ' — lived ' + r.years + ' years' : ''}</span></div>`;
+    /* FRONTDOOR-001 R7: a lifetime is recorded in calendar years. Its geological span is only known when the record
+       kept both endpoints, which these do not, so the panel says so once instead of inventing one from the pace. */
+    const deepNote = planet.p && planet.p.geo > 1 ? '<p class="note">Lifetimes above are calendar years. (deep-time span not recorded)</p>' : '';
     const lostBlock = !ll ? '' : '<h2 style="margin:16px 0 8px">Recently lost lines</h2>' + (ll.rows.length
-      ? ll.rows.map(lostRow).join('') + (ll.held > ll.rows.length ? `<p class="note">Showing the ${ll.rows.length} most recent of ${ll.held} death records the archive still holds.</p>` : '')
+      ? ll.rows.map(lostRow).join('') + deepNote + (ll.held > ll.rows.length ? `<p class="note">Showing the ${ll.rows.length} most recent of ${ll.held} death records the archive still holds.</p>` : '')
         + (ll.lost ? `<p class="note">${ll.lost.toLocaleString()} earlier death record${ll.lost === 1 ? ' is' : 's are'} no longer held: ${ll.lost === 1 ? 'its name was' : 'their names were'} discarded when the archive filled. The count does not say which lines they were.</p>` : '')
       : `<p class="note">${planet.deadLines ? 'No line has died yet. When one does, its record is kept here.' : 'No death has been recorded in this world.'}</p>`);
     $('lin').innerHTML = fateRow + markRow + lostBlock + `<p class="note" style="margin-bottom:10px">${head}</p>` + partsRow + rows + fung + anim + (ev ? `<div class="lin-ev">Recent: ${Saves.esc(ev)}</div>` : '');
@@ -128,10 +131,6 @@
       : [['Complexity', x.nParts], ['Temperature range', `${Math.round(x.g.tOpt - x.tC)} to ${Math.round(x.g.tOpt + x.tH)} °C`], ['Rain needed', Math.round(x.rNeed) + ' mm a year'], ['Height', Math.round(x.g.h * 100) + '%'],
       ['Energy used', `${x.cost} of ${x.cap}`], ['Growth at its best', x.prod.toFixed(2) + ' kg carbon/m²'], ['Reproduction rate', (x.spread * planet.p.repRate).toFixed(2) + '×'], ['Nutritional value', Math.round(x.prod * 60 * (x.parts.fruit ? 1.5 : 1))], ['Share of land', (x.share * 100).toFixed(1) + '%']];
     const when = o => { const ago = (planet.geoYears || 0) - (o.geo || 0); return ago >= 1000 ? `${ago >= 1e6 ? (ago / 1e6).toFixed(2) + ' million' : Math.round(ago / 1000).toLocaleString() + ',000'} years ago` : `in year ${o.year !== undefined ? o.year : o.born}`; };
-  /* FRONTDOOR-001 CL-007: a duration counted in calendar years during deep time also says how much geological
-     time passed alongside it, so "lived 10 years" cannot read as ten ordinary years. */
-  const deepYears = n => { const g = planet && planet.p ? planet.p.geo || 0 : 0, y = (Number(n) || 0) * g; if (!g || !(y > 0)) return '';
-    return ' (' + (y >= 1e6 ? (y / 1e6).toFixed(y >= 1e7 ? 0 : 1) + ' million years' : Math.round(y).toLocaleString() + ' years') + ')'; };
   /* FRONTDOOR-001 CL-012: "within reach" is only for a skill whose forerunners are known. A body that allows a
      skill whose forerunners are missing says "needs X" instead of claiming it is reachable. */
   const techWhy = s => {
@@ -140,12 +139,19 @@
     const pre = need.map(w => w.replace('out of reach without ', '')).join(' and ');
     return 'Needs ' + pre + (body.length ? ' · Blocked: ' + body.join('; ') : '');
   };
-  const skills = () => { if (!x.animal) return '<div style="margin:8px 0">Only animals learn skills.</div>'; const o = Culture.outlook(x), can = o.filter(s => s.ok).length;
+  const skills = () => { if (!x.animal) return '<div style="margin:8px 0">Only animals learn skills.</div>'; const o = Culture.outlook(x), known = new Set(Object.keys(x.skills || {})), SN = {};
+      if (window.Culture) for (const k of Culture.SKILLS) SN[k.id] = k.name;
+      /* R5: "within reach" needs its prerequisites actually known, not merely possible in this body. */
+      const prereq = s => { const K = window.Culture && Culture.SKILLS.find(c => c.id === s.id); if (!K) return [];
+        return K.after.filter(a => !(Array.isArray(a) ? a.some(z => known.has(z)) : known.has(z)))
+          .map(a => Array.isArray(a) ? a.map(z => SN[z] || z).join(' or ') : (SN[a] || a)); };
+      const reach = s => { try { return Culture.check(x, s.id, known).ok; } catch (e) { return false; } };
+      const can = o.filter(s => reach(s)).length;
       const got = Object.keys(x.skills).length, L = x.learning, lg = x.skills.language && x.lang, kin = lg ? planet.animals.filter(o => o !== x && o.lang && o.skills.language).map(o => ({ o, s: Language.similarity(x.lang, o.lang), u: (x.under && x.under[o.id]) || 0 })).sort((a, b) => b.s - a.s) : [];
       const langHtml = lg ? `<div style="margin:8px 0"><b>Language: ${Saves.esc(x.lang.name)}</b>${x.lang.family !== x.lang.name ? ' (of the ' + Saves.esc(x.lang.family) + ' family)' : ''}. Fire is “${Saves.esc(x.lang.lex.fire)}”, water “${Saves.esc(x.lang.lex.water)}”, stone “${Saves.esc(x.lang.lex.stone)}”, people “${Saves.esc(x.lang.lex.people)}”. “${Saves.esc(Language.say(x.lang, ['what', 'you', 'see'], '?'))}” means “What did you see?”` + (kin.length ? '<br>' + kin.slice(0, 3).map(k => `${Saves.esc(k.o.name)} speak ${Saves.esc(k.o.lang.name)}: ${Math.round(k.s * 100)}% of words alike${k.o.lang.family === x.lang.family ? ' (related)' : ''}${k.u ? ', understood ' + Math.round(Math.max(k.s, k.u) * 100) + '% from living alongside' : ''}`).join('<br>') : '') + '</div>' : '';
       return `<div style="margin:8px 0">Skills are learned over the years, not grown. Body, brain and company decide which are within reach and how well they work. <b>${got} learned</b>, ${can} of ${o.length} within reach.</div><ol>` +
         o.map(s => { const k = x.skills[s.id], how = s.how.length ? ' (' + [...new Set(s.how)].join(', ') + ')' : '';
-          return `<li><b style="color:${s.ok ? 'inherit' : 'var(--muted)'}">${k ? '✓ ' : ''}${s.name}</b> <em>${s.tier}</em> · ${k ? `Known · works at ${Math.round(k.q * 100)}% · learned ${when(k)}${how}` : L && L.id === s.id ? `learning now, ${Math.round(L.prog * 100)}% of the way${how}` : s.ok ? `Within reach${how}` + (s.id === 'metal' && !planet.hasOre(x) ? ' · needs metal ore in its lands, or a speaking neighbour to trade for it' : '') : techWhy(s)}</li>`; }).join('') + '</ol>' + langHtml + (x.customs && x.customs.length ? '<div style="margin:8px 0"><b>Customs of their own</b> (not on any list; they made these up):</div><ol>' + x.customs.map(c => `<li><b>${c.name[0].toUpperCase() + c.name.slice(1)}</b> · ${c.what}</li>`).join('') + '</ol>' : x.skills.language ? '<div style="margin:8px 0">No customs of their own yet. A speaking people invents them as its ideas take hold.</div>' : ''); };
+          return `<li><b style="color:${reach(s) ? 'inherit' : 'var(--muted)'}">${k ? '✓ ' : ''}${s.name}</b> <em>${s.tier}</em> · ${k ? `Known · works at ${Math.round(k.q * 100)}% · learned ${when(k)}${how}` : L && L.id === s.id ? `learning now, ${Math.round(L.prog * 100)}% of the way${how}` : reach(s) ? `Within reach${how}` + (s.id === 'metal' && !planet.hasOre(x) ? ' · needs metal ore in its lands, or a speaking neighbour to trade for it' : '') : (prereq(s).length ? 'Needs ' + prereq(s).join(' and ') : techWhy(s))}</li>`; }).join('') + '</ol>' + langHtml + (x.customs && x.customs.length ? '<div style="margin:8px 0"><b>Customs of their own</b> (not on any list; they made these up):</div><ol>' + x.customs.map(c => `<li><b>${c.name[0].toUpperCase() + c.name.slice(1)}</b> · ${c.what}</li>`).join('') + '</ol>' : x.skills.language ? '<div style="margin:8px 0">No customs of their own yet. A speaking people invents them as its ideas take hold.</div>' : ''); };
     if (x && x.animal && x.grasp !== undefined) stats.push(['Body and tools', `${pc(x.grasp)}% grip, by ${x.gripBy || 'nothing'}` + (window.Tools && Tools.card(x).length ? '; holds ' + Tools.card(x).map(t => t.name).join(', ') : x.grasp < 0.3 ? ': too poor a grip to hold a tool' : '')]);
     if (x && (x.fungus || !x.animal)) { const LL = x.fungus ? FLINES : LINES; stats.push(['Parts', LL.map(ln => { const lv = ln.levels[x.L[ln.id] || 0]; return `${ln.name}: ${lv.name.toLowerCase()}${lv.gives ? ' (' + lv.gives + ')' : ''}`; }).join('; ')]); }
     if (x && x.animal && planet.settlements.some(s => s.sp === x.id)) { const M = Memory.strongest(planet, x, 3), md = Memory.mood(planet, x), tt = Memory.turnText(planet, x);

@@ -87,3 +87,27 @@ recorded at any point.
   captured), and the base `5011a3c` before-captures to pair with them.
 - The reference suite (`tests/ref_planets.js`) was not run here; C-A2's base run is the pin to compare against.
 - CL-014 covers banners and the tray; the Peoples feed and Why? sheet still draw recorded text as recorded.
+
+## R1–R13 (revision 1) — status on this branch
+
+Run in the host browser against this branch served on `127.0.0.1:8731` (dev rendering, not the formal
+capture set — that waits for GPT-6.2's re-audit, per the Director).
+
+| # | Status | Evidence |
+|---|---|---|
+| R1 | Closed | `deepYears` moved out of `orgCard` and dropped: the lineage panel renders (4,277 chars) over `mature` with deep time at year 148 and raises no error. `lostRow` no longer calls it. |
+| R2 | Closed | `kill` carries `data-danger="Kill species"`; the rail icon shows "This can't be undone. Kill species?" with **Cancel** focused and not armed after Cancel. New planet / New solar system are in the Danger group with the deck's question. |
+| R3 | Closed | At 1400×850 all five view buttons are 48 px tall, widths 51/41/31/45/35, none `scrollWidth > clientWidth`, the group fits the stage. At 400×850: 186 px wide, 2 columns, 48 px tall, no clipping. |
+| R4 | Closed (see note) | The toggle exists at every width (CSS hides it above 520), sits at y=686 clear of the Next card (y=289, h=60), and pressing Play at 400 folds the rail; the toggle restores it. Framing flies the camera to the centroid of the **largest 4-connected land component** (1,170 tiles) via `camFly`, and re-frames on a replaced world. |
+| R5 | Closed (code) | `insight.tech` and `ui.skills` now mark a skill reachable only when `sk.after` prerequisites are in the body's known set; otherwise blocked, with `Needs … first`. Not yet exercised on a people who lack a prerequisite — no such fixture was available here. |
+| R6 | Closed (code) | Recent rows carry `data-ledger="<entry id>"`; a click opens `Story.show({type:'event', id})` for that exact entry, falling back to text only when the id is gone. Not exercised live (the young world has no ledger rows). |
+| R7 | Closed | The pace × calendar lifetime multiplication is gone; lifetimes show in calendar years and the panel prints "(deep-time span not recorded)" when deep time is active and there are rows. No schema change. |
+| R8 | Closed | `frame.js` banner() runs the formatter, so frame banner calls are covered. The deck's §8 strings: "Built storage pits", "Galkorholm grew into a village", "Galkora: Imisa resolved", "The Gripper had an idea of their own", "… in 1 year" all verified in the page. |
+| R9 | Closed | Pasted text and encoded text files now share the stricter `MAX_FILE` pre-decode limit; no limit was relaxed. |
+| R10 | Closed | Welcome's fourth step is the Close-up invitation; 3D on the map opens the Switch/Stay prompt; the rate and the Deep time button are `white-space: nowrap`. |
+| R11 | Closed (code) | `.fr-tool` shows its label after a 450 ms touch long-press (pointerup/cancel/move clears it). Not exercised on a touch device in this run. |
+| R12 | Closed (code) | `.ed-btns` is a two-column grid with 44 px buttons, so Evolve/Devolve keep the same positions for every component. Not exercised on the editor grid here. |
+| R13 | Closed | `?frame=0` still boots the old layout with no errors; a resize to 400 px keeps the toggle present and no overlap. |
+
+**Formal captures:** not run in this session. They run on the corrected successor after the re-audit, as the
+Director's sequence says; this host run covered dev rendering only.

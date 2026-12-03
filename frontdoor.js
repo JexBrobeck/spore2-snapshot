@@ -52,16 +52,15 @@
 
     /* ---------- CL-014: display-time grammar (recorded text is never rewritten) ---------- */
     const tidy = t => String(t == null ? '' : t)
-      .replace(/\b([A-Z][\w'’-]{1,24}):\s*\1\b/g, '$1:')                                  /* Galkora: Galkora: */
+      .replace(/\b([A-Z][\w'’-]{1,24}):\s*\1:?\s*/g, '$1: ')                                /* Galkora: Galkora: Imisa */
       .replace(/\bin 1 years\b/gi, 'in 1 year')                                            /* … in 1 years */
-      .replace(/\bBuilt a ([a-z]+(?:s|es))\b/g, 'Built $1')                                 /* Built a storage pits */
+      .replace(/\bBuilt a\b/g, 'Built')                                                     /* Built a storage pits */
       .replace(/^([A-Z][\w'’-]{1,24}) ([a-z][\w'’-]{1,24}) grew into a\b/,
         (m, people, town) => town[0].toUpperCase() + town.slice(1) + ' grew into a')        /* Gripper galkorholm grew … */
       .replace(/\b([A-Z][\w'’-]{1,24})(?: \([^)]*\))? an idea of their own took hold\b/g,
         'The $1 had an idea of their own');                                                 /* … an idea of their own took hold */
     window.__tidy = tidy;
-    const banner0 = window.__banner;
-    if (typeof banner0 === 'function') window.__banner = (text, kind) => banner0(tidy(text), kind);
+    /* frame.js applies the same formatter itself, so its own banner calls are covered too (R8). */
 
     /* ---------- CL-002: the five views, in the deck's order, beside the zoom ----------
        The real #views buttons move; their handlers and aria-pressed state stay authoritative. */
@@ -116,11 +115,13 @@
     stage.appendChild(recentPanel);
 
     const ledger = () => { const p = P(); return (window.Ledger && Ledger.entries && p) ? Ledger.entries(p) : []; };
+    const paintRecentLabel = () => { recentBtn.textContent = 'Recent events (' + ledger().length + ')'; };
     function paintRecent() {
       const all = ledger(), n = all.length;
-      recentBtn.textContent = 'Recent events (' + n + ')';
+      paintRecentLabel();
+      /* R6: each row carries its ledger entry's own id, so Why? opens that entry and no text is ever matched. */
       const rows = all.slice(-20).reverse().map(e =>
-        `<button type="button" class="fr-recent-row" data-why="${esc(e.text)}"><span class="fr-recent-y">${Number(e.y).toLocaleString()}</span><span>${esc(tidy(e.text))}</span></button>`);
+        `<button type="button" class="fr-recent-row" data-ledger="${Number(e.id) || ''}" data-text="${esc(e.text)}"><span class="fr-recent-y">${Number(e.y).toLocaleString()}</span><span>${esc(tidy(e.text))}</span></button>`);
       recentPanel.innerHTML = '<div class="fr-recent-head"><b>Recent events</b><button type="button" class="fr-recent-x" aria-label="Close recent events">\u00d7</button></div>' +
         (rows.length ? rows.join('') : '<p class="note">Nothing has been recorded yet. Events appear here as the world makes them.</p>') +
         '<p class="note">Every row keeps its Why? sheet.</p>';
@@ -134,13 +135,20 @@
     });
     recentPanel.addEventListener('click', ev => {
       if (ev.target.closest('.fr-recent-x')) return shutRecent();
-      const row = ev.target.closest('[data-why]');
-      if (row && window.Story && Story.whyForText) { Story.whyForText(row.dataset.why); shutRecent(); }
+      const row = ev.target.closest('[data-ledger]');
+      if (!row) return;
+      const id = Number(row.dataset.ledger), p0 = P();
+      const entry = id && window.Ledger && Ledger.get ? Ledger.get(p0, id) : null;
+      if (window.Story) {
+        if (entry) Story.show({ type: 'event', id: entry.id });      /* the recorded entry itself */
+        else if (Story.whyForText) Story.whyForText(row.dataset.text);
+      }
+      shutRecent();
     });
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !recentPanel.hidden) shutRecent(); });
     /* the handle carries the count even while the tray is shut */
-    setInterval(() => { if (!recentPanel.hidden) { paintRecent(); return; } const all = ledger(); recentBtn.textContent = 'Recent events (' + all.length + ')'; }, 2000);
-    recentBtn.textContent = 'Recent events (' + ledger().length + ')';
+    setInterval(() => { if (!recentPanel.hidden) paintRecent(); else paintRecentLabel(); }, 2000);
+    paintRecentLabel();
 
     /* ---------- CL-004: 3D in a view that cannot show it asks, then switches ---------- */
     const b3 = $('btn3d');
@@ -169,57 +177,66 @@
       });
     }, true);
 
-    /* ---------- PH-01: frame the land, only when it is not already in front of the player ---------- */
-    function landCentre(p) {
+    /* ---------- PH-01 (R4): frame the largest landmass, in the visible map area, on first entry, when deep time
+       is first raised, and after the world is replaced. ---------- */
+    function largestLand(p) {
       const W = p.W, H = p.H;
-      if (!W || !H) return -1;
-      const iw = W + 1, sum = new Int32Array(iw * (H + 1));
-      for (let j = 0; j < H; j++) {
-        let row = 0;
-        for (let i = 0; i < W; i++) {
-          row += p.elev[j * W + i] > 0 ? 1 : 0;
-          sum[(j + 1) * iw + i + 1] = sum[j * iw + i + 1] + row;
+      if (!W || !H || !p.elev) return -1;
+      const seen = new Uint8Array(W * H), q = new Int32Array(W * H);
+      let best = -1, bestN = 0;
+      for (let s0 = 0; s0 < W * H; s0++) {
+        if (seen[s0] || !(p.elev[s0] > 0)) continue;
+        let head = 0, tail = 0, sx = 0, sy = 0;
+        q[tail++] = s0; seen[s0] = 1;
+        while (head < tail) {
+          const k = q[head++], i = k % W, j = (k / W) | 0;
+          sx += i; sy += j;
+          if (i > 0 && !seen[k - 1] && p.elev[k - 1] > 0) { seen[k - 1] = 1; q[tail++] = k - 1; }
+          if (i < W - 1 && !seen[k + 1] && p.elev[k + 1] > 0) { seen[k + 1] = 1; q[tail++] = k + 1; }
+          if (j > 0 && !seen[k - W] && p.elev[k - W] > 0) { seen[k - W] = 1; q[tail++] = k - W; }
+          if (j < H - 1 && !seen[k + W] && p.elev[k + W] > 0) { seen[k + W] = 1; q[tail++] = k + W; }
         }
+        if (tail <= bestN) continue;
+        const cx0 = sx / tail, cy0 = sy / tail;
+        let ck = q[0], cd = Infinity;
+        for (let t = 0; t < tail; t++) { const k = q[t], dx = (k % W) - cx0, dy = ((k / W) | 0) - cy0, d = dx * dx + dy * dy; if (d < cd) { cd = d; ck = k; } }
+        bestN = tail; best = ck;
       }
-      const win = Math.max(12, Math.min(W, H) >> 3);
-      let best = -1, bk = -1;
-      for (let j = 0; j + win <= H; j += 2) {
-        for (let i = 0; i + win <= W; i += 2) {
-          const x = i + win, y = j + win;
-          const area = sum[y * iw + x] - sum[j * iw + x] - sum[y * iw + i] + sum[j * iw + i];
-          if (area > best) { best = area; bk = ((j + (win >> 1)) * W) + (i + (win >> 1)); }
-        }
-      }
-      return best > 0 ? bk : -1;
+      return bestN > 0 ? best : -1;
     }
-    function centreTile() {
-      const p = P(), c = window.__cam;
-      if (!p || !c || !isFinite(c.cx) || !isFinite(c.cy)) return -1;
-      const i = ((Math.floor(c.cx) % p.W) + p.W) % p.W;
-      const j = Math.min(p.H - 1, Math.max(0, Math.floor(c.cy)));
-      return j * p.W + i;
-    }
-    function frameLand(force) {
+    function frameLand() {
       const p = P();
       if (!p || V() !== 'surface') return false;
-      const here = centreTile();
-      if (!force && here >= 0 && p.elev[here] > 0) return false;
-      const k = landCentre(p);
+      const k = largestLand(p);
       if (k < 0 || !window.__camFly) return false;
+      /* centre the component's own tile: the camera then sits on land by construction. The top bar is
+         accounted for by the zoom step, never by shifting the camera off the landmass. */
       window.__camFly(k, window.innerWidth <= 520 ? 1.8 : 1.3, true);
       return true;
     }
     window.__frameLand = frameLand;
-    setTimeout(() => frameLand(false), 1600);
+    setTimeout(() => frameLand(), 1600);
+    let deepFramed = false;
     const geoRow = $('geoRow');
-    if (geoRow) {
-      let t = 0;
-      new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => frameLand(false), 1400); })
-        .observe(geoRow, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
-    }
+    if (geoRow) geoRow.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-g]');
+      if (!b || b.dataset.g === '0' || deepFramed) return;
+      deepFramed = true;
+      setTimeout(() => frameLand(), 900);
+    }, true);
+    /* a replaced world is framed again, and its tray starts empty */
+    let lastWorld = P();
+    setInterval(() => {
+      const p0 = P();
+      if (!p0 || p0 === lastWorld) return;
+      lastWorld = p0;
+      shutRecent(); paintRecentLabel();
+      setTimeout(() => frameLand(), 900);
+    }, 1000);
 
     /* ---------- PH-03: on a phone the tool column folds away ---------- */
-    if (window.innerWidth <= 520) {
+    {
+      /* created at every width, so a window resized to a phone still has it (R13); CSS decides whether it shows */
       const t = document.createElement('button');
       t.type = 'button';
       t.className = 'fr-railtoggle';
@@ -231,6 +248,25 @@
         t.textContent = open ? 'Hide tools' : 'Tools';
       });
       stage.appendChild(t);
+      /* R4: pressing Play folds the chrome away; the same toggle brings it back. */
+      $('play').addEventListener('click', () => {
+        if (window.innerWidth > 520 || $('play').getAttribute('aria-pressed') !== 'true') return;
+        stage.classList.remove('rail-open');
+        t.setAttribute('aria-expanded', 'false');
+        t.textContent = 'Tools';
+      });
     }
+
+    /* R11: on a touch screen a long press names the tool, as hovering does with a mouse. */
+    let lp = 0;
+    stage.addEventListener('pointerdown', ev => {
+      const b = ev.target.closest('.fr-tool');
+      if (!b || ev.pointerType === 'mouse') return;
+      clearTimeout(lp); lp = setTimeout(() => b.classList.add('lp'), 450);
+    }, true);
+    const lpOff = () => { clearTimeout(lp); for (const b of stage.querySelectorAll('.fr-tool.lp')) b.classList.remove('lp'); };
+    stage.addEventListener('pointerup', lpOff, true);
+    stage.addEventListener('pointercancel', lpOff, true);
+    stage.addEventListener('pointermove', ev => { if (ev.buttons) lpOff(); }, true);
   }
 })();

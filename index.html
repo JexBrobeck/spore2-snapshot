@@ -288,7 +288,7 @@ body.using3d #map { visibility: hidden; }
     <button data-tool="dust" data-need="dust" aria-pressed="false">Remove dust</button>
     <button data-tool="sow" data-need="sow" aria-pressed="false">Sow seeds</button>
     <button data-tool="moveplants" data-need="moveplants" aria-pressed="false">Move plants</button>
-    <button data-tool="kill" data-need="kill" aria-pressed="false">Kill species</button>
+    <button data-tool="kill" data-need="kill" data-danger="Kill species" aria-pressed="false">Kill species</button>
     <button data-tool="omen" data-need="omen" aria-pressed="false">Send an omen</button>
     <button data-tool="dream" data-need="dream" aria-pressed="false">Send a dream</button>
     <button data-tool="artifact" aria-pressed="false">Place artifact</button>
@@ -372,11 +372,10 @@ body.using3d #map { visibility: hidden; }
   </section>
   <section class="tabpanel" id="tab-game" data-tabpanel="game" hidden>
   <div class="row">
-    <button id="newp" data-danger="Replace this planet">New planet</button>
     <button id="earth" data-confirm="Tap again: reset this planet">Reset to Earth-like</button>
     <button id="barren" data-confirm="Tap again: replace with a barren world">New barren planet</button>
-    <button id="newsys" data-danger="Replace the whole system">New solar system</button>
   </div>
+  <div class="fr-danger"><h3>Danger</h3><p>This cannot be undone. It replaces the planet you are playing, or the whole system around it.</p><div class="row"><button id="newp" data-danger="Replace this planet">New planet</button><button id="newsys" data-danger="Replace the whole system">New solar system</button></div></div>
   <div id="saves" class="sv"></div>
   <div id="savemsg" role="status" style="min-height:2.8em;font-size:13px;color:var(--muted)">Not saved yet. The game also saves itself every two minutes while it runs, and before anything that can't be undone.</div>
   <div id="clockmsg" style="height:2.8em;overflow:hidden;font-size:13px;color:var(--muted)">Life and culture need deep time. History needs it slower: the clock eases itself down when a people starts farming, and again at industry.</div>

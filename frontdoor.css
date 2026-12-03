@@ -3,19 +3,22 @@
 
 /* CL-002: the five views, named, beside the zoom controls. */
 #views.fr-views {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; width: 168px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; width: 210px;
   background: color-mix(in srgb, var(--panel) 88%, transparent);
   border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
   border-radius: 10px; box-shadow: 0 4px 16px rgba(0, 0, 0, .28);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
-#views.fr-views button { min-height: 32px; padding: 2px 1px; font: 600 11px var(--display); border-radius: 7px; }
+#views.fr-views button { min-height: 44px; padding: 4px 2px; font: 600 11px var(--display); border-radius: 7px; line-height: 1.15; }
 #views.fr-views button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+/* the phone-only tools toggle exists at every width; the phone block below turns it on */
+.fr-railtoggle { display: none; }
 
 /* CL-002: every rail tool states its name on hover or keyboard focus; a tap on a phone shows the same name
    in the tool card that was already there. */
 .fr-tool { position: relative; }
-.fr-tool:hover::after, .fr-tool:focus-visible::after {
+.fr-tool:hover::after, .fr-tool:focus-visible::after, .fr-tool.lp::after {
   content: attr(aria-label); position: absolute; left: 44px; top: 50%; transform: translateY(-50%);
   white-space: nowrap; padding: 3px 8px; border-radius: 6px; background: rgba(15, 22, 34, .92); color: #fff;
   font: 600 11.5px var(--display); pointer-events: none; z-index: 9;
@@ -72,13 +75,16 @@
 .fr-danger p { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
 .fr-danger button { background: #c63d2f; border-color: #c63d2f; color: #fff; }
 
-/* CL-009a: Evolve and Devolve keep the same two positions for every component and every kingdom. */
+/* CL-009a (R12): Evolve and Devolve keep the same two positions for every component and every kingdom.
+   The organism editor's own controls are .ed-btns; .dline is the lineage list's row. */
 .dline { grid-template-columns: minmax(72px, 96px) 44px 1fr 44px; }
+.ed-btns { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.ed-btns button { min-height: 44px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* PH-04: the speed row keeps its geometry when the Deep time label changes width. */
 .fr-speed button { width: 44px; min-width: 44px; flex: 0 0 44px; font-variant-numeric: tabular-nums; }
 .fr-dt { width: 82px; min-width: 82px; }
-.fr-rate { min-height: 15px; }
+.fr-rate { min-height: 15px; white-space: nowrap; }
 
 /* PH-03: a phone collapses chrome during play. The tile card becomes a bounded bottom sheet, the tool
    column folds behind one toggle, and the controls keep their own fixed sizes. */
@@ -90,12 +96,13 @@
   .fr-icon { width: 36px; height: 36px; }
   .fr-speed button { width: 40px; min-width: 40px; flex: 0 0 40px; }
   .fr-dt { width: 66px; min-width: 66px; }
-  #views.fr-views { width: 138px; }
-  #views.fr-views button { min-height: 30px; font-size: 10px; }
+  #views.fr-views { width: 186px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #views.fr-views button { min-height: 44px; font-size: 10px; padding: 3px 2px; }
   .fr-tool { width: 34px; height: 34px; }
   .fr-railtoggle {
-    position: absolute; z-index: 6; left: calc(var(--safeL) + var(--pad));
-    top: calc(var(--safeT) + var(--pad) + 200px + var(--st, 0px));
+    display: block;
+    position: absolute; z-index: 3; left: calc(var(--safeL) + var(--pad));
+    bottom: calc(var(--safeB) + var(--pad) + 118px); /* clear of the Next card at every height */
     padding: 6px 12px; min-height: 38px; font: 600 11.5px var(--display);
   }
   #stage:not(.rail-open):not(.sysview) .fr-tools { display: none; }
