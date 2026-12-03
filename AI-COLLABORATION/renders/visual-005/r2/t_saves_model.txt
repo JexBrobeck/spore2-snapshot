@@ -1,0 +1,17 @@
+PASS The v89 save (version 1) opens and upgrades to version 2 — expected from 1 to 2, measured from 1 to 2
+PASS The upgraded v89 world is healthy — expected no bad values, measured none
+PASS A save from a newer version is refused — expected refused: newer version, measured the save was made by a newer version of the game (save version 99; this game reads up to 2)
+PASS A save with no version is refused — expected refused: no version, measured the save has no version number
+PASS A broken reference is refused — expected refused, measured the save points at a part that is not there
+PASS A cut-short number list is refused — expected refused, measured a number list is cut short
+PASS The tree keeps shared parts shared, cycles, Map, Set, undefined and $ keys — expected all kept, measured checked
+PASS A save with NaN anywhere in its maps is refused, not only in the core ones — expected all 6 refused, measured 6 of 6 refused
+PASS A save whose lineage cover holds a value that is not a number is refused — expected refused, measured planet Ixlo: a lineage's cover holds an impossible value
+PASS A save whose names carry markup opens, with every < and > made inert — expected opened, brackets left inert, measured ACCEPTED, 1 changed, no string left with < or >: true
+PASS A world with < in a player name and a lineage name opens from a real save, and both are made inert — expected opened, no lockout, measured ACCEPTED, 2 changed, player "Bren‹dan"
+PASS The panels escape what they draw (the one helper ui.js, places.js and closeview.js use) — expected every & < > " and ' escaped, measured &lt;b&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/b&gt;
+PASS The markup case plants its payload in all six kinds of saved text — expected all six: species name, animal name, town name, realm name, ledger event text, language lexeme, measured all six planted
+PASS Markup in a species, animal, town, realm, lexeme and event text opens with every bracket inert — expected all six made inert, none left, measured ACCEPTED, 6 changed, 0 string(s) still holding < or >
+PASS The escape helper leaves no live bracket in that payload — expected brackets escaped, text kept, measured &lt;img src=x onerror=&quot;window.__audit=1&quot;&gt;
+15 passed, 0 failed
+NUMBERS {}

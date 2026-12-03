@@ -1,0 +1,20 @@
+PASS frame.js reads every real suspension condition — save hold, view pause, requested
+PASS frame.js states requested, manual and view suspension separately
+PASS frame.js reads the armed tool from the whole document — includes tools outside #tools
+PASS frame.js describes target requirements per tool
+PASS Escape disarms before it closes a panel
+PASS The panel is named by its title element
+PASS Panel focus is moved in and restored out
+PASS frame.js exposes read-only diagnostics for the UI state
+PASS No document-wide attribute observer remains
+PASS view.js builds travel crumbs as buttons
+PASS Crumbs carry travel names and a current page
+PASS Keyboard travel keeps focus on the trail
+PASS Selection is distinguished from travel
+PASS The rail wraps on phones instead of hiding state
+PASS Phone crumbs stay one scrollable line
+PASS Crumb buttons are sized for touch on phones
+PASS The armed notice sits with the clock, not over the map
+PASS Reduced motion is honoured for the new chrome
+PASS No simulation, clock, save or renderer file is modified — rame.css, frame.js, view.js, AI-COLLABORATION/renders/visual-005/r2/, node_modules/, tests/t_visual005_r2.js, tests/v_visual005_r2.js
+19 passed, 0 failed
