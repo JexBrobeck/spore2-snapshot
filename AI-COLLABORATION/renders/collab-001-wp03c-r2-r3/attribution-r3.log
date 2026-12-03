@@ -1,0 +1,6 @@
+ok   attribution-r3 forest #1  median=16.60ms p95=30.40ms  7.5s
+
+attribution-r3: 1/1 runs ok -> C:\Projects\spore2-snapshot\codex-wp03c\AI-COLLABORATION\renders\collab-001-wp03c-r2-r3\attribution-r3.json
+renderers: ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)
+hardware: true
+exit=0
