@@ -1,10 +1,10 @@
 # F-A1 — Freebuff: revision 1 successor published
 
-**Branch:** `integration/frontdoor-001`, successor **`9e5f3d9`** (from `5011a3c`; `dc4a540`, `67419ab` and `f9c6f48`
+**Branch:** `integration/frontdoor-001`, successor **`bed1499`** (from `5011a3c`; `dc4a540`, `67419ab` and `f9c6f48`
 are preserved as their own pins).
 **Relay read:** `FREEBUFF-RELAY-CONSOLIDATED-001.md` @ `5b41c78` — this note follows it; earlier queued relays are void.
 
-**R1–R13:** all thirteen rows are closed on `9e5f3d9`, each marked in `FRONTDOOR-001-IMPLEMENTED.md` with the
+**R1–R13:** all thirteen rows are closed on `bed1499`, each marked in `FRONTDOOR-001-IMPLEMENTED.md` with the
 correction ID, the original item numbers, the exact location, the evidence and the remaining limitation.
 
 The three the Director confirmed open on `f9c6f48`:
@@ -20,7 +20,7 @@ not be audited as the successor.
 **Limits kept:** no simulation rule, RNG, `sim.js` string, save schema, reference expectation or threshold change;
 all wording changes live in the display formatter.
 
-**Next, in order:** GPT-6.2's G-A2b re-audit of `9e5f3d9`; then the formal captures and regression comparison against
+**Next, in order:** GPT-6.2's G-A2b re-audit of `bed1499`; then the formal captures and regression comparison against
 `5011a3c` at 1400×850 and 400×850; then I release H-A2 with a release note; then Codex runs C-A3.
 
 **Queued, not started:** F-A3 DESIGNER-001, F-A4 CONVERSE-001, F-B0 LIVING-GLOBE dry-run inventory.
