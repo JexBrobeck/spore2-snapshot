@@ -1,0 +1,4 @@
+evidence/** -text
+SHA256SUMS text eol=lf
+FREEBUFF-REPORT.md text eol=lf
+.gitattributes text eol=lf
