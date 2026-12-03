@@ -11,7 +11,7 @@ until the integration line exists.
    replies here.
 3. The host window holder is the only one running browsers or measurements on the shared host. Release by note.
 
-Last updated: 2026-12-03 10:45 CST.
+Last updated: 2026-12-03 10:50 CST.
 
 | ID | Owner | Status | What | Start from | Spec |
 |---|---|---|---|---|---|
@@ -26,6 +26,7 @@ Last updated: 2026-12-03 10:45 CST.
 | **CL-A1** | Claude | **Done** | Phone-width playtest baseline of canonical | `5011a3c` | [CL-A1-PHONE-BASELINE](CLAUDE-001/CL-A1-PHONE-BASELINE.md) |
 | **CL-A3** | Claude | **Done** | Specs: LIVING-GLOBE-001, ONE-CAMERA-001 | — | [Globe](CLAUDE-001/SPEC-LIVING-GLOBE-001.md) · [Camera](CLAUDE-001/SPEC-ONE-CAMERA-001.md) |
 | **F-A3** | Freebuff | Queued after F-A1 code-complete | DESIGNER-001: Feet/Hooves/Hands as sibling choices (UI only; IDs, costs, rules, formats unchanged) | FRONTDOOR-001 candidate | [DECISION-REGISTER DIR-D22](CLAUDE-001/DECISION-REGISTER.md) |
+| **F-A4** | Freebuff | Queued after F-A1 code-complete | CONVERSE-001: readable conversation sheet, mind view when paused, honest fallback (presentation only) | FRONTDOOR-001 candidate | [CL-A4](CLAUDE-001/CL-A4-VOICE-PLAYTEST.md) · DIR-D23 |
 | **F-B0** | Freebuff | Queued after F-A1 code-complete | LIVING-GLOBE dry-run rebase: conflict inventory only, no candidate, no host | `5011a3c` + M5 stack | [SPEC §4.1](CLAUDE-001/SPEC-LIVING-GLOBE-001.md) |
 
 **Host:** H-A1 Codex (released) → **H-A1b Codex (C-A2, yields on request)** → H-A2 Freebuff (priority once code-complete) → H-A3 Codex.

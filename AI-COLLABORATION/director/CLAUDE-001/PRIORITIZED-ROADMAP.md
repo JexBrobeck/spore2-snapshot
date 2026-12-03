@@ -16,7 +16,8 @@ after independent verification.
 | 6 | **LIVING-GLOBE-001**: M2→M5 stack rebased onto the A line; worker/cache lifecycle verified | B | Readable living globe; drag to spin | Phase C |
 | 7 | **ONE-CAMERA-001**: continuous zoom across scales (owner request, 25 Nov) | C | One gesture from solar system to a single animal | Phase D/E presentation |
 | 8 | **FACE-OF-LIFE-001**: organisms legible at gameplay distance in style B; VIS-LAB-001 resumes | D | Animals you can see, tell apart, and read traits from | — |
-| 9 | **THE-VOICE-001**: optional questions to individuals/peoples via AI voice | E | The project's signature: ask the world what happened | — |
+| 1b | **DESIGNER-001** + **CONVERSE-001**: limb siblings; readable conversation and mind view (presentation only) | A2 | The signature feature (individual brains, evolved language, grounded answers) becomes readable | — |
+| 9 | **THE-VOICE-002** (redefined, DIR-D24): optional LLM voice grounded strictly in the existing dossier | E | Open questions answered in character, without invented facts | — |
 | — | M6 production terrain, WP-03c R6, new PERF-003 candidates, WORLD-PERSISTENCE R5+ | **Paused for new rounds through Phase B [Owner]** | — | — |
 
 ## Phase gates (all phases)

@@ -147,3 +147,15 @@ independent source review. Proposed experiments unrun.
 | DIR-D20 | **CL-011:** the `mature` recipe grants nine starter skills at q=0.8 after 41 years. | **Closed: fixture construction, not a defect.** CL-020 (stale fixed names in fixtures) is noted alongside. Any fixture regeneration is a separate decision because fixtures are reference evidence. | Director |
 | DIR-D21 | **CL-013:** same displayed metric; 9→33 towns, about 9.24× population in 28 years. Plausible mechanisms named; no causal reproduction. | **No tuning.** Queue a matched-replay attribution study as **C-X2** after Phase B. Settlement pacing becomes a Phase C+ balance question, noting the owner's earlier wish for later settlement. | Director |
 | DIR-D22 = **DIR-D13 resolved** | **CL-009b:** the model treats feet, hooves and hands as categorical alternatives (`sim.js` comment: "Not a ladder"). The editor's ±1 control imposes a ladder. | **Authorize a UI-only correction as its own candidate, DESIGNER-001** (not smuggled into F-A1, per the auditor). Sibling choice for Feet / Hooves / Hands gated by Legs, Plain tips as reset. **Preserve numeric IDs, costs, traits, validator, mutation probabilities and save/library/export format.** Audit every designer entry point first. Acceptance = GPT-6.2's proposed experiment in full (direct sibling selection, no forced hooves, negative cases, byte-compatible library/export/import, no RNG/world change from editing, natural-mutation behaviour unchanged at fixed seeds, reference tests with BASELINE-001 reproduced exactly). Owner Freebuff (F-A3), cut from the FRONTDOOR-001 candidate after F-A1 is code-complete. Codex verifies, GPT-6.2 audits. | Director (DELEG-001), auditor-recommended |
+
+---
+
+## Voice playtest decisions (appended 2026-12-03 10:50 CST)
+
+Evidence: `CL-A4-VOICE-PLAYTEST.md`, `evidence/voice/`.
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D23 | **CONVERSE-001** authorized as a Phase A2 presentation-only candidate (owner Freebuff, F-A4, after F-A1 code-complete, cut from the FRONTDOOR-001 candidate). Scope: VO-01…VO-06 as specified in CL-A4. Brain, language, dossier generation and all simulation state are untouched. Text-source stop rule applies. Codex verifies; GPT-6.2 audits. | Director (DELEG-001) |
+| DIR-D24 | Phase E is redefined as **THE-VOICE-002**: an optional LLM voice through the existing endpoint, grounded strictly in the existing dossier (phrases, never invents), with the built-in voice as default and fallback. It replaces "THE-VOICE-001" in PRIORITIZED-ROADMAP. | Director (DELEG-001) |
+| DIR-D25 | F-A1 item 1 (welcome rewrite) gains one closing line pointing to Close-up conversation. It's copy only and stays within the 19 items. | Director |
