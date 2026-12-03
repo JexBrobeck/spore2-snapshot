@@ -1106,8 +1106,11 @@ if (FAUNA_ON) {
  * the uploaded geometry is the two shared geometries above, which eviction never touches. Eviction is least-recently
  * used, bounded, and counted. */
 function faunaVariantFor(entry) {
+  const anatomyKey = entry.anatomy
+    ? Object.keys(entry.anatomy).sort().map(k => k + ':' + entry.anatomy[k]).join(',')
+    : '';
   const key = entry.plan + '|' + entry.mass.toFixed(3) + '|t' + entry.tailSegs + '|n' + entry.neck.toFixed(3)
-    + '|s' + entry.shapeKey + '|' + entry.seed;
+    + '|s' + entry.shapeKey + '|a' + anatomyKey + '|' + entry.seed;
   const hit = FAUNA_GEO.get(key);
   if (hit) {
     FAUNA_GEO.delete(key); FAUNA_GEO.set(key, hit);
@@ -1121,7 +1124,8 @@ function faunaVariantFor(entry) {
   }
   let rec;
   try {
-    const an = FAUNA_MODULE.anatomy(entry.seed, entry.plan, { mass: entry.mass, tailSegs: entry.tailSegs, neck: entry.neck });
+    const an = FAUNA_MODULE.anatomy(entry.seed, entry.plan,
+      Object.assign({ mass: entry.mass, tailSegs: entry.tailSegs, neck: entry.neck }, entry.anatomy || {}));
     const rig = RIG_MODULE.buildRig(an);
     const body = FB_MODULE.bodyParts(entry.sp, an);
     rec = { key: key, plan: entry.plan, anatomy: an, rig: rig, bones: rig.joints.length, body: body,
@@ -1202,23 +1206,40 @@ function faunaSpot(ctx, sp, pick) {
    * could never be shown in its own habitat and why the flyer was grounded on terrestrial anatomy. */
   const contact = FAUNA_FIXTURE ? FAUNA_FIXTURE.contact : FR.contactFor(sp);
   const ex = ctx.ex, w = ctx.width, d = ctx.depth;
-  const u = 0.16 + 0.68 * FR.hash01(pick.key + '|u');
-  const v = 0.16 + 0.68 * FR.hash01(pick.key + '|v');
+  let u = 0.16 + 0.68 * FR.hash01(pick.key + '|u');
+  let v = 0.16 + 0.68 * FR.hash01(pick.key + '|v');
+  /* A water fixture cannot use a random point: the first near tile at a coast is mostly shore, and the sampled point was
+   * rejected before the animal was ever admitted. Scan the tile for the deepest water the tile holds, with a real depth
+   * margin, rather than asking chance to find the sea. */
+  if (FAUNA_FIXTURE && contact === 'water') {
+    let best = null;
+    for (let i = 1; i < 10; i += 1) {
+      for (let j = 1; j < 10; j += 1) {
+        const uu = 0.08 + 0.84 * (i / 10), vv = 0.08 + 0.84 * (j / 10);
+        const g = ctx.sampleGround(ex.x0 + uu * w, ex.z0 + vv * d);
+        if (!Number.isFinite(g) || -g < 0.35) continue;
+        const score = -g + 0.02 * FR.hash01(pick.key + '|s' + i + ',' + j);
+        if (!best || score > best.score) best = { u: uu, v: vv, score: score, depth: -g };
+      }
+    }
+    if (best) { u = best.u; v = best.v; }
+  }
   const inHole = (uu, vv) => ctx.holes.some(h => uu > h.x0 && uu < h.x1 && vv > h.y0 && vv < h.y1);
   if (inHole(u, v)) return { error: 'ground' };
   const x = ex.x0 + u * w, z = ex.z0 + v * d;
   const ground = ctx.sampleGround(x, z);
   if (!Number.isFinite(ground)) return { error: 'ground' };
-  if (contact === 'water' && ground >= 0.0) return { error: 'habitat' };   // water means at or below the water surface
+  const minDepth = FAUNA_FIXTURE && contact === 'water' ? 0.35 : 0;
+  if (contact === 'water' && ground > -minDepth) return { error: 'habitat' };   // water means at or below the water surface
   if (contact === 'land' && ground < 0.4) return { error: 'habitat' };
   const halfW = Math.abs(w) / 2 - 0.5, halfD = Math.abs(d) / 2 - 0.5;
   let radius = Math.min(halfW, halfD, 3 + 5 * FR.hash01(pick.key + '|r'));
-  for (let shrink = 0; shrink < 5 && !faunaPathHolds(ctx, x, z, radius, contact, u, v, w, d, inHole); shrink++) {
+  for (let shrink = 0; shrink < 5 && !faunaPathHolds(ctx, x, z, radius, contact, u, v, w, d, inHole, minDepth); shrink++) {
     radius *= 0.55;
   }
   /* WP-03c R3 (LIVE-04c): the radius that will actually be walked is probed once more, independently of the shrink
    * loop. A path that fails the final check becomes stationary; it is never walked unverified. */
-  const pathVerified = radius >= 0.75 && faunaPathHolds(ctx, x, z, radius, contact, u, v, w, d, inHole);
+  const pathVerified = radius >= 0.75 && faunaPathHolds(ctx, x, z, radius, contact, u, v, w, d, inHole, minDepth);
   if (!pathVerified) radius = 0;
   /* Measured at the centre on a small cross; a flat measurement is flat, and a lost gradient is reported, not faked. */
   const reach = 0.6;
@@ -1243,7 +1264,9 @@ function faunaSpot(ctx, sp, pick) {
 function addFaunaInstances(group, ctx) {
   if (!(FAUNA_ON && FAUNA_MODULE && RIG_MODULE && FR_MODULE && FB_MODULE) || faunaDisposed) return null;
   const FR = FR_MODULE;
-  const near = ctx.it.band === 'near';
+  /* A fixture is an inspection subject, not landscape LOD. It must be built at full skeleton detail and be visible to
+   * the near-band inspector even when the only acceptable habitat is in a tile the walk would otherwise render coarsely. */
+  const near = ctx.it.band === 'near' || !!FAUNA_FIXTURE;
   const lod = near ? 0 : 1;
   const cell = Number.isInteger(ctx.cell) ? ctx.cell : null;
   /* A fixture admits one synthetic representative in the first near tile and nothing anywhere else: it must not depend
@@ -1294,8 +1317,11 @@ function addFaunaInstances(group, ctx) {
     if (spot.error) { stats.suppressed += 1; stats.byGrounding += 1; continue; }
     const opts = FR.anatomyOptionsFor(sp);
     const shape = FR.shapeFor(sp);
+    /* A fixture's declared anatomy travels with the body, not with the species record: the same recorded body can be
+     * shown in a diagnostic stance without changing what the record says. */
+    const fixtureAnatomy = sp && sp.fixture && sp.fixture.anatomy ? sp.fixture.anatomy : null;
     const variant = faunaVariantFor({ seed: 'fauna:' + pick.lineage, plan: pick.plan, mass: opts.mass,
-      tailSegs: opts.tailSegs, neck: opts.neck, shapeKey: FR.shapeKey(sp), sp: sp });
+      tailSegs: opts.tailSegs, neck: opts.neck, shapeKey: FR.shapeKey(sp), anatomy: fixtureAnatomy, sp: sp });
     if (!variant) { stats.suppressed += 1; stats.byVariant += 1; continue; }
     const cost = FR.costPerOrganism(variant.cost, near);
     if (cost > triBudget) { stats.suppressed += 1; stats.byTriangles += 1; continue; }
@@ -1430,7 +1456,7 @@ function faunaLeanAt(runtime, x, z, reach) {
 }
 
 /* WP-03c R3 (LIVE-04c): one definition of a legal path, used to shrink the radius and to re-verify the final one. */
-function faunaPathHolds(ctx, x, z, radius, contact, u, v, w, d, inHole) {
+function faunaPathHolds(ctx, x, z, radius, contact, u, v, w, d, inHole, minDepth = 0) {
   if (!(radius >= 0) || !Number.isFinite(radius)) return false;
   if (!Number.isFinite(ctx.sampleGround(x, z))) return false;
   const halfW = Math.abs(w) / 2 - 0.5, halfD = Math.abs(d) / 2 - 0.5;
@@ -1439,10 +1465,10 @@ function faunaPathHolds(ctx, x, z, radius, contact, u, v, w, d, inHole) {
     const px = x + Math.cos(a) * radius, pz = z + Math.sin(a) * radius;
     if (Math.abs(px) > halfW || Math.abs(pz) > halfD) return false;
     if (inHole(u + Math.cos(a) * radius / w, v + Math.sin(a) * radius / d)) return false;
-    const g = ctx.sampleGround(px, pz);
+                const g = ctx.sampleGround(px, pz);
     if (!Number.isFinite(g)) return false;
     if (contact === 'land' && g < 0.4) return false;
-    if (contact === 'water' && g >= 0.0) return false;
+    if (contact === 'water' && g > -minDepth) return false;
   }
   return true;
 }
@@ -1958,7 +1984,7 @@ function fixtureClearing(group, ctx, base) {
       const ground = ctx.sampleGround(x, z);
       if (!Number.isFinite(ground)) continue;
       if (base.contact === 'land' && ground < 0.4) continue;
-      if (base.contact === 'water' && ground >= 0) continue;
+      if (base.contact === 'water' && ground > -0.35) continue;
       /* Only tall vegetation constrains the view. Counting grass tufts rejected every candidate on a grass site (3,469
        * instances in one tile), so the fixture kept its in-cover spot and the lift loop buried the camera. */
       const blocked = pts.some(q => q.r >= 1.5 && Math.hypot(q.x - (gx + x), q.z - (gz + z)) < 5.0
@@ -1979,6 +2005,11 @@ function faunaOccluders(subjectRt) {
   scene.traverse(o => {
     if (!(o.isMesh || o.isInstancedMesh) || !o.visible) return;
     if (o === water) return;
+    /* The subject's own body is not an occluder. Identity checks on the two tile meshes missed meshes nested under the
+     * subject group, so every coverage ray hit the animal itself and reported zero foreground visibility. */
+    if (subjectRt && subjectRt.group) {
+      for (let p = o; p; p = p.parent) if (p === subjectRt.group) return;
+    }
     if (subjectRt && (o === subjectRt.mesh || o === subjectRt.finMesh)) return;
     const kind = String((o.userData && o.userData.kind) || '');
     if (kind.indexOf('fauna') === 0) return;
@@ -2046,6 +2077,74 @@ function faunaFramed(origin, camY) {
   const v = origin.clone().project(camera);
   return { framed: Math.abs(v.x) <= 0.95 && Math.abs(v.y) <= 0.95 && v.z > -1 && v.z < 1,
     ndc: [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(4)] };
+}
+
+/* R5: fraction of the subject's projected area whose line of sight is clear. The centre-ray test in R4 could pass while
+ * foreground vegetation covered most of the body, which is exactly what the auditor saw in two qualified captures. The
+ * samples lie on the subject's own projected disc, so background is never counted as occlusion. */
+const coverageRight = new THREE.Vector3(), coverageUp = new THREE.Vector3();
+const coverageCentre = new THREE.Vector3(), coverageEdge = new THREE.Vector3();
+const coverageTarget = new THREE.Vector3(), coverageCam = new THREE.Vector3();
+const coverageRay = new THREE.Raycaster();
+function subjectAreaCoverage(origin, radius, camPos, occluders, subjectRt) {
+  const n = 5;
+  camera.updateMatrixWorld();
+  const right = coverageRight.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+  const up = coverageUp.setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+  /* Terrain plates enclose the camera's neighbourhood and their coarse triangles can intersect a ray a few centimetres
+   * from the lens. They are not foreground cover: a hill that truly hides the subject is caught by the centre ray, and
+   * the camera is already grounded on the same surface. */
+  const localOccluders = occluders.filter((o) => {
+    if (!o.geometry) return true;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    return !(o.geometry.boundingSphere && o.geometry.boundingSphere.radius > 30);
+  });
+  const centre = coverageCentre.copy(origin).project(camera);
+  const edge = coverageEdge.copy(origin).addScaledVector(right, radius).project(camera);
+  const rNdc = Math.max(0.02, Math.abs(edge.x - centre.x), Math.abs(edge.y - centre.y));
+  let visible = 0, obscured = 0;
+  const hits = [];
+  for (let i = 0; i < n; i += 1) {
+    for (let j = 0; j < n; j += 1) {
+      const nx = centre.x + (((i + 0.5) / n) * 2 - 1) * rNdc;
+      const ny = centre.y + (((j + 0.5) / n) * 2 - 1) * rNdc;
+      if (Math.abs(nx) > 0.98 || Math.abs(ny) > 0.98) continue;
+      coverageTarget.copy(origin)
+        .addScaledVector(right, ((nx - centre.x) / rNdc) * radius)
+        .addScaledVector(up, ((ny - centre.y) / rNdc) * radius);
+      /* Do not sample a point below the body's own centre line: that point is underground, and the terrain's own
+       * surface then counts as an occluder of a part that is not part of the visible subject. */
+      if (coverageTarget.y < origin.y - radius * 0.45) continue;
+      coverageCam.copy(camPos);
+      const dist = coverageCam.distanceTo(coverageTarget);
+      coverageRay.set(coverageCam, coverageTarget.clone().sub(coverageCam).normalize());
+      coverageRay.near = 0.1;
+      coverageRay.far = Math.max(0.2, dist - 0.15);
+      const hit = localOccluders.length ? coverageRay.intersectObjects(localOccluders, false) : [];
+      if (hit.length) {
+        obscured += 1;
+        if (hits.length < 4) {
+          const obj = hit[0].object;
+          let self = false;
+          if (subjectRt && subjectRt.group) for (let p = obj; p; p = p.parent) if (p === subjectRt.group) self = true;
+          if (obj.geometry && !obj.geometry.boundingSphere) obj.geometry.computeBoundingSphere();
+          hits.push({ kind: (obj.userData && obj.userData.kind) || obj.type, name: obj.name || null,
+            geometry: obj.geometry && obj.geometry.type, material: obj.material && obj.material.type,
+            materialVisible: !(obj.material && obj.material.visible === false),
+            transparent: !!(obj.material && obj.material.transparent),
+            parentType: obj.parent && obj.parent.type,
+            parentKind: obj.parent && obj.parent.userData && obj.parent.userData.kind,
+            geometryRadius: obj.geometry && obj.geometry.boundingSphere ? +obj.geometry.boundingSphere.radius.toFixed(2) : null,
+            self: self, isSolid: !!(subjectRt && obj === subjectRt.mesh), distance: +hit[0].distance.toFixed(2),
+            point: hit[0].point.toArray().map(v => +v.toFixed(2)) });
+        }
+      } else visible += 1;
+    }
+  }
+  const total = visible + obscured;
+  const gate = INSPECT_MODULE.coverageGate(total ? visible / total : 0);
+  gate.hits = hits;
+  return gate;
 }
 
 function inspectFauna(target, gap, lift, opts) {
@@ -2137,13 +2236,17 @@ function inspectFauna(target, gap, lift, opts) {
   }
   const camY = Math.max(gy, 0) + EYE + camLift;
   const inside = cameraInsideGeometry(occluders, new THREE.Vector3(pos.x, camY, pos.z));
+  const subjectRadius = Math.max(0.5, Math.min(2.5, e.variant.anatomy.bodyLength * 0.55));
+  const coverage = framed && !blocked
+    ? subjectAreaCoverage(origin, subjectRadius, new THREE.Vector3(pos.x, camY, pos.z), occluders, rt)
+    : INSPECT_MODULE.coverageGate(blocked ? 0 : 1);
   const verdict = INSPECT_MODULE.visibilityState({ found: true, framed: framed,
-    cameraInside: inside.inside, obstructed: !!blocked });
+    cameraInside: inside.inside, obstructed: !!blocked, covered: coverage.covered });
   hud();
   const ax = rt.group.position.x + (e.lastX || 0), az = rt.group.position.z + (e.lastZ || 0);
   return { found: true, id: e.id, plan: e.plan, form: e.form, family: e.fixtureFamily || null, gap: g,
     lift: +camLift.toFixed(2), pitch: +camPitch.toFixed(3), blocked: blocked, liftTries: tries, rebase: rebases,
-    visibility: verdict.state, qualified: verdict.qualified, gates: verdict.gates,
+    visibility: verdict.state, qualified: verdict.qualified, gates: verdict.gates, coverage: coverage,
     cameraInside: inside, framed: framed, ndc: ndc, occluders: occluders.length,
     negativeControl: !!(opts && (opts.noLift || opts.probeOccluder)), occluderProbe: probe,
     waterHidden: !water.visible,

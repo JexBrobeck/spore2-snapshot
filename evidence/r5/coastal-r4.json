@@ -1,0 +1,81 @@
+{
+ "query": "?lat=17.5&lon=-167.5&fauna=1&flora=1&fungi=1",
+ "at": "2026-12-03T03:49:53.822Z",
+ "image": "coastal-r4.png",
+ "consoleErrors": [],
+ "homeGroundM": 0.1841840744018839,
+ "tiles": 56,
+ "faunaTiles": 56,
+ "written": 76,
+ "representatives": 76,
+ "suppressed": 120,
+ "matrixWrites": 824,
+ "capsule": 728,
+ "membrane": 96,
+ "plans": {
+  "serpent": 12,
+  "flyer": 42,
+  "quadruped": 22
+ },
+ "contacts": {
+  "water": 12,
+  "air": 42,
+  "land": 22
+ },
+ "forms": {
+  "fish": 12,
+  "flyer": 42,
+  "quadruped": 22
+ },
+ "provenance": {
+  "derived-record": 76
+ },
+ "anim": {
+  "animated": 24,
+  "held": 0,
+  "deferred": 52,
+  "matrixWrites": 272,
+  "capsuleMatrices": 240,
+  "membraneMatrices": 32,
+  "moved": 24,
+  "budget": 24,
+  "frames": 369,
+  "lastMs": 0.8,
+  "clock": 6.231,
+  "maxStarvation": 3,
+  "starvedOver60": 0,
+  "poseMs": 0.5,
+  "writeMs": 0,
+  "matrixBudget": 4000,
+  "matrixBudgetDeferred": 52,
+  "matrixBudgetUsed": 272,
+  "matrixBudgetLimit": 4000,
+  "budgetStopReason": "organism-budget",
+  "unaffordable": 0,
+  "budgetPolicy": "hard-matrix-cap;defer-in-order;skip-unaffordable"
+ },
+ "cache": {
+  "capacity": 24,
+  "cacheEntries": 6,
+  "cacheDistinctObjects": 6,
+  "residentEntries": 76,
+  "residentAnatomyObjects": 6,
+  "distinctLogicalKeys": 6,
+  "duplicateLiveObjects": 0,
+  "duplicateKeys": [],
+  "referencedObjectsAbsentFromCache": 0,
+  "cachedObjectsNotReferenced": 0,
+  "highWater": {
+   "residentAnatomyObjects": 6,
+   "cacheOccupied": 6
+  },
+  "built": 6,
+  "hits": 70,
+  "evictions": 0,
+  "disposal": "a variant is CPU anatomy, rig and part plan; dropping the last reference frees it. The two uploaded geometries and two materials are shared and never evicted.",
+  "uploadedGeometries": 2,
+  "uploadedMaterials": 2,
+  "note": "A map-size bound is not a residency bound: residentAnatomyObjects counts live objects, including ones evicted from the cache."
+ },
+ "errors": []
+}

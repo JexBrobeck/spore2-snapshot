@@ -13,8 +13,19 @@ export const VISIBILITY = Object.freeze({
   OUTSIDE_FRAME: 'subject-outside-frame',
   CAMERA_INSIDE: 'camera-inside-geometry',
   OBSTRUCTED: 'line-of-sight-obstructed',
+  PARTIAL: 'subject-partially-obscured',
   QUALIFIED: 'qualified-unobstructed',
 });
+
+/* R5: a clear centre ray is not a clear subject. The R4 inspector tested the body centre only, so a capture could be
+ * `qualified-unobstructed` while foreground vegetation covered most of the body. Coverage is the fraction of the
+ * subject's projected area whose line of sight is not blocked. */
+export const MIN_COVERAGE = 0.55;
+
+export function coverageGate(fraction, minimum = MIN_COVERAGE) {
+  const f = Number.isFinite(fraction) ? Math.max(0, Math.min(1, fraction)) : 0;
+  return { fraction: +f.toFixed(3), minimum: minimum, covered: f >= minimum };
+}
 
 /**
  * @param {object} gates
@@ -22,16 +33,19 @@ export const VISIBILITY = Object.freeze({
  * @param {boolean} gates.framed         the subject's volume projects inside the camera frustum with margin
  * @param {boolean} gates.cameraInside   the camera's own clearance volume intersects opaque geometry
  * @param {boolean} gates.obstructed     an opaque surface lies between camera and subject
+ * @param {boolean} [gates.covered]      enough of the subject's projected area is unoccluded (default true, for callers
+ *                                       that predate area coverage)
  * @returns {{state:string, qualified:boolean, gates:object}}
  */
 export function visibilityState(gates = {}) {
   const g = { found: !!gates.found, framed: !!gates.framed, cameraInside: !!gates.cameraInside,
-    obstructed: !!gates.obstructed };
+    obstructed: !!gates.obstructed, covered: gates.covered === undefined ? true : !!gates.covered };
   let state;
   if (!g.found) state = VISIBILITY.NOT_FOUND;
   else if (!g.framed) state = VISIBILITY.OUTSIDE_FRAME;
   else if (g.cameraInside) state = VISIBILITY.CAMERA_INSIDE;
   else if (g.obstructed) state = VISIBILITY.OBSTRUCTED;
+  else if (!g.covered) state = VISIBILITY.PARTIAL;
   else state = VISIBILITY.QUALIFIED;
   return { state, qualified: state === VISIBILITY.QUALIFIED, gates: g };
 }
@@ -42,4 +56,4 @@ export function liftExhausted(attempts, maxAttempts, obstructed) {
   return !!(obstructed && attempts >= Math.max(0, maxAttempts));
 }
 
-export default { VISIBILITY, visibilityState, liftExhausted };
+export default { VISIBILITY, MIN_COVERAGE, coverageGate, visibilityState, liftExhausted };

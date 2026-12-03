@@ -40,28 +40,34 @@ export const FIXTURE_IDS = Object.freeze(['quadruped', 'biped', 'hexapod', 'fish
 const FIXTURE_SPECS = {
   quadruped: { plan: 'quadruped', family: 'terrestrial-quadruped', contact: 'land',
     L: { limbs: 2, size: 1, eyes: 1, ends: 1, reach: 0, tail: 1, skin: 0 },
+    anatomy: { bodyMul: 1.05, girthMul: 0.9, stanceMul: 1.0, headMul: 1.05 },
     note: 'record-derivable: two legs, feet, a tail' },
   biped: { plan: 'biped', family: 'terrestrial-biped', contact: 'land',
     L: { limbs: 2, size: 2, eyes: 1, ends: 3, reach: 0, tail: 0, skin: 0 },
-    note: 'fixture-only plan: limb count cannot express a stance, so the plan is declared' },
+    anatomy: { bodyMul: 1.2, girthMul: 0.66, stanceMul: 1.0, headMul: 1.3, legRadiusMul: 0.8, neck: 1.8 },
+    note: 'fixture-only plan: a long, slim torso on legs, with a declared neck; limb count cannot express a stance' },
   hexapod: { plan: 'hexapod', family: 'terrestrial-hexapod', contact: 'land',
     L: { limbs: 2, size: 0, eyes: 1, ends: 1, reach: 0, tail: 1, skin: 1 },
-    note: 'fixture-only plan: the record has no six-legged body, so the plan is declared' },
+    anatomy: { bodyMul: 1.0, girthMul: 0.85, stanceMul: 1.45, headMul: 1.0, legRadiusMul: 0.95 },
+    note: 'fixture-only plan: six legs held clear of the ground, so the body is not a flat shell' },
   fish: { plan: 'serpent', family: 'finned-aquatic', contact: 'water',
     L: { limbs: 1, size: 1, eyes: 1, ends: 0, reach: 0, tail: 2, skin: 2 },
+    anatomy: { bodyMul: 1.0, girthMul: 0.9, headMul: 1.2 },
     note: 'axial plan with paired fins and a tail fin; contact is water, not land' },
   worm: { plan: 'serpent', family: 'limbless', contact: 'water',
     L: { limbs: 0, size: 0, eyes: 0, ends: 0, reach: 0, tail: 0, skin: 1 },
+    anatomy: { bodyMul: 1.0, girthMul: 0.9, headMul: 1.0 },
     note: 'axial plan with no limbs and no fins; contact is water, not land' },
   flyer: { plan: 'flyer', family: 'airborne', contact: 'air',
     L: { limbs: 3, size: 0, eyes: 1, ends: 0, reach: 1, tail: 1, skin: 0 },
+    anatomy: { bodyMul: 1.1, girthMul: 0.9, stanceMul: 1.0, headMul: 1.0 },
     note: 'wings and a light body; compatible with an airborne contact' },
 };
 
 export const FIXTURE_BODIES = Object.freeze(Object.fromEntries(FIXTURE_IDS.map((id) => {
   const s = FIXTURE_SPECS[id];
   return [id, Object.freeze({ id, plan: s.plan, family: s.family, contact: s.contact,
-    L: Object.freeze(Object.assign({}, s.L)), note: s.note })];
+    L: Object.freeze(Object.assign({}, s.L)), anatomy: Object.freeze(Object.assign({}, s.anatomy)), note: s.note })];
 })));
 
 /** Validated fixture descriptor, or `{ ok: false, reason }`. Never a silent default. */
@@ -140,18 +146,23 @@ export function massFor(sp) {
 /* Shape factors driven by recorded traits. Everything here is a declared presentation choice, not a record. */
 export function shapeFor(sp) {
   const L = (sp && sp.L) || {};
-  const form = formFor(L) || 'quadruped';
+  /* A fixture declares a stance the record cannot express (see UNREACHABLE_PLANS). Reading only limb count gave a biped
+   * and a hexapod the quadruped's heavy torso and oversized head, which is why both read as the same carapace. */
+  const declared = sp && sp.fixture && sp.fixture.plan;
+  const form = declared === 'biped' || declared === 'hexapod' ? declared : (formFor(L) || 'quadruped');
   const eyes = Number.isInteger(L.eyes) ? Math.max(0, Math.min(2, L.eyes)) : 0;
   const ends = Number.isInteger(L.ends) ? Math.max(0, Math.min(3, L.ends)) : 0;
   const reach = Number.isInteger(L.reach) ? Math.max(0, Math.min(3, L.reach)) : 0;
   const tail = Number.isInteger(L.tail) ? Math.max(0, Math.min(2, L.tail)) : 0;
   const worm = form === 'worm';
   const fish = form === 'fish';
+  const biped = form === 'biped';
+  const hexapod = form === 'hexapod';
   return {
     form, finned: fish, wings: form === 'flyer', limbless: worm,
     eyes, ends, reach, tailLevel: tail,
-    headScale: worm ? 1.25 : fish ? 1.45 : 1.9,
-    bodyBulge: worm ? 1.0 : fish ? 1.1 : 1.4,
+    headScale: worm ? 1.25 : fish ? 1.45 : biped ? 1.55 : hexapod ? 1.4 : 1.9,
+    bodyBulge: worm ? 1.0 : fish ? 1.1 : biped ? 1.0 : hexapod ? 0.95 : 1.4,
     eyeScale: [0, 0.20, 0.30][eyes] * (worm ? 0.7 : 1),
     footScale: [0.85, 1.0, 0.72, 1.25][ends],           // plain tips, feet, hooves, hands
     /* A mouth that can hold something reads as a muzzle; only on a legged body, and only when the record supports it. */
@@ -186,6 +197,14 @@ export function gaitFor(sp, plan) {
 export function colourFor(sp) {
   const L = (sp && sp.L) || {};
   const diet = (sp && sp.diet) || 'herb';
+  /* Fixture colour is presentation, not a record: an aquatic body in the terrestrial herbivore green reads as a bog
+   * log, so the diagnostic fixture carries a countershaded blue-grey. No simulation value is read or written. */
+  if (sp && sp.kind === 'fauna-fixture') {
+    const form = formFor(L);
+    const rgb = form === 'fish' ? [0.58, 0.74, 0.84] : form === 'worm' ? [0.60, 0.46, 0.42]
+      : form === 'flyer' ? [0.38, 0.34, 0.30] : [0.44, 0.40, 0.33];
+    return { rgb: rgb, diet, skin: L.skin, source: 'derived-fixture-presentation' };
+  }
   const base = diet === 'carn' ? [0.56, 0.30, 0.26] : diet === 'omni' ? [0.50, 0.42, 0.27] : [0.40, 0.52, 0.31];
   const skin = L.skin === 1 ? 0.82 : L.skin === 2 ? 1.14 : 1.0;
   return { rgb: base.map((v) => Math.max(0.02, Math.min(0.98, v * skin))), diet, skin: L.skin,

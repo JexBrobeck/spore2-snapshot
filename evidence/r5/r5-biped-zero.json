@@ -1,0 +1,951 @@
+{
+ "query": "?fauna=1&faunaFixture=biped&site=zero",
+ "fixture": {
+  "requested": "biped",
+  "active": true,
+  "id": "biped",
+  "family": "terrestrial-biped",
+  "plan": "biped",
+  "contact": "land",
+  "note": "fixture-only plan: a long, slim torso on legs, with a declared neck; limb count cannot express a stance",
+  "provenance": "derived-fixture",
+  "environment": "diagnostic-isolated",
+  "refused": null
+ },
+ "found": true,
+ "visibility": "qualified-unobstructed",
+ "qualified": true,
+ "gates": {
+  "found": true,
+  "framed": true,
+  "cameraInside": false,
+  "obstructed": false,
+  "covered": true
+ },
+ "ndc": [
+  0,
+  0,
+  0.9651
+ ],
+ "framed": true,
+ "blocked": null,
+ "animal": {
+  "x": -23.558,
+  "z": -26.632
+ },
+ "camera": {
+  "x": -21.566,
+  "z": -30.329,
+  "y": 233.21
+ },
+ "coverage": {
+  "fraction": 1,
+  "minimum": 0.55,
+  "covered": true,
+  "hits": []
+ },
+ "verdict": {
+  "id": "fauna:fixture:biped@c76:10:L10x11:511:1023:0",
+  "plan": "biped",
+  "family": "terrestrial-biped",
+  "visibility": "qualified-unobstructed",
+  "qualified": true,
+  "gates": {
+   "found": true,
+   "framed": true,
+   "cameraInside": false,
+   "obstructed": false,
+   "covered": true
+  },
+  "blocked": null,
+  "cameraInside": {
+   "inside": false
+  },
+  "framed": true,
+  "ndc": [
+   0,
+   0,
+   0.9651
+  ],
+  "occluders": 57,
+  "liftTries": 0,
+  "negativeControl": false
+ },
+ "tiles": [
+  {
+   "key": "c76:10:L10x11:511:1023",
+   "fauna": {
+    "allocated": 1,
+    "written": 1,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {
+     "biped": 1
+    },
+    "contacts": {
+     "land": 1
+    }
+   }
+  },
+  {
+   "key": "c76:10:L10x11:512:1023",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:511:1024",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:512:1024",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:513:1023",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:513:1024",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:510:1023",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:510:1024",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:511:1022",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:512:1022",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:513:1022",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:510:1022",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:514:1023",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:512:1021",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:514:1022",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:509:1025",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:513:1021",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:63:257",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:64:254",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:64:257",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:65:255",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:65:256",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:62:255",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:62:256",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:63:258",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:64:258",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:65:254",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:65:257",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:62:254",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:62:257",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:65:253",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:62:253",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:65:258",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:62:258",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:63:255",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:64:255",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:63:256",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:64:256",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:509:1023",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:509:1022",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:511:1021",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:509:1024",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:510:1021",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:511:1025",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:512:1025",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:510:1025",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:509:1021",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:513:1025",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:514:1024",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:508:1023",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:508:1022",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:508:1024",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L10x11:511:1020",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:63:254",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:63:253",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:64:253",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:63:252",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  },
+  {
+   "key": "c76:10:L7x9:64:252",
+   "ground": null,
+   "fauna": {
+    "allocated": 0,
+    "written": 0,
+    "suppressed": 0,
+    "byHabitat": 0,
+    "byGrounding": 0,
+    "byOrganisms": 0,
+    "bySpacing": 0,
+    "plans": {},
+    "contacts": {}
+   }
+  }
+ ],
+ "consoleErrors": [],
+ "image": "r5-biped-zero.png"
+}

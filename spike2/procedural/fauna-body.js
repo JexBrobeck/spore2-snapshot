@@ -48,6 +48,10 @@ export function bodyParts(sp, anatomy) {
       push('muzzle', 'head', headR * 0.42, headR * 1.5 * shape.muzzle,
         [0, len(head) * 0.30 + headR * 0.55, 0]);
     }
+    /* A finned head needs a snout in front of the skull; the head bone runs tailward, so forward is -y. */
+    if (shape.finned) {
+      push('muzzle', 'head', headR * 0.55, headR * 1.15, [0, -(len(head) * 0.5 + headR * 0.25), 0]);
+    }
     if (shape.eyeScale > 0) {
       for (const side of [-1, 1]) {
         push('eye', 'head', headR * shape.eyeScale, 0, [side * headR * 0.72, len(head) * 0.18, 0]);
@@ -68,22 +72,32 @@ export function bodyParts(sp, anatomy) {
     push('tail-tip', t.name, rad(t) * 1.55, len(t) * 0.65, [0, len(t) * 0.35, 0]);
   }
 
-  /* Finned animals: paired pectoral fins and a tail fin. A limbless animal has neither. */
+  /* Finned animals: paired pectoral fins, a dorsal fin and a tail fin. A limbless animal has none of them. */
   if (shape.finned) {
-    const chest = byName.get('chest');
-    if (chest) {
+    /* A serpent has no chest bone; the fins attach to the axial chain instead. */
+    const chain = anatomy.spineSegments || [];
+    const finBone = byName.get('chest') ? 'chest' : (chain[2] || chain[0] || 'head');
+    const finBase = byName.get(finBone);
+    if (finBase) {
       for (const side of [-1, 1]) {
         /* WP-03c R3 (LIVE-03a): `side` is part of the record, not decoration. The renderer consumes it to mirror the
          * pair; without it both pectoral fins were written with the same side vector and overlapped. */
-        membranes.push({ role: 'pectoral-fin', bone: 'chest', orient: 'flat', side: side,
-          offset: [side * rad(chest) * 1.5, 0, 0],
-          span: anatomy.bodyLength * 0.22, chord: anatomy.bodyLength * 0.10 });
+        membranes.push({ role: 'pectoral-fin', bone: finBone, orient: 'flat', side: side,
+          offset: [side * rad(finBase) * 1.5, 0, 0],
+          span: anatomy.bodyLength * 0.20, chord: anatomy.bodyLength * 0.10 });
       }
     }
-    const last = anatomy.spineSegments && anatomy.spineSegments.length
-      ? anatomy.spineSegments[anatomy.spineSegments.length - 1] : 'head';
-    membranes.push({ role: 'tail-fin', bone: last, orient: 'vertical', offset: [0, 0, 0],
-      span: anatomy.bodyLength * 0.20, chord: anatomy.bodyLength * 0.085 });
+    const mid = chain[Math.min(chain.length - 1, Math.max(0, Math.floor(chain.length * 0.35)))];
+    const midBone = mid && byName.get(mid);
+    if (midBone) {
+      membranes.push({ role: 'dorsal-fin', bone: mid, orient: 'vertical', offset: [0, len(midBone) * 0.25, 0],
+        span: anatomy.bodyLength * 0.16, chord: anatomy.bodyLength * 0.07 });
+    }
+    const last = chain.length ? chain[chain.length - 1] : 'head';
+    const lastBone = byName.get(last);
+    membranes.push({ role: 'tail-fin', bone: last, orient: 'vertical',
+      offset: [0, lastBone ? len(lastBone) * 0.45 : 0, 0],
+      span: anatomy.bodyLength * 0.22, chord: anatomy.bodyLength * 0.10 });
   }
 
   /* Wings: a membrane per wing segment the rig already has. */

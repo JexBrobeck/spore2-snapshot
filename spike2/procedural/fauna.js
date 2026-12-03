@@ -112,60 +112,84 @@ export function anatomy(seed = 'fauna', plan = 'quadruped', opts = {}) {
    * to the plan's own values, so every existing caller and test is unchanged. */
   const tailSegs = opts.tailSegs === undefined ? spec.tailSegs : clamp(Math.round(opts.tailSegs), 0, 3);
   const neckMul = opts.neck === undefined ? 1 : clamp(opts.neck, 0.6, 1.8);
+  /* R5 plan-shape overrides: independent torso length, girth, stance and head scale. These change only the body this
+   * call returns; no simulated record or admission decision reads them. */
+  const shape = {
+    bodyMul: clamp(opts.bodyMul === undefined ? 1 : opts.bodyMul, 0.6, 1.8),
+    girthMul: clamp(opts.girthMul === undefined ? 1 : opts.girthMul, 0.5, 1.6),
+    stanceMul: clamp(opts.stanceMul === undefined ? 1 : opts.stanceMul, 0.6, 1.8),
+    headMul: clamp(opts.headMul === undefined ? 1 : opts.headMul, 0.5, 2.0),
+    legRadiusMul: clamp(opts.legRadiusMul === undefined ? 1 : opts.legRadiusMul, 0.5, 2.0),
+  };
 
   const rand = mulberry32(hashSeed(`${seed}|${plan}|${mass}`));
   const jit = () => 1 + (rand() * 2 - 1) * jitter;
 
   const massScale = mass / spec.refMass;
   const scale = Math.cbrt(massScale);     // lengths
-  const girth = Math.pow(massScale, 0.37); // radii
-  const L = spec.bodyLen * scale;
-  const hipH = spec.hipH * scale;
-  const legLen = spec.legLen * scale;
+  const girth = Math.pow(massScale, 0.37) * shape.girthMul; // radii
+  const L = spec.bodyLen * scale * shape.bodyMul;
+  const hipH = spec.hipH * scale * shape.stanceMul;
+  const legLen = spec.legLen * scale * shape.stanceMul;
 
   const b = boneBuilder();
-
-  /* pelvis → spine → chest → neck → head, always in that order so parents precede children. */
-  const pelvisHead = [0, hipH, -0.14 * L];
-  const pelvis = b.add('pelvis', null, pelvisHead, [0, hipH + 0.02 * L, 0.02 * L],
-    0.13 * L * girth * jit(), 0.12 * L * girth * jit());
-  const spine = b.add('spine', 'pelvis', pelvis.tail, [0, hipH + 0.05 * L, 0.18 * L],
-    0.12 * L * girth * jit(), 0.13 * L * girth * jit());
-  const chest = b.add('chest', 'spine', spine.tail, [0, hipH + 0.04 * L, 0.30 * L],
-    0.13 * L * girth * jit(), 0.10 * L * girth * jit());
-  const neckTail = [0, hipH + 0.04 * L + spec.neck * L * 0.9 * neckMul, 0.30 * L + spec.neck * L * neckMul];
-  const neck = b.add('neck', 'chest', chest.tail, neckTail, 0.07 * L * girth * jit(), 0.055 * L * girth * jit());
-  const headTail = [0, neckTail[1] + 0.04 * L, neckTail[2] + spec.head * L];
-  b.add('head', 'neck', neckTail, headTail, 0.06 * L * girth * jit(), 0.035 * L * girth * jit());
-
-  /* tail chain, backwards from the pelvis */
-  if (tailSegs > 0) {
-    let parent = 'pelvis';
-    let from = pelvisHead.slice();
-    for (let i = 0; i < tailSegs; i++) {
-      const step = (0.10 + 0.02 * i) * L;
-      const to = [0, from[1] - 0.02 * L, from[2] - step];
-      const name = `tail${i + 1}`;
-      b.add(name, parent, from, to, (0.05 - 0.008 * i) * L * girth * jit(), (0.04 - 0.008 * i) * L * girth * jit());
-      parent = name;
-      from = to;
-    }
-  }
-
-  /* serpent: one chain, girth tapering toward the tail, no limbs */
   const spineSegments = [];
+  let headTail, neck = null, chestName = 'pelvis';
+
   if (spec.spineSegments) {
-    const seg = (spec.bodyLen * scale) / spec.spineSegments;
+    /* R5: an axial animal is one chain. R4 built a full pelvis→spine→chest→neck trunk and then started a second chain
+     * backwards from the head, so the fish was two overlapping bodies with no continuous axis. The head is the root; the
+     * body tapers from just behind it to the tail. */
+    const n = spec.spineSegments;
+    const headHead = [0, hipH, 0.50 * L];
+    headTail = [0, hipH, 0.44 * L];
+    b.add('head', null, headHead, headTail, 0.070 * L * girth * shape.headMul * jit(),
+      0.055 * L * girth * shape.headMul * jit());
+    const seg = (0.44 * L) / n;
     let parent = 'head';
     let from = headTail.slice();
-    for (let i = 0; i < spec.spineSegments; i++) {
-      const to = [0, from[1] - 0.004 * L, from[2] - seg];
-      const taper = 1 - (i / spec.spineSegments) * 0.85;
+    for (let i = 0; i < n; i++) {
+      const frac = n > 1 ? i / (n - 1) : 0;
+      const r0 = (0.075 - 0.060 * frac) * L * girth;
+      const to = [0, from[1] - 0.002 * L, from[2] - seg];
       const name = `body${i + 1}`;
-      b.add(name, parent, from, to, 0.075 * L * girth * taper * jit(), 0.07 * L * girth * taper * jit());
+      b.add(name, parent, from, to, r0, Math.max(0.010 * L * girth, r0 * 0.92));
       spineSegments.push(name);
       parent = name;
       from = to;
+    }
+  } else {
+    /* pelvis → spine → chest → neck → head, always in that order so parents precede children. A biped stands its trunk
+     * up: the same chain laid horizontally is a quadruped's back, and that is what made the biped read as an insect. */
+    const upright = plan === 'biped';
+    const pelvisHead = upright ? [0, hipH, -0.02 * L] : [0, hipH, -0.14 * L];
+    const pelvis = b.add('pelvis', null, pelvisHead, upright ? [0, hipH + 0.12 * L, 0] : [0, hipH + 0.02 * L, 0.02 * L],
+      0.13 * L * girth * jit(), 0.12 * L * girth * jit());
+    const spine = b.add('spine', 'pelvis', pelvis.tail, upright ? [0, hipH + 0.34 * L, 0.01 * L] : [0, hipH + 0.05 * L, 0.18 * L],
+      0.12 * L * girth * jit(), 0.13 * L * girth * jit());
+    const chest = b.add('chest', 'spine', spine.tail, upright ? [0, hipH + 0.55 * L, 0.02 * L] : [0, hipH + 0.04 * L, 0.30 * L],
+      0.13 * L * girth * jit(), 0.10 * L * girth * jit());
+    chestName = 'chest';
+    const neckTail = upright
+      ? [0, hipH + 0.55 * L + spec.neck * L * 0.9 * neckMul, 0.02 * L + spec.neck * L * neckMul]
+      : [0, hipH + 0.04 * L + spec.neck * L * 0.9 * neckMul, 0.30 * L + spec.neck * L * neckMul];
+    neck = b.add('neck', 'chest', chest.tail, neckTail, 0.07 * L * girth * jit(), 0.055 * L * girth * jit());
+    headTail = [0, neckTail[1] + 0.04 * L, neckTail[2] + spec.head * L * shape.headMul];
+    b.add('head', 'neck', neckTail, headTail, 0.06 * L * girth * shape.headMul * jit(),
+      0.035 * L * girth * shape.headMul * jit());
+
+    /* tail chain, backwards from the pelvis */
+    if (tailSegs > 0) {
+      let parent = 'pelvis';
+      let from = pelvisHead.slice();
+      for (let i = 0; i < tailSegs; i++) {
+        const step = (0.10 + 0.02 * i) * L;
+        const to = [0, from[1] - 0.02 * L, from[2] - step];
+        const name = `tail${i + 1}`;
+        b.add(name, parent, from, to, (0.05 - 0.008 * i) * L * girth * jit(), (0.04 - 0.008 * i) * L * girth * jit());
+        parent = name;
+        from = to;
+      }
     }
   }
 
@@ -174,8 +198,8 @@ export function anatomy(seed = 'fauna', plan = 'quadruped', opts = {}) {
   for (const pair of spec.pairs) {
     const upperLen = legLen * 0.50;
     const lowerLen = legLen * 0.45;
-    const rUpper = 0.045 * spec.bodyLen * girth * jit();
-    const rLower = 0.033 * spec.bodyLen * girth * jit();
+    const rUpper = 0.045 * spec.bodyLen * girth * shape.legRadiusMul * jit();
+    const rLower = 0.033 * spec.bodyLen * girth * shape.legRadiusMul * jit();
     const kneeZ = pair.z * L - 0.02 * L;
     const ankleZ = pair.z * L + 0.02 * L;
     const toeZ = pair.z * L + 0.10 * L;
@@ -189,7 +213,7 @@ export function anatomy(seed = 'fauna', plan = 'quadruped', opts = {}) {
       const knee = [x, hipH - upperLen, kneeZ];
       const ankle = [x, hipH - upperLen - lowerLen, ankleZ];
       const toe = [x, 0.012 * L, toeZ];
-      const parentBone = pair.z >= 0 ? 'chest' : 'pelvis';
+      const parentBone = pair.z >= 0 ? chestName : 'pelvis';
       b.add(upper, parentBone, hip, knee, rUpper, rUpper * 0.86);
       b.add(lower, upper, knee, ankle, rLower, rLower * 0.8);
       b.add(foot, lower, ankle, toe, rLower * 0.7, rLower * 0.45);
@@ -204,12 +228,13 @@ export function anatomy(seed = 'fauna', plan = 'quadruped', opts = {}) {
   /* arms: only primates/bipeds; shorter than legs, same mirroring rule */
   if (spec.arms) {
     const armLen = legLen * 0.74;
+    const chestBone = b.bones[b.byName.get(chestName)];
     for (const side of [-1, 1]) {
       const id = `arm${side < 0 ? 'L' : 'R'}`;
-      const shoulder = [side * 0.12 * L, hipH + 0.05 * L, chest.tail[2] - 0.02 * L];
+      const shoulder = [side * 0.20 * L, chestBone.tail[1] - 0.04 * L, chestBone.tail[2]];
       const elbow = [shoulder[0], shoulder[1] - armLen * 0.52, shoulder[2] - 0.02 * L];
       const wrist = [shoulder[0], shoulder[1] - armLen * 0.96, shoulder[2] + 0.04 * L];
-      b.add(`${id}_upper`, 'chest', shoulder, elbow, 0.038 * spec.bodyLen * girth * jit(), 0.032 * spec.bodyLen * girth * jit());
+      b.add(`${id}_upper`, chestName, shoulder, elbow, 0.038 * spec.bodyLen * girth * jit(), 0.032 * spec.bodyLen * girth * jit());
       b.add(`${id}_lower`, `${id}_upper`, elbow, wrist, 0.030 * spec.bodyLen * girth * jit(), 0.024 * spec.bodyLen * girth * jit());
       limbs.push({ id, pair: 'arm', side, bones: [`${id}_upper`, `${id}_lower`], proximal: shoulder, lengths: [armLen * 0.52, armLen * 0.44], distal: wrist });
     }
@@ -248,7 +273,7 @@ export function anatomy(seed = 'fauna', plan = 'quadruped', opts = {}) {
   const result = {
     seed, plan, mass, units: 'm',
     scale, bodyLength: round(L), hipHeight: round(hipH), legLength: round(legLen),
-    tailSegs: tailSegs, neck: round(neckMul),
+    tailSegs: tailSegs, neck: round(neckMul), shape: shape,
     bones: b.bones, limbs, wing, spineSegments,
     allometry: { lengthExponent: 1 / 3, girthExponent: 0.37 },
     inertia,

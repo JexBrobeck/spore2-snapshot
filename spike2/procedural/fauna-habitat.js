@@ -21,6 +21,10 @@
 export const HABITAT_METHOD = 'adaptive-centreline-plus-footprint';
 export const MAX_STEP = 0.5;      // metres; a hard ceiling on sample spacing
 export const MIN_STEP = 0.15;
+export const DEFAULT_LAND_MARGIN = 0.4;
+/* R5: water contact may declare a minimum depth. Zero keeps R4's surface test; callers that show an aquatic body pass a
+ * real depth so a body is not accepted while lying on a damp pixel. */
+export const DEFAULT_MIN_DEPTH = 0;
 
 function finite(v) { return typeof v === 'number' && Number.isFinite(v); }
 
@@ -33,6 +37,8 @@ function finite(v) { return typeof v === 'number' && Number.isFinite(v); }
  * @param {number} [spec.step]                      requested spacing; clamped to [MIN_STEP, MAX_STEP]
  * @param {number} [spec.waterLevel]                surface height, default 0
  * @param {number} [spec.minAirClearance]           default 0.5 m
+ * @param {number} [spec.minDepth]                  water contact: minimum surface-to-bed depth, default 0
+ * @param {number} [spec.landMargin]                land contact: minimum height above the water line, default 0.4
  * @returns {{valid:boolean, step:number, samples:number, checked:number, violations:Array, method:string}}
  */
 export function validateSweep(spec) {
@@ -42,10 +48,29 @@ export function validateSweep(spec) {
   const waterLevel = finite(spec.waterLevel) ? spec.waterLevel : 0;
   const airClearance = finite(spec.minAirClearance) ? spec.minAirClearance : 0.5;
   const flightY = finite(spec.flightY) ? spec.flightY : null;
+  const minDepth = finite(spec.minDepth) ? Math.max(0, spec.minDepth) : DEFAULT_MIN_DEPTH;
+  const landMargin = finite(spec.landMargin) ? Math.max(0, spec.landMargin) : DEFAULT_LAND_MARGIN;
   const out = { valid: true, step: 0, samples: 0, checked: 0, violations: [], method: HABITAT_METHOD, contact: contact };
   if (!pts.length) {
     out.valid = false;
     out.violations.push({ reason: 'no-path', at: 0 });
+    return out;
+  }
+  /* R5: a non-finite point used to become a NaN leg length, which produced zero samples and returned `valid: true`.
+   * Refuse the input before any geometry is derived from it. */
+  for (const p of pts) {
+    if (!p || !finite(p.x) || !finite(p.z)) {
+      out.valid = false;
+      out.samples = 0;
+      out.violations.push({ reason: 'non-finite-point', at: 0, point: p ? [p.x, p.z] : null });
+      return out;
+    }
+  }
+  /* R5: an airborne contact without a flight level cannot establish clearance, and the previous code silently skipped
+   * the clearance test. That is not a pass; it is an unevaluated question. */
+  if (contact === 'air' && flightY === null) {
+    out.valid = false;
+    out.violations.push({ reason: 'no-flight-level', at: 0 });
     return out;
   }
 
@@ -63,7 +88,10 @@ export function validateSweep(spec) {
   /* Narrower than the footprint: sample finely enough that a gap in the body's own width is seen. */
   if (radius > 0) step = Math.max(MIN_STEP, Math.min(step, Math.max(MIN_STEP, radius * 0.5)));
 
-  const probes = [[0, 0], [radius, 0], [-radius, 0], [0, radius], [0, -radius]];
+  /* R5: four axis probes leave the diagonal quadrants untested. A strip or corner can sit entirely between them. */
+  const diag = radius * Math.SQRT1_2;
+  const probes = [[0, 0], [radius, 0], [-radius, 0], [0, radius], [0, -radius],
+    [diag, diag], [diag, -diag], [-diag, diag], [-diag, -diag]];
   let travelled = 0;
   let checked = 0;
 
@@ -77,14 +105,15 @@ export function validateSweep(spec) {
         out.violations.push({ reason: 'unsampleable', at: +at.toFixed(3), where: where, x: +px.toFixed(3), z: +pz.toFixed(3) });
         return false;
       }
-      if (contact === 'land' && g < 0.4) {
+      if (contact === 'land' && g < landMargin) {
         out.valid = false;
-        out.violations.push({ reason: 'not-land', at: +at.toFixed(3), where: where, ground: +g.toFixed(3) });
+        out.violations.push({ reason: 'not-land', at: +at.toFixed(3), where: where, ground: +g.toFixed(3), margin: landMargin });
         return false;
       }
-      if (contact === 'water' && g >= waterLevel) {
+      if (contact === 'water' && g > waterLevel - minDepth) {
         out.valid = false;
-        out.violations.push({ reason: 'not-water', at: +at.toFixed(3), where: where, ground: +g.toFixed(3) });
+        out.violations.push({ reason: 'not-water', at: +at.toFixed(3), where: where, ground: +g.toFixed(3),
+          depth: +(waterLevel - g).toFixed(3), minDepth: minDepth });
         return false;
       }
       /* Air: the terrain under the whole footprint must stay below the flight level by the declared clearance. When no
@@ -115,6 +144,12 @@ export function validateSweep(spec) {
     travelled += leg.length;
   }
 
+  /* R5: zero samples is not a vacuous pass. A NaN footprint radius or a degenerate leg could reach here without ever
+   * calling `test`, and the R4 code then reported `valid: true` with `samples: 0`. */
+  if (out.samples === 0) {
+    out.valid = false;
+    out.violations.push({ reason: 'no-samples', at: 0 });
+  }
   out.step = +step.toFixed(3);
   out.length = +total.toFixed(3);
   out.checked = checked;
@@ -123,4 +158,4 @@ export function validateSweep(spec) {
   return out;
 }
 
-export default { HABITAT_METHOD, MAX_STEP, MIN_STEP, validateSweep };
+export default { HABITAT_METHOD, MAX_STEP, MIN_STEP, DEFAULT_LAND_MARGIN, DEFAULT_MIN_DEPTH, validateSweep };
