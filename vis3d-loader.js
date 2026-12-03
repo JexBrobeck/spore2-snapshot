@@ -195,7 +195,13 @@
     zoom3(b.id === 'zin' ? 1.25 : 1 / 1.25);
   }, true);
 
-  btn.addEventListener('click', () => { if (active) disable(); else enable(); });
+  /* CL-004: in World view the 3D button does something explicit. It moves to the globe, where the 3D layer has a
+     meaning, and then engages; if the layer cannot start, the existing messages say why instead of a silent no-op. */
+  btn.addEventListener('click', () => {
+    if (active) { disable(); return; }
+    if (curView() === 'surface' && typeof setView === 'function') setView('globe');
+    enable();
+  });
 
   if (window.ResizeObserver) new ResizeObserver(() => { if (handles(curView())) size(); }).observe(cv3);
   window.addEventListener('resize', () => { if (handles(curView())) size(); });

@@ -20,7 +20,7 @@
         <p class="fr-explain">${goals ? 'Optional milestones in six paths (Create, Evolve, Civilise, Survive, Experiment, Chaos). They never change the world.' : 'A pure sandbox. Goals can be switched on later in the Game panel.'}</p>
         <h3>Star system</h3><div class="fr-big"><button type="button" data-star="find" aria-pressed="${star === 'find'}">Find a star</button><button type="button" data-star="custom" aria-pressed="${star === 'custom'}">Create custom star system</button></div>
         <p class="fr-explain">${star === 'find' ? 'A random star with four to six planets; one is ready for life.' : 'Set up each orbit on the right, nearest the star first. Your home world is the first balanced world with water.'}</p>
-      </div><div class="fr-builder" aria-disabled="${star !== 'custom'}"><h3 style="margin-top:0">Create custom star system</h3><svg class="fr-orbits" viewBox="0 0 300 54" aria-hidden="true">${orbitsSvg()}</svg>
+      </div>${star === 'custom' ? '<div class="fr-builder">' : '<div class="fr-builder" hidden>'}<h3 style="margin-top:0">Create custom star system</h3><svg class="fr-orbits" viewBox="0 0 300 54" aria-hidden="true">${orbitsSvg()}</svg>
         ${slots.map((q, i) => `<div class="fr-slot" data-slot="${i}"><b>Orbit ${i + 1}</b>
           <select data-k="type" aria-label="Orbit ${i + 1}: kind"><option value="rocky"${q.type === 'rocky' ? ' selected' : ''}>Rocky planet</option><option value="water"${q.type === 'water' ? ' selected' : ''}>Planet with water</option></select>
           <select data-k="balanced" aria-label="Orbit ${i + 1}: balance"><option value="1"${q.balanced ? ' selected' : ''}>Balanced</option><option value="0"${!q.balanced ? ' selected' : ''}>Unbalanced</option></select>

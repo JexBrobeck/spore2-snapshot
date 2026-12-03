@@ -218,6 +218,7 @@ body.using3d #map { visibility: hidden; }
 #findres { display: grid; } #findres button { text-align: left; border-radius: 0; border-width: 0 0 1px 0; background: var(--panel); } #findres button small { color: var(--muted); } #findres:empty { display: none; }
 </style>
 <link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="frontdoor.css">
 </head>
 <body>
 <div id="splash" role="status" aria-live="polite"><div><b>Planet Lab</b><span>Settling the climate…</span></div></div>
@@ -228,9 +229,9 @@ body.using3d #map { visibility: hidden; }
     <div class="clock" id="clock">Year 0</div>
   </header>
   <div id="welcome" hidden><h2>Welcome to Planet Lab</h2><ol>
-    <li>Life evolves here on its own. Tap any spot on the map to see its climate and who lives there.</li>
-    <li>Set <b>Deep time</b> to 10,000 and press <b>Fast forward</b> to watch peoples rise.</li>
-    <li><b>Close-up</b> shows single animals with their own brains; <b>Cells</b> lets you play the cell stage. The tabs at the bottom hold tools, designers and settings.</li>
+    <li>Life evolves on its own. Tap the map to read a place and who lives there.</li>
+    <li>Press <b>Deep time</b> until it reads <b>1 million yr</b>, set the speed to <b>×16</b>, and watch the continents drift and turn green.</li>
+    <li><b>Map</b>, <b>Globe</b>, <b>System</b>, <b>Close-up</b> and <b>Cells</b> are the view buttons beside the zoom. The six icons at the top right open Tools, Life, Planet, Peoples, Powers and Game.</li>
   </ol><button id="welcomeok">Got it</button></div>
   <div id="advice" ><b>Next:</b> <span id="advicetext"></span></div>
   <div class="row" id="timebar">
@@ -318,8 +319,8 @@ body.using3d #map { visibility: hidden; }
     <span class="lbl">Plant life</span>
     <button id="seedall" data-confirm="Tap again: replace all plants">Earth-like plants</button>
     <button id="primordial" data-confirm="Tap again: back to first cells">First cells only</button>
-    <button id="wipe" data-confirm="Tap again: wipe out all life">Wipe out all life</button>
   </div>
+  <div class="fr-danger"><h3>Danger</h3><p>This cannot be undone. It removes every plant, fungus and animal on the planet, and the world keeps running without them.</p><button id="wipe" data-confirm="Tap again: wipe out all life">Wipe out all life</button></div>
   <section class="ctl" id="designer"><h2>Design an organism</h2><div data-slot="editor-open"></div>
     <p class="note" style="margin-bottom:10px">Evolve or devolve one organism line by line, then set it down. Leaves earn its energy and every other part spends it, so it only survives and spreads where the place pays for it.</p>
     <div class="slider"><label for="dking">Kingdom</label><output></output><select id="dking"><option value="plant">Plant</option><option value="fungus">Fungus</option><option value="animal">Animal</option></select></div>
@@ -452,6 +453,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else bootWhenReady();
 </script>
 <script src="frame.js"></script>
+<script src="frontdoor.js"></script>
 <script src="panel.js"></script>
 <script src="mapui.js"></script>
 <script src="start.js"></script>

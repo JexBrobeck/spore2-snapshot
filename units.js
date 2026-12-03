@@ -6,8 +6,15 @@
 (function (root) {
   'use strict';
   const KEY = 'spore2.unit';
-  let unit = 'C';
-  try { unit = localStorage.getItem(KEY) === 'F' ? 'F' : 'C'; } catch (e) {}
+  let unit = null;
+  try { unit = localStorage.getItem(KEY); } catch (e) {}
+  /* PH-07: a browser set to a United States locale starts in Fahrenheit; the toggle still decides from then on,
+     and an explicit earlier choice always wins. */
+  if (unit !== 'F' && unit !== 'C') {
+    let langs = [];
+    try { langs = navigator.languages && navigator.languages.length ? [...navigator.languages] : [navigator.language || '']; } catch (e) { langs = []; }
+    unit = langs.some(l => /^en[-_]US\b/i.test(String(l))) ? 'F' : 'C';
+  }
   const num = '[-−]?\\d+(?:[.,]\\d+)?';
   const RE = new RegExp(`(${num})((?:\\s*(?:to|/|–|→)\\s*${num})*)(\\s?)°([CF])\\b`, 'g');
   const DELTA_BEFORE = /(?:by(?: up to)?|of|±|\+|change(?:d)? by|rise of|fall of|up to)\s*$/i, DELTA_AFTER = /^\s*(?:vs\b|warmer|colder|cooler|hotter|higher|lower|change|per\b|a year)/i;

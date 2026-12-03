@@ -1,0 +1,104 @@
+/* frontdoor.css — FRONTDOOR-001 (F-A1). Presentation only; loaded after frame.css.
+   Every rule here either names a new front-door surface or hardens one the campaign asked for. */
+
+/* CL-002: the five views, named, beside the zoom controls. */
+#views.fr-views {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; width: 168px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: 10px; box-shadow: 0 4px 16px rgba(0, 0, 0, .28);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+#views.fr-views button { min-height: 32px; padding: 2px 1px; font: 600 11px var(--display); border-radius: 7px; }
+#views.fr-views button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+/* CL-002: every rail tool states its name on hover or keyboard focus; a tap on a phone shows the same name
+   in the tool card that was already there. */
+.fr-tool { position: relative; }
+.fr-tool:hover::after, .fr-tool:focus-visible::after {
+  content: attr(aria-label); position: absolute; left: 44px; top: 50%; transform: translateY(-50%);
+  white-space: nowrap; padding: 3px 8px; border-radius: 6px; background: rgba(15, 22, 34, .92); color: #fff;
+  font: 600 11.5px var(--display); pointer-events: none; z-index: 9;
+}
+.fr-tool[aria-pressed="true"]::after { content: attr(aria-label); position: absolute; left: 44px; top: 50%; transform: translateY(-50%);
+  white-space: nowrap; padding: 2px 7px; border-radius: 6px; background: #7a2f2f; color: #fff; font: 600 11px var(--display); }
+
+/* CL-003: an unmistakable paused close-up, with one Play action. */
+.fr-closeplay {
+  position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(88vw, 380px); display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
+  padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--panel) 95%, transparent);
+  border: 1px solid var(--line); box-shadow: 0 12px 36px rgba(0, 0, 0, .45);
+}
+.fr-closeplay[hidden] { display: none; }
+.fr-closeplay b { font: 600 16px var(--display); }
+.fr-closeplay span { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.fr-closeplay button { background: var(--accent); color: var(--accent-ink); border-color: transparent; min-height: 42px; padding: 6px 18px; font-weight: 600; }
+
+/* CL-008: the recent-events tray. */
+.fr-recent-btn { padding: 4px 12px; min-height: 36px; font: 600 12px var(--display); }
+.fr-recent {
+  position: fixed; z-index: 11; left: 50%; bottom: 120px; transform: translateX(-50%);
+  width: min(92vw, 380px); max-height: 46vh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 12px; box-shadow: 0 10px 32px rgba(0, 0, 0, .4);
+}
+.fr-recent[hidden] { display: none; }
+.fr-recent-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.fr-recent-head b { font: 600 13px var(--display); }
+.fr-recent-x { min-width: 34px; min-height: 34px; padding: 0; border-radius: 50%; }
+.fr-recent-row {
+  display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; min-height: 38px;
+  padding: 7px 2px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none;
+  font: 13px/1.35 var(--body); color: var(--ink); cursor: pointer;
+}
+.fr-recent-row:hover, .fr-recent-row:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.fr-recent-y { min-width: 42px; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+
+/* CL-016: the Next card keeps its text; it no longer clips a third line at either viewport. */
+#advice { height: auto !important; min-height: 40px; -webkit-line-clamp: 3; line-height: 17px; }
+.fr-advice { max-height: none !important; min-height: 46px; font-size: 11.5px !important; }
+@media (min-width: 900px) { .fr-advice { width: min(48vw, 380px) !important; } }
+
+/* CL-004: a toast never sits over a control. The banners are a pointer-transparent strip; only their Why?
+   button takes a tap, and the strip is below the top bar and above the bottom card. */
+.fr-banners { pointer-events: none; z-index: 4; }
+.fr-banners > .fr-banner { pointer-events: none; }
+.fr-banners > .fr-banner.has-why { pointer-events: auto; }
+
+/* CL-018: a destructive action is separated from the benign ones and carries its own warning. */
+.fr-danger { border: 1px solid #c63d2f; border-radius: 10px; padding: 10px 12px; margin: 14px 0 4px; background: color-mix(in srgb, #c63d2f 7%, transparent); }
+.fr-danger h3 { margin: 0 0 6px; font: 600 12px var(--display); letter-spacing: .06em; text-transform: uppercase; color: #c63d2f; }
+.fr-danger p { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+.fr-danger button { background: #c63d2f; border-color: #c63d2f; color: #fff; }
+
+/* CL-009a: Evolve and Devolve keep the same two positions for every component and every kingdom. */
+.dline { grid-template-columns: minmax(72px, 96px) 44px 1fr 44px; }
+
+/* PH-04: the speed row keeps its geometry when the Deep time label changes width. */
+.fr-speed button { width: 44px; min-width: 44px; flex: 0 0 44px; font-variant-numeric: tabular-nums; }
+.fr-dt { width: 82px; min-width: 82px; }
+.fr-rate { min-height: 15px; }
+
+/* PH-03: a phone collapses chrome during play. The tile card becomes a bounded bottom sheet, the tool
+   column folds behind one toggle, and the controls keep their own fixed sizes. */
+@media (max-width: 520px) {
+  .fr-bottom { width: calc(100% - 2 * var(--pad)); max-height: 46vh; }
+  .fr-bottom > .probe { max-height: 40vh; }
+  .fr-status { max-width: 48vw; }
+  .fr-icons { grid-template-columns: repeat(3, 36px); }
+  .fr-icon { width: 36px; height: 36px; }
+  .fr-speed button { width: 40px; min-width: 40px; flex: 0 0 40px; }
+  .fr-dt { width: 66px; min-width: 66px; }
+  #views.fr-views { width: 138px; }
+  #views.fr-views button { min-height: 30px; font-size: 10px; }
+  .fr-tool { width: 34px; height: 34px; }
+  .fr-railtoggle {
+    position: absolute; z-index: 6; left: calc(var(--safeL) + var(--pad));
+    top: calc(var(--safeT) + var(--pad) + 200px + var(--st, 0px));
+    padding: 6px 12px; min-height: 38px; font: 600 11.5px var(--display);
+  }
+  #stage:not(.rail-open):not(.sysview) .fr-tools { display: none; }
+  #stage.rail-open .fr-tools { max-height: calc(100% - 360px); }
+  .fr-toolcard { left: calc(var(--safeL) + var(--pad) + 48px); }
+}

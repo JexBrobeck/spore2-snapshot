@@ -131,7 +131,7 @@
     const K = KING[dKing];
     if ($('dparts').dataset.k !== dKing) { // (re)build the rows for this kingdom
       $('dparts').dataset.k = dKing; $('dtypel').textContent = K.typeLabel;
-      $('dparts').innerHTML = K.lines.map(ln => `<div class="dline"><span>${ln.name}</span><button data-dl="${ln.id}" data-d="-1" aria-label="Devolve ${ln.name}">−</button><span class="dv" id="dv-${ln.id}"></span><button data-dl="${ln.id}" data-d="1" aria-label="Evolve ${ln.name}">+</button></div>`).join('');
+      $('dparts').innerHTML = K.lines.map(ln => `<div class="dline"><span>${ln.name}</span><button data-dl="${ln.id}" data-d="-1" aria-label="Devolve ${ln.name}" title="Devolve ${ln.name}">−</button><span class="dv" id="dv-${ln.id}"></span><button data-dl="${ln.id}" data-d="1" aria-label="Evolve ${ln.name}" title="Evolve ${ln.name}">+</button></div>`).join('');
       $('dtype').innerHTML = Object.keys(K.types).map(t => `<option value="${t}">${K.types[t].name}</option>`).join('');
     }
     for (const ln of K.lines) $('dv-' + ln.id).textContent = ln.levels[dL[ln.id]].name;

@@ -212,8 +212,9 @@ says where the things it asks you to record actually live.
   then **Find a star** (a random system, one world ready for life) or a custom system orbit by orbit.
 - **Unlimited** gives free tools, so use it when a scenario is about a tool's effect; use **Normal** when the scenario
   is about cost, energy or gating.
-- **A saved world**: Game › Saves › **Import world** → *Choose file* → `tests/fixtures/<name>.s2w.txt`. If the file
-  picker filters by extension, rename the copy to `<name>.s2w`; the content is what is checked, not the name.
+- **A saved world**: Game › Saves › **Import world** → *Choose file* → `tests/fixtures/<name>.s2w.txt`, or paste the
+  same text into the box under it. No renaming is needed: the content decides what a file is, never its extension,
+  and both routes (and a file whose name ends in anything at all) reach the same validation.
 - **The `.json` files beside the fixtures are not worlds.** They are recipes and summaries (year, counts, hash) and
   will be refused. Load the `.s2w.txt`.
 
