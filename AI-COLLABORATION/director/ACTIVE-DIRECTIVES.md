@@ -1,4 +1,6 @@
-# Active directives: start here
+# Active directives
+
+**Live state (who holds the host, what is blocking, what is next) is in [SESSION-STATE.md](SESSION-STATE.md), which overrides anything below.** This file lists assignments and links specs.
 
 **Freebuff: read [FREEBUFF-RELAY-CONSOLIDATED-001](FREEBUFF-RELAY-CONSOLIDATED-001.md) first. It supersedes all earlier queued relays.**
 
@@ -45,6 +47,6 @@ Last updated: 2026-12-03 13:40 CST.
 | **F-A6** | Freebuff | Queued (after NEWGAME/DESIGNER) | INTERVENE-001: World Interventions presentation (IDs, costs, effects unchanged) | — | [DECISION-REGISTER DIR-D83](CLAUDE-001/DECISION-REGISTER.md) |
 | **F-B0** | Director | **Done** (clean merge onto main and FRONTDOOR; 4 overlap files) | LIVING-GLOBE dry-run | — | [F-B0](CLAUDE-001/F-B0-LIVING-GLOBE-DRYRUN.md) |
 
-**Host:** H-A1 ✓ → H-A1b ✓ (released `a7e7e2e`) → **H-A2 Freebuff (NOW)** → H-A3 Codex.
+**Host:** H-A1 ✓ → H-A1b ✓ (released `a7e7e2e`) → H-A2 Freebuff ✓ (released `10b3ed6`) → **Codex C-A3-core (NOW)**. See SESSION-STATE.md.
 **Paused (DIR-D06):** new rounds in M6 production terrain, WP-03c R6, VIS-LAB-001 implementation, new PERF-003 candidates.
 **Decisions:** [DECISION-REGISTER](CLAUDE-001/DECISION-REGISTER.md).
