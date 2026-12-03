@@ -169,3 +169,20 @@ Draft a policy for how reference expectations may be updated, with provenance, *
 change. It must stay separate from BASELINE-001's unexplained mismatch, which remains no-recut. Include: who
 authorizes, the evidence required (matched before/after, causal attribution to the authorized change only), how old
 expectations are preserved, and how BASELINE-001's open state is carried forward unchanged. G-A2 keeps priority.
+
+---
+
+### G-A6 · VOICE-RESEARCH-001 (request, added 2026-12-03 11:30 CST)
+
+Read-only research at `5011a3c` to prepare THE-VOICE-002 (Phase E) and audit CONVERSE-001's boundary in advance.
+1. **Inventory the dossier** (`speech.js:dossier`, contract `spore2-voice/1`): every field, its source, whether it's
+   authoritative state or derived, and anything that could leak another individual's private state (cross-individual
+   leakage).
+2. **Map the built-in voice**: `questions`, `reply`, `replyDyn`, `ask`. Which questions are grounded in which fields,
+   and where `ask()` matching can return an unrelated answer (for example, the `who` rule).
+3. **Confirm the simulation boundary**: which `speech.js` exports the simulation calls, so CONVERSE-001's
+   "only `ask()` changes" fence is correct and complete.
+4. **Draft the THE-VOICE-002 test battery** from your own five families (identity, knowledge boundaries,
+   contradictory questions, cross-individual leakage, external-service failure), as concrete cases against the
+   existing contract and prompt.
+Deliverable `VOICE-RESEARCH-001.md`, relayed per README rules. No host. **Priority: G-A2b > G-A5 > G-A6.**

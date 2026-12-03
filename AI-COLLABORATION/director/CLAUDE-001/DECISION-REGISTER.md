@@ -224,3 +224,14 @@ source review; six proposed experiments unrun.
 | ID | Decision | Authority |
 |---|---|---|
 | DIR-D42 | G-A2 recorded at `relayed/G-A2-GPT-6.2-FRONTDOOR-AUDIT-dc4a540.md`: containment verified, approval withheld. **All findings accepted.** They're merged with the Director's FD-01…05 into **`FRONTDOOR-001-CORRECTIONS-R1.md`** (R1–R13), with Director choices where reviewers left options (R2 Kill-species arming, R4 largest-landmass definition, R7 unrecorded spans, R9 stricter limit for both). Sequence: corrected successor → G-A2b re-audit → H-A2 captures → C-A3. **H-A2 may still be taken for development rendering**, but the formal capture set runs on the corrected successor. | Director |
+
+---
+
+## Pipeline while Freebuff corrects FRONTDOOR (appended 2026-12-03 11:30 CST)
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D43 | **G-A5 (REF-POLICY-001) is unparked** while no FRONTDOOR successor exists. G-A2b keeps priority when one appears. | Director |
+| DIR-D44 | **G-A6 VOICE-RESEARCH-001** requested (dossier inventory, voice map, simulation-boundary confirmation, THE-VOICE-002 test battery). | Director |
+| DIR-D45 | **SPEC-CONVERSE-001 published.** Hard fence: only `ask()` may change inside `speech.js`; all other exports byte-identical, because `exchange`/`feedback`/`teach`/`voice`/`thoughts`/`leanings`/`understanding` are used by the simulation. VO-04 is re-diagnosed: the honest fallback exists, and the defect is keyword precedence (the `who` rule). | Director |
+| DIR-D46 | **THE-VOICE-002 is smaller than assumed:** the contract (`spore2-voice/1`), the grounding prompt ("use only the facts below… say you do not know") and the endpoint hook already exist on canonical. Phase E becomes qualification (G-A6 battery), a safe default endpoint decision, and UX, not new architecture. | Director |
