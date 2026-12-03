@@ -119,3 +119,17 @@ Its verdict: **D-VIS-01 and D-VIS-02 are approved with qualifications, design on
 | D-VIS-02a | D-VIS-02 (amends) | Adopts **VIS-A05…A09**. On **VIS-A04**: B's tapered sleeves and C's proximal lofts with distal sleeves **remain part of B and C as specified**. They are how those representations treat limbs. What's deferred is only a separate fourth row whose subject is articulated segmented limbs. | Director, auditor-qualified |
 | DIR-D14 | — | VIS-A08 is recorded as a measurement-reporting rule. The **existing 48-triangle charging policy is preserved**. Emitted (36 per sphere) and charged counts are always reported side by side, never substituted for each other. | Director |
 | ADMIN-001 | TEAM-ASSIGNMENTS @ `eab9765` | F-A1 acceptance corrected to **13 items**. Verification reference corrected to **C-A3**. Item 13 acceptance now names the auditor's condition (same validation path; extension never decides). | Director |
+
+---
+
+## C-A1 dispositions and phone baseline (appended 2026-12-03 10:30 CST)
+
+Evidence: Codex `codex/codex-007-qualification` `7994a980c3d2d4fc575e195443a5e402277d42ee` (Intel UHD 630, 1400×850 and
+400×850, no physical phone); Claude `CL-A1-PHONE-BASELINE.md`.
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D15 | **CL-004 confirmed bug** → F-A1 item 14 (feedback only; toasts never cover controls). | Director |
+| DIR-D16 | **CL-005 closed: environment-only.** Codex selected agents with mouse and emulated touch on exposed targets. Claude's misses were headless picking or aim. Codex's obstructed-target and edge-miss runs are kept as evidence. | Director |
+| DIR-D17 | **CL-017 confirmed at the zoomed-in globe** (Codex). It's clear at default globe zoom (Claude phone session). Deferred to **Phase B**, where the M5 globe replaces it. No FRONTDOOR fix. | Director |
+| DIR-D18 | Phone findings PH-01, PH-03, PH-04, PH-05, PH-07 → F-A1 items 15–19 (presentation only). PH-02 and PH-06 → ONE-CAMERA-001 (Phase C). F-A1 acceptance now covers **19 items**. | Director |
