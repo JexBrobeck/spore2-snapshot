@@ -30,3 +30,12 @@ all wording changes live in the display formatter.
 - **FD-R1-01 (P1) closed:** Peoples > Technology selected each people on `wartorn`; 31 skills listed per people, no `z is not defined`. The fault was introduced in the R5 helper in `6290d62` and fixed before 1a.
 - **FD-R1-02 closed:** the R8 formatter now covers the Peoples why feed and found feed (no raw "Built a storage pits"; "Gripper Belosshore grew into a village").
 - Formal captures and the H-A2 release wait for G-A2b on `f4edd84`.
+
+## Formal stage
+
+- GPT-6.2 approved `e2e2405` (G-A2d). Formal captures ran on it at 1400×850 and 400×850 (DPR 2):
+  `AI-COLLABORATION/evidence/frontdoor/formal-e2e2405/` with `report.md`. Evidence commit adds files only; the
+  candidate code SHA is unchanged.
+- **H-A2 released to Codex for C-A3-core on `e2e2405`**: `AI-COLLABORATION/FRONTDOOR-001-H-A2-RELEASE.md`.
+- One residual recorded, not fixed after approval: the tray can show lowercase "built a storage pits" (the
+  formatter rule matches the capitalised form). Display-only.
