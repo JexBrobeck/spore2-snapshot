@@ -2,7 +2,7 @@ param(
  [Parameter(Mandatory)][string]$Checkout,
  [Parameter(Mandatory)][string]$ExpectedSha,
  [Parameter(Mandatory)][string]$OutputDirectory,
- [ValidateSet('hashes','model','reference','diagnostic','knockouts')][string]$Group
+ [ValidateSet('hashes','model','reference','diagnostic','knockouts','loadorder')][string]$Group
 )
 $ErrorActionPreference='Stop'
 $Checkout=(Resolve-Path -LiteralPath $Checkout).Path
@@ -16,11 +16,16 @@ $items=switch($Group){
  'model' {$all | Where-Object {$_ -notin ($hashes+@('ref_planets','knockouts'))}}
  'reference' {'ref_planets'}
  'diagnostic' {'cal/fate_hash_cause'}
+ 'loadorder' {'t_loadorder'}
  'knockouts' {'knockouts'}
 }
 if(!$items){throw 'Empty plan'}
 $env:TIER='full'; $env:GAME=$Checkout
 Remove-Item Env:ONLY,Env:SEEDS,Env:NODE_OPTIONS -ErrorAction SilentlyContinue
+if($Group -in @('model','loadorder')){
+ node -e "console.log('Acorn '+require('acorn/package.json').version)"
+ if($LASTEXITCODE){throw 'Set NODE_PATH to the approved Acorn modules before starting the model group'}
+}
 Push-Location $Checkout
 try{
  foreach($suite in $items){

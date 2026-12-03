@@ -1,0 +1,6 @@
+PASS Every script the page names exists — expected all present, measured 48 found
+PASS The game parts load in their written order — expected game.js → render.js → closeview.js → places.js → ui.js → input.js → powers.js → view.js → loop.js, measured game.js → render.js → closeview.js → places.js → ui.js → input.js → powers.js → view.js → loop.js
+PASS Each game part exists and is preloaded — expected all, measured checked
+FAIL acorn available for the load-order analysis — expected acorn, measured missing
+3 passed, 1 failed
+NUMBERS {}

@@ -1,0 +1,52 @@
+PASS ancient: file size under 20 MB — expected < 20 MB, measured 1.96 MB
+PASS ancient: no NaN, Infinity or impossible cover at load — expected none, measured none
+PASS ancient: reads back exactly — expected equal hashes, measured equal
+PASS ancient: still healthy after 10 years — expected none, measured none
+PASS ancient: no runaway (no count up more than 10× in 10 years) — expected none, measured {"species":13,"fungi":10,"animals":11,"towns":20}
+PASS frozen: file size under 20 MB — expected < 20 MB, measured 1.14 MB
+PASS frozen: no NaN, Infinity or impossible cover at load — expected none, measured none
+PASS frozen: reads back exactly — expected equal hashes, measured equal
+PASS frozen: still healthy after 10 years — expected none, measured none
+PASS frozen: no runaway (no count up more than 10× in 10 years) — expected none, measured {"species":0,"fungi":0,"animals":0,"towns":0}
+PASS hothouse: file size under 20 MB — expected < 20 MB, measured 1.91 MB
+PASS hothouse: no NaN, Infinity or impossible cover at load — expected none, measured none
+PASS hothouse: reads back exactly — expected equal hashes, measured equal
+PASS hothouse: still healthy after 10 years — expected none, measured none
+PASS hothouse: no runaway (no count up more than 10× in 10 years) — expected none, measured {"species":14,"fungi":7,"animals":8,"towns":0}
+PASS living: file size under 20 MB — expected < 20 MB, measured 1.82 MB
+PASS living: no NaN, Infinity or impossible cover at load — expected none, measured none
+PASS living: reads back exactly — expected equal hashes, measured equal
+PASS living: still healthy after 10 years — expected none, measured none
+PASS living: no runaway (no count up more than 10× in 10 years) — expected none, measured {"species":14,"fungi":10,"animals":10,"towns":0}
+PASS mature: file size under 20 MB — expected < 20 MB, measured 1.73 MB
+PASS mature: no NaN, Infinity or impossible cover at load — expected none, measured none
+PASS mature: reads back exactly — expected equal hashes, measured equal
+PASS mature: still healthy after 10 years — expected none, measured none
+PASS mature: no runaway (no count up more than 10× in 10 years) — expected none, measured {"species":14,"fungi":8,"animals":12,"towns":15}
+PASS realms: file size under 20 MB — expected < 20 MB, measured 2.23 MB
+PASS realms: no NaN, Infinity or impossible cover at load — expected none, measured none
+PASS realms: reads back exactly — expected equal hashes, measured equal
+PASS realms: still healthy after 10 years — expected none, measured none
+PASS realms: no runaway (no count up more than 10× in 10 years) — expected none, measured {"species":14,"fungi":10,"animals":12,"towns":36}
+PASS seafaring: file size under 20 MB — expected < 20 MB, measured 1.65 MB
+PASS seafaring: no NaN, Infinity or impossible cover at load — expected none, measured none
+PASS seafaring: reads back exactly — expected equal hashes, measured equal
+PASS seafaring: still healthy after 10 years — expected none, measured none
+PASS seafaring: no runaway (no count up more than 10× in 10 years) — expected none, measured {"species":9,"fungi":6,"animals":8,"towns":7}
+PASS settled: file size under 20 MB — expected < 20 MB, measured 1.62 MB
+PASS settled: no NaN, Infinity or impossible cover at load — expected none, measured none
+PASS settled: reads back exactly — expected equal hashes, measured equal
+PASS settled: still healthy after 10 years — expected none, measured none
+PASS settled: no runaway (no count up more than 10× in 10 years) — expected none, measured {"species":10,"fungi":6,"animals":9,"towns":8}
+PASS wartorn: file size under 20 MB — expected < 20 MB, measured 1.96 MB
+PASS wartorn: no NaN, Infinity or impossible cover at load — expected none, measured none
+PASS wartorn: reads back exactly — expected equal hashes, measured equal
+PASS wartorn: still healthy after 10 years — expected none, measured none
+PASS wartorn: no runaway (no count up more than 10× in 10 years) — expected none, measured {"species":14,"fungi":10,"animals":11,"towns":24}
+PASS young: file size under 20 MB — expected < 20 MB, measured 1.62 MB
+PASS young: no NaN, Infinity or impossible cover at load — expected none, measured none
+PASS young: reads back exactly — expected equal hashes, measured equal
+PASS young: still healthy after 10 years — expected none, measured none
+PASS young: no runaway (no count up more than 10× in 10 years) — expected none, measured {"species":7,"fungi":4,"animals":7,"towns":0}
+50 passed, 0 failed
+NUMBERS {"ancient.counts":{"species":13,"fungi":10,"animals":11,"towns":20},"ancient.seconds":7.7,"frozen.counts":{"species":0,"fungi":0,"animals":0,"towns":0},"frozen.seconds":5.3,"hothouse.counts":{"species":14,"fungi":7,"animals":8,"towns":0},"hothouse.seconds":6,"living.counts":{"species":14,"fungi":10,"animals":10,"towns":0},"living.seconds":6.1,"mature.counts":{"species":14,"fungi":8,"animals":12,"towns":15},"mature.seconds":6.7,"realms.counts":{"species":14,"fungi":10,"animals":12,"towns":36},"realms.seconds":6.6,"seafaring.counts":{"species":9,"fungi":6,"animals":8,"towns":7},"seafaring.seconds":5.6,"settled.counts":{"species":10,"fungi":6,"animals":9,"towns":8},"settled.seconds":5.5,"wartorn.counts":{"species":14,"fungi":10,"animals":11,"towns":24},"wartorn.seconds":6.9,"young.counts":{"species":7,"fungi":4,"animals":7,"towns":0},"young.seconds":5.9}

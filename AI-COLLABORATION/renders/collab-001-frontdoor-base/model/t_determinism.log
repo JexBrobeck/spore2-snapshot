@@ -1,0 +1,8 @@
+PASS Seed 4242, year 1: two runs identical — expected equal hashes, measured f4b435e53184f26e
+PASS Seed 4242, year 10: two runs identical — expected equal hashes, measured 15032a9d18b078b3
+PASS Seed 4242, year 100: two runs identical — expected equal hashes, measured 601f8514ed51123e
+PASS 50 years → save → load → 50 years = 100 straight years — expected equal hashes, measured equal (waiting work at save: {"i":14,"n":15,"nm":1,"sl":1,"gy":0,"mature":null,"v":61})
+PASS Taking a snapshot changes nothing — expected equal hashes, measured equal
+PASS Different seeds give different worlds (the check can fail) — expected different hashes, measured different
+6 passed, 0 failed
+NUMBERS {"det.y1":"f4b435e53184f26e","det.y10":"15032a9d18b078b3","det.y100":"601f8514ed51123e"}

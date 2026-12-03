@@ -2,3 +2,14 @@ t_herds exit=1 elapsedMs=211939
 t_knowhow exit=1 elapsedMs=110858
 t_towns exit=1 elapsedMs=41091
 cal/fate_hash_cause exit=1 elapsedMs=10757
+ref_planets exit=0 elapsedMs=670296
+t_loadorder exit=1 elapsedMs=266
+t_runner_gate exit=0 elapsedMs=204
+t_rendered_frame exit=0 elapsedMs=339
+t_saves_model exit=0 elapsedMs=2049
+t_determinism exit=0 elapsedMs=190786
+t_loadorder exit=0 elapsedMs=732
+t_health exit=0 elapsedMs=62736
+t_climate exit=0 elapsedMs=17505
+t_icesea exit=0 elapsedMs=153544
+t_slices exit=0 elapsedMs=524680

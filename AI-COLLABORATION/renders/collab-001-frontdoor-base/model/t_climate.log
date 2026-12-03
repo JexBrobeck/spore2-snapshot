@@ -1,0 +1,7 @@
+PASS Earth-like world (seed 7, year 30): global mean temperature — expected 9 to 18 °C (Earth today about 14 °C), measured 15.3 °C
+PASS Earth-like world: share of the surface under ice — expected 2% to 25% (Earth about 10%), measured 10.6%
+PASS Earth-like world: equator warmer than the poles — expected 20 to 70 °C warmer, measured 40.1 °C
+PASS frozen: colder than the Earth-like world by more than 5 °C — expected below 10.3 °C, measured -26.9 °C
+PASS hothouse: warmer than the Earth-like world by more than 5 °C — expected above 20.3 °C, measured 26.2 °C
+5 passed, 0 failed
+NUMBERS {"earth.T":15.28,"earth.ice":0.106,"earth.gradient":40.1,"frozen.T":-26.9,"hothouse.T":26.2}

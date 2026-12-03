@@ -7,7 +7,7 @@ assert.ok(baseline,'Usage: node summarize-model.cjs BASE_EVIDENCE [CANDIDATE_EVI
 const names=fs.readFileSync(path.join(__dirname,'full-model-manifest.txt'),'utf8').trim().split(/\s+/);
 function load(dir,suite){
   const results=path.join(dir,'results.txt');
-  const status=fs.existsSync(results)?fs.readFileSync(results,'utf8').split(/\r?\n/).find(line=>line.startsWith(suite+' exit=')):null;
+  const status=fs.existsSync(results)?fs.readFileSync(results,'utf8').split(/\r?\n/).findLast(line=>line.startsWith(suite+' exit=')):null;
   const log=path.join(dir,suite+'.log');
   if(!status)return {state:fs.existsSync(log)?'unfinalized':'not run'};
   const raw=fs.readFileSync(log,'utf8');

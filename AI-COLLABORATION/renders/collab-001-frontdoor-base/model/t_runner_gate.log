@@ -1,0 +1,14 @@
+PASS Returned counts, none failed: exit 0 — expected exit 0, 18 passed, measured {"code":0,"ok":true,"reason":"every check passed","passed":18,"failed":0,"source":"returned counts"}
+PASS Returned counts with failures: exit 1 — expected exit 1, measured {"code":1,"ok":false,"reason":"2 check(s) failed","passed":16,"failed":2,"source":"returned counts"}
+PASS A logged failure is a failure even though the test finished cleanly (the old defect) — expected exit 1, measured {"code":1,"ok":false,"reason":"1 check(s) failed","passed":2,"failed":1,"source":"logged counts"}
+PASS A logged run with no failures: exit 0 — expected exit 0, measured {"code":0,"ok":true,"reason":"every check passed","passed":2,"failed":0,"source":"logged counts"}
+PASS A page error fails whatever the counts say — expected exit 1, measured {"code":1,"ok":false,"reason":"the page reported 1 error(s): TypeError: boom","passed":3,"failed":0,"source":"returned counts"}
+PASS A thrown test fails — expected exit 1, measured {"code":1,"ok":false,"reason":"the test threw: page closed","passed":5,"failed":0,"source":"logged counts"}
+PASS No counts at all fails: nothing can be called passed — expected exit 1, measured {"code":1,"ok":false,"reason":"the test reported no counts, so nothing can be called passed","passed":0,"failed":0,"source":"none"}
+PASS A run of zero checks fails — expected exit 1, measured {"code":1,"ok":false,"reason":"no checks ran","passed":0,"failed":0,"source":"returned counts"}
+PASS A bare failure count is read as failures — expected exit 1, measured {"code":1,"ok":false,"reason":"3 check(s) failed","passed":0,"failed":3,"source":"returned failure count"}
+PASS An empty verdict fails rather than passing by default — expected exit 1, measured {"code":1,"ok":false,"reason":"the test reported no counts, so nothing can be called passed","passed":0,"failed":0,"source":"none"}
+PASS Returned counts win over a stale logged line — expected exit 0, measured {"code":0,"ok":true,"reason":"every check passed","passed":4,"failed":0,"source":"returned counts"}
+PASS Infrastructure failures are distinguishable from assertion failures — expected 0, 1, 2, measured {"ok":0,"failed":1,"infra":2}
+12 passed, 0 failed
+NUMBERS {}
