@@ -1,0 +1,50 @@
+✔ exact spherical area normalizes for multiple resolutions (5.0877ms)
+✔ known polar caps at 45 degrees occupy 1-sin(45) of sphere (0.44ms)
+✔ constant field mean invariant with grid resolution (9.7911ms)
+✔ empty mask is unavailable, not zero (1.1636ms)
+✔ invalid grid rejected (2.2157ms)
+✔ field shape mismatch rejected (0.5534ms)
+✔ nonfinite field rejected even outside mask (0.4253ms)
+✔ healthy synthetic fixture passes without mutation (1.8674ms)
+✔ hothouse and frozen synthetic worlds are not inherently failures (0.9086ms)
+✔ NaN and Infinity in field fail (1.0449ms)
+✔ missing climate field incomplete (4.145ms)
+✔ malformed climate field fails (0.5989ms)
+✔ wrong N fails (1.5988ms)
+✔ inverted temperature range fails (0.4134ms)
+✔ invalid ice fraction fails (0.3696ms)
+✔ duplicate lineage identity fails within kingdom (0.7884ms)
+✔ overlapping valid lineage covers may sum above one (0.676ms)
+✔ cover out of range and negative population fail (0.4222ms)
+✔ cover shape mismatch fails (0.5792ms)
+✔ settlement negative size fails (0.4076ms)
+✔ extra typed float field nonfinite fails (2.4874ms)
+✔ empty biosphere is valid (0.3097ms)
+✔ longitudinal monotone forward series passes (0.9358ms)
+✔ year reversal fails (0.4262ms)
+✔ step reversal fails (0.3792ms)
+✔ world replacement fails uninterrupted series (4.1806ms)
+✔ insufficient samples incomplete (0.6402ms)
+✔ preregistered paired direction supported in 4/5 (3.8048ms)
+✔ valid evidence can disconfirm hypothesis (0.7113ms)
+✔ missing arm is incomplete, no optimistic subset verdict (0.8138ms)
+✔ initial fingerprint mismatch fails (0.5635ms)
+✔ duplicate observation fails (0.6855ms)
+✔ changed plan cannot reuse prior observations (0.5765ms)
+✔ missing metric incomplete (0.3436ms)
+✔ zero delta never directional support (0.2646ms)
+✔ zero baseline relative effect undefined (0.449ms)
+✔ invalid supporting count rejected (0.3241ms)
+✔ unhealthy run not admissible evidence (0.346ms)
+✔ wrong environment not admissible evidence (0.2999ms)
+✔ null sample fails cleanly (0.4724ms)
+✔ synthetic adapter integration: pinned scratch fixture, dirty and wrong revisions rejected (2252.703ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2681.7401
+exit=0

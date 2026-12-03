@@ -1,0 +1,42 @@
+[
+  {
+    "id": "refs/heads/main",
+    "head": "5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5"
+  },
+  {
+    "id": "refs/heads/aod-001/surfaces",
+    "head": "967de4fa03f3b166de30d1189f30ddeaa4f5056c"
+  },
+  {
+    "id": "refs/heads/codex/perf-003-shader-readiness",
+    "head": "eaa213c2d758d64eeda6ac187a1671186775f819"
+  },
+  {
+    "id": "refs/heads/m6-edge-01-continuity",
+    "head": "d08d5b1df2672049b90375ad86343599c57ffa41"
+  },
+  {
+    "id": "refs/heads/m6-rep-01-stable-anchors",
+    "head": "c3dabc9172a9cb0662c2fded9e6e669fe8f93c98"
+  },
+  {
+    "id": "refs/heads/visual-005-living-atlas-interface",
+    "head": "810af9c3d999968911fcbd886d040f8771bbeb72"
+  },
+  {
+    "id": "refs/heads/m6-spike-2-5-scale",
+    "head": "a373e89b8fa090c2c91946e3f937204b2d5d0d85"
+  },
+  {
+    "id": "refs/heads/codex/aod-002-audit-01",
+    "head": "ff9542b538adcaedac605cf3825e98d1d6028f51"
+  },
+  {
+    "id": "refs/heads/codex/m6-edge-01-r31-retest",
+    "head": "78a5c7198bcf77d4eb3b6ba6ce189622f1c983ca"
+  },
+  {
+    "id": "refs/heads/codex/visual005-r3-verification",
+    "head": "9061d131b3aca4433696c5b52011d3de76ff49d3"
+  }
+]

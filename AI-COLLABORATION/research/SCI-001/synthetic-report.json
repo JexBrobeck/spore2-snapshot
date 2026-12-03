@@ -1,0 +1,211 @@
+{
+  "scope": "SYNTHETIC ONLY — no game observations",
+  "node": "v22.16.0",
+  "planet": {
+    "status": "pass",
+    "checks": [
+      {
+        "id": "grid",
+        "status": "pass",
+        "detail": {
+          "W": 2,
+          "H": 4
+        }
+      },
+      {
+        "id": "grid.N",
+        "status": "pass",
+        "detail": {
+          "expected": 8,
+          "actual": 8
+        }
+      },
+      {
+        "id": "field.Tmean",
+        "status": "pass",
+        "detail": {
+          "length": 8
+        }
+      },
+      {
+        "id": "field.Tmin",
+        "status": "pass",
+        "detail": {
+          "length": 8
+        }
+      },
+      {
+        "id": "field.Tmax",
+        "status": "pass",
+        "detail": {
+          "length": 8
+        }
+      },
+      {
+        "id": "field.ice",
+        "status": "pass",
+        "detail": {
+          "length": 8
+        }
+      },
+      {
+        "id": "field.elev",
+        "status": "pass",
+        "detail": {
+          "length": 8
+        }
+      },
+      {
+        "id": "field.rain",
+        "status": "pass",
+        "detail": {
+          "length": 8
+        }
+      },
+      {
+        "id": "temperature.extrema",
+        "status": "pass",
+        "detail": "ordered"
+      },
+      {
+        "id": "lineages.species",
+        "status": "pass",
+        "detail": {
+          "count": 0,
+          "issues": [],
+          "issueCount": 0
+        }
+      },
+      {
+        "id": "lineages.fungi",
+        "status": "pass",
+        "detail": {
+          "count": 0,
+          "issues": [],
+          "issueCount": 0
+        }
+      },
+      {
+        "id": "lineages.animals",
+        "status": "pass",
+        "detail": {
+          "count": 0,
+          "issues": [],
+          "issueCount": 0
+        }
+      },
+      {
+        "id": "settlements",
+        "status": "pass",
+        "detail": {
+          "count": 0,
+          "bad": -1
+        }
+      },
+      {
+        "id": "seaLevelM",
+        "status": "pass",
+        "detail": "0"
+      }
+    ],
+    "metrics": {
+      "meanTemperatureC": 6.769552621700465,
+      "equatorialTemperatureC": null,
+      "polarTemperatureC": null,
+      "iceFraction": 0.29289321881345254,
+      "oceanFraction": 0.7071067811865475,
+      "meanRainModelUnits": 0.5,
+      "meanSeasonalRangeC": 70,
+      "species.count": 0,
+      "species.summedCover": 0,
+      "species.population": 0,
+      "fungi.count": 0,
+      "fungi.summedCover": 0,
+      "fungi.population": 0,
+      "animals.count": 0,
+      "animals.summedCover": 0,
+      "animals.population": 0,
+      "settlementCount": 0,
+      "settlementSize": 0,
+      "year": 0
+    }
+  },
+  "paired": {
+    "planHash": "539f8b093c950ecbcbd5b73d65a6e42871d6859fd4f9501299d21d3a702c4a27",
+    "evidenceStatus": "pass",
+    "hypothesis": "supported-in-sample",
+    "supporting": 4,
+    "planned": 5,
+    "effects": [
+      {
+        "seed": 1,
+        "control": 14,
+        "intervention": 11,
+        "delta": -3,
+        "relative": -0.21428571428571427,
+        "supports": true
+      },
+      {
+        "seed": 2,
+        "control": 14,
+        "intervention": 12,
+        "delta": -2,
+        "relative": -0.14285714285714285,
+        "supports": true
+      },
+      {
+        "seed": 3,
+        "control": 14,
+        "intervention": 10,
+        "delta": -4,
+        "relative": -0.2857142857142857,
+        "supports": true
+      },
+      {
+        "seed": 4,
+        "control": 14,
+        "intervention": 9,
+        "delta": -5,
+        "relative": -0.35714285714285715,
+        "supports": true
+      },
+      {
+        "seed": 5,
+        "control": 14,
+        "intervention": 15,
+        "delta": 1,
+        "relative": 0.07142857142857142,
+        "supports": false
+      }
+    ],
+    "meanDelta": -2.6,
+    "medianDelta": -3,
+    "checks": [
+      {
+        "id": "pair.1",
+        "status": "pass",
+        "detail": "matched evidence"
+      },
+      {
+        "id": "pair.2",
+        "status": "pass",
+        "detail": "matched evidence"
+      },
+      {
+        "id": "pair.3",
+        "status": "pass",
+        "detail": "matched evidence"
+      },
+      {
+        "id": "pair.4",
+        "status": "pass",
+        "detail": "matched evidence"
+      },
+      {
+        "id": "pair.5",
+        "status": "pass",
+        "detail": "matched evidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+✔ passing evidence requires explicit review (5.0878ms)
+✔ current approval accepted (0.45ms)
+✔ held decision remains held (0.2915ms)
+✔ rejection remains explicit (0.2651ms)
+✔ missing evidence blocks (0.776ms)
+✔ missing evidence overrides approval (0.3703ms)
+✔ stale evidence excluded (0.4205ms)
+✔ stale approval excluded (0.3344ms)
+✔ reported evidence cannot satisfy independent gate (0.285ms)
+✔ incomplete not pass (0.3501ms)
+✔ not-run not pass (0.3037ms)
+✔ contradictory same-revision failure retained (0.2392ms)
+✔ contradictory pass counts rejected (3.6411ms)
+✔ empty pass counts rejected (0.3483ms)
+✔ open finding blocks approval (0.4289ms)
+✔ partial finding blocks (0.3315ms)
+✔ closed finding requires proof (0.3837ms)
+✔ closed finding supported (0.208ms)
+✔ old closure does not transfer (0.2345ms)
+✔ duplicate evidence rejected (1.1161ms)
+✔ short commit rejected (0.3206ms)
+✔ unknown dependency rejected (0.2974ms)
+✔ cycles rejected (0.3099ms)
+✔ dependency needs actual approval (0.2525ms)
+✔ approved dependency unlocks review (0.2077ms)
+✔ head divergence is not automatic staleness (0.1876ms)
+✔ drift detects changed refs (0.2923ms)
+✔ drift detects missing refs (0.1476ms)
+✔ drift detects unchanged refs (0.1374ms)
+✔ markdown escapes delimiters (1.6452ms)
+✔ evaluation does not mutate input (0.2115ms)
+✔ local Git ref inventory is read-only (834.9975ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1115.4606
+exit=0

@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "repository": "JexBrobeck/spore2-snapshot",
+  "observedAt": "2026-12-02T18:44:45.357974+00:00",
+  "branches": [
+    {
+      "id": "refs/heads/main",
+      "head": "5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5"
+    },
+    {
+      "id": "refs/heads/aod-001/surfaces",
+      "head": "967de4fa03f3b166de30d1189f30ddeaa4f5056c"
+    },
+    {
+      "id": "refs/heads/codex/perf-003-shader-readiness",
+      "head": "eaa213c2d758d64eeda6ac187a1671186775f819"
+    },
+    {
+      "id": "refs/heads/m6-edge-01-continuity",
+      "head": "d08d5b1df2672049b90375ad86343599c57ffa41"
+    },
+    {
+      "id": "refs/heads/m6-rep-01-stable-anchors",
+      "head": "c3dabc9172a9cb0662c2fded9e6e669fe8f93c98"
+    },
+    {
+      "id": "refs/heads/visual-005-living-atlas-interface",
+      "head": "810af9c3d999968911fcbd886d040f8771bbeb72"
+    },
+    {
+      "id": "refs/heads/m6-spike-2-5-scale",
+      "head": "a373e89b8fa090c2c91946e3f937204b2d5d0d85"
+    },
+    {
+      "id": "refs/heads/codex/aod-002-audit-01",
+      "head": "ff9542b538adcaedac605cf3825e98d1d6028f51"
+    },
+    {
+      "id": "refs/heads/codex/m6-edge-01-r31-retest",
+      "head": "78a5c7198bcf77d4eb3b6ba6ce189622f1c983ca"
+    },
+    {
+      "id": "refs/heads/codex/visual005-r3-verification",
+      "head": "9061d131b3aca4433696c5b52011d3de76ff49d3"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "terrain",
+      "label": "Terrain R3.1",
+      "branch": "refs/heads/m6-edge-01-continuity",
+      "revision": "d08d5b1df2672049b90375ad86343599c57ffa41"
+    },
+    {
+      "id": "atlas",
+      "label": "Living Atlas R3",
+      "branch": "refs/heads/visual-005-living-atlas-interface",
+      "revision": "810af9c3d999968911fcbd886d040f8771bbeb72"
+    },
+    {
+      "id": "anchor",
+      "label": "Stable anchors R4",
+      "branch": "refs/heads/m6-rep-01-stable-anchors",
+      "revision": "c3dabc9172a9cb0662c2fded9e6e669fe8f93c98"
+    },
+    {
+      "id": "flora",
+      "label": "Live procedural flora",
+      "branch": "refs/heads/aod-001/surfaces",
+      "revision": "967de4fa03f3b166de30d1189f30ddeaa4f5056c"
+    },
+    {
+      "id": "perf",
+      "label": "Candidate 4",
+      "branch": "refs/heads/codex/perf-003-shader-readiness",
+      "revision": "9a2bdc8eb153923cdee5e6c81774c8058256353f"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "terrain-retest",
+      "candidate": "terrain",
+      "revision": "d08d5b1df2672049b90375ad86343599c57ffa41",
+      "publication": "78a5c7198bcf77d4eb3b6ba6ce189622f1c983ca",
+      "kind": "qualified-terrain",
+      "status": "pass",
+      "level": "independently-executed",
+      "source": "https://github.com/JexBrobeck/spore2-snapshot/commit/78a5c7198bcf77d4eb3b6ba6ce189622f1c983ca",
+      "scope": "Earlier reviewed continuity scope; historic control 5/6, separate local/domain controls; not formal M6 acceptance."
+    },
+    {
+      "id": "atlas-retest",
+      "candidate": "atlas",
+      "revision": "810af9c3d999968911fcbd886d040f8771bbeb72",
+      "publication": "9061d131b3aca4433696c5b52011d3de76ff49d3",
+      "kind": "technical-ui",
+      "status": "pass",
+      "level": "independently-executed",
+      "source": "https://github.com/JexBrobeck/spore2-snapshot/commit/9061d131b3aca4433696c5b52011d3de76ff49d3",
+      "scope": "14 technical gate assertions, not player enjoyment.",
+      "counts": {
+        "passed": 14,
+        "failed": 0
+      }
+    },
+    {
+      "id": "anchor-review",
+      "candidate": "anchor",
+      "revision": "c3dabc9172a9cb0662c2fded9e6e669fe8f93c98",
+      "publication": "c3dabc9172a9cb0662c2fded9e6e669fe8f93c98",
+      "kind": "source-review",
+      "status": "fail",
+      "level": "source-reviewed",
+      "source": "https://github.com/JexBrobeck/spore2-snapshot/commit/c3dabc9172a9cb0662c2fded9e6e669fe8f93c98",
+      "scope": "Earlier source audit: eligibility, destination classification, candidate work, identity accounting."
+    },
+    {
+      "id": "flora-probe-history",
+      "candidate": "flora",
+      "revision": "fd3deb75bab3c028383d26e2addcf6f3b5860ce4",
+      "publication": "87206b00cf614b856edc5b7570172a71432fdee4",
+      "kind": "historical-module-probes",
+      "status": "fail",
+      "level": "independently-executed",
+      "source": "https://github.com/JexBrobeck/spore2-snapshot/commit/87206b00cf614b856edc5b7570172a71432fdee4",
+      "scope": "Part 2 historical independent probes; not a current revision rerun.",
+      "counts": {
+        "passed": 1,
+        "failed": 12
+      }
+    },
+    {
+      "id": "flora-new-budget",
+      "candidate": "flora",
+      "revision": "967de4fa03f3b166de30d1189f30ddeaa4f5056c",
+      "publication": "a373e89b8fa090c2c91946e3f937204b2d5d0d85",
+      "kind": "tile-budget",
+      "status": "pass",
+      "level": "reported",
+      "source": "https://github.com/JexBrobeck/spore2-snapshot/commit/a373e89b8fa090c2c91946e3f937204b2d5d0d85",
+      "scope": "Developer reports forest cap 12000, 2000 and zero controls; not independently reviewed in this pre-audit snapshot."
+    },
+    {
+      "id": "perf-new-focus",
+      "candidate": "perf",
+      "revision": "9a2bdc8eb153923cdee5e6c81774c8058256353f",
+      "publication": "eaa213c2d758d64eeda6ac187a1671186775f819",
+      "kind": "functional",
+      "status": "pass",
+      "level": "reported",
+      "source": "https://github.com/JexBrobeck/spore2-snapshot/commit/eaa213c2d758d64eeda6ac187a1671186775f819",
+      "scope": "Codex reports 22 focused checks; source review pending in this snapshot.",
+      "counts": {
+        "passed": 22,
+        "failed": 0
+      }
+    },
+    {
+      "id": "perf-new-cold",
+      "candidate": "perf",
+      "revision": "9a2bdc8eb153923cdee5e6c81774c8058256353f",
+      "publication": "eaa213c2d758d64eeda6ac187a1671186775f819",
+      "kind": "cold-descent",
+      "status": "fail",
+      "level": "reported",
+      "source": "https://github.com/JexBrobeck/spore2-snapshot/commit/eaa213c2d758d64eeda6ac187a1671186775f819",
+      "scope": "Reported parallel readiness median 266.9 ms, worst 283.6 ms, above 100 ms."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R4-open",
+      "candidate": "anchor",
+      "revision": "c3dabc9172a9cb0662c2fded9e6e669fe8f93c98",
+      "severity": "high",
+      "state": "open",
+      "summary": "Independent source findings remain open."
+    },
+    {
+      "id": "FL-03",
+      "candidate": "flora",
+      "revision": "967de4fa03f3b166de30d1189f30ddeaa4f5056c",
+      "severity": "high",
+      "state": "open",
+      "summary": "Per-tree emitted budget remains unenforced per developer report."
+    },
+    {
+      "id": "flora-live-coverage",
+      "candidate": "flora",
+      "revision": "967de4fa03f3b166de30d1189f30ddeaa4f5056c",
+      "severity": "high",
+      "state": "open",
+      "summary": "Mixed/zero cover, saturation, traversal and actual scene accounting missing."
+    },
+    {
+      "id": "perf-cold",
+      "candidate": "perf",
+      "revision": "9a2bdc8eb153923cdee5e6c81774c8058256353f",
+      "severity": "high",
+      "state": "open",
+      "summary": "Cold descent remains above criterion per reported evidence."
+    }
+  ],
+  "gates": [
+    {
+      "id": "terrain-scoped",
+      "candidate": "terrain",
+      "label": "Scoped continuity qualification",
+      "requires": [
+        {
+          "kind": "qualified-terrain",
+          "minimumLevel": "independently-executed"
+        }
+      ],
+      "blocksOn": [],
+      "dependsOn": [],
+      "decision": {
+        "state": "approved",
+        "revision": "d08d5b1df2672049b90375ad86343599c57ffa41",
+        "by": "independent auditor",
+        "basis": "Previously recorded scoped disposition"
+      }
+    },
+    {
+      "id": "atlas-technical",
+      "candidate": "atlas",
+      "label": "Technical interface gate",
+      "requires": [
+        {
+          "kind": "technical-ui",
+          "minimumLevel": "independently-executed"
+        }
+      ],
+      "blocksOn": [],
+      "dependsOn": [],
+      "decision": {
+        "state": "approved",
+        "revision": "810af9c3d999968911fcbd886d040f8771bbeb72",
+        "by": "independent auditor",
+        "basis": "Previously recorded scoped disposition"
+      }
+    },
+    {
+      "id": "anchor-qualification",
+      "candidate": "anchor",
+      "label": "Stable representation",
+      "requires": [
+        {
+          "kind": "source-review",
+          "minimumLevel": "source-reviewed"
+        },
+        {
+          "kind": "live-identity",
+          "minimumLevel": "independently-executed"
+        }
+      ],
+      "blocksOn": [
+        "R4-open"
+      ],
+      "dependsOn": [
+        "terrain-scoped"
+      ]
+    },
+    {
+      "id": "flora-qualification",
+      "candidate": "flora",
+      "label": "Live flora qualification",
+      "requires": [
+        {
+          "kind": "tile-budget",
+          "minimumLevel": "independently-executed"
+        },
+        {
+          "kind": "scene-accounting",
+          "minimumLevel": "independently-executed"
+        }
+      ],
+      "blocksOn": [
+        "FL-03",
+        "flora-live-coverage"
+      ],
+      "dependsOn": [
+        "terrain-scoped",
+        "anchor-qualification"
+      ]
+    },
+    {
+      "id": "perf-resolution",
+      "candidate": "perf",
+      "label": "PERF-003 resolution",
+      "requires": [
+        {
+          "kind": "functional",
+          "minimumLevel": "independently-executed"
+        },
+        {
+          "kind": "cold-descent",
+          "minimumLevel": "independently-executed"
+        }
+      ],
+      "blocksOn": [
+        "perf-cold"
+      ],
+      "dependsOn": []
+    }
+  ]
+}

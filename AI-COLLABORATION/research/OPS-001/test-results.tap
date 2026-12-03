@@ -1,0 +1,202 @@
+TAP version 13
+# Subtest: passing evidence requires explicit review
+ok 1 - passing evidence requires explicit review
+  ---
+  duration_ms: 2.209715
+  type: 'test'
+  ...
+# Subtest: current approval accepted
+ok 2 - current approval accepted
+  ---
+  duration_ms: 0.564941
+  type: 'test'
+  ...
+# Subtest: held decision remains held
+ok 3 - held decision remains held
+  ---
+  duration_ms: 0.237757
+  type: 'test'
+  ...
+# Subtest: rejection remains explicit
+ok 4 - rejection remains explicit
+  ---
+  duration_ms: 0.348374
+  type: 'test'
+  ...
+# Subtest: missing evidence blocks
+ok 5 - missing evidence blocks
+  ---
+  duration_ms: 0.95688
+  type: 'test'
+  ...
+# Subtest: missing evidence overrides approval
+ok 6 - missing evidence overrides approval
+  ---
+  duration_ms: 0.378409
+  type: 'test'
+  ...
+# Subtest: stale evidence excluded
+ok 7 - stale evidence excluded
+  ---
+  duration_ms: 0.19932
+  type: 'test'
+  ...
+# Subtest: stale approval excluded
+ok 8 - stale approval excluded
+  ---
+  duration_ms: 0.363988
+  type: 'test'
+  ...
+# Subtest: reported evidence cannot satisfy independent gate
+ok 9 - reported evidence cannot satisfy independent gate
+  ---
+  duration_ms: 0.46535
+  type: 'test'
+  ...
+# Subtest: incomplete not pass
+ok 10 - incomplete not pass
+  ---
+  duration_ms: 0.620424
+  type: 'test'
+  ...
+# Subtest: not-run not pass
+ok 11 - not-run not pass
+  ---
+  duration_ms: 0.221653
+  type: 'test'
+  ...
+# Subtest: contradictory same-revision failure retained
+ok 12 - contradictory same-revision failure retained
+  ---
+  duration_ms: 0.105969
+  type: 'test'
+  ...
+# Subtest: contradictory pass counts rejected
+ok 13 - contradictory pass counts rejected
+  ---
+  duration_ms: 0.382275
+  type: 'test'
+  ...
+# Subtest: empty pass counts rejected
+ok 14 - empty pass counts rejected
+  ---
+  duration_ms: 0.147492
+  type: 'test'
+  ...
+# Subtest: open finding blocks approval
+ok 15 - open finding blocks approval
+  ---
+  duration_ms: 0.154903
+  type: 'test'
+  ...
+# Subtest: partial finding blocks
+ok 16 - partial finding blocks
+  ---
+  duration_ms: 0.136175
+  type: 'test'
+  ...
+# Subtest: closed finding requires proof
+ok 17 - closed finding requires proof
+  ---
+  duration_ms: 0.126771
+  type: 'test'
+  ...
+# Subtest: closed finding supported
+ok 18 - closed finding supported
+  ---
+  duration_ms: 0.228173
+  type: 'test'
+  ...
+# Subtest: old closure does not transfer
+ok 19 - old closure does not transfer
+  ---
+  duration_ms: 0.19879
+  type: 'test'
+  ...
+# Subtest: duplicate evidence rejected
+ok 20 - duplicate evidence rejected
+  ---
+  duration_ms: 0.127072
+  type: 'test'
+  ...
+# Subtest: short commit rejected
+ok 21 - short commit rejected
+  ---
+  duration_ms: 0.096716
+  type: 'test'
+  ...
+# Subtest: unknown dependency rejected
+ok 22 - unknown dependency rejected
+  ---
+  duration_ms: 0.121793
+  type: 'test'
+  ...
+# Subtest: cycles rejected
+ok 23 - cycles rejected
+  ---
+  duration_ms: 0.182865
+  type: 'test'
+  ...
+# Subtest: dependency needs actual approval
+ok 24 - dependency needs actual approval
+  ---
+  duration_ms: 0.1661
+  type: 'test'
+  ...
+# Subtest: approved dependency unlocks review
+ok 25 - approved dependency unlocks review
+  ---
+  duration_ms: 0.381083
+  type: 'test'
+  ...
+# Subtest: head divergence is not automatic staleness
+ok 26 - head divergence is not automatic staleness
+  ---
+  duration_ms: 0.241624
+  type: 'test'
+  ...
+# Subtest: drift detects changed refs
+ok 27 - drift detects changed refs
+  ---
+  duration_ms: 0.262945
+  type: 'test'
+  ...
+# Subtest: drift detects missing refs
+ok 28 - drift detects missing refs
+  ---
+  duration_ms: 0.223255
+  type: 'test'
+  ...
+# Subtest: drift detects unchanged refs
+ok 29 - drift detects unchanged refs
+  ---
+  duration_ms: 0.169846
+  type: 'test'
+  ...
+# Subtest: markdown escapes delimiters
+ok 30 - markdown escapes delimiters
+  ---
+  duration_ms: 1.890825
+  type: 'test'
+  ...
+# Subtest: evaluation does not mutate input
+ok 31 - evaluation does not mutate input
+  ---
+  duration_ms: 0.141363
+  type: 'test'
+  ...
+# Subtest: local Git ref inventory is read-only
+ok 32 - local Git ref inventory is read-only
+  ---
+  duration_ms: 25.514084
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 170.657864

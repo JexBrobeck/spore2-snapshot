@@ -1,0 +1,38 @@
+✔ world identity and unique IDs (4.9305ms)
+✔ initial state is an atlas, not a simulated world (1.7787ms)
+✔ visit and ascent (0.666ms)
+✔ unknown site rejected (0.665ms)
+✔ invalid years rejected (0.4707ms)
+✔ inspection restricted to current site (0.4291ms)
+✔ future lineage hidden (0.3745ms)
+✔ lineage appears at its first recorded year (0.2438ms)
+✔ future events not exposed (0.3638ms)
+✔ future event record rejected (0.5684ms)
+✔ recording requires focus (0.5317ms)
+✔ journal duplicates prevented (0.4696ms)
+✔ observations across dates retain distinct identity and values (1.5547ms)
+✔ wetland question requires all evidence (2.5766ms)
+✔ kinship investigation (0.4539ms)
+✔ structure remains same identity through repair (0.4073ms)
+✔ event observations and hypotheses separated (0.5188ms)
+✔ bookmark exact return (0.3872ms)
+✔ return before bookmark rejected (0.236ms)
+✔ bookmark cannot cross worlds (0.1846ms)
+✔ journal entry navigates to observation date (0.3126ms)
+✔ historical view clears unavailable focus (0.2708ms)
+✔ reducer preserves input and fixture data (1.1863ms)
+✔ journal export has explicit schema and world (0.3999ms)
+✔ reset clears observation session (0.3199ms)
+✔ embedded UI mounts and renders atlas controls (9.902ms)
+✔ actual UI controls complete a wetland investigation and export notes (134.6733ms)
+✔ UI hides future lineage and chronicle events (2.7398ms)
+✔ UI reset clears journal and restores initial state (2.4413ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 461.2254
+exit=0

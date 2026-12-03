@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: world identity and unique IDs
+ok 1 - world identity and unique IDs
+  ---
+  duration_ms: 0.92362
+  type: 'test'
+  ...
+# Subtest: initial state is an atlas, not a simulated world
+ok 2 - initial state is an atlas, not a simulated world
+  ---
+  duration_ms: 0.728626
+  type: 'test'
+  ...
+# Subtest: visit and ascent
+ok 3 - visit and ascent
+  ---
+  duration_ms: 0.286
+  type: 'test'
+  ...
+# Subtest: unknown site rejected
+ok 4 - unknown site rejected
+  ---
+  duration_ms: 0.268964
+  type: 'test'
+  ...
+# Subtest: invalid years rejected
+ok 5 - invalid years rejected
+  ---
+  duration_ms: 0.234984
+  type: 'test'
+  ...
+# Subtest: inspection restricted to current site
+ok 6 - inspection restricted to current site
+  ---
+  duration_ms: 0.147542
+  type: 'test'
+  ...
+# Subtest: future lineage hidden
+ok 7 - future lineage hidden
+  ---
+  duration_ms: 0.210386
+  type: 'test'
+  ...
+# Subtest: lineage appears at its first recorded year
+ok 8 - lineage appears at its first recorded year
+  ---
+  duration_ms: 0.109765
+  type: 'test'
+  ...
+# Subtest: future events not exposed
+ok 9 - future events not exposed
+  ---
+  duration_ms: 0.245249
+  type: 'test'
+  ...
+# Subtest: future event record rejected
+ok 10 - future event record rejected
+  ---
+  duration_ms: 0.316255
+  type: 'test'
+  ...
+# Subtest: recording requires focus
+ok 11 - recording requires focus
+  ---
+  duration_ms: 0.161703
+  type: 'test'
+  ...
+# Subtest: journal duplicates prevented
+ok 12 - journal duplicates prevented
+  ---
+  duration_ms: 0.174673
+  type: 'test'
+  ...
+# Subtest: observations across dates retain distinct identity and values
+ok 13 - observations across dates retain distinct identity and values
+  ---
+  duration_ms: 0.143656
+  type: 'test'
+  ...
+# Subtest: wetland question requires all evidence
+ok 14 - wetland question requires all evidence
+  ---
+  duration_ms: 0.151979
+  type: 'test'
+  ...
+# Subtest: kinship investigation
+ok 15 - kinship investigation
+  ---
+  duration_ms: 0.195024
+  type: 'test'
+  ...
+# Subtest: structure remains same identity through repair
+ok 16 - structure remains same identity through repair
+  ---
+  duration_ms: 2.014781
+  type: 'test'
+  ...
+# Subtest: event observations and hypotheses separated
+ok 17 - event observations and hypotheses separated
+  ---
+  duration_ms: 0.194432
+  type: 'test'
+  ...
+# Subtest: bookmark exact return
+ok 18 - bookmark exact return
+  ---
+  duration_ms: 0.109775
+  type: 'test'
+  ...
+# Subtest: return before bookmark rejected
+ok 19 - return before bookmark rejected
+  ---
+  duration_ms: 0.080111
+  type: 'test'
+  ...
+# Subtest: bookmark cannot cross worlds
+ok 20 - bookmark cannot cross worlds
+  ---
+  duration_ms: 0.07303
+  type: 'test'
+  ...
+# Subtest: journal entry navigates to observation date
+ok 21 - journal entry navigates to observation date
+  ---
+  duration_ms: 0.11959
+  type: 'test'
+  ...
+# Subtest: historical view clears unavailable focus
+ok 22 - historical view clears unavailable focus
+  ---
+  duration_ms: 0.070707
+  type: 'test'
+  ...
+# Subtest: reducer preserves input and fixture data
+ok 23 - reducer preserves input and fixture data
+  ---
+  duration_ms: 0.122674
+  type: 'test'
+  ...
+# Subtest: journal export has explicit schema and world
+ok 24 - journal export has explicit schema and world
+  ---
+  duration_ms: 0.159731
+  type: 'test'
+  ...
+# Subtest: reset clears observation session
+ok 25 - reset clears observation session
+  ---
+  duration_ms: 0.153701
+  type: 'test'
+  ...
+# Subtest: embedded UI mounts and renders atlas controls
+ok 26 - embedded UI mounts and renders atlas controls
+  ---
+  duration_ms: 5.32447
+  type: 'test'
+  ...
+# Subtest: actual UI controls complete a wetland investigation and export notes
+ok 27 - actual UI controls complete a wetland investigation and export notes
+  ---
+  duration_ms: 23.296875
+  type: 'test'
+  ...
+# Subtest: UI hides future lineage and chronicle events
+ok 28 - UI hides future lineage and chronicle events
+  ---
+  duration_ms: 1.530082
+  type: 'test'
+  ...
+# Subtest: UI reset clears journal and restores initial state
+ok 29 - UI reset clears journal and restores initial state
+  ---
+  duration_ms: 1.424493
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102.514607

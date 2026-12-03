@@ -1,0 +1,19 @@
+{
+  "id": "SYNTHETIC-ONLY",
+  "revision": "0000000000000000000000000000000000000000",
+  "metric": "meanTemperatureC",
+  "direction": "decrease",
+  "minEffect": 2,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "minSupporting": 4,
+  "steps": 48,
+  "fixture": "synthetic",
+  "environment": "synthetic",
+  "intervention": "synthetic-cooling"
+}

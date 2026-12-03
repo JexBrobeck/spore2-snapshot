@@ -1,0 +1,162 @@
+[
+  {
+    "seed": 1,
+    "arm": "control",
+    "planHash": "539f8b093c950ecbcbd5b73d65a6e42871d6859fd4f9501299d21d3a702c4a27",
+    "revision": "0000000000000000000000000000000000000000",
+    "steps": 48,
+    "fixture": "synthetic",
+    "environment": "synthetic",
+    "startFingerprint": "synthetic-start-1",
+    "endFingerprint": "synthetic-end-1-control",
+    "health": "pass",
+    "intervention": "none",
+    "metrics": {
+      "meanTemperatureC": 14
+    }
+  },
+  {
+    "seed": 1,
+    "arm": "intervention",
+    "planHash": "539f8b093c950ecbcbd5b73d65a6e42871d6859fd4f9501299d21d3a702c4a27",
+    "revision": "0000000000000000000000000000000000000000",
+    "steps": 48,
+    "fixture": "synthetic",
+    "environment": "synthetic",
+    "startFingerprint": "synthetic-start-1",
+    "endFingerprint": "synthetic-end-1-intervention",
+    "health": "pass",
+    "intervention": "synthetic-cooling",
+    "metrics": {
+      "meanTemperatureC": 11
+    }
+  },
+  {
+    "seed": 2,
+    "arm": "control",
+    "planHash": "539f8b093c950ecbcbd5b73d65a6e42871d6859fd4f9501299d21d3a702c4a27",
+    "revision": "0000000000000000000000000000000000000000",
+    "steps": 48,
+    "fixture": "synthetic",
+    "environment": "synthetic",
+    "startFingerprint": "synthetic-start-2",
+    "endFingerprint": "synthetic-end-2-control",
+    "health": "pass",
+    "intervention": "none",
+    "metrics": {
+      "meanTemperatureC": 14
+    }
+  },
+  {
+    "seed": 2,
+    "arm": "intervention",
+    "planHash": "539f8b093c950ecbcbd5b73d65a6e42871d6859fd4f9501299d21d3a702c4a27",
+    "revision": "0000000000000000000000000000000000000000",
+    "steps": 48,
+    "fixture": "synthetic",
+    "environment": "synthetic",
+    "startFingerprint": "synthetic-start-2",
+    "endFingerprint": "synthetic-end-2-intervention",
+    "health": "pass",
+    "intervention": "synthetic-cooling",
+    "metrics": {
+      "meanTemperatureC": 12
+    }
+  },
+  {
+    "seed": 3,
+    "arm": "control",
+    "planHash": "539f8b093c950ecbcbd5b73d65a6e42871d6859fd4f9501299d21d3a702c4a27",
+    "revision": "0000000000000000000000000000000000000000",
+    "steps": 48,
+    "fixture": "synthetic",
+    "environment": "synthetic",
+    "startFingerprint": "synthetic-start-3",
+    "endFingerprint": "synthetic-end-3-control",
+    "health": "pass",
+    "intervention": "none",
+    "metrics": {
+      "meanTemperatureC": 14
+    }
+  },
+  {
+    "seed": 3,
+    "arm": "intervention",
+    "planHash": "539f8b093c950ecbcbd5b73d65a6e42871d6859fd4f9501299d21d3a702c4a27",
+    "revision": "0000000000000000000000000000000000000000",
+    "steps": 48,
+    "fixture": "synthetic",
+    "environment": "synthetic",
+    "startFingerprint": "synthetic-start-3",
+    "endFingerprint": "synthetic-end-3-intervention",
+    "health": "pass",
+    "intervention": "synthetic-cooling",
+    "metrics": {
+      "meanTemperatureC": 10
+    }
+  },
+  {
+    "seed": 4,
+    "arm": "control",
+    "planHash": "539f8b093c950ecbcbd5b73d65a6e42871d6859fd4f9501299d21d3a702c4a27",
+    "revision": "0000000000000000000000000000000000000000",
+    "steps": 48,
+    "fixture": "synthetic",
+    "environment": "synthetic",
+    "startFingerprint": "synthetic-start-4",
+    "endFingerprint": "synthetic-end-4-control",
+    "health": "pass",
+    "intervention": "none",
+    "metrics": {
+      "meanTemperatureC": 14
+    }
+  },
+  {
+    "seed": 4,
+    "arm": "intervention",
+    "planHash": "539f8b093c950ecbcbd5b73d65a6e42871d6859fd4f9501299d21d3a702c4a27",
+    "revision": "0000000000000000000000000000000000000000",
+    "steps": 48,
+    "fixture": "synthetic",
+    "environment": "synthetic",
+    "startFingerprint": "synthetic-start-4",
+    "endFingerprint": "synthetic-end-4-intervention",
+    "health": "pass",
+    "intervention": "synthetic-cooling",
+    "metrics": {
+      "meanTemperatureC": 9
+    }
+  },
+  {
+    "seed": 5,
+    "arm": "control",
+    "planHash": "539f8b093c950ecbcbd5b73d65a6e42871d6859fd4f9501299d21d3a702c4a27",
+    "revision": "0000000000000000000000000000000000000000",
+    "steps": 48,
+    "fixture": "synthetic",
+    "environment": "synthetic",
+    "startFingerprint": "synthetic-start-5",
+    "endFingerprint": "synthetic-end-5-control",
+    "health": "pass",
+    "intervention": "none",
+    "metrics": {
+      "meanTemperatureC": 14
+    }
+  },
+  {
+    "seed": 5,
+    "arm": "intervention",
+    "planHash": "539f8b093c950ecbcbd5b73d65a6e42871d6859fd4f9501299d21d3a702c4a27",
+    "revision": "0000000000000000000000000000000000000000",
+    "steps": 48,
+    "fixture": "synthetic",
+    "environment": "synthetic",
+    "startFingerprint": "synthetic-start-5",
+    "endFingerprint": "synthetic-end-5-intervention",
+    "health": "pass",
+    "intervention": "synthetic-cooling",
+    "metrics": {
+      "meanTemperatureC": 15
+    }
+  }
+]

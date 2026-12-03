@@ -1,0 +1,62 @@
+[
+  {
+    "id": "refs/heads/main",
+    "recorded": "5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5",
+    "observed": "5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5",
+    "state": "unchanged"
+  },
+  {
+    "id": "refs/heads/aod-001/surfaces",
+    "recorded": "967de4fa03f3b166de30d1189f30ddeaa4f5056c",
+    "observed": "967de4fa03f3b166de30d1189f30ddeaa4f5056c",
+    "state": "unchanged"
+  },
+  {
+    "id": "refs/heads/codex/perf-003-shader-readiness",
+    "recorded": "eaa213c2d758d64eeda6ac187a1671186775f819",
+    "observed": "eaa213c2d758d64eeda6ac187a1671186775f819",
+    "state": "unchanged"
+  },
+  {
+    "id": "refs/heads/m6-edge-01-continuity",
+    "recorded": "d08d5b1df2672049b90375ad86343599c57ffa41",
+    "observed": "d08d5b1df2672049b90375ad86343599c57ffa41",
+    "state": "unchanged"
+  },
+  {
+    "id": "refs/heads/m6-rep-01-stable-anchors",
+    "recorded": "c3dabc9172a9cb0662c2fded9e6e669fe8f93c98",
+    "observed": "c3dabc9172a9cb0662c2fded9e6e669fe8f93c98",
+    "state": "unchanged"
+  },
+  {
+    "id": "refs/heads/visual-005-living-atlas-interface",
+    "recorded": "810af9c3d999968911fcbd886d040f8771bbeb72",
+    "observed": "810af9c3d999968911fcbd886d040f8771bbeb72",
+    "state": "unchanged"
+  },
+  {
+    "id": "refs/heads/m6-spike-2-5-scale",
+    "recorded": "a373e89b8fa090c2c91946e3f937204b2d5d0d85",
+    "observed": "a373e89b8fa090c2c91946e3f937204b2d5d0d85",
+    "state": "unchanged"
+  },
+  {
+    "id": "refs/heads/codex/aod-002-audit-01",
+    "recorded": "ff9542b538adcaedac605cf3825e98d1d6028f51",
+    "observed": "ff9542b538adcaedac605cf3825e98d1d6028f51",
+    "state": "unchanged"
+  },
+  {
+    "id": "refs/heads/codex/m6-edge-01-r31-retest",
+    "recorded": "78a5c7198bcf77d4eb3b6ba6ce189622f1c983ca",
+    "observed": "78a5c7198bcf77d4eb3b6ba6ce189622f1c983ca",
+    "state": "unchanged"
+  },
+  {
+    "id": "refs/heads/codex/visual005-r3-verification",
+    "recorded": "9061d131b3aca4433696c5b52011d3de76ff49d3",
+    "observed": "9061d131b3aca4433696c5b52011d3de76ff49d3",
+    "state": "unchanged"
+  }
+]

@@ -1,0 +1,4 @@
+planet pass exit=0
+pairs complete exit=0
+missing field exit=2
+invalid field exit=1

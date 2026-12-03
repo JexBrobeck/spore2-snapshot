@@ -1,0 +1,2 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+const model=readFileSync(new URL('./game001.mjs',import.meta.url),'utf8').replace(/^export /gm,'');const ui=readFileSync(new URL('./ui.js',import.meta.url),'utf8');const template=readFileSync(new URL('./template.html',import.meta.url),'utf8');writeFileSync(new URL('./preview.html',import.meta.url),template.replace('/*__CODE__*/',()=>model+'\n'+ui));

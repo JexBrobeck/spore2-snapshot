@@ -1,0 +1,256 @@
+TAP version 13
+# Subtest: exact spherical area normalizes for multiple resolutions
+ok 1 - exact spherical area normalizes for multiple resolutions
+  ---
+  duration_ms: 1.762936
+  type: 'test'
+  ...
+# Subtest: known polar caps at 45 degrees occupy 1-sin(45) of sphere
+ok 2 - known polar caps at 45 degrees occupy 1-sin(45) of sphere
+  ---
+  duration_ms: 0.250588
+  type: 'test'
+  ...
+# Subtest: constant field mean invariant with grid resolution
+ok 3 - constant field mean invariant with grid resolution
+  ---
+  duration_ms: 2.150359
+  type: 'test'
+  ...
+# Subtest: empty mask is unavailable, not zero
+ok 4 - empty mask is unavailable, not zero
+  ---
+  duration_ms: 0.209686
+  type: 'test'
+  ...
+# Subtest: invalid grid rejected
+ok 5 - invalid grid rejected
+  ---
+  duration_ms: 0.381194
+  type: 'test'
+  ...
+# Subtest: field shape mismatch rejected
+ok 6 - field shape mismatch rejected
+  ---
+  duration_ms: 0.130487
+  type: 'test'
+  ...
+# Subtest: nonfinite field rejected even outside mask
+ok 7 - nonfinite field rejected even outside mask
+  ---
+  duration_ms: 0.129565
+  type: 'test'
+  ...
+# Subtest: healthy synthetic fixture passes without mutation
+ok 8 - healthy synthetic fixture passes without mutation
+  ---
+  duration_ms: 0.871984
+  type: 'test'
+  ...
+# Subtest: hothouse and frozen synthetic worlds are not inherently failures
+ok 9 - hothouse and frozen synthetic worlds are not inherently failures
+  ---
+  duration_ms: 0.648126
+  type: 'test'
+  ...
+# Subtest: NaN and Infinity in field fail
+ok 10 - NaN and Infinity in field fail
+  ---
+  duration_ms: 0.5306
+  type: 'test'
+  ...
+# Subtest: missing climate field incomplete
+ok 11 - missing climate field incomplete
+  ---
+  duration_ms: 0.206632
+  type: 'test'
+  ...
+# Subtest: malformed climate field fails
+ok 12 - malformed climate field fails
+  ---
+  duration_ms: 0.167733
+  type: 'test'
+  ...
+# Subtest: wrong N fails
+ok 13 - wrong N fails
+  ---
+  duration_ms: 0.135744
+  type: 'test'
+  ...
+# Subtest: inverted temperature range fails
+ok 14 - inverted temperature range fails
+  ---
+  duration_ms: 0.139299
+  type: 'test'
+  ...
+# Subtest: invalid ice fraction fails
+ok 15 - invalid ice fraction fails
+  ---
+  duration_ms: 0.177347
+  type: 'test'
+  ...
+# Subtest: duplicate lineage identity fails within kingdom
+ok 16 - duplicate lineage identity fails within kingdom
+  ---
+  duration_ms: 0.172199
+  type: 'test'
+  ...
+# Subtest: overlapping valid lineage covers may sum above one
+ok 17 - overlapping valid lineage covers may sum above one
+  ---
+  duration_ms: 0.209806
+  type: 'test'
+  ...
+# Subtest: cover out of range and negative population fail
+ok 18 - cover out of range and negative population fail
+  ---
+  duration_ms: 0.171538
+  type: 'test'
+  ...
+# Subtest: cover shape mismatch fails
+ok 19 - cover shape mismatch fails
+  ---
+  duration_ms: 0.151418
+  type: 'test'
+  ...
+# Subtest: settlement negative size fails
+ok 20 - settlement negative size fails
+  ---
+  duration_ms: 0.140772
+  type: 'test'
+  ...
+# Subtest: extra typed float field nonfinite fails
+ok 21 - extra typed float field nonfinite fails
+  ---
+  duration_ms: 0.183697
+  type: 'test'
+  ...
+# Subtest: empty biosphere is valid
+ok 22 - empty biosphere is valid
+  ---
+  duration_ms: 0.15245
+  type: 'test'
+  ...
+# Subtest: longitudinal monotone forward series passes
+ok 23 - longitudinal monotone forward series passes
+  ---
+  duration_ms: 0.522396
+  type: 'test'
+  ...
+# Subtest: year reversal fails
+ok 24 - year reversal fails
+  ---
+  duration_ms: 0.259491
+  type: 'test'
+  ...
+# Subtest: step reversal fails
+ok 25 - step reversal fails
+  ---
+  duration_ms: 0.453974
+  type: 'test'
+  ...
+# Subtest: world replacement fails uninterrupted series
+ok 26 - world replacement fails uninterrupted series
+  ---
+  duration_ms: 0.229175
+  type: 'test'
+  ...
+# Subtest: insufficient samples incomplete
+ok 27 - insufficient samples incomplete
+  ---
+  duration_ms: 0.153842
+  type: 'test'
+  ...
+# Subtest: preregistered paired direction supported in 4/5
+ok 28 - preregistered paired direction supported in 4/5
+  ---
+  duration_ms: 1.30842
+  type: 'test'
+  ...
+# Subtest: valid evidence can disconfirm hypothesis
+ok 29 - valid evidence can disconfirm hypothesis
+  ---
+  duration_ms: 0.194783
+  type: 'test'
+  ...
+# Subtest: missing arm is incomplete, no optimistic subset verdict
+ok 30 - missing arm is incomplete, no optimistic subset verdict
+  ---
+  duration_ms: 0.270558
+  type: 'test'
+  ...
+# Subtest: initial fingerprint mismatch fails
+ok 31 - initial fingerprint mismatch fails
+  ---
+  duration_ms: 0.158709
+  type: 'test'
+  ...
+# Subtest: duplicate observation fails
+ok 32 - duplicate observation fails
+  ---
+  duration_ms: 0.130056
+  type: 'test'
+  ...
+# Subtest: changed plan cannot reuse prior observations
+ok 33 - changed plan cannot reuse prior observations
+  ---
+  duration_ms: 0.123656
+  type: 'test'
+  ...
+# Subtest: missing metric incomplete
+ok 34 - missing metric incomplete
+  ---
+  duration_ms: 0.162364
+  type: 'test'
+  ...
+# Subtest: zero delta never directional support
+ok 35 - zero delta never directional support
+  ---
+  duration_ms: 0.126921
+  type: 'test'
+  ...
+# Subtest: zero baseline relative effect undefined
+ok 36 - zero baseline relative effect undefined
+  ---
+  duration_ms: 0.171888
+  type: 'test'
+  ...
+# Subtest: invalid supporting count rejected
+ok 37 - invalid supporting count rejected
+  ---
+  duration_ms: 0.10594
+  type: 'test'
+  ...
+# Subtest: unhealthy run not admissible evidence
+ok 38 - unhealthy run not admissible evidence
+  ---
+  duration_ms: 0.126701
+  type: 'test'
+  ...
+# Subtest: wrong environment not admissible evidence
+ok 39 - wrong environment not admissible evidence
+  ---
+  duration_ms: 0.21242
+  type: 'test'
+  ...
+# Subtest: null sample fails cleanly
+ok 40 - null sample fails cleanly
+  ---
+  duration_ms: 0.192399
+  type: 'test'
+  ...
+# Subtest: synthetic adapter integration: pinned scratch fixture, dirty and wrong revisions rejected
+ok 41 - synthetic adapter integration: pinned scratch fixture, dirty and wrong revisions rejected
+  ---
+  duration_ms: 180.023465
+  type: 'test'
+  ...
+1..41
+# tests 41
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 273.083338
