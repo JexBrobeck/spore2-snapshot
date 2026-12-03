@@ -62,3 +62,27 @@ Freebuff implements with the Developer Preflight Checklist (DIR-D94), commits th
 | PF-A9 | 10-minute zero page-error run at 390×844 **with active interaction**: repeated expand/collapse, tool scrolling, organism select/scroll/close. |
 
 **Negative-control policy:** run PF-A1, A4, A5 on the base. If an Owner finding can't be reproduced in emulation, record **INCONCLUSIVE — physical-device confirmation required**. Never tune a check until the base fails. **The Owner's phone recheck before merge stays mandatory.**
+
+## Amendment B (2026-12-03 16:50 CST, Owner screen recording, DIR-D103)
+
+**Device facts from the recording:** iPhone, **Safari (WebKit)**, about **430×932 CSS** with the bottom URL bar, playing at `jexbrobeck.github.io` (GitHub Pages, latest `main`). Chromium emulation alone is not enough. Add **430×932** to the viewport list and run the touch checks in **Playwright WebKit with an iPhone device profile** as well as Chromium.
+
+New Owner findings, observed in the 2-minute recording (not committed to the repo; the Owner's screen recording stays private):
+
+| ID | Finding | Severity |
+|---|---|---|
+| PF-05 | **Lifting a finger after a scroll or pan counts as a tap**: the tile/organism card opens where the finger was. Every scroll needs close → scroll → close. | **P1** |
+| PF-06 | **Dead zone:** taps do nothing in the area below the time panel, above Layer/Key and left of the +/− buttons. Something invisible sits on top of the map there. | **P1** |
+| PF-07 | A long press **selects page text** and shows iOS Copy / Translate / Find, highlighting UI panels blue. | P2 |
+| PF-08 | Event toasts ("…re away", "…n idea", "planet Why?") appear **behind** the Next card and breadcrumb, and are cut off. | P2 |
+| PF-09 | The left tool rail covers the **Tools** button ("ools") when open. | P3 |
+
+| Check | PASS condition |
+|---|---|
+| PF-A10 | Touch drag of ≥ 10 CSS px on the map/globe, then lift: **no** tile/organism card opens and no tool acts; a still tap (< 10 px, < 400 ms) still selects. Both engines. |
+| PF-A11 | A grid of points every 24 CSS px across the visible map area returns the map surface (canvas) from `elementFromPoint`, except where a **visible** control is painted. No transparent container may intercept. Both panel states, all phone viewports. |
+| PF-A12 | Long press (700 ms) on any UI panel or map shows no text selection (`window.getSelection()` empty), and the game chrome sets `user-select:none` and `-webkit-touch-callout:none`. Text fields stay selectable. |
+| PF-A13 | Every toast is fully visible and topmost at its centre while shown, and is not covered by the Next card, breadcrumb or time panel. |
+| PF-A14 | With the tool rail open, the Tools button (or its close equivalent) stays fully visible and tappable. |
+
+**Negative control:** PF-A10 and PF-A11 must FAIL on the base in at least one engine, or be recorded **INCONCLUSIVE — physical-device confirmation required**. The Owner rechecks all of PF-01…09 on his iPhone before merge.
