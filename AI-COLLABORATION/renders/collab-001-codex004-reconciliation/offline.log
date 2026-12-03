@@ -1,0 +1,14 @@
+✔ aggregate runner rejects incomplete plans and invalid child verdicts (9344.3476ms)
+✔ formal throttle, native and deliberate software configuration (4.9689ms)
+✔ acknowledged CDP apply and reset, plus failure handling (2.738ms)
+✔ explicit profiles reject mismatched actual screen and DPR (0.5314ms)
+✔ static handler confines reads to a disposable root (97.8366ms)
+ℹ Actual filesystem link check unavailable: EPERM
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9611.0694

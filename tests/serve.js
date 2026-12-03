@@ -4,10 +4,11 @@
 //   0 every check passed · 1 a check failed, the test threw, or the page threw · 2 the browser could not start at all.
 // A page test may return { passed, failed }; a test that returns nothing is read from its own final "N passed, M failed"
 // line, so every page test written before that contract keeps working unchanged.
-const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');const Gate=require('./runner-gate.js');
+const http=require('http'),path=require('path');const {chromium}=require('playwright');const Gate=require('./runner-gate.js');
 const Env=require('./page-environment.js'),{execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
-const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(root,p);fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html':f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'application/octet-stream'});r.end(d);});});
+async function main() {
+const srv=http.createServer(await require('./static-page-handler.js').staticHandler(root));
 srv.listen(0,'127.0.0.1',async()=>{
  const port=srv.address().port;
  let cfg;
@@ -42,3 +43,6 @@ srv.listen(0,'127.0.0.1',async()=>{
  console.log(`runner: ${v.passed} passed, ${v.failed} failed (${v.source}) — ${v.ok?'ok':'FAILED'}: ${v.reason}`);
  try { await throttle.reset(); } catch(error) { console.log('runner throttle reset failed:',error.message); await b.close();srv.close();process.exit(Gate.EXIT.infra); }
  await b.close();srv.close();process.exit(v.code);});
+
+}
+main().catch(error=>{console.error('runner server failed:',error.message);process.exitCode=Gate.EXIT.infra;});

@@ -10,6 +10,9 @@ test('aggregate runner rejects incomplete plans and invalid child verdicts',()=>
   const scripts=path.join(root,'tests');
   fs.mkdirSync(scripts);
   fs.copyFileSync(path.resolve('tests/run.js'),path.join(scripts,'run.js'));
+  for (const args of [['init','-q'],['-c','user.name=QA','-c','user.email=qa@example.invalid','commit','--allow-empty','-qm','Synthetic runner fixture']]) {
+    assert.equal(spawnSync('git',args,{cwd:root}).status,0);
+  }
   const call=(...args)=>spawnSync(process.execPath,[path.join(scripts,'run.js'),...args],{encoding:'utf8'});
   for(const args of [
     ['--only','unknown-suite'],
@@ -35,6 +38,11 @@ test('aggregate runner rejects incomplete plans and invalid child verdicts',()=>
   fs.writeFileSync(path.join(scripts,'serve.js'),"console.log('page errors: none'); console.log('runner: 1 passed, 0 failed (fixture) — ok: valid');");
   const two=call('--full','--pages','--only','v_saves');
   assert.equal(two.status,0,two.stdout);
-  assert.match(two.stdout,/ALL GREEN: 2 of 2 tests/);
+  assert.match(two.stdout,/SELECTION GREEN: 2 of 2 tests/);
+  const coverage=JSON.parse(two.stdout.split(/\r?\n/).find(line=>line.startsWith('TEST_COVERAGE ')).slice(14));
+  assert.equal(coverage.planned,2);
+  assert.equal(coverage.executed,2);
+  assert.equal(coverage.coverage,'selective');
+  assert.ok(coverage.after.status);
   // Retain the runner-only scratch fixture for reproducibility.
 });

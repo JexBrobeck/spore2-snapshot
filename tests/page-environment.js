@@ -37,10 +37,10 @@ async function prepare(browser,page,cfg) {
 }
 
 async function identify(browser,page,cfg) {
-  const {renderer,viewport,dpr}=await page.evaluate(()=>{
+  const {renderer,viewport,screenViewport,dpr}=await page.evaluate(()=>{
     const gl=document.createElement('canvas').getContext('webgl2');
     const ext=gl?.getExtension('WEBGL_debug_renderer_info');
-    return {renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null,viewport:[innerWidth,innerHeight],dpr:devicePixelRatio};
+    return {renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null,viewport:[innerWidth,innerHeight],screenViewport:[screen.width,screen.height],dpr:devicePixelRatio};
   });
   const cdp=await browser.newBrowserCDPSession();
   try {
@@ -56,12 +56,16 @@ async function identify(browser,page,cfg) {
         } finally { await version.close(); await page.bringToFront(); }
       }
     }
-    return {commandLine,renderer,viewport,dpr,backend:gpu.auxAttributes.displayType,compositing:gpu.featureStatus.gpu_compositing};
+    return {commandLine,renderer,viewport,screenViewport,configuredViewport:page.viewportSize(),dpr,backend:gpu.auxAttributes.displayType,compositing:gpu.featureStatus.gpu_compositing};
   } finally { await cdp.detach(); }
 }
 
 function verify(identity,cfg) {
   if (cfg.profile==='legacy') return;
+  const configured=identity.configuredViewport;
+  if (configured?.width!==cfg.width || configured?.height!==cfg.height ||
+      identity.screenViewport?.[0]!==cfg.width || identity.screenViewport?.[1]!==cfg.height ||
+      identity.dpr!==cfg.dpr) throw Error('Actual viewport or DPR differs from requested profile');
   if (!identity.renderer) throw Error('Unidentified WebGL renderer');
   if (cfg.profile==='software') {
     if (!isSoftware(identity.renderer)) throw Error('Expected deliberate software renderer');

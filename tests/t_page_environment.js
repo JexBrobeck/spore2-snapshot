@@ -8,8 +8,8 @@ test('formal throttle, native and deliberate software configuration',()=>{
   assert.throws(()=>config({PAGE_PROFILE:'formal',CPU:'1'}),/CPU/);
   assert.throws(()=>config({PAGE_PROFILE:'formal',RAF:'60'}),/native/);
   assert.throws(()=>config({PAGE_PROFILE:'native',CHROME_ARGS:'--use-angle=swiftshader'}),/launch/);
-  assert.throws(()=>verify({renderer:'SwiftShader'},config({PAGE_PROFILE:'native'})),/software/);
-  assert.throws(()=>verify({renderer:'Intel'},config({PAGE_PROFILE:'software'})),/Expected/);
+  assert.throws(()=>verify({renderer:'SwiftShader',configuredViewport:{width:400,height:850},screenViewport:[400,850],dpr:2},config({PAGE_PROFILE:'native'})),/software/);
+  assert.throws(()=>verify({renderer:'Intel',configuredViewport:{width:400,height:850},screenViewport:[400,850],dpr:2},config({PAGE_PROFILE:'software'})),/Expected/);
 });
 test('acknowledged CDP apply and reset, plus failure handling',async()=>{
   const commands=[];
@@ -28,4 +28,12 @@ test('acknowledged CDP apply and reset, plus failure handling',async()=>{
     send:async()=>{throw Error('CDP failed');},detach:async()=>{detached=true;}
   })})},cfg),/CDP failed/);
   assert.ok(detached);
+});
+
+test('explicit profiles reject mismatched actual screen and DPR',()=>{
+  const cfg=config({PAGE_PROFILE:'software',W:'360',H:'800',DPR:'2'});
+  const identity={renderer:'SwiftShader',configuredViewport:{width:360,height:800},screenViewport:[360,800],dpr:2};
+  assert.doesNotThrow(()=>verify(identity,cfg));
+  assert.throws(()=>verify({...identity,dpr:1},cfg),/viewport or DPR/);
+  assert.throws(()=>verify({...identity,screenViewport:[360,850]},cfg),/viewport or DPR/);
 });

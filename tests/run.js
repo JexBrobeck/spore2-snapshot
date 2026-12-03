@@ -38,13 +38,24 @@ if (!available.some(selected)) failPlan('no suites selected after skips');
 if (BUILD && !/^\d+$/.test(BUILD)) failPlan('invalid build number');
 const resultPath = BUILD && path.join(__dirname,'results',`${BUILD}${TIER === 'quick' ? '' : '-' + TIER}.json`);
 if (resultPath && fs.existsSync(resultPath)) failPlan('result already exists: ' + resultPath);
-const sha = resultPath ? execFileSync('git',['-C',ROOT,'rev-parse','HEAD'],{encoding:'utf8'}).trim() : null;
+const git = args => execFileSync('git',['-C',ROOT,...args],{encoding:'utf8'}).trim();
+const identity = () => ({
+  sha:git(['rev-parse','HEAD']),
+  status:git(['status','--porcelain','--untracked-files=all']),
+  trackedDiffSha256:require('node:crypto').createHash('sha256').update(git(['diff','--no-ext-diff','--binary','HEAD','--'])).digest('hex')
+});
+const source = identity();
+const planned = [
+  ...MODEL.filter(selected).map(file=>({kind:'model',file})),
+  ...(has('--pages') ? PAGES.filter(([file])=>selected(file)).map(([file,env])=>({kind:'page',file,env})) : [])
+];
+const coverage = ONLY.length || SKIP.length ? 'selective' : has('--pages') ? 'model-and-page-tier' : 'model-tier';
+console.log('TEST_PLAN '+JSON.stringify({tier:TIER,coverage,source,planned,planted:has('--planted')}));
 
 function runOne(kind, file, env, gameDir) {
   const name = file + (env && env.W ? ' (desktop)' : env && env.CPU ? ` (CPU ÷${env.CPU})` : '');
-  if (!selected(file)) return null;
   const t0 = Date.now(), script = kind === 'model' ? [path.join(__dirname, file + '.js')] : [path.join(__dirname, 'serve.js'), path.join(__dirname, file + '.js')];
-  if (!fs.existsSync(script[script.length - 1])) { const r = { kind, name, ok: false, passed: 0, failed: 1, ms: 0, note: 'missing file' }; rows.push(r); return r; }
+  if (!fs.existsSync(script[script.length - 1])) { const r = { kind, file, name, executed:false, ok: false, passed: 0, failed: 1, ms: 0, note: 'missing file' }; rows.push(r); return r; }
   const r = spawnSync(process.execPath, script, { cwd: gameDir || ROOT, env: Object.assign({}, process.env, { TIER, GAME: gameDir || ROOT }, env || {}), encoding: 'utf8', timeout: TIER === 'stress' ? 7200e3 : 3000e3, maxBuffer: 64e6 });
   const out = (r.stdout || '') + (r.stderr || '');
   const m = kind === 'page'
@@ -54,7 +65,7 @@ function runOne(kind, file, env, gameDir) {
   const environment = (out.match(/^PAGE_ENV (.*)$/m) || [])[1];
   const pageErr = (out.match(/^page errors: (.*)/m) || [])[1]?.trim();
   const passed = m ? +m[1] : 0, failed = m ? +m[2] : 1;
-  const res = {kind,name,passed,failed,ms:Date.now()-t0,
+  const res = {kind,file,name,executed:r.pid>0,passed,failed,ms:Date.now()-t0,
     ok:r.status===0 && !r.error && Number.isSafeInteger(passed) && passed>0 && failed===0 &&
        (kind!=='page' || pageErr==='none'),
     exit:r.status, signal:r.signal, infrastructure:r.error?.code || null,
@@ -71,8 +82,7 @@ function runOne(kind, file, env, gameDir) {
   return res;
 }
 console.log(`Spore 2 tests — ${TIER}${has('--pages') ? ' + pages' : ''}${has('--planted') ? ' + planted defects' : ''}`);
-for (const t of MODEL) runOne('model', t);
-if (has('--pages')) for (const [f, env] of PAGES) runOne('page', f, env);
+for (const {kind,file,env} of planned) runOne(kind,file,env);
 // ---- planted defects: each must make at least one model check fail ----
 if (has('--planted')) {
   const DEFECTS = [
@@ -89,21 +99,38 @@ if (has('--planted')) {
     const src = fs.readFileSync(path.join(tmp, d.file), 'utf8');
     if (!src.includes(d.from)) { rows.push({ kind: 'plant', name: d.name, ok: false, passed: 0, failed: 1, fails: ['the line to break was not found'] }); console.log('FAIL plant ' + d.name + ': the line to break was not found'); continue; }
     fs.writeFileSync(path.join(tmp, d.file), src.split(d.from).join(d.to)); /* every copy of the line */
-    const caught = []; for (const t of MODEL) { const r = spawnSync(process.execPath, [path.join(tmp, 'tests', t + '.js')], { cwd: tmp, env: Object.assign({}, process.env, { TIER: 'quick', GAME: tmp }), encoding: 'utf8', timeout: 900e3 }); const out = (r.stdout || '') + (r.stderr || ''); if (r.status !== 0 || /^FAIL/m.test(out)) caught.push(t + ': ' + ((out.match(/^FAIL.*$/m) || [out.trim().split('\n').pop()])[0]).slice(0, 140)); }
-    const ok = caught.length > 0; rows.push({ kind: 'plant', name: d.name, ok, passed: ok ? 1 : 0, failed: ok ? 0 : 1, fails: ok ? [] : ['no test noticed'], caught });
-    console.log(`${ok ? 'ok  ' : 'FAIL'} plant ${d.name.padEnd(46)} ${ok ? 'caught by ' + caught.length + ' test(s)' : 'NOT CAUGHT'}`); for (const c of caught.slice(0, 2)) console.log('       ' + c);
-    fs.rmSync(tmp, { recursive: true, force: true });
+    const caught = [], infrastructure = [];
+    try {
+      for (const t of MODEL) {
+        const r = spawnSync(process.execPath, [path.join(tmp, 'tests', t + '.js')], { cwd: tmp, env: Object.assign({}, process.env, { TIER: 'quick', GAME: tmp }), encoding: 'utf8', timeout: 900e3 });
+        const out = (r.stdout || '') + (r.stderr || '');
+        const verdict = [...out.matchAll(/^(\d+) passed, (\d+) failed\r?$/gm)].at(-1);
+        if (!r.error && r.status === 1 && verdict && Number(verdict[2]) > 0 && /^FAIL/m.test(out)) caught.push(t);
+        else if (r.error || r.status !== 0 || !verdict || !Number(verdict[1]) || Number(verdict[2])) infrastructure.push({suite:t,exit:r.status,signal:r.signal,error:r.error?.message,tail:out.trim().split('\n').slice(-5)});
+      }
+      const ok = caught.length > 0 && infrastructure.length === 0;
+      const fails = [...(caught.length ? [] : ['no test noticed']), ...infrastructure.map(e=>e.suite+': non-verdict child result')];
+      rows.push({kind:'plant',name:d.name,ok,passed:ok?1:0,failed:ok?0:1,fails,caught,infrastructure});
+      console.log('PLANT_RESULT '+JSON.stringify(rows.at(-1)));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   }
 }
 // ---- table, results file, comparison ----
 const total = rows.reduce((a, r) => ({ p: a.p + (r.passed || 0), f: a.f + (r.failed || 0) }), { p: 0, f: 0 }), bad = rows.filter(r => !r.ok);
 console.log('\n' + 'Test'.padEnd(34) + 'Result  Passed Failed  Time');
 for (const r of rows) console.log(`${(r.kind + ' ' + r.name).padEnd(34)}${(r.ok ? 'ok' : 'FAIL').padEnd(8)}${String(r.passed || 0).padStart(6)} ${String(r.failed || 0).padStart(6)}  ${r.ms ? (r.ms / 1000).toFixed(1) + ' s' : ''}`);
-console.log(`\n${bad.length ? 'FAILED' : 'ALL GREEN'}: ${rows.length - bad.length} of ${rows.length} tests, ${total.p} checks passed, ${total.f} failed.`);
+const after = identity();
+const sourceStable = source.sha===after.sha && source.status===after.status && source.trackedDiffSha256===after.trackedDiffSha256;
+const executed = rows.filter(r=>r.executed).length;
+const complete = executed===planned.length && sourceStable;
+console.log('TEST_COVERAGE '+JSON.stringify({coverage,planned:planned.length,executed,complete,sourceStable,after}));
+console.log(`\n${bad.length || !complete ? 'FAILED' : coverage==='selective' ? 'SELECTION GREEN' : 'ALL GREEN'}: ${rows.length - bad.length} of ${rows.length} tests, ${total.p} checks passed, ${total.f} failed.`);
 if (BUILD) {
   const dir = path.join(__dirname, 'results'); fs.mkdirSync(dir, { recursive: true });
   const prev = fs.readdirSync(dir).filter(f => /^\d+(-\w+)?\.json$/.test(f) && parseInt(f) < +BUILD).sort((a, b) => parseInt(b) - parseInt(a))[0];
-  const res = { sha, selection:{only:ONLY,skip:SKIP}, build: +BUILD, tier: TIER, pages: has('--pages'), when: new Date().toISOString(), green: !bad.length, tests: rows };
+  const res = { sha:source.sha, source, after, sourceStable, coverage, planned, executed, complete, selection:{only:ONLY,skip:SKIP}, build: +BUILD, tier: TIER, pages: has('--pages'), when: new Date().toISOString(), green: !bad.length && complete, tests: rows };
   const file = path.join(dir, `${BUILD}${TIER === 'quick' ? '' : '-' + TIER}.json`); fs.writeFileSync(file, JSON.stringify(res, null, 1), {flag:'wx'}); console.log('Results written to ' + path.relative(ROOT, file));
   if (prev) { const old = JSON.parse(fs.readFileSync(path.join(dir, prev), 'utf8')), moved = [];
     for (const r of rows) { const o = (old.tests || []).find(x => x.name === r.name && x.kind === r.kind); if (!o || !o.numbers || !r.numbers) continue;
@@ -112,4 +139,4 @@ if (BUILD) {
         else if (JSON.stringify(a) !== JSON.stringify(b)) moved.push(`${r.name} ${k}: changed`); } }
     console.log(`Compared with ${prev}: ${moved.length ? moved.length + ' numbers moved more than 10%:\n  ' + moved.join('\n  ') : 'nothing moved more than its tolerance.'}`); }
 }
-process.exitCode = bad.length ? 1 : 0;
+process.exitCode = bad.length || !complete ? 1 : 0;
