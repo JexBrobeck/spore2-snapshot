@@ -1,0 +1,32 @@
+Spore 2 tests — quick
+ok   model t_loadorder                  5 passed  0 failed  3.8 s
+ok   model t_rendered_frame            63 passed  0 failed  5.9 s
+ok   model t_presentation              45 passed  0 failed  1.2 s
+ok   model t_orbit_cycle               20 passed  0 failed  1.3 s
+ok   model t_identity_roundtrip        14 passed  0 failed  56.6 s
+ok   model t_lifecycle_populated       10 passed  0 failed  11.2 s
+ok   model t_m3_visuals                29 passed  0 failed  6.5 s
+ok   model t_m3r2_biology              52 passed  0 failed  1.1 s
+ok   model t_m4_immersion              14 passed  0 failed  0.7 s
+ok   model t_m5_geography              18 passed  0 failed  3.4 s
+ok   model t_m5_exploration            17 passed  0 failed  0.8 s
+ok   model t_m5r2                      27 passed  0 failed  0.8 s
+ok   model t_m5r3                      94 passed  0 failed  63.7 s
+
+Test                              Result  Passed Failed  Time
+model t_loadorder                 ok           5      0  3.8 s
+model t_rendered_frame            ok          63      0  5.9 s
+model t_presentation              ok          45      0  1.2 s
+model t_orbit_cycle               ok          20      0  1.3 s
+model t_identity_roundtrip        ok          14      0  56.6 s
+model t_lifecycle_populated       ok          10      0  11.2 s
+model t_m3_visuals                ok          29      0  6.5 s
+model t_m3r2_biology              ok          52      0  1.1 s
+model t_m4_immersion              ok          14      0  0.7 s
+model t_m5_geography              ok          18      0  3.4 s
+model t_m5_exploration            ok          17      0  0.8 s
+model t_m5r2                      ok          27      0  0.8 s
+model t_m5r3                      ok          94      0  63.7 s
+
+ALL GREEN: 13 of 13 tests, 408 checks passed, 0 failed.
+EXIT=0

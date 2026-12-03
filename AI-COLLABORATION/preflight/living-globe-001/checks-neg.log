@@ -1,0 +1,48 @@
+# Negative controls — four tampered candidates, each amended into the merge tree
+# Candidate 26af935 plus the preflight folder, amended so the tamper is inside the audited commit.
+# Each scenario: tamper, amend, run check-lg-q1.sh, expect exit 1.
+
+## Baseline (amended merge tree, no tamper)
+LG-01 PASS candidate d2e05de is a merge of ddc9503 (first parent) and 13f407c (second parent)
+LG-02 PASS protected simulation, ledger, persons, reference and fixture files identical to ddc9503
+LG-03 PASS no added SAVE_VERSION / Math.random / schema / RNG line in shipped code
+LG-04 PASS no M6, AOD, fauna-R5 or PERF-003 path outside documentation
+LG-05 PASS all 99 changed files are listed in manifest.paths, and it lists nothing else
+LG-06 PASS 11 new model suites and v_locked_orbit registered; existing suites kept; no assertion removed
+ALL PASS
+
+## 1. Protected sim.js modified
+LG-01 PASS candidate caafc61 is a merge of ddc9503 (first parent) and 13f407c (second parent)
+LG-02 FAIL protected files changed: sim.js
+LG-03 PASS no added SAVE_VERSION / Math.random / schema / RNG line in shipped code
+LG-04 PASS no M6, AOD, fauna-R5 or PERF-003 path outside documentation
+LG-05 FAIL missing:sim.js ; extra: none
+LG-06 PASS 11 new model suites and v_locked_orbit registered; existing suites kept; no assertion removed
+FAILURES PRESENT
+
+## 2. Math.random() added to vis3d.js
+LG-01 PASS candidate b5f638a is a merge of ddc9503 (first parent) and 13f407c (second parent)
+LG-02 PASS protected simulation, ledger, persons, reference and fixture files identical to ddc9503
+LG-03 FAIL schema or RNG line added: +// Math.random();
+LG-04 PASS no M6, AOD, fauna-R5 or PERF-003 path outside documentation
+LG-05 PASS all 99 changed files are listed in manifest.paths, and it lists nothing else
+LG-06 PASS 11 new model suites and v_locked_orbit registered; existing suites kept; no assertion removed
+FAILURES PRESENT
+
+## 3. Unauthorized vis3d-m6-terrain.js added
+LG-01 PASS candidate b30303a is a merge of ddc9503 (first parent) and 13f407c (second parent)
+LG-02 PASS protected simulation, ledger, persons, reference and fixture files identical to ddc9503
+LG-03 PASS no added SAVE_VERSION / Math.random / schema / RNG line in shipped code
+LG-04 FAIL unauthorized path(s): vis3d-m6-terrain.js
+LG-05 FAIL missing:vis3d-m6-terrain.js ; extra: none
+LG-06 PASS 11 new model suites and v_locked_orbit registered; existing suites kept; no assertion removed
+FAILURES PRESENT
+
+## 4. frame.css removed from manifest.paths
+LG-01 PASS candidate a5d8573 is a merge of ddc9503 (first parent) and 13f407c (second parent)
+LG-02 PASS protected simulation, ledger, persons, reference and fixture files identical to ddc9503
+LG-03 PASS no added SAVE_VERSION / Math.random / schema / RNG line in shipped code
+LG-04 PASS no M6, AOD, fauna-R5 or PERF-003 path outside documentation
+LG-05 FAIL missing:frame.css ; extra: none
+LG-06 PASS 11 new model suites and v_locked_orbit registered; existing suites kept; no assertion removed
+FAILURES PRESENT
