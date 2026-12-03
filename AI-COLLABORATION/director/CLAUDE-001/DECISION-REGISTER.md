@@ -216,3 +216,11 @@ source review; six proposed experiments unrun.
 | DIR-D39 | F-A1 code-complete at `integration/frontdoor-001` `dc4a540`. H-A2 granted to Freebuff on Codex's H-A1b release. G-A2 starts now (source-only). C-A3 waits for H-A2 release. | Director |
 | DIR-D40 | Director's interim review (`CL-A2-INTERIM-FRONTDOOR-REVIEW.md`): **FD-01 (P1 page exception), FD-02, FD-03 must be fixed before C-A3**; FD-04 and FD-05 should be. Fixes are new commits on the same branch; the history isn't rewritten. | Director |
 | DIR-D41 | **No re-cut of F-A1: the final list is the 19 items in TEAM-ASSIGNMENTS** (the earlier "now 14" relay meant item 14 was added). Freebuff's five copy-deck adjustments are accepted as listed in `FRONTDOOR-001-IMPLEMENTED.md`. **GO for H-A2 on `67419ab`** as soon as Codex releases H-A1b. FD-01 (still present at `ui.js:107/133` on `67419ab`), FD-02 and FD-03 are fixed first, then captures run against the fixed tip. | Director |
+
+---
+
+## G-A2 audit of `dc4a540` (appended 2026-12-03 11:20 CST)
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D42 | G-A2 recorded at `relayed/G-A2-GPT-6.2-FRONTDOOR-AUDIT-dc4a540.md`: containment verified, approval withheld. **All findings accepted.** They're merged with the Director's FD-01…05 into **`FRONTDOOR-001-CORRECTIONS-R1.md`** (R1–R13), with Director choices where reviewers left options (R2 Kill-species arming, R4 largest-landmass definition, R7 unrecorded spans, R9 stricter limit for both). Sequence: corrected successor → G-A2b re-audit → H-A2 captures → C-A3. **H-A2 may still be taken for development rendering**, but the formal capture set runs on the corrected successor. | Director |
