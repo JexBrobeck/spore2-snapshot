@@ -40,3 +40,25 @@ Viewports: **360×740, 390×844, 412×915** (common phones) **and 400×850**; de
 ## Process
 
 Freebuff implements with the Developer Preflight Checklist (DIR-D94), commits the check script, and requests a **Standard** audit. Director verifies at phone sizes, **then the Owner re-checks on his own phone before merge** (that's the acceptance that matters). Codex is not needed unless the auditor asks.
+
+## Amendment A (2026-12-03 16:25 CST, from GPT-6.2 spec review, DIR-D102). These checks supersede PF-A1…A9 above where they differ.
+
+**Base is now `main` `61b09cd`** (= `ddc9503` + docs-only notices merge; game source identical). Negative controls may run on either.
+
+| Check | Amended PASS condition |
+|---|---|
+| PF-A1 | **Both** expected Why? controls (event banner and Next card) are **present simultaneously**, visible, topmost at their centre, in **both collapsed and expanded** time-panel states, at all four phone viewports. An empty or hidden set is a FAIL, not a pass. |
+| PF-A2 | A real tap on each opens the **correct subject's** Why? sheet (the banner's own event / the Next card's own subject), both panel states. |
+| PF-A3 | Collapsed ≤ 64 CSS px **and** Play/Pause, current speed and Deep-time state are readable and tappable while collapsed; expanded reaches every speed button, Deep time and **Recent events**; collapsed/expanded choice **survives reload**. |
+| PF-A4 | Outer toolbar's rect stationary through 300 px touch drags in each direction; content scrolls only inside it; every tool reachable by touch scrolling; **no tool painted or tappable outside the clip** (`elementFromPoint` just outside the box never returns a tool); the swipe **activates no tool and does not terraform** the map (world state fingerprint unchanged). |
+| PF-A5a | Select a living animal through the real player interface on a populated fixture with a long card (including Skills). |
+| PF-A5b | The organism card's **Close** stays visible and tappable throughout scrolling. |
+| PF-A5c | A real vertical **touch swipe** scrolls the card internally and reaches **Evolve** (and Mark line). `scrollIntoView()` alone is not proof. |
+| PF-A5d | Tapping Evolve opens **that organism's** editor. |
+| PF-A5e | In the editor, Evolve and Devolve controls are reachable by touch scrolling and tappable. |
+| PF-A6 | Visible surfaces and hit targets of {time panel, banner, Next card, view switcher, layer button, zoom buttons} don't intersect, with banner and Next card present together, both panel states. |
+| PF-A7 | Existing C-A3-visual script unchanged result **plus** targeted 1400×850 checks of the time panel, toolbar and organism card. |
+| PF-A8 | Diff vs `61b09cd` touches presentation files only; protected files byte-identical. |
+| PF-A9 | 10-minute zero page-error run at 390×844 **with active interaction**: repeated expand/collapse, tool scrolling, organism select/scroll/close. |
+
+**Negative-control policy:** run PF-A1, A4, A5 on the base. If an Owner finding can't be reproduced in emulation, record **INCONCLUSIVE — physical-device confirmation required**. Never tune a check until the base fails. **The Owner's phone recheck before merge stays mandatory.**
