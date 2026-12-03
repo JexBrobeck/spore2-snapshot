@@ -1,0 +1,55 @@
+# Negative controls — three tampered clones of candidate 2b3f0dfcebd33b84c030213ffda7437b2affba59
+# Each scenario: modify, commit, run check-notices.sh, expect exit 1.
+
+## Baseline (fresh clone of candidate)
+PASS  notice present (90 lines)
+PASS  three.js committed blob sha256 matches (3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6)
+PASS  three.js version marker r160 present
+PASS  vendor/three/LICENSE committed blob sha256 matches (852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d)
+PASS  licence text is the MIT licence
+PASS  every vendored file is named in the notice
+PASS  index.html requests Chakra Petch 500/600 and IBM Plex Sans 400/500/600
+PASS  notice names both font families and their licence
+PASS  no external origin in shipped files except fonts.googleapis.com (and the SVG namespace)
+PASS  docs only: ddc9503..HEAD touches only the notice and its preflight folder
+ALL PASS
+
+## 1. Three.js blob tampered (one appended comment)
+PASS  notice present (90 lines)
+FAIL  three.js committed blob sha256 is 30138a76699859e793cf2527fd3acb025b5165a52abaff4d7091ca5824b208c5, expected 3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6
+PASS  three.js version marker r160 present
+PASS  vendor/three/LICENSE committed blob sha256 matches (852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d)
+PASS  licence text is the MIT licence
+PASS  every vendored file is named in the notice
+PASS  index.html requests Chakra Petch 500/600 and IBM Plex Sans 400/500/600
+PASS  notice names both font families and their licence
+PASS  no external origin in shipped files except fonts.googleapis.com (and the SVG namespace)
+FAIL  non-docs change over ddc9503: vendor/three/three.module.min.js
+FAILURES PRESENT
+
+## 2. External script origin added to index.html
+PASS  notice present (90 lines)
+PASS  three.js committed blob sha256 matches (3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6)
+PASS  three.js version marker r160 present
+PASS  vendor/three/LICENSE committed blob sha256 matches (852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d)
+PASS  licence text is the MIT licence
+PASS  every vendored file is named in the notice
+PASS  index.html requests Chakra Petch 500/600 and IBM Plex Sans 400/500/600
+PASS  notice names both font families and their licence
+FAIL  unexpected external origin(s) in shipped files:
+        https://cdn.example.com/x.js
+FAIL  non-docs change over ddc9503: index.html
+FAILURES PRESENT
+
+## 3. vendor/three/LICENSE removed
+PASS  notice present (90 lines)
+PASS  three.js committed blob sha256 matches (3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6)
+PASS  three.js version marker r160 present
+FAIL  vendor/three/LICENSE sha256 is e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855, expected 852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d
+FAIL  licence text does not contain 'The MIT License'
+PASS  every vendored file is named in the notice
+PASS  index.html requests Chakra Petch 500/600 and IBM Plex Sans 400/500/600
+PASS  notice names both font families and their licence
+PASS  no external origin in shipped files except fonts.googleapis.com (and the SVG namespace)
+FAIL  non-docs change over ddc9503: vendor/three/LICENSE
+FAILURES PRESENT

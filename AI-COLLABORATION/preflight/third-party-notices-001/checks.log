@@ -1,0 +1,11 @@
+PASS  notice present (90 lines)
+PASS  three.js committed blob sha256 matches (3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6)
+PASS  three.js version marker r160 present
+PASS  vendor/three/LICENSE committed blob sha256 matches (852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d)
+PASS  licence text is the MIT licence
+PASS  every vendored file is named in the notice
+PASS  index.html requests Chakra Petch 500/600 and IBM Plex Sans 400/500/600
+PASS  notice names both font families and their licence
+PASS  no external origin in shipped files except fonts.googleapis.com (and the SVG namespace)
+PASS  docs only: ddc9503..HEAD touches only the notice and its preflight folder
+ALL PASS
