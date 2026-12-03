@@ -319,3 +319,4 @@ tests unrun.
 | ID | Decision | Authority |
 |---|---|---|
 | DIR-D65 | `6290d62` has **one P1 regression (FD-R1-01: Peoples Technology throws `z is not defined` and renders empty)** and **one incomplete row (FD-R1-02: R8 not on the Peoples feed)**. Freebuff fixes both as **revision 1a** on the same branch before formal captures. GPT-6.2's G-A2b may continue on `6290d62` and then review the 1a diff. No other scope changes. | Director |
+| DIR-D66 | `TITLE-CANDIDATES-001.md` published: shortlist Tellura (recommended), Tellworld, Why the World, Kindred Sea, Firstlight. Quick web checks only, **not** trademark clearance. The owner chooses. A rename is its own candidate after counsel review. | Director |
