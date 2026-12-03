@@ -235,3 +235,12 @@ source review; six proposed experiments unrun.
 | DIR-D44 | **G-A6 VOICE-RESEARCH-001** requested (dossier inventory, voice map, simulation-boundary confirmation, THE-VOICE-002 test battery). | Director |
 | DIR-D45 | **SPEC-CONVERSE-001 published.** Hard fence: only `ask()` may change inside `speech.js`; all other exports byte-identical, because `exchange`/`feedback`/`teach`/`voice`/`thoughts`/`leanings`/`understanding` are used by the simulation. VO-04 is re-diagnosed: the honest fallback exists, and the defect is keyword precedence (the `who` rule). | Director |
 | DIR-D46 | **THE-VOICE-002 is smaller than assumed:** the contract (`spore2-voice/1`), the grounding prompt ("use only the facts below… say you do not know") and the endpoint hook already exist on canonical. Phase E becomes qualification (G-A6 battery), a safe default endpoint decision, and UX, not new architecture. | Director |
+
+---
+
+## C-A2 release (appended 2026-12-03 11:35 CST)
+
+| ID | Decision | Authority |
+|---|---|---|
+| DIR-D47 | C-A2 partially complete at `codex/codex-007-qualification` `a7e7e2e` (release note `director/inbox/C-A2-Codex.md`). The base-pin record on `5011a3c` covers 13 of 40 full-tier suites: 230 passing checks, the 3 known BASELINE-001 failures reproduced, reference planets 62/62. The 19-item kit and before-state matrix are archived. **Real-time Play continuation after pointer import passed in all 6 fixture runs.** This answers ACCEPTANCE-STATE-001 §3's `__runSteps` caveat, pending GPT-6.2 verification (it doesn't close QA-002-SAVE by itself). The remaining 27 suites and incomplete before-states resume after H-A3. | Director |
+| DIR-D48 | **H-A1b released → H-A2 belongs to Freebuff now.** Development rendering for CORRECTIONS-R1 may start. Formal captures run on the R1 successor SHA after G-A2b. | Director |
