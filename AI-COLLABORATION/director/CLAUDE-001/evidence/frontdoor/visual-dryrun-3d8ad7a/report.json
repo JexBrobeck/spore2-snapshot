@@ -1,0 +1,182 @@
+[
+ {
+  "item": 1,
+  "check": "d1400 welcome title",
+  "result": "PASS",
+  "seen": "Energy\n301\n+5 a year\nPlanet Lab Temperate\nYear 1, northern autumn\nGoals 0/24\nWorld running\nPause\n\u00d71\n\u00d74\n\u00d716\n\u00d764\nDEEP TIME\nOff\n5.0 years a minute\nRecent events (0)\nSolar system \u203a Nusha \u203a World\nThe globa"
+ },
+ {
+  "item": 1,
+  "check": "d1400 welcome step 4 (DIR-D25)",
+  "result": "PASS",
+  "seen": ""
+ },
+ {
+  "item": 1,
+  "check": "d1400 welcome/Next agree on 1 million",
+  "result": "PASS",
+  "seen": ""
+ },
+ {
+  "item": 3,
+  "check": "d1400 view button 'Solar system' visible and unclipped (R3)",
+  "result": "PASS",
+  "seen": "{'x': 613.5390625, 'y': 131, 'width': 79.09375, 'height': 18}"
+ },
+ {
+  "item": 3,
+  "check": "d1400 view button 'Globe' visible and unclipped (R3)",
+  "result": "PASS",
+  "seen": "{'x': 1240.8125, 'y': 318, 'width': 42.84375, 'height': 47.875}"
+ },
+ {
+  "item": 3,
+  "check": "d1400 view button 'Map' visible and unclipped (R3)",
+  "result": "PASS",
+  "seen": "{'x': 1352, 'y': 140, 'width': 40, 'height': 44}"
+ },
+ {
+  "item": 3,
+  "check": "d1400 view button 'Close-up' visible and unclipped (R3)",
+  "result": "PASS",
+  "seen": "{'x': 1323.65625, 'y': 318, 'width': 45.734375, 'height': 47.875}"
+ },
+ {
+  "item": 3,
+  "check": "d1400 view button 'Cells' visible and unclipped (R3)",
+  "result": "FAIL",
+  "seen": "{'x': 1373.390625, 'y': 318, 'width': 37.078125, 'height': 47.875}"
+ },
+ {
+  "item": 19,
+  "check": "d1400 \u00b0F under en-US (item 19)",
+  "result": "MANUAL",
+  "seen": ""
+ },
+ {
+  "item": 14,
+  "check": "d1400 3D prompt Switch/Stay",
+  "result": "PASS",
+  "seen": "available on the map. Switch to Globe?\n\nStay\nSwitch"
+ },
+ {
+  "item": 6,
+  "check": "d1400 Recent events handle shows a count",
+  "result": "PASS",
+  "seen": ""
+ },
+ {
+  "item": "all",
+  "check": "d1400 page exceptions (visual session)",
+  "result": "PASS",
+  "seen": ""
+ },
+ {
+  "item": 1,
+  "check": "p400 welcome title",
+  "result": "PASS",
+  "seen": "Energy\n301\n+5 a year\nPlanet Lab Temperate\nYear 1, northern autumn\n\u2605 0/24\nWorld running\nPause\n\u00d71\n\u00d74\n\u00d716\n\u00d764\nDEEP TIME\nOff\n5.0 years a minute\nRecent events (0)\nSolar system \u203a Zarzar \u203a Region\nNext: Life "
+ },
+ {
+  "item": 1,
+  "check": "p400 welcome step 4 (DIR-D25)",
+  "result": "PASS",
+  "seen": ""
+ },
+ {
+  "item": 1,
+  "check": "p400 welcome/Next agree on 1 million",
+  "result": "PASS",
+  "seen": ""
+ },
+ {
+  "item": 3,
+  "check": "p400 view button 'Solar system' visible and unclipped (R3)",
+  "result": "PASS",
+  "seen": "{'x': 106.6328125, 'y': 254, 'width': 83.09375, 'height': 30}"
+ },
+ {
+  "item": 3,
+  "check": "p400 view button 'Globe' visible and unclipped (R3)",
+  "result": "PASS",
+  "seen": "{'x': 264.8125, 'y': 461, 'width': 42.84375, 'height': 47.875}"
+ },
+ {
+  "item": 3,
+  "check": "p400 view button 'Map' visible and unclipped (R3)",
+  "result": "PASS",
+  "seen": "{'x': 352, 'y': 283, 'width': 40, 'height': 44}"
+ },
+ {
+  "item": 3,
+  "check": "p400 view button 'Close-up' visible and unclipped (R3)",
+  "result": "PASS",
+  "seen": "{'x': 347.65625, 'y': 461, 'width': 45.734375, 'height': 47.875}"
+ },
+ {
+  "item": 3,
+  "check": "p400 view button 'Cells' visible and unclipped (R3)",
+  "result": "FAIL",
+  "seen": "{'x': 397.390625, 'y': 461, 'width': 37.078125, 'height': 47.875}"
+ },
+ {
+  "item": 19,
+  "check": "p400 \u00b0F under en-US (item 19)",
+  "result": "MANUAL",
+  "seen": ""
+ },
+ {
+  "item": 14,
+  "check": "p400 3D prompt Switch/Stay",
+  "result": "PASS",
+  "seen": "available on the map. Switch to Globe?\n\nStay\nSwitch\nTools"
+ },
+ {
+  "item": 6,
+  "check": "p400 Recent events handle shows a count",
+  "result": "PASS",
+  "seen": ""
+ },
+ {
+  "item": "all",
+  "check": "p400 page exceptions (visual session)",
+  "result": "PASS",
+  "seen": ""
+ },
+ {
+  "item": 9,
+  "check": "wartorn feed has no 'Built a storage pits' (R8 plural article)",
+  "result": "PASS",
+  "seen": ""
+ },
+ {
+  "item": 9,
+  "check": "wartorn feed has no '(land omnivore)' (R8 people prefix in feed lines)",
+  "result": "FAIL",
+  "seen": ""
+ },
+ {
+  "item": 9,
+  "check": "wartorn: 'Built a harbour' preserved if present (1a-2)",
+  "result": "FAIL",
+  "seen": ""
+ },
+ {
+  "item": 8,
+  "check": "Technology lists skills (FD-R1-01)",
+  "result": "PASS",
+  "seen": "TECHNOLOGY\nPeople\nWoolback\nGripper\n\nTap a skill to ring, on the map, the towns whose people know it.\n\n9 of 31 skills known by the Woolback.\n\nTRIBAL\n\u2713 Stone tools \u00b7 known, works at 80%, learned in year"
+ },
+ {
+  "item": 8,
+  "check": "'Within reach at 100%' retired",
+  "result": "PASS",
+  "seen": ""
+ },
+ {
+  "item": "all",
+  "check": "page exceptions (fixture session)",
+  "result": "PASS",
+  "seen": ""
+ }
+]

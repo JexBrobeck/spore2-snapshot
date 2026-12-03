@@ -95,3 +95,9 @@ and feed coverage landed, but `f4edd84` was built before this list. Still open: 
 read "Drator grew into a town", without the people prefix), **1a-3** (check raw vs display text in `frame.js`),
 **1a-4** (flood fill has no longitude wrap), **1a-5** (`frontdoor.js` still falls back to `whyForText`), **1a-6** (doc).
 Protected files untouched. Continue on top of `3d8ad7a`; report one SHA that closes 1a-1…1a-6.
+
+**Addition 1a-7 (R3, item 3), 11:50 CST, from the Director's C-A3-visual dry run on `3d8ad7a`:** the **Cells** view button is
+**off-screen at 400×850** (single row ends at "Close-up") and **clipped by about 10 px at 1400×850** (box x 1373 + w 37).
+All five must be fully inside the viewport at 1400×850 and 400×850 (wrap to two rows on phone). Evidence:
+`CLAUDE-001/evidence/frontdoor/visual-dryrun-3d8ad7a/`. Fixed in the dry run, for the record: Tools toggle clear of the
+Next card; map opens on land.

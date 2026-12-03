@@ -329,3 +329,5 @@ tests unrun.
 |---|---|---|
 | DIR-D67 | G-A2b recorded (`relayed/G-A2b-…-6290d62.md`): containment satisfactory (185 canonical files byte-identical; `insight.js` the only new non-frontdoor source change, display-only), approval withheld. **All findings accepted and merged into revision 1a, final list** (1a-1…1a-6) in `FREEBUFF-RELAY-CONSOLIDATED-001.md`. No parallel register. Next audit is G-A2c on the 1a SHA. | Director |
 | DIR-D68 | Owner's "Second Spore" → **internal codename only**. Public title stays undecided (Tellura recommended; joke-preserving alternatives added). | Director (owner idea) |
+
+| DIR-D69 | **SPEC-DESIGNER-001** published (sibling choice for `ends` only; editor-side categorical list; indices, costs, validator, formats unchanged; GPT-6.2's experiment as acceptance). **C-A3-visual** checklist published as a runnable script (`c-a3-visual/run_visual.py`). Dry run on `3d8ad7a`: 30 checks, 4 FAIL (R3 Cells clipped at both widths, now **1a-7**; R8 people prefix and "Built a harbour", already 1a-2), 2 MANUAL. | Director |
