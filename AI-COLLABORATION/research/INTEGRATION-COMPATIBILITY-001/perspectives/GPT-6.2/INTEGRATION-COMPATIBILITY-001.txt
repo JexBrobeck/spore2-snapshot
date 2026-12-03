@@ -1,0 +1,375 @@
+========== README.md ==========
+
+# INTEGRATION-COMPATIBILITY-001 — CODEX-006 independent consolidation research
+
+Author: GPT-6.2, independent auditor. Requested in the CODEX-006 directive. Snapshot: December 2, 2026 (US Central). Research only; no production integration or milestone acceptance. Repository: JexBrobeck/spore2-snapshot. Canonical baseline: `5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5`.
+
+## Executive decision
+
+Do not merge the largest experimental branch or try to combine every feature before induction. First establish a clean and documented baseline and independently qualify tooling; then reconcile the two root game visual lines; then bridge continuous terrain and stable representation into the canonical session; only then consider permanent construction and population authority. Maintain separate qualified rollback points. The human owner must authorize each implementation stage.
+
+The greatest concrete risk is that several branches look like successive revisions but are not ancestors of one another. The M6-REP R4 anchor candidate and AOD surfaces/fauna line share the terrain-continuity ancestor, but the latter does not inherit the former. Candidate 6 close-up work is rooted in an older visual line, not the M5 head. Living Atlas starts from current main, not M5. The existing root WebGL stack and metre-scale laboratory are different renderer/lifecycle contexts.
+
+## Method and evidence levels
+
+- V: GitHub branch heads, comparison API ancestry and returned file lists, or exact pinned source personally inspected during this review. Branch names are not used as substitutes for hashes.
+- R: published author or independent runtime reports (not rerun in this review). Historical test counts are evidence at the stated pins, not current acceptance.
+- P: proposed architecture/qualification. All proposed stages require explicit authorization.
+- U: not verified or unavailable. No merge trial, conflict simulation, full tree diff of every branch, browser execution, save restoration, performance run or Windows process inspection was performed. GitHub compare file lists may truncate (notably long M6 histories); incremental branch comparisons supplement them. Actual textual merge conflicts are not measured. The branch snapshot is dated; re-pin before use.
+
+Remote branch API returned 60 heads. Principal ancestry edges, candidate pins and source overlap are in BRANCH-DEPENDENCY-GRAPH.md and SOURCE-COMPATIBILITY-MATRIX.md. Other refs are evidence, earlier performance experiments, documentation or research; see the earlier hyper-audit inventories. The latest onboarding head is `09cfa391c7b7828895c31493d6300d835fb968ef`, not the previously reviewed `bb16f1b`.
+
+## Immediate induction blocker found
+
+V: Git tree of M5 `13f407ca6f6ebe1e5cec0d5fe1871afd8dea84d2` contains root `index.html`, not `spike2/index.html`. The current onboarding successor lists `/spike2/index.html` for M5. Correct that path before use. Terrain R3.1 `d08d5b1df2672049b90375ad86343599c57ffa41` contains both `/spike2/index.html` and `/spike2/live/index.html`; do not substitute one lab for the other without checking which gate/evidence it exercises. Root `/index.html` is the canonical game entry. The canonical game already has optional 3D. No host release inferred from a published documentation revision.
+
+## Status to preserve
+
+BASELINE-001: historical archive-removed digest `ecec09ef88056d09`, committed expected full digest `1738def7c7ddf5d5`, current full `58b00dc47b11db82` and archive-removed `9f6852e4b03a6e85`; historical snapshot missing. EXTINCT-001 ruled out on the reproduced fixture, not a complete baseline proof. No recut. PERF-003 100 ms criterion remains unmet; C6 shader checkpoint scoped only. QA-002 save intermittency open. M1 and formal M6 performance held; M2–M5 not generally accepted. R5 fauna not visually accepted. R1–R4 persistence research published, not integrated; 17/27/36/40 original passing tests. R2 full host restoration, R3 adversarial execution and independent R4 scale reproduction pending. Freebuff reported R4 local 40/40. Native host configurations and corrected runner focused tests are qualified only in recorded scope.
+
+## Read order
+
+1. BRANCH-DEPENDENCY-GRAPH.md — exact pins and Git comparison evidence.
+2. SOURCE-COMPATIBILITY-MATRIX.md — overlap, contracts, failure hypotheses and complexity.
+3. ARCHITECTURE-CONSOLIDATION.md — proposed owners and research compatibility.
+4. PROPOSED-INTEGRATION-SEQUENCE.md — staged work, player outcomes and hold points.
+5. REGRESSION-AND-ROLLBACK-PLAN.md — discriminating tests and evidence gates.
+6. CLAUDE-DECISION-REGISTER.md — decisions, roles and induction checklist.
+
+Publication target: `research/integration-compatibility-001`, documentation only under `AI-COLLABORATION/research/INTEGRATION-COMPATIBILITY-001/`, parent canonical pin above. Direct GitHub writes previously returned 403; this delivery is local until a qualified publishing agent verifies and publishes it. Do not overwrite a pre-existing branch. CODEX-004 induction checks take priority after explicit host release. No new intensive execution is requested here.
+
+
+========== BRANCH-DEPENDENCY-GRAPH.md ==========
+
+# Branch dependency graph
+
+Repository `JexBrobeck/spore2-snapshot`. SHA links may be opened as `https://github.com/JexBrobeck/spore2-snapshot/tree/<sha>`. V = Git comparison/source; R = recorded evidence. Counts below are ahead/behind relative to the specified base, not chronology or readiness.
+
+## Root and visual trunk
+
+| Alias / ref | Exact pin | Comparison against main (ahead/behind) | Purpose |
+|---|---|---:|---|
+| MAIN `main` | `5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5` | 0/0 | Canonical integrated simulation and optional 3D; latest merge registers manual performance workflow |
+| BOOT `boot-001-frame-init` | `860d341fd8652eb2624597f12927386c6b363777` | 0/12 | Already ancestor, not a pending landing |
+| M2 `visual-003-m2-cosmic-exploration` | `982d5c8e8ea6a8ec21b3486eb259b872524c324e` | 5/2 | Presentation clock, orbits, navigation and frame |
+| M3 `visual-004-m3-living-worlds` | `f20f36f8a0132b0aefb69665e06b51bb28b2a927` | 7/2 | Biological fidelity and frame records |
+| M4 `visual-005-m4-planetary-immersion` | `188a49640f0fa012e392afed986a2ebaeac051ec` | 10/2 | Immersion, lighting and surface |
+| M5 `visual-006-m5-living-planet` | `13f407ca6f6ebe1e5cec0d5fe1871afd8dea84d2` | 25/2 | Geography worker, navigation and GPU cache |
+| ATLAS `visual-005-living-atlas-interface` | `810af9c3d999968911fcbd886d040f8771bbeb72` | 5/0 | Independent UI line; not M5 descendant |
+| S0 `m6-spike-0` | `0e58607da5ad399f8e8692099e3d1074bc7ee3ed` | 29/2 | Residency/world and town audit |
+| S1 `m6-spike-1` | `ee3d925c02778514c01f4d7f5513443b5d585ba0` | 34/2 | LOD, budget, content/presentation |
+| S2 `m6-spike-2` | `82c33dd828efb957d33e2e9e399a434f36539a12` | 39/2 | Geodesic scene, crowns, terrain |
+| SCALE `m6-spike-2-5-scale` | `2358ab31d3f272845286ccb60cb6a85f4cf4d496` | 98/2 | Scale track and historical coastal evidence |
+| EDGE `m6-edge-01-continuity` | `d08d5b1df2672049b90375ad86343599c57ffa41` | 70/2 | Repaired mixed-resolution seams |
+| REP `m6-rep-01-stable-anchors` | `c3dabc9172a9cb0662c2fded9e6e669fe8f93c98` | 74/2 | Geographic anchor membership/ownership; separate candidate |
+| S2C5 `m6-spike2-candidate-5` | `4eae46f3038c96e2a37bd3a61dcf5859a23d6070` | not measured here | Ancestor of EDGE; not PERF-003 Candidate 5 |
+| AOD `aod-001/surfaces` | `15906d9d6eabf4a82be04e2616980b7f793bd9ab` | not measured here | Living surfaces, procedural AOD-002 modules |
+| R3 `wp-03c-r3` | `81e09358ea9acc7e5ddfe619ad2a3bcb1deba060` | not measured here | Failed visual qualification; archived control |
+| R4 `wp-03c-r4` | `8e5c3897be54ff372627a2713055876926bcd64a` | not measured here | Inspection and resource correction candidate |
+| R5 `wp-03c-r5` | `18b5653d98a795f42f05fce1af07d10721cec16f` | not measured here | Successor; mixed/failed visual result |
+
+M2–M5 and S0/S1/S2/SCALE/EDGE/REP comparisons with main all share `be6c61002f4231f6db05c97392319f75af8c4c7c`; main has two commits beyond that base. VISUAL-001 optional WebGL and VISUAL-002 M1 close-up precede the later visual trunk; root main contains their integrated code. M1 frozen candidate historical pin `2caed75` (short ID in previous records; exact full SHA not resolved here); this is not acceptance. AOD-002 is represented by procedural modules on surfaces/R5, not a separate live branch named AOD-002 in this inventory.
+
+## Verified pair comparisons (V)
+
+| Base → head | ahead/behind | merge base | Consequence |
+|---|---:|---|---|
+| M2 → M3 | 2/0 | M2 | ancestry |
+| M3 → M4 | 3/0 | M3 | ancestry |
+| M4 → M5 | 15/0 | M4 | ancestry |
+| M5 → S0 | 4/0 | M5 | experimental descendants include prior root stack |
+| S0 → S1 | 5/0 | S0 | ancestry |
+| S1 → S2 | 5/0 | S1 | ancestry |
+| S2 → SCALE | 59/0 | S2 | ancestry |
+| S2 → EDGE | 31/0 | S2 | ancestry |
+| S2C5 → EDGE | 13/0 | S2C5 | ancestry |
+| EDGE → REP | 4/0 | EDGE | ancestry |
+| REP → SCALE | 33/9 | `b27450c9613821fc864092cb756d354a7c83bf27` | divergence; no assumption of REP in SCALE |
+| SCALE → AOD | 20/33 | same `b27450c...` | divergence; distinct live module modifications |
+| REP → AOD | 15/4 | EDGE | anchor R4 is NOT ancestor of AOD |
+| AOD → R5 | 8/0 | AOD | fauna correction line; R3/R4 preserved |
+
+Simplified graph: historical base -> M2 -> M3 -> M4 -> M5 -> S0 -> S1 -> S2. Separate main -> ATLAS. From S2, the shared b27450c history leads separately to SCALE and EDGE; EDGE forks to REP and AOD -> R5. This is ancestry only; intermediate commits omitted. A conceptual dependency on REP's geographic admission policy for a future fauna/vegetation integration is proposed, not a Git edge. A conceptual dependency on M5's session/cache protocol for the landscape bridge is likewise not a proof of integration.
+
+## Tooling and PERF-003
+
+| Ref | Pin | Role |
+|---|---|---|
+| `codex/env-001-runner` | `4427a6b22d1a9976ce71955764d0af7ac42e8f71` | Tooling candidate, 5 ahead/0 behind main; paired controls, server and profiles |
+| `codex/perf-003-bounded-construction` | `dac73bb7f279e900d7db841d4ed2dd69589c78ef` | C5 evidence; implementation `bc569549883e598402ba7677f054d4bab542e863` |
+| `codex/perf-003-candidate6` | `bdee60ff5016fcdbda4f1fb33051a7af7f27db60` | C6 shader follow-up, 1 ahead/0 behind C5; cold terrain not changed |
+| `codex/perf-003-shader-readiness` | `618f139a3f6d6a2e3c4e7ffbaf03ac8434243599` | C4 follow-up, historical evidence; C5 diverges 2 ahead/1 behind from shared `eaa213c2d758d64eeda6ac187a1671186775f819` |
+| `perf-003-attribution-landing` | `ea3b01c0c362b9d630145063a09b19398b77287e` | 2 ahead/2 behind main at be6c610; one workflow file; do not re-land by branch name |
+| `perf-003-attribution` | `1c9c397ff56df1a1101e2ec0474600b7c00427cf` | earlier attribution research |
+| `perf-003-terrain-identity` | `a9d75b924e6602fe9e5c09b7ac4ebace2fd5674b` | earlier terrain comparison |
+| `codex/perf-003-cpu-landing` | `1db0ac3c4c92f6d5b5b7bf1d8e412d59c90f87da` | historical runner verification |
+| `codex/perf-003-cpu-throttle` | `2ca93a2bfbc8e5cb3d171be2871c7b0f42bebd31` | earlier runner branch |
+
+V: main → C6 = 9 ahead/5 behind, M5 → C6 = 9 ahead/28 behind, both with common base `2b21e91bb0c05656c61cf00b2b518e388a6a0550`. C6 is not a patch on M5. Separate renderer port and matched requalification required. C5/C6 also differ from M6 spike Candidate 5 in purpose and lineage. Main's latest merge adds the approved manual workflow; do not overwrite it with attribution landing.
+
+## Research and documentation
+
+| Ref | Pin | Status |
+|---|---|---|
+| `onboarding-handbook` | `a9125d8d81aa378033219822fb0dece047bf9f59` | historic docs |
+| `onboarding/current-status` | `09cfa391c7b7828895c31493d6300d835fb968ef` | 7 ahead/0 behind main; five files, no game code; M5 entry incorrect |
+| `docs/player-001` | `61fccaff7c77342c2e4af3c40f26e8b5c3bf87d6` | design proposal |
+| `audit/hyper-audit-002-freebuff` | `7bf0ba326a89eed8b5d22cdde813c18309002c29` | report + evidence |
+| `research/world-persistence-001` | `9fc50d027d0d5551da096514e1291275f915f4d1` | R1 |
+| `research/world-persistence-001-r2` | `48e0e7250ff97effac6657ec0fda0ec53c810173` | R2 |
+| `research/world-persistence-001-r3` | `2f4ec70babde8c58ddf6e5a6dac229b9e84b82cc` | R3 |
+| `research/world-persistence-001-r4` | `ee0c6c8eb03e928f87e3b4f0902c2ebee09eb74f` | R4, 1 ahead/0 behind main, 13 files |
+| `codex/research-audit-archives` | `8f89c381e4f74795875de64e2eceed4920ba165e` | separate original transport-preserving archive |
+| `research/archival-2026-12-02` | `606f5627dbb7df8dacc89903009be876c318a1e5` | missing-original inventory |
+
+R1–R4 are independently archived prototypes, not a Git implementation chain. Conceptual sequence R1 identity -> R2 canonical adapter -> R3 proposed geography -> R4 population reconciliation. No automatic migration follows. Earlier R1–R3 archive parent reports identify MAIN, not independently recomputed here.
+
+Other evidence refs: Codex M1 (`964cff5`), M5 R2 (`8f3b86b`), M6 EDGE R1/R2/R3/R3.1 (`22f9473`, `b35385b`, `2c38a57`, `78a5c71`), M6 traversal (`a5d4f61`), procedural probes (`ff9542b`), Atlas R2/R3 (`d2cf0c7`, `9061d13`), QA (`c1fe508`), baseline (`9117088`), WP-03c (`675fb37`), R3 harness (`1092da2`). These are evidence sources, not independently accepted integration candidates. Earlier PERF-003 experiment, bottleneck, staging, geometry reuse, first submission, native and provenance refs retain their evidence; inspect individual commits before reusing any code. This review does not claim every evidence branch is free of code changes.
+
+
+========== SOURCE-COMPATIBILITY-MATRIX.md ==========
+
+# Source compatibility matrix
+
+Pin aliases refer to BRANCH-DEPENDENCY-GRAPH.md. V = inspected source or compare file list, P = predicted integration risk, R = published evidence. High severity means state corruption, invalid proof, or major renderer break is plausible, not that a runtime defect was independently reproduced. Complexity L/M/H reflects expected review and testing effort, not elapsed time estimates.
+
+| Candidate boundary | Changed/overlapping modules (V) | Incompatibility or concern (V/P) | Risk / complexity | Required contract |
+|---|---|---|---|---|
+| BOOT vs root visual branches | `index.html`, `loop.js` in MAIN | BOOT is already ancestor; later visual histories may carry different boot order. MAIN declares `frame,aTick` before `__sys`; starts ordered classic scripts after DOMContentLoaded. Do not reintroduce temporal-dead-zone or early UI calls. | High/M | preserve exact load-order, splash success/error and no duplicate boot |
+| M2 → M3 → M4 → M5 | `frame.css`, `frame.js`, `index.html`, `presentation.js`, `render.js`, `vis3d-loader.js`, `vis3d.js`, `tests/run.js` all accumulate; M3+ `vis3d-frame-record.js`, `vis3d-surface-core.js`, `vis3d-surface.js`; M5 `input.js`, `vis3d-cache.js`, `vis3d-geo-worker.js`, `vis3d-geo.js`, `vis3d-nav.js`, `vis3d-models.js`, rendered-frame tests | M5 includes ancestry but does not imply earlier milestones accepted. Multiple script modes (classic globals vs ESM worker/renderer); clock/display and lifecycle interactions. | High/H | current world snapshot and presentation clock, ordered imports, read-only drawing, exact lifecycle and fallback |
+| ATLAS vs M5 | ATLAS changed `frame.js`, `frame.css`, `view.js`, three Atlas suites; M5 changes shared frame files plus loader/navigation | Main-based interface is not M5 UI. `frame.js` moves controls and overrides canvas rect; pointer geometry, event timing, breadcrumbs, keyboard, focus and live view may conflict. `view.js` changes may be semantically incompatible despite no same-file conflict. | High/H | one UI state/route interface, stable ids, same interaction sequences at three widths, no lost input during cold entry |
+| C6 vs MAIN and M5 | `vis3d-loader.js`, `vis3d-models.js`, `vis3d-surface.js`, `vis3d.js`, `vis3d-shader-readiness.js`, C5/C6 tests | C6 is 28 commits behind M5 from older base; cannot overwrite later cache, frame records, worker keys and navigation gate. C6 polls material variant program state in bundled Three.js; conservative set may wait for historical variants. | High/H | portable construction state machine and shader ownership protocol; port against chosen exact visual pin, not whole-file transplant |
+| S0/S1/S2 vs root game | `spike0/{world,residency,town-audit}.js`, `spike1/{lod,content,budget,present}.js`, `spike2/{planet,terrain,scene,storage,pop3d,patchres,collide,crowns,crownplan}.js`, respective index pages and tests | Multiple experimental representations, all separate from canonical session. Root branch contains prior visual code but laboratory page is not a live game integration. | High/H | canonical world snapshot adapter, session enter/exit, no second authoritative clock, explicit metres and provenance |
+| SCALE vs EDGE | `spike2/live/main.js`, `planet.js`, `stream.js`, `sampling.js`, `representative.js`, `distribute.js`, `fixtures.js`; EDGE additionally `edge-continuity.js` | Diverged from same b27450c history; later scale head is not a guarantee of corrected edge constraints. | High/H | shared terrain field and ownership contract, mixed-resolution seams and corner/chained cases |
+| REP vs AOD/R5 | REP adds `stable-anchors.js` and modifies `spike2/live/main.js`, index and anchor tests; AOD adds procedural modules, modifies live main and tests; R5 further modifies live main, fauna modules | Direct divergence. R5 reads `SpikeRepresentative` in live main; REP R4 canonical bucket admission includes current cover and region cap. Tile-scoped fauna IDs differ from geographic anchors. Risk duplicate representation, unstable anchor population and repeated disposal. | High/H | representative identity, exclusive tile ownership, shared admission plan and exact accounting; no actual-population claims |
+| AOD procedural vs live owner | `tilestream.js`, `budget.js`, `camera.js`, `materials.js`, `hud.js`, `settlement.js`, `flora.js`, `fungi.js`, `rig.js`, `animation.js` | `tilestream` explicitly advisory to `stream.js` commit/resolve. Pure lab modules are not automatically used by live page; do not add second resident owner. ff9542b unresolved camera/material/HUD findings. | High/H | one residency writer, pure proposed plans, actual emitted geometry diagnostics, API integration tests |
+| R5 anatomy/visibility | `fauna-body.js`, `fauna.js`, `fauna-record.js`, `fauna-habitat.js`, `fauna-budget.js`, `fauna-inspect.js`, `live/main.js` | R5 coverage gate samples props not full silhouette; 0.55 threshold diagnostic only; legacy callers omit coverage. Habitat sampled not exact, land margin ignores waterLevel. Cache pressure leaves resident objects outside map. | High/H | explicit coverage/readability/framing, full transformed geometry, habitat contract, retained-object ownership, real scene motion |
+| ENV-001 vs every candidate | `tests/run.js`, `tests/serve.js`, `page-environment.js`, `static-page-handler.js`, `planted-verdict.js`; candidates modify their own suite lists | Main-based ENV suite list will omit new M2–M6/AOD tests if wholesale copied. Tooling source identity and game under test may differ. | High/M | merge suite inventories, validate no omitted suites and viewport/renderer, paired mutation controls, Windows containment |
+| WPI R1–R4 vs canonical buildings/pop | `buildings.js`, `town.js`, `places.js`, `wealth.js`, `persons.js`, `folk.js`, `lives.js`, `sim.js`, `saves.js` | Prototypes introduce site IDs, synthetic boxes, roads, individual ledger; existing legacy records do not encode exact geography or individuals. Direct substitution invents history and may duplicate aggregate inhabitants. | High/H | proposed authority and adapter contracts, conservation, identity and save migration explicitly approved |
+
+## Pinned source findings supporting the matrix
+
+- MAIN `index.html` 425–480 and `loop.js` 1–65 (V): classic scripts share one scope. `Clock.frame(stepAll)` drives completed world steps; close-up has a separate `patch.step`/feedback path while global clock idles. `__saveHold` blocks ordinary stepping, not automatically the close-up path. Freeze contract required; don't let a renderer open/close advance causal simulation by accident.
+- M5 `vis3d-nav.js` 1–40, `vis3d-cache.js` 1–40, `vis3d-geo-worker.js` 1–32, `vis3d-geo.js` 1–40 (V): event timestamps distinguish taps; request tokens protect newest entry; worker transfers pure geographic pixels keyed to snapshot; cache owns disposal on eviction/replacement. The complete main-thread worker lifecycle still requires exact-M5 runtime proof. Cache entry count is not generally total object residency.
+- ATLAS `frame.js` 1–35 (V): old handler IDs retained, `__sys` and `__planet` readiness expected, canvas rect adjusted for contained image. Test route changes against M5 pointer and viewport conventions.
+- R5 `spike2/live/main.js` 1–85 (V): experimental 2,500,000 m radius, `SpikePlanet`, `SpikeStream`, `SpikeRepresentative`, `SpikeScale`, `SpikeEdge` globals, imported bundled Three.js; generated fine relief and vegetation explicitly distinct from recorded grid. Do not equate laboratory radius with simulation units without mapping. Flags flora/fungi are reversible and optional; verify disabled paths.
+- REP `spike2/stable-anchors.js` 610–700 (V): canonical bucket coordinates, physical area probability, current eligibility, retention priority, ownership holes and region admission; anchors explicitly `representativeOnly:true, individual:false`. Early header describes an older 16×16 approach; read the R4 functions rather than rely on header alone.
+- R5 `spike2/procedural/tilestream.js` 1–40 (V): advisory ranking only, owner grid keys `c<cellI>:<cellJ>:L<L>:<si>:<sj>`, not another grid owner. `settlement.js` 1–40: recorded/regenerated provenance, deterministic slot keys and append growth, no storage or authoritative demolition. It complements, not replaces, persistent site lifecycle research.
+- C6 `vis3d-shader-readiness.js` 1–40 (V): deadline and explicit state; renderer compile and polling tied to bundled material variant implementation. Preserve cancellation and fallback; observed scope is two reused variants and a forced timeout, not universal readiness.
+- R5 `fauna-habitat.js` and `fauna-inspect.js` (V, previous review): sampling and optional input gaps remain. `evidence/r5/README.md` (R) discloses no verified aquatic swimming, 4 resident objects absent from cache under pressure, three failed silhouettes.
+- ENV `tests/planted-verdict.js` and `tests/run.js` at `4427a6b...` (V): paired controls require unique PASS→FAIL assertion; current baseline failures excluded. Five focused synthetic tests reported; full sweep pending. See `tests/static-page-handler.js` at `ba9f802...` for realpath containment, no actual Windows junction verification.
+
+## Scope limits
+
+Returned compare lists establish file overlap, not exact hunks or clean merge viability. No actual merge attempted; no textual conflict count. Long comparisons may omit files. Missing originals LP-01/LP-01-STREAM etc. preclude complete cross-research verification. Runtime contracts are proposed to be tested, not claimed as implemented.
+
+
+========== ARCHITECTURE-CONSOLIDATION.md ==========
+
+# Architecture consolidation — proposed authority boundaries
+
+The following is a proposal, not a code change. Refer to BRANCH-DEPENDENCY-GRAPH.md for exact pins. V denotes inspected source; R recorded evidence; P proposed contract. The central principle is one authoritative writer for each fact and separate observation, proposal, and commit interfaces. A renderer must never create a second simulation by accident.
+
+## 1. Existing versus proposed owners
+
+| Domain | Existing authorities or experiments | Proposed boundary (P) | Prohibited shortcut |
+|---|---|---|---|
+| Planet/world identity | MAIN `game.js` constructs seeded system bodies, lazily materialized planets; `sim.js` records grids and lineages. M5 uses data fingerprint, seed, grid, body, tier in texture keys; R4 research requires explicit world namespace. | World registry issues persistent identity plus transient generation/session epoch. Data revision separate from identity and representation key. Explicit clone policy. | Treating seed alone as unique world ID or permitting stale worker reply after same-seed replacement. |
+| Causal time | MAIN `clock.js`, `loop.js`, `sim.js`; closeup separate patch clock/feedback. M2 presentation time; spike live diagnostic clocks. | Canonical completed-step scheduler only, explicit observation freeze/resume and local causal stepping contract. Presentation clock never writes causal time. | Advancing the model with a camera or using saveHold as a universal freeze. |
+| Geographic truth | Canonical recorded grid (elev, climate, cover), M5 `vis3d-geo.js` and surface worker, Spike 2 `planet.js`, scale/stream/sampling/edge | Pure canonical field adapter with declared coordinate system, periodic longitude, pole behavior, physical scale, model revision and validity. A derived display field can decorate it but cannot author a coast or resource. Distinguish render elevation, physics/placement field, ecological authority and future approved terrain modifications. | Mixing texture pixels, model grid and metre-scale sampling as equivalent physical geography. |
+| Terrain residency | S0/S1 prototypes, S2/SCALE/EDGE `stream.js`, AOD `tilestream.js` | One owner of resident tiles and holes (`stream.js` candidate); proposal ranking and hysteresis pure; publish complete tile revisions atomically; explicit cancellation, eviction, resource disposal. | Allowing advisory `tilestream` to mutate separate resident set or rendering duplicate area. |
+| Camera/navigation | MAIN `input.js`, `view.js`, M5 `vis3d-nav.js`, live `main.js`, AOD `camera.js` | One navigation/session transition controller and a per-mode camera. Explicit local/world transforms, metres, heading and rebasing on restore/teleport; no persistent identities derived from camera origin. | Directly copying local rig coordinates into global map; bypassing transition token. |
+| Biological descriptors | Canonical lineages/skills/cover in `sim.js`, M3 frame records, M5 `vis3d-models.js`; live `representative.js`, AOD flora/fungi/fauna modules | Read-only versioned record adapter; supported/unknown/missing traits explicit. Procedural anatomy derived from record and disclosed style parameters. Authoritative lineage, presentation representative, actual individual are separate types. | Forcing a body plan or changing records to make screenshot look better. |
+| Representative placement | S2 density planner, REP R4 stable geography, R5 tile scoped identity | Choose and verify one canonical bucket admission/ownership service. Stable keys across LOD and tile rebuild for static representatives, locomotion/transfer contract for mobile proxies, bounded budgets. | Calling renderer eviction a death; counting rendered representatives as citizens or ecology. |
+| Geometry/assets | M3/M5 models, S2 crown vocabulary, AOD flora/fungi, R5 capsules/membranes | Separate authored/generative shape grammar, shared skeleton and LOD descriptors, renderer-specific emission. Near/mid/far representations preserve recognizable silhouette and identity. Shared resources leased or refcounted; exactly one disposal owner. | Multiple mesh caches keyed only by morphology label; hidden duplicates and unchecked references. |
+| Renderer lifecycle | MAIN loader optional 3D, M5 cache and worker, C6 readiness and construction, live page independent Three.js | One session lifecycle per canvas, explicit GPU ownership, cancellable generation token from snapshot to submitted scene. Bounded queues and work budgets; context loss restores 2D without mutating model. | Wholesale port from older C6 to M5; background shaders continuing after session teardown. |
+| Observation interface | MAIN frame/views, Atlas R3, M2–M5 frames, AOD HUD | Canonical read-only observation view model with mode/target identity, reason/provenance, valid focus, stable action IDs. Commands go through separate causal interface. Reset notices/focus on world epoch. | Reading DOM layout as authoritative state, hidden causal effects on observe, duplicate HUD command ownership. |
+| Construction | `buildings.js` st.homes, `town.js` viewport-derived layout, `places.js`; AOD `settlement.js`; WPI R1–R3 | Simulation owns town/household authority, proposed parcels generated against field with explicit geography/version; construction accepted by model transaction, then rendered. R1 site/structure/occupancy records may become authority after decision/migration. | Treating stable regenerated slots as historical buildings or resizing all footprints with viewport/population. |
+| Population | `wealth.js` household lines, `persons.js` tracked causal cast, `folk.js` generated ordinary people, `lives.js` noncausal follows, WPI R4 | Canonical demographic authority until approved population transition. Explicit partition of aggregate and individual identities with conservation, activation is a view, not birth. | Adding ledger citizens alongside existing population, or silently promoting observational lives to causal individuals. |
+| History/save | MAIN `saves.js`, ledger, ruins and death archive | One versioned save authority; stable IDs and tombstones; migration only after owner approval, with deterministic semantics and loss policy. Experimental records separate. | Recutting a digest to hide drift; embedding unbounded history or reviving lost evidence as facts. |
+
+## 2. Session contract before integrating the landscape
+
+Proposed state machine: closed -> requesting(snapshot identity, revision, token) -> preparing -> ready-to-publish -> active -> retiring -> closed, with cancel/failure/context-loss transitions back to the last usable view. Each request captures one consistent snapshot of planet, system time, patch and selected world; changing world or generation increments token. Pure worker/planner operations produce proposals tagged with token; owners alone publish; obsolete proposals disposed and never installed. Capture exact authoritative fingerprint and RNG at enter, during noncausal observation and exit. Explicitly decide whether close-up runs causal patch time, paused history or display-only animation. If causal commands are authorized, route them through model command transaction, not render callbacks. Preserve existing save/clock behavior until an approved change. World reload, same seed, resize, tier change, context loss and route change all invalidate the right generation and only the right resources.
+
+The unit contract must cover world ID, body ID, grid W/H, cell indices and canonical normalized offsets, lat/lon, planet radius, height units, sea level, local metre transforms, coordinate wrap and field revision. Stable geometry and content identities cannot depend on local origin. Continuous terrain correctness and biological correctness must share a validity contract, but detailed decorative relief must not alter authoritative ecology or settlement history.
+
+## 3. Persistence research compatibility
+
+R1–R4 are isolated research, not a series of save migrations. Source references: canonical/surfaces `buildings.js` house allocation/owner/ruin functions around 706–919; `town.js` layout; `wealth.js` family-line aggregation; `folk.js` year-based samples; `persons.js` named causal cast; `lives.js` observed lives; `saves.js` tagged JSON. Original research source maps and exact fixture data reside at their archive pins in BRANCH-DEPENDENCY-GRAPH.md.
+
+| Revision | Established research contract | Adapter needed before integration | Open decision |
+|---|---|---|---|
+| R1 | 17 original tests; site/structure/occupancy distinction; immutable lifecycle commands; synthetic fixed boxes within cells | Resolve canonical world and settlement ID, physical site dimensions/ownership, map existing records with provenance. Idempotent atomic commit, journal and validation. | Whether authoritative geography begins at explicit construction boundary; which old records remain aggregate; destruction/retention policy. |
+| R2 | 27 original tests on actual settled extract; 148 inhabitants, 12 house records, 9 occupied, 3 vacant, five family lines. One settlement empty. Read-only bridge. | Use actual game fixture restore; check authoritative fingerprint/RNG before/after. Do not assign durable physical structure IDs from array position or historical dates. | Physical dwelling multiplicity, house units and capacities; missing styles and ruins. |
+| R3 | 36 original tests; synthetic parcel/road plans preserve existing sites, terrain samples and reported shortfall. Three of four 44-parcel experiments satisfied; offline ~113–669 ms median. | R1 transactional placement + R2 canonical data + M6 field adapter; staged asynchronous plan, owner collision arbitration, validation at commit revision. | Grid corridor policies vs organic expansion, land rights/roads/fields, slope/water continuity, competing settlements. |
+| R4 | 40 original tests; compact 34 B/slot ledger, synthetic million-person scale, 148 real-count allocation; local candidate feed only. | Demographic integerization/reconciliation, named-cast matching, family and residence mappings; spatial index and promotion rules; ancestry history storage; save limits. | Individual authority vs aggregate model, treatment of existing persons/lives, dead retention, global identity and generation, career/property/kinship scope. |
+
+R1 and AOD `settlement.js` overlap in slot identity concept, not authority. The latter's pure layout is regenerated and stores nothing; R1 proposes explicit lifecycle records. Use AOD layout/geometry as a possible proposal and presentation adapter, not a new save writer. R3's synthetic planning grid should not be treated as existing physical town geography. R2 should be the adapter entry point, because legacy house records are aggregate rather than literal buildings and legacy dates may be overwritten by renovation. R4 records dead citizens in the same capped slot pool; finite capacity and long-horizon history unresolved. No fixed two-million capacity adoption is recommended. A million living citizens is not a million active neural agents; 200 selections from 5,000 supplied candidates excludes discovery, full agency, networks, dialogue and rendering.
+
+Conservation acceptance must show one total across all representation levels, explicit rounding residuals, no double counting named persons, births/deaths/migration reconciled, observation read-only, absent identities distinguished from deleted or unknown, and no changes to historical data without migration approval. Future R5 agency should be clock/scheduler-driven and not camera-driven; R6 possession should be a command/agency layer over the same citizen rather than spawning another person. Neither R5 nor R6 is authorized here.
+
+## 4. Visual-art direction critique
+
+Six R5 captures at `18b5653.../evidence/r5` were personally inspected in prior audit; quadruped and worm recognizable but crude, fish partial, biped/hexapod/flyer unqualified. Visible target does not imply convincing animal. Current capsule-chain and flat membrane construction is useful as physics/debug geometry. It may support an intentionally simple style, but another incremental tweak to the same capsule ratios is unlikely to meet the stated aspiration without a coherent art grammar. This is a judgment, not a measured impossibility.
+
+Proposed alternative: first agree an inexpensive low-poly visual target and silhouettes for each family, including several compatible variants; establish body topology (torso segments, neck, head, joint attachment, tail, paired fins/wings, body covering) and rig constraints; build parametric, connected surfaces or overlapping shaped meshes with anatomical transitions instead of bare capsules; map recorded traits to justified variation; demonstrate stationary turntables, silhouette readability, subject screen size, animated gait/wing/fin cycles, and real-scene contact at close/medium/far distances. Use diagnostic skeletons for correctness, separately emitted art meshes for readability. Use instance and shared-geometry strategy, measure animation workload and draw/triangle/resource costs, do not change model records or add invented features without provenance. Establish visual floor before further tuning geometry budgets; retain rollback to existing proxy representation. Claude should help decide style and player value; owner approves scope. No new anatomy revision requested during induction freeze.
+
+## 5. Five largest integration risks
+
+1. Semantic merge failure across divergent Atlas/M5/C6 and EDGE/REP/AOD branches: shared file names do not equal compatible contracts.
+2. Authority drift: laboratory session, local time, representative identity, settlement/population records may become second writers or duplicate populations.
+3. Lifecycle and resource failures: stale worker reply, cache/resident double ownership, context loss, unbounded history or preparation stall.
+4. False evidence: existing digest discrepancy, selective test green, mismatched viewport, software fallback, missing exact-pin page and save gate.
+5. Visual and product mismatch: large effort improving numeric proxy correctness without a sufficiently compelling player experience.
+
+## 6. Five highest-leverage opportunities
+
+1. One current-status entry point, exact runnable pins, acceptance crosswalk and small authorized integration queue.
+2. Land verified tooling separately, preserving suite inventories and source identity; recover baseline provenance before reference changes.
+3. Consolidate root visual/navigation/Atlas session contract before any landscape merge; port C6 scheduling only after exact-candidate evidence.
+4. One read-only world adapter, terrain ownership and representative admission protocol, with resource and cancellation gates.
+5. Freeze speculative population integration; pursue art-directed vertical slice and read-only persistence bridges before expanding simulation scope.
+
+
+========== PROPOSED-INTEGRATION-SEQUENCE.md ==========
+
+# Proposed integration sequence — staged, not authorized for execution
+
+Pins: see BRANCH-DEPENDENCY-GRAPH.md (full SHAs). Every stage begins from an explicitly authorized clean checkpoint and ends in a separate reviewed candidate. No merge is authorized by this report. Stages can be split and re-ordered by owner only with dependencies and gate scope preserved. Do not require unrelated future milestones to pass merely to acknowledge a narrow tooling or documentation fix.
+
+| Stage | Prerequisites and candidate pin | Modules and intended player benefit | Open blockers / decision | Required acceptance and rollback |
+|---|---|---|---|---|
+| 0 Induction & documentation | MAIN `5011a3c...`; handbook `a9125d8...`; onboarding `09cfa391...`; audits `7bf0ba3...`, `23bad92...` | Docs only: current role/status map, correct paths, exact playable pins, readable evidence. Player sees honest baseline and isolated previews. | Correct M5 `/index.html`, ratify Claude role, record full audit sources and current branch identities. Host release not inferred. | Diff contains docs only, links resolve, no claims of acceptance. Rollback: existing handbook and prior main unchanged. Owner separate documentation landing approval. |
+| 1 Tooling and baseline | ENV `4427a6b...`, BASELINE evidence `9117088...`, canonical MAIN | `tests/run.js`, `serve.js`, `page-environment.js`, `static-page-handler.js`, `planted-verdict.js`, regression tests. Reliable test status and loopback qualification. | Browser requalification, Windows junction, complete mutation sweep; historical starting state missing; three hashes fail. | Test plan exact, selective vs complete, paired controls, native/software/CPU×4, sandbox containment. Preserve existing constants and unresolved baseline, no game state changed. Rollback MAIN. |
+| 2 Canonical & Atlas UI | Main and Atlas `810af9c...`, independent Atlas R3 `9061d13...` | `frame.js`, `frame.css`, `view.js`, observation interactions. Accessible navigation and clear player-facing information. | Exact startup and disposable-save checks, QA-002 intermittency, keyboard and narrow screen. | Root-page gate at exact candidate, 1400×850/400×850/360×800, state preservation, baseline exception explicitly recorded not waived. Rollback preceding qualified root candidate; original saves untouched. |
+| 3 Root visual consolidation | M2 `982d5c8...` -> M3 `f20f36f...` -> M4 `188a496...` -> M5 `13f407c...`; Atlas and BOOT from main; M1 acceptance pending | `index.html`, presentation, frame, input, render, loader, geo/worker/cache/nav/models/surface. Coherent system motion, world travel, close-up and overlay. | M1 held; each inherited visual behavior needs qualification; Atlas/M5 conflict and worker cancellation. Cannot treat M5 as ready because it descends from M2–4. | Start from reviewed base, isolate M1 fallback then M2 phase/gestures, M3 trait representation, M4 lighting, M5 worker/cache. Retest each cumulative stage with roundtrip, saved state and actual page. Rollback last qualified root checkpoint; no rewriting candidate history. |
+| 4 Close-up responsiveness | C5 `dac73bb...` (implementation `bc569549...`), C6 `bdee60ff...`, selected Stage 3 root target | Port bounded construction and readiness concepts; `vis3d-loader`, `vis3d`, `vis3d-surface`, `vis3d-models`, shader module. Less disruptive loading and accurate timeout messages. | Older base divergence, 100 ms criterion unmet, expensive terrain operations; C6 shader checkpoint only. | Cold/warm counterbalanced, actual work spans, exact geometry/pixel/world/patch equivalence, 100 ms gate unchanged, cancel/dispose/context loss. Rollback Stage 3 candidate and C5/C6 original archives. |
+| 5 Terrain/session bridge | S0/S1/S2, EDGE `d08d5b1...`; M5 session and save/freeze contract; SCALE `2358ab3...` as comparison | `spike2/planet`, `terrain`, `sampling`, `stream`, `edge-continuity`, local camera and session adapter. Seamless exploration of actual chosen world, not separate generated planet. | LP-01 original missing/incomplete, world scale convention, seam corners/chains, runtime budget unapproved. | Single snapshot/clock owner, geographic identity, load/exit exactness, seams and grounding, bounded residency/cancellation, native and formal CPU×4 tests. Keep laboratory separate behind explicit review flag until authorized. Rollback Stage 4 root and prior laboratory. |
+| 6 Geographic organisms and ecology | REP `c3dabc9...` vs AOD `15906d9...`; R5 `18b5653...` | `stable-anchors`, `representative`, `live/main`, flora/fungi/fauna records, budget, habitat, geometry. Stable visually credible organisms during traversal. | REP not ancestor of AOD; proposed single authority/admission; fauna visual failure, aquatic movement and cache bounds, procedural camera/HUD/material findings. | Correct population/cover and identity, no double admission, max work and resource tests, all six families actual scene and animation, no generated individuals claimed. Owner ratifies art target after Claude. Rollback Stage 5 plus legacy flag-off crown path. |
+| 7 Read-only settlement bridge | R2 `48e0e725...`, AOD `settlement.js`, Stage 5 field adapter | Display canonical towns/housing/occupancy and proposed derived layout clearly labelled. No save migration. | R2 host restoration, aggregate house semantics, ruin summaries. | Canonical fixture read-only fingerprints, empty towns, bounds, label recorded vs derived. Rollback display-only adapter; no persistent new state. |
+| 8 Permanent geography | R1 `9fc50d0...`, R3 `2f4ec70...`, R2 host and Stage 7 | Proposed transactional sites, structures, parcels, roads, terrain constraints, settlement growth. Buildings do not relocate when camera moves. | Owner must approve authoritative geography, migration and land ownership. R3 synchronous planner unsuitable for render; independent adversarial runs pending. | Cancellable staged proposals, conflict revalidation, atomic commit, exact save/reload, existing sites retained, no invented history, approved save migration. Rollback requires original pre-migration save plus original reader; never downgrade migrated data silently. |
+| 9 Population authority | R4 `ee0c6c8...`, separate transport `8f89c38...`, stage 8 references | Persistent citizens, ancestry, residences and migration; no autonomous agency implementation yet. | Individual vs aggregate authority, dead-history capacity, candidate indexing, home mapping, named cast reconciliation, independent scale results. | Conservation, migration, deterministic identity and snapshot replay, long-horizon memory, bounded activation, actual save compatibility and explicit provenance. Rollback original save; no double-writing live data. |
+
+## What should not yet be integrated
+
+- Entire M5/SCALE/EDGE/REP/AOD/R5 branches as a single catch-up merge. Their file histories and authority boundaries conflict.
+- C5 or C6 as whole-file renderer replacements on M5. Neither has met the 100 ms gate.
+- R5 fauna as production art. Three bodies fail credibility, fish partial; swimming and residency proof missing.
+- Stable-anchor R4 as approved permanent individual identity. It is a bounded presentation experiment with unresolved performance and admission limits.
+- AOD camera/material/HUD and settlement modules merely because pure tests passed. Integration findings remain open; lab not live owner.
+- WPI R1–R4 as save changes, or R5/R6 population features before demographic and site authority decisions.
+- Historic evidence branches simply to import their test logs into production. Retain links or archive documentation; code and evidence changes reviewed separately.
+
+## Recommended immediate action
+
+Stop after stage 0 preparation and bounded CODEX-004 induction checks. The roadmap is not a new overnight implementation queue. The owner and Claude should use the decision register to select the first coherent vertical slice after playtesting. The next implementation stage should have one owner, one exact parent, one acceptance gate, one rollback point and a single unambiguous expected player-visible improvement.
+
+
+========== REGRESSION-AND-ROLLBACK-PLAN.md ==========
+
+# Regression and rollback plan
+
+Proposed, not executed. Existing gate criteria and protected decisions remain authoritative. No threshold or reference changes. Exact pins in BRANCH-DEPENDENCY-GRAPH.md. Do not turn an observed result at an earlier branch into a pass on a new branch.
+
+## 1. Evidence manifest
+
+For every candidate record full implementation SHA, parent and base, source dirty status and manifest (including untracked files if used), expected suite plan with viewport/flags, executed check count, invalid/skipped/incomplete cases, exact fixture blob and SHA-256, RNG and model fingerprint where applicable, OS/Node/V8/browser/driver, actual renderer and viewport/DPR, native or CPU×4 calibration, commands, raw logs, screenshots and sidecars, timings and resource counts. Include independent reproduction pin and evidence pin. Never confuse a CPU submission span with GPU duration. Report both successes and failures; record missing artifacts explicitly. Keep original logs immutable. Each artifact must be retrievable, not merely hashed. Timing requires exclusive host window and counterbalanced order; do not execute research concurrently. New branch pin requires requalification of affected evidence.
+
+## 2. Gate matrix
+
+| Gate | Concrete cases | Failure disposition |
+|---|---|---|
+| G0 repository/docs | Branch/commit resolve, file existence, exact entry paths, clean worktrees, documentation-only diff, correct current role and status; no stale branch-only paths. | Do not land documentation until corrected; induction may use read-only pinned addendum. |
+| G1 runner | Empty/unknown/partially matched/skipped suite cases, malformed/missing summary, nonzero exit/timeout, plan/execution mismatch, selective versus complete, per-viewport, source changed midrun, fixture and source identity; controls PASS→FAIL uniquely named, inherited failures no credit. | Infrastructure invalid/incomplete, never green. Windows reparse/junction scratch proof separate. Compare suite inventories when porting ENV. |
+| G2 baseline | `t_loadorder`, `t_runner_gate`, `t_saves_model`, `t_determinism`, `t_health`, `t_climate`, `t_halfsteps`, `t_herds`, `t_knowhow`, `t_towns`, relevant ledger/lineage/death archive and fixture suites. Record 3 current reference failures; historical provenance unresolved. | Stop any new causal drift; known digest failure remains open, not silently excluded or recut. Full gate cannot be described green. |
+| G3 startup/save | Clean normal startup, new world, lineage inspection, advance clock, export/import, slot create/delete/load/cancel/blocked/error, invalid input, same-launch restoration and next completed step, disposable context only. Use `v_startload`, `v_saves`, `v_smoke`, `v_xss`, `v_stepclock` where present. | Block unsafe player preview or label restricted demonstration; protect user's actual saves. |
+| G4 root UI | Atlas exact `t_visual005_r2`, `v_visual005_r2`, `v_visual005_r3` where present; keyboard/phone/desktop/narrow phone; focus and navigation, route transitions, overlays, breadcrumb, no stale action targets, control IDs and pointer coordinates. | Roll back individual UI change; compare prior exact behavior and new gate. |
+| G5 root visual | `t_presentation`, `t_orbit_cycle`, `t_identity_roundtrip`, `t_lifecycle_populated`, `t_m3_visuals`, `t_m3r2_biology`, `t_m4_immersion`, `t_m5_*`, `v_locked_orbit`, `v_3d`, `v_3d_loss`, `v_3d_surface`, exact availability by pin. Cold/warm world entry, cancel and replace, same-seed changed data, worker obsolete replies, frame record snapshot consistency, display time vs simulation time. | No M1–M5 acceptance implied by descendant green. Fallback must stay usable. Preserve previous visual and world identity. |
+| G6 PERF-003 | Same hardware/profile/tier/seed/camera/DPR, cold and warm matched pairs, no RAF substitution. Time to first complete submission and worst interval, p95/p99, long frames, total work, allocation/geometry/texture counts and disposal. Exact geometry/index/color/pixel/world/patch comparison; cancel at each stage, timeout/retry, context loss. | Existing 100 ms criterion remains. Faster median cannot hide cold stalls or extra tail latency. No lowering fidelity to meet gate. |
+| G7 continuous terrain | Model cell centers, longitude wrap/poles, same geographic positions, mixed resolution seams, corners/chained constraints, rebase/return, stationary and moving geometry, ownership-with-holes, invalid field handling, observed resource teardown. Existing M6 edge and scale suite names in compare file lists. | No general performance acceptance from millimetre seam proof; rollback terrain adapter, retain old rendering. |
+| G8 organisms | Stable representative IDs across LOD/rebuild; explicit mobile proxy movement semantics; no duplicates/false births/deaths, absolute cover and density eligibility, retained priority, suppressed counts, actual object residency, strict zero/exact-fit/high-complexity budget and fairness. Fauna habitat nonfinite/diagonal/narrow strip/nonzero water level; full body contact, aquatic path, missing flight level; camera area, subject size, framing, silhouette/gait, actual habitat and motion for six families. Flora/fungi flag-off and teardown. | Reject false qualifications; retain legacy proxy flag. Nine samples not a continuous proof. Preserve failed screenshots, no record manipulation. |
+| G9 research bridge | R2 `tests/host-check.mjs` on pinned 15906d9, settled/mature/ancient/wartorn/realms; compare full fingerprint and RNG; no authoritative edits. R1 17, R2 27, R3 36, R4 40 original tests separately reproduced; R3 competing ownership, exhausted work, R4 lifetime/census/history/namespace. | Research findings do not authorize model changes. Missing host/scale/adversarial runs remain pending. |
+| G10 permanent authority (future approval) | Explicit schema compatibility, versioned migration, canonical identity and physical coordinate mapping, transaction cancellation, site lifecycle, collision/reclaim/resettlement, population conservation/ancestry and home refs, long history and save size. | No migration or permanent writer until owner approval and independent gate. Keep original save backup. |
+
+## 3. Induction exact-pin minimum
+
+1. MAIN `5011a3c...` root `/index.html`: clean new world, lineage, default 2D and optional 3D if safe, disposable save/export/import, exact restore and subsequent clock. No use of user's saved worlds.
+2. ATLAS `810af9c...` root `/index.html`: same bounded checks, navigation and responsive panels. Prior exact-pin evidence is helpful but not a substitute for current setup.
+3. M5 `13f407c...` root `/index.html`: verify path (Git tree confirmed), basic startup and worker/navigation/readiness if schedule permits. Do not use `/spike2/index.html` here.
+4. EDGE `d08d5b1...` `/spike2/live/index.html` for live terrain experiment; distinguish from `/spike2/index.html` scene lab. Confirm exact evidence query before demo.
+5. R5 `18b5653...` `/spike2/live/index.html?faunaFixture=fish&lat=17.5&lon=-167.5` diagnostic only; stationary fish with water hidden is not natural swimming. Show a failed biped or flyer capture as open work, not completed art.
+
+Serve separate clean worktree roots on distinct loopback ports, fresh disposable browser contexts to prevent storage cross-contamination. Stop all browsers/servers after checks. No network exposure. If time or host unavailable, explicitly mark not run and choose a narrower preview. Existing QA-002 save intermittency and BASELINE-001 remain open. CODEX-004 order: main, Atlas, M5, updated browser runner before extended performance, mutation or research tests.
+
+## 4. Rollback discipline
+
+- Before approved integration record `git rev-parse HEAD`, branch, source/fixture hashes, exact test baseline, status and known failures. No branch deletion, rewrite or merge without explicit authorization. New worktree from exact parent. Preserve untouched checkpoints; avoid destructive reset in shared tree.
+- Keep documentation/tooling and each player-visible behavior in independent reviewed commits. One change to a protected contract at a time; if a failure appears, isolate it against same pinned parent and configuration. Revert via new reviewed commit or abandon candidate worktree rather than overwriting historical evidence.
+- Use feature switches for experimental presentation only when they have verified flag-off equivalence, cleanup and no model mutation. Feature flag cannot replace actual acceptance of enabled mode.
+- No schema migration in current campaign. Future authorized migration must make backup in current format, record original checksum, support fail-closed rollback to old reader with original data, and refuse incompatible downgrade; never overwrite source saves. Record storage and identity version transitions independently.
+- Freeze and report on any new authoritative fingerprint/RNG discrepancy, unexpected data loss, stale world publication, nonfinite geometry, context loss without fallback, unbounded retained resources, or failed core save. Preserve raw evidence. If a narrow correction is verified separately, explicitly state scope rather than declaring the whole milestone accepted.
+
+## 5. Baseline and performance status references
+
+- `91170885a483f65e630752e467c3bb6316f83b63`: original and recut pins reproduced 58b00dc4; archive removal 9f6852e4; extinction bookkeeping changed only excluded ledger in tested pair. Original historical snapshot absent.
+- `4427a6b22d1a9976ce71955764d0af7ac42e8f71`: paired controls five focused tests; full sweep pending.
+- `ba9f80263185792a677cde58853a2456cfb16631`: runner source identity, realpath containment and viewport checks; Windows junction unavailable.
+- `675fb37f7656a22705ce891d4b222e0fd773c045`: six matched native R2/R3 forest runs, median slowdown not independently reproduced; R3 p95 higher all three pairs.
+- `dac73bb7f279e900d7db841d4ed2dd69589c78ef`: C5 cold peak reduced in two pairs but total submission longer; 100 ms criterion not met.
+- `bdee60ff5016fcdbda4f1fb33051a7af7f27db60`: C6 shader readiness only; cold-terrain and matched equivalence pending.
+
+
+========== CLAUDE-DECISION-REGISTER.md ==========
+
+# Claude induction decision register
+
+Target December 3, 2026. This document proposes questions and boundaries, not new delegation. Human project owner retains final authority. Claude's initial role is independent playtester under retained charter; any additional design-direction role requires explicit written ratification. GPT audits and owns authorized persistence research, Freebuff implements, Codex independently executes and verifies. No agent self-accepts. Narrow auditor approvals retain their delegated scope; no production acceptance inferred.
+
+## 1. Player experience decisions Claude can inform
+
+| ID | Question | Evidence to obtain before recommendation | Who decides |
+|---|---|---|---|
+| C01 | What does a new player understand without instruction? | First unguided play of main, setup, navigation, discover lineage and explanations; record friction and expectation vs outcome. | Claude recommends, owner selects |
+| C02 | Which UI elements improve meaningful observation? | Compare main with Atlas separately; find lineage, event, fate, history, map controls, narrow-screen friction. | Claude recommends; engineering verifies integration |
+| C03 | What is the most compelling zoom/exploration experience? | Main optional 3D vs M5 root preview and labelled M6 terrain lab. Note camera direction, motion, orientation, sense of scale, latency. | Claude recommends; owner prioritizes |
+| C04 | What art direction makes an organism feel alive? | Compare six R5 images and diagnostic movement; identify silhouette readability, body form, material/color, animation and scale. Do not count numerical visibility as art approval. | Claude recommends target; owner ratifies art style and scope |
+| C05 | How much agency makes simulation meaningful? | Observe canonical world and people; distinguish interventions and autonomous developments, understand causal explanation and player goals. | Claude recommends; owner selects product rules |
+| C06 | What should permanent towns and citizens mean to the player? | Compare current town/household/lineage/history experience with research concepts, identify value of persistent sites/family/person identity. R1–R4 are not gameplay. | Claude recommends; owner authorizes design and migration |
+| C07 | Which coherent vertical slice should come first? | Assess actual playable experience before reading all technical findings; then compare proposed integration sequence and gate burden. | Claude recommends; owner selects |
+
+## 2. Engineering decisions requiring evidence
+
+| ID | Unsettled question | Evidence and responsible workstream |
+|---|---|---|
+| E01 | Why historical expected digest differs on recut pin? | Codex BASELINE-001 provenance and historical snapshot; no reference recut. |
+| E02 | Is runner safe and trustworthy on the actual host? | Codex browser requalification, full paired mutation sweep when appropriate, Windows junction test and exact source/suite coverage. |
+| E03 | Can the new root visual stack preserve canonical behavior and Atlas UI? | Freebuff integration proposal, Codex exact-pin startup/save/visual checks, GPT audit. Actual merge conflict inspection later, not yet run. |
+| E04 | Can C6 construction and shaders meet the 100 ms gate on chosen root stack? | Native and formal paired timing and equivalence, exact target port; PERF-003 remains open. |
+| E05 | Is the landscape bridge read-only or causal? | Explicit session/clock contract, freeze/resume, save and patch equivalence, field mapping. LP-01 material missing originals, do not assume complete implementation. |
+| E06 | How should stable representatives be reconciled with fauna? | REP vs AOD divergence, cover/ownership tests, mobile identity, resource pressure. Do not equate proxies with individuals. |
+| E07 | Which procedural modules are safe to adopt? | Camera, HUD, material, terrain and fauna independent counterexamples; actual API tests, continuous habitat and emitted geometry. |
+| E08 | Can settlements and citizens become authoritative safely? | R2 host restoration, R3 adversarial planning, R4 independent scale and long-history limits, explicit identity/population conservation and schema proposal. |
+
+## 3. Decisions reserved for the project owner
+
+- Ratify Claude's delegation and authority; resolve discrepancy between historical playtest charter and prior conversational direction delegation in writing.
+- Approve documentation-only landing and any later isolated implementation stage; choose exact candidate and parent. No automatic main merge.
+- Select a coherent visual/gameplay milestone and art target; approve any changes to player agency, causal simulation and world-generation rules.
+- Ratify physical scale, M6 content/resource budget and performance tradeoffs without changing protected gates silently.
+- Authorize permanent geography/individual authority, save-version migration, history retention and cloning semantics only after research and independent evidence.
+- Accept or reject milestones with exact evidence and scope; preserve historical narrow verifications and explicit holds.
+
+## 4. Protected decisions and blockers
+
+Naming stream must remain separate from causal RNG (D-001). Do not recut `1738def7c7ddf5d5` or confuse it with historical `ecec09ef88056d09`; unresolved current `58b00dc47b11db82`. No unauthorized simulation/save/threshold change; 100 ms PERF-003 criterion unchanged. No experimental implementation represented as accepted. No actual saved-world modification during induction. Exclusive host window required for intensive runs. QA-002 save intermittency, M1, formal M6, incomplete candidate 6 performance, R5 visual failure and archive gaps remain. All R1–R4 research published but host/independent gates incomplete. No integration follows from branch existence.
+
+## 5. Suggested induction order and report template
+
+1. Confirm role and exact current pins. Main and Atlas startup/disposable save evidence should take priority when host is released. If checks cannot complete, use restricted labelled preview or screenshots; mark status.
+2. Let Claude play canonical main without reading technical conclusions first. Record observations before advice. Do not modify code or user's saves.
+3. Review Atlas, M5 root `/index.html`, M6 live terrain lab and R5 diagnostic separately. Main includes earlier optional 3D; M5 and Atlas differ. No combined build exists from these branches.
+4. Review technical audits, this dependency graph, research archives, then recommend one product priority and a ranked list of problems. Preserve disagreements among agents.
+5. Owner ratifies next scope, integration parent, responsible agent, expected behavior, evidence gate and rollback point. Only then begin new implementation.
+
+Report fields: role/delegation; exact SHA/entry/query; seed/fixture; environment and viewport; observation steps; expected behavior; observed behavior; reproduction count; screenshots/log; issue type (defect, usability, artistic concern, new feature, hypothesis); severity and player impact; confidence; recommendation; evidence limit; disagreement. Do not accept a milestone merely because a personal playthrough worked.

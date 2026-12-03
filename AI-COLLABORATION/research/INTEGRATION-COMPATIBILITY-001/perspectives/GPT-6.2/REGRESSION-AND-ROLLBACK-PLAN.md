@@ -1,0 +1,50 @@
+# Regression and rollback plan
+
+Proposed, not executed. Existing gate criteria and protected decisions remain authoritative. No threshold or reference changes. Exact pins in BRANCH-DEPENDENCY-GRAPH.md. Do not turn an observed result at an earlier branch into a pass on a new branch.
+
+## 1. Evidence manifest
+
+For every candidate record full implementation SHA, parent and base, source dirty status and manifest (including untracked files if used), expected suite plan with viewport/flags, executed check count, invalid/skipped/incomplete cases, exact fixture blob and SHA-256, RNG and model fingerprint where applicable, OS/Node/V8/browser/driver, actual renderer and viewport/DPR, native or CPU×4 calibration, commands, raw logs, screenshots and sidecars, timings and resource counts. Include independent reproduction pin and evidence pin. Never confuse a CPU submission span with GPU duration. Report both successes and failures; record missing artifacts explicitly. Keep original logs immutable. Each artifact must be retrievable, not merely hashed. Timing requires exclusive host window and counterbalanced order; do not execute research concurrently. New branch pin requires requalification of affected evidence.
+
+## 2. Gate matrix
+
+| Gate | Concrete cases | Failure disposition |
+|---|---|---|
+| G0 repository/docs | Branch/commit resolve, file existence, exact entry paths, clean worktrees, documentation-only diff, correct current role and status; no stale branch-only paths. | Do not land documentation until corrected; induction may use read-only pinned addendum. |
+| G1 runner | Empty/unknown/partially matched/skipped suite cases, malformed/missing summary, nonzero exit/timeout, plan/execution mismatch, selective versus complete, per-viewport, source changed midrun, fixture and source identity; controls PASS→FAIL uniquely named, inherited failures no credit. | Infrastructure invalid/incomplete, never green. Windows reparse/junction scratch proof separate. Compare suite inventories when porting ENV. |
+| G2 baseline | `t_loadorder`, `t_runner_gate`, `t_saves_model`, `t_determinism`, `t_health`, `t_climate`, `t_halfsteps`, `t_herds`, `t_knowhow`, `t_towns`, relevant ledger/lineage/death archive and fixture suites. Record 3 current reference failures; historical provenance unresolved. | Stop any new causal drift; known digest failure remains open, not silently excluded or recut. Full gate cannot be described green. |
+| G3 startup/save | Clean normal startup, new world, lineage inspection, advance clock, export/import, slot create/delete/load/cancel/blocked/error, invalid input, same-launch restoration and next completed step, disposable context only. Use `v_startload`, `v_saves`, `v_smoke`, `v_xss`, `v_stepclock` where present. | Block unsafe player preview or label restricted demonstration; protect user's actual saves. |
+| G4 root UI | Atlas exact `t_visual005_r2`, `v_visual005_r2`, `v_visual005_r3` where present; keyboard/phone/desktop/narrow phone; focus and navigation, route transitions, overlays, breadcrumb, no stale action targets, control IDs and pointer coordinates. | Roll back individual UI change; compare prior exact behavior and new gate. |
+| G5 root visual | `t_presentation`, `t_orbit_cycle`, `t_identity_roundtrip`, `t_lifecycle_populated`, `t_m3_visuals`, `t_m3r2_biology`, `t_m4_immersion`, `t_m5_*`, `v_locked_orbit`, `v_3d`, `v_3d_loss`, `v_3d_surface`, exact availability by pin. Cold/warm world entry, cancel and replace, same-seed changed data, worker obsolete replies, frame record snapshot consistency, display time vs simulation time. | No M1–M5 acceptance implied by descendant green. Fallback must stay usable. Preserve previous visual and world identity. |
+| G6 PERF-003 | Same hardware/profile/tier/seed/camera/DPR, cold and warm matched pairs, no RAF substitution. Time to first complete submission and worst interval, p95/p99, long frames, total work, allocation/geometry/texture counts and disposal. Exact geometry/index/color/pixel/world/patch comparison; cancel at each stage, timeout/retry, context loss. | Existing 100 ms criterion remains. Faster median cannot hide cold stalls or extra tail latency. No lowering fidelity to meet gate. |
+| G7 continuous terrain | Model cell centers, longitude wrap/poles, same geographic positions, mixed resolution seams, corners/chained constraints, rebase/return, stationary and moving geometry, ownership-with-holes, invalid field handling, observed resource teardown. Existing M6 edge and scale suite names in compare file lists. | No general performance acceptance from millimetre seam proof; rollback terrain adapter, retain old rendering. |
+| G8 organisms | Stable representative IDs across LOD/rebuild; explicit mobile proxy movement semantics; no duplicates/false births/deaths, absolute cover and density eligibility, retained priority, suppressed counts, actual object residency, strict zero/exact-fit/high-complexity budget and fairness. Fauna habitat nonfinite/diagonal/narrow strip/nonzero water level; full body contact, aquatic path, missing flight level; camera area, subject size, framing, silhouette/gait, actual habitat and motion for six families. Flora/fungi flag-off and teardown. | Reject false qualifications; retain legacy proxy flag. Nine samples not a continuous proof. Preserve failed screenshots, no record manipulation. |
+| G9 research bridge | R2 `tests/host-check.mjs` on pinned 15906d9, settled/mature/ancient/wartorn/realms; compare full fingerprint and RNG; no authoritative edits. R1 17, R2 27, R3 36, R4 40 original tests separately reproduced; R3 competing ownership, exhausted work, R4 lifetime/census/history/namespace. | Research findings do not authorize model changes. Missing host/scale/adversarial runs remain pending. |
+| G10 permanent authority (future approval) | Explicit schema compatibility, versioned migration, canonical identity and physical coordinate mapping, transaction cancellation, site lifecycle, collision/reclaim/resettlement, population conservation/ancestry and home refs, long history and save size. | No migration or permanent writer until owner approval and independent gate. Keep original save backup. |
+
+## 3. Induction exact-pin minimum
+
+1. MAIN `5011a3c...` root `/index.html`: clean new world, lineage, default 2D and optional 3D if safe, disposable save/export/import, exact restore and subsequent clock. No use of user's saved worlds.
+2. ATLAS `810af9c...` root `/index.html`: same bounded checks, navigation and responsive panels. Prior exact-pin evidence is helpful but not a substitute for current setup.
+3. M5 `13f407c...` root `/index.html`: verify path (Git tree confirmed), basic startup and worker/navigation/readiness if schedule permits. Do not use `/spike2/index.html` here.
+4. EDGE `d08d5b1...` `/spike2/live/index.html` for live terrain experiment; distinguish from `/spike2/index.html` scene lab. Confirm exact evidence query before demo.
+5. R5 `18b5653...` `/spike2/live/index.html?faunaFixture=fish&lat=17.5&lon=-167.5` diagnostic only; stationary fish with water hidden is not natural swimming. Show a failed biped or flyer capture as open work, not completed art.
+
+Serve separate clean worktree roots on distinct loopback ports, fresh disposable browser contexts to prevent storage cross-contamination. Stop all browsers/servers after checks. No network exposure. If time or host unavailable, explicitly mark not run and choose a narrower preview. Existing QA-002 save intermittency and BASELINE-001 remain open. CODEX-004 order: main, Atlas, M5, updated browser runner before extended performance, mutation or research tests.
+
+## 4. Rollback discipline
+
+- Before approved integration record `git rev-parse HEAD`, branch, source/fixture hashes, exact test baseline, status and known failures. No branch deletion, rewrite or merge without explicit authorization. New worktree from exact parent. Preserve untouched checkpoints; avoid destructive reset in shared tree.
+- Keep documentation/tooling and each player-visible behavior in independent reviewed commits. One change to a protected contract at a time; if a failure appears, isolate it against same pinned parent and configuration. Revert via new reviewed commit or abandon candidate worktree rather than overwriting historical evidence.
+- Use feature switches for experimental presentation only when they have verified flag-off equivalence, cleanup and no model mutation. Feature flag cannot replace actual acceptance of enabled mode.
+- No schema migration in current campaign. Future authorized migration must make backup in current format, record original checksum, support fail-closed rollback to old reader with original data, and refuse incompatible downgrade; never overwrite source saves. Record storage and identity version transitions independently.
+- Freeze and report on any new authoritative fingerprint/RNG discrepancy, unexpected data loss, stale world publication, nonfinite geometry, context loss without fallback, unbounded retained resources, or failed core save. Preserve raw evidence. If a narrow correction is verified separately, explicitly state scope rather than declaring the whole milestone accepted.
+
+## 5. Baseline and performance status references
+
+- `91170885a483f65e630752e467c3bb6316f83b63`: original and recut pins reproduced 58b00dc4; archive removal 9f6852e4; extinction bookkeeping changed only excluded ledger in tested pair. Original historical snapshot absent.
+- `4427a6b22d1a9976ce71955764d0af7ac42e8f71`: paired controls five focused tests; full sweep pending.
+- `ba9f80263185792a677cde58853a2456cfb16631`: runner source identity, realpath containment and viewport checks; Windows junction unavailable.
+- `675fb37f7656a22705ce891d4b222e0fd773c045`: six matched native R2/R3 forest runs, median slowdown not independently reproduced; R3 p95 higher all three pairs.
+- `dac73bb7f279e900d7db841d4ed2dd69589c78ef`: C5 cold peak reduced in two pairs but total submission longer; 100 ms criterion not met.
+- `bdee60ff5016fcdbda4f1fb33051a7af7f27db60`: C6 shader readiness only; cold-terrain and matched equivalence pending.
