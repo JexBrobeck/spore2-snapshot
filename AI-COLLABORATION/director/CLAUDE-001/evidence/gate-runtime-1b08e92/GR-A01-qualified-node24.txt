@@ -1,0 +1,14 @@
+Spore 2 tests — quick
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"linux","arch":"x64","acorn":"8.19.0","qualified":true,"mismatch":null}
+ok   model t_loadorder                  5 passed  0 failed  0.3 s
+ok   model t_herds                      4 passed  0 failed  37.3 s
+ok   model t_knowhow                    4 passed  0 failed  34.6 s
+ok   model t_towns                      5 passed  0 failed  14.1 s
+
+Test                              Result  Passed Failed  Time
+model t_loadorder                 ok           5      0  0.3 s
+model t_herds                     ok           4      0  37.3 s
+model t_knowhow                   ok           4      0  34.6 s
+model t_towns                     ok           5      0  14.1 s
+
+ALL GREEN: 4 of 4 tests, 18 checks passed, 0 failed, 0 skipped.
