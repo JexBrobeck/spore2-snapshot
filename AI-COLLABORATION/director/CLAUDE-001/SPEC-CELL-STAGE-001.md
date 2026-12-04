@@ -84,3 +84,29 @@ Written once at hand-off and attached to the new lineage as an optional `origin`
 2. Freebuff builds after PHONE-LAYOUT-002 and LIVING-GLOBE (lane A), behind a switch, with preflight.
 3. Codex runs the calibration batch for the size floor and commitment window.
 4. Owner UX-01 on his iPhone; then merge, then retire `cells.js`.
+
+## Amendment A (DIR-D125, from GPT-6.2's review). Supersedes the sections above where they differ.
+
+**Q1–Q4 retained.** Clarifications:
+- **Q1:** UX-01 stays the Owner's 10-minute observation. A **separate pacing measurement** covers complete sessions (both acts, pauses, deaths, restarts, failed attempts). "About 15 / 5 minutes" are design goals, not results.
+- **Q2:** "closest relative" = **shortest genealogical distance** along recorded parent→daughter links, with ties broken by the lowest lineage-local cell id. Never physical distance. The ledger says "a sister cell" only when it is one; otherwise "a relative".
+- **Q3:** rivals **earn** success under the identical rule. No rival is ever granted commitment or founding because the planet lacks a kingdom (CE-14). Ordinary succession still applies.
+- **Q4:** skip runs the real New Game path and produces a valid hand-off record marked `skipped`; it never claims the stage was played.
+
+**Science (CS-S01…S04):**
+- **Energy share** `s_j = A_j / (A_L + A_A + A_E)` uses gross assimilated energy over the documented generation window, with maintenance and activity tracked separately. A zero denominator means **no valid share**. Sustained mixotrophy is distinct from starvation and from no data. Reaching Act 2 never forces a winner.
+- **Endosymbiosis** counts only when the kept phototroph isn't being digested, the light capability works under suitable resources, and **daughters inherit it** through division.
+- **Geometry:** compact vs open is measured on matched colonies (equal cell count, comparable traits): resource access, viability, cohesion. There is no unconditional penalty attached to a shape label.
+
+**Persistence (resolves CE-S01, protected decision DIR-D125):** a second **optional** save field, `stage`, holds an in-progress played stage: cells, colony, commitment meter, local journal, stage RNG state and step index. It is absent when no stage is in progress, and old saves load unchanged. At hand-off it is removed and the lineage's `origin` written, as one transaction. No migration; no defaults written to old lineages (no `origin: null` or `{}`). Records are bounded, finite and validated on import (invalid → explicit refusal).
+
+**Authority boundaries:**
+- **Ledger:** pre-hand-off events (entry, deaths, commitment, extinction) go to a **local stage journal** and are written to the planet ledger **at hand-off**, with their stage timestamps. Only the "Play the cell stage here" entry itself is ledgered immediately, as the player's act.
+- **Entry index:** advances **only on Play**; passive navigation never touches it.
+- **Determinism:** fixed simulation steps; player actions are recorded against step indices; frame rate, touch sampling and cosmetic randomness can't change the outcome.
+- **Founder identity:** the exact new lineage is found by a synchronous before/after lineage-id comparison around the `design*At` call (no API change).
+- **At lineage capacity:** the hand-off **inherits the existing displacement rule** of the `design*At` APIs, and the displacement is ledgered explicitly with the displaced lineage named. No silent refusal after a completed stage.
+
+**Acceptance:** CE-01…CE-08 strengthened per the review's §6 table, plus **CE-09…CE-15** as proposed (Play authorizes once; frame-rate-independent replay; no duplicate founding; failed hand-off leaves no false record; same-rule rivals; no manufactured founders; clock restored with no catch-up backlog). The science checks CS-01…12 need positive and negative evidence per §6.2. The size floor is chosen by a rule declared before measuring ("the smallest readable colony that reliably shows the functional milestones and meets the pacing goals"), then approved under REF-POLICY-001.
+
+**F-08 / F-08a** (Cells view founds lineages; entering it consumes planet RNG at `cells.js:205`) are **fixed now in WATCH-PURITY-001** (DIR-D124), not left waiting for the new stage.
