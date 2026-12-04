@@ -405,9 +405,16 @@ module.exports = async (page, log, env = {}) => {
     await page.evaluate(() => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; const sheet = document.getElementById('sheet'); if (sheet && !sheet.hidden) { const c = sheet.querySelector('.fr-close'); if (c) c.click(); } const tc = document.querySelector('.fr-toolcard'); if (tc) tc.hidden = true; const adv = document.getElementById('advice'); if (adv && adv.classList.contains('open')) adv.click(); });
     await s(400);
     /* PF-F03: a finger that arrives during the 260 ms dismissal window must not lose the banner or see it replaced.
-       The check takes whatever banner the app is showing rather than forcing its own: window.__banner() queues, and a
-       marker can sit behind story banners or be dropped by the queue cap — a property of the queue, not of the contract.
-       A shown banner of the app's own is watched until it loses 'in', then marked and touched. */
+       A shown banner is watched until it loses 'in', then marked and touched: the contract is about the removal window,
+       not about whose banner it is, so an app banner already up is taken as it is. When none is up the check asks the
+       app for one through window.__banner() — nothing is generating events while the world is paused for the holds
+       above — and unique text defeats its 20 s same-text dedupe. The banner is queued through the app's own path and
+       never written into .fr-banners: clearing that DOM behind the app's `showing` flag jammed every later banner in
+       the queue, which is why an earlier A15h could find no fade at all. drainBanners() empties the queue the app's way
+       first, so the marker cannot sit behind a story banner or be dropped by the queue cap. */
+    await drainBanners();
+    await page.evaluate(t => window.__banner && window.__banner(t, 'info'), 'PF-A15h marker ' + Date.now());
+    await s(250);
     let mid = null, fading = null;
     for (let attempt = 0; attempt < 12 && !mid; attempt++) {
       const staged = await page.evaluate(() => {
