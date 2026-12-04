@@ -42,6 +42,8 @@ function runOne(kind, file, env, gameDir) {
   const res = { kind, name, passed, failed, skipped: skips.length, status: r.status, ms: Date.now() - t0, ok: r.status === 0 && !!m && failed === 0 && (!pageErr || pageErr === 'none'), numbers: nums ? JSON.parse(nums) : undefined, environment: (envMismatch && envMismatch.environment) || Runtime.identity(), envMismatch, executed: { passed, failed }, fails: out.split('\n').filter(l => /^FAIL|TEST ERROR|^SKIP /.test(l)).slice(0, 8), pageErr };
   if (!m) res.fails.push('no result line' + (r.error ? ' (' + r.error.message + ')' : ''), ...out.trim().split('\n').slice(-3));
   if (r.status === 2) res.fails.push('INCOMPLETE / ENV-MISMATCH: ' + (envMismatch ? JSON.stringify(envMismatch) : 'exit 2 without an ENV-MISMATCH line'));
+  /* GR-F4: a child that executed zero checks is incomplete, never a pass and never a genuine failure. */
+  if (m && passed + failed === 0) { res.zero = true; res.ok = false; res.status = 2; res.fails.push('NO CHECKS RAN: the child executed zero checks'); }
   if (!gameDir) { rows.push(res); console.log(`${res.ok ? 'ok  ' : 'FAIL'} ${kind.padEnd(5)} ${name.padEnd(26)} ${String(passed).padStart(3)} passed ${String(failed).padStart(2)} failed  ${(res.ms / 1000).toFixed(1)} s`); for (const f of res.fails) console.log('       ' + f); }
   return res;
 }
@@ -64,19 +66,47 @@ if (has('--planted')) {
     fs.mkdirSync(path.join(tmp, 'tests')); for (const f of fs.readdirSync(__dirname)) { const s = path.join(__dirname, f); if (fs.statSync(s).isFile()) fs.copyFileSync(s, path.join(tmp, 'tests', f)); }
     fs.mkdirSync(path.join(tmp, 'tests', 'fixtures')); for (const f of fs.readdirSync(path.join(__dirname, 'fixtures'))) fs.copyFileSync(path.join(__dirname, 'fixtures', f), path.join(tmp, 'tests', 'fixtures', f));
     const src = fs.readFileSync(path.join(tmp, d.file), 'utf8');
-    if (!src.includes(d.from)) { rows.push({ kind: 'plant', name: d.name, ok: false, passed: 0, failed: 1, fails: ['the line to break was not found'] }); console.log('FAIL plant ' + d.name + ': the line to break was not found'); continue; }
-    fs.writeFileSync(path.join(tmp, d.file), src.split(d.from).join(d.to)); /* every copy of the line */
-    const caught = []; for (const t of MODEL) { const r = spawnSync(process.execPath, [path.join(tmp, 'tests', t + '.js')], { cwd: tmp, env: Object.assign({}, process.env, { TIER: 'quick', GAME: tmp }), encoding: 'utf8', timeout: 900e3 }); const out = (r.stdout || '') + (r.stderr || ''); /* GATE-RUNTIME-001: exit 2 is incomplete/environment, never a caught defect */ if (Runtime.caught(r.status)) caught.push(t + ': ' + ((out.match(/^FAIL.*$/m) || [out.trim().split('\n').pop()])[0]).slice(0, 140)); }
-    const ok = caught.length > 0; rows.push({ kind: 'plant', name: d.name, ok, passed: ok ? 1 : 0, failed: ok ? 0 : 1, fails: ok ? [] : ['no test noticed'], caught });
-    console.log(`${ok ? 'ok  ' : 'FAIL'} plant ${d.name.padEnd(46)} ${ok ? 'caught by ' + caught.length + ' test(s)' : 'NOT CAUGHT'}`); for (const c of caught.slice(0, 2)) console.log('       ' + c);
+    /* the sources are checked out with CRLF on Windows: match the anchor with the file's own line ending */
+    const nl = src.includes('\r\n') ? '\r\n' : '\n', from = d.from.replace(/\r?\n/g, nl), to = d.to.replace(/\r?\n/g, nl);
+    if (!src.includes(from)) { rows.push({ kind: 'plant', name: d.name, ok: false, passed: 0, failed: 1, fails: ['the line to break was not found'] }); console.log('FAIL plant ' + d.name + ': the line to break was not found'); continue; }
+    fs.writeFileSync(path.join(tmp, d.file), src.split(from).join(to)); /* every copy of the line */
+    /* GR-F5: credit needs a passing matched control plus an identified assertion failure, never infrastructure. */
+    const INFRA = new Set(['t_loadorder', 't_runner_gate', 't_gate_runtime', 't_env']);
+    const control = t => {
+      const r = spawnSync(process.execPath, [path.join(ROOT, 'tests', t + '.js')], { cwd: ROOT, env: Object.assign({}, process.env, { TIER: 'quick', GAME: ROOT }), encoding: 'utf8', timeout: 900e3 });
+      const out = (r.stdout || '') + (r.stderr || ''), m = out.match(/(\d+) passed, (\d+) failed/), failed = m ? +m[2] : 1;
+      /* a control on an unqualified host may exit 2 with zero failures: its executed checks still passed */
+      return { ok: !!m && failed === 0 && (r.status === 0 || r.status === 2), status: r.status, failed };
+    };
+    const caught = [], rejected = [];
+    for (const t of (ONLY.length ? MODEL.filter(x => ONLY.some(o => x.includes(o))) : MODEL)) {
+      if (INFRA.has(t)) { rejected.push(`${t}: infrastructure/containment check — no simulation-mutation credit`); continue; }
+      const r = spawnSync(process.execPath, [path.join(tmp, 'tests', t + '.js')], { cwd: tmp, env: Object.assign({}, process.env, { TIER: 'quick', GAME: tmp }), encoding: 'utf8', timeout: 900e3 });
+      const out = (r.stdout || '') + (r.stderr || '');
+      if (!Runtime.caught(r.status)) continue; /* exit 2 is incomplete/environment, never a caught defect */
+      const line = (out.match(/^FAIL .*$/m) || [])[0];
+      if (!line) { rejected.push(`${t}: exit 1 without an identifiable FAIL assertion`); continue; }
+      caught.push({ t, line: line.slice(0, 140).trim() });
+    }
+    let credited = null;
+    for (const c of caught) { const ctl = control(c.t); if (ctl.ok) { credited = Object.assign({}, c, { ctl }); break; } rejected.push(`${c.t}: the matched control did not pass (exit ${ctl.status}, ${ctl.failed} failed)`); }
+    const ok = !!credited; rows.push({ kind: 'plant', name: d.name, ok, passed: ok ? 1 : 0, failed: ok ? 0 : 1, fails: ok ? [] : ['no credited detection' + (rejected.length ? ' — ' + rejected[0] : '')], caught: credited ? [credited.t + ': ' + credited.line] : [] });
+    console.log(`${ok ? 'ok  ' : 'FAIL'} plant ${d.name.padEnd(46)} ${ok ? 'caught by ' + credited.t + ' (control passed)' : 'NOT CREDITED'}`);
+    if (credited) console.log('       mutant: ' + credited.line);
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
 // ---- table, results file, comparison ----
-const total = rows.reduce((a, r) => ({ p: a.p + (r.passed || 0), f: a.f + (r.failed || 0) }), { p: 0, f: 0 }), bad = rows.filter(r => !r.ok), incomplete = rows.some(r => r.status === 2);
+const total = rows.reduce((a, r) => ({ p: a.p + (r.passed || 0), f: a.f + (r.failed || 0) }), { p: 0, f: 0 });
+/* GR-F3/F4: a genuine failure outranks incompleteness, both stay visible, and an empty or zero-check run is never green. */
+const bad = rows.filter(r => !r.ok && !r.zero && r.status !== 2), incompleteRows = rows.filter(r => r.zero || r.status === 2), noSelection = !rows.length, zeroExecuted = total.p + total.f === 0, incomplete = incompleteRows.length > 0 || noSelection || zeroExecuted;
 console.log('\n' + 'Test'.padEnd(34) + 'Result  Passed Failed  Time');
-for (const r of rows) console.log(`${(r.kind + ' ' + r.name).padEnd(34)}${(r.ok ? 'ok' : 'FAIL').padEnd(8)}${String(r.passed || 0).padStart(6)} ${String(r.failed || 0).padStart(6)}  ${r.ms ? (r.ms / 1000).toFixed(1) + ' s' : ''}`);
-console.log(`\n${incomplete ? 'INCOMPLETE' : bad.length ? 'FAILED' : 'ALL GREEN'}: ${rows.length - bad.length} of ${rows.length} tests, ${total.p} checks passed, ${total.f} failed, ${rows.reduce((a, r) => a + (r.skipped || 0), 0)} skipped.`);
+for (const r of rows) console.log(`${(r.kind + ' ' + r.name).padEnd(34)}${(r.zero || r.status === 2 ? 'INCOMP' : r.ok ? 'ok' : 'FAIL').padEnd(8)}${String(r.passed || 0).padStart(6)} ${String(r.failed || 0).padStart(6)}  ${r.ms ? (r.ms / 1000).toFixed(1) + ' s' : ''}`);
+const verdict = Runtime.aggregate({ tests: rows.length, failed: bad.length, incomplete: incompleteRows.length, zeroChecks: zeroExecuted });
+console.log(`\n${verdict.label}: ${rows.filter(r => r.ok).length} of ${rows.length} tests, ${total.p} checks passed, ${total.f} failed, ${rows.reduce((a, r) => a + (r.skipped || 0), 0)} skipped, ${incompleteRows.length} incomplete.`);
+if (bad.length && incomplete) console.log(`Both conditions hold: ${bad.length} genuine failure(s) and ${incompleteRows.length} incomplete test(s) — FAIL outranks INCOMPLETE.`);
+if (noSelection) console.log('NO TESTS RAN: the selection matched nothing. An empty run cannot be all-green.');
+if (!noSelection && zeroExecuted) console.log('NO CHECKS RAN: zero executed checks cannot be all-green.');
 if (BUILD) {
   const dir = path.join(__dirname, 'results'); fs.mkdirSync(dir, { recursive: true });
   const prev = fs.readdirSync(dir).filter(f => /^\d+(-\w+)?\.json$/.test(f) && parseInt(f) < +BUILD).sort((a, b) => parseInt(b) - parseInt(a))[0];
@@ -90,5 +120,5 @@ if (BUILD) {
         else if (JSON.stringify(a) !== JSON.stringify(b)) moved.push(`${r.name} ${k}: changed`); } }
     console.log(`Compared with ${prev}: ${moved.length ? moved.length + ' numbers moved more than 10%:\n  ' + moved.join('\n  ') : 'nothing moved more than its tolerance.'}`); }
 }
-/* 0 complete pass · 1 genuine assertion failure · 2 incomplete or environment mismatch */
-process.exitCode = incomplete ? 2 : bad.length ? 1 : 0;
+/* 0 complete pass · 1 genuine assertion failure · 2 incomplete or environment mismatch. Failure outranks incompleteness. */
+process.exitCode = verdict.code;

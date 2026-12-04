@@ -1,0 +1,17 @@
+Spore 2 tests — quick + planted defects
+Environment: {"node":"26.3.0","v8":"14.6.202.34-node.20","platform":"win32","arch":"x64","acorn":"8.19.0","qualified":false,"mismatch":"platform win32 ≠ linux; node 26.3.0 ≠ 24.23.0; v8 14.6.202.34-node.20 ≠ 13.6.233.17-node.66; acorn 8.19.0 ≠ pinned 8.15.0"}
+ok   model t_saves_model               15 passed  0 failed  1.4 s
+FAIL plant yearly mean temperature halved                 NOT CREDITED
+FAIL plant a restored planet forgets its waiting year work NOT CREDITED
+FAIL plant a lineage cover can pass 1                     NOT CREDITED
+ok   plant saves drop typed arrays                        caught by t_saves_model (control passed)
+       mutant: FAIL A world with < in a player name and a lineage name opens from a real save, and both are made inert — expected opened, no lockout, measu
+
+Test                              Result  Passed Failed  Time
+model t_saves_model               ok          15      0  1.4 s
+plant yearly mean temperature halvedFAIL         0      1  
+plant a restored planet forgets its waiting year workFAIL         0      1  
+plant a lineage cover can pass 1  FAIL         0      1  
+plant saves drop typed arrays     ok           1      0  
+
+FAILED: 2 of 5 tests, 16 checks passed, 3 failed, 0 skipped, 0 incomplete.

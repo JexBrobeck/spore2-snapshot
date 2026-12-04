@@ -1,0 +1,2 @@
+containment: tests/fixtures, tests/cal and the simulation source are byte-identical to 61b09cd
+fate probe: 3869227 (unchanged)

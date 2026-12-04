@@ -56,6 +56,23 @@ This host has no Node executable (Bun 1.4.2, Node identity 26.3.0, win32-x64). I
 | GR-A11 | **PASS** — `caught(1)=true`, `caught(2)=false`, `caught(0)=false`; `run.js` uses it in planted mode. |
 | GR-A12 | **PASS** — the check now expects exit 2 + ENV-MISMATCH only when this process is unqualified, and exit 0 when it is qualified; on this host direct `bun tests/t_herds.js` exits 2 with ENV-MISMATCH (log `t_herds.log`). |
 
+## Correction round — GPT-6.2 audit GR-F1…GR-F8 (DIR-D117)
+
+| ID | Fix | Evidence |
+|---|---|---|
+| GR-F1 | One resolver: `reference-runtime.js` `acornModule()` (installed `acorn`, `$ACORN_PATH`, `/tmp/ac/node_modules/acorn`), re-exported through `lib.js`; `hasAcorn`, `acornVersion` and `t_loadorder` all use it. Documented in `REFERENCE-RUNTIME.json` → `dependency_resolution.acorn`. | `tests/t_loadorder.js` 5/5 exit 0 (`t_loadorder.log`) |
+| GR-F2 | One expected-value variable: `t_knowhow.js` and `t_towns.js` now compare and print `want` (`t_herds.js` already did). The planted negative control compares the reference hash with a named corrupt constant and prints the expectation it compared: `FAIL corrupted expectation — expected not-the-reference, measured 1738def7c7ddf5d5`, exit 1. GR-A04 asserts that line. | gate suite; probe with injected identity |
+| GR-F3 | `run.js` uses `Runtime.aggregate()`: any genuine failure is FAIL exit 1 even when another suite is incomplete, and both counts print (`Both conditions hold: …`). | `t_herds` aggregate: INCOMPLETE exit 2; unit cases in GR-F3/F4 |
+| GR-F4 | Empty or unmatched selection, and any run with zero executed checks, are INCOMPLETE exit 2 with `NO TESTS RAN` / `NO CHECKS RAN`; a child reporting zero checks is classified incomplete, never green. | `bun tests/run.js --only doesnotexist` → `INCOMPLETE: 0 of 0`, exit 2 |
+| GR-F5 | `Runtime.mutantCredit()`: credit needs a passing matched control, mutant exit 1 and an identifiable FAIL line; infrastructure suites (`t_loadorder`, `t_runner_gate`, `t_gate_runtime`, `t_env`) are excluded. `run.js` runs the control of the catching test before crediting. Mutation anchors are CRLF-tolerant (two were silently unmatched on Windows). | `planted-credit.log`: saves mutation `caught by t_saves_model (control passed)`; others `NOT CREDITED` |
+| GR-F6 | The fixed-base containment audit left the runtime suite. `AI-COLLABORATION/preflight/gate-runtime-001/containment.sh` runs it in candidate qualification (`containment.log`: protected paths byte-identical to `61b09cd`). | containment exit 0 |
+| GR-F7 | The manifest pins `acorn: 8.15.0` and the gate enforces it (`acorn 8.19.0 ≠ pinned 8.15.0` is ENV-MISMATCH). The binary hash is renamed `node_binary_sha256_provenance` and `verification_policy` states it is recorded provenance, never compared — the V8 build is the semantic determinant and byte-pinning would block legitimate installs. | GR-A05/GR-F7 |
+| GR-F8 | The final gate call hands over the detected identity whole; relaxing `requireAcorn` is gone, so a missing acorn cannot hide the skipped GR-A01/A04 behind green checks. | GR-A01/A04 SKIP line carries the acorn reason |
+
+Checks on this host (Bun, Node identity 26.3.0, acorn 8.19.0): gate suite **9 passed, 0 failed, exit 2** (GR-A01/A04 correctly skipped); `t_loadorder` 5/5 exit 0; empty selection exit 2; `t_herds` aggregate INCOMPLETE exit 2; containment exit 0; planted credit as above. The pinned acorn makes this host unqualified by design, which is the intended effect of GR-F7.
+
+**Still required:** one qualified run at this commit (Linux x64, Node 24.23.0, V8 13.6.233.17-node.66, acorn 8.15.0) for GR-A01 and GR-A04.
+
 ## Limitations / next
 
 - GR-A01 and GR-A04 remain to be executed on the qualified Linux x64 Node 24.23.0 + acorn environment (Codex/WSL); this host cannot provide it.

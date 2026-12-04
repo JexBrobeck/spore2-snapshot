@@ -2,6 +2,9 @@
  *
  * ENV-MISMATCH is decided from environment identity only, before any exact-world assertion runs. It is never
  * inferred from an unexpected world digest: a qualified runtime with a wrong hash is a genuine FAIL (exit 1).
+ * Verifies Node version, V8, platform, arch and the pinned acorn version. The reference binary's SHA-256 is
+ * recorded provenance only: it is never compared, because the V8 build is the semantic determinant and a
+ * byte-pinned binary would block legitimate installs (DIR-D117, GR-F7).
  * Pure except for reading process.versions/platform/arch and resolving acorn, so the rule can be exercised
  * with injected identities in tests/t_gate_runtime.js.
  */
@@ -53,8 +56,9 @@ function check(opts) {
   if (id.arch !== ref.arch) reasons.push(`arch ${id.arch} ≠ ${ref.arch}`);
   if (id.node !== ref.node) reasons.push(`node ${id.node} ≠ ${ref.node}`);
   if (id.v8 !== ref.v8) reasons.push(`v8 ${id.v8} ≠ ${ref.v8}`);
-  if (o.requireAcorn !== false && (ref.required || []).includes('acorn') && !id.acorn) {
-    reasons.push('required dependency acorn is not installed');
+  if (o.requireAcorn !== false && (ref.required || []).includes('acorn')) {
+    if (!id.acorn) reasons.push('required dependency acorn is not installed');
+    else if (ref.acorn && id.acorn !== ref.acorn) reasons.push(`acorn ${id.acorn} ≠ pinned ${ref.acorn}`);
   }
   if (reasons.length) skipped.push('exact-world assertion');
   return { ok: reasons.length === 0, reasons, environment: id, executed: false, skipped };
@@ -72,6 +76,17 @@ function record(gate, counts) {
   };
 }
 
+/**
+ * GR-F3/GR-F4: the aggregate verdict. A genuine failure outranks incompleteness and both are reported; an empty
+ * selection or a run with zero executed checks is INCOMPLETE, never green.
+ */
+function aggregate(o) {
+  const c = o || {}, tests = c.tests || 0, failed = c.failed || 0, incomplete = c.incomplete || 0;
+  if (!tests || c.zeroChecks) return { code: failed ? EXIT.fail : EXIT.incomplete, label: failed ? 'FAILED' : 'INCOMPLETE', both: !!(failed && incomplete), empty: true };
+  if (failed) return { code: EXIT.fail, label: 'FAILED', both: incomplete > 0 };
+  if (incomplete) return { code: EXIT.incomplete, label: 'INCOMPLETE', both: false };
+  return { code: EXIT.pass, label: 'ALL GREEN', both: false };
+}
 /** 0 complete pass · 1 genuine assertion failure · 2 incomplete (ENV-MISMATCH or zero checks). */
 function exitCode(gate, failed) {
   if (gate && !gate.ok) return failed ? EXIT.fail : EXIT.incomplete;
@@ -79,6 +94,19 @@ function exitCode(gate, failed) {
 }
 /** Planted-defect accounting: only a genuine assertion exit (1) is a caught defect. */
 function caught(status) { return status === EXIT.fail; }
+/**
+ * GR-F5: causal credit for a planted defect. A mutant earns credit only when the same test passes on the
+ * unmutated control, the mutant exits 1 through an identifiable FAIL assertion, and the check is not an
+ * infrastructure or containment check. Anything else is noise, not detection.
+ */
+function mutantCredit(o) {
+  const c = o || {};
+  if (c.infra) return { credit: false, why: 'infrastructure or containment check: no simulation-mutation credit' };
+  if (!caught(c.mutantStatus)) return { credit: false, why: `mutant exit ${c.mutantStatus} is not a genuine assertion failure` };
+  if (!c.failLine) return { credit: false, why: 'exit 1 without an identifiable FAIL assertion' };
+  if (!c.controlPassed) return { credit: false, why: 'the matched control did not pass' };
+  return { credit: true, why: c.failLine };
+}
 function parseEnvLine(line) {
   const s = String(line || '');
   const m = s.match(/^ENV-MISMATCH\s+(.*)$/);
@@ -86,4 +114,4 @@ function parseEnvLine(line) {
   try { return JSON.parse(m[1]); } catch (e) { return { envMismatch: m[1] }; }
 }
 
-module.exports = { REF, EXIT, identity, check, record, exitCode, caught, acornModule, hasAcorn, acornVersion, parseEnvLine };
+module.exports = { REF, EXIT, identity, check, record, exitCode, aggregate, caught, mutantCredit, acornModule, hasAcorn, acornVersion, parseEnvLine };

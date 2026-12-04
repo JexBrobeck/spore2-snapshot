@@ -4,8 +4,10 @@
   "arch": "x64",
   "node": "24.23.0",
   "v8": "13.6.233.17-node.66",
-  "node_binary_sha256": "20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7",
+  "acorn": "8.15.0",
+  "node_binary_sha256_provenance": "20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7",
   "required": ["acorn"],
+  "verification_policy": "Verified: node version, V8 version, platform, arch and the pinned acorn version. Recorded provenance only, never compared: node_binary_sha256_provenance. The V8 build is the semantic determinant, and byte-pinning the binary would block legitimate installs (DIR-D117, GR-F7).",
   "dependency_resolution": {
     "acorn": "one resolver, tests/reference-runtime.js acornModule() (exported through tests/lib.js as acornModule): the installed 'acorn' package, else $ACORN_PATH, else /tmp/ac/node_modules/acorn. The gate's hasAcorn/acornVersion and t_loadorder's parse both use it, so the dependency the gate accepts is the module the check gets."
   },
