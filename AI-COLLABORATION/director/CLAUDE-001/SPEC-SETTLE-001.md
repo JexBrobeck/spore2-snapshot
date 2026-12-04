@@ -2,7 +2,7 @@
 
 **Author:** Claude, Development Director. **Date:** 2026-12-04. **Authority:** DIR-D133, DIR-D143, DIR-D144.
 **Base design:** `DESIGN-SETTLE-DEMOGRAPHY-001.md` draft 2 (`d88dec4`); GPT-6.2 accepted its architecture. Draft 2 is normative except where this spec amends it. The amendments are GPT-6.2's SD2-F01–F05 and §14 answers (`relayed/GPT-6.2-DIR-D142-D143-WPF04A-SETTLE2-2026-12-04.md`).
-**Status:** frozen once GPT-6.2 confirms the amendments were incorporated faithfully. It authorizes **stages A–C of the experiment only** (§9). Production activation needs a separate Director decision after stage D.
+**Status: FROZEN (DIR-D147),** freeze confirmed by GPT-6.2 with the three binding clarifications in §11. It authorizes **stages A–C of the experiment only** (§9). Production activation needs a separate Director decision after stage D.
 
 ## 1. Parameters (preregistered; exact values fixed now)
 
@@ -94,3 +94,13 @@ Implementation for A–C lives on a candidate branch behind a switch that defaul
 ## 10. Acceptance additions (folded into ST-A01–A26)
 
 As draft 2 §12, plus: verified-zero vs unavailable K; same-subyear birth/death convention; `dem.step` exactly-once; mapped/unmapped blocking and no reversion to legacy growth; `retire` before every removal path, with no orphaned guests; legacy U serialized as unknown; native-only donor threshold; both authorized founding RNG differences, each with a control.
+
+## 11. Binding implementation clarifications (DIR-D147, from the freeze audit)
+
+**A. Atomic retirement refusal.** `Demog.retire` evaluates *every* blocking condition **before any mutation**; a refused retirement changes nothing (no abandonment, no transfers, no deaths). Callers respect the refusal. At `sim.js:4021–4025` and `:4057–4061`, if the old lineage can't retire, the replacement is **not admitted** beyond the existing lineage cap. Bulk clearing (`sim.js:1266`, `:3767`) **preflights the whole operation** and either retires every lineage or none. Genuine ecological extinction (`sim.js:3892–3895`) is never blocked; it follows §6 death accounting.
+
+**B. Stable exactly-once identity.** `dem.step` is **not** `Planet.stepIndex()` (`floor(year / yearStep())` jumps when geological pace changes). Use a serialized, monotonically increasing annual-job counter `dem.job`, incremented once per authoritative annual step, plus a subyear cursor `dem.sub` (0…n) if demographic work can yield or be saved midway. Required control: change pace, save mid-step and resume; no demographic subyear runs twice or is skipped.
+
+**C. Complete disabled-mode bypass.** With `Planet.DEMOG` off, or `Planet.OFF_TOWNS` on, **no `dem`, `res`, `guest`, `U: null` or `legacy` field is ever written**, including on load, so a legacy save's serialized identity is unchanged. The integer-stock invariant applies to activated populations only; explicitly unknown legacy state is not an active stock.
+
+**λ = 0.25/yr** (verified-zero K) is an **exploratory modeling assumption** and must be identified as such in the preregistration, unless a source is attached.
