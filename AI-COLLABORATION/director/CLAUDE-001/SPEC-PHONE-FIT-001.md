@@ -110,3 +110,17 @@ PF-A15 must show, across held-touch trials (600 ms holds), that:
 - **simulation time keeps running** throughout (presentation is held, never the world).
 
 Mutations caused by the player's own action (for example the Pause label) are allowed.
+
+## Amendment E (DIR-D119): Owner iPhone results on `8a37f38`
+
+The Owner confirmed on his iPhone that the original problems are resolved (evidence `evidence/owner-iphone-2026-12-04-phone-fit/`). Fix these regressions or remaining defects in the current correction round (all small, layout only):
+
+| ID | Defect | Severity | Check |
+|---|---|---|---|
+| OW-01 | The Tools / Hide tools toggle draws over sheets (Game, Peoples), the organism card and other panels. PF-09's z-index went too high. | P2 | With any sheet or card open, the toggle is neither topmost nor visible above it; with nothing open, PF-A14 still holds. |
+| OW-02 | The tool rail's icons shift and crop while the world runs. | P2 | Over 20 s at ×64 with the rail open and no touch, each tool's rect stays fixed (±1 px). |
+| OW-03 | The collapsed clock row re-centres Pause when no event line is showing. | P2 | Pause/speed/Deep time/⌄ keep identical rects whether or not an event line is shown; reserve the event slot. |
+| OW-04 | The open tool rail covers the Next card's text. | P2 | Rail and Next card rects don't intersect, at all four phone sizes. |
+| OW-05 | The bottom tile card overlaps the Tools button. | P2 | No intersection between the tile card and the toggle. |
+
+Design changes the Owner suggested (Next card placement and size, clock row at the bottom) go to **PHONE-LAYOUT-002**, the next lane-A candidate, so this one can merge.
