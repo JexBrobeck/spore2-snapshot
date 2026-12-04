@@ -48,8 +48,9 @@ module.exports = async (page, log) => {
     const good = await recovery();
     check('Setup produced a verified recovery record', !!good);
 
-    const before = await prepare(731);
+    await prepare(731);
     const priorSolar = __planet.p.solar;
+    let before;
     let inspected = false, releaseRead, stagedHash, stagedSolar;
     __save.idb = async (mode, fn) => {
       const key = oneRead(mode, fn);
@@ -65,6 +66,8 @@ module.exports = async (page, log) => {
     };
     let changed;
     try {
+      /* The baseline is taken in the same event turn as the click, so the world cannot move between them (Windows post-merge flake, DIR-D144). */
+      before = worldHash();
       click('svload');
       if (await until(() => inspected || byId('svimp').hidden) && inspected) {
         __planet.set('solar', priorSolar + 17);
