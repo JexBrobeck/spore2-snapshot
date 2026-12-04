@@ -126,6 +126,18 @@ Scripts: `/tmp/pf-base/neg.js` and `neg2.js` (copies outside the candidate; Chro
 | PF-A10 40 px surface drag and the filmed 90×30 px globe pan | **NOT REPRODUCED** in Chromium or WebKit emulation → INCONCLUSIVE, physical-device confirmation required (not tuned to force a failure) |
 | PF-R1 (new checks against `1f322af`, before the CSS fix) | **BUG REPRODUCED**: `.fr-time` x −51…482, Play x −84…−41, story 119…514 at 430×932 → R1a/R1b/R1c fail, plus PF-A6b (time out of viewport) and PF-A3b (offscreen speed cycler). Log: `checks-base-1f322af.log` |
 
+## Amendment E — the Owner's on-device findings (OW-01…OW-05)
+
+| ID | Contract | Change | Check |
+|---|---|---|---|
+| OW-01 | The Tools toggle must not draw over open sheets, cards or panels | The toggle is not drawn while a sheet, the organism card, a bottom card or the tool notice is open (`#stage.sheet-open`, `:has(.fr-bottom:not(.empty):not(.folded))`, `:has(.fr-toolcard:not([hidden]))`). PF-A14 now measures the state it names — the toggle with nothing else open. | OW-01, OW-01b: the sheet/card is on screen and the toggle has no box over it |
+| OW-02 | Rail icons stay steady (±1 px over 20 s at ×64, sampled throughout) | The rail is pinned to the top chrome with no `--st` offset and is the topmost phone band, so a toast, card or clock change cannot move or cover it | OW-02: 40 samples over 20 s, drift 0 px |
+| OW-03 | Pause, speed, Deep time and ⌄ never move; the event slot is reserved | The collapsed clock row is left-anchored, so the event line taking or giving back its space cannot re-centre the controls | OW-03: control rects identical with and without a line |
+| OW-04 | The rail and a populated Next card never intersect | With the rail open the Next card starts clear of it (`left/width` shifted by the rail's 52 px) | OW-04: both visible, 0 overlap, text present |
+| OW-05 | An open tile card never overlaps the toggle; dismissal stays reachable | The tool notice is topmost and short-lived; the toggle is hidden while it is up and returns to the same place | OW-05 card vs toggle; OW-05b: the card dismisses itself and the toggle returns |
+
+PF-F03's guard now re-checks after 200 ms while a finger is down, so a removal that comes due during the touch waits and then happens promptly after the lift.
+
 ## 6. Limitations
 
 - **PF-F05 / non-native gestures:** every WebKit result here is SYNTHETIC and NON-NATIVE — Playwright WebKit dispatches PointerEvents and its `touchEnd` carries no points, so the release lands at (0,0) and no native activation follows. That is why **A15e** (authoritative action), **A15g** (year advance/subject), **A15i** (shift under a mid-fade touch) and **A10d** (return-to-origin release) are reported INCONCLUSIVE on WebKit: the synthetic pointer sequence does not produce the activation they count. They are not failures and not passes; the Owner's iPhone is the native evidence for them, and A15h still executed on WebKit (the banner survives the mid-fade touch).

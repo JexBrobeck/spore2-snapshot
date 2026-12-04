@@ -368,7 +368,7 @@
     banners.appendChild(d); requestAnimationFrame(() => d.classList.add('in'));
     /* PHONE-FIT-001 / PF-F03: the fade is not the end. A finger that arrives during the 260 ms removal window must not
        lose the banner or have it replaced: the final removal and the next banner wait for the lift too. */
-    const drop = () => { if (fingerBusy()) { setTimeout(drop, 400); return; } d.remove(); nextBanner(); };
+    const drop = () => { if (fingerBusy()) { setTimeout(drop, 200); return; } d.remove(); nextBanner(); };
     const dismiss = () => { if (fingerBusy()) { setTimeout(dismiss, 400); return; } d.classList.remove('in'); setTimeout(drop, 260); };
     setTimeout(dismiss, d.classList.contains('has-why') ? 5200 : 3400); }
   window.__banner = banner;
@@ -379,7 +379,9 @@
   const whenFree = fn => { if (!fingerBusy()) return fn(); setTimeout(() => whenFree(fn), 300); };
   const placeBands = () => { if (topBar) whenFree(() => stage.style.setProperty('--bandTop', Math.round(topBar.getBoundingClientRect().bottom + 6) + 'px')); };
   if (topBar) { try { new ResizeObserver(placeBands).observe(topBar); } catch (e) {} placeBands(); }
-  try { new ResizeObserver(() => whenFree(() => stage.style.setProperty('--bannerH', banners.offsetHeight + 'px'))).observe(banners); } catch (e) {}
+  /* the toast's own height is a pure read of what is already drawn; writing it immediately keeps the Next card from
+     sitting under a toast for a frame, which is a state the Owner sees. The band's own *position* still waits for the lift. */
+  try { new ResizeObserver(() => stage.style.setProperty('--bannerH', banners.offsetHeight + 'px')).observe(banners); } catch (e) {}
   /* P3: only when the Next card really is longer than its box does it advertise More (the card itself opens it). */
   const markAdvice = () => { if (adv) adv.classList.toggle('more', adv.scrollHeight > adv.clientHeight + 1); };
   if (adv) { try { new ResizeObserver(markAdvice).observe(adv); } catch (e) {} try { new MutationObserver(markAdvice).observe(adv, { subtree: true, childList: true, characterData: true }); } catch (e) {} markAdvice(); }
