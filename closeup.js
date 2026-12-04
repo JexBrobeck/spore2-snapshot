@@ -147,6 +147,10 @@
   const NEXTSK = new WeakMap();
   const AUTONOMOUS_PATCHES = new WeakSet();
   const PENDING_NEWS = new WeakMap();
+  const PENDING_PREDATION = new WeakMap();
+  const PREDATION_MEMORY_WEIGHT = 0.3;
+  const MAX_PENDING_PREDATION = 128;
+  const canSharePredationMemory = (P, sp) => sp.skills?.language && P.settlements?.some(town => town.sp === sp.id);
   const PENDING_IDEAS = new WeakMap();
   const TILEMEM = new WeakMap(); /* build 104: what a tile's animals went through, kept beside the planet for the next visit (never saved, never read by the world) */
   class Patch {
@@ -632,8 +636,7 @@
             Mem().mark(b, this.t, 'loss', `Saw #${a.id} of its kind ${why}`, 0.3);
             b.log.push({ t: this.t, text: `Saw #${a.id} ${why}` });
             this.traumas = (this.traumas || 0) + 1;
-            if (b.sp.skills && b.sp.skills.language && this.P.settlements && this.P.settlements.some(s => s.sp === b.sp.id))
-              Mem().remember(this.P, b.sp, 'story', `the tale of #${a.id}, ${why}`, 0.3);
+            if (canSharePredationMemory(this.P, b.sp)) this.recordPredation(b.sp, `the tale of #${a.id}, ${why}`);
           }
     } /* watching one's own kind taken leaves a lasting fear */
     /** Offset from a to b on the wrapped patch. */
@@ -767,6 +770,23 @@
       if (!counts) pending.set(sp, counts = { newsOK: 0, newsBad: 0 });
       counts[field] = Math.min(500, counts[field] + 1);
     }
+    get hasPendingPredationMemory() {
+      return Boolean(PENDING_PREDATION.get(this)?.stories.length);
+    }
+    get droppedPredationMemoryCount() {
+      return PENDING_PREDATION.get(this)?.dropped || 0;
+    }
+    recordPredation(sp, text) {
+      if (AUTONOMOUS_PATCHES.has(this)) {
+        Mem().remember(this.P, sp, 'story', text, PREDATION_MEMORY_WEIGHT);
+        return;
+      }
+      let pending = PENDING_PREDATION.get(this);
+      if (!pending) PENDING_PREDATION.set(this, pending = { stories: [], dropped: 0 });
+      // Keep the first 128 witness reports in order. Count later reports without storing their contents.
+      if (pending.stories.length === MAX_PENDING_PREDATION) pending.dropped++;
+      else pending.stories.push({ sp, text });
+    }
     intervene(chosen) {
       const P = this.P, pend = this.pending || {}, parts = [];
       let before = 0, after = 0; const ids = Object.keys(pend).filter(id => P.animals.some(a => String(a.id) === id));
@@ -802,6 +822,14 @@
         if (changed) parts.push(`shared the results of food reports with the ${sp.name}`);
       }
       PENDING_NEWS.delete(this);
+      const memory = Mem();
+      const sharedPredation = new Set();
+      for (const { sp, text } of PENDING_PREDATION.get(this)?.stories || []) {
+        if (P.animals.includes(sp) && canSharePredationMemory(P, sp) &&
+            memory?.remember(P, sp, 'story', text, PREDATION_MEMORY_WEIGHT)) sharedPredation.add(sp);
+      }
+      for (const sp of sharedPredation) parts.push(`shared a story of a hunt with the ${sp.name}`);
+      PENDING_PREDATION.delete(this);
       if (ids.length || brain) P.watchedChanges = (P.watchedChanges || 0) + ids.length + (brain ? 1 : 0);
       if (!parts.length) return '';
       const Lg = typeof globalThis.Ledger !== 'undefined' ? globalThis.Ledger : typeof require !== 'undefined' ? require('./ledger.js') : null;

@@ -62,5 +62,27 @@ module.exports = async (page, log) => {
     return {button:!!button,pending:p.pendingIdeas?.size,project:sp.learning?.id,advanced:Saves.hash({x:__planet.snapshot()})!==before};
   });
   check('Intervene is available without a selected creature and commits the idea',interaction.button&&interaction.pending===0&&interaction.project==='tools'&&interaction.advanced,interaction);
+  const story=await page.evaluate(async ()=>{
+    const q=s=>document.querySelector(s);
+    q('#views [data-v="surface"]').click();
+    Saves.apply(await Saves.open(await fetch('/tests/fixtures/mature.s2w.txt').then(r=>r.text())),'predation control');
+    q('#views [data-v="close"]').click();
+    const patch=__sys().patch;
+    const sp=__planet.animals.find(a=>a.skills?.language && __planet.settlements.some(town=>town.sp===a.id));
+    patch.agents=[];patch.selected=null;
+    patch.spawn(sp);patch.spawn(sp);
+    const [victim,witness]=patch.agents;
+    witness.x=victim.x;witness.y=victim.y;
+    const before=JSON.stringify(sp.memory);
+    patch.die(victim,'caught by a test predator');
+    const stayedLocal=JSON.stringify(sp.memory)===before;
+    patchCard();
+    const button=q('[data-intervene]');
+    const offered=!!button && /share witnessed hunts/.test(button.parentElement.textContent);
+    button?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+    return {offered,stayedLocal,shared:JSON.stringify(sp.memory)!==before,pending:patch.hasPendingPredationMemory};
+  });
+  check('WP-F04 a witnessed story is offered without selection and written only on Intervene',
+    story.offered&&story.stayedLocal&&story.shared&&!story.pending,story);
   return {passed,failed};
 };
