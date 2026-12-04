@@ -1,0 +1,3 @@
+{"node":"v24.23.0","platform":"win32","base":"c901ab89116c6135627f7c175d3f9ad5c46d5ec5","candidate":"234fe620873d089746668c9875d4dec7783dc712","reverted":"234fe620873d089746668c9875d4dec7783dc712"}
+PASS t_teach_progress candidate 12 checks, matched expected base/reverted failures SF-A01, SF-A02, SF-A03, SF-A04, SF-A11
+PASS t_talk candidate 6 checks, matched expected base/reverted failures SF-A16
