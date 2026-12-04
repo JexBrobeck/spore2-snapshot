@@ -10,7 +10,10 @@ PASS PF-A2a banner Why? opens the banner's climate subject — {"type":"climate"
 PASS PF-A2b Next card Why? answers for the advice itself (and its animal when named) — {"named":null,"sub":null,"obs":true}
 PASS PF-A2c banner Why? in the collapsed panel opens its climate subject — {"type":"climate","what":"T"}
 PASS PF-A2d Next card Why? in the collapsed panel answers for the advice — {"obs":true}
+PASS PF-A2e the event line opens the subject Story assigned to it — {"line":"Flitter numbers falling: 2,753 → 2,442 in 1 years.","assigned":{"type":"animal","id":17},"opened":{"type":"animal","id":17}}
+PASS PF-R3 the Next card stops on a whole line and offers More instead of a half line — {"h":127,"y":299,"b":426,"client":125,"scroll":125,"clamp":"none","display":"block","lineHeight":16,"wholeLines":true,"more":false,"moreLabel":"none"}
 PASS PF-A13 toast inside the viewport, topmost, and clear of Next card, crumb and clock — {"x":8,"y":216,"r":228,"b":293,"w":220,"h":77,"top":true,"z":"auto","overlaps":[]}
+PASS PF-A15 a 600 ms hold causes no mutation or shift under the finger — {"mutations":0,"shifts":0,"holds":[{"sel":"#advice .fr-advice-why","n":0,"list":[],"busy":true,"hasGuard":true,"dx":0,"dy":0},{"sel":".fr-banner .fr-why","n":0,"list":[],"busy":true,"hasGuard":true,"dx":0,"dy":0},{"sel":"#play","n":0,"list":[],"busy":true,"hasGuard":true,"dx":0,"dy":0},{"sel":".fr-tool[data-ftool=\"inspect\"]","n":0,"list":[],"busy":true,"hasGuard":true,"dx":0,"dy":0}]}
 PASS PF-A6 no intersections between clock, crumbs, toast, Next, views, layers, zoom, card — none
 PASS PF-A6b every band inside the viewport — 9 bands
 PASS PF-A6c no intersections with the clock collapsed — none
@@ -22,11 +25,11 @@ PASS PF-A3a collapsed clock ≤64 px with Play, current speed and Deep time — 
 PASS PF-A3b the collapsed speed control changes speed — ×16 → ×64
 PASS PF-A3c Deep time is tappable while collapsed — Deep timeOff → Deep time10 yr
 PASS PF-A3d expanded clock shows every speed, Deep time, rate and Recent events exists — {"speeds":4,"dt":true,"rate":true,"recent":true}
-PASS PF-A3f Recent events is on screen and topmost when expanded — {"text":"Recent events (0)","in":true,"top":true,"x":232.5,"y":227.84375}
+PASS PF-A3f Recent events is on screen and topmost when expanded — {"text":"Recent events (0)","in":true,"top":true,"x":232.5,"y":214.96875}
 PASS PF-A3g Recent events opens from the expanded clock — true
 PASS PF-A3e the folded/expanded choice survives a reload — {"stored":"1","c":true,"v":"1"}
 PASS PF-A10 a ≥10 px drag opens no card and terraforms nothing — {"same":true,"point":{"x":322,"y":698.5,"ok":true},"card":false,"probe":false}
-PASS PF-A10b a still tap still selects — {"probe":true,"card":false}
+PASS PF-A10b a still tap still selects — {"probe":true,"card":false,"bottom":true}
 PASS PF-A10c a globe pan (the filmed gesture) opens no card and changes nothing — {"same":true,"card":false,"probeMoved":false,"view":"globe"}
 PASS PF-A11a every 24 px of the map returns the canvas except under a control (collapsed) — []
 PASS PF-A11b every 24 px of the map returns the canvas except under a control (expanded) — []
@@ -39,6 +42,6 @@ PASS PF-A5c a real swipe scrolls the card while Close, Evolve and Mark stay reac
 PASS PF-A5d Evolve opens this organism in the editor — {"open":true,"parent":"50","id":"50"}
 PASS PF-A5e Evolve and Devolve are touch-reachable in the editor — {"evolve":true,"devolve":true,"dis":[false,false]}
 PASS PF-A5f a real tap on Evolve adds a level — {"roots":3,"stem":1,"branches":0,"leaves":2,"repro":2} → {"roots":4,"stem":1,"branches":0,"leaves":2,"repro":2}
-PHONE-FIT: 40 passed, 0 failed, 0 inconclusive
+PHONE-FIT: 43 passed, 0 failed, 0 inconclusive
 page errors: none
-runner webkit 430x932: 40 passed, 0 failed/unknown — ok
+runner webkit 430x932: 43 passed, 0 failed/unknown — ok

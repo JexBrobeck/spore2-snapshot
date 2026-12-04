@@ -343,6 +343,6 @@
   window.__onViewStory = v => { if (v === 'system' && !noted && window.__banner) { noted = true; try { localStorage.setItem('spore2.noteSystem', '1'); } catch (e) {} window.__banner('Star systems here are simplified: orbits are spaced for play (distances about ×1.45) and planets do not pull on each other.', 'info'); } };
   setInterval(() => { const s = window.__sys && __sys(); if (s && window.__onViewStory) { if (s.view !== tick.v) { tick.v = s.view; window.__onViewStory(s.view); } } }, 700);
 
-  setInterval(tick, 1500);
+  setInterval(() => { if (window.__fingerBusy && window.__fingerBusy()) return; tick(); }, 1500);
   window.Story = { candidates, explain: explainSubject, fromLedger, show, whyForText, subjectForText, pick, evText, get, H, tick, reset: () => { cur = null; curAt = 0; shown.clear(); } };
 })();

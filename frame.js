@@ -89,7 +89,9 @@
   tc.addEventListener('click', () => setCollapsed(!stage.classList.contains('time-collapsed')));
   mid.appendChild(tc);
   const badge = el('div', 'fr-pausebadge'); badge.hidden = true; stage.appendChild(badge);
+  const fingerBusy = () => !!(window.__fingerBusy && window.__fingerBusy());
   setInterval(() => {
+    if (fingerBusy()) return;
     const C = window.Clock, P = window.__planet; if (!C || !P) return; const v = __sys().view, playingNow = $('play').getAttribute('aria-pressed') === 'true';
     const waits = v === 'close' ? 'Planet paused while you watch' : v === 'cells' ? 'Planet paused: the cell stage runs on its own time' : v === 'battle' ? 'Planet paused for the battle' : '';
     badge.hidden = !waits; badge.textContent = waits;
@@ -149,12 +151,12 @@
     window.__atlasState = st;
   }
   const pausedOf = st => st.paused ? 1 : 0;
-  setInterval(paintAtlas, 800); paintAtlas();
+  setInterval(() => { if (!fingerBusy()) paintAtlas(); }, 800); paintAtlas();
   /* A save hold shorter than the 800 ms beat could pass unannounced. Watch the flag itself at 200 ms so a brief hold
      still produces one honest reading. The scheduler is untouched; a hold shorter than this watch can still be missed,
      which is recorded as a presentation limitation rather than papered over. */
   let holdSeen = !!window.__saveHold;
-  setInterval(() => { const h = !!window.__saveHold; if (h !== holdSeen) { holdSeen = h; paintAtlas(); } }, 200);
+  setInterval(() => { if (fingerBusy()) return; const h = !!window.__saveHold; if (h !== holdSeen) { holdSeen = h; paintAtlas(); } }, 200);
   // the rail may make the top bar taller than the fixed offsets the floating cards assume: tell them how much
   function syncTop() { const base = innerWidth >= 900 ? 56 : 168; const extra = Math.max(0, Math.round(rawRect.call(top).height + 10 - base)); if (stage.style.getPropertyValue('--st') !== extra + 'px') stage.style.setProperty('--st', extra + 'px'); }
   new ResizeObserver(syncTop).observe(top); syncTop();
@@ -204,7 +206,7 @@
   /* A document-wide attribute observer fires on every simulation-driven DOM change; instead the armed state is read
      after a real tool click and on the same 800 ms beat as the rail. Cheap, and it cannot saturate the page. */
   document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('[data-tool]')) setTimeout(paintArm, 0); }, true);
-  setInterval(paintArm, 800);
+  setInterval(() => { if (!fingerBusy()) paintArm(); }, 800);
   paintArm();
 
   // ---------- right: zoom, layers, minimap ----------
@@ -228,7 +230,7 @@
     else { const lon = (((s.glon / Math.PI + 1) / 2) % 1 + 1) % 1, lat = s.glat || 0; mctx.strokeStyle = '#fff'; mctx.lineWidth = 1.5; mctx.beginPath(); mctx.arc(lon * mini.width, (0.5 - lat / Math.PI) * mini.height, 9, 0, 6.3); mctx.stroke(); }
   }
   mini.addEventListener('pointerdown', ev => { const r = mini.getBoundingClientRect(), P = window.__planet; if (!P || !window.__camFly) return; const i = Math.floor((ev.clientX - r.left) / r.width * P.W), j = Math.floor((ev.clientY - r.top) / r.height * P.H); const k = Math.max(0, Math.min(P.H - 1, j)) * P.W + ((i % P.W) + P.W) % P.W; if (__sys().view === 'surface') __camFly(k, window.__cam.tz); else if (window.__flyTo) __flyTo(k); });
-  setInterval(() => { if (!document.hidden) drawMini(); }, 600);
+  setInterval(() => { if (!fingerBusy() && !document.hidden) drawMini(); }, 600);
 
   // ---------- left: the map tools as an icon column ----------
   const ICON = {
@@ -368,6 +370,9 @@
   const placeBands = () => { if (topBar) stage.style.setProperty('--bandTop', Math.round(topBar.getBoundingClientRect().bottom + 6) + 'px'); };
   if (topBar) { try { new ResizeObserver(placeBands).observe(topBar); } catch (e) {} placeBands(); }
   try { new ResizeObserver(() => stage.style.setProperty('--bannerH', banners.offsetHeight + 'px')).observe(banners); } catch (e) {}
+  /* P3: only when the Next card really is longer than its box does it advertise More (the card itself opens it). */
+  const markAdvice = () => { if (adv) adv.classList.toggle('more', adv.scrollHeight > adv.clientHeight + 1); };
+  if (adv) { try { new ResizeObserver(markAdvice).observe(adv); } catch (e) {} try { new MutationObserver(markAdvice).observe(adv, { subtree: true, childList: true, characterData: true }); } catch (e) {} markAdvice(); }
   const KIND = [[/\b(comet|meteor|struck|impact)/i, 'impact'], [/\b(volcan|erupt)/i, 'volcano'], [/quake/i, 'quake'], [/\b(wars?|siege|besieged|sacked|battle|fleet)\b/i, 'war'], [/\b(first settlement|settled|founded|a city|became a city)\b/i, 'folk'], [/\b(died out|extinct|wiped out)\b/i, 'loss'], [/\bnew (plant|animal|fung|species)|\bwas designed\b/i, 'life']];
   function watch() {
     const P = window.__planet; if (!P) return;
@@ -378,7 +383,7 @@
     const st = P.stats; if (st && isFinite(st.meanT)) { if (lastStatT === null) lastStatT = st.meanT; else if (Math.abs(st.meanT - lastStatT) >= 1) { banner(`The global temperature of the planet has ${st.meanT > lastStatT ? 'increased' : 'decreased'} to ${st.meanT.toFixed(1)} °C`, st.meanT > lastStatT ? 'warm' : 'cool'); lastStatT = st.meanT; } }
     const nsp = (P.species || []).length + (P.animals || []).length + (P.fungi || []).length; if (lastSpecies >= 0 && nsp > lastSpecies + 2) banner(`${nsp - lastSpecies} new species have appeared`, 'life'); if (P.year !== lastStatYear) { lastSpecies = nsp; lastStatYear = P.year; }
   }
-  setInterval(() => { if (!document.hidden) watch(); }, 700);
+  setInterval(() => { if (!fingerBusy() && !document.hidden) watch(); }, 700);
   // a new planet (or a loaded save) starts the watch afresh
   let lastPlanet = window.__planet; setInterval(() => { if (window.__planet !== lastPlanet) { lastPlanet = window.__planet; lastEv = null; lastStatT = null; lastSpecies = -1; } }, 1000);
 
