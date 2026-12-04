@@ -11,7 +11,13 @@ function source(root) {
 }
 
 const gateType = pages => pages ? 'model+page' : 'model';
-const suite = ({ kind, name }) => ({ kind, name });
+function suite({ kind, name, file, variant }, tier) {
+  return { kind, name, file: file || name.split(' (')[0],
+    variant: variant || (kind === 'model' ? { tier } : null) };
+}
+const identity = row => JSON.stringify([row.kind, row.file,
+  row.variant && Object.fromEntries(Object.entries(row.variant).sort(([a], [b]) => a.localeCompare(b))),
+  row.variant ? null : row.name]);
 
 function compareResults(dir, build, tier, gate, rows) {
   const files = fs.readdirSync(dir)
@@ -20,15 +26,18 @@ function compareResults(dir, build, tier, gate, rows) {
   for (const file of files) {
     const previous = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
     if (previous.tier !== tier || (previous.gate || gateType(previous.pages)) !== gate) continue;
-    const bySuite = new Map((previous.tests || []).map(row => [JSON.stringify(suite(row)), row]));
+    const currentBySuite = new Map(rows.filter(row => row.kind !== 'plant').map(row => [identity(suite(row, tier)), row]));
+    const priorBySuite = new Map((previous.tests || []).filter(row => row.kind !== 'plant')
+      .map(row => [identity(suite(row, tier)), row]));
     const coverage = [], moved = [];
-    for (const row of rows) {
-      if (row.kind === 'plant') continue;
-      const other = bySuite.get(JSON.stringify(suite(row)));
-      const current = row.numbers || {}, prior = other?.numbers || {};
+    for (const key of new Set([...currentBySuite.keys(), ...priorBySuite.keys()])) {
+      const row = currentBySuite.get(key), other = priorBySuite.get(key);
+      const info = suite(row || other, tier);
+      const current = row?.numbers || {}, prior = other?.numbers || {};
       const keys = Object.keys(current).filter(key => Object.hasOwn(prior, key));
-      coverage.push({ ...suite(row), previousSuiteFound: !!other, comparedKeys: keys,
-        missingPreviousKeys: Object.keys(current).filter(key => !Object.hasOwn(prior, key)) });
+      coverage.push({ ...info, currentSuiteFound: !!row, previousSuiteFound: !!other, comparedKeys: keys,
+        missingPreviousKeys: Object.keys(current).filter(key => !Object.hasOwn(prior, key)),
+        missingCurrentKeys: Object.keys(prior).filter(key => !Object.hasOwn(current, key)) });
       for (const key of keys) {
         const a = prior[key], b = current[key];
         if (typeof a === 'number' && typeof b === 'number') {

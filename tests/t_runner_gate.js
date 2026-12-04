@@ -41,15 +41,23 @@ const G = require('./runner-gate.js');
     const current = [{kind:'model', name:'a', numbers:{value:15, currentOnly:5}},
       {kind:'page', name:'b (desktop)', numbers:{size:1}}];
     write('9-full.json', {tier:'full', pages:true, tests:current});
-    write('8.json', {tier:'quick', pages:true, tests:[{kind:'model', name:'a', numbers:{value:10}}]});
+    write('8.json', {tier:'quick', pages:true, tests:[{kind:'model', name:'a', numbers:{value:10, priorOnly:2}},{kind:'model', name:'old', numbers:{legacy:7}}]});
     const match = Record.compareResults(folder, 10, 'quick', 'model+page', current);
     check('Comparison matches tier and gate and reports actual key coverage',
       match.file === '8.json' && match.compared === 1 && match.commit === null &&
       match.coverage[0].missingPreviousKeys[0] === 'currentOnly' && !match.coverage[1].previousSuiteFound &&
+      match.coverage[0].missingCurrentKeys[0] === 'priorOnly' && match.coverage.some(row => row.file === 'old' && !row.currentSuiteFound && row.missingCurrentKeys[0] === 'legacy') &&
       match.moved.length === 1, '1 comparable, 1 change', JSON.stringify(match));
     const noOverlap = Record.compareResults(folder, 10, 'quick', 'model+page', current.slice(1));
     check('A previous result with zero matching measurements is explicitly no-overlap',
       noOverlap.status === 'no-overlap' && noOverlap.compared === 0, 'no-overlap', JSON.stringify(noOverlap));
+    const desktop = {kind:'page', name:'same label', file:'bench', variant:{W:1400,H:850,CPU:'4'}};
+    write('10.json', {tier:'quick', gate:'model+page', tests:[{...desktop,numbers:{frame:1}}]});
+    const varied = Record.compareResults(folder, 11, 'quick', 'model+page',
+      [{...desktop,variant:{...desktop.variant,CPU:'8'},numbers:{frame:1}}]);
+    check('Comparison uses variant identity even with equal suite labels',
+      varied.compared === 0 && varied.coverage.length === 2 && varied.coverage[0].missingPreviousKeys[0] === 'frame' &&
+      varied.coverage[1].missingCurrentKeys[0] === 'frame', 'two unmatched variants', JSON.stringify(varied));
     const wrongGate = Record.compareResults(folder, 10, 'quick', 'model', current);
     check('A previous model and page record cannot serve as a model-only comparison',
       wrongGate.status === 'no-matching-record' && wrongGate.file === null, 'no-matching-record', JSON.stringify(wrongGate));

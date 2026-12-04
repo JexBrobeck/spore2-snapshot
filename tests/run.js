@@ -15,8 +15,8 @@ const Record = require('./gate-record.js');
 const A = process.argv.slice(2), has = f => A.includes(f), arg = f => { const i = A.indexOf(f); return i >= 0 ? A[i + 1] : null; };
 const TIER = has('--stress') ? 'stress' : has('--full') ? 'full' : 'quick', ROOT = path.resolve(__dirname, '..'), BUILD = arg('--build'), ONLY = (arg('--only') || '').split(',').map(s => s.trim()).filter(Boolean), SKIP = (arg('--skip') || '').split(',').filter(Boolean);
 const MODEL = {
-  quick: ['t_loadorder', 't_runner_gate', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_teach_progress', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_vis3d', 't_vis3d_surface', 't_vis3d_surface_render'],
-  full: ['t_loadorder', 't_runner_gate', 't_gate_runtime', 't_gate_runtime_controls', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 't_icesea', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_teach_progress', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_env', 't_vis3d', 't_vis3d_surface', 't_vis3d_surface_render'],
+  quick: ['t_loadorder', 't_runner_gate', 't_gate_record', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_teach_progress', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_vis3d', 't_vis3d_surface', 't_vis3d_surface_render'],
+  full: ['t_loadorder', 't_runner_gate', 't_gate_record', 't_gate_runtime', 't_gate_runtime_controls', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 't_icesea', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_teach_progress', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_env', 't_vis3d', 't_vis3d_surface', 't_vis3d_surface_render'],
   stress: ['t_loadorder', 't_saves_model', 't_determinism', 't_health', 't_climate', 't_icesea', 'ref_planets', 'knockouts']
 }[TIER];
 /* page tests: [file, env]; desktop runs carry W/H */
@@ -35,11 +35,33 @@ if (has('--only') && (!ONLY.length || ONLY.some(term => !candidates.some(name =>
   process.exit(Runtime.EXIT.incomplete);
 }
 const pages = has('--pages'), gate = Record.gateType(pages);
-const displayName = (file, env) => file + (env && env.W ? ' (desktop)' : env && env.CPU ? ` (CPU ÷${env.CPU})` : '');
+function suiteInfo(kind, file, env) {
+  const options = { ...process.env, TIER, ...env };
+  const variant = { tier: options.TIER };
+  let name = file;
+  if (kind === 'page') {
+    Object.assign(variant, { W: +options.W || 400, H: +options.H || 850, CPU: options.CPU || null,
+      RAF: options.RAF || null, Q: options.Q ?? '?nostart',
+      CHROME_PATH: options.CHROME_PATH || null, CHROME_ARGS: options.CHROME_ARGS || null });
+    const modifiers = [variant.W >= 700 ? 'desktop' : '', variant.CPU ? 'CPU ÷' + variant.CPU : ''].filter(Boolean);
+    if (modifiers.length) name += ' (' + modifiers.join(', ') + ')';
+  }
+  return {kind, file, name, variant};
+}
 const requestedSuites = [
-  ...MODEL.filter(selected).map(file => ({kind: 'model', name: file})),
-  ...(pages ? PAGES.filter(([file]) => selected(file)).map(([file, env]) => ({kind: 'page', name: displayName(file, env)})) : [])
+  ...MODEL.filter(selected).map(file => suiteInfo('model', file)),
+  ...(pages ? PAGES.filter(([file]) => selected(file)).map(([file, env]) => suiteInfo('page', file, env)) : [])
 ];
+const resultDir = path.join(__dirname, 'results');
+if (has('--build') && (!/^[1-9]\d*$/.test(BUILD || '') || !Number.isSafeInteger(+BUILD))) {
+  console.log('INCOMPLETE: --build requires a positive integer.');
+  process.exit(Runtime.EXIT.incomplete);
+}
+const resultFile = BUILD && path.join(resultDir, BUILD + (TIER === 'quick' ? '' : '-' + TIER) + '.json');
+if (resultFile && fs.existsSync(resultFile)) {
+  console.log('INCOMPLETE: result already exists. Use a new build number.');
+  process.exit(Runtime.EXIT.incomplete);
+}
 let origin;
 if (BUILD) {
   try { origin = Record.source(ROOT); }
@@ -50,11 +72,11 @@ if (BUILD) {
 }
 const statusLabel = row => row.ok ? 'ok' : row.status === Runtime.EXIT.incomplete ? 'INCOMPLETE' : 'FAIL';
 function runOne(kind, file, env, gameDir) {
-  const name = displayName(file, env);
+  const info = suiteInfo(kind, file, env), { name } = info;
   if (!selected(file)) return null;
   const t0 = Date.now(), script = kind === 'model' ? [path.join(__dirname, file + '.js')] : [path.join(__dirname, 'serve.js'), path.join(__dirname, file + '.js')];
   if (!fs.existsSync(script[script.length - 1])) {
-    const r = { kind, name, ok: false, passed: 0, failed: 0, status: Runtime.EXIT.incomplete, ms: 0, fails: ['missing file'] };
+    const r = { ...info, ok: false, passed: 0, failed: 0, status: Runtime.EXIT.incomplete, ms: 0, fails: ['missing file'] };
     if (!gameDir) rows.push(r);
     return r;
   }
@@ -67,7 +89,7 @@ function runOne(kind, file, env, gameDir) {
   const envMismatch = envLine ? Runtime.parseEnvLine(envLine) : null;
   const status = Gate.childResult(r, out, m ? { passed, failed } : null, pageErr && pageErr !== 'none');
   const lines = out.split(/\r?\n/);
-  const res = { kind, name, passed, failed, skipped: skips.length, status, ms: Date.now() - t0, ok: status === Runtime.EXIT.pass, numbers: nums ? JSON.parse(nums) : undefined, environment: (envMismatch && envMismatch.environment) || Runtime.identity(), envMismatch, executed: { passed, failed }, fails: lines.filter(l => /^FAIL|TEST ERROR|^SKIP /.test(l)).slice(0, 8), pageErr };
+  const res = { ...info, passed, failed, skipped: skips.length, status, ms: Date.now() - t0, ok: status === Runtime.EXIT.pass, numbers: nums ? JSON.parse(nums) : undefined, environment: (envMismatch && envMismatch.environment) || Runtime.identity(), envMismatch, executed: { passed, failed }, fails: lines.filter(l => /^FAIL|TEST ERROR|^SKIP /.test(l)).slice(0, 8), pageErr };
   if (!m) res.fails.push('no result line' + (r.error ? ' (' + r.error.message + ')' : ''), ...out.trim().split('\n').slice(-3));
   if (envMismatch) res.fails.push('ENV-MISMATCH: ' + JSON.stringify(envMismatch));
   else if (status === Runtime.EXIT.incomplete) res.fails.push('INCOMPLETE: child exit ' + r.status);
@@ -121,16 +143,20 @@ console.log('\n' + 'Test'.padEnd(34) + 'Result  Passed Failed  Time');
 for (const r of rows) console.log(`${(r.kind + ' ' + r.name).padEnd(34)}${statusLabel(r).padEnd(12)}${String(r.passed || 0).padStart(6)} ${String(r.failed || 0).padStart(6)}  ${r.ms ? (r.ms / 1000).toFixed(1) + ' s' : ''}`);
 console.log(`\n${verdict.label}: ${rows.length - bad.length} of ${rows.length} tests, ${total.p} checks passed, ${total.f} failed, ${rows.reduce((a, r) => a + (r.skipped || 0), 0)} skipped.`);
 if (BUILD) {
-  const dir = path.join(__dirname, 'results'); fs.mkdirSync(dir, { recursive: true });
+  fs.mkdirSync(resultDir, { recursive: true });
   const env = Runtime.check();
-  const comparison = Record.compareResults(dir, +BUILD, TIER, gate, rows);
-  const executedSuites = rows.filter(row => row.kind !== 'plant' && (row.passed > 0 || row.failed > 0)).map(Record.suite);
+  const comparison = Record.compareResults(resultDir, +BUILD, TIER, gate, rows);
+  const executedSuites = rows.filter(row => row.kind !== 'plant' && (row.passed > 0 || row.failed > 0)).map(row => Record.suite(row, TIER));
   const res = { build: +BUILD, ...origin, gate, tier: TIER, pages, when: new Date().toISOString(), green: verdict.status === Runtime.EXIT.pass,
     requestedSuites, executedSuites, selection: { only: ONLY, skip: SKIP, planted: has('--planted') }, comparison,
     environment: Runtime.record(env, { passed: total.p, failed: total.f, skipped: rows.reduce((a, r) => a + (r.skipped || 0), 0) }), tests: rows };
-  const file = path.join(dir, `${BUILD}${TIER === 'quick' ? '' : '-' + TIER}.json`);
-  fs.writeFileSync(file, JSON.stringify(res, null, 1));
-  console.log('Results written to ' + path.relative(ROOT, file));
+  try { fs.writeFileSync(resultFile, JSON.stringify(res, null, 1), { flag: 'wx' }); }
+  catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    console.log('INCOMPLETE: result was created by another run. Use a new build number.');
+    process.exit(verdict.failed ? Runtime.EXIT.fail : Runtime.EXIT.incomplete);
+  }
+  console.log('Results written to ' + path.relative(ROOT, resultFile));
   if (comparison.status === 'compared') {
     console.log(`Compared ${comparison.compared} fields with ${comparison.file}: ${comparison.moved.length
       ? comparison.moved.length + ' moved past tolerance:\n  ' + comparison.moved.join('\n  ') : 'none moved past tolerance.'}`);
