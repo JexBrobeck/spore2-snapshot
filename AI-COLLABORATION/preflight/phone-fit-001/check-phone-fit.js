@@ -189,14 +189,18 @@ module.exports = async (page, log, env = {}) => {
     }
     check('PF-A13 toast inside the viewport, topmost, and clear of Next card, crumb and clock', !!(toast && within(toast, W, H) && toast.top && toastClear && toastClear.length === 0), JSON.stringify({ ...toast, overlaps: toastClear }));
 
-  // ---------- PF-A15: timers never rewrite or move the page under a held finger ----------
+  // ---------- PF-A15 (Amendment D): timers never rewrite or move the page under a held finger ----------
   if (phone) {
     await ensureSurface();
-    await page.evaluate(() => { const st = document.getElementById('stage'); if (st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
-    await s(250);
-    await forceBanner(); await s(350);
+    await page.evaluate(() => {
+      const st = document.getElementById('stage');
+      if (st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click();
+      const x = document.querySelector('.fr-speed [data-x="16"]'); if (x) x.click();
+      const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') !== 'true') pl.click();
+    });
+    await s(600); await forceBanner(); await s(400);
     const holds = [];
-    for (const pair of [['#advice .fr-advice-why', '#advice'], ['.fr-banner .fr-why', '.fr-banners'], ['#play', '.fr-time'], ['__tool__', '.fr-tools']]) {
+    for (const pair of [['#advice .fr-advice-why', '#advice'], ['.fr-banner .fr-why', '.fr-banners'], ['__tool__', '.fr-tools'], ['#play', '.fr-time']]) {
       let [sel, subj] = pair;
       if (sel === '__tool__') {
         await page.evaluate(() => { const st = document.getElementById('stage'), t = document.querySelector('.fr-railtoggle'); if (t && st.classList.contains('rail-open')) t.click(); });
@@ -204,26 +208,60 @@ module.exports = async (page, log, env = {}) => {
         await page.evaluate(() => { const st = document.getElementById('stage'), t = document.querySelector('.fr-railtoggle'); if (t && !st.classList.contains('rail-open')) t.click(); });
         await s(350);
         sel = await page.evaluate(() => { const e = [...document.querySelectorAll('.fr-tool')].find(x => x.dataset.ftool && x.getClientRects().length); return e ? `.fr-tool[data-ftool="${e.dataset.ftool}"]` : null; });
-        if (!sel) { const dbg = await page.evaluate(() => { const t = document.querySelector('.fr-tools'), f = document.querySelector('.fr-tool'); return { view: __sys().view, stage: document.getElementById('stage').className, n: document.querySelectorAll('.fr-tool').length, tools: t ? { display: getComputedStyle(t).display, h: Math.round(t.getBoundingClientRect().height) } : null, first: f ? { display: getComputedStyle(f).display, ftool: f.dataset.ftool } : null }; }); holds.push({ toolMissing: true, dbg }); continue; }
+        if (!sel) { holds.push({ toolMissing: true }); continue; }
       }
       const r = await rect(sel);
-      if (!r) { const n = await page.evaluate(s => { const e = document.querySelector(s), t = document.querySelector('.fr-tools'); return { n: document.querySelectorAll(s).length, view: __sys().view, stage: document.getElementById('stage').className, tools: t ? { display: getComputedStyle(t).display, h: Math.round(t.getBoundingClientRect().height), count: t.querySelectorAll('.fr-tool').length, first: t.querySelector('.fr-tool') ? getComputedStyle(t.querySelector('.fr-tool')).display : null } : null }; }, sel); holds.push({ sel, missing: true, ...n }); continue; }
+      if (!r) { holds.push({ sel, missing: true }); continue; }
+      const start = await page.evaluate(sel => { const e = document.querySelector(sel), b = e && e.closest('.fr-banner'), y = window.__planet ? window.__planet.year : null; return { startSub: b && window.Story ? Story.subjectForText(window.__planet, b.textContent) : null, year: y }; }, sel);
       await touch('touchStart', [{ x: r.x + r.w / 2, y: r.y + r.h / 2 }]);
       await s(60);
-      await page.evaluate(subj => { const e = document.querySelector(subj); window.__pfM = 0; window.__pfList = []; window.__pfR = e ? e.getBoundingClientRect() : null; window.__pfSt = getComputedStyle(document.getElementById('stage')).getPropertyValue('--st'); window.__pfObs = new MutationObserver(l => { l = l.filter(m => !(m.type === 'attributes' && m.attributeName === 'class' && /(^|\s)lp(\s|$)/.test((m.target.className || '') + ' ' + (m.oldValue || '')))); window.__pfM += l.length; (window.__pfList = window.__pfList || []).push(...l.map(m => `${m.type}:${m.attributeName || ''}:${m.oldValue || ''}->${m.target.getAttribute && m.target.getAttribute(m.attributeName) || ''}:${m.target.tagName}.${typeof m.target.className === 'string' ? m.target.className.split(' ')[0] : ''}`)); }); if (e) window.__pfObs.observe(e, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true });
-        window.__pfObs2 = new MutationObserver(l => { window.__pfM += l.length; (window.__pfList = window.__pfList || []).push(...l.map(m => `extra:${m.type}:${m.attributeName || ''}:${m.target.id || ''}.${typeof m.target.className === 'string' ? m.target.className.split(' ')[0] : ''}`)); });
-        for (const sel of ['.fr-status', '.fr-time', '#minimap']) { const x = document.querySelector(sel); if (x) window.__pfObs2.observe(x, { subtree: true, childList: true, characterData: true, attributes: true }); }
-      }, subj);
-      await s(600);
-      const m = await page.evaluate(subj => { const e = document.querySelector(subj), q = e && e.getBoundingClientRect(), a = window.__pfR; window.__pfObs.disconnect(); if (window.__pfObs2) window.__pfObs2.disconnect(); const st = getComputedStyle(document.getElementById('stage')).getPropertyValue('--st'); return { n: window.__pfM, list: window.__pfList || [], busy: !!(window.__fingerBusy && window.__fingerBusy()), hasGuard: typeof window.__fingerBusy === 'function', dx: q && a ? Math.round(q.x - a.x) : 0, dy: q && a ? Math.round(q.y - a.y) : 0, dSt: Math.round(((parseFloat(st) || 0) - (parseFloat(window.__pfSt) || 0)) * 10) / 10 }; }, subj);
-      await touch('touchEnd', []); await s(200);
-      holds.push({ sel, ...m });
-      await page.evaluate(clear => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; const t = document.querySelector('.fr-tool[aria-pressed="true"]'); if (t) t.click(); if (clear) { const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; } }, !!(sel && sel.startsWith('.fr-banner')));
+      await page.evaluate(subj => {
+        window.__pfM = 0; window.__pfList = []; window.__pfClicks = 0; window.__pfR = document.querySelector(subj)?.getBoundingClientRect();
+        window.__pfSt = getComputedStyle(document.getElementById('stage')).getPropertyValue('--st');
+        window.__pfClickH = e => { if (e.target.closest && e.target.closest(subj)) window.__pfClicks++; };
+        document.addEventListener('click', window.__pfClickH, true);
+        window.__pfObs = new MutationObserver(l => {
+          l = l.filter(m => !(m.type !== 'attributes' && m.target.closest && m.target.closest('[hidden]')) && !(m.type === 'attributes' && m.attributeName === 'class' && /(^|\s)lp(\s|$)/.test((m.target.className || '') + ' ' + (m.oldValue || ''))));
+          window.__pfM += l.length;
+          window.__pfList.push(...l.map(m => `${m.type}:${m.attributeName || ''}:${m.target.id || ''}.${typeof m.target.className === 'string' ? m.target.className.split(' ')[0] : ''}`));
+        });
+        window.__pfObs.observe(document.getElementById('stage'), { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true });
+      }, sel);
+      let bannerAlive = null;
+      if (sel.startsWith('.fr-banner')) { await s(5400); bannerAlive = await page.evaluate(() => { const b = [...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length); return !!(b && b.textContent.trim()); }); await s(800); }
+      else await s(700);
+      const m = await page.evaluate(subj => {
+        const e = document.querySelector(subj), q = e && e.getBoundingClientRect(), a = window.__pfR;
+        window.__pfObs.disconnect();
+        const st = getComputedStyle(document.getElementById('stage')).getPropertyValue('--st');
+        return { n: window.__pfM, list: window.__pfList.slice(0, 8), busy: !!(window.__fingerBusy && window.__fingerBusy()), dx: q && a ? Math.round(q.x - a.x) : 0, dy: q && a ? Math.round(q.y - a.y) : 0, dSt: Math.round(((parseFloat(st) || 0) - (parseFloat(window.__pfSt) || 0)) * 10) / 10, yearAdvance: window.__planet.year - ({ year: 0 }.year) };
+      }, sel);
+      m.yearAdvance = await page.evaluate(y => window.__planet.year - y, start.year);
+      await touch('touchEnd', []);
       await s(120);
+      const clicks = await page.evaluate(subj => { document.removeEventListener('click', window.__pfClickH, true); return window.__pfClicks; }, sel);
+      const post = await page.evaluate(async () => {
+        window.__pfM2 = 0;
+        const o = new MutationObserver(l => { window.__pfM2 += l.length; });
+        for (const q of ['.fr-status', '.fr-time', '#minimap']) { const x = document.querySelector(q); if (x) o.observe(x, { subtree: true, childList: true, characterData: true, attributes: true }); }
+        await new Promise(r => setTimeout(r, 60));
+        const busy250 = !!(window.__fingerBusy && window.__fingerBusy());
+        await new Promise(r => setTimeout(r, 200));
+        o.disconnect();
+        return { busy250, busyAfter: !!(window.__fingerBusy && window.__fingerBusy()), m2: window.__pfM2, whySub: window.__lastWhy ? window.__lastWhy.sub : null };
+      });
+      holds.push({ sel, ...m, bannerAlive, clicks, ...post, startSub: start.startSub });
+      await page.evaluate(clear => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; const t = document.querySelector('.fr-tool[aria-pressed="true"]'); if (t) t.click(); if (clear) { const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; } }, sel.startsWith('.fr-banner'));
+      await s(150);
     }
-    const mutations = holds.reduce((a, h) => a + (h.n || 0), 0), shifts = holds.filter(h => h.dx || h.dy || h.dSt).length;
-    check('PF-A15 a 600 ms hold causes no mutation or shift under the finger', mutations === 0 && shifts === 0 && holds.every(h => !h.missing), JSON.stringify({ mutations, shifts, holds }));
-    await page.evaluate(() => { const st = document.getElementById('stage'); if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); if (st.classList.contains('rail-open')) { const t = document.querySelector('.fr-railtoggle'); if (t) t.click(); } const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; });
+    const mutations = holds.reduce((a, h) => a + (h.n || 0), 0);
+    const shifts = holds.filter(h => h.dx || h.dy || h.dSt).length;
+    const missing = holds.filter(h => h.missing || h.toolMissing);
+    const bannerHold = holds.find(h => h.sel && h.sel.startsWith('.fr-banner'));
+    const subjOk = !bannerHold || !bannerHold.startSub || JSON.stringify(bannerHold.whySub) === JSON.stringify(bannerHold.startSub);
+    check('PF-A15 under a held finger: zero timer mutations or shifts; banner survives; release once; time runs', mutations === 0 && shifts === 0 && !missing.length && (!bannerHold || bannerHold.bannerAlive) && (!cdp || (holds.every(h => h.yearAdvance > 0) && subjOk)), JSON.stringify({ mutations, shifts, missing, bannerHold: bannerHold && { alive: bannerHold.bannerAlive, subjOk }, holds }));
+    check('PF-A15b the timer guard also covers 350 ms after release, then clears', holds.every(h => h.busy250 && !h.busyAfter), JSON.stringify(holds.map(h => ({ sel: h.sel, busy250: h.busy250, busyAfter: h.busyAfter }))));
+    await page.evaluate(() => { const x1 = document.querySelector('.fr-speed [data-x="1"]'); if (x1) x1.click(); const p = document.getElementById('play'); if (p.getAttribute('aria-pressed') === 'true') p.click(); const st = document.getElementById('stage'); if (st.classList.contains('rail-open')) { const t = document.querySelector('.fr-railtoggle'); if (t) t.click(); } const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
     await s(500);
   }
 

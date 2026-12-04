@@ -255,7 +255,7 @@
     const t = b.dataset.tool, ic = el('button', 'fr-tool'); ic.type = 'button'; ic.dataset.ftool = t; ic.innerHTML = svg(ICON[t] || ICON.inspect); ic.setAttribute('aria-label', (TIP[t] || [b.textContent])[0]); ic.title = (TIP[t] || [b.textContent])[0];
     const sync = () => { ic.setAttribute('aria-pressed', b.getAttribute('aria-pressed') || 'false'); ic.hidden = b.hidden || b.disabled && b.dataset.need && !b.title; ic.classList.toggle('locked', !!b.disabled); };
     new MutationObserver(sync).observe(b, { attributes: true }); sync();
-    ic.addEventListener('click', () => { b.click(); const tp = TIP[t]; if (tp) { toolCard.innerHTML = `<b>${tp[0]}</b> <span class="tag tag-${tp[1].toLowerCase()}">${tp[1]}</span><br>${tp[2]}` + (b.disabled ? '<br><em>Locked: unlock it in Powers.</em>' : ''); toolCard.hidden = false; clearTimeout(cardT); cardT = setTimeout(() => toolCard.hidden = true, 3200); } });
+    ic.addEventListener('click', () => { b.click(); const tp = TIP[t]; if (tp) { toolCard.innerHTML = `<b>${tp[0]}</b> <span class="tag tag-${tp[1].toLowerCase()}">${tp[1]}</span><br>${tp[2]}` + (b.disabled ? '<br><em>Locked: unlock it in Powers.</em>' : ''); toolCard.hidden = false; clearTimeout(cardT); const hideCard = () => { if (fingerBusy()) { cardT = setTimeout(hideCard, 300); return; } toolCard.hidden = true; }; cardT = setTimeout(hideCard, 3200); } });
     toolCol.appendChild(ic);
   }
 
@@ -268,13 +268,13 @@
   function legendMode() { const v = __sys().view; stage.classList.toggle('sysview', v === 'system'); }
   /* PHONE-FIT-001: the view can change without __onView (a camera fly, a restored save), leaving the system-view
      class on a surface screen — which hides the tools and leaves a legend over the map. Keep the chrome in step. */
-  setInterval(() => { try { const v = __sys().view; if (stage.dataset.view !== v) { stage.dataset.view = v; legendMode(); } } catch (e) {} }, 400);
+  setInterval(() => { if (fingerBusy()) return; try { const v = __sys().view; if (stage.dataset.view !== v) { stage.dataset.view = v; legendMode(); } } catch (e) {} }, 400);
   // a card that has nothing in it yet takes no room; a close button folds it away until the next tap on the map
   const probe = $('probe'), fold = el('button', 'fr-fold', '×'); fold.type = 'button'; fold.setAttribute('aria-label', 'Hide the card'); bottom.appendChild(fold);
   fold.addEventListener('click', () => { bottom.classList.add('folded'); });
   cv.addEventListener('pointerup', () => bottom.classList.remove('folded'));
   const probeEmpty = () => { const org = $('orgcard'), docked = org && org.parentElement !== bottom; bottom.classList.toggle('empty', (probe.hidden || !probe.querySelector('b')) && (docked || org.hidden) && ($('askbox') || { hidden: true }).hidden); }; // the organism card docks elsewhere (build 47)
-  new MutationObserver(probeEmpty).observe(bottom, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] }); probeEmpty(); setInterval(probeEmpty, 800);
+  new MutationObserver(probeEmpty).observe(bottom, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] }); probeEmpty(); setInterval(() => { if (!fingerBusy()) probeEmpty(); }, 800);
 
   // ---------- panels: the old tabs become a sheet ----------
   const tabs = $('tabs'), sheet = el('section', 'fr-sheet'); sheet.id = 'sheet'; sheet.hidden = true;
