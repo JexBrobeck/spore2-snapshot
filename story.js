@@ -77,11 +77,18 @@
     return out.length ? { role: 'Underlying cause', text: out.map(x => x[1]).join(', '), ev: out.map(x => x[0]) } : null;
   }
   function explainClimate(P, n, what) {
-    const key = what === 'sea' ? ['sea', 'Sea level', ' m'] : what === 'ice' ? ['ice', 'Ice cover', '%'] : ['T', 'Global mean temperature', ' °C'];
+    const key = what === 'rain' ? ['landRain', 'Rain on land', ' mm'] : what === 'plants' ? ['plants', 'Plant cover on land', '%'] : what === 'sea' ? ['sea', 'Sea level', ' m'] : what === 'ice' ? ['ice', 'Ice cover', '%'] : ['T', 'Global mean temperature', ' °C'];
     const obs = evHist(P, key[1], [key[0]], n, key[2]); if (!obs) return { title: key[1], observation: 'Not enough years recorded yet to say.', none: NONE, steps: [] };
     const d = Math.sign(change(obs)), res = { title: `${key[1]}: ${d > 0 ? 'rising' : d < 0 ? 'falling' : 'steady'}`, observation: evText(obs), obs, steps: [] };
-    if (!d || Math.abs(change(obs)) < (key[0] === 'T' ? 0.2 : key[0] === 'sea' ? 4 : 0.005)) { res.none = 'It has barely changed, so there is nothing to explain.'; return res; }
-    if (key[0] !== 'T') { const t = evHist(P, 'Global mean temperature', ['T'], n, ' °C'); if (t && Math.abs(change(t)) >= 0.2) res.steps.push({ role: 'Immediate cause', text: key[0] === 'sea' ? (change(t) > 0 ? 'a warmer world: ice sheets on land melt into the sea' : 'a colder world: ice sheets on land take water from the sea') : (change(t) > 0 ? 'a warmer world melts ice' : 'a colder world freezes more'), ev: [t] }); }
+    if (!d || Math.abs(change(obs)) < (key[0] === 'T' ? 0.2 : key[0] === 'sea' ? 4 : key[0] === 'landRain' ? 0.5 : 0.005)) { res.none = 'It has barely changed, so there is nothing to explain.'; return res; }
+    if (key[0] === 'landRain') {
+      const t = evHist(P, 'Global mean temperature', ['T'], n, ' °C'), sea = evHist(P, 'Sea level', ['sea'], n, ' m'), ice = evHist(P, 'Ice cover', ['ice'], n, '%'), cs = [];
+      if (t && Math.abs(change(t)) >= 0.2) cs.push([t, change(t) > 0 ? 'a warmer world holds more water in the air' : 'a cooler world holds less water in the air']);
+      if (sea && Math.abs(change(sea)) >= 4) cs.push([sea, change(sea) > 0 ? 'a higher sea' : 'a lower sea']);
+      if (ice && Math.abs(change(ice)) >= 0.01) cs.push([ice, change(ice) > 0 ? 'more ice reflecting sunlight' : 'less ice reflecting sunlight']);
+      if (cs.length) res.steps.push({ role: 'Immediate cause', text: cs.map(x => x[1]).join(', '), ev: cs.map(x => x[0]) }); else res.none = NONE;
+    } else if (key[0] === 'plants') { const u = underlying(P, 'plants', n, d); if (u) { u.role = 'Immediate cause'; res.steps.push(u); } }
+    else if (key[0] !== 'T') { const t = evHist(P, 'Global mean temperature', ['T'], n, ' °C'); if (t && Math.abs(change(t)) >= 0.2) res.steps.push({ role: 'Immediate cause', text: key[0] === 'sea' ? (change(t) > 0 ? 'a warmer world: ice sheets on land melt into the sea' : 'a colder world: ice sheets on land take water from the sea') : (change(t) > 0 ? 'a warmer world melts ice' : 'a colder world freezes more'), ev: [t] }); }
     const u = explainClimateStep(P, n); if (u) { u.role = res.steps.length ? 'Underlying cause' : 'Immediate cause'; if (key[0] === 'ice') u.ev = u.ev.filter(e => e.path[0] !== 'ice'); if (u.ev.length) res.steps.push(u); }
     if (!res.steps.length) res.none = NONE;
     return res;
@@ -201,6 +208,7 @@
 
   // ---------- the story: what is happening now ----------
   const ORDER = ['extinction', 'collapse', 'climate', 'war', 'leap', 'settlement', 'discovery', 'ordinary'];
+  const years = n => n === 1 ? '1 year' : n + ' years';
   function candidates(P) {
     const h = H(P), out = []; if (h.length < 2) return out;
     const last = h[h.length - 1], prev = h[h.length - 2], back = n => h[Math.max(0, h.length - 1 - n)];
@@ -212,11 +220,11 @@
       out.push({ kind: 'extinction', key: 'ext:' + k + id, text: `${name} has died out.`, sub: { type: nm, id: +id } }); }
     // collapse: an animal lineage or a town down by 40% / 25% in five years; or all animals down a quarter
     const b5 = back(5);
-    for (const id of Object.keys(last.a || {})) { const p0 = b5.a && b5.a[id] && b5.a[id][0], p1 = last.a[id][0]; if (p0 > 500 && p1 < 0.6 * p0) out.push({ kind: 'collapse', key: 'col:a' + id, text: `${nameOf(P, 'a' + id)} numbers are crashing: ${fmt(p0)} → ${fmt(p1)} in ${yr - b5.y} years.`, sub: { type: 'animal', id: +id } }); }
-    for (const id of Object.keys(last.t || {})) { const s0 = b5.t && b5.t[id] && b5.t[id][0], s1 = last.t[id][0]; if (s0 > 50 && s1 < 0.75 * s0) out.push({ kind: 'collapse', key: 'col:t' + id, text: `${nameOf(P, 't' + id)} is emptying: ${fmt(s0)} → ${fmt(s1)} people in ${yr - b5.y} years.`, sub: { type: 'town', id: +id } }); }
+    for (const id of Object.keys(last.a || {})) { const p0 = b5.a && b5.a[id] && b5.a[id][0], p1 = last.a[id][0]; if (p0 > 500 && p1 < 0.6 * p0) out.push({ kind: 'collapse', key: 'col:a' + id, text: `${nameOf(P, 'a' + id)} numbers are crashing: ${fmt(p0)} → ${fmt(p1)} in ${years(yr - b5.y)}.`, sub: { type: 'animal', id: +id } }); }
+    for (const id of Object.keys(last.t || {})) { const s0 = b5.t && b5.t[id] && b5.t[id][0], s1 = last.t[id][0]; if (s0 > 50 && s1 < 0.75 * s0) out.push({ kind: 'collapse', key: 'col:t' + id, text: `${nameOf(P, 't' + id)} is emptying: ${fmt(s0)} → ${fmt(s1)} people in ${years(yr - b5.y)}.`, sub: { type: 'town', id: +id } }); }
     // climate crisis
     const b10 = back(10);
-    if (Math.abs(last.T - b10.T) >= 1.5) out.push({ kind: 'climate', key: 'cli:T' + Math.round(last.T), text: `The world is ${last.T > b10.T ? 'warming' : 'cooling'} fast: ${fmt(b10.T)} → ${fmt(last.T)} °C in ${yr - b10.y} years.`, sub: { type: 'climate', what: 'T' } });
+    if (Math.abs(last.T - b10.T) >= 1.5) out.push({ kind: 'climate', key: 'cli:T' + Math.round(last.T), text: `The world is ${last.T > b10.T ? 'warming' : 'cooling'} fast: ${fmt(b10.T)} → ${fmt(last.T)} °C in ${years(yr - b10.y)}.`, sub: { type: 'climate', what: 'T' } });
     if (Math.abs(last.ice - b10.ice) >= 0.05) out.push({ kind: 'climate', key: 'cli:ice' + Math.round(last.ice * 20), text: `Ice is ${last.ice > b10.ice ? 'spreading' : 'retreating'}: ${Math.round(b10.ice * 100)}% → ${Math.round(last.ice * 100)}% of the surface.`, sub: { type: 'climate', what: 'ice' } });
     if (Math.abs(last.sea - b10.sea) >= 30) out.push({ kind: 'climate', key: 'cli:sea' + Math.round(last.sea / 10), text: `The sea is ${last.sea > b10.sea ? 'rising' : 'falling'}: ${fmt(b10.sea)} → ${fmt(last.sea)} m.`, sub: { type: 'climate', what: 'sea' } });
     // war
@@ -235,9 +243,9 @@
       out.push({ kind: e.k === 'wonder' ? 'ordinary' : 'collapse', key: 'led:' + e.id, text: e.text + '.', sub: { type: 'event', id: e.id } });
     // ordinary change: the biggest relative move among the world's measures and the largest lineages
     const ord = [];
-    const mv = (label, v0, v1, sub, unit) => { if (v0 && Math.abs((v1 - v0) / v0) > 0.03) ord.push({ r: Math.abs((v1 - v0) / v0), text: `${label} ${v1 > v0 ? 'rising' : 'falling'}: ${fmt(v0)}${unit || ''} → ${fmt(v1)}${unit || ''} in ${yr - b10.y} years.`, sub, key: 'ord:' + label }); };
-    mv('Plant cover', b10.plants, last.plants, { type: 'climate', what: 'T' });
-    mv('Rain on land', b10.landRain, last.landRain, { type: 'climate', what: 'T' }, ' mm');
+    const mv = (label, v0, v1, sub, unit) => { if (v0 && Math.abs((v1 - v0) / v0) > 0.03) ord.push({ r: Math.abs((v1 - v0) / v0), text: `${label} ${v1 > v0 ? 'rising' : 'falling'}: ${fmt(v0)}${unit || ''} → ${fmt(v1)}${unit || ''} in ${years(yr - b10.y)}.`, sub, key: 'ord:' + label }); };
+    mv('Plant cover', b10.plants, last.plants, { type: 'climate', what: 'plants' });
+    mv('Rain on land', b10.landRain, last.landRain, { type: 'climate', what: 'rain' }, ' mm');
     for (const id of Object.keys(last.a || {})) if (b10.a && b10.a[id]) mv(nameOf(P, 'a' + id) + ' numbers', b10.a[id][0], last.a[id][0], { type: 'animal', id: +id });
     for (const id of Object.keys(last.t || {})) if (b10.t && b10.t[id]) mv('People in ' + nameOf(P, 't' + id), b10.t[id][0], last.t[id][0], { type: 'town', id: +id });
     ord.sort((a, b) => b.r - a.r); for (const o of ord.slice(0, 3)) out.push({ kind: 'ordinary', key: o.key, text: o.text, sub: o.sub });
