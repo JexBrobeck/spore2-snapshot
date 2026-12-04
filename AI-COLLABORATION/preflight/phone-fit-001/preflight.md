@@ -25,7 +25,7 @@ Spec: `AI-COLLABORATION/director/CLAUDE-001/SPEC-PHONE-FIT-001.md` (Amendment A 
 | `goals.js` | +1/−1 | goals chip | its 2 s check (which rewrites the Goals chip in `.fr-status`) skips while a finger is busy — found by the page-wide half of PF-A15 |
 | `input.js` | +1 | exposes the existing rule | `window.__fingerBusy = fingerBusy` only; no tap logic changed |
 | `saves.js` | +4/−1 | PF-10 guard (protected file, submitted for acceptance) | the autosave status message waits for the lift instead of rewriting `savemsg` under a finger; no save data, schema or RNG change |
-| `AI-COLLABORATION/preflight/phone-fit-001/` | new | evidence | checks, runner, negative controls, this preflight |
+| `AI-COLLABORATION/preflight/phone-fit-001/` | new | evidence | checks, runner (`ORIGIN`/`FONTS` for the deployed origin), negative controls, this preflight — the candidate's single preflight document |
 
 Amendment C authorises the timer files and the one-line export of the existing `fingerBusy()`; `goals.js` is the same rule applied to the Goals chip that PF-A15's page-wide observer found rewriting under a held banner. `git diff --name-only 61b09cd` is exactly `frame.css`, `frame.js`, `frontdoor.js`, `story.js`, `goals.js`, `mapui.js` and `input.js`. No protected file
 (`sim.js`, `culture.js`, `speech.js`, `closeup.js`, `editor.js`, `view.js`, `powers.js`, tests, references,
@@ -175,6 +175,21 @@ banner was still shown at the end (`after.inClass`), so the touch did not land i
 INCONCLUSIVE per PF-F06 — not passes; the recorded run executed it and passed. A15h remains INCONCLUSIVE on WebKit with the
 other four synthetic-gesture subchecks, so that run exits 2 by design. PF-F03's app-side evidence is unchanged: the removal
 re-checks the guard and defers, and the recorded run shows the banner surviving the touch and leaving afterwards.
+
+### Deployed origin (TRAJECTORY-001)
+
+The runner now takes `ORIGIN=https://…` (the local server is bypassed) and `FONTS=real` (Google Fonts are not aborted);
+with neither set it behaves exactly as the recorded runs above, and 360×740 was re-run after that change: 60 passed,
+0 failed. A smoke run against `https://jexbrobeck.github.io/spore2-snapshot/` at 400×850 with real fonts returns
+HTTP 200, 26 font faces from `fonts.gstatic.com`, a 32 px crumb row and no page errors — the HTTPS/remote-font path
+works.
+
+That origin serves a build older than this candidate: `--crumbH` is unset and `window.__fingerBusy` is undefined, the
+clock is already expanded and `.fr-advice .fr-advice-why` is absent, so the suite stops at PF-A2 (4 passed, 6 failed,
+`checks-deployed-precandidate-400x850.log`). Those failures describe the deployed build, not this candidate, and are
+not counted in the table above. **The deployed-origin PHONE-FIT run is pending a deployment of this candidate
+(`fae0239`)**; it is one command once that build is live: `ORIGIN=https://jexbrobeck.github.io/spore2-snapshot
+FONTS=real BROWSER=chromium W=400 H=850 bun AI-COLLABORATION/preflight/phone-fit-001/run-phone-fit.js`.
 
 **PF-10 finding, fixed in a protected file (submitted).** A15a caught the autosave status writer changing
 `savemsg[data-kind]` under a held finger. The `saves.js` change is one line: `say()` defers the message write to the lift,
