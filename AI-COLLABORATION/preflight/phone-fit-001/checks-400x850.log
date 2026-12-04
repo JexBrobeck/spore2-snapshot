@@ -4,21 +4,28 @@ PASS PF-A1b both Why? present and topmost (expanded) — {"banner":true,"advice"
 PF-A2a readout {"open":true,"why":{"sub":{"type":"climate","what":"T"},"ex":{"title":"Global mean temperature","observation":"Not enough years recorded yet to say.","none":"No clear cause recorded: the numbers the game keeps do not show what drove this.","steps":[],"inferred":true}}}
 PASS PF-A2a banner Why? opens the banner's climate subject — {"type":"climate","what":"T"}
 PASS PF-A2b Next card Why? answers for the advice itself (and its animal when named) — {"named":null,"sub":null,"obs":true}
-PASS PF-A13 toast inside the viewport and above every card — {"x":8,"y":278,"r":198,"b":371.25,"w":190,"h":93.25,"top":true,"z":"auto"}
+PASS PF-A2c banner Why? in the collapsed panel opens its climate subject — {"type":"climate","what":"T"}
+PASS PF-A2d Next card Why? in the collapsed panel answers for the advice — {"obs":true}
+PASS PF-A13 toast inside the viewport and above every card — {"x":8,"y":216,"r":198,"b":309.25,"w":190,"h":93.25,"top":true,"z":"auto"}
 PASS PF-A6 no intersections between clock, crumbs, toast, Next, views, layers, zoom, card — none
 PASS PF-A6b every band inside the viewport — 9 bands
 PASS PF-A6c no intersections with the clock collapsed — none
-PASS PF-A12 700 ms long press selects no UI text — ""
+PASS PF-A12a 700 ms long press on a panel selects no UI text — ""
+PASS PF-A12b 700 ms long press on the map selects no text — ""
+PASS PF-A12c chrome is user-select:none / callout:none and fields stay selectable — {"ui":"none","callout":"","field":"text"}
 PASS PF-A3a collapsed clock ≤64 px with Play, current speed and Deep time — {"h":52,"play":{"t":"Play","w":43.328125,"h":44,"in":true},"x":{"t":"×1","w":50,"h":44,"in":true},"dt":{"t":"Deep timeOff","w":66,"h":44,"in":true},"speedBtns":0,"rate":{"t":"Paused","w":0,"h":0,"in":false}}
 PASS PF-A3b the collapsed speed control changes speed — ×1 → ×4
 PASS PF-A3c Deep time is tappable while collapsed — Deep timeOff → Deep time10 yr
 PASS PF-A3d expanded clock shows every speed, Deep time, rate and Recent events exists — {"speeds":4,"dt":true,"rate":true,"recent":true}
+PASS PF-A3f Recent events is on screen and topmost when expanded — {"text":"Recent events (0)","in":true,"top":true,"x":217.5,"y":241.96875}
+PASS PF-A3g Recent events opens from the expanded clock — true
 PASS PF-A3e the folded/expanded choice survives a reload — {"stored":"1","c":true,"v":"1"}
 PASS PF-A10 a ≥10 px drag opens no card and terraforms nothing — {"same":true,"point":{"x":325.5,"y":691.5,"ok":true},"card":false,"probe":false}
 PASS PF-A10b a still tap still selects — {"probe":true,"card":false}
-PASS PF-A11 every 24 px of the map returns the canvas except under a control — []
-PASS PF-A4a toolbar frame stays put and scrolls inside its clip — {"stationary":true,"scroll":[0,0],"clipped":{"out":[],"belowTool":false}}
-PASS PF-A4b a 300 px swipe over the toolbar activates no tool and changes nothing — {"same":true}
+PASS PF-A11a every 24 px of the map returns the canvas except under a control (collapsed) — []
+PASS PF-A11b every 24 px of the map returns the canvas except under a control (expanded) — []
+PASS PF-A4a toolbar frame stays put through drags in four directions and scrolls inside its clip — {"stationary":true,"scroll":[0,285],"clipped":{"out":[],"belowTool":false},"frames":[[[0,300],268],[[0,-300],268],[[-170,0],268],[[170,0],268]]}
+PASS PF-A4b a 300 px swipe over the toolbar activates no tool and changes nothing — {"same":true,"pressed":["inspect","inspect"]}
 PASS PF-A14 Tools button stays visible and topmost with the rail open — {"r":{"x":8,"y":686,"w":79.96875,"h":38,"b":724,"r":87.96875},"top":true}
 PASS PF-A5a a real tap opens the animal card with Mark line, Evolve and Close — [{"a":"mark","on":true},{"a":"evolve","on":true},{"a":"close","on":true}]
 PASS PF-A5b Close is on screen and topmost before scrolling — {"x":275.34375,"y":733,"top":true,"in":true}
@@ -26,6 +33,6 @@ PASS PF-A5c a real swipe scrolls the card while Close, Evolve and Mark stay reac
 PASS PF-A5d Evolve opens this organism in the editor — {"open":true,"parent":"50","id":"50"}
 PASS PF-A5e Evolve and Devolve are touch-reachable in the editor — {"evolve":true,"devolve":true,"dis":[false,false]}
 PASS PF-A5f a real tap on Evolve adds a level — {"roots":3,"stem":1,"branches":0,"leaves":2,"repro":2} → {"roots":4,"stem":1,"branches":0,"leaves":2,"repro":2}
-PHONE-FIT: 27 passed, 0 failed, 0 inconclusive
+PHONE-FIT: 34 passed, 0 failed, 0 inconclusive
 page errors: none
-runner chromium 400x850: 27 passed, 0 failed/unknown — ok
+runner chromium 400x850: 34 passed, 0 failed/unknown — ok

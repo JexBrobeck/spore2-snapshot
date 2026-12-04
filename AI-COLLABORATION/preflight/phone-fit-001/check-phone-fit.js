@@ -107,6 +107,19 @@ module.exports = async (page, log, env = {}) => {
   const advRight = !!(advWhy && advWhy.open && advWhy.why && advWhy.why.ex && advWhy.why.ex.observation === adviceText && (adviceNamed ? (advSub && advSub.type === 'animal' && !!(__planet.animals || []).find(a => a.id === advSub.id && a.name === adviceNamed)) : true));
   check('PF-A2b Next card Why? answers for the advice itself (and its animal when named)', advRight, JSON.stringify({ named: adviceNamed, sub: advSub, obs: !!(advWhy && advWhy.why && advWhy.why.ex && advWhy.why.ex.observation === adviceText) }));
   await page.evaluate(() => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; });
+  /* Amendment A2: the same two taps in the collapsed clock state */
+  await page.evaluate(() => { const st = document.getElementById('stage'); if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
+  await s(300);
+  await forceBanner();
+  let bannerWhy2 = null;
+  try { await page.locator('.fr-banner', { hasText: 'global temperature' }).locator('.fr-why').first().tap({ timeout: 14000 }); await s(450); bannerWhy2 = await page.evaluate(() => { const o = document.querySelector('.st-why'); return { open: !!o && !o.hidden, why: window.__lastWhy || null }; }); } catch (e) { bannerWhy2 = { missing: String(e && e.message || e).split('\n')[0] }; }
+  check('PF-A2c banner Why? in the collapsed panel opens its climate subject', !!(bannerWhy2 && bannerWhy2.open && bannerWhy2.why && bannerWhy2.why.sub && bannerWhy2.why.sub.type === 'climate'), JSON.stringify(bannerWhy2 && (bannerWhy2.open ? bannerWhy2.why && bannerWhy2.why.sub : bannerWhy2)));
+  await page.evaluate(() => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; });
+  await s(200);
+  const advText2 = await page.evaluate(() => document.getElementById('advicetext').textContent);
+  const advWhy2 = await tapWhy('#advice .fr-advice-why');
+  check('PF-A2d Next card Why? in the collapsed panel answers for the advice', !!(advWhy2 && advWhy2.open && advWhy2.why && advWhy2.why.ex && advWhy2.why.ex.observation === advText2), JSON.stringify({ obs: !!(advWhy2 && advWhy2.why && advWhy2.why.ex && advWhy2.why.ex.observation === advText2) }));
+  await page.evaluate(() => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; });
 
   // ---------- PF-A13: toasts fully visible and topmost ----------
   let toast = null;
@@ -155,7 +168,11 @@ module.exports = async (page, log, env = {}) => {
       const r = ar || sr; await longPress(r.x + 8, r.y + Math.min(14, r.h / 2), 700);
       sel = await page.evaluate(() => String(window.getSelection ? getSelection().toString() : ''));
     }
-    check('PF-A12 700 ms long press selects no UI text', ar || sr ? sel === '' : null, JSON.stringify(sel));
+    let mapSel = 'not run'; const mr = await rect('#map'); if (mr) { await longPress(mr.x + mr.w * 0.62, mr.y + mr.h * 0.62, 700); mapSel = await page.evaluate(() => String(window.getSelection ? getSelection().toString() : '')); }
+    const css = await page.evaluate(() => { const st = document.getElementById('stage'), cs = getComputedStyle(st); const f = document.querySelector('#find') || document.querySelector('input:not([type=hidden])'); const fs = f ? getComputedStyle(f) : null; return { ui: cs.userSelect || cs.webkitUserSelect || '', callout: cs.webkitTouchCallout || '', field: fs ? (fs.userSelect || fs.webkitUserSelect || '') : 'no field' }; });
+    check('PF-A12a 700 ms long press on a panel selects no UI text', ar || sr ? sel === '' : null, JSON.stringify(sel));
+    check('PF-A12b 700 ms long press on the map selects no text', mr ? mapSel === '' : null, JSON.stringify(mapSel));
+    check('PF-A12c chrome is user-select:none / callout:none and fields stay selectable', css.ui === 'none' && (css.callout === 'none' || css.callout === '') && css.field !== 'none', JSON.stringify(css));
   }
 
   // ---------- PF-A3: collapsed clock is compact and complete; state survives reload ----------
@@ -179,6 +196,10 @@ module.exports = async (page, log, env = {}) => {
     await page.evaluate(() => document.querySelector('.fr-tc').click()); await s(250);
     const e = await page.evaluate(() => ({ speeds: [...document.querySelectorAll('.fr-speed button')].filter(b => b.getBoundingClientRect().width > 0).length, dt: !!document.querySelector('.fr-dt').getBoundingClientRect().height, rate: !!document.querySelector('.fr-rate').getBoundingClientRect().height, recent: !!document.querySelector('.fr-recent-btn') }));
     check('PF-A3d expanded clock shows every speed, Deep time, rate and Recent events exists', e.speeds === 4 && e.dt && e.rate && e.recent, JSON.stringify(e));
+    const recent = await page.evaluate(() => { const b = document.querySelector('.fr-recent-btn'); if (!b) return null; const r = b.getBoundingClientRect(), q = { x: r.x + r.width / 2, y: r.y + r.height / 2 }; const hit = document.elementFromPoint(q.x, q.y); return { text: b.textContent.trim(), in: r.top >= 0 && r.bottom <= innerHeight && r.width > 0, top: !!(hit && (hit === b || b.contains(hit))), ...q }; });
+    check('PF-A3f Recent events is on screen and topmost when expanded', !!(recent && recent.in && recent.top), JSON.stringify(recent));
+    if (recent) { await tap(recent.x, recent.y); await s(300); const open = await page.evaluate(() => { const p = document.getElementById('frrecent'); return !!p && !p.hidden; }); check('PF-A3g Recent events opens from the expanded clock', open, JSON.stringify(open)); await page.evaluate(() => { const x = document.querySelector('.fr-recent-x'); if (x) x.click(); }); }
+    else check('PF-A3g Recent events opens from the expanded clock', null, 'button missing');
     await page.evaluate(() => document.querySelector('.fr-tc').click()); await s(150);
     const stored = await page.evaluate(() => localStorage.getItem('spore2time'));
     await page.reload({ waitUntil: 'load' }); await s(3200);
@@ -209,7 +230,7 @@ module.exports = async (page, log, env = {}) => {
 
   // ---------- PF-A11: the map is the top layer except under a real control ----------
   if (phone) {
-    const bad = await page.evaluate(({ W, H }) => {
+    const gridBad = async () => page.evaluate(({ W, H }) => {
       const out = [];
       for (let y = 280; y <= H - 140; y += 24) for (let x = 12; x <= W - 12; x += 24) {
         const el = document.elementFromPoint(x, y); if (!el) continue;
@@ -220,7 +241,14 @@ module.exports = async (page, log, env = {}) => {
       }
       return out;
     }, { W, H });
-    check('PF-A11 every 24 px of the map returns the canvas except under a control', bad.length === 0, JSON.stringify(bad));
+    const badCollapsed = await gridBad();
+    await page.evaluate(() => { const st = document.getElementById('stage'); if (st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
+    await s(350);
+    const badExpanded = await gridBad();
+    check('PF-A11a every 24 px of the map returns the canvas except under a control (collapsed)', badCollapsed.length === 0, JSON.stringify(badCollapsed));
+    check('PF-A11b every 24 px of the map returns the canvas except under a control (expanded)', badExpanded.length === 0, JSON.stringify(badExpanded));
+    await page.evaluate(() => { const st = document.getElementById('stage'); if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
+    await s(250);
   }
 
   // ---------- PF-A4: the toolbar keeps its frame, clips, and a swipe acts on nothing ----------
@@ -232,20 +260,27 @@ module.exports = async (page, log, env = {}) => {
     await s(500);
     const t0 = await rect('.fr-tools');
     const print0 = await finger();
+    const pressed0 = await page.evaluate(() => [...document.querySelectorAll('[data-tool][aria-pressed="true"]')].map(b => b.dataset.tool).join(','));
     let st0 = await page.evaluate(() => document.querySelector('.fr-tools').scrollTop);
-    if (t0) {
-      await swipe(t0.x + t0.w / 2, t0.y + 20, t0.x + t0.w / 2, t0.y + 20 + 300, 12);
+    const moves = t0 ? [[0, 300], [0, -300], [-170, 0], [170, 0]] : [];
+    const frames = [];
+    for (const [dx, dy] of moves) {
+      const c = { x: Math.min(Math.max(t0.x + t0.w / 2, 20), W - 20), y: Math.min(Math.max(t0.y + t0.h / 2, 160), H - 60) };
+      const ex = Math.min(Math.max(c.x + dx, 12), W - 12), ey = Math.min(Math.max(c.y + dy, 120), H - 20);
+      await swipe(c.x, c.y, ex, ey, 10);
+      frames.push({ d: [dx, dy], r: await rect('.fr-tools') });
     }
     const t1 = await rect('.fr-tools'), st1 = await page.evaluate(() => document.querySelector('.fr-tools').scrollTop), print1 = await finger();
+    const pressed1 = await page.evaluate(() => [...document.querySelectorAll('[data-tool][aria-pressed="true"]')].map(b => b.dataset.tool).join(','));
     const clipped = await page.evaluate(() => {
       const tools = document.querySelector('.fr-tools'), t = tools.getBoundingClientRect(), out = [];
       for (const b of tools.querySelectorAll('.fr-tool')) { const r = b.getBoundingClientRect(); if (r.top > t.bottom || r.bottom < t.top) continue; const e = document.elementFromPoint(Math.min(Math.max(r.x + r.width / 2, t.x + 1), t.right - 1), Math.min(Math.max(r.y + r.height / 2, t.y + 1), t.bottom - 1)); if (e && e.closest('.fr-tool') && !tools.contains(e.closest('.fr-tool'))) out.push(b.textContent.trim()); }
       const below = document.elementFromPoint(t.x + t.width / 2, Math.min(t.bottom + 6, innerHeight - 1));
       return { out, belowTool: !!(below && below.closest('.fr-tool')) };
     });
-    const stationary = t0 && t1 && Math.abs(t0.x - t1.x) < 1 && Math.abs(t0.y - t1.y) < 1 && Math.abs(t0.w - t1.w) < 1;
-    check('PF-A4a toolbar frame stays put and scrolls inside its clip', stationary && !clipped.out.length && !clipped.belowTool, JSON.stringify({ stationary, scroll: [st0, st1], clipped }));
-    check('PF-A4b a 300 px swipe over the toolbar activates no tool and changes nothing', print0 === print1, JSON.stringify({ same: print0 === print1 }));
+    const stationary = t0 && t1 && Math.abs(t0.x - t1.x) < 1 && Math.abs(t0.y - t1.y) < 1 && Math.abs(t0.w - t1.w) < 1 && frames.every(f => f.r && Math.abs(f.r.x - t0.x) < 1 && Math.abs(f.r.y - t0.y) < 1 && Math.abs(f.r.w - t0.w) < 1);
+    check('PF-A4a toolbar frame stays put through drags in four directions and scrolls inside its clip', stationary && !clipped.out.length && !clipped.belowTool, JSON.stringify({ stationary, scroll: [st0, st1], clipped, frames: frames.map(f => f.r && [f.d, Math.round(f.r.y)]) }));
+    check('PF-A4b a 300 px swipe over the toolbar activates no tool and changes nothing', print0 === print1 && pressed0 === pressed1, JSON.stringify({ same: print0 === print1, pressed: [pressed0, pressed1] }));
     await page.evaluate(() => { if (document.getElementById('stage').classList.contains('rail-open')) document.querySelector('.fr-railtoggle').click(); });
     await s(250);
   }

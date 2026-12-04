@@ -4,8 +4,10 @@ PASS PF-A1b both Why? present and topmost (expanded) — {"banner":true,"advice"
 PF-A2a readout {"open":true,"why":{"sub":{"type":"climate","what":"T"},"ex":{"title":"Global mean temperature","observation":"Not enough years recorded yet to say.","none":"No clear cause recorded: the numbers the game keeps do not show what drove this.","steps":[],"inferred":true}}}
 PASS PF-A2a banner Why? opens the banner's climate subject — {"type":"climate","what":"T"}
 PASS PF-A2b Next card Why? answers for the advice itself (and its animal when named) — {"named":null,"sub":null,"obs":true}
+PASS PF-A2c banner Why? in the collapsed panel opens its climate subject — {"type":"climate","what":"T"}
+PASS PF-A2d Next card Why? in the collapsed panel answers for the advice — {"obs":true}
 PASS PF-A13 toast inside the viewport and above every card — {"x":473.953125,"y":156,"r":926.046875,"b":196,"w":452.09375,"h":40,"top":true,"z":"auto"}
 PASS PF-A7 desktop top bands do not intersect — none
-PHONE-FIT: 7 passed, 0 failed, 0 inconclusive
+PHONE-FIT: 9 passed, 0 failed, 0 inconclusive
 page errors: none
-runner chromium 1400x850: 7 passed, 0 failed/unknown — ok
+runner chromium 1400x850: 9 passed, 0 failed/unknown — ok
