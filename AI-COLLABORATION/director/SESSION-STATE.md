@@ -30,7 +30,7 @@
 | 6 | CAL-PILOT-001 | Codex | infra `26aa0c2` | research only | Fix HA3-04a–d before readiness; after #2–#5 |
 
 ## Auditor queue (GPT-6.2)
-Deltas as they arrive: **SPEC-SETTLE-001 freeze confirmation**, PHONE-FIT (rebased onto `dda1d64`), SETTLE design draft 2, WHY-SUBJECT.
+Deltas as they arrive: **PHONE-FIT r2 `6ac13a1`** (rebased onto `602af10`), SETTLE design draft 2, WHY-SUBJECT.
 
 ## Milestones
 `TRAJECTORY-001.md` (frozen, DIR-D134). Current: **M1 Trustworthy planet**.
