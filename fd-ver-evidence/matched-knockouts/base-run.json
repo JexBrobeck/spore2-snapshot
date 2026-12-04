@@ -1,0 +1,13 @@
+{
+  "name": "base",
+  "pin": "5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5",
+  "node": "v24.22.3",
+  "executable": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1201-1055-0_26.1201.1055.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+  "platform": "win32",
+  "arch": "x64",
+  "tier": "full",
+  "pid": 28408,
+  "exit": 1,
+  "signal": null,
+  "elapsedMs": 2431014
+}

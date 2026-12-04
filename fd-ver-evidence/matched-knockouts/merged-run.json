@@ -1,0 +1,13 @@
+{
+  "name": "merged",
+  "pin": "9c17548ae26d0cf06ff28f275d94bbfb1a48294a",
+  "node": "v24.22.3",
+  "executable": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1201-1055-0_26.1201.1055.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+  "platform": "win32",
+  "arch": "x64",
+  "tier": "full",
+  "pid": 30644,
+  "exit": 1,
+  "signal": null,
+  "elapsedMs": 2389912
+}
