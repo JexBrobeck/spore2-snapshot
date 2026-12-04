@@ -1,0 +1,8 @@
+b11-old diagnostic exit=1
+b11-old state probe exit=0
+b63-old diagnostic exit=1
+b63-old state probe exit=0
+5011-old diagnostic exit=1
+5011-old state probe exit=0
+5011-current diagnostic exit=1
+5011-current state probe exit=0

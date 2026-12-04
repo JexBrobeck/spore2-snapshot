@@ -1,0 +1,11 @@
+PASS A people whose towns stand by a river, and who tell of their past, holds the river holy — expected the river gives life, measured river
+PASS …one spirit of the land only — expected one, measured river
+PASS …with its rite place in a river town, and the measure in the ledger — expected a shrine at the river, river share recorded, measured Ford: a shrine at the river; share of their towns on a great river: 0.67
+PASS Rites cost offerings from the town's stores — expected stores fall, measured 0.990 → 0.980
+PASS Each rite place has a keeper, one a generation — expected named, the same next year, measured Tesri, then Kalri sixty years on
+PASS Beliefs travel along trade routes to a people who understand them — expected the Hillfolk take up the river, measured 1022: The Hillfolk took up the belief of the Rivermen that the river gives life
+PASS A people's pride does not travel — expected no chosen, measured river
+PASS A people that fears strangers takes up none of their beliefs — expected none, measured strangers, gods
+PASS Over 300 years (settled, seed 4): beliefs of the land, and converts — expected both, measured 324 The Zelverholmi took up the belief of the Elwymari that the mountain is holy | 321 The Elwymari came to believe that the mountain is holy | 252 The Zelverholmi came to believe that the sea gives and takes | 194 The Elwymari came to believe that the mountain is holy | 159 The Korkorfordi came to believe that the gods are angry and must be fed | 159 The Gripper came to believe that the gods are angry and must be fed | 142 The Korkorfordi came to believe that the sea gives and takes | 101 The Zelverholmi came to believe that the gods are angry and must be fed | 48 The Gripper came to believe that the river gives life
+9 passed, 0 failed
+NUMBERS {"beliefs2.land":6,"beliefs2.converts":1}

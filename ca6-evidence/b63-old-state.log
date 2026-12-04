@@ -1,0 +1,114 @@
+{
+  "identity": {
+    "commit": "b63eb2eae130b9139f1f852a86da28d8110b1612",
+    "root": "C:\\Projects\\spore2-snapshot\\ca6-historical-b63",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "arch": "x64",
+    "fixtureBlob": "d64fbc662872278968007c6ea8f1107a77b6bde0",
+    "fixtureSha256": "a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6"
+  },
+  "digests": {
+    "full": "58b00dc47b11db82",
+    "withoutArchive": "9f6852e4b03a6e85"
+  },
+  "stages": [
+    {
+      "phase": "first annual stages start",
+      "year": 149,
+      "step": 7152
+    },
+    {
+      "phase": "plants",
+      "year": 149,
+      "step": 7152
+    },
+    {
+      "phase": "fungi",
+      "year": 149,
+      "step": 7152
+    },
+    {
+      "phase": "animals",
+      "year": 149,
+      "step": 7152
+    },
+    {
+      "phase": "culture and settlement",
+      "year": 149,
+      "step": 7152
+    },
+    {
+      "phase": "civil",
+      "year": 149,
+      "step": 7152
+    },
+    {
+      "phase": "world",
+      "year": 149,
+      "step": 7152
+    }
+  ],
+  "priorComparison": {
+    "immediateStart": [
+      "T",
+      "Tmax",
+      "Tmean",
+      "Tmin",
+      "Ts",
+      "_accR",
+      "_accT",
+      "_cp",
+      "_dp",
+      "_mn",
+      "_mx",
+      "_order",
+      "_rooted",
+      "_rs",
+      "_space",
+      "_tmp",
+      "_tribute",
+      "_wet",
+      "_ws",
+      "aGraze",
+      "aPred",
+      "albedo",
+      "animTot",
+      "animals",
+      "biomass",
+      "biome",
+      "cloud",
+      "curV",
+      "down",
+      "dug",
+      "elev",
+      "events",
+      "fMyco",
+      "fPara",
+      "fRot",
+      "flow",
+      "fungTot",
+      "hist",
+      "ice",
+      "npp",
+      "owner",
+      "p",
+      "plank",
+      "plantTot",
+      "q",
+      "rain",
+      "realms",
+      "rs",
+      "settlements",
+      "soil",
+      "species",
+      "tide",
+      "upwell",
+      "veg"
+    ],
+    "legacyDeferredStart": [],
+    "end": [
+      "ledger"
+    ]
+  }
+}

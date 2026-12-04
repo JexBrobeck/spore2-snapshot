@@ -1,0 +1,18 @@
+PASS Both worlds begin with the same brains, so the pair is matched — expected every matched species starts identical, measured 30 species over 10 seeds
+PASS The two sides really are different environments — expected days differ in kind and in the hunters' speed, measured all differ
+PASS With one environment on both sides the measure is exactly zero — expected no advantage can be manufactured without a difference, measured 8 sham species, largest 0
+PASS Brains selected in a place do a little better on that place's unseen days — expected mean home advantage above zero, measured 2.152 over 30 species-seeds, 21 positive, 8/10 seeds positive
+snapshot 008622470c12d4f3, 120 rounds at geo 20, seeds 11,22,33,44,55,66,77,88,99,111
+treatment env A 1,0.9,0.72,0.49,1.26,0.4,0.54|0.84|1 | env B 1,0.2,0.72,0,1.26,0.1,0.54|1|1
+  seed 11: Grazer 3.13  Gripper 6.42  Flitter -0.31
+  seed 22: Grazer 2.47  Gripper 10.01  Flitter 1.34
+  seed 33: Grazer 5.90  Gripper -4.24  Flitter 3.07
+  seed 44: Grazer -6.56  Gripper 3.36  Flitter 2.25
+  seed 55: Grazer 7.21  Gripper -1.93  Flitter -2.01
+  seed 66: Grazer -1.25  Gripper -0.21  Flitter -2.84
+  seed 77: Grazer 2.05  Gripper 0.73  Flitter 4.00
+  seed 88: Grazer 8.26  Gripper 5.89  Flitter 4.22
+  seed 99: Grazer 9.29  Gripper 2.56  Flitter 1.45
+  seed 111: Grazer 2.38  Gripper 3.56  Flitter -5.65
+4 passed, 0 failed
+NUMBERS {"mean home advantage":2.152,"species positive":21,"species-seeds":30,"seeds positive":8}

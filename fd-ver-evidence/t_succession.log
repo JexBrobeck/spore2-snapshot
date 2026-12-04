@@ -1,0 +1,12 @@
+PASS seed 4242: a new world starts with no plants, fungi or animals — expected none, measured 0/0/0
+PASS seed 4242: plants, fungi, sea grazers, sea hunters, then land animals (plant eaters, omnivores, hunters) — expected in that order, all within 140 years, measured {"plants":9,"fungi":15,"seaHerb":45,"seaCarn":60,"landHerb":80,"landAny":80,"landOmni":95,"landCarn":101}
+PASS seed 4242: the land animals' first year is also the plant eaters' first year — expected plant eaters first ashore, measured 80 vs 80
+PASS seed 7: a new world starts with no plants, fungi or animals — expected none, measured 0/0/0
+PASS seed 7: plants, fungi, sea grazers, sea hunters, then land animals (plant eaters, omnivores, hunters) — expected in that order, all within 140 years, measured {"plants":6,"fungi":33,"seaHerb":45,"seaCarn":55,"landHerb":80,"landAny":80,"landOmni":95,"landCarn":110}
+PASS seed 7: the land animals' first year is also the plant eaters' first year — expected plant eaters first ashore, measured 80 vs 80
+PASS seed 12: a new world starts with no plants, fungi or animals — expected none, measured 0/0/0
+PASS seed 12: plants, fungi, sea grazers, sea hunters, then land animals (plant eaters, omnivores, hunters) — expected in that order, all within 140 years, measured {"plants":6,"fungi":35,"seaHerb":45,"seaCarn":60,"landHerb":80,"landAny":80,"landOmni":95,"landCarn":110}
+PASS seed 12: the land animals' first year is also the plant eaters' first year — expected plant eaters first ashore, measured 80 vs 80
+PASS With succession switched off a new world starts with all its founders (the old start) — expected all present, measured 7/3/7
+10 passed, 0 failed
+NUMBERS {"succession.4242":{"plants":9,"fungi":15,"seaHerb":45,"seaCarn":60,"landHerb":80,"landAny":80,"landOmni":95,"landCarn":101},"succession.7":{"plants":6,"fungi":33,"seaHerb":45,"seaCarn":55,"landHerb":80,"landAny":80,"landOmni":95,"landCarn":110},"succession.12":{"plants":6,"fungi":35,"seaHerb":45,"seaCarn":60,"landHerb":80,"landAny":80,"landOmni":95,"landCarn":110}}

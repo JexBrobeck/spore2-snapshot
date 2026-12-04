@@ -1,0 +1,15 @@
+PASS An unneeded wall falls into ruin after 80 unpaid years — expected walls 3 → 2, wall part a ruin, measured walls 2, ruin 1070
+PASS The ruin is in the ledger with its reason (years since raiders came) — expected 1 entry, cause "quiet", measured 1 entries: years no one paid to keep them: 80; years since raiders last came: 570
+PASS A ruined wall does not raise the works back — expected still 2, measured 2
+PASS The treasury kept its money — expected unspent, measured 1000000
+PASS A wall raiders still come to is kept up — expected walls 3, paid, measured walls 3, spent 130
+PASS It grows a tower in each raided span — expected 6 → 16 towers, measured 16
+PASS An empty treasury lets even a needed wall fall, and says so — expected ruin, cause the treasury, measured years no one paid to keep them: 80; the treasury of the Test Realm could not pay
+PASS Peoples lean their own way about walls — expected spread > 0.4 within 0.7–1.3, measured 0.73–1.26
+PASS Peoples end with different mixes of works (150 years, realms world) — expected least-alike pair cosine < 0.97, measured 5 peoples with works, least alike 0.594; 308 built, 18 fell to ruin
+PASS What is built is recorded — expected > 0 built entries, measured 308
+PASS The same form, raised by 20 peoples, comes out as different works — expected ≥ 4 different compositions, measured 11
+PASS Each is named by its parts — expected every composed work has its parts in its name, measured 20 of 20
+PASS A great wall stands on nothing and wears no crown — expected ground, none, measured ground, none
+13 passed, 0 failed
+NUMBERS {"shape.peoples":5,"shape.minCos":0.594,"shape.built":308,"shape.ruins":18}

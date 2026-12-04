@@ -1,0 +1,28 @@
+PASS realms.s2w.txt: 30 years with the ledger on and off give the same world — expected equal hashes, measured equal
+PASS realms.s2w.txt: the ledger off writes nothing new — expected no new entries, measured 53
+INFO 120 years from year 1542: entries {"learned":4,"founded":98,"envoy":14,"wonder":16,"built":261,"belief":7,"famine":19,"migrated":6,"conquest":2,"drought":19,"answered":26,"extinct":11,"deluge":7,"abandoned":24,"overhunt":14,"peace":2,"split":2,"turning":3,"decayed":15,"war":1,"restored":2}; counters {"famine":19,"conquest":2,"sack":0,"war":1,"abandoned":24}
+PASS famine: every one the simulation counted has an entry — expected ≥ 19, measured 19
+PASS conquest: every one the simulation counted has an entry — expected ≥ 2, measured 2
+PASS sack: every one the simulation counted has an entry — expected ≥ 0, measured 0
+PASS war: every one the simulation counted has an entry — expected ≥ 1, measured 1
+PASS abandoned: every one the simulation counted has an entry — expected ≥ 24, measured 24
+PASS At least 95% of major entries have a recorded cause — expected ≥ 95%, measured 100% of 180
+PASS Every link points to an earlier entry — expected 0 bad, measured 0 of 56
+PASS The ledger stays inside its size limit — expected < 1.2 MB, measured 149 KB, 601 entries
+PASS Replay: re-running unchanged brings each famine back — expected 5 of 5, measured 5 of 5
+PASS Replay: a full granary (the recorded cause) prevents the famine in at least 4 of 5 — expected ≥ 4 of 5, measured 4 of 5
+PASS Replay: removing an unrelated entry from the ledger changes nothing — expected equal, measured equal
+INFO war drums: raids 6, towns taken or sacked 1, wars begun 1
+PASS War drums: raids happened, so the raid entries are tested on real raids — expected > 0 raids, measured 6
+PASS Every raid the simulation counted is in the ledger — expected 6, measured 6
+PASS Every town taken or sacked is in the ledger — expected ≥ 1, measured 1
+PASS Every war begun is in the ledger, with its first raid as a cause — expected 1, each with a cause, measured 1
+PASS Each raid records its odds and what pressed it — expected all, measured 6 of 6
+INFO forced year: {"learned":3,"founded":4,"raid":12,"conquest":2,"plague":45,"wonder":7,"built":54,"turning":3,"belief":2,"war":2,"restored":2}
+PASS Forced year: the recording code runs without error — expected no error, measured none
+PASS Forced year: raid entries written — expected > 0, measured 12
+PASS Forced year: war entries written — expected > 0, measured 2
+PASS Forced year: towns taken or sacked are written — expected > 0, measured 2
+PASS Forced year: each town taken by raiding links to the raids that took it — expected linked, measured 2 of 2
+23 passed, 0 failed
+NUMBERS {"ledger.entries":601,"ledger.kinds":{"learned":4,"founded":98,"envoy":14,"wonder":16,"built":261,"belief":7,"famine":19,"migrated":6,"conquest":2,"drought":19,"answered":26,"extinct":11,"deluge":7,"abandoned":24,"overhunt":14,"peace":2,"split":2,"turning":3,"decayed":15,"war":1,"restored":2}}

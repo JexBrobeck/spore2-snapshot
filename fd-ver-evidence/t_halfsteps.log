@@ -1,0 +1,7 @@
+PASS Split steps give exactly the world of whole steps (2 years) — expected equal, measured equal, 73 steps came in halves
+PASS The year advances once per completed step, split or not — expected 2 years in 96 steps either way, measured 2 whole, 2 split
+PASS The step counter advances once per completed step, split or not — expected 96 steps either way, measured 96 whole, 96 split
+PASS A half step advances neither the year nor the step counter — expected the year and the counter stand still, measured year 446 (was 446), step 21428 (was 21428)
+PASS A save made between the halves loads and carries on exactly — expected equal, measured equal
+5 passed, 0 failed
+NUMBERS {}

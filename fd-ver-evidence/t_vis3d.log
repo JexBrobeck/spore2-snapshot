@@ -1,0 +1,38 @@
+PASS Twenty picked cells equal the cells their rays were aimed at — expected 20/20, measured 20/20
+PASS A ray that points away from the planet reports no cell — expected 5 misses, measured 5/5
+PASS Orbital angles agree with sysPos within 6.283 → TAU rounding — expected 12/12 within the bound, measured 12/12, worst 0.0058°
+PASS Moon angles equal the 2D system view's formula — expected 9/9, measured 9/9
+PASS Orbit radii are sysPos's log-scaled fractions — expected 5/5, measured 5/5
+PASS Orbit radii rise outward — expected strictly increasing, measured 0.110 0.195 0.241 0.299 0.470
+PASS Every orbit point sits on the one flat plane — expected 5/5, measured 5/5
+PASS Every orbit point keeps its body's radius — expected 5/5, measured 5/5
+PASS Twenty cells round-trip through their texture coordinates — expected 20/20, measured 20/20
+PASS A large desktop buffer stays within 900,000 pixels — expected ≤ 909,000, measured 900,102
+PASS A small box is left at its own size — expected 400×200, measured 400×200
+PASS Device pixel ratio is capped at 2 — expected ≤ 2, measured 1.63
+PASS WebGL is used only when it exists and has not failed; otherwise 2D — expected webgl/webgl/2d/2d/2d, measured as expected
+PASS The 3D maths draws no random numbers — expected 0 calls, measured 0 calls
+PASS The same inputs give bit-identical outputs — expected identical, measured identical
+PASS The globe's light comes from the star's side at two orbital positions — expected 2/2 opposite, measured t0: dot -1.000, |xz| 1.000; t182.5: dot -1.000, |xz| 1.000
+PASS A farther moon is drawn farther out — expected at least 0.05 apart, measured 0.494 → 0.700
+PASS Moons clear the planet's surface — expected > 0.30, measured 0.494
+PASS Recorded distances give a stable, increasing order — expected stable and increasing, measured 0.494 0.598 0.700
+PASS The structural key is stable for identical structure — expected same key, measured [42,[[1,1,[1]]]]
+PASS A moon's mass change rebuilds the scene — expected different key, measured [42,[[1,1,[2]]]]
+PASS A moon count change rebuilds the scene — expected different key, measured [42,[[1,1,[]]]]
+PASS A second moon with its own mass changes the key — expected different key, measured different
+PASS A claim change rebuilds the scene — expected different key, measured [42,[[0,1,[1]]]]
+PASS A body size change rebuilds the scene — expected different key, measured [42,[[1,1.5,[1]]]]
+PASS A moon's recorded distance does not rebuild it — expected same key, measured same
+PASS Moon order survives in the key — expected different keys, measured ordered
+PASS An unrelated property change does not rebuild it — expected same key, measured same
+PASS Two moons of mass 1 and one moon of mass 1.1 get different keys — expected different keys, measured [7,[[1,1,[1,1]]]] vs [7,[[1,1,[1.1]]]]
+PASS The audit's example — moons 1 and 2 versus one moon 1.2 — also differs — expected different keys, measured [7,[[1,1,[2,1]]]] vs [7,[[1,1,[1.2]]]]
+PASS All 57 distinct moon-mass lists of length 0–2 get distinct keys — expected 0 collisions, measured 57/57 distinct
+PASS Malformed and out-of-range masses normalise to one number in 0–2 — expected 14/14, measured 14/14
+PASS A missing moon record itself normalises to 0 — expected 0, measured 0
+PASS The key encodes the same mass the geometry is built from — expected 14/14, measured 14/14
+PASS Malformed masses do not rebuild a scene whose mass is already 0 — expected same key, measured same
+PASS Masses above the 2 cap still share a key, as their geometry does — expected same key and radius input, measured same
+36 passed, 0 failed
+NUMBERS {"3d_pick_roundtrip":20,"3d_buffer_px":900102}

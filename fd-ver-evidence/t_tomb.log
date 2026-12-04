@@ -1,0 +1,45 @@
+PASS A v2 world with no death archive loads — expected undefined, measured undefined
+PASS The same world passes load validation unchanged — expected accepted, measured accepted
+PASS Two admissions give len 2 — expected 2, measured 2
+PASS why is 1 for every tombstone — expected 1,1, measured 1,1
+PASS A replacement does not grow the ring — expected 2, measured 2
+PASS A replacement moves the id to the newest slot — expected 22,11, measured 22,11
+PASS The slot a replacement vacated is cleared — expected 0, measured 0
+PASS 256 admissions fill the ring without a drop — expected 256,0, measured 256,0
+PASS The 257th admission drops exactly one — expected 1,256, measured 1,256
+PASS It dropped the oldest, not the newest — expected 1001…4242, measured 1001…4242
+PASS A full ring of 256 passes load validation — expected accepted, measured accepted
+PASS A tombstone with why = 2 is refused — expected refused, measured planet Ixlo: a tombstone gives a reason that is not a lost death record (2)
+PASS A non-zero slot past len is refused — expected refused, measured planet Ixlo: a tombstone sits past the ring's length
+PASS Two tombstones for one lineage are refused — expected refused, measured planet Ixlo: two tombstones name the same lineage (1010)
+PASS A tombstone naming no lineage is refused — expected refused, measured planet Ixlo: a tombstone names no lineage (id 0)
+PASS A length past the cap is refused — expected refused, measured planet Ixlo: its tombstone length is not 0 to 256
+PASS tombDropped latches at 65,535 rather than wrapping — expected 65535, measured 65535
+PASS The shape list is capped at 64 — expected 64, measured 64
+PASS 36 shape evictions wrote no tombstone — expected 0,0, measured 0,0
+PASS The chain below its cap evicted nothing — expected 100,0, measured 100,0
+PASS The chain is capped at 256 — expected 256, measured 256
+PASS Every evicted chain entry wrote one tombstone — expected 44, measured 44 tombstones, 44 dropped
+PASS The tombstones name the oldest entries — expected 900…943, measured 900…943
+PASS No tombstoned id is still in the chain — expected none present, measured checked
+PASS A world with an archive survives save and load byte for byte — expected identical, measured identical
+PASS The ring length survives the round trip — expected 44, measured 44
+PASS Every lineage lost in 60 years was recorded once — expected 1, measured 1
+PASS Every tombstone came from a dropped chain entry — expected 0, measured 0 + 0
+PASS Chain ids are real lineage ids — expected all, measured checked
+PASS A complete empty archive is accepted — expected accepted, measured accepted
+PASS An archive with no lists is refused — expected refused, measured planet Ixlo: its death chain list is missing
+PASS An archive with no tombstone block is refused — expected refused, measured planet Ixlo: its tombstone block is missing
+PASS An archive with a missing counter is refused — expected refused, measured planet Ixlo: its deathsTotal count is missing or not a whole number
+PASS An archive whose chain is not a list is refused — expected refused, measured planet Ixlo: its death chain list is missing
+PASS A chain past its cap is refused — expected refused, measured planet Ixlo: its death chain holds 257 entries, more than 256
+PASS A shape list past its cap is refused — expected refused, measured planet Ixlo: its shape list holds 65 entries, more than 64
+PASS A death record that died before it was born is refused — expected refused, measured planet Ixlo: death record 0 has impossible dates
+PASS A death record naming no lineage is refused — expected refused, measured planet Ixlo: death record 0 names no lineage
+PASS Two death records for one lineage are refused — expected refused, measured planet Ixlo: two death records name the same lineage (5)
+PASS A death record dated after the world is refused — expected refused, measured planet Ixlo: death record 0 died after the world's year
+PASS A shape holding more cells than the map is refused — expected refused, measured planet Ixlo: shape 0 holds an impossible number of cells
+PASS A protected ancestor survives while the oldest unprotected entry is evicted — expected 500 and 600 held, 501 evicted, measured 501 present: false, tomb[0] 501
+PASS Protection follows a parent chain past 128 hops — expected 200, measured 200
+43 passed, 0 failed
+NUMBERS {"deaths.60yr":1,"deathsLost.60yr":1,"tomb.len.forced":44}

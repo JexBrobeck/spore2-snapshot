@@ -1,0 +1,8 @@
+PASS wartorn.s2w.txt: save part-way at 87 points (20 inside town life) → load → carry on = straight run — expected all equal, measured all equal
+PASS wartorn.s2w.txt: the year's work used the build 61 layout — expected v 61 seen, measured yes
+PASS mature.s2w.txt: save part-way at 93 points (20 inside town life) → load → carry on = straight run — expected all equal, measured all equal
+PASS mature.s2w.txt: the year's work used the build 61 layout — expected v 61 seen, measured yes
+PASS seafaring.s2w.txt: save part-way at 78 points (20 inside town life) → load → carry on = straight run — expected all equal, measured all equal
+PASS seafaring.s2w.txt: the year's work used the build 61 layout — expected v 61 seen, measured yes
+6 passed, 0 failed
+NUMBERS {"slices.wartorn.s2w.txt":"8744144951485b71","slices.mature.s2w.txt":"5020463554a23491","slices.seafaring.s2w.txt":"f65257f51320370e"}

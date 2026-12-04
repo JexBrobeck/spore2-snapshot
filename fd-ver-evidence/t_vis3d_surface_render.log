@@ -1,0 +1,12 @@
+PASS Animal batching has thirteen shared part geometries — expected 13 geometries, measured 13
+PASS The animal render path builds part matrices without throwing — expected no exception, measured rendered 1
+PASS The rendered animal count resets each frame instead of accumulating — expected 1,1,1, measured 1,1,1
+PASS Debug reports one visible agent and no hidden agent — expected 1 / 0 / 1, measured 1 / 0 / 1
+PASS Draw calls stay inside thirteen animal categories plus terrain and water — expected <= 15 total calls, measured 10
+PASS The animal path draws triangles and creates the shared geometries — expected > 0 and >= 13, measured 8481 tris, 15 geoms
+PASS No plants or fungi are invented for an animal-only tile — expected 0 / 0, measured 0 / 0
+PASS A neighbouring relief change refreshes the rendered terrain window — expected a taller neighbour window, measured 0.84 → 3.36
+PASS An agent outside the crop is hidden, not counted as rendered — expected 0 drawn / 1 hidden, measured 0 / 1
+PASS A returning agent is counted once, not cumulatively — expected 1, measured 1
+10 passed, 0 failed
+NUMBERS {}

@@ -1,0 +1,816 @@
+{
+  "base": {
+    "commit": "b11e7f9aab349564991d7b01232bc36bfcd81bee",
+    "root": "C:\\Projects\\spore2-snapshot\\ca6-historical-b11",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "arch": "x64",
+    "fixtureBlob": "d64fbc662872278968007c6ea8f1107a77b6bde0",
+    "fixtureSha256": "a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6"
+  },
+  "other": {
+    "commit": "b63eb2eae130b9139f1f852a86da28d8110b1612",
+    "root": "C:\\Projects\\spore2-snapshot\\ca6-historical-b63",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "arch": "x64",
+    "fixtureBlob": "d64fbc662872278968007c6ea8f1107a77b6bde0",
+    "fixtureSha256": "a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6"
+  },
+  "baseline": {
+    "full": "58b00dc47b11db82",
+    "withoutArchive": "9f6852e4b03a6e85"
+  },
+  "comparison": {
+    "full": "58b00dc47b11db82",
+    "withoutArchive": "9f6852e4b03a6e85"
+  },
+  "sameFixture": true,
+  "firstDifference": null,
+  "rows": [
+    {
+      "phase": "before evolution",
+      "base": [
+        148,
+        7124
+      ],
+      "other": [
+        148,
+        7124
+      ],
+      "different": []
+    },
+    {
+      "phase": "first annual stages start",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "plants",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "fungi",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "animals",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "culture and settlement",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "civil",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "world",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        148,
+        7136
+      ],
+      "other": [
+        148,
+        7136
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        150,
+        7200
+      ],
+      "other": [
+        150,
+        7200
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        151,
+        7248
+      ],
+      "other": [
+        151,
+        7248
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        152,
+        7296
+      ],
+      "other": [
+        152,
+        7296
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        153,
+        7344
+      ],
+      "other": [
+        153,
+        7344
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        154,
+        7392
+      ],
+      "other": [
+        154,
+        7392
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        155,
+        7440
+      ],
+      "other": [
+        155,
+        7440
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        156,
+        7488
+      ],
+      "other": [
+        156,
+        7488
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        157,
+        7536
+      ],
+      "other": [
+        157,
+        7536
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        158,
+        7584
+      ],
+      "other": [
+        158,
+        7584
+      ],
+      "different": []
+    },
+    {
+      "phase": "ten years complete",
+      "base": [
+        158,
+        7604
+      ],
+      "other": [
+        158,
+        7604
+      ],
+      "different": []
+    }
+  ]
+}
+{
+  "base": {
+    "commit": "b11e7f9aab349564991d7b01232bc36bfcd81bee",
+    "root": "C:\\Projects\\spore2-snapshot\\ca6-historical-b11",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "arch": "x64",
+    "fixtureBlob": "d64fbc662872278968007c6ea8f1107a77b6bde0",
+    "fixtureSha256": "a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6"
+  },
+  "other": {
+    "commit": "5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5",
+    "root": "C:\\Projects\\spore2-snapshot\\bl-main",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "arch": "x64",
+    "fixtureBlob": "d64fbc662872278968007c6ea8f1107a77b6bde0",
+    "fixtureSha256": "a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6"
+  },
+  "baseline": {
+    "full": "58b00dc47b11db82",
+    "withoutArchive": "9f6852e4b03a6e85"
+  },
+  "comparison": {
+    "full": "58b00dc47b11db82",
+    "withoutArchive": "9f6852e4b03a6e85"
+  },
+  "sameFixture": true,
+  "firstDifference": null,
+  "rows": [
+    {
+      "phase": "before evolution",
+      "base": [
+        148,
+        7124
+      ],
+      "other": [
+        148,
+        7124
+      ],
+      "different": []
+    },
+    {
+      "phase": "first annual stages start",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "plants",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "fungi",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "animals",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "culture and settlement",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "civil",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "world",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        148,
+        7136
+      ],
+      "other": [
+        148,
+        7136
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        150,
+        7200
+      ],
+      "other": [
+        150,
+        7200
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        151,
+        7248
+      ],
+      "other": [
+        151,
+        7248
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        152,
+        7296
+      ],
+      "other": [
+        152,
+        7296
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        153,
+        7344
+      ],
+      "other": [
+        153,
+        7344
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        154,
+        7392
+      ],
+      "other": [
+        154,
+        7392
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        155,
+        7440
+      ],
+      "other": [
+        155,
+        7440
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        156,
+        7488
+      ],
+      "other": [
+        156,
+        7488
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        157,
+        7536
+      ],
+      "other": [
+        157,
+        7536
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        158,
+        7584
+      ],
+      "other": [
+        158,
+        7584
+      ],
+      "different": []
+    },
+    {
+      "phase": "ten years complete",
+      "base": [
+        158,
+        7604
+      ],
+      "other": [
+        158,
+        7604
+      ],
+      "different": []
+    }
+  ]
+}
+{
+  "base": {
+    "commit": "b11e7f9aab349564991d7b01232bc36bfcd81bee",
+    "root": "C:\\Projects\\spore2-snapshot\\ca6-historical-b11",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "arch": "x64",
+    "fixtureBlob": "d64fbc662872278968007c6ea8f1107a77b6bde0",
+    "fixtureSha256": "a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6"
+  },
+  "other": {
+    "commit": "5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5",
+    "root": "C:\\Projects\\spore2-snapshot\\bl-main",
+    "node": "v24.22.3",
+    "platform": "win32",
+    "arch": "x64",
+    "fixtureBlob": "d64fbc662872278968007c6ea8f1107a77b6bde0",
+    "fixtureSha256": "a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6"
+  },
+  "baseline": {
+    "full": "58b00dc47b11db82",
+    "withoutArchive": "9f6852e4b03a6e85"
+  },
+  "comparison": {
+    "full": "58b00dc47b11db82",
+    "withoutArchive": "9f6852e4b03a6e85"
+  },
+  "sameFixture": true,
+  "firstDifference": null,
+  "rows": [
+    {
+      "phase": "before evolution",
+      "base": [
+        148,
+        7124
+      ],
+      "other": [
+        148,
+        7124
+      ],
+      "different": []
+    },
+    {
+      "phase": "first annual stages start",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "plants",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "fungi",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "animals",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "culture and settlement",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "civil",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "world",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        148,
+        7136
+      ],
+      "other": [
+        148,
+        7136
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        149,
+        7152
+      ],
+      "other": [
+        149,
+        7152
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        150,
+        7200
+      ],
+      "other": [
+        150,
+        7200
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        151,
+        7248
+      ],
+      "other": [
+        151,
+        7248
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        152,
+        7296
+      ],
+      "other": [
+        152,
+        7296
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        153,
+        7344
+      ],
+      "other": [
+        153,
+        7344
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        154,
+        7392
+      ],
+      "other": [
+        154,
+        7392
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        155,
+        7440
+      ],
+      "other": [
+        155,
+        7440
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        156,
+        7488
+      ],
+      "other": [
+        156,
+        7488
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        157,
+        7536
+      ],
+      "other": [
+        157,
+        7536
+      ],
+      "different": []
+    },
+    {
+      "phase": "year complete",
+      "base": [
+        158,
+        7584
+      ],
+      "other": [
+        158,
+        7584
+      ],
+      "different": []
+    },
+    {
+      "phase": "ten years complete",
+      "base": [
+        158,
+        7604
+      ],
+      "other": [
+        158,
+        7604
+      ],
+      "different": []
+    }
+  ]
+}

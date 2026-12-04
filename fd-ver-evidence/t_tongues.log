@@ -1,0 +1,19 @@
+PASS A tongue gains the words asked of it — expected 6 new words, measured one “se”, three “hecheg”, four “chauche”, five “tizaud”, sunrise “gau”, sunset “voathid”
+PASS The core words are untouched — expected unchanged, measured checked
+PASS A neighbour's words are often borrowed — expected about 60% of 60, measured 43 of 60
+PASS Number words drift with sound changes but are kept — expected still there, measured three “hachag”
+PASS A writing people with no writing neighbour draws pictures of its own — expected pictures, measured {"kind":"pictures","seed":3644804085,"from":"","year":1000}
+PASS A people that learns writing beside a writing neighbour takes its script — expected from the Scribes, measured {"kind":"pictures","seed":3644804085,"from":"Scribes","year":1000}
+PASS Pictures become syllables, then letters — expected pictures → syllables → letters, measured syllables → letters
+PASS A neighbour's letters are taken up — expected faster with letters next door, measured syllables
+PASS Farming gives words for sunrise and sunset; writing a word for a hundred — expected yes, measured sunrise “pisu”, hundred “mei”
+PASS An animal of a people with a recorded war is asked why — expected a why question, measured Why did your people go to war?
+PASS It answers with the recorded causes — expected the causes, measured The Askers went to war with the Raiders, to put an end to their raids, in year 1100. It came of this: raids by them; grievances: 2.4. And before that: The Raide
+PASS A writing people follows the cause behind the cause — expected the raid, and its cause, measured And before that: The Raiders of Farholm raided Askholm, because hunger at Farholm: 0.4.
+PASS …in its own words and its own letters — expected spoken and written, measured Kwaza e iez tef pi. / ѣцфц ъ бъф зъл ѣб
+PASS Speech has the exact words — expected an answer, measured Ti the bipufef it.
+PASS "3 times" says three; "to the east" says sunrise — expected has “rauda” and “neingon”, measured Baudau woveir neingon bu yeiyei rauda. (“12 paces east. I have eaten there 3 times.”)
+PASS Over 1,500 years peoples count and find directions — expected yes, measured 4 of 4 count to five or more; 4 have sunrise and sunset
+PASS …and come to write (a note if not yet) — expected recorded, measured Woolback: letters from Gripper; Gripper: letters; Dracori: letters from Gripper; Querulmari: syllables
+17 passed, 0 failed
+NUMBERS {"tongues.peoples":4,"tongues.writers":4}

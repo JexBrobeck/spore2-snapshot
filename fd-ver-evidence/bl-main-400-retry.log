@@ -1,0 +1,8 @@
+Error: EBUSY: resource busy or locked, open 'C:\Users\Brendan\AppData\Local\Temp\fd-ver-01-YKQbOV\DevToolsActivePort'
+    at Object.readFileSync (node:fs:483:20)
+    at C:\Projects\spore2-snapshot\fd-ver-evidence\browser.cjs:27:19 {
+  errno: -4082,
+  code: 'EBUSY',
+  syscall: 'open',
+  path: 'C:\\Users\\Brendan\\AppData\\Local\\Temp\\fd-ver-01-YKQbOV\\DevToolsActivePort'
+}

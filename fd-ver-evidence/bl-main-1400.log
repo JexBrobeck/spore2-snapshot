@@ -1,0 +1,7 @@
+run {"pin":"5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5","width":1400,"title":"Spore 2 Planet Lab"}
+Error: Error: this is not a Spore 2 world file
+    at decode (http://127.0.0.1:57457/saves.js:150:18)
+    at Object.open (http://127.0.0.1:57457/saves.js:286:23)
+    at <anonymous>:4:31
+    at ev (C:\Projects\spore2-snapshot\fd-ver-evidence\browser.cjs:35:150)
+    at async C:\Projects\spore2-snapshot\fd-ver-evidence\browser.cjs:44:5

@@ -1,0 +1,8 @@
+PASS Envoys soften small grievances, not land — expected raids fade faster than land; envoys recorded, measured raids 1.35, land 1.83
+PASS Allied ruling houses wed — expected a marriage, measured The house of H1 of the R1 and the house of H2 of the R2 were joined by a marriage, to bind their alliance
+PASS Three realms allied against one enemy stand as a league — expected a league of three, measured r1,r2,r3
+PASS A side that sued for peace pays tribute after a narrow defeat — expected tribute at a lead of 2, measured the R2 to pay a tenth of their income to the R1 for 50 years, and a truce of 30
+PASS Over 300 years: declared wars, envoys, marriages and alliances — expected all four, measured wars 12 (11 declared), envoys 6, marriages 5, alliances 5, conquests 6
+PASS No war between realms began from a raid alone — expected 0, measured 0
+6 passed, 0 failed
+NUMBERS {"d2.wars":12,"d2.marriages":5,"d2.envoys":6}

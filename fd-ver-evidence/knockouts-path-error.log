@@ -1,0 +1,17 @@
+node:fs:2482
+    return binding.writeFileUtf8(
+                   ^
+
+Error: EPERM: operation not permitted, open 'C:\tmp\ko_raw_full.json'
+    at Object.writeFileSync (node:fs:2482:20)
+    at C:\Projects\spore2-snapshot\fd-ver-01\tests\knockouts.js:127:142
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Promise.all (index 3)
+    at async C:\Projects\spore2-snapshot\fd-ver-01\tests\knockouts.js:127:5 {
+  errno: -4048,
+  code: 'EPERM',
+  syscall: 'open',
+  path: 'C:\\tmp\\ko_raw_full.json'
+}
+
+Node.js v24.22.3

@@ -1,0 +1,81 @@
+PASS a withering plant writes one extinction entry — expected 1 entry, p = 1, measured 1 entries, p = 1
+PASS the entry names the lineage and keeps its id — expected Cilpeline died out, measured Cilpeline died out
+PASS the four-year trigger is recorded — expected a four-year cause, measured [{"w":"fewer than 1 in 10,000 of the land for four years running"},{"f":"share","v":0,"w":"its share of the land at the end","u":""},{"f":"suitability","v":45.892,"w":"the share of land where this lineage still had suitable conditions (suitability at least 0.15)","u":"%"}]
+PASS the end share is recorded — expected share 0, measured {"f":"share","v":0,"w":"its share of the land at the end","u":""}
+PASS suitability is recorded as a share of land, in per cent — expected a percentage in 0…100, measured 45.892%
+PASS and it is described as suitable conditions, never as the climate — expected suitable conditions at 0.15, no climate, measured the share of land where this lineage still had suitable conditions (suitability at least 0.15)
+PASS no cause in the entry claims a climate verdict — expected no "climate", measured ["fewer than 1 in 10,000 of the land for four years running","its share of the land at the end","the share of land where this lineage still had suitable conditions (suitability at least 0.15)"]
+PASS a withering fungus writes its own entry — expected 1 entry for Lelmindix, measured 1 entries, Lelmindix died out
+PASS and its suitability factor is present too — expected a suitability cause, measured {"f":"suitability","v":65.768,"w":"the share of land where this lineage still had suitable conditions (suitability at least 0.15)","u":"%"}
+PASS no suitable land measures as 0% — expected 0, measured 0
+PASS a wither with no suitable land records no suitability factor — expected omitted, measured ["fewer than 1 in 10,000 of the land for four years running","share"]
+PASS and still says nothing about a cause it cannot show — expected no claim, measured [{"w":"fewer than 1 in 10,000 of the land for four years running"},{"f":"share","v":0,"w":"its share of the land at the end","u":""}]
+PASS a cap displacement names both lineages — expected Del was crowded out by Prarleaf, measured Del was crowded out by Prarleaf
+PASS the displacing lineage is kept as a number on the entry — expected 2, measured 2
+PASS the cause states the full world and the live cap — expected cap 14, measured ["the world was full: 14 plant lineages, and a newcomer with a new part took the rarest place","its share of the land at the end"]
+PASS the victim’s share at the end is recorded — expected 0.004, measured {"f":"share","v":0.004,"w":"its share of the land at the end","u":""}
+PASS a lineage the player set down says so — expected says "you set down", measured Del was displaced by Prarleaf, a lineage you set down
+PASS its cause states the cap without claiming an innovation — expected cap 14, no why, measured ["the world was full: 14 plant lineages","its share of the land at the end"]
+PASS an animal crowded out at the cap is recorded — expected names both, measured Chamnith was crowded out by Slathmokor
+PASS and the cause states the animal cap — expected cap 12, measured ["the world was full: 12 animal lineages","its share of the sea at the end"]
+PASS an animal displaced by a design says "you set down" — expected says "you set down", measured Chamnith was displaced by Slathmokor, a lineage you set down
+PASS A1 still writes exactly its existing entry — expected the old wording, two causes, no numbers, measured {"id":1,"k":"extinct","y":1,"text":"Tresax died out","p":11,"pn":"Tresax","c":[{"w":"fewer than 1 in 10,000 of the planet for four years running"},{"f":"share","v":0,"w":"its share of the planet at the end","u":""}]}
+PASS A1 still measures the planet, not the land — expected planet wording, measured ["fewer than 1 in 10,000 of the planet for four years running","its share of the planet at the end"]
+PASS A1 still writes its own entry, unchanged — expected the A1 block as it was, measured present, no helper call
+PASS plant evolution displacement is written by the real pathway — expected one entry, measured after 6 calls
+PASS plant evo: exactly one entry for that displacement — expected 1, measured 1
+PASS plant evo: the lineage removed is the one the entry names — expected gone, archived this year, measured 18
+PASS plant evo: the victim was in the rarest class and old enough to be displaced — expected share ≤ 0.2 %, born ≥ 10 years back, measured 18
+PASS plant evo: the entry names the newcomer the pathway added — expected victim crowded out by newcomer, measured Pois was crowded out by Groskwort
+PASS plant evo: the cap in the entry is the live cap of 14 — expected 14 plant lineages, measured ["the world was full: 14 plant lineages, and a newcomer took the place of the rarest, which held less than 1% of the land","its share of the land at the end"]
+PASS plant design displacement is written by the real pathway — expected ok + one entry, measured {"ok":true,"name":"Kethwort","kind":"moss","suit":0,"cost":12,"cap":30}
+PASS plant design: the entry names the lineage the pathway removed — expected 2, measured 2
+PASS plant design: the entry names the lineage that was set down — expected Kethwort, measured Prousine was displaced by Kethwort, a lineage you set down
+PASS plant design: the cause states the live cap of 14 — expected cap 14, measured ["the world was full: 14 plant lineages","its share of the land at the end"]
+PASS fungus evolution displacement is written by the real pathway — expected one entry, measured after 62 calls
+PASS fungus evo: exactly one entry for that displacement — expected 1, measured 1
+PASS fungus evo: the lineage removed is the one the entry names — expected gone, archived this year, measured 18
+PASS fungus evo: the victim was in the rarest class and old enough to be displaced — expected share ≤ 0.2 %, born ≥ 10 years back, measured 18
+PASS fungus evo: the entry names the newcomer the pathway added — expected victim crowded out by newcomer, measured Raskell was crowded out by Prenmold
+PASS fungus evo: the cap in the entry is the live cap of 10 — expected 10 fungus lineages, measured ["the world was full: 10 fungus lineages, and a newcomer with a new form took the rarest place","its share of the land at the end"]
+PASS fungus design displacement is written by the real pathway — expected ok + one entry, measured {"ok":true,"name":"Douskmold","kind":"decomposer mushroom","suit":0,"cost":22,"cap":70}
+PASS fungus design: the entry names the lineage the pathway removed — expected 9, measured 9
+PASS fungus design: the entry names the lineage that was set down — expected Douskmold, measured Wolseum was displaced by Douskmold, a lineage you set down
+PASS fungus design: the cause states the live cap of 10 — expected cap 10, measured ["the world was full: 10 fungus lineages","its share of the land at the end"]
+PASS animal evolution displacement (A2) is written by the real pathway — expected one entry, measured after 15 calls
+PASS animal evo: exactly one entry for that displacement — expected 1, measured 1
+PASS animal evo: the lineage removed is the one the entry names — expected gone, archived this year, measured 18
+PASS animal evo: the victim was in the rarest class and old enough to be displaced — expected share ≤ 0.2 %, born ≥ 10 years back, measured 18
+PASS animal evo: the entry names the newcomer the pathway added — expected victim crowded out by newcomer, measured Grornul was crowded out by Slokfainul
+PASS animal evo: the cap in the entry is the live cap of 12 — expected 12 animal lineages, measured ["the world was full: 12 animal lineages","its share of the sea at the end"]
+PASS animal design displacement (A3) is written by the real pathway — expected ok + one entry, measured {"ok":true,"name":"Waimon","kind":"sea plant eater","suit":0,"cost":26,"cap":59}
+PASS animal design: the entry names the lineage the pathway removed — expected 12, measured 12
+PASS animal design: the entry names the lineage that was set down — expected Waimon, measured Cax was displaced by Waimon, a lineage you set down
+PASS animal design: the cause states the live cap of 12 — expected cap 12, measured ["the world was full: 12 animal lineages","its share of the sea at the end"]
+PASS a group wipe writes one entry, not one per lineage — expected 1 entry, measured 1 entries for 3 lineages
+PASS the entry is the top lineage’s and names the group — expected p = group = 1, measured p 1, group 1
+PASS and records how many lineages were lost — expected 3, measured 3
+PASS the text states that descendants went with it — expected says descendants, measured Virnra and its descendants were wiped out
+PASS the toll is a recorded cause, with its unit and meaning — expected lineages lost, measured 3 lineages lost with it
+PASS every removed descendant is in the death archive — expected 3, measured 3
+PASS and each archive record carries the group the wipe used — expected all group 1, measured [["Virnra",1],["Wirnwort",1],["Brulgoskel",1]]
+PASS the wipe left a descendant to ask about — expected a descendant with a group, measured Chulhurra
+PASS a descendant’s Why? returns the group’s recorded entry — expected recorded group entry, measured recorded: Chouskra and its descendants were wiped out
+PASS the entry’s causes come through as evidence — expected the entry and its cause as steps, measured ["Chouskra and its descendants were wiped out: you wiped them out"]
+PASS no per-descendant entry was written for it — expected none, measured 0
+PASS with the archive record gone, Why? falls back without throwing — expected an inferred answer, measured inferred (no clear cause)
+PASS and the fallback does not invent a wipe — expected no wipe claim, measured Chulhurra
+PASS one ordinary extinction keeps its own sentence — expected A died out., measured A died out.
+PASS a wipe of five counts as five lineages — expected (5 lineages), measured B and its descendants were wiped out (5 lineages).
+PASS and keeps the top lineage’s sentence — expected the named sentence + toll, measured B and its descendants were wiped out (5 lineages).
+PASS one death plus a wipe of five is six, not seven — expected 6 lineages died out., measured 6 lineages died out.
+PASS the group entry is not also counted as one lineage — expected no double count, measured 6 lineages died out.
+PASS no extinction entries produce no extinction sentence — expected no sentence, measured ""
+PASS three entries, one of them a wipe of five, total seven — expected 7, measured 7 lineages died out.
+PASS with the ledger off the helper writes nothing — expected no new entries, measured 0 entries
+PASS the comparison world really did record an extinction with the ledger on — expected ≥ 1 extinction entry, measured 1
+PASS a world run 12 years with the ledger on and off is identical — expected equal world hashes, measured equal
+PASS the group entry survives a save round trip with its toll — expected 2 lineages, same id, measured 2 lineages, id 1
+PASS and its causes survive too — expected the same causes, measured ["you wiped them out","lineages"]
+79 passed, 0 failed
+NUMBERS {"extinct.entriesOn":1,"extinct.entriesOff":0}

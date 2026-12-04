@@ -1,0 +1,13 @@
+t_ledger exit=0 ms=356787
+t_succession exit=0 ms=298159
+t_spread exit=0 ms=58177
+t_tellings exit=0 ms=310454
+t_folk exit=0 ms=1896
+t_names exit=0 ms=15811
+t_halfsteps exit=0 ms=11025
+t_talk exit=0 ms=7331
+t_mind exit=0 ms=17655
+t_lineage_fate exit=0 ms=6188
+t_extinct_cause exit=0 ms=9676
+t_env exit=0 ms=559612
+t_vis3d_surface exit=0 ms=999

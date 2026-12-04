@@ -1,0 +1,27 @@
+ok   a world with no archive reads as empty
+ok   an archive with no deaths reads as empty too
+ok   a half-built archive object does not throw
+ok   the most recent death is the first row
+ok   held counts every retained record, not just the shown ones
+ok   n limits the rows
+ok   and leaves the counts alone
+ok   n = 0 shows no row but still reports the record
+ok   with no n, eight records are shown
+ok   and they are the eight newest
+ok   a living id in the chain is skipped
+ok   skipping one does not disturb the order of the rest
+ok   a recorded birth gives a lifespan
+ok   an absent birth year gives no lifespan and invents no year
+ok   the kingdom of each record is kept
+ok   a parent name is kept, and an absent one stays empty
+ok   lost is the ring length plus the tombstones dropped beyond it
+ok   lost records add no row: a discarded record has no name to show
+ok   a read leaves the chain as it was, in order
+ok   the chain is not sorted in place
+ok   a row is a copy, not the archive's own object
+ok   a real world reads back its eight newest records
+ok   every shown id is genuinely dead
+ok   held equals the chain the archive now holds
+ok   the names come from the records, not from an index
+ok   a real world's counts agree with its own archive
+26 passed, 0 failed

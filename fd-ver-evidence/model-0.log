@@ -1,0 +1,14 @@
+t_slices exit=0 ms=818662
+t_peoples exit=0 ms=460975
+t_shape exit=0 ms=178305
+t_wars exit=0 ms=214356
+t_tongues exit=0 ms=201394
+t_diplomacy2 exit=0 ms=216016
+t_beliefs2 exit=0 ms=227243
+t_victory exit=0 ms=235132
+t_pace_wars exit=0 ms=117971
+t_lineage exit=0 ms=1264
+t_lost_lines exit=0 ms=1412
+t_tomb exit=0 ms=69953
+t_vis3d exit=0 ms=794
+t_vis3d_surface_render exit=0 ms=559

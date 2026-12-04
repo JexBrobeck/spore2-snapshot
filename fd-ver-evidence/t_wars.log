@@ -1,0 +1,17 @@
+PASS A recorded raid becomes a grievance of the raided realm, linked to the entry — expected Ash against Birch, linked, measured raids 1.20 → entry 1
+PASS Grievances fade by half in 80 years — expected 0.600, measured 0.600
+PASS A war is declared from grievances, with an aim — expected Ash makes war on Birch to take back what it lost, measured The Ash went to war with the Birch, to take back Birchholm
+PASS The war entry carries its reasons as links to the events, with strength and boldness — expected link + ratio + bold, measured entry 1, grievance, ratio, bold
+PASS An ally is drawn in — expected Cedar joins Birch, measured to stand by the Birch
+PASS Allies are left out of each other's raids — expected Birch–Cedar friends, Ash–Birch not, measured checked
+PASS A clear loser pays tribute and keeps a truce — expected tribute 50 years, truce 30, measured the Birchholm to pay a tenth of their income to the Ashford for 50 years, and a truce of 30
+PASS Tribute is paid each year — expected Birch pays Ash, measured Birch 50.0 → 49.0, Ash 51.0
+PASS …and resented — expected a tribute grievance grows, measured 0.00 → 0.15
+PASS An even war ends in a truce of 40 years — expected truce 40, measured a truce of 40 years
+PASS A truce holds back a new war — expected no war while the truce holds, measured none
+PASS Two realms with a grievance against the same third ally — expected Ash and Cedar against Birch, measured The Ash and the Cedar made an alliance against the Birch
+PASS An alliance breaks when the allies fall out — expected broken, measured broken
+PASS Over 300 years, wars are declared with recorded reasons — expected ≥ 1, every one with its grievances, measured 11 declared: The Kingdom of Vercora went to war with the Chiefdom of Rosara, to take back Rosara
+PASS Towns change hands — expected ≥ 1 conquest or sack, measured 6
+15 passed, 0 failed
+NUMBERS {"wars.declared":11,"wars.conquests":6,"wars.alliances":4}
