@@ -18,14 +18,15 @@ Spec: `AI-COLLABORATION/director/CLAUDE-001/SPEC-PHONE-FIT-001.md` (Amendment A 
 | File | Lines | Kind | Why |
 |---|---|---|---|
 | `frame.css` | +57 | presentation | collapsible clock row with a capped event-line box, whole-line Next card with More, band placement, clipped rail, sticky organism actions, pointer-events and user-select rules, toast/toggle z-order |
-| `frame.js` | +52/−9 | layout code | clock fold state (persisted), Next-card Why?, band placement from the measured clock, deep-time/speed taps no longer swallowed by the page's repeat-click guard, camera column is not a tap target, a 10 px lift-distance guard, and every named timer skipped while a finger is busy (rate, atlas rail, save-hold watch, armed-tool line, minimap, banner watch); banner dismissal also waits for the finger to lift |
-| `frontdoor.js` | +1/−1 | Recent-events label | its 2 s label/panel timer skips while a finger is busy |
-| `story.js` | +1/−1 | strip timer | the 1.5 s strip tick (text and `--st` offset) skips while a finger is busy; the rain/plant subject mapping is **not** changed here (deferred to WHY-SUBJECT-001) |
+| `frame.js` | +54/−11 | layout code | clock fold state (persisted), Next-card Why?, band placement from the measured clock, deep-time/speed taps no longer swallowed by the page's repeat-click guard, camera column is not a tap target, a 10 px lift-distance guard, and every named timer skipped while a finger is busy (rate, atlas rail, save-hold watch, armed-tool line, minimap, banner watch); banner dismissal also waits for the finger to lift |
+| `frontdoor.js` | +2/−2 | Recent events + close-up prompt | its 2 s label/panel timer and 500 ms close-up prompt check skip while a finger is busy |
+| `story.js` | +2/−2 | strip timer | the 1.5 s strip tick (text and `--st` offset) and the 700 ms view watcher skip while a finger is busy; the rain/plant subject mapping is **not** changed here (deferred to WHY-SUBJECT-001) |
+| `mapui.js` | +1/−1 | probe/art box | its 120 ms place() refresh skips while a finger is busy |
 | `goals.js` | +1/−1 | goals chip | its 2 s check (which rewrites the Goals chip in `.fr-status`) skips while a finger is busy — found by the page-wide half of PF-A15 |
 | `input.js` | +1 | exposes the existing rule | `window.__fingerBusy = fingerBusy` only; no tap logic changed |
 | `AI-COLLABORATION/preflight/phone-fit-001/` | new | evidence | checks, runner, negative controls, this preflight |
 
-Amendment C authorises the timer files and the one-line export of the existing `fingerBusy()`; `goals.js` is the same rule applied to the Goals chip that PF-A15's page-wide observer found rewriting under a held banner. `git diff --name-only 61b09cd` is exactly `frame.css`, `frame.js`, `frontdoor.js`, `story.js`, `goals.js` and `input.js`. No protected file
+Amendment C authorises the timer files and the one-line export of the existing `fingerBusy()`; `goals.js` is the same rule applied to the Goals chip that PF-A15's page-wide observer found rewriting under a held banner. `git diff --name-only 61b09cd` is exactly `frame.css`, `frame.js`, `frontdoor.js`, `story.js`, `goals.js`, `mapui.js` and `input.js`. No protected file
 (`sim.js`, `culture.js`, `saves.js`, `speech.js`, `closeup.js`, `editor.js`, `view.js`, `powers.js`, tests, references,
 fixtures, save schema, RNG) is modified; `input.js` differs from `61b09cd` by the single export line.
 
@@ -66,12 +67,12 @@ Runner: `AI-COLLABORATION/preflight/phone-fit-001/run-phone-fit.js` (module `che
 
 | Viewport / engine | Result |
 |---|---|
-| 360×740 Chromium | 37 passed, 0 failed; PF-A5a is INCONCLUSIVE at this short height (no card fits under the clock), a pre-existing limitation — **ok** |
-| 390×844 Chromium | 43 passed, 0 failed — **ok** |
-| 412×915 Chromium | 43 passed, 0 failed — **ok** |
-| 400×850 Chromium | 43 passed, 0 failed — **ok** |
-| 430×932 Chromium | 43 passed, 0 failed — **ok** |
-| 430×932 WebKit, iPhone UA | 43 passed, 0 failed — **ok** |
+| 360×740 Chromium | 38 passed, 0 failed; PF-A5a is INCONCLUSIVE at this short height (no card fits under the clock), a pre-existing limitation — **ok** |
+| 390×844 Chromium | 44 passed, 0 failed — **ok** |
+| 412×915 Chromium | 44 passed, 0 failed — **ok** |
+| 400×850 Chromium | 44 passed, 0 failed — **ok** |
+| 430×932 Chromium | 44 passed, 0 failed — **ok** |
+| 430×932 WebKit, iPhone UA | 44 passed, 0 failed — **ok** |
 | 1400×850 Chromium (desktop) | 12 passed, 0 failed — **ok** |
 
 | Check | Measured |
@@ -84,14 +85,14 @@ Runner: `AI-COLLABORATION/preflight/phone-fit-001/run-phone-fit.js` (module `che
 | PF-A5a–f | real tap → chip → card; Close topmost; real swipe scrolls 159 px with Close/Evolve/Mark on screen; Evolve opens that organism (`parent` = id); editor Evolve/Devolve reachable; real tap on Evolve adds a level |
 | PF-A6/a–c | no intersections between clock, crumbs, toast, Next, views, layers, zoom, card, in both clock states |
 | PF-A7 | desktop 1400×850: top bands no longer intersect; Why? behaviour same. C-A3-visual 28 automatic captures are **not compared here** — that image comparison is the auditor's gate; targeted desktop checks above are the local regression evidence |
-| PF-A8 | diff names `frame.css`, `frame.js`, `frontdoor.js`, `story.js`, `goals.js` and `input.js` (one export line) — Amendment C plus the Goals-chip timer; `sim.js`, `culture.js`, `saves.js`, `speech.js`, tests and references byte-identical to `61b09cd` |
+| PF-A8 | diff names `frame.css`, `frame.js`, `frontdoor.js`, `story.js`, `goals.js`, `mapui.js` and `input.js` (one export line) — Amendment C/D timers; `sim.js`, `culture.js`, `saves.js`, `speech.js`, tests and references byte-identical to `61b09cd` |
 | PF-A9 | ten-minute active session at 390×844: 22/22 invariants (every 30 s), 47 taps, 40 swipes, 600 s, **0 page errors**; repeated clock fold/expand, map taps and pans, tool-rail open/scroll, organism card open/swipe/close, Next-card Why?, Deep time. Re-run after Amendment C/PF-10: **22/22, 0 page errors, 600 s** with every timer guarded; see `checks-active.log` |
 | PF-A10 | surface drag and the recorded **globe pan** (90×30 px) open no card and move no probe; still tap selects. **Base: NOT reproduced in Chromium or WebKit emulation** → INCONCLUSIVE — Playwright WebKit cannot replay Safari's native touch drag; physical-device confirmation required. The candidate enforces the 10 px rule from the lift coordinates, not from pointermove |
 | PF-A11a/b | every 24 px grid point returns `#map` except under visible controls, in both clock states, all phone viewports |
 | PF-A12a–c | 700 ms long press on a panel and on the map → `getSelection()` empty; computed `user-select: none`, `-webkit-touch-callout: none` on the stage; the find field computes `user-select: text` |
 | PF-A13 | every toast fully inside the viewport, topmost at its centre and clear of the Next card, crumb and clock; the assertion now targets the toast it just created rather than the first live banner |
 | PF-A14 | Tools toggle fully visible and topmost with the rail open |
-| PF-A15 | four 600 ms holds (Next-card Why?, banner Why?, Pause, an open-rail tool); MutationObservers on the held band **plus `.fr-status`, `.fr-time` and `#minimap`** count writes, and the band rect and stage `--st` are compared before/after. Candidate: **0 mutations, 0 shifts**, `busy:true` on every hold. Base `61b09cd`: **3 mutations** under a held Pause (no `__fingerBusy`). Re-run at all phone viewports + WebKit: 0/0 each |
+| PF-A15 (Amendment D) | four 600 ms holds (Next-card Why?, banner Why? held **6.2 s past its 5.2 s expiry**, an open-rail tool, Pause) with a **page-wide `#stage` MutationObserver**; checks 0 timer mutations, 0 band/`--st` shifts, the banner still attached, one release action, the banner Why? subject captured at touch-start, and simulation year advancing during every hold. PF-A15b checks `fingerBusy` is still true 250 ms after release and false later, so the guard covers the 350 ms afterglow. Candidate: **0 mutations, 0 shifts**, banner alive, time advanced. Base `61b09cd`: **3 mutations** under a held Pause (no `__fingerBusy`), and its unguarded banner expires at 5.2 s |
 
 ## 5. Negative controls on base `61b09cd`
 
@@ -105,6 +106,7 @@ Scripts: `/tmp/pf-base/neg.js` and `neg2.js` (copies outside the candidate; Chro
 | PF-A11 `elementFromPoint(300,300)` returns the organism head/camera column, not the map | **BUG REPRODUCED** |
 | PF-A14 Tools toggle covered by `fr-tools` | **BUG REPRODUCED** |
 | PF-A15 timer writes under a 600 ms held Pause | **BUG REPRODUCED** on `61b09cd`: 3 mutations, no `__fingerBusy`. Log: `checks-base-a15.log` |
+| PF-A15/D banner removed under a held touch | **BUG REPRODUCED** on `61b09cd`: banner gone after 5.6 s while the finger is still down, `__fingerBusy` undefined (`probe-base-a15-banner.js`, log `checks-base-a15-banner.log`) |
 | PF-A10 40 px surface drag and the filmed 90×30 px globe pan | **NOT REPRODUCED** in Chromium or WebKit emulation → INCONCLUSIVE, physical-device confirmation required (not tuned to force a failure) |
 | PF-R1 (new checks against `1f322af`, before the CSS fix) | **BUG REPRODUCED**: `.fr-time` x −51…482, Play x −84…−41, story 119…514 at 430×932 → R1a/R1b/R1c fail, plus PF-A6b (time out of viewport) and PF-A3b (offscreen speed cycler). Log: `checks-base-1f322af.log` |
 

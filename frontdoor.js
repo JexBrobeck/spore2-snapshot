@@ -96,7 +96,7 @@
       const paused = $('play').getAttribute('aria-pressed') !== 'true';
       cp.hidden = !(V() === 'close' && paused);
     };
-    setInterval(() => { if (!document.hidden) checkClose(); }, 500);
+    setInterval(() => { if (!document.hidden && !(window.__fingerBusy && window.__fingerBusy())) checkClose(); }, 500);
     checkClose();
 
     /* ---------- CL-008: recent events, twenty of them, each with Why? ---------- */

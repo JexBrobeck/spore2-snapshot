@@ -49,7 +49,7 @@
         select(best);
       }, 30);
     });
-    setInterval(() => { if (!document.hidden) place(); }, 120); // follow the camera (not while the tab is hidden: build 57)
+    setInterval(() => { if (!document.hidden && !(window.__fingerBusy && window.__fingerBusy())) place(); }, 120); // follow the camera (not while the tab is hidden: build 57)
 
     // ---------- add life ----------
     const col = document.querySelector('.fr-tools');
