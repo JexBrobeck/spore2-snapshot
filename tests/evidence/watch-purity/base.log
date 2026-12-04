@@ -1,0 +1,10 @@
+PASS WP-A01 research-capable close-up has talk enabled
+PASS WP-A02 four living individuals, three agreeing
+PASS WP-A03 the shared-insight wave executes
+FAIL WP-A04 forced wave leaves the authoritative planet unchanged
+FAIL WP-A05 forced wave leaves planet RNG unchanged
+FAIL F-08a Cells entry consumes no planet RNG
+FAIL F-08 forced eligible wild cells stay local — expected eligible local colony, zero planetary animals, measured {"eligible":true,"animals":1,"wildFounded":1}
+3 passed, 4 failed
+NUMBERS {}
+exit 1

@@ -192,6 +192,7 @@
   }
   const key = c => ORGANELLES.map(o => c[o.id] || 0).join('');
   const clone = c => Object.assign({}, c);
+  const visits = new WeakMap();
 
   class Stage {
     /** A drop of sea at planet cell k. opts.seed for tests. */
@@ -202,7 +203,13 @@
       this.H = H;
       this.t = 0;
       this.opts = opts;
-      this.rs = Sim.seedState(opts.seed !== undefined ? opts.seed : planet.rand() * 4294967296);
+      let seed = opts.seed;
+      if (seed === undefined) {
+        const visit = (visits.get(planet) || 0) + 1;
+        visits.set(planet, visit);
+        seed = (planet.p.seed | 0) ^ Math.imul(visit, 0x9e3779b1);
+      }
+      this.rs = Sim.seedState(seed);
       const j = (k / planet.W) | 0,
         lat = planet.lat ? planet.lat[j] : 0;
       this.o2 = planet.p.o2 * Math.max(0.003, planet.p.pressure);
@@ -463,10 +470,10 @@
       if (this.goal < 3 || this.made) return { ok: false, text: 'Build a colony of ' + COLONY_GOAL + ' cells first.' };
       const kd = kingdomOf(this.me.colony[0].c);
       if (!kd.k) return { ok: false, text: 'It cannot found a lineage yet: ' + kd.why + '.' };
-      return this.found(kd, false);
+      return this.found(kd);
     }
-    /** Found a lineage of a kingdom on the planet near this tile, by the player's colony or (wild) by nature. */
-    found(kd, wild) {
+    /** Found a lineage near this tile when the player explicitly releases a colony. */
+    found(kd) {
       const P = this.P;
       const near = test => {
         let best = -1,
@@ -517,21 +524,12 @@
       if (!r || !r.ok) return { ok: false, text: 'The planet would not take it here' + (r && r.why ? ': ' + r.why : '.') };
       const nm = r.name || (r.sp && r.sp.name) || '',
         what = `${nm ? nm + ', ' : ''}a ${kd.k === 'plant' ? 'green algal colony' : kd.k === 'fungus' ? 'water mould, the first fungus' : 'colonial swimmer, the first animal'}`;
-      if (wild) {
-        this.wildMade = what;
-        P.wildFounded = (P.wildFounded || 0) + 1;
-        this.note('Wild cells came together and settled on the planet: ' + what);
-        if (P.log_ && r.sp) P.log_(r.sp, 'arose from wild cells that stuck together in the sea');
-        return { ok: true, text: `Wild cells of one design stuck together and became ${what}.`, kingdom: kd };
-      }
       this.made = what;
       this.note('Released onto the planet: ' + this.made);
       return { ok: true, text: `Your colony is now ${this.made}. ${kd.why[0].toUpperCase() + kd.why.slice(1)}.`, kingdom: kd.k, result: r };
     }
 
-    /** Nature does it too: many-celled life arose on its own at least two dozen times on Earth (Grosberg and Strathmann 2007). A wild design that has
-     *  a coat and adhesion molecules, is ready for a kingdom, and has at least three living cells founds that kingdom on the planet, if the planet does
-     *  not have it yet. Checked every few seconds; once per kingdom per visit. */
+    /** Report eligible wild colonies locally, once per kingdom per visit. The planet evolves on its own clock. */
     wildSeed() {
       const P = this.P,
         have = { animal: (P.animals || []).length > 0, plant: (P.species || []).length > 0, fungus: (P.fungi || []).length > 0 },
@@ -552,8 +550,8 @@
         const kd = kingdomOf(e.c);
         if (!kd.k || have[kd.k] || (this.seeded || (this.seeded = {}))[kd.k]) continue;
         this.seeded[kd.k] = true;
-        const r = this.found(kd, true);
-        if (r.ok) return r;
+        this.note(`Wild cells of one design came together here: ${kd.why}.`);
+        return kd;
       }
       return null;
     }
