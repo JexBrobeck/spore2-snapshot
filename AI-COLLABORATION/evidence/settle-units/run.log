@@ -1,0 +1,5 @@
+PASS settled sampled horizons 0, 1, 5, 10, 30 with unchanged fixture and observational fingerprints
+PASS mature sampled horizons 0, 1, 5, 10, 28, 30 with unchanged fixture and observational fingerprints
+PASS wartorn sampled horizons 0, 1, 5, 10, 27, 30 with unchanged fixture and observational fingerprints
+PASS realms sampled horizons 0, 1, 5, 10, 30 with unchanged fixture and observational fingerprints
+PASS ancient sampled horizons 0, 1, 5, 10, 30 with unchanged fixture and observational fingerprints
