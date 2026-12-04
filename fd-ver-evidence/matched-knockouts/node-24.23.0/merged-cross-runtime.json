@@ -1,0 +1,16 @@
+{
+  "base": {
+    "pass": 30,
+    "fail": 16,
+    "seconds": 2388
+  },
+  "merged": {
+    "pass": 30,
+    "fail": 16,
+    "seconds": 2575
+  },
+  "assertionsIdentical": true,
+  "numbersIdentical": true,
+  "assertionDifferences": [],
+  "numbersDifferences": []
+}

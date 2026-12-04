@@ -5,5 +5,6 @@ Executed `TIER=full node tests/knockouts.js` on clean detached checkouts at `501
 | Runtime | Base | Merged | PASS/FAIL lines | NUMBERS except seconds |
 |---|---:|---:|---|---|
 | Windows Node 24.22.3 | 30 PASS, 16 FAIL | 30 PASS, 16 FAIL | Identical, all 46 | Identical |
+| Windows Node 24.23.0 | 30 PASS, 16 FAIL | 30 PASS, 16 FAIL | Identical, all 46 | Identical |
 
-The 16 failures predate FRONTDOOR in this Windows runtime. `comparison.json` contains the comparison and elapsed seconds from the original blocks. The raw inputs to that comparison are `base.log` and `merged.log`.
+The 16 failures predate FRONTDOOR on Windows. Both per-pin comparisons across the two Node versions also match for all 46 assertion lines and all metrics except elapsed seconds. The Node 24.23.0 logs and comparisons are in `node-24.23.0/`. WSL was unavailable, so Linux full-tier knockout parity remains unmeasured.

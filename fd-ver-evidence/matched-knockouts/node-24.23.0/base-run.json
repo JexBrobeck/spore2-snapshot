@@ -1,0 +1,13 @@
+{
+  "name": "base",
+  "pin": "5011a3cdb8b1c3cf463a0aa8e23e1f124cb43ad5",
+  "node": "v24.23.0",
+  "executable": "C:\\Projects\\spore2-snapshot\\node-runtime-24.23.0\\node.exe",
+  "platform": "win32",
+  "arch": "x64",
+  "tier": "full",
+  "pid": 21104,
+  "exit": 1,
+  "signal": null,
+  "elapsedMs": 2590722
+}
