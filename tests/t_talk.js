@@ -28,5 +28,13 @@ if (st) {
   const known = new Set(Object.keys(sp.skills));
   const ok = r.ok && told && C.check(sp, told.d.skill, known).ok && C.solves(told.d.skill).includes(top[0]);
   check('An answer goes toward a skill that eases their hardest problem, and is written down', ok || (r.ok === false), `a ${top[0]} skill within reach`, r.ok ? `${r.skill} (eases ${C.solves(told.d.skill).join(', ')}), ledger ${told ? 'yes' : 'no'}` : r.why);
+  /* SF-A16 (SIM-FIX-001A): answer, switch, answer back: the work already done on the first project is still there. */
+  sp.taught = -999; sp.learning = null; sp.progress = {};
+  const first = P.teach(sp.id, null, 'tell'), firstId = sp.learning && sp.learning.id;
+  const reach = new Set(Object.keys(sp.skills));
+  const other = C.SKILLS.find(x => x.id !== firstId && !sp.skills[x.id] && C.check(sp, x.id, reach).ok && P.canWork(sp, x.id));
+  sp.taught = -999; const away = other ? P.teach(sp.id, other.id, 'tell') : null;
+  sp.taught = -999; const again = firstId ? P.teach(sp.id, firstId, 'tell') : null;
+  check('SF-A16 an answer, a switch and an answer back keep the progress already made', !!(first.ok && away && away.ok && again && again.ok) && again.prog > first.prog && Math.abs(again.prog - (first.prog + again.step)) < 1e-12, `progress kept at ${firstId}`, again ? `${first.prog} + ${again.step} vs ${again.prog}` : first.why);
 }
 done();
