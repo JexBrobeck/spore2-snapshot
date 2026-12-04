@@ -46,27 +46,27 @@ Runner: `AI-COLLABORATION/preflight/phone-fit-001/run-phone-fit.js` (module `che
 
 | Viewport / engine | Result |
 |---|---|
-| 360×740 Chromium | 27 passed, 0 failed — **ok** |
-| 390×844 Chromium | 27 passed, 0 failed — **ok** |
-| 412×915 Chromium | 27 passed, 0 failed — **ok** |
-| 400×850 Chromium | 27 passed, 0 failed — **ok** |
-| 430×932 WebKit, iPhone UA | 27 passed, 0 failed — **ok** |
-| 1400×850 Chromium (desktop) | 7 passed, 0 failed — **ok** |
+| 360×740 Chromium | 34 passed, 0 failed — **ok** |
+| 390×844 Chromium | 34 passed, 0 failed — **ok** |
+| 412×915 Chromium | 34 passed, 0 failed — **ok** |
+| 400×850 Chromium | 34 passed, 0 failed — **ok** |
+| 430×932 WebKit, iPhone UA | 34 passed, 0 failed — **ok** |
+| 1400×850 Chromium (desktop) | 9 passed, 0 failed — **ok** |
 
 | Check | Measured |
 |---|---|
 | PF-A1a/b | banner and Next-card Why? both present, visible and topmost in collapsed and expanded states, all phone viewports |
-| PF-A2a/b | real tap on the banner's Why? opens `{type:'climate', what:'T'}`; the Next card's Why? opens a sheet whose observation is the advice text (and the named animal when the advice names one) |
-| PF-A3a–e | collapsed 52 px; Play, ×1 cycler and Deep time tappable (×1→×4, Off→10 yr); expanded has 4 speeds, rate, Recent events; folded/expanded survives reload |
-| PF-A4a/b | toolbar rect stationary, content inside clip, 300 px swipe activates no tool, world hash unchanged |
+| PF-A2a–d | real tap on the banner's Why? opens `{type:'climate', what:'T'}`; the Next card's Why? opens a sheet whose observation is the advice text (and the named animal when the advice names one); both repeated with the clock collapsed |
+| PF-A3a–g | collapsed 52 px; Play, ×1 cycler and Deep time tappable (×1→×4, Off→10 yr); expanded has 4 speeds, rate, Recent events; Recent events is on screen, topmost and opens its panel; folded/expanded survives reload |
+| PF-A4a/b | toolbar rect stationary through 300 px drags down, up and sideways, content scrolls inside the clip, no tool activates, world hash unchanged |
 | PF-A5a–f | real tap → chip → card; Close topmost; real swipe scrolls 159 px with Close/Evolve/Mark on screen; Evolve opens that organism (`parent` = id); editor Evolve/Devolve reachable; real tap on Evolve adds a level |
 | PF-A6/a–c | no intersections between clock, crumbs, toast, Next, views, layers, zoom, card, in both clock states |
 | PF-A7 | desktop 1400×850: top bands no longer intersect; Why? behaviour same. C-A3-visual 28 automatic captures are **not compared here** — that image comparison is the auditor's gate; targeted desktop checks above are the local regression evidence |
 | PF-A8 | diff names only `frame.css`, `frame.js`; protected files byte-identical to `61b09cd` |
-| PF-A9 | ten-minute active session at 390×844: 22/22 invariants (every 30 s), 47 taps, 40 swipes, 600 s, **0 page errors**; repeated clock fold/expand, map taps and pans, tool-rail open/scroll, organism card open/swipe/close, Next-card Why?, Deep time. See `checks-active.log` |
+| PF-A9 | ten-minute active session at 390×844: 22/22 invariants (every 30 s), 47 taps, 40 swipes, 600 s, **0 page errors**; repeated clock fold/expand, map taps and pans, tool-rail open/scroll, organism card open/swipe/close, Next-card Why?, Deep time. Run against the same `frame.css`/`frame.js` in `810a8c0`; only the check scripts and this preflight changed afterwards. See `checks-active.log` |
 | PF-A10 | drag ≥10 px opens no card and changes no world state; still tap selects. **Base: NOT reproduced** → INCONCLUSIVE — physical-device confirmation required (base already had the 7 px move threshold) |
-| PF-A11 | every 24 px grid point returns `#map` except under visible controls, all phone viewports, both clock states |
-| PF-A12 | 700 ms long press → `getSelection()` empty; computed `user-select: none`, `-webkit-touch-callout: none` on the stage; fields selectable |
+| PF-A11a/b | every 24 px grid point returns `#map` except under visible controls, in both clock states, all phone viewports |
+| PF-A12a–c | 700 ms long press on a panel and on the map → `getSelection()` empty; computed `user-select: none`, `-webkit-touch-callout: none` on the stage; the find field computes `user-select: text` |
 | PF-A13 | every toast fully inside the viewport and topmost at its centre |
 | PF-A14 | Tools toggle fully visible and topmost with the rail open |
 
