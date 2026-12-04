@@ -7,8 +7,10 @@ PASS PF-A2a banner Why? opens the banner's climate subject — {"type":"climate"
 PASS PF-A2b Next card Why? answers for the advice itself (and its animal when named) — {"named":null,"sub":null,"obs":true}
 PASS PF-A2c banner Why? in the collapsed panel opens its climate subject — {"type":"climate","what":"T"}
 PASS PF-A2d Next card Why? in the collapsed panel answers for the advice — {"obs":true}
+PASS PF-A2e the event line opens the subject Story assigned to it — {"line":"","assigned":null,"opened":null}
+PASS PF-R3 the Next card stops on a whole line and offers More instead of a half line — {"h":60,"y":146,"b":206,"client":58,"scroll":58,"clamp":"3","display":"flow-root","lineHeight":16,"wholeLines":true,"more":false,"moreLabel":"none"}
 PASS PF-A13 toast inside the viewport, topmost, and clear of Next card, crumb and clock — {"x":473.953125,"y":156,"r":926.046875,"b":196,"w":452.09375,"h":40,"top":true,"z":"auto","overlaps":[]}
 PASS PF-A7 desktop top bands do not intersect — none
-PHONE-FIT: 10 passed, 0 failed, 0 inconclusive
+PHONE-FIT: 12 passed, 0 failed, 0 inconclusive
 page errors: none
-runner chromium 1400x850: 10 passed, 0 failed/unknown — ok
+runner chromium 1400x850: 12 passed, 0 failed/unknown — ok

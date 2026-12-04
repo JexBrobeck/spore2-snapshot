@@ -153,7 +153,7 @@
     });
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !recentPanel.hidden) shutRecent(); });
     /* the handle carries the count even while the tray is shut */
-    setInterval(() => { if (!recentPanel.hidden) paintRecent(); else paintRecentLabel(); }, 2000);
+    setInterval(() => { if (window.__fingerBusy && window.__fingerBusy()) return; if (!recentPanel.hidden) paintRecent(); else paintRecentLabel(); }, 2000);
     paintRecentLabel();
     /* 1a-5: world replacement is seen on the next frame, not one second later. */
     let lastWorldSeen = P();

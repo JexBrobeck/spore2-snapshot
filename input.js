@@ -95,6 +95,7 @@
   // button it went down on presses that button directly, without waiting for the browser's own click.
   let fingerDown = false, fingerUpAt = 0, tapStart = null, selfClicking = false, pendingSkip = false; const tapStat = { direct: 0, dropped: 0, browser: 0, last: '' };
   const fingerBusy = () => fingerDown || performance.now() - fingerUpAt < 350;
+  window.__fingerBusy = fingerBusy; // PHONE-FIT-001 / PF-10: timers outside input.js must not rewrite the page under a finger
   document.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse') return; fingerDown = true; pendingSkip = false; /* a new touch: any click still owed for the last one is not coming */ const b = ev.target.closest && ev.target.closest('button'); tapStart = b ? { b, x: ev.clientX, y: ev.clientY, t: performance.now() } : null; }, true);
   document.addEventListener('pointercancel', () => { fingerDown = false; fingerUpAt = performance.now(); tapStart = null; }, true);
   document.addEventListener('pointerup', ev => { if (ev.pointerType === 'mouse') return; fingerDown = false; fingerUpAt = performance.now(); const s = tapStart; tapStart = null;

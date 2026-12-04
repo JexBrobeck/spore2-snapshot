@@ -40,7 +40,7 @@ module.exports = async (page, log, env = {}) => {
     await s(900);
   };
   const finger = () => page.evaluate(() => { try { return Saves.hash(Saves.snapshot()); } catch (e) { return String(__planet && __planet.year); } });
-  const ensureSurface = async () => { await page.evaluate(() => { if (__sys().view !== 'surface') { const b = document.querySelector('#views [data-v="surface"]'); if (b) b.click(); } }); await s(800); };
+  const ensureSurface = async () => { await page.evaluate(() => { if (__sys().view !== 'surface') { const b = document.querySelector('#views [data-v="surface"]'); if (b) b.click(); } }); await s(800); await page.waitForFunction(() => document.getElementById('stage').dataset.view === 'surface', { timeout: 2500 }).catch(() => {}); };
   const spotFor = async k => {
     await page.evaluate(k => __camFly(k, 3, true), k); await s(750);
     for (let i = 0; i < 5; i++) {
@@ -161,6 +161,18 @@ module.exports = async (page, log, env = {}) => {
   check('PF-A2d Next card Why? in the collapsed panel answers for the advice', !!(advWhy2 && advWhy2.open && advWhy2.why && advWhy2.why.ex && advWhy2.why.ex.observation === advText2), JSON.stringify({ obs: !!(advWhy2 && advWhy2.why && advWhy2.why.ex && advWhy2.why.ex.observation === advText2) }));
   await page.evaluate(() => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; });
 
+  // ---------- PF-A2e: the event line opens the subject Story assigned to it ----------
+  const storySub = await page.evaluate(() => ({ key: window.__story && window.__story.key, sub: window.__story && window.__story.sub, text: document.querySelector('.fr-story') && document.querySelector('.fr-story').textContent.slice(0, 80) }));
+  let storyWhy = null;
+  if (storySub.sub) { try { await page.locator('.fr-story').first().tap({ timeout: 9000 }); await s(450); storyWhy = await page.evaluate(() => { const o = document.querySelector('.st-why'); return { open: !!o && !o.hidden, sub: window.__lastWhy && window.__lastWhy.sub }; }); } catch (e) { storyWhy = { missing: String(e && e.message || e).split('\n')[0] }; } }
+  check('PF-A2e the event line opens the subject Story assigned to it', W > 520 || !!(storyWhy && storyWhy.open && JSON.stringify(storyWhy.sub) === JSON.stringify(storySub.sub)), JSON.stringify({ line: storySub.text, assigned: storySub.sub, opened: storyWhy && storyWhy.sub }));
+  await page.evaluate(() => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; });
+  await s(150);
+
+  // ---------- PF-R3: the Next card shows every line (no half line) ----------
+  const card = await page.evaluate(() => { const a = document.getElementById('advice'); if (!a) return null; const r = a.getBoundingClientRect(), cs = getComputedStyle(a), lh = parseFloat(cs.lineHeight), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom); const inner = a.clientHeight - pad; return { h: Math.round(r.height), y: Math.round(r.y), b: Math.round(r.bottom), client: a.clientHeight, scroll: a.scrollHeight, clamp: cs.webkitLineClamp, display: cs.display, lineHeight: lh, wholeLines: Math.abs(inner % lh) < 0.6, more: a.classList.contains('more'), moreLabel: getComputedStyle(a, '::after').content }; });
+  check('PF-R3 the Next card stops on a whole line and offers More instead of a half line', W > 520 || !!(card && card.b <= H + 1 && card.clamp === 'none' && card.wholeLines && (card.scroll <= card.client + 1 || (card.more && /More/.test(card.moreLabel)))), JSON.stringify(card));
+
   // ---------- PF-A13: toasts fully visible and topmost ----------
   let toast = null;
   for (let i = 0; i < 5 && !toast; i++) {
@@ -177,10 +189,45 @@ module.exports = async (page, log, env = {}) => {
     }
     check('PF-A13 toast inside the viewport, topmost, and clear of Next card, crumb and clock', !!(toast && within(toast, W, H) && toast.top && toastClear && toastClear.length === 0), JSON.stringify({ ...toast, overlaps: toastClear }));
 
+  // ---------- PF-A15: timers never rewrite or move the page under a held finger ----------
+  if (phone) {
+    await ensureSurface();
+    await page.evaluate(() => { const st = document.getElementById('stage'); if (st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
+    await s(250);
+    await forceBanner(); await s(350);
+    const holds = [];
+    for (const pair of [['#advice .fr-advice-why', '#advice'], ['.fr-banner .fr-why', '.fr-banners'], ['#play', '.fr-time'], ['__tool__', '.fr-tools']]) {
+      let [sel, subj] = pair;
+      if (sel === '__tool__') {
+        await page.evaluate(() => { const st = document.getElementById('stage'), t = document.querySelector('.fr-railtoggle'); if (t && st.classList.contains('rail-open')) t.click(); });
+        await s(200);
+        await page.evaluate(() => { const st = document.getElementById('stage'), t = document.querySelector('.fr-railtoggle'); if (t && !st.classList.contains('rail-open')) t.click(); });
+        await s(350);
+        sel = await page.evaluate(() => { const e = [...document.querySelectorAll('.fr-tool')].find(x => x.dataset.ftool && x.getClientRects().length); return e ? `.fr-tool[data-ftool="${e.dataset.ftool}"]` : null; });
+        if (!sel) { const dbg = await page.evaluate(() => { const t = document.querySelector('.fr-tools'), f = document.querySelector('.fr-tool'); return { view: __sys().view, stage: document.getElementById('stage').className, n: document.querySelectorAll('.fr-tool').length, tools: t ? { display: getComputedStyle(t).display, h: Math.round(t.getBoundingClientRect().height) } : null, first: f ? { display: getComputedStyle(f).display, ftool: f.dataset.ftool } : null }; }); holds.push({ toolMissing: true, dbg }); continue; }
+      }
+      const r = await rect(sel);
+      if (!r) { const n = await page.evaluate(s => { const e = document.querySelector(s), t = document.querySelector('.fr-tools'); return { n: document.querySelectorAll(s).length, view: __sys().view, stage: document.getElementById('stage').className, tools: t ? { display: getComputedStyle(t).display, h: Math.round(t.getBoundingClientRect().height), count: t.querySelectorAll('.fr-tool').length, first: t.querySelector('.fr-tool') ? getComputedStyle(t.querySelector('.fr-tool')).display : null } : null }; }, sel); holds.push({ sel, missing: true, ...n }); continue; }
+      await touch('touchStart', [{ x: r.x + r.w / 2, y: r.y + r.h / 2 }]);
+      await s(60);
+      await page.evaluate(subj => { const e = document.querySelector(subj); window.__pfM = 0; window.__pfList = []; window.__pfR = e ? e.getBoundingClientRect() : null; window.__pfObs = new MutationObserver(l => { l = l.filter(m => !(m.type === 'attributes' && m.attributeName === 'class' && /(^|\s)lp(\s|$)/.test((m.target.className || '') + ' ' + (m.oldValue || '')))); window.__pfM += l.length; (window.__pfList = window.__pfList || []).push(...l.map(m => `${m.type}:${m.attributeName || ''}:${m.oldValue || ''}->${m.target.getAttribute && m.target.getAttribute(m.attributeName) || ''}:${m.target.tagName}.${typeof m.target.className === 'string' ? m.target.className.split(' ')[0] : ''}`)); }); if (e) window.__pfObs.observe(e, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true }); }, subj);
+      await s(600);
+      const m = await page.evaluate(subj => { const e = document.querySelector(subj), q = e && e.getBoundingClientRect(), a = window.__pfR; window.__pfObs.disconnect(); return { n: window.__pfM, list: window.__pfList || [], busy: !!(window.__fingerBusy && window.__fingerBusy()), hasGuard: typeof window.__fingerBusy === 'function', dx: q && a ? Math.round(q.x - a.x) : 0, dy: q && a ? Math.round(q.y - a.y) : 0 }; }, subj);
+      await touch('touchEnd', []); await s(200);
+      holds.push({ sel, ...m });
+      await page.evaluate(clear => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; const t = document.querySelector('.fr-tool[aria-pressed="true"]'); if (t) t.click(); if (clear) { const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; } }, !!(sel && sel.startsWith('.fr-banner')));
+      await s(120);
+    }
+    const mutations = holds.reduce((a, h) => a + (h.n || 0), 0), shifts = holds.filter(h => h.dx || h.dy).length;
+    check('PF-A15 a 600 ms hold causes no mutation or shift under the finger', mutations === 0 && shifts === 0 && holds.every(h => !h.missing), JSON.stringify({ mutations, shifts, holds }));
+    await page.evaluate(() => { const st = document.getElementById('stage'); if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); if (st.classList.contains('rail-open')) { const t = document.querySelector('.fr-railtoggle'); if (t) t.click(); } const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; });
+    await s(500);
+  }
+
   // ---------- PF-A6: no intersections between the bands (collapsed) ----------
   await page.evaluate(() => { if (document.getElementById('stage').classList.contains('rail-open')) document.querySelector('.fr-railtoggle').click(); });
   await forceBanner();
-  await s(200);
+  await s(500);
   if (phone) {
     const sels = { time: '.fr-time', crumbs: '#crumbs', advice: '#advice', banner: '.fr-banners', views: '#views', zoom: '.fr-right .camctl', layer: '.fr-laybtn', bottom: '.fr-bottom', rail: '.fr-railtoggle' };
     const rs = {}; for (const k in sels) rs[k] = await rect(sels[k]);

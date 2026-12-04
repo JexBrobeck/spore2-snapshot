@@ -410,8 +410,11 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
   /* each band owns its strip: one left rail under the clock, the camera/views column to its right */
   #stage .fr-crumbs { top: var(--bandTop, 182px); left: calc(var(--safeL) + var(--pad)); transform: none; max-width: var(--railW); width: max-content; z-index: 6; white-space: nowrap; overflow-x: auto; }
   #stage .fr-banners { top: calc(var(--bandTop, 182px) + 34px); left: calc(var(--safeL) + var(--pad)); transform: none; width: var(--railW); align-items: flex-start; }
-  #stage .fr-advice { top: calc(var(--bandTop, 182px) + 40px + var(--bannerH, 0px)); width: var(--railW) !important; max-width: var(--railW); box-sizing: border-box; max-height: none; padding-right: 70px !important; -webkit-line-clamp: 8; }
-  #stage .fr-advice.open { top: var(--bandTop, 182px); width: calc(100vw - 2 * var(--pad)); max-height: 40vh !important; }
+  #stage .fr-advice { top: calc(var(--bandTop, 182px) + 40px + var(--bannerH, 0px)); width: var(--railW) !important; max-width: var(--railW); box-sizing: border-box; max-height: 127px !important; padding-right: 70px !important; -webkit-line-clamp: unset; display: block; overflow: hidden; padding-bottom: 8px !important; }
+  /* P3: a long Next card stops on a whole line and offers More; the card itself opens the full advice. */
+  #stage .fr-advice.more:not(.open)::after { content: 'More'; position: absolute; right: 62px; bottom: 3px; font: 700 10.5px var(--display); color: #e8a33c; background: rgba(15,22,34,.82); border: 1px solid rgba(232,163,60,.7); border-radius: 99px; padding: 0 7px; line-height: 16px; }
+  /* opened from a Why? tap it scrolls inside the same band, so it still cannot reach the rail */
+  #stage .fr-advice.open { top: var(--bandTop, 182px); width: calc(100vw - 2 * var(--pad)); max-height: 127px !important; }
   .fr-advice.open .fr-advice-why { position: static; float: right; margin: 2px 0 0 6px; }
   .fr-tools { max-height: calc(100% - 440px) !important; }
   #stage.rail-open .fr-tools { max-height: calc(100% - 440px) !important; }
