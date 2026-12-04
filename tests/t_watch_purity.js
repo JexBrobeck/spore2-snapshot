@@ -6,6 +6,7 @@ const P=()=>openFixture('mature.s2w.txt').cur;
 const fingerprint=p=>Saves.hash({planet:p.snapshot()});
 const rng=p=>Saves.hash({x:[p.rs,p._rs,p._ws]});
 const negative=process.argv.includes('--negative');
+const predationOnly=process.argv.includes('--predation-only');
 function wave(p,n=4,agree=3,skill='tools'){
   const sp=p.animals.find(a=>a.id===12);
   const k=sp.cover.indexOf(Math.max(...sp.cover));
@@ -29,7 +30,7 @@ function forceWild(stage){
   for(let i=0;i<3;i++)stage.spawn({ecm:1,adhesion:1},60+i*35,60,false);
   return stage.wildSeed();
 }
-if (!process.argv.includes('--audit-only')) {
+if (!predationOnly && !process.argv.includes('--audit-only')) {
 {
   const p=P(), test=wave(p), {patch,sp}=test;
   const before=fingerprint(p), random=rng(p);
@@ -129,7 +130,7 @@ function reports(patch) {
   a.mem.told = { x: a.x, y: a.y, by: 998, kind: 'a neighbour', t: patch.t };
   patch.step(.01);
 }
-if (!negative || process.argv.includes('--audit-only')) {
+if (!predationOnly && (!negative || process.argv.includes('--audit-only'))) {
   {
     const p = P(), { patch, sp } = wave(p);
     const initial = fingerprint(p), beforeRng = rng(p);
@@ -191,5 +192,54 @@ if (!negative || process.argv.includes('--audit-only')) {
       sp.learning.id === 'tools' && (suppress ? progress === before : progress > before),
       'one intended teach call and isolated research result', JSON.stringify({ calls, before, progress, took: roamer.patch.took }));
   }
+}
+if (!negative || predationOnly) {
+  function predation(autonomous) {
+    const p = P();
+    const sp = p.animals.find(a => a.skills?.language && p.settlements.some(town => town.sp === a.id));
+    const k = p.settlements.find(town => town.sp === sp.id).k;
+    let patch = new Patch(p, k);
+    if (autonomous) {
+      const roamer = new Roamer(p);
+      roamer.pick = () => k;
+      roamer.step(0);
+      patch = roamer.patch;
+    }
+    const [victim, witness] = patch.agents.filter(a => a.sp === sp && a.alive);
+    patch.agents = [victim, witness];
+    witness.x = victim.x;
+    witness.y = victim.y;
+    const before = fingerprint(p), random = rng(p), memory = JSON.stringify(sp.memory);
+    patch.die(victim, 'caught by a test predator');
+    return {p, sp, patch, witness, victim, before, random, memory};
+  }
+
+  const passive = predation(false);
+  const {p, sp, patch, witness, victim, before, random, memory} = passive;
+  check('WP-F04 witnessed predation still has local effects',
+    !victim.alive && patch.traumas === 1 && witness.log.some(entry => /caught by a test predator/.test(entry.text)));
+  check('WP-F04 passive predation preserves lineage memory, authoritative state and RNG',
+    JSON.stringify(sp.memory) === memory && fingerprint(p) === before && rng(p) === random && patch.hasPendingPredationMemory);
+  new Patch(p, patch.k).intervene(null);
+  check('WP-F04 reopening discards the watched story', fingerprint(p) === before);
+
+  const active = predation(true);
+  check('WP-F04 autonomous Roamer immediately applies the matched witnessed story',
+    JSON.stringify(active.sp.memory) !== active.memory && !active.patch.hasPendingPredationMemory);
+
+  const action = patch.intervene(null);
+  const applied = fingerprint(p);
+  check('WP-F04 explicit Intervene applies the same story as the Roamer',
+    /story of a hunt/.test(action) && JSON.stringify(sp.memory) === JSON.stringify(active.sp.memory));
+  patch.intervene(null);
+  check('WP-F04 explicit Intervene clears and cannot replay the pending story',
+    !patch.hasPendingPredationMemory && fingerprint(p) === applied);
+
+  const stale = predation(false);
+  stale.p.settlements = stale.p.settlements.filter(town => town.sp !== stale.sp.id);
+  const staleBefore = fingerprint(stale.p);
+  stale.patch.intervene(null);
+  check('WP-F04 Intervene drops a story if the lineage no longer has a settlement',
+    fingerprint(stale.p) === staleBefore && !stale.patch.hasPendingPredationMemory);
 }
 done();

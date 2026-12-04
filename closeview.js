@@ -162,7 +162,7 @@
     const n = Object.keys(patch?.pending || {}).length + Object.keys(patch?.cands || {}).length;
     const ideas = patch?.pendingIdeas.size || 0, news = patch?.pendingNewsCount || 0, brain = a && a.alive && !a.folk && !a.person && a.brain;
     const actions = [n ? 'carry what you saw to the planet' : '', ideas ? `share ${ideas} local idea${ideas === 1 ? '' : 's'} with the wider lineage` : '',
-      news ? 'share the results of local food reports' : '', brain ? `make this ${Saves.esc(a.sp.name)}'s brain its lineage's` : ''].filter(Boolean);
+      news ? 'share the results of local food reports' : '', patch?.hasPendingPredationMemory ? 'share a story of a hunt' : '', brain ? `make this ${Saves.esc(a.sp.name)}'s brain its lineage's` : ''].filter(Boolean);
     return actions.length ? `<button class="org" data-intervene="1">Intervene</button> <small style="color:var(--muted)">${actions.join(', and ')}.</small><br>` : '';
   }
   function patchCard() {
