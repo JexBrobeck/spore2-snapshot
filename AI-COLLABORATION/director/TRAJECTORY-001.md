@@ -39,3 +39,54 @@ Every milestone below is judged by whether this loop gets **truer, clearer or mo
 1. Is anything in M1 missing, or something there that should wait?
 2. Is M2 before M3 right? (The Owner wants the visual leap; the case for M2 first is that pretty worlds that don't add up are worse.)
 3. What is the smallest proof that the game is *fun*, beyond UX-01 and one tester?
+
+---
+
+## FROZEN 2026-12-04 15:20 CST (DIR-D134). Amendments from the review round (GPT-6.2, Codex), binding
+
+**Every milestone:** it ends with a frozen accepted integration pin, its outstanding limitations listed, an integration packet (preflight log, audit relay, the Owner's video), and **zero open P1s on the deployed GitHub Pages origin** (HTTPS, real Safari, remote fonts, caching), not only on localhost. UX-01 never substitutes for required qualification.
+
+**M1 additions:**
+- GATE-RECORD-001;
+- an explicit **save → leave → return** continuation test;
+- **save round trips:** old save → new build → old build, the optional `origin`/`stage` fields, and corrupt-save rejection;
+- SAVE-SAFETY's backup-failure, concurrent-save and interrupted-import scenarios;
+- "watching never changes the world" distinguishes passive observation from legitimate autonomous activity (the Roamer);
+- **first fun signal:** one uncoached first-time session (protocol below).
+
+**M2 wording:**
+- browser vs headless played-world adapter must be **exactly** equal (tolerance 0);
+- core-model vs played-world is a **statistical** comparison whose differences are reported, and any material departure needs an explicit Director disposition;
+- CAL-03/04/05 measured headless and UI-independent, so M3 can't invalidate them;
+- calibration departures need a recorded Director disposition, not just an explanation;
+- **visual research may continue in parallel**, within the lane rules.
+
+**M3 performance ceilings (on the Owner's iPhone, over Pages):**
+- frame time p95 ≤ 50 ms and p99 ≤ 100 ms while orbiting the globe and during a descent;
+- first globe interactive ≤ 8 s cold and ≤ 3 s warm;
+- no memory growth over 10 minutes of repeated descents.
+
+Blind comparison: randomized order, version labels hidden.
+
+**M4:** lineage identity, inherited traits and history survive save and reload; played origins are distinguished from generated skips.
+
+**M5:** each feature states measurable player value, a resource ceiling and explicit stopping criteria before it starts.
+
+**Release gate additions:**
+- REL-02 self-hosted fonts;
+- favicon and notices provenance (REL-03);
+- destructive-action accessibility (L-09);
+- offline recovery;
+- an independent complete install → play → save → restore test.
+
+**Fun-proof protocol (UX-02):**
+- **testers:** people who have never seen the game, 20 minutes, no coaching and no goals given;
+- **recorded behaviours:**
+  - asked Why? unprompted;
+  - made a deliberate intervention;
+  - investigated a second event voluntarily;
+  - named something that changed;
+  - **next day:** recall, and whether they came back voluntarily.
+- **Signal:** 1 tester at M1, 5 by M3; **at least 3 of 5 continuing or returning voluntarily** is an encouraging preliminary signal (not statistical proof). Enjoyment is recorded separately from task completion.
+
+**Stop-doing rule (process cost):** per candidate, at most one preflight plus one integration packet plus the audit relays. No new document types. Superseded documents get a one-line "superseded by" pointer rather than new copies. Agents prune their own stale local worktrees. SESSION-STATE stays the only live status.
