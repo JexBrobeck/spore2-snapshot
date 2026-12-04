@@ -3334,7 +3334,15 @@ class Planet {
       /* an answer cannot conjure ore */ let sk = skillId && can(skillId) ? C.SKILLS.find(x => x.id === skillId) : null;
       if (!sk) sk = sp.learning && can(sp.learning.id) ? C.SKILLS.find(x => x.id === sp.learning.id) : Planet.OFF_NEED ? C.SKILLS.find(x => can(x.id)) : this._bestByNeed(sp, C.SKILLS.filter(x => can(x.id)), C); /* build 66: an answer points at what their troubles call for */
       if (!sk) return { ok: false, why: `Nothing more is within ${sp.name}'s reach. Its body or brain would have to change first.` };
-      if (!sp.learning || sp.learning.id !== sk.id) sp.learning = { id: sk.id, prog: 0 };
+      if (!sp.learning || sp.learning.id !== sk.id) {
+        /* SIM-FIX-001A: the same bookkeeping as the autonomous switch (see the ten-year choice above): keep the
+           project set aside, take up the stored progress of the project chosen, and delete the restored entry. A
+           player's answer or an idea no longer wipes research already done. */
+        const keep = sp.progress || (sp.progress = {});
+        if (sp.learning) keep[sp.learning.id] = sp.learning.prog;
+        sp.learning = { id: sk.id, prog: keep[sk.id] || 0 };
+        delete keep[sk.id];
+      }
       // three ways to answer. tell: the most progress now. ask: little now, but they learn half again as fast for 30 steps of the clock.
       // story: little now, but what they know will outlive them: if the lineage dies, its nearest relative inherits its skills.
       // an answer is worth up to three steps of the lineage's own learning (so with help they learn up to four times as fast, whatever the clock),

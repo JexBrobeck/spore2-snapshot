@@ -1,0 +1,14 @@
+PASS SF-A01 switching from A to B preserves A's accumulated progress — expected A kept at 1.279e-6, measured 1.279e-6 kept, now on shelter
+PASS SF-A02 previously stored B progress is restored before the increment — expected 0.2 + 3.197e-6, measured 2.000032e-1
+PASS SF-A03 switching back to A restores the retained A progress — expected 1.279e-6 + step, measured 2.557641e-6
+PASS SF-A04 the restored entry is deleted, so its progress is never counted twice — expected B deleted, A kept at 0.4, measured {"tools":0.4}
+PASS SF-A05 same-project teaching adds exactly the existing increment — expected 0.3 + 1.279e-6, measured 3.000013e-1
+PASS SF-A06 no previous project and no stored progress starts correctly at zero — expected 1.279e-6, measured 1.278821e-6
+PASS SF-A07 a rejected answer leaves progress unchanged — expected unchanged, measured Shark has already been helped this year. Let the planet run on a year.; Nothing more is within Krill's reach. Its body or brain would have to change first.
+PASS SF-A08 the existing fallback-project selection is unchanged — expected stays on the active project, measured tools at 7.000013e-1
+PASS SF-A09 the 0.999 cap still holds, and no skill completes instantly — expected 0.999, no skill, measured 0.999, skill not gained
+PASS SF-A10 tell, ask, story and idea keep their own increments — expected ask/story 0.2 of tell, idea 0.5, measured {"tell":0.0000012788206156784601,"ask":2.55764123135692e-7,"story":2.55764123135692e-7,"idea":6.394103078392301e-7}
+PASS SF-A11 an idea taking hold preserves the project set aside — expected A kept at 0.3, B restored then advanced, measured {"progress":{"tools":0.3},"prog":0.2500015985257696}
+PASS SF-A12 save and reload keep active and stored progress, without duplication — expected 0.31 active, 0.22 stored, measured {"learning":{"id":"tools","prog":0.31},"progress":{"shelter":0.22}}
+12 passed, 0 failed
+NUMBERS {"sf.sequence":"{\"learning\":{\"id\":\"tools\",\"prog\":0.000003201405937239273},\"progress\":{\"shelter\":0.0000031970515391961507}}","sf.trajectory":"502f1789a1449fed"}
