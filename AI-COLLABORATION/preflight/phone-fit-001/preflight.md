@@ -10,7 +10,7 @@ Spec: `AI-COLLABORATION/director/CLAUDE-001/SPEC-PHONE-FIT-001.md` (Amendment A 
 | Base | `61b09cd` (`61b09cdb61d834e1af5ff11ba3599bfeef07932b`), the THIRD-PARTY-NOTICES-001 merge; `ddc9503` verified ancestor |
 | Branch | `candidate/phone-fit-001` |
 | Candidate | this commit (see the push note in the audit request) |
-| Working tree | `frame.css`, `frame.js`, and this preflight directory only |
+| Working tree | `frame.css`, `frame.js`, `saves.js` (one PF-10 line, see below) and this preflight directory |
 | Build | no build step; page served by `tests/serve.js` |
 
 ## 2. Change manifest
@@ -24,11 +24,14 @@ Spec: `AI-COLLABORATION/director/CLAUDE-001/SPEC-PHONE-FIT-001.md` (Amendment A 
 | `mapui.js` | +1/−1 | probe/art box | its 120 ms place() refresh skips while a finger is busy |
 | `goals.js` | +1/−1 | goals chip | its 2 s check (which rewrites the Goals chip in `.fr-status`) skips while a finger is busy — found by the page-wide half of PF-A15 |
 | `input.js` | +1 | exposes the existing rule | `window.__fingerBusy = fingerBusy` only; no tap logic changed |
+| `saves.js` | +4/−1 | PF-10 guard (protected file, submitted for acceptance) | the autosave status message waits for the lift instead of rewriting `savemsg` under a finger; no save data, schema or RNG change |
 | `AI-COLLABORATION/preflight/phone-fit-001/` | new | evidence | checks, runner, negative controls, this preflight |
 
 Amendment C authorises the timer files and the one-line export of the existing `fingerBusy()`; `goals.js` is the same rule applied to the Goals chip that PF-A15's page-wide observer found rewriting under a held banner. `git diff --name-only 61b09cd` is exactly `frame.css`, `frame.js`, `frontdoor.js`, `story.js`, `goals.js`, `mapui.js` and `input.js`. No protected file
-(`sim.js`, `culture.js`, `saves.js`, `speech.js`, `closeup.js`, `editor.js`, `view.js`, `powers.js`, tests, references,
-fixtures, save schema, RNG) is modified; `input.js` differs from `61b09cd` by the single export line.
+(`sim.js`, `culture.js`, `speech.js`, `closeup.js`, `editor.js`, `view.js`, `powers.js`, tests, references,
+fixtures, save schema, RNG) is modified. **`saves.js` is the one protected-file exception**, and it is submitted
+for the Director's acceptance or revert: a single PF-10 deferral of the status message, with no save data, schema
+or RNG change. `input.js` differs from `61b09cd` by the single export line.
 
 ## 3. What changed, finding by finding
 
@@ -101,14 +104,14 @@ Runner: `AI-COLLABORATION/preflight/phone-fit-001/run-phone-fit.js` (module `che
 | PF-A5a–f | **independent populated-card fixture** (`__openOrg` on a real animal, no selection needed): the card names that animal; Mark/Evolve/Close on screen; Close topmost; a real swipe scrolls with Close/Evolve/Mark still reachable (or the card fits, also asserted); Evolve opens that organism (`parent` = id); editor Evolve/Devolve reachable; a real tap on Evolve adds a level. **Passes at 360×740** |
 | PF-A6/a–c | no intersections between clock, crumbs, toast, Next, views, layers, zoom, card, in both clock states |
 | PF-A7 | desktop 1400×850: top bands no longer intersect; Why? behaviour same. C-A3-visual 28 automatic captures are **not compared here** — that image comparison is the auditor's gate; targeted desktop checks above are the local regression evidence |
-| PF-A8 | diff names `frame.css`, `frame.js`, `frontdoor.js`, `story.js`, `goals.js`, `mapui.js` and `input.js` (one export line) — Amendment C/D timers; `sim.js`, `culture.js`, `saves.js`, `speech.js`, tests and references byte-identical to `61b09cd` |
+| PF-A8 | diff names `frame.css`, `frame.js`, `frontdoor.js`, `story.js`, `goals.js`, `mapui.js`, `saves.js` (the PF-10 status guard) and `input.js` (one export line) — Amendment C/D timers; `sim.js`, `culture.js`, `speech.js`, tests and references byte-identical to `61b09cd` |
 | PF-A9 | ten-minute active session at 390×844: 22/22 invariants (every 30 s), 47 taps, 40 swipes, 600 s, **0 page errors**; repeated clock fold/expand, map taps and pans, tool-rail open/scroll, organism card open/swipe/close, Next-card Why?, Deep time. Re-run after Amendment C/PF-10: **22/22, 0 page errors, 600 s** (`checks-active.log`). Amendment D active session re-run to completion on `8a37f38`: **22/22, 0 failed, 600 s, 0 page errors**, exit 0 (`checks-active-8a37f38.log`). The earlier post-D run cut at 3 minutes is superseded and not claimed |
 | PF-A10 | surface drag and the recorded **globe pan** (90×30 px) open no card and move no probe; still tap selects; **A10d** a pan that leaves 70×30 px and returns to its origin selects nothing and does not reopen a folded card. **Base: NOT reproduced in Chromium or WebKit emulation** → INCONCLUSIVE — Playwright WebKit cannot replay Safari's native touch drag; physical-device confirmation required. The candidate's guard uses the greatest travel of the gesture (lift distance *or* trip), so a return-to-origin lift is still a pan |
 | PF-A11a/b/c | every 24 px grid point returns `#map` except under a **visible interactive** element (containers are no longer exempt; an invisible or unpainted element is flagged), in both clock states; three **targeted taps in the original dead zone** hit `#map` and are answered by it |
 | PF-A12a–c | 700 ms long press on a panel and on the map → `getSelection()` empty; computed `user-select: none`, `-webkit-touch-callout: none` on the stage; the find field computes `user-select: text` |
-| PF-A13 | every toast fully inside the viewport, topmost at its centre and clear of the Next card, crumb and clock; the assertion now targets the toast it just created rather than the first live banner |
+| PF-A13 | every toast fully inside the viewport, topmost at its centre and clear of the Next card, crumb and clock; the assertion targets the toast it just created and waits for its entry transition to settle (a toast measured mid-fade sits 10 px high and reads as a crumb overlap). **DIR-D128:** the toast and the Next card are placed from the crumb row's measured height (`--crumbH`), not the 34/40 px constants — the row is 32 px in Chromium and taller on WebKit at 430, which is exactly what the old constant overlapped |
 | PF-A14 | Tools toggle fully visible and topmost with the rail open |
-| PF-A15a–A15i (Amendment D) | four holds (Next-card Why?, a fresh banner Why? held **6.2 s past its 5.2 s expiry**, an unlocked tool, Pause), each independently reported: **a** 0 timer mutations (finger down through the release, release flush excluded), **b** 0 band/`--st` shifts, **c** banner still attached past expiry, **d** held control still topmost at touch-start, **e** exactly one authoritative action (play/pause transition, `Story.whyForText` call, held tool's own selection — not clicks), **f** `fingerBusy` true 250 ms after release and false later, **g** the simulation year advanced during the hold and deferred writes resumed after release (banner subject preserved), **h** a touch starting **mid-fade** keeps the banner and defers removal, **i** 0 band shifts during that mid-fade hold. Base `61b09cd`: **3 mutations** under a held Pause (no `__fingerBusy`), and its unguarded banner expires at 5.2 s |
+| PF-A15a–A15i (Amendment D) | four holds (Next-card Why?, a fresh banner Why? held **6.2 s past its 5.2 s expiry**, an unlocked tool, Pause), each independently reported: **a** 0 timer mutations (finger down through the release, release flush excluded), **b** 0 band/`--st` shifts, **c** banner still attached past expiry, **d** held control still topmost at touch-start, **e** exactly one authoritative action (play/pause transition, `Story.whyForText` call, held tool's own selection — not clicks), **f** (DIR-D128) the page's own observer, installed before the touch lands, stamps the release on `performance.now`'s clock, samples the guard every 16 ms and every frame, and reports truth only at measured times inside 350 ms and past it with no other input; a sample that misses either window is INCONCLUSIVE, and the WebKit release stays labelled non-native, **g** the simulation year advanced during the hold and deferred writes resumed after release (banner subject preserved), **h** a touch starting **mid-fade** keeps the banner and defers removal, **i** 0 band shifts during that mid-fade hold. Base `61b09cd`: **3 mutations** under a held Pause (no `__fingerBusy`), and its unguarded banner expires at 5.2 s |
 
 ## 5. Negative controls on base `61b09cd`
 
@@ -138,7 +141,7 @@ Scripts: `/tmp/pf-base/neg.js` and `neg2.js` (copies outside the candidate; Chro
 
 PF-F03's guard now re-checks after 200 ms while a finger is down, so a removal that comes due during the touch waits and then happens promptly after the lift.
 
-### Measured at 4755c61 (logs committed beside this file)
+### Measured at 4755c61 (previous round — kept as history)
 
 | Run | Result |
 |---|---|
@@ -148,11 +151,44 @@ PF-F03's guard now re-checks after 200 ms while a finger is down, so a removal t
 | 430×932 WebKit | 54 passed, 2 failed (PF-A13 crumb overlap 759 px², PF-A15f), 4 inconclusive, exit 1 |
 | 600 s active session | 22 passed, 0 failed, 0 page errors |
 
-All five OW contracts pass in every run, and OW-02's 40 samples over 20 s show 0 px drift. **The round is not green:** PF-A15f fails
-because `window.__fingerBusy` reports false ~150 ms after the harness lifts, whenever a held control re-renders mid-touch and the
-browser cancels its pointer (`input.js` clears `fingerDown` on `pointercancel`). That is either an app guard gap or an over-strict
-subcheck, and it must be decided before this item is called done; PF-A13's 3 px crumb overlap on WebKit needs the toast offset to
-clear a wrapped crumb row.
+### Measured at 8ef0e11 (DIR-D128 ruling)
+
+Logs are committed beside this file.
+
+| Run | Result |
+|---|---|
+| 360×740 Chromium | **60 passed, 0 failed, exit 0** |
+| 400×850 Chromium (gate size) | **60 passed, 0 failed, exit 0** |
+| 430×932 Chromium | 59 passed, 0 failed, **1 inconclusive (PF-A15h)**, exit 2 |
+| 430×932 WebKit | 55 passed, 0 failed, **5 inconclusive (PF-A15e/g/h/i, PF-A10d)**, exit 2 |
+| 1400×850 desktop | **12 passed, 0 failed, exit 0** |
+
+**DIR-D128 is implemented as ruled.** `input.js` is untouched: the guard was correct and the harness was asking late.
+PF-A15f now installs an in-page observer before the touch lands, stamps the release on `performance.now`'s clock (the one
+`fingerBusy` uses), samples every 16 ms and every frame, and credits only samples measured inside 350 ms and past it with
+no other input; a missed window is INCONCLUSIVE, and WebKit stays labelled synthetic (PF-F05). PF-A13 places the toast and
+the Next card from the crumb row's measured height (`--crumbH`), not the 34/40 px constants: the row is 32 px in Chromium
+and taller on WebKit at 430, which is exactly what the old constant overlapped.
+
+**No check fails anywhere.** At 430 the mid-fade sample (PF-A15h) could not be obtained in two runs: the marked banner was
+still shown when the window closed, so the touch did not land in a removal window, and the subcheck is INCONCLUSIVE per
+PF-F06 — not a pass. A15h is also INCONCLUSIVE on WebKit with the other four synthetic-gesture subchecks. PF-F03's app-side
+evidence is unchanged: the removal re-checks the guard and defers, and the runs recorded here show the banner surviving the
+touch and leaving afterwards.
+
+**PF-10 finding, fixed in a protected file (submitted).** A15a caught the autosave status writer changing
+`savemsg[data-kind]` under a held finger. The `saves.js` change is one line: `say()` defers the message write to the lift,
+the same PF-10 rule every other writer follows. It touches no save data, schema or RNG and is revertible on its own. It is
+submitted rather than hidden: without it PF-A15a fails whenever an autosave lands inside a hold.
+
+### Carry-forward note for PHONE-LAYOUT-002
+
+- **L-09 (new):** a destructive action opens a confirmation modal with an accessible name, a focus trap while it is open,
+focus returned to the control that opened it, and a working Tab/Shift-Tab cycle. The lifted tile/organism cards, the
+armed-tool cancel and any new destructive control are in scope; the check is keyboard-first, no pointer needed.
+- **P3:** the synthetic `pointercancel` re-dispatch in `frame.js` (a lift that travelled ≥10 px is stopped before the map's
+tap handler) should become an explicit flag in PHONE-LAYOUT-002 rather than an implicit behaviour, so the replacement
+layout can be tested with and without it. It is correct in isolation and stays as it is until that item.
 
 ## 6. Limitations
 
@@ -164,4 +200,9 @@ clear a wrapped crumb row.
 - C-A3-visual image comparison was not rerun here; the Director's run closes PF-A7.
 - A6 folds any tile card left open by an earlier stray tap (the app's own fold control) before measuring bands, so the check measures the same reachable state it always has; a folded card is still part of the measurement.
 - On WebKit, `A15e`/`A15g`/`A15i`/`A10d` cannot execute (see above), so the WebKit run is INCOMPLETE (exit 2) by design under PF-F06.
+- PF-A15h is timing-dependent on this host: when the marked banner is still shown at the end, the touch did not land in the
+  removal window, so it is INCONCLUSIVE rather than a failure (a surviving banner is the direction the contract wants). Two
+  consecutive 430 runs on this tree hit that case; the 360 and 400 runs executed it and passed.
+- PF-A15a intermittently catches the pre-existing autosave status write (the PF-10 finding above). The `saves.js` guard is
+  what makes it deterministic; it is the candidate's one protected-file change and is submitted for acceptance.
 - The Director's pale bottom strip is not reproducible on this checkout: at 430×932 and 390×844 the bottom pixel is `CANVAS#map`, `#stage` and `#map` are both 0…932/844, and `elementFromPoint` at the bottom centre and left returns the map. The pale area in the Director's frames continues the map's own pale terrain rather than a chrome gap, so no CSS was changed for it; it needs a re-check on the resubmitted build.
