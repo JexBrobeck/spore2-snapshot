@@ -1,20 +1,21 @@
 PASS SETUP framed layout and clock — {"W":430,"H":932,"mode":"framed","time":true}
-PASS PF-R1 setup a real event line is shown in the collapsed clock — {"collapsed":true,"text":"Flitter numbers falling: 2,753 → 2,442 in 1 years."}
+PASS PF-R1 setup a real event line is shown in the collapsed clock — {"collapsed":true,"text":"Flitter numbers falling: 2,753 → 2,182 in 2 years."}
 PASS PF-R1a every chrome rect lies within [0, innerWidth] — []
 PASS PF-R1b the clock row and Play/Pause, speed and Deep time stay on screen with an event line — []
-PASS PF-R1c the event line truncates in its own box with its Why? visible — {"x":226,"r":417,"w":191,"h":44,"text":"Flitter numbers falling: 2,753 → 2,442 in 1 years.","scroll":330,"client":189,"ellipsis":"ellipsis","white":"nowrap","why":"\"Why?\""}
+PASS PF-R1c the event line truncates in its own box with its Why? visible — {"x":226,"r":417,"w":191,"h":44,"text":"Flitter numbers falling: 2,753 → 2,182 in 2 years.","scroll":329,"client":189,"ellipsis":"ellipsis","white":"nowrap","why":"\"Why?\""}
 PASS PF-A1a both Why? present and topmost (collapsed) — {"banner":true,"advice":true,"hits":[true,true]}
 PASS PF-A1b both Why? present and topmost (expanded) — {"banner":true,"advice":true,"hits":[true,true]}
-PF-A2a readout {"open":true,"why":{"sub":{"type":"climate","what":"T"},"ex":{"title":"Global mean temperature: steady","observation":"Global mean temperature: 14.9 °C in year 301 → 14.9 °C in year 303","obs":{"kind":"hist","label":"Global mean temperature","path":["T"],"y0":301,"y1":303,"v0":14.9,"v1":14.9,"unit":" °C"},"steps":[],"none":"It has barely changed, so there is nothing to explain.","inferred":true}}}
+PF-A2a readout {"open":true,"why":{"sub":{"type":"climate","what":"T"},"ex":{"title":"Global mean temperature: rising","observation":"Global mean temperature: 14.9 °C in year 301 → 15 °C in year 304","obs":{"kind":"hist","label":"Global mean temperature","path":["T"],"y0":301,"y1":304,"v0":14.9,"v1":15,"unit":" °C"},"steps":[],"none":"It has barely changed, so there is nothing to explain.","inferred":true}}}
 PASS PF-A2a banner Why? opens the banner's climate subject — {"type":"climate","what":"T"}
 PASS PF-A2b Next card Why? answers for the advice itself (and its animal when named) — {"named":null,"sub":null,"obs":true}
 PASS PF-A2c banner Why? in the collapsed panel opens its climate subject — {"type":"climate","what":"T"}
 PASS PF-A2d Next card Why? in the collapsed panel answers for the advice — {"obs":true}
-PASS PF-A2e the event line opens the subject Story assigned to it — {"line":"Flitter numbers falling: 2,753 → 2,182 in 2 years.","assigned":{"type":"animal","id":17},"opened":{"type":"animal","id":17}}
+PASS PF-A2e the event line opens the subject Story assigned to it — {"line":"Flitter numbers falling: 2,753 → 2,005 in 3 years.","assigned":{"type":"animal","id":17},"opened":{"type":"animal","id":17}}
 PASS PF-R3 the Next card stops on a whole line and offers More instead of a half line — {"h":127,"y":298,"b":425,"client":125,"scroll":125,"clamp":"none","display":"block","lineHeight":16,"wholeLines":true,"more":false,"moreLabel":"none"}
 PASS PF-A13 toast inside the viewport, topmost, and clear of Next card, crumb and clock — {"x":8,"y":215,"r":228,"b":292,"w":220,"h":77,"top":true,"z":"auto","overlaps":[]}
-PASS PF-A15 under a held finger: zero timer mutations or shifts; banner survives; release once; time runs — {"mutations":0,"shifts":0,"missing":[],"bannerHold":{"alive":true,"subjOk":true},"holds":[{"sel":"#advice .fr-advice-why","n":0,"list":[],"busy":true,"dx":0,"dy":0,"dSt":0,"yearAdvance":1,"bannerAlive":null,"clicks":1,"busy250":true,"busyAfter":false,"m2":16,"whySub":null,"startSub":null},{"sel":".fr-banner .fr-why","n":0,"list":[],"busy":true,"dx":0,"dy":0,"dSt":0,"yearAdvance":8,"bannerAlive":true,"clicks":1,"busy250":true,"busyAfter":false,"m2":12,"whySub":{"type":"climate","what":"T"},"startSub":{"type":"climate","what":"T"}},{"sel":".fr-tool[data-ftool=\"inspect\"]","n":0,"list":[],"busy":true,"dx":0,"dy":0,"dSt":0,"yearAdvance":1,"bannerAlive":null,"clicks":0,"busy250":true,"busyAfter":false,"m2":6,"whySub":{"type":"climate","what":"T"},"startSub":null},{"sel":"#play","n":0,"list":[],"busy":true,"dx":0,"dy":0,"dSt":0,"yearAdvance":1,"bannerAlive":null,"clicks":2,"busy250":true,"busyAfter":false,"m2":0,"whySub":{"type":"climate","what":"T"},"startSub":null}]}
+PASS PF-A15 under a held finger: zero timer mutations or shifts; banner survives; release once; time runs — {"mutations":0,"shifts":0,"missing":[],"bannerHold":{"alive":true,"subjOk":true},"holds":[{"sel":"#advice .fr-advice-why","n":0,"list":[],"busy":true,"dx":0,"dy":0,"dSt":0,"yearAdvance":1,"bannerAlive":null,"clicks":1,"busy250":true,"busyAfter":false,"m2":12,"whySub":null,"playAfter":"true","playStable":"true","startSub":null,"playBefore":"true"},{"sel":".fr-banner .fr-why","n":0,"list":[],"busy":true,"dx":0,"dy":0,"dSt":0,"yearAdvance":8,"bannerAlive":true,"clicks":1,"busy250":true,"busyAfter":false,"m2":29,"whySub":{"type":"climate","what":"T"},"playAfter":"true","playStable":"true","startSub":{"type":"climate","what":"T"},"playBefore":"true"},{"sel":".fr-tool[data-ftool=\"inspect\"]","n":0,"list":[],"busy":true,"dx":0,"dy":0,"dSt":0,"yearAdvance":1,"bannerAlive":null,"clicks":0,"busy250":true,"busyAfter":false,"m2":20,"whySub":{"type":"climate","what":"T"},"playAfter":"true","playStable":"true","startSub":null,"playBefore":"true"},{"sel":"#play","n":0,"list":[],"busy":true,"dx":0,"dy":0,"dSt":0,"yearAdvance":1,"bannerAlive":null,"clicks":2,"busy250":true,"busyAfter":false,"m2":2,"whySub":{"type":"climate","what":"T"},"playAfter":"false","playStable":"false","startSub":null,"playBefore":"true"}]}
 PASS PF-A15b the timer guard also covers 350 ms after release, then clears — [{"sel":"#advice .fr-advice-why","busy250":true,"busyAfter":false},{"sel":".fr-banner .fr-why","busy250":true,"busyAfter":false},{"sel":".fr-tool[data-ftool=\"inspect\"]","busy250":true,"busyAfter":false},{"sel":"#play","busy250":true,"busyAfter":false}]
+PASS PF-A15c release changes state exactly once and deferred updates resume — {"pause":{"before":"true","after":"false","stable":"false"},"deferred":[12,29,20]}
 PASS PF-A6 no intersections between clock, crumbs, toast, Next, views, layers, zoom, card — none
 PASS PF-A6b every band inside the viewport — 9 bands
 PASS PF-A6c no intersections with the clock collapsed — none
@@ -26,7 +27,7 @@ PASS PF-A3a collapsed clock ≤64 px with Play, current speed and Deep time — 
 PASS PF-A3b the collapsed speed control changes speed — ×1 → ×4
 PASS PF-A3c Deep time is tappable while collapsed — Deep timeOff → Deep time10 yr
 PASS PF-A3d expanded clock shows every speed, Deep time, rate and Recent events exists — {"speeds":4,"dt":true,"rate":true,"recent":true}
-PASS PF-A3f Recent events is on screen and topmost when expanded — {"text":"Recent events (2)","in":true,"top":true,"x":232.5,"y":227.34375}
+PASS PF-A3f Recent events is on screen and topmost when expanded — {"text":"Recent events (2)","in":true,"top":true,"x":232.5,"y":214.46875}
 PASS PF-A3g Recent events opens from the expanded clock — true
 PASS PF-A3e the folded/expanded choice survives a reload — {"stored":"1","c":true,"v":"1"}
 PASS PF-A10 a ≥10 px drag opens no card and terraforms nothing — {"same":true,"point":{"x":322,"y":698.5,"ok":true},"card":false,"probe":false}
@@ -43,6 +44,6 @@ PASS PF-A5c a real swipe scrolls the card while Close, Evolve and Mark stay reac
 PASS PF-A5d Evolve opens this organism in the editor — {"open":true,"parent":"50","id":"50"}
 PASS PF-A5e Evolve and Devolve are touch-reachable in the editor — {"evolve":true,"devolve":true,"dis":[false,false]}
 PASS PF-A5f a real tap on Evolve adds a level — {"roots":3,"stem":1,"branches":0,"leaves":2,"repro":2} → {"roots":4,"stem":1,"branches":0,"leaves":2,"repro":2}
-PHONE-FIT: 44 passed, 0 failed, 0 inconclusive
+PHONE-FIT: 45 passed, 0 failed, 0 inconclusive
 page errors: none
-runner chromium 430x932: 44 passed, 0 failed/unknown — ok
+runner chromium 430x932: 45 passed, 0 failed/unknown — ok

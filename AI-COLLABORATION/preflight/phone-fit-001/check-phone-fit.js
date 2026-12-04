@@ -212,7 +212,7 @@ module.exports = async (page, log, env = {}) => {
       }
       const r = await rect(sel);
       if (!r) { holds.push({ sel, missing: true }); continue; }
-      const start = await page.evaluate(sel => { const e = document.querySelector(sel), b = e && e.closest('.fr-banner'), y = window.__planet ? window.__planet.year : null; return { startSub: b && window.Story ? Story.subjectForText(window.__planet, b.textContent) : null, year: y }; }, sel);
+      const start = await page.evaluate(sel => { const e = document.querySelector(sel), b = e && e.closest('.fr-banner'), y = window.__planet ? window.__planet.year : null; return { startSub: b && window.Story ? Story.subjectForText(window.__planet, b.textContent) : null, year: y, play: document.getElementById('play').getAttribute('aria-pressed') }; }, sel);
       await touch('touchStart', [{ x: r.x + r.w / 2, y: r.y + r.h / 2 }]);
       await s(60);
       await page.evaluate(subj => {
@@ -247,10 +247,12 @@ module.exports = async (page, log, env = {}) => {
         await new Promise(r => setTimeout(r, 60));
         const busy250 = !!(window.__fingerBusy && window.__fingerBusy());
         await new Promise(r => setTimeout(r, 200));
+        const playAfter = document.getElementById('play').getAttribute('aria-pressed');
+        await new Promise(r => setTimeout(r, 250));
         o.disconnect();
-        return { busy250, busyAfter: !!(window.__fingerBusy && window.__fingerBusy()), m2: window.__pfM2, whySub: window.__lastWhy ? window.__lastWhy.sub : null };
+        return { busy250, busyAfter: !!(window.__fingerBusy && window.__fingerBusy()), m2: window.__pfM2, whySub: window.__lastWhy ? window.__lastWhy.sub : null, playAfter, playStable: document.getElementById('play').getAttribute('aria-pressed') };
       });
-      holds.push({ sel, ...m, bannerAlive, clicks, ...post, startSub: start.startSub });
+      holds.push({ sel, ...m, bannerAlive, clicks, ...post, startSub: start.startSub, playBefore: start.play });
       await page.evaluate(clear => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; const t = document.querySelector('.fr-tool[aria-pressed="true"]'); if (t) t.click(); if (clear) { const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; } }, sel.startsWith('.fr-banner'));
       await s(150);
     }
@@ -261,6 +263,8 @@ module.exports = async (page, log, env = {}) => {
     const subjOk = !bannerHold || !bannerHold.startSub || JSON.stringify(bannerHold.whySub) === JSON.stringify(bannerHold.startSub);
     check('PF-A15 under a held finger: zero timer mutations or shifts; banner survives; release once; time runs', mutations === 0 && shifts === 0 && !missing.length && (!bannerHold || bannerHold.bannerAlive) && (!cdp || (holds.every(h => h.yearAdvance > 0) && subjOk)), JSON.stringify({ mutations, shifts, missing, bannerHold: bannerHold && { alive: bannerHold.bannerAlive, subjOk }, holds }));
     check('PF-A15b the timer guard also covers 350 ms after release, then clears', holds.every(h => h.busy250 && !h.busyAfter), JSON.stringify(holds.map(h => ({ sel: h.sel, busy250: h.busy250, busyAfter: h.busyAfter }))));
+    const pause = holds.find(h => h.sel === '#play'), active = holds.filter(h => h.sel !== '#play');
+    check('PF-A15c release changes state exactly once and deferred updates resume', cdp ? !!(pause && pause.playAfter !== pause.playBefore && pause.playStable === pause.playAfter && active.every(h => h.m2 > 0)) : null, JSON.stringify({ pause: pause && { before: pause.playBefore, after: pause.playAfter, stable: pause.playStable }, deferred: active.map(h => h.m2) }));
     await page.evaluate(() => { const x1 = document.querySelector('.fr-speed [data-x="1"]'); if (x1) x1.click(); const p = document.getElementById('play'); if (p.getAttribute('aria-pressed') === 'true') p.click(); const st = document.getElementById('stage'); if (st.classList.contains('rail-open')) { const t = document.querySelector('.fr-railtoggle'); if (t) t.click(); } const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
     await s(500);
   }
