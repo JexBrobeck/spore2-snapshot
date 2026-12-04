@@ -1,0 +1,8 @@
+FAIL WS-01 every climate line opens its own measure — {"climateN":3,"mis":[{"text":"Plant cover rising: 0.534 → 0.583 in 10 years.","sub":{"type":"climate","what":"T"}},{"text":"Plant cover falling: 60 → 40 in 1 years.","sub":{"type":"climate","what":"T"}},{"text":"Rain on land falling: 1,000 mm → 700 mm in 1 years.","sub":{"type":"climate","what":"T"}}]}
+FAIL WS-02 rain line: What happened cites the rain series, same start/end — {"line":"Rain on land falling: 1,000 mm → 700 mm in 1 years.","title":"Global mean temperature: steady","observation":"Global mean temperature: 14.3 °C in year 38 → 14.3 °C in year 39","none":"It has barely changed, so there is nothing to explain.","steps":[]}
+FAIL WS-03 plant-cover line opens the plants explanation — {"line":"Plant cover falling: 60 → 40 in 1 years.","title":"Global mean temperature: steady","observation":"Global mean temperature: 14.3 °C in year 38 → 14.3 °C in year 39","none":"It has barely changed, so there is nothing to explain.","steps":[]}
+FAIL WS-04 "in 1 year" singular and "in N years" plural — {"bad":["Plant cover falling: 60 → 40 in 1 years.","Rain on land falling: 1,000 mm → 700 mm in 1 years."]}
+PASS WS-05 candidate keys and order unchanged from base — {"keys":["ord:Plant cover","ord:Rain on land"]}
+PASS WS-06 protected files identical and sheets do not change the world — {"protectedDiff":"","before":"36e478a5ef3ef93f","after":"36e478a5ef3ef93f","sheets":6}
+page errors: none
+runner: 2 passed, 4 failed (returned counts) — FAILED: 4 check(s) failed
