@@ -1,0 +1,21 @@
+[
+  {
+    "row": "row10",
+    "differences": []
+  },
+  {
+    "row": "row11",
+    "differences": []
+  },
+  {
+    "row": "row12",
+    "differences": [
+      {
+        "path": "8.wages",
+        "townId": 9,
+        "linux": 24.971922244184384,
+        "windows": 24.971922244184377
+      }
+    ]
+  }
+]
