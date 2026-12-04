@@ -33,3 +33,7 @@ Screenshots: `evidence/phone-fit-director-1f322af/cand-430x932-after-15s.png`, `
 - **New PF-R2 (P2): wrong subject.** On the candidate, tapping the event line "Rain on land falling: 658 mm → 627 mm…" opens **"Global mean temperature: rising"** (4 of 4 taps, desktop and phone). That fails PF-A2 ("opens the correct subject"). On base, the sampled line ("The sea is rising") opened its own subject ("Sea level: rising"), but the worlds differ, so provenance isn't settled. Script `pf4.py`.
 - **P3:** the Next card at 430 still cuts its last line under the clamp (8 lines shown, the 9th partly visible).
 - The pale strip is not a chrome gap: it's map terrain (agreed with Freebuff).
+
+## PF-R2 provenance settled at source (Director, 21:40 CST)
+
+`story.js` is **byte-identical** on `5011a3c` and the candidate. In `story.js` `candidates()` (line 239–240 at `ca1d538`) the "ordinary change" lines for **Plant cover** and **Rain on land** are both hard-wired to `sub: { type: 'climate', what: 'T' }`, so their Why? always explains global temperature. The strip's click (`build()`, line 264) faithfully opens `cur.sub`. **PF-R2 is pre-existing Story content, not a PHONE-FIT regression.** It's split out as **WHY-SUBJECT-001** (P2) so PHONE-FIT stays a layout candidate. For PHONE-FIT, PF-A2 is satisfied when the tap opens the subject Story assigned to that line (`window.__story.sub` matches `window.__lastWhy.sub`).
