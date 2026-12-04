@@ -357,8 +357,10 @@ module.exports = async (page, log, env = {}) => {
         const G = window.__pfGuard; if (!G) return null;
         G.done = true;
         const release = G.upAt !== null ? 'pointerup' : (G.cancelAt !== null ? 'pointercancel' : null);
-        const inWin = G.samples.filter(x => x.dt >= 120 && x.dt <= 330);
-        const outWin = G.samples.filter(x => x.dt >= 380);
+        /* the 350 ms boundary is bracketed to within 20 ms: a sample at 345 ms must still be busy, one at 365 ms must
+           be clear. The earlier 330/380 windows left a 49 ms hole in which a guard shortened to ~340 ms would pass. */
+        const inWin = G.samples.filter(x => x.dt >= 120 && x.dt <= 345);
+        const outWin = G.samples.filter(x => x.dt >= 365);
         const state = !release || G.afterInput > 0 || !inWin.length || !outWin.length ? 'INCONCLUSIVE'
           : (inWin.every(x => x.busy) && outWin.every(x => !x.busy) ? 'PASS' : 'FAIL');
         return { release, state, afterInput: G.afterInput, n: G.samples.length,

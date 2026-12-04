@@ -71,7 +71,7 @@ All findings accepted. One round; this section is the delta evidence.
 |---|---|---|
 | **PF-F01** invisible-layer test exempted containers | The PF-A11 grid now exempts only a **visible interactive element** (`button, a, input, select, textarea, [role=button]` with a non-empty box, `visibility:visible`, `opacity>0`) and requires any other element that takes the point to be **visibly painted** (background alpha, background image, text, or canvas/img/svg); an invisible or unpainted element is an obstruction. `.fr-right`, `#views`, `.fr-tools` and the other containers are no longer blanket-exempt. Three **targeted taps in the original dead zone** (0.70W,0.32H; 0.66W,0.28H; 0.74W,0.36H — the base's `elementFromPoint(300,300)` = invisible camera column `ochead`) must both hit `#map` and be answered by it (probe moves or readout fills). | A11a/b + **A11c** pass at 360×740 and 430×932; the base still returns `ochead` at that point (`checks-base-negative.log`). |
 | **PF-F02** 360×740 organism actions unqualified | A5a–A5f now open a **populated card through the app's own opener** (`__openOrg(id)`, the one the active session uses) on a real animal, independent of any pan or selection, and assert the card names that animal with Mark/Evolve/Close on screen. The tap-to-select path is covered separately by A10b. | A5a–A5f pass at **360×740** and 430×932 (`checks-360x740-r2.log`). |
-| **PF-F03** final banner removal had no guard | `frame.js`: the 260 ms removal is now `drop()`, which rechecks `fingerBusy()` and retries; `nextBanner()` never replaces while a finger is down; the `--bandTop`/`--bannerH` ResizeObserver writes run through `whenFree()` and are applied after the lift. | **A15h** starts a touch mid-fade (fading banner detected, finger lands inside the 260 ms window): banner kept, no replacement, removal resumes after release. **A15i**: 0 band shifts while that finger is down. |
+| **PF-F03** final banner removal had no guard | `frame.js`: the 260 ms removal is now `drop()`, which rechecks `fingerBusy()` and retries; `nextBanner()` never replaces while a finger is down; the `--bandTop` ResizeObserver write runs through `whenFree()` and is applied after the lift; `--bannerH` is a pure read of the toast's already-drawn height and is written at once, so the Next card never sits under a toast for a frame (its own position still waits for the lift). | **A15h** starts a touch mid-fade (fading banner detected, finger lands inside the 260 ms window): banner kept, no replacement, removal resumes after release. **A15i**: 0 band shifts while that finger is down. |
 | **PF-F04** PF-A15 over-reported | Split into **A15a–A15i**, each PASS/FAIL/INCONCLUSIVE on its own, credited only if executed: mutations sampled from before the finger lands to the release (release flush excluded), separately for the post-release window; **authoritative actions** counted (play/pause transitions, `Story.whyForText` calls, the held tool's own `aria-pressed` change — not clicks or the radio group); held-element identity and topmost hit asserted; a due-counter for every work area (simulation year advanced during the hold) plus deferred writes resuming after release. | A15a–A15i pass at 360×740 and 430×932. WebKit: A15e/A15g/A15i INCONCLUSIVE (see PF-F05). |
 | **PF-F05** WebKit gestures labelled native | Every WebKit run prints `QUALIFICATION NOTE (PF-F05)`: all gestures are **SYNTHETIC and NON-NATIVE** (PointerEvents, `touchEnd` with no points → release at 0,0); the A10 family carries `(NON-NATIVE synthetic)`. Native evidence is the Owner's iPhone. The fallback's behaviour is unchanged. | `checks-webkit-430x932-r2.log` |
 | **PF-F06** inconclusive could exit 0 | `run-phone-fit.js` now prints passed/failed/inconclusive and exits **1** for any failure, **2** when any mandatory check is INCONCLUSIVE, **0** only when all executed checks passed. | WebKit run below exits **2 INCOMPLETE**; Chromium sizes exit 0. |
@@ -171,8 +171,8 @@ the Next card from the crumb row's measured height (`--crumbH`), not the 34/40 p
 and taller on WebKit at 430, which is exactly what the old constant overlapped.
 
 **No check fails anywhere.** At 430 the mid-fade sample (PF-A15h) could not be obtained in two runs: the marked banner was
-still shown when the window closed, so the touch did not land in a removal window, and the subcheck is INCONCLUSIVE per
-PF-F06 — not a pass. A15h is also INCONCLUSIVE on WebKit with the other four synthetic-gesture subchecks. PF-F03's app-side
+still shown at the end (`after.inClass`), so the touch did not land in a removal window, and the subcheck is INCONCLUSIVE
+per PF-F06 — not a pass. A15h is also INCONCLUSIVE on WebKit with the other four synthetic-gesture subchecks. PF-F03's app-side
 evidence is unchanged: the removal re-checks the guard and defers, and the runs recorded here show the banner surviving the
 touch and leaving afterwards.
 
@@ -189,6 +189,10 @@ armed-tool cancel and any new destructive control are in scope; the check is key
 - **P3:** the synthetic `pointercancel` re-dispatch in `frame.js` (a lift that travelled ≥10 px is stopped before the map's
 tap handler) should become an explicit flag in PHONE-LAYOUT-002 rather than an implicit behaviour, so the replacement
 layout can be tested with and without it. It is correct in isolation and stays as it is until that item.
+- **P3, found by A6:** the expanded Next card (`.fr-advice.open`, `frame.css` places it at `--bandTop`) sits over the toast
+and the crumb row. A6 resets the card with the app's own control before measuring, so this is not a band-check failure,
+but PHONE-LAYOUT-002 must not carry the state forward: the chip replaces the card, and its opened text belongs in a sheet
+that owns the region.
 
 ## 6. Limitations
 
@@ -205,4 +209,10 @@ layout can be tested with and without it. It is correct in isolation and stays a
   consecutive 430 runs on this tree hit that case; the 360 and 400 runs executed it and passed.
 - PF-A15a intermittently catches the pre-existing autosave status write (the PF-10 finding above). The `saves.js` guard is
   what makes it deterministic; it is the candidate's one protected-file change and is submitted for acceptance.
+- A15f brackets the 350 ms boundary to within 20 ms (a sample at 345 ms must be busy, one at 365 ms must be clear); its
+  PASS does not by itself exclude a guard that ends between those samples. The guard is `input.js`'s single 350 ms rule and
+  was not changed in this round.
+- Two checks are measured in a stated state rather than whatever the previous block left: A5 folds the clock with the app's
+  own control (the card docks under it), and OW-03 pauses the world and takes two agreeing snapshots, so only the event line
+  differs between its readings. Both states are the ones the contracts name; neither assertion was relaxed.
 - The Director's pale bottom strip is not reproducible on this checkout: at 430×932 and 390×844 the bottom pixel is `CANVAS#map`, `#stage` and `#map` are both 0…932/844, and `elementFromPoint` at the bottom centre and left returns the map. The pale area in the Director's frames continues the map's own pale terrain rather than a chrome gap, so no CSS was changed for it; it needs a re-check on the resubmitted build.
