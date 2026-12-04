@@ -1,0 +1,12 @@
+PASS A shared craft (tools) improves along the routes toward the teacher's level — expected 0.2 → toward 0.800 in 100 years (1 route), measured 0.2 → 0.4
+PASS The first real lift is written in the ledger with its measures — expected 1 spread entry, measured 1: The Woolback began to learn better stone tools from the Gripper
+PASS With the spread switch off nothing passes — expected 0.2, measured 0.2
+PASS Words pass along the routes (15000 years) — expected ≥ 10 loanwords, measured Woolback took 34, Gripper took 19
+PASS A borrowed word is said with the borrower's own sounds — expected every loan in their sounds, measured 19 loans checked
+PASS More words go from the people with more towns and crafts — expected the smaller takes more, measured Woolback 7.3 took 34; Gripper 16.3 took 19
+PASS Strangers: a long-held town takes up the rulers' words and stays its own people — expected absorbed in speech, measured The folk of Fenxanford took up the speech and ways of the Woolback, who ruled them; tongues alike 0.00 → 0.07
+PASS Kin: a long-held town joins the rulers wholly (town, folk and ground) — expected town now theirs, cover ≤ 1, measured town of Woolback, 0 tiles over 1
+PASS Drought: people flee famine to the nearest town not going hungry — expected ≥ 1 recorded flight, measured 2: About 324 of the Gripper fled the fire mountain at Osgala to Norzelholm
+PASS Each flight is linked to the famine or sack that drove it — expected all linked, measured 2 of 2
+10 passed, 0 failed
+NUMBERS {"spread.loansA":34,"spread.loansB":19,"spread.migrated":2}

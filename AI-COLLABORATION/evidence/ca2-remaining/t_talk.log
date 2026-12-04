@@ -1,0 +1,7 @@
+PASS A drought brings a recorded famine to test with — expected a famine, measured Korbel
+PASS They remember the recorded famine at their town, with its year and cause — expected famine, year, cause, measured Famine at Korbel: about 13% of the Gripper there died (year 448); the harvest against an average year: 0.47×
+PASS Their people's hardest problem shows in what they lack — expected the hunger problem, measured none above 0.35
+PASS Listening changes nothing in the world — expected same fingerprint, measured same
+PASS An answer goes toward a skill that eases their hardest problem, and is written down — expected a hunger skill within reach, measured Metalworking (eases raids, hunger), ledger yes
+5 passed, 0 failed
+NUMBERS {}

@@ -1,0 +1,14 @@
+PASS The same town in the same year gives the same people — expected identical, measured Odoip of the Teimeigo line, a child of Fenxanford; Diati of the Teimeigo line, a builder of Fenxanford; Oafam of the Thiochei line, a potter of Fenxanford
+PASS Another year, other people — expected different, measured Hidim of the Eikweig line, a weaver of Fenxanford; Okwip of the Eikweig line, a child of Fenxanford
+PASS The planet's random stream is never touched — expected 0 draws, measured 0
+PASS People come from the lines in proportion to their households — expected within 3 points, measured 37 lines, worst 0.6 points off
+PASS The richest line ranks first — expected rank 0 is richest per household, measured 1.78 > 0.69 > 0.29 > 0.28 > 0.24 > 0.17 > 0.14 > 0.14 > 0.13 > 0.11 > 0.08 > 0.08 > 0.07 > 0.06 > 0.06 > 0.03 > 0.03 > 0.02 > 0.02 > 0.02 > 0.01 > 0.01 > 0.01 > 0.01 > -0.03 > -0.08 > -0.08 > -0.10 > -0.13 > -0.20 > -0.21 > -0.23 > -0.25 > -0.26 > -0.28 > -0.35 > -0.83
+PASS Trades fit what the people knows — expected no smiths without metal, no scribes without writing, measured child, builder, potter, gatherer, trader, farmer, weaver, herder
+PASS Scribes come from the better-off lines — expected rank ≤ 0.3, measured 38 scribes, worst rank 0.28
+PASS A life is what the town recorded since they were born, at their age then — expected includes the famine at age 8, measured famine@8
+PASS In the close-up on a town, its ordinary people walk as folk — expected ≥ 5 named folk, measured 12: Odoip of the Teimeigo line, a child of Fenxanford; Diati of the Teimeigo line, a builder of Fenxanford
+PASS A person can be asked of their household and their life — expected both questions, measured Are you hungry? | Tell me of your household. | What was it like: already living here when you arrived? | Why did hunger come to Fenxanford when you were 26? | What has happened in your life?
+PASS …and answers from their line and the town's record — expected line named; ages given, measured I am Diati, of the Teimeigo line: 5 households, a middling line of Fenxanford, which has 37 lines. I am 26, and I work as a builder. / When I was 26, famine at Fenxanford: about 9% of the people there died.
+PASS Asked why, they speak of what happened at home in their own life, and what it meant for their line — expected their town; their line, measured Why did hunger come to Fenxanford when you were 26? → ere died, in year 1542. It came of this: the shortfall: 0.3. The poor went short first, and we went hungry with them, but all of ours lived.
+12 passed, 0 failed
+NUMBERS {}

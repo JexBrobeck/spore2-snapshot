@@ -1,0 +1,34 @@
+ok   a living lineage is alive
+ok   the alive sentence
+ok   a living lineage is never shown as dead, whatever the archive says
+ok   a chain entry is held
+ok   the held sentence names the year of death
+ok   a tombstoned record is lost, not unknown
+ok   the lost sentence says the record was discarded
+ok   dropped > 0 with a tombstone is still lost
+ok   dropped > 0 with no tombstone loss is unrecorded, not unknown
+ok   a lost tombstone makes an unseen id unknown
+ok   the unknown sentence claims neither existence nor record
+ok   unknown and unrecorded are not the same state
+ok   a world with no archive has no record, not a loss
+ok   the unrecorded sentence denies the inference
+ok   an unnamed id still gets an honest label
+ok   a descendant keeps the parent name
+ok   the chain supplies the name when nothing lives
+ok   300 real deaths evict 44 records and write a tombstone for each
+ok   the newest death is held
+ok   the first evicted record is lost
+ok   an unseen id is not unknown while no tombstone is lost
+ok   a living lineage is still alive after 300 deaths
+ok   a full ring latches tombDropped
+ok   and only then does an unseen id become unknown
+ok   the unknown sentence does not name a year or a certainty
+ok   the snapshot covers the archive and the lineages themselves
+ok   the snapshot notices one changed lineage field
+ok   and the world is back as it was
+ok   a fate call leaves the whole world unchanged
+ok   and reports the record it just read
+ok   the chain record returned is a copy, not the archive's own object
+ok   mutating the result changes nothing in the world
+ok   an id absent from every list and ring is still read without a write
+33 passed, 0 failed

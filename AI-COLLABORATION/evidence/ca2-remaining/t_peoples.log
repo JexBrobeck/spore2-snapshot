@@ -1,0 +1,8 @@
+PASS A world with no group cut off: splitting on and off give the same world — expected equal, no splits, measured equal, splits 0
+PASS Splits happen on the realms world within 60 years — expected ≥ 1 new people, measured Querulmari (from Gripper), Dracori (from Gripper)
+PASS Querulmari: holds towns or once did, knows what its parent knew (no better), its own tongue, recorded with its cause — expected all, measured towns 4, skills no better: true, tongue Fopohen vs Fopoha, ledger yes
+PASS Dracori: holds towns or once did, knows what its parent knew (no better), its own tongue, recorded with its cause — expected all, measured towns 3, skills no better: true, tongue Fopohan vs Fopoha, ledger yes
+PASS Their tongues keep drifting apart (over 3,000 years at 50 a step) — expected similarity falls, measured Querulmari 0.9333 → 0.0167, Dracori 0.9667 → 0.0000
+PASS A world with split peoples saves, loads and carries on exactly — expected equal, measured equal
+6 passed, 0 failed
+NUMBERS {"peoples.split":2}

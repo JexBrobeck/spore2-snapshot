@@ -1,0 +1,16 @@
+PASS A strong memory becomes a telling, linked to what the ledger recorded — expected telling, linked, measured “In the year 1000, the famine at Testford” → entry 1
+PASS Retold for four generations, a spoken telling changes — expected > 0.8 changes a telling on average, measured 1.20
+PASS Writing slows the change — expected less than half, measured 0.20 written vs 1.20 spoken
+PASS Retelling never draws from the planet's own stream — expected untouched, measured untouched
+PASS The same world tells the same tale — expected identical, measured Long ago, the war lost to the Raiders, because one of our own betrayed us
+PASS With kept stories, a telling outlives its memory as a myth — expected a myth, measured myth: Long ago, the great war against Farholm, led by the first of the Tellers
+PASS Without kept stories, a faded memory's telling is forgotten — expected gone, measured gone
+PASS Two famines told make a belief in angry gods — expected the gods are angry and must be fed, measured the gods are angry and must be fed
+PASS …with a rite place in the greatest town — expected a shrine at Testford, measured a shrine for offerings
+PASS …and a ledger entry quoting the tellings — expected 2 quoted tellings, measured they tell: "In the year 1030, the famine at Littleby" | they tell: "In the year 1000, the famine at Testford" | a shrine for offerings was raised at Testford
+PASS A rite place calms its town — expected calm > 0 there only, measured 0.05 vs 0
+PASS A chosen people is bolder; one that fears strangers learns from them slowly — expected +0.1 boldness; half the learning, measured 0.1, 0.5
+PASS The Story can set what they say beside what was recorded — expected one telling about the entry, measured recorded: "Testford was taken by the Raiders"; they say: "In the year 1000, the taking of Testford by the Raiders, who were giants and devils, because one of our own betrayed us"
+PASS Over 300 years peoples tell, retell and believe — expected tellings, changed ones, a belief, measured 4 peoples, 31 tellings (21 changed), 4 with beliefs: Gripper: the river gives life, the gods are angry and must be fed; Zelverholmi: the river gives life, the gods are angry and must be fed, the sea gives and takes, the mountain is holy; Korkorfordi: the sea gives and takes, the gods are angry and must be fed; Elwymari: the river gives life, the gods are angry and must be fed, the mountain is holy
+14 passed, 0 failed
+NUMBERS {"tellings.changesSpoken":1.2,"tellings.changesWritten":0.2,"tellings.peoples":4,"tellings.total":31,"tellings.changed":21,"tellings.believers":4}

@@ -1,0 +1,9 @@
+PASS Each world names its life afresh — expected different names, none of the old fixed ones, measured Vanleaf, Prusra, Souna, Krapamow / Proa, Theandel, Prothwort, Tailearra
+PASS The same world gives the same names — expected identical, measured Tricella vanleafensis, Dactodendron prusrii, Pteropsis seminifera
+PASS Every one has a Latin name of two words, the genus capitalized — expected Genus species, measured Tricella vanleafensis; Dactodendron prusrii; Pteropsis seminifera; Microphyllum krapamowensis; Helodendron rethisii
+PASS Naming changes nothing else in the world (it never draws from the planet's stream) — expected equal once names are set aside, measured equal
+PASS A daughter of the same kind keeps its parent's genus; one that changes its diet gets a new genus — expected 47 kept, 11 new, measured 47 kept, 11 new
+PASS No daughter takes its parent's whole name — expected 0, measured 0
+PASS Latin adjectives agree with their genus (magnus, magna, magnum) — expected 0 disagreements, measured 0 of 125 checked
+7 passed, 0 failed
+NUMBERS {}

@@ -1,0 +1,21 @@
+ok   a chain of three counts all three
+ok   its animals are summed, not averaged
+ok   a branch counts both sides
+ok   the largest members are listed, biggest first
+ok   a cousin line is not in the marked line
+ok   an extinct root is not alive
+ok   but its living descendants are still counted
+ok   its name survives in the mark
+ok   a line with nothing left is gone
+ok   one plant line covers its share
+ok   fungus cover is counted apart from plant cover
+ok   a fungus descended from a plant is in its line
+ok   reading a lineage changes nothing
+ok   an unmarked world carries no mark in its save
+ok   a marked world carries the mark in its save
+ok   the mark survives a save, a JSON round trip and a reload
+ok   the reloaded world reads the same descendants from the mark
+ok   the Chronicle names the marked line and when it was marked
+ok   the Chronicle keeps the descendants of a dead marked root in view
+
+19 passed, 0 failed

@@ -1,0 +1,6 @@
+PASS A year a step: towns change hands under a war the record names — expected every town taken under a recorded war, measured 1 of 1 taken in a war ("The Fourth War of Belbel and Juntorford began"); 0 wars with an aim began in the 100 years
+PASS Ten years a step: the same, under a war the record names — expected every town taken under a recorded war, measured 5 of 5 taken in a war ("The Fourth War of Belbel and Juntorford began"); 3 wars with an aim began in the 100 years
+PASS The long pace takes its towns by a host, not by bookkeeping — expected every town taken by a host, measured 5 of 5: Belbel was taken by a host of the Gripper
+PASS Every town taken at the long pace carries its recorded causes — expected all with causes, measured 5 of 5
+4 passed, 0 failed
+NUMBERS {"pace.wars1":0,"pace.wars10":3,"pace.taken1":1,"pace.taken10":5,"pace.inWar1":1,"pace.inWar10":5}
