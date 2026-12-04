@@ -1,0 +1,24 @@
+FAIL GR-F3 aggregate shows FAIL and INCOMPLETE and exits 1
+FAIL GR-F4 rejects ["--only"]
+FAIL GR-F4 rejects ["--only",""]
+FAIL GR-F4 rejects ["--only",","]
+FAIL GR-F4 rejects ["--only","unknown-suite"]
+FAIL GR-F4 rejects ["--only","t_climate,unknown-suite"]
+FAIL GR-F4 rejects ["--only","t_climate","--skip","t_climate"]
+FAIL GR-F4 rejects ["--only","t_saves_model"]
+PASS GR-F5 credits a matched target failure
+PASS GR-F5 rejects a failing control
+PASS GR-F5 rejects unrelated or containment failure
+PASS GR-F5 rejects a target not executed in control
+PASS GR-F5 requires the same assertion when a selector matches multiple names
+PASS GR-F5 rejects infrastructure exits and crashes
+PASS GR-F5 rejects a partial mutant run
+PASS GR-F8 missing Acorn alone exposes both skipped acceptance checks
+PASS GR-F7 binary SHA is provenance only
+PASS GR-F7 rejects wrong node
+PASS GR-F7 rejects wrong v8
+PASS GR-F7 rejects wrong arch
+PASS GR-F7 rejects wrong platform
+PASS GR-F7 rejects wrong acorn
+14 passed, 8 failed
+NUMBERS {}

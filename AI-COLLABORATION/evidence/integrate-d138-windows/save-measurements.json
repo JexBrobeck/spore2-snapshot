@@ -1,0 +1,257 @@
+{
+  "node": "v24.23.0",
+  "platform": "win32",
+  "chrome": "158.0.8127.89",
+  "playwright": "1.65.1",
+  "fixtures": {
+    "realms": {
+      "bytes": 2226964,
+      "sha256": "43539b9b299693d51591b60e615245e72dd18257ab3aed5c179bcfe83fd8d65e"
+    },
+    "ancient": {
+      "bytes": 1960460,
+      "sha256": "a0f47d317f1470e403c9f54c0e802cb5a29af83a70213257abd5072a2d2aae24"
+    }
+  },
+  "timing": {
+    "trials": [
+      {
+        "trial": 1,
+        "previewMs": 980.3000001907349,
+        "confirmMs": 2494.2999999523163,
+        "restoreMs": 731.7999999523163,
+        "restored": true,
+        "restoreHashMatch": true,
+        "restoreMarkerMatch": true,
+        "importMarkerMatch": true,
+        "status": "Loaded the world from realms fixture: Ixlo, year 1,542."
+      },
+      {
+        "trial": 2,
+        "previewMs": 613.5,
+        "confirmMs": 2299.4000000953674,
+        "restoreMs": 1182.4000000953674,
+        "restored": true,
+        "restoreHashMatch": true,
+        "restoreMarkerMatch": true,
+        "importMarkerMatch": true,
+        "status": "Loaded the world from realms fixture: Ixlo, year 1,542."
+      },
+      {
+        "trial": 3,
+        "previewMs": 622.1999998092651,
+        "confirmMs": 1970.2000000476837,
+        "restoreMs": 802.1999998092651,
+        "restored": true,
+        "restoreHashMatch": true,
+        "restoreMarkerMatch": true,
+        "importMarkerMatch": true,
+        "status": "Loaded the world from realms fixture: Ixlo, year 1,542."
+      },
+      {
+        "trial": 4,
+        "previewMs": 510.2000000476837,
+        "confirmMs": 2135.7999999523163,
+        "restoreMs": 1418.5,
+        "restored": true,
+        "restoreHashMatch": true,
+        "restoreMarkerMatch": true,
+        "importMarkerMatch": true,
+        "status": "Loaded the world from realms fixture: Ixlo, year 1,542."
+      },
+      {
+        "trial": 5,
+        "previewMs": 526.2999999523163,
+        "confirmMs": 2353,
+        "restoreMs": 830.4000000953674,
+        "restored": true,
+        "restoreHashMatch": true,
+        "restoreMarkerMatch": true,
+        "importMarkerMatch": true,
+        "status": "Loaded the world from realms fixture: Ixlo, year 1,542."
+      },
+      {
+        "trial": 6,
+        "previewMs": 521.7999999523163,
+        "confirmMs": 6194.099999904633,
+        "restoreMs": 1685.5999999046326,
+        "restored": true,
+        "restoreHashMatch": true,
+        "restoreMarkerMatch": true,
+        "importMarkerMatch": true,
+        "status": "Loaded the world from realms fixture: Ixlo, year 1,542."
+      },
+      {
+        "trial": 7,
+        "previewMs": 2260.699999809265,
+        "confirmMs": 5157.5,
+        "restoreMs": 2637.600000143051,
+        "restored": true,
+        "restoreHashMatch": true,
+        "restoreMarkerMatch": true,
+        "importMarkerMatch": true,
+        "status": "Loaded the world from realms fixture: Ixlo, year 1,542."
+      },
+      {
+        "trial": 8,
+        "previewMs": 1545.2000000476837,
+        "confirmMs": 12360.199999809265,
+        "restoreMs": 2486.2999999523163,
+        "restored": true,
+        "restoreHashMatch": true,
+        "restoreMarkerMatch": true,
+        "importMarkerMatch": true,
+        "status": "Loaded the world from realms fixture: Ixlo, year 1,542."
+      },
+      {
+        "trial": 9,
+        "previewMs": 849.5,
+        "confirmMs": 3722.5,
+        "restoreMs": 1263.2999999523163,
+        "restored": true,
+        "restoreHashMatch": true,
+        "restoreMarkerMatch": true,
+        "importMarkerMatch": true,
+        "status": "Loaded the world from realms fixture: Ixlo, year 1,542."
+      },
+      {
+        "trial": 10,
+        "previewMs": 1302.4000000953674,
+        "confirmMs": 4088.0999999046326,
+        "restoreMs": 1047,
+        "restored": true,
+        "restoreHashMatch": true,
+        "restoreMarkerMatch": true,
+        "importMarkerMatch": true,
+        "status": "Loaded the world from realms fixture: Ixlo, year 1,542."
+      }
+    ],
+    "preview": {
+      "n": 10,
+      "medianMs": 735.8499999046326,
+      "maxMs": 2260.699999809265
+    },
+    "confirm": {
+      "n": 10,
+      "medianMs": 3108.399999976158,
+      "maxMs": 12360.199999809265
+    },
+    "restore": {
+      "n": 10,
+      "medianMs": 1222.8500000238419,
+      "maxMs": 2637.600000143051
+    }
+  },
+  "twoTabs": {
+    "expectedA": "ede8458dd6f333aa",
+    "expectedB": "d5bfdef97708501e",
+    "whileBlocked": {
+      "manual": true,
+      "auto": true
+    },
+    "aDuring": {
+      "stage": "import-backup-stage-1040382959-2986954141-1976245500-2984719145",
+      "hold": 1,
+      "open": true
+    },
+    "afterB": {
+      "stored": {
+        "slot1": {
+          "name": "Slot 1",
+          "planet": "Tab B manual and auto",
+          "year": 443,
+          "geo": 0,
+          "when": 1796423513870,
+          "size": 1470374,
+          "digest": "d5bfdef97708501e"
+        },
+        "auto": {
+          "name": "Autosave",
+          "planet": "Tab B manual and auto",
+          "year": 443,
+          "geo": 0,
+          "when": 1796423514407,
+          "size": 1470376,
+          "digest": "d5bfdef97708501e"
+        },
+        "import-backup": null
+      },
+      "live": {
+        "name": "Tab B manual and auto",
+        "digest": "d5bfdef97708501e"
+      }
+    },
+    "finalA": {
+      "stored": {
+        "slot1": {
+          "name": "Slot 1",
+          "planet": "Tab B manual and auto",
+          "year": 443,
+          "geo": 0,
+          "when": 1796423513870,
+          "size": 1470374,
+          "digest": "d5bfdef97708501e"
+        },
+        "auto": {
+          "name": "Autosave",
+          "planet": "Ixlo",
+          "year": 1542,
+          "geo": 0,
+          "when": 1796423516270,
+          "size": 1670219,
+          "digest": "4a4947045be1d5b3"
+        },
+        "import-backup": {
+          "name": "Before last import",
+          "planet": "Tab A before import",
+          "year": 1542,
+          "geo": 0,
+          "when": 1796423513168,
+          "size": 1670266,
+          "digest": "ede8458dd6f333aa"
+        }
+      },
+      "live": {
+        "name": "Ixlo",
+        "digest": "4a4947045be1d5b3"
+      }
+    },
+    "finalB": {
+      "stored": {
+        "slot1": {
+          "name": "Slot 1",
+          "planet": "Tab B manual and auto",
+          "year": 443,
+          "geo": 0,
+          "when": 1796423513870,
+          "size": 1470374,
+          "digest": "d5bfdef97708501e"
+        },
+        "auto": {
+          "name": "Autosave",
+          "planet": "Ixlo",
+          "year": 1542,
+          "geo": 0,
+          "when": 1796423516270,
+          "size": 1670219,
+          "digest": "4a4947045be1d5b3"
+        },
+        "import-backup": {
+          "name": "Before last import",
+          "planet": "Tab A before import",
+          "year": 1542,
+          "geo": 0,
+          "when": 1796423513168,
+          "size": 1670266,
+          "digest": "ede8458dd6f333aa"
+        }
+      },
+      "live": {
+        "name": "Tab B manual and auto",
+        "digest": "d5bfdef97708501e"
+      }
+    },
+    "statusA": "Loaded the world from Tab A replacement: Ixlo, year 1,542."
+  },
+  "errors": []
+}

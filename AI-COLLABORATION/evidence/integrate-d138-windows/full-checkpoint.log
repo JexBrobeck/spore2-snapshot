@@ -1,0 +1,21 @@
+Spore 2 tests — full + pages
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"win32","arch":"x64","acorn":"8.19.0","execPath":"C:\\Projects\\spore2-snapshot\\node-runtime-24.23.0\\node.exe","nodeBinarySha256":"1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25","qualified":false,"mismatch":"platform win32 ≠ linux"}
+ok model t_loadorder                  5 passed  0 failed  1.4 s
+ok model t_runner_gate               16 passed  0 failed  0.3 s
+ok model t_gate_record                5 passed  0 failed  8.3 s
+INCOMPLETE model t_gate_runtime               7 passed  0 failed  207.2 s
+       SKIP GR-A01 real qualified runtime — ENV-MISMATCH: platform win32 ≠ linux
+       SKIP GR-A04 real qualified runtime — ENV-MISMATCH: platform win32 ≠ linux
+       ENV-MISMATCH: {"environment":{"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"win32","arch":"x64","acorn":"8.19.0","execPath":"C:\\Projects\\spore2-snapshot\\node-runtime-24.23.0\\node.exe","nodeBinarySha256":"1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25"},"qualified":false,"envMismatch":"platform win32 ≠ linux","executed":{"passed":7,"failed":0},"skipped":2}
+FAIL model t_gate_runtime_controls     14 passed  8 failed  6.1 s
+       FAIL GR-F3 aggregate shows FAIL and INCOMPLETE and exits 1
+       FAIL GR-F4 rejects ["--only"]
+       FAIL GR-F4 rejects ["--only",""]
+       FAIL GR-F4 rejects ["--only",","]
+       FAIL GR-F4 rejects ["--only","unknown-suite"]
+       FAIL GR-F4 rejects ["--only","t_climate,unknown-suite"]
+       FAIL GR-F4 rejects ["--only","t_climate","--skip","t_climate"]
+       FAIL GR-F4 rejects ["--only","t_saves_model"]
+ok model t_rendered_frame            43 passed  0 failed  0.8 s
+ok model t_saves_model               16 passed  0 failed  4.1 s
+ok model t_determinism                6 passed  0 failed  383.2 s
