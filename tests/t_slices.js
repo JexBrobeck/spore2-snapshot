@@ -26,7 +26,9 @@ for (const fx of fixturesToTry) {
     for (let k = s; k < years * Y; k++) B.step();
     if (fp(B) !== fA) bad.push(s);
   }
-  check(`${fx}: save part-way at ${pick.length} points (${socPts} inside town life) → load → carry on = straight run`, bad.length === 0, 'all equal', bad.length ? 'differs at steps ' + bad.slice(0, 8).join(', ') : 'all equal');
+  const coverage = `${pick.length} save points (${socPts} inside town life)`;
+  check(`${fx}: save part-way → load → carry on = straight run`, bad.length === 0, 'all equal',
+    coverage + ': ' + (bad.length ? 'differs at steps ' + bad.slice(0, 8).join(', ') : 'all equal'));
   check(`${fx}: the year's work used the build 61 layout`, where.some(w => w && w.v === 61), 'v 61 seen', where.some(w => w && w.v === 61) ? 'yes' : 'no');
   num('slices.' + fx, fA);
 }

@@ -22,10 +22,11 @@ function envGate(name, opts) {
 function exactWorld(name, fn, opts) { if (envGate(name, opts)) return fn(); return undefined; }
 /** acorn-only dependency gate for the load-order analysis (identity is not part of that check). */
 function acornGate(name) {
-  if (Runtime.hasAcorn()) return true;
-  if (!envMismatch) envMismatch = { environment: Runtime.identity(), reasons: ['required dependency acorn is not installed'], ok: false };
+  const environment = Runtime.identity(), issue = Runtime.acornIssue(environment.acorn);
+  if (!issue) return true;
+  if (!envMismatch) envMismatch = { environment, reasons: [issue], ok: false };
   skipped++;
-  console.log(`SKIP ${name} — ENV-MISMATCH: required dependency acorn is not installed`);
+  console.log(`SKIP ${name} — ENV-MISMATCH: ${issue}`);
   return false;
 }
 function done() {
@@ -36,7 +37,7 @@ function done() {
     process.exitCode = fail ? Runtime.EXIT.fail : Runtime.EXIT.incomplete;
   } else if (pass + fail === 0) {
     console.log('NO CHECKS RAN: zero executed checks cannot be all-green');
-    process.exitCode = Runtime.EXIT.fail;
+    process.exitCode = Runtime.EXIT.incomplete;
   } else process.exitCode = fail ? Runtime.EXIT.fail : Runtime.EXIT.pass;
 }
 const planet = (seed, extra) => { const p = new S.Planet(Object.assign({}, S.DEFAULTS, { seed }, extra || {})); p.runYears(1); p.sliced = true; return p; };

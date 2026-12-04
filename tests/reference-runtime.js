@@ -2,11 +2,12 @@
  *
  * ENV-MISMATCH is decided from environment identity only, before any exact-world assertion runs. It is never
  * inferred from an unexpected world digest: a qualified runtime with a wrong hash is a genuine FAIL (exit 1).
- * Pure except for reading process.versions/platform/arch and resolving acorn, so the rule can be exercised
- * with injected identities in tests/t_gate_runtime.js.
+ * Identity detection reads the runtime, resolves Acorn and records the executable checksum. The qualification
+ * decision can be exercised with injected identities in tests/t_gate_runtime.js.
  */
 'use strict';
 
+const fs = require('fs'), { createHash } = require('crypto');
 const REF = require('./REFERENCE-RUNTIME.json');
 const EXIT = { pass: 0, fail: 1, incomplete: 2 };
 
@@ -16,16 +17,30 @@ const EXIT = { pass: 0, fail: 1, incomplete: 2 };
  * REFERENCE-RUNTIME.json (dependency_resolution.acorn). */
 const ACORN_CANDIDATES = ['acorn', process.env.ACORN_PATH, '/tmp/ac/node_modules/acorn'].filter(Boolean);
 
+let resolvedAcorn;
 function acornModule() {
-  for (const p of ACORN_CANDIDATES) { try { return require(p); } catch (e) { /* try the next candidate */ } }
-  return null;
+  if (resolvedAcorn !== undefined) return resolvedAcorn;
+  for (const p of ACORN_CANDIDATES) { try { const mod = require(p); if (typeof mod.parse === 'function') return resolvedAcorn = mod; } catch (e) { /* try the next candidate */ } }
+  return resolvedAcorn = null;
 }
-
-function hasAcorn() { return !!acornModule(); }
 
 function acornVersion() {
   const m = acornModule();
   return m ? (m.version || 'present') : null;
+}
+
+function acornIssue(version, expected = REF.required_versions.acorn) {
+  if (!version) return 'required dependency acorn is not installed';
+  return version === expected ? null : `acorn ${version} ≠ ${expected}`;
+}
+
+let binarySha256;
+function binaryProvenance() {
+  if (binarySha256 === undefined) {
+    try { binarySha256 = createHash('sha256').update(fs.readFileSync(process.execPath)).digest('hex'); }
+    catch { binarySha256 = null; }
+  }
+  return binarySha256;
 }
 
 /** Identity of this process, or of the injected identity when a test supplies one. */
@@ -37,13 +52,14 @@ function identity(over) {
     platform: process.platform,
     arch: process.arch,
     acorn: acornVersion(),
-    execPath: process.execPath
+    execPath: process.execPath,
+    nodeBinarySha256: binaryProvenance()
   }, o);
 }
 
 /**
  * Decide whether the environment qualifies. `opts.identity` replaces the detected identity (tests only).
- * `opts.requireAcorn` adds the dependency check. `opts.manifest` replaces the reference (tests only).
+ * `opts.manifest` replaces the reference (tests only).
  * Returns { ok, reasons, environment, executed:false, skipped:[...] } — no check has run at this point.
  */
 function check(opts) {
@@ -53,8 +69,9 @@ function check(opts) {
   if (id.arch !== ref.arch) reasons.push(`arch ${id.arch} ≠ ${ref.arch}`);
   if (id.node !== ref.node) reasons.push(`node ${id.node} ≠ ${ref.node}`);
   if (id.v8 !== ref.v8) reasons.push(`v8 ${id.v8} ≠ ${ref.v8}`);
-  if (o.requireAcorn !== false && (ref.required || []).includes('acorn') && !id.acorn) {
-    reasons.push('required dependency acorn is not installed');
+  if ((ref.required || []).includes('acorn')) {
+    const issue = acornIssue(id.acorn, ref.required_versions.acorn);
+    if (issue) reasons.push(issue);
   }
   if (reasons.length) skipped.push('exact-world assertion');
   return { ok: reasons.length === 0, reasons, environment: id, executed: false, skipped };
@@ -77,8 +94,6 @@ function exitCode(gate, failed) {
   if (gate && !gate.ok) return failed ? EXIT.fail : EXIT.incomplete;
   return failed ? EXIT.fail : EXIT.pass;
 }
-/** Planted-defect accounting: only a genuine assertion exit (1) is a caught defect. */
-function caught(status) { return status === EXIT.fail; }
 function parseEnvLine(line) {
   const s = String(line || '');
   const m = s.match(/^ENV-MISMATCH\s+(.*)$/);
@@ -86,4 +101,4 @@ function parseEnvLine(line) {
   try { return JSON.parse(m[1]); } catch (e) { return { envMismatch: m[1] }; }
 }
 
-module.exports = { REF, EXIT, identity, check, record, exitCode, caught, acornModule, hasAcorn, acornVersion, parseEnvLine };
+module.exports = { REF, EXIT, identity, check, record, exitCode, acornModule, acornIssue, parseEnvLine };
