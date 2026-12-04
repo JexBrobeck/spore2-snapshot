@@ -205,6 +205,9 @@ module.exports = async (page, log, env = {}) => {
     const t = `The global temperature of the planet has decreased to ${(24 + 0.1 * ++bannerN).toFixed(1)} °C`;
     await page.evaluate(t => window.__banner && window.__banner(t, 'cool'), t);
     await s(500);
+    /* the entry transition lifts the toast 10 px; a measurement taken mid-fade reads the lift as a crumb overlap.
+       Settle on the drawn position first (the same two-identical-rects rule the hold checks use). */
+    await settleBanner();
     toast = await page.evaluate(t => { const b = [...document.querySelectorAll('.fr-banner')].find(x => x.textContent.includes(t.slice(0, 40))); if (!b) return null; const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { x: r.x, y: r.y, r: r.right, b: r.bottom, w: r.width, h: r.height, top: !!(e && (e === b || b.contains(e))), z: getComputedStyle(b).zIndex }; }, t);
     if (!toast) await s(400);
   }
@@ -271,10 +274,57 @@ module.exports = async (page, log, env = {}) => {
         window.__pfTools = new MutationObserver(ms => { for (const m of ms) if (m.attributeName === 'aria-pressed') window.__pf.tools.push((m.target.dataset.ftool || '') + '=' + m.target.getAttribute('aria-pressed')); });
         for (const t of document.querySelectorAll('.fr-tool')) window.__pfTools.observe(t, { attributes: true, attributeFilter: ['aria-pressed'] });
       }, sel);
+      /* DIR-D128: PF-A15f is judged from the page's own clock, not from when this harness got around to asking. The
+         observer is installed before the finger lands; it stamps the real release (performance.now's clock, the one
+         fingerBusy uses) and samples fingerBusy() every frame through the 350 ms boundary. No other input is sent. */
+      await page.evaluate(() => {
+        const G = window.__pfGuard = { upAt: null, cancelAt: null, afterInput: 0, samples: [], done: false };
+        const stamp = ev => {
+          if (ev.pointerType === 'mouse') return;
+          /* read the clock here, in the same dispatch the app's own handler runs in: Chromium stamps a CDP-injected
+             event with its injection time, which can be tens of ms before the handler runs, and that skew made a
+             correct 350 ms guard look late. This listener is registered after the app's, so it runs just after
+             fingerUpAt is written. */
+          const t = performance.now();
+          if (ev.type === 'pointerup') { if (G.upAt === null) G.upAt = t; }
+          else if (ev.type === 'pointercancel') { if (G.cancelAt === null) G.cancelAt = t; }
+          else if (ev.type === 'pointerdown' && (G.upAt !== null || G.cancelAt !== null)) G.afterInput++;
+        };
+        document.addEventListener('pointerdown', stamp, true);
+        document.addEventListener('pointerup', stamp, true);
+        document.addEventListener('pointercancel', stamp, true);
+        /* Two clocks, because one is not enough: frames can stall for hundreds of ms on WebKit, and a sample that
+           skips the whole 120–330 ms band would make the check silently weaker. The timer keeps measuring at real
+           times even when rAF is throttled; duplicates at the same millisecond are dropped. */
+        let lastDt = -1;
+        const sample = () => {
+          if (G.done) return false;
+          const base = G.upAt !== null ? G.upAt : G.cancelAt;
+          if (base !== null) {
+            const now = performance.now(), dt = Math.round(now - base);
+            if (dt !== lastDt) { lastDt = dt; G.samples.push({ dt, busy: !!(window.__fingerBusy && window.__fingerBusy()) }); }
+            if (now - base > 900) { G.done = true; return false; }
+          }
+          return true;
+        };
+        const timer = setInterval(() => { if (!sample()) clearInterval(timer); }, 16);
+        const tick = () => { if (!sample()) return; requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+      });
+      /* the card can settle between the first read and the landing (the crumb and toast bands are measured now), so
+         the point is taken again immediately before the finger arrives */
+      { const rNow = await rect(sel); if (rNow) r = rNow; }
       await touch('touchStart', [{ x: r.x + r.w / 2, y: r.y + r.h / 2 }]);
       await s(60);
       /* the landing itself may repaint once; the protected window starts here and ends before the release */
       await page.evaluate(subj => { window.__pf.m = 0; window.__pf.list = []; window.__pfR = document.querySelector(subj)?.getBoundingClientRect(); window.__pfSt = getComputedStyle(document.getElementById('stage')).getPropertyValue('--st'); }, sel);
+      /* a banner's arrival is a CSS transition (translateY(-10px) → 0), not a timer. Wait for the held button to come to
+         rest under the finger before the protected window starts, or the fade's own 10 px reads as a band shift. */
+      if (sel.startsWith('.fr-banner')) await page.evaluate(async subj => {
+        const e = document.querySelector(subj); if (!e) return; let prev = null;
+        for (let i = 0; i < 14; i++) { const y = Math.round(e.getBoundingClientRect().y * 10) / 10; if (prev !== null && Math.abs(y - prev) < 0.6) break; prev = y; await new Promise(r => setTimeout(r, 80)); }
+        window.__pf.m = 0; window.__pf.list = []; window.__pfR = e.getBoundingClientRect();
+      }, sel);
       let bannerAlive = null;
       if (sel.startsWith('.fr-banner')) { await s(5400); bannerAlive = await page.evaluate(() => { const b = [...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length); return !!(b && b.textContent.trim()); }); await s(800); }
       else await s(700);
@@ -295,17 +345,30 @@ module.exports = async (page, log, env = {}) => {
         const o = new MutationObserver(l => { window.__pfM2 += l.length; });
         for (const q of ['.fr-status', '.fr-time', '#minimap']) { const x = document.querySelector(q); if (x) o.observe(x, { subtree: true, childList: true, characterData: true, attributes: true }); }
         await new Promise(r => setTimeout(r, 60));
-        const busy250 = !!(window.__fingerBusy && window.__fingerBusy());
         await new Promise(r => setTimeout(r, 200));
         const playAfter = document.getElementById('play').getAttribute('aria-pressed');
-        await new Promise(r => setTimeout(r, 250));
+        await new Promise(r => setTimeout(r, 500));
         o.disconnect();
-        return { busy250, busyAfter: !!(window.__fingerBusy && window.__fingerBusy()), m2: window.__pfM2, whySub: window.__lastWhy ? window.__lastWhy.sub : null, playAfter, playStable: document.getElementById('play').getAttribute('aria-pressed') };
+        return { m2: window.__pfM2, whySub: window.__lastWhy ? window.__lastWhy.sub : null, playAfter, playStable: document.getElementById('play').getAttribute('aria-pressed') };
+      });
+      /* the sampler ends 900 ms after the release; read it only once it has finished, so nothing here tunes the time */
+      await page.waitForFunction(() => window.__pfGuard && window.__pfGuard.done, { timeout: 4000 }).catch(() => {});
+      const guard = await page.evaluate(() => {
+        const G = window.__pfGuard; if (!G) return null;
+        G.done = true;
+        const release = G.upAt !== null ? 'pointerup' : (G.cancelAt !== null ? 'pointercancel' : null);
+        const inWin = G.samples.filter(x => x.dt >= 120 && x.dt <= 330);
+        const outWin = G.samples.filter(x => x.dt >= 380);
+        const state = !release || G.afterInput > 0 || !inWin.length || !outWin.length ? 'INCONCLUSIVE'
+          : (inWin.every(x => x.busy) && outWin.every(x => !x.busy) ? 'PASS' : 'FAIL');
+        return { release, state, afterInput: G.afterInput, n: G.samples.length,
+          inN: inWin.length, outN: outWin.length,
+          inWin: inWin.map(x => x.dt + (x.busy ? '+' : '-')), outWin: outWin.slice(0, 4).map(x => x.dt + (x.busy ? '+' : '-')) };
       });
       /* one authoritative change for the held control: a play/pause transition, a Why? call, or the held tool's own
          selection (the other tools flip as a radio group, which is not this control's action) */
       const actionCount = sel === '#play' ? actions.pause.length : (sel === '#advice .fr-advice-why' || sel.startsWith('.fr-banner')) ? actions.why : actions.tools.filter(t => t.startsWith(start.held + '=')).length;
-      holds.push({ sel, ...m, ...actions, ...post, actionCount, bannerAlive, yearAdvance: m.yearNow - start.year, startSub: start.startSub, playBefore: start.play, topmost: start.topmost, held: start.held });
+      holds.push({ sel, ...m, ...actions, ...post, guardState: guard && guard.state, guardRelease: guard && guard.release, guardIn: guard && guard.inN, guardOut: guard && guard.outN, guardInput: guard && guard.afterInput, guardSamples: guard && guard.inWin, guardAfter: guard && guard.outWin, actionCount, bannerAlive, yearAdvance: m.yearNow - start.year, startSub: start.startSub, playBefore: start.play, topmost: start.topmost, held: start.held });
       await page.evaluate(clear => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; const t = document.querySelector('.fr-tool[aria-pressed="true"]'); if (t) t.click(); if (clear) { const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; } }, sel.startsWith('.fr-banner'));
       await s(150);
     }
@@ -318,7 +381,13 @@ module.exports = async (page, log, env = {}) => {
     check('PF-A15c a banner due to expire stays attached through a 6.2 s hold', bannerHold ? bannerHold.bannerAlive : null, JSON.stringify(bannerHold && { alive: bannerHold.bannerAlive }));
     check('PF-A15d the held control is still the topmost hit target when the finger lands', fourRan && live.every(h => h.topmost), JSON.stringify(live.map(h => ({ sel: h.sel, held: h.held, topmost: h.topmost }))));
     check('PF-A15e each held control makes exactly one authoritative state change', cdp ? fourRan && live.every(h => h.actionCount === 1) : null, JSON.stringify(live.map(h => ({ sel: h.sel, actionCount: h.actionCount, pause: h.pause, why: h.why, tools: h.tools, stable: h.playStable === h.playAfter }))));
-    check('PF-A15f the guard still holds 350 ms after release, then clears', fourRan && live.every(h => h.busy250 && !h.busyAfter), JSON.stringify(live.map(h => ({ sel: h.sel, busy250: h.busy250, busyAfter: h.busyAfter }))));
+    /* PF-A15f (DIR-D128): the page's own timestamps decide. Guard truth must be recorded at measured times below the
+       350 ms boundary and again past it with no other input; a run whose samples all missed a window is INCONCLUSIVE,
+       never a pass. The WebKit release stays labelled synthetic (PF-F05). */
+    const gStates = live.map(h => h.guardState || 'INCONCLUSIVE');
+    check('PF-A15f the guard holds at measured times inside 350 ms of release, then clears' + NN,
+      fourRan && gStates.every(s => s === 'PASS') ? true : fourRan && gStates.some(s => s === 'FAIL') ? false : null,
+      JSON.stringify(live.map(h => ({ sel: h.sel, release: h.guardRelease, in: h.guardIn, out: h.guardOut, extraInput: h.guardInput, state: h.guardState, below: h.guardSamples, after: h.guardAfter }))));
     check('PF-A15g the simulation kept running under the hold and deferred updates resume after release', cdp ? (live.filter(h => h.sel !== '#play').every(h => h.yearAdvance > 0) && live.filter(h => h.sel !== '#play').every(h => h.m2 > 0) && subjOk) : null, JSON.stringify({ years: live.map(h => [h.sel, h.yearAdvance]), deferred: live.map(h => [h.sel, h.m2]), subjOk }));
 
     /* PF-F03: a finger that arrives during the 260 ms dismissal window must not lose the banner or see it replaced. */
@@ -338,23 +407,38 @@ module.exports = async (page, log, env = {}) => {
       await page.evaluate(() => {
         window.__pfMidObs = new MutationObserver(() => { const b = document.querySelector('.fr-banner[data-pf-mid="1"]'); if (b && Math.round(b.getBoundingClientRect().y) !== Math.round(window.__pfMid.y)) window.__pfMid.shifts++; });
         window.__pfMidObs.observe(document.querySelector('.fr-banners'), { subtree: true, childList: true, attributes: true });
+        /* DIR-D128 discipline: a sample that misses its window is INCONCLUSIVE, not a pass and not a failure. Record
+           when the finger actually landed and when the marked banner left, on the page's own clock, so a removal that
+           beat the touch can be told apart from one that happened under it. */
+        window.__pfMidAt = { down: null, up: null, gone: null };
+        document.addEventListener('pointerdown', () => { if (window.__pfMidAt.down === null) window.__pfMidAt.down = performance.now(); }, true);
+        document.addEventListener('pointerup', () => { if (window.__pfMidAt.up === null) window.__pfMidAt.up = performance.now(); }, true);
+        document.addEventListener('pointercancel', () => { if (window.__pfMidAt.up === null) window.__pfMidAt.up = performance.now(); }, true);
+        window.__pfMidGone = new MutationObserver(() => { if (!document.querySelector('.fr-banner[data-pf-mid="1"]') && window.__pfMidAt.gone === null) window.__pfMidAt.gone = performance.now(); });
+        window.__pfMidGone.observe(document.querySelector('.fr-banners'), { subtree: true, childList: true });
       });
       await touch('touchStart', [{ x: mid.x, y: mid.y }]);
       await s(450);
-      const held = await page.evaluate(() => ({ alive: !!document.querySelector('.fr-banner[data-pf-mid="1"]'), count: document.querySelectorAll('.fr-banner').length, busy: !!(window.__fingerBusy && window.__fingerBusy()) }));
+      const held = await page.evaluate(() => ({ alive: !!document.querySelector('.fr-banner[data-pf-mid="1"]'), count: document.querySelectorAll('.fr-banner').length, busy: !!(window.__fingerBusy && window.__fingerBusy()), down: window.__pfMidAt && window.__pfMidAt.down, up: window.__pfMidAt && window.__pfMidAt.up, gone: window.__pfMidAt && window.__pfMidAt.gone }));
+      const missedWindow = held.gone !== null && (held.down === null || held.gone < held.down);
       await touch('touchEnd', []);
       await s(2600); /* the deferred removal retries every 200 ms after the 350 ms afterglow; the settle window must
          exceed that plus one slow frame on a contended host, or the check measures the retry rather than the contract */
-      const after = await page.evaluate(() => { window.__pfMidObs.disconnect(); return { alive: !!document.querySelector('.fr-banner[data-pf-mid="1"]'), count: document.querySelectorAll('.fr-banner').length, shifts: window.__pfMid.shifts }; });
-      check('PF-A15h a touch during the dismissal window keeps the banner and defers its removal', mid.count === held.count && held.alive && held.busy && (!cdp || !after.alive), JSON.stringify({ fading, held, after }));
+      const after = await page.evaluate(() => { window.__pfMidObs.disconnect(); if (window.__pfMidGone) window.__pfMidGone.disconnect(); return { alive: !!document.querySelector('.fr-banner[data-pf-mid="1"]'), count: document.querySelectorAll('.fr-banner').length, shifts: window.__pfMid.shifts, up: window.__pfMidAt && window.__pfMidAt.up, busy: !!(window.__fingerBusy && window.__fingerBusy()), inClass: !!(document.querySelector('.fr-banner[data-pf-mid="1"]') || { classList: { contains: () => null } }).classList.contains('in') }; });
+      check('PF-A15h a touch during the dismissal window keeps the banner and defers its removal', missedWindow || after.up === null ? null : (mid.count === held.count && held.alive && held.busy && (!cdp || !after.alive)), JSON.stringify({ fading, held, missedWindow, after }));
       check('PF-A15i no band shift while that finger is down', cdp ? after.shifts === 0 : null, JSON.stringify({ shifts: after.shifts }));
     }
-    await page.evaluate(() => { const x1 = document.querySelector('.fr-speed [data-x="1"]'); if (x1) x1.click(); const p = document.getElementById('play'); if (p.getAttribute('aria-pressed') === 'true') p.click(); const st = document.getElementById('stage'); if (st.classList.contains('rail-open')) { const t = document.querySelector('.fr-railtoggle'); if (t) t.click(); } const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; const o = document.querySelector('.st-why'); if (o) o.hidden = true; const sheet = document.getElementById('sheet'); if (sheet && !sheet.hidden) { const c = sheet.querySelector('.fr-close'); if (c) c.click(); } const tc = document.querySelector('.fr-toolcard'); if (tc) tc.hidden = true; if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
+    await page.evaluate(() => { const x1 = document.querySelector('.fr-speed [data-x="1"]'); if (x1) x1.click(); const p = document.getElementById('play'); if (p.getAttribute('aria-pressed') === 'true') p.click(); const adv = document.getElementById('advice'); if (adv && adv.classList.contains('open')) adv.click(); const st = document.getElementById('stage'); if (st.classList.contains('rail-open')) { const t = document.querySelector('.fr-railtoggle'); if (t) t.click(); } const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; const o = document.querySelector('.st-why'); if (o) o.hidden = true; const sheet = document.getElementById('sheet'); if (sheet && !sheet.hidden) { const c = sheet.querySelector('.fr-close'); if (c) c.click(); } const tc = document.querySelector('.fr-toolcard'); if (tc) tc.hidden = true; if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
     await s(500);
   }
 
   // ---------- PF-A6: no intersections between the bands (collapsed) ----------
   await page.evaluate(() => { if (document.getElementById('stage').classList.contains('rail-open')) document.querySelector('.fr-railtoggle').click(); });
+  /* the Next card's expanded state is a leftover from an earlier tap on the card itself; put it back with the app's own
+     control, so this band check measures the bands as they are drawn, not one test's residue. (The expanded card over
+     the toast is a real finding and is recorded for PHONE-LAYOUT-002, which replaces this card with a chip and a sheet.) */
+  await page.evaluate(() => { const a = document.getElementById('advice'); if (a && a.classList.contains('open')) a.click(); });
+  await s(200);
   /* a card opened by a stray tap in an earlier test is folded with the app's own control, so the band check measures the
      same reachable state it always has (a folded card, not a card laid over the tools) */
   await page.evaluate(() => { const b = document.querySelector('.fr-bottom'); if (b && !b.classList.contains('empty') && !b.classList.contains('folded')) { const f = document.querySelector('.fr-fold'); if (f) f.click(); } });
@@ -652,8 +736,18 @@ module.exports = async (page, log, env = {}) => {
 
     /* OW-03: the event slot is reserved, so the clock controls never move */
     await page.evaluate(() => { const st = document.getElementById('stage'); if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); const story = document.querySelector('.fr-time .fr-story'); if (story) { story.hidden = true; story.textContent = ''; } });
-    await s(500);
-    const clockAt = () => page.evaluate(() => ['#play', '.fr-time .fr-speed', '.fr-time .fr-xcyc', '.fr-time .fr-dt', '.fr-time .fr-tc'].map(s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return s + ':none'; const q = e.getBoundingClientRect(); return s + ':' + Math.round(q.x) + ',' + Math.round(q.y); }));
+    /* hold the world still: the status rail's own text (years a minute, reaching) wraps differently as the simulation
+       runs, and that alone can move the clock row. OW-03 is about the event line, so only the line may differ. */
+    await page.evaluate(() => { const p = document.getElementById('play'); if (p.getAttribute('aria-pressed') === 'true') p.click(); });
+    await s(1200); /* let the paused rail's own line settle before anything is attributed to the event line */
+    /* the clock row sits under the status card, whose atlas line can wrap differently for a beat after a state change;
+       take a reading only once two consecutive samples agree, so only the event line can differ between the two */
+    const clockAt = async () => {
+      const read = () => page.evaluate(() => ['#play', '.fr-time .fr-speed', '.fr-time .fr-xcyc', '.fr-time .fr-dt', '.fr-time .fr-tc'].map(s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return s + ':none'; const q = e.getBoundingClientRect(); return s + ':' + Math.round(q.x) + ',' + Math.round(q.y); }));
+      let prev = null;
+      for (let i = 0; i < 12; i++) { const now = await read(); if (prev && JSON.stringify(now) === JSON.stringify(prev)) return now; prev = now; await s(250); }
+      return prev;
+    };
     const clockNo = await clockAt();
     await page.evaluate(() => window.__banner('The rain came late and the harvest is short', 'life'));
     await s(800);
@@ -690,6 +784,18 @@ module.exports = async (page, log, env = {}) => {
 
   // ---------- PF-A5: organism card and editor, real touch ----------
   if (phone) {
+    /* the card is docked under the top chrome, so a notice left armed by an earlier test would move it for a reason that
+       is not the card; put the app back in the state this contract describes, with the app's own controls */
+    await page.evaluate(() => {
+      if (window.__sheet) __sheet(null);
+      const armed = [...document.querySelectorAll('[data-tool][aria-pressed="true"]')].find(b => b.dataset.tool !== 'inspect');
+      if (armed) armed.click();
+      const tc = document.querySelector('.fr-toolcard'); if (tc) tc.hidden = true;
+      /* the card is docked under the clock: measure it in the phone's default clock state, not whatever the previous
+         block left behind (an expanded clock is 120 px taller and moves the card's own row past the fold) */
+      const st = document.getElementById('stage'); if (!st.classList.contains('time-collapsed')) { const t = document.querySelector('.fr-tc'); if (t) t.click(); }
+    });
+    await s(500);
     /* PF-F02: an independent populated-card fixture, not the pan/selection result. The app's own opener (__openOrg, the
        one the active session uses) is given a real animal, so A5a–A5e run at any viewport, including 360×740. */
     await ensureSurface();
@@ -705,10 +811,11 @@ module.exports = async (page, log, env = {}) => {
         const card = await page.evaluate(() => {
           const c = document.getElementById('orgcard'); if (!c || c.hidden || !c.getBoundingClientRect().height) return null;
           const r = c.getBoundingClientRect(), p = c.closest('.probe') || c.parentElement;
-          return { r: { x: r.x, y: r.y, r: r.right, b: r.bottom }, client: p.clientHeight, scroll: p.scrollHeight, buttons: ['mark', 'evolve', 'close'].map(a => { const b = c.querySelector(`[data-oc="${a}"]`); const q = b && b.getBoundingClientRect(); return { a, on: !!q && q.width > 0 && q.height > 0 && q.top >= 0 && q.bottom <= innerHeight }; }) };
+          const stage = document.getElementById('stage'), arm = document.querySelector('.fr-arm');
+          return { r: { x: r.x, y: r.y, r: r.right, b: r.bottom }, st: getComputedStyle(stage).getPropertyValue('--st'), arm: !!(arm && !arm.hidden), topH: Math.round(document.querySelector('.fr-top').getBoundingClientRect().height), timeH: Math.round(document.querySelector('.fr-time').getBoundingClientRect().height), client: p.clientHeight, scroll: p.scrollHeight, buttons: ['mark', 'evolve', 'close'].map(a => { const b = c.querySelector(`[data-oc="${a}"]`); const q = b && b.getBoundingClientRect(); return { a, on: !!q && q.width > 0 && q.height > 0 && q.top >= 0 && q.bottom <= innerHeight }; }) };
         });
         const named = await page.evaluate(n => { const c = document.getElementById('orgcard'); return !!c && !c.hidden && (c.textContent || '').includes(n); }, picked.name);
-        check('PF-A5a the populated card shows Mark line, Evolve and Close, on screen (independent fixture)', !!(card && named && card.buttons.every(b => b.on)), JSON.stringify({ opener, animal: picked.name, named, buttons: card && card.buttons }));
+        check('PF-A5a the populated card shows Mark line, Evolve and Close, on screen (independent fixture)', !!(card && named && card.buttons.every(b => b.on)), JSON.stringify({ opener, animal: picked.name, named, st: card && card.st, arm: card && card.arm, topH: card && card.topH, timeH: card && card.timeH, buttons: card && card.buttons }));
         const closeR = await page.evaluate(() => { const b = document.querySelector('#orgcard [data-oc="close"]'); const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { x: r.x + r.width / 2, y: r.y + r.height / 2, top: !!(e && (e === b || b.contains(e))), in: r.top >= 0 && r.bottom <= innerHeight }; });
         check('PF-A5b Close is on screen and topmost before scrolling', closeR.in && closeR.top, JSON.stringify(closeR));
         if (card && card.scroll > card.client + 4) {
