@@ -1,5 +1,7 @@
 // Static server + browser runner for the PHONE-FIT-001 checks.
-// env: BROWSER=chromium|webkit W=390 H=844 DESC=... ; exit 0 only when every check passed.
+// env: BROWSER=chromium|webkit W=390 H=844 DESC=... ;
+// PF-F06: exit 0 only when every check passed; 1 when anything failed; 2 when any mandatory check was INCONCLUSIVE
+// (not reproduced is not fixed, and not executed is not passed).
 const http = require('http'), fs = require('fs'), path = require('path');
 const pw = require('playwright');
 const root = path.resolve(__dirname, '../../..');
@@ -27,9 +29,11 @@ srv.listen(0, async () => {
   let result = null, err = null;
   try { result = await require('./check-phone-fit.js')(page, log, { W, H, browser: browserName }); } catch (e) { err = e; console.log('TEST ERROR', e); }
   console.log('page errors:', errs.length ? errs.slice(0, 5).join(' | ') : 'none');
-  const passed = result ? result.passed : (lines.filter(l => l.startsWith('PASS ')).length);
-  const failed = result ? result.failed : (lines.filter(l => l.startsWith('FAIL ') || l.startsWith('INCONCLUSIVE ')).length);
-  const ok = !err && !errs.length && failed === 0;
-  console.log(`runner ${browserName} ${W}x${H}: ${passed} passed, ${failed} failed/unknown — ${ok ? 'ok' : 'FAILED'}`);
-  await b.close(); srv.close(); process.exit(ok ? 0 : 1);
+  const passed = result ? result.passed : lines.filter(l => l.startsWith('PASS ')).length;
+  const failed = (result ? result.failed : lines.filter(l => l.startsWith('FAIL ')).length) + (err ? 1 : 0) + (errs.length ? 1 : 0);
+  const inconclusive = result ? (result.inconclusive || 0) : lines.filter(l => l.startsWith('INCONCLUSIVE ')).length;
+  const disposition = failed ? 'FAILED' : inconclusive ? 'INCOMPLETE' : 'ok';
+  console.log(`runner ${browserName} ${W}x${H}: ${passed} passed, ${failed} failed, ${inconclusive} inconclusive — ${disposition}`);
+  await b.close(); srv.close();
+  process.exit(failed ? 1 : inconclusive ? 2 : 0);
 });

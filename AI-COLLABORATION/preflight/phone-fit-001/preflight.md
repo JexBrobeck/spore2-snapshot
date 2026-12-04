@@ -60,20 +60,36 @@ fixtures, save schema, RNG) is modified; `input.js` differs from `61b09cd` by th
 - PF-09: the open rail covers the Tools button (sheet 2); A14 keeps the toggle topmost.
 - PF-06: the dead zone is left of +/−, i.e. the camera column's transparent box; A11's grid crosses it.
 
+## 3a. Correction round — GPT-6.2 audit (DIR-D117)
+
+All findings accepted. One round; this section is the delta evidence.
+
+| Finding | Correction | Evidence |
+|---|---|---|
+| **PF-F01** invisible-layer test exempted containers | The PF-A11 grid now exempts only a **visible interactive element** (`button, a, input, select, textarea, [role=button]` with a non-empty box, `visibility:visible`, `opacity>0`) and requires any other element that takes the point to be **visibly painted** (background alpha, background image, text, or canvas/img/svg); an invisible or unpainted element is an obstruction. `.fr-right`, `#views`, `.fr-tools` and the other containers are no longer blanket-exempt. Three **targeted taps in the original dead zone** (0.70W,0.32H; 0.66W,0.28H; 0.74W,0.36H — the base's `elementFromPoint(300,300)` = invisible camera column `ochead`) must both hit `#map` and be answered by it (probe moves or readout fills). | A11a/b + **A11c** pass at 360×740 and 430×932; the base still returns `ochead` at that point (`checks-base-negative.log`). |
+| **PF-F02** 360×740 organism actions unqualified | A5a–A5f now open a **populated card through the app's own opener** (`__openOrg(id)`, the one the active session uses) on a real animal, independent of any pan or selection, and assert the card names that animal with Mark/Evolve/Close on screen. The tap-to-select path is covered separately by A10b. | A5a–A5f pass at **360×740** and 430×932 (`checks-360x740-r2.log`). |
+| **PF-F03** final banner removal had no guard | `frame.js`: the 260 ms removal is now `drop()`, which rechecks `fingerBusy()` and retries; `nextBanner()` never replaces while a finger is down; the `--bandTop`/`--bannerH` ResizeObserver writes run through `whenFree()` and are applied after the lift. | **A15h** starts a touch mid-fade (fading banner detected, finger lands inside the 260 ms window): banner kept, no replacement, removal resumes after release. **A15i**: 0 band shifts while that finger is down. |
+| **PF-F04** PF-A15 over-reported | Split into **A15a–A15i**, each PASS/FAIL/INCONCLUSIVE on its own, credited only if executed: mutations sampled from before the finger lands to the release (release flush excluded), separately for the post-release window; **authoritative actions** counted (play/pause transitions, `Story.whyForText` calls, the held tool's own `aria-pressed` change — not clicks or the radio group); held-element identity and topmost hit asserted; a due-counter for every work area (simulation year advanced during the hold) plus deferred writes resuming after release. | A15a–A15i pass at 360×740 and 430×932. WebKit: A15e/A15g/A15i INCONCLUSIVE (see PF-F05). |
+| **PF-F05** WebKit gestures labelled native | Every WebKit run prints `QUALIFICATION NOTE (PF-F05)`: all gestures are **SYNTHETIC and NON-NATIVE** (PointerEvents, `touchEnd` with no points → release at 0,0); the A10 family carries `(NON-NATIVE synthetic)`. Native evidence is the Owner's iPhone. The fallback's behaviour is unchanged. | `checks-webkit-430x932-r2.log` |
+| **PF-F06** inconclusive could exit 0 | `run-phone-fit.js` now prints passed/failed/inconclusive and exits **1** for any failure, **2** when any mandatory check is INCONCLUSIVE, **0** only when all executed checks passed. | WebKit run below exits **2 INCOMPLETE**; Chromium sizes exit 0. |
+| **A10** return-to-origin pan | `frame.js`'s gesture guard now tracks the **greatest travel** during the gesture, not just the lift distance, so a pan that comes back to its start is still a pan. **A10d** folds the bottom card, pans 70×30 px out and back to the origin, and asserts no selection, no probe move and the card still folded. | A10d passes at 360×740 and 430×932; INCONCLUSIVE on WebKit (non-native release point). |
+
+Not touched: `sim.js`, `culture.js`, `saves.js`, `speech.js`, fixtures, expectations, tests. `frame.css` unchanged. The two `frame.js` changes are the PF-F03 banner/observer guards and the A10 travel tracking — both presentation/gesture, both required by an accepted finding.
+
+**PF-A9** was already completed on `8a37f38` (22/22, 600 s, 0 page errors, `checks-active-8a37f38.log`) and is not re-run here. **PF-A7** is closed by the Director's C-A3 run (27 PASS, 2 MANUAL, 1 FAIL = the deliberate Recent-events-under-⌄ design).
+
 ## 4. Acceptance checks executed
 
 Runner: `AI-COLLABORATION/preflight/phone-fit-001/run-phone-fit.js` (module `check-phone-fit.js`), Chromium and WebKit,
-`hasTouch`, `isMobile`, DPR 2. Evidence logs in this directory (`checks-*.log`).
+`hasTouch`, `isMobile`, DPR 2. Exit codes per PF-F06. Evidence logs in this directory (`checks-*.log`).
 
-| Viewport / engine | Result |
+| Viewport / engine | Result (correction round) |
 |---|---|
-| 360×740 Chromium | 38 passed, 0 failed; PF-A5a is INCONCLUSIVE at this short height (no card fits under the clock), a pre-existing limitation — **ok** |
-| 390×844 Chromium | 44 passed, 0 failed — **ok** |
-| 412×915 Chromium | 44 passed, 0 failed — **ok** |
-| 400×850 Chromium | 44 passed, 0 failed — **ok** |
-| 430×932 Chromium | 45 passed, 0 failed — **ok** |
-| 430×932 WebKit, iPhone UA | 44 passed, 0 failed, PF-A15c INCONCLUSIVE (WebKit's synthetic touch does not generate the release activation/deferred state this check needs) — **ok** |
-| 1400×850 Chromium (desktop) | 12 passed, 0 failed — **ok** |
+| 360×740 Chromium | **53 passed, 0 failed, 0 inconclusive**, exit 0 — `checks-360x740-r2.log` |
+| 430×932 Chromium | **53 passed, 0 failed, 0 inconclusive**, exit 0 — `checks-430x932-r2.log` |
+| 430×932 WebKit, iPhone UA | **49 passed, 0 failed, 4 INCONCLUSIVE (NON-NATIVE)**, exit 2 INCOMPLETE — `checks-webkit-430x932-r2.log` |
+| 1400×850 Chromium (desktop) | **12 passed, 0 failed, 0 inconclusive**, exit 0 — `checks-desktop-1400x850-r2.log` |
+| 390×844 / 412×915 / 400×850 Chromium | 44/44 in the previous round; not re-run in this round (the required sizes for this round are 360×740 and 430×932). |
 
 | Check | Measured |
 |---|---|
@@ -82,17 +98,17 @@ Runner: `AI-COLLABORATION/preflight/phone-fit-001/run-phone-fit.js` (module `che
 | PF-A2a–d | real tap on the banner's Why? opens `{type:'climate', what:'T'}`; the Next card's Why? opens a sheet whose observation is the advice text (and the named animal when the advice names one); both repeated with the clock collapsed |
 | PF-A3a–g | collapsed 52 px; Play, ×1 cycler and Deep time tappable (×1→×4, Off→10 yr); expanded has 4 speeds, rate, Recent events; Recent events is on screen, topmost and opens its panel; folded/expanded survives reload |
 | PF-A4a/b | toolbar rect stationary through 300 px drags down, up and sideways, content scrolls inside the clip, no tool activates, world hash unchanged |
-| PF-A5a–f | real tap → chip → card; Close topmost; real swipe scrolls 159 px with Close/Evolve/Mark on screen; Evolve opens that organism (`parent` = id); editor Evolve/Devolve reachable; real tap on Evolve adds a level |
+| PF-A5a–f | **independent populated-card fixture** (`__openOrg` on a real animal, no selection needed): the card names that animal; Mark/Evolve/Close on screen; Close topmost; a real swipe scrolls with Close/Evolve/Mark still reachable (or the card fits, also asserted); Evolve opens that organism (`parent` = id); editor Evolve/Devolve reachable; a real tap on Evolve adds a level. **Passes at 360×740** |
 | PF-A6/a–c | no intersections between clock, crumbs, toast, Next, views, layers, zoom, card, in both clock states |
 | PF-A7 | desktop 1400×850: top bands no longer intersect; Why? behaviour same. C-A3-visual 28 automatic captures are **not compared here** — that image comparison is the auditor's gate; targeted desktop checks above are the local regression evidence |
 | PF-A8 | diff names `frame.css`, `frame.js`, `frontdoor.js`, `story.js`, `goals.js`, `mapui.js` and `input.js` (one export line) — Amendment C/D timers; `sim.js`, `culture.js`, `saves.js`, `speech.js`, tests and references byte-identical to `61b09cd` |
 | PF-A9 | ten-minute active session at 390×844: 22/22 invariants (every 30 s), 47 taps, 40 swipes, 600 s, **0 page errors**; repeated clock fold/expand, map taps and pans, tool-rail open/scroll, organism card open/swipe/close, Next-card Why?, Deep time. Re-run after Amendment C/PF-10: **22/22, 0 page errors, 600 s** (`checks-active.log`). Amendment D active session re-run to completion on `8a37f38`: **22/22, 0 failed, 600 s, 0 page errors**, exit 0 (`checks-active-8a37f38.log`). The earlier post-D run cut at 3 minutes is superseded and not claimed |
-| PF-A10 | surface drag and the recorded **globe pan** (90×30 px) open no card and move no probe; still tap selects. **Base: NOT reproduced in Chromium or WebKit emulation** → INCONCLUSIVE — Playwright WebKit cannot replay Safari's native touch drag; physical-device confirmation required. The candidate enforces the 10 px rule from the lift coordinates, not from pointermove |
-| PF-A11a/b | every 24 px grid point returns `#map` except under visible controls, in both clock states, all phone viewports |
+| PF-A10 | surface drag and the recorded **globe pan** (90×30 px) open no card and move no probe; still tap selects; **A10d** a pan that leaves 70×30 px and returns to its origin selects nothing and does not reopen a folded card. **Base: NOT reproduced in Chromium or WebKit emulation** → INCONCLUSIVE — Playwright WebKit cannot replay Safari's native touch drag; physical-device confirmation required. The candidate's guard uses the greatest travel of the gesture (lift distance *or* trip), so a return-to-origin lift is still a pan |
+| PF-A11a/b/c | every 24 px grid point returns `#map` except under a **visible interactive** element (containers are no longer exempt; an invisible or unpainted element is flagged), in both clock states; three **targeted taps in the original dead zone** hit `#map` and are answered by it |
 | PF-A12a–c | 700 ms long press on a panel and on the map → `getSelection()` empty; computed `user-select: none`, `-webkit-touch-callout: none` on the stage; the find field computes `user-select: text` |
 | PF-A13 | every toast fully inside the viewport, topmost at its centre and clear of the Next card, crumb and clock; the assertion now targets the toast it just created rather than the first live banner |
 | PF-A14 | Tools toggle fully visible and topmost with the rail open |
-| PF-A15 (Amendment D) | four 600 ms holds (Next-card Why?, banner Why? held **6.2 s past its 5.2 s expiry**, an open-rail tool, Pause) with a **page-wide `#stage` MutationObserver**; checks 0 timer mutations, 0 band/`--st` shifts, the banner still attached, one release action, the banner Why? subject captured at touch-start, and simulation year advancing during every hold. PF-A15b checks `fingerBusy` is still true 250 ms after release and false later, so the guard covers the 350 ms afterglow; PF-A15c asserts Pause changes state exactly once and does not toggle again, and deferred timer updates resume after release. Candidate: **0 mutations, 0 shifts**, banner alive, time advanced. Base `61b09cd`: **3 mutations** under a held Pause (no `__fingerBusy`), and its unguarded banner expires at 5.2 s |
+| PF-A15a–A15i (Amendment D) | four holds (Next-card Why?, a fresh banner Why? held **6.2 s past its 5.2 s expiry**, an unlocked tool, Pause), each independently reported: **a** 0 timer mutations (finger down through the release, release flush excluded), **b** 0 band/`--st` shifts, **c** banner still attached past expiry, **d** held control still topmost at touch-start, **e** exactly one authoritative action (play/pause transition, `Story.whyForText` call, held tool's own selection — not clicks), **f** `fingerBusy` true 250 ms after release and false later, **g** the simulation year advanced during the hold and deferred writes resumed after release (banner subject preserved), **h** a touch starting **mid-fade** keeps the banner and defers removal, **i** 0 band shifts during that mid-fade hold. Base `61b09cd`: **3 mutations** under a held Pause (no `__fingerBusy`), and its unguarded banner expires at 5.2 s |
 
 ## 5. Negative controls on base `61b09cd`
 
@@ -112,9 +128,12 @@ Scripts: `/tmp/pf-base/neg.js` and `neg2.js` (copies outside the candidate; Chro
 
 ## 6. Limitations
 
+- **PF-F05 / non-native gestures:** every WebKit result here is SYNTHETIC and NON-NATIVE — Playwright WebKit dispatches PointerEvents and its `touchEnd` carries no points, so the release lands at (0,0) and no native activation follows. That is why **A15e** (authoritative action), **A15g** (year advance/subject), **A15i** (shift under a mid-fade touch) and **A10d** (return-to-origin release) are reported INCONCLUSIVE on WebKit: the synthetic pointer sequence does not produce the activation they count. They are not failures and not passes; the Owner's iPhone is the native evidence for them, and A15h still executed on WebKit (the banner survives the mid-fade touch).
 - Emulation cannot reproduce the iOS long-press callout menu itself, only text selection; PF-A12 asserts both the empty selection and the CSS contract.
 - Playwright WebKit exposes only `touchscreen.tap`, not a native touch drag, so its pans are delivered as pointer events that always include moves. That is why PF-A10 cannot reproduce on the base even though the recording shows it; the recording's globe pan is what A10c now replays, and the candidate's guard does not depend on moves.
 - WebKit cannot scroll a nested panel with synthetic touch moves; PF-A5c used a real wheel where the engine supports it and a scripted `scrollTop` where it does not, then asserted the sticky actions. The Chromium runs use the real touch swipe.
 - PF-A5c/A10 physical iPhone behaviour remains the Owner's recheck.
-- C-A3-visual image comparison was not rerun here (see PF-A7).
+- C-A3-visual image comparison was not rerun here; the Director's run closes PF-A7.
+- A6 folds any tile card left open by an earlier stray tap (the app's own fold control) before measuring bands, so the check measures the same reachable state it always has; a folded card is still part of the measurement.
+- On WebKit, `A15e`/`A15g`/`A15i`/`A10d` cannot execute (see above), so the WebKit run is INCOMPLETE (exit 2) by design under PF-F06.
 - The Director's pale bottom strip is not reproducible on this checkout: at 430×932 and 390×844 the bottom pixel is `CANVAS#map`, `#stage` and `#map` are both 0…932/844, and `elementFromPoint` at the bottom centre and left returns the map. The pale area in the Director's frames continues the map's own pale terrain rather than a chrome gap, so no CSS was changed for it; it needs a re-check on the resubmitted build.

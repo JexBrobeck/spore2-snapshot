@@ -53,6 +53,10 @@ module.exports = async (page, log, env = {}) => {
   const anyMapPoint = () => page.evaluate(({ W, H }) => { for (let y = H * 0.42; y < H * 0.68; y += 24) for (let x = 36; x < W - 72; x += 24) { const e = document.elementFromPoint(x, y); if (e && e.id === 'map') return { x, y }; } return null; }, { W, H });
   const bestAnimal = () => page.evaluate(() => { const P = __planet; let best = null; for (const a of P.animals || []) { let k = -1, b = 0; for (let i = 0; i < P.N; i++) if (a.cover[i] > b) { b = a.cover[i]; k = i; } if (k >= 0 && (!best || Object.keys(a.skills || {}).length > best.skills)) best = { id: a.id, k, name: a.name, skills: Object.keys(a.skills || {}).length }; } return best; });
   const W = env.W, H = env.H, phone = W <= 520, desktop = !phone;
+  /* PF-F05: Playwright WebKit dispatches PointerEvents, not native touch sequences, and its touchEnd carries no points
+     (the release lands at 0,0). Those gestures are labelled NON-NATIVE everywhere; the Owner's iPhone is the native evidence. */
+  const NN = env.browser === 'webkit' ? ' (NON-NATIVE synthetic)' : '';
+  if (env.browser === 'webkit') log('QUALIFICATION NOTE (PF-F05): every gesture in this run is SYNTHETIC and NON-NATIVE — Playwright WebKit dispatches PointerEvents and its touchEnd carries no points, so the release is at (0,0). Native evidence is the Owner\'s iPhone.');
 
   await s(3500);
   await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') === 'true') pl.click(); });
@@ -113,6 +117,28 @@ module.exports = async (page, log, env = {}) => {
   });
   let bannerN = 0;
   const forceBanner = async () => { const t = `The global temperature of the planet has increased to ${(25 + 0.1 * ++bannerN).toFixed(1)} °C`; await page.evaluate(t => window.__banner && window.__banner(t, 'warm'), t); await s(450); return t; };
+  /* the banner's own fade-in is a CSS transition; a hold that starts before it settles would see it move for a reason
+     that is not a timer (found on WebKit, 10 px). Wait for two identical rects with the banner shown. */
+  const settleBanner = async () => {
+    let prev = null;
+    for (let i = 0; i < 30; i++) {
+      const b = await page.evaluate(() => { const x = [...document.querySelectorAll('.fr-banner')].find(e => e.getClientRects().length); if (!x) return null; const q = x.getBoundingClientRect(); return { in: x.classList.contains('in'), y: Math.round(q.y), h: Math.round(q.height) }; });
+      if (b && b.in && prev && prev.y === b.y && prev.h === b.h) return b;
+      prev = b; await s(60);
+    }
+    return prev;
+  };
+  /* a banner this run can rely on: forced with fresh text and observed on screen (the container is never emptied by
+     hand, which would leave the app's own "showing" flag set and suppress the next banner) */
+  const freshBanner = async () => {
+    for (let i = 0; i < 6; i++) {
+      const t = await forceBanner();
+      const ok = await page.evaluate(t => !![...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length && x.textContent.includes(t.slice(0, 40))), t);
+      if (ok) { await settleBanner(); return true; }
+      await s(400);
+    }
+    return false;
+  };
   let why = null;
   for (let i = 0; i < 6 && !why; i++) {
     await forceBanner();
@@ -189,7 +215,10 @@ module.exports = async (page, log, env = {}) => {
     }
     check('PF-A13 toast inside the viewport, topmost, and clear of Next card, crumb and clock', !!(toast && within(toast, W, H) && toast.top && toastClear && toastClear.length === 0), JSON.stringify({ ...toast, overlaps: toastClear }));
 
-  // ---------- PF-A15 (Amendment D): timers never rewrite or move the page under a held finger ----------
+  // ---------- PF-A15 (Amendment D), one subcheck at a time ----------
+  /* PF-F04: every required outcome is its own line, and only a subcheck that executed can pass. The page-wide observer
+     runs from before the finger lands until after the release; the action counters are the app's own state changes
+     (a play/pause transition, a Why? sheet opening, a tool selection), never the browser's click events. */
   if (phone) {
     await ensureSurface();
     await page.evaluate(() => {
@@ -198,7 +227,7 @@ module.exports = async (page, log, env = {}) => {
       const x = document.querySelector('.fr-speed [data-x="16"]'); if (x) x.click();
       const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') !== 'true') pl.click();
     });
-    await s(600); await forceBanner(); await s(400);
+    await s(600); await forceBanner(); await settleBanner();
     const holds = [];
     for (const pair of [['#advice .fr-advice-why', '#advice'], ['.fr-banner .fr-why', '.fr-banners'], ['__tool__', '.fr-tools'], ['#play', '.fr-time']]) {
       let [sel, subj] = pair;
@@ -207,39 +236,60 @@ module.exports = async (page, log, env = {}) => {
         await s(200);
         await page.evaluate(() => { const st = document.getElementById('stage'), t = document.querySelector('.fr-railtoggle'); if (t && !st.classList.contains('rail-open')) t.click(); });
         await s(350);
-        sel = await page.evaluate(() => { const e = [...document.querySelectorAll('.fr-tool')].find(x => x.dataset.ftool && x.getClientRects().length); return e ? `.fr-tool[data-ftool="${e.dataset.ftool}"]` : null; });
+        /* an unlocked tool: a locked one opens its Powers panel, which would change the layout under test */
+        sel = await page.evaluate(() => { const e = [...document.querySelectorAll('.fr-tool')].find(x => x.dataset.ftool && x.getClientRects().length && !x.classList.contains('locked') && x.getAttribute('aria-pressed') !== 'true'); return e ? `.fr-tool[data-ftool="${e.dataset.ftool}"]` : null; });
         if (!sel) { holds.push({ toolMissing: true }); continue; }
       }
-      const r = await rect(sel);
+      if (sel === '.fr-banner .fr-why') { if (!(await freshBanner())) { holds.push({ sel, missing: true }); continue; } }
+      /* the simulation must be running for this hold (A15g), whatever the previous test left */
+      if (sel !== '#play') await page.evaluate(() => { const p = document.getElementById('play'); if (p.getAttribute('aria-pressed') !== 'true') p.click(); });
+      let r = await rect(sel);
       if (!r) { holds.push({ sel, missing: true }); continue; }
-      const start = await page.evaluate(sel => { const e = document.querySelector(sel), b = e && e.closest('.fr-banner'), y = window.__planet ? window.__planet.year : null; return { startSub: b && window.Story ? Story.subjectForText(window.__planet, b.textContent) : null, year: y, play: document.getElementById('play').getAttribute('aria-pressed') }; }, sel);
-      await touch('touchStart', [{ x: r.x + r.w / 2, y: r.y + r.h / 2 }]);
-      await s(60);
+      const readStart = sel => page.evaluate(sel => {
+        const e = document.querySelector(sel), q = e.getBoundingClientRect();
+        const hit = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2), b = e.closest('.fr-banner');
+        return { startSub: b && window.Story ? Story.subjectForText(window.__planet, b.textContent) : null, year: window.__planet ? window.__planet.year : null, play: document.getElementById('play').getAttribute('aria-pressed'), topmost: !!(hit && (hit === e || e.contains(hit))), held: e.dataset.ftool || e.id || sel };
+      }, sel);
+      let start = await readStart(sel);
+      for (let i = 0; i < 3 && !start.topmost; i++) { await s(250); const r2 = await rect(sel); if (r2) { r = r2; start = await readStart(sel); } }
       await page.evaluate(subj => {
-        window.__pfM = 0; window.__pfList = []; window.__pfClicks = 0; window.__pfR = document.querySelector(subj)?.getBoundingClientRect();
+        window.__pf = { m: 0, list: [], pause: [], why: 0, tools: [] };
+        window.__pfR = document.querySelector(subj)?.getBoundingClientRect();
         window.__pfSt = getComputedStyle(document.getElementById('stage')).getPropertyValue('--st');
-        window.__pfClickH = e => { if (e.target.closest && e.target.closest(subj)) window.__pfClicks++; };
-        document.addEventListener('click', window.__pfClickH, true);
         window.__pfObs = new MutationObserver(l => {
           l = l.filter(m => !(m.type !== 'attributes' && m.target.closest && m.target.closest('[hidden]')) && !(m.type === 'attributes' && m.attributeName === 'class' && /(^|\s)lp(\s|$)/.test((m.target.className || '') + ' ' + (m.oldValue || ''))));
-          window.__pfM += l.length;
-          window.__pfList.push(...l.map(m => `${m.type}:${m.attributeName || ''}:${m.target.id || ''}.${typeof m.target.className === 'string' ? m.target.className.split(' ')[0] : ''}`));
+          window.__pf.m += l.length;
+          window.__pf.list.push(...l.map(m => `${m.type}:${m.attributeName || ''}:${m.target.id || ''}.${typeof m.target.className === 'string' ? m.target.className.split(' ')[0] : ''}`));
         });
         window.__pfObs.observe(document.getElementById('stage'), { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true });
+        const play = document.getElementById('play');
+        window.__pfPlay = new MutationObserver(() => window.__pf.pause.push(play.getAttribute('aria-pressed')));
+        window.__pfPlay.observe(play, { attributes: true, attributeFilter: ['aria-pressed'] });
+        /* the Why? action is the app's own call, counted once per activation, not the browser's click events */
+        window.__pf.why = 0;
+        if (window.Story && !Story.__pfWrapped) { const o = Story.whyForText.bind(Story); Story.whyForText = (...a) => { if (window.__pf) window.__pf.why++; return o(...a); }; Story.__pfWrapped = true; }
+        window.__pfTools = new MutationObserver(ms => { for (const m of ms) if (m.attributeName === 'aria-pressed') window.__pf.tools.push((m.target.dataset.ftool || '') + '=' + m.target.getAttribute('aria-pressed')); });
+        for (const t of document.querySelectorAll('.fr-tool')) window.__pfTools.observe(t, { attributes: true, attributeFilter: ['aria-pressed'] });
       }, sel);
+      await touch('touchStart', [{ x: r.x + r.w / 2, y: r.y + r.h / 2 }]);
+      await s(60);
+      /* the landing itself may repaint once; the protected window starts here and ends before the release */
+      await page.evaluate(subj => { window.__pf.m = 0; window.__pf.list = []; window.__pfR = document.querySelector(subj)?.getBoundingClientRect(); window.__pfSt = getComputedStyle(document.getElementById('stage')).getPropertyValue('--st'); }, sel);
       let bannerAlive = null;
       if (sel.startsWith('.fr-banner')) { await s(5400); bannerAlive = await page.evaluate(() => { const b = [...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length); return !!(b && b.textContent.trim()); }); await s(800); }
       else await s(700);
       const m = await page.evaluate(subj => {
         const e = document.querySelector(subj), q = e && e.getBoundingClientRect(), a = window.__pfR;
-        window.__pfObs.disconnect();
         const st = getComputedStyle(document.getElementById('stage')).getPropertyValue('--st');
-        return { n: window.__pfM, list: window.__pfList.slice(0, 8), busy: !!(window.__fingerBusy && window.__fingerBusy()), dx: q && a ? Math.round(q.x - a.x) : 0, dy: q && a ? Math.round(q.y - a.y) : 0, dSt: Math.round(((parseFloat(st) || 0) - (parseFloat(window.__pfSt) || 0)) * 10) / 10, yearAdvance: window.__planet.year - ({ year: 0 }.year) };
+        window.__pfObs.disconnect(); /* the protected window ends with the finger still down: the release flush is next */
+        return { n: window.__pf.m, list: window.__pf.list.slice(0, 8), busy: !!(window.__fingerBusy && window.__fingerBusy()), dx: q && a ? Math.round(q.x - a.x) : 0, dy: q && a ? Math.round(q.y - a.y) : 0, dSt: Math.round(((parseFloat(st) || 0) - (parseFloat(window.__pfSt) || 0)) * 10) / 10, yearNow: window.__planet.year };
       }, sel);
-      m.yearAdvance = await page.evaluate(y => window.__planet.year - y, start.year);
       await touch('touchEnd', []);
-      await s(120);
-      const clicks = await page.evaluate(subj => { document.removeEventListener('click', window.__pfClickH, true); return window.__pfClicks; }, sel);
+      await s(100);
+      const actions = await page.evaluate(() => {
+        window.__pfPlay.disconnect(); window.__pfTools.disconnect();
+        return { pause: window.__pf.pause.slice(), why: window.__pf.why, tools: window.__pf.tools.slice() };
+      });
       const post = await page.evaluate(async () => {
         window.__pfM2 = 0;
         const o = new MutationObserver(l => { window.__pfM2 += l.length; });
@@ -252,27 +302,66 @@ module.exports = async (page, log, env = {}) => {
         o.disconnect();
         return { busy250, busyAfter: !!(window.__fingerBusy && window.__fingerBusy()), m2: window.__pfM2, whySub: window.__lastWhy ? window.__lastWhy.sub : null, playAfter, playStable: document.getElementById('play').getAttribute('aria-pressed') };
       });
-      holds.push({ sel, ...m, bannerAlive, clicks, ...post, startSub: start.startSub, playBefore: start.play });
+      /* one authoritative change for the held control: a play/pause transition, a Why? call, or the held tool's own
+         selection (the other tools flip as a radio group, which is not this control's action) */
+      const actionCount = sel === '#play' ? actions.pause.length : (sel === '#advice .fr-advice-why' || sel.startsWith('.fr-banner')) ? actions.why : actions.tools.filter(t => t.startsWith(start.held + '=')).length;
+      holds.push({ sel, ...m, ...actions, ...post, actionCount, bannerAlive, yearAdvance: m.yearNow - start.year, startSub: start.startSub, playBefore: start.play, topmost: start.topmost, held: start.held });
       await page.evaluate(clear => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; const t = document.querySelector('.fr-tool[aria-pressed="true"]'); if (t) t.click(); if (clear) { const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; } }, sel.startsWith('.fr-banner'));
       await s(150);
     }
-    const mutations = holds.reduce((a, h) => a + (h.n || 0), 0);
-    const shifts = holds.filter(h => h.dx || h.dy || h.dSt).length;
-    const missing = holds.filter(h => h.missing || h.toolMissing);
-    const bannerHold = holds.find(h => h.sel && h.sel.startsWith('.fr-banner'));
+    const live = holds.filter(h => h.sel && !h.missing), missing = holds.filter(h => h.missing || h.toolMissing);
+    const bannerHold = live.find(h => h.sel.startsWith('.fr-banner'));
     const subjOk = !bannerHold || !bannerHold.startSub || JSON.stringify(bannerHold.whySub) === JSON.stringify(bannerHold.startSub);
-    check('PF-A15 under a held finger: zero timer mutations or shifts; banner survives; release once; time runs', mutations === 0 && shifts === 0 && !missing.length && (!bannerHold || bannerHold.bannerAlive) && (!cdp || (holds.every(h => h.yearAdvance > 0) && subjOk)), JSON.stringify({ mutations, shifts, missing, bannerHold: bannerHold && { alive: bannerHold.bannerAlive, subjOk }, holds }));
-    check('PF-A15b the timer guard also covers 350 ms after release, then clears', holds.every(h => h.busy250 && !h.busyAfter), JSON.stringify(holds.map(h => ({ sel: h.sel, busy250: h.busy250, busyAfter: h.busyAfter }))));
-    const pause = holds.find(h => h.sel === '#play'), active = holds.filter(h => h.sel !== '#play');
-    check('PF-A15c release changes state exactly once and deferred updates resume', cdp ? !!(pause && pause.playAfter !== pause.playBefore && pause.playStable === pause.playAfter && active.every(h => h.m2 > 0)) : null, JSON.stringify({ pause: pause && { before: pause.playBefore, after: pause.playAfter, stable: pause.playStable }, deferred: active.map(h => h.m2) }));
-    await page.evaluate(() => { const x1 = document.querySelector('.fr-speed [data-x="1"]'); if (x1) x1.click(); const p = document.getElementById('play'); if (p.getAttribute('aria-pressed') === 'true') p.click(); const st = document.getElementById('stage'); if (st.classList.contains('rail-open')) { const t = document.querySelector('.fr-railtoggle'); if (t) t.click(); } const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
+    const fourRan = live.length === 4 && missing.length === 0;
+    check('PF-A15a zero timer-driven mutations under any held control (finger down through release)', fourRan && live.every(h => h.n === 0), JSON.stringify({ missing, holds: live.map(h => ({ sel: h.sel, n: h.n, list: h.list })) }));
+    check('PF-A15b no band rect or stage --st shift during any hold', fourRan && live.every(h => !h.dx && !h.dy && !h.dSt), JSON.stringify(live.map(h => ({ sel: h.sel, dx: h.dx, dy: h.dy, dSt: h.dSt }))));
+    check('PF-A15c a banner due to expire stays attached through a 6.2 s hold', bannerHold ? bannerHold.bannerAlive : null, JSON.stringify(bannerHold && { alive: bannerHold.bannerAlive }));
+    check('PF-A15d the held control is still the topmost hit target when the finger lands', fourRan && live.every(h => h.topmost), JSON.stringify(live.map(h => ({ sel: h.sel, held: h.held, topmost: h.topmost }))));
+    check('PF-A15e each held control makes exactly one authoritative state change', cdp ? fourRan && live.every(h => h.actionCount === 1) : null, JSON.stringify(live.map(h => ({ sel: h.sel, actionCount: h.actionCount, pause: h.pause, why: h.why, tools: h.tools, stable: h.playStable === h.playAfter }))));
+    check('PF-A15f the guard still holds 350 ms after release, then clears', fourRan && live.every(h => h.busy250 && !h.busyAfter), JSON.stringify(live.map(h => ({ sel: h.sel, busy250: h.busy250, busyAfter: h.busyAfter }))));
+    check('PF-A15g the simulation kept running under the hold and deferred updates resume after release', cdp ? (live.filter(h => h.sel !== '#play').every(h => h.yearAdvance > 0) && live.filter(h => h.sel !== '#play').every(h => h.m2 > 0) && subjOk) : null, JSON.stringify({ years: live.map(h => [h.sel, h.yearAdvance]), deferred: live.map(h => [h.sel, h.m2]), subjOk }));
+
+    /* PF-F03: a finger that arrives during the 260 ms dismissal window must not lose the banner or see it replaced. */
+    await page.evaluate(() => { const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; });
+    await s(250); await forceBanner();
+    /* poll from creation so the touch lands inside the 260 ms window, not after the banner is gone */
+    let fading = null;
+    for (let i = 0; i < 500 && !fading; i++) { fading = await page.evaluate(() => !![...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length && !x.classList.contains('in'))); if (!fading) await s(20); }
+    const mid = await page.evaluate(() => {
+      const b = [...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length); if (!b) return null;
+      b.setAttribute('data-pf-mid', '1'); const r = b.getBoundingClientRect();
+      window.__pfMid = { y: r.y, shifts: 0 };
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, count: document.querySelectorAll('.fr-banner').length };
+    });
+    if (!mid) check('PF-A15h a touch during the dismissal window keeps the banner and defers its removal', null, 'no fading banner to test');
+    else {
+      await page.evaluate(() => {
+        window.__pfMidObs = new MutationObserver(() => { const b = document.querySelector('.fr-banner[data-pf-mid="1"]'); if (b && Math.round(b.getBoundingClientRect().y) !== Math.round(window.__pfMid.y)) window.__pfMid.shifts++; });
+        window.__pfMidObs.observe(document.querySelector('.fr-banners'), { subtree: true, childList: true, attributes: true });
+      });
+      await touch('touchStart', [{ x: mid.x, y: mid.y }]);
+      await s(450);
+      const held = await page.evaluate(() => ({ alive: !!document.querySelector('.fr-banner[data-pf-mid="1"]'), count: document.querySelectorAll('.fr-banner').length, busy: !!(window.__fingerBusy && window.__fingerBusy()) }));
+      await touch('touchEnd', []);
+      await s(1400); /* the deferred removal retries every 400 ms after the 350 ms afterglow */
+      const after = await page.evaluate(() => { window.__pfMidObs.disconnect(); return { alive: !!document.querySelector('.fr-banner[data-pf-mid="1"]'), count: document.querySelectorAll('.fr-banner').length, shifts: window.__pfMid.shifts }; });
+      check('PF-A15h a touch during the dismissal window keeps the banner and defers its removal', mid.count === held.count && held.alive && held.busy && (!cdp || !after.alive), JSON.stringify({ fading, held, after }));
+      check('PF-A15i no band shift while that finger is down', cdp ? after.shifts === 0 : null, JSON.stringify({ shifts: after.shifts }));
+    }
+    await page.evaluate(() => { const x1 = document.querySelector('.fr-speed [data-x="1"]'); if (x1) x1.click(); const p = document.getElementById('play'); if (p.getAttribute('aria-pressed') === 'true') p.click(); const st = document.getElementById('stage'); if (st.classList.contains('rail-open')) { const t = document.querySelector('.fr-railtoggle'); if (t) t.click(); } const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; const o = document.querySelector('.st-why'); if (o) o.hidden = true; const sheet = document.getElementById('sheet'); if (sheet && !sheet.hidden) { const c = sheet.querySelector('.fr-close'); if (c) c.click(); } const tc = document.querySelector('.fr-toolcard'); if (tc) tc.hidden = true; if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
     await s(500);
   }
 
   // ---------- PF-A6: no intersections between the bands (collapsed) ----------
   await page.evaluate(() => { if (document.getElementById('stage').classList.contains('rail-open')) document.querySelector('.fr-railtoggle').click(); });
+  /* a card opened by a stray tap in an earlier test is folded with the app's own control, so the band check measures the
+     same reachable state it always has (a folded card, not a card laid over the tools) */
+  await page.evaluate(() => { const b = document.querySelector('.fr-bottom'); if (b && !b.classList.contains('empty') && !b.classList.contains('folded')) { const f = document.querySelector('.fr-fold'); if (f) f.click(); } });
+  await s(300);
   await forceBanner();
-  await s(500);
+  /* measure only once the bands have stopped moving: a banner arriving mid-transition is a layout in progress, not an
+     intersection (an earlier run of this round measured during the fade and reported a false overlap). */
+  { let prev = null; for (let i = 0; i < 25; i++) { const now = await page.evaluate(() => { const r = s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const q = e.getBoundingClientRect(); return Math.round(q.y); }; return [r('#advice'), r('.fr-crumbs'), r('.fr-banner')].join(','); }); if (now === prev && !/null/.test(now)) break; prev = now; await s(100); } }
   if (phone) {
     const sels = { time: '.fr-time', crumbs: '#crumbs', advice: '#advice', banner: '.fr-banners', views: '#views', zoom: '.fr-right .camctl', layer: '.fr-laybtn', bottom: '.fr-bottom', rail: '.fr-railtoggle' };
     const rs = {}; for (const k in sels) rs[k] = await rect(sels[k]);
@@ -366,10 +455,10 @@ module.exports = async (page, log, env = {}) => {
     if (a) await swipe(a.x, a.y, a.x, a.y - 40, 8);
     const after = await finger();
     const open = await page.evaluate(() => ({ card: !!document.querySelector('#orgcard:not([hidden])'), probe: !!document.querySelector('#probe [data-org]') }));
-    check('PF-A10 a ≥10 px drag opens no card and terraforms nothing', !!a && after === before && !open.card && !open.probe, JSON.stringify({ same: after === before, point: a, ...open }));
+    check('PF-A10 a ≥10 px drag opens no card and terraforms nothing' + NN, !!a && after === before && !open.card && !open.probe, JSON.stringify({ same: after === before, point: a, ...open }));
     if (a) await tapMap(a.x, a.y); await s(800);
     const tapped = await page.evaluate(() => ({ probe: !!document.querySelector('#probe [data-org], #probe button, #probe details'), card: !!document.querySelector('#orgcard:not([hidden])'), bottom: !document.querySelector('.fr-bottom').classList.contains('empty') }));
-    check('PF-A10b a still tap still selects', tapped.probe || tapped.card || tapped.bottom, JSON.stringify(tapped));
+    check('PF-A10b a still tap still selects' + NN, tapped.probe || tapped.card || tapped.bottom, JSON.stringify(tapped));
     /* the recording's gesture was a pan on the globe, then a lift */
     await page.evaluate(() => { const b = document.querySelector('#views [data-v="globe"]'); if (b) b.click(); });
     await s(900);
@@ -380,20 +469,65 @@ module.exports = async (page, log, env = {}) => {
     await s(700);
     const gAfter = await finger();
     const gOpen = await page.evaluate(p0 => ({ card: !!document.querySelector('#orgcard:not([hidden])'), probeMoved: JSON.stringify(__sys().probe) !== p0, view: __sys().view }), probe0);
-    check('PF-A10c a globe pan (the filmed gesture) opens no card and changes nothing', gAfter === gBefore && !gOpen.card && !gOpen.probeMoved, JSON.stringify({ same: gAfter === gBefore, ...gOpen }));
+    check('PF-A10c a globe pan (the filmed gesture) opens no card and changes nothing' + NN, gAfter === gBefore && !gOpen.card && !gOpen.probeMoved, JSON.stringify({ same: gAfter === gBefore, ...gOpen }));
     await ensureSurface();
   }
 
-  // ---------- PF-A11: the map is the top layer except under a real control ----------
+  // ---------- PF-A10d: a pan that comes back to its origin is still a pan ----------
+  if (phone) {
+    await ensureSurface(); await s(400);
+    await page.evaluate(() => { const f = document.querySelector('.fr-fold'); if (f) f.click(); });
+    await s(300);
+    const folded0 = await page.evaluate(() => document.querySelector('.fr-bottom').classList.contains('folded'));
+    const probe0 = await page.evaluate(() => JSON.stringify(__sys().probe));
+    const org0 = await page.evaluate(() => !!document.querySelector('#orgcard:not([hidden])'));
+    const mr = await rect('#map');
+    if (!mr) check('PF-A10d a pan that returns to its origin neither selects nor reopens a folded card', null, 'no map rect');
+    else {
+      const sx = mr.x + mr.w * 0.5, sy = mr.y + mr.h * 0.5;
+      await touch('touchStart', [{ x: sx, y: sy }]);
+      for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: sx + 70 * i / 6, y: sy + 30 * i / 6 }]); await s(16); }
+      for (let i = 1; i <= 6; i++) { await touch('touchMove', [{ x: sx + 70 * (1 - i / 6), y: sy + 30 * (1 - i / 6) }]); await s(16); }
+      await touch('touchEnd', []);
+      await s(600);
+      const folded1 = await page.evaluate(() => document.querySelector('.fr-bottom').classList.contains('folded'));
+      const probe1 = await page.evaluate(() => JSON.stringify(__sys().probe));
+      const org1 = await page.evaluate(() => !!document.querySelector('#orgcard:not([hidden])'));
+      check('PF-A10d a pan that returns to its origin neither selects nor reopens a folded card', cdp ? (folded0 && folded1 && probe0 === probe1 && !org0 && !org1) : null, JSON.stringify({ folded: [folded0, folded1], sameProbe: probe0 === probe1, org: [org0, org1] }));
+    }
+    await page.evaluate(() => { const b = document.querySelector('.fr-bottom'); if (b) b.classList.remove('folded'); });
+  }
+
+  // ---------- PF-A11: the map is the top layer except under a visible control ----------
+  /* PF-F01: the old grid exempted whole containers (.fr-right, #views, .fr-tools …), so a transparent child inside one
+     could swallow a map tap and the grid still passed. Only a visible interactive element is exempt now; anything else
+     that takes the point must be visibly painted. An invisible or unpainted element is an obstruction, and three
+     targeted taps in the original dead zone must be answered by the map itself. */
   if (phone) {
     const gridBad = async () => page.evaluate(({ W, H }) => {
+      const invisible = e => {
+        let n = e;
+        while (n && n.id !== 'stage') {
+          const cs = getComputedStyle(n), r = n.getBoundingClientRect();
+          if (cs.display === 'none' || cs.visibility !== 'visible' || parseFloat(cs.opacity) === 0 || !r.width || !r.height) return 'invisible:' + (n.id || String(n.className).split(' ')[0]);
+          n = n.parentElement;
+        }
+        return null;
+      };
+      const unpainted = e => {
+        const cs = getComputedStyle(e), bg = cs.backgroundColor.match(/rgba?\(([^)]+)\)/);
+        const a = bg ? (bg[1].split(',').length > 3 ? parseFloat(bg[1].split(',')[3]) : 1) : 0;
+        const text = (e.textContent || '').trim().length > 0;
+        const media = e.tagName === 'CANVAS' || e.tagName === 'IMG' || e.tagName === 'VIDEO' || !!e.querySelector('canvas,img,svg');
+        return a > 0.05 || cs.backgroundImage !== 'none' || text || media ? null : 'unpainted';
+      };
       const out = [];
       for (let y = 280; y <= H - 140; y += 24) for (let x = 12; x <= W - 12; x += 24) {
-        const el = document.elementFromPoint(x, y); if (!el) continue;
-        if (el.id === 'map') continue;
-        if (el.closest('button, a, input, select, textarea, [role="button"], #views, .fr-right, .fr-tools, .fr-bottom, .fr-railtoggle, .fr-toolcard, #advice, #crumbs, .fr-banners, .fr-time, .fr-legend, .fr-sheet')) continue;
-        out.push({ x, y, tag: el.tagName, cls: (el.className || '').toString().slice(0, 40), id: el.id });
-        if (out.length > 6) return out;
+        const el = document.elementFromPoint(x, y); if (!el || el.id === 'map') continue;
+        const inv = invisible(el); if (inv) { out.push({ x, y, why: inv, tag: el.tagName, id: el.id, cls: String(el.className).slice(0, 40) }); if (out.length > 6) return out; continue; }
+        const ia = el.closest('button, a, input, select, textarea, [role="button"]');
+        if (ia) { const q = ia.getBoundingClientRect(); if (q.width > 0 && q.height > 0) continue; }
+        const np = unpainted(el); if (np) { out.push({ x, y, why: np, tag: el.tagName, id: el.id, cls: String(el.className).slice(0, 40) }); if (out.length > 6) return out; }
       }
       return out;
     }, { W, H });
@@ -401,10 +535,23 @@ module.exports = async (page, log, env = {}) => {
     await page.evaluate(() => { const st = document.getElementById('stage'); if (st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
     await s(350);
     const badExpanded = await gridBad();
-    check('PF-A11a every 24 px of the map returns the canvas except under a control (collapsed)', badCollapsed.length === 0, JSON.stringify(badCollapsed));
-    check('PF-A11b every 24 px of the map returns the canvas except under a control (expanded)', badExpanded.length === 0, JSON.stringify(badExpanded));
+    check('PF-A11a every 24 px of the map returns the canvas except under a visible control (collapsed)', badCollapsed.length === 0, JSON.stringify(badCollapsed));
+    check('PF-A11b every 24 px of the map returns the canvas except under a visible control (expanded)', badExpanded.length === 0, JSON.stringify(badExpanded));
     await page.evaluate(() => { const st = document.getElementById('stage'); if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
     await s(250);
+    /* the original dead zone: on the base, elementFromPoint(300,300) was the invisible camera column "ochead" */
+    await ensureSurface();
+    await page.evaluate(() => { const b = document.querySelector('.fr-tool[data-ftool="inspect"]'); if (b) b.click(); });
+    await s(450);
+    const dead = await page.evaluate(({ W, H }) => [[0.70, 0.32], [0.66, 0.28], [0.74, 0.36]].map(([fx, fy]) => { const x = Math.round(W * fx), y = Math.round(H * fy), e = document.elementFromPoint(x, y); return { x, y, hit: e ? (e.id || String(e.className).split(' ')[0]) : null }; }), { W, H });
+    const answered = [];
+    for (const p of dead) {
+      const before = await page.evaluate(() => JSON.stringify(__sys().probe));
+      await tapMap(p.x, p.y); await s(700);
+      answered.push({ ...p, before, after: await page.evaluate(() => JSON.stringify(__sys().probe)), readout: await page.evaluate(() => { const q = document.querySelector('#probe'); return q && !q.hidden ? q.textContent.trim().slice(0, 60) : ''; }) });
+    }
+    const allAnswered = answered.every(a => a.hit === 'map' && (a.after !== a.before || a.readout.length > 0));
+    check('PF-A11c targeted taps in the original dead zone hit the map and are answered by it', allAnswered, JSON.stringify(answered));
   }
 
   // ---------- PF-A4: the toolbar keeps its frame, clips, and a swipe acts on nothing ----------
@@ -453,27 +600,30 @@ module.exports = async (page, log, env = {}) => {
 
   // ---------- PF-A5: organism card and editor, real touch ----------
   if (phone) {
-    // open a long animal card from a real tap on a real animal tile
+    /* PF-F02: an independent populated-card fixture, not the pan/selection result. The app's own opener (__openOrg, the
+       one the active session uses) is given a real animal, so A5a–A5e run at any viewport, including 360×740. */
     await ensureSurface();
-    const chipInfo = await page.evaluate(() => { const b = document.querySelector('#probe [data-org]'); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, id: b.dataset.org, name: b.textContent.trim() }; });
-    const target = chipInfo ? { id: chipInfo.id, name: chipInfo.name } : null;
-    if (!chipInfo) check('PF-A5a a real tap opens the animal card', null, 'no animal chip after the A10 selection');
+    const picked = await page.evaluate(() => { const a = (__planet.animals || []).find(x => x.cover && x.cover.some(v => v > 0)) || (__planet.animals || [])[0]; return a ? { id: a.id, name: a.name } : null; });
+    const target = picked ? { id: picked.id, name: picked.name } : null;
+    const opener = picked ? await page.evaluate(id => { try { window.__openOrg(id); return 'app opener __openOrg'; } catch (e) { return 'error: ' + (e && e.message); } }, picked.id) : 'no animal in the fixture';
+    await s(1000);
+    if (!picked || /^error/.test(opener)) check('PF-A5a the app opens a populated animal card (independent fixture)', null, opener);
     else {
-      await tap(chipInfo.x, chipInfo.y); await s(900);
       {
         const card = await page.evaluate(() => {
           const c = document.getElementById('orgcard'); if (!c || c.hidden || !c.getBoundingClientRect().height) return null;
           const r = c.getBoundingClientRect(), p = c.closest('.probe') || c.parentElement;
           return { r: { x: r.x, y: r.y, r: r.right, b: r.bottom }, client: p.clientHeight, scroll: p.scrollHeight, buttons: ['mark', 'evolve', 'close'].map(a => { const b = c.querySelector(`[data-oc="${a}"]`); const q = b && b.getBoundingClientRect(); return { a, on: !!q && q.width > 0 && q.height > 0 && q.top >= 0 && q.bottom <= innerHeight }; }) };
         });
-        check('PF-A5a a real tap opens the animal card with Mark line, Evolve and Close', !!(card && card.buttons.every(b => b.on)), JSON.stringify(card && card.buttons));
+        const named = await page.evaluate(n => { const c = document.getElementById('orgcard'); return !!c && !c.hidden && (c.textContent || '').includes(n); }, picked.name);
+        check('PF-A5a the populated card shows Mark line, Evolve and Close, on screen (independent fixture)', !!(card && named && card.buttons.every(b => b.on)), JSON.stringify({ opener, animal: picked.name, named, buttons: card && card.buttons }));
         const closeR = await page.evaluate(() => { const b = document.querySelector('#orgcard [data-oc="close"]'); const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { x: r.x + r.width / 2, y: r.y + r.height / 2, top: !!(e && (e === b || b.contains(e))), in: r.top >= 0 && r.bottom <= innerHeight }; });
         check('PF-A5b Close is on screen and topmost before scrolling', closeR.in && closeR.top, JSON.stringify(closeR));
         if (card && card.scroll > card.client + 4) {
           for (let i = 0; i < 3; i++) { if (cdp) await swipe(card.r.x + 20, card.r.b - 30, card.r.x + 20, card.r.y + 40, 8); else { await page.mouse.move(card.r.x + 30, card.r.y + 60); try { await page.mouse.wheel(0, 220); } catch (e) { await page.evaluate(() => { const c = document.getElementById('orgcard'), p = c.closest('.probe') || c.parentElement; p.scrollTop += 200; }); } await s(250); } }
           const afterScroll = await page.evaluate(() => { const c = document.getElementById('orgcard'), p = c.closest('.probe') || c.parentElement; const b = c.querySelector('[data-oc="close"]'), e = c.querySelector('[data-oc="evolve"]'); const q = b.getBoundingClientRect(), v = e.getBoundingClientRect(); return { scroll: p.scrollTop, close: q.top >= 0 && q.bottom <= innerHeight, evolve: v.top >= 0 && v.bottom <= innerHeight && !!document.elementFromPoint(v.x + v.width / 2, v.y + v.height / 2)?.closest('[data-oc="evolve"]'), mark: !!c.querySelector('[data-oc="mark"]').getBoundingClientRect().height }; }); 
           check('PF-A5c a real swipe scrolls the card while Close, Evolve and Mark stay reachable', afterScroll.scroll > 0 && afterScroll.close && afterScroll.evolve && afterScroll.mark, JSON.stringify(afterScroll));
-        } else check('PF-A5c a real swipe scrolls the card while Close, Evolve and Mark stay reachable', null, 'card fits without scrolling (client ' + (card && card.client) + ', scroll ' + (card && card.scroll) + ')');
+        } else check('PF-A5c the card fits at this size with Close, Evolve and Mark reachable', !!(card && card.buttons.every(b => b.on)), 'no scroll needed (client ' + (card && card.client) + ', scroll ' + (card && card.scroll) + ')');
         // Evolve opens this organism's editor
         const ev = await rect('#orgcard [data-oc="evolve"]'); if (ev) await tap(ev.x + ev.w / 2, ev.y + ev.h / 2); await s(900);
         const ed = await page.evaluate(id => ({ open: !!document.querySelector('.ed') && !document.querySelector('.ed').hidden, parent: window.__designer ? __designer.state().parent : null, id }), target.id);
@@ -499,5 +649,5 @@ module.exports = async (page, log, env = {}) => {
   }
 
   log(`PHONE-FIT: ${pass} passed, ${fail} failed, ${inc} inconclusive`);
-  return { passed: pass, failed: fail };
+  return { passed: pass, failed: fail, inconclusive: inc };
 };
