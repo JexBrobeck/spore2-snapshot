@@ -1,0 +1,8 @@
+PASS WS-01 every climate line opens its own measure — {"climateN":3,"mis":[]}
+PASS WS-02 rain line: What happened cites the rain series, same start/end — {"line":"Rain on land falling: 1,000 mm → 700 mm in 1 year.","title":"Rain on land: falling","observation":"Rain on land: 1,000 mm in year 39 → 700 mm in year 40 (-30%)","none":"No clear cause recorded: the numbers the game keeps do not show what drove this.","steps":[]}
+PASS WS-03 plant-cover line opens the plants explanation — {"line":"Plant cover falling: 60 → 40 in 1 year.","title":"Plant cover on land: falling","observation":"Plant cover on land: 6000% in year 39 → 4000% in year 40","steps":["drier land"]}
+PASS WS-04 "in 1 year" singular and "in N years" plural — {"bad":[]}
+PASS WS-05 candidate keys and order unchanged from base — {"keys":["ord:Plant cover","ord:Rain on land"]}
+PASS WS-06 protected files identical and sheets do not change the world — {"protectedDiff":"","before":"2255986119345af6","after":"2255986119345af6","sheets":6}
+page errors: none
+runner: 6 passed, 0 failed (returned counts) — ok: every check passed
