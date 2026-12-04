@@ -27,4 +27,35 @@ const G = require('./runner-gate.js');
 { const r = G.verdict({ result: { passed: 4, failed: 0 }, lines: ['stale 1 passed, 9 failed'] });
   check('Returned counts win over a stale logged line', r.code === 0 && r.passed === 4, 'exit 0', JSON.stringify(r)); }
 { check('Infrastructure failures are distinguishable from assertion failures', G.EXIT.ok === 0 && G.EXIT.failed === 1 && G.EXIT.infra === 2, '0, 1, 2', JSON.stringify(G.EXIT)); }
+{
+  const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+  const Record = require('./gate-record.js');
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-record-'));
+  const files = [];
+  function write(name, value) {
+    const file = path.join(folder, name);
+    fs.writeFileSync(file, JSON.stringify(value));
+    files.push(file);
+  }
+  try {
+    const current = [{kind:'model', name:'a', numbers:{value:15, currentOnly:5}},
+      {kind:'page', name:'b (desktop)', numbers:{size:1}}];
+    write('9-full.json', {tier:'full', pages:true, tests:current});
+    write('8.json', {tier:'quick', pages:true, tests:[{kind:'model', name:'a', numbers:{value:10}}]});
+    const match = Record.compareResults(folder, 10, 'quick', 'model+page', current);
+    check('Comparison matches tier and gate and reports actual key coverage',
+      match.file === '8.json' && match.compared === 1 && match.commit === null &&
+      match.coverage[0].missingPreviousKeys[0] === 'currentOnly' && !match.coverage[1].previousSuiteFound &&
+      match.moved.length === 1, '1 comparable, 1 change', JSON.stringify(match));
+    const noOverlap = Record.compareResults(folder, 10, 'quick', 'model+page', current.slice(1));
+    check('A previous result with zero matching measurements is explicitly no-overlap',
+      noOverlap.status === 'no-overlap' && noOverlap.compared === 0, 'no-overlap', JSON.stringify(noOverlap));
+    const wrongGate = Record.compareResults(folder, 10, 'quick', 'model', current);
+    check('A previous model and page record cannot serve as a model-only comparison',
+      wrongGate.status === 'no-matching-record' && wrongGate.file === null, 'no-matching-record', JSON.stringify(wrongGate));
+  } finally {
+    for (const file of files) fs.unlinkSync(file);
+    fs.rmdirSync(folder);
+  }
+}
 done();

@@ -11,6 +11,7 @@
 const { spawnSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const Runtime = require('./reference-runtime.js');
 const Gate = require('./aggregate-gate.js');
+const Record = require('./gate-record.js');
 const A = process.argv.slice(2), has = f => A.includes(f), arg = f => { const i = A.indexOf(f); return i >= 0 ? A[i + 1] : null; };
 const TIER = has('--stress') ? 'stress' : has('--full') ? 'full' : 'quick', ROOT = path.resolve(__dirname, '..'), BUILD = arg('--build'), ONLY = (arg('--only') || '').split(',').map(s => s.trim()).filter(Boolean), SKIP = (arg('--skip') || '').split(',').filter(Boolean);
 const MODEL = {
@@ -33,9 +34,23 @@ if (has('--only') && (!ONLY.length || ONLY.some(term => !candidates.some(name =>
   console.log('INCOMPLETE: --only must select suites in this tier after --skip.');
   process.exit(Runtime.EXIT.incomplete);
 }
+const pages = has('--pages'), gate = Record.gateType(pages);
+const displayName = (file, env) => file + (env && env.W ? ' (desktop)' : env && env.CPU ? ` (CPU ÷${env.CPU})` : '');
+const requestedSuites = [
+  ...MODEL.filter(selected).map(file => ({kind: 'model', name: file})),
+  ...(pages ? PAGES.filter(([file]) => selected(file)).map(([file, env]) => ({kind: 'page', name: displayName(file, env)})) : [])
+];
+let origin;
+if (BUILD) {
+  try { origin = Record.source(ROOT); }
+  catch (error) {
+    console.log('INCOMPLETE: could not determine source provenance for --build. ' + error.message);
+    process.exit(Runtime.EXIT.incomplete);
+  }
+}
 const statusLabel = row => row.ok ? 'ok' : row.status === Runtime.EXIT.incomplete ? 'INCOMPLETE' : 'FAIL';
 function runOne(kind, file, env, gameDir) {
-  const name = file + (env && env.W ? ' (desktop)' : env && env.CPU ? ` (CPU ÷${env.CPU})` : '');
+  const name = displayName(file, env);
   if (!selected(file)) return null;
   const t0 = Date.now(), script = kind === 'model' ? [path.join(__dirname, file + '.js')] : [path.join(__dirname, 'serve.js'), path.join(__dirname, file + '.js')];
   if (!fs.existsSync(script[script.length - 1])) {
@@ -107,16 +122,20 @@ for (const r of rows) console.log(`${(r.kind + ' ' + r.name).padEnd(34)}${status
 console.log(`\n${verdict.label}: ${rows.length - bad.length} of ${rows.length} tests, ${total.p} checks passed, ${total.f} failed, ${rows.reduce((a, r) => a + (r.skipped || 0), 0)} skipped.`);
 if (BUILD) {
   const dir = path.join(__dirname, 'results'); fs.mkdirSync(dir, { recursive: true });
-  const prev = fs.readdirSync(dir).filter(f => /^\d+(-\w+)?\.json$/.test(f) && parseInt(f) < +BUILD).sort((a, b) => parseInt(b) - parseInt(a))[0];
   const env = Runtime.check();
-  const res = { build: +BUILD, tier: TIER, pages: has('--pages'), when: new Date().toISOString(), green: verdict.status === Runtime.EXIT.pass, environment: Runtime.record(env, { passed: total.p, failed: total.f, skipped: rows.reduce((a, r) => a + (r.skipped || 0), 0) }), tests: rows };
-  const file = path.join(dir, `${BUILD}${TIER === 'quick' ? '' : '-' + TIER}.json`); fs.writeFileSync(file, JSON.stringify(res, null, 1)); console.log('Results written to ' + path.relative(ROOT, file));
-  if (prev) { const old = JSON.parse(fs.readFileSync(path.join(dir, prev), 'utf8')), moved = [];
-    for (const r of rows) { const o = (old.tests || []).find(x => x.name === r.name && x.kind === r.kind); if (!o || !o.numbers || !r.numbers) continue;
-      for (const k of Object.keys(r.numbers)) { const a = o.numbers[k], b = r.numbers[k]; if (a === undefined) continue;
-        if (typeof a === 'number' && typeof b === 'number') { if (Math.abs(b - a) > 0.1 * Math.max(1, Math.abs(a))) moved.push(`${r.name} ${k}: ${a} → ${b}`); }
-        else if (JSON.stringify(a) !== JSON.stringify(b)) moved.push(`${r.name} ${k}: changed`); } }
-    console.log(`Compared with ${prev}: ${moved.length ? moved.length + ' numbers moved more than 10%:\n  ' + moved.join('\n  ') : 'nothing moved more than its tolerance.'}`); }
+  const comparison = Record.compareResults(dir, +BUILD, TIER, gate, rows);
+  const executedSuites = rows.filter(row => row.kind !== 'plant' && (row.passed > 0 || row.failed > 0)).map(Record.suite);
+  const res = { build: +BUILD, ...origin, gate, tier: TIER, pages, when: new Date().toISOString(), green: verdict.status === Runtime.EXIT.pass,
+    requestedSuites, executedSuites, selection: { only: ONLY, skip: SKIP, planted: has('--planted') }, comparison,
+    environment: Runtime.record(env, { passed: total.p, failed: total.f, skipped: rows.reduce((a, r) => a + (r.skipped || 0), 0) }), tests: rows };
+  const file = path.join(dir, `${BUILD}${TIER === 'quick' ? '' : '-' + TIER}.json`);
+  fs.writeFileSync(file, JSON.stringify(res, null, 1));
+  console.log('Results written to ' + path.relative(ROOT, file));
+  if (comparison.status === 'compared') {
+    console.log(`Compared ${comparison.compared} fields with ${comparison.file}: ${comparison.moved.length
+      ? comparison.moved.length + ' moved past tolerance:\n  ' + comparison.moved.join('\n  ') : 'none moved past tolerance.'}`);
+  } else if (comparison.file) console.log('Comparison skipped: no overlapping measurement fields in ' + comparison.file);
+  else console.log('Comparison skipped: no previous record for this tier and gate.');
 }
 /* 0 complete pass · 1 genuine assertion failure · 2 incomplete or environment mismatch */
 process.exitCode = verdict.status;
