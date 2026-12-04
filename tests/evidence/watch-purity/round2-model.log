@@ -1,0 +1,33 @@
+PASS WP-A01 research-capable close-up has talk enabled
+PASS WP-A02 four living individuals, three agreeing
+PASS WP-A03 the shared-insight wave executes
+PASS WP-A04 forced wave leaves the authoritative planet unchanged
+PASS WP-A05 forced wave leaves planet RNG unchanged
+PASS WP-A06 reopening discards pending local ideas
+PASS WP-A08 Intervene applies one pending idea and clears it
+PASS WP-A08 repeat Intervene cannot replay the idea
+PASS WP-A11 Intervene preserves active and retained projects
+PASS WP-A09 direct answer remains effective
+PASS F-08a Cells entry consumes no planet RNG
+PASS F-08 forced eligible wild cells stay local — expected eligible local colony, zero planetary animals, measured {"eligible":true,"animals":0,"wildFounded":0}
+PASS F-08a repeated Cells entry preserves planet and RNG
+PASS F-08 120 simulated seconds of Cells watching preserve planet
+PASS F-08 explicit colony Release still founds a planetary lineage
+PASS WP-A10 guard 3/3/false
+PASS WP-A10 guard 5/2/false
+PASS WP-A10 guard 4/3/true
+PASS WP-A10 Intervene revalidates already-known ideas without fallback
+PASS WP-A07 and Cells continuation at 48 matched successful steps
+PASS WP-A07 and Cells continuation at 480 matched successful steps
+PASS WP-A07 and Cells continuation at 4800 matched successful steps
+PASS WP-F01 both news outcomes execute locally
+PASS WP-F01 passive successful and unsuccessful reports preserve planet and RNG
+PASS WP-F01 reopening does not carry old pending news
+PASS WP-F01 explicit Intervene applies both outcomes once
+PASS WP-F01 autonomous patch applies both outcomes directly
+PASS WP-F02 passive legacy speaking-lineage Patch consumes no planet RNG and creates no language
+PASS WP-F02 autonomous visit still initializes legacy language
+PASS WP-F03 matched autonomous Roamer applies real progress to tools — expected one intended teach call and isolated research result, measured {"calls":1,"before":0.11,"progress":0.11000063941030784,"took":1}
+PASS WP-F03 suppressing only autonomous teaching removes the research increment — expected one intended teach call and isolated research result, measured {"calls":1,"before":0.11,"progress":0.11,"took":1}
+31 passed, 0 failed
+NUMBERS {}

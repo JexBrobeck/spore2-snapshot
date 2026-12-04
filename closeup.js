@@ -145,7 +145,8 @@
   };
   const FB_DRIFT = (typeof globalThis !== 'undefined' && globalThis.__FB_DRIFT) || { omni: 0.78, carn: 1.0, herb: 0.96 }; // see feedBack
   const NEXTSK = new WeakMap();
-  const AUTONOMOUS_IDEAS = new WeakSet();
+  const AUTONOMOUS_PATCHES = new WeakSet();
+  const PENDING_NEWS = new WeakMap();
   const PENDING_IDEAS = new WeakMap();
   const TILEMEM = new WeakMap(); /* build 104: what a tile's animals went through, kept beside the planet for the next visit (never saved, never read by the world) */
   class Patch {
@@ -193,7 +194,6 @@
       this.flora = this.land ? P.species.filter(s => s.cover[k] > 0.02).map(s => ({ w: s.cover[k], color: s.color, h: s.g.h, name: s.name, L: s.L, type: s.leafType })) : [];
       for (let i = 0; i < this.foodMax; i++) this.addFood();
       this.lineages = P.animals.filter(a => a.land === this.land && a.cover[k] > 0.01);
-      for (const sp of this.lineages) if (P.ensureLang) P.ensureLang(sp);
       const home = (P.settlements || []).find(st => st.k === k); /* a settlement's makers are here in numbers */
       for (const sp of this.lineages) {
         const n = Math.max(home && home.sp === sp.id ? 10 + 2 * home.tier : 0, clamp(Math.round(sp.cover[k] * [18, 10, 6][sp.L.size]), 2, 22));
@@ -586,8 +586,8 @@
       const M = a.mem;
       if (M.told && Math.hypot(this.dx(a, M.told), this.dy(a, M.told)) < 30) {
         /* the place it was told of had food: the telling paid off */ this.newsPaid = (this.newsPaid || 0) + 1;
-        a.sp.newsOK = Math.min(500, (a.sp.newsOK || 0) + 1);
-        /* the people learns how far its own news can be trusted: this counts on the planet map too */ a.log.push({
+        this.recordNews(a.sp, 'newsOK');
+        a.log.push({
           t: this.t,
           text: `Found food where ${M.told.kind} #${M.told.by} said it would be`
         });
@@ -753,6 +753,20 @@
       if (!PENDING_IDEAS.has(this)) PENDING_IDEAS.set(this, new Map());
       return PENDING_IDEAS.get(this);
     }
+    get pendingNewsCount() {
+      return PENDING_NEWS.get(this)?.size || 0;
+    }
+    recordNews(sp, field) {
+      if (AUTONOMOUS_PATCHES.has(this)) {
+        sp[field] = Math.min(500, (sp[field] || 0) + 1);
+        return;
+      }
+      let pending = PENDING_NEWS.get(this);
+      if (!pending) PENDING_NEWS.set(this, pending = new Map());
+      let counts = pending.get(sp);
+      if (!counts) pending.set(sp, counts = { newsOK: 0, newsBad: 0 });
+      counts[field] = Math.min(500, counts[field] + 1);
+    }
     intervene(chosen) {
       const P = this.P, pend = this.pending || {}, parts = [];
       let before = 0, after = 0; const ids = Object.keys(pend).filter(id => P.animals.some(a => String(a.id) === id));
@@ -775,6 +789,19 @@
         if (result.ok) parts.push(`an idea took hold toward ${skill.name}`);
       }
       this.pendingIdeas.clear();
+      for (const [sp, counts] of PENDING_NEWS.get(this) || []) {
+        if (!P.animals.includes(sp)) continue;
+        let changed = false;
+        for (const field of ['newsOK', 'newsBad']) {
+          const before = sp[field] || 0;
+          if (counts[field] && before < 500) {
+            sp[field] = Math.min(500, before + counts[field]);
+            changed = true;
+          }
+        }
+        if (changed) parts.push(`shared the results of food reports with the ${sp.name}`);
+      }
+      PENDING_NEWS.delete(this);
       if (ids.length || brain) P.watchedChanges = (P.watchedChanges || 0) + ids.length + (brain ? 1 : 0);
       if (!parts.length) return '';
       const Lg = typeof globalThis.Ledger !== 'undefined' ? globalThis.Ledger : typeof require !== 'undefined' ? require('./ledger.js') : null;
@@ -927,7 +954,7 @@
           ); /* it went where it was told: if nothing is there it notices, gives the place up, and remembers who sent it */
           if (td0 < 9 && fw === 0) {
             this.newsEmpty = (this.newsEmpty || 0) + 1;
-            a.sp.newsBad = Math.min(500, (a.sp.newsBad || 0) + 1);
+            this.recordNews(a.sp, 'newsBad');
             a.log.push({ t: this.t, text: `Went where ${M.told.kind} #${M.told.by} said to eat and found nothing` });
             a.letdown = { by: M.told.by, kind: M.told.kind, t: this.t };
             this.judge(a, M.told, false);
@@ -1185,7 +1212,7 @@
             this._took.set(sp.id + ns, this.t);
             const sk = Cult.SKILLS.find(s => s.id === ns);
             if (!sk) continue;
-            const autonomous = AUTONOMOUS_IDEAS.has(this);
+            const autonomous = AUTONOMOUS_PATCHES.has(this);
             const r = autonomous ? this.P.teach(sp.id, ns, 'tell', 'idea') : null;
             if (!autonomous) this.pendingIdeas.set(sp.id + ':' + ns, { sp, skill: sk });
             this.took++;
@@ -1291,7 +1318,7 @@
   }
   /** Life goes on where nobody is looking. A Roamer keeps one unwatched tile of a planet alive at a time, a little for every step of the
    *  planet's clock, and moves on every two minutes of tile time: brains breed, animals have ideas and talk, ideas take hold and customs begin,
-   *  exactly as they do in a close-up the player has open. Settlements are visited most. Nothing here needs the player. */
+   *  through the autonomous path. Settlements are visited most. Nothing here needs the player. */
   class Roamer {
     constructor(planet) {
       this.P = planet;
@@ -1339,7 +1366,8 @@
         i0 = p.ideas,
         s0 = p.shared,
         t0 = p.took;
-      AUTONOMOUS_IDEAS.add(p); /* also applies to patches revived from older saves */
+      AUTONOMOUS_PATCHES.add(p); /* also applies to patches revived from older saves */
+      for (const sp of p.lineages) if (sp.skills?.language && !sp.lang && P.animals.includes(sp)) P.ensureLang(sp);
       for (let i = 0; i < n; i++) p.step(0.05);
       P.unseenIdeas = (P.unseenIdeas || 0) + p.ideas - i0;
       P.unseenShared = (P.unseenShared || 0) + p.shared - s0;

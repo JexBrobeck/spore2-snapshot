@@ -160,10 +160,10 @@
   /** Build 104: the Intervene button: carry what you saw here (and the chosen animal's brain) to the planet, by choice. */
   function interveneLine(a) {
     const n = Object.keys(patch?.pending || {}).length + Object.keys(patch?.cands || {}).length;
-    const ideas = patch?.pendingIdeas.size || 0, brain = a && a.alive && !a.folk && !a.person && a.brain;
+    const ideas = patch?.pendingIdeas.size || 0, news = patch?.pendingNewsCount || 0, brain = a && a.alive && !a.folk && !a.person && a.brain;
     const actions = [n ? 'carry what you saw to the planet' : '', ideas ? `share ${ideas} local idea${ideas === 1 ? '' : 's'} with the wider lineage` : '',
-      brain ? `make this ${Saves.esc(a.sp.name)}'s brain its lineage's` : ''].filter(Boolean);
-    return actions.length ? `<button class="org" data-intervene="1">Intervene</button> <small style="color:var(--muted)">${actions.join(', and ')}. Watching alone changes nothing.</small><br>` : '';
+      news ? 'share the results of local food reports' : '', brain ? `make this ${Saves.esc(a.sp.name)}'s brain its lineage's` : ''].filter(Boolean);
+    return actions.length ? `<button class="org" data-intervene="1">Intervene</button> <small style="color:var(--muted)">${actions.join(', and ')}.</small><br>` : '';
   }
   function patchCard() {
     const P = patch, k = P.k, c = P.counts(), a = P.selected, lat = planet.lat[(k / planet.W) | 0];

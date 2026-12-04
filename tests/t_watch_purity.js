@@ -29,6 +29,7 @@ function forceWild(stage){
   for(let i=0;i<3;i++)stage.spawn({ecm:1,adhesion:1},60+i*35,60,false);
   return stage.wildSeed();
 }
+if (!process.argv.includes('--audit-only')) {
 {
   const p=P(), test=wave(p), {patch,sp}=test;
   const before=fingerprint(p), random=rng(p);
@@ -105,16 +106,90 @@ if(!negative){
       check('WP-A07 and Cells continuation at '+horizon+' matched successful steps',fingerprint(watched)===fingerprint(control));
     }
   }
+}
+}
+
+function preparedRoamer(p, test) {
+  const roamer = new Roamer(p);
+  roamer.pick = () => test.patch.k;
+  roamer.step(0);
+  const patch = roamer.patch;
+  patch.lineages = test.patch.lineages;
+  patch.agents = test.patch.agents;
+  patch.t = 2;
+  return roamer;
+}
+function reports(patch) {
+  const a = patch.agents[0];
+  patch.agents = [a];
+  patch.food = [];
+  patch.foodMax = 0;
+  a.mem.told = { x: a.x, y: a.y, by: 999, kind: 'a neighbour', t: patch.t };
+  patch.ate(a);
+  a.mem.told = { x: a.x, y: a.y, by: 998, kind: 'a neighbour', t: patch.t };
+  patch.step(.01);
+}
+if (!negative || process.argv.includes('--audit-only')) {
   {
-    const p=P(), a=wave(p);
-    const roamer=new Roamer(p);
-    roamer.pick=()=>a.patch.k;
-    roamer.step(0);
-    const patch=roamer.patch;
-    patch.lineages=a.patch.lineages;patch.agents=a.patch.agents;patch.t=2;
-    const before=fingerprint(p);
+    const p = P(), { patch, sp } = wave(p);
+    const initial = fingerprint(p), beforeRng = rng(p);
+    const ok = sp.newsOK || 0, bad = sp.newsBad || 0;
+    reports(patch);
+    check('WP-F01 both news outcomes execute locally', patch.newsPaid === 1 && patch.newsEmpty === 1);
+    check('WP-F01 passive successful and unsuccessful reports preserve planet and RNG',
+      (sp.newsOK || 0) === ok && (sp.newsBad || 0) === bad && fingerprint(p) === initial && rng(p) === beforeRng);
+    const reopened = new Patch(p, patch.k);
+    reopened.intervene(null);
+    check('WP-F01 reopening does not carry old pending news', fingerprint(p) === initial);
+    const action = patch.intervene(null);
+    const applied = fingerprint(p);
+    patch.intervene(null);
+    check('WP-F01 explicit Intervene applies both outcomes once',
+      !!action && sp.newsOK === ok + 1 && sp.newsBad === bad + 1 && fingerprint(p) === applied);
+  }
+  {
+    const p = P(), test = wave(p), { sp } = test;
+    const roamer = preparedRoamer(p, test);
+    const ok = sp.newsOK || 0, bad = sp.newsBad || 0;
+    reports(roamer.patch);
+    check('WP-F01 autonomous patch applies both outcomes directly', sp.newsOK === ok + 1 && sp.newsBad === bad + 1);
+  }
+  {
+    // Legacy-compatible state through the real save tree and planet restore.
+    const source = P(), speaking = source.animals.find(a => a.skills?.language);
+    const k = speaking.cover.indexOf(Math.max(...speaking.cover));
+    delete speaking.lang;
+    const p = source.constructor.restore(Saves.fromTree(JSON.parse(JSON.stringify(Saves.toTree(source.snapshot()))), []));
+    const sp = p.animals.find(a => a.id === speaking.id);
+    const before = fingerprint(p), beforeRng = rng(p);
+    const patch = new Patch(p, k);
+    check('WP-F02 passive legacy speaking-lineage Patch consumes no planet RNG and creates no language',
+      !!sp.skills.language && patch.lineages.includes(sp) && !sp.lang && fingerprint(p) === before && rng(p) === beforeRng);
+    const roamer = new Roamer(p);
+    roamer.pick = () => k;
     roamer.step(1);
-    check('Autonomous roamer still applies its world idea',patch.took===1&&patch.pendingIdeas.size===0&&fingerprint(p)!==before);
+    check('WP-F02 autonomous visit still initializes legacy language', !!sp.lang && rng(p) !== beforeRng);
+  }
+  for (const suppress of [false, true]) {
+    const p = P(), test = wave(p), { sp } = test;
+    sp.learning = { id: 'tools', prog: .11 };
+    const roamer = preparedRoamer(p, test);
+    const original = p.teach;
+    let calls = 0;
+    Object.defineProperty(p, 'teach', { value(id, skill, mode, source) {
+      if (id === sp.id && skill === 'tools' && source === 'idea') {
+        calls++;
+        if (suppress) return { ok: false, why: 'autonomous teaching control' };
+      }
+      return original.call(this, id, skill, mode, source);
+    }});
+    const before = sp.learning.prog;
+    roamer.step(1);
+    const progress = sp.learning.prog;
+    check(suppress ? 'WP-F03 suppressing only autonomous teaching removes the research increment' :
+      'WP-F03 matched autonomous Roamer applies real progress to tools', calls === 1 && roamer.patch.took === 1 &&
+      sp.learning.id === 'tools' && (suppress ? progress === before : progress > before),
+      'one intended teach call and isolated research result', JSON.stringify({ calls, before, progress, took: roamer.patch.took }));
   }
 }
 done();

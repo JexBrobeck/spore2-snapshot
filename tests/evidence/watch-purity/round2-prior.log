@@ -1,0 +1,11 @@
+PASS WP-F01 both news outcomes execute locally
+FAIL WP-F01 passive successful and unsuccessful reports preserve planet and RNG
+FAIL WP-F01 reopening does not carry old pending news
+FAIL WP-F01 explicit Intervene applies both outcomes once
+PASS WP-F01 autonomous patch applies both outcomes directly
+FAIL WP-F02 passive legacy speaking-lineage Patch consumes no planet RNG and creates no language
+PASS WP-F02 autonomous visit still initializes legacy language
+PASS WP-F03 matched autonomous Roamer applies real progress to tools — expected one intended teach call and isolated research result, measured {"calls":1,"before":0.11,"progress":0.11000063941030784,"took":1}
+PASS WP-F03 suppressing only autonomous teaching removes the research increment — expected one intended teach call and isolated research result, measured {"calls":1,"before":0.11,"progress":0.11,"took":1}
+5 passed, 4 failed
+NUMBERS {}
