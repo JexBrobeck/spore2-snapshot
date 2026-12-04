@@ -86,3 +86,13 @@ New Owner findings, observed in the 2-minute recording (recording and contact sh
 | PF-A14 | With the tool rail open, the Tools button (or its close equivalent) stays fully visible and tappable. |
 
 **Negative control:** PF-A10 and PF-A11 must FAIL on the base in at least one engine, or be recorded **INCONCLUSIVE — physical-device confirmation required**. The Owner rechecks all of PF-01…09 on his iPhone before merge.
+
+## Amendment C (DIR-D108, from HYPER-AUDIT-001 F-02)
+
+| ID | Finding | Severity |
+|---|---|---|
+| PF-10 | The project's iPhone rule (2026-11-14: never rewrite or move page content while a finger is down) is not followed by `frame.js`, `frontdoor.js` or `story.js` timers: clock rate, Atlas rail, armed-tool line, minimap, banner watch, Recent-events label, and Story strip text plus the `--st` offset that moves cards under the finger. | P2 |
+
+| Check | PASS condition |
+|---|---|
+| PF-A15 | Each periodic rewrite in those three files returns early while `fingerBusy()` (or an equivalent shared guard). With a 600 ms touch hold on the event Why?, the Next Why?, Pause and a tool button while every timer fires, a MutationObserver on `#stage` records **0** mutations and **0** layout shifts of the held element until the finger lifts. Negative control: a non-zero count on the base. |
