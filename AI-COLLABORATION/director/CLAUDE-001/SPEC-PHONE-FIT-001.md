@@ -96,3 +96,17 @@ New Owner findings, observed in the 2-minute recording (recording and contact sh
 | Check | PASS condition |
 |---|---|
 | PF-A15 | Each periodic rewrite in those three files returns early while `fingerBusy()` (or an equivalent shared guard). With a 600 ms touch hold on the event Why?, the Next Why?, Pause and a tool button while every timer fires, a MutationObserver on `#stage` records **0** mutations and **0** layout shifts of the held element until the finger lifts. Negative control: a non-zero count on the base. |
+
+## Amendment D (DIR-D109): PF-A15 strengthened per GPT-6.2
+
+PF-A15 must show, across held-touch trials (600 ms holds), that:
+- every affected callback was **due** during at least one hold: the Atlas rail, save-hold poll, armed-tool line, minimap, probe observer/refresh, **banner appearance, expiry and removal**, event watch, close-up prompt check, Recent events and the Story strip;
+- the guard also covers the **350 ms after release**;
+- there is no unsolicited periodic rewrite, and the held control keeps its position, hit target and identity;
+- release activates **exactly once**;
+- Why? opens the subject shown **when the touch began**;
+- a banner never disappears under an active touch;
+- deferred updates resume afterwards;
+- **simulation time keeps running** throughout (presentation is held, never the world).
+
+Mutations caused by the player's own action (for example the Pause label) are allowed.

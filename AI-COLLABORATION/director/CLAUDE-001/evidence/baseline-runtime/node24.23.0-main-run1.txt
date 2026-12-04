@@ -1,0 +1,11 @@
+Spore 2 tests — quick
+ok   model t_herds                      4 passed  0 failed  38.5 s
+ok   model t_knowhow                    4 passed  0 failed  36.0 s
+ok   model t_towns                      5 passed  0 failed  15.7 s
+
+Test                              Result  Passed Failed  Time
+model t_herds                     ok           4      0  38.5 s
+model t_knowhow                   ok           4      0  36.0 s
+model t_towns                     ok           5      0  15.7 s
+
+ALL GREEN: 3 of 3 tests, 13 checks passed, 0 failed.
