@@ -7,9 +7,9 @@ Spec: `AI-COLLABORATION/director/CLAUDE-001/SPEC-PHONE-FIT-001.md` (Amendment A 
 
 | | |
 |---|---|
-| Base | `61b09cd` (`61b09cdb61d834e1af5ff11ba3599bfeef07932b`), the THIRD-PARTY-NOTICES-001 merge; `ddc9503` verified ancestor |
+| Base | `602af10` (`602af103ddb8c3ea817769e0f390013df385a9dc`), current `origin/main`; it contains `dda1d64` (`dda1d64cf5f2f0980b159f6f935f1930f86df761`), the integrate-d138 merge DIR-D139 names as main. This round rebased the branch onto it (22 commits, no conflicts); every earlier round was based on `61b09cd` |
 | Branch | `candidate/phone-fit-001` |
-| Candidate | this commit (see the push note in the audit request) |
+| Candidate | `0880a82` (`0880a820e562d34b7466470171a3350446819b41`) for the code and harness; this commit adds the run logs and this record |
 | Working tree | `frame.css`, `frame.js`, `saves.js` (one PF-10 line, see below) and this preflight directory |
 | Build | no build step; page served by `tests/serve.js` |
 
@@ -86,13 +86,18 @@ Not touched: `sim.js`, `culture.js`, `speech.js`, fixtures, expectations, tests.
 Runner: `AI-COLLABORATION/preflight/phone-fit-001/run-phone-fit.js` (module `check-phone-fit.js`), Chromium and WebKit,
 `hasTouch`, `isMobile`, DPR 2. Exit codes per PF-F06. Evidence logs in this directory (`checks-*.log`).
 
-| Viewport / engine | Result (correction round) |
+| Viewport / engine | Result (DIR-D139 round, base `602af10`) |
 |---|---|
-| 360×740 Chromium | **53 passed, 0 failed, 0 inconclusive**, exit 0 — `checks-360x740-r2.log` |
-| 430×932 Chromium | **53 passed, 0 failed, 0 inconclusive**, exit 0 — `checks-430x932-r2.log` |
-| 430×932 WebKit, iPhone UA | **49 passed, 0 failed, 4 INCONCLUSIVE (NON-NATIVE)**, exit 2 INCOMPLETE — `checks-webkit-430x932-r2.log` |
-| 1400×850 Chromium (desktop) | **12 passed, 0 failed, 0 inconclusive**, exit 0 — `checks-desktop-1400x850-r2.log` |
-| 390×844 / 412×915 / 400×850 Chromium | 44/44 in the previous round; not re-run in this round (the required sizes for this round are 360×740 and 430×932). |
+| 360×740 Chromium | **60 passed, 0 failed, 0 inconclusive**, exit 0 — `checks-360x740-c831101.log` |
+| 400×850 Chromium (gate size) | **60 passed, 0 failed, 0 inconclusive**, exit 0 — `checks-400x850-c831101.log` |
+| 430×932 Chromium | **60 passed, 0 failed, 0 inconclusive**, exit 0 — `checks-430x932-c831101.log` |
+| 430×932 WebKit, iPhone UA | **56 passed, 0 failed, 4 INCONCLUSIVE (NON-NATIVE: PF-A15e, A15g, A15i, A10d)**, exit 2 INCOMPLETE — `checks-webkit-430x932-c831101.log` |
+| 1400×850 Chromium (desktop) | **12 passed, 0 failed, 0 inconclusive**, exit 0 — `checks-desktop-1400x850-c831101.log` |
+| 390×844 / 412×915 Chromium | not re-run in this round; the matrix DIR-D139 asks for is the five above |
+
+The 600 s active session (PF-A9) and the negative controls on `61b09cd` were **not** re-run in this round: nothing in the
+candidate changed between `fae0239` and this rebase, and their logs (`checks-active-8a37f38.log`, `checks-base-*.log`) are
+from the commits they name. The gate viewports DIR-D139 names — phone 400×850 and desktop 1400×850 — were both run.
 
 | Check | Measured |
 |---|---|
@@ -141,7 +146,34 @@ Scripts: `/tmp/pf-base/neg.js` and `neg2.js` (copies outside the candidate; Chro
 
 PF-F03's guard now re-checks after 200 ms while a finger is down, so a removal that comes due during the touch waits and then happens promptly after the lift.
 
-### Measured at 4755c61 (previous round — kept as history)
+### Measured on `602af10` (DIR-D139 rebase round)
+
+The branch was rebased from `61b09cd` onto current `origin/main` (`602af10`, which contains the integrate-d138 merge
+`dda1d64` that DIR-D139 calls main): 22 commits, no conflicts. Logs are committed beside this file and named for the
+code SHA (`c831101`).
+
+| Run | Result |
+|---|---|
+| 360×740 Chromium | **60 passed, 0 failed, 0 inconclusive**, exit 0 |
+| 400×850 Chromium (gate size) | **60 passed, 0 failed, 0 inconclusive**, exit 0 |
+| 430×932 Chromium | **60 passed, 0 failed, 0 inconclusive**, exit 0 |
+| 430×932 WebKit | 56 passed, 0 failed, **4 inconclusive (PF-A15e, A15g, A15i, A10d)**, exit 2 |
+| 1400×850 desktop | **12 passed, 0 failed, 0 inconclusive**, exit 0 |
+
+**248 checks across the five runs, 0 failures.** The only INCONCLUSIVE marks are the four WebKit sub-checks that need a
+native gesture (PF-F05); Chromium is 192/192.
+
+Two harness corrections are in this round, both confined to `check-phone-fit.js`:
+
+- **A15h/A15i** now take the banner the app is showing and watch it until it loses `in`, then tag and touch that same
+  element. Earlier rounds forced a marker and matched it by text prefix; the first fix in this round drained the queue but
+  stopped asking for a banner at all, which left A15h with no fade to watch (`INCONCLUSIVE`: 360×740, 58 passed). It now
+  drains the queue the app's own way, then requests one banner through `window.__banner()` with unique text, so A15h
+  executes on **Chromium and WebKit** — the DIR-D128 round had it INCONCLUSIVE on WebKit, and two earlier 430 runs had it
+  INCONCLUSIVE on Chromium. Clearing `.fr-banners` behind the app's `showing` flag, which jammed the queue, is gone.
+- **A15a–A15g** no longer count a control that never reaches the top layer: a hold whose target is covered by a sheet or a
+  tool card is recorded as `never topmost (covered)` and skipped instead of reporting zero actions, which measured the
+  covering layer rather than the contract.
 
 | Run | Result |
 |---|---|
@@ -187,9 +219,17 @@ works.
 That origin serves a build older than this candidate: `--crumbH` is unset and `window.__fingerBusy` is undefined, the
 clock is already expanded and `.fr-advice .fr-advice-why` is absent, so the suite stops at PF-A2 (4 passed, 6 failed,
 `checks-deployed-precandidate-400x850.log`). Those failures describe the deployed build, not this candidate, and are
-not counted in the table above. **The deployed-origin PHONE-FIT run is pending a deployment of this candidate
-(`fae0239`)**; it is one command once that build is live: `ORIGIN=https://jexbrobeck.github.io/spore2-snapshot
-FONTS=real BROWSER=chromium W=400 H=850 bun AI-COLLABORATION/preflight/phone-fit-001/run-phone-fit.js`.
+not counted in the table above.
+
+**DIR-D139: Pages now serves `dda1d64`.** Re-run at `400×850` with `FONTS=real` on this round
+(`checks-deployed-dda1d64-400x850.log`): HTTP 200, 26 font faces served from `fonts.gstatic.com`, 0 page errors, and
+the same pre-candidate state — the clock is not collapsed, `.fr-advice .fr-advice-why` is absent and `window.__fingerBusy`
+is undefined — so **4 passed, 6 failed, exit 1**, all six describing the deployed build rather than this candidate.
+`PF-R1a/R1b/R1c` pass at the deployed origin: the event line already truncates in its own box there.
+
+That run is the pre-merge reading only. Once PHONE-FIT merges and Pages serves the merge, the same command becomes the
+deployed-origin check DIR-D139 names — it is the one command in the paragraph above, at the gate viewport `400×850` with
+`FONTS=real`, and it must be re-run against the deployed merge rather than read from this log.
 
 **PF-10 finding, fixed in a protected file (submitted).** A15a caught the autosave status writer changing
 `savemsg[data-kind]` under a held finger. The `saves.js` change is one line: `say()` defers the message write to the lift,
@@ -219,10 +259,13 @@ that owns the region.
 - C-A3-visual image comparison was not rerun here; the Director's run closes PF-A7.
 - A6 folds any tile card left open by an earlier stray tap (the app's own fold control) before measuring bands, so the check measures the same reachable state it always has; a folded card is still part of the measurement.
 - On WebKit, `A15e`/`A15g`/`A15i`/`A10d` cannot execute (see above), so the WebKit run is INCOMPLETE (exit 2) by design under PF-F06.
-- PF-A15h is timing-dependent on this host: when the marked banner is still shown at the end, the touch did not land in the
-  removal window, so it is INCONCLUSIVE rather than a failure (a surviving banner is the direction the contract wants). Two
-  earlier 430 runs on this work hit that case and were reported INCONCLUSIVE; the recorded 430 run, and the 360 and 400 runs,
-  executed it and passed.
+- PF-A15h no longer races an event that may not arrive: the check drains the app's banner queue and requests its own banner
+  through `window.__banner()` before watching for the fade, so the only way to an INCONCLUSIVE is a touch that still misses
+  the removal window (a surviving banner, which is the direction the contract wants). It executed on all five runs of this
+  round, WebKit included. The INCONCLUSIVE 430 and 360 results earlier in this round were the harness, not the app.
+- PF-A9 (600 s active session) and the negative controls on `61b09cd` were not re-run in the DIR-D139 round; the candidate
+  is unchanged from `fae0239` apart from the harness, so their recorded logs still describe it, and that is stated rather
+  than implied.
 - PF-A15a intermittently catches the pre-existing autosave status write (the PF-10 finding above). The `saves.js` guard is
   what makes it deterministic; it is the candidate's one protected-file change and is submitted for acceptance.
 - A15f brackets the 350 ms boundary to within 20 ms (a sample at 345 ms must be busy, one at 365 ms must be clear); its
