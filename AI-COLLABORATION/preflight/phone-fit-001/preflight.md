@@ -138,6 +138,22 @@ Scripts: `/tmp/pf-base/neg.js` and `neg2.js` (copies outside the candidate; Chro
 
 PF-F03's guard now re-checks after 200 ms while a finger is down, so a removal that comes due during the touch waits and then happens promptly after the lift.
 
+### Measured at 4755c61 (logs committed beside this file)
+
+| Run | Result |
+|---|---|
+| 360×740 Chromium | 59 passed, 1 failed (PF-A15f), exit 1 |
+| 430×932 Chromium | 59 passed, 1 failed (PF-A15f), exit 1 |
+| 1400×850 desktop | 12 passed, 0 failed, exit 0 |
+| 430×932 WebKit | 54 passed, 2 failed (PF-A13 crumb overlap 759 px², PF-A15f), 4 inconclusive, exit 1 |
+| 600 s active session | 22 passed, 0 failed, 0 page errors |
+
+All five OW contracts pass in every run, and OW-02's 40 samples over 20 s show 0 px drift. **The round is not green:** PF-A15f fails
+because `window.__fingerBusy` reports false ~150 ms after the harness lifts, whenever a held control re-renders mid-touch and the
+browser cancels its pointer (`input.js` clears `fingerDown` on `pointercancel`). That is either an app guard gap or an over-strict
+subcheck, and it must be decided before this item is called done; PF-A13's 3 px crumb overlap on WebKit needs the toast offset to
+clear a wrapped crumb row.
+
 ## 6. Limitations
 
 - **PF-F05 / non-native gestures:** every WebKit result here is SYNTHETIC and NON-NATIVE — Playwright WebKit dispatches PointerEvents and its `touchEnd` carries no points, so the release lands at (0,0) and no native activation follows. That is why **A15e** (authoritative action), **A15g** (year advance/subject), **A15i** (shift under a mid-fade touch) and **A10d** (return-to-origin release) are reported INCONCLUSIVE on WebKit: the synthetic pointer sequence does not produce the activation they count. They are not failures and not passes; the Owner's iPhone is the native evidence for them, and A15h still executed on WebKit (the banner survives the mid-fade touch).
