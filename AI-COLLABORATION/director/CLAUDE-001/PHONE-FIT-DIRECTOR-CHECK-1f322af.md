@@ -26,3 +26,10 @@ Screenshots: `evidence/phone-fit-director-1f322af/cand-430x932-after-15s.png`, `
 1. Fix the row so the collapsed clock never exceeds the viewport. The event line wraps or truncates inside its own box **with its Why? always visible**; Play/Pause, speed and Deep time stay on screen.
 2. Checks must **wait until at least one event line is shown** (or drive one), then run PF-A1/A2/A3/A6 at every viewport, and also assert that every chrome rect lies within `[0, innerWidth]`.
 3. Re-run the negative controls and the active 10-minute session. Then I re-check and send the build to the Owner.
+
+## Re-check of `ca1d538` (2026-12-03 ~21:30 CST)
+
+- **PF-R1 fixed.** After 20 s with an event line: `.fr-time` = x 8…422 (430), 8…382 (390), 8…352 (360); Pause at x 13; event text ellipsised with its Why? chip visible; a tap on the chip opens a Why? sheet. 0 page errors. (`pf-cand2.png`, `pf-why-tap.png`)
+- **New PF-R2 (P2): wrong subject.** On the candidate, tapping the event line "Rain on land falling: 658 mm → 627 mm…" opens **"Global mean temperature: rising"** (4 of 4 taps, desktop and phone). That fails PF-A2 ("opens the correct subject"). On base, the sampled line ("The sea is rising") opened its own subject ("Sea level: rising"), but the worlds differ, so provenance isn't settled. Script `pf4.py`.
+- **P3:** the Next card at 430 still cuts its last line under the clamp (8 lines shown, the 9th partly visible).
+- The pale strip is not a chrome gap: it's map terrain (agreed with Freebuff).
