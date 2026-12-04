@@ -151,7 +151,7 @@ PF-F03's guard now re-checks after 200 ms while a finger is down, so a removal t
 | 430×932 WebKit | 54 passed, 2 failed (PF-A13 crumb overlap 759 px², PF-A15f), 4 inconclusive, exit 1 |
 | 600 s active session | 22 passed, 0 failed, 0 page errors |
 
-### Measured at 8ef0e11 (DIR-D128 ruling)
+### Measured at fae0239 (DIR-D128 ruling)
 
 Logs are committed beside this file.
 
@@ -159,7 +159,7 @@ Logs are committed beside this file.
 |---|---|
 | 360×740 Chromium | **60 passed, 0 failed, exit 0** |
 | 400×850 Chromium (gate size) | **60 passed, 0 failed, exit 0** |
-| 430×932 Chromium | 59 passed, 0 failed, **1 inconclusive (PF-A15h)**, exit 2 |
+| 430×932 Chromium | **60 passed, 0 failed, exit 0** |
 | 430×932 WebKit | 55 passed, 0 failed, **5 inconclusive (PF-A15e/g/h/i, PF-A10d)**, exit 2 |
 | 1400×850 desktop | **12 passed, 0 failed, exit 0** |
 
@@ -170,11 +170,11 @@ no other input; a missed window is INCONCLUSIVE, and WebKit stays labelled synth
 the Next card from the crumb row's measured height (`--crumbH`), not the 34/40 px constants: the row is 32 px in Chromium
 and taller on WebKit at 430, which is exactly what the old constant overlapped.
 
-**No check fails anywhere.** At 430 the mid-fade sample (PF-A15h) could not be obtained in two runs: the marked banner was
-still shown at the end (`after.inClass`), so the touch did not land in a removal window, and the subcheck is INCONCLUSIVE
-per PF-F06 — not a pass. A15h is also INCONCLUSIVE on WebKit with the other four synthetic-gesture subchecks. PF-F03's app-side
-evidence is unchanged: the removal re-checks the guard and defers, and the runs recorded here show the banner surviving the
-touch and leaving afterwards.
+**No check fails anywhere.** On 430 two earlier runs of this work could not obtain a mid-fade sample (PF-A15h): the marked
+banner was still shown at the end (`after.inClass`), so the touch did not land in a removal window, and those runs were
+INCONCLUSIVE per PF-F06 — not passes; the recorded run executed it and passed. A15h remains INCONCLUSIVE on WebKit with the
+other four synthetic-gesture subchecks, so that run exits 2 by design. PF-F03's app-side evidence is unchanged: the removal
+re-checks the guard and defers, and the recorded run shows the banner surviving the touch and leaving afterwards.
 
 **PF-10 finding, fixed in a protected file (submitted).** A15a caught the autosave status writer changing
 `savemsg[data-kind]` under a held finger. The `saves.js` change is one line: `say()` defers the message write to the lift,
@@ -206,7 +206,8 @@ that owns the region.
 - On WebKit, `A15e`/`A15g`/`A15i`/`A10d` cannot execute (see above), so the WebKit run is INCOMPLETE (exit 2) by design under PF-F06.
 - PF-A15h is timing-dependent on this host: when the marked banner is still shown at the end, the touch did not land in the
   removal window, so it is INCONCLUSIVE rather than a failure (a surviving banner is the direction the contract wants). Two
-  consecutive 430 runs on this tree hit that case; the 360 and 400 runs executed it and passed.
+  earlier 430 runs on this work hit that case and were reported INCONCLUSIVE; the recorded 430 run, and the 360 and 400 runs,
+  executed it and passed.
 - PF-A15a intermittently catches the pre-existing autosave status write (the PF-10 finding above). The `saves.js` guard is
   what makes it deterministic; it is the candidate's one protected-file change and is submitted for acceptance.
 - A15f brackets the 350 ms boundary to within 20 ms (a sample at 345 ms must be busy, one at 365 ms must be clear); its
