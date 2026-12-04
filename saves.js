@@ -368,7 +368,13 @@
 
   const host = () => window.__save; /* snapshotGame, restoreGame, idb — from the page */
   let msgEl = null, busyNow = false, lastAuto = 0, lastAutoWhy = '';
-  const say = (t, kind) => { msgEl = msgEl || $('savemsg'); if (msgEl) { msgEl.textContent = t; msgEl.dataset.kind = kind || ''; } };
+  /* PHONE-FIT-001 / PF-10: an autosave can come due while a finger is down, and rewriting the status line then moves
+     what is under it. The message waits for the lift (and is said once), like every other periodic writer on the page. */
+  const say = (t, kind) => {
+    msgEl = msgEl || $('savemsg'); if (!msgEl) return;
+    if (window.__fingerBusy && window.__fingerBusy()) { setTimeout(() => say(t, kind), 350); return; }
+    msgEl.textContent = t; msgEl.dataset.kind = kind || '';
+  };
 
   function snapshot() { const g = host().snapshotGame(); bindLive(g, host().livePlanets()); g.format = FORMAT; g.v = SAVE_VERSION;
     g.settings = { goals: window.Goals ? Goals.state() : null, speed: window.__speed ? window.__speed() : 1, player: (() => { try { return localStorage.getItem('spore2.player') || ''; } catch (e) { return ''; } })() }; return g; }
