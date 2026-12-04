@@ -9,8 +9,10 @@ Everything runs from the game folder. Needs Node 18+; page tests also need Playw
 | `node tests/run.js --stress` | Long runs: 300-year determinism, 40-year health on every fixture | long |
 | add `--pages` | Browser tests at phone (400×850) and desktop (1400×850) sizes | full: about 15 min |
 | add `--planted` | Breaks known lines in a copy of the game; every break must be caught | a few min |
-| add `--build N` | Writes `tests/results/N.json` and compares numbers with the last results file | |
+| add `--build N` | Writes a result with Git provenance and compares overlapping fields with the last result for the same tier and gate | |
 | add `--only a,b` | Just the named tests | |
+
+A recorded run needs a Git checkout. The result stores the full HEAD commit and whether the tree had tracked or untracked changes before execution. The gate is `model` or `model+page`. `requestedSuites` records the selected normal suites and variants. `executedSuites` lists suites that reported at least one assertion, including partially executed suites. Individual test records include skips and environment gaps. A build record filename is single-use. Choose a new build number if its artifact exists. The numeric comparison lists its prior artifact and reports missing suites and keys in each direction. Page variants record effective viewport, CPU throttle, RAF, query and browser launch overrides. Legacy page rows with unknown variants appear as unmatched coverage. An older result without a pinned commit carries a null comparison commit.
 
 One page test by hand: `node tests/serve.js tests/v_saves.js` (`W=1400 H=850` desktop, `Q=` start screen, `RAF=30` frame rate, `CPU=4` slow device).
 
