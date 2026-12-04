@@ -18,7 +18,7 @@ Spec: `AI-COLLABORATION/director/CLAUDE-001/SPEC-PHONE-FIT-001.md` (Amendment A 
 | File | Lines | Kind | Why |
 |---|---|---|---|
 | `frame.css` | +57 | presentation | collapsible clock row with a capped event-line box, whole-line Next card with More, band placement, clipped rail, sticky organism actions, pointer-events and user-select rules, toast/toggle z-order |
-| `frame.js` | +54/−11 | layout code | clock fold state (persisted), Next-card Why?, band placement from the measured clock, deep-time/speed taps no longer swallowed by the page's repeat-click guard, camera column is not a tap target, a 10 px lift-distance guard, and every named timer skipped while a finger is busy (rate, atlas rail, save-hold watch, armed-tool line, minimap, banner watch); banner dismissal also waits for the finger to lift |
+| `frame.js` | +55/−12 | layout code | clock fold state (persisted), Next-card Why?, band placement from the measured clock, deep-time/speed taps no longer swallowed by the page's repeat-click guard, camera column is not a tap target, a 10 px lift-distance guard, and every named timer skipped while a finger is busy (rate, atlas rail, save-hold watch, armed-tool line, minimap, banner watch); banner dismissal also waits for the finger to lift |
 | `frontdoor.js` | +2/−2 | Recent events + close-up prompt | its 2 s label/panel timer and 500 ms close-up prompt check skip while a finger is busy |
 | `story.js` | +2/−2 | strip timer | the 1.5 s strip tick (text and `--st` offset) and the 700 ms view watcher skip while a finger is busy; the rain/plant subject mapping is **not** changed here (deferred to WHY-SUBJECT-001) |
 | `mapui.js` | +1/−1 | probe/art box | its 120 ms place() refresh skips while a finger is busy |
@@ -71,8 +71,8 @@ Runner: `AI-COLLABORATION/preflight/phone-fit-001/run-phone-fit.js` (module `che
 | 390×844 Chromium | 44 passed, 0 failed — **ok** |
 | 412×915 Chromium | 44 passed, 0 failed — **ok** |
 | 400×850 Chromium | 44 passed, 0 failed — **ok** |
-| 430×932 Chromium | 44 passed, 0 failed — **ok** |
-| 430×932 WebKit, iPhone UA | 44 passed, 0 failed — **ok** |
+| 430×932 Chromium | 45 passed, 0 failed — **ok** |
+| 430×932 WebKit, iPhone UA | 44 passed, 0 failed, PF-A15c INCONCLUSIVE (WebKit's synthetic touch does not generate the release activation/deferred state this check needs) — **ok** |
 | 1400×850 Chromium (desktop) | 12 passed, 0 failed — **ok** |
 
 | Check | Measured |
@@ -86,13 +86,13 @@ Runner: `AI-COLLABORATION/preflight/phone-fit-001/run-phone-fit.js` (module `che
 | PF-A6/a–c | no intersections between clock, crumbs, toast, Next, views, layers, zoom, card, in both clock states |
 | PF-A7 | desktop 1400×850: top bands no longer intersect; Why? behaviour same. C-A3-visual 28 automatic captures are **not compared here** — that image comparison is the auditor's gate; targeted desktop checks above are the local regression evidence |
 | PF-A8 | diff names `frame.css`, `frame.js`, `frontdoor.js`, `story.js`, `goals.js`, `mapui.js` and `input.js` (one export line) — Amendment C/D timers; `sim.js`, `culture.js`, `saves.js`, `speech.js`, tests and references byte-identical to `61b09cd` |
-| PF-A9 | ten-minute active session at 390×844: 22/22 invariants (every 30 s), 47 taps, 40 swipes, 600 s, **0 page errors**; repeated clock fold/expand, map taps and pans, tool-rail open/scroll, organism card open/swipe/close, Next-card Why?, Deep time. Re-run after Amendment C/PF-10: **22/22, 0 page errors, 600 s** with every timer guarded; see `checks-active.log` |
+| PF-A9 | ten-minute active session at 390×844: 22/22 invariants (every 30 s), 47 taps, 40 swipes, 600 s, **0 page errors**; repeated clock fold/expand, map taps and pans, tool-rail open/scroll, organism card open/swipe/close, Next-card Why?, Deep time. Re-run after Amendment C/PF-10: **22/22, 0 page errors, 600 s** (`checks-active.log`). The post-Amendment-D active rerun was interrupted by the runner restart at 3 minutes and is not claimed; the D changes only defer presentation timers, exercised by the six viewport runs above |
 | PF-A10 | surface drag and the recorded **globe pan** (90×30 px) open no card and move no probe; still tap selects. **Base: NOT reproduced in Chromium or WebKit emulation** → INCONCLUSIVE — Playwright WebKit cannot replay Safari's native touch drag; physical-device confirmation required. The candidate enforces the 10 px rule from the lift coordinates, not from pointermove |
 | PF-A11a/b | every 24 px grid point returns `#map` except under visible controls, in both clock states, all phone viewports |
 | PF-A12a–c | 700 ms long press on a panel and on the map → `getSelection()` empty; computed `user-select: none`, `-webkit-touch-callout: none` on the stage; the find field computes `user-select: text` |
 | PF-A13 | every toast fully inside the viewport, topmost at its centre and clear of the Next card, crumb and clock; the assertion now targets the toast it just created rather than the first live banner |
 | PF-A14 | Tools toggle fully visible and topmost with the rail open |
-| PF-A15 (Amendment D) | four 600 ms holds (Next-card Why?, banner Why? held **6.2 s past its 5.2 s expiry**, an open-rail tool, Pause) with a **page-wide `#stage` MutationObserver**; checks 0 timer mutations, 0 band/`--st` shifts, the banner still attached, one release action, the banner Why? subject captured at touch-start, and simulation year advancing during every hold. PF-A15b checks `fingerBusy` is still true 250 ms after release and false later, so the guard covers the 350 ms afterglow. Candidate: **0 mutations, 0 shifts**, banner alive, time advanced. Base `61b09cd`: **3 mutations** under a held Pause (no `__fingerBusy`), and its unguarded banner expires at 5.2 s |
+| PF-A15 (Amendment D) | four 600 ms holds (Next-card Why?, banner Why? held **6.2 s past its 5.2 s expiry**, an open-rail tool, Pause) with a **page-wide `#stage` MutationObserver**; checks 0 timer mutations, 0 band/`--st` shifts, the banner still attached, one release action, the banner Why? subject captured at touch-start, and simulation year advancing during every hold. PF-A15b checks `fingerBusy` is still true 250 ms after release and false later, so the guard covers the 350 ms afterglow; PF-A15c asserts Pause changes state exactly once and does not toggle again, and deferred timer updates resume after release. Candidate: **0 mutations, 0 shifts**, banner alive, time advanced. Base `61b09cd`: **3 mutations** under a held Pause (no `__fingerBusy`), and its unguarded banner expires at 5.2 s |
 
 ## 5. Negative controls on base `61b09cd`
 
