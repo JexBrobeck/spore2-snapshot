@@ -1,6 +1,6 @@
 # SESSION STATE — the single live operational authority
 
-**If this file disagrees with any other document, this file wins.** Everything else is a spec, evidence or history. In particular, `AI-COLLABORATION/AUDIT-LEDGER.md` (last updated 2026-11-29) and `branch-table.md` on `main` are **superseded historical records**, kept for provenance. Rewritten 2026-12-04 14:45 CST (DIR-D130); updated 15:25 (DIR-D134). Status words: *submitted* / *evidence checkpoint* / *approved* / *merged* / *held* / *research only*.
+**If this file disagrees with any other document, this file wins.** Everything else is a spec, evidence or history. In particular, `AI-COLLABORATION/AUDIT-LEDGER.md` (last updated 2026-11-29) and `branch-table.md` on `main` are **superseded historical records**, kept for provenance. Rewritten 2026-12-04 14:45 CST (DIR-D130); updated 15:30 (DIR-D135). Status words: *submitted* / *evidence checkpoint* / *approved* / *merged* / *held* / *research only*.
 
 ## Canonical
 | Field | Value |
@@ -22,15 +22,15 @@
 ## Lane B — authoritative model and measurement
 | # | Candidate | Owner | Pin | Status | Next required step |
 |---|---|---|---|---|---|
-| 1 | SAVE-SAFETY-001 (Codex HA-01, P1) | Codex | `6174af1` | submitted | GPT-6.2 Standard audit |
+| 1 | SAVE-SAFETY-001 (Codex HA-01, P1) | Codex | `6174af1` | **returned** (SS-F01 P1, F02, F03) | One round, rebased onto `3e7be7b`, then delta audit |
 | 2 | SIM-FIX-001A | — | merged `3e7be7b` | **merged** | — |
-| 3 | WATCH-PURITY-001 (+F-08/F-08a) | Codex | `b55c06d` | submitted | GPT-6.2 Standard audit (dependency merged) |
+| 3 | WATCH-PURITY-001 (+F-08/F-08a) | Codex | `b55c06d` | **returned** (WP-F01…F03) | One round, then delta audit |
 | 4 | SETTLE-001 | Codex (SU experiment) | recon `ecc9795` | units **decided** (DIR-D133) | SU-A01…A08 measurement, then SPEC-SETTLE-001 |
 | 5 | EXEC-PARITY-001 | Codex (after WATCH-PURITY) | spec adopted | — | Characterization A–G; CAL labelled core-model only until bridged |
 | 6 | CAL-PILOT-001 | Codex | infra `26aa0c2` | research only | Fix HA3-04a–d before readiness; after #2–#5 |
 
 ## Auditor queue (GPT-6.2)
-1. SAVE-SAFETY Standard (`6174af1`). 2. WATCH-PURITY Standard (`b55c06d`). 3. PHONE-FIT delta (when resubmitted). 4. GATE-RECORD Lightweight (`20207cd`). 5. WHY-SUBJECT delta. Host-free: wages-path source review for the platform divergence.
+Deltas as they arrive: PHONE-FIT, SAVE-SAFETY, WATCH-PURITY, GATE-RECORD, WHY-SUBJECT.
 
 ## Milestones
 `TRAJECTORY-001.md` (frozen, DIR-D134). Current: **M1 Trustworthy planet**.
