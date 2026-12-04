@@ -1,0 +1,25 @@
+PASS minute 1.0: no band intersections and the map is reachable — {"h":52,"overlaps":0,"conv":"map","opened":false}
+PASS minute 1.0: the Next card keeps its Why?
+PASS minute 2.0: no band intersections and the map is reachable — {"h":52,"overlaps":0,"conv":"map","opened":false}
+PASS minute 2.0: the Next card keeps its Why?
+PASS minute 3.0: no band intersections and the map is reachable — {"h":52,"overlaps":0,"conv":"map","opened":false}
+PASS minute 3.0: the Next card keeps its Why?
+PASS minute 4.0: no band intersections and the map is reachable — {"h":52,"overlaps":0,"conv":"map","opened":false}
+PASS minute 4.0: the Next card keeps its Why?
+PASS minute 5.0: no band intersections and the map is reachable — {"h":52,"overlaps":0,"conv":"map","opened":false}
+PASS minute 5.0: the Next card keeps its Why?
+PASS minute 6.0: no band intersections and the map is reachable — {"h":52,"overlaps":0,"conv":"map","opened":false}
+PASS minute 6.0: the Next card keeps its Why?
+PASS minute 7.0: no band intersections and the map is reachable — {"h":52,"overlaps":0,"conv":"map","opened":false}
+PASS minute 7.0: the Next card keeps its Why?
+PASS minute 8.0: no band intersections and the map is reachable — {"h":52,"overlaps":0,"conv":"map","opened":false}
+PASS minute 8.0: the Next card keeps its Why?
+PASS minute 9.0: no band intersections and the map is reachable — {"h":52,"overlaps":0,"conv":"map","opened":false}
+PASS minute 9.0: the Next card keeps its Why?
+PASS minute 10.0: no band intersections and the map is reachable — {"h":52,"overlaps":0,"conv":"map","opened":false}
+PASS minute 10.0: the Next card keeps its Why?
+PASS PF-A9 the whole session ran without a page error — 0 page errors, 47 taps, 40 swipes, 600 s
+PASS PF-A9 the session lasted ten minutes or more — 600 s
+PHONE-FIT active session: 22 passed, 0 failed
+page errors: none
+active run: 22 passed, 0 failed — ok

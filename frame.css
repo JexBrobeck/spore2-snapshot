@@ -370,3 +370,53 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 .fr-status .gl-row .clock { flex: 1 1 140px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .fr-status { overflow: hidden; }
 .gl-s { display: none; } @media (max-width: 520px) { .gl-w { display: none; } .gl-s { display: inline; } }
+
+/* ===== PHONE-FIT-001 =====================================================================================
+   Owner-on-phone findings. Presentation only: the clock folds to one row and remembers it; the top chrome
+   never paints over the map outside its own controls; banner, Next card, crumbs and views each own a band;
+   a scrolling toolbar clips its tools; the organism card keeps its actions on screen; nothing is text-
+   selectable except fields; toasts sit above every card. */
+body.framed #stage { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.framed #stage input, body.framed #stage textarea, body.framed #stage select,
+body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+#stage .fr-top { pointer-events: none; }
+#stage .fr-top > * { pointer-events: auto; }
+#stage .fr-banners { z-index: 14; }
+#stage .fr-tools { overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+#stage .fr-tools .fr-tool { flex: 0 0 auto; }
+#stage #orgcard .row:last-child {
+  position: sticky; bottom: 0; z-index: 3; margin-top: 6px; padding: 6px 0 2px;
+  background: var(--panel); box-shadow: 0 -8px 12px -8px rgba(0, 0, 0, .55);
+}
+#stage #orgcard .row:last-child button { min-height: 40px; }
+.fr-xcyc, .fr-tc { display: none; }
+.fr-advice-why {
+  position: absolute; right: 6px; bottom: 5px; min-height: 26px; padding: 1px 9px !important;
+  font: 600 11px var(--display) !important; border-radius: 99px; z-index: 2;
+}
+@media (max-width: 520px) {
+  #stage { --railW: calc(100vw - 210px); }
+  .fr-time { max-height: none; flex-wrap: wrap; padding: 3px 4px; gap: 3px; }
+  .fr-time button { min-height: 38px; padding: 3px 8px; }
+  .fr-xcyc { display: none; min-width: 50px; font: 600 13px var(--display); }
+  .time-collapsed .fr-xcyc { display: inline-flex; }
+  .time-collapsed .fr-speed, .time-collapsed .fr-rate, .time-collapsed .fr-recent-btn { display: none; }
+  .fr-tc { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; padding: 0 6px; font: 600 15px var(--display); }
+  .time-collapsed .fr-time { max-height: 52px; flex-wrap: nowrap; overflow: hidden; }
+  /* each band owns its strip: one left rail under the clock, the camera/views column to its right */
+  #stage .fr-crumbs { top: var(--bandTop, 182px); left: calc(var(--safeL) + var(--pad)); transform: none; max-width: var(--railW); width: max-content; z-index: 6; white-space: nowrap; overflow-x: auto; }
+  #stage .fr-banners { top: calc(var(--bandTop, 182px) + 34px); left: calc(var(--safeL) + var(--pad)); transform: none; width: var(--railW); align-items: flex-start; }
+  #stage .fr-advice { top: calc(var(--bandTop, 182px) + 40px + var(--bannerH, 0px)); width: var(--railW) !important; max-width: var(--railW); box-sizing: border-box; max-height: none; padding-right: 42px !important; }
+  #stage .fr-advice.open { top: var(--bandTop, 182px); width: calc(100vw - 2 * var(--pad)); max-height: 40vh !important; }
+  .fr-advice.open .fr-advice-why { position: static; float: right; margin: 2px 0 0 6px; }
+  .fr-tools { max-height: calc(100% - 440px) !important; }
+  #stage.rail-open .fr-tools { max-height: calc(100% - 440px) !important; }
+  #stage .fr-railtoggle { z-index: 12 !important; }
+  .fr-toolcard { max-width: calc(100vw - 2 * var(--pad) - 56px); }
+  #stage .fr-bottom > .probe { max-height: 42vh; }
+  #stage .fr-bottom:has(#orgcard) > .probe { max-height: 46vh; }
+}
+/* PHONE-FIT-001: the camera column is a layout box, not a tap target: only its buttons take touches, so the
+   map stays reachable in the empty space beside the zoom and layer controls. */
+#stage .fr-right { pointer-events: none; }
+#stage .fr-right > *, #stage .fr-right .camctl > * { pointer-events: auto; }
