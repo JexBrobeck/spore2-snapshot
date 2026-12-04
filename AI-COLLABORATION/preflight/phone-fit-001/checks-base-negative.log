@@ -1,0 +1,6 @@
+BUG REPRODUCED PF-A1 Next card Why? absent — true
+BUG REPRODUCED PF-A5 card actions off screen — true
+BUG REPRODUCED PF-A11 invisible camera column — "ochead"
+BUG REPRODUCED PF-A14 Tools toggle covered — {"cover":"fr-tools","covered":true}
+BUG REPRODUCED PF-A4 toolbar past its clip — {"bottom":818,"toggleTop":680,"beyond":true}
+NOT REPRODUCED PF-A10 drag opens no card — false

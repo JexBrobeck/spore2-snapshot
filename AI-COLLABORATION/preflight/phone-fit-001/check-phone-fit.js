@@ -1,0 +1,312 @@
+// PHONE-FIT-001 checks. Run through run-phone-fit.js with W/H/BROWSER set.
+// Each check prints PASS / FAIL / INCONCLUSIVE and nothing is forced: a check that cannot be set up is INCONCLUSIVE.
+const fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '../../..');
+const FIXTURE = fs.readFileSync(path.join(ROOT, 'tests/fixtures/living.s2w.txt'), 'utf8');
+
+module.exports = async (page, log, env = {}) => {
+  const s = ms => page.waitForTimeout(ms);
+  let pass = 0, fail = 0, inc = 0;
+  const check = (n, ok, detail) => { if (ok === null) { inc++; log(`INCONCLUSIVE ${n}${detail ? ' — ' + detail : ''}`); } else if (ok) { pass++; log(`PASS ${n}${detail ? ' — ' + detail : ''}`); } else { fail++; log(`FAIL ${n}${detail ? ' — ' + detail : ''}`); } };
+
+  // ---------- touch helpers ----------
+  let cdp = null;
+  if (env.browser === 'chromium') { try { cdp = await page.context().newCDPSession(page); } catch (e) {} }
+  const touch = async (type, pts) => {
+    if (cdp) return cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+    await page.evaluate(({ type, pts }) => {
+      const t = pts[0] || { x: 0, y: 0 }, el = document.elementFromPoint(t.x, t.y) || document.body;
+      const ev = type === 'touchStart' ? 'pointerdown' : type === 'touchEnd' ? 'pointerup' : 'pointermove';
+      el.dispatchEvent(new PointerEvent(ev, { pointerId: 1, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: t.x, clientY: t.y, buttons: type === 'touchEnd' ? 0 : 1 }));
+    }, { type, pts });
+  };
+  const tap = async (x, y) => { await page.touchscreen.tap(x, y); await s(120); };
+  /* the map listens for pointer events, not clicks: a held touch start/end is a real tap there */
+  const tapMap = async (x, y) => { if (!cdp) { await page.touchscreen.tap(x, y); await s(250); return; } await touch('touchStart', [{ x, y }]); await s(70); await touch('touchEnd', []); await s(220); };
+  /* camera setup only: a mouse drag pans the map without the browser's touch-action scroll rules */
+  const panBy = async (x, y, dx, dy) => { await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(x + dx * i / 8, y + dy * i / 8); await s(16); } await page.mouse.up(); await s(300); };
+  const swipe = async (x1, y1, x2, y2, steps = 10, hold = 16) => {
+    await touch('touchStart', [{ x: x1, y: y1 }]);
+    for (let i = 1; i <= steps; i++) { await touch('touchMove', [{ x: x1 + (x2 - x1) * i / steps, y: y1 + (y2 - y1) * i / steps }]); await s(hold); }
+    await touch('touchEnd', []);
+    await s(250);
+  };
+  const longPress = async (x, y, ms = 700) => { await touch('touchStart', [{ x, y }]); await s(ms); await touch('touchEnd', []); await s(150); };
+  const rect = sel => page.evaluate(sel => { const e = document.querySelector(sel); if (!e || e.hidden || !e.getClientRects().length || getComputedStyle(e).display === 'none') return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, b: r.bottom, r: r.right }; }, sel);
+  const within = (r, W, H) => r && r.x >= -1 && r.y >= -1 && r.r <= W + 1 && r.b <= H + 1;
+  const overlaps = (a, b) => { const w = Math.min(a.r, b.r) - Math.max(a.x, b.x), h = Math.min(a.b, b.b) - Math.max(a.y, b.y); return w > 2 && h > 2 ? Math.round(w * h) : 0; };
+  const loadWorld = async () => {
+    await page.evaluate(async text => { const o = await Saves.open(text); Saves.apply(o, 'fixture'); const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') === 'true') pl.click(); const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); }, FIXTURE);
+    await s(900);
+  };
+  const finger = () => page.evaluate(() => { try { return Saves.hash(Saves.snapshot()); } catch (e) { return String(__planet && __planet.year); } });
+  const ensureSurface = async () => { await page.evaluate(() => { if (__sys().view !== 'surface') { const b = document.querySelector('#views [data-v="surface"]'); if (b) b.click(); } }); await s(800); };
+  const spotFor = async k => {
+    await page.evaluate(k => __camFly(k, 3, true), k); await s(750);
+    for (let i = 0; i < 5; i++) {
+      const p = await page.evaluate(k => { const P = __planet, q = __pos(k % P.W, (k / P.W) | 0), e = document.elementFromPoint(q.x, q.y); return { x: q.x, y: q.y, ok: !!(e && e.id === 'map') }; }, k);
+      if (p.ok) return p;
+      await panBy(200, 500, -120, -160);
+    }
+    return null;
+  };
+  const bestAnimal = () => page.evaluate(() => { const P = __planet; let best = null; for (const a of P.animals || []) { let k = -1, b = 0; for (let i = 0; i < P.N; i++) if (a.cover[i] > b) { b = a.cover[i]; k = i; } if (k >= 0 && (!best || Object.keys(a.skills || {}).length > best.skills)) best = { id: a.id, k, name: a.name, skills: Object.keys(a.skills || {}).length }; } return best; });
+  const W = env.W, H = env.H, phone = W <= 520, desktop = !phone;
+
+  await s(3500);
+  await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') === 'true') pl.click(); });
+  await loadWorld();
+
+  const box = await page.evaluate(() => ({ W: innerWidth, H: innerHeight, mode: document.body.className, time: !!document.querySelector('.fr-time') }));
+  check('SETUP framed layout and clock', /framed/.test(box.mode) && box.time, JSON.stringify(box));
+
+  // ---------- PF-A1: both Why? controls, present and topmost in both panel states ----------
+  const whyTop = async () => page.evaluate(() => {
+    const out = {};
+    for (const [k, sel] of [['banner', '.fr-banner .fr-why'], ['advice', '#advice .fr-advice-why']]) {
+      const b = document.querySelector(sel); if (!b) { out[k] = null; continue; }
+      const r = b.getBoundingClientRect(); if (!r.width || !r.height) { out[k] = null; continue; }
+      const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      out[k] = { hit: !!(e && (e === b || b.contains(e))), rect: { x: r.x, y: r.y, w: r.width, h: r.height, r: r.right, b: r.bottom } };
+    }
+    return out;
+  });
+  let bannerN = 0;
+  const forceBanner = async () => { const t = `The global temperature of the planet has increased to ${(25 + 0.1 * ++bannerN).toFixed(1)} °C`; await page.evaluate(t => window.__banner && window.__banner(t, 'warm'), t); await s(450); return t; };
+  let why = null;
+  for (let i = 0; i < 6 && !why; i++) {
+    await forceBanner();
+    why = await whyTop();
+    if (!why || !why.banner) { why = null; await s(400); }
+  }
+  const collapsed0 = await page.evaluate(() => document.getElementById('stage').classList.contains('time-collapsed'));
+  const wA = why || { banner: null, advice: null };
+  check('PF-A1a both Why? present and topmost (collapsed)', !!(wA.banner && wA.banner.hit && wA.advice && wA.advice.hit), JSON.stringify({ banner: !!wA.banner, advice: !!wA.advice, hits: [wA.banner && wA.banner.hit, wA.advice && wA.advice.hit] }));
+  if (phone && collapsed0) { await page.evaluate(() => document.querySelector('.fr-tc').click()); await s(200); }
+  why = null;
+  for (let i = 0; i < 6 && !why; i++) {
+    await forceBanner();
+    why = await whyTop(); if (!why || !why.banner) why = null;
+  }
+  const wB = why || { banner: null, advice: null };
+  check('PF-A1b both Why? present and topmost (expanded)', !!(wB.banner && wB.banner.hit && wB.advice && wB.advice.hit), JSON.stringify({ banner: !!wB.banner, advice: !!wB.advice, hits: [wB.banner && wB.banner.hit, wB.advice && wB.advice.hit] }));
+
+  // ---------- PF-A2: a real tap opens the right subject ----------
+  const tapWhy = async sel => { try { await page.locator(sel).first().tap({ timeout: 9000 }); } catch (e) { return { missing: String(e && e.message || e).split('\n')[0], n: await page.evaluate(s => document.querySelectorAll(s).length, sel) }; } await s(400); return page.evaluate(() => { const o = document.querySelector('.st-why'); return { open: !!o && !o.hidden, why: window.__lastWhy || null, text: o ? o.innerText.slice(0, 120) : '' }; }); };
+  let bannerWhy = null;
+  await forceBanner();
+  try { await page.locator('.fr-banner', { hasText: 'global temperature' }).locator('.fr-why').first().tap({ timeout: 14000 }); await s(450); bannerWhy = await page.evaluate(() => { const o = document.querySelector('.st-why'); return { open: !!o && !o.hidden, why: window.__lastWhy || null }; }); } catch (e) { bannerWhy = { missing: String(e && e.message || e).split('\n')[0] }; }
+  log('PF-A2a readout ' + JSON.stringify(bannerWhy));
+  check('PF-A2a banner Why? opens the banner\'s climate subject', !!(bannerWhy && bannerWhy.open && bannerWhy.why && bannerWhy.why.sub && bannerWhy.why.sub.type === 'climate'), JSON.stringify(bannerWhy && (bannerWhy.open ? (bannerWhy.why && bannerWhy.why.sub) : bannerWhy)));
+  await page.evaluate(() => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; });
+  await s(150);
+  const adviceText = await page.evaluate(() => document.getElementById('advicetext').textContent);
+  const advWhy = await tapWhy('#advice .fr-advice-why');
+  const advSub = advWhy && advWhy.why && advWhy.why.sub;
+  const adviceNamed = await page.evaluate(t => (__planet.animals || []).some(a => t.includes(a.name)) ? (__planet.animals.find(a => t.includes(a.name)) || {}).name : null, adviceText || '');
+  const advRight = !!(advWhy && advWhy.open && advWhy.why && advWhy.why.ex && advWhy.why.ex.observation === adviceText && (adviceNamed ? (advSub && advSub.type === 'animal' && !!(__planet.animals || []).find(a => a.id === advSub.id && a.name === adviceNamed)) : true));
+  check('PF-A2b Next card Why? answers for the advice itself (and its animal when named)', advRight, JSON.stringify({ named: adviceNamed, sub: advSub, obs: !!(advWhy && advWhy.why && advWhy.why.ex && advWhy.why.ex.observation === adviceText) }));
+  await page.evaluate(() => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; });
+
+  // ---------- PF-A13: toasts fully visible and topmost ----------
+  let toast = null;
+  for (let i = 0; i < 5 && !toast; i++) {
+    const t = `The global temperature of the planet has decreased to ${(24 + 0.1 * ++bannerN).toFixed(1)} °C`;
+    await page.evaluate(t => window.__banner && window.__banner(t, 'cool'), t);
+    await s(350);
+    toast = await page.evaluate(() => { const b = document.querySelector('.fr-banner'); if (!b) return null; const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { x: r.x, y: r.y, r: r.right, b: r.bottom, w: r.width, h: r.height, top: !!(e && (e === b || b.contains(e))), z: getComputedStyle(b).zIndex }; });
+    if (!toast) await s(400);
+  }
+  check('PF-A13 toast inside the viewport and above every card', !!(toast && within(toast, W, H) && toast.top), JSON.stringify(toast));
+
+  // ---------- PF-A6: no intersections between the bands (collapsed) ----------
+  await page.evaluate(() => { if (document.getElementById('stage').classList.contains('rail-open')) document.querySelector('.fr-railtoggle').click(); });
+  await forceBanner();
+  await s(200);
+  if (phone) {
+    const sels = { time: '.fr-time', crumbs: '#crumbs', advice: '#advice', banner: '.fr-banners', views: '#views', zoom: '.fr-right .camctl', layer: '.fr-laybtn', bottom: '.fr-bottom', rail: '.fr-railtoggle' };
+    const rs = {}; for (const k in sels) rs[k] = await rect(sels[k]);
+    const pairs = [], keys = Object.keys(rs).filter(k => rs[k]);
+    for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) { const o = overlaps(rs[keys[i]], rs[keys[j]]); if (o) pairs.push(`${keys[i]}×${keys[j]}=${o}px²`); }
+    check('PF-A6 no intersections between clock, crumbs, toast, Next, views, layers, zoom, card', pairs.length === 0, pairs.join(', ') || 'none');
+    const allIn = keys.filter(k => !within(rs[k], W, H));
+    check('PF-A6b every band inside the viewport', allIn.length === 0, allIn.join(', ') || Object.keys(rs).length + ' bands');
+    /* the same surfaces in the other clock state, with a toast present */
+    await page.evaluate(() => document.getElementById('stage').classList.add('time-collapsed'));
+    await s(300); await forceBanner();
+    for (let i = 0; i < 40 && !((await rect('.fr-banners')) || {}).h; i++) await s(100);
+    const rs2 = {}; for (const k in sels) rs2[k] = await rect(sels[k]);
+    const keys2 = Object.keys(rs2).filter(k => rs2[k]), pairs2 = [];
+    for (let i = 0; i < keys2.length; i++) for (let j = i + 1; j < keys2.length; j++) { const o = overlaps(rs2[keys2[i]], rs2[keys2[j]]); if (o) pairs2.push(`${keys2[i]}×${keys2[j]}=${o}px²`); }
+    check('PF-A6c no intersections with the clock collapsed', pairs2.length === 0, pairs2.join(', ') || 'none');
+    await page.evaluate(() => document.getElementById('stage').classList.remove('time-collapsed'));
+  } else {
+    const rs = {}; for (const [k, sel] of Object.entries({ time: '.fr-time', crumbs: '#crumbs', advice: '#advice', views: '#views', zoom: '.fr-right .camctl', layer: '.fr-laybtn' })) rs[k] = await rect(sel);
+    const pairs = [], keys = Object.keys(rs).filter(k => rs[k]);
+    for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) { const o = overlaps(rs[keys[i]], rs[keys[j]]); if (o) pairs.push(`${keys[i]}×${keys[j]}=${o}px²`); }
+    check('PF-A7 desktop top bands do not intersect', pairs.length === 0, pairs.join(', ') || 'none');
+  }
+
+  // ---------- PF-A12: a long press selects no UI text ----------
+  if (phone) {
+    const ar = await rect('#advice'); const sr = await rect('.fr-status');
+    let sel = 'not run';
+    if (ar || sr) {
+      const r = ar || sr; await longPress(r.x + 8, r.y + Math.min(14, r.h / 2), 700);
+      sel = await page.evaluate(() => String(window.getSelection ? getSelection().toString() : ''));
+    }
+    check('PF-A12 700 ms long press selects no UI text', ar || sr ? sel === '' : null, JSON.stringify(sel));
+  }
+
+  // ---------- PF-A3: collapsed clock is compact and complete; state survives reload ----------
+  if (phone) {
+    await page.evaluate(() => { const st = document.getElementById('stage'); if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
+    await s(200);
+    const c = await page.evaluate(() => {
+      const t = document.querySelector('.fr-time'), r = t.getBoundingClientRect();
+      const vis = sel => { const b = document.querySelector(sel); if (!b) return null; const q = b.getBoundingClientRect(); return { t: (b.textContent || '').trim(), w: q.width, h: q.height, in: q.width > 0 && q.height > 0 }; };
+      return { h: r.height, play: vis('#play'), x: vis('.fr-xcyc'), dt: vis('.fr-dt'), speedBtns: [...document.querySelectorAll('.fr-speed button')].filter(b => b.getBoundingClientRect().width > 0).length, rate: vis('.fr-rate') };
+    });
+    check('PF-A3a collapsed clock ≤64 px with Play, current speed and Deep time', c.h <= 64 && !!c.play && !!c.x && !!c.dt && c.speedBtns <= 1, JSON.stringify(c));
+    const speed0 = await page.evaluate(() => document.querySelector('.fr-xcyc').textContent);
+    const xr = await rect('.fr-xcyc'); if (xr) await tap(xr.x + xr.w / 2, xr.y + xr.h / 2); await s(200);
+    const speed1 = await page.evaluate(() => document.querySelector('.fr-xcyc').textContent);
+    check('PF-A3b the collapsed speed control changes speed', speed0 !== speed1 && /×/.test(speed1), `${speed0} → ${speed1}`);
+    const dt0 = await page.evaluate(() => document.querySelector('.fr-dt').textContent);
+    const dtR = await rect('.fr-dt'); if (dtR) await tap(dtR.x + dtR.w / 2, dtR.y + dtR.h / 2); await s(350);
+    const dt1 = await page.evaluate(() => document.querySelector('.fr-dt').textContent);
+    check('PF-A3c Deep time is tappable while collapsed', dt0 !== dt1 && /\d/.test(dt1), `${dt0} → ${dt1}`);
+    await page.evaluate(() => document.querySelector('.fr-tc').click()); await s(250);
+    const e = await page.evaluate(() => ({ speeds: [...document.querySelectorAll('.fr-speed button')].filter(b => b.getBoundingClientRect().width > 0).length, dt: !!document.querySelector('.fr-dt').getBoundingClientRect().height, rate: !!document.querySelector('.fr-rate').getBoundingClientRect().height, recent: !!document.querySelector('.fr-recent-btn') }));
+    check('PF-A3d expanded clock shows every speed, Deep time, rate and Recent events exists', e.speeds === 4 && e.dt && e.rate && e.recent, JSON.stringify(e));
+    await page.evaluate(() => document.querySelector('.fr-tc').click()); await s(150);
+    const stored = await page.evaluate(() => localStorage.getItem('spore2time'));
+    await page.reload({ waitUntil: 'load' }); await s(3200);
+    const after = await page.evaluate(() => ({ c: document.getElementById('stage').classList.contains('time-collapsed'), v: localStorage.getItem('spore2time') }));
+    check('PF-A3e the folded/expanded choice survives a reload', stored === '1' ? after.c === true : after.c === false, JSON.stringify({ stored, ...after }));
+    await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
+    await loadWorld();
+    await page.evaluate(() => { const st = document.getElementById('stage'); if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
+    await s(200);
+  }
+
+  // ---------- PF-A10: a drag of 10 px or more selects nothing ----------
+  if (phone) {
+    await ensureSurface();
+    await page.evaluate(() => { const b = document.querySelector('.fr-tool[data-ftool="inspect"]'); if (b) b.click(); });
+    const ta = await bestAnimal();
+    const a = ta ? await spotFor(ta.k) : null;
+    const before = await finger();
+    await s(300);
+    if (a) await swipe(a.x, a.y, a.x, a.y - 40, 8);
+    const after = await finger();
+    const open = await page.evaluate(() => ({ card: !!document.querySelector('#orgcard:not([hidden])'), probe: !!document.querySelector('#probe [data-org]') }));
+    check('PF-A10 a ≥10 px drag opens no card and terraforms nothing', !!a && after === before && !open.card && !open.probe, JSON.stringify({ same: after === before, point: a, ...open }));
+    if (a) await tapMap(a.x, a.y); await s(800);
+    const tapped = await page.evaluate(() => ({ probe: !!document.querySelector('#probe [data-org], #probe button'), card: !!document.querySelector('#orgcard:not([hidden])') }));
+    check('PF-A10b a still tap still selects', tapped.probe || tapped.card, JSON.stringify(tapped));
+  }
+
+  // ---------- PF-A11: the map is the top layer except under a real control ----------
+  if (phone) {
+    const bad = await page.evaluate(({ W, H }) => {
+      const out = [];
+      for (let y = 280; y <= H - 140; y += 24) for (let x = 12; x <= W - 12; x += 24) {
+        const el = document.elementFromPoint(x, y); if (!el) continue;
+        if (el.id === 'map') continue;
+        if (el.closest('button, a, input, select, textarea, [role="button"], #views, .fr-right, .fr-tools, .fr-bottom, .fr-railtoggle, .fr-toolcard, #advice, #crumbs, .fr-banners, .fr-time, .fr-legend, .fr-sheet')) continue;
+        out.push({ x, y, tag: el.tagName, cls: (el.className || '').toString().slice(0, 40), id: el.id });
+        if (out.length > 6) return out;
+      }
+      return out;
+    }, { W, H });
+    check('PF-A11 every 24 px of the map returns the canvas except under a control', bad.length === 0, JSON.stringify(bad));
+  }
+
+  // ---------- PF-A4: the toolbar keeps its frame, clips, and a swipe acts on nothing ----------
+  if (phone) {
+    await ensureSurface();
+    await s(450);
+    await page.evaluate(() => { const st = document.getElementById('stage'), t = document.querySelector('.fr-railtoggle'); if (!st.classList.contains('rail-open')) t.click(); });
+    if (!(await page.evaluate(() => document.getElementById('stage').classList.contains('rail-open')))) { await s(400); await page.evaluate(() => document.querySelector('.fr-railtoggle').click()); }
+    await s(500);
+    const t0 = await rect('.fr-tools');
+    const print0 = await finger();
+    let st0 = await page.evaluate(() => document.querySelector('.fr-tools').scrollTop);
+    if (t0) {
+      await swipe(t0.x + t0.w / 2, t0.y + 20, t0.x + t0.w / 2, t0.y + 20 + 300, 12);
+    }
+    const t1 = await rect('.fr-tools'), st1 = await page.evaluate(() => document.querySelector('.fr-tools').scrollTop), print1 = await finger();
+    const clipped = await page.evaluate(() => {
+      const tools = document.querySelector('.fr-tools'), t = tools.getBoundingClientRect(), out = [];
+      for (const b of tools.querySelectorAll('.fr-tool')) { const r = b.getBoundingClientRect(); if (r.top > t.bottom || r.bottom < t.top) continue; const e = document.elementFromPoint(Math.min(Math.max(r.x + r.width / 2, t.x + 1), t.right - 1), Math.min(Math.max(r.y + r.height / 2, t.y + 1), t.bottom - 1)); if (e && e.closest('.fr-tool') && !tools.contains(e.closest('.fr-tool'))) out.push(b.textContent.trim()); }
+      const below = document.elementFromPoint(t.x + t.width / 2, Math.min(t.bottom + 6, innerHeight - 1));
+      return { out, belowTool: !!(below && below.closest('.fr-tool')) };
+    });
+    const stationary = t0 && t1 && Math.abs(t0.x - t1.x) < 1 && Math.abs(t0.y - t1.y) < 1 && Math.abs(t0.w - t1.w) < 1;
+    check('PF-A4a toolbar frame stays put and scrolls inside its clip', stationary && !clipped.out.length && !clipped.belowTool, JSON.stringify({ stationary, scroll: [st0, st1], clipped }));
+    check('PF-A4b a 300 px swipe over the toolbar activates no tool and changes nothing', print0 === print1, JSON.stringify({ same: print0 === print1 }));
+    await page.evaluate(() => { if (document.getElementById('stage').classList.contains('rail-open')) document.querySelector('.fr-railtoggle').click(); });
+    await s(250);
+  }
+
+  // ---------- PF-A14: the Tools toggle stays visible with the rail open ----------
+  if (phone) {
+    await page.evaluate(() => { const st = document.getElementById('stage'); if (!st.classList.contains('rail-open')) document.querySelector('.fr-railtoggle').click(); });
+    await s(300);
+    const r = await rect('.fr-railtoggle');
+    const top = r ? await page.evaluate(({ x, y }) => { const e = document.elementFromPoint(x, y); const b = document.querySelector('.fr-railtoggle'); return !!(e && (e === b || b.contains(e))); }, { x: r.x + r.w / 2, y: r.y + r.h / 2 }) : false;
+    check('PF-A14 Tools button stays visible and topmost with the rail open', !!(r && within(r, W, H) && top), JSON.stringify({ r, top }));
+    await page.evaluate(() => { if (document.getElementById('stage').classList.contains('rail-open')) document.querySelector('.fr-railtoggle').click(); });
+  }
+
+  // ---------- PF-A5: organism card and editor, real touch ----------
+  if (phone) {
+    // open a long animal card from a real tap on a real animal tile
+    await ensureSurface();
+    const chipInfo = await page.evaluate(() => { const b = document.querySelector('#probe [data-org]'); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, id: b.dataset.org, name: b.textContent.trim() }; });
+    const target = chipInfo ? { id: chipInfo.id, name: chipInfo.name } : null;
+    if (!chipInfo) check('PF-A5a a real tap opens the animal card', null, 'no animal chip after the A10 selection');
+    else {
+      await tap(chipInfo.x, chipInfo.y); await s(900);
+      {
+        const card = await page.evaluate(() => {
+          const c = document.getElementById('orgcard'); if (!c || c.hidden || !c.getBoundingClientRect().height) return null;
+          const r = c.getBoundingClientRect(), p = c.closest('.probe') || c.parentElement;
+          return { r: { x: r.x, y: r.y, r: r.right, b: r.bottom }, client: p.clientHeight, scroll: p.scrollHeight, buttons: ['mark', 'evolve', 'close'].map(a => { const b = c.querySelector(`[data-oc="${a}"]`); const q = b && b.getBoundingClientRect(); return { a, on: !!q && q.width > 0 && q.height > 0 && q.top >= 0 && q.bottom <= innerHeight }; }) };
+        });
+        check('PF-A5a a real tap opens the animal card with Mark line, Evolve and Close', !!(card && card.buttons.every(b => b.on)), JSON.stringify(card && card.buttons));
+        const closeR = await page.evaluate(() => { const b = document.querySelector('#orgcard [data-oc="close"]'); const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { x: r.x + r.width / 2, y: r.y + r.height / 2, top: !!(e && (e === b || b.contains(e))), in: r.top >= 0 && r.bottom <= innerHeight }; });
+        check('PF-A5b Close is on screen and topmost before scrolling', closeR.in && closeR.top, JSON.stringify(closeR));
+        if (card && card.scroll > card.client + 4) {
+          for (let i = 0; i < 3; i++) { if (cdp) await swipe(card.r.x + 20, card.r.b - 30, card.r.x + 20, card.r.y + 40, 8); else { await page.mouse.move(card.r.x + 30, card.r.y + 60); try { await page.mouse.wheel(0, 220); } catch (e) { await page.evaluate(() => { const c = document.getElementById('orgcard'), p = c.closest('.probe') || c.parentElement; p.scrollTop += 200; }); } await s(250); } }
+          const afterScroll = await page.evaluate(() => { const c = document.getElementById('orgcard'), p = c.closest('.probe') || c.parentElement; const b = c.querySelector('[data-oc="close"]'), e = c.querySelector('[data-oc="evolve"]'); const q = b.getBoundingClientRect(), v = e.getBoundingClientRect(); return { scroll: p.scrollTop, close: q.top >= 0 && q.bottom <= innerHeight, evolve: v.top >= 0 && v.bottom <= innerHeight && !!document.elementFromPoint(v.x + v.width / 2, v.y + v.height / 2)?.closest('[data-oc="evolve"]'), mark: !!c.querySelector('[data-oc="mark"]').getBoundingClientRect().height }; }); 
+          check('PF-A5c a real swipe scrolls the card while Close, Evolve and Mark stay reachable', afterScroll.scroll > 0 && afterScroll.close && afterScroll.evolve && afterScroll.mark, JSON.stringify(afterScroll));
+        } else check('PF-A5c a real swipe scrolls the card while Close, Evolve and Mark stay reachable', null, 'card fits without scrolling (client ' + (card && card.client) + ', scroll ' + (card && card.scroll) + ')');
+        // Evolve opens this organism's editor
+        const ev = await rect('#orgcard [data-oc="evolve"]'); if (ev) await tap(ev.x + ev.w / 2, ev.y + ev.h / 2); await s(900);
+        const ed = await page.evaluate(id => ({ open: !!document.querySelector('.ed') && !document.querySelector('.ed').hidden, parent: window.__designer ? __designer.state().parent : null, id }), target.id);
+        check('PF-A5d Evolve opens this organism in the editor', ed.open && String(ed.parent) === String(target.id), JSON.stringify(ed));
+        const reach = await page.evaluate(() => {
+          const evb = document.querySelector('.ed-btns [data-act="evolve"]'), dv = document.querySelector('.ed-btns [data-act="devolve"]');
+          if (!evb || !dv) return null;
+          evb.scrollIntoView({ block: 'center' }); dv.scrollIntoView({ block: 'center' });
+          const a = evb.getBoundingClientRect(), b = dv.getBoundingClientRect();
+          return { evolve: a.top >= 0 && a.bottom <= innerHeight && !!document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2)?.closest('[data-act="evolve"]'), devolve: b.top >= 0 && b.bottom <= innerHeight && !!document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('[data-act="devolve"]'), dis: [evb.disabled, dv.disabled] };
+        });
+        check('PF-A5e Evolve and Devolve are touch-reachable in the editor', !!(reach && (reach.evolve || reach.dis[0]) && (reach.devolve || reach.dis[1])), JSON.stringify(reach));
+        if (reach && reach.evolve && !reach.dis[0]) {
+          const eb = await page.evaluate(() => { const b = document.querySelector('.ed-btns [data-act="evolve"]'), r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+          const before = await page.evaluate(() => JSON.stringify(__designer.state().L));
+          await tap(eb.x, eb.y); await s(300);
+          const after = await page.evaluate(() => JSON.stringify(__designer.state().L));
+          check('PF-A5f a real tap on Evolve adds a level', before !== after, before + ' → ' + after);
+        } else check('PF-A5f a real tap on Evolve adds a level', null, 'Evolve disabled at this level');
+        await page.evaluate(() => { const b = document.querySelector('.ed [data-act="close"]'); if (b) b.click(); });
+      }
+    }
+  }
+
+  log(`PHONE-FIT: ${pass} passed, ${fail} failed, ${inc} inconclusive`);
+  return { passed: pass, failed: fail };
+};

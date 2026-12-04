@@ -62,11 +62,25 @@
   const geoRow = $('geoRow'), dt = el('button', 'fr-dt'); dt.id = 'frdt'; dt.type = 'button';
   const geoBtns = () => [...geoRow.querySelectorAll('button[data-g]')];
   const dtLabel = () => { const b = geoBtns().find(x => x.getAttribute('aria-pressed') === 'true'); const t = b ? b.textContent.trim() : 'Off'; dt.innerHTML = '<small>Deep time</small>' + (t === 'Off' ? 'Off' : t + ' yr'); dt.setAttribute('aria-label', 'Deep time: ' + (t === 'Off' ? 'off' : t + ' years a step') + '. Tap for the next speed.'); };
-  dt.addEventListener('click', () => { const bs = geoBtns(), i = bs.findIndex(x => x.getAttribute('aria-pressed') === 'true'); bs[(i + 1) % bs.length].click(); setTimeout(dtLabel, 0); });
+  dt.addEventListener('click', () => { const bs = geoBtns(), i = bs.findIndex(x => x.getAttribute('aria-pressed') === 'true'); const nb = bs[(i + 1) % bs.length]; setTimeout(() => { nb.click(); dtLabel(); }, 0); /* deferred: the tap's own repeat click is dropped first, so a nested click would be swallowed */ });
   new MutationObserver(dtLabel).observe(geoRow, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] }); dtLabel();
   mid.appendChild(dt);
   // the speed actually reached, and a warning when the device can't keep up (never pretend)
-  const rate = el('div', 'fr-rate'); rate.setAttribute('role', 'status'); rate.setAttribute('aria-live', 'off'); mid.appendChild(rate);
+  const rate = el('div', 'fr-rate'); rate.setAttribute('role', 'status'); rate.setAttribute('aria-live', 'off');   mid.appendChild(rate);
+  /* PHONE-FIT-001: on a phone the clock folds to one row. Play/Pause, the current speed and the Deep-time state stay
+     readable and tappable; the full speed menu and the readout expand from the same row. The choice survives a reload. */
+  const xcyc = el('button', 'fr-xcyc'); xcyc.type = 'button';
+  const speedNow = () => { const b = spd.querySelector('[data-x][aria-pressed="true"]'); return b ? b.dataset.x : '1'; };
+  const labelX = () => { xcyc.textContent = '×' + speedNow(); xcyc.setAttribute('aria-label', 'Speed ×' + speedNow() + '. Tap to change.'); };
+  xcyc.addEventListener('click', () => { const xs = [1, 4, 16, 64], i = xs.indexOf(+speedNow()); const nb = spd.querySelector(`[data-x="${xs[(i + 1) % xs.length]}"]`); if (nb) setTimeout(() => { nb.click(); labelX(); }, 0); });
+  new MutationObserver(labelX).observe(spd, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+  mid.insertBefore(xcyc, spd); labelX();
+  const tc = el('button', 'fr-tc'); tc.type = 'button';
+  const setCollapsed = c => { stage.classList.toggle('time-collapsed', c); tc.textContent = c ? '⌄' : '⌃'; tc.setAttribute('aria-label', c ? 'Show all clock controls' : 'Fold the clock controls'); tc.setAttribute('aria-expanded', String(!c)); try { localStorage.setItem('spore2time', c ? '1' : '0'); } catch (e) {} };
+  let timeCollapsed = false; try { const v = localStorage.getItem('spore2time'); timeCollapsed = v === null ? window.innerWidth <= 520 : v === '1'; } catch (e) { timeCollapsed = window.innerWidth <= 520; }
+  setCollapsed(timeCollapsed);
+  tc.addEventListener('click', () => setCollapsed(!stage.classList.contains('time-collapsed')));
+  mid.appendChild(tc);
   const badge = el('div', 'fr-pausebadge'); badge.hidden = true; stage.appendChild(badge);
   setInterval(() => {
     const C = window.Clock, P = window.__planet; if (!C || !P) return; const v = __sys().view, playingNow = $('play').getAttribute('aria-pressed') === 'true';
@@ -80,7 +94,13 @@
   const icons = el('div', 'fr-icons'); icons.setAttribute('role', 'tablist'); icons.setAttribute('aria-label', 'Panels'); top.appendChild(icons);
   const crumbs = $('crumbs'); stage.appendChild(crumbs); crumbs.classList.add('fr-crumbs');
   const banners = el('div', 'fr-banners'); banners.setAttribute('role', 'status'); banners.setAttribute('aria-live', 'polite'); stage.appendChild(banners);
-  const adv = $('advice'); if (adv) { stage.appendChild(adv); adv.classList.add('fr-advice'); }
+  const adv = $('advice'); if (adv) { stage.appendChild(adv); adv.classList.add('fr-advice');
+    /* PHONE-FIT-001 / PF-A1-A2: the Next card carries its own Why?, answering for the advice's subject, not the
+       last event. Display only: the same Story sheet every other Why? opens. */
+    const wa = el('button', 'fr-why fr-advice-why'); wa.type = 'button'; wa.textContent = 'Why?';
+    wa.setAttribute('aria-label', 'Why this advice?');
+    wa.addEventListener('click', ev => { ev.stopPropagation(); const t = ($('advicetext') || {}).textContent || ''; if (window.Story && t) Story.whyForText(t); });
+    adv.appendChild(wa); }
 
   // ---------- VISUAL-005: the atlas rail — who controls time, and why ----------
   /* Read-only. Every fact comes from the controls that already own it: the play button, the deep-time row, the view and
@@ -237,6 +257,9 @@
   const legBtn = el('button', 'fr-legbtn', 'Key'); legBtn.type = 'button'; legBtn.setAttribute('aria-expanded', 'false'); stage.appendChild(legBtn);
   legBtn.addEventListener('click', () => { stage.classList.toggle('legend-open'); legBtn.setAttribute('aria-expanded', String(stage.classList.contains('legend-open'))); });
   function legendMode() { const v = __sys().view; stage.classList.toggle('sysview', v === 'system'); }
+  /* PHONE-FIT-001: the view can change without __onView (a camera fly, a restored save), leaving the system-view
+     class on a surface screen — which hides the tools and leaves a legend over the map. Keep the chrome in step. */
+  setInterval(() => { try { const v = __sys().view; if (stage.dataset.view !== v) { stage.dataset.view = v; legendMode(); } } catch (e) {} }, 400);
   // a card that has nothing in it yet takes no room; a close button folds it away until the next tap on the map
   const probe = $('probe'), fold = el('button', 'fr-fold', '×'); fold.type = 'button'; fold.setAttribute('aria-label', 'Hide the card'); bottom.appendChild(fold);
   fold.addEventListener('click', () => { bottom.classList.add('folded'); });
@@ -332,6 +355,12 @@
     if (window.Story && b.kind !== 'info' && b.kind !== '' && b.kind !== 'goal') { const w = el('button', 'fr-why'); w.type = 'button'; w.textContent = 'Why?'; w.setAttribute('aria-label', 'Why? ' + b.text); w.addEventListener('click', () => { hold = true; Story.whyForText(b.text); }); d.appendChild(w); d.classList.add('has-why'); } /* build 58: ask why */
     banners.appendChild(d); requestAnimationFrame(() => d.classList.add('in')); setTimeout(() => { d.classList.remove('in'); setTimeout(() => { d.remove(); nextBanner(); }, 260); }, d.classList.contains('has-why') ? 5200 : 3400); }
   window.__banner = banner;
+  /* PHONE-FIT-001: the bands below the clock are placed from its measured foot, not from a guessed constant, and the
+     Next card steps down by the height of whatever toast is showing. */
+  const topBar = document.querySelector('.fr-top');
+  const placeBands = () => { if (topBar) stage.style.setProperty('--bandTop', Math.round(topBar.getBoundingClientRect().bottom + 6) + 'px'); };
+  if (topBar) { try { new ResizeObserver(placeBands).observe(topBar); } catch (e) {} placeBands(); }
+  try { new ResizeObserver(() => stage.style.setProperty('--bannerH', banners.offsetHeight + 'px')).observe(banners); } catch (e) {}
   const KIND = [[/\b(comet|meteor|struck|impact)/i, 'impact'], [/\b(volcan|erupt)/i, 'volcano'], [/quake/i, 'quake'], [/\b(wars?|siege|besieged|sacked|battle|fleet)\b/i, 'war'], [/\b(first settlement|settled|founded|a city|became a city)\b/i, 'folk'], [/\b(died out|extinct|wiped out)\b/i, 'loss'], [/\bnew (plant|animal|fung|species)|\bwas designed\b/i, 'life']];
   function watch() {
     const P = window.__planet; if (!P) return;
