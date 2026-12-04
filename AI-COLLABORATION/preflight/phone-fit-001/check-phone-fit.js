@@ -392,16 +392,19 @@ module.exports = async (page, log, env = {}) => {
 
     /* PF-F03: a finger that arrives during the 260 ms dismissal window must not lose the banner or see it replaced. */
     await page.evaluate(() => { const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; });
-    await s(250); await forceBanner();
-    /* poll from creation so the touch lands inside the 260 ms window, not after the banner is gone */
+    await s(250); const midText = await forceBanner();
+    /* A banner that has not entered yet is also missing 'in': waiting for a *shown* banner first, then for that same
+       banner to lose 'in', is the only way to be sure the touch lands in the removal window rather than at entry. */
+    const bannerNamed = t => page.evaluate(t => { const b = [...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length && x.textContent.includes(t.slice(0, 40))); return b ? { in: b.classList.contains('in') } : null; }, t);
+    for (let i = 0; i < 80; i++) { const s0 = await bannerNamed(midText); if (s0 && s0.in) break; await s(50); }
     let fading = null;
-    for (let i = 0; i < 500 && !fading; i++) { fading = await page.evaluate(() => !![...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length && !x.classList.contains('in'))); if (!fading) await s(20); }
-    const mid = await page.evaluate(() => {
-      const b = [...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length); if (!b) return null;
+    for (let i = 0; i < 500 && !fading; i++) { const s0 = await bannerNamed(midText); fading = !!(s0 && !s0.in); if (!fading) await s(20); }
+    const mid = await page.evaluate(t => {
+      const b = [...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length && x.textContent.includes(t.slice(0, 40))); if (!b) return null;
       b.setAttribute('data-pf-mid', '1'); const r = b.getBoundingClientRect();
       window.__pfMid = { y: r.y, shifts: 0 };
       return { x: r.x + r.width / 2, y: r.y + r.height / 2, count: document.querySelectorAll('.fr-banner').length };
-    });
+    }, midText);
     if (!mid) check('PF-A15h a touch during the dismissal window keeps the banner and defers its removal', null, 'no fading banner to test');
     else {
       await page.evaluate(() => {
