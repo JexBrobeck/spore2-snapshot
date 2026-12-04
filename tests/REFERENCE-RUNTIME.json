@@ -1,0 +1,26 @@
+{
+  "id": "baseline-001-linux-x64-node-24.23.0",
+  "platform": "linux",
+  "arch": "x64",
+  "node": "24.23.0",
+  "v8": "13.6.233.17-node.66",
+  "node_binary_sha256": "20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7",
+  "required": [
+    "acorn"
+  ],
+  "dependency_resolution": {
+    "acorn": "tests/reference-runtime.js acornModule(): first loadable parser from the installed acorn package (including NODE_PATH), ACORN_PATH (absolute package directory or module file), or /tmp/ac/node_modules/acorn, in that order. Runtime qualification and t_loadorder use that same parser and its exported version. The selected version must match required_versions.acorn."
+  },
+  "reference_hash": "1738def7c7ddf5d5",
+  "fixtures_hash": "0ab9b64d3b765912",
+  "exit_codes": {
+    "pass": 0,
+    "fail": 1,
+    "incomplete": 2
+  },
+  "evidence": "AI-COLLABORATION/director/CLAUDE-001/BASELINE-001-RUNTIME-EVIDENCE.md at f3af3cd",
+  "required_versions": {
+    "acorn": "8.19.0"
+  },
+  "node_binary_sha256_policy": "Provenance only. The gate does not require this binary hash."
+}

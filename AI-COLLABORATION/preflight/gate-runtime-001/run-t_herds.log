@@ -1,0 +1,9 @@
+Spore 2 tests — quick
+FAIL model t_herds                      3 passed  0 failed  62.8 s
+       SKIP New herds and hunting switched off: exactly the reference world — ENV-MISMATCH: platform win32 ≠ linux; node 26.3.0 ≠ 24.23.0; v8 14.6.202.34-node.20 ≠ 13.6.233.17-node.66
+       INCOMPLETE / ENV-MISMATCH: {"environment":{"node":"26.3.0","v8":"14.6.202.34-node.20","platform":"win32","arch":"x64","acorn":"8.19.0","execPath":"C:\\Users\\Brendan\\AppData\\Local\\Programs\\@codebufffreebuff-desktop\\resources\\bun\\bun.exe"},"qualified":false,"envMismatch":"platform win32 ≠ linux; node 26.3.0 ≠ 24.23.0; v8 14.6.202.34-node.20 ≠ 13.6.233.17-node.66","executed":{"passed":3,"failed":0},"skipped":1}
+
+Test                              Result  Passed Failed  Time
+model t_herds                     FAIL         3      0  62.8 s
+
+INCOMPLETE: 0 of 1 tests, 3 checks passed, 0 failed, 1 skipped.
