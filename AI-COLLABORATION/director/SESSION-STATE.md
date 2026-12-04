@@ -5,7 +5,7 @@
 ## Canonical
 | Field | Value |
 |---|---|
-| `main` | **`3e7be7b`**: FRONTDOOR, FD-POST-01, notices, GATE-RUNTIME, SIM-FIX-001A. Each merge is revertible with `git revert -m 1` |
+| `main` | **`dda1d64`**: FRONTDOOR, FD-POST-01, notices, GATE-RUNTIME, SIM-FIX-001A, SAVE-SAFETY, WATCH-PURITY (WP-F01–F03), GATE-RECORD (DIR-D142). Each merge is revertible with `git revert -m 1` |
 | Holds | DIR-D06 holds. BASELINE-001 **closed** (runtime resolution) |
 | Merges | 12-03: 3 · 12-04: 2 (goal ≥ 1 per session) |
 | Owner decisions open | Public title only (cell-stage questions were decided under delegation, DIR-D122/D125) |
@@ -22,18 +22,18 @@
 ## Lane B — authoritative model and measurement
 | # | Candidate | Owner | Pin | Status | Next required step |
 |---|---|---|---|---|---|
-| 1 | SAVE-SAFETY-001 (Codex HA-01, P1) | Codex | `6174af1` | **returned** (SS-F01 P1, F02, F03) | One round, rebased onto `3e7be7b`, then delta audit |
+| 1 | SAVE-SAFETY-001 (Codex HA-01, P1) | — | merged `dda1d64` | **merged** | Native iPhone latency, large worlds, cross-tab: Codex measurements |
 | 2 | SIM-FIX-001A | — | merged `3e7be7b` | **merged** | — |
-| 3 | WATCH-PURITY-001 (+F-08/F-08a) | Codex | `b55c06d` | **returned** (WP-F01…F03) | One round, then delta audit |
-| 4 | SETTLE-001 | Codex (SU experiment) | recon `ecc9795` | units **decided** (DIR-D133) | SU-A01…A08 measurement, then SPEC-SETTLE-001 |
+| 3 | WATCH-PURITY-001 (+F-08/F-08a) | Codex | merged `dda1d64`; WP-F04 `b315c97` | **WP-F01–F03 merged; WP-F04a returned** (ordered story replay) | WP-F04a round, then delta audit; closes WATCH-PURITY and the M1 purity exit |
+| 4 | SETTLE-001 | Director (design) | SU `23f9da4` accepted; design draft 1 `c5331f0` | **design returned** (DIR-D142) | Draft 2 (initial P, guests, sequencing, mutation inventory), then SPEC-SETTLE-001 |
 | 5 | EXEC-PARITY-001 | Codex (after WATCH-PURITY) | spec adopted | — | Characterization A–G; CAL labelled core-model only until bridged |
 | 6 | CAL-PILOT-001 | Codex | infra `26aa0c2` | research only | Fix HA3-04a–d before readiness; after #2–#5 |
 
 ## Auditor queue (GPT-6.2)
-Deltas as they arrive: PHONE-FIT, SAVE-SAFETY, WATCH-PURITY, GATE-RECORD, WHY-SUBJECT.
+Deltas as they arrive: WP-F04a, PHONE-FIT (rebased onto `dda1d64`), SETTLE design draft 2, WHY-SUBJECT.
 
 ## Milestones
 `TRAJECTORY-001.md` (frozen, DIR-D134). Current: **M1 Trustworthy planet**.
 
 ## Diagnostics and research (not candidates)
-Windows/Linux divergence trace `75e9b8c` (the Director runs the Linux side); remaining C-A2 suites `b68e8ec` (497/16, all 16 in knockouts, which predate FRONTDOOR); the Owner brainstorm parking lot.
+Windows/Linux divergence: **closed** (one 2-ULP wage at step 7136, DIR-D137); qualified Linux runtime Node 24.23.0 reinstalled at `/opt/node24230` (Owner-approved, DIR-D142); remaining C-A2 suites `b68e8ec` (497/16, all 16 in knockouts, which predate FRONTDOOR); the Owner brainstorm parking lot.

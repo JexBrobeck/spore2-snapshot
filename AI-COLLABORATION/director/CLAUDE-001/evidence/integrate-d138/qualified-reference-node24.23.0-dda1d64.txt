@@ -1,0 +1,16 @@
+Spore 2 tests — quick
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/opt/node24230/bin/node","nodeBinarySha256":"20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7","qualified":true,"mismatch":null}
+ok model t_determinism                5 passed  0 failed  12.0 s
+ok model ref_planets                 17 passed  0 failed  53.7 s
+ok model t_herds                      4 passed  0 failed  37.5 s
+ok model t_knowhow                    4 passed  0 failed  34.4 s
+ok model t_towns                      5 passed  0 failed  14.1 s
+
+Test                              Result  Passed Failed  Time
+model t_determinism               ok               5      0  12.0 s
+model ref_planets                 ok              17      0  53.7 s
+model t_herds                     ok               4      0  37.5 s
+model t_knowhow                   ok               4      0  34.4 s
+model t_towns                     ok               5      0  14.1 s
+
+ALL GREEN: 5 of 5 tests, 35 checks passed, 0 failed, 0 skipped.
