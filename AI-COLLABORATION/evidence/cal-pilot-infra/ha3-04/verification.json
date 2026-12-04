@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "continuousResumedAndUninstrumented": {
+    "step": 7316,
+    "year": 152,
+    "geoYear": 0,
+    "digest": "7e4eedb102737e35",
+    "rng": "65c7cfe3630e4071"
+  },
+  "actualFixture": "a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6",
+  "strict": "ENV-MISMATCH",
+  "timeout": {
+    "committedCycle": 0,
+    "actualStep": 7128
+  },
+  "continuousAndReconstructedEvents": 36,
+  "continuousAndReconstructedCycles": 4,
+  "exposure": {
+    "settlementYears": 36,
+    "settlementPopulationYears": 27620,
+    "animalLineageYears": 48,
+    "realmYears": 8,
+    "realmYearsAtWar": 0
+  },
+  "demography": {
+    "initialSettlements": 9,
+    "finalSettlements": 10,
+    "settlementCountRatio": 1.1111111111111112,
+    "initialSettlementPopulation": 3780,
+    "finalSettlementPopulation": 8128,
+    "settlementPopulationRatio": 2.1502645502645503
+  },
+  "seedProvenance": {
+    "samplingUnit": "conditional-continuation",
+    "replacement": "p.rs",
+    "continuationSeed": 17,
+    "worldSeed": 4242,
+    "held": "Saved terrain, ecology, history, other saved streams and streams derived from p.seed"
+  },
+  "naturalSeedProvenance": {
+    "samplingUnit": "natural-origin",
+    "replacement": null,
+    "worldSeed": 4242,
+    "held": "Shared generation settings and normal succession rules"
+  }
+}

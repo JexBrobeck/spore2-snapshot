@@ -1,0 +1,61 @@
+{
+  "status": "COMPLETE",
+  "reason": null,
+  "family": "F-M",
+  "arm": {
+    "origin": "fixture-continuation",
+    "fixture": "mature.s2w.txt",
+    "seed": 17
+  },
+  "modelPin": "c901ab89116c6135627f7c175d3f9ad5c46d5ec5",
+  "manifestSha256": "86cd70173727b71da25ee7caadff7d31d065548fec0f430f86f92b80d491c9c8",
+  "runnerSha256": "30634a60c9dad22c335534f52f34efbc7105417ca79bc9511f98095baf06ba36",
+  "fixtureSha256": "a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6",
+  "plannedCycles": 4,
+  "instrument": false,
+  "stopOnExtinction": false,
+  "environment": {
+    "node": "24.23.0",
+    "v8": "13.6.233.17-node.66",
+    "platform": "win32",
+    "arch": "x64",
+    "acorn": null,
+    "execPath": "C:\\Projects\\spore2-snapshot\\node-runtime-24.23.0\\node.exe",
+    "nodeBinarySha256": "1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25",
+    "osRelease": "10.0.26300",
+    "checkout": "c901ab89116c6135627f7c175d3f9ad5c46d5ec5",
+    "lineEndings": "i/lf    w/crlf  attr/                 \tsim.js\ni/lf    w/crlf  attr/                 \ttests/lib.js"
+  },
+  "fixture": "C:\\Projects\\spore2-snapshot\\cal-pilot-ha3-04\\tests\\fixtures\\mature.s2w.txt",
+  "qualification": "ENV-MISMATCH",
+  "checkpoints": false,
+  "coverage": null,
+  "attemptId": "40e98ef7-9131-4861-8808-3d10a43801c6",
+  "cycle": 4,
+  "committedCycle": 4,
+  "lastCheckpoint": null,
+  "resumedFrom": null,
+  "publishedCheckpoints": [],
+  "seedProvenance": {
+    "samplingUnit": "conditional-continuation",
+    "replacement": "p.rs",
+    "continuationSeed": 17,
+    "worldSeed": 4242,
+    "held": "Saved terrain, ecology, history, other saved streams and streams derived from p.seed"
+  },
+  "life": {
+    "macroLineages": 34,
+    "plankton": true,
+    "succession": false,
+    "lifeEnabled": true,
+    "observedOccupied": true,
+    "terminal": false
+  },
+  "final": {
+    "step": 7316,
+    "year": 152,
+    "geoYear": 0,
+    "digest": "7e4eedb102737e35",
+    "rng": "65c7cfe3630e4071"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "family": "N-E",
+  "arm": {
+    "origin": "natural",
+    "seed": 4242
+  },
+  "modelPin": "c901ab89116c6135627f7c175d3f9ad5c46d5ec5",
+  "manifestSha256": "86cd70173727b71da25ee7caadff7d31d065548fec0f430f86f92b80d491c9c8",
+  "runnerSha256": "30634a60c9dad22c335534f52f34efbc7105417ca79bc9511f98095baf06ba36",
+  "fixtureSha256": null,
+  "plannedCycles": 4,
+  "instrument": true,
+  "stopOnExtinction": false,
+  "environment": {
+    "node": "24.23.0",
+    "v8": "13.6.233.17-node.66",
+    "platform": "win32",
+    "arch": "x64",
+    "acorn": null,
+    "execPath": "C:\\Projects\\spore2-snapshot\\node-runtime-24.23.0\\node.exe",
+    "nodeBinarySha256": "1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25",
+    "osRelease": "10.0.26300",
+    "checkout": "26aa0c2816b662cc50068a967523b879be3140d7",
+    "lineEndings": "i/lf    w/crlf  attr/                 \tsim.js\ni/lf    w/crlf  attr/                 \ttests/lib.js"
+  },
+  "fixture": null,
+  "qualification": "ENV-MISMATCH",
+  "checkpoints": false,
+  "coverage": {
+    "PO-G02": {
+      "status": "measured",
+      "basis": "Town-backed realm-calendar-years at completed updates. Numerator uses active declared realm-vs-realm wars, counting each realm once."
+    },
+    "DM-G01/DM-G02/PA-G05": {
+      "status": "measured",
+      "basis": "Baseline and committed endpoint town count and population with explicit undefined ratios for zero baselines."
+    },
+    "rawSettlementYears": {
+      "status": "measured",
+      "basis": "All extant settlement-calendar-years, without raid or donor eligibility filtering."
+    },
+    "rawSettlementPopulationYears": {
+      "status": "measured",
+      "basis": "Pre-update settlement headcount times elapsed calendar years. Excludes wildlife population."
+    },
+    "rawLineageYears": {
+      "status": "measured",
+      "basis": "Extant animal-lineage-calendar-years, without skill eligibility filtering."
+    },
+    "recordedLedger": {
+      "status": "recorded-only",
+      "basis": "Captured at append; absence of a record does not establish absence of an event."
+    },
+    "PO-A01/PA-G01": {
+      "status": "unmeasured",
+      "reason": "Exact declaration risk set is internal to diplomacy, including changing grievances during the update."
+    },
+    "PO-E01/PA-G02": {
+      "status": "unmeasured",
+      "reason": "Implemented raid eligibility is not observed at its decision site."
+    },
+    "PO-E04": {
+      "status": "unmeasured",
+      "reason": "Trade, alliances and peaceful exchanges do not share a verified eligibility predicate."
+    },
+    "PA-G03": {
+      "status": "unmeasured",
+      "reason": "Raw lineage-years are not eligible research-lineage-years."
+    },
+    "DM-E01/PA-G04": {
+      "status": "unmeasured",
+      "reason": "The authorized SETTLE donor accounting is absent from the pinned model."
+    },
+    "DM-S02/PO-E03": {
+      "status": "unmeasured",
+      "reason": "Modeled birth, death and transfers are not fully observable as distinct quantities. Ledger events and net size deltas do not supply those quantities."
+    },
+    "ecologicalTransitions": {
+      "status": "unmeasured",
+      "reason": "Ledger omits some transitions. Life-state observations are endpoint samples only."
+    }
+  },
+  "attemptId": "42631b4d-d08f-4490-9f8c-3a5f04aa5f36",
+  "initial": {
+    "cycle": 0,
+    "risk": {
+      "settlements": 0,
+      "settlementPopulation": 0,
+      "lineages": 0,
+      "realms": 0,
+      "realmsAtWar": 0
+    },
+    "step": 0,
+    "year": 0,
+    "geoYear": 0,
+    "digest": "8eba1b87a7e73cf1",
+    "rng": "53090ae24aadb723",
+    "pace": 0,
+    "pending": null
+  },
+  "resumedFrom": null,
+  "seedProvenance": {
+    "samplingUnit": "natural-origin",
+    "replacement": null,
+    "worldSeed": 4242,
+    "held": "Shared generation settings and normal succession rules"
+  }
+}

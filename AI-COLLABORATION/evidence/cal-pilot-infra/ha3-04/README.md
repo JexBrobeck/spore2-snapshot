@@ -1,0 +1,13 @@
+# CAL scaffold HA3-04a–d
+
+The existing scaffold commit `26aa0c2` descends directly from model pin `c901ab8`. This correction changes the CAL harness and evidence only. No simulation, fixture, threshold or reference changes. Windows x64 Node 24.23.0. The four-cycle engineering check is too short to judge any calibration bands.
+
+| Check | Verdict | Evidence |
+|---|---|---|
+| HA3-04a | PASS | The known-state controls distinguish absent macro lineages, positive plankton, enabled life and active succession. A terminal classification requires observed prior occupation and explicit model life disabled, with observed absence of plankton and macro lineages and no active succession. The prior occupation flag is in checkpoint provenance. No live arm produced extinction. |
+| HA3-04b | PASS for supported exposure collectors. GAP for remaining exact denominators. | Forced eligible/ineligible realm-years, duplicate war exclusion, five-year weighting and zero-baseline handling pass. Real run records 8 town-backed realm-years, 36 settlement-years and 48 animal-lineage-years. Canonical declaration/raid/donor/research eligibility, full peaceful-exchange eligibility and literal birth/death/transfer quantities are marked unmeasured in each instrumented attempt. No rate is calculated from an unsupported denominator. |
+| HA3-04c | PASS on local controls | Real uninterrupted and resumed histories match across 4 cycles and 36 ledger events, including exposure and demography. The uninterrupted, reconstructed and uninstrumented paths have the same final model hash, RNG and clocks. Synthetic failure/timeout controls reject duplicate committed IDs and an altered checkpoint, and discard post-checkpoint and partial-cycle tails. The actual timeout reached step 7128 from 7124 with 0 committed cycles. |
+| HA3-04d | PASS | Conditional continuation identifies stream `p.rs`, continuation seed 17 and retained world seed 4242. The natural-origin run separately records world seed 4242. With GAME pointed at a separate clean checkout, the observed actual fixture path and SHA-256 match the instrumented attempt. |
+| Strict reference mode | ENV-MISMATCH | Exit 2 before starting simulation. No qualified pilot or official runtime parity is claimed. |
+
+The runner and reconstruction commands are documented in `tests/cal/README-pilot-throughput.md`. The evidence contains continuous, stopped, resumed, uninstrumented, natural, strict and timeout attempts. The resumed attempt references the archived cycle-2 checkpoint by SHA-256. The synthetic controls run with `node tests/cal/pilot-throughput-controls.js`. See `verification.json` for the matched run and observed counters. The full historical six-arm matrix was not rerun for this correction.

@@ -1,0 +1,1316 @@
+{
+  "status": "COMPLETE",
+  "reason": null,
+  "plannedCycles": 4,
+  "committedCycle": 4,
+  "attempts": [
+    {
+      "attemptId": "a2c331ce-186f-49c8-8a09-33f4d22beac5",
+      "status": "CENSORED",
+      "afterCycle": 0,
+      "throughCycle": 2,
+      "droppedEventRows": 0,
+      "droppedObservationRows": 0
+    },
+    {
+      "attemptId": "e4dd8b67-6914-4b57-9d92-08f2be2c068c",
+      "status": "COMPLETE",
+      "afterCycle": 2,
+      "throughCycle": 4,
+      "droppedEventRows": 0,
+      "droppedObservationRows": 0
+    }
+  ],
+  "demography": {
+    "initialSettlements": 9,
+    "finalSettlements": 10,
+    "settlementCountRatio": 1.1111111111111112,
+    "initialSettlementPopulation": 3780,
+    "finalSettlementPopulation": 8128,
+    "settlementPopulationRatio": 2.1502645502645503
+  },
+  "seedProvenance": {
+    "samplingUnit": "conditional-continuation",
+    "replacement": "p.rs",
+    "continuationSeed": 17,
+    "worldSeed": 4242,
+    "held": "Saved terrain, ecology, history, other saved streams and streams derived from p.seed"
+  },
+  "coverage": {
+    "PO-G02": {
+      "status": "measured",
+      "basis": "Town-backed realm-calendar-years at completed updates. Numerator uses active declared realm-vs-realm wars, counting each realm once."
+    },
+    "DM-G01/DM-G02/PA-G05": {
+      "status": "measured",
+      "basis": "Baseline and committed endpoint town count and population with explicit undefined ratios for zero baselines."
+    },
+    "rawSettlementYears": {
+      "status": "measured",
+      "basis": "All extant settlement-calendar-years, without raid or donor eligibility filtering."
+    },
+    "rawSettlementPopulationYears": {
+      "status": "measured",
+      "basis": "Pre-update settlement headcount times elapsed calendar years. Excludes wildlife population."
+    },
+    "rawLineageYears": {
+      "status": "measured",
+      "basis": "Extant animal-lineage-calendar-years, without skill eligibility filtering."
+    },
+    "recordedLedger": {
+      "status": "recorded-only",
+      "basis": "Captured at append; absence of a record does not establish absence of an event."
+    },
+    "PO-A01/PA-G01": {
+      "status": "unmeasured",
+      "reason": "Exact declaration risk set is internal to diplomacy, including changing grievances during the update."
+    },
+    "PO-E01/PA-G02": {
+      "status": "unmeasured",
+      "reason": "Implemented raid eligibility is not observed at its decision site."
+    },
+    "PO-E04": {
+      "status": "unmeasured",
+      "reason": "Trade, alliances and peaceful exchanges do not share a verified eligibility predicate."
+    },
+    "PA-G03": {
+      "status": "unmeasured",
+      "reason": "Raw lineage-years are not eligible research-lineage-years."
+    },
+    "DM-E01/PA-G04": {
+      "status": "unmeasured",
+      "reason": "The authorized SETTLE donor accounting is absent from the pinned model."
+    },
+    "DM-S02/PO-E03": {
+      "status": "unmeasured",
+      "reason": "Modeled birth, death and transfers are not fully observable as distinct quantities. Ledger events and net size deltas do not supply those quantities."
+    },
+    "ecologicalTransitions": {
+      "status": "unmeasured",
+      "reason": "Ledger omits some transitions. Life-state observations are endpoint samples only."
+    }
+  },
+  "totalExposure": {
+    "settlementYears": 36,
+    "settlementPopulationYears": 27620,
+    "animalLineageYears": 48,
+    "realmYears": 8,
+    "realmYearsAtWar": 0
+  },
+  "realmTimeAtWar": 0,
+  "events": [
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 1,
+      "step": 7134,
+      "event": {
+        "id": 1,
+        "k": "learned",
+        "y": 148,
+        "text": "The Gripper began to count to five: \"pisheih\"",
+        "p": 16,
+        "pn": "Gripper",
+        "c": [
+          {
+            "w": "flocks and fields asked for counting"
+          }
+        ],
+        "d": {
+          "word": "five"
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 1,
+      "step": 7134,
+      "event": {
+        "id": 2,
+        "k": "learned",
+        "y": 148,
+        "text": "The Gripper began to count to ten: \"yeshe\"",
+        "p": 16,
+        "pn": "Gripper",
+        "c": [
+          {
+            "w": "trade and metal asked for counting past the fingers of a hand"
+          }
+        ],
+        "d": {
+          "word": "ten"
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 1,
+      "step": 7135,
+      "event": {
+        "id": 3,
+        "k": "built",
+        "y": 148,
+        "text": "Ilquer built a harbour",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 1,
+        "tn": "Ilquer",
+        "c": [
+          {
+            "w": "for boats and the catch"
+          }
+        ]
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 1,
+      "step": 7135,
+      "event": {
+        "id": 4,
+        "k": "built",
+        "y": 148,
+        "text": "Nornora built a harbour",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 3,
+        "tn": "Nornora",
+        "c": [
+          {
+            "w": "for boats and the catch"
+          }
+        ]
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 1,
+      "step": 7135,
+      "event": {
+        "id": 5,
+        "k": "built",
+        "y": 148,
+        "text": "Sylgal built a harbour",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 4,
+        "tn": "Sylgal",
+        "c": [
+          {
+            "w": "for boats and the catch"
+          }
+        ]
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 1,
+      "step": 7135,
+      "event": {
+        "id": 6,
+        "k": "built",
+        "y": 148,
+        "text": "Junulmar built a harbour",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 8,
+        "tn": "Junulmar",
+        "c": [
+          {
+            "w": "for boats and the catch"
+          }
+        ]
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 1,
+      "step": 7135,
+      "event": {
+        "id": 7,
+        "k": "built",
+        "y": 148,
+        "text": "Galkorholm built a harbour",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 9,
+        "tn": "Galkorholm",
+        "c": [
+          {
+            "w": "for boats and the catch"
+          }
+        ]
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 1,
+      "step": 7152,
+      "event": {
+        "id": 8,
+        "k": "built",
+        "y": 149,
+        "text": "Zelverholm built a harbour",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 2,
+        "tn": "Zelverholm",
+        "c": [
+          {
+            "w": "for boats and the catch"
+          }
+        ]
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 1,
+      "step": 7152,
+      "event": {
+        "id": 9,
+        "k": "built",
+        "y": 149,
+        "text": "Galhy built a harbour",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 6,
+        "tn": "Galhy",
+        "c": [
+          {
+            "w": "for boats and the catch"
+          }
+        ]
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 1,
+      "step": 7152,
+      "event": {
+        "id": 10,
+        "k": "built",
+        "y": 149,
+        "text": "Galkora built a harbour",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 7,
+        "tn": "Galkora",
+        "c": [
+          {
+            "w": "for boats and the catch"
+          }
+        ]
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 2,
+      "step": 7200,
+      "event": {
+        "id": 11,
+        "k": "flood",
+        "y": 150,
+        "text": "The Gripper measured the sea rising about 29 m at Ilquer",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 1,
+        "tn": "Ilquer",
+        "c": [
+          {
+            "f": "rise",
+            "v": 29,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "co2",
+            "v": 280,
+            "w": "CO2 in the air",
+            "u": " ppm"
+          },
+          {
+            "w": "ice sheets melted"
+          }
+        ],
+        "d": {
+          "rise": 29
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 2,
+      "step": 7200,
+      "event": {
+        "id": 12,
+        "k": "flood",
+        "y": 150,
+        "text": "The sea rose about 29 m at Zelverholm; its people raised dikes 30 m high",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 2,
+        "tn": "Zelverholm",
+        "c": [
+          {
+            "f": "rise",
+            "v": 29,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 23.76,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 29,
+          "dike": 30
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 2,
+      "step": 7200,
+      "event": {
+        "id": 13,
+        "k": "flood",
+        "y": 150,
+        "text": "The sea rose about 29 m at Nornora; its people raised dikes 30 m high",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 3,
+        "tn": "Nornora",
+        "c": [
+          {
+            "f": "rise",
+            "v": 29,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 38.365,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 29,
+          "dike": 30
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 2,
+      "step": 7200,
+      "event": {
+        "id": 14,
+        "k": "flood",
+        "y": 150,
+        "text": "The sea rose about 29 m at Hyfenen; its people raised dikes 30 m high",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 5,
+        "tn": "Hyfenen",
+        "c": [
+          {
+            "f": "rise",
+            "v": 29,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 20.611,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 29,
+          "dike": 30
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 2,
+      "step": 7200,
+      "event": {
+        "id": 15,
+        "k": "flood",
+        "y": 150,
+        "text": "The sea rose about 29 m at Galhy; its people raised dikes 30 m high",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 6,
+        "tn": "Galhy",
+        "c": [
+          {
+            "f": "rise",
+            "v": 29,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 26.174,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 29,
+          "dike": 30
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 2,
+      "step": 7200,
+      "event": {
+        "id": 16,
+        "k": "flood",
+        "y": 150,
+        "text": "The sea rose about 29 m at Galkorholm; its people raised dikes 30 m high",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 9,
+        "tn": "Galkorholm",
+        "c": [
+          {
+            "f": "rise",
+            "v": 29,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 25.761,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 29,
+          "dike": 30
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 2,
+      "step": 7200,
+      "event": {
+        "id": 17,
+        "k": "built",
+        "y": 150,
+        "text": "Hyfenen built a harbour",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 5,
+        "tn": "Hyfenen",
+        "c": [
+          {
+            "w": "for boats and the catch"
+          }
+        ]
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 3,
+      "step": 7248,
+      "event": {
+        "id": 18,
+        "k": "abandoned",
+        "y": 151,
+        "text": "Hyfenen was abandoned",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 5,
+        "tn": "Hyfenen",
+        "c": [
+          {
+            "w": "the sea took its ground"
+          },
+          {
+            "f": "cover",
+            "v": 0,
+            "w": "how many Gripper were left on its ground (0 to 1)",
+            "u": ""
+          }
+        ]
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 3,
+      "step": 7248,
+      "event": {
+        "id": 19,
+        "k": "founded",
+        "y": 151,
+        "text": "The Gripper founded Verhya",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 10,
+        "tn": "Verhya",
+        "c": [
+          {
+            "f": "cover",
+            "v": 1,
+            "w": "how thickly the Gripper lived here (0 to 1)",
+            "u": ""
+          },
+          {
+            "w": "by a great river"
+          },
+          {
+            "w": "the Gripper had Language and Shelter, and room for another town"
+          }
+        ]
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 3,
+      "step": 7248,
+      "event": {
+        "id": 20,
+        "k": "belief",
+        "y": 151,
+        "text": "The Gripper came to believe that the river gives life",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 1,
+        "tn": "Ilquer",
+        "c": [
+          {
+            "f": "river",
+            "v": 1,
+            "w": "share of their towns on a great river",
+            "u": ""
+          },
+          {
+            "e": 16,
+            "w": "they tell: \"In the year 150, the rising sea at Galkorholm\""
+          },
+          {
+            "w": "they tell: \"In the year 151, the hungry years at Galhy, when the poor went without\""
+          },
+          {
+            "w": "a shrine at the river was raised at Ilquer"
+          }
+        ],
+        "d": {
+          "belief": "river"
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 3,
+      "step": 7248,
+      "event": {
+        "id": 21,
+        "k": "flood",
+        "y": 151,
+        "text": "The Gripper measured the sea rising about 25 m at Ilquer",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 1,
+        "tn": "Ilquer",
+        "c": [
+          {
+            "f": "rise",
+            "v": 25,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "co2",
+            "v": 280,
+            "w": "CO2 in the air",
+            "u": " ppm"
+          },
+          {
+            "w": "ice sheets melted"
+          }
+        ],
+        "d": {
+          "rise": 25
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 3,
+      "step": 7248,
+      "event": {
+        "id": 22,
+        "k": "flood",
+        "y": 151,
+        "text": "The sea rose about 25 m at Zelverholm; its people raised dikes 30 m high",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 2,
+        "tn": "Zelverholm",
+        "c": [
+          {
+            "f": "rise",
+            "v": 25,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 1,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 25,
+          "dike": 30
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 3,
+      "step": 7248,
+      "event": {
+        "id": 23,
+        "k": "flood",
+        "y": 151,
+        "text": "The sea rose about 25 m at Nornora; its people raised dikes 30 m high",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 3,
+        "tn": "Nornora",
+        "c": [
+          {
+            "f": "rise",
+            "v": 25,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 13.365,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 25,
+          "dike": 30
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 3,
+      "step": 7248,
+      "event": {
+        "id": 24,
+        "k": "flood",
+        "y": 151,
+        "text": "The sea rose about 25 m at Galhy; its people raised dikes 30 m high",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 6,
+        "tn": "Galhy",
+        "c": [
+          {
+            "f": "rise",
+            "v": 25,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 1.174,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 25,
+          "dike": 30
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 3,
+      "step": 7248,
+      "event": {
+        "id": 25,
+        "k": "flood",
+        "y": 151,
+        "text": "The sea rose about 25 m at Galkorholm; its people raised dikes 30 m high",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 9,
+        "tn": "Galkorholm",
+        "c": [
+          {
+            "f": "rise",
+            "v": 25,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 1,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 25,
+          "dike": 30
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 3,
+      "step": 7248,
+      "event": {
+        "id": 26,
+        "k": "flood",
+        "y": 151,
+        "text": "The sea rose about 25 m at Verhya, and its people had nowhere higher to go",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 10,
+        "tn": "Verhya",
+        "c": [
+          {
+            "f": "rise",
+            "v": 25,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 14.161,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 25
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 3,
+      "step": 7248,
+      "event": {
+        "id": 27,
+        "k": "built",
+        "y": 151,
+        "text": "Verhya built a storage pits",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 10,
+        "tn": "Verhya",
+        "c": [
+          {
+            "w": "to keep the surplus"
+          }
+        ]
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 4,
+      "step": 7296,
+      "event": {
+        "id": 28,
+        "k": "founded",
+        "y": 152,
+        "text": "The Gripper founded Verpela",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 11,
+        "tn": "Verpela",
+        "c": [
+          {
+            "f": "cover",
+            "v": 1,
+            "w": "how thickly the Gripper lived here (0 to 1)",
+            "u": ""
+          },
+          {
+            "w": "by a great river"
+          },
+          {
+            "w": "the Gripper had Language and Shelter, and room for another town"
+          }
+        ]
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 4,
+      "step": 7296,
+      "event": {
+        "id": 29,
+        "k": "flood",
+        "y": 152,
+        "text": "The Gripper measured the sea rising about 6 m at Ilquer",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 1,
+        "tn": "Ilquer",
+        "c": [
+          {
+            "f": "rise",
+            "v": 6,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "co2",
+            "v": 280,
+            "w": "CO2 in the air",
+            "u": " ppm"
+          },
+          {
+            "w": "ice sheets melted"
+          }
+        ],
+        "d": {
+          "rise": 6
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 4,
+      "step": 7296,
+      "event": {
+        "id": 30,
+        "k": "flood",
+        "y": 152,
+        "text": "The sea rose about 6 m at Zelverholm; its people raised dikes 30 m high",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 2,
+        "tn": "Zelverholm",
+        "c": [
+          {
+            "f": "rise",
+            "v": 6,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 1,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 6,
+          "dike": 30
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 4,
+      "step": 7296,
+      "event": {
+        "id": 31,
+        "k": "flood",
+        "y": 152,
+        "text": "The sea rose about 6 m at Nornora; its people raised dikes 30 m high",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 3,
+        "tn": "Nornora",
+        "c": [
+          {
+            "f": "rise",
+            "v": 6,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 7.365,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 6,
+          "dike": 30
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 4,
+      "step": 7296,
+      "event": {
+        "id": 32,
+        "k": "flood",
+        "y": 152,
+        "text": "The sea rose about 6 m at Galhy; its people raised dikes 30 m high",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 6,
+        "tn": "Galhy",
+        "c": [
+          {
+            "f": "rise",
+            "v": 6,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 1,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 6,
+          "dike": 30
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 4,
+      "step": 7296,
+      "event": {
+        "id": 33,
+        "k": "flood",
+        "y": 152,
+        "text": "The sea rose about 6 m at Galkorholm; its people raised dikes 30 m high",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 9,
+        "tn": "Galkorholm",
+        "c": [
+          {
+            "f": "rise",
+            "v": 6,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 1,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 6,
+          "dike": 30
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 4,
+      "step": 7296,
+      "event": {
+        "id": 34,
+        "k": "migrated",
+        "y": 152,
+        "text": "About 27 of the Gripper fled the rising sea at Verhya to Galkora",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 10,
+        "tn": "Verhya",
+        "x": 7,
+        "xn": "Galkora",
+        "q": 16,
+        "qn": "Gripper",
+        "c": [
+          {
+            "f": "rise",
+            "v": 6,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 8.161,
+            "w": "height of the town above the sea",
+            "u": " m"
+          },
+          {
+            "w": "they could not build dikes"
+          }
+        ],
+        "d": {
+          "n": 27
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 4,
+      "step": 7296,
+      "event": {
+        "id": 35,
+        "k": "flood",
+        "y": 152,
+        "text": "The sea rose about 6 m at Verpela, and its people had nowhere higher to go",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 11,
+        "tn": "Verpela",
+        "c": [
+          {
+            "f": "rise",
+            "v": 6,
+            "w": "metres the sea rose",
+            "u": " m"
+          },
+          {
+            "f": "height",
+            "v": 12.539,
+            "w": "height of the town above the sea",
+            "u": " m"
+          }
+        ],
+        "d": {
+          "rise": 6
+        }
+      }
+    },
+    {
+      "family": "F-M",
+      "seed": 17,
+      "cycle": 4,
+      "step": 7296,
+      "event": {
+        "id": 36,
+        "k": "built",
+        "y": 152,
+        "text": "Verpela built a storage pits",
+        "p": 16,
+        "pn": "Gripper",
+        "t": 11,
+        "tn": "Verpela",
+        "c": [
+          {
+            "w": "to keep the surplus"
+          }
+        ]
+      }
+    }
+  ],
+  "observations": [
+    {
+      "cycle": 1,
+      "updates": [
+        {
+          "step": 7152,
+          "fromYear": 148,
+          "toYear": 149,
+          "risk": {
+            "settlements": 9,
+            "settlementPopulation": 5522,
+            "lineages": 12,
+            "realms": 2,
+            "realmsAtWar": 0
+          },
+          "exposure": {
+            "settlementYears": 9,
+            "settlementPopulationYears": 5522,
+            "animalLineageYears": 12,
+            "realmYears": 2,
+            "realmYearsAtWar": 0
+          }
+        }
+      ],
+      "life": {
+        "macroLineages": 34,
+        "plankton": true,
+        "succession": false,
+        "lifeEnabled": true,
+        "observedOccupied": true,
+        "terminal": false
+      },
+      "endpoint": {
+        "settlements": 9,
+        "settlementPopulation": 6816,
+        "lineages": 12,
+        "realms": 2,
+        "realmsAtWar": 0
+      }
+    },
+    {
+      "cycle": 2,
+      "updates": [
+        {
+          "step": 7200,
+          "fromYear": 149,
+          "toYear": 150,
+          "risk": {
+            "settlements": 9,
+            "settlementPopulation": 6816,
+            "lineages": 12,
+            "realms": 2,
+            "realmsAtWar": 0
+          },
+          "exposure": {
+            "settlementYears": 9,
+            "settlementPopulationYears": 6816,
+            "animalLineageYears": 12,
+            "realmYears": 2,
+            "realmYearsAtWar": 0
+          }
+        }
+      ],
+      "life": {
+        "macroLineages": 34,
+        "plankton": true,
+        "succession": false,
+        "lifeEnabled": true,
+        "observedOccupied": true,
+        "terminal": false
+      },
+      "endpoint": {
+        "settlements": 9,
+        "settlementPopulation": 7683,
+        "lineages": 12,
+        "realms": 2,
+        "realmsAtWar": 0
+      }
+    },
+    {
+      "cycle": 3,
+      "updates": [
+        {
+          "step": 7248,
+          "fromYear": 150,
+          "toYear": 151,
+          "risk": {
+            "settlements": 9,
+            "settlementPopulation": 7683,
+            "lineages": 12,
+            "realms": 2,
+            "realmsAtWar": 0
+          },
+          "exposure": {
+            "settlementYears": 9,
+            "settlementPopulationYears": 7683,
+            "animalLineageYears": 12,
+            "realmYears": 2,
+            "realmYearsAtWar": 0
+          }
+        }
+      ],
+      "life": {
+        "macroLineages": 34,
+        "plankton": true,
+        "succession": false,
+        "lifeEnabled": true,
+        "observedOccupied": true,
+        "terminal": false
+      },
+      "endpoint": {
+        "settlements": 9,
+        "settlementPopulation": 7599,
+        "lineages": 12,
+        "realms": 2,
+        "realmsAtWar": 0
+      }
+    },
+    {
+      "cycle": 4,
+      "updates": [
+        {
+          "step": 7296,
+          "fromYear": 151,
+          "toYear": 152,
+          "risk": {
+            "settlements": 9,
+            "settlementPopulation": 7599,
+            "lineages": 12,
+            "realms": 2,
+            "realmsAtWar": 0
+          },
+          "exposure": {
+            "settlementYears": 9,
+            "settlementPopulationYears": 7599,
+            "animalLineageYears": 12,
+            "realmYears": 2,
+            "realmYearsAtWar": 0
+          }
+        }
+      ],
+      "life": {
+        "macroLineages": 34,
+        "plankton": true,
+        "succession": false,
+        "lifeEnabled": true,
+        "observedOccupied": true,
+        "terminal": false
+      },
+      "endpoint": {
+        "settlements": 10,
+        "settlementPopulation": 8128,
+        "lineages": 12,
+        "realms": 2,
+        "realmsAtWar": 0
+      }
+    }
+  ]
+}
