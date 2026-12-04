@@ -2,7 +2,7 @@
 // at load time each part only uses names declared in itself or an earlier part (functions are hoisted only within their own file); no two parts declare the same name.
 const fs = require('fs'), path = require('path'), T = require('./lib.js'), { check, done, acornGate } = T;
 const ROOT = path.resolve(__dirname, '..'), html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-let acorn = null; try { acorn = require('acorn'); } catch (e) { try { acorn = require('/tmp/ac/node_modules/acorn'); } catch (e2) {} }
+const acorn = T.acornModule(); /* GR-F1: the gate's one resolver, so acornGate() and this analysis agree on the module */
 const srcs = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
 check('Every script the page names exists', srcs.every(f => fs.existsSync(path.join(ROOT, f))), 'all present', srcs.filter(f => !fs.existsSync(path.join(ROOT, f))).join(', ') || `${srcs.length} found`);
 const m = html.match(/const BOOT = (\[[^\]]+\])/), BOOT = m ? JSON.parse(m[1]) : [];

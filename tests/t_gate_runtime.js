@@ -61,11 +61,13 @@ const actual = Runtime.check();
 if (actual.ok) {
   const runs = ['t_herds', 't_knowhow', 't_towns'].map(t => child(t + '-probe.js', `require(${JSON.stringify(path.join(ROOT, 'tests', t + '.js'))});`));
   check('GR-A01 the qualified runtime executes all three exact-world assertions and they pass', runs.every(r => r.status === 0 && /exactly the reference world — expected 1738def7c7ddf5d5/.test(r.out)), '3 exact assertions PASS', JSON.stringify(runs.map(r => r.status)));
+  /* GR-F2: the planted defect is a wrong expectation, so the line prints the expectation it actually compared. */
   const corrupt = child('corrupt.js', `
 const T = require(${JSON.stringify(path.join(ROOT, 'tests/lib.js'))});
-T.exactWorld('deliberately corrupted expectation', () => T.check('corrupted expectation', 'not-the-reference' === '1738def7c7ddf5d5', '1738def7c7ddf5d5', 'not-the-reference'));
+const PLANTED_EXPECTATION = 'not-the-reference';
+T.exactWorld('deliberately corrupted expectation', () => T.check('corrupted expectation', T.Runtime.REF.reference_hash === PLANTED_EXPECTATION, PLANTED_EXPECTATION, T.Runtime.REF.reference_hash));
 T.done();`);
-  check('GR-A04 a corrupted expectation under the qualified runtime is FAIL exit 1, never ENV-MISMATCH', corrupt.status === 1 && /FAIL corrupted expectation/.test(corrupt.out) && !/ENV-MISMATCH/.test(corrupt.out), 'exit 1', JSON.stringify({ status: corrupt.status }));
+  check('GR-A04 a corrupted expectation under the qualified runtime is FAIL exit 1, never ENV-MISMATCH', corrupt.status === 1 && /FAIL corrupted expectation — expected not-the-reference, measured 1738def7c7ddf5d5/.test(corrupt.out) && !/ENV-MISMATCH/.test(corrupt.out), 'exit 1, expected not-the-reference', JSON.stringify({ status: corrupt.status }));
 } else {
   /* Report the suite as incomplete, not green: the two real-runtime checks did not execute. */
   T.envGate('GR-A01/GR-A04 real qualified runtime', { identity: actual.environment, requireAcorn: false });

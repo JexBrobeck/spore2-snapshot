@@ -8,12 +8,23 @@
 |---|---|
 | `tests/REFERENCE-RUNTIME.json` | Qualified identity: Linux x64, Node 24.23.0, V8 13.6.233.17-node.66, binary sha256 `20cde0…35ec7`, required `acorn`, reference hash `1738def7c7ddf5d5`. |
 | `.nvmrc` | `24.23.0` for a local match. |
-| `tests/reference-runtime.js` | Pure gate: compares platform/arch/Node/V8 (and acorn when required) and reports `{ok, reasons, environment, executed:false, skipped}`. No digest participates in the decision. Adds `exitCode()` and `caught()` (only exit 1 is a caught planted defect). |
+| `tests/reference-runtime.js` | Pure gate: compares platform/arch/Node/V8 (and acorn when required) and reports `{ok, reasons, environment, executed:false, skipped}`. No digest participates in the decision. Adds `exitCode()` and `caught()` (only exit 1 is a caught planted defect). Holds the suite's **one acorn resolver**, `acornModule()` (GR-F1): installed `acorn`, else `$ACORN_PATH`, else `/tmp/ac/node_modules/acorn`; `hasAcorn()`, `acornVersion()` and `t_loadorder` all use it. The resolver is documented in `REFERENCE-RUNTIME.json` → `dependency_resolution.acorn`. |
 | `tests/lib.js` | `exactWorld()` / `envGate()` / `acornGate()`; a skipped exact check is counted as skipped, never passed; `done()` exits 2 for ENV-MISMATCH, 1 for a genuine failure or zero executed checks, 0 otherwise. |
 | `tests/t_herds.js`, `tests/t_knowhow.js`, `tests/t_towns.js` | Only the exact-world assertion (including its setup and hash) is wrapped in `exactWorld`; every behavioural check still runs on every runtime. |
-| `tests/t_loadorder.js` | Missing acorn is `SKIP … ENV-MISMATCH` and exit 2 before the load-order analysis; it is no longer a FAIL check. |
+| `tests/t_loadorder.js` | Missing acorn is `SKIP … ENV-MISMATCH` and exit 2 before the load-order analysis; it is no longer a FAIL check. Its private `require('acorn')` / `/tmp/ac` fallback is gone: it parses with the gate's resolver, so what the gate accepts is what the analysis gets (GR-F1). |
 | `tests/run.js` | Propagates child exit 2 as overall exit 2, genuine failure 1, complete pass 0; records per-test `status`, `environment` (the child identity when it reported one), `executed{passed,failed}`, `skipped`, `envMismatch`; prints the run environment identity line; planted mode counts only exit 1. Adds `t_gate_runtime` to the full tier. |
 | `tests/t_gate_runtime.js` | GR-A01…A12 suite; pure cases use injected identities and child processes, so the gate can be exercised without pretending this host is qualified. |
+
+## Director review: GR-F1 and GR-F2 (applied)
+
+| ID | Fix |
+|---|---|
+| GR-F1 | One shared acorn resolver: `reference-runtime.js` exports `acornModule()`, `lib.js` re-exports it, and `t_loadorder` parses with it. The order — installed package, `$ACORN_PATH`, `/tmp/ac` — and its use by the gate and by `t_loadorder` are recorded in the manifest, so a future host can reproduce the qualification without reading the source. |
+| GR-F2 | The planted FAIL compared the reference hash with a literal and printed the reference as "expected". It now compares the reference hash with a named corrupt expectation and prints the expectation it compared: `FAIL corrupted expectation — expected not-the-reference, measured 1738def7c7ddf5d5`. GR-A04 asserts that exact line, so a misprinted expectation can no longer pass. Reproduced on this host with an injected qualified identity: exit 1, that line (`/tmp/gr-f2-probe.js`, not committed). |
+
+## Qualified runtime result (Director, `1b08e92`)
+
+The Director's qualification run — `GATE-RUNTIME-DIRECTOR-QUALIFICATION-1b08e92.md` — recorded GR-A01 exit 0 with all three exact-world assertions PASS, a planted bad expectation exit 1, and Node 22 exit 2. That run predates these two fixes; GR-A04's assertion changed (GR-F2), so it needs one re-run at the pushed commit. Nothing else in the gate changed.
 
 ## Checks executed here
 
@@ -25,7 +36,7 @@ This host has no Node executable (Bun 1.4.2, Node identity 26.3.0, win32-x64). I
 | `bun tests/t_herds.js` | behavioural checks **3 passed, 0 failed**, exact-world **1 skipped**, **exit 2**; log ends with the ENV-MISMATCH record. Log: `t_herds.log`. |
 | `bun tests/run.js --only t_herds` | **exit 2**, table `INCOMPLETE: 0 of 1 tests, 3 checks passed, 0 failed, 1 skipped`; mismatch printed. Log: `run-t_herds.log`. |
 | `bun tests/cal/fate_hash_cause.js` | Runs unchanged; exit 1 on this unqualified host (`with archive 6342544e…`, `without 8e2cea2c…`, reference `ecec09ef…`), which is the expected unqualified world digest, not an assertion about the gate. Log: `fate_hash_cause.log`. |
-| `bun tests/t_loadorder.js` | 5 passed, exit 0 (Bun ships acorn 8.19.0, so the missing-dependency path could not be exercised live). |
+| `bun tests/t_loadorder.js` | 5 passed, exit 0 via the shared resolver (`t_loadorder.log`). Bun ships acorn 8.19.0, so the missing-dependency path still could not be exercised live; GR-A05 covers it with an injected identity. |
 | `git diff --name-only 61b09cd -- tests/fixtures tests/cal sim.js culture.js saves.js speech.js closeup.js frame.js frontdoor.js story.js` | empty. |
 
 ## GR-A01…A12 disposition

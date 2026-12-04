@@ -2,20 +2,30 @@
  *
  * ENV-MISMATCH is decided from environment identity only, before any exact-world assertion runs. It is never
  * inferred from an unexpected world digest: a qualified runtime with a wrong hash is a genuine FAIL (exit 1).
- * Pure except for reading process.versions/platform/arch and asking Node whether acorn resolves, so the rule
- * can be exercised with injected identities in tests/t_gate_runtime.js.
+ * Pure except for reading process.versions/platform/arch and resolving acorn, so the rule can be exercised
+ * with injected identities in tests/t_gate_runtime.js.
  */
 'use strict';
 
 const REF = require('./REFERENCE-RUNTIME.json');
 const EXIT = { pass: 0, fail: 1, incomplete: 2 };
 
-function hasAcorn() {
-  try { require.resolve('acorn'); return true; } catch (e) { return false; }
+/* GR-F1: the one acorn resolver. The gate and every check that parses with acorn go through this, so a
+ * dependency the gate accepts is the same module the check gets. Order: the installed package, then
+ * $ACORN_PATH (a package root or module file), then the historical /tmp/ac fallback. Documented in
+ * REFERENCE-RUNTIME.json (dependency_resolution.acorn). */
+const ACORN_CANDIDATES = ['acorn', process.env.ACORN_PATH, '/tmp/ac/node_modules/acorn'].filter(Boolean);
+
+function acornModule() {
+  for (const p of ACORN_CANDIDATES) { try { return require(p); } catch (e) { /* try the next candidate */ } }
+  return null;
 }
 
+function hasAcorn() { return !!acornModule(); }
+
 function acornVersion() {
-  try { return require('acorn/package.json').version || 'present'; } catch (e) { return null; }
+  const m = acornModule();
+  return m ? (m.version || 'present') : null;
 }
 
 /** Identity of this process, or of the injected identity when a test supplies one. */
@@ -76,4 +86,4 @@ function parseEnvLine(line) {
   try { return JSON.parse(m[1]); } catch (e) { return { envMismatch: m[1] }; }
 }
 
-module.exports = { REF, EXIT, identity, check, record, exitCode, caught, hasAcorn, acornVersion, parseEnvLine };
+module.exports = { REF, EXIT, identity, check, record, exitCode, caught, acornModule, hasAcorn, acornVersion, parseEnvLine };

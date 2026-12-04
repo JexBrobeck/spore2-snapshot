@@ -67,4 +67,6 @@ function invariants(p) {
 /** Area-weighted global mean of a whole-map field, computed here from latitude alone (not by the code under test). */
 function globalMean(p, a) { let s = 0, w = 0; for (let j = 0; j < p.H; j++) { const lat = ((j + 0.5) / p.H - 0.5) * Math.PI, c = Math.cos(lat); for (let i = 0; i < p.W; i++) { s += a[j * p.W + i] * c; w += c; } } return s / w; }
 const counts = p => ({ species: (p.species || []).length, fungi: (p.fungi || []).length, animals: (p.animals || []).length, towns: (p.settlements || []).length });
-module.exports = { GAME, S, Saves, Runtime, check, num, done, envGate, exactWorld, acornGate, planet, steps, fp, roundTrip, openFixture, fixtures, invariants, globalMean, counts, tier: process.env.TIER || 'quick' };
+/* GR-F1: checks that parse with acorn take the gate's resolver, never their own require path. */
+const acornModule = Runtime.acornModule;
+module.exports = { GAME, S, Saves, Runtime, check, num, done, envGate, exactWorld, acornGate, acornModule, planet, steps, fp, roundTrip, openFixture, fixtures, invariants, globalMean, counts, tier: process.env.TIER || 'quick' };
