@@ -149,6 +149,7 @@
   const PENDING_NEWS = new WeakMap();
   const PENDING_PREDATION = new WeakMap();
   const PREDATION_MEMORY_WEIGHT = 0.3;
+  const MAX_PENDING_PREDATION = 128;
   const canSharePredationMemory = (P, sp) => sp.skills?.language && P.settlements?.some(town => town.sp === sp.id);
   const PENDING_IDEAS = new WeakMap();
   const TILEMEM = new WeakMap(); /* build 104: what a tile's animals went through, kept beside the planet for the next visit (never saved, never read by the world) */
@@ -770,7 +771,10 @@
       counts[field] = Math.min(500, counts[field] + 1);
     }
     get hasPendingPredationMemory() {
-      return Boolean(PENDING_PREDATION.get(this)?.size);
+      return Boolean(PENDING_PREDATION.get(this)?.stories.length);
+    }
+    get droppedPredationMemoryCount() {
+      return PENDING_PREDATION.get(this)?.dropped || 0;
     }
     recordPredation(sp, text) {
       if (AUTONOMOUS_PATCHES.has(this)) {
@@ -778,10 +782,10 @@
         return;
       }
       let pending = PENDING_PREDATION.get(this);
-      if (!pending) PENDING_PREDATION.set(this, pending = new Map());
-      // One story per lineage gets reinforced within a visit. Retain the latest wording.
-      const weight = (pending.get(sp)?.weight || 0) + PREDATION_MEMORY_WEIGHT;
-      pending.set(sp, { text, weight });
+      if (!pending) PENDING_PREDATION.set(this, pending = { stories: [], dropped: 0 });
+      // Keep the first 128 witness reports in order. Count later reports without storing their contents.
+      if (pending.stories.length === MAX_PENDING_PREDATION) pending.dropped++;
+      else pending.stories.push({ sp, text });
     }
     intervene(chosen) {
       const P = this.P, pend = this.pending || {}, parts = [];
@@ -819,11 +823,12 @@
       }
       PENDING_NEWS.delete(this);
       const memory = Mem();
-      for (const [sp, { text, weight }] of PENDING_PREDATION.get(this) || []) {
-        if (P.animals.includes(sp) && canSharePredationMemory(P, sp) && memory?.remember(P, sp, 'story', text, weight)) {
-          parts.push(`shared a story of a hunt with the ${sp.name}`);
-        }
+      const sharedPredation = new Set();
+      for (const { sp, text } of PENDING_PREDATION.get(this)?.stories || []) {
+        if (P.animals.includes(sp) && canSharePredationMemory(P, sp) &&
+            memory?.remember(P, sp, 'story', text, PREDATION_MEMORY_WEIGHT)) sharedPredation.add(sp);
       }
+      for (const sp of sharedPredation) parts.push(`shared a story of a hunt with the ${sp.name}`);
       PENDING_PREDATION.delete(this);
       if (ids.length || brain) P.watchedChanges = (P.watchedChanges || 0) + ids.length + (brain ? 1 : 0);
       if (!parts.length) return '';

@@ -78,7 +78,7 @@ module.exports = async (page, log) => {
     const stayedLocal=JSON.stringify(sp.memory)===before;
     patchCard();
     const button=q('[data-intervene]');
-    const offered=!!button && /share a story of a hunt/.test(button.parentElement.textContent);
+    const offered=!!button && /share witnessed hunts/.test(button.parentElement.textContent);
     button?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
     return {offered,stayedLocal,shared:JSON.stringify(sp.memory)!==before,pending:patch.hasPendingPredationMemory};
   });

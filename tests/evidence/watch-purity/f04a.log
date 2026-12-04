@@ -1,0 +1,12 @@
+PASS WP-F04 witnessed predation still has local effects
+PASS WP-F04 passive predation preserves lineage memory, authoritative state and RNG
+PASS WP-F04 reopening discards the watched story
+PASS WP-F04 autonomous Roamer immediately applies the matched witnessed story
+PASS WP-F04 explicit Intervene applies the same story as the Roamer
+PASS WP-F04 explicit Intervene clears and cannot replay the pending story
+PASS WP-F04 Intervene drops a story if the lineage no longer has a settlement
+PASS WP-F04a one death with two witnesses applies two original strengthening increments — expected [{"kind":"story","text":"the tale of #5, caught by a matched predator","w0":0.6499999999999999,"t":106,"year":148,"geo":0}], measured [{"kind":"story","text":"the tale of #5, caught by a matched predator","w0":0.6499999999999999,"t":106,"year":148,"geo":0}]
+PASS WP-F04a distinct deaths matching older stories replay through ordered remember calls at the same time — expected [{"kind":"story","text":"the tale of #6, caught by a matched predator","w0":1.5872892787909723,"t":106,"year":148,"geo":0},{"kind":"story","text":"the tale of #6, caught by a matched predator","w0":2,"t":46,"year":88,"geo":0}], measured [{"kind":"story","text":"the tale of #6, caught by a matched predator","w0":1.5872892787909723,"t":106,"year":148,"geo":0},{"kind":"story","text":"the tale of #6, caught by a matched predator","w0":2,"t":46,"year":88,"geo":0}]
+PASS WP-F04a overflow keeps the first 128 reports and clears the dropped count on Intervene
+10 passed, 0 failed
+NUMBERS {}
