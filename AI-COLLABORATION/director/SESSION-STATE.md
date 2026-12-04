@@ -14,7 +14,7 @@
 | # | Candidate | Owner | Base → pin | Status | Next required step |
 |---|---|---|---|---|---|
 | 1 | PHONE-FIT-001 | Freebuff | `61b09cd` → `29c340b` (code `4755c61`) | evidence checkpoint, **not green** | PF-A15f harness discriminator (DIR-D128) plus the PF-A13 crumb fix, then the delta audit |
-| 2 | WHY-SUBJECT-001 | Freebuff | `61b09cd` → `68e393d` | returned | Rebase onto `main` after PHONE-FIT merges, narrow round, then delta audit |
+| 2 | WHY-SUBJECT-001 | Freebuff | `68e393d` → r2 (stacked on PHONE-FIT r2) | **narrow round in progress** (WS-F01–F03, DIR-D149) | Audit after PHONE-FIT merges; rebase onto that main first |
 | 3 | PHONE-LAYOUT-002 | Freebuff | — | spec (with Amendment A, plus L-09) | Starts after WHY-SUBJECT |
 | 4 | LIVING-GLOBE-001 | Freebuff | `ddc9503` → `bbc8a5b` | held (stale base) | **Rebuild on the accepted `main`** after #3; both test registries kept; LG-Q1…Q6 on the exact tree |
 | 5 | CELL-STAGE-001 | Freebuff | — | spec (Amendment A) | After #4 |
