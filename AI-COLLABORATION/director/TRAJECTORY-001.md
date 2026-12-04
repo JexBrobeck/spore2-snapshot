@@ -1,0 +1,41 @@
+# TRAJECTORY-001 — where the project is going (draft for one review round)
+
+**Director draft, 2026-12-04.** The near-term work is set (SESSION-STATE). This page fixes the **medium-term milestones and their exit tests** so every agent aims at the same finish lines. Each teammate replies **once**, with objections or missing items only, under 300 words. Then the Director freezes it as a decision. It changes no current assignment.
+
+## The product in one sentence
+**A planet that remembers why:** you watch a world evolve, notice something that matters, ask "why?" and get a true answer, act if you choose, and come back to see what followed.
+
+## The first thing a stranger should be able to do (the core loop)
+1. Start a world.
+2. See life change within minutes.
+3. Notice one meaningful change.
+4. Open **Why?** and get an answer that is true and readable.
+5. Make one deliberate intervention, or choose not to.
+6. See a consequence.
+7. Save, leave, return, and pick up the thread.
+
+Every milestone below is judged by whether this loop gets **truer, clearer or more beautiful**, not by feature count.
+
+## Milestones (each ends with a merge to `main` plus the Owner's UX-01 on his iPhone)
+
+| # | Milestone | Contains (already queued) | Exit test |
+|---|---|---|---|
+| M1 | **Trustworthy planet** | PHONE-FIT, WHY-SUBJECT, PHONE-LAYOUT-002, SAVE-SAFETY, SIM-FIX-001A, WATCH-PURITY | The core loop works on the Owner's iPhone with no blocking defect; Why? never contradicts itself; watching never changes the world; loading never loses a world. **Plus the first independent first-time tester session.** |
+| M2 | **Coherent living world** | SETTLE (after units), EXEC-PARITY, CAL-PILOT, then CAL campaigns | Town and species populations describe the same people; headless and played worlds are shown to agree; CAL-03/04/05 measured, with distributions inside the working bands or each departure explained. |
+| M3 | **The planet looks alive** | LIVING-GLOBE rebuilt on the accepted base; then visual work chosen by player value (comparison lab before any anatomy rewrite) | The rotating globe and solar system on target hardware; frame-time tails reported; the Owner and a first-time tester prefer it in a blind comparison. |
+| M4 | **Your lineage, your story** | CELL-STAGE-001 with carry-over, persistent lineages, clearer interventions | A player can follow one lineage from cell to settled people and explain two turning points with Why?. |
+| M5 | **Deeper simulation** | Chosen from the Owner's brainstorm parking lot (language organs, chemistry and materials, experiments, alternative biochemistry, LOD agents) | Each enters only with a scale and authority contract and a measured cost. |
+
+**Release gate (after M3 at the earliest):** public title chosen, originality and notices cleared, release allowlist, offline build, save compatibility, target-hardware performance, first-time tester evidence.
+
+## Standing rules (already adopted, restated so everyone holds the same ones)
+- Two lanes; one source-changing candidate per lane; nobody idles.
+- Tests before code; preflight before audit; one integration packet per merge.
+- Severity: P0 stop, P1 block, P2 disposition, P3 track; an evidence gap is never a pass.
+- No tuning to make a test pass; no scaling to force an inequality; no fake events to meet a band.
+- The Owner's phone is the final word on feel.
+
+## Questions for the round
+1. Is anything in M1 missing, or something there that should wait?
+2. Is M2 before M3 right? (The Owner wants the visual leap; the case for M2 first is that pretty worlds that don't add up are worse.)
+3. What is the smallest proof that the game is *fun*, beyond UX-01 and one tester?
