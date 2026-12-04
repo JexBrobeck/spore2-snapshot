@@ -130,7 +130,12 @@ module.exports = async (page, log, env = {}) => {
     toast = await page.evaluate(() => { const b = document.querySelector('.fr-banner'); if (!b) return null; const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { x: r.x, y: r.y, r: r.right, b: r.bottom, w: r.width, h: r.height, top: !!(e && (e === b || b.contains(e))), z: getComputedStyle(b).zIndex }; });
     if (!toast) await s(400);
   }
-  check('PF-A13 toast inside the viewport and above every card', !!(toast && within(toast, W, H) && toast.top), JSON.stringify(toast));
+    let toastClear = null;
+    if (toast) {
+      const others = {}; for (const [k, sel] of Object.entries({ advice: '#advice', crumbs: '#crumbs', time: '.fr-time' })) others[k] = await rect(sel);
+      toastClear = Object.entries(others).filter(([, r]) => r && overlaps(toast, r)).map(([k, r]) => `${k}=${overlaps(toast, r)}px²`);
+    }
+    check('PF-A13 toast inside the viewport, topmost, and clear of Next card, crumb and clock', !!(toast && within(toast, W, H) && toast.top && toastClear && toastClear.length === 0), JSON.stringify({ ...toast, overlaps: toastClear }));
 
   // ---------- PF-A6: no intersections between the bands (collapsed) ----------
   await page.evaluate(() => { if (document.getElementById('stage').classList.contains('rail-open')) document.querySelector('.fr-railtoggle').click(); });
@@ -169,10 +174,17 @@ module.exports = async (page, log, env = {}) => {
       sel = await page.evaluate(() => String(window.getSelection ? getSelection().toString() : ''));
     }
     let mapSel = 'not run'; const mr = await rect('#map'); if (mr) { await longPress(mr.x + mr.w * 0.62, mr.y + mr.h * 0.62, 700); mapSel = await page.evaluate(() => String(window.getSelection ? getSelection().toString() : '')); }
+    /* the filmed selection was on the probe card's readout */
+    await ensureSurface();
+    await page.evaluate(() => { const b = document.querySelector('.fr-tool[data-ftool="inspect"]'); if (b) b.click(); });
+    const pa = await bestAnimal(); const ps = pa ? await spotFor(pa.k) : null; if (ps) { await tapMap(ps.x, ps.y); await s(700); }
+    if (!(await rect('#probe'))) { const fx = await page.evaluate(({ W, H }) => { for (const p of [[W * 0.65, H * 0.35], [W * 0.6, H * 0.3], [W * 0.7, H * 0.45]]) { const e = document.elementFromPoint(p[0], p[1]); if (e && e.id === 'map') return { x: p[0], y: p[1] }; } return null; }, { W, H }); if (fx) { await tapMap(fx.x, fx.y); await s(700); } }
+    let probeSel = 'not run'; const pr = await rect('#probe'); if (pr) { await longPress(pr.x + 12, pr.y + Math.min(24, pr.h / 3), 700); probeSel = await page.evaluate(() => String(window.getSelection ? getSelection().toString() : '')); }
     const css = await page.evaluate(() => { const st = document.getElementById('stage'), cs = getComputedStyle(st); const f = document.querySelector('#find') || document.querySelector('input:not([type=hidden])'); const fs = f ? getComputedStyle(f) : null; return { ui: cs.userSelect || cs.webkitUserSelect || '', callout: cs.webkitTouchCallout || '', field: fs ? (fs.userSelect || fs.webkitUserSelect || '') : 'no field' }; });
     check('PF-A12a 700 ms long press on a panel selects no UI text', ar || sr ? sel === '' : null, JSON.stringify(sel));
     check('PF-A12b 700 ms long press on the map selects no text', mr ? mapSel === '' : null, JSON.stringify(mapSel));
     check('PF-A12c chrome is user-select:none / callout:none and fields stay selectable', css.ui === 'none' && (css.callout === 'none' || css.callout === '') && css.field !== 'none', JSON.stringify(css));
+    check('PF-A12d 700 ms long press on the probe card selects no text', pr ? probeSel === '' : null, JSON.stringify(probeSel));
   }
 
   // ---------- PF-A3: collapsed clock is compact and complete; state survives reload ----------
@@ -226,6 +238,18 @@ module.exports = async (page, log, env = {}) => {
     if (a) await tapMap(a.x, a.y); await s(800);
     const tapped = await page.evaluate(() => ({ probe: !!document.querySelector('#probe [data-org], #probe button'), card: !!document.querySelector('#orgcard:not([hidden])') }));
     check('PF-A10b a still tap still selects', tapped.probe || tapped.card, JSON.stringify(tapped));
+    /* the recording's gesture was a pan on the globe, then a lift */
+    await page.evaluate(() => { const b = document.querySelector('#views [data-v="globe"]'); if (b) b.click(); });
+    await s(900);
+    const probe0 = await page.evaluate(() => JSON.stringify(__sys().probe));
+    const gl = await rect('#map');
+    const gBefore = await finger();
+    await swipe(gl.x + gl.w * 0.62, gl.y + gl.h * 0.45, gl.x + gl.w * 0.62 + 90, gl.y + gl.h * 0.45 + 30, 10);
+    await s(700);
+    const gAfter = await finger();
+    const gOpen = await page.evaluate(p0 => ({ card: !!document.querySelector('#orgcard:not([hidden])'), probeMoved: JSON.stringify(__sys().probe) !== p0, view: __sys().view }), probe0);
+    check('PF-A10c a globe pan (the filmed gesture) opens no card and changes nothing', gAfter === gBefore && !gOpen.card && !gOpen.probeMoved, JSON.stringify({ same: gAfter === gBefore, ...gOpen }));
+    await ensureSurface();
   }
 
   // ---------- PF-A11: the map is the top layer except under a real control ----------

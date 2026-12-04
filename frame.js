@@ -12,6 +12,13 @@
   const $ = id => document.getElementById(id), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
   const cv = $('map'); if (!cv) return;
   document.body.classList.add('framed'); // the layout changes at once (no jump after the climate settles); the controls move in once the game has booted
+  /* PHONE-FIT-001 / PF-05: a touch that travelled 10 px or more is a pan, not a tap, even on the browsers that send no
+     pointermove while the gesture is being handled (the Owner's iPhone). The lift is stopped before the map's own tap
+     handler sees it; the moves themselves still pan, and a still tap (<10 px) is untouched. */
+  let panStart = null;
+  document.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse' || !ev.target.closest) return; if (ev.target.closest('#map')) panStart = { x: ev.clientX, y: ev.clientY, id: ev.pointerId }; }, true);
+  document.addEventListener('pointerup', ev => { if (!panStart || ev.pointerId !== panStart.id) return; const moved = Math.hypot(ev.clientX - panStart.x, ev.clientY - panStart.y) >= 10; panStart = null; if (moved) { /* let the map drop the finger first, then keep the lift from becoming a tap */ try { ev.target.dispatchEvent(new PointerEvent('pointercancel', { pointerId: ev.pointerId, bubbles: true, cancelable: true, clientX: ev.clientX, clientY: ev.clientY })); } catch (e) {} ev.stopPropagation(); ev.preventDefault(); } }, true);
+  document.addEventListener('pointercancel', () => { panStart = null; }, true);
   (function wait() { if (window.__sys && window.__planet && document.getElementById('splash').hidden) build(); else setTimeout(wait, 50); })();
   function build() {
 
