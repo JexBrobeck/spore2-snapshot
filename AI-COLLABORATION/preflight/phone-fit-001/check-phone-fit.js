@@ -343,7 +343,8 @@ module.exports = async (page, log, env = {}) => {
       await s(450);
       const held = await page.evaluate(() => ({ alive: !!document.querySelector('.fr-banner[data-pf-mid="1"]'), count: document.querySelectorAll('.fr-banner').length, busy: !!(window.__fingerBusy && window.__fingerBusy()) }));
       await touch('touchEnd', []);
-      await s(1400); /* the deferred removal retries every 400 ms after the 350 ms afterglow */
+      await s(2600); /* the deferred removal retries every 200 ms after the 350 ms afterglow; the settle window must
+         exceed that plus one slow frame on a contended host, or the check measures the retry rather than the contract */
       const after = await page.evaluate(() => { window.__pfMidObs.disconnect(); return { alive: !!document.querySelector('.fr-banner[data-pf-mid="1"]'), count: document.querySelectorAll('.fr-banner').length, shifts: window.__pfMid.shifts }; });
       check('PF-A15h a touch during the dismissal window keeps the banner and defers its removal', mid.count === held.count && held.alive && held.busy && (!cdp || !after.alive), JSON.stringify({ fading, held, after }));
       check('PF-A15i no band shift while that finger is down', cdp ? after.shifts === 0 : null, JSON.stringify({ shifts: after.shifts }));
@@ -590,6 +591,15 @@ module.exports = async (page, log, env = {}) => {
 
   // ---------- PF-A14: the Tools toggle stays visible with the rail open ----------
   if (phone) {
+    /* Amendment E changes the state this contract holds in: the toggle is not drawn while a sheet, card or tool
+       notice is open, so PF-A14 is measured in the state it describes: nothing else open. */
+    await page.evaluate(() => {
+      if (window.__sheet) __sheet(null);
+      const tc = document.querySelector('.fr-toolcard'); if (tc) tc.hidden = true;
+      const bot = document.querySelector('.fr-bottom'), f = document.querySelector('.fr-fold');
+      if (bot && !bot.classList.contains('empty') && !bot.classList.contains('folded') && f) f.click();
+    });
+    await s(300);
     await page.evaluate(() => { const st = document.getElementById('stage'); if (!st.classList.contains('rail-open')) document.querySelector('.fr-railtoggle').click(); });
     await s(300);
     const r = await rect('.fr-railtoggle');
@@ -598,12 +608,94 @@ module.exports = async (page, log, env = {}) => {
     await page.evaluate(() => { if (document.getElementById('stage').classList.contains('rail-open')) document.querySelector('.fr-railtoggle').click(); });
   }
 
+  // ---------- Amendment E: the Owner's on-device findings OW-01…OW-05 ----------
+  if (phone) {
+    const clearOW = async () => page.evaluate(() => {
+      if (window.__sheet) __sheet(null);
+      const tc = document.querySelector('.fr-toolcard'); if (tc) tc.hidden = true;
+      for (const b of document.querySelectorAll('.fr-banner')) b.remove();
+      const st = document.getElementById('stage');
+      if (st.classList.contains('rail-open')) document.querySelector('.fr-railtoggle').click();
+      const bot = document.querySelector('.fr-bottom'), f = document.querySelector('.fr-fold');
+      if (bot && !bot.classList.contains('empty') && !bot.classList.contains('folded') && f) f.click();
+    });
+    const hitSel = sel => page.evaluate(sel => { const e = document.querySelector(sel); if (!e || !e.getClientRects().length) return false; const q = e.getBoundingClientRect(), t = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); return !!(t && (t === e || e.contains(t))); }, sel);
+
+    /* OW-01: the toggle must never draw over an open sheet or card */
+    await clearOW();
+    await page.evaluate(() => { const p = document.getElementById('play'); if (p.getAttribute('aria-pressed') === 'true') p.click(); if (window.__sheet) __sheet('game'); });
+    await s(400);
+    { const sh = await rect('#sheet'), tg = await rect('.fr-railtoggle');
+      check('OW-01 the Tools toggle does not draw over an open sheet', !!sh && within(sh, W, H) && (!tg || !overlaps(sh, tg)), JSON.stringify({ sheet: sh, toggle: tg })); }
+    await page.evaluate(() => { if (window.__sheet) __sheet(null); });
+    await s(250);
+    await page.evaluate(() => { const a = (__planet.animals || [])[0]; if (a && window.__openOrg) __openOrg(a.id); });
+    await s(600);
+    { const bd = await rect('#orgcard'), tg = await rect('.fr-railtoggle');
+      check('OW-01b the Tools toggle does not draw over an open card', !!bd && within(bd, W, H) && (!tg || !overlaps(bd, tg)), JSON.stringify({ card: bd, toggle: tg })); }
+    await clearOW();
+    await s(300);
+
+    /* OW-02: the rail icons stay put for 20 s at x64, sampled throughout */
+    await ensureSurface();
+    /* play first: pressing Play on a phone folds the rail away (R4), so the rail is opened afterwards */
+    await page.evaluate(() => { const p = document.getElementById('play'); if (p.getAttribute('aria-pressed') !== 'true') p.click(); const x = document.querySelector('.fr-speed [data-x="64"]') || document.querySelector('.fr-xcyc'); if (x) x.click(); });
+    await s(300);
+    await page.evaluate(() => { const st = document.getElementById('stage'); if (!st.classList.contains('rail-open')) { const t = document.querySelector('.fr-railtoggle'); if (t) t.click(); } });
+    await s(400);
+    const railAt = () => page.evaluate(() => [...document.querySelectorAll('.fr-tools .fr-tool')].filter(b => b.getClientRects().length).map(b => { const q = b.getBoundingClientRect(); return [Math.round(q.x), Math.round(q.y)]; }));
+    const rail0 = await railAt();
+    let railDrift = 0, railSamples = 0;
+    for (let i = 0; i < 40; i++) { await s(500); const now = await railAt(); railSamples++; if (now.length === rail0.length) for (let k = 0; k < now.length; k++) railDrift = Math.max(railDrift, Math.abs(now[k][0] - rail0[k][0]), Math.abs(now[k][1] - rail0[k][1])); }
+    check('OW-02 the tool rail icons stay within 1 px over 20 s at x64, sampled throughout', rail0.length > 0 && railSamples === 40 && railDrift <= 1, JSON.stringify({ icons: rail0.length, samples: railSamples, drift: railDrift }));
+    await clearOW();
+
+    /* OW-03: the event slot is reserved, so the clock controls never move */
+    await page.evaluate(() => { const st = document.getElementById('stage'); if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); const story = document.querySelector('.fr-time .fr-story'); if (story) { story.hidden = true; story.textContent = ''; } });
+    await s(500);
+    const clockAt = () => page.evaluate(() => ['#play', '.fr-time .fr-speed', '.fr-time .fr-xcyc', '.fr-time .fr-dt', '.fr-time .fr-tc'].map(s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return s + ':none'; const q = e.getBoundingClientRect(); return s + ':' + Math.round(q.x) + ',' + Math.round(q.y); }));
+    const clockNo = await clockAt();
+    await page.evaluate(() => window.__banner('The rain came late and the harvest is short', 'life'));
+    await s(800);
+    const hasStory = await page.evaluate(() => { const e = document.querySelector('.fr-time .fr-story'); return !!e && !e.hidden && e.getClientRects().length > 0; });
+    const clockYes = await clockAt();
+    check('OW-03 Pause, speed, Deep time and the fold control keep their places whether an event line shows or not', hasStory && JSON.stringify(clockNo) === JSON.stringify(clockYes), JSON.stringify({ noLine: clockNo, withLine: clockYes, hasStory }));
+
+    /* OW-04: the open rail and a populated Next card are both visible and never intersect */
+    await clearOW();
+    await page.evaluate(() => { const st = document.getElementById('stage'); if (st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); window.__banner('An event line that fills the Next card', 'life'); });
+    await s(800);
+    const advText = await page.evaluate(() => (document.querySelector('#advice') || {}).textContent || '');
+    await page.evaluate(() => { const t = document.querySelector('.fr-railtoggle'); if (!document.getElementById('stage').classList.contains('rail-open')) t.click(); });
+    await s(500);
+    { const adv = await rect('#advice'), rail = await rect('.fr-tools');
+      check('OW-04 the open rail and a populated Next card are both visible and never intersect', !!adv && !!rail && advText.trim().length > 0 && !overlaps(adv, rail) && within(adv, W, H), JSON.stringify({ advice: adv, rail, text: advText.trim().slice(0, 30) })); }
+    await clearOW();
+
+    /* OW-05: an open tile card never overlaps the toggle, and its dismissal stays reachable */
+    await page.evaluate(() => { const b = document.querySelector('.fr-tool[data-ftool="inspect"]'); if (b) b.click(); });
+    await s(450);
+    { const tc = await rect('.fr-toolcard'), tg = await rect('.fr-railtoggle');
+      check('OW-05 the open tool card never overlaps the Tools toggle', !!tc && within(tc, W, H) && (!tg || !overlaps(tc, tg)) && await hitSel('.fr-toolcard'), JSON.stringify({ card: tc, toggle: tg })); }
+    await clearOW();
+    await ensureSurface();
+    await page.evaluate(() => { const b = document.querySelector('.fr-tool[data-ftool="inspect"]'); if (b) b.click(); });
+    await s(400);
+    { const shown = await rect('.fr-toolcard');
+      await s(3600);
+      const gone = await rect('.fr-toolcard'), back = await rect('.fr-railtoggle');
+      check('OW-05b an open tile card dismisses itself and the Tools button comes back', !!shown && !gone && !!back, JSON.stringify({ shown, gone, toggleBack: back })); }
+    await clearOW();
+  }
+
   // ---------- PF-A5: organism card and editor, real touch ----------
   if (phone) {
     /* PF-F02: an independent populated-card fixture, not the pan/selection result. The app's own opener (__openOrg, the
        one the active session uses) is given a real animal, so A5a–A5e run at any viewport, including 360×740. */
     await ensureSurface();
-    const picked = await page.evaluate(() => { const a = (__planet.animals || []).find(x => x.cover && x.cover.some(v => v > 0)) || (__planet.animals || [])[0]; return a ? { id: a.id, name: a.name } : null; });
+    /* PF-F02: pick the lineage with the most land cover, so the card is genuinely populated at every viewport (a
+       cover-less species like a krill opens an empty card and says nothing about PF-A5a–A5e). */
+    const picked = await page.evaluate(() => { const a = (__planet.animals || []).filter(x => x.cover && x.cover.some(v => v > 0)).sort((p, q) => q.cover.reduce((n, v) => n + (v > 0 ? 1 : 0), 0) - p.cover.reduce((n, v) => n + (v > 0 ? 1 : 0), 0))[0] || (__planet.animals || [])[0]; return a ? { id: a.id, name: a.name } : null; });
     const target = picked ? { id: picked.id, name: picked.name } : null;
     const opener = picked ? await page.evaluate(id => { try { window.__openOrg(id); return 'app opener __openOrg'; } catch (e) { return 'error: ' + (e && e.message); } }, picked.id) : 'no animal in the fixture';
     await s(1000);

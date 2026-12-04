@@ -419,6 +419,21 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
   .fr-tools { max-height: calc(100% - 440px) !important; }
   #stage.rail-open .fr-tools { max-height: calc(100% - 440px) !important; }
   #stage .fr-railtoggle { z-index: 12 !important; }
+  /* Amendment E / OW-01 and OW-05: the toggle never draws over an open sheet, card or panel. Hiding it is the
+     honest reading of "must not draw over": the surface above owns its taps, and the surface's own dismissal is
+     what the player uses to get back. */
+  #stage.sheet-open .fr-railtoggle,
+  #stage:has(.fr-toolcard:not([hidden])) .fr-railtoggle,
+  #stage:has(.fr-bottom:not(.empty):not(.folded)) .fr-railtoggle { display: none; }
+  /* OW-03: the collapsed clock row starts at its left edge, so the event line taking or giving back its space can
+     never re-centre Pause, the speed cycle, Deep time or the fold control. */
+  #stage.time-collapsed .fr-time { justify-content: flex-start; }
+  /* OW-02: the rail is a control surface and never scrolls with the bands. It is pinned to the top chrome (no
+     --st offset, which two writers move as the clock and the event strip change) and is the topmost band, so a
+     passing toast or card cannot sit over a tool. */
+  #stage .fr-tools { top: calc(var(--safeT) + var(--pad) + 250px); z-index: 15; }
+  /* OW-04: with the rail open the Next card starts clear of it, so both stay visible and never intersect. */
+  #stage.rail-open .fr-advice, #stage.rail-open .fr-advice.open { left: calc(var(--safeL) + var(--pad) + 52px); width: calc(var(--railW) - 52px) !important; max-width: calc(var(--railW) - 52px); }
   .fr-toolcard { max-width: calc(100vw - 2 * var(--pad) - 56px); }
   #stage .fr-bottom > .probe { max-height: 42vh; }
   #stage .fr-bottom:has(#orgcard) > .probe { max-height: 46vh; }
