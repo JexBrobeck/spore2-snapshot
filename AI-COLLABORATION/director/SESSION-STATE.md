@@ -5,7 +5,7 @@
 ## Canonical
 | Field | Value |
 |---|---|
-| `main` | **`3a27c8e`** (WP-F04/F04a merged, DIR-D144) on top of `dda1d64`: FRONTDOOR, FD-POST-01, notices, GATE-RUNTIME, SIM-FIX-001A, SAVE-SAFETY, WATCH-PURITY (WP-F01–F03), GATE-RECORD (DIR-D142). Each merge is revertible with `git revert -m 1` |
+| `main` | **`602af10`** (POST-MERGE-TESTFIX-001, DIR-D146; WP-F04/F04a DIR-D144) on top of `dda1d64`: FRONTDOOR, FD-POST-01, notices, GATE-RUNTIME, SIM-FIX-001A, SAVE-SAFETY, WATCH-PURITY (WP-F01–F03), GATE-RECORD (DIR-D142). Each merge is revertible with `git revert -m 1` |
 | Holds | DIR-D06 holds. BASELINE-001 **closed** (runtime resolution) |
 | Merges | 12-03: 3 · 12-04: 2 (goal ≥ 1 per session) |
 | Owner decisions open | Public title only (cell-stage questions were decided under delegation, DIR-D122/D125) |
@@ -30,7 +30,7 @@
 | 6 | CAL-PILOT-001 | Codex | infra `26aa0c2` | research only | Fix HA3-04a–d before readiness; after #2–#5 |
 
 ## Auditor queue (GPT-6.2)
-Deltas as they arrive: **POST-MERGE-TESTFIX-001 `0c8c664`**, PHONE-FIT (rebased onto `dda1d64`), SETTLE design draft 2, WHY-SUBJECT.
+Deltas as they arrive: **SPEC-SETTLE-001 freeze confirmation**, PHONE-FIT (rebased onto `dda1d64`), SETTLE design draft 2, WHY-SUBJECT.
 
 ## Milestones
 `TRAJECTORY-001.md` (frozen, DIR-D134). Current: **M1 Trustworthy planet**.
