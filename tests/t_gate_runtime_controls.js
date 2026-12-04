@@ -6,7 +6,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gr-controls-'));
 try {
   const tests = path.join(tmp, 'tests');
   fs.mkdirSync(tests);
-  for (const file of ['run.js', 'aggregate-gate.js', 'reference-runtime.js', 'REFERENCE-RUNTIME.json']) fs.copyFileSync(path.join(__dirname, file), path.join(tests, file));
+  for (const file of ['run.js', 'aggregate-gate.js', 'gate-record.js', 'reference-runtime.js', 'REFERENCE-RUNTIME.json']) fs.copyFileSync(path.join(__dirname, file), path.join(tests, file));
   for (const [file, code] of [
     ['t_climate.js', "console.log('FAIL planted assertion\\n0 passed, 1 failed'); process.exitCode = 1;"],
     ['t_health.js', "console.log('SKIP qualified check\\n0 passed, 0 failed'); process.exitCode = 2;"],
