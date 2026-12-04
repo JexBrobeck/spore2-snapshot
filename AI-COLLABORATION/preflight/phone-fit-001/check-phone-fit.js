@@ -117,6 +117,10 @@ module.exports = async (page, log, env = {}) => {
   });
   let bannerN = 0;
   const forceBanner = async () => { const t = `The global temperature of the planet has increased to ${(25 + 0.1 * ++bannerN).toFixed(1)} °C`; await page.evaluate(t => window.__banner && window.__banner(t, 'warm'), t); await s(450); return t; };
+  /* The app keeps a `showing` flag and a queue behind .fr-banners. Removing elements behind its back leaves the flag set
+     and no timer pending, and every later banner then queues forever — which is what made A15h unable to find a fade.
+     Banners expire on their own (3.4 s, or 5.2 s with a Why?), so wait for them instead of clearing them. */
+  const drainBanners = async () => { for (let i = 0; i < 140; i++) { const n = await page.evaluate(() => document.querySelectorAll('.fr-banner').length); if (!n) return 0; await s(100); } return await page.evaluate(() => document.querySelectorAll('.fr-banner').length); };
   /* the banner's own fade-in is a CSS transition; a hold that starts before it settles would see it move for a reason
      that is not a timer (found on WebKit, 10 px). Wait for two identical rects with the banner shown. */
   const settleBanner = async () => {
@@ -255,6 +259,9 @@ module.exports = async (page, log, env = {}) => {
       }, sel);
       let start = await readStart(sel);
       for (let i = 0; i < 3 && !start.topmost; i++) { await s(250); const r2 = await rect(sel); if (r2) { r = r2; start = await readStart(sel); } }
+      /* a layer that settled over the control (a Why? sheet or a tool card left by an earlier hold) would take the tap and
+         report zero actions; that measures the covering layer, not the contract, so the hold is not counted */
+      if (!start.topmost) { holds.push({ sel, missing: true, reason: 'never topmost (covered)' }); continue; }
       await page.evaluate(subj => {
         window.__pf = { m: 0, list: [], pause: [], why: 0, tools: [] };
         window.__pfR = document.querySelector(subj)?.getBoundingClientRect();
@@ -371,7 +378,8 @@ module.exports = async (page, log, env = {}) => {
          selection (the other tools flip as a radio group, which is not this control's action) */
       const actionCount = sel === '#play' ? actions.pause.length : (sel === '#advice .fr-advice-why' || sel.startsWith('.fr-banner')) ? actions.why : actions.tools.filter(t => t.startsWith(start.held + '=')).length;
       holds.push({ sel, ...m, ...actions, ...post, guardState: guard && guard.state, guardRelease: guard && guard.release, guardIn: guard && guard.inN, guardOut: guard && guard.outN, guardInput: guard && guard.afterInput, guardSamples: guard && guard.inWin, guardAfter: guard && guard.outWin, actionCount, bannerAlive, yearAdvance: m.yearNow - start.year, startSub: start.startSub, playBefore: start.play, topmost: start.topmost, held: start.held });
-      await page.evaluate(clear => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; const t = document.querySelector('.fr-tool[aria-pressed="true"]'); if (t) t.click(); if (clear) { const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; } }, sel.startsWith('.fr-banner'));
+      await page.evaluate(() => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; const t = document.querySelector('.fr-tool[aria-pressed="true"]'); if (t) t.click(); });
+      if (sel.startsWith('.fr-banner')) await drainBanners();
       await s(150);
     }
     const live = holds.filter(h => h.sel && !h.missing), missing = holds.filter(h => h.missing || h.toolMissing);
@@ -392,26 +400,42 @@ module.exports = async (page, log, env = {}) => {
       JSON.stringify(live.map(h => ({ sel: h.sel, release: h.guardRelease, in: h.guardIn, out: h.guardOut, extraInput: h.guardInput, state: h.guardState, below: h.guardSamples, after: h.guardAfter }))));
     check('PF-A15g the simulation kept running under the hold and deferred updates resume after release', cdp ? (live.filter(h => h.sel !== '#play').every(h => h.yearAdvance > 0) && live.filter(h => h.sel !== '#play').every(h => h.m2 > 0) && subjOk) : null, JSON.stringify({ years: live.map(h => [h.sel, h.yearAdvance]), deferred: live.map(h => [h.sel, h.m2]), subjOk }));
 
-    /* PF-F03: a finger that arrives during the 260 ms dismissal window must not lose the banner or see it replaced. */
-    await page.evaluate(() => { const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; });
-    /* a unique marker: every forced banner shares the same first 40 characters (the climate sentence), so prefix
-       matching can follow an older banner while the touch marks a different one. This text belongs to this check only. */
-    await s(250); const midText = 'PF-A15h marker ' + Date.now();
-    await page.evaluate(t => window.__banner(t, 'info'), midText); await s(300);
-    /* A banner that has not entered yet is also missing 'in': waiting for a *shown* banner first, then for that same
-       banner to lose 'in', is the only way to be sure the touch lands in the removal window rather than at entry. */
-    const bannerNamed = t => page.evaluate(t => { const b = [...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length && x.textContent.includes(t)); return b ? { in: b.classList.contains('in') } : null; }, t);
-    for (let i = 0; i < 80; i++) { const s0 = await bannerNamed(midText); if (s0 && s0.in) break; await s(50); }
-    let fading = null;
-    for (let i = 0; i < 500 && !fading; i++) { const s0 = await bannerNamed(midText); fading = !!(s0 && !s0.in); if (!fading) await s(20); }
-    const mid = await page.evaluate(t => {
-      const b = [...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length && x.textContent.includes(t)); if (!b) return null;
-      b.setAttribute('data-pf-mid', '1'); const r = b.getBoundingClientRect();
-      window.__pfMid = { y: r.y, shifts: 0 };
-      return { x: r.x + r.width / 2, y: r.y + r.height / 2, count: document.querySelectorAll('.fr-banner').length };
-    }, midText);
-    if (!mid) check('PF-A15h a touch during the dismissal window keeps the banner and defers its removal', null, 'no fading banner to test');
-    else {
+    /* the holds above open a Why? sheet (the advice card's own action); it covers the banner band and the app does not
+       raise story banners under it. Close it with the app's controls before looking for a banner to touch. */
+    await page.evaluate(() => { const o = document.querySelector('.st-why'); if (o) o.hidden = true; const sheet = document.getElementById('sheet'); if (sheet && !sheet.hidden) { const c = sheet.querySelector('.fr-close'); if (c) c.click(); } const tc = document.querySelector('.fr-toolcard'); if (tc) tc.hidden = true; const adv = document.getElementById('advice'); if (adv && adv.classList.contains('open')) adv.click(); });
+    await s(400);
+    /* PF-F03: a finger that arrives during the 260 ms dismissal window must not lose the banner or see it replaced.
+       The check takes whatever banner the app is showing rather than forcing its own: window.__banner() queues, and a
+       marker can sit behind story banners or be dropped by the queue cap — a property of the queue, not of the contract.
+       A shown banner of the app's own is watched until it loses 'in', then marked and touched. */
+    let mid = null, fading = null;
+    for (let attempt = 0; attempt < 12 && !mid; attempt++) {
+      const staged = await page.evaluate(() => {
+        const b = [...document.querySelectorAll('.fr-banner')].filter(x => x.getClientRects().length);
+        const shown = b.find(x => x.classList.contains('in') && !x.hasAttribute('data-pf-mid'));
+        if (!shown) return null;
+        shown.setAttribute('data-pf-mid', 'wait');
+        return shown.textContent.slice(0, 40);
+      });
+      if (!staged) { await s(350); continue; }
+      let state = 'in';
+      for (let i = 0; i < 100 && state === 'in'; i++) {
+        await s(60);
+        state = await page.evaluate(() => { const e = document.querySelector('[data-pf-mid="wait"]'); return e ? (e.classList.contains('in') ? 'in' : 'out') : 'gone'; });
+      }
+      if (state !== 'out') { await page.evaluate(() => { const e = document.querySelector('[data-pf-mid="wait"]'); if (e) e.removeAttribute('data-pf-mid'); }); continue; }
+      mid = await page.evaluate(() => {
+        const e = document.querySelector('[data-pf-mid="wait"]'); if (!e) return null;
+        e.setAttribute('data-pf-mid', '1'); const r = e.getBoundingClientRect();
+        window.__pfMid = { y: r.y, shifts: 0 };
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2, count: document.querySelectorAll('.fr-banner').length };
+      });
+      fading = !!mid;
+    }
+    if (!mid) {
+      check('PF-A15h a touch during the dismissal window keeps the banner and defers its removal', null, 'no banner faded in twelve attempts (none was shown, or each was replaced before its dismissal)');
+      check('PF-A15i no band shift while that finger is down', null, 'no fading banner to hold');
+    } else {
       await page.evaluate(() => {
         window.__pfMidObs = new MutationObserver(() => { const b = document.querySelector('.fr-banner[data-pf-mid="1"]'); if (b && Math.round(b.getBoundingClientRect().y) !== Math.round(window.__pfMid.y)) window.__pfMid.shifts++; });
         window.__pfMidObs.observe(document.querySelector('.fr-banners'), { subtree: true, childList: true, attributes: true });
@@ -438,8 +462,9 @@ module.exports = async (page, log, env = {}) => {
       check('PF-A15h a touch during the dismissal window keeps the banner and defers its removal', missedWindow || after.up === null || after.inClass ? null : (mid.count === held.count && held.alive && held.busy && (!cdp || !after.alive)), JSON.stringify({ fading, held, missedWindow, after }));
       check('PF-A15i no band shift while that finger is down', cdp ? after.shifts === 0 : null, JSON.stringify({ shifts: after.shifts }));
     }
-    await page.evaluate(() => { const x1 = document.querySelector('.fr-speed [data-x="1"]'); if (x1) x1.click(); const p = document.getElementById('play'); if (p.getAttribute('aria-pressed') === 'true') p.click(); const adv = document.getElementById('advice'); if (adv && adv.classList.contains('open')) adv.click(); const st = document.getElementById('stage'); if (st.classList.contains('rail-open')) { const t = document.querySelector('.fr-railtoggle'); if (t) t.click(); } const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; const o = document.querySelector('.st-why'); if (o) o.hidden = true; const sheet = document.getElementById('sheet'); if (sheet && !sheet.hidden) { const c = sheet.querySelector('.fr-close'); if (c) c.click(); } const tc = document.querySelector('.fr-toolcard'); if (tc) tc.hidden = true; if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
+    await page.evaluate(() => { const x1 = document.querySelector('.fr-speed [data-x="1"]'); if (x1) x1.click(); const p = document.getElementById('play'); if (p.getAttribute('aria-pressed') === 'true') p.click(); const adv = document.getElementById('advice'); if (adv && adv.classList.contains('open')) adv.click(); const st = document.getElementById('stage'); if (st.classList.contains('rail-open')) { const t = document.querySelector('.fr-railtoggle'); if (t) t.click(); } const o = document.querySelector('.st-why'); if (o) o.hidden = true; const sheet = document.getElementById('sheet'); if (sheet && !sheet.hidden) { const c = sheet.querySelector('.fr-close'); if (c) c.click(); } const tc = document.querySelector('.fr-toolcard'); if (tc) tc.hidden = true; if (!st.classList.contains('time-collapsed')) document.querySelector('.fr-tc').click(); });
     await s(500);
+    await drainBanners();
   }
 
   // ---------- PF-A6: no intersections between the bands (collapsed) ----------
