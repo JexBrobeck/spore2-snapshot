@@ -1,0 +1,27 @@
+'use strict';
+const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict'), {spawnSync}=require('node:child_process');
+const root=path.resolve(process.argv[2]);
+fs.mkdirSync(root);
+const manifest=require('./pilot-throughput.json');
+const runner=path.join(__dirname,'pilot-throughput.js');
+const attempt=(name,family,args,expected)=>{
+  const folder=path.join(root,name);
+  const child=spawnSync(process.execPath,[runner,family,folder,...args],{encoding:'utf8',maxBuffer:32e6});
+  if(child.error)throw child.error;
+  fs.writeFileSync(path.join(root,name+'.log'),child.stdout+child.stderr);
+  const report=JSON.parse(fs.readFileSync(path.join(folder,'summary.json')));
+  console.log(name,report.status,report.cycle);
+  assert.equal(report.status,expected,report.reason);
+  return report;
+};
+for(const family of Object.keys(manifest.arms))attempt(family,family,[],'COMPLETE');
+const trace=attempt('instrumented','F-M',['--cycles','10'],'COMPLETE');
+const plain=attempt('uninstrumented','F-M',['--cycles','10','--no-instrument','--no-checkpoints'],'COMPLETE');
+assert.deepEqual(trace.final,plain.final);
+console.log('PASS CP-A07 same authoritative digest, RNG and clock');
+const stopped=attempt('stopped','F-M',['--cycles','10','--stop-after','5'],'CENSORED');
+const resumed=attempt('resumed','F-M',['--cycles','10','--resume',stopped.lastCheckpoint],'COMPLETE');
+assert.deepEqual(resumed.final,trace.final);
+console.log('PASS CP-A09 local checkpoint/resume parity');
+attempt('timeout','F-M',['--cycles','10','--timeout-ms','1'],'TIMEOUT');
+if(process.platform==='win32')attempt('strict','F-M',['--cycles','10','--require-qualified'],'ENV-MISMATCH');

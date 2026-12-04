@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "authority": "CALIBRATION-001 Rev 2 section 10",
+  "executionAuthorized": false,
+  "note": "Worklist 001 authorizes the separate six-arm throughput manifest only",
+  "packages": [
+    {"id":"natural-screening","arms":4,"families":{"N-E":2,"N-V":1,"N-X":1},"cyclesPerArm":300,"nominalCycles":1200},
+    {"id":"natural-extension","continuations":2,"families":{"N-E":1,"N-V":1},"extraCyclesPerArm":700,"nominalCycles":1400},
+    {"id":"civilization-fixtures","arms":8,"families":{"F-S":2,"F-M":2,"F-W":2,"F-R":2},"cyclesPerArm":100,"nominalCycles":800},
+    {"id":"historical-pace","arms":10,"startingStates":2,"families":["F-R","F-M"],"calendarYearsPerArm":300,"paces":[1,2,5,10,30],"nominalCycles":1100},
+    {"id":"ecological-controls","arms":4,"startingStates":2,"families":["F-L","N-E"],"pairedArms":["control","preregistered-disturbance"],"cyclesPerArm":100,"nominalCycles":400}
+  ],
+  "totals":{"distinctArms":26,"nominalCycles":4900},
+  "pendingFreeze":["exact post-fix source pin","eligible starting states","pilot seed assignments","disturbances","measurement denominators"]
+}

@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "purpose": "Throughput and instrumentation infrastructure only",
+  "modelPin": "c901ab89116c6135627f7c175d3f9ad5c46d5ec5",
+  "samples": [10, 50, 100],
+  "stepsPerCycle": 48,
+  "arms": {
+    "N-E": {"origin": "natural", "seed": 4242},
+    "F-L": {"origin": "fixture-continuation", "fixture": "living.s2w.txt", "seed": 17},
+    "F-S": {"origin": "fixture-continuation", "fixture": "settled.s2w.txt", "seed": 17},
+    "F-M": {"origin": "fixture-continuation", "fixture": "mature.s2w.txt", "seed": 17},
+    "F-W": {"origin": "fixture-continuation", "fixture": "wartorn.s2w.txt", "seed": 17},
+    "F-R": {"origin": "fixture-continuation", "fixture": "realms.s2w.txt", "seed": 17}
+  }
+}

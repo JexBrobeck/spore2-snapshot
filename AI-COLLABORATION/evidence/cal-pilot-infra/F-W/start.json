@@ -1,0 +1,46 @@
+{
+  "family": "F-W",
+  "arm": {
+    "origin": "fixture-continuation",
+    "fixture": "wartorn.s2w.txt",
+    "seed": 17
+  },
+  "modelPin": "c901ab89116c6135627f7c175d3f9ad5c46d5ec5",
+  "manifestSha256": "c4b5e96b5f4257ef78f6c6ce77ea4f4d431a2fa3c2040e3a13b57002e48f5312",
+  "runnerSha256": "a6cca9fb868c11c46a8634d28cf7ee68ef4f8d323080524f79e4582b87b88c3d",
+  "fixtureSha256": "18f61f8cebce17e0238e0d8ad77b6bb71dfbea041456a0f929e293f300aeb11f",
+  "environment": {
+    "node": "24.23.0",
+    "v8": "13.6.233.17-node.66",
+    "platform": "win32",
+    "arch": "x64",
+    "acorn": null,
+    "execPath": "C:\\Projects\\spore2-snapshot\\node-runtime-24.23.0\\node.exe",
+    "nodeBinarySha256": "1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25",
+    "osRelease": "10.0.26300",
+    "checkout": "c901ab89116c6135627f7c175d3f9ad5c46d5ec5",
+    "lineEndings": "i/lf    w/crlf  attr/                 \tsim.js\ni/lf    w/crlf  attr/                 \ttests/lib.js"
+  },
+  "qualification": "ENV-MISMATCH",
+  "plannedCycles": 100,
+  "instrument": true,
+  "checkpoints": true,
+  "initial": {
+    "cycle": 0,
+    "step": 21428,
+    "year": 446,
+    "geoYear": 0,
+    "digest": "4c49cdabf6f3fa60",
+    "rng": "08c0852426e9012f",
+    "pace": 0,
+    "pending": {
+      "i": 13,
+      "n": 17,
+      "nm": 11,
+      "sl": 1,
+      "gy": 7,
+      "mature": false
+    }
+  },
+  "resume": null
+}

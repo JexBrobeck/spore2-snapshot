@@ -1,0 +1,39 @@
+{
+  "status": "COMPLETE",
+  "reason": null,
+  "family": "F-M",
+  "arm": {
+    "origin": "fixture-continuation",
+    "fixture": "mature.s2w.txt",
+    "seed": 17
+  },
+  "modelPin": "c901ab89116c6135627f7c175d3f9ad5c46d5ec5",
+  "manifestSha256": "c4b5e96b5f4257ef78f6c6ce77ea4f4d431a2fa3c2040e3a13b57002e48f5312",
+  "runnerSha256": "a6cca9fb868c11c46a8634d28cf7ee68ef4f8d323080524f79e4582b87b88c3d",
+  "fixtureSha256": "a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6",
+  "environment": {
+    "node": "24.23.0",
+    "v8": "13.6.233.17-node.66",
+    "platform": "win32",
+    "arch": "x64",
+    "acorn": null,
+    "execPath": "C:\\Projects\\spore2-snapshot\\node-runtime-24.23.0\\node.exe",
+    "nodeBinarySha256": "1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25",
+    "osRelease": "10.0.26300",
+    "checkout": "c901ab89116c6135627f7c175d3f9ad5c46d5ec5",
+    "lineEndings": "i/lf    w/crlf  attr/                 \tsim.js\ni/lf    w/crlf  attr/                 \ttests/lib.js"
+  },
+  "qualification": "ENV-MISMATCH",
+  "plannedCycles": 10,
+  "instrument": true,
+  "checkpoints": true,
+  "cycle": 10,
+  "lastCheckpoint": "C:\\Projects\\spore2-snapshot\\cal-pilot-throughput-output\\resumed\\cycle-10.json.gz",
+  "final": {
+    "step": 7604,
+    "year": 158,
+    "geoYear": 0,
+    "digest": "96da5165a353e927",
+    "rng": "a12791f50dcb1942"
+  }
+}

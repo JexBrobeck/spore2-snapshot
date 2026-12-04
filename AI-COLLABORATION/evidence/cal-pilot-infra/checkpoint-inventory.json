@@ -1,0 +1,128 @@
+[
+  {
+    "attempt": "N-E",
+    "file": "cycle-10.json.gz",
+    "bytes": 743679,
+    "sha256": "9e4242972f0490db6e180f579880bb8d5c3217c0c5331c30e23b75b41d2b20dc"
+  },
+  {
+    "attempt": "N-E",
+    "file": "cycle-100.json.gz",
+    "bytes": 1128080,
+    "sha256": "115fef9afa072e0603e64943012008e15c066f45fca6c06325600d8c3287b0ba"
+  },
+  {
+    "attempt": "N-E",
+    "file": "cycle-50.json.gz",
+    "bytes": 946043,
+    "sha256": "c2900bbdb57f53036864d3af4febd84ff39a36f32eb966417d5eb1d64acfc380"
+  },
+  {
+    "attempt": "F-L",
+    "file": "cycle-10.json.gz",
+    "bytes": 1471106,
+    "sha256": "b41f1eae2e74ba309a6d0286a7b2d3fa63f3b37755cf8aad0d74508cad200d4a"
+  },
+  {
+    "attempt": "F-L",
+    "file": "cycle-100.json.gz",
+    "bytes": 1514590,
+    "sha256": "22dc14202b29b114941cc5c63942b1ebec708c0bb3d90805e71e0c8b1316099d"
+  },
+  {
+    "attempt": "F-L",
+    "file": "cycle-50.json.gz",
+    "bytes": 1492055,
+    "sha256": "d36724ab1b4fefba6dd418c73dccf653775f35b75ae94c3f85e70875dc577006"
+  },
+  {
+    "attempt": "F-S",
+    "file": "cycle-10.json.gz",
+    "bytes": 1305534,
+    "sha256": "068fa07c2bfa7e6e28a04b02be2c49543cc100ebbce8ae867cb54b6115d1a0e1"
+  },
+  {
+    "attempt": "F-S",
+    "file": "cycle-100.json.gz",
+    "bytes": 1547515,
+    "sha256": "39458bbd28a672340abd24baead857ef513de88cdecab75f3610b0b91291be37"
+  },
+  {
+    "attempt": "F-S",
+    "file": "cycle-50.json.gz",
+    "bytes": 1425801,
+    "sha256": "3eb7ef43f328537ca5cae2d5ad0c09550d94638d3d362c5498e0f21611320f01"
+  },
+  {
+    "attempt": "F-M",
+    "file": "cycle-10.json.gz",
+    "bytes": 1418120,
+    "sha256": "7115e3ce2b6f94fbc520162a4e92bfe36b1cc6db2d2c6a8fbdcde6fd1332ad16"
+  },
+  {
+    "attempt": "F-M",
+    "file": "cycle-100.json.gz",
+    "bytes": 1575938,
+    "sha256": "3bec261e83fa40b80da6602b3ec7279c718ff873f5b3ef78e2a49dc53f80070f"
+  },
+  {
+    "attempt": "F-M",
+    "file": "cycle-50.json.gz",
+    "bytes": 1529660,
+    "sha256": "65a5a54aac8095e23e49ba60fd7679fc4844a9f1c5a5272d4f3e83d05e593139"
+  },
+  {
+    "attempt": "F-W",
+    "file": "cycle-10.json.gz",
+    "bytes": 1582616,
+    "sha256": "1b3e765c54e81232f0df81550b4f2c7af427e31b66d00e1dbdd85d07e1b8c329"
+  },
+  {
+    "attempt": "F-W",
+    "file": "cycle-100.json.gz",
+    "bytes": 1724769,
+    "sha256": "d14e38d05d9701c8f0398e144ea60bab0a250d917a568e8793fe0d06c88cf5a6"
+  },
+  {
+    "attempt": "F-W",
+    "file": "cycle-50.json.gz",
+    "bytes": 1687785,
+    "sha256": "f1fc19b51415985e0a6940552ee1158f8e4d55d56c0b8192271ed366f7a3f3e8"
+  },
+  {
+    "attempt": "F-R",
+    "file": "cycle-10.json.gz",
+    "bytes": 1749449,
+    "sha256": "eed020fbc64f1090fd8b287c8ce8462b9f0e7939185aae86ecd6c99499fa74ae"
+  },
+  {
+    "attempt": "F-R",
+    "file": "cycle-100.json.gz",
+    "bytes": 1861942,
+    "sha256": "f69463d524985b6efd5f3b779061a59d7a3b9992a318e82fb43e8bdaac0bf388"
+  },
+  {
+    "attempt": "F-R",
+    "file": "cycle-50.json.gz",
+    "bytes": 1824006,
+    "sha256": "16ddabf726873c946d3a36874d559f25bc0e32b4a9f49811eddd7565362b7120"
+  },
+  {
+    "attempt": "instrumented",
+    "file": "cycle-10.json.gz",
+    "bytes": 1418120,
+    "sha256": "7115e3ce2b6f94fbc520162a4e92bfe36b1cc6db2d2c6a8fbdcde6fd1332ad16"
+  },
+  {
+    "attempt": "stopped",
+    "file": "cycle-5.json.gz",
+    "bytes": 1390475,
+    "sha256": "b3c4a0d0cf54660e2775ebfcb58b06aeb3f29fbc9647612378984d3972f81883"
+  },
+  {
+    "attempt": "resumed",
+    "file": "cycle-10.json.gz",
+    "bytes": 1418120,
+    "sha256": "7115e3ce2b6f94fbc520162a4e92bfe36b1cc6db2d2c6a8fbdcde6fd1332ad16"
+  }
+]
