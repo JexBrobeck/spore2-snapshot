@@ -392,15 +392,18 @@ module.exports = async (page, log, env = {}) => {
 
     /* PF-F03: a finger that arrives during the 260 ms dismissal window must not lose the banner or see it replaced. */
     await page.evaluate(() => { const b = document.querySelector('.fr-banners'); if (b) b.innerHTML = ''; });
-    await s(250); const midText = await forceBanner();
+    /* a unique marker: every forced banner shares the same first 40 characters (the climate sentence), so prefix
+       matching can follow an older banner while the touch marks a different one. This text belongs to this check only. */
+    await s(250); const midText = 'PF-A15h marker ' + Date.now();
+    await page.evaluate(t => window.__banner(t, 'info'), midText); await s(300);
     /* A banner that has not entered yet is also missing 'in': waiting for a *shown* banner first, then for that same
        banner to lose 'in', is the only way to be sure the touch lands in the removal window rather than at entry. */
-    const bannerNamed = t => page.evaluate(t => { const b = [...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length && x.textContent.includes(t.slice(0, 40))); return b ? { in: b.classList.contains('in') } : null; }, t);
+    const bannerNamed = t => page.evaluate(t => { const b = [...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length && x.textContent.includes(t)); return b ? { in: b.classList.contains('in') } : null; }, t);
     for (let i = 0; i < 80; i++) { const s0 = await bannerNamed(midText); if (s0 && s0.in) break; await s(50); }
     let fading = null;
     for (let i = 0; i < 500 && !fading; i++) { const s0 = await bannerNamed(midText); fading = !!(s0 && !s0.in); if (!fading) await s(20); }
     const mid = await page.evaluate(t => {
-      const b = [...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length && x.textContent.includes(t.slice(0, 40))); if (!b) return null;
+      const b = [...document.querySelectorAll('.fr-banner')].find(x => x.getClientRects().length && x.textContent.includes(t)); if (!b) return null;
       b.setAttribute('data-pf-mid', '1'); const r = b.getBoundingClientRect();
       window.__pfMid = { y: r.y, shifts: 0 };
       return { x: r.x + r.width / 2, y: r.y + r.height / 2, count: document.querySelectorAll('.fr-banner').length };
