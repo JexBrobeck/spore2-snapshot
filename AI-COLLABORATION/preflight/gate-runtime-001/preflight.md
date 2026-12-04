@@ -12,7 +12,7 @@
 | `tests/lib.js` | `exactWorld()` / `envGate()` / `acornGate()`; a skipped exact check is counted as skipped, never passed; `done()` exits 2 for ENV-MISMATCH, 1 for a genuine failure or zero executed checks, 0 otherwise. |
 | `tests/t_herds.js`, `tests/t_knowhow.js`, `tests/t_towns.js` | Only the exact-world assertion (including its setup and hash) is wrapped in `exactWorld`; every behavioural check still runs on every runtime. |
 | `tests/t_loadorder.js` | Missing acorn is `SKIP … ENV-MISMATCH` and exit 2 before the load-order analysis; it is no longer a FAIL check. |
-| `tests/run.js` | Propagates child exit 2 as overall exit 2, genuine failure 1, complete pass 0; records per-test `status`, `environment`, `executed{passed,failed}`, `skipped`, `envMismatch`; prints `INCOMPLETE`; planted mode counts only exit 1. Adds `t_gate_runtime` to the full tier. |
+| `tests/run.js` | Propagates child exit 2 as overall exit 2, genuine failure 1, complete pass 0; records per-test `status`, `environment` (the child identity when it reported one), `executed{passed,failed}`, `skipped`, `envMismatch`; prints the run environment identity line; planted mode counts only exit 1. Adds `t_gate_runtime` to the full tier. |
 | `tests/t_gate_runtime.js` | GR-A01…A12 suite; pure cases use injected identities and child processes, so the gate can be exercised without pretending this host is qualified. |
 
 ## Checks executed here
@@ -43,7 +43,7 @@ This host has no Node executable (Bun 1.4.2, Node identity 26.3.0, win32-x64). I
 | GR-A09 | **PASS** — protected diff empty. |
 | GR-A10 | **PASS** — `tests/cal/fate_hash_cause.js` unchanged and it ran. |
 | GR-A11 | **PASS** — `caught(1)=true`, `caught(2)=false`, `caught(0)=false`; `run.js` uses it in planted mode. |
-| GR-A12 | **PASS locally** — direct `bun tests/t_herds.js` still exits 2 with ENV-MISMATCH (log `t_herds.log`); under a qualified runtime it is allowed to run, which is the point. |
+| GR-A12 | **PASS** — the check now expects exit 2 + ENV-MISMATCH only when this process is unqualified, and exit 0 when it is qualified; on this host direct `bun tests/t_herds.js` exits 2 with ENV-MISMATCH (log `t_herds.log`). |
 
 ## Limitations / next
 

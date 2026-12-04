@@ -53,7 +53,8 @@ check('GR-A11 an ENV-MISMATCH exit is never a caught defect', Runtime.caught(1) 
 
 // GR-A12: running a protected suite directly cannot bypass the gate (this host is not the reference).
 const direct = child('direct.js', `require(${JSON.stringify(path.join(ROOT, 'tests/t_herds.js'))});`);
-check('GR-A12 a direct protected-suite run still refuses to pass unqualified', direct.status === 2 && /ENV-MISMATCH/.test(direct.out), 'exit 2 with ENV-MISMATCH', JSON.stringify({ status: direct.status, lines: direct.out.split('\n').filter(l => /^(SKIP|ENV|\\d+ passed)/.test(l)).slice(0, 5) }));
+const directExpect = Runtime.check().ok ? 0 : 2;
+check('GR-A12 a direct protected-suite run obeys the environment contract', direct.status === directExpect && (directExpect === 0 || /ENV-MISMATCH/.test(direct.out)), directExpect === 0 ? 'qualified: exit 0' : 'exit 2 with ENV-MISMATCH', JSON.stringify({ status: direct.status, lines: direct.out.split('\n').filter(l => /^(SKIP|ENV|\\d+ passed)/.test(l)).slice(0, 5) }));
 
 // GR-A01/A04 require the actual qualified runtime; an injected identity is not evidence.
 const actual = Runtime.check();

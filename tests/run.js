@@ -39,13 +39,15 @@ function runOne(kind, file, env, gameDir) {
   const skips = out.split('\n').filter(l => /^SKIP /.test(l));
   const envLine = (out.match(/^ENV-MISMATCH .*$/m) || [null])[0];
   const envMismatch = envLine ? Runtime.parseEnvLine(envLine) : null;
-  const res = { kind, name, passed, failed, skipped: skips.length, status: r.status, ms: Date.now() - t0, ok: r.status === 0 && !!m && failed === 0 && (!pageErr || pageErr === 'none'), numbers: nums ? JSON.parse(nums) : undefined, environment: Runtime.identity(), envMismatch, executed: { passed, failed }, fails: out.split('\n').filter(l => /^FAIL|TEST ERROR|^SKIP /.test(l)).slice(0, 8), pageErr };
+  const res = { kind, name, passed, failed, skipped: skips.length, status: r.status, ms: Date.now() - t0, ok: r.status === 0 && !!m && failed === 0 && (!pageErr || pageErr === 'none'), numbers: nums ? JSON.parse(nums) : undefined, environment: (envMismatch && envMismatch.environment) || Runtime.identity(), envMismatch, executed: { passed, failed }, fails: out.split('\n').filter(l => /^FAIL|TEST ERROR|^SKIP /.test(l)).slice(0, 8), pageErr };
   if (!m) res.fails.push('no result line' + (r.error ? ' (' + r.error.message + ')' : ''), ...out.trim().split('\n').slice(-3));
   if (r.status === 2) res.fails.push('INCOMPLETE / ENV-MISMATCH: ' + (envMismatch ? JSON.stringify(envMismatch) : 'exit 2 without an ENV-MISMATCH line'));
   if (!gameDir) { rows.push(res); console.log(`${res.ok ? 'ok  ' : 'FAIL'} ${kind.padEnd(5)} ${name.padEnd(26)} ${String(passed).padStart(3)} passed ${String(failed).padStart(2)} failed  ${(res.ms / 1000).toFixed(1)} s`); for (const f of res.fails) console.log('       ' + f); }
   return res;
 }
+const RUN_ENV = Runtime.check();
 console.log(`Spore 2 tests — ${TIER}${has('--pages') ? ' + pages' : ''}${has('--planted') ? ' + planted defects' : ''}`);
+console.log('Environment: ' + JSON.stringify({ node: RUN_ENV.environment.node, v8: RUN_ENV.environment.v8, platform: RUN_ENV.environment.platform, arch: RUN_ENV.environment.arch, acorn: RUN_ENV.environment.acorn, qualified: RUN_ENV.ok, mismatch: RUN_ENV.ok ? null : RUN_ENV.reasons.join('; ') }));
 for (const t of MODEL) runOne('model', t);
 if (has('--pages')) for (const [f, env] of PAGES) runOne('page', f, env);
 // ---- planted defects: each must make at least one model check fail ----
@@ -78,7 +80,7 @@ console.log(`\n${incomplete ? 'INCOMPLETE' : bad.length ? 'FAILED' : 'ALL GREEN'
 if (BUILD) {
   const dir = path.join(__dirname, 'results'); fs.mkdirSync(dir, { recursive: true });
   const prev = fs.readdirSync(dir).filter(f => /^\d+(-\w+)?\.json$/.test(f) && parseInt(f) < +BUILD).sort((a, b) => parseInt(b) - parseInt(a))[0];
-  const env = Runtime.check({ requireAcorn: false });
+  const env = Runtime.check({ requireAcorn: true });
   const res = { build: +BUILD, tier: TIER, pages: has('--pages'), when: new Date().toISOString(), green: !bad.length && !incomplete, environment: Runtime.record(env, { passed: total.p, failed: total.f, skipped: rows.reduce((a, r) => a + (r.skipped || 0), 0) }), tests: rows };
   const file = path.join(dir, `${BUILD}${TIER === 'quick' ? '' : '-' + TIER}.json`); fs.writeFileSync(file, JSON.stringify(res, null, 1)); console.log('Results written to ' + path.relative(ROOT, file));
   if (prev) { const old = JSON.parse(fs.readFileSync(path.join(dir, prev), 'utf8')), moved = [];
