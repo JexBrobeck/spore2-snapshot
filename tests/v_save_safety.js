@@ -39,23 +39,30 @@ module.exports = async (page, log) => {
     const restore = () => { __save.idb = idb; };
     const get = slot => idb('readonly', store => store.get(slot));
 
+    const confirmImport = async () => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        click('svload');
+        await until(() => byId('svloadunbacked') || byId('svimp').hidden ||
+          (!byId('svload')?.disabled && /world changed during the backup/.test(byId('svprev').textContent)));
+        if (byId('svloadunbacked') || byId('svimp').hidden) break;
+      }
+    };
+
     // Allow the actual code to serialize and reopen real fixtures. Only the transaction result is forced.
     try {
       const before = reset();
       __save.idb = (mode, fn) => mode === 'readwrite'
         ? Promise.reject(new Error('control: storage unavailable')) : idb(mode, fn);
       await Saves.check(b, 'B');
-      click('svload');
-      await until(() => byId('svloadunbacked') || byId('svimp').hidden);
+      await confirmImport();
       check('Failed backup leaves the original world open', fingerprint() === before);
       check('Bypass requires an explicit new action with a loss warning',
-        byId('svloadunbacked')?.textContent === 'Load without a backup' && /permanently lose/.test(byId('svprev').textContent));
+        byId('svloadunbacked')?.textContent === 'Load without a backup' && /permanently lose/.test(byId('svprev').textContent), byId('svprev').textContent);
       click('svcancel');
       check('Cancel after backup failure keeps the original world', fingerprint() === before && byId('svprev').hidden);
       reset();
       await Saves.check(b, 'B');
-      click('svload');
-      await until(() => byId('svloadunbacked') || byId('svimp').hidden);
+      await confirmImport();
       const bypass = byId('svloadunbacked');
       bypass?.click();
       check('Explicit bypass loads the displayed world', !!bypass && fingerprint() === hashB && byId('svimp').hidden,
@@ -65,8 +72,7 @@ module.exports = async (page, log) => {
     {
       const before = reset();
       await Saves.check(b, 'B');
-      click('svload');
-      await until(() => byId('svimp').hidden);
+      await confirmImport();
       await delay(500);
       await Saves.autosave('control: follow-up', true);
       const [backup, auto] = await Promise.all([get(backupSlot), get('auto')]);
@@ -98,8 +104,7 @@ module.exports = async (page, log) => {
       await early;
       check('Preview retains the most recent selection when an earlier file completes last',
         showsB());
-      click('svload');
-      await until(() => byId('svimp').hidden);
+      await confirmImport();
       check('Confirmation loads the same most recently selected world', fingerprint() === hashB, 'A=' + hashA + ' B=' + hashB + ' actual=' + fingerprint());
       await delay(500);
       const pending = deferred();

@@ -53,7 +53,8 @@ const server=http.createServer((req,res)=>{
     await send('Emulation.setTouchEmulationEnabled',{enabled:width<700});
     await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/index.html?nostart'});
     console.log(JSON.stringify({width,height,dpr,chrome:await send('Browser.getVersion')}));
-    const r=await require('../../v_save_safety.js')(page,console.log);
+    const suite = process.argv[4] === 'recovery' ? '../../v_save_safety_recovery.js' : '../../v_save_safety.js';
+    const r=await require(suite)(page,console.log);
     console.log(JSON.stringify({result:r,pageErrors:errors}));
     process.exitCode=r.failed||errors.length?1:0;
   }finally{

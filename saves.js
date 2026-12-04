@@ -393,8 +393,8 @@
   }
 
   async function saveTo(slot, why, force) {
+    if (slot === IMPORT_BACKUP) return false;
     if (savesInFlight.size && slot === 'auto' && !force) return false;
-    const previous = savesInFlight.get(slot);
     // Start the snapshot now. A pre-action autosave must capture the world before the action runs.
     const snapshotReady = (async () => {
       const release = holdWorld();
@@ -404,7 +404,11 @@
       } finally { release(); }
     })();
     // Commit and read back in invocation order, even if snapshots finish out of order.
-    const save = writeSave(slot, why, previous, snapshotReady);
+    return queueSave(slot, previous => writeSave(slot, why, previous, snapshotReady));
+  }
+
+  async function queueSave(slot, write) {
+    const save = write(savesInFlight.get(slot));
     savesInFlight.set(slot, save);
     try { return await save; }
     finally { if (savesInFlight.get(slot) === save) savesInFlight.delete(slot); }
@@ -424,13 +428,49 @@
         try { const back = await get(slot), txt = back && back.bytes ? (back.bytes[0] === 0x1f ? await gunzip(back.bytes) : new TextDecoder().decode(back.bytes)) : '';
           const ok = txt === text; note = ok ? ' Checked: it reads back exactly.' : ' Warning: it read back differently. Export a world file as well.'; window.__lastRoundTrip = { ok, bytes: rec.bytes.length }; }
         catch (e) { note = ' Warning: reading it back failed (' + e.message + '). Export a world file as well.'; window.__lastRoundTrip = { ok: false, err: e.message }; }
-        if (slot === IMPORT_BACKUP && note.startsWith(' Warning:')) throw new Error('The recovery copy could not be verified');
         say(`Saved to ${rec.meta.name}: ${rec.meta.planet}, ${yearText(rec.meta.year, rec.meta.geo)}, ${fmtBytes(rec.meta.size)}.${note}`, /Warning/.test(note) ? 'warn' : 'ok'); saveTo.shown = Date.now();
       }
       refresh();
       return true;
     } catch (e) { say('Could not save here: this browser is not letting the page keep data (' + (e && (e.name || e.message) || 'error') + ').', 'warn'); return false; }
   }
+  // The live graph can be changed by a player action even while the clock is held.
+  // Capture the complete tree within one event turn, before any storage work yields.
+  const captureIdentity = g => hash(g) + ':' + hash({ captureSettings: g.settings });
+  function captureRecovery() {
+    const g = snapshot();
+    return { g, sum: summary(g), text: freeze(g), identity: captureIdentity(g) };
+  }
+
+  async function saveRecovery(capture, stillCurrent) {
+    return queueSave(IMPORT_BACKUP, async previous => {
+      await previous;
+      if (!stillCurrent()) return 'stale';
+      const stage = IMPORT_BACKUP + '-stage-' + Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+      try {
+        const rec = await record(capture.text, capture.sum, capture.g, slotName(IMPORT_BACKUP));
+        await put(stage, rec);
+        const verified = await get(stage);
+        const bytes = verified?.bytes;
+        const readback = bytes && (bytes[0] === 0x1f ? await gunzip(bytes) : new TextDecoder().decode(bytes));
+        if (readback !== capture.text) throw new Error('Recovery copy did not read back exactly');
+        if (!stillCurrent()) return 'stale';
+        await host().idb('readwrite', store => {
+          store.put(rec, IMPORT_BACKUP);
+          return store.delete(stage);
+        });
+        refresh();
+        return 'saved';
+      } catch (error) {
+        say('Could not verify a recovery copy: ' + (error?.message || String(error)) + '.', 'warn');
+        return 'failed';
+      } finally {
+        // A failed cleanup leaves only an unlisted stage, never a new recovery copy.
+        try { await del(stage); } catch (error) {}
+      }
+    });
+  }
+
   function apply(opened, label) {
     cancelImport();
     const g = opened.g; host().restoreGame(g);
@@ -531,7 +571,7 @@
       const opened = await open(input);
       if (request !== importRequest) return;
       request.opened = opened;
-      renderImport(request, false);
+      renderImport(request);
     } catch (error) {
       if (request !== importRequest) return;
       preview.innerHTML = `<p class="note sv-bad">Refused: ${esc(error.message)}. Nothing was changed.</p>`;
@@ -539,14 +579,17 @@
     }
   }
 
-  function renderImport(request, backupFailed) {
+  function renderImport(request, status = '') {
+    const backupFailed = status === 'failed';
     const { opened } = request;
     const neutralised = opened.neutralised
       ? `<p class="note">Some text in this world held &lt; or &gt;, which this game never writes; ${opened.neutralised} piece${opened.neutralised === 1 ? '' : 's'} ${opened.neutralised === 1 ? 'was' : 'were'} drawn as ‹ and ›, so nothing in it can be read as a page instruction.</p>`
       : '';
     const warning = backupFailed
       ? '<p class="note sv-bad" role="alert">The backup failed. Your current world is still open. Loading without a backup can permanently lose your unsaved changes.</p>'
-      : '<p class="note">Loading replaces your current world. A recovery copy is kept in Before last import until the next import backup.</p>';
+      : status === 'stale'
+        ? '<p class="note sv-bad" role="alert">Your world changed during the backup. It is still open. Review the import and try again.</p>'
+        : '<p class="note">Loading replaces your current world. A recovery copy is kept in Before last import until the next import backup.</p>';
     $('svprev').innerHTML = `<div class="sv-card">${previewText(opened.preview)}</div>${neutralised}${warning}
       <div class="row"><button id="svload" class="sv-go">${backupFailed ? 'Retry backup and load' : 'Load this world'}</button>
       ${backupFailed ? '<button id="svloadunbacked">Load without a backup</button>' : ''}<button id="svcancel">Cancel</button></div>`;
@@ -563,13 +606,21 @@
       const unbacked = $('svloadunbacked');
       if (unbacked) unbacked.disabled = true;
       const release = holdWorld();
-      let backedUp;
-      try { backedUp = await saveTo(IMPORT_BACKUP); }
-      finally { release(); }
+      let result;
+      try {
+        const capture = captureRecovery();
+        const stillCurrent = () => request === importRequest && captureIdentity(snapshot()) === capture.identity;
+        result = await saveRecovery(capture, stillCurrent);
+        // A transaction can also yield after promotion. Recheck immediately before replacement.
+        if (!stillCurrent()) result = 'stale';
+      } catch (error) {
+        say('Could not capture a recovery copy: ' + (error?.message || String(error)) + '.', 'warn');
+        result = 'failed';
+      } finally { release(); }
       if (request !== importRequest) return;
-      if (!backedUp) {
+      if (result !== 'saved') {
         request.confirming = false;
-        renderImport(request, true);
+        renderImport(request, result);
         $('svcancel').focus();
         return;
       }

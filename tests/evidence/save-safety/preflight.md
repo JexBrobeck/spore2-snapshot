@@ -14,3 +14,15 @@ A normal import verifies the recovery write before applying the replacement. A s
 Review the import request lifecycle, verification failure paths, continued pre-action snapshot timing, and whether save/readback ordering and the dedicated backup key satisfy the data-loss contract. The browser evidence covers headless Chrome on Windows, with no cross-tab ordering or physical-device qualification.
 
 Results: candidate 12/12 at each viewport with no page errors, identical assertions all fail on the base negative control, and existing selected model suites pass 28/28. Early test development compared raw fixture hashes to live snapshots and used a shared planet name for preview identity. The final harness compares live fingerprints and the distinct saved years. Recovery at the exact original fingerprint is verified for the generated starting world.
+
+## Round 2 delta preflight
+
+The candidate is rebased onto `3e7be7b`; both SIM-FIX model registrations remain present. The round-one source and evidence remain in the branch history. The only production delta is `saves.js`.
+
+- **SS-F01** captures the save tree synchronously within one event turn. The identity includes authoritative game state plus saved settings and excludes the wall-clock timestamp. A mutation during async staging or promotion invalidates confirmation before replacement. This introduces synchronous capture work on explicit import confirmation. Large-world confirmation latency on a physical phone was not measured.
+- **SS-F02** writes to a private stage key, decodes and verifies the bytes there, then promotes the verified record and deletes the stage in one IndexedDB transaction. Failed reads or mismatches preserve the prior protected copy.
+- **SS-F03** forces readback rejection, corrupt readback on retry, and a normal successful retry. The browser verifies the stale and failed attempts preserve the prior protected copy and checks an actual restore after the successful retry.
+
+Run the delta with `node tests/evidence/save-safety/chrome-run.cjs 400 . recovery` and repeat with 1400. Run the old candidate as the negative control by supplying its worktree instead of the dot. Run the original cases without the fourth argument. Browser evidence is Windows Chrome on the same page and store. No cross-tab qualified behavior or physical iPhone results are claimed.
+
+Round 2 results: nine recovery assertions pass at each viewport, with five expected failures on 6174af1. The original phone controls pass 12/12 after re-confirming if a background saved-setting change invalidates an initial capture. Selected model controls pass 40/40. The forced mutation is a real planet solar-setting change during the blocked storage read. Its old and staged fingerprints match, while the changed live world stays open.
