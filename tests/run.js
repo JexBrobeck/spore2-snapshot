@@ -9,11 +9,12 @@
 //   add --skip name[,name]            leave those out (e.g. --skip knockouts: the full switch-off suite takes about two hours on two cores)
 // Prints one line per case (case, expected, measured, verdict), then a table. Exit code 1 if anything failed.
 const { spawnSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
+const Runtime = require('./reference-runtime.js');
 const A = process.argv.slice(2), has = f => A.includes(f), arg = f => { const i = A.indexOf(f); return i >= 0 ? A[i + 1] : null; };
 const TIER = has('--stress') ? 'stress' : has('--full') ? 'full' : 'quick', ROOT = path.resolve(__dirname, '..'), BUILD = arg('--build'), ONLY = (arg('--only') || '').split(',').filter(Boolean), SKIP = (arg('--skip') || '').split(',').filter(Boolean);
 const MODEL = {
   quick: ['t_loadorder', 't_runner_gate', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_vis3d', 't_vis3d_surface', 't_vis3d_surface_render'],
-  full: ['t_loadorder', 't_runner_gate', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 't_icesea', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_env', 't_vis3d', 't_vis3d_surface', 't_vis3d_surface_render'],
+  full: ['t_loadorder', 't_runner_gate', 't_gate_runtime', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 't_icesea', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_env', 't_vis3d', 't_vis3d_surface', 't_vis3d_surface_render'],
   stress: ['t_loadorder', 't_saves_model', 't_determinism', 't_health', 't_climate', 't_icesea', 'ref_planets', 'knockouts']
 }[TIER];
 /* page tests: [file, env]; desktop runs carry W/H */
@@ -35,8 +36,12 @@ function runOne(kind, file, env, gameDir) {
   const out = (r.stdout || '') + (r.stderr || ''), m = out.match(/(\d+) passed, (\d+) failed(?![\s\S]*\d+ passed, \d+ failed)/), nums = (out.match(/^NUMBERS (.*)$/m) || [])[1];
   const pageErr = (out.match(/page errors: (.*)/) || [])[1];
   const passed = m ? +m[1] : 0, failed = m ? +m[2] : 1;
-  const res = { kind, name, passed, failed, ms: Date.now() - t0, ok: r.status === 0 && !!m && failed === 0 && (!pageErr || pageErr === 'none'), numbers: nums ? JSON.parse(nums) : undefined, fails: out.split('\n').filter(l => /^FAIL|TEST ERROR/.test(l)).slice(0, 8), pageErr };
+  const skips = out.split('\n').filter(l => /^SKIP /.test(l));
+  const envLine = (out.match(/^ENV-MISMATCH .*$/m) || [null])[0];
+  const envMismatch = envLine ? Runtime.parseEnvLine(envLine) : null;
+  const res = { kind, name, passed, failed, skipped: skips.length, status: r.status, ms: Date.now() - t0, ok: r.status === 0 && !!m && failed === 0 && (!pageErr || pageErr === 'none'), numbers: nums ? JSON.parse(nums) : undefined, environment: Runtime.identity(), envMismatch, executed: { passed, failed }, fails: out.split('\n').filter(l => /^FAIL|TEST ERROR|^SKIP /.test(l)).slice(0, 8), pageErr };
   if (!m) res.fails.push('no result line' + (r.error ? ' (' + r.error.message + ')' : ''), ...out.trim().split('\n').slice(-3));
+  if (r.status === 2) res.fails.push('INCOMPLETE / ENV-MISMATCH: ' + (envMismatch ? JSON.stringify(envMismatch) : 'exit 2 without an ENV-MISMATCH line'));
   if (!gameDir) { rows.push(res); console.log(`${res.ok ? 'ok  ' : 'FAIL'} ${kind.padEnd(5)} ${name.padEnd(26)} ${String(passed).padStart(3)} passed ${String(failed).padStart(2)} failed  ${(res.ms / 1000).toFixed(1)} s`); for (const f of res.fails) console.log('       ' + f); }
   return res;
 }
@@ -59,21 +64,22 @@ if (has('--planted')) {
     const src = fs.readFileSync(path.join(tmp, d.file), 'utf8');
     if (!src.includes(d.from)) { rows.push({ kind: 'plant', name: d.name, ok: false, passed: 0, failed: 1, fails: ['the line to break was not found'] }); console.log('FAIL plant ' + d.name + ': the line to break was not found'); continue; }
     fs.writeFileSync(path.join(tmp, d.file), src.split(d.from).join(d.to)); /* every copy of the line */
-    const caught = []; for (const t of MODEL) { const r = spawnSync(process.execPath, [path.join(tmp, 'tests', t + '.js')], { cwd: tmp, env: Object.assign({}, process.env, { TIER: 'quick', GAME: tmp }), encoding: 'utf8', timeout: 900e3 }); const out = (r.stdout || '') + (r.stderr || ''); if (r.status !== 0 || /^FAIL/m.test(out)) caught.push(t + ': ' + ((out.match(/^FAIL.*$/m) || [out.trim().split('\n').pop()])[0]).slice(0, 140)); }
+    const caught = []; for (const t of MODEL) { const r = spawnSync(process.execPath, [path.join(tmp, 'tests', t + '.js')], { cwd: tmp, env: Object.assign({}, process.env, { TIER: 'quick', GAME: tmp }), encoding: 'utf8', timeout: 900e3 }); const out = (r.stdout || '') + (r.stderr || ''); /* GATE-RUNTIME-001: exit 2 is incomplete/environment, never a caught defect */ if (Runtime.caught(r.status)) caught.push(t + ': ' + ((out.match(/^FAIL.*$/m) || [out.trim().split('\n').pop()])[0]).slice(0, 140)); }
     const ok = caught.length > 0; rows.push({ kind: 'plant', name: d.name, ok, passed: ok ? 1 : 0, failed: ok ? 0 : 1, fails: ok ? [] : ['no test noticed'], caught });
     console.log(`${ok ? 'ok  ' : 'FAIL'} plant ${d.name.padEnd(46)} ${ok ? 'caught by ' + caught.length + ' test(s)' : 'NOT CAUGHT'}`); for (const c of caught.slice(0, 2)) console.log('       ' + c);
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
 // ---- table, results file, comparison ----
-const total = rows.reduce((a, r) => ({ p: a.p + (r.passed || 0), f: a.f + (r.failed || 0) }), { p: 0, f: 0 }), bad = rows.filter(r => !r.ok);
+const total = rows.reduce((a, r) => ({ p: a.p + (r.passed || 0), f: a.f + (r.failed || 0) }), { p: 0, f: 0 }), bad = rows.filter(r => !r.ok), incomplete = rows.some(r => r.status === 2);
 console.log('\n' + 'Test'.padEnd(34) + 'Result  Passed Failed  Time');
 for (const r of rows) console.log(`${(r.kind + ' ' + r.name).padEnd(34)}${(r.ok ? 'ok' : 'FAIL').padEnd(8)}${String(r.passed || 0).padStart(6)} ${String(r.failed || 0).padStart(6)}  ${r.ms ? (r.ms / 1000).toFixed(1) + ' s' : ''}`);
-console.log(`\n${bad.length ? 'FAILED' : 'ALL GREEN'}: ${rows.length - bad.length} of ${rows.length} tests, ${total.p} checks passed, ${total.f} failed.`);
+console.log(`\n${incomplete ? 'INCOMPLETE' : bad.length ? 'FAILED' : 'ALL GREEN'}: ${rows.length - bad.length} of ${rows.length} tests, ${total.p} checks passed, ${total.f} failed, ${rows.reduce((a, r) => a + (r.skipped || 0), 0)} skipped.`);
 if (BUILD) {
   const dir = path.join(__dirname, 'results'); fs.mkdirSync(dir, { recursive: true });
   const prev = fs.readdirSync(dir).filter(f => /^\d+(-\w+)?\.json$/.test(f) && parseInt(f) < +BUILD).sort((a, b) => parseInt(b) - parseInt(a))[0];
-  const res = { build: +BUILD, tier: TIER, pages: has('--pages'), when: new Date().toISOString(), green: !bad.length, tests: rows };
+  const env = Runtime.check({ requireAcorn: false });
+  const res = { build: +BUILD, tier: TIER, pages: has('--pages'), when: new Date().toISOString(), green: !bad.length && !incomplete, environment: Runtime.record(env, { passed: total.p, failed: total.f, skipped: rows.reduce((a, r) => a + (r.skipped || 0), 0) }), tests: rows };
   const file = path.join(dir, `${BUILD}${TIER === 'quick' ? '' : '-' + TIER}.json`); fs.writeFileSync(file, JSON.stringify(res, null, 1)); console.log('Results written to ' + path.relative(ROOT, file));
   if (prev) { const old = JSON.parse(fs.readFileSync(path.join(dir, prev), 'utf8')), moved = [];
     for (const r of rows) { const o = (old.tests || []).find(x => x.name === r.name && x.kind === r.kind); if (!o || !o.numbers || !r.numbers) continue;
@@ -82,4 +88,5 @@ if (BUILD) {
         else if (JSON.stringify(a) !== JSON.stringify(b)) moved.push(`${r.name} ${k}: changed`); } }
     console.log(`Compared with ${prev}: ${moved.length ? moved.length + ' numbers moved more than 10%:\n  ' + moved.join('\n  ') : 'nothing moved more than its tolerance.'}`); }
 }
-process.exitCode = bad.length ? 1 : 0;
+/* 0 complete pass · 1 genuine assertion failure · 2 incomplete or environment mismatch */
+process.exitCode = incomplete ? 2 : bad.length ? 1 : 0;

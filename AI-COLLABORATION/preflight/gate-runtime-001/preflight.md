@@ -1,0 +1,52 @@
+# Preflight — GATE-RUNTIME-001
+
+**Branch:** `candidate/gate-runtime-001`, cut from `61b09cd`. **Scope:** `tests/` plus the `.nvmrc` and the reference manifest. No simulation source, fixture, expectation, exclusion or `tests/cal/fate_hash_cause.js` byte changed.
+
+## What changed
+
+| File | Change |
+|---|---|
+| `tests/REFERENCE-RUNTIME.json` | Qualified identity: Linux x64, Node 24.23.0, V8 13.6.233.17-node.66, binary sha256 `20cde0…35ec7`, required `acorn`, reference hash `1738def7c7ddf5d5`. |
+| `.nvmrc` | `24.23.0` for a local match. |
+| `tests/reference-runtime.js` | Pure gate: compares platform/arch/Node/V8 (and acorn when required) and reports `{ok, reasons, environment, executed:false, skipped}`. No digest participates in the decision. Adds `exitCode()` and `caught()` (only exit 1 is a caught planted defect). |
+| `tests/lib.js` | `exactWorld()` / `envGate()` / `acornGate()`; a skipped exact check is counted as skipped, never passed; `done()` exits 2 for ENV-MISMATCH, 1 for a genuine failure or zero executed checks, 0 otherwise. |
+| `tests/t_herds.js`, `tests/t_knowhow.js`, `tests/t_towns.js` | Only the exact-world assertion (including its setup and hash) is wrapped in `exactWorld`; every behavioural check still runs on every runtime. |
+| `tests/t_loadorder.js` | Missing acorn is `SKIP … ENV-MISMATCH` and exit 2 before the load-order analysis; it is no longer a FAIL check. |
+| `tests/run.js` | Propagates child exit 2 as overall exit 2, genuine failure 1, complete pass 0; records per-test `status`, `environment`, `executed{passed,failed}`, `skipped`, `envMismatch`; prints `INCOMPLETE`; planted mode counts only exit 1. Adds `t_gate_runtime` to the full tier. |
+| `tests/t_gate_runtime.js` | GR-A01…A12 suite; pure cases use injected identities and child processes, so the gate can be exercised without pretending this host is qualified. |
+
+## Checks executed here
+
+This host has no Node executable (Bun 1.4.2, Node identity 26.3.0, win32-x64). It is **not** the qualified runtime, so the real-runtime checks are correctly incomplete, not green.
+
+| Command | Result |
+|---|---|
+| `bun tests/t_gate_runtime.js` | **9 passed, 0 failed, exit 2**; GR-A01/A04 correctly SKIP with ENV-MISMATCH. Log: `checks.log`. |
+| `bun tests/t_herds.js` | behavioural checks **3 passed, 0 failed**, exact-world **1 skipped**, **exit 2**; log ends with the ENV-MISMATCH record. Log: `t_herds.log`. |
+| `bun tests/run.js --only t_herds` | **exit 2**, table `INCOMPLETE: 0 of 1 tests, 3 checks passed, 0 failed, 1 skipped`; mismatch printed. Log: `run-t_herds.log`. |
+| `bun tests/cal/fate_hash_cause.js` | Runs unchanged; exit 1 on this unqualified host (`with archive 6342544e…`, `without 8e2cea2c…`, reference `ecec09ef…`), which is the expected unqualified world digest, not an assertion about the gate. Log: `fate_hash_cause.log`. |
+| `bun tests/t_loadorder.js` | 5 passed, exit 0 (Bun ships acorn 8.19.0, so the missing-dependency path could not be exercised live). |
+| `git diff --name-only 61b09cd -- tests/fixtures tests/cal sim.js culture.js saves.js speech.js closeup.js frame.js frontdoor.js story.js` | empty. |
+
+## GR-A01…A12 disposition
+
+| ID | Disposition |
+|---|---|
+| GR-A01 | **BLOCKED LOCALLY** — requires the qualified Linux x64 Node 24.23.0 + acorn runtime. `t_gate_runtime` runs it there by executing the three suites and requiring exit 0 with all three exact-world PASS lines. |
+| GR-A02 | **PASS** — injected win32 identity returns ENV-MISMATCH with `executed:false` before any assertion. |
+| GR-A03 | **PASS** — mismatch record has 0 executed passes, 1 skipped; `exitCode` = 2. |
+| GR-A04 | **BLOCKED LOCALLY** — the corrupted-expectation child must run under the qualified runtime; the suite runs it there and requires exit 1 with a FAIL line and no ENV-MISMATCH. |
+| GR-A05 | **PASS (unit)** — a null acorn identity returns the dependency reason before execution. Live missing-acorn could not be produced because Bun ships acorn; source order in `t_loadorder.js` places `acornGate` before the analysis. |
+| GR-A06 | **PASS** — child mixed suite: exact SKIP, behavioural PASS, summary `1 passed, 0 failed`, exit 2. |
+| GR-A07 | **PASS** — zero-check child exits 1 with `NO CHECKS RAN`. |
+| GR-A08 | **PASS** — `record()` keeps `environment`, `executed`, `skipped` separate; `run.js` emits the same fields plus per-test status. |
+| GR-A09 | **PASS** — protected diff empty. |
+| GR-A10 | **PASS** — `tests/cal/fate_hash_cause.js` unchanged and it ran. |
+| GR-A11 | **PASS** — `caught(1)=true`, `caught(2)=false`, `caught(0)=false`; `run.js` uses it in planted mode. |
+| GR-A12 | **PASS locally** — direct `bun tests/t_herds.js` still exits 2 with ENV-MISMATCH (log `t_herds.log`); under a qualified runtime it is allowed to run, which is the point. |
+
+## Limitations / next
+
+- GR-A01 and GR-A04 remain to be executed on the qualified Linux x64 Node 24.23.0 + acorn environment (Codex/WSL); this host cannot provide it.
+- The combined `run.js --only t_herds,t_knowhow,t_towns` run exceeded the 295 s local limit; `t_herds` alone and the gate suite were run to completion. The three suites are unchanged apart from the gate wrapper.
+- No closure record was written; the spec asks for it after merge, not in this candidate.

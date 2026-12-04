@@ -10,17 +10,17 @@ const T_GAME = require('./lib.js').GAME;
 // the effect and once without. Two worlds run side by side for 30 years drift apart in the herds' own boom-and-crash cycle, so an end-state
 // difference no longer measures the cause: with predators gone the plant eaters overshoot and crash, and hunting keeps the ground's plants
 // greener, which can leave more game standing at the end than on ground nobody hunts. The end-state numbers are still printed beside each pair.
-const T = require('./lib.js'), { check, num, done, openFixture, Saves, tier, GAME, S } = T;
+const T = require('./lib.js'), { check, num, done, exactWorld, openFixture, Saves, tier, GAME, S } = T;
 const So = require(GAME + '/society.js');
 const strip = p => { const s = p.snapshot(); delete s.ledger; delete s.stageMs; delete s.cutoff; return Saves.hash({ x: s }); };
-/* 1 */
-{
+/* 1 — exact-world assertion: gated on the qualified runtime (GATE-RUNTIME-001), behavioural checks below are not */
+exactWorld('New herds and hunting switched off: exactly the reference world', () => {
   const p = openFixture('mature.s2w.txt').cur; p.sliced = false;
   S.OFF.herds = true; So.OFF.hunt = true; S.Planet.OFF_NEED = true; S.Planet.OFF_SPLIT = true; S.Planet.OFF_TOWNS = true; S.Planet.OFF_SPREAD = true; require(T_GAME + '/diplomacy.js').OFF.all = true; require(T_GAME + '/tellings.js').OFF.all = true; S.Planet.OFF_TONGUE = true; S.Planet.OFF_NAMES = true; require(T_GAME + '/works.js').OFF.shape = true;
   try { p.runYears(10); } finally { S.OFF.herds = false; So.OFF.hunt = false; S.Planet.OFF_NEED = false; S.Planet.OFF_SPLIT = false; S.Planet.OFF_TOWNS = false; S.Planet.OFF_SPREAD = false; require(T_GAME + '/diplomacy.js').OFF.all = false; require(T_GAME + '/tellings.js').OFF.all = false; S.Planet.OFF_TONGUE = false; S.Planet.OFF_NAMES = false; require(T_GAME + '/works.js').OFF.shape = false; }
   const want = '1738def7c7ddf5d5'; /* build 108, fourth re-cut (2026-11-30): the death archive (cc8d275) is a persistent world property and snapshot() copies every non-function own property, so a world where anything has died now hashes differently. This is the world's identity, not a change in what the simulation does: hashing this same world with planet.deadLines deleted reproduces ecec09ef88056d09 bit for bit (tests/cal/fate_hash_cause.js). mature fixture, 10 years off the page. Kept on record: build 60 79b388166c103d91, first re-cut 1fec1fef0e926567 (Build 102 random-stream fix), second re-cut a29061680e772764 (names-off RNG fix), 14ed1ff2ae9673fc (after the deadband came out; left unrecorded then), third re-cut ecec09ef88056d09 (the sea's level now follows the ice every year, and the world carries the panel's sea reading), now 1738def7c7ddf5d5 */
   check('New herds and hunting switched off: exactly the reference world', strip(p) === want, want, strip(p));
-}
+});
 const grazers = p => { let g = 0, n = 0; for (let k = 0; k < p.N; k++) if (p.elev[k] > 0) { n++; for (const a of p.animals) if (a.land && a.diet !== 'carn') g += a.cover[k]; } return g / n; };
 const twinned = (p, play) => { const snap = structuredClone(p.snapshot()); return [play(false, S.Planet.restore(structuredClone(snap))), play(true, S.Planet.restore(structuredClone(snap)))]; };
 /* 2 and 3 */

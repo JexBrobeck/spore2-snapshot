@@ -1,6 +1,6 @@
 // Build 60: the page's parts load in a safe order. Every script the page names exists; the game's parts (BOOT) exist, are preloaded and keep their order;
 // at load time each part only uses names declared in itself or an earlier part (functions are hoisted only within their own file); no two parts declare the same name.
-const fs = require('fs'), path = require('path'), T = require('./lib.js'), { check, done } = T;
+const fs = require('fs'), path = require('path'), T = require('./lib.js'), { check, done, acornGate } = T;
 const ROOT = path.resolve(__dirname, '..'), html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 let acorn = null; try { acorn = require('acorn'); } catch (e) { try { acorn = require('/tmp/ac/node_modules/acorn'); } catch (e2) {} }
 const srcs = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
@@ -9,8 +9,7 @@ const m = html.match(/const BOOT = (\[[^\]]+\])/), BOOT = m ? JSON.parse(m[1]) :
 const ORDER = ['game.js', 'render.js', 'closeview.js', 'places.js', 'ui.js', 'input.js', 'powers.js', 'view.js', 'loop.js'];
 check('The game parts load in their written order', JSON.stringify(BOOT) === JSON.stringify(ORDER), ORDER.join(' → '), BOOT.join(' → '));
 check('Each game part exists and is preloaded', BOOT.every(f => fs.existsSync(path.join(ROOT, f)) && html.includes(`<link rel="preload" as="script" href="${f}">`)), 'all', 'checked');
-if (!acorn) check('acorn available for the load-order analysis', false, 'acorn', 'missing');
-else {
+if (!acornGate('load-order analysis with acorn')) { /* GATE-RUNTIME-001: dependency problem, exit 2, not a FAIL */ } else {
   /* names each part declares at its top level, and names its top-level code uses while loading (outside any function body) */
   const declared = [], problems = [], dup = [];
   const seen = new Map();

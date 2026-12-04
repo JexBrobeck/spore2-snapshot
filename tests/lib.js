@@ -4,11 +4,41 @@ const GAME = path.resolve(process.env.GAME || path.join(__dirname, '..'));
 const S = require(path.join(GAME, 'sim.js'));
 globalThis.PlanetSim = globalThis.PlanetSim || S; try { globalThis.CloseUp = globalThis.CloseUp || require(path.join(GAME, 'closeup.js')); } catch (e) {} /* saves.js finds these as globals, as on the page */
 const Saves = require(path.join(GAME, 'saves.js'));
-let pass = 0, fail = 0; const lines = [], numbers = {};
+const Runtime = require('./reference-runtime.js');
+let pass = 0, fail = 0, skipped = 0, envMismatch = null; const lines = [], numbers = {};
 /** One readable line: the case, what was expected, what was measured, the verdict. */
 function check(name, ok, expected, measured) { ok ? pass++ : fail++; const l = `${ok ? 'PASS' : 'FAIL'} ${name}${expected !== undefined ? ` — expected ${expected}, measured ${measured}` : ''}`; lines.push(l); console.log(l); return ok; }
 function num(key, v) { numbers[key] = v; }
-function done() { console.log(`${pass} passed, ${fail} failed`); console.log('NUMBERS ' + JSON.stringify(numbers)); process.exitCode = fail ? 1 : 0; }
+/** GATE-RUNTIME-001: decide the environment before an exact-world assertion; never from its digest. */
+function envGate(name, opts) {
+  const g = Runtime.check(opts);
+  if (g.ok) return true;
+  if (!envMismatch) envMismatch = g;
+  skipped++;
+  console.log(`SKIP ${name} — ENV-MISMATCH: ${g.reasons.join('; ')}`);
+  return false;
+}
+/** Run an exact-world assertion only on the qualified reference runtime. */
+function exactWorld(name, fn, opts) { if (envGate(name, opts)) return fn(); return undefined; }
+/** acorn-only dependency gate for the load-order analysis (identity is not part of that check). */
+function acornGate(name) {
+  if (Runtime.hasAcorn()) return true;
+  if (!envMismatch) envMismatch = { environment: Runtime.identity(), reasons: ['required dependency acorn is not installed'], ok: false };
+  skipped++;
+  console.log(`SKIP ${name} — ENV-MISMATCH: required dependency acorn is not installed`);
+  return false;
+}
+function done() {
+  console.log(`${pass} passed, ${fail} failed`);
+  console.log('NUMBERS ' + JSON.stringify(numbers));
+  if (envMismatch) {
+    console.log('ENV-MISMATCH ' + JSON.stringify(Runtime.record(envMismatch, { passed: pass, failed: fail, skipped })));
+    process.exitCode = fail ? Runtime.EXIT.fail : Runtime.EXIT.incomplete;
+  } else if (pass + fail === 0) {
+    console.log('NO CHECKS RAN: zero executed checks cannot be all-green');
+    process.exitCode = Runtime.EXIT.fail;
+  } else process.exitCode = fail ? Runtime.EXIT.fail : Runtime.EXIT.pass;
+}
 const planet = (seed, extra) => { const p = new S.Planet(Object.assign({}, S.DEFAULTS, { seed }, extra || {})); p.runYears(1); p.sliced = true; return p; };
 const steps = (p, n) => { for (let i = 0; i < n; i++) p.step(); return p; };
 /** Hash of everything a planet saves (its whole future), through the save code's canonical hash. */
@@ -37,4 +67,4 @@ function invariants(p) {
 /** Area-weighted global mean of a whole-map field, computed here from latitude alone (not by the code under test). */
 function globalMean(p, a) { let s = 0, w = 0; for (let j = 0; j < p.H; j++) { const lat = ((j + 0.5) / p.H - 0.5) * Math.PI, c = Math.cos(lat); for (let i = 0; i < p.W; i++) { s += a[j * p.W + i] * c; w += c; } } return s / w; }
 const counts = p => ({ species: (p.species || []).length, fungi: (p.fungi || []).length, animals: (p.animals || []).length, towns: (p.settlements || []).length });
-module.exports = { GAME, S, Saves, check, num, done, planet, steps, fp, roundTrip, openFixture, fixtures, invariants, globalMean, counts, tier: process.env.TIER || 'quick' };
+module.exports = { GAME, S, Saves, Runtime, check, num, done, envGate, exactWorld, acornGate, planet, steps, fp, roundTrip, openFixture, fixtures, invariants, globalMean, counts, tier: process.env.TIER || 'quick' };

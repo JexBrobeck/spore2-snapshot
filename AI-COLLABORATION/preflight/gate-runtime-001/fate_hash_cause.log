@@ -1,0 +1,13 @@
+archive present: true {
+  chain: 2,
+  shape: 2,
+  deathsTotal: 2,
+  dropped: 0,
+  tombDropped: 0,
+  tombLen: 0,
+}
+with archive   : 6342544e918cd59e
+without archive: 8e2cea2c7ae379e5
+reference      : ecec09ef88056d09
+archive alone explains it: false
+CAUSE NOT CONFIRMED: the death archive does not account for the mismatch; do not re-cut the reference.
