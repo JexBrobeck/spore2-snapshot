@@ -382,6 +382,12 @@
   /* the toast's own height is a pure read of what is already drawn; writing it immediately keeps the Next card from
      sitting under a toast for a frame, which is a state the Owner sees. The band's own *position* still waits for the lift. */
   try { new ResizeObserver(() => stage.style.setProperty('--bannerH', banners.offsetHeight + 'px')).observe(banners); } catch (e) {}
+  /* PF-A13 (DIR-D128): the crumb row's height is measured, not the constant it used to be placed by. At 430 the row
+     is 32 px in Chromium but taller in WebKit, so a fixed 34 px put the toast 3 px over the row. This is a pure read of
+     what is already drawn; the write is a band move, so it waits for the lift like the other band writes do. */
+  const crumbBar = $('crumbs');
+  const placeCrumb = () => { if (!crumbBar) return; const h = crumbBar.getClientRects().length ? crumbBar.getBoundingClientRect().height : 0; stage.style.setProperty('--crumbH', Math.round(h) + 'px'); };
+  if (crumbBar) { try { new ResizeObserver(() => whenFree(placeCrumb)).observe(crumbBar); } catch (e) {} whenFree(placeCrumb); }
   /* P3: only when the Next card really is longer than its box does it advertise More (the card itself opens it). */
   const markAdvice = () => { if (adv) adv.classList.toggle('more', adv.scrollHeight > adv.clientHeight + 1); };
   if (adv) { try { new ResizeObserver(markAdvice).observe(adv); } catch (e) {} try { new MutationObserver(markAdvice).observe(adv, { subtree: true, childList: true, characterData: true }); } catch (e) {} markAdvice(); }

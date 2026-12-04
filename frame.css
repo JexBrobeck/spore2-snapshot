@@ -409,8 +409,11 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
   .time-collapsed .fr-story::after { content: 'Why?'; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font: 700 11px var(--display); color: #e8a33c; background: rgba(232,163,60,.16); border: 1px solid rgba(232,163,60,.7); border-radius: 99px; padding: 1px 7px; }
   /* each band owns its strip: one left rail under the clock, the camera/views column to its right */
   #stage .fr-crumbs { top: var(--bandTop, 182px); left: calc(var(--safeL) + var(--pad)); transform: none; max-width: var(--railW); width: max-content; z-index: 6; white-space: nowrap; overflow-x: auto; }
-  #stage .fr-banners { top: calc(var(--bandTop, 182px) + 34px); left: calc(var(--safeL) + var(--pad)); transform: none; width: var(--railW); align-items: flex-start; }
-  #stage .fr-advice { top: calc(var(--bandTop, 182px) + 40px + var(--bannerH, 0px)); width: var(--railW) !important; max-width: var(--railW); box-sizing: border-box; max-height: 127px !important; padding-right: 70px !important; -webkit-line-clamp: unset; display: block; overflow: hidden; padding-bottom: 8px !important; }
+  /* PF-A13 (DIR-D128): the crumb row is measured, not assumed. It is 32 px in Chromium and taller in WebKit at
+     the same width, which is exactly how the toast came to overlap it by 3 px. The toast sits under the row; the
+     Next card sits under the toast's measured height. */
+  #stage .fr-banners { top: calc(var(--bandTop, 182px) + var(--crumbH, 32px) + 2px); left: calc(var(--safeL) + var(--pad)); transform: none; width: var(--railW); align-items: flex-start; }
+  #stage .fr-advice { top: calc(var(--bandTop, 182px) + var(--crumbH, 32px) + 8px + var(--bannerH, 0px)); width: var(--railW) !important; max-width: var(--railW); box-sizing: border-box; max-height: 127px !important; padding-right: 70px !important; -webkit-line-clamp: unset; display: block; overflow: hidden; padding-bottom: 8px !important; }
   /* P3: a long Next card stops on a whole line and offers More; the card itself opens the full advice. */
   #stage .fr-advice.more:not(.open)::after { content: 'More'; position: absolute; right: 62px; bottom: 3px; font: 700 10.5px var(--display); color: #e8a33c; background: rgba(15,22,34,.82); border: 1px solid rgba(232,163,60,.7); border-radius: 99px; padding: 0 7px; line-height: 16px; }
   /* opened from a Why? tap it scrolls inside the same band, so it still cannot reach the rail */
