@@ -34,6 +34,7 @@ New suite `tests/t_teach_progress.js` (SF-A01…A12 and the control scenario). T
 | Reverted (candidate minus the statement) | 7 passed, **5 failed**, same five, exit 1; stdout identical to base and `sf.trajectory` identical (`da0337b019db73dd`) | `checks-reverted.log` |
 | `t_talk`, candidate | **6 passed, 0 failed**, exit 0 (including the new SF-A16) | `t_talk-candidate.log` |
 | `t_talk`, base | 5 passed, **1 failed** (SF-A16), exit 1 | `t_talk-base.log` |
+| `t_herds`, `t_knowhow`, `t_towns`, candidate | behavioural **3/3, 3/3, 4/4** pass; each suite's single failure is its exact-world line on this host's digest (`6342544e918cd59e`) — see SF-A15 | `t_herds.log`, `t_knowhow.log`, `t_towns.log` |
 
 The five base failures are the authorised negative control: A01–A03 as the spec names, plus A04 (the restored entry is left in `sp.progress` and would be counted twice) and A11 (the close-up's idea call wipes the project set aside — the same rule, reached through the other production caller).
 
@@ -55,9 +56,9 @@ Scripted control scenario: three answers (tools → shelter → tools) and two y
 | SF-A10 | **PASS both.** tell : ask : story : idea increments stay 1 : 0.2 : 0.2 : 0.5. |
 | SF-A11 | **PASS candidate, FAIL base.** `teach(id, skill, 'tell', 'idea')` — the close-up's local-consensus call — keeps the project set aside and restores the one taken up. |
 | SF-A12 | **PASS both.** Save/reload keeps active 0.31 and stored 0.22, one entry, no duplication. |
-| SF-A13 | **PASS (control).** The scripted trajectory and the three protected suites' behavioural checks are the unaffected-branch evidence available on this host. |
+| SF-A13 | **PASS (behavioural).** The three protected suites' behavioural checks all pass on the candidate: `t_herds` 3/3 (predator-pair rise, overgrazing recorded, hunting thins the ground), `t_knowhow` 3/3, `t_towns` 4/4. Their only failure is the exact-world digest, which is SF-A15's environment question. The scripted control scenario is identical between base and reverted. |
 | SF-A14 | **PASS (reverted control).** Candidate minus the statement reproduces the base exactly: identical stdout and identical `sf.trajectory` (`da0337b019db73dd`). |
-| SF-A15 | **BLOCKED on this host.** Exact-world digests need the qualified runtime (GATE-RUNTIME-001). `main` here does not yet carry the gate, so `t_herds`, `t_knowhow`, `t_towns` run their exact-world assertion ungated and fail on this host's digest (`6342544e918cd59e`, the value the fate probe reports for this Windows/Bun host) — an environment result, not a simulation change. Must be run on Linux x64 Node 24.23.0 after the gate merges. |
+| SF-A15 | **BLOCKED on this host.** Exact-world digests need the qualified runtime (GATE-RUNTIME-001). `main` here does not yet carry the gate, so `t_herds`, `t_knowhow`, `t_towns` run their exact-world assertion ungated and report `6342544e918cd59e` against `1738def7c7ddf5d5` — the value the fate probe independently reports for this Windows/Bun host, so it is an environment result, not a simulation change. Each suite's behavioural checks pass (above). Must be re-run on Linux x64 Node 24.23.0 once the gate merges. |
 | SF-A16 | **PASS candidate, FAIL base.** Added to `t_talk`: answer → switch to another reachable skill → answer back, asserting the returned progress is `first.prog + step` rather than a fresh step. |
 
 ## Limitations
