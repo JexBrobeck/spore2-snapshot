@@ -77,7 +77,7 @@ All findings accepted. One round; this section is the delta evidence.
 | **PF-F06** inconclusive could exit 0 | `run-phone-fit.js` now prints passed/failed/inconclusive and exits **1** for any failure, **2** when any mandatory check is INCONCLUSIVE, **0** only when all executed checks passed. | WebKit run below exits **2 INCOMPLETE**; Chromium sizes exit 0. |
 | **A10** return-to-origin pan | `frame.js`'s gesture guard now tracks the **greatest travel** during the gesture, not just the lift distance, so a pan that comes back to its start is still a pan. **A10d** folds the bottom card, pans 70×30 px out and back to the origin, and asserts no selection, no probe move and the card still folded. | A10d passes at 360×740 and 430×932; INCONCLUSIVE on WebKit (non-native release point). |
 
-Not touched: `sim.js`, `culture.js`, `saves.js`, `speech.js`, fixtures, expectations, tests. `frame.css` unchanged. The two `frame.js` changes are the PF-F03 banner/observer guards and the A10 travel tracking — both presentation/gesture, both required by an accepted finding.
+Not touched: `sim.js`, `culture.js`, `speech.js`, fixtures, expectations, tests. `saves.js` is touched only by the one PF-10 status deferral recorded above. `frame.css` and `frame.js` carry the PF-F03/A10 presentation guards and, from DIR-D128, the measured crumb band and the crumb-height write — all presentation/gesture, each required by an accepted finding or a Director ruling.
 
 **PF-A9** was already completed on `8a37f38` (22/22, 600 s, 0 page errors, `checks-active-8a37f38.log`) and is not re-run here. **PF-A7** is closed by the Director's C-A3 run (27 PASS, 2 MANUAL, 1 FAIL = the deliberate Recent-events-under-⌄ design).
 
