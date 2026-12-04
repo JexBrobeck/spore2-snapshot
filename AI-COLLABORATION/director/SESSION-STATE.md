@@ -1,16 +1,16 @@
 # SESSION STATE — the single live operational authority
 
-**If this file disagrees with any other document, this file wins.** Other files are specs or history. Updated by the Director at each state change. Last update: 2026-12-03 15:35 CST (DIR-D102).
+**If this file disagrees with any other document, this file wins.** Other files are specs or history. Updated by the Director at each state change. Last update: 2026-12-03 15:35 CST (DIR-D104).
 
 | Field | Current value |
 |---|---|
 | Canonical main | **`61b09cd`** (FRONTDOOR + FD-POST-01 + notices; each revertible with `git revert -m 1`) |
 | Active candidate | **PHONE-FIT-001** (Freebuff implements; spec `CLAUDE-001/SPEC-PHONE-FIT-001.md`); then LIVING-GLOBE |
 | Host holder | **Free** (Codex released at `341ed83`) |
-| Blocking assignment | Freebuff: PHONE-FIT-001 |
+| Blocking assignment | Freebuff: fix PF-R1 (P1, clock row overflow when an event line shows) on `candidate/phone-fit-001`, resubmit |
 | Auditor assignment | GPT-6.2: Standard audit of PHONE-FIT-001 when submitted |
 | Director next | LIVING-GLOBE candidate brief (LG-Q1 first); fold in Owner play notes |
-| Freebuff | PHONE-FIT-001 now (base `61b09cd`, spec with Amendment A, preflight). LIVING-GLOBE prep after it |
+| Freebuff | PHONE-FIT-001 rework (DIR-D104). LIVING-GLOBE `bbc8a5b` held until PHONE-FIT merges |
 | After FRONTDOOR | Phase B LIVING-GLOBE (`13f407c` onto the merge commit) is the next integration candidate; Codex C-A6 then C-A5 |
 | Holds | DIR-D06 holds unchanged; BASELINE-001 OPEN / NO-RECUT |
 | Owner decisions open | Cell stage: pace, death, rival lineages, skip. Public title |
