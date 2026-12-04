@@ -1,0 +1,7 @@
+PASS settled horizons 0, 1, 5, 10, 30
+PASS mature horizons 0, 1, 5, 10, 28, 30
+PASS wartorn horizons 0, 1, 5, 10, 27, 30
+PASS realms horizons 0, 1, 5, 10, 30
+PASS ancient horizons 0, 1, 5, 10, 30
+PASS catchment observation preserves the mature one-year control fingerprint
+PASS 27 fixture observations, 38 lineage observations
