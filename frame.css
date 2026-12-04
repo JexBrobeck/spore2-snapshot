@@ -402,11 +402,15 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
   .time-collapsed .fr-xcyc { display: inline-flex; }
   .time-collapsed .fr-speed, .time-collapsed .fr-rate, .time-collapsed .fr-recent-btn { display: none; }
   .fr-tc { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; padding: 0 6px; font: 600 15px var(--display); }
-  .time-collapsed .fr-time { max-height: 52px; flex-wrap: nowrap; overflow: hidden; }
+  .time-collapsed .fr-time { max-height: 52px; flex-wrap: nowrap; overflow: hidden; width: 100%; max-width: 100%; box-sizing: border-box; }
+  /* PF-R1: an event line must truncate inside its own box, never widen the row. The Why? chip sits in the reserved
+     right padding, so truncation can never hide it. */
+  .time-collapsed .fr-story { flex: 1 1 0; min-width: 0; max-width: none; margin: 0; padding: 4px 62px 4px 9px; text-align: left; }
+  .time-collapsed .fr-story::after { content: 'Why?'; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font: 700 11px var(--display); color: #e8a33c; background: rgba(232,163,60,.16); border: 1px solid rgba(232,163,60,.7); border-radius: 99px; padding: 1px 7px; }
   /* each band owns its strip: one left rail under the clock, the camera/views column to its right */
   #stage .fr-crumbs { top: var(--bandTop, 182px); left: calc(var(--safeL) + var(--pad)); transform: none; max-width: var(--railW); width: max-content; z-index: 6; white-space: nowrap; overflow-x: auto; }
   #stage .fr-banners { top: calc(var(--bandTop, 182px) + 34px); left: calc(var(--safeL) + var(--pad)); transform: none; width: var(--railW); align-items: flex-start; }
-  #stage .fr-advice { top: calc(var(--bandTop, 182px) + 40px + var(--bannerH, 0px)); width: var(--railW) !important; max-width: var(--railW); box-sizing: border-box; max-height: none; padding-right: 42px !important; }
+  #stage .fr-advice { top: calc(var(--bandTop, 182px) + 40px + var(--bannerH, 0px)); width: var(--railW) !important; max-width: var(--railW); box-sizing: border-box; max-height: none; padding-right: 70px !important; -webkit-line-clamp: 8; }
   #stage .fr-advice.open { top: var(--bandTop, 182px); width: calc(100vw - 2 * var(--pad)); max-height: 40vh !important; }
   .fr-advice.open .fr-advice-why { position: static; float: right; margin: 2px 0 0 6px; }
   .fr-tools { max-height: calc(100% - 440px) !important; }

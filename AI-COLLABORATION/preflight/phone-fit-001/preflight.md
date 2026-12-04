@@ -17,7 +17,7 @@ Spec: `AI-COLLABORATION/director/CLAUDE-001/SPEC-PHONE-FIT-001.md` (Amendment A 
 
 | File | Lines | Kind | Why |
 |---|---|---|---|
-| `frame.css` | +50 | presentation | collapsible clock row, band placement, clipped rail, sticky organism actions, pointer-events and user-select rules, toast/toggle z-order |
+| `frame.css` | +54 | presentation | collapsible clock row with a capped event-line box, band placement, clipped rail, sticky organism actions, pointer-events and user-select rules, toast/toggle z-order |
 | `frame.js` | +42/−3 | layout code | clock fold state (persisted), Next-card Why?, band placement from the measured clock, deep-time/speed taps no longer swallowed by the page's repeat-click guard, camera column is not a tap target, and a 10 px lift-distance guard so a pan can never land as a tap |
 | `AI-COLLABORATION/preflight/phone-fit-001/` | new | evidence | checks, runner, negative controls, this preflight |
 
@@ -38,8 +38,13 @@ fixtures, save schema, RNG) is modified.
 | PF-07 long press selects UI text | `user-select: none` and `-webkit-touch-callout: none` on the stage; form fields and the sheet body stay selectable |
 | PF-08 toasts behind the Next card / cut off | toasts get z-index 14, a left-rail width, and the Next card steps down by the toast's measured height |
 | PF-09 rail covers the Tools button | rail is capped at `100% − 440px` and the toggle sits at z-index 12: the toggle is topmost and fully visible while the rail is open |
+| **PF-R1** (DIR-D104) clock row grows to 580 px when an event line appears | the collapsed row is capped at the clock's own grid width (`width:100%`, measured 414 px at 430, 374 at 390); the event line is `flex:1 1 0` with `min-width:0`, ellipsis and 62 px reserved right padding, and its Why? is an absolutely placed chip inside that padding. Pause, ×speed, Deep time and fold stay on screen; the text truncates, the chip cannot be clipped. The Next card also gets its full text (`line-clamp:8`, 70 px right padding) so line 3 is no longer cut and the Why? pill no longer sits on the text |
 
-## 3a. Recording used
+## 3a. Director check used
+
+`AI-COLLABORATION/director/CLAUDE-001/PHONE-FIT-DIRECTOR-CHECK-1f322af.md` at `e5b4896` (decision DIR-D104), with `evidence/phone-fit-director-1f322af/`: three candidate screenshots at 430×932 and 390×844 after 15–20 s, plus `pf.py`/`pf2.py`. It reproduces PF-R1 at both widths (`cand-430x932-after-20s.png`, `cand-390x844-after-20s.png`). The P2 Next-card screenshot is the same frames; the pale bottom strip could not be reproduced here (see Limitations).
+
+## 3b. Recording used
 
 `AI-COLLABORATION/director/CLAUDE-001/evidence/owner-iphone-2026-12-03/` at `eac7042`: the 126 s video and four contact sheets, plus the README mapping PF-01…PF-09 to frames. Frames inspected at 0–16 s and 32–60 s.
 
@@ -56,16 +61,17 @@ Runner: `AI-COLLABORATION/preflight/phone-fit-001/run-phone-fit.js` (module `che
 
 | Viewport / engine | Result |
 |---|---|
-| 360×740 Chromium | 36 passed, 0 failed — **ok** |
-| 390×844 Chromium | 36 passed, 0 failed — **ok** |
-| 412×915 Chromium | 36 passed, 0 failed — **ok** |
-| 400×850 Chromium | 36 passed, 0 failed — **ok** |
-| 430×932 WebKit, iPhone UA | 36 passed, 0 failed — **ok** |
-| 1400×850 Chromium (desktop) | 9 passed, 0 failed — **ok** |
+| 360×740 Chromium | 40 passed, 0 failed — **ok** |
+| 390×844 Chromium | 40 passed, 0 failed — **ok** |
+| 412×915 Chromium | 40 passed, 0 failed — **ok** |
+| 400×850 Chromium | 40 passed, 0 failed — **ok** |
+| 430×932 WebKit, iPhone UA | 40 passed, 0 failed — **ok** |
+| 1400×850 Chromium (desktop) | 10 passed, 0 failed — **ok** |
 
 | Check | Measured |
 |---|---|
-| PF-A1a/b | banner and Next-card Why? both present, visible and topmost in collapsed and expanded states, all phone viewports |
+| PF-R1 setup + a/b/c | an event line is driven through `Story.tick()` (or waited for at ×16) **before** A1/A2/A3/A6; measured at 430: `.fr-time` 8…422 (414 px), story 218…417 with `scrollWidth 329 > clientWidth 189`, ellipsis+nowrap, `::after` = "Why?"; at 390: row 8…382, story 218…377. Every chrome rect is within `[0, innerWidth]`; Play/Pause, ×speed and Deep time are all on screen |
+| PF-A1a/b | banner and Next-card Why? both present, visible and topmost in collapsed and expanded states, with the event line on screen, all phone viewports |
 | PF-A2a–d | real tap on the banner's Why? opens `{type:'climate', what:'T'}`; the Next card's Why? opens a sheet whose observation is the advice text (and the named animal when the advice names one); both repeated with the clock collapsed |
 | PF-A3a–g | collapsed 52 px; Play, ×1 cycler and Deep time tappable (×1→×4, Off→10 yr); expanded has 4 speeds, rate, Recent events; Recent events is on screen, topmost and opens its panel; folded/expanded survives reload |
 | PF-A4a/b | toolbar rect stationary through 300 px drags down, up and sideways, content scrolls inside the clip, no tool activates, world hash unchanged |
@@ -73,11 +79,11 @@ Runner: `AI-COLLABORATION/preflight/phone-fit-001/run-phone-fit.js` (module `che
 | PF-A6/a–c | no intersections between clock, crumbs, toast, Next, views, layers, zoom, card, in both clock states |
 | PF-A7 | desktop 1400×850: top bands no longer intersect; Why? behaviour same. C-A3-visual 28 automatic captures are **not compared here** — that image comparison is the auditor's gate; targeted desktop checks above are the local regression evidence |
 | PF-A8 | diff names only `frame.css`, `frame.js`; protected files byte-identical to `61b09cd` |
-| PF-A9 | ten-minute active session at 390×844: 22/22 invariants (every 30 s), 47 taps, 40 swipes, 600 s, **0 page errors**; repeated clock fold/expand, map taps and pans, tool-rail open/scroll, organism card open/swipe/close, Next-card Why?, Deep time. Run against the same `frame.css`/`frame.js` in `810a8c0`; only the check scripts and this preflight changed afterwards. See `checks-active.log` |
+| PF-A9 | ten-minute active session at 390×844: 22/22 invariants (every 30 s), 47 taps, 40 swipes, 600 s, **0 page errors**; repeated clock fold/expand, map taps and pans, tool-rail open/scroll, organism card open/swipe/close, Next-card Why?, Deep time. Re-run after PF-R1 against the committed `frame.css`/`frame.js`; see `checks-active.log` |
 | PF-A10 | surface drag and the recorded **globe pan** (90×30 px) open no card and move no probe; still tap selects. **Base: NOT reproduced in Chromium or WebKit emulation** → INCONCLUSIVE — Playwright WebKit cannot replay Safari's native touch drag; physical-device confirmation required. The candidate enforces the 10 px rule from the lift coordinates, not from pointermove |
 | PF-A11a/b | every 24 px grid point returns `#map` except under visible controls, in both clock states, all phone viewports |
 | PF-A12a–c | 700 ms long press on a panel and on the map → `getSelection()` empty; computed `user-select: none`, `-webkit-touch-callout: none` on the stage; the find field computes `user-select: text` |
-| PF-A13 | every toast fully inside the viewport and topmost at its centre |
+| PF-A13 | every toast fully inside the viewport, topmost at its centre and clear of the Next card, crumb and clock; the assertion now targets the toast it just created rather than the first live banner |
 | PF-A14 | Tools toggle fully visible and topmost with the rail open |
 
 ## 5. Negative controls on base `61b09cd`
@@ -92,6 +98,7 @@ Script: `/tmp/pf-base/neg.js` and `neg2.js` (copies outside the candidate; Chrom
 | PF-A11 `elementFromPoint(300,300)` returns the organism head/camera column, not the map | **BUG REPRODUCED** |
 | PF-A14 Tools toggle covered by `fr-tools` | **BUG REPRODUCED** |
 | PF-A10 40 px surface drag and the filmed 90×30 px globe pan | **NOT REPRODUCED** in Chromium or WebKit emulation → INCONCLUSIVE, physical-device confirmation required (not tuned to force a failure) |
+| PF-R1 (new checks against `1f322af`, before the CSS fix) | **BUG REPRODUCED**: `.fr-time` x −51…482, Play x −84…−41, story 119…514 at 430×932 → R1a/R1b/R1c fail, plus PF-A6b (time out of viewport) and PF-A3b (offscreen speed cycler). Log: `checks-base-1f322af.log` |
 
 ## 6. Limitations
 
@@ -100,3 +107,4 @@ Script: `/tmp/pf-base/neg.js` and `neg2.js` (copies outside the candidate; Chrom
 - WebKit cannot scroll a nested panel with synthetic touch moves; PF-A5c used a real wheel where the engine supports it and a scripted `scrollTop` where it does not, then asserted the sticky actions. The Chromium runs use the real touch swipe.
 - PF-A5c/A10 physical iPhone behaviour remains the Owner's recheck.
 - C-A3-visual image comparison was not rerun here (see PF-A7).
+- The Director's pale bottom strip is not reproducible on this checkout: at 430×932 and 390×844 the bottom pixel is `CANVAS#map`, `#stage` and `#map` are both 0…932/844, and `elementFromPoint` at the bottom centre and left returns the map. The pale area in the Director's frames continues the map's own pale terrain rather than a chrome gap, so no CSS was changed for it; it needs a re-check on the resubmitted build.

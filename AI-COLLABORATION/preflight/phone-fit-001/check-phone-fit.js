@@ -50,6 +50,7 @@ module.exports = async (page, log, env = {}) => {
     }
     return null;
   };
+  const anyMapPoint = () => page.evaluate(({ W, H }) => { for (let y = H * 0.42; y < H * 0.68; y += 24) for (let x = 36; x < W - 72; x += 24) { const e = document.elementFromPoint(x, y); if (e && e.id === 'map') return { x, y }; } return null; }, { W, H });
   const bestAnimal = () => page.evaluate(() => { const P = __planet; let best = null; for (const a of P.animals || []) { let k = -1, b = 0; for (let i = 0; i < P.N; i++) if (a.cover[i] > b) { b = a.cover[i]; k = i; } if (k >= 0 && (!best || Object.keys(a.skills || {}).length > best.skills)) best = { id: a.id, k, name: a.name, skills: Object.keys(a.skills || {}).length }; } return best; });
   const W = env.W, H = env.H, phone = W <= 520, desktop = !phone;
 
@@ -59,6 +60,45 @@ module.exports = async (page, log, env = {}) => {
 
   const box = await page.evaluate(() => ({ W: innerWidth, H: innerHeight, mode: document.body.className, time: !!document.querySelector('.fr-time') }));
   check('SETUP framed layout and clock', /framed/.test(box.mode) && box.time, JSON.stringify(box));
+
+  // ---------- PF-R1: the collapsed clock with a live event line (Director DIR-D104) ----------
+  /* The old A1/A2/A3/A6 ran before any story line existed. Drive one through the app's own Story API, or wait for a
+     real one at x16, then keep it on screen while the clock checks run. */
+  const storyState = () => page.evaluate(() => {
+    const st = document.getElementById('stage'), story = document.querySelector('.fr-story');
+    const r = e => { const q = e.getBoundingClientRect(); return { x: Math.round(q.x), r: Math.round(q.right), w: Math.round(q.width), h: Math.round(q.height) }; };
+    return { W: innerWidth, collapsed: st.classList.contains('time-collapsed'), story: story && !story.hidden && story.textContent.trim() ? { ...r(story), text: story.textContent.slice(0, 80), scroll: story.scrollWidth, client: story.clientWidth, ellipsis: getComputedStyle(story).textOverflow, white: getComputedStyle(story).whiteSpace, why: getComputedStyle(story, '::after').content } : null };
+  });
+  let story = null;
+  if (phone) {
+    await page.evaluate(() => { const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') !== 'true') pl.click(); const b = document.querySelector('.fr-speed [data-x="16"]'); if (b) b.click(); });
+    await page.evaluate(() => { try { Story.reset(); Story.tick(); } catch (e) {} }); await s(300);
+    story = await storyState();
+    for (let i = 0; i < 60 && !story.story; i++) { await s(700); story = await storyState(); }
+    await page.evaluate(() => { const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') === 'true') pl.click(); }); /* paused again so the A10 hash comparison is stable */
+    await s(250);
+    check('PF-R1 setup a real event line is shown in the collapsed clock', !!(story && story.collapsed && story.story), JSON.stringify(story && { collapsed: story.collapsed, text: story.story && story.story.text }));
+  }
+  const chromeIn = await page.evaluate(() => {
+    const W = innerWidth, out = [];
+    for (const sel of ['.fr-top .fr-time > *', '.fr-crumbs', '.fr-banners .fr-banner', '.fr-advice', '.fr-tools', '.fr-bottom > *']) for (const e of document.querySelectorAll('#stage ' + sel)) {
+      if (!e.getClientRects().length || e.hidden || getComputedStyle(e).display === 'none') continue;
+      const q = e.getBoundingClientRect(); if (q.x < -1 || q.right > W + 1) out.push({ sel, x: Math.round(q.x), r: Math.round(q.right) });
+    }
+    return out;
+  });
+  check('PF-R1a every chrome rect lies within [0, innerWidth]', chromeIn.length === 0, JSON.stringify(chromeIn));
+  if (phone) {
+    const rowIn = await page.evaluate(() => {
+      const W = innerWidth, t = document.querySelector('.fr-time'), out = [];
+      for (const e of [t, ...t.querySelectorAll(':scope > *')]) { if (!e || !e.getClientRects().length || e.hidden || getComputedStyle(e).display === 'none') continue; const q = e.getBoundingClientRect(); if (q.x < -1 || q.right > W + 1) out.push({ who: e.id || e.className, x: Math.round(q.x), r: Math.round(q.right) }); }
+      return out;
+    });
+    check('PF-R1b the clock row and Play/Pause, speed and Deep time stay on screen with an event line', story && story.story ? rowIn.length === 0 : null, JSON.stringify(rowIn));
+    if (story && story.story) {
+      check('PF-R1c the event line truncates in its own box with its Why? visible', story.story.r <= story.W + 1 && /Why/.test(story.story.why) && story.story.ellipsis === 'ellipsis' && story.story.white === 'nowrap' && story.story.scroll >= story.story.client, JSON.stringify({ ...story.story, why: story.story.why }));
+    } else check('PF-R1c the event line truncates in its own box with its Why? visible', null, 'no event line');
+  }
 
   // ---------- PF-A1: both Why? controls, present and topmost in both panel states ----------
   const whyTop = async () => page.evaluate(() => {
@@ -126,8 +166,8 @@ module.exports = async (page, log, env = {}) => {
   for (let i = 0; i < 5 && !toast; i++) {
     const t = `The global temperature of the planet has decreased to ${(24 + 0.1 * ++bannerN).toFixed(1)} °C`;
     await page.evaluate(t => window.__banner && window.__banner(t, 'cool'), t);
-    await s(350);
-    toast = await page.evaluate(() => { const b = document.querySelector('.fr-banner'); if (!b) return null; const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { x: r.x, y: r.y, r: r.right, b: r.bottom, w: r.width, h: r.height, top: !!(e && (e === b || b.contains(e))), z: getComputedStyle(b).zIndex }; });
+    await s(500);
+    toast = await page.evaluate(t => { const b = [...document.querySelectorAll('.fr-banner')].find(x => x.textContent.includes(t.slice(0, 40))); if (!b) return null; const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { x: r.x, y: r.y, r: r.right, b: r.bottom, w: r.width, h: r.height, top: !!(e && (e === b || b.contains(e))), z: getComputedStyle(b).zIndex }; }, t);
     if (!toast) await s(400);
   }
     let toastClear = null;
@@ -228,7 +268,7 @@ module.exports = async (page, log, env = {}) => {
     await ensureSurface();
     await page.evaluate(() => { const b = document.querySelector('.fr-tool[data-ftool="inspect"]'); if (b) b.click(); });
     const ta = await bestAnimal();
-    const a = ta ? await spotFor(ta.k) : null;
+    const a = (ta ? await spotFor(ta.k) : null) || await anyMapPoint();
     const before = await finger();
     await s(300);
     if (a) await swipe(a.x, a.y, a.x, a.y - 40, 8);
@@ -236,8 +276,8 @@ module.exports = async (page, log, env = {}) => {
     const open = await page.evaluate(() => ({ card: !!document.querySelector('#orgcard:not([hidden])'), probe: !!document.querySelector('#probe [data-org]') }));
     check('PF-A10 a ≥10 px drag opens no card and terraforms nothing', !!a && after === before && !open.card && !open.probe, JSON.stringify({ same: after === before, point: a, ...open }));
     if (a) await tapMap(a.x, a.y); await s(800);
-    const tapped = await page.evaluate(() => ({ probe: !!document.querySelector('#probe [data-org], #probe button'), card: !!document.querySelector('#orgcard:not([hidden])') }));
-    check('PF-A10b a still tap still selects', tapped.probe || tapped.card, JSON.stringify(tapped));
+    const tapped = await page.evaluate(() => ({ probe: !!document.querySelector('#probe [data-org], #probe button, #probe details'), card: !!document.querySelector('#orgcard:not([hidden])'), bottom: !document.querySelector('.fr-bottom').classList.contains('empty') }));
+    check('PF-A10b a still tap still selects', tapped.probe || tapped.card || tapped.bottom, JSON.stringify(tapped));
     /* the recording's gesture was a pan on the globe, then a lift */
     await page.evaluate(() => { const b = document.querySelector('#views [data-v="globe"]'); if (b) b.click(); });
     await s(900);
