@@ -1,4 +1,5 @@
 PASS SETUP framed layout and clock — {"W":1400,"H":850,"mode":"framed","time":true}
+PASS PF-R1a every chrome rect lies within [0, innerWidth] — []
 PASS PF-A1a both Why? present and topmost (collapsed) — {"banner":true,"advice":true,"hits":[true,true]}
 PASS PF-A1b both Why? present and topmost (expanded) — {"banner":true,"advice":true,"hits":[true,true]}
 PF-A2a readout {"open":true,"why":{"sub":{"type":"climate","what":"T"},"ex":{"title":"Global mean temperature","observation":"Not enough years recorded yet to say.","none":"No clear cause recorded: the numbers the game keeps do not show what drove this.","steps":[],"inferred":true}}}
@@ -8,6 +9,6 @@ PASS PF-A2c banner Why? in the collapsed panel opens its climate subject — {"t
 PASS PF-A2d Next card Why? in the collapsed panel answers for the advice — {"obs":true}
 PASS PF-A13 toast inside the viewport, topmost, and clear of Next card, crumb and clock — {"x":473.953125,"y":156,"r":926.046875,"b":196,"w":452.09375,"h":40,"top":true,"z":"auto","overlaps":[]}
 PASS PF-A7 desktop top bands do not intersect — none
-PHONE-FIT: 9 passed, 0 failed, 0 inconclusive
+PHONE-FIT: 10 passed, 0 failed, 0 inconclusive
 page errors: none
-runner chromium 1400x850: 9 passed, 0 failed/unknown — ok
+runner chromium 1400x850: 10 passed, 0 failed/unknown — ok
