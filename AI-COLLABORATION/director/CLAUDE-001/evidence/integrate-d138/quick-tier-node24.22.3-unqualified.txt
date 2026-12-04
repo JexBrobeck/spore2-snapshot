@@ -1,0 +1,94 @@
+Spore 2 tests — quick
+Environment: {"node":"24.22.3","v8":"13.6.233.17-node.63","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/opt/node24/bin/node","nodeBinarySha256":"04a49f819b41044b4f6d43d63b13b76573d939e65d1e7df58e1dc01789e52de8","qualified":false,"mismatch":"node 24.22.3 ≠ 24.23.0; v8 13.6.233.17-node.63 ≠ 13.6.233.17-node.66"}
+ok model t_loadorder                  5 passed  0 failed  0.4 s
+ok model t_runner_gate               16 passed  0 failed  0.0 s
+ok model t_gate_record                5 passed  0 failed  1.0 s
+ok model t_rendered_frame            43 passed  0 failed  0.1 s
+ok model t_saves_model               16 passed  0 failed  0.9 s
+ok model t_determinism                5 passed  0 failed  11.9 s
+ok model t_health                    15 passed  0 failed  1.6 s
+ok model t_climate                    5 passed  0 failed  2.7 s
+ok model ref_planets                 17 passed  0 failed  53.2 s
+ok model knockouts                    4 passed  0 failed  9.5 s
+ok model t_slices                     2 passed  0 failed  10.2 s
+ok model t_ledger                    23 passed  0 failed  37.0 s
+ok model t_peoples                    6 passed  0 failed  48.0 s
+INCOMPLETE model t_herds                      3 passed  0 failed  35.0 s
+       SKIP New herds and hunting switched off: exactly the reference world — ENV-MISMATCH: node 24.22.3 ≠ 24.23.0; v8 13.6.233.17-node.63 ≠ 13.6.233.17-node.66
+       ENV-MISMATCH: {"environment":{"node":"24.22.3","v8":"13.6.233.17-node.63","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/opt/node24/bin/node","nodeBinarySha256":"04a49f819b41044b4f6d43d63b13b76573d939e65d1e7df58e1dc01789e52de8"},"qualified":false,"envMismatch":"node 24.22.3 ≠ 24.23.0; v8 13.6.233.17-node.63 ≠ 13.6.233.17-node.66","executed":{"passed":3,"failed":0},"skipped":1}
+INCOMPLETE model t_knowhow                    3 passed  0 failed  31.3 s
+       SKIP Every leap switch off: exactly the reference world — ENV-MISMATCH: node 24.22.3 ≠ 24.23.0; v8 13.6.233.17-node.63 ≠ 13.6.233.17-node.66
+       ENV-MISMATCH: {"environment":{"node":"24.22.3","v8":"13.6.233.17-node.63","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/opt/node24/bin/node","nodeBinarySha256":"04a49f819b41044b4f6d43d63b13b76573d939e65d1e7df58e1dc01789e52de8"},"qualified":false,"envMismatch":"node 24.22.3 ≠ 24.23.0; v8 13.6.233.17-node.63 ≠ 13.6.233.17-node.66","executed":{"passed":3,"failed":0},"skipped":1}
+ok model t_succession                 4 passed  0 failed  20.5 s
+INCOMPLETE model t_towns                      4 passed  0 failed  11.9 s
+       SKIP Every leap switch off: exactly the reference world — ENV-MISMATCH: node 24.22.3 ≠ 24.23.0; v8 13.6.233.17-node.63 ≠ 13.6.233.17-node.66
+       ENV-MISMATCH: {"environment":{"node":"24.22.3","v8":"13.6.233.17-node.63","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/opt/node24/bin/node","nodeBinarySha256":"04a49f819b41044b4f6d43d63b13b76573d939e65d1e7df58e1dc01789e52de8"},"qualified":false,"envMismatch":"node 24.22.3 ≠ 24.23.0; v8 13.6.233.17-node.63 ≠ 13.6.233.17-node.66","executed":{"passed":4,"failed":0},"skipped":1}
+ok model t_shape                     13 passed  0 failed  40.3 s
+ok model t_spread                    10 passed  0 failed  12.7 s
+ok model t_wars                      15 passed  0 failed  62.6 s
+ok model t_tellings                  14 passed  0 failed  61.6 s
+ok model t_tongues                   17 passed  0 failed  61.5 s
+ok model t_folk                      12 passed  0 failed  0.2 s
+ok model t_diplomacy2                 6 passed  0 failed  62.9 s
+ok model t_names                      7 passed  0 failed  3.6 s
+ok model t_beliefs2                   9 passed  0 failed  62.2 s
+ok model t_halfsteps                  5 passed  0 failed  2.4 s
+ok model t_victory                    3 passed  0 failed  62.0 s
+ok model t_talk                       6 passed  0 failed  1.4 s
+ok model t_teach_progress            12 passed  0 failed  1.7 s
+ok model t_watch_purity              31 passed  0 failed  40.5 s
+ok model t_pace_wars                  4 passed  0 failed  30.3 s
+ok model t_mind                       4 passed  0 failed  2.3 s
+ok model t_lineage                   19 passed  0 failed  0.2 s
+ok model t_lineage_fate              33 passed  0 failed  1.5 s
+ok model t_lost_lines                26 passed  0 failed  0.2 s
+ok model t_extinct_cause             79 passed  0 failed  2.2 s
+ok model t_tomb                      43 passed  0 failed  16.4 s
+ok model t_vis3d                     36 passed  0 failed  0.1 s
+ok model t_vis3d_surface             54 passed  0 failed  0.1 s
+ok model t_vis3d_surface_render      10 passed  0 failed  0.1 s
+
+Test                              Result  Passed Failed  Time
+model t_loadorder                 ok               5      0  0.4 s
+model t_runner_gate               ok              16      0  0.0 s
+model t_gate_record               ok               5      0  1.0 s
+model t_rendered_frame            ok              43      0  0.1 s
+model t_saves_model               ok              16      0  0.9 s
+model t_determinism               ok               5      0  11.9 s
+model t_health                    ok              15      0  1.6 s
+model t_climate                   ok               5      0  2.7 s
+model ref_planets                 ok              17      0  53.2 s
+model knockouts                   ok               4      0  9.5 s
+model t_slices                    ok               2      0  10.2 s
+model t_ledger                    ok              23      0  37.0 s
+model t_peoples                   ok               6      0  48.0 s
+model t_herds                     INCOMPLETE       3      0  35.0 s
+model t_knowhow                   INCOMPLETE       3      0  31.3 s
+model t_succession                ok               4      0  20.5 s
+model t_towns                     INCOMPLETE       4      0  11.9 s
+model t_shape                     ok              13      0  40.3 s
+model t_spread                    ok              10      0  12.7 s
+model t_wars                      ok              15      0  62.6 s
+model t_tellings                  ok              14      0  61.6 s
+model t_tongues                   ok              17      0  61.5 s
+model t_folk                      ok              12      0  0.2 s
+model t_diplomacy2                ok               6      0  62.9 s
+model t_names                     ok               7      0  3.6 s
+model t_beliefs2                  ok               9      0  62.2 s
+model t_halfsteps                 ok               5      0  2.4 s
+model t_victory                   ok               3      0  62.0 s
+model t_talk                      ok               6      0  1.4 s
+model t_teach_progress            ok              12      0  1.7 s
+model t_watch_purity              ok              31      0  40.5 s
+model t_pace_wars                 ok               4      0  30.3 s
+model t_mind                      ok               4      0  2.3 s
+model t_lineage                   ok              19      0  0.2 s
+model t_lineage_fate              ok              33      0  1.5 s
+model t_lost_lines                ok              26      0  0.2 s
+model t_extinct_cause             ok              79      0  2.2 s
+model t_tomb                      ok              43      0  16.4 s
+model t_vis3d                     ok              36      0  0.1 s
+model t_vis3d_surface             ok              54      0  0.1 s
+model t_vis3d_surface_render      ok              10      0  0.1 s
+
+INCOMPLETE: 38 of 41 tests, 644 checks passed, 0 failed, 3 skipped.

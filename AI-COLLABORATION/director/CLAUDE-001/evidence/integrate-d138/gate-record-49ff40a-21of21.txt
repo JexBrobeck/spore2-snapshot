@@ -1,0 +1,10 @@
+Spore 2 tests — quick
+Environment: {"node":"24.22.3","v8":"13.6.233.17-node.63","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/opt/node24/bin/node","nodeBinarySha256":"04a49f819b41044b4f6d43d63b13b76573d939e65d1e7df58e1dc01789e52de8","qualified":false,"mismatch":"node 24.22.3 ≠ 24.23.0; v8 13.6.233.17-node.63 ≠ 13.6.233.17-node.66"}
+ok model t_runner_gate               16 passed  0 failed  0.1 s
+ok model t_gate_record                5 passed  0 failed  1.0 s
+
+Test                              Result  Passed Failed  Time
+model t_runner_gate               ok              16      0  0.1 s
+model t_gate_record               ok               5      0  1.0 s
+
+ALL GREEN: 2 of 2 tests, 21 checks passed, 0 failed, 0 skipped.
