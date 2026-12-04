@@ -61,3 +61,12 @@ This host has no Node executable (Bun 1.4.2, Node identity 26.3.0, win32-x64). I
 - GR-A01 and GR-A04 remain to be executed on the qualified Linux x64 Node 24.23.0 + acorn environment (Codex/WSL); this host cannot provide it.
 - The combined `run.js --only t_herds,t_knowhow,t_towns` run exceeded the 295 s local limit; `t_herds` alone and the gate suite were run to completion. The three suites are unchanged apart from the gate wrapper.
 - No closure record was written; the spec asks for it after merge, not in this candidate.
+
+## Correction round location (GR-F3…GR-F8)
+
+The audit correction round is recorded in `tests/GATE-RUNTIME-PREFLIGHT.md` at `aee94fe`, together with
+`tests/t_gate_runtime_controls.js` (22 negative controls) and `tests/preflight-gate-runtime.js` (the fixed-base
+containment audit, moved out of the runtime suite by GR-F6). That supersedes the GR-A09/A10 rows and the
+notes above. Verified on this host: gate suite 7 passed, 0 failed, exit 2 (GR-A01/A04 skipped); controls 22/22 exit
+0; containment PASS exit 0; empty selection exit 2; `t_loadorder` 5/5 exit 0. The qualified run (Linux x64, Node
+24.23.0, V8 13.6.233.17-node.66, acorn 8.19.0) is still required for GR-A01 and GR-A04 at `aee94fe`.
