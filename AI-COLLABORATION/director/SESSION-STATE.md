@@ -23,7 +23,7 @@
 | # | Candidate | Owner | Pin | Status | Next required step |
 |---|---|---|---|---|---|
 | 1 | SAVE-SAFETY-001 (Codex HA-01, P1) | Codex | — | spec in DIR-D129 | **Top of lane B**: import must not replace the world when its backup fails, plus the race fixes |
-| 2 | SIM-FIX-001A | Codex (rebase) | `b6d1da2` (code `234fe62`) | evidence checkpoint | Director runs SF-A15 on qualified Linux, then GPT-6.2 audit |
+| 2 | SIM-FIX-001A | Codex (rebase) | `b6d1da2` (code `234fe62`) | submitted; **SF-A15 PASS** on qualified Linux (DIR-D131) | GPT-6.2 Standard audit |
 | 3 | WATCH-PURITY-001 (+F-08/F-08a) | Codex | `b55c06d` (on #2) | submitted (evidence) | GPT-6.2 Standard audit after #2 is accepted |
 | 4 | SETTLE units decision | GPT-6.2 (research), Director (decision) | recon `ecc9795` | research | SETTLE-UNITS-001 (DIR-D129); no SETTLE implementation until units are decided |
 | 5 | EXEC-PARITY-001 | GPT-6.2 spec, Codex later | — | adopted (DIR-D129) | Host-free spec first; CAL results are labelled *core-model only* until bridged |
