@@ -14,10 +14,13 @@
   document.body.classList.add('framed'); // the layout changes at once (no jump after the climate settles); the controls move in once the game has booted
   /* PHONE-FIT-001 / PF-05: a touch that travelled 10 px or more is a pan, not a tap, even on the browsers that send no
      pointermove while the gesture is being handled (the Owner's iPhone). The lift is stopped before the map's own tap
-     handler sees it; the moves themselves still pan, and a still tap (<10 px) is untouched. */
+     handler sees it; the moves themselves still pan, and a still tap (<10 px) is untouched.
+     A10 correction: the travel is the greatest distance reached at any point, not only where the finger ended. A pan that
+     comes back to its starting point would otherwise be read as a still tap and would select, and would unfold the card. */
   let panStart = null;
-  document.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse' || !ev.target.closest) return; if (ev.target.closest('#map')) panStart = { x: ev.clientX, y: ev.clientY, id: ev.pointerId }; }, true);
-  document.addEventListener('pointerup', ev => { if (!panStart || ev.pointerId !== panStart.id) return; const moved = Math.hypot(ev.clientX - panStart.x, ev.clientY - panStart.y) >= 10; panStart = null; if (moved) { /* let the map drop the finger first, then keep the lift from becoming a tap */ try { ev.target.dispatchEvent(new PointerEvent('pointercancel', { pointerId: ev.pointerId, bubbles: true, cancelable: true, clientX: ev.clientX, clientY: ev.clientY })); } catch (e) {} ev.stopPropagation(); ev.preventDefault(); } }, true);
+  document.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse' || !ev.target.closest) return; if (ev.target.closest('#map')) panStart = { x: ev.clientX, y: ev.clientY, id: ev.pointerId, travel: 0 }; }, true);
+  document.addEventListener('pointermove', ev => { if (!panStart || ev.pointerId !== panStart.id) return; panStart.travel = Math.max(panStart.travel || 0, Math.hypot(ev.clientX - panStart.x, ev.clientY - panStart.y)); }, true);
+  document.addEventListener('pointerup', ev => { if (!panStart || ev.pointerId !== panStart.id) return; const moved = Math.hypot(ev.clientX - panStart.x, ev.clientY - panStart.y) >= 10 || (panStart.travel || 0) >= 10; panStart = null; if (moved) { /* let the map drop the finger first, then keep the lift from becoming a tap */ try { ev.target.dispatchEvent(new PointerEvent('pointercancel', { pointerId: ev.pointerId, bubbles: true, cancelable: true, clientX: ev.clientX, clientY: ev.clientY })); } catch (e) {} ev.stopPropagation(); ev.preventDefault(); } }, true);
   document.addEventListener('pointercancel', () => { panStart = null; }, true);
   (function wait() { if (window.__sys && window.__planet && document.getElementById('splash').hidden) build(); else setTimeout(wait, 50); })();
   function build() {
@@ -360,18 +363,23 @@
   const queue = []; let showing = false, lastEv = null, lastStatT = null, lastStatYear = -1, lastSpecies = -1;
   let lastText = '', lastAt = 0;
   function banner(text, kind) { const now = performance.now(); if (text === lastText && now - lastAt < 20000) return; lastText = text; lastAt = now; if (queue.length > 2) queue.shift(); queue.push({ text, kind }); if (!showing) { const kick = () => { if (fingerBusy()) { setTimeout(kick, 300); return; } if (!showing) nextBanner(); }; kick(); } }
-  function nextBanner() { const b = queue.shift(); if (!b) { showing = false; return; } showing = true; const d = el('div', 'fr-banner ' + (b.kind || '')); d.textContent = window.__tidy ? window.__tidy(b.text) : b.text; /* 1a-3: display copy only; b.text stays raw for the Why? lookup */ let hold = false;
+  function nextBanner() { if (fingerBusy()) { setTimeout(nextBanner, 300); return; } const b = queue.shift(); if (!b) { showing = false; return; } showing = true; const d = el('div', 'fr-banner ' + (b.kind || '')); d.textContent = window.__tidy ? window.__tidy(b.text) : b.text; /* 1a-3: display copy only; b.text stays raw for the Why? lookup */ let hold = false;
     if (window.Story && b.kind !== 'info' && b.kind !== '' && b.kind !== 'goal') { const w = el('button', 'fr-why'); w.type = 'button'; w.textContent = 'Why?'; w.setAttribute('aria-label', 'Why? ' + b.text); w.addEventListener('click', () => { hold = true; Story.whyForText(b.text); }); d.appendChild(w); d.classList.add('has-why'); } /* build 58: ask why */
     banners.appendChild(d); requestAnimationFrame(() => d.classList.add('in'));
-    const dismiss = () => { if (fingerBusy()) { setTimeout(dismiss, 400); return; } d.classList.remove('in'); setTimeout(() => { d.remove(); nextBanner(); }, 260); };
+    /* PHONE-FIT-001 / PF-F03: the fade is not the end. A finger that arrives during the 260 ms removal window must not
+       lose the banner or have it replaced: the final removal and the next banner wait for the lift too. */
+    const drop = () => { if (fingerBusy()) { setTimeout(drop, 400); return; } d.remove(); nextBanner(); };
+    const dismiss = () => { if (fingerBusy()) { setTimeout(dismiss, 400); return; } d.classList.remove('in'); setTimeout(drop, 260); };
     setTimeout(dismiss, d.classList.contains('has-why') ? 5200 : 3400); }
   window.__banner = banner;
   /* PHONE-FIT-001: the bands below the clock are placed from its measured foot, not from a guessed constant, and the
      Next card steps down by the height of whatever toast is showing. */
   const topBar = document.querySelector('.fr-top');
-  const placeBands = () => { if (topBar) stage.style.setProperty('--bandTop', Math.round(topBar.getBoundingClientRect().bottom + 6) + 'px'); };
+  /* PF-F03: an observer write is a layout move like any other, so it waits for the lift (and runs once after it). */
+  const whenFree = fn => { if (!fingerBusy()) return fn(); setTimeout(() => whenFree(fn), 300); };
+  const placeBands = () => { if (topBar) whenFree(() => stage.style.setProperty('--bandTop', Math.round(topBar.getBoundingClientRect().bottom + 6) + 'px')); };
   if (topBar) { try { new ResizeObserver(placeBands).observe(topBar); } catch (e) {} placeBands(); }
-  try { new ResizeObserver(() => stage.style.setProperty('--bannerH', banners.offsetHeight + 'px')).observe(banners); } catch (e) {}
+  try { new ResizeObserver(() => whenFree(() => stage.style.setProperty('--bannerH', banners.offsetHeight + 'px'))).observe(banners); } catch (e) {}
   /* P3: only when the Next card really is longer than its box does it advertise More (the card itself opens it). */
   const markAdvice = () => { if (adv) adv.classList.toggle('more', adv.scrollHeight > adv.clientHeight + 1); };
   if (adv) { try { new ResizeObserver(markAdvice).observe(adv); } catch (e) {} try { new MutationObserver(markAdvice).observe(adv, { subtree: true, childList: true, characterData: true }); } catch (e) {} markAdvice(); }
