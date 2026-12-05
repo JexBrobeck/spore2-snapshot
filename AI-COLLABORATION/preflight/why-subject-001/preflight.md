@@ -1,12 +1,14 @@
 # Preflight — WHY-SUBJECT-001 (correction round r2)
 
-**Base:** `6ac13a1` — `candidate/phone-fit-001-r2`, the rebased PHONE-FIT head. This round is **stacked** on it at DIR-D149;
-the isolated candidate (`68e393d`) was cut from `61b09cd`.
-**Branch:** `candidate/why-subject-001-r2` (`68e393d` replayed onto `6ac13a1`).
+**Base:** `9c777ff` — `candidate/phone-fit-001-r2`, the rebased PHONE-FIT head after the PF-R2-F01 fix (`940e76f`) and its
+evidence commit. This round is **stacked** on it at DIR-D149 and was rebased onto this head at DIR-D151 (two commits, no
+conflicts); the isolated candidate (`68e393d`) was cut from `61b09cd`.
+**Branch:** `candidate/why-subject-001-r2` (`68e393d` replayed onto `9c777ff`).
+**Head after the DIR-D151 rebase:** `2ac46fe`.
 **Candidate:** this commit. **Working tree:** `story.js` and this preflight directory only.
 **Protected:** `sim.js`, `culture.js`, `saves.js`, `speech.js`, `tests/`, `references/` — unchanged by this delta
-(`git diff --name-only BASE_SHA -- sim.js culture.js saves.js speech.js tests references` is empty; BASE_SHA is `6ac13a1`,
-defaulted to `HEAD~1`).
+(`git diff --name-only 9c777ff -- sim.js culture.js saves.js speech.js tests references` is empty; the base is named
+explicitly because after the DIR-D151 rebase `HEAD~1` is the replayed WHY-SUBJECT commit, not the PHONE-FIT head).
 
 ## 1. What changed (the WHY-SUBJECT change, replayed)
 
@@ -66,6 +68,8 @@ This was a test defect: the production percentage conversion was already correct
 ## 3. Acceptance checks — matrix
 
 Runner: `tests/serve.js` (Chromium, `hasTouch`, `isMobile`, DPR 2), this directory's `check-why-subject.js`.
+Rerun on `2ac46fe`, the WHY-SUBJECT head after it was replayed onto `9c777ff` at DIR-D151; the four logs below are that
+run, replaced in place.
 Exit codes per `tests/runner-gate.js` (0 every check passed, 1 anything failed, 2 infrastructure).
 
 | Viewport | Result | Log |
