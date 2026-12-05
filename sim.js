@@ -961,7 +961,13 @@ class Planet {
       if (!this._canRetireAnimals(active, cause)) return false;
       const byId = new Map(this.animals.map(sp => [String(sp.id), sp]));
       const ids = new Set(active.map(sp => sp.id));
-      for (const sp of active) D.retire(sp, towns, byId, cause);
+      for (const sp of active) {
+        const { deaths } = D.retire(sp, towns, byId, cause);
+        ledger().add(this, 'demographic-retirement', {
+          text: sp.name + ' demographic retirement (' + cause + ')',
+          p: sp.id, pn: sp.name, d: { deaths },
+        });
+      }
       for (let i = towns.length - 1; i >= 0; i--) {
         if (ids.has(towns[i].sp)) towns.splice(i, 1);
       }

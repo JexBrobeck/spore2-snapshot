@@ -124,4 +124,17 @@ check('Activated lineage keeps its prior mapped density when its way becomes unm
 starter.dem.U = 0;
 D.subyear(startWorld, index(starter));
 check('A previously activated lineage with no people is never reseeded', starter.dem.U === 0);
+for (const cause of ['extinct', 'displaced', 'cleared']) {
+  const doomed = lineage(7, 20), neighbor = lineage(8, 5);
+  const home = town(1, 7, 15, { 8: 10 });
+  const abroad = town(2, 8, 30, cause === 'extinct' ? { 7: 7 } : {});
+  const retirement = Object.assign(Object.create(Planet.prototype), {
+    year: 1, animals: [doomed, neighbor], settlements: [home, abroad],
+  });
+  const expected = cause === 'extinct' ? 42 : 35;
+  check(cause + ' retirement reconciles guests and records only its own deaths',
+    retirement._retireAnimals([doomed], cause) && !doomed.dem &&
+    retirement.settlements.length === 1 && neighbor.dem.U === 15 &&
+    D.size(abroad) === 30 && retirement.ledger.e.at(-1).d.deaths === expected);
+}
 done();
