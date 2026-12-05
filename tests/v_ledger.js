@@ -41,15 +41,34 @@ module.exports = async (page, log) => {
   /* the Next box */
   const adv = await page.evaluate(async () => {
     const box = document.getElementById('advice'), tx = document.getElementById('advicetext');
+    /* the page rewrites the advice every second while paused, which can replace the test's long text between the write
+       and the read (measured: 58px, the page's own one-line advice). Pin the advice to the test's text while measuring. */
+    const real = __planet.advice; if (typeof real === 'function') __planet.advice = () => tx.textContent;
+    try {
     tx.textContent = 'Plants are established but there are no animals. '.repeat(14);
     box.classList.remove('open'); const closedH = box.clientHeight;
     box.click(); await new Promise(r => setTimeout(r, 200));
     const cs = getComputedStyle(box), h = box.clientHeight, sh = box.scrollHeight, oy = cs.overflowY, disp = cs.display; /* read now: the style object is live */
     box.scrollTop = 40; const moved = box.scrollTop;
+    /* scrolled to the end, is the LAST line of the advice inside the card? A band that scrolls but stops short of the
+       last line would still read as "readable" to a card that only measured scrollHeight, so measure the last line. */
+    box.scrollTop = box.scrollHeight; const last = document.createRange(); last.selectNodeContents(tx);
+    const lr = last.getBoundingClientRect(), br = box.getBoundingClientRect();
+    const atEnd = lr.bottom <= br.bottom + 1 && lr.bottom > br.top;
     box.click();
-    return { closedH, h, sh, oy, disp, moved };
+    return { closedH, h, sh, oy, disp, moved, atEnd, narrow: innerWidth <= 520, maxH: parseFloat(cs.maxHeight) || 0 };
+    } finally { if (typeof real === 'function') __planet.advice = real; }
   });
-  check('the Next box opens taller than it was closed', adv.h > adv.closedH, `> ${adv.closedH}px`, adv.h + 'px');
+  /* On a phone the Next card lives in its own band and the CSS caps it (127 px max-height, PHONE-FIT PF-A13): opening
+     it there must show the full text by scrolling inside the card, never by growing out of the band. On a wide screen
+     it opens taller. The requirement is the same either way — the whole advice is readable — so measure that.
+     The cap is frame.css:416-420 — `#stage .fr-advice { max-height: 127px }` and the `.open` rule that keeps the same
+     127 px while it is open, which is why the opened card cannot be taller than the band it sits in. */
+  const full = adv.h > adv.closedH || (adv.narrow && adv.maxH > 0 && adv.h + 1 >= adv.closedH && adv.sh > adv.h);
+  check('the Next box shows the whole advice when opened (taller, or scrolling inside its capped band on a phone)', full,
+    adv.narrow ? `taller than ${adv.closedH}px, or ${adv.sh}px of text scrollable inside a ${adv.maxH}px band` : `> ${adv.closedH}px`,
+    `${adv.h}px of ${adv.sh}px (closed ${adv.closedH}px, max-height ${adv.maxH}px)`);
   check('opened, the Next box scrolls when the text is longer than it', adv.oy === 'auto' && adv.disp === 'block' && (adv.sh <= adv.h || adv.moved > 0), 'overflow auto, scrolls', JSON.stringify(adv));
+  check('scrolled to the end, the last line of the advice is inside the card', adv.atEnd, 'the final line visible', `last line ${adv.atEnd ? 'inside' : 'outside'} the ${adv.h}px card`);
   log(pass + ' passed, ' + fail + ' failed');
 };
