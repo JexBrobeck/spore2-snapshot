@@ -118,3 +118,13 @@ As draft 2 §12, plus: verified-zero vs unavailable K; same-subyear birth/death 
 **R4, roster replacement on seeding (`sim.js:3735–3746`).** When applied to existing state, it is a bulk removal under §6 and §11A: preflight all-or-none `retire`.
 
 **R5, sack losses.** Sack deaths **σ = 10 % of the town's people at the moment of the sack**, applied pro rata to natives and guests through family 1 with cause `sack`, **identified as an exploratory modeling assumption** (no source attached). Then the existing `migrate(…, 0.5)` runs as a family-2 transfer, and everyone left returns to their own lineage's U. Stage A uses σ for conservation only; stage C doesn't vary it.
+
+## 13. Stage D protocol (DIR-D176; from GPT-6.2's supplemental audit, adopted)
+
+**D-1, experimental legacy initialization (SET-BC-F06).** Stage D never just sets `Planet.DEMOG = true` on existing saves. On **disposable fixture copies only**, run a deterministic, isolated reconciliation under §8: observed residents preserved (ancestry assumed from the town's lineage and recorded separately), `U = max(0, 3,160 − Σ res)` recorded as *initialization*, not births; unmapped lineages stay unmapped. Keep the original fixture bytes and a per-lineage reconciliation manifest. This is not a player-save migration.
+
+**D-2, frozen integrated matrix (§9).** Fixtures settled, mature, wartorn, realms, ancient; checkpoints at 1, 5, 10 and 30 years; arms baseline / enabled candidate / reverted control; frozen defaults; ST-A01–A26; the seven registered negative controls; qualified Linux; classification CORE-MODEL. Baseline and reverted arms must match in state and RNG; enabled arms may diverge for authorized demographic reasons.
+
+**D-3, exposure diagnostics.** Per lineage and checkpoint: K (including unavailable and stale), P, U, natives, guests; town targets, settled fraction, maximum native donor; eligible / affordable / refused / successful foundings; births, ordinary deaths, exceptional deaths, ancestry-preserving transfers; mapped/unmapped crossings; retirements; reconciliation assumptions; the reference and demographic-band diagnostics. **Zero exposure is recorded as zero**; an unexposed event isn't qualified.
+
+**D-4, authority boundary.** Isolated from main; DEMOG defaults off. No reference recut, parameter tuning, player-save conversion or activation follows from a successful stage D. Results return to the Director and GPT-6.2 for a separate decision. SET-BC-F02 (the capacity-scale mismatch) is carried as a mandatory diagnostic, with no change to density, occupation, N₀, F or the food target.
