@@ -23,7 +23,9 @@ module.exports = async (page, log) => {
     const worldHash = () => Saves.hash(Saves.snapshot());
     const idb = __save.idb;
     const protectedKey = 'import-backup', stagePrefix = protectedKey + '-stage-';
-    const recoveryRead = key => typeof key === 'string' && (key.startsWith(stagePrefix) || key === protectedKey);
+    /* Only the staging copy's readback is held or faulted. Ordinary reads of the protected slot (the slot list refreshing, an autosave) must pass
+       through: catching one of those first made the check inspect the earlier backup (150fde26…, Windows and PHONE-FIT runs), DIR-D155. */
+    const recoveryRead = key => typeof key === 'string' && key.startsWith(stagePrefix);
     const get = key => idb('readonly', store => store.get(key));
     const recovery = async () => {
       const stored = await get(protectedKey);
@@ -66,7 +68,8 @@ module.exports = async (page, log) => {
     };
     let changed;
     try {
-      /* The baseline is taken in the same event turn as the click, so the world cannot move between them (Windows post-merge flake, DIR-D144). */
+      /* The slot list reads the protected slot while the hook is installed, as it can at any moment in play: that read must not be taken for the stage. */
+      await Saves.refresh();
       before = worldHash();
       click('svload');
       if (await until(() => inspected || byId('svimp').hidden) && inspected) {
@@ -96,6 +99,7 @@ module.exports = async (page, log) => {
       return { ...stored, bytes: new TextEncoder().encode('corrupt readback') };
     };
     try {
+      await Saves.refresh(); /* a protected-slot read here must not count as a staging readback fault */
       await tryNormal();
       check('Readback rejection leaves both the world and earlier backup intact',
         readFaults === 1 && worldHash() === beforeRetry && await recovery() === good && !!byId('svloadunbacked'));
