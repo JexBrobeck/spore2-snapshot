@@ -1,12 +1,14 @@
-# Preflight — WHY-SUBJECT-001 (correction round r2)
+# Preflight — WHY-SUBJECT-001 (correction round r3)
 
-**Base:** `6ac13a1` — `candidate/phone-fit-001-r2`, the rebased PHONE-FIT head. This round is **stacked** on it at DIR-D149;
-the isolated candidate (`68e393d`) was cut from `61b09cd`.
-**Branch:** `candidate/why-subject-001-r2` (`68e393d` replayed onto `6ac13a1`).
-**Candidate:** this commit. **Working tree:** `story.js` and this preflight directory only.
+**Base:** `051d63b` — `integrate-d157`, the merged-main candidate: PHONE-FIT-001 r2 (`4529ec8`, code `940e76f`) plus
+RECOVERY-TESTFIX-002 (`31fb9b0`). This round is **stacked** on it at DIR-D156; the two WHY-SUBJECT commits were replayed
+onto it from r2 with no conflicts; the isolated candidate (`68e393d`) was cut from `61b09cd`.
+**Branch:** `candidate/why-subject-001-r3` (`fcda0c5` and `3768506` replayed onto `051d63b`).
+**Head at the check run:** `3768506`; this commit adds the four logs and this text.
+**Candidate:** this branch. **Working tree:** `story.js` and this preflight directory only.
 **Protected:** `sim.js`, `culture.js`, `saves.js`, `speech.js`, `tests/`, `references/` — unchanged by this delta
-(`git diff --name-only BASE_SHA -- sim.js culture.js saves.js speech.js tests references` is empty; BASE_SHA is `6ac13a1`,
-defaulted to `HEAD~1`).
+(`BASE_SHA=051d63b git diff --name-only 051d63b -- …` is empty, reported by WS-06 in every run; the base is named
+explicitly because after the replay `HEAD~1` is the first WHY-SUBJECT commit, not the merged head).
 
 ## 1. What changed (the WHY-SUBJECT change, replayed)
 
@@ -66,6 +68,8 @@ This was a test defect: the production percentage conversion was already correct
 ## 3. Acceptance checks — matrix
 
 Runner: `tests/serve.js` (Chromium, `hasTouch`, `isMobile`, DPR 2), this directory's `check-why-subject.js`.
+Rerun on `3768506`, the WHY-SUBJECT head after it was replayed onto `051d63b` at DIR-D156, with `BASE_SHA=051d63b` so
+WS-06's protected-file diff is taken against the merged head; the four logs below are that run, replaced in place.
 Exit codes per `tests/runner-gate.js` (0 every check passed, 1 anything failed, 2 infrastructure).
 
 | Viewport | Result | Log |
@@ -102,9 +106,12 @@ fail there, because plant cover and rain both opened the temperature subject. `c
 - **The strip line still prints the fraction.** "Plant cover falling: 0.6 → 0.4 in 1 year." while the sheet prints
   60% → 40%. That is how `mv()` has always formatted plant cover (no unit passed) and is outside this round's three
   findings; recorded here as an observation for a later round rather than changed silently.
-- **The fresh-world scenario** is the simulation's own output after 30 s at ×16. Its keys matched `keys-base.json` in all
-  six runs of this round (four matrix runs, the desktop run and the pre-fix control), so WS-05 is stable on this host, but
-  it is not a synthetic fixture and a future simulation change would legitimately move it.
+- **The fresh-world scenario** is the simulation's own output after 30 s at ×16 — not a synthetic fixture. At DIR-D156
+  the first 1400×850 run saw one extra line there (`ord:Rain on land` beside the baseline's `ord:Plant cover`); the same
+  viewport then passed WS-05 twice on re-runs, and the recorded run passed too. The number of steps a fresh world takes in
+  30 s depends on the host's frame rate, so a rain record can fall inside or outside that window. Every recorded log is a
+  clean 9/9 run; this is a fixture-timing caveat on WS-05's fifth scenario, not a key or order change, and a later round
+  should pin that scenario to a fixed step count.
 - **`keys-base.json` provenance:** captured from `68e393d` with `CAPTURE=1` on this host. It proves the selection is
   unchanged; it is not an independent oracle.
 - No simulation, reference, fixture or protected file is touched. No new climate equations.
