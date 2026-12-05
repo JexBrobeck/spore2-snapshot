@@ -328,8 +328,13 @@
          keeps their place instead of pulling focus on every change. */
       if (!wasOpen || !hadFocus) { try { sheet.focus({ preventScroll: true }); } catch (e) {} }
     } else {
-      const back = sheetOpener && sheetOpener.isConnected && sheetOpener !== document.body ? sheetOpener
-        : (icons.querySelector('[data-tab][aria-selected="true"]') || null);
+      /* L-09: the control that opened the panel can sit inside the panel, and everything inside it is hidden the moment
+         it closes. Focusing a hidden element leaves the reader on the body with nothing to tab from, so focus goes to a
+         control that is still on screen: the panel's own icon in the strip, then the rail's opener. */
+      const shown = e => !!e && e.isConnected && e.getClientRects().length > 0;
+      let back = sheetOpener && sheetOpener.isConnected && sheetOpener !== document.body ? sheetOpener : null;
+      if (!shown(back) || sheet.contains(back)) back = icons.querySelector('[data-tab][aria-selected="true"]') || null;
+      if (!shown(back)) back = document.querySelector('.fr-railtoggle') || null;
       sheetOpener = null;
       if (back) { try { back.focus({ preventScroll: true }); } catch (e) {} }
     }
