@@ -1,0 +1,12 @@
+INCONCLUSIVE L-01 the planet has more unobstructed area than the PHONE-FIT build — {"viewport":"1400x850","now":965888,"base":997568,"ratio":0.968,"points":15092}
+FAIL L-06 the desktop 1400×850 chrome bands are unchanged from the PHONE-FIT build — {"now":{"top":{"x":8,"y":8,"r":1392,"b":118,"w":1384,"h":110},"crumbs":{"x":618,"y":128,"r":782,"b":149,"w":165,"h":21},"time":{"x":422,"y":10,"r":937,"b":116,"w":514,"h":106}},"base":{"top":{"x":8,"y":8,"r":1392,"b":118,"w":1384,"h":110},"crumbs":{"x":618,"y":128,"r":782,"b":149,"w":165,"h":21},"time":{"x":418,"y":10,"r":932,"b":116,"w":514,"h":106}}}
+INCONCLUSIVE L-02 every required control is available, and no two chrome elements intersect (default, rail open, tile card open) — {"default":null,"railOpen":null,"tileOpen":null}
+INCONCLUSIVE L-03 the bar holds the event line and its controls keep identical rects as it goes absent → present → long → absent — null
+INCONCLUSIVE L-07 the bar is docked inside the viewport, its controls are tappable, ⌄ expands upward, and the card dismisses in both clock states — {}
+INCONCLUSIVE L-08 the Next chip sits below Tools with the rail open and closed, and the upper area has no invisible tap interceptors — {}
+INCONCLUSIVE L-05 the Next chip is non-empty, ≤ 44 px, and a real tap opens its full text with a reachable Why? and a Close — {}
+INCONCLUSIVE L-09 a destructive action opens a named, modal dialog with a focus trap, a Tab cycle, Escape to close and focus returned — {}
+INCONCLUSIVE L-04 every PHONE-FIT contract still passes (the suite is re-run here) — no PHONE-FIT suite in this build: not executed, never a pass
+FAIL L-10 on returning to a saved world the Next/advice line points to Load, not the blank world — {"saved":{"ok":true,"how":"the Save button","msg":"Saved to Slot 1: Ixlo, year 1, 913 KB. Checked: it reads back exactly."},"final":"Life is still in the sea. Set the clock to 1 million years a step and it will come ashore where tides and rain keep the shore wet.","everPointedToLoad":false,"saveLine":"Found 1 save. Newest: Ixlo from just now. Tap Load to carry on.","early":"Life is still in the sea. Set the clock to 1 million years a step and it will come ashore "}
+page errors: none
+runner: 0 passed, 2 failed (returned counts) — FAILED: 2 check(s) failed
