@@ -65,3 +65,41 @@ Replaces "tools" with subject-first Experiments (LAYOUT-DIRECTION-001 §3). This
 
 ## Process
 GPT-6.2 reviews this spec, then freeze. Freebuff writes A's harness first (failing-first on main, with planted controls) for a quick audit, then builds A. Codex's SETTLE work continues in lane B; B's assignment is decided at freeze.
+
+---
+
+## Amendment A (DIR-D168): GPT-6.2 audit LS-F01–F08 adopted; binding on candidate A
+
+**A-1, metric (LS-F01).** S-02 reads: *with no tray or transient message open, unobstructed rendered-world viewport area ≥ 70 % of the usable visual viewport, and ≥ 2 percentage points above the matched PHONE-FIT baseline.* Space around a globe inside its rendered scene counts; space outside the world viewport doesn't. Fixture, camera, layer, viewport, DPR, browser chrome and fonts are matched; report the absolute value and the improvement. Painted obstruction is measured separately from hit interception (S-01). Controls: a painted non-intercepting overlay; passes 70 % but fails +2; passes +2 but fails 70 %.
+
+**A-2, gestures (LS-F02).** S-05 covers, in both renderer paths where supported:
+- pinch in and out, including across scale boundaries, and with the Atlas, Journal and Place trays open;
+- no unintended selection, intervention or tray when a pinch ends (a deliberate pinch-driven view transition may set that view's context);
+- one finger released while another stays held beyond 350 ms (the single `fingerDown` boolean in `input.js:96–103` must become pointer-counted);
+- pointer cancellation and recovery; out-and-back drags;
+- double-taps at different processing delays, proving event-time discrimination, with exactly one descent to the first cell;
+- a fresh tap after each gesture is honoured.
+
+**Adopted gesture-contract correction inside A:** one event-timestamp, first-cell, 400 ms double-tap for both the ordinary canvas (`view.js:96–101`, today 320 ms with second-tap coordinates) and 3D (`vis3d-loader.js`), as a bounded input/navigation change that alters no tool effect. Controls: early multi-touch guard release, post-pinch selection, duplicate activation, second-cell descent, swallowed pinch.
+
+**A-3, armed tools stay visible (LS-F03). Director decision: keep the legacy armed mode in A.** While a legacy tool is armed, the dock shows a conditional **armed state** with the tool's name ("Next tap changes the world: Raise land") and a ≥ 44 px **Cancel**, replacing the `frame.js:167–213` warning. It is excluded from the S-02 measurement and tested in S-01, S-04 and S-05. **S-05's pinch guarantee applies when no tool is armed;** with a tool armed, the legacy `pick()` path (`view.js`, surface) keeps its existing semantics, and the spec claims no unconditional pinch safety there. Making every intervention gesture-safe is part of candidate B. A control: arm a tool, close every tray, and the armed state and Cancel must still be visible and work.
+
+**A-4, functional oracles (LS-F04).** S-04 requires observable outcomes:
+- Time: play state, actual advancement, selected speed, geological pace;
+- Journal: distinct subjects open their own explanations;
+- Atlas: view and layer identity change; the legend matches the layer; the minimap reaches the intended cell (asymmetric cells, both sides of the longitude seam, finite zoom afterwards); zoom changes the camera;
+- World: powers, energy, designer, settings and save all reachable and working;
+- Place: correct tile, town, organism or person identity; existing actions reachable and correctly gated;
+- interim Experiment: opens the legacy tools without arming or applying anything.
+
+Fixtures: a real mature world (towns, lineages, realms, events, saves), a barren world and an unclaimed planet for capability gating. S-03 covers every ordered transition, including World and Place with their own dismissals. When Why?, a confirmation or the designer opens from a tray, the tray yields foreground and focus returns to a connected, visible opener. Controls: a no-op control, the wrong Why subject, a wrong minimap destination, a missing capability restriction, wrong focus return, failed Escape.
+
+**A-5, the `#legend` host and `mapui` initialization (LS-F04/F05).** `#legend` is a live, multipurpose host. **Move the element itself; never copy its HTML.** Required host mapping for every view: Solar system controls, Close-up and Cells panels, town and battle controls, realm chronicles, layer keys, each to its tray (Atlas for layer keys and system controls, Place for town, battle and chronicle, the view's own tray for Close-up and Cells), with delegated listeners intact. `mapui.js:10` waits for `.fr-tools`: decouple that prerequisite before removing the rail, relocate Add Life, artifact interaction and organism-card decoration explicitly, and leave no unbounded init retry. Control: a planted missing init path must fail.
+
+**A-6, the Journal is a read-only projection (LS-F06).** Recorded events use their stable event id; existing inferred observations keep their structured subject; an unattributable banner says "no cause was recorded" (`story.js:298–315`). No text matching to invent causes. Banner copies live in a bounded, presentation-local history, never in the planet ledger or the save. S-07 adds ordering, expiry and exactly-once copying (controls: a duplicate entry; a banner that never expires).
+
+**A-7, "Experiment here" in A (LS-F07).** It opens the legacy tool interface with the selected place shown as context only. It doesn't arm, scope, spend or apply; a later deliberate legacy action keeps its existing targeting and execution.
+
+**A-8, containment (LS-F08).** "Presentation only" means **no change to existing authoritative action semantics**. Permitted: DOM placement and visibility, tray state and focus, gesture discrimination, camera navigation, the read-only Journal, existing save-status presentation, unchanged action routing. Reserved for B: new targeting, any Apply transaction, changed effects or costs, persistent experiment records, new ledger writes, save schema, preview/cancel redesign. **A file allowlist** is declared in the preflight; any diff to mixed-ownership files (`input.js`, `powers.js`, `places.js`, `mapui.js`, `view.js`, `story.js`) gets a line-by-line justification. S-10 adds: on matched paused worlds, opening, closing and browsing every tray leaves authoritative state, energy and RNG identical (`Saves.hash(Saves.snapshot())` plus energy plus RNG state); deliberate legacy actions produce the same state as on main. Control: a tray open that consumes RNG or changes a field must fail. Every planted control earns credit only when its matched clean control passes and the intended assertion fails.
+
+**B, direct extinction.** When EXPERIMENT-001 ships, "kill species" disappears from **every player-facing path**, not only the Experiment flow. Developer/lab tools are out of scope and labelled as such. B's full spec will cover atomic Apply, target and affordability revalidation, exactly-once identity, pure preview, cancel, measured follow-ups, save/reload, honest multi-cause uncertainty, and the first-tap mutation in move-land and move-plants (`powers.js:99–100`).
