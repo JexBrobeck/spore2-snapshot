@@ -1,0 +1,14 @@
+{
+  "build": "6ac13a1 — candidate/phone-fit-001-r2 (the PHONE-FIT build the design is measured against)",
+  "captured": "2026-12-04, Chromium, hasTouch/isMobile, DPR 2, CAPTURE=1, page ?nostart, clock folded at 430",
+  "planet": {
+    "430x932": 259392,
+    "1400x850": 996032
+  },
+  "desktop": {
+    "top": { "x": 8, "y": 8, "w": 1384, "h": 110 },
+    "crumbs": { "x": 618, "y": 128, "w": 165, "h": 21 },
+    "time": { "x": 422, "y": 10, "w": 514, "h": 106 },
+    "next": { "x": 8, "y": 146, "w": 400, "h": 52 }
+  }
+}
