@@ -1,0 +1,20 @@
+Spore 2 tests — full + pages
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/opt/node24230/bin/node","nodeBinarySha256":"20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7","qualified":true,"mismatch":null}
+ok page  v_watch_purity               6 passed  0 failed  3.7 s
+ok page  v_save_safety               12 passed  0 failed  9.2 s
+ok page  v_save_safety_recovery       9 passed  0 failed  5.5 s
+ok page  v_save_safety (desktop)     12 passed  0 failed  8.9 s
+ok page  v_save_safety_recovery (desktop)   9 passed  0 failed  5.3 s
+ok page  v_continue                  18 passed  0 failed  32.6 s
+ok page  v_continue (desktop)        18 passed  0 failed  32.9 s
+
+Test                              Result  Passed Failed  Time
+page v_watch_purity               ok               6      0  3.7 s
+page v_save_safety                ok              12      0  9.2 s
+page v_save_safety_recovery       ok               9      0  5.5 s
+page v_save_safety (desktop)      ok              12      0  8.9 s
+page v_save_safety_recovery (desktop)ok               9      0  5.3 s
+page v_continue                   ok              18      0  32.6 s
+page v_continue (desktop)         ok              18      0  32.9 s
+
+ALL GREEN: 7 of 7 tests, 84 checks passed, 0 failed, 0 skipped.

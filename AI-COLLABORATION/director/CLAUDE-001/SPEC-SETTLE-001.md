@@ -104,3 +104,17 @@ As draft 2 §12, plus: verified-zero vs unavailable K; same-subyear birth/death 
 **C. Complete disabled-mode bypass.** With `Planet.DEMOG` off, or `Planet.OFF_TOWNS` on, **no `dem`, `res`, `guest`, `U: null` or `legacy` field is ever written**, including on load, so a legacy save's serialized identity is unchanged. The integer-stock invariant applies to activated populations only; explicitly unknown legacy state is not an active stock.
 
 **λ = 0.25/yr** (verified-zero K) is an **exploratory modeling assumption** and must be identified as such in the preregistration, unless a source is attached.
+
+## 12. Director rulings on Codex's preregistration stop (DIR-D158; narrow amendment, GPT-6.2 to confirm)
+
+**R1, citation check.** The frozen ranges stay verbatim and are labelled **exploratory sensitivity ranges informed by, not validated by, the cited evidence**. The two near-misses are recorded beside them, not used to move the bands:
+- Hadza crude mortality 1.81 %/yr sits just under δ = 2 %. Crude cohort rates include causes the model kills separately (calamity, war), so they don't map one-to-one onto δ. Stage C's δ arms (2 %, 4 % at fixed net) will show whether turnover matters; if it does, a lower δ arm is a stage-D question.
+- Wyoming's 0.04 %/yr is *realized* long-run regional growth, not low-crowding *potential*; it isn't the same quantity as the forager net arm.
+
+**R2, maritime founding (`boats.js:291–323`, called from `society.js:847`).** The founding rule applies to **every** path that creates a settlement. A landing founds a town only through the family-2 founding transaction: from the voyage's source town if its native `res` ≥ 2F, otherwise from the lineage's U ≥ F. If neither is affordable, the landing founds nothing, and this is ledgered as refused. **The `boats.js` seam is authorized.** Constraint: place the affordability check so that **no existing RNG draw at landing is skipped or reordered**. If that's impossible, stop and report, because it would be a third founding-path RNG difference needing an audit.
+
+**R3, later absorption (`sim.js:2717–2740`).** This is a family-3 reassignment of the **town**, not of its people. The town's owning lineage changes; its residents keep their ancestry and become `guest[oldLineage]` there. Every lineage's P is unchanged.
+
+**R4, roster replacement on seeding (`sim.js:3735–3746`).** When applied to existing state, it is a bulk removal under §6 and §11A: preflight all-or-none `retire`.
+
+**R5, sack losses.** Sack deaths **σ = 10 % of the town's people at the moment of the sack**, applied pro rata to natives and guests through family 1 with cause `sack`, **identified as an exploratory modeling assumption** (no source attached). Then the existing `migrate(…, 0.5)` runs as a family-2 transfer, and everyone left returns to their own lineage's U. Stage A uses σ for conservation only; stage C doesn't vary it.
