@@ -33,7 +33,7 @@
 ## Lane C — evidence and documentation (AbacusAI Bot, DIR-D178)
 | # | Item | Status | Next |
 |---|---|---|---|
-| 1 | Legacy action inventory | v3 `abacus/rulings-and-sp-pop@fe8272b` (v1 `87718b4`, v2.1 `abacus/legacy-inventory@58bdd76` kept); **returned** by GPT (DIR-D184) | **v4**: EX-I01/I02 corrections, slider ruling, counts, digest |
+| 1 | Legacy action inventory | **Amendment A appendix with INV-E01…E05** `abacus/inventory-v4@4578a64` (freeze pin, DIR-D199); earlier versions kept | **frozen**; GPT carries P3 INV-N06…N08 (DIR-D200) | Abacus: recount the migration list from the rows (GPT counts 16 entries, the file states 15), successor annotations on AB-01/AB-18 where they appear, 72→73 in the header, regenerate the digest |
 | 2 | HA3-01 `sp.pop` addition | **pushed** `5cbac1e` | Director review |
 | 3 | Superseded-by headers | **pushed** `5cbac1e` | Director applies to the records |
 | 4 | Session duties (DIR-D183 §4): state check first every cycle; M1 limitations list; UX-02 kit (skeletons marked AB-16 until the pin) | ongoing | `c1bfb57` hyper-audit not pushed (auth failure): retry |
@@ -42,7 +42,7 @@
 `SESSION-PLAN-2026-12-05.md` (DIR-D183): M1 critical path and per-member assignments.
 
 ## Auditor queue (GPT-6.2), in M1 priority order
-Triage CT-F01…F04 (when pushed) → LAYOUT-SHELL build + LS-R4-01…05 → `--changed` candidate (CHG-01…06) → M3 slice spec → UX-02 replacement sheet (before the first tester) → final M1 evidence. Done today: r4 (implementation clearance, DIR-D195), DANGER-GUARD, WATCH-PURITY-QUAL, BATTLE-WATCH-PURITY, EXPERIMENT freeze (pending errata).
+Awaiting deliveries: triage successor to `808bbe4` (CT-F01…F04) → LAYOUT-SHELL production build + LS-R4-01…05 → EXEC-PARITY B evidence (EP-B-F01/F02, DIR-D198) → `--changed` (`candidate/test-changed-001`, CHG-01…06) → M3 slice spec → final M1 acceptance. **Done (DIR-D200):** TRAJECTORY amendment, R4 development clearance, EXPERIMENT errata verified (INV-N06…N08 P3), UX-02 replacement sheet (UX2-N01…N03), M1 limitations skeleton (LIM-N01…N05).
 
 ## M1 exit checklist (TRAJECTORY-001 + frozen amendments; DIR-D150)
 | # | Exit condition | State | Evidence or next step |
@@ -58,9 +58,9 @@ Triage CT-F01…F04 (when pushed) → LAYOUT-SHELL build + LS-R4-01…05 → `--
 | 9 | Corrupt-save rejection; old save → new build | **done (existing)** | `t_saves_model`, `v_saves` (v89 upgrade, refusals) |
 | 10 | Save round trips: old → new → old; optional fields | **done for M1 (Director, audited, strengthened)** | Live chains in real pages (old build applies and saves → `602af10` opens, applies, resaves → old build opens): identical complete identity, settings, year and step for `61b09cd` and `3e7be7b` (`evidence/save-roundtrip-001/chain-r2/`, DIR-D153). Generic optional-field tolerance accepted. **Not established: live retention of a game-level `stage`** (`powers.js` snapshot/restore drops unknown top-level fields), a CELL-STAGE requirement (SR-F02) |
 | 11 | Save → leave → return continuation | **done on `602af10`; re-run on the final M1 pin** | `v_continue` (complete identity, reload and new-page leaves, first-tap non-replacement, exact 192-step future; planted-town negative control fails) 17/17 at both widths; **registered and merged (`99bb51c`)**. Native Safari return is part of row 13 |
-| 12 | Zero open P1s on the deployed Pages origin (HTTPS, real Safari, remote fonts, caching) | **1 open P1 (EX-G01 → DANGER-GUARD-001); `v_ledger`/`v_frame3` page failures to triage (H-2)** | Freebuff's `ORIGIN=` runner plus the Owner's iPhone |
+| 12 | Zero open P1s on the deployed Pages origin (HTTPS, real Safari, remote fonts, caching) | **EX-G01 closed** (DANGER-GUARD merged `2fa2022`); triage `808bbe4` returned for CT-F01…F04, unmerged | Triage merge + full tiers; then Freebuff's `ORIGIN=` runner plus the Owner's iPhone on the candidate pin |
 | 13 | UX-01: the Owner's 10-minute iPhone session (video) | **at the end** | — |
-| 14 | UX-02: one uncoached first-time tester | **at the end** | kit adopted (DIR-D137) |
+| 14 | UX-02: one uncoached first-time tester | **at the end** | Instrument: `abacus/UX-02-REPLACEMENT-SHEET.md` (replacement, DIR-D194), **GPT-reviewed** with UX2-N01…N03 to apply before the first session (DIR-D200) |
 | 15 | Frozen M1 pin plus integration packet and listed limitations | **at the end** | — |
 
 ## Milestones
