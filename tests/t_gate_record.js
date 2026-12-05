@@ -33,7 +33,7 @@ function read(file) {
 try {
   fs.mkdirSync(testRoot);
   put('.gitignore', '/tests/results/\n');
-  for (const file of ['run.js','aggregate-gate.js','gate-record.js','reference-runtime.js','REFERENCE-RUNTIME.json']) {
+  for (const file of ['run.js','aggregate-gate.js','gate-record.js','changed-select.js','reference-runtime.js','REFERENCE-RUNTIME.json']) {
     put('tests/' + file, fs.readFileSync(path.join(__dirname, file)));
   }
   put('tests/t_runner_gate.js', "console.log('1 passed, 0 failed'); console.log('NUMBERS {\"shared\":2,\"new\":3}');");
