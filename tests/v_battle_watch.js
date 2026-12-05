@@ -43,11 +43,25 @@ module.exports = async (page, log) => {
   const expose = async (fid, how) => {
     if (how === 'again') await page.waitForSelector('#legend [data-rewatch]', { state: 'attached', timeout: 10000 }); /* the finished card offers Watch again on its next refresh */
     await page.evaluate(({ fid, how }) => { if (how === 'again') document.querySelector('#legend [data-rewatch]').click(); else window.__watchFight(fid); }, { fid, how });
+    await page.evaluate(() => { const d = window.__bwDiag = { frames: 0, maxGap: 0, last: performance.now(), start: performance.now() }; (function f() { const n = performance.now(); d.maxGap = Math.max(d.maxGap, n - d.last); d.last = n; d.frames++; if (window.__bwDiag === d) requestAnimationFrame(f); })(); });
     const t0 = await page.evaluate(() => ({ t: fight.B.t || 0, live: fight.B.S.map(s => s.x + ',' + s.y).join(';') }));
     if (how === 'partial') await new Promise(r => setTimeout(r, 1500));
-    else await page.waitForFunction(() => fight && fight.B.over && fight.done, null, { timeout: 120000 }).catch(() => {});
+    else {
+      /* BW-WAIT-001: wait on the battle's own clock, not a fixed wall time. A replay may legally run to Battle.T.maxTime (900 battle-seconds,
+         360 s of wall time at the watch speed); measured replays ran 234–300+ battle-seconds, so the old 120 s wall wait sat at the edge.
+         Keep waiting while battle time advances; stop if it stalls for 15 s (a hang) or passes maxTime without ending. The pass condition is unchanged. */
+      const maxT = await page.evaluate(() => Battle.T.maxTime);
+      let lastT = -1, movedAt = Date.now();
+      for (;;) {
+        const now = await page.evaluate(() => ({ over: !!(fight && fight.B.over && fight.done), t: fight ? fight.B.time : 0 }));
+        if (now.over) break;
+        if (now.t > lastT) { lastT = now.t; movedAt = Date.now(); }
+        if (Date.now() - movedAt > 15000 || now.t > maxT + 5) break;
+        await new Promise(r => setTimeout(r, 500));
+      }
+    }
     const seen = await page.evaluate((t0) => ({ t: fight.B.t, nS: fight.B.S.length, rewatch: !!document.querySelector('#legend [data-rewatch]'), view: __sys().view, moved: fight.B.S.map(s => s.x + ',' + s.y).join(';') !== t0.live, over: !!fight.B.over, done: !!fight.done, shown: !!fight.shown, matched: fight.matched,
-      card: document.querySelector('#legend').textContent }), t0);
+      card: document.querySelector('#legend').textContent, diag: (() => { const d = window.__bwDiag || {}; const st = {}; for (const u of fight.B.S) st[u.state] = (st[u.state] || 0) + 1; return { simTime: Math.round(fight.B.time), states: st, broke: fight.B.broke, pursuitLeft: Math.round(fight.B.pursuitLeft), frames: d.frames, maxGapMs: Math.round(d.maxGap || 0), wallMs: Math.round(performance.now() - (d.start || 0)), vis: document.visibilityState, playing: (__sys() || {}).playing, view: __sys().view, fast: typeof fastOn !== 'undefined' ? fastOn : null }; })() }), t0);
     return seen;
   };
   const leave = () => page.evaluate(() => { document.querySelector('#legend [data-townback]').click(); });
@@ -77,7 +91,7 @@ module.exports = async (page, log) => {
 
   for (const k of [1, 2]) {
     const again = await expose(fid, 'again')
-    check(`Watch again ${k}: the same battle replays to its end`, again.over && again.done, { over: again.over, done: again.done });
+    check(`Watch again ${k}: the same battle replays to its end`, again.over && again.done, { over: again.over, done: again.done, diag: again.diag });
     const sk = await state(fid);
     check(`Watch again ${k} writes nothing`, same(before, sk), diff(before, sk));
   }

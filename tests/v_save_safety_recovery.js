@@ -44,11 +44,17 @@ module.exports = async (page, log) => {
         /world changed during the backup/.test(byId('svprev').textContent));
     };
 
+    const T0 = performance.now(), diag = [];
     await prepare(4242);
-    await tryNormal();
+    diag.push('prepared@' + Math.round(performance.now() - T0));
+    const tnOk = await tryNormal();
+    diag.push('tryNormal=' + tnOk + '@' + Math.round(performance.now() - T0) + ' imp.hidden=' + byId('svimp').hidden + ' unbacked=' + !!(byId('svloadunbacked') && !byId('svloadunbacked').disabled) + ' svprev=' + JSON.stringify((byId('svprev') || {}).textContent || '').slice(0, 140));
     await delay(550);
     const good = await recovery();
-    check('Setup produced a verified recovery record', !!good);
+    diag.push('recovery@550=' + !!good);
+    if (!good) { let late = null, t = 0; for (; t < 100 && !late; t++) { await delay(50); late = await recovery(); } diag.push('recovery later=' + !!late + ' after ' + (t * 50) + 'ms'); let keys = []; try { keys = await idb('readonly', st => st.getAllKeys()); } catch (e) { keys = ['ERR ' + e.message]; } diag.push('idb keys=' + JSON.stringify(keys).slice(0, 300)); diag.push('status=' + JSON.stringify(((byId('svstatus') || byId('savestatus') || {}).textContent || '')).slice(0, 160)); }
+    window.__recoveryDiag = diag;
+    check('Setup produced a verified recovery record', !!good, diag.join(' | '));
 
     await prepare(731);
     const priorSolar = __planet.p.solar;
