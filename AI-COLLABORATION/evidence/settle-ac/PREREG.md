@@ -1,6 +1,6 @@
 # SETTLE A–C preregistration
 
-Frozen protocol DIR-D147, source revision 051d63b7c7296cef1b72a564df51c5300d0551ba (integrate-d157). Execution is held pending the evidence and scope decisions below. No experimental runs preceded this record.
+Frozen protocol DIR-D147, source revision 051d63b7c7296cef1b72a564df51c5300d0551ba (integrate-d157). Stage A is authorized under DIR-D158. Stages B and C await GPT-6.2 confirmation of frozen §12. No experimental runs preceded this record.
 
 | Parameter | Default | Range or arms | Note |
 |---|---|---|---|
@@ -32,4 +32,10 @@ Stage B runs N₀ = 1,000, 3,160 and 10,000, plus U = K, labelled **hypothetical
 3. N₀ × F at 1,000 × 50 and 10,000 × 25.
 4. δ = 2% versus 4% at fixed net.
 
-The source check stops execution under DIR-D147. The Hadza crude cohort observation is below the frozen mortality band, and the Wyoming estimate is below the frozen forager potential band if used as a direct analogue. The frozen values above remain verbatim. The Director must resolve how to treat those estimates before the first experimental run.
+## DIR-D158 rulings
+
+- **R1.** The frozen arms are exploratory sensitivity ranges informed by, not validated by, the cited evidence. Hadza crude mortality (1.81%/yr) includes causes modelled separately and falls just below the 2% arm. Wyoming population growth (0.04%/yr) measures realized long-run regional growth. The net-rate arms model low-crowding potential. The arms remain fixed.
+- **R2.** Maritime founding uses the source town's native residents if res ≥ 2F, otherwise lineage U if U ≥ F. Charge F once on a valid landing. Ledger refusal if neither can pay. The authorized boats.js seam must preserve every existing landing RNG draw in order.
+- **R3.** Later absorption changes ownership. The old owner's native residents become guests of their original lineage, and each lineage retains its population.
+- **R4.** Roster replacement on seeding preflights all retirements and commits all or none.
+- **R5.** Sack mortality σ = 10% is an exploratory modeling assumption. Apply it pro rata to natives and guests, transfer through the existing 0.5 migration, and return everyone remaining to their own U. Hold σ fixed.
