@@ -85,6 +85,13 @@
     for (const [id, n] of remove(town, size(town))) lineages.get(id).dem.U += n;
   }
 
+  function sack(town, lineages, migrate) {
+    const losses = remove(town, Math.round(size(town) * DEFAULTS.sackLoss));
+    migrate();
+    abandon(town, lineages);
+    return losses;
+  }
+
   function absorb(town, owner) {
     if (String(town.sp) === String(owner)) return;
     const previous = counts(town);
@@ -104,11 +111,16 @@
     return true;
   }
 
+  function canRetire(lineage, towns, cause) {
+    const id = String(lineage.id);
+    return cause === 'extinct' || !towns.some(town => String(town.sp) !== id && town.guest?.[id]);
+  }
+
   function retire(lineage, towns, lineages, cause) {
+    if (!canRetire(lineage, towns, cause)) return { retired: false };
     const id = String(lineage.id);
     const own = towns.filter(town => String(town.sp) === id);
     const abroad = towns.filter(town => String(town.sp) !== id && town.guest?.[id]);
-    if (cause !== 'extinct' && abroad.length) return { retired: false };
 
     let deaths = lineage.dem.U;
     for (const town of own) {
@@ -149,7 +161,7 @@
     }
   }
 
-  const api = { DEFAULTS, apportion, activate, flow, size, remove, move, abandon, absorb, fund, retire, assertStocks };
+  const api = { DEFAULTS, apportion, activate, flow, size, remove, move, abandon, sack, absorb, fund, canRetire, retire, assertStocks };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Demog = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -9,3 +9,13 @@ Stages B and C are held under DIR-D158. No associated runs were made.
 ## DIR-D159 maritime seam
 
 The landing now charges after naming and before changing cover or inserting a colony. The fixture drives the production landing function with a forced name collision. Disabled, native-funded, U-funded, refused and OFF_TOWNS each consumed the same five draw values with the same callers and order. The injected extra draw produced a distinct sixth entry. Seven landing assertions and five load-order assertions passed on Windows Node 24.23.0. This is a matched mechanism check; broader world integration and job/sub save-resume remain pending.
+
+## DIR-D160 transaction controls
+
+Ten landing checks cover both funding sources, refusal, failed site, failed arrival, two naming draw counts, and the extra-draw negative control. The refusal check includes cover, the settlement id counter, voyage/colony success state, and the ledger.
+
+Two synthetic worlds went through Planet._absorb. Kin absorption promoted the new owner's existing guests and retained the other ancestries. Stranger assimilation reclassified nobody. A refused founder-roster replacement preserved the serialized fixture state and made zero constructor calls. Predator clearing now enters through the generator alone; the positive single-retirement count still needs a control.
+
+The sack transaction test measured 6 deaths from 57 inhabitants and 8 survivors transferred. The total population fell by 6. A planted migration-as-loss defect failed the oracle. The two society sack call sites use this transaction; an integrated combat fixture is pending.
+
+Targeted Windows gate: 20 passed, 0 failed. The broader Stage A world fixtures, loss/removal seams, and demographic job/subyear save-resume across a pace change remain open. Stages B and C await Director acceptance of Stage A.

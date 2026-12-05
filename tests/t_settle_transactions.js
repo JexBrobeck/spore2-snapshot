@@ -1,0 +1,55 @@
+const path = require('node:path');
+const { check, done, GAME } = require('./lib.js');
+const D = require(path.join(GAME, 'demog.js'));
+const { Planet } = require(path.join(GAME, 'sim.js'));
+
+function world(kin) {
+  const p = Object.create(Planet.prototype);
+  const line = id => ({ id, land: true, name: String(id), log: [], cover: new Float32Array(1), dem: { U: 0 } });
+  const a = line(1), b = line(2), c = line(3);
+  if (kin) b.peopleOf = { id: 1 };
+  const t = { id: 1, sp: 1, name: 'Held', realm: 1, heldBy: { r: 1, since: 0 }, k: 0, res: 40,
+    guest: { 2: 10, 3: 7 }, size: 57 };
+  Object.assign(p, { W: 1, H: 1, N: 1, year: 200, realms: [{ id: 1, sp: 2 }], animals: [a, b, c], settlements: [t] });
+  return { p, t, a, b, c };
+}
+
+Planet.DEMOG = true;
+const kin = world(true);
+kin.p._absorb(new Map(kin.p.animals.map(sp => [sp.id, sp])));
+check('Kin absorption promotes existing guests of the new owner and preserves every ancestry',
+  kin.t.sp === 2 && kin.t.res === 10 && kin.t.guest[1] === 40 &&
+  kin.t.guest[3] === 7 && kin.t.guest[2] === undefined && kin.t.size === 57);
+
+const stranger = world(false);
+const before = JSON.stringify([stranger.t.sp, stranger.t.res, stranger.t.guest, stranger.t.size]);
+stranger.p._absorb(new Map(stranger.p.animals.map(sp => [sp.id, sp])));
+check('Stranger assimilation happens without ancestry reassignment',
+  stranger.t.absorbed === 200 && stranger.a.bil[2] === 1 &&
+  before === JSON.stringify([stranger.t.sp, stranger.t.res, stranger.t.guest, stranger.t.size]));
+
+const roster = world(true);
+let constructed = 0;
+roster.p.makeAnimal = () => { constructed++; throw new Error('Construction before preflight'); };
+const snapshot = JSON.stringify(roster.p);
+roster.p.foundAnimals();
+check('Blocked roster replacement preflights before construction and leaves state untouched',
+  constructed === 0 && snapshot === JSON.stringify(roster.p));
+function sackCase(mutant) {
+  const { p, t } = world(true);
+  const to = { sp: 2, res: 22, guest: {}, size: 22 };
+  const lineages = new Map(p.animals.map(sp => [String(sp.id), sp]));
+  const total = () => p.animals.reduce((sum, sp) => sum + sp.dem.U, 0) + t.size + to.size;
+  const before = total();
+  const losses = D.sack(t, lineages, () => {
+    if (mutant) D.remove(t, 8);
+    else D.move(t, to, 8);
+  });
+  return { before, after: total(), deaths: losses.reduce((sum, [, n]) => sum + n, 0), destination: to.size };
+}
+const sack = sackCase(false);
+const sackDefect = sackCase(true);
+check('Sack population loss is exactly the rounded 10% deaths; refugees survive the transfer',
+  sack.deaths === 6 && sack.destination === 30 && sack.after === sack.before - sack.deaths);
+check('Sack oracle rejects migration counted as mortality', sackDefect.after !== sackDefect.before - sackDefect.deaths);
+done();

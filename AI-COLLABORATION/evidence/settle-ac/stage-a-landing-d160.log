@@ -1,0 +1,12 @@
+PASS Landing traversed source, survival and a naming collision
+PASS All landing outcomes preserve the disabled RNG trace
+PASS Negative control detects an extra draw after naming
+PASS Donor pays 35 native people and keeps 35
+PASS Unsettled fallback pays when donor is below 2F
+PASS Unaffordable landing only records refusal
+PASS OFF_TOWNS bypass matches legacy landing
+PASS Failed site consumes only source selection and charges nobody
+PASS Failed arrival consumes source and survival and charges nobody
+PASS First available name takes the shorter matched RNG branch
+10 passed, 0 failed
+NUMBERS {"landingRng":{"legacy":[["at Object.colonize",0.13],["at Object.colonize",0.02],["at colonyName",0.1],["at colonyName",0.8],["at colonyName",0.51]],"native":[["at Object.colonize",0.13],["at Object.colonize",0.02],["at colonyName",0.1],["at colonyName",0.8],["at colonyName",0.51]],"reserve":[["at Object.colonize",0.13],["at Object.colonize",0.02],["at colonyName",0.1],["at colonyName",0.8],["at colonyName",0.51]],"refused":[["at Object.colonize",0.13],["at Object.colonize",0.02],["at colonyName",0.1],["at colonyName",0.8],["at colonyName",0.51]],"offTowns":[["at Object.colonize",0.13],["at Object.colonize",0.02],["at colonyName",0.1],["at colonyName",0.8],["at colonyName",0.51]],"defect":[["at Object.colonize",0.13],["at Object.colonize",0.02],["at colonyName",0.1],["at colonyName",0.8],["at colonyName",0.51],["at Object.fund",0.71]],"noSite":[["at Object.colonize",0.13]],"noSiteLegacy":[["at Object.colonize",0.13]],"lost":[["at Object.colonize",0.13],["at Object.colonize",0.99999]],"lostLegacy":[["at Object.colonize",0.13],["at Object.colonize",0.99999]],"short":[["at Object.colonize",0.13],["at Object.colonize",0.02],["at colonyName",0.1]],"shortLegacy":[["at Object.colonize",0.13],["at Object.colonize",0.02],["at colonyName",0.1]]}}

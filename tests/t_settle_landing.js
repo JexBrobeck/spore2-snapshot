@@ -11,15 +11,15 @@ const boats = fs.readFileSync(path.join(GAME, 'boats.js'), 'utf8');
 const expose = boats.replace('const api = { OFF,', 'const api = { colonize, OFF,');
 if (expose === boats) throw new Error('Could not expose private landing function for the fixture');
 
-function landing({ enabled, natives = 70, unsettled = 0, offTowns = false, defect = false }) {
+function landing({ enabled, natives = 70, unsettled = 0, offTowns = false, defect = false, noSite = false, lost = false, collisionName = true }) {
   const draws = [];
-  const values = [0.13, 0.02, 0.1, 0.8, 0.51, 0.71];
+  const values = [0.13, lost ? 0.99999 : 0.02, 0.1, 0.8, 0.51, 0.71];
   const W = 40, H = 5;
   const from = { id: 1, sp: 1, k: 2 * W + 8, name: 'Haven', res: natives, size: natives };
-  const collision = { id: 2, k: 2 * W + 25, name: 'New Haven' };
+  const collision = { id: 2, k: 2 * W + 25, name: collisionName ? 'New Haven' : 'Unrelated' };
   const destination = 2 * W + 14;
   const elev = new Float32Array(W * H);
-  elev[from.k] = elev[destination] = 1;
+  elev[from.k] = 1; if (!noSite) elev[destination] = 1;
   const id = new Int32Array(W * H);
   id[from.k] = 1;
   id[destination] = 2;
@@ -49,7 +49,7 @@ function landing({ enabled, natives = 70, unsettled = 0, offTowns = false, defec
   Planet.OFF_TOWNS = offTowns;
   try { context.module.exports.colonize(p, sp, [from], towns, id, {}, false); }
   finally { [Planet.DEMOG, Planet.OFF_TOWNS] = old; }
-  return { draws, from, colony: towns[2], dem: sp.dem, cover: sp.cover[destination], ledger: p.ledger?.e };
+  return { draws, from, colony: towns[2], dem: sp.dem, cover: sp.cover[destination], nextId: p._stId, voyages: p.voyages, colonies: sp.colonies, ledger: p.ledger?.e };
 }
 
 const legacy = landing({ enabled: false });
@@ -58,6 +58,12 @@ const reserve = landing({ enabled: true, natives: 69, unsettled: 35 });
 const refused = landing({ enabled: true, natives: 69, unsettled: 34 });
 const offTowns = landing({ enabled: true, offTowns: true });
 const defect = landing({ enabled: true, defect: true });
+const noSite = landing({ enabled: true, noSite: true });
+const noSiteLegacy = landing({ enabled: false, noSite: true });
+const lost = landing({ enabled: true, lost: true });
+const lostLegacy = landing({ enabled: false, lost: true });
+const short = landing({ enabled: true, collisionName: false });
+const shortLegacy = landing({ enabled: false, collisionName: false });
 const sameTrace = (a, b) => JSON.stringify(a.draws) === JSON.stringify(b.draws);
 check('Landing traversed source, survival and a naming collision', legacy.colony && legacy.draws.length === 5);
 check('All landing outcomes preserve the disabled RNG trace',
@@ -67,8 +73,17 @@ check('Donor pays 35 native people and keeps 35', native.from.res === 35 && nati
 check('Unsettled fallback pays when donor is below 2F', reserve.from.res === 69 && reserve.colony?.res === 35 && reserve.dem.U === 0);
 check('Unaffordable landing only records refusal',
   !refused.colony && refused.from.res === 69 && refused.dem.U === 34 && refused.cover === 0 &&
-  refused.dem.refused === 1 && refused.ledger?.some(entry => entry.k === 'founding-refused'));
+  refused.nextId === 2 && !refused.voyages && !refused.colonies &&
+  refused.dem.refused === 1 && refused.ledger?.length === 1 && refused.ledger[0].k === 'founding-refused');
 check('OFF_TOWNS bypass matches legacy landing', JSON.stringify(offTowns) === JSON.stringify(legacy));
-num('landingRng', Object.fromEntries(Object.entries({ legacy, native, reserve, refused, offTowns, defect })
+check('Failed site consumes only source selection and charges nobody',
+  sameTrace(noSite, noSiteLegacy) && noSite.draws.length === 1 && !noSite.colony &&
+  noSite.nextId === 2 && noSite.from.res === 70 && !noSite.ledger);
+check('Failed arrival consumes source and survival and charges nobody',
+  sameTrace(lost, lostLegacy) && lost.draws.length === 2 && !lost.colony &&
+  lost.nextId === 2 && lost.from.res === 70 && !lost.ledger && lost.cover === 0);
+check('First available name takes the shorter matched RNG branch',
+  sameTrace(short, shortLegacy) && short.draws.length === 3 && short.colony?.res === 35);
+num('landingRng', Object.fromEntries(Object.entries({ legacy, native, reserve, refused, offTowns, defect, noSite, noSiteLegacy, lost, lostLegacy, short, shortLegacy })
   .map(([name, result]) => [name, result.draws])));
 done();

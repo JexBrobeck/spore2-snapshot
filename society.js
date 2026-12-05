@@ -735,8 +735,20 @@
       if (!to) return;
       const host = byId.get(to.sp);
       if (!host) return;
-      to.size = (to.size || 0) + n;
-      st.size = Math.max(1, (st.size || 0) - n);
+      const D = P._demog?.();
+      if (D && (st.res !== undefined || to.res !== undefined)) {
+        if (st.res === undefined || to.res === undefined) {
+          const dem = (st.res === undefined ? host : sp).dem;
+          dem.blocked ||= {};
+          dem.blocked[why] = (dem.blocked[why] || 0) + 1;
+          ledger().add(P, 'migration-blocked', { text: 'Migration across the demographic boundary was blocked', t: st.id, x: to.id });
+          return;
+        }
+        D.move(st, to, n);
+      } else {
+        to.size = (to.size || 0) + n;
+        st.size = Math.max(1, (st.size || 0) - n);
+      }
       const w = Math.min(1, n / Math.max(30, to.size)), C = culture();
       let crafts = 0;
       if (host !== sp) {
@@ -761,6 +773,17 @@
       });
       ev(P, to, `Took in about ${n} ${host !== sp ? 'of the ' + sp.name + ' ' : ''}fleeing ${why === 'sack' ? 'the sack of' : 'the famine at'} ${st.name}`);
     };
+    const sackPopulation = (town, sp) => {
+      const Lg = ledger(), se = Lg.last(P, e => e.k === 'sack' && e.t === town.id, 1);
+      const transfer = () => migrate(town, sp, 0.5, 'sack', se ? se.id : 0);
+      const D = P._demog?.();
+      if (!D || town.res === undefined) return transfer();
+      const lineages = new Map([...byId].map(([id, lineage]) => [String(id), lineage]));
+      const losses = D.sack(town, lineages, transfer);
+      for (const [id, n] of losses) {
+        Lg.add(P, 'sack-deaths', { text: 'People died in the sack', p: +id, t: town.id, d: { n } });
+      }
+    };
     /* a town taken by a host: held, or (stormed, by strangers) sacked; the same outcomes as a conquest by raiding */
     const conquer = (X, Y, sx, sy, kin, how, why) => {
       if (!S.includes(Y)) return;
@@ -777,7 +800,7 @@
       }
       if (how === 'sack' && !kin) {
         thin(Y, 0.8);
-        { const Lg = ledger(), se = Lg.last(P, e => e.k === 'sack' && e.t === Y.id, 1); migrate(Y, sy, 0.5, 'sack', se ? se.id : 0); }
+        sackPopulation(Y, sy);
         memory().remember(P, sy, 'lost', `the sack of ${Y.name} by the ${sx.name}`, 2); works().burned(P, Y, sy, sx); // build 93: a library burns
         memory().remember(P, sx, 'victory', `the sack of ${Y.name}`, 0.8);
         sy.lostTowns = (sy.lostTowns || 0) + 1;
@@ -1465,7 +1488,7 @@
                 diplomacy().onTaken(P, Y.realm || 0, X.realm || 0, 'sack', sid, `${Y.name} was sacked by them`);
               }
               thin(Y, 0.8);
-              { const Lg = ledger(), se = Lg.last(P, e => e.k === 'sack' && e.t === Y.id, 1); migrate(Y, sy, 0.5, 'sack', se ? se.id : 0); }
+              sackPopulation(Y, sy);
               memory().remember(P, sy, 'lost', `the sack of ${Y.name} by the ${sx.name}`, 2); works().burned(P, Y, sy, sx); // build 93: a library burns
               memory().remember(P, sx, 'victory', `the sack of ${Y.name}`, 0.8);
               sy.lostTowns = (sy.lostTowns || 0) + 1;

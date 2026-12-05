@@ -944,6 +944,24 @@ function unpackArr(p) {
 }
 class Planet {
     static DEMOG = false;
+    _demog() {
+      return Planet.DEMOG && !Planet.OFF_TOWNS ? globalThis.Demog || require('./demog.js') : null;
+    }
+
+    _retireAnimals(removals, cause) {
+      const D = this._demog();
+      if (!D) return true;
+      const active = removals.filter(sp => sp.dem?.U != null);
+      const towns = this.settlements;
+      if (!active.every(sp => D.canRetire(sp, towns, cause))) return false;
+      const byId = new Map(this.animals.map(sp => [String(sp.id), sp]));
+      const ids = new Set(active.map(sp => sp.id));
+      for (const sp of active) D.retire(sp, towns, byId, cause);
+      for (let i = towns.length - 1; i >= 0; i--) {
+        if (ids.has(towns[i].sp)) towns.splice(i, 1);
+      }
+      return true;
+    }
     constructor(params, W, H) {
       this.W = W || 144;
       this.H = H || 72;
@@ -2723,6 +2741,8 @@ class Planet {
         const sy = spOf.get(st.sp), sx = spOf.get(R.sp); if (!sy || !sx) continue;
         const Lg = ledger(), yrsHeld = this.year - st.heldBy.since;
         if (root(sy) === root(sx) && sy.land === sx.land) {
+          const D = this._demog(), owned = st.res !== undefined;
+          if (D && owned !== (sx.dem?.U != null)) continue;
           /* kin: the town and the folk around it join the rulers' people */
           const W = this.W, others = this.settlements.filter(o => o !== st && o.sp === sy.id), i0 = st.k % W, j0 = (st.k / W) | 0;
           const dd = (o, i, j) => { const di = Math.abs((o.k % W) - i); return Math.hypot(Math.min(di, W - di), ((o.k / W) | 0) - j); };
@@ -2735,7 +2755,9 @@ class Planet {
           for (let k = 0; k < this.N; k++) total += sy.cover[k] || 0;
           const f = total + moved > 0 ? moved / (total + moved) : 0, sh = (sy.share || 0) * f; sy.share = (sy.share || 0) - sh; sx.share = (sx.share || 0) + sh;
           if (sy.persons) { const go = sy.persons.filter(q => q.st === st.id); sy.persons = sy.persons.filter(q => q.st !== st.id); sx.persons = (sx.persons || []).concat(go); }
-          st.sp = sx.id; st.lineage = sx.name; st.absorbed = this.year; delete st.heldBy;
+          if (D && owned) D.absorb(st, sx.id);
+          else st.sp = sx.id;
+          st.lineage = sx.name; st.absorbed = this.year; delete st.heldBy;
           Lg.add(this, 'absorbed', { text: `${st.name} became a town of the ${sx.name}, its folk one people with their rulers`, p: sx.id, pn: sx.name, q: sy.id, qn: sy.name, t: st.id, tn: st.name,
             c: [Lg.F('years', yrsHeld, 'years held under their rule'), Lg.W(`the ${sy.name} and the ${sx.name} were of one stock`)] });
           this.log_(sx, `took ${st.name} of the ${sy.name} in as their own`);
@@ -3733,18 +3755,21 @@ class Planet {
       }
     }
     foundAnimals() {
+      if (!this._retireAnimals(this.animals, 'cleared')) return;
       this.animals = A_FOUNDERS.map(f => this.makeAnimal(f.g, f.L, f.diet, null, f.name));
       for (const sp of this.animals) sp.log.push({ year: this.year, geo: this.geoYears, text: 'One of the first animals of this world' });
       this._needSeedA = true;
     }
     /** One year of animal life. Plant eaters settle first; hunters then live off them. Density is how full a cell is, 0..1. */
     growAnimals(still, mindsDone) {
-      if (OFF.predators) this.animals = this.animals.filter(a => a.diet !== 'carn');
       const it = this.growAnimalsGen(still, mindsDone);
       while (!it.next().done);
     }
     *growAnimalsGen(still, mindsDone, resume) {
-      if (OFF.predators && !resume) this.animals = this.animals.filter(a => a.diet !== 'carn');
+      if (OFF.predators && !resume) {
+        const predators = this.animals.filter(a => a.diet === 'carn');
+        if (this._retireAnimals(predators, 'cleared')) this.animals = this.animals.filter(a => a.diet !== 'carn');
+      }
       /* resume = { y: segments already done, mature } when a save made part-way through is carried on (build 53) */
       if (mindsDone || resume);
       else if (!still) this.growMinds();
