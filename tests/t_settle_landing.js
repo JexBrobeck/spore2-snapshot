@@ -15,7 +15,7 @@ function landing({ enabled, natives = 70, unsettled = 0, offTowns = false, defec
   const draws = [];
   const values = [0.13, lost ? 0.99999 : 0.02, 0.1, 0.8, 0.51, 0.71];
   const W = 40, H = 5;
-  const from = { id: 1, sp: 1, k: 2 * W + 8, name: 'Haven', res: natives, size: natives };
+  const from = { id: 1, sp: 1, k: 2 * W + 8, name: 'Haven', dem: { res: natives }, size: natives };
   const collision = { id: 2, k: 2 * W + 25, name: collisionName ? 'New Haven' : 'Unrelated' };
   const destination = 2 * W + 14;
   const elev = new Float32Array(W * H);
@@ -69,21 +69,21 @@ check('Landing traversed source, survival and a naming collision', legacy.colony
 check('All landing outcomes preserve the disabled RNG trace',
   [native, reserve, refused, offTowns].every(result => sameTrace(legacy, result)));
 check('Negative control detects an extra draw after naming', !sameTrace(legacy, defect));
-check('Donor pays 35 native people and keeps 35', native.from.res === 35 && native.colony?.res === 35 && native.dem.U === 0);
-check('Unsettled fallback pays when donor is below 2F', reserve.from.res === 69 && reserve.colony?.res === 35 && reserve.dem.U === 0);
+check('Donor pays 35 native people and keeps 35', native.from.dem.res === 35 && native.colony?.dem?.res === 35 && native.dem.U === 0);
+check('Unsettled fallback pays when donor is below 2F', reserve.from.dem.res === 69 && reserve.colony?.dem?.res === 35 && reserve.dem.U === 0);
 check('Unaffordable landing only records refusal',
-  !refused.colony && refused.from.res === 69 && refused.dem.U === 34 && refused.cover === 0 &&
+  !refused.colony && refused.from.dem.res === 69 && refused.dem.U === 34 && refused.cover === 0 &&
   refused.nextId === 2 && !refused.voyages && !refused.colonies &&
   refused.dem.refused === 1 && refused.ledger?.length === 1 && refused.ledger[0].k === 'founding-refused');
 check('OFF_TOWNS bypass matches legacy landing', JSON.stringify(offTowns) === JSON.stringify(legacy));
 check('Failed site consumes only source selection and charges nobody',
   sameTrace(noSite, noSiteLegacy) && noSite.draws.length === 1 && !noSite.colony &&
-  noSite.nextId === 2 && noSite.from.res === 70 && !noSite.ledger);
+  noSite.nextId === 2 && noSite.from.dem.res === 70 && !noSite.ledger);
 check('Failed arrival consumes source and survival and charges nobody',
   sameTrace(lost, lostLegacy) && lost.draws.length === 2 && !lost.colony &&
-  lost.nextId === 2 && lost.from.res === 70 && !lost.ledger && lost.cover === 0);
+  lost.nextId === 2 && lost.from.dem.res === 70 && !lost.ledger && lost.cover === 0);
 check('First available name takes the shorter matched RNG branch',
-  sameTrace(short, shortLegacy) && short.draws.length === 3 && short.colony?.res === 35);
+  sameTrace(short, shortLegacy) && short.draws.length === 3 && short.colony?.dem?.res === 35);
 num('landingRng', Object.fromEntries(Object.entries({ legacy, native, reserve, refused, offTowns, defect, noSite, noSiteLegacy, lost, lostLegacy, short, shortLegacy })
   .map(([name, result]) => [name, result.draws])));
 done();

@@ -8,8 +8,7 @@ function world(kin) {
   const line = id => ({ id, land: true, name: String(id), log: [], cover: new Float32Array(1), dem: { U: 0 } });
   const a = line(1), b = line(2), c = line(3);
   if (kin) b.peopleOf = { id: 1 };
-  const t = { id: 1, sp: 1, name: 'Held', realm: 1, heldBy: { r: 1, since: 0 }, k: 0, res: 40,
-    guest: { 2: 10, 3: 7 }, size: 57 };
+  const t = { id: 1, sp: 1, name: 'Held', realm: 1, heldBy: { r: 1, since: 0 }, k: 0, dem: { res: 40, guest: { 2: 10, 3: 7 } }, size: 57 };
   Object.assign(p, { W: 1, H: 1, N: 1, year: 200, realms: [{ id: 1, sp: 2 }], animals: [a, b, c], settlements: [t] });
   return { p, t, a, b, c };
 }
@@ -18,15 +17,15 @@ Planet.DEMOG = true;
 const kin = world(true);
 kin.p._absorb(new Map(kin.p.animals.map(sp => [sp.id, sp])));
 check('Kin absorption promotes existing guests of the new owner and preserves every ancestry',
-  kin.t.sp === 2 && kin.t.res === 10 && kin.t.guest[1] === 40 &&
-  kin.t.guest[3] === 7 && kin.t.guest[2] === undefined && kin.t.size === 57);
+  kin.t.sp === 2 && kin.t.dem.res === 10 && kin.t.dem.guest[1] === 40 &&
+  kin.t.dem.guest[3] === 7 && kin.t.dem.guest[2] === undefined && kin.t.size === 57);
 
 const stranger = world(false);
-const before = JSON.stringify([stranger.t.sp, stranger.t.res, stranger.t.guest, stranger.t.size]);
+const before = JSON.stringify([stranger.t.sp, stranger.t.dem.res, stranger.t.dem.guest, stranger.t.size]);
 stranger.p._absorb(new Map(stranger.p.animals.map(sp => [sp.id, sp])));
 check('Stranger assimilation happens without ancestry reassignment',
   stranger.t.absorbed === 200 && stranger.a.bil[2] === 1 &&
-  before === JSON.stringify([stranger.t.sp, stranger.t.res, stranger.t.guest, stranger.t.size]));
+  before === JSON.stringify([stranger.t.sp, stranger.t.dem.res, stranger.t.dem.guest, stranger.t.size]));
 
 const roster = world(true);
 let constructed = 0;
@@ -62,7 +61,7 @@ check('Sliced generator clears and retires each predator exactly once', predator
 
 function sackCase(mutant) {
   const { p, t } = world(true);
-  const to = { sp: 2, res: 22, guest: {}, size: 22 };
+  const to = { sp: 2, dem: { res: 22, guest: {} }, size: 22 };
   const lineages = new Map(p.animals.map(sp => [String(sp.id), sp]));
   const total = () => p.animals.reduce((sum, sp) => sum + sp.dem.U, 0) + t.size + to.size;
   const before = total();

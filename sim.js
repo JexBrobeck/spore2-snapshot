@@ -948,12 +948,17 @@ class Planet {
       return Planet.DEMOG && !Planet.OFF_TOWNS ? globalThis.Demog || require('./demog.js') : null;
     }
 
+    _canRetireAnimals(removals, cause) {
+      const D = this._demog();
+      return !D || removals.every(sp => !D.active(sp) || D.canRetire(sp, this.settlements, cause));
+    }
+
     _retireAnimals(removals, cause) {
       const D = this._demog();
       if (!D) return true;
       const active = removals.filter(sp => sp.dem?.U != null);
       const towns = this.settlements;
-      if (!active.every(sp => D.canRetire(sp, towns, cause))) return false;
+      if (!this._canRetireAnimals(active, cause)) return false;
       const byId = new Map(this.animals.map(sp => [String(sp.id), sp]));
       const ids = new Set(active.map(sp => sp.id));
       for (const sp of active) D.retire(sp, towns, byId, cause);
@@ -1251,6 +1256,7 @@ class Planet {
     }
 
     generate() {
+      if (!this._canRetireAnimals(this.animals, 'cleared')) return;
       const { W, H, N } = this;
       this.rain.fill(800);
       this.edit.fill(0);
@@ -1648,7 +1654,7 @@ class Planet {
     }
     /** The year's work as a list of stages. Rebuilt from (sliced, number of animal lineages) so a save made mid-year can carry on exactly. */
     _yearStages(sliced, nm, v) {
-      if (!sliced || v !== 61) return this._yearStages60(sliced, nm);
+      if (!sliced || (v !== 61 && v !== 62)) return this._yearStages60(sliced, nm);
       /* Build 61 (the page): town life in segments, the year's end in pieces, and pieces with nothing to do this year run in the same step as
          the piece before them (`free`), so the year still fits its 48 steps. Off the page the year runs as before (_yearStages60), unchanged. */
       const G = mk => ({ mk, gen: () => mk(null) }),
@@ -1659,7 +1665,7 @@ class Planet {
         G(r => this.growFungiGen(r)),
         ...Array.from({ length: nm }, (_, i) => free(() => this.growMinds(i, nm), () => !this._mindsDue(i, nm))),
         G(r => this.growAnimalsGen(false, true, r)),
-        () => {
+        v === 62 ? G(() => this._settlementDemography()) : () => {
           for (const a of this.animals) a.air = (this.p.o2 * Math.max(0.003, this.p.pressure)) / 100;
           this.growCulture();
           this.growSettlements();
@@ -1709,7 +1715,9 @@ class Planet {
         () => {
           for (const a of this.animals) a.air = (this.p.o2 * Math.max(0.003, this.p.pressure)) / 100;
           this.growCulture();
-          this.growSettlements();
+          if (this.dem && this._demog()) {
+            for (const tick of this._settlementDemography(true)) { /* drain synchronous work */ }
+          } else this.growSettlements();
         },
         () => this.growCivil(),
         () => {
@@ -1729,6 +1737,8 @@ class Planet {
     /** Build 58: a short record of the last 40 years, kept by the simulation itself so the Story strip and every "Why?" can point at numbers that
      *  were really recorded (and say "no clear cause recorded" when they were not). Saved with the world. */
     recordYear() {
+      const D = this._demog();
+      if (D) D.assertStocks(new Map(this.animals.map(sp => [String(sp.id), sp])), this.settlements);
       const s = this.stats || {}, H = this.hist || (this.hist = []), names = this.histNames || (this.histNames = {});
       const r1 = v => Math.round(v * 10) / 10 + 0, r3 = v => Math.round(v * 1000) / 1000 + 0; /* + 0: never -0 (a save writes it as 0, so a loaded world would hash differently; build 85) */
       const a = {}, pl = {}, f = {}, t = {};
@@ -1766,8 +1776,10 @@ class Planet {
       this.year += this.yearStep(); /* build 101: one clock. At the history paces (2 to 30 years a step) the year counts the years that pass, so every 'within 30 years' means 30 years; deep time stays a step a year (an approximation mode) */
       if (this._job && this._job.length) this.flushYear();
       if (this.succ) this.succession(); /* build 57: last year's work not yet done is finished first (before, it was dropped when the new year's work replaced it) */
-      const nm = Math.max(1, this.animals.length), stages = this._yearStages(this.sliced, nm, 61);
-      if (this.sliced) { this._job = stages; this._jd = { i: 0, n: stages.length, nm, sl: 1, gy: 0, mature: null, v: 61 }; } /* where the year's work stands, kept so a save can resume it exactly (build 53) */
+      const v = this._demog() ? 62 : 61;
+      if (v === 62) this.dem = { job: (this.dem?.job || 0) + 1, sub: 0, span: this.yearStep(), prepared: false };
+      const nm = Math.max(1, this.animals.length), stages = this._yearStages(this.sliced, nm, v);
+      if (this.sliced) { this._job = stages; this._jd = { i: 0, n: stages.length, nm, sl: 1, gy: 0, mature: null, v }; } /* where the year's work stands, kept so a save can resume it exactly (build 53) */
       else {
         this._jd = null; /* off the page: each stage timed, so a slow year shows which part was slow (this.stageMs, milliseconds summed over years) */
         const names = ['plants', 'fungi', 'animals', 'culture', 'civil', 'world'], now = typeof performance !== 'undefined' ? () => performance.now() : () => Date.now();
@@ -2593,9 +2605,9 @@ class Planet {
     }
     _splitOff(sp, group, since) {
       const N = this.N, W = this.W, H = this.H, ids = new Set(group.map(st => st.id));
-      const d = {};
+      const d = {}, D = this._demog();
       for (const k of Object.keys(sp)) {
-        if (k === 'persons' || k === '_b777' || k === 'contact' || k === 'under' || k === 'res' || k === '_mood' || k === '_moodT') continue;
+        if ((D && k === 'dem') || k === 'persons' || k === '_b777' || k === 'contact' || k === 'under' || k === 'res' || k === '_mood' || k === '_moodT') continue;
         const v = sp[k];
         d[k] = ArrayBuffer.isView(v) ? v.slice() : v && typeof v === 'object' ? structuredClone(v) : v;
       }
@@ -2630,6 +2642,7 @@ class Planet {
       const f = total > 0 ? moved / total : 0;
       d.share = (sp.share || 0) * f; sp.share = (sp.share || 0) * (1 - f);
       d.pop = Math.round((sp.pop || 0) * f); sp.pop = (sp.pop || 0) - d.pop;
+      if (D?.active(sp)) D.split(sp, d, this.settlements, f);
       for (const st of group) { st.sp = d.id; st.lineage = d.name; if (this.cutoff) delete this.cutoff[st.id]; }
       this.animals.push(d);
       this.splits = (this.splits || 0) + 1;
@@ -2741,7 +2754,7 @@ class Planet {
         const sy = spOf.get(st.sp), sx = spOf.get(R.sp); if (!sy || !sx) continue;
         const Lg = ledger(), yrsHeld = this.year - st.heldBy.since;
         if (root(sy) === root(sx) && sy.land === sx.land) {
-          const D = this._demog(), owned = st.res !== undefined;
+          const D = this._demog(), owned = st.dem !== undefined;
           if (D && owned !== (sx.dem?.U != null)) continue;
           /* kin: the town and the folk around it join the rulers' people */
           const W = this.W, others = this.settlements.filter(o => o !== st && o.sp === sy.id), i0 = st.k % W, j0 = (st.k / W) | 0;
@@ -3416,7 +3429,34 @@ class Planet {
     }
     /** Where a lineage with shelter lives thickly on land, it settles. What it knows decides what the place becomes:
      *  camp (shelter) -> village (farming or herding: food that stays put) -> town (pottery and the wheel as well) -> city (writing). */
-    growSettlements() {
+    *_settlementDemography(cultureDone = false) {
+      const D = this._demog(), job = this.dem;
+      if (!D) {
+        this.growCulture();
+        this.growSettlements();
+        return;
+      }
+      if (!job.prepared) {
+        if (!cultureDone) {
+          for (const a of this.animals) a.air = (this.p.o2 * Math.max(0.003, this.p.pressure)) / 100;
+          this.growCulture();
+        }
+        this.growSettlements('prepare');
+        job.prepared = true;
+      }
+      while (job.sub < job.span) {
+        const byId = new Map(this.animals.map(sp => [String(sp.id), sp]));
+        D.subyear(this, byId);
+        this.growSettlements('active');
+        D.assertStocks(byId, this.settlements);
+        job.sub++;
+        yield;
+      }
+      this.growSettlements('legacy');
+    }
+
+    growSettlements(phase) {
+      const D = phase ? this._demog() : null;
       if (!Planet.OFF_TOWNS) {
         /* build 65: how steady each tile's plant growth is, year on year (a running mean and variance), for where staying pays */
         const N = this.N, M = this.nppM && this.nppM.length === N ? this.nppM : (this.nppM = new Float32Array(N)), V = this.nppV && this.nppV.length === N ? this.nppV : (this.nppV = new Float32Array(N));
@@ -3440,6 +3480,7 @@ class Planet {
                   ? 1
                   : 0;
       }; // a sea people builds villages over its kelp beds and reefs; with writing they grow on to towns and cities
+      if (!phase || phase === 'prepare') {
       for (let i = S.length - 1; i >= 0; i--) {
         const st = S[i],
           sp = byId.get(st.sp); // abandoned when its makers are gone, or the sea takes it
@@ -3459,6 +3500,7 @@ class Planet {
               ]
             });
           }
+          if (D && st.dem !== undefined) D.abandon(st, new Map(this.animals.map(a => [String(a.id), a])));
           buildings().ruin(this, st, 'abandoned');
           S.splice(i, 1);
           this.abandoned++;
@@ -3495,7 +3537,7 @@ class Planet {
           const target = 8 * food * g * sp.cFood * (0.6 + 0.4 * sp.social) * (0.4 + 0.6 * Math.min(1, sp.cover[st.k] / 0.3)) * (st.vigor === undefined ? 1 : st.vigor);
           st.target = Math.round(target);
           const yrs = Math.max(1, this.p.geo || 0), f = 1 - Math.pow(0.75, Math.min(yrs, 40));
-          st.size = Math.round((st.size || 0) + (target - (st.size || 0)) * f);
+          if (!D || st.dem === undefined) st.size = Math.round((st.size || 0) + (target - (st.size || 0)) * f);
           const rk = rankOf(st.size, sp);
           if (rk !== st.tier) {
             const up = rk > st.tier;
@@ -3524,11 +3566,15 @@ class Planet {
           }
         }
       }
-      const ys = this.yearStep(); /* build 101: at the history paces a people may found a town for each year the step covers, as it would year by year */
+      }
+      if (phase === 'prepare') return;
+      const ys = phase === 'active' ? 1 : phase === 'legacy' ? this.dem.span : this.yearStep(); /* build 101: at the history paces a people may found a town for each year the step covers, as it would year by year */
       for (const sp of ys > 1 ? this.animals.flatMap(a => Array(ys).fill(a)) : this.animals) {
         const t = tierOf(sp);
         if (t < 0 || !sp.skills.language) continue; /* settling for good takes language: before it, a kind roams in bands and returns to old haunts, but builds no place
           to stay (hearths at home bases go back nearly a million years; villages only to speaking people, from about 15,000 years ago) */
+        const active = D && D.active(sp);
+        if ((phase === 'active' && !active) || (phase === 'legacy' && active)) continue;
         const mineL = S.filter(st => st.sp === sp.id), mine = mineL.length,
           want = clamp(Math.round(sp.share * 30 * (0.5 + 0.5 * sp.social)), 1, 9);
         /* build 65: no quota. A people founds its first town where staying pays (it can store or grow food, or the land gives the same every year),
@@ -3537,6 +3583,12 @@ class Planet {
         const storage = !!(sp.skills.farming || sp.skills.herding || sp.skills.seafarm || sp.skills.pottery);
         const full = Planet.OFF_TOWNS ? null : mineL.filter(st => st.target && st.size >= 0.85 * st.target);
         if (Planet.OFF_TOWNS ? mine >= want || S.length >= 40 : (mine && !full.length) || S.length >= 150) continue;
+        const donor = active && mine ? [...full].sort((a, b) => b.size / b.target - a.size / a.target || a.id - b.id)[0] : null;
+        if (active && (donor ? !(donor.dem?.res >= 2 * D.DEFAULTS.party) : sp.dem.U < D.DEFAULTS.party)) {
+          sp.dem.refused = (sp.dem.refused || 0) + 1;
+          ledger().add(this, 'founding-refused', { text: 'The lineage could not fund a land founding party', p: sp.id, t: donor?.id });
+          continue;
+        }
         let best = -1,
           bv = 0.12; // the best free spot: thickly lived in, by a river or the shore, well away from the next settlement
         for (let k = 0; k < this.N; k++) {
@@ -3547,7 +3599,7 @@ class Planet {
           if (!Planet.OFF_TOWNS) {
             const rel = this.nppM && this.nppM[k] > 0 ? 1 - Math.sqrt(Math.max(0, this.nppV[k])) / this.nppM[k] : 0.5;
             if (!storage && rel < 0.8) continue; /* a band without stores or fields stays only where the land gives the same every year */
-            if (full && full.length) { let close = false; for (const st of full) { const di = Math.abs(i - (st.k % W)); if (Math.min(di, W - di) <= 10 && Math.abs(j - ((st.k / W) | 0)) <= 7) { close = true; break; } } if (!close) continue; }
+            if (full && full.length) { let close = false; for (const st of donor ? [donor] : full) { const di = Math.abs(i - (st.k % W)); if (Math.min(di, W - di) <= 10 && Math.abs(j - ((st.k / W) | 0)) <= 7) { close = true; break; } } if (!close) continue; }
           }
           let v =
             c *
@@ -3578,7 +3630,9 @@ class Planet {
         let nm =
           SYL[(this.rand() * SYL.length) | 0] + SYL[(this.rand() * SYL.length) | 0] + ['', 'a', 'en', 'ford', 'holm', 'mar'][(this.rand() * 6) | 0];
         nm = nm[0].toUpperCase() + nm.slice(1);
-        S.push({ k: best, sp: sp.id, lineage: sp.name, name: nm, born: this.year, geo: this.geoYears || 0, tier: 0, size: 0 });
+        const founded = { k: best, sp: sp.id, lineage: sp.name, name: nm, born: this.year, geo: this.geoYears || 0, tier: 0, size: 0 };
+        if (active && !D.fund(sp.dem, donor, founded, !donor)) throw new Error('Founding affordability changed during site search');
+        S.push(founded);
         {
           const st = S[S.length - 1], Lg = ledger(),
             lang = Lg.last(this, e => e.k === 'learned' && e.p === sp.id && e.d && e.d.skill === 'language'),
@@ -3790,7 +3844,7 @@ class Planet {
       const { W, H, N, p } = this,
         tmp = this._tmp,
         space = this._space || (this._space = new Float32Array(N));
-      if (!this.life) this.animals = [];
+      if (!this.life && this._retireAnimals(this.animals, 'cleared')) this.animals = [];
       const mature = resume ? !!resume.mature : this._needSeedA && this.life;
       this._needSeedA = false;
       if (this._jd) this._jd.mature = mature;
@@ -3907,6 +3961,7 @@ class Planet {
         const sp = A[n];
         sp.low = sp.share < 1e-4 ? sp.low + 1 : 0;
         if (sp.low >= 4) {
+          this._retireAnimals([sp], 'extinct');
           {
             const Lg = ledger();
             Lg.add(this, 'extinct', {
@@ -4044,6 +4099,10 @@ class Planet {
             this._spId--;
             continue;
           }
+          if (!this._retireAnimals([w], 'displaced')) {
+            this._spId--;
+            continue;
+          }
           this.noteExtinction(w, 'animal', 'cap', { by: d, cap: MAX_ANIMALS });
           this.recordDeath(w, 'animal');
           this.passOn(w);
@@ -4072,21 +4131,29 @@ class Planet {
             : 'This animal lives in water (it needs lungs and legs or wings to leave it). Pick a spot in the sea.'
         };
       }
-      this.life = true;
-      this.animalSuit(d);
+      const D = this._demog();
+      if (!D) { this.life = true; this.animalSuit(d); }
       if (this.animals.length >= MAX_ANIMALS) {
         let w = null;
         const nl = this.animals.filter(x => x.land).length,
           crowded = nl * 2 > this.animals.length ? true : nl * 2 < this.animals.length ? false : null;
         for (const sp of this.animals) if (sp !== par && !sp.peopleOf && (crowded === null || sp.land === crowded) && (!w || sp.share < w.share)) w = sp; /* (build 62) a people that split off is not crowded out by animals */
         if (w) {
+          if (!this._retireAnimals([w], 'displaced')) {
+            this._spId--;
+            return { ok: false, why: 'This lineage still has residents in other towns.' };
+          }
           this.noteExtinction(w, 'animal', 'design', { by: d, cap: MAX_ANIMALS });
           this.recordDeath(w, 'animal');
           this.passOn(w);
           this.animals.splice(this.animals.indexOf(w), 1);
           this.aExtinct++;
+        } else if (D) {
+          this._spId--;
+          return { ok: false, why: 'No lineage at the population cap can be displaced.' };
         }
       }
+      if (D) { this.life = true; this.animalSuit(d); }
       d.cover[k] = 0.15;
       d.designed = this.year;
       this.animals.push(d);
@@ -4902,6 +4969,7 @@ class Planet {
 
     /** Cover the world with a ready-made Earth-like flora. */
     seedAll() {
+      if (!this._canRetireAnimals(this.animals, 'cleared')) return;
       this.foundFlora();
       this.foundFungi();
       this.foundAnimals();
@@ -4913,6 +4981,7 @@ class Planet {
     }
     /** Remove all life, plankton included. */
     wipePlants() {
+      if (!this._canRetireAnimals(this.animals, 'cleared')) return;
       this.life = false;
       this._needSeed = false;
       this._needSeedF = false;
@@ -4925,6 +4994,7 @@ class Planet {
     }
     /** Leave only single cells in the sea, and let land plants evolve from scratch. */
     primordial() {
+      if (this._demog()) delete this.dem;
       this.settlements = [];
       this.species = [];
       this.fungi = [];

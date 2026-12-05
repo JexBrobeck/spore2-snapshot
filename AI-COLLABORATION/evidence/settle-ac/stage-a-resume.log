@@ -1,0 +1,11 @@
+PASS Four-subyear job reached a save point after two subyears
+PASS Pace change and save/load preserve the active job and cursor
+PASS Existing job completes its captured span exactly once
+PASS Resumed authoritative world equals uninterrupted world
+PASS Restarting the cursor diverges from the uninterrupted world
+PASS Following job uses new pace and advances the stable identifier
+PASS Annual resource pass preserves both resource objects and demographic integer stocks
+PASS Disabled and OFF_TOWNS runs and restores omit demographic keys
+PASS OFF_TOWNS retains identical state with or without the experiment flag
+9 passed, 0 failed
+NUMBERS {"job":{"job":2,"sub":2,"span":2,"prepared":true}}

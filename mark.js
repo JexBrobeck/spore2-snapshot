@@ -86,8 +86,10 @@
       }
       const to = S.filter(o => o !== st && o.sp === st.sp && P.elev[o.k] > risk).sort((a, b) => dist(P, a.k, st.k) - dist(P, b.k, st.k))[0];
       const n = Math.round((st.size || 0) * (K > 1 ? 0.5 : 0.25));
-      if (to && n > 0) {
-        st.size -= n; to.size = (to.size || 0) + n;
+      const D = P._demog?.();
+      const blocked = () => Lg && Lg.add(P, 'migration-blocked', { text: 'Flood flight crossed the demographic boundary', p: sp.id, t: st.id, x: to.id });
+      if (to && n > 0 && (!D || D.flight(st, to, n, sp, 'flood', blocked))) {
+        if (!D) { st.size -= n; to.size = (to.size || 0) + n; }
         Lg && Lg.add(P, 'migrated', { text: `About ${n} of the ${sp.name} fled the rising sea at ${st.name} to ${to.name}`, p: sp.id, pn: sp.name, t: st.id, tn: st.name, x: to.id, xn: to.name, q: sp.id, qn: sp.name, c: [Lg.F('rise', rise, 'metres the sea rose', ' m'), Lg.F('height', h, 'height of the town above the sea', ' m'), Lg.W('they could not build dikes')], d: { n } });
       } else Lg && Lg.add(P, 'flood', { text: `The sea rose about ${Math.round(rise)} m at ${st.name}, and its people had nowhere higher to go`, p: sp.id, pn: sp.name, t: st.id, tn: st.name, c: [Lg.F('rise', rise, 'metres the sea rose', ' m'), Lg.F('height', h, 'height of the town above the sea', ' m')], d: { rise } });
     }

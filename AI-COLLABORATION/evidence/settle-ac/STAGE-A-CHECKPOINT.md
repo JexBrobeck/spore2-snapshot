@@ -19,3 +19,11 @@ Two synthetic worlds went through Planet._absorb. Kin absorption promoted the ne
 The sack transaction test measured 6 deaths from 57 inhabitants and 8 survivors transferred. The total population fell by 6. A planted migration-as-loss defect failed the oracle. The two society sack call sites use this transaction; an integrated combat fixture is pending.
 
 Targeted Windows gate: 20 passed, 0 failed. The broader Stage A world fixtures, loss/removal seams, and demographic job/subyear save-resume across a pace change remain open. Stages B and C await Director acceptance of Stage A.
+
+## DIR-D164 integration checkpoint
+
+Town stocks use the authorized st.dem namespace. The production annual scheduler now saves its captured job/span and subyear cursor, and enabled code routes land founding, abandonment, split, exceptional flight, sack and lineage retirement through demographic operations.
+
+Targeted Windows Node 24.23.0 gate: 31 passed. The mature-world resume control crosses the resource pass and the pace change, with a restarting-cursor negative control. The same fixture verifies disabled namespace bypass and OFF_TOWNS state parity.
+
+Remaining before Stage A acceptance: dedicated fixture/defect coverage for the newly wired seams, integrated sack coverage, broader conservation checks, five matched disabled fixture resaves and the disabled full model comparison. Stages B and C remain held.

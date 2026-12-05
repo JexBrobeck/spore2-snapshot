@@ -736,9 +736,9 @@
       const host = byId.get(to.sp);
       if (!host) return;
       const D = P._demog?.();
-      if (D && (st.res !== undefined || to.res !== undefined)) {
-        if (st.res === undefined || to.res === undefined) {
-          const dem = (st.res === undefined ? host : sp).dem;
+      if (D && (st.dem !== undefined || to.dem !== undefined)) {
+        if (st.dem === undefined || to.dem === undefined) {
+          const dem = (st.dem === undefined ? host : sp).dem;
           dem.blocked ||= {};
           dem.blocked[why] = (dem.blocked[why] || 0) + 1;
           ledger().add(P, 'migration-blocked', { text: 'Migration across the demographic boundary was blocked', t: st.id, x: to.id });
@@ -777,7 +777,7 @@
       const Lg = ledger(), se = Lg.last(P, e => e.k === 'sack' && e.t === town.id, 1);
       const transfer = () => migrate(town, sp, 0.5, 'sack', se ? se.id : 0);
       const D = P._demog?.();
-      if (!D || town.res === undefined) return transfer();
+      if (!D || town.dem === undefined) return transfer();
       const lineages = new Map([...byId].map(([id, lineage]) => [String(id), lineage]));
       const losses = D.sack(town, lineages, transfer);
       for (const [id, n] of losses) {

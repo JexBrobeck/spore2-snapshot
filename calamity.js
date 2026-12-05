@@ -76,7 +76,11 @@
     } else if (kind === 'deluge') hit = 0.01 + 0.04 * r();
     else hit = 0;
     const dead = Math.round(was * hit);
-    if (dead > 0) st.size = Math.max(1, was - dead);
+    const D = P._demog?.();
+    if (dead > 0) {
+      if (D && st.dem) D.remove(st, dead);
+      else st.size = Math.max(1, was - dead);
+    }
     const what = kind === 'eruption' ? `The fire mountain above ${st.name} woke` : kind === 'deluge' ? `The river burst its banks at ${st.name}` : `A drought at ${st.name}: the harvest was ${Math.round((st.harv || 0) * 100)}% of a usual year`;
     const id = Lg.add(P, kind, { text: `${what}${dead > 0 ? `: about ${dead} of the ${sp.name} died` : ''}${fell ? `, and the ${fell} fell` : ''}`, p: sp.id, pn: sp.name, t: st.id, tn: st.name, c: cause, d: { dead, hit } });
     M && M.remember(P, sp, 'calamity', `${WORDS[kind]} at ${st.name}`, kind === 'drought' ? 0.6 : 1 + 3 * hit);
@@ -91,8 +95,9 @@
     if (flee) {
       const to = S.filter(o => o !== st && o.sp === st.sp && (kind !== 'eruption' || fire(P, o.k) < 0.3) && (kind !== 'deluge' || river(P, o.k) < 1500)).sort((a, b) => dist(P, a.k, st.k) - dist(P, b.k, st.k))[0];
       const n = Math.round(st.size * (kind === 'eruption' ? 0.3 : 0.15));
-      if (to && n > 0) {
-        st.size -= n; to.size = (to.size || 0) + n;
+      const blocked = () => Lg.add(P, 'migration-blocked', { text: 'Calamity flight crossed the demographic boundary', p: sp.id, t: st.id, x: to.id });
+      if (to && n > 0 && (!D || D.flight(st, to, n, sp, kind, blocked))) {
+        if (!D) { st.size -= n; to.size = (to.size || 0) + n; }
         Lg.add(P, 'migrated', { text: `About ${n} of the ${sp.name} fled ${WORDS[kind]} at ${st.name} to ${to.name}`, p: sp.id, pn: sp.name, t: st.id, tn: st.name, x: to.id, xn: to.name, q: sp.id, qn: sp.name, c: C.concat([kind === 'deluge' ? Lg.W('the river had flooded them before, within living memory') : Lg.F('dead', hit, 'the share who died', '')]), d: { n } });
         answers.push(`fled to ${to.name}`);
       } else if (kind === 'deluge') answers.push('moved their houses to higher ground');
