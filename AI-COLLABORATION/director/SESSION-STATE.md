@@ -14,10 +14,10 @@
 | # | Candidate | Owner | Base → pin | Status | Next required step |
 |---|---|---|---|---|---|
 | 1 | PHONE-FIT-001 r2 / WHY-SUBJECT r3 | — | merged `051d63b` / `bad45ff` | **merged** | Deployed-origin run and native iPhone check (M1 rows 12–13) |
-| 2 | LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 candidate A, frozen) | Freebuff | harness r4 `5ad72f7` → build from main `f3bdbc1` | **released for implementation** (GPT DIR-D192/D194: r4 accepted as development harness; final acceptance withheld until LS-R4-01…05) | Freebuff builds the shell with LS-R4-01…05 (incl. the read-only activation-observation seam, LS-R4-04) → GPT → merge. Pinch-zoom is a hard Owner requirement |
-| 3 | SPEC-EXPERIMENT-001 (candidate B) | Director | spec (director `e0b58d2`) + appendix `abacus/inventory-v4@4578a64` | **FROZEN** (DIR-D199; INV-E01…E05 verified byte-exact) | Implementation in **M4** (DIR-D193); nothing to do before then |
+| 2 | LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 candidate A, frozen) | Freebuff | harness r4 **`5ad72f7`** (the cleared blob; the r4 branch head `6c556d2` also carries triage commits, superseded by `89bb7a6`) → build from main | **released; build not started** (Freebuff, 14:2x: declined to half-build) | Build in Freebuff's order (DIR-D201): seam + pointer-counted finger state + 400 ms event-time double-tap → top line, dock, trays → S-01…S-11 at 430×932 and the matrix → S-09 over all eight controls → requalify `ALLOW_MODE=prod`. The read-only seam is in production scope |
+| 3 | SPEC-EXPERIMENT-001 (candidate B) | Director | spec (director `e0b58d2`) + appendix **`abacus/inventory-v4@7d47073`** | **FROZEN** (DIR-D199, re-pinned DIR-D201: counts, annotations and digest only; all 73 rows unchanged) | Implementation in **M4** (DIR-D193) |
 | 3a | DANGER-GUARD-001 / BATTLE-WATCH-PURITY-001 | Director | `f51906c` / `a13933d` | **merged** `2fa2022` / `ad2db99` | — (BW-N01…N03 carried into the final M1 run) |
-| 3b | TRIAGE campaign-phone-001 (seven stale page tests) | Freebuff | `2fa2022` → `808bbe4` | **returned for CT-F01…F04** (tests-only) | Freebuff corrections → GPT → merge → full tiers at both widths |
+| 3b | TRIAGE campaign-phone-001 (seven stale page tests) | Freebuff | `2fa2022` → **`89bb7a6`** | **CT-F01…F04 corrected** (Freebuff `6c556d2`, cherry-picked by the Director onto `808bbe4`; tests and triage notes only). Director check on `89bb7a6`: v_ledger 9/9, v_editor 12/12, v_stepclock 10/10, v_ground 7/7 at 400×850 and 1400×850 | GPT audit → merge → full tiers at both widths |
 | 4 | LIVING-GLOBE-001 | Freebuff | `ddc9503` → `bbc8a5b` | held (stale base) | **Moved to M4** (DIR-D193) |
 | 5 | CELL-STAGE-001 | Freebuff | — | spec (Amendment A) | After #4 |
 
@@ -33,7 +33,7 @@
 ## Lane C — evidence and documentation (AbacusAI Bot, DIR-D178)
 | # | Item | Status | Next |
 |---|---|---|---|
-| 1 | Legacy action inventory | **Amendment A appendix with INV-E01…E05** `abacus/inventory-v4@4578a64` (freeze pin, DIR-D199); earlier versions kept | **frozen**; GPT carries P3 INV-N06…N08 (DIR-D200) | Abacus: recount the migration list from the rows (GPT counts 16 entries, the file states 15), successor annotations on AB-01/AB-18 where they appear, 72→73 in the header, regenerate the digest |
+| 1 | Legacy action inventory | appendix `abacus/inventory-v4@7d47073` (freeze pin, DIR-D201) | **frozen**; INV-N06…N08 done (migrate 16; non-effect recount) | — |
 | 2 | HA3-01 `sp.pop` addition | **pushed** `5cbac1e` | Director review |
 | 3 | Superseded-by headers | **pushed** `5cbac1e` | Director applies to the records |
 | 4 | Session duties (DIR-D183 §4): state check first every cycle; M1 limitations list; UX-02 kit (skeletons marked AB-16 until the pin) | ongoing | `c1bfb57` hyper-audit not pushed (auth failure): retry |
