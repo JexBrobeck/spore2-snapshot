@@ -1,14 +1,15 @@
 {
   "spec": "SPEC-PHONE-LAYOUT-003 candidate A (frozen) — S-10 carry-forward of the PHONE-FIT requirements.",
-  "how": "Requirement by requirement: unchanged (the same contract still has to hold), superseded (its placement is owned by an S-check now), or native-only (the platform's, not the layout's). Nothing is dropped: every retired check names its successor.",
+  "how": "Requirement by requirement: unchanged (the same contract still has to hold), superseded (its placement is owned by an S-check now), or native-only (the platform's, not the layout's). Nothing is dropped: every retired check names its successor, and every row names the S-assertion that measures it.",
+  "validatedBy": "S-10.mapping — each row's successor must exist as a live assertion id in this run (or the row must say native/retired).",
   "unchanged": {
     "PF-A1a": "a Why? control is present (now inside the Journal and the Place tray; S-04.journal, S-04.place)",
     "PF-A1b": "the Why? control is topmost where it is drawn (S-04.journal)",
-    "PF-A2a": "the Why? opens a subject",
-    "PF-A2b": "the advice's Why? opens the advice's subject",
-    "PF-A2c": "the Why? sheet names its subject",
-    "PF-A2d": "the Why? sheet is dismissable",
-    "PF-A2e": "the Why? sheet does not cover the control that opened it (A-4: the tray yields foreground and focus returns)"
+    "PF-A2a": "the Why? opens a subject — S-04.journal (two distinct subjects from Story's own resolver) and S-04.place",
+    "PF-A2b": "the advice's Why? opens the advice's subject — S-04.journal (the advice is the Journal's top entry)",
+    "PF-A2c": "the Why? sheet names its subject — S-04.journal (the story card's text)",
+    "PF-A2d": "the Why? sheet is dismissable — S-03.close (three close paths)",
+    "PF-A2e": "the Why? sheet does not cover the control that opened it (A-4: the tray yields foreground and focus returns) — S-03.focus"
   },
   "superseded": {
     "PF-R1": "S-07 — the event line leaves the bar; the banner is the transient line",

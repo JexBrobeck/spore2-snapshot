@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LAYOUT-SHELL-001 gesture fixture — tests only</title>
+<!--
+  LAYOUT-SHELL-001 gesture qualification fixture (LS-H04 / DIR-D172 §3).
+
+  Tests only: no product code, no game script, nothing fetched. It exists so the shared gesture driver in
+  ls-gestures.js can be shown to pass a known-good case and reject a known-bad one BEFORE it is trusted to
+  judge the real page. The behaviours below are the positive-control contract; each plant in __fx.install
+  breaks exactly one of them by changing behaviour, never by setting a flag the check reads.
+
+  Contract (also in gesture-fixture-check.js):
+    - one-finger drag pans the camera; an out-and-back drag selects nothing
+    - two-finger pinch changes z and activates nothing
+    - a tap selects the cell under it, exactly one activation per tap
+    - a double-tap within 400 ms BY EVENT TIMESTAMP descends to the FIRST tapped cell
+    - while one of two fingers stays down past 350 ms after the other lifts, no tap is delivered
+    - pointercancel produces no activation and the next tap works
+    - a 450 ms long press toggles play exactly once and opens no tray
+-->
+<style>
+  :root { color-scheme: light; }
+  html, body { margin: 0; height: 100%; background: #0f1622; color: #e6ebf2; font: 14px system-ui, sans-serif; }
+  #world { position: fixed; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; }
+  #cv { display: block; width: 100%; height: 100%; }
+  #hud { position: fixed; left: 8px; top: 8px; font: 600 12px ui-monospace, monospace; background: rgba(0,0,0,.55); padding: 6px 8px; border-radius: 8px; pointer-events: none; }
+  [data-tray] { position: fixed; left: 8px; right: 8px; bottom: 8px; height: 180px; background: #1b2434; border: 1px solid #3a6; border-radius: 12px; padding: 10px; }
+  [data-tray][hidden] { display: none; }
+</style>
+</head>
+<body>
+<div id="world"><canvas id="cv"></canvas></div>
+<div id="hud">fixture</div>
+<div data-tray="place" role="dialog" aria-label="Place" hidden>
+  <b>Place</b>
+  <p id="placetext">fixture tray</p>
+  <button type="button" data-close>close</button>
+</div>
+<script>
+(function () {
+  'use strict';
+  const W = document.getElementById('world');
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const tray = document.querySelector('[data-tray="place"]');
+  const hud = document.getElementById('hud');
+  const COLS = 8, ROWS = 6;
+
+  const fx = {
+    cam: { cx: 0, cy: 0, z: 1 },
+    activations: 0,
+    selections: [],
+    lastDescent: null,
+    guardActive: false,
+    guardLog: [],        // every guard transition with its own timestamp: the probe reads the transitions, not one instant
+    play: false,
+    trayOpen: false,
+    events: [],          // what this page's own handlers received, in order
+    planted: null,
+    plantNote: null,
+    /* behaviour switches — set only by install(); a switch that never runs is a plant that does not bite */
+    plant: {}
+  };
+  window.__fx = fx;
+
+  let G = null;                 // the current gesture
+  const down = new Map();       // pointerId -> last point
+
+  function cellAt(x, y) {
+    const r = W.getBoundingClientRect();
+    const i = Math.min(COLS - 1, Math.max(0, Math.floor((x - r.left) / (r.width / COLS))));
+    const j = Math.min(ROWS - 1, Math.max(0, Math.floor((y - r.top) / (r.height / ROWS))));
+    return { i, j };
+  }
+  fx.cellAt = cellAt;
+
+  function openTray() { fx.trayOpen = true; tray.hidden = false; }
+  function closeTray() { fx.trayOpen = false; tray.hidden = true; }
+  tray.querySelector('[data-close]').addEventListener('click', closeTray);
+
+  function activate(cell, how) {
+    fx.activations += fx.plant.dupact ? 2 : 1;
+    fx.selections.push({ cell, how, at: performance.now() });
+    openTray();
+    paint();
+  }
+
+  function paint() {
+    const r = W.getBoundingClientRect();
+    cv.width = Math.max(1, Math.round(r.width * (window.devicePixelRatio || 1)));
+    cv.height = Math.max(1, Math.round(r.height * (window.devicePixelRatio || 1)));
+    ctx.setTransform(cv.width / r.width, 0, 0, cv.height / r.height, 0, 0);
+    ctx.fillStyle = '#101a26';
+    ctx.fillRect(0, 0, r.width, r.height);
+    const cw = r.width / COLS, ch = r.height / ROWS;
+    ctx.strokeStyle = 'rgba(120,200,150,.35)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= COLS; i++) { ctx.beginPath(); ctx.moveTo(i * cw, 0); ctx.lineTo(i * cw, r.height); ctx.stroke(); }
+    for (let j = 0; j <= ROWS; j++) { ctx.beginPath(); ctx.moveTo(0, j * ch); ctx.lineTo(r.width, j * ch); ctx.stroke(); }
+    /* the camera is drawn, so a pan or a pinch is visible as well as measurable */
+    ctx.save();
+    ctx.translate(r.width / 2, r.height / 2);
+    ctx.scale(fx.cam.z, fx.cam.z);
+    ctx.translate(-r.width / 2 - (fx.cam.cx % 200), -r.height / 2 - (fx.cam.cy % 200));
+    ctx.fillStyle = 'rgba(63,174,90,.35)';
+    ctx.fillRect(20, 20, 160, 120);
+    ctx.restore();
+    ctx.fillStyle = '#e6ebf2';
+    ctx.font = '600 13px ui-monospace, monospace';
+    ctx.fillText('z ' + fx.cam.z.toFixed(3) + '  cx ' + Math.round(fx.cam.cx) + '  cy ' + Math.round(fx.cam.cy), 12, r.height - 14);
+    hud.textContent = 'act ' + fx.activations + ' · play ' + (fx.play ? 'on' : 'off') + ' · guard ' + (fx.guardActive ? 'on' : 'off') + (fx.planted ? ' · plant ' + fx.planted : '');
+  }
+
+  function reset() {
+    fx.cam = { cx: 0, cy: 0, z: 1 };
+    fx.activations = 0;
+    fx.selections = [];
+    fx.lastDescent = null;
+    fx.guardActive = false;
+    fx.guardLog = [];
+    fx.play = false;
+    fx.events = [];
+    G = null; down.clear(); fx._lastTap = null; fx._gap = 0; fx.cancelled = false;
+    closeTray();
+    paint();
+  }
+  fx.reset = reset;
+
+  fx.state = () => ({
+    cam: { cx: Math.round(fx.cam.cx), cy: Math.round(fx.cam.cy), z: +fx.cam.z.toFixed(4) },
+    activations: fx.activations, selections: fx.selections.slice(-4),
+    lastDescent: fx.lastDescent, guardActive: fx.guardActive, guardLog: fx.guardLog.slice(-4),
+    play: fx.play, trayOpen: fx.trayOpen, planted: fx.planted,
+    events: fx.events.length
+  });
+
+  function newGesture(e) {
+    G = { start: performance.now(), startTs: e.timeStamp, multi: false, moved: false,
+      cancelled: false, firstLiftAt: null, firstLiftTs: null,
+      startX: e.clientX, startY: e.clientY };
+  }
+
+  window.addEventListener('pointerdown', function (e) {
+    if (e.target && e.target.closest && e.target.closest('[data-tray]')) return;
+    /* swallow2: the second pointer never reaches the tracker, so a pinch degenerates into a pan */
+    if (fx.plant.swallow2 && down.size >= 1) { fx.events.push({ type: 'dropped', id: e.pointerId, ts: e.timeStamp }); return; }
+    if (down.size === 0) newGesture(e);
+    down.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    fx.events.push({ type: 'down', id: e.pointerId, ts: e.timeStamp, at: performance.now() });
+    if (down.size >= 2) {
+      G.multi = true;
+      const p = [...down.values()];
+      fx._gap = Math.abs(p[0].x - p[1].x) || 1;
+    }
+  }, true);
+
+  window.addEventListener('pointermove', function (e) {
+    const p = down.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    fx.events.push({ type: 'move', id: e.pointerId, ts: e.timeStamp, at: performance.now() });
+    if (down.size >= 2 && G) {
+      const pts = [...down.values()];
+      const gap = Math.abs(pts[0].x - pts[1].x) || 1;
+      if (fx._gap > 0) fx.cam.z = Math.max(0.2, Math.min(8, +(fx.cam.z * (gap / fx._gap)).toFixed(4)));
+      fx._gap = gap;
+      paint();
+      return;
+    }
+    if (G && Math.hypot(e.clientX - G.startX, e.clientY - G.startY) > 6) G.moved = true;
+    fx.cam.cx -= dx; fx.cam.cy -= dy;
+    paint();
+  }, true);
+
+  function finish(e) {
+    const cell = cellAt(e.clientX, e.clientY);
+    if (G && G.cancelled) return;                                   /* cancel is never an activation */
+    if (G && G.multi) {
+      const since = G.firstLiftAt == null ? 0 : performance.now() - G.firstLiftAt;
+      if (since > 350) {
+        if (fx.plant.guardearly) { activate(cell, 'guard-released-early'); return; }
+        fx.guardActive = true;
+        fx.guardLog.push({ on: true, at: Math.round(performance.now()) });
+        setTimeout(function () {
+          fx.guardActive = false;
+          fx.guardLog.push({ on: false, at: Math.round(performance.now()) });
+        }, 350);
+        return;
+      }
+      return;                                                        /* a quick two-finger gesture is not a tap */
+    }
+    if (G && G.moved) {
+      if (fx.plant.finaldrag) {
+        /* classify by final displacement alone: out-and-back looks like a tap */
+        if (Math.hypot(e.clientX - G.startX, e.clientY - G.startY) <= 8) activate(cell, 'drag-final');
+      }
+      return;
+    }
+    const held = G ? performance.now() - G.start : 0;
+    if (held >= 450) {
+      fx.play = !fx.play;
+      if (fx.plant.longpressdbl) setTimeout(function () { fx.play = !fx.play; }, 60);
+      paint();
+      return;
+    }
+    const nowTs = G && G.startTs != null ? G.startTs : e.timeStamp;
+    const prev = fx._lastTap;
+    /* adjacent cells sit ~54 px apart at 430: the radius must span a cell boundary, or "adjacent" cannot be a double-tap */
+    const byEvent = prev && (nowTs - prev.ts) < 400 && Math.hypot(prev.x - e.clientX, prev.y - e.clientY) < 80;
+    const byHandler = prev && (performance.now() - prev.at) < 400;
+    const isDouble = fx.plant.handlertime ? byHandler : byEvent;
+    if (isDouble) {
+      /* a double-tap descends to the FIRST tapped cell, exactly once */
+      const first = fx.plant.secondcell ? cell : prev.cell;
+      fx.lastDescent = { cell: first, which: 'first', second: cell, at: performance.now() };
+      fx._lastTap = null;
+      openTray();
+      paint();
+      return;
+    }
+    fx._lastTap = { ts: nowTs, at: performance.now(), x: e.clientX, y: e.clientY, cell: cell };
+    activate(cell, 'tap');
+  }
+
+  window.addEventListener('pointerup', function (e) {
+    if (!down.has(e.pointerId)) return;
+    fx.events.push({ type: 'up', id: e.pointerId, ts: e.timeStamp, at: performance.now() });
+    down.delete(e.pointerId);
+    if (G && G.multi && down.size === 1 && G.firstLiftAt == null) {
+      G.firstLiftAt = performance.now();
+      G.firstLiftTs = e.timeStamp;
+    }
+    if (down.size > 0) return;
+    finish(e);
+    G = null;
+  }, true);
+
+  window.addEventListener('pointercancel', function (e) {
+    if (!down.has(e.pointerId)) return;
+    fx.events.push({ type: 'cancel', id: e.pointerId, ts: e.timeStamp, at: performance.now() });
+    down.delete(e.pointerId);
+    if (G) G.cancelled = true;
+    fx.cancelled = true;
+    if (fx.plant.canceltap) {
+      /* treat the cancellation as a release: the cancelled gesture becomes a tap */
+      if (down.size === 0) { if (G) G.cancelled = false; finish(e); G = null; }
+    }
+    if (down.size === 0) G = null;
+  }, true);
+
+  /* ---------------- plants: each one changes behaviour, never a flag the check reads ---------------- */
+  fx.install = function (id) {
+    const P = fx.plant;
+    switch (id) {
+      case 'swallow2': P.swallow2 = true; fx.planted = id; fx.plantNote = 'the second pointer is dropped, so a pinch degenerates into a one-finger pan'; break;
+      case 'guardearly': P.guardearly = true; fx.planted = id; fx.plantNote = 'the 350 ms hold guard is released when the first finger lifts, so the hold taps'; break;
+      case 'secondcell': P.secondcell = true; fx.planted = id; fx.plantNote = 'the double-tap descends to the second tapped cell, not the first'; break;
+      case 'handlertime': P.handlertime = true; fx.planted = id; fx.plantNote = 'the double-tap is classified by handler arrival time, not event time'; break;
+      case 'canceltap': P.canceltap = true; fx.planted = id; fx.plantNote = 'a pointercancel is treated as a release, so the cancelled gesture becomes a tap'; break;
+      case 'dupact': P.dupact = true; fx.planted = id; fx.plantNote = 'every tap activates twice'; break;
+      case 'finaldrag': P.finaldrag = true; fx.planted = id; fx.plantNote = 'a drag is classified by final displacement alone, so out-and-back selects'; break;
+      case 'longpressdbl': P.longpressdbl = true; fx.planted = id; fx.plantNote = 'an extra play toggle is delivered after the long press'; break;
+      default: return 'unknown plant: ' + id;
+    }
+    paint();
+    return fx.plantNote;
+  };
+
+  window.addEventListener('resize', paint);
+  reset();
+})();
+</script>
+</body>
+</html>
