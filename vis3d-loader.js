@@ -155,7 +155,9 @@
     const hit = mod.pick(e.clientX, e.clientY);
     if (!hit) return;
     if (hit.body !== undefined) {
-      const now = performance.now(), twice = lastBody === hit.body && now - lastTap < 400;
+      /* A-2/A-3 (DIR-D168): the same event-timestamp, 400 ms double tap as the map, so a tap the browser hands over late
+         is still the tap the player made. The second tap never moves the target: the step is to the body/cell already held. */
+      const now = e.timeStamp, twice = lastBody === hit.body && now - lastTap < 400;
       if (typeof sel !== 'undefined') sel = hit.body;
       if (mod.focus) mod.focus(hit.body);
       if (typeof legendCard === 'function') legendCard();
@@ -167,7 +169,7 @@
     } else if (hit.cell >= 0) {
       if (typeof probeAt !== 'undefined') probeAt = { i: hit.cell % planet.W, j: (hit.cell / planet.W) | 0 };
       if (typeof showProbe === 'function') showProbe();
-      const now = performance.now(), twice = lastCell === hit.cell && now - lastTap < 400;
+      const now = e.timeStamp, twice = lastCell === hit.cell && now - lastTap < 400;
       if (twice && typeof setView === 'function') { lastTap = 0; lastCell = -1; setView('close'); }
       else { lastTap = now; lastCell = hit.cell; }
     }

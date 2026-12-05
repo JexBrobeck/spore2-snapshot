@@ -70,7 +70,13 @@
   let findHits = [];
   $('find').addEventListener('input', () => { findHits = findPlaces($('find').value); $('findres').innerHTML = findHits.map((h, i) => `<button data-hit="${i}">${Saves.esc(h.label)} <small>${Saves.esc(h.sub)}</small></button>`).join(''); });
   $('findres').addEventListener('click', ev => { const b = ev.target.closest('[data-hit]'); if (!b) return; const h = findHits[+b.dataset.hit]; $('find').value = ''; $('findres').innerHTML = ''; flyToTile(h.k, h.z); $('map').scrollIntoView({ block: 'center' }); });
-  const ptrs = new Map(); let pd = 0, pinchAcc = 1, lastTap = { t: 0, x: 0, y: 0 };
+  const ptrs = new Map(); let pd = 0, pinchAcc = 1;
+  /* LS-R4-04: how many pointers the canvas itself is holding. Recovery after a cancellation is only observable as this
+     number going back to zero; a stuck entry makes the next tap look like the second finger of a pinch. Read-only. */
+  window.__canvasPointers = () => ptrs.size;
+  /* A-2/A-3: the double tap's own record — EVENT time, the cell the FIRST tap landed on, and that tap's map point (the
+     legacy record kept handler time and the second tap's coordinates, so a late or shifted second tap decided the descent). */
+  let lastTap = { ts: -1e9, cell: null, x: 0, y: 0, px: 0, py: 0 };
   const gestureView = () => (view === 'surface' && tool === 'inspect') || view === 'globe';
   const pdist = () => { const a = [...ptrs.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
   const pmid = () => { const a = [...ptrs.values()], r = cv.getBoundingClientRect(); return { x: ((a[0].x + a[1].x) / 2 - r.left) / r.width * cv.width, y: ((a[0].y + a[1].y) / 2 - r.top) / r.height * cv.height }; };
@@ -93,9 +99,17 @@
     if (view === 'globe') { const R = gR() * r.width / cv.width; glon = g1.lon - dx / R; glat = Math.max(-1.4, Math.min(1.4, g1.lat + dy / R)); gdirty = true; draw(); return; }
     const sx = MS(), sy = sx; cam.tcx = g1.cx - dx * kx / (sx * cam.tz); cam.tcy = g1.cy - dy * kx / (sy * cam.tz); cam.cx = cam.tcx; cam.cy = cam.tcy; camFit(); cam.tcx = cam.cx; cam.tcy = cam.cy; draw(); });
   const endDrag = ev => { const had = ptrs.delete(ev.pointerId); const g = g1; if (ptrs.size === 0) g1 = null; if (!had || !gestureView() || !g || ptrs.size) return; if (g.moved || ev.type !== 'pointerup') return;
-    const now = performance.now(), r = cv.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * cv.width, py = (ev.clientY - r.top) / r.height * cv.height;
-    if (now - lastTap.t < 320 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 30) { lastTap.t = 0; zoomStep(2.2, px, py); return; } /* a double tap flies in */
-    lastTap = { t: now, x: ev.clientX, y: ev.clientY }; pick({ type: 'pointerdown', clientX: ev.clientX, clientY: ev.clientY }); };
+    const r = cv.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * cv.width, py = (ev.clientY - r.top) / r.height * cv.height;
+    const k = cellAtPx(px, py), cell = k >= 0 ? { i: k % planet.W, j: (k / planet.W) | 0 } : null, now = ev.timeStamp;
+    /* A-2/A-3 (DIR-D168): a double tap descends to the FIRST tap's cell. Measured on EVENT time over 400 ms, so a tap the
+       browser hands over late is still the tap the player made, and over a radius that spans a cell boundary, or two taps on
+       neighbouring cells could never be one. The descent is published read-only for the gesture oracle (LS-R4-01/04): which
+       tap, which cell (and which cell the second tap landed on, so a second-cell descent stays visible). */
+    if (lastTap.cell && cell && now - lastTap.ts < 400 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 80) {
+      const first = lastTap; lastTap = { ts: -1e9, cell: null, x: 0, y: 0, px: 0, py: 0 };
+      noteDescent(first.cell, cell, first.px, first.py); activated('descend'); zoomStep(2.2, first.px, first.py); return; }
+    lastTap = { ts: now, cell, x: ev.clientX, y: ev.clientY, px, py };
+    activated('tap'); pick({ type: 'pointerdown', clientX: ev.clientX, clientY: ev.clientY }); };
   cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
 
   /* first run: a short welcome, shown once */

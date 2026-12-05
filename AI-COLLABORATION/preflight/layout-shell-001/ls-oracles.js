@@ -159,11 +159,12 @@ module.exports = function ORACLES(page, opts) {
           selected: { digest: 'g:' + (pv ? 'p' : '') + (ov ? 'o' : '') + (tv ? 't' : '') + ':' + body.slice(0, 60), probe: !!pv, place: !!(ov || tv), kind: body ? 'subject' : null, id: null, descent: window.__lastDescent || null,
             descentObservable: typeof window.__lastDescent !== 'undefined' },
           guard: st.guard && st.guard.length ? { down: !!(frame && frame.fingerBusy), transitions: st.guard.slice(-40), lastReleaseAt: (st.guard.filter(g => !g.down).slice(-1)[0] || {}).t || null, heldMs: null } : null,
-          /* LS-R3-02: the page exposes no activation counter. st.act counts *changes of the selection signature*, which a
-             re-render, a probe refresh or a tray closing can also produce: it is a proxy, not an activation. The contract
-             field stays null (so exactlyOnce / activationDelta are unobservable and every claim built on them is
-             INCONCLUSIVE), and the proxy is reported beside it with what it really counts. */
-          activations: null,
+          /* LS-R4-04: the page publishes a read-only activation count (input.js), so exactlyOnce is MEASURED instead of
+             being inferred from what is left on screen. A build that does not publish it leaves null, and every claim
+             built on it stays INCONCLUSIVE. */
+          activations: window.__activations && typeof window.__activations.count === 'number'
+            ? { count: window.__activations.count, at: (window.__activations.at || []).slice(-60) }
+            : null,
           activationsProxy: { count: st.act, at: (st.actAt || []).slice(-60), kind: 'selection-signature changes' },
           trays: [...document.querySelectorAll('[role="dialog"],[data-tray]')].filter(e => !e.hidden && e.getClientRects().length).map(e => String(e.getAttribute('aria-label') || e.dataset.tray || e.id || 'tray')).slice(0, 6),
           year: window.__planet ? +window.__planet.year.toFixed(3) : null,

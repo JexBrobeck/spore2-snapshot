@@ -93,12 +93,33 @@
   // On iPhone and iPad a tap only becomes a click if the page did not change under the finger, and this page redraws its figures ten times
   // a second once a tile is selected. So (1) nothing is redrawn while a finger is down or just lifted, and (2) a finger lifted on the same
   // button it went down on presses that button directly, without waiting for the browser's own click.
-  let fingerDown = false, fingerUpAt = 0, tapStart = null, selfClicking = false, pendingSkip = false; const tapStat = { direct: 0, dropped: 0, browser: 0, last: '' };
-  const fingerBusy = () => fingerDown || performance.now() - fingerUpAt < 350;
+  let fingerUpAt = 0, tapStart = null, selfClicking = false, pendingSkip = false; const tapStat = { direct: 0, dropped: 0, browser: 0, last: '' };
+  /* A-2 (LS-F02), DIR-D168: one boolean cannot describe two fingers. The guard counts the pointers that are really down, so a
+     finger lifted while another is still held keeps the page quiet for the rest of that gesture, and a pointer that is
+     cancelled or lost removes only its own id: it cannot leave a guard that never lifts. */
+  const fingers = new Set();
+  const fingerBusy = () => fingers.size > 0 || performance.now() - fingerUpAt < 350;
   window.__fingerBusy = fingerBusy; // PHONE-FIT-001 / PF-10: timers outside input.js must not rewrite the page under a finger
-  document.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse') return; fingerDown = true; pendingSkip = false; /* a new touch: any click still owed for the last one is not coming */ const b = ev.target.closest && ev.target.closest('button'); tapStart = b ? { b, x: ev.clientX, y: ev.clientY, t: performance.now() } : null; }, true);
-  document.addEventListener('pointercancel', () => { fingerDown = false; fingerUpAt = performance.now(); tapStart = null; }, true);
-  document.addEventListener('pointerup', ev => { if (ev.pointerType === 'mouse') return; fingerDown = false; fingerUpAt = performance.now(); const s = tapStart; tapStart = null;
+  window.__fingerCount = () => fingers.size; /* LS-R4-02: "pointer-counted" is only observable as a count; the boolean alone
+     cannot tell one finger held from two, which is the difference the guard is supposed to make. */
+  /* LS-R4-04: the activation seam. Read-only: this page writes it and nothing in this page reads it back. A tap is counted
+     where the page honours it (view.js), never where it repaints, so the count is what the player did and not what is left on
+     screen afterwards. The qualification fixture's `activations` is the same idea, which is what lets one predicate answer both. */
+  const activations = { count: 0, at: [], last: '' };
+  window.__activations = activations;
+  function activated(why) { activations.count += 1; activations.last = why; activations.at.push(Math.round(performance.now())); if (activations.at.length > 60) activations.at.shift(); }
+  /* LS-R4-01: the descent record belongs to the CURRENT gesture. A new gesture clears it (pointerdown below), so a descent
+     that never happened cannot be answered for by the last one that did; the ordinal `n` makes "exactly one" measurable. */
+  let descentN = 0; window.__lastDescent = null; window.__descentCount = 0;
+  function noteDescent(cell, second, px, py) {
+    window.__lastDescent = { n: (descentN += 1), which: 'first',
+      cell: cell ? { i: cell.i, j: cell.j } : null, second: second ? { i: second.i, j: second.j } : null,
+      at: Math.round(performance.now()), from: { x: Math.round(px), y: Math.round(py) } };
+    window.__descentCount = descentN;
+  }
+  document.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse') return; if (!fingers.size) window.__lastDescent = null; /* a new gesture owes a fresh descent record */ fingers.add(ev.pointerId); pendingSkip = false; /* a new touch: any click still owed for the last one is not coming */ const b = ev.target.closest && ev.target.closest('button'); tapStart = b ? { b, id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now() } : null; }, true);
+  document.addEventListener('pointercancel', ev => { fingers.delete(ev.pointerId); if (!fingers.size) fingerUpAt = performance.now(); if (tapStart && tapStart.id === ev.pointerId) tapStart = null; }, true);
+  document.addEventListener('pointerup', ev => { if (ev.pointerType === 'mouse') return; fingers.delete(ev.pointerId); if (!fingers.size) fingerUpAt = performance.now(); const s = tapStart && tapStart.id === ev.pointerId ? tapStart : null; if (s) tapStart = null;
     if (!s || !s.b.isConnected || s.b.disabled) return; const b = ev.target.closest && ev.target.closest('button');
     if (b === s.b && Math.hypot(ev.clientX - s.x, ev.clientY - s.y) < 14 && performance.now() - s.t < 900) { pendingSkip = true; tapStat.direct++; tapStat.last = (s.b.textContent || '').trim().slice(0, 18); selfClicking = true; try { s.b.click(); } finally { selfClicking = false; } tapDiag(); } }, true);
   // Any other click on a button the page has just pressed for a tap is that same tap arriving a second time, whatever the browser calls it
