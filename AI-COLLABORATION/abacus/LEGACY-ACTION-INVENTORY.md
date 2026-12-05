@@ -160,10 +160,10 @@ All three v1 questions are answered by DIR-D180 and are closed here. Kept, not d
 
 | Field | Value |
 |---|---|
-| Commands run | `grep -n` / `sed -n` / `git show` over the tree at `bad45ff`; `node -e` one-liner constructing `new Planet({seed:1}).runYears(3)` and printing `pop` per lineage |
+| Commands run | `grep -n` / `sed -n` / `git show` over the tree at `bad45ff`; one Node one-liner: `require('./sim.js')` → `new Planet({seed:1})` → `runYears(3)` → print `pop` per lineage (this produced AB-04) |
 | App SHA | `bad45ff2cbc6295f1350ecc3c72bcf3675de9c21` (`main`) |
 | Harness SHA | none — no test harness was used |
-| Runtime | Node `24.23.0`; OS Windows (`C:/Users/Brendan/.abacusai-bot/session-home/spore2`) |
+| Runtime | Node `v24.22.0` (the bot's bundled Node — `node` is not on PATH in this shell); OS Windows, tree at `C:/Users/Brendan/.abacusai-bot/session-home/spore2`. **Note:** the qualified Linux runtime is `24.23.0` and was **not** used here; this is a documentation pass, not a suite run. |
 | Timestamp | 2026-12-05, America/Chicago (CST, UTC−06:00) |
 | Evidence class | source inspection + one read-only execution; **no browser run** |
 
