@@ -1,6 +1,10 @@
 // build 48: the start screen with a custom star system, and the restyled planet card in the system view
 module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
  await s(6500);
+ /* The first-run welcome overlay sits above the start screen and swallows its taps, so on a fresh profile the start
+    screen's buttons were never clickable. Dismiss the welcome first (every other page test does), then test the start
+    screen it was hiding. */
+ await page.evaluate(()=>{const w=document.getElementById('welcomeok');if(w&&!document.getElementById('welcome').hidden)w.click();});
  check('First launch shows the start screen',await page.evaluate(()=>{const o=document.querySelector('.fr-start');return o&&!o.hidden&&/NEW GAME/.test(o.innerText);}));
  await page.screenshot({path:'/tmp/b48a.png'});
  await page.fill('#stname','Brendan'); await page.click('[data-mode="normal"]'); await page.click('[data-star="custom"]'); await s(100);
