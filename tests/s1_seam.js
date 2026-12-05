@@ -27,7 +27,20 @@ module.exports = async (page, log) => {
   const tap = async (x, y, ts) => { await touch('touchStart', [{ x, y, id: 1 }], ts); await s(26); await touch('touchEnd', [], ts == null ? null : ts + 0.03); await s(90); };
 
   const sys = () => page.evaluate(() => ({ view: __sys().view, tz: +(+__cam.tz).toFixed(2), gz: +(+__cam.gz).toFixed(2), acts: __activations.count, last: __activations.last, desc: __descentCount, d: __lastDescent || null, probe: __sys().probe || null, tool: __sys().tool }));
-  const centre = () => page.evaluate(() => { const r = map.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; });
+  /* A tap point the map really owns: the centre of the canvas is under the wide chrome on a small screen, and a tap
+     there is not a map tap at all. Walk out from the centre to the nearest point the map is the hit target for. */
+  const centre = () => page.evaluate(() => {
+    const r = map.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const free = (x, y) => { const t = document.elementFromPoint(x, y); return t === map || (!!t && map.contains(t)); };
+    if (free(cx, cy)) return { x: Math.round(cx), y: Math.round(cy) };
+    for (let rad = 20; rad < Math.max(r.width, r.height) / 2; rad += 20) {
+      for (let a = 0; a < 360; a += 12) {
+        const x = cx + Math.cos(a * Math.PI / 180) * rad, y = cy + Math.sin(a * Math.PI / 180) * rad;
+        if (x > r.left + 8 && x < r.right - 8 && y > r.top + 8 && y < r.bottom - 8 && free(x, y)) return { x: Math.round(x), y: Math.round(y) };
+      }
+    }
+    return { x: Math.round(cx), y: Math.round(cy) };
+  });
   const wheel = async (dy, wait) => { const c = await centre(); await page.mouse.move(c.x, c.y); await page.mouse.wheel(0, dy); await s(wait == null ? 240 : wait); };
   const DEEPER = ['close', 'cells', 'town', 'ground'];
 
