@@ -4,11 +4,11 @@
 **Status:** **SKELETON — ready to hand over, with results blank.** The protocol below is the frozen one (TRAJECTORY-001, DIR-D134, *Fun-proof protocol (UX-02)*; kit adopted as the session sheet under DIR-D137). What is blank is everything that only the session can produce: the tester, the run, the observations, and the pin.
 **Marker: AB-16** on every slot that must be filled before this packet counts as evidence.
 
-**One correction to my own task list, for the record:** DIR-D183 calls this the "UX-02 tester kit packet". The kit itself is not mine to design — it was adopted as the session sheet under DIR-D137, and I have not read that sheet (it is not in the files I can reach; the decision register records only that it was adopted). **So this packet is the Owner-facing wrapper around the existing kit, not a replacement for it.** If the adopted sheet says something different, the sheet wins and this file is wrong.
+**One correction to my own task list, for the record:** DIR-D183 calls this the "UX-02 tester kit packet", and it was adopted as the session sheet under DIR-D137. **This file is that instrument** (DIR-D194). Its name is the only thing that changed.
 
 **This file is the instrument (DIR-D194).** It is the adopted UX-02 session sheet under its replacement name; it is **not** a wrapper around some other document, and it does not point a reader at a missing original. It is used as it stands.
 
-**Correction recorded (UX2-N01).** Earlier revisions of this file described themselves as a cover sheet around a separately adopted kit and instructed the reader to prefer that kit if it was ever produced. That was wrong on both counts: DIR-D194 makes **this file** the instrument, and an instruction to cite a document nobody holds is not a protocol, it is a dead end for whoever runs the session. The wording is replaced, not softened, and the earlier reading is kept in the revision chain.
+**Correction recorded (UX2-N01).** Earlier revisions of this file described themselves as a cover sheet and instructed the reader to prefer a separately adopted kit. That was wrong: DIR-D194 makes **this file** the instrument. The wording is replaced, not softened; the earlier reading is kept in the revision chain.
 
 ---
 
@@ -74,7 +74,7 @@ Kept separate because the frozen protocol says so: a tester who completes every 
 
 - It does not interpret a single session as a fun signal. One tester at M1 is a **first signal**, per the frozen text; the 3-of-5 bar belongs to M3.
 - It does not grade the game. Enjoyment and task completion are separate columns because the protocol says so.
-- It does not replace the adopted kit. If the DIR-D137 sheet differs, the sheet is the instrument and this is its cover sheet.
+- It does not grade, and it does not stand in for the Director's reading of a session.
 
 ## 7. Revision chain and provenance
 
