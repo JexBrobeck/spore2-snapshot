@@ -943,6 +943,7 @@ function unpackArr(p) {
   return a;
 }
 class Planet {
+    static DEMOG = false;
     constructor(params, W, H) {
       this.W = W || 144;
       this.H = H || 72;

@@ -299,6 +299,19 @@
       if (H.ev && !long) H.ev(from, `Settlers sailed from here in ${many(name(sp.boat))} and were never heard of again`);
       return;
     }
+    const nm = colonyName(P, from, S);
+    const st = { k: t.k, sp: sp.id, lineage: sp.name, name: nm, born: P.year, geo: P.geoYears || 0, tier: 0, size: 0, colonyOf: from.id, colonyOfName: from.name };
+    if (P.constructor.DEMOG && !P.constructor.OFF_TOWNS && sp.dem?.U != null) {
+      const Demog = globalThis.Demog || require('./demog.js');
+      if (!Demog.fund(sp.dem, from, st, true)) {
+        sp.dem.refused = (sp.dem.refused || 0) + 1;
+        Ledger_().add(P, 'founding-refused', {
+          text: 'The settlers could not fund a maritime founding party', p: sp.id,
+          pn: sp.name, t: from.id, tn: from.name, d: { party: Demog.DEFAULTS.party },
+        });
+        return;
+      }
+    }
     /* they land: the people's kind takes root on the new shore, and a town is founded */
     const W = P.W,
       ti = t.k % W,
@@ -310,8 +323,6 @@
         const k = j * W + ((ti + di + W) % W);
         if (P.elev[k] > 0) sp.cover[k] = Math.max(sp.cover[k], 0.15);
       }
-    const nm = colonyName(P, from, S);
-    const st = { k: t.k, sp: sp.id, lineage: sp.name, name: nm, born: P.year, geo: P.geoYears || 0, tier: 0, size: 0, colonyOf: from.id, colonyOfName: from.name };
     S.push(st);
     if (!st.id) st.id = P._stId = (P._stId || 0) + 1; /* (build 61) the number society.js would give it later this year, so the ledger can name it */
     { const Lg = Ledger_(); Lg.add(P, 'founded', { text: `Settlers of the ${sp.name} sailed from ${from.name} and founded ${nm}`, p: sp.id, pn: sp.name, t: st.id, tn: nm, x: from.id, xn: from.name,
