@@ -1,0 +1,859 @@
+{
+  "sha": "051d63b",
+  "fixture": "tests/fixtures/realms.s2w.txt",
+  "capturedAt": "2026-12-05T03:17:45.011Z",
+  "viewports": {
+    "360x740": {
+      "viewport": "360x740",
+      "browser": "chromium",
+      "fixture": "tests/fixtures/realms.s2w.txt",
+      "fixtureHash": "c46f594734bbb5e3",
+      "camera": {
+        "cx": 55,
+        "cy": 50,
+        "z": 1.8,
+        "tz": 1.8
+      },
+      "dpr": 2,
+      "fonts": {
+        "faces": 0,
+        "chakra": true
+      },
+      "area": {
+        "box": {
+          "w": 360,
+          "h": 740
+        },
+        "boxArea": 266400,
+        "covered": 126719,
+        "free": 139681,
+        "pct": 52.43
+      },
+      "c3": {
+        "clockRowH": 52,
+        "play": true,
+        "deep": true,
+        "speeds": 0,
+        "rate": false,
+        "recentPresent": false,
+        "recentOnScreen": false
+      },
+      "chrome": [
+        {
+          "tag": "span#advicetext",
+          "name": "Woolback has 9 of 31 skills an",
+          "area": 20831,
+          "rect": {
+            "x": 18,
+            "y": 337,
+            "r": 87,
+            "b": 640,
+            "w": 69,
+            "h": 303
+          }
+        },
+        {
+          "tag": "div#views.row.seg",
+          "name": "View: solar system, globe, map",
+          "area": 19344,
+          "rect": {
+            "x": 166,
+            "y": 390,
+            "r": 352,
+            "b": 494,
+            "w": 186,
+            "h": 104
+          }
+        },
+        {
+          "tag": "div#advice.fr-advice.more",
+          "name": "Next: Woolback has 9 of 31 ski",
+          "area": 19050,
+          "rect": {
+            "x": 8,
+            "y": 315,
+            "r": 158,
+            "b": 442,
+            "w": 150,
+            "h": 127
+          }
+        },
+        {
+          "tag": "div.fr-status",
+          "name": "Energy∞creative mode Planet La",
+          "area": 18951,
+          "rect": {
+            "x": 8,
+            "y": 8,
+            "r": 181,
+            "b": 118,
+            "w": 173,
+            "h": 110
+          }
+        },
+        {
+          "tag": "div.fr-time",
+          "name": "PlayFast forward×1×1×4×16×64De",
+          "area": 17888,
+          "rect": {
+            "x": 8,
+            "y": 124,
+            "r": 352,
+            "b": 176,
+            "w": 344,
+            "h": 52
+          }
+        },
+        {
+          "tag": "div.fr-banner.folk",
+          "name": "Gripper (land omnivore) settle",
+          "area": 13988,
+          "rect": {
+            "x": 8,
+            "y": 216,
+            "r": 158,
+            "b": 309,
+            "w": 150,
+            "h": 93
+          }
+        },
+        {
+          "tag": "div.fr-icons",
+          "name": "Panels",
+          "area": 12852,
+          "rect": {
+            "x": 226,
+            "y": 8,
+            "r": 352,
+            "b": 110,
+            "w": 126,
+            "h": 102
+          }
+        },
+        {
+          "tag": "button.fr-story",
+          "name": "Famine at Dracor: about 14% of",
+          "area": 5750,
+          "rect": {
+            "x": 216,
+            "y": 128,
+            "r": 347,
+            "b": 172,
+            "w": 131,
+            "h": 44
+          }
+        }
+      ]
+    },
+    "390x844": {
+      "viewport": "390x844",
+      "browser": "chromium",
+      "fixture": "tests/fixtures/realms.s2w.txt",
+      "fixtureHash": "c46f594734bbb5e3",
+      "camera": {
+        "cx": 54,
+        "cy": 50,
+        "z": 1.8,
+        "tz": 1.8
+      },
+      "dpr": 2,
+      "fonts": {
+        "faces": 0,
+        "chakra": true
+      },
+      "area": {
+        "box": {
+          "w": 390,
+          "h": 844
+        },
+        "boxArea": 329160,
+        "covered": 133588,
+        "free": 195572,
+        "pct": 59.42
+      },
+      "c3": {
+        "clockRowH": 52,
+        "play": true,
+        "deep": true,
+        "speeds": 0,
+        "rate": false,
+        "recentPresent": false,
+        "recentOnScreen": false
+      },
+      "chrome": [
+        {
+          "tag": "div#advice.fr-advice.more",
+          "name": "Next: Woolback has 9 of 31 ski",
+          "area": 22860,
+          "rect": {
+            "x": 8,
+            "y": 299,
+            "r": 188,
+            "b": 426,
+            "w": 180,
+            "h": 127
+          }
+        },
+        {
+          "tag": "span#advicetext",
+          "name": "Woolback has 9 of 31 skills an",
+          "area": 22186,
+          "rect": {
+            "x": 18,
+            "y": 305,
+            "r": 111,
+            "b": 544,
+            "w": 93,
+            "h": 239
+          }
+        },
+        {
+          "tag": "div.fr-status",
+          "name": "Energy∞creative mode Planet La",
+          "area": 20529,
+          "rect": {
+            "x": 8,
+            "y": 8,
+            "r": 195,
+            "b": 118,
+            "w": 187,
+            "h": 110
+          }
+        },
+        {
+          "tag": "div.fr-time",
+          "name": "PlayFast forward×1×1×4×16×64De",
+          "area": 19448,
+          "rect": {
+            "x": 8,
+            "y": 124,
+            "r": 382,
+            "b": 176,
+            "w": 374,
+            "h": 52
+          }
+        },
+        {
+          "tag": "div#views.row.seg",
+          "name": "View: solar system, globe, map",
+          "area": 19344,
+          "rect": {
+            "x": 196,
+            "y": 390,
+            "r": 382,
+            "b": 494,
+            "w": 186,
+            "h": 104
+          }
+        },
+        {
+          "tag": "div.fr-banner.folk",
+          "name": "Gripper (land omnivore) settle",
+          "area": 13860,
+          "rect": {
+            "x": 8,
+            "y": 216,
+            "r": 188,
+            "b": 293,
+            "w": 180,
+            "h": 77
+          }
+        },
+        {
+          "tag": "div.fr-icons",
+          "name": "Panels",
+          "area": 12852,
+          "rect": {
+            "x": 256,
+            "y": 8,
+            "r": 382,
+            "b": 110,
+            "w": 126,
+            "h": 102
+          }
+        },
+        {
+          "tag": "button.fr-story",
+          "name": "Famine at Dracor: about 14% of",
+          "area": 7070,
+          "rect": {
+            "x": 216,
+            "y": 128,
+            "r": 377,
+            "b": 172,
+            "w": 161,
+            "h": 44
+          }
+        }
+      ]
+    },
+    "400x850": {
+      "viewport": "400x850",
+      "browser": "chromium",
+      "fixture": "tests/fixtures/realms.s2w.txt",
+      "fixtureHash": "c46f594734bbb5e3",
+      "camera": {
+        "cx": 54,
+        "cy": 50,
+        "z": 1.8,
+        "tz": 1.8
+      },
+      "dpr": 2,
+      "fonts": {
+        "faces": 0,
+        "chakra": true
+      },
+      "area": {
+        "box": {
+          "w": 400,
+          "h": 850
+        },
+        "boxArea": 340000,
+        "covered": 131782,
+        "free": 208218,
+        "pct": 61.24
+      },
+      "c3": {
+        "clockRowH": 52,
+        "play": true,
+        "deep": true,
+        "speeds": 0,
+        "rate": false,
+        "recentPresent": false,
+        "recentOnScreen": false
+      },
+      "chrome": [
+        {
+          "tag": "div#advice.fr-advice.more",
+          "name": "Next: Woolback has 9 of 31 ski",
+          "area": 24130,
+          "rect": {
+            "x": 8,
+            "y": 299,
+            "r": 198,
+            "b": 426,
+            "w": 190,
+            "h": 127
+          }
+        },
+        {
+          "tag": "div.fr-status",
+          "name": "Energy∞creative mode Planet La",
+          "area": 21057,
+          "rect": {
+            "x": 8,
+            "y": 8,
+            "r": 200,
+            "b": 118,
+            "w": 192,
+            "h": 110
+          }
+        },
+        {
+          "tag": "span#advicetext",
+          "name": "Woolback has 9 of 31 skills an",
+          "area": 20792,
+          "rect": {
+            "x": 18,
+            "y": 305,
+            "r": 127,
+            "b": 496,
+            "w": 109,
+            "h": 191
+          }
+        },
+        {
+          "tag": "div.fr-time",
+          "name": "PlayFast forward×1×1×4×16×64De",
+          "area": 19968,
+          "rect": {
+            "x": 8,
+            "y": 124,
+            "r": 392,
+            "b": 176,
+            "w": 384,
+            "h": 52
+          }
+        },
+        {
+          "tag": "div#views.row.seg",
+          "name": "View: solar system, globe, map",
+          "area": 19344,
+          "rect": {
+            "x": 206,
+            "y": 390,
+            "r": 392,
+            "b": 494,
+            "w": 186,
+            "h": 104
+          }
+        },
+        {
+          "tag": "div.fr-banner.folk",
+          "name": "Gripper (land omnivore) settle",
+          "area": 14630,
+          "rect": {
+            "x": 8,
+            "y": 216,
+            "r": 198,
+            "b": 293,
+            "w": 190,
+            "h": 77
+          }
+        },
+        {
+          "tag": "div.fr-icons",
+          "name": "Panels",
+          "area": 12852,
+          "rect": {
+            "x": 266,
+            "y": 8,
+            "r": 392,
+            "b": 110,
+            "w": 126,
+            "h": 102
+          }
+        },
+        {
+          "tag": "button.fr-story",
+          "name": "Famine at Dracor: about 14% of",
+          "area": 7510,
+          "rect": {
+            "x": 216,
+            "y": 128,
+            "r": 387,
+            "b": 172,
+            "w": 171,
+            "h": 44
+          }
+        }
+      ]
+    },
+    "412x915": {
+      "viewport": "412x915",
+      "browser": "chromium",
+      "fixture": "tests/fixtures/realms.s2w.txt",
+      "fixtureHash": "c46f594734bbb5e3",
+      "camera": {
+        "cx": 54,
+        "cy": 51,
+        "z": 1.8,
+        "tz": 1.8
+      },
+      "dpr": 2,
+      "fonts": {
+        "faces": 0,
+        "chakra": true
+      },
+      "area": {
+        "box": {
+          "w": 412,
+          "h": 915
+        },
+        "boxArea": 376980,
+        "covered": 135178,
+        "free": 241802,
+        "pct": 64.14
+      },
+      "c3": {
+        "clockRowH": 52,
+        "play": true,
+        "deep": true,
+        "speeds": 0,
+        "rate": false,
+        "recentPresent": false,
+        "recentOnScreen": false
+      },
+      "chrome": [
+        {
+          "tag": "div#advice.fr-advice.more",
+          "name": "Next: Woolback has 9 of 31 ski",
+          "area": 25654,
+          "rect": {
+            "x": 8,
+            "y": 283,
+            "r": 210,
+            "b": 410,
+            "w": 202,
+            "h": 127
+          }
+        },
+        {
+          "tag": "div.fr-status",
+          "name": "Energy∞creative mode Planet La",
+          "area": 21688,
+          "rect": {
+            "x": 8,
+            "y": 8,
+            "r": 206,
+            "b": 118,
+            "w": 198,
+            "h": 110
+          }
+        },
+        {
+          "tag": "span#advicetext",
+          "name": "Woolback has 9 of 31 skills an",
+          "area": 20866,
+          "rect": {
+            "x": 18,
+            "y": 289,
+            "r": 137,
+            "b": 464,
+            "w": 119,
+            "h": 175
+          }
+        },
+        {
+          "tag": "div.fr-time",
+          "name": "PlayFast forward×1×1×4×16×64De",
+          "area": 20592,
+          "rect": {
+            "x": 8,
+            "y": 124,
+            "r": 404,
+            "b": 176,
+            "w": 396,
+            "h": 52
+          }
+        },
+        {
+          "tag": "div#views.row.seg",
+          "name": "View: solar system, globe, map",
+          "area": 19344,
+          "rect": {
+            "x": 218,
+            "y": 390,
+            "r": 404,
+            "b": 494,
+            "w": 186,
+            "h": 104
+          }
+        },
+        {
+          "tag": "div.fr-icons",
+          "name": "Panels",
+          "area": 12852,
+          "rect": {
+            "x": 278,
+            "y": 8,
+            "r": 404,
+            "b": 110,
+            "w": 126,
+            "h": 102
+          }
+        },
+        {
+          "tag": "div.fr-banner.folk",
+          "name": "Gripper (land omnivore) settle",
+          "area": 12272,
+          "rect": {
+            "x": 8,
+            "y": 216,
+            "r": 210,
+            "b": 277,
+            "w": 202,
+            "h": 61
+          }
+        },
+        {
+          "tag": "button.fr-story",
+          "name": "Famine at Dracor: about 14% of",
+          "area": 8038,
+          "rect": {
+            "x": 216,
+            "y": 128,
+            "r": 399,
+            "b": 172,
+            "w": 183,
+            "h": 44
+          }
+        }
+      ]
+    },
+    "430x932": {
+      "viewport": "430x932",
+      "browser": "chromium",
+      "fixture": "tests/fixtures/realms.s2w.txt",
+      "fixtureHash": "c46f594734bbb5e3",
+      "camera": {
+        "cx": 54,
+        "cy": 50,
+        "z": 1.8,
+        "tz": 1.8
+      },
+      "dpr": 2,
+      "fonts": {
+        "faces": 0,
+        "chakra": true
+      },
+      "area": {
+        "box": {
+          "w": 430,
+          "h": 932
+        },
+        "boxArea": 400760,
+        "covered": 132492,
+        "free": 268268,
+        "pct": 66.94
+      },
+      "c3": {
+        "clockRowH": 52,
+        "play": true,
+        "deep": true,
+        "speeds": 0,
+        "rate": false,
+        "recentPresent": false,
+        "recentOnScreen": false
+      },
+      "chrome": [
+        {
+          "tag": "div#advice.fr-advice.more",
+          "name": "Next: Woolback has 9 of 31 ski",
+          "area": 27940,
+          "rect": {
+            "x": 8,
+            "y": 282,
+            "r": 228,
+            "b": 409,
+            "w": 220,
+            "h": 127
+          }
+        },
+        {
+          "tag": "div.fr-status",
+          "name": "Energy∞creative mode Planet La",
+          "area": 22532,
+          "rect": {
+            "x": 8,
+            "y": 8,
+            "r": 214,
+            "b": 117,
+            "w": 206,
+            "h": 109
+          }
+        },
+        {
+          "tag": "div.fr-time",
+          "name": "PlayFast forward×1×1×4×16×64De",
+          "area": 21528,
+          "rect": {
+            "x": 8,
+            "y": 123,
+            "r": 422,
+            "b": 175,
+            "w": 414,
+            "h": 52
+          }
+        },
+        {
+          "tag": "span#advicetext",
+          "name": "Woolback has 9 of 31 skills an",
+          "area": 19356,
+          "rect": {
+            "x": 18,
+            "y": 288,
+            "r": 153,
+            "b": 431,
+            "w": 135,
+            "h": 143
+          }
+        },
+        {
+          "tag": "div#views.row.seg",
+          "name": "View: solar system, globe, map",
+          "area": 19344,
+          "rect": {
+            "x": 236,
+            "y": 389,
+            "r": 422,
+            "b": 493,
+            "w": 186,
+            "h": 104
+          }
+        },
+        {
+          "tag": "div.fr-banner.folk",
+          "name": "Gripper (land omnivore) settle",
+          "area": 13365,
+          "rect": {
+            "x": 8,
+            "y": 215,
+            "r": 228,
+            "b": 276,
+            "w": 220,
+            "h": 61
+          }
+        },
+        {
+          "tag": "div.fr-icons",
+          "name": "Panels",
+          "area": 12852,
+          "rect": {
+            "x": 296,
+            "y": 8,
+            "r": 422,
+            "b": 110,
+            "w": 126,
+            "h": 102
+          }
+        },
+        {
+          "tag": "button.fr-story",
+          "name": "Famine at Dracor: about 14% of",
+          "area": 8830,
+          "rect": {
+            "x": 216,
+            "y": 127,
+            "r": 417,
+            "b": 171,
+            "w": 201,
+            "h": 44
+          }
+        }
+      ]
+    },
+    "1400x850": {
+      "viewport": "1400x850",
+      "browser": "chromium",
+      "fixture": "tests/fixtures/realms.s2w.txt",
+      "fixtureHash": "c46f594734bbb5e3",
+      "camera": {
+        "cx": 57,
+        "cy": 44,
+        "z": 1.3,
+        "tz": 1.3
+      },
+      "dpr": 2,
+      "fonts": {
+        "faces": 0,
+        "chakra": true
+      },
+      "area": {
+        "box": {
+          "w": 1400,
+          "h": 850
+        },
+        "boxArea": 1190000,
+        "covered": 227786,
+        "free": 962214,
+        "pct": 80.86
+      },
+      "c3": {
+        "clockRowH": 106,
+        "play": true,
+        "deep": true,
+        "speeds": 4,
+        "rate": true,
+        "recentPresent": true,
+        "recentOnScreen": true
+      },
+      "chrome": [
+        {
+          "tag": "div.fr-time",
+          "name": "PlayFast forward×1×1×4×16×64De",
+          "area": 91022,
+          "rect": {
+            "x": 260,
+            "y": 8,
+            "r": 1116,
+            "b": 114,
+            "w": 856,
+            "h": 106
+          }
+        },
+        {
+          "tag": "div.fr-status",
+          "name": "Energy∞creative mode Planet La",
+          "area": 26117,
+          "rect": {
+            "x": 8,
+            "y": 8,
+            "r": 254,
+            "b": 114,
+            "w": 246,
+            "h": 106
+          }
+        },
+        {
+          "tag": "div#advice.fr-advice.more",
+          "name": "Next: Woolback has 9 of 31 ski",
+          "area": 24000,
+          "rect": {
+            "x": 8,
+            "y": 120,
+            "r": 408,
+            "b": 180,
+            "w": 400,
+            "h": 60
+          }
+        },
+        {
+          "tag": "span#advicetext",
+          "name": "Woolback has 9 of 31 skills an",
+          "area": 23840,
+          "rect": {
+            "x": 18,
+            "y": 126,
+            "r": 396,
+            "b": 189,
+            "w": 378,
+            "h": 63
+          }
+        },
+        {
+          "tag": "div.fr-tools",
+          "name": "Map tools",
+          "area": 21216,
+          "rect": {
+            "x": 8,
+            "y": 176,
+            "r": 56,
+            "b": 618,
+            "w": 48,
+            "h": 442
+          }
+        },
+        {
+          "tag": "button.fr-story",
+          "name": "Famine at Dracor: about 14% of",
+          "area": 21080,
+          "rect": {
+            "x": 448,
+            "y": 75,
+            "r": 1068,
+            "b": 109,
+            "w": 620,
+            "h": 34
+          }
+        },
+        {
+          "tag": "div#views.row.seg",
+          "name": "View: solar system, globe, map",
+          "area": 21000,
+          "rect": {
+            "x": 1182,
+            "y": 286,
+            "r": 1392,
+            "b": 386,
+            "w": 210,
+            "h": 100
+          }
+        },
+        {
+          "tag": "div.fr-icons",
+          "name": "Panels",
+          "area": 14580,
+          "rect": {
+            "x": 1122,
+            "y": 8,
+            "r": 1392,
+            "b": 62,
+            "w": 270,
+            "h": 54
+          }
+        }
+      ]
+    }
+  }
+}

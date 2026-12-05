@@ -1,0 +1,46 @@
+ASSERT FAIL S-01.chrome — "{\"violations\":[{\"tag\":\"div#advice.fr-advice.more\",\"name\":\"Next: Woolback has 9 of 31 ski\",\"area\":27940,\"rect\":{\"x\":8,\"y\":249,\"r\":228,\"b\":376,\"w\":220,\"h\":127}},{\"tag\":\"div.fr-status\",\"name\":\"Energy∞creative mode Planet La\",\"area\":22532,\"rect\":{\"x\":8,\"y\":8,\"r\":214,\"b\":117,\"w\":206,\"h\":109}},{\"tag\":\"div.fr-time\",\"name\":\"PlayFast forward×1×1×4×16×64De\",\"area\":21528,\"rect\":{\"x\":8,\"y\":123,\"r\":422,\"b\":175,\"w\":414,\"h\":52}},{\"tag\":\"span#advicetext\",\"name\":\"Woolback has 9 of 31 skills an\",\"area\":19356,\"rect\":{\"x\":18,\"y\":255,\"r\":153,\"b\":398,\"w\":135,\"h\":143}},{\"tag\":\"div#views.row.seg\",\"name\":\"View: solar system, globe, map\",\"area\":19344,\"rect\":{\"x\":236,\"y\":389,\"r\":422,\"b\":493,\"w\":186,\"h\":104}},{\"tag\":\"div.fr-icons\",\"name\":\"Panels\",\"area\":12852,\"rect\":{\"x\":296,\"y\"
+ASSERT INCONCLUSIVE S-01.armed — "{\"armed\":{\"offered\":false},\"note\":\"A-3: the legacy armed state and its Cancel stay visible and work\"}"
+FAIL S-01 permanent chrome is the top line plus the dock, with no interceptors — {"via":{"dock":false,"dockCount":0,"topLine":false,"fallbacks":{"dock":null,"topLine":null}},"chrome":[{"tag":"div#advice.fr-advice.more","name":"Next: Woolback has 9 of 31 ski","area":27940,"rect":{"x":8,"y":249,"r":228,"b":376,"w":220,"h":127}},{"tag":"div.fr-status","name":"Energy∞creative mode Planet La","area":22532,"rect":{"x":8,"y":8,"r":214,"b":117,"w":206,"h":109}},{"tag":"div.fr-time","name":"PlayFast forward×1×1×4×16×64De","area":21528,"rect":{"x":8,"y":123,"r":422,"b":175,"w":414,"h":52}},{"tag":"span#advicetext","name":"Woolback has 9 of 31 skills an","area":19356,"rect":{"x":18,"y":255,"r":153,"b":398,"w":135,"h":143}},{"tag":"div#views.row.seg","name":"View: solar system, globe, map","area":19344,"rect":{"x":236,"y":389,"r":422,"b":493,"w":186,"h":104}},{"tag":"div.fr-icons","name":"Panels","area":12852,"rect":{"x":296,"y":8,"r":422,"b":110,"w":126,"h":102}}],"grid":0,"armed":{"offered":false}}
+ASSERT FAIL S-02.floor — "{\"pct\":67.16,\"floor\":70,\"free\":269153,\"box\":400760,\"plant\":\"cancelacts\"}"
+ASSERT FAIL S-02.delta — "{\"pct\":67.16,\"baselinePct\":66.94,\"marginPp\":2,\"plant\":\"cancelacts\"}"
+FAIL S-02 the rendered world is ≥ 70 % unobstructed and ≥ 2 pp above the matched PHONE-FIT baseline — {"area":{"box":{"w":430,"h":932},"boxArea":400760,"covered":131607,"free":269153,"pct":67.16},"baseline":{"box":{"w":430,"h":932},"boxArea":400760,"covered":132492,"free":268268,"pct":66.94}}
+ASSERT FAIL S-03.one — "{}"
+ASSERT FAIL S-03.close — "null"
+ASSERT FAIL S-03.focus — "null"
+FAIL S-03 exactly one tray at a time, three close paths, focus in and back — {"dock":false}
+ASSERT FAIL S-04.time — "null"
+ASSERT FAIL S-04.journal — "null"
+ASSERT FAIL S-04.atlas — "null"
+ASSERT FAIL S-04.world — "null"
+ASSERT FAIL S-04.place — "null"
+ASSERT FAIL S-04.init — "{\"note\":\"A-5: the panels must initialise without the legacy rail (mapui.js:10 waits for .fr-tools)\",\"world\":null}"
+ASSERT FAIL S-04.oracles — "{\"time\":null,\"atlas\":null,\"note\":\"play advances the year, speed and deep time exist, the view identity and zoom change\"}"
+ASSERT INCONCLUSIVE S-04.longpress — "{\"offered\":false}"
+FAIL S-04 every tray reaches its contents, with observable outcomes — {"dock":false}
+ASSERT FAIL S-05.cancel — "{\"afterCancel\":{\"tray\":false,\"probe\":false}}"
+ASSERT FAIL S-05.tap — "{\"before\":0,\"after\":0,\"probes0\":1,\"probes1\":1}"
+FAIL S-05 pinch, drag, double-tap, tap and the guard behave, with no DOM rewrite under a finger — {"cdp":true,"plant":"cancelacts"}
+ASSERT FAIL S-06.size — "null"
+ASSERT FAIL S-06.inside — "{}"
+ASSERT FAIL S-06.stable — "{}"
+ASSERT FAIL S-06.toolbar — "{\"shrunk\":{\"dock\":false},\"note\":\"A toolbar change is a shorter visual viewport; the dock must stay inside it and above the safe area\"}"
+FAIL S-06 dock targets are ≥ 48 px, inside the viewport above the safe area, and stable — {"d":{"dock":false},"shrunk":{"dock":false}}
+ASSERT FAIL S-07.place — "{\"box\":{\"x\":8,\"y\":215,\"r\":115,\"b\":243,\"w\":107,\"h\":28},\"outsideChrome\":null}"
+ASSERT FAIL S-07.nonintercept — "{\"nonIntercept\":false}"
+ASSERT FAIL S-07.copy — "{\"journal\":false}"
+FAIL S-07 at most one banner, placed clear of the chrome, non-intercepting, copied to the Journal and expiring — {"diag":{"api":true,"finger":false,"dom":1,"host":true},"simultaneous":1,"one":true,"box":{"x":8,"y":215,"r":115,"b":243,"w":107,"h":28},"hitAt":"div.st-why","nonIntercept":false,"outsideChrome":null,"expired":true,"expiryMs":3586}
+ASSERT FAIL S-08.direct — "{\"samples\":24,\"guidance\":3,\"first\":\"Found a saved world. Open the Game tab and tap Load to carry on.\",\"last\":\"Plants are established but no animals yet. They arise in the sea once there is plankton and about 3% oxygen, over tens o\",\"saved\":{\"ok\":true,\"bytes\":1754790}}"
+FAIL S-08 after a reload the Journal and the dock dot send the player to Load, and clear once restored — {"saved":{"ok":true,"bytes":1754790}}
+ASSERT FAIL S-09.paths — "{\"paths\":[{\"name\":\"Wipe out all life\",\"modal\":true,\"role\":\"dialog\",\"ariaModal\":\"true\",\"label\":\"\",\"focusInside0\":true,\"trapAll\":true,\"cancel\":true,\"cancelledNothing\":true,\"modalClosed\":true}]}"
+ASSERT FAIL S-09.name — "[{\"name\":\"Wipe out all life\",\"label\":\"\"}]"
+ASSERT FAIL S-09.escape — "{\"offered\":true,\"closed\":true,\"returned\":false}"
+ASSERT FAIL S-09.trap — "{\"trapRun\":{\"offered\":true,\"open\":true,\"focusInside\":true},\"seq\":[true,false,false,false,false,false,false,false,false,false]}"
+ASSERT FAIL S-09.escape — "{\"escAfter\":{\"closed\":true,\"returned\":false},\"note\":\"real Escape key, focus returned to the opener\"}"
+FAIL S-09 destructive confirmations are keyboard-first, named, trapped, cancellable and reversible — {"paths":[{"name":"Wipe out all life","modal":true,"role":"dialog","ariaModal":"true","label":"","focusInside0":true,"trapAll":true,"cancel":true,"cancelledNothing":true,"modalClosed":true}],"esc":{"offered":true,"closed":true,"returned":false}}
+ASSERT INCONCLUSIVE S-10.suites — "{\"v_continue\":\"skipped\",\"v_save_safety\":\"skipped\",\"v_save_safety_recovery\":\"skipped\",\"v_watch_purity\":\"skipped\"}"
+ASSERT FAIL S-10.containment — "{\"dock\":false}"
+FAIL S-10 the PF/OW requirement mapping is complete, the other suites stay green, and trays change nothing authoritative — {"suiteRuns":{"v_continue":"skipped","v_save_safety":"skipped","v_save_safety_recovery":"skipped","v_watch_purity":"skipped"},"containment":{"dock":false}}
+NOT APPLICABLE S-11 — desktop contract (> 520 px)
+ASSERTIONS {"S-01.chrome":"FAIL","S-01.grid":"PASS","S-01.armed":"INCONCLUSIVE","S-02.matched":"PASS","S-02.floor":"FAIL","S-02.delta":"FAIL","S-03.one":"FAIL","S-03.close":"FAIL","S-03.focus":"FAIL","S-04.time":"FAIL","S-04.journal":"FAIL","S-04.atlas":"FAIL","S-04.world":"FAIL","S-04.place":"FAIL","S-04.init":"FAIL","S-04.oracles":"FAIL","S-04.longpress":"INCONCLUSIVE","S-05.pinch":"PASS","S-05.drag":"PASS","S-05.doubletap":"PASS","S-05.guard":"PASS","S-05.cancel":"FAIL","S-05.norewrite":"PASS","S-05.tap":"FAIL","S-06.size":"FAIL","S-06.inside":"FAIL","S-06.stable":"FAIL","S-06.toolbar":"FAIL","S-07.single":"PASS","S-07.place":"FAIL","S-07.nonintercept":"FAIL","S-07.expiry":"PASS","S-07.copy":"FAIL","S-08.direct":"FAIL","S-08.clear":"PASS","S-09.paths":"FAIL","S-09.name":"FAIL","S-09.trap":"FAIL","S-09.cancel":"PASS","S-09.escape":"FAIL","S-10.mapping":"PASS","S-10.suites":"INCONCLUSIVE","S-10.containment":"FAIL"}
+LAYOUT-DISPOSITION {"viewport":"430x932","browser":"chromium","plant":"cancelacts","passed":0,"failed":10,"notApplicable":1,"inconclusive":0,"statuses":{"S-01":"FAIL","S-02":"FAIL","S-03":"FAIL","S-04":"FAIL","S-05":"FAIL","S-06":"FAIL","S-07":"FAIL","S-08":"FAIL","S-09":"FAIL","S-10":"FAIL","S-11":"N/A"},"disposition":"FAILED"}
+page errors: none

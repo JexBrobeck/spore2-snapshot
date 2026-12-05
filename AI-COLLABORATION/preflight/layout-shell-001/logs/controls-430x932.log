@@ -1,0 +1,11 @@
+clean chromium 430x932: 0 passed, 10 failed, 0 inconclusive — FAILED
+  interceptor      S-01.grid          clean PASS         planted FAIL         EARNED
+  nopan            S-05.drag          clean PASS         planted FAIL         EARNED
+  rewriteadvice    S-05.norewrite     clean PASS         planted FAIL         EARNED
+  cancelacts       S-09.cancel        clean PASS         planted PASS         MISSED
+
+CONTROL SUMMARY: 3 earned, 1 missed, 0 withheld (clean twin does not pass on this build)
+interceptor	S-01.grid	PASS	FAIL	EARNED
+nopan	S-05.drag	PASS	FAIL	EARNED
+rewriteadvice	S-05.norewrite	PASS	FAIL	EARNED
+cancelacts	S-09.cancel	PASS	PASS	MISSED
