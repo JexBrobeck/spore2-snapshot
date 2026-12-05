@@ -1,0 +1,64 @@
+PASS SETUP framed layout and clock — {"W":430,"H":932,"mode":"framed","time":true}
+PASS PF-R1 setup a real event line is shown in the collapsed clock — {"collapsed":true,"text":"Flitter numbers falling: 2,753 → 2,182 in 2 years."}
+PASS PF-R1a every chrome rect lies within [0, innerWidth] — []
+PASS PF-R1b the clock row and Play/Pause, speed and Deep time stay on screen with an event line — []
+PASS PF-R1c the event line truncates in its own box with its Why? visible — {"x":226,"r":417,"w":191,"h":44,"text":"Flitter numbers falling: 2,753 → 2,182 in 2 years.","scroll":329,"client":189,"ellipsis":"ellipsis","white":"nowrap","why":"\"Why?\""}
+PASS PF-A1a both Why? present and topmost (collapsed) — {"banner":true,"advice":true,"hits":[true,true]}
+PASS PF-A1b both Why? present and topmost (expanded) — {"banner":true,"advice":true,"hits":[true,true]}
+PF-A2a readout {"open":true,"why":{"sub":{"type":"climate","what":"T"},"ex":{"title":"Global mean temperature: steady","observation":"Global mean temperature: 14.9 °C in year 301 → 14.9 °C in year 303","obs":{"kind":"hist","label":"Global mean temperature","path":["T"],"y0":301,"y1":303,"v0":14.9,"v1":14.9,"unit":" °C"},"steps":[],"none":"It has barely changed, so there is nothing to explain.","inferred":true}}}
+PASS PF-A2a banner Why? opens the banner's climate subject — {"type":"climate","what":"T"}
+PASS PF-A2b Next card Why? answers for the advice itself (and its animal when named) — {"named":null,"sub":null,"obs":true}
+PASS PF-A2c banner Why? in the collapsed panel opens its climate subject — {"type":"climate","what":"T"}
+PASS PF-A2d Next card Why? in the collapsed panel answers for the advice — {"obs":true}
+PASS PF-A2e the event line opens the subject Story assigned to it — {"line":"Flitter numbers falling: 2,753 → 2,182 in 2 years.","assigned":{"type":"animal","id":17},"opened":{"type":"animal","id":17}}
+PASS PF-R3 the Next card stops on a whole line and offers More instead of a half line — {"h":127,"y":298,"b":425,"client":125,"scroll":125,"clamp":"none","display":"block","lineHeight":16,"wholeLines":true,"more":false,"moreLabel":"none"}
+PASS PF-A13 toast inside the viewport, topmost, and clear of Next card, crumb and clock — {"x":8,"y":215,"r":228,"b":292,"w":220,"h":77,"top":true,"z":"auto","overlaps":[]}
+PASS PF-A15a zero timer-driven mutations under any held control (finger down through release) — {"missing":[],"holds":[{"sel":"#advice .fr-advice-why","n":0,"list":[]},{"sel":".fr-banner .fr-why","n":0,"list":[]},{"sel":".fr-tool[data-ftool=\"raise\"]","n":0,"list":[]},{"sel":"#play","n":0,"list":[]}]}
+PASS PF-A15b no band rect or stage --st shift during any hold — [{"sel":"#advice .fr-advice-why","dx":0,"dy":0,"dSt":0},{"sel":".fr-banner .fr-why","dx":0,"dy":0,"dSt":0},{"sel":".fr-tool[data-ftool=\"raise\"]","dx":0,"dy":0,"dSt":0},{"sel":"#play","dx":0,"dy":0,"dSt":0}]
+PASS PF-A15c a banner due to expire stays attached through a 6.2 s hold — {"alive":true}
+PASS PF-A15d the held control is still the topmost hit target when the finger lands — [{"sel":"#advice .fr-advice-why","held":"#advice .fr-advice-why","topmost":true},{"sel":".fr-banner .fr-why","held":".fr-banner .fr-why","topmost":true},{"sel":".fr-tool[data-ftool=\"raise\"]","held":"raise","topmost":true},{"sel":"#play","held":"play","topmost":true}]
+PASS PF-A15e each held control makes exactly one authoritative state change — [{"sel":"#advice .fr-advice-why","actionCount":1,"pause":[],"why":1,"tools":[],"stable":true},{"sel":".fr-banner .fr-why","actionCount":1,"pause":[],"why":1,"tools":[],"stable":true},{"sel":".fr-tool[data-ftool=\"raise\"]","actionCount":1,"pause":[],"why":0,"tools":["inspect=false","raise=true","lower=false","moveland=false","quake=false","comet=false","dust=false","sow=false","moveplants=false","kill=false","omen=false","dream=false","artifact=false","remove=false"],"stable":true},{"sel":"#play","actionCount":1,"pause":["false"],"why":0,"tools":[],"stable":true}]
+PASS PF-A15f the guard holds at measured times inside 350 ms of release, then clears — [{"sel":"#advice .fr-advice-why","release":"pointerup","in":16,"out":40,"extraInput":0,"state":"PASS","below":["128+","133+","149+","172+","176+","195+","198+","222+","242+","244+","265+","287+","291+","306+","309+","334+"],"after":["378-","393-","411-","414-"]},{"sel":".fr-banner .fr-why","release":"pointerup","in":26,"out":41,"extraInput":0,"state":"PASS","below":["122+","135+","137+","153+","155+","168+","171+","185+","187+","209+","213+","223+","227+","247+","250+","261+","264+","277+","281+","293+","297+","311+","315+","329+","332+","343+"],"after":["385-","388-","413-","416-"]},{"sel":".fr-tool[data-ftool=\"raise\"]","release":"pointerup","in":13,"out":38,"extraInput":0,"state":"PASS","below":["136+","140+","177+","179+","202+","206+","245+","247+","270+","274+","304+","308+","332+"],"after":["368-","380-","401-","427-"]},{"sel":"#play","release":"pointerup","in":27,"out":64,"extraInput":0,"state":"PASS","below":["124+","133+","143+","149+","163+","164+","181+","183+","197+","201+","213+","220+","229+","238+","245+","256+","261+","273+","276+","289+","293+","306+","308+","324+","325+","340+","341+"],"after":["373-","374-","389-","391-"]}]
+PASS PF-A15g the simulation kept running under the hold and deferred updates resume after release — {"years":[["#advice .fr-advice-why",1],[".fr-banner .fr-why",8],[".fr-tool[data-ftool=\"raise\"]",1],["#play",2]],"deferred":[["#advice .fr-advice-why",37],[".fr-banner .fr-why",27],[".fr-tool[data-ftool=\"raise\"]",39],["#play",6]],"subjOk":true}
+PASS PF-A15h a touch during the dismissal window keeps the banner and defers its removal — {"fading":true,"held":{"alive":true,"count":1,"busy":true,"down":45785,"up":null,"gone":null},"missedWindow":false,"after":{"alive":false,"count":0,"shifts":0,"up":46297.299999952316,"busy":false,"inClass":false}}
+PASS PF-A15i no band shift while that finger is down — {"shifts":0}
+PASS PF-A6 no intersections between clock, crumbs, toast, Next, views, layers, zoom, card — none
+PASS PF-A6b every band inside the viewport — 9 bands
+PASS PF-A6c no intersections with the clock collapsed — none
+PASS PF-A12a 700 ms long press on a panel selects no UI text — ""
+PASS PF-A12b 700 ms long press on the map selects no text — ""
+PASS PF-A12c chrome is user-select:none / callout:none and fields stay selectable — {"ui":"none","callout":"","field":"text"}
+PASS PF-A12d 700 ms long press on the probe card selects no text — ""
+PASS PF-A3a collapsed clock ≤64 px with Play, current speed and Deep time — {"h":52,"play":{"t":"Play","w":43.328125,"h":44,"in":true},"x":{"t":"×1","w":50,"h":44,"in":true},"dt":{"t":"Deep timeOff","w":66,"h":44,"in":true},"speedBtns":0,"rate":{"t":"Paused","w":0,"h":0,"in":false}}
+PASS PF-A3b the collapsed speed control changes speed — ×1 → ×4
+PASS PF-A3c Deep time is tappable while collapsed — Deep timeOff → Deep time10 yr
+PASS PF-A3d expanded clock shows every speed, Deep time, rate and Recent events exists — {"speeds":4,"dt":true,"rate":true,"recent":true}
+PASS PF-A3f Recent events is on screen and topmost when expanded — {"text":"Recent events (2)","in":true,"top":true,"x":232.5,"y":227.34375}
+PASS PF-A3g Recent events opens from the expanded clock — true
+PASS PF-A3e the folded/expanded choice survives a reload — {"stored":"1","c":true,"v":"1"}
+PASS PF-A10 a ≥10 px drag opens no card and terraforms nothing — {"same":true,"point":{"x":322,"y":698.5,"ok":true},"card":false,"probe":false}
+PASS PF-A10b a still tap still selects — {"probe":true,"card":false,"bottom":true}
+PASS PF-A10c a globe pan (the filmed gesture) opens no card and changes nothing — {"same":true,"card":false,"probeMoved":false,"view":"globe"}
+PASS PF-A10d a pan that returns to its origin neither selects nor reopens a folded card — {"folded":[true,true],"sameProbe":true,"org":[false,false]}
+PASS PF-A11a every 24 px of the map returns the canvas except under a visible control (collapsed) — []
+PASS PF-A11b every 24 px of the map returns the canvas except under a visible control (expanded) — []
+PASS PF-A11c targeted taps in the original dead zone hit the map and are answered by it — [{"x":301,"y":298,"hit":"map","before":"{\"i\":45,\"j\":51}","after":"{\"i\":44,\"j\":41}","readout":"Barren ground at 14°S, 69°W, 667 m upGood building stone her"},{"x":284,"y":261,"hit":"map","before":"{\"i\":44,\"j\":41}","after":"{\"i\":44,\"j\":40}","readout":"Tundra at 11°S, 69°W, 1994 m upGood building stone hereNow 2"},{"x":318,"y":336,"hit":"map","before":"{\"i\":44,\"j\":40}","after":"{\"i\":45,\"j\":42}","readout":"Temperate forest at 16°S, 66°W, 724 m upGood building stone "}]
+PASS PF-A4a toolbar frame stays put through drags in four directions and scrolls inside its clip — {"stationary":true,"scroll":[0,234],"clipped":{"out":[],"belowTool":false},"frames":[[[0,300],258],[[0,-300],258],[[-170,0],258],[[170,0],258]]}
+PASS PF-A4b a 300 px swipe over the toolbar activates no tool and changes nothing — {"same":true,"pressed":["inspect","inspect"]}
+PASS PF-A14 Tools button stays visible and topmost with the rail open — {"r":{"x":8,"y":768,"w":79.96875,"h":38,"b":806,"r":87.96875},"top":true}
+PASS OW-01 the Tools toggle does not draw over an open sheet — {"sheet":{"x":0,"y":466,"w":430,"h":466,"b":932,"r":430},"toggle":null}
+PASS OW-01b the Tools toggle does not draw over an open card — {"card":{"x":64,"y":215,"w":358,"h":632,"b":847,"r":422},"toggle":{"x":8,"y":768,"w":52.921875,"h":38,"b":806,"r":60.921875}}
+PASS OW-02 the tool rail icons stay within 1 px over 20 s at x64, sampled throughout — {"icons":15,"samples":40,"drift":0}
+PASS OW-03 Pause, speed, Deep time and the fold control keep their places whether an event line shows or not — {"noLine":["#play:13,127",".fr-time .fr-speed:none",".fr-time .fr-xcyc:59,127",".fr-time .fr-dt:112,127",".fr-time .fr-tc:181,127"],"withLine":["#play:13,127",".fr-time .fr-speed:none",".fr-time .fr-xcyc:59,127",".fr-time .fr-dt:112,127",".fr-time .fr-tc:181,127"],"hasStory":true}
+PASS OW-04 the open rail and a populated Next card are both visible and never intersect — {"advice":{"x":60,"y":316,"w":168,"h":127,"b":443,"r":228},"rail":{"x":8,"y":258,"w":44,"h":492,"b":750,"r":52},"text":"Next: No animal can build a cu"}
+PASS OW-05 the open tool card never overlaps the Tools toggle — {"card":{"x":56,"y":290,"w":128.125,"h":53,"b":343,"r":184.125},"toggle":null}
+PASS OW-05b an open tile card dismisses itself and the Tools button comes back — {"shown":{"x":56,"y":290,"w":128.125,"h":53,"b":343,"r":184.125},"gone":null,"toggleBack":{"x":8,"y":768,"w":52.921875,"h":38,"b":806,"r":60.921875}}
+PASS PF-A5a the populated card shows Mark line, Evolve and Close, on screen (independent fixture) — {"opener":"app opener __openOrg","animal":"Krill","named":true,"st":"48px","arm":false,"topH":167,"timeH":52,"buttons":[{"a":"mark","on":true},{"a":"evolve","on":true},{"a":"close","on":true}]}
+PASS PF-A5b Close is on screen and topmost before scrolling — {"x":275.34375,"y":853,"top":true,"in":true}
+PASS PF-A5c a real swipe scrolls the card while Close, Evolve and Mark stay reachable — {"scroll":145,"close":true,"evolve":true,"mark":true}
+PASS PF-A5d Evolve opens this organism in the editor — {"open":true,"parent":"11","id":11}
+PASS PF-A5e Evolve and Devolve are touch-reachable in the editor — {"evolve":true,"devolve":true,"dis":[false,false]}
+PASS PF-A5f a real tap on Evolve adds a level — {"digest":1,"limbs":1,"ends":0,"tail":1,"reach":0,"breath":0,"eyes":1,"skin":0,"size":0,"brain":1,"social":2} → {"digest":2,"limbs":1,"ends":0,"tail":1,"reach":0,"breath":0,"eyes":1,"skin":0,"size":0,"brain":1,"social":2}
+PHONE-FIT: 60 passed, 0 failed, 0 inconclusive
+page errors: none
+runner chromium 430x932: 60 passed, 0 failed, 0 inconclusive — ok

@@ -370,3 +370,78 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 .fr-status .gl-row .clock { flex: 1 1 140px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .fr-status { overflow: hidden; }
 .gl-s { display: none; } @media (max-width: 520px) { .gl-w { display: none; } .gl-s { display: inline; } }
+
+/* ===== PHONE-FIT-001 =====================================================================================
+   Owner-on-phone findings. Presentation only: the clock folds to one row and remembers it; the top chrome
+   never paints over the map outside its own controls; banner, Next card, crumbs and views each own a band;
+   a scrolling toolbar clips its tools; the organism card keeps its actions on screen; nothing is text-
+   selectable except fields; toasts sit above every card. */
+body.framed #stage { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.framed #stage input, body.framed #stage textarea, body.framed #stage select,
+body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+#stage .fr-top { pointer-events: none; }
+#stage .fr-top > * { pointer-events: auto; }
+#stage .fr-banners { z-index: 14; }
+#stage .fr-tools { overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+#stage .fr-tools .fr-tool { flex: 0 0 auto; }
+#stage #orgcard .row:last-child {
+  position: sticky; bottom: 0; z-index: 3; margin-top: 6px; padding: 6px 0 2px;
+  background: var(--panel); box-shadow: 0 -8px 12px -8px rgba(0, 0, 0, .55);
+}
+#stage #orgcard .row:last-child button { min-height: 40px; }
+.fr-xcyc, .fr-tc { display: none; }
+.fr-advice-why {
+  position: absolute; right: 6px; bottom: 5px; min-height: 26px; padding: 1px 9px !important;
+  font: 600 11px var(--display) !important; border-radius: 99px; z-index: 2;
+}
+@media (max-width: 520px) {
+  #stage { --railW: calc(100vw - 210px); }
+  .fr-time { max-height: none; flex-wrap: wrap; padding: 3px 4px; gap: 3px; }
+  .fr-time button { min-height: 38px; padding: 3px 8px; }
+  .fr-xcyc { display: none; min-width: 50px; font: 600 13px var(--display); }
+  .time-collapsed .fr-xcyc { display: inline-flex; }
+  .time-collapsed .fr-speed, .time-collapsed .fr-rate, .time-collapsed .fr-recent-btn { display: none; }
+  .fr-tc { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; padding: 0 6px; font: 600 15px var(--display); }
+  .time-collapsed .fr-time { max-height: 52px; flex-wrap: nowrap; overflow: hidden; width: 100%; max-width: 100%; box-sizing: border-box; }
+  /* PF-R1: an event line must truncate inside its own box, never widen the row. The Why? chip sits in the reserved
+     right padding, so truncation can never hide it. */
+  .time-collapsed .fr-story { flex: 1 1 0; min-width: 0; max-width: none; margin: 0; padding: 4px 62px 4px 9px; text-align: left; }
+  .time-collapsed .fr-story::after { content: 'Why?'; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font: 700 11px var(--display); color: #e8a33c; background: rgba(232,163,60,.16); border: 1px solid rgba(232,163,60,.7); border-radius: 99px; padding: 1px 7px; }
+  /* each band owns its strip: one left rail under the clock, the camera/views column to its right */
+  #stage .fr-crumbs { top: var(--bandTop, 182px); left: calc(var(--safeL) + var(--pad)); transform: none; max-width: var(--railW); width: max-content; z-index: 6; white-space: nowrap; overflow-x: auto; }
+  /* PF-A13 (DIR-D128): the crumb row is measured, not assumed. It is 32 px in Chromium and taller in WebKit at
+     the same width, which is exactly how the toast came to overlap it by 3 px. The toast sits under the row; the
+     Next card sits under the toast's measured height. */
+  #stage .fr-banners { top: calc(var(--bandTop, 182px) + var(--crumbH, 32px) + 2px); left: calc(var(--safeL) + var(--pad)); transform: none; width: var(--railW); align-items: flex-start; }
+  #stage .fr-advice { top: calc(var(--bandTop, 182px) + var(--crumbH, 32px) + 8px + var(--bannerH, 0px)); width: var(--railW) !important; max-width: var(--railW); box-sizing: border-box; max-height: 127px !important; padding-right: 70px !important; -webkit-line-clamp: unset; display: block; overflow: hidden; padding-bottom: 8px !important; }
+  /* P3: a long Next card stops on a whole line and offers More; the card itself opens the full advice. */
+  #stage .fr-advice.more:not(.open)::after { content: 'More'; position: absolute; right: 62px; bottom: 3px; font: 700 10.5px var(--display); color: #e8a33c; background: rgba(15,22,34,.82); border: 1px solid rgba(232,163,60,.7); border-radius: 99px; padding: 0 7px; line-height: 16px; }
+  /* opened from a Why? tap it scrolls inside the same band, so it still cannot reach the rail */
+  #stage .fr-advice.open { top: var(--bandTop, 182px); width: calc(100vw - 2 * var(--pad)); max-height: 127px !important; }
+  .fr-advice.open .fr-advice-why { position: static; float: right; margin: 2px 0 0 6px; }
+  .fr-tools { max-height: calc(100% - 440px) !important; }
+  #stage.rail-open .fr-tools { max-height: calc(100% - 440px) !important; }
+  #stage .fr-railtoggle { z-index: 12 !important; }
+  /* Amendment E / OW-01 and OW-05: the toggle never draws over an open sheet, card or panel. Hiding it is the
+     honest reading of "must not draw over": the surface above owns its taps, and the surface's own dismissal is
+     what the player uses to get back. */
+  #stage.sheet-open .fr-railtoggle,
+  #stage:has(.fr-toolcard:not([hidden])) .fr-railtoggle,
+  #stage:has(.fr-bottom:not(.empty):not(.folded)) .fr-railtoggle { display: none; }
+  /* OW-03: the collapsed clock row starts at its left edge, so the event line taking or giving back its space can
+     never re-centre Pause, the speed cycle, Deep time or the fold control. */
+  #stage.time-collapsed .fr-time { justify-content: flex-start; }
+  /* OW-02: the rail is a control surface and never scrolls with the bands. It is pinned to the top chrome (no
+     --st offset, which two writers move as the clock and the event strip change) and is the topmost band, so a
+     passing toast or card cannot sit over a tool. */
+  #stage .fr-tools { top: calc(var(--safeT) + var(--pad) + 250px); z-index: 15; }
+  /* OW-04: with the rail open the Next card starts clear of it, so both stay visible and never intersect. */
+  #stage.rail-open .fr-advice, #stage.rail-open .fr-advice.open { left: calc(var(--safeL) + var(--pad) + 52px); width: calc(var(--railW) - 52px) !important; max-width: calc(var(--railW) - 52px); }
+  .fr-toolcard { max-width: calc(100vw - 2 * var(--pad) - 56px); }
+  #stage .fr-bottom > .probe { max-height: 42vh; }
+  #stage .fr-bottom:has(#orgcard) > .probe { max-height: 46vh; }
+}
+/* PHONE-FIT-001: the camera column is a layout box, not a tap target: only its buttons take touches, so the
+   map stays reachable in the empty space beside the zoom and layer controls. */
+#stage .fr-right { pointer-events: none; }
+#stage .fr-right > *, #stage .fr-right .camctl > * { pointer-events: auto; }

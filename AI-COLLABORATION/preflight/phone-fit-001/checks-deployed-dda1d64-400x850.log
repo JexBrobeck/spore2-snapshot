@@ -1,0 +1,27 @@
+runner origin: deployed origin https://jexbrobeck.github.io/spore2-snapshot (remote fonts)
+runner page: HTTP 200, fonts 26 face(s), Chakra Petch absent
+PASS SETUP framed layout and clock — {"W":400,"H":850,"mode":"framed","time":true}
+FAIL PF-R1 setup a real event line is shown in the collapsed clock — {"collapsed":false,"text":"Flitter numbers falling: 2,753 → 2,182 in 2 years."}
+PASS PF-R1a every chrome rect lies within [0, innerWidth] — []
+PASS PF-R1b the clock row and Play/Pause, speed and Deep time stay on screen with an event line — []
+PASS PF-R1c the event line truncates in its own box with its Why? visible — {"x":16,"r":384,"w":368,"h":28,"text":"Flitter numbers falling: 2,753 → 2,182 in 2 years.","scroll":366,"client":366,"ellipsis":"ellipsis","white":"nowrap","why":"\" · Why?\""}
+FAIL PF-A1a both Why? present and topmost (collapsed) — {"banner":true,"advice":false,"hits":[false,null]}
+FAIL PF-A1b both Why? present and topmost (expanded) — {"banner":true,"advice":false,"hits":[false,null]}
+PF-A2a readout {"missing":"tap: Timeout 14000ms exceeded."}
+FAIL PF-A2a banner Why? opens the banner's climate subject — {"missing":"tap: Timeout 14000ms exceeded."}
+FAIL PF-A2b Next card Why? answers for the advice itself (and its animal when named) — {"named":null,"obs":false}
+TEST ERROR error: evaluate: TypeError: Cannot read properties of null (reading 'click')
+    at eval (eval at evaluate (:370:30), <anonymous>:3:41)
+    at UtilityScript.evaluate (<anonymous>:372:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+  log: [],
+
+      at eval (eval at evaluate (:370:30), <anonymous>:3:41)
+      at UtilityScript.evaluate (<anonymous>:372:16)
+      at UtilityScript.<anonymous> (<anonymous>:1:44)
+      at C:\Users\Brendan\.freebuff\worktrees\e86fa32d\9b42ec14f949e163e896ba59c93b5ee2591496c452578897\frontdoor-001\AI-COLLABORATION\preflight\phone-fit-001\check-phone-fit.js:181:14
+      at run (C:\Users\Brendan\.freebuff\worktrees\e86fa32d\9b42ec14f949e163e896ba59c93b5ee2591496c452578897\frontdoor-001\AI-COLLABORATION\preflight\phone-fit-001\run-phone-fit.js:40:18)
+      at processTicksAndRejections (native:7:39)
+
+page errors: none
+runner chromium 400x850 @ deployed: 4 passed, 6 failed, 0 inconclusive — FAILED

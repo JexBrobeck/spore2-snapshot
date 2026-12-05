@@ -375,7 +375,21 @@
     window.__saveHold = (window.__saveHold || 0) + 1;
     return () => { window.__saveHold--; };
   }
-  const say = (t, kind) => { msgEl = msgEl || $('savemsg'); if (msgEl) { msgEl.textContent = t; msgEl.dataset.kind = kind || ''; } };
+  let saySeq = 0; /* PF-R2-F01: the newest status owns the line */
+  const say = (t, kind) => {
+    msgEl = msgEl || $('savemsg'); if (!msgEl) return;
+    /* PF-10: an autosave can come due while a finger is down, and rewriting the status line then moves what is under
+       it, so the write waits for the lift. PF-R2-F01: each waiting message carries a rising token, and only the newest
+       one may publish — an older retry that comes due after a newer message has replaced it is dropped, so a stale
+       status can never overwrite a fresh one after the guard clears. The 350 ms wait and the guard itself are unchanged. */
+    const token = ++saySeq;
+    const publish = () => {
+      if (token !== saySeq) return;
+      if (window.__fingerBusy && window.__fingerBusy()) { setTimeout(publish, 350); return; }
+      msgEl.textContent = t; msgEl.dataset.kind = kind || '';
+    };
+    publish();
+  };
 
   function snapshot() { const g = host().snapshotGame(); bindLive(g, host().livePlanets()); g.format = FORMAT; g.v = SAVE_VERSION;
     g.settings = { goals: window.Goals ? Goals.state() : null, speed: window.__speed ? window.__speed() : 1, player: (() => { try { return localStorage.getItem('spore2.player') || ''; } catch (e) { return ''; } })() }; return g; }

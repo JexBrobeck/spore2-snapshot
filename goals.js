@@ -109,6 +109,6 @@
   // the Lab and the save box tell us what the player did
   window.addEventListener('spore2:lab', e => { const k = e.detail && e.detail.kind; if (k === 'switchoff' || k === 'seeds') { G.flags[k] = 1; check(); } });
   window.addEventListener('spore2:export', () => { G.flags.export = 1; check(); });
-  setInterval(() => { if (!document.hidden) check(); }, 2000);
+  setInterval(() => { if (!document.hidden && !(window.__fingerBusy && window.__fingerBusy())) check(); }, 2000);
   window.Goals = { PATHS, ALL, check, open, setOn, state: () => JSON.parse(JSON.stringify(G)), load: g => { primed = false; G = g && typeof g === 'object' ? Object.assign(fresh(true), g) : fresh(true); setOn(G.on); render(); }, reset: on => { primed = false; G = fresh(on); setOn(G.on); }, MAJOR, PATH };
 })();
