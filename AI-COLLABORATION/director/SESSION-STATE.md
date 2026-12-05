@@ -30,7 +30,7 @@
 | 6 | CAL-PILOT-001 | Codex | infra `26aa0c2` | research only | Fix HA3-04a–d before readiness; after #2–#5 |
 
 ## Auditor queue (GPT-6.2)
-Deltas as they arrive: **WHY-SUBJECT r3**, SETTLE stage A evidence, PHONE-LAYOUT harness r2, SETTLE design draft 2, WHY-SUBJECT.
+Deltas as they arrive: **WHY-SUBJECT r3 `2977525`**, **LAYOUT-SHELL-001 harness `b5d96f3`**, SETTLE stage A evidence then B–C results, SETTLE design draft 2, WHY-SUBJECT.
 
 ## M1 exit checklist (TRAJECTORY-001 + frozen amendments; DIR-D150)
 | # | Exit condition | State | Evidence or next step |
