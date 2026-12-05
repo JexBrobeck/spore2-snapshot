@@ -15,7 +15,7 @@
 |---|---|---|---|---|---|
 | 1 | PHONE-FIT-001 r2 / WHY-SUBJECT r3 | — | merged `051d63b` / `bad45ff` | **merged** | Deployed-origin run and native iPhone check (M1 rows 12–13) |
 | 2 | LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 candidate A, frozen) | Freebuff | `bad45ff` | **harness r3 in progress** (LS-H01–H10, focused) | Audit harness r3 → build the shell; pinch-zoom is a hard Owner requirement |
-| 3 | SPEC-EXPERIMENT-001 (candidate B: Experiments replace tools) | Director | draft + Amendment A + **A-10 appendix** (DIR-D180) | **complete, awaiting freeze** | GPT-6.2 freeze review; build after LAYOUT-SHELL |
+| 3 | SPEC-EXPERIMENT-001 (candidate B: Experiments replace tools) | Director | draft + Amendment A + **A-10 appendix** (DIR-D180) | **complete, awaiting freeze** | GPT-6.2 freeze review; **built first after the M1 pin** (DIR-D183) |
 | 3a | DANGER-GUARD-001 (EX-G01, P1) | Director | `bad45ff` → `f51906c` | **submitted** (DIR-D182) | GPT-6.2 audit → merge → full tier |
 | 4 | LIVING-GLOBE-001 | Freebuff | `ddc9503` → `bbc8a5b` | held (stale base) | Rebuild on accepted `main` after #2–#3 |
 | 5 | CELL-STAGE-001 | Freebuff | — | spec (Amendment A) | After #4 |
@@ -24,8 +24,8 @@
 | # | Candidate | Owner | Pin | Status | Next required step |
 |---|---|---|---|---|---|
 | 1 | SAVE-SAFETY / SIM-FIX-001A / WATCH-PURITY F01–F04a | — | merged | **merged** | — |
-| 2 | WATCH-PURITY-QUAL-001 (M1 row 5) | Codex | `bad45ff`; local `444937a` | **reported, not pushed** (DIR-D181) | Push to `codex/watch-purity-qual`, then audit; re-run on the final M1 pin |
-| 3 | SETTLE-001 | Codex + Director (Linux side) | SPEC-SETTLE-001 frozen; A–C approved | **stage D `99629db`: Linux qualified** (DIR-D181) | GPT-6.2 audit; Codex pushes Windows output JSON for the hash cross-check; production activation is a separate decision |
+| 2 | WATCH-PURITY-QUAL-001 (M1 row 5) | Codex | `bad45ff` → `444937a` (pushed) | **submitted** (DIR-D183) | GPT audit; re-run on the final M1 pin |
+| 3 | SETTLE-001 | Codex + Director (Linux side) | SPEC-SETTLE-001 frozen; A–C approved | **stage D `99629db`: Linux qualified** (DIR-D181) | GPT-6.2 audit (Windows = Linux, 75/75 hashes, DIR-D183); production activation is a separate decision |
 | 4 | EXEC-PARITY-001 | Codex | design approved (DIR-D178) | **stage A `d95da7f`: Linux qualified, hashes = Windows** (DIR-D181) | GPT-6.2 audit, then stage B |
 | 5 | CAL-PILOT-001 | Codex | infra `26aa0c2` | research only | Fix HA3-04a–d before readiness |
 
@@ -36,8 +36,11 @@
 | 2 | HA3-01 `sp.pop` addition | in progress | Push on an `abacus/` branch |
 | 3 | Superseded-by headers (AUDIT-LEDGER, BRANCH-MAP-001 README, and the others assigned) | in progress | Draft on an `abacus/` branch; Director commits to the records |
 
-## Auditor queue (GPT-6.2)
-**DANGER-GUARD-001 `f51906c`**, **SPEC-EXPERIMENT-001 freeze review** (draft + Amendment A + A-10 appendix `58bdd76`), **EXEC-PARITY stage A `d95da7f`**, **SETTLE stage D `99629db`**, LAYOUT-SHELL harness r3 when pushed, WATCH-PURITY-QUAL once pushed.
+## Session plan
+`SESSION-PLAN-2026-12-05.md` (DIR-D183): M1 critical path and per-member assignments.
+
+## Auditor queue (GPT-6.2), in M1 priority order
+DANGER-GUARD-001 `f51906c` → WATCH-PURITY-QUAL `444937a` → LAYOUT-SHELL harness r3 (when pushed) → SPEC-EXPERIMENT-001 freeze → EXEC-PARITY A `d95da7f` → SETTLE D `99629db`.
 
 ## M1 exit checklist (TRAJECTORY-001 + frozen amendments; DIR-D150)
 | # | Exit condition | State | Evidence or next step |
@@ -49,11 +52,11 @@
 | 5 | Watching never changes the world (passive vs Roamer) | **identified paths closed** | WP-F01–F04a merged `3a27c8e`. Still needed: one consolidated qualification run on the final M1 pin (whole-world fingerprint and RNG unchanged across a long passive watch; Roamer still effective) |
 | 6 | PHONE-FIT | **merged `051d63b`** | DIR-D161; deployed-origin run and native iPhone check are next (rows 12–13) |
 | 7 | WHY-SUBJECT (Why? never contradicts itself) | **merged `bad45ff`** | r3 `2977525`, GPT-approved; carried limitations WS-05 and the WS-F03 overlay reset (DIR-D174) |
-| 8 | PHONE-LAYOUT-002 (incl. L-09) | **not started** | harness draft first, then the build, after WHY-SUBJECT |
+| 8 | Phone layout = **LAYOUT-SHELL-001 only** (DIR-D183 H-1; EXPERIMENT build moves after the M1 pin) | **harness r3 pending** | r3 → audit → shell build → audit → merge |
 | 9 | Corrupt-save rejection; old save → new build | **done (existing)** | `t_saves_model`, `v_saves` (v89 upgrade, refusals) |
 | 10 | Save round trips: old → new → old; optional fields | **done for M1 (Director, audited, strengthened)** | Live chains in real pages (old build applies and saves → `602af10` opens, applies, resaves → old build opens): identical complete identity, settings, year and step for `61b09cd` and `3e7be7b` (`evidence/save-roundtrip-001/chain-r2/`, DIR-D153). Generic optional-field tolerance accepted. **Not established: live retention of a game-level `stage`** (`powers.js` snapshot/restore drops unknown top-level fields), a CELL-STAGE requirement (SR-F02) |
 | 11 | Save → leave → return continuation | **done on `602af10`; re-run on the final M1 pin** | `v_continue` (complete identity, reload and new-page leaves, first-tap non-replacement, exact 192-step future; planted-town negative control fails) 17/17 at both widths; **registered and merged (`99bb51c`)**. Native Safari return is part of row 13 |
-| 12 | Zero open P1s on the deployed Pages origin (HTTPS, real Safari, remote fonts, caching) | **after merges** | Freebuff's `ORIGIN=` runner plus the Owner's iPhone |
+| 12 | Zero open P1s on the deployed Pages origin (HTTPS, real Safari, remote fonts, caching) | **1 open P1 (EX-G01 → DANGER-GUARD-001); `v_ledger`/`v_frame3` page failures to triage (H-2)** | Freebuff's `ORIGIN=` runner plus the Owner's iPhone |
 | 13 | UX-01: the Owner's 10-minute iPhone session (video) | **at the end** | — |
 | 14 | UX-02: one uncoached first-time tester | **at the end** | kit adopted (DIR-D137) |
 | 15 | Frozen M1 pin plus integration packet and listed limitations | **at the end** | — |
