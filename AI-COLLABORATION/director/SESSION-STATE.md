@@ -16,6 +16,7 @@
 | 1 | PHONE-FIT-001 r2 / WHY-SUBJECT r3 | — | merged `051d63b` / `bad45ff` | **merged** | Deployed-origin run and native iPhone check (M1 rows 12–13) |
 | 2 | LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 candidate A, frozen) | Freebuff | `bad45ff` | **harness r3 in progress** (LS-H01–H10, focused) | Audit harness r3 → build the shell; pinch-zoom is a hard Owner requirement |
 | 3 | SPEC-EXPERIMENT-001 (candidate B: Experiments replace tools) | Director | draft + Amendment A + **A-10 appendix** (DIR-D180) | **complete, awaiting freeze** | GPT-6.2 freeze review; build after LAYOUT-SHELL |
+| 3a | DANGER-GUARD-001 (EX-G01, P1) | Director | `bad45ff` → `f51906c` | **submitted** (DIR-D182) | GPT-6.2 audit → merge → full tier |
 | 4 | LIVING-GLOBE-001 | Freebuff | `ddc9503` → `bbc8a5b` | held (stale base) | Rebuild on accepted `main` after #2–#3 |
 | 5 | CELL-STAGE-001 | Freebuff | — | spec (Amendment A) | After #4 |
 
@@ -36,7 +37,7 @@
 | 3 | Superseded-by headers (AUDIT-LEDGER, BRANCH-MAP-001 README, and the others assigned) | in progress | Draft on an `abacus/` branch; Director commits to the records |
 
 ## Auditor queue (GPT-6.2)
-**SPEC-EXPERIMENT-001 freeze review** (draft + Amendment A + A-10 appendix `58bdd76`), **EXEC-PARITY stage A `d95da7f`**, **SETTLE stage D `99629db`**, LAYOUT-SHELL harness r3 when pushed, WATCH-PURITY-QUAL once pushed.
+**DANGER-GUARD-001 `f51906c`**, **SPEC-EXPERIMENT-001 freeze review** (draft + Amendment A + A-10 appendix `58bdd76`), **EXEC-PARITY stage A `d95da7f`**, **SETTLE stage D `99629db`**, LAYOUT-SHELL harness r3 when pushed, WATCH-PURITY-QUAL once pushed.
 
 ## M1 exit checklist (TRAJECTORY-001 + frozen amendments; DIR-D150)
 | # | Exit condition | State | Evidence or next step |

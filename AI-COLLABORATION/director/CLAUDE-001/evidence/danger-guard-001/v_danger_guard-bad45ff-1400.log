@@ -1,0 +1,18 @@
+# bad45ff2cbc6295f1350ecc3c72bcf3675de9c21 W=1400 H=850 node v24.23.0 2026-12-05T06:44:19Z
+PASS newp: first tap asks
+PASS newp: Cancel keeps the world — 12
+PASS newp: asks again after Cancel
+PASS newp: confirming acts (the world is replaced) — 12 → 577178
+FAIL newp: still guarded after a confirmed action
+FAIL newp: the next tap after a confirmed action asks again
+FAIL newp: and the world is still the one confirmed — 577178 → 879994
+PASS newsys: first tap asks
+PASS newsys: Cancel keeps the world — 879994
+PASS newsys: asks again after Cancel
+PASS newsys: confirming acts (the world is replaced) — 879994 → 12144
+FAIL newsys: still guarded after a confirmed action
+FAIL newsys: the next tap after a confirmed action asks again
+FAIL newsys: and the world is still the one confirmed — 12144 → 88977
+8 passed, 6 failed
+page errors: none
+runner: 8 passed, 6 failed (returned counts) — FAILED: 6 check(s) failed
