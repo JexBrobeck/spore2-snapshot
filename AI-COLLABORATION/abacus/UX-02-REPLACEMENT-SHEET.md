@@ -6,9 +6,9 @@
 
 **One correction to my own task list, for the record:** DIR-D183 calls this the "UX-02 tester kit packet". The kit itself is not mine to design — it was adopted as the session sheet under DIR-D137, and I have not read that sheet (it is not in the files I can reach; the decision register records only that it was adopted). **So this packet is the Owner-facing wrapper around the existing kit, not a replacement for it.** If the adopted sheet says something different, the sheet wins and this file is wrong.
 
-**State of that sheet (DIR-D188, DIR-D194):** the Owner will relay the adopted sheet if it can be found; it has not arrived. Until it does, this file is titled a **replacement sheet** — the name it is to be used under, not a claim to be the adopted instrument. **No reconstruction of the adopted sheet is attempted**, because a reconstruction would be indistinguishable from the original in a reader's hands, which is the one outcome worth avoiding here.
+**This file is the instrument (DIR-D194).** It is the adopted UX-02 session sheet under its replacement name; it is **not** a wrapper around some other document, and it does not point a reader at a missing original. It is used as it stands.
 
-**What changes when the adopted sheet arrives:** if it differs from this file in protocol, this file is superseded and keeps its text; if it agrees, the Director can retire this one and cite the adopted sheet instead. Either way the freeze pin cites the adopted sheet, never this one.
+**Correction recorded (UX2-N01).** Earlier revisions of this file described themselves as a cover sheet around a separately adopted kit and instructed the reader to prefer that kit if it was ever produced. That was wrong on both counts: DIR-D194 makes **this file** the instrument, and an instruction to cite a document nobody holds is not a protocol, it is a dead end for whoever runs the session. The wording is replaced, not softened, and the earlier reading is kept in the revision chain.
 
 ---
 
@@ -32,7 +32,9 @@ The M1 exit is **one** uncoached first-time tester (row 14). The 3-of-5 signal i
 | P6 | **Device and browser named** (the Owner's iPhone is the reference device for UX-01; UX-02 may run on anything, and the packet must say which) | **AB-16** |
 | P7 | **P1 status on the deployed origin** — row 12 must not carry an open P1 into a tester session | **AB-16** (EX-G01 is being fixed; `f51906c`) |
 
-## 3. During the session — the five recorded behaviours
+## 3. During the session — the recorded behaviours
+
+**Six rows, from five frozen behaviours (UX2-N02):** the frozen protocol pairs next-day **recall** with **voluntary return** in one behaviour; they are recorded here as two, because a tester who remembers everything and never returns, and one who remembers nothing and returns anyway, are opposite results and one row would flatten them into the same entry.
 
 One row per behaviour, with the timestamp and what the tester actually did. "Not observed" is a result, not a blank.
 
@@ -42,7 +44,10 @@ One row per behaviour, with the timestamp and what the tester actually did. "Not
 | B2 | Made a **deliberate intervention** | **AB-16** | | |
 | B3 | **Investigated a second event** voluntarily | **AB-16** | | |
 | B4 | **Named something that changed** | **AB-16** | | |
-| B5 | **Next day: recalled**, and **came back voluntarily** | **AB-16** | | |
+| B5 | **Next day: recalled what happened** (asked without prompting; what they remembered, in their words) | **AB-16** | | |
+| B6 | **Next day: came back voluntarily** (returned to the game without being asked) | **AB-16** | | |
+
+**These observations are descriptive, never a score (UX2-N03).** No row is a pass or a fail, no row is worth points, and there is no total to add up. "Not observed" is a description of a session, not a zero. A count of behaviours is reported ("3 of 6 observed") only because the Director asked for a count; it carries no more weight than the sentences beside it, and it is not a measure of the game.
 
 **What must not be recorded here:** whether they enjoyed it (that goes in §4, separately, by the frozen rule), whether the tester was "good at games", or any inference about the product from a sample of one.
 
@@ -59,7 +64,7 @@ Kept separate because the frozen protocol says so: a tester who completes every 
 
 | Field | Value |
 |---|---|
-| Behaviours observed | **AB-16** of 5 |
+| Behaviours observed | **AB-16** of 6 rows (5 frozen behaviours; recall and return counted separately) — a description, not a score |
 | Enjoyment (separate) | **AB-16** |
 | Owner's reading | **AB-16** — this is the Owner's call, not mine |
 | Does this change the M1 freeze decision? | **AB-16** — the Director's call |
@@ -77,6 +82,7 @@ Kept separate because the frozen protocol says so: a tester who completes every 
 |---|---|
 | Revision | v1 (skeleton) — protocol transcribed from TRAJECTORY-001 (frozen DIR-D134); kit-adoption reference from DECISION-REGISTER DIR-D137 |
 | v2 (retitle) | DIR-D194 — retitled from "tester kit packet" to **replacement sheet**; status paragraph rewritten to match; body otherwise unchanged |
+| v3 (UX2-N01–03) | **This file is the instrument** (DIR-D194), not a wrapper: the instruction to cite the missing original is removed, not qualified. Next-day **recall** and **voluntary return** split into separate rows (B5, B6). The observations stated as **descriptive, never a score**, with no total to add up |
 | Read at | `origin/director/claude-001-induction` @ `a5e1ba2` (`TRAJECTORY-001.md`, `DECISION-REGISTER.md`, `SESSION-STATE.md`) |
 | Evidence class | document transcription and skeleton only. **No session has been run; no tester has been observed.** |
 | Timestamp | 2026-12-05, America/Chicago (CST, UTC−06:00) |
