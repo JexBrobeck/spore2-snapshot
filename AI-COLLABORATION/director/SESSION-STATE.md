@@ -29,7 +29,6 @@
 | 3 | SETTLE-001 | Codex + Director (Linux side) | SPEC-SETTLE-001 frozen; A–C approved | **stage D approved with notes** (DIR-D184; Windows = Linux 75/75) | Codex: SD-N06 uninstrumented enabled arm, SD-N01 settled-outlier decomposition; production **held**, parameters frozen |
 | 4 | EXEC-PARITY-001 | Codex | stage B harness `9eeaec8` | **stage B design approved**, tests-only harness pushed | Played-world matrix and held-save/pending-reload cases (EP-B-N01…N05). Scope after M1: only the contracts the M3 slice needs (DIR-D193) |
 | 5 | CAL-PILOT-001 | Codex | infra `26aa0c2` | research only | Fix HA3-04a–d before readiness |
-
 | 6 | TEST-CHANGED-001 (`--changed`, tooling) | Director → Codex | `candidate/test-changed-001@3b1b164` | **not qualified** (AUD-D203: CHG-A01…A06; A06 ruled: partial success exits 2, no combination with --only/--skip/--planted) | Codex hardens after its Stage B arms; development use only, never an acceptance gate (CHG-A07) |
 | 7 | GATE53-RACE-001 | Director | `candidate/gate53-race-001@11a1e00` | **submitted** (tests only) | GPT audit → merge → full page tier |
 
