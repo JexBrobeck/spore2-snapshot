@@ -11,7 +11,7 @@
 | Evidence | `AI-COLLABORATION/renders/ref-vid-002-owner-phone-2026-12-05/` (4 clips, 32 stills, `MANIFEST.md`) |
 | Documentation commit | reported in the delivery message; recoverable with `git log --follow -- <path>` |
 | Approval status | **Nonbinding design research / brainstorming reference.** No implementation authority. |
-| Outstanding | Owner to confirm the source (probably Sim Terminal `djCPgQ0mjd4`, see `REF-VID-001`). Audio not transcribed. |
+| Outstanding | Source still unconfirmed (probably Sim Terminal `djCPgQ0mjd4`, see `REF-VID-001`). The narration is the video maker's, explaining the on-screen processes (Owner, DIR-D194), not the Owner's. **Not transcribed:** speech-model downloads were refused by the network allowlist in two sessions (faster-whisper, openai-whisper). |
 
 ---
 

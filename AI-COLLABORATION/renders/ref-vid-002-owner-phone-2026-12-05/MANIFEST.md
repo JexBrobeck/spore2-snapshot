@@ -8,7 +8,7 @@ is probably the frame evidence that deposit's capture attempts failed to get. **
 
 Status: design research and brainstorming reference only. No implementation authorization.
 
-Audio is kept but was not transcribed (no speech model was reachable in the session). On-screen text was read off
+Audio is kept. The voice is the video maker's narration of the on-screen processes, not the Owner's (DIR-D194). It was not transcribed: speech-model downloads were refused by the network allowlist in two sessions. On-screen text was read off
 blurry, angled frames; treat any number in the notes as approximate.
 
 | Artifact | Original file | Length | Notes |
