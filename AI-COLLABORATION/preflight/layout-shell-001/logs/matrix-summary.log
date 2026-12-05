@@ -1,0 +1,18 @@
+runner chromium:360x740: 0 passed, 10 failed, 0 inconclusive, 1 n/a — FAILED
+runner chromium:390x844: 0 passed, 10 failed, 0 inconclusive, 1 n/a — FAILED
+runner chromium:400x850: 0 passed, 10 failed, 0 inconclusive, 1 n/a — FAILED
+runner chromium:412x915: 0 passed, 10 failed, 0 inconclusive, 1 n/a — FAILED
+runner chromium:430x932: 0 passed, 10 failed, 0 inconclusive, 1 n/a — FAILED
+runner webkit:430x932: 0 passed, 10 failed, 0 inconclusive, 1 n/a — FAILED
+runner chromium:1400x850: 1 passed, 0 failed, 0 inconclusive, 10 n/a — ok
+
+MATRIX SUMMARY
+  chromium:360x740    0 passed 10 failed  0 inconclusive  1 n/a  FAILED
+  chromium:390x844    0 passed 10 failed  0 inconclusive  1 n/a  FAILED
+  chromium:400x850    0 passed 10 failed  0 inconclusive  1 n/a  FAILED
+  chromium:412x915    0 passed 10 failed  0 inconclusive  1 n/a  FAILED
+  chromium:430x932    0 passed 10 failed  0 inconclusive  1 n/a  FAILED
+  webkit:430x932      0 passed 10 failed  0 inconclusive  1 n/a  FAILED
+  chromium:1400x850   1 passed  0 failed  0 inconclusive 10 n/a  ok
+MATRIX FAILED (exit 1)
+EXIT=1
