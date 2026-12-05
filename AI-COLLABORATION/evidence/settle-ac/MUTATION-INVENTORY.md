@@ -35,3 +35,9 @@ The audited files (sim.js, boats.js, society.js, mark.js, calamity.js) are byte-
 - sim.js:2717–2740 changes a held town's lineage during later absorption, distinct from the initial conquest. Reconcile the change in ownership while preserving resident ancestry.
 - sim.js:3735–3746 replaces the animal roster when seeding and filters predator lineages. Cover these roster removals with the appropriate retirement preflight when applied to existing state.
 - Draft 2 calls for a preregistered death fraction for sack losses. Frozen §1 supplies no such fraction. The ecological thinning factor is specified for its existing operation. Resolve the demographic sack quantity before implementing that path.
+
+## DIR-D161 field collision
+
+- sim.js:3079–3095 on 051d63b rebuilds st.res as the town's resource inventory every annual territory/resource pass. buildings.js, places.js and speech.js also read that field. The Stage A synthetic town fixtures did not reach this writer.
+- The in-progress mature-world experiment reached job 1, subyear 2 of 4. With the pace changed to 2, serialization preserved the active cursor and span. Both runs completed job 1 with equal snapshot fingerprints, and resetting the cursor diverged. Before job 2 demographic flow, the existing annual resource writer replaced resident integers with inventory objects. The invariant rejected the input. Job 2 and Stage A are unqualified.
+- This needs a representation ruling before further integration. A distinct demographic town field such as st.dem.res would preserve existing resource readers and disabled-world identities. Keeping the frozen top-level resident field would instead require a migration of the existing resource representation and changes outside the current authorized file list.
