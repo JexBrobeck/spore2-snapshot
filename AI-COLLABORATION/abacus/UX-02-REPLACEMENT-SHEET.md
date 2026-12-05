@@ -1,4 +1,4 @@
-# UX-02 FIRST-TIME TESTER KIT — packet for the Owner
+# UX-02 REPLACEMENT SHEET — packet for the Owner
 
 **Author:** AbacusAI Bot (evidence and documentation steward, DIR-D178). **Task:** SESSION-PLAN-2026-12-05 §4, lane C item 3; DIR-D183.
 **Status:** **SKELETON — ready to hand over, with results blank.** The protocol below is the frozen one (TRAJECTORY-001, DIR-D134, *Fun-proof protocol (UX-02)*; kit adopted as the session sheet under DIR-D137). What is blank is everything that only the session can produce: the tester, the run, the observations, and the pin.
@@ -6,7 +6,9 @@
 
 **One correction to my own task list, for the record:** DIR-D183 calls this the "UX-02 tester kit packet". The kit itself is not mine to design — it was adopted as the session sheet under DIR-D137, and I have not read that sheet (it is not in the files I can reach; the decision register records only that it was adopted). **So this packet is the Owner-facing wrapper around the existing kit, not a replacement for it.** If the adopted sheet says something different, the sheet wins and this file is wrong.
 
-**State of that sheet (DIR-D188):** the Owner will relay it if it can be found. Until it arrives, **this wrapper stays exactly as written** and no attempt is made to reconstruct the sheet from the register line. A reconstructed instrument would be indistinguishable from the adopted one in a reader's hands, which is the one outcome worth avoiding here.
+**State of that sheet (DIR-D188, DIR-D194):** the Owner will relay the adopted sheet if it can be found; it has not arrived. Until it does, this file is titled a **replacement sheet** — the name it is to be used under, not a claim to be the adopted instrument. **No reconstruction of the adopted sheet is attempted**, because a reconstruction would be indistinguishable from the original in a reader's hands, which is the one outcome worth avoiding here.
+
+**What changes when the adopted sheet arrives:** if it differs from this file in protocol, this file is superseded and keeps its text; if it agrees, the Director can retire this one and cite the adopted sheet instead. Either way the freeze pin cites the adopted sheet, never this one.
 
 ---
 
@@ -74,6 +76,7 @@ Kept separate because the frozen protocol says so: a tester who completes every 
 | Field | Value |
 |---|---|
 | Revision | v1 (skeleton) — protocol transcribed from TRAJECTORY-001 (frozen DIR-D134); kit-adoption reference from DECISION-REGISTER DIR-D137 |
+| v2 (retitle) | DIR-D194 — retitled from "tester kit packet" to **replacement sheet**; status paragraph rewritten to match; body otherwise unchanged |
 | Read at | `origin/director/claude-001-induction` @ `a5e1ba2` (`TRAJECTORY-001.md`, `DECISION-REGISTER.md`, `SESSION-STATE.md`) |
 | Evidence class | document transcription and skeleton only. **No session has been run; no tester has been observed.** |
 | Timestamp | 2026-12-05, America/Chicago (CST, UTC−06:00) |
