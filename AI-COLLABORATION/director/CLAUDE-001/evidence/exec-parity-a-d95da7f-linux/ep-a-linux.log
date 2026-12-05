@@ -1,0 +1,1142 @@
+d95da7fd7c160ade97e98bb24e02b96a52287937
+v24.23.0
+13.6.233.17-node.66
+20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7  /opt/node24230/bin/node
+43539b9b299693d51591b60e615245e72dd18257ab3aed5c179bcfe83fd8d65e  tests/fixtures/realms.s2w.txt
+a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6  tests/fixtures/mature.s2w.txt
+61d3939a8879d4fd9727af6dad1f8ab9362e6baadaf94c65847506536c925962  tests/fixtures/living.s2w.txt
+=== realms
+{
+  "protocol": "EXEC-PARITY A / DIR-D178",
+  "classification": "CORE-MODEL repeatability",
+  "fixture": "tests/fixtures/realms.s2w.txt",
+  "revision": "d95da7fd7c160ade97e98bb24e02b96a52287937",
+  "fixtureSha256": "43539b9b299693d51591b60e615245e72dd18257ab3aed5c179bcfe83fd8d65e",
+  "environment": {
+    "node": "24.23.0",
+    "v8": "13.6.233.17-node.66",
+    "platform": "linux",
+    "arch": "x64",
+    "acorn": "8.19.0",
+    "execPath": "/opt/node24230/bin/node",
+    "nodeBinarySha256": "20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7",
+    "qualified": true,
+    "referenceMismatch": []
+  },
+  "exclusions": [
+    "_job, sliced and splitSteps are in the execution envelope",
+    "stageMs is wall-time telemetry",
+    "_noise is executable code rebuilt from the saved seed; its source hash and seed are in the execution envelope"
+  ],
+  "restored": {
+    "sliced": true,
+    "splitSteps": {
+      "kind": "absent"
+    },
+    "pending": {
+      "half": {
+        "kind": "absent"
+      },
+      "descriptor": {
+        "id": 0,
+        "kind": "Object",
+        "props": [
+          [
+            "i",
+            7,
+            {
+              "number": "402c000000000000"
+            }
+          ],
+          [
+            "n",
+            7,
+            {
+              "number": "403a000000000000"
+            }
+          ],
+          [
+            "nm",
+            7,
+            {
+              "number": "4028000000000000"
+            }
+          ],
+          [
+            "sl",
+            7,
+            {
+              "number": "3ff0000000000000"
+            }
+          ],
+          [
+            "gy",
+            7,
+            {
+              "number": "4026000000000000"
+            }
+          ],
+          [
+            "mature",
+            7,
+            false
+          ],
+          [
+            "v",
+            7,
+            {
+              "number": "404e800000000000"
+            }
+          ],
+          [
+            "iters",
+            7,
+            {
+              "kind": "undefined"
+            }
+          ]
+        ]
+      },
+      "job": {
+        "kind": "pending",
+        "phases": [
+          {
+            "kind": "generator",
+            "code": "173153694d2b2cd8f179c50bdfc10f36ec2b7939eabd03b6327cb90961d9d953",
+            "setup": "fa0899cd4a4b8b734a0ddcdb2b83ccb934fdc6a4e208c63138184247315891e5",
+            "started": false
+          },
+          {
+            "kind": "call",
+            "code": "5bf86df989d931b6a008f7223c1302642b19d12276508ac301382ec4886156d0",
+            "free": null
+          },
+          {
+            "kind": "generator",
+            "code": "dd6f2a66af4233c0726258e9149881a24ebc1d52aaac93cb35a989eef24c2f73",
+            "setup": "b1572d677c97c6a89244a69221e5b9aca782ee23ac7720b4b19f4328e9d9a9a6",
+            "started": false
+          },
+          {
+            "kind": "call",
+            "code": "afc7315977be6e3e17f1636841d3bb548fd14c2c41b9313c6c150d19c341b0d5",
+            "free": null
+          },
+          {
+            "kind": "call",
+            "code": "7992ccbb91e749c3edeccdab8f17a5401037e050f8a8dabfe3d98c6389d76bf4",
+            "free": null
+          },
+          {
+            "kind": "call",
+            "code": "2c87aec7ea660dd104974d367d0cdde23c30f045f4739fd679c125ed1964ab7e",
+            "free": null
+          },
+          {
+            "kind": "call",
+            "code": "190fd9b47c315d2ffde79ea1217352f11424c70d745eeba6a9e3c590a118ec7d",
+            "free": "ff19aece7eb1221c3c7482551540a2ef0d5f15557405ed9ebd73f9d795b25740"
+          },
+          {
+            "kind": "call",
+            "code": "0022241e5eddfc5663e2bbd1a71e4a41ebca5ce2b1294fbec94d8bc872316d01",
+            "free": "ff19aece7eb1221c3c7482551540a2ef0d5f15557405ed9ebd73f9d795b25740"
+          },
+          {
+            "kind": "call",
+            "code": "08865931009faf34e7db907e1865511cce3992ba97d56554e86358a80bad9171",
+            "free": "ff19aece7eb1221c3c7482551540a2ef0d5f15557405ed9ebd73f9d795b25740"
+          },
+          {
+            "kind": "call",
+            "code": "21a133d15d8818e974eb684eb1ccd81a3b44ab58ba7b5a66ccfb0989daffe616",
+            "free": "ff19aece7eb1221c3c7482551540a2ef0d5f15557405ed9ebd73f9d795b25740"
+          },
+          {
+            "kind": "call",
+            "code": "b1daa66fd598dfb7cf1decf5baeadddf8d61e56e522a140c6691176fcac31fc3",
+            "free": "ff19aece7eb1221c3c7482551540a2ef0d5f15557405ed9ebd73f9d795b25740"
+          },
+          {
+            "kind": "call",
+            "code": "7f6b171d6fe4263eec04cc36e56b21c4725737d49f98955418a1673c0a33912f",
+            "free": null
+          }
+        ]
+      }
+    },
+    "step": 74036
+  },
+  "policy": {
+    "sliced": false,
+    "splitSteps": false,
+    "geo": 0,
+    "switches": {
+      "globals": {
+        "plants": false,
+        "predators": false,
+        "fungi": false,
+        "trade": false,
+        "emissions": false,
+        "herds": false
+      },
+      "statics": {
+        "OFF_FORGET": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_HOME": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_IDEAS": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_NAMES": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_NEED": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_SPLIT": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_SPREAD": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_SUCCESSION": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_TEACH": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_TONGUE": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_TOWNS": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_VOICE": {
+          "defined": false,
+          "enabled": false
+        }
+      },
+      "subsystem": {
+        "boats": {
+          "all": false,
+          "war": false
+        },
+        "calamity": {
+          "all": false
+        },
+        "campaign": {
+          "all": false
+        },
+        "chronicle": {
+          "annals": false
+        },
+        "diplomacy": {
+          "all": false,
+          "deep": false
+        },
+        "disease": {
+          "all": false
+        },
+        "insight": {
+          "all": false
+        },
+        "ledger": {
+          "all": false
+        },
+        "lives": {
+          "all": false
+        },
+        "mark": {
+          "all": false
+        },
+        "omens": {
+          "all": false
+        },
+        "persons": {
+          "all": false,
+          "decide": false
+        },
+        "society": {},
+        "tellings": {
+          "all": false,
+          "wide": false,
+          "voice": false
+        },
+        "thought": {
+          "all": false
+        },
+        "tools": {
+          "all": false
+        },
+        "wonders": {
+          "all": false
+        },
+        "works": {
+          "shape": false,
+          "learning": false
+        }
+      }
+    },
+    "reconstructedNoise": {
+      "code": "d03d4bfb910a500a23be39ee7e40c7b30aa70d1f73c7a493b726331191073cb4",
+      "seed": 5151
+    }
+  },
+  "envelopeSha256": [
+    "460bbcc6c81208a0df2f5f8a6719075dadffb17155bee0da4ca99b6acb8988a4",
+    "460bbcc6c81208a0df2f5f8a6719075dadffb17155bee0da4ca99b6acb8988a4"
+  ],
+  "envelopeDifference": null,
+  "rows": [
+    {
+      "successful": 0,
+      "attempted": 0,
+      "physicalStep": 74036,
+      "authority": [
+        "e55df1ed0d4dcf1e4a17eaae57bcbf2aac9f41e5e2612aba7c69a784e1871af5",
+        "e55df1ed0d4dcf1e4a17eaae57bcbf2aac9f41e5e2612aba7c69a784e1871af5",
+        "e55df1ed0d4dcf1e4a17eaae57bcbf2aac9f41e5e2612aba7c69a784e1871af5"
+      ],
+      "gameSaveHashes": [
+        "2dbfffd1679a74a1",
+        "2dbfffd1679a74a1",
+        "2dbfffd1679a74a1"
+      ],
+      "planetRng": [
+        [
+          1466922199,
+          1641493252,
+          -704410800,
+          1488870207
+        ],
+        [
+          1466922199,
+          1641493252,
+          -704410800,
+          1488870207
+        ],
+        [
+          1466922199,
+          1641493252,
+          -704410800,
+          1488870207
+        ]
+      ],
+      "differingPath": null,
+      "instrumentationDifferingPath": null
+    },
+    {
+      "successful": 48,
+      "attempted": 48,
+      "physicalStep": 74084,
+      "authority": [
+        "05ef478a91250c4c9e6819b926283bc3df50a948965f24b0c6d9dc9b0b35b8bc",
+        "05ef478a91250c4c9e6819b926283bc3df50a948965f24b0c6d9dc9b0b35b8bc",
+        "05ef478a91250c4c9e6819b926283bc3df50a948965f24b0c6d9dc9b0b35b8bc"
+      ],
+      "gameSaveHashes": [
+        "7da15705576833bc",
+        "7da15705576833bc",
+        "7da15705576833bc"
+      ],
+      "planetRng": [
+        [
+          -388677211,
+          532591167,
+          -587115353,
+          1488911883
+        ],
+        [
+          -388677211,
+          532591167,
+          -587115353,
+          1488911883
+        ],
+        [
+          -388677211,
+          532591167,
+          -587115353,
+          1488911883
+        ]
+      ],
+      "differingPath": null,
+      "instrumentationDifferingPath": null
+    },
+    {
+      "successful": 480,
+      "attempted": 480,
+      "physicalStep": 74516,
+      "authority": [
+        "4d25d0204ef877f6093452659b97da68f9d5fa92d7c010e9132bed5ebb311032",
+        "4d25d0204ef877f6093452659b97da68f9d5fa92d7c010e9132bed5ebb311032",
+        "4d25d0204ef877f6093452659b97da68f9d5fa92d7c010e9132bed5ebb311032"
+      ],
+      "gameSaveHashes": [
+        "76496b2d8bbba1df",
+        "76496b2d8bbba1df",
+        "76496b2d8bbba1df"
+      ],
+      "planetRng": [
+        [
+          -249149293,
+          693946468,
+          -443844980,
+          1489177024
+        ],
+        [
+          -249149293,
+          693946468,
+          -443844980,
+          1489177024
+        ],
+        [
+          -249149293,
+          693946468,
+          -443844980,
+          1489177024
+        ]
+      ],
+      "differingPath": null,
+      "instrumentationDifferingPath": null
+    }
+  ]
+}
+PASS tests/fixtures/realms.s2w.txt 0 successful steps e55df1ed0d4dcf1e4a17eaae57bcbf2aac9f41e5e2612aba7c69a784e1871af5
+PASS tests/fixtures/realms.s2w.txt 48 successful steps 05ef478a91250c4c9e6819b926283bc3df50a948965f24b0c6d9dc9b0b35b8bc
+PASS tests/fixtures/realms.s2w.txt 480 successful steps 4d25d0204ef877f6093452659b97da68f9d5fa92d7c010e9132bed5ebb311032
+PASS execution envelopes match
+EXIT 0
+=== mature
+{
+  "protocol": "EXEC-PARITY A / DIR-D178",
+  "classification": "CORE-MODEL repeatability",
+  "fixture": "tests/fixtures/mature.s2w.txt",
+  "revision": "d95da7fd7c160ade97e98bb24e02b96a52287937",
+  "fixtureSha256": "a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6",
+  "environment": {
+    "node": "24.23.0",
+    "v8": "13.6.233.17-node.66",
+    "platform": "linux",
+    "arch": "x64",
+    "acorn": "8.19.0",
+    "execPath": "/opt/node24230/bin/node",
+    "nodeBinarySha256": "20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7",
+    "qualified": true,
+    "referenceMismatch": []
+  },
+  "exclusions": [
+    "_job, sliced and splitSteps are in the execution envelope",
+    "stageMs is wall-time telemetry",
+    "_noise is executable code rebuilt from the saved seed; its source hash and seed are in the execution envelope"
+  ],
+  "restored": {
+    "sliced": true,
+    "splitSteps": {
+      "kind": "absent"
+    },
+    "pending": {
+      "half": {
+        "kind": "absent"
+      },
+      "descriptor": {
+        "id": 0,
+        "kind": "Object",
+        "props": [
+          [
+            "i",
+            7,
+            {
+              "number": "402c000000000000"
+            }
+          ],
+          [
+            "n",
+            7,
+            {
+              "number": "4032000000000000"
+            }
+          ],
+          [
+            "nm",
+            7,
+            {
+              "number": "4028000000000000"
+            }
+          ],
+          [
+            "sl",
+            7,
+            {
+              "number": "3ff0000000000000"
+            }
+          ],
+          [
+            "gy",
+            7,
+            {
+              "number": "4018000000000000"
+            }
+          ],
+          [
+            "mature",
+            7,
+            false
+          ]
+        ]
+      },
+      "job": {
+        "kind": "pending",
+        "phases": [
+          {
+            "kind": "generator",
+            "code": "173153694d2b2cd8f179c50bdfc10f36ec2b7939eabd03b6327cb90961d9d953",
+            "setup": "fa0899cd4a4b8b734a0ddcdb2b83ccb934fdc6a4e208c63138184247315891e5",
+            "started": false
+          },
+          {
+            "kind": "call",
+            "code": "5bf86df989d931b6a008f7223c1302642b19d12276508ac301382ec4886156d0",
+            "free": null
+          },
+          {
+            "kind": "call",
+            "code": "3c95cfec4e04aa1d2e72315899a009af1d4042fd5a4221dee8d5035232b7f4dd",
+            "free": null
+          },
+          {
+            "kind": "call",
+            "code": "70a042af38a1a114ea4f8bb09fd1dfc76bec969fab41d4da0b210027365a6b16",
+            "free": null
+          }
+        ]
+      }
+    },
+    "step": 7124
+  },
+  "policy": {
+    "sliced": false,
+    "splitSteps": false,
+    "geo": 0,
+    "switches": {
+      "globals": {
+        "plants": false,
+        "predators": false,
+        "fungi": false,
+        "trade": false,
+        "emissions": false,
+        "herds": false
+      },
+      "statics": {
+        "OFF_FORGET": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_HOME": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_IDEAS": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_NAMES": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_NEED": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_SPLIT": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_SPREAD": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_SUCCESSION": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_TEACH": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_TONGUE": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_TOWNS": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_VOICE": {
+          "defined": false,
+          "enabled": false
+        }
+      },
+      "subsystem": {
+        "boats": {
+          "all": false,
+          "war": false
+        },
+        "calamity": {
+          "all": false
+        },
+        "campaign": {
+          "all": false
+        },
+        "chronicle": {
+          "annals": false
+        },
+        "diplomacy": {
+          "all": false,
+          "deep": false
+        },
+        "disease": {
+          "all": false
+        },
+        "insight": {
+          "all": false
+        },
+        "ledger": {
+          "all": false
+        },
+        "lives": {
+          "all": false
+        },
+        "mark": {
+          "all": false
+        },
+        "omens": {
+          "all": false
+        },
+        "persons": {
+          "all": false,
+          "decide": false
+        },
+        "society": {},
+        "tellings": {
+          "all": false,
+          "wide": false,
+          "voice": false
+        },
+        "thought": {
+          "all": false
+        },
+        "tools": {
+          "all": false
+        },
+        "wonders": {
+          "all": false
+        },
+        "works": {
+          "shape": false,
+          "learning": false
+        }
+      }
+    },
+    "reconstructedNoise": {
+      "code": "d03d4bfb910a500a23be39ee7e40c7b30aa70d1f73c7a493b726331191073cb4",
+      "seed": 4242
+    }
+  },
+  "envelopeSha256": [
+    "3ffb5a8d93b25e379248cf282fa14813ab7fd2d13344e33f862788abf6dd559d",
+    "3ffb5a8d93b25e379248cf282fa14813ab7fd2d13344e33f862788abf6dd559d"
+  ],
+  "envelopeDifference": null,
+  "rows": [
+    {
+      "successful": 0,
+      "attempted": 0,
+      "physicalStep": 7124,
+      "authority": [
+        "99be953c8ecfffe2f9ed1b84fd577c6b35e7961de75bc62f2b2f2b63d1569255",
+        "99be953c8ecfffe2f9ed1b84fd577c6b35e7961de75bc62f2b2f2b63d1569255",
+        "99be953c8ecfffe2f9ed1b84fd577c6b35e7961de75bc62f2b2f2b63d1569255"
+      ],
+      "gameSaveHashes": [
+        "4e9dd1f366a4f4ba",
+        "4e9dd1f366a4f4ba",
+        "4e9dd1f366a4f4ba"
+      ],
+      "planetRng": [
+        [
+          -1689045897,
+          -621498081,
+          408836781,
+          -11909142
+        ],
+        [
+          -1689045897,
+          -621498081,
+          408836781,
+          -11909142
+        ],
+        [
+          -1689045897,
+          -621498081,
+          408836781,
+          -11909142
+        ]
+      ],
+      "differingPath": null,
+      "instrumentationDifferingPath": null
+    },
+    {
+      "successful": 48,
+      "attempted": 48,
+      "physicalStep": 7172,
+      "authority": [
+        "b14898a77f551b630d0bbe57032a4018d4fda94e9d3a0e8e56f156085237b049",
+        "b14898a77f551b630d0bbe57032a4018d4fda94e9d3a0e8e56f156085237b049",
+        "b14898a77f551b630d0bbe57032a4018d4fda94e9d3a0e8e56f156085237b049"
+      ],
+      "gameSaveHashes": [
+        "89e2d61c333982e6",
+        "89e2d61c333982e6",
+        "89e2d61c333982e6"
+      ],
+      "planetRng": [
+        [
+          853307282,
+          170103851,
+          -1465189217,
+          -11891169
+        ],
+        [
+          853307282,
+          170103851,
+          -1465189217,
+          -11891169
+        ],
+        [
+          853307282,
+          170103851,
+          -1465189217,
+          -11891169
+        ]
+      ],
+      "differingPath": null,
+      "instrumentationDifferingPath": null
+    },
+    {
+      "successful": 480,
+      "attempted": 480,
+      "physicalStep": 7604,
+      "authority": [
+        "95f275a81e46053192b4ffb68e6eef80521bbd436d0c998ca4862dd8e87f2884",
+        "95f275a81e46053192b4ffb68e6eef80521bbd436d0c998ca4862dd8e87f2884",
+        "95f275a81e46053192b4ffb68e6eef80521bbd436d0c998ca4862dd8e87f2884"
+      ],
+      "gameSaveHashes": [
+        "307c6746a9a0e6e2",
+        "307c6746a9a0e6e2",
+        "307c6746a9a0e6e2"
+      ],
+      "planetRng": [
+        [
+          -1396187681,
+          939605509,
+          900281752,
+          -11773110
+        ],
+        [
+          -1396187681,
+          939605509,
+          900281752,
+          -11773110
+        ],
+        [
+          -1396187681,
+          939605509,
+          900281752,
+          -11773110
+        ]
+      ],
+      "differingPath": null,
+      "instrumentationDifferingPath": null
+    }
+  ]
+}
+PASS tests/fixtures/mature.s2w.txt 0 successful steps 99be953c8ecfffe2f9ed1b84fd577c6b35e7961de75bc62f2b2f2b63d1569255
+PASS tests/fixtures/mature.s2w.txt 48 successful steps b14898a77f551b630d0bbe57032a4018d4fda94e9d3a0e8e56f156085237b049
+PASS tests/fixtures/mature.s2w.txt 480 successful steps 95f275a81e46053192b4ffb68e6eef80521bbd436d0c998ca4862dd8e87f2884
+PASS execution envelopes match
+EXIT 0
+=== living
+{
+  "protocol": "EXEC-PARITY A / DIR-D178",
+  "classification": "CORE-MODEL repeatability",
+  "fixture": "tests/fixtures/living.s2w.txt",
+  "revision": "d95da7fd7c160ade97e98bb24e02b96a52287937",
+  "fixtureSha256": "61d3939a8879d4fd9727af6dad1f8ab9362e6baadaf94c65847506536c925962",
+  "environment": {
+    "node": "24.23.0",
+    "v8": "13.6.233.17-node.66",
+    "platform": "linux",
+    "arch": "x64",
+    "acorn": "8.19.0",
+    "execPath": "/opt/node24230/bin/node",
+    "nodeBinarySha256": "20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7",
+    "qualified": true,
+    "referenceMismatch": []
+  },
+  "exclusions": [
+    "_job, sliced and splitSteps are in the execution envelope",
+    "stageMs is wall-time telemetry",
+    "_noise is executable code rebuilt from the saved seed; its source hash and seed are in the execution envelope"
+  ],
+  "restored": {
+    "sliced": true,
+    "splitSteps": {
+      "kind": "absent"
+    },
+    "pending": {
+      "half": {
+        "kind": "absent"
+      },
+      "descriptor": {
+        "id": 0,
+        "kind": "Object",
+        "props": [
+          [
+            "i",
+            7,
+            {
+              "number": "4028000000000000"
+            }
+          ],
+          [
+            "n",
+            7,
+            {
+              "number": "4030000000000000"
+            }
+          ],
+          [
+            "nm",
+            7,
+            {
+              "number": "4024000000000000"
+            }
+          ],
+          [
+            "sl",
+            7,
+            {
+              "number": "3ff0000000000000"
+            }
+          ],
+          [
+            "gy",
+            7,
+            {
+              "number": "4020000000000000"
+            }
+          ],
+          [
+            "mature",
+            7,
+            false
+          ]
+        ]
+      },
+      "job": {
+        "kind": "pending",
+        "phases": [
+          {
+            "kind": "generator",
+            "code": "173153694d2b2cd8f179c50bdfc10f36ec2b7939eabd03b6327cb90961d9d953",
+            "setup": "fa0899cd4a4b8b734a0ddcdb2b83ccb934fdc6a4e208c63138184247315891e5",
+            "started": false
+          },
+          {
+            "kind": "call",
+            "code": "5bf86df989d931b6a008f7223c1302642b19d12276508ac301382ec4886156d0",
+            "free": null
+          },
+          {
+            "kind": "call",
+            "code": "3c95cfec4e04aa1d2e72315899a009af1d4042fd5a4221dee8d5035232b7f4dd",
+            "free": null
+          },
+          {
+            "kind": "call",
+            "code": "70a042af38a1a114ea4f8bb09fd1dfc76bec969fab41d4da0b210027365a6b16",
+            "free": null
+          }
+        ]
+      }
+    },
+    "step": 14516
+  },
+  "policy": {
+    "sliced": false,
+    "splitSteps": false,
+    "geo": 0,
+    "switches": {
+      "globals": {
+        "plants": false,
+        "predators": false,
+        "fungi": false,
+        "trade": false,
+        "emissions": false,
+        "herds": false
+      },
+      "statics": {
+        "OFF_FORGET": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_HOME": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_IDEAS": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_NAMES": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_NEED": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_SPLIT": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_SPREAD": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_SUCCESSION": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_TEACH": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_TONGUE": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_TOWNS": {
+          "defined": false,
+          "enabled": false
+        },
+        "OFF_VOICE": {
+          "defined": false,
+          "enabled": false
+        }
+      },
+      "subsystem": {
+        "boats": {
+          "all": false,
+          "war": false
+        },
+        "calamity": {
+          "all": false
+        },
+        "campaign": {
+          "all": false
+        },
+        "chronicle": {
+          "annals": false
+        },
+        "diplomacy": {
+          "all": false,
+          "deep": false
+        },
+        "disease": {
+          "all": false
+        },
+        "insight": {
+          "all": false
+        },
+        "ledger": {
+          "all": false
+        },
+        "lives": {
+          "all": false
+        },
+        "mark": {
+          "all": false
+        },
+        "omens": {
+          "all": false
+        },
+        "persons": {
+          "all": false,
+          "decide": false
+        },
+        "society": {},
+        "tellings": {
+          "all": false,
+          "wide": false,
+          "voice": false
+        },
+        "thought": {
+          "all": false
+        },
+        "tools": {
+          "all": false
+        },
+        "wonders": {
+          "all": false
+        },
+        "works": {
+          "shape": false,
+          "learning": false
+        }
+      }
+    },
+    "reconstructedNoise": {
+      "code": "d03d4bfb910a500a23be39ee7e40c7b30aa70d1f73c7a493b726331191073cb4",
+      "seed": 1102
+    }
+  },
+  "envelopeSha256": [
+    "9f2dec45c4b3881f64f9768fc035c6e8e6bfb15e0353c249ea006d67c1d9b7fa",
+    "9f2dec45c4b3881f64f9768fc035c6e8e6bfb15e0353c249ea006d67c1d9b7fa"
+  ],
+  "envelopeDifference": null,
+  "rows": [
+    {
+      "successful": 0,
+      "attempted": 0,
+      "physicalStep": 14516,
+      "authority": [
+        "d0bc3977e5e0fabbeeeee26c6f2b069d95e2ec095185946d27cd5e1d6db120b6",
+        "d0bc3977e5e0fabbeeeee26c6f2b069d95e2ec095185946d27cd5e1d6db120b6",
+        "d0bc3977e5e0fabbeeeee26c6f2b069d95e2ec095185946d27cd5e1d6db120b6"
+      ],
+      "gameSaveHashes": [
+        "456ba776eb040e76",
+        "456ba776eb040e76",
+        "456ba776eb040e76"
+      ],
+      "planetRng": [
+        [
+          1133691902,
+          -62250415,
+          1807764087,
+          -351918486
+        ],
+        [
+          1133691902,
+          -62250415,
+          1807764087,
+          -351918486
+        ],
+        [
+          1133691902,
+          -62250415,
+          1807764087,
+          -351918486
+        ]
+      ],
+      "differingPath": null,
+      "instrumentationDifferingPath": null
+    },
+    {
+      "successful": 48,
+      "attempted": 48,
+      "physicalStep": 14564,
+      "authority": [
+        "5cdcc1e59fcc8c41db5d1673046d6bad7ae4919d5a8835e40f00032fde096a14",
+        "5cdcc1e59fcc8c41db5d1673046d6bad7ae4919d5a8835e40f00032fde096a14",
+        "5cdcc1e59fcc8c41db5d1673046d6bad7ae4919d5a8835e40f00032fde096a14"
+      ],
+      "gameSaveHashes": [
+        "eca4abe3fb7c0fe4",
+        "eca4abe3fb7c0fe4",
+        "eca4abe3fb7c0fe4"
+      ],
+      "planetRng": [
+        [
+          -890834529,
+          -1843793915,
+          -222101066,
+          -351902023
+        ],
+        [
+          -890834529,
+          -1843793915,
+          -222101066,
+          -351902023
+        ],
+        [
+          -890834529,
+          -1843793915,
+          -222101066,
+          -351902023
+        ]
+      ],
+      "differingPath": null,
+      "instrumentationDifferingPath": null
+    },
+    {
+      "successful": 480,
+      "attempted": 480,
+      "physicalStep": 14996,
+      "authority": [
+        "87a1d3a2d28f7da609d5af616f6aa4161b1c8d0c830b4ac88d7e2fd1d62d106f",
+        "87a1d3a2d28f7da609d5af616f6aa4161b1c8d0c830b4ac88d7e2fd1d62d106f",
+        "87a1d3a2d28f7da609d5af616f6aa4161b1c8d0c830b4ac88d7e2fd1d62d106f"
+      ],
+      "gameSaveHashes": [
+        "0eba78ca69ba8ac5",
+        "0eba78ca69ba8ac5",
+        "0eba78ca69ba8ac5"
+      ],
+      "planetRng": [
+        [
+          1647250205,
+          763581688,
+          -1181598346,
+          -351799882
+        ],
+        [
+          1647250205,
+          763581688,
+          -1181598346,
+          -351799882
+        ],
+        [
+          1647250205,
+          763581688,
+          -1181598346,
+          -351799882
+        ]
+      ],
+      "differingPath": null,
+      "instrumentationDifferingPath": null
+    }
+  ]
+}
+PASS tests/fixtures/living.s2w.txt 0 successful steps d0bc3977e5e0fabbeeeee26c6f2b069d95e2ec095185946d27cd5e1d6db120b6
+PASS tests/fixtures/living.s2w.txt 48 successful steps 5cdcc1e59fcc8c41db5d1673046d6bad7ae4919d5a8835e40f00032fde096a14
+PASS tests/fixtures/living.s2w.txt 480 successful steps 87a1d3a2d28f7da609d5af616f6aa4161b1c8d0c830b4ac88d7e2fd1d62d106f
+PASS execution envelopes match
+EXIT 0

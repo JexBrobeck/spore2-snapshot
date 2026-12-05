@@ -1,0 +1,46 @@
+99629db2f856276865122d067fd3e200d3637300
+v24.23.0
+RECORDED settled baseline 0/1/5/10/30
+RECORDED settled enabled 0/1/5/10/30
+RECORDED settled reverted 0/1/5/10/30
+PASS baseline/reverted state and RNG settled
+RECORDED mature baseline 0/1/5/10/30
+RECORDED mature enabled 0/1/5/10/30
+RECORDED mature reverted 0/1/5/10/30
+PASS baseline/reverted state and RNG mature
+RECORDED wartorn baseline 0/1/5/10/30
+RECORDED wartorn enabled 0/1/5/10/30
+RECORDED wartorn reverted 0/1/5/10/30
+PASS baseline/reverted state and RNG wartorn
+RECORDED realms baseline 0/1/5/10/30
+RECORDED realms enabled 0/1/5/10/30
+RECORDED realms reverted 0/1/5/10/30
+PASS baseline/reverted state and RNG realms
+RECORDED ancient baseline 0/1/5/10/30
+RECORDED ancient enabled 0/1/5/10/30
+RECORDED ancient reverted 0/1/5/10/30
+PASS baseline/reverted state and RNG ancient
+EXIT matrix 0
+Spore 2 tests — full
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/opt/node24230/bin/node","nodeBinarySha256":"20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7","qualified":true,"mismatch":null}
+ok model t_loadorder                  5 passed  0 failed  0.4 s
+ok model t_settle_landing            10 passed  0 failed  0.1 s
+ok model t_settle_transactions        7 passed  0 failed  0.4 s
+ok model t_settle_resume              9 passed  0 failed  3.0 s
+ok model t_settle_a                  26 passed  0 failed  0.1 s
+ok model t_settle_sack                7 passed  0 failed  0.7 s
+ok model t_settle_exposure           17 passed  0 failed  1.1 s
+ok model t_settle_d_controls          8 passed  0 failed  0.3 s
+
+Test                              Result  Passed Failed  Time
+model t_loadorder                 ok               5      0  0.4 s
+model t_settle_landing            ok              10      0  0.1 s
+model t_settle_transactions       ok               7      0  0.4 s
+model t_settle_resume             ok               9      0  3.0 s
+model t_settle_a                  ok              26      0  0.1 s
+model t_settle_sack               ok               7      0  0.7 s
+model t_settle_exposure           ok              17      0  1.1 s
+model t_settle_d_controls         ok               8      0  0.3 s
+
+ALL GREEN: 8 of 8 tests, 89 checks passed, 0 failed, 0 skipped.
+EXIT mech 0

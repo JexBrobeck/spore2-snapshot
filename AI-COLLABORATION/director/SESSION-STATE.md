@@ -23,20 +23,20 @@
 | # | Candidate | Owner | Pin | Status | Next required step |
 |---|---|---|---|---|---|
 | 1 | SAVE-SAFETY / SIM-FIX-001A / WATCH-PURITY F01–F04a | — | merged | **merged** | — |
-| 2 | WATCH-PURITY-QUAL-001 (M1 row 5) | Codex | final M1 pin | **next** | One consolidated long passive watch: fingerprint and RNG unchanged; Roamer effective |
-| 3 | SETTLE-001 | Codex + Director (Linux side) | SPEC-SETTLE-001 frozen; A–C approved | **stage D authorized** (DIR-D176) | D-1…D-4 under §13; `sp.pop` is animal-only (`sim.js:3842–3862`), so the cross-check covers animals only |
-| 4 | EXEC-PARITY-001 | Codex | design approved (DIR-D178) | **stage A authorized** | Harness + execution with EP-C01–C04 |
+| 2 | WATCH-PURITY-QUAL-001 (M1 row 5) | Codex | `bad45ff`; local `444937a` | **reported, not pushed** (DIR-D181) | Push to `codex/watch-purity-qual`, then audit; re-run on the final M1 pin |
+| 3 | SETTLE-001 | Codex + Director (Linux side) | SPEC-SETTLE-001 frozen; A–C approved | **stage D `99629db`: Linux qualified** (DIR-D181) | GPT-6.2 audit; Codex pushes Windows output JSON for the hash cross-check; production activation is a separate decision |
+| 4 | EXEC-PARITY-001 | Codex | design approved (DIR-D178) | **stage A `d95da7f`: Linux qualified, hashes = Windows** (DIR-D181) | GPT-6.2 audit, then stage B |
 | 5 | CAL-PILOT-001 | Codex | infra `26aa0c2` | research only | Fix HA3-04a–d before readiness |
 
 ## Lane C — evidence and documentation (AbacusAI Bot, DIR-D178)
 | # | Item | Status | Next |
 |---|---|---|---|
-| 1 | Legacy action inventory | **delivered** `abacus/legacy-inventory@87718b4`, attached (DIR-D180) | Runtime crawl belongs to E-10 in the build |
+| 1 | Legacy action inventory | **delivered** v2.1 `58bdd76` (v1 `87718b4` kept), attached (DIR-D180/D181) | Runtime crawl belongs to E-10 in the build |
 | 2 | HA3-01 `sp.pop` addition | in progress | Push on an `abacus/` branch |
 | 3 | Superseded-by headers (AUDIT-LEDGER, BRANCH-MAP-001 README, and the others assigned) | in progress | Draft on an `abacus/` branch; Director commits to the records |
 
 ## Auditor queue (GPT-6.2)
-**SPEC-EXPERIMENT-001 freeze review** (draft + Amendment A + A-10 appendix), LAYOUT-SHELL harness r3 when pushed, WATCH-PURITY-QUAL, SETTLE stage D, EXEC-PARITY stage A.
+**SPEC-EXPERIMENT-001 freeze review** (draft + Amendment A + A-10 appendix `58bdd76`), **EXEC-PARITY stage A `d95da7f`**, **SETTLE stage D `99629db`**, LAYOUT-SHELL harness r3 when pushed, WATCH-PURITY-QUAL once pushed.
 
 ## M1 exit checklist (TRAJECTORY-001 + frozen amendments; DIR-D150)
 | # | Exit condition | State | Evidence or next step |

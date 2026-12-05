@@ -1,0 +1,37 @@
+[
+  {
+    "elapsed": 0,
+    "state": true,
+    "rng": true,
+    "enabledSameState": false,
+    "enabledSameRng": true
+  },
+  {
+    "elapsed": 1,
+    "state": true,
+    "rng": true,
+    "enabledSameState": false,
+    "enabledSameRng": false
+  },
+  {
+    "elapsed": 5,
+    "state": true,
+    "rng": true,
+    "enabledSameState": false,
+    "enabledSameRng": false
+  },
+  {
+    "elapsed": 10,
+    "state": true,
+    "rng": true,
+    "enabledSameState": false,
+    "enabledSameRng": false
+  },
+  {
+    "elapsed": 30,
+    "state": true,
+    "rng": true,
+    "enabledSameState": false,
+    "enabledSameRng": false
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "classification": "CORE-MODEL",
+  "protocol": "DIR-D176 §13",
+  "referenceRevision": "051d63b7c7296cef1b72a564df51c5300d0551ba",
+  "sourceRevision": "99629db2f856276865122d067fd3e200d3637300",
+  "environment": {
+    "ok": true,
+    "reasons": [],
+    "environment": {
+      "node": "24.23.0",
+      "v8": "13.6.233.17-node.66",
+      "platform": "linux",
+      "arch": "x64",
+      "acorn": "8.19.0",
+      "execPath": "/opt/node24230/bin/node",
+      "nodeBinarySha256": "20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7"
+    },
+    "executed": false,
+    "skipped": []
+  },
+  "fixtures": [
+    "settled",
+    "mature",
+    "wartorn",
+    "realms",
+    "ancient"
+  ],
+  "horizons": [
+    0,
+    1,
+    5,
+    10,
+    30
+  ]
+}
