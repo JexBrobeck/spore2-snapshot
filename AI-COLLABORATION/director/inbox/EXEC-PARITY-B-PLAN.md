@@ -1,6 +1,18 @@
 # EXEC-PARITY Stage B · Played-world repeatability and event attribution
 
-Design draft for review. This stage measures the actual browser scheduler and its authority boundaries. Stage A `d95da7f` is Linux-qualified in DIR-D181 (`e0b58d2`). This draft extends `ac03c3b` and incorporates the independent audit's EP-F01–F04 and EP-C01–C04. Before running Stage B, freeze the production SHA containing accepted WP-F04/a and Save Safety, record ancestry and file hashes, and qualify the browser observation harness. The audited starting candidate is `bad45ff`. No implementation or execution is authorized by this draft.
+DIR-D185 authorizes tests-only harness preparation. This stage measures the actual browser scheduler and its authority boundaries. Stage A `d95da7f` is Linux-qualified in DIR-D181 (`e0b58d2`). This draft extends `ac03c3b` and incorporates the independent audit's EP-F01–F04 and EP-C01–C04. Before running Stage B, freeze the production SHA containing accepted WP-F04/a and Save Safety, record ancestry and file hashes, and qualify the browser observation harness. The harness preparation starts from the audited `bad45ff` source.
+
+## DIR-D184 review notes
+
+- EP-B-N01. Keep current and preview selection in the comparable state and compare explicit, matched selection schedules by stable body identity. Assert each body's physical advancement and the restored Roamer and Patch bindings.
+- EP-B-N02. Keep the measurement transaction in the test runner across save/reload. Rebind the replacement document to the same transaction ID and validate the pending half before the next attempt.
+- EP-B-N03. Attribute `__test.step()` to manual attempts. Exercise save holds separately with the production running frame clock and require frame-driven completions before and after an observed held frame.
+- EP-B-N04. Carry EP-A-N02 and EP-A-N03 forward through explicit physical-step increments and independent browser contexts or processes. Use unprobed terminal twins as observation controls.
+- EP-B-N05. Preserve the first reproducible oracle violation as a finding. Production scheduler changes and CAL bridge qualification require separate decisions.
+
+The Normal-mode income oracle adds each eligible body's contribution in production body order, starting from `0.1`. The mature/realms one-artifact and three-artifact fixture pays approximately 0.70 in one completed system step. Evaluate the actual floating-point sum. Include a natural first-Roamer path alongside the preinstalled positive control.
+
+Harness preparation checks run with `node tests/t_exec_parity_b_harness.js` and `node tests/serve.js tests/v_exec_parity_b_probe.js`. They cover the independent transaction oracle and a one-attempt paired browser smoke test. The played-world matrix, real held-save and reload cases, and complete event attribution remain qualification work.
 
 ## Fixtures and repeatability arms
 
