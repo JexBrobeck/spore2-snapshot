@@ -199,13 +199,15 @@
   }
   function paintArm() {
     const a = armInfo(); arm.hidden = !a;
-    if (a) { armText.textContent = a.text; arm.dataset.tool = a.tool;
+    /* A-3: the notice names the tool but is NOT a tool control. It used to carry data-tool, so a tap on Cancel — or
+       anywhere on the notice — bubbled to powers.js's document handler and re-armed the very tool it was disarming. */
+    if (a) { armText.textContent = a.text; arm.dataset.armed = a.tool; delete arm.dataset.tool;
       arm.querySelector('.fr-arm-x').setAttribute('aria-label', 'Cancel ' + a.label + (a.twoStage ? ': stops the remaining tap' : '') + ' (Escape)'); }
     stage.classList.toggle('armed', !!a);
     window.__atlasArm = a;
   }
   // Cancel presses the existing tool button, which is what disarms it; no new effect is invented here
-  arm.querySelector('.fr-arm-x').addEventListener('click', () => { const b = armedBtn(); if (b) b.click(); paintArm(); });
+  arm.querySelector('.fr-arm-x').addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); const b = armedBtn(); if (b) b.click(); paintArm(); });
   /* A document-wide attribute observer fires on every simulation-driven DOM change; instead the armed state is read
      after a real tool click and on the same 800 ms beat as the rail. Cheap, and it cannot saturate the page. */
   document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('[data-tool]')) setTimeout(paintArm, 0); }, true);
