@@ -1,0 +1,11 @@
+M-400-a captured 0 completed steps
+M-400-b captured 0 completed steps
+M-400-a captured 48 completed steps
+M-400-b captured 48 completed steps
+M-400-b captured 480 completed steps
+M-400-a captured 480 completed steps
+FAIL M-400-a transaction oracle and exposures — [{"order":325,"error":"unexpected authority during deterministic run"}]
+FAIL M-400-b transaction oracle and exposures — [{"order":273,"error":"unexpected authority during deterministic run"}]
+FAIL M-400 independently opened browser twins — $.248.before.hold
+page errors: none
+runner: 0 passed, 3 failed (returned counts) — FAILED: 3 check(s) failed

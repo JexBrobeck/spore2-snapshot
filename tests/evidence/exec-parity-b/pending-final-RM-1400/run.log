@@ -1,0 +1,10 @@
+PASS RM-1400-M-hold-continue pending transaction — same external window completed
+PASS RM-1400-M-hold-reload pending transaction — same external window completed
+FAIL RM-1400-M-switch-continue pending transaction — R: physical advancement 2/1
+FAIL RM-1400-M-switch-reload pending transaction — R: physical advancement 2/1
+PASS RM-1400-R-hold-continue pending transaction — same external window completed
+PASS RM-1400-R-hold-reload pending transaction — same external window completed
+FAIL RM-1400-R-switch-continue pending transaction — M: physical advancement 2/1
+FAIL RM-1400-R-switch-reload pending transaction — M: physical advancement 2/1
+page errors: none
+runner: 4 passed, 4 failed (returned counts) — FAILED: 4 check(s) failed
