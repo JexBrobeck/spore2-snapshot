@@ -895,6 +895,8 @@ module.exports = async (page, log, meta) => {
     await O.arm();
     const centre = await rq(() => { const r = window.__ls.activeWorld().rect; return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; });
     const unmiss = o => (o && o.missing ? o.missing : []);
+    /* three-state AND: any false fails; otherwise an unobservable term makes the whole claim INCONCLUSIVE */
+    const and3 = (...vals) => vals.some(v => v === false) ? false : vals.every(v => v === true) ? true : null;
     let pinchMatrix = [];
     const pinchAt = async (label, opt) => {
       const p = opt || {};
@@ -906,10 +908,23 @@ module.exports = async (page, log, meta) => {
       const moved = O.cameraMoved(before, after, { axis: 'z' });
       const delta = O.cameraDelta(before, after, 'z');
       const act = O.activationDelta(before, after);
+      const noSel = O.noSelection(after);
+      /* "a pinch must not select" is about the pinch, not about a selection that was already on screen: compare the
+         selection digest across the gesture. An absolute "nothing is selected" would fail for ever on a page that had a
+         tile selected before the pinch, and could never pass for the wrong reason either. */
+      const selSame = before && after && before.selected && after.selected ? before.selected.digest === after.selected.digest : null;
       const trays = O.openTrays(after) || [];
-      const row = { label, delivered: r.delivered, z: [before.camera && before.camera.z, after.camera && after.camera.z], delta, moved, act, trays, missing: unmiss(after) };
+      const row = { label, delivered: r.delivered, z: [before.camera && before.camera.z, after.camera && after.camera.z], delta, moved, noSel, selSame, act, trays, missing: unmiss(after) };
+      /* LS-R3-01: one row, one verdict, and the verdict stays ON the row so the aggregate can read it. false when a
+         delivered gesture visibly did the wrong thing; null when the observation is missing. "A pinch must not select"
+         is read from the selection itself, not from the activation proxy (LS-R3-02), which is null on this page. */
+      row.ok = !r.delivered ? null
+        : (moved !== true || selSame !== true) ? false
+        : (p.tray ? trays.length !== 1 : trays.length !== 0) ? false
+        : (p.dir && delta !== null && Math.sign(delta) !== p.dir) ? false
+        : true;
       pinchMatrix.push(row);
-      return { ok: r.delivered ? !!(moved === true && act === 0 && (p.tray ? trays.length === 1 : trays.length === 0) && (p.dir ? Math.sign(delta) === p.dir : true)) : null, row, before, after };
+      return { ok: row.ok, row, before, after };
     };
     /* A-2 matrix: in and out, both scale boundaries, and with the Atlas, Journal and Place trays open */
     const pinOut = await pinchAt('out', { fromGap: 60, toGap: 180, dir: 1 });
@@ -930,7 +945,13 @@ module.exports = async (page, log, meta) => {
       await rq(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
       await s(350);
     }
-    assert('S-05.pinch', pinchMatrix.length >= 6 && pinchMatrix.every(r => r.skipped || r.ok !== null) ? (pinchMatrix.filter(r => !r.skipped).every(r => r.ok === true)) : null,
+    /* aggregate the verdicts as recorded, never recomputed: one false fails the matrix; any row that is unobservable,
+       undelivered or skipped (a tray whose dock button this build does not have) leaves it INCONCLUSIVE, because the
+       matrix was not fully measured. The old test read r.ok, which no row ever carried, so this assertion could only
+       ever be null. */
+    const pinchVerdicts = pinchMatrix.map(r => (r.ok === undefined ? null : r.ok));
+    const pinchAggregate = pinchVerdicts.some(v => v === false) ? false : pinchVerdicts.every(v => v === true) ? true : null;
+    assert('S-05.pinch', pinchMatrix.length >= 6 ? pinchAggregate : false,
       J({ matrix: pinchMatrix, note: 'A-2: in and out, both boundaries, and with the Atlas, Journal and Place trays open; a tray may not swallow the pinch and a pinch may not select' }));
     assert('S-05.pinchIn', pinIn.ok, J(pinIn.row || null));
     assert('S-05.pinchBoundary', hi.ok === null && lo.ok === null ? (caps.multitouch ? false : null) : !!(hi.ok || lo.ok), J({ hi: hi.row || null, lo: lo.row || null }));
@@ -985,7 +1006,7 @@ module.exports = async (page, log, meta) => {
       const lasted = O.guardLasted(b1, 300);
       const act = O.activationDelta(b0, b1);
       guardRow = { delivered: r.delivered, lasted, act, guard: b1.guard, missing: unmiss(b1) };
-      guardRow.ok = lasted === null ? (act === 0 ? null : false) : !!(lasted && act === 0);
+      guardRow.ok = and3(lasted, act === null ? null : act === 0);
     }
     assert('S-05.guard', caps.multitouch ? (guardRow.delivered ? guardRow.ok : null) : null, J({ ...guardRow, note: 'the guard must still be raised 350 ms after the first release, with no activation' }));
 
@@ -1000,7 +1021,7 @@ module.exports = async (page, log, meta) => {
       await s(400);
       const c2 = await O.collect();
       cancelRow = { delivered: r.delivered, afterCancel: O.activationDelta(c0, c1), freshOnce: O.exactlyOnce(c1, c2) };
-      cancelRow.ok = cancelRow.afterCancel === 0 && cancelRow.freshOnce === true;
+      cancelRow.ok = and3(cancelRow.afterCancel === null ? null : cancelRow.afterCancel === 0, cancelRow.freshOnce);
     }
     assert('S-05.cancel', caps.cancel ? (cancelRow.delivered ? cancelRow.ok : null) : null, J(cancelRow));
 
@@ -1418,17 +1439,33 @@ module.exports = async (page, log, meta) => {
     J({ parity, note: 'the same intervention from the same fixture must reach the SAME authority state as recorded on main — not merely "something changed"' }));
 
   /* allowlist: two modes — tests-only against 051d63b, production candidate against bad45ff */
+  /* LS-R3-05: the allowlist is executable, in two modes. Both resolve the base commit, require it to be an ancestor of
+     HEAD and read the real diff; the prod mode additionally requires the base to be the production commit the build
+     starts from (bad45ff), so "production allowlist" is a measured claim about this branch, not a second name for the
+     tests-only one. In both modes one changed path outside the preflight directory fails the row, a diff that changed
+     nothing is not a pass, and a check that cannot run (no git, bad ref) is INCONCLUSIVE rather than green. */
   const allow = (() => {
     const mode = process.env.ALLOW_MODE || 'tests';
-    /* the branch is cut from bad45ff, so both modes compare against the base this harness actually sits on */
+    if (mode !== 'tests' && mode !== 'prod') return { mode, executable: false, ok: null, why: 'ALLOW_MODE must be tests or prod' };
     const baseSha = process.env.ALLOW_BASE || 'bad45ff';
-    const allowRoots = mode === 'prod' ? ['AI-COLLABORATION/preflight/layout-shell-001/', 'AI-COLLABORATION/preflight/'] : ['AI-COLLABORATION/preflight/layout-shell-001/'];
+    const root = 'AI-COLLABORATION/preflight/layout-shell-001/';
+    const run = cmd => cp.execSync(cmd, { cwd: ROOT, encoding: 'utf8' }).trim();
     try {
-      const files = cp.execSync(`git diff --name-only ${baseSha}..HEAD`, { cwd: ROOT, encoding: 'utf8' }).split('\n').map(x => x.trim()).filter(Boolean);
-      const outside = files.filter(f => !allowRoots.some(p => f.startsWith(p)));
-      const prod = files.filter(f => !f.startsWith('AI-COLLABORATION/'));
-      return { mode, baseSha, files: files.length, productionFiles: prod, outside, ok: outside.length === 0 };
-    } catch (e) { return { mode, baseSha, ok: null, why: String((e && e.message) || e) }; }
+      /* no rev-parse `^{commit}` here: on Windows a shell may eat the caret (measured: "fatal: Needed a single revision") */
+      const base = run(`git rev-parse --verify ${baseSha}`);
+      const head = run('git rev-parse HEAD');
+      const prodBase = run('git rev-parse --verify bad45ff');
+      let ancestor = true;
+      try { cp.execSync(`git merge-base --is-ancestor ${base} HEAD`, { cwd: ROOT, stdio: 'ignore' }); } catch (e) { ancestor = false; }
+      const files = run(`git diff --name-only ${base} HEAD`).split('\n').map(x => x.trim()).filter(Boolean);
+      const outside = files.filter(f => !f.startsWith(root));
+      const production = files.filter(f => !f.startsWith('AI-COLLABORATION/'));
+      const isProdBase = base === prodBase;
+      const ok = ancestor && files.length > 0 && outside.length === 0 && production.length === 0
+        && (mode !== 'prod' || isProdBase);
+      return { mode, executable: true, baseSha, base, head, prodBase, isProdBase, ancestor, files: files.length,
+        changed: files, productionFiles: production, outside, ok };
+    } catch (e) { return { mode, baseSha, executable: false, ok: null, why: String((e && e.message) || e) }; }
   })();
   assert('S-10.allowlist', phone ? allow.ok : null, J(allow));
 

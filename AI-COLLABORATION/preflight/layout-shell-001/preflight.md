@@ -44,6 +44,30 @@ Three harness defects this round found in its own work, and fixed:
   lines said installed. Found by rerunning the audit at the delivered blob; fixed (runner blob `e902ff9…`), and the
   audit now reports `5/6 installed` for the DIR-D175 plants instead of `0/35`.
 
+## r4 — LS-R3-01, LS-R3-02, LS-R3-05 (DIR-D185 §1)
+
+Three findings, three changes; nothing else in the harness was rewritten and the product files are still byte-identical
+to `bad45ff` (`S-10.allowlist` proves it on this branch). Measured at 430×932, Chromium, after the change:
+
+| finding | what was wrong (measured) | what changed | measured after |
+| --- | --- | --- | --- |
+| **01 — pinch aggregation** | `pinchAt()` returned its verdict but never stored it on the matrix row, so `S-05.pinch` read `r.ok` on rows that carried no `ok`; the assertion could only ever be `null`, whatever the rows did | each row carries its own three-state verdict, and the matrix aggregates **those** verdicts: one `false` fails it, any unobservable / undelivered / skipped row leaves it INCONCLUSIVE. "A pinch must not select" is read from the selection digest across the gesture, not from an absolute "nothing is selected" (which a pre-existing selection would fail for ever) and not from the activation proxy | `S-05.pinch` now reports four delivered rows with verdicts and three tray rows `skipped: no dock button`; `boundary-lo` is `ok:false` because the selection digest changed across it — a real main defect the old null hid |
+| **02 — activation-count proxy marked unobservable** | `collect()` published `st.act` — a count of *changes of the selection signature* — as `activations.count`. A re-render, a probe refresh or a tray closing produces one, so it is not an activation, and `exactlyOnce` / `activationDelta` built on it claimed a measurement the page does not make | the contract field is `null`, `missing` carries `activations`, and the proxy is reported beside it as `activationsProxy` with what it really counts. The S-05 rows that combine it use a three-state AND | `S-05.guard` INCONCLUSIVE (its guard lifetime is still measured and true), `S-05.cancel` INCONCLUSIVE, `S-05.tap` INCONCLUSIVE. The gesture fixture keeps its own real counter and its predicates are unchanged |
+| **05 — executable production allowlist** | the row shelled out to `git diff bad45ff..HEAD` in both modes, and `prod` allowed all of `AI-COLLABORATION/preflight/` — the same set as tests mode, so the mode proved nothing about production | it resolves the base commit, requires it to be an ancestor of HEAD, reads the real diff, fails on any path outside this preflight directory or any non-`AI-COLLABORATION/` path, refuses an empty diff, and in `prod` mode additionally requires the base to be the production commit (`bad45ff`). A check that cannot run (no git, unknown mode, bad ref) is `ok:null` | tests mode `ok:true`; `ALLOW_MODE=prod` `ok:true`, `isProdBase:true`, `productionFiles:[]` (`r4-checks-430x932-chromium-only-S+10-allow-prod.log`) |
+
+Two smaller consequences of the same work, both necessary for those verdicts to be honest: `and3()` (three-state AND) so a
+claim built on an unobservable term is INCONCLUSIVE rather than a failure it cannot justify, and — found while running it —
+a `rev-parse` that used `^{commit}`, which a Windows shell ate ("fatal: Needed a single revision"); it now resolves the
+plain ref. The runner's log names also carry the `ONLY` scope and the allowlist mode, because a scoped or prod-mode run
+overwrote the full tests-mode log of the same viewport and lost the S-05 evidence.
+
+Only 430×932 was rerun in this round. The other viewports' r3 numbers below stand as r3 evidence; by construction the
+verdicts of `S-05.guard`, `S-05.cancel` and `S-05.tap` become INCONCLUSIVE at every viewport, because the field they read is
+now `null` everywhere.
+
+`LS-R3-03`, `-04` and `-06` are **not** in this round. The directive names 01, 02 and 05 and says "fix only LS-R3-01 to
+LS-R3-06"; the text of the other three is not in this repository, so nothing here claims or reclassifies them.
+
 ## Runs at the delivered blobs (application `bad45ff`)
 
 Matrix, Chromium (`r3-checks-*.log`, full per-assertion detail in each log; counts are assertions, not sections):
@@ -161,12 +185,22 @@ twin always runs the whole suite, so credit is still judged against a complete, 
 
 ## Delivered blobs
 
+r4 (this branch, the three findings above):
+
+```
+check-layout-shell.js        632d65e318f98ee0bd1761aa92aa835e5b3cfa7e  (1548 lines)
+ls-oracles.js                489ddd156d3e09d9ca55f39fdb7175b5de4c5ed1  (260 lines)
+run-layout-shell.js          89f0d9fe2eef3ba05a33fd360db1305617bf0135  (209 lines)
+requirements-inventory.json  6c7d61880e3f5b5ce164e557051a0855955fe9ea  (99 rows, unchanged)
+baseline-main.json           0c648052ec4f3d7e416cd191486320ab49a140a4  (captured at bad45ff, unchanged)
+```
+
+r3 (kept for the record):
+
 ```
 check-layout-shell.js        400e9f726812deda540306ac92cd501a75b861b9
 ls-oracles.js                1e34f505d056f15f7c7476ac2543cbe868f36197  (255 lines)
 run-layout-shell.js          e902ff9bc96b255df6f7c8d526f66ed2a980e4ce
-requirements-inventory.json  6c7d61880e3f5b5ce164e557051a0855955fe9ea  (99 rows)
-baseline-main.json           0c648052ec4f3d7e416cd191486320ab49a140a4  (captured at bad45ff)
 ```
 
 The matrix and control logs were produced by `run-layout-shell.js` at `e0d63bf…`; `e902ff9…` differs from it only in the

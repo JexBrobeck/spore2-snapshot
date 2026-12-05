@@ -117,7 +117,11 @@ async function runOne(base, browserName, W, H, plant, fixtureName) {
     try {
       fs.mkdirSync(LOGDIR, { recursive: true });
       /* LS-H09: keep the round's logs beside the b5d96f3 ones, never instead of them */
-      const nm = `r3-checks-${W}x${H}-${browserName}${process.env.FIXTURE && process.env.FIXTURE !== 'mature' ? '-' + process.env.FIXTURE : ''}${plant ? '-plant-' + plant : ''}${process.env.CAPTURE ? '-capture' : ''}.log`;
+      /* the scope and the allowlist mode belong in the name: without them a scoped or prod-mode run overwrote the
+         full tests-mode log of the same viewport (this happened in r4 and lost the S-05 evidence) */
+      const scope = process.env.ONLY ? '-only-' + process.env.ONLY.replace(/[^A-Za-z0-9]+/g, '+') : '';
+      const allowMode = process.env.ALLOW_MODE ? '-allow-' + process.env.ALLOW_MODE : '';
+      const nm = `r4-checks-${W}x${H}-${browserName}${scope}${allowMode}${process.env.FIXTURE && process.env.FIXTURE !== 'mature' ? '-' + process.env.FIXTURE : ''}${plant ? '-plant-' + plant : ''}${process.env.CAPTURE ? '-capture' : ''}.log`;
       const prov = ['# PROVENANCE',
         `# application_sha: ${HARNESS.head}`,
         `# harness_sha: check-layout-shell.js ${HARNESS.file}`,
