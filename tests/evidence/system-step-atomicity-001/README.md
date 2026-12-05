@@ -12,3 +12,14 @@ Node 24.23.0, Chrome at /usr/bin/google-chrome, harness from Codex's Stage B (`9
 | `fix-hold-M-400` | `ce37444` | 1/1 (real frame save hold) |
 
 All 16 switch arms (MR, RM × 400, 1400 × M/R × continue/reload) pass on the fix. Not yet run here: ST-13 (planet with no animals), ST-14 (unclaimed sentinel), ST-19 (old saves with pending `_half`), ST-18 480-step unprobed twins, the planted duplicate/omitted-work mutants (ST-20), and Windows.
+
+## Round 2 (after AUD-D207)
+
+| Run | Production | Result |
+|---|---|---|
+| `fix2-pending-{MR,RM}-{400,1400}` | `117a115` (fix + SSA-A04 comment) | **10/10 each**, including the new SSA-A01 arms `*-switch-reload-switchfirst` (switch → save → reload → complete) for both owners: 8/8 switch-first arms pass |
+| `main-switchfirst-MR-400` (failing-first for SSA-A01) | main's `loop.js` | 4 pass / 6 fail: every switch arm, including both switch-first arms, "physical advancement 2/1" |
+| `mutA-owner-ignored-MR-400` (ST-20 planted: `owed = []`) | local mutant, not pushed | **0/10**: duplicate physical advancement caught on every arm |
+| `mutB-split-no-roamer-FV-400` (ST-20 planted: completion path gets a stub roamer when absent) | local mutant, not pushed | **5/6**: only `absent-split` fails; the other five pass, so the oracle is specific |
+
+Mutants keep the probe's source anchors intact, so their failures are behavioural, not instrumentation errors (a first attempt that broke the anchors was discarded as non-evidence). Still open: ST-13 (no animals), ST-14 (full unclaimed-sentinel contract), ST-18 (instrumented vs unprobed equivalence), ST-19 (old saves with pending `_half`), Windows.
