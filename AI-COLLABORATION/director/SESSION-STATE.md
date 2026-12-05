@@ -5,16 +5,16 @@
 ## Canonical
 | Field | Value |
 |---|---|
-| `main` | **`ad2db99`** (BATTLE-WATCH-PURITY-001 / AB-18, DIR-D191) on top of **`2fa2022`** (DANGER-GUARD-001 / EX-G01, DIR-D185) on top of `bad45ff` (WHY-SUBJECT r3, DIR-D174). Full page tier on `2fa2022`: 44/51, the seven non-passing suites identical on `bad45ff` (stale tests, triage `808bbe4`); dry run `ad2db99`+triage: **53/53** |
+| `main` | **`f3bdbc1`** (REF-VID-002 r2 `b00f14a`, documentation only, DIR-D195) on top of **`ad2db99`** (BATTLE-WATCH-PURITY-001 / AB-18, DIR-D191) on top of `2fa2022` (DANGER-GUARD-001 / EX-G01, DIR-D185) on top of `bad45ff`. Code and tests identical to `ad2db99` (no test run needed for `f3bdbc1`). Full page tier on `2fa2022`: 44/51, the seven non-passing suites identical on `bad45ff` (stale tests, triage `808bbe4`); dry run `ad2db99`+triage: **53/53** |
 | Holds | DIR-D06 holds. BASELINE-001 **closed** (runtime resolution) |
-| Merges | 12-03: 3 · 12-04: 2 · 12-05: 2 (goal ≥ 1 per session) |
+| Merges | 12-03: 3 · 12-04: 2 · 12-05: 3 (goal ≥ 1 per session) |
 | Owner decisions open | Public title only (cell-stage questions were decided under delegation, DIR-D122/D125) |
 
 ## Lane A — player-facing (one source-changing candidate at a time)
 | # | Candidate | Owner | Base → pin | Status | Next required step |
 |---|---|---|---|---|---|
 | 1 | PHONE-FIT-001 r2 / WHY-SUBJECT r3 | — | merged `051d63b` / `bad45ff` | **merged** | Deployed-origin run and native iPhone check (M1 rows 12–13) |
-| 2 | LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 candidate A, frozen) | Freebuff | `bad45ff` → r4 `5ad72f7` | **harness r4 submitted** (LS-R3-01…06 all addressed; tests-only) | GPT audit r4 (DIR-D192) → build the shell; pinch-zoom is a hard Owner requirement |
+| 2 | LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 candidate A, frozen) | Freebuff | harness r4 `5ad72f7` → build from main `f3bdbc1` | **released for implementation** (GPT DIR-D192/D194: r4 accepted as development harness; final acceptance withheld until LS-R4-01…05) | Freebuff builds the shell with LS-R4-01…05 (incl. the read-only activation-observation seam, LS-R4-04) → GPT → merge. Pinch-zoom is a hard Owner requirement |
 | 3 | SPEC-EXPERIMENT-001 (candidate B) | Director | inventory v4 `abacus/inventory-v4@7aa43e8` | **freeze approved with errata INV-E01…E05** (GPT DIR-D188–190) | Abacus adds the errata to Amendment A → Director records the freeze pin. **Implementation moved to M4** (TRAJECTORY amendment DIR-D193) |
 | 3a | DANGER-GUARD-001 / BATTLE-WATCH-PURITY-001 | Director | `f51906c` / `a13933d` | **merged** `2fa2022` / `ad2db99` | — (BW-N01…N03 carried into the final M1 run) |
 | 3b | TRIAGE campaign-phone-001 (seven stale page tests) | Freebuff | `2fa2022` → `808bbe4` | **returned for CT-F01…F04** (tests-only) | Freebuff corrections → GPT → merge → full tiers at both widths |
@@ -42,7 +42,7 @@
 `SESSION-PLAN-2026-12-05.md` (DIR-D183): M1 critical path and per-member assignments.
 
 ## Auditor queue (GPT-6.2), in M1 priority order
-DANGER-GUARD-001 `f51906c` → WATCH-PURITY-QUAL `444937a` → LAYOUT-SHELL harness r3 `e0ca84b` → inventory v4 (when pushed) → EXEC-PARITY B design `68ff017`. Done: EXEC-PARITY A, SETTLE D, EXPERIMENT A-1…A-9 (DIR-D184).
+Triage CT-F01…F04 (when pushed) → LAYOUT-SHELL build + LS-R4-01…05 → `--changed` candidate (CHG-01…06) → M3 slice spec → UX-02 replacement sheet (before the first tester) → final M1 evidence. Done today: r4 (implementation clearance, DIR-D195), DANGER-GUARD, WATCH-PURITY-QUAL, BATTLE-WATCH-PURITY, EXPERIMENT freeze (pending errata).
 
 ## M1 exit checklist (TRAJECTORY-001 + frozen amendments; DIR-D150)
 | # | Exit condition | State | Evidence or next step |
@@ -54,7 +54,7 @@ DANGER-GUARD-001 `f51906c` → WATCH-PURITY-QUAL `444937a` → LAYOUT-SHELL harn
 | 5 | Watching never changes the world (passive vs Roamer) | **identified paths closed** | WP-F01–F04a merged `3a27c8e`. Still needed: one consolidated qualification run on the final M1 pin (whole-world fingerprint and RNG unchanged across a long passive watch; Roamer still effective) |
 | 6 | PHONE-FIT | **merged `051d63b`** | DIR-D161; deployed-origin run and native iPhone check are next (rows 12–13) |
 | 7 | WHY-SUBJECT (Why? never contradicts itself) | **merged `bad45ff`** | r3 `2977525`, GPT-approved; carried limitations WS-05 and the WS-F03 overlay reset (DIR-D174) |
-| 8 | Phone layout = **LAYOUT-SHELL-001 only** (DIR-D183 H-1; EXPERIMENT build moves after the M1 pin) | **harness r3 pushed** `candidate/layout-shell-001-r3@e0ca84b` | GPT audit → shell build (S-09 adds repeated-confirmation coverage) → audit → merge |
+| 8 | Phone layout = **LAYOUT-SHELL-001 only** (DIR-D183 H-1; EXPERIMENT build moves to M4) | **shell build released** (DIR-D195) | Freebuff builds; LS-R4-01…05 before integration approval → GPT → merge → full tiers |
 | 9 | Corrupt-save rejection; old save → new build | **done (existing)** | `t_saves_model`, `v_saves` (v89 upgrade, refusals) |
 | 10 | Save round trips: old → new → old; optional fields | **done for M1 (Director, audited, strengthened)** | Live chains in real pages (old build applies and saves → `602af10` opens, applies, resaves → old build opens): identical complete identity, settings, year and step for `61b09cd` and `3e7be7b` (`evidence/save-roundtrip-001/chain-r2/`, DIR-D153). Generic optional-field tolerance accepted. **Not established: live retention of a game-level `stage`** (`powers.js` snapshot/restore drops unknown top-level fields), a CELL-STAGE requirement (SR-F02) |
 | 11 | Save → leave → return continuation | **done on `602af10`; re-run on the final M1 pin** | `v_continue` (complete identity, reload and new-page leaves, first-tap non-replacement, exact 192-step future; planted-town negative control fails) 17/17 at both widths; **registered and merged (`99bb51c`)**. Native Safari return is part of row 13 |
