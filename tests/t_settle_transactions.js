@@ -1,7 +1,7 @@
 const path = require('node:path');
-const { check, done, GAME } = require('./lib.js');
+const { check, done, GAME, openFixture } = require('./lib.js');
 const D = require(path.join(GAME, 'demog.js'));
-const { Planet } = require(path.join(GAME, 'sim.js'));
+const { Planet, OFF } = require(path.join(GAME, 'sim.js'));
 
 function world(kin) {
   const p = Object.create(Planet.prototype);
@@ -35,6 +35,31 @@ const snapshot = JSON.stringify(roster.p);
 roster.p.foundAnimals();
 check('Blocked roster replacement preflights before construction and leaves state untouched',
   constructed === 0 && snapshot === JSON.stringify(roster.p));
+function predatorClear(sliced) {
+  const old = [OFF.predators, Planet.DEMOG, D.retire];
+  Planet.DEMOG = false;
+  const p = openFixture('mature.s2w.txt').cur;
+  p.flushYear();
+  const predators = p.animals.filter(sp => sp.diet === 'carn');
+  const ids = predators.map(sp => sp.id);
+  for (const sp of predators) sp.dem = D.activate('forager', p.year);
+  const calls = [];
+  D.retire = (sp, ...args) => { calls.push(sp.id); return old[2](sp, ...args); };
+  OFF.predators = true;
+  Planet.DEMOG = true;
+  try {
+    if (sliced) {
+      for (const part of p.growAnimalsGen(false, true)) { /* complete the production generator */ }
+    } else p.growAnimals(false, true);
+  } finally {
+    [OFF.predators, Planet.DEMOG, D.retire] = old;
+  }
+  return ids.length > 0 && JSON.stringify(calls) === JSON.stringify(ids) &&
+    ids.every(id => !p.animals.some(sp => sp.id === id));
+}
+check('Legacy wrapper clears and retires each predator exactly once', predatorClear(false));
+check('Sliced generator clears and retires each predator exactly once', predatorClear(true));
+
 function sackCase(mutant) {
   const { p, t } = world(true);
   const to = { sp: 2, res: 22, guest: {}, size: 22 };
