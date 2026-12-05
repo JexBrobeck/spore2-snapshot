@@ -1,0 +1,9 @@
+{
+  "production": "b2cf4ea68eeadeed4edbacf517065a7ad030ed37",
+  "platform": "Windows x64",
+  "command": "node tests/run.js --full --pages --only v_",
+  "phone": "400x850",
+  "desktop": "1400x850",
+  "chrome": "158.0.8127.89",
+  "exitCode": 1
+}
