@@ -1,14 +1,13 @@
 # REF-VID-002 evidence manifest — Owner phone recordings, 2026-12-05
 
 Source: four phone videos the Owner (Brendan) recorded on 2026-12-05 (19:10–19:20 by the file names) of a planet/evolution
-simulation playing on a TV screen. The source program or video is **not named in the clips**. The scenes (first-cell
-globe, vents, shellback-style arthropods, asteroid, "Year 4.x billion" counter) match Sim Terminal's
-*I Simulated a Planet for 4 Billion Years* (`djCPgQ0mjd4`) reviewed in `../collab-001-video-djCPgQ0mjd4/`, so this deposit
-is probably the frame evidence that deposit's capture attempts failed to get. **Unconfirmed — Owner to confirm.**
+simulation playing on a TV screen. **Source confirmed by the Owner (DIR-D197):** Sim Terminal's *I Simulated a Planet for
+4 Billion Years* (`djCPgQ0mjd4`), reviewed in `../collab-001-video-djCPgQ0mjd4/`. This deposit is the frame evidence that
+deposit's capture attempts failed to get.
 
 Status: design research and brainstorming reference only. No implementation authorization.
 
-Audio is kept. The voice is the video maker's narration of the on-screen processes, not the Owner's (DIR-D194). It was not transcribed: speech-model downloads were refused by the network allowlist in two sessions. On-screen text was read off
+Audio is kept. The voice is the video maker's narration of the on-screen processes, not the Owner's (DIR-D194). No transcript is kept or needed: REF-VID-001 already worked from the video's full English captions. On-screen text was read off
 blurry, angled frames; treat any number in the notes as approximate.
 
 **Clips are not kept in the repository** (DIR-D195): the repo is public and the footage and narration are the video maker's work. The Owner keeps the originals; the table describes them so the stills can be placed.

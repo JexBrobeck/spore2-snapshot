@@ -11,14 +11,14 @@
 | Evidence | `AI-COLLABORATION/renders/ref-vid-002-owner-phone-2026-12-05/` (32 stills, `MANIFEST.md`; the four clips stay with the Owner, DIR-D195) |
 | Documentation commit | reported in the delivery message; recoverable with `git log --follow -- <path>` |
 | Approval status | **Nonbinding design research / brainstorming reference.** No implementation authority. |
-| Outstanding | Source still unconfirmed (probably Sim Terminal `djCPgQ0mjd4`, see `REF-VID-001`). The narration is the video maker's, explaining the on-screen processes (Owner, DIR-D194), not the Owner's. **Not transcribed:** speech-model downloads were refused by the network allowlist in two sessions (faster-whisper, openai-whisper). |
+| Outstanding | None. **Source confirmed by the Owner (DIR-D197):** Sim Terminal, *I Simulated a Planet for 4 Billion Years* (`djCPgQ0mjd4`). The narration is the video maker's; its content is already covered by `REF-VID-001`, which worked from the video's full English captions, so no transcript is needed. |
 
 ---
 
 ## 1. What this adds
 
-`REF-VID-001` was written from a transcript and YouTube thumbnails; its frame captures failed. These clips give actual
-frames across the whole arc, from molten planet to a reef of predators, so the REF-VID-01…06 candidates can now be
+`REF-VID-001` was written from a transcript and YouTube thumbnails of the same video; its frame captures failed. These
+clips give actual frames across the whole arc, from molten planet to a reef of predators, so the REF-VID-01…06 candidates can now be
 discussed against pictures. Nothing here changes those candidates' status.
 
 ## 2. Observations (what is on screen)
