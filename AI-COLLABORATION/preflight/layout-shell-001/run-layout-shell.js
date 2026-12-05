@@ -144,9 +144,9 @@ async function main() {
     let ok = 0, bad = [];
     for (const p of wanted) {
       const r = await runOne(base, browserName, W, H, p);
-      const installed = !!(r.plant && r.plant.installed);
+      const installed = !!(r.plantInfo && r.plantInfo.installed);
       if (installed) ok++; else bad.push(p);
-      console.log(`  ${p.padEnd(16)} ${installed ? 'installed' : 'NOT INSTALLED'}  ${(r.plant && r.plant.note) || ''}`);
+      console.log(`  ${p.padEnd(16)} ${installed ? 'installed' : 'NOT INSTALLED'}  ${(r.plantInfo && r.plantInfo.note) || ''}`);
     }
     console.log(`
 INSTALL AUDIT: ${ok}/${wanted.length} installed${bad.length ? ' · not installed: ' + bad.join(', ') : ''}`);

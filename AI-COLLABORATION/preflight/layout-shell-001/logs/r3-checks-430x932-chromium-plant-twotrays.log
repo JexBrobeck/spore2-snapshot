@@ -1,12 +1,12 @@
 # PROVENANCE
-# application_sha: bad45ff
+# application_sha: e0ca84b
 # harness_sha: check-layout-shell.js 400e9f726812
-# request_shape_sha: e0d63bfcdf17
+# request_shape_sha: e902ff9bc96b
 # command: run-layout-shell.js
 # browser: chromium 159.0.8154.6
 # viewport: 430x932 dpr 2
 # fixture: mature
 # mutation: twotrays
-# captured: 2026-12-05T07:43:20.817Z
-PLANT-INSTALL {"plant":"twotrays","info":{"id":"twotrays","installed":false,"note":"no dock button to open a first tray","at":25517.299999952316}}
+# captured: 2026-12-05T16:38:54.464Z
+PLANT-INSTALL {"plant":"twotrays","info":{"id":"twotrays","installed":false,"note":"no dock button to open a first tray","at":8959.900000095367}}
 page errors: none

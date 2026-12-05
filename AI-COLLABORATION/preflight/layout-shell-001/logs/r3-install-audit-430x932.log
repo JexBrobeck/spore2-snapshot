@@ -1,0 +1,15 @@
+INSTALL secondcell installed the descent redirected one cell to the right
+  secondcell       installed  the descent redirected one cell to the right
+INSTALL dupact installed every tap replayed once at the same point, a second genuine activation
+  dupact           installed  every tap replayed once at the same point, a second genuine activation
+INSTALL minimapwrong installed the minimap always flying to the centre, on pointerdown and click
+  minimapwrong     installed  the minimap always flying to the centre, on pointerdown and click
+INSTALL rngtray installed a tray open inside the measured window that consumes one RNG draw
+  rngtray          installed  a tray open inside the measured window that consumes one RNG draw
+INSTALL deltashort installed a painted band sized to land between the floor and the +2 pp margin
+  deltashort       installed  a painted band sized to land between the floor and the +2 pp margin
+INSTALL twotrays NOT-INSTALLED no dock button to open a first tray
+  twotrays         NOT INSTALLED  no dock button to open a first tray
+
+INSTALL AUDIT: 5/6 installed · not installed: twotrays
+exit=1

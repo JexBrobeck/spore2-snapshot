@@ -1,12 +1,12 @@
 # PROVENANCE
-# application_sha: bad45ff
+# application_sha: e0ca84b
 # harness_sha: check-layout-shell.js 400e9f726812
-# request_shape_sha: e0d63bfcdf17
+# request_shape_sha: e902ff9bc96b
 # command: run-layout-shell.js
 # browser: chromium 159.0.8154.6
 # viewport: 430x932 dpr 2
 # fixture: mature
 # mutation: deltashort
-# captured: 2026-12-05T07:47:45.749Z
-PLANT-INSTALL {"plant":"deltashort","info":{"id":"deltashort","installed":true,"note":"a painted band sized to land between the floor and the +2 pp margin","from":64.96,"to":64.96,"band":2}}
+# captured: 2026-12-05T16:38:44.807Z
+PLANT-INSTALL {"plant":"deltashort","info":{"id":"deltashort","installed":true,"note":"a painted band sized to land between the floor and the +2 pp margin","from":64.77,"to":64.77,"band":2}}
 page errors: none

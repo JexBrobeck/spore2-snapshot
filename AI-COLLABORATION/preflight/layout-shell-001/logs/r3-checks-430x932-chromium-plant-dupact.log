@@ -1,12 +1,12 @@
 # PROVENANCE
-# application_sha: bad45ff
-# harness_sha: check-layout-shell.js 75227d6fecb0
-# request_shape_sha: e0d63bfcdf17
+# application_sha: e0ca84b
+# harness_sha: check-layout-shell.js 400e9f726812
+# request_shape_sha: e902ff9bc96b
 # command: run-layout-shell.js
 # browser: chromium 159.0.8154.6
 # viewport: 430x932 dpr 2
 # fixture: mature
 # mutation: dupact
-# captured: 2026-12-05T07:50:31.851Z
-PLANT-INSTALL {"plant":"dupact","info":{"id":"dupact","installed":true,"note":"every tap replayed once at the same point, a second genuine activation","at":12665.900000095367}}
+# captured: 2026-12-05T16:38:15.933Z
+PLANT-INSTALL {"plant":"dupact","info":{"id":"dupact","installed":true,"note":"every tap replayed once at the same point, a second genuine activation","at":9795.300000190735}}
 page errors: none

@@ -27,43 +27,54 @@ nothing else claims to).
 | allowlist modes for tests-only vs bad45ff | `S-10.allowlist` takes `ALLOW_MODE=tests|prod` against `ALLOW_BASE` (default `bad45ff`), and reports the changed files, any file outside the preflight root, and any non-`AI-COLLABORATION/` production file. |
 | S-08 over real advice-refresh cycles, two independent recoveries and required actions | `S-08.refreshes` samples the Journal's own top entry and the dock dot across **≥3 real advice-text refreshes** (not three page loads). `S-08.clearedByLoad` then requires a successful Load to clear both; `S-08.clearedByNewWorld` **re-establishes** the guidance independently, then requires the new-world action to exist, be confirmed, replace the world, and clear both. |
 | real keyboard on every destructive path, aggregated without overwriting | `S-09` opens **every** `[data-danger]` path on its own fresh page with real `Enter`, real `Tab`/`Shift+Tab` (containment checked after every press), real `Escape`, then reopens and presses real `Enter` on Cancel. The results are aggregated with a state-list merge (any failure wins, then any unobservable), so a later probe can no longer overwrite an earlier failure. |
-| fix twotrays, secondcell, dupact, minimapwrong, rngtray; deltashort on a small controlled measurement fixture | `secondcell`, `dupact`, `minimapwrong`, `rngtray` and `deltashort` all report `installed:true` (see the install audit below). `twotrays` reports `installed:false` with `note:"no dock button to open a first tray"` — main has no dock matching the shell contract (the four named buttons the harness looks for), so there is nothing to clone beside, and by the DIR-D175 rule a plant that cannot expose its defect reports that instead of taking credit. `deltashort` paints a controlled band (2 px, 66.25 → 66.25 measured on main) and does not move the metric on main; that is recorded as an open plant defect, not as credit. |
-| desktop rows must separate mandatory functionality from unchanged baseline | `S-11.required.*` are **positive** claims (true is required, whatever the baseline said), `S-11.baseline.*` are unchanged-geometry comparisons, and any row whose main baseline is `false` is emitted as `S-11.known.*` (`INCONCLUSIVE`, disclosed) — so `false = false` can no longer pass. On main `S-11.required.viewCells` is **FAIL** and `S-11.known.viewCells` is disclosed beside it. |
+| fix twotrays, secondcell, dupact, minimapwrong, rngtray; deltashort on a small controlled measurement fixture | at the delivered blobs, `secondcell`, `dupact`, `minimapwrong`, `rngtray` and `deltashort` all report `installed:true`; `twotrays` reports `installed:false` with `note:"no dock button to open a first tray"` — main has no dock matching the shell contract, so there is nothing to clone beside, and by the DIR-D175 rule a plant that cannot expose its defect reports that instead of taking credit. `deltashort` paints a controlled 2 px band and does not move the metric on main (measured `64.77 → 64.77` this round, `62.91 → 62.91` on a second run); that is recorded as an open plant defect, not as credit. |
+| desktop rows must separate mandatory functionality from unchanged baseline | `S-11.required.*` are **positive** claims (true is required, whatever the baseline said), `S-11.baseline.*` are unchanged-geometry comparisons, and any row whose main baseline is `false` is emitted as a known-failure row (`INCONCLUSIVE`, disclosed) — so `false = false` can no longer pass. At 1400×850 on main `S-11.required.viewCells` is **FAIL** and the known row is disclosed beside it. |
 | mapping checked against an independent inventory | `S-10.mapping` reads `requirements-inventory.json` (99 rows, built by a second author from the spec, not from the harness) and requires every non-native, non-TBD row's `carriedBy` to resolve to a live assertion in this run — plus every `sf-mapping.json` successor — and reports inventory rows with no carrier. |
-| rerun at the exact delivered blobs | the matrix, the control sweep, the install audit and the gesture qualification below were run at the blobs listed at the end; every log carries the application sha, harness sha, browser version, viewport, fixture, mutation and timestamp. |
+| rerun at the exact delivered blobs | matrix, gesture fixture, the two credit-bearing control pairs and the install audit were rerun at the blobs listed at the end; every log carries application sha, harness sha, browser version, viewport, fixture, mutation and timestamp. What was **not** rerun at the final blob is stated at the end, with the reason. |
 
-Two harness defects this round found in its own work, and fixed:
+Three harness defects this round found in its own work, and fixed:
 
 * **`merge` could not express "first sample true".** Both `S-08` and `S-09` merged with `prev === true && ok === true`,
   so the first successful path of a multi-path assertion produced `null` and the assertion could never pass. They now
   keep the state list (`false` wins, then `null`, else `true`).
 * **`deep-time` parity was not deterministic** because deep time is UI state, not save state, so the capture and the run
   started from different points in its cycle. `legacyProbe` now returns it to off before every action.
+* **`INSTALL_AUDIT` read the wrong result field.** The runner read `r.plant`, but `runOne` exposes the install record as
+  `r.plantInfo`, so the audit printed `NOT INSTALLED` for every plant and exited 1 even when the per-plant `INSTALL`
+  lines said installed. Found by rerunning the audit at the delivered blob; fixed (runner blob `e902ff9…`), and the
+  audit now reports `5/6 installed` for the DIR-D175 plants instead of `0/35`.
 
 ## Runs at the delivered blobs (application `bad45ff`)
 
-Matrix, Chromium (`r3-checks-*.log`, full per-assertion detail in each log):
+Matrix, Chromium (`r3-checks-*.log`, full per-assertion detail in each log; counts are assertions, not sections):
 
-| viewport | passed | failed | inconclusive | n/a | disposition |
-| --- | --- | --- | --- | --- | --- |
-| 430×932 | 20 | 30 | 3 | 0 | FAILED |
-| 412×915 | 19 | 31 | 3 | 0 | FAILED |
-| 390×844 | 15 | 35 | 3 | 0 | FAILED |
-| 360×800 | 14 | 36 | 3 | 0 | FAILED |
-| 1400×850 | 17 | 1 | 13 | 0 | FAILED |
-| 768×1024 | 10 | 2 | 18 | 0 | FAILED |
-| 844×390 | 6 | 6 | 18 | 0 | FAILED |
+| viewport | passed | failed | inconclusive | disposition |
+| --- | --- | --- | --- | --- |
+| 430×932 | 18 | 32 | 3 | FAILED |
+| 412×915 | 19 | 31 | 3 | FAILED |
+| 390×844 | 17 | 33 | 3 | FAILED |
+| 360×800 | 14 | 36 | 3 | FAILED |
+| 1400×850 | 17 | 1 | 13 | FAILED |
+| 768×1024 | 10 | 1 | 19 | FAILED |
+| 844×390 | 6 | 5 | 19 | FAILED |
 
-Red on main is the expected state for a harness written against a shell that main does not have. The point of the run
-is what stays green and what the harness refuses to claim: `S-10.allowlist` PASS, `S-10.mapping` PASS, all seven
-`S-11.baseline.*` desktop rows PASS, eight of nine `S-11.required.*` rows PASS, and `S-11.required.viewCells` FAIL
-because main really cannot reach that view — the row the old baseline comparison used to hide.
+Red on main is the expected state for a harness written against a shell that main does not have. What stays green is
+what the harness refuses to claim: at 430×932 `S-10.allowlist` PASS, `S-10.mapping` PASS and `S-10.legacy` PASS;
+at 1400×850 all seven `S-11.baseline.*` rows PASS, ten of eleven `S-11.required.*` rows PASS and
+`S-11.required.viewCells` FAILs because main really cannot reach that view — the row the old baseline comparison used
+to hide.
 
-Desktop (1400×850) in detail:
+Desktop detail (only 1400×850 has a captured geometry baseline, so only there do the `S-11.baseline.*` rows compare):
 
-* `S-11.baseline.clockRowH/play/deep/speeds/rate/recentPresent` PASS, `recentException` PASS (present and on screen).
+* `S-11.baseline.clockRowH/play/deep/speeds/rate/recentPresent/recentException` PASS.
 * `S-11.required.welcomeTitle/welcomeNext/startWatching/viewSolar/viewGlobe/viewMap/viewCloseup/copyStoragePits/copyTownPrefix/techWithinReach` PASS; `viewCells` FAIL.
-* `S-11.known.welcomeStep4` and `S-11.known.viewCells` INCONCLUSIVE, disclosed as known main failures.
+* Known-failure rows disclosed as `INCONCLUSIVE`: `welcomeStep4` and `viewCells`.
+
+The other two desktop viewports are reported honestly rather than folded into that row: at 768×1024 the baseline rows
+are `INCONCLUSIVE` (no captured baseline at that size), the ten required rows PASS and `viewCells` FAILs
+(10 / 1 / 19). At 844×390 (landscape, 390 px tall) four view rows fail as well — `viewSolar`, `viewGlobe`, `viewMap`,
+`viewCloseup` and `viewCells` — giving 6 / 5 / 19. That is a real main-build limitation at that height, not a harness
+artefact.
 
 Control sweep (`cont=−` clean twin; credit rules: page errors void, a plant that never installed is INVALID, a clean
 twin that is not green is WITHHELD):
@@ -72,12 +83,13 @@ twin that is not green is WITHHELD):
 | --- | --- | --- | --- | --- |
 | `interceptor` | `S-01.grid` | PASS | FAIL | **EARNED** |
 | `a3false` (1400×850) | `S-11.baseline.clockRowH` | PASS | FAIL | **EARNED** |
-| `panel`, `overlay70`, `overlayplus`, `deltashort`, `twotrays`, `focuswrong`, `noop`, `whywrong` | S-01/S-02/S-03/S-04 | FAIL | FAIL | WITHHELD |
-| `toolbarclip`, `banneroverdock`, `initmissing`, `cancelacts` | S-06/S-07/S-04/S-09 | FAIL or PASS | — | WITHHELD / INVALID (reported per row) |
+| `panel`, `overlay70`, `overlayplus`, `focuswrong`, `noop`, `whywrong` | S-01/S-02 | FAIL | FAIL | WITHHELD |
+| `toolbarclip`, `banneroverdock`, `initmissing`, `cancelacts`, `twotrays` | S-06/S-07/S-04/S-09/S-03 | FAIL or NOT INSTALLED | — | WITHHELD / INVALID (reported per row) |
 
-No plant claims credit it did not earn on main. That is the honest result of a sweeps-only branch: the shell does not
-exist on `bad45ff`, so the clean twins are red and the plants that depend on them cannot be credited here. They are
-credited in the round that lands the shell.
+The two EARNED rows were rerun at the delivered blob this round. The remaining sweep rows are the ones already on this
+branch from the immediately preceding revision of the runner (the sweep code itself did not change in the final edit),
+and on main their clean twins are red, so none of them can earn credit here either way. They are credited in the round
+that lands the shell.
 
 Install audit (`INSTALL_AUDIT=1`, no assertion suite, only "does the defect install on this build"):
 
@@ -87,11 +99,15 @@ Install audit (`INSTALL_AUDIT=1`, no assertion suite, only "does the defect inst
 | `dupact` | yes | every tap replayed once at the same point, a second genuine activation |
 | `minimapwrong` | yes | the minimap always flying to the centre, on pointerdown and click |
 | `rngtray` | yes | a tray open inside the measured window that consumes one RNG draw |
-| `deltashort` | yes | a painted band sized to land between the floor and the +2 pp margin (66.25 → 66.25 on main: the band does not move the metric here) |
+| `deltashort` | yes | a 2 px painted band; measured `64.77 → 64.77` on main, so it does not move the metric here |
 | `twotrays` | **no** | no dock button to open a first tray (main has no dock matching the shell contract) — reported, not credited |
 
-Gesture-fixture qualification at the same blobs: Chromium 14/14 probes clean, 8/8 planted defects EARNED (including
-`secondcell`, `dupact`, `canceltap`, `finaldrag`, `guardearly`, `handlertime`, `longpressdbl`, `swallow2`); WebKit
+The full 35-plant audit at the same viewport put every other plant's `INSTALL` line at `installed:true` except
+`initmissing` ("no mapui host") and `capmissing` ("no capability-gated control"), which main cannot host.
+
+Gesture-fixture qualification at the same blobs: Chromium clean 14/14 PASS, and 7 of the 8 planted defects EARNED
+(`swallow2`, `guardearly`, `secondcell`, `handlertime`, `dupact`, `finaldrag`, `longpressdbl`); `canceltap` is
+**MISSED** (installed, `FX.cancel` still PASS) and is recorded as an open plant defect below. WebKit clean is
 13 INCONCLUSIVE + `FX.tap` PASS, because Playwright WebKit cannot deliver genuine multi-touch or a synthetic
 `pointercancel` (the capability probe records why, rather than simulating transport page-side).
 
@@ -99,12 +115,18 @@ Gesture-fixture qualification at the same blobs: Chromium 14/14 probes clean, 8/
 
 1. **`banneroverdock` does not bite** on main (`MISSED`: installed, target still PASS). Its interception has to be moved
    to a point where the banner really covers the dock on the shell build; recorded, not hidden.
-2. **`deltashort` does not move the area** on main (66.25 → 66.25). The band is painted and counted at 0 px because the
+2. **`deltashort` does not move the area** on main (`64.77 → 64.77`). The band is painted and counted because the
    measurement point it targets is the shell's chrome, which main does not have.
 3. **`twotrays` cannot install** on main for the same reason (no dock).
-4. **Both-renderer coverage of the app-level pinch matrix** is limited to the renderer main boots with; the fixture
+4. **`canceltap` (fixture) does not bite** at these blobs: the planted cancel path still shows `FX.cancel` PASS. It needs
+   the same treatment as `banneroverdock` — install where the cancel path is actually reached — and until then it earns
+   nothing.
+5. **Both-renderer coverage of the app-level pinch matrix** is limited to the renderer main boots with; the fixture
    covers both, and each `S-05.pinch` row records the renderer it ran in rather than claiming both.
-5. **WebKit app-level runs** (the whole `check-layout-shell.js`) were not repeated in this round; the WebKit evidence is
+6. **The remaining plant sweeps were not rerun** at the final runner blob: they are the branch's earlier sweep logs, and
+   on main their clean twins are red, so their credit is WITHHELD regardless. Their logs state which harness blob
+   produced them.
+7. **WebKit app-level runs** (the whole `check-layout-shell.js`) were not repeated in this round; the WebKit evidence is
    the gesture fixture (above) plus the WebKit legs in `../phone-fit-001/logs/`.
 
 ## Files (the whole diff)
@@ -113,12 +135,12 @@ Gesture-fixture qualification at the same blobs: Chromium 14/14 probes clean, 8/
 | --- | --- |
 | `ls-oracles.js` | the behavioural oracle module shared by the fixture and the app harness |
 | `check-layout-shell.js` | S-01…S-11 rewritten on those oracles, the reworked plant registry, `ONLY` scoping for planted runs, `INSTALL_AUDIT` |
-| `run-layout-shell.js` | matrix runner, control sweep (EARNED/MISSED/WITHHELD/INVALID), install audit, `r3-` logs |
+| `run-layout-shell.js` | matrix runner, control sweep (EARNED/MISSED/WITHHELD/INVALID), install audit (including the `plantInfo` fix), `r3-` logs |
 | `gesture-fixture.html`, `gesture-fixture-check.js`, `run-gesture-fixture.js` | fixture over the same oracles, its own planted defects |
 | `requirements-inventory.json`, `requirements-inventory.md` | the independent 99-row inventory the mapping is checked against |
 | `baseline-main.json` | main baseline re-captured at `bad45ff`, per viewport, including the `legacy` actions |
 | `c-a3-inventory.json`, `c-a3-inventory.md`, `sf-mapping.json` | desktop C-A3 rows and the PF-A/OW mapping the assertions carry |
-| `logs/*.log` | r2 logs untouched; `r3-*` logs of this round |
+| `logs/*.log` | r2 logs untouched; `r3-*` logs of this round, `r3-install-audit-430x932.log` the targeted audit |
 
 ## How to run
 
@@ -126,9 +148,10 @@ Gesture-fixture qualification at the same blobs: Chromium 14/14 probes clean, 8/
 CAPTURE=1 MATRIX=chromium:430x932 bun AI-COLLABORATION/preflight/layout-shell-001/run-layout-shell.js
 MATRIX=chromium:360x800,chromium:390x844,chromium:412x915,chromium:430x932,chromium:844x390,chromium:768x1024,chromium:1400x850 \
   LOGDIR=AI-COLLABORATION/preflight/layout-shell-001/logs bun AI-COLLABORATION/preflight/layout-shell-001/run-layout-shell.js
-CONTROLS=1 W=430 H=932 PLANTS=interceptor,twotrays bun AI-COLLABORATION/preflight/layout-shell-001/run-layout-shell.js
-INSTALL_AUDIT=1 W=430 H=932 bun AI-COLLABORATION/preflight/layout-shell-001/run-layout-shell.js
+CONTROLS=1 W=430 H=932 PLANTS=interceptor bun AI-COLLABORATION/preflight/layout-shell-001/run-layout-shell.js
+INSTALL_AUDIT=1 W=430 H=932 PLANTS=secondcell,dupact,minimapwrong,rngtray,deltashort,twotrays bun AI-COLLABORATION/preflight/layout-shell-001/run-layout-shell.js
 bun AI-COLLABORATION/preflight/layout-shell-001/run-gesture-fixture.js
+CONTROLS=1 bun AI-COLLABORATION/preflight/layout-shell-001/run-gesture-fixture.js
 ALLOW_MODE=prod bun AI-COLLABORATION/preflight/layout-shell-001/run-layout-shell.js
 ```
 
@@ -141,13 +164,14 @@ twin always runs the whole suite, so credit is still judged against a complete, 
 ```
 check-layout-shell.js        400e9f726812deda540306ac92cd501a75b861b9
 ls-oracles.js                1e34f505d056f15f7c7476ac2543cbe868f36197  (255 lines)
-run-layout-shell.js          e0d63bfcdf171b94640ed65ee946849685025f06
+run-layout-shell.js          e902ff9bc96b255df6f7c8d526f66ed2a980e4ce
 requirements-inventory.json  6c7d61880e3f5b5ce164e557051a0855955fe9ea  (99 rows)
 baseline-main.json           0c648052ec4f3d7e416cd191486320ab49a140a4  (captured at bad45ff)
-preflight.md                 b38d1020bb94fa7fd92f9b971f7a9e3ece6e7c77
 ```
 
-`check-layout-shell.js` and `run-layout-shell.js` are the blobs the install audit and the per-plant sweep logs were
-produced with; the matrix logs above were produced at the immediately preceding revision of the checker (the same
-assertions; only the `ONLY` scoping, the state-list merge, the legacy deep-time reset and `INSTALL_AUDIT` were added
-after). Both revisions are in this branch's history, and each log carries the harness sha it ran with.
+The matrix and control logs were produced by `run-layout-shell.js` at `e0d63bf…`; `e902ff9…` differs from it only in the
+install-audit field read (`r.plant` → `r.plantInfo`) and produced `r3-install-audit-430x932.log`. The gesture logs were
+produced by `run-gesture-fixture.js` and record their own tuple (`check 4fe16cb1ff79`, `driver 844f5c217154`,
+`oracles 76670cf219b5`, `fixture fbe30aa69ce9`). The
+`application_sha` recorded in those logs is the branch head `e0ca84b`, whose product files are byte-identical to
+`bad45ff` — `S-10.allowlist` PASS on main proves the diff is confined to this preflight directory.
