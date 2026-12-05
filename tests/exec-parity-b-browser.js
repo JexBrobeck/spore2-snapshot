@@ -1,6 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
 const { capture } = require('./exec-parity-record.js');
 
 function replacePinned(source, needle, replacement, count = 1) {
@@ -193,14 +195,11 @@ function instrumentSaves(source) {
 }
 
 async function installSourceProbe(page, filename, expectedSourceHash, instrument) {
-  await page.route('**/' + filename, async route => {
-    const response = await route.fetch();
-    assert.ok(response.ok(), filename + ' failed to load');
-    const source = await response.text();
-    const hash = text => createHash('sha256').update(text).digest('hex');
-    assert.equal(hash(source), expectedSourceHash, filename + ' differs from the pinned source');
-    await route.fulfill({ response, body: instrument(source) });
-  });
+  const source = fs.readFileSync(path.join(__dirname, '..', filename));
+  const hash = createHash('sha256').update(source).digest('hex');
+  assert.equal(hash, expectedSourceHash, filename + ' differs from the pinned source');
+  const body = instrument(source.toString('utf8'));
+  await page.route('**/' + filename, route => route.fulfill({ contentType: 'text/javascript', body }));
 }
 
 function installLoopProbe(page, sourceHash) {

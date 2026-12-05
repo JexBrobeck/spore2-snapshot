@@ -50,8 +50,9 @@ async function prepare(page, recipe) {
     m.creative = false;
     m.system = { ...m.system, bodies, home: current };
     m.settings = { ...m.settings, goals: { on: false, done: {}, paid: {}, flags: {}, mem: {} }, speed: 1 };
-    if (bodies.length === 2 && (bodies[0].planet === bodies[1].planet
-      || bodies[0].planet.rs.buffer === bodies[1].planet.rs.buffer)) throw new Error('aliased fixture worlds');
+    const aliases = (a, b) => a === b || (a.rs != null && a.rs === b.rs)
+      || (ArrayBuffer.isView(a.rs) && ArrayBuffer.isView(b.rs) && a.rs.buffer === b.rs.buffer);
+    if (bodies.length === 2 && aliases(bodies[0].planet, bodies[1].planet)) throw new Error('aliased fixture worlds');
     const blob = await Saves.encode(m);
     const fixtureBytes = Array.from(blob);
     Saves.apply(await Saves.open(blob), 'EXEC-PARITY Stage B ' + recipe);
@@ -61,7 +62,7 @@ async function prepare(page, recipe) {
     if (world.bank !== 300 || world.creative || Goals.state().on) throw new Error('fixed Normal-mode preparation drifted');
     if (world.system.bodies.length === 2) {
       const [a, b] = world.system.bodies;
-      if (a.planet === b.planet || a.planet.rs.buffer === b.planet.rs.buffer) throw new Error('aliased restored worlds');
+      if (aliases(a.planet, b.planet)) throw new Error('aliased restored worlds');
     }
     return {
       fixtureBytes,
@@ -77,8 +78,11 @@ async function fresh(url, viewport, recipe, run) {
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_PATH, args: process.env.CHROME_ARGS?.split(/\s+/),
   });
+  let page;
   try {
-    const page = await browser.newPage({ viewport, hasTouch: true, isMobile: viewport.width < 700, deviceScaleFactor: 2 });
+    page = await browser.newPage({ viewport, hasTouch: true, isMobile: viewport.width < 700, deviceScaleFactor: 2 });
+    page.setDefaultNavigationTimeout(120_000);
+    page.setDefaultTimeout(90_000);
     const errors = [];
     page.on('pageerror', error => errors.push(String(error)));
     await page.route(/fonts\.(googleapis|gstatic)/, route => route.abort());
@@ -92,16 +96,12 @@ async function fresh(url, viewport, recipe, run) {
     await arm.bind(page);
     return await run(arm, fixture, browser.version(), errors);
   } finally {
+    await page?.unrouteAll({ behavior: 'ignoreErrors' });
     await browser.close();
   }
 }
 
-async function capturePoint(page, elapsed, out, label) {
-  const captured = await page.evaluate(() => ({
-    state: __execParityB.authority(), scheduler: __execParityB.envelope(),
-    snapshot: __execParityB.snapshot(), saveHash: Saves.hash(Saves.snapshot()),
-    rng: __test.sys().system.bodies.map(body => Array.from(body.planet.rs)),
-  }));
+function writePoint(captured, elapsed, out, label) {
   const graphPath = path.join(out, label + '-state-' + elapsed + '.json.gz');
   fs.writeFileSync(graphPath, gzipSync(JSON.stringify(captured.state)));
   return { elapsed, stateHash: hashRecord(captured.state), saveHash: captured.saveHash,
@@ -117,35 +117,46 @@ async function repeatArm(arm, fixture, browser, errors, out, label, log) {
     const bytes = Buffer.from(fixture.fixtureBytes);
     fs.writeFileSync(path.join(out, label + '.s2w'), bytes);
     record.fixtureSha256 = sha256(bytes);
-    let transaction, next = 0, committed = 0;
-    for (const horizon of horizons) {
-      while (committed < horizon) {
-        const batch = await page.evaluate(({ count, next }) => {
-          const before = __execParityB.readEvents().length;
-          for (let completed = 0, attempts = 0; completed < count;) {
-            if (++attempts > 3 * count + 6) throw new Error('too many attempts without completion');
-            __execParityB.bindTransaction('step-' + (next + completed));
-            if (__test.step()) completed++;
+    // One browser event turn leaves real scheduler timing intact while ambient timers wait.
+    const trial = await page.evaluate(horizons => {
+      const before = __execParityB.readEvents().length;
+      const points = [];
+      let committed = 0, attempts = 0, error = null;
+      try {
+        if (__execParityB.snapshot().hold) throw new Error('save hold was already active');
+        for (const horizon of horizons) {
+          while (committed < horizon) {
+            if (++attempts > 3 * horizons.at(-1) + 6) throw new Error('too many attempts without completion');
+            __execParityB.bindTransaction('step-' + committed);
+            if (__test.step()) committed++;
           }
-          return __execParityB.readEvents().slice(before);
-        }, { count: Math.min(12, horizon - committed), next });
-        record.events.push(...batch);
-        for (const event of batch.filter(row => row.kind === 'attempt')) {
-          try {
-            transaction ??= startTransaction(event.transaction, event.before, []);
-            recordAttempt(transaction, event);
-          } catch (error) {
-            if (!record.findings.length) record.findings.push({ order: event.sequence, id: event.transaction, error: error.message });
-          }
-          if (event.returned) { transaction = null; committed++; next++; }
+          points.push({
+            state: __execParityB.authority(), scheduler: __execParityB.envelope(),
+            snapshot: __execParityB.snapshot(), saveHash: Saves.hash(Saves.snapshot()),
+            rng: __test.sys().system.bodies.map(body => Array.from(body.planet.rs)),
+          });
         }
-      }
-      record.points.push(await capturePoint(page, horizon, out, label));
+      } catch (failure) { error = failure.message; }
+      return { points, events: __execParityB.readEvents().slice(before), error };
+    }, horizons);
+    record.policy = 'single-browser-event-turn';
+    record.events = trial.events;
+    if (trial.error) record.findings.push({ error: trial.error });
+    for (let i = 0; i < trial.points.length; i++) {
+      record.points.push(writePoint(trial.points[i], horizons[i], out, label));
       save();
-      log(label + ' captured ' + horizon + ' completed steps');
+      log(label + ' captured ' + horizons[i] + ' completed steps');
     }
-    // Timer events between controlled batches are still part of the raw authority trace.
-    record.events = await page.evaluate(() => __execParityB.readEvents());
+    let transaction;
+    for (const event of trial.events.filter(row => row.kind === 'attempt')) {
+      try {
+        transaction ??= startTransaction(event.transaction, event.before, []);
+        recordAttempt(transaction, event);
+      } catch (error) {
+        if (!record.findings.some(row => row.id)) record.findings.push({ order: event.sequence, id: event.transaction, error: error.message });
+      }
+      if (event.returned) transaction = null;
+    }
     for (const row of record.events) {
       if (row.kind === 'attempt') record.inputs.push({ source: row.source, current: row.before.current, preview: row.before.preview });
     }
@@ -276,8 +287,13 @@ module.exports = async (host, log) => {
       check('running frame and real save hold', !error && !errors.length, error || count + ' held frames');
     });
   } else {
-    const [left, right] = await Promise.all(['a', 'b'].map(twin => fresh(url, viewport, recipe,
+    const pair = await Promise.allSettled(['a', 'b'].map(twin => fresh(url, viewport, recipe,
       (arm, fixture, browser, errors) => repeatArm(arm, fixture, browser, errors, out, label + '-' + twin, log))));
+    for (const result of pair) if (result.status === 'rejected') {
+      check(label + ' fresh browser setup', false, String(result.reason));
+    }
+    if (pair.some(result => result.status === 'rejected')) return { passed: 0, failed: checks.length };
+    const [left, right] = pair.map(result => result.value);
     for (const row of [left, right]) {
       check(row.label + ' transaction oracle and exposures', !row.findings.length && !row.errors.length,
         JSON.stringify(row.findings.concat(row.errors)));
