@@ -6,17 +6,36 @@
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms));
   await s(6000);
+  /* The first-run welcome overlay sits above every control and would swallow the tap on #creative: dismiss it first,
+     as the other page tests do. */
+  await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
+  /* #creative is in the Powers panel, which starts closed: the test used to click a control that was never on
+     screen and timed out at every width. Open the panel the way a player does, and close it again after. */
+  await page.evaluate(() => { if (window.__sheet) __sheet('powers'); });
+  await s(300);
   let pass = 0, fail = 0;
   const check = (n, ok, x) => { ok ? pass++ : fail++; log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? ' — ' + x : '')); };
 
   /* income is paid in normal mode only; the page starts in creative mode (powers.js), so the test turns it off before measuring */
   const creative0 = await page.evaluate(() => __sys().creative);
   if (creative0) await page.click('#creative');
+  await page.evaluate(() => { if (window.__sheet) __sheet(null); });
+  await s(200);
   const creative = await page.evaluate(() => __sys().creative);
   check('The page is in normal mode, where income is paid', creative === false, 'creative off', `creative ${creative}${creative0 ? ' (switched off by the test)' : ''}`);
   if (creative) { log(pass + ' passed, ' + fail + ' failed'); return; }
 
   const dtStep = await page.evaluate(() => 1 / (window.STEPS_PER_YEAR || 48));
+
+  /* A step only comes in two calls when the new year's work is waiting: endYear publishes it, so part-way through a
+     year there is nothing to split and every call completes a whole step (measured: _job stayed null for 12 calls).
+     Drive to the next year boundary first, then measure the halves. */
+  const ready = await page.evaluate(() => {
+    const p = __planet; p.splitSteps = true;
+    let n = 0; while (n < 300 && !(p._job && p._job.length)) { __test.step(); n++; }
+    return { steps: n, waiting: p._job ? p._job.length : 0, step: p.step_ || 0 };
+  });
+  check('A year boundary leaves last year\'s work waiting, so a step can come in halves', ready.waiting > 0, 'waiting stages', JSON.stringify(ready));
 
   /* one step at a time, measuring immediately on either side of the call: no helper that hides the half-step state */
   const half = await page.evaluate(() => {
@@ -41,6 +60,15 @@ module.exports = async (page, log) => {
   const paid = comp.z.b - comp.a.b;
   check('The completing half pays the income once, and it is not zero', paid > 0, 'a positive payment', `+${paid.toFixed(4)} energy`);
 
+  /* stepAll sets the watched planet's splitSteps itself (it is the planet being watched), so p.splitSteps = false cannot
+     make a step whole while last year's work is waiting: the call would take one stage and return false. A whole step is
+     a step with nothing waiting, so drain the remaining work and any open half first, then measure the next call. */
+  const drained = await page.evaluate(() => {
+    const p = __planet; p.splitSteps = false;
+    let n = 0; while (n < 400 && ((p._job && p._job.length) || p._half)) { __test.step(); n++; }
+    return { drained: n, waiting: p._job ? p._job.length : 0, half: !!p._half };
+  });
+  check('The waiting work can be finished, leaving a step with nothing to split', drained.waiting === 0 && !drained.half, 'no waiting work, no open half', JSON.stringify(drained));
   const whole = await page.evaluate(() => {
     const p = __planet; p.splitSteps = false;
     const a = { t: __sys().system.t, b: __sys().bank, s: p.step_ || 0 };

@@ -1,14 +1,14 @@
 // build 45 checks: frame pieces, panels, tools, old hooks, banners, no sideways scroll
-module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
+module.exports=async(page,log)=>{const {openTools}=require('./toolrail.js');const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
  await s(6000); await page.evaluate(()=>{const w=document.getElementById('welcomeok'); if(w&&!document.getElementById('welcome').hidden) w.click();});
  const st=await page.evaluate(()=>({framed:document.body.classList.contains('framed'),stage:!!document.getElementById('stage'),cw:map.width,ch:map.height,vw:innerWidth,vh:innerHeight,mini:!!document.getElementById('minimap'),tools:document.querySelectorAll('.fr-tool').length,icons:document.querySelectorAll('.fr-icon').length}));
  check('Frame is on, map fills the screen',st.framed&&st.stage&&Math.abs(st.cw/st.ch-st.vw/st.vh)<0.02,JSON.stringify(st));
  check('Tool column and panel icons',st.tools>=14&&st.icons===6);
  const rect=await page.evaluate(()=>{const r=map.getBoundingClientRect();return [r.width,r.height];}); check('Canvas rect = the screen in map views',Math.abs(rect[0]-st.vw)<2&&Math.abs(rect[1]-st.vh)<2,rect.join('x'));
- await page.click('.fr-tool[data-ftool="raise"]'); await s(200);
+ await openTools(page); await page.click('.fr-tool[data-ftool="raise"]'); await s(200);
  check('A tool icon picks the tool',await page.evaluate(()=>document.querySelector('#tools [data-tool="raise"]').getAttribute('aria-pressed')==='true'));
  check('Its card shows',await page.evaluate(()=>!document.querySelector('.fr-toolcard').hidden&&/Raise land/.test(document.querySelector('.fr-toolcard').innerText)));
- await page.click('.fr-tool[data-ftool="inspect"]');
+ await openTools(page); await page.click('.fr-tool[data-ftool="inspect"]');
  for(const t of ['tools','life','planet','peoples','powers','game']){await page.click(`.fr-icon[data-tab="${t}"]`);await s(250);const ok=await page.evaluate(t=>!sheet.hidden&&!document.querySelector(`[data-tabpanel="${t}"]`).hidden&&document.querySelector(`[data-tabpanel="${t}"]`).getBoundingClientRect().height>40,t);check('Panel '+t+' opens in the sheet',ok);}
  const sh=await page.evaluate(()=>[sheet.getBoundingClientRect().height/innerHeight,innerWidth]); check('Sheet covers half the screen on a phone (side panel on wide screens)',sh[1]>=900||Math.abs(sh[0]-0.5)<0.03,sh[0].toFixed(2));
  await page.click('.fr-close'); await s(200); check('The × closes it',await page.evaluate(()=>sheet.hidden));
