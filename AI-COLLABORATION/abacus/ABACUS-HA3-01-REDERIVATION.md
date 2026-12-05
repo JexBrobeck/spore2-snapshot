@@ -45,7 +45,7 @@ Each fixture is a `.s2w.txt` save in `tests/fixtures/`, opened through `Saves.fr
 
 ## 4. The `sp.pop` computation site — the SETTLE stage D cross-check
 
-**Where it is.** `sim.js:3836–3864`, inside the animal-growth segment of the year's work:
+**Where it is.** `sim.js:3837–3864`, inside the animal-growth segment of the year's work:
 
 | Line | What happens |
 |---|---|
@@ -56,7 +56,7 @@ Each fixture is a `.s2w.txt` save in `tests/fixtures/`, opened through `Saves.fr
 
 **Four properties that matter for stage D:**
 
-1. **`pop` is animal-only.** `sim.js:3842` and `sim.js:3855` iterate `this.animals`. The plant loop (`sim.js:2063–2080`) and the fungus loop (`sim.js:4237–4245`) compute `share` and **never** `pop`. Verified by execution, not only by reading: a `new Planet({seed:1}).runYears(3)` produced species and fungi entries with **no `pop` field at all**. This is AB-04.
+1. **`pop` is animal-only.** `sim.js:3842` and `sim.js:3855` iterate `this.animals`. The plant loop (`_plantsTail`, `sim.js:2059–2080`) and the fungus loop (`sim.js:4237–4245`) compute `share` and **never** `pop`. Verified by execution, not only by reading: a `new Planet({seed:1}).runYears(3)` produced species and fungi entries with **no `pop` field at all**. This is AB-04.
 2. **`pop` is a per-cell sum with a size-class multiplier of 40, 12 or 4.** It is not a head count of settlements and was never meant to be; any comparison between `pop` and `settlement.size` is comparing a modelled cover-weighted index against a counted population.
 3. **`pop` is rounded, and it is rebuilt from zero every year.** It carries no history: a save made mid-year would hold a partial value, which is why the comparison has to be taken at a year boundary. All five fixtures above were measured at a boundary (30 completed years).
 4. **A people-split moves `pop` but the split is the only place `pop` is transferred.** `sim.js:2613` is the sole write outside the yearly rebuild.
