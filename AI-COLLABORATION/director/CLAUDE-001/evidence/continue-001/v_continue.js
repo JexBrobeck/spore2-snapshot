@@ -1,8 +1,8 @@
-// CONTINUE-001 r2 (Director qualification, DIR-D153; GPT-6.2 CONTINUE-F01/F02): save → leave → return through the player's own buttons, exact.
+// CONTINUE-001 (registered, DIR-D153; GPT-6.2 CONTINUE-F01/F02): save → leave → return through the player's own buttons, exact.
 // Identity is the complete authoritative save identity Saves.hash(Saves.snapshot()); settings are compared separately.
 // Leaving is done twice: a reload of the same page, and closing the page and opening a new one in the same browser context.
 // NEG=1 plants a change in one future-determining field the old sampled fingerprint ignored (a town's headcount) after loading; the identity checks must FAIL.
-// Run from a checkout: W=400 H=850 node tests/serve.js <path>/v_continue.js
+// Run: node tests/run.js --full --pages --only v_continue
 module.exports = async (page0, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms)); let passed = 0, failed = 0, page = page0;
   const check = (n, ok, x) => { ok ? passed++ : failed++; log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? ' — ' + x : '')); };
@@ -56,6 +56,17 @@ module.exports = async (page0, log) => {
   // leave 1: the same page reloads (Safari reloading a discarded tab)
   await page.reload(); await settle(); await returnAndLoad('reload');
   // leave 2: the page is closed and a new one opened in the same browser (the tab closed, the site reopened)
-  const ctx = page.context(), url = page.url(); await page.close(); page = await ctx.newPage(); await page.goto(url); await settle(); await returnAndLoad('new page');
+  /* CONTINUE-F03: tests/serve.js watches only the first page, so the replacement page gets the same watchers here, before it navigates:
+     page errors and console errors (same filter) and the same remote-font block. Any error on it fails the suite. PLANT_ERR=1 throws one on purpose. */
+  const ctx = page.context(), url = page.url(); await page.close(); page = await ctx.newPage();
+  const errs2 = [];
+  page.on('pageerror', e => errs2.push(String(e)));
+  page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load/.test(m.text())) errs2.push('console: ' + m.text()); });
+  await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+  await page.goto(url); await settle();
+  if (process.env.PLANT_ERR) await page.evaluate(() => { setTimeout(() => { throw new Error('planted replacement-page error (CONTINUE-F03 control)'); }, 0); });
+  await returnAndLoad('new page');
+  await s(300);
+  check('[new page] the replacement page raised no page or console errors', errs2.length === 0, errs2.length ? errs2.slice(0, 3).join(' | ') : 'none');
   return { passed, failed };
 };

@@ -1,3 +1,4 @@
+// DIAGNOSTIC ONLY (not an acceptance check; earns no assertion credit): lists structural differences between the opened tree and the live snapshot.
 module.exports = async (page, log) => {
   await new Promise(r => setTimeout(r, 6000));
   await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') === 'true') pl.click(); });
@@ -9,5 +10,5 @@ module.exports = async (page, log) => {
       for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], p + '.' + k); };
     walk(a, b, ''); return diffs;
   });
-  r.forEach(d => log(d)); return { passed: 1, failed: 0 };
+  r.forEach(d => log(d)); return { passed: 0, failed: 0 }; /* diagnostic: no credit */
 };
