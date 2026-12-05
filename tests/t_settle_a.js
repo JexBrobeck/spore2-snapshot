@@ -65,7 +65,7 @@ check('Production split changes town membership and partitions U and foreign gue
   child.dem.fB === 0 && parent.dem.fB === 0.3);
 child.dem.U += 100;
 check('Old cloning defect would create duplicate unsettled stock', sum() !== 160);
-function landFounding({ funded = true, failSite = false, wrongProximity = false } = {}) {
+function landFounding({ funded = true, failSite = false, wrongProximity = false, skipDebit = false } = {}) {
   const W = 60, H = 5, row = 2 * W;
   const sp = lineage(1, 100);
   sp.skills.farming = { q: 0.5 };
@@ -78,14 +78,26 @@ function landFounding({ funded = true, failSite = false, wrongProximity = false 
     W, H, N: W * H, year: 1, _stId: 2, animals: [sp], settlements: [adopted, alternate],
     elev: new Float32Array(W * H).fill(1), flow: new Float32Array(W * H), rand: () => { draws++; return 0.5; },
   });
-  world.growSettlements('active');
-  return { adopted, alternate, colony: world.settlements[2], draws, U: sp.dem.U, refused: sp.dem.refused || 0 };
+  const byId = index(sp), before = total(sp.id, byId, world.settlements);
+  const fund = D.fund;
+  if (skipDebit) D.fund = (dem, source, daughter, ...args) => fund(dem, structuredClone(source), daughter, ...args);
+  try { world.growSettlements('active'); } finally { D.fund = fund; }
+  return { adopted, alternate, colony: world.settlements[2], draws, U: sp.dem.U, refused: sp.dem.refused || 0,
+    before, after: total(sp.id, byId, world.settlements), ledger: world.ledger?.e || [] };
 }
 const established = landFounding(), denied = landFounding({ funded: false });
 const badSite = landFounding({ failSite: true }), wrongDonor = landFounding({ wrongProximity: true });
+const missingDebit = landFounding({ skipDebit: true });
+const F = D.DEFAULTS.party;
+const daughterLedgered = row => row.colony?.sp === 1 && row.colony.dem.res === F && row.colony.size === F &&
+  row.ledger.filter(e => e.k === 'founded').length === 1 &&
+  row.ledger.some(e => e.k === 'founded' && e.p === 1 && e.t === row.colony.id);
+const daughterConserved = row => row.adopted.dem.res === 80 - F && row.adopted.size === 80 - F &&
+  row.alternate.dem.res === 90 && row.U === 100 && row.after === row.before;
 check('Land daughter debits the adopted donor only after a valid site',
-  established.colony?.dem.res === 35 && established.adopted.dem.res === 45 &&
-  established.alternate.dem.res === 90 && established.U === 100 && established.draws === 4);
+  daughterLedgered(established) && daughterConserved(established) && established.draws === 4);
+check('Ledgered daughter with a planted missed donor debit fails the conservation oracle',
+  daughterLedgered(missingDebit) && !daughterConserved(missingDebit) && missingDebit.after === missingDebit.before + F);
 check('Land affordability refuses before RNG despite an affordable alternate',
   denied.refused === 1 && denied.draws === 0 && !denied.colony && denied.adopted.dem.res === 69);
 check('Failed land site leaves donor untouched', !badSite.colony && badSite.adopted.dem.res === 80);
