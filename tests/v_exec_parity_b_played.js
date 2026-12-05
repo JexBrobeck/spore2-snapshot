@@ -285,11 +285,15 @@ module.exports = async (host, log) => {
     }
   } else if (process.env.EP_STAGE_B_CASE === 'pending') {
     assert.ok(recipe === 'MR' || recipe === 'RM', 'pending case needs two claimed worlds');
+    const requested = process.env.EP_STAGE_B_PENDING_ARM;
+    const armName = ({ from, selection, reload }) => [from, selection, reload ? 'reload' : 'continue'].join('-');
     const choices = ['M', 'R'].flatMap(from => ['hold', 'switch'].flatMap(selection =>
-      [false, true].map(reload => ({ from, selection, reload }))));
+      [false, true].map(reload => ({ from, selection, reload }))))
+      .filter(arm => !requested || armName(arm) === requested);
+    assert.ok(choices.length, 'unknown pending arm: ' + requested);
     for (const options of choices) {
       await fresh(url, viewport, recipe, async (arm, fixture, browser, errors) => {
-        const caseId = [label, options.from, options.selection, options.reload ? 'reload' : 'continue'].join('-');
+        const caseId = label + '-' + armName(options);
         let error = null;
         try { await pendingArm(arm, fixture, options); }
         catch (failure) { error = failure.message; }
