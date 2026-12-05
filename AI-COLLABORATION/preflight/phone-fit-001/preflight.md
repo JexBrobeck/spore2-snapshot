@@ -275,9 +275,13 @@ Run twice on each build: `3 passed, 0 failed` twice on `940e76f`; `2 passed, 1 f
 
 **`v_save_safety_recovery`:** **9 passed, 0 failed at 400×850**, and **9 passed, 0 failed at 1400×850 on both re-runs**
 (`checks-recovery-400x850-940e76f.log`, `checks-recovery-1400x850-940e76f.log`, `-r2`, `-r3`). The first 1400 run lost
-"Staged bytes retain the isolated pre-mutation snapshot" — the world ticked between capture and staging. The captured
-hash was `97912df27fab645d`, the same as in every other run here, so the capture was correct and the staged bytes were
-taken a tick later; the recovery transaction is the same code path and was not touched.
+"Staged bytes retain the isolated pre-mutation snapshot" — captured `97912df27fab645d`, staged `150fde2604d4bcf1` — and
+I first put that down to the world ticking between capture and staging. That reading was wrong:
+`candidate/recovery-testfix-002` (`31fb9b0`) shows the test's hook was catching an ordinary **read of the protected
+import-backup slot** (the slot list refreshing) before the stage read, and `150fde26…` is the setup backup's own hash.
+The filter now matches stage keys only, and with it the check is 9/9 at 400 and 1400 while the old filter deadlocks. The
+recovery path was not at fault and `saves.js` was not touched either way; the 8/1 log is kept as the run that surfaced
+the test bug.
 
 **Matrix at `940e76f` — the logs name this head SHA.** The DIR-D139 round's logs were named `c831101`, the code SHA,
 while the harness had moved on to `0880a82`; these are named for the commit that contains both.
@@ -322,8 +326,9 @@ All runs are kept rather than replaced by the clean ones: `checks-360x740-940e76
 - PF-A15a intermittently catches the pre-existing autosave status write (the PF-10 finding above). The `saves.js` guard is
   what makes it deterministic; it is the candidate's one protected-file change and is submitted for acceptance.
 - The PF-A15e/g/h/i hold checks are flaky on this host at phone sizes, on this build and on the pre-fix `6ac13a1` alike;
-  see the PF-R2-F01 section for the runs. `v_save_safety_recovery` failed once at 1400×850 on the snapshot-hash check
-  (a world tick landed between capture and staging) and passed on both re-runs. Both logs are kept.
+  see the PF-R2-F01 section for the runs. `v_save_safety_recovery` failed once at 1400×850 on the snapshot-hash check; the
+  cause was in the test, whose hook caught an ordinary read of the protected import-backup slot instead of the stage
+  readback (fixed in `31fb9b0`), so nothing in the recovery path or `saves.js` is implicated. Both logs are kept.
 - A15f brackets the 350 ms boundary to within 20 ms (a sample at 345 ms must be busy, one at 365 ms must be clear); its
   PASS does not by itself exclude a guard that ends between those samples. The guard is `input.js`'s single 350 ms rule and
   was not changed in this round.
