@@ -7,16 +7,22 @@
 //   add --build N                     write tests/results/<N>.json and compare with the last results file
 //   add --only name[,name]            run just those tests
 //   add --skip name[,name]            leave those out (e.g. --skip knockouts: the full switch-off suite takes about two hours on two cores)
+//   add --changed BASE                run only the model suites whose recorded dependencies changed since BASE (TEST-CHANGED-001).
+//                                     Fails closed to the whole model tier; the page tier always runs in full. A run that skips
+//                                     suites is reported and recorded as PARTIAL, never as a complete regression pass.
+//   add --deps-refresh                record which repository files each model suite reads into tests/deps-model.json
+//                                     (clean working tree; commit the manifest afterwards). Not with --only, --skip or --changed.
 // Prints one line per case (case, expected, measured, verdict), then a table. Exit code 1 if anything failed.
 const { spawnSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const Runtime = require('./reference-runtime.js');
 const Gate = require('./aggregate-gate.js');
 const Record = require('./gate-record.js');
+const Changed = require('./changed-select.js');
 const A = process.argv.slice(2), has = f => A.includes(f), arg = f => { const i = A.indexOf(f); return i >= 0 ? A[i + 1] : null; };
 const TIER = has('--stress') ? 'stress' : has('--full') ? 'full' : 'quick', ROOT = path.resolve(__dirname, '..'), BUILD = arg('--build'), ONLY = (arg('--only') || '').split(',').map(s => s.trim()).filter(Boolean), SKIP = (arg('--skip') || '').split(',').filter(Boolean);
 const MODEL = {
-  quick: ['t_loadorder', 't_runner_gate', 't_gate_record', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_teach_progress', 't_watch_purity', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_vis3d', 't_vis3d_surface', 't_vis3d_surface_render'],
-  full: ['t_loadorder', 't_runner_gate', 't_gate_record', 't_gate_runtime', 't_gate_runtime_controls', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 't_icesea', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_teach_progress', 't_watch_purity', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_env', 't_vis3d', 't_vis3d_surface', 't_vis3d_surface_render'],
+  quick: ['t_loadorder', 't_runner_gate', 't_changed', 't_gate_record', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_teach_progress', 't_watch_purity', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_vis3d', 't_vis3d_surface', 't_vis3d_surface_render'],
+  full: ['t_loadorder', 't_runner_gate', 't_changed', 't_gate_record', 't_gate_runtime', 't_gate_runtime_controls', 't_rendered_frame', 't_saves_model', 't_determinism', 't_health', 't_climate', 't_icesea', 'ref_planets', 'knockouts', 't_slices', 't_ledger', 't_peoples', 't_herds', 't_knowhow', 't_succession', 't_towns', 't_shape', 't_spread', 't_wars', 't_tellings', 't_tongues', 't_folk', 't_diplomacy2', 't_names', 't_beliefs2', 't_halfsteps', 't_victory', 't_talk', 't_teach_progress', 't_watch_purity', 't_pace_wars', 't_mind', 't_lineage', 't_lineage_fate', 't_lost_lines', 't_extinct_cause', 't_tomb', 't_env', 't_vis3d', 't_vis3d_surface', 't_vis3d_surface_render'],
   stress: ['t_loadorder', 't_saves_model', 't_determinism', 't_health', 't_climate', 't_icesea', 'ref_planets', 'knockouts']
 }[TIER];
 /* page tests: [file, env]; desktop runs carry W/H */
@@ -35,6 +41,20 @@ if (has('--only') && (!ONLY.length || ONLY.some(term => !candidates.some(name =>
   process.exit(Runtime.EXIT.incomplete);
 }
 const pages = has('--pages'), gate = Record.gateType(pages);
+const REFRESH = has('--deps-refresh'), CHANGED = has('--changed') ? arg('--changed') : null;
+if (has('--changed') && (!CHANGED || CHANGED.startsWith('--'))) { console.log('INCOMPLETE: --changed requires a base commit.'); process.exit(Runtime.EXIT.incomplete); }
+if (REFRESH && (has('--only') || has('--skip') || CHANGED || has('--planted'))) { console.log('INCOMPLETE: --deps-refresh records the whole model tier; leave out --only, --skip, --changed and --planted.'); process.exit(Runtime.EXIT.incomplete); }
+if (REFRESH) {
+  const dirty = Changed.git(ROOT, ['status', '--porcelain']).out.split('\n').filter(l => l && !/ tests\/(deps-model\.json|results\/)/.test(l));
+  if (dirty.length) { console.log('INCOMPLETE: --deps-refresh needs a clean working tree (records the commit). Uncommitted: ' + dirty.slice(0, 3).join(' | ')); process.exit(Runtime.EXIT.incomplete); }
+}
+const depsDir = REFRESH ? fs.mkdtempSync(path.join(os.tmpdir(), 'spore2-deps-')) : null, depsRecords = {};
+let changedPlan = null;
+if (CHANGED) {
+  changedPlan = Changed.plan(ROOT, CHANGED, MODEL.filter(selected), Runtime.identity(), TIER);
+  for (const s of changedPlan.skip) SKIP.push(s.name);
+}
+
 function suiteInfo(kind, file, env) {
   const options = { ...process.env, TIER, ...env };
   const variant = { tier: options.TIER };
@@ -80,7 +100,12 @@ function runOne(kind, file, env, gameDir) {
     if (!gameDir) rows.push(r);
     return r;
   }
-  const r = spawnSync(process.execPath, script, { cwd: gameDir || ROOT, env: Object.assign({}, process.env, { TIER, GAME: gameDir || ROOT }, env || {}), encoding: 'utf8', timeout: TIER === 'stress' ? 7200e3 : 3000e3, maxBuffer: 64e6 });
+  let track = {};
+  if (depsDir && kind === 'model' && !gameDir) {
+    const out = path.join(depsDir, file + '.jsonl'), req = '--require ' + JSON.stringify(path.join(__dirname, 'dep-tracker.js'));
+    track = { NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ' ' + req).trim(), DEPS_ROOT: ROOT, DEPS_OUT: out };
+  }
+  const r = spawnSync(process.execPath, script, { cwd: gameDir || ROOT, env: Object.assign({}, process.env, { TIER, GAME: gameDir || ROOT }, env || {}, track), encoding: 'utf8', timeout: TIER === 'stress' ? 7200e3 : 3000e3, maxBuffer: 64e6 });
   const out = (r.stdout || '') + (r.stderr || ''), m = out.match(/(\d+) passed, (\d+) failed(?![\s\S]*\d+ passed, \d+ failed)/), nums = (out.match(/^NUMBERS (.*)$/m) || [])[1];
   const pageErr = (out.match(/page errors: (.*)/) || [])[1];
   const passed = m ? +m[1] : 0, failed = m ? +m[2] : 0;
@@ -93,6 +118,12 @@ function runOne(kind, file, env, gameDir) {
   if (!m) res.fails.push('no result line' + (r.error ? ' (' + r.error.message + ')' : ''), ...out.trim().split('\n').slice(-3));
   if (envMismatch) res.fails.push('ENV-MISMATCH: ' + JSON.stringify(envMismatch));
   else if (status === Runtime.EXIT.incomplete) res.fails.push('INCOMPLETE: child exit ' + r.status);
+  if (track.DEPS_OUT) {
+    let lines2 = []; try { lines2 = fs.readFileSync(track.DEPS_OUT, 'utf8').split('\n'); } catch (e) {}
+    const m = Changed.mergeRecords(lines2);
+    depsRecords[file] = { status: res.ok ? 'pass' : status === Runtime.EXIT.incomplete ? 'incomplete' : 'fail', ...m };
+    if (!m.processes) depsRecords[file].status = 'untracked';
+  }
   if (gameDir) res.lines = lines;
   else { rows.push(res); console.log(`${statusLabel(res)} ${kind.padEnd(5)} ${name.padEnd(26)} ${String(passed).padStart(3)} passed ${String(failed).padStart(2)} failed  ${(res.ms / 1000).toFixed(1)} s`); for (const f of res.fails) console.log('       ' + f); }
   return res;
@@ -100,7 +131,22 @@ function runOne(kind, file, env, gameDir) {
 const RUN_ENV = Runtime.check();
 console.log(`Spore 2 tests — ${TIER}${has('--pages') ? ' + pages' : ''}${has('--planted') ? ' + planted defects' : ''}`);
 console.log('Environment: ' + JSON.stringify({ ...RUN_ENV.environment, qualified: RUN_ENV.ok, mismatch: RUN_ENV.ok ? null : RUN_ENV.reasons.join('; ') }));
+if (changedPlan) {
+  console.log(`--changed ${CHANGED}: ${changedPlan.reason}${changedPlan.manifestCommit ? ' (manifest ' + String(changedPlan.manifestCommit).slice(0, 12) + ')' : ''}; ${changedPlan.run.length} model suites run, ${changedPlan.skip.length} skipped; page tier unaffected.`);
+  for (const s of changedPlan.run) console.log('  run  ' + s.name.padEnd(26) + s.reason);
+  for (const s of changedPlan.skip) console.log('  skip ' + s.name.padEnd(26) + s.reason);
+}
 for (const t of MODEL) runOne('model', t);
+if (REFRESH) {
+  const id = Runtime.identity(), head = Changed.git(ROOT, ['rev-parse', 'HEAD']).out;
+  const manifest = { format: Changed.FORMAT, commit: head, tier: TIER, recordedAt: new Date().toISOString(),
+    runtime: Object.fromEntries(Changed.ID_FIELDS.map(k => [k, id[k]])), qualified: RUN_ENV.ok,
+    note: 'Recorded by tests/run.js --deps-refresh (TEST-CHANGED-001). Model suites only; the page tier always runs in full.', suites: depsRecords };
+  fs.writeFileSync(path.join(ROOT, Changed.MANIFEST), JSON.stringify(manifest, null, 1) + '\n');
+  fs.rmSync(depsDir, { recursive: true, force: true });
+  const bad = Object.entries(depsRecords).filter(([, e]) => e.status !== 'pass' || e.untracked.length);
+  console.log(`Dependency manifest written to ${Changed.MANIFEST} at ${head.slice(0, 12)}: ${Object.keys(depsRecords).length} suites, ${bad.length} always-run (${bad.map(([n, e]) => n + ': ' + (e.status !== 'pass' ? e.status : 'untracked child')).join(', ') || 'none'}).`);
+}
 if (has('--pages')) for (const [f, env] of PAGES) runOne('page', f, env);
 // ---- planted defects: each must make at least one model check fail ----
 if (has('--planted')) {
@@ -141,14 +187,16 @@ if (has('--planted')) {
 const total = rows.reduce((a, r) => ({ p: a.p + (r.passed || 0), f: a.f + (r.failed || 0) }), { p: 0, f: 0 }), bad = rows.filter(r => !r.ok), verdict = Gate.aggregate(rows);
 console.log('\n' + 'Test'.padEnd(34) + 'Result  Passed Failed  Time');
 for (const r of rows) console.log(`${(r.kind + ' ' + r.name).padEnd(34)}${statusLabel(r).padEnd(12)}${String(r.passed || 0).padStart(6)} ${String(r.failed || 0).padStart(6)}  ${r.ms ? (r.ms / 1000).toFixed(1) + ' s' : ''}`);
+const partial = !!(changedPlan && changedPlan.skip.length);
+if (partial) verdict.label = 'PARTIAL (--changed, ' + changedPlan.skip.length + ' model suites skipped) ' + verdict.label;
 console.log(`\n${verdict.label}: ${rows.length - bad.length} of ${rows.length} tests, ${total.p} checks passed, ${total.f} failed, ${rows.reduce((a, r) => a + (r.skipped || 0), 0)} skipped.`);
 if (BUILD) {
   fs.mkdirSync(resultDir, { recursive: true });
   const env = Runtime.check();
-  const comparison = Record.compareResults(resultDir, +BUILD, TIER, gate, rows);
+  const comparison = Record.compareResults(resultDir, +BUILD, TIER, partial ? gate + '+changed' : gate, rows);
   const executedSuites = rows.filter(row => row.kind !== 'plant' && (row.passed > 0 || row.failed > 0)).map(row => Record.suite(row, TIER));
-  const res = { build: +BUILD, ...origin, gate, tier: TIER, pages, when: new Date().toISOString(), green: verdict.status === Runtime.EXIT.pass,
-    requestedSuites, executedSuites, selection: { only: ONLY, skip: SKIP, planted: has('--planted') }, comparison,
+  const res = { build: +BUILD, ...origin, gate: partial ? gate + '+changed' : gate, tier: TIER, pages, when: new Date().toISOString(), green: verdict.status === Runtime.EXIT.pass && !partial, complete: !partial,
+    requestedSuites, executedSuites, selection: { only: ONLY, skip: SKIP, planted: has('--planted'), changed: changedPlan ? { base: CHANGED, manifestCommit: changedPlan.manifestCommit || null, reason: changedPlan.reason, run: changedPlan.run, skip: changedPlan.skip } : null }, comparison,
     environment: Runtime.record(env, { passed: total.p, failed: total.f, skipped: rows.reduce((a, r) => a + (r.skipped || 0), 0) }), tests: rows };
   try { fs.writeFileSync(resultFile, JSON.stringify(res, null, 1), { flag: 'wx' }); }
   catch (error) {
