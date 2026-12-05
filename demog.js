@@ -111,9 +111,9 @@
     return true;
   }
 
-  function capacity(world, lineage) {
+  function capacity(world, lineage, rates = DEFAULTS) {
     if (!lineage.cover || !world.npp || !world.elev) return null;
-    const density = lineage.dem.way === 'farmer' ? DEFAULTS.farmerDensity : DEFAULTS.foragerDensity;
+    const density = lineage.dem.way === 'farmer' ? rates.farmerDensity : rates.foragerDensity;
     let total = 0, count = 0;
     for (let row = 0; row < world.H; row++) {
       const area = 2 * Math.PI * 6371 ** 2 / world.W *
@@ -124,10 +124,19 @@
         const cover = lineage.cover[k];
         if (!Number.isFinite(cover)) return null;
         count++;
-        total += area * cover * density;
+        total += area * (rates.squareCover ? cover * cover : cover) * density;
       }
     }
     return count ? total : null;
+  }
+
+  function initialize(world, lineage, way, rates = DEFAULTS) {
+    lineage.dem = activate(way, world.year, 0, rates.cohort);
+    if (rates.initialAtCapacity) {
+      const K = capacity(world, lineage, rates);
+      if (!Number.isFinite(K) || K < 0) throw new Error('U = K requires verified finite capacity');
+      lineage.dem.U = Math.round(K);
+    }
   }
 
   function flight(source, destination, amount, lineage, cause, report) {
@@ -151,7 +160,7 @@
     return lineage?.dem?.U != null;
   }
 
-  function subyear(world, lineages) {
+  function subyear(world, lineages, rates = DEFAULTS) {
     const towns = [...world.settlements].sort((a, b) => a.id - b.id);
     for (const lineage of lineages.values()) {
       const skills = lineage.skills || {};
@@ -165,7 +174,7 @@
           lineage.dem = { U: null, legacy: true };
           continue;
         }
-        lineage.dem = activate(way, world.year);
+        initialize(world, lineage, way, rates);
       }
       if (!active(lineage)) continue;
       const dem = lineage.dem;
@@ -175,7 +184,7 @@
         (String(town.sp) === id || town.dem.guest?.[id]));
       const before = [dem.U, ...occupied.map(town => String(town.sp) === id ? town.dem.res : town.dem.guest[id])];
       if (before.some(n => !Number.isSafeInteger(n) || n < 0)) throw new Error('Invalid input stocks for ' + id + ': ' + before.join(','));
-      const result = flow(dem, before, capacity(world, lineage));
+      const result = flow(dem, before, capacity(world, lineage, rates), rates);
       dem.U = result.stocks[0];
       dem.fB = result.fB;
       dem.fD = result.fD;
@@ -265,7 +274,7 @@
     }
   }
 
-  const api = { DEFAULTS, apportion, activate, flow, flight, active, capacity, subyear, size, remove, move, abandon, sack, absorb, fund, split, canRetire, retire, assertStocks };
+  const api = { DEFAULTS, apportion, activate, flow, initialize, flight, active, capacity, subyear, size, remove, move, abandon, sack, absorb, fund, split, canRetire, retire, assertStocks };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Demog = api;
 })(typeof window !== 'undefined' ? window : globalThis);

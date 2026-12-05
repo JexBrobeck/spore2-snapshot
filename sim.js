@@ -3435,7 +3435,7 @@ class Planet {
     }
     /** Where a lineage with shelter lives thickly on land, it settles. What it knows decides what the place becomes:
      *  camp (shelter) -> village (farming or herding: food that stays put) -> town (pottery and the wheel as well) -> city (writing). */
-    *_settlementDemography(cultureDone = false) {
+    *_settlementDemography(cultureDone = false, rates) {
       const D = this._demog(), job = this.dem;
       if (!D) {
         this.growCulture();
@@ -3452,8 +3452,8 @@ class Planet {
       }
       while (job.sub < job.span) {
         const byId = new Map(this.animals.map(sp => [String(sp.id), sp]));
-        D.subyear(this, byId);
-        this.growSettlements('active');
+        D.subyear(this, byId, rates);
+        this.growSettlements('active', rates);
         D.assertStocks(byId, this.settlements);
         job.sub++;
         yield;
@@ -3461,8 +3461,9 @@ class Planet {
       this.growSettlements('legacy');
     }
 
-    growSettlements(phase) {
+    growSettlements(phase, rates) {
       const D = phase ? this._demog() : null;
+      const party = D && (rates || D.DEFAULTS).party;
       if ((!phase || phase === 'prepare') && !Planet.OFF_TOWNS) {
         /* build 65: how steady each tile's plant growth is, year on year (a running mean and variance), for where staying pays */
         const N = this.N, M = this.nppM && this.nppM.length === N ? this.nppM : (this.nppM = new Float32Array(N)), V = this.nppV && this.nppV.length === N ? this.nppV : (this.nppV = new Float32Array(N));
@@ -3590,7 +3591,7 @@ class Planet {
         const full = Planet.OFF_TOWNS ? null : mineL.filter(st => st.target && st.size >= 0.85 * st.target);
         if (Planet.OFF_TOWNS ? mine >= want || S.length >= 40 : (mine && !full.length) || S.length >= 150) continue;
         const donor = active && mine ? [...full].sort((a, b) => b.size / b.target - a.size / a.target || a.id - b.id)[0] : null;
-        if (active && (donor ? !(donor.dem?.res >= 2 * D.DEFAULTS.party) : sp.dem.U < D.DEFAULTS.party)) {
+        if (active && (donor ? !(donor.dem?.res >= 2 * party) : sp.dem.U < party)) {
           sp.dem.refused = (sp.dem.refused || 0) + 1;
           ledger().add(this, 'founding-refused', { text: 'The lineage could not fund a land founding party', p: sp.id, t: donor?.id });
           continue;
@@ -3637,7 +3638,7 @@ class Planet {
           SYL[(this.rand() * SYL.length) | 0] + SYL[(this.rand() * SYL.length) | 0] + ['', 'a', 'en', 'ford', 'holm', 'mar'][(this.rand() * 6) | 0];
         nm = nm[0].toUpperCase() + nm.slice(1);
         const founded = { k: best, sp: sp.id, lineage: sp.name, name: nm, born: this.year, geo: this.geoYears || 0, tier: 0, size: 0 };
-        if (active && !D.fund(sp.dem, donor, founded, !donor)) throw new Error('Founding affordability changed during site search');
+        if (active && !D.fund(sp.dem, donor, founded, !donor, party)) throw new Error('Founding affordability changed during site search');
         S.push(founded);
         {
           const st = S[S.length - 1], Lg = ledger(),
