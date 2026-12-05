@@ -7,19 +7,41 @@ const { chromium } = require('playwright');
 const { BrowserArm } = require('./exec-parity-b-arm.js');
 const { installGoalsProbe, installLoopProbe, installSavesProbe } = require('./exec-parity-b-browser.js');
 const { compareSchedules, recordAttempt, startTransaction } = require('./exec-parity-b-oracle.js');
-const { firstDifference, hashRecord, sha256 } = require('./exec-parity-record.js');
+const { firstDifference, sha256 } = require('./exec-parity-record.js');
 
 const sourceHash = file => sha256(fs.readFileSync(path.join(__dirname, '..', file)));
 const horizons = [0, 48, 480];
+const frozenFixtures = new Map();
 
-async function prepare(page, recipe) {
-  return page.evaluate(async recipe => {
+async function prepare(page, recipe, frozenFixture = null) {
+  return page.evaluate(async ({ recipe, frozenFixture }) => {
     function pause() {
       const play = document.getElementById('play');
       if (play.getAttribute('aria-pressed') === 'true') play.click();
     }
     if (!document.getElementById('welcome').hidden) document.getElementById('welcomeok').click();
     pause();
+    const aliases = (a, b) => a === b || (a.rs != null && a.rs === b.rs)
+      || (ArrayBuffer.isView(a.rs) && ArrayBuffer.isView(b.rs) && a.rs.buffer === b.rs.buffer);
+    const load = async (blob, fixtureBase64) => {
+      Saves.apply(await Saves.open(blob), 'EXEC-PARITY Stage B ' + recipe);
+      Goals.setOn(false);
+      pause();
+      const world = __test.sys();
+      if (world.bank !== 300 || world.creative || Goals.state().on) throw new Error('fixed Normal-mode preparation drifted');
+      if (world.system.bodies.length === 2) {
+        const [a, b] = world.system.bodies;
+        if (aliases(a.planet, b.planet)) throw new Error('aliased restored worlds');
+      }
+      return {
+        fixtureBase64,
+        manifest: world.system.bodies.map(body => ({
+          id: body.name.slice(-1), name: body.name, seed: body.planet.p.seed,
+          claimed: body.claimed, saveHash: Saves.hash({ planet: body.planet.snapshot() }),
+        })),
+      };
+    };
+    if (frozenFixture) return load(Uint8Array.from(atob(frozenFixture), char => char.charCodeAt(0)), frozenFixture);
     const open = async name => Saves.open(await fetch('/tests/fixtures/' + name + '.s2w.txt').then(response => {
       if (!response.ok) throw new Error('fixture unavailable: ' + name);
       return response.text();
@@ -50,28 +72,16 @@ async function prepare(page, recipe) {
     m.creative = false;
     m.system = { ...m.system, bodies, home: current };
     m.settings = { ...m.settings, goals: { on: false, done: {}, paid: {}, flags: {}, mem: {} }, speed: 1 };
-    const aliases = (a, b) => a === b || (a.rs != null && a.rs === b.rs)
-      || (ArrayBuffer.isView(a.rs) && ArrayBuffer.isView(b.rs) && a.rs.buffer === b.rs.buffer);
     if (bodies.length === 2 && aliases(bodies[0].planet, bodies[1].planet)) throw new Error('aliased fixture worlds');
     const blob = await Saves.encode(m);
-    const fixtureBytes = Array.from(blob);
-    Saves.apply(await Saves.open(blob), 'EXEC-PARITY Stage B ' + recipe);
-    Goals.setOn(false);
-    pause();
-    const world = __test.sys();
-    if (world.bank !== 300 || world.creative || Goals.state().on) throw new Error('fixed Normal-mode preparation drifted');
-    if (world.system.bodies.length === 2) {
-      const [a, b] = world.system.bodies;
-      if (aliases(a.planet, b.planet)) throw new Error('aliased restored worlds');
-    }
-    return {
-      fixtureBytes,
-      manifest: world.system.bodies.map(body => ({
-        id: body.name.slice(-1), name: body.name, seed: body.planet.p.seed,
-        claimed: body.claimed, saveHash: Saves.hash({ planet: body.planet.snapshot() }),
-      })),
-    };
-  }, recipe);
+    const fixtureBase64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(',', 2)[1]);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(new Blob([blob]));
+    });
+    return load(blob, fixtureBase64);
+  }, { recipe, frozenFixture });
 }
 
 async function fresh(url, viewport, recipe, run) {
@@ -91,7 +101,8 @@ async function fresh(url, viewport, recipe, run) {
     await installSavesProbe(page, sourceHash('saves.js'));
     await page.goto(url);
     await page.waitForFunction(() => window.__execParityB && window.Goals && window.Saves);
-    const fixture = await prepare(page, recipe);
+    const fixture = await prepare(page, recipe, frozenFixtures.get(recipe));
+    frozenFixtures.set(recipe, fixture.fixtureBase64);
     const arm = new BrowserArm(fixture.manifest);
     await arm.bind(page);
     return await run(arm, fixture, browser.version(), errors);
@@ -103,8 +114,8 @@ async function fresh(url, viewport, recipe, run) {
 
 function writePoint(captured, elapsed, out, label) {
   const graphPath = path.join(out, label + '-state-' + elapsed + '.json.gz');
-  fs.writeFileSync(graphPath, gzipSync(JSON.stringify(captured.state)));
-  return { elapsed, stateHash: hashRecord(captured.state), saveHash: captured.saveHash,
+  fs.writeFileSync(graphPath, gzipSync(captured.state));
+  return { elapsed, stateHash: sha256(captured.state), saveHash: captured.saveHash,
     snapshot: captured.snapshot, scheduler: captured.scheduler, rng: captured.rng, graphPath };
 }
 
@@ -114,7 +125,7 @@ async function repeatArm(arm, fixture, browser, errors, out, label, log) {
   const save = () => fs.writeFileSync(path.join(out, label + '.json'), JSON.stringify(record));
   try {
     // Retain the exact constructed fixture even if the first oracle check fails.
-    const bytes = Buffer.from(fixture.fixtureBytes);
+    const bytes = Buffer.from(fixture.fixtureBase64, 'base64');
     fs.writeFileSync(path.join(out, label + '.s2w'), bytes);
     record.fixtureSha256 = sha256(bytes);
     // One browser event turn leaves real scheduler timing intact while ambient timers wait.
@@ -131,7 +142,7 @@ async function repeatArm(arm, fixture, browser, errors, out, label, log) {
             if (__test.step()) committed++;
           }
           points.push({
-            state: __execParityB.authority(), scheduler: __execParityB.envelope(),
+            state: JSON.stringify(__execParityB.authority()), scheduler: __execParityB.envelope(),
             snapshot: __execParityB.snapshot(), saveHash: Saves.hash(Saves.snapshot()),
             rng: __test.sys().system.bodies.map(body => Array.from(body.planet.rs)),
           });

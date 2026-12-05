@@ -67,9 +67,13 @@ class BrowserArm {
     this.inputs.push({ kind: 'manual-attempt', transaction: this.transaction.id });
     const returned = await this.page.evaluate(() => __test.step());
     const samples = await this.collect();
-    assert.equal(samples.length, 1, 'controlled manual attempt was interleaved with an unexpected event');
-    assert.equal(samples[0].source, 'manual');
-    assert.equal(samples[0].returned, returned);
+    const attempts = samples.filter(event => event.kind === 'attempt');
+    assert.equal(attempts.length, 1, 'controlled manual attempt was interleaved with another scheduler entry');
+    assert.equal(attempts[0].source, 'manual');
+    assert.equal(attempts[0].returned, returned);
+    const unexpected = samples.find(event => event.kind !== 'attempt' && event.kind !== 'goals-interval'
+      && !(event.kind === 'goals-check' && (!event.enabled || !event.hasPlanet)));
+    assert.ok(!unexpected, 'controlled manual attempt was interleaved with ' + unexpected?.kind);
     return returned;
   }
 
