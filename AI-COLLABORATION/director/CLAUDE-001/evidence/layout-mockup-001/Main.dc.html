@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spore 2 — planet first</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05080f}
+button{font-family:inherit;cursor:pointer}
+a{color:#5fd4c4}a:hover{color:#8fe5d9}
+</style>
+</helmet>
+<div style="width:430px;height:932px;position:relative;overflow:hidden;background:#070b16;font-family:Inter,system-ui,sans-serif;color:#e9edf7">
+
+  <button aria-label="Tap the planet to look at a place" onClick="{{ tapPlanet }}" style="position:absolute;left:0;top:0;width:430px;height:932px;border:0;padding:0;background:transparent">
+    <svg width="430" height="932" viewBox="0 0 430 932" aria-hidden="true">
+      <circle cx="40" cy="120" r="1.2" fill="#9fb0d0"></circle><circle cx="380" cy="80" r="1" fill="#9fb0d0"></circle><circle cx="300" cy="200" r="1.4" fill="#9fb0d0"></circle><circle cx="70" cy="760" r="1" fill="#9fb0d0"></circle><circle cx="395" cy="700" r="1.2" fill="#9fb0d0"></circle><circle cx="20" cy="430" r="1" fill="#9fb0d0"></circle>
+      <circle cx="215" cy="430" r="190" fill="#16457a"></circle>
+      <path d="M120 330 C150 290 220 300 240 330 C262 362 230 392 200 400 C170 408 150 440 130 430 C100 414 96 360 120 330 Z" fill="#7f7351"></path>
+      <path d="M150 350 C170 335 200 340 210 360 C196 372 176 380 160 376 Z" fill="#3c7a4a"></path>
+      <path d="M262 420 C300 400 352 430 360 470 C366 506 330 540 296 534 C262 528 240 500 246 468 C250 446 252 428 262 420 Z" fill="#7f7351"></path>
+      <path d="M274 450 C296 440 326 456 330 478 C312 492 290 494 276 482 Z" fill="#3c7a4a"></path>
+      <path d="M150 520 C176 506 210 516 214 540 C204 562 170 566 152 552 Z" fill="#8a7d58"></path>
+      <path d="M150 262 C190 244 248 246 284 266 C252 276 190 280 150 262 Z" fill="#e8eef6"></path>
+      <path d="M160 600 C196 614 240 614 270 600 C240 590 196 590 160 600 Z" fill="#e8eef6"></path>
+      <circle cx="215" cy="430" r="190" fill="none" stroke="#6fb3ff" stroke-opacity="0.25" stroke-width="6"></circle>
+      <sc-if value="{{ placeOn }}" hint-placeholder-val="{{ false }}">
+        <circle cx="236" cy="352" r="16" fill="none" stroke="#f3b45a" stroke-width="3"></circle>
+        <circle cx="236" cy="352" r="3" fill="#f3b45a"></circle>
+      </sc-if>
+      <sc-if value="{{ applied }}" hint-placeholder-val="{{ false }}">
+        <path d="M222 336 L250 336 L256 362 L216 362 Z" fill="none" stroke="#f3b45a" stroke-width="2" stroke-dasharray="4 3"></path>
+      </sc-if>
+    </svg>
+  </button>
+
+  <button aria-label="World menu: Ixlo, year {{ year }}" onClick="{{ openWorld }}" style="position:absolute;left:16px;top:52px;height:40px;padding:0 14px;border:1px solid #2a3556;border-radius:20px;background:#0f1528e6;color:#e9edf7;display:flex;align-items:center;gap:10px;font-size:14px">
+    <span style="font-family:'Space Grotesk',sans-serif;font-weight:600">Ixlo</span>
+    <span style="color:#a9b3c9">Year {{ year }} · northern autumn</span>
+    <sc-if value="{{ paused }}" hint-placeholder-val="{{ true }}"><span style="padding:2px 8px;border-radius:10px;background:#2a3556;color:#e9edf7;font-size:12px">Paused</span></sc-if>
+  </button>
+
+  <sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position:absolute;left:16px;right:16px;top:104px;padding:10px 14px;border-radius:14px;background:#13301f;border:1px solid #2f7a4d;font-size:14px;color:#d8f5e3">{{ toast }}</div>
+  </sc-if>
+
+  <sc-if value="{{ trayOn }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;left:8px;right:8px;bottom:96px;max-height:560px;overflow:auto;border-radius:22px;background:#111830;border:1px solid #27345a;box-shadow:0 -10px 40px #0009;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:600">{{ trayTitle }}</h2>
+        <button aria-label="Close" onClick="{{ close }}" style="width:44px;height:44px;border-radius:22px;border:1px solid #2a3556;background:#182143;color:#e9edf7;font-size:18px">✕</button>
+      </div>
+
+      <sc-if value="{{ isTime }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <button onClick="{{ togglePlay }}" style="height:56px;border-radius:16px;border:0;background:#5fd4c4;color:#06231f;font-size:17px;font-weight:600">{{ playLabel }}</button>
+          <div style="font-size:13px;color:#a9b3c9">Speed</div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+            <sc-for list="{{ speeds }}" as="sp" hint-placeholder-count="4">
+              <button onClick="{{ sp.pick }}" style="{{ sp.style }}">{{ sp.label }}</button>
+            </sc-for>
+          </div>
+          <button onClick="{{ skipAhead }}" style="height:48px;border-radius:14px;border:1px solid #2a3556;background:#182143;color:#e9edf7;font-size:15px">Deep time: jump 20 years</button>
+          <div style="font-size:13px;color:#a9b3c9">The world only changes while time runs. Watching never changes it.</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isJournal }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ entries }}" as="e" hint-placeholder-count="3">
+            <div style="{{ e.style }}">
+              <div style="font-size:12px;color:#a9b3c9">{{ e.when }}</div>
+              <div style="font-size:15px;line-height:1.4;margin-top:2px">{{ e.text }}</div>
+              <button onClick="{{ e.why }}" style="margin-top:8px;height:36px;padding:0 14px;border-radius:18px;border:1px solid #5fd4c4;background:transparent;color:#8fe5d9;font-size:14px">Why?</button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isWhy }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45">
+          <div style="font-size:12px;color:#a9b3c9;text-transform:uppercase;letter-spacing:.06em">What happened</div>
+          <div>{{ whyWhat }}</div>
+          <div style="font-size:12px;color:#a9b3c9;text-transform:uppercase;letter-spacing:.06em">Because</div>
+          <div>{{ whyCause }}</div>
+          <div style="font-size:13px;color:#a9b3c9">{{ whyNote }}</div>
+          <button onClick="{{ openJournal }}" style="height:44px;border-radius:14px;border:1px solid #2a3556;background:#182143;color:#e9edf7;font-size:15px">Back to the journal</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isAtlas }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <button aria-label="Minimap: tap to fly there" onClick="{{ tapMini }}" style="height:150px;border-radius:14px;border:1px solid #2a3556;background:#16457a;padding:0;overflow:hidden;position:relative">
+            <svg width="100%" height="150" viewBox="0 0 380 150" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M40 40 C80 20 130 30 140 60 C120 80 80 90 50 80 Z" fill="#7f7351"></path>
+              <path d="M200 70 C240 50 300 60 310 90 C300 120 240 125 210 110 Z" fill="#7f7351"></path>
+              <path d="M90 110 C110 100 140 105 142 120 C130 132 100 132 92 124 Z" fill="#8a7d58"></path>
+              <rect x="0" y="0" width="380" height="14" fill="#e8eef6"></rect><rect x="0" y="136" width="380" height="14" fill="#e8eef6"></rect>
+              <rect x="70" y="20" width="110" height="70" fill="none" stroke="#f3b45a" stroke-width="2"></rect>
+            </svg>
+          </button>
+          <div style="font-size:13px;color:#a9b3c9">View</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ views }}" as="v" hint-placeholder-count="5"><button onClick="{{ v.pick }}" style="{{ v.style }}">{{ v.label }}</button></sc-for>
+          </div>
+          <div style="font-size:13px;color:#a9b3c9">Layer</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ layers }}" as="l" hint-placeholder-count="6"><button onClick="{{ l.pick }}" style="{{ l.style }}">{{ l.label }}</button></sc-for>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#a9b3c9">
+            <span>Key · {{ layer }}</span>
+            <span style="flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#16457a,#3c7a4a,#7f7351,#e8eef6)"></span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button aria-label="Zoom out" style="flex:1;height:44px;border-radius:14px;border:1px solid #2a3556;background:#182143;color:#e9edf7;font-size:20px">−</button>
+            <button aria-label="Zoom in" style="flex:1;height:44px;border-radius:14px;border:1px solid #2a3556;background:#182143;color:#e9edf7;font-size:20px">+</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isPlace }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45">
+          <div>Temperate coast · 41°N · 12 m up</div>
+          <div style="color:#a9b3c9;font-size:14px">Rain 640 mm a year · plant cover 38% · Tal people nearby (2 towns)</div>
+          <div style="display:flex;gap:8px">
+            <button onClick="{{ whyPlace }}" style="flex:1;height:48px;border-radius:14px;border:1px solid #5fd4c4;background:transparent;color:#8fe5d9;font-size:15px">Why is it like this?</button>
+            <button onClick="{{ startExp }}" style="flex:1;height:48px;border-radius:14px;border:0;background:#f3b45a;color:#2a1a00;font-size:15px;font-weight:600">Experiment here</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isExp }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:13px;color:#a9b3c9">{{ expStepLabel }}</div>
+          <sc-if value="{{ expPickSubject }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:15px;line-height:1.45">Tap a place on the planet, or a people in the journal, to choose what your experiment is about.</div>
+            <button onClick="{{ useCoast }}" style="height:48px;border-radius:14px;border:1px solid #2a3556;background:#182143;color:#e9edf7;font-size:15px">Use the coast I last looked at</button>
+          </sc-if>
+          <sc-if value="{{ expPickQuestion }}" hint-placeholder-val="{{ false }}">
+            <sc-for list="{{ questions }}" as="q" hint-placeholder-count="5">
+              <button onClick="{{ q.pick }}" style="text-align:left;min-height:52px;padding:8px 14px;border-radius:14px;border:1px solid #2a3556;background:#182143;color:#e9edf7;display:flex;flex-direction:column;gap:2px">
+                <span style="font-size:12px;color:#f3b45a;text-transform:uppercase;letter-spacing:.06em">{{ q.family }}</span>
+                <span style="font-size:15px">{{ q.text }}</span>
+              </button>
+            </sc-for>
+          </sc-if>
+          <sc-if value="{{ expPickFootprint }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:15px">{{ question }}</div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+              <sc-for list="{{ sizes }}" as="z" hint-placeholder-count="3"><button onClick="{{ z.pick }}" style="{{ z.style }}">{{ z.label }}</button></sc-for>
+            </div>
+            <button onClick="{{ toPreview }}" style="height:48px;border-radius:14px;border:0;background:#f3b45a;color:#2a1a00;font-size:15px;font-weight:600">Preview</button>
+          </sc-if>
+          <sc-if value="{{ expPreview }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:12px 14px;border-radius:14px;background:#1a1f33;border:1px dashed #f3b45a;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:6px">
+              <div><b>Now:</b> {{ previewNow }}</div>
+              <div><b>Cost:</b> {{ previewCost }}</div>
+              <div><b>The planet will watch:</b> inland rain, plant cover, the Tal towns.</div>
+              <div style="color:#a9b3c9">A guess is not a cause: the journal reports only what it measures.</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button onClick="{{ close }}" style="flex:1;height:52px;border-radius:14px;border:1px solid #2a3556;background:#182143;color:#e9edf7;font-size:15px">Cancel</button>
+              <button onClick="{{ apply }}" style="flex:1;height:52px;border-radius:14px;border:0;background:#f3b45a;color:#2a1a00;font-size:15px;font-weight:600">Apply once</button>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isWorld }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{ worldRows }}" as="w" hint-placeholder-count="4">
+            <button style="height:48px;text-align:left;padding:0 14px;border-radius:14px;border:1px solid #2a3556;background:#182143;color:#e9edf7;font-size:15px">{{ w }}</button>
+          </sc-for>
+          <div style="display:flex;gap:8px">
+            <button onClick="{{ save }}" style="flex:1;height:52px;border-radius:14px;border:0;background:#5fd4c4;color:#06231f;font-size:15px;font-weight:600">Save to slot 1</button>
+            <button onClick="{{ load }}" style="flex:1;height:52px;border-radius:14px;border:1px solid #2a3556;background:#182143;color:#e9edf7;font-size:15px">Load…</button>
+          </div>
+          <div style="font-size:13px;color:#a9b3c9">{{ saveNote }}</div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <nav aria-label="Main" style="position:absolute;left:0;right:0;bottom:0;height:90px;padding:6px 10px 28px;box-sizing:border-box;background:#0b1122f2;border-top:1px solid #1f2a48;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+    <sc-for list="{{ dock }}" as="d" hint-placeholder-count="4">
+      <button onClick="{{ d.pick }}" aria-label="{{ d.label }}" style="{{ d.style }}">
+        <span style="position:relative;display:flex">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ d.icon }}"></path></svg>
+          <sc-if value="{{ d.dot }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:-4px;top:-2px;width:9px;height:9px;border-radius:5px;background:#f3b45a"></span></sc-if>
+        </span>
+        <span style="font-size:12px">{{ d.label }}</span>
+      </button>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":430,"height":932}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { tray: null, playing: false, speed: 1, view: 'Globe', layer: 'Biomes', place: false, step: 0, q: null, size: 'Medium', applied: false, follow: false, year: 1542, unseen: true, why: null, toast: null, saved: false };
+  }
+  set(s) { this.setState(s); }
+  renderVals() {
+    const S = this.state, chip = on => 'height:44px;padding:0 14px;border-radius:22px;font-size:14px;border:1px solid ' + (on ? '#5fd4c4;background:#5fd4c4;color:#06231f;font-weight:600' : '#2a3556;background:#182143;color:#e9edf7');
+    const ac = on => 'height:44px;border-radius:14px;font-size:14px;border:1px solid ' + (on ? '#f3b45a;background:#f3b45a;color:#2a1a00;font-weight:600' : '#2a3556;background:#182143;color:#e9edf7');
+    const whys = {
+      next: ['Plants cover more of the land each decade, but no animal has come ashore yet.', 'Oxygen is about 3% and rising; the first land animals in this world appear once it passes about 10%.', 'From the planet’s own record of the last 40 years.'],
+      cool: ['The global mean temperature fell from 15.2 °C to 14.6 °C over 30 years.', 'The northern ice cap grew from 9.5% to 10.6% of the planet, and more ice reflects more sunlight back to space.', 'Measured, not guessed.'],
+      place: ['This coast is temperate and moderately wet, with mixed plant cover.', 'Westerly winds bring sea air inland; the ridge behind the coast catches most of the rain.', 'From the climate model for this place.'],
+      exp: ['You raised the Cindra coast by 40 m over 12 tiles.', 'Your experiment (year ' + 1542 + '). Starting measurements were recorded: inland rain 640 mm, plant cover 38%.', 'The journal will report what changes, and will say so if it cannot tell.'],
+      follow: ['Inland rain since your experiment: 640 → 563 mm a year (−12%). Plant cover inland: 38% → 33%.', 'Measured change after your experiment. The higher coast now catches rain before it reaches inland. This is consistent with your experiment; other causes were not ruled out.', 'Suspected link, labelled as such.']
+    };
+    const entries = [];
+    if (S.follow) entries.push({ when: 'Year ' + S.year + ' · follow-up', text: 'Since your coast experiment, inland rain fell 12% and inland plants thinned.', why: () => this.set({ tray: 'why', why: 'follow' }), style: 'padding:12px 14px;border-radius:14px;background:#1d1a10;border:1px solid #f3b45a' });
+    if (S.applied) entries.push({ when: 'Year 1542 · your experiment', text: 'You raised the Cindra coast. The planet is watching inland rain, plants and the Tal towns.', why: () => this.set({ tray: 'why', why: 'exp' }), style: 'padding:12px 14px;border-radius:14px;background:#151c33;border:1px solid #2a3556' });
+    entries.push({ when: 'Next', text: 'Plants are spreading on land. Watch the coasts: the first animals will come ashore there.', why: () => this.set({ tray: 'why', why: 'next' }), style: 'padding:12px 14px;border-radius:14px;background:#10283a;border:1px solid #2f6c86' });
+    entries.push({ when: 'Year 1531', text: 'The planet is cooling: global mean temperature fell 0.6 °C.', why: () => this.set({ tray: 'why', why: 'cool' }), style: 'padding:12px 14px;border-radius:14px;background:#151c33;border:1px solid #2a3556' });
+    const qs = [['Reshape', 'What if this coast rose?'], ['Reshape', 'What if this region cooled?'], ['Introduce', 'What if a grazer lived here?'], ['Introduce', 'What if this herd moved east?'], ['Signal', 'What if the Tal people saw a sign?']];
+    const tray = S.tray, w = whys[S.why] || ['', '', ''];
+    const titles = { time: 'Time', journal: 'Journal', atlas: 'Atlas', exp: 'Experiment', place: 'A place on Ixlo', world: 'World', why: 'Why?' };
+    const icons = { Time: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0', Journal: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM5 17a3 3 0 0 1 3-3h11', Atlas: 'M9 4l6 2l5-2v14l-5 2l-6-2l-5 2V6zM9 4v14M15 6v14', Experiment: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 14h9' };
+    const dockKey = { Time: 'time', Journal: 'journal', Atlas: 'atlas', Experiment: 'exp' };
+    const dock = ['Time', 'Journal', 'Atlas', 'Experiment'].map(l => {
+      const on = tray === dockKey[l] || (l === 'Journal' && tray === 'why');
+      return { label: l === 'Time' ? (S.playing ? 'Running' : 'Paused') : l, icon: icons[l], dot: l === 'Journal' && S.unseen, style: 'height:56px;border-radius:16px;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;' + (on ? 'background:#1d2a4f;color:#8fe5d9' : 'background:transparent;color:#c9d2e6'),
+        pick: () => { if (l === 'Experiment') this.set({ tray: 'exp', step: S.place ? 1 : 0 }); else this.set({ tray: on ? null : dockKey[l], unseen: l === 'Journal' ? false : S.unseen }); } };
+    });
+    const stepLabels = ['Step 1 of 4 · choose where or who', 'Step 2 of 4 · choose a question about the Cindra coast', 'Step 3 of 4 · how far should it reach?', 'Step 4 of 4 · preview, then apply once'];
+    return {
+      year: S.year, paused: !S.playing, placeOn: S.place, applied: S.applied,
+      toastOn: !!S.toast, toast: S.toast || '',
+      trayOn: !!tray, trayTitle: titles[tray] || '',
+      isTime: tray === 'time', isJournal: tray === 'journal', isWhy: tray === 'why', isAtlas: tray === 'atlas', isPlace: tray === 'place', isExp: tray === 'exp', isWorld: tray === 'world',
+      close: () => this.set({ tray: null, toast: null }), openJournal: () => this.set({ tray: 'journal' }), openWorld: () => this.set({ tray: tray === 'world' ? null : 'world' }),
+      tapPlanet: () => this.set({ place: true, tray: 'place', toast: null }),
+      togglePlay: () => this.set({ playing: !S.playing }), playLabel: S.playing ? 'Pause' : 'Play',
+      speeds: [1, 4, 16, 64].map(n => ({ label: '×' + n, style: chip(S.speed === n), pick: () => this.set({ speed: n }) })),
+      skipAhead: () => this.set({ year: S.year + 20, follow: S.applied ? true : S.follow, unseen: true, toast: S.applied ? 'New in the journal: a follow-up on your experiment.' : 'Twenty years passed.' }),
+      entries, whyWhat: w[0], whyCause: w[1], whyNote: w[2],
+      views: ['Solar system', 'Globe', 'Map', 'Close-up', 'Cells'].map(v => ({ label: v, style: chip(S.view === v), pick: () => this.set({ view: v }) })),
+      layers: ['Biomes', 'Elevation', 'Rain', 'Life', 'Peoples', 'Plates'].map(v => ({ label: v, style: chip(S.layer === v), pick: () => this.set({ layer: v }) })),
+      layer: S.layer, tapMini: () => this.set({ tray: null, toast: 'Flying to the place you tapped on the minimap.' }),
+      whyPlace: () => this.set({ tray: 'why', why: 'place' }), startExp: () => this.set({ tray: 'exp', step: 1 }),
+      expStepLabel: stepLabels[S.step] || '', expPickSubject: S.step === 0, expPickQuestion: S.step === 1, expPickFootprint: S.step === 2, expPreview: S.step === 3,
+      useCoast: () => this.set({ place: true, step: 1 }),
+      questions: qs.map(([f, t]) => ({ family: f, text: t, pick: () => this.set({ q: t, step: 2 }) })),
+      question: S.q || '', sizes: ['Small', 'Medium', 'Large'].map(z => ({ label: z, style: ac(S.size === z), pick: () => this.set({ size: z }) })),
+      toPreview: () => this.set({ step: 3 }),
+      previewNow: (S.q || '') + ' Footprint: ' + S.size.toLowerCase() + ' (' + ({ Small: 4, Medium: 12, Large: 30 })[S.size] + ' tiles).',
+      previewCost: ({ Small: 1, Medium: 3, Large: 8 })[S.size] + ' Energy of 24.',
+      apply: () => this.set({ applied: true, tray: null, step: 0, unseen: true, toast: 'Experiment applied. The journal will follow up with what it measures.' }),
+      worldRows: ['Life', 'Peoples', 'Planet', 'Goals'],
+      save: () => this.set({ saved: true }), load: () => this.set({ toast: 'Load asks first: "Load over this world?" with Cancel.' }),
+      saveNote: S.saved ? 'Saved to slot 1: Ixlo, year ' + S.year + '. Checked: it reads back exactly.' : 'Save, settings and the rest of the game live here, out of the way of the planet.',
+      dock
+    };
+  }
+}
+</script>
+</body>
+</html>
