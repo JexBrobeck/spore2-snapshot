@@ -1,0 +1,5 @@
+PASS Wartorn campaign sack removes the town and transfers real mixed-ancestry refugees
+PASS Wartorn campaign sack loses exactly the ledgered deaths
+PASS Same campaign path rejects migration-as-death defect
+3 passed, 0 failed
+NUMBERS {"sack":{"good":{"before":42139,"after":42065,"beforeSize":744,"dead":74,"moved":101,"removed":true,"marched":true,"sack":true},"defect":{"before":42139,"after":41964,"beforeSize":744,"dead":74,"moved":101,"removed":true,"marched":true,"sack":true}}}

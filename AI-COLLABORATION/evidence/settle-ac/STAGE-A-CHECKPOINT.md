@@ -27,3 +27,13 @@ Town stocks use the authorized st.dem namespace. The production annual scheduler
 Targeted Windows Node 24.23.0 gate: 31 passed. The mature-world resume control crosses the resource pass and the pace change, with a restarting-cursor negative control. The same fixture verifies disabled namespace bypass and OFF_TOWNS state parity.
 
 Remaining before Stage A acceptance: dedicated fixture/defect coverage for the newly wired seams, integrated sack coverage, broader conservation checks, five matched disabled fixture resaves and the disabled full model comparison. Stages B and C remain held.
+
+## DIR-D167 checkpoint
+
+The wartorn fixture forces a campaign outcome through the production society callback. The 744-person town lost 74 people and transferred 101 survivors. Total population changed from 42,139 to 42,065. The planted migration-as-death defect instead reached 41,964. This isolates sack accounting from the chance of a naturally occurring sack.
+
+The targeted Windows gate passed 54 checks across six suites. The new Stage A fixtures cover capacity and flows, split, mapped flight/abandonment, land donor affordability and RNG reachability. The full coverage audit remains open.
+
+Settled, mature, wartorn, realms and ancient saves matched the 051d63b control byte for byte, both for the canonical tree and the encoded save. The comparison uses original fixture metadata and the same Node 24.23.0 process version. The recorded JSON includes byte counts and SHA-256 values.
+
+The matched Windows full-model comparison was launched sequentially with main first. No full-model verdict is claimed in this checkpoint.

@@ -3457,7 +3457,7 @@ class Planet {
 
     growSettlements(phase) {
       const D = phase ? this._demog() : null;
-      if (!Planet.OFF_TOWNS) {
+      if ((!phase || phase === 'prepare') && !Planet.OFF_TOWNS) {
         /* build 65: how steady each tile's plant growth is, year on year (a running mean and variance), for where staying pays */
         const N = this.N, M = this.nppM && this.nppM.length === N ? this.nppM : (this.nppM = new Float32Array(N)), V = this.nppV && this.nppV.length === N ? this.nppV : (this.nppV = new Float32Array(N));
         for (let k = 0; k < N; k++) { const x = this.npp[k] || (this.plank ? this.plank[k] : 0); if (!M[k]) { M[k] = x; continue; } const d = x - M[k]; M[k] += 0.2 * d; V[k] = 0.8 * (V[k] + 0.2 * d * d); }
