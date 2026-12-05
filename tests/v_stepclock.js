@@ -79,7 +79,11 @@ module.exports = async (page, log) => {
     whole.r === true && Math.abs((whole.z.t - whole.a.t) - dtStep) < 1e-9 && Math.abs((whole.z.b - whole.a.b) - paid) < 1e-9, 'the same as the completed split step',
     `calendar +${(whole.z.t - whole.a.t).toFixed(6)} (split +${(comp.z.t - comp.a.t).toFixed(6)}), income +${(whole.z.b - whole.a.b).toFixed(4)} (split +${paid.toFixed(4)})`);
 
-  /* the second guard: 24 steps whole and 24 completed split steps, totals equal */
+  /* The totals guard, relabelled: stepAll chooses the mode itself (it sets the watched planet's splitSteps because
+     that planet is the one being watched), so p.splitSteps = split cannot force whole steps. These two runs are
+     therefore the same repeated run asked for two different modes, and the honest claim is only that the totals agree
+     — a total that drifts between identical repeated runs would still show up here. The half/whole claims above are
+     measured one step at a time, where the mode is real. */
   const run = (split, n) => page.evaluate(({ split, n }) => {
     const p = window.__planet; p.splitSteps = split; p.sliced = true;
     const a = window.__sys(), t0 = a.system.t, b0 = a.bank, s0 = p.step_ || 0;
@@ -88,8 +92,8 @@ module.exports = async (page, log) => {
     return { dt: b.system.t - t0, db: b.bank - b0, ds: (p.step_ || 0) - s0, spy: window.STEPS_PER_YEAR || 48 };
   }, { split, n });
   const N = 24, un = await run(false, N), sp = await run(true, N);
-  check('24 whole steps and 24 completed split steps advance the planet and calendar by the same amount', un.ds === N && sp.ds === N && Math.abs(un.dt - sp.dt) < 1e-9 && Math.abs(sp.dt - N / sp.spy) < 1e-6,
-    `planet ${N} steps, calendar +${(N / un.spy).toFixed(4)} years either way`, `planet ${sp.ds} split / ${un.ds} whole, calendar +${sp.dt.toFixed(4)} split / +${un.dt.toFixed(4)} whole`);
-  check('24 whole steps and 24 completed split steps pay the same income', Math.abs(un.db - sp.db) < 1e-6, 'the same bank change either way', `+${sp.db.toFixed(3)} split vs +${un.db.toFixed(3)} whole`);
+  check('24 steps twice over advance the planet and the calendar by the same total', un.ds === N && sp.ds === N && Math.abs(un.dt - sp.dt) < 1e-9 && Math.abs(sp.dt - N / sp.spy) < 1e-6,
+    `planet ${N} steps, calendar +${(N / un.spy).toFixed(4)} years each run`, `planet ${sp.ds} / ${un.ds} steps, calendar +${sp.dt.toFixed(4)} / +${un.dt.toFixed(4)} years`);
+  check('24 steps twice over pay the same income', Math.abs(un.db - sp.db) < 1e-6, 'the same bank change each run', `+${sp.db.toFixed(3)} vs +${un.db.toFixed(3)} energy`);
   log(pass + ' passed, ' + fail + ' failed');
 };
