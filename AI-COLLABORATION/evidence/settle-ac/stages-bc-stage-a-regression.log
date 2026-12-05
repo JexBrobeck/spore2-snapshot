@@ -1,0 +1,18 @@
+Spore 2 tests — full
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"win32","arch":"x64","acorn":"8.19.0","execPath":"C:\\Projects\\spore2-snapshot\\node-runtime-24.23.0\\node.exe","nodeBinarySha256":"1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25","qualified":false,"mismatch":"platform win32 ≠ linux"}
+ok model t_loadorder                  5 passed  0 failed  1.4 s
+ok model t_settle_landing            10 passed  0 failed  0.3 s
+ok model t_settle_transactions        7 passed  0 failed  1.1 s
+ok model t_settle_resume              9 passed  0 failed  22.6 s
+ok model t_settle_a                  25 passed  0 failed  1.2 s
+ok model t_settle_sack                3 passed  0 failed  3.9 s
+
+Test                              Result  Passed Failed  Time
+model t_loadorder                 ok               5      0  1.4 s
+model t_settle_landing            ok              10      0  0.3 s
+model t_settle_transactions       ok               7      0  1.1 s
+model t_settle_resume             ok               9      0  22.6 s
+model t_settle_a                  ok              25      0  1.2 s
+model t_settle_sack               ok               3      0  3.9 s
+
+ALL GREEN: 6 of 6 tests, 59 checks passed, 0 failed, 0 skipped.
