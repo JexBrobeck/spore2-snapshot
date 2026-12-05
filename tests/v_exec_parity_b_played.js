@@ -250,7 +250,8 @@ module.exports = async (host, log) => {
   const url = host.url(), viewport = host.viewportSize();
   const root = path.join(__dirname, '..');
   const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-  const production = git(['rev-parse', 'ad2db99']);
+  /* SYSTEM-STEP-ATOMICITY-001: the production pin defaults to the Stage B pin; a fix candidate names its own commit, recorded in provenance. */
+  const production = git(['rev-parse', process.env.EP_STAGE_B_PRODUCTION || 'ad2db99']);
   const changed = git(['diff', '--name-only', production, '--', ':!tests', ':!AI-COLLABORATION']);
   assert.equal(changed, '', 'production source differs from the Stage B pin');
   fs.writeFileSync(path.join(out, 'provenance.json'), JSON.stringify({
