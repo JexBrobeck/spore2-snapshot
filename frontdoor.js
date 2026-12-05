@@ -191,7 +191,7 @@
       const label = b.dataset.danger;
       ask("This can't be undone. " + label + '?', label, () => {
         b.dataset.danger = 'asked';
-        try { b.click(); } finally { setTimeout(() => { delete b.dataset.danger; }, 0); }
+        try { b.click(); } finally { b.dataset.danger = label; } /* EX-G01: the guard is restored at once, so the next tap asks again (it was deleted, leaving the control unguarded for the rest of the page) */
       });
     }, true);
 
