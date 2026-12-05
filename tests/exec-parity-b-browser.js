@@ -77,6 +77,30 @@ function createProbe(captureAuthority) {
     emit(kind, values) { if (manifest) log(kind, values); },
     snapshot,
     capture(root) { return captureAuthority(root); },
+    authority() {
+      const omissions = new Map();
+      const bodies = system.bodies.map(body => {
+        const { planet: p, ...bodyFields } = body;
+        if (!p) return { bodyFields, p: null, roamer: null };
+        omissions.set(p, new Set(['sliced', 'splitSteps', '_job', 'stageMs', '_noise']));
+        return { bodyFields, p, roamer: roamers.get(p) ?? null };
+      });
+      const { bodies: ignored, ...systemFields } = system;
+      return captureAuthority({
+        systemFields, bodies, cur, sel, energyBank, creativeMode, unlocked,
+        goals: window.Goals?.state(), speed: window.__speed?.(),
+      }, new Set(), omissions);
+    },
+    envelope() {
+      const code = fn => fn ? Function.prototype.toString.call(fn) : null;
+      return system.bodies.map((body, slot) => {
+        const p = body.planet;
+        return { id: idAt(slot), sliced: p?.sliced, splitSteps: p?.splitSteps,
+          job: p?._job?.map(stage => typeof stage === 'function'
+            ? { code: code(stage), free: code(stage.free) }
+            : { code: code(stage.mk), setup: code(stage.gen), started: !!stage.it }) ?? null };
+      });
+    },
   };
   return { observeAttempt, observeHeldFrame, observeRoamer };
 }

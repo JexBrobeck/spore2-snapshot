@@ -5,7 +5,7 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const hashRecord = record => sha256(JSON.stringify(record));
 
 // Capture data into a detached graph. IDs make alias topology comparable across restores.
-function capture(root, excluded = new Set()) {
+function capture(root, excluded = new Set(), objectExclusions = new Map()) {
   const seen = new Map();
   const bits = Buffer.alloc(8);
   function visit(value, atRoot = false) {
@@ -38,7 +38,7 @@ function capture(root, excluded = new Set()) {
     }
     entry.props = [];
     for (const key of Reflect.ownKeys(value)) {
-      if (atRoot && excluded.has(key)) continue;
+      if ((atRoot && excluded.has(key)) || objectExclusions.get(value)?.has(key)) continue;
       if (ArrayBuffer.isView(value) && typeof key === 'string' && /^(0|[1-9]\d*)$/.test(key)) continue;
       const property = Object.getOwnPropertyDescriptor(value, key);
       if (typeof key !== 'string' || !Object.hasOwn(property, 'value')) {
