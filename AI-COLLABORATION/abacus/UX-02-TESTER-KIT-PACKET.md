@@ -6,6 +6,8 @@
 
 **One correction to my own task list, for the record:** DIR-D183 calls this the "UX-02 tester kit packet". The kit itself is not mine to design — it was adopted as the session sheet under DIR-D137, and I have not read that sheet (it is not in the files I can reach; the decision register records only that it was adopted). **So this packet is the Owner-facing wrapper around the existing kit, not a replacement for it.** If the adopted sheet says something different, the sheet wins and this file is wrong.
 
+**State of that sheet (DIR-D188):** the Owner will relay it if it can be found. Until it arrives, **this wrapper stays exactly as written** and no attempt is made to reconstruct the sheet from the register line. A reconstructed instrument would be indistinguishable from the adopted one in a reader's hands, which is the one outcome worth avoiding here.
+
 ---
 
 ## 1. What UX-02 is, verbatim from TRAJECTORY-001

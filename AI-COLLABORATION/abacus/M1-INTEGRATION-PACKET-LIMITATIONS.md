@@ -28,10 +28,10 @@ These are recorded against the source at `bad45ff` and its known fixes; each kee
 
 | ID | Limitation | Evidence | State at the pin |
 |---|---|---|---|
-| **M1-L01** | **Row 5 — "watching changes nothing" is true of the outcome, not of the bytes.** `watchFight` (`places.js:55`) re-runs battles until one matches the result the raid roll already decided, then `battleDone` pushes `planet.battles` and unshifts a town `events` entry. Watching therefore writes a record. | **AB-18**, accepted DIR-D185, referred to GPT | **Confirmed M1 row-5 defect; the Director is fixing it** (DIR-D187). This line states it as open until a fix is pinned. |
+| **M1-L01** | **Row 5 — "watching changes nothing" is true of the outcome, not of the bytes.** `watchFight` (`places.js:55`) re-runs battles until one matches the result the raid roll already decided, then `battleDone` pushes `planet.battles` and unshifts a town `events` entry. Watching therefore writes a record. | **AB-18**, accepted DIR-D185, referred to GPT | **Confirmed M1 row-5 defect; fix candidate `a13933d`, awaiting audit** (DIR-D188). Stays **open** until the audit lands and the fix is pinned. |
 | **M1-L02** | **Selecting an unexplored body creates a world.** `ensurePlanet` (`game.js:28–34`) constructs a `Planet` on first visit, with no claim and no confirmation. | **AB-19**, accepted DIR-D185 | Open; not assigned to a candidate. Recorded so M1's "nothing happens unasked" claims are scoped correctly. |
 | **M1-L03** | **`data-danger` asked once per page, not every time**, on `bad45ff`. | **AB-01** (EX-G01) | Being closed by DANGER-GUARD-001 `f51906c` on `candidate/danger-guard-001`. **Its limitation travels with it:** GPT rates it **P2**, and the fix's test `v_danger_guard` covers **New planet and New solar system only**; Kill species and Wipe out all life share the marker and are retired only once EXPERIMENT is built. | **AB-14** |
-| **M1-L04** | **The page tier was integrated on subsets, so two page-tier failures reached `main`** — `v_ledger` since `051d63b`, `v_frame3` since `dda1d64` or earlier. | **H-2** (DIR-D183 §2) | Triage owned by Freebuff; rule added (post-merge = full model **and** full page tier at both widths). **Not verified by Abacus** — I have not run the page tier; recorded as the plan states it. |
+| **M1-L04** | **Seven pre-existing page-suite failures are present on `main`, and are not regressions from any merge in M1.** Named by the Director's post-merge run: **`v_ground`, `v_ledger`, `v_frame3`, `v_editor`, `v_b47`, `v_b48`, `v_stepclock`**. The run reports them **identical on `bad45ff` and `2fa2022`**, so none was introduced between those pins. | **H-2** (DIR-D183 §2) for the process gap; **the seven names and the two-pin identity are the Director's post-merge run**, relayed in DIR-D188 | **Not verified by Abacus** — I have not run the page tier, on any host. Recorded as the Director's run states it, with the run as the source. Triage (regression vs stale test) is Freebuff's, per name. |
 | **M1-L05** | **Two carried limitations on WHY-SUBJECT** (WS-05 and the WS-F03 overlay reset). | SESSION-STATE row 7, DIR-D174 | Merged; carried, not fixed. |
 | **M1-L06** | **A game-level `stage` field is not retained** — `powers.js` snapshot/restore drops unknown top-level fields. | SESSION-STATE row 10, SR-F02 | Not established for M1; a CELL-STAGE requirement. |
 | **M1-L07** | **`t_gate_record` fails on Windows** with EPERM removing its temp repo (git repo owned by SYSTEM at the temp path). | my own run at `bad45ff`, `tests/t_gate_record.js:96` | Logged as a test-portability item. **The suite cannot be reported as green on Windows** while this stands; it is green on the qualified Linux runtime, which I have not run. |
@@ -44,7 +44,7 @@ These are recorded against the source at `bad45ff` and its known fixes; each kee
 |---|---|---|
 | S1 | **Row 5 consolidated qualification** — whole-world fingerprint and RNG unchanged across a long passive watch, Roamer still effective, on the **final** pin | the pin does not exist; the run is Codex's, and M1-L01 tells it what "unchanged" must mean |
 | S2 | **Row 8 shell** — harness r3 audit result and the shell build's own limitations (pinch-zoom is a hard Owner requirement) | r3 is *submitted* (`candidate/layout-shell-001-r3@e0ca84b`), not audited |
-| S3 | **Row 12** — every page-tier failure by name, and whether each is a regression or a stale test | triage not done (M1-L04) |
+| S3 | **Row 12** — for each of the seven named failures (`v_ground`, `v_ledger`, `v_frame3`, `v_editor`, `v_b47`, `v_b48`, `v_stepclock`), whether it is a regression or a stale test | names and the `bad45ff` = `2fa2022` identity are recorded (M1-L04); the per-name triage is Freebuff's and is not done |
 | S4 | **Rows 13–14** — UX-01 and UX-02 outcomes, including the tester's recorded behaviours and next-day return | happen at the end (see the UX-02 kit packet) |
 | S5 | **Runtime and host for every run cited** — model tier and page tier, both widths, on the qualified Linux runtime, with the Windows results beside them | each run names its own host; the pin's packet must collect them in one place |
 | S6 | **Everything deliberately not claimed** — the headings this packet does **not** cover, so the pin cannot be read as covering them | only the Director can scope the pin |
@@ -61,7 +61,8 @@ These are recorded against the source at `bad45ff` and its known fixes; each kee
 
 | Revision | Commit | State |
 |---|---|---|
-| v1 (skeleton) | *(this commit)* | §1 populated with seven confirmed limitations; §2 six slots; everything else AB-16 |
+| v1 (skeleton) | `4fabdcf` | §1 populated with seven confirmed limitations; §2 six slots; everything else AB-16 |
+| v2 | *(this commit)* | DIR-D188: M1-L01 now names fix candidate `a13933d` (awaiting audit, still open); M1-L04 records the seven page suites by name and the `bad45ff` = `2fa2022` identity from the Director's run, replacing my earlier two-name, unverified wording |
 
 ---
 
