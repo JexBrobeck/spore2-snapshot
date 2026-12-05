@@ -1,0 +1,1 @@
+PASS Staged bytes retain the isolated pre-mutation snapshot — captured 97912df27fab645d, staged 97912df27fab645d DIAG {"before":"97912df27fab645d","liveAgain":"97912df27fab645d","good":"150fde2604d4bcf1","inputFixture":"16dfc7f9859a9e02","plus1":"5c68f36fabb5874c","plus2":"eaa434ca3e0839a8","plus3":"fb279eaf525aae80"}

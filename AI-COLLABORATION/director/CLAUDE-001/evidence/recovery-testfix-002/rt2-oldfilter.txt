@@ -1,0 +1,7 @@
+TEST ERROR page.evaluate: Target page, context or browser has been closed
+    at module.exports (/home/claude/wt-int/tests/v_save_safety_recovery.js:5:27)
+    at async Server.<anonymous> (/home/claude/wt-int/tests/serve.js:21:60) {
+  log: []
+}
+page errors: none
+runner: 0 passed, 0 failed (none) — FAILED: the test threw: page.evaluate: Target page, context or browser has been closed

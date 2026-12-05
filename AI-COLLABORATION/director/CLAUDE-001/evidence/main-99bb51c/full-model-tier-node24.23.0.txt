@@ -1,0 +1,105 @@
+Spore 2 tests — full
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/opt/node24230/bin/node","nodeBinarySha256":"20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7","qualified":true,"mismatch":null}
+ok model t_loadorder                  5 passed  0 failed  0.4 s
+ok model t_runner_gate               16 passed  0 failed  0.0 s
+ok model t_gate_record                5 passed  0 failed  1.2 s
+ok model t_gate_runtime               9 passed  0 failed  198.7 s
+ok model t_gate_runtime_controls     22 passed  0 failed  1.0 s
+ok model t_rendered_frame            43 passed  0 failed  0.1 s
+ok model t_saves_model               16 passed  0 failed  0.8 s
+ok model t_determinism                6 passed  0 failed  64.5 s
+ok model t_health                    50 passed  0 failed  18.8 s
+ok model t_climate                    5 passed  0 failed  5.6 s
+ok model t_icesea                    16 passed  0 failed  54.9 s
+ok model ref_planets                 62 passed  0 failed  351.0 s
+FAIL model knockouts                   30 passed 16 failed  1119.7 s
+       FAIL K2 Predators off (living, 40 y) — intermediate: then overgraze: plant cover falls — expected down in at least 4 of 5 seeds, measured baseline 0.438 → 0.436 (-0.0024, -1%); median 0.435 → 0.436; change per seed 0.00346, -0.0169, 0.000801, -0.00164, 0.00228; 2 of 5 seeds
+       FAIL K3 Fungi off (living, 40 y) — intermediate: dead matter builds up (measured as standing plant mass: the model keeps no separate dead-matter pool) — expected up in at least 4 of 5 seeds, measured baseline 4.71 → 4.64 (-0.0702, -1%); median 4.7 → 4.63; change per seed -0.12, -0.0311, 0.00301, -0.0401, -0.163; 1 of 5 seeds
+       FAIL K4 Disease off (wartorn, 80 y) — direct: larger towns — expected up in at least 4 of 5 seeds, measured baseline 69,754 → 68,948 (-806, -1%); median 70,040 → 69,632; change per seed 570, 2,939, -6,505, -408, -627; 2 of 5 seeds
+       FAIL K4 Disease off (wartorn, 80 y) — long-term: healing skills learned later or never — expected down in at least 4 of 5 seeds, measured baseline 0.2 → 0 (-0.2, -100%); median 0 → 0; change per seed -1, 0, 0, 0, 0; 1 of 5 seeds, 4 with no difference at all
+       FAIL K5 War (campaigns and sea fights) off (wartorn, 60 y) — direct: fewer towns conquered or sacked — expected down in at least 4 of 5 seeds, measured baseline 0 → 0 (+0); median 0 → 0; change per seed 0, 0, 0, 0, 0; 0 of 5 seeds, 5 with no difference at all
+       FAIL K5 War (campaigns and sea fights) off (wartorn, 60 y) — intermediate: realms larger — expected up in at least 4 of 5 seeds, measured baseline 1.46 → 1.35 (-0.11, -8%); median 1.5 → 1.27; change per seed -0.389, -0.299, -0.1, 0.444, -0.206; 1 of 5 seeds
+       FAIL K5 War (campaigns and sea fights) off (wartorn, 60 y) — long-term: fewer walls — expected down in at least 4 of 5 seeds, measured baseline 6 → 6.4 (+0.4, +7%); median 6 → 6; change per seed 0, 0, 0, 2, 0; 0 of 5 seeds, 4 with no difference at all
+       FAIL K6 Trade routes off (wartorn, 80 y) — intermediate: slower spread of skills — expected down in at least 4 of 5 seeds, measured baseline 39.6 → 37.2 (-2.4, -6%); median 36 → 36; change per seed 6, 0, -9, 0, -9; 2 of 5 seeds, 2 with no difference at all
+ok model t_slices                     6 passed  0 failed  163.7 s
+ok model t_ledger                    23 passed  0 failed  73.5 s
+ok model t_peoples                    6 passed  0 failed  90.9 s
+ok model t_herds                      4 passed  0 failed  74.2 s
+ok model t_knowhow                    4 passed  0 failed  32.2 s
+ok model t_succession                10 passed  0 failed  60.1 s
+ok model t_towns                      5 passed  0 failed  13.1 s
+ok model t_shape                     13 passed  0 failed  39.7 s
+ok model t_spread                    10 passed  0 failed  12.4 s
+ok model t_wars                      15 passed  0 failed  61.1 s
+ok model t_tellings                  14 passed  0 failed  61.3 s
+ok model t_tongues                   17 passed  0 failed  58.1 s
+ok model t_folk                      12 passed  0 failed  0.3 s
+ok model t_diplomacy2                 6 passed  0 failed  60.8 s
+ok model t_names                      7 passed  0 failed  3.5 s
+ok model t_beliefs2                   9 passed  0 failed  59.9 s
+ok model t_halfsteps                  5 passed  0 failed  2.1 s
+ok model t_victory                    3 passed  0 failed  60.0 s
+ok model t_talk                       6 passed  0 failed  1.4 s
+ok model t_teach_progress            12 passed  0 failed  1.7 s
+ok model t_watch_purity              41 passed  0 failed  39.6 s
+ok model t_pace_wars                  4 passed  0 failed  30.3 s
+ok model t_mind                       4 passed  0 failed  2.8 s
+ok model t_lineage                   19 passed  0 failed  0.1 s
+ok model t_lineage_fate              33 passed  0 failed  1.4 s
+ok model t_lost_lines                26 passed  0 failed  0.2 s
+ok model t_extinct_cause             79 passed  0 failed  1.9 s
+ok model t_tomb                      43 passed  0 failed  15.3 s
+ok model t_env                        4 passed  0 failed  118.3 s
+ok model t_vis3d                     36 passed  0 failed  0.1 s
+ok model t_vis3d_surface             54 passed  0 failed  0.1 s
+ok model t_vis3d_surface_render      10 passed  0 failed  0.1 s
+
+Test                              Result  Passed Failed  Time
+model t_loadorder                 ok               5      0  0.4 s
+model t_runner_gate               ok              16      0  0.0 s
+model t_gate_record               ok               5      0  1.2 s
+model t_gate_runtime              ok               9      0  198.7 s
+model t_gate_runtime_controls     ok              22      0  1.0 s
+model t_rendered_frame            ok              43      0  0.1 s
+model t_saves_model               ok              16      0  0.8 s
+model t_determinism               ok               6      0  64.5 s
+model t_health                    ok              50      0  18.8 s
+model t_climate                   ok               5      0  5.6 s
+model t_icesea                    ok              16      0  54.9 s
+model ref_planets                 ok              62      0  351.0 s
+model knockouts                   FAIL            30     16  1119.7 s
+model t_slices                    ok               6      0  163.7 s
+model t_ledger                    ok              23      0  73.5 s
+model t_peoples                   ok               6      0  90.9 s
+model t_herds                     ok               4      0  74.2 s
+model t_knowhow                   ok               4      0  32.2 s
+model t_succession                ok              10      0  60.1 s
+model t_towns                     ok               5      0  13.1 s
+model t_shape                     ok              13      0  39.7 s
+model t_spread                    ok              10      0  12.4 s
+model t_wars                      ok              15      0  61.1 s
+model t_tellings                  ok              14      0  61.3 s
+model t_tongues                   ok              17      0  58.1 s
+model t_folk                      ok              12      0  0.3 s
+model t_diplomacy2                ok               6      0  60.8 s
+model t_names                     ok               7      0  3.5 s
+model t_beliefs2                  ok               9      0  59.9 s
+model t_halfsteps                 ok               5      0  2.1 s
+model t_victory                   ok               3      0  60.0 s
+model t_talk                      ok               6      0  1.4 s
+model t_teach_progress            ok              12      0  1.7 s
+model t_watch_purity              ok              41      0  39.6 s
+model t_pace_wars                 ok               4      0  30.3 s
+model t_mind                      ok               4      0  2.8 s
+model t_lineage                   ok              19      0  0.1 s
+model t_lineage_fate              ok              33      0  1.4 s
+model t_lost_lines                ok              26      0  0.2 s
+model t_extinct_cause             ok              79      0  1.9 s
+model t_tomb                      ok              43      0  15.3 s
+model t_env                       ok               4      0  118.3 s
+model t_vis3d                     ok              36      0  0.1 s
+model t_vis3d_surface             ok              54      0  0.1 s
+model t_vis3d_surface_render      ok              10      0  0.1 s
+
+FAILED: 44 of 45 tests, 825 checks passed, 16 failed, 0 skipped.
+exit=1

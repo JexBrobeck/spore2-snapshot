@@ -1,0 +1,121 @@
+'use strict';
+
+module.exports = async (page, log) => {
+  await page.waitForFunction(() => window.__save && window.Saves && document.getElementById('svcheck'));
+  const rows = await page.evaluate(async () => {
+    const results = [];
+    const check = (name, pass, detail = '') => results.push({name, pass: !!pass, detail});
+    const byId = id => document.getElementById(id);
+    const click = id => byId(id)?.click();
+    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const until = async predicate => {
+      for (let attempt = 0; attempt < 375; attempt++) {
+        if (predicate()) return true;
+        await delay(20);
+      }
+      return false;
+    };
+    if (byId('welcome') && !byId('welcome').hidden) click('welcomeok');
+    if (byId('play').getAttribute('aria-pressed') === 'true') click('play');
+    const input = await (await fetch('tests/fixtures/living.s2w.txt')).text();
+    const opened = await Saves.open(input);
+    const solarInput = opened.g.system.bodies[opened.g.cur].planet.p.solar;
+    const worldHash = () => Saves.hash(Saves.snapshot());
+    const idb = __save.idb;
+    const protectedKey = 'import-backup', stagePrefix = protectedKey + '-stage-';
+    const recoveryRead = key => typeof key === 'string' && (key.startsWith(stagePrefix) || key === protectedKey);
+    const get = key => idb('readonly', store => store.get(key));
+    const recovery = async () => {
+      const stored = await get(protectedKey);
+      return stored ? Saves.hash(await Saves.decode(stored.bytes)) : null;
+    };
+    const prepare = async seed => {
+      __restart(Object.assign({}, PlanetSim.DEFAULTS, {seed}));
+      click('svimport');
+      await Saves.check(input, 'replacement');
+      return worldHash();
+    };
+    const oneRead = (mode, fn) => mode === 'readonly' ? fn({ get: key => key }) : null;
+    const tryNormal = async () => {
+      click('svload');
+      return until(() => byId('svimp').hidden || !!(byId('svloadunbacked') && !byId('svloadunbacked').disabled) ||
+        /world changed during the backup/.test(byId('svprev').textContent));
+    };
+
+    await prepare(4242);
+    await tryNormal();
+    await delay(550);
+    const good = await recovery();
+    check('Setup produced a verified recovery record', !!good);
+
+    await prepare(731);
+    const priorSolar = __planet.p.solar;
+    let before;
+    let inspected = false, releaseRead, stagedHash, stagedSolar;
+    __save.idb = async (mode, fn) => {
+      const key = oneRead(mode, fn);
+      if (!recoveryRead(key) || inspected) return idb(mode, fn);
+      const stored = await idb(mode, fn);
+      const decoded = await Saves.decode(stored.bytes);
+      stagedHash = Saves.hash(decoded);
+      stagedSolar = decoded.system.bodies[decoded.cur].planet.p.solar;
+      return new Promise(resolve => {
+        releaseRead = () => resolve(stored);
+        inspected = true;
+      });
+    };
+    let changed;
+    try {
+      /* The baseline is taken in the same event turn as the click, so the world cannot move between them (Windows post-merge flake, DIR-D144). */
+      before = worldHash();
+      { /* DIAGNOSTIC: what would the world hash be after 1..3 more steps, computed on a scratch copy (live world untouched) */
+        const g0 = Saves.snapshot(); const o = await Saves.open(await Saves.encode(g0)); const out = {};
+        for (const n of [1, 2, 3]) { const ps = Saves.scratch(o.g); for (let i = 0; i < n; i++) ps[o.g.cur].step(); out['plus' + n] = Saves.hash(Saves.reSnapshot(o.g, ps)); }
+        window.__diag = Object.assign({ before, liveAgain: worldHash(), good, inputFixture: Saves.hash(opened.g) }, out); }
+      before = worldHash();
+      click('svload');
+      if (await until(() => inspected || byId('svimp').hidden) && inspected) {
+        __planet.set('solar', priorSolar + 17);
+        changed = worldHash();
+        releaseRead();
+        await until(() => /world changed during the backup/.test(byId('svprev').textContent) || byId('svimp').hidden);
+      }
+      check('Staged bytes retain the isolated pre-mutation snapshot', inspected && stagedHash === before && stagedSolar === priorSolar,
+        'captured ' + before + ', staged ' + stagedHash + ' DIAG ' + JSON.stringify(window.__diag));
+      check('An authorized intervening mutation invalidates the confirmation and preserves the changed world',
+        !!changed && changed !== before && worldHash() === changed && __planet.p.solar === priorSolar + 17 &&
+        !byId('svimp').hidden && /world changed during the backup/.test(byId('svprev').textContent));
+      check('Stale capture preserves the previous protected backup', !!good && await recovery() === good);
+    } finally { releaseRead?.(); __save.idb = idb; }
+    check('The earlier backup is recoverable after the stale attempt',
+      !!good && await Saves.loadFrom(protectedKey) && worldHash() === good);
+
+    const beforeRetry = await prepare(732);
+    let throwRead = true, readFaults = 0;
+    __save.idb = async (mode, fn) => {
+      const key = oneRead(mode, fn);
+      if (!recoveryRead(key)) return idb(mode, fn);
+      readFaults++;
+      if (throwRead) throw Error('control: cannot read stage');
+      const stored = await idb(mode, fn);
+      return { ...stored, bytes: new TextEncoder().encode('corrupt readback') };
+    };
+    try {
+      await tryNormal();
+      check('Readback rejection leaves both the world and earlier backup intact',
+        readFaults === 1 && worldHash() === beforeRetry && await recovery() === good && !!byId('svloadunbacked'));
+      throwRead = false;
+      await tryNormal();
+      check('Corrupt readback on retry leaves both the world and earlier backup intact',
+        readFaults === 2 && worldHash() === beforeRetry && await recovery() === good && !!byId('svloadunbacked'));
+    } finally { __save.idb = idb; }
+    await tryNormal();
+    check('Successful retry promotes the verified backup and loads the replacement',
+      byId('svimp').hidden && __planet.p.solar === solarInput && worldHash() !== beforeRetry && await recovery() === beforeRetry);
+    check('The promoted recovery restores the world from immediately before successful retry',
+      await Saves.loadFrom(protectedKey) && worldHash() === beforeRetry);
+    return results;
+  });
+  for (const row of rows) log((row.pass ? 'PASS ' : 'FAIL ') + row.name + (row.detail ? ' — ' + row.detail : ''));
+  return { passed: rows.filter(row => row.pass).length, failed: rows.filter(row => !row.pass).length };
+};
