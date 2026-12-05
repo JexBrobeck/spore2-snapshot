@@ -17,6 +17,7 @@ const fs = require('fs'), path = require('path');
    agents themselves — never from the renderer's own reported row values. */
 const CORE = require(path.join(__dirname, '..', 'vis3d-surface-core.js'));
 const RF = require('./rendered-frame.js');
+const { openTray } = require('./trays.js');
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms));
   let pass = 0, fail = 0;
@@ -56,6 +57,7 @@ module.exports = async (page, log) => {
   await s(600);
   const atGlobe = await curView();
   check('The globe view is current before 3D is asked for', atGlobe === 'globe', "'globe'", atGlobe);
+  await openTray(page, 'atlas');
   await page.click('#btn3d');
   await s(3000);
   const on = await page.evaluate(() => ({ active: window.__vis3d.active(), cls: document.body.classList.contains('using3d'), view: window.__sys().view, info: window.__vis3d.info() }));

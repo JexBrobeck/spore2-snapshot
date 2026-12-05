@@ -44,7 +44,9 @@ module.exports=async(page,log)=>{const {openTools}=require('./toolrail.js');cons
  const c2=await page.evaluate(()=>{const k=__kk,q=__pos(k%__planet.W,(k/__planet.W)|0),r=map.getBoundingClientRect();return {x:r.left+q.x/map.width*r.width,y:r.top+q.y/map.height*r.height};});
  await openTools(page); await page.click('.fr-tool[data-ftool="inspect"]'); await page.mouse.click(c2.x,c2.y); await s(600);
  const chip=await page.$('#probe [data-org]'); if(chip){await chip.click(); await s(700);}
- const dock=await page.evaluate(()=>{const o=orgcard,r=o.getBoundingClientRect();return {shown:!o.hidden,inStage:o.parentElement.id==='stage',right:innerWidth-r.right,top:r.top,txt:o.innerText.slice(0,60)};});
- check('The organism card docks at the top right',dock.shown&&dock.inStage&&dock.right<20&&dock.top<260,JSON.stringify(dock));
+ /* LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 A2): on a phone the organism card is the Place tray's content, not a
+    card docked at the top right; on a wide screen it still docks exactly where it did. */
+ const dock=await page.evaluate(()=>{const o=orgcard,r=o.getBoundingClientRect();return {shown:!o.hidden,inStage:o.parentElement.id==='stage',inPlace:!!o.closest('[data-tray="place"]'),right:innerWidth-r.right,top:r.top,txt:o.innerText.slice(0,60)};});
+ check('The organism card shows, docked at the top right or in the Place tray',dock.shown&&(dock.inStage?dock.right<20&&dock.top<260:dock.inPlace)&&dock.txt.length>10,JSON.stringify(dock));
  await page.screenshot({path:'/tmp/b47c.png'});
  log(pass+' passed, '+fail+' failed');};
