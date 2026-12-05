@@ -5,28 +5,29 @@
 ## Canonical
 | Field | Value |
 |---|---|
-| `main` | **`bad45ff`** (WHY-SUBJECT r3, DIR-D174) on top of **`051d63b`** (PHONE-FIT r2 + RECOVERY-TESTFIX-002, DIR-D161; CONTINUE-001 DIR-D155; TESTFIX DIR-D146; WP-F04/F04a DIR-D144) on top of `dda1d64`: FRONTDOOR, FD-POST-01, notices, GATE-RUNTIME, SIM-FIX-001A, SAVE-SAFETY, WATCH-PURITY (WP-F01–F03), GATE-RECORD (DIR-D142). Each merge is revertible with `git revert -m 1` |
+| `main` | **`ad2db99`** (BATTLE-WATCH-PURITY-001 / AB-18, DIR-D191) on top of **`2fa2022`** (DANGER-GUARD-001 / EX-G01, DIR-D185) on top of `bad45ff` (WHY-SUBJECT r3, DIR-D174). Full page tier on `2fa2022`: 44/51, the seven non-passing suites identical on `bad45ff` (stale tests, triage `808bbe4`); dry run `ad2db99`+triage: **53/53** |
 | Holds | DIR-D06 holds. BASELINE-001 **closed** (runtime resolution) |
-| Merges | 12-03: 3 · 12-04: 2 (goal ≥ 1 per session) |
+| Merges | 12-03: 3 · 12-04: 2 · 12-05: 2 (goal ≥ 1 per session) |
 | Owner decisions open | Public title only (cell-stage questions were decided under delegation, DIR-D122/D125) |
 
 ## Lane A — player-facing (one source-changing candidate at a time)
 | # | Candidate | Owner | Base → pin | Status | Next required step |
 |---|---|---|---|---|---|
 | 1 | PHONE-FIT-001 r2 / WHY-SUBJECT r3 | — | merged `051d63b` / `bad45ff` | **merged** | Deployed-origin run and native iPhone check (M1 rows 12–13) |
-| 2 | LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 candidate A, frozen) | Freebuff | `bad45ff` → r3 `e0ca84b` | **harness r3 submitted** | Audit harness r3 → build the shell; pinch-zoom is a hard Owner requirement |
-| 3 | SPEC-EXPERIMENT-001 (candidate B: Experiments replace tools) | Director | draft + Amendment A + **A-10 appendix** (DIR-D180) | **returned: appendix only** (DIR-D184; A-1…A-9 accepted) | Abacus inventory v4 → GPT re-check → freeze; **built first after the M1 pin** |
-| 3a | DANGER-GUARD-001 (EX-G01; GPT: P2) | Director | `candidate/danger-guard-001`: `bad45ff` → `f51906c` | **submitted** (DIR-D182); covers New planet and New solar system; Kill species and Wipe share the fixed path and retire with EXPERIMENT (AB-14) | GPT-6.2 audit → merge → full tier |
-| 4 | LIVING-GLOBE-001 | Freebuff | `ddc9503` → `bbc8a5b` | held (stale base) | Rebuild on accepted `main` after #2–#3 |
+| 2 | LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 candidate A, frozen) | Freebuff | `bad45ff` → r4 `5ad72f7` | **harness r4 submitted** (LS-R3-01…06 all addressed; tests-only) | GPT audit r4 (DIR-D192) → build the shell; pinch-zoom is a hard Owner requirement |
+| 3 | SPEC-EXPERIMENT-001 (candidate B) | Director | inventory v4 `abacus/inventory-v4@7aa43e8` | **freeze approved with errata INV-E01…E05** (GPT DIR-D188–190) | Abacus adds the errata to Amendment A → Director records the freeze pin. **Implementation moved to M4** (TRAJECTORY amendment DIR-D193) |
+| 3a | DANGER-GUARD-001 / BATTLE-WATCH-PURITY-001 | Director | `f51906c` / `a13933d` | **merged** `2fa2022` / `ad2db99` | — (BW-N01…N03 carried into the final M1 run) |
+| 3b | TRIAGE campaign-phone-001 (seven stale page tests) | Freebuff | `2fa2022` → `808bbe4` | **returned for CT-F01…F04** (tests-only) | Freebuff corrections → GPT → merge → full tiers at both widths |
+| 4 | LIVING-GLOBE-001 | Freebuff | `ddc9503` → `bbc8a5b` | held (stale base) | **Moved to M4** (DIR-D193) |
 | 5 | CELL-STAGE-001 | Freebuff | — | spec (Amendment A) | After #4 |
 
 ## Lane B — authoritative model and measurement
 | # | Candidate | Owner | Pin | Status | Next required step |
 |---|---|---|---|---|---|
 | 1 | SAVE-SAFETY / SIM-FIX-001A / WATCH-PURITY F01–F04a | — | merged | **merged** | — |
-| 2 | WATCH-PURITY-QUAL-001 (M1 row 5) | Codex | `bad45ff` → `444937a` (pushed) | **submitted** (DIR-D183) | GPT audit; re-run on the final M1 pin |
+| 2 | WATCH-PURITY-QUAL-001 (M1 row 5) | Codex | `bad45ff` → `e659684` | **evidence accepted** (WPQ-N01, N03 closed) | Consolidated run on the final M1 pin: purity suites + long-watch + `v_battle_watch` (WPQ-N02, BW-N01) |
 | 3 | SETTLE-001 | Codex + Director (Linux side) | SPEC-SETTLE-001 frozen; A–C approved | **stage D approved with notes** (DIR-D184; Windows = Linux 75/75) | Codex: SD-N06 uninstrumented enabled arm, SD-N01 settled-outlier decomposition; production **held**, parameters frozen |
-| 4 | EXEC-PARITY-001 | Codex | design approved (DIR-D178) | **stage A approved** (DIR-D184) | Stage B design `68ff017` → GPT review after the M1 audits (EP-A-N01–N03 binding) |
+| 4 | EXEC-PARITY-001 | Codex | stage B harness `9eeaec8` | **stage B design approved**, tests-only harness pushed | Played-world matrix and held-save/pending-reload cases (EP-B-N01…N05). Scope after M1: only the contracts the M3 slice needs (DIR-D193) |
 | 5 | CAL-PILOT-001 | Codex | infra `26aa0c2` | research only | Fix HA3-04a–d before readiness |
 
 ## Lane C — evidence and documentation (AbacusAI Bot, DIR-D178)
