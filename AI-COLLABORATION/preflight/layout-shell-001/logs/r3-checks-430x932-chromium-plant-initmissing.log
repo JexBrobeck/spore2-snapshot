@@ -1,0 +1,12 @@
+# PROVENANCE
+# application_sha: bad45ff
+# harness_sha: check-layout-shell.js 75227d6fecb0
+# request_shape_sha: e0d63bfcdf17
+# command: run-layout-shell.js
+# browser: chromium 159.0.8154.6
+# viewport: 430x932 dpr 2
+# fixture: mature
+# mutation: initmissing
+# captured: 2026-12-05T07:47:20.595Z
+PLANT-INSTALL {"plant":"initmissing","info":{"id":"initmissing","installed":false,"note":"no mapui host","at":24074.599999904633}}
+page errors: none

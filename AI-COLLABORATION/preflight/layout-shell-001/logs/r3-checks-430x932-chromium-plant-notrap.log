@@ -1,0 +1,12 @@
+# PROVENANCE
+# application_sha: bad45ff
+# harness_sha: check-layout-shell.js 75227d6fecb0
+# request_shape_sha: e0d63bfcdf17
+# command: run-layout-shell.js
+# browser: chromium 159.0.8154.6
+# viewport: 430x932 dpr 2
+# fixture: mature
+# mutation: notrap
+# captured: 2026-12-05T07:48:16.023Z
+PLANT-INSTALL {"plant":"notrap","info":{"id":"notrap","installed":true,"note":"Tab taken out of the modal","at":15244}}
+page errors: none

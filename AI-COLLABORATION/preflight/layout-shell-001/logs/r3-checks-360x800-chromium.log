@@ -1,0 +1,74 @@
+# PROVENANCE
+# application_sha: bad45ff
+# harness_sha: check-layout-shell.js e5ff6d90da34
+# request_shape_sha: 1fb97f123ebd
+# command: run-layout-shell.js
+# browser: chromium 159.0.8154.6
+# viewport: 360x800 dpr 2
+# fixture: mature
+# mutation: none (clean twin)
+# captured: 2026-12-05T06:27:54.601Z
+ASSERT FAIL S-01.chrome — "{\"violations\":[{\"tag\":\"canvas#map\",\"name\":\"World map of the simulated p\",\"area\":8712,\"rect\":{\"x\":0,\"y\":0,\"r\":360,\"b\":800,\"w\":360,\"h\":800},\"permitted\":false}],\"n\":1,\"allowed\":[],\"plant\":null}"
+ASSERT INCONCLUSIVE S-01.armed — "{\"armed\":{\"offered\":false},\"note\":\"A-3: an armed non-inspect tool stays visible, names itself and its Cancel disarms it\"}"
+FAIL S-01 permanent chrome is the top line plus the dock, with no interceptors — {"via":{"dock":false,"dockCount":0,"topLine":false,"fallbacks":{"dock":null,"topLine":null}},"chrome":[{"tag":"canvas#map","name":"World map of the simulated p","area":8712,"rect":{"x":0,"y":0,"r":360,"b":800,"w":360,"h":800},"permitted":false}],"grid":0,"armed":{"offered":false}}
+ASSERT FAIL S-02.matched — "{\"applied\":true,\"fixtureHash\":\"c46f594734bbb5e3\",\"baseFixtureHash\":null,\"camera\":{\"cx\":54,\"cy\":50,\"z\":1.8,\"tz\":1.8},\"baseCamera\":null,\"camOk\":false,\"env\":{\"browser\":\"chromium\",\"dpr\":2,\"usable\":\"visualViewport\",\"faces\":0},\"baseEnv\":null,\"envOk\":false}"
+ASSERT FAIL S-02.floor — "{\"pct\":0,\"floor\":70,\"usable\":{\"w\":360,\"h\":800,\"area\":288000,\"source\":\"visualViewport\"},\"world\":{\"id\":\"minimap\",\"verified\":true,\"w\":132,\"h\":66},\"covered\":8712,\"permitted\":0,\"plant\":null}"
+ASSERT FAIL S-02.delta — "{\"pct\":0,\"baselinePct\":null,\"marginPp\":2,\"plant\":null}"
+FAIL S-02 the usable viewport is ≥ 70 % unobstructed and ≥ 2 pp above the matched PHONE-FIT baseline — {"area":{"pct":0,"usable":{"w":360,"h":800,"area":288000,"source":"visualViewport"},"world":{"id":"minimap","verified":true,"w":132,"h":66},"boxArea":8712,"covered":8712,"freeInWorld":0,"chrome":1,"permitted":0,"worst":[{"tag":"canvas#map","name":"World map of the simulated p","area":8712,"rect":{"x":0,"y":0,"r":360,"b":800,"w":360,"h":800},"permitted":false}]},"baseline":null}
+ASSERT FAIL S-03.pairs — "{\"why\":\"there is no dock to open a tray from\",\"dock\":false,\"plant\":null}"
+ASSERT FAIL S-03.one — "{\"why\":\"no dock\"}"
+ASSERT FAIL S-03.close — "{\"why\":\"no dock\"}"
+ASSERT FAIL S-03.focus — "{\"why\":\"no dock\"}"
+ASSERT FAIL S-03.armed — "{\"armed\":{\"offered\":true,\"tool\":\"raise\",\"armedVisible\":true,\"state\":true,\"named\":\"Raise land is armed: the next tap changes the world.Cancel\",\"cancel\":{\"x\":227,\"y\":250,\"r\":284,\"b\":288,\"w\":57,\"h\":38},\"cancelWorks\":false},\"note\":\"A-3/freeze: an armed non-inspect tool must remain visible, name itself, and its Cancel must disarm it\"}"
+ASSERT INCONCLUSIVE S-03.postdisarm — "{\"delivered\":false,\"z\":[1.8,1.8],\"moved\":false,\"note\":\"with no tool armed, a two-finger pinch must zoom\"}"
+FAIL S-03 every ordered tray transition, one at a time, three close paths, focus in and back, mandatory armed state — {"pairs":0,"armed":true}
+ASSERT FAIL S-04.time — "{\"opened\":false,\"pausedProof\":true,\"advanced\":false,\"d1\":0}"
+ASSERT FAIL S-04.journal — "{\"opened\":false,\"whys\":0,\"rows\":[],\"distinct\":false,\"matches\":false}"
+ASSERT FAIL S-04.atlas — "{\"opened\":false}"
+ASSERT FAIL S-04.world — "{\"opened\":false}"
+ASSERT FAIL S-04.experiment — "{\"offered\":false}"
+ASSERT FAIL S-04.oracles — "{\"fixture\":\"tests/fixtures/realms.s2w.txt\",\"fixtureKey\":\"mature\",\"note\":\"A-4: pace, subject identity, view/layer identity, exact minimap cells, zoom, World, Place identity, Experiment context-only\"}"
+FAIL S-04 every tray reaches its contents, with the A-4 oracles — {"fixture":"tests/fixtures/realms.s2w.txt","fixtureKey":"mature"}
+ASSERT FAIL S-05.pinch — "{\"matrix\":[{\"label\":\"out\",\"delivered\":true,\"z\":[1.8,5.4],\"delta\":3.6,\"moved\":true,\"act\":0,\"trays\":[],\"missing\":[\"selection.descent\"]},{\"label\":\"in\",\"delivered\":true,\"z\":[5.4,5.4],\"delta\":0,\"moved\":false,\"act\":0,\"trays\":[],\"missing\":[\"selection.descent\"]},{\"label\":\"boundary-hi\",\"delivered\":true,\"z\":[11.9909,12],\"delta\":0.0091,\"moved\":true,\"act\":0,\"trays\":[],\"missing\":[\"selection.descent\"]},{\"label\":\"boundary-lo\",\"delivered\":true,\"z\":[10.2,10.2],\"delta\":0,\"moved\":false,\"act\":0,\"trays\":[],\"missing\":[\"selection.descent\"]},{\"label\":\"atlas\",\"skipped\":\"no dock button\"},{\"label\":\"journal\",\"skipped\":\"no dock button\"},{\"label\":\"place\",\"skipped\":\"no dock button\"}],\"note\":\"A-2: in and out, both boundaries, and with the Atlas, Journal and Place trays open; a tray may not swallow the pinch and a pinch may not select\"}"
+ASSERT FAIL S-05.pinchIn — "{\"label\":\"in\",\"delivered\":true,\"z\":[5.4,5.4],\"delta\":0,\"moved\":false,\"act\":0,\"trays\":[],\"missing\":[\"selection.descent\"]}"
+ASSERT FAIL S-05.drag — "{\"delivered\":true,\"camMoved\":false,\"noSel\":false,\"missing\":[\"selection.descent\"]}"
+ASSERT FAIL S-05.doubletap — "{\"delivered\":true,\"z\":[10.2,10.2],\"wa\":{\"x\":36.284563330282595,\"y\":28.225490196078432},\"wb\":{\"x\":38.44142607538063,\"y\":28.225490196078432},\"cam\":{\"cx\":42,\"cy\":35,\"z\":10.2,\"tz\":10.2},\"toFirst\":8.863419171458599,\"toSecond\":7.652282761399393,\"act\":0,\"firstCell\":true,\"ok\":false,\"note\":\"the descent must land on the FIRST tapped cell, not the second, and must actually zoom; a changed year or hash is never accepted here\"}"
+ASSERT FAIL S-05.cancel — "{\"delivered\":true,\"afterCancel\":0,\"freshOnce\":false,\"ok\":false}"
+ASSERT FAIL S-05.tap — "{\"delivered\":true,\"delta\":0,\"once\":false,\"missing\":[\"selection.descent\"],\"note\":\"exactly one activation for one tap, counted, not inferred from trays left visible\"}"
+ASSERT FAIL S-05.norewrite — "{\"measured\":true,\"muts\":1,\"surfaces\":5}"
+ASSERT FAIL S-05.longpress — "{\"offered\":false,\"note\":\"the Time long press toggles play exactly once and opens no tray\"}"
+FAIL S-05 pinch matrix, drag, double-tap, guard, cancel, tap, no-rewrite and long press through the shared oracles — {"transport":{"multitouch":true,"twoFinger":true,"cancel":true,"hold":true,"explicitTimestamps":true,"why":"explicit CDP Input.dispatchTouchEvent sequences"},"matrix":[{"label":"out","delivered":true,"z":[1.8,5.4],"delta":3.6,"moved":true,"act":0,"trays":[],"missing":["selection.descent"]},{"label":"in","delivered":true,"z":[5.4,5.4],"delta":0,"moved":false,"act":0,"trays":[],"missing":["selection.descent"]},{"label":"boundary-hi","delivered":true,"z":[11.9909,12],"delta":0.0091,"moved":true,"act":0,"trays":[],"missing":["selection.descent"]},{"label":"boundary-lo","delivered":true,"z":[10.2,10.2],"delta":0,"moved":false,"act":0,"trays":[],"missing":["selection.descent"]},{"label":"atlas","skipped":"no dock button"},{"label":"journal","skipped":"no dock button"},{"label":"place","skipped":"no dock button"}],"note":null}
+ASSERT FAIL S-06.size — "null"
+ASSERT FAIL S-06.inside — "{}"
+ASSERT FAIL S-06.stable — "{}"
+ASSERT FAIL S-06.toolbar — "{\"shrunk\":{\"dock\":false},\"note\":\"A toolbar change is a shorter visual viewport; the dock must stay inside it and above the safe area\"}"
+FAIL S-06 dock targets are ≥ 48 px, inside the viewport above the safe area, and stable — {"d":{"dock":false},"shrunk":{"dock":false}}
+ASSERT FAIL S-07.copy — "{\"journal\":false}"
+FAIL S-07 at most one banner, placed clear of the chrome, non-intercepting, copied once and expiring — {"diag":{"api":true,"finger":false,"dom":1,"host":true},"simultaneous":1,"one":true,"box":{"x":8,"y":232,"r":123,"b":260,"w":115,"h":28},"outside":[{"where":"above","x":66,"y":226,"intercepted":false,"hit":"button"},{"where":"below","x":66,"y":266,"intercepted":false,"hit":"div#advice"},{"where":"left","x":2,"y":246,"intercepted":false,"hit":"canvas#map"},{"where":"right","x":129,"y":246,"intercepted":false,"hit":"canvas#map"}],"outsideClear":true,"placeDetail":{"topLine":null,"dock":null,"banner":{"x":8,"y":232,"r":123,"b":260,"w":115,"h":28},"overlapsTopLine":false,"overlapsDock":false},"placeOk":true,"expired":true,"expiryMs":3577}
+ASSERT FAIL S-08.refreshes — "{\"refreshes\":1,\"samples\":1,\"timeline\":[{\"top\":null,\"dot\":false}],\"note\":\"the guidance must hold across real advice-refresh cycles, not three page reloads\"}"
+ASSERT FAIL S-08.clearedByLoad — "{\"established\":false,\"load\":{\"ok\":true},\"afterLoad\":{\"top\":null,\"dot\":false}}"
+ASSERT FAIL S-08.clearedByNewWorld — "{\"established\":false,\"newWorld\":{\"offered\":false},\"afterNew\":{\"top\":null,\"dot\":false},\"note\":\"the new-world action must exist, be confirmed, replace the world, and clear the guidance\"}"
+FAIL S-08 guidance holds over real refreshes and clears on both independent paths — {"saved":{"ok":true,"bytes":859020},"refreshes":1}
+ASSERT FAIL S-09.trap — "{\"i\":0,\"tabs\":[true,false,false,false,false,false],\"note\":\"real Tab/Shift+Tab, checked after every press\"}"
+ASSERT FAIL S-09.escape — "{\"i\":0,\"esc\":{\"closed\":true,\"returned\":false}}"
+ASSERT FAIL S-09.trap — "{\"i\":1,\"focusInside\":true}"
+ASSERT FAIL S-09.trap — "{\"i\":1,\"tabs\":[true,false,false,false,false,false],\"note\":\"real Tab/Shift+Tab, checked after every press\"}"
+ASSERT FAIL S-09.escape — "{\"i\":1,\"esc\":{\"closed\":true,\"returned\":false}}"
+ASSERT FAIL S-09.cancel — "{\"i\":1,\"reopened\":false,\"kc\":{\"modal\":false},\"note\":\"the path must be reopenable by keyboard and offer a cancel\"}"
+ASSERT FAIL S-09.trap — "{\"i\":2,\"focusInside\":true}"
+ASSERT FAIL S-09.trap — "{\"i\":2,\"tabs\":[true,false,false,false,false,false],\"note\":\"real Tab/Shift+Tab, checked after every press\"}"
+ASSERT FAIL S-09.escape — "{\"i\":2,\"esc\":{\"closed\":true,\"returned\":false}}"
+ASSERT FAIL S-09.cancel — "{\"i\":2,\"reopened\":false,\"kc\":{\"modal\":false},\"note\":\"the path must be reopenable by keyboard and offer a cancel\"}"
+ASSERT FAIL S-09.trap — "{\"i\":3,\"focusInside\":true}"
+ASSERT FAIL S-09.trap — "{\"i\":3,\"tabs\":[true,false,false,false,false,false],\"note\":\"real Tab/Shift+Tab, checked after every press\"}"
+ASSERT FAIL S-09.escape — "{\"i\":3,\"esc\":{\"closed\":true,\"returned\":false}}"
+ASSERT FAIL S-09.cancel — "{\"i\":3,\"reopened\":false,\"kc\":{\"modal\":false},\"note\":\"the path must be reopenable by keyboard and offer a cancel\"}"
+FAIL S-09 every destructive path is keyboard-first, named, trapped, cancellable and reversible — {"inventory":{"count":4,"tabs":6,"names":["Kill species","Wipe out all life","Replace this planet","Replace the whole system"]},"paths":[{"i":0,"reached":true,"name":"Kill species","modal":true,"focusInside":true,"label":"This can't be undone. Kill species?","tabs":[true,false,false,false,false,false]}]}
+ASSERT FAIL S-10.containment — "{\"dock\":false,\"note\":\"every tray must be REACHED and browsed, authority compared after open/browse/close, and the world proven paused\"}"
+ASSERT FAIL S-10.legacy — "{\"parity\":null,\"note\":\"the same intervention from the same fixture must reach the SAME authority state as recorded on main — not merely \\\"something changed\\\"\"}"
+ASSERT INCONCLUSIVE S-10.suites — "{\"v_continue\":\"skipped\",\"v_save_safety\":\"skipped\",\"v_save_safety_recovery\":\"skipped\",\"v_watch_purity\":\"skipped\"}"
+FAIL S-10 mapping, suites, containment, legacy parity and the allowlist — {"suiteRuns":{"v_continue":"skipped","v_save_safety":"skipped","v_save_safety_recovery":"skipped","v_watch_purity":"skipped"},"allow":{"mode":"tests","ok":true,"productionFiles":[]}}
+NOT APPLICABLE S-11 — desktop contract (> 520 px)
+ASSERTIONS {"S-01.chrome":"FAIL","S-01.grid":"PASS","S-01.armed":"INCONCLUSIVE","S-02.matched":"FAIL","S-02.floor":"FAIL","S-02.delta":"FAIL","S-03.pairs":"FAIL","S-03.one":"FAIL","S-03.close":"FAIL","S-03.focus":"FAIL","S-03.armed":"FAIL","S-03.postdisarm":"INCONCLUSIVE","S-04.time":"FAIL","S-04.journal":"FAIL","S-04.atlas":"FAIL","S-04.world":"FAIL","S-04.place":"PASS","S-04.experiment":"FAIL","S-04.init":"PASS","S-04.gating":"PASS","S-04.oracles":"FAIL","S-05.pinch":"FAIL","S-05.pinchIn":"FAIL","S-05.pinchBoundary":"PASS","S-05.drag":"FAIL","S-05.doubletap":"FAIL","S-05.guard":"PASS","S-05.cancel":"FAIL","S-05.tap":"FAIL","S-05.norewrite":"FAIL","S-05.longpress":"FAIL","S-06.size":"FAIL","S-06.inside":"FAIL","S-06.stable":"FAIL","S-06.toolbar":"FAIL","S-07.single":"PASS","S-07.place":"PASS","S-07.nonintercept":"PASS","S-07.expiry":"PASS","S-07.copy":"FAIL","S-08.refreshes":"FAIL","S-08.clearedByLoad":"FAIL","S-08.clearedByNewWorld":"FAIL","S-09.paths":"PASS","S-09.name":"PASS","S-09.trap":"FAIL","S-09.escape":"FAIL","S-09.cancel":"FAIL","S-10.containment":"FAIL","S-10.legacy":"FAIL","S-10.allowlist":"PASS","S-10.mapping":"PASS","S-10.suites":"INCONCLUSIVE"}
+LAYOUT-DISPOSITION {"viewport":"chromium:360x800","browser":"chromium","fixture":"tests/fixtures/realms.s2w.txt","fixtureKey":"mature","plant":null,"plantInfo":null,"passed":0,"failed":10,"notApplicable":1,"inconclusive":0,"statuses":{"S-01":"FAIL","S-02":"FAIL","S-03":"FAIL","S-04":"FAIL","S-05":"FAIL","S-06":"FAIL","S-07":"FAIL","S-08":"FAIL","S-09":"FAIL","S-10":"FAIL","S-11":"N/A"},"disposition":"FAILED"}
+page errors: none

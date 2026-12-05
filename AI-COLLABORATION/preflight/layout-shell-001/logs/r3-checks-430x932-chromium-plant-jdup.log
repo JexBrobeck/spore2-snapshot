@@ -1,0 +1,12 @@
+# PROVENANCE
+# application_sha: bad45ff
+# harness_sha: check-layout-shell.js edc57e9a1d22
+# request_shape_sha: e0d63bfcdf17
+# command: run-layout-shell.js
+# browser: chromium 159.0.8154.6
+# viewport: 430x932 dpr 2
+# fixture: mature
+# mutation: jdup
+# captured: 2026-12-05T07:48:23.103Z
+PLANT-INSTALL {"plant":"jdup","info":{"id":"jdup","installed":true,"note":"a duplicate Journal entry appended","at":14528.800000190735}}
+page errors: none

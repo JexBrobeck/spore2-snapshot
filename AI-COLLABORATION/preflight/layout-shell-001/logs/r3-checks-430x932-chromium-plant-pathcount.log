@@ -1,0 +1,12 @@
+# PROVENANCE
+# application_sha: bad45ff
+# harness_sha: check-layout-shell.js edc57e9a1d22
+# request_shape_sha: e0d63bfcdf17
+# command: run-layout-shell.js
+# browser: chromium 159.0.8154.6
+# viewport: 430x932 dpr 2
+# fixture: mature
+# mutation: pathcount
+# captured: 2026-12-05T07:50:11.358Z
+PLANT-INSTALL {"plant":"pathcount","info":{"id":"pathcount","installed":false,"note":"no destructive path to hide","at":13761.099999904633}}
+page errors: none

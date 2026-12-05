@@ -1,0 +1,12 @@
+# PROVENANCE
+# application_sha: bad45ff
+# harness_sha: check-layout-shell.js 75227d6fecb0
+# request_shape_sha: e0d63bfcdf17
+# command: run-layout-shell.js
+# browser: chromium 159.0.8154.6
+# viewport: 430x932 dpr 2
+# fixture: mature
+# mutation: interceptor
+# captured: 2026-12-05T07:36:24.639Z
+PLANT-INSTALL {"plant":"interceptor","info":{"id":"interceptor","installed":true,"note":"a transparent interceptor over the planet","at":39817.40000009537}}
+page errors: none

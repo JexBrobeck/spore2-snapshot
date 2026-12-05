@@ -1,0 +1,12 @@
+# PROVENANCE
+# application_sha: bad45ff
+# harness_sha: check-layout-shell.js edc57e9a1d22
+# request_shape_sha: e0d63bfcdf17
+# command: run-layout-shell.js
+# browser: chromium 159.0.8154.6
+# viewport: 430x932 dpr 2
+# fixture: mature
+# mutation: nopan
+# captured: 2026-12-05T07:44:54.031Z
+PLANT-INSTALL {"plant":"nopan","info":{"id":"nopan","installed":true,"note":"the pan taken out of the pointer stream","at":28232.799999952316}}
+page errors: none

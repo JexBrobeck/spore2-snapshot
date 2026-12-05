@@ -1,0 +1,12 @@
+# PROVENANCE
+# application_sha: bad45ff
+# harness_sha: check-layout-shell.js 75227d6fecb0
+# request_shape_sha: e0d63bfcdf17
+# command: run-layout-shell.js
+# browser: chromium 159.0.8154.6
+# viewport: 430x932 dpr 2
+# fixture: mature
+# mutation: capmissing
+# captured: 2026-12-05T07:48:04.129Z
+PLANT-INSTALL {"plant":"capmissing","info":{"id":"capmissing","installed":false,"note":"no capability-gated control","at":22822}}
+page errors: none
