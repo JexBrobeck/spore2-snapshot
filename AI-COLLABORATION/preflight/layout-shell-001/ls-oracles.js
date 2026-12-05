@@ -231,6 +231,22 @@ module.exports = function ORACLES(page, opts) {
     return after.activations.count - before.activations.count;
   }
 
+  /* LS-R3-03: the guard's lifetime for THIS gesture. Only transitions at or after `sinceMs` (the page clock when the
+     gesture was dispatched) count, so an older interval in the accumulated log cannot answer for this one. The bar is
+     300 ms after the final release; `aboveThreshold` reports the 350 ms mark separately instead of folding it in. */
+  function guardForGesture(obs, sinceMs, finalReleaseMs, ms) {
+    if (!obs || !obs.guard || !Array.isArray(obs.guard.transitions) || typeof sinceMs !== 'number') return null;
+    const threshold = ms == null ? 350 : ms;
+    const tr = obs.guard.transitions.filter(t => typeof t.t === 'number' && t.t >= sinceMs);
+    const raised = tr.find(t => t.down === true) || null;
+    const cleared = raised ? (tr.filter(t => t.down === false && t.t > raised.t).slice(-1)[0] || null) : null;
+    if (!raised) return { ok: tr.length ? false : null, raised: false, cleared: !!cleared, scoped: tr.length, threshold };
+    const afterFinal = cleared && typeof finalReleaseMs === 'number' ? +(cleared.t - finalReleaseMs).toFixed(1) : null;
+    return { ok: afterFinal === null ? null : afterFinal >= threshold - 50, raised: true, cleared: !!cleared,
+      afterFinalReleaseMs: afterFinal, threshold, aboveThreshold: afterFinal === null ? null : afterFinal >= threshold,
+      scoped: tr.length };
+  }
+
   function guardLasted(obs, ms) {
     if (!obs || !obs.guard || !obs.guard.transitions || !obs.guard.transitions.length) return null;
     const tr = obs.guard.transitions;
@@ -253,7 +269,7 @@ module.exports = function ORACLES(page, opts) {
   return {
     page, options: cfg,
     instrument, arm, disarm, collect, sample,
-    cameraMoved, cameraDelta, descendedTo, exactlyOnce, activationDelta, guardLasted, noSelection, openTrays,
+    cameraMoved, cameraDelta, descendedTo, exactlyOnce, activationDelta, guardLasted, guardForGesture, noSelection, openTrays,
     /* the fixture adapter needs a camera it can set; the game page ignores this (no __fx) */
     async setFixtureZoom(z) { try { await page.evaluate(v => { if (window.__fx) { window.__fx.cam.z = v; window.__fx.paint && window.__fx.paint(); } }, z); } catch (e) {} }
   };

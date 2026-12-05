@@ -44,7 +44,7 @@ Three harness defects this round found in its own work, and fixed:
   lines said installed. Found by rerunning the audit at the delivered blob; fixed (runner blob `e902ff9…`), and the
   audit now reports `5/6 installed` for the DIR-D175 plants instead of `0/35`.
 
-## r4 — LS-R3-01, LS-R3-02, LS-R3-05 (DIR-D185 §1)
+## r4 — LS-R3-01, LS-R3-02, LS-R3-05 (DIR-D185 §1) and LS-R3-03, LS-R3-04, LS-R3-06 (DIR-D189)
 
 Three findings, three changes; nothing else in the harness was rewritten and the product files are still byte-identical
 to `bad45ff` (`S-10.allowlist` proves it on this branch). Measured at 430×932, Chromium, after the change:
@@ -65,8 +65,21 @@ Only 430×932 was rerun in this round. The other viewports' r3 numbers below sta
 verdicts of `S-05.guard`, `S-05.cancel` and `S-05.tap` become INCONCLUSIVE at every viewport, because the field they read is
 now `null` everywhere.
 
-`LS-R3-03`, `-04` and `-06` are **not** in this round. The directive names 01, 02 and 05 and says "fix only LS-R3-01 to
-LS-R3-06"; the text of the other three is not in this repository, so nothing here claims or reclassifies them.
+### The second round: LS-R3-03, LS-R3-04, LS-R3-06 (DIR-D189, from DIR-D184 §3)
+
+The Director supplied the text of the three findings that were not in this repository. They are small corrections to the
+rows named below, not a rewrite, and the product files are still byte-identical to `bad45ff`.
+
+| finding | what was wrong | what changed | measured after |
+| --- | --- | --- | --- |
+| **03 — double-tap, guard, drag** | the double-tap row proved only "closer to the first tap than the second, and a changed zoom": it never called the shared `descendedTo()`, and it wrote `firstCell: true` as a constant. The guard read `guardLasted()` on the accumulated transition log, so an interval from an earlier gesture could answer for this one. The drag required a changed FINAL camera position, which rejects a valid drag that comes back to where it started | the intended first cell is computed from the first tap's world point **before** dispatch; the row reports `descendedTo()`'s verdict against that cell and the descent the page actually recorded, with camera distance kept as detail. The guard is scoped to transitions at or after a page-clock stamp taken before dispatch, and its lifetime is measured from **this** gesture's final release (the driver now returns the page clock either side of each `touchend`), with the 350 ms mark reported separately from the 300 ms pass bar. The drag takes a `collect()` at the far end of the gesture | `S-05.drag`: `midMoved:true, camMoved:false` — exactly the case the old test could not pass — and still FAIL on `noSel:false`, because this build's drag does select. `S-05.doubletap`: `descentObservable:false`, `descendedTo:null`, `z` unchanged, so FAIL on the zoom term rather than a pass on a proxy. `S-05.guard`: raised and cleared inside this gesture, but its activation term is `null`, so INCONCLUSIVE |
+| **04 — legacy parity and containment** | a restored no-op could compare equal to a candidate no-op: `changed` was not required, the initial authority was never compared, and an action counted as run because its events were dispatched. Containment recorded `paused.pinned` without requiring it, fell back to *any* open tray, pressed its first three buttons whatever they were, and assumed a Place dock button existed | each legacy action carries its own quantity (speed pressed state, elevation sum, sea level + ocean), so `ran` means the action had its expected effect; parity requires `ran && effect && changed && beforeSame && same`, and the run now uses the **same** probe function as the baseline capture instead of a second copy. Containment requires `paused.pinned`, the tray it asked for (`trayOf(n)`, no fallback), at least one passive control (no `data-danger`, no `data-confirm`) pressed, a successful close, and reaches Place by selecting a subject on the map | `S-10.legacy` PASS with `beforeSame:true, effect:true, changed:true` for all three actions; the baseline was re-captured with the `before` field at all six phone viewports. `S-10.containment` remains FAIL with `dock:false` — there is no dock in this build, so the stronger conditions have nothing to measure yet |
+| **06 — frozen destructive inventory** | the S-09 inventory was derived only from the build's current `[data-danger]` elements, so deleting a marker deleted its own test case | a frozen list taken from main `2fa2022`: the four `data-danger` paths (Kill species, Wipe out all life, New planet, New solar system — the last two are DANGER-GUARD's repeat-ask) and the four retained `data-confirm` paths (Earth-like plants, First cells only, Reset to Earth-like, New barren planet). A required control present without its marker FAILS; one this build does not have at all is INCONCLUSIVE | `S-09.inventory` PASS — all eight present, each with the marker its kind requires |
+
+Both logs in this round (`r4-checks-430x932-chromium.log`, `r4-checks-430x932-chromium-only-S+10-allow-prod.log`)
+record `harness ac1afb1ace4f`, which is the delivered checker blob above — the logs were produced by this code, not by an
+earlier one. The baseline was re-captured after the change, so `S-10.legacy` compares two runs of the same probe; the
+re-capture script is `capture-baseline.sh`. What remains INCONCLUSIVE is unchanged and named in the rows above.
 
 ## Runs at the delivered blobs (application `bad45ff`)
 
@@ -185,14 +198,15 @@ twin always runs the whole suite, so credit is still judged against a complete, 
 
 ## Delivered blobs
 
-r4 (this branch, the three findings above):
+r4 (this branch, the six findings above):
 
 ```
-check-layout-shell.js        632d65e318f98ee0bd1761aa92aa835e5b3cfa7e  (1548 lines)
-ls-oracles.js                489ddd156d3e09d9ca55f39fdb7175b5de4c5ed1  (260 lines)
-run-layout-shell.js          89f0d9fe2eef3ba05a33fd360db1305617bf0135  (209 lines)
+check-layout-shell.js        ac1afb1ace4fcf4c399428f0ea7de9ad88f4ae3f  (1601 lines)
+ls-oracles.js                3ed59cb6631b569aca14298e0fb8b9196db09b1f  (276 lines)
+ls-gestures.js               9232b8284bd026c145fe78af2fd79d703e9cc7b3  (270 lines)
+run-layout-shell.js          89f0d9fe2eef3ba05a33fd360db1305617bf0135  (209 lines, unchanged)
 requirements-inventory.json  6c7d61880e3f5b5ce164e557051a0855955fe9ea  (99 rows, unchanged)
-baseline-main.json           0c648052ec4f3d7e416cd191486320ab49a140a4  (captured at bad45ff, unchanged)
+baseline-main.json           030622107bc36fcfd6bc99733b14eff5451896d1  (re-captured: legacy rows now carry `before` and per-action effect markers)
 ```
 
 r3 (kept for the record):

@@ -250,9 +250,16 @@ module.exports = async (page, log, meta) => {
       await sleep(350);
     };
     const out = [];
+    /* LS-R3-04: each action's own quantity, so "ran" means a legitimate intervention with its expected effect,
+       not "the events were dispatched". */
+    const snap = kind => {
+      if (kind === 'speed') { const b = document.querySelector('#geoRow [data-g="10"]'); return b ? b.getAttribute('aria-pressed') : null; }
+      if (kind === 'elev') { const e = window.__planet.elev; let s = 0; for (let i = 0; i < e.length; i++) s += e[i]; return +s.toFixed(2); }
+      return [window.__planet.seaLevelM, +(window.__planet.p.ocean || 0).toFixed(4)].join();
+    };
     const actions = [
-      { id: 'deep-time', run: async () => { const d = document.getElementById('frdt'); if (!d) return false; d.click(); await sleep(600); return true; } },
-      { id: 'raise-tile', run: async () => {
+      { id: 'deep-time', marker: 'speed', run: async () => { const d = document.getElementById('frdt'); if (!d) return false; d.click(); await sleep(600); return true; } },
+      { id: 'raise-tile', marker: 'elev', run: async () => {
           const b = document.querySelector('[data-tool="raise"]'); if (!b) return false;
           b.click(); await sleep(350);
           const m = document.getElementById('map'); const r = m.getBoundingClientRect();
@@ -261,14 +268,18 @@ module.exports = async (page, log, meta) => {
           m.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 51, pointerType: 'touch', isPrimary: true, buttons: 0 }));
           await sleep(800); return true;
         } },
-      { id: 'water-up', run: async () => { const b = document.getElementById('waterup'); if (!b) return false; b.click(); await sleep(700); return true; } }
+      { id: 'water-up', marker: 'water', run: async () => { const b = document.getElementById('waterup'); if (!b) return false; b.click(); await sleep(700); return true; } }
     ];
     for (const a of actions) {
       await restore();
       const before = L.authority();
+      const markerBefore = snap(a.marker);
       const ran = await a.run();
+      await sleep(200);
+      const markerAfter = snap(a.marker);
       const after = L.authority();
-      out.push({ id: a.id, ran, changed: J(before) !== J(after), after });
+      out.push({ id: a.id, marker: a.marker, markerBefore, markerAfter, effect: markerBefore !== markerAfter,
+        ran, changed: J(before) !== J(after), before, after });
     }
     await restore();
     return out;
@@ -962,14 +973,18 @@ module.exports = async (page, log, meta) => {
       const b0 = await O.collect();
       await drv.touch('start', [{ x: centre.x, y: centre.y, id: 61 }]);
       for (let i = 1; i <= 5; i++) await drv.touch('move', [{ x: centre.x + i * 24, y: centre.y + i * 10, id: 61 }]);
+      const bMid = await O.collect();
       for (let i = 5; i >= 0; i--) await drv.touch('move', [{ x: centre.x + i * 24, y: centre.y + i * 10, id: 61 }]);
       await drv.touch('end', []);
       await s(400);
       const b1 = await O.collect();
       const camMoved = O.cameraMoved(b0, b1, { axis: 'cx' }) === true || O.cameraMoved(b0, b1, { axis: 'cy' }) === true;
-      dragRow = { delivered: true, camMoved, noSel: O.noSelection(b1), missing: unmiss(b1) };
+      /* LS-R3-03: a drag that comes back to where it started is still a drag, so the measurement is the movement at the
+         far end of the gesture (bMid), not the change in the final position. */
+      const midMoved = O.cameraMoved(b0, bMid, { axis: 'cx' }) === true || O.cameraMoved(b0, bMid, { axis: 'cy' }) === true;
+      dragRow = { delivered: true, camMoved, midMoved, noSel: O.noSelection(b1), missing: unmiss(b1) };
     }
-    assert('S-05.drag', caps.multitouch ? (dragRow.delivered ? !!(dragRow.camMoved && dragRow.noSel === true) : null) : null, J(dragRow));
+    assert('S-05.drag', caps.multitouch ? (dragRow.delivered ? and3(dragRow.midMoved, dragRow.noSel) : null) : null, J(dragRow));
 
     /* double tap: exactly one descent, to the FIRST tapped cell — measured by where the camera actually lands */
     let dtRow = { delivered: false };
@@ -982,16 +997,23 @@ module.exports = async (page, log, meta) => {
         const b = { x: Math.round(r.left + r.width * 0.40), y: Math.round(r.top + r.height * 0.42) };
         return { a, b, wa: wp(a.x, a.y), wb: wp(b.x, b.y), z: c.z };
       });
+      /* LS-R3-03: the intended first cell is recorded BEFORE dispatch, and the shared descendedTo() predicate answers
+         "exactly one descent, to that cell". Camera distance is kept as detail only: it cannot tell the first tap from
+         the second, and firstCell: true was a claim no observation backed. */
+      const intended = { i: Math.floor(geo.wa.x), j: Math.floor(geo.wa.y) };
       const before = await O.collect();
       const r = await drv.doubleTap({ x1: geo.a.x, y1: geo.a.y, x2: geo.b.x, y2: geo.b.y, gapMs: 300 });
       await s(700);
       const after = await O.collect();
       const act = O.activationDelta(before, after);
-      dtRow = { delivered: r.delivered, z: [geo.z, after.camera && after.camera.z], wa: geo.wa, wb: geo.wb, cam: after.camera,
+      const descended = O.descendedTo(after, intended);
+      dtRow = { delivered: r.delivered, intended, z: [geo.z, after.camera && after.camera.z], cam: after.camera,
+        descent: after.selected && after.selected.descent, descentObservable: !!(after.selected && after.selected.descentObservable),
+        descendedTo: descended, timing: { gapMs: 300, windowMs: 400, belowWindow: 300 < 400 },
         toFirst: after.camera ? Math.hypot(after.camera.cx - geo.wa.x, after.camera.cy - geo.wa.y) : null,
         toSecond: after.camera ? Math.hypot(after.camera.cx - geo.wb.x, after.camera.cy - geo.wb.y) : null,
-        act, firstCell: true };
-      dtRow.ok = after.camera && dtRow.toFirst !== null ? (after.camera.z !== geo.z && dtRow.toFirst < dtRow.toSecond) : null;
+        act };
+      dtRow.ok = r.delivered ? and3(descended, after.camera ? after.camera.z !== geo.z : null) : null;
     }
     assert('S-05.doubletap', caps.multitouch ? (dtRow.delivered ? dtRow.ok === true : null) : null,
       J({ ...dtRow, note: 'the descent must land on the FIRST tapped cell, not the second, and must actually zoom; a changed year or hash is never accepted here' }));
@@ -1000,13 +1022,17 @@ module.exports = async (page, log, meta) => {
     let guardRow = { delivered: false };
     if (caps.multitouch) {
       const b0 = await O.collect();
+      /* LS-R3-03: scope the transition log to THIS gesture, and measure from this gesture's final release. 450 ms after
+         the dispatch is past the 350 ms bar, so the clearing transition has happened by the time it is read. */
+      const startT = await rq(() => performance.now());
       const r = await drv.releaseFirstThenHold(520);
       await s(450);
       const b1 = await O.collect();
-      const lasted = O.guardLasted(b1, 300);
+      const scoped = O.guardForGesture(b1, startT, r.finalReleaseAt, 350);
       const act = O.activationDelta(b0, b1);
-      guardRow = { delivered: r.delivered, lasted, act, guard: b1.guard, missing: unmiss(b1) };
-      guardRow.ok = and3(lasted, act === null ? null : act === 0);
+      guardRow = { delivered: r.delivered, scoped, firstReleaseAt: r.firstReleaseAt, finalReleaseAt: r.finalReleaseAt,
+        transitions: b1.guard ? b1.guard.transitions : null, act, missing: unmiss(b1) };
+      guardRow.ok = scoped ? and3(scoped.ok, act === null ? null : act === 0) : null;
     }
     assert('S-05.guard', caps.multitouch ? (guardRow.delivered ? guardRow.ok : null) : null, J({ ...guardRow, note: 'the guard must still be raised 350 ms after the first release, with no activation' }));
 
@@ -1271,6 +1297,30 @@ module.exports = async (page, log, meta) => {
       const tabs = L.V('[data-tab],.fr-icon');
       return { count: document.querySelectorAll('[data-danger]').length, tabs: tabs.length, names: [...document.querySelectorAll('[data-danger]')].map(e => e.dataset.danger) };
     });
+    /* LS-R3-06: a FROZEN inventory of the destructive actions this build must protect, taken from main 2fa2022, so
+       removing a marker cannot remove its own test case. A required control that is present but no longer carries its
+       marker FAILS; one this build does not have at all is INCONCLUSIVE (there is nothing here to protect). */
+    const REQUIRED = [
+      { key: 'kill-species', name: 'Kill species', kind: 'danger' },
+      { key: 'wipe-life', name: 'Wipe out all life', kind: 'danger' },
+      { key: 'new-planet', name: 'New planet', kind: 'danger' },
+      { key: 'new-system', name: 'New solar system', kind: 'danger' },
+      { key: 'seedall', name: 'Earth-like plants', kind: 'confirm' },
+      { key: 'primordial', name: 'First cells only', kind: 'confirm' },
+      { key: 'reset-earth', name: 'Reset to Earth-like', kind: 'confirm' },
+      { key: 'new-barren', name: 'New barren planet', kind: 'confirm' }
+    ];
+    const frozen = await rq(req => {
+      const btns = [...document.querySelectorAll('button')];
+      const norm = e => String((e.textContent || '') + ' ' + (e.getAttribute('aria-label') || '') + ' ' + (e.dataset.danger || '')).replace(/\s+/g, ' ').trim().toLowerCase();
+      return req.map(r => {
+        const named = btns.filter(b => norm(b).includes(r.name.toLowerCase()) || (b.dataset.danger || '') === r.name);
+        return { key: r.key, name: r.name, kind: r.kind, present: named.length > 0,
+          marked: named.some(b => b.hasAttribute(r.kind === 'danger' ? 'data-danger' : 'data-confirm')) };
+      });
+    }, REQUIRED);
+    const unmarked = frozen.filter(f => f.present && !f.marked), absent = frozen.filter(f => !f.present);
+    merge('S-09.inventory', unmarked.length ? false : absent.length ? null : true, J({ frozen, unmarked, absent, discovered: inv.names }));
     const paths = [];
     for (let i = 0; i < inv.count; i++) {
       if (i > 0) await fresh();
@@ -1376,67 +1426,70 @@ module.exports = async (page, log, meta) => {
     for (const n of order) {
       const before = L.authority();
       const b = L.dockBtns[n] || L.byName(new RegExp('^' + n + '$', 'i'));
-      if (!b) { rows.push({ name: n, reached: false }); continue; }
-      b.click(); await sleep(340);
-      const t = L.trayOf(n) || L.openTray();
+      let route = 'dock';
+      if (b) { b.click(); await sleep(340); }
+      else if (n === 'place') {
+        /* LS-R3-04: Place is the subject's tray, opened by choosing something on the map — reach it that way rather
+           than assuming a Place dock button exists. */
+        route = 'subject';
+        const c = L.activeWorld().rect, map = document.getElementById('map');
+        const x = Math.round(c.left + c.width / 2), y = Math.round(c.top + c.height / 2);
+        map.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 71, pointerType: 'touch', isPrimary: true, buttons: 1 }));
+        map.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 71, pointerType: 'touch', isPrimary: true, buttons: 0 }));
+        await sleep(450);
+      } else { rows.push({ name: n, reached: false, route }); continue; }
+      /* the tray must be THIS tray: no fallback to whatever happened to be open */
+      const t = L.trayOf(n);
       const afterOpen = L.authority();
       if (t) reached++;
-      /* browse: press up to three controls inside the tray, then close */
-      let browsed = 0;
-      if (t) { const btns = [...t.querySelectorAll('button,[role="button"]')].slice(0, 3); for (const x of btns) { x.click(); browsed++; await sleep(160); } }
+      /* browse: only passive controls — a destructive or confirming button is not a browsing action */
+      let browsed = 0, passive = 0;
+      if (t) {
+        const btns = [...t.querySelectorAll('button,[role="button"]')]
+          .filter(x => !x.hasAttribute('data-danger') && !x.hasAttribute('data-confirm')).slice(0, 3);
+        passive = btns.length;
+        for (const x of btns) { x.click(); browsed++; await sleep(160); }
+      }
       const afterBrowse = L.authority();
       for (let k = 0; k < 6; k++) { const open2 = L.openTray(); if (!open2) break; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(180); }
       const afterClose = L.authority();
       const same = J(before) === J(afterOpen) && J(before) === J(afterBrowse) && J(before) === J(afterClose);
+      const closed = !L.openTray();
       if (!same) diffs.push({ tray: n, before, afterOpen, afterBrowse, afterClose });
-      rows.push({ name: n, reached: !!t, browsed, same, rngFired: !!window.__lsRngFired });
+      rows.push({ name: n, route, reached: !!t, browsed, passive, same, closed, rngFired: !!window.__lsRngFired });
     }
     const end = L.authority();
     const y2 = window.__planet ? window.__planet.year : null;
     return { dock: true, rows, reached, trays: order.length, diffs, unchanged: diffs.length === 0, paused,
       stillPaused: y2 === y1, start, end, fields: { hash: start.hash !== null, bank: start.bank !== null, rs: Array.isArray(start.rs), year: start.year !== null, view: start.view !== null } };
   });
-  assert('S-10.containment', !containment.dock && !phone ? null : containment.dock ? !!(containment.reached === containment.trays && containment.unchanged && containment.paused.yearStill && containment.paused.rngStill && containment.stillPaused && containment.fields.hash && containment.fields.bank && containment.fields.rs && containment.fields.view) : false,
+  /* LS-R3-04: the paused control's own value is part of the pass, and every reached tray must have been browsed through
+     passive controls only and actually closed. */
+  const browseOk = !!(containment.dock && containment.rows.every(r => !r.reached || (r.passive > 0 && r.browsed > 0 && r.closed === true)));
+  assert('S-10.containment', !containment.dock && !phone ? null : containment.dock ? !!(containment.reached === containment.trays && containment.unchanged && browseOk && containment.paused.pinned === true && containment.paused.yearStill && containment.paused.rngStill && containment.stillPaused && containment.fields.hash && containment.fields.bank && containment.fields.rs && containment.fields.view) : false,
     J({ ...containment, note: 'every tray must be REACHED and browsed, authority compared after open/browse/close, and the world proven paused' }));
 
   /* legacy-action parity: the same intervention, from the same fixture, compared with the recorded main result */
-  const legacy = await rq(async fx => {
-    const J = JSON.stringify;
-    const L = window.__ls;
-    const sleep = ms => new Promise(r => setTimeout(r, ms));
-    const restore = async () => {
-      const txt = await (await fetch(fx.mature)).text();
-      const o = await Saves.open(txt);
-      window.__save.restoreGame(o.g);
-      await sleep(500);
-      const p = document.getElementById('play'); if (p && p.getAttribute('aria-pressed') === 'true') p.click();
-      await sleep(300);
-    };
-    const out = [];
-    const actions = [
-      { id: 'deep-time', run: async () => { const d = document.getElementById('frdt'); if (!d) return false; d.click(); await sleep(500); return true; } },
-      { id: 'raise-tile', run: async () => { const b = document.querySelector('[data-tool="raise"]'); if (!b) return false; b.click(); await sleep(300); const m = document.getElementById('map'); const r = m.getBoundingClientRect(); const x = Math.round(r.left + r.width * 0.45), y = Math.round(r.top + r.height * 0.55); m.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 51, pointerType: 'touch', isPrimary: true, buttons: 1 })); m.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 51, pointerType: 'touch', isPrimary: true, buttons: 0 })); await sleep(700); return true; } },
-      { id: 'water-up', run: async () => { const b = document.getElementById('waterup'); if (!b) return false; b.click(); await sleep(600); return true; } }
-    ];
-    for (const a of actions) {
-      await restore();
-      const before = L.authority();
-      const ran = await a.run();
-      const after = L.authority();
-      out.push({ id: a.id, ran, changed: J(before) !== J(after), before, after });
-    }
-    await restore();
-    return out;
-  }, { mature: FIXTURES[fixtureKey] ? FIXTURES[fixtureKey].file : FIXTURES.mature.file });
+  /* LS-R3-04: the run uses the SAME probe the baseline capture uses — one code path, so a parity row cannot compare two
+     slightly different measurements of the same action. */
+  const legacy = await legacyProbe(FIXTURES[fixtureKey] ? FIXTURES[fixtureKey].file : FIXTURES.mature.file);
   const baseLegacy = bv && bv.legacy ? bv.legacy : null;
+  const diffOf = (a, b) => {
+    if (!a || !b) return null;
+    const d = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if (J(a[k]) !== J(b[k])) d[k] = { now: a[k], base: b[k] };
+    return d;
+  };
   const parity = baseLegacy ? (legacy || []).map(x => {
     const b = baseLegacy.find(y => y.id === x.id);
-    let diff = null;
-    if (b && b.after && x.after) { diff = {}; for (const k of new Set([...Object.keys(x.after), ...Object.keys(b.after)])) if (J(x.after[k]) !== J(b.after[k])) diff[k] = { now: x.after[k], base: b.after[k] }; }
-    return { id: x.id, ran: x.ran, changed: x.changed, compared: !!b, same: diff ? Object.keys(diff).length === 0 : null, diff };
+    const diff = diffOf(x.after, b && b.after), beforeDiff = diffOf(x.before, b && b.before);
+    return { id: x.id, ran: x.ran, effect: x.effect, marker: [x.markerBefore, x.markerAfter], changed: x.changed,
+      compared: !!b, beforeSame: beforeDiff ? Object.keys(beforeDiff).length === 0 : null,
+      same: diff ? Object.keys(diff).length === 0 : null, diff, beforeDiff };
   }) : null;
-  assert('S-10.legacy', phone ? !!(parity && parity.length >= 3 && parity.every(p => p.ran && p.compared && p.same)) : null,
-    J({ parity, note: 'the same intervention from the same fixture must reach the SAME authority state as recorded on main — not merely "something changed"' }));
+  /* LS-R3-04: parity needs a legitimate intervention (ran AND its own quantity moved), a state that actually changed, the
+     SAME starting authority as main, and the SAME resulting authority. Two no-ops can no longer compare equal. */
+  assert('S-10.legacy', phone ? !!(parity && parity.length >= 3 && parity.every(p => p.compared && p.ran === true && p.effect === true && p.changed === true && p.beforeSame === true && p.same === true)) : null,
+    J({ parity, note: 'the same intervention from the same starting state must reach the SAME authority state as recorded on main — and it must have had its effect' }));
 
   /* allowlist: two modes — tests-only against 051d63b, production candidate against bad45ff */
   /* LS-R3-05: the allowlist is executable, in two modes. Both resolve the base commit, require it to be an ancestor of

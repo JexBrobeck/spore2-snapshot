@@ -224,17 +224,24 @@ module.exports = function makeGestures(page, opts) {
     }
     const b = await count();
     let error = null;
+    /* LS-R3-03: the page clock either side of each release, so the guard's lifetime can be measured from THIS gesture's
+       final release instead of from whatever interval happens to be in the transition log. */
+    let firstReleaseAt = null, finalReleaseAt = null;
     const pts = k => [{ x: k.x1, y: k.y1, id: 1 }, { x: k.x2, y: k.y2, id: 2 }];
     const k = { x1: (ms && ms.x1) || 160, y1: (ms && ms.y1) || 300, x2: (ms && ms.x2) || 260, y2: (ms && ms.y2) || 300 };
     try {
       await touch('start', pts(k));
       await sleep(80);
+      try { firstReleaseAt = await page.evaluate(() => performance.now()); } catch (e) {}
       await touch('end', [{ x: k.x2, y: k.y2, id: 2 }]);   /* the first finger lifts; the second stays down */
       await sleep(ms && ms.ms != null ? ms.ms : 500);
+      try { finalReleaseAt = await page.evaluate(() => performance.now()); } catch (e) {}
       await touch('end', []);
     } catch (e) { error = String(e && e.message || e).split('\n')[0]; }
     await sleep(120);
-    return record('releaseFirstThenHold', 'guard', [1, 2], b, error, { ms: ms && ms.ms });
+    /* record() is async: assign onto its RESULT, not onto the promise, or the stamps vanish with the promise. */
+    const rec = await record('releaseFirstThenHold', 'guard', [1, 2], b, error, { ms: ms && ms.ms });
+    return { ...rec, firstReleaseAt, finalReleaseAt };
   }
 
   async function cancel(x, y) {

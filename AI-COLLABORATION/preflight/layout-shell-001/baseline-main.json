@@ -10,7 +10,7 @@
       "fixtureHash": "c46f594734bbb5e3",
       "camera": {
         "cx": 55,
-        "cy": 49,
+        "cy": 50,
         "z": 1.8,
         "tz": 1.8
       },
@@ -30,7 +30,7 @@
         "source": "visualViewport"
       },
       "area": {
-        "pct": 49.61,
+        "pct": 49.16,
         "usable": {
           "w": 360,
           "h": 740,
@@ -44,8 +44,8 @@
           "h": 740
         },
         "boxArea": 266400,
-        "covered": 134231,
-        "freeInWorld": 132169,
+        "covered": 135431,
+        "freeInWorld": 130969,
         "chrome": 49,
         "permitted": 0,
         "worst": [
@@ -139,7 +139,10 @@
         "viewGlobe": true,
         "viewMap": true,
         "viewCloseup": true,
-        "viewCells": false
+        "viewCells": false,
+        "copyStoragePits": true,
+        "copyTownPrefix": true,
+        "techWithinReach": true
       },
       "authority": {
         "hash": "691a017ebb529a0d",
@@ -154,6 +157,113 @@
         "view": "surface",
         "why": null
       },
+      "legacy": [
+        {
+          "id": "deep-time",
+          "marker": "speed",
+          "markerBefore": "false",
+          "markerAfter": "true",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "cd0d470497aa44e2",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "raise-tile",
+          "marker": "elev",
+          "markerBefore": -20040702.98,
+          "markerAfter": -20046916.29,
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "854fc41c9ff80627",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "water-up",
+          "marker": "water",
+          "markerBefore": "-6,0.6982",
+          "markerAfter": "-6,0.7182",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "3ec05d64566af298",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        }
+      ],
       "chrome": [
         {
           "tag": "span#advicetext",
@@ -161,9 +271,9 @@
           "area": 20831,
           "rect": {
             "x": 18,
-            "y": 289,
+            "y": 321,
             "r": 87,
-            "b": 592,
+            "b": 624,
             "w": 69,
             "h": 303
           },
@@ -189,9 +299,9 @@
           "area": 19050,
           "rect": {
             "x": 8,
-            "y": 267,
+            "y": 299,
             "r": 158,
-            "b": 394,
+            "b": 426,
             "w": 150,
             "h": 127
           },
@@ -240,6 +350,20 @@
           "permitted": false
         },
         {
+          "tag": "div.fr-banner.life",
+          "name": "36 new species have appeared",
+          "area": 11550,
+          "rect": {
+            "x": 8,
+            "y": 216,
+            "r": 158,
+            "b": 293,
+            "w": 150,
+            "h": 77
+          },
+          "permitted": false
+        },
+        {
           "tag": "canvas#minimap.fr-mini",
           "name": "Minimap: the whole planet in",
           "area": 8712,
@@ -250,20 +374,6 @@
             "b": 732,
             "w": 132,
             "h": 66
-          },
-          "permitted": false
-        },
-        {
-          "tag": "div.fr-banner.goal",
-          "name": "Goal reached: First speech",
-          "area": 6675,
-          "rect": {
-            "x": 8,
-            "y": 216,
-            "r": 158,
-            "b": 261,
-            "w": 150,
-            "h": 45
           },
           "permitted": false
         }
@@ -296,7 +406,7 @@
         "source": "visualViewport"
       },
       "area": {
-        "pct": 57.2,
+        "pct": 57.04,
         "usable": {
           "w": 390,
           "h": 844,
@@ -310,8 +420,8 @@
           "h": 844
         },
         "boxArea": 329160,
-        "covered": 140881,
-        "freeInWorld": 188279,
+        "covered": 141415,
+        "freeInWorld": 187745,
         "chrome": 49,
         "permitted": 0,
         "worst": [
@@ -405,7 +515,10 @@
         "viewGlobe": true,
         "viewMap": true,
         "viewCloseup": true,
-        "viewCells": false
+        "viewCells": false,
+        "copyStoragePits": true,
+        "copyTownPrefix": true,
+        "techWithinReach": true
       },
       "authority": {
         "hash": "691a017ebb529a0d",
@@ -420,6 +533,113 @@
         "view": "surface",
         "why": null
       },
+      "legacy": [
+        {
+          "id": "deep-time",
+          "marker": "speed",
+          "markerBefore": "false",
+          "markerAfter": "true",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "cd0d470497aa44e2",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "raise-tile",
+          "marker": "elev",
+          "markerBefore": -20040702.98,
+          "markerAfter": -20047191.66,
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "954a0b649b32fa60",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "water-up",
+          "marker": "water",
+          "markerBefore": "-6,0.6982",
+          "markerAfter": "-6,0.7182",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "3ec05d64566af298",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        }
+      ],
       "chrome": [
         {
           "tag": "div#advice.fr-advice.more",
@@ -520,8 +740,8 @@
           "permitted": false
         },
         {
-          "tag": "div.fr-banner.goal",
-          "name": "Goal reached: First speech",
+          "tag": "div.fr-banner.life",
+          "name": "36 new species have appeared",
           "area": 8010,
           "rect": {
             "x": 8,
@@ -562,7 +782,7 @@
         "source": "visualViewport"
       },
       "area": {
-        "pct": 60.82,
+        "pct": 58.73,
         "usable": {
           "w": 400,
           "h": 850,
@@ -576,9 +796,9 @@
           "h": 850
         },
         "boxArea": 340000,
-        "covered": 133196,
-        "freeInWorld": 206804,
-        "chrome": 48,
+        "covered": 140317,
+        "freeInWorld": 199683,
+        "chrome": 49,
         "permitted": 0,
         "worst": [
           {
@@ -671,7 +891,10 @@
         "viewGlobe": true,
         "viewMap": true,
         "viewCloseup": true,
-        "viewCells": false
+        "viewCells": false,
+        "copyStoragePits": true,
+        "copyTownPrefix": true,
+        "techWithinReach": true
       },
       "authority": {
         "hash": "691a017ebb529a0d",
@@ -686,6 +909,113 @@
         "view": "surface",
         "why": null
       },
+      "legacy": [
+        {
+          "id": "deep-time",
+          "marker": "speed",
+          "markerBefore": "false",
+          "markerAfter": "true",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "cd0d470497aa44e2",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "raise-tile",
+          "marker": "elev",
+          "markerBefore": -20040702.98,
+          "markerAfter": -20047191.66,
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "954a0b649b32fa60",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "water-up",
+          "marker": "water",
+          "markerBefore": "-6,0.6982",
+          "markerAfter": "-6,0.7182",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "3ec05d64566af298",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        }
+      ],
       "chrome": [
         {
           "tag": "div#advice.fr-advice.more",
@@ -693,9 +1023,9 @@
           "area": 24130,
           "rect": {
             "x": 8,
-            "y": 250,
+            "y": 315,
             "r": 198,
-            "b": 377,
+            "b": 442,
             "w": 190,
             "h": 127
           },
@@ -721,9 +1051,9 @@
           "area": 20792,
           "rect": {
             "x": 18,
-            "y": 256,
+            "y": 321,
             "r": 127,
-            "b": 447,
+            "b": 512,
             "w": 109,
             "h": 191
           },
@@ -758,6 +1088,20 @@
           "permitted": false
         },
         {
+          "tag": "div.fr-banner.warm",
+          "name": "The global temperature of th",
+          "area": 17718,
+          "rect": {
+            "x": 8,
+            "y": 216,
+            "r": 198,
+            "b": 309,
+            "w": 190,
+            "h": 93
+          },
+          "permitted": false
+        },
+        {
           "tag": "div.fr-icons",
           "name": "Panels",
           "area": 12852,
@@ -784,20 +1128,6 @@
             "h": 66
           },
           "permitted": false
-        },
-        {
-          "tag": "button.fr-story",
-          "name": "Famine at Dracor: about 14% ",
-          "area": 7510,
-          "rect": {
-            "x": 216,
-            "y": 128,
-            "r": 387,
-            "b": 172,
-            "w": 171,
-            "h": 44
-          },
-          "permitted": false
         }
       ]
     },
@@ -808,7 +1138,7 @@
       "fixtureHash": "c46f594734bbb5e3",
       "camera": {
         "cx": 54,
-        "cy": 50,
+        "cy": 51,
         "z": 1.8,
         "tz": 1.8
       },
@@ -828,7 +1158,7 @@
         "source": "visualViewport"
       },
       "area": {
-        "pct": 62.87,
+        "pct": 60.97,
         "usable": {
           "w": 412,
           "h": 915,
@@ -842,9 +1172,9 @@
           "h": 915
         },
         "boxArea": 376980,
-        "covered": 139980,
-        "freeInWorld": 237000,
-        "chrome": 49,
+        "covered": 147122,
+        "freeInWorld": 229858,
+        "chrome": 50,
         "permitted": 0,
         "worst": [
           {
@@ -853,9 +1183,9 @@
             "area": 25654,
             "rect": {
               "x": 8,
-              "y": 250,
+              "y": 283,
               "r": 210,
-              "b": 377,
+              "b": 410,
               "w": 202,
               "h": 127
             },
@@ -881,9 +1211,9 @@
             "area": 20866,
             "rect": {
               "x": 18,
-              "y": 256,
+              "y": 289,
               "r": 137,
-              "b": 431,
+              "b": 464,
               "w": 119,
               "h": 175
             },
@@ -937,7 +1267,10 @@
         "viewGlobe": true,
         "viewMap": true,
         "viewCloseup": true,
-        "viewCells": false
+        "viewCells": false,
+        "copyStoragePits": true,
+        "copyTownPrefix": true,
+        "techWithinReach": true
       },
       "authority": {
         "hash": "691a017ebb529a0d",
@@ -952,6 +1285,113 @@
         "view": "surface",
         "why": null
       },
+      "legacy": [
+        {
+          "id": "deep-time",
+          "marker": "speed",
+          "markerBefore": "false",
+          "markerAfter": "true",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "cd0d470497aa44e2",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "raise-tile",
+          "marker": "elev",
+          "markerBefore": -20040702.98,
+          "markerAfter": -20047769.48,
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "927d12e2e7e739f3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "water-up",
+          "marker": "water",
+          "markerBefore": "-6,0.6982",
+          "markerAfter": "-6,0.7182",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "3ec05d64566af298",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        }
+      ],
       "chrome": [
         {
           "tag": "div#advice.fr-advice.more",
@@ -959,9 +1399,9 @@
           "area": 25654,
           "rect": {
             "x": 8,
-            "y": 250,
+            "y": 315,
             "r": 210,
-            "b": 377,
+            "b": 442,
             "w": 202,
             "h": 127
           },
@@ -987,9 +1427,9 @@
           "area": 20866,
           "rect": {
             "x": 18,
-            "y": 256,
+            "y": 321,
             "r": 137,
-            "b": 431,
+            "b": 496,
             "w": 119,
             "h": 175
           },
@@ -1024,6 +1464,20 @@
           "permitted": false
         },
         {
+          "tag": "div.fr-banner.folk",
+          "name": "Woolback (land plant eater) ",
+          "area": 18837,
+          "rect": {
+            "x": 8,
+            "y": 216,
+            "r": 210,
+            "b": 309,
+            "w": 202,
+            "h": 93
+          },
+          "permitted": false
+        },
+        {
           "tag": "div.fr-icons",
           "name": "Panels",
           "area": 12852,
@@ -1050,20 +1504,6 @@
             "h": 66
           },
           "permitted": false
-        },
-        {
-          "tag": "button.fr-story",
-          "name": "Famine at Dracor: about 14% ",
-          "area": 8038,
-          "rect": {
-            "x": 216,
-            "y": 128,
-            "r": 399,
-            "b": 172,
-            "w": 183,
-            "h": 44
-          },
-          "permitted": false
         }
       ]
     },
@@ -1074,7 +1514,7 @@
       "fixtureHash": "c46f594734bbb5e3",
       "camera": {
         "cx": 54,
-        "cy": 50,
+        "cy": 51,
         "z": 1.8,
         "tz": 1.8
       },
@@ -1094,7 +1534,7 @@
         "source": "visualViewport"
       },
       "area": {
-        "pct": 65.03,
+        "pct": 64.77,
         "usable": {
           "w": 430,
           "h": 932,
@@ -1108,8 +1548,8 @@
           "h": 932
         },
         "boxArea": 400760,
-        "covered": 140142,
-        "freeInWorld": 260618,
+        "covered": 141204,
+        "freeInWorld": 259556,
         "chrome": 49,
         "permitted": 0,
         "worst": [
@@ -1224,8 +1664,25 @@
       "legacy": [
         {
           "id": "deep-time",
+          "marker": "speed",
+          "markerBefore": "false",
+          "markerAfter": "true",
+          "effect": true,
           "ran": true,
           "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
           "after": {
             "hash": "cd0d470497aa44e2",
             "bank": 300,
@@ -1242,8 +1699,25 @@
         },
         {
           "id": "raise-tile",
+          "marker": "elev",
+          "markerBefore": -20040702.98,
+          "markerAfter": -20047769.48,
+          "effect": true,
           "ran": true,
           "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
           "after": {
             "hash": "927d12e2e7e739f3",
             "bank": 300,
@@ -1260,8 +1734,25 @@
         },
         {
           "id": "water-up",
+          "marker": "water",
+          "markerBefore": "-6,0.6982",
+          "markerAfter": "-6,0.7182",
+          "effect": true,
           "ran": true,
           "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
           "after": {
             "hash": "3ec05d64566af298",
             "bank": 300,
@@ -1279,16 +1770,114 @@
       ],
       "chrome": [
         {
-          "tag": "canvas#map",
-          "name": "World map of the simulated p",
-          "area": 8712,
+          "tag": "div#advice.fr-advice.more",
+          "name": "Next: Woolback has 9 of 31 s",
+          "area": 27940,
           "rect": {
-            "x": 0,
-            "y": 0,
-            "r": 430,
-            "b": 932,
-            "w": 430,
-            "h": 932
+            "x": 8,
+            "y": 298,
+            "r": 228,
+            "b": 425,
+            "w": 220,
+            "h": 127
+          },
+          "permitted": false
+        },
+        {
+          "tag": "div.fr-status",
+          "name": "Energy∞creative mode Planet ",
+          "area": 22532,
+          "rect": {
+            "x": 8,
+            "y": 8,
+            "r": 214,
+            "b": 117,
+            "w": 206,
+            "h": 109
+          },
+          "permitted": false
+        },
+        {
+          "tag": "div.fr-time",
+          "name": "PlayFast forward×1×1×4×16×64",
+          "area": 21528,
+          "rect": {
+            "x": 8,
+            "y": 123,
+            "r": 422,
+            "b": 175,
+            "w": 414,
+            "h": 52
+          },
+          "permitted": false
+        },
+        {
+          "tag": "span#advicetext",
+          "name": "Woolback has 9 of 31 skills ",
+          "area": 19356,
+          "rect": {
+            "x": 18,
+            "y": 304,
+            "r": 153,
+            "b": 447,
+            "w": 135,
+            "h": 143
+          },
+          "permitted": false
+        },
+        {
+          "tag": "div#views.row.seg",
+          "name": "View: solar system, globe, m",
+          "area": 19344,
+          "rect": {
+            "x": 236,
+            "y": 389,
+            "r": 422,
+            "b": 493,
+            "w": 186,
+            "h": 104
+          },
+          "permitted": false
+        },
+        {
+          "tag": "div.fr-banner.warm",
+          "name": "The global temperature of th",
+          "area": 16940,
+          "rect": {
+            "x": 8,
+            "y": 215,
+            "r": 228,
+            "b": 292,
+            "w": 220,
+            "h": 77
+          },
+          "permitted": false
+        },
+        {
+          "tag": "div.fr-icons",
+          "name": "Panels",
+          "area": 12852,
+          "rect": {
+            "x": 296,
+            "y": 8,
+            "r": 422,
+            "b": 110,
+            "w": 126,
+            "h": 102
+          },
+          "permitted": false
+        },
+        {
+          "tag": "button.fr-story",
+          "name": "Famine at Dracor: about 14% ",
+          "area": 8830,
+          "rect": {
+            "x": 216,
+            "y": 127,
+            "r": 417,
+            "b": 171,
+            "w": 201,
+            "h": 44
           },
           "permitted": false
         }
@@ -1430,7 +2019,10 @@
         "viewGlobe": true,
         "viewMap": true,
         "viewCloseup": true,
-        "viewCells": false
+        "viewCells": false,
+        "copyStoragePits": true,
+        "copyTownPrefix": true,
+        "techWithinReach": true
       },
       "authority": {
         "hash": "498cc1507a41e12d",
@@ -1445,6 +2037,113 @@
         "view": "surface",
         "why": null
       },
+      "legacy": [
+        {
+          "id": "deep-time",
+          "marker": "speed",
+          "markerBefore": "false",
+          "markerAfter": "true",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "cd0d470497aa44e2",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "raise-tile",
+          "marker": "elev",
+          "markerBefore": -20040702.98,
+          "markerAfter": -20047769.48,
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "927d12e2e7e739f3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "water-up",
+          "marker": "water",
+          "markerBefore": "-6,0.6982",
+          "markerAfter": "-6,0.7182",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "3ec05d64566af298",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        }
+      ],
       "chrome": [
         {
           "tag": "div#advice.fr-advice.more",
@@ -1452,9 +2151,9 @@
           "area": 27940,
           "rect": {
             "x": 8,
-            "y": 283,
+            "y": 250,
             "r": 228,
-            "b": 410,
+            "b": 377,
             "w": 220,
             "h": 127
           },
@@ -1494,9 +2193,9 @@
           "area": 19354,
           "rect": {
             "x": 18,
-            "y": 290,
+            "y": 257,
             "r": 153,
-            "b": 433,
+            "b": 400,
             "w": 135,
             "h": 143
           },
@@ -1513,20 +2212,6 @@
             "b": 494,
             "w": 186,
             "h": 104
-          },
-          "permitted": false
-        },
-        {
-          "tag": "div.fr-banner.folk",
-          "name": "Woolback (land plant eater) ",
-          "area": 13365,
-          "rect": {
-            "x": 8,
-            "y": 216,
-            "r": 228,
-            "b": 277,
-            "w": 220,
-            "h": 61
           },
           "permitted": false
         },
@@ -1555,6 +2240,20 @@
             "b": 172,
             "w": 201,
             "h": 44
+          },
+          "permitted": false
+        },
+        {
+          "tag": "canvas#minimap.fr-mini",
+          "name": "Minimap: the whole planet in",
+          "area": 8712,
+          "rect": {
+            "x": 290,
+            "y": 858,
+            "r": 422,
+            "b": 924,
+            "w": 132,
+            "h": 66
           },
           "permitted": false
         }
