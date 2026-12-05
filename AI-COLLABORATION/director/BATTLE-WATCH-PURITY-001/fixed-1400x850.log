@@ -1,0 +1,19 @@
+PASS A war-torn world reaches a watchable battle — {"steps":0,"id":1}
+PASS The observed world reaches the same battle at the same step — {"control":{"steps":0,"id":1},"observed":{"steps":0,"id":1}}
+PASS Partial watch: the battle view opened and the fighters moved — {"view":"battle","moved":true}
+PASS Partial watch then leaving writes nothing (hash, RNG, energy, fightLog, battles, town events) — []
+PASS Full watch: the replay ran to its end through the frame loop and finished — {"over":true,"done":true,"shown":true}
+PASS The finished card calls the replay a reconstruction that writes nothing — "hting is replayed to end as the raid did, so the numbers who fall here are illustrative, not the record. Each soldier's courage comes from its people's evolved brain; its arms from its town's forge. You can only watch, and watching writes nothing to the world."
+PASS Full watch writes nothing — []
+PASS Watch again 1: the same battle replays to its end — {"over":true,"done":true}
+PASS Watch again 1 writes nothing — []
+PASS Watch again 2: the same battle replays to its end — {"over":true,"done":true}
+PASS Watch again 2 writes nothing — []
+PASS An unmatched replay says the recorded result stands — "Battle of Pelwymar Back to the mapHycoren (Gripper): about 124 fighters with stone-tipped spears and axes, led by Boazubtu of the house of Oaroas. standing 60, fallen 0, fleeing 0Pelwymar (Gripper): a"
+PASS After all exposures: still nothing written — []
+PASS Watched and never-watched worlds match after 48 more steps — {"control":"5f1e4652b3f1e48d","observed":"5f1e4652b3f1e48d"}
+PASS Negative control: with the old writes restored the replay still completes — {"over":true,"done":true}
+PASS Negative control: the purity check catches the old writes — ["world","battles","events"]
+16 passed, 0 failed
+page errors: none
+runner: 16 passed, 0 failed (returned counts) — ok: every check passed
