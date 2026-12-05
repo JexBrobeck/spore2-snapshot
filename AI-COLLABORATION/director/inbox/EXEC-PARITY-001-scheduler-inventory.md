@@ -43,3 +43,24 @@ Source inspection at integration commit `dda1d64cf5f2f0980b159f6f935f1930f86df76
 Require both records to match in repeatability arms. In Stage C compare raw checkpoints and report the first differing field or scheduling operation. Use copies for the matched-phase diagnostic flush and preserve original checkpoints, including when the calendars agree. Check that instrumentation preserves results with an uninstrumented repeatability arm.
 
 Final qualification requires an integration revision containing the accepted WP-F04 correction. The scheduler adapter, seven negative controls and CAL bridge remain later work. CAL evidence stays CORE-MODEL until the bridge qualifies.
+
+## Appendix — Stage A fixtures and commands
+
+From the repository root of the qualification checkout, record the commit, runtime and input hashes:
+
+```sh
+git rev-parse HEAD
+node --version
+node -p 'process.versions.v8'
+sha256sum "$(command -v node)" tests/fixtures/realms.s2w.txt tests/fixtures/mature.s2w.txt tests/fixtures/living.s2w.txt
+```
+
+Qualification uses the Linux x64 runtime in `tests/REFERENCE-RUNTIME.json` (Node 24.23.0, V8 13.6.233.17-node.66, Acorn 8.19.0). The following are the planned Stage A harness commands. The entry point is proposed for implementation after design review.
+
+```sh
+node tests/t_exec_parity_a.js --fixture tests/fixtures/realms.s2w.txt --checkpoints 0,48,480
+node tests/t_exec_parity_a.js --fixture tests/fixtures/mature.s2w.txt --checkpoints 0,48,480
+node tests/t_exec_parity_a.js --fixture tests/fixtures/living.s2w.txt --checkpoints 0,48,480
+```
+
+Each command independently restores the fixture's current Planet twice. Both arms retain the fixture's saved RNG and geological pace and use identical model switches with slicing and split steps disabled. Compare state and the execution envelope at restore and after 48 and 480 successful direct `Planet.step()` calls. Record attempted calls and return values separately, and capture checkpoints without a flush. A mismatch reports the fixture, checkpoint and first differing path. EP-F01–F03 enter with the played-world arms. EP-F04 supplies the two comparison records for Stage A.
