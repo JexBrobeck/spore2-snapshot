@@ -1,0 +1,10 @@
+Spore 2 tests — full + pages
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/opt/node24230/bin/node","nodeBinarySha256":"20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7","qualified":true,"mismatch":null}
+ok page  v_continue                  17 passed  0 failed  33.0 s
+ok page  v_continue (desktop)        17 passed  0 failed  32.8 s
+
+Test                              Result  Passed Failed  Time
+page v_continue                   ok              17      0  33.0 s
+page v_continue (desktop)         ok              17      0  32.8 s
+
+ALL GREEN: 2 of 2 tests, 34 checks passed, 0 failed, 0 skipped.

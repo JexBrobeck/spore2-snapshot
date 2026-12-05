@@ -1,0 +1,21 @@
+PASS Both arms start from exactly the same complete state — 1b0e2a145bc462ac vs 1b0e2a145bc462ac
+PASS The world has a story worth returning to — year 1544, 85 story entries, 21 towns
+PASS Save to slot 1 through the button says Saved, and slot 1 holds this exact world — slot 27fdbf0c91dcca02 vs this world 27fdbf0c91dcca02
+PASS [reload] the page starts a different world (nothing carried over in memory) — b0861b3264c2f74b
+PASS [reload] the save line says a saved world was found and to tap Load — Found 1 save. Newest: Ixlo from just now. Tap Load to carry on.
+INFO [reload] KNOWN P3 (PHONE-LAYOUT-002): the Next/advice line on return — does NOT point to Load: Life is still in the sea. Set the clock to 1 million years a step and it will come ashore where tide
+PASS [reload] the first Load tap only arms (asks to tap again) and changes nothing — Tap again: load over this world
+PASS [reload] the second tap loads, and the returned world is exactly the saved one — 1b0e2a145bc462ac vs 1b0e2a145bc462ac
+PASS [reload] year, step, the whole story, lineages and towns are back — 1544/74152, 85 entries, 12 lineages, 21 towns
+PASS [reload] both arms run exactly 192 steps on — 192 and 192
+PASS [reload] the future after returning is exactly the future without leaving — 1b03be2863229349 vs 1b03be2863229349
+PASS [new page] the page starts a different world (nothing carried over in memory) — a7d99c59c181640c
+PASS [new page] the save line says a saved world was found and to tap Load — Found 1 save. Newest: Ixlo from just now. Tap Load to carry on.
+INFO [new page] KNOWN P3 (PHONE-LAYOUT-002): the Next/advice line on return — does NOT point to Load: Life is still in the sea. Set the clock to 1 million years a step and it will come ashore where tide
+PASS [new page] the first Load tap only arms (asks to tap again) and changes nothing — Tap again: load over this world
+PASS [new page] the second tap loads, and the returned world is exactly the saved one — 1b0e2a145bc462ac vs 1b0e2a145bc462ac
+PASS [new page] year, step, the whole story, lineages and towns are back — 1544/74152, 85 entries, 12 lineages, 21 towns
+PASS [new page] both arms run exactly 192 steps on — 192 and 192
+PASS [new page] the future after returning is exactly the future without leaving — 1b03be2863229349 vs 1b03be2863229349
+page errors: none
+runner: 17 passed, 0 failed (returned counts) — ok: every check passed
