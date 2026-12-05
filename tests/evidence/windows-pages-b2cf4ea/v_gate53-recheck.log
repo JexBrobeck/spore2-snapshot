@@ -1,0 +1,5 @@
+PASS Site data cleared: every slot is empty
+PASS The world comes back identical from the exported text — bd200fe376d3ac6b vs bd200fe376d3ac6b · {"planet":"Ixlo","year":26,"step":1257,"planets":1,"species":7,"fungi":1,"animals":0,"animalPop":0,"peoples":0,"towns":0,"realms":0,"wars":0}
+2 passed, 0 failed
+page errors: none
+runner: 2 passed, 0 failed (logged counts) — ok: every check passed

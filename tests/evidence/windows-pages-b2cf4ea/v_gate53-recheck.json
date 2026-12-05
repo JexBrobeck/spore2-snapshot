@@ -1,0 +1,8 @@
+{
+  "production": "b2cf4ea68eeadeed4edbacf517065a7ad030ed37",
+  "command": "node tests/serve.js tests/v_gate53.js",
+  "tier": "full",
+  "viewport": "400x850",
+  "exitCode": 0,
+  "checksPassed": 2
+}
