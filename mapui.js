@@ -7,7 +7,10 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  (function wait() { if (window.__planet && window.__pos && document.getElementById('stage') && document.querySelector('.fr-tools')) init(); else setTimeout(wait, 80); })();
+  /* A-5: the chrome, not the green tool rail, is what this file needs. The rail now lives inside the
+     Experiment tray, so waiting for `.fr-tools` would be a prerequisite that no longer means "the frame is up".
+     frame.js sets __shellReady once the top line, the dock and the trays exist; either signal will do. */
+  (function wait() { if (window.__planet && window.__pos && document.getElementById('stage') && (window.__shellReady || document.querySelector('.fr-tools'))) init(); else setTimeout(wait, 80); })();
 
   function init() {
     const stage = $('stage'), cv = $('map');

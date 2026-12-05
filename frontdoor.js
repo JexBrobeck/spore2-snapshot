@@ -234,12 +234,18 @@
       if (!p || !cv || !c) return;
       const W = p.W, H = p.H, MS = Math.max(cv.width / W, cv.height / H), s = MS * (c.z || z || 1);
       const rect = cv.getBoundingClientRect(), dpr = rect.width > 0 ? cv.width / rect.width : 1;   /* CSS ↔ backing buffer (DPR 2) */
+      /* LAYOUT-SHELL-001: on a phone the permanent chrome is the top line and the dock (SPEC-PHONE-LAYOUT-003 A1),
+         and the old bar, rail, card and column are inside trays — closed, they cover nothing. Read whichever of the
+         two layouts is on screen, so the landmass is framed in the area the player can actually see. */
       const topEl = document.querySelector('.fr-top'), railEl = document.querySelector('.fr-tools');
       const cardEl = document.querySelector('.fr-bottom'), colEl = document.querySelector('.fr-right');
-      const top = topEl ? Math.max(0, topEl.getBoundingClientRect().bottom) : 0;
-      const left = window.innerWidth <= 520 && railEl && railEl.offsetParent !== null ? Math.max(0, railEl.getBoundingClientRect().right) : 0;
-      const bottom = cardEl && cardEl.offsetParent !== null ? Math.max(0, window.innerHeight - cardEl.getBoundingClientRect().top) : 0;
-      const right = colEl && colEl.offsetParent !== null ? Math.max(0, window.innerWidth - colEl.getBoundingClientRect().left) : 0;
+      const shown = el => !!(el && el.offsetParent !== null);
+      const lineEl = document.querySelector('.ls-topl'), dockEl = document.querySelector('.ls-dock');
+      const top = Math.max(shown(topEl) ? topEl.getBoundingClientRect().bottom : 0, shown(lineEl) ? lineEl.getBoundingClientRect().bottom : 0);
+      const left = window.innerWidth <= 520 && shown(railEl) ? Math.max(0, railEl.getBoundingClientRect().right) : 0;
+      const bottom = Math.max(shown(cardEl) ? Math.max(0, window.innerHeight - cardEl.getBoundingClientRect().top) : 0,
+        shown(dockEl) ? Math.max(0, window.innerHeight - dockEl.getBoundingClientRect().top) : 0);
+      const right = shown(colEl) ? Math.max(0, window.innerWidth - colEl.getBoundingClientRect().left) : 0;
       if (!(s > 0)) return;
       const vx = (left + (window.innerWidth - right)) / 2 * dpr, vy = (top + (window.innerHeight - bottom)) / 2 * dpr;
       const i = ((k % W) + W) % W, j = (k / W) | 0;

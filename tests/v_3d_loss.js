@@ -1,5 +1,6 @@
 // VISUAL-001 (page): losing the WebGL context must actually hand the map back to 2D, not merely set a flag.
 // Requires a browser with WebGL; when Playwright is absent this test is NOT RUN, not passed.
+const { openTray } = require('./trays.js');
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms));
   let pass = 0, fail = 0;
@@ -17,6 +18,7 @@ module.exports = async (page, log) => {
   const atGlobe = await page.evaluate(() => window.__sys().view);
   check('The globe view is active before 3D is asked for', atGlobe === 'globe', "'globe'", atGlobe);
 
+  await openTray(page, 'atlas');
   await page.click('#btn3d');
   await s(4000);
   const on = await page.evaluate(() => ({ active: window.__vis3d.active(), cls: document.body.classList.contains('using3d'), pressed: document.getElementById('btn3d').getAttribute('aria-pressed') }));

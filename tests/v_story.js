@@ -1,6 +1,7 @@
 // Build 58: the game explains itself. The Story names a real change; every number shown in a Why? matches the planet's record; ground taps open the right card;
 // two lineages with the same parts look different; banners, cards and readouts carry Why?.
 const fs = require('fs'), path = require('path');
+const { openTray } = require('./trays.js');
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms)); let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? ' — ' + String(x).slice(0, 400) : '')); };
   await s(6000); await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
@@ -60,6 +61,7 @@ module.exports = async (page, log) => {
   const ban = await page.evaluate(async () => { const P = __planet, a = P.animals[0]; __banner(`${a.name} died out`, 'loss'); await new Promise(r => setTimeout(r, 300)); for (let i = 0; i < 100 && ![...document.querySelectorAll('.fr-banner')].some(d => d.textContent.includes(a.name + ' died out')); i++) await new Promise(r => setTimeout(r, 250)); const b = [...document.querySelectorAll('.fr-banner')].filter(d => d.textContent.includes(a.name + ' died out')).map(d => d.querySelector('.fr-why'))[0]; if (!b) return { btn: false }; b.click(); await new Promise(r => setTimeout(r, 150)); const o = document.querySelector('.st-why'); const res = { btn: true, open: !o.hidden, sub: window.__lastWhy && window.__lastWhy.sub, name: a.name, towns: P.settlements.map(x => x.name).join(',') }; o.hidden = true; return res; });
   check('Banners carry a Why? that opens the matching explanation', ban.btn && ban.open && ban.sub && ban.sub.type === 'animal', JSON.stringify(ban));
   // 8. readouts
+  await openTray(page, 'world');
   await page.click('.fr-icon[data-tab="planet"]'); await s(1200);
   const rd = await page.evaluate(async () => { const el = document.querySelector('[data-why="temp"]'); if (!el) return { el: false }; el.click(); await new Promise(r => setTimeout(r, 150)); const o = document.querySelector('.st-why'); const r = { el: true, open: !o.hidden, what: window.__lastWhy.sub && window.__lastWhy.sub.what }; o.hidden = true; return r; });
   check('The temperature readout opens a Why?', rd.el && rd.open && rd.what === 'T', JSON.stringify(rd));

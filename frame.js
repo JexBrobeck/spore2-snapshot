@@ -64,7 +64,7 @@
   mid.appendChild($('play')); mid.appendChild($('fast')); $('fast').hidden = true; // the old button stays for code that clicks it; the speed menu replaces it on screen
   // speed menu: x1 (12 s a year), x4, x16, x64 — one clock for every device (build 52)
   const spd = el('div', 'fr-speed'); spd.setAttribute('role', 'group'); spd.setAttribute('aria-label', 'Speed');
-  spd.innerHTML = [1, 4, 16, 64].map(x => `<button type="button" data-x="${x}" aria-pressed="${x === 1}">×${x}</button>`).join('');
+  spd.innerHTML = [1, 4, 16, 64].map(x => `<button type="button" data-x="${x}" aria-pressed="${x === 1}" aria-label="Speed ×${x}">×${x}</button>`).join('');
   spd.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b && window.__setSpeed) __setSpeed(+b.dataset.x); });
   window.__onSpeed = x => { for (const b of spd.children) b.setAttribute('aria-pressed', String(+b.dataset.x === x)); };
   mid.appendChild(spd);
@@ -255,10 +255,10 @@
   };
   let cardT = 0;
   for (const b of [...document.querySelectorAll('#tools button[data-tool]')]) {
-    const t = b.dataset.tool, ic = el('button', 'fr-tool'); ic.type = 'button'; ic.dataset.ftool = t; ic.innerHTML = svg(ICON[t] || ICON.inspect); ic.setAttribute('aria-label', (TIP[t] || [b.textContent])[0]); ic.title = (TIP[t] || [b.textContent])[0];
+    const t = b.dataset.tool, ic = el('button', 'fr-tool'); ic.type = 'button'; ic.dataset.ftool = t; ic.dataset.tool = t; /* the same control, wherever it is shown (LAYOUT-SHELL-001: its home in A is the Experiment tray) */ ic.innerHTML = svg(ICON[t] || ICON.inspect); ic.setAttribute('aria-label', (TIP[t] || [b.textContent])[0]); ic.title = (TIP[t] || [b.textContent])[0];
     const sync = () => { ic.setAttribute('aria-pressed', b.getAttribute('aria-pressed') || 'false'); ic.hidden = b.hidden || b.disabled && b.dataset.need && !b.title; ic.classList.toggle('locked', !!b.disabled); };
     new MutationObserver(sync).observe(b, { attributes: true }); sync();
-    ic.addEventListener('click', () => { b.click(); const tp = TIP[t]; if (tp) { toolCard.innerHTML = `<b>${tp[0]}</b> <span class="tag tag-${tp[1].toLowerCase()}">${tp[1]}</span><br>${tp[2]}` + (b.disabled ? '<br><em>Locked: unlock it in Powers.</em>' : ''); toolCard.hidden = false; clearTimeout(cardT); const hideCard = () => { if (fingerBusy()) { cardT = setTimeout(hideCard, 300); return; } toolCard.hidden = true; }; cardT = setTimeout(hideCard, 3200); } });
+    ic.addEventListener('click', ev => { ev.stopPropagation(); b.click(); const tp = TIP[t]; if (tp) { toolCard.innerHTML = `<b>${tp[0]}</b> <span class="tag tag-${tp[1].toLowerCase()}">${tp[1]}</span><br>${tp[2]}` + (b.disabled ? '<br><em>Locked: unlock it in Powers.</em>' : ''); toolCard.hidden = false; clearTimeout(cardT); const hideCard = () => { if (fingerBusy()) { cardT = setTimeout(hideCard, 300); return; } toolCard.hidden = true; }; cardT = setTimeout(hideCard, 3200); } });
     toolCol.appendChild(ic);
   }
 
@@ -288,6 +288,7 @@
   stage.appendChild(sheet);
   const sheetHead = el('div', 'fr-sheethead'), sheetTitle = el('h2'); sheetTitle.id = 'sheet-title', close = el('button', 'fr-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Close the panel');
   sheetHead.appendChild(sheetTitle); sheetHead.appendChild(close); sheet.appendChild(sheetHead);
+  const tabRow = el('div', 'ls-tabrow'); tabRow.setAttribute('role', 'tablist'); tabRow.setAttribute('aria-label', 'Panels'); sheet.appendChild(tabRow); /* the shell's panel strip; on a wide screen the icons stay in the top bar */
   const sheetBody = el('div', 'fr-sheetbody'); sheet.appendChild(sheetBody);
   for (const p of [...document.querySelectorAll('[data-tabpanel]')]) sheetBody.appendChild(p);
   // the view buttons and the finder have a home in the panels: views at the top of Game, the finder at the top of Peoples
@@ -316,9 +317,11 @@
     for (const ic of icons.children) ic.setAttribute('aria-selected', String(ic.dataset.tab === want));
     for (const p of document.querySelectorAll('[data-tabpanel]')) p.hidden = p.dataset.tabpanel !== want;
     sheet.hidden = !want; sheet.dataset.tab = want || ''; stage.classList.toggle('sheet-open', !!want);
+    if (window.__lsx) window.__lsx(want ? 'world' : null); /* one tray at a time (A2) */
     if (want) {
       const b = tabBtns.find(x => x.dataset.tab === want);
       sheetTitle.textContent = b ? b.textContent : want;   // the accessible name is the panel's own title
+      if (sheet.classList.contains('ls-world')) sheet.setAttribute('aria-label', 'World: ' + sheetTitle.textContent); /* the tray's name, and the panel's */
       sheetBody.scrollTop = 0;
       if (want === 'peoples' && window.__peoples) __peoples(true);
       if (want === 'game' && window.__markSync) __markSync();
@@ -326,8 +329,11 @@
          keeps their place instead of pulling focus on every change. */
       if (!wasOpen || !hadFocus) { try { sheet.focus({ preventScroll: true }); } catch (e) {} }
     } else {
-      const back = sheetOpener && sheetOpener.isConnected && sheetOpener !== document.body ? sheetOpener
+      let back = sheetOpener && sheetOpener.isConnected && sheetOpener !== document.body ? sheetOpener
         : (icons.querySelector('[data-tab][aria-selected="true"]') || null);
+      /* LAYOUT-SHELL-001: on a phone the panel strip lives inside the sheet, so an opener inside it is hidden the
+         moment it closes. Focus then goes to the World opener — the control that opens the tray — never nowhere (L-09). */
+      if (back && sheet.contains(back)) back = document.querySelector('[data-topline]') || back;
       sheetOpener = null;
       if (back) { try { back.focus({ preventScroll: true }); } catch (e) {} }
     }
@@ -360,9 +366,10 @@
     .observe(sheetBody, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 
   // ---------- event banners ----------
+  let jPush = null; /* the phone shell's Journal takes a copy of each banner; set when the shell is built */
   const queue = []; let showing = false, lastEv = null, lastStatT = null, lastStatYear = -1, lastSpecies = -1;
   let lastText = '', lastAt = 0;
-  function banner(text, kind) { const now = performance.now(); if (text === lastText && now - lastAt < 20000) return; lastText = text; lastAt = now; if (queue.length > 2) queue.shift(); queue.push({ text, kind }); if (!showing) { const kick = () => { if (fingerBusy()) { setTimeout(kick, 300); return; } if (!showing) nextBanner(); }; kick(); } }
+  function banner(text, kind) { const now = performance.now(); if (text === lastText && now - lastAt < 20000) return; lastText = text; lastAt = now; if (jPush) jPush(text, kind); /* A-6: the Journal is a projection of what was shown, kept in this page only */ if (queue.length > 2) queue.shift(); queue.push({ text, kind }); if (!showing) { const kick = () => { if (fingerBusy()) { setTimeout(kick, 300); return; } if (!showing) nextBanner(); }; kick(); } }
   function nextBanner() { if (fingerBusy()) { setTimeout(nextBanner, 300); return; } const b = queue.shift(); if (!b) { showing = false; return; } showing = true; const d = el('div', 'fr-banner ' + (b.kind || '')); d.textContent = window.__tidy ? window.__tidy(b.text) : b.text; /* 1a-3: display copy only; b.text stays raw for the Why? lookup */ let hold = false;
     if (window.Story && b.kind !== 'info' && b.kind !== '' && b.kind !== 'goal') { const w = el('button', 'fr-why'); w.type = 'button'; w.textContent = 'Why?'; w.setAttribute('aria-label', 'Why? ' + b.text); w.addEventListener('click', () => { hold = true; Story.whyForText(b.text); }); d.appendChild(w); d.classList.add('has-why'); } /* build 58: ask why */
     banners.appendChild(d); requestAnimationFrame(() => d.classList.add('in'));
@@ -405,8 +412,192 @@
   // a new planet (or a loaded save) starts the watch afresh
   let lastPlanet = window.__planet; setInterval(() => { if (window.__planet !== lastPlanet) { lastPlanet = window.__planet; lastEv = null; lastStatT = null; lastSpecies = -1; } }, 1000);
 
+  // ---------- LAYOUT-SHELL-001 step 2: the permanent screen, the dock and the trays ----------
+  /* SPEC-PHONE-LAYOUT-003 A1–A2 on a phone (≤520 px): the planet, one top line, one dock, and one tray at a
+     time. Everything else is transient. The hosts are the frame's own elements — each is moved into its tray on
+     entering phone mode and put back exactly where it was on leaving it, so the wide layout is unchanged. */
+  const LS_ICON = {
+    time: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+    journal: '<path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M8 8h6M8 12h6"/>',
+    atlas: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>',
+    experiment: '<path d="M9 3h6M10 3v6l-4 8a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-4-8V3"/><path d="M7.5 15h9"/>'
+  };
+  const traysEl = el('div', 'ls-trays'); stage.appendChild(traysEl);
+  const TRAY = {};
+  function mkTray(name, label) {
+    const s = el('section', 'ls-tray'); s.dataset.tray = name; s.setAttribute('role', 'region'); s.tabIndex = -1; s.hidden = true;
+    const head = el('div', 'ls-trayhead'), h = el('h2', '', label); h.id = 'ls-h-' + name;
+    /* the tray's own name is the tray's name, not the text of everything inside it */
+    s.setAttribute('aria-label', label);
+    const grow = el('button', 'ls-grow', '⤢'); grow.type = 'button'; grow.setAttribute('aria-expanded', 'false'); grow.setAttribute('aria-label', 'Expand the ' + label.toLowerCase() + ' tray');
+    const x = el('button', 'ls-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close the ' + label.toLowerCase() + ' tray');
+    head.appendChild(h); head.appendChild(grow); head.appendChild(x);
+    const body = el('div', 'ls-traybody'); body.id = 'ls-b-' + name;
+    s.appendChild(head); s.appendChild(body); traysEl.appendChild(s);
+    grow.addEventListener('click', () => { const on = s.classList.toggle('expanded'); grow.setAttribute('aria-expanded', String(on)); grow.setAttribute('aria-label', (on ? 'Shrink' : 'Expand') + ' the ' + label.toLowerCase() + ' tray'); });
+    x.addEventListener('click', () => setTray(null));
+    TRAY[name] = { el: s, body, grow, x, label }; return TRAY[name];
+  }
+  ['time', 'journal', 'atlas', 'experiment', 'place'].forEach(n => mkTray(n, n === 'place' ? 'Place' : n[0].toUpperCase() + n.slice(1)));
+  // the top line: planet, year (and season when the planet has one). The whole line is one button: it opens World.
+  const topBtn = el('button', 'ls-topl'); topBtn.type = 'button'; topBtn.id = 'lstopl';
+  /* A1: the whole line is one button and it opens World. Its title names the destination; its visible text —
+     planet, year, season — stays the content, so a reader hears the year and speech input can say "World". */
+  topBtn.setAttribute('data-topline', ''); topBtn.title = 'World';
+  topBtn.innerHTML = '<span class="ls-topl-t"></span><span class="ls-held"></span>'; stage.appendChild(topBtn);
+  const topName = topBtn.querySelector('.ls-topl-t'), topHeld = topBtn.querySelector('.ls-held');
+  // the dock: Time · Journal · Atlas · Experiment (each icon plus label), and the armed notice when a tool is armed
+  const dock = el('footer', 'ls-dock'); dock.setAttribute('role', 'toolbar'); dock.setAttribute('aria-label', 'Dock'); stage.appendChild(dock);
+  const dockRow = el('div', 'ls-dockrow'); dock.appendChild(dockRow);
+  const dockBtns = {};
+  for (const [n, label] of [['time', 'Time'], ['journal', 'Journal'], ['atlas', 'Atlas'], ['experiment', 'Experiment']]) {
+    const b = el('button', 'ls-dockbtn'); b.type = 'button'; b.dataset.dock = n; b.setAttribute('aria-expanded', 'false');
+    /* the Experiment target is the legacy tools' home in A, and its name says both: found as "Experiment" on the
+       dock, and as the Tools control it now is */
+    b.setAttribute('aria-label', n === 'experiment' ? 'Experiment Tools' : label);
+    /* the Experiment target is the legacy tools' home in A: its name says both, so it is found as "Experiment"
+       on the dock and as the Tools control it now is */
+    b.innerHTML = svg(LS_ICON[n]) + `<small>${label}</small>` + (n === 'experiment' ? '<span class="ls-sr"> Tools</span>' : '') + '<i class="ls-dot" aria-hidden="true"></i>';
+    if (n === 'experiment') b.dataset.tab = 'tools';
+    b.addEventListener('click', () => { if (b.dataset.lp === '1') { delete b.dataset.lp; return; } setTray(n, b); });
+    /* A2: a long press on Time toggles play where it is; the tray does not open, and nothing toggles twice */
+    let lp = 0;
+    b.addEventListener('pointerdown', () => { if (n !== 'time') return; clearTimeout(lp); lp = setTimeout(() => { b.dataset.lp = '1'; const p = $('play'); if (p) p.click(); }, 600); });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => clearTimeout(lp));
+    dockRow.appendChild(b); dockBtns[n] = b;
+  }
+  /* The World tray is the frame's own sheet: same panels, same close. It is renamed a tray only while the phone
+     shell is on (below), so a wide screen keeps the panel's own name. */
+  const sheetGrow = el('button', 'ls-grow', '⤢'); sheetGrow.type = 'button'; sheetGrow.setAttribute('aria-expanded', 'false'); sheetGrow.setAttribute('aria-label', 'Expand the world tray');
+  sheetHead.insertBefore(sheetGrow, close);
+  sheetGrow.addEventListener('click', () => { const on = sheet.classList.toggle('expanded'); sheetGrow.setAttribute('aria-expanded', String(on)); sheetGrow.setAttribute('aria-label', (on ? 'Shrink' : 'Expand') + ' the world tray'); });
+  const hudEl = $('hud');
+  // the Journal's list: the Next advice above (the advice element itself), then what was shown, newest first
+  const jList = el('ol', 'ls-jlist'); jList.id = 'ls-journal-list'; TRAY.journal.body.appendChild(jList);
+  let jSeq = 0; const jLog = [];
+  jPush = (text, kind) => {
+    if (!text) return; jLog.unshift({ id: 'b' + (++jSeq), text: text, kind: kind || '', at: Date.now() });
+    if (jLog.length > 40) jLog.length = 40; /* bounded, in this page only, never in the save */
+    if (openName() !== 'journal') dockBtns.journal.dataset.dot = '1';
+  };
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  let jSeeded = false;
+  function paintJournal() {
+    const P = window.__planet;
+    if (!jSeeded) { jSeeded = true; const ev = (P && P.events) || []; for (const e of ev.slice(0, 12).reverse()) jLog.push({ id: 'e' + (++jSeq), text: e.text, kind: '', at: 0, year: e.year }); }
+    jList.innerHTML = jLog.length ? jLog.map(e => `<li data-j="${e.id}"><span class="ls-jt">${esc(e.text)}</span>` + (e.year ? `<small>Year ${Math.round(e.year).toLocaleString()}</small>` : '') + `<button type="button" class="ls-why" data-j="${e.id}" aria-label="Why? ${esc(e.text)} (opens the story)">Why?</button></li>`).join('') : '<li class="ls-jnone">Nothing has happened yet. Events appear here as they do.</li>';
+  }
+  /* the whole row asks Why? of its own subject, whichever part of it is tapped */
+  jList.addEventListener('click', ev => { const row = ev.target.closest('li[data-j]'); if (!row) return; const e = jLog.find(x => x.id === row.dataset.j); if (e && window.Story) Story.whyForText(e.text); });
+  // one tray at a time, and the opener gets focus back when it closes
+  let openerEl = null;
+  const openName = () => (!sheet.hidden ? 'world' : (Object.keys(TRAY).find(k => !TRAY[k].el.hidden) || null));
+  function setTray(name, from) {
+    const cur = openName(), next = name && name === cur ? null : name;
+    if (next !== 'world' && !sheet.hidden) sheetOpen(null);
+    for (const k of Object.keys(TRAY)) if (k !== next) TRAY[k].el.hidden = true;
+    for (const k of Object.keys(dockBtns)) dockBtns[k].setAttribute('aria-expanded', String(k === next));
+    if (next && next !== 'world') { openerEl = from || document.activeElement; const t = TRAY[next]; t.el.hidden = false; t.el.classList.remove('expanded'); t.grow.setAttribute('aria-expanded', 'false');
+      if (next === 'journal') { paintJournal(); dockBtns.journal.dataset.dot = '0'; }
+      t.el.scrollTop = 0; t.body.scrollTop = 0;
+      try { t.el.focus({ preventScroll: true }); } catch (e) {}
+    } else if (next === 'world') {
+      openerEl = from || document.activeElement;
+      sheet.classList.remove('expanded'); sheetGrow.setAttribute('aria-expanded', 'false');
+      if (sheet.hidden) sheetOpen(sheet.dataset.tab || 'game');
+    } else {
+      const back = openerEl && openerEl.isConnected ? openerEl : null; openerEl = null;
+      if (back && !fingerBusy()) { try { back.focus({ preventScroll: true }); } catch (e) {} }
+    }
+    window.__lsTray = next;
+    return next;
+  }
+  window.__lsx = n => { for (const k of Object.keys(TRAY)) if (k !== n) TRAY[k].el.hidden = true; }; /* called by the sheet */
+  window.__lsShell = { setTray, openName, TRAY };
+  topBtn.addEventListener('click', () => setTray('world', topBtn));
+  // Escape closes the tray too (armed tools are put down first, above)
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && openName()) { ev.preventDefault(); setTray(null); } });
+  /* A tap on the map or globe opens the place tray. The probe element is the product's own "a place is selected"
+     signal, so this reads the existing selection rather than making a second one; the open is deferred out of the
+     gesture (A3: no DOM rewrite under a finger). */
+  /* A tap on the map or globe opens the place tray (A2). The seam counts a tap only when the product itself
+     treated the gesture as one, so a pinch, a drag or a cancelled pointer opens nothing; the open is deferred
+     out of the gesture (A3: no DOM rewrite under a finger). */
+  /* An organism card is a place too (A2: "or by an organism"): when the product opens one, its tray comes up. */
+  const orgEl = $('orgcard');
+  if (orgEl) new MutationObserver(() => {
+    if (!stage.classList.contains('ls-phone') || orgEl.hidden || fingerBusy()) return;
+    setTimeout(() => { if (fingerBusy() || orgEl.hidden) return; if (openName() !== 'place') setTray('place', orgEl); }, 0);
+  }).observe(orgEl, { attributes: true, attributeFilter: ['hidden'] });
+  let actSeen = window.__activations ? window.__activations.count : 0;
+  cv.addEventListener('pointerup', () => {
+    if (!stage.classList.contains('ls-phone') || !window.__activations) return;
+    const n = window.__activations.count; if (n === actSeen) return; actSeen = n;
+    /* a tap on the planet is a place: its tray comes up, and whatever was open closes (A2) */
+    setTimeout(() => { if (fingerBusy()) return; if (openName() !== 'place') setTray('place', cv); }, 0);
+  });
+  /* The top line: planet, year, season. Painted on the frame beat, never on a gesture (A3). */
+  let topKey = '';
+  function paintTop() {
+    const P = window.__planet; if (!P || !P.year) return;
+    const y = Math.round(P.year), nm = (P.name || 'Your planet');
+    const ph = +P.phase; const season = isFinite(ph) ? ['Spring', 'Summer', 'Autumn', 'Winter'][((Math.round(ph * 4) % 4) + 4) % 4] : '';
+    const shown = nm + ' · Year ' + y.toLocaleString() + (season ? ' · ' + season : '');
+    if (shown !== topKey) { topKey = shown; topName.textContent = shown; }
+  }
+  /* Moving the hosts. Each remembers where it came from at build time, so leaving phone mode restores the wide
+     layout exactly, with no rule of its own. The legend is live and multipurpose (A-5): it is the same element,
+     moved, never a copy — to Atlas for keys and the solar system, to Place for a town, battle or close-up. */
+  const HOME = new Map();
+  const remember = n => { if (n && !HOME.has(n)) HOME.set(n, { p: n.parentElement, next: n.nextSibling }); return n; };
+  const into = (n, t) => { if (!n || !t) return; remember(n); if (n.parentElement !== t) t.appendChild(n); };
+  const back = n => { const h = HOME.get(n); if (!h || !h.p || !h.p.isConnected) return; if (n.parentElement === h.p && n.nextSibling === h.next) return; h.p.insertBefore(n, h.next && h.next.parentElement === h.p ? h.next : null); };
+  const viewsEl = () => $('views');
+  const HOSTS = [mid, arm, rail, adv, viewsEl(), layBtn, layBox, mini, $('camctl'), toolCol, toolCard, bottom, leg, crumbs, hudEl, icons, $('orgcard')].filter(Boolean);
+  HOSTS.forEach(remember);
+  function placeLegend() {
+    if (!leg) return; const v = __sys().view;
+    const t = (v === 'close' || v === 'cells' || v === 'battle') ? TRAY.place.body : TRAY.atlas.body;
+    if (leg.parentElement !== t) t.appendChild(leg);
+  }
+  function placeAll() {
+    into(mid, TRAY.time.body); into(rail, TRAY.time.body);
+    into(adv, TRAY.journal.body); TRAY.journal.body.appendChild(jList);
+    into(viewsEl(), TRAY.atlas.body); into(layBtn, TRAY.atlas.body); into(layBox, TRAY.atlas.body);
+    into(mini, TRAY.atlas.body); into($('camctl'), TRAY.atlas.body); placeLegend();
+    into(icons, tabRow); /* the six panels are reachable from the World tray they open into (A2) */
+    into(toolCol, TRAY.experiment.body); into(toolCard, TRAY.experiment.body);
+    into(crumbs, TRAY.place.body); into(bottom, TRAY.place.body); const org = $('orgcard'); if (org) into(org, TRAY.place.body);
+    if (hudEl) into(hudEl, sheetHead);
+    // the armed notice (A-3) is the one control that must stay visible while a tool is armed: it rides on the dock
+    remember(arm); dock.insertBefore(arm, dock.firstChild);
+    // the sheet is the World tray while the shell is on: still named by its own title, and named as the tray that holds it
+    sheet.classList.add('ls-world'); sheet.dataset.tray = 'world'; sheet.setAttribute('aria-label', 'World: ' + (sheetTitle.textContent || 'Game'));
+  }
+  function placeBack() {
+    setTray(null);
+    for (const n of HOSTS) back(n);
+    if (hudEl) back(hudEl);
+    sheet.classList.remove('ls-world'); delete sheet.dataset.tray; sheet.removeAttribute('aria-label'); sheet.setAttribute('aria-labelledby', 'sheet-title');
+  }
+  const lsMQ = window.matchMedia('(max-width: 520px)');
+  let lsPhone = null;
+  function applyMode() {
+    const phone = lsMQ.matches; if (phone === lsPhone) { if (phone) { paintTop(); placeLegend(); } return; }
+    lsPhone = phone; stage.classList.toggle('ls-phone', phone);
+    if (phone) placeAll(); else placeBack();
+    paintTop();
+  }
+  applyMode();
+  try { lsMQ.addEventListener('change', applyMode); } catch (e) { lsMQ.addListener(applyMode); }
+  setInterval(() => { if (fingerBusy()) return; if (!lsPhone) return; paintTop(); placeLegend(); const org = $('orgcard'); if (org && org.parentElement !== TRAY.place.body) into(org, TRAY.place.body);
+    /* the Add-life strip is a full-screen overlay (mapui.js): a tray open under it would cover its cards, so the
+       tray steps aside and the player is looking at the strip alone */
+    const strip = document.querySelector('.fr-addstrip'); if (strip && !strip.hidden && openName()) setTray(null); }, 400);
+
   // the welcome card floats over the map
   const wel = $('welcome'); if (wel) { stage.appendChild(wel); wel.classList.add('fr-welcome'); }
   stage.dataset.view = __sys().view; legendMode(); fit();
+  window.__shellReady = true; /* mapui waits for the chrome, not for the green rail (A-5) */
   }
 })();
