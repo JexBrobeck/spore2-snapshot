@@ -6,7 +6,8 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
     liveliest land tile drew 0 things), and it carries no temperate or tropical forest (biome 8 / 12), so the old fixed ids
     found nothing. Let twenty years pass so there is life to stand among (measured: 16 things on the best tile), then use
     the old fixed ids logic below: */
- await page.evaluate(()=>{ for(let i=0;i<48*20;i++) __test.step(); }); await s(300);
+ /* __runSteps counts whole steps (a half step is not one), which is what the loop was emulating by hand. */
+ await page.evaluate(()=>__runSteps(48*20)); await s(300);
  /* With the old fixed ids find() returned -1 and __camFly(-1) parked the camera at the map corner in open sea, so
     the dive landed in the cells view. Pick the living land tile instead: the same "stand in a place with life in it". */
  const forest=await page.evaluate(()=>{const p=__planet;if(!p)return -1;let best=-1,bs=0;
@@ -24,7 +25,7 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
  const g=await page.evaluate(()=>({cw:map.width,ch:map.height,vw:innerWidth,vh:innerHeight,scale:scalebar.textContent}));
  check('It fills the screen',Math.abs(g.cw/g.ch-g.vw/g.vh)<0.02,JSON.stringify(g));
  const n=await page.evaluate(k=>Ground.draw(map.getContext('2d'),map.width,map.height,__planet,k,10),forest);
- check('A forest tile has plants and animals standing in it',n>=3,n+' things drawn');
+ check('The liveliest land tile has plants and animals standing in it',n>=3,n+' things drawn');
  // pixels: sky above, ground below differ
  const px=await page.evaluate(()=>{const c=map.getContext('2d'),a=c.getImageData(map.width/2,10,1,1).data,b=c.getImageData(map.width/2,map.height*0.9,1,1).data;return [Array.from(a),Array.from(b)];});
  check('Sky and ground both drawn',px[0].join()!==px[1].join(),JSON.stringify(px));

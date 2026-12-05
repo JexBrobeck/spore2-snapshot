@@ -1,5 +1,5 @@
 // build 50: the three-column editor
-module.exports=async(page,log)=>{const {openTools}=require('./toolrail.js');const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
+module.exports=async(page,log)=>{const {openTools}=require('./toolrail.js');const fs=require('fs'),path=require('path');const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
  await s(6000); await page.evaluate(()=>{const w=document.getElementById('welcomeok'); if(w&&!document.getElementById('welcome').hidden) w.click();});
  await openTools(page); await page.click('.fr-add'); await page.click('[data-life="animal"]'); await s(500);
  check('Basic animal opens the editor',await page.evaluate(()=>!document.querySelector('.ed').hidden&&__designer.state().king==='animal'&&__designer.state().parent==='0'));
@@ -11,8 +11,14 @@ module.exports=async(page,log)=>{const {openTools}=require('./toolrail.js');cons
  check('Evolve adds one level (fins) and costs energy',st1.l===1&&st1.e>e0,JSON.stringify(st1));
  await page.click('.ed-evo li.next'); await s(150); check('Tapping the next level in the Evolution list evolves too',await page.evaluate(()=>__designer.state().L.limbs===2));
  await page.click('[data-act="undo"]'); await s(150); check('Undo goes back one change',await page.evaluate(()=>__designer.state().L.limbs===1));
- // push it over budget
- for(const line of ['brain','size','eyes','skin','reach','tail']){await page.click(`#edgrid [data-line="${line}"]`); for(let i=0;i<4;i++){const b=await page.$('.ed-btns [data-act="evolve"]:not([disabled])'); if(!b)break; await b.click(); await s(40);} }
+ /* Push it over budget. Once the over-budget overlay is up the editor's own controls stop taking taps, and a part
+    whose next level does not exist (or whose button the overlay covers) cannot be clicked at all — so pick each part
+    in the page, skip the ones the product refuses, and stop as soon as the warning is showing. What is measured is
+    the warning, not which parts got us there. */
+ for(const line of ['brain','size','eyes','skin','reach','tail']){ if(await page.evaluate(()=>!edover.hidden)) break;
+   const picked=await page.evaluate(l=>{const b=document.querySelector(`#edgrid [data-line="${l}"]`); if(!b||b.disabled) return false; b.click(); return true;},line);
+   if(!picked) continue;
+   for(let i=0;i<4;i++){const b=await page.$('.ed-btns [data-act="evolve"]:not([disabled])'); if(!b)break; await b.click(); await s(40);} }
  const ov=await page.evaluate(()=>({e:__designer.energy(),why:__designer.why(),shown:!edover.hidden,txt:edover.textContent,go:document.querySelector('[data-act="go"]').disabled}));
  check('Over budget: red warning, Set it down disabled',ov.e.cost>ov.e.cap&&ov.shown&&/Energy limit surpassed/.test(ov.txt)&&ov.go,JSON.stringify(ov).slice(0,160));
  await page.screenshot({path:'/tmp/ed1.png'});
@@ -27,18 +33,17 @@ module.exports=async(page,log)=>{const {openTools}=require('./toolrail.js');cons
  await page.screenshot({path:'/tmp/ed2.png'});
  // set it down
  await page.click('[data-act="go"]'); await s(200); check('Set it down closes the editor and arms the map',await page.evaluate(()=>document.querySelector('.ed').hidden&&dgo.getAttribute('aria-pressed')==='true'));
- // from the organism card
- await page.evaluate(()=>{dgo.click();}); await s(100);
- /* this world starts with no animal in it (the test never sets one down), so there is no organism card to open from.
-    The check below is the only animal-card path here; say so instead of throwing on an absent animal. */
- const hasAnimal=await page.evaluate(()=>__planet.animals.length>0);
- if(!hasAnimal) log('INFO no animal on this world to open from an organism card');
- if(hasAnimal) await page.evaluate(()=>{const p=__planet,a=p.animals[0];let k=0,b=0;for(let i=0;i<p.N;i++)if(a.cover[i]>b){b=a.cover[i];k=i;} __camFly(k,3,true); window.__kk=k;}); await s(300);
- if(hasAnimal){
- const c=await page.evaluate(()=>{const k=__kk,q=__pos(k%__planet.W,(k/__planet.W)|0),r=map.getBoundingClientRect();return {x:r.left+q.x/map.width*r.width,y:r.top+q.y/map.height*r.height};});
- await openTools(page); await page.click('.fr-tool[data-ftool="inspect"]'); await page.mouse.click(c.x,c.y); await s(600);
- const chip=await page.evaluate(()=>{const ids=__planet.animals.map(a=>String(a.id));const b=[...document.querySelectorAll('#probe [data-org]')].find(x=>ids.includes(x.dataset.org));return b?b.dataset.org:null;});
- if(chip){await page.click(`#probe [data-org="${chip}"]`); await s(700); await page.click('#orgcard [data-oc="evolve"]'); await s(500);}
- check('Evolve on an organism card opens it in the editor',!!chip&&await page.evaluate(()=>!document.querySelector('.ed').hidden&&__designer.state().king==='animal'&&__designer.state().parent!=='0'),chip?await page.evaluate(()=>edname.textContent):'no animal chip');
- }
+ /* From the organism card. The world this page opens holds no animals (the test never sets one down), so the old
+    version of this check could never run here: it looked for an animal on an empty world. Load a world that has them,
+    open a real animal's card through the page's own entry point, and require the editor to come up FROM that animal
+    (the parent id), which is the thing the card's Evolve button is for. */
+ const fx=fs.readFileSync(path.join(__dirname,'fixtures','living.s2w.txt'),'utf8');
+ const org=await page.evaluate(async t=>{const o=await Saves.open(t);Saves.apply(o,'editor-animal');await new Promise(r=>setTimeout(r,400));const a=__planet.animals&&__planet.animals[0];if(!a)return null;__openOrg(a.id);return {id:String(a.id),n:__planet.animals.length};},fx);
+ await s(800);
+ const card=org?await page.evaluate(()=>{const c=document.getElementById('orgcard');return {open:!!c&&!c.hidden,evolve:!!c&&!!c.querySelector('[data-oc="evolve"]')};}):{open:false,evolve:false};
+ if(!org) log('INFO the living fixture has no animal to open from an organism card');
+ if(org&&card.open&&card.evolve){ await page.click('#orgcard [data-oc="evolve"]'); await s(900);
+   const from=await page.evaluate(()=>({open:!document.querySelector('.ed').hidden,king:__designer.state().king,parent:String(__designer.state().parent),name:edname.textContent}));
+   check('Evolve on an organism card opens it in the editor, from that animal',from.open&&from.king==='animal'&&from.parent===org.id,`parent ${org.id} of ${org.n} animals`,'parent '+from.parent+', '+from.name);
+ } else check('Evolve on an organism card opens it in the editor, from that animal',false,`a card for animal ${org?org.id:'(none)'}`,JSON.stringify(card));
  log(pass+' passed, '+fail+' failed');};
