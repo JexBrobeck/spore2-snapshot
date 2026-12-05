@@ -8,9 +8,9 @@ Spec: `AI-COLLABORATION/director/CLAUDE-001/SPEC-PHONE-FIT-001.md` (Amendment A 
 | | |
 |---|---|
 | Base | `602af10` (`602af103ddb8c3ea817769e0f390013df385a9dc`), current `origin/main`; it contains `dda1d64` (`dda1d64cf5f2f0980b159f6f935f1930f86df761`), the integrate-d138 merge DIR-D139 names as main. This round rebased the branch onto it (22 commits, no conflicts); every earlier round was based on `61b09cd` |
-| Branch | `candidate/phone-fit-001` |
-| Candidate | `0880a82` (`0880a820e562d34b7466470171a3350446819b41`) for the code and harness; this commit adds the run logs and this record |
-| Working tree | `frame.css`, `frame.js`, `saves.js` (one PF-10 line, see below) and this preflight directory |
+| Branch | `candidate/phone-fit-001-r2` |
+| Candidate | `940e76f` for the code, the harness and the PF-R2-F01 fix; this commit adds the run logs and this record |
+| Working tree | `frame.css`, `frame.js`, `saves.js` (the PF-10 guard and the PF-R2-F01 token, see below) and this preflight directory |
 | Build | no build step; page served by `tests/serve.js` |
 
 ## 2. Change manifest
@@ -249,6 +249,59 @@ and the crumb row. A6 resets the card with the app's own control before measurin
 but PHONE-LAYOUT-002 must not carry the state forward: the chip replaces the card, and its opened text belongs in a sheet
 that owns the region.
 
+## PF-R2-F01 (DIR-D151) — one deferred status at a time
+
+GPT-6.2's delta audit of `candidate/phone-fit-001-r2` accepted the rebase and the A15h harness change and returned one
+P2: each deferred `say()` scheduled its own 350 ms retry, so two statuses waiting for the same lift both fired and the
+older one could publish last — an older status overwriting a newer one after the guard cleared.
+
+**Fix (presentation only).** `say()` takes a rising token when it is called and publishes only while it still owns the
+line; a retry whose token has been superseded returns without writing. The newest message owns the line, the 350 ms wait
+and `window.__fingerBusy` are unchanged, and the recovery transaction, storage, snapshot capture and save schema are
+untouched.
+
+**Focused control `check-status-defer.js`** (Chromium 400×850; the guard is driven with a double on `window.__fingerBusy`
+— the touch side stays PF-10's subject). Two statuses are put behind the same lift; whichever retry comes due first,
+**exactly one** may publish and it must be the newer one:
+
+| Control | `940e76f` | pre-fix `6ac13a1` |
+|---|---|---|
+| PF-R2-F01a no `savemsg` mutation while the guard is active | **PASS** — 0 mutations across both waits | PASS |
+| PF-R2-F01b a newer status supersedes an older deferred one | **PASS** — exactly one publish, `Saved to Slot 2 …` | **FAIL** — both publish; an older retry lands as well |
+| PF-R2-F01c the latest message is the one on screen after release | **PASS** | passed in these runs — the retry phase happened to leave the newer last, which is why F01b is the discriminator |
+
+Run twice on each build: `3 passed, 0 failed` twice on `940e76f`; `2 passed, 1 failed` (F01b) twice on the pre-fix
+`6ac13a1`. Logs: `checks-status-defer-400x850-940e76f.log`, `checks-status-defer-prefix-6ac13a1.log`.
+
+**`v_save_safety_recovery`:** **9 passed, 0 failed at 400×850**, and **9 passed, 0 failed at 1400×850 on both re-runs**
+(`checks-recovery-400x850-940e76f.log`, `checks-recovery-1400x850-940e76f.log`, `-r2`, `-r3`). The first 1400 run lost
+"Staged bytes retain the isolated pre-mutation snapshot" — the world ticked between capture and staging. The captured
+hash was `97912df27fab645d`, the same as in every other run here, so the capture was correct and the staged bytes were
+taken a tick later; the recovery transaction is the same code path and was not touched.
+
+**Matrix at `940e76f` — the logs name this head SHA.** The DIR-D139 round's logs were named `c831101`, the code SHA,
+while the harness had moved on to `0880a82`; these are named for the commit that contains both.
+
+| Run | Result |
+|---|---|
+| 360×740 Chromium | clean in three of five runs — 60 passed, 0 failed, 0 inconclusive (`checks-360x740-940e76f.log` is the incomplete one, `-r3`, `-r4`, `-r5` are clean) |
+| 400×850 Chromium (gate size) | **60 passed, 0 failed, 0 inconclusive** — `checks-400x850-940e76f.log` |
+| 430×932 Chromium | **60 passed, 0 failed, 0 inconclusive** — `checks-430x932-940e76f.log` |
+| 430×932 WebKit | 56 passed, 0 failed, 4 INCONCLUSIVE (non-native: A15e, A15g, A15i, A10d), exit 2 — `checks-webkit-430x932-940e76f.log` |
+| 1400×850 desktop | **12 passed, 0 failed, 0 inconclusive** — `checks-desktop-1400x850-940e76f.log` |
+
+### The hold checks flaked in this round — on both builds
+
+Every non-passing matrix run this round is the PF-A15e/g/h/i cluster, and none of them is a status-line check. At
+360×740 the five runs were: 58/0/2 INCONCLUSIVE (A15h, A15i — no banner faded in twelve attempts), 58/2 FAILED (A15e,
+A15g — the `#advice .fr-advice-why` hold saw 0 actions and 0 year advance, i.e. it ran while the world was paused), then
+three clean runs. The same 360 run on the **pre-fix head `6ac13a1`** produced the same failure (59 passed, 1 failed,
+A15g; then a clean run), so the cluster is the harness's documented hold-window timing and not this change: the fix can
+only make the status line write *less* under a hold.
+
+All runs are kept rather than replaced by the clean ones: `checks-360x740-940e76f.log` (incomplete), `-r2` (failed),
+`-r3`, `-r4`, `-r5` (clean), `checks-360x740-prefix-6ac13a1-r1.log` (failed), `-r2.log` (clean), and
+`checks-recovery-1400x850-940e76f.log` (the 8/1 run).
 ## 6. Limitations
 
 - **PF-F05 / non-native gestures:** every WebKit result here is SYNTHETIC and NON-NATIVE — Playwright WebKit dispatches PointerEvents and its `touchEnd` carries no points, so the release lands at (0,0) and no native activation follows. That is why **A15e** (authoritative action), **A15g** (year advance/subject), **A15i** (shift under a mid-fade touch) and **A10d** (return-to-origin release) are reported INCONCLUSIVE on WebKit: the synthetic pointer sequence does not produce the activation they count. They are not failures and not passes; the Owner's iPhone is the native evidence for them, and A15h still executed on WebKit (the banner survives the mid-fade touch).
@@ -268,6 +321,9 @@ that owns the region.
   than implied.
 - PF-A15a intermittently catches the pre-existing autosave status write (the PF-10 finding above). The `saves.js` guard is
   what makes it deterministic; it is the candidate's one protected-file change and is submitted for acceptance.
+- The PF-A15e/g/h/i hold checks are flaky on this host at phone sizes, on this build and on the pre-fix `6ac13a1` alike;
+  see the PF-R2-F01 section for the runs. `v_save_safety_recovery` failed once at 1400×850 on the snapshot-hash check
+  (a world tick landed between capture and staging) and passed on both re-runs. Both logs are kept.
 - A15f brackets the 350 ms boundary to within 20 ms (a sample at 345 ms must be busy, one at 365 ms must be clear); its
   PASS does not by itself exclude a guard that ends between those samples. The guard is `input.js`'s single 350 ms rule and
   was not changed in this round.

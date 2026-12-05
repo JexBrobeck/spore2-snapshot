@@ -1,0 +1,11 @@
+PASS Setup produced a verified recovery record
+FAIL Staged bytes retain the isolated pre-mutation snapshot — captured 97912df27fab645d, staged 150fde2604d4bcf1
+PASS An authorized intervening mutation invalidates the confirmation and preserves the changed world
+PASS Stale capture preserves the previous protected backup
+PASS The earlier backup is recoverable after the stale attempt
+PASS Readback rejection leaves both the world and earlier backup intact
+PASS Corrupt readback on retry leaves both the world and earlier backup intact
+PASS Successful retry promotes the verified backup and loads the replacement
+PASS The promoted recovery restores the world from immediately before successful retry
+page errors: none
+runner: 8 passed, 1 failed (returned counts) — FAILED: 1 check(s) failed

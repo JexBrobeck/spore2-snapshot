@@ -1,0 +1,5 @@
+PASS PF-R2-F01a no savemsg mutation while the guard is active — {"afterOlder":{"text":"status-defer start","seen":0},"afterNewer":{"text":"status-defer start","seen":0}}
+PASS PF-R2-F01b a newer status supersedes an older deferred one (exactly one publishes, and it is the newer) — {"seen":["Saved to Slot 2: Ixlo, year 1, 913 KB. Checked: it reads back exactly."],"published":["Saved to Slot 2: Ixlo, year 1, 913 KB. Checked: it reads back exactly."]}
+PASS PF-R2-F01c the latest message is the one on screen after release — {"final":"Saved to Slot 2: Ixlo, year 1, 913 KB. Checked: it reads back exactly.","kind":"ok"}
+page errors: none
+runner: 3 passed, 0 failed (returned counts) — ok: every check passed
