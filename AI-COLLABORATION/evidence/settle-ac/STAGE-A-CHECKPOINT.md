@@ -37,3 +37,5 @@ The targeted Windows gate passed 54 checks across six suites. The new Stage A fi
 Settled, mature, wartorn, realms and ancient saves matched the 051d63b control byte for byte, both for the canonical tree and the encoded save. The comparison uses original fixture metadata and the same Node 24.23.0 process version. The recorded JSON includes byte counts and SHA-256 values.
 
 The matched Windows full-model comparison was launched sequentially with main first. No full-model verdict is claimed in this checkpoint.
+
+The targeted gate now includes 59 passing checks after adding retirement ledger assertions, legacy-unknown handling, and the 30-year historical versus one-subyear geological scheduler cases. The integrated war fixture and matched resave results are unchanged.

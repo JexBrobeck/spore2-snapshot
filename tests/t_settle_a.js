@@ -137,4 +137,28 @@ for (const cause of ['extinct', 'displaced', 'cleared']) {
     retirement.settlements.length === 1 && neighbor.dem.U === 15 &&
     D.size(abroad) === 30 && retirement.ledger.e.at(-1).d.deaths === expected);
 }
+const oldLine = lineage(9, 0);
+delete oldLine.dem;
+oldLine.cover = new Float32Array([1]);
+const oldTown = { sp: 9, id: 1, size: 120, res: { ore: 3 } };
+D.subyear({ W: 1, H: 1, elev: [1], npp: [1], year: 1, settlements: [oldTown] }, index(oldLine));
+check('Old town retains observed size and resources while unsettled people are unknown',
+  oldLine.dem?.legacy && oldLine.dem.U === null && oldTown.size === 120 &&
+  !oldTown.dem && oldTown.res.ore === 3);
+
+function geologicalJob(geo) {
+  const array = () => new Float32Array(1);
+  const p = Object.assign(Object.create(Planet.prototype), {
+    year: 0, W: 1, H: 1, N: 1, p: { geo }, settlements: [], animals: [],
+    sliced: false, Tmean: array(), Tmin: array(), Tmax: array(), rain: array(),
+    _accT: array(), _accR: array(), _mn: array(), _mx: array(), elev: array(), npp: array(),
+    _yearStages() { return [() => {
+      for (const tick of this._settlementDemography(true)) { /* isolate annual demographic work */ }
+    }]; },
+  });
+  p.endYear();
+  return p.dem;
+}
+check('Actual annual entry captures 30-history-year span and a single geological subyear',
+  geologicalJob(30).sub === 30 && geologicalJob(1e6).sub === 1);
 done();
