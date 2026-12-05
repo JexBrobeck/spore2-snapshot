@@ -45,3 +45,9 @@ Repeat the browser command with the case, recipe, and width from each row. The h
 The reversed-order RM arms and focused save/reload switch arms finished after the earlier handoff. Their raw traces and exit codes are included. MR phone R-held reload needs a clean live rerun for an aggregate green control. The older harness rejected two disabled-goal timer diagnostics, while replay of its raw document-1 false return and document-2 completion passed continuity and the transaction oracle. [Original reload trace](pending-final-MR-400/MR-400-R-hold-reload.json)
 
 The 480-step unprobed terminal controls and the broader wall-time authority cases in the [Stage B protocol](../../../AI-COLLABORATION/director/inbox/EXEC-PARITY-B-PLAN.md) remain open. The checkout records observations for GPT classification.
+
+## DIR-D204 closeout
+
+The MR phone R-held save/reload live rerun passed with one observed false return in the first browser document and one physical completion under the same transaction ID in the replacement document. Run the pending case above with $env:EP_STAGE_B_PENDING_ARM = 'R-hold-reload'. Exit 0. [Raw trace](reload-recheck-MR-400/MR-400-R-hold-reload.json) · [Runner log](reload-recheck-MR-400/run.log)
+
+Both RM repeatability pairs and both eight-case RM pending suites had already finished. At each width the four hold cases passed and the four switch cases reproduced EP-B-F01, including reload. [RM phone](pending-final-RM-400/run.log) · [RM desktop](pending-final-RM-1400/run.log)
