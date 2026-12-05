@@ -5,7 +5,7 @@
 
 > **Revision note (v1 → v2 → v3 → v4).** **v4 (this revision)** applies GPT-6.2's EX-I01 corrections, its EX-I02 additions and DIR-D184 (the sliders): A9 first tap, A14 radius, B2/B3 form and clamp, B4 bulk removal, B7–B9 claim gate, C10 cost 30, C1 to `migrate`; 20 World-settings slider rows plus mark/goals/lab added as section E; D restructured into *other authority and non-effect surfaces* with D2 and D4 split. Row count 45 → 72. The per-item detail is in `CHANGES-v3-to-v4.md` on this branch. **v3** v1 (`87718b4`) holds the original `defer` dispositions for water level, Earth-like plants and proximity removal. v2 (`dada970`, corrected `58bdd76`) applied DIR-D180 and attached as the A-10 appendix in place of v1 (DIR-D181). **v3 (this commit)** applies DIR-D181: AB-01 reworded under EX-G01, C10 kept separate, AB-05 noted, AB-06 resolved. No `file:line` changed in v3; the only substantive change is AB-01, whose v2 wording ("`data-danger` is a label, not a guard") **was wrong** and is kept visible here rather than deleted. Per the standing evidence rules, the superseded reading stays beside the new one.
 
-**Findings register (stable IDs).** AB-01 *(corrected under EX-G01, DIR-D181)* — `data-danger` **does** ask: `frontdoor.js:185–196` intercepts the click in the capture phase and shows a real Cancel before acting. **But it asks only once per page:** on confirm it sets `b.dataset.danger = 'asked'` and clears it in `setTimeout(…, 0)`, so any later tap on that button acts **unasked** for the rest of the page's life. Kill species, Wipe out all life, New planet and New solar system are therefore **asked on the first use and unasked afterwards**. `data-confirm` (`index.html:433–438`) is a separate, different guard: it arms for four seconds and covers a different set of buttons. AB-02 Designer displacement at `MAX_SPECIES = 14` is a hidden extinction, disclosed nowhere. AB-03 First cells only and Wipe out all life remove life with **no per-lineage extinction record**, unlike Kill species. AB-04 `sp.pop` exists on animal lineages only (`sim.js:3842–3862`; also split at `sim.js:2613`); plants and fungi carry `share` but no `pop`. AB-05 The claim gate (`input.js:90`) does not cover `#newsys` or the start-screen controls — correct as designed: new-world controls need no claim; they keep the persistent guard (DIR-D181). **v4 additions:** AB-17 `Planet.set` (`sim.js:1346–1358`) writes no history entry for any slider, so DIR-D184's third clause is new behaviour, not current behaviour (`defer`). AB-18 `watchFight`/`battleDone` (`places.js:55–66`) does write `planet.battles` and a town `events` entry, so "watching changes nothing" must mean *the outcome*, not *the bytes*. AB-19 `ensurePlanet` (`game.js:28–34`) constructs a `Planet` on first visit: selecting an unexplored body is a creation event, unclaimed and unconfirmed. AB-06 *(resolved, DIR-D181)* The file meant by `branch-table.md` is `research/branch-map-001:AI-COLLABORATION/research/BRANCH-MAP-001/README.md`. It exists on no branch reachable from `main` or `director/claude-001-induction`, which is why it could not be found by name.
+**Findings register (stable IDs).** AB-01 *(corrected under EX-G01, DIR-D181)* — `data-danger` **does** ask: `frontdoor.js:185–196` intercepts the click in the capture phase and shows a real Cancel before acting. **But it asks only once per page:** on confirm it sets `b.dataset.danger = 'asked'` and clears it in `setTimeout(…, 0)`, so any later tap on that button acts **unasked** for the rest of the page's life. Kill species, Wipe out all life, New planet and New solar system are therefore **asked on the first use and unasked afterwards**. `data-confirm` (`index.html:433–438`) is a separate, different guard: it arms for four seconds and covers a different set of buttons. AB-02 Designer displacement at `MAX_SPECIES = 14` is a hidden extinction, disclosed nowhere. AB-03 First cells only and Wipe out all life remove life with **no per-lineage extinction record**, unlike Kill species. AB-04 `sp.pop` exists on animal lineages only (`sim.js:3842–3862`; also split at `sim.js:2613`); plants and fungi carry `share` but no `pop`. AB-05 The claim gate (`input.js:90`) does not cover `#newsys` or the start-screen controls — correct as designed: new-world controls need no claim; they keep the persistent guard (DIR-D181). **v4 additions:** AB-17 *(errata INV-E01: the history requirement this finding was measured against is withdrawn — see §2a; the observation itself stands)* `Planet.set` (`sim.js:1346–1358`) writes no history entry for any slider, so DIR-D184's third clause is new behaviour, not current behaviour. AB-18 `watchFight`/`battleDone` (`places.js:55–66`) does write `planet.battles` and a town `events` entry, so "watching changes nothing" must mean *the outcome*, not *the bytes*. AB-19 `ensurePlanet` (`game.js:28–34`) constructs a `Planet` on first visit: selecting an unexplored body is a creation event, unclaimed and unconfirmed. AB-06 *(resolved, DIR-D181)* The file meant by `branch-table.md` is `research/branch-map-001:AI-COLLABORATION/research/BRANCH-MAP-001/README.md`. It exists on no branch reachable from `main` or `director/claude-001-induction`, which is why it could not be found by name.
 **Purpose:** the appendix required by SPEC-EXPERIMENT-001 Amendment A §A-10 (GPT-6.2 EX-F10), so that E-10 ("no player path reaches an extinction function") can be checked against a complete list rather than a sample.
 **Nature:** documentation only. This file authorises nothing, migrates nothing, retires nothing and merges nothing. Dispositions are **proposals** for the Director to rule on.
 
@@ -158,18 +158,18 @@ The 20 sliders are declared as `SL` at `input.js:15–34` and rendered by `build
 |---|---|
 | **retire** — Owner (DIR-D179 A-9) | A10 Kill species · B5 First cells only · B6 Wipe out all life |
 | **retire** — Director (DIR-D180 ruling 3) | A14 Remove artifact by proximity |
-| **migrate** into Experiments §2 | A2–A8, A11–A13, A15, **B2, B3** (Reshape, planet-wide), **C1**, C2 |
+| **migrate** into Experiments §2 | **A9**, A2–A8, A11–A13, A15, **B2, B3** (Reshape, planet-wide), **C1**, C2 — A9 added explicitly per **INV-E05** |
 | **keep separate** | A1 Inspect · B1 Claim · **B4 Earth-like plants** (new-world choices only) · B7–B12 new/barren/system/game/pace · C3–C14 · the whole World-settings family **E** (E1a–E1t, E2, E4) |
-| **defer** | **E-family history entry only** (AB-17): DIR-D184 requires it, `Planet.set` does not write one yet. Not a row disposition; a build requirement |
-| **non-effect** (no disposition) | D1, D2a, D3, D3b, D4a, D5, D6, E3 |
+| **defer** | ~~**E-family history entry only** (AB-17)~~ — **withdrawn by INV-E01**: the history-writing requirement was never authorized (DIR-D185/186). Kept visible, not deleted, because it was carried as a requirement until now. Not a row disposition either way |
+| **non-effect** (no disposition) | D1, D2a, D3, D3b, D4a, D5, D6, E3 — **but see INV-E03**: D6 and E3 must not be treated as non-effects when evaluating composing-hold containment |
 
-**Exact row counts (v4).** A **15** · B **12** · C **14** · D **9** · E **23** = **73 rows**. By disposition: **retire 4** (A10, B5, B6, A14) · **migrate 15** (A2–A8, A11–A13, A15, B2, B3, C1, C2) · **keep separate 45** · **non-effect 9** (D1, D2a, D3, D3b, D4a, D5, D6, E3, plus D2b and D4b carrying a mutation note rather than a disposition). The 1 `defer` is a behaviour attached to the E family, not a row. These are counted from the table by ID, not estimated.
+**Exact row counts (v4).** A **15** · B **12** · C **14** · D **9** · E **23** = **73 rows**. By disposition: **retire 4** (A10, B5, B6, A14) · **migrate 15** (A9, A2–A8, A11–A13, A15, B2, B3, C1, C2 — A9 named explicitly per INV-E05; the count is unchanged, only the enumeration was incomplete) · **keep separate 45** · **non-effect 9** (D1, D2a, D3, D3b, D4a, D5, D6, E3, plus D2b and D4b carrying a mutation note rather than a disposition). The 1 `defer` is a behaviour attached to the E family, not a row. These are counted from the table by ID, not estimated.
 
 **Rulings applied (v4, DIR-D184 and EX-I01/EX-I02):**
 
 1. **The sliders are a separate World settings surface** (section E), not Experiments.
 2. **Ocean cover (E1e) leaves continuing worlds** and stays a **new-world parameter**.
-3. **Other slider changes write a history entry** — *required by the ruling, not present at `bad45ff`* (AB-17).
+3. ~~**Other slider changes write a history entry**~~ — *withdrawn by **INV-E01***: not authorized (DIR-D185/186). Recorded at `bad45ff` as absent (AB-17); no build requirement follows.
 4. A9 first tap is mutating; A14's radius is `√30`; B2/B3 are current ±0.02 clamped 0–1; B4 is a bulk removal; B7–B9 are claim-gated; C10 costs 30; C1 is the surviving removal path.
 
 **Rulings applied (v2, DIR-D180):**
@@ -186,6 +186,51 @@ The 20 sliders are declared as `SL` at `input.js:15–34` and rendered by `build
 7. **C10 Inspire a home style → keep separate.** Its own action, not an Experiment. This closes the last `defer`.
 8. **AB-05 noted as designed**: new-world controls need no claim; they keep the persistent guard.
 9. **AB-06 resolved**: the file is `research/branch-map-001:AI-COLLABORATION/research/BRANCH-MAP-001/README.md`.
+
+## 2a. Amendment A — GPT-6.2 binding errata INV-E01…E05
+
+**Source:** `AI-COLLABORATION/director/CLAUDE-001/relayed/GPT-6.2-DIR-D196-INV-ERRATA-VERBATIM-2026-12-05.md`, added at `director/claude-001-induction@e55ba6f` (commit `471984b`). Relay of GPT-6.2's response to DIR-D196, 2026-12-05 13:49 CST.
+**Binding.** These five corrections come from the EXPERIMENT-001 freeze approval (DIR-D188–190) and are **binding on this appendix**. They were restated verbatim by GPT after the original text was found missing from the repository (DIR-D196); the DIR-D188–190 archive does not contain them, and that gap is recorded here rather than papered over.
+
+**How the text below was copied.** The five correction bodies are reproduced **exactly** as they appear in the archived file — same wording, same order, same bolding, no reflowing and no added punctuation. The verbatim span of the archived file is **911 bytes**, sha256 **`3d051793118b21a83d805ea6e79207f7a0d6bcc9b12fb98ff37e572d5806b7a7`**; the whole archived file is 35 lines, sha256 **`9b72f4331f7f860076de85bc951847cd606985f08ace63b96bb782a931e5f2be`**. Each body can be checked against the archive by hash. **Nothing in the five bodies was paraphrased, summarised or trimmed.**
+
+### Verbatim errata for Amendment A
+
+**INV-E01 — AB-17**
+
+Remove the proposed slider history-writing requirement. As ruled in DIR-D185/186, this was not authorized. The Ocean cover removal and separate World settings disposition remain.
+
+**INV-E02 — AB-18 and EX-G01**
+
+Preserve the inventory's historical `bad45ff` source observations, but annotate the accepted successor fixes. Battle playback must be pure. Destructive confirmation is no longer single-use after DANGER-GUARD.
+
+**INV-E03 — System authority**
+
+E3 and D6 must not be classified as non-effects when evaluating composing-hold containment.
+
+**INV-E04 — Migrated artifact changes**
+
+C2's current flip operation changes the selected artifact's type in place and rebuilds derived artifact fields.
+
+**INV-E05 — Final mapping**
+
+The binding migration list must explicitly include A9 Move plants, which is present in the table but omitted from the disposition-summary enumeration.
+
+### Reading the errata against this inventory — my notes, kept apart from the verbatim text
+
+These are **not** GPT's words and carry no authority. They say what each erratum does to the table, so the Director can verify incorporation without re-reading the whole file.
+
+| Erratum | What changes in this document | Where |
+|---|---|---|
+| **INV-E01** (AB-17) | The E-family `defer` row and ruling 3 above say a history entry is *required by DIR-D184*. Under INV-E01 that requirement is **withdrawn** — it was never authorized (DIR-D185/186). The Ocean-cover removal (E1e) and the separate World-settings disposition **stand**. | §2 defer row; §2 ruling 3; AB-17 |
+| **INV-E02** (AB-18, EX-G01) | The `bad45ff` observations stay as history; they are **annotated with the accepted successor fixes**: battle playback is now pure (BATTLE-WATCH-PURITY, `ad2db99`), and destructive confirmation is **no longer single-use** after DANGER-GUARD (`2fa2022`). | AB-18, AB-01, §2 "three rows" note 1 |
+| **INV-E03** (system authority) | **E3 and D6 must not be classified as non-effects** when evaluating composing-hold containment. The non-effect count of 9 in §2 therefore does not hold for that evaluation; the rows stay where they are, but the label is not available to them. | §2 non-effect row and count; D6; E3 |
+| **INV-E04** (migrated artifact changes) | **C2's current flip** changes the selected artifact's **type in place** and **rebuilds derived artifact fields**. That is a stronger mutation than "flip" suggests and must travel with the migration. | C2 |
+| **INV-E05** (final mapping) | The binding migration list must **explicitly include A9 Move plants**. A9 is in the table and in the §2 count, but the disposition-summary enumeration names A2–A8, A11–A13, A15 and omits it. **Corrected below.** | §2 migrate row |
+
+**Status of this document after the errata:** still an appendix, still not a ruling. The freeze pin is the Director's to record, and only GPT-6.2 audits. Implementation stays deferred to M4 (DIR-D193). **M1 is unaffected.**
+
+---
 
 **The three rows that most need the Director's eye, and why:**
 
@@ -236,7 +281,7 @@ All three v1 questions are answered by DIR-D180 and are closed here. Kept, not d
 | Runtime | Node `v24.22.0` for the AB-04 execution (the bundled Node; `node` is not on PATH in this shell). Shell only for v4. OS Windows. **The qualified Linux runtime is `24.23.0` and was not used.** |
 | Timestamp | 2026-12-05, America/Chicago (CST, UTC−06:00) |
 | Evidence class | source inspection + one read-only execution (v1–v3); **source inspection only** in v4. No browser run, no suite run. |
-| **This file's sha256** | **`8bbba3c862fbc2be4f157309b93a6343a23f32afcfc7c66fa04643b29932d45b`** — 37,183 bytes, 251 lines, 73 inventory rows. **Stated exactly:** this is the hash of the file **with this one table row omitted**, because a hash cannot contain itself. |
+| **This file's sha256** | **`83791d42d759e37894f7a6f08ee7dc69ae75ee58fe2f7518a4e3505fc683f46f`** — 42,452 bytes, 297 lines, 73 inventory rows. **Stated exactly:** this is the hash of the file **with this one table row omitted**, because a hash cannot contain itself. |
 | Not available when v4 was written | the GPT audit relay text (`git fetch` of `director/claude-001-induction` timed out) and `git push` (**authentication rejected**). v4 is built from the Director's relay of EX-I01/EX-I02 in the Owner's message; if the relay compressed an item, this file may miss it. |
 
 ### v1 → v4 commit chain
@@ -247,4 +292,5 @@ All three v1 questions are answered by DIR-D180 and are closed here. Kept, not d
 | v2 | `dada9706c2033c591414cafb8bc83a6f9820ec2b` | DIR-D180 rulings applied to A14, B2, B3, B4; findings register AB-01…AB-06 added |
 | v2.1 | `58bdd763b6d2a82744ee67cde0aba31b664ee380` | provenance-header runtime corrected to Node v24.22.0; attached as the A-10 appendix in place of v1 (DIR-D181) |
 | v3 | `fe8272b8a883aa0bd30740d113fff0e6019edb44` | DIR-D181: AB-01 reworded under EX-G01 (A10, B6, B7, B10); C10 → keep separate; AB-05 noted; AB-06 resolved |
-| **v4** | *(this commit on `abacus/inventory-v4`; not pushed — see the push report)* | EX-I01 corrections, EX-I02 additions, section E (World settings, DIR-D184), D split, AB-17…AB-19 |
+| **v4** | `97ffdfe` | EX-I01 corrections, EX-I02 additions, section E (World settings, DIR-D184), D split, AB-17…AB-19 |
+| **v4 + Amendment A errata** | *(this commit on `abacus/inventory-v4`)* | **§2a added**: GPT-6.2's binding errata **INV-E01…E05** reproduced verbatim from `relayed/GPT-6.2-DIR-D196-INV-ERRATA-VERBATIM-2026-12-05.md` (`director/claude-001-induction@e55ba6f`, commit `471984b`), plus my separate notes on what each changes. INV-E01 withdraws the slider history requirement; INV-E05 adds **A9** to the migration enumeration; INV-E03 bars D6/E3 from the non-effect label under composing-hold containment |
