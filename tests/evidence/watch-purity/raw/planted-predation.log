@@ -1,0 +1,5 @@
+PASS WATCH-QUAL witnessed predation executed locally
+FAIL WATCH-QUAL passive predation preserves authoritative memory and planet hash
+PASS WATCH-QUAL passive predation preserves exact planet RNG words
+2 passed, 1 failed
+NUMBERS {"predation":{"before":"4e9dd1f366a4f4ba","after":"40fd4b5b715cda18","rng":[[-1689045897,-621498081,408836781,-11909142],[-1689045897,-621498081,408836781,-11909142]]}}
