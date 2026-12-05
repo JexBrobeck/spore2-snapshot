@@ -27,20 +27,28 @@ module.exports = async (page, log) => {
   const tap = async (x, y, ts) => { await touch('touchStart', [{ x, y, id: 1 }], ts); await s(26); await touch('touchEnd', [], ts == null ? null : ts + 0.03); await s(90); };
 
   const sys = () => page.evaluate(() => ({ view: __sys().view, tz: +(+__cam.tz).toFixed(2), gz: +(+__cam.gz).toFixed(2), acts: __activations.count, last: __activations.last, desc: __descentCount, d: __lastDescent || null, probe: __sys().probe || null, tool: __sys().tool }));
-  /* A tap point the map really owns: the centre of the canvas is under the wide chrome on a small screen, and a tap
-     there is not a map tap at all. Walk out from the centre to the nearest point the map is the hit target for. */
-  const centre = () => page.evaluate(() => {
-    const r = map.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const free = (x, y) => { const t = document.elementFromPoint(x, y); return t === map || (!!t && map.contains(t)); };
-    if (free(cx, cy)) return { x: Math.round(cx), y: Math.round(cy) };
-    for (let rad = 20; rad < Math.max(r.width, r.height) / 2; rad += 20) {
-      for (let a = 0; a < 360; a += 12) {
-        const x = cx + Math.cos(a * Math.PI / 180) * rad, y = cy + Math.sin(a * Math.PI / 180) * rad;
-        if (x > r.left + 8 && x < r.right - 8 && y > r.top + 8 && y < r.bottom - 8 && free(x, y)) return { x: Math.round(x), y: Math.round(y) };
+  /* A tap point the canvas really owns, with room around it. On a small screen the wide chrome covers the middle of the
+     map: a single tap there is not a map tap at all, and a pair spanning 60 px needs 30 px of clear ground each way. The
+     point chosen is the centre of the largest free disc on that canvas, so what the suite measures is the seam and not
+     which panel happens to be in the way. */
+  const centreCache = new Map();
+  const centre = (sel, useCache) => {
+    const key = sel || 'map';
+    if (useCache !== false && centreCache.has(key)) return Promise.resolve(centreCache.get(key));
+    return page.evaluate(id => {
+      const el = document.getElementById(id), r = el.getBoundingClientRect();
+      const free = (x, y) => { const t = document.elementFromPoint(x, y); return t === el || (!!t && el.contains(t)); };
+      const disc = (x, y) => { let rad = 0; for (let d = 24; d <= 96; d += 24) { let ok = true; for (let a = 0; a < 360; a += 30) { if (!free(x + Math.cos(a * Math.PI / 180) * d, y + Math.sin(a * Math.PI / 180) * d)) { ok = false; break; } } if (!ok) break; rad = d; } return rad; };
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let best = { x: Math.round(cx), y: Math.round(cy), rad: -1 };
+      for (let y = r.top + 12; y < r.bottom - 12; y += 24) for (let x = r.left + 12; x < r.right - 12; x += 24) {
+        const rad = disc(x, y);
+        if (rad > best.rad || (rad === best.rad && Math.hypot(x - cx, y - cy) < Math.hypot(best.x - cx, best.y - cy))) best = { x: Math.round(x), y: Math.round(y), rad };
       }
-    }
-    return { x: Math.round(cx), y: Math.round(cy) };
-  });
+      return { x: best.x, y: best.y };
+    }, key);
+  };
+  const centreOf = async (sel) => { const c = await centre(sel, false); centreCache.set(sel || 'map', c); return c; };
   const wheel = async (dy, wait) => { const c = await centre(); await page.mouse.move(c.x, c.y); await page.mouse.wheel(0, dy); await s(wait == null ? 240 : wait); };
   const DEEPER = ['close', 'cells', 'town', 'ground'];
 
@@ -99,13 +107,14 @@ module.exports = async (page, log) => {
 
   /* ---------------- S1-03 the FIRST tap's cell is the target ---------------- */
   await arm();
-  const edge = await page.evaluate(() => {
-    const r = map.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const freeP = await centre();
+  const edge = await page.evaluate(p => {
+    const r = map.getBoundingClientRect(), cx = p.x, cy = p.y;
     const cell = (x, y) => __cellAt({ clientX: x, clientY: y });
     const k0 = cell(cx, cy);
     for (let d = 1; d < r.width / 2; d += 1) { const k = cell(cx + d, cy); if (k !== k0 && k >= 0 && k0 >= 0) return { x: cx + d - 0.5, y: cy, k0, k }; }
     return null;
-  });
+  }, freeP);
   if (!edge) { check('S1-03 the descent goes to the FIRST tap\'s cell, across a cell boundary', false, 'no cell edge found near the centre'); }
   else {
     const W = await page.evaluate(() => __planet.W);
@@ -121,13 +130,14 @@ module.exports = async (page, log) => {
 
   /* ---------------- S1-04 a pair 24 px apart still crosses a boundary and still descends ---------------- */
   await arm();
-  const edge4 = await page.evaluate(() => {
-    const r = map.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const freeP4 = await centre();
+  const edge4 = await page.evaluate(p => {
+    const r = map.getBoundingClientRect(), cx = p.x, cy = p.y;
     const cell = (x, y) => __cellAt({ clientX: x, clientY: y });
     const k0 = cell(cx, cy);
     for (let d = 1; d < r.width / 2; d += 1) { const k = cell(cx + d, cy); if (k !== k0 && k >= 0 && k0 >= 0) return { x: cx + d - 0.5, y: cy, k0, k }; }
     return null;
-  });
+  }, freeP4);
   if (!edge4) { check('S1-04 a 24 px repeat that crosses a cell boundary still descends', false, 'no cell edge found near the centre'); }
   else {
     const b4 = await sys();
@@ -257,7 +267,7 @@ module.exports = async (page, log) => {
     const on = await page.evaluate(() => { const b = document.getElementById('btn3d'); if (b) b.click(); return !!b; });
     await s(4200);
     const st13 = await page.evaluate(() => ({ active: window.__vis3d && window.__vis3d.active(), view: __sys().view, desc: __descentCount, acts: __activations.count }));
-    const rc3 = await page.evaluate(() => { const c = document.getElementById('map3d'); const r = c.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; });
+    const rc3 = await centreOf('map3d');
     /* two taps 28 px apart, so the two cells they name are several cells apart and drift cannot be mistaken for a win */
     const picks = await page.evaluate(p => ({ a: window.__vis3d.pick(p.x - 14, p.y), b: window.__vis3d.pick(p.x + 14, p.y), W: __planet.W }), rc3);
     if (!on || !st13.active) { check('S1-13 the 3D canvas keeps the map\'s contract (first cell, committed descent)', false, 'the 3D layer did not start: ' + JSON.stringify({ on, st13, tray })); }
