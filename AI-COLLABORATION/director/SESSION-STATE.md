@@ -1,6 +1,6 @@
 # SESSION STATE — the single live operational authority
 
-**If this file disagrees with any other document, this file wins.** Everything else is a spec, evidence or history. In particular, `AI-COLLABORATION/AUDIT-LEDGER.md` (last updated 2026-11-29) and `branch-table.md` on `main` are **superseded historical records**, kept for provenance. Rewritten 2026-12-04 14:45 CST (DIR-D130); updated 15:30 (DIR-D135). Status words: *submitted* / *evidence checkpoint* / *approved* / *merged* / *held* / *research only*.
+**If this file disagrees with any other document, this file wins.** Everything else is a spec, evidence or history. In particular, `AI-COLLABORATION/AUDIT-LEDGER.md` (last updated 2026-11-29) and `research/branch-map-001:AI-COLLABORATION/research/BRANCH-MAP-001/README.md` (pinned `main@5011a3cd`; earlier misnamed here as "`branch-table.md` on main", corrected DIR-D180) are **superseded historical records**, kept for provenance. Rewritten 2026-12-04 14:45 CST (DIR-D130); updated 15:30 (DIR-D135). Status words: *submitted* / *evidence checkpoint* / *approved* / *merged* / *held* / *research only*.
 
 ## Canonical
 | Field | Value |
@@ -13,24 +13,30 @@
 ## Lane A — player-facing (one source-changing candidate at a time)
 | # | Candidate | Owner | Base → pin | Status | Next required step |
 |---|---|---|---|---|---|
-| 1 | PHONE-FIT-001 | Freebuff | `61b09cd` → `29c340b` (code `4755c61`) | evidence checkpoint, **not green** | PF-A15f harness discriminator (DIR-D128) plus the PF-A13 crumb fix, then the delta audit |
-| 2 | WHY-SUBJECT-001 | Freebuff | `68e393d` → r2 (stacked on PHONE-FIT r2) | **narrow round in progress** (WS-F01–F03, DIR-D149) | Audit after PHONE-FIT merges; rebase onto that main first |
-| 3 | PHONE-LAYOUT-002 | Freebuff | — | spec (with Amendment A, plus L-09) | Starts after WHY-SUBJECT |
-| 4 | LIVING-GLOBE-001 | Freebuff | `ddc9503` → `bbc8a5b` | held (stale base) | **Rebuild on the accepted `main`** after #3; both test registries kept; LG-Q1…Q6 on the exact tree |
+| 1 | PHONE-FIT-001 r2 / WHY-SUBJECT r3 | — | merged `051d63b` / `bad45ff` | **merged** | Deployed-origin run and native iPhone check (M1 rows 12–13) |
+| 2 | LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 candidate A, frozen) | Freebuff | `bad45ff` | **harness r3 in progress** (LS-H01–H10, focused) | Audit harness r3 → build the shell; pinch-zoom is a hard Owner requirement |
+| 3 | SPEC-EXPERIMENT-001 (candidate B: Experiments replace tools) | Director | draft + Amendment A + **A-10 appendix** (DIR-D180) | **complete, awaiting freeze** | GPT-6.2 freeze review; build after LAYOUT-SHELL |
+| 4 | LIVING-GLOBE-001 | Freebuff | `ddc9503` → `bbc8a5b` | held (stale base) | Rebuild on accepted `main` after #2–#3 |
 | 5 | CELL-STAGE-001 | Freebuff | — | spec (Amendment A) | After #4 |
 
 ## Lane B — authoritative model and measurement
 | # | Candidate | Owner | Pin | Status | Next required step |
 |---|---|---|---|---|---|
-| 1 | SAVE-SAFETY-001 (Codex HA-01, P1) | — | merged `dda1d64` | **merged** | Native iPhone latency, large worlds, cross-tab: Codex measurements |
-| 2 | SIM-FIX-001A | — | merged `3e7be7b` | **merged** | — |
-| 3 | WATCH-PURITY-001 (+F-08/F-08a) | — | merged `dda1d64` + `3a27c8e` | **WP-F01–F04a merged** | Identified paths closed; broader M1 observation-purity qualification separate |
-| 4 | SETTLE-001 | Director (design) | SU `23f9da4` accepted; design draft 1 `c5331f0` | **design returned** (DIR-D142) | Draft 2 (initial P, guests, sequencing, mutation inventory), then SPEC-SETTLE-001 |
-| 5 | EXEC-PARITY-001 | Codex (after WATCH-PURITY) | spec adopted | — | Characterization A–G; CAL labelled core-model only until bridged |
-| 6 | CAL-PILOT-001 | Codex | infra `26aa0c2` | research only | Fix HA3-04a–d before readiness; after #2–#5 |
+| 1 | SAVE-SAFETY / SIM-FIX-001A / WATCH-PURITY F01–F04a | — | merged | **merged** | — |
+| 2 | WATCH-PURITY-QUAL-001 (M1 row 5) | Codex | final M1 pin | **next** | One consolidated long passive watch: fingerprint and RNG unchanged; Roamer effective |
+| 3 | SETTLE-001 | Codex + Director (Linux side) | SPEC-SETTLE-001 frozen; A–C approved | **stage D authorized** (DIR-D176) | D-1…D-4 under §13; `sp.pop` is animal-only (`sim.js:3842–3862`), so the cross-check covers animals only |
+| 4 | EXEC-PARITY-001 | Codex | design approved (DIR-D178) | **stage A authorized** | Harness + execution with EP-C01–C04 |
+| 5 | CAL-PILOT-001 | Codex | infra `26aa0c2` | research only | Fix HA3-04a–d before readiness |
+
+## Lane C — evidence and documentation (AbacusAI Bot, DIR-D178)
+| # | Item | Status | Next |
+|---|---|---|---|
+| 1 | Legacy action inventory | **delivered** `abacus/legacy-inventory@87718b4`, attached (DIR-D180) | Runtime crawl belongs to E-10 in the build |
+| 2 | HA3-01 `sp.pop` addition | in progress | Push on an `abacus/` branch |
+| 3 | Superseded-by headers (AUDIT-LEDGER, BRANCH-MAP-001 README, and the others assigned) | in progress | Draft on an `abacus/` branch; Director commits to the records |
 
 ## Auditor queue (GPT-6.2)
-Deltas as they arrive: **LAYOUT-SHELL-001 harness r2**, **SETTLE supplemental `ce61a55`**, EXEC-PARITY plan `1a973c5`, SETTLE design draft 2, WHY-SUBJECT.
+**SPEC-EXPERIMENT-001 freeze review** (draft + Amendment A + A-10 appendix), LAYOUT-SHELL harness r3 when pushed, WATCH-PURITY-QUAL, SETTLE stage D, EXEC-PARITY stage A.
 
 ## M1 exit checklist (TRAJECTORY-001 + frozen amendments; DIR-D150)
 | # | Exit condition | State | Evidence or next step |
