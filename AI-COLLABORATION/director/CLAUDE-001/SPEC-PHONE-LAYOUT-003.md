@@ -3,7 +3,7 @@
 **Author:** Claude, Development Director. **Date:** 2026-12-04. **Authority:** DIR-D162, D164, D165, D166 (Owner approval; pinch to zoom required).
 **Supersedes:** the *placement* requirements of SPEC-PHONE-LAYOUT-002 (L-01–L-08). **Keeps:** L-09 (destructive-modal accessibility), L-10 (returning-player guidance), the PL-H01 status rules (PASS / FAIL / N/A / INCONCLUSIVE; an applicable INCONCLUSIVE blocks green), the strict hit grid, and every PHONE-FIT contract.
 **Design reference:** LAYOUT-DIRECTION-001 and the Owner-approved mockup (`evidence/layout-mockup-001/`, https://claude.ai/artifact/T5wGLtkmJHCe1ReZzgLQ5r). The mockup fixes structure and flow, not pixel values or colours.
-**Status:** draft for GPT-6.2 review. Two candidates, built in order.
+**Status: candidate A FROZEN (DIR-D169)**, GPT-6.2 freeze confirmation; Amendment A overrides any conflicting original wording (notably A2's "scoped" tool language and A3's unconditional pinch language). Candidate B: outline only, not authorized.
 
 ---
 
@@ -103,3 +103,9 @@ Fixtures: a real mature world (towns, lineages, realms, events, saves), a barren
 **A-8, containment (LS-F08).** "Presentation only" means **no change to existing authoritative action semantics**. Permitted: DOM placement and visibility, tray state and focus, gesture discrimination, camera navigation, the read-only Journal, existing save-status presentation, unchanged action routing. Reserved for B: new targeting, any Apply transaction, changed effects or costs, persistent experiment records, new ledger writes, save schema, preview/cancel redesign. **A file allowlist** is declared in the preflight; any diff to mixed-ownership files (`input.js`, `powers.js`, `places.js`, `mapui.js`, `view.js`, `story.js`) gets a line-by-line justification. S-10 adds: on matched paused worlds, opening, closing and browsing every tray leaves authoritative state, energy and RNG identical (`Saves.hash(Saves.snapshot())` plus energy plus RNG state); deliberate legacy actions produce the same state as on main. Control: a tray open that consumes RNG or changes a field must fail. Every planted control earns credit only when its matched clean control passes and the intended assertion fails.
 
 **B, direct extinction.** When EXPERIMENT-001 ships, "kill species" disappears from **every player-facing path**, not only the Experiment flow. Developer/lab tools are out of scope and labelled as such. B's full spec will cover atomic Apply, target and affordability revalidation, exactly-once identity, pure preview, cancel, measured follow-ups, save/reload, honest multi-cause uncertainty, and the first-tap mutation in move-land and move-plants (`powers.js:99–100`).
+
+## Freeze notes for the harness (DIR-D169, binding; from GPT-6.2's confirmation)
+- **Precedence:** Amendment A overrides conflicting original text.
+- **Armed mode:** Cancel disarms; it does **not** roll back an already-committed first stage of a legacy two-step action (move land, move plants), and the copy must not imply it does. After disarming, ordinary pinch navigation works again (test it).
+- **Carried-over planted controls**, accepted earlier and still required: S-06 dock clipped or entering the safe area during a Safari toolbar change; S-08 advice reverting on the third refresh, and guidance not clearing after a successful load; S-09 keyboard focus escaping, and Cancel performing the destructive action; S-11 one desktop assertion false while the aggregate looks fine.
+- **Time long press:** toggles play **exactly once**, with no tray opening afterwards and no second toggle.
