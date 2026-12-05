@@ -1,0 +1,41 @@
+{
+  "classification": "CORE-MODEL",
+  "protocol": "DIR-D176 §13",
+  "referenceRevision": "051d63b7c7296cef1b72a564df51c5300d0551ba",
+  "sourceRevision": "ce61a5541ee73edebe04fe816b2a74154ade64e9",
+  "environment": {
+    "ok": false,
+    "reasons": [
+      "platform win32 ≠ linux",
+      "node 24.22.3 ≠ 24.23.0",
+      "v8 13.6.233.17-node.63 ≠ 13.6.233.17-node.66"
+    ],
+    "environment": {
+      "node": "24.22.3",
+      "v8": "13.6.233.17-node.63",
+      "platform": "win32",
+      "arch": "x64",
+      "acorn": "8.19.0",
+      "execPath": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1201-1055-0_26.1201.1055.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+      "nodeBinarySha256": "62221a1f7c1ab875f9809782c2ebb1a21e090a059f887126bf42ed95a551943b"
+    },
+    "executed": false,
+    "skipped": [
+      "exact-world assertion"
+    ]
+  },
+  "fixtures": [
+    "settled",
+    "mature",
+    "wartorn",
+    "realms",
+    "ancient"
+  ],
+  "horizons": [
+    0,
+    1,
+    5,
+    10,
+    30
+  ]
+}

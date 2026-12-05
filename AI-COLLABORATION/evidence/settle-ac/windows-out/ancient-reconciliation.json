@@ -1,0 +1,379 @@
+{
+  "revision": "ce61a5541ee73edebe04fe816b2a74154ade64e9",
+  "sourceSha256": "a0f47d317f1470e403c9f54c0e802cb5a29af83a70213257abd5072a2d2aae24",
+  "year": 443,
+  "step": 21284,
+  "operation": "initialization",
+  "births": 0,
+  "originalTowns": [
+    {
+      "id": 1,
+      "sp": 16,
+      "size": 488,
+      "target": null
+    },
+    {
+      "id": 2,
+      "sp": 16,
+      "size": 488,
+      "target": null
+    },
+    {
+      "id": 3,
+      "sp": 16,
+      "size": 488,
+      "target": null
+    },
+    {
+      "id": 4,
+      "sp": 16,
+      "size": 488,
+      "target": null
+    },
+    {
+      "id": 5,
+      "sp": 16,
+      "size": 488,
+      "target": null
+    },
+    {
+      "id": 6,
+      "sp": 16,
+      "size": 488,
+      "target": null
+    },
+    {
+      "id": 7,
+      "sp": 16,
+      "size": 488,
+      "target": null
+    },
+    {
+      "id": 8,
+      "sp": 16,
+      "size": 488,
+      "target": null
+    },
+    {
+      "id": 9,
+      "sp": 16,
+      "size": 488,
+      "target": null
+    },
+    {
+      "id": 10,
+      "sp": 16,
+      "size": 488,
+      "target": null
+    },
+    {
+      "id": 11,
+      "sp": 16,
+      "size": 488,
+      "target": null
+    }
+  ],
+  "observedTowns": [
+    {
+      "id": 1,
+      "sp": 16,
+      "size": 746,
+      "target": 1519
+    },
+    {
+      "id": 2,
+      "sp": 16,
+      "size": 662,
+      "target": 1184
+    },
+    {
+      "id": 3,
+      "sp": 16,
+      "size": 684,
+      "target": 1271
+    },
+    {
+      "id": 4,
+      "sp": 16,
+      "size": 705,
+      "target": 1356
+    },
+    {
+      "id": 5,
+      "sp": 16,
+      "size": 601,
+      "target": 938
+    },
+    {
+      "id": 6,
+      "sp": 16,
+      "size": 747,
+      "target": 1524
+    },
+    {
+      "id": 7,
+      "sp": 16,
+      "size": 772,
+      "target": 1625
+    },
+    {
+      "id": 8,
+      "sp": 16,
+      "size": 747,
+      "target": 1526
+    },
+    {
+      "id": 9,
+      "sp": 16,
+      "size": 675,
+      "target": 1237
+    },
+    {
+      "id": 10,
+      "sp": 16,
+      "size": 388,
+      "target": 90
+    },
+    {
+      "id": 11,
+      "sp": 16,
+      "size": 662,
+      "target": 1186
+    },
+    {
+      "id": 12,
+      "sp": 16,
+      "size": 0,
+      "target": null
+    }
+  ],
+  "lineages": [
+    {
+      "id": 11,
+      "name": "Krill",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 12,
+      "name": "Shark",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 14,
+      "name": "Woolback",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 15,
+      "name": "Stalker",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 16,
+      "name": "Gripper",
+      "observedResidents": 7389,
+      "towns": [
+        {
+          "id": 1,
+          "observedResidents": 746
+        },
+        {
+          "id": 2,
+          "observedResidents": 662
+        },
+        {
+          "id": 3,
+          "observedResidents": 684
+        },
+        {
+          "id": 4,
+          "observedResidents": 705
+        },
+        {
+          "id": 5,
+          "observedResidents": 601
+        },
+        {
+          "id": 6,
+          "observedResidents": 747
+        },
+        {
+          "id": 7,
+          "observedResidents": 772
+        },
+        {
+          "id": 8,
+          "observedResidents": 747
+        },
+        {
+          "id": 9,
+          "observedResidents": 675
+        },
+        {
+          "id": 10,
+          "observedResidents": 388
+        },
+        {
+          "id": 11,
+          "observedResidents": 662
+        },
+        {
+          "id": 12,
+          "observedResidents": 0
+        }
+      ],
+      "original": [
+        {
+          "id": 1,
+          "sp": 16,
+          "size": 488,
+          "target": null
+        },
+        {
+          "id": 2,
+          "sp": 16,
+          "size": 488,
+          "target": null
+        },
+        {
+          "id": 3,
+          "sp": 16,
+          "size": 488,
+          "target": null
+        },
+        {
+          "id": 4,
+          "sp": 16,
+          "size": 488,
+          "target": null
+        },
+        {
+          "id": 5,
+          "sp": 16,
+          "size": 488,
+          "target": null
+        },
+        {
+          "id": 6,
+          "sp": 16,
+          "size": 488,
+          "target": null
+        },
+        {
+          "id": 7,
+          "sp": 16,
+          "size": 488,
+          "target": null
+        },
+        {
+          "id": 8,
+          "sp": 16,
+          "size": 488,
+          "target": null
+        },
+        {
+          "id": 9,
+          "sp": 16,
+          "size": 488,
+          "target": null
+        },
+        {
+          "id": 10,
+          "sp": 16,
+          "size": 488,
+          "target": null
+        },
+        {
+          "id": 11,
+          "sp": 16,
+          "size": 488,
+          "target": null
+        }
+      ],
+      "status": "reconciled",
+      "initializedU": 0,
+      "assumedNativeResidents": 7389,
+      "assumption": "observed town size assigned to founding lineage"
+    },
+    {
+      "id": 18,
+      "name": "Zelhyon",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 23,
+      "name": "Osnoron",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 33,
+      "name": "Pelilon",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 38,
+      "name": "Pelqueron",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 59,
+      "name": "Tornoron",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 64,
+      "name": "Torjunon",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    }
+  ]
+}

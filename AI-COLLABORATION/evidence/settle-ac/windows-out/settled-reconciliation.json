@@ -1,0 +1,173 @@
+{
+  "revision": "ce61a5541ee73edebe04fe816b2a74154ade64e9",
+  "sourceSha256": "ae9964246946508b2887c4ea8c96cebe589238c083689ef5c70b387d0dfa1961",
+  "year": 45,
+  "step": 2180,
+  "operation": "initialization",
+  "births": 0,
+  "originalTowns": [
+    {
+      "id": 1,
+      "sp": 16,
+      "size": 74,
+      "target": null
+    },
+    {
+      "id": 2,
+      "sp": 16,
+      "size": 74,
+      "target": null
+    },
+    {
+      "id": 3,
+      "sp": 16,
+      "size": 0,
+      "target": null
+    }
+  ],
+  "observedTowns": [
+    {
+      "id": 1,
+      "sp": 16,
+      "size": 238,
+      "target": 732
+    },
+    {
+      "id": 2,
+      "sp": 16,
+      "size": 169,
+      "target": 452
+    },
+    {
+      "id": 3,
+      "sp": 16,
+      "size": 116,
+      "target": 466
+    }
+  ],
+  "lineages": [
+    {
+      "id": 11,
+      "name": "Krill",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 12,
+      "name": "Shark",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 13,
+      "name": "Grazer",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 14,
+      "name": "Woolback",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 15,
+      "name": "Stalker",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 16,
+      "name": "Gripper",
+      "observedResidents": 523,
+      "towns": [
+        {
+          "id": 1,
+          "observedResidents": 238
+        },
+        {
+          "id": 2,
+          "observedResidents": 169
+        },
+        {
+          "id": 3,
+          "observedResidents": 116
+        }
+      ],
+      "original": [
+        {
+          "id": 1,
+          "sp": 16,
+          "size": 74,
+          "target": null
+        },
+        {
+          "id": 2,
+          "sp": 16,
+          "size": 74,
+          "target": null
+        },
+        {
+          "id": 3,
+          "sp": 16,
+          "size": 0,
+          "target": null
+        }
+      ],
+      "status": "reconciled",
+      "initializedU": 2637,
+      "assumedNativeResidents": 523,
+      "assumption": "observed town size assigned to founding lineage"
+    },
+    {
+      "id": 17,
+      "name": "Flitter",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 20,
+      "name": "Roshyax",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    },
+    {
+      "id": 24,
+      "name": "Iljunax",
+      "observedResidents": 0,
+      "towns": [],
+      "original": [],
+      "status": "unmapped",
+      "initializedU": null,
+      "assumedNativeResidents": null
+    }
+  ]
+}
