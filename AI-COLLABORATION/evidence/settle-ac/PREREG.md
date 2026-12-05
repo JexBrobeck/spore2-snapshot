@@ -39,3 +39,10 @@ Stage B runs N₀ = 1,000, 3,160 and 10,000, plus U = K, labelled **hypothetical
 - **R3.** Later absorption changes ownership. The old owner's native residents become guests of their original lineage, and each lineage retains its population.
 - **R4.** Roster replacement on seeding preflights all retirements and commits all or none.
 - **R5.** Sack mortality σ = 10% is an exploratory modeling assumption. Apply it pro rata to natives and guests, transfer through the existing 0.5 migration, and return everyone remaining to their own U. Hold σ fixed.
+
+## DIR-D160 citation corrections
+
+- **PR-F01.** The Aché denominator in Gurven and Kaplan Table 1 is 16,105 person-years. The crude rate is 353 / 16,105 = 2.192%/yr. The Aché, Hiwi, and Hadza cohorts are illustrative observations. The same table also includes crude rates above 4%.
+- **PR-F02.** Schmidt, Gehlen and Zimmermann's 0.0191/km² estimate is for the southwestern European core. The paper also reports 0.0083/km² for the northern core and approximately 0.0025/km² over the wider territory. Silva et al.'s 0.06/km² is model-derived.
+
+All frozen bands and arms remain unchanged. GPT-6.2 has approved §12. Stage B–C execution still requires the Director's acceptance of the Stage A conservation evidence.
