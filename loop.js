@@ -18,8 +18,10 @@
   /** A world's unwatched roamer, made on its first visit. Both step paths use this, so a step finished in halves visits it exactly as a whole step does. */
   function roamerOf(q) { let R = roamers.get(q); if (!R) roamers.set(q, R = new CloseUp.Roamer(q)); return R; }
   function stepAll() {
-    /* build 81: the watched planet's steps may come in halves (its year's work, then its climate), so a frame need not carry both; a half step
-       returns false, the clock does not count it, and the other worlds, the roamers, the calendar and the energy wait for the whole step */
+    /* build 81: the watched planet's steps may come in halves (its year's work, then its climate), so a frame need not carry both. The first
+       call steps every other claimed world (and its roamer) in full and leaves the watched world half done; it returns false and the clock
+       does not count it. The completing call finishes that world's climate and its roamer visit; only then do the calendar and the energy
+       advance, once (SSA-A04 corrected this description: the other worlds do not wait for the whole step, the calendar and energy do). */
     /* SYSTEM-STEP-ATOMICITY-001 (EP-B-F01, EP-B-F02): the unfinished half belongs to the world that started it, not to whichever world
        the player is looking at now. The owner is read from the worlds themselves (each keeps its own _half, saved with it), so a selection
        change, a save or a reload cannot hand the rest of the transaction to the wrong world: before this, switching worlds between the two
