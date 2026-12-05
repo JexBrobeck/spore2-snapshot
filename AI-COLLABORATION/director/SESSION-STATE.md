@@ -40,7 +40,7 @@ Deltas as they arrive: **PHONE-FIT r2 `6ac13a1`** (rebased onto `602af10`), SETT
 | 3 | SAVE-SAFETY concurrent saves | **measured** | Codex `4d414cf`: two tabs, B's manual slot survives, the single shared autosave is last-writer-wins (UX note, not a loss of a manual save) |
 | 4 | GATE-RECORD-001 | **done** | merged `dda1d64` |
 | 5 | Watching never changes the world (passive vs Roamer) | **identified paths closed** | WP-F01–F04a merged `3a27c8e`. Still needed: one consolidated qualification run on the final M1 pin (whole-world fingerprint and RNG unchanged across a long passive watch; Roamer still effective) |
-| 6 | PHONE-FIT | **in audit** | r2 `6ac13a1` |
+| 6 | PHONE-FIT | **one narrow correction** | r2 `6ac13a1`: PF-R2-F01 (P2, stale deferred save message), DIR-D151 |
 | 7 | WHY-SUBJECT (Why? never contradicts itself) | **in progress** | r2 narrow round (WS-F01–F03), stacked on PHONE-FIT |
 | 8 | PHONE-LAYOUT-002 (incl. L-09) | **not started** | harness draft first, then the build, after WHY-SUBJECT |
 | 9 | Corrupt-save rejection; old save → new build | **done (existing)** | `t_saves_model`, `v_saves` (v89 upgrade, refusals) |
