@@ -53,3 +53,10 @@ Written 09:10 CST from the remote heads at the time (main `bad45ff`, director `b
 - A failed full tier after a merge stops the next merge until it is explained (DIR-D130).
 - Any P1 found on the deployed origin re-opens row 12.
 - If the shell build runs past the session, M1 closes at the next session. Nothing else is added to M1.
+
+## 6. Update 09:50 (DIR-D184), after the team's responses and GPT's audit
+
+- GPT: EXEC-PARITY A **approved**; SETTLE D **approved with notes** (production held); EXPERIMENT **returned for the appendix only**.
+- Freebuff's audit response came from a stale workspace (2 Dec documents). Its code lane is current: harness r3 `e0ca84b` is pushed and goes to GPT now. It is reoriented in its relay.
+- Codex's M1 task is unchanged (Windows full page tier on `bad45ff` and `f51906c`). After that: SD-N06, then SD-N01. Stage B stays at design review.
+- Abacus: inventory v4 (EX-I01/I02 + the slider ruling) takes priority over the packet skeletons.
