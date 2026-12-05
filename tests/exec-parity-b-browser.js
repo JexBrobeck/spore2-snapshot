@@ -128,10 +128,18 @@ function instrumentLoop(source) {
   source = replacePinned(source, 'function stepAll() {', `const stageBObserver = (${createProbe.toString()})(${encoder});
   function stepAll(source) { return stageBObserver.observeAttempt(source, stepAllOriginal); }
   function stepAllOriginal() {`);
-  source = replacePinned(source, 'if (R) R.step(6);',
-    'if (R) stageBObserver.observeRoamer(R, planet, 6, () => R.step(6));');
-  source = replacePinned(source, 'R.step(6); } /* and somewhere',
-    'stageBObserver.observeRoamer(R, b.planet, 6, () => R.step(6)); } /* and somewhere');
+  if (source.includes('function roamerOf(')) {
+    /* SYSTEM-STEP-ATOMICITY-001: both paths visit through roamerOf(); each visit is observed exactly once, on the world that owns it. */
+    source = replacePinned(source, '{ b.planet.step(); roamerOf(b.planet).step(6); }',
+      '{ b.planet.step(); const R = roamerOf(b.planet); stageBObserver.observeRoamer(R, b.planet, 6, () => R.step(6)); }');
+    source = replacePinned(source, 'roamerOf(b.planet).step(6); } /* and somewhere',
+      '{ const R = roamerOf(b.planet); stageBObserver.observeRoamer(R, b.planet, 6, () => R.step(6)); } } /* and somewhere');
+  } else {
+    source = replacePinned(source, 'if (R) R.step(6);',
+      'if (R) stageBObserver.observeRoamer(R, planet, 6, () => R.step(6));');
+    source = replacePinned(source, 'R.step(6); } /* and somewhere',
+      'stageBObserver.observeRoamer(R, b.planet, 6, () => R.step(6)); } /* and somewhere');
+  }
   source = replacePinned(source, 'step: () => stepAll(),', "step: () => stepAll('manual'),");
   source = replacePinned(source, 'if (stepAll() !== false)', "if (stepAll('manual') !== false)");
   return replacePinned(source,
