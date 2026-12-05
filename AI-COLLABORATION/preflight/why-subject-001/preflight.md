@@ -1,40 +1,110 @@
-# Preflight — WHY-SUBJECT-001
+# Preflight — WHY-SUBJECT-001 (correction round r2)
 
-**Base:** `61b09cd` (the commit this branch was cut from). **Branch:** `why-subject-001`.
-**File changed:** `story.js` only. `sim.js`, `culture.js`, `saves.js`, `speech.js`, `tests/` and `references/` are byte-identical.
+**Base:** `6ac13a1` — `candidate/phone-fit-001-r2`, the rebased PHONE-FIT head. This round is **stacked** on it at DIR-D149;
+the isolated candidate (`68e393d`) was cut from `61b09cd`.
+**Branch:** `candidate/why-subject-001-r2` (`68e393d` replayed onto `6ac13a1`).
+**Candidate:** this commit. **Working tree:** `story.js` and this preflight directory only.
+**Protected:** `sim.js`, `culture.js`, `saves.js`, `speech.js`, `tests/`, `references/` — unchanged by this delta
+(`git diff --name-only BASE_SHA -- sim.js culture.js saves.js speech.js tests references` is empty; BASE_SHA is `6ac13a1`,
+defaulted to `HEAD~1`).
 
-## What changed
+## 1. What changed (the WHY-SUBJECT change, replayed)
 
-1. `candidates()` now passes `{type:'climate', what:'rain'}` for "Rain on land" and `what:'plants'` for "Plant cover" (both previously `what:'T'`). No line, order, `pick` or key changed.
-2. `explainClimate()` understands `what:'rain'`: observation is the `landRain` series; temperature, sea level and ice are offered as immediate causes only when they moved past the same-style thresholds (0.2 °C, 4 m, 0.01). If none moved it sets the honest "nothing recorded" note instead of inventing a cause.
-3. `explainClimate()` understands `what:'plants'`: it reuses the existing `underlying(P, 'plants', …)` explanation (rain, warmth, CO2) as the immediate cause.
-4. Grammar: a `years(n)` helper is used by every candidate line; `n === 1` prints "1 year", everything else "N years". Display only.
+1. `candidates()` passes `{type:'climate', what:'rain'}` for "Rain on land" and `what:'plants'` for "Plant cover" (both
+   previously `what:'T'`). No line, order, `pick` or key changed.
+2. `explainClimate()` understands `what:'rain'`: the observation is the `landRain` series; temperature, sea level and ice
+   are offered as causes only when they moved past the same-style thresholds (0.2 °C, 4 m, 0.01).
+3. `explainClimate()` understands `what:'plants'`: it reuses the existing `underlying(P, 'plants', …)` explanation.
+4. Grammar: `years(n)` prints "1 year" for one year, "N years" otherwise. Display only.
 
-No simulation state is read differently or written; story.js still reads `P.hist` and the live lists.
+`story.js` still only reads `P.hist` and the live lists. PHONE-FIT's two touch guards (700 ms view watcher, 1,500 ms strip
+refresh) are present on this branch — the commit was replayed onto PHONE-FIT, not merged over it.
 
-## Acceptance checks — `check-why-subject.js`
+## 2. Correction round — GPT-6.2's three findings (`GPT-6.2-AUDIT-WHY-SUBJECT-68e393d.md`)
 
-Run (Chromium, 430×932, touch, DPR 2):
+### WS-F01 (P2) — the rainfall answer contradicted itself
 
-```
-NODE_PATH=/tmp/pw/node_modules CHROME_PATH=<chromium> W=430 H=932 bun tests/serve.js AI-COLLABORATION/preflight/why-subject-001/check-why-subject.js
-```
+`explainClimate()` appended `explainClimateStep()` as an **Immediate cause** whenever the specific branch had produced
+none, so a rainfall sheet could say "more CO₂ in the air" and "No clear cause recorded" in the same card, and could cite
+the same ice evidence as both the immediate and the underlying cause.
 
-The script loads `living`, `ancient`, `wartorn`, runs a fresh world for 30 s at ×16, and builds a one-year rain/plant scenario on the loaded history (1000→700 mm, 60→40 cover) so both lines exist deterministically.
+The correction is structural, in `explainClimate()` only:
 
-| Check | Candidate | Base `61b09cd` |
+- `cited` starts with the subject's own measure and grows by each step's evidence. A step's evidence is filtered against it,
+  so no measure is cited twice across causal levels (the old ice-only filter is now the general rule).
+- A step left with no evidence of its own is not a cause and is dropped.
+- The general climate chain may be an **immediate** cause only for the climate measures it explains (T, sea, ice). For
+  rain and plant cover it may only be an **underlying** cause behind a cause that measure actually has — so a rainfall
+  history with no weather cause says so and stays silent about CO₂.
+- `res.none` is deleted whenever `steps` ends non-empty, so the card cannot claim a cause and deny one at once.
+
+| Controlled history | Candidate | Pre-fix `68e393d` |
 |---|---|---|
-| WS-01 every climate line names its own measure | **PASS** (3 climate lines, 0 mismatches) | **FAIL** — Plant cover and Rain on land both `{type:'climate', what:'T'}` |
-| WS-02 rain line's What happened cites `landRain` with the line's 1,000→700 | **PASS** — "Rain on land: 1,000 mm in year 39 → 700 mm in year 40 (-30%)" | **FAIL** — "Global mean temperature: steady" |
-| WS-03 plant-cover line opens the plants explanation | **PASS** — "Plant cover on land: falling", step "drier land" | **FAIL** — "Global mean temperature: steady" |
-| WS-04 singular/plural years | **PASS** | **FAIL** — "in 1 years" |
-| WS-05 identical candidate keys and order for the same scenario | **PASS** — `["ord:Plant cover","ord:Rain on land"]` | **PASS** — same keys on base |
-| WS-06 protected files and world fingerprint | **PASS** — `git diff` empty for protected paths; save hash unchanged after opening six sheets | **PASS** |
+| Rain 1,000→700 mm; T, sea, ice steady; CO₂ 280→380 ppm | No step. "No clear cause recorded …" | **FAIL** — Step "more CO2 in the air" *and* "No clear cause recorded" |
+| Rain 1,000→700 mm; ice 0.10→0.20; CO₂ steady | One step (ice). No path cited twice | **FAIL** — ice cited as immediate *and* underlying |
+| Plant cover 0.6→0.4, rain 1,000→700 mm | "drier land" citing `landRain` | same (already correct) |
 
-Logs: `checks.log` (candidate, 6 passed / 0 failed), `checks-base.log` (base, 2 passed / 4 failed). The required negative control holds: **WS-01, WS-02 and WS-03 fail on base**.
+### WS-F02 (P3) — the plant-cover fixture used invalid units
 
-## Notes / limitations
+`plants` is a fraction; the old synthetic fixture wrote `60`/`40` and the sheet displayed **6000% → 4000%**. The fixture now
+writes `0.6`/`0.4`, and WS-03 asserts the displayed **"60%" → "40%"** and rejects `6000%`/`4000%`, not just the title.
+This was a test defect: the production percentage conversion was already correct.
 
-- The rain/plant lines were exercised with a synthetic one-year history because no fixture currently emits those lines on its own; the subject mapping is the actual production path (`Story.candidates` → `Story.explain`), and the negative control fails on the base exactly there.
-- `underlying('plants')` already existed; WS-03 confirms it is reached, not a new explanation.
-- No change to `pick`, `ORDER`, keys, line text (apart from the year grammar) or chosen lines.
+### WS-F03 (P3) — coverage and sheet opening
+
+- **WS-07 (new):** a deterministic matrix over every climate measure — T, sea level, ice cover, rain, plant cover — with a
+  controlled two-record history each. Every row must name its own subject in the title **and** open its sheet with the same
+  title, and must not carry `steps` and `none` together. Before this round only three measures were exercised.
+- **Sheet opening is now asserted, not assumed.** WS-02, WS-03, WS-06 and WS-07 call `Story.show()` and require the
+  `.st-why` card to be visible with the expected title; a throw is reported and fails the check. WS-06 used to swallow
+  exceptions with `try { … } catch (e) {}`, so a sheet that never opened still earned purity credit; it now requires every
+  sheet to open and still leaves the world fingerprint byte-identical.
+- **WS-05** no longer compares one hard-coded key sequence: it compares all five captured scenarios (living, ancient,
+  wartorn, a fresh world after 30 s at ×16, and the synthetic rain/plant scenario) against `keys-base.json`, captured from
+  the **pre-fix build** with `CAPTURE=1`.
+
+## 3. Acceptance checks — matrix
+
+Runner: `tests/serve.js` (Chromium, `hasTouch`, `isMobile`, DPR 2), this directory's `check-why-subject.js`.
+Exit codes per `tests/runner-gate.js` (0 every check passed, 1 anything failed, 2 infrastructure).
+
+| Viewport | Result | Log |
+|---|---|---|
+| 360×740 | **9 passed, 0 failed**, exit 0 | `checks-360x740.log` |
+| 400×850 (gate size) | **9 passed, 0 failed**, exit 0 | `checks-400x850.log` |
+| 430×932 | **9 passed, 0 failed**, exit 0 | `checks-430x932.log` |
+| 1400×850 (desktop) | **9 passed, 0 failed**, exit 0 | `checks-desktop-1400x850.log` |
+
+The nine checks are WS-01, WS-02, WS-03, WS-04, WS-05, WS-06, WS-F01a, WS-F01b and WS-07. `page errors: none` in every run.
+
+## 4. Negative control — the new checks fail on the old code
+
+The same harness was run in a detached worktree at the pre-fix candidate `68e393d` (`checks-prefix-430x932.log`):
+
+| Check | Pre-fix `68e393d` |
+|---|---|
+| WS-F01a | **FAIL** — "more CO2 in the air" beside "No clear cause recorded" |
+| WS-F01b | **FAIL** — ice cited as immediate and underlying |
+| WS-07 | **FAIL** — the rain row is inconsistent |
+| WS-01…WS-06 | pass (subject mapping, grammar, keys, protected files) |
+
+`runner: 6 passed, 3 failed — FAILED`. The three corrections are therefore discriminating, not decorative: they name
+exactly the defects the audit confirmed by execution.
+
+The original base control still stands from the isolated round (`checks-base.log`, base `61b09cd`): WS-01, WS-02 and WS-03
+fail there, because plant cover and rain both opened the temperature subject. `checks.log` is that round's candidate log.
+
+## 5. Not checked / limitations
+
+- **WebKit was not run this round.** `tests/serve.js` launches Chromium only, and this delta is explanatory text in
+  `story.js` — no touch handling, no layout. The phone matrix above is Chromium at four widths; a WebKit pass would add
+  nothing this change can affect, and it is stated rather than implied.
+- **The strip line still prints the fraction.** "Plant cover falling: 0.6 → 0.4 in 1 year." while the sheet prints
+  60% → 40%. That is how `mv()` has always formatted plant cover (no unit passed) and is outside this round's three
+  findings; recorded here as an observation for a later round rather than changed silently.
+- **The fresh-world scenario** is the simulation's own output after 30 s at ×16. Its keys matched `keys-base.json` in all
+  six runs of this round (four matrix runs, the desktop run and the pre-fix control), so WS-05 is stable on this host, but
+  it is not a synthetic fixture and a future simulation change would legitimately move it.
+- **`keys-base.json` provenance:** captured from `68e393d` with `CAPTURE=1` on this host. It proves the selection is
+  unchanged; it is not an independent oracle.
+- No simulation, reference, fixture or protected file is touched. No new climate equations.

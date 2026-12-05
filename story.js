@@ -81,16 +81,32 @@
     const obs = evHist(P, key[1], [key[0]], n, key[2]); if (!obs) return { title: key[1], observation: 'Not enough years recorded yet to say.', none: NONE, steps: [] };
     const d = Math.sign(change(obs)), res = { title: `${key[1]}: ${d > 0 ? 'rising' : d < 0 ? 'falling' : 'steady'}`, observation: evText(obs), obs, steps: [] };
     if (!d || Math.abs(change(obs)) < (key[0] === 'T' ? 0.2 : key[0] === 'sea' ? 4 : key[0] === 'landRain' ? 0.5 : 0.005)) { res.none = 'It has barely changed, so there is nothing to explain.'; return res; }
+    /* WS-F01: each level keeps its own evidence. The measure itself, and every measure a closer cause already cited, cannot be
+       cited again one level back; a step left with nothing of its own is not a cause. And the general climate chain is never
+       promoted into an immediate cause for a measure that has its own answer, which is how a rainfall sheet came to claim
+       "more CO2 in the air" and "no clear cause recorded" at the same time. */
+    const cited = [key[0]], push = (role, st) => {
+      if (!st) return; st.role = role;
+      if (st.ev) st.ev = st.ev.filter(e => e && e.path && !cited.includes(e.path[0]));
+      if (!st.ev || !st.ev.length) return;
+      for (const e of st.ev) cited.push(e.path[0]);
+      res.steps.push(st);
+    };
     if (key[0] === 'landRain') {
       const t = evHist(P, 'Global mean temperature', ['T'], n, ' °C'), sea = evHist(P, 'Sea level', ['sea'], n, ' m'), ice = evHist(P, 'Ice cover', ['ice'], n, '%'), cs = [];
       if (t && Math.abs(change(t)) >= 0.2) cs.push([t, change(t) > 0 ? 'a warmer world holds more water in the air' : 'a cooler world holds less water in the air']);
       if (sea && Math.abs(change(sea)) >= 4) cs.push([sea, change(sea) > 0 ? 'a higher sea' : 'a lower sea']);
       if (ice && Math.abs(change(ice)) >= 0.01) cs.push([ice, change(ice) > 0 ? 'more ice reflecting sunlight' : 'less ice reflecting sunlight']);
-      if (cs.length) res.steps.push({ role: 'Immediate cause', text: cs.map(x => x[1]).join(', '), ev: cs.map(x => x[0]) }); else res.none = NONE;
-    } else if (key[0] === 'plants') { const u = underlying(P, 'plants', n, d); if (u) { u.role = 'Immediate cause'; res.steps.push(u); } }
-    else if (key[0] !== 'T') { const t = evHist(P, 'Global mean temperature', ['T'], n, ' °C'); if (t && Math.abs(change(t)) >= 0.2) res.steps.push({ role: 'Immediate cause', text: key[0] === 'sea' ? (change(t) > 0 ? 'a warmer world: ice sheets on land melt into the sea' : 'a colder world: ice sheets on land take water from the sea') : (change(t) > 0 ? 'a warmer world melts ice' : 'a colder world freezes more'), ev: [t] }); }
-    const u = explainClimateStep(P, n); if (u) { u.role = res.steps.length ? 'Underlying cause' : 'Immediate cause'; if (key[0] === 'ice') u.ev = u.ev.filter(e => e.path[0] !== 'ice'); if (u.ev.length) res.steps.push(u); }
-    if (!res.steps.length) res.none = NONE;
+      if (cs.length) push('Immediate cause', { text: cs.map(x => x[1]).join(', '), ev: cs.map(x => x[0]) });
+    } else if (key[0] === 'plants') {
+      const u = underlying(P, 'plants', n, d);
+      /* its own "not recorded" answer is a step with no evidence to duplicate, and it stands alone */
+      if (u && u.ev && u.ev.length) push('Immediate cause', u); else if (u) { u.role = 'Immediate cause'; res.steps.push(u); }
+    }
+    else if (key[0] !== 'T') { const t = evHist(P, 'Global mean temperature', ['T'], n, ' °C'); if (t && Math.abs(change(t)) >= 0.2) push('Immediate cause', { text: key[0] === 'sea' ? (change(t) > 0 ? 'a warmer world: ice sheets on land melt into the sea' : 'a colder world: ice sheets on land take water from the sea') : (change(t) > 0 ? 'a warmer world melts ice' : 'a colder world freezes more'), ev: [t] }); }
+    const generic = explainClimateStep(P, n);
+    if (generic) { if (res.steps.some(st => (st.ev || []).length)) push('Underlying cause', generic); else if (key[0] !== 'landRain' && key[0] !== 'plants') push('Immediate cause', generic); }
+    if (!res.steps.length) res.none = NONE; else delete res.none;
     return res;
   }
   function explainTown(P, id, n) {
