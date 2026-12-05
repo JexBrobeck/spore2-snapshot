@@ -1,0 +1,37 @@
+[
+  {
+    "fixture": "settled",
+    "treeBytes": 3770369,
+    "treeSha256": "dcb3713a27dad49b346d2e045fca4d3f97674f1c3fb1e3937499beb19bee426c",
+    "encodedBytes": 1217401,
+    "encodedSha256": "a416075d490ec49351f414a804c2e86d11ae8aaec2f7f74f8db4918656222a8e"
+  },
+  {
+    "fixture": "mature",
+    "treeBytes": 3984863,
+    "treeSha256": "c17ee556217caa8db24ed7d7740741eae6c2f16df51c8153919d05fa6925b552",
+    "encodedBytes": 1297521,
+    "encodedSha256": "b94700ac3cccecca1f4770c0c3043026b63f72210645c3576873267ad2411349"
+  },
+  {
+    "fixture": "wartorn",
+    "treeBytes": 4314931,
+    "treeSha256": "8975c4ecd75456573fc6a8743bfa272981139f09d0fb925cf15077f3cd3994b3",
+    "encodedBytes": 1466636,
+    "encodedSha256": "bae3743a211058f4ed7a32c141143559c1d278fee4b34ce114bf25e0734a1082"
+  },
+  {
+    "fixture": "realms",
+    "treeBytes": 4688887,
+    "treeSha256": "1aab028122c7a5d9e6a2edca9835899134e1e983d66c171f86235f6d88079927",
+    "encodedBytes": 1670219,
+    "encodedSha256": "33e39175110b0deb3890556db9232b3be8351f69e54d7d4820a5ec82c68b0005"
+  },
+  {
+    "fixture": "ancient",
+    "treeBytes": 4259326,
+    "treeSha256": "7429135aa055d5d08a2f9c5376af79a91dc4df4f6a27ddbfc706eb77e7a58aba",
+    "encodedBytes": 1470340,
+    "encodedSha256": "d5f684acfc4cb2e5e7d4ac07fe9cc79e8f64e0938d4ed4c32bf269cca88f32cd"
+  }
+]

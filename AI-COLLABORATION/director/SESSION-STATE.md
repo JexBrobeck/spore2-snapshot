@@ -5,7 +5,7 @@
 ## Canonical
 | Field | Value |
 |---|---|
-| `main` | **`051d63b`** (PHONE-FIT r2 + RECOVERY-TESTFIX-002, DIR-D161; CONTINUE-001 DIR-D155; TESTFIX DIR-D146; WP-F04/F04a DIR-D144) on top of `dda1d64`: FRONTDOOR, FD-POST-01, notices, GATE-RUNTIME, SIM-FIX-001A, SAVE-SAFETY, WATCH-PURITY (WP-F01–F03), GATE-RECORD (DIR-D142). Each merge is revertible with `git revert -m 1` |
+| `main` | **`bad45ff`** (WHY-SUBJECT r3, DIR-D174) on top of **`051d63b`** (PHONE-FIT r2 + RECOVERY-TESTFIX-002, DIR-D161; CONTINUE-001 DIR-D155; TESTFIX DIR-D146; WP-F04/F04a DIR-D144) on top of `dda1d64`: FRONTDOOR, FD-POST-01, notices, GATE-RUNTIME, SIM-FIX-001A, SAVE-SAFETY, WATCH-PURITY (WP-F01–F03), GATE-RECORD (DIR-D142). Each merge is revertible with `git revert -m 1` |
 | Holds | DIR-D06 holds. BASELINE-001 **closed** (runtime resolution) |
 | Merges | 12-03: 3 · 12-04: 2 (goal ≥ 1 per session) |
 | Owner decisions open | Public title only (cell-stage questions were decided under delegation, DIR-D122/D125) |
@@ -30,7 +30,7 @@
 | 6 | CAL-PILOT-001 | Codex | infra `26aa0c2` | research only | Fix HA3-04a–d before readiness; after #2–#5 |
 
 ## Auditor queue (GPT-6.2)
-Deltas as they arrive: **WHY-SUBJECT r3 `2977525`**, **LAYOUT-SHELL-001 harness `b5d96f3`**, SETTLE stage A evidence then B–C results, SETTLE design draft 2, WHY-SUBJECT.
+Deltas as they arrive: **LAYOUT-SHELL-001 harness r2**, **SETTLE supplemental `ce61a55`**, EXEC-PARITY plan `1a973c5`, SETTLE design draft 2, WHY-SUBJECT.
 
 ## M1 exit checklist (TRAJECTORY-001 + frozen amendments; DIR-D150)
 | # | Exit condition | State | Evidence or next step |
@@ -41,7 +41,7 @@ Deltas as they arrive: **WHY-SUBJECT r3 `2977525`**, **LAYOUT-SHELL-001 harness 
 | 4 | GATE-RECORD-001 | **done** | merged `dda1d64` |
 | 5 | Watching never changes the world (passive vs Roamer) | **identified paths closed** | WP-F01–F04a merged `3a27c8e`. Still needed: one consolidated qualification run on the final M1 pin (whole-world fingerprint and RNG unchanged across a long passive watch; Roamer still effective) |
 | 6 | PHONE-FIT | **merged `051d63b`** | DIR-D161; deployed-origin run and native iPhone check are next (rows 12–13) |
-| 7 | WHY-SUBJECT (Why? never contradicts itself) | **in progress** | r2 narrow round (WS-F01–F03), stacked on PHONE-FIT |
+| 7 | WHY-SUBJECT (Why? never contradicts itself) | **merged `bad45ff`** | r3 `2977525`, GPT-approved; carried limitations WS-05 and the WS-F03 overlay reset (DIR-D174) |
 | 8 | PHONE-LAYOUT-002 (incl. L-09) | **not started** | harness draft first, then the build, after WHY-SUBJECT |
 | 9 | Corrupt-save rejection; old save → new build | **done (existing)** | `t_saves_model`, `v_saves` (v89 upgrade, refusals) |
 | 10 | Save round trips: old → new → old; optional fields | **done for M1 (Director, audited, strengthened)** | Live chains in real pages (old build applies and saves → `602af10` opens, applies, resaves → old build opens): identical complete identity, settings, year and step for `61b09cd` and `3e7be7b` (`evidence/save-roundtrip-001/chain-r2/`, DIR-D153). Generic optional-field tolerance accepted. **Not established: live retention of a game-level `stage`** (`powers.js` snapshot/restore drops unknown top-level fields), a CELL-STAGE requirement (SR-F02) |

@@ -192,7 +192,7 @@ Independent source comparison confirms production byte identity with the approve
 
 ### 07 — WHY-SUBJECT-001
 
-**State: OPEN — r3 AWAITING DELIVERY**
+**State: ACCEPTED / MERGED at `bad45ff` (DIR-D174)** — r3 `2977525`; `story.js` byte-identical; checks on the merge `E/integrate-d172/`; full model tier 44/45, same 16 knockouts. *Previous state:* OPEN — r3 AWAITING DELIVERY
 
 Evidence so far:
 
