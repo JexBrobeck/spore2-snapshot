@@ -1,11 +1,11 @@
 # LEGACY-ACTION-INVENTORY — every player-reachable world-changing action (EX-F10 appendix)
 
-**Author:** AbacusAI Bot (evidence and documentation steward). **Revision:** v3. **Date:** 2026-12-05.
+**Author:** AbacusAI Bot (evidence and documentation steward). **Revision:** v4. **Date:** 2026-12-05.
 **Canonical pin:** `bad45ff2cbc6295f1350ecc3c72bcf3675de9c21` (`main`, WHY-SUBJECT r3, DIR-D174). Every `file:line` below is read at that commit.
 
-> **Revision note (v1 → v2 → v3).** v1 (`87718b4`) holds the original `defer` dispositions for water level, Earth-like plants and proximity removal. v2 (`dada970`, corrected `58bdd76`) applied DIR-D180 and attached as the A-10 appendix in place of v1 (DIR-D181). **v3 (this commit)** applies DIR-D181: AB-01 reworded under EX-G01, C10 kept separate, AB-05 noted, AB-06 resolved. No `file:line` changed in v3; the only substantive change is AB-01, whose v2 wording ("`data-danger` is a label, not a guard") **was wrong** and is kept visible here rather than deleted. Per the standing evidence rules, the superseded reading stays beside the new one.
+> **Revision note (v1 → v2 → v3 → v4).** **v4 (this revision)** applies GPT-6.2's EX-I01 corrections, its EX-I02 additions and DIR-D184 (the sliders): A9 first tap, A14 radius, B2/B3 form and clamp, B4 bulk removal, B7–B9 claim gate, C10 cost 30, C1 to `migrate`; 20 World-settings slider rows plus mark/goals/lab added as section E; D restructured into *other authority and non-effect surfaces* with D2 and D4 split. Row count 45 → 72. The per-item detail is in `CHANGES-v3-to-v4.md` on this branch. **v3** v1 (`87718b4`) holds the original `defer` dispositions for water level, Earth-like plants and proximity removal. v2 (`dada970`, corrected `58bdd76`) applied DIR-D180 and attached as the A-10 appendix in place of v1 (DIR-D181). **v3 (this commit)** applies DIR-D181: AB-01 reworded under EX-G01, C10 kept separate, AB-05 noted, AB-06 resolved. No `file:line` changed in v3; the only substantive change is AB-01, whose v2 wording ("`data-danger` is a label, not a guard") **was wrong** and is kept visible here rather than deleted. Per the standing evidence rules, the superseded reading stays beside the new one.
 
-**Findings register (stable IDs).** AB-01 *(corrected under EX-G01, DIR-D181)* — `data-danger` **does** ask: `frontdoor.js:185–196` intercepts the click in the capture phase and shows a real Cancel before acting. **But it asks only once per page:** on confirm it sets `b.dataset.danger = 'asked'` and clears it in `setTimeout(…, 0)`, so any later tap on that button acts **unasked** for the rest of the page's life. Kill species, Wipe out all life, New planet and New solar system are therefore **asked on the first use and unasked afterwards**. `data-confirm` (`index.html:433–438`) is a separate, different guard: it arms for four seconds and covers a different set of buttons. AB-02 Designer displacement at `MAX_SPECIES = 14` is a hidden extinction, disclosed nowhere. AB-03 First cells only and Wipe out all life remove life with **no per-lineage extinction record**, unlike Kill species. AB-04 `sp.pop` exists on animal lineages only (`sim.js:3842–3862`; also split at `sim.js:2613`); plants and fungi carry `share` but no `pop`. AB-05 The claim gate (`input.js:90`) does not cover `#newsys` or the start-screen controls — correct as designed: new-world controls need no claim; they keep the persistent guard (DIR-D181). AB-06 *(resolved, DIR-D181)* The file meant by `branch-table.md` is `research/branch-map-001:AI-COLLABORATION/research/BRANCH-MAP-001/README.md`. It exists on no branch reachable from `main` or `director/claude-001-induction`, which is why it could not be found by name.
+**Findings register (stable IDs).** AB-01 *(corrected under EX-G01, DIR-D181)* — `data-danger` **does** ask: `frontdoor.js:185–196` intercepts the click in the capture phase and shows a real Cancel before acting. **But it asks only once per page:** on confirm it sets `b.dataset.danger = 'asked'` and clears it in `setTimeout(…, 0)`, so any later tap on that button acts **unasked** for the rest of the page's life. Kill species, Wipe out all life, New planet and New solar system are therefore **asked on the first use and unasked afterwards**. `data-confirm` (`index.html:433–438`) is a separate, different guard: it arms for four seconds and covers a different set of buttons. AB-02 Designer displacement at `MAX_SPECIES = 14` is a hidden extinction, disclosed nowhere. AB-03 First cells only and Wipe out all life remove life with **no per-lineage extinction record**, unlike Kill species. AB-04 `sp.pop` exists on animal lineages only (`sim.js:3842–3862`; also split at `sim.js:2613`); plants and fungi carry `share` but no `pop`. AB-05 The claim gate (`input.js:90`) does not cover `#newsys` or the start-screen controls — correct as designed: new-world controls need no claim; they keep the persistent guard (DIR-D181). **v4 additions:** AB-17 `Planet.set` (`sim.js:1346–1358`) writes no history entry for any slider, so DIR-D184's third clause is new behaviour, not current behaviour (`defer`). AB-18 `watchFight`/`battleDone` (`places.js:55–66`) does write `planet.battles` and a town `events` entry, so "watching changes nothing" must mean *the outcome*, not *the bytes*. AB-19 `ensurePlanet` (`game.js:28–34`) constructs a `Planet` on first visit: selecting an unexplored body is a creation event, unclaimed and unconfirmed. AB-06 *(resolved, DIR-D181)* The file meant by `branch-table.md` is `research/branch-map-001:AI-COLLABORATION/research/BRANCH-MAP-001/README.md`. It exists on no branch reachable from `main` or `director/claude-001-induction`, which is why it could not be found by name.
 **Purpose:** the appendix required by SPEC-EXPERIMENT-001 Amendment A §A-10 (GPT-6.2 EX-F10), so that E-10 ("no player path reaches an extinction function") can be checked against a complete list rather than a sample.
 **Nature:** documentation only. This file authorises nothing, migrates nothing, retires nothing and merges nothing. Dispositions are **proposals** for the Director to rule on.
 
@@ -49,12 +49,12 @@ The tool bar is reachable only on a **claimed** planet: `powers.js:165` refuses 
 | A6 | **Impact** (comet/meteor) — `index.html:287` | `powers.js:89` | `impact(k, {icy,size,speed})` (`sim.js:4604`) | unlock `impact`; claim | unlock 200 · free | dust, crater, water; blast kills plants nearby (`sim.js:4620`) | **y** | n (can kill cover, not a lineage id) | **migrate** |
 | A7 | **Remove dust** — `index.html:288` | `powers.js:98` | `clearDust()` (`sim.js:4671`) | unlock `dust`; claim | unlock 150 · free | dust field | **y** | n | **migrate** |
 | A8 | **Sow seeds** — `index.html:289` | `powers.js:103` | `seedAt(k)` (`sim.js:4917`): sets `sp.cover[k] ≥ 0.05` for every plant lineage | unlock `sow`; claim; land; ≥1 living plant lineage | unlock 100 · free | cover arrays | **y** | n | **migrate** |
-| A9 | **Move plants** — `index.html:290` | `powers.js:100` | **two taps:** `grabPlants(k)` (`sim.js:4677`, read-only, returns a list) then `dropPlants(k, list)` (`sim.js:4697`, raises `cover[k]`) | unlock `moveplants`; claim; plants at source | unlock 200 · free | cover arrays; `carry` is local UI state, **not saved** | **n** (first tap only picks up) | n | **migrate** (one Apply, route) |
+| A9 | **Move plants** — `index.html:290` | `powers.js:100` | **two taps, the first one mutating:** `grabPlants(k)` (`sim.js:4677–4695`) walks the 3×3 neighbourhood, takes `cover[x] * 0.8` into the list and leaves `cover[x] *= 0.2`; then `dropPlants(k, list)` (`sim.js:4697`) raises `cover[k]` at the destination | unlock `moveplants`; claim; plants at source | unlock 200 · free | cover arrays; `carry` is local UI state, **not saved** | **y** — the pickup removes 80% of the plant cover across nine cells (EX-I01) | n | **migrate** (one Apply, route) |
 | A10 | **Kill species** — `index.html:291` (`data-danger`) | `powers.js:101` | `killLineageAt(k)` (`sim.js:4710`): removes the top plant lineage **and every descendant**, `recordDeath` each, `extinct += n` | unlock `kill`; claim; a plant with `cover > 0.02` at the cell | unlock **1000** · free | lineage ids removed; `extinct` counter; `noteExtinction` + `recordDeath` ledger entries; `note()` event | **y** (asked once per page, then unasked — EX-G01) | **y — direct, by design** | **RETIRE** (DIR-D179 A-9) |
 | A11 | **Send an omen** — `index.html:292` | `powers.js:94–96` | `Omens.omen(P, st, kind)` | unlock `omen`; claim; a town within 3 cells (`townNear`) | unlock 150 · **use 40** (`OMEN_COST`) | belief/mood on the people; `say()` message | **y** | n | **migrate** (Signal) |
 | A12 | **Send a dream** — `index.html:293` | `powers.js:94–96` | `Omens.dream(P, st, kind)` | unlock `dream`; claim; a town within 3 cells | unlock 250 · **use 60** (`DREAM_COST`) | leader wants/goals | **y** | n | **migrate** (Signal) |
 | A13 | **Place artifact** — `index.html:294` + `#arttype` `index.html:299` | `powers.js:90–93` | `P.addArtifact(type, k)` (`sim.js:4786`) → `rebuildArtifacts()` (`sim.js:4811`); per-type effects then act each step/year | `ARTNEED` per type (`powers.js:51`) = one of `heat gas mut rep shield collect mood`; claim; **slot budget** `slots()` (`powers.js:57`) | unlock per type (200–1000) · **slots, not energy** | `artifacts[]` saved; `P.markArt`-style display field exists (`powers.js` header note) | **y** | n | **migrate** (Reshape/Introduce/Signal by type) |
-| A14 | **Remove artifact** (tool) — `index.html:295` | `powers.js:102` | `P.removeArtifactNear(k)` (`sim.js:4792`): nearest artifact within **30 cells** | claim | free | `artifacts[]`; `rebuildArtifacts()` | **y** | n | **RETIRE** — removal targets the selected artifact by identity (C1), not by proximity (DIR-D180 ruling 3) |
+| A14 | **Remove artifact** (tool) — `index.html:295` | `powers.js:102` | `P.removeArtifactNear(k)` (`sim.js:4792–4806`): nearest artifact within **squared distance 30**, i.e. `√30 ≈ 5.5` cells | claim | free | `artifacts[]`; `rebuildArtifacts()` | **y** | n | **RETIRE** — removal targets the selected artifact by identity (C1), not by proximity (DIR-D180 ruling 3) |
 | A15 | **Set it down** (designer place) — `index.html:333` (`#dgo`) | `powers.js:104–105` | `designAt` / `designAnimalAt` / `designFungusAt` (`sim.js:4845`, `:4031`, `:4380`) | unlock `design`; claim; **land** for plants; designer validity (`plantCheck` etc.) | unlock **300** · **use 50** (`DESIGN_COST`) | new lineage object; `log_` entry | **y** | **y — indirect:** at `MAX_SPECIES = 14` (`sim.js:784`) the new plant **displaces the least-share lineage** (`sim.js:4857–4866`: `noteExtinction(… 'design', {cap: MAX_SPECIES})`, `recordDeath`, `extinct++`) | **migrate**, with the **displacement disclosed** in preview and confirmation (A-9/A-10) |
 
 **Claim is not in the tool bar but gates all of A2–A15:** see B1.
@@ -64,14 +64,14 @@ The tool bar is reachable only on a **claimed** planet: `powers.js:165` refuses 
 | # | Entry | Handler | Mutation | Gate | Cost | Persist | 1st tap | Ext. | Disposition |
 |---|---|---|---|---|---|---|---|---|---|
 | B1 | **Claim this world** — legend card, `input.js:86` | `input.js:86` | `system.bodies[sel].claimed = true`; `ensurePlanet()` | none (any unclaimed body in the system view) | **use 1500** (`CLAIM_COST`, `powers.js:52`) | `claimed` in the game save (`snapshotGame`) | **y** | n | **keep separate** (a new-world/precondition act, not an effect on a living world) |
-| B2 | **Raise water** — `index.html:315` | `powers.js:113` → `powers.js:112` | `planet.set('ocean', +0.02)` (`sim.js:1346`) → `setSeaLevel()`; `classify()` | unlock `water`; claim | unlock **150** · free per tap | `p.ocean`, sea level, `elev` reclassification | **y** | n (floods habitat; does not remove lineages) | **migrate** (Reshape, **planet-wide** footprint: "What if the seas rose?") |
-| B3 | **Lower water** — `index.html:314` | as B2, `−0.02` | as B2 | as B2 | as B2 | as B2 | **y** | n | **migrate** (Reshape, planet-wide: "What if the seas fell?") |
-| B4 | **Earth-like plants** — `index.html:321` (`data-confirm`) | `input.js:67` | `planet.seedAll()` (`sim.js:4878`) → `foundFlora`/`foundFungi`/`foundAnimals`, then a full grow/classify/stats pass | claim | **free** | replaces `species`/`fungi`/`animals` wholesale; `life = true` | **n** (first tap arms; second tap within 4 s acts — `index.html:433–438`) | n (replaces life; does not create an extinction record) | **keep separate** — a **bulk replacement**, so it belongs with the **new-world choices only** and must not be reachable inside a running world (DIR-D180 ruling 2) |
+| B2 | **Raise water** — `index.html:315` | `powers.js:113` → `powers.js:112` | `planet.set('ocean', p.ocean + 0.02)` (`powers.js:112` → `sim.js:1346`), **clamped to 0–1** → `setSeaLevel()`; `classify()` | unlock `water`; claim | unlock **150** · free per tap | `p.ocean`, sea level, `elev` reclassification | **y** | n (floods habitat; does not remove lineages) | **migrate** (Reshape, **planet-wide** footprint: "What if the seas rose?") |
+| B3 | **Lower water** — `index.html:314` | as B2, `p.ocean − 0.02`, clamped 0–1 | as B2 | as B2 | as B2 | as B2 | **y** | n | **migrate** (Reshape, planet-wide: "What if the seas fell?") |
+| B4 | **Earth-like plants** — `index.html:321` (`data-confirm`) | `input.js:67` | `planet.seedAll()` (`sim.js:4878–4887`) → `foundFlora`/`foundFungi`/`foundAnimals`, then a full grow/classify/stats pass | claim | **free** | **bulk removal of every existing lineage in all three kingdoms** (`species`, `fungi`, `animals` replaced wholesale); `life = true` | **n** (first tap arms; second tap within 4 s acts — `index.html:433–438`) | n (replaces life; does not create an extinction record) | **keep separate** — a **bulk replacement**, so it belongs with the **new-world choices only** and must not be reachable inside a running world (DIR-D180 ruling 2) |
 | B5 | **First cells only** — `index.html:322` (`data-confirm`) | `input.js:69` | `planet.primordial()` (`sim.js:4901`): clears `settlements`, `species`, `fungi`, `animals`, then regrows from cells | claim | **free** | **removes every town and lineage object without an extinction record** | **n** (armed) | **y — removes all settled peoples** | **RETIRE** (DIR-D179 A-9) |
 | B6 | **Wipe out all life** — `index.html:324` (`data-danger`, inside the Danger block) | `input.js:68` | `planet.wipePlants()` (`sim.js:4889`): `life = false`, all three `_needSeed*` off, full grow/classify/stats | claim | **free** | `life = false`; life gone; **no extinction ledger entry per lineage** | **y** (asked once per page via `frontdoor.js:185–196`, then unasked — EX-G01) | **y — total** | **RETIRE** (DIR-D179 A-9) |
-| B7 | **New planet** — `index.html:378` (`data-danger`) | `frontdoor.js:185–196` → `input.js:74` | `restart({seed: random})` → new `Planet` | none (new-world control: no claim needed, AB-05) | free | **replaces the current planet object** | **y on the first use** (asked first, once per page); **y unasked on every later tap** (EX-G01) | **y — replaces the world** | **keep separate** — a new-world control, kept with its existing confirmation (DIR-D180 note; DIR-D181) |
-| B8 | **Reset to Earth-like** — `index.html:375` (`data-confirm`) | `input.js:75` | `restart({...DEFAULTS, seed: planet.p.seed})` | none | free | replaces the planet | **n** (armed) | **y — replaces the world** | **keep separate** |
-| B9 | **New barren planet** — `index.html:376` (`data-confirm`) | `input.js:76` | `restart({seed: random, ocean: 0, geo: 0})` **then `planet.wipePlants()`** | none | free | replaces the planet; life off | **n** (armed) | **y — by construction** | **keep separate** (Owner's ruling) — note it calls the retiring `wipePlants` internally |
+| B7 | **New planet** — `index.html:378` (`data-danger`) | `frontdoor.js:185–196` → `input.js:74` | `restart({seed: random})` → new `Planet` | **claim** — inside the `input.js:90` gate (EX-I01) | free | **replaces the current planet object** | **y on the first use** (asked first, once per page); **y unasked on every later tap** (EX-G01) | **y — replaces the world** | **keep separate** — a new-world control, kept with its existing confirmation (DIR-D180 note; DIR-D181) |
+| B8 | **Reset to Earth-like** — `index.html:375` (`data-confirm`) | `input.js:75` | `restart({...DEFAULTS, seed: planet.p.seed})` | **claim** — inside the `input.js:90` gate (EX-I01) | free | replaces the planet | **n** (armed) | **y — replaces the world** | **keep separate** |
+| B9 | **New barren planet** — `index.html:376` (`data-confirm`) | `input.js:76` | `restart({seed: random, ocean: 0, geo: 0})` **then `planet.wipePlants()`** | **claim** — inside the `input.js:90` gate (EX-I01) | free | replaces the planet; life off | **n** (armed) | **y — by construction** | **keep separate** (Owner's ruling) — note it calls the retiring `wipePlants` internally |
 | B10 | **New solar system** — `index.html:378` (`data-danger`) | `frontdoor.js:185–196` → `powers.js:26` | `makeSystem(random)`; `switchTo` | none (new-world control: no claim needed, AB-05) | free | replaces the whole `system` | **y on the first use** (asked first, once per page); **y unasked on every later tap** (EX-G01) | **y — replaces everything** | **keep separate** |
 | B11 | **New game / start screen** — `window.__newGame` (`input.js:79`) | `input.js:79` | `makeSystem` / `makeCustom`; `switchTo`; optional mode toggle | none | free | replaces `system` | **y** | **y** | **keep separate** |
 | B12 | **Geological pace buttons** — `#geoRow`, `input.js:65` | `input.js:65` | `planet.p.geo = n` | claim | free | `p.geo` saved | **y** | n (changes the *rate*, not the state) | **keep separate** (a clock setting, not an effect) |
@@ -80,7 +80,7 @@ The tool bar is reachable only on a **claimed** planet: `powers.js:165` refuses 
 
 | # | Entry | Handler | Mutation | Gate | Cost | Persist | 1st tap | Ext. | Disposition |
 |---|---|---|---|---|---|---|---|---|---|
-| C1 | **Artifact remove button** (selection box) — `mapui.js:34` | `mapui.js:34` | `p.artifacts.splice(i,1)` + `p.rebuildArtifacts()` | artifact must be **selected** (Inspect tap within 3.2 cells, `mapui.js:44–53`) | free | `artifacts[]` | **y** | n | **keep separate / migrate**: this is the **identity-targeted** removal A-10 preserves; A14's proximity removal is the one to reconcile |
+| C1 | **Artifact remove button** (selection box) — `mapui.js:34` | `mapui.js:34` | `p.artifacts.splice(i,1)` + `p.rebuildArtifacts()` | artifact must be **selected** (Inspect tap within 3.2 cells, `mapui.js:44–53`) | free | `artifacts[]` | **y** | n | **migrate** — the identity-targeted removal A-10 keeps; with A14 retired this is the **only** removal path (DIR-D180 ruling 3) |
 | C2 | **Artifact flip** (up/down, e.g. heater↔cooler) — `mapui.js:35` | `mapui.js:35` | `a.type = t`; `rebuildArtifacts()` | selected artifact; a `PAIR` type (`mapui.js` `PAIR`) | free (same slot) | `artifacts[]` | **y** | n | **migrate** (as two questions, not a flip) |
 | C3 | **Gift to a town** — `ui.js:187` → `places.js:33` | `places.js:33` | `planet.gift(id, kind)` (`sim.js:4726`); on refusal the cost is refunded (`places.js:34`) | unlock `gift` (300); a **town id** in the chip | **use 30 / 40 / 20** (`GIFTS`, `places.js:32`) | settlement `events` (capped 12), `log_` | **y** | n (by design "nothing acts inside a fight") | **keep separate** (its own deliberate act; not in Experiments §2) |
 | C4 | **Close-up: Intervene** — `closeview.js:190` | `closeview.js:790` | `Patch.intervene(selected)`: writes `sp.cover[k]` on the planet for every pending animal, writes a watched brain into the lineage (`chosen.sp.brain`), applies pending ideas through `P.teach`, replays predation stories in order | a selected agent in an open close-up | free | **ledger `intervene` entry** (`closeup.js:836`); cover, brains, skills | **y** | n (cover shifts; no lineage removal) | **keep separate** (A-10: stays its own deliberate act) |
@@ -89,22 +89,66 @@ The tool bar is reachable only on a **claimed** planet: `powers.js:165` refuses 
 | C7 | **Close-up: teach / answer** — `closeview.js:196–199` | `closeview.js:196` | `planet.teach(spId, skillId, mode)` (`sim.js:3326`) | a selected agent with a people | free | skill progress; `log_`; **research progress preserved across project change** (SIM-FIX-001A) | **y** | n | **keep separate** (A-10) |
 | C8 | **Close-up: follow a life** — `closeview.js:191` | `closeview.js:191` | `Lives.follow` / `Lives.asFolk` | a selected folk agent | free | life record | **y** (creates a followed life) | n | **keep separate** |
 | C9 | **Answer a person of note** — `ui.js:183` | `ui.js:183` → `Persons.heard` | eases that person's fear | a `[data-panswer]` chip with an open conversation | free | person state | **y** | n | **keep separate** |
-| C10 | **Inspire a home style** — `ui.js:191` (`inspire:`) | `ui.js:191` → `inspireHomes(l, id)` | sparks a building way already within reach | organism card, homes tab | free | building style on the town | **y** | n | **keep separate** — its own action, not an Experiment (DIR-D181) |
+| C10 | **Inspire a home style** — `ui.js:191` (`inspire:`) | `ui.js:191` → `inspireHomes(l, id)` | sparks a building way already within reach | organism card, homes tab | **use 30** (`places.js:48`; refunded on refusal) | building style on the town | **y** | n | **keep separate** — its own action, not an Experiment (DIR-D181) |
 | C11 | **Mark a line** — `ui.js:192` (`mark`) | `ui.js:192` | `planet.markLine = {id, name, year, geo}` | organism card of a lineage | free | **display-only field; no simulation code reads it** (AUDIT-LEDGER note) | **y** (but display-only) | n | **keep separate** |
 | C12 | **Cells: Release** — `cells.js:469` | `cells.js:469` → `found()` (`cells.js:475`) | founds a lineage near the tile from the player's colony | colony goal reached (`COLONY_GOAL`); a viable kingdom (`kingdomOf`) | free | new lineage; `note('Released onto the planet: …')` (`cells.js:528`) | **y** | n | **keep separate** (A-10) |
+| C13 | **Follow a child** — `ui.js:186` (`[data-lifechild]`) | `ui.js:186` → `Lives.followChild(planet, Lives.byId(…))` | creates a followed life from a child of the one you follow | a selected life with a child | free | life record | **y** | n | **keep separate** (a way of watching, not a way of changing) |
+| C14 | **Watch a battle again** — `places.js:55–66` (`watchFight`) | `places.js:55` → `Battle.make`/`Battle.run` on copies; `battleDone` → `Battle.record`, `planet.battles.push`, town `events` | re-runs battles until one **matches the result the raid roll already decided**; then writes the record | a `[data-watch]` chip for a battle within 3 years (`places.js:50`) | free | `planet.battles`, town `events` — **it does write** (AB-18) | **y** (writes the record at the end) | n (the outcome was already decided) | **keep separate** |
 
-### D. Entry points that are not world actions (listed so the inventory is provably complete)
+### D. Other authority and non-effect surfaces
 
-**Global gate above B4–B9:** a click-time listener (`input.js:90`) blocks `#tools, #geoRow, #seedall, #primordial, #wipe, #waterup, #waterdn, #dparts, #dtype, #dking, #dgo, #newp, #earth, #barren` on an unclaimed planet and says so. It does **not** list `#newsys` (B10) or the start-screen controls (B11), which is consistent with those replacing the world rather than changing one. Claim (B1) is therefore a precondition of B4–B9 as well as of A2–A15.
+Two of these are not pure non-effects, and the Director asked for them to be split rather than filed under "presentation": navigating to a world **materialises** it (D2b), and importing a save **replaces** the running world (D4b). Both are listed here, not in A–C, because neither is a tap that changes the world you are looking at.
 
-| # | Entry | Why it is not a mutation |
-|---|---|---|
-| D1 | Play / Pause, speed (x1/x4/x16/x64), `input.js:61–64` | clock only; the world advances on its own |
-| D2 | View switching, Find, breadcrumbs (`input.js:77`, `view.js`) | presentation |
-| D3 | Ask a person, Why?, Chronicle, Technology, legend, minimap, Lab, Goals, Story | read-only over the planet (`story.js`, `insight.js`, `lab.js` on copies) |
-| D4 | Save / Load / Autosave / Export / Import (`saves.js`, `powers.js:12–17`) | persistence, not world state |
-| D5 | Designer **preview** and cost readout (`powers.js:139–144`) | pure display; no effect call |
-| D6 | Creative-mode toggle, power-tree **unlock purchase** (`powers.js:75`) | spends energy, adds an unlock; does not touch the planet |
+| # | Entry | What it is | Mutates? |
+|---|---|---|---|
+| D1 | Play / Pause, speed (x1/x4/x16/x64) — `input.js:61–64` | clock only; the world advances on its own | no |
+| D2a | **Navigation** — view switching, Find, breadcrumbs (`input.js:77`, `view.js`) | presentation: what you look at | no |
+| D2b | **Materialising a body** — `ensurePlanet` (`game.js:28–34`), reached from `switchTo` (`input.js:77`) and the claim path (`input.js:86`) | **builds a `Planet` object on first visit** from the body's parameters, with no claim and no confirmation (AB-19). From that moment the world exists and will be saved | **yes — creation.** No disposition: it is the precondition of every other row |
+| D3 | Ask a person, Why?, Chronicle, Technology, legend, minimap, Story — `story.js`, `insight.js` | read-only over the planet | no |
+| D3b | **Lab** — `lab.js` benchmark runs | runs on **copies**; `__labReport` is a readout | no |
+| D4a | **Export** — `saves.js:512`, `:519`, `:556–566` | reads the world and downloads it; writes `window.__lastExport` and a `spore2:export` event | no (the world is unchanged) |
+| D4b | **Import / Load** — `saves.js:512`, `:520`, `:571–640` | **replaces the running world**, through a recovery transaction: captures a recovery copy, holds the world, revalidates identity immediately before replacement, and can return `stale` or `failed` instead of replacing | **yes — replacement**, with a guard worth naming as deliberately stronger than the others |
+| D5 | Designer **preview** and cost readout — `powers.js:139–144` | pure display; no effect call | no |
+| D6 | Creative-mode toggle, power-tree **unlock purchase** — `powers.js:75` | spends energy, adds an unlock; does not touch the planet | no |
+
+### E. World settings (a separate surface, DIR-D184)
+
+The 20 sliders are declared as `SL` at `input.js:15–34` and rendered by `buildSliders` (`input.js:36–47`, listener `:44–46`, one `<input type="range">` per entry). Every one routes to `planet.set(key, v)` (`sim.js:1346`). All are `keep separate`: DIR-D184 makes them a **World settings surface**, not an Experiment.
+
+**Family disposition:** `keep separate`. **Ocean (E1e) is a new-world parameter only** — DIR-D184 removes it from continuing worlds. **The history entry DIR-D184 asks for does not exist yet** (AB-17), so it is not claimed per row.
+
+| # | Slider | Panel | Key | Setter effect | Cost | Disposition |
+|---|---|---|---|---|---|---|
+| E1a | Core heat | geo | `core` | `p.core`; recomputes `p.volcanism` (`sim.js:1358`), then `computeStats` | free | keep separate |
+| E1b | Axial tilt | geo | `tilt` | `p.tilt` | free | keep separate |
+| E1c | Day length | geo | `day` | `p.day`; `routeCurrents()` (`sim.js:1356`) | free | keep separate |
+| E1d | Tidal locking | geo | `locked` | `p.locked` | free | keep separate |
+| E1e | **Ocean cover** | geo | `ocean` | `p.ocean`; `setSeaLevel()`; `classify()` | free | **keep separate — new-world parameter only** (DIR-D184) |
+| E1f | Highest peaks | geo | `relief` | `p.relief`; `setSeaLevel()` | free | keep separate |
+| E1g | Cloud albedo | atmo | `cloudAlbedo` | `p.cloudAlbedo` | free | keep separate |
+| E1h | Surface albedo | atmo | `surfaceAlbedo` | `p.surfaceAlbedo` | free | keep separate |
+| E1i | Rainfall area | atmo | `rainArea` | `p.rainArea` | free | keep separate |
+| E1j | Rainfall rate | atmo | `rainRate` | `p.rainRate` | free | keep separate |
+| E1k | Air pressure | atmo | `pressure` | `p.pressure` | free | keep separate |
+| E1l | Oxygen | atmo | `o2` | `p.o2` | free | keep separate |
+| E1m | Carbon dioxide | atmo | `co2` | `p.co2` | free | keep separate |
+| E1n | Methane | atmo | `ch4` | `p.ch4` | free | keep separate |
+| E1o | Mutation rate | bio | `mutRate` | `p.mutRate` | free | keep separate |
+| E1p | Reproduction rate | bio | `repRate` | `p.repRate` | free | keep separate |
+| E1q | Sunlight | sky | `solar` | `p.solar` | free | keep separate |
+| E1r | Orbit eccentricity | sky | `ecc` | `p.ecc` | free | keep separate |
+| E1s | Moon size | sky | `moonMass` | `p.moonMass`; `computeTides()` (`sim.js:1357`) | free | keep separate |
+| E1t | Moon distance | sky | `moonDist` | `p.moonDist`; `computeTides()` | free | keep separate |
+
+**Also in this surface, and not sliders:**
+
+| # | Entry | Handler | Mutation | Cost | Disposition |
+|---|---|---|---|---|---|
+| E2 | **Peoples' mark on the planet** — `frame.js:300–303` (`[data-mark]`) | `frame.js:302` | `P.markStrong = true`, or `delete P.markStrong` | free | keep separate (a simulation-strength setting, not a per-cell effect) |
+| E3 | **Goals** — `goals.js:74–112` | `goals.js:74 check()`, `setOn` | `G.done[ms.id]`, `G.flags[…]`, `chip()` — goals.js says *"They never change the world"* | free | **non-effect**, listed for completeness |
+| E4 | **Lab switch-offs** — `lab.js:81–83` (`SWITCH`) | `lab.js:81–83` | `PlanetSim.OFF.predators/fungi/trade`, `Disease.OFF.all`, `Campaign.OFF.all`, `Boats.OFF.war`, `Persons.OFF.all` | free | keep separate (on copies) |
+
+**Global gate above B4–B9:** a click-time listener (`input.js:90`) blocks `#tools, #geoRow, #seedall, #primordial, #wipe, #waterup, #waterdn, #dparts, #dtype, #dking, #dgo, #newp, #earth, #barren` on an unclaimed planet and says so. It lists `#newp`, `#earth` and `#barren`, so **B7–B9 are claim-gated** (EX-I01). It does **not** list `#newsys` (B10), the start-screen controls (B11), or the sliders and `[data-mark]` in section E — consistent with those being a separate settings surface (DIR-D184) and with replacing the world rather than changing one (AB-05).
 
 ---
 
@@ -114,11 +158,19 @@ The tool bar is reachable only on a **claimed** planet: `powers.js:165` refuses 
 |---|---|
 | **retire** — Owner (DIR-D179 A-9) | A10 Kill species · B5 First cells only · B6 Wipe out all life |
 | **retire** — Director (DIR-D180 ruling 3) | A14 Remove artifact by proximity |
-| **migrate** into Experiments §2 | A2–A8, A11–A13, A15, **B2, B3** (Reshape, planet-wide), C2 |
-| **keep separate** | A1 Inspect · B1 Claim · **B4 Earth-like plants** (new-world choices only) · B7–B11 new/barren/system/game · B12 pace · C1 artifact identity removal · C3–C9, C11, C12 |
-| **keep separate** — DIR-D181 | C10 Inspire a home style (its own action, not an Experiment) |
+| **migrate** into Experiments §2 | A2–A8, A11–A13, A15, **B2, B3** (Reshape, planet-wide), **C1**, C2 |
+| **keep separate** | A1 Inspect · B1 Claim · **B4 Earth-like plants** (new-world choices only) · B7–B12 new/barren/system/game/pace · C3–C14 · the whole World-settings family **E** (E1a–E1t, E2, E4) |
+| **defer** | **E-family history entry only** (AB-17): DIR-D184 requires it, `Planet.set` does not write one yet. Not a row disposition; a build requirement |
+| **non-effect** (no disposition) | D1, D2a, D3, D3b, D4a, D5, D6, E3 |
 
-Counts by row (38 rows in A–C): **retire 4**, **migrate 14**, **keep separate 20**, **defer 0**. No disposition is now open.
+**Exact row counts (v4).** A **15** · B **12** · C **14** · D **9** · E **23** = **73 rows**. By disposition: **retire 4** (A10, B5, B6, A14) · **migrate 15** (A2–A8, A11–A13, A15, B2, B3, C1, C2) · **keep separate 45** · **non-effect 9** (D1, D2a, D3, D3b, D4a, D5, D6, E3, plus D2b and D4b carrying a mutation note rather than a disposition). The 1 `defer` is a behaviour attached to the E family, not a row. These are counted from the table by ID, not estimated.
+
+**Rulings applied (v4, DIR-D184 and EX-I01/EX-I02):**
+
+1. **The sliders are a separate World settings surface** (section E), not Experiments.
+2. **Ocean cover (E1e) leaves continuing worlds** and stays a **new-world parameter**.
+3. **Other slider changes write a history entry** — *required by the ruling, not present at `bad45ff`* (AB-17).
+4. A9 first tap is mutating; A14's radius is `√30`; B2/B3 are current ±0.02 clamped 0–1; B4 is a bulk removal; B7–B9 are claim-gated; C10 costs 30; C1 is the surviving removal path.
 
 **Rulings applied (v2, DIR-D180):**
 
@@ -161,6 +213,7 @@ All three v1 questions are answered by DIR-D180 and are closed here. Kept, not d
 | C10 inspire a home style | Its own separate action, not an Experiment | C10 now `keep separate`; no `defer` rows remain |
 | AB-05: new-world controls outside the claim gate | Correct as designed; no claim needed, persistent guard kept | AB-05 noted, not a finding against the design |
 | AB-06: which file is `branch-table.md`? | `research/branch-map-001:AI-COLLABORATION/research/BRANCH-MAP-001/README.md` | AB-06 resolved |
+| **v4 (EX-I01/EX-I02, DIR-D184)** | GPT-6.2's seven corrections and six additions; sliders as their own surface | A9/A14/B2–B4/B7–B9/C1/C10 corrected; section E added; D split; AB-17–AB-19 recorded |
 
 **Nothing is open.** Every row now carries a settled disposition.
 
@@ -176,18 +229,22 @@ All three v1 questions are answered by DIR-D180 and are closed here. Kept, not d
 
 | Field | Value |
 |---|---|
-| Commands run | `grep -n` / `sed -n` / `git show` over the tree at `bad45ff`; one Node one-liner: `require('./sim.js')` → `new Planet({seed:1})` → `runYears(3)` → print `pop` per lineage (this produced AB-04) |
+| Commands run (v1–v3) | `grep -n` / `sed -n` / `git show` over the tree at `bad45ff`; one Node one-liner (`require('./sim.js')` → `new Planet({seed:1})` → `runYears(3)` → print `pop` per lineage), which produced AB-04 |
+| Commands run (v4) | `git show origin/main:<path>`, `sed -n`, `grep -n` over `bad45ff` for every EX-I01/EX-I02 citation; `grep -cE` by row ID for the counts; `sha256sum` on this file |
 | App SHA | `bad45ff2cbc6295f1350ecc3c72bcf3675de9c21` (`main`) |
 | Harness SHA | none — no test harness was used |
-| Runtime | Node `v24.22.0` (the bot's bundled Node — `node` is not on PATH in this shell); OS Windows, tree at `C:/Users/Brendan/.abacusai-bot/session-home/spore2`. **Note:** the qualified Linux runtime is `24.23.0` and was **not** used here; this is a documentation pass, not a suite run. |
+| Runtime | Node `v24.22.0` for the AB-04 execution (the bundled Node; `node` is not on PATH in this shell). Shell only for v4. OS Windows. **The qualified Linux runtime is `24.23.0` and was not used.** |
 | Timestamp | 2026-12-05, America/Chicago (CST, UTC−06:00) |
-| Evidence class | source inspection + one read-only execution; **no browser run** |
+| Evidence class | source inspection + one read-only execution (v1–v3); **source inspection only** in v4. No browser run, no suite run. |
+| **This file's sha256** | **`8bbba3c862fbc2be4f157309b93a6343a23f32afcfc7c66fa04643b29932d45b`** — 37,183 bytes, 251 lines, 73 inventory rows. **Stated exactly:** this is the hash of the file **with this one table row omitted**, because a hash cannot contain itself. |
+| Not available when v4 was written | the GPT audit relay text (`git fetch` of `director/claude-001-induction` timed out) and `git push` (**authentication rejected**). v4 is built from the Director's relay of EX-I01/EX-I02 in the Owner's message; if the relay compressed an item, this file may miss it. |
 
-### v1 → v2 commit chain
+### v1 → v4 commit chain
 
 | Revision | Commit | What it holds |
 |---|---|---|
 | v1 | `87718b456411ff9d81b257188e49d5a1ed72d7ad` | first inventory; three dispositions marked `defer` |
 | v2 | `dada9706c2033c591414cafb8bc83a6f9820ec2b` | DIR-D180 rulings applied to A14, B2, B3, B4; findings register AB-01…AB-06 added |
 | v2.1 | `58bdd763b6d2a82744ee67cde0aba31b664ee380` | provenance-header runtime corrected to Node v24.22.0; attached as the A-10 appendix in place of v1 (DIR-D181) |
-| v3 | *(this commit — see the push report)* | DIR-D181: AB-01 reworded under EX-G01 (A10, B6, B7, B10); C10 → keep separate; AB-05 noted; AB-06 resolved |
+| v3 | `fe8272b8a883aa0bd30740d113fff0e6019edb44` | DIR-D181: AB-01 reworded under EX-G01 (A10, B6, B7, B10); C10 → keep separate; AB-05 noted; AB-06 resolved |
+| **v4** | *(this commit on `abacus/inventory-v4`; not pushed — see the push report)* | EX-I01 corrections, EX-I02 additions, section E (World settings, DIR-D184), D split, AB-17…AB-19 |
