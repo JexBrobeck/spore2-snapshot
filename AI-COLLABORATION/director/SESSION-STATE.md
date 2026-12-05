@@ -5,9 +5,9 @@
 ## Canonical
 | Field | Value |
 |---|---|
-| `main` | **`7f959b3`** (REF-VID-002 source note, DIR-D197) on **`f3bdbc1`** (REF-VID-002 r2 `b00f14a`, documentation only, DIR-D195) on top of **`ad2db99`** (BATTLE-WATCH-PURITY-001 / AB-18, DIR-D191) on top of `2fa2022` (DANGER-GUARD-001 / EX-G01, DIR-D185) on top of `bad45ff`. Code and tests identical to `ad2db99` (no test run needed for `f3bdbc1`). Full page tier on `2fa2022`: 44/51, the seven non-passing suites identical on `bad45ff` (stale tests, triage `808bbe4`); dry run `ad2db99`+triage: **53/53** |
+| `main` | **`b2cf4ea`** (TRIAGE campaign-phone-001 `89bb7a6`, GPT-approved, DIR-D202; tests only) on `7f959b3` (REF-VID-002 notes, documentation) on `ad2db99` (BATTLE-WATCH-PURITY) on `2fa2022` (DANGER-GUARD). **Post-merge full tiers on `b2cf4ea` running** (H-2) |
 | Holds | DIR-D06 holds. BASELINE-001 **closed** (runtime resolution) |
-| Merges | 12-03: 3 · 12-04: 2 · 12-05: 3 (goal ≥ 1 per session) |
+| Merges | 12-03: 3 · 12-04: 2 · 12-05: 5 (goal ≥ 1 per session) |
 | Owner decisions open | Public title only (cell-stage questions were decided under delegation, DIR-D122/D125) |
 
 ## Lane A — player-facing (one source-changing candidate at a time)
@@ -17,7 +17,7 @@
 | 2 | LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 candidate A, frozen) | Freebuff | harness r4 **`5ad72f7`** (the cleared blob; the r4 branch head `6c556d2` also carries triage commits, superseded by `89bb7a6`) → build from main | **released; build not started** (Freebuff, 14:2x: declined to half-build) | Build in Freebuff's order (DIR-D201): seam + pointer-counted finger state + 400 ms event-time double-tap → top line, dock, trays → S-01…S-11 at 430×932 and the matrix → S-09 over all eight controls → requalify `ALLOW_MODE=prod`. The read-only seam is in production scope |
 | 3 | SPEC-EXPERIMENT-001 (candidate B) | Director | spec (director `e0b58d2`) + appendix **`abacus/inventory-v4@7d47073`** | **FROZEN** (DIR-D199, re-pinned DIR-D201: counts, annotations and digest only; all 73 rows unchanged) | Implementation in **M4** (DIR-D193) |
 | 3a | DANGER-GUARD-001 / BATTLE-WATCH-PURITY-001 | Director | `f51906c` / `a13933d` | **merged** `2fa2022` / `ad2db99` | — (BW-N01…N03 carried into the final M1 run) |
-| 3b | TRIAGE campaign-phone-001 (seven stale page tests) | Freebuff | `2fa2022` → **`89bb7a6`** | **CT-F01…F04 corrected** (Freebuff `6c556d2`, cherry-picked by the Director onto `808bbe4`; tests and triage notes only). Director check on `89bb7a6`: v_ledger 9/9, v_editor 12/12, v_stepclock 10/10, v_ground 7/7 at 400×850 and 1400×850 | GPT audit → merge → full tiers at both widths |
+| 3b | TRIAGE campaign-phone-001 (seven stale page tests) | Freebuff | `2fa2022` → `89bb7a6` | **merged `b2cf4ea`** (GPT: CT-F01…F04 closed; CT-N01…N03 carried) | Post-merge full model and page tiers at both widths; Codex Windows page tier on `b2cf4ea` |
 | 4 | LIVING-GLOBE-001 | Freebuff | `ddc9503` → `bbc8a5b` | held (stale base) | **Moved to M4** (DIR-D193) |
 | 5 | CELL-STAGE-001 | Freebuff | — | spec (Amendment A) | After #4 |
 
@@ -60,7 +60,7 @@ Awaiting deliveries: triage successor to `808bbe4` (CT-F01…F04) → LAYOUT-SHE
 | 11 | Save → leave → return continuation | **done on `602af10`; re-run on the final M1 pin** | `v_continue` (complete identity, reload and new-page leaves, first-tap non-replacement, exact 192-step future; planted-town negative control fails) 17/17 at both widths; **registered and merged (`99bb51c`)**. Native Safari return is part of row 13 |
 | 12 | Zero open P1s on the deployed Pages origin (HTTPS, real Safari, remote fonts, caching) | **EX-G01 closed** (DANGER-GUARD merged `2fa2022`); triage `808bbe4` returned for CT-F01…F04, unmerged | Triage merge + full tiers; then Freebuff's `ORIGIN=` runner plus the Owner's iPhone on the candidate pin |
 | 13 | UX-01: the Owner's 10-minute iPhone session (video) | **at the end** | — |
-| 14 | UX-02: one uncoached first-time tester | **at the end** | Instrument: `abacus/UX-02-REPLACEMENT-SHEET.md` (replacement, DIR-D194), **GPT-reviewed** with UX2-N01…N03 to apply before the first session (DIR-D200) |
+| 14 | UX-02: one uncoached first-time tester | **at the end** | Instrument `abacus/UX-02-REPLACEMENT-SHEET.md` **approved for use** (GPT DIR-D202); remove leftover wrapper wording in routine maintenance |
 | 15 | Frozen M1 pin plus integration packet and listed limitations | **at the end** | — |
 
 ## Milestones
