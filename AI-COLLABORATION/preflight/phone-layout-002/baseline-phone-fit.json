@@ -1,14 +1,37 @@
 {
-  "build": "6ac13a1 — candidate/phone-fit-001-r2 (the PHONE-FIT build the design is measured against)",
-  "captured": "2026-12-04, Chromium, hasTouch/isMobile, DPR 2, CAPTURE=1, page ?nostart, clock folded at 430",
+  "build": "PHONE-FIT",
   "planet": {
+    "360x740": 139328,
+    "390x844": 193728,
+    "400x850": 201856,
+    "412x915": 241024,
     "430x932": 259392,
-    "1400x850": 996032
+    "1400x850": 997568
   },
   "desktop": {
-    "top": { "x": 8, "y": 8, "w": 1384, "h": 110 },
-    "crumbs": { "x": 618, "y": 128, "w": 165, "h": 21 },
-    "time": { "x": 422, "y": 10, "w": 514, "h": 106 },
-    "next": { "x": 8, "y": 146, "w": 400, "h": 52 }
+    "top": {
+      "x": 8,
+      "y": 8,
+      "r": 1392,
+      "b": 118,
+      "w": 1384,
+      "h": 110
+    },
+    "crumbs": {
+      "x": 618,
+      "y": 128,
+      "r": 782,
+      "b": 149,
+      "w": 165,
+      "h": 21
+    },
+    "time": {
+      "x": 418,
+      "y": 10,
+      "r": 932,
+      "b": 116,
+      "w": 514,
+      "h": 106
+    }
   }
 }
