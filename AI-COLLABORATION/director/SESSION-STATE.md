@@ -15,7 +15,7 @@
 |---|---|---|---|---|---|
 | 1 | PHONE-FIT-001 r2 / WHY-SUBJECT r3 | — | merged `051d63b` / `bad45ff` | **merged** | Deployed-origin run and native iPhone check (M1 rows 12–13) |
 | 2 | LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 candidate A, frozen) | Freebuff | harness r4 `5ad72f7` → build from main `f3bdbc1` | **released for implementation** (GPT DIR-D192/D194: r4 accepted as development harness; final acceptance withheld until LS-R4-01…05) | Freebuff builds the shell with LS-R4-01…05 (incl. the read-only activation-observation seam, LS-R4-04) → GPT → merge. Pinch-zoom is a hard Owner requirement |
-| 3 | SPEC-EXPERIMENT-001 (candidate B) | Director | inventory v4 `abacus/inventory-v4@7aa43e8` | **freeze approved with errata INV-E01…E05** (GPT DIR-D188–190) | Abacus adds the errata to Amendment A → Director records the freeze pin. **Implementation moved to M4** (TRAJECTORY amendment DIR-D193) |
+| 3 | SPEC-EXPERIMENT-001 (candidate B) | Director | inventory v4 `abacus/inventory-v4@7aa43e8` | **freeze approved with errata INV-E01…E05** (GPT DIR-D188–190; verbatim text archived DIR-D196) | Abacus adds the errata word for word to Amendment A → Director records the freeze pin. **Implementation moved to M4** (TRAJECTORY amendment DIR-D193) |
 | 3a | DANGER-GUARD-001 / BATTLE-WATCH-PURITY-001 | Director | `f51906c` / `a13933d` | **merged** `2fa2022` / `ad2db99` | — (BW-N01…N03 carried into the final M1 run) |
 | 3b | TRIAGE campaign-phone-001 (seven stale page tests) | Freebuff | `2fa2022` → `808bbe4` | **returned for CT-F01…F04** (tests-only) | Freebuff corrections → GPT → merge → full tiers at both widths |
 | 4 | LIVING-GLOBE-001 | Freebuff | `ddc9503` → `bbc8a5b` | held (stale base) | **Moved to M4** (DIR-D193) |
