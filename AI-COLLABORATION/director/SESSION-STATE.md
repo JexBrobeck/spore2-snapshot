@@ -5,7 +5,7 @@
 ## Canonical
 | Field | Value |
 |---|---|
-| `main` | **`b2cf4ea`** (TRIAGE campaign-phone-001 `89bb7a6`, GPT-approved, DIR-D202; tests only) on `7f959b3` (REF-VID-002 notes, documentation) on `ad2db99` (BATTLE-WATCH-PURITY) on `2fa2022` (DANGER-GUARD). **Post-merge full tiers on `b2cf4ea` running** (H-2) |
+| `main` | **`819987d`** (GOD-GAME-RESEARCH-001 archived, documentation) on **`b2cf4ea`** (TRIAGE, DIR-D202) on `7f959b3` on `ad2db99` on `2fa2022`. Page tier on `b2cf4ea`: r1 51/53 under load, **r2 52/53** (only `v_gate53`, a diagnosed test race; fix `11a1e00` awaiting GPT); Codex Windows 52/53. **Production merges held** until the gate53 fix is merged and a page tier is clean (DIR-D204). Post-merge full model tier running |
 | Holds | DIR-D06 holds. BASELINE-001 **closed** (runtime resolution) |
 | Merges | 12-03: 3 · 12-04: 2 · 12-05: 5 (goal ≥ 1 per session) |
 | Owner decisions open | Public title only (cell-stage questions were decided under delegation, DIR-D122/D125) |
@@ -14,7 +14,7 @@
 | # | Candidate | Owner | Base → pin | Status | Next required step |
 |---|---|---|---|---|---|
 | 1 | PHONE-FIT-001 r2 / WHY-SUBJECT r3 | — | merged `051d63b` / `bad45ff` | **merged** | Deployed-origin run and native iPhone check (M1 rows 12–13) |
-| 2 | LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 candidate A, frozen) | Freebuff | harness r4 **`5ad72f7`** (the cleared blob; the r4 branch head `6c556d2` also carries triage commits, superseded by `89bb7a6`) → build from main | **released; build not started** (Freebuff, 14:2x: declined to half-build) | Build in Freebuff's order (DIR-D201): seam + pointer-counted finger state + 400 ms event-time double-tap → top line, dock, trays → S-01…S-11 at 430×932 and the matrix → S-09 over all eight controls → requalify `ALLOW_MODE=prod`. The read-only seam is in production scope |
+| 2 | LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 candidate A, frozen) | Freebuff | step 1 `candidate/layout-shell-001@53a8174` (base `7f959b3`) | **step 1: corrections required** (AUD-D203: LS-S1-F01…F07, F02 is P1); steps 2–5 held | Fix F01…F07, merge main, run S1-01…S1-16 at 430×932 and 1400×850 → GPT. Pinch-zoom is a hard Owner requirement |
 | 3 | SPEC-EXPERIMENT-001 (candidate B) | Director | spec (director `e0b58d2`) + appendix **`abacus/inventory-v4@7d47073`** | **FROZEN** (DIR-D199, re-pinned DIR-D201: counts, annotations and digest only; all 73 rows unchanged) | Implementation in **M4** (DIR-D193) |
 | 3a | DANGER-GUARD-001 / BATTLE-WATCH-PURITY-001 | Director | `f51906c` / `a13933d` | **merged** `2fa2022` / `ad2db99` | — (BW-N01…N03 carried into the final M1 run) |
 | 3b | TRIAGE campaign-phone-001 (seven stale page tests) | Freebuff | `2fa2022` → `89bb7a6` | **merged `b2cf4ea`** (GPT: CT-F01…F04 closed; CT-N01…N03 carried) | Post-merge full model and page tiers at both widths; Codex Windows page tier on `b2cf4ea` |
@@ -29,6 +29,9 @@
 | 3 | SETTLE-001 | Codex + Director (Linux side) | SPEC-SETTLE-001 frozen; A–C approved | **stage D approved with notes** (DIR-D184; Windows = Linux 75/75) | Codex: SD-N06 uninstrumented enabled arm, SD-N01 settled-outlier decomposition; production **held**, parameters frozen |
 | 4 | EXEC-PARITY-001 | Codex | stage B harness `9eeaec8` | **stage B design approved**, tests-only harness pushed | Played-world matrix and held-save/pending-reload cases (EP-B-N01…N05). Scope after M1: only the contracts the M3 slice needs (DIR-D193) |
 | 5 | CAL-PILOT-001 | Codex | infra `26aa0c2` | research only | Fix HA3-04a–d before readiness |
+
+| 6 | TEST-CHANGED-001 (`--changed`, tooling) | Director → Codex | `candidate/test-changed-001@3b1b164` | **not qualified** (AUD-D203: CHG-A01…A06; A06 ruled: partial success exits 2, no combination with --only/--skip/--planted) | Codex hardens after its Stage B arms; development use only, never an acceptance gate (CHG-A07) |
+| 7 | GATE53-RACE-001 | Director | `candidate/gate53-race-001@11a1e00` | **submitted** (tests only) | GPT audit → merge → full page tier |
 
 ## Lane C — evidence and documentation (AbacusAI Bot, DIR-D178)
 | # | Item | Status | Next |
