@@ -1,0 +1,11 @@
+MR-400-b captured 0 completed steps
+MR-400-b captured 48 completed steps
+MR-400-b captured 480 completed steps
+MR-400-a captured 0 completed steps
+MR-400-a captured 48 completed steps
+MR-400-a captured 480 completed steps
+PASS MR-400-a transaction oracle and exposures — []
+PASS MR-400-b transaction oracle and exposures — []
+PASS MR-400 independently opened browser twins — 0/48/480 state, RNG and manual attempts match
+page errors: none
+runner: 3 passed, 0 failed (returned counts) — ok: every check passed
