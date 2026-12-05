@@ -56,6 +56,17 @@ module.exports = async (page0, log) => {
   // leave 1: the same page reloads (Safari reloading a discarded tab)
   await page.reload(); await settle(); await returnAndLoad('reload');
   // leave 2: the page is closed and a new one opened in the same browser (the tab closed, the site reopened)
-  const ctx = page.context(), url = page.url(); await page.close(); page = await ctx.newPage(); await page.goto(url); await settle(); await returnAndLoad('new page');
+  /* CONTINUE-F03: tests/serve.js watches only the first page, so the replacement page gets the same watchers here, before it navigates:
+     page errors and console errors (same filter) and the same remote-font block. Any error on it fails the suite. PLANT_ERR=1 throws one on purpose. */
+  const ctx = page.context(), url = page.url(); await page.close(); page = await ctx.newPage();
+  const errs2 = [];
+  page.on('pageerror', e => errs2.push(String(e)));
+  page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load/.test(m.text())) errs2.push('console: ' + m.text()); });
+  await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+  await page.goto(url); await settle();
+  if (process.env.PLANT_ERR) await page.evaluate(() => { setTimeout(() => { throw new Error('planted replacement-page error (CONTINUE-F03 control)'); }, 0); });
+  await returnAndLoad('new page');
+  await s(300);
+  check('[new page] the replacement page raised no page or console errors', errs2.length === 0, errs2.length ? errs2.slice(0, 3).join(' | ') : 'none');
   return { passed, failed };
 };
