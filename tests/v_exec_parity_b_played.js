@@ -195,7 +195,7 @@ async function chooseBody(arm, manifest, id) {
 }
 
 async function pendingArm(arm, fixture, options) {
-  const { from, selection, reload } = options;
+  const { from, selection, reload, switchFirst } = options;
   await chooseBody(arm, fixture.manifest, from);
   const pending = await arm.page.evaluate(() => {
     for (let i = 0; i < 100; i++) {
@@ -213,8 +213,12 @@ async function pendingArm(arm, fixture, options) {
   }
   const latest = trace.at(-1);
   assert.deepEqual(latest.after.bodies.filter(body => body.half).map(body => body.id), [from], 'unexpected pending-half owner');
-  if (reload) await arm.saveAndReload('slot1');
-  if (selection === 'switch') await chooseBody(arm, fixture.manifest, from === 'M' ? 'R' : 'M');
+  /* SSA-A01: switchFirst saves a system whose selected world is no longer the pending owner (switch → save → reload → complete). */
+  if (switchFirst) { await chooseBody(arm, fixture.manifest, from === 'M' ? 'R' : 'M'); await arm.saveAndReload('slot1'); }
+  else {
+    if (reload) await arm.saveAndReload('slot1');
+    if (selection === 'switch') await chooseBody(arm, fixture.manifest, from === 'M' ? 'R' : 'M');
+  }
   for (let i = 0; i < 3; i++) if (await arm.step()) return;
   throw new Error('outstanding measurement did not complete within three further attempts');
 }
@@ -287,9 +291,9 @@ module.exports = async (host, log) => {
   } else if (process.env.EP_STAGE_B_CASE === 'pending') {
     assert.ok(recipe === 'MR' || recipe === 'RM', 'pending case needs two claimed worlds');
     const requested = process.env.EP_STAGE_B_PENDING_ARM;
-    const armName = ({ from, selection, reload }) => [from, selection, reload ? 'reload' : 'continue'].join('-');
+    const armName = ({ from, selection, reload, switchFirst }) => [from, selection, reload ? 'reload' : 'continue'].join('-') + (switchFirst ? '-switchfirst' : '');
     const choices = ['M', 'R'].flatMap(from => ['hold', 'switch'].flatMap(selection =>
-      [false, true].map(reload => ({ from, selection, reload }))))
+      [false, true].map(reload => ({ from, selection, reload }))).concat([{ from, selection: 'switch', reload: true, switchFirst: true }]))
       .filter(arm => !requested || armName(arm) === requested);
     assert.ok(choices.length, 'unknown pending arm: ' + requested);
     for (const options of choices) {
