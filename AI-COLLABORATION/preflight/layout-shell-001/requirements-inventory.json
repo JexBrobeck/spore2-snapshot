@@ -1,0 +1,705 @@
+{
+  "spec": "SPEC-PHONE-LAYOUT-003 candidate A + Amendment A (frozen)",
+  "generatedFrom": [
+    "origin/director/claude-001-induction:AI-COLLABORATION/director/CLAUDE-001/SPEC-PHONE-LAYOUT-003.md (candidate A acceptance S-01…S-11, Amendment A-1…A-8, freeze notes)",
+    "AI-COLLABORATION/preflight/phone-fit-001/check-phone-fit.js (the live PF-*/OW-* ids this branch must carry)",
+    "AI-COLLABORATION/preflight/phone-fit-001/preflight.md (the PF/OW requirement prose)",
+    "AI-COLLABORATION/preflight/layout-shell-001/c-a3-inventory.json (the 19 desktop C-A3 records)"
+  ],
+  "independence": "Derived from the spec, the live phone-fit assertions and the C-A3 inventory. sf-mapping.json was not read or copied.",
+  "requirements": [
+    {
+      "id": "A-1",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: A-1 S-02 metric: unobstructed rendered-world viewport ≥ 70 % of usable visual viewport and ≥ +2 pp over the matched baselin",
+      "kind": "geometry",
+      "mustObserve": "obstruction-weighted area with matched fixture/camera/layer/viewport/DPR/fonts; a control that passes 70 % but fails +2",
+      "carriedBy": "S-02"
+    },
+    {
+      "id": "A-2",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: A-2 pinch in and out including across scale boundaries and with the Atlas, Journal and Place trays open; guard release; can",
+      "kind": "functional",
+      "mustObserve": "camera z delta per pinch direction, boundary clamp values, no selection/tray during pinch, guard lifetime, first-cell descent, activation delta",
+      "carriedBy": "S-05"
+    },
+    {
+      "id": "A-3",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: A-3 armed legacy tool keeps a visible armed state with its name and a ≥44 px Cancel; excluded from S-02",
+      "kind": "functional",
+      "mustObserve": "armed name text and Cancel rect, Cancel disarms, armed state survives closing every tray",
+      "carriedBy": "S-01.armed"
+    },
+    {
+      "id": "A-4",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: A-4 observable outcomes for Time/Journal/Atlas/World/Place, three fixtures (mature, barren, unclaimed), exact identities",
+      "kind": "functional",
+      "mustObserve": "advancement and pace values, subject ids, view/layer ids, exact minimap cell both sides of the seam, Place tile/org id, gating per fixture",
+      "carriedBy": "S-04"
+    },
+    {
+      "id": "A-5",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: A-5 #legend host moved not copied; mapui initialises without .fr-tools; no unbounded init retry",
+      "kind": "functional",
+      "mustObserve": "the live node is the same object after the move; mapui init observed by function effect, not a panel count; retry bounded",
+      "carriedBy": "S-04.init"
+    },
+    {
+      "id": "A-6",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: A-6 the Journal is a read-only projection: stable event ids, no text matching, banner copies bounded and presentation-local",
+      "kind": "functional",
+      "mustObserve": "Journal entry ids equal the recorded event ids; no ledger/save write from a banner copy; bounded history length",
+      "carriedBy": "S-07.copy"
+    },
+    {
+      "id": "A-7",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: A-7 Experiment here opens the legacy tool interface with the place as context only; arms/spends/applies nothing",
+      "kind": "functional",
+      "mustObserve": "authority identical before/after opening Experiment here, and no tool armed",
+      "carriedBy": "S-04.place"
+    },
+    {
+      "id": "A-8",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: A-8 presentation only: opening/closing/browsing every tray leaves snapshot hash, energy and RNG identical; legacy actions m",
+      "kind": "functional",
+      "mustObserve": "authority oracle per tray with the tray proven reached and the world proven paused; parity against recorded main baselines from identical fixtures",
+      "carriedBy": "S-10"
+    },
+    {
+      "id": "C-A3.1-01",
+      "source": "C-A3 desktop record: welcome title: \"Welcome to your planet\" is shown",
+      "kind": "desktop-required",
+      "mustObserve": "body text of the 1400x850 session contains \"Welcome to your planet\" (or its upper-case form)",
+      "carriedBy": "S-11.welcomeTitle"
+    },
+    {
+      "id": "C-A3.1-02",
+      "source": "C-A3 desktop record: welcome step 4 (DIR-D25): \"Tap someone in Close-up to ask them a question\" is shown",
+      "kind": "desktop-required",
+      "mustObserve": "body text contains that sentence",
+      "carriedBy": "S-11.welcomeStep4"
+    },
+    {
+      "id": "C-A3.1-03",
+      "source": "C-A3 desktop record: welcome/Next agree on 1 million: \"1 million\" appears in the welcome flow",
+      "kind": "desktop-required",
+      "mustObserve": "body text contains \"1 million\"",
+      "carriedBy": "S-11.welcomeNext"
+    },
+    {
+      "id": "C-A3.1-04",
+      "source": "C-A3 desktop record: 'Start watching' is offered and clickable from the welcome card",
+      "kind": "desktop-unchanged",
+      "mustObserve": "clicking the button matching \"Start watching\" succeeds within a 5 s timeout",
+      "carriedBy": "S-11.startWatching"
+    },
+    {
+      "id": "C-A3.1-05",
+      "source": "C-A3 desktop record: 1a-2: \"Built a harbour\" is preserved verbatim when present",
+      "kind": "native",
+      "mustObserve": "\"Built a harbour\" (or lower-case \"built a harbour\") survives in the wartorn feed if the fixture produces one",
+      "carriedBy": "native"
+    },
+    {
+      "id": "C-A3.14-01",
+      "source": "C-A3 desktop record: item 14 (R10): 3D on the map asks first - the prompt offers Switch and Stay",
+      "kind": "desktop-required",
+      "mustObserve": "after clicking #btn3d on the map, body text contains \"isn't available on the map\" and \"Stay\"",
+      "carriedBy": "S-11.prompt3d"
+    },
+    {
+      "id": "C-A3.19-01",
+      "source": "C-A3 desktop record: item 19: temperature unit follows the locale - \"°F\" under en-US",
+      "kind": "native",
+      "mustObserve": "body text contains \"°F\" in an en-US session; the en-GB counterpart (°C) is a separate manual observation",
+      "carriedBy": "native"
+    },
+    {
+      "id": "C-A3.3-01",
+      "source": "C-A3 desktop record: view button 'Solar system' visible and unclipped (R3)",
+      "kind": "desktop-required",
+      "mustObserve": "a button matching /Solar system/i is visible and its bounding box satisfies x >= 0 and x + width <= viewport width + 0.5",
+      "carriedBy": "S-11.viewSolar"
+    },
+    {
+      "id": "C-A3.3-02",
+      "source": "C-A3 desktop record: view button 'Globe' visible and unclipped (R3)",
+      "kind": "desktop-unchanged",
+      "mustObserve": "same, for /Globe/i",
+      "carriedBy": "S-11.viewGlobe"
+    },
+    {
+      "id": "C-A3.3-03",
+      "source": "C-A3 desktop record: view button 'Map' visible and unclipped (R3)",
+      "kind": "desktop-unchanged",
+      "mustObserve": "same, for /Map/i",
+      "carriedBy": "S-11.viewMap"
+    },
+    {
+      "id": "C-A3.3-04",
+      "source": "C-A3 desktop record: view button 'Close-up' visible and unclipped (R3)",
+      "kind": "desktop-unchanged",
+      "mustObserve": "same, for /Close-up/i",
+      "carriedBy": "S-11.viewCloseup"
+    },
+    {
+      "id": "C-A3.3-05",
+      "source": "C-A3 desktop record: view button 'Cells' visible and unclipped (R3)",
+      "kind": "desktop-unchanged",
+      "mustObserve": "same, for /Cells/i",
+      "carriedBy": "S-11.viewCells"
+    },
+    {
+      "id": "C-A3.6-01",
+      "source": "C-A3 desktop record: item 6: the Recent events handle shows a count - /Recent events \\(\\d+\\)/",
+      "kind": "desktop-unchanged",
+      "mustObserve": "body text matches /Recent events (\\d+)/ when the control is on screen",
+      "carriedBy": "S-11.recentException"
+    },
+    {
+      "id": "C-A3.8-01",
+      "source": "C-A3 desktop record: FD-R1-01: Technology lists skills (the segment between TECHNOLOGY and CHRONICLE names at least one of Stone tools / Fire)",
+      "kind": "desktop-required",
+      "mustObserve": "Technology panel segment text contains \"Stone tools\" or \"Fire\"",
+      "carriedBy": "S-11.techSkills"
+    },
+    {
+      "id": "C-A3.8-02",
+      "source": "C-A3 desktop record: COPY-DECK §7: \"Within reach at 100%\" is retired",
+      "kind": "desktop-unchanged",
+      "mustObserve": "the Technology segment does not contain \"within reach at 100%\"",
+      "carriedBy": "S-11.techWithinReach"
+    },
+    {
+      "id": "C-A3.9-01",
+      "source": "C-A3 desktop record: R8: the wartorn feed carries no \"Built a storage pits\" (plural article)",
+      "kind": "desktop-unchanged",
+      "mustObserve": "in the wartorn fixture session, the Peoples feed text does not contain \"Built a storage pits\"",
+      "carriedBy": "S-11.copyStoragePits"
+    },
+    {
+      "id": "C-A3.9-02",
+      "source": "C-A3 desktop record: COPY-DECK §8: wartorn town lines carry no people prefix - no /\\((?:land|sea)[^)]*\\) [A-Z][a-z]+ grew into a/",
+      "kind": "desktop-unchanged",
+      "mustObserve": "the feed text does not match that pattern",
+      "carriedBy": "S-11.copyTownPrefix"
+    },
+    {
+      "id": "C-A3.ALL-01",
+      "source": "C-A3 desktop record: page exceptions (visual session): the session records no page error",
+      "kind": "desktop-unchanged",
+      "mustObserve": "the page's pageerror event count for the desktop session is zero",
+      "carriedBy": "runner.pageErrors"
+    },
+    {
+      "id": "C-A3.ALL-02",
+      "source": "C-A3 desktop record: page exceptions (fixture session): the wartorn fixture session records no page error",
+      "kind": "desktop-unchanged",
+      "mustObserve": "the page's pageerror count for the fixture session is zero",
+      "carriedBy": "runner.pageErrors"
+    },
+    {
+      "id": "OW-01",
+      "source": "check-phone-fit.js live assertion \"OW-01\" — OW-01 the Tools toggle does not draw over an open sheet",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: OW-01 the Tools toggle does not draw over an open sheet",
+      "carriedBy": "S-01.chrome"
+    },
+    {
+      "id": "OW-01b",
+      "source": "check-phone-fit.js live assertion \"OW-01b\" — OW-01b the Tools toggle does not draw over an open card",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: OW-01b the Tools toggle does not draw over an open card",
+      "carriedBy": "S-01.chrome"
+    },
+    {
+      "id": "OW-02",
+      "source": "check-phone-fit.js live assertion \"OW-02\" — OW-02 the tool rail icons stay within 1 px over 20 s at x64, sampled throughout",
+      "kind": "geometry",
+      "mustObserve": "dock rectangles are identical across samples over 20 s (drift 0 px)",
+      "carriedBy": "S-06.stable"
+    },
+    {
+      "id": "OW-03",
+      "source": "check-phone-fit.js live assertion \"OW-03\" — OW-03 Pause, speed, Deep time and the fold control keep their places whether an event line shows or not",
+      "kind": "geometry",
+      "mustObserve": "clock controls keep identical rects with and without an event line, and the line really exists",
+      "carriedBy": "S-04.time"
+    },
+    {
+      "id": "OW-04",
+      "source": "check-phone-fit.js live assertion \"OW-04\" — OW-04 the open rail and a populated Next card are both visible and never intersect",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: OW-04 the open rail and a populated Next card are both visible and never intersect",
+      "carriedBy": "S-03.one"
+    },
+    {
+      "id": "OW-05",
+      "source": "check-phone-fit.js live assertion \"OW-05\" — OW-05 the open tool card never overlaps the Tools toggle",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: OW-05 the open tool card never overlaps the Tools toggle",
+      "carriedBy": "S-03.close"
+    },
+    {
+      "id": "OW-05b",
+      "source": "check-phone-fit.js live assertion \"OW-05b\" — OW-05b an open tile card dismisses itself and the Tools button comes back",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: OW-05b an open tile card dismisses itself and the Tools button comes back",
+      "carriedBy": "S-03.close"
+    },
+    {
+      "id": "PF-A10",
+      "source": "check-phone-fit.js live assertion \"PF-A10\" — PF-A10 a ≥10 px drag opens no card and terraforms nothing",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A10 a ≥10 px drag opens no card and terraforms nothing",
+      "carriedBy": "S-05.drag"
+    },
+    {
+      "id": "PF-A10b",
+      "source": "check-phone-fit.js live assertion \"PF-A10b\" — PF-A10b a still tap still selects",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A10b a still tap still selects",
+      "carriedBy": "S-05.tap"
+    },
+    {
+      "id": "PF-A10c",
+      "source": "check-phone-fit.js live assertion \"PF-A10c\" — PF-A10c a globe pan (the filmed gesture) opens no card and changes nothing",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A10c a globe pan (the filmed gesture) opens no card and changes nothing",
+      "carriedBy": "S-05.drag"
+    },
+    {
+      "id": "PF-A10d",
+      "source": "check-phone-fit.js live assertion \"PF-A10d\" — PF-A10d a pan that returns to its origin neither selects nor reopens a folded card",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A10d a pan that returns to its origin neither selects nor reopens a folded card",
+      "carriedBy": "S-05.drag"
+    },
+    {
+      "id": "PF-A11a",
+      "source": "check-phone-fit.js live assertion \"PF-A11a\" — PF-A11a every 24 px of the map returns the canvas except under a visible control (collapsed)",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: PF-A11a every 24 px of the map returns the canvas except under a visible control (collapsed)",
+      "carriedBy": "S-01.grid"
+    },
+    {
+      "id": "PF-A11b",
+      "source": "check-phone-fit.js live assertion \"PF-A11b\" — PF-A11b every 24 px of the map returns the canvas except under a visible control (expanded)",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: PF-A11b every 24 px of the map returns the canvas except under a visible control (expanded)",
+      "carriedBy": "S-01.grid"
+    },
+    {
+      "id": "PF-A11c",
+      "source": "check-phone-fit.js live assertion \"PF-A11c\" — PF-A11c targeted taps in the original dead zone hit the map and are answered by it",
+      "kind": "functional",
+      "mustObserve": "a tap in the old dead zone must be answered by the world (a selection or a camera move), not swallowed",
+      "carriedBy": "TBD"
+    },
+    {
+      "id": "PF-A12a",
+      "source": "check-phone-fit.js live assertion \"PF-A12a\" — PF-A12a 700 ms long press on a panel selects no UI text",
+      "kind": "functional",
+      "mustObserve": "a 700 ms hold on a panel must select no text (window.getSelection() empty and no callout)",
+      "carriedBy": "TBD"
+    },
+    {
+      "id": "PF-A12b",
+      "source": "check-phone-fit.js live assertion \"PF-A12b\" — PF-A12b 700 ms long press on the map selects no text",
+      "kind": "functional",
+      "mustObserve": "a 700 ms hold on the map must select no text",
+      "carriedBy": "TBD"
+    },
+    {
+      "id": "PF-A12c",
+      "source": "check-phone-fit.js live assertion \"PF-A12c\" — PF-A12c chrome is user-select:none / callout:none and fields stay selectable",
+      "kind": "functional",
+      "mustObserve": "computed user-select:none on chrome and selectable fields: the computed style is the observation",
+      "carriedBy": "TBD"
+    },
+    {
+      "id": "PF-A12d",
+      "source": "check-phone-fit.js live assertion \"PF-A12d\" — PF-A12d 700 ms long press on the probe card selects no text",
+      "kind": "functional",
+      "mustObserve": "a 700 ms hold on the probe card must select no text",
+      "carriedBy": "TBD"
+    },
+    {
+      "id": "PF-A13",
+      "source": "check-phone-fit.js live assertion \"PF-A13\" — PF-A13 toast inside the viewport, topmost, and clear of Next card, crumb and clock",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: PF-A13 toast inside the viewport, topmost, and clear of Next card, crumb and clock",
+      "carriedBy": "S-07.place"
+    },
+    {
+      "id": "PF-A14",
+      "source": "check-phone-fit.js live assertion \"PF-A14\" — PF-A14 Tools button stays visible and topmost with the rail open",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A14 Tools button stays visible and topmost with the rail open",
+      "carriedBy": "S-01.chrome"
+    },
+    {
+      "id": "PF-A15a",
+      "source": "check-phone-fit.js live assertion \"PF-A15a\" — PF-A15a zero timer-driven mutations under any held control (finger down through release)",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A15a zero timer-driven mutations under any held control (finger down through release)",
+      "carriedBy": "S-05.norewrite"
+    },
+    {
+      "id": "PF-A15b",
+      "source": "check-phone-fit.js live assertion \"PF-A15b\" — PF-A15b no band rect or stage --st shift during any hold",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: PF-A15b no band rect or stage --st shift during any hold",
+      "carriedBy": "S-06.stable"
+    },
+    {
+      "id": "PF-A15c",
+      "source": "check-phone-fit.js live assertion \"PF-A15c\" — PF-A15c a banner due to expire stays attached through a 6.2 s hold",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A15c a banner due to expire stays attached through a 6.2 s hold",
+      "carriedBy": "S-07.expiry"
+    },
+    {
+      "id": "PF-A15d",
+      "source": "check-phone-fit.js live assertion \"PF-A15d\" — PF-A15d the held control is still the topmost hit target when the finger lands",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A15d the held control is still the topmost hit target when the finger lands",
+      "carriedBy": "S-05.guard"
+    },
+    {
+      "id": "PF-A15e",
+      "source": "check-phone-fit.js live assertion \"PF-A15e\" — PF-A15e each held control makes exactly one authoritative state change",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A15e each held control makes exactly one authoritative state change",
+      "carriedBy": "S-05.tap"
+    },
+    {
+      "id": "PF-A15f",
+      "source": "check-phone-fit.js live assertion \"PF-A15f\" — PF-A15f the guard holds at measured times inside 350 ms of release, then clears",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A15f the guard holds at measured times inside 350 ms of release, then clears",
+      "carriedBy": "S-05.guard"
+    },
+    {
+      "id": "PF-A15g",
+      "source": "check-phone-fit.js live assertion \"PF-A15g\" — PF-A15g the simulation kept running under the hold and deferred updates resume after release",
+      "kind": "functional",
+      "mustObserve": "the world advances while the finger is down and the deferred updates land after release",
+      "carriedBy": "TBD"
+    },
+    {
+      "id": "PF-A15h",
+      "source": "check-phone-fit.js live assertion \"PF-A15h\" — PF-A15h a touch during the dismissal window keeps the banner and defers its removal",
+      "kind": "functional",
+      "mustObserve": "a touch inside the dismissal window keeps the banner and defers its removal",
+      "carriedBy": "TBD"
+    },
+    {
+      "id": "PF-A15i",
+      "source": "check-phone-fit.js live assertion \"PF-A15i\" — PF-A15i no band shift while that finger is down",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: PF-A15i no band shift while that finger is down",
+      "carriedBy": "S-06.stable"
+    },
+    {
+      "id": "PF-A1a",
+      "source": "check-phone-fit.js live assertion \"PF-A1a\" — PF-A1a both Why? present and topmost (collapsed)",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A1a both Why? present and topmost (collapsed)",
+      "carriedBy": "S-04.journal"
+    },
+    {
+      "id": "PF-A1b",
+      "source": "check-phone-fit.js live assertion \"PF-A1b\" — PF-A1b both Why? present and topmost (expanded)",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A1b both Why? present and topmost (expanded)",
+      "carriedBy": "S-04.journal"
+    },
+    {
+      "id": "PF-A2a",
+      "source": "check-phone-fit.js live assertion \"PF-A2a\" — PF-A2a banner Why? opens the banner\\",
+      "kind": "functional",
+      "mustObserve": "the Why? sheet opens and its subject id equals the subject the banner/story assigned",
+      "carriedBy": "S-04.journal"
+    },
+    {
+      "id": "PF-A2b",
+      "source": "check-phone-fit.js live assertion \"PF-A2b\" — PF-A2b Next card Why? answers for the advice itself (and its animal when named)",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A2b Next card Why? answers for the advice itself (and its animal when named)",
+      "carriedBy": "S-04.journal"
+    },
+    {
+      "id": "PF-A2c",
+      "source": "check-phone-fit.js live assertion \"PF-A2c\" — PF-A2c banner Why? in the collapsed panel opens its climate subject",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A2c banner Why? in the collapsed panel opens its climate subject",
+      "carriedBy": "S-04.journal"
+    },
+    {
+      "id": "PF-A2d",
+      "source": "check-phone-fit.js live assertion \"PF-A2d\" — PF-A2d Next card Why? in the collapsed panel answers for the advice",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A2d Next card Why? in the collapsed panel answers for the advice",
+      "carriedBy": "S-04.journal"
+    },
+    {
+      "id": "PF-A2e",
+      "source": "check-phone-fit.js live assertion \"PF-A2e\" — PF-A2e the event line opens the subject Story assigned to it",
+      "kind": "functional",
+      "mustObserve": "the sheet must not cover the control that opened it, and focus returns to a visible connected opener",
+      "carriedBy": "S-03.focus"
+    },
+    {
+      "id": "PF-A3a",
+      "source": "check-phone-fit.js live assertion \"PF-A3a\" — PF-A3a collapsed clock ≤64 px with Play, current speed and Deep time",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: PF-A3a collapsed clock ≤64 px with Play, current speed and Deep time",
+      "carriedBy": "S-04.time"
+    },
+    {
+      "id": "PF-A3b",
+      "source": "check-phone-fit.js live assertion \"PF-A3b\" — PF-A3b the collapsed speed control changes speed",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A3b the collapsed speed control changes speed",
+      "carriedBy": "S-04.time"
+    },
+    {
+      "id": "PF-A3c",
+      "source": "check-phone-fit.js live assertion \"PF-A3c\" — PF-A3c Deep time is tappable while collapsed",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A3c Deep time is tappable while collapsed",
+      "carriedBy": "S-04.time"
+    },
+    {
+      "id": "PF-A3d",
+      "source": "check-phone-fit.js live assertion \"PF-A3d\" — PF-A3d expanded clock shows every speed, Deep time, rate and Recent events exists",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A3d expanded clock shows every speed, Deep time, rate and Recent events exists",
+      "carriedBy": "S-04.time"
+    },
+    {
+      "id": "PF-A3e",
+      "source": "check-phone-fit.js live assertion \"PF-A3e\" — PF-A3e the folded/expanded choice survives a reload",
+      "kind": "functional",
+      "mustObserve": "the chosen speed and fold state survive a real reload; the value read back equals the value set",
+      "carriedBy": "TBD"
+    },
+    {
+      "id": "PF-A3f",
+      "source": "check-phone-fit.js live assertion \"PF-A3f\" — PF-A3f Recent events is on screen and topmost when expanded",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A3f Recent events is on screen and topmost when expanded",
+      "carriedBy": "S-04.time"
+    },
+    {
+      "id": "PF-A3g",
+      "source": "check-phone-fit.js live assertion \"PF-A3g\" — PF-A3g Recent events opens from the expanded clock",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A3g Recent events opens from the expanded clock",
+      "carriedBy": "S-04.time"
+    },
+    {
+      "id": "PF-A4a",
+      "source": "check-phone-fit.js live assertion \"PF-A4a\" — PF-A4a toolbar frame stays put through drags in four directions and scrolls inside its clip",
+      "kind": "geometry",
+      "mustObserve": "the toolbar frame does not move through drags in four directions and scrolls inside its clip",
+      "carriedBy": "TBD"
+    },
+    {
+      "id": "PF-A4b",
+      "source": "check-phone-fit.js live assertion \"PF-A4b\" — PF-A4b a 300 px swipe over the toolbar activates no tool and changes nothing",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A4b a 300 px swipe over the toolbar activates no tool and changes nothing",
+      "carriedBy": "S-05.drag"
+    },
+    {
+      "id": "PF-A5a",
+      "source": "check-phone-fit.js live assertion \"PF-A5a\" — PF-A5a the populated card shows Mark line, Evolve and Close, on screen (independent fixture)",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A5a the populated card shows Mark line, Evolve and Close, on screen (independent fixture)",
+      "carriedBy": "S-04.place"
+    },
+    {
+      "id": "PF-A5b",
+      "source": "check-phone-fit.js live assertion \"PF-A5b\" — PF-A5b Close is on screen and topmost before scrolling",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: PF-A5b Close is on screen and topmost before scrolling",
+      "carriedBy": "S-04.place"
+    },
+    {
+      "id": "PF-A5c",
+      "source": "check-phone-fit.js live assertion \"PF-A5c\" — PF-A5c a real swipe scrolls the card while Close, Evolve and Mark stay reachable",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A5c a real swipe scrolls the card while Close, Evolve and Mark stay reachable",
+      "carriedBy": "S-04.place"
+    },
+    {
+      "id": "PF-A5d",
+      "source": "check-phone-fit.js live assertion \"PF-A5d\" — PF-A5d Evolve opens this organism in the editor",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A5d Evolve opens this organism in the editor",
+      "carriedBy": "S-04.place"
+    },
+    {
+      "id": "PF-A5e",
+      "source": "check-phone-fit.js live assertion \"PF-A5e\" — PF-A5e Evolve and Devolve are touch-reachable in the editor",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A5e Evolve and Devolve are touch-reachable in the editor",
+      "carriedBy": "S-04.place"
+    },
+    {
+      "id": "PF-A5f",
+      "source": "check-phone-fit.js live assertion \"PF-A5f\" — PF-A5f a real tap on Evolve adds a level",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-A5f a real tap on Evolve adds a level",
+      "carriedBy": "S-04.place"
+    },
+    {
+      "id": "PF-A6",
+      "source": "check-phone-fit.js live assertion \"PF-A6\" — PF-A6 no intersections between clock, crumbs, toast, Next, views, layers, zoom, card",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: PF-A6 no intersections between clock, crumbs, toast, Next, views, layers, zoom, card",
+      "carriedBy": "S-01.chrome"
+    },
+    {
+      "id": "PF-A6b",
+      "source": "check-phone-fit.js live assertion \"PF-A6b\" — PF-A6b every band inside the viewport",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: PF-A6b every band inside the viewport",
+      "carriedBy": "S-01.chrome"
+    },
+    {
+      "id": "PF-A6c",
+      "source": "check-phone-fit.js live assertion \"PF-A6c\" — PF-A6c no intersections with the clock collapsed",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: PF-A6c no intersections with the clock collapsed",
+      "carriedBy": "S-01.chrome"
+    },
+    {
+      "id": "PF-A7",
+      "source": "check-phone-fit.js live assertion \"PF-A7\" — PF-A7 desktop top bands do not intersect",
+      "kind": "desktop-unchanged",
+      "mustObserve": "measure exactly what the live check measured: PF-A7 desktop top bands do not intersect",
+      "carriedBy": "S-11"
+    },
+    {
+      "id": "PF-R1",
+      "source": "check-phone-fit.js live assertion \"PF-R1\" — PF-R1 setup a real event line is shown in the collapsed clock",
+      "kind": "functional",
+      "mustObserve": "measure exactly what the live check measured: PF-R1 setup a real event line is shown in the collapsed clock",
+      "carriedBy": "S-07"
+    },
+    {
+      "id": "PF-R1a",
+      "source": "check-phone-fit.js live assertion \"PF-R1a\" — PF-R1a every chrome rect lies within [0, innerWidth]",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: PF-R1a every chrome rect lies within [0, innerWidth]",
+      "carriedBy": "S-01.chrome"
+    },
+    {
+      "id": "PF-R1b",
+      "source": "check-phone-fit.js live assertion \"PF-R1b\" — PF-R1b the clock row and Play/Pause, speed and Deep time stay on screen with an event line",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: PF-R1b the clock row and Play/Pause, speed and Deep time stay on screen with an event line",
+      "carriedBy": "S-04.time"
+    },
+    {
+      "id": "PF-R1c",
+      "source": "check-phone-fit.js live assertion \"PF-R1c\" — PF-R1c the event line truncates in its own box with its Why? visible",
+      "kind": "geometry",
+      "mustObserve": "measure exactly what the live check measured: PF-R1c the event line truncates in its own box with its Why? visible",
+      "carriedBy": "S-07"
+    },
+    {
+      "id": "PF-R3",
+      "source": "check-phone-fit.js live assertion \"PF-R3\" — PF-R3 the Next card stops on a whole line and offers More instead of a half line",
+      "kind": "geometry",
+      "mustObserve": "the Next card ends on a whole line and offers More instead of a half line",
+      "carriedBy": "S-04.journal"
+    },
+    {
+      "id": "S-01",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: S-01 permanent chrome = top line plus dock only; no other painted element over the planet; strict hit grid finds no invisib",
+      "kind": "functional",
+      "mustObserve": "paint inventory over document.body excluding world+top line+dock, and a 24 px hit grid with zero undrawn interceptors",
+      "carriedBy": "S-01"
+    },
+    {
+      "id": "S-02",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: S-02 visible planet area ≥ 70 % of the usable visual viewport with no tray open, and ≥ matched PHONE-FIT baseline + 2 pp",
+      "kind": "geometry",
+      "mustObserve": "obstruction-weighted area of world∩usable viewport, divided by usable viewport area; both thresholds measured separately",
+      "carriedBy": "S-02"
+    },
+    {
+      "id": "S-03",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: S-03 exactly one tray at a time: opening each tray from every other state closes the previous; ✕, Escape and dock-toggle cl",
+      "kind": "functional",
+      "mustObserve": "all ordered pairs of trays: requested tray visible and count(visible trays)==1 at every step; three close paths; focus in/back",
+      "carriedBy": "S-03"
+    },
+    {
+      "id": "S-04",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: S-04 each tray reaches its contents, with the A-4 observable outcomes",
+      "kind": "functional",
+      "mustObserve": "per-tray outcome probes (pace, subject identity, view/layer identity, exact minimap cell, World features, Place identity)",
+      "carriedBy": "S-04"
+    },
+    {
+      "id": "S-05",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: S-05 gestures: pinch, drag, double-tap to the first cell, tap opens Place exactly once, all under a held finger with no DOM",
+      "kind": "functional",
+      "mustObserve": "camera z/x/y deltas, selected cell identity, activation counts and guard transition timing from the shared oracle",
+      "carriedBy": "S-05"
+    },
+    {
+      "id": "S-06",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: S-06 dock targets ≥ 48 px, inside the viewport above the safe area, stable across tray/banner/play states",
+      "kind": "geometry",
+      "mustObserve": "rect width/height ≥ 48, rect inside usable viewport and above safe inset, identical rects across four states",
+      "carriedBy": "S-06"
+    },
+    {
+      "id": "S-07",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: S-07 banner: at most one, outside dock and top line, never intercepting outside its own box, copied to the Journal",
+      "kind": "functional",
+      "mustObserve": "simultaneous banner count, rect-vs-chrome intersection, hit tests outside the box, Journal copy count, expiry time",
+      "carriedBy": "S-07"
+    },
+    {
+      "id": "S-08",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: S-08 L-10: after Save → reload the Journal top entry and dock dot direct the player to Load, over ≥ 3 advice refreshes; cle",
+      "kind": "functional",
+      "mustObserve": "top entry text/identity and dot state sampled at ≥3 real advice-refresh cycles; two independent recovery paths, each action required to succeed",
+      "carriedBy": "S-08"
+    },
+    {
+      "id": "S-09",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: S-09 L-09 destructive modals: keyboard-first, named, focus trap checked after every Tab, Escape, focus return, Cancel commi",
+      "kind": "functional",
+      "mustObserve": "per-path real keyboard open/traverse/Escape/Cancel with authority before/after; aggregation is AND over every path",
+      "carriedBy": "S-09"
+    },
+    {
+      "id": "S-10",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: S-10 carry-forward mapping of each PF-A/OW check; the four suites stay green",
+      "kind": "functional",
+      "mustObserve": "mapping rows resolved against an independent requirement inventory, and suite exit codes",
+      "carriedBy": "S-10"
+    },
+    {
+      "id": "S-11",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: S-11 desktop: individual C-A3 assertions unchanged (Recent-events exception)",
+      "kind": "desktop-required",
+      "mustObserve": "each C-A3 row measured individually; positive claims must be true, not equal-to-a-false-baseline",
+      "carriedBy": "S-11"
+    },
+    {
+      "id": "native-iPhone",
+      "source": "SPEC-PHONE-LAYOUT-003 + Amendment A: native: the Owner's iPhone (UX-01) checks pinch, drag, double-tap, trays and the Safari toolbar states",
+      "kind": "native",
+      "mustObserve": "real-device touch delivery for the gesture set and the Safari toolbar; not reproducible in Playwright WebKit",
+      "carriedBy": "native"
+    }
+  ]
+}
