@@ -1,0 +1,16 @@
+Chain — routes → a sickness travels further
+Chain — sea rises → coastal towns lose land
+K10 Boats off (seafaring, 80 y) — direct: no sea trade or fleets
+K10 Boats off (seafaring, 80 y) — long-term: coastal peoples spread less
+K2 Predators off (living, 40 y) — intermediate: then overgraze: plant cover falls
+K3 Fungi off (living, 40 y) — intermediate: dead matter builds up (measured as standing plant mass: the model keeps no separate dead-matter pool)
+K4 Disease off (wartorn, 80 y) — direct: larger towns
+K4 Disease off (wartorn, 80 y) — long-term: healing skills learned later or never
+K5 War (campaigns and sea fights) off (wartorn, 60 y) — direct: fewer towns conquered or sacked
+K5 War (campaigns and sea fights) off (wartorn, 60 y) — intermediate: realms larger
+K5 War (campaigns and sea fights) off (wartorn, 60 y) — long-term: fewer walls
+K6 Trade routes off (wartorn, 80 y) — intermediate: slower spread of skills
+K6 Trade routes off (wartorn, 80 y) — long-term: fewer wonders
+K8 Language and talk off (settled, 80 y) — intermediate: skills spread more slowly
+K9 Tools off (settled, 80 y) — direct: slower work, smaller works
+K9 Tools off (settled, 80 y) — long-term: fewer wonders

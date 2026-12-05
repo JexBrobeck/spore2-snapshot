@@ -1,0 +1,3 @@
+shared suites (45): identical passed/failed counts vs main 051d63b
+new suites: t_settle_a t_settle_landing t_settle_resume t_settle_sack t_settle_transactions — all pass
+totals: candidate 879 passed / 16 failed (50 suites); main 825 / 16 (45 suites); knockouts identical 16 by name
