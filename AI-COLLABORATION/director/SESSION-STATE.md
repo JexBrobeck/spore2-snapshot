@@ -5,7 +5,7 @@
 ## Canonical
 | Field | Value |
 |---|---|
-| `main` | **`819987d`** (GOD-GAME-RESEARCH-001 archived, documentation) on **`b2cf4ea`** (TRIAGE, DIR-D202) on `7f959b3` on `ad2db99` on `2fa2022`. Page tier on `b2cf4ea`: r1 51/53 under load, **r2 52/53** (only `v_gate53`, a diagnosed test race; fix `11a1e00` awaiting GPT); Codex Windows 52/53. **Production merges held** until the gate53 fix is merged and a page tier is clean (DIR-D204). Post-merge full model tier running |
+| `main` | **`5f2b6a9`** (GATE53-RACE-001 `11a1e00`, tests only, DIR-D206) on `819987d` (research archive) on `b2cf4ea` (TRIAGE). Full page tier on `5f2b6a9` running; then the full model tier on the final main. Production merges held until the page gate is clean |
 | Holds | DIR-D06 holds. BASELINE-001 **closed** (runtime resolution) |
 | Merges | 12-03: 3 · 12-04: 2 · 12-05: 5 (goal ≥ 1 per session) |
 | Owner decisions open | Public title only (cell-stage questions were decided under delegation, DIR-D122/D125) |
@@ -27,10 +27,10 @@
 | 1 | SAVE-SAFETY / SIM-FIX-001A / WATCH-PURITY F01–F04a | — | merged | **merged** | — |
 | 2 | WATCH-PURITY-QUAL-001 (M1 row 5) | Codex | `bad45ff` → `e659684` | **evidence accepted** (WPQ-N01, N03 closed) | Consolidated run on the final M1 pin: purity suites + long-watch + `v_battle_watch` (WPQ-N02, BW-N01) |
 | 3 | SETTLE-001 | Codex + Director (Linux side) | SPEC-SETTLE-001 frozen; A–C approved | **stage D approved with notes** (DIR-D184; Windows = Linux 75/75) | Codex: SD-N06 uninstrumented enabled arm, SD-N01 settled-outlier decomposition; production **held**, parameters frozen |
-| 4 | EXEC-PARITY-001 | Codex | stage B harness `9eeaec8` | **stage B design approved**, tests-only harness pushed | Played-world matrix and held-save/pending-reload cases (EP-B-N01…N05). Scope after M1: only the contracts the M3 slice needs (DIR-D193) |
+| 4 | EXEC-PARITY-001 | Codex (out until ~Tue) | Stage B `codex/exec-parity-b-played@956ce15` | **EP-B-F01, EP-B-F02 confirmed P1** (AUD-D204); Stage B unqualified | **SYSTEM-STEP-ATOMICITY-001** (Director-authored fix, loop.js, ST-01…ST-20) → GPT. F01 is a cross-dependency of M1 row 5 and a direct dependency of M3 |
 | 5 | CAL-PILOT-001 | Codex | infra `26aa0c2` | research only | Fix HA3-04a–d before readiness |
-| 6 | TEST-CHANGED-001 (`--changed`, tooling) | Director → Codex | `candidate/test-changed-001@3b1b164` | **not qualified** (AUD-D203: CHG-A01…A06; A06 ruled: partial success exits 2, no combination with --only/--skip/--planted) | Codex hardens after its Stage B arms; development use only, never an acceptance gate (CHG-A07) |
-| 7 | GATE53-RACE-001 | Director | `candidate/gate53-race-001@11a1e00` | **submitted** (tests only) | GPT audit → merge → full page tier |
+| 6 | TEST-CHANGED-001 (`--changed`, tooling) | Codex (out until ~Tue) | `candidate/test-changed-001@3b1b164` | **not qualified**; hardening paused (Codex unpushed WIP) | Codex resumes CHG-A01…A06; development use only (CHG-A07) |
+| 7 | GATE53-RACE-001 | Director | `11a1e00` | **merged `5f2b6a9`** | Post-merge page tier |
 
 ## Lane C — evidence and documentation (AbacusAI Bot, DIR-D178)
 | # | Item | Status | Next |
@@ -53,7 +53,7 @@ Awaiting deliveries: triage successor to `808bbe4` (CT-F01…F04) → LAYOUT-SHE
 | 2 | SAVE-SAFETY (backup failure, interrupted import, readback rejection) | **done** | merged `dda1d64`; SS-F01–F03 controls; TESTFIX `602af10` |
 | 3 | SAVE-SAFETY concurrent saves | **measured** | Codex `4d414cf`: two tabs, B's manual slot survives, the single shared autosave is last-writer-wins (UX note, not a loss of a manual save) |
 | 4 | GATE-RECORD-001 | **done** | merged `dda1d64` |
-| 5 | Watching never changes the world (passive vs Roamer) | **identified paths closed** | WP-F01–F04a merged `3a27c8e`. Still needed: one consolidated qualification run on the final M1 pin (whole-world fingerprint and RNG unchanged across a long passive watch; Roamer still effective) |
+| 5 | Watching never changes the world (passive vs Roamer) | **identified paths closed; selection dependency open** | WP-F01–F04a merged `3a27c8e`; BATTLE-WATCH `ad2db99`. **Open:** EP-B-F01, selection changes how much work a planet gets (SYSTEM-STEP-ATOMICITY-001). Then one consolidated run on the final M1 pin |
 | 6 | PHONE-FIT | **merged `051d63b`** | DIR-D161; deployed-origin run and native iPhone check are next (rows 12–13) |
 | 7 | WHY-SUBJECT (Why? never contradicts itself) | **merged `bad45ff`** | r3 `2977525`, GPT-approved; carried limitations WS-05 and the WS-F03 overlay reset (DIR-D174) |
 | 8 | Phone layout = **LAYOUT-SHELL-001 only** (DIR-D183 H-1; EXPERIMENT build moves to M4) | **shell build released** (DIR-D195) | Freebuff builds; LS-R4-01…05 before integration approval → GPT → merge → full tiers |
