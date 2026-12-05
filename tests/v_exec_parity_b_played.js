@@ -2,7 +2,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { gzipSync } = require('node:zlib');
+const { gunzipSync, gzipSync } = require('node:zlib');
+const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
 const { BrowserArm } = require('./exec-parity-b-arm.js');
 const { installGoalsProbe, installLoopProbe, installSavesProbe } = require('./exec-parity-b-browser.js');
@@ -247,6 +248,18 @@ module.exports = async (host, log) => {
   assert.ok(out && fs.existsSync(out), 'set EP_STAGE_B_OUT to a new output directory');
   assert.ok(['M', 'MR', 'RM', 'M-U'].includes(recipe), 'unknown fixture recipe');
   const url = host.url(), viewport = host.viewportSize();
+  const root = path.join(__dirname, '..');
+  const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+  const production = git(['rev-parse', 'ad2db99']);
+  const changed = git(['diff', '--name-only', production, '--', ':!tests', ':!AI-COLLABORATION']);
+  assert.equal(changed, '', 'production source differs from the Stage B pin');
+  fs.writeFileSync(path.join(out, 'provenance.json'), JSON.stringify({
+    production, harness: git(['rev-parse', 'HEAD']), recipe, viewport,
+    node: process.version, v8: process.versions.v8, platform: process.platform,
+    playwright: require('playwright/package.json').version,
+    sources: Object.fromEntries(['loop.js', 'goals.js', 'saves.js', 'clock.js'].map(file => [file, sourceHash(file)])),
+    inputs: Object.fromEntries(['mature', 'realms'].map(name => [name, sourceHash('tests/fixtures/' + name + '.s2w.txt')])),
+  }, null, 2));
   const label = recipe + '-' + viewport.width;
   const checks = [];
   const check = (name, okay, detail) => { checks.push(okay); log((okay ? 'PASS ' : 'FAIL ') + name + ' — ' + detail); };
@@ -318,7 +331,12 @@ module.exports = async (host, log) => {
       for (let i = 0; i < horizons.length; i++) {
         const { graphPath: l, ...a } = left.points[i];
         const { graphPath: r, ...b } = right.points[i];
-        assert.deepEqual(a, b, 'checkpoint divergence at ' + horizons[i]);
+        if (a.stateHash !== b.stateHash) {
+          const read = filename => JSON.parse(gunzipSync(fs.readFileSync(filename)));
+          throw new Error('state diverged at ' + horizons[i] + ' at ' + firstDifference(read(l), read(r)));
+        }
+        const mismatch = firstDifference(a, b);
+        if (mismatch) throw new Error('checkpoint envelope diverged at ' + horizons[i] + ' at ' + mismatch);
       }
       const comparable = event => {
         const { at, sequence, ...values } = event;
