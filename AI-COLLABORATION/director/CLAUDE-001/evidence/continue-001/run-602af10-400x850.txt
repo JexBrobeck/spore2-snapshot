@@ -1,0 +1,13 @@
+PASS The world has a story worth returning to — year 1544, 85 story entries, 21 towns
+PASS Save to slot 1 through the button says Saved — Saved to Slot 1: Ixlo, year 1,544, 1.7 MB. Checked: it reads back exactly.
+PASS After leaving, the page starts a different world (nothing carried over in memory) — 88a76122 vs 5363b7fe
+PASS On return the game says a saved world was found and how to carry on — Found 1 save. Newest: Ixlo from just now. Tap Load to carry on. | Life is still in the sea. Set the clock to 1 million years a step and it will come ashore wher
+PASS Loading over the running world asks for a second tap first — Tap again: load over this world
+PASS The returned world is the saved world, exactly — 5363b7fe vs 5363b7fe
+PASS The year and step carry on from where they were — 1544/74152 vs 1544/74152
+PASS The story (Why? ledger) is all there, to the last entry — 85 entries, last "Ilkorholm built a storage pits"
+PASS Lineages and towns are all there — 12 lineages, 21 towns
+PASS Running on after returning gives the same future as never leaving — 3b952df5 vs 3b952df5
+10 passed, 0 failed
+page errors: none
+runner: 10 passed, 0 failed (logged counts) — ok: every check passed

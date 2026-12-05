@@ -32,6 +32,25 @@
 ## Auditor queue (GPT-6.2)
 Deltas as they arrive: **PHONE-FIT r2 `6ac13a1`** (rebased onto `602af10`), SETTLE design draft 2, WHY-SUBJECT.
 
+## M1 exit checklist (TRAJECTORY-001 + frozen amendments; DIR-D150)
+| # | Exit condition | State | Evidence or next step |
+|---|---|---|---|
+| 1 | SIM-FIX-001A | **done** | merged `3e7be7b` |
+| 2 | SAVE-SAFETY (backup failure, interrupted import, readback rejection) | **done** | merged `dda1d64`; SS-F01–F03 controls; TESTFIX `602af10` |
+| 3 | SAVE-SAFETY concurrent saves | **measured** | Codex `4d414cf`: two tabs, B's manual slot survives, the single shared autosave is last-writer-wins (UX note, not a loss of a manual save) |
+| 4 | GATE-RECORD-001 | **done** | merged `dda1d64` |
+| 5 | Watching never changes the world (passive vs Roamer) | **identified paths closed** | WP-F01–F04a merged `3a27c8e`. Still needed: one consolidated qualification run on the final M1 pin (whole-world fingerprint and RNG unchanged across a long passive watch; Roamer still effective) |
+| 6 | PHONE-FIT | **in audit** | r2 `6ac13a1` |
+| 7 | WHY-SUBJECT (Why? never contradicts itself) | **in progress** | r2 narrow round (WS-F01–F03), stacked on PHONE-FIT |
+| 8 | PHONE-LAYOUT-002 (incl. L-09) | **not started** | harness draft first, then the build, after WHY-SUBJECT |
+| 9 | Corrupt-save rejection; old save → new build | **done (existing)** | `t_saves_model`, `v_saves` (v89 upgrade, refusals) |
+| 10 | New build's save → older build; optional fields tolerated | **done (Director qualification)** | `evidence/save-roundtrip-001/`: `602af10` saves open identically in `3e7be7b`, `c901ab8` and `61b09cd` (living + realms, with and without optional `origin`/`stage`); old → new identical; optional fields survive live restore and stepping (DIR-D150) |
+| 11 | Save → leave → return continuation | **done on `602af10` (Director qualification)** | `evidence/continue-001/`: Save button → page reload → found-save notice → Load (two-tap guard) → identical world, year, 85-entry story, lineages, towns, and the same future as never leaving; 10/10 at 400 and 1400. **Re-run on the final M1 pin.** P3 noted: after reload the advice line talks about the fresh blank world instead of 'Load to carry on' |
+| 12 | Zero open P1s on the deployed Pages origin (HTTPS, real Safari, remote fonts, caching) | **after merges** | Freebuff's `ORIGIN=` runner plus the Owner's iPhone |
+| 13 | UX-01: the Owner's 10-minute iPhone session (video) | **at the end** | — |
+| 14 | UX-02: one uncoached first-time tester | **at the end** | kit adopted (DIR-D137) |
+| 15 | Frozen M1 pin plus integration packet and listed limitations | **at the end** | — |
+
 ## Milestones
 `TRAJECTORY-001.md` (frozen, DIR-D134). Current: **M1 Trustworthy planet**.
 
