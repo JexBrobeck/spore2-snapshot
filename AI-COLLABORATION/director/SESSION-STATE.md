@@ -5,7 +5,7 @@
 ## Canonical
 | Field | Value |
 |---|---|
-| `main` | **`f3bdbc1`** (REF-VID-002 r2 `b00f14a`, documentation only, DIR-D195) on top of **`ad2db99`** (BATTLE-WATCH-PURITY-001 / AB-18, DIR-D191) on top of `2fa2022` (DANGER-GUARD-001 / EX-G01, DIR-D185) on top of `bad45ff`. Code and tests identical to `ad2db99` (no test run needed for `f3bdbc1`). Full page tier on `2fa2022`: 44/51, the seven non-passing suites identical on `bad45ff` (stale tests, triage `808bbe4`); dry run `ad2db99`+triage: **53/53** |
+| `main` | **`7f959b3`** (REF-VID-002 source note, DIR-D197) on **`f3bdbc1`** (REF-VID-002 r2 `b00f14a`, documentation only, DIR-D195) on top of **`ad2db99`** (BATTLE-WATCH-PURITY-001 / AB-18, DIR-D191) on top of `2fa2022` (DANGER-GUARD-001 / EX-G01, DIR-D185) on top of `bad45ff`. Code and tests identical to `ad2db99` (no test run needed for `f3bdbc1`). Full page tier on `2fa2022`: 44/51, the seven non-passing suites identical on `bad45ff` (stale tests, triage `808bbe4`); dry run `ad2db99`+triage: **53/53** |
 | Holds | DIR-D06 holds. BASELINE-001 **closed** (runtime resolution) |
 | Merges | 12-03: 3 · 12-04: 2 · 12-05: 3 (goal ≥ 1 per session) |
 | Owner decisions open | Public title only (cell-stage questions were decided under delegation, DIR-D122/D125) |
