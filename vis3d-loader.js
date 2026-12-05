@@ -13,7 +13,17 @@
   const M = window.Vis3DMath;
   let mod = null, starting = null, active = false, raf = 0, last = 0, cap = null, lost = false, shown = false;
   const ptr = new Map();
-  let pinch = 0, moved = 0, lastTap = 0, lastBody = -1, lastCell = -1;
+  let pinch = 0, moved = 0;
+  /* F05 (DIR-D204): the 3D canvas keeps the map's contract on its own record — the same pair window and radius, the
+     FIRST tap's identity as the target, the pair lives inside one gesture, and only a committed change of scale counts.
+     It used to borrow the map's double-tap timestamp, which meant a tap on one canvas could answer a tap on the other. */
+  let tap3 = { ts: -1e9, kind: '', id: -1, x: 0, y: 0 };
+  const endTap3 = () => { tap3 = { ts: -1e9, kind: '', id: -1, x: 0, y: 0 }; };
+  const pairPx3 = () => (typeof TAP_PAIR_PX === 'number' ? TAP_PAIR_PX : 30);
+  const pairMs3 = () => (typeof TAP_PAIR_MS === 'number' ? TAP_PAIR_MS : 400);
+  const deeper3 = (from, to) => (typeof isDeeper === 'function' ? isDeeper(from, to) : from === 'system' && to === 'globe');
+  /* the seam records the gesture's point in the canvas it happened on, exactly as the map's record does */
+  const seamPoint = p => { const r = cv3.getBoundingClientRect(); return { px: (p.x - r.left) / r.width * cv3.width, py: (p.y - r.top) / r.height * cv3.height }; };
 
   const tier = () => (navigator.deviceMemory && navigator.deviceMemory <= 2 ? 'low' : (window.devicePixelRatio || 1) >= 2.5 ? 'mid' : 'high');
   const curView = () => (typeof view === 'string' ? view : 'globe');
@@ -132,7 +142,7 @@
     ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { cv3.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
     if (ptr.size === 1) moved = 0;
-    if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); }
+    if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); endTap3(); } /* F05: a pinch is not a tap */
   });
   cv3.addEventListener('pointermove', e => {
     const p = ptr.get(e.pointerId);
@@ -148,34 +158,46 @@
     p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
     mod.orbit(dx, dy);
   });
+  /* F05: the same contract as the map, on this canvas's own record. The pair is decided by the FIRST tap's identity,
+     its point and EVENT time; a drag, a pinch or a cancel ends it; and the descent is recorded only after the scale
+     really changed — the same three steps (recognise, request, commit) as view.js. */
   function lift(e, tap) {
     const had = ptr.delete(e.pointerId);
     if (ptr.size < 2) pinch = 0;
-    if (!had || !tap || !active || !mod || moved > 8) return;
+    if (!had || !tap || !active || !mod || moved > 8) { if (!tap) endTap3(); return; }
     const hit = mod.pick(e.clientX, e.clientY);
-    if (!hit) return;
+    if (!hit) { endTap3(); return; }
+    const now = e.timeStamp;
+    const twice = now - tap3.ts >= 0 && now - tap3.ts < pairMs3() && Math.hypot(e.clientX - tap3.x, e.clientY - tap3.y) <= pairPx3();
+    const one = () => { if (typeof activated === 'function') activated('tap'); };
     if (hit.body !== undefined) {
-      /* A-2/A-3 (DIR-D168): the same event-timestamp, 400 ms double tap as the map, so a tap the browser hands over late
-         is still the tap the player made. The second tap never moves the target: the step is to the body/cell already held. */
-      const now = e.timeStamp, twice = lastBody === hit.body && now - lastTap < 400;
-      if (typeof sel !== 'undefined') sel = hit.body;
+      const same = twice && tap3.kind === 'body' && tap3.id === hit.body;
+      if (typeof sel !== 'undefined' && !same) sel = hit.body;
       if (mod.focus) mod.focus(hit.body);
       if (typeof legendCard === 'function') legendCard();
-      if (twice) { // a double tap steps to that planet, the way the card's "go" does
-        lastTap = 0; lastBody = -1;
-        if (typeof switchTo === 'function') switchTo(hit.body);
+      if (same) { // a double tap steps to that planet, the way the card's "go" does — the body the FIRST tap named
+        const body = tap3.id, fp = { x: tap3.x, y: tap3.y }; endTap3();
+        const from = typeof view === 'string' ? view : curView();
+        if (typeof switchTo === 'function') switchTo(body);
         if (typeof setView === 'function') setView('globe');
-      } else { lastTap = now; lastBody = hit.body; }
+        if (typeof noteDescent === 'function' && deeper3(from, typeof view === 'string' ? view : curView())) { const q = seamPoint(fp); noteDescent({ cell: null, second: null, view, px: q.px, py: q.py }); if (typeof activated === 'function') activated('descend'); }
+      } else { tap3 = { ts: now, kind: 'body', id: hit.body, x: e.clientX, y: e.clientY }; one(); }
     } else if (hit.cell >= 0) {
-      if (typeof probeAt !== 'undefined') probeAt = { i: hit.cell % planet.W, j: (hit.cell / planet.W) | 0 };
+      const same = twice && tap3.kind === 'cell'; /* F03: the FIRST tap's cell is the target; the second only has to repeat it */
+      const target = same ? tap3.id : hit.cell;
+      if (typeof probeAt !== 'undefined') probeAt = { i: target % planet.W, j: (target / planet.W) | 0 };
       if (typeof showProbe === 'function') showProbe();
-      const now = e.timeStamp, twice = lastCell === hit.cell && now - lastTap < 400;
-      if (twice && typeof setView === 'function') { lastTap = 0; lastCell = -1; setView('close'); }
-      else { lastTap = now; lastCell = hit.cell; }
+      if (same && typeof setView === 'function') {
+        const k = target, fp = { x: tap3.x, y: tap3.y }; endTap3();
+        const from = typeof view === 'string' ? view : curView();
+        setView('close');
+        if (typeof noteDescent === 'function' && deeper3(from, typeof view === 'string' ? view : curView())) { const q = seamPoint(fp); noteDescent({ cell: { i: k % planet.W, j: (k / planet.W) | 0 }, second: { i: hit.cell % planet.W, j: (hit.cell / planet.W) | 0 }, view, px: q.px, py: q.py }); if (typeof activated === 'function') activated('descend'); }
+      } else { tap3 = { ts: now, kind: 'cell', id: hit.cell, x: e.clientX, y: e.clientY }; if (!twice) one(); }
     }
   }
   cv3.addEventListener('pointerup', e => lift(e, true));
   cv3.addEventListener('pointercancel', e => lift(e, false));
+  cv3.addEventListener('lostpointercapture', e => { const had = ptr.delete(e.pointerId); if (!had) return; /* the implicit event after every ordinary release is not a loss */ if (!ptr.size) pinch = 0; endTap3(); });
   function zoom3(f) {
     const r = mod.zoom(f);
     if (r === 'out' && typeof climbOut === 'function') climbOut();

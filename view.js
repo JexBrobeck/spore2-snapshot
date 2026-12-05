@@ -13,19 +13,37 @@
   function toGlobe() { const W = planet.W, H = planet.H; startDive(-1); glon = (cam.cx / W * 2 - 1) * Math.PI; glat = clampv((90 - cam.cy / H * 180) * Math.PI / 180, -1.4, 1.4); cam.gz = 1.7; cam.tgz = 1; gdirty = true; setView('globe'); camGo(); }
   function toSurface() { const W = planet.W, H = planet.H; startDive(1); cam.z = cam.tz = 1; cam.cx = cam.tcx = (glon / Math.PI + 1) / 2 * W; cam.cy = cam.tcy = H / 2; cam.gz = cam.tgz = 1; setView('surface'); camGo(); }
   function toSystem() { startDive(-1); cam.gz = cam.tgz = 1; setView('system'); camGo(); }
-  function diveIn(px, py) { const k = cellAtPx(px, py); if (k < 0) return; const W = planet.W; probeAt = { i: k % W, j: (k / W) | 0 }; let town = null, bd = 2.6;
-    for (const st of planet.settlements) { let dx = (st.k % W) - (k % W); dx -= W * Math.round(dx / W); const d = Math.hypot(dx, ((st.k / W) | 0) - ((k / W) | 0)); if (d < bd) { bd = d; town = st; } }
-    startDive(1, px, py); diveExact = true; try { if (town) { townId = town.id; townSel = null; setView('town'); } else if (planet.elev[k] > 0) setView('close'); else setView('cells'); } finally { diveExact = false; } camGo(); }
+  /* F03 (DIR-D204): the CELL the player pointed at is the target, and the pixel is only where the animation starts.
+     The legacy path re-derived the cell from the pixel inside the dive, so a camera that had moved between the two taps
+     could dive to a different cell than the one the first tap named. Town snapping is kept, measured from that cell. */
+  function diveTo(cell, px, py) {
+    if (!cell) return 'none';
+    const W = planet.W, k = cell.j * W + cell.i;
+    if (!(k >= 0 && k < planet.N)) return 'none';
+    probeAt = { i: cell.i, j: cell.j };
+    let town = null, bd = 2.6;
+    for (const st of planet.settlements) { let dx = (st.k % W) - cell.i; dx -= W * Math.round(dx / W); const d = Math.hypot(dx, ((st.k / W) | 0) - cell.j); if (d < bd) { bd = d; town = st; } }
+    startDive(1, px, py); diveExact = true;
+    try { if (town) { townId = town.id; townSel = null; setView('town'); } else if (planet.elev[k] > 0) setView('close'); else setView('cells'); } finally { diveExact = false; }
+    camGo(); return 'dive';
+  }
+  function diveIn(px, py) { return diveTo(cellFromPx(px, py), px, py); }
   function climbOut() { const W = planet.W; let k = probeAt ? probeAt.j * W + probeAt.i : -1; if (view === 'town') { const st = townSettlement(); if (st) k = st.k; } if (k < 0) k = ((planet.H / 2) | 0) * W + (W / 2 | 0);
     startDive(-1); cam.z = cam.tz = ZMAX * 0.85; cam.cx = cam.tcx = (k % W) + 0.5; cam.cy = cam.tcy = ((k / W) | 0) + 0.5; camFit(); setView('surface'); camGo(); }
-  function zoomStep(f, px, py) {
-    px = px === undefined ? cv.width / 2 : px; py = py === undefined ? cv.height / 2 : py; if (performance.now() < camLock) return;
-    if (view === 'surface') { if (f > 1 && cam.tz >= ZMAX * 0.98) return diveIn(px, py); if (f < 1 && cam.tz <= 1.005) return toGlobe(); camZoomAt(px, py, f); }
-    else if (view === 'globe') { if (f > 1 && cam.tgz >= GZMAX * 0.98) return toSurface(); if (f < 1 && cam.tgz <= GZMIN * 1.03) return toSystem(); cam.tgz = clampv(cam.tgz * f, GZMIN, GZMAX); camGo(); }
-    else if (view === 'system') { if (f > 1) { startDive(1, px, py); if (sel !== cur) switchTo(sel); setView('globe'); cam.gz = 0.7; cam.tgz = 1; camGo(); } }
-    else if (f > 1 && view === 'close' && patch) { startDive(1, px, py); groundK = patch.k; setView('ground'); camGo(); } /* past the close-up: stand on the ground and look across (build 49) */
-    else if (f < 1 && view === 'ground') { startDive(-1, px, py); if (groundK >= 0) { probeAt = { i: groundK % planet.W, j: (groundK / planet.W) | 0 }; diveExact = true; setView('close'); diveExact = false; } else setView('surface'); camGo(); }
-    else if (f < 1 && (view === 'close' || view === 'town' || view === 'cells')) climbOut();
+  /* F02 (DIR-D204): a request is answered with WHAT HAPPENED — 'dive' (a deeper scale was entered), 'view' (another
+     scale, sideways or up), 'zoom' (the camera only), or 'none' (refused: the camera is locked, or the end of the
+     scale is not a dive). A caller that wants to count a descent must ask this, or look at the view itself. opt.cell
+     is the cell the gesture named, which F03 makes authoritative over the pixel. */
+  function zoomStep(f, px, py, opt) {
+    px = px === undefined ? cv.width / 2 : px; py = py === undefined ? cv.height / 2 : py; if (performance.now() < camLock) return 'none';
+    const named = opt && opt.cell;
+    if (view === 'surface') { if (f > 1 && cam.tz >= ZMAX * 0.98) return diveTo(named || cellFromPx(px, py), px, py); if (f < 1 && cam.tz <= 1.005) { toGlobe(); return 'view'; } camZoomAt(px, py, f); return 'zoom'; }
+    else if (view === 'globe') { if (f > 1 && cam.tgz >= GZMAX * 0.98) { toSurface(); return 'view'; } if (f < 1 && cam.tgz <= GZMIN * 1.03) { toSystem(); return 'view'; } cam.tgz = clampv(cam.tgz * f, GZMIN, GZMAX); camGo(); return 'zoom'; }
+    else if (view === 'system') { if (f > 1) { startDive(1, px, py); if (sel !== cur) switchTo(sel); setView('globe'); cam.gz = 0.7; cam.tgz = 1; camGo(); return 'view'; } return 'none'; }
+    else if (f > 1 && view === 'close' && patch) { startDive(1, px, py); groundK = patch.k; setView('ground'); camGo(); return 'view'; } /* past the close-up: stand on the ground and look across (build 49) */
+    else if (f < 1 && view === 'ground') { startDive(-1, px, py); if (groundK >= 0) { probeAt = { i: groundK % planet.W, j: (groundK / planet.W) | 0 }; diveExact = true; setView('close'); diveExact = false; } else setView('surface'); camGo(); return 'view'; }
+    else if (f < 1 && (view === 'close' || view === 'town' || view === 'cells')) { climbOut(); return 'view'; }
+    return 'none';
   }
   cv.addEventListener('wheel', ev => { ev.preventDefault(); let dy = clampv(ev.deltaY * (ev.deltaMode === 1 ? 16 : 1), -240, 240); /* one flick of a trackpad is one step, not a dive through every scale */ const r = cv.getBoundingClientRect(); zoomStep(Math.exp(-dy * (ev.ctrlKey ? 0.006 : 0.0018)), (ev.clientX - r.left) / r.width * cv.width, (ev.clientY - r.top) / r.height * cv.height); }, { passive: false });
   $('zin').addEventListener('click', () => zoomStep(1.7)); $('zout').addEventListener('click', () => zoomStep(1 / 1.7));
@@ -76,7 +94,24 @@
   window.__canvasPointers = () => ptrs.size;
   /* A-2/A-3: the double tap's own record — EVENT time, the cell the FIRST tap landed on, and that tap's map point (the
      legacy record kept handler time and the second tap's coordinates, so a late or shifted second tap decided the descent). */
-  let lastTap = { ts: -1e9, cell: null, x: 0, y: 0, px: 0, py: 0 };
+  /* F01/F06 (DIR-D204): one gesture, two taps. TAP_PAIR_PX is the distance inside which a second tap repeats the
+     first instead of selecting again, and TAP_PAIR_MS is the window, measured on event time. These two constants are
+     the only place either number is written; vis3d-loader.js reads the same pair, so the 3D canvas cannot drift. */
+  const TAP_PAIR_MS = 400, TAP_PAIR_PX = 30;
+  const blankTap = () => ({ ts: -1e9, cell: null, x: 0, y: 0, px: 0, py: 0 });
+  /* F06: a pair lives inside one gesture stream. A drag, a pinch, a cancelled or lost touch, a new gesture, or a change
+     of scale all end it, so a tap after any of those can never be answered for by the tap before it. */
+  function invalidateTapPair() { lastTap = blankTap(); }
+  function pairsWith(now, x, y) {
+    if (!lastTap.cell) return false;
+    const dt = now - lastTap.ts;
+    return dt >= 0 && dt < TAP_PAIR_MS && Math.hypot(x - lastTap.x, y - lastTap.y) <= TAP_PAIR_PX;
+  }
+  /* the ladder a dive walks: a descent is a move DOWN it, which is what tells a dive from a zoom */
+  const SCALE = { system: 0, globe: 1, surface: 2, town: 3, close: 3, cells: 3, ground: 4 };
+  const isDeeper = (from, to) => (SCALE[to] || 0) > (SCALE[from] || 0);
+  const cellFromPx = (px, py) => { const k = cellAtPx(px, py); return k >= 0 ? { i: k % planet.W, j: (k / planet.W) | 0 } : null; };
+  let lastTap = blankTap();
   const gestureView = () => (view === 'surface' && tool === 'inspect') || view === 'globe';
   const pdist = () => { const a = [...ptrs.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
   const pmid = () => { const a = [...ptrs.values()], r = cv.getBoundingClientRect(); return { x: ((a[0].x + a[1].x) / 2 - r.left) / r.width * cv.width, y: ((a[0].y + a[1].y) / 2 - r.top) / r.height * cv.height }; };
@@ -88,29 +123,39 @@
   cv.addEventListener('pointerdown', ev => {
     if (view === 'surface' && tool !== 'inspect') return pick(ev); /* the brush and the other tools act on the touch itself */
     ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
-    if (ptrs.size === 2) { pd = pdist(); pinchAcc = 1; g1 = null; return; } if (ptrs.size > 2) return;
+    if (ptrs.size === 2) { pd = pdist(); pinchAcc = 1; g1 = null; invalidateTapPair(); return; } if (ptrs.size > 2) return;
     if (!gestureView()) return pick(ev);
     g1 = { x: ev.clientX, y: ev.clientY, cx: cam.tcx, cy: cam.tcy, lon: glon, lat: glat, moved: false }; });
   cv.addEventListener('pointermove', ev => {
     if (ptrs.has(ev.pointerId)) ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (ptrs.size === 2) { const d = pdist(); pinch(d / pd, pmid()); pd = d; return; }
     if (!gestureView()) { if (ev.buttons && ptrs.size <= 1) pick(ev); return; }
-    if (!g1) return; const dx = ev.clientX - g1.x, dy = ev.clientY - g1.y; if (!g1.moved && Math.hypot(dx, dy) < 7) return; g1.moved = true; const r = cv.getBoundingClientRect(), kx = cv.width / r.width;
+    if (!g1) return; const dx = ev.clientX - g1.x, dy = ev.clientY - g1.y; if (!g1.moved && Math.hypot(dx, dy) < 7) return; if (!g1.moved) invalidateTapPair(); /* F06: a drag is not a tap */ g1.moved = true; const r = cv.getBoundingClientRect(), kx = cv.width / r.width;
     if (view === 'globe') { const R = gR() * r.width / cv.width; glon = g1.lon - dx / R; glat = Math.max(-1.4, Math.min(1.4, g1.lat + dy / R)); gdirty = true; draw(); return; }
     const sx = MS(), sy = sx; cam.tcx = g1.cx - dx * kx / (sx * cam.tz); cam.tcy = g1.cy - dy * kx / (sy * cam.tz); cam.cx = cam.tcx; cam.cy = cam.tcy; camFit(); cam.tcx = cam.cx; cam.tcy = cam.cy; draw(); });
-  const endDrag = ev => { const had = ptrs.delete(ev.pointerId); const g = g1; if (ptrs.size === 0) g1 = null; if (!had || !gestureView() || !g || ptrs.size) return; if (g.moved || ev.type !== 'pointerup') return;
+  const endDrag = ev => { const had = ptrs.delete(ev.pointerId); const g = g1; if (ptrs.size === 0) g1 = null;
+    if (ev.type !== 'pointerup') invalidateTapPair(); /* F06: a cancelled touch is not a tap */
+    if (!had || !gestureView() || !g || ptrs.size) return; if (g.moved || ev.type !== 'pointerup') return;
     const r = cv.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * cv.width, py = (ev.clientY - r.top) / r.height * cv.height;
-    const k = cellAtPx(px, py), cell = k >= 0 ? { i: k % planet.W, j: (k / planet.W) | 0 } : null, now = ev.timeStamp;
-    /* A-2/A-3 (DIR-D168): a double tap descends to the FIRST tap's cell. Measured on EVENT time over 400 ms, so a tap the
-       browser hands over late is still the tap the player made, and over a radius that spans a cell boundary, or two taps on
-       neighbouring cells could never be one. The descent is published read-only for the gesture oracle (LS-R4-01/04): which
-       tap, which cell (and which cell the second tap landed on, so a second-cell descent stays visible). */
-    if (lastTap.cell && cell && now - lastTap.ts < 400 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 80) {
-      const first = lastTap; lastTap = { ts: -1e9, cell: null, x: 0, y: 0, px: 0, py: 0 };
-      noteDescent(first.cell, cell, first.px, first.py); activated('descend'); zoomStep(2.2, first.px, first.py); return; }
+    const cell = cellFromPx(px, py), now = ev.timeStamp;
+    /* A-2/A-3 (DIR-D168), F02/F03/F06 (DIR-D204): the second tap must be the first one repeated — inside the pair
+       radius, inside the pair window on EVENT time, and inside the same gesture. The dive is then asked for with the
+       FIRST tap's cell, and the descent is only recorded if the view really went deeper: recognition, request and
+       commit are three separate things, so a refused or zoom-only request never shows up as a descent. */
+    if (pairsWith(now, ev.clientX, ev.clientY)) {
+      const first = lastTap; lastTap = blankTap();
+      const from = view;
+      const asked = zoomStep(2.2, first.px, first.py, { cell: first.cell });
+      if (isDeeper(from, view)) { noteDescent({ cell: first.cell, second: cell, view, px: first.px, py: first.py }); activated('descend'); }
+      else if (asked !== 'none') activated('zoom');
+      return;
+    }
     lastTap = { ts: now, cell, x: ev.clientX, y: ev.clientY, px, py };
     activated('tap'); pick({ type: 'pointerdown', clientX: ev.clientX, clientY: ev.clientY }); };
   cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  /* F04 (DIR-D204): a lost capture leaves no entry behind. A stuck pointer would make the next tap look like the second
+     finger of a pinch, so the canvas releases exactly what a cancel releases. */
+  cv.addEventListener('lostpointercapture', ev => { const had = ptrs.delete(ev.pointerId); if (!had) return; /* an ordinary release already removed it: this is the implicit event that follows every up */ if (!ptrs.size) { g1 = null; pinchAcc = 1; } invalidateTapPair(); });
 
   /* first run: a short welcome, shown once */
   try { if (!localStorage.getItem('pl-welcomed')) $('welcome').hidden = false; } catch (e) { $('welcome').hidden = false; }
