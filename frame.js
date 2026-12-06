@@ -345,7 +345,7 @@
       const candidates = [
         sheetOpener,                                                       /* where the reader came from, if it survived */
         openTab ? strip.find(ic => ic.dataset.tab === openTab) : null,     /* the panel that just closed, by its saved name */
-        strip.find(canFocus),                                              /* any icon in the strip: it exists at every width */
+        ...strip,                                                          /* every icon in the strip, in order: it exists at every width */
         document.querySelector('.fr-railtoggle'),                         /* the phone rail's opener, when one is really shown */
         document.querySelector('[data-topline]')                          /* the step-2 shell: the World opener in the top line */
       ];
@@ -546,16 +546,29 @@
      out of the gesture (A3: no DOM rewrite under a finger). */
   /* An organism card is a place too (A2: "or by an organism"): when the product opens one, its tray comes up. */
   const orgEl = $('orgcard');
+  /* A tap is followed by the 350 ms guard, so a tray raised in the same tick as the lift would be raised while the page
+     must stay still: the first deferred open always found `fingerBusy()` true and the tray never came up for a real
+     finger (a mouse tap, which has no guard, did). The open waits the guard out instead of being dropped. */
+  const showPlace = (from, stillWanted) => { const go = () => { if (fingerBusy()) { setTimeout(go, 120); return; } if (stillWanted && !stillWanted()) return; if (openName() !== 'place') setTray('place', from); }; setTimeout(go, 0); };
   if (orgEl) new MutationObserver(() => {
-    if (!stage.classList.contains('ls-phone') || orgEl.hidden || fingerBusy()) return;
-    setTimeout(() => { if (fingerBusy() || orgEl.hidden) return; if (openName() !== 'place') setTray('place', orgEl); }, 0);
+    if (!stage.classList.contains('ls-phone') || orgEl.hidden) return;
+    showPlace(orgEl, () => !orgEl.hidden);
   }).observe(orgEl, { attributes: true, attributeFilter: ['hidden'] });
+  /* A2/A3: a tap opens the place tray only when it is not part of a multi-finger gesture. The canvas counts the pointers
+     that started on it, so a second finger that lands on a button or in a tray never reaches that count: the shell counts
+     the whole gesture itself, or a two-finger press could open a place from the finger that stayed on the map. */
+  let gLive = 0, gMax = 0;
+  const gEnd = () => { gLive = Math.max(0, gLive - 1); if (!gLive) setTimeout(() => { gMax = 0; }, 0); };
+  document.addEventListener('pointerdown', ev => { if (!gLive) gMax = 0; gLive++; gMax = Math.max(gMax, gLive); }, true);
+  document.addEventListener('pointerup', gEnd, true);
+  document.addEventListener('pointercancel', gEnd, true);
   let actSeen = window.__activations ? window.__activations.count : 0;
   cv.addEventListener('pointerup', () => {
     if (!stage.classList.contains('ls-phone') || !window.__activations) return;
     const n = window.__activations.count; if (n === actSeen) return; actSeen = n;
+    if (gMax > 1) return;                          /* two fingers are not a tap, wherever the second one landed */
     /* a tap on the planet is a place: its tray comes up, and whatever was open closes (A2) */
-    setTimeout(() => { if (fingerBusy()) return; if (openName() !== 'place') setTray('place', cv); }, 0);
+    showPlace(cv);
   });
   /* The top line: planet, year, season. Painted on the frame beat, never on a gesture (A3). */
   let topKey = '';
