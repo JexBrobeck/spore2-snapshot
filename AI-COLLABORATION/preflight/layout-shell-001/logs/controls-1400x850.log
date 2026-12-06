@@ -1,0 +1,6 @@
+clean chromium 1400x850: 1 passed, 0 failed, 0 inconclusive — ok
+  a3false          S-11.clockRowH     clean PASS         planted FAIL         EARNED
+
+CONTROL SUMMARY: 1 earned, 0 missed, 0 withheld (clean twin does not pass on this build)
+a3false	S-11.clockRowH	PASS	FAIL	EARNED
+SWEEPDONE

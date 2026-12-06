@@ -1,0 +1,1601 @@
+// LAYOUT-SHELL-001 acceptance harness — SPEC-PHONE-LAYOUT-003 candidate A (frozen, DIR-D169).
+// Correction round r2 (DIR-D172 / GPT-6.2 LS-H01…H10). Harness only; nothing here is application code.
+//
+// STATUS RULES: PASS / FAIL / N/A / INCONCLUSIVE. An applicable INCONCLUSIVE is returned as not-green.
+// Every non-passing assertion prints ASSERT FAIL / ASSERT INCONCLUSIVE with the measurement behind it.
+//
+// LS-H01: the area metric is the usable visual viewport ∩ the active rendered world, minus the union of painted
+//         obstruction INCLUDING permitted chrome, divided by usable viewport area. document.body is scanned, every
+//         painted surface counts except the active world canvas and its ancestors, and the active world is verified
+//         by hit test rather than assumed. S-02.delta has its own plant (deltashort).
+// LS-H02: every ordered tray transition including Place, each proven to open the requested tray and close the
+//         previous one; a dismissal test must first establish a visible tray; armed state is exercised after all
+//         trays are closed, then a real pinch after disarming.
+// LS-H03: A-4 oracles measure outcomes (pace, subject identity, view/layer identity, minimap asymmetry, zoom), on the
+//         mature, barren and unclaimed fixtures; the Time sequence pauses before measuring advance.
+// LS-H04: S-05 uses the shared driver in ls-gestures.js (qualified on gesture-fixture.html) with explicit CDP touch
+//         sequences; WebKit is INCONCLUSIVE where it cannot deliver the events.
+// LS-H05: the dock plant moves BETWEEN samples; banner interception is tested OUTSIDE the banner's box; S-08 reads the
+//         real Journal top entry and the dock dot over real reloads, through both clearing paths.
+// LS-H06: every destructive path is enumerated and driven by real keyboard; cancelacts commits the cancelled action.
+// LS-H07: authority is Saves.hash(Saves.snapshot()) + exact bank + the planet's own RNG stream, every tray including
+//         Place and Experiment, a paused proof, matched legacy actions, and the production-file allowlist.
+// LS-H08: every plant is a real mutation and reports whether it installed; the runner distinguishes INVALID.
+// LS-H09: provenance is in every log; the runner carries EARNED / MISSED / WITHHELD / INVALID.
+// LS-H10: S-11 carries the C-A3 rows from c-a3-inventory.json and keeps the clock-row snapshot as its own group.
+const fs = require('fs'), path = require('path'), cp = require('child_process');
+const ROOT = path.resolve(__dirname, '../../..');
+const BASE = process.env.BASE_OUT || path.join(__dirname, 'baseline-main.json');
+const MAPPING = path.join(__dirname, 'sf-mapping.json');
+const CA3 = path.join(__dirname, 'c-a3-inventory.json');
+const INVENTORY = path.join(__dirname, 'requirements-inventory.json');
+const ORACLES = require('./ls-oracles.js');
+const GESTURES = require('./ls-gestures.js');
+const SLEEP = ms => new Promise(r => setTimeout(r, ms));
+const SUITES = {
+  v_continue: path.join(ROOT, 'tests/v_continue.js'),
+  v_save_safety: path.join(ROOT, 'tests/v_save_safety.js'),
+  v_save_safety_recovery: path.join(ROOT, 'tests/v_save_safety_recovery.js'),
+  v_watch_purity: path.join(ROOT, 'tests/v_watch_purity.js')
+};
+const CAPTURE = process.env.CAPTURE === '1';
+const PLANT = process.env.PLANT || '';
+const MARGIN_PP = 2;                     // A-1's adopted margin, in percentage points
+const FLOOR = 70;                        // A-1's absolute floor
+/* A-4 names three worlds: the mature one, a barren one, and one with no peoples at all (LS-H03). */
+const FIXTURES = {
+  mature: { file: 'tests/fixtures/realms.s2w.txt', note: '2 peoples, 17 towns, 8 realms' },
+  barren: { file: 'tests/fixtures/frozen.s2w.txt', note: 'no species, no animals, no peoples, ice 0.69' },
+  unclaimed: { file: 'tests/fixtures/young.s2w.txt', note: '7 species and animals, no peoples, no towns' }
+};
+/* the only files a tests-only candidate may touch: everything else is a production file (LS-H07) */
+const ALLOW = ['AI-COLLABORATION/preflight/layout-shell-001/', 'tests/'];
+
+module.exports = async (page, log, meta) => {
+  const s = ms => page.waitForTimeout(ms);
+  const J = o => JSON.stringify(o);
+  const vp = { w: (meta && meta.W) || +(process.env.W || 430), h: (meta && meta.H) || +(process.env.H || 932) };
+  const browser = (meta && meta.browser) || process.env.BROWSER || 'chromium';
+  const key = browser + ':' + vp.w + 'x' + vp.h;   /* LS-H01: the matched baseline is per browser and per viewport, never shared across engines */
+  const phone = vp.w <= 520;
+  const fixtureKey = process.env.FIXTURE || (meta && meta.fixture) || 'mature';
+  const fixture = FIXTURES[fixtureKey] ? FIXTURES[fixtureKey].file : FIXTURES.mature.file;
+
+  let pass = 0, fail = 0, na = 0, inc = 0;
+  const A = {};
+  /* a planted run only has to reach the assertion its plant targets: ONLY scopes the rest out (clean twins
+     always run the whole suite, so credit is still judged against a complete, green twin) */
+  const ONLY = process.env.ONLY || '';
+  const want = id => !ONLY || ONLY.startsWith(id);
+  const assert = (id, ok, detail) => { A[id] = { ok, detail }; if (ok !== true) say(ok === false ? 'ASSERT FAIL' : 'ASSERT INCONCLUSIVE', id, detail === undefined ? 'applicable, could not be qualified' : String(JSON.stringify(detail)).slice(0, 1200)); };
+  const say = (tag, id, detail) => log(`${tag} ${id}${detail !== undefined ? ' — ' + detail : ''}`);
+  const check = (id, keys, detail) => {
+    const vals = keys.map(k => (A[k] ? A[k].ok : null));
+    let v = true;
+    if (vals.some(x => x === false)) v = false;
+    else if (vals.some(x => x === null)) v = null;
+    if (v === true) { pass++; say('PASS', id, detail); }
+    else if (v === false) { fail++; say('FAIL', id, detail); }
+    else { inc++; say('INCONCLUSIVE', id, detail === undefined ? 'applicable, could not be qualified on this run' : detail); }
+    return v;
+  };
+  const notApplicable = (id, detail) => { na++; say('NOT APPLICABLE', id, detail); };
+
+  /* ================= in-page helpers ================= */
+  const inject = () => page.evaluate(() => {
+    const vis = e => {
+      if (!e || !e.isConnected || e.closest('[hidden]')) return false;
+      const cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false;
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    };
+    const V = sel => [...document.querySelectorAll(sel)].filter(vis);
+    const V1 = sel => V(sel)[0] || null;
+    const rect = e => { const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
+    const name = e => String((e.getAttribute && (e.getAttribute('aria-label') || e.getAttribute('title'))) || e.textContent || '').replace(/\s+/g, ' ').trim();
+    const hit = (e, p) => { const t = document.elementFromPoint(p.x, p.y); return !!(t && (t === e || e.contains(t))); };
+    const pts = e => { const r = e.getBoundingClientRect(), k = 0.25; return [[.5, .5], [k, k], [1 - k, k], [k, 1 - k], [1 - k, 1 - k]].map(([fx, fy]) => ({ x: Math.round(r.left + r.width * fx), y: Math.round(r.top + r.height * fy) })); };
+    const reach = e => { const ps = pts(e), bad = ps.filter(p => !hit(e, p)); return { centre: hit(e, ps[0]), points: ps.length - bad.length, of: ps.length, bad: bad.slice(0, 2) }; };
+    const btn = () => [...document.querySelectorAll('button,[role="button"],[role="tab"],a')].filter(vis);
+    const byName = re => btn().find(e => re.test(name(e))) || null;
+    const stage = document.getElementById('stage');
+    const safe = { t: 0, b: 0, l: 0, r: 0 };
+    if (stage) { const cs = getComputedStyle(stage); safe.t = parseFloat(cs.getPropertyValue('--safeT')) || 0; safe.b = parseFloat(cs.getPropertyValue('--safeB')) || 0; safe.l = parseFloat(cs.getPropertyValue('--safeL')) || 0; safe.r = parseFloat(cs.getPropertyValue('--safeR')) || 0; }
+
+    /* ---- the allowed permanent chrome: one top line, one dock ---- */
+    const dockNames = ['time', 'journal', 'atlas', 'experiment'];
+    const dockBtns = {};
+    for (const n of dockNames) dockBtns[n] = btn().find(e => new RegExp('^' + n + '(\\b|$)', 'i').test(name(e))) || null;
+    const dockCount = dockNames.filter(n => dockBtns[n]).length;
+    let dock = null;
+    if (dockCount >= 3) dock = dockBtns.time && dockBtns.time.closest('[role="toolbar"],[role="navigation"],nav,footer') || null;
+    if (!dock) dock = V1('[data-dock], .fr-dock, #dock');
+    const topLine = btn().find(e => /year\s+\d/i.test(name(e)) && e.getBoundingClientRect().top < 80) || V1('[data-topline], .fr-topl, #topline');
+    const trayOf = n => {
+      const cands = V('[role="dialog"],[role="region"],[data-tray]');
+      return cands.find(e => new RegExp('^' + n + '(\\b|$)', 'i').test(name(e)) || (e.dataset && String(e.dataset.tray || '').toLowerCase() === n.toLowerCase())) || null;
+    };
+    const openTray = () => V('[role="dialog"],[role="region"],[data-tray]').filter(e => e !== dock).find(e => /time|journal|atlas|world|place|experiment/i.test(name(e))) || null;
+    const bannerOf = needle => {
+      const all = V('[role="status"],[aria-live]').filter(e => e !== dock && e !== topLine);
+      const hits = needle ? all.filter(e => (e.textContent || '').includes(needle)) : all.filter(e => (e.textContent || '').trim().length > 0);
+      hits.sort((a, b) => (a.textContent || '').trim().length - (b.textContent || '').trim().length);
+      return hits[0] || null;
+    };
+
+    /* ---- LS-H01: the usable visual viewport ---- */
+    const usable = () => {
+      const vv = window.visualViewport;
+      const l = vv ? vv.offsetLeft : 0, t = vv ? vv.offsetTop : 0;
+      const w = vv ? vv.width : innerWidth, h = vv ? vv.height : innerHeight;
+      return { left: l, top: t, right: l + w, bottom: t + h, width: w, height: h, area: Math.round(w * h), source: vv ? 'visualViewport' : 'innerWidth' };
+    };
+    /* ---- LS-H01: the active rendered world, verified by hit test, not assumed ---- */
+    const activeWorld = () => {
+      const cands = [...document.querySelectorAll('canvas,#map,#map3d')].filter(vis)
+        .map(e => ({ e, r: e.getBoundingClientRect() }))
+        .filter(x => x.r.width > 60 && x.r.height > 60)
+        .sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height);
+      for (const c of cands) {
+        const cx = Math.round(c.r.left + c.r.width / 2), cy = Math.round(c.r.top + c.r.height / 2);
+        const t = document.elementFromPoint(cx, cy);
+        if (t && (t === c.e || c.e.contains(t) || t.contains(c.e))) return { el: c.e, rect: c.r, verified: true, id: c.e.id || c.e.tagName.toLowerCase() };
+      }
+      return cands.length ? { el: cands[0].e, rect: cands[0].r, verified: false, id: cands[0].e.id || cands[0].e.tagName.toLowerCase(), why: 'no candidate receives the hit at its centre' } : null;
+    };
+    const isWorldAncestor = (e, aw) => { for (let a = aw.el; a; a = a.parentElement) if (a === e) return true; return false; };
+    /* ---- LS-H01: every painted surface over the world, permitted chrome included ---- */
+    const obstruction = () => {
+      const aw = activeWorld();
+      if (!aw) return { aw: null, items: [] };
+      const wr = aw.rect, out = [];
+      for (const e of document.querySelectorAll('body *')) {
+        if (e === document.body || e === document.documentElement) continue;
+        if (!vis(e)) continue;
+        if (e === aw.el || isWorldAncestor(e, aw)) continue;          /* the world plane is not an obstruction */
+        const cs = getComputedStyle(e);
+        const painted = (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') || cs.backgroundImage !== 'none' ||
+          parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0;
+        const ownText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length);
+        if (!painted && !ownText) continue;
+        const r = e.getBoundingClientRect();
+        const ox = Math.min(r.right, wr.right) - Math.max(r.left, wr.left), oy = Math.min(r.bottom, wr.bottom) - Math.max(r.top, wr.top);
+        if (ox > 2 && oy > 2) out.push({ tag: e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className ? '.' + String(e.className).split(' ').filter(Boolean).slice(0, 2).join('.') : ''), name: name(e).slice(0, 28), area: Math.round(ox * oy), rect: rect(e), permitted: !!(topLine && (e === topLine || topLine.contains(e))) || !!(dock && (e === dock || dock.contains(e))) });
+      }
+      out.sort((a, b) => b.area - a.area);
+      return { aw, items: out };
+    };
+    /* the S-01 question is different: painted chrome that is NOT the allowed top line or dock */
+    const chromeViolations = () => obstruction().items.filter(x => !x.permitted);
+
+    const overlap = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
+    const area = () => {
+      const u = usable(), os = obstruction(), aw = os.aw;
+      if (!aw) return { pct: 0, why: 'no active world', usable: { w: Math.round(u.width), h: Math.round(u.height), area: u.area } };
+      const wb = overlap(u, { left: aw.rect.left, top: aw.rect.top, right: aw.rect.right, bottom: aw.rect.bottom });
+      const bw = Math.max(0, wb.right - wb.left), bh = Math.max(0, wb.bottom - wb.top);
+      const boxArea = Math.round(bw * bh);
+      const rs = os.items.map(c => ({ left: Math.max(c.rect.x, wb.left), top: Math.max(c.rect.y, wb.top), right: Math.min(c.rect.r, wb.right), bottom: Math.min(c.rect.b, wb.bottom) }))
+        .filter(r => r.right - r.left > 2 && r.bottom - r.top > 2);
+      const xs = [...new Set([wb.left, wb.right, ...rs.flatMap(r => [r.left, r.right])])].sort((a, b) => a - b);
+      let covered = 0;
+      for (let i = 0; i < xs.length - 1; i++) {
+        const x0 = Math.max(wb.left, xs[i]), x1 = Math.min(wb.right, xs[i + 1]); if (x1 <= x0) continue;
+        const bands = rs.filter(r => r.left <= x0 + 0.01 && r.right >= x1 - 0.01).map(r => [r.top, r.bottom]).sort((a, b) => a[0] - b[0]);
+        let cur = null, sum = 0;
+        for (const [t, b] of bands) { if (!cur || t > cur[1]) { if (cur) sum += cur[1] - cur[0]; cur = [t, b]; } else cur[1] = Math.max(cur[1], b); }
+        if (cur) sum += Math.max(0, cur[1] - cur[0]);
+        covered += sum * (x1 - x0);
+      }
+      const usableArea = u.area;
+      return { pct: +(100 * (boxArea - covered) / Math.max(1, usableArea)).toFixed(2), usable: { w: Math.round(u.width), h: Math.round(u.height), area: usableArea, source: u.source },
+        world: { id: aw.id, verified: aw.verified, w: Math.round(bw), h: Math.round(bh) }, boxArea, covered: Math.round(covered),
+        freeInWorld: boxArea - Math.round(covered), chrome: os.items.length, permitted: os.items.filter(c => c.permitted).length,
+        worst: os.items.slice(0, 5) };
+    };
+    const grid = (step) => {
+      const bad = [];
+      for (let y = step; y < innerHeight; y += step) for (let x = step; x < innerWidth; x += step) {
+        const e = document.elementFromPoint(x, y); if (!e) continue;
+        if (e.id === 'map' || e.id === 'map3d' || e.id === 'stage' || e === document.body || e.tagName === 'MAIN' || e.tagName === 'CANVAS') continue;
+        let ok = false;
+        for (let a = e, i = 0; a && i < 6 && a !== document.body; a = a.parentElement, i++) {
+          const cs = getComputedStyle(a), r = a.getBoundingClientRect();
+          const painted = (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') || cs.backgroundImage !== 'none' || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0;
+          if (painted && r.width * r.height < innerWidth * innerHeight * 0.5) { ok = true; break; }
+          if (a.matches('button, a[href], [role="button"], input, select, textarea, [data-tool]')) { ok = true; break; }
+          if (a.querySelector('button, [role="button"], a[href]') && r.width * r.height < innerWidth * innerHeight * 0.25) { ok = true; break; }
+        }
+        if (!ok) bad.push({ x, y, tag: e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + '.' + String(e.className || '').split(' ').filter(Boolean).slice(0, 2).join('.') });
+      }
+      return { n: bad.length, bad: bad.slice(0, 8) };
+    };
+    const cam = () => window.__cam ? { cx: Math.round(window.__cam.cx), cy: Math.round(window.__cam.cy), z: +(+window.__cam.z).toFixed(3), tz: +(+(window.__cam.tz || 0)).toFixed(3) } : null;
+    /* ---- LS-H07: authority is the whole snapshot, exact, plus the planet's own RNG stream ---- */
+    const authority = () => {
+      const out = { hash: null, bank: null, year: null, rs: null, view: null, why: null };
+      try { out.hash = Saves.hash(Saves.snapshot ? Saves.snapshot() : window.__save.snapshot()); } catch (e) { out.why = 'hash: ' + String((e && e.message) || e); }
+      try { out.bank = window.__sys ? window.__sys().bank : null; } catch (e) { out.why = (out.why ? out.why + '; ' : '') + 'bank: ' + String(e && e.message || e); }
+      try { out.year = window.__planet ? window.__planet.year : null; } catch (e) {}
+      try { out.rs = window.__planet && window.__planet.rs ? Array.from(window.__planet.rs) : null; } catch (e) {}
+      try { out.view = window.__sys ? window.__sys().view : null; } catch (e) {}
+      return out;
+    };
+    const state = () => { const a = authority(); return { view: a.view, year: window.__planet ? +window.__planet.year.toFixed(3) : null, hash: a.hash, bank: a.bank, rs: a.rs }; };
+    const fp = () => { try { return Saves.fingerprint(window.__save.snapshotGame()).hash; } catch (e) { return null; } };
+
+    window.__ls = { vis, V, V1, rect, name, hit, reach, byName, btn, stage, safe, dock, dockBtns, dockCount, topLine, trayOf, openTray, bannerOf,
+      usable, activeWorld, obstruction, chromeViolations, area, grid, cam, authority, state, fp,
+      allowed: () => [topLine, dock, dock && dock.parentElement].filter(Boolean) };
+    return { dock: !!dock, dockCount, topLine: !!topLine, fallbacks: { dock: dock ? (dockCount >= 3 ? 'four named dock buttons' : 'fallback: [data-dock]') : null, topLine: topLine ? 'a button naming the year in the top 80 px' : null } };
+  });
+  const rq = (fn, arg) => page.evaluate(fn, arg);
+
+  /* LS-H07 / DIR-D175 §5: one legacy-action probe, used by BOTH the baseline capture on main and the candidate run,
+     so the comparison is the same intervention from the same fixture — never __runSteps as a stand-in. */
+  const legacyProbe = file => rq(async fx => {
+    const J = JSON.stringify;
+    const L = window.__ls;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const restore = async () => {
+      const txt = await (await fetch(fx)).text();
+      const o = await Saves.open(txt);
+      window.__save.restoreGame(o.g);
+      await sleep(600);
+      const p = document.getElementById('play'); if (p && p.getAttribute('aria-pressed') === 'true') p.click();
+      /* deep time is UI state, not save state: return it to off so every action starts from the same place */
+      const d = document.getElementById('frdt');
+      for (let i = 0; i < 6 && d && d.getAttribute('aria-pressed') === 'true'; i++) { d.click(); await sleep(250); }
+      await sleep(350);
+    };
+    const out = [];
+    /* LS-R3-04: each action's own quantity, so "ran" means a legitimate intervention with its expected effect,
+       not "the events were dispatched". */
+    const snap = kind => {
+      if (kind === 'speed') { const b = document.querySelector('#geoRow [data-g="10"]'); return b ? b.getAttribute('aria-pressed') : null; }
+      if (kind === 'elev') { const e = window.__planet.elev; let s = 0; for (let i = 0; i < e.length; i++) s += e[i]; return +s.toFixed(2); }
+      return [window.__planet.seaLevelM, +(window.__planet.p.ocean || 0).toFixed(4)].join();
+    };
+    const actions = [
+      { id: 'deep-time', marker: 'speed', run: async () => { const d = document.getElementById('frdt'); if (!d) return false; d.click(); await sleep(600); return true; } },
+      { id: 'raise-tile', marker: 'elev', run: async () => {
+          const b = document.querySelector('[data-tool="raise"]'); if (!b) return false;
+          b.click(); await sleep(350);
+          const m = document.getElementById('map'); const r = m.getBoundingClientRect();
+          const x = Math.round(r.left + r.width * 0.45), y = Math.round(r.top + r.height * 0.55);
+          m.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 51, pointerType: 'touch', isPrimary: true, buttons: 1 }));
+          m.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 51, pointerType: 'touch', isPrimary: true, buttons: 0 }));
+          await sleep(800); return true;
+        } },
+      { id: 'water-up', marker: 'water', run: async () => { const b = document.getElementById('waterup'); if (!b) return false; b.click(); await sleep(700); return true; } }
+    ];
+    for (const a of actions) {
+      await restore();
+      const before = L.authority();
+      const markerBefore = snap(a.marker);
+      const ran = await a.run();
+      await sleep(200);
+      const markerAfter = snap(a.marker);
+      const after = L.authority();
+      out.push({ id: a.id, marker: a.marker, markerBefore, markerAfter, effect: markerBefore !== markerAfter,
+        ran, changed: J(before) !== J(after), before, after });
+    }
+    await restore();
+    return out;
+  }, file);
+
+
+  /* ---------------- one parked world ---------------- */
+  const settle = async first => {
+    await page.waitForTimeout(first ? 3200 : 1900);
+    /* LS-H10: the C-A3 welcome rows are read from the real welcome screen before it is dismissed */
+    if (first) {
+      await rq(() => {
+        const el = document.getElementById('welcome');
+        const txt = el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+        const ok = document.getElementById('welcomeok');
+        window.__c3welcome = {
+          title: /welcome to your planet/i.test(txt),
+          step4: (el ? [...el.querySelectorAll('b,strong,h4,li')].map(e => (e.textContent || '').trim()) : []).some(t => /4\b|four|step 4/i.test(t)),
+          nextMillion: /1 million|1,000,000/i.test(txt),
+          start: ok ? { label: (ok.textContent || '').trim().slice(0, 40), reachable: (() => { const r = ok.getBoundingClientRect(); return r.width > 20 && r.height > 20 && r.bottom <= innerHeight + 1; })() } : null
+        };
+      });
+    }
+    await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
+    await page.waitForTimeout(200);
+  };
+  await settle(true);
+  const world = await rq(async fx => {
+    try {
+      const txt = await (await fetch(fx)).text();
+      const o = await Saves.open(txt);
+      window.__save.restoreGame(o.g);
+      if (typeof __runSteps === 'function') __runSteps(96);
+      const p = document.getElementById('play'); if (p && p.getAttribute('aria-pressed') === 'true') p.click();
+      const card = document.getElementById('probe');
+      if (card && (card.textContent || '').trim()) {
+        const dock2 = card.closest('.fr-bottom') || card.parentElement || document;
+        const b = [...dock2.querySelectorAll('button')].find(e => /hide the card|close|×/i.test(String(e.getAttribute('aria-label') || e.textContent || '').trim()));
+        if (b) b.click();
+      }
+      return { applied: true, hash: Saves.fingerprint(window.__save.snapshotGame()).hash, year: window.__planet ? Math.round(window.__planet.year) : null };
+    } catch (e) { return { applied: false, err: String((e && e.message) || e) }; }
+  }, fixture);
+  await page.waitForTimeout(700);
+  await page.evaluate(() => { const p = document.getElementById('play'); if (p && p.getAttribute('aria-pressed') === 'true') p.click(); });
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => { if (window.__camGo) { try { __camGo(); } catch (e) {} } });
+  let parked = null, same = 0;
+  for (let i = 0; i < 24; i++) {
+    const c = await rq(() => window.__cam ? { cx: Math.round(window.__cam.cx), cy: Math.round(window.__cam.cy), z: +(+window.__cam.z).toFixed(3), tz: +(+(window.__cam.tz || 0)).toFixed(3) } : null);
+    same = parked && J(parked) === J(c) ? same + 1 : 0; parked = c;
+    if (same >= 3) break;
+    await s(250);
+  }
+  const via = await inject();
+  const env = await rq(() => ({ vp: { w: innerWidth, h: innerHeight }, usable: window.__ls.usable(), dpr: devicePixelRatio,
+    fonts: { faces: document.fonts ? document.fonts.size : 0, chakra: document.fonts ? document.fonts.check('500 16px "Chakra Petch"') : false },
+    cam: window.__ls.cam(), hash: window.__ls.fp(), view: window.__sys ? window.__sys().view : null, welcome: window.__c3welcome || null }));
+  const base = (() => { try { return JSON.parse(fs.readFileSync(BASE, 'utf8')); } catch (e) { return null; } })();
+  const bv = base && base.viewports && base.viewports[key] || null;
+
+  /* ---------------- baseline capture ---------------- */
+  if (CAPTURE) {
+    const shots = [];
+    for (let i = 0; i < 3; i++) { shots.push(await rq(() => window.__ls.area())); await s(300); }
+    const a = shots.reduce((x, y) => (y.pct > x.pct ? y : x), shots[0]);
+    const cur = base || { sha: process.env.BUILD || cp.execSync('git rev-parse --short HEAD', { cwd: ROOT, encoding: 'utf8' }).trim(), fixture, capturedAt: new Date().toISOString(), viewports: {} };
+    const k3cap = await rq(() => {
+      const L = window.__ls, bar = L.V1('.fr-time') || null;
+      const speeds = L.V('[role="group"][aria-label*="speed" i] button, .fr-speed button').length;
+      const recent = L.btn().find(e => /recent events/i.test(L.name(e))) || null;
+      return { clockRowH: bar ? L.rect(bar).h : null, play: !!(document.getElementById('play') && L.reach(document.getElementById('play')).centre),
+        deep: !!(document.getElementById('frdt') && L.reach(document.getElementById('frdt')).centre), speeds, rate: !!L.V1('.fr-rate'),
+        recentPresent: !!recent, recentOnScreen: recent ? (() => { const r = recent.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })() : false };
+    });
+    const ca3cap = await rq(() => {
+      const L = window.__ls;
+      const unclipped = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8 && r.left >= -0.5 && r.top >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; };
+      const view = n => L.btn().find(e => new RegExp('^' + n + '$', 'i').test(L.name(e))) || null;
+      const welcome = window.__c3welcome || {};
+      return {
+        welcomeTitle: !!welcome.title, welcomeStep4: !!welcome.step4, welcomeNext: !!welcome.nextMillion,
+        startWatching: !!(welcome.start && welcome.start.reachable),
+        viewSolar: unclipped(view('Solar system') || view('System')), viewGlobe: unclipped(view('Globe')), viewMap: unclipped(view('Map')),
+        viewCloseup: unclipped(view('Close-up') || view('Close up')), viewCells: unclipped(view('Cells')),
+        /* LS-H10: the captured row set must be exactly the measured row set, or every key it omits fails as undefined */
+        copyStoragePits: !/Built a storage pits/.test(document.body.textContent || ''),
+        copyTownPrefix: !/\b[A-Z][a-z]+ \(land [a-z]+\) [A-Z][a-z]+ grew into/.test(document.body.textContent || ''),
+        techWithinReach: !/Within reach at 100%/.test(document.body.textContent || '')
+      };
+    });
+    const authorityAt = await rq(() => window.__ls.authority());
+    const legacyAt = await legacyProbe(FIXTURES[fixtureKey] ? FIXTURES[fixtureKey].file : FIXTURES.mature.file);
+    cur.viewports[key] = { viewport: key, browser, fixture, fixtureHash: world.hash, camera: parked, dpr: env.dpr, fonts: env.fonts,
+      usable: env.usable, area: a, c3: k3cap, ca3: ca3cap, authority: authorityAt, legacy: legacyAt, chrome: await rq(() => window.__ls.chromeViolations().slice(0, 8)) };
+    fs.writeFileSync(BASE, JSON.stringify(cur, null, 2) + '\n');
+    log('CAPTURE ' + J({ viewport: key, sha: cur.sha, area: a, camera: parked, applied: world.applied }));
+    return { passed: 1, failed: 0, inconclusive: 0, notApplicable: 0, statuses: {}, assertions: A };
+  }
+
+  /* ================= planted controls: every plant is a real mutation (DIR-D175 §6) ================= */
+  const plantFn = id => {
+    const st = () => { const e = document.createElement('style'); e.id = 'ls-plant'; e.textContent = ''; document.head.appendChild(e); return e; };
+    const css = t => { const e = document.getElementById('ls-plant') || st(); e.textContent += t; };
+    const mk = (i, c) => { const d = document.createElement('div'); d.id = i; d.style.cssText = c; document.body.appendChild(d); return d; };
+    const L = window.__ls;
+    const done = (note, installed) => { window.__lsPlantInfo = { id, installed: installed !== false, note, at: performance.now() }; return note; };
+    switch (id) {
+      case 'panel': mk('ls-panel', 'position:fixed;left:8px;top:200px;width:180px;height:240px;z-index:4;background:rgba(20,40,60,.85);border:1px solid #3a6;border-radius:12px'); return done('a second permanent painted panel over the planet', !!document.getElementById('ls-panel'));
+      case 'interceptor': { const d = mk('ls-interceptor', 'position:fixed;inset:0;z-index:6;background:transparent'); const t = document.elementFromPoint(Math.round(innerWidth / 2), Math.round(innerHeight / 2)); return done('a transparent interceptor over the planet', t === d); }
+      case 'overlay70': { mk('ls-overlay', 'position:fixed;left:0;top:0;right:0;height:9%;z-index:2;background:rgba(10,20,30,.9);pointer-events:none'); return done('a painted, non-intercepting overlay covering 9% of the viewport', !!document.getElementById('ls-overlay')); }
+      case 'overlayplus': { const m = document.getElementById('minimap'), k = document.querySelector('.fr-legbtn'); if (m) m.style.display = 'none'; if (k) k.style.display = 'none'; return done('the minimap and Key hidden (area up)', !!(m || k)); }
+      /* LS-H01: a band sized from the CURRENT measurement so it lands between the floor and the margin:
+         after the plant the area must stay >= 70 % but fail the +2 pp delta. Measured, not asserted. */
+      case 'deltashort': {
+        const a0 = L.area();
+        const u = a0.usable && a0.usable.area ? a0.usable.area : (innerWidth * innerHeight);
+        const target = Math.max(70.05, Math.min(70.6, (a0.pct == null ? 71 : Math.max(70.1, a0.pct - 1))));   /* ~1 pp short of the margin band */
+        const loss = Math.max(0, (a0.pct - target) / 100) * u;
+        const h = Math.max(2, Math.round(loss / Math.max(1, innerWidth)));
+        mk('ls-delta', 'position:fixed;left:0;top:0;right:0;height:' + h + 'px;z-index:2;background:rgba(10,20,30,.9);pointer-events:none');
+        const a1 = L.area();
+        window.__lsPlantInfo = { id, installed: !!document.getElementById('ls-delta'), note: 'a painted band sized to land between the floor and the +2 pp margin', from: a0.pct, to: a1.pct, band: h };
+        return window.__lsPlantInfo.note;
+      }
+      /* LS-H02/H08: force the exclusivity defect — two visible trays at once — instead of asking the dock to misbehave.
+         If no tray can be opened on this build the plant reports not-installed, so the sweep says INVALID rather than
+         crediting a mutation that never happened. */
+      case 'twotrays': {
+        const open = L.dockBtns.journal || L.dockBtns.time || L.dockBtns.atlas;
+        if (!open) return done('no dock button to open a first tray', false);
+        open.click();
+        const iv = setInterval(() => {
+          const t = L.openTray();
+          if (!t || document.getElementById('ls-dup')) return;
+          clearInterval(iv);
+          const clone = t.cloneNode(true);
+          clone.id = 'ls-dup'; clone.setAttribute('role', 'dialog'); clone.setAttribute('aria-label', 'Journal');
+          clone.hidden = false; clone.removeAttribute('hidden'); clone.style.zIndex = '39';
+          document.body.appendChild(clone);
+          window.__lsPlantInfo.installed = true;
+        }, 120);
+        setTimeout(() => { if (!document.getElementById('ls-dup')) clearInterval(iv); }, 4000);
+        window.__lsPlantInfo = { id, installed: false, note: 'a second tray cloned visible beside the open one', pending: true };
+        return window.__lsPlantInfo.note;
+      }
+      case 'pinchlayer': { const d = mk('ls-pinchl', 'position:fixed;left:0;right:0;top:120px;bottom:0;z-index:30;background:transparent;touch-action:none'); d.addEventListener('pointerdown', e => e.stopPropagation(), true); d.addEventListener('pointermove', e => e.stopPropagation(), true); return done('a layer swallowing the two-finger gesture', true); }
+      case 'postpinch': { let seen2 = false, pts = new Set(); window.addEventListener('pointerdown', e => { pts.add(e.pointerId); if (pts.size >= 2) seen2 = true; }, true); window.addEventListener('pointerup', e => { if (!seen2) return; seen2 = false; const t = document.elementFromPoint(Math.round(e.clientX), Math.round(e.clientY)); if (t) t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })); }, true); return done('a click synthesised after the pinch ends', true); }
+      /* LS-H08: the defect is a descent to the WRONG cell, and it is injected at the app's own zoom entry point
+         (window.__zoomStep), so the descent really lands one cell over rather than a coordinate being nudged. */
+      case 'secondcell': {
+        if (typeof window.__zoomStep !== 'function') return done('no zoom entry point to redirect', false);
+        const real = window.__zoomStep;
+        window.__zoomStep = function (f, px, py) { return real.call(this, f, px == null ? px : px + Math.max(12, Math.round(innerWidth * 0.04)), py); };
+        return done('the descent redirected one cell to the right', window.__zoomStep !== real);
+      }
+      /* LS-H08: a genuinely duplicate activation — the whole gesture is replayed, same point, fresh pointer id — not a
+         stray pointerup with an unrelated id that a correct recogniser would ignore. */
+      case 'dupact': {
+        let armed = false;
+        window.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') armed = true; }, true);
+        window.addEventListener('pointerup', e => {
+          if (!armed || e.pointerType === 'mouse') return;
+          armed = false;
+          const el = e.target, x = e.clientX, y = e.clientY;
+          setTimeout(() => {
+            try {
+              el.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 900 + Math.round(Math.random() * 50), pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: y, buttons: 1 }));
+              el.dispatchEvent(new PointerEvent('pointerup', { pointerId: 900 + Math.round(Math.random() * 50), pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: y, buttons: 0 }));
+            } catch (err) {}
+          }, 40);
+        }, true);
+        return done('every tap replayed once at the same point, a second genuine activation', true);
+      }
+      case 'earlyguard': { window.__fingerBusy = () => false; return done('the finger guard released early', window.__fingerBusy() === false); }
+      case 'movedock': { let ticks = 0; window.__lsTickDock = () => { ticks++; if (ticks === 2 && L.dock) L.dock.style.transform = 'translateX(26px)'; }; return done('the dock moves 26 px between the clean and changed samples', typeof window.__lsTickDock === 'function'); }
+      case 'banneroverdock': css('[role="status"],[aria-live]{position:fixed!important;left:8px!important;right:8px!important;bottom:0!important;top:auto!important;z-index:40!important}'); return done('the banner pinned over the dock', true);
+      case 'staleadvice': { const el = document.getElementById('advicetext'); if (!el) return done('no advice line', false); const keep = el.textContent; new MutationObserver(() => { if (el.textContent !== keep) el.textContent = keep; }).observe(el, { childList: true, characterData: true, subtree: true }); return done('the advice frozen at its first value', true); }
+      case 'thirdrefresh': { let n = 0; const el = document.getElementById('advicetext'); if (!el) return done('no advice line', false); const keep = el.textContent; new MutationObserver(() => { n++; if (n >= 3) el.textContent = 'Life is still in the sea.'; }).observe(el, { childList: true, characterData: true, subtree: true }); return done('the guidance reverting on the third refresh', true); }
+      case 'a3false': css('@media (min-width:521px){.fr-time{min-height:220px!important}}'); return done('the desktop clock row grown by 114 px', true);
+      case 'nocancel': css('[data-cf="no"],[data-oc="close"]{display:none!important}'); return done('the Cancel / Close control removed', true);
+      case 'noop': { const p = document.getElementById('play'); if (!p) return done('no play control', false); p.addEventListener('click', e => { e.stopImmediatePropagation(); e.preventDefault(); }, true); return done('the play control made inert', true); }
+      case 'jdup': { const iv = setInterval(() => { const t = L.openTray(); if (t && /journal/i.test(L.name(t)) && !t.querySelector('[data-lsdup]')) { const d = document.createElement('div'); d.setAttribute('data-lsdup', '1'); d.textContent = 'Copied into the journal'; t.appendChild(d); clearInterval(iv); } }, 120); return done('a duplicate Journal entry appended', true); }
+      case 'bannernel': { const iv = setInterval(() => { const live = document.querySelectorAll('.fr-banner'); if (live.length === 1) window.__banner && window.__banner('kept alive', 'info'); }, 900); return done('a banner kept alive so it never expires', !!iv); }
+      case 'focuswrong': { const iv = setInterval(() => { const m = L.V('[role="dialog"][aria-modal="true"]')[0]; if (m && m.contains(document.activeElement)) document.body.focus(); }, 80); return done('focus pulled out of the modal', !!iv); }
+      case 'notrap': { window.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); document.body.focus(); } }, true); return done('Tab taken out of the modal', true); }
+      case 'cancelacts': { window.addEventListener('click', e => { const no = e.target.closest && e.target.closest('[data-cf="no"]'); if (no) no.dataset.cf = 'yes'; }, true); return done('Cancel announcing itself as the confirm, so the app commits what it should not', true); }
+      case 'escapefail': { window.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); } }, true); return done('Escape swallowed', true); }
+      /* LS-H07/H08: RNG-only, and armed by S-10 immediately before its containment loop, so the draw falls inside the
+         measured window instead of long before the starting snapshot. */
+      case 'rngtray': {
+        let fired = false;
+        window.__lsArmRng = () => { window.__lsRngArmed = true; };
+        const iv = setInterval(() => {
+          if (fired || !window.__lsRngArmed) return;
+          const t = (window.__ls && window.__ls.openTray && window.__ls.openTray()) || document.querySelector('[role="dialog"][aria-label*="journal" i], [data-tray]');
+          if (!t) return;
+          fired = true; window.__lsRngFired = true;
+          if (window.__planet && window.__planet.rand) window.__planet.rand();
+        }, 60);
+        return done('a tray open inside the measured window that consumes one RNG draw', typeof window.__lsArmRng === 'function');
+      }
+      case 'energygrant': { const iv = setInterval(() => { const t = L.openTray(); if (t && window.__grant) { window.__grant(1); clearInterval(iv); } }, 150); return done('a tray open that changes energy', true); }
+      case 'toolbarclip': css('.fr-dock,[data-dock]{bottom:-40px!important}'); return done('the dock pushed into the safe area', true);
+      case 'pathcount': { const d = L.V('[data-danger]')[0]; if (d) { d.style.display = 'none'; return done('one confirmation path made unreachable', true); } return done('no destructive path to hide', false); }
+      case 'capmissing': { const b = L.V('[data-tool][data-need]')[0]; if (!b) return done('no capability-gated control', false); delete b.dataset.need; b.classList.remove('locked'); return done('a capability restriction removed', !b.dataset.need); }
+      case 'whywrong': { if (!window.Story || !Story.whyForText) return done('no Story API', false); const first = (Story.candidates(window.__planet) || [])[0]; Story.whyForText = function (text) { return Story.show(first, text); }; return done('every Why? opening the same first subject', true); }
+      /* LS-H08: the minimap really flies to the centre, on the event the app uses (pointerdown AND click), in capture. */
+      case 'minimapwrong': {
+        const m = document.getElementById('minimap') || document.querySelector('.fr-atlas canvas');
+        if (!m) return done('no minimap', false);
+        const centre = ev => { ev.stopImmediatePropagation(); ev.preventDefault(); try { if (window.__cam) { window.__cam.cx = window.__planet.W / 2; window.__cam.cy = window.__planet.H / 2; } } catch (e) {} try { window.__camGo && window.__camGo(); } catch (e) {} };
+        m.addEventListener('pointerdown', centre, true);
+        m.addEventListener('click', centre, true);
+        return done('the minimap always flying to the centre, on pointerdown and click', true);
+      }
+      case 'initmissing': { const host = document.querySelector('#mapui,[data-mapui]') || document.querySelector('#world'); if (!host) return done('no mapui host', false); host.innerHTML = ''; return done('the mapui panels emptied', !host.children.length); }
+      case 'longpressdbl': { window.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') return; const t = e.target.closest && e.target.closest('[data-dock] button, .fr-dock button, [role="tab"]'); if (t) setTimeout(() => t.click(), 30); }, true); return done('an extra click after a dock press', true); }
+      case 'nopan': { window.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') e.stopImmediatePropagation(); }, true); return done('the pan taken out of the pointer stream', true); }
+      case 'rewriteadvice': { setInterval(() => { const t = document.getElementById('advicetext'); if (t) t.textContent = t.textContent + '\u00a0'; }, 120); return done('the advice rewritten under a finger', true); }
+      default: return done('unknown plant: ' + id, false);
+    }
+  };
+  /* LS-H08: a plant lives in the page, so every real reload needs it re-installed or the defect silently disappears */
+  const installPlant = () => (PLANT ? rq(plantFn, PLANT) : Promise.resolve(null));
+  let plantResult = await installPlant();
+  if (PLANT) { await page.waitForTimeout(400); await inject(); }
+
+  const plantInfo = PLANT ? await rq(() => window.__lsPlantInfo || { id: null, installed: false, note: 'no plant info' }) : null;
+
+
+
+  if (process.env.INSTALL_AUDIT === '1' && PLANT) {
+    await installPlant();
+    const info = await rq(() => window.__lsPlantInfo || { id: null, installed: false, note: 'no plant info' });
+    log(`PLANT-INSTALL ${J({ plant: PLANT, info })}`);
+    console.log(`INSTALL ${PLANT} ${info.installed ? 'installed' : 'NOT-INSTALLED'} ${info.note || ''}`);
+    return { passed: 0, failed: 0, inconclusive: 0, notApplicable: 0, statuses: {}, assertions: A, plant: info, code: info.installed ? 0 : 2 };
+  }
+
+  /* ================= S-01 — permanent chrome is the top line and the dock only ================= */
+  const chrome = await rq(() => window.__ls.chromeViolations());
+  const grid1 = await rq(() => window.__ls.grid(24));
+  if (!phone) await rq(() => {
+    const L = window.__ls, bar = L.V1('.fr-time') || null;
+    const speeds = L.V('[role="group"][aria-label*="speed" i] button, .fr-speed button').length;
+    const recent = L.btn().find(e => /recent events/i.test(L.name(e))) || null;
+    L.c3 = { clockRowH: bar ? L.rect(bar).h : null, play: !!(document.getElementById('play') && L.reach(document.getElementById('play')).centre),
+      deep: !!(document.getElementById('frdt') && L.reach(document.getElementById('frdt')).centre), speeds, rate: !!L.V1('.fr-rate'),
+      recentPresent: !!recent, recentOnScreen: recent ? (() => { const r = recent.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })() : false };
+  });
+  const allowedNames = await rq(() => window.__ls.allowed().map(e => window.__ls.name(e).slice(0, 24)));
+  assert('S-01.chrome', phone ? chrome.length === 0 : null, J({ violations: chrome.slice(0, 10), n: chrome.length, allowed: allowedNames, plant: PLANT || null }));
+  assert('S-01.grid', phone ? grid1.n === 0 : null, J({ interceptors: grid1.bad, n: grid1.n, allowed: allowedNames }));
+  const armed = await rq(() => {
+    const L = window.__ls;
+    /* LS-H02: inspect may legitimately stay pressed; an ARMED non-inspect tool is the failure */
+    const nonInspectPressed = () => [...document.querySelectorAll('[data-tool][aria-pressed="true"], .fr-tool[aria-pressed="true"]')].filter(b => b.dataset.tool && b.dataset.tool !== 'inspect');
+    const armBtn = L.V('[data-tool][aria-pressed="false"], .fr-tool[aria-pressed="false"]').find(b => b.dataset.tool && b.dataset.tool !== 'inspect') || null;
+    if (!armBtn) return { offered: false };
+    armBtn.click();
+    const pressed = nonInspectPressed();
+    const text = document.querySelector('[data-armed], .fr-armed, #armed') || null;
+    const cancel = L.btn().find(b => /^cancel$/i.test(L.name(b))) || null;
+    const r = cancel ? L.rect(cancel) : null;
+    if (!cancel) return { offered: true, armedVisible: pressed.length > 0, name: text ? L.name(text).slice(0, 60) : null, cancel: null, cancelWorks: false };
+    cancel.click();
+    return { offered: true, armedVisible: pressed.length > 0, name: text ? L.name(text).slice(0, 60) : null, cancel: r, cancelWorks: nonInspectPressed().length === 0 };
+  });
+  assert('S-01.armed', !phone || armed.offered === false ? null : !!(armed.armedVisible && armed.name && armed.cancel && armed.cancel.w >= 44 && armed.cancel.h >= 44 && armed.cancelWorks), J({ armed, note: 'A-3: an armed non-inspect tool stays visible, names itself and its Cancel disarms it' }));
+  check('S-01 permanent chrome is the top line plus the dock, with no interceptors', ['S-01.chrome', 'S-01.grid', 'S-01.armed'], J({ via, chrome: chrome.slice(0, 6), grid: grid1.n, armed }));
+
+  /* ================= S-02 — usable viewport, all painted obstruction, floor and margin ================= */
+  const shots = [];
+  for (let i = 0; i < 3; i++) { shots.push(await rq(() => window.__ls.area())); await s(300); }
+  const a2 = shots.reduce((x, y) => (y.pct > x.pct ? y : x), shots[0]);
+  const camOk = !!(parked && bv && bv.camera) && Math.abs(bv.camera.cx - parked.cx) <= 2 && Math.abs(bv.camera.cy - parked.cy) <= 2 && bv.camera.z === parked.z;
+  /* a baseline captured before LS-H01 records no usable source, so that clause only bites on a re-captured baseline */
+  const envOk = !!(bv && bv.browser === browser && bv.dpr === env.dpr && (!bv.usable || bv.usable.source === env.usable.source) && (!bv.fonts || bv.fonts.faces === env.fonts.faces));
+  assert('S-02.matched', phone ? !!(world.applied && bv && bv.fixtureHash === world.hash && camOk && envOk) : null,
+    J({ applied: world.applied, fixtureHash: world.hash, baseFixtureHash: bv && bv.fixtureHash, camera: parked, baseCamera: bv && bv.camera, camOk,
+      env: { browser, dpr: env.dpr, usable: env.usable.source, faces: env.fonts.faces }, baseEnv: bv ? { browser: bv.browser, dpr: bv.dpr, usable: bv.usable && bv.usable.source, faces: bv.fonts && bv.fonts.faces } : null, envOk }));
+  assert('S-02.floor', phone ? a2.pct >= FLOOR : null, J({ pct: a2.pct, floor: FLOOR, usable: a2.usable, world: a2.world, covered: a2.covered, permitted: a2.permitted, plant: PLANT || null }));
+  assert('S-02.delta', phone ? !!(bv && bv.area) && a2.pct >= bv.area.pct + MARGIN_PP : null, J({ pct: a2.pct, baselinePct: bv && bv.area && bv.area.pct, marginPp: MARGIN_PP, plant: PLANT || null }));
+  check('S-02 the usable viewport is ≥ 70 % unobstructed and ≥ 2 pp above the matched PHONE-FIT baseline', ['S-02.matched', 'S-02.floor', 'S-02.delta'], J({ area: a2, baseline: bv && bv.area || null }));
+  if (!phone) notApplicable('S-01', 'S-01 is the phone contract (≤ 520 px); the desktop contract is S-11');
+  if (!phone) notApplicable('S-02', 'phone contract');
+
+  /* ================= S-03 — every ordered tray transition, 30 pairs (DIR-D175 §4) ================= */
+  if (!phone) notApplicable('S-03', 'phone contract');
+  else {
+    const TRAYS = ['time', 'journal', 'atlas', 'world', 'place', 'experiment'];
+    const L3 = await rq(async order => {
+      const L = window.__ls;
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const trayEls = () => L.V('[role="dialog"],[role="region"],[data-tray]').filter(e => L.vis(e) && !(L.dock && L.dock.contains(e)));
+      const names = () => trayEls().map(e => L.name(e).toLowerCase());
+      const closeAll = async () => {
+        for (let i = 0; i < 10; i++) {
+          if (!trayEls().length) break;
+          const t = trayEls()[0];
+          const x = [...t.querySelectorAll('button')].find(e => /^(close|×|✕|done)/i.test(L.name(e)));
+          if (x) x.click(); else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+          await sleep(170);
+        }
+      };
+      const dockFor = n => L.dockBtns[n] || L.byName(new RegExp('^' + n + '$', 'i'));
+      await closeAll();
+      if (!dockFor('time') && !dockFor('journal')) return { offered: false, dock: !!L.dock, trays: names() };
+      const results = [], closePaths = [];
+      let multi = 0, bad = 0;
+      for (const a of order) for (const b of order) {
+        if (a === b) continue;
+        await closeAll();
+        const ba = dockFor(a), bb = dockFor(b);
+        if (!ba || !bb) { results.push({ a, b, why: 'no dock button for ' + (!ba ? a : b) }); bad++; continue; }
+        ba.click(); await sleep(250);
+        const v1 = names(); if (v1.length > 1) multi++;
+        const gotA = v1.some(s => s.includes(a));
+        bb.click(); await sleep(250);
+        const v2 = names(); if (v2.length > 1) multi++;
+        const gotB = v2.some(s => s.includes(b));
+        const aGone = !v2.some(s => s.includes(a));
+        if (!(gotA && gotB && aGone)) bad++;
+        results.push({ a, b, v1, v2, gotA, gotB, aGone });
+      }
+      /* three close paths, each first establishing a visible tray */
+      for (const how of ['x', 'escape', 'toggle']) {
+        await closeAll();
+        const b0 = dockFor('time'); if (!b0) { closePaths.push({ how, established: false }); continue; }
+        b0.click(); await sleep(260);
+        const established = trayEls().length === 1;
+        if (how === 'x') { const t = trayEls()[0]; const x = t && [...t.querySelectorAll('button')].find(e => /^(close|×|✕|done)/i.test(L.name(e))); if (x) x.click(); }
+        else if (how === 'escape') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        else b0.click();
+        await sleep(320);
+        closePaths.push({ how, established, closed: trayEls().length === 0 });
+      }
+      /* focus in and back */
+      await closeAll();
+      const b = dockFor('journal') || dockFor('time');
+      let focus = { offered: false };
+      if (b) {
+        b.focus(); b.click(); await sleep(300);
+        const inside = trayEls().some(t => t.contains(document.activeElement));
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(320);
+        const back = document.activeElement === b || (L.dock && L.dock.contains(document.activeElement));
+        focus = { offered: true, inside, back };
+      }
+      return { offered: true, results, bad, pairs: results.length, multi, closePaths, focus, dock: !!L.dock };
+    }, TRAYS);
+    if (!L3.offered) {
+      assert('S-03.pairs', false, J({ why: 'there is no dock to open a tray from', dock: L3.dock, plant: PLANT || null }));
+      assert('S-03.one', false, J({ why: 'no dock' }));
+      assert('S-03.close', false, J({ why: 'no dock' }));
+      assert('S-03.focus', false, J({ why: 'no dock' }));
+    } else {
+      assert('S-03.pairs', L3.pairs === 30 && L3.bad === 0, J({ pairs: L3.pairs, bad: L3.bad, firstBad: (L3.results || []).filter(r => !(r.gotA && r.gotB && r.aGone)).slice(0, 4) }));
+      assert('S-03.one', L3.multi === 0, J({ stepsOverOne: L3.multi, note: 'checked at every transition, not only at the end of the walk' }));
+      assert('S-03.close', (L3.closePaths || []).length === 3 && L3.closePaths.every(c => c.established && c.closed), J(L3.closePaths));
+      assert('S-03.focus', !!(L3.focus && L3.focus.offered && L3.focus.inside && L3.focus.back), J(L3.focus));
+    }
+    /* LS-F03 / freeze notes: armed exposure is MANDATORY on an eligible fixture — offering nothing is a failure */
+    const armed = await rq(async () => {
+      const L = window.__ls;
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const tabs = L.V('[data-tab],.fr-icon');
+      for (const t of tabs) { if (/tools/i.test(L.name(t))) { t.click(); await sleep(260); break; } }
+      const armables = L.V('[data-tool][aria-pressed="false"], .fr-tool[aria-pressed="false"]').filter(b => b.dataset.tool && b.dataset.tool !== 'inspect');
+      if (!armables.length) return { offered: false, why: 'no non-inspect tool to arm on this fixture' };
+      const armBtn = armables[0];
+      armBtn.click(); await sleep(320);
+      const pressed = [...document.querySelectorAll('[data-tool][aria-pressed="true"], .fr-tool[aria-pressed="true"]')].filter(b => b.dataset.tool && b.dataset.tool !== 'inspect');
+      const state = document.querySelector('.fr-arm, [data-armed], #armed');
+      const cancel = state && [...state.querySelectorAll('button')].find(b => /cancel|stop/i.test(L.name(b))) || L.btn().find(b => /^cancel$/i.test(L.name(b)));
+      const r = cancel ? L.rect(cancel) : null;
+      const named = state ? L.name(state).slice(0, 70) : null;
+      if (cancel) { cancel.click(); await sleep(200); }
+      const after = [...document.querySelectorAll('[data-tool][aria-pressed="true"], .fr-tool[aria-pressed="true"]')].filter(b => b.dataset.tool && b.dataset.tool !== 'inspect');
+      return { offered: true, tool: armBtn.dataset.tool, armedVisible: pressed.length > 0, state: !!state, named, cancel: r, cancelWorks: after.length === 0 };
+    });
+    assert('S-03.armed', !!(armed.offered && armed.armedVisible && armed.state && armed.named && armed.cancel && armed.cancel.w >= 44 && armed.cancel.h >= 44 && armed.cancelWorks),
+      J({ armed, note: 'A-3/freeze: an armed non-inspect tool must remain visible, name itself, and its Cancel must disarm it' }));
+    /* after disarming, ordinary pinch navigation works again (freeze notes) */
+    const O3 = ORACLES(page, { source: 'game' });
+    await O3.arm();
+    const pa = await O3.collect();
+    const pinch3 = await GESTURES(page, { browser }).pinch({ cx: Math.round(vp.w / 2), cy: Math.round(vp.h / 2), fromGap: 60, toGap: 170, steps: 5, stepMs: 60 });
+    await s(400);
+    const pb = await O3.collect();
+    await O3.disarm();
+    assert('S-03.postdisarm', pinch3.delivered ? O3.cameraMoved(pa, pb, { axis: 'z' }) : null,
+      J({ delivered: pinch3.delivered, z: [pa.camera && pa.camera.z, pb.camera && pb.camera.z], moved: O3.cameraMoved(pa, pb, { axis: 'z' }), note: 'with no tool armed, a two-finger pinch must zoom' }));
+    check('S-03 every ordered tray transition, one at a time, three close paths, focus in and back, mandatory armed state', ['S-03.pairs', 'S-03.one', 'S-03.close', 'S-03.focus', 'S-03.armed', 'S-03.postdisarm'], J({ pairs: (L3.results || []).length, multi: L3.multi, armed: armed.offered }));
+  }
+
+  /* ================= S-04 — A-4 functional oracles (DIR-D175 §4) ================= */
+  if (!want('S-04')) { /* scoped out */ } else
+  if (!phone) notApplicable('S-04', 'phone contract');
+  else {
+    const L4 = await rq(async fx => {
+      const L = window.__ls;
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const J = JSON.stringify;
+      const year = () => (window.__planet ? +window.__planet.year : null);
+      const view = () => (window.__sys ? window.__sys().view : null);
+      const out = {};
+      const dockFor = n => L.dockBtns[n] || L.byName(new RegExp('^' + n + '$', 'i'));
+      const openTray = async n => { const b = dockFor(n); if (!b) return null; b.click(); await sleep(300); return L.trayOf(n) || L.openTray(); };
+      const closeAll = async () => { for (let i = 0; i < 8; i++) { if (!L.openTray()) break; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(200); } };
+      const play = () => document.getElementById('play');
+      const paused = () => { const p = play(); return !p || p.getAttribute('aria-pressed') !== 'true'; };
+      const setPlay = async on => { const p = play(); if (p && (p.getAttribute('aria-pressed') === 'true') !== on) { p.click(); await sleep(250); } };
+      const advance = async ms => { const y0 = year(); await sleep(ms); return year() - y0; };
+
+      /* --- Time: play state, actual advancement, selected speed changes the rate, deep time REQUIRED --- */
+      const t = await openTray('time');
+      await setPlay(true);
+      const d1 = await advance(1400);
+      await setPlay(false);
+      const tOut = { opened: !!t, pausedProof: paused(), advanced: d1 > 0, d1 };
+      if (t) {
+        const speeds = [...t.querySelectorAll('button,[role="button"]')].filter(e => /\d\s*[x×]|speed|slow|fast/i.test(L.name(e)));
+        const slow = speeds[0], fast = speeds[speeds.length - 1];
+        if (slow && fast && slow !== fast) {
+          slow.click(); await sleep(300); await setPlay(true); const ds = await advance(1400);
+          fast.click(); await sleep(300); const df = await advance(1400); await setPlay(false);
+          tOut.speeds = { ds, df, changes: df > ds * 1.15 && df > 0 };
+        } else tOut.speeds = { ds: null, df: null, changes: null, why: 'fewer than two speed controls' };
+        const deep = [...t.querySelectorAll('button,[role="button"]')].find(e => /deep/i.test(L.name(e)));
+        if (deep) {
+          const before = view();
+          deep.click(); await sleep(400);
+          await setPlay(true); const dd = await advance(1400); await setPlay(false);
+          deep.click(); await sleep(300);
+          tOut.deep = { offered: true, years: dd, changes: dd !== null && Math.abs(dd - d1) > 0, view: [before, view()] };
+        } else tOut.deep = { offered: false };
+      }
+      out.time = tOut;
+      await closeAll();
+
+      /* --- Journal: two Why? resolve to DISTINCT subjects, and each opened sheet IS that subject --- */
+      const j = await openTray('journal');
+      const whys = j ? [...j.querySelectorAll('button,[role="button"],li')].filter(e => /why/i.test(L.name(e))).slice(0, 3) : [];
+      const rows = [];
+      for (const w of whys) {
+        w.click(); await sleep(450);
+        const card = document.querySelector('.st-why, [data-why]');
+        const txt = card ? card.textContent.replace(/\s+/g, ' ').trim() : '';
+        const src = w.closest('li,div');
+        const srcText = src ? src.textContent.trim() : '';
+        let asked = null, shown = null;
+        try { asked = window.Story && Story.subjectForText ? Story.subjectForText(window.__planet, srcText) : null; } catch (e) {}
+        try { shown = card && card.dataset && card.dataset.subject ? JSON.parse(card.dataset.subject) : (card && window.__whySubject) || null; } catch (e) {}
+        if (!shown && card) { try { shown = window.__lsWhySubject || null; } catch (e) {} }
+        rows.push({ asked: asked ? { kind: asked.kind || asked.type, id: asked.id } : null, shown: shown ? { kind: shown.kind || shown.type, id: shown.id } : null, card: txt.slice(0, 60) });
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(220);
+      }
+      const ids = rows.map(r => r.asked && r.asked.id).filter(v => v != null);
+      out.journal = { opened: !!j, whys: whys.length, rows,
+        distinct: new Set(ids.map(String)).size >= 2,
+        matches: rows.length > 0 && rows.every(r => r.asked && r.shown && String(r.asked.id) === String(r.shown.id)) };
+      await closeAll();
+
+      /* --- Atlas: exact view identity, exact layer identity, exact minimap destination, zoom --- */
+      const a = await openTray('atlas');
+      const aOut = { opened: !!a };
+      if (a) {
+        const views = [...a.querySelectorAll('button,[role="button"]')].filter(e => /solar|globe|^map$|close-up|close up|cells/i.test(L.name(e)));
+        const idOf = e => /solar/i.test(L.name(e)) ? 'system' : /globe/i.test(L.name(e)) ? 'globe' : /^map$/i.test(L.name(e)) ? 'surface' : /close/i.test(L.name(e)) ? 'close' : 'cells';
+        const seen = [];
+        for (const b of views) { b.click(); await sleep(700); seen.push({ requested: idOf(b), got: view() }); }
+        const back = views.find(e => /^map$/i.test(L.name(e))); if (back) { back.click(); await sleep(600); }
+        aOut.views = { offered: views.length, seen, exact: seen.length >= 4 && seen.every(s => s.got === s.requested) };
+        const layerBtns = [...document.querySelectorAll('#layers button[data-layer], .fr-laybtn')];
+        let layerOk = null;
+        if (layerBtns.length >= 2) {
+          const want = layerBtns[1]; want.click(); await sleep(500);
+          const gotLayer = (window.__sys() || {}).layer;
+          layerOk = String(gotLayer) === String(want.dataset.layer || want.textContent.trim());
+          const key = document.querySelector('.fr-legbtn, #legend');
+          aOut.layers = { requested: want.dataset.layer || want.textContent.trim(), got: gotLayer, key: !!key, exact: layerOk };
+        } else aOut.layers = { offered: layerBtns.length, exact: null };
+        const mm = document.getElementById('minimap') || document.querySelector('.fr-atlas canvas');
+        if (mm && window.__planet) {
+          const W = window.__planet.W, H = window.__planet.H;
+          const r = mm.getBoundingClientRect();
+          const targets = [0.15, 0.85].map(fx => ({ x: Math.round(r.left + r.width * fx), y: Math.round(r.top + r.height * 0.5), want: { x: (fx < 0.5 ? 0.15 : 0.85) * W, y: 0.5 * H } }));
+          const got = [];
+          for (const p of targets) {
+            mm.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y, pointerId: 31, pointerType: 'touch', isPrimary: true, buttons: 1 }));
+            mm.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y, pointerId: 31, pointerType: 'touch', isPrimary: true, buttons: 0 }));
+            mm.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y }));
+            await sleep(900);
+            const c = window.__cam || {};
+            got.push({ want: p.want, cx: Math.round(c.cx), cy: Math.round(c.cy), z: +(+(c.tz == null ? c.z : c.tz)).toFixed(3) });
+          }
+          const tol = Math.max(3, W * 0.04);
+          const near = got.every(g => Math.abs(g.cx - g.want.x) <= tol && Math.abs(g.cy - g.want.y) <= tol);
+          const apart = Math.abs(got[1].cx - got[0].cx) > tol;
+          aOut.minimap = { got, tol, exact: near && apart && isFinite(got[1].z) && got[1].z > 0 };
+        } else aOut.minimap = { offered: false, exact: null };
+        const z0 = window.__cam ? window.__cam.z : null;
+        const zin = document.getElementById('zin') || [...a.querySelectorAll('button')].find(e => /\+|zoom in/i.test(L.name(e)));
+        if (zin) { zin.click(); await sleep(500); }
+        const z1 = window.__cam ? window.__cam.z : null;
+        aOut.zoom = { z0, z1, changes: z0 !== null && z1 !== null && Math.abs(z1 - z0) > 1e-6 };
+      }
+      out.atlas = aOut;
+      await closeAll();
+
+      /* --- World: powers, energy, designer, settings and save actually reachable --- */
+      const w = await openTray('world');
+      const wOut = { opened: !!w };
+      if (w) {
+        const tabs = [...w.querySelectorAll('[data-tab],[role="tab"],button')].map(e => L.name(e)).filter(Boolean);
+        const has = re => tabs.some(t => re.test(t));
+        const designer = [...w.querySelectorAll('button')].find(e => /design|organism|evolve/i.test(L.name(e)));
+        wOut.panels = { tabs: tabs.slice(0, 12), life: has(/life/i), peoples: has(/people/i), planet: has(/planet/i), powers: has(/power|energy/i), save: has(/save|load/i), settings: has(/setting|temperature|unit/i) };
+        if (designer) { designer.click(); await sleep(600); wOut.designer = { opened: !!document.querySelector('#ed:not([hidden]), #designer .slider, #dparts > *') }; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(300); }
+        else wOut.designer = { opened: false };
+        wOut.features = wOut.panels.life && wOut.panels.peoples && wOut.panels.planet && wOut.panels.save && (wOut.designer.opened || wOut.panels.settings);
+      }
+      out.world = wOut;
+      await closeAll();
+
+      /* --- Place: exact identity of a real tap, and "Experiment here" is context-only --- */
+      const pOut = { offered: false };
+      const map = document.getElementById('map');
+      if (map) {
+        const r = map.getBoundingClientRect();
+        const x = Math.round(r.left + r.width * 0.42), y = Math.round(r.top + r.height * 0.55);
+        const before = paused();
+        const hash0 = (() => { try { return Saves.hash(Saves.snapshot()); } catch (e) { return null; } })();
+        map.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 41, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, buttons: 1 }));
+        map.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 41, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, buttons: 0 }));
+        map.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+        await sleep(700);
+        const probe = document.getElementById('probe');
+        const probeText = probe ? probe.textContent.replace(/\s+/g, ' ').trim() : '';
+        const pick = (window.__sys() || {}).probe || null;
+        pOut.offered = !!probeText && !/Tap the map/i.test(probeText);
+        pOut.identity = pick ? { i: pick.i, j: pick.j } : null;
+        pOut.text = probeText.slice(0, 90);
+        out.place = pOut;
+        const exp = [...document.querySelectorAll('button,[role="button"]')].find(e => /experiment here/i.test(L.name(e)));
+        if (exp) {
+          const armedBefore = [...document.querySelectorAll('[data-tool][aria-pressed="true"]')].map(e => e.dataset.tool);
+          exp.click(); await sleep(600);
+          const armedAfter = [...document.querySelectorAll('[data-tool][aria-pressed="true"]')].map(e => e.dataset.tool);
+          const hash1 = (() => { try { return Saves.hash(Saves.snapshot()); } catch (e) { return null; } })();
+          out.experiment = { offered: true, legacyOpen: !!document.querySelector('#tools, .fr-tools'), armedSame: J(armedBefore) === J(armedAfter), worldSame: hash0 !== null && hash0 === hash1, pausedStill: paused() === before };
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(300);
+        } else out.experiment = { offered: false };
+      }
+
+      /* --- mapui initialisation, by function rather than by panel count --- */
+      const init = {
+        designer: !!document.querySelector('#dparts, #designer .slider, #ed-king'),
+        lineages: !!document.querySelector('#lin, #lineages'),
+        stats: !!document.querySelector('#stats > *'),
+        powers: !!document.querySelector('#waterup, #waterdn, [data-need]'),
+        settings: !!document.querySelector('#geoRow, #unitsel, #tempunit, [data-ptp]')
+      };
+      out.init = { ...init, byFunction: Object.values(init).filter(Boolean).length };
+
+      /* --- capability gating on a world with no peoples/species (A-4) --- */
+      try {
+        const txt = await (await fetch(fx.barren)).text();
+        const o = await Saves.open(txt);
+        window.__save.restoreGame(o.g);
+        if (typeof __runSteps === 'function') __runSteps(24);
+        await sleep(900);
+        /* creative mode owns every power, so gating can only be observed with it off */
+        const cr = document.getElementById('creative');
+        if (cr && cr.getAttribute('aria-pressed') === 'true') { cr.click(); await sleep(400); }
+        const creativeOff = !(cr && cr.getAttribute('aria-pressed') === 'true');
+        const gated = [...document.querySelectorAll('[data-tool][data-need]')].filter(b => true);
+        const need = gated.length;
+        /* capability gating is enforced on use: the page refuses an unowned control in a capture-phase click handler
+           and says so in the probe line, and the tool must not become the active tool (powers.js:79-83) */
+        const t = gated[0] || null;
+        let refused = null, saidSo = null, toolSame = null, spend = null;
+        if (t) {
+          const a0 = L.authority();
+          const tool0 = (window.__sys() || {}).tool;
+          const probe = document.getElementById('probe');
+          if (probe) probe.textContent = '';
+          t.click(); await sleep(450);
+          const txt = probe ? (probe.textContent || '') : '';
+          const tool1 = (window.__sys() || {}).tool;
+          const a1 = L.authority();
+          saidSo = /is locked/i.test(txt);
+          toolSame = tool0 !== undefined && tool0 === tool1;
+          refused = saidSo && toolSame;
+          spend = J(a0.bank) === J(a1.bank);
+        }
+        out.gating = { fixture: 'barren', creativeOff, gated: need, refused, saidSo, toolSame, spendUnchanged: spend,
+          ok: need === 0 || creativeOff !== true ? null : (refused === true && spend === true) };
+      } catch (e) { out.gating = { fixture: 'barren', ok: null, why: String((e && e.message) || e) }; }
+      return out;
+    }, { barren: FIXTURES.barren.file });
+    const t4 = L4.time || {}, j4 = L4.journal || {}, a4 = L4.atlas || {}, w4 = L4.world || {}, p4 = L4.place || {}, e4 = L4.experiment || {};
+    assert('S-04.time', !!(t4.opened && t4.pausedProof && t4.advanced && t4.speeds && t4.speeds.changes), J(t4));
+    assert('S-04.journal', !!(j4.opened && j4.whys >= 1 && j4.matches), J(j4));
+    assert('S-04.atlas', !!(a4.opened && a4.views && a4.views.exact && a4.layers && a4.layers.exact && a4.minimap && a4.minimap.exact && a4.zoom && a4.zoom.changes), J(a4));
+    assert('S-04.world', !!(w4.opened && w4.features), J(w4));
+    assert('S-04.place', !!(p4.offered && p4.identity), J(p4));
+    assert('S-04.experiment', e4.offered === false ? false : !!(e4.offered && e4.legacyOpen && e4.armedSame && e4.worldSame && e4.pausedStill), J(e4));
+    assert('S-04.init', !!(L4.init && L4.init.byFunction >= 4 && L4.init.designer && L4.init.stats && L4.init.settings), J(L4.init));
+    assert('S-04.gating', L4.gating && L4.gating.ok, J(L4.gating));
+    assert('S-04.oracles', !!(t4.advanced && j4.matches && a4.views && a4.views.exact && a4.minimap && a4.minimap.exact && p4.identity), J({ fixture, fixtureKey, note: 'A-4: pace, subject identity, view/layer identity, exact minimap cells, zoom, World, Place identity, Experiment context-only' }));
+    check('S-04 every tray reaches its contents, with the A-4 oracles', ['S-04.time', 'S-04.journal', 'S-04.atlas', 'S-04.world', 'S-04.place', 'S-04.experiment', 'S-04.init', 'S-04.gating', 'S-04.oracles'], J({ fixture, fixtureKey }));
+  }
+
+  /* ================= S-05 — gestures through the shared driver AND the shared oracles (DIR-D175 §3) ================= */
+  if (!want('S-05')) { /* scoped out */ } else
+  if (!phone) notApplicable('S-05', 'phone contract');
+  else {
+    const drv = GESTURES(page, { browser });
+    await drv.recordArrival();
+    const caps = drv.caps;
+    const O = ORACLES(page, { source: 'game' });
+    await O.arm();
+    const centre = await rq(() => { const r = window.__ls.activeWorld().rect; return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; });
+    const unmiss = o => (o && o.missing ? o.missing : []);
+    /* three-state AND: any false fails; otherwise an unobservable term makes the whole claim INCONCLUSIVE */
+    const and3 = (...vals) => vals.some(v => v === false) ? false : vals.every(v => v === true) ? true : null;
+    let pinchMatrix = [];
+    const pinchAt = async (label, opt) => {
+      const p = opt || {};
+      if (!caps.multitouch) { pinchMatrix.push({ label, delivered: false, why: caps.why }); return { ok: null, before: null, after: null }; }
+      const before = await O.collect();
+      const r = await drv.pinch({ cx: centre.x, cy: centre.y, fromGap: p.fromGap, toGap: p.toGap, steps: 6, stepMs: 60 });
+      await s(250);
+      const after = await O.collect();
+      const moved = O.cameraMoved(before, after, { axis: 'z' });
+      const delta = O.cameraDelta(before, after, 'z');
+      const act = O.activationDelta(before, after);
+      const noSel = O.noSelection(after);
+      /* "a pinch must not select" is about the pinch, not about a selection that was already on screen: compare the
+         selection digest across the gesture. An absolute "nothing is selected" would fail for ever on a page that had a
+         tile selected before the pinch, and could never pass for the wrong reason either. */
+      const selSame = before && after && before.selected && after.selected ? before.selected.digest === after.selected.digest : null;
+      const trays = O.openTrays(after) || [];
+      const row = { label, delivered: r.delivered, z: [before.camera && before.camera.z, after.camera && after.camera.z], delta, moved, noSel, selSame, act, trays, missing: unmiss(after) };
+      /* LS-R3-01: one row, one verdict, and the verdict stays ON the row so the aggregate can read it. false when a
+         delivered gesture visibly did the wrong thing; null when the observation is missing. "A pinch must not select"
+         is read from the selection itself, not from the activation proxy (LS-R3-02), which is null on this page. */
+      row.ok = !r.delivered ? null
+        : (moved !== true || selSame !== true) ? false
+        : (p.tray ? trays.length !== 1 : trays.length !== 0) ? false
+        : (p.dir && delta !== null && Math.sign(delta) !== p.dir) ? false
+        : true;
+      pinchMatrix.push(row);
+      return { ok: row.ok, row, before, after };
+    };
+    /* A-2 matrix: in and out, both scale boundaries, and with the Atlas, Journal and Place trays open */
+    const pinOut = await pinchAt('out', { fromGap: 60, toGap: 180, dir: 1 });
+    const pinIn = await pinchAt('in', { fromGap: 180, toGap: 60, dir: -1 });
+    /* scale boundaries: push the camera to its limits through the app's own zoom entry, then pinch into the stop */
+    await rq(() => { if (window.__zoomStep) { for (let i = 0; i < 12; i++) window.__zoomStep(1.6); } });
+    await s(400);
+    const hi = await pinchAt('boundary-hi', { fromGap: 60, toGap: 180, dir: 1 });
+    await rq(() => { if (window.__zoomStep) { for (let i = 0; i < 12; i++) window.__zoomStep(1 / 1.6); } });
+    await s(400);
+    const lo = await pinchAt('boundary-lo', { fromGap: 180, toGap: 60, dir: -1 });
+    /* with each tray open: a pinch on the visible planet above the tray must still zoom, and must not select */
+    for (const name of ['atlas', 'journal', 'place']) {
+      const opened = await rq(n => { const L = window.__ls; const b = L.dockBtns[n] || L.byName(new RegExp('^' + n + '$', 'i')); if (!b) return null; b.click(); return true; }, name);
+      if (!opened) { pinchMatrix.push({ label: name, skipped: 'no dock button' }); continue; }
+      await s(400);
+      await pinchAt(name, { fromGap: 60, toGap: 160, dir: 1, tray: true });
+      await rq(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+      await s(350);
+    }
+    /* aggregate the verdicts as recorded, never recomputed: one false fails the matrix; any row that is unobservable,
+       undelivered or skipped (a tray whose dock button this build does not have) leaves it INCONCLUSIVE, because the
+       matrix was not fully measured. The old test read r.ok, which no row ever carried, so this assertion could only
+       ever be null. */
+    const pinchVerdicts = pinchMatrix.map(r => (r.ok === undefined ? null : r.ok));
+    const pinchAggregate = pinchVerdicts.some(v => v === false) ? false : pinchVerdicts.every(v => v === true) ? true : null;
+    assert('S-05.pinch', pinchMatrix.length >= 6 ? pinchAggregate : false,
+      J({ matrix: pinchMatrix, note: 'A-2: in and out, both boundaries, and with the Atlas, Journal and Place trays open; a tray may not swallow the pinch and a pinch may not select' }));
+    assert('S-05.pinchIn', pinIn.ok, J(pinIn.row || null));
+    assert('S-05.pinchBoundary', hi.ok === null && lo.ok === null ? (caps.multitouch ? false : null) : !!(hi.ok || lo.ok), J({ hi: hi.row || null, lo: lo.row || null }));
+
+    /* drag: the camera really moves; nothing is selected (the fixture's FX.drag predicate) */
+    let dragRow = { delivered: false };
+    if (caps.multitouch) {
+      const b0 = await O.collect();
+      await drv.touch('start', [{ x: centre.x, y: centre.y, id: 61 }]);
+      for (let i = 1; i <= 5; i++) await drv.touch('move', [{ x: centre.x + i * 24, y: centre.y + i * 10, id: 61 }]);
+      const bMid = await O.collect();
+      for (let i = 5; i >= 0; i--) await drv.touch('move', [{ x: centre.x + i * 24, y: centre.y + i * 10, id: 61 }]);
+      await drv.touch('end', []);
+      await s(400);
+      const b1 = await O.collect();
+      const camMoved = O.cameraMoved(b0, b1, { axis: 'cx' }) === true || O.cameraMoved(b0, b1, { axis: 'cy' }) === true;
+      /* LS-R3-03: a drag that comes back to where it started is still a drag, so the measurement is the movement at the
+         far end of the gesture (bMid), not the change in the final position. */
+      const midMoved = O.cameraMoved(b0, bMid, { axis: 'cx' }) === true || O.cameraMoved(b0, bMid, { axis: 'cy' }) === true;
+      dragRow = { delivered: true, camMoved, midMoved, noSel: O.noSelection(b1), missing: unmiss(b1) };
+    }
+    assert('S-05.drag', caps.multitouch ? (dragRow.delivered ? and3(dragRow.midMoved, dragRow.noSel) : null) : null, J(dragRow));
+
+    /* double tap: exactly one descent, to the FIRST tapped cell — measured by where the camera actually lands */
+    let dtRow = { delivered: false };
+    if (caps.multitouch) {
+      const geo = await rq(() => {
+        const r = document.getElementById('map').getBoundingClientRect();
+        const c = window.__cam;
+        const wp = (sx, sy) => ({ x: c.cx + (sx - r.left - r.width / 2) / c.z, y: c.cy + (sy - r.top - r.height / 2) / c.z });
+        const a = { x: Math.round(r.left + r.width * 0.34), y: Math.round(r.top + r.height * 0.42) };
+        const b = { x: Math.round(r.left + r.width * 0.40), y: Math.round(r.top + r.height * 0.42) };
+        return { a, b, wa: wp(a.x, a.y), wb: wp(b.x, b.y), z: c.z };
+      });
+      /* LS-R3-03: the intended first cell is recorded BEFORE dispatch, and the shared descendedTo() predicate answers
+         "exactly one descent, to that cell". Camera distance is kept as detail only: it cannot tell the first tap from
+         the second, and firstCell: true was a claim no observation backed. */
+      const intended = { i: Math.floor(geo.wa.x), j: Math.floor(geo.wa.y) };
+      const before = await O.collect();
+      const r = await drv.doubleTap({ x1: geo.a.x, y1: geo.a.y, x2: geo.b.x, y2: geo.b.y, gapMs: 300 });
+      await s(700);
+      const after = await O.collect();
+      const act = O.activationDelta(before, after);
+      const descended = O.descendedTo(after, intended);
+      dtRow = { delivered: r.delivered, intended, z: [geo.z, after.camera && after.camera.z], cam: after.camera,
+        descent: after.selected && after.selected.descent, descentObservable: !!(after.selected && after.selected.descentObservable),
+        descendedTo: descended, timing: { gapMs: 300, windowMs: 400, belowWindow: 300 < 400 },
+        toFirst: after.camera ? Math.hypot(after.camera.cx - geo.wa.x, after.camera.cy - geo.wa.y) : null,
+        toSecond: after.camera ? Math.hypot(after.camera.cx - geo.wb.x, after.camera.cy - geo.wb.y) : null,
+        act };
+      dtRow.ok = r.delivered ? and3(descended, after.camera ? after.camera.z !== geo.z : null) : null;
+    }
+    assert('S-05.doubletap', caps.multitouch ? (dtRow.delivered ? dtRow.ok === true : null) : null,
+      J({ ...dtRow, note: 'the descent must land on the FIRST tapped cell, not the second, and must actually zoom; a changed year or hash is never accepted here' }));
+
+    /* guard: one finger released while the other is held past 350 ms — no activation, and the guard holds */
+    let guardRow = { delivered: false };
+    if (caps.multitouch) {
+      const b0 = await O.collect();
+      /* LS-R3-03: scope the transition log to THIS gesture, and measure from this gesture's final release. 450 ms after
+         the dispatch is past the 350 ms bar, so the clearing transition has happened by the time it is read. */
+      const startT = await rq(() => performance.now());
+      const r = await drv.releaseFirstThenHold(520);
+      await s(450);
+      const b1 = await O.collect();
+      const scoped = O.guardForGesture(b1, startT, r.finalReleaseAt, 350);
+      const act = O.activationDelta(b0, b1);
+      guardRow = { delivered: r.delivered, scoped, firstReleaseAt: r.firstReleaseAt, finalReleaseAt: r.finalReleaseAt,
+        transitions: b1.guard ? b1.guard.transitions : null, act, missing: unmiss(b1) };
+      guardRow.ok = scoped ? and3(scoped.ok, act === null ? null : act === 0) : null;
+    }
+    assert('S-05.guard', caps.multitouch ? (guardRow.delivered ? guardRow.ok : null) : null, J({ ...guardRow, note: 'the guard must still be raised 350 ms after the first release, with no activation' }));
+
+    /* cancel: zero activations, then a fresh tap is honoured exactly once */
+    let cancelRow = { delivered: false };
+    if (caps.cancel) {
+      const c0 = await O.collect();
+      const r = await drv.cancel(centre.x, centre.y);
+      await s(200);
+      const c1 = await O.collect();
+      const fresh = await drv.tap(centre.x + 24, centre.y + 12);
+      await s(400);
+      const c2 = await O.collect();
+      cancelRow = { delivered: r.delivered, afterCancel: O.activationDelta(c0, c1), freshOnce: O.exactlyOnce(c1, c2) };
+      cancelRow.ok = and3(cancelRow.afterCancel === null ? null : cancelRow.afterCancel === 0, cancelRow.freshOnce);
+    }
+    assert('S-05.cancel', caps.cancel ? (cancelRow.delivered ? cancelRow.ok : null) : null, J(cancelRow));
+
+    /* exactly-once tap, by ACTIVATION COUNT (shared predicate), not by counting visible trays */
+    let tapRow = { delivered: false };
+    const t0 = await O.collect();
+    const tap = await drv.tap(centre.x, centre.y);
+    await s(500);
+    const t1 = await O.collect();
+    tapRow = { delivered: tap.delivered, delta: O.activationDelta(t0, t1), once: O.exactlyOnce(t0, t1), missing: unmiss(t1) };
+    assert('S-05.tap', tap.delivered ? tapRow.once : null, J({ ...tapRow, note: 'exactly one activation for one tap, counted, not inferred from trays left visible' }));
+
+    /* no DOM rewrite under a finger */
+    const rewrite = await rq(async () => {
+      const L = window.__ls;
+      const targets = [document.getElementById('advicetext'), document.querySelector('.fr-advice'), document.querySelector('.fr-story'), document.querySelector('.fr-atlas'), document.getElementById('minimap')].filter(Boolean);
+      if (!targets.length) return { measured: false };
+      let muts = 0; const mo = new MutationObserver(m => { muts += m.length; }); for (const t of targets) mo.observe(t, { childList: true, characterData: true, subtree: true, attributes: true });
+      const c = L.activeWorld().rect;
+      const x = Math.round(c.left + c.width / 2), y = Math.round(c.top + c.height / 2);
+      const map = document.getElementById('map') || document.body;
+      map.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 71, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: y, buttons: 1 }));
+      await new Promise(r => setTimeout(r, 900));
+      map.dispatchEvent(new PointerEvent('pointerup', { pointerId: 71, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: y, buttons: 0 }));
+      await new Promise(r => setTimeout(r, 500));
+      mo.disconnect();
+      return { measured: true, muts, surfaces: targets.length };
+    });
+    assert('S-05.norewrite', rewrite.measured ? rewrite.muts === 0 : null, J(rewrite));
+
+    /* long press on the Time dock button toggles play exactly once and opens no tray */
+    const lpRow = await rq(async () => {
+      const L = window.__ls;
+      const b = L.dockBtns.time || L.byName(/^time$/i);
+      if (!b) return { offered: false };
+      const p = document.getElementById('play');
+      const was = p && p.getAttribute('aria-pressed');
+      const r = b.getBoundingClientRect();
+      const cx = Math.round(r.left + r.width / 2), cy = Math.round(r.top + r.height / 2);
+      b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: cx, clientY: cy, pointerId: 81, pointerType: 'touch', isPrimary: true, buttons: 1 }));
+      await new Promise(r2 => setTimeout(r2, 700));
+      b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: cx, clientY: cy, pointerId: 81, pointerType: 'touch', isPrimary: true, buttons: 0 }));
+      await new Promise(r2 => setTimeout(r2, 500));
+      const now = p && p.getAttribute('aria-pressed');
+      return { offered: true, before: was, after: now, toggledOnce: was !== now, tray: !!L.openTray() };
+    });
+    assert('S-05.longpress', lpRow.offered ? !!(lpRow.toggledOnce && !lpRow.tray) : false, J({ ...lpRow, note: 'the Time long press toggles play exactly once and opens no tray' }));
+    await O.disarm();
+    check('S-05 pinch matrix, drag, double-tap, guard, cancel, tap, no-rewrite and long press through the shared oracles', ['S-05.pinch', 'S-05.pinchIn', 'S-05.pinchBoundary', 'S-05.drag', 'S-05.doubletap', 'S-05.guard', 'S-05.cancel', 'S-05.tap', 'S-05.norewrite', 'S-05.longpress'],
+      J({ transport: caps, matrix: pinchMatrix, note: caps.multitouch ? null : 'this engine cannot deliver the events: INCONCLUSIVE, native iPhone retained' }));
+  }
+
+  /* S-06 — dock targets (LS-H05: the plant moves BETWEEN samples) */
+  if (!want('S-06')) { /* scoped out */ } else
+  if (!phone) notApplicable('S-06', 'phone contract');
+  else {
+    const d = await rq(async () => {
+      const L = window.__ls;
+      if (!L.dock) return { dock: false };
+      const btns = ['time', 'journal', 'atlas', 'experiment'].map(n => L.dockBtns[n]).filter(Boolean);
+      const rects = btns.map(b => L.rect(b));
+      const inView = rects.every(r => r.x >= 0 && r.y >= 0 && r.r <= innerWidth + 0.5 && r.b <= innerHeight + 0.5);
+      const aboveSafe = L.safe.b === 0 || rects.every(r => r.b <= innerHeight - L.safe.b + 0.5);
+      const big = rects.every(r => r.w >= 48 && r.h >= 48);
+      const centre = rects.every((r, i) => L.reach(btns[i]).centre);
+      const snap = () => { const s2 = btns.map(b => L.reach(b).centre && L.rect(b)); if (window.__lsTickDock) window.__lsTickDock(); return s2; };
+      const before = snap();
+      L.dockBtns.time && L.dockBtns.time.click(); await new Promise(r => setTimeout(r, 300));
+      const withTray = snap();
+      const t = L.openTray(); if (t) { const x = [...t.querySelectorAll('button')].find(e => /close|×/i.test(L.name(e))); if (x) x.click(); } await new Promise(r => setTimeout(r, 250));
+      window.__banner && window.__banner('Layout check banner', 'info'); await new Promise(r => setTimeout(r, 350));
+      const withBanner = snap();
+      const play = document.getElementById('play'); if (play) play.click(); await new Promise(r => setTimeout(r, 250));
+      const withPlay = snap();
+      if (play && play.getAttribute('aria-pressed') === 'true') play.click();
+      const moved = [before, withTray, withBanner, withPlay];
+      const stable = moved.every(s2 => JSON.stringify(s2) === JSON.stringify(before));
+      return { dock: true, rects, big, inView, aboveSafe, centre, stable, before, withTray, withBanner, withPlay, movedRects: moved.map(m => m[0] && m[0].x) };
+    });
+    assert('S-06.size', d.dock ? !!(d.big && d.centre) : false, J(d.rects || null));
+    assert('S-06.inside', d.dock ? !!(d.inView && d.aboveSafe) : false, J({ inView: d.inView, aboveSafe: d.aboveSafe }));
+    assert('S-06.stable', d.dock ? !!d.stable : false, J({ before: d.before, withTray: d.withTray, withBanner: d.withBanner, withPlay: d.withPlay, xs: d.movedRects }));
+    const h0 = vp.h;
+    await page.setViewportSize({ width: vp.w, height: Math.max(420, h0 - 90) }); await s(400);
+    const shrunk = await rq(() => { const L = window.__ls; if (!L.dock) return { dock: false }; const bs = ['time', 'journal', 'atlas', 'experiment'].map(n => L.dockBtns[n]).filter(Boolean).map(b => L.rect(b)); return { dock: true, inside: bs.every(r => r.y >= 0 && r.b <= innerHeight + 0.5), rects: bs, vh: innerHeight }; });
+    await page.setViewportSize({ width: vp.w, height: h0 }); await s(300);
+    assert('S-06.toolbar', d.dock && shrunk.dock ? !!shrunk.inside : false, J({ shrunk, note: 'A toolbar change is a shorter visual viewport; the dock must stay inside it and above the safe area' }));
+    check('S-06 dock targets are ≥ 48 px, inside the viewport above the safe area, and stable', ['S-06.size', 'S-06.inside', 'S-06.stable', 'S-06.toolbar'], J({ d, shrunk }));
+  }
+
+  /* S-07 — the banner (LS-H05: interception outside its box, placement includes the top line) */
+  if (!want('S-07')) { /* scoped out */ } else
+  if (!phone) notApplicable('S-07', 'phone contract');
+  else {
+    const b = await rq(async () => {
+      const L = window.__ls;
+      const out = {};
+      const shown = needle => L.V('.fr-banner').filter(e => L.vis(e) && (needle ? (e.textContent || '').includes(needle) : true));
+      document.dispatchEvent(new PointerEvent('pointercancel', { pointerType: 'touch', bubbles: true }));
+      await new Promise(r => setTimeout(r, 450));
+      const T = 'Banner ' + Math.random().toString(36).slice(2, 8);
+      window.__banner && window.__banner(T, 'info');
+      for (let i = 0; i < 120 && !shown(T).length; i++) await new Promise(r => setTimeout(r, 250));
+      out.diag = { api: !!window.__banner, finger: window.__fingerBusy ? window.__fingerBusy() : null, dom: document.querySelectorAll('.fr-banner').length, host: !!document.querySelector('.fr-banners') };
+      out.simultaneous = L.V('.fr-banner').filter(L.vis).length;
+      const bn = shown(T)[0] || null;
+      out.one = !!bn;
+      out.box = bn ? L.rect(bn) : null;
+      /* LS-H05: contextmenu/tap tests are about interception OUTSIDE the banner's box */
+      if (bn) {
+        const r = bn.getBoundingClientRect();
+        const probes = [
+          { where: 'above', x: Math.round(r.left + r.width / 2), y: Math.round(r.top - 6) },
+          { where: 'below', x: Math.round(r.left + r.width / 2), y: Math.round(r.bottom + 6) },
+          { where: 'left', x: Math.round(r.left - 6), y: Math.round(r.top + r.height / 2) },
+          { where: 'right', x: Math.round(r.right + 6), y: Math.round(r.top + r.height / 2) }
+        ].filter(p => p.x > 0 && p.y > 0 && p.x < innerWidth && p.y < innerHeight);
+        out.outside = probes.map(p => { const el = document.elementFromPoint(p.x, p.y); return { ...p, intercepted: !!(el && bn.contains(el)), hit: el ? el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') : null }; });
+        out.outsideClear = out.outside.length >= 2 && out.outside.every(p => !p.intercepted);
+      }
+      /* placement: clear of the top line AND the dock */
+      const tl = L.topLine ? L.rect(L.topLine) : null, dk = L.dock ? L.rect(L.dock) : null, br = bn ? L.rect(bn) : null;
+      const hits = (a2, b2) => !!(a2 && b2 && a2.b > b2.y && a2.y < b2.b && a2.r > b2.x && a2.x < b2.r);
+      out.placeDetail = { topLine: tl, dock: dk, banner: br, overlapsTopLine: hits(br, tl), overlapsDock: hits(br, dk) };
+      out.placeOk = !!(br && !hits(br, tl) && !hits(br, dk));
+      const t0 = performance.now();
+      while (performance.now() - t0 < 20000) { if (!bn || !shown().length) break; await new Promise(r => setTimeout(r, 250)); }
+      out.expired = !!bn && shown().length === 0;
+      out.expiryMs = bn ? Math.round(performance.now() - t0) : null;
+      return out;
+    });
+    assert('S-07.single', b.one && b.simultaneous <= 1, J({ simultaneous: b.simultaneous, one: b.one }));
+    assert('S-07.place', !!(b.placeOk), J(b.placeDetail));
+    assert('S-07.nonintercept', b.outsideClear === true, J({ outside: b.outside, note: 'the requirement is about taps OUTSIDE the banner box' }));
+    assert('S-07.expiry', b.expired === true && b.expiryMs > 0 && b.expiryMs < 7000, J({ expired: b.expired, expiryMs: b.expiryMs }));
+    const copy = await rq(async () => {
+      const L = window.__ls;
+      if (!L.dock) return { journal: false };
+      const needle = 'Copied into the journal ' + Math.random().toString(36).slice(2, 6);
+      window.__banner && window.__banner(needle, 'info');
+      await new Promise(r => setTimeout(r, 700));
+      const jb = L.dockBtns.journal; if (!jb) return { journal: false };
+      jb.click(); await new Promise(r => setTimeout(r, 400));
+      const t = L.trayOf('journal') || L.openTray();
+      const all = t ? [...t.querySelectorAll('*')].map(e => (e.textContent || '')) : [];
+      const copies = t ? ((t.textContent || '').match(new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length : 0;
+      const dups = t ? ((t.textContent || '').match(/Copied into the journal/g) || []).length : 0;
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      return { journal: !!t, needle, copies, dups };
+    });
+    assert('S-07.copy', copy.journal ? !!(copy.copies === 1) : false, J(copy));
+    check('S-07 at most one banner, placed clear of the chrome, non-intercepting, copied once and expiring', ['S-07.single', 'S-07.place', 'S-07.nonintercept', 'S-07.expiry', 'S-07.copy'], J(b));
+  }
+
+  /* ================= S-08 — L-10 over real advice-refresh cycles, two independent recoveries (DIR-D175 §6) ================= */
+  if (!want('S-08')) { /* scoped out */ } else
+  if (!phone) notApplicable('S-08', 'phone contract');
+  else {
+    /* aggregate without overwriting: any failure wins, then any unobservable, else true */
+    const merge = (id, ok, detail) => {
+      const states = (A[id] && A[id].states) || [];
+      states.push(ok === true ? true : ok === false ? false : null);
+      const merged = states.includes(false) ? false : states.includes(null) ? null : true;
+      assert(id, merged, detail);
+      A[id].states = states;
+    };
+    const saved = await rq(async slot => {
+      try { await window.__save.saveGame(slot); const rec = await window.__save.idb('readonly', st => st.get(slot)); if (!rec || !rec.bytes) return { ok: false, why: 'no slot record' }; const reopened = await Saves.open(rec.bytes); return { ok: !!(reopened && reopened.g), bytes: rec.bytes.length }; }
+      catch (e) { return { ok: false, why: String((e && e.message) || e) }; }
+    }, 'slot1');
+    if (!saved.ok) { assert('S-08.refreshes', null, J({ saved })); assert('S-08.clear', null, J({ saved })); }
+    else {
+      /* the Journal's own top entry and the dock dot, read from the tray */
+      const journalTop = () => rq(() => {
+        const L = window.__ls;
+        const jb = L.dockBtns.journal;
+        const dot = jb ? (jb.querySelector('[data-dot],.dot,[data-badge]') || /•/.test(L.name(jb)) || jb.getAttribute('data-dot') === '1') : false;
+        let top = null;
+        if (jb) { const t = L.trayOf('journal') || (jb.click(), null); }
+        const t = L.trayOf('journal') || L.openTray();
+        if (t) { const first = t.querySelector('li,[data-entry],.fr-jrow,p,div'); top = first ? (first.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120) : null; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }
+        return { top, dot: !!dot };
+      });
+      const adviceText = () => rq(() => { const t = document.getElementById('advicetext'); return t ? t.textContent.trim().slice(0, 80) : null; });
+      const reload = async () => { await page.reload(); await inject(); await installPlant(); await page.waitForTimeout(900); await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); }); await page.waitForTimeout(400); };
+      const guidanceOk = s => !!(s && s.top && /load/i.test(s.top) && s.dot === true);
+      /* scenario 1: guidance survives at least three real advice-refresh cycles */
+      await reload();
+      const timeline = [];
+      let refreshes = 0, last = await adviceText();
+      for (let i = 0; i < 40 && refreshes < 3; i++) {
+        await page.waitForTimeout(250);
+        const now = await adviceText();
+        if (now !== last) { refreshes++; last = now; timeline.push(await journalTop()); }
+      }
+      const established1 = timeline.length >= 3 && timeline.every(guidanceOk);
+      assert('S-08.refreshes', timeline.length >= 3 && timeline.every(guidanceOk),
+        J({ refreshes, samples: timeline.length, timeline, note: 'the guidance must hold across real advice-refresh cycles, not three page reloads' }));
+      /* clearing scenario A: a successful Load */
+      const loadRes = await rq(async slot => { try { const r = await window.__save.loadGame(slot); return { ok: r !== false }; } catch (e) { return { ok: false, why: String((e && e.message) || e) }; } }, 'slot1');
+      await s(2200);
+      const afterLoad = await journalTop();
+      assert('S-08.clearedByLoad', !!(established1 && loadRes.ok && !/load/i.test(afterLoad.top || '') && !afterLoad.dot), J({ established: established1, load: loadRes, afterLoad }));
+      /* clearing scenario B: re-establish the guidance independently, then start a new world — the action must exist AND succeed */
+      await page.reload(); await inject(); await installPlant(); await page.waitForTimeout(1000);
+      await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
+      await page.waitForTimeout(600);
+      const established2 = guidanceOk(await journalTop());
+      const newWorld = await rq(async () => {
+        const L = window.__ls;
+        const b = L.byName(/^new planet$/i) || L.byName(/new world/i) || L.byName(/new solar system/i);
+        if (!b) return { offered: false };
+        const p0 = window.__planet;
+        b.click(); await new Promise(r => setTimeout(r, 500));
+        const y = document.querySelector('[data-cf="yes"]'); if (y) y.click();
+        await new Promise(r => setTimeout(r, 1400));
+        return { offered: true, confirmed: !!y, replaced: !!window.__planet && window.__planet !== p0 };
+      });
+      await s(1200);
+      const afterNew = await journalTop();
+      assert('S-08.clearedByNewWorld', !!(established2 && newWorld.offered && newWorld.confirmed && newWorld.replaced && !/load/i.test(afterNew.top || '') && !afterNew.dot),
+        J({ established: established2, newWorld, afterNew, note: 'the new-world action must exist, be confirmed, replace the world, and clear the guidance' }));
+      check('S-08 guidance holds over real refreshes and clears on both independent paths', ['S-08.refreshes', 'S-08.clearedByLoad', 'S-08.clearedByNewWorld'], J({ saved, refreshes }));
+    }
+  }
+
+  /* ================= S-09 — every destructive path, real keyboard, aggregated (DIR-D175 §6) ================= */
+  if (!want('S-09')) { /* scoped out */ } else
+  if (!phone) notApplicable('S-09', 'phone contract');
+  else {
+    const merge = (id, ok, detail) => { const states = (A[id] && A[id].states) || []; states.push(ok === true ? true : ok === false ? false : null); assert(id, states.includes(false) ? false : states.includes(null) ? null : true, detail); A[id].states = states; };
+    /* every destructive path is exercised on its own fresh page: no modal, overlay or focus from the last one */
+    const fresh = async () => {
+      await page.reload(); await inject(); await installPlant();
+      await page.waitForTimeout(1100);
+      await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
+      await page.waitForTimeout(500);
+      const txt = fs.readFileSync(FIXTURES.mature.file, 'utf8');
+      await page.evaluate(async t => { const o = await Saves.open(t); window.__save.restoreGame(o.g); }, txt);
+      await page.waitForTimeout(800);
+      await page.evaluate(() => { const p = document.getElementById('play'); if (p && p.getAttribute('aria-pressed') === 'true') p.click(); });
+      await page.waitForTimeout(300);
+    };
+    await fresh();
+    const inv = await rq(() => {
+      const L = window.__ls;
+      const tabs = L.V('[data-tab],.fr-icon');
+      return { count: document.querySelectorAll('[data-danger]').length, tabs: tabs.length, names: [...document.querySelectorAll('[data-danger]')].map(e => e.dataset.danger) };
+    });
+    /* LS-R3-06: a FROZEN inventory of the destructive actions this build must protect, taken from main 2fa2022, so
+       removing a marker cannot remove its own test case. A required control that is present but no longer carries its
+       marker FAILS; one this build does not have at all is INCONCLUSIVE (there is nothing here to protect). */
+    const REQUIRED = [
+      { key: 'kill-species', name: 'Kill species', kind: 'danger' },
+      { key: 'wipe-life', name: 'Wipe out all life', kind: 'danger' },
+      { key: 'new-planet', name: 'New planet', kind: 'danger' },
+      { key: 'new-system', name: 'New solar system', kind: 'danger' },
+      { key: 'seedall', name: 'Earth-like plants', kind: 'confirm' },
+      { key: 'primordial', name: 'First cells only', kind: 'confirm' },
+      { key: 'reset-earth', name: 'Reset to Earth-like', kind: 'confirm' },
+      { key: 'new-barren', name: 'New barren planet', kind: 'confirm' }
+    ];
+    const frozen = await rq(req => {
+      const btns = [...document.querySelectorAll('button')];
+      const norm = e => String((e.textContent || '') + ' ' + (e.getAttribute('aria-label') || '') + ' ' + (e.dataset.danger || '')).replace(/\s+/g, ' ').trim().toLowerCase();
+      return req.map(r => {
+        const named = btns.filter(b => norm(b).includes(r.name.toLowerCase()) || (b.dataset.danger || '') === r.name);
+        return { key: r.key, name: r.name, kind: r.kind, present: named.length > 0,
+          marked: named.some(b => b.hasAttribute(r.kind === 'danger' ? 'data-danger' : 'data-confirm')) };
+      });
+    }, REQUIRED);
+    const unmarked = frozen.filter(f => f.present && !f.marked), absent = frozen.filter(f => !f.present);
+    merge('S-09.inventory', unmarked.length ? false : absent.length ? null : true, J({ frozen, unmarked, absent, discovered: inv.names }));
+    const paths = [];
+    for (let i = 0; i < inv.count; i++) {
+      if (i > 0) await fresh();
+      /* reach the path with a real keyboard, never a synthetic click */
+      const reach = await rq(async idx => {
+        const L = window.__ls;
+        const tabs = L.V('[data-tab],.fr-icon');
+        let d = document.querySelectorAll('[data-danger]')[idx];
+        if (!d) return { ok: false };
+        if (!L.vis(d)) { for (const t of tabs) { t.click(); await new Promise(r => setTimeout(r, 260)); if (L.vis(d)) break; } }
+        d.scrollIntoView({ block: 'center' });
+        if (!L.vis(d)) return { ok: false, why: 'not reachable' };
+        d.dataset.lsOpener = '1'; d.focus();
+        return { ok: document.activeElement === d, name: L.name(d).slice(0, 30) };
+      }, i);
+      if (!reach.ok) { paths.push({ i, reached: false, why: reach.why || 'could not focus the path' }); merge('S-09.paths', false, J({ i, reach })); continue; }
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(500);
+      const open = await rq(() => {
+        const L = window.__ls;
+        const m = L.V('[role="dialog"][aria-modal="true"]')[0] || L.V('.fr-confirm').filter(L.vis)[0] || null;
+        window.__lsModal = m;
+        const label = m ? (m.getAttribute('aria-label') || (m.getAttribute('aria-labelledby') && (document.getElementById(m.getAttribute('aria-labelledby')) || {}).textContent) || (m.querySelector('b,h1,h2,h3') || {}).textContent || (m.querySelector('p') || {}).textContent || '') : '';
+        return { modal: !!m, focusInside: !!(m && m.contains(document.activeElement)), label: String(label).replace(/\s+/g, ' ').trim().slice(0, 60) };
+      });
+      const row = { i, reached: true, name: reach.name, ...open, tabs: [] };
+      if (!open.modal) { paths.push(row); merge('S-09.paths', false, J({ i, note: 'Enter on the destructive path opened no confirmation' })); continue; }
+      merge('S-09.paths', true, J({ i, name: reach.name }));
+      merge('S-09.name', !!(open.label && open.label.length > 3), J({ i, label: open.label }));
+      merge('S-09.trap', open.focusInside === true, J({ i, focusInside: open.focusInside }));
+      /* real Tab and Shift+Tab; containment checked after every press */
+      let trapped = true;
+      for (let k = 0; k < 4; k++) { await page.keyboard.press('Tab'); await page.waitForTimeout(60); const inside = await rq(() => !!(window.__lsModal && window.__lsModal.contains(document.activeElement))); row.tabs.push(inside); trapped = trapped && inside; }
+      for (let k = 0; k < 2; k++) { await page.keyboard.press('Shift+Tab'); await page.waitForTimeout(60); const inside = await rq(() => !!(window.__lsModal && window.__lsModal.contains(document.activeElement))); row.tabs.push(inside); trapped = trapped && inside; }
+      merge('S-09.trap', trapped, J({ i, tabs: row.tabs, note: 'real Tab/Shift+Tab, checked after every press' }));
+      /* Escape closes, focus returns to the opener */
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      const esc = await rq(() => ({ closed: !(window.__lsModal && window.__ls.vis(window.__lsModal)), returned: !!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.lsOpener === '1') }));
+      merge('S-09.escape', !!(esc.closed && esc.returned), J({ i, esc }));
+      /* reopen with the real keyboard, focus Cancel with Tab and press Enter: nothing may commit */
+      const reopened = await (async () => {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          await rq(name => { const d = [...document.querySelectorAll('[data-danger]')].find(e => (e.dataset.danger || '') === name); if (d) { d.scrollIntoView({ block: 'center' }); d.focus(); } }, reach.name);
+          await page.keyboard.press('Enter'); await page.waitForTimeout(600);
+          const seen = await rq(() => { const L = window.__ls; const m = L.V('[role="dialog"][aria-modal="true"]')[0] || L.V('.fr-confirm').filter(L.vis)[0] || null; window.__lsModal = m; return !!m; });
+          if (seen) return true;
+        }
+        return false;
+      })();
+      const kc = await rq(async () => {
+        const L = window.__ls;
+        const m = L.V('[role="dialog"][aria-modal="true"]')[0] || L.V('.fr-confirm').filter(L.vis)[0] || null;
+        if (!m) return { modal: false };
+        const cancel = [...m.querySelectorAll('button')].find(e => /cancel|stay|no/i.test(L.name(e)));
+        if (!cancel) return { modal: true, cancel: false };
+        cancel.focus();
+        return { modal: true, cancel: true, focused: document.activeElement === cancel, a0: L.authority() };
+      });
+      if (!kc.cancel) { merge('S-09.cancel', false, J({ i, reopened, kc, note: 'the path must be reopenable by keyboard and offer a cancel' })); continue; }
+      await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+      const after = await rq(() => ({ a: window.__ls.authority(), closed: !(window.__lsModal && window.__ls.vis(window.__lsModal)) }));
+      const committed = J(after.a) !== J(kc.a0);
+      merge('S-09.cancel', !(committed) && after.closed, J({ i, focused: kc.focused, committed, closed: after.closed }));
+      paths.push(row);
+    }
+    check('S-09 every destructive path is keyboard-first, named, trapped, cancellable and reversible', ['S-09.paths', 'S-09.name', 'S-09.trap', 'S-09.cancel', 'S-09.escape'], J({ inventory: inv, paths }));
+  }
+
+  const ca3 = (() => { try { return JSON.parse(fs.readFileSync(CA3, 'utf8')); } catch (e) { return null; } })();
+  if (want('S-10')) {
+  /* ================= S-10 — containment, legacy parity, allowlist modes, mapping vs inventory (DIR-D175 §5, §7) ================= */
+  const mapping = (() => { try { return JSON.parse(fs.readFileSync(MAPPING, 'utf8')); } catch (e) { return null; } })();
+  const inventory = (() => { try { return JSON.parse(fs.readFileSync(INVENTORY, 'utf8')); } catch (e) { return null; } })();
+  const suiteRuns = {};
+  for (const [n, p] of Object.entries(SUITES)) {
+    if (process.env.SUITES === '0') { suiteRuns[n] = 'skipped'; continue; }
+    if (!fs.existsSync(p)) { suiteRuns[n] = 'missing'; continue; }
+    try { cp.execFileSync(process.execPath, [path.join(ROOT, 'tests/serve.js'), p], { cwd: ROOT, encoding: 'utf8', timeout: 300000, env: Object.assign({}, process.env, { W: String(vp.w), H: String(vp.h) }) }); suiteRuns[n] = 'green'; }
+    catch (e) { suiteRuns[n] = 'fail(' + (e.status === undefined ? 'timeout' : e.status) + ')'; }
+  }
+  /* containment: every tray reached and browsed, authority compared after open, browse and close, paused proven */
+  const containment = await rq(async () => {
+    const J = JSON.stringify;
+    const L = window.__ls;
+    if (!L.dock) return { dock: false };
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const order = ['time', 'journal', 'atlas', 'world', 'place', 'experiment'];
+    const p = document.getElementById('play');
+    if (p && p.getAttribute('aria-pressed') === 'true') p.click();
+    await sleep(300);
+    /* paused proof: the control says paused AND the year does not move over a real interval */
+    const y0 = window.__planet ? window.__planet.year : null;
+    const rng0 = window.__planet && window.__planet.rs ? Array.from(window.__planet.rs) : null;
+    await sleep(900);
+    const y1 = window.__planet ? window.__planet.year : null;
+    const rng1 = window.__planet && window.__planet.rs ? Array.from(window.__planet.rs) : null;
+    const paused = { pinned: !!(p && p.getAttribute('aria-pressed') === 'true'), years: [y0, y1], yearStill: y0 !== null && y0 === y1, rngStill: J(rng0) === J(rng1) };
+    if (window.__lsArmRng) window.__lsArmRng();
+    const start = L.authority();
+    const rows = [];
+    const diffs = [];
+    let reached = 0;
+    for (const n of order) {
+      const before = L.authority();
+      const b = L.dockBtns[n] || L.byName(new RegExp('^' + n + '$', 'i'));
+      let route = 'dock';
+      if (b) { b.click(); await sleep(340); }
+      else if (n === 'place') {
+        /* LS-R3-04: Place is the subject's tray, opened by choosing something on the map — reach it that way rather
+           than assuming a Place dock button exists. */
+        route = 'subject';
+        const c = L.activeWorld().rect, map = document.getElementById('map');
+        const x = Math.round(c.left + c.width / 2), y = Math.round(c.top + c.height / 2);
+        map.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 71, pointerType: 'touch', isPrimary: true, buttons: 1 }));
+        map.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 71, pointerType: 'touch', isPrimary: true, buttons: 0 }));
+        await sleep(450);
+      } else { rows.push({ name: n, reached: false, route }); continue; }
+      /* the tray must be THIS tray: no fallback to whatever happened to be open */
+      const t = L.trayOf(n);
+      const afterOpen = L.authority();
+      if (t) reached++;
+      /* browse: only passive controls — a destructive or confirming button is not a browsing action */
+      let browsed = 0, passive = 0;
+      if (t) {
+        const btns = [...t.querySelectorAll('button,[role="button"]')]
+          .filter(x => !x.hasAttribute('data-danger') && !x.hasAttribute('data-confirm')).slice(0, 3);
+        passive = btns.length;
+        for (const x of btns) { x.click(); browsed++; await sleep(160); }
+      }
+      const afterBrowse = L.authority();
+      for (let k = 0; k < 6; k++) { const open2 = L.openTray(); if (!open2) break; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(180); }
+      const afterClose = L.authority();
+      const same = J(before) === J(afterOpen) && J(before) === J(afterBrowse) && J(before) === J(afterClose);
+      const closed = !L.openTray();
+      if (!same) diffs.push({ tray: n, before, afterOpen, afterBrowse, afterClose });
+      rows.push({ name: n, route, reached: !!t, browsed, passive, same, closed, rngFired: !!window.__lsRngFired });
+    }
+    const end = L.authority();
+    const y2 = window.__planet ? window.__planet.year : null;
+    return { dock: true, rows, reached, trays: order.length, diffs, unchanged: diffs.length === 0, paused,
+      stillPaused: y2 === y1, start, end, fields: { hash: start.hash !== null, bank: start.bank !== null, rs: Array.isArray(start.rs), year: start.year !== null, view: start.view !== null } };
+  });
+  /* LS-R3-04: the paused control's own value is part of the pass, and every reached tray must have been browsed through
+     passive controls only and actually closed. */
+  const browseOk = !!(containment.dock && containment.rows.every(r => !r.reached || (r.passive > 0 && r.browsed > 0 && r.closed === true)));
+  assert('S-10.containment', !containment.dock && !phone ? null : containment.dock ? !!(containment.reached === containment.trays && containment.unchanged && browseOk && containment.paused.pinned === true && containment.paused.yearStill && containment.paused.rngStill && containment.stillPaused && containment.fields.hash && containment.fields.bank && containment.fields.rs && containment.fields.view) : false,
+    J({ ...containment, note: 'every tray must be REACHED and browsed, authority compared after open/browse/close, and the world proven paused' }));
+
+  /* legacy-action parity: the same intervention, from the same fixture, compared with the recorded main result */
+  /* LS-R3-04: the run uses the SAME probe the baseline capture uses — one code path, so a parity row cannot compare two
+     slightly different measurements of the same action. */
+  const legacy = await legacyProbe(FIXTURES[fixtureKey] ? FIXTURES[fixtureKey].file : FIXTURES.mature.file);
+  const baseLegacy = bv && bv.legacy ? bv.legacy : null;
+  const diffOf = (a, b) => {
+    if (!a || !b) return null;
+    const d = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if (J(a[k]) !== J(b[k])) d[k] = { now: a[k], base: b[k] };
+    return d;
+  };
+  const parity = baseLegacy ? (legacy || []).map(x => {
+    const b = baseLegacy.find(y => y.id === x.id);
+    const diff = diffOf(x.after, b && b.after), beforeDiff = diffOf(x.before, b && b.before);
+    return { id: x.id, ran: x.ran, effect: x.effect, marker: [x.markerBefore, x.markerAfter], changed: x.changed,
+      compared: !!b, beforeSame: beforeDiff ? Object.keys(beforeDiff).length === 0 : null,
+      same: diff ? Object.keys(diff).length === 0 : null, diff, beforeDiff };
+  }) : null;
+  /* LS-R3-04: parity needs a legitimate intervention (ran AND its own quantity moved), a state that actually changed, the
+     SAME starting authority as main, and the SAME resulting authority. Two no-ops can no longer compare equal. */
+  assert('S-10.legacy', phone ? !!(parity && parity.length >= 3 && parity.every(p => p.compared && p.ran === true && p.effect === true && p.changed === true && p.beforeSame === true && p.same === true)) : null,
+    J({ parity, note: 'the same intervention from the same starting state must reach the SAME authority state as recorded on main — and it must have had its effect' }));
+
+  /* allowlist: two modes — tests-only against 051d63b, production candidate against bad45ff */
+  /* LS-R3-05: the allowlist is executable, in two modes. Both resolve the base commit, require it to be an ancestor of
+     HEAD and read the real diff; the prod mode additionally requires the base to be the production commit the build
+     starts from (bad45ff), so "production allowlist" is a measured claim about this branch, not a second name for the
+     tests-only one. In both modes one changed path outside the preflight directory fails the row, a diff that changed
+     nothing is not a pass, and a check that cannot run (no git, bad ref) is INCONCLUSIVE rather than green. */
+  const allow = (() => {
+    const mode = process.env.ALLOW_MODE || 'tests';
+    if (mode !== 'tests' && mode !== 'prod') return { mode, executable: false, ok: null, why: 'ALLOW_MODE must be tests or prod' };
+    const baseSha = process.env.ALLOW_BASE || 'bad45ff';
+    const root = 'AI-COLLABORATION/preflight/layout-shell-001/';
+    const run = cmd => cp.execSync(cmd, { cwd: ROOT, encoding: 'utf8' }).trim();
+    try {
+      /* no rev-parse `^{commit}` here: on Windows a shell may eat the caret (measured: "fatal: Needed a single revision") */
+      const base = run(`git rev-parse --verify ${baseSha}`);
+      const head = run('git rev-parse HEAD');
+      const prodBase = run('git rev-parse --verify bad45ff');
+      let ancestor = true;
+      try { cp.execSync(`git merge-base --is-ancestor ${base} HEAD`, { cwd: ROOT, stdio: 'ignore' }); } catch (e) { ancestor = false; }
+      const files = run(`git diff --name-only ${base} HEAD`).split('\n').map(x => x.trim()).filter(Boolean);
+      const outside = files.filter(f => !f.startsWith(root));
+      const production = files.filter(f => !f.startsWith('AI-COLLABORATION/'));
+      const isProdBase = base === prodBase;
+      const ok = ancestor && files.length > 0 && outside.length === 0 && production.length === 0
+        && (mode !== 'prod' || isProdBase);
+      return { mode, executable: true, baseSha, base, head, prodBase, isProdBase, ancestor, files: files.length,
+        changed: files, productionFiles: production, outside, ok };
+    } catch (e) { return { mode, baseSha, executable: false, ok: null, why: String((e && e.message) || e) }; }
+  })();
+  assert('S-10.allowlist', phone ? allow.ok : null, J(allow));
+
+  /* mapping checked against the independent inventory, not only against itself */
+  const known = new Set(Object.keys(A).concat(['S-11.recentException']));
+  const CHECKS = new Set(['S-01', 'S-02', 'S-03', 'S-04', 'S-05', 'S-06', 'S-07', 'S-08', 'S-09', 'S-10', 'S-11']);
+  const resolves = v => {
+    const m = String(v || '').match(/S-(0[1-9]|1[01])(\.[A-Za-z0-9]+)?/);
+    if (!m) return false;
+    const full = 'S-' + m[1] + (m[2] || '');
+    if (CHECKS.has(full) || known.has(full)) return true;
+    /* S-11.<key> in the inventory resolves to whichever S-11 group carries that key in this run */
+    if (m[2]) { const key = m[2].replace(/^\./, ''); return Object.keys(A).some(k => k.startsWith('S-11.') && k.endsWith('.' + key)); }
+    return false;
+  };
+  const mapRows = mapping ? [...Object.entries(mapping.superseded || {}), ...Object.entries(mapping.unchanged || {})].map(([from, to]) => ({ from, to: String(to) })) : [];
+  const unresolved = mapRows.filter(r => r.to && !/native|retired/i.test(r.to) && !resolves(r.to));
+  const invRows = inventory && inventory.requirements ? inventory.requirements : [];
+  const invCarried = invRows.filter(r => r.carriedBy && r.carriedBy !== 'native' && r.carriedBy !== 'TBD' && r.carriedBy !== 'runner.pageErrors');
+  /* desktop rows are carried by the desktop run, which does not exist at phone widths; report, do not fail, there */
+  const invDesktop = invCarried.filter(r => /^desktop/.test(String(r.kind || '')));
+  const invUnresolved = invCarried.filter(r => !invDesktop.includes(r) && !resolves(r.carriedBy));
+  const invMissing = invRows.filter(r => !r.carriedBy || r.carriedBy === 'TBD');
+  const mappedIds = new Set(mapRows.map(r => r.from));
+  const notInMapping = invRows.filter(r => r.id && !mappedIds.has(r.id) && !/^S-\d\d/.test(r.id)).map(r => r.id);
+  assert('S-10.mapping', phone ? !!(mapping && inventory && unresolved.length === 0 && invUnresolved.length === 0 && invRows.length >= 90) : null,
+    J({ rows: mapRows.length, unresolved: unresolved.slice(0, 6), inventoryRows: invRows.length, invUnresolved: invUnresolved.slice(0, 6), desktopRowsDeferred: phone ? invDesktop.length : 0, missing: invMissing.map(r => r.id).slice(0, 12), notInMapping: notInMapping.slice(0, 12) }));
+  assert('S-10.suites', !phone || process.env.SUITES === '0' ? null : Object.values(suiteRuns).every(v => v === 'green'), J(suiteRuns));
+  check('S-10 mapping, suites, containment, legacy parity and the allowlist', ['S-10.mapping', 'S-10.suites', 'S-10.containment', 'S-10.legacy', 'S-10.allowlist'], J({ suiteRuns, allow: { mode: allow.mode, ok: allow.ok, productionFiles: allow.productionFiles } }));
+
+  }
+
+  /* ================= S-11 — desktop: required functionality separated from unchanged baseline (DIR-D175 §7) ================= */
+  if (!want('S-11')) { /* scoped out */ } else if (phone) notApplicable('S-11', 'desktop contract (> 520 px)');
+  else {
+    const k3 = await rq(() => window.__ls.c3);
+    const b3 = bv && bv.c3;
+    const geom = ['clockRowH', 'play', 'deep', 'speeds', 'rate', 'recentPresent'];
+    for (const k of geom) assert('S-11.baseline.' + k, b3 ? J(b3[k]) === J(k3[k]) : null, J({ now: k3[k], base: b3 && b3[k], group: 'unchanged desktop geometry' }));
+    assert('S-11.baseline.recentException', b3 ? k3.recentOnScreen === true : null, J({ now: k3.recentOnScreen, note: 'present and on screen; position not compared' }));
+    const c3 = await rq(() => {
+      const L = window.__ls;
+      const unclipped = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8 && r.left >= -0.5 && r.top >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; };
+      const view = n => L.btn().find(e => new RegExp('^' + n + '$', 'i').test(L.name(e))) || null;
+      const body = document.body.textContent || '';
+      return {
+        welcomeTitle: !!(window.__c3welcome && window.__c3welcome.title), welcomeStep4: !!(window.__c3welcome && window.__c3welcome.step4),
+        welcomeNext: !!(window.__c3welcome && window.__c3welcome.nextMillion), startWatching: !!(window.__c3welcome && window.__c3welcome.start && window.__c3welcome.start.reachable),
+        viewSolar: unclipped(view('Solar system') || view('System')), viewGlobe: unclipped(view('Globe')), viewMap: unclipped(view('Map')),
+        viewCloseup: unclipped(view('Close-up') || view('Close up')), viewCells: unclipped(view('Cells')),
+        copyStoragePits: !/Built a storage pits/.test(body), copyTownPrefix: !/\b[A-Z][a-z]+ \(land [a-z]+\) [A-Z][a-z]+ grew into/.test(body), techWithinReach: !/Within reach at 100%/.test(body)
+      };
+    });
+    const c3b = bv && bv.ca3;
+    /* REQUIRED rows are positive claims: they must be true now, whatever the baseline said */
+    const required = ['welcomeTitle', 'welcomeNext', 'startWatching', 'viewSolar', 'viewGlobe', 'viewMap', 'viewCloseup', 'viewCells', 'copyStoragePits', 'copyTownPrefix', 'techWithinReach'];
+    for (const k of required) assert('S-11.required.' + k, c3[k] === true, J({ now: c3[k], base: c3b && c3b[k], note: 'mandatory functionality: true is required; a false baseline cannot make this pass' }));
+    /* rows whose BASELINE is false are known failures, disclosed, never converted into a pass */
+    const knownFalse = Object.keys(c3).filter(k => c3b && c3b[k] === false);
+    for (const k of knownFalse) assert('S-11.known.' + k, null, J({ now: c3[k], base: false, note: 'the main baseline already fails this row; disclosed as a known failure, not accepted' }));
+    /* the remaining baseline rows are unchanged-geometry comparisons */
+    const unchanged = Object.keys(c3).filter(k => !required.includes(k) && !knownFalse.includes(k));
+    for (const k of unchanged) assert('S-11.ca3.' + k, c3b ? J(c3b[k]) === J(c3[k]) : null, J({ now: c3[k], base: c3b && c3b[k], note: 'unchanged baseline row' }));
+    check('S-11 required functionality, known baseline failures disclosed, unchanged rows compared', Object.keys(A).filter(k => k.startsWith('S-11.')), J({ now: k3, base: b3 || null, ca3: c3, ca3base: c3b || null, knownFalse, inventory: ca3 ? (ca3.assertions || []).length : null }));
+  }
+
+  /* ---------------- disposition ---------------- */
+  const statuses = {};
+  for (const k of ['S-01', 'S-02', 'S-03', 'S-04', 'S-05', 'S-06', 'S-07', 'S-08', 'S-09', 'S-10', 'S-11']) {
+    if (!phone && k !== 'S-11') { statuses[k] = 'N/A'; continue; }
+    const ks = Object.keys(A).filter(x => x.startsWith(k + '.'));
+    if (!ks.length) { statuses[k] = 'N/A'; continue; }
+    const vals = ks.map(x => A[x].ok);
+    statuses[k] = vals.some(v => v === false) ? 'FAIL' : vals.some(v => v === null) ? 'INCONCLUSIVE' : 'PASS';
+  }
+  log('ASSERTIONS ' + J(Object.fromEntries(Object.entries(A).map(([k, v]) => [k, v.ok === true ? 'PASS' : v.ok === false ? 'FAIL' : 'INCONCLUSIVE']))));
+  const disposition = fail ? 'FAILED' : inc ? 'INCOMPLETE' : 'ok';
+  log(`LAYOUT-DISPOSITION ${J({ viewport: key, browser, fixture, fixtureKey, plant: PLANT || null, plantInfo, passed: pass, failed: fail, notApplicable: na, inconclusive: inc, statuses, disposition })}`);
+  return { passed: pass, failed: fail, inconclusive: inc, notApplicable: na, statuses, assertions: A, plant: plantInfo };
+};
