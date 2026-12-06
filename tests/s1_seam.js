@@ -60,6 +60,10 @@ module.exports = async (page, log) => {
       /* off the surface: wheel in, which walks globe -> surface; deeper scales climb out on a wheel out */
       const out = a.view === 'globe' || a.view === 'system';
       await wheel(a.view === 'surface' ? (a.tz < 11.6 ? -240 : 240) : (out ? -240 : 240));
+      /* a scale change starting a dive locks the camera for 650 ms, and a locked wheel does nothing: wait it out rather
+         than spending the loop's budget on refused requests */
+      const now = await sys();
+      if (now.view === a.view && now.tz === a.tz) await s(180);
     }
     return sys();
   };
@@ -102,6 +106,18 @@ module.exports = async (page, log) => {
     return null;
   };
   const leave3d = async () => { await page.evaluate(() => { const b = document.getElementById('btn3d'); if (b && window.__vis3d && window.__vis3d.active()) b.click(); }); await s(400); };
+  /* A cheap free point on the map. The corner scan above is thorough but far too slow to fit inside the 650 ms camera lock. */
+  const freePoint = () => page.evaluate(() => {
+    const hit = (x, y) => { const t = document.elementFromPoint(x, y); return t === map || (!!t && map.contains(t)); };
+    const W = innerWidth, H = innerHeight;
+    let best = null, bd = Infinity;
+    for (let y = 60; y < H - 60; y += 32) for (let x = 40; x < W - 40; x += 32) {
+      if (!hit(x, y) || !hit(x - 8, y) || !hit(x + 8, y)) continue;
+      const d = Math.hypot(x - W / 2, y - H / 2);
+      if (d < bd) { bd = d; best = { x, y }; }
+    }
+    return best;
+  });
   const pick3 = c3 => page.evaluate(p => { const h = window.__vis3d.pick(p.x, p.y); return h ? { cell: h.cell, body: h.body } : null; }, c3);
 
   /* ---------------- S1-01 ---------------- */
@@ -122,47 +138,77 @@ module.exports = async (page, log) => {
   check('S1-02 a deliberate double tap is one committed descent — the live view went deeper', DEEPER.includes(a2.view) && a2.desc === b2.desc + 1 && a2.acts === b2.acts + 2 && a2.last === 'descend',
     JSON.stringify({ from: b2.view, to: a2.view, desc: a2.desc - b2.desc, acts: a2.acts - b2.acts }));
 
+  /* S1-03/S1-04 read the OPENED PATCH, so the dive has to land on land (water opens the cells view, which deliberately
+     snaps to a nearby ocean tile). Put the camera on a high, unsettled land tile first, then look for a pair of points at
+     the exact distance whose cells are both land, both different, and both free of chrome. */
+  const flyToLand = async () => {
+    const k = await page.evaluate(() => {
+      const P = __planet, W = P.W;
+      const settled = q => (P.settlements || []).some(st => { let dx = (st.k % W) - (q % W); dx -= W * Math.round(dx / W); return Math.hypot(dx, ((st.k / W) | 0) - ((q / W) | 0)) < 6; });
+      let best = -1, bv = 0;
+      for (let q = 0; q < P.N; q += 5) { if (P.elev[q] <= 30 || settled(q)) continue; if (P.elev[q] > bv) { bv = P.elev[q]; best = q; } }
+      return best;
+    });
+    if (k < 0) return false;
+    await page.evaluate(k => __flyTo(k, Math.max(__cam.tz, 6)), k);
+    await s(900);
+    return true;
+  };
+  const landPair = (p, dist) => page.evaluate(([p, dist]) => {
+    const P = __planet, W = P.W, cell = (x, y) => __cellAt({ clientX: x, clientY: y });
+    const free = (x, y) => { const t = document.elementFromPoint(x, y); return t === map || (!!t && map.contains(t)); };
+    const land = k => k >= 0 && P.elev[k] > 0;
+    const settled = k => (P.settlements || []).some(st => { let dx = (st.k % W) - (k % W); dx -= W * Math.round(dx / W); return Math.hypot(dx, ((st.k / W) | 0) - ((k / W) | 0)) < 5; });
+    const half = Math.floor(dist / 2);
+    for (let r = 0; r <= 240; r += 8) for (let a = 0; a < 360; a += 15) {
+      const x = Math.round(p.x + Math.cos(a * Math.PI / 180) * r), y = Math.round(p.y + Math.sin(a * Math.PI / 180) * r);
+      const A = { x: x - half, y }, B = { x: A.x + dist, y };
+      if (!free(A.x, A.y) || !free(B.x, B.y)) continue;
+      const ka = cell(A.x, A.y), kb = cell(B.x, B.y);
+      if (ka !== kb && land(ka) && land(kb) && !settled(ka) && !settled(kb)) return { A, B, ka, kb, W };
+    }
+    return null;
+  }, [p, dist]);
+  /* What the page actually opened, read from the Patch itself rather than from the descent record. */
+  const openedPatch = () => page.evaluate(() => { const p = window.__patch, W = __planet.W;
+    return p ? { i: p.k % W, j: (p.k / W) | 0, k: p.k, land: p.land, elev: p.P.elev[p.k] > 0 } : null; });
+
   /* ---------------- S1-03 the FIRST tap's cell is the target ---------------- */
   await arm();
-  const freeP = await centre();
-  const edge = await page.evaluate(p => {
-    const r = map.getBoundingClientRect(), cx = p.x, cy = p.y;
-    const cell = (x, y) => __cellAt({ clientX: x, clientY: y });
-    const k0 = cell(cx, cy);
-    for (let d = 1; d < r.width / 2; d += 1) { const k = cell(cx + d, cy); if (k !== k0 && k >= 0 && k0 >= 0) return { x: cx + d - 0.5, y: cy, k0, k }; }
-    return null;
-  }, freeP);
-  if (!edge) { check('S1-03 the descent goes to the FIRST tap\'s cell, across a cell boundary', false, 'no cell edge found near the centre'); }
+  const flew = await flyToLand();
+  const freeP = await centreOf('map');
+  const pr3 = flew ? await landPair(freeP, 10) : null;
+  if (!pr3) { check('S1-03 the descent opens the FIRST tap\'s cell, across a cell boundary', false, 'no free pair of land cells was found near the centre'); }
   else {
-    const W = await page.evaluate(() => __planet.W);
-    const A = { x: Math.round(edge.x - 5), y: Math.round(edge.y) }, B = { x: Math.round(edge.x + 5), y: Math.round(edge.y) };
+    /* the cells the two points really name, read at the same integers that are about to be sent */
+    const sent3 = await page.evaluate(q => ({ a: __cellAt({ clientX: q.ax, clientY: q.ay }), b: __cellAt({ clientX: q.bx, clientY: q.by }) }), { ax: pr3.A.x, ay: pr3.A.y, bx: pr3.B.x, by: pr3.B.y });
     const b3 = await sys();
-    await pairPts(A, B, 180);
+    await pairPts(pr3.A, pr3.B, 180);
     const a3 = await sys();
-    const want = { i: edge.k0 % W, j: (edge.k0 / W) | 0 }, got = a3.d ? a3.d.cell : null;
-    check('S1-03 the descent goes to the FIRST tap\'s cell, across a cell boundary',
-      DEEPER.includes(a3.view) && a3.desc === b3.desc + 1 && !!got && got.i === want.i && got.j === want.j,
-      JSON.stringify({ first: want, second: { i: edge.k % W, j: (edge.k / W) | 0 }, recorded: got, view: a3.view }));
+    const dest3 = await openedPatch();
+    const W3 = pr3.W, want3 = { i: sent3.a % W3, j: (sent3.a / W3) | 0 }, other3 = { i: sent3.b % W3, j: (sent3.b / W3) | 0 };
+    check('S1-03 the descent opens the FIRST tap\'s cell, across a cell boundary',
+      sent3.a !== sent3.b && DEEPER.includes(a3.view) && a3.desc === b3.desc + 1 && a3.view === 'close' &&
+      !!dest3 && dest3.k === sent3.a && dest3.land,
+      JSON.stringify({ dispatched: [want3, other3], opened: dest3 ? { i: dest3.i, j: dest3.j } : null, view: a3.view, desc: a3.desc - b3.desc }));
   }
 
-  /* ---------------- S1-04 a pair 24 px apart still crosses a boundary and still descends ---------------- */
+  /* ---------------- S1-04 a pair 24 px apart still crosses a boundary and opens the first cell ---------------- */
   await arm();
-  const freeP4 = await centre();
-  const edge4 = await page.evaluate(p => {
-    const r = map.getBoundingClientRect(), cx = p.x, cy = p.y;
-    const cell = (x, y) => __cellAt({ clientX: x, clientY: y });
-    const k0 = cell(cx, cy);
-    for (let d = 1; d < r.width / 2; d += 1) { const k = cell(cx + d, cy); if (k !== k0 && k >= 0 && k0 >= 0) return { x: cx + d - 0.5, y: cy, k0, k }; }
-    return null;
-  }, freeP4);
-  if (!edge4) { check('S1-04 a 24 px repeat that crosses a cell boundary still descends', false, 'no cell edge found near the centre'); }
+  await flyToLand();
+  const freeP4 = await centreOf('map');
+  const pr4 = await landPair(freeP4, 24);
+  if (!pr4) { check('S1-04 a 24 px repeat that crosses a cell boundary still opens the first cell', false, 'no free pair of land cells was found near the centre'); }
   else {
+    const sent4 = await page.evaluate(q => ({ a: __cellAt({ clientX: q.ax, clientY: q.ay }), b: __cellAt({ clientX: q.bx, clientY: q.by }) }), { ax: pr4.A.x, ay: pr4.A.y, bx: pr4.B.x, by: pr4.B.y });
     const b4 = await sys();
-    await pairPts({ x: Math.round(edge4.x - 12), y: Math.round(edge4.y) }, { x: Math.round(edge4.x + 12), y: Math.round(edge4.y) }, 180);
+    await pairPts(pr4.A, pr4.B, 180);
     const a4 = await sys();
-    check('S1-04 a 24 px repeat that crosses a cell boundary still descends',
-      DEEPER.includes(a4.view) && a4.desc === b4.desc + 1 && edge4.k0 !== edge4.k,
-      JSON.stringify({ view: a4.view, desc: a4.desc - b4.desc, cells: [edge4.k0, edge4.k] }));
+    const dest4 = await openedPatch();
+    const W4 = pr4.W, want4 = { i: sent4.a % W4, j: (sent4.a / W4) | 0 }, other4 = { i: sent4.b % W4, j: (sent4.b / W4) | 0 };
+    check('S1-04 a 24 px repeat that crosses a cell boundary still opens the first cell',
+      sent4.a !== sent4.b && DEEPER.includes(a4.view) && a4.desc === b4.desc + 1 && a4.view === 'close' && !!dest4 && dest4.k === sent4.a,
+      JSON.stringify({ dispatched: [want4, other4], opened: dest4 ? { i: dest4.i, j: dest4.j } : null, view: a4.view, desc: a4.desc - b4.desc }));
   }
 
   /* ---------------- S1-05 the live cutoff, measured ---------------- */
@@ -171,14 +217,23 @@ module.exports = async (page, log) => {
   for (let i = 0; i < 6; i++) { const mid = Math.round((lo + hi) / 2); if (await pairsAt(mid)) lo = mid; else hi = mid; }
   check('S1-05 the live pair cutoff, measured by bisection, is the radius the page ships', lo >= 26 && lo <= 34, JSON.stringify({ pairs_up_to: lo, refuses_at: hi }));
 
-  /* ---------------- S1-06 the radius matrix, and the smallest candidate it allows ---------------- */
+  /* ---------------- S1-06 every listed distance is really delivered, then the candidates are fitted to what happened ---------------- */
   const POS = [4, 8, 12, 16, 20, 24], NEG = [56, 72, 96, 128], CANDS = [30, 40, 48, 60, 80];
-  const tbl = CANDS.map(R => ({ R, everyRepeatPairs: POS.every(d => d <= R), everySecondSelectionRefused: NEG.every(D => D > R) }));
-  const okCands = tbl.filter(t => t.everyRepeatPairs && t.everySecondSelectionRefused).map(t => t.R);
+  const obs = {};
+  for (const d of POS.concat(NEG)) {
+    await arm();
+    const b = await sys();
+    await pairAt(d, 200);
+    const a = await sys();
+    obs[d] = DEEPER.includes(a.view) && a.desc === b.desc + 1;   /* measured, not assumed from the number */
+  }
+  /* A candidate radius R is allowed only if the page paired every delivered distance <= R and refused every one > R. */
+  const tbl = CANDS.map(R => ({ R, matches: POS.concat(NEG).every(d => obs[d] === (d <= R)) }));
+  const okCands = tbl.filter(t => t.matches).map(t => t.R);
   const smallest = okCands.length ? okCands[0] : null;
   check('S1-06 of 30/40/48/60/80 the smallest that pairs every repeat and refuses every second selection is the live one',
-    smallest != null && smallest === 30 && lo === smallest,
-    JSON.stringify({ bands: { repeats: POS, secondSelections: NEG }, table: tbl, smallest, measured: lo }));
+    Object.keys(obs).length === POS.length + NEG.length && smallest != null && smallest === 30 && lo === smallest,
+    JSON.stringify({ delivered: obs, table: tbl, smallest, measured: lo }));
 
   /* ---------------- S1-07 two intentional selections ---------------- */
   const negs = [];
@@ -218,15 +273,60 @@ module.exports = async (page, log) => {
     a8a.desc === b8.desc && !DEEPER.includes(a8a.view) && a8b.desc === b8b.desc + 1 && DEEPER.includes(a8b.view),
     JSON.stringify({ farApartInEventTime: { desc: a8a.desc - b8.desc, view: a8a.view }, closeInEventTime: { desc: a8b.desc - b8b.desc, view: a8b.view } }));
 
-  /* ---------------- S1-09 a refused request is not a descent ---------------- */
-  c = await centre();
-  for (let i = 0; i < 24; i++) { if ((await sys()).view !== 'surface') break; await wheel(240, 200); }
-  const b9 = await sys();   /* the wheel that left the surface locked the camera for 650 ms */
-  await pairAt(6, 150, { at: c, wait: 120 });                        /* the wheel that left the surface locked the camera for 650 ms */
-  const a9 = await sys();
-  check('S1-09 a refused request (camera locked) is neither a descent nor an activation',
-    a9.view === b9.view && a9.desc === b9.desc && a9.acts === b9.acts,
-    JSON.stringify({ view: b9.view + '->' + a9.view, desc: a9.desc - b9.desc, acts: a9.acts - b9.acts, last: a9.last }));
+  /* ---------------- S1-09 a refused request is neither a descent nor an activation, and the lock is proved ----------------
+     The old test ended up in the cells view, where the map is not in gesture mode at all, so its silence proved nothing.
+     Here the lock is produced the way a player produces it: a real descent, then a wheel out of it (both start the 650 ms
+     camera lock). Inside the window the first tap of the pair must still be honoured (+1 activation, a tap, not a
+     selection), the paired second tap must add nothing, and the same pair after the window must zoom — so the refusal
+     is the lock and not a lost or unhandled gesture. */
+  {
+    /* The window is 650 ms and the pair itself costs ~300 ms, so on a loaded machine the pair can arrive late through no
+       fault of the page. Each attempt is only accepted if it landed inside the window; a late one is retried, never
+       counted as a refusal. If no attempt lands, the check says so rather than pretending the product refused. */
+    await arm();
+    let c9 = await freePoint();
+    let at = null;
+    const dts = [];
+    for (let attempt = 0; attempt < 3 && !at; attempt++) {
+      await arm();
+      const b9a = await sys();
+      await pairAt(8, 200);                                           /* a real descent */
+      const d9 = await sys();
+      await s(400);                                                   /* let the descent's own lock expire */
+      await wheel(240, 0);                                            /* out of the close-up: back to the surface, lock restarted */
+      const lockedAt = Date.now();
+      const tz0 = (await sys()).tz;
+      await page.evaluate(() => document.getElementById('zin').click()); /* a zoom request inside the window */
+      const tz1 = (await sys()).tz;                                   /* unchanged: this is the lock, measured */
+      const stillFree = await page.evaluate(p => { const t = document.elementFromPoint(p.x, p.y); return !!t && (t === map || map.contains(t)); }, c9);
+      if (!stillFree) c9 = await freePoint();
+      const b9 = await sys();
+      await pairAt(6, 20, { at: c9, wait: 20 });                      /* inside the same window */
+      const a9 = await sys();
+      const dt = Date.now() - lockedAt;
+      dts.push(dt);
+      /* An attempt counts when the pair was refused: one activation (the first, honoured tap), no zoom, no descent. At
+         tz 10.2 the end of the scale is not in reach, so the lock is the only thing that can refuse it — and that the
+         lock was on is measured independently by the refused #zin above (tz0 === tz1). A late attempt zooms; it is the
+         harness that missed the window, so it is retried rather than read as a refusal. */
+      if (a9.view === 'surface' && a9.tz === b9.tz && a9.desc === b9.desc && a9.acts === b9.acts + 1 && a9.last === 'tap') at = { b9a, d9, tz0, tz1, b9, a9, dt };
+      else await s(700);                                              /* it arrived late: let the lock end before the retry */
+    }
+    if (!at) check('S1-09 a refused request (camera locked) is neither a descent nor an activation', false, 'no attempt produced the refusal pattern; the pair zoomed every time (dts ' + JSON.stringify(dts) + ')');
+    else {
+      const { b9a, d9, tz0, tz1, b9, a9, dt } = at;
+      await s(720);                                                   /* past the window */
+      const b9b = await sys();
+      await pairAt(6, 60, { at: c9, wait: 240 });
+      const a9b = await sys();
+      check('S1-09 a refused request (camera locked) is neither a descent nor an activation, and the same pair zooms once the lock is over',
+        d9.desc === b9a.desc + 1 && b9.view === 'surface' && b9b.view === 'surface' && tz1 === tz0 &&
+        a9.view === 'surface' && a9.desc === b9.desc && a9.acts === b9.acts + 1 && a9.last === 'tap' &&
+        a9b.desc === b9b.desc && a9b.acts === b9b.acts + 2 && a9b.last === 'zoom' && a9b.tz > b9b.tz + 0.05,
+        JSON.stringify({ lockedForMs: dt, attempts: dts, zoomWhileLocked: [tz0, tz1], atLock: { view: a9.view, desc: a9.desc - b9.desc, acts: a9.acts - b9.acts, last: a9.last },
+          afterLock: { view: a9b.view, desc: a9b.desc - b9b.desc, acts: a9b.acts - b9b.acts, last: a9b.last, tz: [b9b.tz, a9b.tz] } }));
+    }
+  }
 
   /* ---------------- S1-10 a zoom-only double tap ---------------- */
   await arm();
@@ -289,7 +389,13 @@ module.exports = async (page, log) => {
     const picks = await page.evaluate(p => ({ a: window.__vis3d.pick(p.x - 14, p.y), b: window.__vis3d.pick(p.x + 14, p.y), W: __planet.W }), rc3);
     if (!on || !st13.active) { check('S1-13 the 3D canvas keeps the map\'s contract (first cell, committed descent)', false, 'the 3D layer did not start: ' + JSON.stringify({ on, st13, tray })); }
     else {
+      /* The cell the FIRST tap really picked, read by the page's own pick at the moment of that release — the two taps are
+         only 28 px apart and on the globe that can be one cell, so a tolerance cannot tell them apart. */
+      await page.evaluate(() => { window.__firstPick = null; const el = document.getElementById('map3d');
+        const h = ev => { if (window.__firstPick == null) { const p = window.__vis3d.pick(ev.clientX, ev.clientY); if (p && p.cell >= 0) window.__firstPick = p.cell; } };
+        el.addEventListener('pointerup', h, true); window.__firstPickOff = () => el.removeEventListener('pointerup', h, true); });
       await pairPts({ x: rc3.x - 14, y: rc3.y }, { x: rc3.x + 14, y: rc3.y }, 180, 500);
+      const firstPick = await page.evaluate(() => { const v = window.__firstPick; if (window.__firstPickOff) try { window.__firstPickOff(); } catch (e) {} return v; });
       const a13 = await page.evaluate(() => ({ view: __sys().view, desc: __descentCount, acts: __activations.count, d: __lastDescent || null }));
       const cellOf = k => (k != null && k >= 0 ? { i: k % picks.W, j: (k / picks.W) | 0 } : null);
       const want = cellOf(picks.a && picks.a.cell), other = cellOf(picks.b && picks.b.cell), got = a13.d ? a13.d.cell : null;
@@ -302,9 +408,18 @@ module.exports = async (page, log) => {
       const fromFirst = fx != null && Math.abs(fx - cx0) <= 4 && Math.abs(fy - cy0) <= 4;
       const notSecond = fx != null && Math.abs(fx - cx1) > 12;   /* the second tap is 28 px away: if it had decided, this would be false */
       const nearFirst = !!want && !!got && Math.abs(got.i - want.i) <= 2 && got.j === want.j;
-      check('S1-13 the 3D canvas keeps the map\'s contract (first cell, committed descent)',
-        a13.desc === st13.desc + 1 && a13.view === 'close' && fromFirst && notSecond && nearFirst,
-        JSON.stringify({ view: st13.view + '->' + a13.view, desc: a13.desc - st13.desc, picks: [picks.a && picks.a.cell, picks.b && picks.b.cell], first: want, second: other, recorded: got, from: [fx, fy], firstTapAt: [Math.round(cx0), Math.round(cy0)] }));
+      /* The DESTINATION is the opened Patch, not the descent record: its cell must be the first tap's, and its subjects
+         must be the lineages the world really has on that cell. */
+      const p13 = await page.evaluate(() => { const p = window.__patch; if (!p) return null; const W = __planet.W;
+        const sub = (p.lineages || []).map(l => l.id).sort();
+        const ids = __planet.animals.filter(a => a.land === (p.P.elev[p.k] > 0) && a.cover[p.k] > 0.01).map(a => a.id).sort();
+        return { k: p.k, i: p.k % W, j: (p.k / W) | 0, land: p.land, elev: p.P.elev[p.k] > 0, sub, ids }; });
+      const patchFirst = !!p13 && firstPick != null && p13.k === firstPick;
+      const patchSubject = !!p13 && p13.land === p13.elev && JSON.stringify(p13.sub) === JSON.stringify(p13.ids);
+      check('S1-13 the 3D canvas keeps the map\'s contract (first cell, committed descent, and the opened Patch)',
+        a13.desc === st13.desc + 1 && a13.view === 'close' && fromFirst && notSecond && nearFirst && patchFirst && patchSubject,
+        JSON.stringify({ view: st13.view + '->' + a13.view, desc: a13.desc - st13.desc, picks: [picks.a && picks.a.cell, picks.b && picks.b.cell], first: want, second: other, recorded: got,
+          patch: p13 ? { i: p13.i, j: p13.j, subjects: p13.sub, world: p13.ids } : null, firstPick, from: [fx, fy], firstTapAt: [Math.round(cx0), Math.round(cy0)] }));
       await page.evaluate(() => { const b = document.getElementById('btn3d'); if (b) b.click(); });
       await s(600);
     }
@@ -443,21 +558,41 @@ module.exports = async (page, log) => {
       JSON.stringify({ down, after, busy }));
   }
 
-  /* ---------------- S1-16 the seam is a reading ---------------- */
+  /* ---------------- S1-16 the seam is a reading, populated and nested ---------------- */
   {
+    await arm();
+    const before16 = await sys();
+    await pairAt(8, 200);                                  /* a real descent, so both records are populated */
+    const live = await page.evaluate(() => {
+      const a = __activations, d = __lastDescent;
+      window.__old = { a, d };
+      return { acts: a.count, last: a.last, atLen: a.at.length, d: d ? { n: d.n, i: d.cell ? d.cell.i : null, j: d.cell ? d.cell.j : null } : null,
+        frozen: Object.isFrozen(a) && Object.isFrozen(a.at) && !!d && Object.isFrozen(d) && !!d.cell && Object.isFrozen(d.cell) && !!d.from && Object.isFrozen(d.from) };
+    });
     const ro = await page.evaluate(() => {
-      const before = { acts: __activations.count, desc: __descentCount, last: __lastDescent };
+      const before = { acts: __activations.count, atLen: __activations.at.length, at: __activations.at.slice(), d: __lastDescent ? __lastDescent.n : null };
       try { window.__activations = { count: 999, last: 'forged', at: [] }; } catch (e) {}
       try { window.__lastDescent = { n: 999, cell: { i: 0, j: 0 } }; } catch (e) {}
       try { window.__descentCount = 999; } catch (e) {}
-      const a = window.__activations;
-      return { before, after: { acts: __activations.count, desc: __descentCount, d: __lastDescent },
-        frozen: Object.isFrozen(a) && Object.isFrozen(a.at) && (before.last === null || Object.isFrozen(before.last)),
-        activations: typeof window.__activations === 'object' && typeof window.__fingerCount === 'function' && typeof window.__canvasPointers === 'function' };
+      let pushed = 0; try { __activations.at.push(1); pushed = 1; } catch (e) {}
+      return { acts: __activations.count, atLen: __activations.at.length, sameAt: JSON.stringify(__activations.at.slice()) === JSON.stringify(before.at),
+        d: __lastDescent ? __lastDescent.n : null, forged: __activations.last === 'forged', pushed, before };
     });
-    check('S1-16 the seam is a read-only snapshot: a write cannot change what is measured',
-      ro.after.acts === ro.before.acts && ro.after.desc === ro.before.desc && JSON.stringify(ro.after.d) === JSON.stringify(ro.before.last) && ro.frozen && ro.activations,
-      JSON.stringify(ro));
+    await arm();
+    await pairAt(8, 200);                                  /* a second descent: the older snapshot must not move */
+    const after = await page.evaluate(() => {
+      const old = window.__old;
+      return { sameObjectA: old.a === __activations, sameObjectD: old.d === __lastDescent,
+        oldActs: old.a.count, nowActs: __activations.count, oldAtLen: old.a.at.length, nowAtLen: __activations.at.length,
+        oldDn: old.d ? old.d.n : null, nowDn: __lastDescent ? __lastDescent.n : null,
+        oldFrozen: Object.isFrozen(old.a) && Object.isFrozen(old.a.at) && Object.isFrozen(old.d) && Object.isFrozen(old.d.cell) };
+    });
+    check('S1-16 the seam is a read-only reading: populated and nested snapshots are frozen, and an older one does not move',
+      !!live.d && live.d.n === before16.desc + 1 && live.atLen > 0 && live.frozen &&
+      ro.acts === live.acts && ro.atLen === live.atLen && ro.d === live.d.n && ro.sameAt && !ro.forged && ro.pushed === 0 &&
+      after.oldActs === live.acts && after.oldAtLen === live.atLen && after.nowActs > after.oldActs && after.nowDn > after.oldDn &&
+      after.oldFrozen && !after.sameObjectA && !after.sameObjectD,
+      JSON.stringify({ live, ro, after }));
   }
 
   log(pass + ' passed, ' + fail + ' failed');
