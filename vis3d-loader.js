@@ -220,6 +220,7 @@
   cv3.addEventListener('wheel', e => {
     if (!handles(curView()) || !mod) return;
     e.preventDefault();
+    endTap3(); /* A03b (DIR-D216): a wheel zoom ends the pair, including one that changes only the scale and not the view */
     zoom3(e.deltaY < 0 ? 1.12 : 1 / 1.12);
   }, { passive: false });
 
@@ -227,10 +228,14 @@
   /* The + and − buttons keep working in 3D: their clicks are caught before the 2D camera's handler sees them. */
   document.addEventListener('click', e => {
     if (!handles(curView()) || !mod) return;
-    const b = e.target.closest && e.target.closest('#zin,#zout');
+    const t = e.target, b = t.closest && t.closest('#zin,#zout');
+    /* A03 (DIR-D211) cleared the pair for the two zoom buttons; A03b (DIR-D216): every button action ends it, not only
+       those two — an ordinary control (a panel opener, a card's action) between two taps must not let the second tap
+       pair with the first. The one click that is not an action of its own is the 3D canvas's: it arrives just after the
+       release that made the pair, so ending the pair there would break every double tap. */
+    if (b || !(t === cv3 || (t.closest && t.closest('#map3d')))) endTap3();
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    endTap3(); /* A03: a button action is not part of any pair */
     zoom3(b.id === 'zin' ? 1.25 : 1 / 1.25);
   }, true);
 
