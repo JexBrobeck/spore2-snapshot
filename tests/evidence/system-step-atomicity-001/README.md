@@ -23,3 +23,18 @@ All 16 switch arms (MR, RM × 400, 1400 × M/R × continue/reload) pass on the f
 | `mutB-split-no-roamer-FV-400` (ST-20 planted: completion path gets a stub roamer when absent) | local mutant, not pushed | **5/6**: only `absent-split` fails; the other five pass, so the oracle is specific |
 
 Mutants keep the probe's source anchors intact, so their failures are behavioural, not instrumentation errors (a first attempt that broke the anchors was discarded as non-evidence). Still open: ST-13 (no animals), ST-14 (full unclaimed-sentinel contract), ST-18 (instrumented vs unprobed equivalence), ST-19 (old saves with pending `_half`), Windows.
+
+## SSA-A02 reproduction (AUD-D211 §2.3), candidate `0a5e88b`, Chromium, both widths identical
+
+`ssa-a02-repro.js` (measurement only, not a tier suite; run with `tests/serve.js`). Each planet's `step()` is wrapped to count whole steps; the transaction is measured from the attempt that returned false to the call that completed it. Clean = every world present throughout took exactly one whole step, calendar +1 step (1/48 year), no half left.
+
+| ID | Action while the half is pending | Result |
+|---|---|---|
+| baseline | none | clean: both worlds 1 step, calendar +1/48 |
+| A02a | claim a third world | survivors 1 step each; the new world joins mid-transaction and takes 0 steps that transaction. Membership changed inside the transaction; no double step |
+| **A02b** | **restart the pending owner** | **DEFECT: the two surviving worlds took 2 whole steps each while the calendar advanced one step**; the owner's `_half` vanished with the old planet and the next call took the full path again. Confirms GPT's source finding |
+| A02c | restart a world already advanced this transaction | survivors 1 step; the replacement takes 0 this transaction; owner completes. No double step |
+| A02e | replace the whole system (`__newGame`) | the old system and its `_half` are discarded together; the new system starts at t=0 and its first step completes normally — the explicit lifecycle end the policy requires |
+| A02d | save/reload, then an authority action | **not yet run** — needs the Stage B save/reload path |
+
+Limits: creative mode was on, so claim spend (bank Δ) is untested; Roamer visits are not exposed as a counter and were not measured. DIR-D212 policy (refuse claim and planet restart while any `_half` is pending) removes A02a and A02b by construction.
