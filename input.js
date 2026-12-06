@@ -78,7 +78,7 @@
   /** The start screen (build 48): a fresh world from a random star or a custom system, in Normal or Unlimited mode. Sandbox only (Brendan, 26 Nov 2026). */
   window.__newGame = o => busy('Making your star system…', () => { const seed = o.seed || ((Math.random() * 1e5) | 0); system = o.custom ? makeCustom(o.custom, seed) : makeSystem(seed, !!o.plain);
     if (o.mode && (o.mode === 'unlimited') !== creativeMode) $('creative').click(); if (o.name) { try { localStorage.setItem('spore2.player', o.name); } catch (e) {} } switchTo(system.home); setView('surface'); });
-  function setView(v) { if (window.__onView) setTimeout(() => window.__onView(v), 0); if (v !== 'close' && $('askbox')) $('askbox').hidden = true; if (v !== 'battle') fight = null; if (patch && v !== 'close') watchedNote(patch.feedBack(), true); view = v; if (window.__vis3d) window.__vis3d.sync(); $('probe').hidden = v === 'close' || v === 'ground' || v === 'cells' || v === 'system' || v === 'town' || v === 'battle'; if ($('probe').hidden) $('orgcard').hidden = true; if (v === 'close') openPatch(); else patch = null; if (v === 'cells') openCells(); else cellStage = null; touchMode(); for (const b of $('views').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === v); $('layers').style.visibility = $('layergroups').style.visibility = v === 'system' || v === 'close' || v === 'cells' || v === 'town' || v === 'battle' ? 'hidden' : 'visible'; if (v !== 'town') townT = null; if (v === 'system') sel = cur; legendCard(); draw(); }
+  function setView(v) { if (typeof invalidateTapPair === 'function') invalidateTapPair(); /* F06: a different scale is a different gesture */ if (window.__onView) setTimeout(() => window.__onView(v), 0); if (v !== 'close' && $('askbox')) $('askbox').hidden = true; if (v !== 'battle') fight = null; if (patch && v !== 'close') watchedNote(patch.feedBack(), true); view = v; if (window.__vis3d) window.__vis3d.sync(); $('probe').hidden = v === 'close' || v === 'ground' || v === 'cells' || v === 'system' || v === 'town' || v === 'battle'; if ($('probe').hidden) $('orgcard').hidden = true; if (v === 'close') openPatch(); else patch = null; if (v === 'cells') openCells(); else cellStage = null; touchMode(); for (const b of $('views').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === v); $('layers').style.visibility = $('layergroups').style.visibility = v === 'system' || v === 'close' || v === 'cells' || v === 'town' || v === 'battle' ? 'hidden' : 'visible'; if (v !== 'town') townT = null; if (v === 'system') sel = cur; legendCard(); draw(); }
   $('views').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) setView(b.dataset.v); });
   $('legend').addEventListener('click', ev => { const b = ev.target.closest('[data-sys]'); if (!b) return; const a = b.dataset.sys, n = system.bodies.length;
     if (a !== 'claim') sysMsg = '';
@@ -93,12 +93,63 @@
   // On iPhone and iPad a tap only becomes a click if the page did not change under the finger, and this page redraws its figures ten times
   // a second once a tile is selected. So (1) nothing is redrawn while a finger is down or just lifted, and (2) a finger lifted on the same
   // button it went down on presses that button directly, without waiting for the browser's own click.
-  let fingerDown = false, fingerUpAt = 0, tapStart = null, selfClicking = false, pendingSkip = false; const tapStat = { direct: 0, dropped: 0, browser: 0, last: '' };
-  const fingerBusy = () => fingerDown || performance.now() - fingerUpAt < 350;
+  let fingerUpAt = 0, tapStart = null, selfClicking = false, pendingSkip = false; const tapStat = { direct: 0, dropped: 0, browser: 0, last: '' };
+  /* A-2 (LS-F02), DIR-D168: one boolean cannot describe two fingers. The guard counts the pointers that are really down, so a
+     finger lifted while another is still held keeps the page quiet for the rest of that gesture, and a pointer that is
+     cancelled or lost removes only its own id: it cannot leave a guard that never lifts. */
+  const fingers = new Set();
+  const fingerBusy = () => fingers.size > 0 || performance.now() - fingerUpAt < 350;
   window.__fingerBusy = fingerBusy; // PHONE-FIT-001 / PF-10: timers outside input.js must not rewrite the page under a finger
-  document.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse') return; fingerDown = true; pendingSkip = false; /* a new touch: any click still owed for the last one is not coming */ const b = ev.target.closest && ev.target.closest('button'); tapStart = b ? { b, x: ev.clientX, y: ev.clientY, t: performance.now() } : null; }, true);
-  document.addEventListener('pointercancel', () => { fingerDown = false; fingerUpAt = performance.now(); tapStart = null; }, true);
-  document.addEventListener('pointerup', ev => { if (ev.pointerType === 'mouse') return; fingerDown = false; fingerUpAt = performance.now(); const s = tapStart; tapStart = null;
+  window.__fingerCount = () => fingers.size; /* LS-R4-02: "pointer-counted" is only observable as a count; the boolean alone
+     cannot tell one finger held from two, which is the difference the guard is supposed to make. */
+  /* LS-R4-04: the activation seam. Read-only: this page writes it and nothing in this page reads it back. A tap is counted
+     where the page honours it (view.js), never where it repaints, so the count is what the player did and not what is left on
+     screen afterwards. The qualification fixture's `activations` is the same idea, which is what lets one predicate answer both. */
+  /* F07 (DIR-D204): the seam is a reading, not a handle. Each value is a frozen snapshot, replaced whole, behind a
+     getter — so a test, or a stray script, cannot rewrite the record it is being measured by, and no behaviour here
+     can depend on what a reader did to it. */
+  let actCount = 0, actLast = '', actAt = [];
+  let actSnap = Object.freeze({ count: 0, last: '', at: Object.freeze([]) });
+  Object.defineProperty(window, '__activations', { get: () => actSnap, configurable: true });
+  function activated(why) { actCount += 1; actLast = why; actAt.push(Math.round(performance.now())); if (actAt.length > 60) actAt.shift();
+    actSnap = Object.freeze({ count: actCount, last: actLast, at: Object.freeze(actAt.slice()) }); }
+  /* LS-R4-01: the descent record belongs to the CURRENT gesture. A new gesture clears it (pointerdown below), so a descent
+     that never happened cannot be answered for by the last one that did; the ordinal `n` makes "exactly one" measurable. */
+  /* F02 (DIR-D204): a descent is something that HAPPENED, so the record is written by whoever saw the view really
+     change — never before the request is made. F07: the count and the last record are getters over frozen snapshots. */
+  let descentN = 0, descentSnap = null;
+  Object.defineProperty(window, '__lastDescent', { get: () => descentSnap, configurable: true });
+  Object.defineProperty(window, '__descentCount', { get: () => descentN, configurable: true });
+  function noteDescent(rec) {
+    const r = rec || {};
+    descentN += 1;
+    descentSnap = Object.freeze({ n: descentN, which: 'first', view: r.view || null,
+      cell: r.cell ? Object.freeze({ i: r.cell.i, j: r.cell.j }) : null,
+      second: r.second ? Object.freeze({ i: r.second.i, j: r.second.j }) : null,
+      at: Math.round(performance.now()), from: Object.freeze({ x: Math.round(r.px || 0), y: Math.round(r.py || 0) }) });
+    return descentSnap;
+  }
+  const clearDescent = () => { descentSnap = null; }; /* a new gesture owes a fresh record */
+  document.addEventListener('pointerdown', ev => {
+    if (ev.pointerType === 'mouse') return;
+    const first = fingers.size === 0;
+    if (first) { clearDescent(); /* a new gesture owes a fresh descent record */ pendingSkip = false; /* …and any click still owed for the last one is not coming */ }
+    /* F06: a new gesture does NOT end a pair — the second tap of a double tap is a new gesture too. What ends a pair is
+       doing something other than tapping in between: a drag, a pinch, a cancel or lost capture (below and in view.js),
+       a button press (pointerup below), or a change of scale (setView). */
+    fingers.add(ev.pointerId);
+    /* F04 (DIR-D204): only the gesture's FIRST pointer can own a tap, and a second pointer takes the tap away with it.
+       A second finger never overwrites the first, and a gesture with two fingers never presses a button. */
+    if (!first) { tapStart = null; return; }
+    const b = ev.target.closest && ev.target.closest('button');
+    tapStart = b ? { b, id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now() } : null;
+  }, true);
+  document.addEventListener('pointercancel', ev => { fingers.delete(ev.pointerId); if (!fingers.size) fingerUpAt = performance.now(); if (tapStart && tapStart.id === ev.pointerId) tapStart = null; if (typeof invalidateTapPair === 'function') invalidateTapPair(); }, true);
+  /* F04: capture can be lost with no up and no cancel — the element unmounts, the gesture is taken over, the page
+     reloads part of itself. The finger is gone either way, so it is released exactly as a cancel releases it. */
+  document.addEventListener('lostpointercapture', ev => { const had = fingers.delete(ev.pointerId); if (!had) return; if (!fingers.size) fingerUpAt = performance.now(); if (tapStart && tapStart.id === ev.pointerId) tapStart = null; if (typeof invalidateTapPair === 'function') invalidateTapPair(); }, true);
+  document.addEventListener('pointerup', ev => { if (ev.pointerType === 'mouse') return; fingers.delete(ev.pointerId); if (!fingers.size) fingerUpAt = performance.now(); const s = tapStart && tapStart.id === ev.pointerId ? tapStart : null; if (s) tapStart = null;
+    if (typeof invalidateTapPair === 'function' && ev.target.closest && ev.target.closest('button')) invalidateTapPair(); /* F06: a button press is not part of a map pair */
     if (!s || !s.b.isConnected || s.b.disabled) return; const b = ev.target.closest && ev.target.closest('button');
     if (b === s.b && Math.hypot(ev.clientX - s.x, ev.clientY - s.y) < 14 && performance.now() - s.t < 900) { pendingSkip = true; tapStat.direct++; tapStat.last = (s.b.textContent || '').trim().slice(0, 18); selfClicking = true; try { s.b.click(); } finally { selfClicking = false; } tapDiag(); } }, true);
   // Any other click on a button the page has just pressed for a tap is that same tap arriving a second time, whatever the browser calls it

@@ -1,0 +1,240 @@
+{
+  "source": {
+    "document": "AI-COLLABORATION/director/CLAUDE-001/c-a3-visual/run_visual.py",
+    "sha": "origin/director/claude-001-induction @ blob 390980b50174f1b2f834024d1815df82112dd271",
+    "section": "run(w, h, mobile, tag) for the 1400x850 desktop session, and run_fixture_checks() for the 1440x900 wartorn fixture session",
+    "accounting": "AI-COLLABORATION/director/CLAUDE-001/C-A3-VISUAL-FORMAL-e2e2405.md (blob 720e574e73522bc59a0bcb049322932a6e7a53d3), 'Correction (2026-12-03 12:30 CST, after G-A2e)': 'the automated run is 28 PASS, 2 MANUAL, 0 FAIL' - 30 checks = 28 automated + 2 manual",
+    "note": "run_visual.py is the executable checklist DIR-D69 published ('C-A3-visual checklist published as a runnable script (c-a3-visual/run_visual.py)') and DIR-D91/D92 record as the formal pass. It is the only numbered, machine-recorded C-A3 list in the repository; there is no prose numbered C-A3 list anywhere else."
+  },
+  "capturedAt": "2026-12-05T00:00:00Z",
+  "counts": {
+    "desktopAssertions": 19,
+    "desktopRecordsOnAGreenRun": 18,
+    "manual": 2,
+    "phoneDuplicatesOfTheSessionBlock": 12,
+    "totalRecordsPerRun": 30
+  },
+  "reconciliation": "The 1400x850 session emits 12 records on a green run (3 welcome + 5 view buttons + locale + 3D prompt + Recent events + page exceptions); 'Start watching' is recorded only when it fails, so it is a 13th row that is silent when it passes. The wartorn fixture session at 1440x900 emits 6. The 400x850 session repeats the same 12 at a phone viewport and is not S-11's subject. 12 + 12 + 6 = 30, of which 28 automated and 2 manual; the 1400 session's 12 plus the fixture session's 6 are the 18 desktop records S-11 must retain individually.",
+  "assertions": [
+    {
+      "id": "C-A3.1-01",
+      "requirement": "welcome title: \"Welcome to your planet\" is shown",
+      "observable": "body text of the 1400x850 session contains \"Welcome to your planet\" (or its upper-case form)",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": false,
+      "carriedBy": null,
+      "proposedCarriedBy": "S-11.welcomeTitle"
+    },
+    {
+      "id": "C-A3.1-02",
+      "requirement": "welcome step 4 (DIR-D25): \"Tap someone in Close-up to ask them a question\" is shown",
+      "observable": "body text contains that sentence",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": false,
+      "carriedBy": null,
+      "proposedCarriedBy": "S-11.welcomeStep4"
+    },
+    {
+      "id": "C-A3.1-03",
+      "requirement": "welcome/Next agree on 1 million: \"1 million\" appears in the welcome flow",
+      "observable": "body text contains \"1 million\"",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": false,
+      "carriedBy": null,
+      "proposedCarriedBy": "S-11.welcomeNext"
+    },
+    {
+      "id": "C-A3.3-01",
+      "requirement": "view button 'Solar system' visible and unclipped (R3)",
+      "observable": "a button matching /Solar system/i is visible and its bounding box satisfies x >= 0 and x + width <= viewport width + 0.5",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": false,
+      "carriedBy": null,
+      "proposedCarriedBy": "S-11.viewSolar"
+    },
+    {
+      "id": "C-A3.3-02",
+      "requirement": "view button 'Globe' visible and unclipped (R3)",
+      "observable": "same, for /Globe/i",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": false,
+      "carriedBy": null,
+      "proposedCarriedBy": "S-11.viewGlobe"
+    },
+    {
+      "id": "C-A3.3-03",
+      "requirement": "view button 'Map' visible and unclipped (R3)",
+      "observable": "same, for /Map/i",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": false,
+      "carriedBy": null,
+      "proposedCarriedBy": "S-11.viewMap"
+    },
+    {
+      "id": "C-A3.3-04",
+      "requirement": "view button 'Close-up' visible and unclipped (R3)",
+      "observable": "same, for /Close-up/i",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": false,
+      "carriedBy": null,
+      "proposedCarriedBy": "S-11.viewCloseup"
+    },
+    {
+      "id": "C-A3.3-05",
+      "requirement": "view button 'Cells' visible and unclipped (R3)",
+      "observable": "same, for /Cells/i",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": false,
+      "carriedBy": null,
+      "proposedCarriedBy": "S-11.viewCells"
+    },
+    {
+      "id": "C-A3.1-04",
+      "requirement": "'Start watching' is offered and clickable from the welcome card",
+      "observable": "clicking the button matching \"Start watching\" succeeds within a 5 s timeout",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": false,
+      "carriedBy": null,
+      "proposedCarriedBy": "S-11.startWatching",
+      "reason": "run_visual.py records this row only when it fails, so a green run does not carry it. S-11 must assert it positively."
+    },
+    {
+      "id": "C-A3.19-01",
+      "requirement": "item 19: temperature unit follows the locale - \"\u00b0F\" under en-US",
+      "observable": "body text contains \"\u00b0F\" in an en-US session; the en-GB counterpart (\u00b0C) is a separate manual observation",
+      "desktop": true,
+      "status": "native",
+      "carriedNow": false,
+      "carriedBy": null,
+      "reason": "MANUAL. DIR-D91 resolved it by hand-reading the tile ('41.5 \u00b0F', '72 \u00b0F' under en-US; '3.0 \u00b0C', '14 \u00b0C' under en-GB) with script manual_temperature.py. A single-locale harness run cannot establish the pair, so no S-11 assertion carries it; the harness should keep it out of the automated credit."
+    },
+    {
+      "id": "C-A3.14-01",
+      "requirement": "item 14 (R10): 3D on the map asks first - the prompt offers Switch and Stay",
+      "observable": "after clicking #btn3d on the map, body text contains \"isn't available on the map\" and \"Stay\"",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": false,
+      "carriedBy": null,
+      "proposedCarriedBy": "S-11.prompt3d"
+    },
+    {
+      "id": "C-A3.6-01",
+      "requirement": "item 6: the Recent events handle shows a count - /Recent events \\(\\d+\\)/",
+      "observable": "body text matches /Recent events (\\d+)/ when the control is on screen",
+      "desktop": true,
+      "status": "excepted",
+      "carriedNow": true,
+      "carriedBy": "S-11.recentException",
+      "reason": "The adopted exception (DIR-D92, DIR-D117) is kept exactly: Recent events must be PRESENT and ON SCREEN, position not compared. S-11.recentException carries presence and on-screen; the count text itself is deliberately not asserted. At 400 the same row FAILs by design because Recent events lives under the collapse control on phones (PF-A3) - that phone behaviour is not a desktop requirement."
+    },
+    {
+      "id": "C-A3.ALL-01",
+      "requirement": "page exceptions (visual session): the session records no page error",
+      "observable": "the page's pageerror event count for the desktop session is zero",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": true,
+      "carriedBy": null,
+      "reason": "Carried today by the runner's page-error gate, not by an S-11 assertion: run-layout-shell.js sets code 1 and disposition FAILED whenever pageErrors > 0, and LS-H09 requires that a page error voids credit. S-11 does not need a duplicate assertion id for it."
+    },
+    {
+      "id": "C-A3.9-01",
+      "requirement": "R8: the wartorn feed carries no \"Built a storage pits\" (plural article)",
+      "observable": "in the wartorn fixture session, the Peoples feed text does not contain \"Built a storage pits\"",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": false,
+      "carriedBy": null,
+      "proposedCarriedBy": "S-11.copyStoragePits"
+    },
+    {
+      "id": "C-A3.9-02",
+      "requirement": "COPY-DECK \u00a78: wartorn town lines carry no people prefix - no /\\((?:land|sea)[^)]*\\) [A-Z][a-z]+ grew into a/",
+      "observable": "the feed text does not match that pattern",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": false,
+      "carriedBy": null,
+      "proposedCarriedBy": "S-11.copyTownPrefix"
+    },
+    {
+      "id": "C-A3.1-05",
+      "requirement": "1a-2: \"Built a harbour\" is preserved verbatim when present",
+      "observable": "\"Built a harbour\" (or lower-case \"built a harbour\") survives in the wartorn feed if the fixture produces one",
+      "desktop": true,
+      "status": "native",
+      "carriedNow": false,
+      "carriedBy": null,
+      "reason": "MANUAL, and conditional on the fixture producing the line: run_visual.py records MANUAL when \"harbour\" is absent. DIR-D91 resolved it PASS from the fixture check plus Freebuff's formal tray capture. It is a copy observation, not an assertion a single automated run can force."
+    },
+    {
+      "id": "C-A3.8-01",
+      "requirement": "FD-R1-01: Technology lists skills (the segment between TECHNOLOGY and CHRONICLE names at least one of Stone tools / Fire)",
+      "observable": "Technology panel segment text contains \"Stone tools\" or \"Fire\"",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": false,
+      "carriedBy": null,
+      "proposedCarriedBy": "S-11.techSkills"
+    },
+    {
+      "id": "C-A3.8-02",
+      "requirement": "COPY-DECK \u00a77: \"Within reach at 100%\" is retired",
+      "observable": "the Technology segment does not contain \"within reach at 100%\"",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": false,
+      "carriedBy": null,
+      "proposedCarriedBy": "S-11.techWithinReach"
+    },
+    {
+      "id": "C-A3.ALL-02",
+      "requirement": "page exceptions (fixture session): the wartorn fixture session records no page error",
+      "observable": "the page's pageerror count for the fixture session is zero",
+      "desktop": true,
+      "status": "carried",
+      "carriedNow": true,
+      "carriedBy": null,
+      "reason": "Same as C-A3.ALL-01: carried by the runner's page-error gate, not by an S-11 assertion."
+    }
+  ],
+  "notCarriedByCurrentS11": {
+    "note": "None of the 6 keys S-11 compares today is an assertion in run_visual.py: clockRowH, deep, speeds, rate and recentPresent do not occur in the script, and 'play' occurs only inside the word Playwright. They are a bespoke desktop snapshot of the clock row, not C-A3 assertions, so the current S-11 tests essentially none of the C-A3 list. That is the gap LS-H10 names.",
+    "ids": [
+      "C-A3.1-01",
+      "C-A3.1-02",
+      "C-A3.1-03",
+      "C-A3.3-01",
+      "C-A3.3-02",
+      "C-A3.3-03",
+      "C-A3.3-04",
+      "C-A3.3-05",
+      "C-A3.1-04",
+      "C-A3.19-01",
+      "C-A3.14-01",
+      "C-A3.9-01",
+      "C-A3.9-02",
+      "C-A3.1-05",
+      "C-A3.8-01",
+      "C-A3.8-02"
+    ]
+  },
+  "currentS11KeysNotInCA3": [
+    "clockRowH",
+    "play",
+    "deep",
+    "speeds",
+    "rate",
+    "recentPresent"
+  ]
+}
