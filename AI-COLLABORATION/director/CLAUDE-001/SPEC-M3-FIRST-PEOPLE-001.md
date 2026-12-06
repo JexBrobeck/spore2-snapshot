@@ -1,4 +1,4 @@
-# SPEC-M3-FIRST-PEOPLE-001 — First playable people (r2)
+# SPEC-M3-FIRST-PEOPLE-001 — First playable people (r3)
 
 **Archive record**
 
@@ -6,7 +6,7 @@
 |---|---|
 | Document | SPEC-M3-FIRST-PEOPLE-001 — the M3 slice and its playable acceptance contract |
 | Path | `AI-COLLABORATION/director/CLAUDE-001/SPEC-M3-FIRST-PEOPLE-001.md` (branch `director/claude-001-induction`) |
-| Revision | **r2** — resolves AUD-D205 findings M3-F01…F18 (r1 at `eceed04` is retrievable through Git) |
+| Revision | **r3** — resolves AUD-D211 clarifications M3-R2-A01…A04 (§5.1, §5.2, §6, §9); r2 resolved AUD-D205 M3-F01…F18. Earlier revisions are retrievable through Git |
 | Implementation concerned | none; source references are to main `819987d` (code identical to `5f2b6a9`) |
 | Inputs | TRAJECTORY-001 M3 (DIR-D193); GPT question-AI constraints; DIR-D195(d); GOD-GAME-RESEARCH-001 disposition (DIR-D204); AUD-D205 |
 | Approval status | **Draft specification for re-audit. Authorizes no implementation.** M3 follows the M1 pin and its M2 dependencies (§9) |
@@ -61,17 +61,27 @@ The card states which kind a person is. It claims neural causation only where th
 
 ### 5.1 Identity (M3-F01, M3-F02)
 
-A subject identity is typed and world-scoped: **world / planet / kind / local id**, with kind ∈ {settlement, cast-person, kept-life, skill, event}. Numeric ids alone are never a subject (a cast 7 and a kept life 7 are different people). The serialized form is chosen in the build; display names, renderer indices and array positions are never identities. The identity survives body selection, navigation, export, import, save and reload.
+A subject identity is typed and world-scoped: **world / planet / kind / [owner] / local id**, with kind ∈ {settlement, cast-person, kept-life, skill, event}. **Owner (M3-R2-A02)** is required where the local id is not unique on its own: for a skill it is the knowledge owner the culture model actually keys knowledge by (lineage, or its equivalent — confirmed in the §7 inventory). Pottery owned by lineage 3 never resolves to lineage 5's pottery. Numeric ids alone are never a subject (a cast 7 and a kept life 7 are different people). The serialized form is chosen in the build; display names, renderer indices and array positions are never identities. The identity survives body selection, navigation, export, import, save and reload.
 
 Resolution has five outcomes, each shown truthfully: **living record** (inspect) · **recorded death** (show it) · **retained historical reference** (show what is kept) · **record no longer retained** (fate unavailable) · **never recorded** (no claim the person existed). A cast member who disappeared without a recorded death resolves to "record no longer retained", never to death. No new universal archive unless the fixture needs it.
+
+**Evidence for "no longer retained" vs "never recorded" (M3-R2-A01).** An absent record proves neither. The distinguishing evidence is the kind's **persisted allocation high-water mark** (the next-id counter, e.g. `P.lifeSeq` for kept lives): a local id below it was allocated and is now gone → *record no longer retained*; at or above it → *never recorded*. Where a kind has no persisted monotonic allocator (or the save predates it), the result is a sixth display state, **provenance unavailable** ("I can't tell whether this person was ever recorded"), never a guess. The §7 inventory lists which kinds have such a counter; no kind gains a full archive for this.
+
+**World and planet tokens (M3-R2-A02).** The *world* and *planet* parts are persisted tokens, not seeds or array positions:
+- New world, seed replacement, restart of a planet → a new token (a new planet token for a planet restart; a new world token for a new system).
+- Save/reload and export/import carry the token unchanged; re-importing the same file restores the same identities, deliberately.
+- A save from before tokens existed is given tokens on first load, persisted at its next save; no older reference can exist to break.
+- A reference whose world or planet token differs from the current one resolves to "belongs to another world" and is refused. It is never resolved by matching local numbers.
 
 ### 5.2 Follow (D-M3-02; M3-F04, F05, F06)
 
 Follow is a declared player action. **Allowed writes: `P.lives`, `P.lifeSeq`.** Nothing else, including no ledger entry. Repeating Follow on a person already kept does nothing (idempotent). A follow refused at capacity writes nothing and does not advance `P.lifeSeq`.
 
+**Association (M3-R2-A03).** Follow is offered only on a subject with a persistent identity: a cast person (directly, or through the drawn figure that represents it) or a kept life. A drawn figure with no persistent record behind it offers no Follow. Following a cast person writes a kept life that records the cast identity it came from. From then on the two are **one person**: Follow on that cast person, through any figure, after any navigation or reload, resolves to the existing kept life and writes nothing. The cast card links to the kept life, and no view presents them as two people.
+
 The kept life's chronology marks provenance: events before the follow (from `since` back) are **reconstructed** from retained settlement history and life-year rules ("Before you began following"); events after are the model's own continuation.
 
-Purity is checked twice: immediately (world fingerprint and RNG words equal except the allowed fields), and **after enough completed steps for `Lives.year()` to run** against an unfollowed control at matched completed transactions. Differences must stay inside the kept-life boundary (the life's own record and its own stream); shared planet RNG, population and unrelated history must match. This check depends on the accepted scheduler fix (§9).
+Purity is checked twice: immediately (world fingerprint and RNG words equal except the allowed fields), and **after enough completed steps for `Lives.year()` to run** against an unfollowed control at matched completed transactions. Differences must stay inside the kept-life boundary (the life's own record and its own stream); shared planet RNG, population and unrelated history must match. The check spans **at least three `Lives.year()` exposures with a save/reload between two of them**, not only the first (M3-R2-A03). This check depends on the accepted scheduler fix (§9).
 
 ### 5.3 Town presentation (D-M3-03; M3-F07)
 
@@ -101,7 +111,7 @@ Kept lives, the cast, settlement records and their identities round-trip togethe
 
 **Subject adapter.** Builds the speech inputs from the persistent record without fabricating hunger, energy or senses that are not recorded, without passing lineage memory off as personal memory, without inventing a current activity, and without presenting a population tendency as this person's decision.
 
-**Bounded catalogue.** Only answer routes that meet this table enter M3:
+**Bounded catalogue.** Only answer routes that meet this table enter M3. **Each exposed route also declares, in the adapter (M3-R2-A04), its evidence source (the record fields it may read, all inside the subject's owned knowledge) and its capability requirement (language for a verbal answer; otherwise the non-verbal form).** A route that would need to read world state outside that boundary is not exposed:
 
 | Knowledge category | Permitted answer form |
 |---|---|
@@ -136,9 +146,9 @@ Scopes measured separately: cast per lineage, settlement and system; active kept
 | S3-A04 | Settlement population reconciles with the accepted SETTLE model; cast and kept lives are within it | double-count a represented inhabitant, or create population by following |
 | S3-A05 | Known, developing, available and blocked derive from state and `culture.check`; loss qualified; a valid low-grasp anatomy correctly shows pottery blocked (a **capability contrast**, which passes) | a display state or reason that differs from the authoritative result (fails) |
 | S3-A06 | A real advance with the views closed; reopening shows the same skill and retained event | display-only unlock with no state or event |
-| S3-A07 | Correct subject and permitted evidence; unknown stays unknown; non-speakers never appear to speak | wrong-subject binding; an unsupported fact inserted; fluent text from a non-speaker |
+| S3-A07 | Correct subject and permitted evidence on every exposed route, covering personal experience, shared lineage knowledge, settlement history, missing evidence and a non-verbal subject; unknown stays unknown; non-speakers never appear to speak | wrong-subject binding; an unsupported fact inserted; fluent text from a non-speaker; **omniscience control: a fact true elsewhere in the world (another lineage's skill, another settlement's event) but outside the subject's knowledge must give "I don't know"; a planted adapter that reads world state directly must fail** |
 | S3-A08 | Every M3 question and browsing route on a paused world: save identity, RNG words and a 48-step continuation unchanged | a real authoritative write on the route; separately, a `Lives.spoken()` call |
-| S3-A09 | Follow writes only `P.lives` and `P.lifeSeq`; repeat and capacity-refused follows write nothing; after `Lives.year()` runs, unrelated continuation matches an unfollowed control | an RNG draw or other world write in follow; a duplicate kept life |
+| S3-A09 | Follow writes only `P.lives` and `P.lifeSeq`; repeat, re-represented and capacity-refused follows write nothing, across navigation and reload; across ≥3 `Lives.year()` exposures with a reload between, unrelated continuation matches an unfollowed control | an RNG draw or other world write in follow; a duplicate kept life after reload; a cast person and its kept life shown as two people |
 | S3-A10 | Chronology separates personal, linked, reconstructed and unavailable; real links resolve | a fabricated link, a wrong death attribution, or false provenance |
 | S3-A11 | Ceilings pass under the §8 procedure | a bounded over-budget or leaking mutant |
 | S3-A12 | UX-02 with the approved replacement sheet: neutral session, enjoyment, recall and voluntary return separate | — (observational, never a score) |
@@ -156,3 +166,6 @@ Free text; any LLM or external voice; inhabitants generating their own questions
 ## 12. Finding map (AUD-D205 → r2)
 
 F01 §5.1 · F02 §5.1 · F03 §3 · F04 §5.2 · F05 §5.2 · F06 §5.2 · F07 §5.3 · F08 §5.4, S3-A05 · F09 §5.4 · F10 §7 · **F11 §6, S3-A08** · F12 §4.2, §6 · F13 §6 · F14 §6, S3-A07 · F15 §5.4 · F16 §5.5 · F17 §8 · F18 §8.
+
+## 13. AUD-D211 clarifications → r3
+M3-R2-A01 §5.1 (high-water evidence; *provenance unavailable*) · M3-R2-A02 §5.1 (skill owner; world/planet tokens across migration, export/import, seed and world replacement) · M3-R2-A03 §5.2 (association rule; ≥3 annual exposures with reload), S3-A09 · M3-R2-A04 §6 (per-route evidence and capability), S3-A07 (category coverage; omniscience control). S3-A01…A12 retained. No scope change.
