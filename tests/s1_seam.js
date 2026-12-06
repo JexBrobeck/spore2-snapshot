@@ -96,6 +96,11 @@ module.exports = async (page, log) => {
   const enter3d = async () => {
     await page.evaluate(() => { const b = document.querySelector('#views [data-v="globe"]'); if (b) b.click(); });
     await s(500);
+    /* a tray left open by an earlier case covers the stage, and the 3D layer will not start on a zero-sized canvas:
+       close what is open first, then ask through the real button */
+    await page.evaluate(() => { try { if (window.__lsShell && window.__lsShell.setTray) window.__lsShell.setTray(null); } catch (e) {}
+      try { if (typeof window.__sheet === 'function') window.__sheet(null); } catch (e) {} });
+    await s(240);
     await page.evaluate(() => { const b = document.getElementById('btn3d'); if (b && !(window.__vis3d && window.__vis3d.active())) b.click(); });
     for (let i = 0; i < 40; i++) {
       const st = await page.evaluate(() => ({ a: !!(window.__vis3d && window.__vis3d.active()), v: __sys().view,
@@ -295,14 +300,21 @@ module.exports = async (page, log) => {
       await s(400);                                                   /* let the descent's own lock expire */
       await wheel(240, 0);                                            /* out of the close-up: back to the surface, lock restarted */
       const lockedAt = Date.now();
-      const tz0 = (await sys()).tz;
-      await page.evaluate(() => document.getElementById('zin').click()); /* a zoom request inside the window */
-      const tz1 = (await sys()).tz;                                   /* unchanged: this is the lock, measured */
-      const stillFree = await page.evaluate(p => { const t = document.elementFromPoint(p.x, p.y); return !!t && (t === map || map.contains(t)); }, c9);
-      if (!stillFree) c9 = await freePoint();
-      const b9 = await sys();
+      /* One round trip inside the window carries everything the case needs: the refused zoom request, the zoom it did not
+         move (read before and after the click, so the refusal is measured and not assumed), and the counters the pair is
+         compared against. Every extra read costs a few hundred ms on a loaded host, which would spend the window itself. */
+      const probe = await page.evaluate(() => {
+        const a = __sys().tz;
+        document.getElementById('zin').click();
+        const q = __sys();
+        return { tz0: +(+a).toFixed(3), tz1: +(+q.tz).toFixed(3), acts: q.acts, desc: q.desc, view: q.view, last: q.last };
+      });
+      const tz0 = probe.tz0, tz1 = probe.tz1;
+      const b9 = { tz: probe.tz1, acts: probe.acts, desc: probe.desc, view: probe.view, last: probe.last };
       await pairAt(6, 20, { at: c9, wait: 20 });                      /* inside the same window */
       const a9 = await sys();
+      const stillFree = await page.evaluate(p => { const t = document.elementFromPoint(p.x, p.y); return !!t && (t === map || map.contains(t)); }, c9);
+      if (!stillFree) c9 = await freePoint();
       const dt = Date.now() - lockedAt;
       dts.push(dt);
       /* An attempt counts when the pair was refused: one activation (the first, honoured tap), no zoom, no descent. At
@@ -518,23 +530,49 @@ module.exports = async (page, log) => {
          a stale pair can also go unnoticed when the next tap lands beyond the radius. The proof is that the tap after the
          action is recorded as a NEW first tap — it counts as a tap, and a second tap on the same cell then pairs with it
          and goes deeper. That can only happen if the first one was stored after the action cleared the old pair. */
+      /* DIR-D227: the control also proves the action itself happened. A button that opens nothing and a wheel that moves
+         no zoom are not evidence that an action ended the pair, so each case returns what it observed (`acted`) and the
+         assertion requires it. `S1_A03B_PLANT=noop|nowheel` runs the same control against a deliberate no-op — the suite
+         must go red for exactly the case the plant removes, which is how these clauses are shown to bite. */
+      const PLANT3 = process.env.S1_A03B_PLANT || '';
       const pairCases = [
         ['an ordinary non-navigation button', async () => {
-          const b = await page.evaluate(() => { const e = document.querySelector('.fr-icon[data-tab="tools"]'); if (!e) throw new Error('no panel opener'); const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; });
+          const b = await page.evaluate(() => {
+            /* the shell's dock is the visible button on a phone; the panel strip is the wide-screen opener */
+            const dockB = document.querySelector('.ls-dockbtn[data-dock="atlas"]');
+            const phone = !!(dockB && dockB.getClientRects().length);
+            const e = phone ? dockB : document.querySelector('.fr-icon[data-tab="tools"]');
+            if (!e) throw new Error('no panel opener'); const r = e.getBoundingClientRect();
+            return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), sel: phone ? '.ls-dockbtn[data-dock="atlas"]' : '.fr-icon[data-tab="tools"]' };
+          });
+          /* the plant is a genuine no-op: the opener exists and is pressed, and it opens nothing */
+          if (PLANT3 === 'noop') await page.evaluate(sel => { const e = document.querySelector(sel); if (e) e.disabled = true; }, b.sel);
           await page.mouse.click(b.x, b.y);
+          await s(240);
+          if (PLANT3 === 'noop') await page.evaluate(sel => { const e = document.querySelector(sel); if (e) e.disabled = false; }, b.sel);
+          const open = await page.evaluate(() => { const sh = document.getElementById('sheet');
+            return !!(document.querySelector('.ls-tray:not([hidden])') || (sh && !sh.hidden && sh.dataset.tab)); });
+          await page.evaluate(() => { if (window.__lsShell) window.__lsShell.setTray(null); if (window.__sheet) window.__sheet(null); });   /* the panel itself is not the action under test */
           await s(220);
-          const open = await page.evaluate(() => !document.getElementById('sheet').hidden);
-          await page.evaluate(() => { if (window.__sheet) window.__sheet(null); });   /* the panel itself is not the action under test */
-          await s(220);
-          return open ? 'sheet opened then closed' : 'the opener did nothing';
+          return { acted: open, note: open ? 'a panel opened, then closed' : 'the opener did nothing' };
         }],
         ['a wheel zoom that keeps the view', async c3 => {
-          const before = await page.evaluate(() => __sys().view);
+          /* a scale change starts a 650 ms camera lock, and the lock swallows wheels: wait it out, or the case would
+             "pass" on a wheel the product never acted on (the old control did, because it never required a zoom) */
+          await s(820);
+          /* in globe view the wheel moves the globe's own target zoom (tgz), not the surface camera's z/tz: a control
+             that only read z/tz could not see a globe wheel at all */
+          /* the globe's wheel zoom lives in the WebGL layer, so the layer reports it: dist is the camera's
+             distance to the globe; the app's own camera fields are read beside it for the 2D path */
+          const read = () => page.evaluate(() => ({ view: __sys().view, z: +(+__cam.z).toFixed(3), tz: +(+__cam.tz).toFixed(3), tgz: +(+__cam.tgz).toFixed(3),
+            dist: (() => { const s = window.__vis3d && window.__vis3d.zoomState ? window.__vis3d.zoomState() : null; return s && s.dist != null ? s.dist : null; })() }));
+          const before = await read();
           await page.mouse.move(c3.x, c3.y);
-          await page.mouse.wheel(0, -120);
+          await page.mouse.wheel(0, PLANT3 === 'nowheel' ? 0 : -120);
           await s(280);
-          const after = await page.evaluate(() => __sys().view);
-          return before + '->' + after;
+          const after = await read();
+          return { acted: (after.z !== before.z || after.tz !== before.tz || after.tgz !== before.tgz || after.dist !== before.dist) && after.view === before.view,
+            note: before.z + '->' + after.z + ' tz ' + before.tz + '->' + after.tz + ' tgz ' + before.tgz + '->' + after.tgz + ' dist ' + before.dist + '->' + after.dist + ' ' + before.view + '->' + after.view };
         }]
       ];
       for (const [what, act] of pairCases) {
@@ -545,8 +583,8 @@ module.exports = async (page, log) => {
         await tap(c3.x, c3.y, t1);
         await s(80);
         const mid = await sys();
-        let err = null, note = '';
-        try { note = await act(c3); } catch (e) { err = String(e && e.message || e); }
+        let err = null, got = { acted: false, note: '' };
+        try { got = await act(c3); } catch (e) { err = String(e && e.message || e); }
         await s(140);
         await tap(c3.x, c3.y, t1 + 0.32);            /* inside the pair window: a stale pair would complete here */
         await s(320);
@@ -556,9 +594,9 @@ module.exports = async (page, log) => {
         await s(380);
         const proof = await sys();
         check('S1-19 (A03b) ' + what + ' ends the pair, so the next tap makes a new selection',
-          !err && on.a && fresh.acts === mid.acts + 1 && fresh.last === 'tap' && fresh.desc === mid.desc && fresh.view === 'globe' &&
+          !err && on.a && got.acted === true && fresh.acts === mid.acts + 1 && fresh.last === 'tap' && fresh.desc === mid.desc && fresh.view === 'globe' &&
             proof.desc === mid.desc + 1 && DEEPER.includes(proof.view),
-          JSON.stringify({ err, note, view: fresh.view, acts: fresh.acts - mid.acts, last: fresh.last, desc: fresh.desc - mid.desc,
+          JSON.stringify({ err, acted: got.acted, note: got.note, view: fresh.view, acts: fresh.acts - mid.acts, last: fresh.last, desc: fresh.desc - mid.desc,
             then: { view: proof.view, desc: proof.desc - mid.desc }, cell: under && under.cell }));
         if (!DEEPER.includes(proof.view)) await page.evaluate(() => { const b = document.getElementById('btn3d'); if (b && window.__vis3d && window.__vis3d.active() && !window.__vis3d.handles(curView())) b.click(); });
         await leave3d();
