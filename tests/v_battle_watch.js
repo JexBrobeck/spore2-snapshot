@@ -42,13 +42,49 @@ module.exports = async (page, log) => {
   /* one exposure: open the battle (or press Watch again), let the page's frame loop run it, then leave by the card's own button */
   const expose = async (fid, how) => {
     if (how === 'again') await page.waitForSelector('#legend [data-rewatch]', { state: 'attached', timeout: 10000 }); /* the finished card offers Watch again on its next refresh */
-    await page.evaluate(({ fid, how }) => { if (how === 'again') document.querySelector('#legend [data-rewatch]').click(); else window.__watchFight(fid); }, { fid, how });
-    const t0 = await page.evaluate(() => ({ t: fight.B.t || 0, live: fight.B.S.map(s => s.x + ',' + s.y).join(';') }));
+    /* PG-A02: each exposure must start a NEW replay. Remember the battle object in hand, trigger, and require a different, unfinished one at time ~0.
+       Planted controls (EP only, never in a tier): BW_PLANT=stale skips the Watch again press, so a finished battle is still in hand and must not pass;
+       BW_PLANT=frozen stops the battle clock, so the watchdog must end the wait within its stall interval. */
+    const plant = process.env.BW_PLANT || '';
+    const fresh = await page.evaluate(({ fid, how, plant }) => {
+      const prev = (typeof fight !== 'undefined' && fight) ? fight.B : null;
+      if (how === 'again') { if (plant !== 'stale') document.querySelector('#legend [data-rewatch]').click(); } else window.__watchFight(fid);
+      const B = fight && fight.B;
+      if (plant === 'frozen' && how !== 'partial') { window.__bwStepReal = window.__bwStepReal || Battle.step; Battle.step = () => {}; }
+      return { isNew: !!B && B !== prev, unfinished: !!B && !B.over, t: B ? B.time : null };
+    }, { fid, how, plant });
+    fresh.ok = fresh.isNew && fresh.unfinished && fresh.t != null && fresh.t < 1;
+    await page.evaluate(() => { const d = window.__bwDiag = { frames: 0, maxGap: 0, last: performance.now(), start: performance.now() }; (function f() { const n = performance.now(); d.maxGap = Math.max(d.maxGap, n - d.last); d.last = n; d.frames++; if (window.__bwDiag === d) requestAnimationFrame(f); })(); });
+    const t0 = await page.evaluate(() => ({ t: fight.B.time || 0, live: fight.B.S.map(s => s.x + ',' + s.y).join(';') }));
+    const wait = { end: null, ms: 0 };
+    try {
     if (how === 'partial') await new Promise(r => setTimeout(r, 1500));
-    else await page.waitForFunction(() => fight && fight.B.over && fight.done, null, { timeout: 120000 }).catch(() => {});
-    const seen = await page.evaluate((t0) => ({ t: fight.B.t, nS: fight.B.S.length, rewatch: !!document.querySelector('#legend [data-rewatch]'), view: __sys().view, moved: fight.B.S.map(s => s.x + ',' + s.y).join(';') !== t0.live, over: !!fight.B.over, done: !!fight.done, shown: !!fight.shown, matched: fight.matched,
-      card: document.querySelector('#legend').textContent }), t0);
+    else {
+      /* BW-WAIT-001: wait on the battle's own clock, not a fixed wall time. A replay may legally run to Battle.T.maxTime (900 battle-seconds,
+         360 s of wall time at the watch speed); measured replays ran 234–300+ battle-seconds, so the old 120 s wall wait sat at the edge.
+         Keep waiting while battle time advances; stop if it stalls for 15 s (a hang) or passes maxTime without ending. The pass condition is unchanged. */
+      /* PG-A01: also an absolute wall ceiling (600 s: maxTime at the watch speed is 360 s), so a clock that creeps but never ends cannot hold the runner. */
+      const maxT = await page.evaluate(() => Battle.T.maxTime);
+      let lastT = -1; const began = Date.now(); let movedAt = began;
+      for (;;) {
+        const now = await page.evaluate(() => ({ over: !!(fight && fight.B.over && fight.done), t: fight ? fight.B.time : 0 }));
+        if (now.over) { wait.end = 'over'; break; }
+        if (now.t > lastT) { lastT = now.t; movedAt = Date.now(); }
+        if (Date.now() - movedAt > 15000) { wait.end = 'stall'; break; }
+        if (now.t > maxT + 5) { wait.end = 'past-maxTime'; break; }
+        if (Date.now() - began > 600000) { wait.end = 'wall-ceiling'; break; }
+        await new Promise(r => setTimeout(r, 500));
+      }
+      wait.ms = Date.now() - began;
+    }
+    const seen = await page.evaluate((t0) => ({ t: fight.B.time, nS: fight.B.S.length, rewatch: !!document.querySelector('#legend [data-rewatch]'), view: __sys().view, moved: fight.B.S.map(s => s.x + ',' + s.y).join(';') !== t0.live, over: !!fight.B.over, done: !!fight.done, shown: !!fight.shown, matched: fight.matched,
+      card: document.querySelector('#legend').textContent, diag: (() => { const d = window.__bwDiag || {}; const st = {}; for (const u of fight.B.S) st[u.state] = (st[u.state] || 0) + 1; return { simTime: Math.round(fight.B.time), states: st, broke: fight.B.broke, pursuitLeft: Math.round(fight.B.pursuitLeft), frames: d.frames, maxGapMs: Math.round(d.maxGap || 0), wallMs: Math.round(performance.now() - (d.start || 0)), vis: document.visibilityState, playing: (__sys() || {}).playing, view: __sys().view, fast: typeof fastOn !== 'undefined' ? fastOn : null }; })() }), t0);
+    seen.fresh = fresh; seen.wait = wait;
     return seen;
+    } finally {
+      /* PG-A03: stop the diagnostic frame callback on every path, success or failure */
+      await page.evaluate(() => { window.__bwDiag = null; if (window.__bwStepReal) { Battle.step = window.__bwStepReal; delete window.__bwStepReal; } }).catch(() => {});
+    }
   };
   const leave = () => page.evaluate(() => { document.querySelector('#legend [data-townback]').click(); });
 
@@ -70,14 +106,14 @@ module.exports = async (page, log) => {
   check('Partial watch then leaving writes nothing (hash, RNG, energy, fightLog, battles, town events)', same(before, s1), diff(before, s1));
 
   const full = await expose(fid, 'full')
-  check('Full watch: the replay ran to its end through the frame loop and finished', full.over && full.done && full.shown, { over: full.over, done: full.done, shown: full.shown });
+  check('Full watch: a new replay ran to its end through the frame loop and finished', full.fresh.ok && full.over && full.done && full.shown, { fresh: full.fresh, wait: full.wait, over: full.over, done: full.done, shown: full.shown, diag: full.diag });
   check('The finished card calls the replay a reconstruction that writes nothing', /reconstruction/.test(full.card) && /illustrative/.test(full.card) && /writes nothing/.test(full.card), full.card.slice(-260));
   const s2 = await state(fid);
   check('Full watch writes nothing', same(before, s2), diff(before, s2));
 
   for (const k of [1, 2]) {
     const again = await expose(fid, 'again')
-    check(`Watch again ${k}: the same battle replays to its end`, again.over && again.done, { over: again.over, done: again.done });
+    check(`Watch again ${k}: a new replay of the same battle runs to its end`, again.fresh.ok && again.over && again.done, { fresh: again.fresh, wait: again.wait, over: again.over, done: again.done, diag: again.diag });
     const sk = await state(fid);
     check(`Watch again ${k} writes nothing`, same(before, sk), diff(before, sk));
   }
