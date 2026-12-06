@@ -34,10 +34,13 @@ module.exports = async (page, log) => {
       transactions(n) {
         const out = [];
         for (let k = 0; k < n; k++) {
-          const s0 = G.steps(), r0 = S().bodies.map((b, i) => G.roamOf(i)), t0 = S().t; let calls = 0, halfT = null, split = false;
-          for (;;) { calls++; const t = S().t; const r = window.__test.step(); if (r === false) { split = true; halfT = S().t - t; continue; } break; }
+          /* ST-H01 / SSA-Q02: at most MAX attempts per transaction (a scheduler that never completes fails the fixture explicitly);
+             every unfinished attempt's calendar delta is kept, not only the last */
+          const MAX = 4, s0 = G.steps(), r0 = S().bodies.map((b, i) => G.roamOf(i)), t0 = S().t, halfTs = []; let calls = 0, completed = false;
+          while (calls < MAX) { calls++; const t = S().t; const r = window.__test.step(); if (r === false) { halfTs.push(S().t - t); continue; } completed = true; break; }
           const s1 = G.steps(), r1 = S().bodies.map((b, i) => G.roamOf(i));
-          out.push({ split, calls, halfT, dt: S().t - t0, d: s1.map((x, i) => (x == null || s0[i] == null ? null : x - s0[i])), r: r1.map((x, i) => x - r0[i]), owedAfter: G.owed() });
+          out.push({ completed, split: halfTs.length > 0, calls, halfTs, dt: S().t - t0, d: s1.map((x, i) => (x == null || s0[i] == null ? null : x - s0[i])), r: r1.map((x, i) => x - r0[i]), owedAfter: G.owed() });
+          if (!completed) break;
         }
         return out;
       }
@@ -79,12 +82,13 @@ module.exports = async (page, log) => {
   }, setup);
   const claimedIdx = [setup.home, setup.second];
   const splits = run.tx.filter(t => t.split).length;
-  check('The run exercised both split and whole transactions', splits > 0 && splits < run.tx.length, { transactions: run.tx.length, split: splits });
-  check('CAL Every completed transaction advanced the calendar by exactly 1/48; every unfinished attempt by 0', run.tx.every(t => near(t.dt, DT) && (!t.split || near(t.halfT, 0))), run.tx.filter(t => !near(t.dt, DT) || (t.split && !near(t.halfT, 0))).slice(0, 3));
+  check('Coverage: at least 40 completed transactions, at least two split and at least one whole (SSA-Q01)', run.tx.length >= 40 && splits >= 2 && splits < run.tx.length, { transactions: run.tx.length, split: splits });
+  check('Every transaction completed within the attempt bound; a split one in exactly two calls, a whole one in exactly one (ST-H01)', run.tx.every(t => t.completed && t.calls === (t.split ? 2 : 1)), run.tx.filter(t => !t.completed || t.calls !== (t.split ? 2 : 1)).slice(0, 3));
+  check('CAL Every completed transaction advanced the calendar by exactly 1/48; every unfinished attempt by 0', run.tx.every(t => near(t.dt, DT) && t.halfTs.every(h => near(h, 0))), run.tx.filter(t => !near(t.dt, DT) || !t.halfTs.every(h => near(h, 0))).slice(0, 3));
   check('ST-13 With a no-animal world, every claimed world took exactly one whole step per transaction', run.tx.every(t => claimedIdx.every(i => t.d[i] === 1)), run.tx.filter(t => !claimedIdx.every(i => t.d[i] === 1)).slice(0, 3));
   check('ST-13 Every claimed world got exactly one Roamer turn per transaction (split or not)', run.tx.every(t => claimedIdx.every(i => t.r[i] === 1)), run.tx.filter(t => !claimedIdx.every(i => t.r[i] === 1)).slice(0, 3).map(t => ({ split: t.split, r: claimedIdx.map(i => t.r[i]) })));
   check('ST-13 No half is left after any completed transaction', run.tx.every(t => t.owedAfter.length === 0), run.tx.filter(t => t.owedAfter.length).length);
-  check('ST-14 The unclaimed sentinel was never stepped, never owed a half, got no Roamer turn and did not change', run.sentinelSteps === 0 && !run.sentinelHalf && run.sentinelRoam === 0 && run.sentinelSame, { steps: run.sentinelSteps, half: run.sentinelHalf, roam: run.sentinelRoam, same: run.sentinelSame });
+  check('ST-14 The unclaimed sentinel was never stepped (counted on every call), holds no half at the end of the run, got no Roamer turn and its state did not change', run.sentinelSteps === 0 && !run.sentinelHalf && run.sentinelRoam === 0 && run.sentinelSame, { steps: run.sentinelSteps, half: run.sentinelHalf, roam: run.sentinelRoam, same: run.sentinelSame });
 
   /* ---- ST-18 instrumented vs unprobed: same saved start, 480 steps each ---- */
   await page.evaluate(() => Saves.saveTo('ssa-st18'));
@@ -93,7 +97,7 @@ module.exports = async (page, log) => {
     return page.evaluate(async instrumented => {
       const G = window.__G; G.pause(); const ok = await Saves.loadFrom('ssa-st18'); G.pause();
       const start = G.game(), t0 = performance.now();
-      if (instrumented) { G.installRoamerCount(); G.transactions(480); G.uninstallRoamerCount(); } else window.__runSteps(480);
+      if (instrumented) { G.installRoamerCount(); const tx = G.transactions(480); G.uninstallRoamerCount(); if (tx.length !== 480 || !tx.every(t => t.completed)) return { ok: false, incomplete: tx.length }; } else window.__runSteps(480);
       return { ok: !!ok, start, end: G.game(), t: G.S().t, owed: G.owed(), ms: Math.round(performance.now() - t0) };
     }, instrumented);
   };
@@ -116,13 +120,13 @@ module.exports = async (page, log) => {
       const s0 = G.steps(), t0 = G.S().t; const r = window.__test.step(); const s1 = G.steps(), t1 = G.S().t;
       const roamDone = claimed.map(i => G.roamOf(i));
       const tx = G.transactions(3); G.uninstallRoamerCount();
-      return { owed, cur, claimed, completeReturned: r, completeDt: t1 - t0, completeD: claimed.map(i => s1[i] - s0[i]), roamDone, after: tx.map(t => ({ dt: t.dt, d: claimed.map(i => t.d[i]) })), owedEnd: G.owed() };
+      return { owed, cur, claimed, completeReturned: r, completeDt: t1 - t0, completeD: claimed.map(i => s1[i] - s0[i]), roamDone, after: tx.map(t => ({ completed: t.completed, dt: t.dt, d: claimed.map(i => t.d[i]), r: claimed.map(i => t.r[i]), owedAfter: t.owedAfter })), owedEnd: G.owed() };
     }, text);
     const ownerI = o.owed[0], others = o.claimed.filter(i => i !== ownerI);
     check('ST-19 The old save loads with its pending half on one world, and the selection is on a different world (the old-build hazard)', o.owed.length === 1 && o.cur !== ownerI && o.claimed.length >= 2, { owed: o.owed, cur: o.cur, claimed: o.claimed });
     check('ST-19 The first call completes the saved transaction: the owner takes its remaining step and Roamer turn, the others take nothing more, the calendar +1/48', o.completeReturned === true && near(o.completeDt, DT) && o.claimed.every((i, k) => o.completeD[k] === (i === ownerI ? 1 : 0)) && o.claimed.every((i, k) => o.roamDone[k] === (i === ownerI ? 1 : 0)),
       { returned: o.completeReturned, dt: o.completeDt, steps: o.completeD, roamer: o.roamDone, owner: ownerI });
-    check('ST-19 Then three ordinary transactions: every world one step each, calendar 1/48 each, nothing owed', o.after.every(t => near(t.dt, DT) && t.d.every(x => x === 1)) && !o.owedEnd.length, o.after);
+    check('ST-19 Then three ordinary transactions: every world one step and one Roamer turn each, calendar 1/48 each, no half after any of them (SSA-Q03)', o.after.length === 3 && o.after.every(t => t.completed && near(t.dt, DT) && t.d.every(x => x === 1) && t.r.every(x => x === 1) && t.owedAfter.length === 0) && !o.owedEnd.length, o.after);
   }
 
   log(`${passed} passed, ${failed} failed`);
