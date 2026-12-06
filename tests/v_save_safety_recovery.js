@@ -1,6 +1,7 @@
 'use strict';
 
 module.exports = async (page, log) => {
+  if (process.env.RC_PLANT) await page.evaluate(p => { window.__rcPlant = p; }, process.env.RC_PLANT); /* planted controls only; never set in a tier */
   await page.waitForFunction(() => window.__save && window.Saves && document.getElementById('svcheck'));
   const rows = await page.evaluate(async () => {
     const results = [];
@@ -38,23 +39,33 @@ module.exports = async (page, log) => {
       return worldHash();
     };
     const oneRead = (mode, fn) => mode === 'readonly' ? fn({ get: key => key }) : null;
+    const plant = window.__rcPlant || '';
     const tryNormal = async () => {
+      if (plant === 'stale' && !window.__rcPlanted) { window.__rcPlanted = true; return until(() => false); } /* planted control: an earlier backup exists, this import never runs */
       click('svload');
       return until(() => byId('svimp').hidden || !!(byId('svloadunbacked') && !byId('svloadunbacked').disabled) ||
         /world changed during the backup/.test(byId('svprev').textContent));
     };
 
+    /* PG-RECOVERY (AUD-D211): setup earns credit only when THIS backed import succeeded and the protected record is the exact world it replaced.
+       tryNormal ends on three outcomes; only 'imported' is a successful setup. A previous backup, a refused import or a late backup from another
+       operation fails here, and the diagnostics say which of those happened (harness timing vs application refusal). */
     const T0 = performance.now(), diag = [];
-    await prepare(4242);
-    diag.push('prepared@' + Math.round(performance.now() - T0));
+    if (plant === 'stale') { await prepare(99); window.__rcPlanted = true; await (async () => { click('svload'); await until(() => byId('svimp').hidden); })(); window.__rcPlanted = false; await delay(800); }
+    const preHash = await prepare(4242);
+    const priorRecord = await recovery();
+    diag.push('prepared@' + Math.round(performance.now() - T0) + ' pre=' + String(preHash).slice(0, 12) + ' priorRecord=' + String(priorRecord).slice(0, 12));
     const tnOk = await tryNormal();
-    diag.push('tryNormal=' + tnOk + '@' + Math.round(performance.now() - T0) + ' imp.hidden=' + byId('svimp').hidden + ' unbacked=' + !!(byId('svloadunbacked') && !byId('svloadunbacked').disabled) + ' svprev=' + JSON.stringify((byId('svprev') || {}).textContent || '').slice(0, 140));
-    await delay(550);
-    const good = await recovery();
-    diag.push('recovery@550=' + !!good);
-    if (!good) { let late = null, t = 0; for (; t < 100 && !late; t++) { await delay(50); late = await recovery(); } diag.push('recovery later=' + !!late + ' after ' + (t * 50) + 'ms'); let keys = []; try { keys = await idb('readonly', st => st.getAllKeys()); } catch (e) { keys = ['ERR ' + e.message]; } diag.push('idb keys=' + JSON.stringify(keys).slice(0, 300)); diag.push('status=' + JSON.stringify(((byId('svstatus') || byId('savestatus') || {}).textContent || '')).slice(0, 160)); }
+    const outcome = !tnOk ? 'timeout' : byId('svimp').hidden ? 'imported'
+      : /world changed during the backup/.test(byId('svprev').textContent) ? 'world-changed' : 'unbacked-offered';
+    diag.push('outcome=' + outcome + '@' + Math.round(performance.now() - T0) + ' svprev=' + JSON.stringify((byId('svprev') || {}).textContent || '').slice(0, 140));
+    let good = null, waited = 0;
+    if (outcome === 'imported') for (; waited < 5000; waited += 50) { good = await recovery(); if (good === preHash) break; await delay(50); }
+    const postHash = worldHash();
+    diag.push('record=' + String(good).slice(0, 12) + ' after ' + waited + 'ms; matchesPre=' + (good === preHash) + ' worldReplaced=' + (postHash !== preHash));
+    if (good !== preHash) { let keys = []; try { keys = await idb('readonly', st => st.getAllKeys()); } catch (e) { keys = ['ERR ' + e.message]; } diag.push('idb keys=' + JSON.stringify(keys).slice(0, 300)); }
     window.__recoveryDiag = diag;
-    check('Setup produced a verified recovery record', !!good, diag.join(' | '));
+    check('Setup: this backed import succeeded and its protected record is the exact pre-import world', outcome === 'imported' && good === preHash && postHash !== preHash, diag.join(' | '));
 
     await prepare(731);
     const priorSolar = __planet.p.solar;
