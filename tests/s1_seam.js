@@ -141,6 +141,28 @@ module.exports = async (page, log) => {
   /* S1-03/S1-04 read the OPENED PATCH, so the dive has to land on land (water opens the cells view, which deliberately
      snaps to a nearby ocean tile). Put the camera on a high, unsettled land tile first, then look for a pair of points at
      the exact distance whose cells are both land, both different, and both free of chrome. */
+  /* Test-only: wait until the map camera has really arrived. flyToLand() asks for a flight and the renderer eases towards
+     the target over many frames, so a fixed sleep is a guess about frame pacing: at 1400 the glide outlasted the 900 ms
+     sleep and the cell probes were read from a camera still in flight. This only waits — no assertion depends on it. */
+  const settleCam = async (maxMs) => {
+    const t0 = Date.now();
+    let calm = 0;
+    while (Date.now() - t0 < (maxMs || 4000)) {
+      const moving = await page.evaluate(() => {
+        try { if (typeof camMoving === 'function') return !!camMoving(); } catch (e) {}
+        try { if (typeof trans !== 'undefined' && trans) return true; } catch (e) {}
+        const c = window.__cam, W = __planet.W;
+        if (!c) return true;
+        const dx = (((c.tcx - c.cx) % W) + W * 1.5) % W - W / 2;
+        return Math.abs(c.tz - c.z) > 0.002 || Math.abs(c.tcy - c.cy) > 0.01 || Math.abs(dx) > 0.01;
+      });
+      calm = moving ? 0 : calm + 1;
+      if (calm >= 2) return true;              /* still on two consecutive reads, not merely between two frames */
+      await s(60);
+    }
+    log('S1 note: the camera was still moving after ' + (maxMs || 4000) + ' ms; the next reads may catch a flight in progress');
+    return false;
+  };
   const flyToLand = async () => {
     const k = await page.evaluate(() => {
       const P = __planet, W = P.W;
@@ -176,6 +198,7 @@ module.exports = async (page, log) => {
   /* ---------------- S1-03 the FIRST tap's cell is the target ---------------- */
   await arm();
   const flew = await flyToLand();
+  await settleCam();
   const freeP = await centreOf('map');
   const pr3 = flew ? await landPair(freeP, 10) : null;
   if (!pr3) { check('S1-03 the descent opens the FIRST tap\'s cell, across a cell boundary', false, 'no free pair of land cells was found near the centre'); }
@@ -196,6 +219,7 @@ module.exports = async (page, log) => {
   /* ---------------- S1-04 a pair 24 px apart still crosses a boundary and opens the first cell ---------------- */
   await arm();
   await flyToLand();
+  await settleCam();
   const freeP4 = await centreOf('map');
   const pr4 = await landPair(freeP4, 24);
   if (!pr4) { check('S1-04 a 24 px repeat that crosses a cell boundary still opens the first cell', false, 'no free pair of land cells was found near the centre'); }
