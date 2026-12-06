@@ -9,7 +9,7 @@
 | Revision | **r4** — resolves AUD-D212 M3-R3-A01/A02 (§5.1, §5.2, §9); r3 resolved AUD-D211 M3-R2-A01…A04; r2 resolved AUD-D205 M3-F01…F18. Earlier revisions are retrievable through Git |
 | Implementation concerned | none; source references are to main `819987d` (code identical to `5f2b6a9`) |
 | Inputs | TRAJECTORY-001 M3 (DIR-D193); GPT question-AI constraints; DIR-D195(d); GOD-GAME-RESEARCH-001 disposition (DIR-D204); AUD-D205 |
-| Approval status | **Draft specification for re-audit. Authorizes no implementation.** M3 follows the M1 pin and its M2 dependencies (§9) |
+| Approval status | **FROZEN at r4 (AUD-D216/D217, DIR-D218; content blob `7bccdebc`, §15 adds GPT's binding interpretations only). Authorizes no implementation.** M3 follows the M1 pin and its M2 dependencies (§9) |
 | Outstanding | The fixture inventory (§7) is approved as read-only work and not yet run; ceilings (§8) are frozen as a procedure, not yet as numbers |
 
 ---
@@ -178,3 +178,11 @@ M3-R2-A01 §5.1 (high-water evidence; *provenance unavailable*) · M3-R2-A02 §5
 
 ## 14. AUD-D212 conditions → r4
 M3-R3-A01 §5.1 (pre-increment counter; allocation ≠ committed; three-way rule with *provenance unavailable* as default), S3-A02 (six states, foreign-world refusal, boundary/gap/invalid/legacy controls) · M3-R3-A02 §5.2 (cast authoritative for status, location, age, role; associated kept life is an observational biography with no own mortality/migration), S3-A09 (contradiction control). No scope change.
+
+## 15. Freeze record and binding implementation interpretations (AUD-D216/D217)
+Frozen at r4 (director `88acc4c`). These follow from §5.1/§5.2 and bind the implementation; they add no scope:
+1. **Disappearance is not death.** If the authoritative cast record disappears without recorded mortality (e.g. `persons.js:373–377` drops a people from the cast system), the associated biography reports current status unavailable.
+2. **Current state over snapshots.** The card never shows a stale biography location or life status as current while waiting for an annual pass; it reads the cast record.
+3. **Reconstruction stays reconstruction.** Pre-Follow history never invents specific marriages, deaths or accomplishments presented as the person's recorded experience.
+4. **Attributable death only.** A death counts as identity evidence only when attributable to that individual; an aggregate mortality count is not.
+`Persons.year()` precedes `Lives.year()` (`society.js:1755–1760`), so the biography observes the cast change in the same annual pass. Remaining before implementation: M1 pin, M2 dependencies (SETTLE, EXEC-PARITY, persistent identity/resource contracts), fixture inventory and numeric ceilings, tests-first harness, Director authorization.
