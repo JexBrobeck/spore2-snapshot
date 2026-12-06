@@ -87,6 +87,23 @@ module.exports = async (page, log) => {
     return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), id: b.id || b.dataset.dock, pressed: b.getAttribute('aria-pressed'), tray: window.__lsTray || null };
   });
 
+  /* Enter the globe with the 3D layer running and wait until its canvas is really on screen. S1-13 and S1-17..S1-19
+     all need the same start, and polling is the only honest wait: the layer is imported on demand. */
+  const enter3d = async () => {
+    await page.evaluate(() => { const b = document.querySelector('#views [data-v="globe"]'); if (b) b.click(); });
+    await s(500);
+    await page.evaluate(() => { const b = document.getElementById('btn3d'); if (b && !(window.__vis3d && window.__vis3d.active())) b.click(); });
+    for (let i = 0; i < 40; i++) {
+      const st = await page.evaluate(() => ({ a: !!(window.__vis3d && window.__vis3d.active()), v: __sys().view,
+        shown: !!document.getElementById('map3d') && !document.getElementById('map3d').hidden && getComputedStyle(document.getElementById('map3d')).display !== 'none' }));
+      if (st.a && st.v === 'globe' && st.shown) return st;
+      await s(250);
+    }
+    return null;
+  };
+  const leave3d = async () => { await page.evaluate(() => { const b = document.getElementById('btn3d'); if (b && window.__vis3d && window.__vis3d.active()) b.click(); }); await s(400); };
+  const pick3 = c3 => page.evaluate(p => { const h = window.__vis3d.pick(p.x, p.y); return h ? { cell: h.cell, body: h.body } : null; }, c3);
+
   /* ---------------- S1-01 ---------------- */
   let base = await arm();
   let c = await centre();
@@ -291,6 +308,98 @@ module.exports = async (page, log) => {
       await page.evaluate(() => { const b = document.getElementById('btn3d'); if (b) b.click(); });
       await s(600);
     }
+  }
+
+  /* ---------------- S1-17 (A01; S1-11 on the 3D canvas) a drag ends the pending pair ---------------- */
+  {
+    const st = await enter3d();
+    const c3 = st ? await centreOf('map3d') : null;
+    const hit = c3 ? await pick3(c3) : null;
+    if (!st || !hit || !(hit.cell >= 0)) { check('S1-17 a drag between two taps on the 3D canvas ends the pair', false, 'the 3D layer or a picked cell was not available: ' + JSON.stringify({ st, hit })); }
+    else {
+      const b17 = await sys();
+      const t17 = nextStamp(); CLK = t17 + 1;
+      await tap(c3.x - 4, c3.y, t17);
+      await s(30);
+      await touch('touchStart', [{ x: c3.x, y: c3.y, id: 1 }], t17 + 0.05);
+      for (let i = 1; i <= 4; i++) { await touch('touchMove', [{ x: c3.x + i * 15, y: c3.y, id: 1 }], t17 + 0.05 + i * 0.02); await s(16); }
+      await touch('touchEnd', [], t17 + 0.15);
+      await s(50);
+      await tap(c3.x + 4, c3.y, t17 + 0.2);
+      await s(340);
+      const a17 = await sys();
+      check('S1-17 (A01) a drag between two taps on the 3D canvas ends the pair, so the second tap is a new one',
+        a17.view === 'globe' && a17.desc === b17.desc && a17.acts === b17.acts + 2,
+        JSON.stringify({ view: b17.view + '->' + a17.view, desc: a17.desc - b17.desc, acts: a17.acts - b17.acts }));
+    }
+    await leave3d();
+  }
+
+  /* ---------------- S1-18 (A02; S1-12 on the 3D canvas) a two-finger gesture is never a tap ---------------- */
+  {
+    const st = await enter3d();
+    const c3 = st ? await centreOf('map3d') : null;
+    const hit = c3 ? await pick3(c3) : null;
+    if (!st || !hit || !(hit.cell >= 0)) { check('S1-18 two fingers are not a tap on the 3D canvas', false, 'the 3D layer or a picked cell was not available: ' + JSON.stringify({ st, hit })); }
+    else {
+      const b18 = await sys();
+      const t18 = nextStamp(); CLK = t18 + 1;
+      await touch('touchStart', [{ x: c3.x - 40, y: c3.y, id: 1 }, { x: c3.x + 40, y: c3.y, id: 2 }], t18);
+      await s(50);
+      await touch('touchEnd', [], t18 + 0.1);
+      await s(220);
+      const a18 = await sys();
+      check('S1-18 (A02) two fingers lifted without moving are not a tap on the 3D canvas',
+        a18.view === 'globe' && a18.desc === b18.desc && a18.acts === b18.acts,
+        JSON.stringify({ view: a18.view, desc: a18.desc - b18.desc, acts: a18.acts - b18.acts }));
+      const b18b = await sys();
+      const t18b = nextStamp(); CLK = t18b + 1;
+      await touch('touchStart', [{ x: c3.x - 40, y: c3.y, id: 1 }, { x: c3.x + 40, y: c3.y, id: 2 }], t18b);
+      await s(40);
+      /* one finger moves, so the loader sees ONE two-pointer move and adds exactly 8 — the number the old > 8 guard let through */
+      await touch('touchMove', [{ x: c3.x - 32, y: c3.y, id: 1 }, { x: c3.x + 40, y: c3.y, id: 2 }], t18b + 0.05);
+      await s(40);
+      await touch('touchEnd', [], t18b + 0.12);
+      await s(220);
+      const a18b = await sys();
+      check('S1-18 (A02) one pinch move of exactly the 8 px the old guard waved through is not a tap either',
+        a18b.view === 'globe' && a18b.desc === b18b.desc && a18b.acts === b18b.acts,
+        JSON.stringify({ view: a18b.view, desc: a18b.desc - b18b.desc, acts: a18b.acts - b18b.acts }));
+    }
+    await leave3d();
+  }
+
+  /* ---------------- S1-19 (A03) every other action ends the pending 3D pair ---------------- */
+  {
+    const st = await enter3d();
+    const c3 = st ? await centreOf('map3d') : null;
+    const hit = c3 ? await pick3(c3) : null;
+    if (!st || !hit || !(hit.cell >= 0)) { check('S1-19 another action ends the pending 3D pair', false, 'the 3D layer or a picked cell was not available: ' + JSON.stringify({ st, hit })); }
+    else {
+      const cases = [
+        ['a zoom button', () => page.evaluate(() => { const b = document.getElementById('zin'); if (!b) throw new Error('no #zin'); b.click(); return 'zin'; })],
+        ['a view change', () => page.evaluate(() => { setView('surface'); setView('globe'); return 'view'; })],
+        ['a world replacement', () => page.evaluate(() => { const i = (cur + 1) % system.bodies.length; switchTo(i); return i; })],
+        ['a disable and re-enable', () => page.evaluate(async () => { window.__vis3d.disable(); await new Promise(r => setTimeout(r, 120)); await window.__vis3d.enable(); return 'toggled'; })]
+      ];
+      for (const [what, act] of cases) {
+        await enter3d();
+        const c = await centreOf('map3d');
+        const on = await page.evaluate(() => ({ a: !!(window.__vis3d && window.__vis3d.active()), v: __sys().view }));
+        const b = await sys();
+        const t = nextStamp(); CLK = t + 1;
+        await tap(c.x - 4, c.y, t);
+        await s(40);
+        let err = null; try { await act(); } catch (e) { err = String(e && e.message || e); }
+        await s(200);
+        await tap(c.x + 4, c.y, t + 0.3);
+        await s(320);
+        const a = await sys();
+        check('S1-19 (A03) ' + what + ' ends the pending 3D pair', !err && on.a && a.view === 'globe' && a.desc === b.desc,
+          JSON.stringify({ err, view: a.view, on3d: on.a, desc: a.desc - b.desc, acts: a.acts - b.acts }));
+      }
+    }
+    await leave3d();
   }
 
   /* ---------------- S1-14 a second pointer neither overwrites the tap nor presses the button ---------------- */
