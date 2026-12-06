@@ -312,6 +312,9 @@
   const tabBtns = [...tabs.querySelectorAll('[data-tab]')];
   function sheetOpen(t, keep) {
     const wasOpen = !sheet.hidden, hadFocus = sheet.contains(document.activeElement);
+    /* LS-L09-A01: which panel is open has to be read before the lines below rewrite the strip and the sheet's own tab —
+       after them no icon says "selected" and sheet.dataset.tab is "", so the panel could not be named any more. */
+    const openTab = sheet.dataset.tab || '';
     const want = t && (keep || sheet.dataset.tab !== t) ? t : null;
     if (want && !wasOpen) sheetOpener = document.activeElement; // where to put focus back when it closes
     for (const b of tabBtns) b.setAttribute('aria-selected', String(b.dataset.tab === want));
@@ -330,13 +333,26 @@
     } else {
       /* L-09: the control that opened the panel can sit inside the panel, and everything inside it is hidden the moment
          it closes. Focusing a hidden element leaves the reader on the body with nothing to tab from, so focus goes to a
-         control that is still on screen: the panel's own icon in the strip, then the rail's opener. */
-      const shown = e => !!e && e.isConnected && e.getClientRects().length > 0;
-      let back = sheetOpener && sheetOpener.isConnected && sheetOpener !== document.body ? sheetOpener : null;
-      if (!shown(back) || sheet.contains(back)) back = icons.querySelector('[data-tab][aria-selected="true"]') || null;
-      if (!shown(back)) back = document.querySelector('.fr-railtoggle') || null;
+         control that is still on screen. DIR-D215: the panel's own icon is named from the identity saved above (A01),
+         every candidate is checked for real visibility and focusability (A02), and focus is proved by
+         document.activeElement (A03) — a candidate that only swallows focus() is passed over, not trusted. */
+      const canFocus = e => !!e && e.isConnected && e !== document.body && !e.disabled && e.tabIndex >= 0 &&
+        !(e.closest && e.closest('[inert]')) && e.getClientRects().length > 0;
+      const strip = icons ? [...icons.children] : [];
+      const candidates = [
+        sheetOpener,                                                       /* where the reader came from, if it survived */
+        openTab ? strip.find(ic => ic.dataset.tab === openTab) : null,     /* the panel that just closed, by its saved name */
+        strip.find(canFocus),                                              /* any icon in the strip: it exists at every width */
+        document.querySelector('.fr-railtoggle')                          /* the phone rail's opener, when one is really shown */
+      ];
       sheetOpener = null;
-      if (back) { try { back.focus({ preventScroll: true }); } catch (e) {} }
+      if (wasOpen) {
+        for (const cand of candidates) {
+          if (!canFocus(cand) || sheet.contains(cand)) continue;
+          try { cand.focus({ preventScroll: true }); } catch (err) { /* the next candidate is tried below */ }
+          if (document.activeElement === cand) break;                      /* A03: focus happened, not merely was asked for */
+        }
+      }
     }
   }
   window.__sheet = sheetOpen;
