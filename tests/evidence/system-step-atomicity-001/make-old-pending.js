@@ -1,6 +1,6 @@
 'use strict';
 /* ST-19 fixture maker. Run on the PRE-FIX build (main c2e1625, no SYSTEM-STEP-ATOMICITY changes):
-     cd <pre-fix checkout> && OUT=/abs/path/ssa-old-pending.s2w.txt W=1400 H=850 node tests/serve.js /abs/path/make-old-pending.js
+     cd <pre-fix checkout> && OUT=/abs/path/tests/evidence/system-step-atomicity-001/ssa-old-pending.s2w.txt W=1400 H=850 node tests/serve.js /abs/path/make-old-pending.js
    Two claimed worlds, creative off; step until an attempt leaves a half pending; then move the selection to the OTHER world (the hazard
    the old scheduler mishandled) and export the world as text. The suite (tests/v_ssa_st.js ST-19) loads it in the fixed build. */
 module.exports = async (page, log) => {

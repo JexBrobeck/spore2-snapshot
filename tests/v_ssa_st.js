@@ -5,13 +5,13 @@
    ST-14 unclaimed sentinel: an unclaimed body that has a display planet (from browsing) is never stepped, never owes a half, gets no Roamer turn and does not change
    ST-18 instrumented vs unprobed: 480 steps with this suite's counters installed end in the same whole save as 480 steps with nothing installed
    ST-19 old save with a pending half: a save written by the pre-fix build (main c2e1625) while a half was pending, with the selection already moved to the other world, completes in this build with the owner taken from the save — every world one whole step for one calendar step
-   Fixture for ST-19: tests/fixtures/ssa-old-pending.s2w.txt, made by tests/evidence/system-step-atomicity-001/make-old-pending.js on the pre-fix build. */
+   Fixture for ST-19: tests/evidence/system-step-atomicity-001/ssa-old-pending.s2w.txt (kept out of tests/fixtures, whose files each need a v_fixtures manifest), made by tests/evidence/system-step-atomicity-001/make-old-pending.js on the pre-fix build. */
 const STEPS_PER_YEAR = 48, DT = 1 / STEPS_PER_YEAR;
 module.exports = async (page, log) => {
   let passed = 0, failed = 0;
   const check = (name, ok, detail) => { if (ok) passed++; else failed++; log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail === undefined ? '' : ' — ' + JSON.stringify(detail)}`); };
   const fs = require('fs'), path = require('path');
-  const OLD = path.join(__dirname, 'fixtures', 'ssa-old-pending.s2w.txt');
+  const OLD = path.join(__dirname, 'evidence', 'system-step-atomicity-001', 'ssa-old-pending.s2w.txt');
 
   const helpers = () => page.evaluate(() => {
     const byId = id => document.getElementById(id), S = () => window.__sys().system;
