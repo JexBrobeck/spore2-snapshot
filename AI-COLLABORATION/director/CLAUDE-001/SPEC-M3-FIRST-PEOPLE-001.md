@@ -1,4 +1,4 @@
-# SPEC-M3-FIRST-PEOPLE-001 — First playable people (r3)
+# SPEC-M3-FIRST-PEOPLE-001 — First playable people (r4)
 
 **Archive record**
 
@@ -6,7 +6,7 @@
 |---|---|
 | Document | SPEC-M3-FIRST-PEOPLE-001 — the M3 slice and its playable acceptance contract |
 | Path | `AI-COLLABORATION/director/CLAUDE-001/SPEC-M3-FIRST-PEOPLE-001.md` (branch `director/claude-001-induction`) |
-| Revision | **r3** — resolves AUD-D211 clarifications M3-R2-A01…A04 (§5.1, §5.2, §6, §9); r2 resolved AUD-D205 M3-F01…F18. Earlier revisions are retrievable through Git |
+| Revision | **r4** — resolves AUD-D212 M3-R3-A01/A02 (§5.1, §5.2, §9); r3 resolved AUD-D211 M3-R2-A01…A04; r2 resolved AUD-D205 M3-F01…F18. Earlier revisions are retrievable through Git |
 | Implementation concerned | none; source references are to main `819987d` (code identical to `5f2b6a9`) |
 | Inputs | TRAJECTORY-001 M3 (DIR-D193); GPT question-AI constraints; DIR-D195(d); GOD-GAME-RESEARCH-001 disposition (DIR-D204); AUD-D205 |
 | Approval status | **Draft specification for re-audit. Authorizes no implementation.** M3 follows the M1 pin and its M2 dependencies (§9) |
@@ -65,7 +65,11 @@ A subject identity is typed and world-scoped: **world / planet / kind / [owner] 
 
 Resolution has five outcomes, each shown truthfully: **living record** (inspect) · **recorded death** (show it) · **retained historical reference** (show what is kept) · **record no longer retained** (fate unavailable) · **never recorded** (no claim the person existed). A cast member who disappeared without a recorded death resolves to "record no longer retained", never to death. No new universal archive unless the fixture needs it.
 
-**Evidence for "no longer retained" vs "never recorded" (M3-R2-A01).** An absent record proves neither. The distinguishing evidence is the kind's **persisted allocation high-water mark** (the next-id counter, e.g. `P.lifeSeq` for kept lives): a local id below it was allocated and is now gone → *record no longer retained*; at or above it → *never recorded*. Where a kind has no persisted monotonic allocator (or the save predates it), the result is a sixth display state, **provenance unavailable** ("I can't tell whether this person was ever recorded"), never a guess. The §7 inventory lists which kinds have such a counter; no kind gains a full archive for this.
+**Evidence for "no longer retained" vs "never recorded" (M3-R2-A01, corrected by M3-R3-A01).** An absent record proves neither, and an allocator alone proves neither. `P.lifeSeq` is **pre-increment** (`persons.js:264`, `lives.js:45`: `id: (P.lifeSeq = (P.lifeSeq || 0) + 1)`): it holds the *last allocated* id, not the next. An allocated id is not proof of a committed record either (candidates can be generated and discarded; counters can be migrated). So:
+- **never recorded** only when the local id is greater than the kind's persisted last-allocated counter (an id that was never handed out), or is not a valid id for that kind at all;
+- **record no longer retained** only when per-kind evidence shows the id was **committed** (for example a retained reference to it in settlement history, a kept life's links, or a counted death) and the record is now gone;
+- **provenance unavailable** in every other case, including an id at or below the counter with no committed-record evidence, legacy saves without a trustworthy counter, and allocation gaps.
+The §7 inventory records, per kind, the allocator's exact semantics and which committed-record evidence exists. No kind gains an archive for this.
 
 **World and planet tokens (M3-R2-A02).** The *world* and *planet* parts are persisted tokens, not seeds or array positions:
 - New world, seed replacement, restart of a planet → a new token (a new planet token for a planet restart; a new world token for a new system).
@@ -78,6 +82,8 @@ Resolution has five outcomes, each shown truthfully: **living record** (inspect)
 Follow is a declared player action. **Allowed writes: `P.lives`, `P.lifeSeq`.** Nothing else, including no ledger entry. Repeating Follow on a person already kept does nothing (idempotent). A follow refused at capacity writes nothing and does not advance `P.lifeSeq`.
 
 **Association (M3-R2-A03).** Follow is offered only on a subject with a persistent identity: a cast person (directly, or through the drawn figure that represents it) or a kept life. A drawn figure with no persistent record behind it offers no Follow. Following a cast person writes a kept life that records the cast identity it came from. From then on the two are **one person**: Follow on that cast person, through any figure, after any navigation or reload, resolves to the existing kept life and writes nothing. The cast card links to the kept life, and no view presents them as two people.
+
+**Authority (M3-R3-A02).** Linking two records is not enough to keep them consistent, so authority is declared per fact. For a kept life associated with a cast person, **the cast record is authoritative** for life status (alive/dead and cause), location (settlement), age and current role. The associated kept life is an **observational biography** of that person: it records what the player saw and what the cast record did, and it does **not** run its own mortality, migration, marriage or illness rules for that person (`lives.js` annual rules apply only to kept lives with no cast association). If the cast person dies or moves, the biography records it on the next annual pass; it never contradicts it. A kept life with no cast association keeps today's `lives.js` behaviour. No agent-system rewrite: this is a guard in the annual update plus a read of the cast record.
 
 The kept life's chronology marks provenance: events before the follow (from `since` back) are **reconstructed** from retained settlement history and life-year rules ("Before you began following"); events after are the model's own continuation.
 
@@ -141,14 +147,14 @@ Scopes measured separately: cast per lineage, settlement and system; active kept
 | ID | Contract | Discriminating control |
 |---|---|---|
 | S3-A01 | Settlement resolves; recorded houses and works map to the view (empty, decayed, ruined distinct); no synthetic fallback presented as recorded | omit, duplicate or substitute a presentation record while the model is unchanged |
-| S3-A02 | Typed identities survive navigation, export/import, save/reload and matched continuation; missing and dead identities resolve to the right one of the five outcomes | swap identities, or bind a card to a same-number subject of another kind |
+| S3-A02 | Typed identities survive navigation, export/import, save/reload and matched continuation; missing and dead identities resolve to the right one of the **six states** (five outcomes + *provenance unavailable*), and a reference from another world is refused; controls at the counter boundary (id = last allocated), above it, invalid ids, an allocation gap and a legacy save | swap identities, or bind a card to a same-number subject of another kind |
 | S3-A03 | A kept life advances through its annual cycle without input | suppress the yearly update after a proven eligible annual boundary |
 | S3-A04 | Settlement population reconciles with the accepted SETTLE model; cast and kept lives are within it | double-count a represented inhabitant, or create population by following |
 | S3-A05 | Known, developing, available and blocked derive from state and `culture.check`; loss qualified; a valid low-grasp anatomy correctly shows pottery blocked (a **capability contrast**, which passes) | a display state or reason that differs from the authoritative result (fails) |
 | S3-A06 | A real advance with the views closed; reopening shows the same skill and retained event | display-only unlock with no state or event |
 | S3-A07 | Correct subject and permitted evidence on every exposed route, covering personal experience, shared lineage knowledge, settlement history, missing evidence and a non-verbal subject; unknown stays unknown; non-speakers never appear to speak | wrong-subject binding; an unsupported fact inserted; fluent text from a non-speaker; **omniscience control: a fact true elsewhere in the world (another lineage's skill, another settlement's event) but outside the subject's knowledge must give "I don't know"; a planted adapter that reads world state directly must fail** |
 | S3-A08 | Every M3 question and browsing route on a paused world: save identity, RNG words and a 48-step continuation unchanged | a real authoritative write on the route; separately, a `Lives.spoken()` call |
-| S3-A09 | Follow writes only `P.lives` and `P.lifeSeq`; repeat, re-represented and capacity-refused follows write nothing, across navigation and reload; across ≥3 `Lives.year()` exposures with a reload between, unrelated continuation matches an unfollowed control | an RNG draw or other world write in follow; a duplicate kept life after reload; a cast person and its kept life shown as two people |
+| S3-A09 | Follow writes only `P.lives` and `P.lifeSeq`; repeat, re-represented and capacity-refused follows write nothing, across navigation and reload; across ≥3 `Lives.year()` exposures with a reload between, unrelated continuation matches an unfollowed control | an RNG draw or other world write in follow; a duplicate kept life after reload; a cast person and its kept life shown as two people; **contradictory associated records** (cast dead or moved while its biography shows alive or elsewhere, or the biography rolling its own death or migration) |
 | S3-A10 | Chronology separates personal, linked, reconstructed and unavailable; real links resolve | a fabricated link, a wrong death attribution, or false provenance |
 | S3-A11 | Ceilings pass under the §8 procedure | a bounded over-budget or leaking mutant |
 | S3-A12 | UX-02 with the approved replacement sheet: neutral session, enjoyment, recall and voluntary return separate | — (observational, never a score) |
@@ -169,3 +175,6 @@ F01 §5.1 · F02 §5.1 · F03 §3 · F04 §5.2 · F05 §5.2 · F06 §5.2 · F07 
 
 ## 13. AUD-D211 clarifications → r3
 M3-R2-A01 §5.1 (high-water evidence; *provenance unavailable*) · M3-R2-A02 §5.1 (skill owner; world/planet tokens across migration, export/import, seed and world replacement) · M3-R2-A03 §5.2 (association rule; ≥3 annual exposures with reload), S3-A09 · M3-R2-A04 §6 (per-route evidence and capability), S3-A07 (category coverage; omniscience control). S3-A01…A12 retained. No scope change.
+
+## 14. AUD-D212 conditions → r4
+M3-R3-A01 §5.1 (pre-increment counter; allocation ≠ committed; three-way rule with *provenance unavailable* as default), S3-A02 (six states, foreign-world refusal, boundary/gap/invalid/legacy controls) · M3-R3-A02 §5.2 (cast authoritative for status, location, age, role; associated kept life is an observational biography with no own mortality/migration), S3-A09 (contradiction control). No scope change.
