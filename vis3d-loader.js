@@ -13,12 +13,16 @@
   const M = window.Vis3DMath;
   let mod = null, starting = null, active = false, raf = 0, last = 0, cap = null, lost = false, shown = false;
   const ptr = new Map();
-  let pinch = 0, moved = 0;
+  let pinch = 0, moved = 0, multi = false; /* A02 (DIR-D211): this gesture has held two or more pointers */
   /* F05 (DIR-D204): the 3D canvas keeps the map's contract on its own record — the same pair window and radius, the
      FIRST tap's identity as the target, the pair lives inside one gesture, and only a committed change of scale counts.
      It used to borrow the map's double-tap timestamp, which meant a tap on one canvas could answer a tap on the other. */
   let tap3 = { ts: -1e9, kind: '', id: -1, x: 0, y: 0 };
   const endTap3 = () => { tap3 = { ts: -1e9, kind: '', id: -1, x: 0, y: 0 }; };
+  /* A03 (DIR-D211): a different world is a different pair. The frame loop sees a replacement long before a human tap
+     can follow it, and lift() checks as well so the clearance does not depend on a frame having run in between. */
+  let world = null;
+  const noteWorld = P => { const w = P || null; if (w !== world) { world = w; endTap3(); } };
   const pairPx3 = () => (typeof TAP_PAIR_PX === 'number' ? TAP_PAIR_PX : 30);
   const pairMs3 = () => (typeof TAP_PAIR_MS === 'number' ? TAP_PAIR_MS : 400);
   const deeper3 = (from, to) => (typeof isDeeper === 'function' ? isDeeper(from, to) : from === 'system' && to === 'globe');
@@ -48,6 +52,7 @@
 
   function snapshot() {
     const P = window.__planet || (typeof planet !== 'undefined' ? planet : null);
+    noteWorld(P);
     const sys = typeof system !== 'undefined' ? system : null;
     if (!P || !sys) return null;
     const B = sys.bodies, lay = M.orbitLayout(B), p = M.orbitPoint(B[cur], sys.t, lay[cur]);
@@ -84,6 +89,7 @@
 
   /* Shows whichever layer the current view needs. Never destroys the 2D canvas. */
   function apply() {
+    endTap3(); /* A03: a view change or a renderer switch is not part of any pair */
     const v = curView(), on = handles(v);
     document.body.classList.toggle('using3d', on);
     if (on && mod) {
@@ -95,6 +101,7 @@
   }
 
   function fallback(reason) {
+    endTap3(); /* A03: the 3D layer is going away */
     if (mod && mod.surfaceExit) mod.surfaceExit();
     active = false; stop(); shown = false;
     if (cap) cap.failed = true; // a lost context is not retried this session; the flat map is the reliable path
@@ -129,6 +136,7 @@
   }
 
   function disable() {
+    endTap3(); /* A03: the 3D layer is being switched off */
     if (mod && mod.surfaceExit) mod.surfaceExit();
     active = false; stop(); shown = false;
     document.body.classList.remove('using3d');
@@ -141,8 +149,8 @@
     if (!handles(curView())) return;
     ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { cv3.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
-    if (ptr.size === 1) moved = 0;
-    if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); endTap3(); } /* F05: a pinch is not a tap */
+    if (ptr.size === 1) { moved = 0; multi = false; } /* a fresh gesture */
+    if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); endTap3(); multi = true; } /* F05: a pinch is not a tap; A02: neither is any release in this gesture */
   });
   cv3.addEventListener('pointermove', e => {
     const p = ptr.get(e.pointerId);
@@ -162,9 +170,15 @@
      its point and EVENT time; a drag, a pinch or a cancel ends it; and the descent is recorded only after the scale
      really changed — the same three steps (recognise, request, commit) as view.js. */
   function lift(e, tap) {
+    if (window.__planet !== undefined) noteWorld(window.__planet);
     const had = ptr.delete(e.pointerId);
     if (ptr.size < 2) pinch = 0;
-    if (!had || !tap || !active || !mod || moved > 8) { if (!tap) endTap3(); return; }
+    /* A01/A02 (DIR-D211): a release is a tap only when nothing else happened in its gesture. A drag past the slop ends
+       the pair (it used to return with the pair still live), and a gesture that has held two pointers never produces a
+       tap on any release — one pinch move adds exactly 8 to `moved`, which the old `> 8` test called a tap. */
+    const over = ptr.size === 0, isTap = had && tap && active && mod && !multi && moved <= 8;
+    if (over) multi = false; /* every pointer has ended: the next gesture may tap again */
+    if (!isTap) { endTap3(); return; }
     const hit = mod.pick(e.clientX, e.clientY);
     if (!hit) { endTap3(); return; }
     const now = e.timeStamp;
@@ -216,12 +230,14 @@
     const b = e.target.closest && e.target.closest('#zin,#zout');
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
+    endTap3(); /* A03: a button action is not part of any pair */
     zoom3(b.id === 'zin' ? 1.25 : 1 / 1.25);
   }, true);
 
   /* CL-004: in World view the 3D button does something explicit. It moves to the globe, where the 3D layer has a
      meaning, and then engages; if the layer cannot start, the existing messages say why instead of a silent no-op. */
   btn.addEventListener('click', () => {
+    endTap3(); /* A03: the 3D button is a button action like any other */
     if (active) { disable(); return; }
     if (curView() === 'surface' && typeof setView === 'function') setView('globe');
     enable();
