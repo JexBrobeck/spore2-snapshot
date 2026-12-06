@@ -296,6 +296,11 @@ export function create(canvas, opts) {
       const s = camState.system; s.dist = 8; s.pitch = 0.32;
       s.yaw = Math.atan2(focused.position.x, focused.position.z);
     },
+    /** Read-only: how far the 3D camera is from its subject, so a test can prove a wheel really zoomed. */
+    zoomState() {
+      if (mode === 'surface' && surface) return (surface.zoomState ? surface.zoomState() : null);
+      const s = camState[mode]; return s ? { mode, dist: +s.dist.toFixed(4) } : null;
+    },
     zoom(f) {
       if (mode === 'surface' && surface) return surface.zoom(f);
       const s = camState[mode];

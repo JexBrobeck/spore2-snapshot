@@ -219,6 +219,7 @@
   }
   cv3.addEventListener('wheel', e => {
     if (!handles(curView()) || !mod) return;
+    if (!e.deltaY) return; /* a wheel that reports no delta is not a zoom, and not an action either */
     e.preventDefault();
     endTap3(); /* A03b (DIR-D216): a wheel zoom ends the pair, including one that changes only the scale and not the view */
     zoom3(e.deltaY < 0 ? 1.12 : 1 / 1.12);
@@ -254,6 +255,7 @@
   window.__vis3d = {
     handles, enable, disable, apply, lost: () => lost,
     active: () => active, info: () => (mod ? mod.info() : null), buffer: () => (mod ? mod.buffer : null),
+    zoomState: () => (mod && mod.zoomState ? mod.zoomState() : null),
     surfaceInfo: () => (mod && mod.surfaceInfo ? mod.surfaceInfo() : null),
     surfaceDebug: () => (mod && mod.surfaceDebug ? mod.surfaceDebug() : null),
     /** Sample the running frame interval for the performance evidence (not a simulation clock). */

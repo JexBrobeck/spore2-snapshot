@@ -348,6 +348,7 @@ export function createSurface(opts) {
     render(renderer) { renderer.render(scene, cam); },
     resize(w, h) { cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); },
     orbit(dx, dy) { yaw -= dx * 0.005; pitch = S.clamp(pitch + dy * 0.004, 0.04, 1.18); },
+    zoomState() { return { mode: 'surface', dist: +dist.toFixed(4) }; },
     zoom(f) {
       if (f < 1 && dist <= 7.06) return 'out';
       dist = S.clamp(dist / f, 7, 30);
