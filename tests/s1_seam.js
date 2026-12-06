@@ -513,6 +513,56 @@ module.exports = async (page, log) => {
         check('S1-19 (A03) ' + what + ' ends the pending 3D pair', !err && on.a && a.view === 'globe' && a.desc === b.desc,
           JSON.stringify({ err, view: a.view, on3d: on.a, desc: a.desc - b.desc, acts: a.acts - b.acts }));
       }
+
+      /* A03b (DIR-D216): an action that leaves the view alone still has to end the pair. "No descent" is not the proof:
+         a stale pair can also go unnoticed when the next tap lands beyond the radius. The proof is that the tap after the
+         action is recorded as a NEW first tap — it counts as a tap, and a second tap on the same cell then pairs with it
+         and goes deeper. That can only happen if the first one was stored after the action cleared the old pair. */
+      const pairCases = [
+        ['an ordinary non-navigation button', async () => {
+          const b = await page.evaluate(() => { const e = document.querySelector('.fr-icon[data-tab="tools"]'); if (!e) throw new Error('no panel opener'); const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; });
+          await page.mouse.click(b.x, b.y);
+          await s(220);
+          const open = await page.evaluate(() => !document.getElementById('sheet').hidden);
+          await page.evaluate(() => { if (window.__sheet) window.__sheet(null); });   /* the panel itself is not the action under test */
+          await s(220);
+          return open ? 'sheet opened then closed' : 'the opener did nothing';
+        }],
+        ['a wheel zoom that keeps the view', async c3 => {
+          const before = await page.evaluate(() => __sys().view);
+          await page.mouse.move(c3.x, c3.y);
+          await page.mouse.wheel(0, -120);
+          await s(280);
+          const after = await page.evaluate(() => __sys().view);
+          return before + '->' + after;
+        }]
+      ];
+      for (const [what, act] of pairCases) {
+        await enter3d();
+        const c3 = await centreOf('map3d');
+        const on = await page.evaluate(() => ({ a: !!(window.__vis3d && window.__vis3d.active()), v: __sys().view }));
+        const t1 = nextStamp(); CLK = t1 + 4;
+        await tap(c3.x, c3.y, t1);
+        await s(80);
+        const mid = await sys();
+        let err = null, note = '';
+        try { note = await act(c3); } catch (e) { err = String(e && e.message || e); }
+        await s(140);
+        await tap(c3.x, c3.y, t1 + 0.32);            /* inside the pair window: a stale pair would complete here */
+        await s(320);
+        const fresh = await sys();
+        const under = await pick3(c3);
+        await tap(c3.x, c3.y, t1 + 0.44);            /* pairs only if the tap above was stored as a new first tap */
+        await s(380);
+        const proof = await sys();
+        check('S1-19 (A03b) ' + what + ' ends the pair, so the next tap makes a new selection',
+          !err && on.a && fresh.acts === mid.acts + 1 && fresh.last === 'tap' && fresh.desc === mid.desc && fresh.view === 'globe' &&
+            proof.desc === mid.desc + 1 && DEEPER.includes(proof.view),
+          JSON.stringify({ err, note, view: fresh.view, acts: fresh.acts - mid.acts, last: fresh.last, desc: fresh.desc - mid.desc,
+            then: { view: proof.view, desc: proof.desc - mid.desc }, cell: under && under.cell }));
+        if (!DEEPER.includes(proof.view)) await page.evaluate(() => { const b = document.getElementById('btn3d'); if (b && window.__vis3d && window.__vis3d.active() && !window.__vis3d.handles(curView())) b.click(); });
+        await leave3d();
+      }
     }
     await leave3d();
   }
