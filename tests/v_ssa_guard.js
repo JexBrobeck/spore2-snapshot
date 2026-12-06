@@ -125,11 +125,12 @@ module.exports = async (page, log) => {
     G.selectUnclaimed(); G.sysBtn('claim'); G.goTo(home);
     return { savedLoaded: !!loaded, before, afterClaim: { worlds: G.worlds(), clock: G.clock(), owed: G.owed() } };
   }, setup.home);
-  await busyClick('newp');
+  const howReplace = await busyClick('newp');
   const dAfter = await page.evaluate(() => ({ worlds: window.__G.worlds(), owed: window.__G.owed(), clock: window.__G.clock() }));
   check('G-05 A pending step survives save and reload into a new document', savedOk && d.savedLoaded && d.before.owed.length === 1, { saved: savedOk, loaded: d.savedLoaded, owed: d.before.owed });
   check('G-05 After reload, claim is refused with no spend and the half kept', d.afterClaim.clock.bank === d.before.clock.bank && d.afterClaim.worlds.filter(w => w.claimed).length === d.before.worlds.filter(w => w.claimed).length && JSON.stringify(d.afterClaim.owed) === JSON.stringify(d.before.owed), { before: d.before.clock, after: d.afterClaim.clock });
-  check('G-05 After reload, planet replacement is refused with every Planet object kept', JSON.stringify(dAfter.worlds.map(w => [w.gid, w.hash])) === JSON.stringify(d.before.worlds.map(w => [w.gid, w.hash])) && JSON.stringify(dAfter.owed) === JSON.stringify(d.before.owed), { before: d.before.worlds.filter(w => w.claimed).map(w => w.gid), after: dAfter.worlds.filter(w => w.claimed).map(w => w.gid) });
+  /* claimed worlds only: browsing the system view to reach Claim builds an unclaimed planet for display (pre-existing, legal observation); G-02 checks the refused claim itself allocates nothing */
+  check('G-05 After reload, planet replacement is refused with every claimed world\'s Planet object and state kept', JSON.stringify(dAfter.worlds.filter(w => w.claimed).map(w => [w.i, w.gid, w.hash])) === JSON.stringify(d.before.worlds.filter(w => w.claimed).map(w => [w.i, w.gid, w.hash])) && JSON.stringify(dAfter.owed) === JSON.stringify(d.before.owed), { before: d.before.worlds.filter(w => w.claimed).map(w => [w.gid, w.hash]), after: dAfter.worlds.filter(w => w.claimed).map(w => [w.gid, w.hash]), owedBefore: d.before.owed, owedAfter: dAfter.owed, howReplace });
 
   /* ---- G-06 positive controls at a completed boundary ---- */
   const pos = await page.evaluate(home => {
