@@ -144,15 +144,21 @@ module.exports = async (page, log) => {
   /* Test-only: wait until the map camera has really arrived. flyToLand() asks for a flight and the renderer eases towards
      the target over many frames, so a fixed sleep is a guess about frame pacing: at 1400 the glide outlasted the 900 ms
      sleep and the cell probes were read from a camera still in flight. This only waits — no assertion depends on it. */
+  const SETTLE_MS = 4000;
   const settleCam = async (maxMs) => {
     const t0 = Date.now();
     let calm = 0;
-    while (Date.now() - t0 < (maxMs || 4000)) {
+    while (Date.now() - t0 < (maxMs || SETTLE_MS)) {
       const moving = await page.evaluate(() => {
         try { if (typeof camMoving === 'function') return !!camMoving(); } catch (e) {}
         try { if (typeof trans !== 'undefined' && trans) return true; } catch (e) {}
-        const c = window.__cam, W = __planet.W;
+        const c = window.__cam, W = typeof __planet !== 'undefined' ? __planet.W : NaN;
         if (!c) return true;
+        /* A camera whose numbers are not finite has not been shown to have arrived: NaN makes every "close enough"
+           comparison below false, so without this the wait reads a broken camera as calm. Refuse it — the wait then runs
+           out, and its caller fails the case's setup instead of probing cells from an unknown camera. */
+        const finite = v => typeof v === 'number' && Number.isFinite(v);
+        if (!finite(W) || W <= 0 || !finite(c.cx) || !finite(c.cy) || !finite(c.z) || !finite(c.tcx) || !finite(c.tcy) || !finite(c.tz)) return true;
         const dx = (((c.tcx - c.cx) % W) + W * 1.5) % W - W / 2;
         return Math.abs(c.tz - c.z) > 0.002 || Math.abs(c.tcy - c.cy) > 0.01 || Math.abs(dx) > 0.01;
       });
@@ -160,7 +166,7 @@ module.exports = async (page, log) => {
       if (calm >= 2) return true;              /* still on two consecutive reads, not merely between two frames */
       await s(60);
     }
-    log('S1 note: the camera was still moving after ' + (maxMs || 4000) + ' ms; the next reads may catch a flight in progress');
+    log('S1 note: the camera was still moving after ' + (maxMs || SETTLE_MS) + ' ms; the case that waits on it fails its setup instead of reading cells from a camera in flight');
     return false;
   };
   const flyToLand = async () => {
@@ -196,12 +202,17 @@ module.exports = async (page, log) => {
     return p ? { i: p.k % W, j: (p.k / W) | 0, k: p.k, land: p.land, elev: p.P.elev[p.k] > 0 } : null; });
 
   /* ---------------- S1-03 the FIRST tap's cell is the target ---------------- */
+  /* Setup is a verdict, not a footnote. A flight that never started, or a camera that never arrived, means the cells that
+     follow would be read from nowhere — so each fails this case explicitly and the case body is not run at all. */
+  const name03 = 'S1-03 the descent opens the FIRST tap\'s cell, across a cell boundary';
   await arm();
-  const flew = await flyToLand();
-  await settleCam();
+  const flew3 = await flyToLand();
+  const calm3 = flew3 ? await settleCam() : false;
   const freeP = await centreOf('map');
-  const pr3 = flew ? await landPair(freeP, 10) : null;
-  if (!pr3) { check('S1-03 the descent opens the FIRST tap\'s cell, across a cell boundary', false, 'no free pair of land cells was found near the centre'); }
+  const pr3 = flew3 && calm3 ? await landPair(freeP, 10) : null;
+  if (!flew3) { check(name03, false, 'setup: flyToLand() found no unsettled land tile to dive at'); }
+  else if (!calm3) { check(name03, false, 'setup: the camera had still not settled after ' + SETTLE_MS + ' ms, so no cell was read from an arrived camera'); }
+  else if (!pr3) { check(name03, false, 'no free pair of land cells was found near the centre'); }
   else {
     /* the cells the two points really name, read at the same integers that are about to be sent */
     const sent3 = await page.evaluate(q => ({ a: __cellAt({ clientX: q.ax, clientY: q.ay }), b: __cellAt({ clientX: q.bx, clientY: q.by }) }), { ax: pr3.A.x, ay: pr3.A.y, bx: pr3.B.x, by: pr3.B.y });
@@ -210,19 +221,22 @@ module.exports = async (page, log) => {
     const a3 = await sys();
     const dest3 = await openedPatch();
     const W3 = pr3.W, want3 = { i: sent3.a % W3, j: (sent3.a / W3) | 0 }, other3 = { i: sent3.b % W3, j: (sent3.b / W3) | 0 };
-    check('S1-03 the descent opens the FIRST tap\'s cell, across a cell boundary',
+    check(name03,
       sent3.a !== sent3.b && DEEPER.includes(a3.view) && a3.desc === b3.desc + 1 && a3.view === 'close' &&
       !!dest3 && dest3.k === sent3.a && dest3.land,
       JSON.stringify({ dispatched: [want3, other3], opened: dest3 ? { i: dest3.i, j: dest3.j } : null, view: a3.view, desc: a3.desc - b3.desc }));
   }
 
   /* ---------------- S1-04 a pair 24 px apart still crosses a boundary and opens the first cell ---------------- */
+  const name04 = 'S1-04 a 24 px repeat that crosses a cell boundary still opens the first cell';
   await arm();
-  await flyToLand();
-  await settleCam();
+  const flew4 = await flyToLand();
+  const calm4 = flew4 ? await settleCam() : false;
   const freeP4 = await centreOf('map');
-  const pr4 = await landPair(freeP4, 24);
-  if (!pr4) { check('S1-04 a 24 px repeat that crosses a cell boundary still opens the first cell', false, 'no free pair of land cells was found near the centre'); }
+  const pr4 = flew4 && calm4 ? await landPair(freeP4, 24) : null;
+  if (!flew4) { check(name04, false, 'setup: flyToLand() found no unsettled land tile to dive at'); }
+  else if (!calm4) { check(name04, false, 'setup: the camera had still not settled after ' + SETTLE_MS + ' ms, so no cell was read from an arrived camera'); }
+  else if (!pr4) { check(name04, false, 'no free pair of land cells was found near the centre'); }
   else {
     const sent4 = await page.evaluate(q => ({ a: __cellAt({ clientX: q.ax, clientY: q.ay }), b: __cellAt({ clientX: q.bx, clientY: q.by }) }), { ax: pr4.A.x, ay: pr4.A.y, bx: pr4.B.x, by: pr4.B.y });
     const b4 = await sys();
@@ -230,7 +244,7 @@ module.exports = async (page, log) => {
     const a4 = await sys();
     const dest4 = await openedPatch();
     const W4 = pr4.W, want4 = { i: sent4.a % W4, j: (sent4.a / W4) | 0 }, other4 = { i: sent4.b % W4, j: (sent4.b / W4) | 0 };
-    check('S1-04 a 24 px repeat that crosses a cell boundary still opens the first cell',
+    check(name04,
       sent4.a !== sent4.b && DEEPER.includes(a4.view) && a4.desc === b4.desc + 1 && a4.view === 'close' && !!dest4 && dest4.k === sent4.a,
       JSON.stringify({ dispatched: [want4, other4], opened: dest4 ? { i: dest4.i, j: dest4.j } : null, view: a4.view, desc: a4.desc - b4.desc }));
   }
