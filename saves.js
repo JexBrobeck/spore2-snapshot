@@ -451,6 +451,29 @@
   // The live graph can be changed by a player action even while the clock is held.
   // Capture the complete tree within one event turn, before any storage work yields.
   const captureIdentity = g => hash(g) + ':' + hash({ captureSettings: g.settings });
+  /* RECOVERY-STALE-001: a bounded, read-only record of which fields differ between the captured and the current snapshot. It walks the two
+     existing objects (no new snapshot, no simulation), lists up to 24 differing paths three levels deep, and keeps the last 8 records in
+     window.__recoveryStale. Nothing reads it back; the recovery decision does not depend on it. */
+  function staleTrace(phase, a, b, sameRequest, ms) {
+    try {
+      const paths = [];
+      const walk = (x, y, at, depth) => {
+        if (paths.length >= 24) return;
+        if (hash({ v: x }) === hash({ v: y })) return;
+        const obj = v => v && typeof v === 'object' && !ArrayBuffer.isView(v);
+        if (depth >= 3 || !obj(x) || !obj(y)) { paths.push(at); return; }
+        const keys = new Set([...Object.keys(x), ...Object.keys(y)]);
+        for (const k of keys) { if (typeof x[k] === 'function' || typeof y[k] === 'function' || (!at && k === 'when')) continue; /* the save time is not part of the identity */ walk(x[k], y[k], at ? at + '.' + k : k, depth + 1); }
+      };
+      if (b) walk(a, b, '', 0);
+      const owed = g => ((g && g.system && g.system.bodies) || []).map((q, i) => (q.claimed && q.planet && q.planet._half ? i : -1)).filter(i => i >= 0);
+      const rec = { phase, ms: Math.round(ms), sameRequest, worldHash: b ? hash(a) === hash(b) : null, settingsHash: b ? hash({ s: a.settings }) === hash({ s: b.settings }) : null,
+        goals: b ? hash({ g: a.settings && a.settings.goals }) === hash({ g: b.settings && b.settings.goals }) : null,
+        speed: b ? [a.settings && a.settings.speed, b.settings && b.settings.speed] : null, t: b ? [a.system && a.system.t, b.system && b.system.t] : null,
+        bank: b ? [a.bank, b.bank] : null, owed: b ? [owed(a), owed(b)] : null, paths };
+      const L = window.__recoveryStale || (window.__recoveryStale = []); L.push(rec); if (L.length > 8) L.shift();
+    } catch (e) { /* diagnostics must never affect the import */ }
+  }
   function captureRecovery() {
     const g = snapshot();
     return { g, sum: summary(g), text: freeze(g), identity: captureIdentity(g) };
@@ -459,7 +482,7 @@
   async function saveRecovery(capture, stillCurrent) {
     return queueSave(IMPORT_BACKUP, async previous => {
       await previous;
-      if (!stillCurrent()) return 'stale';
+      if (!stillCurrent('after-queue')) return 'stale';
       const stage = IMPORT_BACKUP + '-stage-' + Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
       try {
         const rec = await record(capture.text, capture.sum, capture.g, slotName(IMPORT_BACKUP));
@@ -468,7 +491,7 @@
         const bytes = verified?.bytes;
         const readback = bytes && (bytes[0] === 0x1f ? await gunzip(bytes) : new TextDecoder().decode(bytes));
         if (readback !== capture.text) throw new Error('Recovery copy did not read back exactly');
-        if (!stillCurrent()) return 'stale';
+        if (!stillCurrent('after-readback')) return 'stale';
         await host().idb('readwrite', store => {
           store.put(rec, IMPORT_BACKUP);
           return store.delete(stage);
@@ -623,10 +646,18 @@
       let result;
       try {
         const capture = captureRecovery();
-        const stillCurrent = () => request === importRequest && captureIdentity(snapshot()) === capture.identity;
+        /* RECOVERY-STALE-001 (diagnostics only; the decision is unchanged): when a check finds the capture no longer current, record WHY,
+           read from the same two snapshots the comparison used — the captured one and the current one — never from extra simulation. */
+        const t0 = performance.now();
+        const stillCurrent = phase => {
+          const sameRequest = request === importRequest; let g2 = null;
+          const ok = sameRequest && captureIdentity(g2 = snapshot()) === capture.identity;
+          if (!ok) staleTrace(phase || 'unnamed', capture.g, g2, sameRequest, performance.now() - t0);
+          return ok;
+        };
         result = await saveRecovery(capture, stillCurrent);
         // A transaction can also yield after promotion. Recheck immediately before replacement.
-        if (!stillCurrent()) result = 'stale';
+        if (!stillCurrent('before-replace')) result = 'stale';
       } catch (error) {
         say('Could not capture a recovery copy: ' + (error?.message || String(error)) + '.', 'warn');
         result = 'failed';
