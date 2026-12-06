@@ -63,10 +63,12 @@ module.exports = async (page, log) => {
     if (outcome === 'imported') for (; waited < 5000; waited += 50) { good = await recovery(); if (good === preHash) break; await delay(50); }
     const postHash = worldHash();
     diag.push('record=' + String(good).slice(0, 12) + ' after ' + waited + 'ms; matchesPre=' + (good === preHash) + ' worldReplaced=' + (postHash !== preHash));
-    if (good !== preHash) diag.push('RECOVERY-STALE-001 trace=' + JSON.stringify(window.__recoveryStale || []).slice(0, 1500)); /* read-only: why the capture stopped being current */
     if (good !== preHash) { let keys = []; try { keys = await idb('readonly', st => st.getAllKeys()); } catch (e) { keys = ['ERR ' + e.message]; } diag.push('idb keys=' + JSON.stringify(keys).slice(0, 300)); }
     window.__recoveryDiag = diag;
-    check('Setup: this backed import succeeded and its protected record is the exact pre-import world', outcome === 'imported' && good === preHash && postHash !== preHash, diag.join(' | '));
+    const setupOk = outcome === 'imported' && good === preHash && postHash !== preHash;
+    /* RST-F04: on the setup predicate's own failure, print the newest RECOVERY-STALE-001 record whole (and how many there are) — read-only evidence */
+    if (!setupOk) { const L = window.__recoveryStale || [], last = L.length ? JSON.stringify(L[L.length - 1]) : 'none'; diag.push('RECOVERY-STALE-001 records=' + L.length + ' newest=' + (last.length > 6000 ? last.slice(0, 6000) + '…(truncated)' : last)); }
+    check('Setup: this backed import succeeded and its protected record is the exact pre-import world', setupOk, diag.join(' | '));
 
     await prepare(731);
     const priorSolar = __planet.p.solar;

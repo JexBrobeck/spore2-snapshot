@@ -451,32 +451,44 @@
   // The live graph can be changed by a player action even while the clock is held.
   // Capture the complete tree within one event turn, before any storage work yields.
   const captureIdentity = g => hash(g) + ':' + hash({ captureSettings: g.settings });
-  /* RECOVERY-STALE-001: a bounded, read-only record of which fields differ between the captured and the current snapshot. It walks the two
-     existing objects (no new snapshot, no simulation), lists up to 24 differing paths three levels deep, and keeps the last 8 records in
-     window.__recoveryStale. Nothing reads it back; the recovery decision does not depend on it. */
-  function staleTrace(phase, a, b, sameRequest, ms) {
+  /* RECOVERY-STALE-001 (r2: RST-F01..F03). Two parts, kept apart on purpose:
+     - AUTHORITATIVE: the two identity components the decision actually compared — the world hash and the captured-settings hash taken
+       at capture and at the failed check (passed in; never recomputed later from retained objects) — plus the request check. When the
+       request no longer matches, no current snapshot exists and none is invented.
+     - BEST-EFFORT localization: up to 24 field paths three levels deep where the captured and current snapshots differ. Subtrees are
+       hashed out of the save's own substitution context, Maps/Sets/typed arrays are atomic leaves, a differing subtree whose children
+       show nothing is kept as "<path> (unresolved)", and the walk stops after 250 ms. It is a pointer, not an exhaustive explanation.
+     Read-only: nothing reads the record back and the recovery decision does not depend on it. The last 8 records stay in window.__recoveryStale. */
+  function staleTrace(phase, cap, cur, ms) {
     try {
-      const paths = [];
-      const walk = (x, y, at, depth) => {
-        if (paths.length >= 24) return;
-        if (hash({ v: x }) === hash({ v: y })) return;
-        const obj = v => v && typeof v === 'object' && !ArrayBuffer.isView(v);
-        if (depth >= 3 || !obj(x) || !obj(y)) { paths.push(at); return; }
-        const keys = new Set([...Object.keys(x), ...Object.keys(y)]);
-        for (const k of keys) { if (typeof x[k] === 'function' || typeof y[k] === 'function' || (!at && k === 'when')) continue; /* the save time is not part of the identity */ walk(x[k], y[k], at ? at + '.' + k : k, depth + 1); }
-      };
-      if (b) walk(a, b, '', 0);
-      const owed = g => ((g && g.system && g.system.bodies) || []).map((q, i) => (q.claimed && q.planet && q.planet._half ? i : -1)).filter(i => i >= 0);
-      const rec = { phase, ms: Math.round(ms), sameRequest, worldHash: b ? hash(a) === hash(b) : null, settingsHash: b ? hash({ s: a.settings }) === hash({ s: b.settings }) : null,
-        goals: b ? hash({ g: a.settings && a.settings.goals }) === hash({ g: b.settings && b.settings.goals }) : null,
-        speed: b ? [a.settings && a.settings.speed, b.settings && b.settings.speed] : null, t: b ? [a.system && a.system.t, b.system && b.system.t] : null,
-        bank: b ? [a.bank, b.bank] : null, owed: b ? [owed(a), owed(b)] : null, paths };
+      const rec = { phase, ms: Math.round(ms), sameRequest: cur.sameRequest, authoritative: null, localization: null };
+      if (cur.sameRequest) {
+        rec.authoritative = { worldEqual: cur.world === cap.world, settingsEqual: cur.settings === cap.settings, world: [cap.world, cur.world], settings: [cap.settings, cur.settings] };
+        const a = cap.g, b = cur.g, t0 = performance.now(), paths = []; let truncated = null;
+        const atomic = v => !v || typeof v !== 'object' || ArrayBuffer.isView(v) || v instanceof Map || v instanceof Set;
+        const walk = (x, y, at, depth) => {
+          if (truncated) return;
+          if (paths.length >= 24) { truncated = 'paths'; return; }
+          if (performance.now() - t0 > 250) { truncated = 'time'; return; }
+          if (hash({ v: x }) === hash({ v: y })) return;
+          if (depth >= 3 || atomic(x) || atomic(y) || Array.isArray(x) !== Array.isArray(y)) { paths.push(at || '(root)'); return; }
+          const before = paths.length, keys = new Set([...Object.keys(x), ...Object.keys(y)]);
+          for (const k of keys) { if (typeof x[k] === 'function' || typeof y[k] === 'function' || (!at && k === 'when')) continue; walk(x[k], y[k], at ? at + '.' + k : k, depth + 1); if (truncated) break; }
+          if (!truncated && paths.length === before) paths.push((at || '(root)') + ' (unresolved)');
+        };
+        walk(a, b, '', 0);
+        const owed = g => ((g && g.system && g.system.bodies) || []).map((q, i) => (q.claimed && q.planet && q.planet._half ? i : -1)).filter(i => i >= 0);
+        rec.localization = { bestEffort: true, paths, truncated, msWalk: Math.round(performance.now() - t0),
+          t: [a.system && a.system.t, b.system && b.system.t], bank: [a.bank, b.bank], owed: [owed(a), owed(b)],
+          speed: [a.settings && a.settings.speed, b.settings && b.settings.speed] };
+      }
       const L = window.__recoveryStale || (window.__recoveryStale = []); L.push(rec); if (L.length > 8) L.shift();
     } catch (e) { /* diagnostics must never affect the import */ }
   }
   function captureRecovery() {
     const g = snapshot();
-    return { g, sum: summary(g), text: freeze(g), identity: captureIdentity(g) };
+    const world = hash(g), settings = hash({ captureSettings: g.settings }); /* RST-F01: the components of captureIdentity(g), kept for the trace */
+    return { g, sum: summary(g), text: freeze(g), identity: world + ':' + settings, world, settings };
   }
 
   async function saveRecovery(capture, stillCurrent) {
@@ -650,9 +662,11 @@
            read from the same two snapshots the comparison used — the captured one and the current one — never from extra simulation. */
         const t0 = performance.now();
         const stillCurrent = phase => {
-          const sameRequest = request === importRequest; let g2 = null;
-          const ok = sameRequest && captureIdentity(g2 = snapshot()) === capture.identity;
-          if (!ok) staleTrace(phase || 'unnamed', capture.g, g2, sameRequest, performance.now() - t0);
+          /* same decision as request === importRequest && captureIdentity(snapshot()) === capture.identity, with its components named (RST-F01) */
+          if (request !== importRequest) { staleTrace(phase || 'unnamed', capture, { sameRequest: false }, performance.now() - t0); return false; }
+          const g2 = snapshot(), world = hash(g2), settings = hash({ captureSettings: g2.settings });
+          const ok = world + ':' + settings === capture.identity;
+          if (!ok) staleTrace(phase || 'unnamed', capture, { sameRequest: true, g: g2, world, settings }, performance.now() - t0);
           return ok;
         };
         result = await saveRecovery(capture, stillCurrent);
