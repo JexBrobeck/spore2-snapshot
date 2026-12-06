@@ -33,7 +33,9 @@ module.exports = async (page, log) => {
         state: Saves.hash({ x: b.planet.snapshot() }), rng: JSON.stringify(Array.from(b.planet.rs || [])), jd: Saves.hash({ j: b.planet._jd || null }),
         events: Saves.hash({ e: [b.planet.events || null, b.planet.fightLog || null, b.planet.battles || null] }),
         visits: window.__roamers.get(b.planet) ? window.__roamers.get(b.planet).visits : null })).filter(Boolean),
-      game: () => Saves.hash(Saves.snapshot()), /* the whole save: every world, bank, unlocked powers, calendar, settings */
+      /* SSA-F06: Saves.hash skips the top-level when/settings/meta, so the save is identified the way the recovery code does it: the authoritative
+         hash plus a separate hash of the captured settings (goals, speed, player) */
+      game: () => { const g = Saves.snapshot(); return Saves.hash(g) + ':' + Saves.hash({ captureSettings: g.settings }); },
       clock: () => ({ t: S().t, bank: window.__sys().bank, creative: window.__sys().creative }),
       full: () => ({ worlds: G.worlds(), owed: G.owed(), game: G.game(), clock: G.clock() }),
       legend: () => byId('legend').textContent.replace(/\s+/g, ' '),
@@ -194,6 +196,17 @@ module.exports = async (page, log) => {
     const act = await replace(id, setup.home);
     check(`G-06 At a completed boundary #${id} (confirmed the player's way) still replaces the planet`, act.how !== 'direct' && act.done && act.replaced && !act.refused, act);
   }
+
+  /* ---- G-08 oracle self-test (SSA-F06): a change to a captured setting alone must change the save identity ---- */
+  const o = await page.evaluate(() => {
+    const G = window.__G, key = 'spore2.player', old = localStorage.getItem(key);
+    const a = G.game(); localStorage.setItem(key, (old || '') + '-ssa-f06'); const b = G.game();
+    if (old === null) localStorage.removeItem(key); else localStorage.setItem(key, old); const c = G.game();
+    const plainA = Saves.hash(Saves.snapshot()); localStorage.setItem(key, (old || '') + '-ssa-f06'); const plainB = Saves.hash(Saves.snapshot());
+    if (old === null) localStorage.removeItem(key); else localStorage.setItem(key, old);
+    return { detected: a !== b, restored: a === c, plainHashBlind: plainA === plainB };
+  });
+  check('G-08 The save-identity oracle sees a settings-only change (which the plain Saves.hash cannot), and returns when it is undone', o.detected && o.restored && o.plainHashBlind, o);
 
   /* ---- G-07 whole-system replacement stays legal while a step is pending, and ends the old lifecycle ---- */
   const e = await page.evaluate(async () => {
