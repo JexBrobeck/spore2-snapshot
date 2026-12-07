@@ -1,0 +1,8 @@
+PASS Town view opens on the walled town — expected town view, measured town true
+PASS The great work is named by its parts — expected platform, flame in the name, measured Tester's stepped pyramid on a stepped platform, carved all over with the people's stories, crowned with an undying flame at Belbel
+PASS The ruined wall says it fell (card text) — expected "fell into ruin", measured Stone wall with 9 towers: built after 3 raids got through; fell into ruin in year 1522
+PASS Town view draws within budget with ruins and a composed work — expected p90 < 40 ms a frame, measured median 16.5 ms, p90 38.6 ms (frame wait)
+PASS No errors on the page — expected none, measured none
+5 passed, 0 failed
+page errors: none
+runner: 5 passed, 0 failed (logged counts) — ok: every check passed
