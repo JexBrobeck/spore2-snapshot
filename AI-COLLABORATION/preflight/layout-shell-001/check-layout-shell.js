@@ -881,9 +881,12 @@ module.exports = async (page, log, meta) => {
         const speeds = [...t.querySelectorAll('button,[role="button"]')].filter(e => /\d\s*[x×]|speed|slow|fast/i.test(L.name(e)));
         const slow = speeds[0], fast = speeds[speeds.length - 1];
         if (slow && fast && slow !== fast) {
-          await setSpeed(1); await setPlay(true); const ds = await advance(1400, 5200);
-          await setSpeed(64); const df = await advance(1400, 5200); await setPlay(false);
-          tOut.speeds = { ds, df, changes: df > ds * 1.15 && df > 0 };
+          /* DIR-D247: advance() stops at the FIRST year tick, so it reads 1 at every speed and could never show a pace
+             difference. The pace is years over a fixed wall window instead. */
+          const yearsIn = async ms => { const y0 = year(); await sleep(ms); return +(year() - y0); };
+          await setSpeed(1); await setPlay(true); const ds = await yearsIn(3000);
+          await setSpeed(64); const df = await yearsIn(3000); await setPlay(false);
+          tOut.speeds = { ds, df, windowMs: 3000, changes: df > ds * 1.15 && df > 0 };
         } else tOut.speeds = { ds: null, df: null, changes: null, why: 'fewer than two speed controls' };
         const deep = [...t.querySelectorAll('button,[role="button"]')].find(e => /deep/i.test(L.name(e)));
         if (deep) {
@@ -1265,16 +1268,20 @@ module.exports = async (page, log, meta) => {
       const L = window.__ls;
       const targets = [document.getElementById('advicetext'), document.querySelector('.fr-advice'), document.querySelector('.fr-story'), document.querySelector('.fr-atlas'), document.getElementById('minimap')].filter(Boolean);
       if (!targets.length) return { measured: false };
-      let muts = 0; const mo = new MutationObserver(m => { muts += m.length; }); for (const t of targets) mo.observe(t, { childList: true, characterData: true, subtree: true, attributes: true });
+      /* DIR-D247: each mutation is stamped from the hold's start, so a render left over from the previous tap can be told
+         apart from one that happens under the finger. */
+      let muts = 0, holdAt = 0; const times = [];
+      const mo = new MutationObserver(m => { muts += m.length; times.push(Math.round(performance.now() - holdAt)); }); for (const t of targets) mo.observe(t, { childList: true, characterData: true, subtree: true, attributes: true });
       const c = L.activeWorld().rect;
       const x = Math.round(c.left + c.width / 2), y = Math.round(c.top + c.height / 2);
       const map = document.getElementById('map') || document.body;
+      holdAt = performance.now();
       map.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 71, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: y, buttons: 1 }));
       await new Promise(r => setTimeout(r, 900));
       map.dispatchEvent(new PointerEvent('pointerup', { pointerId: 71, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: y, buttons: 0 }));
       await new Promise(r => setTimeout(r, 500));
       mo.disconnect();
-      return { measured: true, muts, surfaces: targets.length };
+      return { measured: true, muts, times: times.slice(0, 8), surfaces: targets.length };
     });
     assert('S-05.norewrite', rewrite.measured ? rewrite.muts === 0 : null, J(rewrite));
 
