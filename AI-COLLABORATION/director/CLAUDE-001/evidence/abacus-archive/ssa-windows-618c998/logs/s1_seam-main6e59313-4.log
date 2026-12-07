@@ -1,0 +1,29 @@
+S1 seam at 430x932
+PASS S1-01 a tap is one activation, one selection, and no descent — {"acts":1,"desc":0,"view":"surface->surface","last":"tap","probe":true}
+PASS S1-02 a deliberate double tap is one committed descent — the live view went deeper — {"from":"surface","to":"close","desc":1,"acts":2}
+PASS S1-03 the descent opens the FIRST tap's cell, across a cell boundary — {"dispatched":[{"i":59,"j":35},{"i":60,"j":35}],"opened":{"i":59,"j":35},"view":"close","desc":1}
+PASS S1-04 a 24 px repeat that crosses a cell boundary still opens the first cell — {"dispatched":[{"i":59,"j":35},{"i":60,"j":35}],"opened":{"i":59,"j":35},"view":"close","desc":1}
+PASS S1-05 the live pair cutoff, measured by bisection, is the radius the page ships — {"pairs_up_to":30,"refuses_at":31}
+PASS S1-06 of 30/40/48/60/80 the smallest that pairs every repeat and refuses every second selection is the live one — {"delivered":{"4":true,"8":true,"12":true,"16":true,"20":true,"24":true,"56":false,"72":false,"96":false,"128":false},"table":[{"R":30,"matches":true},{"R":40,"matches":true},{"R":48,"matches":true},{"R":60,"matches":false},{"R":80,"matches":false}],"smallest":30,"measured":30}
+PASS S1-07 two intentional selections 60 and 96 px apart are two taps, never a descent — [{"d":60,"pairs":false,"acts":2,"view":"surface"},{"d":96,"pairs":false,"acts":2,"view":"surface"}]
+PASS S1-08 the pair window is event time in both directions — {"farApartInEventTime":{"desc":0,"view":"surface"},"closeInEventTime":{"desc":1,"view":"close"}}
+PASS S1-09 a refused request (camera locked) is neither a descent nor an activation, and the same pair zooms once the lock is over — {"lockedForMs":704,"attempts":[830,876,704],"zoomWhileLocked":[10.2,10.2],"atLock":{"view":"surface","desc":0,"acts":1,"last":"tap"},"afterLock":{"view":"surface","desc":0,"acts":2,"last":"zoom","tz":[10.2,12]}}
+PASS S1-10 a double tap that only zooms is not a descent — {"view":"surface","tz":[7.79,12],"desc":0,"acts":2,"last":"zoom"}
+PASS S1-11 a drag between two taps ends the pair, so the second tap is a new one — {"view":"surface","desc":0,"acts":2}
+PASS S1-12 a pinch between two taps ends the pair, so the second tap is a new one — {"view":"surface","desc":0,"acts":2,"tz":1.04}
+PASS S1-13 the 3D canvas keeps the map's contract (first cell, committed descent, and the opened Patch) — {"view":"globe->close","desc":1,"picks":[3960,3961],"first":{"i":72,"j":27},"second":{"i":73,"j":27},"recorded":{"i":71,"j":27},"patch":{"i":71,"j":27,"subjects":[],"world":[]},"firstPick":3959,"from":[177,701],"firstTapAt":[177,701]}
+PASS S1-17 (A01) a drag between two taps on the 3D canvas ends the pair, so the second tap is a new one — {"view":"globe->globe","desc":0,"acts":2}
+PASS S1-18 (A02) two fingers lifted without moving are not a tap on the 3D canvas — {"view":"globe","desc":0,"acts":0}
+PASS S1-18 (A02) one pinch move of exactly the 8 px the old guard waved through is not a tap either — {"view":"globe","desc":0,"acts":0}
+PASS S1-19 (A03) a zoom button ends the pending 3D pair — {"err":null,"view":"globe","on3d":true,"desc":0,"acts":2}
+PASS S1-19 (A03) a view change ends the pending 3D pair — {"err":null,"view":"globe","on3d":true,"desc":0,"acts":2}
+PASS S1-19 (A03) a world replacement ends the pending 3D pair — {"err":null,"view":"globe","on3d":true,"desc":0,"acts":2}
+PASS S1-19 (A03) a disable and re-enable ends the pending 3D pair — {"err":null,"view":"globe","on3d":true,"desc":0,"acts":2}
+PASS S1-19 (A03b) an ordinary non-navigation button ends the pair, so the next tap makes a new selection — {"err":null,"note":"sheet opened then closed","view":"globe","acts":1,"last":"tap","desc":0,"then":{"view":"close","desc":1},"cell":4643}
+PASS S1-19 (A03b) a wheel zoom that keeps the view ends the pair, so the next tap makes a new selection — {"err":null,"note":"globe->globe","view":"globe","acts":1,"last":"tap","desc":0,"then":{"view":"close","desc":1},"cell":4348}
+PASS S1-14 a second pointer neither overwrites the tap nor presses the button — {"fingers":[1,2],"button":"play","pressed":["true","true"],"tray":[null,null]}
+PASS S1-15 a lost pointer capture releases the finger and the canvas pointer (event injected, no CDP equivalent) — {"down":{"f":1,"p":1,"ids":[97]},"after":{"f":0,"p":0},"busy":false}
+PASS S1-16 the seam is a read-only reading: populated and nested snapshots are frozen, and an older one does not move — {"live":{"acts":86,"last":"descend","atLen":60,"d":{"n":21,"i":28,"j":30},"frozen":true},"ro":{"acts":86,"atLen":60,"sameAt":true,"d":21,"forged":false,"pushed":0,"before":{"acts":86,"atLen":60,"at":[43022,45504,45805,48156,48494,50885,51166,51699,51982,52515,52815,53366,53649,54182,54465,55004,55300,55833,56100,56603,57561,59953,60296,61745,61993,63046,63352,64835,65075,66032,66391,67692,68882,69132,70201,70515,71049,71649,72804,73383,80240,81393,84734,87365,95502,96643,99026,100139,102502,105330,107681,109089,111178,113095,114489,117379,119281,120469,124833,125135],"d":21}},"after":{"sameObjectA":false,"sameObjectD":false,"oldActs":86,"nowActs":88,"oldAtLen":60,"nowAtLen":60,"oldDn":21,"nowDn":22,"oldFrozen":true}}
+25 passed, 0 failed
+page errors: none
+runner: 25 passed, 0 failed (returned counts) — ok: every check passed
