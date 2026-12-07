@@ -1080,6 +1080,17 @@ module.exports = async (page, log, meta) => {
     const caps = drv.caps;
     const O = ORACLES(page, { source: 'game' });
     await O.arm();
+    /* DIR-D244: this fixture save is in town, and the pinch matrix leaves the camera at the top of its range, which the
+       product shows as town again — so S-05.tap was tapping canvas#map in a view where a tap opens the people on the
+       tile and counts no activation. The drag, double-tap and tap asserts are about the surface map: put the page back
+       on it through the app's own control before them, and again after the double-tap, which descends into a cell. */
+    const views = [];
+    const toSurface = async label => {
+      const before = await rq(() => (window.__sys ? __sys().view : null));
+      if (before !== 'surface') { await rq(() => { const b = document.querySelector('#views [data-v="surface"]'); if (b) b.click(); }); await s(800); }
+      const now = await rq(() => (window.__sys ? __sys().view : null));
+      const row = { label, before, now }; views.push(row); return row;
+    };
     const centre = await rq(() => { const r = window.__ls.activeWorld().rect; return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; });
     const unmiss = o => (o && o.missing ? o.missing : []);
     /* three-state AND: any false fails; otherwise an unobservable term makes the whole claim INCONCLUSIVE */
@@ -1143,6 +1154,7 @@ module.exports = async (page, log, meta) => {
     assert('S-05.pinchIn', pinIn.ok, J(pinIn.row || null));
     assert('S-05.pinchBoundary', hi.ok === null && lo.ok === null ? (caps.multitouch ? false : null) : !!(hi.ok || lo.ok), J({ hi: hi.row || null, lo: lo.row || null }));
 
+    await toSurface('before the drag');
     /* drag: the camera really moves; nothing is selected (the fixture's FX.drag predicate) */
     let dragRow = { delivered: false };
     if (caps.multitouch) {
@@ -1193,6 +1205,7 @@ module.exports = async (page, log, meta) => {
     }
     assert('S-05.doubletap', caps.multitouch ? (dtRow.delivered ? dtRow.ok === true : null) : null,
       J({ ...dtRow, note: 'the descent must land on the FIRST tapped cell, not the second, and must actually zoom; a changed year or hash is never accepted here' }));
+    await toSurface('after the double-tap');
 
     /* guard: one finger released while the other is held past 350 ms — no activation, and the guard holds */
     let guardRow = { delivered: false };
@@ -1233,7 +1246,7 @@ module.exports = async (page, log, meta) => {
     const tap = await drv.tap(centre.x, centre.y);
     await s(500);
     const t1 = await O.collect();
-    tapRow = { delivered: tap.delivered, delta: O.activationDelta(t0, t1), once: O.exactlyOnce(t0, t1), missing: unmiss(t1) };
+    tapRow = { delivered: tap.delivered, delta: O.activationDelta(t0, t1), once: O.exactlyOnce(t0, t1), missing: unmiss(t1), view: views };
     assert('S-05.tap', tap.delivered ? tapRow.once : null, J({ ...tapRow, note: 'exactly one activation for one tap, counted, not inferred from trays left visible' }));
 
     /* no DOM rewrite under a finger */
@@ -1254,6 +1267,10 @@ module.exports = async (page, log, meta) => {
     });
     assert('S-05.norewrite', rewrite.measured ? rewrite.muts === 0 : null, J(rewrite));
 
+    /* the surface tap above selects a place and the tray that opens belongs to it, not to the long press: clear it
+       first, so the long press is judged on its own (DIR-D244 setup hygiene, not a relaxation of the assert) */
+    await rq(() => { window.__lsShell.setTray(null); });
+    await s(400);
     /* long press on the Time dock button toggles play exactly once and opens no tray */
     const lpRow = await rq(async () => {
       const L = window.__ls;
@@ -1499,8 +1516,72 @@ module.exports = async (page, log, meta) => {
     const unmarked = frozen.filter(f => f.present && !f.marked), absent = frozen.filter(f => !f.present);
     merge('S-09.inventory', unmarked.length ? false : absent.length ? null : true, J({ frozen, unmarked, absent, discovered: inv.names }));
     const paths = [];
+    const tabTo = async (test, max) => {
+      for (let k = 0; k < max; k++) {
+        await page.keyboard.press('Tab');
+        const hit = await rq(() => { const a = document.activeElement; if (!a) return {}; const d = a.dataset || {};
+          return { danger: d.danger || null, dock: d.dock || null, tab: d.tab || null, top: a.hasAttribute('data-topline'), text: (a.textContent || '').trim().slice(0, 24) }; });
+        if (test(hit)) return { found: true, steps: k + 1, hit };
+      }
+      return { found: false };
+    };
+    /* DIR-D244: the two retiring actions (DIR-D179) get no keyboard route onto the map. They are reached with real
+       Tab/Enter, exactly the walk S-09.reachKeys measures, never by focusing them from script. */
+    const keyWalk = async nm => {
+      await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
+      if (/^kill species$/i.test(nm)) {
+        const d = await tabTo(h => h.dock === 'experiment', 100);
+        if (!d.found) return { ok: false, why: 'no Experiment dock entry on the Tab path' };
+        await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+        const k = await tabTo(h => h.danger === nm, 90);
+        return { ok: k.found, steps: k.steps, via: 'dock Experiment' };
+      }
+      const t = await tabTo(h => h.top, 80);
+      if (!t.found) return { ok: false, why: 'no topline on the Tab path' };
+      await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+      const p = await tabTo(h => h.tab === 'planet', 60);
+      if (!p.found) return { ok: false, why: 'no Planet section on the Tab path' };
+      await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+      const w = await tabTo(h => h.danger === nm, 90);
+      return { ok: w.found, steps: w.steps, via: 'topline and Planet' };
+    };
     for (let i = 0; i < inv.count; i++) {
       if (i > 0) await fresh();
+      const nm = await rq(idx => { const d = document.querySelectorAll('[data-danger]')[idx]; return d ? (d.dataset.danger || '') : ''; }, i);
+      const retiring = /^(kill species|wipe out all life)$/i.test(nm);
+      const walk = retiring ? await keyWalk(nm) : null;
+      if (walk && !walk.ok) { paths.push({ i, name: nm, reached: false, walk }); merge('S-09.paths', false, J({ i, nm, walk })); continue; }
+      if (retiring) {
+        const a0 = await rq(() => window.__ls.authority());
+        if (/^kill species$/i.test(nm)) {
+          /* Enter arms the tool, Escape puts it down: no map application, nothing spent, the world unchanged */
+          await page.keyboard.press('Enter'); await page.waitForTimeout(450);
+          /* this build's kill tool answers Enter by opening its existing confirmation (the weapon arms only after that
+             dialog is accepted), so both routes are recorded; either way nothing is applied and Escape leaves neither
+             a dialog nor an armed tool behind. */
+          const state = await rq(() => { const L = window.__ls, d = document.querySelector('[data-danger="Kill species"]');
+            const m = L.V('[role="dialog"][aria-modal="true"]')[0] || L.V('.fr-confirm').filter(L.vis)[0] || null; window.__lsModal = m;
+            return { armed: d && d.getAttribute('aria-pressed'), modal: !!m, label: m ? String(m.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) : '' }; });
+          await page.keyboard.press('Escape'); await page.waitForTimeout(450);
+          const after = await rq(() => ({ a: window.__ls.authority(), pressed: (document.querySelector('[data-danger="Kill species"]') || {}).getAttribute('aria-pressed'),
+            closed: !(window.__lsModal && window.__ls.vis(window.__lsModal)) }));
+          const ok = (state.armed === 'true' || state.modal) && after.pressed === 'false' && after.closed && J(after.a) === J(a0);
+          merge('S-09.paths', ok, J({ i, nm, walk, state, after, note: 'Enter arms the tool or opens its existing confirmation; Escape leaves nothing armed and no dialog, world unchanged. keyboard map-application not required for retiring tools (DIR-D179/D244)' }));
+          paths.push({ i, name: nm, reached: true, walk, state, after });
+        } else {
+          /* Enter opens its existing confirmation, Escape closes it, nothing commits */
+          await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+          const openM = await rq(() => { const L = window.__ls; const m = L.V('[role="dialog"][aria-modal="true"]')[0] || L.V('.fr-confirm').filter(L.vis)[0] || null; window.__lsModal = m;
+            return { modal: !!m, label: m ? String(m.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) : '' }; });
+          await page.keyboard.press('Escape'); await page.waitForTimeout(450);
+          const after = await rq(() => ({ a: window.__ls.authority(), closed: !(window.__lsModal && window.__ls.vis(window.__lsModal)) }));
+          const ok = !!(openM.modal && after.closed && J(after.a) === J(a0));
+          merge('S-09.paths', ok, J({ i, nm, walk, open: openM, after, note: 'Enter opens its existing confirmation, Escape closes it, world unchanged. keyboard map-application not required for retiring tools (DIR-D179/D244)' }));
+          merge('S-09.name', !!(openM.label && openM.label.length > 3), J({ i, label: openM.label }));
+          paths.push({ i, name: nm, reached: true, walk, open: openM, after });
+        }
+        continue;
+      }
       /* reach the path with a real keyboard, never a synthetic click */
       const reach = await rq(async idx => {
         const L = window.__ls;
@@ -1567,15 +1648,6 @@ module.exports = async (page, log, meta) => {
     /* DIR-D239: reachability is measured on the real input paths, once by touch and once by keyboard, never by
        focusing the control from script. The two destructive actions live in the Experiment tray and the World
        sheet's Planet section; if either is off every path, these read false even though the control exists. */
-    const tabTo = async (test, max) => {
-      for (let k = 0; k < max; k++) {
-        await page.keyboard.press('Tab');
-        const hit = await rq(() => { const a = document.activeElement; if (!a) return {}; const d = a.dataset || {};
-          return { danger: d.danger || null, dock: d.dock || null, tab: d.tab || null, top: a.hasAttribute('data-topline'), text: (a.textContent || '').trim().slice(0, 24) }; });
-        if (test(hit)) return { found: true, steps: k + 1, hit };
-      }
-      return { found: false };
-    };
     await fresh();
     const reachTouch = await (async () => {
       const pt = await rq(() => { const b = document.querySelector('[data-dock="experiment"]'); if (!b) return null; const r = b.getBoundingClientRect(); return window.__ls.vis(b) ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null; });
