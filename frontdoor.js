@@ -30,10 +30,16 @@
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
     stage.appendChild(modal);
-    let confirmAction = null;
-    function closeConfirm() { modal.hidden = true; confirmAction = null; }
+    let confirmAction = null, confirmOpener = null;
+    function closeConfirm(restore) { modal.hidden = true; confirmAction = null;
+      const back = restore && confirmOpener; confirmOpener = null;
+      if (back && back.isConnected) { try { back.focus({ preventScroll: true }); } catch (e) {} } }
     function ask(q, actionLabel, onAction, stayLabel) {
       confirmAction = onAction;
+      /* S-09: the dialog names the control that opened it, so closing can return the keyboard there. */
+      const a = document.activeElement;
+      if (a && a.closest && a !== modal && !modal.contains(a) && a.closest('[data-danger],[data-confirm]')) {
+        confirmOpener = a; try { a.dataset.lsOpener = '1'; } catch (e) {} }
       modal.innerHTML = '<div class="fr-confirm-card"><b></b><p>' + esc(q) + '</p>' +
         '<div class="fr-confirm-row"><button type="button" data-cf="no">' + esc(stayLabel || 'Cancel') + '</button>' +
         '<button type="button" data-cf="yes">' + esc(actionLabel) + '</button></div></div>';
@@ -48,7 +54,17 @@
       closeConfirm();
       if (go && act) act();
     });
-    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !modal.hidden) { ev.preventDefault(); closeConfirm(); } });
+    /* S-09: the modal owns Escape while it is open, and claims it in the capture phase so the tray or armed state
+       behind it cannot close first and take the opener's focus with it. */
+    document.addEventListener('keydown', ev => { if (ev.key !== 'Escape' || modal.hidden) return; ev.preventDefault(); ev.stopImmediatePropagation(); closeConfirm(true); }, true);
+    /* S-09: Tab stays inside the dialog while it is open. */
+    modal.addEventListener('keydown', ev => {
+      if (ev.key !== 'Tab') return;
+      const f = [...modal.querySelectorAll('button')].filter(b => !b.disabled);
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement), last = f.length - 1;
+      const n = ev.shiftKey ? (i <= 0 ? last : i - 1) : (i < 0 || i === last ? 0 : i + 1);
+      ev.preventDefault(); try { f[n].focus(); } catch (e) {} });
 
     /* ---------- CL-014: display-time grammar (recorded text is never rewritten) ---------- */
     const tidy = t => String(t == null ? '' : t)

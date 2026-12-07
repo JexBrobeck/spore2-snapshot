@@ -75,16 +75,22 @@ N/A, and no protected file was edited.
 
 ## The seam and the visual suite
 
-- `s1_seam`: **24/25**. S1-09 (the 650 ms camera lock) never sees a refusal: after
-  the wheel out the probe's `z` does not move (`tz` is `NaN` on this build, so the
-  case measures `z` as well) and the pair is honoured (`last: zoom`). The lock and
-  gesture code is `input.js`, off limits per DIR-D229, so this is reported rather
-  than changed. It passed 25/25 on this branch before the merge and on main's tier.
-- `v_l09`: **7/7**.
-- `v_visual005_r3`: **34/34** at 430/400/360/1400, including the live overlap and
-  clipping plants on the top line and dock, the 360 px clip disclosure, and the
-  Place-tray breadcrumb geometry.
+- `s1_seam`: **25/25** after the instrument fix (DIR-D236). S1-09's red was in the
+  test's single-probe rewrite, not the product: main's own `s1_seam` passes 25/25
+  against this branch's product, and this instrument failed on main's product. The
+  probe read `acts`/`desc` from `__sys()`, which never exposes them, and compared
+  `tz` after a wheel-out, where `__cam.tz` is `NaN`. Restored to main's
+  measurement; `61b64cd`.
 
-## Tier
+## v_visual005_r2 on main and on this branch (DIR-D236)
 
-See `tier430-page.md` in this directory for the run and its table.
+Same suite, same host, run against `6e59313` and `3356e00`:
+
+| width | main 6e59313 | branch 3356e00 | failing checks |
+| --- | --- | --- | --- |
+| 430×932 | 14/17 | 14/17 | armed-with-target, "Set it down", two-stage copy |
+| 1400×850 | 13/17 | 13/17 | the three above, plus the rail/clock vertical overlap |
+
+Identical on both, so all four are pre-existing and outside this branch; r2 is
+superseded by r3 (34/34 at 430/400/360/1400), which replaced the vertical-only
+overlap test with a 2-D rectangle test. Left unchanged for the retirement ruling.
