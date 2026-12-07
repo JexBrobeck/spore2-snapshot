@@ -490,6 +490,17 @@ module.exports = async (page, log, meta) => {
       case 'noop': { const p = document.getElementById('play'); if (!p) return done('no play control', false); p.addEventListener('click', e => { e.stopImmediatePropagation(); e.preventDefault(); }, true); return done('the play control made inert', true); }
       case 'jdup': { const iv = setInterval(() => { const t = L.openTray(); if (t && /journal/i.test(L.name(t)) && !t.querySelector('[data-lsdup]')) { const d = document.createElement('div'); d.setAttribute('data-lsdup', '1'); d.textContent = 'Copied into the journal'; t.appendChild(d); clearInterval(iv); } }, 120); return done('a duplicate Journal entry appended', true); }
       case 'bannernel': { const iv = setInterval(() => { const live = document.querySelectorAll('.fr-banner'); if (live.length === 1) window.__banner && window.__banner('kept alive', 'info'); }, 900); return done('a banner kept alive so it never expires', !!iv); }
+      /* DIR-D245 §2.3: negative controls for the retiring tools and the placement group. PLANT=n01..n07, never in a tier;
+         each must turn exactly its own assertion red. */
+      case 'n01': { document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-danger]')) e.stopImmediatePropagation(); }, true); return done('the front door no longer asks on a [data-danger] activation', true); }
+      case 'n02': { document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const m = document.querySelector('.fr-confirm'); if (!m) return; m.remove(); e.preventDefault(); e.stopImmediatePropagation(); }, true); return done('Escape closes the confirmation without restoring focus', true); }
+      case 'n03': { document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); const m = b && b.closest('.fr-confirm');
+        if (!b || !m || !/cancel|stay|no/i.test(b.textContent || '')) return; e.preventDefault(); e.stopImmediatePropagation();
+        const d = document.querySelector('[data-danger="Kill species"]'); if (d) { const l = d.dataset.danger; d.dataset.danger = 'asked'; try { d.click(); } finally { d.dataset.danger = l; } } }, true); return done('Cancel commits the action', true); }
+      case 'n04': { window.addEventListener('resize', () => { const t = document.getElementById('tools'); if (t && !document.getElementById('tools-dup')) { const c = t.cloneNode(true); c.id = 'tools-dup'; t.parentElement.appendChild(c); } }); return done('a duplicate row appended on resize', true); }
+      case 'n05': { window.addEventListener('resize', () => { const t = document.getElementById('tools'); if (!t) return; t.replaceWith(t.cloneNode(true)); }); return done('the row replaced by a copy on resize', true); }
+      case 'n06': { const iv = setInterval(() => { const b = document.querySelector('[data-tool="raise"]'); if (b && window.__lsTray === 'experiment' && b.getAttribute('aria-pressed') === 'false') b.click(); }, 300); return done('opening the tray arms a tool', !!iv); }
+      case 'n07': { window.addEventListener('resize', () => { if (window.__planet) window.__planet.year += 25; }); return done('the world advances on resize', true); }
       case 'focuswrong': { const iv = setInterval(() => { const m = L.V('[role="dialog"][aria-modal="true"]')[0]; if (m && m.contains(document.activeElement)) document.body.focus(); }, 80); return done('focus pulled out of the modal', !!iv); }
       case 'notrap': { window.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); document.body.focus(); } }, true); return done('Tab taken out of the modal', true); }
       case 'cancelacts': { window.addEventListener('click', e => { const no = e.target.closest && e.target.closest('[data-cf="no"]'); if (no) no.dataset.cf = 'yes'; }, true); return done('Cancel announcing itself as the confirm, so the app commits what it should not', true); }
@@ -1589,30 +1600,30 @@ module.exports = async (page, log, meta) => {
       merge('S-09.' + key + '.shiftTab', left !== nm && backTo === nm, J({ left, backTo }));
       await page.keyboard.press('Enter'); await page.waitForTimeout(500);
       const d1 = await dialogNow();
-      let armed = await armedNow();
-      if (key === 'kill' && !/true/.test(String(armed)) && d1.modal) {
-        /* the front door's dialog puts focus on Cancel: its action is reached with real Tab presses, then Enter.
-           The key count is recorded because the product asks before it arms (frontdoor.js:203). */
-        let actionTabs = 0, onAction = false;
-        for (let k = 0; k < 4; k++) { await page.keyboard.press('Tab'); actionTabs++; await page.waitForTimeout(80);
-          onAction = await rq(n => { const el = document.activeElement; return !!(el && (el.textContent || '').trim().toLowerCase().includes(String(n).toLowerCase())); }, nm);
-          if (onAction) break; }
-        await page.keyboard.press('Enter'); await page.waitForTimeout(500); armed = await armedNow();
-        d1.actionTabs = actionTabs; d1.onAction = onAction;
-      }
-      merge('S-09.' + key + '.activation', key === 'kill' ? /true/.test(String(armed)) : !!d1.modal,
-        J({ nm, key, dialog: d1, armed, note: key === 'kill' ? 'the key path must leave the tool armed' : 'Enter must open the existing confirmation' }));
-      /* Escape is one press per layer (dialog, then tray): the presses are recorded, and the end state is what counts */
-      const escSteps = [];
-      let off = null;
-      for (let k = 0; k < 3; k++) {
-        await page.keyboard.press('Escape'); await page.waitForTimeout(420);
-        off = await rq(() => { const d = document.querySelector('[data-danger="Kill species"]');
-          return { armed: d ? d.getAttribute('aria-pressed') : null, modal: !!(window.__lsModal && window.__ls.vis(window.__lsModal)) }; });
-        escSteps.push(off);
-        if (!/true/.test(String(off.armed))) break;
-      }
-      merge('S-09.' + key + '.' + (key === 'kill' ? 'disarm' : 'cancel'), key === 'kill' ? !/true/.test(String(off.armed)) : !off.modal, J({ off, escSteps }));
+      /* the product asks once on any [data-danger] activation (frontdoor.js:203): this is a confirmation control,
+         the same as Wipe out all life. Named, focus-trapped, then Escape and Cancel each on its own. */
+      const named = !!(d1.modal && d1.label && d1.label.toLowerCase().includes(nm.toLowerCase()));
+      const trapped = await rq(() => !!(window.__lsModal && window.__lsModal.contains(document.activeElement)));
+      merge('S-09.' + key + '.activation', !!(named && trapped),
+        J({ nm, dialog: d1, named, trapped, note: 'the front door confirmation must open, be named for this action, and hold focus' }));
+      await page.keyboard.press('Escape'); await page.waitForTimeout(480);
+      const esc = await rq(n => { const L = window.__ls; const d = document.querySelector('[data-danger="' + n + '"]');
+        return { closed: !(window.__lsModal && L.vis(window.__lsModal)), armed: d ? d.getAttribute('aria-pressed') : null,
+          focusBack: !!(document.activeElement && document.activeElement === d) }; }, nm);
+      merge('S-09.' + key + '.escapePath', !!(esc.closed && !/true/.test(String(esc.armed)) && esc.focusBack),
+        J({ esc, note: 'Escape closes it, nothing is armed, and focus returns to the control' }));
+      /* Cancel, reached and pressed on its own, after reopening with Enter */
+      await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+      const d2 = await dialogNow();
+      const cancelAt = await rq(() => { const L = window.__ls; const m = window.__lsModal; if (!m) return null;
+        const c = [...m.querySelectorAll('button')].find(e => /cancel|stay|no/i.test(L.name(e))); if (!c) return null;
+        c.focus(); return document.activeElement === c; });
+      await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+      const afterCancel = await rq(n => { const L = window.__ls; const d = document.querySelector('[data-danger="' + n + '"]');
+        return { closed: !(window.__lsModal && L.vis(window.__lsModal)), armed: d ? d.getAttribute('aria-pressed') : null,
+          focusBack: !!(document.activeElement && document.activeElement === d) }; }, nm);
+      merge('S-09.' + key + '.cancel', !!(d2.modal && cancelAt && afterCancel.closed && !/true/.test(String(afterCancel.armed))),
+        J({ d2, cancelAt, afterCancel, note: 'the Cancel button closes it and arms nothing' }));
       const afterKeys = await snapBase();
       merge('S-09.' + key + '.purity', purityOk(base, afterKeys), J({ base, afterKeys, note: 'hash, RNG, year, energy, activations, armed tool and probe compared across the whole key path' }));
       /* touch: a real tap on the dock entry and on the control; a mouse fallback is reported apart and never counted */
@@ -1717,9 +1728,66 @@ module.exports = async (page, log, meta) => {
     merge('S-09.paths', retireOk ? true : null, J({ note: 'per-control results below; this row no longer stands alone for the retiring tools' }));
     check('S-09 every destructive path is keyboard-first, named, trapped, cancellable and reversible',
       ['S-09.paths', 'S-09.name', 'S-09.trap', 'S-09.cancel', 'S-09.escape',
-       'S-09.kill.reachKeys', 'S-09.kill.shiftTab', 'S-09.kill.reachTouch', 'S-09.kill.activation', 'S-09.kill.disarm', 'S-09.kill.purity', 'S-09.kill.touchPurity',
-       'S-09.wipe.reachKeys', 'S-09.wipe.shiftTab', 'S-09.wipe.reachTouch', 'S-09.wipe.activation', 'S-09.wipe.cancel', 'S-09.wipe.purity', 'S-09.wipe.touchPurity'],
+       'S-09.kill.reachKeys', 'S-09.kill.shiftTab', 'S-09.kill.reachTouch', 'S-09.kill.activation', 'S-09.kill.escapePath', 'S-09.kill.cancel', 'S-09.kill.purity', 'S-09.kill.touchPurity',
+       'S-09.wipe.reachKeys', 'S-09.wipe.shiftTab', 'S-09.wipe.reachTouch', 'S-09.wipe.activation', 'S-09.wipe.escapePath', 'S-09.wipe.cancel', 'S-09.wipe.purity', 'S-09.wipe.touchPurity'],
       J({ inventory: inv, paths }));
+  }
+
+  /* ================= S-12 — one in-page phone → desktop → phone resize (DIR-D245 P01–P07) ================= */
+  if (!want('S-12')) { /* scoped out */ } else
+  if (!phone) notApplicable('S-12', 'phone contract');
+  else {
+    const vp0 = page.viewportSize() || { width: 430, height: 932 };
+    await page.reload(); await inject(); await installPlant();
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
+    await page.waitForTimeout(700);
+    /* the world itself, not the save snapshot: that hash carries the viewport and camera, which a resize must change */
+    const world = () => rq(() => { const a = window.__ls.authority(); const P = window.__planet;
+      let elev = 0; if (P && P.elev) for (let i = 0; i < P.elev.length; i += 512) elev = (elev + P.elev[i]) % 1000003;
+      return { rs: a ? a.rs : null, bank: a && a.bank, year: P ? Math.round(P.year) : null, seed: P ? P.seed : null,
+        species: P ? (P.species || []).length + (P.animals || []).length + (P.fungi || []).length : null, elev }; });
+    const armedList = () => rq(() => [...document.querySelectorAll('[data-tool][aria-pressed="true"]')].map(e => e.dataset.tool).filter(t => t !== 'inspect'));
+    await rq(() => window.__lsShell.setTray('experiment')); await s(800);
+    const base = await world();
+    const armedOnOpen = await armedList();
+    assert('S-12.p1', armedOnOpen.length === 0, J({ armed: armedOnOpen, note: 'opening the tray arms nothing and applies nothing' }));
+    const before = await rq(() => { const t = document.getElementById('tools'); window.__tn = t;
+      const par = t.parentElement, idx = [...par.children].indexOf(t);
+      return { id: t.id, count: document.querySelectorAll('[id="tools"], [id="tools-dup"], .row[aria-label="What a tap on the map does"]').length, idx, parent: par.className,
+        tray: !!(t.closest('.ls-tray') && t.closest('.ls-tray').dataset.tray) }; });
+    await page.setViewportSize({ width: 1400, height: 900 }); await s(1000);
+    const desktop = await rq(() => { const t = window.__tn, cur = document.getElementById('tools');
+      return { same: !!t && t === cur, inToolsPanel: !!(t && t.closest('[data-tabpanel="tools"]')),
+        parent: t && t.parentElement ? t.parentElement.className : null, count: document.querySelectorAll('[id="tools"], [id="tools-dup"], .row[aria-label="What a tap on the map does"]').length }; });
+    const deskArmed = await armedList();
+    const deskWorld = await world();
+    await page.setViewportSize({ width: vp0.width, height: vp0.height }); await s(1000);
+    const back = await rq(() => { const t = window.__tn, cur = document.getElementById('tools');
+      const par = t && t.parentElement;
+      return { same: !!t && t === cur, inTray: !!(t && t.closest('.ls-tray[data-tray="experiment"]')),
+        parent: par ? par.className : null, count: document.querySelectorAll('[id="tools"], [id="tools-dup"], .row[aria-label="What a tap on the map does"]').length,
+        last: !!(par && par.lastElementChild === t), idx: par ? [...par.children].indexOf(t) : -1 }; });
+    const backArmed = await armedList();
+    const after = await world();
+    /* P07: another tool still works after the round trip */
+    await rq(() => window.__lsShell.setTray('experiment')); await s(800);
+    const raise = await rq(() => { const b = document.querySelector('[data-tool="raise"]'); if (!b || !window.__ls.vis(b)) return { offered: false };
+      b.scrollIntoView({ block: 'center' }); b.click(); return { offered: true, armed: b.getAttribute('aria-pressed') }; });
+    await page.keyboard.press('Escape'); await s(450);
+    await page.keyboard.press('Escape'); await s(450);
+    const raisedOff = await armedList();
+    assert('S-12.p2', before.count === 1 && desktop.same === true && back.same === true && desktop.count === 1 && back.count === 1,
+      J({ before, desktop, back, note: 'the same node across both resizes, never a copy' }));
+    assert('S-12.p3', desktop.inToolsPanel === true && back.inTray === true, J({ desktop, back, note: 'each mode owns it again: the Tools panel on a wide screen, the Experiment tray on a phone' }));
+    assert('S-12.p4', back.last === true && back.parent === before.parent, J({ before, back, note: 'the original parent and its original last position' }));
+    assert('S-12.p5', desktop.count === 1 && back.count === 1, J({ counts: { before: before.count, desktop: desktop.count, back: back.count } }));
+    assert('S-12.p6', J(base) === J(deskWorld) && J(base) === J(after),
+      J({ base, deskWorld, after, note: 'world hash, energy and year are identical across the whole round trip' }));
+    assert('S-12.p7', !!(raise.offered && raise.armed === 'true') && raisedOff.length === 0,
+      J({ raise, raisedOff, note: 'another tool still arms after the round trip, and goes down again' }));
+    check('S-12 placement survives one in-page phone → desktop → phone resize', ['S-12.p1', 'S-12.p2', 'S-12.p3', 'S-12.p4', 'S-12.p5', 'S-12.p6', 'S-12.p7'],
+      J({ base, before, desktop, back }));
   }
 
   const ca3 = (() => { try { return JSON.parse(fs.readFileSync(CA3, 'utf8')); } catch (e) { return null; } })();
@@ -1862,7 +1930,7 @@ module.exports = async (page, log, meta) => {
 
   /* mapping checked against the independent inventory, not only against itself */
   const known = new Set(Object.keys(A).concat(['S-11.recentException']));
-  const CHECKS = new Set(['S-01', 'S-02', 'S-03', 'S-04', 'S-05', 'S-06', 'S-07', 'S-08', 'S-09', 'S-10', 'S-11']);
+  const CHECKS = new Set(['S-01', 'S-02', 'S-03', 'S-04', 'S-05', 'S-06', 'S-07', 'S-08', 'S-09', 'S-10', 'S-11', 'S-12']);
   const resolves = v => {
     const m = String(v || '').match(/S-(0[1-9]|1[01])(\.[A-Za-z0-9]+)?/);
     if (!m) return false;
@@ -1925,7 +1993,7 @@ module.exports = async (page, log, meta) => {
 
   /* ---------------- disposition ---------------- */
   const statuses = {};
-  for (const k of ['S-01', 'S-02', 'S-03', 'S-04', 'S-05', 'S-06', 'S-07', 'S-08', 'S-09', 'S-10', 'S-11']) {
+  for (const k of ['S-01', 'S-02', 'S-03', 'S-04', 'S-05', 'S-06', 'S-07', 'S-08', 'S-09', 'S-10', 'S-11', 'S-12']) {
     if (!phone && k !== 'S-11') { statuses[k] = 'N/A'; continue; }
     const ks = Object.keys(A).filter(x => x.startsWith(k + '.'));
     if (!ks.length) { statuses[k] = 'N/A'; continue; }
