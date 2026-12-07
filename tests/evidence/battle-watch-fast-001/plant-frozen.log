@@ -1,0 +1,22 @@
+PASS A war-torn world reaches a watchable battle — {"steps":0,"id":1}
+PASS The observed world reaches the same battle at the same step — {"control":{"steps":0,"id":1},"observed":{"steps":0,"id":1}}
+PASS Partial watch: the battle view opened and the fighters moved — {"view":"battle","moved":true}
+PASS Partial watch then leaving writes nothing (hash, RNG, energy, fightLog, battles, town events) — []
+FAIL Full watch (ordinary speed, set explicitly): a new replay ran to its end through the frame loop and finished — {"fresh":{"isNew":true,"unfinished":true,"t":0,"ok":true},"wait":{"end":"stall","ms":15140},"over":false,"done":false,"shown":false,"diag":{"simTime":0,"states":{"advance":120},"broke":-1,"pursuitLeft":45,"frames":912,"maxGapMs":25,"wallMs":15166,"vis":"visible","view":"battle","fast":false}}
+PASS The finished card calls the replay a reconstruction that writes nothing — "hting is replayed to end as the raid did, so the numbers who fall here are illustrative, not the record. Each soldier's courage comes from its people's evolved brain; its arms from its town's forge. You can only watch, and watching writes nothing to the world."
+PASS Full watch writes nothing — []
+TEST ERROR page.waitForSelector: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for locator('#legend [data-rewatch]')[22m
+
+    at expose (/home/claude/bwwt/tests/v_battle_watch.js:54:37)
+    at async module.exports (/home/claude/bwwt/tests/v_battle_watch.js:130:19)
+    at async Server.<anonymous> (/home/claude/bwwt/tests/serve.js:21:60) {
+  log: [ "  - waiting for locator('#legend [data-rewatch]')" ],
+  name: 'TimeoutError'
+}
+page errors: none
+runner: 0 passed, 0 failed (none) — FAILED: the test threw: page.waitForSelector: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for locator('#legend [data-rewatch]')[22m
+

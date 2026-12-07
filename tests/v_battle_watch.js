@@ -40,17 +40,28 @@ module.exports = async (page, log) => {
   const diff = (a, b) => Object.keys(a).filter(k => a[k] !== b[k]);
 
   /* one exposure: open the battle (or press Watch again), let the page's frame loop run it, then leave by the card's own button */
-  const expose = async (fid, how) => {
+  /* BW-OPT (AUD-D235): playback mode per exposure, set through the player's own #fast button and its handler (setSpeed: x16 clock, and the
+     battle frame loop's 6x instead of 2.5x). 'normal' is established explicitly, never inherited; after every exposure the speed in effect
+     before it is restored through the same button and verified. */
+  const setPlayback = mode => page.evaluate(mode => {
+    const b = document.getElementById('fast'), on = () => b.getAttribute('aria-pressed') === 'true';
+    if ((mode === 'fast') !== on()) b.click();
+    return { mode, pressed: on(), speed: window.__speed() };
+  }, mode);
+  const expose = async (fid, how, mode = 'normal') => {
+    const speedBefore = await page.evaluate(() => window.__speed());
+    const playback = await setPlayback(mode);
     if (how === 'again') await page.waitForSelector('#legend [data-rewatch]', { state: 'attached', timeout: 10000 }); /* the finished card offers Watch again on its next refresh */
     /* PG-A02: each exposure must start a NEW replay. Remember the battle object in hand, trigger, and require a different, unfinished one at time ~0.
        Planted controls (EP only, never in a tier): BW_PLANT=stale skips the Watch again press, so a finished battle is still in hand and must not pass;
-       BW_PLANT=frozen stops the battle clock, so the watchdog must end the wait within its stall interval. */
+       BW_PLANT=frozen stops the battle clock, so the watchdog must end the wait within its stall interval;
+       BW_PLANT=frozen-fast freezes only the fast-forward repeats, which must not earn completion either. */
     const plant = process.env.BW_PLANT || '';
     const fresh = await page.evaluate(({ fid, how, plant }) => {
       const prev = (typeof fight !== 'undefined' && fight) ? fight.B : null;
       if (how === 'again') { if (plant !== 'stale') document.querySelector('#legend [data-rewatch]').click(); } else window.__watchFight(fid);
       const B = fight && fight.B;
-      if (plant === 'frozen' && how !== 'partial') { window.__bwStepReal = window.__bwStepReal || Battle.step; Battle.step = () => {}; }
+      if ((plant === 'frozen' && how !== 'partial') || (plant === 'frozen-fast' && how === 'again')) { /* frozen-fast: only the fast-forward repeats get a frozen clock */ window.__bwStepReal = window.__bwStepReal || Battle.step; Battle.step = () => {}; }
       return { isNew: !!B && B !== prev, unfinished: !!B && !B.over, t: B ? B.time : null };
     }, { fid, how, plant });
     fresh.ok = fresh.isNew && fresh.unfinished && fresh.t != null && fresh.t < 1;
@@ -79,11 +90,15 @@ module.exports = async (page, log) => {
     }
     const seen = await page.evaluate((t0) => ({ t: fight.B.time, nS: fight.B.S.length, rewatch: !!document.querySelector('#legend [data-rewatch]'), view: __sys().view, moved: fight.B.S.map(s => s.x + ',' + s.y).join(';') !== t0.live, over: !!fight.B.over, done: !!fight.done, shown: !!fight.shown, matched: fight.matched,
       card: document.querySelector('#legend').textContent, diag: (() => { const d = window.__bwDiag || {}; const st = {}; for (const u of fight.B.S) st[u.state] = (st[u.state] || 0) + 1; return { simTime: Math.round(fight.B.time), states: st, broke: fight.B.broke, pursuitLeft: Math.round(fight.B.pursuitLeft), frames: d.frames, maxGapMs: Math.round(d.maxGap || 0), wallMs: Math.round(performance.now() - (d.start || 0)), vis: document.visibilityState, playing: (__sys() || {}).playing, view: __sys().view, fast: typeof fastOn !== 'undefined' ? fastOn : null }; })() }), t0);
-    seen.fresh = fresh; seen.wait = wait;
+    seen.fresh = fresh; seen.wait = wait; seen.playback = playback;
     return seen;
     } finally {
       /* PG-A03: stop the diagnostic frame callback on every path, success or failure */
       await page.evaluate(() => { window.__bwDiag = null; if (window.__bwStepReal) { Battle.step = window.__bwStepReal; delete window.__bwStepReal; } }).catch(() => {});
+      /* BW-OPT-03: back to the speed in effect before this exposure, through the same button, and verified */
+      playback.fastDuring = await page.evaluate(() => typeof fastOn !== 'undefined' ? fastOn : null).catch(() => null);
+      const back = await page.evaluate(sb => { const b = document.getElementById('fast'); if ((window.__speed() > 1) !== (sb > 1)) b.click(); return window.__speed(); }, speedBefore).catch(() => null);
+      playback.restored = back === speedBefore; playback.speedBefore = speedBefore; playback.speedAfter = back;
     }
   };
   const leave = () => page.evaluate(() => { document.querySelector('#legend [data-townback]').click(); });
@@ -99,21 +114,23 @@ module.exports = async (page, log) => {
   check('The observed world reaches the same battle at the same step', o.id === c.id, { control: c, observed: o });
   const fid = o.id, before = await state(fid);
 
-  const partial = await expose(fid, 'partial')
+  const partial = await expose(fid, 'partial', 'normal')
   check('Partial watch: the battle view opened and the fighters moved', partial.view === 'battle' && partial.moved, { view: partial.view, moved: partial.moved });
   await leave();
   const s1 = await state(fid);
   check('Partial watch then leaving writes nothing (hash, RNG, energy, fightLog, battles, town events)', same(before, s1), diff(before, s1));
 
-  const full = await expose(fid, 'full')
-  check('Full watch: a new replay ran to its end through the frame loop and finished', full.fresh.ok && full.over && full.done && full.shown, { fresh: full.fresh, wait: full.wait, over: full.over, done: full.done, shown: full.shown, diag: full.diag });
+  const full = await expose(fid, 'full', 'normal')
+  check('Full watch (ordinary speed, set explicitly): a new replay ran to its end through the frame loop and finished', full.playback.mode === 'normal' && !full.playback.pressed && full.fresh.ok && full.over && full.done && full.shown, { fresh: full.fresh, wait: full.wait, over: full.over, done: full.done, shown: full.shown, diag: full.diag });
   check('The finished card calls the replay a reconstruction that writes nothing', /reconstruction/.test(full.card) && /illustrative/.test(full.card) && /writes nothing/.test(full.card), full.card.slice(-260));
   const s2 = await state(fid);
   check('Full watch writes nothing', same(before, s2), diff(before, s2));
 
+  const agains = [];
   for (const k of [1, 2]) {
-    const again = await expose(fid, 'again')
-    check(`Watch again ${k}: a new replay of the same battle runs to its end`, again.fresh.ok && again.over && again.done, { fresh: again.fresh, wait: again.wait, over: again.over, done: again.done, diag: again.diag });
+    const again = await expose(fid, 'again', 'fast'); agains.push(again) /* BW-OPT: the repeats use the player's fast-forward */
+    check(`Watch again ${k} (fast-forward on): a new replay of the same battle runs to its end`, again.fresh.ok && again.over && again.done, { fresh: again.fresh, wait: again.wait, over: again.over, done: again.done, playback: again.playback, diag: again.diag });
+    check(`Watch again ${k}: fast-forward really drove the replay, and the speed setting came back afterwards`, again.playback.pressed && again.playback.fastDuring === true && again.playback.restored, again.playback);
     const sk = await state(fid);
     check(`Watch again ${k} writes nothing`, same(before, sk), diff(before, sk));
   }
@@ -136,12 +153,13 @@ module.exports = async (page, log) => {
       L.push({ year: P.year, geo: P.geoYears || 0, name: fight.entry.name || `Battle of ${fight.entry.yn}`, a: r.a, b: r.b, winner: r.winner, leaderFell: r.a.leaderFell || r.b.leaderFell }); if (L.length > 60) L.splice(0, L.length - 60);
       if (Y && Y.events) { Y.events.unshift({ year: P.year, geo: P.geoYears || 0, text: `The battle of ${fight.entry.yn}` }); if (Y.events.length > 12) Y.events.length = 12; } }; /* the pre-AB-18 writes */
   });
-  const mut = await expose(fid, 'full');
+  const mut = await expose(fid, 'full', 'normal'); /* BW-OPT-02: the historical-write control stays at ordinary speed */
   await leave();
   const ma = await state(fid);
-  check('Negative control: with the old writes restored the replay still completes', mut.over && mut.done, { over: mut.over, done: mut.done });
+  check('Negative control: with the old writes restored the replay still completes (ordinary speed)', mut.playback.mode === 'normal' && !mut.playback.pressed && mut.over && mut.done, { over: mut.over, done: mut.done, playback: mut.playback });
   check('Negative control: the purity check catches the old writes', !same(mb, ma) && diff(mb, ma).includes('battles'), diff(mb, ma));
 
+  log('BW-OPT exposures: ' + JSON.stringify([['partial', partial], ['full', full], ['again1', agains[0]], ['again2', agains[1]], ['mut', mut]].map(([n, x]) => ({ n, mode: x.playback.mode, fast: x.playback.fastDuring, ms: x.wait ? x.wait.ms : null }))));
   log(`${passed} passed, ${failed} failed`);
   return { passed, failed };
 };
