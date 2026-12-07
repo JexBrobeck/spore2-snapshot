@@ -1,0 +1,118 @@
+=== HOST PROVENANCE ===
+Mon Dec  7 15:25:51 Central Standard Time 2026
+
+--- OS ---
+Microsoft Windows [Version 10.0.26300.10075]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\Brendan\.abacusai-bot\session-home\spore2>
+
+Caption        : Microsoft Windows 11 Pro
+Version        : 10.0.26300
+BuildNumber    : 26300
+OSArchitecture : 64-bit
+LastBootUpTime : 12/7/2026 3:05:40 PM
+
+
+
+--- CPU ---
+
+
+Name                      : Intel(R) Core(TM) i5-9500 CPU @ 3.00GHz
+NumberOfCores             : 6
+NumberOfLogicalProcessors : 6
+MaxClockSpeed             : 3000
+
+
+
+--- RAM ---
+TotalPhysicalMB=16193
+FreePhysicalMB=4705
+TotalVirtualMB=23105
+FreeVirtualMB=9819
+--- GPU ---
+
+
+Name           : Radeon RX550/550 Series
+DriverVersion  : 31.0.21924.61
+VideoProcessor : AMD Radeon Graphics Processor (0x699F)
+AdapterRAM     : 4293918720
+
+Name           : Intel(R) UHD Graphics 630
+DriverVersion  : 31.0.101.2141
+VideoProcessor : Intel(R) UHD Graphics Family
+AdapterRAM     : 1073741824
+
+
+
+
+--- browser build (executable) ---
+-rwxrwxr-x    1 Brendan  Brendan    4261888 Dec 02 15:32 C:/Users/Brendan/AppData/Local/ms-playwright/chromium-1255/chrome-win64/chrome.exe
+
+
+FileVersion     : 159.0.8154.6
+ProductVersion  : 159.0.8154.6
+FileDescription : Google Chrome for Testing
+
+
+
+--- chrome --version ---
+[1207/152629.510:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: The pipe has been ended. (0x6D)
+
+--- playwright / toolchain versions ---
+v24.23.0 | V8 13.6.233.17-node.66 | win32 x64
+playwright 1.65.2 | acorn 8.19.0
+
+--- SHA-256 of node.exe ---
+1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25
+
+--- reference runtime expectation ---
+{
+  "id": "baseline-001-linux-x64-node-24.23.0",
+  "platform": "linux",
+  "arch": "x64",
+  "node": "24.23.0",
+  "v8": "13.6.233.17-node.66",
+  "node_binary_sha256": "20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7",
+  "required": [
+    "acorn"
+  ],
+  "dependency_resolution": {
+    "acorn": "tests/reference-runtime.js acornModule(): first loadable parser from the installed acorn package (including NODE_PATH), ACORN_PATH (absolute package directory or module file), or /tmp/ac/node_modules/acorn, in that order. Runtime qualification and t_loadorder use that same parser and its exported version. The selected version must match required_versions.acorn."
+  },
+  "reference_hash": "1738def7c7ddf5d5",
+  "fixtures_hash": "0ab9b64d3b765912",
+  "exit_codes": {
+    "pass": 0,
+    "fail": 1,
+    "incomplete": 2
+  },
+  "evidence": "AI-COLLABORATION/director/CLAUDE-001/BASELINE-001-RUNTIME-EVIDENCE.md at f3af3cd",
+  "required_versions": {
+    "acorn": "8.19.0"
+  },
+  "node_binary_sha256_policy": "Provenance only. The gate does not require this binary hash."
+}
+
+--- background load during these runs (sampled now) ---
+
+Name                     Id CPUsec WS_MB
+----                     -- ------ -----
+Freebuff              22172  227.2   368
+chrome                15144  164.5   549
+Freebuff              14164    161   123
+AbacusBot             11844  101.6   255
+AbacusBot             18580   91.7   168
+chrome                 1268   79.2   518
+chrome                16988   57.5   157
+chrome                19652   37.5   275
+chrome-headless-shell 19244   35.9   665
+explorer              12112   32.9   237
+Freebuff              20888   31.7   155
+AbacusBot              1628   23.7   197
+
+
+--- CPU load sample (5 s) ---
+ProcessorLoadPercent=59
+--- chrome processes running ---
+15
