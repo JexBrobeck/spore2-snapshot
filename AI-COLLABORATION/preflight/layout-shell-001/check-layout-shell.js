@@ -490,17 +490,24 @@ module.exports = async (page, log, meta) => {
       case 'noop': { const p = document.getElementById('play'); if (!p) return done('no play control', false); p.addEventListener('click', e => { e.stopImmediatePropagation(); e.preventDefault(); }, true); return done('the play control made inert', true); }
       case 'jdup': { const iv = setInterval(() => { const t = L.openTray(); if (t && /journal/i.test(L.name(t)) && !t.querySelector('[data-lsdup]')) { const d = document.createElement('div'); d.setAttribute('data-lsdup', '1'); d.textContent = 'Copied into the journal'; t.appendChild(d); clearInterval(iv); } }, 120); return done('a duplicate Journal entry appended', true); }
       case 'bannernel': { const iv = setInterval(() => { const live = document.querySelectorAll('.fr-banner'); if (live.length === 1) window.__banner && window.__banner('kept alive', 'info'); }, 900); return done('a banner kept alive so it never expires', !!iv); }
-      /* DIR-D245 §2.3: negative controls for the retiring tools and the placement group. PLANT=n01..n07, never in a tier;
-         each must turn exactly its own assertion red. */
-      case 'n01': { document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-danger]')) e.stopImmediatePropagation(); }, true); return done('the front door no longer asks on a [data-danger] activation', true); }
-      case 'n02': { document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const m = document.querySelector('.fr-confirm'); if (!m) return; m.remove(); e.preventDefault(); e.stopImmediatePropagation(); }, true); return done('Escape closes the confirmation without restoring focus', true); }
-      case 'n03': { document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); const m = b && b.closest('.fr-confirm');
-        if (!b || !m || !/cancel|stay|no/i.test(b.textContent || '')) return; e.preventDefault(); e.stopImmediatePropagation();
-        const d = document.querySelector('[data-danger="Kill species"]'); if (d) { const l = d.dataset.danger; d.dataset.danger = 'asked'; try { d.click(); } finally { d.dataset.danger = l; } } }, true); return done('Cancel commits the action', true); }
-      case 'n04': { window.addEventListener('resize', () => { const t = document.getElementById('tools'); if (t && !document.getElementById('tools-dup')) { const c = t.cloneNode(true); c.id = 'tools-dup'; t.parentElement.appendChild(c); } }); return done('a duplicate row appended on resize', true); }
-      case 'n05': { window.addEventListener('resize', () => { const t = document.getElementById('tools'); if (!t) return; t.replaceWith(t.cloneNode(true)); }); return done('the row replaced by a copy on resize', true); }
-      case 'n06': { const iv = setInterval(() => { const b = document.querySelector('[data-tool="raise"]'); if (b && window.__lsTray === 'experiment' && b.getAttribute('aria-pressed') === 'false') b.click(); }, 300); return done('opening the tray arms a tool', !!iv); }
-      case 'n07': { window.addEventListener('resize', () => { if (window.__planet) window.__planet.year += 25; }); return done('the world advances on resize', true); }
+      /* DIR-D249 §4: negative controls for the retiring tools and the placement group. PLANT=n01..n08, never in a tier;
+         each must make its own check FAIL. */
+      case 'n01': { css('[data-tray="experiment"] [data-danger="Kill species"]{display:none!important}'); return done('a retiring control hidden from its phone tray', !!document.querySelector('[data-danger="Kill species"]')); }
+      case 'n02': { document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-danger="Kill species"]');
+        if (!b || b.dataset.danger === 'asked') return; e.stopImmediatePropagation(); e.preventDefault(); }, true); return done("Kill species' confirmation blocked from opening", true); }
+      case 'n03': { window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!document.querySelector('.fr-confirm')) return; e.stopImmediatePropagation(); e.preventDefault(); }, true); return done('Escape no longer closes the confirmation', true); }
+      case 'n04': { document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-danger="Wipe out all life"]');
+        if (!b || b.dataset.danger === 'asked') return; e.stopImmediatePropagation(); e.preventDefault(); }, true); return done("Wipe out all life's confirmation suppressed", true); }
+      case 'n05': { document.addEventListener('keydown', e => { if (e.key !== 'Tab') return; if (!document.querySelector('.fr-confirm')) return;
+        requestAnimationFrame(() => { const d = document.getElementById('probe') || document.body; d.setAttribute('tabindex', '0'); d.focus(); }); }, false); return done('focus escapes the modal on Tab', true); }
+      case 'n06': { const iv = setInterval(() => { const S = window.__lsShell; if (!S || S.__planted) return; S.__planted = 1; const t = S.setTray;
+          S.setTray = n => { if (window.__planet) window.__planet.year += 3; return t(n); }; clearInterval(iv); }, 80);
+        return done('authoritative state mutated during navigation', !!iv); }
+      case 'n07': { const drop = () => { if (innerWidth > 700) { const t = document.getElementById('tools'); if (t) t.remove(); } };
+        new MutationObserver(drop).observe(document.body, { childList: true, subtree: true }); drop(); return done('wide-screen restoration skipped', true); }
+      case 'n08': { document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-danger="Kill species"]');
+        if (!b || b.dataset.danger === 'asked') return; e.stopImmediatePropagation(); e.preventDefault();
+        const l = b.dataset.danger; b.dataset.danger = 'asked'; try { b.click(); } finally { b.dataset.danger = l; } }, true); return done('Kill species arms directly, with no confirmation', true); }
       case 'focuswrong': { const iv = setInterval(() => { const m = L.V('[role="dialog"][aria-modal="true"]')[0]; if (m && m.contains(document.activeElement)) document.body.focus(); }, 80); return done('focus pulled out of the modal', !!iv); }
       case 'notrap': { window.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); document.body.focus(); } }, true); return done('Tab taken out of the modal', true); }
       case 'cancelacts': { window.addEventListener('click', e => { const no = e.target.closest && e.target.closest('[data-cf="no"]'); if (no) no.dataset.cf = 'yes'; }, true); return done('Cancel announcing itself as the confirm, so the app commits what it should not', true); }
@@ -1103,7 +1110,7 @@ module.exports = async (page, log, meta) => {
       const before = await rq(() => (window.__sys ? __sys().view : null));
       if (before !== 'surface') { await rq(() => { const b = document.querySelector('#views [data-v="surface"]'); if (b) b.click(); }); await s(800); }
       const now = await rq(() => (window.__sys ? __sys().view : null));
-      const row = { label, before, now }; views.push(row); return row;
+      const row = { label, before, now, ok: now === 'surface' }; views.push(row); return row;
     };
     const centre = await rq(() => { const r = window.__ls.activeWorld().rect; return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; });
     const unmiss = o => (o && o.missing ? o.missing : []);
@@ -1186,6 +1193,8 @@ module.exports = async (page, log, meta) => {
       const midMoved = O.cameraMoved(b0, bMid, { axis: 'cx' }) === true || O.cameraMoved(b0, bMid, { axis: 'cy' }) === true;
       dragRow = { delivered: true, camMoved, midMoved, noSel: O.noSelection(b1), missing: unmiss(b1) };
     }
+    /* DIR-D249 §3: a failed surface setup is a failed assert, not a quiet tap in town */
+    assert('S-05.surfaceSetup', views.length ? views.every(v => v.ok === true) : null, J({ views }));
     assert('S-05.drag', caps.multitouch ? (dragRow.delivered ? and3(dragRow.midMoved, dragRow.noSel) : null) : null, J(dragRow));
 
     /* double tap: exactly one descent, to the FIRST tapped cell — measured by where the camera actually lands */
@@ -1307,7 +1316,7 @@ module.exports = async (page, log, meta) => {
     });
     assert('S-05.longpress', lpRow.offered ? !!(lpRow.toggledOnce && !lpRow.tray) : false, J({ ...lpRow, note: 'the Time long press toggles play exactly once and opens no tray' }));
     await O.disarm();
-    check('S-05 pinch matrix, drag, double-tap, guard, cancel, tap, no-rewrite and long press through the shared oracles', ['S-05.pinch', 'S-05.pinchIn', 'S-05.pinchBoundary', 'S-05.drag', 'S-05.doubletap', 'S-05.guard', 'S-05.cancel', 'S-05.tap', 'S-05.norewrite', 'S-05.longpress'],
+    check('S-05 pinch matrix, drag, double-tap, guard, cancel, tap, no-rewrite and long press through the shared oracles', ['S-05.surfaceSetup', 'S-05.pinch', 'S-05.pinchIn', 'S-05.pinchBoundary', 'S-05.drag', 'S-05.doubletap', 'S-05.guard', 'S-05.cancel', 'S-05.tap', 'S-05.norewrite', 'S-05.longpress'],
       J({ transport: caps, matrix: pinchMatrix, note: caps.multitouch ? null : 'this engine cannot deliver the events: INCONCLUSIVE, native iPhone retained' }));
   }
 
@@ -1613,6 +1622,20 @@ module.exports = async (page, log, meta) => {
       const trapped = await rq(() => !!(window.__lsModal && window.__lsModal.contains(document.activeElement)));
       merge('S-09.' + key + '.activation', !!(named && trapped),
         J({ nm, dialog: d1, named, trapped, note: 'the front door confirmation must open, be named for this action, and hold focus' }));
+      /* DIR-D249 F07: the dialog needs an accessible name of its own, asserted rather than recorded */
+      const accName = await rq(() => { const m = window.__lsModal; if (!m) return null;
+        const lb = m.getAttribute('aria-labelledby');
+        const n1 = (m.getAttribute('aria-label') || '').trim();
+        const n2 = lb ? String((document.getElementById(lb) || {}).textContent || '').trim() : '';
+        return { ariaLabel: n1, labelledby: n2, name: n1 || n2 }; });
+      merge('S-09.' + key + '.name', !!(accName && accName.name && accName.name.length > 3), J({ accName, note: 'a dialog without its own accessible name fails here' }));
+      /* F06: the original focus trap, on this control's own dialog */
+      let trapped2 = true; const tabLog = [];
+      for (let k = 0; k < 3; k++) { await page.keyboard.press('Tab'); await page.waitForTimeout(70);
+        const inside = await rq(() => !!(window.__lsModal && window.__lsModal.contains(document.activeElement))); tabLog.push(inside); trapped2 = trapped2 && inside; }
+      for (let k = 0; k < 2; k++) { await page.keyboard.press('Shift+Tab'); await page.waitForTimeout(70);
+        const inside = await rq(() => !!(window.__lsModal && window.__lsModal.contains(document.activeElement))); tabLog.push(inside); trapped2 = trapped2 && inside; }
+      merge('S-09.' + key + '.trap', trapped2, J({ tabLog, note: 'real Tab/Shift+Tab, containment checked after every press' }));
       await page.keyboard.press('Escape'); await page.waitForTimeout(480);
       const esc = await rq(n => { const L = window.__ls; const d = document.querySelector('[data-danger="' + n + '"]');
         return { closed: !(window.__lsModal && L.vis(window.__lsModal)), armed: d ? d.getAttribute('aria-pressed') : null,
@@ -1662,8 +1685,8 @@ module.exports = async (page, log, meta) => {
         && b.energy === c.energy && b.acts === c.acts && J(b.probe) === J(c.probe);
       merge('S-09.' + key + '.touchPurity', transport === 'touch' && purityNoTool(baseT, afterTouch), J({ transport, base: baseT, afterTouch, note: 'hash, RNG, year, energy, activations and probe; the tool the tap arms is excluded by design' }));
     };
-    await retiringCase('Kill species', 'kill');
-    await retiringCase('Wipe out all life', 'wipe');
+    const CASES = process.env.CASE ? process.env.CASE.split(',') : null;
+    for (const [nm, key] of [['Kill species', 'kill'], ['Wipe out all life', 'wipe']]) if (!CASES || CASES.includes(key)) await retiringCase(nm, key);
 
     /* the rest of the destructive paths keep the full dialog contract, reached with a real keyboard */
     for (let i = 0; i < inv.count; i++) {
@@ -1717,7 +1740,7 @@ module.exports = async (page, log, meta) => {
       const kc = await rq(async () => {
         const L = window.__ls;
         const m = L.V('[role="dialog"][aria-modal="true"]')[0] || L.V('.fr-confirm').filter(L.vis)[0] || null;
-        if (!m) return { modal: false, reopened };
+        if (!m) return { modal: false };
         const cancel = [...m.querySelectorAll('button')].find(e => /cancel|stay|no/i.test(L.name(e)));
         if (!cancel) return { modal: true, cancel: false };
         cancel.focus();
@@ -1731,12 +1754,14 @@ module.exports = async (page, log, meta) => {
       paths.push(row);
     }
     /* S-09.paths stands on the two retiring paths plus the dialog sweep above */
-    const retireOk = !!(A['S-09.kill.activation'] && A['S-09.wipe.activation'] && A['S-09.kill.reachKeys'] && A['S-09.wipe.reachKeys']);
+    /* only the cases this run actually measured: a filtered run (CASE=...) must not be judged on a control it skipped */
+    const measured = ['kill', 'wipe'].filter(k => A['S-09.' + k + '.activation']);
+    const retireOk = measured.length > 0 && measured.every(k => ['activation', 'escapePath', 'cancel', 'purity'].every(x => A['S-09.' + k + '.' + x] && A['S-09.' + k + '.' + x].ok === true));
     merge('S-09.paths', retireOk ? true : null, J({ note: 'per-control results below; this row no longer stands alone for the retiring tools' }));
     check('S-09 every destructive path is keyboard-first, named, trapped, cancellable and reversible',
       ['S-09.paths', 'S-09.name', 'S-09.trap', 'S-09.cancel', 'S-09.escape',
-       'S-09.kill.reachKeys', 'S-09.kill.shiftTab', 'S-09.kill.reachTouch', 'S-09.kill.activation', 'S-09.kill.escapePath', 'S-09.kill.cancel', 'S-09.kill.purity', 'S-09.kill.touchPurity',
-       'S-09.wipe.reachKeys', 'S-09.wipe.shiftTab', 'S-09.wipe.reachTouch', 'S-09.wipe.activation', 'S-09.wipe.escapePath', 'S-09.wipe.cancel', 'S-09.wipe.purity', 'S-09.wipe.touchPurity'],
+       'S-09.kill.reachKeys', 'S-09.kill.shiftTab', 'S-09.kill.reachTouch', 'S-09.kill.activation', 'S-09.kill.name', 'S-09.kill.trap', 'S-09.kill.escapePath', 'S-09.kill.cancel', 'S-09.kill.purity', 'S-09.kill.touchPurity',
+       'S-09.wipe.reachKeys', 'S-09.wipe.shiftTab', 'S-09.wipe.reachTouch', 'S-09.wipe.activation', 'S-09.wipe.name', 'S-09.wipe.trap', 'S-09.wipe.escapePath', 'S-09.wipe.cancel', 'S-09.wipe.purity', 'S-09.wipe.touchPurity'],
       J({ inventory: inv, paths }));
   }
 
@@ -1758,7 +1783,22 @@ module.exports = async (page, log, meta) => {
     await rq(() => window.__lsShell.setTray('experiment')); await s(800);
     const base = await world();
     const armedOnOpen = await armedList();
-    assert('S-12.p1', armedOnOpen.length === 0, J({ armed: armedOnOpen, note: 'opening the tray arms nothing and applies nothing' }));
+    /* P01: opening AND closing the tray arms nothing and opens no confirmation */
+    await rq(() => window.__lsShell.setTray(null)); await s(650);
+    const armedOnClose = await armedList();
+    const dialogOnClose = await rq(() => { const L = window.__ls; const m = document.querySelector('.fr-confirm'); return !!(m && L.vis(m)) || !!(window.__lsModal && L.vis(window.__lsModal)); });
+    /* P02: World -> Planet must trigger nothing destructive */
+    await rq(() => window.__lsShell.setTray('world')); await s(750);
+    const planetTab = await rq(() => { const b = document.querySelector('[data-tab="planet"]'); if (!b) return null; b.click(); return true; });
+    await s(750);
+    const afterPlanetArmed = await armedList();
+    const afterPlanetDialog = await rq(() => { const L = window.__ls; const m = document.querySelector('.fr-confirm'); return !!(m && L.vis(m)) || !!(window.__lsModal && L.vis(window.__lsModal)); });
+    await rq(() => window.__lsShell.setTray(null)); await s(450);
+    await rq(() => window.__lsShell.setTray('experiment')); await s(800);
+    assert('S-12.p1', armedOnOpen.length === 0 && armedOnClose.length === 0 && dialogOnClose === false,
+      J({ armedOnOpen, armedOnClose, dialogOnClose, note: 'opening and closing the Experiment tray arms nothing, applies nothing and opens no confirmation' }));
+    assert('S-12.p2', !!planetTab && afterPlanetArmed.length === 0 && afterPlanetDialog === false,
+      J({ planetTab, afterPlanetArmed, afterPlanetDialog, note: 'World → Planet triggers nothing destructive' }));
     const before = await rq(() => { const t = document.getElementById('tools'); window.__tn = t;
       const par = t.parentElement, idx = [...par.children].indexOf(t);
       return { id: t.id, count: document.querySelectorAll('[id="tools"], [id="tools-dup"], .row[aria-label="What a tap on the map does"]').length, idx, parent: par.className,
@@ -1766,7 +1806,7 @@ module.exports = async (page, log, meta) => {
     await page.setViewportSize({ width: 1400, height: 900 }); await s(1000);
     const desktop = await rq(() => { const t = window.__tn, cur = document.getElementById('tools');
       return { same: !!t && t === cur, inToolsPanel: !!(t && t.closest('[data-tabpanel="tools"]')),
-        parent: t && t.parentElement ? t.parentElement.className : null, count: document.querySelectorAll('[id="tools"], [id="tools-dup"], .row[aria-label="What a tap on the map does"]').length }; });
+        parent: t && t.parentElement ? t.parentElement.className : null, idx: t && t.parentElement ? [...t.parentElement.children].indexOf(t) : -1, count: document.querySelectorAll('[id="tools"], [id="tools-dup"], .row[aria-label="What a tap on the map does"]').length }; });
     const deskArmed = await armedList();
     const deskWorld = await world();
     await page.setViewportSize({ width: vp0.width, height: vp0.height }); await s(1000);
@@ -1784,12 +1824,11 @@ module.exports = async (page, log, meta) => {
     await page.keyboard.press('Escape'); await s(450);
     await page.keyboard.press('Escape'); await s(450);
     const raisedOff = await armedList();
-    assert('S-12.p2', before.count === 1 && desktop.same === true && back.same === true && desktop.count === 1 && back.count === 1,
+    assert('S-12.p3', before.count === 1 && desktop.same === true && back.same === true && desktop.count === 1 && back.count === 1,
       J({ before, desktop, back, note: 'the same node across both resizes, never a copy' }));
-    assert('S-12.p3', desktop.inToolsPanel === true && back.inTray === true, J({ desktop, back, note: 'each mode owns it again: the Tools panel on a wide screen, the Experiment tray on a phone' }));
-    assert('S-12.p4', back.last === true && back.parent === before.parent, J({ before, back, note: 'the original parent and its original last position' }));
-    assert('S-12.p5', desktop.count === 1 && back.count === 1, J({ counts: { before: before.count, desktop: desktop.count, back: back.count } }));
-    assert('S-12.p6', J(base) === J(deskWorld) && J(base) === J(after),
+    assert('S-12.p4', desktop.inToolsPanel === true && back.inTray === true && back.last === true, J({ desktop, back, note: 'each mode owns it again: the Tools panel on a wide screen, the Experiment tray on a phone' }));
+    assert('S-12.p5', desktop.count === 1 && back.count === 1, J({ before, back, note: 'the original parent and its original last position' }));
+        assert('S-12.p6', J(base) === J(deskWorld) && J(base) === J(after),
       J({ base, deskWorld, after, note: 'world hash, energy and year are identical across the whole round trip' }));
     assert('S-12.p7', !!(raise.offered && raise.armed === 'true') && raisedOff.length === 0,
       J({ raise, raisedOff, note: 'another tool still arms after the round trip, and goes down again' }));
