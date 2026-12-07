@@ -1,0 +1,25 @@
+== run 1
+SC-PROBE creative=false
+SC-PROBE U {"halfFound":true,"autonomousBetween":false,"end":{"t":1.020833333333334,"b":302.40000000000055,"s":97,"half":true,"playing":"true"},"start":{"t":1.020833333333334,"b":302.40000000000055,"s":97,"half":true,"playing":"true"},"r":true,"ds":1}
+SC-PROBE S {"playing":"false","halfUntouched":true,"r2":true,"ds":1,"dtOk":true,"paid":0.10000000000002274}
+runner: 1 passed, 0 failed (logged counts) — ok: every check passed
+== run 2
+SC-PROBE creative=false
+SC-PROBE U {"halfFound":true,"autonomousBetween":false,"end":{"t":1.020833333333334,"b":302.40000000000055,"s":97,"half":true,"playing":"true"},"start":{"t":1.020833333333334,"b":302.40000000000055,"s":97,"half":true,"playing":"true"},"r":true,"ds":1}
+SC-PROBE S {"playing":"false","halfUntouched":true,"r2":true,"ds":1,"dtOk":true,"paid":0.10000000000002274}
+runner: 1 passed, 0 failed (logged counts) — ok: every check passed
+== run 3
+SC-PROBE creative=false
+SC-PROBE U {"halfFound":true,"autonomousBetween":false,"end":{"t":1.020833333333334,"b":302.80000000000064,"s":97,"half":true,"playing":"true"},"start":{"t":1.020833333333334,"b":302.80000000000064,"s":97,"half":true,"playing":"true"},"r":true,"ds":1}
+SC-PROBE S {"playing":"false","halfUntouched":true,"r2":true,"ds":1,"dtOk":true,"paid":0.10000000000002274}
+runner: 1 passed, 0 failed (logged counts) — ok: every check passed
+== run 4
+SC-PROBE creative=false
+SC-PROBE U {"halfFound":true,"autonomousBetween":false,"end":{"t":1.020833333333334,"b":302.40000000000055,"s":97,"half":true,"playing":"true"},"start":{"t":1.020833333333334,"b":302.40000000000055,"s":97,"half":true,"playing":"true"},"r":true,"ds":1}
+SC-PROBE S {"playing":"false","halfUntouched":true,"r2":true,"ds":1,"dtOk":true,"paid":0.10000000000002274}
+runner: 1 passed, 0 failed (logged counts) — ok: every check passed
+== run 5
+SC-PROBE creative=false
+SC-PROBE U {"halfFound":true,"autonomousBetween":false,"end":{"t":1.020833333333334,"b":302.40000000000055,"s":97,"half":true,"playing":"true"},"start":{"t":1.020833333333334,"b":302.40000000000055,"s":97,"half":true,"playing":"true"},"r":true,"ds":1}
+SC-PROBE S {"playing":"false","halfUntouched":true,"r2":true,"ds":1,"dtOk":true,"paid":0.10000000000002274}
+runner: 1 passed, 0 failed (logged counts) — ok: every check passed
