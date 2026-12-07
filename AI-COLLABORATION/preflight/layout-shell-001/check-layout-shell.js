@@ -1101,6 +1101,8 @@ module.exports = async (page, log, meta) => {
     const caps = drv.caps;
     const O = ORACLES(page, { source: 'game' });
     await O.arm();
+    /* DIR-D250 §2: on request, every write to lastTap is recorded by the product itself (window.__lsTapLog, off otherwise) */
+    if (process.env.LS_TAPLOG) await rq(() => { window.__lsTapLog = true; window.__lsTapLogData = []; });
     /* DIR-D244: this fixture save is in town, and the pinch matrix leaves the camera at the top of its range, which the
        product shows as town again — so S-05.tap was tapping canvas#map in a view where a tap opens the people on the
        tile and counts no activation. The drag, double-tap and tap asserts are about the surface map: put the page back
@@ -1224,6 +1226,17 @@ module.exports = async (page, log, meta) => {
         toFirst: after.camera ? Math.hypot(after.camera.cx - geo.wa.x, after.camera.cy - geo.wa.y) : null,
         toSecond: after.camera ? Math.hypot(after.camera.cx - geo.wb.x, after.camera.cy - geo.wb.y) : null,
         act };
+      /* DIR-D250 §2c: the harness's intended cell is the camera-projection inverse (wp); the product's own answer is
+         cellFromPx on the dispatched pixels, which is what 'cell' carries on each logged pointerup. Both are recorded. */
+      const tapRows = process.env.LS_TAPLOG ? await rq(() => (window.__lsTapLogData || [])) : [];
+      const near = (c, p) => Math.abs(c[0] - p.x) <= 3 && Math.abs(c[1] - p.y) <= 3;
+      const firstEnd = tapRows.find(t => t.where === 'end' && near(t.client, geo.a)) || null;
+      const secondEnd = tapRows.find(t => t.where === 'end' && near(t.client, geo.b)) || null;
+      dtRow.productFirst = firstEnd ? firstEnd.cell : null;
+      dtRow.productSecond = secondEnd ? secondEnd.cell : null;
+      dtRow.mapDiffers = !!(firstEnd && (firstEnd.cell.i !== intended.i || firstEnd.cell.j !== intended.j));
+      dtRow.taps = tapRows.length;
+      if (process.env.LS_TAPLOG) { for (const t of tapRows) log('TAPLOG ' + JSON.stringify(t)); }
       dtRow.ok = r.delivered ? and3(descended, after.camera ? after.camera.z !== geo.z : null) : null;
     }
     assert('S-05.doubletap', caps.multitouch ? (dtRow.delivered ? dtRow.ok === true : null) : null,
