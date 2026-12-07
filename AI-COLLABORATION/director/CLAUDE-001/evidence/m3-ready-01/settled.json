@@ -1,0 +1,265 @@
+{
+ "fx": "settled",
+ "year0": 45,
+ "step0": 2180,
+ "geo": 0,
+ "before": [
+  {
+   "id": 16,
+   "name": "Gripper",
+   "known": [
+    "tools",
+    "shelter",
+    "fire",
+    "language",
+    "cooking",
+    "clothing",
+    "pottery",
+    "farming",
+    "herding"
+   ],
+   "learning": {
+    "id": "tools",
+    "prog": 0.00008765586394460115
+   },
+   "progress": null,
+   "grasp": 1,
+   "wits": 1.3,
+   "social": 1,
+   "share": 0.41121095849702183
+  }
+ ],
+ "firstAdvance": {
+  "sp": 16,
+  "name": "Gripper",
+  "skills": [
+   {
+    "id": "writing",
+    "rec": {
+     "q": 0.352,
+     "cap": 0.8,
+     "year": 299,
+     "geo": 0
+    }
+   }
+  ],
+  "year": 299,
+  "steps": 12198
+ },
+ "stepsTaken": 12198,
+ "yearsTaken": 254.125,
+ "wallMs": 74016,
+ "after": [
+  {
+   "id": 16,
+   "name": "Gripper",
+   "known": [
+    "tools",
+    "shelter",
+    "fire",
+    "language",
+    "cooking",
+    "clothing",
+    "pottery",
+    "farming",
+    "herding",
+    "writing"
+   ],
+   "learning": null,
+   "progress": {
+    "tools": 0.00009445659591690174,
+    "spear": 0.0007522414952287932,
+    "wheel": 0.017248114049156715,
+    "metal": 0.1893097685012215
+   },
+   "grasp": 1,
+   "wits": 1.3,
+   "social": 1,
+   "share": 0.3230039769670913
+  },
+  {
+   "id": 30,
+   "name": "Zelverholmi",
+   "known": [
+    "tools",
+    "shelter",
+    "fire",
+    "language",
+    "cooking",
+    "clothing",
+    "pottery",
+    "farming",
+    "herding"
+   ],
+   "learning": {
+    "id": "wheel",
+    "prog": 0.011140389047748011
+   },
+   "progress": {
+    "tools": 0.00009445659591690174,
+    "metal": 0.07729284797396244,
+    "writing": 0.5294018814546871,
+    "spear": 0.0008257155244061333
+   },
+   "grasp": 1,
+   "wits": 1.3,
+   "social": 1,
+   "share": 0.006524515817522458
+  },
+  {
+   "id": 43,
+   "name": "Uljunfordi",
+   "known": [
+    "tools",
+    "shelter",
+    "fire",
+    "language",
+    "cooking",
+    "clothing",
+    "pottery",
+    "farming",
+    "herding"
+   ],
+   "learning": {
+    "id": "wheel",
+    "prog": 0.028617894756008205
+   },
+   "progress": {
+    "tools": 0.00009445659591690174,
+    "spear": 0.0008031458774935658,
+    "writing": 0.230608738074778,
+    "metal": 0.11990404159188515
+   },
+   "grasp": 1,
+   "wits": 1.3,
+   "social": 1,
+   "share": 0.31634353205935123
+  }
+ ],
+ "ledgerTail": [
+  {
+   "id": 900,
+   "k": "answered",
+   "y": 298,
+   "text": "The Uljunfordi prayed for rain and began to store against the next drought",
+   "p": 43,
+   "pn": "Uljunfordi",
+   "t": 121,
+   "tn": "Yarlummar",
+   "c": [
+    {
+     "e": 899,
+     "w": "the drought"
+    },
+    {
+     "w": "they keep the old stories"
+    }
+   ]
+  },
+  {
+   "id": 901,
+   "k": "built",
+   "y": 298,
+   "text": "Drawya built a storage pits",
+   "p": 43,
+   "pn": "Uljunfordi",
+   "t": 145,
+   "tn": "Drawya",
+   "c": [
+    {
+     "w": "to keep the surplus"
+    }
+   ]
+  },
+  {
+   "id": 902,
+   "k": "learned",
+   "y": 299,
+   "text": "The Gripper learned writing",
+   "p": 16,
+   "pn": "Gripper",
+   "c": [
+    {
+     "f": "wits",
+     "v": 1.3,
+     "w": "their wits (brain)",
+     "u": ""
+    },
+    {
+     "f": "social",
+     "v": 1,
+     "w": "how much they live together",
+     "u": ""
+    }
+   ],
+   "d": {
+    "skill": "writing",
+    "q": 0.32
+   }
+  }
+ ],
+ "ledgerLearned": [
+  {
+   "id": 1,
+   "k": "learned",
+   "y": 45,
+   "text": "The Gripper began to count to five: \"heteh\"",
+   "p": 16,
+   "pn": "Gripper",
+   "c": [
+    {
+     "w": "flocks and fields asked for counting"
+    }
+   ],
+   "d": {
+    "word": "five"
+   }
+  },
+  {
+   "id": 36,
+   "k": "learned",
+   "y": 58,
+   "text": "The Gripper began to count to ten: \"deime\"",
+   "p": 16,
+   "pn": "Gripper",
+   "c": [
+    {
+     "w": "trade and metal asked for counting past the fingers of a hand"
+    }
+   ],
+   "d": {
+    "word": "ten"
+   }
+  },
+  {
+   "id": 902,
+   "k": "learned",
+   "y": 299,
+   "text": "The Gripper learned writing",
+   "p": 16,
+   "pn": "Gripper",
+   "c": [
+    {
+     "f": "wits",
+     "v": 1.3,
+     "w": "their wits (brain)",
+     "u": ""
+    },
+    {
+     "f": "social",
+     "v": 1,
+     "w": "how much they live together",
+     "u": ""
+    }
+   ],
+   "d": {
+    "skill": "writing",
+    "q": 0.32
+   }
+  }
+ ],
+ "ledgerKeys": [
+  "n",
+  "e"
+ ]
+}

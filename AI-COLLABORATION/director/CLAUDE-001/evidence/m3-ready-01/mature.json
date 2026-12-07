@@ -1,0 +1,247 @@
+{
+ "fx": "mature",
+ "year0": 148,
+ "step0": 7124,
+ "geo": 0,
+ "before": [
+  {
+   "id": 16,
+   "name": "Gripper",
+   "known": [
+    "tools",
+    "shelter",
+    "fire",
+    "language",
+    "cooking",
+    "clothing",
+    "pottery",
+    "farming",
+    "herding"
+   ],
+   "learning": {
+    "id": "tools",
+    "prog": 0.0008501937042282719
+   },
+   "progress": null,
+   "grasp": 1,
+   "wits": 1.3,
+   "social": 1,
+   "share": 0.4461570873926815
+  }
+ ],
+ "firstAdvance": {
+  "sp": 16,
+  "name": "Gripper",
+  "skills": [
+   {
+    "id": "healers",
+    "rec": {
+     "q": 0.342,
+     "cap": 0.8,
+     "year": 252,
+     "geo": 0
+    }
+   }
+  ],
+  "year": 252,
+  "steps": 5000
+ },
+ "stepsTaken": 5000,
+ "yearsTaken": 104.167,
+ "wallMs": 32543,
+ "after": [
+  {
+   "id": 16,
+   "name": "Gripper",
+   "known": [
+    "tools",
+    "shelter",
+    "fire",
+    "language",
+    "cooking",
+    "clothing",
+    "pottery",
+    "farming",
+    "herding",
+    "healers"
+   ],
+   "learning": null,
+   "progress": {
+    "tools": 0.0009041332658950148,
+    "wheel": 0.0030059852704373987,
+    "writing": 0.18523223363967373,
+    "metal": 0.052999437372959445
+   },
+   "grasp": 1,
+   "wits": 1.3,
+   "social": 1,
+   "share": 0.3392881544455807
+  },
+  {
+   "id": 47,
+   "name": "Zelverholmi",
+   "known": [
+    "tools",
+    "shelter",
+    "fire",
+    "language",
+    "cooking",
+    "clothing",
+    "pottery",
+    "farming",
+    "herding"
+   ],
+   "learning": {
+    "id": "writing",
+    "prog": 0.3938404168906568
+   },
+   "progress": {
+    "tools": 0.0009041332658950148,
+    "wheel": 0.0030059852704373987,
+    "metal": 0.042918334846771496,
+    "spear": 0.00022000331791115522
+   },
+   "grasp": 1,
+   "wits": 1.3,
+   "social": 1,
+   "share": 0.1803515051674596
+  }
+ ],
+ "ledgerTail": [
+  {
+   "id": 245,
+   "k": "built",
+   "y": 248,
+   "text": "The League of Hykora raised a pest house outside the walls at Korosmar",
+   "p": 16,
+   "pn": "Gripper",
+   "t": 45,
+   "tn": "Korosmar",
+   "c": [
+    {
+     "w": "a sickness had struck"
+    },
+    {
+     "f": "need",
+     "v": 0.621,
+     "w": "how much it was needed, weighed against the other works",
+     "u": ""
+    },
+    {
+     "w": "the Gripper cared little for health, yet built"
+    }
+   ]
+  },
+  {
+   "id": 246,
+   "k": "built",
+   "y": 249,
+   "text": "Norzel built a market",
+   "p": 16,
+   "pn": "Gripper",
+   "t": 30,
+   "tn": "Norzel",
+   "c": [
+    {
+     "w": "where routes meet and trade is paid in copper"
+    }
+   ]
+  },
+  {
+   "id": 247,
+   "k": "learned",
+   "y": 252,
+   "text": "The Gripper learned healers",
+   "p": 16,
+   "pn": "Gripper",
+   "c": [
+    {
+     "w": "first worked out by Dichihei of the house of Yeigan"
+    },
+    {
+     "f": "wits",
+     "v": 1.3,
+     "w": "their wits (brain)",
+     "u": ""
+    },
+    {
+     "f": "social",
+     "v": 1,
+     "w": "how much they live together",
+     "u": ""
+    }
+   ],
+   "d": {
+    "skill": "healers",
+    "q": 0.32
+   }
+  }
+ ],
+ "ledgerLearned": [
+  {
+   "id": 1,
+   "k": "learned",
+   "y": 148,
+   "text": "The Gripper began to count to five: \"pisheih\"",
+   "p": 16,
+   "pn": "Gripper",
+   "c": [
+    {
+     "w": "flocks and fields asked for counting"
+    }
+   ],
+   "d": {
+    "word": "five"
+   }
+  },
+  {
+   "id": 2,
+   "k": "learned",
+   "y": 148,
+   "text": "The Gripper began to count to ten: \"yeshe\"",
+   "p": 16,
+   "pn": "Gripper",
+   "c": [
+    {
+     "w": "trade and metal asked for counting past the fingers of a hand"
+    }
+   ],
+   "d": {
+    "word": "ten"
+   }
+  },
+  {
+   "id": 247,
+   "k": "learned",
+   "y": 252,
+   "text": "The Gripper learned healers",
+   "p": 16,
+   "pn": "Gripper",
+   "c": [
+    {
+     "w": "first worked out by Dichihei of the house of Yeigan"
+    },
+    {
+     "f": "wits",
+     "v": 1.3,
+     "w": "their wits (brain)",
+     "u": ""
+    },
+    {
+     "f": "social",
+     "v": 1,
+     "w": "how much they live together",
+     "u": ""
+    }
+   ],
+   "d": {
+    "skill": "healers",
+    "q": 0.32
+   }
+  }
+ ],
+ "ledgerKeys": [
+  "n",
+  "e"
+ ]
+}
