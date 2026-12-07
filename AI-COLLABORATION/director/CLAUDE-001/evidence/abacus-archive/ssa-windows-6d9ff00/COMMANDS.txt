@@ -1,0 +1,32 @@
+SSA-001 Windows qualification — exact commands (Abacus host, 2026-12-06)
+
+Toolchain (verified against nodejs.org SHASUMS256.txt):
+  curl -sSL -o node-v24.23.0-win-x64.zip https://nodejs.org/dist/v24.23.0/node-v24.23.0-win-x64.zip
+  sha256 7f8cb5585b380e593928948c25f94dedea987f5f5a8d51fbbf3b2a1511cc8772
+  powershell -NoProfile -Command 'Expand-Archive -Path "...\node-v24.23.0-win-x64.zip" -DestinationPath "...\toolchain" -Force'
+  node.exe sha256 1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25
+
+Checkout:
+  git fetch origin integration/ssa-6d9ff00
+  git checkout -B abacus/ssa-windows 6d9ff00     # 6d9ff00a6c5272267d7bededcec812c79cf13595
+
+Dependencies (installed into the checkout, NOT committed):
+  export PATH="C:/Users/Brendan/.abacusai-bot/session-home/toolchain/node-v24.23.0-win-x64:$PATH"
+  npm i playwright
+  npx playwright install chromium
+  npm i acorn@8.19.0
+
+Targeted runs (no shims, no overrides):
+  W=430  H=932 node tests/serve.js tests/v_ssa_guard.js   # 31/31, exit 0
+  W=1400 H=850 node tests/serve.js tests/v_ssa_guard.js   # 31/31, exit 0
+  W=430  H=932 node tests/serve.js tests/v_ssa_st.js      # 14/14, exit 0
+  W=1400 H=850 node tests/serve.js tests/v_ssa_st.js      # 14/14, exit 0
+
+Full page tier (59 entries):
+  node tests/run.js --full --pages --only v_,s1_seam
+  # 57 passed, 2 failed, 0 skipped, 0 incomplete; 766 checks passed, 2 failed; exit 1
+
+Re-runs of the two failures, alone and unchanged:
+  W=1400 H=850 node tests/serve.js tests/v_ssa_guard.js   # 31/31, exit 0
+  W=400  H=850 node tests/serve.js tests/s1_seam.js       # 25/25, exit 0
+  W=400  H=850 node tests/serve.js tests/s1_seam.js       # 25/25, exit 0
