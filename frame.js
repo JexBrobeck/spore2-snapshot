@@ -587,7 +587,8 @@
   const into = (n, t) => { if (!n || !t) return; remember(n); if (n.parentElement !== t) t.appendChild(n); };
   const back = n => { const h = HOME.get(n); if (!h || !h.p || !h.p.isConnected) return; if (n.parentElement === h.p && n.nextSibling === h.next) return; h.p.insertBefore(n, h.next && h.next.parentElement === h.p ? h.next : null); };
   const viewsEl = () => $('views');
-  const HOSTS = [mid, arm, rail, adv, viewsEl(), layBtn, layBox, mini, $('camctl'), toolCol, toolCard, bottom, leg, crumbs, hudEl, icons, $('orgcard')].filter(Boolean);
+  const legacyTools = $('tools'), dangerBox = document.querySelector('.fr-danger');
+  const HOSTS = [mid, arm, rail, adv, viewsEl(), layBtn, layBox, mini, $('camctl'), toolCol, toolCard, bottom, leg, crumbs, hudEl, icons, $('orgcard'), legacyTools, dangerBox].filter(Boolean);
   HOSTS.forEach(remember);
   function placeLegend() {
     if (!leg) return; const v = __sys().view;
@@ -602,6 +603,11 @@
     into(icons, tabRow); /* the six panels are reachable from the World tray they open into (A2) */
     into(toolCol, TRAY.experiment.body); into(toolCard, TRAY.experiment.body);
     into(crumbs, TRAY.place.body); into(bottom, TRAY.place.body); const org = $('orgcard'); if (org) into(org, TRAY.place.body);
+    /* DIR-D239: both destructive actions are on a path a keyboard can walk on the phone — the real legacy tool row
+       rides the Experiment tray and the Danger block rides the World sheet's Planet section. Placing them arms no
+       tool, applies nothing and changes no copy, and a wide screen puts both back where they were. */
+    into(legacyTools, TRAY.experiment.body);
+    const planetPanel = document.querySelector('[data-tabpanel="planet"]'); if (planetPanel) into(dangerBox, planetPanel);
     if (hudEl) into(hudEl, sheetHead);
     // the armed notice (A-3) is the one control that must stay visible while a tool is armed: it rides on the dock
     remember(arm); dock.insertBefore(arm, dock.firstChild);

@@ -1564,7 +1564,66 @@ module.exports = async (page, log, meta) => {
       merge('S-09.cancel', !(committed) && after.closed, J({ i, focused: kc.focused, committed, closed: after.closed }));
       paths.push(row);
     }
-    check('S-09 every destructive path is keyboard-first, named, trapped, cancellable and reversible', ['S-09.paths', 'S-09.name', 'S-09.trap', 'S-09.cancel', 'S-09.escape'], J({ inventory: inv, paths }));
+    /* DIR-D239: reachability is measured on the real input paths, once by touch and once by keyboard, never by
+       focusing the control from script. The two destructive actions live in the Experiment tray and the World
+       sheet's Planet section; if either is off every path, these read false even though the control exists. */
+    const tabTo = async (test, max) => {
+      for (let k = 0; k < max; k++) {
+        await page.keyboard.press('Tab');
+        const hit = await rq(() => { const a = document.activeElement; if (!a) return {}; const d = a.dataset || {};
+          return { danger: d.danger || null, dock: d.dock || null, tab: d.tab || null, top: a.hasAttribute('data-topline'), text: (a.textContent || '').trim().slice(0, 24) }; });
+        if (test(hit)) return { found: true, steps: k + 1, hit };
+      }
+      return { found: false };
+    };
+    await fresh();
+    const reachTouch = await (async () => {
+      const pt = await rq(() => { const b = document.querySelector('[data-dock="experiment"]'); if (!b) return null; const r = b.getBoundingClientRect(); return window.__ls.vis(b) ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null; });
+      if (!pt) return { why: 'no experiment dock button on screen' };
+      try { await page.touchscreen.tap(pt.x, pt.y); } catch (e) { await page.mouse.click(pt.x, pt.y); }
+      await page.waitForTimeout(500);
+      const seen = await rq(() => { const b = document.querySelector('[data-danger="Kill species"]'); const L = window.__ls;
+        if (!b || !L.vis(b)) return { vis: false, tray: window.__lsTray };
+        b.scrollIntoView({ block: 'center' }); /* the reader scrolls the tray the same way */ const r = b.getBoundingClientRect();
+        const x = r.x + r.width / 2, y = r.y + r.height / 2, t = document.elementFromPoint(x, y);
+        return { vis: true, tray: window.__lsTray, x, y, hit: !!(t && (t === b || b.contains(t))), need: b.dataset.need || null,
+          locked: b.classList.contains('locked') || b.getAttribute('aria-disabled') === 'true', pressed: b.getAttribute('aria-pressed') }; });
+      if (!seen.vis) return seen;
+      try { await page.touchscreen.tap(seen.x, seen.y); } catch (e) { await page.mouse.click(seen.x, seen.y); }
+      await page.waitForTimeout(400);
+      const pressed = await rq(() => { const b = document.querySelector('[data-danger="Kill species"]'); return { pressed: b && b.getAttribute('aria-pressed') }; });
+      /* put the tool down again: this check proves the path, it must not leave anything armed behind */
+      await rq(() => { const b = document.querySelector('[data-danger="Kill species"]'); if (b && b.getAttribute('aria-pressed') === 'true') b.click(); });
+      await page.waitForTimeout(300);
+      return { vis: true, tray: seen.tray, hit: seen.hit, need: seen.need, locked: seen.locked, tapped: true, pressed: pressed.pressed };
+    })();
+    /* reachability, not capability: the tap must land on the product's own button. Whether it arms is the capability
+       rule's business (a locked tool refuses), so that reading is recorded, not required. */
+    merge('S-09.reachTouch', reachTouch.vis === true && reachTouch.hit === true, J(reachTouch));
+    await fresh();
+    await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
+    const dock = await tabTo(h => h.dock === 'experiment', 100);
+    let kill = { found: false }, wipe = { found: false }, planet = { found: false };
+    if (dock.found) {
+      await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+      kill = await tabTo(h => h.danger === 'Kill species', 80);
+      if (kill.found) { await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+        const on = await rq(() => { const b = document.querySelector('[data-danger="Kill species"]'); return b && b.getAttribute('aria-pressed'); });
+        kill.pressed = on;
+        await rq(() => { const b = document.querySelector('[data-danger="Kill species"]'); if (b && b.getAttribute('aria-pressed') === 'true') b.click(); });
+        await page.waitForTimeout(250); }
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    }
+    const top = await tabTo(h => h.top, 80);
+    if (top.found) {
+      await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+      planet = await tabTo(h => h.tab === 'planet', 60);
+      if (planet.found) { await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+        wipe = await tabTo(h => h.danger === 'Wipe out all life', 60); }
+    }
+    merge('S-09.reachKeys', dock.found && kill.found && top.found && planet.found && wipe.found,
+      J({ dock, kill, top, planet, wipe, note: 'real Tab/Enter only; the control must be reachable, not merely focusable from script' }));
+    check('S-09 every destructive path is keyboard-first, named, trapped, cancellable and reversible', ['S-09.paths', 'S-09.name', 'S-09.trap', 'S-09.cancel', 'S-09.escape', 'S-09.reachTouch', 'S-09.reachKeys'], J({ inventory: inv, paths, reachTouch, reachKeys: { dock, kill, top, planet, wipe } }));
   }
 
   const ca3 = (() => { try { return JSON.parse(fs.readFileSync(CA3, 'utf8')); } catch (e) { return null; } })();
