@@ -613,7 +613,15 @@ module.exports = async (page, log, meta) => {
     }
     return { cleared: false };
   });
-  const chrome = await rq(() => window.__ls.chromeViolations());
+  /* DIR-D239: a banner from the queue can surface AFTER the clearing wait, so the sample waits it out and reads again.
+     The banner is never exempted by class: a banner that does not expire keeps the violation and fails the check. */
+  let chrome = await rq(() => window.__ls.chromeViolations());
+  for (let round = 0; round < 3 && chrome.some(v => /\.fr-banner/.test(v.tag)); round++) {
+    await rq(async () => { const L = window.__ls, sleep = ms => new Promise(r => setTimeout(r, ms));
+      for (let k = 0; k < 12; k++) { if (!L.V('.fr-banner').filter(e => e.getClientRects().length).length) return true; await sleep(500); }
+      return false; });
+    chrome = await rq(() => window.__ls.chromeViolations());
+  }
   const grid1 = await rq(() => window.__ls.grid(24));
   if (!phone) await rq(() => {
     const L = window.__ls, bar = L.V1('.fr-time') || null;
