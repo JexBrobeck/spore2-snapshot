@@ -609,7 +609,7 @@
     sheet.classList.add('ls-world'); sheet.dataset.tray = 'world'; sheet.setAttribute('aria-label', 'World: ' + (sheetTitle.textContent || 'Game'));
   }
   function placeBack() {
-    setTray(null);
+    setTray(null); const chip = document.querySelector('.gl-chip'); if (chip) back(chip);
     for (const n of HOSTS) back(n);
     if (hudEl) back(hudEl);
     sheet.classList.remove('ls-world'); delete sheet.dataset.tray; sheet.removeAttribute('aria-label'); sheet.setAttribute('aria-labelledby', 'sheet-title');
@@ -624,7 +624,7 @@
   }
   applyMode();
   try { lsMQ.addEventListener('change', applyMode); } catch (e) { lsMQ.addListener(applyMode); }
-  setInterval(() => { if (fingerBusy()) return; if (!lsPhone) return; paintTop(); placeLegend(); const org = $('orgcard'); if (org && org.parentElement !== TRAY.place.body) into(org, TRAY.place.body);
+  setInterval(() => { if (fingerBusy()) return; if (!lsPhone) return; paintTop(); placeLegend(); const vw = viewsEl(); if (vw && vw.parentElement !== TRAY.atlas.body) into(vw, TRAY.atlas.body); const chip = document.querySelector('.gl-chip'); if (chip) into(chip, mid); const org = $('orgcard'); if (org && org.parentElement !== TRAY.place.body) into(org, TRAY.place.body);
     /* the Add-life strip is a full-screen overlay (mapui.js): a tray open under it would cover its cards, so the
        tray steps aside and the player is looking at the strip alone */
     const strip = document.querySelector('.fr-addstrip'); if (strip && !strip.hidden && openName()) setTray(null); }, 400);
