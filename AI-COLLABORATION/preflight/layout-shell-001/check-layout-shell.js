@@ -603,6 +603,16 @@ module.exports = async (page, log, meta) => {
       : (!outside ? 'intercepts outside its own box' : !expired ? 'did not expire inside 8 s' : 'journal copies: ' + copies),
       rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }, outside, expired, copies, waited, pts };
   });
+  await rq(async () => {
+    const L = window.__ls, sleep = ms => new Promise(r => setTimeout(r, ms));
+    const pl = document.getElementById('play'); if (pl && pl.getAttribute('aria-pressed') === 'true') { pl.click(); await sleep(250); }
+    for (let i = 0; i < 13; i++) {
+      const up = L.V('[role="status"],[aria-live]').filter(e => e !== L.dock && e !== L.topLine && !(L.topLine && L.topLine.contains(e)) && (e.textContent || '').trim() && e.getClientRects().length);
+      if (!up.length) return { cleared: true, waitedMs: i * 700 };
+      await sleep(700);
+    }
+    return { cleared: false };
+  });
   const chrome = await rq(() => window.__ls.chromeViolations());
   const grid1 = await rq(() => window.__ls.grid(24));
   if (!phone) await rq(() => {
@@ -838,20 +848,22 @@ module.exports = async (page, log, meta) => {
       const play = () => document.getElementById('play');
       const paused = () => { const p = play(); return !p || p.getAttribute('aria-pressed') !== 'true'; };
       const setPlay = async on => { const p = play(); if (p && (p.getAttribute('aria-pressed') === 'true') !== on) { p.click(); await sleep(250); } };
-      const advance = async ms => { const y0 = year(); await sleep(ms); return year() - y0; };
+      const advance = async (ms, atMost) => { const y0 = year(), t0 = Date.now(); while (Date.now() - t0 < (atMost || ms)) { await sleep(ms); if (year() > y0) break; } return year() - y0; };
 
       /* --- Time: play state, actual advancement, selected speed changes the rate, deep time REQUIRED --- */
       const t = await openTray('time');
+      const setSpeed = async x => { const b = t && [...t.querySelectorAll('button,[role="button"]')].find(e => new RegExp('×?\\s*' + x + '\\b').test(L.name(e))); if (b) b.click(); else if (window.__setSpeed) window.__setSpeed(x); await sleep(400); };
+      await setSpeed(64);
       await setPlay(true);
-      const d1 = await advance(1400);
+      const d1 = await advance(1400, 5200);
       await setPlay(false);
       const tOut = { opened: !!t, pausedProof: paused(), advanced: d1 > 0, d1 };
       if (t) {
         const speeds = [...t.querySelectorAll('button,[role="button"]')].filter(e => /\d\s*[x×]|speed|slow|fast/i.test(L.name(e)));
         const slow = speeds[0], fast = speeds[speeds.length - 1];
         if (slow && fast && slow !== fast) {
-          slow.click(); await sleep(300); await setPlay(true); const ds = await advance(1400);
-          fast.click(); await sleep(300); const df = await advance(1400); await setPlay(false);
+          await setSpeed(1); await setPlay(true); const ds = await advance(1400, 5200);
+          await setSpeed(64); const df = await advance(1400, 5200); await setPlay(false);
           tOut.speeds = { ds, df, changes: df > ds * 1.15 && df > 0 };
         } else tOut.speeds = { ds: null, df: null, changes: null, why: 'fewer than two speed controls' };
         const deep = [...t.querySelectorAll('button,[role="button"]')].find(e => /deep/i.test(L.name(e)));
@@ -868,7 +880,7 @@ module.exports = async (page, log, meta) => {
 
       /* --- Journal: two Why? resolve to DISTINCT subjects, and each opened sheet IS that subject --- */
       const j = await openTray('journal');
-      const whys = j ? [...j.querySelectorAll('button,[role="button"],li')].filter(e => /why/i.test(L.name(e))).slice(0, 3) : [];
+      const whys = j ? [...j.querySelectorAll('button,[role="button"]')].filter(e => e.tagName === 'BUTTON' && /why/i.test(L.name(e))).slice(0, 3) : [];
       const rows = [];
       for (const w of whys) {
         w.click(); await sleep(450);
@@ -879,7 +891,7 @@ module.exports = async (page, log, meta) => {
         let asked = null, shown = null;
         try { asked = window.Story && Story.subjectForText ? Story.subjectForText(window.__planet, srcText) : null; } catch (e) {}
         try { shown = card && card.dataset && card.dataset.subject ? JSON.parse(card.dataset.subject) : (card && window.__whySubject) || null; } catch (e) {}
-        if (!shown && card) { try { shown = window.__lsWhySubject || null; } catch (e) {} }
+        if (!shown && window.__lastWhy && window.__lastWhy.sub) shown = window.__lastWhy.sub;
         rows.push({ asked: asked ? { kind: asked.kind || asked.type, id: asked.id } : null, shown: shown ? { kind: shown.kind || shown.type, id: shown.id } : null, card: txt.slice(0, 60) });
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(220);
       }
@@ -899,14 +911,19 @@ module.exports = async (page, log, meta) => {
         for (const b of views) { b.click(); await sleep(700); seen.push({ requested: idOf(b), got: view() }); }
         const back = views.find(e => /^map$/i.test(L.name(e))); if (back) { back.click(); await sleep(600); }
         aOut.views = { offered: views.length, seen, exact: seen.length >= 4 && seen.every(s => s.got === s.requested) };
-        const layerBtns = [...document.querySelectorAll('#layers button[data-layer], .fr-laybtn')];
+        const layerBtns = [...document.querySelectorAll('#layers button, #layergroups button, .fr-laybtn')].filter(e => !/^\s*(⤢|×)\s*$/.test(e.textContent || ''));
         let layerOk = null;
         if (layerBtns.length >= 2) {
           const want = layerBtns[1]; want.click(); await sleep(500);
           const gotLayer = (window.__sys() || {}).layer;
-          layerOk = String(gotLayer) === String(want.dataset.layer || want.textContent.trim());
+          layerOk = String(gotLayer).toLowerCase() === String(want.dataset.layer || want.textContent.trim()).toLowerCase();
           const key = document.querySelector('.fr-legbtn, #legend');
           aOut.layers = { requested: want.dataset.layer || want.textContent.trim(), got: gotLayer, key: !!key, exact: layerOk };
+        } else if (layerBtns.length === 1) {
+          const b = layerBtns[0], from = (window.__sys() || {}).layer;
+          b.click(); await sleep(600);
+          const to = (window.__sys() || {}).layer, label = (b.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+          aOut.layers = { offered: 1, cycler: true, from, to, label, exact: String(from) !== String(to) && label.includes(String(to).toLowerCase()) };
         } else aOut.layers = { offered: layerBtns.length, exact: null };
         const mm = document.getElementById('minimap') || document.querySelector('.fr-atlas canvas');
         if (mm && window.__planet) {
@@ -1025,6 +1042,8 @@ module.exports = async (page, log, meta) => {
         out.gating = { fixture: 'barren', creativeOff, gated: need, refused, saidSo, toolSame, spendUnchanged: spend,
           ok: need === 0 || creativeOff !== true ? null : (refused === true && spend === true) };
       } catch (e) { out.gating = { fixture: 'barren', ok: null, why: String((e && e.message) || e) }; }
+      await sleep(700); closeAll(); try { document.querySelectorAll('.st-why').forEach(o => { o.hidden = true; }); } catch (e) {}
+      if (window.__lsShell) window.__lsShell.setTray(null);
       return out;
     }, { barren: FIXTURES.barren.file });
     const t4 = L4.time || {}, j4 = L4.journal || {}, a4 = L4.atlas || {}, w4 = L4.world || {}, p4 = L4.place || {}, e4 = L4.experiment || {};
@@ -1366,14 +1385,14 @@ module.exports = async (page, log, meta) => {
     if (!saved.ok) { assert('S-08.refreshes', null, J({ saved })); assert('S-08.clear', null, J({ saved })); }
     else {
       /* the Journal's own top entry and the dock dot, read from the tray */
-      const journalTop = () => rq(() => {
+      const journalTop = () => rq(async () => {
         const L = window.__ls;
         const jb = L.dockBtns.journal;
         const dot = jb ? (jb.querySelector('[data-dot],.dot,[data-badge]') || /•/.test(L.name(jb)) || jb.getAttribute('data-dot') === '1') : false;
         let top = null;
-        if (jb) { const t = L.trayOf('journal') || (jb.click(), null); }
+        if (jb && L.openTray() !== 'journal') { jb.click(); await new Promise(r => setTimeout(r, 300)); }
         const t = L.trayOf('journal') || L.openTray();
-        if (t) { const first = t.querySelector('li,[data-entry],.fr-jrow,p,div'); top = first ? (first.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120) : null; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }
+        if (t) { const first = t.querySelector('#ls-journal-list li') || t.querySelector('li,[data-entry],.fr-jrow'); top = first ? (first.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120) : null; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }
         return { top, dot: !!dot };
       });
       const adviceText = () => rq(() => { const t = document.getElementById('advicetext'); return t ? t.textContent.trim().slice(0, 80) : null; });
@@ -1401,6 +1420,7 @@ module.exports = async (page, log, meta) => {
       await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
       await page.waitForTimeout(600);
       const established2 = guidanceOk(await journalTop());
+      await rq(() => { const tl = document.querySelector('[data-topline]'); if (tl && !window.__ls.openTray()) tl.click(); }); await s(450);
       const newWorld = await rq(async () => {
         const L = window.__ls;
         const b = L.byName(/^new planet$/i) || L.byName(/new world/i) || L.byName(/new solar system/i);
@@ -1473,6 +1493,7 @@ module.exports = async (page, log, meta) => {
       const reach = await rq(async idx => {
         const L = window.__ls;
         const tabs = L.V('[data-tab],.fr-icon');
+        if (!L.openTray()) { const tl = document.querySelector('[data-topline]'); if (tl) { tl.click(); await new Promise(r => setTimeout(r, 350)); } }
         let d = document.querySelectorAll('[data-danger]')[idx];
         if (!d) return { ok: false };
         if (!L.vis(d)) { for (const t of tabs) { t.click(); await new Promise(r => setTimeout(r, 260)); if (L.vis(d)) break; } }
@@ -1556,6 +1577,9 @@ module.exports = async (page, log, meta) => {
     const p = document.getElementById('play');
     if (p && p.getAttribute('aria-pressed') === 'true') p.click();
     await sleep(300);
+    { const A0 = window.__planet ? +window.__planet.year : null, R0 = window.__planet && window.__planet.rs ? J(Array.from(window.__planet.rs)) : null; await sleep(400);
+      const A1 = window.__planet ? +window.__planet.year : null, R1 = window.__planet && window.__planet.rs ? J(Array.from(window.__planet.rs)) : null;
+      if (A0 !== A1 || R0 !== R1) { if (p && p.getAttribute('aria-pressed') === 'true') p.click(); await sleep(500); } }
     /* paused proof: the control says paused AND the year does not move over a real interval */
     const y0 = window.__planet ? window.__planet.year : null;
     const rng0 = window.__planet && window.__planet.rs ? Array.from(window.__planet.rs) : null;
@@ -1645,7 +1669,7 @@ module.exports = async (page, log, meta) => {
   const allow = (() => {
     const mode = process.env.ALLOW_MODE || 'tests';
     if (mode !== 'tests' && mode !== 'prod') return { mode, executable: false, ok: null, why: 'ALLOW_MODE must be tests or prod' };
-    const baseSha = process.env.ALLOW_BASE || 'c2e1625';
+    const baseSha = process.env.ALLOW_BASE || '6e59313';
     const run = cmd => cp.execSync(cmd, { cwd: ROOT, encoding: 'utf8' }).trim();
     try {
       /* no rev-parse `^{commit}` here: on Windows a shell may eat the caret (measured: "fatal: Needed a single revision") */

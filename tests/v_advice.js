@@ -1,9 +1,10 @@
 // Build 72b: the Next box, opened, is not covered by the powers bar: every point inside it is the box itself, and its text scrolls.
 const path = require('path');
+const { openTray } = require('./trays.js');
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms)); let pass = 0, fail = 0;
   const check = (n, ok, exp, got) => { ok ? pass++ : fail++; log(`${ok ? 'PASS' : 'FAIL'} ${n} — expected ${exp}, measured ${got}`); };
-  await s(5000);
+  await s(5000); await openTray(page, 'journal');
   const r = await page.evaluate(async () => {
     const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click();
     const a = document.getElementById('advice'), t = document.getElementById('advicetext');

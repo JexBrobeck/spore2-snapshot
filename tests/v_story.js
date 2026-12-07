@@ -1,7 +1,7 @@
 // Build 58: the game explains itself. The Story names a real change; every number shown in a Why? matches the planet's record; ground taps open the right card;
 // two lineages with the same parts look different; banners, cards and readouts carry Why?.
 const fs = require('fs'), path = require('path');
-const { openTray } = require('./trays.js');
+const { openTray, closeTray } = require('./trays.js');
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms)); let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? ' — ' + String(x).slice(0, 400) : '')); };
   await s(6000); await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
@@ -74,7 +74,7 @@ module.exports = async (page, log) => {
   const tc = await page.evaluate(async () => { const st = __planet.settlements[0]; if (!st) return { none: true }; __openTown(st.id); await new Promise(r => setTimeout(r, 600)); const b = document.querySelector('#legend .st-wb'); if (!b) return { btn: false }; b.click(); await new Promise(r => setTimeout(r, 150)); const o = document.querySelector('.st-why'); const r = { btn: true, open: !o.hidden, sub: window.__lastWhy.sub, id: st.id }; o.hidden = true; return r; });
   check('The town card has a Why? for that town', tc.none || (tc.btn && tc.open && tc.sub.id === tc.id), JSON.stringify(tc));
   // 11. ground taps open the right card
-  await page.evaluate(() => { const c = document.querySelector('#orgcard [data-oc="close"]'); if (c) c.click(); });
+  await page.evaluate(() => { const c = document.querySelector('#orgcard [data-oc="close"]'); if (c) c.click(); }); await closeTray(page);
   const gk = await page.evaluate(() => { const P = __planet; let best = -1, bs = -1; for (let k = 0; k < P.N; k++) { if (!(P.elev[k] > 0)) continue; let n = 0; for (const a of P.animals) if (a.land && a.cover[k] > 0.02) n++; for (const p of P.species) if ((p.cover && p.cover[k]) > 0.05) n++; if (n > bs) { bs = n; best = k; } } __ground(best); return best; });
   await s(1500);
   const tap = await page.evaluate(() => { const H = Ground.hits ? Ground.hits() : []; return H.map(h => ({ kind: h.kind, id: h.id, x: h.x, y: h.y })).slice(0, 40); });
@@ -94,7 +94,7 @@ module.exports = async (page, log) => {
     const ok = got.tap && (got.tap.kind === 'town' ? got.view === 'town' && got.town === got.tap.id : got.org === got.tap.id);
     if (ok) right++; info.push(kind + ':' + JSON.stringify(got));
     if (got.view !== 'ground') { await page.evaluate(k => __ground(k), gk); await s(1200); }
-    await s(500); await page.evaluate(() => { const c = document.querySelector('#orgcard [data-oc="close"]'); if (c) c.click(); }); await s(300);
+    await s(500); await page.evaluate(() => { const c = document.querySelector('#orgcard [data-oc="close"]'); if (c) c.click(); }); await s(300); await closeTray(page);
   }
   check('Ground taps open the card of what was tapped', tapped > 0 && right === tapped, `${right}/${tapped} ${info.join(' ')}`);
   await page.screenshot({ path: '/tmp/story_ground.png' });
