@@ -1,0 +1,12 @@
+FAIL MR-400-M-hold-continue pending transaction — R: physical advancement 2/1
+FAIL MR-400-M-hold-reload pending transaction — R: physical advancement 2/1
+FAIL MR-400-M-switch-continue pending transaction — M: physical advancement 2/1
+FAIL MR-400-M-switch-reload pending transaction — M: physical advancement 2/1
+FAIL MR-400-M-switch-reload-switchfirst pending transaction — M: physical advancement 2/1
+FAIL MR-400-R-hold-continue pending transaction — M: physical advancement 2/1
+FAIL MR-400-R-hold-reload pending transaction — M: physical advancement 2/1
+FAIL MR-400-R-switch-continue pending transaction — M: physical advancement 2/1
+FAIL MR-400-R-switch-reload pending transaction — M: physical advancement 2/1
+FAIL MR-400-R-switch-reload-switchfirst pending transaction — M: physical advancement 2/1
+page errors: none
+runner: 0 passed, 10 failed (returned counts) — FAILED: 10 check(s) failed

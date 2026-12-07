@@ -1,0 +1,14 @@
+PASS MR-400-M-hold-continue pending transaction — same external window completed
+PASS MR-400-M-hold-reload pending transaction — same external window completed
+PASS MR-400-M-switch-continue pending transaction — same external window completed
+PASS MR-400-M-switch-reload pending transaction — same external window completed
+PASS MR-400-R-hold-continue pending transaction — same external window completed
+PASS MR-400-R-hold-reload pending transaction — same external window completed
+PASS MR-400-R-switch-continue pending transaction — same external window completed
+PASS MR-400-R-switch-reload pending transaction — same external window completed
+page errors: none
+runner: 8 passed, 0 failed (returned counts) — ok: every check passed
+
+real	0m30.775s
+user	0m4.871s
+sys	0m1.759s
