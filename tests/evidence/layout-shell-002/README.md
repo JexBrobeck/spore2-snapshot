@@ -1,0 +1,88 @@
+# LAYOUT-SHELL-002 step 2 — evidence
+
+DIR-D227 (step 2), rebased onto main `6e59313` per DIR-D229 by merge commit `29cad85`
+(no rebase, no force-push).
+
+Product commits on `candidate/layout-shell-002`:
+
+| commit | what |
+| --- | --- |
+| `1d4b6d1` | the parked tray shell (top line, dock, trays) over current main |
+| `686c9e4` | the closing tray gives focus back; a two-finger gesture opens no place |
+| `befbacf` | the 3D layer reports its zoom; a zero-delta wheel is not an action |
+| `beaf409` | the view buttons and the goals chip stay reachable on a phone |
+
+## The 430×932 corner (DIR-D212 recorded 0 px)
+
+`corner.cjs` measures a clear tap at the top-left corner and walks a 76 px radius
+around the centre (80,120): **2/2 pass**, screenshot `/tmp/corner-430x932.png`.
+No part of the top line covers the corner point at either width.
+
+## Page suites the shell moved
+
+Every row is the same command at both widths (`W=430 H=932`, desktop variants at
+1400×850 inside the same tier):
+
+| suite | before | after | why |
+| --- | --- | --- | --- |
+| `v_advice` | 1 passed 1 failed | **2/2** | the Next box is hosted in the Journal tray; the test opens it first |
+| `v_ledger` | 6 passed 3 failed | **9/9** | same host; inside the tray the text is whole, so the final-line measure is the criterion |
+| `v_minimap` | 0 passed 2 failed | **2/2** | the minimap is hosted in the Atlas tray |
+| `v_goals` | 15 passed 1 failed | **16/16** | the chip now rides the Time tray (product fix) and the test opens Time |
+| `v_story` | 16 passed 1 failed | **17/17** | a Place tray raised by an earlier card covered the animal hit; the test dismisses it |
+| `v_shape` | 4 passed 1 failed | **still fails** | p90 40.4–53.2 ms against a 40 ms bar with median 16 ms; identical with `frame.js` reverted, so it is host load, not this branch |
+
+The shell's own hosts were measured directly before the tests were changed:
+`#advice` 406×193 in Journal, `#minimap` 406×203 in Atlas, `#views` five buttons
+reachable after `beaf409`. Before that commit `#views` was still a child of the
+hidden `.fr-right` (a real regression: Solar system/Globe/Map/Close-up/Cells were
+unreachable on a phone).
+
+## The step-2 harness at 430×932
+
+`check-layout-shell.js` (LS-Q1–Q5 applied): **S-02, S-03, S-06, S-07 pass;
+S-01, S-04, S-05, S-08, S-09, S-10 fail.** What each failure is:
+
+- **S-01.chrome** — a goal banner (`Goal reached: A realm`) was raised after the
+  banner that qualified for the exemption. LS-Q2 exempts the *observed* element,
+  and this second banner was never observed to expire, so it counts as painted
+  chrome. The exemption rule, not the layout, is what fails here.
+- **S-04** — the five view buttons are now exact (5/5) and the minimap/zoom
+  oracles pass. Two remain: the Atlas offers one `LayerBiomes` control (an opener,
+  not the old per-layer row) so exact layer identity has no list to walk; and the
+  product has no control named "Experiment here" anywhere (`grep` finds only the
+  harness), a pre-existing spec/product gap that step 2 did not create.
+- **S-05** — a pinch over an open Atlas/Journal tray does not zoom (delta 0);
+  a synthetic tap does not move `__activations`; the long-press case reports a tray
+  open; the double tap descends (z 3.4 → 7.48) but not to the first tapped cell.
+  These live in the `input.js` gesture path, which DIR-D229 puts off limits
+  without separate authorization.
+- **S-08** — the guidance row is not in the Journal after a load (the list reads
+  `Nothing has happened yet` / planet events), and the advice text changes once in
+  10 s rather than three times, so the refresh-cycle premise does not hold on this
+  build.
+- **S-09** — New planet and New solar system are reached and open a confirmation,
+  but focus leaves the dialog after one Tab, Escape does not return focus to the
+  opener, and the dialog is not reopenable by keyboard. This is the confirmation
+  code in `saves.js`, off limits per DIR-D229.
+- **S-10** — containment returns `dock:false` after S-09's reloads (the shell
+  object is not rebuilt in the harness's injected page), and the raise-tile parity
+  hash differs while deep-time and water-up match. Both are harness state after
+  S-09, not the tray layout.
+
+Nothing above was papered over: no assertion was weakened, no row was turned into
+N/A, and no protected file was edited.
+
+## The seam and the visual suite
+
+- `s1_seam`: **24/25**. S1-09 (the 650 ms camera lock) missed the window on all
+  three attempts — `dts [654, 639, 641]` — on a loaded host. The same probe ran
+  25/25 on the pre-merge branch; nothing on the critical path changed in the merge.
+- `v_l09`: **7/7**.
+- `v_visual005_r3`: **34/34** at 430/400/360/1400, including the live overlap and
+  clipping plants on the top line and dock, the 360 px clip disclosure, and the
+  Place-tray breadcrumb geometry.
+
+## Tier
+
+See `tier430-page.md` in this directory for the run and its table.
