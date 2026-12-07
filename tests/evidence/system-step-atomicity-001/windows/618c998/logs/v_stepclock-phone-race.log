@@ -1,0 +1,15 @@
+PASS The page is in normal mode, where income is paid — creative off
+PASS The simulation is paused, so only the test's own calls move the world — paused
+PASS A year boundary leaves last year's work waiting, so a step can come in halves — waiting stages
+PASS A half step leaves the calendar and the bank untouched — nothing advanced, nothing paid
+FAIL Nothing moved the world between the half step and the completing call (same open half, calendar, bank, counter) — the completing call meets the same open half
+FAIL The completing half finishes the step and moves the counter by one — complete, one step
+FAIL The completing half advances the calendar exactly once — +0.020833 years
+FAIL The completing half pays the income once, and it is not zero — a positive payment
+PASS The waiting work can be finished, leaving a step with nothing to split — no waiting work, no open half
+FAIL A whole step advances the same calendar and pays the same income as the completed split step — the same as the completed split step
+PASS 24 steps twice over advance the planet and the calendar by the same total — planet 24 steps, calendar +0.5000 years each run
+PASS 24 steps twice over pay the same income — the same bank change each run
+7 passed, 5 failed
+page errors: none
+runner: 7 passed, 5 failed (logged counts) — FAILED: 5 check(s) failed

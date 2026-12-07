@@ -1,0 +1,34 @@
+SSA-001 @ 618c998 — Windows, DIR-D243 / DIR-D246
+
+Pin: git ls-remote origin refs/heads/candidate/ssa-stepclock-sync-001
+  -> 618c99833cb9e4173dd98bb32d049c9817b2ad12
+  git diff --name-only 6d9ff00 618c998 | grep -v '^tests/'   -> empty (no product file differs)
+  git diff --stat 81b0366 618c998   -> tests/v_stepclock.js, 16 insertions, 2 deletions
+
+Toolchain: PATH=toolchain/node-v24.23.0-win-x64
+  Node v24.23.0 (sha256 1a86b01b...), V8 13.6.233.17-node.66, win32 x64
+  Playwright 1.65.2, Chromium 159.0.8154.6, acorn 8.19.0
+
+Focused:
+  W=430  H=932 node tests/serve.js tests/v_ssa_guard.js
+  W=1400 H=850 node tests/serve.js tests/v_ssa_guard.js
+  W=430  H=932 node tests/serve.js tests/v_ssa_st.js
+  W=1400 H=850 node tests/serve.js tests/v_ssa_st.js
+
+Full page tier:
+  node tests/run.js --full --pages --only v_,s1_seam
+
+v_stepclock x5 at phone width:
+  W=430 H=932 node tests/serve.js tests/v_stepclock.js          (x5)
+Negative control:
+  SC_PLANT=race W=430 H=932 node tests/serve.js tests/v_stepclock.js
+
+s1_seam x5 at phone width, on 618c998 and on main 6e59313:
+  git checkout -q 6e59313
+  W=430 H=932 node tests/serve.js tests/s1_seam.js              (x5)
+  git checkout -q abacus/ssa-windows-618c998
+  W=430 H=932 node tests/serve.js tests/s1_seam.js              (x5)
+
+Host provenance: see HOST-PROVENANCE.txt
+  NOTE: the idle-host requirement (DIR-D246 point 2) was NOT met. Freebuff, AbacusBot
+  and stray Chrome were left running; this session is itself an AbacusBot process.
