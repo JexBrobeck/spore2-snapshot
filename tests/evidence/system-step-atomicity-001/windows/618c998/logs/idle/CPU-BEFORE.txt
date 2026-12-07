@@ -1,0 +1,22 @@
+=== CPU SAMPLE BEFORE (not yet quiet — awaiting Owner's pause) ===
+Mon Dec  7 17:09:52 Central Standard Time 2026
+ProcessorLoadPercent=70
+FreePhysicalMB=5780
+--- process counts ---
+
+Name             Count
+----             -----
+svchost             85
+conhost             17
+chrome              16
+ChatGPT             11
+AbacusBot            8
+msedgewebview2       6
+Freebuff             6
+bdservicehost        5
+msedge               5
+RuntimeBroker        3
+dllhost              3
+RtkAudUService64     3
+
+
