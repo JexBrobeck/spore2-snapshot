@@ -329,52 +329,56 @@ module.exports = async (page, log) => {
     await arm();
     let c9 = await freePoint();
     let at = null;
-    const dts = [];
+    const dts = [], dets = [];
     for (let attempt = 0; attempt < 3 && !at; attempt++) {
       await arm();
       const b9a = await sys();
       await pairAt(8, 200);                                           /* a real descent */
       const d9 = await sys();
       await s(400);                                                   /* let the descent's own lock expire */
+      /* a tray raised by the descent's own map tap would take the wheel: close it, or the scale change never happens */
+      await page.evaluate(() => { try { if (window.__lsShell && window.__lsShell.setTray) window.__lsShell.setTray(null); } catch (e) {} });
+      await s(260);
       await wheel(240, 0);                                            /* out of the close-up: back to the surface, lock restarted */
       const lockedAt = Date.now();
       /* One round trip inside the window carries everything the case needs: the refused zoom request, the zoom it did not
          move (read before and after the click, so the refusal is measured and not assumed), and the counters the pair is
          compared against. Every extra read costs a few hundred ms on a loaded host, which would spend the window itself. */
       const probe = await page.evaluate(() => {
-        const a = __sys().tz;
+        const s0 = __sys(); const a = s0.tz, az = s0.z;
         document.getElementById('zin').click();
         const q = __sys();
-        return { tz0: +(+a).toFixed(3), tz1: +(+q.tz).toFixed(3), acts: q.acts, desc: q.desc, view: q.view, last: q.last };
+        return { tz0: +(+a).toFixed(3), tz1: +(+q.tz).toFixed(3), z0: +(+az).toFixed(4), z1: +(+q.z).toFixed(4), acts: q.acts, desc: q.desc, view: q.view, last: q.last };
       });
-      const tz0 = probe.tz0, tz1 = probe.tz1;
-      const b9 = { tz: probe.tz1, acts: probe.acts, desc: probe.desc, view: probe.view, last: probe.last };
+      const tz0 = probe.tz0, tz1 = probe.tz1, z0 = probe.z0, z1 = probe.z1;
+      const b9 = { tz: probe.tz1, z: probe.z1, acts: probe.acts, desc: probe.desc, view: probe.view, last: probe.last };
       await pairAt(6, 20, { at: c9, wait: 20 });                      /* inside the same window */
       const a9 = await sys();
       const stillFree = await page.evaluate(p => { const t = document.elementFromPoint(p.x, p.y); return !!t && (t === map || map.contains(t)); }, c9);
       if (!stillFree) c9 = await freePoint();
       const dt = Date.now() - lockedAt;
       dts.push(dt);
+      dets.push({ dt, tz0, tz1, bv: b9.view, av: a9.view, bz: b9.tz, az: a9.tz, desc: a9.desc - b9.desc, acts: a9.acts - b9.acts, last: a9.last });
       /* An attempt counts when the pair was refused: one activation (the first, honoured tap), no zoom, no descent. At
          tz 10.2 the end of the scale is not in reach, so the lock is the only thing that can refuse it — and that the
          lock was on is measured independently by the refused #zin above (tz0 === tz1). A late attempt zooms; it is the
          harness that missed the window, so it is retried rather than read as a refusal. */
-      if (a9.view === 'surface' && a9.tz === b9.tz && a9.desc === b9.desc && a9.acts === b9.acts + 1 && a9.last === 'tap') at = { b9a, d9, tz0, tz1, b9, a9, dt };
+      if (a9.view === 'surface' && a9.z === b9.z && (Number.isFinite(b9.tz) ? a9.tz === b9.tz : true) && a9.desc === b9.desc && a9.acts === b9.acts + 1 && a9.last === 'tap') at = { b9a, d9, tz0, tz1, z0, z1, b9, a9, dt };
       else await s(700);                                              /* it arrived late: let the lock end before the retry */
     }
-    if (!at) check('S1-09 a refused request (camera locked) is neither a descent nor an activation', false, 'no attempt produced the refusal pattern; the pair zoomed every time (dts ' + JSON.stringify(dts) + ')');
+    if (!at) check('S1-09 a refused request (camera locked) is neither a descent nor an activation', false, 'no attempt produced the refusal pattern; the pair zoomed every time (dts ' + JSON.stringify(dts) + ' ' + JSON.stringify(dets) + ')');
     else {
-      const { b9a, d9, tz0, tz1, b9, a9, dt } = at;
+      const { b9a, d9, tz0, tz1, z0, z1, b9, a9, dt } = at;
       await s(720);                                                   /* past the window */
       const b9b = await sys();
       await pairAt(6, 60, { at: c9, wait: 240 });
       const a9b = await sys();
       check('S1-09 a refused request (camera locked) is neither a descent nor an activation, and the same pair zooms once the lock is over',
-        d9.desc === b9a.desc + 1 && b9.view === 'surface' && b9b.view === 'surface' && tz1 === tz0 &&
+        d9.desc === b9a.desc + 1 && b9.view === 'surface' && b9b.view === 'surface' && z1 === z0 && (Number.isFinite(tz0) ? tz1 === tz0 : true) &&
         a9.view === 'surface' && a9.desc === b9.desc && a9.acts === b9.acts + 1 && a9.last === 'tap' &&
-        a9b.desc === b9b.desc && a9b.acts === b9b.acts + 2 && a9b.last === 'zoom' && a9b.tz > b9b.tz + 0.05,
+        a9b.desc === b9b.desc && a9b.acts === b9b.acts + 2 && a9b.last === 'zoom' && a9b.z > b9b.z + 0.05,
         JSON.stringify({ lockedForMs: dt, attempts: dts, zoomWhileLocked: [tz0, tz1], atLock: { view: a9.view, desc: a9.desc - b9.desc, acts: a9.acts - b9.acts, last: a9.last },
-          afterLock: { view: a9b.view, desc: a9b.desc - b9b.desc, acts: a9b.acts - b9b.acts, last: a9b.last, tz: [b9b.tz, a9b.tz] } }));
+          afterLock: { view: a9b.view, desc: a9b.desc - b9b.desc, acts: a9b.acts - b9b.acts, last: a9b.last, z: [b9b.z, a9b.z], tz: [b9b.tz, a9b.tz] } }));
     }
   }
 

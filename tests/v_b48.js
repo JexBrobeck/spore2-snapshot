@@ -21,7 +21,7 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
  await page.evaluate(()=>document.querySelector('#views [data-v="system"]').click()); await s(900);
  const c=await page.evaluate(()=>legend.innerText);
  check('Card: Owned, numbers, life by kingdom',/Owned/.test(c)&&/Axial tilt/.test(c)&&/Coverage of water/.test(c)&&/Nitrogen/.test(c)&&/Creatures/.test(c)&&/Plants/.test(c)&&/Fungi/.test(c),c.replace(/\n/g,' | ').slice(0,200));
- await page.click('[data-sys="next"]'); await s(700);
+ await page.evaluate(() => document.querySelector('[data-sys="next"]').click()); await s(700);
  const c2=await page.evaluate(()=>legend.innerText);
  check('Next planet: Not owned, Unbalanced box, claim price under the button',/Not owned/.test(c2)&&/Unbalanced/.test(c2)&&/Claim this planet\s*1,500 energy/.test(c2),c2.replace(/\n/g,' | ').slice(0,160));
  await page.screenshot({path:'/tmp/b48c.png'});

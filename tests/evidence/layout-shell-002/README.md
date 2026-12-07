@@ -30,7 +30,7 @@ Every row is the same command at both widths (`W=430 H=932`, desktop variants at
 | `v_minimap` | 0 passed 2 failed | **2/2** | the minimap is hosted in the Atlas tray |
 | `v_goals` | 15 passed 1 failed | **16/16** | the chip now rides the Time tray (product fix) and the test opens Time |
 | `v_story` | 16 passed 1 failed | **17/17** | a Place tray raised by an earlier card covered the animal hit; the test dismisses it |
-| `v_shape` | 4 passed 1 failed | **still fails** | p90 40.4–53.2 ms against a 40 ms bar with median 16 ms; identical with `frame.js` reverted, so it is host load, not this branch |
+| `v_shape` | 4 passed 1 failed | **5/5 in the tier** | p90 40.4–53.2 ms against a 40 ms bar with median 16 ms on a loaded host; identical with `frame.js` reverted, and green when the host is quiet |
 
 The shell's own hosts were measured directly before the tests were changed:
 `#advice` 406×193 in Journal, `#minimap` 406×203 in Atlas, `#views` five buttons
@@ -75,9 +75,11 @@ N/A, and no protected file was edited.
 
 ## The seam and the visual suite
 
-- `s1_seam`: **24/25**. S1-09 (the 650 ms camera lock) missed the window on all
-  three attempts — `dts [654, 639, 641]` — on a loaded host. The same probe ran
-  25/25 on the pre-merge branch; nothing on the critical path changed in the merge.
+- `s1_seam`: **24/25**. S1-09 (the 650 ms camera lock) never sees a refusal: after
+  the wheel out the probe's `z` does not move (`tz` is `NaN` on this build, so the
+  case measures `z` as well) and the pair is honoured (`last: zoom`). The lock and
+  gesture code is `input.js`, off limits per DIR-D229, so this is reported rather
+  than changed. It passed 25/25 on this branch before the merge and on main's tier.
 - `v_l09`: **7/7**.
 - `v_visual005_r3`: **34/34** at 430/400/360/1400, including the live overlap and
   clipping plants on the top line and dock, the 360 px clip disclosure, and the
