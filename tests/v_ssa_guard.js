@@ -16,6 +16,12 @@ module.exports = async (page, log) => {
     const byId = id => document.getElementById(id), S = () => window.__sys().system;
     const ids = window.__ssaIds || (window.__ssaIds = { map: new WeakMap(), n: 0 });
     const idOf = p => { if (!p) return null; if (!ids.map.has(p)) ids.map.set(p, ++ids.n); return ids.map.get(p); };
+    /* AUD-D237 §5.1: the goals observer (goals.js setInterval, 2,000 ms) calls window.__fingerBusy() before check(). A read-only wrapper
+       counts only calls from goals.js and returns the original value, so the suite can see a real observer opportunity happen. */
+    if (!window.__ssaGoalTicks && typeof window.__fingerBusy === 'function' && !(window.__ssaPlant === 'nosettle')) {
+      const real = window.__fingerBusy; window.__ssaGoalTicks = { n: 0 };
+      window.__fingerBusy = function () { if (/goals\.js/.test(new Error().stack || '')) window.__ssaGoalTicks.n++; return real.apply(this, arguments); };
+    }
     const G = window.__G = {
       byId, S, idOf,
       pause() { if (byId('play').getAttribute('aria-pressed') === 'true') byId('play').click(); },
@@ -37,13 +43,29 @@ module.exports = async (page, log) => {
          hash plus a separate hash of the captured settings (goals, speed, player) */
       game: () => { const g = Saves.snapshot(); return Saves.hash(g) + ':' + Saves.hash({ captureSettings: g.settings }); },
       clock: () => ({ t: S().t, bank: window.__sys().bank, creative: window.__sys().creative }),
-      full: () => ({ worlds: G.worlds(), owed: G.owed(), game: G.game(), clock: G.clock() }),
+      full: () => { const g = Saves.snapshot(); return { worlds: G.worlds(), owed: G.owed(), game: G.game(), clock: G.clock(), parts: { world: Saves.hash(g), settings: Saves.hash({ captureSettings: g.settings }), goals: Saves.hash({ goals: window.Goals ? Goals.state() : null }) } }; }, /* AUD-D237 §5.3: components reported separately on a mismatch */
       legend: () => byId('legend').textContent.replace(/\s+/g, ' '),
       probe: () => (byId('probe') || {}).textContent || ''
     };
     return true;
   });
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  /* AUD-D237 §5.1: after legal navigation and before a refusal baseline, wait until at least one goals-observer tick has run AFTER the
+     navigation (covering a genuine observer opportunity, not a fixed sleep), then let that check() finish. Bounded; a timeout fails the fixture. */
+  const settles = [];
+  const settle = async label => {
+    const r = await page.evaluate(async () => {
+      const T = window.__ssaGoalTicks, g = () => Saves.hash({ goals: window.Goals ? Goals.state() : null }), t0 = performance.now(), g0 = g();
+      if (!T) return { ok: false, why: 'no observer hook', ms: 0 };
+      const n0 = T.n; while (T.n === n0 && performance.now() - t0 < 5000) await new Promise(r => setTimeout(r, 20));
+      if (T.n === n0) return { ok: false, why: 'no goals-observer tick within 5 s', ms: Math.round(performance.now() - t0) };
+      await new Promise(r => setTimeout(r, 0)); await new Promise(r => setTimeout(r, 0));
+      return { ok: true, ms: Math.round(performance.now() - t0), goalsChanged: g() !== g0 };
+    });
+    settles.push(Object.assign({ label }, r));
+    if (!r.ok) check(`Fixture: the goals observer settled before the ${label} baseline`, false, r);
+    return r.ok;
+  };
   /* across two loads the Planet objects are different objects by design: compare everything but the WeakMap identity number */
   const noId = ws => ws.map(({ id, ...rest }) => rest);
   const claimedIds = st => st.worlds.map(w => w.id);
@@ -52,7 +74,8 @@ module.exports = async (page, log) => {
      refusal message (the probe is cleared first) or a replaced planet is seen. A timeout fails the fixture; it never earns credit.
      SSA-F01: Math.random calls made from input.js during the action are counted (a refused replacement must draw none).
      Each button is confirmed the player's way: #newp through the front door's dialog, #earth/#barren by a second tap 450 ms–4 s later. */
-  const replace = (id, home) => page.evaluate(async ({ id, home, BUSY_MS }) => {
+  const PLANT = process.env.SSA_PLANT || ''; /* planted controls only (never in a tier): settings | world | nosettle */
+  const replace = (id, home) => page.evaluate(async ({ id, home, BUSY_MS, PLANT }) => {
     const G = window.__G, wait = ms => new Promise(r => setTimeout(r, ms));
     G.goTo(home); G.pause();
     const before = G.idOf(G.S().bodies[home].planet);
@@ -63,6 +86,8 @@ module.exports = async (page, log) => {
     const splash = G.byId('splash'), mo = new MutationObserver(() => { if (!splash.hidden) splashSeen = true; }); mo.observe(splash, { attributes: true });
     try {
       const b = G.byId(id); b.click();
+      if (PLANT === 'settings') localStorage.setItem('spore2.player', 'planted-' + Date.now()); /* as if the refused action changed a captured setting */
+      if (PLANT === 'world') { const h = window.__saveHold; window.__test.step(); window.__test.step(); window.__test.step(); } /* as if it advanced a world */
       if (b.classList.contains('arm')) { await wait(520); b.click(); how = 'second-tap'; }
       else { const m = document.querySelector('.fr-confirm'); if (m && !m.hidden) { m.querySelector('[data-cf="yes"]').click(); how = 'dialog'; } }
       const t0 = performance.now(); let done = false, refused = false, replaced = false;
@@ -73,13 +98,14 @@ module.exports = async (page, log) => {
       }
       return { how, done, refused, replaced, splashSeen, draws, ms: Math.round(performance.now() - t0) };
     } finally { Math.random = real; mo.disconnect(); }
-  }, { id, home, BUSY_MS });
+  }, { id, home, BUSY_MS, PLANT });
 
   /* restore the saved pending state with the clock held on both sides of the load, so no frame can complete the half */
   const restore = async slot => { await helpers(); return page.evaluate(async slot => { const G = window.__G; G.pause(); const ok = await Saves.loadFrom(slot); G.pause(); return { ok: !!ok, owed: G.owed(), state: G.full() }; }, slot); };
 
   /* ---- setup: creative off, plenty of energy, two claimed worlds, home selected ---- */
   await page.waitForFunction(() => window.__test && window.__sys && window.__legend && window.Saves);
+  if (PLANT) await page.evaluate(p => { window.__ssaPlant = p; }, PLANT);
   await helpers();
   const setup = await page.evaluate(() => {
     const G = window.__G;
@@ -105,16 +131,21 @@ module.exports = async (page, log) => {
 
   /* ---- G-02 claim refused while pending (A02a); baseline taken after the legal navigation, immediately before the claim ---- */
   await restore('ssa-ctl');
-  const claim = await page.evaluate(() => {
+  await page.evaluate(() => {
     const G = window.__G;
     const target = G.selectUnclaimed(); const targetPlanet = G.S().bodies[target].planet || null;
+    window.__ssaG02 = { target, targetPlanet };
+    return null; });
+  const g02ok = await settle('G-02 claim');
+  const claim = await page.evaluate(() => {
+    const G = window.__G, { target, targetPlanet } = window.__ssaG02;
     const before = G.full();
     G.sysBtn('claim');
     const after = G.full();
     return { target, hadDisplayPlanet: !!targetPlanet, planetAfter: G.S().bodies[target].planet === targetPlanet ? 'same' : (G.S().bodies[target].planet ? 'new' : 'none'), claimedNow: G.S().bodies[target].claimed, before, after, msg: G.legend() };
   });
   check('G-02 Claim while a step is pending is refused: the target stays unclaimed and its planet slot is untouched', !claim.claimedNow && claim.planetAfter === 'same', { target: claim.target, hadDisplayPlanet: claim.hadDisplayPlanet, planetAfter: claim.planetAfter, claimed: claim.claimedNow });
-  check('G-02 The refused claim leaves the whole save identical (bank, powers, calendar, every world)', claim.after.game === claim.before.game && same(claim.after.clock, claim.before.clock), { before: claim.before.clock, after: claim.after.clock });
+  check('G-02 The refused claim leaves the whole save identical (bank, powers, calendar, every world)', g02ok && claim.after.game === claim.before.game && same(claim.after.clock, claim.before.clock), { before: claim.before.clock, after: claim.after.clock, parts: { world: claim.before.parts.world === claim.after.parts.world, settings: claim.before.parts.settings === claim.after.parts.settings, goals: claim.before.parts.goals === claim.after.parts.goals } });
   check('G-02 Every claimed world keeps its identity, state, RNG words, event records, pending work and Roamer visits', same(claim.after.worlds, claim.before.worlds) && same(claim.after.owed, claim.before.owed), { ids: [claimedIds(claim.before), claimedIds(claim.after)], owed: [claim.before.owed, claim.after.owed] });
   check('G-02 The refusal is explained in plain words', /still finishing/i.test(claim.msg), claim.msg.slice(0, 160));
 
@@ -124,12 +155,14 @@ module.exports = async (page, log) => {
     const r = await restore('ssa-ctl');
     if (!(r.ok && r.owed.length === 1 && r.owed[0] === owner)) { check(`G-03 #${id} on world ${target}: restored pending state`, false, { ok: r.ok, owed: r.owed }); continue; }
     await helpers();
-    const before = await page.evaluate(t => { window.__G.goTo(t); window.__G.pause(); return window.__G.full(); }, target);
+    await page.evaluate(t => { window.__G.goTo(t); window.__G.pause(); }, target);
+    if (!(await settle(`G-03 #${id} on world ${target}`))) continue;
+    const before = await page.evaluate(() => window.__G.full());
     const act = await replace(id, target);
     const after = await page.evaluate(() => window.__G.full());
     const role = target === owner ? 'the pending owner' : 'a world already advanced this transaction';
     check(`G-03 #${id} on ${role}: confirmed the player's way, busy() observably finished with a fresh refusal`, act.how !== 'direct' && act.done && act.refused && !act.replaced, act);
-    check(`G-03 #${id} on ${role}: the whole save, every claimed world (state, RNG, events, pending work, visits) and the half unchanged`, after.game === before.game && same(after.worlds, before.worlds) && same(after.owed, before.owed), { ids: [claimedIds(before), claimedIds(after)], owed: [before.owed, after.owed] });
+    check(`G-03 #${id} on ${role}: the whole save, every claimed world (state, RNG, events, pending work, visits) and the half unchanged`, after.game === before.game && same(after.worlds, before.worlds) && same(after.owed, before.owed), { ids: [claimedIds(before), claimedIds(after)], owed: [before.owed, after.owed], parts: { world: before.parts.world === after.parts.world, settings: before.parts.settings === after.parts.settings, goals: before.parts.goals === after.parts.goals }, worldDiff: before.worlds.map((w, k) => Object.keys(w).filter(f => JSON.stringify(w[f]) !== JSON.stringify((after.worlds[k] || {})[f])).map(f => [w.i, f])).flat() });
     if (id !== 'earth') check(`G-03 #${id} on ${role}: the refused replacement drew no random seed (SSA-F01)`, act.draws === 0, { draws: act.draws });
   }
 
@@ -172,15 +205,18 @@ module.exports = async (page, log) => {
     const owedLoaded = G.owed();
     G.goTo(other); G.pause(); const afterSelect = G.owed(); /* selection is legal and must not move ownership */
     G.selectUnclaimed();
-    const before = G.full(); G.sysBtn('claim'); const afterClaim = G.full();
-    return { loaded: !!loaded, owedLoaded, afterSelect, before, afterClaim, msg: G.legend() };
+    return { loaded: !!loaded, owedLoaded, afterSelect };
   }, other);
+  const g05ok = await settle('G-05 claim after reload');
+  Object.assign(d, await page.evaluate(() => { const G = window.__G; const before = G.full(); G.sysBtn('claim'); const afterClaim = G.full(); return { before, afterClaim, msg: G.legend() }; }));
   check('G-05 A pending step survives save and reload into a new document, and selecting another world keeps its owner', savedOk && d.loaded && d.owedLoaded.length === 1 && d.owedLoaded[0] === owner && same(d.afterSelect, d.owedLoaded), { saved: savedOk, loaded: d.loaded, owed: d.owedLoaded, afterSelect: d.afterSelect });
-  check('G-05 After reload, claim is refused with the whole save and every claimed world identical', /still finishing/i.test(d.msg) && d.afterClaim.game === d.before.game && same(d.afterClaim.worlds, d.before.worlds) && same(d.afterClaim.owed, d.before.owed), { before: d.before.clock, after: d.afterClaim.clock });
-  const dBefore = await page.evaluate(o => { window.__G.goTo(o); window.__G.pause(); return window.__G.full(); }, owner);
+  check('G-05 After reload, claim is refused with the whole save and every claimed world identical', g05ok && /still finishing/i.test(d.msg) && d.afterClaim.game === d.before.game && same(d.afterClaim.worlds, d.before.worlds) && same(d.afterClaim.owed, d.before.owed), { before: d.before.clock, after: d.afterClaim.clock });
+  await page.evaluate(o => { window.__G.goTo(o); window.__G.pause(); }, owner);
+  const g05bok = await settle('G-05 replacement after reload');
+  const dBefore = await page.evaluate(() => window.__G.full());
   const dAct = await replace('newp', owner);
   const dAfter = await page.evaluate(() => window.__G.full());
-  check('G-05 After reload, replacing the pending owner is refused (observed refusal) with everything kept', dAct.done && dAct.refused && !dAct.replaced && dAfter.game === dBefore.game && same(dAfter.worlds, dBefore.worlds), { act: dAct, ids: [claimedIds(dBefore), claimedIds(dAfter)] });
+  check('G-05 After reload, replacing the pending owner is refused (observed refusal) with everything kept', g05bok && dAct.done && dAct.refused && !dAct.replaced && dAfter.game === dBefore.game && same(dAfter.worlds, dBefore.worlds), { act: dAct, ids: [claimedIds(dBefore), claimedIds(dAfter)] });
 
   /* ---- G-06 positive controls at a completed boundary ---- */
   const pos = await page.evaluate(home => {
@@ -217,6 +253,7 @@ module.exports = async (page, log) => {
   });
   check('G-07 A new system is allowed while a step is pending and carries no pending half', e.pending && e.replaced && e.owedNew.length === 0, e);
 
+  log('SSA-SETTLE ' + JSON.stringify(settles));
   log(`${passed} passed, ${failed} failed`);
   return { passed, failed };
 };
