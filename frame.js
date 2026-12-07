@@ -624,7 +624,17 @@
   }
   applyMode();
   try { lsMQ.addEventListener('change', applyMode); } catch (e) { lsMQ.addListener(applyMode); }
-  setInterval(() => { if (fingerBusy()) return; if (!lsPhone) return; paintTop(); placeLegend(); const vw = viewsEl(); if (vw && vw.parentElement !== TRAY.atlas.body) into(vw, TRAY.atlas.body); const chip = document.querySelector('.gl-chip'); if (chip) into(chip, mid); const org = $('orgcard'); if (org && org.parentElement !== TRAY.place.body) into(org, TRAY.place.body);
+  /* A-4/A-7/A-8 (AUD-D237): the Place tray offers the legacy tools in the place's own context. Opening them changes
+     which tray is showing and nothing else — no tool is armed, nothing is applied, no energy is spent, and the
+     selected place stays the selection. It is appended after the tray's own content so a browse never lands on it first. */
+  let expHere = null;
+  const offerExperiment = () => {
+    if (!expHere) { expHere = el('button', 'ls-exphere'); expHere.type = 'button'; expHere.textContent = 'Experiment here';
+      expHere.setAttribute('aria-label', 'Experiment here: open the tools for this place');
+      expHere.addEventListener('click', () => setTray('experiment', expHere)); }
+    if (expHere.parentElement !== TRAY.place.body) TRAY.place.body.appendChild(expHere);
+  };
+  setInterval(() => { if (fingerBusy()) return; if (!lsPhone) return; paintTop(); placeLegend(); offerExperiment(); const vw = viewsEl(); if (vw && vw.parentElement !== TRAY.atlas.body) into(vw, TRAY.atlas.body); const chip = document.querySelector('.gl-chip'); if (chip) into(chip, mid); const org = $('orgcard'); if (org && org.parentElement !== TRAY.place.body) into(org, TRAY.place.body);
     /* the Add-life strip is a full-screen overlay (mapui.js): a tray open under it would cover its cards, so the
        tray steps aside and the player is looking at the strip alone */
     const strip = document.querySelector('.fr-addstrip'); if (strip && !strip.hidden && openName()) setTray(null); }, 400);

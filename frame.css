@@ -508,6 +508,7 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
   #stage.ls-phone .ls-x { background: #c4543f; color: #fff; border: 0; font: 600 20px/1 var(--display); }
   #stage.ls-phone .ls-grow { background: var(--chip); color: var(--ink); border: 1px solid var(--line); font-size: 15px; }
   #stage.ls-phone .ls-traybody { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 10px 12px 18px; display: block; }
+  #stage.ls-phone .ls-tray .ls-exphere { display: block; width: 100%; min-height: 44px; margin: 12px 0 0; }
 
   /* the frame's own hosts, laid out as tray content rather than as floating furniture */
   #stage.ls-phone .ls-tray .fr-tools, #stage.ls-phone .ls-tray .fr-layers, #stage.ls-phone .ls-tray .fr-bottom,

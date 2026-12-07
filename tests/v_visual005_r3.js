@@ -123,10 +123,17 @@ module.exports = async (page, log) => {
   const crumb = await page.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     if (!window.__lsShell) return { offered: false, why: 'no shell' };
-    window.__lsShell.setTray('place'); await w(300);
+    /* DIR-D238: the breadcrumb is required once a place is selected, so select one the way a player does. An empty
+       trail with no selection is not a pass; a trail missing after a real tap is a setup failure, not a note. */
+    const map = document.getElementById('map');
+    if (map) { const r = map.getBoundingClientRect(), x = Math.round(r.left + r.width * 0.42), y = Math.round(r.top + r.height * 0.55);
+      map.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 61, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, buttons: 1 }));
+      map.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 61, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, buttons: 0 }));
+      map.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y })); await w(900); }
+    if (window.__lsShell.openName() !== 'place') { window.__lsShell.setTray('place'); await w(300); }
     const tray = document.querySelector('.ls-tray[data-tray="place"]'), c = document.getElementById('crumbs');
     if (!tray || tray.hidden) return { offered: false, why: 'the place tray did not open' };
-    if (!c || !c.getClientRects().length) { window.__lsShell.setTray(null); return { offered: false, why: 'the trail is empty without a selected place' }; }
+    if (!c || !c.getClientRects().length) { window.__lsShell.setTray(null); return { offered: false, why: 'the trail is missing after a real place tap' }; }
     const x = tray.querySelector('.ls-x');
     const rc = c.getBoundingClientRect(), rx = x ? x.getBoundingClientRect() : null;
     const overlaps = !!rx && rc.left < rx.right - 0.5 && rx.left < rc.right - 0.5 && rc.top < rx.bottom - 0.5 && rx.top < rc.bottom - 0.5;
@@ -137,7 +144,7 @@ module.exports = async (page, log) => {
   if (crumb.offered) {
     check('The breadcrumb in the Place tray does not cover the tray close target', crumb.overlaps === false, JSON.stringify(crumb));
     check('The breadcrumb in the Place tray is not clipped', crumb.clip === false, JSON.stringify(crumb));
-  } else log('NOTE breadcrumb geometry not offered: ' + crumb.why);
+  } else check('Breadcrumb setup: a selected place offers a trail in the Place tray', false, JSON.stringify(crumb));
 
   /* ---------------- desktop geometry (unchanged requirement) ---------------- */
   await page.setViewportSize({ width: 1400, height: 850 });

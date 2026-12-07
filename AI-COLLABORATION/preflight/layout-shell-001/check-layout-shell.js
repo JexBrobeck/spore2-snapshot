@@ -911,14 +911,18 @@ module.exports = async (page, log, meta) => {
         for (const b of views) { b.click(); await sleep(700); seen.push({ requested: idOf(b), got: view() }); }
         const back = views.find(e => /^map$/i.test(L.name(e))); if (back) { back.click(); await sleep(600); }
         aOut.views = { offered: views.length, seen, exact: seen.length >= 4 && seen.every(s => s.got === s.requested) };
-        const layerBtns = [...document.querySelectorAll('#layers button, #layergroups button, .fr-laybtn')].filter(e => !/^\s*(⤢|×)\s*$/.test(e.textContent || ''));
+        /* DIR-D238: a group button ("Land") is not a layer. Only a control that names a layer (data-l) or the
+           single layer cycler can answer "the exact layer", or the check compares a group name with a layer id. */
+        const layerBtns = [...document.querySelectorAll('#layers button[data-l], .fr-laybtn')].filter(e => !/^\s*(⤢|×)\s*$/.test(e.textContent || ''));
         let layerOk = null;
         if (layerBtns.length >= 2) {
-          const want = layerBtns[1]; want.click(); await sleep(500);
+          const cur = (window.__sys() || {}).layer;
+          const want = layerBtns.find(b => b.dataset.l && b.dataset.l !== cur && b.getClientRects().length)
+            || layerBtns.find(b => b.dataset.l && b.dataset.l !== cur) || layerBtns[1]; want.click(); await sleep(500);
           const gotLayer = (window.__sys() || {}).layer;
-          layerOk = String(gotLayer).toLowerCase() === String(want.dataset.layer || want.textContent.trim()).toLowerCase();
+          layerOk = String(gotLayer).toLowerCase() === String(want.dataset.l || want.dataset.layer || want.textContent.trim()).toLowerCase();
           const key = document.querySelector('.fr-legbtn, #legend');
-          aOut.layers = { requested: want.dataset.layer || want.textContent.trim(), got: gotLayer, key: !!key, exact: layerOk };
+          aOut.layers = { requested: want.dataset.l || want.dataset.layer || want.textContent.trim(), got: gotLayer, key: !!key, exact: layerOk };
         } else if (layerBtns.length === 1) {
           const b = layerBtns[0], from = (window.__sys() || {}).layer;
           b.click(); await sleep(600);
