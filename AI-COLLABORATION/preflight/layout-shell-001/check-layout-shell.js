@@ -1515,7 +1515,6 @@ module.exports = async (page, log, meta) => {
     }, REQUIRED);
     const unmarked = frozen.filter(f => f.present && !f.marked), absent = frozen.filter(f => !f.present);
     merge('S-09.inventory', unmarked.length ? false : absent.length ? null : true, J({ frozen, unmarked, absent, discovered: inv.names }));
-    const paths = [];
     const tabTo = async (test, max) => {
       for (let k = 0; k < max; k++) {
         await page.keyboard.press('Tab');
@@ -1545,44 +1544,114 @@ module.exports = async (page, log, meta) => {
       const w = await tabTo(h => h.danger === nm, 90);
       return { ok: w.found, steps: w.steps, via: 'topline and Planet' };
     };
-    for (let i = 0; i < inv.count; i++) {
-      if (i > 0) await fresh();
-      const nm = await rq(idx => { const d = document.querySelectorAll('[data-danger]')[idx]; return d ? (d.dataset.danger || '') : ''; }, i);
-      const retiring = /^(kill species|wipe out all life)$/i.test(nm);
-      const walk = retiring ? await keyWalk(nm) : null;
-      if (walk && !walk.ok) { paths.push({ i, name: nm, reached: false, walk }); merge('S-09.paths', false, J({ i, nm, walk })); continue; }
-      if (retiring) {
-        const a0 = await rq(() => window.__ls.authority());
-        if (/^kill species$/i.test(nm)) {
-          /* Enter arms the tool, Escape puts it down: no map application, nothing spent, the world unchanged */
-          await page.keyboard.press('Enter'); await page.waitForTimeout(450);
-          /* this build's kill tool answers Enter by opening its existing confirmation (the weapon arms only after that
-             dialog is accepted), so both routes are recorded; either way nothing is applied and Escape leaves neither
-             a dialog nor an armed tool behind. */
-          const state = await rq(() => { const L = window.__ls, d = document.querySelector('[data-danger="Kill species"]');
-            const m = L.V('[role="dialog"][aria-modal="true"]')[0] || L.V('.fr-confirm').filter(L.vis)[0] || null; window.__lsModal = m;
-            return { armed: d && d.getAttribute('aria-pressed'), modal: !!m, label: m ? String(m.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) : '' }; });
-          await page.keyboard.press('Escape'); await page.waitForTimeout(450);
-          const after = await rq(() => ({ a: window.__ls.authority(), pressed: (document.querySelector('[data-danger="Kill species"]') || {}).getAttribute('aria-pressed'),
-            closed: !(window.__lsModal && window.__ls.vis(window.__lsModal)) }));
-          const ok = (state.armed === 'true' || state.modal) && after.pressed === 'false' && after.closed && J(after.a) === J(a0);
-          merge('S-09.paths', ok, J({ i, nm, walk, state, after, note: 'Enter arms the tool or opens its existing confirmation; Escape leaves nothing armed and no dialog, world unchanged. keyboard map-application not required for retiring tools (DIR-D179/D244)' }));
-          paths.push({ i, name: nm, reached: true, walk, state, after });
-        } else {
-          /* Enter opens its existing confirmation, Escape closes it, nothing commits */
-          await page.keyboard.press('Enter'); await page.waitForTimeout(500);
-          const openM = await rq(() => { const L = window.__ls; const m = L.V('[role="dialog"][aria-modal="true"]')[0] || L.V('.fr-confirm').filter(L.vis)[0] || null; window.__lsModal = m;
-            return { modal: !!m, label: m ? String(m.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) : '' }; });
-          await page.keyboard.press('Escape'); await page.waitForTimeout(450);
-          const after = await rq(() => ({ a: window.__ls.authority(), closed: !(window.__lsModal && window.__ls.vis(window.__lsModal)) }));
-          const ok = !!(openM.modal && after.closed && J(after.a) === J(a0));
-          merge('S-09.paths', ok, J({ i, nm, walk, open: openM, after, note: 'Enter opens its existing confirmation, Escape closes it, world unchanged. keyboard map-application not required for retiring tools (DIR-D179/D244)' }));
-          merge('S-09.name', !!(openM.label && openM.label.length > 3), J({ i, label: openM.label }));
-          paths.push({ i, name: nm, reached: true, walk, open: openM, after });
-        }
-        continue;
+    const paths = [];
+    /* DIR-D245 F04: the purity baseline is taken before ANY navigation, with the game paused and settled, and the
+       comparison is the full snapshot, the RNG, the clock, the energy and the intervention records. */
+    const snapBase = async () => {
+      await rq(() => { const p = document.getElementById('play'); if (p && p.getAttribute('aria-pressed') === 'true') p.click(); });
+      await s(900);
+      return rq(() => { const a = window.__ls.authority(); const P = window.__planet;
+        return { a, acts: window.__activations ? window.__activations.count : null, year: P ? Math.round(P.year) : null,
+          energy: a && a.bank != null ? a.bank : null, rs: a ? a.rs : null, tool: window.__sys ? __sys().tool : null,
+          probe: window.__sys ? __sys().probe : null }; });
+    };
+    const purityOk = (b, c) => !!b && !!c && J(b.a && b.a.hash) === J(c.a && c.a.hash) && J(b.rs) === J(c.rs) && b.year === c.year
+      && b.energy === c.energy && b.acts === c.acts && J(b.tool) === J(c.tool) && J(b.probe) === J(c.probe);
+    const dialogNow = () => rq(() => { const L = window.__ls;
+      const m = L.V('[role="dialog"][aria-modal="true"]')[0] || L.V('.fr-confirm').filter(L.vis)[0] || null; window.__lsModal = m;
+      return { modal: !!m, label: m ? String(m.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) : null }; });
+    const armedNow = () => rq(() => { const d = document.querySelector('[data-danger="Kill species"]'); return d ? d.getAttribute('aria-pressed') : null; });
+    const rectOf = sel => rq(sl => { const L = window.__ls; const e = document.querySelector(sl);
+      if (!e || !L.vis(e)) return null; e.scrollIntoView({ block: 'center' });
+      const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, hit: !!(t && (t === e || e.contains(t))) }; }, sel);
+    const tapAt = async pt => { try { await page.touchscreen.tap(Math.round(pt.x), Math.round(pt.y)); return 'touch'; }
+      catch (e) { await page.mouse.click(Math.round(pt.x), Math.round(pt.y)); return 'mouse'; } };
+    const blurAll = () => page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
+
+    /* DIR-D245 F01/F02/F03: each retiring control is measured on its own, with a result for touch, keyboard,
+       activation, cancel/disarm and purity. Enter is pressed from a real Tab walk; the front door asks once on any
+       [data-danger] activation (frontdoor.js:203), so where that dialog is up the confirmed activation is the next
+       Enter — the required end state is measured, never a scripted click. */
+    const retiringCase = async (nm, key) => {
+      paths.push({ case: key, nm });
+      await fresh();
+      const base = await snapBase();
+      /* keyboard: Tab from a known start focus (body), Shift+Tab away and back, Enter, Escape */
+      await blurAll();
+      const walk = await keyWalk(nm);
+      const focused = await rq(() => { const a = document.activeElement; return a && a.dataset ? a.dataset.danger || null : null; });
+      merge('S-09.' + key + '.reachKeys', !!(walk.ok && focused === nm), J({ nm, walk, focused, note: 'real Tab from the page body, no focus() or click()' }));
+      await page.keyboard.press('Shift+Tab'); await page.waitForTimeout(100);
+      const left = await rq(() => { const a = document.activeElement; return a && a.dataset ? a.dataset.danger || null : null; });
+      await page.keyboard.press('Tab'); await page.waitForTimeout(100);
+      const backTo = await rq(() => { const a = document.activeElement; return a && a.dataset ? a.dataset.danger || null : null; });
+      merge('S-09.' + key + '.shiftTab', left !== nm && backTo === nm, J({ left, backTo }));
+      await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+      const d1 = await dialogNow();
+      let armed = await armedNow();
+      if (key === 'kill' && !/true/.test(String(armed)) && d1.modal) {
+        /* the front door's dialog puts focus on Cancel: its action is reached with real Tab presses, then Enter.
+           The key count is recorded because the product asks before it arms (frontdoor.js:203). */
+        let actionTabs = 0, onAction = false;
+        for (let k = 0; k < 4; k++) { await page.keyboard.press('Tab'); actionTabs++; await page.waitForTimeout(80);
+          onAction = await rq(n => { const el = document.activeElement; return !!(el && (el.textContent || '').trim().toLowerCase().includes(String(n).toLowerCase())); }, nm);
+          if (onAction) break; }
+        await page.keyboard.press('Enter'); await page.waitForTimeout(500); armed = await armedNow();
+        d1.actionTabs = actionTabs; d1.onAction = onAction;
       }
-      /* reach the path with a real keyboard, never a synthetic click */
+      merge('S-09.' + key + '.activation', key === 'kill' ? /true/.test(String(armed)) : !!d1.modal,
+        J({ nm, key, dialog: d1, armed, note: key === 'kill' ? 'the key path must leave the tool armed' : 'Enter must open the existing confirmation' }));
+      /* Escape is one press per layer (dialog, then tray): the presses are recorded, and the end state is what counts */
+      const escSteps = [];
+      let off = null;
+      for (let k = 0; k < 3; k++) {
+        await page.keyboard.press('Escape'); await page.waitForTimeout(420);
+        off = await rq(() => { const d = document.querySelector('[data-danger="Kill species"]');
+          return { armed: d ? d.getAttribute('aria-pressed') : null, modal: !!(window.__lsModal && window.__ls.vis(window.__lsModal)) }; });
+        escSteps.push(off);
+        if (!/true/.test(String(off.armed))) break;
+      }
+      merge('S-09.' + key + '.' + (key === 'kill' ? 'disarm' : 'cancel'), key === 'kill' ? !/true/.test(String(off.armed)) : !off.modal, J({ off, escSteps }));
+      const afterKeys = await snapBase();
+      merge('S-09.' + key + '.purity', purityOk(base, afterKeys), J({ base, afterKeys, note: 'hash, RNG, year, energy, activations, armed tool and probe compared across the whole key path' }));
+      /* touch: a real tap on the dock entry and on the control; a mouse fallback is reported apart and never counted */
+      /* each transport is measured on its own fresh page, so the key path cannot leave an armed tool on the touch path */
+      await fresh();
+      const baseT = await snapBase();
+      await blurAll();
+      await rq(() => window.__lsShell.setTray(null)); await s(400);
+      /* the tray is only tapped open when it is really closed: tapping the dock while it is open would close it */
+      if (await rq(() => window.__lsShell.openName())) { await page.keyboard.press('Escape'); await s(450); }
+      const trayAtStart = await rq(() => window.__lsShell.openName());
+      const dock = await rectOf(key === 'kill' ? '[data-dock="experiment"]' : '[data-topline]');
+      let transport = dock ? await tapAt(dock) : null;
+      await s(650);
+      if (key === 'wipe') { const tab = await rectOf('[data-tab="planet"]'); if (tab) { const t2 = await tapAt(tab); if (t2 === 'mouse') transport = 'mouse'; await s(550); } }
+      const ctrl = await rectOf('[data-danger="' + nm + '"]');
+      let activated = false;
+      if (ctrl) { const t3 = await tapAt(ctrl); if (t3 === 'mouse') transport = 'mouse'; await s(550);
+        const d2 = await dialogNow(); const a2 = await armedNow();
+        activated = key === 'kill' ? (/true/.test(String(a2)) || d2.modal) : !!d2.modal; }
+      merge('S-09.' + key + '.reachTouch', transport === 'touch' && !!(ctrl && ctrl.hit) && activated,
+        J({ nm, key, transport, trayAtStart, dock: !!dock, ctrl, activated, note: 'a real tap; a mouse fallback is reported here and never counted as touch' }));
+      for (let k = 0; k < 3; k++) { const down = await rq(() => { const d = document.querySelector('[data-danger="Kill species"]'); return d ? d.getAttribute('aria-pressed') : null; });
+        if (!/true/.test(String(down))) break; await page.keyboard.press('Escape'); await page.waitForTimeout(420); }
+      await page.keyboard.press('Escape'); await page.waitForTimeout(420);
+      const afterTouch = await snapBase();
+      /* the touch path deliberately arms the tool, so the tool itself is excluded here; the world is not */
+      const purityNoTool = (b, c) => !!b && !!c && J(b.a && b.a.hash) === J(c.a && c.a.hash) && J(b.rs) === J(c.rs) && b.year === c.year
+        && b.energy === c.energy && b.acts === c.acts && J(b.probe) === J(c.probe);
+      merge('S-09.' + key + '.touchPurity', transport === 'touch' && purityNoTool(baseT, afterTouch), J({ transport, base: baseT, afterTouch, note: 'hash, RNG, year, energy, activations and probe; the tool the tap arms is excluded by design' }));
+    };
+    await retiringCase('Kill species', 'kill');
+    await retiringCase('Wipe out all life', 'wipe');
+
+    /* the rest of the destructive paths keep the full dialog contract, reached with a real keyboard */
+    for (let i = 0; i < inv.count; i++) {
+      const nm = await rq(idx => { const d = document.querySelectorAll('[data-danger]')[idx]; return d ? (d.dataset.danger || '') : ''; }, i);
+      if (/^(kill species|wipe out all life)$/i.test(nm)) continue;
+      if (i > 0) await fresh();
       const reach = await rq(async idx => {
         const L = window.__ls;
         const tabs = L.V('[data-tab],.fr-icon');
@@ -1610,12 +1679,10 @@ module.exports = async (page, log, meta) => {
       merge('S-09.paths', true, J({ i, name: reach.name }));
       merge('S-09.name', !!(open.label && open.label.length > 3), J({ i, label: open.label }));
       merge('S-09.trap', open.focusInside === true, J({ i, focusInside: open.focusInside }));
-      /* real Tab and Shift+Tab; containment checked after every press */
       let trapped = true;
       for (let k = 0; k < 4; k++) { await page.keyboard.press('Tab'); await page.waitForTimeout(60); const inside = await rq(() => !!(window.__lsModal && window.__lsModal.contains(document.activeElement))); row.tabs.push(inside); trapped = trapped && inside; }
       for (let k = 0; k < 2; k++) { await page.keyboard.press('Shift+Tab'); await page.waitForTimeout(60); const inside = await rq(() => !!(window.__lsModal && window.__lsModal.contains(document.activeElement))); row.tabs.push(inside); trapped = trapped && inside; }
       merge('S-09.trap', trapped, J({ i, tabs: row.tabs, note: 'real Tab/Shift+Tab, checked after every press' }));
-      /* Escape closes, focus returns to the opener */
       await page.keyboard.press('Escape'); await page.waitForTimeout(400);
       const esc = await rq(() => ({ closed: !(window.__lsModal && window.__ls.vis(window.__lsModal)), returned: !!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.lsOpener === '1') }));
       merge('S-09.escape', !!(esc.closed && esc.returned), J({ i, esc }));
@@ -1632,70 +1699,27 @@ module.exports = async (page, log, meta) => {
       const kc = await rq(async () => {
         const L = window.__ls;
         const m = L.V('[role="dialog"][aria-modal="true"]')[0] || L.V('.fr-confirm').filter(L.vis)[0] || null;
-        if (!m) return { modal: false };
+        if (!m) return { modal: false, reopened };
         const cancel = [...m.querySelectorAll('button')].find(e => /cancel|stay|no/i.test(L.name(e)));
         if (!cancel) return { modal: true, cancel: false };
         cancel.focus();
         return { modal: true, cancel: true, focused: document.activeElement === cancel, a0: L.authority() };
       });
-      if (!kc.cancel) { merge('S-09.cancel', false, J({ i, reopened, kc, note: 'the path must be reopenable by keyboard and offer a cancel' })); continue; }
+      if (!kc.cancel) { merge('S-09.cancel', false, J({ i, kc, note: 'the dialog must offer a cancel' })); continue; }
       await page.keyboard.press('Enter'); await page.waitForTimeout(500);
       const after = await rq(() => ({ a: window.__ls.authority(), closed: !(window.__lsModal && window.__ls.vis(window.__lsModal)) }));
       const committed = J(after.a) !== J(kc.a0);
       merge('S-09.cancel', !(committed) && after.closed, J({ i, focused: kc.focused, committed, closed: after.closed }));
       paths.push(row);
     }
-    /* DIR-D239: reachability is measured on the real input paths, once by touch and once by keyboard, never by
-       focusing the control from script. The two destructive actions live in the Experiment tray and the World
-       sheet's Planet section; if either is off every path, these read false even though the control exists. */
-    await fresh();
-    const reachTouch = await (async () => {
-      const pt = await rq(() => { const b = document.querySelector('[data-dock="experiment"]'); if (!b) return null; const r = b.getBoundingClientRect(); return window.__ls.vis(b) ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null; });
-      if (!pt) return { why: 'no experiment dock button on screen' };
-      try { await page.touchscreen.tap(pt.x, pt.y); } catch (e) { await page.mouse.click(pt.x, pt.y); }
-      await page.waitForTimeout(500);
-      const seen = await rq(() => { const b = document.querySelector('[data-danger="Kill species"]'); const L = window.__ls;
-        if (!b || !L.vis(b)) return { vis: false, tray: window.__lsTray };
-        b.scrollIntoView({ block: 'center' }); /* the reader scrolls the tray the same way */ const r = b.getBoundingClientRect();
-        const x = r.x + r.width / 2, y = r.y + r.height / 2, t = document.elementFromPoint(x, y);
-        return { vis: true, tray: window.__lsTray, x, y, hit: !!(t && (t === b || b.contains(t))), need: b.dataset.need || null,
-          locked: b.classList.contains('locked') || b.getAttribute('aria-disabled') === 'true', pressed: b.getAttribute('aria-pressed') }; });
-      if (!seen.vis) return seen;
-      try { await page.touchscreen.tap(seen.x, seen.y); } catch (e) { await page.mouse.click(seen.x, seen.y); }
-      await page.waitForTimeout(400);
-      const pressed = await rq(() => { const b = document.querySelector('[data-danger="Kill species"]'); return { pressed: b && b.getAttribute('aria-pressed') }; });
-      /* put the tool down again: this check proves the path, it must not leave anything armed behind */
-      await rq(() => { const b = document.querySelector('[data-danger="Kill species"]'); if (b && b.getAttribute('aria-pressed') === 'true') b.click(); });
-      await page.waitForTimeout(300);
-      return { vis: true, tray: seen.tray, hit: seen.hit, need: seen.need, locked: seen.locked, tapped: true, pressed: pressed.pressed };
-    })();
-    /* reachability, not capability: the tap must land on the product's own button. Whether it arms is the capability
-       rule's business (a locked tool refuses), so that reading is recorded, not required. */
-    merge('S-09.reachTouch', reachTouch.vis === true && reachTouch.hit === true, J(reachTouch));
-    await fresh();
-    await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
-    const dock = await tabTo(h => h.dock === 'experiment', 100);
-    let kill = { found: false }, wipe = { found: false }, planet = { found: false };
-    if (dock.found) {
-      await page.keyboard.press('Enter'); await page.waitForTimeout(500);
-      kill = await tabTo(h => h.danger === 'Kill species', 80);
-      if (kill.found) { await page.keyboard.press('Enter'); await page.waitForTimeout(300);
-        const on = await rq(() => { const b = document.querySelector('[data-danger="Kill species"]'); return b && b.getAttribute('aria-pressed'); });
-        kill.pressed = on;
-        await rq(() => { const b = document.querySelector('[data-danger="Kill species"]'); if (b && b.getAttribute('aria-pressed') === 'true') b.click(); });
-        await page.waitForTimeout(250); }
-      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
-    }
-    const top = await tabTo(h => h.top, 80);
-    if (top.found) {
-      await page.keyboard.press('Enter'); await page.waitForTimeout(500);
-      planet = await tabTo(h => h.tab === 'planet', 60);
-      if (planet.found) { await page.keyboard.press('Enter'); await page.waitForTimeout(400);
-        wipe = await tabTo(h => h.danger === 'Wipe out all life', 60); }
-    }
-    merge('S-09.reachKeys', dock.found && kill.found && top.found && planet.found && wipe.found,
-      J({ dock, kill, top, planet, wipe, note: 'real Tab/Enter only; the control must be reachable, not merely focusable from script' }));
-    check('S-09 every destructive path is keyboard-first, named, trapped, cancellable and reversible', ['S-09.paths', 'S-09.name', 'S-09.trap', 'S-09.cancel', 'S-09.escape', 'S-09.reachTouch', 'S-09.reachKeys'], J({ inventory: inv, paths, reachTouch, reachKeys: { dock, kill, top, planet, wipe } }));
+    /* S-09.paths stands on the two retiring paths plus the dialog sweep above */
+    const retireOk = !!(A['S-09.kill.activation'] && A['S-09.wipe.activation'] && A['S-09.kill.reachKeys'] && A['S-09.wipe.reachKeys']);
+    merge('S-09.paths', retireOk ? true : null, J({ note: 'per-control results below; this row no longer stands alone for the retiring tools' }));
+    check('S-09 every destructive path is keyboard-first, named, trapped, cancellable and reversible',
+      ['S-09.paths', 'S-09.name', 'S-09.trap', 'S-09.cancel', 'S-09.escape',
+       'S-09.kill.reachKeys', 'S-09.kill.shiftTab', 'S-09.kill.reachTouch', 'S-09.kill.activation', 'S-09.kill.disarm', 'S-09.kill.purity', 'S-09.kill.touchPurity',
+       'S-09.wipe.reachKeys', 'S-09.wipe.shiftTab', 'S-09.wipe.reachTouch', 'S-09.wipe.activation', 'S-09.wipe.cancel', 'S-09.wipe.purity', 'S-09.wipe.touchPurity'],
+      J({ inventory: inv, paths }));
   }
 
   const ca3 = (() => { try { return JSON.parse(fs.readFileSync(CA3, 'utf8')); } catch (e) { return null; } })();
