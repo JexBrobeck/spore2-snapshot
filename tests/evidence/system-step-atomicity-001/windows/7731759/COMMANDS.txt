@@ -1,0 +1,25 @@
+SSA-001 @ 7731759 — Windows qualification, exact commands (Abacus host, 2026-12-06)
+
+Pin:
+  git ls-remote origin refs/heads/integration/ssa-7731759
+    -> 7731759374e5534c8305339d7bde1e5baa786928
+  git checkout -B abacus/ssa-windows 7731759
+  git diff --stat 6d9ff00 7731759   -> tests/v_ssa_guard.js only, 49 insertions, 12 deletions
+  (verified: no game file differs between the two pins)
+
+Toolchain (unchanged, kept installed from the 6d9ff00 qualification):
+  export PATH="C:/Users/Brendan/.abacusai-bot/session-home/toolchain/node-v24.23.0-win-x64:$PATH"
+  node -p "process.version+' | V8 '+process.versions.v8+' | '+process.platform+' '+process.arch"
+    -> v24.23.0 | V8 13.6.233.17-node.66 | win32 x64
+  node.exe sha256 1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25
+  playwright 1.65.2 | acorn 8.19.0
+  Chromium 159.0.8154.6 at %LOCALAPPDATA%\ms-playwright\chromium-1255\chrome-win64\chrome.exe
+
+Targeted runs (no shims, no overrides, no SSA_PLANT):
+  W=430  H=932 node tests/serve.js tests/v_ssa_guard.js
+  W=1400 H=850 node tests/serve.js tests/v_ssa_guard.js
+  W=430  H=932 node tests/serve.js tests/v_ssa_st.js
+  W=1400 H=850 node tests/serve.js tests/v_ssa_st.js
+
+Full page tier (59 entries):
+  node tests/run.js --full --pages --only v_,s1_seam
