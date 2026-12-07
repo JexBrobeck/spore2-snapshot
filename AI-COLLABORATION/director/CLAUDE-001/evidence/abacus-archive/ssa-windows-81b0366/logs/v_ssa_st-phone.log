@@ -1,0 +1,17 @@
+PASS Setup: a claimed home world with no animals, a second claimed world, and an unclaimed sentinel with a display planet — {"home":2,"second":3,"sentinel":4,"animals":0,"sentinelHasPlanet":true,"sentinelClaimed":false,"claimed":2}
+PASS Coverage: at least 40 completed transactions, at least two split and at least one whole (SSA-Q01) — {"transactions":60,"split":12}
+PASS Every transaction completed within the attempt bound; a split one in exactly two calls, a whole one in exactly one (ST-H01) — []
+PASS CAL Every completed transaction advanced the calendar by exactly 1/48; every unfinished attempt by 0 — []
+PASS ST-13 With a no-animal world, every claimed world took exactly one whole step per transaction — []
+PASS ST-13 Every claimed world got exactly one Roamer turn per transaction (split or not) — []
+PASS ST-13 No half is left after any completed transaction — 0
+PASS ST-14 The unclaimed sentinel was never stepped (counted on every call), holds no half at the end of the run, got no Roamer turn and its state did not change — {"steps":0,"half":false,"roam":0,"same":true}
+PASS ST-18 Both twins start from the same saved state — {"U":"8fb51829df65ae0d:bb6a0fdc77f49de6","I":"8fb51829df65ae0d:bb6a0fdc77f49de6"}
+PASS ST-18 480 steps with the counters installed end in the same whole save as 480 unprobed steps — {"U":["efd11f0972844c8a:bb6a0fdc77f49de6",11.250000000000046,9122],"I":["efd11f0972844c8a:bb6a0fdc77f49de6",11.250000000000046,8197]}
+PASS ST-19 fixture from the pre-fix build is present — "C:\\Users\\Brendan\\.abacusai-bot\\session-home\\spore2\\tests\\evidence\\system-step-atomicity-001\\ssa-old-pending.s2w.txt"
+PASS ST-19 The old save loads with its pending half on one world, and the selection is on a different world (the old-build hazard) — {"owed":[2],"cur":3,"claimed":[2,3]}
+PASS ST-19 The first call completes the saved transaction: the owner takes its remaining step and Roamer turn, the others take nothing more, the calendar +1/48 — {"returned":true,"dt":0.02083333333333326,"steps":[1,0],"roamer":[1,0],"owner":2}
+PASS ST-19 Then three ordinary transactions: every world one step and one Roamer turn each, calendar 1/48 each, no half after any of them (SSA-Q03) — [{"completed":true,"dt":0.02083333333333326,"d":[1,1],"r":[1,1],"owedAfter":[]},{"completed":true,"dt":0.02083333333333326,"d":[1,1],"r":[1,1],"owedAfter":[]},{"completed":true,"dt":0.02083333333333326,"d":[1,1],"r":[1,1],"owedAfter":[]}]
+14 passed, 0 failed
+page errors: none
+runner: 14 passed, 0 failed (returned counts) — ok: every check passed

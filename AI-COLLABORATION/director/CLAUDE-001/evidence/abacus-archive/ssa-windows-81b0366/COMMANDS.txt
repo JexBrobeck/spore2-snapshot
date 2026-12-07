@@ -1,0 +1,28 @@
+SSA-001 @ 81b0366 — Windows, interim packet (stopped by DIR-D243)
+
+Pin: git ls-remote origin refs/heads/integration/ssa-81b0366
+  -> 81b0366d2ae4c82f0938758529ce103cb8f22f83
+Diffs verified:
+  git diff --name-only 6d9ff00 81b0366 | grep -v '^tests/'   -> empty (no product file differs)
+  git diff --stat 6d9ff00 81b0366   -> tests/v_ssa_guard.js, 50 insertions, 12 deletions
+  git diff --stat 7731759 81b0366   -> tests/v_ssa_guard.js,  5 insertions,  4 deletions (SSA-H02)
+
+Toolchain:
+  export PATH="C:/Users/Brendan/.abacusai-bot/session-home/toolchain/node-v24.23.0-win-x64:$PATH"
+  Node v24.23.0, V8 13.6.233.17-node.66, win32 x64, node.exe sha256 1a86b01b...
+  Playwright 1.65.2, Chromium 159.0.8154.6, acorn 8.19.0
+
+Focused:
+  W=430  H=932 node tests/serve.js tests/v_ssa_guard.js
+  W=1400 H=850 node tests/serve.js tests/v_ssa_guard.js
+  W=430  H=932 node tests/serve.js tests/v_ssa_st.js
+  W=1400 H=850 node tests/serve.js tests/v_ssa_st.js
+
+Full page tier (STARTED, STOPPED before completion — 19 of 59 suites, no verdict):
+  node tests/run.js --full --pages --only v_,s1_seam
+
+Host provenance:
+  powershell -NoProfile -Command 'Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed | Format-List'
+  powershell -NoProfile -Command '$c=Get-CimInstance Win32_ComputerSystem; $o=Get-CimInstance Win32_OperatingSystem; ...'
+  powershell -NoProfile -Command 'Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion,VideoProcessor,AdapterRAM | Format-List'
+  powershell -NoProfile -Command '(Get-Item "...\chromium-1255\chrome-win64\chrome.exe").VersionInfo'
