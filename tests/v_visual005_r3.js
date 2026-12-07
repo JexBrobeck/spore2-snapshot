@@ -1,15 +1,41 @@
 // VISUAL-005 r3 page checks (Chromium via tests/serve.js).
-//   node tests/serve.js tests/v_visual005_r3.js
-// What is new in r3: the rail/crumb clearance is a real two-dimensional rectangle test at three widths, with a
-// positive control (two rectangles that do overlap must be detected) and a negative control (separated rectangles
-// must not be). The r2 vertical-only assertion (rail.bottom > clock.top) is superseded: it could pass while the two
-// elements still intersected horizontally.
+//   W=430 H=932  node tests/serve.js tests/v_visual005_r3.js
+//   W=1400 H=850 node tests/serve.js tests/v_visual005_r3.js
+//
+// r3 kept the rail/crumb clearance as a real two-dimensional rectangle test with a positive and a negative
+// arithmetic control. LAYOUT-SHELL-001 step 2 / LS-Q5 (DIR-D227) adds the part the arithmetic alone could not
+// show: the geometry is now measured on the surfaces the phone shell really rests on — the top line, the dock,
+// the map band between them, and the breadcrumb inside the Place tray — and the same detector is driven against
+// deliberately introduced overlap and clipping defects on the real chrome, then restored and required clean
+// again. A plant that does not change the verdict is a FAILED control, not a pass.
+//
+// The desktop geometry requirement is unchanged: at 1400 px the rail, the clock and the trail are the resting
+// furniture and are measured exactly as r3 measured them.
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms));
   let pass = 0, fail = 0;
   const check = (n, ok, x) => { ok ? pass++ : fail++; log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? ' — ' + x : '')); };
 
-  const measure = () => page.evaluate(() => {
+  /* the one detector, used by the clean case, the plants and the re-measure after restore */
+  const PHONE = () => page.evaluate(() => {
+    const rect = el => { if (!el) return null; const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+    const hit = (a, b) => !!a && !!b && a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5;
+    const inside = r => !!r && r.l >= -0.5 && r.t >= -0.5 && r.r <= innerWidth + 0.5 && r.b <= innerHeight + 0.5;
+    const tl = document.querySelector('[data-topline]'), dk = document.querySelector('footer.ls-dock'), mp = document.getElementById('map');
+    const T = rect(tl), D = rect(dk), M = rect(mp);
+    return {
+      shell: !!(document.getElementById('stage') && document.getElementById('stage').classList.contains('ls-phone')),
+      topDock: hit(T, D),
+      positive: hit(T, T),                                    // a rectangle always intersects itself
+      negative: hit(T, { l: 0, t: 0, r: 0, b: 0 }),           // a zero-size rectangle never intersects
+      inside: { top: inside(T), dock: inside(D) },
+      clip: { top: tl ? tl.scrollWidth > tl.clientWidth + 1 : null, dock: dk ? dk.scrollWidth > dk.clientWidth + 1 : null },
+      band: T && D ? Math.round(D.t - T.b) : null,
+      w: innerWidth, h: innerHeight, rects: { T, D, M }
+    };
+  });
+
+  const DESKTOP = () => page.evaluate(() => {
     const rect = el => { if (!el) return null; const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
     const hit = (a, b) => !!a && !!b && a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5;
     const rail = document.querySelector('.fr-atlas'), time = document.querySelector('.fr-time'), crumbs = document.getElementById('crumbs');
@@ -17,38 +43,114 @@ module.exports = async (page, log) => {
     const zero = { l: 0, t: 0, r: 0, b: 0 };
     return {
       railTime: hit(R, T), railCrumbs: hit(R, C), crumbsTime: hit(C, T),
-      // controls: a rectangle always intersects itself (positive); a zero-size rectangle never does (negative)
       positive: hit(R, R), negative: hit(R, zero),
-      clip: [rail && rail.scrollWidth > rail.clientWidth + 1, crumbs && crumbs.scrollWidth > crumbs.clientWidth + 1],
+      clip: [rail ? rail.scrollWidth > rail.clientWidth + 1 : null, crumbs ? crumbs.scrollWidth > crumbs.clientWidth + 1 : null],
       w: innerWidth, rects: { R, T, C }
     };
   });
 
   await s(4000);
   await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
-  await s(600);
+  await s(700);
 
-  for (const width of [360, 400, 1400]) {
-    await page.setViewportSize({ width, height: 850 });
-    await s(700);
-    const m = await measure();
-    check(`No 2-D overlap at ${width}px (rail/time, rail/crumbs, crumbs/time)`,
-      !m.railTime && !m.railCrumbs && !m.crumbsTime, JSON.stringify(m.rects));
-    check(`Rect intersection detects an overlap at ${width}px (positive control)`, m.positive === true);
-    check(`Rect intersection ignores a separated pair at ${width}px (negative control)`, m.negative === false);
-    check(`The rail and the trail are not clipped at ${width}px`, !m.clip[0] && !m.clip[1], JSON.stringify(m.clip));
-  }
-
-  const nav = await page.evaluate(() => { const el = document.getElementById('crumbs'); return { role: el.getAttribute('role'), name: el.getAttribute('aria-label') }; });
-  check('The trail is a named navigation landmark', nav.role === 'navigation' && /Location trail/.test(nav.name || ''), JSON.stringify(nav));
-
+  /* ---------------- armed notice (not geometry; kept from r3) ---------------- */
   const two = await page.evaluate(async () => {
     window.__setTool('moveland'); await new Promise(r => setTimeout(r, 900));
-    const a = window.__atlasArm, txt = document.querySelector('.fr-arm-t').textContent, x = document.querySelector('.fr-arm-x').getAttribute('aria-label');
-    window.__setTool('inspect'); return { text: txt, cancel: x, stage: a && a.twoStage };
+    const a = window.__atlasArm, t = document.querySelector('.fr-arm-t'), x = document.querySelector('.fr-arm-x');
+    const out = { text: t && t.textContent, cancel: x && x.getAttribute('aria-label'), stage: a && a.twoStage };
+    window.__setTool('inspect'); return out;
   });
   check('A two-stage tool says cancelling cannot undo an effect already made',
-    two.stage === true && /cannot undo a land move already made/.test(two.text) && /stops the remaining tap/.test(two.cancel), two.text);
+    two.stage === true && /cannot undo a land move already made/.test(two.text || '') && /stops the remaining tap/.test(two.cancel || ''), two.text);
+
+  /* ---------------- the phone shell's resting surfaces ---------------- */
+  for (const width of [430, 400, 360]) {
+    await page.setViewportSize({ width, height: 850 });
+    await s(800);
+    const m = await PHONE();
+    check(`The phone shell is on at ${width}px`, m.shell === true, JSON.stringify({ w: m.w, shell: m.shell }));
+    check(`No 2-D overlap between the top line and the dock at ${width}px`, !m.topDock, JSON.stringify(m.rects));
+    check(`Rect intersection detects an overlap at ${width}px (positive control)`, m.positive === true);
+    check(`Rect intersection ignores a separated pair at ${width}px (negative control)`, m.negative === false);
+    check(`The top line and the dock are fully inside the viewport at ${width}px`, m.inside.top === true && m.inside.dock === true, JSON.stringify(m.inside));
+    check(`Neither resting surface clips its content at ${width}px`, m.clip.top === false && m.clip.dock === false, JSON.stringify(m.clip));
+    check(`The map keeps a clear band between the top line and the dock at ${width}px`, typeof m.band === 'number' && m.band > 0, JSON.stringify({ band: m.band, map: m.rects.M }));
+    if (width === 360) log('NOTE 360px resting geometry: ' + (m.clip.top || m.clip.dock ? 'CLIPPED (disclosed known failure)' : 'top line and dock both fit') + ' ' + JSON.stringify(m.clip));
+  }
+
+  /* ---------------- live plants on the real chrome (LS-Q5) ---------------- */
+  await page.setViewportSize({ width: 430, height: 850 });
+  await s(800);
+  const clean = await PHONE();
+  check('Clean case before the plants: the resting surfaces are clear', clean.shell && !clean.topDock && clean.clip.top === false && clean.clip.dock === false, JSON.stringify(clean.rects));
+
+  const overlapPlant = await page.evaluate(() => {
+    const dk = document.querySelector('footer.ls-dock'), tl = document.querySelector('[data-topline]');
+    if (!dk || !tl) return { err: 'no dock or top line' };
+    const rect = el => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+    const hit = (a, b) => !!a && !!b && a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5;
+    const before = hit(rect(tl), rect(dk));                   /* the verdict the plant must change */
+    const saved = dk.getAttribute('style');
+    dk.style.position = 'fixed'; dk.style.left = '0'; dk.style.right = '0'; dk.style.bottom = 'auto'; dk.style.top = '20px';
+    const T = rect(tl), D = rect(dk), detected = hit(T, D);
+    if (saved === null) dk.removeAttribute('style'); else dk.setAttribute('style', saved);
+    return { introduced: true, before, detected, rects: { T, D } };
+  });
+  check('Planted overlap: the dock forced up over the top line is detected by the same detector',
+    overlapPlant.before === false && overlapPlant.detected === true, JSON.stringify(overlapPlant));
+  const afterOverlap = await PHONE();
+  check('Planted overlap: restoring the dock brings the clean verdict back', afterOverlap.topDock === false, JSON.stringify(afterOverlap.rects));
+
+  const clipPlant = await page.evaluate(() => {
+    const dk = document.querySelector('footer.ls-dock'), row = dk && dk.querySelector('.ls-dockrow');
+    if (!dk || !row) return { err: 'no dock row' };
+    const before = dk.scrollWidth > dk.clientWidth + 1;         /* the verdict the plant must change */
+    const savedDk = dk.getAttribute('style'), savedRow = row.getAttribute('style');
+    dk.style.overflow = 'hidden'; dk.style.width = '180px'; dk.style.maxWidth = '180px'; dk.style.flex = '0 0 180px';
+    row.style.width = '720px'; row.style.flex = '0 0 720px';
+    const detected = dk.scrollWidth > dk.clientWidth + 1;
+    const m = { scrollWidth: dk.scrollWidth, clientWidth: dk.clientWidth };
+    if (savedDk === null) dk.removeAttribute('style'); else dk.setAttribute('style', savedDk);
+    if (savedRow === null) row.removeAttribute('style'); else row.setAttribute('style', savedRow);
+    return { introduced: true, before, detected, m };
+  });
+  check('Planted clipping: a dock squeezed under its own content is detected by the same detector',
+    clipPlant.before === false && clipPlant.detected === true, JSON.stringify(clipPlant));
+  const afterClip = await PHONE();
+  check('Planted clipping: restoring the dock brings the clean verdict back', afterClip.clip.dock === false, JSON.stringify(afterClip.clip));
+
+  /* ---------------- the breadcrumb in the Place tray ---------------- */
+  const crumb = await page.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    if (!window.__lsShell) return { offered: false, why: 'no shell' };
+    window.__lsShell.setTray('place'); await w(300);
+    const tray = document.querySelector('.ls-tray[data-tray="place"]'), c = document.getElementById('crumbs');
+    if (!tray || tray.hidden) return { offered: false, why: 'the place tray did not open' };
+    if (!c || !c.getClientRects().length) { window.__lsShell.setTray(null); return { offered: false, why: 'the trail is empty without a selected place' }; }
+    const x = tray.querySelector('.ls-x');
+    const rc = c.getBoundingClientRect(), rx = x ? x.getBoundingClientRect() : null;
+    const overlaps = !!rx && rc.left < rx.right - 0.5 && rx.left < rc.right - 0.5 && rc.top < rx.bottom - 0.5 && rx.top < rc.bottom - 0.5;
+    const clip = c.scrollWidth > c.clientWidth + 1;
+    window.__lsShell.setTray(null);
+    return { offered: true, overlaps, clip, rect: { l: rc.left, t: rc.top, r: rc.right, b: rc.bottom } };
+  });
+  if (crumb.offered) {
+    check('The breadcrumb in the Place tray does not cover the tray close target', crumb.overlaps === false, JSON.stringify(crumb));
+    check('The breadcrumb in the Place tray is not clipped', crumb.clip === false, JSON.stringify(crumb));
+  } else log('NOTE breadcrumb geometry not offered: ' + crumb.why);
+
+  /* ---------------- desktop geometry (unchanged requirement) ---------------- */
+  await page.setViewportSize({ width: 1400, height: 850 });
+  await s(900);
+  const d = await DESKTOP();
+  check('No 2-D overlap at 1400px (rail/time, rail/crumbs, crumbs/time)',
+    !d.railTime && !d.railCrumbs && !d.crumbsTime, JSON.stringify(d.rects));
+  check('Rect intersection detects an overlap at 1400px (positive control)', d.positive === true);
+  check('Rect intersection ignores a separated pair at 1400px (negative control)', d.negative === false);
+  check('The rail and the trail are not clipped at 1400px', d.clip[0] === false && d.clip[1] === false, JSON.stringify(d.clip));
+
+  const nav = await page.evaluate(() => { const el = document.getElementById('crumbs'); return { role: el && el.getAttribute('role'), name: el && el.getAttribute('aria-label') }; });
+  check('The trail is a named navigation landmark', nav.role === 'navigation' && /Location trail/.test(nav.name || ''), JSON.stringify(nav));
 
   log(pass + ' passed, ' + fail + ' failed');
   return { passed: pass, failed: fail };
