@@ -19,8 +19,9 @@ module.exports = async (page, log) => {
     /* AUD-D237 §5.1: the goals observer (goals.js setInterval, 2,000 ms) calls window.__fingerBusy() before check(). A read-only wrapper
        counts only calls from goals.js and returns the original value, so the suite can see a real observer opportunity happen. */
     if (!window.__ssaGoalTicks && typeof window.__fingerBusy === 'function' && !(window.__ssaPlant === 'nosettle')) {
-      const real = window.__fingerBusy; window.__ssaGoalTicks = { n: 0 };
-      window.__fingerBusy = function () { if (/goals\.js/.test(new Error().stack || '')) window.__ssaGoalTicks.n++; return real.apply(this, arguments); };
+      const real = window.__ssaPlant === 'busy' ? () => true : window.__fingerBusy; window.__ssaGoalTicks = { n: 0 }; /* plant 'busy': every observer opportunity refused — the settle must time out, not credit them */
+      /* SSA-H02: credit a tick only when the observer was allowed to run (the original returned falsy); a busy-finger refusal is not an observation */
+      window.__fingerBusy = function () { const busy = real.apply(this, arguments); if (!busy && /goals\.js/.test(new Error().stack || '')) window.__ssaGoalTicks.n++; else if (busy && /goals\.js/.test(new Error().stack || '')) window.__ssaGoalTicks.refused = (window.__ssaGoalTicks.refused || 0) + 1; return busy; };
     }
     const G = window.__G = {
       byId, S, idOf,
@@ -60,7 +61,7 @@ module.exports = async (page, log) => {
       const n0 = T.n; while (T.n === n0 && performance.now() - t0 < 5000) await new Promise(r => setTimeout(r, 20));
       if (T.n === n0) return { ok: false, why: 'no goals-observer tick within 5 s', ms: Math.round(performance.now() - t0) };
       await new Promise(r => setTimeout(r, 0)); await new Promise(r => setTimeout(r, 0));
-      return { ok: true, ms: Math.round(performance.now() - t0), goalsChanged: g() !== g0 };
+      return { ok: true, ms: Math.round(performance.now() - t0), goalsChanged: g() !== g0, refusedTicks: T.refused || 0 };
     });
     settles.push(Object.assign({ label }, r));
     if (!r.ok) check(`Fixture: the goals observer settled before the ${label} baseline`, false, r);
@@ -74,7 +75,7 @@ module.exports = async (page, log) => {
      refusal message (the probe is cleared first) or a replaced planet is seen. A timeout fails the fixture; it never earns credit.
      SSA-F01: Math.random calls made from input.js during the action are counted (a refused replacement must draw none).
      Each button is confirmed the player's way: #newp through the front door's dialog, #earth/#barren by a second tap 450 ms–4 s later. */
-  const PLANT = process.env.SSA_PLANT || ''; /* planted controls only (never in a tier): settings | world | nosettle */
+  const PLANT = process.env.SSA_PLANT || ''; /* planted controls only (never in a tier): settings | world | nosettle | busy */
   const replace = (id, home) => page.evaluate(async ({ id, home, BUSY_MS, PLANT }) => {
     const G = window.__G, wait = ms => new Promise(r => setTimeout(r, ms));
     G.goTo(home); G.pause();
