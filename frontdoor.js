@@ -29,6 +29,9 @@
     modal.hidden = true;
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
+    /* FD-A11Y-001 (DIR-D251 §1): the dialog carries its own name — the message it is asking about — so it is announced
+       as a named dialog rather than as an unnamed one with a paragraph in it. No copy, behaviour or focus change. */
+    modal.setAttribute('aria-labelledby', 'fr-confirm-q');
     stage.appendChild(modal);
     let confirmAction = null, confirmOpener = null;
     function closeConfirm(restore) { modal.hidden = true; confirmAction = null;
@@ -40,7 +43,7 @@
       const a = document.activeElement;
       if (a && a.closest && a !== modal && !modal.contains(a) && a.closest('[data-danger],[data-confirm]')) {
         confirmOpener = a; try { a.dataset.lsOpener = '1'; } catch (e) {} }
-      modal.innerHTML = '<div class="fr-confirm-card"><b></b><p>' + esc(q) + '</p>' +
+      modal.innerHTML = '<div class="fr-confirm-card"><b></b><p id="fr-confirm-q">' + esc(q) + '</p>' +
         '<div class="fr-confirm-row"><button type="button" data-cf="no">' + esc(stayLabel || 'Cancel') + '</button>' +
         '<button type="button" data-cf="yes">' + esc(actionLabel) + '</button></div></div>';
       modal.hidden = false;

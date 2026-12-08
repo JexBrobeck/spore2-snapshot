@@ -498,8 +498,10 @@ module.exports = async (page, log, meta) => {
       case 'n03': { window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!document.querySelector('.fr-confirm')) return; e.stopImmediatePropagation(); e.preventDefault(); }, true); return done('Escape no longer closes the confirmation', true); }
       case 'n04': { document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-danger="Wipe out all life"]');
         if (!b || b.dataset.danger === 'asked') return; e.stopImmediatePropagation(); e.preventDefault(); }, true); return done("Wipe out all life's confirmation suppressed", true); }
-      case 'n05': { document.addEventListener('keydown', e => { if (e.key !== 'Tab') return; if (!document.querySelector('.fr-confirm')) return;
-        requestAnimationFrame(() => { const d = document.getElementById('probe') || document.body; d.setAttribute('tabindex', '0'); d.focus(); }); }, false); return done('focus escapes the modal on Tab', true); }
+      case 'n05': { /* capture on window stops the dialog's own bubble handler before it sees Tab, so the browser's
+          default Tab runs and focus leaves the dialog: a trap that is not there cannot contain it. */
+        window.addEventListener('keydown', e => { if (e.key !== 'Tab') return; if (!document.querySelector('.fr-confirm:not([hidden])')) return; e.stopImmediatePropagation(); }, true);
+        return done('focus escapes the modal on Tab', true); }
       case 'n06': { const iv = setInterval(() => { const S = window.__lsShell; if (!S || S.__planted) return; S.__planted = 1; const t = S.setTray;
           S.setTray = n => { if (window.__planet) window.__planet.year += 3; return t(n); }; clearInterval(iv); }, 80);
         return done('authoritative state mutated during navigation', !!iv); }
@@ -1133,7 +1135,11 @@ module.exports = async (page, log, meta) => {
       /* "a pinch must not select" is about the pinch, not about a selection that was already on screen: compare the
          selection digest across the gesture. An absolute "nothing is selected" would fail for ever on a page that had a
          tile selected before the pinch, and could never pass for the wrong reason either. */
-      const selSame = before && after && before.selected && after.selected ? before.selected.digest === after.selected.digest : null;
+      /* the digest embeds the subject's own text, and a Place subject's text carries the live temperature and year
+         ("Now 83.5 °F. Year 1,544"), so it changes on every tick while the selection is the same one. Numbers are
+         normalised out: the digest still separates two different subjects, and no longer reads the clock. */
+      const stable = d2 => String(d2 == null ? '' : d2).replace(/\d+(\.\d+)?/g, '#');
+      const selSame = before && after && before.selected && after.selected ? stable(before.selected.digest) === stable(after.selected.digest) : null;
       const trays = O.openTrays(after) || [];
       const row = { label, delivered: r.delivered, z: [before.camera && before.camera.z, after.camera && after.camera.z], delta, moved, noSel, selSame, act, trays, missing: unmiss(after) };
       /* LS-R3-01: one row, one verdict, and the verdict stays ON the row so the aggregate can read it. false when a
@@ -1159,10 +1165,33 @@ module.exports = async (page, log, meta) => {
     const lo = await pinchAt('boundary-lo', { fromGap: 180, toGap: 60, dir: -1 });
     /* with each tray open: a pinch on the visible planet above the tray must still zoom, and must not select */
     for (const name of ['atlas', 'journal', 'place']) {
-      const opened = await rq(n => { const L = window.__ls; const b = L.dockBtns[n] || L.byName(new RegExp('^' + n + '$', 'i')); if (!b) return null; b.click(); return true; }, name);
-      if (!opened) { pinchMatrix.push({ label: name, skipped: 'no dock button' }); continue; }
+      let opened;
+      if (name === 'place') {
+        /* SPEC-PHONE-LAYOUT-003 line 30: the Place tray is opened by a tap on the map or globe, or by an organism —
+           there is no Place dock button (line 18 names four: Time · Journal · Atlas · Experiment). */
+        /* the tray comes up only when the product itself counted the tap as an activation (frame.js), so put the page
+           back on the surface first and give the 350 ms guard plus the deferred open time to settle */
+        await toSurface('before the Place pinch');
+        /* a tap that lands on a settlement opens the close-up, and the matrix measures the surface below the tray, so the
+           probe walks a few points until one raises Place and leaves the page on the surface */
+        for (const [dx, dy] of [[0, 0], [70, 60], [-70, 60], [0, -80], [90, -40], [-90, -40]]) {
+          await drv.tap(centre.x + dx, centre.y + dy); await s(1100);
+          const st = await rq(() => { const t = document.querySelector('[data-tray="place"]');
+            return { tray: !!(t && !t.hidden), view: window.__sys ? __sys().view : null }; });
+          if (st.tray && st.view === 'surface') { opened = true; break; }
+          await rq(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }); await s(350);
+          if (st.view !== 'surface') await toSurface('reset after a Place probe');
+        }
+      } else {
+        opened = await rq(n => { const L = window.__ls; const b = L.dockBtns[n] || L.byName(new RegExp('^' + n + '$', 'i')); if (!b) return null; b.click(); return true; }, name);
+      }
+      if (!opened) { pinchMatrix.push({ label: name, skipped: name === 'place' ? 'a tap on the map opened no Place tray' : 'no dock button' }); continue; }
       await s(400);
-      await pinchAt(name, { fromGap: 60, toGap: 160, dir: 1, tray: true });
+      /* put the camera in the middle of its range first: earlier rows leave it at a limit, where a pinch in one
+         direction has nowhere to go, and the row would read "swallowed" for a reason that has nothing to do with the tray */
+      await rq(() => { const z = window.__cam && window.__cam.z; if (window.__zoomStep && z) window.__zoomStep(6 / z); }); await s(400);
+      /* the tray rows pinch INWARD, and each row's own verdict still requires a real change. */
+      await pinchAt(name, { fromGap: 180, toGap: 60, dir: -1, tray: true });
       await rq(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
       await s(350);
     }
@@ -1202,18 +1231,37 @@ module.exports = async (page, log, meta) => {
     /* double tap: exactly one descent, to the FIRST tapped cell — measured by where the camera actually lands */
     let dtRow = { delivered: false };
     if (caps.multitouch) {
+      /* DIR-D251 §3: the intended cell comes from the PRODUCT's own mapping (cellFromPx / cellAt on the dispatched
+         pixels), not from a camera projection the product never uses; the old wp() divided by cam.z and asked for a
+         cell twelve times away from the one the product answers. The pair is then placed so the two taps fall in
+         DIFFERENT cells, which is the only way the case can prove it dived to the first and not the second. */
+      /* the product dives on a double-tap only at the top of the surface zoom range (zoomStep(2.2) with the scale already
+         at its limit), and earlier rows leave the camera at the bottom of it — so the case sets its own starting point
+         instead of inheriting one. */
+      await toSurface('before the double-tap');
+      /* ONE computed step, just short of the limit: zoomStep past the top of the surface range DIVES (it is the same
+         entry the double-tap itself uses), so a loop of ×1.6 steps lands in town before the taps are dispatched. */
+      await rq(() => { const z = window.__cam && window.__cam.z; if (window.__zoomStep && z) window.__zoomStep(11.9 / z); }); await s(500);
       const geo = await rq(() => {
-        const r = document.getElementById('map').getBoundingClientRect();
-        const c = window.__cam;
-        const wp = (sx, sy) => ({ x: c.cx + (sx - r.left - r.width / 2) / c.z, y: c.cy + (sy - r.top - r.height / 2) / c.z });
-        const a = { x: Math.round(r.left + r.width * 0.34), y: Math.round(r.top + r.height * 0.42) };
-        const b = { x: Math.round(r.left + r.width * 0.40), y: Math.round(r.top + r.height * 0.42) };
-        return { a, b, wa: wp(a.x, a.y), wb: wp(b.x, b.y), z: c.z };
+        const el = document.getElementById('map'), r = el.getBoundingClientRect();
+        const productCell = (x, y) => {
+          const px = (x - r.left) / r.width * el.width, py = (y - r.top) / r.height * el.height;
+          try { if (typeof cellFromPx === 'function') { const c = cellFromPx(px, py); if (c) return c; } } catch (e) {}
+          const k = cellAt({ clientX: x, clientY: y });
+          return k >= 0 ? { i: k % planet.W, j: (k / planet.W) | 0 } : null;
+        };
+        const y = Math.round(r.top + r.height * 0.45), mid = Math.round(r.left + r.width * 0.34);
+        let a = null, b = null, ca = null, cb = null;
+        for (let d = -110; d <= 110 && !a; d++) {
+          const x1 = mid + d, x2 = x1 + 24;
+          if (x1 < r.left + 6 || x2 > r.right - 6) continue;
+          const c1 = productCell(x1, y), c2 = productCell(x2, y);
+          if (!c1 || !c2) continue;
+          if (c1.i !== c2.i || c1.j !== c2.j) { a = { x: x1, y }; b = { x: x2, y }; ca = c1; cb = c2; }
+        }
+        return { a, b, cellA: ca, cellB: cb, z: window.__cam.z, gap: a ? Math.hypot(b.x - a.x, b.y - a.y) : null };
       });
-      /* LS-R3-03: the intended first cell is recorded BEFORE dispatch, and the shared descendedTo() predicate answers
-         "exactly one descent, to that cell". Camera distance is kept as detail only: it cannot tell the first tap from
-         the second, and firstCell: true was a claim no observation backed. */
-      const intended = { i: Math.floor(geo.wa.x), j: Math.floor(geo.wa.y) };
+      const intended = geo.cellA;
       const before = await O.collect();
       const r = await drv.doubleTap({ x1: geo.a.x, y1: geo.a.y, x2: geo.b.x, y2: geo.b.y, gapMs: 300 });
       await s(700);
@@ -1223,8 +1271,7 @@ module.exports = async (page, log, meta) => {
       dtRow = { delivered: r.delivered, intended, z: [geo.z, after.camera && after.camera.z], cam: after.camera,
         descent: after.selected && after.selected.descent, descentObservable: !!(after.selected && after.selected.descentObservable),
         descendedTo: descended, timing: { gapMs: 300, windowMs: 400, belowWindow: 300 < 400 },
-        toFirst: after.camera ? Math.hypot(after.camera.cx - geo.wa.x, after.camera.cy - geo.wa.y) : null,
-        toSecond: after.camera ? Math.hypot(after.camera.cx - geo.wb.x, after.camera.cy - geo.wb.y) : null,
+        toFirstCellCentre: after.camera ? Math.hypot(after.camera.cx - (intended ? intended.i + 0.5 : NaN), after.camera.cy - (intended ? intended.j + 0.5 : NaN)) : null,
         act };
       /* DIR-D250 §2c: the harness's intended cell is the camera-projection inverse (wp); the product's own answer is
          cellFromPx on the dispatched pixels, which is what 'cell' carries on each logged pointerup. Both are recorded. */
@@ -1235,9 +1282,18 @@ module.exports = async (page, log, meta) => {
       dtRow.productFirst = firstEnd ? firstEnd.cell : null;
       dtRow.productSecond = secondEnd ? secondEnd.cell : null;
       dtRow.mapDiffers = !!(firstEnd && (firstEnd.cell.i !== intended.i || firstEnd.cell.j !== intended.j));
+      dtRow.cellsDiffer = !!(geo.cellA && geo.cellB && (geo.cellA.i !== geo.cellB.i || geo.cellA.j !== geo.cellB.j));
+      dtRow.gapPx = geo.gap;
+      dtRow.view = await rq(() => (window.__sys ? __sys().view : null));
+      dtRow.toSecondNowFurther = after.camera ? Math.hypot(after.camera.cx - geo.cellB.i, after.camera.cy - geo.cellB.j) : null;
       dtRow.taps = tapRows.length;
       if (process.env.LS_TAPLOG) { for (const t of tapRows) log('TAPLOG ' + JSON.stringify(t)); }
-      dtRow.ok = r.delivered ? and3(descended, after.camera ? after.camera.z !== geo.z : null) : null;
+      /* DIR-D251 §3: three separate things — one descent, to the FIRST tap's product cell, with the pair really
+         straddling a boundary (otherwise first and second are indistinguishable and the case proves nothing). */
+      /* a descent is a change of VIEW, not of surface zoom: `z` belongs to the surface camera and stays put when the
+         dive lands in town (the old third term demanded a zoom a descent never performs, so the case could not pass). */
+      const viewChanged = !!(after.selected && after.selected.descent && after.selected.descent.view && after.selected.descent.view !== 'surface');
+      dtRow.ok = r.delivered ? and3(descended, dtRow.cellsDiffer ? true : false, viewChanged) : null;
     }
     assert('S-05.doubletap', caps.multitouch ? (dtRow.delivered ? dtRow.ok === true : null) : null,
       J({ ...dtRow, note: 'the descent must land on the FIRST tapped cell, not the second, and must actually zoom; a changed year or hash is never accepted here' }));
