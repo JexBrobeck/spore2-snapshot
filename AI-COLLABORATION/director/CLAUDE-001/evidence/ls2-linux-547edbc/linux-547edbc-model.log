@@ -1,0 +1,32 @@
+ 12:58:06 up 32 min,  0 user,  load average: 0.57, 1.07, 1.05
+Spore 2 tests — full
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/home/claude/tools/n24/node_modules/node/bin/node","nodeBinarySha256":"20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7","qualified":true,"mismatch":null}
+ok model t_loadorder                  5 passed  0 failed  0.4 s
+ok model t_runner_gate               16 passed  0 failed  0.0 s
+ok model t_gate_record                5 passed  0 failed  1.1 s
+ok model t_gate_runtime               9 passed  0 failed  210.8 s
+ok model t_gate_runtime_controls     22 passed  0 failed  1.0 s
+ok model t_rendered_frame            43 passed  0 failed  0.1 s
+ok model t_saves_model               16 passed  0 failed  0.9 s
+ok model t_determinism                6 passed  0 failed  68.8 s
+ok model t_health                    50 passed  0 failed  20.9 s
+ok model t_climate                    5 passed  0 failed  6.2 s
+ok model t_icesea                    16 passed  0 failed  58.8 s
+ok model ref_planets                 62 passed  0 failed  412.3 s
+ok model t_slices                     6 passed  0 failed  168.7 s
+ok model t_ledger                    23 passed  0 failed  75.5 s
+ok model t_peoples                    6 passed  0 failed  92.9 s
+ok model t_herds                      4 passed  0 failed  84.3 s
+ok model t_knowhow                    4 passed  0 failed  33.9 s
+ok model t_succession                10 passed  0 failed  63.2 s
+ok model t_towns                      5 passed  0 failed  13.7 s
+ok model t_shape                     13 passed  0 failed  40.8 s
+ok model t_spread                    10 passed  0 failed  12.9 s
+ok model t_wars                      15 passed  0 failed  61.3 s
+ok model t_tellings                  14 passed  0 failed  62.0 s
+ok model t_tongues                   17 passed  0 failed  59.4 s
+ok model t_folk                      12 passed  0 failed  0.3 s
+ok model t_diplomacy2                 6 passed  0 failed  61.7 s
+ok model t_names                      7 passed  0 failed  3.6 s
+ok model t_beliefs2                   9 passed  0 failed  62.2 s
+ok model t_halfsteps                  5 passed  0 failed  2.4 s

@@ -1,0 +1,39 @@
+ 13:36:23 up 9 min,  0 user,  load average: 0.00, 0.00, 0.00
+Spore 2 tests — full
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/home/claude/tools/n24/node_modules/node/bin/node","nodeBinarySha256":"20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7","qualified":true,"mismatch":null}
+ok model t_victory                    3 passed  0 failed  65.6 s
+ok model t_talk                       6 passed  0 failed  1.9 s
+ok model t_teach_progress            12 passed  0 failed  1.9 s
+ok model t_watch_purity              41 passed  0 failed  43.6 s
+ok model t_pace_wars                  4 passed  0 failed  32.4 s
+ok model t_mind                       4 passed  0 failed  3.1 s
+ok model t_lineage                   19 passed  0 failed  0.1 s
+ok model t_lineage_fate              33 passed  0 failed  1.5 s
+ok model t_lost_lines                26 passed  0 failed  0.2 s
+ok model t_extinct_cause             79 passed  0 failed  2.2 s
+ok model t_tomb                      43 passed  0 failed  17.1 s
+ok model t_env                        4 passed  0 failed  128.0 s
+ok model t_vis3d                     36 passed  0 failed  0.1 s
+ok model t_vis3d_surface             54 passed  0 failed  0.1 s
+ok model t_vis3d_surface_render      10 passed  0 failed  0.2 s
+
+Test                              Result  Passed Failed  Time
+model t_victory                   ok               3      0  65.6 s
+model t_talk                      ok               6      0  1.9 s
+model t_teach_progress            ok              12      0  1.9 s
+model t_watch_purity              ok              41      0  43.6 s
+model t_pace_wars                 ok               4      0  32.4 s
+model t_mind                      ok               4      0  3.1 s
+model t_lineage                   ok              19      0  0.1 s
+model t_lineage_fate              ok              33      0  1.5 s
+model t_lost_lines                ok              26      0  0.2 s
+model t_extinct_cause             ok              79      0  2.2 s
+model t_tomb                      ok              43      0  17.1 s
+model t_env                       ok               4      0  128.0 s
+model t_vis3d                     ok              36      0  0.1 s
+model t_vis3d_surface             ok              54      0  0.1 s
+model t_vis3d_surface_render      ok              10      0  0.2 s
+
+ALL GREEN: 15 of 15 tests, 374 checks passed, 0 failed, 0 skipped.
+EXIT 0
+ 13:41:24 up 14 min,  0 user,  load average: 1.04, 0.72, 0.32

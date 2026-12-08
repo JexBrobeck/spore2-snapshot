@@ -1,0 +1,11 @@
+fatal: Needed a single revision
+runner chromium:430x932: 5 passed, 6 failed, 0 inconclusive, 1 n/a — FAILED
+fatal: Needed a single revision
+runner chromium:1400x850: 0 passed, 1 failed, 0 inconclusive, 11 n/a — FAILED
+
+MATRIX SUMMARY
+  provenance: app 547edbc · harness 970736cb53f8 · fixture mature
+  chromium:430x932    5 passed  6 failed  0 inconclusive  1 n/a  FAILED
+  chromium:1400x850   0 passed  1 failed  0 inconclusive 11 n/a  FAILED
+MATRIX FAILED (exit 1)
+EXIT 1
