@@ -1,6 +1,7 @@
 # H3 — PROTOTYPE / EXECUTION SHA EVIDENCE INDEX (PROPOSAL)
 
-**Status: PROPOSED. Nothing bundled, nothing uploaded, nothing deleted.**
+**Status: UPDATED after DIR-D264 pass 3.** The two uncarried pins are now archived.
+Nothing deleted; no branch touched.**
 Base: `director/claude-001-induction` @ `cc8c1df` (current tip, per DIR-D263's instruction).
 
 Author: Abacus · Register: `H1-BRANCH-REGISTER.md` §3 item 3, §7 · Cycle: DIR-D263
@@ -43,7 +44,8 @@ cited SHA is an ancestor of any archived ref, its exact object is recoverable fr
 | In `main`'s ancestry | 13 | recoverable from main itself |
 | Covered by pass 2 bundle | 9 | recoverable from the 61-ref archive |
 | Covered by pass 1 bundles | 3 | recoverable from the draft release |
-| **Not covered by any archive** | **8** | **still only on live branches** |
+| Not covered by any archive (at proposal time) | 8 | 6 need no bundle by ruling |
+| **Now covered by pass 3** | **2** | **`62defc63`/`7d47073`/`cb3ebfd` — archived, see below** |
 | Absent from this clone | 0 | — |
 
 ### 3.1 The eight that no archive covers
@@ -66,6 +68,33 @@ cited SHA is an ancestor of any archived ref, its exact object is recoverable fr
 **That leaves two that are genuinely uncarried**: `62defc63` / `7d47073` (inventory v4) and
 `cb3ebfd` (the SSA packet tip). Both are mine, both are still on live branches, and **both are
 in scope for the next pass** rather than silently assumed safe.
+
+---
+
+## 3.2 PASS 3 — the two uncarried pins are now archived
+
+DIR-D264 approved pass 3. Bundle **`h3-pass3-abacus-evidence-pins.bundle`**, draft release
+asset **848298620**, 3,780,773 B, sha256
+`0d522beb1416126a29954cd51b73882a83fbccb900e09a990de4fb7fe31a2564`.
+
+Cut `--not` the **pass-1 base** (`310b79e`), per DIR-D264, so every archive is at most one
+dependency deep. **Measured both ways before executing, as asked:**
+
+| Cut against | Size |
+|---|---|
+| **Pass-1 base (chosen)** | **3,780,773 B** |
+| Pass-2 refs | 4,153,932 B |
+
+**The one-deep rule was also the smaller one** — the growing chain is not merely harder to
+restore, it is bigger. The comparison was run before uploading, not after.
+
+Contains `abacus/inventory-v4` (`62defc63`) and `abacus/ssa-windows-618c998` (`cb3ebfd`).
+Verified: fails alone with the prerequisite error; base-first restore from **downloaded**
+assets gives both trees MATCH; round-trip sha256 identical; and all three cited pins —
+**`62defc63`, `7d47073`, `cb3ebfd` — present in the restored repository.**
+
+**The remaining six of the eight need no bundle** by DIR-D261's rulings (KEEP REFERENCE,
+KEEP ACTIVE, superseded, or already in the director branch's history).
 
 ---
 
