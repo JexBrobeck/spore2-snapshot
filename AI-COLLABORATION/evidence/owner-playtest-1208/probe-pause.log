@@ -1,0 +1,31 @@
+boot   {"year":1,"view":"surface","n":0}
+load   {"planet":"Ixlo","year":1542,"towns":17}
+start  clicked back
+advance {"ran":0,"year":1544,"routes":23,"flows":10,"vol":5.3685,"busy":10}
+layer  {"layer":"peoples","pressed":"true"}
+PAUSED {"year":1544,"step":74144,"speed":1,"playing":false,"playLabel":"Play","view":"surface","layer":"peoples","hash":"288ef0c71de8791c","hashPlanet":"62fd1f896adb727c","routes":23,"routeCells":[[7520,5797],[6123,5412],[6123,5406],[6123,6276],[6123,6846],[5412,5406],[5412,6276],[5406,6276],[5406,6846],[5049,4765]],"flows":10,"flowVol":5.368524,"flowSample":[[7520,5797,0.048,0.048,0],[4765,5049,0.02955,0.02955,0],[7181,6603,0.02,0.02,0],[7181,7175,0.02,0.02,0],[6343,5628,0.107574,0.107574,0],[5628,7210,0.5,0.5,0]],"settlements":21,"stSample":[[1,7520,0],[2,6123,0],[3,6000,0],[4,5412,0],[5,5797,0],[6,5406,0]],"now":7376}
+px     160x347
+px    base after forced draw {"w":160,"h":347,"changed":32,"total":55520,"pct":0.06,"bbox":[81,25,148,178]}
+CTRL  two draws, no wait {"w":160,"h":347,"changed":27,"total":55520,"pct":0.05,"bbox":[81,24,148,177]}
+load  t0 {"now":7.643,"phase":0.9107,"sample":[[7520,5797,0.9107],[6123,5412,0.9107],[6123,5406,0.9107]]}
+dots  t0 23 [[551.9,146.8],[-820.4,-168],[-2342.8,363.2],[-2526.7,547.2],[-709.3,65],[-835.4,191.1]]
+A 10s paused, untouched
+  state {"year":1544,"step":74144,"speed":1,"playing":false,"playLabel":"Play","view":"surface","layer":"peoples","hash":"288ef0c71de8791c","hashPlanet":"62fd1f896adb727c","routes":23,"routeCells":[[7520,5797],[6123,5412],[6123,5406],[6123,6276],[6123,6846],[5412,5406],[5412,6276],[5406,6276],[5406,6846],[5049,4765]],"flows":10,"flowVol":5.368524,"flowSample":[[7520,5797,0.048,0.048,0],[4765,5049,0.02955,0.02955,0],[7181,6603,0.02,0.02,0],[7181,7175,0.02,0.02,0],[6343,5628,0.107574,0.107574,0],[5628,7210,0.5,0.5,0]],"settlements":21,"stSample":[[1,7520,0],[2,6123,0],[3,6000,0],[4,5412,0],[5,5797,0],[6,5406,0]],"now":17813}
+  pixels vs base {"w":160,"h":347,"changed":27,"total":55520,"pct":0.05,"bbox":[81,24,148,177]}
+  load phase {"now":17.821,"phase":0.4552,"sample":[[7520,5797,0.4552],[6123,5412,0.4552],[6123,5406,0.4552]]}
+  hashSame true planetSame true yearSame true routesSame true flowsSame true
+B forced repaint after 10 s paused
+  pixels vs base {"w":160,"h":347,"changed":28,"total":55520,"pct":0.05,"bbox":[82,23,148,178]}
+  dots after 23 [[456.4,376.1],[-744,-206.3],[-2304.5,439.7],[-2412,547.2],[-804.8,160.6],[-930.9,286.7]]
+  dot travel px (first 8) [248.4,85.5,85.6,114.7,135.1,135.1,213.6,213.7] max 346.2
+  hashSame true yearSame true
+  shot 290495 bytes
+C second 10 s, forced repaint
+  pixels vs base {"w":160,"h":347,"changed":32,"total":55520,"pct":0.06,"bbox":[81,23,148,178]}
+  hashSame true yearSame true stepSame true
+  load phase {"now":28.826,"phase":0.2065,"sample":[[7520,5797,0.2065],[6123,5412,0.2065],[6123,5406,0.2065]]}
+D camera pan while paused
+  pixels vs base {"w":160,"h":347,"changed":50583,"total":55520,"pct":91.11,"bbox":[0,0,159,346]}
+  hashSame true yearSame true
+E resumed 3 s {"year":1544,"step":74156,"playing":true,"playLabel":"Pause","hash":"7b922dea82223530","changedVsPaused":true}
+errors []
