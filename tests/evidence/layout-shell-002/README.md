@@ -94,3 +94,17 @@ Same suite, same host, run against `6e59313` and `3356e00`:
 Identical on both, so all four are pre-existing and outside this branch; r2 is
 superseded by r3 (34/34 at 430/400/360/1400), which replaced the vertical-only
 overlap test with a 2-D rectangle test. Left unchanged for the retirement ruling.
+## DIR-D262 (one bounded revision on `c681204`)
+
+| item | evidence | harness / product | runs |
+| --- | --- | --- | --- |
+| A — S-01 census | `dir-d262-a-s01-census.md` | harness only | `d262-s01-clean.log` (6/6), `d262-s01-bannerpin.log` (drain FAIL, chrome FAIL) |
+| B — S-09 | `dir-d262-b-s09-confirmation.md` | `frontdoor.js` (F10, authorised) + harness | `d262-s09.log` (16/16) |
+| C — S-12 | `dir-d262-c-s12-both-nodes.md` | harness only | `d262-s12.log` (9/9) |
+| D — Journal | `dir-d262-d-journal-attribution.md` | `frame.js`, `story.js` (authorised) + `tests/ls_journal.js` | `d262-journal.log` (8/8, plant included) |
+| E — VISUAL-005 r3 | `dir-d262-e-r3-strengthened.md` | `tests/v_visual005_r3.js`, `tests/run.js` | `d262-r3-430.log` (57/57), `d262-r3-1400.log` (57/57) |
+
+All runs here are bun (developer evidence). The acceptance tier is the Director's, on the qualified runtime.
+
+The full bun tier on this revision (`tier430-page-d262.log`): **ALL GREEN — 61 of 61 tests, 887 checks passed, 0 failed,
+0 skipped**, including the two new `v_visual005_r3` rows (57 checks each).

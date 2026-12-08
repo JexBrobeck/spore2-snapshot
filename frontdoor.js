@@ -54,7 +54,9 @@
       const b = ev.target.closest('[data-cf]');
       if (!b) return;
       const go = b.dataset.cf === 'yes', act = confirmAction;
-      closeConfirm();
+      /* DIR-D262 F10: Cancel returns the keyboard exactly where Escape does. The destructive action's own path is
+         untouched: it still closes without restoring focus, because focus belongs on whatever the action opens. */
+      closeConfirm(!go);
       if (go && act) act();
     });
     /* S-09: the modal owns Escape while it is open, and claims it in the capture phase so the tray or armed state

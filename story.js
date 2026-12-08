@@ -31,6 +31,7 @@
 
   // ---------- explanations ----------
   const NONE = 'No clear cause recorded: the numbers the game keeps do not show what drove this.';
+  const UNRECORDED = 'cause not recorded: nothing in the cause ledger was written for this when it happened.';
   /* the habitat-mates of an animal lineage in the last record: [ids of the same diet, of predators, of prey] */
   function mates(P, id, info) {
     const last = H(P)[H(P).length - 1] || {}, ids = Object.keys(last.a || {}).map(Number).filter(x => x !== id), same = [], pred = [], prey = [];
@@ -336,6 +337,21 @@
     return null;
   }
   function whyForText(text) { const P = window.__planet, sub = subjectForText(P, text); if (!sub) { return showNone(text); } return show(sub, text); }
+  /* DIR-D262 D: a recorded event is opened by its own stable ledger id. Two events whose words are identical are still two
+     events, so nothing here ever maps words back to a subject — the id decides, and only the id. */
+  function whyById(id, lead) {
+    const P = window.__planet, e = (window.Ledger && window.Ledger.get) ? window.Ledger.get(P, +id) : null;
+    if (!e) return showUnrecorded(lead);
+    return show({ type: 'event', id: e.id }, lead || e.text);
+  }
+  /* nothing was recorded for this when it happened: say so with those words rather than inventing a cause */
+  function showUnrecorded(text) {
+    const ex = { title: 'Why?', observation: text, steps: [], none: UNRECORDED };
+    if (!ov) show(null);
+    ov.innerHTML = `<div class="st-card">${render(ex)}</div>`; ov.hidden = false;
+    window.__lastWhy = { sub: null, ex };
+    return ex;
+  }
   function showNone(text) { const ex = { title: 'Why?', observation: text, steps: [], none: NONE }; if (!ov) show(null); ov.innerHTML = `<div class="st-card">${render(ex)}</div>`; ov.hidden = false; window.__lastWhy = { sub: null, ex }; return ex; }
 
   // ---------- Why? buttons on cards and readouts; ground taps ----------
@@ -368,5 +384,5 @@
   setInterval(() => { if (window.__fingerBusy && window.__fingerBusy()) return; const s = window.__sys && __sys(); if (s && window.__onViewStory) { if (s.view !== tick.v) { tick.v = s.view; window.__onViewStory(s.view); } } }, 700);
 
   setInterval(() => { if (window.__fingerBusy && window.__fingerBusy()) return; tick(); }, 1500);
-  window.Story = { candidates, explain: explainSubject, fromLedger, show, whyForText, subjectForText, pick, evText, get, H, tick, reset: () => { cur = null; curAt = 0; shown.clear(); } };
+  window.Story = { candidates, explain: explainSubject, fromLedger, show, whyForText, whyById, showNone, showUnrecorded, subjectForText, pick, evText, get, H, tick, reset: () => { cur = null; curAt = 0; shown.clear(); } };
 })();

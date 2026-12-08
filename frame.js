@@ -390,9 +390,15 @@
   let jPush = null; /* the phone shell's Journal takes a copy of each banner; set when the shell is built */
   const queue = []; let showing = false, lastEv = null, lastStatT = null, lastStatYear = -1, lastSpecies = -1;
   let lastText = '', lastAt = 0;
-  function banner(text, kind) { const now = performance.now(); if (text === lastText && now - lastAt < 20000) return; lastText = text; lastAt = now; if (jPush) jPush(text, kind); /* A-6: the Journal is a projection of what was shown, kept in this page only */ if (queue.length > 2) queue.shift(); queue.push({ text, kind }); if (!showing) { const kick = () => { if (fingerBusy()) { setTimeout(kick, 300); return; } if (!showing) nextBanner(); }; kick(); } }
+  function banner(text, kind) {
+    /* the subject is taken once, when the banner is raised, and carried with it */
+    const bsub = window.Story && Story.subjectForText ? Story.subjectForText(window.__planet, text) : null;
+    const now = performance.now(); if (text === lastText && now - lastAt < 20000) return; lastText = text; lastAt = now; if (jPush) jPush(text, kind); /* A-6: the Journal is a projection of what was shown, kept in this page only */ if (queue.length > 2) queue.shift();
+    queue.push({ text, kind, sub: bsub, lid: bsub && bsub.type === 'event' ? bsub.id : null }); if (!showing) { const kick = () => { if (fingerBusy()) { setTimeout(kick, 300); return; } if (!showing) nextBanner(); }; kick(); } }
   function nextBanner() { if (fingerBusy()) { setTimeout(nextBanner, 300); return; } const b = queue.shift(); if (!b) { showing = false; return; } showing = true; const d = el('div', 'fr-banner ' + (b.kind || '')); d.textContent = window.__tidy ? window.__tidy(b.text) : b.text; /* 1a-3: display copy only; b.text stays raw for the Why? lookup */ let hold = false;
-    if (window.Story && b.kind !== 'info' && b.kind !== '' && b.kind !== 'goal') { const w = el('button', 'fr-why'); w.type = 'button'; w.textContent = 'Why?'; w.setAttribute('aria-label', 'Why? ' + b.text); w.addEventListener('click', () => { hold = true; Story.whyForText(b.text); }); d.appendChild(w); d.classList.add('has-why'); } /* build 58: ask why */
+    if (window.Story && b.kind !== 'info' && b.kind !== '' && b.kind !== 'goal') { const w = el('button', 'fr-why'); w.type = 'button'; w.textContent = 'Why?'; w.setAttribute('aria-label', 'Why? ' + b.text);
+      w.addEventListener('click', () => { hold = true; if (b.sub) return Story.show(b.sub, b.text); if (b.lid !== undefined && b.lid !== null && Story.whyById) return Story.whyById(b.lid, b.text); return Story.showUnrecorded(b.text); });
+      d.appendChild(w); d.classList.add('has-why'); } /* build 58: ask why */
     banners.appendChild(d); requestAnimationFrame(() => d.classList.add('in'));
     /* PHONE-FIT-001 / PF-F03: the fade is not the end. A finger that arrives during the 260 ms removal window must not
        lose the banner or have it replaced: the final removal and the next banner wait for the lift too. */
@@ -496,8 +502,17 @@
   // the Journal's list: the Next advice above (the advice element itself), then what was shown, newest first
   const jList = el('ol', 'ls-jlist'); jList.id = 'ls-journal-list'; TRAY.journal.body.appendChild(jList);
   let jSeq = 0; const jLog = [];
+  /* DIR-D262 D/F01: every entry keeps its subject as structure, taken when the entry is recorded. A banner whose subject
+     can be inferred keeps the inferred subject (its type and id); an entry that resolves to a ledger event keeps that
+     event's stable ledger id. Nothing downstream re-reads the words to work out what an entry was about. */
+  const journalSub = text => {
+    const sub = (window.Story && Story.subjectForText) ? Story.subjectForText(window.__planet, text) : null;
+    return sub || null;
+  };
   jPush = (text, kind) => {
-    if (!text) return; jLog.unshift({ id: 'b' + (++jSeq), text: text, kind: kind || '', at: Date.now() });
+    if (!text) return;
+    const sub = journalSub(text);
+    jLog.unshift({ id: 'b' + (++jSeq), text: text, kind: kind || '', at: Date.now(), sub: sub, lid: sub && sub.type === 'event' ? sub.id : null });
     if (jLog.length > 40) jLog.length = 40; /* bounded, in this page only, never in the save */
     if (openName() !== 'journal') dockBtns.journal.dataset.dot = '1';
   };
@@ -505,11 +520,35 @@
   let jSeeded = false;
   function paintJournal() {
     const P = window.__planet;
-    if (!jSeeded) { jSeeded = true; const ev = (P && P.events) || []; for (const e of ev.slice(0, 12).reverse()) jLog.push({ id: 'e' + (++jSeq), text: e.text, kind: '', at: 0, year: e.year }); }
-    jList.innerHTML = jLog.length ? jLog.map(e => `<li data-j="${e.id}"><span class="ls-jt">${esc(e.text)}</span>` + (e.year ? `<small>Year ${Math.round(e.year).toLocaleString()}</small>` : '') + `<button type="button" class="ls-why" data-j="${e.id}" aria-label="Why? ${esc(e.text)} (opens the story)">Why?</button></li>`).join('') : '<li class="ls-jnone">Nothing has happened yet. Events appear here as they do.</li>';
+    if (!jSeeded) { jSeeded = true; const ev = (P && P.events) || [];
+      for (const e of ev.slice(0, 12).reverse()) jLog.push({ id: 'e' + (++jSeq), text: e.text, kind: '', at: 0, year: e.year,
+        lid: e.id, sub: e.id !== undefined && e.id !== null ? { type: 'event', id: e.id } : null }); }
+    /* the rows are built as nodes: the entry's own words go in as text and as an attribute value, never parsed as markup */
+    jList.textContent = '';
+    if (!jLog.length) { const li = el('li', 'ls-jnone', 'Nothing has happened yet. Events appear here as they do.'); jList.appendChild(li); return; }
+    for (const e of jLog) {
+      const li = el('li'); li.dataset.j = e.id;
+      if (e.lid !== undefined && e.lid !== null) li.dataset.jlid = String(e.lid);
+      const t = el('span', 'ls-jt'); t.textContent = String(e.text); li.appendChild(t);
+      if (e.year) { const sm = el('small'); sm.textContent = 'Year ' + Math.round(e.year).toLocaleString(); li.appendChild(sm); }
+      const w = el('button', 'ls-why', 'Why?'); w.type = 'button'; w.dataset.j = e.id;
+      w.setAttribute('aria-label', 'Why? ' + String(e.text) + ' (opens the story)');
+      li.appendChild(w); jList.appendChild(li);
+    }
   }
+  /* handles for automated tests (as elsewhere in the build): the entries as recorded, and a reset so a test can seed
+     its own events before the journal is first painted */
+  window.__journal = () => ({ seeded: jSeeded, entries: jLog.map(e => ({ id: e.id, lid: e.lid === undefined ? null : e.lid, text: e.text, sub: e.sub || null })) });
+  window.__journalReset = () => { jLog.length = 0; jSeeded = false; };
   /* the whole row asks Why? of its own subject, whichever part of it is tapped */
-  jList.addEventListener('click', ev => { const row = ev.target.closest('li[data-j]'); if (!row) return; const e = jLog.find(x => x.id === row.dataset.j); if (e && window.Story) Story.whyForText(e.text); });
+  /* DIR-D262 D/F01: the row asks Why? of its own subject. A recorded event opens by its ledger id, never by its words;
+     an entry with no subject says the cause was not recorded instead of guessing from the text. */
+  jList.addEventListener('click', ev => {
+    const row = ev.target.closest('li[data-j]'); if (!row || !window.Story) return;
+    const e = jLog.find(x => x.id === row.dataset.j); if (!e) return;
+    if (e.sub) return Story.show(e.sub, e.text);
+    if (e.lid !== undefined && e.lid !== null && Story.whyById) return Story.whyById(e.lid, e.text);
+    return Story.showUnrecorded(e.text); });
   // one tray at a time, and the opener gets focus back when it closes
   let openerEl = null;
   const openName = () => (!sheet.hidden ? 'world' : (Object.keys(TRAY).find(k => !TRAY[k].el.hidden) || null));

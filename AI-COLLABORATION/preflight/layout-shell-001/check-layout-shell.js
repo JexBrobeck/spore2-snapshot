@@ -646,20 +646,41 @@ module.exports = async (page, log, meta) => {
      the banner queue drained — because on a mature world the queue keeps a message up almost continuously and a
      transient goal banner then reads as permanent chrome. Pausing stops new goals; the wait lets what is already queued
      expire. A banner that never expires is still in the census and still fails. */
-  const pausedForCensus = await rq(() => { const b = document.getElementById('play'); if (!b) return null;
+  /* DIR-D262 A: the drain bound is derived from the queue that actually exists, not a flat timeout. frame.js keeps at
+     most three messages (`if (queue.length > 2) queue.shift()`), each shown for at most 5.2 s (the Why? hold) plus a
+     260 ms fade, and each removal waits for the lift, so the bound is capacity × hold + removal, with headroom. */
+  const QUEUE_CAP = 3, BANNER_HOLD_MS = 5200, BANNER_OUT_MS = 260;
+  const DRAIN_BOUND_MS = QUEUE_CAP * BANNER_HOLD_MS + BANNER_OUT_MS + 1500;
+  const pausedForCensus = await rq(() => { const b = document.getElementById('play'); if (!b) return { found: false };
     const was = b.getAttribute('aria-pressed') === 'true'; if (was) b.click();
-    return { wasPlaying: was, nowPaused: b.getAttribute('aria-pressed') !== 'true' }; });
-  const drained = await rq(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms));
-    for (let k = 0; k < 24; k++) { if (![...document.querySelectorAll('.fr-banner')].filter(e => e.getClientRects().length).length) return { drained: true, waitedMs: k * 250 }; await sleep(250); }
-    return { drained: false }; });
+    return { found: true, wasPlaying: was, nowPaused: b.getAttribute('aria-pressed') !== 'true' }; });
+  const drainStart = Date.now();
+  const drained = await rq(async bound => { const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const t0 = performance.now();
+    while (performance.now() - t0 < bound) { if (![...document.querySelectorAll('.fr-banner')].filter(e => e.getClientRects().length).length) return { drained: true, waitedMs: Math.round(performance.now() - t0) };
+      await sleep(250); }
+    return { drained: false, waitedMs: Math.round(performance.now() - t0), stillUp: [...document.querySelectorAll('.fr-banner')].filter(e => e.getClientRects().length).map(e => (e.textContent || '').slice(0, 40)) }; }, DRAIN_BOUND_MS);
+  /* every census read happens while paused, including the retries */
   let chrome = await rq(() => window.__ls.chromeViolations());
-  if (pausedForCensus && pausedForCensus.wasPlaying) { await rq(() => { const b = document.getElementById('play'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }); await s(200); }
-  for (let round = 0; round < 3 && chrome.some(v => /\.fr-banner/.test(v.tag)); round++) {
-    await rq(async () => { const L = window.__ls, sleep = ms => new Promise(r => setTimeout(r, ms));
-      for (let k = 0; k < 12; k++) { if (!L.V('.fr-banner').filter(e => e.getClientRects().length).length) return true; await sleep(500); }
-      return false; });
+  const censusRounds = [{ round: 0, n: chrome.length }];
+  for (let round = 1; round < 4 && chrome.some(v => /\.fr-banner/.test(v.tag)); round++) {
+    await rq(async bound => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const t0 = performance.now();
+      while (performance.now() - t0 < bound) { if (![...document.querySelectorAll('.fr-banner')].filter(e => e.getClientRects().length).length) return true; await sleep(250); }
+      return false; }, DRAIN_BOUND_MS);
     chrome = await rq(() => window.__ls.chromeViolations());
+    censusRounds.push({ round, n: chrome.length });
   }
+  /* put the play state back exactly as it was found, and prove it */
+  const restored = await rq(was => { const b = document.getElementById('play'); if (!b) return { playing: null, want: was ? 'playing' : 'paused' };
+    if (was && b.getAttribute('aria-pressed') !== 'true') b.click();
+    return { playing: b.getAttribute('aria-pressed') === 'true', want: was ? 'playing' : 'paused' }; }, !!(pausedForCensus && pausedForCensus.wasPlaying));
+  assert('S-01.censusPause', phone ? !!(pausedForCensus && pausedForCensus.found && pausedForCensus.nowPaused === true) : null,
+    J({ pausedForCensus, note: 'the census is only meaningful if the pause through the real Play control actually took' }));
+  assert('S-01.censusDrain', phone ? !!(drained && drained.drained === true) : null,
+    J({ drained, boundMs: DRAIN_BOUND_MS, queueCap: QUEUE_CAP, holdMs: BANNER_HOLD_MS, waited: Date.now() - drainStart,
+      note: 'a drain that times out leaves the setup invalid: the queue is capacity × hold + removal' }));
+  assert('S-01.censusRestore', phone ? !!(restored.playing === (restored.want === 'playing')) : null,
+    J({ restored, rounds: censusRounds, note: 'the play state is put back exactly as it was found' }));
   const grid1 = await rq(() => window.__ls.grid(24));
   if (!phone) await rq(() => {
     const L = window.__ls, bar = L.V1('.fr-time') || null;
@@ -670,7 +691,7 @@ module.exports = async (page, log, meta) => {
       recentPresent: !!recent, recentOnScreen: recent ? (() => { const r = recent.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })() : false };
   });
   const allowedNames = await rq(() => window.__ls.allowed().map(e => window.__ls.name(e).slice(0, 24)));
-  assert('S-01.chrome', phone ? chrome.length === 0 : null, J({ violations: chrome.slice(0, 10), n: chrome.length, allowed: allowedNames, plant: PLANT || null }));
+  assert('S-01.chrome', phone ? (drained && drained.drained === true) && chrome.length === 0 : null, J({ violations: chrome.slice(0, 10), n: chrome.length, allowed: allowedNames, plant: PLANT || null }));
   assert('S-01.grid', phone ? grid1.n === 0 : null, J({ interceptors: grid1.bad, n: grid1.n, allowed: allowedNames }));
 
   /* ================= S-02 — usable viewport, all painted obstruction, floor and margin ================= */
@@ -875,7 +896,7 @@ module.exports = async (page, log, meta) => {
   /* LS-Q4: the S-01 mapping is kept, evaluated from the consolidated S-03 armed evidence (never N/A when offered). */
   assert('S-01.armed', phone ? !!(armedEvidence && armedEvidence.offered && armedEvidence.armedVisible && armedEvidence.state && armedEvidence.named && armedEvidence.cancel && armedEvidence.cancel.w >= 44 && armedEvidence.cancel.h >= 44 && armedEvidence.cancelWorks && armedEvidence.trayClosed) : null,
     J({ via: 'S-03.armed', armed: armedEvidence, note: 'A-3: an armed non-inspect tool stays visible with every tray closed, names itself and its Cancel disarms it' }));
-  check('S-01 permanent chrome is the top line plus the dock, with no interceptors', ['S-01.chrome', 'S-01.grid', 'S-01.armed'], J({ via, chrome: chrome.slice(0, 6), banner: bannerQ, grid: grid1.n, armed: armedEvidence }));
+  check('S-01 permanent chrome is the top line plus the dock, with no interceptors', ['S-01.censusPause', 'S-01.censusDrain', 'S-01.censusRestore', 'S-01.chrome', 'S-01.grid', 'S-01.armed'], J({ via, chrome: chrome.slice(0, 6), banner: bannerQ, grid: grid1.n, armed: armedEvidence }));
 
   /* ================= S-04 — A-4 functional oracles (DIR-D175 §4) ================= */
   if (!want('S-04')) { /* scoped out */ } else
@@ -1669,7 +1690,12 @@ module.exports = async (page, log, meta) => {
           energy: a && a.bank != null ? a.bank : null, rs: a ? a.rs : null, tool: window.__sys ? __sys().tool : null,
           probe: window.__sys ? __sys().probe : null }; });
     };
-    const purityOk = (b, c) => !!b && !!c && J(b.a && b.a.hash) === J(c.a && c.a.hash) && J(b.rs) === J(c.rs) && b.year === c.year
+    /* DIR-D262 F11: every field has to be a real reading before it is compared. Two missing readings used to compare
+       equal and read as purity, so a snapshot with no hash, no RNG or no bank can no longer pass. */
+    const validSnap = v => !!v && !!v.a && typeof v.a.hash === 'string' && v.a.hash.length >= 8 && v.a.hash !== 'null'
+      && v.rs != null && v.rs !== 'null' && Number.isFinite(v.year) && Number.isFinite(v.energy) && Number.isFinite(v.acts)
+      && v.tool != null && v.probe !== undefined;
+    const purityOk = (b, c) => validSnap(b) && validSnap(c) && J(b.a.hash) === J(c.a.hash) && J(b.rs) === J(c.rs) && b.year === c.year
       && b.energy === c.energy && b.acts === c.acts && J(b.tool) === J(c.tool) && J(b.probe) === J(c.probe);
     const dialogNow = () => rq(() => { const L = window.__ls;
       const m = L.V('[role="dialog"][aria-modal="true"]')[0] || L.V('.fr-confirm').filter(L.vis)[0] || null; window.__lsModal = m;
@@ -1707,8 +1733,13 @@ module.exports = async (page, log, meta) => {
          the same as Wipe out all life. Named, focus-trapped, then Escape and Cancel each on its own. */
       const named = !!(d1.modal && d1.label && d1.label.toLowerCase().includes(nm.toLowerCase()));
       const trapped = await rq(() => !!(window.__lsModal && window.__lsModal.contains(document.activeElement)));
-      merge('S-09.' + key + '.activation', !!(named && trapped),
-        J({ nm, dialog: d1, named, trapped, note: 'the front door confirmation must open, be named for this action, and hold focus' }));
+      const unarmedNow = () => rq(() => ({ anyDanger: [...document.querySelectorAll('[data-danger]')].some(d => d.getAttribute('aria-pressed') === 'true'),
+        notice: !!window.__atlasArm, tool: window.__sys ? __sys().tool : null }));
+      const keyArm = await unarmedNow();
+      const keyUnarmed = !keyArm.anyDanger && !keyArm.notice;
+      /* DIR-D262 F09: a confirmation control is open WITH nothing armed — the old acceptance took either one. */
+      merge('S-09.' + key + '.activation', !!(named && trapped && keyUnarmed),
+        J({ nm, dialog: d1, named, trapped, armed: keyArm, unarmed: keyUnarmed, note: 'the confirmation must open, be named for this action, hold focus, and leave the tool unarmed' }));
       /* DIR-D249 F07: the dialog needs an accessible name of its own, asserted rather than recorded */
       const accName = await rq(() => { const m = window.__lsModal; if (!m) return null;
         const lb = m.getAttribute('aria-labelledby');
@@ -1732,15 +1763,19 @@ module.exports = async (page, log, meta) => {
       /* Cancel, reached and pressed on its own, after reopening with Enter */
       await page.keyboard.press('Enter'); await page.waitForTimeout(500);
       const d2 = await dialogNow();
+      /* DIR-D262 F10: Cancel is reached with real Tab / Shift+Tab, never focus() — the button that focus() lands on is
+         not the same claim as a control a keyboard can walk to. */
+      await page.keyboard.press('Tab'); await page.waitForTimeout(90);
+      await page.keyboard.press('Shift+Tab'); await page.waitForTimeout(90);
       const cancelAt = await rq(() => { const L = window.__ls; const m = window.__lsModal; if (!m) return null;
-        const c = [...m.querySelectorAll('button')].find(e => /cancel|stay|no/i.test(L.name(e))); if (!c) return null;
-        c.focus(); return document.activeElement === c; });
+        const a = document.activeElement; if (!a || !m.contains(a)) return false;
+        return /cancel|stay|no/i.test(L.name(a)); });
       await page.keyboard.press('Enter'); await page.waitForTimeout(500);
       const afterCancel = await rq(n => { const L = window.__ls; const d = document.querySelector('[data-danger="' + n + '"]');
         return { closed: !(window.__lsModal && L.vis(window.__lsModal)), armed: d ? d.getAttribute('aria-pressed') : null,
           focusBack: !!(document.activeElement && document.activeElement === d) }; }, nm);
-      merge('S-09.' + key + '.cancel', !!(d2.modal && cancelAt && afterCancel.closed && !/true/.test(String(afterCancel.armed))),
-        J({ d2, cancelAt, afterCancel, note: 'the Cancel button closes it and arms nothing' }));
+      merge('S-09.' + key + '.cancel', !!(d2.modal && cancelAt && afterCancel.closed && !/true/.test(String(afterCancel.armed)) && afterCancel.focusBack),
+        J({ d2, cancelAt, afterCancel, note: 'Cancel closes it, arms nothing, and returns focus to the control exactly as Escape does' }));
       const afterKeys = await snapBase();
       merge('S-09.' + key + '.purity', purityOk(base, afterKeys), J({ base, afterKeys, note: 'hash, RNG, year, energy, activations, armed tool and probe compared across the whole key path' }));
       /* touch: a real tap on the dock entry and on the control; a mouse fallback is reported apart and never counted */
@@ -1759,18 +1794,17 @@ module.exports = async (page, log, meta) => {
       const ctrl = await rectOf('[data-danger="' + nm + '"]');
       let activated = false;
       if (ctrl) { const t3 = await tapAt(ctrl); if (t3 === 'mouse') transport = 'mouse'; await s(550);
-        const d2 = await dialogNow(); const a2 = await armedNow();
-        activated = key === 'kill' ? (/true/.test(String(a2)) || d2.modal) : !!d2.modal; }
+        const d2 = await dialogNow(); const a2 = await armedNow(); const tArm = await unarmedNow();
+        /* DIR-D262 F09: both transports, one contract — the confirmation is open and nothing is armed. */
+        activated = !!(d2.modal && !/true/.test(String(a2)) && !tArm.anyDanger && !tArm.notice); }
       merge('S-09.' + key + '.reachTouch', transport === 'touch' && !!(ctrl && ctrl.hit) && activated,
         J({ nm, key, transport, trayAtStart, dock: !!dock, ctrl, activated, note: 'a real tap; a mouse fallback is reported here and never counted as touch' }));
       for (let k = 0; k < 3; k++) { const down = await rq(() => { const d = document.querySelector('[data-danger="Kill species"]'); return d ? d.getAttribute('aria-pressed') : null; });
         if (!/true/.test(String(down))) break; await page.keyboard.press('Escape'); await page.waitForTimeout(420); }
       await page.keyboard.press('Escape'); await page.waitForTimeout(420);
       const afterTouch = await snapBase();
-      /* the touch path deliberately arms the tool, so the tool itself is excluded here; the world is not */
-      const purityNoTool = (b, c) => !!b && !!c && J(b.a && b.a.hash) === J(c.a && c.a.hash) && J(b.rs) === J(c.rs) && b.year === c.year
-        && b.energy === c.energy && b.acts === c.acts && J(b.probe) === J(c.probe);
-      merge('S-09.' + key + '.touchPurity', transport === 'touch' && purityNoTool(baseT, afterTouch), J({ transport, base: baseT, afterTouch, note: 'hash, RNG, year, energy, activations and probe; the tool the tap arms is excluded by design' }));
+      /* DIR-D262 F09: the tap no longer arms anything, so the tool is part of the comparison like every other field */
+      merge('S-09.' + key + '.touchPurity', transport === 'touch' && purityOk(baseT, afterTouch), J({ transport, base: baseT, afterTouch, note: 'hash, RNG, year, energy, activations, armed tool and probe compared across the whole touch path' }));
     };
     const CASES = process.env.CASE ? process.env.CASE.split(',') : null;
     for (const [nm, key] of [['Kill species', 'kill'], ['Wipe out all life', 'wipe']]) if (!CASES || CASES.includes(key)) await retiringCase(nm, key);
@@ -1867,6 +1901,27 @@ module.exports = async (page, log, meta) => {
       return { rs: a ? a.rs : null, bank: a && a.bank, year: P ? Math.round(P.year) : null, seed: P ? P.seed : null,
         species: P ? (P.species || []).length + (P.animals || []).length + (P.fungi || []).length : null, elev }; });
     const armedList = () => rq(() => [...document.querySelectorAll('[data-tool][aria-pressed="true"]')].map(e => e.dataset.tool).filter(t => t !== 'inspect'));
+    /* DIR-D262 C/F02: the authoritative snapshot, taken BEFORE any navigation and repeated at every boundary. The only
+       exclusions are named presentation settings: the save hash (it carries the viewport and the camera, which a resize
+       must change) and the view name. Everything else the authority reports is compared, and the armed state with it. */
+    const PRESENTATION_KEYS = ['hash', 'view'];
+    const snapAll = async () => { const w = await world();
+      const a = await rq(skip => { const A = window.__ls.authority() || {}; const out = {};
+        for (const k of Object.keys(A)) if (!skip.includes(k)) out[k] = A[k];
+        return { auth: out, armed: [...document.querySelectorAll('[data-tool][aria-pressed="true"]')].map(e => e.dataset.tool).filter(t => t !== 'inspect'),
+          dangerArmed: [...document.querySelectorAll('[data-danger]')].filter(d => d.getAttribute('aria-pressed') === 'true').map(d => d.dataset.danger) }; }, PRESENTATION_KEYS);
+      return { world: w, auth: a.auth, armed: a.armed, dangerArmed: a.dangerArmed }; };
+    /* both hosted nodes, probed the same way: identity, parent and position among its siblings */
+    const nodeProbe = () => rq(() => { const p = (sel, stashed) => { const e = (stashed && window.__dn) ? window.__dn : document.querySelector(sel);
+        if (!e) return { found: false };
+        const par = e.parentElement;
+        return { found: true, identity: (stashed && window.__dn) ? (e === window.__dn) : true, cls: String(e.className || ''),
+          parent: par ? (par.className || par.tagName) : null, idx: par ? [...par.children].indexOf(e) : -1,
+          last: par ? par.lastElementChild === e : false, siblings: par ? par.children.length : 0,
+          inPlanet: !!e.closest('[data-tabpanel="planet"]'), inTray: !!(e.closest('.ls-tray') && e.closest('.ls-tray').dataset.tray) }; };
+      return { tools: p('#tools', false), danger: p('.fr-danger', true) }; });
+    const snap0 = await snapAll();
+    const nodes0 = await nodeProbe();
     await rq(() => window.__lsShell.setTray('experiment')); await s(800);
     const base = await world();
     const armedOnOpen = await armedList();
@@ -1886,7 +1941,7 @@ module.exports = async (page, log, meta) => {
       J({ armedOnOpen, armedOnClose, dialogOnClose, note: 'opening and closing the Experiment tray arms nothing, applies nothing and opens no confirmation' }));
     assert('S-12.p2', !!planetTab && afterPlanetArmed.length === 0 && afterPlanetDialog === false,
       J({ planetTab, afterPlanetArmed, afterPlanetDialog, note: 'World → Planet triggers nothing destructive' }));
-    const before = await rq(() => { const t = document.getElementById('tools'); window.__tn = t;
+    const before = await rq(() => { const t = document.getElementById('tools'); window.__tn = t; window.__dn = document.querySelector('.fr-danger');
       const par = t.parentElement, idx = [...par.children].indexOf(t);
       return { id: t.id, count: document.querySelectorAll('[id="tools"], [id="tools-dup"], .row[aria-label="What a tap on the map does"]').length, idx, parent: par.className,
         tray: !!(t.closest('.ls-tray') && t.closest('.ls-tray').dataset.tray) }; });
@@ -1896,6 +1951,8 @@ module.exports = async (page, log, meta) => {
         parent: t && t.parentElement ? t.parentElement.className : null, idx: t && t.parentElement ? [...t.parentElement.children].indexOf(t) : -1, count: document.querySelectorAll('[id="tools"], [id="tools-dup"], .row[aria-label="What a tap on the map does"]').length }; });
     const deskArmed = await armedList();
     const deskWorld = await world();
+    const snapDesktop = await snapAll();
+    const nodesDesktop = await nodeProbe();
     await page.setViewportSize({ width: vp0.width, height: vp0.height }); await s(1000);
     const back = await rq(() => { const t = window.__tn, cur = document.getElementById('tools');
       const par = t && t.parentElement;
@@ -1904,6 +1961,8 @@ module.exports = async (page, log, meta) => {
         last: !!(par && par.lastElementChild === t), idx: par ? [...par.children].indexOf(t) : -1 }; });
     const backArmed = await armedList();
     const after = await world();
+    const snapBack = await snapAll();
+    const nodesBack = await nodeProbe();
     /* P07: another tool still works after the round trip */
     await rq(() => window.__lsShell.setTray('experiment')); await s(800);
     const raise = await rq(() => { const b = document.querySelector('[data-tool="raise"]'); if (!b || !window.__ls.vis(b)) return { offered: false };
@@ -1919,7 +1978,26 @@ module.exports = async (page, log, meta) => {
       J({ base, deskWorld, after, note: 'world hash, energy and year are identical across the whole round trip' }));
     assert('S-12.p7', !!(raise.offered && raise.armed === 'true') && raisedOff.length === 0,
       J({ raise, raisedOff, note: 'another tool still arms after the round trip, and goes down again' }));
-    check('S-12 placement survives one in-page phone → desktop → phone resize', ['S-12.p1', 'S-12.p2', 'S-12.p3', 'S-12.p4', 'S-12.p5', 'S-12.p6', 'S-12.p7'],
+    /* C/F01: the second hosted node gets the same treatment through the same resize — identity, parent, sibling order */
+    const dangerOk = !!(nodes0.danger.found && nodesDesktop.danger.found && nodesBack.danger.found)
+      && nodes0.danger.identity === true && nodesDesktop.danger.identity === true && nodesBack.danger.identity === true
+      && nodes0.danger.inPlanet === true && nodesDesktop.danger.inPlanet === false && nodesBack.danger.inPlanet === true
+      && nodes0.danger.parent === nodesBack.danger.parent && nodes0.danger.idx === nodesBack.danger.idx
+      && nodes0.danger.siblings === nodesBack.danger.siblings
+      && nodesDesktop.danger.inTray === false && nodesDesktop.danger.parent === 'tabpanel';
+    assert('S-12.p8', dangerOk,
+      J({ phone: nodes0.danger, desktop: nodesDesktop.danger, back: nodesBack.danger,
+        note: 'the retiring controls box is the same node before, during and after, restored to the same parent at the same position' }));
+    /* C/F02: the same authoritative snapshot at every boundary, armed state included */
+    const same = (x, y) => J(x) === J(y);
+    const snapOk = !!snap0 && same(snap0.world, snapDesktop.world) && same(snap0.world, snapBack.world)
+      && same(snap0.auth, snapDesktop.auth) && same(snap0.auth, snapBack.auth)
+      && snap0.armed.length === 0 && snapDesktop.armed.length === 0 && snapBack.armed.length === 0
+      && snap0.dangerArmed.length === 0 && snapDesktop.dangerArmed.length === 0 && snapBack.dangerArmed.length === 0;
+    assert('S-12.p9', snapOk,
+      J({ before: snap0, desktop: snapDesktop, back: snapBack, excluded: PRESENTATION_KEYS,
+        note: 'authority (minus the named presentation settings), the world digest and the armed state, identical at every boundary' }));
+    check('S-12 placement survives one in-page phone → desktop → phone resize', ['S-12.p1', 'S-12.p2', 'S-12.p3', 'S-12.p4', 'S-12.p5', 'S-12.p6', 'S-12.p7', 'S-12.p8', 'S-12.p9'],
       J({ base, before, desktop, back }));
   }
 

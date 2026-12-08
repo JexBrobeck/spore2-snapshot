@@ -25,8 +25,27 @@ binds it.
 | Focus stays on the trail after travelling | `v_visual005_r3` "Focus stays on the trail after travelling" (DIR-D252) | **bound** |
 | The rail is not truncated and does not overlap the clock | superseded by r3's three rectangle checks (rail/time, rail/crumbs, crumbs/time) | superseded |
 
+## DIR-D262 E: the claims r3 only partly bound, strengthened
+
+AUD-D262 §3 asked for seven readings that the table above bound only loosely. They are now asserted directly, all in
+`v_visual005_r3`:
+
+| r2 claim | DIR-D262 reading | verdict |
+| --- | --- | --- |
+| Cancelling spends nothing | **R2-F01**: `window.__sys().bank` finite before and after, armed → unarmed, world digest unchanged; plus a plant where the cancel spends 250 and the same detector must reject it | **bound + planted** |
+| A tool outside #tools (Set it down) | **R2-F02**: the editor's own Set it down clicked behaviourally, design armed, named with its target, cancelled cleanly with the bank unchanged | **bound, behaviourally** |
+| An armed tool is announced with its target | **R2-F03**: `__atlasArm.tool === 'raise'`, its label and target, and the notice text | **bound** |
+| Manual pause and a save hold | **R2-F03**: both reasons in ONE reading | **bound** |
+| Deep time is named in the rail | **R2-F03**: the rail's `deepTime` equals the amount on the selected speed control | **bound** |
+| A two-stage tool describes both taps | **R2-F04**: both stages after a real first tap, the "cannot undo" limit, the cancel label, and the committed tap surviving the cancel | **bound** |
+| Escape disarms without applying an effect | **R2-F05**: runtime Escape, trays closed, non-destructive tool, bank unchanged | **bound** |
+
+Also strengthened: a leaf child of the resting surfaces that clips its own text, and Enter travelling to a
+**different** view (not merely to the view the crumb names). r3 is registered in the full page tier at both widths
+(**R2-F06**) and is 57/57 at 430×932 and 57/57 at 1400×850.
+
 **Verdict: every r2 claim now binds.** Fifteen are asserted (thirteen of them in
-`v_visual005_r3`, which is 47/47 at 430×932 and 47/47 at 1400×850), one is superseded, and
+`v_visual005_r3`, which is 57/57 at 430×932 and 57/57 at 1400×850 after DIR-D262), one is superseded, and
 one was already bound by `v_l09`/`S-03`. r2 can retire.
 
 Two of these — the armed notice naming its target, and a tool control outside `#tools` —

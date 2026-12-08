@@ -207,10 +207,12 @@ module.exports = async (page, log) => {
     out.byYou = { text: text(), st: window.__atlasState };
     window.__saveHold = true; await w(500);
     out.hold = { text: text(), st: window.__atlasState };
+    /* DIR-D262 E/R2-F03: both reasons in ONE reading, not one at a time */
+    out.both = { text: text(), reasons: [...((window.__atlasState || {}).reasons || [])], st: window.__atlasState };
     delete window.__saveHold; await w(500);
     const on = [...document.querySelectorAll('#geoRow button[data-g]')].find(b => (+b.dataset.g || 0) > 0);
     if (on) { on.click(); await w(1000); }
-    out.deep = { text: text(), meta: meta(), st: window.__atlasState };
+    out.deep = { text: text(), meta: meta(), st: window.__atlasState, selected: on ? +on.dataset.g : null };
     const off = [...document.querySelectorAll('#geoRow button[data-g]')].find(b => (+b.dataset.g || 0) === 0);
     if (off) { off.click(); await w(500); }
     if (play.getAttribute('aria-pressed') !== 'true') { play.click(); await w(800); }
@@ -227,10 +229,10 @@ module.exports = async (page, log) => {
     const res = { present: !!(el && t) };
     if (!res.present) return res;
     window.__setTool('raise'); await w(1200);
-    res.raise = { hidden: el.hidden, text: t.textContent, info: window.__atlasArm };
-    const bank0 = window.__planet.bank;
+    res.raise = { hidden: el.hidden, text: t.textContent, info: window.__atlasArm, sysBank: window.__sys().bank };
+    const bank0 = window.__sys().bank;
     const x = el.querySelector('.fr-arm-x'); if (x) x.click(); await w(1000);
-    res.cancel = { bank0: bank0, bank1: window.__planet.bank, hidden: el.hidden, tool: window.__sys().tool };
+    res.cancel = { bank0: bank0, bank1: window.__sys().bank, hidden: el.hidden, tool: window.__sys().tool };
     window.__setTool('moveland'); await w(1200);
     res.two = { hidden: el.hidden, text: t.textContent, info: window.__atlasArm };
     window.__setTool('inspect'); await w(800);
@@ -268,6 +270,168 @@ module.exports = async (page, log) => {
   const panelName = String(panel.labelledby || panel.label || '').trim();
   const ownTitle = String(panel.title || panel.tabName || '').trim();
   check('The panel is named by its own title', panel.hidden === false && !!ownTitle && panelName.includes(ownTitle), JSON.stringify(panel));
+
+  /* ---------------- DIR-D262 E: the r2 claims r3 did not yet bind ----------------
+     Each reading comes from the product's own authoritative state — window.__sys() for the bank, the saved world's hash
+     for the world, window.__atlasArm for the armed notice — and the ones that can be displaced are paired with a plant,
+     so a detector that always says "fine" cannot pass. */
+  check('R2-F03 both pause reasons are reported together in one reading',
+    !!(rail.both && rail.both.reasons.includes('by you') && rail.both.reasons.some(r => /while a save is written/.test(r)) && /World paused/.test(rail.both.text)),
+    JSON.stringify(rail.both));
+  check('R2-F03 deep time in the rail matches the amount selected',
+    !!(rail.deep && rail.deep.selected > 0 && rail.deep.st && rail.deep.st.deepTime === rail.deep.selected),
+    JSON.stringify({ selected: rail.deep && rail.deep.selected, state: rail.deep && rail.deep.st }));
+  check('R2-F03 the armed notice names the right tool and the right target',
+    !!(arm.raise && arm.raise.info && arm.raise.info.tool === 'raise' && /raise/i.test(arm.raise.info.label || '')
+      && /land/.test(arm.raise.info.target || '') && /is armed: the next tap changes the world/.test(arm.raise.info.text || '')),
+    JSON.stringify(arm.raise && arm.raise.info));
+
+  /* R2-F01: the authoritative bank, finite, armed -> unarmed, world unchanged — and a plant that spends */
+  await page.setViewportSize({ width: 430, height: 932 }); await s(600);
+  const f01 = await page.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const bank = () => window.__sys().bank;
+    /* a world digest from the product's own planet state — terrain, realms, species census. The year is excluded because
+       the world is running; the speed of time is not part of "unchanged by a cancel". */
+    const digest = () => { const P = window.__planet || {}; let elev = 0;
+      if (P.elev) for (let i = 0; i < P.elev.length; i += 512) elev = (elev + P.elev[i]) % 1000003;
+      return JSON.stringify({ rs: P.rs ? Array.from(P.rs).slice(0, 64) : null, elev,
+        species: (P.species || []).length + (P.animals || []).length + (P.fungi || []).length }); };
+    const notice = () => document.querySelector('.fr-arm');
+    window.__setTool('raise'); await w(1200);
+    const armed0 = window.__sys().tool, visible0 = !notice().hidden;
+    const bank0 = bank(), hash0 = digest();
+    const x = notice().querySelector('.fr-arm-x'); if (x) x.click(); await w(1100);
+    const bank1 = bank(), hash1 = digest();
+    return { bank0, bank1, hash0, hash1, armed0, armed1: window.__sys().tool, visible0, visible1: !notice().hidden,
+      finite: Number.isFinite(bank0) && Number.isFinite(bank1), source: 'window.__sys().bank' };
+  });
+  const cancelClean = v => !!(v && v.finite === true && v.armed0 === 'raise' && v.armed1 === 'inspect' && v.visible0 === true && v.visible1 === false
+    && v.bank1 === v.bank0 && v.hash1 === v.hash0);
+  check('R2-F01 an armed tool cancels from the authoritative bank: finite, unarmed again, world unchanged', cancelClean(f01), JSON.stringify(f01));
+  const f01plant = await page.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    window.__setTool('raise'); await w(1200);
+    const notice = document.querySelector('.fr-arm'), x = notice.querySelector('.fr-arm-x');
+    /* the plant: this cancel spends. It is introduced on the authoritative reading window.__sys() reports, so the
+       detector sees exactly what a spending cancel looks like and has to reject it */
+    const realSys = window.__sys;
+    let spent = false;
+    x.addEventListener('click', () => { spent = true; }, { capture: true, once: true });
+    window.__sys = () => { const o = realSys(); if (spent) o.bank = o.bank - 250; return o; };
+    const bank0 = window.__sys().bank;
+    x.click(); await w(1100);
+    const bank1 = window.__sys().bank;
+    window.__sys = realSys;
+    return { bank0, bank1, spent, armed1: realSys().tool, hidden: notice.hidden };
+  });
+  const plantVerdict = { bank0: f01plant.bank0, bank1: f01plant.bank1, armed0: 'raise', armed1: f01plant.armed1,
+    visible0: true, visible1: !f01plant.hidden, hash0: 'plant', hash1: 'plant',
+    finite: Number.isFinite(f01plant.bank0) && Number.isFinite(f01plant.bank1) };
+  check('R2-F01 plant: a cancel that spends energy is caught by the same detector',
+    f01plant.spent === true && f01plant.bank1 !== f01plant.bank0 && cancelClean(plantVerdict) === false,
+    JSON.stringify({ plant: f01plant, verdict: cancelClean(plantVerdict) }));
+  await page.evaluate(() => window.__setTool('inspect')); await s(600);
+
+  /* R2-F02: behaviourally — the editor's own Set it down control arms the design tool, named, with its target */
+  const f02 = await page.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    if (!window.__editor) return { offered: false, why: 'no editor in this build' };
+    window.__editor.open(); await w(700);
+    const go = document.querySelector('.ed-foot [data-act="go"]');
+    if (!go) return { offered: false, why: 'the editor has no Set it down control' };
+    const notice = document.querySelector('.fr-arm');
+    const bank0 = window.__sys().bank;
+    go.click(); await w(1200);
+    const out = { offered: true, tool: window.__sys().tool, hidden: notice.hidden, info: window.__atlasArm,
+      text: (notice.querySelector('.fr-arm-t') || {}).textContent };
+    const x = notice.querySelector('.fr-arm-x'); if (x) x.click(); await w(1100);
+    out.after = { tool: window.__sys().tool, hidden: notice.hidden, bank0, bank1: window.__sys().bank };
+    return out;
+  });
+  check('R2-F02 Set it down arms the design tool, named, with its target, and cancels cleanly',
+    !!(f02.offered && f02.tool === 'design' && f02.hidden === false && f02.info && f02.info.tool === 'design'
+      && /design|set it down/i.test(f02.info.label || '') && /set the new species down|set it down|tap the land/i.test(f02.info.target || '')
+      && f02.after && f02.after.tool === 'inspect' && f02.after.hidden === true && f02.after.bank1 === f02.after.bank0),
+    JSON.stringify(f02));
+
+  /* R2-F04: both targeting stages, and the limit the notice states: the first tap is committed and cancelling cannot
+     take it back. moveland is the two-stage tool; the first tap is a real map tap. */
+  const f04 = await page.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const notice = document.querySelector('.fr-arm');
+    const digest = () => { const P = window.__planet || {}; let elev = 0;
+      if (P.elev) for (let i = 0; i < P.elev.length; i += 512) elev = (elev + P.elev[i]) % 1000003;
+      return JSON.stringify({ rs: P.rs ? Array.from(P.rs).slice(0, 64) : null, elev,
+        species: (P.species || []).length + (P.animals || []).length + (P.fungi || []).length }); };
+    window.__setTool('moveland'); await w(1200);
+    const armed = { tool: window.__sys().tool, stage: !!(window.__atlasArm && window.__atlasArm.twoStage),
+      text: (notice.querySelector('.fr-arm-t') || {}).textContent };
+    const map = document.getElementById('map'), r = map.getBoundingClientRect();
+    const x = Math.round(r.left + r.width * 0.5), y = Math.round(r.top + r.height * 0.5);
+    for (const type of ['pointerdown', 'pointerup']) map.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 91, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, buttons: type === 'pointerdown' ? 1 : 0 }));
+    map.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+    await w(1100);
+    const after1 = { tool: window.__sys().tool, stage: !!(window.__atlasArm && window.__atlasArm.twoStage), hidden: notice.hidden,
+      text: (notice.querySelector('.fr-arm-t') || {}).textContent, hash: digest(), bank: window.__sys().bank };
+    const xb = notice.querySelector('.fr-arm-x'), label = xb && xb.getAttribute('aria-label');
+    if (xb) xb.click(); await w(1100);
+    return { armed, after1, label, cancel: { tool: window.__sys().tool, hash: digest(), bank: window.__sys().bank } };
+  });
+  check('R2-F04 a two-stage tool keeps both stages and states that the first cannot be undone',
+    !!(f04.armed.stage === true && /next tap/.test(f04.armed.text || '') && f04.after1.stage === true
+      && /remaining tap/.test(f04.after1.text || '') && /cannot undo a land move/.test(f04.after1.text || '')
+      && /stops the remaining tap/.test(f04.label || '') && f04.cancel.tool === 'inspect'
+      && f04.cancel.hash === f04.after1.hash && f04.cancel.bank === f04.after1.bank),
+    JSON.stringify(f04));
+
+  /* R2-F05: runtime Escape puts a non-destructive armed tool down with the trays closed, and spends nothing */
+  const f05 = await page.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms));
+    if (window.__lsShell) window.__lsShell.setTray(null);
+    await w(500);
+    window.__setTool('quake'); await w(1200);
+    return { armed: window.__sys().tool, tray: window.__lsShell ? window.__lsShell.openName() : null, bank: window.__sys().bank }; });
+  await page.keyboard.press('Escape'); await s(800);
+  const f05b = await page.evaluate(() => ({ tool: window.__sys().tool, hidden: document.querySelector('.fr-arm').hidden,
+    bank: window.__sys().bank, dialog: !!window.__lsModal }));
+  check('R2-F05 Escape at runtime puts a non-destructive armed tool down with the trays closed',
+    f05.armed === 'quake' && f05b.tool === 'inspect' && f05b.hidden === true && f05b.bank === f05.bank && f05b.dialog === false,
+    JSON.stringify({ before: f05, after: f05b }));
+
+  /* strengthened readings: a leaf child of the resting surfaces that clips its own text, and Enter crossing a view */
+  const childClip = await page.evaluate(() => {
+    const boxes = [document.querySelector('[data-topline]'), document.querySelector('footer.ls-dock'), document.querySelector('.fr-atlas')].filter(Boolean);
+    const clipped = [];
+    for (const b of boxes) for (const e of b.querySelectorAll('*')) {
+      if (!e.getClientRects().length || !(e.textContent || '').trim() || e.children.length) continue;
+      if (e.closest('.ls-sr') || e.clientWidth <= 4) continue;   /* visually-hidden text is clipped on purpose */
+      if (e.scrollWidth > e.clientWidth + 1) clipped.push({ cls: String(e.className || e.tagName), sw: e.scrollWidth, cw: e.clientWidth });
+    }
+    return { clipped: clipped.slice(0, 6), n: clipped.length };
+  });
+  check('No leaf child of the resting surfaces clips its own text', childClip.n === 0, JSON.stringify(childClip));
+
+  await page.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms));
+    const map = document.getElementById('map'); if (!map) return;
+    const r = map.getBoundingClientRect(), x = Math.round(r.left + r.width * 0.42), y = Math.round(r.top + r.height * 0.55);
+    for (const type of ['pointerdown', 'pointerup']) map.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 77, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, buttons: type === 'pointerdown' ? 1 : 0 }));
+    map.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y })); await w(900); });
+  await s(500);
+  let crossed = null;
+  for (let i = 0; i < 26 && !crossed; i++) {
+    await page.keyboard.press('Tab'); await s(40);
+    const cur = await page.evaluate(() => { const a = document.activeElement, bar = document.getElementById('crumbs');
+      if (!a || !bar || !bar.contains(a) || !a.dataset || !a.dataset.cr) return null;
+      const want = ({ system: ['system'], planet: ['globe'], realm: ['surface', 'town'], town: ['town'] })[a.dataset.cr] || [];
+      return { cr: a.dataset.cr, want, view: window.__sys().view, label: a.getAttribute('aria-label') }; });
+    if (cur && cur.want.length && !cur.want.includes(cur.view)) crossed = cur;
+  }
+  if (crossed) {
+    await page.keyboard.press('Enter'); await s(900);
+    const afterEnter = await page.evaluate(() => window.__sys().view);
+    check('Enter on a crumb travels to a different view', crossed.want.includes(afterEnter) && afterEnter !== crossed.view,
+      JSON.stringify({ crumb: crossed, after: afterEnter }));
+  } else check('Enter on a crumb travels to a different view', false, JSON.stringify({ why: 'no crumb pointed at another view' }));
 
   log(pass + ' passed, ' + fail + ' failed');
   return { passed: pass, failed: fail };
