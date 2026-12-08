@@ -1,0 +1,8 @@
+runtime record — DIR-D275
+host: MINGW64_NT-10.0-26300 x86_64 (3.6.10-5a1665c8.x86_64)
+node: v22.13.0 at /tmp/noderun/node-v22.13.0-win-x64/node.exe
+bun: 1.4.2
+playwright: 1.65.2
+chromium build: chromium-1255
+oracle under test: AI-COLLABORATION/preflight/layout-shell-001/ls-authority.js (working tree)
+baseline pin: 7aafeb3

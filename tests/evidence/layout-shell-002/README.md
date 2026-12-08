@@ -116,6 +116,24 @@ Run alone on this host with nothing else going on, the same check in this same r
 (`v_story`'s banner check had to be updated by item 4 — it asserted the word-inferred subject that item 4 forbids; see
 `dir-d266-d-journal-provenance.md`. An earlier tier run in this revision was cut off by a runner restart and is not kept.)
 
+## DIR-D275 (LS-HARN-03, on `7aafeb3`)
+
+DIR-D273 amended by DIR-D275: the oracle's in-page exports must run through `page.evaluate` in a real Chromium page with
+Playwright under Node, and the plant must be rejected there. Full write-up: `dir-d275-scope.md`; the exact change:
+`d275-code.diff`.
+
+| item | evidence | harness / product | runs |
+| --- | --- | --- | --- |
+| LS-H03-A02 (unchanged reading) | `dir-d275-scope.md` | `ls-authority.js` — literal inside `SNAP`, module assertion against `VERSION` | version, digest inputs and exclusion list unchanged; `excluded: ["player"]`, `settingsKept: ["goals","speed"]` in every reading |
+| LS-H03-A03 (acceptance in the page) | `d275-scope-node.log` | `tests/ls_authority_scope.js` (new, in the `--full --pages` tier) | `13 passed, 0 failed` under node 22.13.0: `SNAP`, `RESUME`, `NODE_SAMPLE`, `NODE_COMPARE` each through `page.evaluate` |
+| LS-H03-A04 (plant + restore) | `d275-scope-node.log`, `d275-prefix-oracle-fail.log` | same suite | plant rejected: `page.evaluate: ReferenceError: VERSION is not defined`; restored oracle `13 passed`; the `7aafeb3` oracle fails the same check `7 passed, 6 failed` |
+| LS-H03-A05/A07 (S-12, r3 under Node) | `d275-s12-node-430x932*.log`, `d275-r3-node-*.log` | harness + `v_visual005_r3` | S-12 `4 passed, 0 failed`; the three plants fail p9/p8 as designed; r3 `62/62` at 430×932 and `62/62` at 1400×850 |
+| LS-H03-A06 (scope of change) | `d275-code.diff` | — | `ls-authority.js` and one line of `tests/run.js`; no product file |
+
+`d275-runtime.log` records the host, both runtimes, Playwright and the Chromium build; `d275-probe-node-7aafeb3.log` /
+`d275-probe-bun-7aafeb3.log` are the bun-vs-Node `SNAP.toString()` comparison (bun folds the const, node does not — the
+reason a bun-only run could not see this).
+
 ## DIR-D269 (final four, on `7f63f41`)
 
 AUD-D269 adopted. Only the four items were changed; everything else in DIR-D266 stays as accepted.

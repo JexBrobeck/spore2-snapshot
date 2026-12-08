@@ -73,6 +73,15 @@ AUD-D269 finished the two claims that were still bound to a phrase rather than t
 
 `v_visual005_r3` is **62/62 at 430×932 and 62/62 at 1400×850** after DIR-D269.
 
+## DIR-D273 / DIR-D275: the oracle itself runs in the page
+
+The oracle those claims are judged by is handed to the page as its own source text, so it has to be self-contained. It
+was not: `SNAP` named the module-level `VERSION`, and under Node every R2 reading threw `ReferenceError` in the page.
+`SNAP` now carries the version as a literal, a module assertion keeps it equal to `VERSION`, and
+`tests/ls_authority_scope.js` runs all four in-page exports through `page.evaluate` in real Chromium under Node, with a
+planted module reference rejected by the same call. `v_visual005_r3` is **62/62 at 430×932 and 62/62 at 1400×850 under
+node 22.13.0** (`dir-d275-scope.md`).
+
 **Verdict: every r2 claim now binds.** Fifteen are asserted (thirteen of them in
 `v_visual005_r3`, which is 57/57 at 430×932 and 57/57 at 1400×850 after DIR-D262), one is superseded, and
 one was already bound by `v_l09`/`S-03`. r2 can retire.

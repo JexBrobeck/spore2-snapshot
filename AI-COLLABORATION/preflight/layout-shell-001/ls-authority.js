@@ -39,10 +39,18 @@ const SETTINGS_PRESENTATION = [
 
 /* in-page: pause if asked, read the capture identity, restore unless the caller keeps it paused.
    Playwright serializes this function alone, so the identity is taken inside it; SETTINGS_PRESENTATION above and EXCLUDE
-   below must name the same presentation settings (a test asserts the two agree). */
+   below must name the same presentation settings (a test asserts the two agree).
+
+   LS-HARN-03 (DIR-D273): "serializes this function alone" means a page receives this function's own SOURCE TEXT, with no
+   module scope around it, so it must never name a module binding. It did name VERSION, and every S-12 and R2 reading
+   threw ReferenceError in the page under Node 22 and 24. The version is therefore a literal inside this function, and
+   the assertion below keeps that literal equal to VERSION. Bun hides this class of defect — its transpiler folds a
+   module const into the function body, so bun's SNAP.toString() carries the value and looks self-contained — which is
+   why a bun-only run of DIR-D269 saw nothing. tests/ls_authority_scope.js runs every in-page export this way. */
 async function SNAP(opts) {
   const o = opts || {};
   const EXCLUDE = ['player'];
+  const VERSION_LITERAL = 'ls-authority/2';
   const identity = () => {
     if (!window.Saves || !Saves.snapshot) return { ok: false, why: 'no save host on this page' };
     const g = Saves.snapshot();
@@ -58,13 +66,13 @@ async function SNAP(opts) {
   if (o.pause || o.settleMs) await new Promise(r => setTimeout(r, o.settleMs || 900));
   const read = () => {
     const id = identity();
-    if (!id.ok) return { version: VERSION, ok: false, why: id.why };
+    if (!id.ok) return { version: VERSION_LITERAL, ok: false, why: id.why };
     const g0 = id.g;
     const P = (g0.system.bodies[g0.cur] || {}).planet || {};
     const rs = P.rs ? Array.from(P.rs) : null;
     const rsh = rs ? rs.reduce((a, v) => (Math.imul(a, 31) + (v | 0)) | 0, 7) : null;
     const paused = !!(play && play.getAttribute('aria-pressed') !== 'true');
-    return { version: VERSION, ok: true, world: id.world, settings: id.settings, hash: id.world,
+    return { version: VERSION_LITERAL, ok: true, world: id.world, settings: id.settings, hash: id.world,
       bank: typeof g0.bank === 'number' ? g0.bank : null, year: typeof P.year === 'number' ? Math.round(P.year) : null,
       rs: rsh, rsLen: rs ? rs.length : null, seed: P.seed === undefined ? null : P.seed, cur: g0.cur,
       species: (P.species || []).length + (P.animals || []).length + (P.fungi || []).length,
@@ -76,6 +84,14 @@ async function SNAP(opts) {
   out.wasPlaying = was;
   if (was && !o.leave) play.click();
   return out;
+}
+
+/* the same version, twice: SNAP's own literal (the copy a page runs) and VERSION (the copy module callers read). They are
+   checked against each other here so the two can never drift, and SNAP is checked for module names so the ReferenceError
+   class LS-HARN-03 describes cannot come back unnoticed. */
+if (!SNAP.toString().includes(VERSION) || /\bVERSION\b/.test(SNAP.toString())) {
+  throw new Error("LS-AUTHORITY: SNAP's own version literal does not equal VERSION (" + VERSION
+    + ') — SNAP is serialized alone and must carry the value, not the name');
 }
 
 /* in-page: put the play state back exactly as the first SNAP found it; its own verdict is part of the claim */
