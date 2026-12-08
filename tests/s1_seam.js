@@ -336,14 +336,25 @@ module.exports = async (page, log) => {
       await pairAt(8, 200);                                           /* a real descent */
       const d9 = await sys();
       await s(400);                                                   /* let the descent's own lock expire */
-      await wheel(240, 0);                                            /* out of the close-up: back to the surface, lock restarted */
-      const lockedAt = Date.now();
-      const tz0 = (await sys()).tz;
-      await page.evaluate(() => document.getElementById('zin').click()); /* a zoom request inside the window */
-      const tz1 = (await sys()).tz;                                   /* unchanged: this is the lock, measured */
+      await wheel(240, 0);                                            /* out of the close-up: back to the surface */
       const stillFree = await page.evaluate(p => { const t = document.elementFromPoint(p.x, p.y); return !!t && (t === map || map.contains(t)); }, c9);
       if (!stillFree) c9 = await freePoint();
-      const b9 = await sys();
+      /* DIR-D252: the lock is started and proved in ONE page call, because every round trip between the wheel and the
+         pair eats the 650 ms the case is about. The first #zin click is a real zoom request (honoured, and it starts the
+         lock); the second lands inside the lock and must be refused (tz1 === tz0). The state captured between the two is
+         the state the pair will see. */
+      const lock = await page.evaluate(() => {
+        const snap = () => ({ view: __sys().view, tz: +(+__cam.tz).toFixed(2), acts: __activations.count, last: __activations.last, desc: __descentCount });
+        const b = document.getElementById('zin');
+        b.click();                                        /* a zoom request: honoured, and the 650 ms lock starts here */
+        const mid = snap();
+        b.click();                                        /* inside the lock: refused */
+        const tz1 = +(+__cam.tz).toFixed(2);
+        return { mid, tz1, at: performance.now() };
+      });
+      const tz0 = lock.mid.tz, tz1 = lock.tz1;
+      const b9 = Object.assign(await sys(), { tz: lock.mid.tz, acts: lock.mid.acts, last: lock.mid.last, desc: lock.mid.desc, view: lock.mid.view });
+      const lockedAt = Date.now();                                    /* the pair's own dispatch time; the lock started at the click above */
       await pairAt(6, 20, { at: c9, wait: 20 });                      /* inside the same window */
       const a9 = await sys();
       const dt = Date.now() - lockedAt;

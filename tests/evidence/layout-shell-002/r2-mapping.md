@@ -19,14 +19,15 @@ would bind it, or **STAY** when nothing does.
 | The panel is named by its own title | `v_frame3` "Panel …" names a panel's card; no assertion binds "by its own title" for every panel | STAY |
 | Opening moves focus into the panel | `v_l09` L-09-01…04 (7/7) and `S-03.focus` | bound |
 | Escape closes the panel and returns focus to its opener | `v_l09` L-09-01…04 and `S-03.focus` | bound |
-| A travel crumb is a button with an accessible name | `v_visual005_r3` "The trail is a named navigation landmark" names the trail, not each crumb button | STAY |
-| A crumb can hold keyboard focus | nothing | STAY |
-| Enter on a crumb travels to that scale | nothing | STAY |
-| Focus stays on the trail after travelling | nothing | STAY |
+| A travel crumb is a button with an accessible name | `v_visual005_r3` "A travel crumb is a button with an accessible name" (DIR-D252) | **bound** |
+| A crumb can hold keyboard focus | `v_visual005_r3` "A crumb can hold keyboard focus" — reached by real Tab presses (DIR-D252) | **bound** |
+| Enter on a crumb travels to that scale | `v_visual005_r3` "Enter on a crumb travels to that scale" — Enter, then the view the crumb names (DIR-D252) | **bound** |
+| Focus stays on the trail after travelling | `v_visual005_r3` "Focus stays on the trail after travelling" (DIR-D252) | **bound** |
 | The rail is not truncated and does not overlap the clock | superseded by r3's three rectangle checks (rail/time, rail/crumbs, crumbs/time), which fail where r2's vertical-only test passed | superseded |
 
-**Verdict:** two claims are superseded or bound (Escape/panel focus); eleven stay
-unbound, four of them keyboard travel on the breadcrumb. Retiring r2 as it stands would
-drop those claims, so the crumb-keyboard and rail-attribution checks need a home in r3
-first. r3's breadcrumb block now also **fails setup** when a real place tap leaves no
+**Verdict:** six claims are superseded or bound (Escape/panel focus, and the four
+breadcrumb-keyboard claims now asserted in r3 under DIR-D252); nine still bind to nothing.
+The breadcrumb is no longer the blocker; the rail's own copy (running label, pause
+attribution, save hold, deep time), the armed notice's target, cancel spending nothing,
+the tool outside #tools, the two-tap description and the panel's title are. r3's breadcrumb block now also **fails setup** when a real place tap leaves no
 trail, instead of logging a note (`34/34` at 430 after the change).

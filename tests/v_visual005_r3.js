@@ -146,6 +146,35 @@ module.exports = async (page, log) => {
     check('The breadcrumb in the Place tray is not clipped', crumb.clip === false, JSON.stringify(crumb));
   } else check('Breadcrumb setup: a selected place offers a trail in the Place tray', false, JSON.stringify(crumb));
 
+  /* ---------------- r2 homes (DIR-D252): the trail is a real keyboard path ----------------
+     r2 claimed four things about the breadcrumb that no assertion bound: a crumb is a button with an accessible name,
+     it can hold keyboard focus, Enter travels to that scale, and focus stays on the trail afterwards. They are read
+     here from real Tab and Enter presses, not from the markup alone. */
+  const trail = await page.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const map = document.getElementById('map');
+    if (map) { const r = map.getBoundingClientRect(), x = Math.round(r.left + r.width * 0.42), y = Math.round(r.top + r.height * 0.55);
+      map.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 71, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, buttons: 1 }));
+      map.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 71, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, buttons: 0 }));
+      map.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y })); await w(900); }
+    const bar = document.getElementById('crumbs'), cr = bar ? [...bar.querySelectorAll('[data-cr]')] : [];
+    return { n: cr.length,
+      all: cr.length > 0 && cr.every(b => b.tagName === 'BUTTON' && /^Travel to .+/.test(b.getAttribute('aria-label') || '')),
+      last: cr.length ? { cr: cr[cr.length - 1].dataset.cr, name: cr[cr.length - 1].getAttribute('aria-label') } : null };
+  });
+  check('A travel crumb is a button with an accessible name', trail.all === true, JSON.stringify(trail));
+  let reached = false, presses = 0;
+  for (let i = 0; i < 40 && !reached; i++) { await page.keyboard.press('Tab'); presses++; await s(30);
+    reached = await page.evaluate(() => { const a = document.activeElement; return !!(a && a.closest && a.closest('#crumbs') && a.dataset && a.dataset.cr); }); }
+  check('A crumb can hold keyboard focus', reached, JSON.stringify({ presses }));
+  const beforeTravel = await page.evaluate(() => ({ view: __sys().view, cr: (document.activeElement && document.activeElement.dataset) ? document.activeElement.dataset.cr : null }));
+  await page.keyboard.press('Enter'); await s(900);
+  const afterTravel = await page.evaluate(() => { const a = document.activeElement, bar = document.getElementById('crumbs');
+    return { view: __sys().view, onTrail: !!(a && a.closest && a.closest('#crumbs')), insideBar: !!(bar && a && bar.contains(a)) }; });
+  const wantView = { system: ['system'], planet: ['globe'], realm: ['surface', 'town'], town: ['town'] }[beforeTravel.cr] || [];
+  check('Enter on a crumb travels to that scale', wantView.includes(afterTravel.view), JSON.stringify({ crumb: beforeTravel.cr, want: wantView, ...afterTravel }));
+  check('Focus stays on the trail after travelling', afterTravel.onTrail === true, JSON.stringify(afterTravel));
+
   /* ---------------- desktop geometry (unchanged requirement) ---------------- */
   await page.setViewportSize({ width: 1400, height: 850 });
   await s(900);
