@@ -15,12 +15,22 @@
   buildSliders(); legendCard(); readouts(); lineageList(); designerParts(); powersPanel(); draw();
   /* frame and aTick are declared above, before __sys() or the initial UI calls can read them (BOOT-001). */
   /** One step of every running planet (and each one's unwatched roamer). The clock (clock.js, build 52) decides how many a frame, by real time. */
+  /** A world's unwatched roamer, made on its first visit. Both step paths use this, so a step finished in halves visits it exactly as a whole step does. */
+  function roamerOf(q) { let R = roamers.get(q); if (!R) roamers.set(q, R = new CloseUp.Roamer(q)); return R; }
   function stepAll() {
-    /* build 81: the watched planet's steps may come in halves (its year's work, then its climate), so a frame need not carry both; a half step
-       returns false, the clock does not count it, and the other worlds, the roamers, the calendar and the energy wait for the whole step */
-    if (planet && planet._half) { planet.step(); const R = roamers.get(planet); if (R) R.step(6); endStep(); return true; }
+    /* build 81: the watched planet's steps may come in halves (its year's work, then its climate), so a frame need not carry both. The first
+       call steps every other claimed world (and its roamer) in full and leaves the watched world half done; it returns false and the clock
+       does not count it. The completing call finishes that world's climate and its roamer visit; only then do the calendar and the energy
+       advance, once (SSA-A04 corrected this description: the other worlds do not wait for the whole step, the calendar and energy do). */
+    /* SYSTEM-STEP-ATOMICITY-001 (EP-B-F01, EP-B-F02): the unfinished half belongs to the world that started it, not to whichever world
+       the player is looking at now. The owner is read from the worlds themselves (each keeps its own _half, saved with it), so a selection
+       change, a save or a reload cannot hand the rest of the transaction to the wrong world: before this, switching worlds between the two
+       calls sent the owner through the all-worlds loop and stepped the newly selected world a second time in the same transaction. Every
+       claimed world gets one whole step and one roamer visit per transaction, on either path (the split path used to skip a missing roamer). */
+    const owed = system.bodies.filter(b => b.claimed && b.planet && b.planet._half);
+    if (owed.length) { for (const b of owed) { b.planet.step(); roamerOf(b.planet).step(6); } endStep(); return true; }
     let half = false;
-    for (const b of system.bodies) if (b.claimed && b.planet) { b.planet.sliced = true; b.planet.splitSteps = b.planet === planet; if (b.planet.step() === false) { half = true; continue; } let R = roamers.get(b.planet); if (!R) roamers.set(b.planet, R = new CloseUp.Roamer(b.planet)); R.step(6); } /* and somewhere unwatched on each world, animals go on living, thinking and talking */
+    for (const b of system.bodies) if (b.claimed && b.planet) { b.planet.sliced = true; b.planet.splitSteps = b.planet === planet; if (b.planet.step() === false) { half = true; continue; } roamerOf(b.planet).step(6); } /* and somewhere unwatched on each world, animals go on living, thinking and talking */
     if (!half) endStep();
     return half ? false : true;
   }

@@ -1,0 +1,11 @@
+PASS M-U-1400-absent-ordinary first Roamer visit — physical step and actual Patch time advanced
+FAIL M-U-1400-absent-split first Roamer visit — M: Roamer calls
+
+0 !== 1
+
+PASS M-U-1400 matched first-visit preparation — ["d04bf02a0be92427","d04bf02a0be92427"]
+PASS M-U-1400-existing-ordinary first Roamer visit — physical step and actual Patch time advanced
+PASS M-U-1400-existing-split first Roamer visit — physical step and actual Patch time advanced
+PASS M-U-1400 matched first-visit preparation — ["b7467d00fec38b14","b7467d00fec38b14"]
+page errors: none
+runner: 5 passed, 1 failed (returned counts) — FAILED: 1 check(s) failed

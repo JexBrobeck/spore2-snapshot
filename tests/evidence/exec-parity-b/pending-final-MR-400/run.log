@@ -1,0 +1,13 @@
+PASS MR-400-M-hold-continue pending transaction — same external window completed
+PASS MR-400-M-hold-reload pending transaction — same external window completed
+FAIL MR-400-M-switch-continue pending transaction — R: physical advancement 2/1
+FAIL MR-400-M-switch-reload pending transaction — R: physical advancement 2/1
+PASS MR-400-R-hold-continue pending transaction — same external window completed
+FAIL MR-400-R-hold-reload pending transaction — controlled manual attempt was interleaved with an unexpected event
+
+3 !== 1
+
+FAIL MR-400-R-switch-continue pending transaction — M: physical advancement 2/1
+FAIL MR-400-R-switch-reload pending transaction — M: physical advancement 2/1
+page errors: none
+runner: 3 passed, 5 failed (returned counts) — FAILED: 5 check(s) failed

@@ -27,6 +27,16 @@ module.exports = async (page, log) => {
 
   const dtStep = await page.evaluate(() => 1 / (window.STEPS_PER_YEAR || 48));
 
+  /* SC-H01 (AUD-D243): the page starts playing, so the frame loop can run stepAll between two page.evaluate calls and
+     finish the open half itself; the manual "completing" call is then the first half of the NEXT step (r:false,
+     nothing advanced) — the old STEPCLOCK-001 signature. Pause with the real Play control so only this test's calls
+     move the world, and check that nothing moved between the evaluations instead of assuming it.
+     SC_PLANT=race (never in a tier) resumes play between the half and the completing call: the continuity check must fail. */
+  const plant = process.env.SC_PLANT || '';
+  const paused = await page.evaluate(() => { const b = document.getElementById('play'); if (b.getAttribute('aria-pressed') === 'true') b.click(); return b.getAttribute('aria-pressed'); });
+  await s(300);
+  check('The simulation is paused, so only the test\'s own calls move the world', paused === 'false', 'paused', `play aria-pressed ${paused}`);
+
   /* A step only comes in two calls when the new year's work is waiting: endYear publishes it, so part-way through a
      year there is nothing to split and every call completes a whole step (measured: _job stayed null for 12 calls).
      Drive to the next year boundary first, then measure the halves. */
@@ -43,18 +53,22 @@ module.exports = async (page, log) => {
     for (let i = 0; i < 12; i++) {
       const a = { t: __sys().system.t, b: __sys().bank, s: p.step_ || 0 };
       const r = __test.step();
-      if (r === false) return { a, z: { t: __sys().system.t, b: __sys().bank, s: p.step_ || 0 } };
+      if (r === false) return { a, z: { t: __sys().system.t, b: __sys().bank, s: p.step_ || 0, half: !!p._half } };
     }
     return null;
   });
   check('A half step leaves the calendar and the bank untouched', !!half && half.a.t === half.z.t && half.a.b === half.z.b && half.a.s === half.z.s, 'nothing advanced, nothing paid',
     half ? `calendar ${half.a.t.toFixed(6)} → ${half.z.t.toFixed(6)}, bank ${half.a.b.toFixed(3)} → ${half.z.b.toFixed(3)}, step ${half.a.s} → ${half.z.s}` : 'no half step in 12 calls');
 
+  if (plant === 'race') { await page.evaluate(() => document.getElementById('play').click()); await s(1500); await page.evaluate(() => document.getElementById('play').click()); }
   const comp = await page.evaluate(() => {
-    const p = __planet, a = { t: __sys().system.t, b: __sys().bank, s: p.step_ || 0 };
+    const p = __planet, a = { t: __sys().system.t, b: __sys().bank, s: p.step_ || 0, half: !!p._half };
     const r = __test.step();
     return { r, a, z: { t: __sys().system.t, b: __sys().bank, s: p.step_ || 0 } };
   });
+  check('Nothing moved the world between the half step and the completing call (same open half, calendar, bank, counter)',
+    !!half && half.z.half === true && comp.a.half === true && half.z.t === comp.a.t && half.z.b === comp.a.b && half.z.s === comp.a.s,
+    'the completing call meets the same open half', half ? `after half: step ${half.z.s} half ${half.z.half} t ${half.z.t.toFixed(6)}; before completing: step ${comp.a.s} half ${comp.a.half} t ${comp.a.t.toFixed(6)}` : 'no half step');
   check('The completing half finishes the step and moves the counter by one', comp.r === true && comp.z.s === comp.a.s + 1, 'complete, one step', `returned ${comp.r}, step ${comp.a.s} → ${comp.z.s}`);
   check('The completing half advances the calendar exactly once', Math.abs((comp.z.t - comp.a.t) - dtStep) < 1e-9, `+${dtStep.toFixed(6)} years`, `+${(comp.z.t - comp.a.t).toFixed(6)} years`);
   const paid = comp.z.b - comp.a.b;

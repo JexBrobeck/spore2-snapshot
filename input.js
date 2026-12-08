@@ -69,11 +69,20 @@
   $('primordial').addEventListener('click', () => { planet.primordial(); linYear = -1; readouts(); lineageList(); draw(); });
   /** Show the busy screen while slow work runs, so the page never looks frozen. */
   function busy(msg, fn) { const sp = $('splash'); sp.querySelector('span').textContent = msg; sp.hidden = false; requestAnimationFrame(() => setTimeout(() => { try { fn(); } finally { sp.hidden = true; } }, 30)); }
+  /* SSA-GUARD (SSA-A02, DIR-D212, AUD-D212): while any claimed world has an unfinished system step (a pending _half), the set of worlds and
+     their identities must not change: claiming adds a participant mid-transaction, and replacing a planet drops its _half (the surviving worlds
+     then step twice for one calendar step). Those two actions are refused with a plain reason, before any spend, allocation or mutation, and the
+     refusal changes nothing. Selection, observation, pause, save and reload stay legal; a whole new system ends the old lifecycle. A half resolves
+     on the next running tick, so the refusal is brief; when paused, resuming for a moment completes it. */
+  const stepOwed = () => system.bodies.some(b => b.claimed && b.planet && b.planet._half);
+  const owedMsg = () => `<b>This year is still finishing.</b> ${playing ? 'Let it run a moment, then try again.' : 'Resume for a moment, then try again.'}`;
+  const refuseOwed = () => { if (!stepOwed()) return false; say(owedMsg()); return true; };
   function restart(params) { /* a truly new planet from its settings (build 52): regenerating the old one in place kept its random stream and counters, so the same seed did not give the same world */
-    const b = system.bodies[cur], np = new Planet(Object.assign({}, planet.p, params)); np.runYears(1); if (b) b.planet = np; planet = np; window.__planet = np; probeAt = null; buildSliders(); geoBtn(); linYear = -1; readouts(); lineageList(); draw(); }
-  $('newp').addEventListener('click', () => busy('Making a new planet…', () => restart({ seed: (Math.random() * 1e6) | 0 })));
+    if (refuseOwed()) return false; /* SSA-GUARD: checked here, at the mutation, because every caller reaches it through busy()'s deferred frame */
+    const b = system.bodies[cur], np = new Planet(Object.assign({}, planet.p, params)); np.runYears(1); if (b) b.planet = np; planet = np; window.__planet = np; probeAt = null; buildSliders(); geoBtn(); linYear = -1; readouts(); lineageList(); draw(); return true; }
+  $('newp').addEventListener('click', () => busy('Making a new planet…', () => { if (refuseOwed()) return; restart({ seed: (Math.random() * 1e6) | 0 }); })); /* SSA-F01: no seed is drawn for a refused replacement */
   $('earth').addEventListener('click', () => busy('Resetting to Earth-like…', () => restart(Object.assign({}, DEFAULTS, { seed: planet.p.seed }))));
-  $('barren').addEventListener('click', () => busy('Making a barren world…', () => { restart({ seed: (Math.random() * 1e6) | 0, ocean: 0, geo: 0 }); planet.wipePlants(); linYear = -1; readouts(); lineageList(); draw(); say('<b>A dry, lifeless world.</b> Bring water with the Comet tool, shape the land, then start life with First cells only or Design a plant.'); }));
+  $('barren').addEventListener('click', () => busy('Making a barren world…', () => { if (refuseOwed() || restart({ seed: (Math.random() * 1e6) | 0, ocean: 0, geo: 0 }) === false) return; planet.wipePlants(); linYear = -1; readouts(); lineageList(); draw(); say('<b>A dry, lifeless world.</b> Bring water with the Comet tool, shape the land, then start life with First cells only or Design a plant.'); }));
   function switchTo(i) { cur = sel = i; planet = ensurePlanet(system.bodies[i]); window.__planet = planet; probeAt = null; held = false; buildSliders(); geoBtn(); linYear = -1; readouts(); lineageList(); designerParts(); legendCard(); draw(); $('probe').textContent = owned() ? 'Tap the map to read the climate at that spot.' : 'You are looking at an unclaimed planet. Claim it from the Solar system view to change it.'; }
   /** The start screen (build 48): a fresh world from a random star or a custom system, in Normal or Unlimited mode. Sandbox only (Brendan, 26 Nov 2026). */
   window.__newGame = o => busy('Making your star system…', () => { const seed = o.seed || ((Math.random() * 1e5) | 0); system = o.custom ? makeCustom(o.custom, seed) : makeSystem(seed, !!o.plain);
@@ -83,7 +92,7 @@
   $('legend').addEventListener('click', ev => { const b = ev.target.closest('[data-sys]'); if (!b) return; const a = b.dataset.sys, n = system.bodies.length;
     if (a !== 'claim') sysMsg = '';
     if (a === 'prev') sel = (sel + n - 1) % n; else if (a === 'next') sel = (sel + 1) % n;
-    else if (a === 'claim') { if (!spend(CLAIM_COST)) { sysMsg = `<b>Not enough energy.</b> Claiming costs ${CLAIM_COST.toLocaleString()}; you have ${Math.floor(energyBank).toLocaleString()}.`; legendCard(); return; } system.bodies[sel].claimed = true; ensurePlanet(system.bodies[sel]); bankText(); }
+    else if (a === 'claim') { if (stepOwed()) { sysMsg = owedMsg(); legendCard(); return; } /* SSA-GUARD: before spend() and before any planet is allocated */ if (!spend(CLAIM_COST)) { sysMsg = `<b>Not enough energy.</b> Claiming costs ${CLAIM_COST.toLocaleString()}; you have ${Math.floor(energyBank).toLocaleString()}.`; legendCard(); return; } system.bodies[sel].claimed = true; ensurePlanet(system.bodies[sel]); bankText(); }
     else if (a === 'go') { switchTo(sel); setView('surface'); return; }
     legendCard(); draw(); });
   // an unclaimed planet can be looked at but not changed

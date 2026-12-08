@@ -1,0 +1,3 @@
+PASS MR-400-R-hold-reload pending transaction — same external window completed
+page errors: none
+runner: 1 passed, 0 failed (returned counts) — ok: every check passed

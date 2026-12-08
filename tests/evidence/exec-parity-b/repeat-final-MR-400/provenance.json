@@ -1,0 +1,23 @@
+{
+  "production": "ad2db99f818259b809c398c1a9f2f6ed434d07a4",
+  "harness": "98164b17ee73a6c025fe7d798288d9187bc004f1",
+  "recipe": "MR",
+  "viewport": {
+    "width": 400,
+    "height": 850
+  },
+  "node": "v24.23.0",
+  "v8": "13.6.233.17-node.66",
+  "platform": "win32",
+  "playwright": "1.65.1",
+  "sources": {
+    "loop.js": "9653204657fcf8df3387aa0681f7ca2b61250baca3634cdf790c8c71b8fcfab6",
+    "goals.js": "256ce47d149a68dcd450763b84239b2c0bb2a3a1d2c40ebf669ee3c531f0ae51",
+    "saves.js": "4a3d7753be38f59366a4d64bff80604b65452c30778707d02453a8c90b0d0d3c",
+    "clock.js": "d88f8ac2bc623d71cb29170ce6127ab9ffebfed3e7fc2fc72a4ff3dc1acac845"
+  },
+  "inputs": {
+    "mature": "a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6",
+    "realms": "43539b9b299693d51591b60e615245e72dd18257ab3aed5c179bcfe83fd8d65e"
+  }
+}
