@@ -106,5 +106,31 @@ overlap test with a 2-D rectangle test. Left unchanged for the retirement ruling
 
 All runs here are bun (developer evidence). The acceptance tier is the Director's, on the qualified runtime.
 
+The full bun tier on this revision (`d266-tier.txt`): **62 of 62 tests ran, 905 checks passed, 1 failed, 0 skipped**.
+The one failure is `v_shape (desktop)`'s own p90 frame bar — the host-load flake already recorded above for this check.
+Run alone on this host with nothing else going on, the same check in this same revision measures p90
+18.5 / 24.9 / 37.0 / 59.8 ms (median 16.3–16.9 ms) against its `p90 < 40 ms` bar and passes three runs of four
+(`d266-vshape-flake.log`). Nothing else in the tier fails: `v_visual005_r3` is 61/61 at both widths, `ls_journal` 11/11,
+`v_story` 17/17 at both widths.
+
+(`v_story`'s banner check had to be updated by item 4 — it asserted the word-inferred subject that item 4 forbids; see
+`dir-d266-d-journal-provenance.md`. An earlier tier run in this revision was cut off by a runner restart and is not kept.)
+
 The full bun tier on this revision (`tier430-page-d262.log`): **ALL GREEN — 61 of 61 tests, 887 checks passed, 0 failed,
 0 skipped**, including the two new `v_visual005_r3` rows (57 checks each).
+
+## DIR-D266 (closure revision on `ebcc58f`)
+
+AUD-D266 adopted. Only what it names was changed; the accepted set (the Cancel focus fix, the safe Journal attributes,
+the S-01 plant, the S-09 core, the r3 registration) is untouched.
+
+| item | evidence | harness / product | runs |
+| --- | --- | --- | --- |
+| 1 — S-01 drain bound and retry | `dir-d266-a-s01-drain.md` | harness only | `d266-s01-clean.log` (S-01 6/6), `d266-s01-bannerpin.log` (`censusDrain` FAIL, `chrome` FAIL at 23,340 ms) |
+| 2 — one authority oracle | `dir-d266-b-authority-oracle.md` | `AI-COLLABORATION/preflight/layout-shell-001/ls-authority.js` (new), harness + `tests/v_visual005_r3.js` | `d266-authority-probe.log`, `d266-s12-clean.log` (10/10), `d266-s12-snapsettle.log` (`p9` FAIL) |
+| 3 — node identity | `dir-d266-c-node-identity.md` | `ls-authority.js`, harness | `d266-s12-clean.log` (`p8` PASS on node references) |
+| 4 — Journal provenance | `dir-d266-d-journal-provenance.md` | `frame.js`, `story.js`, `tests/ls_journal.js`, `tests/run.js` | `d266-journal.log` (11/11) |
+| 5 — S-09 final | `dir-d266-e-s09-final.md` | harness | `d266-s09.log` (43 assertions, all S-09 PASS); `d266-plant-n01…n08.log` |
+| 6 — r2 residuals | `dir-d266-f-r2-residuals.md` | `tests/v_visual005_r3.js` | `d266-r3-430.log` (61/61), `d266-r3-1400.log` (61/61) |
+
+All runs here are bun (developer evidence). The acceptance tier is the Director's, on the qualified runtime.

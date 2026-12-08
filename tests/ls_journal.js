@@ -1,12 +1,16 @@
-// LS-JOURNAL — DIR-D262 D: the Journal's attribution, at runtime.
+// LS-JOURNAL — DIR-D262 D as strengthened by DIR-D266 (JOURNAL-R01…R04): the Journal's provenance, at runtime.
 //   W=430 H=932 node tests/serve.js tests/ls_journal.js
 //
-// The journal records what it showed. r2/r3 never bound what a row was ABOUT: the Why? control resolved the row's
-// words back into a subject, so two different events that happened to share words opened the same cause, and an entry
-// with nothing recorded behind it guessed anyway. Here the entries keep the event's own ledger id and their subject
-// as structure, the Why? control opens by id, and an unattributable entry says "cause not recorded". Two controls
-// (identical words, different events; a hostile banner) and a plant (a Why? that always opens the same subject) keep
-// the checks from passing on their own say-so.
+// The Journal records what it showed, and it now keeps only what a producer told it. A recorded event keeps the ledger
+// id it was written with and is seeded from Ledger.entries(P), never from the feed's id-less items and never by reading
+// the words back into a subject. A typed inference keeps the subject its producer gave it (the climate banner does).
+// Everything else is shown as "cause not recorded". Subjects carry the world that produced them, so the same numeric
+// ledger id in two different worlds never resolves across a replacement, and the product's own world watcher — not a
+// test handle — clears the history, the seeded flag and the banner queue when the world is replaced.
+//
+// Controls: two different events with identical text (through the product's own ingestion, not by injecting ids into the
+// feed), a hostile banner, and a world replacement carrying the same numeric ids with different causes. The plant (a
+// Why? that always opens the same entry) runs through the SAME acceptance predicate and must be rejected by it.
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms));
   let pass = 0, fail = 0;
@@ -17,30 +21,28 @@ module.exports = async (page, log) => {
   await s(700);
 
   const SAME = 'The same words were shown twice.';
+  const NEW_TEXT = 'The new world tells its own story.';
+  const OLD = [{ id: 902, cause: 'stores ran out before the harvest' }, { id: 901, cause: 'a good harbour' }];
+  const NEW = [{ id: 902, cause: "the new world's own plague cause" }, { id: 901, cause: "the new world's own founding cause" }];
 
-  /* seed two different recorded events whose text is identical, then let the journal paint from them */
-  const seeded = await page.evaluate(async SAME => {
-    const P = window.__planet;
-    P.ledger = P.ledger && Array.isArray(P.ledger.e) ? P.ledger : { n: 0, e: [] };
-    P.ledger.n = Math.max(P.ledger.n || 0, 902);
-    P.ledger.e.push({ id: 901, k: 'founded', y: 12, text: SAME, t: 1, tn: 'Ash', c: [{ w: 'a good harbour' }] });
-    P.ledger.e.push({ id: 902, k: 'famine', y: 12, text: SAME, t: 2, tn: 'Birch', c: [{ w: 'stores before the harvest', v: 0.08, u: ' years of food' }] });
-    P.events = [{ id: 901, text: SAME, year: 12 }, { id: 902, text: SAME, year: 12 }];
-    window.__journalReset();
-    window.__lsShell.setTray('journal');
-    await new Promise(r => setTimeout(r, 600));
-    return { entries: window.__journal().entries.slice(0, 4),
-      rows: [...document.querySelectorAll('#ls-journal-list li[data-j]')].map(r => ({ lid: r.dataset.jlid, text: (r.querySelector('.ls-jt') || {}).textContent })) };
-  }, SAME);
+  /* the one acceptance predicate: a row resolves to the id it should, through the recorded path, to that entry's cause */
+  const accepted = (rows, expect) => !!(Array.isArray(rows) && rows.length >= expect.length && expect.every((e, i) => {
+    const r = rows[i];
+    return !!(r && r.sub && r.sub.id === e.id && typeof r.body === 'string'
+      && r.body.includes(e.cause) && !/cause not recorded/i.test(r.body));
+  }));
 
-  check('LS-JOURNAL-F01 entries keep the recorded event stable ledger id',
-    !!(seeded.entries.length >= 2 && seeded.entries[0].lid === 902 && seeded.entries[1].lid === 901
-      && seeded.rows[0].lid === '902' && seeded.rows[1].lid === '901'),
-    JSON.stringify(seeded));
-  check('LS-JOURNAL-F01 entries keep a structured subject, not just words',
-    !!(seeded.entries.length >= 2 && seeded.entries.slice(0, 2).every(e => e.sub && e.sub.type === 'event' && typeof e.sub.id === 'number')),
-    JSON.stringify(seeded.entries.slice(0, 2)));
-
+  /* a row is found by the id it carries, never by its position: the Journal also holds banners, and a world that has just
+     been loaded raises a burst of goal banners of its own */
+  const clickLid = lid => page.evaluate(lid => {
+    const r = document.querySelector('#ls-journal-list li[data-jlid="' + lid + '"]');
+    if (!r) return null;
+    (r.querySelector('button.ls-why') || r).click();
+    return new Promise(res => setTimeout(() => res({ sub: (window.__lastWhy || {}).sub,
+      title: ((window.__lastWhy || {}).ex || {}).title,
+      body: ((document.querySelector('.st-why') || {}).innerText || ''),
+      lid: r.dataset.jlid, text: (r.querySelector('.ls-jt') || {}).textContent }), 450));
+  }, lid);
   const clickRow = i => page.evaluate(i => {
     const rows = [...document.querySelectorAll('#ls-journal-list li[data-j]')];
     const r = rows[i]; if (!r) return null;
@@ -51,11 +53,35 @@ module.exports = async (page, log) => {
       lid: r.dataset.jlid, text: (r.querySelector('.ls-jt') || {}).textContent }), 450));
   }, i);
 
-  const a = await clickRow(0), b = await clickRow(1);
-  const distinct = !!(a && b && a.sub && b.sub && a.sub.id !== b.sub.id && a.body !== b.body);
-  check('LS-JOURNAL-F01 two events with identical text resolve to different causes',
-    !!(a.text === SAME && b.text === SAME && a.sub.id === 902 && b.sub.id === 901 && distinct),
-    JSON.stringify({ a: { id: a && a.sub && a.sub.id, title: a && a.title }, b: { id: b && b.sub && b.sub.id, title: b && b.title } }));
+  /* two different recorded events whose text is identical, ingested the way the product ingests them: they are written
+     into the cause ledger and the Journal seeds itself from Ledger.entries(P) when it is first painted */
+  const seeded = await page.evaluate(async ({ SAME }) => {
+    const P = window.__planet;
+    P.ledger = P.ledger && Array.isArray(P.ledger.e) ? P.ledger : { n: 0, e: [] };
+    P.ledger.n = Math.max(P.ledger.n || 0, 902);
+    P.ledger.e.push({ id: 901, k: 'founded', y: Math.round(P.year), text: SAME, t: 1, tn: 'Ash', c: [{ w: 'a good harbour' }] });
+    P.ledger.e.push({ id: 902, k: 'famine', y: Math.round(P.year), text: SAME, t: 2, tn: 'Birch', c: [{ w: 'stores ran out before the harvest' }] });
+    window.__lsShell.setTray('journal');
+    await new Promise(r => setTimeout(r, 700));
+    return { entries: window.__journal().entries.slice(0, 4),
+      rows: [...document.querySelectorAll('#ls-journal-list li[data-j]')].map(r => ({ lid: r.dataset.jlid, text: (r.querySelector('.ls-jt') || {}).textContent })),
+      ledger: window.__journal().entries.slice(0, 2).map(e => { const l = Ledger.get(window.__planet, e.lid);
+        return { lid: e.lid, text: l && l.text, same: !!(l && l.text === e.text) }; }) };
+  }, { SAME });
+
+  check('LS-JOURNAL-R01 entries carry the ledger id the event was written with',
+    !!(seeded.entries.length >= 2 && seeded.entries[0].lid === 902 && seeded.entries[1].lid === 901
+      && seeded.rows[0].lid === '902' && seeded.rows[1].lid === '901'
+      && seeded.ledger[0].same === true && seeded.ledger[1].same === true),
+    JSON.stringify(seeded));
+  check('LS-JOURNAL-R01 entries keep a structured subject, not just words',
+    !!(seeded.entries.length >= 2 && seeded.entries.slice(0, 2).every(e => e.sub && e.sub.type === 'event'
+      && typeof e.sub.id === 'number' && typeof e.sub.w === 'string' && e.sub.w.length > 0)),
+    JSON.stringify(seeded.entries.slice(0, 2)));
+
+  const a = await clickLid(902), b = await clickLid(901);
+  check('LS-JOURNAL-R01 the identical-text control passes the acceptance predicate',
+    accepted([a, b], OLD), JSON.stringify({ a: { id: a && a.sub && a.sub.id, cause: OLD[0].cause }, b: { id: b && b.sub && b.sub.id } }));
 
   /* after navigation */
   await page.evaluate(async () => {
@@ -65,49 +91,54 @@ module.exports = async (page, log) => {
     window.__lsShell.setTray(null); await new Promise(r => setTimeout(r, 300));
     window.__lsShell.setTray('journal'); await new Promise(r => setTimeout(r, 400));
   });
-  const a2 = await clickRow(0), b2 = await clickRow(1);
-  check('LS-JOURNAL-F01 the same ids resolve correctly after navigation',
-    !!(a2 && b2 && a2.sub.id === 902 && b2.sub.id === 901 && a2.body !== b2.body && a2.body === a.body),
-    JSON.stringify({ a: a2 && a2.sub && a2.sub.id, b: b2 && b2.sub && b2.sub.id }));
+  const a2 = await clickLid(902), b2 = await clickLid(901);
+  check('LS-JOURNAL-R01 the same ids resolve correctly after navigation',
+    accepted([a2, b2], OLD) && a2.body === a.body, JSON.stringify({ a: a2 && a2.sub && a2.sub.id, b: b2 && b2.sub && b2.sub.id }));
 
-  /* after world replacement: the frame reads window.__planet, so a new world is a new planet object */
-  const replaced = await page.evaluate(async SAME => {
-    const P = JSON.parse(JSON.stringify(window.__planet));
-    P.ledger = P.ledger || { n: 0, e: [] };
-    P.ledger.n = Math.max(P.ledger.n || 0, 904);
-    P.ledger.e.push({ id: 903, k: 'founded', y: 30, text: SAME, t: 3, tn: 'Cedar', c: [{ w: 'a river mouth' }] });
-    P.ledger.e.push({ id: 904, k: 'plague', y: 30, text: SAME, t: 4, tn: 'Dogwood', c: [{ w: 'a new sickness' }] });
-    P.events = [{ id: 903, text: SAME, year: 30 }, { id: 904, text: SAME, year: 30 }];
-    window.__planet = P;
-    window.__journalReset();
-    window.__lsShell.setTray(null); await new Promise(r => setTimeout(r, 250));
-    window.__lsShell.setTray('journal'); await new Promise(r => setTimeout(r, 500));
-    return window.__journal().entries.slice(0, 3).map(e => ({ lid: e.lid, sub: e.sub && e.sub.id }));
-  }, SAME);
-  const a3 = await clickRow(0), b3 = await clickRow(1);
-  check('LS-JOURNAL-F01 ids survive world replacement and still resolve apart',
-    !!(replaced[0].lid === 904 && replaced[1].lid === 903 && a3 && b3 && a3.sub.id === 904 && b3.sub.id === 903 && a3.body !== b3.body),
-    JSON.stringify({ entries: replaced, a: a3 && a3.sub && a3.sub.id, b: b3 && b3.sub && b3.sub.id }));
+  /* the plant: a Why? that always opens entry 901 must be rejected by that same predicate */
+  const planted = await page.evaluate(async () => {
+    const real = Story.show;
+    Story.show = (sub, lead) => real({ type: 'event', id: 901, w: Story.worldOf(window.__planet) }, sub && sub.text);
+    const click = lid => new Promise(res => { const r = document.querySelector('#ls-journal-list li[data-jlid="' + lid + '"]');
+      (r.querySelector('button.ls-why') || r).click();
+      setTimeout(() => res({ sub: (window.__lastWhy || {}).sub, body: ((document.querySelector('.st-why') || {}).innerText || '') }), 400); });
+    const one = await click(902), two = await click(901);
+    Story.show = real;
+    return [{ sub: one.sub, body: one.body }, { sub: two.sub, body: two.body }];
+  });
+  check('LS-JOURNAL-R01 plant: a Why? that opens one entry for both rows is rejected by the same predicate',
+    planted[0].sub.id === 901 && planted[1].sub.id === 901 && accepted(planted, OLD) === false,
+    JSON.stringify({ ids: planted.map(x => x.sub && x.sub.id), verdict: accepted(planted, OLD) }));
 
-  /* an entry nothing was recorded for says so */
+  /* an entry nothing was recorded for says so; a banner carries no subject unless its producer gave it one */
   const unattributed = await page.evaluate(async () => {
-    window.__journalReset();
     window.__banner('The quiet season passed without a nameable cause.', 'life');
     await new Promise(r => setTimeout(r, 400));
     window.__lsShell.setTray(null); await new Promise(r => setTimeout(r, 250));
     window.__lsShell.setTray('journal'); await new Promise(r => setTimeout(r, 400));
-    const e = window.__journal().entries[0];
-    return { entry: e, rows: document.querySelectorAll('#ls-journal-list li[data-j]').length };
+    return { entry: window.__journal().entries[0] };
   });
   const u = await clickRow(0);
-  check('LS-JOURNAL-F01 an entry with nothing recorded says the cause was not recorded',
+  check('LS-JOURNAL-R03 an entry with nothing recorded says the cause was not recorded',
     !!(unattributed.entry && unattributed.entry.sub === null && u && /cause not recorded/i.test(u.body)),
     JSON.stringify({ entry: unattributed.entry, body: u && u.body && u.body.slice(0, 160) }));
 
+  /* the climate banner is a typed inference: its subject comes from the producer that raised it */
+  const climate = await page.evaluate(async () => {
+    window.__banner('The global temperature of the planet has increased to 22.4 °C', 'warm',
+      { type: 'climate', what: 'T', w: Story.worldOf(window.__planet) });
+    await new Promise(r => setTimeout(r, 400));
+    window.__lsShell.setTray(null); await new Promise(r => setTimeout(r, 250));
+    window.__lsShell.setTray('journal'); await new Promise(r => setTimeout(r, 400));
+    return window.__journal().entries[0];
+  });
+  check('LS-JOURNAL-R02 a typed inference carries the subject its producer gave it',
+    !!(climate && climate.sub && climate.sub.type === 'climate' && climate.sub.what === 'T'),
+    JSON.stringify(climate));
+
   /* F02: a banner's words go in as text and as an attribute, never as markup */
-  const HOSTILE = 'He said "the <b>war</b> ended" & <img src=x onerror="window.__pwned=1"> — twice.';
+  const HOSTILE = 'He said \"the <b>war</b> ended\" & <img src=x onerror=\"window.__pwned=1\"> — twice.';
   const hostile = await page.evaluate(async text => {
-    window.__journalReset();
     window.__banner(text, 'life');
     await new Promise(r => setTimeout(r, 400));
     window.__lsShell.setTray(null); await new Promise(r => setTimeout(r, 250));
@@ -123,29 +154,58 @@ module.exports = async (page, log) => {
       && hostile.pwned === false && hostile.children === 2 && hostile.entry && hostile.entry.sub === null),
     JSON.stringify({ ...hostile, text: hostile.text && hostile.text.slice(0, 60) }));
 
-  /* the plant: a Why? that always opens the same subject must be caught by the same detector */
-  const planted = await page.evaluate(async SAME => {
+  /* ---------------- world replacement (JOURNAL-R04) ----------------
+     The replacement goes through the product's own load route. Nothing calls a test reset: the frame's own world watcher
+     must clear the history, the seeded flag and the banner queue. The new world then carries the SAME numeric ids with
+     different causes, and a subject kept from the old world must not resolve to them. */
+  const before = await page.evaluate(() => {
+    const e = window.__journal().entries.find(x => x.lid === 901) || window.__journal().entries[0];
+    window.__lsShell.setTray(null);
+    return { lid: e.lid, text: e.text, sub: e.sub };
+  });
+  const replaced = await page.evaluate(async ({ NEW_TEXT }) => {
+    const txt = await (await fetch('/tests/fixtures/realms.s2w.txt')).text();
+    const o = await Saves.open(txt);
+    window.__save.restoreGame(o.g);
+    await new Promise(r => setTimeout(r, 1700));           /* the frame's own watcher runs within a second */
     const P = window.__planet;
-    P.ledger.e.push({ id: 905, k: 'founded', y: 40, text: SAME, t: 5, tn: 'Elm', c: [{ w: 'good soil' }] });
-    P.ledger.e.push({ id: 906, k: 'drought', y: 40, text: SAME, t: 6, tn: 'Fir', c: [{ w: 'no rain' }] });
-    P.events = [{ id: 905, text: SAME, year: 40 }, { id: 906, text: SAME, year: 40 }];
-    window.__journalReset();
-    window.__lsShell.setTray(null); await new Promise(r => setTimeout(r, 250));
-    window.__lsShell.setTray('journal'); await new Promise(r => setTimeout(r, 450));
-    const real = Story.show;
-    Story.show = sub => real({ type: 'event', id: 905 }, sub && sub.text);
+    P.ledger = P.ledger && Array.isArray(P.ledger.e) ? P.ledger : { n: 0, e: [] };
+    P.ledger.n = Math.max(P.ledger.n || 0, 902);
+    P.ledger.e.push({ id: 901, k: 'founded', y: Math.round(P.year), text: NEW_TEXT, t: 1, tn: 'Alder', c: [{ w: "the new world's own founding cause" }] });
+    P.ledger.e.push({ id: 902, k: 'plague', y: Math.round(P.year), text: NEW_TEXT, t: 2, tn: 'Beech', c: [{ w: "the new world's own plague cause" }] });
+    window.__lsShell.setTray('journal');
+    await new Promise(r => setTimeout(r, 700));
     const rows = [...document.querySelectorAll('#ls-journal-list li[data-j]')];
-    const click = i => new Promise(res => { (rows[i].querySelector('button.ls-why') || rows[i]).click();
-      setTimeout(() => res((window.__lastWhy || {}).sub), 400); });
-    const one = await click(0), two = await click(1);
+    const text = r => ((r.querySelector('.ls-jt') || {}).textContent || '');
+    return { entries: window.__journal().entries.map(e => ({ lid: e.lid, text: e.text, w: e.sub && e.sub.w })),
+      lids: rows.map(r => r.dataset.jlid || null),
+      oldRows: rows.filter(r => text(r) === 'The same words were shown twice.' || /quiet season|He said/.test(text(r))).length,
+      newRows: rows.filter(r => text(r) === NEW_TEXT).length, year: Math.round(P.year) };
+  }, { NEW_TEXT });
+  const a3 = await clickLid(902), b3 = await clickLid(901);
+  const seededRows = Object.fromEntries(replaced.entries.filter(e => e.lid !== null).map(e => [String(e.lid), e.text]));
+  check('LS-JOURNAL-R04 a replaced world clears the Journal, with no test reset involved',
+    !!(replaced.oldRows === 0 && replaced.newRows === 2 && replaced.lids.includes('902') && replaced.lids.includes('901')
+      && seededRows['902'] === NEW_TEXT && seededRows['901'] === NEW_TEXT && replaced.year > 100),
+    JSON.stringify({ oldRows: replaced.oldRows, newRows: replaced.newRows, lids: replaced.lids.filter(Boolean),
+      ledgerRows: replaced.entries.filter(e => e.lid !== null) }));
+  check('LS-JOURNAL-R04 the same numeric ids in the new world resolve to the new world\'s causes',
+    accepted([a3, b3], NEW), JSON.stringify({ ids: [a3 && a3.sub && a3.sub.id, b3 && b3.sub && b3.sub.id],
+      causes: NEW.map(x => x.cause) }));
+
+  const stale = await page.evaluate(async b => {
+    const real = Story.show, seen = [];
+    Story.show = (sub, lead) => { const ex = real(sub, lead); seen.push({ body: (document.querySelector('.st-why') || {}).innerText || '' }); return ex; };
+    Story.show(b.sub, b.text);
     Story.show = real;
-    return { one: one && one.id, two: two && two.id };
-  }, SAME);
-  check('LS-JOURNAL-F01 plant: a Why? that opens one subject for both rows is caught',
-    planted.one === planted.two && planted.one === 905,
-    JSON.stringify(planted));
+    return seen[0];
+  }, before);
+  check('LS-JOURNAL-R04 a subject kept from the old world never resolves against the new one',
+    !!(stale && /cause not recorded/i.test(stale.body) && !/the new world/.test(stale.body)),
+    JSON.stringify({ body: stale && stale.body && stale.body.slice(0, 200) }));
 
   await page.evaluate(() => { window.__lsShell.setTray(null); const c = document.querySelector('.st-why'); if (c) c.hidden = true; });
   log(pass + ' passed, ' + fail + ' failed');
   return { passed: pass, failed: fail };
 };
+

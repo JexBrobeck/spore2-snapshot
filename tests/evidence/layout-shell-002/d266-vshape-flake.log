@@ -1,0 +1,18 @@
+# DIR-D266: the v_shape (desktop) p90 timing bar on this host — the one check the tier still reports
+# Each block is W=1400 H=850 bun tests/serve.js tests/v_shape.js, run alone with nothing else going on.
+== run 1
+PASS Town view draws within budget with ruins and a composed work — expected p90 < 40 ms a frame, measured median 16.8 ms, p90 24.9 ms (frame wait)
+5 passed, 0 failed
+runner: 5 passed, 0 failed (logged counts) — ok: every check passed
+== run 2
+FAIL Town view draws within budget with ruins and a composed work — expected p90 < 40 ms a frame, measured median 16.3 ms, p90 59.8 ms (frame wait)
+4 passed, 1 failed
+runner: 4 passed, 1 failed (logged counts) — FAILED: 1 check(s) failed
+== run 3
+PASS Town view draws within budget with ruins and a composed work — expected p90 < 40 ms a frame, measured median 16.5 ms, p90 37.0 ms (frame wait)
+5 passed, 0 failed
+runner: 5 passed, 0 failed (logged counts) — ok: every check passed
+== run 4
+PASS Town view draws within budget with ruins and a composed work — expected p90 < 40 ms a frame, measured median 16.9 ms, p90 18.5 ms (frame wait)
+5 passed, 0 failed
+runner: 5 passed, 0 failed (logged counts) — ok: every check passed

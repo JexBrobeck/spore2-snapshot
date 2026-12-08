@@ -388,12 +388,15 @@
 
   // ---------- event banners ----------
   let jPush = null; /* the phone shell's Journal takes a copy of each banner; set when the shell is built */
+  /* DIR-D266 D: the subject is what the producer knows this banner is about — never a reading of its words. A world
+     token travels with it, so a ledger id from one world is never resolved against another world's ledger. */
+  const wOf = () => (window.Story && Story.worldOf ? Story.worldOf(window.__planet) : undefined);
   const queue = []; let showing = false, lastEv = null, lastStatT = null, lastStatYear = -1, lastSpecies = -1;
   let lastText = '', lastAt = 0;
-  function banner(text, kind) {
-    /* the subject is taken once, when the banner is raised, and carried with it */
-    const bsub = window.Story && Story.subjectForText ? Story.subjectForText(window.__planet, text) : null;
-    const now = performance.now(); if (text === lastText && now - lastAt < 20000) return; lastText = text; lastAt = now; if (jPush) jPush(text, kind); /* A-6: the Journal is a projection of what was shown, kept in this page only */ if (queue.length > 2) queue.shift();
+  function banner(text, kind, sub) {
+    /* the subject is taken once, when the banner is raised, and carried with it; it is the caller's, or none */
+    const bsub = sub || null;
+    const now = performance.now(); if (text === lastText && now - lastAt < 20000) return; lastText = text; lastAt = now; if (jPush) jPush(text, kind, bsub); /* A-6: the Journal is a projection of what was shown, kept in this page only */ if (queue.length > 2) queue.shift();
     queue.push({ text, kind, sub: bsub, lid: bsub && bsub.type === 'event' ? bsub.id : null }); if (!showing) { const kick = () => { if (fingerBusy()) { setTimeout(kick, 300); return; } if (!showing) nextBanner(); }; kick(); } }
   function nextBanner() { if (fingerBusy()) { setTimeout(nextBanner, 300); return; } const b = queue.shift(); if (!b) { showing = false; return; } showing = true; const d = el('div', 'fr-banner ' + (b.kind || '')); d.textContent = window.__tidy ? window.__tidy(b.text) : b.text; /* 1a-3: display copy only; b.text stays raw for the Why? lookup */ let hold = false;
     if (window.Story && b.kind !== 'info' && b.kind !== '' && b.kind !== 'goal') { const w = el('button', 'fr-why'); w.type = 'button'; w.textContent = 'Why?'; w.setAttribute('aria-label', 'Why? ' + b.text);
@@ -429,15 +432,19 @@
   function watch() {
     const P = window.__planet; if (!P) return;
     const e = P.events && P.events[0];
-    if (e && e !== lastEv) { if (lastEv !== null) { const fresh = []; for (const x of P.events) { if (x === lastEv) break; fresh.push(x); } for (const x of fresh.reverse()) { const k = KIND.find(y => y[0].test(x.text)); if (k) banner(x.text, k[1]); } } lastEv = e; } // every event since the last look; only the big ones get a banner, the rest stay in the feed
+    if (e && e !== lastEv) { if (lastEv !== null) { const fresh = []; for (const x of P.events) { if (x === lastEv) break; fresh.push(x); } for (const x of fresh.reverse()) { const k = KIND.find(y => y[0].test(x.text)); if (k) banner(x.text, k[1], null); } /* DIR-D266 D: a feed event carries no ledger id, so its banner says the cause was not recorded */ } lastEv = e; } // every event since the last look; only the big ones get a banner, the rest stay in the feed
     if (lastEv === null) lastEv = e || 0;
     // the global temperature: a banner when it has moved a whole degree since the last one
-    const st = P.stats; if (st && isFinite(st.meanT)) { if (lastStatT === null) lastStatT = st.meanT; else if (Math.abs(st.meanT - lastStatT) >= 1) { banner(`The global temperature of the planet has ${st.meanT > lastStatT ? 'increased' : 'decreased'} to ${st.meanT.toFixed(1)} °C`, st.meanT > lastStatT ? 'warm' : 'cool'); lastStatT = st.meanT; } }
+    const st = P.stats; if (st && isFinite(st.meanT)) { if (lastStatT === null) lastStatT = st.meanT; else if (Math.abs(st.meanT - lastStatT) >= 1) { banner(`The global temperature of the planet has ${st.meanT > lastStatT ? 'increased' : 'decreased'} to ${st.meanT.toFixed(1)} °C`, st.meanT > lastStatT ? 'warm' : 'cool', { type: 'climate', what: 'T', w: wOf() }); lastStatT = st.meanT; } }
     const nsp = (P.species || []).length + (P.animals || []).length + (P.fungi || []).length; if (lastSpecies >= 0 && nsp > lastSpecies + 2) banner(`${nsp - lastSpecies} new species have appeared`, 'life'); if (P.year !== lastStatYear) { lastSpecies = nsp; lastStatYear = P.year; }
   }
   setInterval(() => { if (!fingerBusy() && !document.hidden) watch(); }, 700);
   // a new planet (or a loaded save) starts the watch afresh
-  let lastPlanet = window.__planet; setInterval(() => { if (window.__planet !== lastPlanet) { lastPlanet = window.__planet; lastEv = null; lastStatT = null; lastSpecies = -1; } }, 1000);
+  let lastPlanet = window.__planet; setInterval(() => { if (window.__planet !== lastPlanet) { lastPlanet = window.__planet; lastEv = null; lastStatT = null; lastSpecies = -1;
+    /* DIR-D266 D: a replacement world starts with a clean Journal and an empty banner queue. Nothing shown or queued for
+       the old world keeps an id that could resolve against the new world's ledger, where that number names another event. */
+    jLog.length = 0; jSeeded = false; queue.length = 0; lastText = ''; if (dockBtns.journal) dockBtns.journal.dataset.dot = '0';
+    if (openName() === 'journal') paintJournal(); } }, 1000);
 
   // ---------- LAYOUT-SHELL-001 step 2: the permanent screen, the dock and the trays ----------
   /* SPEC-PHONE-LAYOUT-003 A1–A2 on a phone (≤520 px): the planet, one top line, one dock, and one tray at a
@@ -505,14 +512,13 @@
   /* DIR-D262 D/F01: every entry keeps its subject as structure, taken when the entry is recorded. A banner whose subject
      can be inferred keeps the inferred subject (its type and id); an entry that resolves to a ledger event keeps that
      event's stable ledger id. Nothing downstream re-reads the words to work out what an entry was about. */
-  const journalSub = text => {
-    const sub = (window.Story && Story.subjectForText) ? Story.subjectForText(window.__planet, text) : null;
-    return sub || null;
-  };
-  jPush = (text, kind) => {
+  /* DIR-D266 D: an entry keeps the subject its producer gave it. Nothing re-reads the words to work out what an entry
+     was about: a recorded event arrives with its ledger id, a typed inference with its own subject, and everything else
+     is recorded as having no subject at all. */
+  jPush = (text, kind, sub) => {
     if (!text) return;
-    const sub = journalSub(text);
-    jLog.unshift({ id: 'b' + (++jSeq), text: text, kind: kind || '', at: Date.now(), sub: sub, lid: sub && sub.type === 'event' ? sub.id : null });
+    const s = sub || null;
+    jLog.unshift({ id: 'b' + (++jSeq), text: text, kind: kind || '', at: Date.now(), sub: s, lid: s && s.type === 'event' ? s.id : null });
     if (jLog.length > 40) jLog.length = 40; /* bounded, in this page only, never in the save */
     if (openName() !== 'journal') dockBtns.journal.dataset.dot = '1';
   };
@@ -520,9 +526,12 @@
   let jSeeded = false;
   function paintJournal() {
     const P = window.__planet;
-    if (!jSeeded) { jSeeded = true; const ev = (P && P.events) || [];
-      for (const e of ev.slice(0, 12).reverse()) jLog.push({ id: 'e' + (++jSeq), text: e.text, kind: '', at: 0, year: e.year,
-        lid: e.id, sub: e.id !== undefined && e.id !== null ? { type: 'event', id: e.id } : null }); }
+    /* DIR-D266 D: the recorded events come from the cause ledger, carrying the ids they were written with. The feed's own
+       items hold no id, so they are not used here: an entry seeded from one could only be matched back by its words. */
+    if (!jSeeded) { jSeeded = true;
+      const ev = (window.Ledger && Ledger.entries) ? Ledger.entries(P) : [];
+      for (const e of ev.slice(-12).reverse()) jLog.push({ id: 'e' + (++jSeq), text: e.text, kind: '', at: 0, year: e.y,
+        lid: e.id, sub: { type: 'event', id: e.id, w: wOf() } }); }
     /* the rows are built as nodes: the entry's own words go in as text and as an attribute value, never parsed as markup */
     jList.textContent = '';
     if (!jLog.length) { const li = el('li', 'ls-jnone', 'Nothing has happened yet. Events appear here as they do.'); jList.appendChild(li); return; }
@@ -536,10 +545,9 @@
       li.appendChild(w); jList.appendChild(li);
     }
   }
-  /* handles for automated tests (as elsewhere in the build): the entries as recorded, and a reset so a test can seed
-     its own events before the journal is first painted */
+  /* a handle for automated tests (as elsewhere in the build): the entries as recorded, with the subject each one kept.
+     DIR-D266 D: there is no reset handle — a world replacement clears the history through the product's own watcher. */
   window.__journal = () => ({ seeded: jSeeded, entries: jLog.map(e => ({ id: e.id, lid: e.lid === undefined ? null : e.lid, text: e.text, sub: e.sub || null })) });
-  window.__journalReset = () => { jLog.length = 0; jSeeded = false; };
   /* the whole row asks Why? of its own subject, whichever part of it is tapped */
   /* DIR-D262 D/F01: the row asks Why? of its own subject. A recorded event opens by its ledger id, never by its words;
      an entry with no subject says the cause was not recorded instead of guessing from the text. */
@@ -547,7 +555,7 @@
     const row = ev.target.closest('li[data-j]'); if (!row || !window.Story) return;
     const e = jLog.find(x => x.id === row.dataset.j); if (!e) return;
     if (e.sub) return Story.show(e.sub, e.text);
-    if (e.lid !== undefined && e.lid !== null && Story.whyById) return Story.whyById(e.lid, e.text);
+    if (e.lid !== undefined && e.lid !== null && Story.whyById) return Story.whyById(e.lid, e.text, e.sub && e.sub.w);
     return Story.showUnrecorded(e.text); });
   // one tray at a time, and the opener gets focus back when it closes
   let openerEl = null;

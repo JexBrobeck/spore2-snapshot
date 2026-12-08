@@ -11,6 +11,7 @@
 //
 // The desktop geometry requirement is unchanged: at 1400 px the rail, the clock and the trail are the resting
 // furniture and are measured exactly as r3 measured them.
+const AUTH = require('../AI-COLLABORATION/preflight/layout-shell-001/ls-authority.js'); /* DIR-D266: the one authority oracle, shared with the harness (S-12.p9) */
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms));
   let pass = 0, fail = 0;
@@ -41,11 +42,17 @@ module.exports = async (page, log) => {
     const rail = document.querySelector('.fr-atlas'), time = document.querySelector('.fr-time'), crumbs = document.getElementById('crumbs');
     const R = rect(rail), T = rect(time), C = rect(crumbs);
     const zero = { l: 0, t: 0, r: 0, b: 0 };
+    /* DIR-D266 R2-R03: the rail's own leaf children are exposed to the desktop clipping check, not just the rail's box */
+    const leafClip = el => { if (!el) return null; const bad = [];
+      for (const e of el.querySelectorAll('*')) { if (!e.getClientRects().length || !(e.textContent || '').trim() || e.children.length) continue;
+        if (e.closest('.ls-sr') || e.clientWidth <= 4) continue;
+        if (e.scrollWidth > e.clientWidth + 1) bad.push({ cls: String(e.className || e.tagName), sw: e.scrollWidth, cw: e.clientWidth }); }
+      return { n: bad.length, bad: bad.slice(0, 6) }; };
     return {
       railTime: hit(R, T), railCrumbs: hit(R, C), crumbsTime: hit(C, T),
       positive: hit(R, R), negative: hit(R, zero),
       clip: [rail ? rail.scrollWidth > rail.clientWidth + 1 : null, crumbs ? crumbs.scrollWidth > crumbs.clientWidth + 1 : null],
-      w: innerWidth, rects: { R, T, C }
+      railChildren: leafClip(rail), w: innerWidth, rects: { R, T, C }
     };
   });
 
@@ -184,6 +191,7 @@ module.exports = async (page, log) => {
   check('Rect intersection detects an overlap at 1400px (positive control)', d.positive === true);
   check('Rect intersection ignores a separated pair at 1400px (negative control)', d.negative === false);
   check('The rail and the trail are not clipped at 1400px', d.clip[0] === false && d.clip[1] === false, JSON.stringify(d.clip));
+  check("The rail's own children do not clip their text at 1400px", !!(d.railChildren && d.railChildren.n === 0), JSON.stringify(d.railChildren));
 
   const nav = await page.evaluate(() => { const el = document.getElementById('crumbs'); return { role: el && el.getAttribute('role'), name: el && el.getAttribute('aria-label') }; });
   check('The trail is a named navigation landmark', nav.role === 'navigation' && /Location trail/.test(nav.name || ''), JSON.stringify(nav));
@@ -219,7 +227,10 @@ module.exports = async (page, log) => {
     return out;
   });
   check('The atlas rail states the world is running', /World running/.test(rail.running.text) && rail.running.st && rail.running.st.paused === false, JSON.stringify(rail.running));
-  check('Manual pause is attributed to the player', /World paused/.test(rail.byYou.text) && (rail.byYou.st && rail.byYou.st.reasons || []).includes('by you'), JSON.stringify(rail.byYou));
+  /* DIR-D266 R2-R03: the EXACT reason set, not "includes one of them" */
+  check('Manual pause is attributed to the player, with that as the only reason',
+    /World paused/.test(rail.byYou.text) && JSON.stringify((rail.byYou.st && rail.byYou.st.reasons) || []) === JSON.stringify(['by you']),
+    JSON.stringify(rail.byYou));
   check('A save hold is reported alongside the manual pause', (rail.hold.st && (rail.hold.st.reasons || []).join(' ').includes('while a save is written')) === true, JSON.stringify(rail.hold));
   check('Deep time is named in the rail', /deep time .+yr a step/.test(rail.deep.meta || '') && (rail.deep.st && rail.deep.st.deepTime > 0), JSON.stringify(rail.deep));
 
@@ -264,12 +275,13 @@ module.exports = async (page, log) => {
     const title = document.getElementById('sheet-title');
     const lb = sheet && sheet.getAttribute('aria-labelledby');
     /* the panel's own title is the name it carries: the sheet's own aria-label is built from it in frame.js */
-    return { tabName: tabName, label: sheet && sheet.getAttribute('aria-label'), labelledby: lb ? (document.getElementById(lb) || {}).textContent : null,
+    return { tabName: tabName, label: sheet && sheet.getAttribute('aria-label'), lbId: lb, labelledby: lb ? (document.getElementById(lb) || {}).textContent : null,
       title: title ? title.textContent : null, hidden: sheet ? sheet.hidden : null };
   });
   const panelName = String(panel.labelledby || panel.label || '').trim();
   const ownTitle = String(panel.title || panel.tabName || '').trim();
-  check('The panel is named by its own title', panel.hidden === false && !!ownTitle && panelName.includes(ownTitle), JSON.stringify(panel));
+  check('The panel is named by its own title', panel.hidden === false && !!ownTitle && panel.lbId === 'sheet-title'
+    && panel.labelledby === panel.title && panelName.includes(ownTitle), JSON.stringify(panel));
 
   /* ---------------- DIR-D262 E: the r2 claims r3 did not yet bind ----------------
      Each reading comes from the product's own authoritative state — window.__sys() for the bank, the saved world's hash
@@ -286,53 +298,70 @@ module.exports = async (page, log) => {
       && /land/.test(arm.raise.info.target || '') && /is armed: the next tap changes the world/.test(arm.raise.info.text || '')),
     JSON.stringify(arm.raise && arm.raise.info));
 
-  /* R2-F01: the authoritative bank, finite, armed -> unarmed, world unchanged — and a plant that spends */
+  /* ---------------- DIR-D266: the shared authoritative oracle, on a POPULATED world ----------------
+     R2's cancel and Escape claims are judged by the same oracle the harness uses for S-12.p9 (ls-authority.js): the whole
+     save picture hashed — `hash` kept — with only the named camera/viewport fields normalized, each justified there. A
+     populated fixture is loaded first and its census asserted, because an empty world makes any two readings equal. The
+     world is paused for the readings: a running world changes year and RNG between two reads. */
   await page.setViewportSize({ width: 430, height: 932 }); await s(600);
-  const f01 = await page.evaluate(async () => {
-    const w = ms => new Promise(r => setTimeout(r, ms));
-    const bank = () => window.__sys().bank;
-    /* a world digest from the product's own planet state — terrain, realms, species census. The year is excluded because
-       the world is running; the speed of time is not part of "unchanged by a cancel". */
-    const digest = () => { const P = window.__planet || {}; let elev = 0;
-      if (P.elev) for (let i = 0; i < P.elev.length; i += 512) elev = (elev + P.elev[i]) % 1000003;
-      return JSON.stringify({ rs: P.rs ? Array.from(P.rs).slice(0, 64) : null, elev,
-        species: (P.species || []).length + (P.animals || []).length + (P.fungi || []).length }); };
-    const notice = () => document.querySelector('.fr-arm');
-    window.__setTool('raise'); await w(1200);
-    const armed0 = window.__sys().tool, visible0 = !notice().hidden;
-    const bank0 = bank(), hash0 = digest();
-    const x = notice().querySelector('.fr-arm-x'); if (x) x.click(); await w(1100);
-    const bank1 = bank(), hash1 = digest();
-    return { bank0, bank1, hash0, hash1, armed0, armed1: window.__sys().tool, visible0, visible1: !notice().hidden,
-      finite: Number.isFinite(bank0) && Number.isFinite(bank1), source: 'window.__sys().bank' };
+  const seeded = await page.evaluate(async () => {
+    const txt = await (await fetch('/tests/fixtures/realms.s2w.txt')).text();
+    const o = await Saves.open(txt);
+    window.__save.restoreGame(o.g);
+    await new Promise(r => setTimeout(r, 1300));
+    const P = window.__planet;
+    return { species: (P.species || []).length + (P.animals || []).length + (P.fungi || []).length,
+      towns: (P.settlements || []).length, year: Math.round(P.year) };
   });
-  const cancelClean = v => !!(v && v.finite === true && v.armed0 === 'raise' && v.armed1 === 'inspect' && v.visible0 === true && v.visible1 === false
-    && v.bank1 === v.bank0 && v.hash1 === v.hash0);
-  check('R2-F01 an armed tool cancels from the authoritative bank: finite, unarmed again, world unchanged', cancelClean(f01), JSON.stringify(f01));
-  const f01plant = await page.evaluate(async () => {
-    const w = ms => new Promise(r => setTimeout(r, ms));
-    window.__setTool('raise'); await w(1200);
-    const notice = document.querySelector('.fr-arm'), x = notice.querySelector('.fr-arm-x');
-    /* the plant: this cancel spends. It is introduced on the authoritative reading window.__sys() reports, so the
-       detector sees exactly what a spending cancel looks like and has to reject it */
-    const realSys = window.__sys;
-    let spent = false;
-    x.addEventListener('click', () => { spent = true; }, { capture: true, once: true });
-    window.__sys = () => { const o = realSys(); if (spent) o.bank = o.bank - 250; return o; };
-    const bank0 = window.__sys().bank;
-    x.click(); await w(1100);
-    const bank1 = window.__sys().bank;
-    window.__sys = realSys;
-    return { bank0, bank1, spent, armed1: realSys().tool, hidden: notice.hidden };
-  });
-  const plantVerdict = { bank0: f01plant.bank0, bank1: f01plant.bank1, armed0: 'raise', armed1: f01plant.armed1,
-    visible0: true, visible1: !f01plant.hidden, hash0: 'plant', hash1: 'plant',
-    finite: Number.isFinite(f01plant.bank0) && Number.isFinite(f01plant.bank1) };
-  check('R2-F01 plant: a cancel that spends energy is caught by the same detector',
-    f01plant.spent === true && f01plant.bank1 !== f01plant.bank0 && cancelClean(plantVerdict) === false,
-    JSON.stringify({ plant: f01plant, verdict: cancelClean(plantVerdict) }));
-  await page.evaluate(() => window.__setTool('inspect')); await s(600);
+  check('R2 readings rest on a populated world', seeded.species > 0 && seeded.towns > 0, JSON.stringify(seeded));
+  const s0 = await page.evaluate(AUTH.SNAP, { pause: true, leave: true, settleMs: 900 });
+  check('R2 the paused world reads clean through the shared oracle',
+    s0.ok === true && s0.paused === true && Number.isFinite(s0.bank) && s0.species > 0 && s0.towns > 0 && AUTH.compare(s0, s0).ok === true,
+    JSON.stringify(s0));
+  /* the one acceptance predicate for a cancel: the bank is a real, finite reading and it did not move, the tool is down
+     again, the notice is gone, and the whole save picture is identical */
+  const cancelClean = v => !!(v && v.bankOk === true && v.armed0 === 'raise' && v.armed1 === 'inspect'
+    && v.visible0 === true && v.visible1 === false && v.same && v.same.ok === true);
 
+  /* R2-F01: armed, then cancelled through the product's own Cancel control, judged by the oracle */
+  const f01a = await page.evaluate(async () => {
+    window.__setTool('raise'); await new Promise(r => setTimeout(r, 1200));
+    const notice = document.querySelector('.fr-arm');
+    return { armed: window.__sys().tool, visible: !notice.hidden };
+  });
+  const f01Before = await page.evaluate(AUTH.SNAP, { settleMs: 300 });
+  await page.evaluate(() => { const x = document.querySelector('.fr-arm .fr-arm-x'); if (x) x.click(); });
+  await s(1100);
+  const f01After = await page.evaluate(AUTH.SNAP, { settleMs: 300 });
+  const f01b = await page.evaluate(() => ({ tool: window.__sys().tool, hidden: document.querySelector('.fr-arm').hidden }));
+  const f01v = { bankOk: Number.isFinite(f01Before.bank) && Number.isFinite(f01After.bank) && f01Before.bank === f01After.bank,
+    armed0: f01a.armed, armed1: f01b.tool, visible0: f01a.visible, visible1: !f01b.hidden, same: AUTH.compare(f01Before, f01After) };
+  check('R2-F01 an armed tool cancels from the authoritative bank: finite, unarmed again, world unchanged', cancelClean(f01v),
+    JSON.stringify({ verdict: f01v, before: f01Before, after: f01After }));
+
+  /* the plant: a cancel that spends 250. No product API spends on a cancel, so the spend is introduced on the
+     authoritative snapshot the oracle reads, and the detector must reject exactly what a spending cancel looks like. */
+  await page.evaluate(async () => { window.__setTool('raise'); await new Promise(r => setTimeout(r, 1200)); });
+  const plantBefore = await page.evaluate(AUTH.SNAP, { settleMs: 300 });
+  const planted = await page.evaluate(() => {
+    const real = window.__save.snapshotGame; let spent = false;
+    const x = document.querySelector('.fr-arm .fr-arm-x');
+    x.addEventListener('click', () => { spent = true; }, { capture: true, once: true });
+    window.__lsPlantSnap = real;
+    window.__save.snapshotGame = () => { const g = real(); if (spent) g.bank = g.bank - 250; return g; };
+    x.click();
+    return { clicked: true };
+  });
+  await s(1000);
+  const plantAfter = await page.evaluate(AUTH.SNAP, { settleMs: 300 });
+  const plantState = await page.evaluate(() => { window.__save.snapshotGame = window.__lsPlantSnap; delete window.__lsPlantSnap;
+    return { tool: window.__sys().tool, hidden: document.querySelector('.fr-arm').hidden }; });
+  const plantVerdict = { bankOk: plantBefore.bank === plantAfter.bank, armed0: 'raise', armed1: plantState.tool,
+    visible0: true, visible1: !plantState.hidden, same: AUTH.compare(plantBefore, plantAfter) };
+  check('R2-F01 plant: a cancel that spends energy is caught by the same detector',
+    planted.clicked === true && cancelClean(plantVerdict) === false && plantVerdict.same.diffs.includes('bank'),
+    JSON.stringify({ verdict: plantVerdict, diffs: plantVerdict.same.diffs }));
+  await page.evaluate(() => window.__setTool('inspect')); await s(500);
   /* R2-F02: behaviourally — the editor's own Set it down control arms the design tool, named, with its target */
   const f02 = await page.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
@@ -355,49 +384,56 @@ module.exports = async (page, log) => {
       && f02.after && f02.after.tool === 'inspect' && f02.after.hidden === true && f02.after.bank1 === f02.after.bank0),
     JSON.stringify(f02));
 
-  /* R2-F04: both targeting stages, and the limit the notice states: the first tap is committed and cancelling cannot
-     take it back. moveland is the two-stage tool; the first tap is a real map tap. */
-  const f04 = await page.evaluate(async () => {
-    const w = ms => new Promise(r => setTimeout(r, ms));
-    const notice = document.querySelector('.fr-arm');
-    const digest = () => { const P = window.__planet || {}; let elev = 0;
-      if (P.elev) for (let i = 0; i < P.elev.length; i += 512) elev = (elev + P.elev[i]) % 1000003;
-      return JSON.stringify({ rs: P.rs ? Array.from(P.rs).slice(0, 64) : null, elev,
-        species: (P.species || []).length + (P.animals || []).length + (P.fungi || []).length }); };
-    window.__setTool('moveland'); await w(1200);
-    const armed = { tool: window.__sys().tool, stage: !!(window.__atlasArm && window.__atlasArm.twoStage),
-      text: (notice.querySelector('.fr-arm-t') || {}).textContent };
-    const map = document.getElementById('map'), r = map.getBoundingClientRect();
-    const x = Math.round(r.left + r.width * 0.5), y = Math.round(r.top + r.height * 0.5);
-    for (const type of ['pointerdown', 'pointerup']) map.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 91, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, buttons: type === 'pointerdown' ? 1 : 0 }));
-    map.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
-    await w(1100);
-    const after1 = { tool: window.__sys().tool, stage: !!(window.__atlasArm && window.__atlasArm.twoStage), hidden: notice.hidden,
-      text: (notice.querySelector('.fr-arm-t') || {}).textContent, hash: digest(), bank: window.__sys().bank };
-    const xb = notice.querySelector('.fr-arm-x'), label = xb && xb.getAttribute('aria-label');
-    if (xb) xb.click(); await w(1100);
-    return { armed, after1, label, cancel: { tool: window.__sys().tool, hash: digest(), bank: window.__sys().bank } };
+  /* R2-F04 (DIR-D266 R2-R02): both targeting stages, driven by a REAL tap, with the instruction read before it, the
+     transition proven by the world itself (the first tap scoops land, so the save picture must move), the remaining-stage
+     instruction read after it, and the cancel judged by the shared oracle. moveland is the two-stage tool. */
+  const f04a = await page.evaluate(async () => {
+    window.__setTool('moveland'); await new Promise(r => setTimeout(r, 1200));
+    const notice = document.querySelector('.fr-arm'), map = document.getElementById('map'), r = map.getBoundingClientRect();
+    return { tool: window.__sys().tool, stage: !!(window.__atlasArm && window.__atlasArm.twoStage),
+      text: (notice.querySelector('.fr-arm-t') || {}).textContent, hidden: notice.hidden,
+      x: Math.round(r.left + r.width * 0.5), y: Math.round(r.top + r.height * 0.5) };
   });
+  const f04BeforeTap = await page.evaluate(AUTH.SNAP, { settleMs: 300 });
+  await page.touchscreen.tap(f04a.x, f04a.y);
+  await s(1200);
+  const f04b = await page.evaluate(() => { const notice = document.querySelector('.fr-arm');
+    return { tool: window.__sys().tool, stage: !!(window.__atlasArm && window.__atlasArm.twoStage),
+      text: (notice.querySelector('.fr-arm-t') || {}).textContent, hidden: notice.hidden,
+      label: (notice.querySelector('.fr-arm-x') || { getAttribute: () => null }).getAttribute('aria-label') }; });
+  const f04AfterTap = await page.evaluate(AUTH.SNAP, { settleMs: 300 });
+  const tapCmp = AUTH.compare(f04BeforeTap, f04AfterTap);
+  await page.click('.fr-arm .fr-arm-x');
+  await s(1100);
+  const f04c = await page.evaluate(() => ({ tool: window.__sys().tool, hidden: document.querySelector('.fr-arm').hidden }));
+  const f04After = await page.evaluate(AUTH.SNAP, { settleMs: 300 });
+  const cancelCmp = AUTH.compare(f04AfterTap, f04After);
   check('R2-F04 a two-stage tool keeps both stages and states that the first cannot be undone',
-    !!(f04.armed.stage === true && /next tap/.test(f04.armed.text || '') && f04.after1.stage === true
-      && /remaining tap/.test(f04.after1.text || '') && /cannot undo a land move/.test(f04.after1.text || '')
-      && /stops the remaining tap/.test(f04.label || '') && f04.cancel.tool === 'inspect'
-      && f04.cancel.hash === f04.after1.hash && f04.cancel.bank === f04.after1.bank),
-    JSON.stringify(f04));
-
-  /* R2-F05: runtime Escape puts a non-destructive armed tool down with the trays closed, and spends nothing */
+    !!(f04a.tool === 'moveland' && f04a.stage === true && /next tap/.test(f04a.text || '') && f04a.hidden === false
+      && f04b.tool === 'moveland' && f04b.stage === true && /remaining tap/.test(f04b.text || '')
+      && /cannot undo a land move/.test(f04b.text || '') && /stops the remaining tap/.test(f04b.label || '')
+      && tapCmp.ok === false && tapCmp.diffs.includes('hash')
+      && f04c.tool === 'inspect' && f04c.hidden === true && cancelCmp.ok === true),
+    JSON.stringify({ armed: f04a, afterFirstTap: f04b, firstTap: { diffs: tapCmp.diffs }, cancel: { ...f04c, same: cancelCmp } }));
+  /* R2-F05: runtime Escape puts a non-destructive armed tool down with the trays closed, spends nothing, and leaves the
+     whole save picture untouched — read by the shared oracle while the world is paused */
+  const f05Before = await page.evaluate(AUTH.SNAP, { settleMs: 300 });
   const f05 = await page.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms));
     if (window.__lsShell) window.__lsShell.setTray(null);
     await w(500);
     window.__setTool('quake'); await w(1200);
     return { armed: window.__sys().tool, tray: window.__lsShell ? window.__lsShell.openName() : null, bank: window.__sys().bank }; });
-  await page.keyboard.press('Escape'); await s(800);
+  await page.keyboard.press('Escape'); await s(900);
   const f05b = await page.evaluate(() => ({ tool: window.__sys().tool, hidden: document.querySelector('.fr-arm').hidden,
     bank: window.__sys().bank, dialog: !!window.__lsModal }));
+  const f05After = await page.evaluate(AUTH.SNAP, { settleMs: 300 });
+  const f05Cmp = AUTH.compare(f05Before, f05After);
   check('R2-F05 Escape at runtime puts a non-destructive armed tool down with the trays closed',
-    f05.armed === 'quake' && f05b.tool === 'inspect' && f05b.hidden === true && f05b.bank === f05.bank && f05b.dialog === false,
-    JSON.stringify({ before: f05, after: f05b }));
-
+    f05.armed === 'quake' && f05b.tool === 'inspect' && f05b.hidden === true && f05b.bank === f05.bank && f05b.dialog === false
+    && f05After.bank === f05Before.bank && f05Cmp.ok === true,
+    JSON.stringify({ before: f05, after: f05b, oracle: { diffs: f05Cmp.diffs } }));
+  const resumed = await page.evaluate(AUTH.RESUME, s0.wasPlaying);
+  check('R2 the play state the readings paused is put back', !resumed.wanted || resumed.playing === true, JSON.stringify(resumed));
   /* strengthened readings: a leaf child of the resting surfaces that clips its own text, and Enter crossing a view */
   const childClip = await page.evaluate(() => {
     const boxes = [document.querySelector('[data-topline]'), document.querySelector('footer.ls-dock'), document.querySelector('.fr-atlas')].filter(Boolean);

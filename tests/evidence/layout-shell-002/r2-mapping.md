@@ -44,6 +44,24 @@ Also strengthened: a leaf child of the resting surfaces that clips its own text,
 **different** view (not merely to the view the crumb names). r3 is registered in the full page tier at both widths
 (**R2-F06**) and is 57/57 at 430×932 and 57/57 at 1400×850.
 
+## DIR-D266: the oracle, and the three claims that were still thin
+
+AUD-D266 replaced every private authority reading with **one** oracle (`AI-COLLABORATION/preflight/layout-shell-001/ls-authority.js`),
+shared with the harness's `S-12.p9`: the whole save picture hashed, `hash` **kept**, only named camera/viewport fields
+normalized (and a measurement, `d266-authority-probe.log`, shows this snapshot carries none of them). Readings are taken
+on a **populated** fixture with the world paused, so an empty world can no longer make two readings equal.
+
+| r2 claim | DIR-D266 reading | verdict |
+| --- | --- | --- |
+| Cancelling spends nothing | **R2-F01** on the shared oracle: bank finite and unchanged, armed → unarmed, the whole picture identical; the plant (a cancel that spends 250) is rejected by the same predicate | **bound + planted** |
+| A two-stage tool describes both taps | **R2-F04** with a **real** first tap: first-stage instruction → tap → remaining-stage instruction, the transition **proven** by the picture's hash moving, then cancelling checked against the picture the first stage left | **bound** |
+| Manual pause is attributed to the player | **R2-F03**: the reason set is **exactly** `["by you"]` | **bound, exact** |
+| The panel is named by its own title | the sheet's `aria-labelledby` is `sheet-title`, its text is the panel's title, and the tab's name is in it | **bound** |
+| Escape disarms without applying an effect | **R2-F05** on the shared oracle: `quake` → `inspect`, notice gone, no dialog, bank and picture unchanged | **bound** |
+| The rail is not truncated | `DESKTOP()` now exposes the rail's **leaf children** and checks each for clipped text (not just the rail's box) | **bound** |
+
+`v_visual005_r3` is therefore **61/61 at 430×932 and 61/61 at 1400×850** after DIR-D266.
+
 **Verdict: every r2 claim now binds.** Fifteen are asserted (thirteen of them in
 `v_visual005_r3`, which is 57/57 at 430×932 and 57/57 at 1400×850 after DIR-D262), one is superseded, and
 one was already bound by `v_l09`/`S-03`. r2 can retire.

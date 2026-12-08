@@ -58,8 +58,11 @@ module.exports = async (page, log) => {
   await page.screenshot({ path: '/tmp/story_sheet.png' });
   await page.evaluate(() => document.querySelector('.st-close').click());
   // 7. banner Why?
-  const ban = await page.evaluate(async () => { const P = __planet, a = P.animals[0]; __banner(`${a.name} died out`, 'loss'); await new Promise(r => setTimeout(r, 300)); for (let i = 0; i < 100 && ![...document.querySelectorAll('.fr-banner')].some(d => d.textContent.includes(a.name + ' died out')); i++) await new Promise(r => setTimeout(r, 250)); const b = [...document.querySelectorAll('.fr-banner')].filter(d => d.textContent.includes(a.name + ' died out')).map(d => d.querySelector('.fr-why'))[0]; if (!b) return { btn: false }; b.click(); await new Promise(r => setTimeout(r, 150)); const o = document.querySelector('.st-why'); const res = { btn: true, open: !o.hidden, sub: window.__lastWhy && window.__lastWhy.sub, name: a.name, towns: P.settlements.map(x => x.name).join(',') }; o.hidden = true; return res; });
-  check('Banners carry a Why? that opens the matching explanation', ban.btn && ban.open && ban.sub && ban.sub.type === 'animal', JSON.stringify(ban));
+  const ban = await page.evaluate(async () => { const P = __planet, a = P.animals[0]; __banner(`${a.name} died out`, 'loss'); await new Promise(r => setTimeout(r, 300)); for (let i = 0; i < 100 && ![...document.querySelectorAll('.fr-banner')].some(d => d.textContent.includes(a.name + ' died out')); i++) await new Promise(r => setTimeout(r, 250)); const b = [...document.querySelectorAll('.fr-banner')].filter(d => d.textContent.includes(a.name + ' died out')).map(d => d.querySelector('.fr-why'))[0]; if (!b) return { btn: false }; b.click(); await new Promise(r => setTimeout(r, 150)); const o = document.querySelector('.st-why'); const res = { btn: true, open: !o.hidden, sub: window.__lastWhy && window.__lastWhy.sub, txt: o.innerText.slice(0, 240), name: a.name, towns: P.settlements.map(x => x.name).join(',') }; o.hidden = true; return res; });
+  /* DIR-D266 D: a banner has no word-inferred subject any more. This one is raised by the harness with no producer subject,
+   which is exactly what a feed event's banner is, so its Why? must open the sheet and say the cause was not recorded —
+   never invent one from the words. */
+  check('A banner\'s Why? opens the sheet and reports that no cause was recorded', ban.btn && ban.open && !ban.sub && /cause not recorded/.test(ban.txt || ''), JSON.stringify(ban));
   // 8. readouts
   await openTray(page, 'world');
   await page.click('.fr-icon[data-tab="planet"]'); await s(1200);

@@ -31,6 +31,7 @@ const CA3 = path.join(__dirname, 'c-a3-inventory.json');
 const INVENTORY = path.join(__dirname, 'requirements-inventory.json');
 const ORACLES = require('./ls-oracles.js');
 const GESTURES = require('./ls-gestures.js');
+const AUTH = require('./ls-authority.js'); /* DIR-D266: the one authority oracle, shared with VISUAL-005 r3 */
 const SLEEP = ms => new Promise(r => setTimeout(r, ms));
 const SUITES = {
   v_continue: path.join(ROOT, 'tests/v_continue.js'),
@@ -514,6 +515,18 @@ module.exports = async (page, log, meta) => {
           d.textContent = 'Goal reached: planted banner that never expires'; host.appendChild(d); };
         pin(); new MutationObserver(pin).observe(document.body, { childList: true, subtree: true });
         return done('a banner that never expires', true); }
+      /* DIR-D266 S12-R01: a mutation to a record the OLD oracle never sampled — one settlement's population — made only
+         while the wide screen is up, so the two phone boundaries are clean and the desktop boundary must catch it. */
+      case 'snapsettle': {
+        let fired = 0;
+        const iv = setInterval(() => {
+          if (innerWidth < 700) return; const P = window.__planet; const st = ((P && P.settlements) || [])[0];
+          if (!st) return; st.pop = (st.pop || 0) + 1; fired++;
+          if (window.__lsPlantInfo) { window.__lsPlantInfo.fired = fired; window.__lsPlantInfo.installed = true; }
+        }, 400);
+        window.__lsPlantInfo = { id, installed: true, pending: true, fired: 0, timer: !!iv,
+          note: 'one settlement field mutated while the wide screen is up (dormant on a phone, as the check needs)' };
+        return window.__lsPlantInfo.note; }
       case 'n08': { document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-danger="Kill species"]');
         if (!b || b.dataset.danger === 'asked') return; e.stopImmediatePropagation(); e.preventDefault();
         const l = b.dataset.danger; b.dataset.danger = 'asked'; try { b.click(); } finally { b.dataset.danger = l; } }, true); return done('Kill species arms directly, with no confirmation', true); }
@@ -646,11 +659,12 @@ module.exports = async (page, log, meta) => {
      the banner queue drained — because on a mature world the queue keeps a message up almost continuously and a
      transient goal banner then reads as permanent chrome. Pausing stops new goals; the wait lets what is already queued
      expire. A banner that never expires is still in the census and still fails. */
-  /* DIR-D262 A: the drain bound is derived from the queue that actually exists, not a flat timeout. frame.js keeps at
-     most three messages (`if (queue.length > 2) queue.shift()`), each shown for at most 5.2 s (the Why? hold) plus a
-     260 ms fade, and each removal waits for the lift, so the bound is capacity × hold + removal, with headroom. */
-  const QUEUE_CAP = 3, BANNER_HOLD_MS = 5200, BANNER_OUT_MS = 260;
-  const DRAIN_BOUND_MS = QUEUE_CAP * BANNER_HOLD_MS + BANNER_OUT_MS + 1500;
+  /* DIR-D262 A, corrected by DIR-D266 S01-R01: the drain bound is derived from the queue that actually exists, not a
+     flat timeout. frame.js keeps at most three messages (`if (queue.length > 2) queue.shift()`) AND shows one, so four
+     banners can be outstanding; each is held for at most 5.2 s (the Why? hold) plus a 260 ms fade, and each removal
+     waits for the lift, so the bound is 4 × (hold + removal) + 1500 ms of headroom = 23,340 ms. */
+  const QUEUE_CAP = 4, BANNER_HOLD_MS = 5200, BANNER_OUT_MS = 260;
+  const DRAIN_BOUND_MS = QUEUE_CAP * (BANNER_HOLD_MS + BANNER_OUT_MS) + 1500;
   const pausedForCensus = await rq(() => { const b = document.getElementById('play'); if (!b) return { found: false };
     const was = b.getAttribute('aria-pressed') === 'true'; if (was) b.click();
     return { found: true, wasPlaying: was, nowPaused: b.getAttribute('aria-pressed') !== 'true' }; });
@@ -663,7 +677,7 @@ module.exports = async (page, log, meta) => {
   /* every census read happens while paused, including the retries */
   let chrome = await rq(() => window.__ls.chromeViolations());
   const censusRounds = [{ round: 0, n: chrome.length }];
-  for (let round = 1; round < 4 && chrome.some(v => /\.fr-banner/.test(v.tag)); round++) {
+  for (let round = 1; round < 4 && chrome.some(v => /\bfr-banner\b/.test(v.tag)) /* DIR-D266 S01-R01: the old pattern carried a literal backspace, so this retry never ran */; round++) {
     await rq(async bound => { const sleep = ms => new Promise(r => setTimeout(r, ms)); const t0 = performance.now();
       while (performance.now() - t0 < bound) { if (![...document.querySelectorAll('.fr-banner')].filter(e => e.getClientRects().length).length) return true; await sleep(250); }
       return false; }, DRAIN_BOUND_MS);
@@ -1737,9 +1751,12 @@ module.exports = async (page, log, meta) => {
         notice: !!window.__atlasArm, tool: window.__sys ? __sys().tool : null }));
       const keyArm = await unarmedNow();
       const keyUnarmed = !keyArm.anyDanger && !keyArm.notice;
+      /* DIR-D266 S09: the armed TOOL is not merely "not this action": it is the same unarmed selection the baseline holds */
+      const keyToolSame = keyArm.tool === base.tool;
       /* DIR-D262 F09: a confirmation control is open WITH nothing armed — the old acceptance took either one. */
-      merge('S-09.' + key + '.activation', !!(named && trapped && keyUnarmed),
-        J({ nm, dialog: d1, named, trapped, armed: keyArm, unarmed: keyUnarmed, note: 'the confirmation must open, be named for this action, hold focus, and leave the tool unarmed' }));
+      merge('S-09.' + key + '.activation', !!(named && trapped && keyUnarmed && keyToolSame),
+        J({ nm, dialog: d1, named, trapped, armed: keyArm, unarmed: keyUnarmed, toolSame: keyToolSame, baselineTool: base.tool,
+          note: 'the confirmation must open, be named for this action, hold focus, leave the tool unarmed, and leave the tool as the baseline found it' }));
       /* DIR-D249 F07: the dialog needs an accessible name of its own, asserted rather than recorded */
       const accName = await rq(() => { const m = window.__lsModal; if (!m) return null;
         const lb = m.getAttribute('aria-labelledby');
@@ -1802,6 +1819,11 @@ module.exports = async (page, log, meta) => {
       for (let k = 0; k < 3; k++) { const down = await rq(() => { const d = document.querySelector('[data-danger="Kill species"]'); return d ? d.getAttribute('aria-pressed') : null; });
         if (!/true/.test(String(down))) break; await page.keyboard.press('Escape'); await page.waitForTimeout(420); }
       await page.keyboard.press('Escape'); await page.waitForTimeout(420);
+      /* DIR-D266 S09: the confirmation the real tap opened is actually gone before the purity reading is taken */
+      const touchClosed = await rq(() => { const L = window.__ls; const m = document.querySelector('.fr-confirm');
+        return { modal: !!(m && L.vis(m)) || !!(window.__lsModal && L.vis(window.__lsModal)) }; });
+      merge('S-09.' + key + '.touchDismiss', transport === 'touch' && touchClosed.modal === false,
+        J({ touchClosed, note: 'the confirmation opened by the real tap is dismissed, not left behind for the next page' }));
       const afterTouch = await snapBase();
       /* DIR-D262 F09: the tap no longer arms anything, so the tool is part of the comparison like every other field */
       merge('S-09.' + key + '.touchPurity', transport === 'touch' && purityOk(baseT, afterTouch), J({ transport, base: baseT, afterTouch, note: 'hash, RNG, year, energy, activations, armed tool and probe compared across the whole touch path' }));
@@ -1881,8 +1903,8 @@ module.exports = async (page, log, meta) => {
     merge('S-09.paths', retireOk ? true : null, J({ note: 'per-control results below; this row no longer stands alone for the retiring tools' }));
     check('S-09 every destructive path is keyboard-first, named, trapped, cancellable and reversible',
       ['S-09.paths', 'S-09.name', 'S-09.trap', 'S-09.cancel', 'S-09.escape',
-       'S-09.kill.reachKeys', 'S-09.kill.shiftTab', 'S-09.kill.reachTouch', 'S-09.kill.activation', 'S-09.kill.name', 'S-09.kill.trap', 'S-09.kill.escapePath', 'S-09.kill.cancel', 'S-09.kill.purity', 'S-09.kill.touchPurity',
-       'S-09.wipe.reachKeys', 'S-09.wipe.shiftTab', 'S-09.wipe.reachTouch', 'S-09.wipe.activation', 'S-09.wipe.name', 'S-09.wipe.trap', 'S-09.wipe.escapePath', 'S-09.wipe.cancel', 'S-09.wipe.purity', 'S-09.wipe.touchPurity'],
+       'S-09.kill.reachKeys', 'S-09.kill.shiftTab', 'S-09.kill.reachTouch', 'S-09.kill.activation', 'S-09.kill.name', 'S-09.kill.trap', 'S-09.kill.escapePath', 'S-09.kill.cancel', 'S-09.kill.purity', 'S-09.kill.touchPurity', 'S-09.kill.touchDismiss',
+       'S-09.wipe.reachKeys', 'S-09.wipe.shiftTab', 'S-09.wipe.reachTouch', 'S-09.wipe.activation', 'S-09.wipe.name', 'S-09.wipe.trap', 'S-09.wipe.escapePath', 'S-09.wipe.cancel', 'S-09.wipe.purity', 'S-09.wipe.touchPurity', 'S-09.wipe.touchDismiss'],
       J({ inventory: inv, paths }));
   }
 
@@ -1895,33 +1917,32 @@ module.exports = async (page, log, meta) => {
     await page.waitForTimeout(1200);
     await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
     await page.waitForTimeout(700);
-    /* the world itself, not the save snapshot: that hash carries the viewport and camera, which a resize must change */
+    /* the world's own readings (energy, year, seed, census), kept beside the shared oracle and used by P06 */
     const world = () => rq(() => { const a = window.__ls.authority(); const P = window.__planet;
       let elev = 0; if (P && P.elev) for (let i = 0; i < P.elev.length; i += 512) elev = (elev + P.elev[i]) % 1000003;
       return { rs: a ? a.rs : null, bank: a && a.bank, year: P ? Math.round(P.year) : null, seed: P ? P.seed : null,
         species: P ? (P.species || []).length + (P.animals || []).length + (P.fungi || []).length : null, elev }; });
     const armedList = () => rq(() => [...document.querySelectorAll('[data-tool][aria-pressed="true"]')].map(e => e.dataset.tool).filter(t => t !== 'inspect'));
-    /* DIR-D262 C/F02: the authoritative snapshot, taken BEFORE any navigation and repeated at every boundary. The only
-       exclusions are named presentation settings: the save hash (it carries the viewport and the camera, which a resize
-       must change) and the view name. Everything else the authority reports is compared, and the armed state with it. */
-    const PRESENTATION_KEYS = ['hash', 'view'];
-    const snapAll = async () => { const w = await world();
-      const a = await rq(skip => { const A = window.__ls.authority() || {}; const out = {};
-        for (const k of Object.keys(A)) if (!skip.includes(k)) out[k] = A[k];
-        return { auth: out, armed: [...document.querySelectorAll('[data-tool][aria-pressed="true"]')].map(e => e.dataset.tool).filter(t => t !== 'inspect'),
-          dangerArmed: [...document.querySelectorAll('[data-danger]')].filter(d => d.getAttribute('aria-pressed') === 'true').map(d => d.dataset.danger) }; }, PRESENTATION_KEYS);
-      return { world: w, auth: a.auth, armed: a.armed, dangerArmed: a.dangerArmed }; };
-    /* both hosted nodes, probed the same way: identity, parent and position among its siblings */
-    const nodeProbe = () => rq(() => { const p = (sel, stashed) => { const e = (stashed && window.__dn) ? window.__dn : document.querySelector(sel);
-        if (!e) return { found: false };
-        const par = e.parentElement;
-        return { found: true, identity: (stashed && window.__dn) ? (e === window.__dn) : true, cls: String(e.className || ''),
-          parent: par ? (par.className || par.tagName) : null, idx: par ? [...par.children].indexOf(e) : -1,
-          last: par ? par.lastElementChild === e : false, siblings: par ? par.children.length : 0,
-          inPlanet: !!e.closest('[data-tabpanel="planet"]'), inTray: !!(e.closest('.ls-tray') && e.closest('.ls-tray').dataset.tray) }; };
-      return { tools: p('#tools', false), danger: p('.fr-danger', true) }; });
-    const snap0 = await snapAll();
-    const nodes0 = await nodeProbe();
+    const dangerList = () => rq(() => [...document.querySelectorAll('[data-danger]')].filter(d => d.getAttribute('aria-pressed') === 'true').map(d => d.dataset.danger));
+    /* DIR-D266 C/F02 + S12-R01: the ONE authority oracle (ls-authority.js), the same one VISUAL-005 r3 uses. It hashes
+       the whole save picture — every field, `hash` included — normalizes only the named camera/viewport fields (each
+       justified in that file), and carries the bank, the year, the RNG digest and the census beside it. The world is
+       paused for the whole round trip, because a running world changes between two reads and then nothing is comparable. */
+    const snapAll = () => rq(AUTH.SNAP, { settleMs: 260 });
+    /* S12-R03: a populated fixture, asserted before anything is sampled. An empty world makes every boundary trivially
+       equal, so species and settlements must both be non-zero first. */
+    const populated = await rq(async fx => {
+      const txt = await (await fetch(fx)).text();
+      const o = await Saves.open(txt);
+      window.__save.restoreGame(o.g);
+      await new Promise(r => setTimeout(r, 900));
+      const P = window.__planet;
+      return { applied: true, year: Math.round(P.year), seed: P.seed,
+        species: (P.species || []).length + (P.animals || []).length + (P.fungi || []).length, towns: (P.settlements || []).length };
+    }, fixture);
+    const snap0 = await rq(AUTH.SNAP, { pause: true, leave: true, settleMs: 1100 });
+    const nodes0 = await rq(AUTH.NODE_SAMPLE, 'phone');
+    const armed0 = await armedList(); const dangerArmed0 = await dangerList();
     await rq(() => window.__lsShell.setTray('experiment')); await s(800);
     const base = await world();
     const armedOnOpen = await armedList();
@@ -1952,7 +1973,8 @@ module.exports = async (page, log, meta) => {
     const deskArmed = await armedList();
     const deskWorld = await world();
     const snapDesktop = await snapAll();
-    const nodesDesktop = await nodeProbe();
+    const nodesDesktop = await rq(AUTH.NODE_SAMPLE, 'desk');
+    const dangerArmedDesk = await dangerList();
     await page.setViewportSize({ width: vp0.width, height: vp0.height }); await s(1000);
     const back = await rq(() => { const t = window.__tn, cur = document.getElementById('tools');
       const par = t && t.parentElement;
@@ -1962,7 +1984,11 @@ module.exports = async (page, log, meta) => {
     const backArmed = await armedList();
     const after = await world();
     const snapBack = await snapAll();
-    const nodesBack = await nodeProbe();
+    const nodesBack = await rq(AUTH.NODE_SAMPLE, 'back');
+    const dangerArmedBack = await dangerList();
+    /* S12-R02: one identity oracle for BOTH hosted nodes — the element, its parent and its whole sibling list, by
+       node reference, between the two phone boundaries */
+    const nodeCmp = await rq(AUTH.NODE_COMPARE, ['phone', 'back']);
     /* P07: another tool still works after the round trip */
     await rq(() => window.__lsShell.setTray('experiment')); await s(800);
     const raise = await rq(() => { const b = document.querySelector('[data-tool="raise"]'); if (!b || !window.__ls.vis(b)) return { offered: false };
@@ -1973,32 +1999,45 @@ module.exports = async (page, log, meta) => {
     assert('S-12.p3', before.count === 1 && desktop.same === true && back.same === true && desktop.count === 1 && back.count === 1,
       J({ before, desktop, back, note: 'the same node across both resizes, never a copy' }));
     assert('S-12.p4', desktop.inToolsPanel === true && back.inTray === true && back.last === true, J({ desktop, back, note: 'each mode owns it again: the Tools panel on a wide screen, the Experiment tray on a phone' }));
-    assert('S-12.p5', desktop.count === 1 && back.count === 1, J({ before, back, note: 'the original parent and its original last position' }));
+    assert('S-12.p5', desktop.count === 1 && back.count === 1, J({ before, back, note: 'one node carries the id at every boundary, never a copy (the parent and sibling REFERENCES are compared in P08)' }));
         assert('S-12.p6', J(base) === J(deskWorld) && J(base) === J(after),
       J({ base, deskWorld, after, note: 'world hash, energy and year are identical across the whole round trip' }));
     assert('S-12.p7', !!(raise.offered && raise.armed === 'true') && raisedOff.length === 0,
       J({ raise, raisedOff, note: 'another tool still arms after the round trip, and goes down again' }));
-    /* C/F01: the second hosted node gets the same treatment through the same resize — identity, parent, sibling order */
-    const dangerOk = !!(nodes0.danger.found && nodesDesktop.danger.found && nodesBack.danger.found)
-      && nodes0.danger.identity === true && nodesDesktop.danger.identity === true && nodesBack.danger.identity === true
-      && nodes0.danger.inPlanet === true && nodesDesktop.danger.inPlanet === false && nodesBack.danger.inPlanet === true
-      && nodes0.danger.parent === nodesBack.danger.parent && nodes0.danger.idx === nodesBack.danger.idx
-      && nodes0.danger.siblings === nodesBack.danger.siblings
-      && nodesDesktop.danger.inTray === false && nodesDesktop.danger.parent === 'tabpanel';
+    /* C/F01 + S12-R02: BOTH hosted nodes through the same resize, read by one oracle. Each boundary queries the element
+       mounted at that moment, requires it to be unique and connected, and keeps the element, its parent and its whole
+       sibling list as NODE REFERENCES. The verdict compares those references; class names never decide it. */
+    const deskIdentity = !!(nodesDesktop.tools.unique && nodesDesktop.danger.unique && nodesDesktop.tools.connected
+      && nodesDesktop.danger.connected && nodesDesktop.tools.found === 1 && nodesDesktop.danger.found === 1);
+    const dangerOk = !!(nodeCmp.ok === true && deskIdentity
+      && populated.species > 0 && populated.towns > 0
+      && nodes0.tools.unique && nodes0.danger.unique && nodesBack.tools.unique && nodesBack.danger.unique
+      && nodes0.tools.connected && nodes0.danger.connected && nodesBack.tools.connected && nodesBack.danger.connected
+      && nodes0.tools.tray === 'experiment' && nodesBack.tools.tray === 'experiment' && nodesDesktop.tools.tray === null && nodesDesktop.tools.panel === 'tools'
+      && nodes0.danger.panel === 'planet' && nodesBack.danger.panel === 'planet' && nodesDesktop.danger.tray === null && nodesDesktop.danger.panel === 'life');
     assert('S-12.p8', dangerOk,
-      J({ phone: nodes0.danger, desktop: nodesDesktop.danger, back: nodesBack.danger,
-        note: 'the retiring controls box is the same node before, during and after, restored to the same parent at the same position' }));
-    /* C/F02: the same authoritative snapshot at every boundary, armed state included */
-    const same = (x, y) => J(x) === J(y);
-    const snapOk = !!snap0 && same(snap0.world, snapDesktop.world) && same(snap0.world, snapBack.world)
-      && same(snap0.auth, snapDesktop.auth) && same(snap0.auth, snapBack.auth)
-      && snap0.armed.length === 0 && snapDesktop.armed.length === 0 && snapBack.armed.length === 0
-      && snap0.dangerArmed.length === 0 && snapDesktop.dangerArmed.length === 0 && snapBack.dangerArmed.length === 0;
+      J({ compare: nodeCmp, phone: { tools: nodes0.tools, danger: nodes0.danger },
+        desktop: { tools: nodesDesktop.tools, danger: nodesDesktop.danger }, back: { tools: nodesBack.tools, danger: nodesBack.danger },
+        populated: { species: populated.species, towns: populated.towns },
+        note: 'one node per boundary for both #tools and the Danger box: unique, connected, and back in the SAME parent at the same index among the same siblings by node reference' }));
+    /* C/F02 + S12-R01: the shared authoritative digest at every boundary, the hash kept, only the named camera/viewport
+       fields normalized, with the armed state asserted at every boundary as well. */
+    const p9a = AUTH.compare(snap0, snapDesktop), p9b = AUTH.compare(snap0, snapBack);
+    const snapOk = !!(snap0.ok && snapDesktop.ok && snapBack.ok && p9a.ok && p9b.ok
+      && populated.species > 0 && populated.towns > 0 && snap0.species > 0 && snap0.towns > 0
+      && armed0.length === 0 && deskArmed.length === 0 && backArmed.length === 0
+      && dangerArmed0.length === 0 && dangerArmedDesk.length === 0 && dangerArmedBack.length === 0);
     assert('S-12.p9', snapOk,
-      J({ before: snap0, desktop: snapDesktop, back: snapBack, excluded: PRESENTATION_KEYS,
-        note: 'authority (minus the named presentation settings), the world digest and the armed state, identical at every boundary' }));
-    check('S-12 placement survives one in-page phone → desktop → phone resize', ['S-12.p1', 'S-12.p2', 'S-12.p3', 'S-12.p4', 'S-12.p5', 'S-12.p6', 'S-12.p7', 'S-12.p8', 'S-12.p9'],
-      J({ base, before, desktop, back }));
+      J({ before: snap0, desktop: snapDesktop, back: snapBack, diffs: { desktop: p9a.diffs, back: p9b.diffs }, oracle: AUTH.VERSION,
+        normalized: AUTH.NORMALIZED.map(x => x[0]), populated: { species: populated.species, towns: populated.towns },
+        armedAt: { phone: armed0, desk: deskArmed, back: backArmed },
+        dangerArmedAt: { phone: dangerArmed0, desk: dangerArmedDesk, back: dangerArmedBack },
+        note: 'the whole save picture hashed (hash kept), only the named camera/viewport fields normalized, plus bank, year, RNG and census — identical at every boundary, nothing armed' }));
+    const resumed = await rq(AUTH.RESUME, snap0.wasPlaying);
+    assert('S-12.populated', phone ? populated.species > 0 && populated.towns > 0 : null,
+      J({ populated, resumed, note: 'a populated fixture is asserted before anything is measured: an empty world makes every boundary trivially equal' }));
+    check('S-12 placement survives one in-page phone → desktop → phone resize', ['S-12.populated', 'S-12.p1', 'S-12.p2', 'S-12.p3', 'S-12.p4', 'S-12.p5', 'S-12.p6', 'S-12.p7', 'S-12.p8', 'S-12.p9'],
+      J({ base, before, desktop, back, resumed }));
   }
 
   const ca3 = (() => { try { return JSON.parse(fs.readFileSync(CA3, 'utf8')); } catch (e) { return null; } })();

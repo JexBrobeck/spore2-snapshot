@@ -25,7 +25,7 @@ const PAGES = {
   quick: [['v_smoke'], ['v_saves'], ['v_save_safety'], ['v_save_safety_recovery'], ['v_watch'], ['v_frame3'], ['v_story'], ['v_ledger'], ['v_shape'], ['v_tellings'], ['v_advice'], ['v_folk'], ['v_know'], ['v_market'], ['v_units']],
   full: [['v_smoke'], ['v_clock'], ['v_watch'], ['v_watch_purity'], ['v_saves'], ['v_save_safety'], ['v_save_safety_recovery'], ['v_gate53'], ['v_edio'], ['v_editor'], ['v_frame3'], ['v_panel'], ['v_b47'], ['v_b48', { Q: '' }], ['v_ground'], ['v_startload'], ['v_minimap'], ['v_fixtures'], ['v_lab'], ['v_story'], ['v_goals'], ['v_ledger'], ['v_shape'], ['v_tellings'], ['v_advice'], ['v_folk'], ['v_know'], ['v_market'], ['v_units'],
     ['v_frame3', D], ['v_saves', D], ['v_save_safety', D], ['v_save_safety_recovery', D], ['v_continue'], ['v_continue', D], ['v_edio', D], ['v_lab', D], ['v_story', D], ['v_goals', D], ['v_ledger', D], ['v_shape', D], ['v_tellings', D], ['v_xss'], ['v_danger_guard'], ['v_danger_guard', D], ['v_battle_watch'], ['v_battle_watch', D], ['v_stepclock'], ['v_3d'], ['v_3d_loss'], ['v_3d', D], ['v_3d_surface'], ['v_3d_surface', D], ['s1_seam'], ['v_l09'],
-    ['v_ssa_guard'], ['v_ssa_guard', D], ['v_ssa_st'], ['v_ssa_st', D], ['v_visual005_r3'], ['v_visual005_r3', D]], /* SYSTEM-STEP-ATOMICITY-001 qualification (DIR-D225): refusal guard, CAL/ST-13/14/18/19 */
+    ['v_ssa_guard'], ['v_ssa_guard', D], ['v_ssa_st'], ['v_ssa_st', D], ['v_visual005_r3'], ['v_visual005_r3', D], ['ls_journal']], /* SYSTEM-STEP-ATOMICITY-001 qualification (DIR-D225): refusal guard, CAL/ST-13/14/18/19 */
   stress: [['v_soak'], ['v_rate'], ['v_clock', { CPU: '4' }], ['v_bench', { CPU: '4' }], ['v_bench', Object.assign({ CPU: '4' }, D)], ['v_fixtures', { TIER: 'stress' }]]
 }[TIER];
 const rows = [];
