@@ -527,6 +527,25 @@ module.exports = async (page, log, meta) => {
         window.__lsPlantInfo = { id, installed: true, pending: true, fired: 0, timer: !!iv,
           note: 'one settlement field mutated while the wide screen is up (dormant on a phone, as the check needs)' };
         return window.__lsPlantInfo.note; }
+      /* DIR-D269 AUTH-R01: the world is resumed as the wide screen comes up, so the desktop reading is taken unpaused.
+         The pause is a PREREQUISITE of the verdict, so p9 must refuse the reading, not compare two of them. */
+      case 'resumeboundary': {
+        const iv = setInterval(() => { if (innerWidth < 700) return; const p = document.getElementById('play');
+          if (p && p.getAttribute('aria-pressed') !== 'true') { p.click(); clearInterval(iv); } }, 120);
+        return done('the world resumed as the wide screen comes up', !!iv); }
+      /* DIR-D269 AUTH-R01: a CAPTURED setting changes at the desktop boundary (the deep-time speed), while the world itself
+         is untouched. The settings hash is part of the capture identity, so p9 must catch it. */
+      case 'settingsdrift': {
+        const iv = setInterval(() => { if (innerWidth < 700 || !window.__setSpeed || !window.__speed) return;
+          const cur = window.__speed(); window.__setSpeed(cur === 1 ? 4 : 1); clearInterval(iv); }, 150);
+        return done('a captured setting changed at the desktop boundary', !!iv); }
+      /* DIR-D269 S12-R02: the wide screen mounts a DIFFERENT node carrying the same id (the original is replaced by its
+         clone), so "same element across the resize" must fail even though the id is unique and connected. */
+      case 'deskswap': {
+        const iv = setInterval(() => { if (innerWidth < 700) return; const t = document.getElementById('tools');
+          if (!t || t.dataset.plantSwapped) return; const c = t.cloneNode(true); c.dataset.plantSwapped = '1';
+          t.parentElement.replaceChild(c, t); clearInterval(iv); }, 150);
+        return done('the wide screen mounts a different node with the same id', !!iv); }
       case 'n08': { document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-danger="Kill species"]');
         if (!b || b.dataset.danger === 'asked') return; e.stopImmediatePropagation(); e.preventDefault();
         const l = b.dataset.danger; b.dataset.danger = 'asked'; try { b.click(); } finally { b.dataset.danger = l; } }, true); return done('Kill species arms directly, with no confirmation', true); }
@@ -1942,6 +1961,8 @@ module.exports = async (page, log, meta) => {
     }, fixture);
     const snap0 = await rq(AUTH.SNAP, { pause: true, leave: true, settleMs: 1100 });
     const nodes0 = await rq(AUTH.NODE_SAMPLE, 'phone');
+    /* DIR-D269 S12-R02: a second phone sample, so phone→phone is compared too — same element, parent and siblings */
+    const nodes0b = await rq(AUTH.NODE_SAMPLE, 'phone2');
     const armed0 = await armedList(); const dangerArmed0 = await dangerList();
     await rq(() => window.__lsShell.setTray('experiment')); await s(800);
     const base = await world();
@@ -1989,6 +2010,12 @@ module.exports = async (page, log, meta) => {
     /* S12-R02: one identity oracle for BOTH hosted nodes — the element, its parent and its whole sibling list, by
        node reference, between the two phone boundaries */
     const nodeCmp = await rq(AUTH.NODE_COMPARE, ['phone', 'back']);
+    /* DIR-D269 S12-R02: the DESKTOP boundary is compared as well: phone→desktop and desktop→phone, by node reference */
+    /* the cross-layout boundaries keep the same NODE: they move it into the other layout's own home on purpose, so their
+       parent and siblings are not expected to match (place:false); phone→phone compares the place as well */
+    const cmpPhoneDesk = await rq(AUTH.NODE_COMPARE, ['phone', 'desk', { place: false }]);
+    const cmpDeskBack = await rq(AUTH.NODE_COMPARE, ['desk', 'back', { place: false }]);
+    const cmpPhonePhone = await rq(AUTH.NODE_COMPARE, ['phone', 'phone2']);
     /* P07: another tool still works after the round trip */
     await rq(() => window.__lsShell.setTray('experiment')); await s(800);
     const raise = await rq(() => { const b = document.querySelector('[data-tool="raise"]'); if (!b || !window.__ls.vis(b)) return { offered: false };
@@ -2009,31 +2036,44 @@ module.exports = async (page, log, meta) => {
        sibling list as NODE REFERENCES. The verdict compares those references; class names never decide it. */
     const deskIdentity = !!(nodesDesktop.tools.unique && nodesDesktop.danger.unique && nodesDesktop.tools.connected
       && nodesDesktop.danger.connected && nodesDesktop.tools.found === 1 && nodesDesktop.danger.found === 1);
-    const dangerOk = !!(nodeCmp.ok === true && deskIdentity
+    const dangerOk = !!(nodeCmp.ok === true && cmpPhoneDesk.ok === true && cmpDeskBack.ok === true && cmpPhonePhone.ok === true && deskIdentity
       && populated.species > 0 && populated.towns > 0
       && nodes0.tools.unique && nodes0.danger.unique && nodesBack.tools.unique && nodesBack.danger.unique
       && nodes0.tools.connected && nodes0.danger.connected && nodesBack.tools.connected && nodesBack.danger.connected
       && nodes0.tools.tray === 'experiment' && nodesBack.tools.tray === 'experiment' && nodesDesktop.tools.tray === null && nodesDesktop.tools.panel === 'tools'
       && nodes0.danger.panel === 'planet' && nodesBack.danger.panel === 'planet' && nodesDesktop.danger.tray === null && nodesDesktop.danger.panel === 'life');
     assert('S-12.p8', dangerOk,
-      J({ compare: nodeCmp, phone: { tools: nodes0.tools, danger: nodes0.danger },
+      J({ verdict: { phoneBack: nodeCmp.ok, phoneDesk: cmpPhoneDesk.ok, deskBack: cmpDeskBack.ok, phonePhone: cmpPhonePhone.ok,
+          sameNodeAcrossDesktop: { tools: [cmpPhoneDesk.keys.tools.sameNode, cmpDeskBack.keys.tools.sameNode],
+            danger: [cmpPhoneDesk.keys.danger.sameNode, cmpDeskBack.keys.danger.sameNode] } },
+        compare: { phoneBack: nodeCmp, phoneDesk: cmpPhoneDesk, deskBack: cmpDeskBack, phonePhone: cmpPhonePhone },
+        phone: { tools: nodes0.tools, danger: nodes0.danger }, phone2: { tools: nodes0b.tools, danger: nodes0b.danger },
         desktop: { tools: nodesDesktop.tools, danger: nodesDesktop.danger }, back: { tools: nodesBack.tools, danger: nodesBack.danger },
         populated: { species: populated.species, towns: populated.towns },
-        note: 'one node per boundary for both #tools and the Danger box: unique, connected, and back in the SAME parent at the same index among the same siblings by node reference' }));
+        note: 'one node per boundary for both #tools and the Danger box: unique and connected at every boundary, the same element across desktop, and back in the SAME parent at the same index among the same siblings by node reference (phone→back and phone→phone)' }));
     /* C/F02 + S12-R01: the shared authoritative digest at every boundary, the hash kept, only the named camera/viewport
        fields normalized, with the armed state asserted at every boundary as well. */
+    /* DIR-D269 AUTH-R01: the play state the readings paused is restored before the verdict, and its own verdict is part of
+       the claim: a picture compared over a world that was left running proves nothing. */
+    const resumed = await rq(AUTH.RESUME, snap0.wasPlaying);
     const p9a = AUTH.compare(snap0, snapDesktop), p9b = AUTH.compare(snap0, snapBack);
     const snapOk = !!(snap0.ok && snapDesktop.ok && snapBack.ok && p9a.ok && p9b.ok
+      && snap0.paused === true && snapDesktop.paused === true && snapBack.paused === true && resumed.ok === true
       && populated.species > 0 && populated.towns > 0 && snap0.species > 0 && snap0.towns > 0
       && armed0.length === 0 && deskArmed.length === 0 && backArmed.length === 0
       && dangerArmed0.length === 0 && dangerArmedDesk.length === 0 && dangerArmedBack.length === 0);
     assert('S-12.p9', snapOk,
-      J({ before: snap0, desktop: snapDesktop, back: snapBack, diffs: { desktop: p9a.diffs, back: p9b.diffs }, oracle: AUTH.VERSION,
-        normalized: AUTH.NORMALIZED.map(x => x[0]), populated: { species: populated.species, towns: populated.towns },
+      J({ verdict: { diffs: { desktop: p9a.diffs, back: p9b.diffs },
+          why: { desktop: p9a.why || [], back: p9b.why || [] },
+          pausedAt: { phone: snap0.paused, desk: snapDesktop.paused, back: snapBack.paused }, resumed, ok: [p9a.ok, p9b.ok] },
+        before: snap0, desktop: snapDesktop, back: snapBack, diffs: { desktop: p9a.diffs, back: p9b.diffs }, oracle: AUTH.VERSION,
+        identity: { world: [snap0.world, snapDesktop.world, snapBack.world], settings: [snap0.settings, snapDesktop.settings, snapBack.settings],
+          keptSettings: snap0.settingsKept, excludedSettings: snap0.excluded },
+        pausedAt: { phone: snap0.paused, desk: snapDesktop.paused, back: snapBack.paused }, resumed,
+        populated: { species: populated.species, towns: populated.towns },
         armedAt: { phone: armed0, desk: deskArmed, back: backArmed },
         dangerArmedAt: { phone: dangerArmed0, desk: dangerArmedDesk, back: dangerArmedBack },
         note: 'the whole save picture hashed (hash kept), only the named camera/viewport fields normalized, plus bank, year, RNG and census — identical at every boundary, nothing armed' }));
-    const resumed = await rq(AUTH.RESUME, snap0.wasPlaying);
     assert('S-12.populated', phone ? populated.species > 0 && populated.towns > 0 : null,
       J({ populated, resumed, note: 'a populated fixture is asserted before anything is measured: an empty world makes every boundary trivially equal' }));
     check('S-12 placement survives one in-page phone → desktop → phone resize', ['S-12.populated', 'S-12.p1', 'S-12.p2', 'S-12.p3', 'S-12.p4', 'S-12.p5', 'S-12.p6', 'S-12.p7', 'S-12.p8', 'S-12.p9'],

@@ -391,6 +391,7 @@ module.exports = async (page, log) => {
     window.__setTool('moveland'); await new Promise(r => setTimeout(r, 1200));
     const notice = document.querySelector('.fr-arm'), map = document.getElementById('map'), r = map.getBoundingClientRect();
     return { tool: window.__sys().tool, stage: !!(window.__atlasArm && window.__atlasArm.twoStage),
+      target: (window.__atlasArm || {}).target,
       text: (notice.querySelector('.fr-arm-t') || {}).textContent, hidden: notice.hidden,
       x: Math.round(r.left + r.width * 0.5), y: Math.round(r.top + r.height * 0.5) };
   });
@@ -399,8 +400,18 @@ module.exports = async (page, log) => {
   await s(1200);
   const f04b = await page.evaluate(() => { const notice = document.querySelector('.fr-arm');
     return { tool: window.__sys().tool, stage: !!(window.__atlasArm && window.__atlasArm.twoStage),
+      target: (window.__atlasArm || {}).target,
       text: (notice.querySelector('.fr-arm-t') || {}).textContent, hidden: notice.hidden,
       label: (notice.querySelector('.fr-arm-x') || { getAttribute: () => null }).getAttribute('aria-label') }; });
+  /* DIR-D269 R2 plant: the SAME predicate, run against a notice that states another instruction. The live notice's words
+     are replaced for one reading and put straight back, so the verdict — not a copy of it — is what is tested. */
+  const f04Plant = await page.evaluate(() => {
+    const t = document.querySelector('.fr-arm-t'), a = window.__atlasArm, keep = t.textContent;
+    t.textContent = 'Move land is armed: tap the map.';
+    const planted = { tool: a.tool, stage: a.twoStage, target: 'tap the map', text: t.textContent, hidden: document.querySelector('.fr-arm').hidden };
+    t.textContent = keep;
+    return planted;
+  });
   const f04AfterTap = await page.evaluate(AUTH.SNAP, { settleMs: 300 });
   const tapCmp = AUTH.compare(f04BeforeTap, f04AfterTap);
   await page.click('.fr-arm .fr-arm-x');
@@ -408,11 +419,21 @@ module.exports = async (page, log) => {
   const f04c = await page.evaluate(() => ({ tool: window.__sys().tool, hidden: document.querySelector('.fr-arm').hidden }));
   const f04After = await page.evaluate(AUTH.SNAP, { settleMs: 300 });
   const cancelCmp = AUTH.compare(f04AfterTap, f04After);
+  /* DIR-D269 R2: the instruction itself, not just a word of it — the product's own string for the first stage, and the
+     same target restated after the tap alongside the remaining-stage warning */
+  const FIRST_TARGET = 'pick a tile, then tap where it goes';
+  /* the one first-stage predicate: the real reading, the plant and the restore all go through it */
+  const stageOne = a => !!(a && a.tool === 'moveland' && a.stage === true && a.target === FIRST_TARGET
+    && /Move land is armed: the next tap changes the world/.test(a.text || '') && a.hidden === false);
+  check('R2-F04 plant: the same predicate rejects a notice that states another instruction',
+    stageOne(f04Plant) === false && stageOne(f04b) === true,
+    JSON.stringify({ planted: f04Plant, real: { target: f04b.target, text: f04b.text } }));
   check('R2-F04 a two-stage tool keeps both stages and states that the first cannot be undone',
-    !!(f04a.tool === 'moveland' && f04a.stage === true && /next tap/.test(f04a.text || '') && f04a.hidden === false
-      && f04b.tool === 'moveland' && f04b.stage === true && /remaining tap/.test(f04b.text || '')
+    !!(stageOne(f04a)
+      && f04b.tool === 'moveland' && f04b.stage === true && f04b.target === FIRST_TARGET
+      && /remaining tap/.test(f04b.text || '')
       && /cannot undo a land move/.test(f04b.text || '') && /stops the remaining tap/.test(f04b.label || '')
-      && tapCmp.ok === false && tapCmp.diffs.includes('hash')
+      && tapCmp.ok === false && tapCmp.diffs.includes('world')
       && f04c.tool === 'inspect' && f04c.hidden === true && cancelCmp.ok === true),
     JSON.stringify({ armed: f04a, afterFirstTap: f04b, firstTap: { diffs: tapCmp.diffs }, cancel: { ...f04c, same: cancelCmp } }));
   /* R2-F05: runtime Escape puts a non-destructive armed tool down with the trays closed, spends nothing, and leaves the
@@ -433,7 +454,7 @@ module.exports = async (page, log) => {
     && f05After.bank === f05Before.bank && f05Cmp.ok === true,
     JSON.stringify({ before: f05, after: f05b, oracle: { diffs: f05Cmp.diffs } }));
   const resumed = await page.evaluate(AUTH.RESUME, s0.wasPlaying);
-  check('R2 the play state the readings paused is put back', !resumed.wanted || resumed.playing === true, JSON.stringify(resumed));
+  check('R2 the play state the readings paused is put back', resumed.ok === true, JSON.stringify(resumed));
   /* strengthened readings: a leaf child of the resting surfaces that clips its own text, and Enter crossing a view */
   const childClip = await page.evaluate(() => {
     const boxes = [document.querySelector('[data-topline]'), document.querySelector('footer.ls-dock'), document.querySelector('.fr-atlas')].filter(Boolean);

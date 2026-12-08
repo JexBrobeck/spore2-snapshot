@@ -62,6 +62,17 @@ on a **populated** fixture with the world paused, so an empty world can no longe
 
 `v_visual005_r3` is therefore **61/61 at 430×932 and 61/61 at 1400×850** after DIR-D266.
 
+## DIR-D269: the identity, and the instruction itself
+
+AUD-D269 finished the two claims that were still bound to a phrase rather than to the product's own statement:
+
+| r2 claim | DIR-D269 reading | verdict |
+| --- | --- | --- |
+| Cancelling spends nothing | the oracle now compares the product's **capture identity** — `Saves.hash(Saves.snapshot())` and `Saves.hash({captureSettings})` — with only the named presentation setting (`player`) excluded, and refuses a reading without a valid hash, bank or RNG stream, or taken unpaused | **bound, prerequisites included** |
+| A two-stage tool describes both taps | the **exact** first-stage instruction `pick a tile, then tap where it goes` plus the notice's own sentence, the same instruction after the real tap with the remaining-stage text, the committed tap proved by the world hash moving, and a plant that rewrites the notice and is rejected by the same predicate | **bound + planted** |
+
+`v_visual005_r3` is **62/62 at 430×932 and 62/62 at 1400×850** after DIR-D269.
+
 **Verdict: every r2 claim now binds.** Fifteen are asserted (thirteen of them in
 `v_visual005_r3`, which is 57/57 at 430×932 and 57/57 at 1400×850 after DIR-D262), one is superseded, and
 one was already bound by `v_l09`/`S-03`. r2 can retire.

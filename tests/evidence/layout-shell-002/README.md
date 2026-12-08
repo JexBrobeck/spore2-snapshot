@@ -116,6 +116,28 @@ Run alone on this host with nothing else going on, the same check in this same r
 (`v_story`'s banner check had to be updated by item 4 — it asserted the word-inferred subject that item 4 forbids; see
 `dir-d266-d-journal-provenance.md`. An earlier tier run in this revision was cut off by a runner restart and is not kept.)
 
+## DIR-D269 (final four, on `7f63f41`)
+
+AUD-D269 adopted. Only the four items were changed; everything else in DIR-D266 stays as accepted.
+
+| item | evidence | harness / product | runs |
+| --- | --- | --- | --- |
+| 1 — capture identity | `dir-d269-1-capture-identity.md` | `ls-authority.js` (`ls-authority/2`), harness + `v_visual005_r3` | `d269-s12-clean.log` (4/4); `d269-plant-settingsdrift.log` (p9 FAIL on `settings`), `d269-plant-resumeboundary.log` (p9 refuses: not paused) |
+| 2 — desktop node identity | `dir-d269-2-node-desktop.md` | `ls-authority.js`, harness | `d269-s12-clean.log` (p8 PASS); `d269-plant-deskswap.log` (p8 FAIL, `phoneDesk:false`, `tools:[false,true]`) |
+| 3 — Journal ingestion | `dir-d269-3-journal-ingestion.md` | `frame.js` (cursor + 900 ms read), `story.js` (wording), `tests/ls_journal.js` | `d269-journal.log` (18/18, J-A01…A05 + plant) |
+| 4 — the instruction itself | `dir-d269-4-r2-two-stage.md` | `tests/v_visual005_r3.js` | `d269-r3-430.log` (62/62), `d269-r3-1400.log` (62/62) |
+
+The full bun tier on this revision is kept in three honest parts:
+
+| file | what it is | result |
+| --- | --- | --- |
+| `d269-tier-pass1.log` | the first run | 61 of 62 passed; `ls_journal` failed on a **test-side** defect in the new J-A05 (the world had already written an entry with the number the check reused; the check now keeps that number unique and asserts it — see `dir-d269-3-journal-ingestion.md`) |
+| `d269-tier.txt` | the run after that fix | cut at **53 of 62** by a runner restart, with `v_shape (desktop)` failing (the p90 bar; preserved as failed, not relabelled) and every other suite green |
+| `d269-tier-rest.log` | the nine suites the restart left unrun, run one at a time | all green: `s1_seam` 25, `v_l09` 7, `v_ssa_guard` 31+31, `v_ssa_st` 14+14, `v_visual005_r3` 62+62, `ls_journal` 18 |
+
+Nothing in these files is relabelled: `v_shape (desktop)` stays failed wherever it failed, and the two earlier runs stay
+as they were.
+
 The full bun tier on this revision (`tier430-page-d262.log`): **ALL GREEN — 61 of 61 tests, 887 checks passed, 0 failed,
 0 skipped**, including the two new `v_visual005_r3` rows (57 checks each).
 

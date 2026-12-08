@@ -31,7 +31,9 @@
 
   // ---------- explanations ----------
   const NONE = 'No clear cause recorded: the numbers the game keeps do not show what drove this.';
-  const UNRECORDED = 'cause not recorded: nothing in the cause ledger was written for this when it happened.';
+  /* DIR-D269 R05 wording: an unattributed notice says no cause is recorded FOR THIS NOTICE. It never claims that none
+     exists — only that nothing was written down for this one when it happened. */
+  const UNRECORDED = 'cause not recorded for this notice: nothing in the cause ledger was written for it when it happened.';
   /* the habitat-mates of an animal lineage in the last record: [ids of the same diet, of predators, of prey] */
   function mates(P, id, info) {
     const last = H(P)[H(P).length - 1] || {}, ids = Object.keys(last.a || {}).map(Number).filter(x => x !== id), same = [], pred = [], prey = [];

@@ -1,0 +1,65 @@
+# DIR-D269 tier pass2 — the nine suites left when a runner restart cut the run at 53 of 62 (see d269-tier.txt)
+== s1_seam 430x932
+PASS S1-14 a second pointer neither overwrites the tap nor presses the button — {"fingers":[1,2],"button":"time","pressed":[null,null],"tray":[null,null]}
+PASS S1-15 a lost pointer capture releases the finger and the canvas pointer (event injected, no CDP equivalent) — {"down":{"f":1,"p":1,"ids":[93]},"after":{"f":0,"p":0},"busy":false}
+PASS S1-16 the seam is a read-only reading: populated and nested snapshots are frozen, and an older one does not move — {"live":{"acts":82,"last":"descend","atLen":60,"d":{"n":20,"i":26,"j":29},"frozen":true},"ro":{"acts":82,"atLen":60,"sameAt":true,"d":20,"forged":false,"pushed":0,"before":{"acts":82,"atLen":60,"at":[44025,46175,46443,48609,48877,51076,51343,53493,53787,55926,56188,56688,56955,57455,57721,58221,58489,58989,59255,59756,60032,60538,60776,61221,62152,64391,64657,66158,66356,67254,67534,68699,69838,70072,71125,71389,72000,72537,73641,74172,80901,81713,85407,87713,95608,96614,99370,100352,103307,105680,108293,109492,112134,114057,115339,118286,121403,122517,126622,126888],"d":20}},"after":{"sameObjectA":false,"sameObjectD":false,"oldActs":82,"nowActs":84,"oldAtLen":60,"nowAtLen":60,"oldDn":20,"nowDn":21,"oldFrozen":true}}
+25 passed, 0 failed
+page errors: none
+runner: 25 passed, 0 failed (returned counts) — ok: every check passed
+== v_l09 430x932
+PASS L-09-05 a disabled candidate is passed over and focus still lands on a usable control — {"body":false,"tab":"","isIcon":false,"inStrip":false,"fake":false,"id":"lstopl"}
+PASS L-09-06 a inert candidate is passed over and focus still lands on a usable control — {"body":false,"tab":"","isIcon":false,"inStrip":false,"fake":false,"id":"lstopl"}
+PASS L-09-07 a failed-focus candidate is passed over and focus still lands on a usable control — {"body":false,"tab":"","isIcon":false,"inStrip":false,"fake":false,"id":"lstopl"}
+7 passed, 0 failed
+page errors: none
+runner: 7 passed, 0 failed (returned counts) — ok: every check passed
+== v_ssa_guard 430x932
+PASS G-08 The save-identity oracle sees a settings-only change (which the plain Saves.hash cannot), and returns when it is undone — {"detected":true,"restored":true,"plainHashBlind":true}
+PASS G-07 A new system is allowed while a step is pending and carries no pending half — {"pending":true,"replaced":true,"owedNew":[]}
+SSA-SETTLE [{"label":"G-02 claim","ok":true,"ms":20,"goalsChanged":false,"refusedTicks":0},{"label":"G-03 #newp on world 2","ok":true,"ms":846,"goalsChanged":false,"refusedTicks":0},{"label":"G-03 #earth on world 2","ok":true,"ms":1119,"goalsChanged":false,"refusedTicks":0},{"label":"G-03 #barren on world 2","ok":true,"ms":818,"goalsChanged":false,"refusedTicks":0},{"label":"G-03 #newp on world 3","ok":true,"ms":760,"goalsChanged":true,"refusedTicks":0},{"label":"G-05 claim after reload","ok":true,"ms":21,"goalsChanged":true,"refusedTicks":0},{"label":"G-05 replacement after reload","ok":true,"ms":21,"goalsChanged":false,"refusedTicks":0}]
+31 passed, 0 failed
+page errors: none
+runner: 31 passed, 0 failed (returned counts) — ok: every check passed
+== v_ssa_guard 1400x850
+PASS G-08 The save-identity oracle sees a settings-only change (which the plain Saves.hash cannot), and returns when it is undone — {"detected":true,"restored":true,"plainHashBlind":true}
+PASS G-07 A new system is allowed while a step is pending and carries no pending half — {"pending":true,"replaced":true,"owedNew":[]}
+SSA-SETTLE [{"label":"G-02 claim","ok":true,"ms":20,"goalsChanged":false,"refusedTicks":0},{"label":"G-03 #newp on world 2","ok":true,"ms":892,"goalsChanged":false,"refusedTicks":0},{"label":"G-03 #earth on world 2","ok":true,"ms":1110,"goalsChanged":false,"refusedTicks":0},{"label":"G-03 #barren on world 2","ok":true,"ms":807,"goalsChanged":false,"refusedTicks":0},{"label":"G-03 #newp on world 3","ok":true,"ms":799,"goalsChanged":true,"refusedTicks":0},{"label":"G-05 claim after reload","ok":true,"ms":21,"goalsChanged":true,"refusedTicks":0},{"label":"G-05 replacement after reload","ok":true,"ms":21,"goalsChanged":false,"refusedTicks":0}]
+31 passed, 0 failed
+page errors: none
+runner: 31 passed, 0 failed (returned counts) — ok: every check passed
+== v_ssa_st 430x932
+PASS ST-19 The old save loads with its pending half on one world, and the selection is on a different world (the old-build hazard) — {"owed":[2],"cur":3,"claimed":[2,3]}
+PASS ST-19 The first call completes the saved transaction: the owner takes its remaining step and Roamer turn, the others take nothing more, the calendar +1/48 — {"returned":true,"dt":0.02083333333333326,"steps":[1,0],"roamer":[1,0],"owner":2}
+PASS ST-19 Then three ordinary transactions: every world one step and one Roamer turn each, calendar 1/48 each, no half after any of them (SSA-Q03) — [{"completed":true,"dt":0.02083333333333326,"d":[1,1],"r":[1,1],"owedAfter":[]},{"completed":true,"dt":0.02083333333333326,"d":[1,1],"r":[1,1],"owedAfter":[]},{"completed":true,"dt":0.02083333333333326,"d":[1,1],"r":[1,1],"owedAfter":[]}]
+14 passed, 0 failed
+page errors: none
+runner: 14 passed, 0 failed (returned counts) — ok: every check passed
+== v_ssa_st 1400x850
+PASS ST-19 The old save loads with its pending half on one world, and the selection is on a different world (the old-build hazard) — {"owed":[2],"cur":3,"claimed":[2,3]}
+PASS ST-19 The first call completes the saved transaction: the owner takes its remaining step and Roamer turn, the others take nothing more, the calendar +1/48 — {"returned":true,"dt":0.02083333333333326,"steps":[1,0],"roamer":[1,0],"owner":2}
+PASS ST-19 Then three ordinary transactions: every world one step and one Roamer turn each, calendar 1/48 each, no half after any of them (SSA-Q03) — [{"completed":true,"dt":0.02083333333333326,"d":[1,1],"r":[1,1],"owedAfter":[]},{"completed":true,"dt":0.02083333333333326,"d":[1,1],"r":[1,1],"owedAfter":[]},{"completed":true,"dt":0.02083333333333326,"d":[1,1],"r":[1,1],"owedAfter":[]}]
+14 passed, 0 failed
+page errors: none
+runner: 14 passed, 0 failed (returned counts) — ok: every check passed
+== v_visual005_r3 430x932
+PASS R2 the play state the readings paused is put back — {"ok":true,"playing":true,"wanted":true}
+PASS No leaf child of the resting surfaces clips its own text — {"clipped":[],"n":0}
+PASS Enter on a crumb travels to a different view — {"crumb":{"cr":"system","want":["system"],"view":"surface","label":"Travel to the solar system"},"after":"system"}
+62 passed, 0 failed
+page errors: none
+runner: 62 passed, 0 failed (returned counts) — ok: every check passed
+== v_visual005_r3 1400x850
+PASS R2 the play state the readings paused is put back — {"ok":true,"playing":true,"wanted":true}
+PASS No leaf child of the resting surfaces clips its own text — {"clipped":[],"n":0}
+PASS Enter on a crumb travels to a different view — {"crumb":{"cr":"system","want":["system"],"view":"surface","label":"Travel to the solar system"},"after":"system"}
+62 passed, 0 failed
+page errors: none
+runner: 62 passed, 0 failed (returned counts) — ok: every check passed
+== ls_journal 430x932
+PASS LS-JOURNAL-R04 the same numeric ids in the new world resolve to the new world's causes — {"ids":[902,901],"causes":["the new world's own plague cause","the new world's own founding cause"]}
+PASS LS-JOURNAL-R04 a subject kept from the old world never resolves against the new one — {"body":"Why?\nClose\n\nThe same words were shown twice.\n\ncause not recorded for this notice: nothing in the cause ledger was written for it when it happened.\n\nInferred from the planet's yearly record of the last"}
+PASS LS-JOURNAL-J-A05 a replacement clears the cursor: the old number is ingested again, explained by the new world — {"want":903,"got":903,"rows":1,"inLog":1,"inLedger":1,"lids":[919,918,917,916,915,914],"body":"A dry year took an old number.\nClose\nWHAT HAPPENED\nIn year 1542\nRECORDED CAUSE\nA dry year took an old number.: the new world had no rain for"}
+18 passed, 0 failed
+page errors: none
+runner: 18 passed, 0 failed (returned counts) — ok: every check passed
+REST DONE

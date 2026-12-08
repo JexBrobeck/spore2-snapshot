@@ -443,7 +443,7 @@
   let lastPlanet = window.__planet; setInterval(() => { if (window.__planet !== lastPlanet) { lastPlanet = window.__planet; lastEv = null; lastStatT = null; lastSpecies = -1;
     /* DIR-D266 D: a replacement world starts with a clean Journal and an empty banner queue. Nothing shown or queued for
        the old world keeps an id that could resolve against the new world's ledger, where that number names another event. */
-    jLog.length = 0; jSeeded = false; queue.length = 0; lastText = ''; if (dockBtns.journal) dockBtns.journal.dataset.dot = '0';
+    jLog.length = 0; jSeeded = false; jSeen.clear(); jWorld = null; queue.length = 0; lastText = ''; if (dockBtns.journal) dockBtns.journal.dataset.dot = '0';
     if (openName() === 'journal') paintJournal(); } }, 1000);
 
   // ---------- LAYOUT-SHELL-001 step 2: the permanent screen, the dock and the trays ----------
@@ -509,6 +509,11 @@
   // the Journal's list: the Next advice above (the advice element itself), then what was shown, newest first
   const jList = el('ol', 'ls-jlist'); jList.id = 'ls-journal-list'; TRAY.journal.body.appendChild(jList);
   let jSeq = 0; const jLog = [];
+  /* DIR-D269 R05: after the first seed the Journal keeps reading the cause ledger. The cursor is presentation-local — the
+     world-qualified ids it has already shown — so a record appears exactly once whether the tray is open or closed, and a
+     replaced world starts from an empty cursor (its numbers are its own). Read-only: nothing here writes to the ledger. */
+  const jSeen = new Set(); let jWorld = null;
+  const jKey = id => jWorld + ':' + id;
   /* DIR-D262 D/F01: every entry keeps its subject as structure, taken when the entry is recorded. A banner whose subject
      can be inferred keeps the inferred subject (its type and id); an entry that resolves to a ledger event keeps that
      event's stable ledger id. Nothing downstream re-reads the words to work out what an entry was about. */
@@ -528,10 +533,12 @@
     const P = window.__planet;
     /* DIR-D266 D: the recorded events come from the cause ledger, carrying the ids they were written with. The feed's own
        items hold no id, so they are not used here: an entry seeded from one could only be matched back by its words. */
-    if (!jSeeded) { jSeeded = true;
+    if (!jSeeded) { jSeeded = true; jWorld = wOf();
       const ev = (window.Ledger && Ledger.entries) ? Ledger.entries(P) : [];
+      /* every entry the ledger already holds is marked seen, so the read that follows adds only what is written later */
+      for (const e of ev) if (e && e.id !== undefined && e.id !== null) jSeen.add(jKey(e.id));
       for (const e of ev.slice(-12).reverse()) jLog.push({ id: 'e' + (++jSeq), text: e.text, kind: '', at: 0, year: e.y,
-        lid: e.id, sub: { type: 'event', id: e.id, w: wOf() } }); }
+        lid: e.id, sub: { type: 'event', id: e.id, w: jWorld } }); }
     /* the rows are built as nodes: the entry's own words go in as text and as an attribute value, never parsed as markup */
     jList.textContent = '';
     if (!jLog.length) { const li = el('li', 'ls-jnone', 'Nothing has happened yet. Events appear here as they do.'); jList.appendChild(li); return; }
@@ -545,6 +552,32 @@
       li.appendChild(w); jList.appendChild(li);
     }
   }
+  /* DIR-D269 R05: the read that keeps the Journal current after its first seed. The ledger appends, so the scan walks back
+     from the newest entry and stops at the first id the cursor already holds; only those entries are taken, newest first.
+     A record is added exactly once, and if the tray is closed the dock's dot says something arrived. */
+  function jIngest() {
+    if (!jSeeded) return 0;                       /* the first paint seeds the history */
+    const P = window.__planet; if (!P || !window.Ledger || !Ledger.entries) return 0;
+    const w = wOf();
+    if (w !== jWorld) return 0;   /* the world watcher owns the reset: nothing is ingested for a world that has no seed yet */
+    const ev = Ledger.entries(P), fresh = [];
+    for (let i = ev.length - 1; i >= 0; i--) { const e = ev[i];
+      if (!e || e.id === undefined || e.id === null) continue;
+      if (jSeen.has(jKey(e.id))) break;
+      fresh.push(e); }
+    if (!fresh.length) return 0;
+    fresh.reverse();                              /* ascending, so the newest ends up at the top */
+    for (const e of fresh) {
+      jSeen.add(jKey(e.id));
+      jLog.unshift({ id: 'e' + (++jSeq), text: e.text, kind: '', at: Date.now(), year: e.y, lid: e.id,
+        sub: { type: 'event', id: e.id, w: jWorld } });
+    }
+    if (jLog.length > 40) jLog.length = 40;
+    if (openName() !== 'journal') dockBtns.journal.dataset.dot = '1';
+    else paintJournal();
+    return fresh.length;
+  }
+  setInterval(() => { if (!fingerBusy() && !document.hidden) jIngest(); }, 900);
   /* a handle for automated tests (as elsewhere in the build): the entries as recorded, with the subject each one kept.
      DIR-D266 D: there is no reset handle — a world replacement clears the history through the product's own watcher. */
   window.__journal = () => ({ seeded: jSeeded, entries: jLog.map(e => ({ id: e.id, lid: e.lid === undefined ? null : e.lid, text: e.text, sub: e.sub || null })) });

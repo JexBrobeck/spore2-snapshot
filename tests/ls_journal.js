@@ -154,6 +154,100 @@ module.exports = async (page, log) => {
       && hostile.pwned === false && hostile.children === 2 && hostile.entry && hostile.entry.sub === null),
     JSON.stringify({ ...hostile, text: hostile.text && hostile.text.slice(0, 60) }));
 
+  /* ---------------- the Journal keeps reading the ledger (JOURNAL-R05, DIR-D269) ----------------
+     Every record below is written through the product's own Ledger.add(), the route the simulation uses — no id is
+     pushed into the feed by hand. The Journal must show it exactly once whether the tray is open or closed, and the
+     dock's dot must say when one arrived while closed. */
+  /* setTray toggles, so every step below names the state it needs instead of assuming the previous one */
+  const jA01 = await page.evaluate(async () => {
+    if (window.__lsShell.openName() !== 'journal') { window.__lsShell.setTray('journal'); await new Promise(r => setTimeout(r, 550)); }
+    const before = window.__journal().entries.length;
+    const id = Ledger.add(window.__planet, 'famine', { text: 'A storehouse burned at the river gate.', c: [Ledger.W('a lamp was left burning')] });
+    await new Promise(r => setTimeout(r, 1900));               /* one ingestion beat and a repaint */
+    const rows = [...document.querySelectorAll('#ls-journal-list li[data-jlid="' + id + '"]')];
+    return { id, before, after: window.__journal().entries.length, rows: rows.length,
+      open: window.__lsShell.openName(), dom: document.querySelectorAll('#ls-journal-list li').length,
+      inLog: window.__journal().entries.filter(e => e.lid === id).length,
+      text: rows[0] ? (rows[0].querySelector('.ls-jt') || {}).textContent : null };
+  });
+  /* the one J-A01 predicate: the real reading, the plant and anything else that claims a record was shown go through it */
+  const jA01ok = r => !!(r && r.id > 0 && r.rows === 1 && r.after > r.before && r.text === 'A storehouse burned at the river gate.');
+  check('LS-JOURNAL-J-A01 a record written after the first seed appears in the open Journal',
+    jA01ok(jA01), JSON.stringify(jA01));
+  /* the plant: a record is written and its row is withheld from the list before the reading — exactly what a Journal that
+     stopped reading the ledger would show. The same predicate must reject it. */
+  const jAPlant = await page.evaluate(async () => {
+    const id = Ledger.add(window.__planet, 'plague', { text: 'A planted record nobody showed.', c: [Ledger.W('a planted cause')] });
+    await new Promise(r => setTimeout(r, 1900));
+    const row = document.querySelector('#ls-journal-list li[data-jlid="' + id + '"]');
+    const seen = !!row; if (row) row.remove();
+    return { id, seen, before: 0, after: 1, text: null,
+      rows: document.querySelectorAll('#ls-journal-list li[data-jlid="' + id + '"]').length };
+  });
+  check('LS-JOURNAL-J-A01 plant: the same predicate rejects a Journal that did not show the record',
+    jAPlant.seen === true && jA01ok(jAPlant) === false, JSON.stringify(jAPlant));
+
+  const jA02 = await page.evaluate(async id => {
+    window.__lsShell.setTray(null); await new Promise(r => setTimeout(r, 400));
+    window.__lsShell.setTray('journal'); await new Promise(r => setTimeout(r, 600));
+    return { rows: [...document.querySelectorAll('#ls-journal-list li[data-jlid="' + id + '"]')].length,
+      entries: window.__journal().entries.filter(e => e.lid === id).length };
+  }, jA01.id);
+  check('LS-JOURNAL-J-A02 closing and reopening the Journal still shows it exactly once',
+    jA02.rows === 1 && jA02.entries === 1, JSON.stringify(jA02));
+
+  const jA03 = await page.evaluate(async () => {
+    const T = 'The river took the same bridge twice.';
+    const a = Ledger.add(window.__planet, 'flood', { text: T, c: [Ledger.W('the first flood')] });
+    const b = Ledger.add(window.__planet, 'flood', { text: T, c: [Ledger.W('the second flood')] });
+    await new Promise(r => setTimeout(r, 1900));
+    const open = lid => new Promise(res => { const row = document.querySelector('#ls-journal-list li[data-jlid="' + lid + '"]');
+      if (!row) return res(null); (row.querySelector('button.ls-why') || row).click();
+      setTimeout(() => res({ lid, sub: (window.__lastWhy || {}).sub, body: ((document.querySelector('.st-why') || {}).innerText || '') }), 420); });
+    const one = await open(a), two = await open(b);
+    return { a, b, one, two,
+      rowsA: [...document.querySelectorAll('#ls-journal-list li[data-jlid="' + a + '"]')].length,
+      rowsB: [...document.querySelectorAll('#ls-journal-list li[data-jlid="' + b + '"]')].length };
+  });
+  check('LS-JOURNAL-J-A03 two later records with identical text keep distinct ids and their own explanations',
+    !!(jA03.a !== jA03.b && jA03.rowsA === 1 && jA03.rowsB === 1 && jA03.one && jA03.two
+      && jA03.one.sub.id === jA03.a && jA03.two.sub.id === jA03.b
+      && /the first flood/.test(jA03.one.body) && !/the second flood/.test(jA03.one.body)
+      && /the second flood/.test(jA03.two.body) && !/the first flood/.test(jA03.two.body)),
+    JSON.stringify({ ids: [jA03.a, jA03.b], rows: [jA03.rowsA, jA03.rowsB],
+      bodies: [jA03.one && jA03.one.body.slice(0, 120), jA03.two && jA03.two.body.slice(0, 120)] }));
+
+    const jA04 = await page.evaluate(async () => {
+    if (window.__lsShell.openName() !== 'journal') { window.__lsShell.setTray('journal'); await new Promise(r => setTimeout(r, 500)); }   /* opened: the dot is cleared */
+    window.__lsShell.setTray(null); await new Promise(r => setTimeout(r, 400));
+    const db = document.querySelector('.ls-dockbtn[data-dock="journal"]');
+    const before = db ? db.dataset.dot : null;
+    const id = Ledger.add(window.__planet, 'drought', { text: 'The wells went down before the rains came.', c: [Ledger.W('three dry seasons')] });
+    await new Promise(r => setTimeout(r, 1900));
+    const after = db ? db.dataset.dot : null;
+    window.__lsShell.setTray('journal'); await new Promise(r => setTimeout(r, 600));
+    return { id, before, after, cleared: db ? db.dataset.dot : null,
+      rows: [...document.querySelectorAll('#ls-journal-list li[data-jlid="' + id + '"]')].length };
+  });
+  check('LS-JOURNAL-J-A04 a record written while the Journal is closed lights the dock dot, and is shown on opening',
+    !!(jA04.before === '0' && jA04.after === '1' && jA04.rows === 1 && jA04.cleared === '0'), JSON.stringify(jA04));
+
+  /* an unattributed notice says no cause is recorded FOR THIS NOTICE, not that none exists (DIR-D269 R05 wording) */
+  const WORDING = 'A season nobody wrote down.';
+  const wording = await page.evaluate(async text => { window.__banner(text, 'life');
+    await new Promise(r => setTimeout(r, 500));
+    /* a banner while the tray is open waits for the next paint: close and open again, the way a reader would */
+    window.__lsShell.setTray(null); await new Promise(r => setTimeout(r, 300));
+    window.__lsShell.setTray('journal'); await new Promise(r => setTimeout(r, 500));
+    const row = [...document.querySelectorAll('#ls-journal-list li[data-j]')]
+      .find(r => ((r.querySelector('.ls-jt') || {}).textContent || '') === text);
+    if (!row) return 'ROW NOT FOUND';
+    (row.querySelector('button.ls-why') || row).click(); await new Promise(r => setTimeout(r, 420));
+    return ((document.querySelector('.st-why') || {}).innerText || ''); }, WORDING);
+  check('LS-JOURNAL-R05 an unattributed notice says no cause is recorded for this notice',
+    /no cause is recorded for this notice|cause not recorded for this notice/i.test(wording)
+      && !/no cause exists/i.test(wording), wording.slice(0, 160));
+
   /* ---------------- world replacement (JOURNAL-R04) ----------------
      The replacement goes through the product's own load route. Nothing calls a test reset: the frame's own world watcher
      must clear the history, the seeded flag and the banner queue. The new world then carries the SAME numeric ids with
@@ -203,6 +297,29 @@ module.exports = async (page, log) => {
   check('LS-JOURNAL-R04 a subject kept from the old world never resolves against the new one',
     !!(stale && /cause not recorded/i.test(stale.body) && !/the new world/.test(stale.body)),
     JSON.stringify({ body: stale && stale.body && stale.body.slice(0, 200) }));
+
+  /* J-A05: the cursor belonged to the old world. The new world is given the OLD number the cursor had already seen; if the
+     cursor had survived the replacement this record would be skipped, so its appearance is the proof it was cleared. */
+  const jA05 = await page.evaluate(async reuse => {
+    const P = window.__planet, L = P.ledger || (P.ledger = { n: 0, e: [] });
+    /* the next real record takes the old world's number, and exactly one entry in this world carries it: the cursor's
+       question is about the NUMBER, so the world must not already hold a different record with it */
+    L.e = L.e.filter(x => x.id < reuse); L.n = reuse - 1;
+    const id = Ledger.add(P, 'drought', { text: 'A dry year took an old number.', c: [Ledger.W('the new world had no rain for two seasons')] });
+    await new Promise(r => setTimeout(r, 1900));
+    window.__lsShell.setTray('journal'); await new Promise(r => setTimeout(r, 600));
+    const rows = [...document.querySelectorAll('#ls-journal-list li[data-jlid="' + id + '"]')];
+    const row = rows[0] || null; if (row) (row.querySelector('button.ls-why') || row).click();
+    await new Promise(r => setTimeout(r, 430));
+    return { want: reuse, id, rows: rows.length, inLog: window.__journal().entries.filter(e => e.lid === id).length,
+      inLedger: Ledger.entries(P).filter(x => x.id === id).length,
+      lids: window.__journal().entries.map(e => e.lid).slice(0, 6), sub: (window.__lastWhy || {}).sub,
+      body: ((document.querySelector('.st-why') || {}).innerText || '') };
+  }, jA01.id);
+  check('LS-JOURNAL-J-A05 a replacement clears the cursor: the old number is ingested again, explained by the new world',
+    !!(jA05.id === jA05.want && jA05.inLedger === 1 && jA05.rows === 1 && jA05.inLog === 1 && jA05.sub && jA05.sub.id === jA05.id
+      && /the new world had no rain for two seasons/.test(jA05.body) && /A dry year took an old number/.test(jA05.body)),
+    JSON.stringify({ want: jA05.want, got: jA05.id, rows: jA05.rows, inLog: jA05.inLog, inLedger: jA05.inLedger, lids: jA05.lids, body: jA05.body.slice(0, 140) }));
 
   await page.evaluate(() => { window.__lsShell.setTray(null); const c = document.querySelector('.st-why'); if (c) c.hidden = true; });
   log(pass + ' passed, ' + fail + ' failed');

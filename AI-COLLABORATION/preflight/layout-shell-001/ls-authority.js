@@ -1,86 +1,103 @@
-/* LS-AUTHORITY (DIR-D266 items 2 and 3) — the one authoritative oracle.
+/* LS-AUTHORITY (DIR-D266 items 2 and 3, DIR-D269 item 1) — the one authoritative oracle.
  *
- * SNAP is a full snapshot digest of the save picture: Saves.hash() over the whole game object, so every field the
- * product would write to a save is covered — terrain, climate, soils, species, settlements, realms, wars, the ledger,
- * the roaming creatures, the energy bank and the RNG stream. DIR-D262 excluded `hash` because it was believed to carry
- * the camera and the viewport; measured on a paused world (see tests/evidence/layout-shell-002/d266-authority-probe.log,
- * and the probe it records) the snapshot holds NO camera or viewport field at all: with the world paused the hash is
- * byte-identical across a 430×932 → 1400×900 resize and identical on two reads 500 ms apart. So `hash` is KEPT, and the
- * named fields below are normalized only if a build ever puts them in the snapshot:
+ * CAPTURE IDENTITY (DIR-D269 AUTH-R01). The identity is the one the product's own recoverable-save decision already uses
+ * (saves.js captureIdentity):
  *
- *   when    the wall-clock stamp of when the picture was taken: it changes on every call and carries no world state
- *   cam     the camera is a view of the world, not the world: a resize may re-fit it
- *   camera  the same view under the name another build might use
- *   vw      the viewport width is presentation: a resize changes it by definition
- *   vh      the viewport height is presentation: a resize changes it by definition
- *   zoom    the zoom level is presentation: the same world drawn closer
+ *     const g = Saves.snapshot();
+ *     const world = Saves.hash(g);                              // the whole save picture
+ *     const settings = Saves.hash({ captureSettings: g.settings });  // the captured settings, compared separately
  *
- * The reading also carries the readings an authority claim needs beside the digest: the energy bank, the year, a digest
- * of the planet's own RNG stream, the seed, the species census and the settlement census. A caller asserts the world is
- * populated (species > 0 and settlements > 0) before it starts: an empty world makes every boundary trivially equal.
+ * Both are compared. Nothing here excludes the world hash, and the settings hash is compared over every setting the save
+ * carries except the presentation ones named below, each with its one-line justification:
  *
- * Pausing is part of the oracle, not of the checks: a running world changes year and RNG between two reads, and then no
- * snapshot could ever be compared. SNAP({ pause: true, leave: true }) pauses through the product's real Play control and
- * leaves it paused; the caller restores it once, at the end, with RESUME(reading.wasPlaying).
+ *   player  the local viewer's name, read from this browser's localStorage (Saves.snapshot() fills it in): whose eyes
+ *           these are, not a fact about the world — the same world read in another browser differs here and nowhere else
  *
- * NODE_SAMPLE / NODE_COMPARE are the node-identity oracle (item 3), used for BOTH hosted nodes (#tools and the Danger
- * box). Each sample queries the currently mounted element independently, requires it to be unique and connected, and
- * keeps the element, its parent and its whole sibling list as NODE REFERENCES in the page, so the comparison is between
- * nodes, never between class names.
+ * `speed` and `goals` are NOT excluded: they are saved state, and a change in either is a real change in the picture.
+ *
+ * The reading also carries the world readings an authority claim needs beside the identity: the energy bank, the year,
+ * a digest of the planet's own RNG stream, the seed, the current body, the species census and the settlement census.
+ *
+ * Every one of these is a PREREQUISITE of the verdict, not a report (DIR-D269 AUTH-R01): a reading with no valid world
+ * hash, no valid settings hash, no finite bank or no valid RNG stream cannot support a claim, and neither can a reading
+ * taken while the world was running — a running world changes year and RNG between two reads. SNAP({ pause: true })
+ * pauses through the product's real Play control and verifies the pause in the same reading; RESUME(was) puts the play
+ * state back and returns its own verdict (ok = the state is what the first reading found). A caller asserts that verdict
+ * too, so "nothing changed" is never claimed over a world that never stopped moving or was left running.
+ *
+ * NODE_SAMPLE / NODE_COMPARE are the node-identity oracle (DIR-D266 item 3, extended by DIR-D269 S12-R02 to compare the
+ * desktop boundary as well), used for BOTH hosted nodes (#tools and the Danger box). Each sample queries the currently
+ * mounted element independently, requires it to be unique and connected, and keeps the element, its parent and its whole
+ * sibling list as NODE REFERENCES in the page, so the comparison is between nodes, never between class names.
  */
-const VERSION = 'ls-authority/1';
+const VERSION = 'ls-authority/2';
 
-const NORMALIZED = [
-  ['when', 'the wall-clock stamp of when the picture was taken: it changes on every call and carries no world state'],
-  ['cam', 'the camera is a view of the world, not the world: a resize may re-fit it'],
-  ['camera', 'the same view under the name another build might use'],
-  ['vw', 'the viewport width is presentation: a resize changes it by definition'],
-  ['vh', 'the viewport height is presentation: a resize changes it by definition'],
-  ['zoom', 'the zoom level is presentation: the same world drawn closer']
+/* presentation settings excluded from the settings digest, each with its one-line justification */
+const SETTINGS_PRESENTATION = [
+  ['player', "the local viewer's name, read from this browser's localStorage: whose eyes these are, not a fact about the world"]
 ];
 
-/* in-page: pause if asked, read the whole picture, restore unless the caller keeps it paused */
+/* in-page: pause if asked, read the capture identity, restore unless the caller keeps it paused.
+   Playwright serializes this function alone, so the identity is taken inside it; SETTINGS_PRESENTATION above and EXCLUDE
+   below must name the same presentation settings (a test asserts the two agree). */
 async function SNAP(opts) {
   const o = opts || {};
+  const EXCLUDE = ['player'];
+  const identity = () => {
+    if (!window.Saves || !Saves.snapshot) return { ok: false, why: 'no save host on this page' };
+    const g = Saves.snapshot();
+    const world = Saves.hash(g);
+    const s = g.settings || {};
+    const keep = {}; for (const k of Object.keys(s)) keep[k] = s[k];
+    for (const k of EXCLUDE) delete keep[k];
+    return { ok: true, world: world, settings: Saves.hash({ captureSettings: keep }), settingsKept: Object.keys(keep).sort(), g: g };
+  };
   const play = document.getElementById('play');
   const was = !!(play && play.getAttribute('aria-pressed') === 'true');
   if (o.pause && was) play.click();
   if (o.pause || o.settleMs) await new Promise(r => setTimeout(r, o.settleMs || 900));
   const read = () => {
-    if (!window.__save || !window.Saves) return { version: VERSION, ok: false, why: 'no save host on this page' };
-    const g0 = window.__save.snapshotGame();
-    const NORM = ['when', 'cam', 'camera', 'vw', 'vh', 'zoom'];
-    /* copy, never mutate the product's own picture; a named field is normalized only where it exists */
-    const g = Object.assign({}, g0);
-    for (const k of NORM) if (k in g) g[k] = 0;
-    g.system = Object.assign({}, g0.system, { bodies: (g0.system.bodies || []).map(b => {
-      const p = b.planet; if (!p) return b;
-      let q = p; for (const k of NORM) if (k in p) { if (q === p) q = Object.assign({}, p); q[k] = 0; }
-      return Object.assign({}, b, { planet: q });
-    }) });
-    g.format = window.Saves.FORMAT; g.v = window.Saves.SAVE_VERSION;
+    const id = identity();
+    if (!id.ok) return { version: VERSION, ok: false, why: id.why };
+    const g0 = id.g;
     const P = (g0.system.bodies[g0.cur] || {}).planet || {};
     const rs = P.rs ? Array.from(P.rs) : null;
     const rsh = rs ? rs.reduce((a, v) => (Math.imul(a, 31) + (v | 0)) | 0, 7) : null;
-    return { version: VERSION, ok: true, hash: window.Saves.hash(g),
+    const paused = !!(play && play.getAttribute('aria-pressed') !== 'true');
+    return { version: VERSION, ok: true, world: id.world, settings: id.settings, hash: id.world,
       bank: typeof g0.bank === 'number' ? g0.bank : null, year: typeof P.year === 'number' ? Math.round(P.year) : null,
       rs: rsh, rsLen: rs ? rs.length : null, seed: P.seed === undefined ? null : P.seed, cur: g0.cur,
       species: (P.species || []).length + (P.animals || []).length + (P.fungi || []).length,
       towns: (P.settlements || []).length, bodies: (g0.system.bodies || []).length,
-      vp: { w: innerWidth, h: innerHeight }, normalized: NORM.slice() };
+      settingsKept: id.settingsKept, excluded: EXCLUDE.slice(),
+      vp: { w: innerWidth, h: innerHeight }, paused: paused, playPressed: play ? play.getAttribute('aria-pressed') : null };
   };
   const out = read();
   out.wasPlaying = was;
-  out.paused = !!(play && play.getAttribute('aria-pressed') !== 'true');
   if (was && !o.leave) play.click();
   return out;
 }
 
-/* in-page: put the play state back exactly as the first SNAP found it */
+/* in-page: put the play state back exactly as the first SNAP found it; its own verdict is part of the claim */
 function RESUME(was) {
   const play = document.getElementById('play');
   if (was && play && play.getAttribute('aria-pressed') !== 'true') play.click();
-  return { playing: !!(play && play.getAttribute('aria-pressed') === 'true'), wanted: !!was };
+  const playing = !!(play && play.getAttribute('aria-pressed') === 'true');
+  return { ok: playing === !!was, playing: playing, wanted: !!was };
+}
+
+/* a reading is only usable when it carries a valid identity, a finite bank, a live RNG stream, and was taken paused */
+function prereq(r) {
+  const why = [];
+  if (!r || r.ok === false) why.push((r && r.why) || 'no reading');
+  else {
+    if (typeof r.world !== 'string' || !r.world) why.push('no valid world hash');
+    if (typeof r.settings !== 'string' || !r.settings) why.push('no valid settings hash');
+    if (!Number.isFinite(r.bank)) why.push('no finite bank');
+    if (r.rs === null || r.rs === undefined || !Number.isFinite(r.rs) || !r.rsLen) why.push('no valid RNG stream');
+    if (r.paused !== true) why.push('the world was not paused at this boundary (play=' + r.playPressed + ')');
+  }
+  return { ok: why.length === 0, why: why };
 }
 
 /* in-page: sample both hosted nodes at one boundary. The element, its parent and its sibling list are kept as node
@@ -108,30 +125,37 @@ function NODE_SAMPLE(phase) {
   return out;
 }
 
-/* in-page: compare two boundaries by NODE REFERENCE — the element, its parent, and every sibling in order */
+/* in-page: compare two boundaries by NODE REFERENCE — the element, its parent, and every sibling in order.
+   { place: false } compares the ELEMENT only (same node, unique, connected): the cross-layout boundaries deliberately
+   re-home the same node into another parent, so their parent and siblings are not expected to match. */
 function NODE_COMPARE(a, b) {
-  if (Array.isArray(a)) { b = a[1]; a = a[0]; } /* page.evaluate passes one argument */
+  let o = {};
+  if (Array.isArray(a)) { o = a[2] || {}; b = a[1]; a = a[0]; } /* page.evaluate passes one argument */
+  const place = o.place !== false;
   const snaps = window.__nodeSnaps || {};
-  const out = { phases: [a, b], keys: {} };
+  const out = { phases: [a, b], place: place, keys: {} };
   for (const key of ['tools', 'danger']) {
     const A = (snaps[key] || {})[a], B = (snaps[key] || {})[b];
     if (!A || !B) { out.keys[key] = { ok: false, why: 'a boundary was not sampled' }; continue; }
     const sameSiblings = A.sibs.length === B.sibs.length && A.sibs.every((e, i) => e === B.sibs[i]);
     out.keys[key] = { ok: !!(A.el && B.el && A.el === B.el && A.unique && B.unique && A.connected && B.connected
-      && A.parent === B.parent && A.idx === B.idx && sameSiblings),
+      && (!place || (A.parent === B.parent && A.idx === B.idx && sameSiblings))),
       sameNode: A.el === B.el, bothUnique: A.unique && B.unique, bothConnected: A.connected && B.connected,
-      sameParent: A.parent === B.parent, sameIndex: A.idx === B.idx, sameSiblings, siblings: A.sibs.length, idx: A.idx };
+      sameParent: A.parent === B.parent, sameIndex: A.idx === B.idx, sameSiblings, place: place,
+      siblings: A.sibs.length, idx: A.idx };
   }
   out.ok = Object.keys(out.keys).every(k => out.keys[k].ok === true);
   return out;
 }
 
-/* node-side: two readings of the same authority */
+/* node-side: two readings of the same authority — the verdict, not a report: the prerequisites decide it first */
 function compare(a, b) {
-  if (!a || !b || a.ok === false || b.ok === false) return { ok: false, diffs: ['a reading is missing'], of: 0 };
-  const keys = ['hash', 'bank', 'year', 'rs', 'rsLen', 'seed', 'cur', 'species', 'towns', 'bodies'];
+  const pa = prereq(a), pb = prereq(b);
+  const bad = pa.why.map(w => 'first: ' + w).concat(pb.why.map(w => 'second: ' + w));
+  if (bad.length) return { ok: false, diffs: [], why: bad, prereq: { first: pa, second: pb }, of: 0, keys: [] };
+  const keys = ['world', 'settings', 'bank', 'year', 'rs', 'rsLen', 'seed', 'cur', 'species', 'towns', 'bodies'];
   const diffs = keys.filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
-  return { ok: diffs.length === 0, diffs, of: keys.length, keys };
+  return { ok: diffs.length === 0, diffs, of: keys.length, keys, prereq: { first: pa, second: pb } };
 }
 
-module.exports = { VERSION, NORMALIZED, SNAP, RESUME, NODE_SAMPLE, NODE_COMPARE, compare };
+module.exports = { VERSION, SETTINGS_PRESENTATION, SNAP, RESUME, prereq, NODE_SAMPLE, NODE_COMPARE, compare };
