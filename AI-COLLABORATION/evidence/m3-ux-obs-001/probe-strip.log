@@ -1,0 +1,8 @@
+PASS healers were reached for the strip probe — {"year":1694,"names":["Woolback"]}
+STRIP_YEAR {"year":1694,"histLast":1693,"skill":{"year":1694,"q":0.337},"count":4,"all":["1:collapse:Woolback numbers are crashing: 922 → 328 in 5 years.","7:ordinary:People in Pelarford rising: 140 → 1,173 in 10 years.","7:ordinary:Woolback numbers falling: 1,531 → 328 in 10 years.","7:ordinary:People in Ilyara rising: 744 → 1,049 in 10 years."]}
+STRIP_YEAR {"year":1696,"histLast":1695,"skill":{"year":1694,"q":0.353},"count":6,"all":["1:collapse:Woolback numbers are crashing: 602 → 230 in 5 years.","6:discovery:Woolback discovered healers.","7:ordinary:Moapilo began a great circle of standing stones at Lumverford.","7:ordinary:People in Galarholm rising: 131 → 695 in 10 years.","7:ordinary:People in Ulqueren rising: 289 → 973 in 10 years.","7:ordinary:People in Pelarford rising: 497 → 1,023 in 10 years."]}
+HEALER_CANDIDATE [{"kind":"discovery","key":"dis:14healers","text":"Woolback discovered healers.","sub":{"type":"skill","id":14,"skill":"healers"},"rank":6}]
+PASS the strip offered a healer discovery candidate in the years around the learning — [{"year":1694,"healer":0},{"year":1696,"healer":1}]
+2 passed, 0 failed
+page errors: none
+runner: 2 passed, 0 failed (returned counts) — ok: every check passed
