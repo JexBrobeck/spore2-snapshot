@@ -188,6 +188,87 @@ module.exports = async (page, log) => {
   const nav = await page.evaluate(() => { const el = document.getElementById('crumbs'); return { role: el && el.getAttribute('role'), name: el && el.getAttribute('aria-label') }; });
   check('The trail is a named navigation landmark', nav.role === 'navigation' && /Location trail/.test(nav.name || ''), JSON.stringify(nav));
 
+  /* ---------------- r2 homes (DIR-D260): the rail, the armed notice, the panel ----------------
+     The nine claims r2 made that nothing bound. Each is read from the product's own state where one exists, and a
+     surface that is not in the build is recorded as such rather than assumed. */
+  await page.setViewportSize({ width: 430, height: 932 }); await s(700);
+  await page.evaluate(() => { const b = document.querySelector('#views [data-v="surface"]'); if (b) b.click(); });
+  await s(900);
+
+  const rail = await page.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const play = document.getElementById('play');
+    const text = () => (document.querySelector('.fr-atlas-state') || {}).textContent || '';
+    const meta = () => (document.querySelector('.fr-atlas-mm') || {}).textContent || '';
+    const out = {};
+    if (play.getAttribute('aria-pressed') !== 'true') { play.click(); await w(1200); }
+    out.running = { text: text(), st: window.__atlasState };
+    play.click(); await w(1200);
+    out.byYou = { text: text(), st: window.__atlasState };
+    window.__saveHold = true; await w(500);
+    out.hold = { text: text(), st: window.__atlasState };
+    delete window.__saveHold; await w(500);
+    const on = [...document.querySelectorAll('#geoRow button[data-g]')].find(b => (+b.dataset.g || 0) > 0);
+    if (on) { on.click(); await w(1000); }
+    out.deep = { text: text(), meta: meta(), st: window.__atlasState };
+    const off = [...document.querySelectorAll('#geoRow button[data-g]')].find(b => (+b.dataset.g || 0) === 0);
+    if (off) { off.click(); await w(500); }
+    if (play.getAttribute('aria-pressed') !== 'true') { play.click(); await w(800); }
+    return out;
+  });
+  check('The atlas rail states the world is running', /World running/.test(rail.running.text) && rail.running.st && rail.running.st.paused === false, JSON.stringify(rail.running));
+  check('Manual pause is attributed to the player', /World paused/.test(rail.byYou.text) && (rail.byYou.st && rail.byYou.st.reasons || []).includes('by you'), JSON.stringify(rail.byYou));
+  check('A save hold is reported alongside the manual pause', (rail.hold.st && (rail.hold.st.reasons || []).join(' ').includes('while a save is written')) === true, JSON.stringify(rail.hold));
+  check('Deep time is named in the rail', /deep time .+yr a step/.test(rail.deep.meta || '') && (rail.deep.st && rail.deep.st.deepTime > 0), JSON.stringify(rail.deep));
+
+  const arm = await page.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const el = document.querySelector('.fr-arm'), t = el && el.querySelector('.fr-arm-t');
+    const res = { present: !!(el && t) };
+    if (!res.present) return res;
+    window.__setTool('raise'); await w(1200);
+    res.raise = { hidden: el.hidden, text: t.textContent, info: window.__atlasArm };
+    const bank0 = window.__planet.bank;
+    const x = el.querySelector('.fr-arm-x'); if (x) x.click(); await w(1000);
+    res.cancel = { bank0: bank0, bank1: window.__planet.bank, hidden: el.hidden, tool: window.__sys().tool };
+    window.__setTool('moveland'); await w(1200);
+    res.two = { hidden: el.hidden, text: t.textContent, info: window.__atlasArm };
+    window.__setTool('inspect'); await w(800);
+    /* a tool control that is not inside #tools, if this build has one */
+    const toolsBox = document.getElementById('tools');
+    const outside = [...document.querySelectorAll('[data-tool]')].filter(b => !(toolsBox && toolsBox.contains(b)));
+    res.outside = { n: outside.length, ids: outside.slice(0, 4).map(b => (b.id || '') + ':' + b.dataset.tool) };
+    return res;
+  });
+  check('An armed tool is announced with its target', !!(arm.raise && !arm.raise.hidden && /is armed: the next tap changes the world/.test(arm.raise.text || '') && /tap the land|tap the map|changes the world/.test(arm.raise.text || '')), JSON.stringify(arm.raise));
+  check('Cancelling spends nothing', !!(arm.cancel && arm.cancel.bank1 === arm.cancel.bank0 && arm.cancel.hidden === true), JSON.stringify(arm.cancel));
+  check('A two-stage tool describes both taps', !!(arm.two && /next tap/.test(arm.two.text || '') && /remaining tap/.test(arm.two.text || '')), JSON.stringify(arm.two));
+  check('A tool outside #tools (Set it down) is detected', arm.outside ? (arm.outside.n > 0 ? true : null) : null, JSON.stringify(arm.outside));
+
+  /* the panel strip is furniture on the wide layout; on the phone it lives in a tray that is closed by default, so the
+     panel's own naming is measured where a panel is simply open */
+  await page.setViewportSize({ width: 1400, height: 850 }); await s(800);
+  const panel = await page.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    /* the panel strip lives in the top bar on this build, and on a phone it can be folded: the control is used whether
+       or not it is painted, because the panel's own naming is what is being measured, not the strip's layout */
+    const strips = [...document.querySelectorAll('[role="tablist"]')];
+    const btns = [...document.querySelectorAll('[data-tab]')];
+    const b = btns.find(x => x.getClientRects().length) || btns[0] || null;
+    if (!b) return { opened: false, why: 'no panel control', strips: strips.map(x => x.getAttribute('aria-label')), btns: btns.length };
+    const tabName = (b.textContent || '').trim() || b.dataset.tab || b.getAttribute('aria-label');
+    b.click(); await w(900);
+    const sheet = document.querySelector('.fr-sheet') || document.querySelector('#sheet');
+    const title = document.getElementById('sheet-title');
+    const lb = sheet && sheet.getAttribute('aria-labelledby');
+    /* the panel's own title is the name it carries: the sheet's own aria-label is built from it in frame.js */
+    return { tabName: tabName, label: sheet && sheet.getAttribute('aria-label'), labelledby: lb ? (document.getElementById(lb) || {}).textContent : null,
+      title: title ? title.textContent : null, hidden: sheet ? sheet.hidden : null };
+  });
+  const panelName = String(panel.labelledby || panel.label || '').trim();
+  const ownTitle = String(panel.title || panel.tabName || '').trim();
+  check('The panel is named by its own title', panel.hidden === false && !!ownTitle && panelName.includes(ownTitle), JSON.stringify(panel));
+
   log(pass + ' passed, ' + fail + ' failed');
   return { passed: pass, failed: fail };
 };

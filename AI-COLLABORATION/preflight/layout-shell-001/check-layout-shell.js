@@ -507,6 +507,13 @@ module.exports = async (page, log, meta) => {
         return done('authoritative state mutated during navigation', !!iv); }
       case 'n07': { const drop = () => { if (innerWidth > 700) { const t = document.getElementById('tools'); if (t) t.remove(); } };
         new MutationObserver(drop).observe(document.body, { childList: true, subtree: true }); drop(); return done('wide-screen restoration skipped', true); }
+      case 'bannerpin': { /* DIR-D260: a banner that never expires. It is appended to the product's own banner host and
+          re-appended if anything removes it, so the queue is untouched and the element simply stays. */
+        const pin = () => { const host = document.querySelector('.fr-banners'); if (!host || host.querySelector('[data-plant-pin]')) return;
+          const d = document.createElement('div'); d.className = 'fr-banner goal in'; d.dataset.plantPin = '1';
+          d.textContent = 'Goal reached: planted banner that never expires'; host.appendChild(d); };
+        pin(); new MutationObserver(pin).observe(document.body, { childList: true, subtree: true });
+        return done('a banner that never expires', true); }
       case 'n08': { document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-danger="Kill species"]');
         if (!b || b.dataset.danger === 'asked') return; e.stopImmediatePropagation(); e.preventDefault();
         const l = b.dataset.danger; b.dataset.danger = 'asked'; try { b.click(); } finally { b.dataset.danger = l; } }, true); return done('Kill species arms directly, with no confirmation', true); }
@@ -635,7 +642,18 @@ module.exports = async (page, log, meta) => {
   });
   /* DIR-D239: a banner from the queue can surface AFTER the clearing wait, so the sample waits it out and reads again.
      The banner is never exempted by class: a banner that does not expire keeps the violation and fails the check. */
+  /* DIR-D260: the census is taken at a moment this check controls — the game paused through the real Play control, and
+     the banner queue drained — because on a mature world the queue keeps a message up almost continuously and a
+     transient goal banner then reads as permanent chrome. Pausing stops new goals; the wait lets what is already queued
+     expire. A banner that never expires is still in the census and still fails. */
+  const pausedForCensus = await rq(() => { const b = document.getElementById('play'); if (!b) return null;
+    const was = b.getAttribute('aria-pressed') === 'true'; if (was) b.click();
+    return { wasPlaying: was, nowPaused: b.getAttribute('aria-pressed') !== 'true' }; });
+  const drained = await rq(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms));
+    for (let k = 0; k < 24; k++) { if (![...document.querySelectorAll('.fr-banner')].filter(e => e.getClientRects().length).length) return { drained: true, waitedMs: k * 250 }; await sleep(250); }
+    return { drained: false }; });
   let chrome = await rq(() => window.__ls.chromeViolations());
+  if (pausedForCensus && pausedForCensus.wasPlaying) { await rq(() => { const b = document.getElementById('play'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }); await s(200); }
   for (let round = 0; round < 3 && chrome.some(v => /\.fr-banner/.test(v.tag)); round++) {
     await rq(async () => { const L = window.__ls, sleep = ms => new Promise(r => setTimeout(r, ms));
       for (let k = 0; k < 12; k++) { if (!L.V('.fr-banner').filter(e => e.getClientRects().length).length) return true; await sleep(500); }
