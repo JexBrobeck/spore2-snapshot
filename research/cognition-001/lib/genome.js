@@ -1,14 +1,21 @@
-/* COGNITION-001 — inherited parameters, seeded creation, mutation, copy and serialization.
+/* COGNITION-001 R1a — inherited parameters, seeded creation, mutation, copy and serialization.
  *
- * The genome is the inherited weight vector only. Nothing in an individual's runtime lives here:
- * the hidden state is passed to the evaluator and returned by it.
+ * The genome is the inherited weight vector only. Nothing in an individual's runtime lives here.
+ *
+ * R1a changes: the record carries an explicit architecture identifier, an explicit version, exact
+ * dimensions, and every field is checked before it is used. A malformed record is rejected, never
+ * coerced. Signed zero is defined below.
  */
 'use strict';
 const { DIMS, OFFSETS, checkGenome, checkMask } = require('./dims');
+const { checkState } = require('./validate');
 
 const NI = DIMS.NI, NH = DIMS.NH, NW = DIMS.NW, NW1 = DIMS.NW1;
 
-/** mulberry32: small, fast, and the same sequence on every run of the same seed. */
+/** Supported architectures and their parameter counts. Anything else is rejected. */
+const KINDS = Object.freeze({ B0: NW, B1: NW1 });
+const SERIAL_VERSION = 2;
+
 function rng(seed) {
   let a = (seed >>> 0) || 1;
   return function next() {
@@ -20,32 +27,25 @@ function rng(seed) {
   };
 }
 
-/** Gaussian by the four-uniform sum the product uses (closeup.js gauss). */
 function gauss(r) {
   return (r() + r() + r() + r() - 2) * 0.87;
 }
 
-/**
- * The product's starting brain (sim.js brainTemplate, cells = 1), read from the product itself so
- * the numbers cannot drift from this copy.
- */
 function template(carn) {
-  const S = require('./dims').SIM_PATH ? require(require('path').join(__dirname, '..', '..', '..', 'sim.js')) : null;
+  const S = require(require('path').join(__dirname, '..', '..', '..', 'sim.js'));
   return Float32Array.from(S.brainTemplate(0, null, !!carn));
 }
 
-/** B0 genome: product template plus seeded noise, in the style of brainTemplate(0.2, ...). */
 function initB0(seed, opts) {
   const o = opts || {};
-  const carn = !!o.carn;
   const r = rng(seed);
-  const w = Float32Array.from(template(carn));
+  const w = Float32Array.from(template(!!o.carn));
   const noise = o.noise === undefined ? 0.2 : o.noise;
   for (let i = 0; i < NW; i++) w[i] += gauss(r) * noise;
-  return checkGenome(w, NW, 'initB0') && w;
+  checkGenome(w, NW, 'initB0');
+  return w;
 }
 
-/** B1 genome: the same inherited block, plus a seeded recurrent block. */
 function initB1(seed, opts) {
   const o = opts || {};
   const base = initB0(seed, o);
@@ -54,15 +54,14 @@ function initB1(seed, opts) {
   w.set(base, 0);
   const spread = o.recSpread === undefined ? 0.3 : o.recSpread;
   for (let i = NW; i < NW1; i++) w[i] = gauss(r) * spread;
-  return checkGenome(w, NW1, 'initB1') && w;
+  checkGenome(w, NW1, 'initB1');
+  return w;
 }
 
-/** Copy a genome. The copy shares no memory with the original. */
 function clone(params) {
   return Float32Array.from(params);
 }
 
-/** Same mutation schedule as the product's evolve step (sim.js 3630-3658), on the active prefix. */
 function mutate(params, nh, seed, sd) {
   const r = rng(seed);
   const g = () => (r() + r() + r() + r() - 2) * 0.87;
@@ -81,37 +80,103 @@ function mutate(params, nh, seed, sd) {
 }
 
 /**
- * Serialization: the genome and the runtime state travel as plain JSON, with an explicit version,
- * layout name and dimensions. Loading checks every field, so a wrong or damaged record fails loudly.
+ * Signed zero. JSON writes -0 as `0`, so a round trip turns a negative zero into a positive one in
+ * weights and in state. Arithmetic is unaffected: a sum with any non-zero term is identical, and a
+ * zero output can only change its sign. The format therefore does not preserve signed zero, and
+ * nothing in the evaluator depends on it. Test C2.11a proves evaluation is unchanged by the flip.
  */
-const SERIAL_VERSION = 1;
+const SIGNED_ZERO = Object.freeze({
+  preserved: false,
+  reason: 'JSON.stringify(-0) === "0"; a round trip may turn -0 into +0 in params and state',
+  effect: 'no numeric effect on an output whose magnitude is not exactly zero; only the sign of an exact zero can change'
+});
+
+function kindOf(genome) {
+  if (!genome || typeof genome.length !== 'number') throw new Error('COG-SERIAL: genome is not an array-like value');
+  if (genome.length === NW) return 'B0';
+  if (genome.length === NW1) return 'B1';
+  throw new Error('COG-SERIAL: a genome of ' + genome.length + ' weights matches no supported architecture (' + NW + ' for B0, ' + NW1 + ' for B1 + recurrence)');
+}
 
 function serialize(genome, state, opts) {
   const o = opts || {};
+  const kind = o.kind === undefined ? kindOf(genome) : o.kind;
+  if (!(kind in KINDS)) throw new Error('COG-ARCH: unsupported architecture identifier ' + String(kind));
+  if (genome.length !== KINDS[kind]) throw new Error('COG-DIM: ' + kind + ' needs ' + KINDS[kind] + ' weights, got ' + genome.length);
+  checkGenome(genome, KINDS[kind], 'serialize ' + kind);
+  const mask = o.mask ? checkMask(o.mask) : null;
+  const nh = o.nh === undefined ? NH : o.nh;
+  if (!Number.isInteger(nh) || nh < 1 || nh > NH) throw new Error('COG-DIM: nh must be an integer 1..' + NH + ' (got ' + nh + ')');
+  const st = state === undefined || state === null ? null : checkState(state, kind);
   return {
     v: SERIAL_VERSION,
-    kind: o.kind || (genome.length === NW1 ? 'B1' : 'B0'),
-    dims: { NI, NH, NO: DIMS.NO, NW: genome.length },
+    kind,
+    precision: 'float32',
+    dims: { NI, NH, NO: DIMS.NO, NW: KINDS[kind] },
     params: Array.from(genome),
-    mask: o.mask ? Array.from(o.mask) : null,
-    nh: o.nh === undefined ? NH : o.nh,
-    state: state ? { h: Array.from(state.h || []), t: state.t || 0 } : null
+    mask: mask ? Array.from(mask) : null,
+    nh,
+    signedZero: SIGNED_ZERO.preserved,
+    state: st ? { h: Array.from(st.h), t: st.t === undefined ? 0 : st.t } : null
   };
 }
 
-function deserialize(rec) {
-  if (!rec || typeof rec !== 'object') throw new Error('COG-SERIAL: record is not an object');
-  if (rec.v !== SERIAL_VERSION) throw new Error('COG-SERIAL: version ' + rec.v + ' is not ' + SERIAL_VERSION);
-  if (!rec.dims || rec.dims.NI !== NI || rec.dims.NH !== NH || rec.dims.NO !== DIMS.NO) throw new Error('COG-SERIAL: dimensions do not match the current brain');
-  const expected = rec.kind === 'B1' ? NW1 : NW;
-  if (rec.dims.NW !== expected) throw new Error('COG-SERIAL: kind ' + rec.kind + ' wants NW ' + expected + ', record says ' + rec.dims.NW);
-  if (!Array.isArray(rec.params) || rec.params.length !== expected) throw new Error('COG-SERIAL: params length is not ' + expected);
-  const params = Float32Array.from(rec.params);
-  checkGenome(params, expected, 'deserialized genome');
-  const mask = rec.mask ? checkMask(Float64Array.from(rec.mask)) : null;
-  const state = rec.state ? { h: Float64Array.from(rec.state.h), t: rec.state.t | 0 } : null;
-  if (state && state.h.length !== NH) throw new Error('COG-SERIAL: state holds ' + state.h.length + ' hidden values, expected ' + NH);
-  return { kind: rec.kind, params, mask, nh: rec.nh === undefined ? NH : rec.nh, state };
+function reqNumber(v, where) {
+  if (typeof v !== 'number') throw new Error('COG-SERIAL: ' + where + ' is not a number (' + typeof v + ')');
+  if (!Number.isFinite(v)) throw new Error('COG-SERIAL: ' + where + ' is not finite (' + String(v) + ')');
+  return v;
 }
 
-module.exports = { rng, gauss, template, initB0, initB1, clone, mutate, serialize, deserialize, SERIAL_VERSION };
+function deserialize(rec) {
+  if (!rec || typeof rec !== 'object' || Array.isArray(rec)) throw new Error('COG-SERIAL: record is not an object');
+  if (rec.v !== SERIAL_VERSION) throw new Error('COG-SERIAL: version ' + String(rec.v) + ' is not ' + SERIAL_VERSION);
+  if (typeof rec.kind !== 'string' || !(rec.kind in KINDS)) throw new Error('COG-ARCH: unsupported architecture identifier ' + String(rec.kind));
+  const want = KINDS[rec.kind];
+  if (!rec.dims || typeof rec.dims !== 'object') throw new Error('COG-SERIAL: dimensions are missing');
+  if (rec.dims.NI !== NI || rec.dims.NH !== NH || rec.dims.NO !== DIMS.NO) throw new Error('COG-SERIAL: dimensions do not match the current brain');
+  if (rec.dims.NW !== want) throw new Error('COG-SERIAL: ' + rec.kind + ' wants NW ' + want + ', record says ' + String(rec.dims.NW));
+  if (!Array.isArray(rec.params)) throw new Error('COG-SERIAL: params is not an array');
+  if (rec.params.length !== want) throw new Error('COG-SERIAL: params holds ' + rec.params.length + ' weights, expected ' + want);
+  for (let i = 0; i < rec.params.length; i++) reqNumber(rec.params[i], 'params[' + i + ']');
+  const params = Float32Array.from(rec.params);
+  for (let i = 0; i < params.length; i++) if (!Number.isFinite(params[i])) throw new Error('COG-SERIAL: params[' + i + '] became non-finite as float32');
+  let mask = null;
+  if (rec.mask !== null && rec.mask !== undefined) {
+    if (!Array.isArray(rec.mask)) throw new Error('COG-SERIAL: mask is not an array');
+    for (let h = 0; h < rec.mask.length; h++) reqNumber(rec.mask[h], 'mask[' + h + ']');
+    mask = checkMask(Float64Array.from(rec.mask));
+  }
+  if (!Number.isInteger(rec.nh) || rec.nh < 1 || rec.nh > NH) throw new Error('COG-SERIAL: nh must be an integer 1..' + NH + ' (got ' + String(rec.nh) + ')');
+  let state = null;
+  if (rec.state !== null && rec.state !== undefined) {
+    if (!Array.isArray(rec.state.h)) throw new Error('COG-SERIAL: state.h is not an array');
+    for (let i = 0; i < rec.state.h.length; i++) reqNumber(rec.state.h[i], 'state.h[' + i + ']');
+    const s = { h: Float64Array.from(rec.state.h), t: rec.state.t === undefined ? 0 : rec.state.t };
+    state = checkState(s, rec.kind); /* dimensions, finite, range, integer counter, negative counter */
+  }
+  return { kind: rec.kind, params, mask, nh: rec.nh, state };
+}
+
+/** Independent verification of the three carried parts, for the continuation control. */
+function sameGenome(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (!Object.is(a[i], b[i])) return false;
+  return true;
+}
+function sameMask(a, b) {
+  if (!a && !b) return true;
+  if (!a || !b) return false;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+function sameState(a, b) {
+  if (!a && !b) return true;
+  if (!a || !b) return false;
+  if (a.t !== b.t) return false;
+  if (a.h.length !== b.h.length) return false;
+  for (let i = 0; i < a.h.length; i++) if (a.h[i] !== b.h[i]) return false;
+  return true;
+}
+
+module.exports = { rng, gauss, template, initB0, initB1, clone, mutate, serialize, deserialize, kindOf, sameGenome, sameMask, sameState, SERIAL_VERSION, KINDS, SIGNED_ZERO };

@@ -82,7 +82,7 @@ for (const [name, ev] of Object.entries(EVS)) {
     out.cells.push({ net: name, task: kind, startHeldMean: startHeld.mean, trainMean: train.mean, trainSd: train.sd, heldMean: held.mean, heldSd: held.sd, accepted: evo.accepted, heldScores: held.scores });
     console.log(name + ' ' + kind + ': held-out start ' + startHeld.mean.toFixed(3) + ' -> trained ' + held.mean.toFixed(3) + ' (train ' + train.mean.toFixed(3) + ', accepted ' + evo.accepted + ')');
     /* lesions on the trained genome, held-out seeds, no weight changed */
-    for (const [label, lesions] of [['intact', []], ['node0 off', [0]], ['node2 off', [2]], ['node5 off', [5]], ['node7 off', [7]], ['node0+5 off', [0, 5]]]) {
+    for (const [label, lesions] of [['intact', []], ['node0 off', [0]], ['node1 off', [1]], ['node2 off', [2]], ['node3 off', [3]], ['node4 off', [4]], ['node5 off', [5]], ['node6 off', [6]], ['node7 off', [7]], ['node0+5 off', [0, 5]]]) {
       const mask = lesions.length ? I.fromLesions(lesions) : I.intact();
       const r = evalSeeds(ev, evo.genome, mask, kind, HELD_SEEDS);
       out.lesions.push({ net: name, task: kind, lesion: label, mean: r.mean, sd: r.sd, scores: r.scores });
@@ -114,6 +114,6 @@ for (const cell of out.cells) {
 
 const dir = path.join(__dirname, '..', 'results');
 fs.mkdirSync(dir, { recursive: true });
-const file = path.join(dir, 'experiment-results.json');
+const file = path.join(dir, process.env.COG_OUT || 'experiment-results.json'); /* R1a writes its own file; the R1 file stays untouched */
 fs.writeFileSync(file, JSON.stringify(out, null, 2));
 console.log('\nwrote ' + path.relative(process.cwd(), file));

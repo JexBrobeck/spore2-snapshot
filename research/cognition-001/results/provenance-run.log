@@ -1,0 +1,20 @@
+brainRun [sim.js]
+  line endings   CRLF
+  raw sha256     d728c1ac6df743dd995dee0dc973bf9aebf66c5d9ddcfda7a8b5951f1c4ab2e9
+  canonical      8e6a53505e25f3551b95c916eb9bc64fbcb66b2cefbb8d87fd2d793350b2ac41  (pinned)
+  git blob       4dea3283464b3d24030a7ef8bb4e9228474ddec2  (286482 bytes)
+  execution sha  d728c1ac6df743dd995dee0dc973bf9aebf66c5d9ddcfda7a8b5951f1c4ab2e9
+think [closeup.js]
+  line endings   CRLF
+  raw sha256     a402841b7ebda1a0427e5d3d167f1f1569a5e644e1b29a788417309825c7a220
+  canonical      f0e94cf5647735b298692af9bbf9c221e5434721961c83a8b03d74ed1a202e72  (pinned)
+  git blob       a42dce451d2cc6b2087bb273af06c2f97eda533f  (66627 bytes)
+  execution sha  a402841b7ebda1a0427e5d3d167f1f1569a5e644e1b29a788417309825c7a220
+forward [persons.js]
+  line endings   CRLF
+  raw sha256     eac27997b1050693f90f90890630979637829a51d320c24909c9753949cade9b
+  canonical      44acea0d4d8812dc5b2998f3574b52e6f1a692632bab44eff13c6071fd842259  (pinned)
+  git blob       731998b39441f578b7834470d613a54e5e2957a5  (52929 bytes)
+  execution sha  eac27997b1050693f90f90890630979637829a51d320c24909c9753949cade9b
+runtime v22.13.0 win32 x64
+wrote results/provenance.log

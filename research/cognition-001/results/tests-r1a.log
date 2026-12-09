@@ -1,0 +1,30 @@
+COGNITION-001 controls — 2026-12-09T21:11:54.433Z
+oracle: sim.js brainRun sha256 d728c1ac6df743dd…
+PASS  C1.1 B0 all-intact equals the product evaluator (500 cases, nh 3/4/6/8)  (15.5 ms)
+PASS  C1.2 a mask of all ones equals no mask, value for value  (0.1 ms)
+PASS  C1.3 B1 with zero recurrence equals B0, value for value  (4.8 ms)
+PASS  C2.1 a disabled node emits exactly zero and its bias no longer counts  (0.3 ms)
+PASS  C2.2 recurrent lesion: state cleared and no later influence  (0.8 ms)
+      intact 3.750 | node0 off 0.000 | node3 off 5.125 | node6 off 4.625
+PASS  C2.3 different lesion locations give different task outcomes  (62.6 ms)
+PASS  C2.4 lesion leaves the genome and an independent sibling untouched  (4.8 ms)
+PASS  C2.5 same seed and state replay identically  (4.2 ms)
+PASS  C2.6 invalid dimensions and non-finite values throw  (1.2 ms)
+PASS  C2.7 genome and state round-trip preserves continuation  (2.0 ms)
+PASS  C2.8 B0 and B1 are independently selectable  (0.4 ms)
+PASS  C1.4 runtime state is returned, never written into the caller  (0.3 ms)
+PASS  C2.9 sensory loss is expressible and separable  (0.2 ms)
+
+13 controls passed.
+PASS  R1A-01 injury boundary (constructed nonzero edge, prior activation, zeroed reference)  [9 subcases, 1.8 ms]
+PASS  R1A-02 runtime state validation  [14 subcases, 1.1 ms]
+PASS  R1A-03 source provenance  [10 subcases, 5.4 ms]
+PASS  R1A-04 serialization  [27 subcases, 5.8 ms]
+PASS  R1A-05 individual isolation  [5 subcases, 0.7 ms]
+PASS  R1A-06 evidence accounting  [5 subcases, 0.2 ms]
+
+retained original controls: 13 groups
+new groups: 6, subcases: 70, planted rejections: 21
+  rejected: injury: the R1 evaluator leaks on the first post-injury step
+  rejected: provenance: a tampered brainRun text does not pass the pinned fingerprint
+  rejected: serialization: a record that is not an object

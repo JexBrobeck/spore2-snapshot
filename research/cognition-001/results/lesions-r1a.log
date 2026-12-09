@@ -1,0 +1,17 @@
+COGNITION-001 R1a lesion deltas — 2026-12-09T21:12:20.498Z
+held-out seeds 101,102,103,104,105,106,107,108; diagnostic only, no tuning on these seeds
+
+B0 food: node0 off -8.38 | node1 off -1.63 | node2 off -1.25 | node3 off -2.38 | node4 off -1.63 | node5 off +0.00 | node6 off +0.00 | node7 off +0.00 | node0+5 off -8.25
+B0 danger: node0 off +0.00 | node1 off -0.83 | node2 off -0.59 | node3 off -0.33 | node4 off +0.00 | node5 off +0.00 | node6 off +0.00 | node7 off +0.00 | node0+5 off +0.00
+B0 memory: node0 off -1.13 | node1 off -1.50 | node2 off -0.75 | node3 off -0.38 | node4 off -1.50 | node5 off +0.00 | node6 off -0.38 | node7 off +0.00 | node0+5 off -1.38
+B1 food: node0 off -7.63 | node1 off -0.50 | node2 off -1.50 | node3 off -0.13 | node4 off -0.75 | node5 off -1.13 | node6 off +0.00 | node7 off +0.00 | node0+5 off -7.63
+B1 danger: node0 off +0.00 | node1 off -0.82 | node2 off +0.00 | node3 off +0.00 | node4 off +0.00 | node5 off -0.50 | node6 off -0.23 | node7 off -0.09 | node0+5 off -0.39
+B1 memory: node0 off -0.75 | node1 off -0.88 | node2 off -0.13 | node3 off +0.25 | node4 off -1.25 | node5 off -0.38 | node6 off -1.25 | node7 off -1.13 | node0+5 off -0.75
+
+improvements: 1 of 54
+  + B1 memory node3 off 1.25 -> 1.5 (0.25)
+impairments: 36, no measurable effect: 17
+
+B1 lesion rows that changed with the corrected injury boundary: 0 of 30
+
+wrote results/lesions-r1a.json

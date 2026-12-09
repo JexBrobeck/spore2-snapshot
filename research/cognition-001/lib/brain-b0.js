@@ -10,7 +10,8 @@
  * The all-intact path is the source path, value for value (see equiv.js).
  */
 'use strict';
-const { DIMS, OFFSETS, checkGenome, checkInputs, checkMask, checkNh } = require('./dims');
+const { DIMS, OFFSETS, checkGenome, checkInputs } = require('./dims');
+const { checkState, checkConfig } = require('./validate');
 
 const NI = DIMS.NI, NH = DIMS.NH, NO = DIMS.NO, NW = DIMS.NW;
 
@@ -34,9 +35,8 @@ function freshState() {
 function evaluate(params, state, inputs, cfg) {
   checkGenome(params, NW, 'B0 genome');
   checkInputs(inputs);
-  const c = cfg || {};
-  const nh = c.nh === undefined ? NH : checkNh(c.nh);
-  const mask = checkMask(c.mask);
+  const { nh, mask } = checkConfig(cfg);
+  checkState(state, 'B0'); /* B0 is stateless: a state may be supplied, and if it is, it must be well formed */
 
   const hidden = new Float64Array(NH);
   let ops = 0;

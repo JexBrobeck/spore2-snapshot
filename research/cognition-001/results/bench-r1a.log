@@ -1,0 +1,5 @@
+B0: 284 counted ops/call | full 1298.8 ns (769,915/s) | validation 459.6 ns | hidden allocation 58.3 ns
+B1: 420 counted ops/call | full 1720.2 ns (581,339/s) | validation 516.8 ns | hidden allocation 47.9 ns
+training: one generation, 30 tries, 8 seeds — B0 258.7 ms (1.078 ms/episode), B1 303.4 ms (1.264 ms/episode)
+note: the benchmark protocol has not been agreed with Abacus; nothing here is a comparison claim.
+wrote results/bench-r1a.json

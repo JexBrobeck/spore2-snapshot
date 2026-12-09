@@ -1,0 +1,79 @@
+{
+  "run": "2026-12-09T21:12:20.697Z",
+  "runtime": {
+    "node": "v22.13.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "protocol": "not agreed with Abacus; recorded, not compared",
+  "cells": [
+    {
+      "net": "B0",
+      "opsPerCall": 284,
+      "full": {
+        "calls": 200000,
+        "totalMs": 259.8,
+        "nsPerCall": 1298.8,
+        "callsPerSec": 769915
+      },
+      "validation": {
+        "calls": 200000,
+        "totalMs": 91.9,
+        "nsPerCall": 459.6,
+        "callsPerSec": 2175907
+      },
+      "allocation": {
+        "calls": 200000,
+        "totalMs": 11.7,
+        "nsPerCall": 58.3,
+        "callsPerSec": 17147364
+      },
+      "stateFloats": 8,
+      "params": 138
+    },
+    {
+      "net": "B1",
+      "opsPerCall": 420,
+      "full": {
+        "calls": 200000,
+        "totalMs": 344,
+        "nsPerCall": 1720.2,
+        "callsPerSec": 581339
+      },
+      "validation": {
+        "calls": 200000,
+        "totalMs": 103.4,
+        "nsPerCall": 516.8,
+        "callsPerSec": 1935044
+      },
+      "allocation": {
+        "calls": 200000,
+        "totalMs": 9.6,
+        "nsPerCall": 47.9,
+        "callsPerSec": 20873558
+      },
+      "stateFloats": 8,
+      "params": 202
+    }
+  ],
+  "training": {
+    "B0": {
+      "generations": 1,
+      "tries": 30,
+      "seeds": 8,
+      "episodes": 240,
+      "ms": 258.7,
+      "msPerEpisode": 1.078,
+      "stepsPerEpisode": 160
+    },
+    "B1": {
+      "generations": 1,
+      "tries": 30,
+      "seeds": 8,
+      "episodes": 240,
+      "ms": 303.4,
+      "msPerEpisode": 1.264,
+      "stepsPerEpisode": 160
+    }
+  }
+}

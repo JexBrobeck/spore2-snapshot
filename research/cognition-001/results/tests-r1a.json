@@ -1,0 +1,164 @@
+{
+  "groups": [
+    {
+      "name": "R1A-01 injury boundary (constructed nonzero edge, prior activation, zeroed reference)",
+      "subcases": 9,
+      "ms": 1.8,
+      "cases": [
+        "a constructed edge source->recipient exists",
+        "corrected B1 first post-injury step equals the zeroed-state reference",
+        "the damaged node is zero in the returned state",
+        "planted failure: the R1 evaluator leaks at the first step",
+        "subsequent steps stay equal to the zeroed reference",
+        "effects already in healthy nodes are preserved",
+        "an inactive slot cannot influence the evaluation",
+        "outgoing column of the damaged node is cut; its incoming row is irrelevant",
+        "partial impairment does not double-scale retained state"
+      ]
+    },
+    {
+      "name": "R1A-02 runtime state validation",
+      "subcases": 14,
+      "ms": 1.13,
+      "cases": [
+        "a valid state is accepted, negative zero included",
+        "rejects B1 with no state",
+        "rejects B1 state without h",
+        "rejects B1 state of the wrong length",
+        "rejects B1 state holding NaN",
+        "rejects B1 state holding Infinity",
+        "rejects B1 state outside the hidden range",
+        "rejects B1 state with a negative counter",
+        "rejects B1 state with a fractional counter",
+        "rejects B1 state with a non-numeric counter",
+        "rejects B0 with a state of the wrong length",
+        "rejects B0 with a NaN in its state",
+        "B0 accepts no state at all (it is stateless)",
+        "the ranges are declared"
+      ]
+    },
+    {
+      "name": "R1A-03 source provenance",
+      "subcases": 10,
+      "ms": 5.38,
+      "cases": [
+        "all three evaluator sources are extracted",
+        "the canonical fingerprint of brainRun is the reviewed value",
+        "the raw fingerprint is the CRLF checkout fingerprint on this host",
+        "the canonical form does not depend on line endings",
+        "a git blob identity is recorded for every file",
+        "the execution fingerprint is the raw text handed to the evaluator",
+        "the three canonical fingerprints are asserted against pinned values",
+        "a tampered source is rejected by the same check",
+        "two different sources have different fingerprints",
+        "the runtime is recorded with the fingerprints"
+      ]
+    },
+    {
+      "name": "R1A-04 serialization",
+      "subcases": 27,
+      "ms": 5.75,
+      "cases": [
+        "B0 round-trips as B0",
+        "B1 round-trips with state and mask",
+        "continuation is preserved",
+        "the genome is verified independently of the state",
+        "the mask is verified independently",
+        "the state is verified independently",
+        "inactive slots in a full eight-slot mask are legal and inert",
+        "signed zero is defined and numerically harmless",
+        "rejects a record that is not an object",
+        "rejects the wrong version",
+        "rejects an unknown architecture",
+        "rejects a missing dimension",
+        "rejects a wrong dimension",
+        "rejects a NW that does not match the kind",
+        "rejects params that are not an array",
+        "rejects a short param list",
+        "rejects a param that is a string",
+        "rejects a NaN param",
+        "rejects a null param",
+        "rejects a mask of the wrong length",
+        "rejects a mask value above 1",
+        "rejects nh = 0",
+        "rejects nh = 9",
+        "rejects a state of the wrong length",
+        "rejects a NaN state value",
+        "rejects a state value outside the range",
+        "rejects a negative state counter"
+      ]
+    },
+    {
+      "name": "R1A-05 individual isolation",
+      "subcases": 5,
+      "ms": 0.73,
+      "cases": [
+        "the untreated individual scores exactly the control run",
+        "the lesioned individual actually differs, so the test can tell",
+        "the untreated individual keeps its mask",
+        "the shared inherited genome is byte-for-byte unchanged",
+        "a lesion built for one individual is a separate object"
+      ]
+    },
+    {
+      "name": "R1A-06 evidence accounting",
+      "subcases": 5,
+      "ms": 0.15,
+      "cases": [
+        "the original R1 suite is retained and still passes",
+        "every planted defect is recorded as a rejection",
+        "the injury leak is among the recorded rejections",
+        "the provenance tamper is among the recorded rejections",
+        "the malformed records are among the recorded rejections"
+      ]
+    }
+  ],
+  "rejections": [
+    "injury: the R1 evaluator leaks on the first post-injury step",
+    "provenance: a tampered brainRun text does not pass the pinned fingerprint",
+    "serialization: a record that is not an object",
+    "serialization: the wrong version",
+    "serialization: an unknown architecture",
+    "serialization: a missing dimension",
+    "serialization: a wrong dimension",
+    "serialization: a NW that does not match the kind",
+    "serialization: params that are not an array",
+    "serialization: a short param list",
+    "serialization: a param that is a string",
+    "serialization: a NaN param",
+    "serialization: a null param",
+    "serialization: a mask of the wrong length",
+    "serialization: a mask value above 1",
+    "serialization: nh = 0",
+    "serialization: nh = 9",
+    "serialization: a state of the wrong length",
+    "serialization: a NaN state value",
+    "serialization: a state value outside the range",
+    "serialization: a negative state counter"
+  ],
+  "retained": {
+    "groups": 13,
+    "names": [
+      "C1.1 B0 all-intact equals the product evaluator (500 cases, nh 3/4/6/8)",
+      "C1.2 a mask of all ones equals no mask, value for value",
+      "C1.3 B1 with zero recurrence equals B0, value for value",
+      "C2.1 a disabled node emits exactly zero and its bias no longer counts",
+      "C2.2 recurrent lesion: state cleared and no later influence",
+      "C2.3 different lesion locations give different task outcomes",
+      "C2.4 lesion leaves the genome and an independent sibling untouched",
+      "C2.5 same seed and state replay identically",
+      "C2.6 invalid dimensions and non-finite values throw",
+      "C2.7 genome and state round-trip preserves continuation",
+      "C2.8 B0 and B1 are independently selectable",
+      "C1.4 runtime state is returned, never written into the caller",
+      "C2.9 sensory loss is expressible and separable"
+    ]
+  },
+  "started": "2026-12-09T21:11:54.423Z",
+  "totals": {
+    "retainedGroups": 13,
+    "newGroups": 6,
+    "subcases": 70,
+    "rejections": 21
+  }
+}
