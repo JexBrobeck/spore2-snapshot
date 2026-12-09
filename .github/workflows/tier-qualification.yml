@@ -1,0 +1,177 @@
+# TIER-CI-001: the page tier on a qualified Linux runtime, run mechanically (DIR-D298 draft; AUD-D296 conditions).
+#
+# What it does:
+#   · resolves the main and candidate SHAs once, at the start, and runs the same page tier on each, one after the other;
+#   · installs Node 24.23.0, acorn 8.19.0 and Playwright at pinned versions, and records runner, toolchain and browser
+#     provenance;
+#   · runs tests/reference-runtime.js as a fatal preflight: if the runtime does not qualify, nothing runs and the job
+#     exits 2 (incomplete);
+#   · runs `node tests/run.js --full --pages --only v_,s1_seam,ls_` once per target: no reruns, no skips, no edits;
+#   · keeps each run's original exit code (0 pass, 1 fail, 2 incomplete), uploads complete logs pass or fail, and exits
+#     with the worst code;
+#   · holds a read-only token: candidate code never runs with a write credential, and nothing is pushed, merged or
+#     deployed.
+#
+# What it does NOT do (yet):
+#   · no schedule. The `schedule:` trigger stays commented out until one manual run on a known pin has been reviewed
+#     (AUD-D296). When it is enabled, the trial-window guard below applies to scheduled runs only.
+#   · it does not establish equivalence with the Director's environment. Its first run is a qualification of this
+#     runner, compared against the Director's tier on the same pin.
+
+name: TIER-CI-001 page tier
+
+on:
+  workflow_dispatch:
+    inputs:
+      main_ref:
+        description: "Ref or SHA for the main target"
+        default: main
+        required: true
+      candidate_ref:
+        description: "Ref or SHA for the candidate target (empty to skip)"
+        default: candidate/layout-shell-002
+        required: false
+  # schedule:
+  #   - cron: "37 7 * * *"   # 01:37 America/Chicago (CST). Disabled until the manual qualification run is reviewed.
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tier-ci-001
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: 24.23.0
+  ACORN_VERSION: 8.19.0
+  PLAYWRIGHT_VERSION: 1.65.2
+  TRIAL_START: "2026-12-10"
+  TRIAL_END: "2026-12-23"
+
+jobs:
+  tier:
+    name: Page tier (main, then candidate)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - name: Trial window (scheduled runs only)
+        if: github.event_name == 'schedule'
+        run: |
+          today=$(TZ=America/Chicago date +%F)
+          if [[ "$today" < "$TRIAL_START" || "$today" > "$TRIAL_END" ]]; then
+            echo "outside trial window ($today); nothing runs"; echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+          echo "scheduled for 01:37 America/Chicago; started at $(TZ=America/Chicago date -Iseconds)"
+
+      - name: Resolve target SHAs once
+        if: env.SKIP != '1'
+        id: shas
+        env:
+          MAIN_REF: ${{ inputs.main_ref || 'main' }}
+          CAND_REF: ${{ github.event_name == 'schedule' && 'candidate/layout-shell-002' || inputs.candidate_ref }}
+        run: |
+          repo="https://github.com/${GITHUB_REPOSITORY}"
+          resolve() { local r="$1"; if [[ "$r" =~ ^[0-9a-f]{40}$ ]]; then echo "$r"; else git ls-remote "$repo" "refs/heads/$r" | cut -f1; fi; }
+          main_sha=$(resolve "$MAIN_REF"); [ -n "$main_sha" ] || { echo "cannot resolve $MAIN_REF"; exit 2; }
+          echo "main=$main_sha" >> "$GITHUB_OUTPUT"
+          if [ -n "$CAND_REF" ]; then
+            cand_sha=$(resolve "$CAND_REF"); [ -n "$cand_sha" ] || { echo "cannot resolve $CAND_REF"; exit 2; }
+            echo "candidate=$cand_sha" >> "$GITHUB_OUTPUT"
+          fi
+          echo "main $MAIN_REF = $main_sha; candidate ${CAND_REF:-none} = ${cand_sha:-none}"
+
+      - name: Check out main at its resolved SHA
+        if: env.SKIP != '1'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ steps.shas.outputs.main }}
+          path: main
+          persist-credentials: false
+
+      - name: Check out candidate at its resolved SHA
+        if: env.SKIP != '1' && steps.shas.outputs.candidate != ''
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ steps.shas.outputs.candidate }}
+          path: candidate
+          persist-credentials: false
+
+      - name: Install the pinned toolchain
+        if: env.SKIP != '1'
+        run: |
+          set -euo pipefail
+          T="$RUNNER_TEMP/tc"; mkdir -p "$T/node" "$T/deps"
+          npm install --prefix "$T/node" --no-save --no-audit --no-fund "node@$NODE_VERSION"
+          NODE_BIN=$(find "$T/node/node_modules" -path '*bin/node' -type f | head -1)
+          [ -x "$NODE_BIN" ] || { echo "node $NODE_VERSION not installed"; exit 2; }
+          npm install --prefix "$T/deps" --no-save --no-audit --no-fund "acorn@$ACORN_VERSION" "playwright@$PLAYWRIGHT_VERSION"
+          (cd "$T/deps" && npx playwright install --with-deps chromium)
+          CHROME=$(ls -d "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux/chrome 2>/dev/null | head -1)
+          [ -x "$CHROME" ] || CHROME=$(command -v google-chrome || true)
+          [ -x "$CHROME" ] || { echo "no Chromium binary"; exit 2; }
+          echo "PATH=$(dirname "$NODE_BIN"):$PATH" >> "$GITHUB_ENV"
+          echo "NODE_PATH=$T/deps/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"
+          echo "CHROME_ARGS=--no-sandbox" >> "$GITHUB_ENV"
+
+      - name: Record provenance
+        if: env.SKIP != '1'
+        run: |
+          mkdir -p evidence
+          {
+            echo "workflow: $GITHUB_WORKFLOW @ $GITHUB_SHA (run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT, event $GITHUB_EVENT_NAME)"
+            echo "main: ${{ steps.shas.outputs.main }}"
+            echo "candidate: ${{ steps.shas.outputs.candidate || 'none' }}"
+            echo "runner: $RUNNER_NAME $RUNNER_OS $RUNNER_ARCH ${ImageOS:-} ${ImageVersion:-}"
+            uname -a; nproc; free -m | head -2
+            echo "node: $(node -v) $(command -v node)"; sha256sum "$(command -v node)"
+            echo "acorn: $(node -p "require('acorn').version")"
+            echo "playwright: $(node -p "require('playwright/package.json').version")"
+            echo "chrome: $CHROME_PATH $("$CHROME_PATH" --version 2>/dev/null || true)"
+            echo "started: $(date -u -Iseconds)"
+          } | tee evidence/env.txt
+
+      - name: Runtime preflight (fatal)
+        if: env.SKIP != '1'
+        working-directory: main
+        run: |
+          node -e '
+            const R = require("./tests/reference-runtime.js"); const g = R.check();
+            console.log(JSON.stringify(R.record(g)));
+            process.exit(g.ok ? 0 : R.EXIT.incomplete);
+          ' | tee -a ../evidence/env.txt
+
+      - name: Page tier on main
+        if: env.SKIP != '1'
+        working-directory: main
+        run: |
+          set +e; uptime | tee ../evidence/main.load
+          node tests/run.js --full --pages --only v_,s1_seam,ls_ 2>&1 | tee ../evidence/main.log
+          code=${PIPESTATUS[0]}; uptime | tee -a ../evidence/main.load
+          echo "$code" > ../evidence/main.exit; echo "main exit $code"
+
+      - name: Page tier on candidate
+        if: env.SKIP != '1' && steps.shas.outputs.candidate != ''
+        working-directory: candidate
+        run: |
+          set +e; uptime | tee ../evidence/candidate.load
+          node tests/run.js --full --pages --only v_,s1_seam,ls_ 2>&1 | tee ../evidence/candidate.log
+          code=${PIPESTATUS[0]}; uptime | tee -a ../evidence/candidate.load
+          echo "$code" > ../evidence/candidate.exit; echo "candidate exit $code"
+
+      - name: Upload evidence (always)
+        if: always() && env.SKIP != '1'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tier-ci-001-${{ github.run_id }}
+          path: evidence/
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Exit with the worst original code
+        if: env.SKIP != '1'
+        run: |
+          worst=0
+          for f in evidence/*.exit; do c=$(cat "$f"); echo "$f: $c"; [ "$c" -gt "$worst" ] && worst=$c; done
+          for f in evidence/main.log evidence/candidate.log; do [ -f "$f" ] && grep -E "^(ALL GREEN|FAILED|INCOMPLETE):" "$f" | sed "s|^|$f: |"; done
+          exit "$worst"
