@@ -1,0 +1,140 @@
+
+--- D-1 counter upper bound (RANGES.counter declares [0, MAX_SAFE_INTEGER]) ---
+as-expected D1-a  MAX_SAFE_INTEGER-1 is accepted
+             actual: accept
+as-expected D1-b  MAX_SAFE_INTEGER itself is accepted (the declared ceiling)
+             actual: accept
+DETECTS     D1-c  MAX_SAFE_INTEGER+1 (unsafe) must be REJECTED by the declared range
+             actual: accept
+DETECTS     D1-d  2**53 (unsafe) must be REJECTED
+             actual: accept
+DETECTS     D1-e  1e21 (unsafe, integer-valued) must be REJECTED
+             actual: accept
+DETECTS     D1-f  checkCounter enforces its own declared upper bound
+             actual: accept
+DETECTS     D1-g  increment from MAX_SAFE_INTEGER leaves the safe-integer range
+             actual: UNSAFE t=9007199254740992
+DETECTS     D1-h  declared range matches enforced range
+             actual: declared 9007199254740991, enforced max >= 1152921504606847000
+
+--- D-2 missing and null B1 counters ---
+DETECTS     D2-a  missing t must be REJECTED (module says nothing is coerced)
+             actual: accept
+DETECTS     D2-b  t undefined must be REJECTED
+             actual: accept
+as-expected D2-c  t null is rejected (control: proves the two absences are treated differently)
+             reason: COG-STATE: B1 state.t is not a finite number (null)
+DETECTS     D2-d  a missing counter is not silently defaulted to 0
+             actual: other:1
+DETECTS     D2-e  deserialize of a B1 record with no counter keeps it absent or rejects it
+             actual: coerced-to-0
+
+--- D-3 missing / null / truncated recurrent state in deserialization ---
+DETECTS     D3-a  a B1 record with state deleted must be REJECTED at load
+             actual: accept
+DETECTS     D3-b  a B1 record with state null must be REJECTED at load
+             actual: accept
+as-expected D3-c  a B1 record with state.h truncated must be REJECTED at load
+             reason: COG-STATE: B1 state.h has 7 values, expected 8
+DETECTS     D3-d  a loaded B1 record without state is usable by the evaluator
+             reason: COG-STATE: B1 needs a state object, got null
+as-expected D3-e  a state carrying NaN is rejected as a SERIALIZATION error, not deferred to evaluation
+             actual: COG-SERIAL
+
+--- D-4 contradictory precision and signed-zero declarations ---
+DETECTS     D4-a  a record declaring signedZero=true is REJECTED (code cannot preserve it)
+             actual: accept
+as-expected D4-b  a record declaring signedZero=false is accepted (control)
+             actual: accept
+DETECTS     D4-c  a record declaring a precision other than float32 is REJECTED
+             actual: accept
+DETECTS     D4-d  the declared signed-zero policy is enforced rather than recorded
+             actual: declared-false-unenforced
+DETECTS     D4-e  -0 in params round-trips to +0 (numerically harmless, declared)
+             actual: canonicalised
+
+--- unsupported architecture identifiers, including inherited property names ---
+DETECTS     ARCH-toString  kind "toString" must be REJECTED as an unsupported identifier
+             actual: other:COG-SERIAL: params holds 138 weights, ex
+DETECTS     ARCH-constructor  kind "constructor" must be REJECTED as an unsupported identifier
+             actual: other:COG-SERIAL: params holds 138 weights, ex
+DETECTS     ARCH-__proto__  kind "__proto__" must be REJECTED as an unsupported identifier
+             actual: other:COG-SERIAL: params holds 138 weights, ex
+DETECTS     ARCH-valueOf  kind "valueOf" must be REJECTED as an unsupported identifier
+             actual: other:COG-SERIAL: params holds 138 weights, ex
+DETECTS     ARCH-hasOwnProperty  kind "hasOwnProperty" must be REJECTED as an unsupported identifier
+             actual: other:COG-SERIAL: params holds 138 weights, ex
+as-expected ARCH-serialize-toString  serialize with kind "toString" must be REJECTED
+             reason: COG-DIM: toString needs function toString() { [native code] } weights, got 138
+as-expected ARCH-proto-of-KINDS  KINDS has only its own two keys
+             actual: own-only
+DETECTS     ARCH-inherited-resolves  an inherited name resolves through KINDS (the root cause)
+             actual: resolves-to-function
+
+--- identical pinned source under LF and CRLF; Git object vs working-tree blob ---
+as-expected PROV-a  LF and CRLF forms of the pinned brainRun are identical after canonicalisation
+             actual: identical
+as-expected PROV-b  the raw fingerprints of the two forms DIFFER (they are checkout-dependent)
+             actual: differ
+as-expected PROV-c  the canonical fingerprint is the value the tests pin
+             actual: pinned
+as-expected PROV-d  the CRLF raw fingerprint is the value R1 recorded
+             actual: recorded
+as-expected PROV-e  Git object identity of sim.js equals the pinned blob
+             actual: match
+as-expected PROV-f  the blob id recorded by provenance.audit() is a Git object identity
+             actual: match
+as-expected PROV-g  a CRLF working tree produces a different blob id from the pinned object
+             actual: differ
+
+--- an independently altered evaluator must be caught by output equivalence ---
+DETECTS     DISC-output-1  alteration "output-1 scaled by 0.999999" is detected by output equivalence
+             actual: detected in 200/200
+DETECTS     DISC-tanh  alteration "tanh replaced by a sign-preserving approximation" is detected by output equivalence
+             actual: detected in 198/200
+DETECTS     DISC-accumulation  alteration "accumulation order reversed" is detected by output equivalence
+             actual: detected in 94/200
+DETECTS     DISC-output  alteration "output bias dropped" is detected by output equivalence
+             actual: detected in 200/200
+DETECTS     DISC-inactive  alteration "inactive slots not cleared" is detected by output equivalence
+             actual: UNDETECTED
+as-expected DISC-identical  an unaltered copy is NOT flagged (control against false positives)
+             actual: not-detected
+
+--- accepted contract: an eight-slot mask with valid inactive entries is inert (not rejected) ---
+as-expected F5-a  an inactive mask entry of 0 and of 1 give identical output at nh=4
+             actual: identical
+as-expected F5-b  an inactive mask entry is accepted (not rejected) at load
+             actual: accept
+as-expected F5-c  an out-of-range mask value is rejected even when inactive
+             reason: COG-RANGE: mask value 6 is outside 0..1 (2)
+
+47 fixtures; 28 detect a defect:
+  D1-c (D-1)  expected THREW, actual accept
+  D1-d (D-1)  expected THREW, actual accept
+  D1-e (D-1)  expected THREW, actual accept
+  D1-f (D-1)  expected THREW, actual accept
+  D1-g (D-1)  expected reject-or-safe, actual UNSAFE t=9007199254740992
+  D1-h (D-1)  expected match, actual declared 9007199254740991, enforced max >= 1152921504606847000
+  D2-a (D-2)  expected THREW, actual accept
+  D2-b (D-2)  expected THREW, actual accept
+  D2-d (D-2)  expected no-default, actual other:1
+  D2-e (D-2)  expected reject-or-absent, actual coerced-to-0
+  D3-a (D-3)  expected THREW, actual accept
+  D3-b (D-3)  expected THREW, actual accept
+  D3-d (D-3)  expected usable, actual THREW: COG-STATE: B1 needs a state object, got null
+  D4-a (D-4)  expected THREW, actual accept
+  D4-c (D-4)  expected THREW, actual accept
+  D4-d (D-4)  expected enforced, actual declared-false-unenforced
+  D4-e (D-4)  expected accept, actual canonicalised
+  ARCH-toString (D-8)  expected COG-ARCH, actual other:COG-SERIAL: params holds 138 weights, ex
+  ARCH-constructor (D-8)  expected COG-ARCH, actual other:COG-SERIAL: params holds 138 weights, ex
+  ARCH-__proto__ (D-8)  expected COG-ARCH, actual other:COG-SERIAL: params holds 138 weights, ex
+  ARCH-valueOf (D-8)  expected COG-ARCH, actual other:COG-SERIAL: params holds 138 weights, ex
+  ARCH-hasOwnProperty (D-8)  expected COG-ARCH, actual other:COG-SERIAL: params holds 138 weights, ex
+  ARCH-inherited-resolves (D-8)  expected no-resolve, actual resolves-to-function
+  DISC-output-1 (none)  expected detected, actual detected in 200/200
+  DISC-tanh (none)  expected detected, actual detected in 198/200
+  DISC-accumulation (none)  expected detected, actual detected in 94/200
+  DISC-output (none)  expected detected, actual detected in 200/200
+  DISC-inactive (none)  expected detected, actual UNDETECTED

@@ -1,0 +1,430 @@
+{
+  "pin": "38e1ac2c78b87981cbcb6fb03f99d1d87c00781e",
+  "node": "v24.23.0",
+  "platform": "win32",
+  "rows": [
+    {
+      "id": "D1-a",
+      "title": "MAX_SAFE_INTEGER-1 is accepted",
+      "defect": "D-1",
+      "expected": "accept",
+      "actual": "accept",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "D1-b",
+      "title": "MAX_SAFE_INTEGER itself is accepted (the declared ceiling)",
+      "defect": "D-1",
+      "expected": "accept",
+      "actual": "accept",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "D1-c",
+      "title": "MAX_SAFE_INTEGER+1 (unsafe) must be REJECTED by the declared range",
+      "defect": "D-1",
+      "expected": "THREW",
+      "actual": "accept",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D1-d",
+      "title": "2**53 (unsafe) must be REJECTED",
+      "defect": "D-1",
+      "expected": "THREW",
+      "actual": "accept",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D1-e",
+      "title": "1e21 (unsafe, integer-valued) must be REJECTED",
+      "defect": "D-1",
+      "expected": "THREW",
+      "actual": "accept",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D1-f",
+      "title": "checkCounter enforces its own declared upper bound",
+      "defect": "D-1",
+      "expected": "THREW",
+      "actual": "accept",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D1-g",
+      "title": "increment from MAX_SAFE_INTEGER leaves the safe-integer range",
+      "defect": "D-1",
+      "expected": "reject-or-safe",
+      "actual": "UNSAFE t=9007199254740992",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D1-h",
+      "title": "declared range matches enforced range",
+      "defect": "D-1",
+      "expected": "match",
+      "actual": "declared 9007199254740991, enforced max >= 1152921504606847000",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D2-a",
+      "title": "missing t must be REJECTED (module says nothing is coerced)",
+      "defect": "D-2",
+      "expected": "THREW",
+      "actual": "accept",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D2-b",
+      "title": "t undefined must be REJECTED",
+      "defect": "D-2",
+      "expected": "THREW",
+      "actual": "accept",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D2-c",
+      "title": "t null is rejected (control: proves the two absences are treated differently)",
+      "defect": "D-2",
+      "expected": "THREW",
+      "actual": "THREW",
+      "reason": "COG-STATE: B1 state.t is not a finite number (null)",
+      "detects": false
+    },
+    {
+      "id": "D2-d",
+      "title": "a missing counter is not silently defaulted to 0",
+      "defect": "D-2",
+      "expected": "no-default",
+      "actual": "other:1",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D2-e",
+      "title": "deserialize of a B1 record with no counter keeps it absent or rejects it",
+      "defect": "D-2",
+      "expected": "reject-or-absent",
+      "actual": "coerced-to-0",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D3-a",
+      "title": "a B1 record with state deleted must be REJECTED at load",
+      "defect": "D-3",
+      "expected": "THREW",
+      "actual": "accept",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D3-b",
+      "title": "a B1 record with state null must be REJECTED at load",
+      "defect": "D-3",
+      "expected": "THREW",
+      "actual": "accept",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D3-c",
+      "title": "a B1 record with state.h truncated must be REJECTED at load",
+      "defect": "D-3",
+      "expected": "THREW",
+      "actual": "THREW",
+      "reason": "COG-STATE: B1 state.h has 7 values, expected 8",
+      "detects": false
+    },
+    {
+      "id": "D3-d",
+      "title": "a loaded B1 record without state is usable by the evaluator",
+      "defect": "D-3",
+      "expected": "usable",
+      "actual": "THREW",
+      "reason": "COG-STATE: B1 needs a state object, got null",
+      "detects": true
+    },
+    {
+      "id": "D3-e",
+      "title": "a state carrying NaN is rejected as a SERIALIZATION error, not deferred to evaluation",
+      "defect": "D-3",
+      "expected": "COG-SERIAL",
+      "actual": "COG-SERIAL",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "D4-a",
+      "title": "a record declaring signedZero=true is REJECTED (code cannot preserve it)",
+      "defect": "D-4",
+      "expected": "THREW",
+      "actual": "accept",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D4-b",
+      "title": "a record declaring signedZero=false is accepted (control)",
+      "defect": "D-4",
+      "expected": "accept",
+      "actual": "accept",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "D4-c",
+      "title": "a record declaring a precision other than float32 is REJECTED",
+      "defect": "D-4",
+      "expected": "THREW",
+      "actual": "accept",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D4-d",
+      "title": "the declared signed-zero policy is enforced rather than recorded",
+      "defect": "D-4",
+      "expected": "enforced",
+      "actual": "declared-false-unenforced",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "D4-e",
+      "title": "-0 in params round-trips to +0 (numerically harmless, declared)",
+      "defect": "D-4",
+      "expected": "accept",
+      "actual": "canonicalised",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "ARCH-toString",
+      "title": "kind \"toString\" must be REJECTED as an unsupported identifier",
+      "defect": "D-8",
+      "expected": "COG-ARCH",
+      "actual": "other:COG-SERIAL: params holds 138 weights, ex",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "ARCH-constructor",
+      "title": "kind \"constructor\" must be REJECTED as an unsupported identifier",
+      "defect": "D-8",
+      "expected": "COG-ARCH",
+      "actual": "other:COG-SERIAL: params holds 138 weights, ex",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "ARCH-__proto__",
+      "title": "kind \"__proto__\" must be REJECTED as an unsupported identifier",
+      "defect": "D-8",
+      "expected": "COG-ARCH",
+      "actual": "other:COG-SERIAL: params holds 138 weights, ex",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "ARCH-valueOf",
+      "title": "kind \"valueOf\" must be REJECTED as an unsupported identifier",
+      "defect": "D-8",
+      "expected": "COG-ARCH",
+      "actual": "other:COG-SERIAL: params holds 138 weights, ex",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "ARCH-hasOwnProperty",
+      "title": "kind \"hasOwnProperty\" must be REJECTED as an unsupported identifier",
+      "defect": "D-8",
+      "expected": "COG-ARCH",
+      "actual": "other:COG-SERIAL: params holds 138 weights, ex",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "ARCH-serialize-toString",
+      "title": "serialize with kind \"toString\" must be REJECTED",
+      "defect": "D-8",
+      "expected": "THREW",
+      "actual": "THREW",
+      "reason": "COG-DIM: toString needs function toString() { [native code] } weights, got 138",
+      "detects": false
+    },
+    {
+      "id": "ARCH-proto-of-KINDS",
+      "title": "KINDS has only its own two keys",
+      "defect": "D-8",
+      "expected": "own-only",
+      "actual": "own-only",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "ARCH-inherited-resolves",
+      "title": "an inherited name resolves through KINDS (the root cause)",
+      "defect": "D-8",
+      "expected": "no-resolve",
+      "actual": "resolves-to-function",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "PROV-a",
+      "title": "LF and CRLF forms of the pinned brainRun are identical after canonicalisation",
+      "defect": "none",
+      "expected": "identical",
+      "actual": "identical",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "PROV-b",
+      "title": "the raw fingerprints of the two forms DIFFER (they are checkout-dependent)",
+      "defect": "none",
+      "expected": "differ",
+      "actual": "differ",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "PROV-c",
+      "title": "the canonical fingerprint is the value the tests pin",
+      "defect": "none",
+      "expected": "pinned",
+      "actual": "pinned",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "PROV-d",
+      "title": "the CRLF raw fingerprint is the value R1 recorded",
+      "defect": "none",
+      "expected": "recorded",
+      "actual": "recorded",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "PROV-e",
+      "title": "Git object identity of sim.js equals the pinned blob",
+      "defect": "D-6",
+      "expected": "match",
+      "actual": "match",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "PROV-f",
+      "title": "the blob id recorded by provenance.audit() is a Git object identity",
+      "defect": "D-6",
+      "expected": "match",
+      "actual": "match",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "PROV-g",
+      "title": "a CRLF working tree produces a different blob id from the pinned object",
+      "defect": "D-6",
+      "expected": "differ",
+      "actual": "differ",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "DISC-output-1",
+      "title": "alteration \"output-1 scaled by 0.999999\" is detected by output equivalence",
+      "defect": "none",
+      "expected": "detected",
+      "actual": "detected in 200/200",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "DISC-tanh",
+      "title": "alteration \"tanh replaced by a sign-preserving approximation\" is detected by output equivalence",
+      "defect": "none",
+      "expected": "detected",
+      "actual": "detected in 198/200",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "DISC-accumulation",
+      "title": "alteration \"accumulation order reversed\" is detected by output equivalence",
+      "defect": "none",
+      "expected": "detected",
+      "actual": "detected in 94/200",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "DISC-output",
+      "title": "alteration \"output bias dropped\" is detected by output equivalence",
+      "defect": "none",
+      "expected": "detected",
+      "actual": "detected in 200/200",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "DISC-inactive",
+      "title": "alteration \"inactive slots not cleared\" is detected by output equivalence",
+      "defect": "none",
+      "expected": "detected",
+      "actual": "UNDETECTED",
+      "reason": null,
+      "detects": true
+    },
+    {
+      "id": "DISC-identical",
+      "title": "an unaltered copy is NOT flagged (control against false positives)",
+      "defect": "none",
+      "expected": "not-detected",
+      "actual": "not-detected",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "F5-a",
+      "title": "an inactive mask entry of 0 and of 1 give identical output at nh=4",
+      "defect": "none",
+      "expected": "identical",
+      "actual": "identical",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "F5-b",
+      "title": "an inactive mask entry is accepted (not rejected) at load",
+      "defect": "none",
+      "expected": "accept",
+      "actual": "accept",
+      "reason": null,
+      "detects": false
+    },
+    {
+      "id": "F5-c",
+      "title": "an out-of-range mask value is rejected even when inactive",
+      "defect": "none",
+      "expected": "THREW",
+      "actual": "THREW",
+      "reason": "COG-RANGE: mask value 6 is outside 0..1 (2)",
+      "detects": false
+    }
+  ]
+}
