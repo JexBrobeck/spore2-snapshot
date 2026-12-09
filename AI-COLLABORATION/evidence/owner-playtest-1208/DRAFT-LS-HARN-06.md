@@ -1,7 +1,7 @@
 # DRAFT — LS-HARN-06: S-04.journal follows the authoritative record
 
 Status: draft only. The harness fix is not applied. This document is evidence on the playtest branch; the
-patch goes onto the next pin after DIR-D286.
+patch goes onto the next pin after DIR-D287, together with S-02, S-09, S-13 and the LS-ZOOM-01 fix.
 Scope: `AI-COLLABORATION/preflight/layout-shell-001/check-layout-shell.js` and
 `AI-COLLABORATION/preflight/layout-shell-001/run-layout-shell.js`. Harness only; no product file changes.
 
@@ -276,3 +276,86 @@ assert('S-09.kill.reachTouch', got === 'dock' && trayOpen === 'experiment', J({ 
   9 px, so the correct point is `(182,442)`; the wrong point was the reason the control was not reached.
 - If the dock is outside the visual viewport, the row reports **"dock outside visual viewport at scale
   X"** as a finding. It is not "control unreachable" and not a silent retry on a new page.
+
+---
+
+## S-13 (draft) — the Ground-and-back round trip, one targeted check (DIR-D287)
+
+A(3) is ruled unresolved, so the successor carries this check: a pause, a deep zoom to Ground and back to
+Region must leave the phone chrome and the world state as they were. Added to the draft only; not applied.
+
+Run: candidate `547edbc`, Chromium, `430x932`, fixture `mature`. Group S-13 is phone-only; at a desktop
+width it prints `notApplicable('S-13')` like S-05.
+
+### The steps and their rows
+
+1. **Pause.** Read `#play` (`index.html:239`, `aria-pressed`): if its name is `Pause`, click it once and
+   wait 400 ms; then the name is `Play`. `S-13.paused` = `#play` names `Play` and `#clock` text holds still
+   over 1200 ms.
+2. **Hash before.** `h0 = rq(() => Saves.hash(Saves.snapshot()))`.
+3. **Zoom in to Ground.** `rq(() => { for (let i = 0; i < 4; i++) __zoomStep(1.6); })` takes the camera
+   from 1.8 to about 11.8 (`scaleName()` in `render.js:104`: `>= 8` is `Ground`). Wait 500 ms after each
+   step, or run the four steps with a 400 ms wait between them. `S-13.ground.scale` = `/^Ground/` matches
+   the `#scalebar` text (`"Ground ×11.8"`, `view.js:12`).
+4. **At Ground, assert the chrome.**
+   - `S-13.ground.status`: `#stage .ls-topl` (frame.js:477-482) is present, visible (display, size, not in
+     a `[hidden]` host), hit-tests to itself at its centre, and its text names the year (`/Year\s+\d/`).
+   - `S-13.ground.dock`: `.ls-dock` visible; all four `.ls-dockbtn` (time, journal, atlas, experiment) are
+     >= 44 px and hit-test to themselves.
+   - Tap `.ls-dockbtn[data-dock="time"]`; one tray opens (`[data-tray]` visible, not `[hidden]`).
+     `S-13.ground.clock`: `#clock` (`index.html:229`) is visible inside the tray and hit-tests to itself;
+     `S-13.ground.play`: `#play` is visible inside the same tray. Close the tray with its `.ls-x`.
+   - Tap `.ls-dockbtn[data-dock="atlas"]`; `S-13.ground.tray` = one tray is visible and its head names
+     Atlas (`frame.js:462`). Close it.
+5. **Zoom out to Region.** `rq(() => { for (let i = 0; i < 4; i++) __zoomStep(1 / 1.6); })` back to about
+   1.8 (`< 4` is `Region`). `S-13.region.scale` = `/^Region/` matches `#scalebar` (`"Region ×1.8"`).
+6. **At Region, assert the same chrome.**
+   - `S-13.region.status`: the top line is visible and hit-testable. **This is the planted row.**
+   - `S-13.region.dock`: same four buttons, >= 44 px, reachable.
+   - Tap Time, assert `#clock` visible; close. Tap Journal, assert its tray opens; close.
+7. **Hash after.** `h1 = rq(() => Saves.hash(Saves.snapshot()))`; `S-13.hash` = `h1 === h0`. The zoom and the
+   trays must not change the world.
+8. **Play responds.** With the Time tray open, click `#play`; within 1500 ms its name becomes `Pause` and the
+   clock text changes (`S-13.play`). Click it again to pause; the check leaves the clock running only if this
+   row fails. This runs **after** `S-13.hash`, because Play advances the clock on purpose.
+
+Group row: `check('S-13', ['S-13.paused','S-13.ground.scale','S-13.ground.status','S-13.ground.dock',
+'S-13.ground.clock','S-13.ground.play','S-13.ground.tray','S-13.region.scale','S-13.region.status',
+'S-13.region.dock','S-13.hash','S-13.play'], J({ h0, h1, clock: clockFrames }))`.
+
+### The plant that must fail the check
+
+`plantFn` case `n07`: hide the status line on zoom-out. Arm on the first Ground reading, fire on the next
+Region reading, and report whether it installed and fired:
+
+```js
+case 'n07': {
+  const iv = setInterval(() => {
+    const top = document.querySelector('#stage .ls-topl'), el = document.getElementById('scalebar');
+    if (!top || !el) return;
+    const m = window.__plantN07 || (window.__plantN07 = { installed: true, fired: 0, armed: false });
+    clearInterval(iv);                       /* install once; the watcher below keeps running */
+    const watch = setInterval(() => {
+      if (/^Ground/.test(el.textContent)) m.armed = true;
+      else if (m.armed && /^Region/.test(el.textContent) && !top.hidden) {
+        top.hidden = true; top.style.display = 'none'; m.fired++;      /* the mutation */
+      }
+    }, 80);
+  }, 80);
+  break;
+}
+```
+
+Expected planted run: `S-13.region.status` **FAIL** (`visible:false`, the element is in the DOM and hidden),
+the group `S-13` FAIL, the plant reports `installed:true, fired:1`. Not INVALID: the mutation happened and the
+product was correct before it. In the clean run the same rows PASS and `fired` is absent. If a candidate
+hides the status line itself on zoom-out, the clean run fails the same row — that is the check's purpose.
+
+### Wiring notes
+
+- `S-13` runs only when `phone`; the status loop at `:2298` already labels every group it did not run, so add
+  `S-13` to the phone branch there and `notApplicable('S-13')` outside it.
+- `__zoomStep` is a product handle (`loop.js:14`), already used by S-05's boundary rows; no new product
+  surface is needed. The check must read `#scalebar` **text**, not `cam.tz`, so it sees what the player sees.
+- The round trip is deliberately the same stop pair the Owner reaches by pinch; S-05 pins the pinch itself,
+  so this row is a state check, not a gesture check.
