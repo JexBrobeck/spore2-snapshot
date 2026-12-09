@@ -1,0 +1,23 @@
+B0 food: held-out start 5.625 -> trained 8.375 (train 8.125, accepted 14)
+B0 danger: held-out start 0.290 -> trained 1.000 (train 1.000, accepted 5)
+B0 memory: held-out start 0.000 -> trained 1.500 (train 1.875, accepted 5)
+B1 food: held-out start 5.000 -> trained 7.625 (train 7.750, accepted 11)
+B1 danger: held-out start 0.314 -> trained 1.000 (train 1.000, accepted 8)
+B1 memory: held-out start 0.000 -> trained 1.250 (train 2.000, accepted 7)
+paired food: B0 8.375 vs B1 7.625, diff -0.750 ± 0.433, B1 wins 0/8
+paired danger: B0 1.000 vs B1 1.000, diff 0.000 ± 0.000, B1 wins 0/8
+paired memory: B0 1.500 vs B1 1.250, diff -0.250 ± 0.661, B1 wins 0/8
+
+performance  B0: 1487.8 ns/call, 672,114 calls/s | B1: 1438.0 ns/call, 695,417 calls/s
+params      B0 138 params, state 8 floats, 284 ops/call
+            B1 202 params, state 8 floats, 428 ops/call
+
+lesions (held-out means)
+  B0 food: intact 8.38 | node0 off 0.00 | node2 off 7.13 | node5 off 8.38 | node7 off 8.38 | node0+5 off 0.13
+  B0 danger: intact 1.00 | node0 off 1.00 | node2 off 0.41 | node5 off 1.00 | node7 off 1.00 | node0+5 off 1.00
+  B0 memory: intact 1.50 | node0 off 0.38 | node2 off 0.75 | node5 off 1.50 | node7 off 1.50 | node0+5 off 0.13
+  B1 food: intact 7.63 | node0 off 0.00 | node2 off 6.13 | node5 off 6.50 | node7 off 7.63 | node0+5 off 0.00
+  B1 danger: intact 1.00 | node0 off 1.00 | node2 off 1.00 | node5 off 0.50 | node7 off 0.91 | node0+5 off 0.61
+  B1 memory: intact 1.25 | node0 off 0.50 | node2 off 1.13 | node5 off 0.88 | node7 off 0.13 | node0+5 off 0.50
+
+wrote research\cognition-001\results\experiment-results.json
