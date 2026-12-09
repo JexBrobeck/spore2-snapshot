@@ -1,0 +1,10 @@
+{
+  "name": "tier-ci-001-toolchain",
+  "private": true,
+  "description": "TIER-CI-001 toolchain lock (infrastructure only; not a product dependency).",
+  "dependencies": {
+    "node": "24.23.0",
+    "acorn": "8.19.0",
+    "playwright": "1.65.2"
+  }
+}

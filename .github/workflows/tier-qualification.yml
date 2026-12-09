@@ -1,0 +1,154 @@
+# TIER-CI-001: the page tier on a qualified Linux runtime, run mechanically.
+# DIR-D299/D300 successor to the d8721b1 draft, correcting AUD-D298 CI-F01…F05 and AUD-D299 CI-F02a/F04a/F05a/F05b.
+# Infrastructure only. This workflow file is authorized infrastructure (AUD-D299 §4), not a product file.
+#
+# Files: this workflow, tests/ci/package.json + package-lock.json (toolchain lock), tests/ci/tier.sh (the steps),
+# tests/ci/selftest.sh (12 infrastructure controls on stub checkouts). No product or harness file is touched.
+#
+# Guarantees:
+#   · both target SHAs are given in full at dispatch; each checkout must be exactly that SHA with a clean tree;
+#   · the toolchain comes from the committed lockfile (npm ci); the node binary must match the pinned sha256 from
+#     tests/REFERENCE-RUNTIME.json; the browser is Playwright's own Chromium, resolved from the pinned Playwright, with
+#     no fallback to any other Chrome;
+#   · tests/reference-runtime.js must qualify for BOTH checkouts before EITHER tier starts, and the runner's own
+#     Environment line must read "qualified":true for a run to count;
+#   · each target runs once, with its own 150-minute limit (manual-trial allowance); a timeout keeps the partial log;
+#   · a run that is not a completed, qualified run (qualified:false, unexpected exit, no summary, unwritable evidence)
+#     is an infrastructure stop and no further target starts; an ordinary test FAIL lets the next target run;
+#   · every target's own result (PASS / FAIL / INCOMPLETE / EVIDENCE MISSING / NOT QUALIFIED) is printed separately;
+#     missing or inconsistent evidence can never give a successful verdict;
+#   · logs are uploaded after each target and again at the end, pass or fail;
+#   · the token is read-only and never persisted; nothing is pushed, merged or deployed.
+#
+# Not yet: no schedule (AUD-D296/D298). CI-F06…F11 (exactly-once nightly ledger, schedule attribution, durable
+# retention, manual-rerun control, trial expiry, target-override policy) must be settled before one is enabled.
+
+name: TIER-CI-001 page tier
+
+on:
+  workflow_dispatch:
+    inputs:
+      main_sha:
+        description: "Full 40-hex SHA for the main target"
+        required: true
+      candidate_sha:
+        description: "Full 40-hex SHA for the candidate target"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tier-ci-001
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  EVID: ${{ github.workspace }}/evidence
+  # Selectors per target (CI-F01). main 4dc39a8 registers no ls_ suites, and run.js refuses an --only term that
+  # matches nothing. Changing either selector is a reviewed edit of this file, never an automatic retry.
+  MAIN_ONLY: v_,s1_seam
+  CANDIDATE_ONLY: v_,s1_seam,ls_
+  # tests/REFERENCE-RUNTIME.json node_binary_sha256 (baseline-001-linux-x64-node-24.23.0)
+  NODE_SHA256: 20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7
+
+jobs:
+  tier:
+    name: Page tier (main, then candidate)
+    runs-on: ubuntu-22.04
+    # GitHub-hosted jobs stop at 6 h whatever is configured (AUD-D299 CI-F04a). Manual-trial allowance: 150 min per
+    # target inside a 340-min job, leaving time for setup and uploads. Not full compliance with DIR-D295's 180 min per
+    # target; recorded as a manual-trial allowance.
+    timeout-minutes: 340
+    steps:
+      - name: Validate target SHAs
+        env:
+          MAIN_SHA: ${{ inputs.main_sha }}
+          CAND_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          set -euo pipefail
+          for s in "$MAIN_SHA" "$CAND_SHA"; do [[ "$s" =~ ^[0-9a-f]{40}$ ]] || { echo "not a full SHA: '$s'"; exit 2; }; done
+          mkdir -p "$EVID"
+          { echo "workflow: $GITHUB_WORKFLOW @ $GITHUB_SHA (run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT, $GITHUB_EVENT_NAME by $GITHUB_ACTOR)"
+            echo "main: $MAIN_SHA (--only $MAIN_ONLY)"; echo "candidate: $CAND_SHA (--only $CANDIDATE_ONLY)"
+            echo "runner: $RUNNER_NAME $RUNNER_OS $RUNNER_ARCH ${ImageOS:-} ${ImageVersion:-}"; uname -a; nproc; free -m | head -2
+            echo "started: $(date -u -Iseconds)"; } | tee "$EVID/env.txt"
+
+      - name: Check out the workflow's own tooling
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: tooling
+          persist-credentials: false
+
+      - name: Infrastructure self-test (stub checkouts, no tier)
+        run: |
+          set -euo pipefail
+          bash tooling/tests/ci/selftest.sh | tee "$EVID/selftest.txt"
+
+      - name: Check out main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.main_sha }}
+          path: main
+          persist-credentials: false
+
+      - name: Check out candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          path: candidate
+          persist-credentials: false
+
+      - name: Verify both checkouts
+        run: |
+          set -euo pipefail
+          bash tooling/tests/ci/tier.sh verify-checkout main "${{ inputs.main_sha }}"
+          bash tooling/tests/ci/tier.sh verify-checkout candidate "${{ inputs.candidate_sha }}"
+
+      - name: Install the locked toolchain
+        run: |
+          set -euo pipefail
+          bash tooling/tests/ci/tier.sh setup
+          cat "$EVID/toolchain.env" >> "$GITHUB_ENV"
+
+      - name: Runtime preflight for both targets (fatal before either tier)
+        run: |
+          set -euo pipefail
+          bash tooling/tests/ci/tier.sh preflight main
+          bash tooling/tests/ci/tier.sh preflight candidate
+
+      - name: Page tier on main
+        timeout-minutes: 150
+        run: bash tooling/tests/ci/tier.sh run main main "$MAIN_ONLY"
+
+      - name: Upload evidence after main
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tier-ci-001-${{ github.run_id }}-main
+          path: evidence/
+          retention-days: 90
+
+      - name: Page tier on candidate
+        timeout-minutes: 150
+        run: bash tooling/tests/ci/tier.sh run candidate candidate "$CANDIDATE_ONLY"
+
+      - name: Verdict (each target separately; incomplete evidence is never a pass)
+        if: always()
+        run: |
+          set -u
+          code=0; bash tooling/tests/ci/tier.sh verdict main candidate > "$EVID/verdict.txt" 2>&1 || code=$?
+          cat "$EVID/verdict.txt" || exit 2
+          cat "$EVID/verdict.txt" >> "$GITHUB_STEP_SUMMARY" || exit 2
+          exit "$code"
+
+      - name: Upload final evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tier-ci-001-${{ github.run_id }}-final
+          path: evidence/
+          retention-days: 90
