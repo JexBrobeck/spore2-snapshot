@@ -290,8 +290,8 @@ width it prints `notApplicable('S-13')` like S-05.
 ### The steps and their rows
 
 1. **Pause.** Read `#play` (`index.html:239`, `aria-pressed`): if its name is `Pause`, click it once and
-   wait 400 ms; then the name is `Play`. `S-13.paused` = `#play` names `Play` and `#clock` text holds still
-   over 1200 ms.
+   wait 400 ms; then the name is `Play`. `S-13.paused` = `#play` names `Play` and `__planet.year` holds
+   still over 1200 ms (the world is paused; the `#clock` element is hidden at 430, see below).
 2. **Hash before.** `h0 = rq(() => Saves.hash(Saves.snapshot()))`.
 3. **Zoom in to Ground.** `rq(() => { for (let i = 0; i < 4; i++) __zoomStep(1.6); })` takes the camera
    from 1.8 to about 11.8 (`scaleName()` in `render.js:104`: `>= 8` is `Ground`). Wait 500 ms after each
@@ -302,9 +302,17 @@ width it prints `notApplicable('S-13')` like S-05.
      a `[hidden]` host), hit-tests to itself at its centre, and its text names the year (`/Year\s+\d/`).
    - `S-13.ground.dock`: `.ls-dock` visible; all four `.ls-dockbtn` (time, journal, atlas, experiment) are
      >= 44 px and hit-test to themselves.
+   - **The clock at 430 is the top line's year.** `#clock` (`index.html:229`) rides in `header`, which
+     `frame.js:62` moves into `.fr-status` inside `.fr-top`, and `.fr-top` is hidden at 430
+     (`frame.css`, the `ls-phone` hide list). The phone's clock face is therefore the top line's
+     `"<planet> · Year N · <season>"` (`paintTop`, `frame.js:655-660`). `S-13.ground.clock`: the top
+     line's year equals `Math.round(__planet.year)` as the frame last painted it (allow the one-frame
+     lag: read it twice 400 ms apart and require the second to match). If the Owner means the `#clock`
+     element itself, that is a product question, not a harness one: it is hidden at 430 by design.
    - Tap `.ls-dockbtn[data-dock="time"]`; one tray opens (`[data-tray]` visible, not `[hidden]`).
-     `S-13.ground.clock`: `#clock` (`index.html:229`) is visible inside the tray and hit-tests to itself;
-     `S-13.ground.play`: `#play` is visible inside the same tray. Close the tray with its `.ls-x`.
+     `S-13.ground.play`: `#play` is visible in the Time tray (`frame.js:63` puts it in `.fr-time`, and
+     `placeAll` moves `.fr-time` into `TRAY.time.body`) and hit-tests to itself. Close the tray with
+     its `.ls-x`.
    - Tap `.ls-dockbtn[data-dock="atlas"]`; `S-13.ground.tray` = one tray is visible and its head names
      Atlas (`frame.js:462`). Close it.
 5. **Zoom out to Region.** `rq(() => { for (let i = 0; i < 4; i++) __zoomStep(1 / 1.6); })` back to about
@@ -312,7 +320,8 @@ width it prints `notApplicable('S-13')` like S-05.
 6. **At Region, assert the same chrome.**
    - `S-13.region.status`: the top line is visible and hit-testable. **This is the planted row.**
    - `S-13.region.dock`: same four buttons, >= 44 px, reachable.
-   - Tap Time, assert `#clock` visible; close. Tap Journal, assert its tray opens; close.
+   - Tap Time, assert `#play` visible in it; close. Tap Journal, assert its tray opens and its list is
+     visible; close.
 7. **Hash after.** `h1 = rq(() => Saves.hash(Saves.snapshot()))`; `S-13.hash` = `h1 === h0`. The zoom and the
    trays must not change the world.
 8. **Play responds.** With the Time tray open, click `#play`; within 1500 ms its name becomes `Pause` and the
