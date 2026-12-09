@@ -29,6 +29,16 @@ B0 is source-equivalent to the product evaluator (500 exact cases, oracle taken 
 | counted ops per call | 284 | 428 |
 | measured | 994 ns/call | 1456 ns/call |
 
+## Runtime
+
+Host: MINGW64 (Windows) x86_64, Node `v22.13.0`. The prescribed qualified runtime (Linux x64, Node 24.23.0, Acorn 8.19.0) is **not available**: see `AI-COLLABORATION/evidence/layout-shell-002/INTEGRATION-PREP.md` §4. Every exactness claim here is therefore a **same-runtime** claim: B0, `brainRun`, `think` and `forward` all run in one Node process, so `Math.tanh` is the same function on every side. A run on the qualified host is still owed.
+
+Inherited weights are `Float32Array` and stay so; hidden sums accumulate in double and the hidden buffer is `Float64Array`, as in the product.
+
+## The three production evaluators
+
+`sim.js` `brainRun`, `closeup.js` `think` and `persons.js` `forward` were each taken from their own file at run time and compared: 1000 cases at nh 3/4/6/8, with Float32 and with Float64 weights. **Every case is exact, in both weight types, largest difference 0.0.** No numerical difference exists today; the copies differ only in style (module scratch, caller buffer, fresh array). Nothing was reconciled. Function SHA-256: `d728c1ac…`, `a402841b…`, `eac27997…`. Log: `results/compare.log`.
+
 ## Controls (13 of 13 pass)
 
 All-intact equals B0 exactly; an all-ones mask equals no mask; B1 with no recurrence equals B0 exactly; state is returned, never written into the caller; a disabled node emits `+0` including its bias; a recurrent lesion clears the node state and its later influence; different lesion locations give different outcomes; a lesion edits neither genome nor sibling; replay is exact; nine bad-input cases throw; serialization round-trip preserves continuation; both nets are selectable; sensory loss is expressible and separable.

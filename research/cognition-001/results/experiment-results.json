@@ -1,6 +1,6 @@
 {
   "meta": {
-    "run": "2026-12-09T20:46:13.470Z",
+    "run": "2026-12-09T20:49:45.135Z",
     "parent": "4dc39a828d4179ed114985a6391d5a3d6cd37180",
     "brainRunSha256": "d728c1ac6df743dd995dee0dc973bf9aebf66c5d9ddcfda7a8b5951f1c4ab2e9",
     "dims": {
@@ -774,13 +774,13 @@
   "performance": {
     "B0": {
       "calls": 50000,
-      "nsPerCall": 1487.842,
-      "callsPerSec": 672114.3777363456
+      "nsPerCall": 1157.836,
+      "callsPerSec": 863680.1757761894
     },
     "B1": {
       "calls": 50000,
-      "nsPerCall": 1437.986,
-      "callsPerSec": 695417.062474878
+      "nsPerCall": 1862.296,
+      "callsPerSec": 536971.5662816223
     }
   },
   "params": {

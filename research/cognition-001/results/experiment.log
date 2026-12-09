@@ -8,7 +8,7 @@ paired food: B0 8.375 vs B1 7.625, diff -0.750 ± 0.433, B1 wins 0/8
 paired danger: B0 1.000 vs B1 1.000, diff 0.000 ± 0.000, B1 wins 0/8
 paired memory: B0 1.500 vs B1 1.250, diff -0.250 ± 0.661, B1 wins 0/8
 
-performance  B0: 1487.8 ns/call, 672,114 calls/s | B1: 1438.0 ns/call, 695,417 calls/s
+performance  B0: 1157.8 ns/call, 863,680 calls/s | B1: 1862.3 ns/call, 536,972 calls/s
 params      B0 138 params, state 8 floats, 284 ops/call
             B1 202 params, state 8 floats, 428 ops/call
 

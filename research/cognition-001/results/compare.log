@@ -1,0 +1,9 @@
+COGNITION-001 evaluator comparison — 2026-12-09T20:49:44.878Z
+node v22.13.0 win32 x64
+sim.js   brainRun d728c1ac6df743dd…
+closeup  think    a402841b7ebda1a0…
+persons  forward  eac27997b1050693…
+Float32 weights (the inherited kind): 1000 cases at nh 3/4/6/8 — closeup exact 1000/1000, persons exact 1000/1000, largest difference 0
+Float64 weights: 1000 cases at nh 3/4/6/8 — closeup exact 1000/1000, persons exact 1000/1000, largest difference 0
+
+weights in the product are Float32Array (sim.js brainTemplate); hidden sums accumulate in double and Math.tanh is double, exactly as B0 does.

@@ -55,6 +55,23 @@ Timing is one process, Chromium-free, Node 22 on this machine. Warm-up matters: 
 
 **Source equivalence.** The product does not export `brainRun`, so the test extracts the function text from `sim.js` at run time and evaluates it with the product's own scratch buffers and `BRAIN` object. A SHA-256 of the extracted text is recorded (`d728c1ac…`); if `sim.js` changes, the oracle changes with it and the test compares against the new source. 500 random genomes and inputs at `nh` 3, 4, 6, 8 give identical outputs (`Object.is`, so `-0` and `NaN` are not hidden).
 
+**Runtime used.** Host: MINGW64 (Windows) x86_64. Node `v22.13.0`. The prescribed qualified runtime (Linux x64, Node 24.23.0, Acorn 8.19.0) is **not available** on this machine and was not imitated: see `INTEGRATION-PREP.md`. Bit-exactness is therefore established **on this runtime, in one process**, which is the case that matters for the claim "B0 is the product evaluator": both sides run the same engine `Math.tanh`. A different engine version may move the last bit of `tanh`; that would move both sides together, and the oracle would report it rather than hide it. A run of these controls on the qualified Linux host is still owed.
+
+**Precision.** Inherited weights are `Float32Array`, as in `sim.js:663-690` and as saved. B0 keeps them `Float32Array` and reads them into double accumulators, and its hidden buffer is `Float64Array`, exactly as the product's `_h`/`_bh`. No `Math.fround` and no float16 anywhere.
+
+### 3.2 The three production evaluators, compared
+
+The product writes the same forward pass three times. Each function was taken from its own file at run time and given that file's own buffers, then compared on 1000 random genomes and inputs at `nh` 3, 4, 6, 8 (`lib/compare.js`, `results/compare.log`).
+
+| pair | Float32 weights (the inherited kind) | Float64 weights |
+| --- | --- | --- |
+| `sim.js` `brainRun` vs `closeup.js` `think` | 1000/1000 exact | 1000/1000 exact |
+| `sim.js` `brainRun` vs `persons.js` `forward` | 1000/1000 exact | 1000/1000 exact |
+
+Largest difference found: 0.0. Function SHA-256: `brainRun` `d728c1ac…`, `think` `a402841b…`, `forward` `eac27997…`.
+
+**No numerical difference exists today.** The three copies differ in style only: `brainRun` writes module scratch and returns nothing; `think` writes a caller buffer and returns the scratch; `forward` allocates a fresh array on every call. The arithmetic order and the activations are the same. Nothing was reconciled or rewritten; the check is here so that a future change to one copy is caught.
+
 ## 4. C2 — functional lesions
 
 The mask is one float per hidden node in [0, 1], held beside the genome. `nh` is untouched, no weight is edited, and the mask scales only what a node emits, so a disabled node contributes exactly `+0` including its bias-driven activation. In B1 a disabled node's state slot becomes zero in the same step, so it cannot speak again through the recurrence.
@@ -116,6 +133,8 @@ Paired differences on the held-out seeds (B1 − B0, n = 8):
 **B1 did not outperform B0. It did worse on food, tied on danger and did worse on memory.** The danger task has no headroom left (both reach 1.000), so it cannot separate the two. This is reported as it is.
 
 ## 6. Failure cases and limits
+
+- The qualified Linux runtime (Node 24.23.0, Acorn 8.19.0) was not available, so every number here is from Node 22.13.0 on Windows x64. Re-run `run.sh` there before anyone quotes these figures outside this report.
 
 - **Task fidelity.** The three tasks imitate the product's trial days (`sim.js:473`) but are not the product: 7 kinds of day × 3 are replaced by one day kind per task, `env` (home mix, threat and prey speed) is not modelled, and kin and calls are not used. Absolute scores are not comparable with `brainTrial` or `Mind`.
 - **Memory task.** The trace span is fixed at 5 s, the food is 60–90 away, and the sky is clear for 4 steps in 24. B0's 1.5 of 4 foods means the task is hard for both, which limits the comparison.
