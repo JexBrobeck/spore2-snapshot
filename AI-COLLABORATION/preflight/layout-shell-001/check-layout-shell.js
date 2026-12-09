@@ -26,6 +26,7 @@
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.resolve(__dirname, '../../..');
 const BASE = process.env.BASE_OUT || path.join(__dirname, 'baseline-main.json');
+const BASELINE_INDEX = path.join(__dirname, 'baseline-index.json');
 const MAPPING = path.join(__dirname, 'sf-mapping.json');
 const CA3 = path.join(__dirname, 'c-a3-inventory.json');
 const INVENTORY = path.join(__dirname, 'requirements-inventory.json');
@@ -68,6 +69,22 @@ module.exports = async (page, log, meta) => {
   const vp = { w: (meta && meta.W) || +(process.env.W || 430), h: (meta && meta.H) || +(process.env.H || 932) };
   const browser = (meta && meta.browser) || process.env.BROWSER || 'chromium';
   const key = browser + ':' + vp.w + 'x' + vp.h;   /* LS-H01: the matched baseline is per browser and per viewport, never shared across engines */
+  /* DIR-D288: a baseline is selected by the platform and the browser build it was recorded on. A run on a
+     different platform or build is refused (INCONCLUSIVE with the reason), never compared and never PASS.
+     baseline-main.json stays byte-identical: baseline-index.json records where each capture came from. */
+  const BUILD = (meta && meta.build) || process.env.BROWSER_BUILD || 'unknown';
+  const baseIndex = (() => { try { return JSON.parse(fs.readFileSync(BASELINE_INDEX, 'utf8')); } catch (e) { return null; } })();
+  const selBase = (() => {
+    if (!baseIndex || !Array.isArray(baseIndex.baselines)) return { why: 'no baseline-index.json: no baseline is selected' };
+    const same = baseIndex.baselines.filter(b => b.platform === process.platform && b.browser === browser);
+    const hit = same.find(b => b.build === BUILD);
+    if (hit) return { entry: hit };
+    if (!same.length) return { why: 'no baseline recorded for ' + process.platform + ' ' + browser + ' (this run is build ' + BUILD + '): the Director supplies it for this platform' };
+    return { why: 'the baseline for ' + process.platform + ' ' + browser + ' is build ' + same.map(b => b.build).join(' / ') + ', this run is ' + BUILD + ': the comparison is refused' };
+  })();
+  const base = selBase.entry ? (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, selBase.entry.file), 'utf8')); } catch (e) { return null; } })() : null;
+  const bv = base && base.viewports && base.viewports[key] || null;
+  const baseWhy = selBase.why || (!base ? 'the selected baseline could not be read' : (!bv ? 'the selected baseline has no ' + key : null));
   const phone = vp.w <= 520;
   const fixtureKey = process.env.FIXTURE || (meta && meta.fixture) || 'mature';
   const fixture = FIXTURES[fixtureKey] ? FIXTURES[fixtureKey].file : FIXTURES.mature.file;
@@ -365,8 +382,7 @@ module.exports = async (page, log, meta) => {
   const env = await rq(() => ({ vp: { w: innerWidth, h: innerHeight }, usable: window.__ls.usable(), dpr: devicePixelRatio,
     fonts: { faces: document.fonts ? document.fonts.size : 0, chakra: document.fonts ? document.fonts.check('500 16px "Chakra Petch"') : false },
     cam: window.__ls.cam(), hash: window.__ls.fp(), view: window.__sys ? window.__sys().view : null, welcome: window.__c3welcome || null }));
-  const base = (() => { try { return JSON.parse(fs.readFileSync(BASE, 'utf8')); } catch (e) { return null; } })();
-  const bv = base && base.viewports && base.viewports[key] || null;
+  /* base and bv are selected above, from baseline-index.json by platform and browser build (DIR-D288) */
 
   /* ---------------- baseline capture ---------------- */
   if (CAPTURE) {
@@ -508,6 +524,21 @@ module.exports = async (page, log, meta) => {
         return done('authoritative state mutated during navigation', !!iv); }
       case 'n07': { const drop = () => { if (innerWidth > 700) { const t = document.getElementById('tools'); if (t) t.remove(); } };
         new MutationObserver(drop).observe(document.body, { childList: true, subtree: true }); drop(); return done('wide-screen restoration skipped', true); }
+      /* DIR-D287/DIR-D288: hide the status line on the return to Region. Armed by the first Ground reading, so
+         the zoom-in is measured honestly and only the zoom-out is broken. S-13.region.status must fail. */
+      case 'n09': {
+        const iv = setInterval(() => {
+          const top = document.getElementById('lstopl'), el = document.getElementById('scalebar');
+          if (!top || !el) return;
+          clearInterval(iv);
+          const m = window.__lsPlantInfo = { id, installed: true, fired: 0, armed: false, note: 'the top line hidden on the return to Region' };
+          setInterval(() => {
+            const t = el.textContent || '';
+            if (/^Ground/.test(t)) m.armed = true;
+            else if (m.armed && /^Region/.test(t) && !top.hidden) { top.hidden = true; top.style.display = 'none'; m.fired++; }
+          }, 80);
+        }, 80);
+        return 'the top line hidden on the return to Region'; }
       case 'bannerpin': { /* DIR-D260: a banner that never expires. It is appended to the product's own banner host and
           re-appended if anything removes it, so the queue is untouched and the element simply stays. */
         const pin = () => { const host = document.querySelector('.fr-banners'); if (!host || host.querySelector('[data-plant-pin]')) return;
@@ -571,7 +602,28 @@ module.exports = async (page, log, meta) => {
       case 'toolbarclip': css('.fr-dock,[data-dock]{bottom:-40px!important}'); return done('the dock pushed into the safe area', true);
       case 'pathcount': { const d = L.V('[data-danger]')[0]; if (d) { d.style.display = 'none'; return done('one confirmation path made unreachable', true); } return done('no destructive path to hide', false); }
       case 'capmissing': { const b = L.V('[data-tool][data-need]')[0]; if (!b) return done('no capability-gated control', false); delete b.dataset.need; b.classList.remove('locked'); return done('a capability restriction removed', !b.dataset.need); }
-      case 'whywrong': { if (!window.Story || !Story.whyForText) return done('no Story API', false); const first = (Story.candidates(window.__planet) || [])[0]; Story.whyForText = function (text) { return Story.show(first, text); }; return done('every Why? opening the same first subject', true); }
+      /* DIR-D288: a different world's fingerprint, so S-02.matched sees a fixture hash the baseline never recorded.
+         The product's own identity call is the one the check reads, so the plant replaces that call. */
+      case 'wrongfixture': { if (!window.Saves || !Saves.fingerprint) return done('no fingerprint API', false);
+        Saves.fingerprint = () => ({ hash: 'planted-wrong-fixture-0000' });
+        return done('the save fingerprint naming a world that was not loaded', true); }
+      /* DIR-D288: the Journal check reads the subject the row's click actually opens (Story.show / Story.whyById),
+         never Story.whyForText, so the plant must redirect that path — or the sweep would credit a plant that
+         cannot bite the new oracle. */
+      case 'whywrong': { if (!window.Story || !Story.show) return done('no Story API', false);
+        const first = (Story.candidates(window.__planet) || [])[0];
+        if (!first) return done('no candidate subject to open instead', false);
+        const realShow = Story.show, realById = Story.whyById;
+        Story.show = function (sub, text) { return realShow.call(this, first, text); };
+        if (realById) Story.whyById = function (lid, text) { return realShow.call(this, first, text); };
+        return done('every Why? opening the same first subject', true); }
+      /* DIR-D288: a Why? that swallows its click and opens nothing: the new check must fail a row whose answer is
+         missing, not pass it on the strength of the previous row's card. */
+      case 'whydead': { const list = document.getElementById('ls-journal-list');
+        if (!list) return done('no Journal list to make inert', false);
+        list.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.ls-why');
+          if (b) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+        return done('a Why? that opens nothing', true); }
       /* LS-H08: the minimap really flies to the centre, on the event the app uses (pointerdown AND click), in capture. */
       case 'minimapwrong': {
         const m = document.getElementById('minimap') || document.querySelector('.fr-atlas canvas');
@@ -738,17 +790,22 @@ module.exports = async (page, log, meta) => {
   });
   /* LS-Q1: the park is re-asserted immediately before the measurement, so a smoothing loop cannot drift it */
   await parkSet(); await s(260); parked = await parkRead();
+  /* DIR-D288: the fixture identity is read here, AFTER the plants installed, so a plant that changes the product's
+     own fingerprint is seen by THIS row. (The world load happens before plants by design; the earlier reading is
+     kept as worldHash for the detail.) */
+  const liveFp = await rq(() => { try { return window.Saves && Saves.fingerprint ? Saves.fingerprint(window.__save.snapshotGame()).hash : null; } catch (e) { return null; } });
   const shots = [];
   for (let i = 0; i < 3; i++) { shots.push(await rq(() => window.__ls.area())); await s(300); }
   const a2 = shots.reduce((x, y) => (y.pct > x.pct ? y : x), shots[0]);
   const camOk = parkEq(parked) && !!(bv && bv.camera) && parked.cx === bv.camera.cx && parked.cy === bv.camera.cy && parked.z === bv.camera.z;
   /* a baseline captured before LS-H01 records no usable source, so that clause only bites on a re-captured baseline */
   const envOk = !!(bv && bv.browser === browser && bv.dpr === env.dpr && (!bv.usable || bv.usable.source === env.usable.source) && (!bv.fonts || bv.fonts.faces === env.fonts.faces));
-  assert('S-02.matched', phone ? !!(world.applied && bv && bv.fixtureHash === world.hash && camOk && envOk) : null,
-    J({ applied: world.applied, fixtureHash: world.hash, baseFixtureHash: bv && bv.fixtureHash, park: PARK, parkOk: parkEq(parked), camera: parked, baseCamera: bv && bv.camera, camOk, transient,
+  assert('S-02.matched', phone ? (baseWhy ? null : !!(world.applied && bv && bv.fixtureHash === liveFp && camOk && envOk)) : null,
+    J({ applied: world.applied, baseWhy, fixtureHash: liveFp, worldHash: world.hash, baseFixtureHash: bv && bv.fixtureHash, park: PARK, parkOk: parkEq(parked), camera: parked, baseCamera: bv && bv.camera, camOk, transient,
       env: { browser, dpr: env.dpr, usable: env.usable.source, faces: env.fonts.faces }, baseEnv: bv ? { browser: bv.browser, dpr: bv.dpr, usable: bv.usable && bv.usable.source, faces: bv.fonts && bv.fonts.faces } : null, envOk }));
   assert('S-02.floor', phone ? a2.pct >= FLOOR : null, J({ pct: a2.pct, floor: FLOOR, usable: a2.usable, world: a2.world, covered: a2.covered, permitted: a2.permitted, plant: PLANT || null }));
-  assert('S-02.delta', phone ? !!(bv && bv.area) && a2.pct >= bv.area.pct + MARGIN_PP : null, J({ pct: a2.pct, baselinePct: bv && bv.area && bv.area.pct, marginPp: MARGIN_PP, plant: PLANT || null }));
+  assert('S-02.delta', phone ? (baseWhy ? null : !!(bv && bv.area) && a2.pct >= bv.area.pct + MARGIN_PP) : null,
+    J({ pct: a2.pct, baseWhy, baselinePct: bv && bv.area && bv.area.pct, marginPp: MARGIN_PP, plant: PLANT || null }));
   check('S-02 the usable viewport is ≥ 70 % unobstructed and ≥ 2 pp above the matched PHONE-FIT baseline', ['S-02.matched', 'S-02.floor', 'S-02.delta'], J({ area: a2, baseline: bv && bv.area || null }));
   if (!phone) notApplicable('S-01', 'S-01 is the phone contract (≤ 520 px); the desktop contract is S-11');
   if (!phone) notApplicable('S-02', 'phone contract');
@@ -981,27 +1038,54 @@ module.exports = async (page, log, meta) => {
       out.time = tOut;
       await closeAll();
 
-      /* --- Journal: two Why? resolve to DISTINCT subjects, and each opened sheet IS that subject --- */
+      /* --- Journal: every Why? opens ITS OWN row's recorded subject ---
+         LS-HARN-06 (AUD-D283 / DIR-D288): the expected subject is the one the producer recorded for the row,
+         never a reading of the row's visible words. For a row with a ledger id it is the LEDGER's own record
+         (Ledger.get(P, lid)); for a row without one it is the Journal's kept sub, keyed by the row's data-j.
+         The Why? is re-found on the current row at click time, so a repaint cannot leave a dead button, and
+         __lastWhy is cleared before each click, so the previous row's answer cannot stand in for this one. */
       const j = await openTray('journal');
-      const whys = j ? [...j.querySelectorAll('button,[role="button"]')].filter(e => e.tagName === 'BUTTON' && /why/i.test(L.name(e))).slice(0, 3) : [];
+      const journalRows = (() => {
+        const list = document.getElementById('ls-journal-list');
+        if (!list) return [];
+        const recs = (window.__journal ? (window.__journal().entries || []) : []);
+        return [...list.querySelectorAll('li[data-j]')].slice(0, 3).map(li => {
+          const rec = recs.find(e => e.id === li.dataset.j) || null;
+          const sub = (rec && rec.sub) || null;
+          const lid = rec && rec.lid != null ? rec.lid : (li.dataset.jlid != null && li.dataset.jlid !== '' ? +li.dataset.jlid : null);
+          let led = null;
+          try { led = lid != null && window.Ledger && Ledger.get ? Ledger.get(window.__planet, lid) : null; } catch (e) {}
+          const auth = led ? { kind: 'event', id: lid } : (sub ? { kind: sub.kind || sub.type, id: sub.id } : null);
+          return { j: li.dataset.j, lid, hasLid: lid != null, ledgerFound: !!led, auth,
+            sub: sub ? { kind: sub.kind || sub.type, id: sub.id } : null,
+            rowText: (li.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) };
+        });
+      })();
       const rows = [];
-      for (const w of whys) {
-        w.click(); await sleep(450);
-        const card = document.querySelector('.st-why, [data-why]');
-        const txt = card ? card.textContent.replace(/\s+/g, ' ').trim() : '';
-        const src = w.closest('li,div');
-        const srcText = src ? src.textContent.trim() : '';
-        let asked = null, shown = null;
-        try { asked = window.Story && Story.subjectForText ? Story.subjectForText(window.__planet, srcText) : null; } catch (e) {}
-        try { shown = card && card.dataset && card.dataset.subject ? JSON.parse(card.dataset.subject) : (card && window.__whySubject) || null; } catch (e) {}
-        if (!shown && window.__lastWhy && window.__lastWhy.sub) shown = window.__lastWhy.sub;
-        rows.push({ asked: asked ? { kind: asked.kind || asked.type, id: asked.id } : null, shown: shown ? { kind: shown.kind || shown.type, id: shown.id } : null, card: txt.slice(0, 60) });
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(220);
+      for (const rec of journalRows) {
+        const got = ((id) => {
+          const list = document.getElementById('ls-journal-list');
+          const li = list && [...list.querySelectorAll('li[data-j]')].find(x => x.dataset.j === id);
+          if (!li) return { found: false, why: false };
+          const b = li.querySelector('.ls-why');
+          if (!b) return { found: true, why: false };
+          window.__lastWhy = null;                 /* no stale answer may pass for this row */
+          b.click();
+          const card = document.querySelector('.st-why');
+          const open = !!(card && !card.hidden);
+          const last = window.__lastWhy || null;
+          const shown = last && last.sub ? { kind: last.sub.kind || last.sub.type, id: last.sub.id } : null;
+          return { found: true, why: true, cardOpen: open, shown, none: !!(last && last.ex && last.ex.none) };
+        })(rec.j);
+        const same = !!(rec.auth && got.shown && String(rec.auth.id) === String(got.shown.id) && String(rec.auth.kind) === String(got.shown.kind));
+        rows.push({ ...rec, shown: got.shown || null, found: got.found, why: got.why, cardOpen: got.cardOpen, same,
+          source: rec.auth ? (rec.ledgerFound ? 'ledger' : 'journal sub') : 'none' });
+        { const c = document.querySelector('.st-why'); if (c) c.hidden = true; }
+        await sleep(220);
       }
-      const ids = rows.map(r => r.asked && r.asked.id).filter(v => v != null);
-      out.journal = { opened: !!j, whys: whys.length, rows,
-        distinct: new Set(ids.map(String)).size >= 2,
-        matches: rows.length > 0 && rows.every(r => r.asked && r.shown && String(r.asked.id) === String(r.shown.id)) };
+      const judged = rows.filter(r => r.auth);
+      out.journal = { opened: !!j, rows: rows.length, whys: rows.filter(r => r.why).length, judged: judged.length,
+        matches: judged.length > 0 && judged.every(r => r.same), rowsDetail: rows };
       await closeAll();
 
       /* --- Atlas: exact view identity, exact layer identity, exact minimap destination, zoom --- */
@@ -1155,7 +1239,7 @@ module.exports = async (page, log, meta) => {
     }, { barren: FIXTURES.barren.file });
     const t4 = L4.time || {}, j4 = L4.journal || {}, a4 = L4.atlas || {}, w4 = L4.world || {}, p4 = L4.place || {}, e4 = L4.experiment || {};
     assert('S-04.time', !!(t4.opened && t4.pausedProof && t4.advanced && t4.speeds && t4.speeds.changes), J(t4));
-    assert('S-04.journal', !!(j4.opened && j4.whys >= 1 && j4.matches), J(j4));
+    assert('S-04.journal', !!(j4.opened && j4.judged >= 1 && j4.matches), J(j4));
     assert('S-04.atlas', !!(a4.opened && a4.views && a4.views.exact && a4.layers && a4.layers.exact && a4.minimap && a4.minimap.exact && a4.zoom && a4.zoom.changes), J(a4));
     assert('S-04.world', !!(w4.opened && w4.features), J(w4));
     assert('S-04.place', !!(p4.offered && p4.identity), J(p4));
@@ -1738,8 +1822,27 @@ module.exports = async (page, log, meta) => {
       if (!e || !L.vis(e)) return null; e.scrollIntoView({ block: 'center' });
       const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
       return { x: r.x + r.width / 2, y: r.y + r.height / 2, hit: !!(t && (t === e || e.contains(t))) }; }, sel);
-    const tapAt = async pt => { try { await page.touchscreen.tap(Math.round(pt.x), Math.round(pt.y)); return 'touch'; }
-      catch (e) { await page.mouse.click(Math.round(pt.x), Math.round(pt.y)); return 'mouse'; } };
+    /* DIR-D288 (AUD-D285): a tap on a zoomed page. The point is computed from the visual viewport, the DELIVERED
+       target is asserted, and the incoming page scale is reported. Nothing resets the scale: a scale the player
+       set is a finding to report, never a state this harness may overrule. A dock that is outside the visual
+       viewport at that scale is reported as exactly that, not tapped at an unreachable layout point. */
+    const tapAt = async (pt, sel) => {
+      const vv = await rq(() => ({ s: +visualViewport.scale.toFixed(4), ox: +visualViewport.offsetLeft.toFixed(1), oy: +visualViewport.offsetTop.toFixed(1),
+        w: +visualViewport.width.toFixed(1), h: +visualViewport.height.toFixed(1) }));
+      const inside = pt.x >= vv.ox && pt.x <= vv.ox + vv.w && pt.y >= vv.oy && pt.y <= vv.oy + vv.h;
+      if (!inside) return { transport: 'offviewport', vv, sent: null, delivered: null, why: 'outside the visual viewport at scale ' + vv.s };
+      const sent = { x: Math.round(pt.x - vv.ox), y: Math.round(pt.y - vv.oy) };
+      await rq(sl => { window.__lastTapTarget = null;
+        const rec = e => { const t = e.target; window.__lastTapTarget = { tag: t && t.tagName, id: t && t.id,
+          cls: t && String(t.className || '').slice(0, 40), inTarget: !!(sl && t && t.closest && t.closest(sl)) }; };
+        document.addEventListener('pointerdown', rec, { capture: true, once: true });
+        document.addEventListener('touchstart', rec, { capture: true, once: true }); }, sel);
+      let transport;
+      try { await page.touchscreen.tap(sent.x, sent.y); transport = 'touch'; }
+      catch (e) { await page.mouse.click(sent.x, sent.y); transport = 'mouse'; }
+      await s(120);
+      const delivered = await rq(() => window.__lastTapTarget || null);
+      return { transport, vv, sent, delivered, inTarget: !!(delivered && delivered.inTarget) }; };
     const blurAll = () => page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
 
     /* DIR-D245 F01/F02/F03: each retiring control is measured on its own, with a result for touch, keyboard,
@@ -1823,18 +1926,23 @@ module.exports = async (page, log, meta) => {
       /* the tray is only tapped open when it is really closed: tapping the dock while it is open would close it */
       if (await rq(() => window.__lsShell.openName())) { await page.keyboard.press('Escape'); await s(450); }
       const trayAtStart = await rq(() => window.__lsShell.openName());
-      const dock = await rectOf(key === 'kill' ? '[data-dock="experiment"]' : '[data-topline]');
-      let transport = dock ? await tapAt(dock) : null;
+      const dockSel = key === 'kill' ? '[data-dock="experiment"]' : '[data-topline]';
+      const dock = await rectOf(dockSel);
+      const dockTap = dock ? await tapAt(dock, dockSel) : null;
+      let transport = dockTap ? dockTap.transport : null;
+      let tapInfo = null;
       await s(650);
-      if (key === 'wipe') { const tab = await rectOf('[data-tab="planet"]'); if (tab) { const t2 = await tapAt(tab); if (t2 === 'mouse') transport = 'mouse'; await s(550); } }
+      if (key === 'wipe') { const tab = await rectOf('[data-tab="planet"]'); if (tab) { const t2 = await tapAt(tab, '[data-tab="planet"]'); if (t2 && t2.transport === 'mouse') transport = 'mouse'; await s(550); } }
       const ctrl = await rectOf('[data-danger="' + nm + '"]');
       let activated = false;
-      if (ctrl) { const t3 = await tapAt(ctrl); if (t3 === 'mouse') transport = 'mouse'; await s(550);
+      if (ctrl) { tapInfo = await tapAt(ctrl, '[data-danger="' + nm + '"]');
+        if (tapInfo && tapInfo.transport === 'mouse') transport = 'mouse'; else if (tapInfo && tapInfo.transport !== 'touch') transport = tapInfo.transport; await s(550);
         const d2 = await dialogNow(); const a2 = await armedNow(); const tArm = await unarmedNow();
         /* DIR-D262 F09: both transports, one contract — the confirmation is open and nothing is armed. */
         activated = !!(d2.modal && !/true/.test(String(a2)) && !tArm.anyDanger && !tArm.notice); }
-      merge('S-09.' + key + '.reachTouch', transport === 'touch' && !!(ctrl && ctrl.hit) && activated,
-        J({ nm, key, transport, trayAtStart, dock: !!dock, ctrl, activated, note: 'a real tap; a mouse fallback is reported here and never counted as touch' }));
+      merge('S-09.' + key + '.reachTouch', transport === 'touch' && !!(ctrl && ctrl.hit) && activated && !!(tapInfo && tapInfo.inTarget),
+        J({ nm, key, transport, trayAtStart, dock: !!dock, ctrl, activated, tap: tapInfo, scale: tapInfo && tapInfo.vv && tapInfo.vv.s,
+          note: 'a real tap at the visual-viewport point, with the delivered target asserted; a mouse fallback or an unreachable point is reported here and never counted as touch' }));
       for (let k = 0; k < 3; k++) { const down = await rq(() => { const d = document.querySelector('[data-danger="Kill species"]'); return d ? d.getAttribute('aria-pressed') : null; });
         if (!/true/.test(String(down))) break; await page.keyboard.press('Escape'); await page.waitForTimeout(420); }
       await page.keyboard.press('Escape'); await page.waitForTimeout(420);
@@ -2281,13 +2389,78 @@ module.exports = async (page, log, meta) => {
     check('S-11 required functionality, known baseline failures disclosed, unchanged rows compared', Object.keys(A).filter(k => k.startsWith('S-11.')), J({ now: k3, base: b3 || null, ca3: c3, ca3base: c3b || null, knownFalse, inventory: ca3 ? (ca3.assertions || []).length : null }));
   }
 
+  /* ================= S-13 — a pause, a deep zoom to Ground and back (DIR-D287/DIR-D288) ================= */
+  if (!want('S-13')) { /* scoped out */ } else
+  if (!phone) notApplicable('S-13', 'phone contract');
+  else {
+    const snap13 = () => rq(() => ({ scale: +visualViewport.scale.toFixed(3), text: (document.getElementById('scalebar') || {}).textContent || '',
+      year: window.__planet ? Math.round(window.__planet.year) : null, tray: (window.__lsShell && __lsShell.openName && __lsShell.openName()) || null,
+      top: (() => { const e = document.getElementById('lstopl'); if (!e) return null; const r = e.getBoundingClientRect();
+        const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return { vis: window.__ls.vis(e), hit: !!(t && (t === e || e.contains(t))), text: (e.textContent || '').replace(/\s+/g, ' ').trim() }; })(),
+      dock: (() => { const d = document.querySelector('.ls-dock'); if (!d) return null; const bs = [...d.querySelectorAll('.ls-dockbtn')];
+        return { vis: window.__ls.vis(d), n: bs.length, min: bs.length ? Math.min(...bs.map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); })) : 0 }; })(),
+      play: (() => { const p = document.getElementById('play'); return p ? { vis: window.__ls.vis(p), name: (p.textContent || '').trim(), pressed: p.getAttribute('aria-pressed') } : null; })() }));
+    const pause13 = async () => { await rq(() => { const p = document.getElementById('play'); if (p && p.getAttribute('aria-pressed') === 'true') p.click(); }); await s(500); };
+    const esc13 = async () => { await page.keyboard.press('Escape'); await s(350); };
+    const openDock13 = async n => { await rq(name => { const b = document.querySelector('.ls-dockbtn[data-dock="' + name + '"]'); if (b) b.click(); }, n); await s(450); return snap13(); };
+    const zoom13 = async (k, f) => { await rq(a => { for (let i = 0; i < a[0]; i++) { if (window.__zoomStep) window.__zoomStep(a[1]); } }, [k, f]); await s(900); };
+    await pause13();
+    const p13 = await snap13();
+    const y0 = p13.year; await s(1300); const y1 = (await snap13()).year;
+    assert('S-13.paused', !!(p13.play && p13.play.name === 'Play' && y0 === y1), J({ y0, y1, play: p13.play }));
+    const h0 = await rq(() => { try { return Saves.hash(Saves.snapshot()); } catch (e) { return null; } });
+    await zoom13(4, 1.6);
+    const g = await snap13();
+    assert('S-13.ground.scale', /^Ground/.test(g.text), J({ text: g.text, scale: g.scale }));
+    assert('S-13.ground.status', !!(g.top && g.top.vis && g.top.hit && /Year\s+[\d,]+/i.test(g.top.text)), J({ top: g.top }));
+    assert('S-13.ground.clock', !!(g.year != null && g.top && new RegExp('Year\\s+' + String(g.year).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '\\b').test(g.top.text)),
+      J({ want: g.year, top: g.top && g.top.text, note: 'the phone clock face is the top line; #clock itself rides in the hidden .fr-top' }));
+    assert('S-13.ground.dock', !!(g.dock && g.dock.vis && g.dock.n >= 4 && g.dock.min >= 44), J({ dock: g.dock }));
+    const gt = await openDock13('time');
+    assert('S-13.ground.play', !!(gt.play && gt.play.vis && gt.play.name === 'Play'), J({ tray: gt.tray, play: gt.play }));
+    await esc13();
+    const ga = await openDock13('atlas');
+    assert('S-13.ground.tray', ga.tray === 'atlas', J({ tray: ga.tray }));
+    await esc13();
+    await zoom13(4, 1 / 1.6);
+    const r = await snap13();
+    assert('S-13.region.scale', /^Region/.test(r.text), J({ text: r.text, scale: r.scale }));
+    assert('S-13.region.status', !!(r.top && r.top.vis && r.top.hit), J({ top: r.top, note: 'planted row: n09 hides this line on the return to Region' }));
+    assert('S-13.region.dock', !!(r.dock && r.dock.vis && r.dock.n >= 4 && r.dock.min >= 44), J({ dock: r.dock }));
+    const rt = await openDock13('time');
+    assert('S-13.region.clock', !!(rt.play && rt.play.vis && rt.play.name === 'Play'), J({ tray: rt.tray, play: rt.play }));
+    await esc13();
+    const ra = await openDock13('journal');
+    assert('S-13.region.tray', ra.tray === 'journal', J({ tray: ra.tray }));
+    await esc13();
+    const h1 = await rq(() => { try { return Saves.hash(Saves.snapshot()); } catch (e) { return null; } });
+    assert('S-13.hash', !!(h0 && h1 && h0 === h1), J({ h0, h1, note: 'the zoom and the trays must not change the world' }));
+    /* Play responds, after the hash: this moves the clock on purpose */
+    await openDock13('time');
+    await rq(() => { const p = document.getElementById('play'); if (p) p.click(); });
+    /* ×1 is 12 s a year, so the wait is a bounded poll, not a fixed 1.6 s */
+    let pa = await snap13(); const t13 = Date.now();
+    while (Date.now() - t13 < 9000 && (pa.year === r.year || pa.play.name !== 'Pause')) { await s(500); pa = await snap13(); }
+    assert('S-13.play', !!(pa.play && pa.play.name === 'Pause' && pa.year !== r.year), J({ before: r.year, after: pa.year, play: pa.play }));
+    await pause13();
+    await esc13();
+    check('S-13 a pause, Ground and back keep the chrome and the world',
+      ['S-13.paused', 'S-13.ground.scale', 'S-13.ground.status', 'S-13.ground.clock', 'S-13.ground.dock', 'S-13.ground.play', 'S-13.ground.tray',
+       'S-13.region.scale', 'S-13.region.status', 'S-13.region.dock', 'S-13.region.clock', 'S-13.region.tray', 'S-13.hash', 'S-13.play'],
+      J({ h0, h1, ground: g.text, region: r.text }));
+  }
+
   /* ---------------- disposition ---------------- */
   const statuses = {};
-  for (const k of ['S-01', 'S-02', 'S-03', 'S-04', 'S-05', 'S-06', 'S-07', 'S-08', 'S-09', 'S-10', 'S-11', 'S-12']) {
-    if (!phone && k !== 'S-11') { statuses[k] = 'N/A'; continue; }
+  for (const k of ['S-01', 'S-02', 'S-03', 'S-04', 'S-05', 'S-06', 'S-07', 'S-08', 'S-09', 'S-10', 'S-11', 'S-12', 'S-13']) {
+    /* DIR-D288: S-10 runs some assertions at a desktop width (legacy parity, the allowlist) and printed them while
+       the group still said N/A: the group now reads what it measured. Only a group with nothing measured is N/A. */
+    if (!phone && k !== 'S-11' && k !== 'S-10') { statuses[k] = 'N/A'; continue; }
     const ks = Object.keys(A).filter(x => x.startsWith(k + '.'));
     if (!ks.length) { statuses[k] = 'N/A'; continue; }
     const vals = ks.map(x => A[x].ok);
+    if (vals.every(v => v === null)) { statuses[k] = 'N/A'; continue; }
     statuses[k] = vals.some(v => v === false) ? 'FAIL' : vals.some(v => v === null) ? 'INCONCLUSIVE' : 'PASS';
   }
   log('ASSERTIONS ' + J(Object.fromEntries(Object.entries(A).map(([k, v]) => [k, v.ok === true ? 'PASS' : v.ok === false ? 'FAIL' : 'INCONCLUSIVE']))));

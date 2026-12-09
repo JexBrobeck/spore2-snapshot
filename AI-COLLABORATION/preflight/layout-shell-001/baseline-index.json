@@ -1,0 +1,13 @@
+{
+  "note": "DIR-D288: a baseline is selected by the platform and browser build it was recorded on. baseline-main.json is kept byte-identical; this file records where each capture came from. A run on a platform or build with no entry is refused: its baseline rows report INCONCLUSIVE with the reason, never PASS. The Linux baseline (captured from main 4dc39a8 by the Director) goes here when supplied, as {file: baseline-linux.json, platform: linux, browser: chromium, build: <the build it was captured on>}.",
+  "baselines": [
+    {
+      "file": "baseline-main.json",
+      "platform": "win32",
+      "browser": "chromium",
+      "build": "159.0.8154.6",
+      "sha": "b5d96f3",
+      "capturedAt": "2026-12-05T04:58:09.176Z"
+    }
+  ]
+}
