@@ -1,38 +1,36 @@
-# TIER-CI-001: the page tier on a qualified Linux runtime, run mechanically (DIR-D298 draft; AUD-D296 conditions).
+# TIER-CI-001: the page tier on a qualified Linux runtime, run mechanically.
+# DIR-D299 successor to the d8721b1 draft, correcting AUD-D298 CI-F01…F05. Infrastructure only.
 #
-# What it does:
-#   · resolves the main and candidate SHAs once, at the start, and runs the same page tier on each, one after the other;
-#   · installs Node 24.23.0, acorn 8.19.0 and Playwright at pinned versions, and records runner, toolchain and browser
-#     provenance;
-#   · runs tests/reference-runtime.js as a fatal preflight: if the runtime does not qualify, nothing runs and the job
-#     exits 2 (incomplete);
-#   · runs `node tests/run.js --full --pages --only v_,s1_seam,ls_` once per target: no reruns, no skips, no edits;
-#   · keeps each run's original exit code (0 pass, 1 fail, 2 incomplete), uploads complete logs pass or fail, and exits
-#     with the worst code;
-#   · holds a read-only token: candidate code never runs with a write credential, and nothing is pushed, merged or
-#     deployed.
+# Files: this workflow, ci/tier/package.json + package-lock.json (toolchain lock), ci/tier/tier.sh (the steps),
+# ci/tier/selftest.sh (12 infrastructure controls on stub checkouts). No product or harness file is touched.
 #
-# What it does NOT do (yet):
-#   · no schedule. The `schedule:` trigger stays commented out until one manual run on a known pin has been reviewed
-#     (AUD-D296). When it is enabled, the trial-window guard below applies to scheduled runs only.
-#   · it does not establish equivalence with the Director's environment. Its first run is a qualification of this
-#     runner, compared against the Director's tier on the same pin.
+# Guarantees:
+#   · both target SHAs are given in full at dispatch; each checkout must be exactly that SHA with a clean tree;
+#   · the toolchain comes from the committed lockfile (npm ci); the node binary must match the pinned sha256 from
+#     tests/REFERENCE-RUNTIME.json; the browser is Playwright's own Chromium, resolved from the pinned Playwright, with
+#     no fallback to any other Chrome;
+#   · tests/reference-runtime.js must qualify for BOTH checkouts before EITHER tier starts, and the runner's own
+#     Environment line must read "qualified":true for a run to count;
+#   · each target runs once, with its own 180-minute limit; a timeout keeps the partial log and is reported incomplete;
+#   · every target's own result (PASS / FAIL / INCOMPLETE / EVIDENCE MISSING / NOT QUALIFIED) is printed separately;
+#     missing or inconsistent evidence can never give a successful verdict;
+#   · logs are uploaded after each target and again at the end, pass or fail;
+#   · the token is read-only and never persisted; nothing is pushed, merged or deployed.
+#
+# Not yet: no schedule (AUD-D296/D298). CI-F06…F11 (exactly-once nightly ledger, schedule attribution, durable
+# retention, manual-rerun control, trial expiry, target-override policy) must be settled before one is enabled.
 
 name: TIER-CI-001 page tier
 
 on:
   workflow_dispatch:
     inputs:
-      main_ref:
-        description: "Ref or SHA for the main target"
-        default: main
+      main_sha:
+        description: "Full 40-hex SHA for the main target"
         required: true
-      candidate_ref:
-        description: "Ref or SHA for the candidate target (empty to skip)"
-        default: candidate/layout-shell-002
-        required: false
-  # schedule:
-  #   - cron: "37 7 * * *"   # 01:37 America/Chicago (CST). Disabled until the manual qualification run is reviewed.
+      candidate_sha:
+        description: "Full 40-hex SHA for the candidate target"
+        required: true
 
 permissions:
   contents: read
@@ -41,137 +39,108 @@ concurrency:
   group: tier-ci-001
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash
+
 env:
-  NODE_VERSION: 24.23.0
-  ACORN_VERSION: 8.19.0
-  PLAYWRIGHT_VERSION: 1.65.2
-  TRIAL_START: "2026-12-10"
-  TRIAL_END: "2026-12-23"
+  EVID: ${{ github.workspace }}/evidence
+  # Selectors per target (CI-F01). main 4dc39a8 registers no ls_ suites, and run.js refuses an --only term that
+  # matches nothing. Changing either selector is a reviewed edit of this file, never an automatic retry.
+  MAIN_ONLY: v_,s1_seam
+  CANDIDATE_ONLY: v_,s1_seam,ls_
+  # tests/REFERENCE-RUNTIME.json node_binary_sha256 (baseline-001-linux-x64-node-24.23.0)
+  NODE_SHA256: 20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7
 
 jobs:
   tier:
     name: Page tier (main, then candidate)
     runs-on: ubuntu-22.04
-    timeout-minutes: 180
+    timeout-minutes: 420
     steps:
-      - name: Trial window (scheduled runs only)
-        if: github.event_name == 'schedule'
-        run: |
-          today=$(TZ=America/Chicago date +%F)
-          if [[ "$today" < "$TRIAL_START" || "$today" > "$TRIAL_END" ]]; then
-            echo "outside trial window ($today); nothing runs"; echo "SKIP=1" >> "$GITHUB_ENV"
-          fi
-          echo "scheduled for 01:37 America/Chicago; started at $(TZ=America/Chicago date -Iseconds)"
-
-      - name: Resolve target SHAs once
-        if: env.SKIP != '1'
-        id: shas
+      - name: Validate target SHAs
         env:
-          MAIN_REF: ${{ inputs.main_ref || 'main' }}
-          CAND_REF: ${{ github.event_name == 'schedule' && 'candidate/layout-shell-002' || inputs.candidate_ref }}
+          MAIN_SHA: ${{ inputs.main_sha }}
+          CAND_SHA: ${{ inputs.candidate_sha }}
         run: |
-          repo="https://github.com/${GITHUB_REPOSITORY}"
-          resolve() { local r="$1"; if [[ "$r" =~ ^[0-9a-f]{40}$ ]]; then echo "$r"; else git ls-remote "$repo" "refs/heads/$r" | cut -f1; fi; }
-          main_sha=$(resolve "$MAIN_REF"); [ -n "$main_sha" ] || { echo "cannot resolve $MAIN_REF"; exit 2; }
-          echo "main=$main_sha" >> "$GITHUB_OUTPUT"
-          if [ -n "$CAND_REF" ]; then
-            cand_sha=$(resolve "$CAND_REF"); [ -n "$cand_sha" ] || { echo "cannot resolve $CAND_REF"; exit 2; }
-            echo "candidate=$cand_sha" >> "$GITHUB_OUTPUT"
-          fi
-          echo "main $MAIN_REF = $main_sha; candidate ${CAND_REF:-none} = ${cand_sha:-none}"
+          set -euo pipefail
+          for s in "$MAIN_SHA" "$CAND_SHA"; do [[ "$s" =~ ^[0-9a-f]{40}$ ]] || { echo "not a full SHA: '$s'"; exit 2; }; done
+          mkdir -p "$EVID"
+          { echo "workflow: $GITHUB_WORKFLOW @ $GITHUB_SHA (run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT, $GITHUB_EVENT_NAME by $GITHUB_ACTOR)"
+            echo "main: $MAIN_SHA (--only $MAIN_ONLY)"; echo "candidate: $CAND_SHA (--only $CANDIDATE_ONLY)"
+            echo "runner: $RUNNER_NAME $RUNNER_OS $RUNNER_ARCH ${ImageOS:-} ${ImageVersion:-}"; uname -a; nproc; free -m | head -2
+            echo "started: $(date -u -Iseconds)"; } | tee "$EVID/env.txt"
 
-      - name: Check out main at its resolved SHA
-        if: env.SKIP != '1'
+      - name: Check out the workflow's own tooling
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ steps.shas.outputs.main }}
+          path: tooling
+          persist-credentials: false
+
+      - name: Infrastructure self-test (stub checkouts, no tier)
+        run: |
+          set -euo pipefail
+          bash tooling/ci/tier/selftest.sh | tee "$EVID/selftest.txt"
+
+      - name: Check out main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.main_sha }}
           path: main
           persist-credentials: false
 
-      - name: Check out candidate at its resolved SHA
-        if: env.SKIP != '1' && steps.shas.outputs.candidate != ''
+      - name: Check out candidate
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ steps.shas.outputs.candidate }}
+          ref: ${{ inputs.candidate_sha }}
           path: candidate
           persist-credentials: false
 
-      - name: Install the pinned toolchain
-        if: env.SKIP != '1'
+      - name: Verify both checkouts
         run: |
           set -euo pipefail
-          T="$RUNNER_TEMP/tc"; mkdir -p "$T/node" "$T/deps"
-          npm install --prefix "$T/node" --no-save --no-audit --no-fund "node@$NODE_VERSION"
-          NODE_BIN=$(find "$T/node/node_modules" -path '*bin/node' -type f | head -1)
-          [ -x "$NODE_BIN" ] || { echo "node $NODE_VERSION not installed"; exit 2; }
-          npm install --prefix "$T/deps" --no-save --no-audit --no-fund "acorn@$ACORN_VERSION" "playwright@$PLAYWRIGHT_VERSION"
-          (cd "$T/deps" && npx playwright install --with-deps chromium)
-          CHROME=$(ls -d "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux/chrome 2>/dev/null | head -1)
-          [ -x "$CHROME" ] || CHROME=$(command -v google-chrome || true)
-          [ -x "$CHROME" ] || { echo "no Chromium binary"; exit 2; }
-          echo "PATH=$(dirname "$NODE_BIN"):$PATH" >> "$GITHUB_ENV"
-          echo "NODE_PATH=$T/deps/node_modules" >> "$GITHUB_ENV"
-          echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"
-          echo "CHROME_ARGS=--no-sandbox" >> "$GITHUB_ENV"
+          bash tooling/ci/tier/tier.sh verify-checkout main "${{ inputs.main_sha }}"
+          bash tooling/ci/tier/tier.sh verify-checkout candidate "${{ inputs.candidate_sha }}"
 
-      - name: Record provenance
-        if: env.SKIP != '1'
+      - name: Install the locked toolchain
         run: |
-          mkdir -p evidence
-          {
-            echo "workflow: $GITHUB_WORKFLOW @ $GITHUB_SHA (run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT, event $GITHUB_EVENT_NAME)"
-            echo "main: ${{ steps.shas.outputs.main }}"
-            echo "candidate: ${{ steps.shas.outputs.candidate || 'none' }}"
-            echo "runner: $RUNNER_NAME $RUNNER_OS $RUNNER_ARCH ${ImageOS:-} ${ImageVersion:-}"
-            uname -a; nproc; free -m | head -2
-            echo "node: $(node -v) $(command -v node)"; sha256sum "$(command -v node)"
-            echo "acorn: $(node -p "require('acorn').version")"
-            echo "playwright: $(node -p "require('playwright/package.json').version")"
-            echo "chrome: $CHROME_PATH $("$CHROME_PATH" --version 2>/dev/null || true)"
-            echo "started: $(date -u -Iseconds)"
-          } | tee evidence/env.txt
+          set -euo pipefail
+          bash tooling/ci/tier/tier.sh setup
+          cat "$EVID/toolchain.env" >> "$GITHUB_ENV"
 
-      - name: Runtime preflight (fatal)
-        if: env.SKIP != '1'
-        working-directory: main
+      - name: Runtime preflight for both targets (fatal before either tier)
         run: |
-          node -e '
-            const R = require("./tests/reference-runtime.js"); const g = R.check();
-            console.log(JSON.stringify(R.record(g)));
-            process.exit(g.ok ? 0 : R.EXIT.incomplete);
-          ' | tee -a ../evidence/env.txt
+          set -euo pipefail
+          bash tooling/ci/tier/tier.sh preflight main
+          bash tooling/ci/tier/tier.sh preflight candidate
 
       - name: Page tier on main
-        if: env.SKIP != '1'
-        working-directory: main
-        run: |
-          set +e; uptime | tee ../evidence/main.load
-          node tests/run.js --full --pages --only v_,s1_seam,ls_ 2>&1 | tee ../evidence/main.log
-          code=${PIPESTATUS[0]}; uptime | tee -a ../evidence/main.load
-          echo "$code" > ../evidence/main.exit; echo "main exit $code"
+        timeout-minutes: 180
+        run: bash tooling/ci/tier/tier.sh run main main "$MAIN_ONLY"
 
-      - name: Page tier on candidate
-        if: env.SKIP != '1' && steps.shas.outputs.candidate != ''
-        working-directory: candidate
-        run: |
-          set +e; uptime | tee ../evidence/candidate.load
-          node tests/run.js --full --pages --only v_,s1_seam,ls_ 2>&1 | tee ../evidence/candidate.log
-          code=${PIPESTATUS[0]}; uptime | tee -a ../evidence/candidate.load
-          echo "$code" > ../evidence/candidate.exit; echo "candidate exit $code"
-
-      - name: Upload evidence (always)
-        if: always() && env.SKIP != '1'
+      - name: Upload evidence after main
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: tier-ci-001-${{ github.run_id }}
+          name: tier-ci-001-${{ github.run_id }}-main
           path: evidence/
           retention-days: 90
-          if-no-files-found: error
 
-      - name: Exit with the worst original code
-        if: env.SKIP != '1'
+      - name: Page tier on candidate
+        timeout-minutes: 180
+        run: bash tooling/ci/tier/tier.sh run candidate candidate "$CANDIDATE_ONLY"
+
+      - name: Verdict (each target separately; incomplete evidence is never a pass)
+        if: always()
         run: |
-          worst=0
-          for f in evidence/*.exit; do c=$(cat "$f"); echo "$f: $c"; [ "$c" -gt "$worst" ] && worst=$c; done
-          for f in evidence/main.log evidence/candidate.log; do [ -f "$f" ] && grep -E "^(ALL GREEN|FAILED|INCOMPLETE):" "$f" | sed "s|^|$f: |"; done
-          exit "$worst"
+          set -uo pipefail
+          bash tooling/ci/tier/tier.sh verdict main candidate | tee "$EVID/verdict.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Upload final evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tier-ci-001-${{ github.run_id }}-final
+          path: evidence/
+          retention-days: 90
