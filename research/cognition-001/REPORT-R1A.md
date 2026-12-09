@@ -129,3 +129,43 @@ node research/cognition-001/lib/lesion-report.js
 node research/cognition-001/lib/bench.js
 bash research/cognition-001/run.sh          # all of the above, plus the production-diff check
 ```
+
+## 11. Publication addendum (AD-D011)
+
+Published commit `0a67d059a9e9e19a478b144c160c9cdda867f813` to `research/cognition-001-r1` as a fast-forward from `e3e3c0e740fc258e32e3d2388cb1d456e5b41c49`; `git ls-remote` showed the old tip `e3e3c0e` before the push and `0a67d05` after it. `main` stays at `dcadbc122452ccc79820f3e8d61e00b80759b4ea`; `candidate/layout-shell-002` stays at `eb938dfd17b99edc6da414988674847b47b82927`. R1a is accepted for independent review, not final qualification. This section is documentation only: no code, result or timing changed, and no timing sweep was repeated.
+
+### 11.1 Both cumulative comparisons
+
+| base | files | insertions | deletions | split |
+| --- | --- | --- | --- | --- |
+| `e3e3c0e` (R1) | 25 | 3362 | 68 | 24 in `research/cognition-001`, 1 in `AI-COLLABORATION` |
+| `4dc39a8` (main) | 38 | 5552 | 0 | 36 in `research/cognition-001`, 2 in `AI-COLLABORATION` |
+
+The 25-file figure in the section above is **against `e3e3c0e`** and measures R1a alone. The `4dc39a8` figure measures R1 plus R1a, and it is the production check: every changed path lies under `research/cognition-001` or `AI-COLLABORATION`, with no deletions.
+
+### 11.2 Operation count, 428 to 420
+
+This is an **accounting correction, not a computational change**. R1 charged the eight recurrent reads twice: two operations in the per-node loop, then `ops += 4 + NH` at the end of the call. R1a charges `ops += 4`. No arithmetic was removed. In the other direction R1a does work the counter does not charge at all: one mask read and one comparison per recurrent edge, the `j < nh` test and the `cut` tally. So 420 is not evidence of less work, and the two counts must not be read as a cost reduction. The only defensible reading: the duplicate charge is gone.
+
+### 11.3 Trained-genome lesions against exploratory lesion measurements
+
+| | R1a sweep | Abacus exploratory run |
+| --- | --- | --- |
+| genomes | this experiment's hill-climb, one per net | that run's own training seeds |
+| lesion set | one hidden node at a time, all eight, plus node 0+5 | that run's own |
+| result | 1 improvement of 54, 36 impairments, 17 none | its own count |
+
+Different genomes and different training seeds give different lesion responses, so different improvement counts are expected. Neither result contradicts the other, and neither is a general statement about lesion tolerance. A comparison would need the same genomes and the same pre-registered lesion set, which belongs to R2.
+
+### 11.4 Partial impairment, exactly
+
+- `m = 1`: the node's output is used as computed.
+- `0 < m < 1`: the node's own output is multiplied by `m` after `tanh`, and that scaled value is what is stored in the state. The next step reads the stored value unchanged, so attenuation is applied once, when the value is produced.
+- `m = 0`: the output is 0 and the stored slot is 0. Returning to `m = 1` starts from zero retained activation; the prior value is gone.
+- Recovery from partial impairment: raising `m` toward 1 stops the attenuation of new outputs but does not restore the already scaled retained value. It re-enters behaviour only through the recurrent weights over later steps. Nothing is cached separately, and no inverse scaling is applied.
+- The mask always acts on the node's own outgoing column, never on an incoming edge at read time; that is what prevents double scaling.
+- The mask is given per evaluation and is not stored in the state, so a sequence such as partial, total, partial, full is legal and each step uses the mask passed to it.
+
+### 11.5 Signed zero: numerical canonicalization, not bitwise identity
+
+`JSON.stringify(-0)` is `"0"`, so a record round trip may turn `-0` into `+0` in weights or state. Outputs and continuation are unchanged, which is tested. This is **numerical canonicalization**: two records that differ only in the sign of an exact zero denote the same state. It is **not universal bitwise state identity**. The byte image, and any hash of the saved record, can differ, so a byte comparison across a round trip must not expect equality.

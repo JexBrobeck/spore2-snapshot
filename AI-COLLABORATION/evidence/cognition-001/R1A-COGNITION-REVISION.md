@@ -5,6 +5,12 @@ This note records the facts a reviewer needs; the full account is `research/cogn
 
 Research only. No production file, save format, qualification harness or layout-shell file changed. R1's logs and R1's results JSON are untouched; R1a writes its own files beside them.
 
+## Publication (AD-D011)
+
+`0a67d05` fast-forwarded from `e3e3c0e` onto `research/cognition-001-r1`; `git ls-remote` showed `e3e3c0e` before and `0a67d05` after. `main` `dcadbc1` and `candidate/layout-shell-002` `eb938df` unchanged. Accepted for independent review, not final qualification.
+
+Addendum facts (see `REPORT-R1A.md` section 11): the 25-file cumulative figure is against `e3e3c0e`; against `4dc39a8` it is 38 files, 5552 insertions, 0 deletions, all under the research and evidence folders. Operation count 428 → 420 is an accounting correction (a duplicate charge of the eight recurrent reads), not a computational change, and counts work R1a adds without charging. The R1a lesion sweep uses this experiment's trained genomes and cannot be compared with Abacus's exploratory measurement. Partial impairment scales the node's own output once at production; recovery re-grows through the recurrence and never restores lost activation. Signed zero is numerical canonicalization, not bitwise state identity.
+
 ## Commands and results
 
 ```
