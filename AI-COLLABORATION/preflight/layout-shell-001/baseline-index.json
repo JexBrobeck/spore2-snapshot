@@ -8,6 +8,18 @@
       "build": "159.0.8154.6",
       "sha": "b5d96f3",
       "capturedAt": "2026-12-05T04:58:09.176Z"
+    },
+    {
+      "file": "baseline-linux.json",
+      "platform": "linux",
+      "browser": "chromium",
+      "build": "158.0.8127.107",
+      "runtime": "node v24.23.0",
+      "sha": "4dc39a8",
+      "fixture": "tests/fixtures/realms.s2w.txt",
+      "fixtureSha256": "43539b9b299693d51591b60e615245e72dd18257ab3aed5c179bcfe83fd8d65e",
+      "capturedAt": "2026-12-09T17:15:02.157Z",
+      "command": "run-layout-shell.js"
     }
   ]
 }
