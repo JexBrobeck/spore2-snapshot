@@ -1,0 +1,229 @@
+# DRAFT — LS-HARN-06: S-04.journal follows the authoritative record
+
+Status: draft only. The harness fix is not applied. This document is evidence on the playtest branch; the
+patch goes onto the next pin after DIR-D284.
+Scope: `AI-COLLABORATION/preflight/layout-shell-001/check-layout-shell.js` and
+`AI-COLLABORATION/preflight/layout-shell-001/run-layout-shell.js`. Harness only; no product file changes.
+
+## Why the current check fails (547edbc, 430x932 / 390x844)
+
+`S-04.journal` does two things the product does not promise:
+
+1. It takes the expected subject from the row's **visible words**:
+   `Story.subjectForText(window.__planet, srcText)`. Any row whose words happen to contain a town name
+   becomes a `town`, even when the producer recorded the row as an `event` (seen: asked town 51,
+   shown event 173; asked town 50, shown event 172). The expectation is inferred, so the assertion fails
+   on a correct product.
+2. It collects the Why? buttons once (`const whys = ...slice(0,3)`), then clicks them one by one with a
+   450 ms wait between clicks. The Journal is repainted on its 900 ms ingest beat and when the tray opens.
+   A repaint clears `#ls-journal-list` (`jList.textContent = ''`) and builds new rows and new buttons.
+   A button collected before that repaint is detached, and its click does not reach the delegated handler
+   on `jList` (`frame.js:588`). The check reads whatever card was left, so a dead control can read as a
+   stale pass (390 log: one row asked null, shown null). This is the same class as the dead Why? in
+   AUD-D283.
+
+The authoritative record already exists in the page: `window.__journal().entries` returns the entries as
+recorded, each with `id` (the row's `data-j`), `lid` (ledger id, the row's `data-jlid`) and `sub` (the
+subject the producer kept, or `null`). The row handler opens exactly that `sub` (`frame.js:584-592`).
+The harness must compare against that, and must re-find the control on the current row at click time.
+
+## Edit 1 — check-layout-shell.js: replace the Journal block (lines ~982-1006)
+
+Before:
+
+```js
+      /* --- Journal: two Why? resolve to DISTINCT subjects, and each opened sheet IS that subject --- */
+      const j = await openTray('journal');
+      const whys = j ? [...j.querySelectorAll('button,[role="button"]')].filter(e => e.tagName === 'BUTTON' && /why/i.test(L.name(e))).slice(0, 3) : [];
+      const rows = [];
+      for (const w of whys) {
+        w.click(); await sleep(450);
+        const card = document.querySelector('.st-why, [data-why]');
+        const txt = card ? card.textContent.replace(/\s+/g, ' ').trim() : '';
+        const src = w.closest('li,div');
+        const srcText = src ? src.textContent.trim() : '';
+        let asked = null, shown = null;
+        try { asked = window.Story && Story.subjectForText ? Story.subjectForText(window.__planet, srcText) : null; } catch (e) {}
+        try { shown = card && card.dataset && card.dataset.subject ? JSON.parse(card.dataset.subject) : (card && window.__whySubject) || null; } catch (e) {}
+        if (!shown && window.__lastWhy && window.__lastWhy.sub) shown = window.__lastWhy.sub;
+        rows.push({ asked: asked ? { kind: asked.kind || asked.type, id: asked.id } : null, shown: shown ? { kind: shown.kind || shown.type, id: shown.id } : null, card: txt.slice(0, 60) });
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(220);
+      }
+      const ids = rows.map(r => r.asked && r.asked.id).filter(v => v != null);
+      out.journal = { opened: !!j, whys: whys.length, rows,
+        distinct: new Set(ids.map(String)).size >= 2,
+        matches: rows.length > 0 && rows.every(r => r.asked && r.shown && String(r.asked.id) === String(r.shown.id)) };
+      await closeAll();
+```
+
+After:
+
+```js
+      /* --- Journal: every Why? opens ITS OWN row's recorded subject ---
+         LS-HARN-06 (AUD-D283): (1) the expected subject is the one the producer recorded for the row
+         (window.__journal().entries, keyed by the row's data-j), never a reading of the row's words;
+         (2) the current Why? control is found and clicked in ONE page task, so a repaint between them
+         cannot leave a dead reference; (3) __lastWhy is cleared before each click, so an answer to the
+         previous row can never stand in for this one. A row whose record has no subject must answer
+         "not recorded", and is not counted as a subject comparison. */
+      const j = await openTray('journal');
+      const journalRows = await rq(() => {
+        const list = document.getElementById('ls-journal-list');
+        if (!list) return [];
+        const recs = (window.__journal ? (window.__journal().entries || []) : []);
+        const world = window.Story && Story.worldOf ? Story.worldOf(window.__planet) : null;
+        return [...list.querySelectorAll('li[data-j]')].slice(0, 3).map(li => {
+          const rec = recs.find(e => e.id === li.dataset.j) || null;
+          const sub = rec && rec.sub ? rec.sub : null;
+          return { j: li.dataset.j, jlid: li.dataset.jlid || null,
+            sub: sub ? { kind: sub.kind || sub.type, id: sub.id, w: sub.w === undefined ? null : String(sub.w) } : null,
+            world: world === null ? null : String(world),
+            text: (li.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) };
+        });
+      });
+      const rows = [];
+      for (const want of journalRows) {
+        /* one task: find the row as it is NOW, read its current recorded subject, click its current Why? */
+        const got = await rq(id => {
+          const list = document.getElementById('ls-journal-list');
+          const li = list && [...list.querySelectorAll('li[data-j]')].find(x => x.dataset.j === id);
+          if (!li) return { found: false };
+          const b = li.querySelector('.ls-why');
+          if (!b) return { found: true, why: false };
+          const live = b.isConnected && !b.disabled && !b.closest('[hidden]');
+          window.__lastWhy = null;                 /* no stale answer may pass for this row */
+          b.click();
+          const card = document.querySelector('.st-why');
+          const open = !!(card && !card.hidden && card.getClientRects().length);
+          const last = window.__lastWhy || null;
+          const shown = last && last.sub ? last.sub : null;
+          return { found: true, why: true, live, cardOpen: open, none: !!(last && last.ex && last.ex.none),
+            shown: shown ? { kind: shown.kind || shown.type, id: shown.id } : null,
+            card: (last && last.ex && last.ex.title) ? String(last.ex.title).slice(0, 60) : '' };
+        }, want.j);
+        rows.push({ asked: want.sub, askedWorld: want.world, shown: got.shown || null, ...got, j: want.j, jlid: want.jlid, rowText: want.text });
+        await rq(() => { const c = document.querySelector('.st-why'); if (c) c.hidden = true; });
+        await sleep(220);
+      }
+      /* a row is comparable only when the record names a subject; its world token must be this world's */
+      const cmp = rows.filter(r => r.asked && r.asked.id != null && (r.asked.w === null || r.askedWorld === null || r.asked.w === r.askedWorld));
+      out.journal = { opened: !!j, whys: rows.filter(r => r.found && r.why).length, rows,
+        comparable: cmp.length,
+        distinct: new Set(cmp.map(r => String(r.asked.id))).size >= 2,
+        dead: rows.filter(r => r.found && r.why && (!r.live || !r.cardOpen)).map(r => r.j),
+        matches: cmp.length >= 1 && cmp.every(r => r.cardOpen && r.shown && String(r.asked.id) === String(r.shown.id)),
+        note: 'asked is __journal().entries[].sub for the row; shown is __lastWhy.sub from the click just made' };
+      await closeAll();
+```
+
+Keep the assertion at line 1158 unchanged in form; it now reads:
+
+```js
+    assert('S-04.journal', !!(j4.opened && j4.whys >= 1 && j4.matches), J(j4));
+```
+
+A clean run on 547edbc should now PASS at 430x932 and 390x844 even when the
+recorded subject is an `event` and the row's words also name a town. If a row's
+Why? is missing or dead, `why`/`cardOpen` make `matches` false and `dead` names
+the row.
+
+## Edit 2 — check-layout-shell.js: replace the stale `whywrong` plant (line ~574)
+
+The current `whywrong` patches `Story.whyForText`. Since DIR-D262 D the Journal
+rows call `Story.show(e.sub)` / `Story.whyById(...)` directly (`frame.js:584-592`),
+so `whywrong` no longer bites `S-04.journal` and is a MISSED control.
+
+Before:
+
+```js
+      case 'whywrong': { if (!window.Story || !Story.whyForText) return done('no Story API', false); const first = (Story.candidates(window.__planet) || [])[0]; Story.whyForText = function (text) { return Story.show(first, text); }; return done('every Why? opening the same first subject', true); }
+```
+
+After (same key, same TARGET, now scoped to the Journal and still a real mutation):
+
+```js
+      /* LS-HARN-06: the wrong-subject plant must reach the trigger the Journal actually uses. The row handler
+         calls Story.show(the recorded subject); this wrapper opens ANOTHER row's recorded subject instead,
+         but only for a click inside #ls-journal-list, so the advice card and every other Why? stay honest. */
+      case 'whywrong': {
+        if (!window.Story || !Story.show || !window.__journal) return done('no Story API', false);
+        const real = Story.show.bind(Story);
+        document.addEventListener('click', ev => { window.__lsWhyInJournal = !!(ev.target.closest && ev.target.closest('#ls-journal-list')); }, true);
+        Story.show = function (sub, lead) {
+          const fromJournal = !!window.__lsWhyInJournal; window.__lsWhyInJournal = false;
+          if (fromJournal && sub) {
+            const list = document.getElementById('ls-journal-list');
+            const recs = (window.__journal().entries || []);
+            const other = list ? [...list.querySelectorAll('li[data-j]')]
+              .map(li => recs.find(e => e.id === li.dataset.j)).filter(e => e && e.sub)
+              .find(e => String(e.sub.id) !== String(sub.id) || String(e.sub.kind || e.sub.type) !== String(sub.kind || sub.type)) : null;
+            if (other) return real(other.sub, lead);
+          }
+          return real(sub, lead);
+        };
+        return done('every Journal Why? opening another recorded entry\'s subject', !!document.getElementById('ls-journal-list'));
+      }
+```
+
+## Edit 3 — check-layout-shell.js: add the dead-Why? plant (after `whywrong`)
+
+```js
+      /* LS-HARN-06: the dead-control plant. It leaves every row and its words in place and disables the
+         only control that can answer, so a reference taken before the repaint (or a disabled control) can
+         never open the subject. The fixed check must report cardOpen false and fail, not read a stale card. */
+      case 'whydead': {
+        const kill = () => document.querySelectorAll('#ls-journal-list .ls-why').forEach(b => {
+          if (!b.disabled) { b.disabled = true; b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; }
+        });
+        const iv = setInterval(kill, 60); kill();
+        return done('every Journal Why? control disabled, so no click can open its subject', !!document.getElementById('ls-journal-list'));
+      }
+```
+
+A disabled button does not dispatch a click, so neither the old stale reference
+nor a fresh reference can open a card. The fixed check clears `__lastWhy` before
+each click and requires `cardOpen`, so it fails with `dead` naming every row.
+
+## Edit 4 — run-layout-shell.js: register the new plant (TARGET, line ~39)
+
+```js
+  whywrong: 'S-04.journal',
+  whydead: 'S-04.journal',
+```
+
+`whywrong` keeps its key and target. `whydead` is new. Both are scoped by the
+runner's `ONLY` to S-04, and both must EARN against a clean twin that is green.
+
+## How each AUD-D283 condition is met
+
+| Condition | Where | Evidence |
+| --- | --- | --- |
+| expected subject from the authoritative record | `journalRows` reads `window.__journal().entries`, keyed by `li.dataset.j`; uses `rec.sub`; never calls `subjectForText` | asked event 173 stays event 173 even when the row's words say "Sylhya"; a town row asks town |
+| Why? re-found after each repaint | the find, the `__lastWhy = null`, and `b.click()` happen in one `rq` task on the row's **current** `.ls-why`; the row is re-selected by `data-j` every iteration | a repaint between iterations cannot detach the control; `live` requires `isConnected && !disabled` |
+| plant for a wrong subject | `whywrong`, rewritten to intercept clicks inside `#ls-journal-list` and call `Story.show` with another row's `sub` | clean twin PASS, planted run FAILs `S-04.journal` with `asked.id !== shown.id` |
+| plant for a dead Why? | `whydead`, disables the current `.ls-why` controls | clean twin PASS, planted run FAILs with `dead.length > 0`, `cardOpen false` |
+
+## Test plan (when it goes onto the pin)
+
+1. Clean twin at 547edbc, `MATRIX=chromium:430x932,chromium:390x844`:
+   `S-04.journal` PASS; `rows[].asked` are `event` ids for the storage-pits rows; no `dead`.
+2. `CONTROLS=1 W=430 H=932 PLANTS=whywrong,whydead`:
+   both EARNED (clean PASS, planted FAIL, installed true, no page errors). The runner exits 0.
+3. Full matrix: no new failures outside S-04; the r4 clean list otherwise unchanged.
+4. On the Linux tier: the check must not depend on locale, fonts or platform timing. It reads the page's
+   own record and clicks in one task, so the only time it depends on is the 220 ms between rows.
+
+## Notes / limits
+
+- `__journal()` is the product's test handle (`frame.js:585`), already used by other checks. It is a
+  read-only projection of `jLog`, the same `sub` the row handler opens. If a future build removes it,
+  the check must fall back to `li.dataset.jlid` + `Ledger.get(P, id)`, then to INCONCLUSIVE, never to text.
+- Seeded ledger rows (the last 12 entries) carry `sub: {type:'event', id, w}`; typed inference rows may
+  carry no `w`. The world token is compared only when both sides have one.
+- A row with no recorded subject is allowed to answer "not recorded"; it is not compared by id, and
+  `comparable >= 1` keeps the check from passing on an empty Journal.
+- The 450 ms wait between rows is reduced to 220 ms; the click is synchronous with the lookup, so the
+  wait only lets the sheet settle. No product behavior is exercised differently.
+- No dependency, no product edit, no new allowlist entry. The two plants are page mutations in the
+  existing `plantFn` registry and report `installed: false` when the Journal list does not exist, so a
+  missed install is INVALID, not a silent pass.
