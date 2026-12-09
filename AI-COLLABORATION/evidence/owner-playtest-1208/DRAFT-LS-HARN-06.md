@@ -1,7 +1,7 @@
 # DRAFT — LS-HARN-06: S-04.journal follows the authoritative record
 
 Status: draft only. The harness fix is not applied. This document is evidence on the playtest branch; the
-patch goes onto the next pin after DIR-D285.
+patch goes onto the next pin after DIR-D286.
 Scope: `AI-COLLABORATION/preflight/layout-shell-001/check-layout-shell.js` and
 `AI-COLLABORATION/preflight/layout-shell-001/run-layout-shell.js`. Harness only; no product file changes.
 
@@ -245,3 +245,34 @@ runner's `ONLY` to S-04, and both must EARN against a clean twin that is green.
 - No dependency, no product edit, no new allowlist entry. The two plants are page mutations in the
   existing `plantFn` registry and report `installed: false` when the Journal list does not exist, so a
   missed install is INVALID, not a silent pass.
+
+---
+
+## Appendix — S-09 tap point on a zoomed page (DIR-D286)
+
+The S-09 touch path must not reset the page scale. It must take the point from `visualViewport` and prove
+the delivered target:
+
+```js
+const vv = await rq(() => ({ s: visualViewport.scale, ox: visualViewport.offsetLeft, oy: visualViewport.offsetTop,
+  w: visualViewport.width, h: visualViewport.height }));
+const dockAt = await rq(() => { const b = document.querySelector('[data-dock="experiment"]'); const r = b.getBoundingClientRect();
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+const seen = dockAt.x >= vv.ox && dockAt.x <= vv.ox + vv.w && dockAt.y >= vv.oy && dockAt.y <= vv.oy + vv.h;
+if (!seen) { out.s09 = { finding: 'dock outside visual viewport at scale ' + vv.s, vv, dockAt }; return INCONCLUSIVE; }
+const sent = [dockAt.x - vv.ox, dockAt.y - vv.oy];   /* calibrated: the page receives sent + offset */
+await page.touchscreen.tap(Math.round(sent[0]), Math.round(sent[1]));
+const got = await rq(() => window.__lastTapTarget);  /* the recorder names the element that received the tap */
+assert('S-09.kill.reachTouch', got === 'dock' && trayOpen === 'experiment', J({ vv, dockAt, sent, got }));
+```
+
+- `window.__lastTapTarget` is filled by the existing in-page recorder (a window capture `pointerdown`
+  listener); it names the dock or the element that took the tap instead.
+- The mapping was calibrated on Chromium 159 at 547edbc with the page at scale 1.9265 (offset 76,155):
+  sending `(376,904)` delivered `clientX 452, clientY 1059`, and `(578,1443)` delivered `(654,1598)` —
+  `sent + offset` in both trials. The scale is recorded and used for the visibility test, not applied to
+  the point.
+- At the found S-09 failure (scale 2.064, offset 194,462) the dock is **inside** the visible window by 26 ×
+  9 px, so the correct point is `(182,442)`; the wrong point was the reason the control was not reached.
+- If the dock is outside the visual viewport, the row reports **"dock outside visual viewport at scale
+  X"** as a finding. It is not "control unreachable" and not a silent retry on a new page.
