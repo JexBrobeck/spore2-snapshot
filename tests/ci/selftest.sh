@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TIER-CI-001 self-test: the ten infrastructure controls from AUD-D298 §4, run against stub checkouts.
+# TIER-CI-001 self-test: the infrastructure controls from AUD-D298 §4 and AUD-D299 §5, run against stub checkouts.
 # No real tier, no browser, no network. Each control states what it plants and what tier.sh must do.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -19,13 +19,16 @@ module.exports = { EXIT, check, record };
 JS
   cat > "$d/tests/run.js" <<'JS'
 const m = process.env.STUB_MODE || 'pass';
-const q = process.env.STUB_RUN_UNQUALIFIED ? 'false' : 'true';
+const q = (process.env.STUB_RUN_UNQUALIFIED || m === 'unqualified-hang') ? 'false' : 'true';
 console.log('Environment: {"node":"24.23.0","qualified":' + q + '}');
 if (m === 'hang') { console.log('ok page  v_smoke  1 passed'); setInterval(() => {}, 1000); return; }
 if (m === 'pass') { console.log('ALL GREEN: 2 of 2 tests, 5 checks passed, 0 failed, 0 skipped.'); process.exit(0); }
 if (m === 'fail') { console.log('FAILED: 1 of 2 tests, 4 checks passed, 1 failed, 0 skipped.'); process.exit(1); }
 if (m === 'incomplete') { console.log('INCOMPLETE: 1 of 2 tests, 4 checks passed, 0 failed, 0 skipped.'); process.exit(2); }
 if (m === 'nosummary') { process.exit(0); }
+if (m === 'mixed') { console.log('FAILED / INCOMPLETE: 1 of 3 tests, 4 checks passed, 1 failed, 0 skipped.'); process.exit(1); }
+if (m === 'crash') { console.log('ok page  v_smoke  1 passed'); process.kill(process.pid, 'SIGKILL'); }
+if (m === 'unqualified-hang') { setInterval(() => {}, 1000); return; }
 JS
   (cd "$d" && git init -q && git add -A && git -c user.name=t -c user.email=t@t commit -qm stub)
 }
@@ -65,7 +68,7 @@ if [ "$c" = 2 ] && grep -q "main: INCOMPLETE" "$EVID/v.txt"; then ok "7 runner I
 
 # 8 missing log / missing summary → never a successful verdict
 fresh 8; echo 0 > "$EVID/main.exit"; "$S" verdict main > "$EVID/v.txt"; c=$?
-STUB_MODE=nosummary "$S" run cand "$T/candidate" v_ >/dev/null; "$S" verdict cand >> "$EVID/v.txt"; c2=$?
+STUB_MODE=nosummary "$S" run cand "$T/candidate" v_ >/dev/null 2>&1; r=$?; "$S" verdict cand >> "$EVID/v.txt"; c2=$?; [ "$r" = 2 ] || c2=x
 if [ "$c" = 2 ] && [ "$c2" = 2 ] && grep -q "EVIDENCE MISSING (no log)" "$EVID/v.txt" && grep -q "no runner summary" "$EVID/v.txt"; then ok "8 missing log or summary gives no successful verdict"; else bad 8 "verdict $c / $c2"; fi
 
 # 9 timeout → the run is killed, its partial log is kept, the verdict is incomplete
@@ -77,12 +80,35 @@ fresh 10; "$S" run main "$T/main" v_ >/dev/null; "$S" run candidate "$T/candidat
 if [ "$c" = 0 ] && grep -q "main: PASS" "$EVID/v.txt" && grep -q "candidate: PASS" "$EVID/v.txt"; then ok "10 valid execution reports both targets, exit 0"; else bad 10 "verdict $c"; fi
 
 # 11 qualified preflight but the runner itself reports qualified:false → no successful verdict
-fresh 11; STUB_RUN_UNQUALIFIED=1 "$S" run main "$T/main" v_ >/dev/null; "$S" verdict main > "$EVID/v.txt"; c=$?
-if [ "$c" = 2 ] && grep -q "NOT QUALIFIED during run" "$EVID/v.txt"; then ok "11 runner environment line qualified:false gives no successful verdict"; else bad 11 "verdict $c"; fi
+fresh 11; STUB_RUN_UNQUALIFIED=1 "$S" run main "$T/main" v_ >/dev/null 2>&1; r=$?; "$S" verdict main > "$EVID/v.txt"; c=$?
+if [ "$r" = 2 ] && [ "$c" = 2 ] && grep -qE "unqualified environment|no qualified Environment" "$EVID/infra.txt"; then ok "11 runner environment line qualified:false gives no successful verdict"; else bad 11 "verdict $c"; fi
 
 # 12 mixed: one target fails, the other passes → both shown, exit 1
 fresh 12; STUB_MODE=fail "$S" run main "$T/main" v_ >/dev/null; "$S" run candidate "$T/candidate" v_ >/dev/null; "$S" verdict main candidate > "$EVID/v.txt"; c=$?
 if [ "$c" = 1 ] && grep -q "main: FAIL" "$EVID/v.txt" && grep -q "candidate: PASS" "$EVID/v.txt"; then ok "12 mixed results stay separately visible"; else bad 12 "verdict $c"; fi
+
+# sequence helper: the workflow's steps, main then candidate; a failed step starts no later step
+seq2() { "$S" run main "$T/main" v_ >/dev/null 2>&1 && STUB_MODE=pass STUB_RUN_UNQUALIFIED= "$S" run candidate "$T/candidate" v_ >/dev/null 2>&1; }
+
+# 13 runner reports qualified:false while running → killed promptly, candidate never starts
+fresh 13; start=$(date +%s); STUB_MODE=unqualified-hang timeout 30 bash -c "$(declare -f seq2); S='$S'; T='$T'; seq2"; took=$(( $(date +%s) - start ))
+if [ ! -f "$EVID/candidate.log" ] && [ "$took" -lt 20 ] && grep -q "unqualified environment" "$EVID/infra.txt"; then ok "13 qualified:false mid-run stops the run and the next target (${took}s)"; else bad 13 "took ${took}s, candidate log $( [ -f "$EVID/candidate.log" ] && echo present || echo absent)"; fi
+
+# 14 FAILED / INCOMPLETE summary → both conditions kept, exit 1
+fresh 14; STUB_MODE=mixed "$S" run main "$T/main" v_ >/dev/null; r=$?; "$S" verdict main > "$EVID/v.txt"; c=$?
+if [ "$r" = 0 ] && [ "$c" = 1 ] && [ "$(cat "$EVID/main.exit")" = 1 ] && grep -q "main: FAIL AND INCOMPLETE" "$EVID/v.txt"; then ok "14 FAILED / INCOMPLETE recognised, exit 1, both conditions shown"; else bad 14 "run $r verdict $c"; fi
+
+# 15 unexpected runner termination → infrastructure stop, candidate never starts
+fresh 15; STUB_MODE=crash timeout 30 bash -c "$(declare -f seq2); S='$S'; T='$T'; seq2"
+if [ ! -f "$EVID/candidate.log" ] && grep -q "ended unexpectedly" "$EVID/infra.txt"; then ok "15 unexpected termination is an infrastructure stop; next target not started"; else bad 15 "infra: $(cat "$EVID/infra.txt" 2>/dev/null)"; fi
+
+# 16 log destination unwritable → no run, no next target, no successful verdict
+fresh 16; mkdir -p "$EVID/main.log"; STUB_MODE=pass timeout 30 bash -c "$(declare -f seq2); S='$S'; T='$T'; seq2"; "$S" verdict main candidate > "$EVID/v.txt" 2>&1; c=$?
+if [ "$c" = 2 ] && [ ! -f "$EVID/candidate.log" ] && grep -q "cannot write" "$EVID/infra.txt"; then ok "16 unwritable log stops before the run; no next target; verdict not successful"; else bad 16 "verdict $c"; fi
+
+# 17 ordinary qualified assertion failure → the candidate still runs
+fresh 17; STUB_MODE=fail timeout 30 bash -c "$(declare -f seq2); S='$S'; T='$T'; seq2"; "$S" verdict main candidate > "$EVID/v.txt"; c=$?
+if [ -f "$EVID/candidate.log" ] && [ "$c" = 1 ] && grep -q "main: FAIL" "$EVID/v.txt" && grep -q "candidate: PASS" "$EVID/v.txt"; then ok "17 a qualified test failure on main still lets the candidate run"; else bad 17 "verdict $c"; fi
 
 echo "selftest: $pass passed, $fail failed"
 [ "$fail" = 0 ]

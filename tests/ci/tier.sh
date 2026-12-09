@@ -7,7 +7,7 @@
 #   tier.sh browser-check <path>          the pinned Chromium must exist and be executable
 #   tier.sh verify-checkout <dir> <sha>   HEAD must equal <sha> (full 40-hex) and the tree must be clean
 #   tier.sh preflight <dir>               tests/reference-runtime.js check() must qualify; exit 2 otherwise
-#   tier.sh run <name> <dir> <only>       the tier, once; writes <name>.log, <name>.exit, <name>.load
+#   tier.sh run <name> <dir> <only>       the tier, once; writes <name>.log/.exit/.load; exit 2 on any infrastructure stop
 #   tier.sh verdict <name>...             evidence completeness and per-target results; exit 0/1/2
 #
 # Exit codes: 0 pass · 1 genuine assertion failure · 2 incomplete or infrastructure stop.
@@ -69,16 +69,41 @@ case "${1:-}" in
     ;;
 
   run)
+    # One tier run. A completed, qualified run (exit 0/1/2 with its summary) returns 0 so the next target may start,
+    # whatever the test result. Anything else is an infrastructure stop (exit 2) and the workflow starts no further
+    # target: the runner reporting qualified:false (the run is killed as soon as that line appears), an unexpected exit
+    # code, a missing summary, a summary that contradicts the exit code, or evidence that cannot be written.
     name="$2"; dir="$3"; only="$4"
-    log="$EVID/$name.log"
-    uptime > "$EVID/$name.load" || true
+    log="$EVID/$name.log"; ex="$EVID/$name.exit"
+    : > "$log" 2>/dev/null || infra "$name: cannot write $log"
+    : > "$ex.tmp" 2>/dev/null || infra "$name: cannot write $ex"; rm -f "$ex.tmp"
+    uptime > "$EVID/$name.load" 2>/dev/null || true
     set +e
-    (cd "$dir" && "$NODE" tests/run.js --full --pages --only "$only") > "$log" 2>&1
-    code=$?
+    (cd "$dir" && exec "$NODE" tests/run.js --full --pages --only "$only") >> "$log" 2>&1 &
+    pid=$!
+    killed=0
+    while kill -0 "$pid" 2>/dev/null; do
+      envline="$(grep -m1 '^Environment: ' "$log" 2>/dev/null)"
+      if [ -n "$envline" ] && [[ "$envline" != *'"qualified":true'* ]]; then
+        kill "$pid" 2>/dev/null; sleep 1; kill -9 "$pid" 2>/dev/null; killed=1; break
+      fi
+      sleep 1
+    done
+    wait "$pid"; code=$?
     set -e
-    uptime >> "$EVID/$name.load" || true
-    echo "$code" > "$EVID/$name.exit"
-    echo "$name exit $code"
+    uptime >> "$EVID/$name.load" 2>/dev/null || true
+    echo "$code" > "$ex" || infra "$name: cannot write $ex"
+    [ "$killed" = 0 ] || infra "$name: runner reported an unqualified environment; run stopped: $envline"
+    envline="$(grep -m1 '^Environment: ' "$log" || true)"
+    summary="$(grep -E '^(ALL GREEN|FAILED|INCOMPLETE|FAILED / INCOMPLETE):' "$log" | tail -1 || true)"
+    [[ "$envline" == *'"qualified":true'* ]] || infra "$name: no qualified Environment line (exit $code)"
+    case "$code" in 0|1|2) ;; *) infra "$name: runner ended unexpectedly with exit $code" ;; esac
+    [ -n "$summary" ] || infra "$name: no runner summary (exit $code)"
+    case "$code:$summary" in
+      0:ALL\ GREEN:*|1:FAILED:*|1:FAILED\ /\ INCOMPLETE:*|2:INCOMPLETE:*) ;;
+      *) infra "$name: summary '$summary' contradicts exit $code" ;;
+    esac
+    echo "$name exit $code — $summary"
     ;;
 
   verdict)
@@ -89,13 +114,14 @@ case "${1:-}" in
       if [ ! -f "$ex" ] || ! [[ "$(cat "$ex")" =~ ^[0-9]+$ ]]; then echo "$name: EVIDENCE MISSING (no exit code)"; bad=1; continue; fi
       code="$(cat "$ex")"
       envline="$(grep -m1 '^Environment: ' "$log" || true)"
-      summary="$(grep -E '^(ALL GREEN|FAILED|INCOMPLETE):' "$log" | tail -1 || true)"
+      summary="$(grep -E '^(ALL GREEN|FAILED|INCOMPLETE|FAILED / INCOMPLETE):' "$log" | tail -1 || true)"
       if [ -z "$summary" ]; then echo "$name: EVIDENCE MISSING (no runner summary); exit $code"; bad=1; continue; fi
       if [[ "$envline" != *'"qualified":true'* ]]; then echo "$name: NOT QUALIFIED during run: ${envline:-no environment line}"; bad=1; continue; fi
       case "$code:$summary" in
         0:ALL\ GREEN:*) echo "$name: PASS — $summary" ;;
+        1:FAILED\ /\ INCOMPLETE:*) echo "$name: FAIL AND INCOMPLETE — $summary"; any_fail=1; any_inc=1 ;;
         1:FAILED:*)     echo "$name: FAIL — $summary"; any_fail=1 ;;
-        2:INCOMPLETE:*|2:FAILED:*) echo "$name: INCOMPLETE — $summary"; any_inc=1 ;;
+        2:INCOMPLETE:*) echo "$name: INCOMPLETE — $summary"; any_inc=1 ;;
         *) echo "$name: INCONSISTENT — exit $code with summary '$summary'"; bad=1 ;;
       esac
     done
