@@ -1,8 +1,8 @@
 # TIER-CI-001: the page tier on a qualified Linux runtime, run mechanically.
 # DIR-D299 successor to the d8721b1 draft, correcting AUD-D298 CI-F01…F05. Infrastructure only.
 #
-# Files: this workflow, ci/tier/package.json + package-lock.json (toolchain lock), ci/tier/tier.sh (the steps),
-# ci/tier/selftest.sh (12 infrastructure controls on stub checkouts). No product or harness file is touched.
+# Files: this workflow, tests/ci/package.json + package-lock.json (toolchain lock), tests/ci/tier.sh (the steps),
+# tests/ci/selftest.sh (12 infrastructure controls on stub checkouts). No product or harness file is touched.
 #
 # Guarantees:
 #   · both target SHAs are given in full at dispatch; each checkout must be exactly that SHA with a clean tree;
@@ -80,7 +80,7 @@ jobs:
       - name: Infrastructure self-test (stub checkouts, no tier)
         run: |
           set -euo pipefail
-          bash tooling/ci/tier/selftest.sh | tee "$EVID/selftest.txt"
+          bash tooling/tests/ci/selftest.sh | tee "$EVID/selftest.txt"
 
       - name: Check out main
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -99,24 +99,24 @@ jobs:
       - name: Verify both checkouts
         run: |
           set -euo pipefail
-          bash tooling/ci/tier/tier.sh verify-checkout main "${{ inputs.main_sha }}"
-          bash tooling/ci/tier/tier.sh verify-checkout candidate "${{ inputs.candidate_sha }}"
+          bash tooling/tests/ci/tier.sh verify-checkout main "${{ inputs.main_sha }}"
+          bash tooling/tests/ci/tier.sh verify-checkout candidate "${{ inputs.candidate_sha }}"
 
       - name: Install the locked toolchain
         run: |
           set -euo pipefail
-          bash tooling/ci/tier/tier.sh setup
+          bash tooling/tests/ci/tier.sh setup
           cat "$EVID/toolchain.env" >> "$GITHUB_ENV"
 
       - name: Runtime preflight for both targets (fatal before either tier)
         run: |
           set -euo pipefail
-          bash tooling/ci/tier/tier.sh preflight main
-          bash tooling/ci/tier/tier.sh preflight candidate
+          bash tooling/tests/ci/tier.sh preflight main
+          bash tooling/tests/ci/tier.sh preflight candidate
 
       - name: Page tier on main
         timeout-minutes: 180
-        run: bash tooling/ci/tier/tier.sh run main main "$MAIN_ONLY"
+        run: bash tooling/tests/ci/tier.sh run main main "$MAIN_ONLY"
 
       - name: Upload evidence after main
         if: always()
@@ -128,13 +128,13 @@ jobs:
 
       - name: Page tier on candidate
         timeout-minutes: 180
-        run: bash tooling/ci/tier/tier.sh run candidate candidate "$CANDIDATE_ONLY"
+        run: bash tooling/tests/ci/tier.sh run candidate candidate "$CANDIDATE_ONLY"
 
       - name: Verdict (each target separately; incomplete evidence is never a pass)
         if: always()
         run: |
           set -uo pipefail
-          bash tooling/ci/tier/tier.sh verdict main candidate | tee "$EVID/verdict.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          bash tooling/tests/ci/tier.sh verdict main candidate | tee "$EVID/verdict.txt" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"
 
       - name: Upload final evidence

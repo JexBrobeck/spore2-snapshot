@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # TIER-CI-001 — the mechanical steps of the page-tier workflow, kept out of the YAML so they can be tested
-# (ci/tier/selftest.sh) without running a real tier. Infrastructure only; touches no product or harness file.
+# (tests/ci/selftest.sh) without running a real tier. Infrastructure only; touches no product or harness file.
 #
-#   tier.sh setup                         install the locked toolchain into ci/tier/node_modules, verify the node
+#   tier.sh setup                         install the locked toolchain into tests/ci/node_modules, verify the node
 #                                         binary sha256, install Playwright's Chromium, write $EVID/toolchain.env
 #   tier.sh browser-check <path>          the pinned Chromium must exist and be executable
 #   tier.sh verify-checkout <dir> <sha>   HEAD must equal <sha> (full 40-hex) and the tree must be clean
