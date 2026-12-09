@@ -56,10 +56,11 @@ visible window, and the correct point is `(182,442)`.
 
 ---
 
-## 2. LS-ZOOM-01 — the element under each pinch finger
+## 2. LS-ZOOM-01 — the element under each pinch finger (and where the zoom really starts)
 
 S-05's tray rows, 547edbc, 430×932, with the Atlas, Journal and Place tray open (the probe reads the
-elements **after** the gesture, so the pinch timing is unchanged; the tray is still open):
+elements **after** the gesture, so the pinch timing is unchanged; the tray is still open). This table is
+the DIR's question, but it is not where the zoom starts — see below:
 
 | row | finger points | element under each | its computed `touch-action` | parent chain | map `z` | page scale |
 |---|---|---|---|---|---|---|
@@ -75,11 +76,23 @@ The spec also requires this pinch to reach the map: `SPEC-PHONE-LAYOUT-003` **li
 Opening a tray never blocks gestures on the visible planet above it." The candidate does not meet that line
 in these rows.
 
-The striking part: the touched element is `canvas#map` with `touch-action: none`, and the page still
-zoomed. The map's own pinch handler did not act (the camera did not move), so the browser took the
-gesture. That is either (a) the app's map handler declining the two-finger gesture while a tray is open,
-or (b) Chromium's synthetic `Input.dispatchTouchEvent` not honouring `touch-action`. The harness cannot
-tell these apart from inside the page. A real two-finger gesture on a device decides it.
+### Where the page zoom actually starts: the paused close-up card
+
+In the same run the page scale is **1** after the `out` and `in` rows and **2.064** after `boundary-hi`.
+That row pushes the camera to its upper limit first (`__zoomStep(1.6)` ×12, so the view is `close`) and
+then pinches outward:
+
+| reading | `boundary-hi` |
+|---|---|
+| element under both fingers | `span` inside `div.fr-closeplay` |
+| computed `touch-action` | **auto** (`frontdoor.css:34-39`, no `touch-action`) |
+| map `z` | 11.7827 → 11.7965 (the stop) |
+| page scale | **1 → 2.064** |
+
+So the zoom comes from a pinch on the **paused close-up card** ("Paused — Press Play to watch them
+live"), not from a tray. The tray rows then run with the page already at 2.064; their map `z` does not
+change because the gesture's coordinates are shifted by the zoom, not because the tray blocks the map.
+The tray body's `pan-y` was never under the fingers at all.
 
 ### Main 4dc39a8 — the same gesture over a panel
 
@@ -94,33 +107,39 @@ pinch at its centre (`fromGap 40 → 180`):
 | page scale | 1 → **1.9265** |
 | map camera `z` | 1.8 → 1.8 |
 
-So a synthetic pinch over a panel zooms the page on **main** too. The behavior is **pre-existing**, not
-candidate-only, and it is not tied to the new trays. (Main has no tray; its card and start card are the
-same class of `auto` surface.)
+So a pinch over a panel zooms the page on **main** too. The behavior is **pre-existing**, not
+candidate-only, and it is not tied to the new trays: `.fr-closeplay` exists in both builds
+(`frontdoor.css:34`), and `.fr-startcard` too (`frame.css:196`). Main has no tray; its start card is the
+same class of `auto` surface as the candidate's paused close-up card.
 
 ### Fix proposal (not applied; files and lines)
 
 Two parts, and they stay separate from the harness change:
 
-1. **Close the `touch-action` gaps on the shell's own surfaces.**
-   - `frame.css:500-503` (`.ls-tray`): add `touch-action: pan-y;` — the container and its head are what a
-     finger can land on beside the scrolling body.
-   - `frame.css:505` (`.ls-trayhead`): add `touch-action: pan-y;` (it never scrolls horizontally).
+1. **Close the `touch-action` gaps on the floating cards — the measured cause.**
+   - `frontdoor.css:34-39` (`.fr-closeplay`, the paused close-up card): add `touch-action: pan-y;`. It is
+     the surface this round measured: `auto` today, so a pinch on it is the browser's page zoom.
+   - `frame.css:195-196` (`.fr-start` / `.fr-startcard`): add `touch-action: pan-y;` (the card scrolls
+     vertically). This is the surface main measured.
+   - `frame.css:500-503` (`.ls-tray`) and `frame.css:505` (`.ls-trayhead`): add `touch-action: pan-y;` so
+     the shell's own card does not repeat the same gap beside its scrolling body (`:510`).
    - `frame.css:6` (`.mapwrap`): add `touch-action: none;` so the map's container cannot dilute the
-     canvas's `none` for a browser that walks the ancestor chain.
-2. **Make the map's pinch state-independent.** The map must zoom on a two-finger gesture whether or not a
-   tray is open: spec line 33 requires it, and the harness says the same at
-   `check-layout-shell.js:1251`. The guard that declines it is in the map gesture path (`view.js` pointer
-   handlers; `frame.js:21-24` only guards a lift, it does not consume a two-finger gesture). This is the
-   behavior fix; the CSS above is the belt-and-braces.
+     canvas's `none`.
+2. **The map pinch itself already works while the page is at scale 1** (`out` 1.8→5.4, `in` 5.4→1.8). It
+   cannot work after the page is zoomed, because the touch coordinates shift; fixing (1) keeps the page at
+   1 and keeps the spec line 33 promise ("Opening a tray never blocks gestures on the visible planet above
+   it") true. No gesture-handler change is needed on the evidence this round.
 
 Page zoom stays available for accessibility: the viewport meta (`index.html:3`) keeps no
 `user-scalable=no` and no `maximum-scale`, and the browser's own zoom menu and the OS magnifier still
 work. Only the app's own surfaces stop forwarding a pinch to the browser.
 
-Until a real-touch run decides (a) versus (b), LS-ZOOM-01 stays **not ruled a defect**. With a real finger
-on the map (`touch-action: none`), a spec-compliant browser must not zoom the page; the synthetic result
-alone cannot rule it either way.
+**Ruling:** LS-ZOOM-01 **is a real product defect**, and it is **pre-existing on main**, not a step-2
+regression. The trigger is a pinch on a card whose `touch-action` is `auto` — `#fr-closeplay` on the
+candidate (`.fr-closeplay`) and the start card on both builds — which by CSS definition is the browser's own page zoom. A
+real player can hit it (pinch on the paused close-up card). The tray is not involved; the S-05 tray rows
+fail because the page is already zoomed. The DIR's premise ("a pinch with a tray open") is corrected by
+the data: the tray was open in those rows, but the zoom predates them.
 
 ---
 
@@ -200,6 +219,8 @@ in the log's `ASSERTIONS` line.
 
 ## 5. Open items
 
-- LS-ZOOM-01: the element data and the main comparison are in section 2; the (a)/(b) split needs one
-  real-touch run. Spec line 33 already requires the map pinch above an open tray to work, and it does not.
+- LS-ZOOM-01: the element data, the trigger (`fr-closeplay`, `auto`) and the main comparison are in
+  section 2. Ruled: a real defect, pre-existing, caused by floating cards with `touch-action: auto`.
+- The 1400 groups: S-10's assertions run at a desktop width but the status loop then labels the group N/A;
+  that is the one inconsistency to fix in the harness before the next pin.
 - No successor is staged; the candidate is untouched at `547edbc`.
