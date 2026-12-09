@@ -1,0 +1,5 @@
+SNAPSHOT {"hashA":"86dcbce661e911ed","hashA2":"86dcbce661e911ed","hashB":"86dcbce661e911ed","hashB2":"86dcbce661e911ed","playA":"false","playB":"false","frozenAtPhone":true,"frozenAtDesktop":true,"acrossTheResize":true,"planetDiff":[],"bodyDiff":[],"sysDiff":[],"vpA":{"w":430,"h":932},"vpB":{"w":1400,"h":900},"camA":{"cx":120.5,"cy":20.795450383712605,"z":1.8},"camB":{"cx":120.5,"cy":20.795450383712605,"z":1.8},"yearA":1,"yearB":1,"suspiciousFields":[]}
+PASS a paused snapshot is identical across a 430×932 → 1400×900 resize, and holds no camera or viewport field
+1 passed, 0 failed
+page errors: none
+runner: 1 passed, 0 failed (returned counts) — ok: every check passed

@@ -1,0 +1,9 @@
+runtime: node 22.13.0
+oracle: AI-COLLABORATION/preflight/layout-shell-001/ls-authority.js
+module VERSION: ls-authority/2
+SNAP source lines that name the version:
+  4: const VERSION_LITERAL = 'ls-authority/2';
+  20: if (!id.ok) return { version: VERSION_LITERAL, ok: false, why: id.why };
+  26: return { version: VERSION_LITERAL, ok: true, world: id.world, settings: id.settings, hash: id.world,
+this runtime folds a module const into fn.toString(): false
+run in a page context with no module scope: ok (version ls-authority/2 read inside the page)

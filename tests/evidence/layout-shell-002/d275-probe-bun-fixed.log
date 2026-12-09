@@ -1,0 +1,8 @@
+runtime: bun 1.4.2
+oracle: AI-COLLABORATION/preflight/layout-shell-001/ls-authority.js
+module VERSION: ls-authority/2
+SNAP source lines that name the version:
+  19: return { version: "ls-authority/2", ok: !1, why: id.why };
+  22: version: "ls-authority/2",
+this runtime folds a module const into fn.toString(): true
+run in a page context with no module scope: ok (version ls-authority/2 read inside the page)

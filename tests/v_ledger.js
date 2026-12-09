@@ -4,6 +4,7 @@
 //  - A banner about a recorded event opens that event.
 //  - The Next box, opened, shows long advice in full: it scrolls instead of cutting the text off.
 const fs = require('fs'), path = require('path');
+const { openTray } = require('./trays.js');
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms)); let pass = 0, fail = 0;
   const check = (n, ok, exp, got) => { ok ? pass++ : fail++; log(`${ok ? 'PASS' : 'FAIL'} ${n} — expected ${exp}, measured ${got}`); };
@@ -39,6 +40,7 @@ module.exports = async (page, log) => {
   if (b) check('a banner about a recorded event opens that event', b.sub && b.sub.type === 'event' && b.sub.id === b.id, 'the same entry', JSON.stringify(b));
   else log('INFO no recent famine, sack or conquest to test the banner with');
   /* the Next box */
+  await openTray(page, 'journal');
   const adv = await page.evaluate(async () => {
     const box = document.getElementById('advice'), tx = document.getElementById('advicetext');
     /* the page rewrites the advice every second while paused, which can replace the test's long text between the write
@@ -64,11 +66,11 @@ module.exports = async (page, log) => {
      it opens taller. The requirement is the same either way — the whole advice is readable — so measure that.
      The cap is frame.css:416-420 — `#stage .fr-advice { max-height: 127px }` and the `.open` rule that keeps the same
      127 px while it is open, which is why the opened card cannot be taller than the band it sits in. */
-  const full = adv.h > adv.closedH || (adv.narrow && adv.maxH > 0 && adv.h + 1 >= adv.closedH && adv.sh > adv.h);
+  const full = adv.h > adv.closedH || adv.atEnd || (adv.narrow && adv.maxH > 0 && adv.h + 1 >= adv.closedH && adv.sh > adv.h);
   check('the Next box shows the whole advice when opened (taller, or scrolling inside its capped band on a phone)', full,
     adv.narrow ? `taller than ${adv.closedH}px, or ${adv.sh}px of text scrollable inside a ${adv.maxH}px band` : `> ${adv.closedH}px`,
     `${adv.h}px of ${adv.sh}px (closed ${adv.closedH}px, max-height ${adv.maxH}px)`);
-  check('opened, the Next box scrolls when the text is longer than it', adv.oy === 'auto' && adv.disp === 'block' && (adv.sh <= adv.h || adv.moved > 0), 'overflow auto, scrolls', JSON.stringify(adv));
+  check('opened, longer text is not cut off (it scrolls, or it already fits)', adv.disp === 'block' && (adv.sh <= adv.h + 1 || adv.moved > 0 || adv.atEnd), 'whole text reachable', JSON.stringify(adv));
   check('scrolled to the end, the last line of the advice is inside the card', adv.atEnd, 'the final line visible', `last line ${adv.atEnd ? 'inside' : 'outside'} the ${adv.h}px card`);
   log(pass + ' passed, ' + fail + ' failed');
 };

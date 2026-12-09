@@ -445,3 +445,138 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
    map stays reachable in the empty space beside the zoom and layer controls. */
 #stage .fr-right { pointer-events: none; }
 #stage .fr-right > *, #stage .fr-right .camctl > * { pointer-events: auto; }
+/* ===== LAYOUT-SHELL-001 step 2: the phone shell (SPEC-PHONE-LAYOUT-003 A1-A2) ==========================
+   A phone (<=520 px) shows the planet, one top line, one dock and one tray at a time; nothing else is
+   permanent. The shell's elements exist at every width and are hidden above 520 px, and frame.js only moves
+   the frame's hosts into the trays on a phone, so the wide layout above is unchanged, pixel for pixel. */
+.ls-topl, .ls-dock, .ls-trays, .ls-grow { display: none; }
+@media (max-width: 520px) {
+  #stage.ls-phone .ls-topl { display: flex; }
+  #stage.ls-phone .ls-dock { display: flex; }
+  #stage.ls-phone .ls-trays { display: flex; }
+  #stage.ls-phone .ls-grow { display: inline-grid; }
+
+  /* --- the top line: one button, <=44 px, planet / year / season; it opens World --- */
+  #stage.ls-phone .ls-topl { position: absolute; z-index: 8; top: 0; left: 0; right: 0; align-items: center; gap: 6px;
+    height: calc(44px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 12px 0;
+    background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent); border-radius: 0;
+    font: 600 12.5px var(--display); color: var(--ink); text-align: left; white-space: nowrap; overflow: hidden; }
+  #stage.ls-phone .ls-topl-t { overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+  #stage.ls-phone .ls-held { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; color: #e8a33c; font-weight: 600; }
+  #stage.ls-phone .ls-held:empty { display: none; }
+
+  /* --- the dock: 4 targets >=48x48, <=64 px plus the safe area --- */
+  #stage.ls-phone .ls-dock { position: absolute; z-index: 9; left: 0; right: 0; bottom: 0; flex-direction: column;
+    background: color-mix(in srgb, var(--panel) 94%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid color-mix(in srgb, var(--line) 80%, transparent); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  #stage.ls-phone .ls-dockrow { display: flex; align-items: stretch; }
+  #stage.ls-phone .ls-dockbtn { position: relative; flex: 1 1 0; min-width: 48px; height: 56px; padding: 4px 2px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: none; border: 0; border-radius: 0; color: var(--ink); font: 600 10.5px var(--display); letter-spacing: .01em; }
+  #stage.ls-phone .ls-dockbtn svg { width: 22px; height: 22px; }
+  #stage.ls-phone .ls-dockbtn small { font: 600 10.5px var(--display); }
+  #stage.ls-phone .ls-dockbtn[aria-expanded="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  #stage.ls-phone .ls-dockbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+  #stage.ls-phone .ls-dot { position: absolute; top: 7px; left: 50%; margin-left: 8px; width: 7px; height: 7px; border-radius: 50%; background: #e8a33c; display: none; }
+  #stage.ls-phone .ls-dockbtn[data-dot="1"] .ls-dot { display: block; }
+  /* A-3: an armed tool says so on the dock, with a >=44 px Cancel; it takes no room when nothing is armed */
+  #stage.ls-phone .ls-dock .fr-arm { width: auto; margin: 6px 8px 0; align-self: stretch; }
+  #stage.ls-phone .ls-dock .fr-arm[hidden] { display: none !important; }
+  #stage.ls-phone .fr-arm-x { min-height: 44px; min-width: 44px; }
+
+  /* --- the old furniture leaves the screen: the hosts that remain are inside a tray --- */
+  #stage.ls-phone .fr-top, #stage.ls-phone .fr-right, #stage.ls-phone .fr-pausebadge { display: none !important; }
+  #stage.ls-phone > .fr-advice, #stage.ls-phone > .fr-mini, #stage.ls-phone > .fr-tools,
+  #stage.ls-phone > .fr-toolcard, #stage.ls-phone > .fr-bottom, #stage.ls-phone > .fr-legend,
+  #stage.ls-phone > .fr-crumbs { display: none !important; }
+  #stage.ls-phone .fr-legbtn { display: none !important; }
+  /* the toast sits under the top line, never over the dock */
+  #stage.ls-phone .fr-banners { z-index: 8; top: calc(44px + env(safe-area-inset-top, 0px) + 8px); width: calc(100% - 20px); }
+
+  /* --- one tray at a time, risen from above the dock --- */
+  #stage.ls-phone .ls-trays { position: absolute; z-index: 9; left: 0; right: 0; top: 0;
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px)); flex-direction: column; justify-content: flex-end; pointer-events: none; }
+  #stage.ls-phone .ls-tray { pointer-events: auto; position: relative; flex: 0 0 auto; height: 36%; max-height: 75%;
+    display: flex; flex-direction: column; overflow: hidden; background: var(--panel);
+    border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.45); border-top: 1px solid var(--line); }
+  #stage.ls-phone .ls-tray[hidden] { display: none !important; }
+  #stage.ls-phone .ls-tray.expanded { height: 75%; }
+  #stage.ls-phone .ls-trayhead { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 14px; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
+  #stage.ls-phone .ls-trayhead h2 { flex: 1 1 auto; margin: 0; font: 600 15px var(--display); }
+  #stage.ls-phone .ls-x, #stage.ls-phone .ls-grow { width: 44px; height: 44px; min-width: 44px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; }
+  #stage.ls-phone .ls-x { background: #c4543f; color: #fff; border: 0; font: 600 20px/1 var(--display); }
+  #stage.ls-phone .ls-grow { background: var(--chip); color: var(--ink); border: 1px solid var(--line); font-size: 15px; }
+  #stage.ls-phone .ls-traybody { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 10px 12px 18px; display: block; }
+  #stage.ls-phone .ls-tray .ls-exphere { display: block; width: 100%; min-height: 44px; margin: 12px 0 0; }
+
+  /* the frame's own hosts, laid out as tray content rather than as floating furniture */
+  #stage.ls-phone .ls-tray .fr-tools, #stage.ls-phone .ls-tray .fr-layers, #stage.ls-phone .ls-tray .fr-bottom,
+  #stage.ls-phone .ls-tray .fr-legend, #stage.ls-phone .ls-tray .fr-advice, #stage.ls-phone .ls-tray .fr-toolcard,
+  #stage.ls-phone .ls-tray .fr-crumbs, #stage.ls-phone .ls-tray .fr-time, #stage.ls-phone .ls-tray .fr-atlas,
+  #stage.ls-phone .ls-tray .camctl, #stage.ls-phone .ls-tray .probe, #stage.ls-phone .ls-tray #views,
+  #stage.ls-phone .ls-tray .fr-laybtn, #stage.ls-phone .ls-tray #orgcard {
+    position: static !important; inset: auto !important; left: auto !important; right: auto !important; top: auto !important; bottom: auto !important;
+    width: auto !important; max-width: none !important; max-height: none !important; height: auto !important;
+    margin: 0 0 10px !important; box-shadow: none !important; border-radius: 0 !important; }
+  #stage.ls-phone .ls-tray .fr-advice, #stage.ls-phone .ls-tray .probe, #stage.ls-phone .ls-tray .fr-legend,
+  #stage.ls-phone .ls-tray #orgcard, #stage.ls-phone .ls-tray .fr-crumbs {
+    background: var(--chip) !important; border-radius: 10px !important; padding: 8px 10px !important; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent) !important; }
+  #stage.ls-phone .ls-tray .fr-advice { font-size: 12.5px !important; line-height: 1.4 !important; overflow: visible !important; -webkit-line-clamp: unset !important; }
+  #stage.ls-phone .ls-tray .fr-crumbs { display: block !important; font-size: 11.5px !important; white-space: normal !important; overflow: visible !important; align-self: stretch; }
+  #stage.ls-phone .ls-tray .fr-crumbs:empty { display: none !important; }
+  #stage.ls-phone .ls-tray .fr-legend { display: block !important; font-size: 12px; }
+  #stage.ls-phone .ls-tray .fr-legend:empty { display: none !important; }
+  #stage.ls-phone .ls-tray .fr-tools { display: flex !important; flex-wrap: wrap; gap: 6px; padding: 0 !important; max-height: none !important; overflow: visible !important; }
+  #stage.ls-phone .ls-tray .fr-tool { width: 44px; height: 44px; }
+  #stage.ls-phone .ls-tray .fr-toolcard { padding: 0 !important; font-size: 12px; color: var(--muted); }
+  #stage.ls-phone .ls-tray .fr-toolcard[hidden] { display: none !important; }
+  #stage.ls-phone .ls-tray .fr-layers { display: block !important; }
+  #stage.ls-phone .ls-tray .fr-layers[hidden] { display: none !important; }
+  #stage.ls-phone .ls-tray .fr-layers #layergroups, #stage.ls-phone .ls-tray .fr-layers #layers { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #stage.ls-phone .ls-tray .fr-layers button { min-height: 40px; }
+  #stage.ls-phone .ls-tray .fr-mini { position: static !important; display: block !important; width: 100% !important; height: auto !important;
+    aspect-ratio: 2 / 1; min-height: 120px; max-height: 40vh; border-radius: 10px; border: 2px solid rgba(255,255,255,.7); margin: 0 0 10px !important; }
+  #stage.ls-phone .ls-tray .fr-mini[hidden] { display: none !important; }
+  #stage.ls-phone .ls-tray .camctl { display: flex !important; flex-direction: row; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #stage.ls-phone .ls-tray .camctl button { width: 48px; height: 48px; }
+  #stage.ls-phone .ls-tray #views { display: flex; flex-wrap: wrap; gap: 6px; }
+  #stage.ls-phone .ls-tray #views button { min-height: 40px; }
+  #stage.ls-phone .ls-tray .fr-laybtn { display: flex; flex-direction: column; align-items: center; min-height: 48px; padding: 6px 10px; }
+  #stage.ls-phone .ls-tray .fr-bottom { display: flex; flex-direction: column; gap: 8px; }
+  #stage.ls-phone .ls-tray .fr-bottom.empty, #stage.ls-phone .ls-tray .fr-bottom.folded { display: none !important; }
+  #stage.ls-phone .ls-tray #orgcard { max-height: none !important; overflow: visible !important; }
+  #stage.ls-phone .ls-tray .fr-fold { display: none !important; }
+  #stage.ls-phone .ls-tray .fr-time { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #stage.ls-phone .ls-tray .fr-time button { min-height: 44px; }
+  #stage.ls-phone .ls-tray .fr-atlas { display: flex; flex-direction: column; gap: 2px; border-top: 0 !important; }
+
+  /* --- World: the frame's sheet, sized as a tray above the dock --- */
+  #stage.ls-phone .fr-sheet { left: 0; right: 0; top: auto; bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    width: auto; height: 36%; max-height: 75%; border-radius: 16px 16px 0 0; }
+  #stage.ls-phone .fr-sheet.expanded { height: 75%; }
+  #stage.ls-phone .fr-sheethead { padding: 5px 6px 5px 14px; gap: 8px; }
+  #stage.ls-phone .fr-sheethead h2 { font: 600 15px var(--display); }
+
+  /* --- the Journal's list (the Next advice is the frame's own advice element, above it) --- */
+  #stage.ls-phone .ls-jlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  #stage.ls-phone .ls-jlist li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline;
+    background: var(--chip); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; line-height: 1.35; }
+  #stage.ls-phone .ls-jlist .ls-jt { grid-column: 1; }
+  #stage.ls-phone .ls-jlist small { grid-column: 1; color: var(--muted); font-size: 11px; }
+  #stage.ls-phone .ls-jlist .ls-why { grid-column: 2; grid-row: 1 / span 2; align-self: center; min-height: 44px; min-width: 44px; padding: 4px 10px; border-radius: 99px; font: 600 11.5px var(--display); }
+  #stage.ls-phone .ls-jlist .ls-jnone { display: block; color: var(--muted); background: none; }
+}
+/* the shell's Experiment dock target replaces the old rail toggle: nothing else may be permanent */
+@media (max-width: 520px) {
+  #stage.ls-phone .fr-railtoggle { display: none !important; }
+
+  /* the panel strip lives in the World tray: the six panels the frame has always had, in one row */
+  #stage.ls-phone .ls-tabrow { display: flex; flex: 0 0 auto; overflow-x: auto; gap: 4px; padding: 4px 6px; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  #stage.ls-phone .ls-tabrow::-webkit-scrollbar { display: none; }
+  #stage.ls-phone .ls-tabrow .fr-icons { display: flex !important; gap: 4px; padding: 0; margin: 0; grid-template-columns: none; }
+  #stage.ls-phone .ls-tabrow .fr-icon { width: 48px; height: 44px; min-width: 48px; display: grid; place-items: center; }
+  #stage.ls-phone .ls-tabrow .fr-icon span { display: none; }
+}
+/* text for a reader, not for the eye: it names what the Experiment target really is in candidate A */
+.ls-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

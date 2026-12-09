@@ -1,7 +1,8 @@
 // build 46 page checks: planet panel layout, tabs, tips, live answer (albedo -> colder -> ice -> sea falls), sliders follow
+const {openTray}=require('./trays.js');
 module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
  await s(6000); await page.evaluate(()=>{const w=document.getElementById('welcomeok'); if(w&&!document.getElementById('welcome').hidden) w.click();});
- await page.click('.fr-icon[data-tab="planet"]'); await s(900);
+ await openTray(page,'world'); await page.click('.fr-icon[data-tab="planet"]'); await s(900);
  const L=await page.evaluate(()=>({pic:ppic.getBoundingClientRect().height>60,reads:document.querySelectorAll('#ppread > div').length,tabs:document.querySelectorAll('.pptabs button').length,geo:document.querySelectorAll('#g-geo .slider').length,atmo:document.querySelectorAll('#g-atmo .slider').length,bio:document.querySelectorAll('#g-bio .slider').length,sky:document.querySelectorAll('#g-sky .slider').length,half:sheet.getBoundingClientRect().height/innerHeight}));
  check('Panel: picture, six readouts, four tabs',L.pic&&L.reads===6&&L.tabs===4,JSON.stringify(L));
  check('Sliders in their tabs (Geosphere 6, Atmosphere 8, Biosphere 2, Sky 4)',L.geo===6&&L.atmo===8&&L.bio===2&&L.sky===4);

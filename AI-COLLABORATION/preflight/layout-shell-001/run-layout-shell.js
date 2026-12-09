@@ -23,6 +23,9 @@ const pw = require('playwright');
 const root = path.resolve(__dirname, '../../..');
 const CHECK = path.join(__dirname, 'check-layout-shell.js');
 const LOGDIR = process.env.LOGDIR || '';
+/* DIR-D288: the caller's scope, if any. A planted run takes ITS OWN target: the old `||` kept the first plant's
+   scope for every later plant in the sweep, so wrongfixture never ran S-02 and n09 never ran S-13. */
+const USER_ONLY = process.env.ONLY || '';
 const MATRIX = (process.env.MATRIX || 'chromium:360x740,chromium:390x844,chromium:400x850,chromium:412x915,chromium:430x932,webkit:430x932,chromium:1400x850').split(',').map(s => s.trim()).filter(Boolean);
 
 /* each planted control names the assertion it must break; the clean twin must pass that same assertion for credit */
@@ -37,6 +40,7 @@ const TARGET = {
   focuswrong: 'S-03.focus',
   noop: 'S-04.time',
   whywrong: 'S-04.journal',
+  whydead: 'S-04.journal',
   minimapwrong: 'S-04.atlas',
   initmissing: 'S-04.init',
   capmissing: 'S-04.gating',
@@ -61,7 +65,9 @@ const TARGET = {
   notrap: 'S-09.trap',
   rngtray: 'S-10.containment',
   energygrant: 'S-10.containment',
-  a3false: 'S-11.baseline.clockRowH'
+  a3false: 'S-11.baseline.clockRowH',
+  wrongfixture: 'S-02.matched',
+  n09: 'S-13.region.status'
 };
 
 const srv = http.createServer((q, r) => {
@@ -81,7 +87,7 @@ const HARNESS = { file: sha(CHECK), runner: sha(__filename), head: head(), fixtu
 async function runOne(base, browserName, W, H, plant, fixtureName) {
   process.env.PLANT = plant || ''; process.env.W = String(W); process.env.H = String(H); process.env.BROWSER = browserName;
   process.env.FIXTURE = fixtureName || process.env.FIXTURE || 'mature';
-  process.env.ONLY = process.env.ONLY || (plant ? (TARGET[plant] || '') : '');
+  process.env.ONLY = USER_ONLY ? USER_ONLY : (plant ? (TARGET[plant] || '') : '');
   try { delete require.cache[require.resolve(CHECK)]; } catch (e) {}
   let b, out = { browser: browserName, W, H, plant: plant || null, passed: 0, failed: 0, inconclusive: 0, notApplicable: 0, assertions: {}, lines: [], code: 2, disposition: 'not run', pageErrors: 0, version: 'unknown' };
   try { b = await pw[browserName].launch({}); }
@@ -97,7 +103,7 @@ async function runOne(base, browserName, W, H, plant, fixtureName) {
   await page.goto(`${base}/?nostart`);
   const log = (...a) => { const l = a.map(String).join(' '); out.lines.push(l); if (process.env.VERBOSE) console.log(`[${browserName} ${W}x${H}${plant ? ' plant=' + plant : ''}] ${l}`); };
   let result = null, thrown = null;
-  try { result = await require(CHECK)(page, log, { W, H, browser: browserName, fixture: process.env.FIXTURE || 'mature' }); }
+  try { result = await require(CHECK)(page, log, { W, H, browser: browserName, build: out.version, fixture: process.env.FIXTURE || 'mature' }); }
   catch (e) { thrown = e; console.log('TEST ERROR', e); }
   if (result) {
     const st = result.statuses || {}, vals = Object.values(st);

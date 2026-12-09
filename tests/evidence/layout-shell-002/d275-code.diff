@@ -1,0 +1,68 @@
+diff --git a/AI-COLLABORATION/preflight/layout-shell-001/ls-authority.js b/AI-COLLABORATION/preflight/layout-shell-001/ls-authority.js
+index e55909a..9775298 100644
+--- a/AI-COLLABORATION/preflight/layout-shell-001/ls-authority.js
++++ b/AI-COLLABORATION/preflight/layout-shell-001/ls-authority.js
+@@ -39,10 +39,18 @@ const SETTINGS_PRESENTATION = [
+ 
+ /* in-page: pause if asked, read the capture identity, restore unless the caller keeps it paused.
+    Playwright serializes this function alone, so the identity is taken inside it; SETTINGS_PRESENTATION above and EXCLUDE
+-   below must name the same presentation settings (a test asserts the two agree). */
++   below must name the same presentation settings (a test asserts the two agree).
++
++   LS-HARN-03 (DIR-D273): "serializes this function alone" means a page receives this function's own SOURCE TEXT, with no
++   module scope around it, so it must never name a module binding. It did name VERSION, and every S-12 and R2 reading
++   threw ReferenceError in the page under Node 22 and 24. The version is therefore a literal inside this function, and
++   the assertion below keeps that literal equal to VERSION. Bun hides this class of defect — its transpiler folds a
++   module const into the function body, so bun's SNAP.toString() carries the value and looks self-contained — which is
++   why a bun-only run of DIR-D269 saw nothing. tests/ls_authority_scope.js runs every in-page export this way. */
+ async function SNAP(opts) {
+   const o = opts || {};
+   const EXCLUDE = ['player'];
++  const VERSION_LITERAL = 'ls-authority/2';
+   const identity = () => {
+     if (!window.Saves || !Saves.snapshot) return { ok: false, why: 'no save host on this page' };
+     const g = Saves.snapshot();
+@@ -58,13 +66,13 @@ async function SNAP(opts) {
+   if (o.pause || o.settleMs) await new Promise(r => setTimeout(r, o.settleMs || 900));
+   const read = () => {
+     const id = identity();
+-    if (!id.ok) return { version: VERSION, ok: false, why: id.why };
++    if (!id.ok) return { version: VERSION_LITERAL, ok: false, why: id.why };
+     const g0 = id.g;
+     const P = (g0.system.bodies[g0.cur] || {}).planet || {};
+     const rs = P.rs ? Array.from(P.rs) : null;
+     const rsh = rs ? rs.reduce((a, v) => (Math.imul(a, 31) + (v | 0)) | 0, 7) : null;
+     const paused = !!(play && play.getAttribute('aria-pressed') !== 'true');
+-    return { version: VERSION, ok: true, world: id.world, settings: id.settings, hash: id.world,
++    return { version: VERSION_LITERAL, ok: true, world: id.world, settings: id.settings, hash: id.world,
+       bank: typeof g0.bank === 'number' ? g0.bank : null, year: typeof P.year === 'number' ? Math.round(P.year) : null,
+       rs: rsh, rsLen: rs ? rs.length : null, seed: P.seed === undefined ? null : P.seed, cur: g0.cur,
+       species: (P.species || []).length + (P.animals || []).length + (P.fungi || []).length,
+@@ -78,6 +86,14 @@ async function SNAP(opts) {
+   return out;
+ }
+ 
++/* the same version, twice: SNAP's own literal (the copy a page runs) and VERSION (the copy module callers read). They are
++   checked against each other here so the two can never drift, and SNAP is checked for module names so the ReferenceError
++   class LS-HARN-03 describes cannot come back unnoticed. */
++if (!SNAP.toString().includes(VERSION) || /\bVERSION\b/.test(SNAP.toString())) {
++  throw new Error("LS-AUTHORITY: SNAP's own version literal does not equal VERSION (" + VERSION
++    + ') — SNAP is serialized alone and must carry the value, not the name');
++}
++
+ /* in-page: put the play state back exactly as the first SNAP found it; its own verdict is part of the claim */
+ function RESUME(was) {
+   const play = document.getElementById('play');
+diff --git a/tests/run.js b/tests/run.js
+index 98b78a8..2f7be09 100644
+--- a/tests/run.js
++++ b/tests/run.js
+@@ -25,7 +25,7 @@ const PAGES = {
+   quick: [['v_smoke'], ['v_saves'], ['v_save_safety'], ['v_save_safety_recovery'], ['v_watch'], ['v_frame3'], ['v_story'], ['v_ledger'], ['v_shape'], ['v_tellings'], ['v_advice'], ['v_folk'], ['v_know'], ['v_market'], ['v_units']],
+   full: [['v_smoke'], ['v_clock'], ['v_watch'], ['v_watch_purity'], ['v_saves'], ['v_save_safety'], ['v_save_safety_recovery'], ['v_gate53'], ['v_edio'], ['v_editor'], ['v_frame3'], ['v_panel'], ['v_b47'], ['v_b48', { Q: '' }], ['v_ground'], ['v_startload'], ['v_minimap'], ['v_fixtures'], ['v_lab'], ['v_story'], ['v_goals'], ['v_ledger'], ['v_shape'], ['v_tellings'], ['v_advice'], ['v_folk'], ['v_know'], ['v_market'], ['v_units'],
+     ['v_frame3', D], ['v_saves', D], ['v_save_safety', D], ['v_save_safety_recovery', D], ['v_continue'], ['v_continue', D], ['v_edio', D], ['v_lab', D], ['v_story', D], ['v_goals', D], ['v_ledger', D], ['v_shape', D], ['v_tellings', D], ['v_xss'], ['v_danger_guard'], ['v_danger_guard', D], ['v_battle_watch'], ['v_battle_watch', D], ['v_stepclock'], ['v_3d'], ['v_3d_loss'], ['v_3d', D], ['v_3d_surface'], ['v_3d_surface', D], ['s1_seam'], ['v_l09'],
+-    ['v_ssa_guard'], ['v_ssa_guard', D], ['v_ssa_st'], ['v_ssa_st', D], ['v_visual005_r3'], ['v_visual005_r3', D], ['ls_journal']], /* SYSTEM-STEP-ATOMICITY-001 qualification (DIR-D225): refusal guard, CAL/ST-13/14/18/19 */
++    ['v_ssa_guard'], ['v_ssa_guard', D], ['v_ssa_st'], ['v_ssa_st', D], ['v_visual005_r3'], ['v_visual005_r3', D], ['ls_journal'], ['ls_authority_scope']], /* DIR-D273: the oracle's in-page exports run with no module scope */ /* SYSTEM-STEP-ATOMICITY-001 qualification (DIR-D225): refusal guard, CAL/ST-13/14/18/19 */
+   stress: [['v_soak'], ['v_rate'], ['v_clock', { CPU: '4' }], ['v_bench', { CPU: '4' }], ['v_bench', Object.assign({ CPU: '4' }, D)], ['v_fixtures', { TIER: 'stress' }]]
+ }[TIER];
+ const rows = [];

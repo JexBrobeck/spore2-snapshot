@@ -134,6 +134,10 @@ module.exports = function makeGestures(page, opts) {
   }
 
   async function tap(x, y, tsSec) {
+    if (process.env.LS_TAPLOG) { try { const h = await page.evaluate(([x, y]) => { const t = document.elementFromPoint(x, y);
+      return { x: Math.round(x), y: Math.round(y), hit: t ? (t.tagName.toLowerCase() + (t.id ? '#' + t.id : '') + (t.className ? '.' + String(t.className).split(' ')[0] : '')) : null,
+        fingers: window.__fingerCount ? window.__fingerCount() : null, busy: window.__fingerBusy ? window.__fingerBusy() : null,
+        view: window.__sys ? __sys().view : null, acts: window.__activations && window.__activations.count }; }, [x, y]); console.log('TAPLOG ' + JSON.stringify(h)); } catch (e) {} }
     if (!chromium) {
       const b = await count();
       let error = null;

@@ -1,6 +1,7 @@
 // Build 58: the game explains itself. The Story names a real change; every number shown in a Why? matches the planet's record; ground taps open the right card;
 // two lineages with the same parts look different; banners, cards and readouts carry Why?.
 const fs = require('fs'), path = require('path');
+const { openTray, closeTray } = require('./trays.js');
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms)); let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? ' — ' + String(x).slice(0, 400) : '')); };
   await s(6000); await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
@@ -57,9 +58,13 @@ module.exports = async (page, log) => {
   await page.screenshot({ path: '/tmp/story_sheet.png' });
   await page.evaluate(() => document.querySelector('.st-close').click());
   // 7. banner Why?
-  const ban = await page.evaluate(async () => { const P = __planet, a = P.animals[0]; __banner(`${a.name} died out`, 'loss'); await new Promise(r => setTimeout(r, 300)); for (let i = 0; i < 100 && ![...document.querySelectorAll('.fr-banner')].some(d => d.textContent.includes(a.name + ' died out')); i++) await new Promise(r => setTimeout(r, 250)); const b = [...document.querySelectorAll('.fr-banner')].filter(d => d.textContent.includes(a.name + ' died out')).map(d => d.querySelector('.fr-why'))[0]; if (!b) return { btn: false }; b.click(); await new Promise(r => setTimeout(r, 150)); const o = document.querySelector('.st-why'); const res = { btn: true, open: !o.hidden, sub: window.__lastWhy && window.__lastWhy.sub, name: a.name, towns: P.settlements.map(x => x.name).join(',') }; o.hidden = true; return res; });
-  check('Banners carry a Why? that opens the matching explanation', ban.btn && ban.open && ban.sub && ban.sub.type === 'animal', JSON.stringify(ban));
+  const ban = await page.evaluate(async () => { const P = __planet, a = P.animals[0]; __banner(`${a.name} died out`, 'loss'); await new Promise(r => setTimeout(r, 300)); for (let i = 0; i < 100 && ![...document.querySelectorAll('.fr-banner')].some(d => d.textContent.includes(a.name + ' died out')); i++) await new Promise(r => setTimeout(r, 250)); const b = [...document.querySelectorAll('.fr-banner')].filter(d => d.textContent.includes(a.name + ' died out')).map(d => d.querySelector('.fr-why'))[0]; if (!b) return { btn: false }; b.click(); await new Promise(r => setTimeout(r, 150)); const o = document.querySelector('.st-why'); const res = { btn: true, open: !o.hidden, sub: window.__lastWhy && window.__lastWhy.sub, txt: o.innerText.slice(0, 240), name: a.name, towns: P.settlements.map(x => x.name).join(',') }; o.hidden = true; return res; });
+  /* DIR-D266 D: a banner has no word-inferred subject any more. This one is raised by the harness with no producer subject,
+   which is exactly what a feed event's banner is, so its Why? must open the sheet and say the cause was not recorded —
+   never invent one from the words. */
+  check('A banner\'s Why? opens the sheet and reports that no cause was recorded', ban.btn && ban.open && !ban.sub && /cause not recorded/.test(ban.txt || ''), JSON.stringify(ban));
   // 8. readouts
+  await openTray(page, 'world');
   await page.click('.fr-icon[data-tab="planet"]'); await s(1200);
   const rd = await page.evaluate(async () => { const el = document.querySelector('[data-why="temp"]'); if (!el) return { el: false }; el.click(); await new Promise(r => setTimeout(r, 150)); const o = document.querySelector('.st-why'); const r = { el: true, open: !o.hidden, what: window.__lastWhy.sub && window.__lastWhy.sub.what }; o.hidden = true; return r; });
   check('The temperature readout opens a Why?', rd.el && rd.open && rd.what === 'T', JSON.stringify(rd));
@@ -72,7 +77,7 @@ module.exports = async (page, log) => {
   const tc = await page.evaluate(async () => { const st = __planet.settlements[0]; if (!st) return { none: true }; __openTown(st.id); await new Promise(r => setTimeout(r, 600)); const b = document.querySelector('#legend .st-wb'); if (!b) return { btn: false }; b.click(); await new Promise(r => setTimeout(r, 150)); const o = document.querySelector('.st-why'); const r = { btn: true, open: !o.hidden, sub: window.__lastWhy.sub, id: st.id }; o.hidden = true; return r; });
   check('The town card has a Why? for that town', tc.none || (tc.btn && tc.open && tc.sub.id === tc.id), JSON.stringify(tc));
   // 11. ground taps open the right card
-  await page.evaluate(() => { const c = document.querySelector('#orgcard [data-oc="close"]'); if (c) c.click(); });
+  await page.evaluate(() => { const c = document.querySelector('#orgcard [data-oc="close"]'); if (c) c.click(); }); await closeTray(page);
   const gk = await page.evaluate(() => { const P = __planet; let best = -1, bs = -1; for (let k = 0; k < P.N; k++) { if (!(P.elev[k] > 0)) continue; let n = 0; for (const a of P.animals) if (a.land && a.cover[k] > 0.02) n++; for (const p of P.species) if ((p.cover && p.cover[k]) > 0.05) n++; if (n > bs) { bs = n; best = k; } } __ground(best); return best; });
   await s(1500);
   const tap = await page.evaluate(() => { const H = Ground.hits ? Ground.hits() : []; return H.map(h => ({ kind: h.kind, id: h.id, x: h.x, y: h.y })).slice(0, 40); });
@@ -92,7 +97,7 @@ module.exports = async (page, log) => {
     const ok = got.tap && (got.tap.kind === 'town' ? got.view === 'town' && got.town === got.tap.id : got.org === got.tap.id);
     if (ok) right++; info.push(kind + ':' + JSON.stringify(got));
     if (got.view !== 'ground') { await page.evaluate(k => __ground(k), gk); await s(1200); }
-    await s(500); await page.evaluate(() => { const c = document.querySelector('#orgcard [data-oc="close"]'); if (c) c.click(); }); await s(300);
+    await s(500); await page.evaluate(() => { const c = document.querySelector('#orgcard [data-oc="close"]'); if (c) c.click(); }); await s(300); await closeTray(page);
   }
   check('Ground taps open the card of what was tapped', tapped > 0 && right === tapped, `${right}/${tapped} ${info.join(' ')}`);
   await page.screenshot({ path: '/tmp/story_ground.png' });

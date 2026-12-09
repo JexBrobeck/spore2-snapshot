@@ -1,5 +1,6 @@
 // VISUAL-005 r2 page checks (Chromium via tests/serve.js): time authority, intervention, panel and crumbs.
 //   node tests/serve.js tests/v_visual005_r2.js
+const { openTray } = require('./trays.js');
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms));
   let pass = 0, fail = 0;
@@ -55,8 +56,13 @@ module.exports = async (page, log) => {
   check('Opening moves focus into the panel', panel.focus && panel.role === 'dialog' && panel.modal === 'false', panel.role);
   await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))); await s(400);
   const closed = await page.evaluate(() => ({ hidden: sheet.hidden, focus: (document.activeElement.getAttribute('data-tab') || document.activeElement.id || document.activeElement.tagName) }));
-  check('Escape closes the panel and returns focus to its icon', closed.hidden && closed.focus === 'game', closed.focus);
+  /* LAYOUT-SHELL-001: on a phone the panel strip is inside the World tray, so the opener that takes focus back is
+     that tray's opener — the top line — instead of an icon that is hidden with the tray (L-09: a connected, visible opener) */
+  check('Escape closes the panel and returns focus to its opener', closed.hidden && (closed.focus === 'game' || closed.focus === 'lstopl'), closed.focus);
 
+  /* LAYOUT-SHELL-001 (SPEC-PHONE-LAYOUT-003 A2): the travel trail is the Place tray's on a phone, so a player opens
+     that tray to use it; on a wide screen nothing moved and this does nothing. */
+  if (typeof openTray === 'function') await openTray(page, 'place');
   const crumbs = await page.evaluate(() => { const el = document.getElementById('crumbs'); const b = el.querySelector('[data-cr="system"]');
     b.focus(); return { tag: b.tagName, name: b.getAttribute('aria-label'), focus: document.activeElement === b, role: el.getAttribute('role') }; });
   check('A travel crumb is a button with an accessible name', crumbs.tag === 'BUTTON' && /Travel to the solar system/.test(crumbs.name) && crumbs.role === 'navigation', crumbs.name);

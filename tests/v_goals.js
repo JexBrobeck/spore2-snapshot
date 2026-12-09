@@ -1,13 +1,16 @@
 // Build 59: optional goals. Milestones are noticed by themselves and match the world; rewards are paid once (Normal mode only); goals never change the planet;
 // they can be hidden; the Lab experiments and export count; the start screen offers them.
 const fs = require('fs'), path = require('path');
+const { openTray, closeTray } = require('./trays.js');
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms)); let pass = 0, fail = 0; const check = (n, ok, x) => { ok ? pass++ : fail++; log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? ' — ' + String(x).slice(0, 400) : '')); };
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await s(6000); await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
   await s(2500);
+  await openTray(page, 'time');
   const chip = await page.evaluate(() => { const c = document.querySelector('.gl-chip'); return c && !c.hidden ? c.innerText.replace(/\s+/g, ' ').trim() : null; });
   check('A Goals chip shows in the status card', /^(Goals |★ )\d+\/24$/.test(chip || ''), chip);
+  await closeTray(page);
   // Normal mode, a mature world
   const text = fs.readFileSync(path.join(__dirname, 'fixtures', 'mature.s2w.txt'), 'utf8');
   await page.evaluate(async t => { const o = await Saves.open(t); Saves.apply(o, 'fixture'); if (__sys().creative) document.getElementById('creative').click(); Goals.reset(true); }, text);

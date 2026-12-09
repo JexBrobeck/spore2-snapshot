@@ -1,4 +1,5 @@
 // build 52: one clock for every device; watching changes nothing
+const {openTray}=require('./trays.js');
 module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));let pass=0,fail=0;const check=(n,ok,x)=>{ok?pass++:fail++;log((ok?'PASS ':'FAIL ')+n+(x!==undefined?' — '+x:''));};
  await s(6000); await page.evaluate(()=>{const w=document.getElementById('welcomeok'); if(w&&!document.getElementById('welcome').hidden) w.click();});
  const steps=async(ms)=>{const a=await page.evaluate(()=>__planet.step_); await s(ms); return (await page.evaluate(()=>__planet.step_))-a;};
@@ -14,7 +15,7 @@ module.exports=async(page,log)=>{const s=ms=>new Promise(r=>setTimeout(r,ms));le
  await page.evaluate(()=>__setSpeed(1));
  check('Speed menu shows the speed',await page.evaluate(()=>document.querySelector('.fr-speed [aria-pressed="true"]').dataset.x==='1'));
  // pause stops time
- await page.click('#play'); const np=await steps(2000); check('Pause stops the clock',np===0,np+' steps'); await page.click('#play');
+ await openTray(page,'time'); await page.click('#play'); const np=await steps(2000); check('Pause stops the clock',np===0,np+' steps'); await page.click('#play');
  // close-up pauses the planet, with a badge
  await page.evaluate(()=>document.querySelector('#views [data-v="close"]').click()); await s(800); const nc=await steps(2500);
  check('Close-up pauses the planet and says so',nc===0&&await page.evaluate(()=>!document.querySelector('.fr-pausebadge').hidden&&/paused/i.test(document.querySelector('.fr-pausebadge').textContent)),nc+' steps');

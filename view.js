@@ -101,7 +101,7 @@
   const blankTap = () => ({ ts: -1e9, cell: null, x: 0, y: 0, px: 0, py: 0 });
   /* F06: a pair lives inside one gesture stream. A drag, a pinch, a cancelled or lost touch, a new gesture, or a change
      of scale all end it, so a tap after any of those can never be answered for by the tap before it. */
-  function invalidateTapPair() { lastTap = blankTap(); }
+  function invalidateTapPair(why) { if (lastTap.cell) tapLog({ where: 'invalidate', why: why || null, dropped: lastTap }); lastTap = blankTap(); }
   function pairsWith(now, x, y) {
     if (!lastTap.cell) return false;
     const dt = now - lastTap.ts;
@@ -111,6 +111,11 @@
   const SCALE = { system: 0, globe: 1, surface: 2, town: 3, close: 3, cells: 3, ground: 4 };
   const isDeeper = (from, to) => (SCALE[to] || 0) > (SCALE[from] || 0);
   const cellFromPx = (px, py) => { const k = cellAtPx(px, py); return k >= 0 ? { i: k % planet.W, j: (k / planet.W) | 0 } : null; };
+  /* DIR-D250 §2: every write to lastTap, gated on window.__lsTapLog (off by default), so a pairing that answers to an
+     earlier tap can be read back instead of guessed at. The product does not read this anywhere. */
+  const tapLog = e => { if (!window.__lsTapLog) return; const r = cv.getBoundingClientRect();
+    (window.__lsTapLogData || (window.__lsTapLogData = [])).push(Object.assign({ view, tool, z: cam.tz, cx: cam.cx, cy: cam.cy,
+      cv: [cv.width, cv.height], rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }, e)); };
   let lastTap = blankTap();
   const gestureView = () => (view === 'surface' && tool === 'inspect') || view === 'globe';
   const pdist = () => { const a = [...ptrs.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
@@ -123,18 +128,18 @@
   cv.addEventListener('pointerdown', ev => {
     if (view === 'surface' && tool !== 'inspect') return pick(ev); /* the brush and the other tools act on the touch itself */
     ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
-    if (ptrs.size === 2) { pd = pdist(); pinchAcc = 1; g1 = null; invalidateTapPair(); return; } if (ptrs.size > 2) return;
+    if (ptrs.size === 2) { pd = pdist(); pinchAcc = 1; g1 = null; invalidateTapPair('second-finger'); return; } if (ptrs.size > 2) return;
     if (!gestureView()) return pick(ev);
     g1 = { x: ev.clientX, y: ev.clientY, cx: cam.tcx, cy: cam.tcy, lon: glon, lat: glat, moved: false }; });
   cv.addEventListener('pointermove', ev => {
     if (ptrs.has(ev.pointerId)) ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (ptrs.size === 2) { const d = pdist(); pinch(d / pd, pmid()); pd = d; return; }
     if (!gestureView()) { if (ev.buttons && ptrs.size <= 1) pick(ev); return; }
-    if (!g1) return; const dx = ev.clientX - g1.x, dy = ev.clientY - g1.y; if (!g1.moved && Math.hypot(dx, dy) < 7) return; if (!g1.moved) invalidateTapPair(); /* F06: a drag is not a tap */ g1.moved = true; const r = cv.getBoundingClientRect(), kx = cv.width / r.width;
+    if (!g1) return; const dx = ev.clientX - g1.x, dy = ev.clientY - g1.y; if (!g1.moved && Math.hypot(dx, dy) < 7) return; if (!g1.moved) invalidateTapPair('drag'); /* F06: a drag is not a tap */ g1.moved = true; const r = cv.getBoundingClientRect(), kx = cv.width / r.width;
     if (view === 'globe') { const R = gR() * r.width / cv.width; glon = g1.lon - dx / R; glat = Math.max(-1.4, Math.min(1.4, g1.lat + dy / R)); gdirty = true; draw(); return; }
     const sx = MS(), sy = sx; cam.tcx = g1.cx - dx * kx / (sx * cam.tz); cam.tcy = g1.cy - dy * kx / (sy * cam.tz); cam.cx = cam.tcx; cam.cy = cam.tcy; camFit(); cam.tcx = cam.cx; cam.tcy = cam.cy; draw(); });
   const endDrag = ev => { const had = ptrs.delete(ev.pointerId); const g = g1; if (ptrs.size === 0) g1 = null;
-    if (ev.type !== 'pointerup') invalidateTapPair(); /* F06: a cancelled touch is not a tap */
+    if (ev.type !== 'pointerup') invalidateTapPair('cancel'); /* F06: a cancelled touch is not a tap */
     if (!had || !gestureView() || !g || ptrs.size) return; if (g.moved || ev.type !== 'pointerup') return;
     const r = cv.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * cv.width, py = (ev.clientY - r.top) / r.height * cv.height;
     const cell = cellFromPx(px, py), now = ev.timeStamp;
@@ -142,6 +147,8 @@
        radius, inside the pair window on EVENT time, and inside the same gesture. The dive is then asked for with the
        FIRST tap's cell, and the descent is only recorded if the view really went deeper: recognition, request and
        commit are three separate things, so a refused or zoom-only request never shows up as a descent. */
+    tapLog({ where: 'end', client: [Math.round(ev.clientX), Math.round(ev.clientY)], px: Math.round(px), py: Math.round(py), cell, now,
+      pairs: pairsWith(now, ev.clientX, ev.clientY), age: now - lastTap.ts, held: lastTap.cell || null });
     if (pairsWith(now, ev.clientX, ev.clientY)) {
       const first = lastTap; lastTap = blankTap();
       const from = view;
@@ -155,7 +162,7 @@
   cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
   /* F04 (DIR-D204): a lost capture leaves no entry behind. A stuck pointer would make the next tap look like the second
      finger of a pinch, so the canvas releases exactly what a cancel releases. */
-  cv.addEventListener('lostpointercapture', ev => { const had = ptrs.delete(ev.pointerId); if (!had) return; /* an ordinary release already removed it: this is the implicit event that follows every up */ if (!ptrs.size) { g1 = null; pinchAcc = 1; } invalidateTapPair(); });
+  cv.addEventListener('lostpointercapture', ev => { const had = ptrs.delete(ev.pointerId); if (!had) return; /* an ordinary release already removed it: this is the implicit event that follows every up */ if (!ptrs.size) { g1 = null; pinchAcc = 1; } invalidateTapPair('lostcapture'); });
 
   /* first run: a short welcome, shown once */
   try { if (!localStorage.getItem('pl-welcomed')) $('welcome').hidden = false; } catch (e) { $('welcome').hidden = false; }

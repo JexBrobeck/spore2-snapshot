@@ -29,12 +29,21 @@
     modal.hidden = true;
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
+    /* FD-A11Y-001 (DIR-D251 §1): the dialog carries its own name — the message it is asking about — so it is announced
+       as a named dialog rather than as an unnamed one with a paragraph in it. No copy, behaviour or focus change. */
+    modal.setAttribute('aria-labelledby', 'fr-confirm-q');
     stage.appendChild(modal);
-    let confirmAction = null;
-    function closeConfirm() { modal.hidden = true; confirmAction = null; }
+    let confirmAction = null, confirmOpener = null;
+    function closeConfirm(restore) { modal.hidden = true; confirmAction = null;
+      const back = restore && confirmOpener; confirmOpener = null;
+      if (back && back.isConnected) { try { back.focus({ preventScroll: true }); } catch (e) {} } }
     function ask(q, actionLabel, onAction, stayLabel) {
       confirmAction = onAction;
-      modal.innerHTML = '<div class="fr-confirm-card"><b></b><p>' + esc(q) + '</p>' +
+      /* S-09: the dialog names the control that opened it, so closing can return the keyboard there. */
+      const a = document.activeElement;
+      if (a && a.closest && a !== modal && !modal.contains(a) && a.closest('[data-danger],[data-confirm]')) {
+        confirmOpener = a; try { a.dataset.lsOpener = '1'; } catch (e) {} }
+      modal.innerHTML = '<div class="fr-confirm-card"><b></b><p id="fr-confirm-q">' + esc(q) + '</p>' +
         '<div class="fr-confirm-row"><button type="button" data-cf="no">' + esc(stayLabel || 'Cancel') + '</button>' +
         '<button type="button" data-cf="yes">' + esc(actionLabel) + '</button></div></div>';
       modal.hidden = false;
@@ -45,10 +54,22 @@
       const b = ev.target.closest('[data-cf]');
       if (!b) return;
       const go = b.dataset.cf === 'yes', act = confirmAction;
-      closeConfirm();
+      /* DIR-D262 F10: Cancel returns the keyboard exactly where Escape does. The destructive action's own path is
+         untouched: it still closes without restoring focus, because focus belongs on whatever the action opens. */
+      closeConfirm(!go);
       if (go && act) act();
     });
-    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !modal.hidden) { ev.preventDefault(); closeConfirm(); } });
+    /* S-09: the modal owns Escape while it is open, and claims it in the capture phase so the tray or armed state
+       behind it cannot close first and take the opener's focus with it. */
+    document.addEventListener('keydown', ev => { if (ev.key !== 'Escape' || modal.hidden) return; ev.preventDefault(); ev.stopImmediatePropagation(); closeConfirm(true); }, true);
+    /* S-09: Tab stays inside the dialog while it is open. */
+    modal.addEventListener('keydown', ev => {
+      if (ev.key !== 'Tab') return;
+      const f = [...modal.querySelectorAll('button')].filter(b => !b.disabled);
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement), last = f.length - 1;
+      const n = ev.shiftKey ? (i <= 0 ? last : i - 1) : (i < 0 || i === last ? 0 : i + 1);
+      ev.preventDefault(); try { f[n].focus(); } catch (e) {} });
 
     /* ---------- CL-014: display-time grammar (recorded text is never rewritten) ---------- */
     const tidy = t => String(t == null ? '' : t)
@@ -234,12 +255,18 @@
       if (!p || !cv || !c) return;
       const W = p.W, H = p.H, MS = Math.max(cv.width / W, cv.height / H), s = MS * (c.z || z || 1);
       const rect = cv.getBoundingClientRect(), dpr = rect.width > 0 ? cv.width / rect.width : 1;   /* CSS ↔ backing buffer (DPR 2) */
+      /* LAYOUT-SHELL-001: on a phone the permanent chrome is the top line and the dock (SPEC-PHONE-LAYOUT-003 A1),
+         and the old bar, rail, card and column are inside trays — closed, they cover nothing. Read whichever of the
+         two layouts is on screen, so the landmass is framed in the area the player can actually see. */
       const topEl = document.querySelector('.fr-top'), railEl = document.querySelector('.fr-tools');
       const cardEl = document.querySelector('.fr-bottom'), colEl = document.querySelector('.fr-right');
-      const top = topEl ? Math.max(0, topEl.getBoundingClientRect().bottom) : 0;
-      const left = window.innerWidth <= 520 && railEl && railEl.offsetParent !== null ? Math.max(0, railEl.getBoundingClientRect().right) : 0;
-      const bottom = cardEl && cardEl.offsetParent !== null ? Math.max(0, window.innerHeight - cardEl.getBoundingClientRect().top) : 0;
-      const right = colEl && colEl.offsetParent !== null ? Math.max(0, window.innerWidth - colEl.getBoundingClientRect().left) : 0;
+      const shown = el => !!(el && el.offsetParent !== null);
+      const lineEl = document.querySelector('.ls-topl'), dockEl = document.querySelector('.ls-dock');
+      const top = Math.max(shown(topEl) ? topEl.getBoundingClientRect().bottom : 0, shown(lineEl) ? lineEl.getBoundingClientRect().bottom : 0);
+      const left = window.innerWidth <= 520 && shown(railEl) ? Math.max(0, railEl.getBoundingClientRect().right) : 0;
+      const bottom = Math.max(shown(cardEl) ? Math.max(0, window.innerHeight - cardEl.getBoundingClientRect().top) : 0,
+        shown(dockEl) ? Math.max(0, window.innerHeight - dockEl.getBoundingClientRect().top) : 0);
+      const right = shown(colEl) ? Math.max(0, window.innerWidth - colEl.getBoundingClientRect().left) : 0;
       if (!(s > 0)) return;
       const vx = (left + (window.innerWidth - right)) / 2 * dpr, vy = (top + (window.innerHeight - bottom)) / 2 * dpr;
       const i = ((k % W) + W) % W, j = (k / W) | 0;

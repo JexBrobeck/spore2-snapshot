@@ -1,0 +1,2137 @@
+{
+  "sha": "4dc39a8",
+  "fixture": "tests/fixtures/realms.s2w.txt",
+  "capturedAt": "2026-12-09T17:15:02.157Z",
+  "platform": "linux",
+  "browser": "chromium",
+  "browserBuild": "158.0.8127.107",
+  "runtime": "node v24.23.0",
+  "fixtureSha256": "43539b9b299693d51591b60e615245e72dd18257ab3aed5c179bcfe83fd8d65e",
+  "command": "run-layout-shell.js",
+  "viewports": {
+    "chromium:360x740": {
+      "viewport": "chromium:360x740",
+      "browser": "chromium",
+      "fixture": "tests/fixtures/realms.s2w.txt",
+      "fixtureHash": "c1e861343b75b2ef",
+      "camera": {
+        "cx": 54,
+        "cy": 51,
+        "z": 1.8,
+        "tz": 1.8
+      },
+      "dpr": 2,
+      "fonts": {
+        "faces": 0,
+        "chakra": true
+      },
+      "usable": {
+        "left": 0,
+        "top": 0,
+        "right": 360,
+        "bottom": 740,
+        "width": 360,
+        "height": 740,
+        "area": 266400,
+        "source": "visualViewport"
+      },
+      "area": {
+        "pct": 43.86,
+        "usable": {
+          "w": 360,
+          "h": 740,
+          "area": 266400,
+          "source": "visualViewport"
+        },
+        "world": {
+          "id": "map",
+          "verified": true,
+          "w": 360,
+          "h": 740
+        },
+        "boxArea": 266400,
+        "covered": 149555,
+        "freeInWorld": 116845,
+        "chrome": 50,
+        "permitted": 0,
+        "worst": [
+          {
+            "tag": "span#advicetext",
+            "name": "Woolback has 9 of 31 skills ",
+            "area": 22942,
+            "rect": {
+              "x": 18,
+              "y": 372,
+              "r": 87,
+              "b": 706,
+              "w": 69,
+              "h": 334
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div.fr-status",
+            "name": "Energy∞creative mode Planet ",
+            "area": 22005,
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "r": 181,
+              "b": 135,
+              "w": 173,
+              "h": 127
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div#views.row.seg",
+            "name": "View: solar system, globe, m",
+            "area": 19344,
+            "rect": {
+              "x": 166,
+              "y": 407,
+              "r": 352,
+              "b": 511,
+              "w": 186,
+              "h": 104
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div#advice.fr-advice.more",
+            "name": "Next: Woolback has 9 of 31 s",
+            "area": 19050,
+            "rect": {
+              "x": 8,
+              "y": 349,
+              "r": 158,
+              "b": 476,
+              "w": 150,
+              "h": 127
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div.fr-time",
+            "name": "PlayFast forward×1×1×4×16×64",
+            "area": 17888,
+            "rect": {
+              "x": 8,
+              "y": 141,
+              "r": 352,
+              "b": 193,
+              "w": 344,
+              "h": 52
+            },
+            "permitted": false,
+            "banner": false
+          }
+        ]
+      },
+      "c3": {
+        "clockRowH": 52,
+        "play": true,
+        "deep": true,
+        "speeds": 0,
+        "rate": false,
+        "recentPresent": false,
+        "recentOnScreen": false
+      },
+      "ca3": {
+        "welcomeTitle": true,
+        "welcomeStep4": false,
+        "welcomeNext": true,
+        "startWatching": true,
+        "viewSolar": true,
+        "viewGlobe": true,
+        "viewMap": true,
+        "viewCloseup": true,
+        "viewCells": false,
+        "copyStoragePits": true,
+        "copyTownPrefix": true,
+        "techWithinReach": true
+      },
+      "authority": {
+        "hash": "c4a965ae1dc906e3",
+        "bank": 300,
+        "year": 1544,
+        "rs": [
+          1970710855,
+          256440798,
+          -1387839222,
+          1488927291
+        ],
+        "view": "surface",
+        "why": null
+      },
+      "legacy": [
+        {
+          "id": "deep-time",
+          "marker": "speed",
+          "markerBefore": "false",
+          "markerAfter": "true",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "cd0d470497aa44e2",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "raise-tile",
+          "marker": "elev",
+          "markerBefore": -20040702.98,
+          "markerAfter": -20046916.29,
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "854fc41c9ff80627",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "water-up",
+          "marker": "water",
+          "markerBefore": "-6,0.6982",
+          "markerAfter": "-6,0.7182",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "3ec05d64566af298",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        }
+      ],
+      "chrome": [
+        {
+          "tag": "div.fr-banner.impact",
+          "name": "Woolback (land plant eater) ",
+          "area": 43238,
+          "rect": {
+            "x": 8,
+            "y": 233,
+            "r": 158,
+            "b": 521,
+            "w": 150,
+            "h": 288
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div.fr-status",
+          "name": "Energy∞creative mode Planet ",
+          "area": 22005,
+          "rect": {
+            "x": 8,
+            "y": 8,
+            "r": 181,
+            "b": 135,
+            "w": 173,
+            "h": 127
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div#views.row.seg",
+          "name": "View: solar system, globe, m",
+          "area": 19344,
+          "rect": {
+            "x": 166,
+            "y": 407,
+            "r": 352,
+            "b": 511,
+            "w": 186,
+            "h": 104
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div#advice.fr-advice.more",
+          "name": "Next: Woolback has 9 of 31 s",
+          "area": 19050,
+          "rect": {
+            "x": 8,
+            "y": 527,
+            "r": 158,
+            "b": 654,
+            "w": 150,
+            "h": 127
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div.fr-time",
+          "name": "PlayFast forward×1×1×4×16×64",
+          "area": 17888,
+          "rect": {
+            "x": 8,
+            "y": 141,
+            "r": 352,
+            "b": 193,
+            "w": 344,
+            "h": 52
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "span#advicetext",
+          "name": "Woolback has 9 of 31 skills ",
+          "area": 13051,
+          "rect": {
+            "x": 18,
+            "y": 550,
+            "r": 87,
+            "b": 884,
+            "w": 69,
+            "h": 334
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div.fr-icons",
+          "name": "Panels",
+          "area": 12852,
+          "rect": {
+            "x": 226,
+            "y": 8,
+            "r": 352,
+            "b": 110,
+            "w": 126,
+            "h": 102
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "canvas#minimap.fr-mini",
+          "name": "Minimap: the whole planet in",
+          "area": 8712,
+          "rect": {
+            "x": 220,
+            "y": 666,
+            "r": 352,
+            "b": 732,
+            "w": 132,
+            "h": 66
+          },
+          "permitted": false,
+          "banner": false
+        }
+      ]
+    },
+    "chromium:390x844": {
+      "viewport": "chromium:390x844",
+      "browser": "chromium",
+      "fixture": "tests/fixtures/realms.s2w.txt",
+      "fixtureHash": "c1e861343b75b2ef",
+      "camera": {
+        "cx": 54,
+        "cy": 51,
+        "z": 1.8,
+        "tz": 1.8
+      },
+      "dpr": 2,
+      "fonts": {
+        "faces": 0,
+        "chakra": true
+      },
+      "usable": {
+        "left": 0,
+        "top": 0,
+        "right": 390,
+        "bottom": 844,
+        "width": 390,
+        "height": 844,
+        "area": 329160,
+        "source": "visualViewport"
+      },
+      "area": {
+        "pct": 54.26,
+        "usable": {
+          "w": 390,
+          "h": 844,
+          "area": 329160,
+          "source": "visualViewport"
+        },
+        "world": {
+          "id": "map",
+          "verified": true,
+          "w": 390,
+          "h": 844
+        },
+        "boxArea": 329160,
+        "covered": 150543,
+        "freeInWorld": 178617,
+        "chrome": 50,
+        "permitted": 0,
+        "worst": [
+          {
+            "tag": "span#advicetext",
+            "name": "Woolback has 9 of 31 skills ",
+            "area": 24642,
+            "rect": {
+              "x": 18,
+              "y": 307,
+              "r": 115,
+              "b": 561,
+              "w": 97,
+              "h": 254
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div#advice.fr-advice.more",
+            "name": "Next: Woolback has 9 of 31 s",
+            "area": 22860,
+            "rect": {
+              "x": 8,
+              "y": 300,
+              "r": 188,
+              "b": 427,
+              "w": 180,
+              "h": 127
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div.fr-status",
+            "name": "Energy∞creative mode Planet ",
+            "area": 20716,
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "r": 195,
+              "b": 119,
+              "w": 187,
+              "h": 111
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div.fr-time",
+            "name": "PlayFast forward×1×1×4×16×64",
+            "area": 19448,
+            "rect": {
+              "x": 8,
+              "y": 125,
+              "r": 382,
+              "b": 177,
+              "w": 374,
+              "h": 52
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div#views.row.seg",
+            "name": "View: solar system, globe, m",
+            "area": 19344,
+            "rect": {
+              "x": 196,
+              "y": 391,
+              "r": 382,
+              "b": 495,
+              "w": 186,
+              "h": 104
+            },
+            "permitted": false,
+            "banner": false
+          }
+        ]
+      },
+      "c3": {
+        "clockRowH": 52,
+        "play": true,
+        "deep": true,
+        "speeds": 0,
+        "rate": false,
+        "recentPresent": false,
+        "recentOnScreen": false
+      },
+      "ca3": {
+        "welcomeTitle": true,
+        "welcomeStep4": false,
+        "welcomeNext": true,
+        "startWatching": true,
+        "viewSolar": true,
+        "viewGlobe": true,
+        "viewMap": true,
+        "viewCloseup": true,
+        "viewCells": false,
+        "copyStoragePits": true,
+        "copyTownPrefix": true,
+        "techWithinReach": true
+      },
+      "authority": {
+        "hash": "c4a965ae1dc906e3",
+        "bank": 300,
+        "year": 1544,
+        "rs": [
+          1970710855,
+          256440798,
+          -1387839222,
+          1488927291
+        ],
+        "view": "surface",
+        "why": null
+      },
+      "legacy": [
+        {
+          "id": "deep-time",
+          "marker": "speed",
+          "markerBefore": "false",
+          "markerAfter": "true",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "cd0d470497aa44e2",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "raise-tile",
+          "marker": "elev",
+          "markerBefore": -20040702.98,
+          "markerAfter": -20047191.66,
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "954a0b649b32fa60",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "water-up",
+          "marker": "water",
+          "markerBefore": "-6,0.6982",
+          "markerAfter": "-6,0.7182",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "3ec05d64566af298",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        }
+      ],
+      "chrome": [
+        {
+          "tag": "div.fr-banner.impact",
+          "name": "Woolback (land plant eater) ",
+          "area": 34335,
+          "rect": {
+            "x": 8,
+            "y": 217,
+            "r": 188,
+            "b": 408,
+            "w": 180,
+            "h": 191
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "span#advicetext",
+          "name": "Woolback has 9 of 31 skills ",
+          "area": 24642,
+          "rect": {
+            "x": 18,
+            "y": 421,
+            "r": 115,
+            "b": 675,
+            "w": 97,
+            "h": 254
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div#advice.fr-advice.more",
+          "name": "Next: Woolback has 9 of 31 s",
+          "area": 22860,
+          "rect": {
+            "x": 8,
+            "y": 414,
+            "r": 188,
+            "b": 541,
+            "w": 180,
+            "h": 127
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div.fr-status",
+          "name": "Energy∞creative mode Planet ",
+          "area": 20716,
+          "rect": {
+            "x": 8,
+            "y": 8,
+            "r": 195,
+            "b": 119,
+            "w": 187,
+            "h": 111
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div.fr-time",
+          "name": "PlayFast forward×1×1×4×16×64",
+          "area": 19448,
+          "rect": {
+            "x": 8,
+            "y": 125,
+            "r": 382,
+            "b": 177,
+            "w": 374,
+            "h": 52
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div#views.row.seg",
+          "name": "View: solar system, globe, m",
+          "area": 19344,
+          "rect": {
+            "x": 196,
+            "y": 391,
+            "r": 382,
+            "b": 495,
+            "w": 186,
+            "h": 104
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div.fr-icons",
+          "name": "Panels",
+          "area": 12852,
+          "rect": {
+            "x": 256,
+            "y": 8,
+            "r": 382,
+            "b": 110,
+            "w": 126,
+            "h": 102
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "canvas#minimap.fr-mini",
+          "name": "Minimap: the whole planet in",
+          "area": 8712,
+          "rect": {
+            "x": 250,
+            "y": 770,
+            "r": 382,
+            "b": 836,
+            "w": 132,
+            "h": 66
+          },
+          "permitted": false,
+          "banner": false
+        }
+      ]
+    },
+    "chromium:400x850": {
+      "viewport": "chromium:400x850",
+      "browser": "chromium",
+      "fixture": "tests/fixtures/realms.s2w.txt",
+      "fixtureHash": "c1e861343b75b2ef",
+      "camera": {
+        "cx": 54,
+        "cy": 51,
+        "z": 1.8,
+        "tz": 1.8
+      },
+      "dpr": 2,
+      "fonts": {
+        "faces": 0,
+        "chakra": true
+      },
+      "usable": {
+        "left": 0,
+        "top": 0,
+        "right": 400,
+        "bottom": 850,
+        "width": 400,
+        "height": 850,
+        "area": 340000,
+        "source": "visualViewport"
+      },
+      "area": {
+        "pct": 55.82,
+        "usable": {
+          "w": 400,
+          "h": 850,
+          "area": 340000,
+          "source": "visualViewport"
+        },
+        "world": {
+          "id": "map",
+          "verified": true,
+          "w": 400,
+          "h": 850
+        },
+        "boxArea": 340000,
+        "covered": 150226,
+        "freeInWorld": 189774,
+        "chrome": 50,
+        "permitted": 0,
+        "worst": [
+          {
+            "tag": "div#advice.fr-advice.more",
+            "name": "Next: Woolback has 9 of 31 s",
+            "area": 24130,
+            "rect": {
+              "x": 8,
+              "y": 300,
+              "r": 198,
+              "b": 427,
+              "w": 190,
+              "h": 127
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "span#advicetext",
+            "name": "Woolback has 9 of 31 skills ",
+            "area": 22428,
+            "rect": {
+              "x": 18,
+              "y": 307,
+              "r": 127,
+              "b": 513,
+              "w": 109,
+              "h": 206
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div.fr-status",
+            "name": "Energy∞creative mode Planet ",
+            "area": 21249,
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "r": 200,
+              "b": 119,
+              "w": 192,
+              "h": 111
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div.fr-time",
+            "name": "PlayFast forward×1×1×4×16×64",
+            "area": 19968,
+            "rect": {
+              "x": 8,
+              "y": 125,
+              "r": 392,
+              "b": 177,
+              "w": 384,
+              "h": 52
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div#views.row.seg",
+            "name": "View: solar system, globe, m",
+            "area": 19344,
+            "rect": {
+              "x": 206,
+              "y": 391,
+              "r": 392,
+              "b": 495,
+              "w": 186,
+              "h": 104
+            },
+            "permitted": false,
+            "banner": false
+          }
+        ]
+      },
+      "c3": {
+        "clockRowH": 52,
+        "play": true,
+        "deep": true,
+        "speeds": 0,
+        "rate": false,
+        "recentPresent": false,
+        "recentOnScreen": false
+      },
+      "ca3": {
+        "welcomeTitle": true,
+        "welcomeStep4": false,
+        "welcomeNext": true,
+        "startWatching": true,
+        "viewSolar": true,
+        "viewGlobe": true,
+        "viewMap": true,
+        "viewCloseup": true,
+        "viewCells": false,
+        "copyStoragePits": true,
+        "copyTownPrefix": true,
+        "techWithinReach": true
+      },
+      "authority": {
+        "hash": "c4a965ae1dc906e3",
+        "bank": 300,
+        "year": 1544,
+        "rs": [
+          1970710855,
+          256440798,
+          -1387839222,
+          1488927291
+        ],
+        "view": "surface",
+        "why": null
+      },
+      "legacy": [
+        {
+          "id": "deep-time",
+          "marker": "speed",
+          "markerBefore": "false",
+          "markerAfter": "true",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "cd0d470497aa44e2",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "raise-tile",
+          "marker": "elev",
+          "markerBefore": -20040702.98,
+          "markerAfter": -20047191.66,
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "954a0b649b32fa60",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "water-up",
+          "marker": "water",
+          "markerBefore": "-6,0.6982",
+          "markerAfter": "-6,0.7182",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "3ec05d64566af298",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        }
+      ],
+      "chrome": [
+        {
+          "tag": "div#advice.fr-advice.more",
+          "name": "Next: Woolback has 9 of 31 s",
+          "area": 24130,
+          "rect": {
+            "x": 8,
+            "y": 251,
+            "r": 198,
+            "b": 378,
+            "w": 190,
+            "h": 127
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "span#advicetext",
+          "name": "Woolback has 9 of 31 skills ",
+          "area": 22428,
+          "rect": {
+            "x": 18,
+            "y": 258,
+            "r": 127,
+            "b": 464,
+            "w": 109,
+            "h": 206
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div.fr-status",
+          "name": "Energy∞creative mode Planet ",
+          "area": 21249,
+          "rect": {
+            "x": 8,
+            "y": 8,
+            "r": 200,
+            "b": 119,
+            "w": 192,
+            "h": 111
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div.fr-time",
+          "name": "PlayFast forward×1×1×4×16×64",
+          "area": 19968,
+          "rect": {
+            "x": 8,
+            "y": 125,
+            "r": 392,
+            "b": 177,
+            "w": 384,
+            "h": 52
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div#views.row.seg",
+          "name": "View: solar system, globe, m",
+          "area": 19344,
+          "rect": {
+            "x": 206,
+            "y": 391,
+            "r": 392,
+            "b": 495,
+            "w": 186,
+            "h": 104
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div.fr-icons",
+          "name": "Panels",
+          "area": 12852,
+          "rect": {
+            "x": 266,
+            "y": 8,
+            "r": 392,
+            "b": 110,
+            "w": 126,
+            "h": 102
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "canvas#minimap.fr-mini",
+          "name": "Minimap: the whole planet in",
+          "area": 8712,
+          "rect": {
+            "x": 260,
+            "y": 776,
+            "r": 392,
+            "b": 842,
+            "w": 132,
+            "h": 66
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "button.fr-story",
+          "name": "Famine at Dracor: about 14% ",
+          "area": 7447,
+          "rect": {
+            "x": 218,
+            "y": 129,
+            "r": 387,
+            "b": 173,
+            "w": 169,
+            "h": 44
+          },
+          "permitted": false,
+          "banner": false
+        }
+      ]
+    },
+    "chromium:412x915": {
+      "viewport": "chromium:412x915",
+      "browser": "chromium",
+      "fixture": "tests/fixtures/realms.s2w.txt",
+      "fixtureHash": "c1e861343b75b2ef",
+      "camera": {
+        "cx": 54,
+        "cy": 51,
+        "z": 1.8,
+        "tz": 1.8
+      },
+      "dpr": 2,
+      "fonts": {
+        "faces": 0,
+        "chakra": true
+      },
+      "usable": {
+        "left": 0,
+        "top": 0,
+        "right": 412,
+        "bottom": 915,
+        "width": 412,
+        "height": 915,
+        "area": 376980,
+        "source": "visualViewport"
+      },
+      "area": {
+        "pct": 60.27,
+        "usable": {
+          "w": 412,
+          "h": 915,
+          "area": 376980,
+          "source": "visualViewport"
+        },
+        "world": {
+          "id": "map",
+          "verified": true,
+          "w": 412,
+          "h": 915
+        },
+        "boxArea": 376980,
+        "covered": 149758,
+        "freeInWorld": 227222,
+        "chrome": 50,
+        "permitted": 0,
+        "worst": [
+          {
+            "tag": "div#advice.fr-advice.more",
+            "name": "Next: Woolback has 9 of 31 s",
+            "area": 25654,
+            "rect": {
+              "x": 8,
+              "y": 284,
+              "r": 210,
+              "b": 411,
+              "w": 202,
+              "h": 127
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "span#advicetext",
+            "name": "Woolback has 9 of 31 skills ",
+            "area": 22850,
+            "rect": {
+              "x": 18,
+              "y": 291,
+              "r": 138,
+              "b": 481,
+              "w": 120,
+              "h": 190
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div.fr-status",
+            "name": "Energy∞creative mode Planet ",
+            "area": 21885,
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "r": 206,
+              "b": 119,
+              "w": 198,
+              "h": 111
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div.fr-time",
+            "name": "PlayFast forward×1×1×4×16×64",
+            "area": 20592,
+            "rect": {
+              "x": 8,
+              "y": 125,
+              "r": 404,
+              "b": 177,
+              "w": 396,
+              "h": 52
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div#views.row.seg",
+            "name": "View: solar system, globe, m",
+            "area": 19344,
+            "rect": {
+              "x": 218,
+              "y": 391,
+              "r": 404,
+              "b": 495,
+              "w": 186,
+              "h": 104
+            },
+            "permitted": false,
+            "banner": false
+          }
+        ]
+      },
+      "c3": {
+        "clockRowH": 52,
+        "play": true,
+        "deep": true,
+        "speeds": 0,
+        "rate": false,
+        "recentPresent": false,
+        "recentOnScreen": false
+      },
+      "ca3": {
+        "welcomeTitle": true,
+        "welcomeStep4": false,
+        "welcomeNext": true,
+        "startWatching": true,
+        "viewSolar": true,
+        "viewGlobe": true,
+        "viewMap": true,
+        "viewCloseup": true,
+        "viewCells": false,
+        "copyStoragePits": true,
+        "copyTownPrefix": true,
+        "techWithinReach": true
+      },
+      "authority": {
+        "hash": "c4a965ae1dc906e3",
+        "bank": 300,
+        "year": 1544,
+        "rs": [
+          1970710855,
+          256440798,
+          -1387839222,
+          1488927291
+        ],
+        "view": "surface",
+        "why": null
+      },
+      "legacy": [
+        {
+          "id": "deep-time",
+          "marker": "speed",
+          "markerBefore": "false",
+          "markerAfter": "true",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "cd0d470497aa44e2",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "raise-tile",
+          "marker": "elev",
+          "markerBefore": -20040702.98,
+          "markerAfter": -20047769.48,
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "927d12e2e7e739f3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "water-up",
+          "marker": "water",
+          "markerBefore": "-6,0.6982",
+          "markerAfter": "-6,0.7182",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "3ec05d64566af298",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        }
+      ],
+      "chrome": [
+        {
+          "tag": "canvas#map",
+          "name": "World map of the simulated p",
+          "area": 8712,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "r": 412,
+            "b": 915,
+            "w": 412,
+            "h": 915
+          },
+          "permitted": false,
+          "banner": false
+        }
+      ]
+    },
+    "chromium:430x932": {
+      "viewport": "chromium:430x932",
+      "browser": "chromium",
+      "fixture": "tests/fixtures/realms.s2w.txt",
+      "fixtureHash": "c1e861343b75b2ef",
+      "camera": {
+        "cx": 54,
+        "cy": 51,
+        "z": 1.8,
+        "tz": 1.8
+      },
+      "dpr": 2,
+      "fonts": {
+        "faces": 0,
+        "chakra": true
+      },
+      "usable": {
+        "left": 0,
+        "top": 0,
+        "right": 430,
+        "bottom": 932,
+        "width": 430,
+        "height": 932,
+        "area": 400760,
+        "source": "visualViewport"
+      },
+      "area": {
+        "pct": 62.2,
+        "usable": {
+          "w": 430,
+          "h": 932,
+          "area": 400760,
+          "source": "visualViewport"
+        },
+        "world": {
+          "id": "map",
+          "verified": true,
+          "w": 430,
+          "h": 932
+        },
+        "boxArea": 400760,
+        "covered": 151490,
+        "freeInWorld": 249270,
+        "chrome": 50,
+        "permitted": 0,
+        "worst": [
+          {
+            "tag": "div#advice.fr-advice.more",
+            "name": "Next: Woolback has 9 of 31 s",
+            "area": 27940,
+            "rect": {
+              "x": 8,
+              "y": 283,
+              "r": 228,
+              "b": 410,
+              "w": 220,
+              "h": 127
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div.fr-status",
+            "name": "Energy∞creative mode Planet ",
+            "area": 22738,
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "r": 214,
+              "b": 118,
+              "w": 206,
+              "h": 110
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div.fr-time",
+            "name": "PlayFast forward×1×1×4×16×64",
+            "area": 21528,
+            "rect": {
+              "x": 8,
+              "y": 124,
+              "r": 422,
+              "b": 176,
+              "w": 414,
+              "h": 52
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "span#advicetext",
+            "name": "Woolback has 9 of 31 skills ",
+            "area": 21276,
+            "rect": {
+              "x": 18,
+              "y": 290,
+              "r": 153,
+              "b": 448,
+              "w": 135,
+              "h": 158
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div#views.row.seg",
+            "name": "View: solar system, globe, m",
+            "area": 19344,
+            "rect": {
+              "x": 236,
+              "y": 390,
+              "r": 422,
+              "b": 494,
+              "w": 186,
+              "h": 104
+            },
+            "permitted": false,
+            "banner": false
+          }
+        ]
+      },
+      "c3": {
+        "clockRowH": 52,
+        "play": true,
+        "deep": true,
+        "speeds": 0,
+        "rate": false,
+        "recentPresent": false,
+        "recentOnScreen": false
+      },
+      "ca3": {
+        "welcomeTitle": true,
+        "welcomeStep4": false,
+        "welcomeNext": true,
+        "startWatching": true,
+        "viewSolar": true,
+        "viewGlobe": true,
+        "viewMap": true,
+        "viewCloseup": true,
+        "viewCells": false,
+        "copyStoragePits": true,
+        "copyTownPrefix": true,
+        "techWithinReach": true
+      },
+      "authority": {
+        "hash": "c4a965ae1dc906e3",
+        "bank": 300,
+        "year": 1544,
+        "rs": [
+          1970710855,
+          256440798,
+          -1387839222,
+          1488927291
+        ],
+        "view": "surface",
+        "why": null
+      },
+      "legacy": [
+        {
+          "id": "deep-time",
+          "marker": "speed",
+          "markerBefore": "false",
+          "markerAfter": "true",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "cd0d470497aa44e2",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "raise-tile",
+          "marker": "elev",
+          "markerBefore": -20040702.98,
+          "markerAfter": -20047769.48,
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "927d12e2e7e739f3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "water-up",
+          "marker": "water",
+          "markerBefore": "-6,0.6982",
+          "markerAfter": "-6,0.7182",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "3ec05d64566af298",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        }
+      ],
+      "chrome": [
+        {
+          "tag": "canvas#map",
+          "name": "World map of the simulated p",
+          "area": 8712,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "r": 430,
+            "b": 932,
+            "w": 430,
+            "h": 932
+          },
+          "permitted": false,
+          "banner": false
+        }
+      ]
+    },
+    "chromium:1400x850": {
+      "viewport": "chromium:1400x850",
+      "browser": "chromium",
+      "fixture": "tests/fixtures/realms.s2w.txt",
+      "fixtureHash": "c1e861343b75b2ef",
+      "camera": {
+        "cx": 54,
+        "cy": 51,
+        "z": 1.8,
+        "tz": 1.8
+      },
+      "dpr": 2,
+      "fonts": {
+        "faces": 0,
+        "chakra": true
+      },
+      "usable": {
+        "left": 0,
+        "top": 0,
+        "right": 1400,
+        "bottom": 850,
+        "width": 1400,
+        "height": 850,
+        "area": 1190000,
+        "source": "visualViewport"
+      },
+      "area": {
+        "pct": 79.46,
+        "usable": {
+          "w": 1400,
+          "h": 850,
+          "area": 1190000,
+          "source": "visualViewport"
+        },
+        "world": {
+          "id": "map",
+          "verified": true,
+          "w": 1400,
+          "h": 850
+        },
+        "boxArea": 1190000,
+        "covered": 244417,
+        "freeInWorld": 945583,
+        "chrome": 68,
+        "permitted": 0,
+        "worst": [
+          {
+            "tag": "div.fr-time",
+            "name": "PlayFast forward×1×1×4×16×64",
+            "area": 88742,
+            "rect": {
+              "x": 273,
+              "y": 8,
+              "r": 1116,
+              "b": 113,
+              "w": 843,
+              "h": 105
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div.fr-status",
+            "name": "Energy∞creative mode Planet ",
+            "area": 27295,
+            "rect": {
+              "x": 8,
+              "y": 8,
+              "r": 267,
+              "b": 113,
+              "w": 259,
+              "h": 105
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div#advice.fr-advice.more",
+            "name": "Next: Woolback has 9 of 31 s",
+            "area": 24000,
+            "rect": {
+              "x": 8,
+              "y": 120,
+              "r": 408,
+              "b": 180,
+              "w": 400,
+              "h": 60
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "span#advicetext",
+            "name": "Woolback has 9 of 31 skills ",
+            "area": 21898,
+            "rect": {
+              "x": 18,
+              "y": 127,
+              "r": 371,
+              "b": 189,
+              "w": 353,
+              "h": 62
+            },
+            "permitted": false,
+            "banner": false
+          },
+          {
+            "tag": "div.fr-tools",
+            "name": "Map tools",
+            "area": 21216,
+            "rect": {
+              "x": 8,
+              "y": 176,
+              "r": 56,
+              "b": 618,
+              "w": 48,
+              "h": 442
+            },
+            "permitted": false,
+            "banner": false
+          }
+        ]
+      },
+      "c3": {
+        "clockRowH": 105,
+        "play": true,
+        "deep": true,
+        "speeds": 4,
+        "rate": true,
+        "recentPresent": true,
+        "recentOnScreen": true
+      },
+      "ca3": {
+        "welcomeTitle": true,
+        "welcomeStep4": false,
+        "welcomeNext": true,
+        "startWatching": true,
+        "viewSolar": true,
+        "viewGlobe": true,
+        "viewMap": true,
+        "viewCloseup": true,
+        "viewCells": false,
+        "copyStoragePits": true,
+        "copyTownPrefix": true,
+        "techWithinReach": true
+      },
+      "authority": {
+        "hash": "c4a965ae1dc906e3",
+        "bank": 300,
+        "year": 1544,
+        "rs": [
+          1970710855,
+          256440798,
+          -1387839222,
+          1488927291
+        ],
+        "view": "surface",
+        "why": null
+      },
+      "legacy": [
+        {
+          "id": "deep-time",
+          "marker": "speed",
+          "markerBefore": "false",
+          "markerAfter": "true",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "cd0d470497aa44e2",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "raise-tile",
+          "marker": "elev",
+          "markerBefore": -20040702.98,
+          "markerAfter": -20046817.16,
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "88d81fa5c7c84e7f",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        },
+        {
+          "id": "water-up",
+          "marker": "water",
+          "markerBefore": "-6,0.6982",
+          "markerAfter": "-6,0.7182",
+          "effect": true,
+          "ran": true,
+          "changed": true,
+          "before": {
+            "hash": "4a4947045be1d5b3",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          },
+          "after": {
+            "hash": "3ec05d64566af298",
+            "bank": 300,
+            "year": 1542,
+            "rs": [
+              1466922199,
+              1641493252,
+              -704410800,
+              1488870207
+            ],
+            "view": "surface",
+            "why": null
+          }
+        }
+      ],
+      "chrome": [
+        {
+          "tag": "div.fr-time",
+          "name": "PlayFast forward×1×1×4×16×64",
+          "area": 88742,
+          "rect": {
+            "x": 273,
+            "y": 8,
+            "r": 1116,
+            "b": 113,
+            "w": 843,
+            "h": 105
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div.fr-status",
+          "name": "Energy∞creative mode Planet ",
+          "area": 27295,
+          "rect": {
+            "x": 8,
+            "y": 8,
+            "r": 267,
+            "b": 113,
+            "w": 259,
+            "h": 105
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div#advice.fr-advice.more",
+          "name": "Next: Woolback has 9 of 31 s",
+          "area": 24000,
+          "rect": {
+            "x": 8,
+            "y": 141,
+            "r": 408,
+            "b": 201,
+            "w": 400,
+            "h": 60
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "span#advicetext",
+          "name": "Woolback has 9 of 31 skills ",
+          "area": 21898,
+          "rect": {
+            "x": 18,
+            "y": 148,
+            "r": 371,
+            "b": 210,
+            "w": 353,
+            "h": 62
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "button.fr-story",
+          "name": "Famine at Dracor: about 14% ",
+          "area": 21080,
+          "rect": {
+            "x": 455,
+            "y": 74,
+            "r": 1075,
+            "b": 108,
+            "w": 620,
+            "h": 34
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div#views.row.seg",
+          "name": "View: solar system, globe, m",
+          "area": 21000,
+          "rect": {
+            "x": 1182,
+            "y": 307,
+            "r": 1392,
+            "b": 407,
+            "w": 210,
+            "h": 100
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div.fr-tools",
+          "name": "Map tools",
+          "area": 20208,
+          "rect": {
+            "x": 8,
+            "y": 197,
+            "r": 56,
+            "b": 618,
+            "w": 48,
+            "h": 421
+          },
+          "permitted": false,
+          "banner": false
+        },
+        {
+          "tag": "div.fr-icons",
+          "name": "Panels",
+          "area": 14580,
+          "rect": {
+            "x": 1122,
+            "y": 8,
+            "r": 1392,
+            "b": 62,
+            "w": 270,
+            "h": 54
+          },
+          "permitted": false,
+          "banner": false
+        }
+      ]
+    }
+  }
+}

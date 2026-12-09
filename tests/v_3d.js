@@ -8,6 +8,7 @@
 // renderer touching the world. Both were test defects: production code is unchanged. The test now enters each view it
 // means to test, asserts it is there first, and pauses the planet while proving the pause stopped the clock rather than
 // trusting the button's label.
+const { openTray } = require('./trays.js');
 module.exports = async (page, log) => {
   const s = ms => new Promise(r => setTimeout(r, ms));
   let pass = 0, fail = 0;
@@ -38,6 +39,7 @@ module.exports = async (page, log) => {
   const before = await lit();
   check('The 2D map has a drawn frame before 3D is asked for', before > 100, '> 100 lit pixels', before);
 
+  await openTray(page, 'atlas');
   await page.click('#btn3d');
   await s(4500);
   const on = await page.evaluate(() => ({ active: window.__vis3d.active(), cls: document.body.classList.contains('using3d'), buf: window.__vis3d.buffer(), info: window.__vis3d.info(), view: window.__sys().view, err: !!window.__vis3d.lost() }));

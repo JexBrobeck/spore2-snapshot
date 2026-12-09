@@ -31,6 +31,9 @@
 
   // ---------- explanations ----------
   const NONE = 'No clear cause recorded: the numbers the game keeps do not show what drove this.';
+  /* DIR-D269 R05 wording: an unattributed notice says no cause is recorded FOR THIS NOTICE. It never claims that none
+     exists — only that nothing was written down for this one when it happened. */
+  const UNRECORDED = 'cause not recorded for this notice: nothing in the cause ledger was written for it when it happened.';
   /* the habitat-mates of an animal lineage in the last record: [ids of the same diet, of predators, of prey] */
   function mates(P, id, info) {
     const last = H(P)[H(P).length - 1] || {}, ids = Object.keys(last.a || {}).map(Number).filter(x => x !== id), same = [], pred = [], prey = [];
@@ -141,6 +144,16 @@
 
   // ---------- the cause ledger (build 61) ----------
   const LG = () => window.Ledger || null;
+  /* DIR-D266 D: a world's own token. A ledger id is stable inside the world that wrote it and means nothing in another,
+     where the same number may name a different event, so every subject records which world produced it and nothing is
+     resolved across a replacement. The token is non-enumerable, so it never reaches a save. */
+  let worldSeq = 0;
+  function worldOf(P) {
+    if (!P || typeof P !== 'object') return null;
+    if (P.__w === undefined) { try { Object.defineProperty(P, '__w', { value: 'w' + (++worldSeq), enumerable: false, configurable: true }); } catch (e) { return null; } }
+    return P.__w;
+  }
+  const elsewhere = (P, sub) => !!(sub && sub.w !== undefined && sub.w !== null && sub.w !== worldOf(P));
   /* one entry's recorded causes as a step: the words of each cause, and the measured ones as evidence */
   function ledgerStep(role, e) {
     const ev = [], words = [];
@@ -178,6 +191,7 @@
   }
   function fromLedger(P, sub, n) {
     const L = LG(); if (!L || !P || !P.ledger) return null;
+    if (elsewhere(P, sub)) return null; /* an id from another world is not this world's event */
     const yr = P.year;
     if (sub.type === 'event') { const e = L.get(P, sub.id); if (!e) return null; return { title: e.text, observation: `In year ${e.y}`, steps: ledgerSteps(P, e, 3), recorded: true, told: toldOf(P, e.id) }; }
     if (sub.type === 'war') { const e = L.last(P, x => x.k === 'war' && x.d && x.d.war === sub.id); if (!e) return null; const w = (P.wars || []).find(x => x.id === sub.id);
@@ -201,6 +215,9 @@
     n = n || 10;
     if (!P || !sub) return { title: '', none: NONE, steps: [] };
     { const r = fromLedger(P, sub, n); if (r) return r; } /* build 61: what was recorded when it happened comes first */
+    /* DIR-D266 D: an id from another world, or an event with nothing left in the ledger, is not explained by whatever
+       now carries that number: it is reported as not recorded, which is what is true. */
+    if (sub.type === 'event' || elsewhere(P, sub)) return { title: '', observation: '', steps: [], none: UNRECORDED };
     const ex = explainInferred(P, sub, n);
     if (ex && !ex.recorded) ex.inferred = true;
     return ex;
@@ -336,6 +353,21 @@
     return null;
   }
   function whyForText(text) { const P = window.__planet, sub = subjectForText(P, text); if (!sub) { return showNone(text); } return show(sub, text); }
+  /* DIR-D262 D: a recorded event is opened by its own stable ledger id. Two events whose words are identical are still two
+     events, so nothing here ever maps words back to a subject — the id decides, and only the id. */
+  function whyById(id, lead, w) {
+    const P = window.__planet, e = (window.Ledger && window.Ledger.get) ? window.Ledger.get(P, +id) : null;
+    if (!e || (w !== undefined && w !== null && w !== worldOf(P))) return showUnrecorded(lead);
+    return show({ type: 'event', id: e.id, w: worldOf(P) }, lead || e.text);
+  }
+  /* nothing was recorded for this when it happened: say so with those words rather than inventing a cause */
+  function showUnrecorded(text) {
+    const ex = { title: 'Why?', observation: text, steps: [], none: UNRECORDED };
+    if (!ov) show(null);
+    ov.innerHTML = `<div class="st-card">${render(ex)}</div>`; ov.hidden = false;
+    window.__lastWhy = { sub: null, ex };
+    return ex;
+  }
   function showNone(text) { const ex = { title: 'Why?', observation: text, steps: [], none: NONE }; if (!ov) show(null); ov.innerHTML = `<div class="st-card">${render(ex)}</div>`; ov.hidden = false; window.__lastWhy = { sub: null, ex }; return ex; }
 
   // ---------- Why? buttons on cards and readouts; ground taps ----------
@@ -368,5 +400,5 @@
   setInterval(() => { if (window.__fingerBusy && window.__fingerBusy()) return; const s = window.__sys && __sys(); if (s && window.__onViewStory) { if (s.view !== tick.v) { tick.v = s.view; window.__onViewStory(s.view); } } }, 700);
 
   setInterval(() => { if (window.__fingerBusy && window.__fingerBusy()) return; tick(); }, 1500);
-  window.Story = { candidates, explain: explainSubject, fromLedger, show, whyForText, subjectForText, pick, evText, get, H, tick, reset: () => { cur = null; curAt = 0; shown.clear(); } };
+  window.Story = { candidates, explain: explainSubject, fromLedger, show, whyForText, whyById, worldOf, showNone, showUnrecorded, subjectForText, pick, evText, get, H, tick, reset: () => { cur = null; curAt = 0; shown.clear(); } };
 })();

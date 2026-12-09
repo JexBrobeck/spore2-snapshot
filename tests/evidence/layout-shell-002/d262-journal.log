@@ -1,0 +1,11 @@
+PASS LS-JOURNAL-F01 entries keep the recorded event stable ledger id — {"entries":[{"id":"e1","lid":902,"text":"The same words were shown twice.","sub":{"type":"event","id":902}},{"id":"e2","lid":901,"text":"The same words were shown twice.","sub":{"type":"event","id":901}}],"rows":[{"lid":"902","text":"The same words were shown twice."},{"lid":"901","text":"The same words were shown twice."}]}
+PASS LS-JOURNAL-F01 entries keep a structured subject, not just words — [{"id":"e1","lid":902,"text":"The same words were shown twice.","sub":{"type":"event","id":902}},{"id":"e2","lid":901,"text":"The same words were shown twice.","sub":{"type":"event","id":901}}]
+PASS LS-JOURNAL-F01 two events with identical text resolve to different causes — {"a":{"id":902,"title":"The same words were shown twice."},"b":{"id":901,"title":"The same words were shown twice."}}
+PASS LS-JOURNAL-F01 the same ids resolve correctly after navigation — {"a":902,"b":901}
+PASS LS-JOURNAL-F01 ids survive world replacement and still resolve apart — {"entries":[{"lid":904,"sub":904},{"lid":903,"sub":903}],"a":904,"b":903}
+PASS LS-JOURNAL-F01 an entry with nothing recorded says the cause was not recorded — {"entry":{"id":"b5","lid":null,"text":"The quiet season passed without a nameable cause.","sub":null},"body":"Why?\nClose\nWHAT HAPPENED\nThe quiet season passed without a nameable cause.\n\ncause not recorded: nothing in the cause ledger was written for this when it happene"}
+PASS LS-JOURNAL-F02 hostile words are set as text and as an attribute, never parsed — {"text":"He said \"the <b>war</b> ended\" & <img src=x onerror=\"window.","label":"Why? He said \"the <b>war</b> ended\" & <img src=x onerror=\"window.__pwned=1\"> — twice. (opens the story)","markup":false,"pwned":false,"children":2,"entry":{"id":"b8","lid":null,"text":"He said \"the <b>war</b> ended\" & <img src=x onerror=\"window.__pwned=1\"> — twice.","sub":null}}
+PASS LS-JOURNAL-F01 plant: a Why? that opens one subject for both rows is caught — {"one":905,"two":905}
+8 passed, 0 failed
+page errors: none
+runner: 8 passed, 0 failed (returned counts) — ok: every check passed

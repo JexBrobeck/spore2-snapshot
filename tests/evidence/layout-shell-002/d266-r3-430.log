@@ -1,0 +1,65 @@
+PASS A two-stage tool says cancelling cannot undo an effect already made — Move land is armed: the next tap changes the world. Cancelling now stops the remaining tap; it cannot undo a land move already made.
+PASS The phone shell is on at 430px — {"w":430,"shell":true}
+PASS No 2-D overlap between the top line and the dock at 430px — {"T":{"l":0,"t":0,"r":430,"b":44,"w":430,"h":44},"D":{"l":0,"t":793,"r":430,"b":850,"w":430,"h":57},"M":{"l":0,"t":0,"r":430,"b":850,"w":430,"h":850}}
+PASS Rect intersection detects an overlap at 430px (positive control)
+PASS Rect intersection ignores a separated pair at 430px (negative control)
+PASS The top line and the dock are fully inside the viewport at 430px — {"top":true,"dock":true}
+PASS Neither resting surface clips its content at 430px — {"top":false,"dock":false}
+PASS The map keeps a clear band between the top line and the dock at 430px — {"band":749,"map":{"l":0,"t":0,"r":430,"b":850,"w":430,"h":850}}
+PASS The phone shell is on at 400px — {"w":400,"shell":true}
+PASS No 2-D overlap between the top line and the dock at 400px — {"T":{"l":0,"t":0,"r":400,"b":44,"w":400,"h":44},"D":{"l":0,"t":793,"r":400,"b":850,"w":400,"h":57},"M":{"l":0,"t":0,"r":400,"b":850,"w":400,"h":850}}
+PASS Rect intersection detects an overlap at 400px (positive control)
+PASS Rect intersection ignores a separated pair at 400px (negative control)
+PASS The top line and the dock are fully inside the viewport at 400px — {"top":true,"dock":true}
+PASS Neither resting surface clips its content at 400px — {"top":false,"dock":false}
+PASS The map keeps a clear band between the top line and the dock at 400px — {"band":749,"map":{"l":0,"t":0,"r":400,"b":850,"w":400,"h":850}}
+PASS The phone shell is on at 360px — {"w":360,"shell":true}
+PASS No 2-D overlap between the top line and the dock at 360px — {"T":{"l":0,"t":0,"r":360,"b":44,"w":360,"h":44},"D":{"l":0,"t":793,"r":360,"b":850,"w":360,"h":57},"M":{"l":0,"t":0,"r":360,"b":850,"w":360,"h":850}}
+PASS Rect intersection detects an overlap at 360px (positive control)
+PASS Rect intersection ignores a separated pair at 360px (negative control)
+PASS The top line and the dock are fully inside the viewport at 360px — {"top":true,"dock":true}
+PASS Neither resting surface clips its content at 360px — {"top":false,"dock":false}
+PASS The map keeps a clear band between the top line and the dock at 360px — {"band":749,"map":{"l":0,"t":0,"r":360,"b":850,"w":360,"h":850}}
+NOTE 360px resting geometry: top line and dock both fit {"top":false,"dock":false}
+PASS Clean case before the plants: the resting surfaces are clear — {"T":{"l":0,"t":0,"r":430,"b":44,"w":430,"h":44},"D":{"l":0,"t":793,"r":430,"b":850,"w":430,"h":57},"M":{"l":0,"t":0,"r":430,"b":850,"w":430,"h":850}}
+PASS Planted overlap: the dock forced up over the top line is detected by the same detector — {"introduced":true,"before":false,"detected":true,"rects":{"T":{"l":0,"t":0,"r":430,"b":44},"D":{"l":0,"t":20,"r":430,"b":77}}}
+PASS Planted overlap: restoring the dock brings the clean verdict back — {"T":{"l":0,"t":0,"r":430,"b":44,"w":430,"h":44},"D":{"l":0,"t":793,"r":430,"b":850,"w":430,"h":57},"M":{"l":0,"t":0,"r":430,"b":850,"w":430,"h":850}}
+PASS Planted clipping: a dock squeezed under its own content is detected by the same detector — {"introduced":true,"before":false,"detected":true,"m":{"scrollWidth":720,"clientWidth":180}}
+PASS Planted clipping: restoring the dock brings the clean verdict back — {"top":false,"dock":false}
+PASS The breadcrumb in the Place tray does not cover the tray close target — {"offered":true,"overlaps":false,"clip":false,"rect":{"l":12,"t":574.171875,"r":418,"b":618.171875}}
+PASS The breadcrumb in the Place tray is not clipped — {"offered":true,"overlaps":false,"clip":false,"rect":{"l":12,"t":574.171875,"r":418,"b":618.171875}}
+PASS A travel crumb is a button with an accessible name — {"n":2,"all":true,"last":{"cr":"planet","name":"Travel to Ixlo"}}
+PASS A crumb can hold keyboard focus — {"presses":3}
+PASS Enter on a crumb travels to that scale — {"crumb":"system","want":["system"],"view":"system","onTrail":true,"insideBar":true}
+PASS Focus stays on the trail after travelling — {"view":"system","onTrail":true,"insideBar":true}
+PASS No 2-D overlap at 1400px (rail/time, rail/crumbs, crumbs/time) — {"R":{"l":19,"t":93.671875,"r":216.640625,"b":110.796875},"T":{"l":385.234375,"t":9.75,"r":964.40625,"b":116.046875},"C":{"l":600.6875,"t":128,"r":799.3125,"b":149}}
+PASS Rect intersection detects an overlap at 1400px (positive control)
+PASS Rect intersection ignores a separated pair at 1400px (negative control)
+PASS The rail and the trail are not clipped at 1400px — [false,false]
+PASS The rail's own children do not clip their text at 1400px — {"n":0,"bad":[]}
+PASS The trail is a named navigation landmark — {"role":"navigation","name":"Location trail"}
+PASS The atlas rail states the world is running — {"text":"World running","st":{"state":"World running","paused":false,"reasons":[],"deepTime":0,"behind":null,"requested":true,"view":"surface","saveHold":false,"viewSuspend":false}}
+PASS Manual pause is attributed to the player, with that as the only reason — {"text":"World paused — by you","st":{"state":"World paused","paused":true,"reasons":["by you"],"deepTime":0,"behind":null,"requested":false,"view":"surface","saveHold":false,"viewSuspend":false}}
+PASS A save hold is reported alongside the manual pause — {"text":"World paused — by you, while a save is written","st":{"state":"World paused","paused":true,"reasons":["by you","while a save is written"],"deepTime":0,"behind":null,"requested":false,"view":"surface","saveHold":true,"viewSuspend":false}}
+PASS Deep time is named in the rail — {"text":"World paused — by you","meta":"deep time 10 yr a step","st":{"state":"World paused","paused":true,"reasons":["by you"],"deepTime":10,"behind":null,"requested":false,"view":"surface","saveHold":false,"viewSuspend":false},"selected":10}
+PASS An armed tool is announced with its target — {"hidden":false,"text":"Raise land is armed: the next tap changes the world.","info":{"tool":"raise","label":"Raise land","target":"tap the land to lift it","twoStage":false,"text":"Raise land is armed: the next tap changes the world."},"sysBank":300}
+PASS Cancelling spends nothing — {"bank0":300,"bank1":300,"hidden":true,"tool":"inspect"}
+PASS A two-stage tool describes both taps — {"hidden":false,"text":"Move land is armed: the next tap changes the world. Cancelling now stops the remaining tap; it cannot undo a land move already made.","info":{"tool":"moveland","label":"Move land","target":"pick a tile, then tap where it goes","twoStage":true,"text":"Move land is armed: the next tap changes the world. Cancelling now stops the remaining tap; it cannot undo a land move already made."}}
+PASS A tool outside #tools (Set it down) is detected — {"n":15,"ids":["dgo:design",":inspect",":raise",":lower"]}
+PASS The panel is named by its own title — {"tabName":"Tools","label":null,"lbId":"sheet-title","labelledby":"Tools","title":"Tools","hidden":false}
+PASS R2-F03 both pause reasons are reported together in one reading — {"text":"World paused — by you, while a save is written","reasons":["by you","while a save is written"],"st":{"state":"World paused","paused":true,"reasons":["by you","while a save is written"],"deepTime":0,"behind":null,"requested":false,"view":"surface","saveHold":true,"viewSuspend":false}}
+PASS R2-F03 deep time in the rail matches the amount selected — {"selected":10,"state":{"state":"World paused","paused":true,"reasons":["by you"],"deepTime":10,"behind":null,"requested":false,"view":"surface","saveHold":false,"viewSuspend":false}}
+PASS R2-F03 the armed notice names the right tool and the right target — {"tool":"raise","label":"Raise land","target":"tap the land to lift it","twoStage":false,"text":"Raise land is armed: the next tap changes the world."}
+PASS R2 readings rest on a populated world — {"species":36,"towns":18,"year":1542}
+PASS R2 the paused world reads clean through the shared oracle — {"version":"ls-authority/1","ok":true,"hash":"00e488b90c2d4047","bank":300,"year":1542,"rs":-1614751286,"rsLen":4,"seed":null,"cur":2,"species":36,"towns":18,"bodies":6,"vp":{"w":430,"h":932},"normalized":["when","cam","camera","vw","vh","zoom"],"wasPlaying":true,"paused":true}
+PASS R2-F01 an armed tool cancels from the authoritative bank: finite, unarmed again, world unchanged — {"verdict":{"bankOk":true,"armed0":"raise","armed1":"inspect","visible0":true,"visible1":false,"same":{"ok":true,"diffs":[],"of":10,"keys":["hash","bank","year","rs","rsLen","seed","cur","species","towns","bodies"]}},"before":{"version":"ls-authority/1","ok":true,"hash":"00e488b90c2d4047","bank":300,"year":1542,"rs":-1614751286,"rsLen":4,"seed":null,"cur":2,"species":36,"towns":18,"bodies":6,"vp":{"w":430,"h":932},"normalized":["when","cam","camera","vw","vh","zoom"],"wasPlaying":false,"paused":true},"after":{"version":"ls-authority/1","ok":true,"hash":"00e488b90c2d4047","bank":300,"year":1542,"rs":-1614751286,"rsLen":4,"seed":null,"cur":2,"species":36,"towns":18,"bodies":6,"vp":{"w":430,"h":932},"normalized":["when","cam","camera","vw","vh","zoom"],"wasPlaying":false,"paused":true}}
+PASS R2-F01 plant: a cancel that spends energy is caught by the same detector — {"verdict":{"bankOk":false,"armed0":"raise","armed1":"inspect","visible0":true,"visible1":false,"same":{"ok":false,"diffs":["hash","bank"],"of":10,"keys":["hash","bank","year","rs","rsLen","seed","cur","species","towns","bodies"]}},"diffs":["hash","bank"]}
+PASS R2-F02 Set it down arms the design tool, named, with its target, and cancels cleanly — {"offered":true,"tool":"design","hidden":false,"info":{"tool":"design","label":"Set it down","target":"tap the land to set the new species down","twoStage":false,"text":"Set it down is armed: the next tap changes the world."},"text":"Set it down is armed: the next tap changes the world.","after":{"tool":"inspect","hidden":true,"bank0":300,"bank1":300}}
+PASS R2-F04 a two-stage tool keeps both stages and states that the first cannot be undone — {"armed":{"tool":"moveland","stage":true,"text":"Move land is armed: the next tap changes the world. Cancelling now stops the remaining tap; it cannot undo a land move already made.","hidden":false,"x":215,"y":466},"afterFirstTap":{"tool":"moveland","stage":true,"text":"Move land is armed: the next tap changes the world. Cancelling now stops the remaining tap; it cannot undo a land move already made.","hidden":false,"label":"Cancel Move land: stops the remaining tap (Escape)"},"firstTap":{"diffs":["hash"]},"cancel":{"tool":"inspect","hidden":true,"same":{"ok":true,"diffs":[],"of":10,"keys":["hash","bank","year","rs","rsLen","seed","cur","species","towns","bodies"]}}}
+PASS R2-F05 Escape at runtime puts a non-destructive armed tool down with the trays closed — {"before":{"armed":"quake","tray":null,"bank":300},"after":{"tool":"inspect","hidden":true,"bank":300,"dialog":false},"oracle":{"diffs":[]}}
+PASS R2 the play state the readings paused is put back — {"playing":true,"wanted":true}
+PASS No leaf child of the resting surfaces clips its own text — {"clipped":[],"n":0}
+PASS Enter on a crumb travels to a different view — {"crumb":{"cr":"system","want":["system"],"view":"surface","label":"Travel to the solar system"},"after":"system"}
+61 passed, 0 failed
+page errors: none
+runner: 61 passed, 0 failed (returned counts) — ok: every check passed
