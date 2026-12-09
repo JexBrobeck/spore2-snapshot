@@ -30,6 +30,11 @@ ASSERT FAIL S-09.wipe.reachTouch — {"nm":"Wipe out all life","key":"wipe","tra
 WebKit at 430 is the exception: in the full matrix S-09 is **PASS**. The failure is Chromium's touch
 path, not the layout.
 
+Every pass/fail row above comes from the D283 harness unchanged (blob `970736cb53f8`). The 25 ms trace,
+the dock click counter and the event counters come from a temporary instrumented copy of the same
+harness in a separate worktree; it adds observation only and changes no assertion. The frozen candidate
+worktree and its harness file are untouched.
+
 ### Ordering, not always
 
 S-09 passes when it runs alone at either viewport. It fails only after the earlier phone groups have run.
