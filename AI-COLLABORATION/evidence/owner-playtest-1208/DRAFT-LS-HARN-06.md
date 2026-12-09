@@ -1,7 +1,7 @@
 # DRAFT — LS-HARN-06: S-04.journal follows the authoritative record
 
 Status: draft only. The harness fix is not applied. This document is evidence on the playtest branch; the
-patch goes onto the next pin after DIR-D284.
+patch goes onto the next pin after DIR-D285.
 Scope: `AI-COLLABORATION/preflight/layout-shell-001/check-layout-shell.js` and
 `AI-COLLABORATION/preflight/layout-shell-001/run-layout-shell.js`. Harness only; no product file changes.
 
@@ -22,10 +22,14 @@ Scope: `AI-COLLABORATION/preflight/layout-shell-001/check-layout-shell.js` and
    stale pass (390 log: one row asked null, shown null). This is the same class as the dead Why? in
    AUD-D283.
 
-The authoritative record already exists in the page: `window.__journal().entries` returns the entries as
+The authoritative record already exists in the page. `window.__journal().entries` returns the entries as
 recorded, each with `id` (the row's `data-j`), `lid` (ledger id, the row's `data-jlid`) and `sub` (the
-subject the producer kept, or `null`). The row handler opens exactly that `sub` (`frame.js:584-592`).
-The harness must compare against that, and must re-find the control on the current row at click time.
+subject the producer kept, or `null`). For a row with a ledger id the authority is the ledger record
+itself: `window.Ledger.get(window.__planet, lid)` returns the entry, and `Story.whyById` opens
+`{type:'event', id: lid}` (`story.js:359-361`). The Journal's `sub` is then a claim to compare with the
+ledger, not the source of the expectation. For a row without a ledger id the authority is `sub`, which
+the row handler opens (`frame.js:584-592`). The harness must use both, and re-find the control on the
+current row at click time.
 
 ## Edit 1 — check-layout-shell.js: replace the Journal block (lines ~982-1006)
 
@@ -60,8 +64,10 @@ After:
 
 ```js
       /* --- Journal: every Why? opens ITS OWN row's recorded subject ---
-         LS-HARN-06 (AUD-D283): (1) the expected subject is the one the producer recorded for the row
-         (window.__journal().entries, keyed by the row's data-j), never a reading of the row's words;
+         LS-HARN-06 (AUD-D283 / DIR-D285): (1) the expected subject is the one the producer recorded for the
+         row, never a reading of the row's words. For a row with a ledger id it is the LEDGER's own record
+         (Ledger.get(P, lid) → {type:'event', id: lid}), and the Journal's sub is compared with it; for a
+         row without one it is window.__journal().entries[].sub, keyed by the row's data-j;
          (2) the current Why? control is found and clicked in ONE page task, so a repaint between them
          cannot leave a dead reference; (3) __lastWhy is cleared before each click, so an answer to the
          previous row can never stand in for this one. A row whose record has no subject must answer
@@ -75,8 +81,14 @@ After:
         return [...list.querySelectorAll('li[data-j]')].slice(0, 3).map(li => {
           const rec = recs.find(e => e.id === li.dataset.j) || null;
           const sub = rec && rec.sub ? rec.sub : null;
-          return { j: li.dataset.j, jlid: li.dataset.jlid || null,
+          const lid = rec && rec.lid != null ? rec.lid : (li.dataset.jlid || null);
+          const L = lid != null && window.Ledger && window.Ledger.get ? window.Ledger.get(window.__planet, +lid) : null;
+          /* the authoritative subject: the ledger's own record for a ledger id, else the Journal's kept sub */
+          const auth = L ? { kind: 'event', id: L.id, w: null }
+            : (sub ? { kind: sub.kind || sub.type, id: sub.id, w: sub.w === undefined ? null : String(sub.w) } : null);
+          return { j: li.dataset.j, jlid: lid == null ? null : String(lid), hasLid: lid != null, ledgerFound: !!L,
             sub: sub ? { kind: sub.kind || sub.type, id: sub.id, w: sub.w === undefined ? null : String(sub.w) } : null,
+            auth,
             world: world === null ? null : String(world),
             text: (li.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) };
         });
@@ -101,18 +113,23 @@ After:
             shown: shown ? { kind: shown.kind || shown.type, id: shown.id } : null,
             card: (last && last.ex && last.ex.title) ? String(last.ex.title).slice(0, 60) : '' };
         }, want.j);
-        rows.push({ asked: want.sub, askedWorld: want.world, shown: got.shown || null, ...got, j: want.j, jlid: want.jlid, rowText: want.text });
+        rows.push({ asked: want.auth, askedWorld: want.world, shown: got.shown || null, ...got, j: want.j, jlid: want.jlid,
+          hasLid: want.hasLid, ledgerFound: want.ledgerFound, subSeen: want.sub, rowText: want.text });
         await rq(() => { const c = document.querySelector('.st-why'); if (c) c.hidden = true; });
         await sleep(220);
       }
-      /* a row is comparable only when the record names a subject; its world token must be this world's */
-      const cmp = rows.filter(r => r.asked && r.asked.id != null && (r.asked.w === null || r.askedWorld === null || r.asked.w === r.askedWorld));
+      /* a row is comparable only when its authoritative record names a subject; a Journal sub's world token
+         must be this world's, while a ledger id is resolved in this world by construction */
+      const cmp = rows.filter(r => r.asked && r.asked.id != null
+        && (r.hasLid ? r.ledgerFound : (r.asked.w === null || r.askedWorld === null || r.asked.w === r.askedWorld)));
       out.journal = { opened: !!j, whys: rows.filter(r => r.found && r.why).length, rows,
         comparable: cmp.length,
         distinct: new Set(cmp.map(r => String(r.asked.id))).size >= 2,
         dead: rows.filter(r => r.found && r.why && (!r.live || !r.cardOpen)).map(r => r.j),
+        /* a row whose kept sub is not the ledger event it names: reported, and a product finding, not a harness one */
+        subMismatch: rows.filter(r => r.hasLid && r.ledgerFound && (!r.subSeen || String(r.subSeen.id) !== String(r.asked.id) || r.subSeen.kind !== 'event')).map(r => r.j),
         matches: cmp.length >= 1 && cmp.every(r => r.cardOpen && r.shown && String(r.asked.id) === String(r.shown.id)),
-        note: 'asked is __journal().entries[].sub for the row; shown is __lastWhy.sub from the click just made' };
+        note: 'asked is the ledger record for a row with a lid (else __journal().entries[].sub); subSeen is the Journal sub; shown is __lastWhy.sub from the click just made' };
       await closeAll();
 ```
 
@@ -199,6 +216,7 @@ runner's `ONLY` to S-04, and both must EARN against a clean twin that is green.
 | Condition | Where | Evidence |
 | --- | --- | --- |
 | expected subject from the authoritative record | `journalRows` reads `window.__journal().entries`, keyed by `li.dataset.j`; uses `rec.sub`; never calls `subjectForText` | asked event 173 stays event 173 even when the row's words say "Sylhya"; a town row asks town |
+| Expected subject for a ledger row from the ledger | `journalRows` builds `auth` from `Ledger.get(P, lid)` → `{kind:'event', id}`; `asked` is `auth`, `subSeen` is the Journal sub, and `subMismatch` names a row where they disagree | a clean run on 547edbc: `asked.id` equals the ledger id for every lid row; `subMismatch` is empty unless the product keeps a different sub |
 | Why? re-found after each repaint | the find, the `__lastWhy = null`, and `b.click()` happen in one `rq` task on the row's **current** `.ls-why`; the row is re-selected by `data-j` every iteration | a repaint between iterations cannot detach the control; `live` requires `isConnected && !disabled` |
 | plant for a wrong subject | `whywrong`, rewritten to intercept clicks inside `#ls-journal-list` and call `Story.show` with another row's `sub` | clean twin PASS, planted run FAILs `S-04.journal` with `asked.id !== shown.id` |
 | plant for a dead Why? | `whydead`, disables the current `.ls-why` controls | clean twin PASS, planted run FAILs with `dead.length > 0`, `cardOpen false` |
