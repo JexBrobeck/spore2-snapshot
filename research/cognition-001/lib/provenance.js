@@ -59,7 +59,9 @@ function sliceFunction(file, name) {
     rawSha256: sha256(raw),
     canonicalSha256: sha256(canonicalise(raw)),
     lineEnding: raw.includes('\r\n') ? 'CRLF' : 'LF',
-    gitBlobId: gitBlobId(buf),
+    worktreeBytesSha256: sha256(buf.toString('latin1')), /* the bytes as this checkout holds them, NOT the Git object */
+    executionSha256: sha256(raw),                        /* the exact text handed to new Function */
+    gitBlobId: gitBlobId(buf),                           /* blob id of the working-tree bytes (see report: not the stored object when the checkout differs) */
     fileBytes: buf.length
   };
 }

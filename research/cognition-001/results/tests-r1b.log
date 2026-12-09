@@ -1,0 +1,49 @@
+PASS  retained: injury boundary, healthy state and partial impairment  [4 subcases]
+PASS  retained: individual isolation, B0 exactness, continuation  [3 subcases]
+PASS  R1B-01 counter validation  [6 subcases]
+PASS  R1B-02 serialization completeness  [10 subcases]
+PASS  R1B-03 portable provenance  [5 subcases]
+PASS  R1B-04 numerical discrimination  [3 subcases]
+PASS  R1B-05 evidence accounting  [2 subcases]
+PASS  exact inventory: 7 groups, 33 subcases, 38 planted rejections
+
+retained controls: 3 groups, 2 recorded
+R1b groups: 7, subcases: 33, planted rejections: 38
+  rejected: injury: the R1 evaluator leaks on the first post-injury step :: COG-R1
+  rejected: counter: evaluation at MAX_SAFE_INTEGER :: COG-STATE
+  rejected: counter: B1 state without t :: COG-STATE
+  rejected: counter: B1 state with t undefined :: COG-STATE
+  rejected: counter: negative :: COG-STATE
+  rejected: counter: fractional :: COG-STATE
+  rejected: counter: string :: COG-STATE
+  rejected: counter: NaN :: COG-STATE
+  rejected: counter: unsafe :: COG-STATE
+  rejected: serialization: continuing a genome-only B1 record :: COG-STATE
+  rejected: serialization: resumable B1 with state null :: COG-SERIAL
+  rejected: serialization: non-resumable record carrying a state :: COG-SERIAL
+  rejected: serialization: kind toString :: COG-ARCH
+  rejected: serialization: kind constructor :: COG-ARCH
+  rejected: serialization: kind hasOwnProperty :: COG-ARCH
+  rejected: serialization: kind __proto__ :: COG-ARCH
+  rejected: serialization: precision missing :: COG-SERIAL
+  rejected: serialization: precision float64 :: COG-SERIAL
+  rejected: serialization: signedZero missing :: COG-SERIAL
+  rejected: serialization: signedZero true :: COG-SERIAL
+  rejected: serialization: resumable missing :: COG-SERIAL
+  rejected: serialization: resumable not boolean :: COG-SERIAL
+  rejected: serialization: required field v missing :: COG-SERIAL
+  rejected: serialization: required field kind missing :: COG-SERIAL
+  rejected: serialization: required field dims missing :: COG-SERIAL
+  rejected: serialization: required field params missing :: COG-SERIAL
+  rejected: serialization: required field mask missing :: COG-SERIAL
+  rejected: serialization: required field nh missing :: COG-SERIAL
+  rejected: serialization: required field state missing :: COG-SERIAL
+  rejected: provenance: altered brainRun (LF) :: COG-PROV
+  rejected: provenance: altered brainRun (CRLF) :: COG-PROV
+  rejected: provenance: altered think (LF) :: COG-PROV
+  rejected: provenance: altered think (CRLF) :: COG-PROV
+  rejected: provenance: altered forward (LF) :: COG-PROV
+  rejected: provenance: altered forward (CRLF) :: COG-PROV
+  rejected: provenance: tampered brainRun text :: COG-PROV
+  rejected: numerical: altered evaluator (32 of 32 inputs differ) :: COG-NUM
+  rejected: numerical: R1 evaluator differs on 32 of 32 post-injury inputs :: COG-NUM

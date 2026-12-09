@@ -14,6 +14,12 @@ const NI = DIMS.NI, NH = DIMS.NH, NW = DIMS.NW, NW1 = DIMS.NW1;
 
 /** Supported architectures and their parameter counts. Anything else is rejected. */
 const KINDS = Object.freeze({ B0: NW, B1: NW1 });
+/* R1B-02: the supported identifiers are an explicit set. `in` would accept inherited names such as
+   'toString' or '__proto__'; a Set cannot. */
+const KIND_KEYS = Object.freeze(['B0', 'B1']);
+const KIND_SET = new Set(KIND_KEYS);
+function hasKind(k) { return typeof k === 'string' && KIND_SET.has(k); }
+const RECORD_FIELDS = Object.freeze(['v', 'kind', 'precision', 'dims', 'params', 'mask', 'nh', 'signedZero', 'resumable', 'state']);
 const SERIAL_VERSION = 2;
 
 function rng(seed) {
@@ -101,13 +107,15 @@ function kindOf(genome) {
 function serialize(genome, state, opts) {
   const o = opts || {};
   const kind = o.kind === undefined ? kindOf(genome) : o.kind;
-  if (!(kind in KINDS)) throw new Error('COG-ARCH: unsupported architecture identifier ' + String(kind));
+  if (!hasKind(kind)) throw new Error('COG-ARCH: unsupported architecture identifier ' + JSON.stringify(kind) + ' (supported: ' + KIND_KEYS.join(', ') + ')');
   if (genome.length !== KINDS[kind]) throw new Error('COG-DIM: ' + kind + ' needs ' + KINDS[kind] + ' weights, got ' + genome.length);
   checkGenome(genome, KINDS[kind], 'serialize ' + kind);
   const mask = o.mask ? checkMask(o.mask) : null;
   const nh = o.nh === undefined ? NH : o.nh;
   if (!Number.isInteger(nh) || nh < 1 || nh > NH) throw new Error('COG-DIM: nh must be an integer 1..' + NH + ' (got ' + nh + ')');
   const st = state === undefined || state === null ? null : checkState(state, kind);
+  /* R1B-02: a B1 record without a state is genome-only and says so. It is never read as a fresh state. */
+  const resumable = st ? true : kind === 'B0';
   return {
     v: SERIAL_VERSION,
     kind,
@@ -117,7 +125,8 @@ function serialize(genome, state, opts) {
     mask: mask ? Array.from(mask) : null,
     nh,
     signedZero: SIGNED_ZERO.preserved,
-    state: st ? { h: Array.from(st.h), t: st.t === undefined ? 0 : st.t } : null
+    resumable,
+    state: st ? { h: Array.from(st.h), t: st.t } : null
   };
 }
 
@@ -129,8 +138,12 @@ function reqNumber(v, where) {
 
 function deserialize(rec) {
   if (!rec || typeof rec !== 'object' || Array.isArray(rec)) throw new Error('COG-SERIAL: record is not an object');
+  for (const f of RECORD_FIELDS) if (!Object.prototype.hasOwnProperty.call(rec, f)) throw new Error('COG-SERIAL: required field ' + f + ' is missing');
   if (rec.v !== SERIAL_VERSION) throw new Error('COG-SERIAL: version ' + String(rec.v) + ' is not ' + SERIAL_VERSION);
-  if (typeof rec.kind !== 'string' || !(rec.kind in KINDS)) throw new Error('COG-ARCH: unsupported architecture identifier ' + String(rec.kind));
+  if (!hasKind(rec.kind)) throw new Error('COG-ARCH: unsupported architecture identifier ' + JSON.stringify(rec.kind) + ' (supported: ' + KIND_KEYS.join(', ') + ')');
+  if (rec.precision !== 'float32') throw new Error('COG-SERIAL: precision must be declared float32 (got ' + JSON.stringify(rec.precision) + ')');
+  if (rec.signedZero !== false) throw new Error('COG-SERIAL: signedZero must be declared false; the format is numerically canonical, not bitwise identical');
+  if (rec.resumable !== true && rec.resumable !== false) throw new Error('COG-SERIAL: resumable must be a boolean (got ' + JSON.stringify(rec.resumable) + ')');
   const want = KINDS[rec.kind];
   if (!rec.dims || typeof rec.dims !== 'object') throw new Error('COG-SERIAL: dimensions are missing');
   if (rec.dims.NI !== NI || rec.dims.NH !== NH || rec.dims.NO !== DIMS.NO) throw new Error('COG-SERIAL: dimensions do not match the current brain');
@@ -147,14 +160,19 @@ function deserialize(rec) {
     mask = checkMask(Float64Array.from(rec.mask));
   }
   if (!Number.isInteger(rec.nh) || rec.nh < 1 || rec.nh > NH) throw new Error('COG-SERIAL: nh must be an integer 1..' + NH + ' (got ' + String(rec.nh) + ')');
+  /* R1B-02: only a record that carries a valid recurrent state can be continued. A B1 record without one
+     stays genome-only, and the flag says so, so no caller can mistake it for a fresh start. */
+  if (rec.resumable && rec.kind === 'B1' && (rec.state === null || rec.state === undefined)) throw new Error('COG-SERIAL: a resumable B1 record needs its runtime state; mark a genome-only record resumable: false');
+  if (!rec.resumable && rec.state !== null && rec.state !== undefined) throw new Error('COG-SERIAL: a non-resumable record must not carry a state');
   let state = null;
   if (rec.state !== null && rec.state !== undefined) {
+    if (typeof rec.state !== 'object' || Array.isArray(rec.state)) throw new Error('COG-SERIAL: state is not an object');
     if (!Array.isArray(rec.state.h)) throw new Error('COG-SERIAL: state.h is not an array');
     for (let i = 0; i < rec.state.h.length; i++) reqNumber(rec.state.h[i], 'state.h[' + i + ']');
-    const s = { h: Float64Array.from(rec.state.h), t: rec.state.t === undefined ? 0 : rec.state.t };
-    state = checkState(s, rec.kind); /* dimensions, finite, range, integer counter, negative counter */
+    const s = { h: Float64Array.from(rec.state.h), t: rec.state.t };
+    state = checkState(s, rec.kind); /* dimensions, finite, range, safe integer counter, missing counter */
   }
-  return { kind: rec.kind, params, mask, nh: rec.nh, state };
+  return { kind: rec.kind, params, mask, nh: rec.nh, state, resumable: rec.resumable };
 }
 
 /** Independent verification of the three carried parts, for the continuation control. */
@@ -179,4 +197,4 @@ function sameState(a, b) {
   return true;
 }
 
-module.exports = { rng, gauss, template, initB0, initB1, clone, mutate, serialize, deserialize, kindOf, sameGenome, sameMask, sameState, SERIAL_VERSION, KINDS, SIGNED_ZERO };
+module.exports = { rng, gauss, template, initB0, initB1, clone, mutate, serialize, deserialize, kindOf, sameGenome, sameMask, sameState, hasKind, SERIAL_VERSION, KINDS, KIND_KEYS, RECORD_FIELDS, SIGNED_ZERO };

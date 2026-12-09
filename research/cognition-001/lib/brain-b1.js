@@ -15,7 +15,7 @@
  */
 'use strict';
 const { DIMS, OFFSETS, checkGenome, checkInputs } = require('./dims');
-const { checkState, checkConfig, inactiveSlots } = require('./validate');
+const { checkState, checkConfig, inactiveSlots, nextCounter } = require('./validate');
 
 const NI = DIMS.NI, NH = DIMS.NH, NO = DIMS.NO, NW = DIMS.NW, NW1 = DIMS.NW1;
 const REC = DIMS.NW; /* the recurrent block starts after the inherited block */
@@ -72,7 +72,7 @@ function evaluate(params, state, inputs, cfg) {
   }
   const outputs = [Math.tanh(t), 1 / (1 + Math.exp(-s))];
   ops += 4;
-  return { outputs, state: { h: hidden, t: (state.t || 0) + 1 }, hidden, ops, cutInactive: inactiveSlots(nh).length };
+  return { outputs, state: { h: hidden, t: nextCounter(state.t) }, hidden, ops, cutInactive: inactiveSlots(nh).length }; /* R1B-01: the stored successor is always a safe integer */
 }
 
 module.exports = { name: 'B1', layout: 'recurrent 14-8-2 (inherited block + 8x8 recurrence)', evaluate, freshState, initState: freshState, PARAM_COUNT: NW1, STATE_SIZE: NH, NI, NH, NO, NW, NW1, NWF: NW, retained };

@@ -1,0 +1,12 @@
+copying the tree to /tmp/cog-r1b-portable (git metadata and archives excluded)
+== lf copy: the audit reports the line endings it found ==
+PASS  exact inventory: 7 groups, 33 subcases, 38 planted rejections
+brainRun LF 8e6a53505e25 PIN-OK
+think LF f0e94cf56477 PIN-OK
+forward LF 44acea0d4d88 PIN-OK
+== crlf copy: the audit reports the line endings it found ==
+PASS  exact inventory: 7 groups, 33 subcases, 38 planted rejections
+brainRun CRLF 8e6a53505e25 PIN-OK
+think CRLF f0e94cf56477 PIN-OK
+forward CRLF 44acea0d4d88 PIN-OK
+portability run complete; the research worktree was not touched

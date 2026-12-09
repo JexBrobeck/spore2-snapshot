@@ -5,6 +5,10 @@ set -e
 mkdir -p research/cognition-001/results
 echo "== corrective controls (includes the retained R1 suite) =="
 node research/cognition-001/lib/tests-r1a.js | tee research/cognition-001/results/tests-r1a.log
+echo "== R1b research-contract controls =="
+node research/cognition-001/lib/tests-r1b.js | tee research/cognition-001/results/tests-r1b.log
+echo "== portability: isolated LF and CRLF copies (no worktree change) =="
+sh research/cognition-001/lib/portable.sh | tee research/cognition-001/results/portability-r1b.log
 echo "== provenance =="
 node research/cognition-001/lib/provenance-log.js | tee research/cognition-001/results/provenance-run.log
 echo "== three evaluators =="

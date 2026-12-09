@@ -1,0 +1,92 @@
+{
+  "run": "2026-12-09T21:38:15.630Z",
+  "runtime": {
+    "node": "v22.13.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "retained": [
+    {
+      "retained": "injury boundary, healthy state, partial impairment",
+      "subcases": 4
+    },
+    {
+      "retained": "isolation, B0 exactness, continuation",
+      "subcases": 3
+    }
+  ],
+  "groups": [
+    {
+      "group": "retained: injury boundary, healthy state and partial impairment",
+      "subcases": 4
+    },
+    {
+      "group": "retained: individual isolation, B0 exactness, continuation",
+      "subcases": 3
+    },
+    {
+      "group": "R1B-01 counter validation",
+      "subcases": 6
+    },
+    {
+      "group": "R1B-02 serialization completeness",
+      "subcases": 10
+    },
+    {
+      "group": "R1B-03 portable provenance",
+      "subcases": 5
+    },
+    {
+      "group": "R1B-04 numerical discrimination",
+      "subcases": 3
+    },
+    {
+      "group": "R1B-05 evidence accounting",
+      "subcases": 2
+    }
+  ],
+  "rejections": [
+    "injury: the R1 evaluator leaks on the first post-injury step :: COG-R1",
+    "counter: evaluation at MAX_SAFE_INTEGER :: COG-STATE",
+    "counter: B1 state without t :: COG-STATE",
+    "counter: B1 state with t undefined :: COG-STATE",
+    "counter: negative :: COG-STATE",
+    "counter: fractional :: COG-STATE",
+    "counter: string :: COG-STATE",
+    "counter: NaN :: COG-STATE",
+    "counter: unsafe :: COG-STATE",
+    "serialization: continuing a genome-only B1 record :: COG-STATE",
+    "serialization: resumable B1 with state null :: COG-SERIAL",
+    "serialization: non-resumable record carrying a state :: COG-SERIAL",
+    "serialization: kind toString :: COG-ARCH",
+    "serialization: kind constructor :: COG-ARCH",
+    "serialization: kind hasOwnProperty :: COG-ARCH",
+    "serialization: kind __proto__ :: COG-ARCH",
+    "serialization: precision missing :: COG-SERIAL",
+    "serialization: precision float64 :: COG-SERIAL",
+    "serialization: signedZero missing :: COG-SERIAL",
+    "serialization: signedZero true :: COG-SERIAL",
+    "serialization: resumable missing :: COG-SERIAL",
+    "serialization: resumable not boolean :: COG-SERIAL",
+    "serialization: required field v missing :: COG-SERIAL",
+    "serialization: required field kind missing :: COG-SERIAL",
+    "serialization: required field dims missing :: COG-SERIAL",
+    "serialization: required field params missing :: COG-SERIAL",
+    "serialization: required field mask missing :: COG-SERIAL",
+    "serialization: required field nh missing :: COG-SERIAL",
+    "serialization: required field state missing :: COG-SERIAL",
+    "provenance: altered brainRun (LF) :: COG-PROV",
+    "provenance: altered brainRun (CRLF) :: COG-PROV",
+    "provenance: altered think (LF) :: COG-PROV",
+    "provenance: altered think (CRLF) :: COG-PROV",
+    "provenance: altered forward (LF) :: COG-PROV",
+    "provenance: altered forward (CRLF) :: COG-PROV",
+    "provenance: tampered brainRun text :: COG-PROV",
+    "numerical: altered evaluator (32 of 32 inputs differ) :: COG-NUM",
+    "numerical: R1 evaluator differs on 32 of 32 post-injury inputs :: COG-NUM"
+  ],
+  "subcases": 33,
+  "retainedGroups": 2,
+  "groupCount": 7,
+  "planted": 38
+}
