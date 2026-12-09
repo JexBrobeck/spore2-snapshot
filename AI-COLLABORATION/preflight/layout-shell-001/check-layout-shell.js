@@ -47,7 +47,7 @@ const FLOOR = 70;                        // A-1's absolute floor
 /* LS-Q1 (AUD-D210): both implementations are parked at ONE explicitly specified world point and zoom before anything is
    measured. The point is the camera baseline-main.json records for chromium:430x932 (54,51 at zoom 1.8), not a shell-on
    measurement: the independent PHONE-FIT baseline stays the comparison and 70 % / +2 pp stay unchanged. */
-const PARK = { cx: 54, cy: 51, z: 1.8 };
+const PARK_DEFAULT = { cx: 54, cy: 51, z: 1.8 };
 /* A-4 names three worlds: the mature one, a barren one, and one with no peoples at all (LS-H03). */
 const FIXTURES = {
   mature: { file: 'tests/fixtures/realms.s2w.txt', note: '2 peoples, 17 towns, 8 realms' },
@@ -85,6 +85,10 @@ module.exports = async (page, log, meta) => {
   const base = selBase.entry ? (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, selBase.entry.file), 'utf8')); } catch (e) { return null; } })() : null;
   const bv = base && base.viewports && base.viewports[key] || null;
   const baseWhy = selBase.why || (!base ? 'the selected baseline could not be read' : (!bv ? 'the selected baseline has no ' + key : null));
+  /* DIR-D288 (its own commit): the parked world point is the one THIS viewport's baseline records. The fixed
+     (54,51) parked 390 at 54,51 while its baseline says 54,50, so S-02.matched could never pass there; 360, 400
+     and 1400 carried the same offset. The baseline's own camera is the point both sides are measured from. */
+  const PARK = bv && bv.camera && bv.camera.cx != null ? { cx: bv.camera.cx, cy: bv.camera.cy, z: bv.camera.z } : PARK_DEFAULT;
   const phone = vp.w <= 520;
   const fixtureKey = process.env.FIXTURE || (meta && meta.fixture) || 'mature';
   const fixture = FIXTURES[fixtureKey] ? FIXTURES[fixtureKey].file : FIXTURES.mature.file;
@@ -2405,12 +2409,26 @@ module.exports = async (page, log, meta) => {
     const esc13 = async () => { await page.keyboard.press('Escape'); await s(350); };
     const openDock13 = async n => { await rq(name => { const b = document.querySelector('.ls-dockbtn[data-dock="' + name + '"]'); if (b) b.click(); }, n); await s(450); return snap13(); };
     const zoom13 = async (k, f) => { await rq(a => { for (let i = 0; i < a[0]; i++) { if (window.__zoomStep) window.__zoomStep(a[1]); } }, [k, f]); await s(900); };
+    /* the label is painted on a draw beat, so a fixed wait can read the previous stop: wait for the stop itself */
+    const waitScale = async (re, ms) => { const t0 = Date.now(); let t = '';
+      while (Date.now() - t0 < ms) { t = await rq(() => (document.getElementById('scalebar') || {}).textContent || ''); if (re.test(t)) return t; await s(200); } return t; };
     await pause13();
+    /* start from the map, whatever the group before left open: the scale names Ground and Region only in the map view */
+    await rq(() => { const b = document.querySelector('#views [data-v="surface"]'); if (b) b.click();
+      else { const c = [...document.querySelectorAll('button')].find(e => /^Map$/i.test((e.textContent || '').trim())); if (c) c.click(); } });
+    await s(900);
+    /* a view switch restores that view's own camera, so the start is set too: 1.8 × 1.6^4 = 11.8, which is Ground and
+       still under the 12 stop where a town can open. Without this the scoped run started at 5.1 and overshot. */
+    await rq(() => { const c = window.__cam; if (!c) return; c.z = 1.8; c.tz = 1.8; if (window.__draw) window.__draw(); });
+    await s(400);
+    log('S-13 state ' + J(await rq(() => ({ view: window.__sys ? __sys().view : null, z: window.__cam ? +(+__cam.z).toFixed(3) : null,
+      tz: window.__cam ? +(+__cam.tz).toFixed(3) : null, text: (document.getElementById('scalebar') || {}).textContent || '' }))));
     const p13 = await snap13();
     const y0 = p13.year; await s(1300); const y1 = (await snap13()).year;
     assert('S-13.paused', !!(p13.play && p13.play.name === 'Play' && y0 === y1), J({ y0, y1, play: p13.play }));
     const h0 = await rq(() => { try { return Saves.hash(Saves.snapshot()); } catch (e) { return null; } });
     await zoom13(4, 1.6);
+    await waitScale(/^Ground/, 6000);
     const g = await snap13();
     assert('S-13.ground.scale', /^Ground/.test(g.text), J({ text: g.text, scale: g.scale }));
     assert('S-13.ground.status', !!(g.top && g.top.vis && g.top.hit && /Year\s+[\d,]+/i.test(g.top.text)), J({ top: g.top }));
@@ -2424,6 +2442,7 @@ module.exports = async (page, log, meta) => {
     assert('S-13.ground.tray', ga.tray === 'atlas', J({ tray: ga.tray }));
     await esc13();
     await zoom13(4, 1 / 1.6);
+    await waitScale(/^Region/, 6000);
     const r = await snap13();
     assert('S-13.region.scale', /^Region/.test(r.text), J({ text: r.text, scale: r.scale }));
     assert('S-13.region.status', !!(r.top && r.top.vis && r.top.hit), J({ top: r.top, note: 'planted row: n09 hides this line on the return to Region' }));
@@ -2460,7 +2479,6 @@ module.exports = async (page, log, meta) => {
     const ks = Object.keys(A).filter(x => x.startsWith(k + '.'));
     if (!ks.length) { statuses[k] = 'N/A'; continue; }
     const vals = ks.map(x => A[x].ok);
-    if (vals.every(v => v === null)) { statuses[k] = 'N/A'; continue; }
     statuses[k] = vals.some(v => v === false) ? 'FAIL' : vals.some(v => v === null) ? 'INCONCLUSIVE' : 'PASS';
   }
   log('ASSERTIONS ' + J(Object.fromEntries(Object.entries(A).map(([k, v]) => [k, v.ok === true ? 'PASS' : v.ok === false ? 'FAIL' : 'INCONCLUSIVE']))));
