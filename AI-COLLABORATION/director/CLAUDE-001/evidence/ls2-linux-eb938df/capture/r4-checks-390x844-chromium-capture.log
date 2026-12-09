@@ -1,0 +1,13 @@
+# PROVENANCE
+# application_sha: 4dc39a8
+# harness_sha: check-layout-shell.js 3c09e9cdb555
+# request_shape_sha: 1b2a4402c45a
+# command: run-layout-shell.js
+# browser: chromium 158.0.8127.107
+# viewport: 390x844 dpr 2
+# fixture: mature
+# mutation: none (clean twin)
+# captured: 2026-12-09T17:15:26.620Z
+CAPTURE-INDEX {"file":"baseline-linux.json","platform":"linux","browser":"chromium","build":"158.0.8127.107","runtime":"node v24.23.0","sha":"4dc39a8","fixture":"tests/fixtures/realms.s2w.txt","fixtureSha256":"43539b9b299693d51591b60e615245e72dd18257ab3aed5c179bcfe83fd8d65e","capturedAt":"2026-12-09T17:15:02.157Z","command":"run-layout-shell.js"}
+CAPTURE {"viewport":"chromium:390x844","sha":"4dc39a8","area":{"pct":54.26,"usable":{"w":390,"h":844,"area":329160,"source":"visualViewport"},"world":{"id":"map","verified":true,"w":390,"h":844},"boxArea":329160,"covered":150543,"freeInWorld":178617,"chrome":50,"permitted":0,"worst":[{"tag":"span#advicetext","name":"Woolback has 9 of 31 skills ","area":24642,"rect":{"x":18,"y":307,"r":115,"b":561,"w":97,"h":254},"permitted":false,"banner":false},{"tag":"div#advice.fr-advice.more","name":"Next: Woolback has 9 of 31 s","area":22860,"rect":{"x":8,"y":300,"r":188,"b":427,"w":180,"h":127},"permitted":false,"banner":false},{"tag":"div.fr-status","name":"Energy∞creative mode Planet ","area":20716,"rect":{"x":8,"y":8,"r":195,"b":119,"w":187,"h":111},"permitted":false,"banner":false},{"tag":"div.fr-time","name":"PlayFast forward×1×1×4×16×64","area":19448,"rect":{"x":8,"y":125,"r":382,"b":177,"w":374,"h":52},"permitted":false,"banner":false},{"tag":"div#views.row.seg","name":"View: solar system, globe, m","area":19344,"rect":{"x":196,"y":391,"r":382,"b":495,"w":186,"h":104},"permitted":false,"banner":false}]},"camera":{"cx":54,"cy":51,"z":1.8,"tz":1.8},"applied":true}
+page errors: none

@@ -1,0 +1,17 @@
+runner chromium:360x740: 0 passed, 0 failed, 0 inconclusive, 0 n/a — captured
+runner chromium:390x844: 0 passed, 0 failed, 0 inconclusive, 0 n/a — captured
+runner chromium:400x850: 0 passed, 0 failed, 0 inconclusive, 0 n/a — captured
+runner chromium:412x915: 0 passed, 0 failed, 0 inconclusive, 0 n/a — captured
+runner chromium:430x932: 0 passed, 0 failed, 0 inconclusive, 0 n/a — captured
+runner chromium:1400x850: 0 passed, 0 failed, 0 inconclusive, 0 n/a — captured
+
+MATRIX SUMMARY
+  provenance: app 4dc39a8 · harness 3c09e9cdb555 · fixture mature
+  chromium:360x740    0 passed  0 failed  0 inconclusive  0 n/a  captured
+  chromium:390x844    0 passed  0 failed  0 inconclusive  0 n/a  captured
+  chromium:400x850    0 passed  0 failed  0 inconclusive  0 n/a  captured
+  chromium:412x915    0 passed  0 failed  0 inconclusive  0 n/a  captured
+  chromium:430x932    0 passed  0 failed  0 inconclusive  0 n/a  captured
+  chromium:1400x850   0 passed  0 failed  0 inconclusive  0 n/a  captured
+MATRIX ok (exit 0)
+EXIT 0

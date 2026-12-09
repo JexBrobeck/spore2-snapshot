@@ -1,0 +1,13 @@
+fatal: Needed a single revision
+clean chromium 430x932: 9 passed, 3 failed, 0 inconclusive, 0 page errors — FAILED
+  wrongfixture     S-02.matched       clean PASS         planted FAIL         EARNED
+  whywrong         S-04.journal       clean PASS         planted FAIL         EARNED
+  whydead          S-04.journal       clean PASS         planted FAIL         EARNED
+  n09              S-13.region.status clean PASS         planted FAIL         EARNED
+
+CONTROL SUMMARY: 4 earned, 0 missed, 0 withheld, 0 invalid
+wrongfixture	S-02.matched	PASS	FAIL	EARNED	the save fingerprint naming a world that was not loaded
+whywrong	S-04.journal	PASS	FAIL	EARNED	every Why? opening the same first subject
+whydead	S-04.journal	PASS	FAIL	EARNED	a Why? that opens nothing
+n09	S-13.region.status	PASS	FAIL	EARNED	the top line hidden on the return to Region
+EXIT 0
