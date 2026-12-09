@@ -1,0 +1,141 @@
+viewport,assertion,at_547edbc,at_eb938df,change,disposition,detail_547edbc,detail_eb938df
+430x932,S-01.armed,PASS,PASS,SAME,,,
+430x932,S-01.censusDrain,PASS,PASS,SAME,,,
+430x932,S-01.censusPause,PASS,PASS,SAME,,,
+430x932,S-01.censusRestore,PASS,PASS,SAME,,,
+430x932,S-01.chrome,PASS,PASS,SAME,,,
+430x932,S-01.grid,PASS,PASS,SAME,,,
+430x932,S-02.delta,PASS,PASS,SAME,,,
+430x932,S-02.floor,PASS,PASS,SAME,,,
+430x932,S-02.matched,PASS,PASS,SAME,,,
+430x932,S-03.armed,PASS,PASS,SAME,,,
+430x932,S-03.close,PASS,PASS,SAME,,,
+430x932,S-03.focus,PASS,PASS,SAME,,,
+430x932,S-03.one,PASS,PASS,SAME,,,
+430x932,S-03.pairs,PASS,PASS,SAME,,,
+430x932,S-03.postdisarm,PASS,PASS,SAME,,,
+430x932,S-04.atlas,PASS,PASS,SAME,,,
+430x932,S-04.experiment,PASS,PASS,SAME,,,
+430x932,S-04.gating,PASS,PASS,SAME,,,
+430x932,S-04.init,PASS,PASS,SAME,,,
+430x932,S-04.journal,FAIL,PASS,MOVED,,"""{\""opened\"":true,\""whys\"":3,\""rows\"":[{\""asked\"":{\""kind\"":\""animal\"",\""id\"":14},\""shown\"":{\""kind\"":\""animal\"",\""id\"":14},\""card\"":\""Woolback is decliningCloseA sickness, the Veidoapi, is ragin\""},{\""asked\"":null,\""shown\"":null,\""card\"":\""Why?CloseWhat happenedGoal reached: A wondercause not recor",
+430x932,S-04.oracles,FAIL,PASS,MOVED,,"""{\""fixture\"":\""tests/fixtures/realms.s2w.txt\"",\""fixtureKey\"":\""mature\"",\""note\"":\""A-4: pace, subject identity, view/layer identity, exact minimap cells, zoom, World, Place identity, Experiment context-only\""}""",
+430x932,S-04.place,PASS,PASS,SAME,,,
+430x932,S-04.time,PASS,PASS,SAME,,,
+430x932,S-04.world,PASS,PASS,SAME,,,
+430x932,S-05.cancel,FAIL,FAIL,SAME,"KNOWN — carried gesture defect, unchanged from 547edbc","""{\""delivered\"":true,\""afterCancel\"":0,\""freshOnce\"":false,\""ok\"":false}""","""{\""delivered\"":true,\""afterCancel\"":0,\""freshOnce\"":false,\""ok\"":false}"""
+430x932,S-05.doubletap,FAIL,FAIL,SAME,"KNOWN — carried gesture defect, unchanged from 547edbc","""{\""delivered\"":true,\""intended\"":{\""i\"":34,\""j\"":32},\""z\"":[11.9,11.9],\""cam\"":{\""cx\"":35,\""cy\"":33,\""z\"":11.9,\""tz\"":11.9},\""descent\"":{\""n\"":1,\""which\"":\""first\"",\""view\"":\""close\"",\""cell\"":{\""i\"":35,\""j\"":33},\""second\"":{\""i\"":35,\""j\"":33},\""at\"":104680,\""from\"":{\""x\"":322,\""y\"":866}},\""descent","""{\""delivered\"":true,\""intended\"":{\""i\"":34,\""j\"":32},\""z\"":[11.857782095544366,11.9],\""cam\"":{\""cx\"":35,\""cy\"":33,\""z\"":11.9,\""tz\"":11.9},\""descent\"":{\""n\"":1,\""which\"":\""first\"",\""view\"":\""close\"",\""cell\"":{\""i\"":35,\""j\"":33},\""second\"":{\""i\"":35,\""j\"":33},\""at\"":102121,\""from\"":{\""x\"":322,\""y\"":8"
+430x932,S-05.drag,PASS,PASS,SAME,,,
+430x932,S-05.guard,PASS,PASS,SAME,,,
+430x932,S-05.longpress,PASS,PASS,SAME,,,
+430x932,S-05.norewrite,FAIL,PASS,MOVED,,"""{\""measured\"":true,\""muts\"":1,\""times\"":[1349],\""surfaces\"":5}""",
+430x932,S-05.pageZoom,(absent),FAIL,NEW,KNOWN — LS-ZOOM-01; NEW row added by DIR-D289 to stop the backlogged defect reading as a pass,,"""{\""zooms\"":[{\""label\"":\""boundary-hi\"",\""from\"":1,\""to\"":2.064,\""under\"":[\""span [auto] in .fr-closeplay\"",\""span [auto] in .fr-closeplay\""]}],\""note\"":\""a page zoom during a pinch is the backlogged LS-ZOOM-01 defect; it leaves the gesture rows failed and is never read as a passed map gesture\""}"""
+430x932,S-05.pinch,FAIL,FAIL,SAME,"KNOWN — LS-ZOOM-01 (page zoom on .fr-closeplay); backlogged, disclosed by DIR-D289","""{\""matrix\"":[{\""label\"":\""out\"",\""delivered\"":true,\""z\"":[1.8,5.4],\""delta\"":3.6,\""moved\"":true,\""noSel\"":true,\""selSame\"":true,\""act\"":0,\""trays\"":[],\""missing\"":[],\""ok\"":true},{\""label\"":\""in\"",\""delivered\"":true,\""z\"":[5.4,1.8],\""delta\"":-3.6,\""moved\"":true,\""noSel\"":true,\""selSame\"":true,\""act","""{\""matrix\"":[{\""label\"":\""out\"",\""delivered\"":true,\""z\"":[1.8,5.4],\""delta\"":3.6,\""moved\"":true,\""noSel\"":true,\""selSame\"":true,\""act\"":0,\""trays\"":[],\""missing\"":[],\""pageScale\"":[1,1],\""under\"":[\""canvas#map [none]\"",\""canvas#map [none]\""],\""ok\"":true},{\""label\"":\""in\"",\""delivered\"":true,\""z\"":["
+430x932,S-05.pinchBoundary,PASS,PASS,SAME,,,
+430x932,S-05.pinchIn,PASS,PASS,SAME,,,
+430x932,S-05.surfaceSetup,PASS,PASS,SAME,,,
+430x932,S-05.tap,FAIL,FAIL,SAME,"KNOWN — carried gesture defect, unchanged from 547edbc","""{\""delivered\"":true,\""delta\"":0,\""once\"":false,\""missing\"":[],\""view\"":[{\""label\"":\""before the Place pinch\"",\""before\"":\""surface\"",\""now\"":\""surface\"",\""ok\"":true},{\""label\"":\""before the drag\"",\""before\"":\""surface\"",\""now\"":\""surface\"",\""ok\"":true},{\""label\"":\""before the double-tap\"",\""before\","""{\""delivered\"":true,\""delta\"":0,\""once\"":false,\""missing\"":[],\""view\"":[{\""label\"":\""before the Place pinch\"",\""before\"":\""surface\"",\""now\"":\""surface\"",\""ok\"":true},{\""label\"":\""before the drag\"",\""before\"":\""surface\"",\""now\"":\""surface\"",\""ok\"":true},{\""label\"":\""before the double-tap\"",\""before\"
+430x932,S-06.inside,PASS,PASS,SAME,,,
+430x932,S-06.size,PASS,PASS,SAME,,,
+430x932,S-06.stable,PASS,PASS,SAME,,,
+430x932,S-06.toolbar,PASS,PASS,SAME,,,
+430x932,S-07.copy,PASS,PASS,SAME,,,
+430x932,S-07.expiry,PASS,PASS,SAME,,,
+430x932,S-07.nonintercept,PASS,PASS,SAME,,,
+430x932,S-07.place,PASS,PASS,SAME,,,
+430x932,S-07.single,PASS,PASS,SAME,,,
+430x932,S-08.clearedByLoad,FAIL,FAIL,SAME,KNOWN — guidance clear on load; FAIL at both pins (SAME),"""{\""established\"":false,\""load\"":{\""ok\"":true},\""afterLoad\"":{\""top\"":\""Nothing has happened yet. Events appear here as they do.\"",\""dot\"":false}}""","""{\""established\"":false,\""load\"":{\""ok\"":true},\""afterLoad\"":{\""top\"":null,\""dot\"":false}}"""
+430x932,S-08.clearedByNewWorld,FAIL,FAIL,SAME,KNOWN — guidance clear on new world; FAIL at both pins (SAME),"""{\""established\"":false,\""newWorld\"":{\""offered\"":true,\""confirmed\"":true,\""replaced\"":true},\""afterNew\"":{\""top\"":\""Nothing has happened yet. Events appear here as they do.\"",\""dot\"":false},\""note\"":\""the new-world action must exist, be confirmed, replace the world, and clear the guidance\""}""","""{\""established\"":false,\""newWorld\"":{\""offered\"":true,\""confirmed\"":true,\""replaced\"":true},\""afterNew\"":{\""top\"":null,\""dot\"":false},\""note\"":\""the new-world action must exist, be confirmed, replace the world, and clear the guidance\""}"""
+430x932,S-08.refreshes,FAIL,FAIL,SAME,KNOWN — guidance refresh cycle; FAIL at both pins (SAME),"""{\""refreshes\"":0,\""samples\"":0,\""timeline\"":[],\""note\"":\""the guidance must hold across real advice-refresh cycles, not three page reloads\""}""","""{\""refreshes\"":1,\""samples\"":1,\""timeline\"":[{\""top\"":null,\""dot\"":false}],\""note\"":\""the guidance must hold across real advice-refresh cycles, not three page reloads\""}"""
+430x932,S-09.cancel,PASS,PASS,SAME,,,
+430x932,S-09.escape,PASS,PASS,SAME,,,
+430x932,S-09.inventory,PASS,PASS,SAME,,,
+430x932,S-09.kill.activation,PASS,PASS,SAME,,,
+430x932,S-09.kill.cancel,PASS,PASS,SAME,,,
+430x932,S-09.kill.escapePath,PASS,PASS,SAME,,,
+430x932,S-09.kill.name,PASS,PASS,SAME,,,
+430x932,S-09.kill.purity,PASS,PASS,SAME,,,
+430x932,S-09.kill.reachKeys,PASS,PASS,SAME,,,
+430x932,S-09.kill.reachTouch,FAIL,PASS,MOVED,,"""{\""nm\"":\""Kill species\"",\""key\"":\""kill\"",\""transport\"":\""touch\"",\""trayAtStart\"":null,\""dock\"":true,\""ctrl\"":null,\""activated\"":false,\""note\"":\""a real tap; a mouse fallback is reported here and never counted as touch\""}""",
+430x932,S-09.kill.shiftTab,PASS,PASS,SAME,,,
+430x932,S-09.kill.touchDismiss,PASS,PASS,SAME,,,
+430x932,S-09.kill.touchPurity,PASS,PASS,SAME,,,
+430x932,S-09.kill.trap,PASS,PASS,SAME,,,
+430x932,S-09.name,PASS,PASS,SAME,,,
+430x932,S-09.paths,PASS,PASS,SAME,,,
+430x932,S-09.trap,PASS,PASS,SAME,,,
+430x932,S-09.wipe.activation,PASS,PASS,SAME,,,
+430x932,S-09.wipe.cancel,PASS,PASS,SAME,,,
+430x932,S-09.wipe.escapePath,PASS,PASS,SAME,,,
+430x932,S-09.wipe.name,PASS,PASS,SAME,,,
+430x932,S-09.wipe.purity,PASS,PASS,SAME,,,
+430x932,S-09.wipe.reachKeys,PASS,PASS,SAME,,,
+430x932,S-09.wipe.reachTouch,FAIL,PASS,MOVED,,"""{\""nm\"":\""Wipe out all life\"",\""key\"":\""wipe\"",\""transport\"":\""touch\"",\""trayAtStart\"":null,\""dock\"":true,\""ctrl\"":null,\""activated\"":false,\""note\"":\""a real tap; a mouse fallback is reported here and never counted as touch\""}""",
+430x932,S-09.wipe.shiftTab,PASS,PASS,SAME,,,
+430x932,S-09.wipe.touchDismiss,PASS,PASS,SAME,,,
+430x932,S-09.wipe.touchPurity,PASS,PASS,SAME,,,
+430x932,S-09.wipe.trap,PASS,PASS,SAME,,,
+430x932,S-10.allowlist,FAIL,FAIL,SAME,KNOWN — production allowlist; FAIL at both pins (SAME); expected on a win32 cross-check (DIR-D294 §4),"""{\""mode\"":\""tests\"",\""executable\"":true,\""baseSha\"":\""6e59313\"",\""base\"":\""6e59313116a9a3b4019eb380e5264342baed78bc\"",\""head\"":\""547edbc2361e9467dd8ac70196e03402b9acbe8a\"",\""prodBase\"":\""6e59313116a9a3b4019eb380e5264342baed78bc\"",\""isProdBase\"":true,\""ancestor\"":true,\""files\"":376,\""changed\"":[\""AI","""{\""mode\"":\""tests\"",\""executable\"":true,\""baseSha\"":\""6e59313\"",\""base\"":\""6e59313116a9a3b4019eb380e5264342baed78bc\"",\""head\"":\""eb938dfd17b99edc6da414988674847b47b82927\"",\""prodBase\"":\""6e59313116a9a3b4019eb380e5264342baed78bc\"",\""isProdBase\"":true,\""ancestor\"":true,\""files\"":380,\""changed\"":[\""AI"
+430x932,S-10.containment,FAIL,FAIL,SAME,KNOWN — tray containment; FAIL at both pins (SAME),"""{\""dock\"":false,\""note\"":\""every tray must be REACHED and browsed, authority compared after open/browse/close, and the world proven paused\""}""","""{\""dock\"":false,\""note\"":\""every tray must be REACHED and browsed, authority compared after open/browse/close, and the world proven paused\""}"""
+430x932,S-10.legacy,FAIL,FAIL,SAME,KNOWN — legacy parity vs main; FAIL at both pins (SAME),"""{\""parity\"":[{\""id\"":\""deep-time\"",\""ran\"":true,\""effect\"":true,\""marker\"":[\""false\"",\""true\""],\""changed\"":true,\""compared\"":true,\""beforeSame\"":false,\""same\"":false,\""diff\"":{\""hash\"":{\""now\"":\""a7f91671a86153d3\"",\""base\"":\""cd0d470497aa44e2\""},\""rs\"":{\""now\"":[-1218321120,150202328,1131853582,14","""{\""parity\"":[{\""id\"":\""deep-time\"",\""ran\"":true,\""effect\"":true,\""marker\"":[\""false\"",\""true\""],\""changed\"":true,\""compared\"":true,\""beforeSame\"":false,\""same\"":false,\""diff\"":{\""hash\"":{\""now\"":\""51fd676f779bebf6\"",\""base\"":\""cd0d470497aa44e2\""},\""rs\"":{\""now\"":[-1218321120,150202328,1131853582,14"
+430x932,S-10.mapping,PASS,PASS,SAME,,,
+430x932,S-10.suites,INCONCLUSIVE,INCONCLUSIVE,SAME,KNOWN — INCONCLUSIVE: suites skipped by SUITES=0 (default matrix stays fast); not a measurement,"""{\""v_continue\"":\""skipped\"",\""v_save_safety\"":\""skipped\"",\""v_save_safety_recovery\"":\""skipped\"",\""v_watch_purity\"":\""skipped\""}""","""{\""v_continue\"":\""skipped\"",\""v_save_safety\"":\""skipped\"",\""v_save_safety_recovery\"":\""skipped\"",\""v_watch_purity\"":\""skipped\""}"""
+430x932,S-12.p1,PASS,PASS,SAME,,,
+430x932,S-12.p2,PASS,PASS,SAME,,,
+430x932,S-12.p3,PASS,PASS,SAME,,,
+430x932,S-12.p4,PASS,PASS,SAME,,,
+430x932,S-12.p5,PASS,PASS,SAME,,,
+430x932,S-12.p6,PASS,PASS,SAME,,,
+430x932,S-12.p7,PASS,PASS,SAME,,,
+430x932,S-12.p8,PASS,PASS,SAME,,,
+430x932,S-12.p9,PASS,PASS,SAME,,,
+430x932,S-12.populated,PASS,PASS,SAME,,,
+430x932,S-13.ground.clock,(absent),PASS,NEW,,,
+430x932,S-13.ground.dock,(absent),PASS,NEW,,,
+430x932,S-13.ground.play,(absent),PASS,NEW,,,
+430x932,S-13.ground.scale,(absent),PASS,NEW,,,
+430x932,S-13.ground.status,(absent),PASS,NEW,,,
+430x932,S-13.ground.tray,(absent),PASS,NEW,,,
+430x932,S-13.hash,(absent),PASS,NEW,,,
+430x932,S-13.paused,(absent),PASS,NEW,,,
+430x932,S-13.play,(absent),PASS,NEW,,,
+430x932,S-13.region.clock,(absent),PASS,NEW,,,
+430x932,S-13.region.dock,(absent),PASS,NEW,,,
+430x932,S-13.region.scale,(absent),PASS,NEW,,,
+430x932,S-13.region.status,(absent),PASS,NEW,,,
+430x932,S-13.region.tray,(absent),PASS,NEW,,,
+1400x850,S-01.armed,INCONCLUSIVE,INCONCLUSIVE,SAME,"KNOWN — not applicable at this viewport: phone-contract group, reported INCONCLUSIVE at 1400x850 (S-01/S-02) and identical at both pins","""{\""via\"":\""S-03.armed\"",\""armed\"":null,\""note\"":\""A-3: an armed non-inspect tool stays visible with every tray closed, names itself and its Cancel disarms it\""}""","""{\""via\"":\""S-03.armed\"",\""armed\"":null,\""note\"":\""A-3: an armed non-inspect tool stays visible with every tray closed, names itself and its Cancel disarms it\""}"""
+1400x850,S-01.censusDrain,INCONCLUSIVE,INCONCLUSIVE,SAME,"KNOWN — not applicable at this viewport: phone-contract group, reported INCONCLUSIVE at 1400x850 (S-01/S-02) and identical at both pins","""{\""drained\"":{\""drained\"":true,\""waitedMs\"":0},\""boundMs\"":23340,\""queueCap\"":4,\""holdMs\"":5200,\""waited\"":98,\""note\"":\""a drain that times out leaves the setup invalid: the queue is capacity × hold + removal\""}""","""{\""drained\"":{\""drained\"":true,\""waitedMs\"":0},\""boundMs\"":23340,\""queueCap\"":4,\""holdMs\"":5200,\""waited\"":103,\""note\"":\""a drain that times out leaves the setup invalid: the queue is capacity × hold + removal\""}"""
+1400x850,S-01.censusPause,INCONCLUSIVE,INCONCLUSIVE,SAME,"KNOWN — not applicable at this viewport: phone-contract group, reported INCONCLUSIVE at 1400x850 (S-01/S-02) and identical at both pins","""{\""pausedForCensus\"":{\""found\"":true,\""wasPlaying\"":false,\""nowPaused\"":true},\""note\"":\""the census is only meaningful if the pause through the real Play control actually took\""}""","""{\""pausedForCensus\"":{\""found\"":true,\""wasPlaying\"":false,\""nowPaused\"":true},\""note\"":\""the census is only meaningful if the pause through the real Play control actually took\""}"""
+1400x850,S-01.censusRestore,INCONCLUSIVE,INCONCLUSIVE,SAME,"KNOWN — not applicable at this viewport: phone-contract group, reported INCONCLUSIVE at 1400x850 (S-01/S-02) and identical at both pins","""{\""restored\"":{\""playing\"":false,\""want\"":\""paused\""},\""rounds\"":[{\""round\"":0,\""n\"":66}],\""note\"":\""the play state is put back exactly as it was found\""}""","""{\""restored\"":{\""playing\"":false,\""want\"":\""paused\""},\""rounds\"":[{\""round\"":0,\""n\"":66}],\""note\"":\""the play state is put back exactly as it was found\""}"""
+1400x850,S-01.chrome,INCONCLUSIVE,INCONCLUSIVE,SAME,"KNOWN — not applicable at this viewport: phone-contract group, reported INCONCLUSIVE at 1400x850 (S-01/S-02) and identical at both pins","""{\""violations\"":[{\""tag\"":\""div.fr-time\"",\""name\"":\""PlayFast forward×1×1×4×16×64\"",\""area\"":91022,\""rect\"":{\""x\"":260,\""y\"":8,\""r\"":1116,\""b\"":114,\""w\"":856,\""h\"":106},\""permitted\"":false,\""banner\"":false},{\""tag\"":\""div.fr-status\"",\""name\"":\""Energy∞creative mode Planet \"",\""area\"":26117,\""rect\""","""{\""violations\"":[{\""tag\"":\""div.fr-time\"",\""name\"":\""PlayFast forward×1×1×4×16×64\"",\""area\"":91022,\""rect\"":{\""x\"":260,\""y\"":8,\""r\"":1116,\""b\"":114,\""w\"":856,\""h\"":106},\""permitted\"":false,\""banner\"":false},{\""tag\"":\""div.fr-status\"",\""name\"":\""Energy∞creative mode Planet \"",\""area\"":26117,\""rect\"""
+1400x850,S-01.grid,INCONCLUSIVE,INCONCLUSIVE,SAME,"KNOWN — not applicable at this viewport: phone-contract group, reported INCONCLUSIVE at 1400x850 (S-01/S-02) and identical at both pins","""{\""interceptors\"":[],\""n\"":0,\""allowed\"":[]}""","""{\""interceptors\"":[],\""n\"":0,\""allowed\"":[]}"""
+1400x850,S-02.delta,INCONCLUSIVE,INCONCLUSIVE,SAME,"KNOWN — not applicable at this viewport: phone-contract group, reported INCONCLUSIVE at 1400x850 (S-01/S-02) and identical at both pins","""{\""pct\"":80.62,\""baselinePct\"":80.2,\""marginPp\"":2,\""plant\"":null}""","""{\""pct\"":80.63,\""baseWhy\"":null,\""baselinePct\"":80.2,\""marginPp\"":2,\""plant\"":null}"""
+1400x850,S-02.floor,INCONCLUSIVE,INCONCLUSIVE,SAME,"KNOWN — not applicable at this viewport: phone-contract group, reported INCONCLUSIVE at 1400x850 (S-01/S-02) and identical at both pins","""{\""pct\"":80.62,\""floor\"":70,\""usable\"":{\""w\"":1400,\""h\"":850,\""area\"":1190000,\""source\"":\""visualViewport\""},\""world\"":{\""id\"":\""map\"",\""verified\"":true,\""w\"":1400,\""h\"":850},\""covered\"":230632,\""permitted\"":0,\""plant\"":null}""","""{\""pct\"":80.63,\""floor\"":70,\""usable\"":{\""w\"":1400,\""h\"":850,\""area\"":1190000,\""source\"":\""visualViewport\""},\""world\"":{\""id\"":\""map\"",\""verified\"":true,\""w\"":1400,\""h\"":850},\""covered\"":230488,\""permitted\"":0,\""plant\"":null}"""
+1400x850,S-02.matched,INCONCLUSIVE,INCONCLUSIVE,SAME,"KNOWN — not applicable at this viewport: phone-contract group, reported INCONCLUSIVE at 1400x850 (S-01/S-02) and identical at both pins","""{\""applied\"":true,\""fixtureHash\"":\""c46f594734bbb5e3\"",\""baseFixtureHash\"":\""c46f594734bbb5e3\"",\""park\"":{\""cx\"":54,\""cy\"":51,\""z\"":1.8},\""parkOk\"":true,\""camera\"":{\""cx\"":54,\""cy\"":51,\""z\"":1.8,\""tz\"":1.8},\""baseCamera\"":{\""cx\"":57,\""cy\"":44,\""z\"":1.3,\""tz\"":1.3},\""camOk\"":false,\""transient\"":{\""p","""{\""applied\"":true,\""baseWhy\"":null,\""fixtureHash\"":\""c46f594734bbb5e3\"",\""worldHash\"":\""c46f594734bbb5e3\"",\""baseFixtureHash\"":\""c46f594734bbb5e3\"",\""park\"":{\""cx\"":57,\""cy\"":44,\""z\"":1.3},\""parkOk\"":true,\""camera\"":{\""cx\"":57,\""cy\"":44,\""z\"":1.3,\""tz\"":1.3},\""baseCamera\"":{\""cx\"":57,\""cy\"":44,\""z\"
+1400x850,S-10.allowlist,INCONCLUSIVE,INCONCLUSIVE,SAME,KNOWN — production allowlist; FAIL at both pins (SAME); expected on a win32 cross-check (DIR-D294 §4),"""{\""mode\"":\""tests\"",\""executable\"":true,\""baseSha\"":\""6e59313\"",\""base\"":\""6e59313116a9a3b4019eb380e5264342baed78bc\"",\""head\"":\""547edbc2361e9467dd8ac70196e03402b9acbe8a\"",\""prodBase\"":\""6e59313116a9a3b4019eb380e5264342baed78bc\"",\""isProdBase\"":true,\""ancestor\"":true,\""files\"":376,\""changed\"":[\""AI","""{\""mode\"":\""tests\"",\""executable\"":true,\""baseSha\"":\""6e59313\"",\""base\"":\""6e59313116a9a3b4019eb380e5264342baed78bc\"",\""head\"":\""eb938dfd17b99edc6da414988674847b47b82927\"",\""prodBase\"":\""6e59313116a9a3b4019eb380e5264342baed78bc\"",\""isProdBase\"":true,\""ancestor\"":true,\""files\"":380,\""changed\"":[\""AI"
+1400x850,S-10.containment,INCONCLUSIVE,INCONCLUSIVE,SAME,KNOWN — tray containment; FAIL at both pins (SAME),"""{\""dock\"":false,\""note\"":\""every tray must be REACHED and browsed, authority compared after open/browse/close, and the world proven paused\""}""","""{\""dock\"":false,\""note\"":\""every tray must be REACHED and browsed, authority compared after open/browse/close, and the world proven paused\""}"""
+1400x850,S-10.legacy,INCONCLUSIVE,INCONCLUSIVE,SAME,KNOWN — legacy parity vs main; FAIL at both pins (SAME),"""{\""parity\"":null,\""note\"":\""the same intervention from the same starting state must reach the SAME authority state as recorded on main — and it must have had its effect\""}""","""{\""parity\"":null,\""note\"":\""the same intervention from the same starting state must reach the SAME authority state as recorded on main — and it must have had its effect\""}"""
+1400x850,S-10.mapping,INCONCLUSIVE,INCONCLUSIVE,SAME,KNOWN — S-10 group INCONCLUSIVE at desktop width; mapping rows unresolved at both pins (SAME),"""{\""rows\"":54,\""unresolved\"":[{\""from\"":\""PF-R1b\"",\""to\"":\""S-04.time — the clock row is the Time tray's\""},{\""from\"":\""PF-R3\"",\""to\"":\""S-04.journal and S-08 — the Next card becomes the Journal's top entry\""},{\""from\"":\""PF-A3a\"",\""to\"":\""S-04.time and S-01 — the collapsed clock and its bar are gon","""{\""rows\"":54,\""unresolved\"":[{\""from\"":\""PF-R1b\"",\""to\"":\""S-04.time — the clock row is the Time tray's\""},{\""from\"":\""PF-R3\"",\""to\"":\""S-04.journal and S-08 — the Next card becomes the Journal's top entry\""},{\""from\"":\""PF-A3a\"",\""to\"":\""S-04.time and S-01 — the collapsed clock and its bar are gon"
+1400x850,S-10.suites,INCONCLUSIVE,INCONCLUSIVE,SAME,KNOWN — INCONCLUSIVE: suites skipped by SUITES=0 (default matrix stays fast); not a measurement,"""{\""v_continue\"":\""skipped\"",\""v_save_safety\"":\""skipped\"",\""v_save_safety_recovery\"":\""skipped\"",\""v_watch_purity\"":\""skipped\""}""","""{\""v_continue\"":\""skipped\"",\""v_save_safety\"":\""skipped\"",\""v_save_safety_recovery\"":\""skipped\"",\""v_watch_purity\"":\""skipped\""}"""
+1400x850,S-11.baseline.clockRowH,PASS,PASS,SAME,,,
+1400x850,S-11.baseline.deep,PASS,PASS,SAME,,,
+1400x850,S-11.baseline.play,PASS,PASS,SAME,,,
+1400x850,S-11.baseline.rate,PASS,PASS,SAME,,,
+1400x850,S-11.baseline.recentException,PASS,PASS,SAME,,,
+1400x850,S-11.baseline.recentPresent,PASS,PASS,SAME,,,
+1400x850,S-11.baseline.speeds,PASS,PASS,SAME,,,
+1400x850,S-11.disclosed.viewCells,(absent),INCONCLUSIVE,NEW,"KNOWN — specification-applicability correction (SPEC-PHONE-LAYOUT-003 lines 28/36/51; requirements-inventory.json:147); disclosed, never a pass — DIR-D289/AUD-D288",,"""{\""now\"":false,\""base\"":false,\""applicability\"":{\""inventory\"":\""requirements-inventory.json:147 (C-A3.3-05, desktop-unchanged)\"",\""spec\"":\""SPEC-PHONE-LAYOUT-003 lines 28 (Cells is an Atlas-tray view), 36 (desktop structure allowed but not required) and 51 (individual C-A3 rows unchanged)\""},\""lab"
+1400x850,S-11.known.viewCells,INCONCLUSIVE,(absent),GONE,,"""{\""now\"":false,\""base\"":false,\""note\"":\""the main baseline already fails this row; disclosed as a known failure, not accepted\""}""",
+1400x850,S-11.known.welcomeStep4,INCONCLUSIVE,INCONCLUSIVE,SAME,KNOWN — main baseline already fails this row; disclosed as a known failure — DIR-D288,"""{\""now\"":false,\""base\"":false,\""note\"":\""the main baseline already fails this row; disclosed as a known failure, not accepted\""}""","""{\""now\"":false,\""base\"":false,\""note\"":\""the main baseline already fails this row; disclosed as a known failure, not accepted\""}"""
+1400x850,S-11.required.copyStoragePits,PASS,PASS,SAME,,,
+1400x850,S-11.required.copyTownPrefix,PASS,PASS,SAME,,,
+1400x850,S-11.required.startWatching,PASS,PASS,SAME,,,
+1400x850,S-11.required.techWithinReach,PASS,PASS,SAME,,,
+1400x850,S-11.required.viewCells,FAIL,(absent),GONE,,"""{\""now\"":false,\""base\"":false,\""note\"":\""mandatory functionality: true is required; a false baseline cannot make this pass\""}""",
+1400x850,S-11.required.viewCloseup,PASS,PASS,SAME,,,
+1400x850,S-11.required.viewGlobe,PASS,PASS,SAME,,,
+1400x850,S-11.required.viewMap,PASS,PASS,SAME,,,
+1400x850,S-11.required.viewSolar,PASS,PASS,SAME,,,
+1400x850,S-11.required.welcomeNext,PASS,PASS,SAME,,,
+1400x850,S-11.required.welcomeTitle,PASS,PASS,SAME,,,

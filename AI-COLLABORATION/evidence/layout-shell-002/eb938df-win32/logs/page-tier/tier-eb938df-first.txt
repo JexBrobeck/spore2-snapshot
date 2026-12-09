@@ -1,0 +1,131 @@
+Spore 2 tests — full + pages
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"win32","arch":"x64","acorn":"8.19.0","execPath":"C:\\Users\\Brendan\\.abacusai-bot\\session-home\\toolchain\\node-v24.23.0-win-x64\\node.exe","nodeBinarySha256":"1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25","qualified":false,"mismatch":"platform win32 ≠ linux"}
+ok page  v_smoke                      1 passed  0 failed  7.4 s
+FAIL page  v_clock                      9 passed  1 failed  56.8 s
+       FAIL x16 reaches 64 steps a second or says it is behind — 55.3 steps/s · 123 years a minute
+ok page  v_watch                      2 passed  0 failed  25.3 s
+ok page  v_watch_purity               6 passed  0 failed  5.1 s
+ok page  v_saves                     31 passed  0 failed  39.4 s
+ok page  v_save_safety               12 passed  0 failed  13.6 s
+ok page  v_save_safety_recovery       9 passed  0 failed  7.4 s
+ok page  v_gate53                     2 passed  0 failed  22.4 s
+ok page  v_edio                      22 passed  0 failed  11.4 s
+ok page  v_editor                    12 passed  0 failed  14.9 s
+ok page  v_frame3                    25 passed  0 failed  22.6 s
+ok page  v_panel                     13 passed  0 failed  65.9 s
+ok page  v_b47                       11 passed  0 failed  20.0 s
+ok page  v_b48                       10 passed  0 failed  19.9 s
+ok page  v_ground                     7 passed  0 failed  20.6 s
+ok page  v_startload                  1 passed  0 failed  8.6 s
+ok page  v_minimap                    2 passed  0 failed  13.2 s
+ok page  v_fixtures                  30 passed  0 failed  22.5 s
+ok page  v_lab                        6 passed  0 failed  21.0 s
+ok page  v_story                     17 passed  0 failed  32.2 s
+ok page  v_goals                     16 passed  0 failed  20.5 s
+ok page  v_ledger                     9 passed  0 failed  11.6 s
+ok page  v_shape                      5 passed  0 failed  9.6 s
+ok page  v_tellings                   5 passed  0 failed  9.4 s
+ok page  v_advice                     2 passed  0 failed  7.2 s
+ok page  v_folk                       3 passed  0 failed  8.0 s
+ok page  v_know                       3 passed  0 failed  9.9 s
+ok page  v_market                     2 passed  0 failed  9.7 s
+ok page  v_units                      4 passed  0 failed  10.1 s
+ok page  v_frame3 (desktop)          25 passed  0 failed  20.9 s
+ok page  v_saves (desktop)           31 passed  0 failed  40.8 s
+ok page  v_save_safety (desktop)     12 passed  0 failed  13.7 s
+ok page  v_save_safety_recovery (desktop)   9 passed  0 failed  7.2 s
+ok page  v_continue                  18 passed  0 failed  36.4 s
+ok page  v_continue (desktop)        18 passed  0 failed  37.7 s
+ok page  v_edio (desktop)            22 passed  0 failed  11.6 s
+ok page  v_lab (desktop)              6 passed  0 failed  20.7 s
+ok page  v_story (desktop)           17 passed  0 failed  31.4 s
+ok page  v_goals (desktop)           16 passed  0 failed  20.6 s
+ok page  v_ledger (desktop)           9 passed  0 failed  11.6 s
+FAIL page  v_shape (desktop)            4 passed  1 failed  11.2 s
+       FAIL Town view draws within budget with ruins and a composed work — expected p90 < 40 ms a frame, measured median 17.0 ms, p90 61.7 ms (frame wait)
+ok page  v_tellings (desktop)         5 passed  0 failed  9.5 s
+ok page  v_xss                        7 passed  0 failed  11.9 s
+ok page  v_danger_guard              14 passed  0 failed  18.9 s
+ok page  v_danger_guard (desktop)    14 passed  0 failed  19.0 s
+ok page  v_battle_watch              16 passed  0 failed  318.6 s
+ok page  v_battle_watch (desktop)    16 passed  0 failed  318.2 s
+ok page  v_stepclock                 12 passed  0 failed  9.4 s
+ok page  v_3d                        19 passed  0 failed  26.1 s
+ok page  v_3d_loss                   11 passed  0 failed  17.6 s
+ok page  v_3d (desktop)              19 passed  0 failed  25.3 s
+ok page  v_3d_surface                26 passed  0 failed  30.2 s
+ok page  v_3d_surface (desktop)      26 passed  0 failed  31.9 s
+FAIL page  s1_seam                     24 passed  1 failed  138.8 s
+       FAIL S1-09 a refused request (camera locked) is neither a descent nor an activation — no attempt produced the refusal pattern; the pair zoomed every time (dts [601,564,553])
+ok page  v_l09                        7 passed  0 failed  10.5 s
+ok page  v_ssa_guard                 31 passed  0 failed  42.6 s
+ok page  v_ssa_guard (desktop)       31 passed  0 failed  45.9 s
+ok page  v_ssa_st                    14 passed  0 failed  24.2 s
+ok page  v_ssa_st (desktop)          14 passed  0 failed  23.7 s
+ok page  v_visual005_r3              62 passed  0 failed  53.2 s
+ok page  v_visual005_r3 (desktop)    62 passed  0 failed  51.9 s
+
+Test                              Result  Passed Failed  Time
+page v_smoke                      ok               1      0  7.4 s
+page v_clock                      FAIL             9      1  56.8 s
+page v_watch                      ok               2      0  25.3 s
+page v_watch_purity               ok               6      0  5.1 s
+page v_saves                      ok              31      0  39.4 s
+page v_save_safety                ok              12      0  13.6 s
+page v_save_safety_recovery       ok               9      0  7.4 s
+page v_gate53                     ok               2      0  22.4 s
+page v_edio                       ok              22      0  11.4 s
+page v_editor                     ok              12      0  14.9 s
+page v_frame3                     ok              25      0  22.6 s
+page v_panel                      ok              13      0  65.9 s
+page v_b47                        ok              11      0  20.0 s
+page v_b48                        ok              10      0  19.9 s
+page v_ground                     ok               7      0  20.6 s
+page v_startload                  ok               1      0  8.6 s
+page v_minimap                    ok               2      0  13.2 s
+page v_fixtures                   ok              30      0  22.5 s
+page v_lab                        ok               6      0  21.0 s
+page v_story                      ok              17      0  32.2 s
+page v_goals                      ok              16      0  20.5 s
+page v_ledger                     ok               9      0  11.6 s
+page v_shape                      ok               5      0  9.6 s
+page v_tellings                   ok               5      0  9.4 s
+page v_advice                     ok               2      0  7.2 s
+page v_folk                       ok               3      0  8.0 s
+page v_know                       ok               3      0  9.9 s
+page v_market                     ok               2      0  9.7 s
+page v_units                      ok               4      0  10.1 s
+page v_frame3 (desktop)           ok              25      0  20.9 s
+page v_saves (desktop)            ok              31      0  40.8 s
+page v_save_safety (desktop)      ok              12      0  13.7 s
+page v_save_safety_recovery (desktop)ok               9      0  7.2 s
+page v_continue                   ok              18      0  36.4 s
+page v_continue (desktop)         ok              18      0  37.7 s
+page v_edio (desktop)             ok              22      0  11.6 s
+page v_lab (desktop)              ok               6      0  20.7 s
+page v_story (desktop)            ok              17      0  31.4 s
+page v_goals (desktop)            ok              16      0  20.6 s
+page v_ledger (desktop)           ok               9      0  11.6 s
+page v_shape (desktop)            FAIL             4      1  11.2 s
+page v_tellings (desktop)         ok               5      0  9.5 s
+page v_xss                        ok               7      0  11.9 s
+page v_danger_guard               ok              14      0  18.9 s
+page v_danger_guard (desktop)     ok              14      0  19.0 s
+page v_battle_watch               ok              16      0  318.6 s
+page v_battle_watch (desktop)     ok              16      0  318.2 s
+page v_stepclock                  ok              12      0  9.4 s
+page v_3d                         ok              19      0  26.1 s
+page v_3d_loss                    ok              11      0  17.6 s
+page v_3d (desktop)               ok              19      0  25.3 s
+page v_3d_surface                 ok              26      0  30.2 s
+page v_3d_surface (desktop)       ok              26      0  31.9 s
+page s1_seam                      FAIL            24      1  138.8 s
+page v_l09                        ok               7      0  10.5 s
+page v_ssa_guard                  ok              31      0  42.6 s
+page v_ssa_guard (desktop)        ok              31      0  45.9 s
+page v_ssa_st                     ok              14      0  24.2 s
+page v_ssa_st (desktop)           ok              14      0  23.7 s
+page v_visual005_r3               ok              62      0  53.2 s
+page v_visual005_r3 (desktop)     ok              62      0  51.9 s
+
+FAILED: 58 of 61 tests, 894 checks passed, 3 failed, 0 skipped.
