@@ -142,6 +142,11 @@ instability, not investigated.
   (`:2283-2289`, `saves.js:394-395`). An intervention sits inside the observation.
 - LS-HARN-12 (new): the Place tray cannot be opened without a map tap, and that tap changes the saved
   camera and selection, so the Place window always starts from a different world hash.
+- DEP-CACHE-PURITY-001, registered under LS-HARN-12 by AD-D003 (pre-existing research question, not a
+  layout-shell blocker): the fill of `_depC[k]` is not the whole question. `depositsAtNow` reads mutable
+  environmental inputs, and `depositsAt` is also called by simulation resource processing (`sim.js:3087`,
+  `sim.js:4759`, `society.js:942`, `society.js:2161`), so the 25-year / deep-time `_depKey` does not by
+  itself prove that the cache is observation-independent. No production change is proposed.
 
 ## What this changes for acceptance
 
