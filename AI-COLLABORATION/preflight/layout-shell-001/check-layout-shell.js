@@ -23,7 +23,7 @@
 // LS-H08: every plant is a real mutation and reports whether it installed; the runner distinguishes INVALID.
 // LS-H09: provenance is in every log; the runner carries EARNED / MISSED / WITHHELD / INVALID.
 // LS-H10: S-11 carries the C-A3 rows from c-a3-inventory.json and keeps the clock-row snapshot as its own group.
-const fs = require('fs'), path = require('path'), cp = require('child_process');
+const fs = require('fs'), path = require('path'), cp = require('child_process'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '../../..');
 const BASE = process.env.BASE_OUT || path.join(__dirname, 'baseline-main.json');
 const BASELINE_INDEX = path.join(__dirname, 'baseline-index.json');
@@ -393,7 +393,13 @@ module.exports = async (page, log, meta) => {
     const shots = [];
     for (let i = 0; i < 3; i++) { shots.push(await rq(() => window.__ls.area())); await s(300); }
     const a = shots.reduce((x, y) => (y.pct > x.pct ? y : x), shots[0]);
-    const cur = base || { sha: process.env.BUILD || cp.execSync('git rev-parse --short HEAD', { cwd: ROOT, encoding: 'utf8' }).trim(), fixture, capturedAt: new Date().toISOString(), viewports: {} };
+    /* DIR-D289: a capture records what it was taken on, so the index can select it by platform and browser build and
+       refuse it elsewhere. The runtime, the fixture's sha256 and the command ride with it. */
+    const fixtureSha256 = (() => { try { return crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, fixture))).digest('hex'); } catch (e) { return null; } })();
+    const runtime = process.versions.bun ? 'bun ' + process.versions.bun : 'node ' + process.version;
+    const cur = base || { sha: process.env.BUILD || cp.execSync('git rev-parse --short HEAD', { cwd: ROOT, encoding: 'utf8' }).trim(), fixture,
+      capturedAt: new Date().toISOString(), platform: process.platform, browser, browserBuild: BUILD, runtime,
+      fixtureSha256, command: process.env.LS_COMMAND || 'run-layout-shell.js', viewports: {} };
     const k3cap = await rq(() => {
       const L = window.__ls, bar = L.V1('.fr-time') || null;
       const speeds = L.V('[role="group"][aria-label*="speed" i] button, .fr-speed button').length;
@@ -423,6 +429,18 @@ module.exports = async (page, log, meta) => {
     cur.viewports[key] = { viewport: key, browser, fixture, fixtureHash: world.hash, camera: parked, dpr: env.dpr, fonts: env.fonts,
       usable: env.usable, area: a, c3: k3cap, ca3: ca3cap, authority: authorityAt, legacy: legacyAt, chrome: await rq(() => window.__ls.chromeViolations().slice(0, 8)) };
     fs.writeFileSync(BASE, JSON.stringify(cur, null, 2) + '\n');
+    /* the index entry is written with the capture, so the new file is selected only on the platform and build it came
+       from. A capture of baseline-main.json on win32 rewrites its own entry and touches nothing else. */
+    try {
+      const idx = JSON.parse(fs.readFileSync(BASELINE_INDEX, 'utf8'));
+      const file = path.basename(BASE);
+      const entry = { file, platform: process.platform, browser, build: BUILD, runtime, sha: cur.sha,
+        fixture, fixtureSha256: cur.fixtureSha256 || fixtureSha256, capturedAt: cur.capturedAt, command: cur.command };
+      idx.baselines = (Array.isArray(idx.baselines) ? idx.baselines : []).filter(b => !(b.file === file && b.browser === browser));
+      idx.baselines.push(entry);
+      fs.writeFileSync(BASELINE_INDEX, JSON.stringify(idx, null, 2) + '\n');
+      log('CAPTURE-INDEX ' + J(entry));
+    } catch (e) { log('CAPTURE-INDEX-FAILED ' + String((e && e.message) || e)); }
     log('CAPTURE ' + J({ viewport: key, sha: cur.sha, area: a, camera: parked, applied: world.applied }));
     return { passed: 1, failed: 0, inconclusive: 0, notApplicable: 0, statuses: {}, assertions: A };
   }
@@ -1284,9 +1302,20 @@ module.exports = async (page, log, meta) => {
     const pinchAt = async (label, opt) => {
       const p = opt || {};
       if (!caps.multitouch) { pinchMatrix.push({ label, delivered: false, why: caps.why }); return { ok: null, before: null, after: null }; }
+      /* DIR-D289: the pinch's own account. The page scale before and after, and the element under each finger, so a
+         page zoom names its cause (.fr-closeplay on the candidate) instead of reading as a swallowed gesture. */
+      const vv0 = await rq(() => +visualViewport.scale.toFixed(3));
+      const under = await rq(o => [o.x1, o.x2].map(x => { const t = document.elementFromPoint(x, o.y);
+        if (!t) return null; const cls = t.className ? '.' + String(t.className).split(' ')[0] : '';
+        /* name the card that carries the finger, not only the label inside it: the page-zoom cause is the card */
+        const card = t.closest('.fr-closeplay, .fr-startcard, .ls-tray, .fr-bottom, #map');
+        const cardName = card && card.className ? ' in .' + String(card.className).split(' ')[0] : '';
+        return t.tagName.toLowerCase() + (t.id ? '#' + t.id : '') + cls + ' [' + getComputedStyle(t).touchAction + ']' + cardName; }),
+        { x1: centre.x - 90, x2: centre.x + 90, y: centre.y });
       const before = await O.collect();
       const r = await drv.pinch({ cx: centre.x, cy: centre.y, fromGap: p.fromGap, toGap: p.toGap, steps: 6, stepMs: 60 });
       await s(250);
+      const vv1 = await rq(() => +visualViewport.scale.toFixed(3));
       const after = await O.collect();
       const moved = O.cameraMoved(before, after, { axis: 'z' });
       const delta = O.cameraDelta(before, after, 'z');
@@ -1301,7 +1330,8 @@ module.exports = async (page, log, meta) => {
       const stable = d2 => String(d2 == null ? '' : d2).replace(/\d+(\.\d+)?/g, '#');
       const selSame = before && after && before.selected && after.selected ? stable(before.selected.digest) === stable(after.selected.digest) : null;
       const trays = O.openTrays(after) || [];
-      const row = { label, delivered: r.delivered, z: [before.camera && before.camera.z, after.camera && after.camera.z], delta, moved, noSel, selSame, act, trays, missing: unmiss(after) };
+      const row = { label, delivered: r.delivered, z: [before.camera && before.camera.z, after.camera && after.camera.z], delta, moved, noSel, selSame, act, trays, missing: unmiss(after),
+        pageScale: [vv0, vv1], under };
       /* LS-R3-01: one row, one verdict, and the verdict stays ON the row so the aggregate can read it. false when a
          delivered gesture visibly did the wrong thing; null when the observation is missing. "A pinch must not select"
          is read from the selection itself, not from the activation proxy (LS-R3-02), which is null on this page. */
@@ -1365,6 +1395,14 @@ module.exports = async (page, log, meta) => {
       J({ matrix: pinchMatrix, note: 'A-2: in and out, both boundaries, and with the Atlas, Journal and Place trays open; a tray may not swallow the pinch and a pinch may not select' }));
     assert('S-05.pinchIn', pinIn.ok, J(pinIn.row || null));
     assert('S-05.pinchBoundary', hi.ok === null && lo.ok === null ? (caps.multitouch ? false : null) : !!(hi.ok || lo.ok), J({ hi: hi.row || null, lo: lo.row || null }));
+    /* DIR-D289: a page zoom during the pinch is the LS-ZOOM-01 defect (a pinch on the paused close-up card,
+       .fr-closeplay, which carries no touch-action). Backlogging that defect does not turn it into a pass: this row
+       fails while the page zooms, and no map-gesture row is credited from a gesture the browser took. */
+    const deliveredPinches = pinchMatrix.filter(r => r.delivered && r.pageScale);
+    const pageZooms = deliveredPinches.filter(r => r.pageScale[1] > r.pageScale[0] + 0.001);
+    assert('S-05.pageZoom', deliveredPinches.length ? pageZooms.length === 0 : null,
+      J({ zooms: pageZooms.map(r => ({ label: r.label, from: r.pageScale[0], to: r.pageScale[1], under: r.under })),
+        note: 'a page zoom during a pinch is the backlogged LS-ZOOM-01 defect; it leaves the gesture rows failed and is never read as a passed map gesture' }));
 
     await toSurface('before the drag');
     /* drag: the camera really moves; nothing is selected (the fixture's FX.drag predicate) */
@@ -1545,7 +1583,7 @@ module.exports = async (page, log, meta) => {
     });
     assert('S-05.longpress', lpRow.offered ? !!(lpRow.toggledOnce && !lpRow.tray) : false, J({ ...lpRow, note: 'the Time long press toggles play exactly once and opens no tray' }));
     await O.disarm();
-    check('S-05 pinch matrix, drag, double-tap, guard, cancel, tap, no-rewrite and long press through the shared oracles', ['S-05.surfaceSetup', 'S-05.pinch', 'S-05.pinchIn', 'S-05.pinchBoundary', 'S-05.drag', 'S-05.doubletap', 'S-05.guard', 'S-05.cancel', 'S-05.tap', 'S-05.norewrite', 'S-05.longpress'],
+    check('S-05 pinch matrix, drag, double-tap, guard, cancel, tap, no-rewrite and long press through the shared oracles',       ['S-05.surfaceSetup', 'S-05.pinch', 'S-05.pinchIn', 'S-05.pinchBoundary', 'S-05.pageZoom', 'S-05.drag', 'S-05.doubletap', 'S-05.guard', 'S-05.cancel', 'S-05.tap', 'S-05.norewrite', 'S-05.longpress'],
       J({ transport: caps, matrix: pinchMatrix, note: caps.multitouch ? null : 'this engine cannot deliver the events: INCONCLUSIVE, native iPhone retained' }));
   }
 
@@ -2381,16 +2419,29 @@ module.exports = async (page, log, meta) => {
       };
     });
     const c3b = bv && bv.ca3;
+    /* DIR-D289 / AUD-D288: viewCells is a SPECIFICATION-APPLICABILITY correction, not a candidate deliverable.
+       SPEC-PHONE-LAYOUT-003 line 28 puts Cells in the Atlas tray (a phone view), line 36 makes the desktop
+       structure allowed but not required, and line 51 keeps the C-A3 rows unchanged; requirements-inventory.json:147
+       marks C-A3.3-05 as desktop-unchanged. The row stays measured, keeps its comparison with main, and is disclosed
+       as INCONCLUSIVE: it is never counted as passed, and it is not a required row any more. */
+    const APPLICABILITY = {
+      viewCells: { inventory: 'requirements-inventory.json:147 (C-A3.3-05, desktop-unchanged)',
+        spec: 'SPEC-PHONE-LAYOUT-003 lines 28 (Cells is an Atlas-tray view), 36 (desktop structure allowed but not required) and 51 (individual C-A3 rows unchanged)' }
+    };
     /* REQUIRED rows are positive claims: they must be true now, whatever the baseline said */
-    const required = ['welcomeTitle', 'welcomeNext', 'startWatching', 'viewSolar', 'viewGlobe', 'viewMap', 'viewCloseup', 'viewCells', 'copyStoragePits', 'copyTownPrefix', 'techWithinReach'];
+    const required = ['welcomeTitle', 'welcomeNext', 'startWatching', 'viewSolar', 'viewGlobe', 'viewMap', 'viewCloseup', 'copyStoragePits', 'copyTownPrefix', 'techWithinReach'];
     for (const k of required) assert('S-11.required.' + k, c3[k] === true, J({ now: c3[k], base: c3b && c3b[k], note: 'mandatory functionality: true is required; a false baseline cannot make this pass' }));
+    /* a row moved here by a specification-applicability correction: measured, compared with main, disclosed, never a pass */
+    for (const k of Object.keys(APPLICABILITY)) assert('S-11.disclosed.' + k, null,
+      J({ now: c3[k], base: c3b && c3b[k], applicability: APPLICABILITY[k], label: 'specification-applicability correction',
+        note: 'measured and compared with the main baseline; disclosed, never counted as passed' }));
     /* rows whose BASELINE is false are known failures, disclosed, never converted into a pass */
-    const knownFalse = Object.keys(c3).filter(k => c3b && c3b[k] === false);
+    const knownFalse = Object.keys(c3).filter(k => c3b && c3b[k] === false && !APPLICABILITY[k]);
     for (const k of knownFalse) assert('S-11.known.' + k, null, J({ now: c3[k], base: false, note: 'the main baseline already fails this row; disclosed as a known failure, not accepted' }));
     /* the remaining baseline rows are unchanged-geometry comparisons */
-    const unchanged = Object.keys(c3).filter(k => !required.includes(k) && !knownFalse.includes(k));
+    const unchanged = Object.keys(c3).filter(k => !required.includes(k) && !knownFalse.includes(k) && !APPLICABILITY[k]);
     for (const k of unchanged) assert('S-11.ca3.' + k, c3b ? J(c3b[k]) === J(c3[k]) : null, J({ now: c3[k], base: c3b && c3b[k], note: 'unchanged baseline row' }));
-    check('S-11 required functionality, known baseline failures disclosed, unchanged rows compared', Object.keys(A).filter(k => k.startsWith('S-11.')), J({ now: k3, base: b3 || null, ca3: c3, ca3base: c3b || null, knownFalse, inventory: ca3 ? (ca3.assertions || []).length : null }));
+    check('S-11 required functionality, known baseline failures disclosed, unchanged rows compared', Object.keys(A).filter(k => k.startsWith('S-11.')), J({ now: k3, base: b3 || null, ca3: c3, ca3base: c3b || null, knownFalse, applicability: APPLICABILITY, inventory: ca3 ? (ca3.assertions || []).length : null }));
   }
 
   /* ================= S-13 — a pause, a deep zoom to Ground and back (DIR-D287/DIR-D288) ================= */
