@@ -7,10 +7,17 @@
 const { makeRun, finish, outPath, need, fail, metric } = require('./lib');
 const { evaluate } = require('../lib/evaluator');
 const plants = require('../lib/plants');
+const fs = require('fs');
+const path = require('path');
+const { sha256 } = require('./plant-source');
 const { getKind } = require('../lib/registry');
 const { offsets } = require('../lib/layout');
 
 const { state, group, plant } = makeRun('A00-09');
+state.defects = [];
+state.plants = plants.identities();
+const EVALUATOR_PATH = plants.variantIdentity('noop').file;
+const EVALUATOR_SHA256 = sha256(fs.readFileSync(path.join(__dirname, '..', 'lib', 'evaluator.js')));
 const kind = getKind('B1-8');
 const H = kind.H;
 const o = offsets(H);
@@ -129,8 +136,16 @@ group('A00-09 executable plants', sub => {
   sub('the altered evaluators are real implementations with distinct defects', () => {
     for (const name of ['scale', 'bias', 'order', 'disabledLeak', 'inactiveLeak', 'clearAll', 'retainInactive', 'doubleScale', 'alias']) {
       need(typeof plants.VARIANTS[name] === 'function', 'COG-A00-PLANT', 'variant ' + name + ' is missing');
+      const id = plants.variantIdentity(name);
+      need(id && id.edits >= 1, 'COG-A00-PLANT', name + ' carries no anchored source edit');
+      need(id.file === EVALUATOR_PATH, 'COG-A00-PLANT', name + ' was not loaded from ' + EVALUATOR_PATH);
+      need(id.originalSha256 === EVALUATOR_SHA256, 'COG-A00-PLANT', name + ' did not keep the original source identity');
+      need(id.sourceSha256 !== id.originalSha256, 'COG-A00-PLANT', name + ' source is unchanged');
     }
     /* the inventory is not a count of plants: detection adds one each below */
+    const control = plants.variantIdentity('noop');
+    need(control && control.edits === 0, 'COG-A00-PLANT', 'the no-op does not carry zero edits');
+    need(control.originalSha256 === EVALUATOR_SHA256 && control.sourceSha256 === control.originalSha256, 'COG-A00-PLANT', 'the no-op did not load the same unaltered source');
   });
   sub('an unchanged variant passes the predicate and earns no plant credit', () => {
     const v = plants.compareRun('noop', plants.frames());
@@ -140,23 +155,34 @@ group('A00-09 executable plants', sub => {
 
 group('A00-09 plant detection', sub => {
   const cases = [
-    ['disabled-source leak', 'disabledLeak', [{ seed: 41, A: 8, mask: OFF0, t: 0 }], 'COG-A00-INJURY'],
-    ['inactive-source leak', 'inactiveLeak', [{ seed: 42, A: 3, mask: FULL, t: 0 }], 'COG-A00-INACTIVE'],
-    ['excessive healthy-history clearing', 'clearAll', [{ seed: 43, A: 8, mask: FULL, t: 0 }], 'COG-A00-INJURY'],
-    ['quiet-release resurrection', 'resurrect', [{ seed: 44, A: 8, mask: OFF0, t: 4 }, { seed: 45, A: 8, mask: FULL, t: 5 }], 'COG-A00-INJURY'],
-    ['shrink/grow resurrection', 'retainInactive', [{ seed: 46, A: 3, mask: FULL, t: 0 }], 'COG-A00-INACTIVE'],
-    ['double integrity scaling', 'doubleScale', [{ seed: 47, A: 8, mask: [0.5, 1, 1, 1, 1, 1, 1, 1], t: 0 }], 'COG-A00-NUM'],
-    ['state aliasing', 'alias', [{ seed: 48, A: 8, mask: FULL, t: 0 }], 'COG-A00-ALIAS'],
-    ['arithmetic scale', 'scale', [{ seed: 49, A: 8, mask: FULL, t: 0 }], 'COG-A00-NUM'],
-    ['arithmetic bias', 'bias', [{ seed: 50, A: 8, mask: FULL, t: 0 }], 'COG-A00-NUM'],
-    ['accumulation order', 'order', [{ seed: 51, A: 8, mask: FULL, t: 0 }], 'COG-A00-NUM']
+    ['disabled-source leak', 'disabledLeak', [{ seed: 41, A: 8, mask: OFF0, t: 0 }], 'COG-A00-INJURY', 'state'],
+    ['inactive-source leak', 'inactiveLeak', [{ seed: 42, A: 3, mask: FULL, t: 0 }], 'COG-A00-INACTIVE', 'state'],
+    ['excessive healthy-history clearing', 'clearAll', [{ seed: 43, A: 8, mask: FULL, t: 0 }], 'COG-A00-INJURY', 'state'],
+    ['quiet-release resurrection', 'resurrect', [{ seed: 44, A: 8, mask: OFF0, t: 4 }, { seed: 45, A: 8, mask: FULL, t: 5 }], 'COG-A00-INJURY', 'state'],
+    ['shrink/grow resurrection', 'retainInactive', [{ seed: 46, A: 3, mask: FULL, t: 0 }], 'COG-A00-INACTIVE', 'state'],
+    ['double integrity scaling', 'doubleScale', [{ seed: 47, A: 8, mask: [0.5, 1, 1, 1, 1, 1, 1, 1], t: 0 }], 'COG-A00-NUM', 'state'],
+    ['state aliasing', 'alias', [{ seed: 48, A: 8, mask: FULL, t: 0 }], 'COG-A00-ALIAS', 'alias'],
+    ['arithmetic scale', 'scale', [{ seed: 49, A: 8, mask: FULL, t: 0 }], 'COG-A00-NUM', 'outputs'],
+    ['arithmetic bias', 'bias', [{ seed: 50, A: 8, mask: FULL, t: 0 }], 'COG-A00-NUM', 'outputs'],
+    ['accumulation order', 'order', [{ seed: 51, A: 8, mask: FULL, t: 0 }], 'COG-A00-NUM', 'state']
   ];
-  for (const [label, name, specs, code] of cases) {
+  for (const [label, name, specs, code, expect] of cases) {
     sub(label + ' is detected by the shared predicate', () => {
       const frames = specs.map(f => plants.frame({ seed: f.seed, A: f.A, state: { h: INIT, t: f.t }, integrity: f.mask }));
       const v = plants.compareRun(name, frames);
       need(v.mismatches > 0, code, 'the predicate did not detect ' + label);
+      const fm = v.firstMismatch;
+      need(fm && typeof fm.reason === 'string', 'COG-A00-PLANT', label + ' produced no mismatch record');
+      if (expect === 'alias') {
+        need(fm.reason === 'the result aliases the caller state', 'COG-A00-PLANT', label + ' was not detected by aliasing: ' + fm.reason);
+      } else {
+        need(fm.outputsDiffer === true || fm.stateDiffer === true, 'COG-A00-PLANT', label + ' produced a non-behavioural mismatch: ' + fm.reason);
+        if (expect === 'outputs') need(fm.outputsDiffer === true && fm.stateDiffer === false, 'COG-A00-PLANT', label + ' did not fail on output arithmetic alone: ' + fm.reason);
+        if (expect === 'state') need(fm.stateDiffer === true, 'COG-A00-PLANT', label + ' did not fail on state: ' + fm.reason);
+      }
       metric(state, 'implementationPlants');
+      const idn = plants.variantIdentity(name);
+      state.defects.push({ variant: name, reason: fm.reason, mismatches: v.mismatches, edits: idn.edits, sourceSha256: idn.sourceSha256 });
     });
   }
   sub('an unchanged variant passes the predicate, so plant credit needs a real defect', () => {

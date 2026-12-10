@@ -1,6 +1,6 @@
 /* A00-06 — numerical controls.
- * The scale, bias and order plants are the executable variants from lib/plants.js, driven against
- * the production oracle on the same battery with the same predicate as the positive case. The
+ * The scale, bias and order plants are anchored source alterations of lib/evaluator.js, driven
+ * against the production oracle on the same battery with the same predicate as the positive case.
  * unaltered variant (the no-op) must match everywhere and receives no plant credit. No private
  * shadow evaluator earns mutation credit here.
  */
@@ -66,7 +66,14 @@ group('A00-06 unaltered implementation', sub => {
     plant('A00-06 plants', name, 'COG-A00-NUM', () => {
       const r = mismatches(plants.VARIANTS[name], list);
       if (r.n === 0) throw Object.assign(new Error('COG-A00-PLANT: ' + name + ' survived the exact predicate'), { code: 'COG-A00-PLANT' });
-      state.defects.push({ variant: name, module: 'lib/plants.js', detectedPairs: r.n, first: r.first });
+      if (!r.first || !Number.isFinite(r.first.got[0]) || !Number.isFinite(r.first.got[1])) {
+        throw Object.assign(new Error('COG-A00-PLANT: ' + name + ' returned no numeric result'), { code: 'COG-A00-PLANT' });
+      }
+      if (Object.is(r.first.got[0], r.first.want[0]) && Object.is(r.first.got[1], r.first.want[1])) {
+        throw Object.assign(new Error('COG-A00-PLANT: ' + name + ' first record is not a difference'), { code: 'COG-A00-PLANT' });
+      }
+      const id = plants.variantIdentity(name);
+      state.defects.push({ variant: name, module: 'lib/evaluator.js', edits: id.edits, sourceSha256: id.sourceSha256, detectedPairs: r.n, first: r.first });
       metric(state, 'implementationMutations');
       throw Object.assign(new Error('COG-A00-NUM: ' + name + ' variant detected in ' + r.n + ' of 50 output pairs'), { code: 'COG-A00-NUM' });
     });

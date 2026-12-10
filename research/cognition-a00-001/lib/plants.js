@@ -1,14 +1,20 @@
-/* A00 — executable altered implementations.
+/* A00 — executable altered implementations, compiled from the real evaluator.
  *
- * A plant is a real evaluator variant, driven through the same acceptance predicate as the
- * positive case, not a constructed value. `compareRun` returns the exact mismatches between a
- * variant and the reference evaluator; a plant is detected when that count is above zero.
- * An unchanged variant must match everywhere, so it cannot earn plant credit.
+ * Every variant is lib/evaluator.js itself, compiled by tests/plant-source.js with a small number
+ * of anchored, exactly-once source edits. The compiled module is the one the unchanged acceptance
+ * predicate runs against, so a private arithmetic copy cannot earn plant credit. `compareRun`
+ * returns the exact mismatches between a variant and the unaltered evaluator; a plant is detected
+ * when that count is above zero for its intended reason. The no-op loads the same file through the
+ * same loader with no edits, so it must match everywhere. Only trusted local source is loaded.
  */
 'use strict';
+const path = require('path');
 const { evaluate } = require('./evaluator');
 const { getKind, fail } = require('./registry');
-const { offsets } = require('./layout');
+const { loadAltered } = require('../tests/plant-source');
+
+const EVALUATOR = path.join(__dirname, 'evaluator.js');
+const ROOT = path.join(__dirname, '..', '..', '..');
 
 /** Deterministic parameter set, seeded. */
 function params(seed, kindId) {
@@ -42,221 +48,150 @@ function frame({ kindId, seed, A, state, integrity, input }) {
   return { kindId: kindId || 'B1-8', params: params(seed, kindId || 'B1-8'), state: { h: Float64Array.from(st.h), t: st.t }, values: vals, dev: { A: A || k.H, integrity: Float64Array.from(integ) } };
 }
 
-/** Arithmetic identical to the reference: the no-op must pass the predicate. */
-function noop(kindId, p, state, vals, dev) {
-  return evaluate(kindId, p, state, vals, dev);
-}
+/**
+ * The ten variants, each an anchored edit set on lib/evaluator.js. Every anchor must occur exactly
+ * once; the loader refuses a zero or double match, so anchor drift is a named failure and not a
+ * silently different program.
+ */
+const PLANT_EDITS = {
 
-function step(kindId, p, state, vals, dev) {
-  const k = getKind(kindId);
-  const o = offsets(k.H);
-  const H = k.H;
-  const A = dev.A;
-  const integ = dev.integrity;
-  const recurrent = k.recurrence === true;
-  const prev = recurrent ? state.h : null;
-  const next = new Float64Array(H);
-  for (let h = 0; h < A; h++) {
-    let x = p[o.BH + h];
-    for (let i = 0; i < 14; i++) x += p[h * 14 + i] * vals[i];
-    if (recurrent) {
-      for (let j = 0; j < A; j++) {
-        const gate = integ[j] === 0 ? 0 : prev[j];
-        x += p[o.REC + h * H + j] * gate;
-      }
-    }
-    let a = Math.tanh(x);
-    a = integ[h] === 0 ? 0 : a * integ[h];
-    next[h] = a;
-  }
-  let turn = p[o.BO];
-  let thrust = p[o.BO2];
-  for (let h = 0; h < H; h++) {
-    turn += p[o.HO + h] * next[h];
-    thrust += p[o.HO + H + h] * next[h];
-  }
-  return {
-    outputs: [Math.tanh(turn), 1 / (1 + Math.exp(-thrust))],
-    state: recurrent ? { h: next, t: state.t + 1 } : null
+  /* Output arithmetic scale: one multiplicative step on the turn output. */
+  scale: [
+    { before: '  const outputs = [Math.tanh(turn), 1 / (1 + Math.exp(-thrust))];',
+      after: '  const outputs = [Math.tanh(turn) * (1 + Number.EPSILON), 1 / (1 + Math.exp(-thrust))];' }
+  ],
+
+  /* Output bias: one ulp added to the turn output while it stays inside the open unit interval. */
+  bias: [
+    { before: '  const outputs = [Math.tanh(turn), 1 / (1 + Math.exp(-thrust))];',
+      after: '  const outputs = [Math.abs(Math.tanh(turn)) < 1 ? Math.tanh(turn) + Number.EPSILON : Math.tanh(turn), 1 / (1 + Math.exp(-thrust))];' }
+  ],
+
+  /* Accumulation order: the 14 input terms are summed in reverse. */
+  order: [
+    { before: '    for (let i = 0; i < NI; i++) {',
+      after: '    for (let i = NI - 1; i >= 0; i--) {' }
+  ],
+
+  /* Disabled-source leak: a fully disabled source still contributes its stored value. */
+  disabledLeak: [
+    { before: '        const p = integrity[j] === 0 ? 0 : prev[j];',
+      after: '        const p = prev[j];' }
+  ],
+
+  /* Inactive-source leak: every stored slot is read, not only the active prefix. */
+  inactiveLeak: [
+    { before: '      for (let j = 0; j < A; j++) {',
+      after: '      for (let j = 0; j < H; j++) {' }
+  ],
+
+  /* Excessive clearing: the whole next state is zeroed, so healthy history is destroyed. */
+  clearAll: [
+    { before: '  let turn = params[o.BO];',
+      after: '  next.fill(0);\n  let turn = params[o.BO];' }
+  ],
+
+  /* Shrink/grow resurrection: inactive slots carry their previous values forward. */
+  retainInactive: [
+    { before: '  /* h >= A stays +0 in a fresh array: inactive next-state slots are zero. */',
+      after: '  if (prev) for (let h = A; h < H; h++) next[h] = prev[h];' }
+  ],
+
+  /* Quiet-release resurrection: a stored pre-injury activation returns on release. */
+  resurrect: [
+    { before: 'const NI = 14;',
+      after: 'const NI = 14;\nconst PLANT_RESURRECT = new Map();' },
+    { before: '    let a = Math.tanh(x);',
+      after: '    let a = Math.tanh(x);\n' +
+        "    const priorVal = prev ? PLANT_RESURRECT.get(kindId + ':' + (state.t - 1) + ':' + h) : undefined;\n" +
+        "    if (prev && integrity[h] === 0) PLANT_RESURRECT.set(kindId + ':' + state.t + ':' + h, prev[h]);" },
+    { before: '    next[h] = a;',
+      after: '    if (prev && integrity[h] !== 0 && priorVal !== undefined) a = priorVal;\n    next[h] = a;' }
+  ],
+
+  /* Double integrity scaling: a stored value is scaled again when it is read back. */
+  doubleScale: [
+    { before: '        const p = integrity[j] === 0 ? 0 : prev[j];',
+      after: '        const p = integrity[j] === 0 ? 0 : prev[j] * integrity[j];' }
+  ],
+
+  /* State aliasing: a recurrent step writes into the caller's state array. */
+  alias: [
+    { before: '  const next = new Float64Array(H);',
+      after: '  const next = kind.recurrence ? state.h : new Float64Array(H);' }
+  ]
+};
+
+const LOADED = {};
+for (const name of Object.keys(PLANT_EDITS)) LOADED[name] = loadAltered(EVALUATOR, PLANT_EDITS[name]);
+/* The no-op control: the same file through the same loader with zero edits. */
+LOADED.noop = loadAltered(EVALUATOR, []);
+
+const VARIANTS = {};
+for (const name of Object.keys(LOADED)) VARIANTS[name] = LOADED[name].exports.evaluate;
+
+const IDENTITIES = {};
+for (const name of Object.keys(LOADED)) {
+  const loaded = LOADED[name];
+  IDENTITIES[name] = {
+    variant: name,
+    file: path.relative(ROOT, loaded.file).split(path.sep).join('/'),
+    edits: loaded.edits,
+    editSha256: loaded.editSha256.slice(),
+    originalSha256: loaded.originalSha256,
+    sourceSha256: loaded.sourceSha256
   };
 }
 
-const RESURRECT_MEMORY = new Map();
-
-const VARIANTS = {
-
-  /* Arithmetic scale: outputs multiplied by a factor. */
-  scale(kindId, p, state, vals, dev) {
-    const r = step(kindId, p, state, vals, dev);
-    return { outputs: [r.outputs[0] * (1 + Number.EPSILON), r.outputs[1]], state: r.state };
-  },
-
-  /* Arithmetic bias: one ulp added to the turn output. */
-  bias(kindId, p, state, vals, dev) {
-    const r = step(kindId, p, state, vals, dev);
-    let turn = r.outputs[0];
-    if (Math.abs(turn) < 1) turn += Number.EPSILON;
-    return { outputs: [turn, r.outputs[1]], state: r.state };
-  },
-
-  /* Accumulation order: inputs summed in reverse. */
-  order(kindId, p, state, vals, dev) {
-    const k = getKind(kindId);
-    const o = offsets(k.H);
-    const recurrent = k.recurrence === true;
-    const H = k.H, A = dev.A, integ = dev.integrity, prev = recurrent ? state.h : null;
-    const next = new Float64Array(H);
-    for (let h = 0; h < A; h++) {
-      let x = p[o.BH + h];
-      for (let i = 13; i >= 0; i--) x += p[h * 14 + i] * vals[i];
-      if (recurrent) {
-        for (let j = 0; j < A; j++) {
-          const gate = integ[j] === 0 ? 0 : prev[j];
-          x += p[o.REC + h * H + j] * gate;
-        }
-      }
-      let a = Math.tanh(x);
-      a = integ[h] === 0 ? 0 : a * integ[h];
-      next[h] = a;
-    }
-    let turn = p[o.BO], thrust = p[o.BO2];
-    for (let h = 0; h < H; h++) {
-      turn += p[o.HO + h] * next[h];
-      thrust += p[o.HO + H + h] * next[h];
-    }
-    return { outputs: [Math.tanh(turn), 1 / (1 + Math.exp(-thrust))], state: recurrent ? { h: next, t: state.t + 1 } : null };
-  },
-
-  /* Disabled-source leakage: a fully disabled source still contributes its stored value. */
-  disabledLeak(kindId, p, state, vals, dev) {
-    const k = getKind(kindId);
-    const o = offsets(k.H);
-    const H = k.H, A = dev.A, integ = dev.integrity, prev = state.h;
-    const next = new Float64Array(H);
-    for (let h = 0; h < A; h++) {
-      let x = p[o.BH + h];
-      for (let i = 0; i < 14; i++) x += p[h * 14 + i] * vals[i];
-      for (let j = 0; j < A; j++) x += p[o.REC + h * H + j] * prev[j];
-      let a = Math.tanh(x);
-      a = integ[h] === 0 ? 0 : a * integ[h];
-      next[h] = a;
-    }
-    let turn = p[o.BO], thrust = p[o.BO2];
-    for (let h = 0; h < H; h++) {
-      turn += p[o.HO + h] * next[h];
-      thrust += p[o.HO + H + h] * next[h];
-    }
-    return { outputs: [Math.tanh(turn), 1 / (1 + Math.exp(-thrust))], state: { h: next, t: state.t + 1 } };
-  },
-
-  /* Inactive-source leakage: reads the whole stored width, not the active prefix. */
-  inactiveLeak(kindId, p, state, vals, dev) {
-    const k = getKind(kindId);
-    const o = offsets(k.H);
-    const H = k.H, A = dev.A, integ = dev.integrity, prev = state.h;
-    const next = new Float64Array(H);
-    for (let h = 0; h < A; h++) {
-      let x = p[o.BH + h];
-      for (let i = 0; i < 14; i++) x += p[h * 14 + i] * vals[i];
-      for (let j = 0; j < H; j++) {
-        const gate = integ[j] === 0 ? 0 : prev[j];
-        x += p[o.REC + h * H + j] * gate;
-      }
-      let a = Math.tanh(x);
-      a = integ[h] === 0 ? 0 : a * integ[h];
-      next[h] = a;
-    }
-    let turn = p[o.BO], thrust = p[o.BO2];
-    for (let h = 0; h < H; h++) {
-      turn += p[o.HO + h] * next[h];
-      thrust += p[o.HO + H + h] * next[h];
-    }
-    return { outputs: [Math.tanh(turn), 1 / (1 + Math.exp(-thrust))], state: { h: next, t: state.t + 1 } };
-  },
-
-  /* Excessive clearing: a global clear destroys healthy history. */
-  clearAll(kindId, p, state, vals, dev) {
-    const r = step(kindId, p, state, vals, dev);
-    return { outputs: r.outputs, state: r.state ? { h: new Float64Array(kindOf(kindId).H), t: r.state.t } : null };
-  },
-
-  /* Shrink/grow resurrection: inactive slots carry their previous values forward. */
-  retainInactive(kindId, p, state, vals, dev) {
-    const r = step(kindId, p, state, vals, dev);
-    const H = kindOf(kindId).H;
-    for (let h = dev.A; h < H; h++) r.state.h[h] = state.h[h];
-    return r;
-  },
-
-  /* Quiet-release resurrection: the pre-injury activation returns on release. */
-  resurrect(kindId, p, state, vals, dev) {
-    const r = step(kindId, p, state, vals, dev);
-    const key = kindId + ':' + state.t;
-    const wasDisabled = dev.integrity[0] === 0;
-    if (wasDisabled) RESURRECT_MEMORY.set(key, state.h[0]);
-    else if (RESURRECT_MEMORY.has(kindId + ':' + (state.t - 1))) {
-      r.state.h[0] = RESURRECT_MEMORY.get(kindId + ':' + (state.t - 1));
-    }
-    return r;
-  },
-
-  /* Double integrity scaling: the stored value is scaled again on the next read. */
-  doubleScale(kindId, p, state, vals, dev) {
-    const k = getKind(kindId);
-    const o = offsets(k.H);
-    const H = k.H, A = dev.A, integ = dev.integrity, prev = state.h;
-    const next = new Float64Array(H);
-    for (let h = 0; h < A; h++) {
-      let x = p[o.BH + h];
-      for (let i = 0; i < 14; i++) x += p[h * 14 + i] * vals[i];
-      for (let j = 0; j < A; j++) {
-        const gate = integ[j] === 0 ? 0 : prev[j] * integ[j];
-        x += p[o.REC + h * H + j] * gate;
-      }
-      let a = Math.tanh(x);
-      a = integ[h] === 0 ? 0 : a * integ[h];
-      next[h] = a;
-    }
-    let turn = p[o.BO], thrust = p[o.BO2];
-    for (let h = 0; h < H; h++) {
-      turn += p[o.HO + h] * next[h];
-      thrust += p[o.HO + H + h] * next[h];
-    }
-    return { outputs: [Math.tanh(turn), 1 / (1 + Math.exp(-thrust))], state: { h: next, t: state.t + 1 } };
-  },
-
-  /* State aliasing: the next state is the caller's array, mutated in place. */
-  alias(kindId, p, state, vals, dev) {
-    const r = step(kindId, p, state, vals, dev);
-    for (let h = 0; h < r.state.h.length; h++) state.h[h] = r.state.h[h];
-    return { outputs: r.outputs, state: { h: state.h, t: r.state.t } };
-  }
-};
-
-function kindOf(kindId) {
-  return getKind(kindId);
+function identities() {
+  return Object.keys(IDENTITIES).map(name => Object.assign({}, IDENTITIES[name]));
 }
+
+function variantIdentity(name) {
+  return IDENTITIES[name] ? Object.assign({}, IDENTITIES[name]) : null;
+}
+
+const noop = VARIANTS.noop;
 
 /**
  * The acceptance predicate: exact agreement of outputs and state, through actual execution. A
  * stateless kind carries no state on either side, so a null state is compared with a null state.
+ * The variant receives its own copy of the caller state, so an in-place write cannot disturb the
+ * reference; the copy is compared before and after the call, so the write is observable.
  */
 function compareRun(variant, frames) {
+  const impl = VARIANTS[variant];
+  if (typeof impl !== 'function') fail('COG-A00-PLANT', 'unknown variant ' + variant);
   let mismatches = 0;
   let firstMismatch = null;
   for (const f of frames) {
+    const tag = f.kindId + '/A' + f.dev.A;
     const want = evaluate(f.kindId, f.params, f.state, f.values, f.dev);
-    if (variant !== 'noop' && typeof VARIANTS[variant] !== 'function') fail('COG-A00-PLANT', 'unknown variant ' + variant);
-    const impl = variant === 'noop' ? noop : VARIANTS[variant];
-    const got = impl(f.kindId, f.params, f.state, f.values, f.dev);
+    const given = f.state === null ? null : { h: Float64Array.from(f.state.h), t: f.state.t };
+    const before = given ? Float64Array.from(given.h) : null;
+    const got = impl(f.kindId, f.params, given, f.values, f.dev);
     if (!got || typeof got !== 'object' || !Array.isArray(got.outputs)) {
       mismatches++;
-      if (!firstMismatch) firstMismatch = { frame: f.kindId + '/A' + f.dev.A, reason: 'no result' };
+      if (!firstMismatch) firstMismatch = { frame: tag, reason: 'no result' };
       continue;
     }
-    if (want.state !== null && got.state === undefined) {
+    if (want.state !== null && (got.state === undefined || got.state === null)) {
       mismatches++;
-      if (!firstMismatch) firstMismatch = { frame: f.kindId + '/A' + f.dev.A, reason: 'no state' };
+      if (!firstMismatch) firstMismatch = { frame: tag, reason: 'no state' };
+      continue;
+    }
+    if (given && got.state && got.state.h === given.h) {
+      mismatches++;
+      if (!firstMismatch) firstMismatch = { frame: tag, reason: 'the result aliases the caller state', outputsDiffer: true, stateDiffer: true };
+      continue;
+    }
+    let mutated = false;
+    if (given) {
+      for (let h = 0; h < given.h.length; h++) if (!Object.is(before[h], given.h[h])) { mutated = true; break; }
+    }
+    if (mutated) {
+      mismatches++;
+      if (!firstMismatch) firstMismatch = { frame: tag, reason: 'the result modifies the caller state', outputsDiffer: true, stateDiffer: true };
       continue;
     }
     const sameOutputs = Object.is(want.outputs[0], got.outputs[0]) && Object.is(want.outputs[1], got.outputs[1]);
@@ -269,14 +204,18 @@ function compareRun(variant, frames) {
         for (let h = 0; h < want.state.h.length; h++) if (!Object.is(want.state.h[h], got.state.h[h])) { sameState = false; break; }
       }
     }
-    if (got.state && f.state && got.state.h === f.state.h) {
-      mismatches++;
-      if (!firstMismatch) firstMismatch = { frame: f.kindId + '/A' + f.dev.A, reason: 'the result aliases the caller state' };
-      continue;
-    }
     if (!sameOutputs || !sameState) {
       mismatches++;
-      if (!firstMismatch) firstMismatch = { frame: f.kindId + '/A' + f.dev.A, outputs: [want.outputs[0], got.outputs[0]], row0: want.state ? [want.state.h[0], got.state && got.state.h[0]] : null };
+      if (!firstMismatch) {
+        firstMismatch = {
+          frame: tag,
+          reason: !sameOutputs && !sameState ? 'outputs and state differ' : !sameOutputs ? 'outputs differ' : 'state differs',
+          outputsDiffer: !sameOutputs,
+          stateDiffer: !sameState,
+          outputs: [want.outputs[0], got.outputs[0]],
+          row0: want.state ? [want.state.h[0], got.state && got.state.h[0]] : null
+        };
+      }
     }
   }
   return { mismatches, firstMismatch, frames: frames.length };
@@ -299,4 +238,4 @@ function frames() {
   ];
 }
 
-module.exports = { VARIANTS, noop, compareRun, frames, frame, step, params, values };
+module.exports = { VARIANTS, noop, compareRun, frames, frame, params, values, identities, variantIdentity, EVALUATOR, PLANT_EDITS };
