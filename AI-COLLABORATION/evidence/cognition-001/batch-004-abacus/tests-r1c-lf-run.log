@@ -1,0 +1,27 @@
+PASS  R1C-01 driver accounting  [6 subcases]
+PASS  R1C-02 immutable evidence  [4 subcases]
+PASS  R1C-05 terminal-state persistence  [8 subcases]
+PASS  R1C-04 raw-byte provenance  [6 subcases]
+PASS  R1C-03 restored malformed-record rejections  [8 subcases]
+PASS  R1C-03 inventory reconciliation  [5 subcases]
+PASS  exact inventory: 6 groups, 37 subcases, 18 planted rejections
+note: pipeline control: the same script exits 7, while node|tee reports exit 0
+note: closeup.js holds 3 bytes above 0x7f; the Latin-1 path and the byte path differ
+  rejected: driver: a run against a working tree (contains .git) :: COG-DRIVER
+  rejected: counter: starting a step at MAX_SAFE_INTEGER :: COG-STATE
+  rejected: counter: negative :: COG-STATE
+  rejected: counter: fractional :: COG-STATE
+  rejected: counter: unsafe :: COG-STATE
+  rejected: counter: missing :: COG-STATE
+  rejected: serialization: continuing a genome-only B1 record :: COG-STATE
+  rejected: provenance: a one-byte alteration is detected :: COG-PROV
+  rejected: serialization: params is not an array :: COG-SERIAL
+  rejected: serialization: params too short :: COG-SERIAL
+  rejected: serialization: a string param :: COG-SERIAL
+  rejected: serialization: a NaN param :: COG-SERIAL
+  rejected: serialization: a seven-slot mask :: COG-DIM
+  rejected: serialization: a mask value above 1 :: COG-RANGE
+  rejected: serialization: nh = 0 :: COG-SERIAL
+  rejected: serialization: nh = 9 :: COG-SERIAL
+  rejected: serialization: a seven-value state :: COG-STATE
+  rejected: serialization: an activation above 1 :: COG-STATE

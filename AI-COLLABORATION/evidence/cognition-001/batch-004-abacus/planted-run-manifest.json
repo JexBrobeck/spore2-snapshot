@@ -1,0 +1,281 @@
+{
+  "driver": "cognition-001-r1c",
+  "profile": "planted",
+  "label": "planted",
+  "root": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\r1c-f02b",
+  "node": "v24.23.0",
+  "execPath": "C:\\Users\\Brendan\\.abacusai-bot\\session-home\\toolchain\\node-v24.23.0-win-x64\\node.exe",
+  "started": "2026-12-10T01:02:57.659Z",
+  "finished": "2026-12-10T01:02:57.861Z",
+  "steps": [
+    {
+      "id": "planted-fail",
+      "required": true,
+      "representation": null,
+      "script": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\r1c-f02b\\research\\cognition-001\\lib\\fixtures\\exits-nonzero.js",
+      "env": null,
+      "exitCode": 7,
+      "signal": null,
+      "status": "failed",
+      "durationMs": 172,
+      "stdout": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\r1c-f02b-out\\planted-fail.stdout.log",
+      "stderr": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\r1c-f02b-out\\planted-fail.stderr.log",
+      "log": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\r1c-f02b-out\\planted-fail.step.json",
+      "stdoutBytes": 45,
+      "stderrBytes": 45
+    },
+    {
+      "id": "marker",
+      "required": true,
+      "representation": null,
+      "script": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\r1c-f02b\\research\\cognition-001\\lib\\fixtures\\marker-step.js",
+      "env": null,
+      "exitCode": null,
+      "signal": null,
+      "status": "not-run",
+      "durationMs": 0,
+      "stdout": null,
+      "stderr": null,
+      "log": null,
+      "reason": "not run: required step planted-fail failed first"
+    }
+  ],
+  "evidence": {
+    "dir": "research/cognition-001/results",
+    "before": 28,
+    "after": 28,
+    "beforeFiles": {
+      "bench-r1a.json": {
+        "bytes": 1617,
+        "sha256": "96dcb514541c156ac6e074c15b3e6e32602a39dce8780efac6440c5c428ec973"
+      },
+      "bench-r1a.log": {
+        "bytes": 446,
+        "sha256": "10d6262739c5685aec05f518d62ecfcdae2409585f347f192eee687dfaec96b8"
+      },
+      "compare-r1a.log": {
+        "bytes": 600,
+        "sha256": "64dafcfb0e645349fb5eb0793fc780c9fe08e0c792b5ea4896b8f28fe696fa8f"
+      },
+      "compare.log": {
+        "bytes": 600,
+        "sha256": "62a37500b4d66237d7b4d9aadbd8258f55d916283515bb81e2d33e5134440bd9"
+      },
+      "experiment-r1a.log": {
+        "bytes": 2026,
+        "sha256": "68036ce9a79a0727310d107563ded5b84391cc450d920f05e2329b0202cf8cea"
+      },
+      "experiment-results-r1a.json": {
+        "bytes": 18793,
+        "sha256": "9759ce020fb894fca56a12458edcaeb40ed169b13cea9c187775f886fbb4a3dd"
+      },
+      "experiment-results.json": {
+        "bytes": 12802,
+        "sha256": "bd3aa2419e09046f4054bb034d5ec3b8a16f2e0bdc801158154b2637a6a13cfe"
+      },
+      "experiment.log": {
+        "bytes": 1614,
+        "sha256": "27ecff0fc373156b33acb60f36f07f220e44c36c75e7c15b9fdd2a2931aee0b4"
+      },
+      "lesions-r1a.json": {
+        "bytes": 12345,
+        "sha256": "2f7d80303edfb90ed57093bb645be2aa27e14f4bd3c3e29314cc4fc2d21e6407"
+      },
+      "lesions-r1a.log": {
+        "bytes": 1399,
+        "sha256": "c9e651de864b266949a530fbcc1d80ac86f7e3c7230674ee5714cc6c203b1ff6"
+      },
+      "portability-r1b.log": {
+        "bytes": 589,
+        "sha256": "8756f46f6ed46d89248249619b0ad70eb3fa37c65ec143728497505a83c6408f"
+      },
+      "provenance-r1c.json": {
+        "bytes": 3668,
+        "sha256": "b6d01cfdd4505a01a171ed8457443ca9904a69f17ff1d305bc50938abe47bb0b"
+      },
+      "provenance-run.log": {
+        "bytes": 1168,
+        "sha256": "505c02b50f41f45b0c1f1f5acdc1dd2c928f5fb9363a05da3f478f91a1a098da"
+      },
+      "provenance.log": {
+        "bytes": 2284,
+        "sha256": "32102b97cdfb166d359e8e522cae6c998f44956335d942c1387faece15b82e2c"
+      },
+      "r1c/core-evidence-after.sha256": {
+        "bytes": 2044,
+        "sha256": "0d87d5acd9bf3f1410d374994ed577f75459d61e06449c128d2857218174b8b4"
+      },
+      "r1c/core-evidence-before.sha256": {
+        "bytes": 2044,
+        "sha256": "0d87d5acd9bf3f1410d374994ed577f75459d61e06449c128d2857218174b8b4"
+      },
+      "r1c/core-manifest.json": {
+        "bytes": 9292,
+        "sha256": "f1571a28434995ed69d6a25ab4128b660647f975dc6e288482f54fafeef5ef0e"
+      },
+      "r1c/core-run.log": {
+        "bytes": 566,
+        "sha256": "b8ea89fd50fa520a54171893b8a654edfabd74110c33e9dec24e95b0b871ccfe"
+      },
+      "r1c/crlf-historical-manifest.json": {
+        "bytes": 7368,
+        "sha256": "8e6ee9403f36cf986ad62a5aee022cb06ad6908970c7c61876a1146a82a36e00"
+      },
+      "r1c/crlf-manifest.json": {
+        "bytes": 9545,
+        "sha256": "1c52c39af8b240beef722621bc957c51ae29a122055445cf8468a63c8a15b33e"
+      },
+      "r1c/lf-manifest.json": {
+        "bytes": 9509,
+        "sha256": "8005603be5b29ed8fc164476d887dff2feb0d8a51998c7b69a97b4a7c4e561f2"
+      },
+      "r1c/portable-run.log": {
+        "bytes": 1196,
+        "sha256": "7dd5b223cb75528fbde2ba60db00887bd445a636c137d6b8ab5d7ca80d649c09"
+      },
+      "tests-r1a.json": {
+        "bytes": 6598,
+        "sha256": "5fa16d99af6ae4d7db4a2166bafee17474e440ff293117ae6a1a025dcbfef87d"
+      },
+      "tests-r1a.log": {
+        "bytes": 1852,
+        "sha256": "d3dcda41fdb7b7e37bd137020112e99148f3cb1c4ae76228cd66050659fa7692"
+      },
+      "tests-r1b.json": {
+        "bytes": 3218,
+        "sha256": "001679e1544e673083a2da40e5c09639f5b9be214bccf0ee73507c709a3d251b"
+      },
+      "tests-r1b.log": {
+        "bytes": 2892,
+        "sha256": "05d19433791102bad47d5ed638836a92cc76a1bc012df8dcbb0e00b145e9a6d2"
+      },
+      "tests-r1c.json": {
+        "bytes": 4292,
+        "sha256": "583583d77e7a7a84112c798d4f920bbe4820d6e5fed90328f47cb18eced5f98f"
+      },
+      "tests.log": {
+        "bytes": 1154,
+        "sha256": "94174b835e2cfeb701e612065e4050e04a417e3bf772bd48d20656f1bd0b76ae"
+      }
+    },
+    "afterFiles": {
+      "bench-r1a.json": {
+        "bytes": 1617,
+        "sha256": "96dcb514541c156ac6e074c15b3e6e32602a39dce8780efac6440c5c428ec973"
+      },
+      "bench-r1a.log": {
+        "bytes": 446,
+        "sha256": "10d6262739c5685aec05f518d62ecfcdae2409585f347f192eee687dfaec96b8"
+      },
+      "compare-r1a.log": {
+        "bytes": 600,
+        "sha256": "64dafcfb0e645349fb5eb0793fc780c9fe08e0c792b5ea4896b8f28fe696fa8f"
+      },
+      "compare.log": {
+        "bytes": 600,
+        "sha256": "62a37500b4d66237d7b4d9aadbd8258f55d916283515bb81e2d33e5134440bd9"
+      },
+      "experiment-r1a.log": {
+        "bytes": 2026,
+        "sha256": "68036ce9a79a0727310d107563ded5b84391cc450d920f05e2329b0202cf8cea"
+      },
+      "experiment-results-r1a.json": {
+        "bytes": 18793,
+        "sha256": "9759ce020fb894fca56a12458edcaeb40ed169b13cea9c187775f886fbb4a3dd"
+      },
+      "experiment-results.json": {
+        "bytes": 12802,
+        "sha256": "bd3aa2419e09046f4054bb034d5ec3b8a16f2e0bdc801158154b2637a6a13cfe"
+      },
+      "experiment.log": {
+        "bytes": 1614,
+        "sha256": "27ecff0fc373156b33acb60f36f07f220e44c36c75e7c15b9fdd2a2931aee0b4"
+      },
+      "lesions-r1a.json": {
+        "bytes": 12345,
+        "sha256": "2f7d80303edfb90ed57093bb645be2aa27e14f4bd3c3e29314cc4fc2d21e6407"
+      },
+      "lesions-r1a.log": {
+        "bytes": 1399,
+        "sha256": "c9e651de864b266949a530fbcc1d80ac86f7e3c7230674ee5714cc6c203b1ff6"
+      },
+      "portability-r1b.log": {
+        "bytes": 589,
+        "sha256": "8756f46f6ed46d89248249619b0ad70eb3fa37c65ec143728497505a83c6408f"
+      },
+      "provenance-r1c.json": {
+        "bytes": 3668,
+        "sha256": "b6d01cfdd4505a01a171ed8457443ca9904a69f17ff1d305bc50938abe47bb0b"
+      },
+      "provenance-run.log": {
+        "bytes": 1168,
+        "sha256": "505c02b50f41f45b0c1f1f5acdc1dd2c928f5fb9363a05da3f478f91a1a098da"
+      },
+      "provenance.log": {
+        "bytes": 2284,
+        "sha256": "32102b97cdfb166d359e8e522cae6c998f44956335d942c1387faece15b82e2c"
+      },
+      "r1c/core-evidence-after.sha256": {
+        "bytes": 2044,
+        "sha256": "0d87d5acd9bf3f1410d374994ed577f75459d61e06449c128d2857218174b8b4"
+      },
+      "r1c/core-evidence-before.sha256": {
+        "bytes": 2044,
+        "sha256": "0d87d5acd9bf3f1410d374994ed577f75459d61e06449c128d2857218174b8b4"
+      },
+      "r1c/core-manifest.json": {
+        "bytes": 9292,
+        "sha256": "f1571a28434995ed69d6a25ab4128b660647f975dc6e288482f54fafeef5ef0e"
+      },
+      "r1c/core-run.log": {
+        "bytes": 566,
+        "sha256": "b8ea89fd50fa520a54171893b8a654edfabd74110c33e9dec24e95b0b871ccfe"
+      },
+      "r1c/crlf-historical-manifest.json": {
+        "bytes": 7368,
+        "sha256": "8e6ee9403f36cf986ad62a5aee022cb06ad6908970c7c61876a1146a82a36e00"
+      },
+      "r1c/crlf-manifest.json": {
+        "bytes": 9545,
+        "sha256": "1c52c39af8b240beef722621bc957c51ae29a122055445cf8468a63c8a15b33e"
+      },
+      "r1c/lf-manifest.json": {
+        "bytes": 9509,
+        "sha256": "8005603be5b29ed8fc164476d887dff2feb0d8a51998c7b69a97b4a7c4e561f2"
+      },
+      "r1c/portable-run.log": {
+        "bytes": 1196,
+        "sha256": "7dd5b223cb75528fbde2ba60db00887bd445a636c137d6b8ab5d7ca80d649c09"
+      },
+      "tests-r1a.json": {
+        "bytes": 6598,
+        "sha256": "5fa16d99af6ae4d7db4a2166bafee17474e440ff293117ae6a1a025dcbfef87d"
+      },
+      "tests-r1a.log": {
+        "bytes": 1852,
+        "sha256": "d3dcda41fdb7b7e37bd137020112e99148f3cb1c4ae76228cd66050659fa7692"
+      },
+      "tests-r1b.json": {
+        "bytes": 3218,
+        "sha256": "001679e1544e673083a2da40e5c09639f5b9be214bccf0ee73507c709a3d251b"
+      },
+      "tests-r1b.log": {
+        "bytes": 2892,
+        "sha256": "05d19433791102bad47d5ed638836a92cc76a1bc012df8dcbb0e00b145e9a6d2"
+      },
+      "tests-r1c.json": {
+        "bytes": 4292,
+        "sha256": "583583d77e7a7a84112c798d4f920bbe4820d6e5fed90328f47cb18eced5f98f"
+      },
+      "tests.log": {
+        "bytes": 1154,
+        "sha256": "94174b835e2cfeb701e612065e4050e04a417e3bf772bd48d20656f1bd0b76ae"
+      }
+    },
+    "unchanged": 28,
+    "generated": []
+  },
+  "overall": "FAIL",
+  "failedStep": "planted-fail",
+  "exitCode": 7
+}
