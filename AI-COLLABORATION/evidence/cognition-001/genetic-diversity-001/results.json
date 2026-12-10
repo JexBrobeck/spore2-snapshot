@@ -1,0 +1,231 @@
+{
+  "scope": "standalone population mathematics; not a Spore 2 implementation",
+  "python": "3.11.9",
+  "cases": [
+    {
+      "case": "neutral",
+      "N": 10,
+      "replicates": 4000,
+      "analytic_fixation_probability": 0.5,
+      "observed_fixation_fraction": 0.51375,
+      "analytic_mean_fixation_time_generations": 13.862943611198906,
+      "observed_mean_fixation_time": 25.941,
+      "note": "imposed: no selection at all; measured: fixation counts and times"
+    },
+    {
+      "case": "neutral",
+      "N": 50,
+      "replicates": 4000,
+      "analytic_fixation_probability": 0.5,
+      "observed_fixation_fraction": 0.498,
+      "analytic_mean_fixation_time_generations": 69.31471805599453,
+      "observed_mean_fixation_time": 137.82025,
+      "note": "imposed: no selection at all; measured: fixation counts and times"
+    },
+    {
+      "case": "directional",
+      "p0": 0.05,
+      "s": 0.05,
+      "generations": 100,
+      "analytic_final_p": 0.6063448383208823,
+      "note": "imposed: additive viability s; measured: the recurrence itself (deterministic)",
+      "finite_N": 200,
+      "replicates": 400,
+      "observed_fixation_fraction": 0.0,
+      "analytic_fixation_probability_approx": 0.052410524224766594
+    },
+    {
+      "case": "directional",
+      "p0": 0.5,
+      "s": -0.02,
+      "generations": 100,
+      "analytic_final_p": 0.2147510805182184,
+      "note": "imposed: additive viability s; measured: the recurrence itself (deterministic)"
+    },
+    {
+      "case": "environment",
+      "s_in_habitat_a": 0.1,
+      "s_in_habitat_b": -0.1,
+      "mean_s": 0.0,
+      "analytic_outcome": "neutral equilibrium",
+      "analytic_final_p": 0.5,
+      "observed_final_p": 0.5,
+      "note": "imposed: per-habitat fitness; measured: the trajectory. No population floor is imposed."
+    },
+    {
+      "case": "environment",
+      "s_in_habitat_a": 0.1,
+      "s_in_habitat_b": -0.06,
+      "mean_s": 0.020000000000000004,
+      "analytic_outcome": "A still segregating at 0.785",
+      "analytic_final_p": 0.7848681323195607,
+      "observed_final_p": 0.7848681323195607,
+      "note": "imposed: per-habitat fitness; measured: the trajectory. No population floor is imposed."
+    },
+    {
+      "case": "migration",
+      "p_a0": 0.9,
+      "p_b0": 0.1,
+      "m": 0.02,
+      "generations": 400,
+      "analytic_limit_both_demes": 0.5,
+      "observed_a": 0.5000000324006115,
+      "observed_b": 0.49999996759938814,
+      "distance_from_limit": 6.480122338725636e-08,
+      "note": "imposed: symmetric migration; measured: convergence. Distinct populations persist only while migration < 1."
+    },
+    {
+      "case": "migration",
+      "p_a0": 0.9,
+      "p_b0": 0.1,
+      "m": 0.5,
+      "generations": 20,
+      "analytic_limit_both_demes": 0.5,
+      "observed_a": 0.5,
+      "observed_b": 0.5,
+      "distance_from_limit": 0.0,
+      "note": "imposed: symmetric migration; measured: convergence. Distinct populations persist only while migration < 1."
+    },
+    {
+      "case": "drift",
+      "N": 10,
+      "replicates": 4000,
+      "generations": 20,
+      "analytic_variance": 0.16037851939786452,
+      "observed_variance": 0.16179481979869595,
+      "analytic_mean": 0.5,
+      "observed_mean": 0.4980624999999996,
+      "note": "imposed: no selection; measured: variance across replicates. Fixation and loss are reported, not prevented."
+    },
+    {
+      "case": "drift",
+      "N": 100,
+      "replicates": 4000,
+      "generations": 20,
+      "analytic_variance": 0.023847379931345614,
+      "observed_variance": 0.024673351736371606,
+      "analytic_mean": 0.5,
+      "observed_mean": 0.4992187499999993,
+      "note": "imposed: no selection; measured: variance across replicates. Fixation and loss are reported, not prevented."
+    },
+    {
+      "case": "recombination",
+      "r": 0.5,
+      "generations": 10,
+      "analytic_D": 0.000244140625,
+      "observed_D": 0.000244140625,
+      "allele_frequency_drift": 0.0,
+      "note": "imposed: random mating, no selection; measured: D decay. Frequencies must NOT move."
+    },
+    {
+      "case": "recombination",
+      "r": 0.1,
+      "generations": 10,
+      "analytic_D": 0.08716961002500002,
+      "observed_D": 0.08716961002500004,
+      "allele_frequency_drift": 0.0,
+      "note": "imposed: random mating, no selection; measured: D decay. Frequencies must NOT move."
+    },
+    {
+      "case": "planted_defect",
+      "N": 10,
+      "replicates": 4000,
+      "generations": 20,
+      "analytic_variance_correct": 0.16037851939786452,
+      "analytic_variance_defective": 0.21960583635235767,
+      "observed_variance": 0.22096991998000282,
+      "distance_to_correct_model": 0.3778024688694382,
+      "distance_to_defective_model": 0.006211508994034536,
+      "fits_defective_model": true,
+      "one_step_control": {
+        "analytic_correct_2N": 0.0125,
+        "analytic_defective_N": 0.025,
+        "observed_correct_sampler": 0.012455743880942647,
+        "observed_defective_sampler": 0.02530841902095055,
+        "detects": true
+      },
+      "defect_detected": true,
+      "note": "DELIBERATELY INCORRECT: N alleles instead of 2N. Both controls must identify it."
+    }
+  ],
+  "checks": [
+    {
+      "case": "neutral",
+      "N": 10,
+      "fixation_matches": true,
+      "time_within_2x": true
+    },
+    {
+      "case": "neutral",
+      "N": 50,
+      "fixation_matches": true,
+      "time_within_2x": true
+    },
+    {
+      "case": "directional",
+      "diffusion_matches": true
+    },
+    {
+      "case": "environment",
+      "mean_s": 0.0,
+      "analytic_final_p": 0.5,
+      "observed_final_p": 0.5,
+      "outcome_matches": true,
+      "outcome": "neutral equilibrium"
+    },
+    {
+      "case": "environment",
+      "mean_s": 0.020000000000000004,
+      "analytic_final_p": 0.7848681323195607,
+      "observed_final_p": 0.7848681323195607,
+      "outcome_matches": true,
+      "outcome": "A still segregating at 0.785"
+    },
+    {
+      "case": "migration",
+      "m": 0.02,
+      "converges": true
+    },
+    {
+      "case": "migration",
+      "m": 0.5,
+      "converges": true
+    },
+    {
+      "case": "drift",
+      "N": 10,
+      "variance_ratio": 1.0088309856341664,
+      "variance_within_25pct": true,
+      "mean_near_half": true
+    },
+    {
+      "case": "drift",
+      "N": 100,
+      "variance_ratio": 1.0346357464595226,
+      "variance_within_25pct": true,
+      "mean_near_half": true
+    },
+    {
+      "case": "recombination",
+      "r": 0.5,
+      "D_matches": true,
+      "frequencies_unmoved": true
+    },
+    {
+      "case": "recombination",
+      "r": 0.1,
+      "D_matches": true,
+      "frequencies_unmoved": true
+    },
+    {
+      "case": "planted_defect",
+      "defect_detected": true,
+      "fits_defective_model": true,
+      "one_step_detects": true,
+      "distance_to_correct": 0.378,
+      "distance_to_defective": 0.006
+    }
+  ],
+  "all_controls_pass": true,
+  "planted_detected": true
+}
