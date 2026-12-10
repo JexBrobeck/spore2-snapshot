@@ -186,6 +186,87 @@ group('A00-08 developmental contract and original types', sub => {
     need(rec.development.contractId === 'matched-solitary', 'COG-A00-CONTRACT', 'captured contract ' + rec.development.contractId);
     need(persist.toJSON(rec).includes('matched-solitary'), 'COG-A00-CONTRACT', 'serialised contract differs from the validated one');
   });
+  sub('the first and last recurrent loci are refused when nonzero', () => {
+    const k = getKind('B1-Z');
+    const o = offsets(k.H);
+    for (const idx of [o.REC, k.parameterCount - 1]) {
+      const p = new Float32Array(k.parameterCount);
+      p[idx] = 0.5;
+      let code = null;
+      try {
+        evaluate('B1-Z', p, { h: new Float64Array(8), t: 0 }, values(1), { A: 8, integrity: new Float64Array(8).fill(1) });
+      } catch (e) {
+        code = e.code;
+      }
+      need(code === 'COG-A00-FROZEN', 'COG-A00-FROZEN', 'recurrent index ' + idx + ' gave ' + String(code));
+    }
+  });
+  sub('the same nonzero recurrence is accepted in B1-8', () => {
+    const k = getKind('B1-8');
+    const o = offsets(k.H);
+    const p = new Float32Array(k.parameterCount);
+    p[o.REC] = 0.5;
+    p[k.parameterCount - 1] = -0.25;
+    const r = evaluate('B1-8', p, { h: new Float64Array(8), t: 0 }, values(2), { A: 8, integrity: new Float64Array(8).fill(1) });
+    need(Number.isFinite(r.outputs[0]) && Number.isFinite(r.outputs[1]), 'COG-A00-NUM', 'B1-8 refused a valid recurrent weight');
+    const rec = persist.build({ kindId: 'B1-8', params: p, state: { h: new Float64Array(8), t: 0 }, development: dev('B1-8') });
+    need(rec.precision === 'f32', 'COG-A00-PRECISION', 'B1-8 record precision');
+  });
+  sub('a signed -0 in the frozen block is refused as non-canonical', () => {
+    const k = getKind('B1-Z');
+    const p = new Float32Array(k.parameterCount);
+    p[offsets(k.H).REC] = -0;
+    let code = null;
+    try {
+      evaluate('B1-Z', p, { h: new Float64Array(8), t: 0 }, values(3), { A: 8, integrity: new Float64Array(8).fill(1) });
+    } catch (e) {
+      code = e.code;
+    }
+    need(code === 'COG-A00-FROZEN', 'COG-A00-FROZEN', 'signed zero gave ' + String(code));
+    const q = new Float32Array(k.parameterCount);
+    q[offsets(k.H).REC] = 0;
+    const ok = evaluate('B1-Z', q, { h: new Float64Array(8), t: 0 }, values(3), { A: 8, integrity: new Float64Array(8).fill(1) });
+    need(Number.isFinite(ok.outputs[0]), 'COG-A00-FROZEN', 'canonical +0 was refused');
+  });
+  sub('a zero-block B1-Z matches B1-8 exactly on identical bytes', () => {
+    const k = getKind('B1-Z');
+    const o = offsets(k.H);
+    const p = new Float32Array(k.parameterCount);
+    let seed = 12345;
+    for (let i = 0; i < p.length; i++) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      p[i] = (seed / 4294967296) * 2 - 1;
+    }
+    for (let i = o.REC; i < k.parameterCount; i++) p[i] = 0;
+    const q = Float32Array.from(p);
+    const mask = Float64Array.from([1, 1, 0.5, 1, 1, 1, 1, 1]);
+    let a = { h: Float64Array.from([0.1, -0.2, 0.3, -0.4, 0.5, -0.6, 0.7, -0.8]), t: 3 };
+    let b = { h: Float64Array.from(a.h), t: 3 };
+    for (let step = 0; step < 4; step++) {
+      const v = values(step + 40);
+      const ra = evaluate('B1-Z', p, a, v, { A: 8, integrity: mask });
+      const rb = evaluate('B1-8', q, b, v, { A: 8, integrity: mask });
+      need(Object.is(ra.outputs[0], rb.outputs[0]) && Object.is(ra.outputs[1], rb.outputs[1]), 'COG-A00-NUM', 'output step ' + step);
+      for (let h = 0; h < 8; h++) need(Object.is(ra.state.h[h], rb.state.h[h]), 'COG-A00-NUM', 'state step ' + step + ' slot ' + h);
+      a = ra.state;
+      b = rb.state;
+    }
+  });
+  sub('the restored record preserves parameters, integrity, active width and observations', () => {
+    const p = params('B1-8', 23);
+    const st = { h: new Float64Array(8).fill(0.15), t: 5 };
+    const rec = persist.build({ kindId: 'B1-8', params: p, state: st, development: dev('B1-8'), integrity: new Float64Array([1, 1, 0.5, 1, 1, 1, 1, 0]) });
+    const back = persist.fromJSON(persist.toJSON(rec));
+    for (let i = 0; i < p.length; i++) need(Object.is(back.params[i], p[i]), 'COG-A00-PRECISION', 'parameter ' + i);
+    for (let h = 0; h < 8; h++) need(Object.is(back.integrity[h], rec.integrity[h]), 'COG-A00-MASK', 'integrity ' + h);
+    need(back.record.activeHidden === 8, 'COG-A00-A', 'active width');
+    need(back.record.development.contractId === 'matched-solitary' && back.record.development.contractVersion === 1, 'COG-A00-CONTRACT', 'contract');
+    const obs = require('../lib/observation');
+    const row = values(9);
+    const before = obs.apply(row, { contractId: 'matched-solitary', A: 8, traceSpanSeconds: 5 }).maskedSha256;
+    const after = obs.apply(row, { contractId: back.record.development.contractId, A: back.record.activeHidden, traceSpanSeconds: back.record.development.traceSpanSeconds }).maskedSha256;
+    need(before === after, 'COG-A00-CHANNEL', 'the restored contract masks a fresh observation differently');
+  });
   sub('original and restored arms continue separately and exactly for twenty steps', () => {
     const p = params('B1-8', 22);
     const st = { h: Float64Array.from({ length: 8 }, (_, i) => (i % 2 ? 0.2 : -0.3)), t: 9 };
