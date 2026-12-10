@@ -1,0 +1,1 @@
+{"gate":"R2A-04","status":"PASS","subcases":11,"failures":0,"metrics":{"acceptedBasePin":1,"dependenciesPinned":6,"containmentChecks":1,"sourcesPinned":24,"changedPaths":21,"gatesDeclared":4}}

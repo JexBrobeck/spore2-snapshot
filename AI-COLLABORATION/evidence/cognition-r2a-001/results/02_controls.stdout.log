@@ -1,0 +1,1 @@
+{"gate":"R2A-02","status":"PASS","subcases":27,"failures":0,"metrics":{"ceilingChecks":16,"decisionsScored":4096,"informedLatchChecks":4,"perfectMemoryChecks":1,"externalTraceChecks":1,"misleadingChecks":1,"timeoutChecks":1}}

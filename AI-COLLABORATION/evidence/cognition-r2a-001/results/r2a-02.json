@@ -1,0 +1,49 @@
+{
+  "gate": "R2A-02",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "R2A-02 guessing controls sit at the declared ceiling",
+      "status": "PASS",
+      "subcases": 5,
+      "failures": []
+    },
+    {
+      "name": "R2A-02 the ceiling is not imposed on an informed agent",
+      "status": "PASS",
+      "subcases": 6,
+      "failures": []
+    },
+    {
+      "name": "R2A-02 memory controls separate internal from external",
+      "status": "PASS",
+      "subcases": 8,
+      "failures": []
+    },
+    {
+      "name": "R2A-02 deliberately misleading information",
+      "status": "PASS",
+      "subcases": 2,
+      "failures": []
+    },
+    {
+      "name": "R2A-02 scoring rules",
+      "status": "PASS",
+      "subcases": 6,
+      "failures": []
+    }
+  ],
+  "subcases": 27,
+  "failures": [],
+  "metrics": {
+    "ceilingChecks": 16,
+    "decisionsScored": 4096,
+    "informedLatchChecks": 4,
+    "perfectMemoryChecks": 1,
+    "externalTraceChecks": 1,
+    "misleadingChecks": 1,
+    "timeoutChecks": 1
+  },
+  "startedAt": "2026-12-10T05:04:23.259Z",
+  "finishedAt": "2026-12-10T05:04:26.691Z"
+}

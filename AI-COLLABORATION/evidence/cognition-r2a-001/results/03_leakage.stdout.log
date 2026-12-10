@@ -1,0 +1,1 @@
+{"gate":"R2A-03","status":"PASS","subcases":12,"failures":0,"metrics":{"auditCells":12,"detectorRuns":60,"implementationPlants":5,"plantDetections":5,"noopControls":1,"noopControlsDetected":0}}
