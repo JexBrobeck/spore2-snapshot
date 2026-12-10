@@ -1,0 +1,1 @@
+{"gate":"A00-07","status":"PASS","subcases":32,"failures":0,"metrics":{"sharedFeedForwardComparisons":9952,"declaredCounts":5,"mutationDecisions":202,"uniqueMutationKeys":202,"realizedMutations":5}}

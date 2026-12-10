@@ -1,0 +1,25 @@
+{
+  "gate": "A00-05",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-05 width transitions",
+      "status": "PASS",
+      "subcases": 6,
+      "failures": []
+    },
+    {
+      "name": "A00-05 plant detection",
+      "status": "PASS",
+      "subcases": 4,
+      "failures": []
+    }
+  ],
+  "subcases": 10,
+  "failures": [],
+  "metrics": {
+    "implementationPlants": 3
+  },
+  "startedAt": "2026-12-10T02:33:34.467Z",
+  "finishedAt": "2026-12-10T02:33:34.477Z"
+}

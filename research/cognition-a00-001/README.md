@@ -75,3 +75,10 @@ The stages are separately reviewable: each has its own modules and its own test 
 - Windows 10, Node v22.13.0. No qualified runtime was used, and nothing here says otherwise.
 - No R2, training, held-out seed, G0, Worker or production work is included.
 - The battery is a design minimum, not a statistical claim.
+
+## Correction delivery (AD-D039)
+
+Branch `research/cognition-a00-correction-001`, base `bfbb650`. The frozen candidate is unchanged.
+`REPORT-CORRECTION.md` holds the closure matrix for A00-F01 to A00-F06, the exact run manifest, the
+counts kept apart, the two reconciliation records and the limits. Evidence lives in
+`AI-COLLABORATION/evidence/cognition-a00-correction-001/`.

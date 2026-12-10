@@ -1,0 +1,71 @@
+{
+  "gate": "A00-07",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-07 original vectors",
+      "status": "PASS",
+      "subcases": 13,
+      "failures": []
+    },
+    {
+      "name": "A00-07 shared and architecture keys",
+      "status": "PASS",
+      "subcases": 2,
+      "failures": []
+    },
+    {
+      "name": "A00-07 matched feed-forward loci",
+      "status": "PASS",
+      "subcases": 6,
+      "failures": []
+    },
+    {
+      "name": "A00-07 order independence",
+      "status": "PASS",
+      "subcases": 2,
+      "failures": []
+    },
+    {
+      "name": "A00-07 frozen block",
+      "status": "PASS",
+      "subcases": 2,
+      "failures": []
+    },
+    {
+      "name": "A00-07 budgets and distinct loci",
+      "status": "PASS",
+      "subcases": 4,
+      "failures": []
+    },
+    {
+      "name": "A00-07 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-07 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-07 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    }
+  ],
+  "subcases": 32,
+  "failures": [],
+  "metrics": {
+    "sharedFeedForwardComparisons": 9952,
+    "declaredCounts": 5,
+    "mutationDecisions": 202,
+    "uniqueMutationKeys": 202,
+    "realizedMutations": 5
+  },
+  "startedAt": "2026-12-10T02:33:34.778Z",
+  "finishedAt": "2026-12-10T02:33:35.066Z"
+}

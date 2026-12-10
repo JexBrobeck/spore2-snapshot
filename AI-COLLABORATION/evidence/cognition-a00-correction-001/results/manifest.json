@@ -1,0 +1,442 @@
+{
+  "protocol": "A00-10 v2",
+  "runKind": "commit",
+  "commit": "48691362cee3a10760dd966baf8393dd4aaa47a2",
+  "branch": "research/cognition-a00-correction-001",
+  "dirtySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "dirtyLines": 0,
+  "runtime": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v22.13.0",
+    "machine": "x86_64",
+    "release": "10.0.26300",
+    "glibc": null,
+    "acorn": null,
+    "versions": {
+      "node": "22.13.0",
+      "acorn": "8.14.0",
+      "ada": "2.9.2",
+      "amaro": "0.2.0",
+      "ares": "1.34.4",
+      "brotli": "1.1.0",
+      "cjs_module_lexer": "1.4.1",
+      "cldr": "46.0",
+      "icu": "76.1",
+      "llhttp": "9.2.1",
+      "modules": "127",
+      "napi": "9",
+      "nbytes": "0.1.1",
+      "ncrypto": "0.0.1",
+      "nghttp2": "1.64.0",
+      "nghttp3": "1.6.0",
+      "ngtcp2": "1.9.1",
+      "openssl": "3.0.15+quic",
+      "simdjson": "3.10.1",
+      "simdutf": "5.6.4",
+      "sqlite": "3.47.2",
+      "tz": "2024b",
+      "undici": "6.21.0",
+      "unicode": "16.0",
+      "uv": "1.49.2",
+      "uvwasi": "0.0.21",
+      "v8": "12.4.254.21-node.22",
+      "zlib": "1.3.0.1-motley-82a5fec"
+    }
+  },
+  "runtimeQualified": false,
+  "sources": [
+    {
+      "path": "sim.js",
+      "bytes": 286482,
+      "rawSha256": "1e4ffac4eb892577dc61582f75016eea56be22bf7b23969b2399596af7ea6dfb",
+      "canonicalTextSha256": "6af54cc71795db6cf02890b11b4be6fdb13ed0cfc05546e768792fa293c5f98f",
+      "crlf": true,
+      "pinnedObjectId": "01fd42039dff7ba5315e0f8fc86ec922c1b8b1a9",
+      "worktreeObjectId": "01fd42039dff7ba5315e0f8fc86ec922c1b8b1a9"
+    },
+    {
+      "path": "closeup.js",
+      "bytes": 66627,
+      "rawSha256": "66bcfcc5ebcf3ce92ec60633f95180a03b33dd60d64e17da4fe70737a2a18d8d",
+      "canonicalTextSha256": "90eb3f8b560b63c82d3b9ade7289bd1ac33ad567b9399fb75ceef98b3d2451d7",
+      "crlf": true,
+      "pinnedObjectId": "52cda250c68a2bc39cd794b0fe1f177841eb4101",
+      "worktreeObjectId": "52cda250c68a2bc39cd794b0fe1f177841eb4101"
+    },
+    {
+      "path": "persons.js",
+      "bytes": 52929,
+      "rawSha256": "cff457634418aa7943b726d1e8530c4d5ea9120416ad0df4eed6f656096b6619",
+      "canonicalTextSha256": "f09d6776f8f8e2616fd785506978b2594ed408c2e2292e433eda71fad5ab5a73",
+      "crlf": true,
+      "pinnedObjectId": "204162e2f087ed0e7917dec754946ff482c5b374",
+      "worktreeObjectId": "204162e2f087ed0e7917dec754946ff482c5b374"
+    },
+    {
+      "path": "loop.js",
+      "bytes": 9654,
+      "rawSha256": "ef0312a398b40791143dedf7d0a1a5fc0b318f739875fad5d7a99d742095a384",
+      "canonicalTextSha256": "f9f5beae05293c4f78a23d22e74923a9283d39ea9962353431b9598085de6fc8",
+      "crlf": true,
+      "pinnedObjectId": "f262c5b8c9092920ffe923be8a51bd43aa0144a1",
+      "worktreeObjectId": "f262c5b8c9092920ffe923be8a51bd43aa0144a1"
+    },
+    {
+      "path": "research/cognition-001/lib/brain-b1.js",
+      "bytes": 3620,
+      "rawSha256": "40ebad75ba97709730075f30d9d72e82e5602d3bb107598ba07806a062d51d0b",
+      "canonicalTextSha256": "1abd47b4de05026d18d928fcbc8cc2708ef1b426a86fc5629a0f4684204f0236",
+      "crlf": true,
+      "pinnedObjectId": "071ecdd60ccb402236e9cdf124503f60c6509ff3",
+      "worktreeObjectId": "071ecdd60ccb402236e9cdf124503f60c6509ff3"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/registry.js",
+      "bytes": 2482,
+      "rawSha256": "635e1dd2b532a9813bd9d7d5f4f51319395b258e993fac49c13d5f3728a99f40",
+      "canonicalTextSha256": "635e1dd2b532a9813bd9d7d5f4f51319395b258e993fac49c13d5f3728a99f40",
+      "crlf": false,
+      "pinnedObjectId": "158dadfa7e21681788f590748a1ff1851a37eef9",
+      "worktreeObjectId": "158dadfa7e21681788f590748a1ff1851a37eef9"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/layout.js",
+      "bytes": 3767,
+      "rawSha256": "9ef6b27bbd8183a49c8f206ac3301fc99b2435d1b68e30ebd56915be5ef9e5bf",
+      "canonicalTextSha256": "b8de6b58ea6aacaed710845b62b6df48e6fbd78cc112e5a05634dec890958cdf",
+      "crlf": true,
+      "pinnedObjectId": "d1294b3cfd5f5f35f841d9a665b1bc2f5dba5da4",
+      "worktreeObjectId": "d1294b3cfd5f5f35f841d9a665b1bc2f5dba5da4"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/evaluator.js",
+      "bytes": 6883,
+      "rawSha256": "f5ad46636f8238c20df5c2a6e56850520f9e293550fefa1e38598321786660d9",
+      "canonicalTextSha256": "f5ad46636f8238c20df5c2a6e56850520f9e293550fefa1e38598321786660d9",
+      "crlf": false,
+      "pinnedObjectId": "4339320aa4319027ad87fba7eeb32d1b54c9227e",
+      "worktreeObjectId": "4339320aa4319027ad87fba7eeb32d1b54c9227e"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/observation.js",
+      "bytes": 8901,
+      "rawSha256": "38f420c336d9cb21cf3b091ea5701af4192fcf664a56441e34fa5fdc691eb29b",
+      "canonicalTextSha256": "38f420c336d9cb21cf3b091ea5701af4192fcf664a56441e34fa5fdc691eb29b",
+      "crlf": false,
+      "pinnedObjectId": "e0551c79cfe5c8c7060399fab07481a3b4a18f76",
+      "worktreeObjectId": "e0551c79cfe5c8c7060399fab07481a3b4a18f76"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/persistence.js",
+      "bytes": 11627,
+      "rawSha256": "fcee72d2f89513763e88b03f24a79458b55ef5d26c1ed79617ab8b5a97dcd34f",
+      "canonicalTextSha256": "fcee72d2f89513763e88b03f24a79458b55ef5d26c1ed79617ab8b5a97dcd34f",
+      "crlf": false,
+      "pinnedObjectId": "583a57837e53015112def206353dcc13f96c073a",
+      "worktreeObjectId": "583a57837e53015112def206353dcc13f96c073a"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/locus-rng.js",
+      "bytes": 5893,
+      "rawSha256": "e57cabb67139920e761637f8c2a8f57ee889d86f34c01989284fccfef09e53d9",
+      "canonicalTextSha256": "e57cabb67139920e761637f8c2a8f57ee889d86f34c01989284fccfef09e53d9",
+      "crlf": false,
+      "pinnedObjectId": "3cc2e46fe60c22865116b0c04e3213d16643079c",
+      "worktreeObjectId": "3cc2e46fe60c22865116b0c04e3213d16643079c"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/oracle.js",
+      "bytes": 2366,
+      "rawSha256": "cd6d826287559dbda5d5c1fc1980269fca9f4168b8122a3172f1eb4169294b35",
+      "canonicalTextSha256": "cd6d826287559dbda5d5c1fc1980269fca9f4168b8122a3172f1eb4169294b35",
+      "crlf": false,
+      "pinnedObjectId": "405336f81bc69ac73c4e38a0ec6f8438704bd5c2",
+      "worktreeObjectId": "405336f81bc69ac73c4e38a0ec6f8438704bd5c2"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/battery.js",
+      "bytes": 2527,
+      "rawSha256": "a061cdb41fb640dd7a80927ed4e47a9ffbede19fc20d206dd63b35c8bb23d805",
+      "canonicalTextSha256": "a061cdb41fb640dd7a80927ed4e47a9ffbede19fc20d206dd63b35c8bb23d805",
+      "crlf": false,
+      "pinnedObjectId": "0a7508ccc409ade7c0b91685294308e965a6035d",
+      "worktreeObjectId": "0a7508ccc409ade7c0b91685294308e965a6035d"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/plants.js",
+      "bytes": 11113,
+      "rawSha256": "cfd16fbe5c4a863fe7da897584d0b45b6949aa45698cef30e796c516184c48ce",
+      "canonicalTextSha256": "cfd16fbe5c4a863fe7da897584d0b45b6949aa45698cef30e796c516184c48ce",
+      "crlf": false,
+      "pinnedObjectId": "d68d6fa2b57cfc57bedf0aafda6e8e352f9b6389",
+      "worktreeObjectId": "d68d6fa2b57cfc57bedf0aafda6e8e352f9b6389"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/provenance.js",
+      "bytes": 3148,
+      "rawSha256": "138ef67e370544affbe252386b5d2be921409fbbe2f83290f6e7e144ac7ff78e",
+      "canonicalTextSha256": "138ef67e370544affbe252386b5d2be921409fbbe2f83290f6e7e144ac7ff78e",
+      "crlf": false,
+      "pinnedObjectId": "8a560fc090368af220798fb159a4f79dfd39e4f5",
+      "worktreeObjectId": "8a560fc090368af220798fb159a4f79dfd39e4f5"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/manifest.js",
+      "bytes": 9018,
+      "rawSha256": "64df45260366286cb3825f6181786007e4312c0c129fb16069afcbdf3c7de3b7",
+      "canonicalTextSha256": "64df45260366286cb3825f6181786007e4312c0c129fb16069afcbdf3c7de3b7",
+      "crlf": false,
+      "pinnedObjectId": "3e2844671d1ba8590031443111fd194770613809",
+      "worktreeObjectId": "3e2844671d1ba8590031443111fd194770613809"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/lib.js",
+      "bytes": 3361,
+      "rawSha256": "f8a1b1811c79a47f0ccf4e23eee1fa523b80cfcf35886607969ebeba12af01ed",
+      "canonicalTextSha256": "f8a1b1811c79a47f0ccf4e23eee1fa523b80cfcf35886607969ebeba12af01ed",
+      "crlf": false,
+      "pinnedObjectId": "5053b74fe8f676277d1f71c635cbd17ba79ac0c1",
+      "worktreeObjectId": "5053b74fe8f676277d1f71c635cbd17ba79ac0c1"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/run-a00.js",
+      "bytes": 6930,
+      "rawSha256": "81e962d551b80a3246ae611426bae1c61a4e86cb7ec14d971c4ce7df082db3ef",
+      "canonicalTextSha256": "81e962d551b80a3246ae611426bae1c61a4e86cb7ec14d971c4ce7df082db3ef",
+      "crlf": false,
+      "pinnedObjectId": "b190771f230e3998f7eb362d541d0a513f9b5fc4",
+      "worktreeObjectId": "b190771f230e3998f7eb362d541d0a513f9b5fc4"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_01_legacy.js",
+      "bytes": 8762,
+      "rawSha256": "92de5f3f89d621babbb16f129ebf5d312a4c79adad030e325f0b721fbc83d5f1",
+      "canonicalTextSha256": "5f3b891623cea9b1129f405a5cd3f7cb666f3d1b9eef7d853642827cc3f496a6",
+      "crlf": true,
+      "pinnedObjectId": "fe077102683771e7331c7cb21c0d270c0ea17115",
+      "worktreeObjectId": "fe077102683771e7331c7cb21c0d270c0ea17115"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_02_information.js",
+      "bytes": 5934,
+      "rawSha256": "98ddb74f68f5d4991814a74794334f58eaaa5f444437562a114e5bd8a6d1098e",
+      "canonicalTextSha256": "d32e8d13618076b5115e1350a2094b403ee632ae8e153110e64c2e5e92c8d6fb",
+      "crlf": true,
+      "pinnedObjectId": "7d8aa665191bed85ede9a15c231b30078156ddc8",
+      "worktreeObjectId": "7d8aa665191bed85ede9a15c231b30078156ddc8"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_03_layout.js",
+      "bytes": 7182,
+      "rawSha256": "5d107fb34a8391b2ced145ba163a6b8e13a55a68b258328a41844c7a31cd5263",
+      "canonicalTextSha256": "e10e4b656fc08b2901f1ed9ce9b5ca401a91f36091314fb83a37a95abc98d63f",
+      "crlf": true,
+      "pinnedObjectId": "7dfc84c3c11a5be130b5838373232bf7fb0d45d9",
+      "worktreeObjectId": "7dfc84c3c11a5be130b5838373232bf7fb0d45d9"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_04_replay.js",
+      "bytes": 6781,
+      "rawSha256": "ede1f0b7754ffd338462146be5062d87f6d613cd49c3e5978c1202e032bc1adb",
+      "canonicalTextSha256": "ede1f0b7754ffd338462146be5062d87f6d613cd49c3e5978c1202e032bc1adb",
+      "crlf": false,
+      "pinnedObjectId": "441ce3c87dc4d09c18e39d3db9e39e2d5f048ede",
+      "worktreeObjectId": "441ce3c87dc4d09c18e39d3db9e39e2d5f048ede"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_05_reuse.js",
+      "bytes": 7827,
+      "rawSha256": "ba714ee5086ec325c1dfe80d530ee1678f3570b60dba411703ef10f52cdccb92",
+      "canonicalTextSha256": "cdd6127bca916e6d89cd2aa0d695c0585ab1b7d86e2f6d3e1f745cee1877e20d",
+      "crlf": true,
+      "pinnedObjectId": "8722aab44b599f76901fe0ffada58afcbacbe161",
+      "worktreeObjectId": "8722aab44b599f76901fe0ffada58afcbacbe161"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_06_controls.js",
+      "bytes": 3655,
+      "rawSha256": "abf3932571582538b1a0479861a30c1e0dace0ec3d85ba334a8dc53505287385",
+      "canonicalTextSha256": "cfdd4dc590024e6b2f1946fda5e2f99978e668bef52429e5f1b487b4437cbaec",
+      "crlf": true,
+      "pinnedObjectId": "787ac62650f9acd684309500b6650fa601a2502c",
+      "worktreeObjectId": "787ac62650f9acd684309500b6650fa601a2502c"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_07_rng.js",
+      "bytes": 8647,
+      "rawSha256": "4b895c46ba20864c48a9e91c6392382c786f1982fad4835338e0a802b9add1c4",
+      "canonicalTextSha256": "bda12eb0fef237b812de1d3930fccbcc6c2ccd92c98b15e2235229fa6f24a40b",
+      "crlf": true,
+      "pinnedObjectId": "70179cccdf2472679117d0f22d06682eb49c0fff",
+      "worktreeObjectId": "70179cccdf2472679117d0f22d06682eb49c0fff"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_08_persistence.js",
+      "bytes": 17010,
+      "rawSha256": "6cc7f6d51e3f00b622e3530725aefa268c7e26c3aa875004e6e642232c6f08b4",
+      "canonicalTextSha256": "e759e222ba96dd5ad8ca7ca911c68aa805ac118b04aca4fd4b2efd2298b83c9e",
+      "crlf": true,
+      "pinnedObjectId": "8b5a690a91aceff3d877bab3d6630bc6df1c1f8d",
+      "worktreeObjectId": "8b5a690a91aceff3d877bab3d6630bc6df1c1f8d"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_09_injury.js",
+      "bytes": 8880,
+      "rawSha256": "1a72d27a3bee9fc1f7aaaa15bbb1bf08d80a5d1bf7bce76ee5580f943f9e553e",
+      "canonicalTextSha256": "f1305648cb77d69294f11079720ee08d43519fb6def09bc691a38b1a30453adb",
+      "crlf": true,
+      "pinnedObjectId": "8db07966ac760543ae8e070524f782218d96af1e",
+      "worktreeObjectId": "8db07966ac760543ae8e070524f782218d96af1e"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_10_evidence.js",
+      "bytes": 9124,
+      "rawSha256": "81f6ada8021834ca5a2ea4a02686680fcbbb5a33ccacb1a8eb9f445b3b876fe5",
+      "canonicalTextSha256": "81f6ada8021834ca5a2ea4a02686680fcbbb5a33ccacb1a8eb9f445b3b876fe5",
+      "crlf": false,
+      "pinnedObjectId": "f3248324e4320e46f64a37b085a70f627d8c4147",
+      "worktreeObjectId": "f3248324e4320e46f64a37b085a70f627d8c4147"
+    },
+    {
+      "path": "research/cognition-a00-001/fixtures/rng-test-vectors.json",
+      "bytes": 5558,
+      "rawSha256": "1aa979afcea44a10c507b72ee06966c47f91bcaa60a492050ef2d8a10edc761c",
+      "canonicalTextSha256": "1aa979afcea44a10c507b72ee06966c47f91bcaa60a492050ef2d8a10edc761c",
+      "crlf": false,
+      "pinnedObjectId": "6717a871f3cf4b716348b86803525553e1741f63",
+      "worktreeObjectId": "6717a871f3cf4b716348b86803525553e1741f63"
+    },
+    {
+      "path": "research/cognition-a00-001/fixtures/battery-hashes.json",
+      "bytes": 740,
+      "rawSha256": "18e26930d75f5215f3e6a08d41d0a8402c7859ce20b9d496e320f100d863fd63",
+      "canonicalTextSha256": "18e26930d75f5215f3e6a08d41d0a8402c7859ce20b9d496e320f100d863fd63",
+      "crlf": false,
+      "pinnedObjectId": "f89f8975fb4ecdb54f007720746dc1d01941f3b6",
+      "worktreeObjectId": "f89f8975fb4ecdb54f007720746dc1d01941f3b6"
+    }
+  ],
+  "sourcesUnchanged": true,
+  "changedSources": [],
+  "evidenceUnchanged": true,
+  "gates": 10,
+  "subcases": 186,
+  "steps": [
+    {
+      "id": "01_legacy",
+      "exitCode": 0,
+      "signal": null,
+      "gate": {
+        "gate": "A00-01",
+        "status": "PASS",
+        "subcases": 18,
+        "failures": 0
+      }
+    },
+    {
+      "id": "02_information",
+      "exitCode": 0,
+      "signal": null,
+      "gate": {
+        "gate": "A00-02",
+        "status": "PASS",
+        "subcases": 20,
+        "failures": 0
+      }
+    },
+    {
+      "id": "03_layout",
+      "exitCode": 0,
+      "signal": null,
+      "gate": {
+        "gate": "A00-03",
+        "status": "PASS",
+        "subcases": 21,
+        "failures": 0
+      }
+    },
+    {
+      "id": "04_replay",
+      "exitCode": 0,
+      "signal": null,
+      "gate": {
+        "gate": "A00-04",
+        "status": "PASS",
+        "subcases": 14,
+        "failures": 0
+      }
+    },
+    {
+      "id": "05_reuse",
+      "exitCode": 0,
+      "signal": null,
+      "gate": {
+        "gate": "A00-05",
+        "status": "PASS",
+        "subcases": 10,
+        "failures": 0
+      }
+    },
+    {
+      "id": "06_controls",
+      "exitCode": 0,
+      "signal": null,
+      "gate": {
+        "gate": "A00-06",
+        "status": "PASS",
+        "subcases": 6,
+        "failures": 0
+      }
+    },
+    {
+      "id": "07_rng",
+      "exitCode": 0,
+      "signal": null,
+      "gate": {
+        "gate": "A00-07",
+        "status": "PASS",
+        "subcases": 32,
+        "failures": 0
+      }
+    },
+    {
+      "id": "08_persistence",
+      "exitCode": 0,
+      "signal": null,
+      "gate": {
+        "gate": "A00-08",
+        "status": "PASS",
+        "subcases": 27,
+        "failures": 0
+      }
+    },
+    {
+      "id": "09_injury",
+      "exitCode": 0,
+      "signal": null,
+      "gate": {
+        "gate": "A00-09",
+        "status": "PASS",
+        "subcases": 20,
+        "failures": 0
+      }
+    },
+    {
+      "id": "10_evidence",
+      "exitCode": 0,
+      "signal": null,
+      "gate": {
+        "gate": "A00-10",
+        "status": "PASS",
+        "subcases": 18,
+        "failures": 0
+      }
+    }
+  ],
+  "acceptance": {
+    "accepted": true,
+    "reasons": []
+  },
+  "overall": "PASS"
+}

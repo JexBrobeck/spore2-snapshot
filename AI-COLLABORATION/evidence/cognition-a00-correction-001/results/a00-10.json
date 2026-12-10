@@ -1,0 +1,53 @@
+{
+  "gate": "A00-10",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-10 source identity",
+      "status": "PASS",
+      "subcases": 5,
+      "failures": []
+    },
+    {
+      "name": "A00-10 runner acceptance",
+      "status": "PASS",
+      "subcases": 4,
+      "failures": []
+    },
+    {
+      "name": "A00-10 unique output",
+      "status": "PASS",
+      "subcases": 3,
+      "failures": []
+    },
+    {
+      "name": "A00-10 runtime claim",
+      "status": "PASS",
+      "subcases": 3,
+      "failures": []
+    },
+    {
+      "name": "A00-10 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-10 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-10 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    }
+  ],
+  "subcases": 18,
+  "failures": [],
+  "metrics": {},
+  "startedAt": "2026-12-10T02:33:35.495Z",
+  "finishedAt": "2026-12-10T02:33:37.674Z"
+}
