@@ -1,0 +1,217 @@
+{
+  "pin": "7a91b5400accf8b61e2e9d3acbfda79afd508cf5",
+  "node": "v24.23.0",
+  "platform": "win32",
+  "rows": [
+    {
+      "id": "D1-c",
+      "finding": "D-1",
+      "title": "MSI+1 rejected",
+      "verdict": "THREW",
+      "detail": "COG-STATE: B1 state.t is not a safe integer (9007199254740992)"
+    },
+    {
+      "id": "D1-d",
+      "finding": "D-1",
+      "title": "2**53 rejected",
+      "verdict": "THREW",
+      "detail": "COG-STATE: B1 state.t is not a safe integer (9007199254740992)"
+    },
+    {
+      "id": "D1-e",
+      "finding": "D-1",
+      "title": "1e21 rejected",
+      "verdict": "THREW",
+      "detail": "COG-STATE: B1 state.t is not a safe integer (1e+21)"
+    },
+    {
+      "id": "D1-f",
+      "finding": "D-1",
+      "title": "checkCounter enforces the ceiling",
+      "verdict": "CLOSED",
+      "detail": "COG-STATE: t is not a safe integer (9007199254740992)"
+    },
+    {
+      "id": "D1-b",
+      "finding": "D-1",
+      "title": "MSI itself accepted as a step start (was: yes)",
+      "verdict": "TIGHTENED",
+      "detail": "COG-STATE: B1 state.t is at the counter ceiling (9007199254740991); a successor would not be a safe "
+    },
+    {
+      "id": "D1-g",
+      "finding": "D-1",
+      "title": "increment from MSI-1 stays safe",
+      "verdict": "CLOSED",
+      "detail": "stored t = 9007199254740991"
+    },
+    {
+      "id": "D2-a",
+      "finding": "D-2",
+      "title": "missing t rejected",
+      "verdict": "CLOSED",
+      "detail": "COG-STATE: B1 state.t is missing; a B1 state must carry its counter"
+    },
+    {
+      "id": "D2-b",
+      "finding": "D-2",
+      "title": "t undefined rejected",
+      "verdict": "CLOSED",
+      "detail": "COG-STATE: B1 state.t is missing; a B1 state must carry its counter"
+    },
+    {
+      "id": "D2-c",
+      "finding": "D-2",
+      "title": "t null rejected (control)",
+      "verdict": "CLOSED",
+      "detail": "COG-STATE: B1 state.t is not a number (object)"
+    },
+    {
+      "id": "D3-a",
+      "finding": "D-3",
+      "title": "state deleted rejected at load",
+      "verdict": "CLOSED",
+      "detail": "COG-SERIAL: required field state is missing"
+    },
+    {
+      "id": "D3-b",
+      "finding": "D-3",
+      "title": "state null rejected at load",
+      "verdict": "CLOSED",
+      "detail": "COG-SERIAL: a resumable B1 record needs its runtime state; mark a genome-only record resumable: fals"
+    },
+    {
+      "id": "D3-b2",
+      "finding": "D-3",
+      "title": "genome-only B1 (resumable:false) is accepted and cannot be continued",
+      "verdict": "CLOSED",
+      "detail": "resumable=false; evaluate: COG-STATE: B1 needs a state object, got null"
+    },
+    {
+      "id": "D4-a",
+      "finding": "D-4",
+      "title": "signedZero:true rejected",
+      "verdict": "CLOSED",
+      "detail": "COG-SERIAL: signedZero must be declared false; the format is numerically canonical, not bitwise iden"
+    },
+    {
+      "id": "D4-c",
+      "finding": "D-4",
+      "title": "precision:float64 rejected",
+      "verdict": "CLOSED",
+      "detail": "COG-SERIAL: precision must be declared float32 (got \"float64\")"
+    },
+    {
+      "id": "ARCH-toString",
+      "finding": "D-8",
+      "title": "kind \"toString\" rejected as unsupported",
+      "verdict": "CLOSED",
+      "detail": "COG-ARCH: unsupported architecture identifier \"toString\" (supported: B0, B1)"
+    },
+    {
+      "id": "ARCH-constructor",
+      "finding": "D-8",
+      "title": "kind \"constructor\" rejected as unsupported",
+      "verdict": "CLOSED",
+      "detail": "COG-ARCH: unsupported architecture identifier \"constructor\" (supported: B0, B1)"
+    },
+    {
+      "id": "ARCH-__proto__",
+      "finding": "D-8",
+      "title": "kind \"__proto__\" rejected as unsupported",
+      "verdict": "CLOSED",
+      "detail": "COG-ARCH: unsupported architecture identifier \"__proto__\" (supported: B0, B1)"
+    },
+    {
+      "id": "ARCH-valueOf",
+      "finding": "D-8",
+      "title": "kind \"valueOf\" rejected as unsupported",
+      "verdict": "CLOSED",
+      "detail": "COG-ARCH: unsupported architecture identifier \"valueOf\" (supported: B0, B1)"
+    },
+    {
+      "id": "ARCH-hasOwnProperty",
+      "finding": "D-8",
+      "title": "kind \"hasOwnProperty\" rejected as unsupported",
+      "verdict": "CLOSED",
+      "detail": "COG-ARCH: unsupported architecture identifier \"hasOwnProperty\" (supported: B0, B1)"
+    },
+    {
+      "id": "ARCH-KIND_SET",
+      "finding": "D-8",
+      "title": "hasKind is an explicit set",
+      "verdict": "CLOSED",
+      "detail": "hasKind(toString)=false"
+    },
+    {
+      "id": "F05-1",
+      "finding": "R1B-F05",
+      "title": "a step from MSI-1 stores a terminal MSI",
+      "verdict": "REACHABLE",
+      "detail": "stored t = 9007199254740991"
+    },
+    {
+      "id": "F05-2",
+      "finding": "R1B-F05",
+      "title": "that terminal state can be SERIALIZED",
+      "verdict": "DEFECT",
+      "detail": "COG-STATE: B1 state.t is at the counter ceiling (9007199254740991); a successor would not be a safe integer"
+    },
+    {
+      "id": "F05-3",
+      "finding": "R1B-F05",
+      "title": "a record at MSI deserializes",
+      "verdict": "DEFECT",
+      "detail": "COG-STATE: B1 state.t is at the counter ceiling (9007199254740991); a successor would not be a safe integer"
+    },
+    {
+      "id": "F05-4",
+      "finding": "R1B-F05",
+      "title": "declared range documents the ceiling distinction",
+      "verdict": "CLOSED",
+      "detail": "counter=9007199254740990 counterCeiling=9007199254740991"
+    },
+    {
+      "id": "F04-1",
+      "finding": "R1B-F04",
+      "title": "worktreeBytesSha256 equals a true Buffer hash",
+      "verdict": "DEFECT",
+      "detail": "latin1-route 1f738b82075ed760 vs buffer-route 6379f5f77c93d585"
+    },
+    {
+      "id": "F04-2",
+      "finding": "R1B-F04",
+      "title": "a real pinned file hashes correctly through the audit",
+      "verdict": "DEFECT",
+      "detail": "audit d845c0d1be9f0963 vs buffer 6af54cc71795db6c"
+    },
+    {
+      "id": "F04-3",
+      "finding": "R1B-F04",
+      "title": "gitBlobId is the pinned Git object id",
+      "verdict": "CLOSED",
+      "detail": "audit 01fd42039dff7ba5 pinned 01fd42039dff7ba5"
+    },
+    {
+      "id": "F04-4",
+      "finding": "R1B-F04",
+      "title": "executionSha256 differs from the canonical pin when line endings differ",
+      "verdict": "SAME",
+      "detail": "execution 8e6a53505e25 canonical 8e6a53505e25"
+    },
+    {
+      "id": "PROV-1",
+      "finding": "provenance",
+      "title": "all three pins resolve to the recorded object ids",
+      "verdict": "CLOSED",
+      "detail": "brainRun match, think match, forward match"
+    },
+    {
+      "id": "PROV-2",
+      "finding": "provenance",
+      "title": "production evaluators are unchanged since the production pin",
+      "verdict": "CLOSED",
+      "detail": "no production file differs"
+    }
+  ]
+}

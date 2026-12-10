@@ -1,0 +1,21 @@
+
+=== A00 obligation-by-obligation audit ===
+
+A00-1PRESENT     B0 equals production brainRun at every supported width
+      nh 1..8: 8/8 bit-exact (1=ok 2=ok 3=ok 4=ok 5=ok 6=ok 7=ok 8=ok)
+A00-2ABSENT      sensor and trace configuration can be set independently of research width
+      senseMask/traceSpan are derived from nh (3:8 4:8 6:10 8:12); no parameter decouples them, and traceSpan(nh) returns 2 or 5 only
+A00-3ABSENT      variable-width layouts (6, 12) are constructible and validated
+      KINDS holds only B0 138 and B1 202; kindOf rejects anything else (COG-SERIAL: a genome of 140 weights matches no supported arc). _bh is a fixed Float64Array(8), so nh=12 cannot run on brainRun
+A00-4PARTIAL     observation streams are equal across arms at a fixed width
+      deterministic at a fixed seed and width (identical genomes give identical outputs); no mechanism exists to make two different widths see the same stream
+A00-5PRESENT     inactive slots are provably cleared across a width change on one instance
+      module-level _bh scratch: nh=4 after nh=8 gives the same result as a fresh nh=4 — the R1a clear-then-sum loop holds
+A00-6PRESENT     accumulation-order and numerical-alteration plants discriminate
+      BATCH-001 measured 94/200 detection for a reversed accumulation order and 200/200 for a scale change; the R1b suite plants altered brainRun/think/forward and rejects all three (plant applies)
+A00-7ABSENT      named independent RNG streams; mutation accounting is explicit
+      mutate takes a bare rng function, not a named stream; the same generator reproduces (false). Expected mutated weights per generation differ by width: 34.2 at nh=6, 47.2 at nh=8, 61.2 at nh=12
+A00-8PARTIAL     state validation scales with the active width
+      checkState requires h.length === NH (8) regardless of nh, so a 6-node state is rejected; a research arm at nh=6 needs a width-aware validator
+
+8 obligations: 3 present, 2 partial, 3 absent

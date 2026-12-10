@@ -1,0 +1,53 @@
+{
+  "pin": "7a91b54",
+  "rows": [
+    {
+      "id": "A00-1",
+      "obligation": "B0 equals production brainRun at every supported width",
+      "state": "PRESENT",
+      "evidence": "nh 1..8: 8/8 bit-exact (1=ok 2=ok 3=ok 4=ok 5=ok 6=ok 7=ok 8=ok)"
+    },
+    {
+      "id": "A00-2",
+      "obligation": "sensor and trace configuration can be set independently of research width",
+      "state": "ABSENT",
+      "evidence": "senseMask/traceSpan are derived from nh (3:8 4:8 6:10 8:12); no parameter decouples them, and traceSpan(nh) returns 2 or 5 only"
+    },
+    {
+      "id": "A00-3",
+      "obligation": "variable-width layouts (6, 12) are constructible and validated",
+      "state": "ABSENT",
+      "evidence": "KINDS holds only B0 138 and B1 202; kindOf rejects anything else (COG-SERIAL: a genome of 140 weights matches no supported arc). _bh is a fixed Float64Array(8), so nh=12 cannot run on brainRun"
+    },
+    {
+      "id": "A00-4",
+      "obligation": "observation streams are equal across arms at a fixed width",
+      "state": "PARTIAL",
+      "evidence": "deterministic at a fixed seed and width (identical genomes give identical outputs); no mechanism exists to make two different widths see the same stream"
+    },
+    {
+      "id": "A00-5",
+      "obligation": "inactive slots are provably cleared across a width change on one instance",
+      "state": "PRESENT",
+      "evidence": "module-level _bh scratch: nh=4 after nh=8 gives the same result as a fresh nh=4 — the R1a clear-then-sum loop holds"
+    },
+    {
+      "id": "A00-6",
+      "obligation": "accumulation-order and numerical-alteration plants discriminate",
+      "state": "PRESENT",
+      "evidence": "BATCH-001 measured 94/200 detection for a reversed accumulation order and 200/200 for a scale change; the R1b suite plants altered brainRun/think/forward and rejects all three (plant applies)"
+    },
+    {
+      "id": "A00-7",
+      "obligation": "named independent RNG streams; mutation accounting is explicit",
+      "state": "ABSENT",
+      "evidence": "mutate takes a bare rng function, not a named stream; the same generator reproduces (false). Expected mutated weights per generation differ by width: 34.2 at nh=6, 47.2 at nh=8, 61.2 at nh=12"
+    },
+    {
+      "id": "A00-8",
+      "obligation": "state validation scales with the active width",
+      "state": "PARTIAL",
+      "evidence": "checkState requires h.length === NH (8) regardless of nh, so a 6-node state is rejected; a research arm at nh=6 needs a width-aware validator"
+    }
+  ]
+}
