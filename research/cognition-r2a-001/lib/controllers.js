@@ -1,8 +1,9 @@
 /* R2a — controller arms.
  *
  * Each arm is a policy with a declared view. The probe enforces the view: an arm declared
- * `access: 'decision'` cannot read an earlier step at all — a read throws COG-R2A-VIEW instead
- * of quietly receiving the cue. An arm never receives the truth.
+ * `access: 'none'` cannot read any step, and an arm declared `access: 'decision'` cannot read an
+ * earlier step — either read throws COG-R2A-VIEW instead of quietly receiving the cue. An arm
+ * never receives the truth.
  *
  * Two arms are implementations of the accepted A00 evaluator, not policies written here:
  *   recurrentLatch  B1-8, two active cells, a hand-set self-recurrence that holds the cue
@@ -55,6 +56,9 @@ function makeProbe(trial, delivered, access, seed) {
     step(s) {
       if (!Number.isInteger(s) || s < 0 || s > trial.decisionStep) {
         fail('COG-R2A-VIEW', 'step ' + String(s) + ' is outside 0..' + trial.decisionStep);
+      }
+      if (access === 'none') {
+        fail('COG-R2A-VIEW', 'an arm with no observation access may not read step ' + s);
       }
       if (access === 'decision' && s !== trial.decisionStep) {
         fail('COG-R2A-VIEW', 'a decision-time arm may not read step ' + s);

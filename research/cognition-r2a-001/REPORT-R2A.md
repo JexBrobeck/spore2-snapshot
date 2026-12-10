@@ -6,6 +6,11 @@ Branch `research/cognition-r2a-001`, base `de7ba31eb2b5a4642b3dbd4a1467e3eaf3394
 recorded in the delivery record and in the published `manifest.json`; this file cannot contain its
 own commit hash.
 
+Branch `research/cognition-r2a-closure-001` is the bounded closure (AD-D071). It is based on the
+accepted R2a publication `9bd6b2bd5fbe0d358fca6ab532dce6bfed3874fb` and corrects four contract
+details (§8). The environment, the controller genomes, the random streams, the evaluator, the
+leakage battery, the runner and the statistical protocol are unchanged.
+
 All numbers below were produced by the committed gates on Windows x64 with Node v22.13.0. This is a
 cross-check, not a qualified runtime. A qualified Linux run is still owed.
 
@@ -18,12 +23,13 @@ cross-check, not a qualified runtime. A qualified Linux run is still owed.
 | seven independent controls | R2A-02 | twelve arms, all as declared (table in §3) |
 | balanced labels, matched histories | R2A-01 | exactly 128/128 per cell; twin pairs differ only on declared channels; the accepted predicate accepts 96 independently built comparisons |
 | the no-information ceiling, and no false imposition | R2A-02 | 16 ceiling checks pass; an informed arm is refused by name; an undecided arm is refused for a different reason |
-| scoring for five outcomes | R2A-02 | correct, incorrect, abstention, timeout, invalid, each counted apart, 256 records each |
+| scoring for five outcomes, two denominators and the choice window | R2A-02 | correct, incorrect, abstention, timeout, invalid, each counted apart, 256 records each; attempted accuracy and accuracy over all trials are separate; a choice before the decision step is invalid |
 | leakage detectable in five channels | R2A-03 | 60 clean detector runs; five one-line plants, five named detections; no-op clean |
 | deterministic fixtures, reproducible results | R2A-01, R2A-04, runner | two constructions agree; repeat runs agree; the execution copy is hashed before and after |
 
-Gates: 4. Subcases: 16, 27, 12, 11 — 66 in total. Counts come from the gate records in the
-published packet, not from this table.
+Gates: 4. Subcases: 16, 35, 12, 11 — 74 in total. Counts come from the gate records in the
+published packet, not from this table. The closure branch adds eight subcases to R2A-02; the
+earlier 66 subcases keep their substantive results.
 
 ## 2. The task
 
@@ -131,3 +137,20 @@ The same three-part rule as the accepted A00 work:
   (Node 24.23.0, glibc) is still owed. `runtimeQualified: false` is recorded, with its reasons.
 - **R2b is not started.** Seed registration, the budget to equalise, the comparison matrix and the
   statistical plan remain open (D-1 to D-8 in `RECOVERY.md`).
+
+## 8. Bounded closure (AD-D071)
+
+Four contract details were corrected, and nothing else. Each has a direct known-answer test, and
+the two boundary rules carry a targeted negative control.
+
+| Correction | Rule now in force | Test |
+|---|---|---|
+| C1 denominators | `accuracy` = correct / decided, null when nothing was decided. `accuracyOfAll` = correct / trials, and 0 for a nonempty set with no correct answer. Both null for an empty set. The five outcomes, coverage and the net score are unchanged. | known answer over 4 trials: 2/3 attempted and 0.5 over all; all-abstain, all-timeout and all-invalid sets; the empty set |
+| C2 chance band | The 256-trial band is a full-coverage diagnostic for uninformed guessing controls, not a universal acceptance interval. `assertCeiling` refuses a partial-coverage summary with its own named reason, after refusing an informed arm and an undecided arm. Every earlier guessing-control result stands. | a summary with 60 of 100 trials decided, whose attempted accuracy lies inside the band, is refused for its coverage |
+| C3 observation access | `makeProbe` refuses every `step()` read for `access: 'none'`. `decision` still reads only the decision step; `full` still reads the prefix. | no-access reads at step 0 and at the decision step are refused; the permitted reads are shown for `decision` and `full` |
+| C4 decision boundary | The choice window is `decisionStep`..`deadline`. A valid side before `decisionStep` is invalid, never correct. At-choice and grace answers keep their classification; a later answer is still a timeout. | window known answers at the decision step, the grace step, deadline+1 and two premature steps; a set of premature correct answers is 256 invalid and decides nothing |
+
+Measured after the corrections on Windows x64: four gates, 74 subcases, zero failures. The eight
+added subcases are all in R2A-02, and the earlier 66 keep their substantive results. The environment
+is unchanged, so the five plants still fail all twelve cells and the no-op still passes all sixty
+detector runs. The hand-set latch is still a solvability control, not a learning result.

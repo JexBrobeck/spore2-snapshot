@@ -5,11 +5,15 @@
  *   incorrect  choice is the other side       -1 point
  *   abstention no choice was made              0 points
  *   timeout    the answer came after the deadline, even if the side was right   0 points
- *   invalid    the choice is not 0 or 1, or the record is malformed           0 points
+ *   invalid    the choice is not 0 or 1, the record is malformed, or the answer came
+ *              before the declared choice window                    0 points
  *
- * accuracy is correct / (correct + incorrect) and is null when nothing was decided.
- * coverage is (correct + incorrect) / trials. A policy is reported as a pair, never as
- * accuracy alone. score is (correct - incorrect) / trials.
+ * Two accuracies are declared, each with its own denominator, and neither is reported as the other:
+ *   accuracy      correct / (correct + incorrect), null when nothing was decided
+ *   accuracyOfAll correct / trials, and 0 when the set is nonempty and nothing was right
+ * Both are null for an empty set. coverage is (correct + incorrect) / trials.
+ * score is (correct - incorrect) / trials. A policy is reported as a triple: accuracy, coverage
+ * and score, never as accuracy alone.
  */
 'use strict';
 const { fail } = require('../../cognition-a00-001/lib/registry');
@@ -30,7 +34,10 @@ function outcomeOf(decision, trial) {
   if (typeof choice !== 'number' || !Number.isFinite(choice) || !Number.isInteger(choice) || (choice !== 0 && choice !== 1)) return 'invalid';
   const step = decision.step;
   if (!Number.isInteger(step) || step < 0) return 'invalid';
+  if (!Number.isInteger(trial.decisionStep)) fail('COG-R2A-SCORE', 'trial decision step is not an integer');
   if (!Number.isInteger(trial.deadline)) fail('COG-R2A-SCORE', 'trial deadline is not an integer');
+  /* The declared choice window is decisionStep..deadline. An answer before it is not a choice. */
+  if (step < trial.decisionStep) return 'invalid';
   if (step > trial.deadline) return 'timeout';
   return choice === truth ? 'correct' : 'incorrect';
 }
@@ -38,7 +45,7 @@ function outcomeOf(decision, trial) {
 function emptyTally() {
   const counts = {};
   for (const o of OUTCOMES) counts[o] = 0;
-  return { trials: 0, counts, points: 0, accuracy: null, coverage: 0, score: 0 };
+  return { trials: 0, counts, points: 0, accuracy: null, accuracyOfAll: null, coverage: 0, score: 0 };
 }
 
 function add(tally, outcome) {
@@ -56,7 +63,10 @@ function summarise(tally) {
     counts: { ...tally.counts },
     points: tally.points,
     decided,
+    /* Attempted accuracy: the denominator is the trials that were decided. */
     accuracy: decided === 0 ? null : tally.counts.correct / decided,
+    /* The second declared denominator: every trial, decided or not. 0 when none was right. */
+    accuracyOfAll: tally.trials === 0 ? null : tally.counts.correct / tally.trials,
     coverage: tally.trials === 0 ? 0 : decided / tally.trials,
     score: tally.trials === 0 ? 0 : tally.points / tally.trials
   };
@@ -79,12 +89,25 @@ function ceilingApplies(conditionId) {
   return c.prefixInformation === 'absent';
 }
 
-/** Check an accuracy against the ceiling band, and refuse to apply the ceiling to an informed arm. */
+/**
+ * Check an accuracy against the chance band.
+ *
+ * The band is a diagnostic for one kind of summary: an uninformed guessing control that answered
+ * every trial. It is not a universal statistical acceptance interval, so the guard refuses three
+ * summaries, each for its own named reason:
+ *   1. an informed arm — the band does not apply to it;
+ *   2. an arm that decided nothing — the band is a statement about decided answers;
+ *   3. a partial-coverage summary — the band is declared for full coverage only.
+ */
 function assertCeiling(conditionId, summary) {
   if (!ceilingApplies(conditionId)) {
     fail('COG-R2A-CEILING', 'the no-information ceiling does not apply to ' + conditionId + ': its prefix carries the cue');
   }
   if (summary.decided === 0) fail('COG-R2A-CEILING', 'the ceiling is a statement about decided answers, and nothing was decided');
+  if (summary.coverage < 1) {
+    fail('COG-R2A-CEILING', 'the chance band is a declared full-coverage diagnostic, and this summary is a partial-coverage summary ('
+      + summary.decided + ' of ' + summary.trials + ' trials decided): it is refused');
+  }
   const band = spec.ceilingBand(summary.trials);
   if (summary.accuracy < band.low || summary.accuracy > band.high) {
     fail('COG-R2A-CEILING', conditionId + ' accuracy ' + summary.accuracy.toFixed(4) + ' is outside [' + band.low.toFixed(4) + ', ' + band.high.toFixed(4) + ']');

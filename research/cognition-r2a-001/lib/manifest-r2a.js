@@ -47,7 +47,11 @@ const OWN_FILES = [
 ];
 
 const SOURCES = [...OWN_FILES, ...A00_FILES];
-const ALLOWED_PREFIXES = ['research/cognition-r2a-001/', 'AI-COLLABORATION/evidence/cognition-r2a-001/'];
+const ALLOWED_PREFIXES = [
+  'research/cognition-r2a-001/',
+  'AI-COLLABORATION/evidence/cognition-r2a-001/',
+  'AI-COLLABORATION/evidence/cognition-r2a-closure-001/'
+];
 
 function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');

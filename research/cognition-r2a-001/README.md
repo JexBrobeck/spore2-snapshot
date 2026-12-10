@@ -64,6 +64,22 @@ given; a green run removes its execution copy, a failed run keeps it.
 
 Truth is 0 for left and 1 for right. Each cell has 256 trials with exactly 128 left and 128 right.
 
+## Bounded closure (AD-D071)
+
+Branch `research/cognition-r2a-closure-001` (base: the accepted R2a publication
+`9bd6b2bd5fbe0d358fca6ab532dce6bfed3874fb`) corrects four contract details and changes nothing
+else:
+
+| Correction | What changed |
+|---|---|
+| C1 | two declared accuracies: `accuracy` over decided trials, `accuracyOfAll` over all trials |
+| C2 | the chance band is a full-coverage diagnostic for guessing controls; a partial-coverage summary is refused |
+| C3 | `access: 'none'` refuses every observation read |
+| C4 | the choice window starts at `decisionStep`; a premature choice is invalid |
+
+R2A-02 now has 35 subcases and the total is 74. The environment, the controllers, the leakage
+battery, the runner and the statistical protocol are unchanged.
+
 ## Claims this package does and does not make
 
 It does claim: the environment is deterministic and balanced; the observation histories delivered
