@@ -130,7 +130,7 @@ group('A00-09 executable plants', sub => {
     for (const name of ['scale', 'bias', 'order', 'disabledLeak', 'inactiveLeak', 'clearAll', 'retainInactive', 'doubleScale', 'alias']) {
       need(typeof plants.VARIANTS[name] === 'function', 'COG-A00-PLANT', 'variant ' + name + ' is missing');
     }
-    metric(state, 'implementationPlants', 9);
+    /* the inventory is not a count of plants: detection adds one each below */
   });
   sub('an unchanged variant passes the predicate and earns no plant credit', () => {
     const v = plants.compareRun('noop', plants.frames());
