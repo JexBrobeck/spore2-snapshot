@@ -87,10 +87,16 @@ function finish(state, file) {
   return out;
 }
 
+let OUT_DIR = null;
+
+/* Results never default into the source tree: a stale copy is how the 14/15 subcase
+   discrepancy appeared. A standalone gate writes to a fresh temporary directory. */
 function outPath(name) {
-  const dir = process.env.A00_OUT || path.join(__dirname, '..', 'results');
-  fs.mkdirSync(dir, { recursive: true });
-  return path.join(dir, name);
+  if (!OUT_DIR) {
+    OUT_DIR = process.env.A00_OUT || fs.mkdtempSync(path.join(require('os').tmpdir(), 'a00-out-'));
+    fs.mkdirSync(OUT_DIR, { recursive: true });
+  }
+  return path.join(OUT_DIR, name);
 }
 
 function metric(state, name, n) {
