@@ -1,0 +1,72 @@
+{
+  "plants": [
+    {
+      "label": "A00-09 source-only leak / CORRECT evaluator",
+      "status": "PASS",
+      "threw": null,
+      "message": ""
+    },
+    {
+      "label": "A00-09 source-only leak / DEFECTIVE evaluator",
+      "status": "FAIL",
+      "threw": "COG-A00-PLANT",
+      "message": "COG-A00-PLANT: A00-09 source-only leak / DEFECTIVE evaluator survived"
+    },
+    {
+      "label": "A00-09 excessive clear / CORRECT evaluator",
+      "status": "PASS",
+      "threw": null,
+      "message": ""
+    },
+    {
+      "label": "A00-09 excessive clear / DEFECTIVE evaluator",
+      "status": "FAIL",
+      "threw": "COG-A00-PLANT",
+      "message": "COG-A00-PLANT: A00-09 excessive clear / DEFECTIVE evaluator survived"
+    },
+    {
+      "label": "A00-09 restore snapshot / DEFECTIVE evaluator",
+      "status": "FAIL",
+      "threw": "COG-A00-PLANT",
+      "message": "COG-A00-PLANT: A00-09 restore snapshot / DEFECTIVE evaluator survived"
+    },
+    {
+      "label": "A00-09 double scaling / CORRECT evaluator",
+      "status": "PASS",
+      "threw": null,
+      "message": ""
+    },
+    {
+      "label": "A00-09 double scaling / DEFECTIVE evaluator",
+      "status": "PASS",
+      "threw": null,
+      "message": ""
+    },
+    {
+      "label": "A00-03 wrong stride (candidate body verbatim)",
+      "status": "PASS",
+      "threw": null,
+      "message": ""
+    },
+    {
+      "label": "A00-02 width-dependent mask (candidate body)",
+      "status": "PASS",
+      "threw": null,
+      "message": ""
+    },
+    {
+      "label": "A00-07 sequential cursor (private LCG)",
+      "status": "PASS",
+      "threw": null,
+      "message": ""
+    }
+  ],
+  "sourceLeakNumbers": {
+    "defectiveRecipient": 0.6043677771171636,
+    "leakedValue": 0.6043677771171636,
+    "correctRecipient": 0.17323515783466012,
+    "defectiveMatchesLeaked": true,
+    "correctMatchesLeaked": false,
+    "separation": 0.43113261928250346
+  }
+}

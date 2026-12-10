@@ -1,0 +1,83 @@
+{
+  "packet": "A00-INDEPENDENT-CANDIDATE-AUDIT",
+  "directive": "AD-D036 (audit) / AD-D040 (publication)",
+  "verdict": "A00 ACCEPTANCE: HOLD \u2014 not accepted",
+  "candidate": "bfbb65066c80c8b81b7077cacca757e89398e24c",
+  "implementationExecutionPin": "5ec472094c07f71a2ee067d9e2a2a1d7923fe618",
+  "baseOfA00Work": "e6979ab40eaafd3f9aee947bce54b9ca9004ca59",
+  "auditFixtures": "5ce944deb08cd5dcb92310bd85b3012c5b3889bb",
+  "runtime": {
+    "node": "v24.23.0",
+    "platform": "win32",
+    "arch": "x64",
+    "python": "3.11.9",
+    "git": "2.48.1.windows.1"
+  },
+  "runtimeClass": "Windows cross-check only; qualified Linux x64 not used and not claimed",
+  "execution": "direct subprocess execution in detached scratch copies; fresh output directories; candidate tree unmodified",
+  "historicalEvidenceOverwritten": false,
+  "publishedThroughCandidateRunner": false,
+  "fullSuiteRuns": [
+    {
+      "run": "a00c-run1",
+      "runnerStdout": "b24070566b25a09fee6efc360a52e66ed5a99f065de8a2beee48505c893ebfbf",
+      "runnerStderr": "b8abe2bf3a46feb9372a1b2fdd1f665f5dce6ae84bf140cebf3b7f305b17c375",
+      "publishedFiles": 33,
+      "overall": "PASS",
+      "subcases": 147
+    },
+    {
+      "run": "a00c-run2",
+      "runnerStdout": "a05fc25c3f9c1d3f916f1957096e956c9039e3589ecebe4b762695c5e17a38d7",
+      "runnerStderr": "3a96ff8d01fd1b09ac79f49fe938de8b2dc151228332c454bc2e825b0f49306f",
+      "publishedFiles": 33,
+      "overall": "PASS",
+      "subcases": 147
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "A00-CANDIDATE-AUDIT.md",
+      "sha256": "335bd515b88356f1db81a67ab0432235b24fa06026314e6d0b9d82480b701472",
+      "bytes": 47066
+    },
+    {
+      "file": "A00-AD039-REGRESSION-CHECKLIST.md",
+      "sha256": "27cb98850831495e0ce904b1de324fb7c62021f6c27a6fa400fc5a61c69fbe3c",
+      "bytes": 7667
+    },
+    {
+      "file": "probe-results.json",
+      "sha256": "0156009529a601655b1259106cb0f6e3370adf1393456a3ac00760f8a92d8a98",
+      "bytes": 5767
+    },
+    {
+      "file": "plant-substitution.json",
+      "sha256": "3c1753de4503a827d3ae4d78deaaaa170571168092d1746e5a44bd4aad54aa49",
+      "bytes": 1929
+    },
+    {
+      "file": "probes/a00-probes.js",
+      "sha256": "9f2c8087a277915d8427ed251338529c924e5ba78956eb41c12b01bdb8666f9e",
+      "bytes": 10368
+    },
+    {
+      "file": "probes/a00-plant-substitution.js",
+      "sha256": "9af66783378a93b6a9f81195a7846cb90835bf252aec7c14b1151c86ed72ad06",
+      "bytes": 8178
+    },
+    {
+      "file": "probes/repro-f06.sh",
+      "sha256": "286e1d965cd03d046b9c7fb0d2da948aa2b5cd35aef6b3a9988c5a7c070bf227",
+      "bytes": 3580
+    }
+  ],
+  "selfCorrectionsRetained": [
+    "A00-F01 first pass wrongly reported 1e-45 and -0 frozen weights as moving the output; control genome differed. Re-measured against the correct zeroed control, both separations are 0. Original reading preserved in section 2.1."
+  ],
+  "terminology": {
+    "matchedArchitectureComparison": "identical observations + identical truths \u2014 valid; assertPaired",
+    "intentionalNoInformationEpisode": "identical observations + opposite truths, episode marked \u2014 valid; assertIndistinguishable needed",
+    "unmarkedContradiction": "identical observations + opposite truths, not marked \u2014 invalid; refused"
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "root": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\a00probe",
+  "probes": {
+    "A00-F01": {
+      "zeroed": [
+        -0.15254891849489913,
+        0.5597039847492867
+      ],
+      "cases": {
+        "rec[0][1]=0.25": {
+          "evaluate": [
+            -0.16025158734703845,
+            0.5608257222678447
+          ],
+          "separation": [
+            0.007702668852139327,
+            0.0011217375185579304
+          ],
+          "persistBuild": "COG-A00-FROZEN"
+        },
+        "rec[0][1]=1e-45": {
+          "evaluate": [
+            -0.15254891849489913,
+            0.5597039847492867
+          ],
+          "separation": [
+            0,
+            0
+          ],
+          "persistBuild": "COG-A00-FROZEN"
+        },
+        "rec[0][1]=-0": {
+          "evaluate": [
+            -0.15254891849489913,
+            0.5597039847492867
+          ],
+          "separation": [
+            0,
+            0
+          ],
+          "persistBuild": "ACCEPT"
+        },
+        "rec[7][7]=0.5": {
+          "evaluate": [
+            -0.1532007306714747,
+            0.5600862399524864
+          ],
+          "separation": [
+            0.0006518121765755613,
+            0.0003822552031996773
+          ],
+          "persistBuild": "COG-A00-FROZEN"
+        },
+        "rec[3][3]=-1e-12": {
+          "evaluate": [
+            -0.15254891849493668,
+            0.5597039847492958
+          ],
+          "separation": [
+            3.755329380794592e-14,
+            9.103828801926284e-15
+          ],
+          "persistBuild": "COG-A00-FROZEN"
+        }
+      },
+      "b1zEqualsB18OnSameBytes": true,
+      "partialPrefix": {
+        "rec[0][1]@A=3": -0.007866941430139718,
+        "rec[7][1]@A=3": 0,
+        "rec[5][2]@A=3": 0,
+        "rec[2][1]@A=3": -0.01717798647690795
+      }
+    },
+    "F02.matchedArmsOppositeTruth": {
+      "status": "REJECT",
+      "code": "COG-A00-REPLAY",
+      "message": "COG-A00-REPLAY: identical observations carry opposite truths: 1,0"
+    },
+    "F02.sequenceDiffersAtRow2_row0Only": {
+      "status": "ACCEPT",
+      "value": true
+    },
+    "F02.sequenceDiffersAtRow2_wholeSequence": {
+      "status": "ACCEPT",
+      "value": true
+    },
+    "F02.sequenceHashesDiffer": true,
+    "F03.contractIdUnregistered": {
+      "status": "ACCEPT",
+      "value": "nonsense-contract"
+    },
+    "F03.contractIdUndefined": {
+      "status": "REJECT",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: development contract missing"
+    },
+    "F03.contractIdNumber": {
+      "status": "REJECT",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: development contract missing"
+    },
+    "F03.allowedSensorsEntry2": {
+      "status": "REJECT",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: allowedSensors[0] is outside 0..1 (2)"
+    },
+    "F03.allowedSensorsEntryHalf": {
+      "status": "ACCEPT",
+      "value": 0.5
+    },
+    "F03.allowedSensorsEntryNaN": {
+      "status": "REJECT",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: allowedSensors[0] is not finite"
+    },
+    "F03.traceSpanNegative": {
+      "status": "REJECT",
+      "code": "COG-A00-SPAN",
+      "message": "COG-A00-SPAN: traceSpanSeconds -5"
+    },
+    "F03.traceSpanInfinity": {
+      "status": "REJECT",
+      "code": "COG-A00-SPAN",
+      "message": "COG-A00-SPAN: traceSpanSeconds Infinity"
+    },
+    "F03.social=2": {
+      "status": "ACCEPT",
+      "value": 2
+    },
+    "F03.social=-1": {
+      "status": "ACCEPT",
+      "value": -1
+    },
+    "F03.social=\"yes\"": {
+      "status": "ACCEPT",
+      "value": "yes"
+    },
+    "F03.social=\"no\"": {
+      "status": "ACCEPT",
+      "value": "no"
+    },
+    "F03.contractVersion2": {
+      "status": "REJECT",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: development contract version 2"
+    },
+    "F03.activeHiddenPlacement": {
+      "status": "ACCEPT",
+      "value": {
+        "root": 3
+      }
+    },
+    "F03.integrityPlainArray": {
+      "status": "ACCEPT",
+      "value": -0.15254891976527948
+    },
+    "F03.integrityInt8Array": {
+      "status": "ACCEPT",
+      "value": -0.15254891976527948
+    },
+    "F03.integrityBooleanArray": {
+      "status": "REJECT",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity 0 is not finite"
+    },
+    "F03.integrityGetterTofu": {
+      "status": "ACCEPT",
+      "value": {
+        "output": -0.16143830771202794,
+        "outsideUnitRange": false
+      }
+    },
+    "F03.continuation64Steps": {
+      "exact": true,
+      "firstDiff": null
+    },
+    "F03.continuationAcrossWidths": {
+      "sequence": [
+        3,
+        6,
+        4,
+        8
+      ],
+      "exact": true
+    },
+    "A00-F05": {
+      "loopIterations": 138,
+      "distinctKeysInLoop": 1,
+      "realizedInLoop": 0,
+      "lociOfB08": 138,
+      "drawsB08": 138,
+      "realizedOverDistinctLoci": 1,
+      "drawsB1Z": 138,
+      "lociOfB1Z": 202,
+      "lociR6": 140,
+      "lociF12": 206,
+      "expectedR6At002": 2.8000000000000003,
+      "expectedF12At002": 4.12
+    }
+  },
+  "oracleDigests": {
+    "worktree": {
+      "brainRun": "8e6a53505e25f3551b95c916eb9bc64fbcb66b2cefbb8d87fd2d793350b2ac41",
+      "think": "f0e94cf5647735b298692af9bbf9c221e5434721961c83a8b03d74ed1a202e72",
+      "forward": "44acea0d4d8812dc5b2998f3574b52e6f1a692632bab44eff13c6071fd842259"
+    },
+    "files": {
+      "brainRun": "sim.js",
+      "think": "closeup.js",
+      "forward": "persons.js"
+    },
+    "crlf": {
+      "brainRun": "d728c1ac6df743dd995dee0dc973bf9aebf66c5d9ddcfda7a8b5951f1c4ab2e9",
+      "think": "a402841b7ebda1a0427e5d3d167f1f1569a5e644e1b29a788417309825c7a220",
+      "forward": "eac27997b1050693f90f90890630979637829a51d320c24909c9753949cade9b"
+    }
+  }
+}
