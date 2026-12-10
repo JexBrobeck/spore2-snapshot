@@ -1,0 +1,6 @@
+claim: CPython 3.13.5, Linux-6.18.64-x86_64-with-glibc2.41 (from the received control-results.json)
+mine : CPython 3.11.9, Windows-10-10.0.26300-SP0 (re-run of the received script, unchanged)
+rows: 16 (9 positive, 7 plants); same status per row in both runs
+numeric differences: 46; largest absolute difference: 2.220446049250313e-16
+verdict changes: 0
+declared tolerance in the script: 1e-12

@@ -1,0 +1,159 @@
+{
+  "runtime": "v22.13.0",
+  "platform": "win32",
+  "sim": "sim.js @ e6979ab",
+  "checks": [
+    {
+      "id": "K-example",
+      "key": "[\"spore2-locus-rng-v1\",\"constructed-control-v2\",\"ff-shared\",0,0,0,[\"in\",0,0],\"decision\",null]",
+      "sha256": "f47012c43df3240f27995c711d7dd6e6304b5bc1f2f028cad68ea97e9e60bfa4",
+      "variate": 0.9548351029497552
+    },
+    {
+      "id": "K-c08-domain-separation",
+      "b1": 0.4939034123419014,
+      "r6": 0.2264143939972071,
+      "packageValues": [
+        0.4939034123419014,
+        0.2264143939972071
+      ],
+      "exactMatch": true
+    },
+    {
+      "id": "K-layout-counts",
+      "measured": {
+        "B0-8": 138,
+        "B1-8": 202,
+        "R6-6": 140,
+        "F12-12": 206,
+        "B1-Z-8": 202
+      },
+      "packageValues": {
+        "B0": 138,
+        "B1": 202,
+        "R6": 140,
+        "F12": 206,
+        "B1-Z": 202
+      },
+      "formula": "17H+2 feed-forward, +H*H recurrent",
+      "formulaHolds": true,
+      "sharedFF": {
+        "B0/B1": 138,
+        "B0/R6": 104,
+        "B0/F12": 138
+      }
+    },
+    {
+      "id": "K-production-prefixes",
+      "prefixes": [
+        {
+          "nh": 3,
+          "brainLevel": 0,
+          "traceSpan": 2,
+          "sensesOn": 8,
+          "sensesOnSoc0": 8,
+          "out": [
+            -0.230364852021,
+            0.506236095903
+          ],
+          "outSoc0": [
+            -0.230364852021,
+            0.506236095903
+          ],
+          "finite": true
+        },
+        {
+          "nh": 4,
+          "brainLevel": 1,
+          "traceSpan": 2,
+          "sensesOn": 10,
+          "sensesOnSoc0": 8,
+          "out": [
+            -0.292248907096,
+            0.460179664755
+          ],
+          "outSoc0": [
+            -0.080423013075,
+            0.519765790703
+          ],
+          "finite": true
+        },
+        {
+          "nh": 6,
+          "brainLevel": 2,
+          "traceSpan": 2,
+          "sensesOn": 12,
+          "sensesOnSoc0": 10,
+          "out": [
+            -0.286978936588,
+            0.399868358204
+          ],
+          "outSoc0": [
+            0.04899544656,
+            0.457147667777
+          ],
+          "finite": true
+        },
+        {
+          "nh": 8,
+          "brainLevel": 3,
+          "traceSpan": 5,
+          "sensesOn": 14,
+          "sensesOnSoc0": 12,
+          "out": [
+            -0.376838075417,
+            0.401619046391
+          ],
+          "outSoc0": [
+            0.017590587267,
+            0.445608878725
+          ],
+          "finite": true
+        }
+      ],
+      "traceSpanValues": {
+        "3": 2,
+        "4": 2,
+        "6": 2,
+        "8": 5,
+        "12": 5
+      }
+    },
+    {
+      "id": "K-h12-production",
+      "result": {
+        "call": "completed",
+        "out": [
+          0,
+          0.5
+        ],
+        "finite": true
+      },
+      "note": "brainRun has NH=8 fixed; nh=12 reads past the 138-length layout",
+      "sensesAtH12ByFormula": 14,
+      "traceSpanAtH12": 5
+    },
+    {
+      "id": "K-senses",
+      "total": 14,
+      "lvl": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        1,
+        1,
+        3,
+        3
+      ],
+      "senseMaskSourceFound": true,
+      "brainRunSha256": "d728c1ac6df743dd995dee0dc973bf9aebf66c5d9ddcfda7a8b5951f1c4ab2e9"
+    }
+  ]
+}

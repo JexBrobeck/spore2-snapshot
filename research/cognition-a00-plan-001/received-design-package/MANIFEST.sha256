@@ -1,0 +1,6 @@
+# sha256 of the five received files, as extracted. The attachment ids in the request are these hashes.
+8c5dd6a725e20aa6ba0668cdb0986fe5156fc6cb47d0f5c6bb29ed587d4e134a *DESIGN-DISPOSITIONS.md
+7de0de7c0e0a5879a773bac4a94e7ebab2ee848b88212dc2712244ce98e81d18 *control-results.json
+ff5293b6c868b29fabef0eaf481c775867ea55e688699de4a17e9a01e51268cc *independent_controls.py
+7766442b42d154821cff619d0f5aaa0d07f6e730fc38ef64a7ea28fe85389908 *LOCUS-RNG-DESIGN.md
+91a4da065d26cc83dab11b535ad7c190472f434b5e5223f4820bd2a35dcc300e *R2-EXPERIMENT-PROTOCOL.md
