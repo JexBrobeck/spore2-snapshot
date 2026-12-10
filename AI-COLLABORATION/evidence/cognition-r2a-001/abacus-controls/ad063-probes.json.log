@@ -1,0 +1,21 @@
+== runtime identity
+{"node":"v24.23.0","platform":"win32","arch":"x64"}
+== checkout identity
+HEAD=efa3c2bd90bf1a2233c9c4772d23145112b722d5 dirty=7
+== accepted A00 module hashes
+evaluator.js 5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb
+layout.js b8de6b58ea6aacaed710845b62b6df48e6fbd78cc112e5a05634dec890958cdf
+locus-rng.js e57cabb67139920e761637f8c2a8f57ee889d86f34c01989284fccfef09e53d9
+observation.js 38f420c336d9cb21cf3b091ea5701af4192fcf664a56441e34fa5fdc691eb29b
+registry.js 635e1dd2b532a9813bd9d7d5f4f51319395b258e993fac49c13d5f3728a99f40
+== probe run
+probe exit=0
+status=PASS failed=[]
+scoring allHold=true negativesCaught=true
+contract rejections=6 acceptances=3
+policies=[{"id":"P1.always-left","n":1000,"correct":500,"abstain":0,"accuracyOfAttempted":0.5,"accuracyOfAll":0.5},{"id":"P2.always-right","n":1000,"correct":500,"abstain":0,"accuracyOfAttempted":0.5,"accuracyOfAll":0.5},{"id":"P3.zero-controller","n":1000,"correct":0,"abstain":1000,"accuracyOfAttempted":null,"accuracyOfAll":0},{"id":"P4.random-half","n":1000,"correct":500,"abstain":0,"accuracyOfAttempted":0.5,"accuracyOfAll":0.5}]
+currentVsComplete.historyIsReadable=false
+latch.connected.held=true decay.belowThreshold=true
+width.maskedContractSeparatesWidths=true
+stream.cursorFree=true
+done

@@ -1,0 +1,537 @@
+{
+ "protocol": "R2a-independent-analytical-controls",
+ "version": 2,
+ "runtime": {
+  "node": "v24.23.0",
+  "platform": "win32",
+  "arch": "x64"
+ },
+ "root": "C:/Users/Brendan/.abacusai-bot/session-home/spore2",
+ "sources": {
+  "evaluator": "research/cognition-a00-001/lib/evaluator.js",
+  "layout": "research/cognition-a00-001/lib/layout.js",
+  "rng": "research/cognition-a00-001/lib/locus-rng.js",
+  "observation": "research/cognition-a00-001/lib/observation.js"
+ },
+ "scoring": {
+  "cases": [
+   {
+    "id": "S1.all-correct",
+    "actions": [
+     "left",
+     "right"
+    ],
+    "truths": [
+     0,
+     1
+    ],
+    "expected": {
+     "correct": 2,
+     "incorrect": 0,
+     "abstain": 0,
+     "timeout": 0,
+     "invalid": 0,
+     "accuracyOfAttempted": 1
+    },
+    "got": {
+     "n": 2,
+     "correct": 2,
+     "incorrect": 0,
+     "abstain": 0,
+     "timeout": 0,
+     "invalid": 0,
+     "attempted": 2,
+     "accuracyOfAttempted": 1,
+     "accuracyOfAll": 1
+    },
+    "holds": true
+   },
+   {
+    "id": "S2.all-incorrect",
+    "actions": [
+     "right",
+     "left"
+    ],
+    "truths": [
+     0,
+     1
+    ],
+    "expected": {
+     "correct": 0,
+     "incorrect": 2,
+     "accuracyOfAttempted": 0
+    },
+    "got": {
+     "n": 2,
+     "correct": 0,
+     "incorrect": 2,
+     "abstain": 0,
+     "timeout": 0,
+     "invalid": 0,
+     "attempted": 2,
+     "accuracyOfAttempted": 0,
+     "accuracyOfAll": 0
+    },
+    "holds": true
+   },
+   {
+    "id": "S3.abstain-not-error",
+    "actions": [
+     "abstain",
+     "abstain"
+    ],
+    "truths": [
+     0,
+     1
+    ],
+    "expected": {
+     "correct": 0,
+     "incorrect": 0,
+     "abstain": 2,
+     "accuracyOfAttempted": null,
+     "accuracyOfAll": 0
+    },
+    "got": {
+     "n": 2,
+     "correct": 0,
+     "incorrect": 0,
+     "abstain": 2,
+     "timeout": 0,
+     "invalid": 0,
+     "attempted": 0,
+     "accuracyOfAttempted": null,
+     "accuracyOfAll": 0
+    },
+    "holds": true
+   },
+   {
+    "id": "S4.timeout-not-error",
+    "actions": [
+     "timeout",
+     "left"
+    ],
+    "truths": [
+     0,
+     0
+    ],
+    "expected": {
+     "timeout": 1,
+     "correct": 1,
+     "accuracyOfAttempted": 1,
+     "accuracyOfAll": 0.5
+    },
+    "got": {
+     "n": 2,
+     "correct": 1,
+     "incorrect": 0,
+     "abstain": 0,
+     "timeout": 1,
+     "invalid": 0,
+     "attempted": 1,
+     "accuracyOfAttempted": 1,
+     "accuracyOfAll": 0.5
+    },
+    "holds": true
+   },
+   {
+    "id": "S5.invalid-not-error",
+    "actions": [
+     "up",
+     "left"
+    ],
+    "truths": [
+     0,
+     0
+    ],
+    "expected": {
+     "invalid": 1,
+     "correct": 1,
+     "accuracyOfAttempted": 1
+    },
+    "got": {
+     "n": 2,
+     "correct": 1,
+     "incorrect": 0,
+     "abstain": 0,
+     "timeout": 0,
+     "invalid": 1,
+     "attempted": 1,
+     "accuracyOfAttempted": 1,
+     "accuracyOfAll": 0.5
+    },
+    "holds": true
+   },
+   {
+    "id": "S6.mixed",
+    "actions": [
+     "left",
+     "right",
+     "abstain",
+     "timeout",
+     "sideways"
+    ],
+    "truths": [
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "expected": {
+     "correct": 2,
+     "incorrect": 0,
+     "abstain": 1,
+     "timeout": 1,
+     "invalid": 1,
+     "accuracyOfAttempted": 1,
+     "accuracyOfAll": 0.4
+    },
+    "got": {
+     "n": 5,
+     "correct": 2,
+     "incorrect": 0,
+     "abstain": 1,
+     "timeout": 1,
+     "invalid": 1,
+     "attempted": 2,
+     "accuracyOfAttempted": 1,
+     "accuracyOfAll": 0.4
+    },
+    "holds": true
+   },
+   {
+    "id": "S7.empty",
+    "actions": [],
+    "truths": [],
+    "expected": {
+     "n": 0,
+     "correct": 0,
+     "abstain": 0,
+     "accuracyOfAttempted": null,
+     "accuracyOfAll": null
+    },
+    "got": {
+     "n": 0,
+     "correct": 0,
+     "incorrect": 0,
+     "abstain": 0,
+     "timeout": 0,
+     "invalid": 0,
+     "attempted": 0,
+     "accuracyOfAttempted": null,
+     "accuracyOfAll": null
+    },
+    "holds": true
+   }
+  ],
+  "allHold": true,
+  "negativeControls": [
+   {
+    "id": "S-neg1.abstain-scored-as-correct",
+    "trueAccuracy": 0.5,
+    "wrongRuleAccuracy": 1,
+    "caught": true
+   },
+   {
+    "id": "S-neg2.timeout-scored-as-error",
+    "trueAccuracy": 1,
+    "wrongRuleAccuracy": 0.5,
+    "caught": true
+   }
+  ],
+  "negativesCaught": true
+ },
+ "policies": {
+  "pairs": 1000,
+  "truths": "alternating 0,1 (500 each)",
+  "results": [
+   {
+    "id": "P1.always-left",
+    "n": 1000,
+    "correct": 500,
+    "abstain": 0,
+    "accuracyOfAttempted": 0.5,
+    "accuracyOfAll": 0.5
+   },
+   {
+    "id": "P2.always-right",
+    "n": 1000,
+    "correct": 500,
+    "abstain": 0,
+    "accuracyOfAttempted": 0.5,
+    "accuracyOfAll": 0.5
+   },
+   {
+    "id": "P3.zero-controller",
+    "n": 1000,
+    "correct": 0,
+    "abstain": 1000,
+    "accuracyOfAttempted": null,
+    "accuracyOfAll": 0
+   },
+   {
+    "id": "P4.random-half",
+    "n": 1000,
+    "correct": 500,
+    "abstain": 0,
+    "accuracyOfAttempted": 0.5,
+    "accuracyOfAll": 0.5
+   }
+  ],
+  "coinChecks": {
+   "agreementWithTruth": 0.5,
+   "coinHeads": 498
+  },
+  "perfect": {
+   "correct": 1000,
+   "n": 1000,
+   "accuracyOfAttempted": 1
+  },
+  "noInformationCeiling": {
+   "alwaysActs": {
+    "accuracyOfAttempted": 0.5,
+    "note": "a fixed action against a balanced pair set"
+   },
+   "neverActs": {
+    "accuracyOfAttempted": null,
+    "abstainRate": 1,
+    "note": "abstention is not a choice; the 1/2 ceiling is not earned"
+   },
+   "rule": "the 1/2 ceiling is a statement about expected accuracy over balanced pairs, not about any single episode"
+  },
+  "informativeThenAmbiguous": {
+   "structure": "cue at frame 0 -> blank/distractor frames -> decision frame identical across paired histories",
+   "ceilingIfInformationIsRetained": 1,
+   "ceilingIfInformationIsLost": 0.5,
+   "ceilingIfInformationLeaksElsewhere": "undefined - the cell is invalid and must be audited before scoring"
+  }
+ },
+ "contract": {
+  "rejections": [
+   {
+    "id": "C3.unbalanced-control",
+    "code": "COG-A00-REPLAY",
+    "message": "COG-A00-REPLAY: a no-information control must be balanced: 1/3"
+   },
+   {
+    "id": "C4.matched-opposite-truths",
+    "code": "COG-A00-REPLAY",
+    "message": "COG-A00-REPLAY: an architecture-matched comparison carries opposite truths"
+   },
+   {
+    "id": "C5.ragged-histories",
+    "code": "COG-A00-REPLAY",
+    "message": "COG-A00-REPLAY: arm histories have different lengths: 1,2"
+   },
+   {
+    "id": "C6.differing-sequences",
+    "code": "COG-A00-REPLAY",
+    "message": "COG-A00-REPLAY: arm observation sequences differ: 6bae390865285260a8303e7d583b9ec763d7220755a94e8e078d2b9a5b760846,a12105452045574eaf22b37236c9dcec76b3ee587ceb2e63ddbeda3207998d35"
+   },
+   {
+    "id": "C7.bad-row-width",
+    "code": "COG-A00-REPLAY",
+    "message": "COG-A00-REPLAY: probe row 0 has 3 values, expected 14"
+   },
+   {
+    "id": "C8.unknown-contract",
+    "code": "COG-A00-CONTRACT",
+    "message": "COG-A00-CONTRACT: unknown contract nonsense-contract"
+   }
+  ],
+  "acceptances": [
+   "C1.matched-identical",
+   "C2.no-information-balanced",
+   "C9.contract-width-independent"
+  ]
+ },
+ "sequenceHash": {
+  "identicalHistorySameHash": true,
+  "differingHistoryDifferentHash": true,
+  "sameCurrentDifferentHistory": false
+ },
+ "measured": {
+  "identicalHistory": {
+   "turnIdentical": true,
+   "thrustIdentical": true,
+   "turn": 0
+  },
+  "currentVsComplete": {
+   "stateDiffers": true,
+   "hA": 0.7615941559557649,
+   "hB": -0.7615941559557649,
+   "currentObservationIdentical": true,
+   "turnIdentical": true,
+   "turnA": 0,
+   "turnB": 0,
+   "thrustIdentical": true,
+   "historyIsReadable": false
+  },
+  "latch": {
+   "disconnectedLatch": {
+    "afterCueH0": 0,
+    "turnAtDelay64": 0,
+    "held": false
+   },
+   "connectedLatch": {
+    "turnAtDelay1": 0.7207728874757856,
+    "turnAtDelay64": 0.7431614626797488,
+    "preActivationAtDelay1": 0.9092516739969427,
+    "preActivationAtDelay64": 0.9575040240772685,
+    "held": true
+   },
+   "decayControl": {
+    "turnAtDelay64": 0.0005486097982500406,
+    "preActivationAtDelay64": 0.00054860985328891,
+    "belowThreshold": true
+   },
+   "note": "with h0(0)=tanh(1)=0.7616 the fixed point is rec*h0/(1+rec); rec=2 gives 0.5077 (turn 0.4679) and rec=0.9 gives 0.1949 (turn 0.1925). Holding is asserted on the pre-activation, where rec>=1 means no decay."
+  },
+  "zero": {
+   "negZeroOutputIsMinusZero": false,
+   "posZeroOutputIsPlusZero": true,
+   "signOfNegZeroIsZero": true,
+   "signOfPosZeroIsZero": true,
+   "abstentionUnambiguous": true,
+   "smallestNonZeroTurnIsADecision": true,
+   "note": "tanh collapses -0 to +0 at the output, so the sign of the choice is three-valued: -1, 0, +1"
+  },
+  "widthContract": {
+   "levels": [
+    {
+     "A": 3,
+     "level": 0,
+     "mask": "11111111000000"
+    },
+    {
+     "A": 4,
+     "level": 1,
+     "mask": "11111111001100"
+    },
+    {
+     "A": 6,
+     "level": 2,
+     "mask": "11111111111100"
+    },
+    {
+     "A": 8,
+     "level": 3,
+     "mask": "11111111111111"
+    }
+   ],
+   "atA4": {
+    "traceA": 0,
+    "maskedTurn": 0.6420149920119997,
+    "unmaskedTurn": 0.7460679984455996
+   },
+   "atA6": {
+    "traceA": 1,
+    "maskedTurn": 0.7460679984455996,
+    "unmaskedTurn": 0.7460679984455996
+   },
+   "maskedContractSeparatesWidths": true,
+   "evaluatorIgnoresTheContract": true,
+   "note": "the same raw observation carries different information at A=4 and A=6; a paired comparison must hold A fixed AND pass masked observations"
+  },
+  "noInformation": {
+   "n": 1000,
+   "correct": 0,
+   "incorrect": 0,
+   "abstain": 1000,
+   "timeout": 0,
+   "invalid": 0,
+   "attempted": 0,
+   "accuracyOfAttempted": null,
+   "accuracyOfAll": 0,
+   "ceilingHolds": true
+  }
+ },
+ "leakage": {
+  "stream": {
+   "sameKeySameDraw": true,
+   "draw": 0.8346198489322191,
+   "lociPerProposal": 202,
+   "sameLocusCount": true,
+   "decisionValuesSharedAcrossProposals": 0,
+   "proposalIsInTheKey": true,
+   "cursorFree": true
+  },
+  "streamScoping": {
+   "b0Loci": 138,
+   "b1Loci": 202,
+   "commonKeys": 138,
+   "b1zEligible": 138,
+   "b1zDraws": 138,
+   "frozenRecurrenceExcluded": true
+  },
+  "mutationKeys": {
+   "p002": {
+    "proposals": 2,
+    "eligibleLoci": 202,
+    "decisions": 404,
+    "uniqueKeys": 404,
+    "expected": 8.08,
+    "realized": 10
+   },
+   "p05": {
+    "proposals": 1,
+    "eligibleLoci": 202,
+    "decisions": 202,
+    "uniqueKeys": 202,
+    "expected": 101,
+    "realized": 94
+   }
+  }
+ },
+ "sampling": {
+  "formula": "SE(mean paired difference) = s / sqrt(n independent units)",
+  "rows": [
+   {
+    "n": 8,
+    "seAtSd1": 0.35355339059327373,
+    "seAtSd2": 0.7071067811865475
+   },
+   {
+    "n": 16,
+    "seAtSd1": 0.25,
+    "seAtSd2": 0.5
+   },
+   {
+    "n": 32,
+    "seAtSd1": 0.17677669529663687,
+    "seAtSd2": 0.35355339059327373
+   }
+  ],
+  "designEffect": [
+   {
+    "rho": 0,
+    "m32": 1,
+    "effectiveUnitsFrom32Episodes": 32
+   },
+   {
+    "rho": 0.05,
+    "m32": 2.55,
+    "effectiveUnitsFrom32Episodes": 12.549019607843139
+   },
+   {
+    "rho": 0.1,
+    "m32": 4.1,
+    "effectiveUnitsFrom32Episodes": 7.8048780487804885
+   },
+   {
+    "rho": 0.2,
+    "m32": 7.2,
+    "effectiveUnitsFrom32Episodes": 4.444444444444445
+   }
+  ],
+  "illustrativeOnly": {
+   "label": "ILLUSTRATIVE - not a measured pilot value",
+   "sd": 0.1,
+   "se8": 0.035355339059327376,
+   "se16": 0.025,
+   "se32": 0.017677669529663688
+  }
+ },
+ "status": "PASS",
+ "failed": []
+}

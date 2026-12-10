@@ -1,0 +1,325 @@
+{
+ "protocol": "R2a-independent-analytical-controls",
+ "directive": "AD-D063",
+ "base": "efa3c2bd90bf1a2233c9c4772d23145112b722d5",
+ "baseRef": "abacus/cognition-001-a00-plant-closure-review",
+ "recovered": {
+  "protocol": "research/cognition-design-001@bc3868e9c648cc5d13698f1663632260741652fb",
+  "a00": "research/cognition-a00-001@8383fd1a41aae9d354e421257f4a9643837f1e46"
+ },
+ "runtime": {
+  "node": "v24.23.0",
+  "platform": "win32",
+  "arch": "x64"
+ },
+ "sources": {
+  "evaluator": "research/cognition-a00-001/lib/evaluator.js",
+  "layout": "research/cognition-a00-001/lib/layout.js",
+  "rng": "research/cognition-a00-001/lib/locus-rng.js",
+  "observation": "research/cognition-a00-001/lib/observation.js"
+ },
+ "sourceHashes": {
+  "evaluator.js": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+  "layout.js": "b8de6b58ea6aacaed710845b62b6df48e6fbd78cc112e5a05634dec890958cdf",
+  "locus-rng.js": "e57cabb67139920e761637f8c2a8f57ee889d86f34c01989284fccfef09e53d9",
+  "observation.js": "38f420c336d9cb21cf3b091ea5701af4192fcf664a56441e34fa5fdc691eb29b",
+  "registry.js": "635e1dd2b532a9813bd9d7d5f4f51319395b258e993fac49c13d5f3728a99f40"
+ },
+ "status": "PASS",
+ "failed": [],
+ "verdicts": {
+  "D1.known-answer-scoring": {
+   "cases": 7,
+   "allHold": true,
+   "negatives": 2,
+   "negativesCaught": true
+  },
+  "D2.policy-expectations": {
+   "pairs": 1000,
+   "results": [
+    {
+     "id": "P1.always-left",
+     "n": 1000,
+     "correct": 500,
+     "abstain": 0,
+     "accuracyOfAttempted": 0.5,
+     "accuracyOfAll": 0.5
+    },
+    {
+     "id": "P2.always-right",
+     "n": 1000,
+     "correct": 500,
+     "abstain": 0,
+     "accuracyOfAttempted": 0.5,
+     "accuracyOfAll": 0.5
+    },
+    {
+     "id": "P3.zero-controller",
+     "n": 1000,
+     "correct": 0,
+     "abstain": 1000,
+     "accuracyOfAttempted": null,
+     "accuracyOfAll": 0
+    },
+    {
+     "id": "P4.random-half",
+     "n": 1000,
+     "correct": 500,
+     "abstain": 0,
+     "accuracyOfAttempted": 0.5,
+     "accuracyOfAll": 0.5
+    }
+   ],
+   "perfect": {
+    "correct": 1000,
+    "n": 1000,
+    "accuracyOfAttempted": 1
+   },
+   "coinAgreementWithTruth": 0.5
+  },
+  "D3.ceiling-conditions": {
+   "identicalCompleteHistories": {
+    "turnIdentical": true,
+    "thrustIdentical": true,
+    "turn": 0
+   },
+   "currentVsComplete": {
+    "stateDiffers": true,
+    "hA": 0.7615941559557649,
+    "hB": -0.7615941559557649,
+    "currentObservationIdentical": true,
+    "turnIdentical": true,
+    "turnA": 0,
+    "turnB": 0,
+    "thrustIdentical": true,
+    "historyIsReadable": false
+   },
+   "sequenceHash": {
+    "identicalHistorySameHash": true,
+    "differingHistoryDifferentHash": true,
+    "sameCurrentDifferentHistory": false
+   },
+   "latch": {
+    "disconnectedLatch": {
+     "afterCueH0": 0,
+     "turnAtDelay64": 0,
+     "held": false
+    },
+    "connectedLatch": {
+     "turnAtDelay1": 0.7207728874757856,
+     "turnAtDelay64": 0.7431614626797488,
+     "preActivationAtDelay1": 0.9092516739969427,
+     "preActivationAtDelay64": 0.9575040240772685,
+     "held": true
+    },
+    "decayControl": {
+     "turnAtDelay64": 0.0005486097982500406,
+     "preActivationAtDelay64": 0.00054860985328891,
+     "belowThreshold": true
+    },
+    "note": "with h0(0)=tanh(1)=0.7616 the fixed point is rec*h0/(1+rec); rec=2 gives 0.5077 (turn 0.4679) and rec=0.9 gives 0.1949 (turn 0.1925). Holding is asserted on the pre-activation, where rec>=1 means no decay."
+   },
+   "zero": {
+    "negZeroOutputIsMinusZero": false,
+    "posZeroOutputIsPlusZero": true,
+    "signOfNegZeroIsZero": true,
+    "signOfPosZeroIsZero": true,
+    "abstentionUnambiguous": true,
+    "smallestNonZeroTurnIsADecision": true,
+    "note": "tanh collapses -0 to +0 at the output, so the sign of the choice is three-valued: -1, 0, +1"
+   }
+  },
+  "D4.leakage-controls": {
+   "contract": {
+    "rejections": [
+     {
+      "id": "C3.unbalanced-control",
+      "code": "COG-A00-REPLAY",
+      "message": "COG-A00-REPLAY: a no-information control must be balanced: 1/3"
+     },
+     {
+      "id": "C4.matched-opposite-truths",
+      "code": "COG-A00-REPLAY",
+      "message": "COG-A00-REPLAY: an architecture-matched comparison carries opposite truths"
+     },
+     {
+      "id": "C5.ragged-histories",
+      "code": "COG-A00-REPLAY",
+      "message": "COG-A00-REPLAY: arm histories have different lengths: 1,2"
+     },
+     {
+      "id": "C6.differing-sequences",
+      "code": "COG-A00-REPLAY",
+      "message": "COG-A00-REPLAY: arm observation sequences differ: 6bae390865285260a8303e7d583b9ec763d7220755a94e8e078d2b9a5b760846,a12105452045574eaf22b37236c9dcec76b3ee587ceb2e63ddbeda3207998d35"
+     },
+     {
+      "id": "C7.bad-row-width",
+      "code": "COG-A00-REPLAY",
+      "message": "COG-A00-REPLAY: probe row 0 has 3 values, expected 14"
+     },
+     {
+      "id": "C8.unknown-contract",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: unknown contract nonsense-contract"
+     }
+    ],
+    "acceptances": [
+     "C1.matched-identical",
+     "C2.no-information-balanced",
+     "C9.contract-width-independent"
+    ]
+   },
+   "stream": {
+    "sameKeySameDraw": true,
+    "draw": 0.8346198489322191,
+    "lociPerProposal": 202,
+    "sameLocusCount": true,
+    "decisionValuesSharedAcrossProposals": 0,
+    "proposalIsInTheKey": true,
+    "cursorFree": true
+   },
+   "scoping": {
+    "b0Loci": 138,
+    "b1Loci": 202,
+    "commonKeys": 138,
+    "b1zEligible": 138,
+    "b1zDraws": 138,
+    "frozenRecurrenceExcluded": true
+   },
+   "mutationKeys": {
+    "p002": {
+     "proposals": 2,
+     "eligibleLoci": 202,
+     "decisions": 404,
+     "uniqueKeys": 404,
+     "expected": 8.08,
+     "realized": 10
+    },
+    "p05": {
+     "proposals": 1,
+     "eligibleLoci": 202,
+     "decisions": 202,
+     "uniqueKeys": 202,
+     "expected": 101,
+     "realized": 94
+    }
+   },
+   "widthContract": {
+    "levels": [
+     {
+      "A": 3,
+      "level": 0,
+      "mask": "11111111000000"
+     },
+     {
+      "A": 4,
+      "level": 1,
+      "mask": "11111111001100"
+     },
+     {
+      "A": 6,
+      "level": 2,
+      "mask": "11111111111100"
+     },
+     {
+      "A": 8,
+      "level": 3,
+      "mask": "11111111111111"
+     }
+    ],
+    "atA4": {
+     "traceA": 0,
+     "maskedTurn": 0.6420149920119997,
+     "unmaskedTurn": 0.7460679984455996
+    },
+    "atA6": {
+     "traceA": 1,
+     "maskedTurn": 0.7460679984455996,
+     "unmaskedTurn": 0.7460679984455996
+    },
+    "maskedContractSeparatesWidths": true,
+    "evaluatorIgnoresTheContract": true,
+    "note": "the same raw observation carries different information at A=4 and A=6; a paired comparison must hold A fixed AND pass masked observations"
+   }
+  },
+  "D5.sampling": {
+   "formula": "SE(mean paired difference) = s / sqrt(n independent units)",
+   "rows": [
+    {
+     "n": 8,
+     "seAtSd1": 0.35355339059327373,
+     "seAtSd2": 0.7071067811865475
+    },
+    {
+     "n": 16,
+     "seAtSd1": 0.25,
+     "seAtSd2": 0.5
+    },
+    {
+     "n": 32,
+     "seAtSd1": 0.17677669529663687,
+     "seAtSd2": 0.35355339059327373
+    }
+   ],
+   "designEffect": [
+    {
+     "rho": 0,
+     "m32": 1,
+     "effectiveUnitsFrom32Episodes": 32
+    },
+    {
+     "rho": 0.05,
+     "m32": 2.55,
+     "effectiveUnitsFrom32Episodes": 12.549019607843139
+    },
+    {
+     "rho": 0.1,
+     "m32": 4.1,
+     "effectiveUnitsFrom32Episodes": 7.8048780487804885
+    },
+    {
+     "rho": 0.2,
+     "m32": 7.2,
+     "effectiveUnitsFrom32Episodes": 4.444444444444445
+    }
+   ],
+   "illustrativeOnly": {
+    "label": "ILLUSTRATIVE - not a measured pilot value",
+    "sd": 0.1,
+    "se8": 0.035355339059327376,
+    "se16": 0.025,
+    "se32": 0.017677669529663688
+   }
+  },
+  "D6.acceptance-checklist": {
+   "rows": 15,
+   "fixtures": [
+    "S1-S7",
+    "S-neg1",
+    "S-neg2",
+    "P1-P4",
+    "PERFECT",
+    "C1-C9",
+    "L-1",
+    "3a-3e"
+   ]
+  }
+ },
+ "artifacts": [
+  "AD063-R2A-ANALYTICAL-CONTROLS.md",
+  "ad063-manifest.json",
+  "ad063-probes.json",
+  "ad063-probes.json.log",
+  "probes/ad063-probes.js",
+  "probes/repro-ad063.sh"
+ ],
+ "limitations": [
+  "L-1 constructed mathematics, no training",
+  "L-2 historyIsReadable is a constructed genome property",
+  "L-3 illustrative SD/rho, no pilot",
+  "L-4 stream purity only, not variate quality",
+  "L-5 Node v24.23.0 win32 only",
+  "L-6 Freebuff R2a not reviewed by design",
+  "L-7 A vs sensor-contract enforcement undecided"
+ ]
+}
