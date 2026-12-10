@@ -1,0 +1,71 @@
+{
+  "gate": "A00-09",
+  "status": "FAIL",
+  "groups": [
+    {
+      "name": "A00-09 injury sequence",
+      "status": "PASS",
+      "subcases": 6,
+      "failures": []
+    },
+    {
+      "name": "A00-09 inactive versus fully disabled source",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-09 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-09 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-09 plants",
+      "status": "FAIL",
+      "subcases": 1,
+      "failures": [
+        {
+          "label": "plant restore snapshot at release fails as COG-A00-INJURY",
+          "code": "COG-A00-PLANT",
+          "message": "COG-A00-PLANT: restore snapshot at release survived"
+        }
+      ]
+    },
+    {
+      "name": "A00-09 plants",
+      "status": "FAIL",
+      "subcases": 1,
+      "failures": [
+        {
+          "label": "plant double scaling fails as COG-A00-NUM",
+          "code": "COG-A00-PLANT",
+          "message": "COG-A00-PLANT: double scaling survived"
+        }
+      ]
+    }
+  ],
+  "subcases": 11,
+  "failures": [
+    {
+      "group": "A00-09 plants",
+      "label": "plant restore snapshot at release fails as COG-A00-INJURY",
+      "code": "COG-A00-PLANT",
+      "message": "COG-A00-PLANT: restore snapshot at release survived"
+    },
+    {
+      "group": "A00-09 plants",
+      "label": "plant double scaling fails as COG-A00-NUM",
+      "code": "COG-A00-PLANT",
+      "message": "COG-A00-PLANT: double scaling survived"
+    }
+  ],
+  "startedAt": "2026-12-10T01:58:18.937Z",
+  "finishedAt": "2026-12-10T01:58:18.944Z"
+}

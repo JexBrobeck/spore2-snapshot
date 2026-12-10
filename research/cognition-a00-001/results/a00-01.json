@@ -1,0 +1,34 @@
+{
+  "gate": "A00-01",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-01 three-path equivalence",
+      "status": "PASS",
+      "subcases": 9,
+      "failures": []
+    },
+    {
+      "name": "A00-01 signed-zero discrimination",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-01 frozen R1c B1 sequences",
+      "status": "PASS",
+      "subcases": 3,
+      "failures": []
+    },
+    {
+      "name": "A00-01 comparator sensitivity",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    }
+  ],
+  "subcases": 14,
+  "failures": [],
+  "startedAt": "2026-12-10T01:56:53.021Z",
+  "finishedAt": "2026-12-10T01:56:53.109Z"
+}

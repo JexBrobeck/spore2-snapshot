@@ -1,0 +1,46 @@
+{
+  "gate": "A00-03",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-03 counts and offsets",
+      "status": "PASS",
+      "subcases": 6,
+      "failures": []
+    },
+    {
+      "name": "A00-03 basis probes",
+      "status": "PASS",
+      "subcases": 3,
+      "failures": []
+    },
+    {
+      "name": "A00-03 rejection",
+      "status": "PASS",
+      "subcases": 10,
+      "failures": []
+    },
+    {
+      "name": "A00-03 plants",
+      "status": "PASS",
+      "subcases": 0,
+      "failures": []
+    },
+    {
+      "name": "A00-03 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-03 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    }
+  ],
+  "subcases": 21,
+  "failures": [],
+  "startedAt": "2026-12-10T02:00:56.679Z",
+  "finishedAt": "2026-12-10T02:00:56.685Z"
+}

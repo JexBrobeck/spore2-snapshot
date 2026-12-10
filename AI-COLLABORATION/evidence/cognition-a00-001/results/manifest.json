@@ -1,0 +1,362 @@
+{
+  "gate": "A00-run",
+  "runKind": "prepublication",
+  "commit": "e6979ab40eaafd3f9aee947bce54b9ca9004ca59",
+  "branch": "research/cognition-a00-001",
+  "dirtySha256": "e4c487b8352536c349d1d1b8f38495f54c10c6e97aff1b2f825ee3d819629dbd",
+  "runtime": {
+    "node": "v22.13.0",
+    "platform": "win32",
+    "arch": "x64",
+    "python": null
+  },
+  "qualification": "windows cross-check; qualified Linux x64 Node 24.23.0 / Acorn 8.19.0 not used",
+  "runRoot": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\a00-run-awhqkR",
+  "uniqueOutput": true,
+  "sources": [
+    {
+      "path": "sim.js",
+      "bytes": 286482,
+      "worktreeSha256": "1e4ffac4eb892577dc61582f75016eea56be22bf7b23969b2399596af7ea6dfb",
+      "pinnedObjectId": "01fd42039dff7ba5315e0f8fc86ec922c1b8b1a9"
+    },
+    {
+      "path": "closeup.js",
+      "bytes": 66627,
+      "worktreeSha256": "66bcfcc5ebcf3ce92ec60633f95180a03b33dd60d64e17da4fe70737a2a18d8d",
+      "pinnedObjectId": "52cda250c68a2bc39cd794b0fe1f177841eb4101"
+    },
+    {
+      "path": "persons.js",
+      "bytes": 52929,
+      "worktreeSha256": "cff457634418aa7943b726d1e8530c4d5ea9120416ad0df4eed6f656096b6619",
+      "pinnedObjectId": "204162e2f087ed0e7917dec754946ff482c5b374"
+    },
+    {
+      "path": "research/cognition-001/lib/brain-b1.js",
+      "bytes": 3620,
+      "worktreeSha256": "40ebad75ba97709730075f30d9d72e82e5602d3bb107598ba07806a062d51d0b",
+      "pinnedObjectId": "071ecdd60ccb402236e9cdf124503f60c6509ff3"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/registry.js",
+      "bytes": 2482,
+      "worktreeSha256": "635e1dd2b532a9813bd9d7d5f4f51319395b258e993fac49c13d5f3728a99f40",
+      "pinnedObjectId": "158dadfa7e21681788f590748a1ff1851a37eef9"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/layout.js",
+      "bytes": 3767,
+      "worktreeSha256": "9ef6b27bbd8183a49c8f206ac3301fc99b2435d1b68e30ebd56915be5ef9e5bf",
+      "pinnedObjectId": "d1294b3cfd5f5f35f841d9a665b1bc2f5dba5da4"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/evaluator.js",
+      "bytes": 6519,
+      "worktreeSha256": "efd5c70650da8a3f16f4cf4ef174c56b4558b83b167c19037079734a1b199284",
+      "pinnedObjectId": "237436084a2f8ffcd94936d58eb6173663723e46"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/observation.js",
+      "bytes": 5338,
+      "worktreeSha256": "09e30d5a4f04b4b1117ac2e566b24dfdacf8ffc4294fc4c74aacb13629eaea41",
+      "pinnedObjectId": "27d61beda2f18d6e6dc4d167ad5c80ace0f3ea50"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/persistence.js",
+      "bytes": 8478,
+      "worktreeSha256": "e6d62fc6e4b4fda176da668b689b2cca0a644233f32ca2c01c24bc08465f5c21",
+      "pinnedObjectId": "ac255b539f5effe73e293b520063214cbf22379d"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/locus-rng.js",
+      "bytes": 4255,
+      "worktreeSha256": "ce9e45cf0aa9d550723fc97520bdedb92158ae1607d91b73703553136db2465a",
+      "pinnedObjectId": "8c5ccf6594228996bdf072ee922938ff36f19643"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/oracle.js",
+      "bytes": 2366,
+      "worktreeSha256": "cd6d826287559dbda5d5c1fc1980269fca9f4168b8122a3172f1eb4169294b35",
+      "pinnedObjectId": "405336f81bc69ac73c4e38a0ec6f8438704bd5c2"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/battery.js",
+      "bytes": 2527,
+      "worktreeSha256": "a061cdb41fb640dd7a80927ed4e47a9ffbede19fc20d206dd63b35c8bb23d805",
+      "pinnedObjectId": "0a7508ccc409ade7c0b91685294308e965a6035d"
+    },
+    {
+      "path": "research/cognition-a00-001/fixtures/rng-test-vectors.json",
+      "bytes": 5558,
+      "worktreeSha256": "1aa979afcea44a10c507b72ee06966c47f91bcaa60a492050ef2d8a10edc761c",
+      "pinnedObjectId": "6717a871f3cf4b716348b86803525553e1741f63"
+    }
+  ],
+  "steps": [
+    {
+      "id": "01_legacy",
+      "argv": [
+        "C:\\Users\\Brendan\\AppData\\Local\\Temp\\noderun\\node-v22.13.0-win-x64\\node.exe",
+        "research\\cognition-a00-001\\tests\\t_a00_01_legacy.js"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "status": "ok",
+      "stdout": "results/01_legacy.stdout.log",
+      "stdoutBytes": 61,
+      "stdoutSha256": "da835aebade68887b9e09d6d17de17c4571b331f9ab5aa4339c75d4268f0192e",
+      "stderr": "results/01_legacy.stderr.log",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gate": {
+        "status": "PASS",
+        "subcases": 15,
+        "failures": 0
+      }
+    },
+    {
+      "id": "02_information",
+      "argv": [
+        "C:\\Users\\Brendan\\AppData\\Local\\Temp\\noderun\\node-v22.13.0-win-x64\\node.exe",
+        "research\\cognition-a00-001\\tests\\t_a00_02_information.js"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "status": "ok",
+      "stdout": "results/02_information.stdout.log",
+      "stdoutBytes": 61,
+      "stdoutSha256": "83628703de6e6b77d36f7d9e1c6f07c68edae2de316a48dac67a0303f7983cb5",
+      "stderr": "results/02_information.stderr.log",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gate": {
+        "status": "PASS",
+        "subcases": 20,
+        "failures": 0
+      }
+    },
+    {
+      "id": "03_layout",
+      "argv": [
+        "C:\\Users\\Brendan\\AppData\\Local\\Temp\\noderun\\node-v22.13.0-win-x64\\node.exe",
+        "research\\cognition-a00-001\\tests\\t_a00_03_layout.js"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "status": "ok",
+      "stdout": "results/03_layout.stdout.log",
+      "stdoutBytes": 61,
+      "stdoutSha256": "d6445ef19e4f512fcc91543bd7649468e61886a01f33432e7c1a4128896da725",
+      "stderr": "results/03_layout.stderr.log",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gate": {
+        "status": "PASS",
+        "subcases": 21,
+        "failures": 0
+      }
+    },
+    {
+      "id": "04_replay",
+      "argv": [
+        "C:\\Users\\Brendan\\AppData\\Local\\Temp\\noderun\\node-v22.13.0-win-x64\\node.exe",
+        "research\\cognition-a00-001\\tests\\t_a00_04_replay.js"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "status": "ok",
+      "stdout": "results/04_replay.stdout.log",
+      "stdoutBytes": 60,
+      "stdoutSha256": "40eadf6d127e611b30f3ee03589a9171ac10f45b319d3f6f98169dca4b29efbb",
+      "stderr": "results/04_replay.stderr.log",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gate": {
+        "status": "PASS",
+        "subcases": 8,
+        "failures": 0
+      }
+    },
+    {
+      "id": "05_reuse",
+      "argv": [
+        "C:\\Users\\Brendan\\AppData\\Local\\Temp\\noderun\\node-v22.13.0-win-x64\\node.exe",
+        "research\\cognition-a00-001\\tests\\t_a00_05_reuse.js"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "status": "ok",
+      "stdout": "results/05_reuse.stdout.log",
+      "stdoutBytes": 60,
+      "stdoutSha256": "7b75f068d5c70521d404ca40f64ba206df66ab3c268a3c2d291341e93213e474",
+      "stderr": "results/05_reuse.stderr.log",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gate": {
+        "status": "PASS",
+        "subcases": 9,
+        "failures": 0
+      }
+    },
+    {
+      "id": "06_controls",
+      "argv": [
+        "C:\\Users\\Brendan\\AppData\\Local\\Temp\\noderun\\node-v22.13.0-win-x64\\node.exe",
+        "research\\cognition-a00-001\\tests\\t_a00_06_controls.js"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "status": "ok",
+      "stdout": "results/06_controls.stdout.log",
+      "stdoutBytes": 60,
+      "stdoutSha256": "137dd02fde80bbcdac0b6f9a295bd009ce1fb1a53ce693033dbe10c80cd6a283",
+      "stderr": "results/06_controls.stderr.log",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gate": {
+        "status": "PASS",
+        "subcases": 6,
+        "failures": 0
+      }
+    },
+    {
+      "id": "07_rng",
+      "argv": [
+        "C:\\Users\\Brendan\\AppData\\Local\\Temp\\noderun\\node-v22.13.0-win-x64\\node.exe",
+        "research\\cognition-a00-001\\tests\\t_a00_07_rng.js"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "status": "ok",
+      "stdout": "results/07_rng.stdout.log",
+      "stdoutBytes": 61,
+      "stdoutSha256": "771e0060803ee7aa97e923619ad9864a133772b84a3bb4080ec302704e7f5eac",
+      "stderr": "results/07_rng.stderr.log",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gate": {
+        "status": "PASS",
+        "subcases": 30,
+        "failures": 0
+      }
+    },
+    {
+      "id": "08_persistence",
+      "argv": [
+        "C:\\Users\\Brendan\\AppData\\Local\\Temp\\noderun\\node-v22.13.0-win-x64\\node.exe",
+        "research\\cognition-a00-001\\tests\\t_a00_08_persistence.js"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "status": "ok",
+      "stdout": "results/08_persistence.stdout.log",
+      "stdoutBytes": 61,
+      "stdoutSha256": "b1a14a10ed298795252c3d9534bc693efcc4d4f85d350adaae0897662e72f431",
+      "stderr": "results/08_persistence.stderr.log",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gate": {
+        "status": "PASS",
+        "subcases": 15,
+        "failures": 0
+      }
+    },
+    {
+      "id": "09_injury",
+      "argv": [
+        "C:\\Users\\Brendan\\AppData\\Local\\Temp\\noderun\\node-v22.13.0-win-x64\\node.exe",
+        "research\\cognition-a00-001\\tests\\t_a00_09_injury.js"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "status": "ok",
+      "stdout": "results/09_injury.stdout.log",
+      "stdoutBytes": 61,
+      "stdoutSha256": "a88ce9a7a2e015a579c1aa148e2b79d33c8def58d8b6b1edd0d992767f87766e",
+      "stderr": "results/09_injury.stderr.log",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gate": {
+        "status": "PASS",
+        "subcases": 11,
+        "failures": 0
+      }
+    },
+    {
+      "id": "10_evidence",
+      "argv": [
+        "C:\\Users\\Brendan\\AppData\\Local\\Temp\\noderun\\node-v22.13.0-win-x64\\node.exe",
+        "research\\cognition-a00-001\\tests\\t_a00_10_evidence.js"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "status": "ok",
+      "stdout": "results/10_evidence.stdout.log",
+      "stdoutBytes": 61,
+      "stdoutSha256": "af42b7034946d8dcf778ebebf379e4581fe1316192868a3d686ec6c7140aece5",
+      "stderr": "results/10_evidence.stderr.log",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gate": {
+        "status": "PASS",
+        "subcases": 12,
+        "failures": 0
+      }
+    }
+  ],
+  "gates": [
+    {
+      "status": "PASS",
+      "subcases": 15,
+      "failures": 0
+    },
+    {
+      "status": "PASS",
+      "subcases": 20,
+      "failures": 0
+    },
+    {
+      "status": "PASS",
+      "subcases": 21,
+      "failures": 0
+    },
+    {
+      "status": "PASS",
+      "subcases": 8,
+      "failures": 0
+    },
+    {
+      "status": "PASS",
+      "subcases": 9,
+      "failures": 0
+    },
+    {
+      "status": "PASS",
+      "subcases": 6,
+      "failures": 0
+    },
+    {
+      "status": "PASS",
+      "subcases": 30,
+      "failures": 0
+    },
+    {
+      "status": "PASS",
+      "subcases": 15,
+      "failures": 0
+    },
+    {
+      "status": "PASS",
+      "subcases": 11,
+      "failures": 0
+    },
+    {
+      "status": "PASS",
+      "subcases": 12,
+      "failures": 0
+    }
+  ],
+  "evidenceUnchanged": true,
+  "overall": "PASS"
+}

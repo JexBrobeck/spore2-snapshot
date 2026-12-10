@@ -1,0 +1,240 @@
+[
+  {
+    "key": [
+      "spore2-locus-rng-v1",
+      "constructed-control-v2",
+      "ff-shared",
+      0,
+      0,
+      0,
+      [
+        "in",
+        0,
+        0
+      ],
+      "decision",
+      null
+    ],
+    "canonical": "[\"spore2-locus-rng-v1\",\"constructed-control-v2\",\"ff-shared\",0,0,0,[\"in\",0,0],\"decision\",null]",
+    "sha256": "f47012c43df3240f27995c711d7dd6e6304b5bc1f2f028cad68ea97e9e60bfa4",
+    "uniform": 0.9548351029497552
+  },
+  {
+    "key": [
+      "spore2-locus-rng-v1",
+      "constructed-control-v2",
+      "ff-shared",
+      0,
+      0,
+      0,
+      [
+        "in",
+        0,
+        0
+      ],
+      "amplitude",
+      null
+    ],
+    "canonical": "[\"spore2-locus-rng-v1\",\"constructed-control-v2\",\"ff-shared\",0,0,0,[\"in\",0,0],\"amplitude\",null]",
+    "sha256": "a03d6245bc3266fadd74b551f6192ddff2e7f158fbd2c641a9912d0b1568dd04",
+    "uniform": 0.625936643624479
+  },
+  {
+    "key": [
+      "spore2-locus-rng-v1",
+      "constructed-control-v2",
+      "ff-shared",
+      0,
+      0,
+      0,
+      [
+        "out",
+        1,
+        5
+      ],
+      "decision",
+      null
+    ],
+    "canonical": "[\"spore2-locus-rng-v1\",\"constructed-control-v2\",\"ff-shared\",0,0,0,[\"out\",1,5],\"decision\",null]",
+    "sha256": "3c1067463966712424ded150f3d8e31b331e94542fee9593cadc8baab0d6c56e",
+    "uniform": 0.23462529625376216
+  },
+  {
+    "key": [
+      "spore2-locus-rng-v1",
+      "constructed-control-v2",
+      "ff-shared",
+      0,
+      0,
+      0,
+      [
+        "out",
+        1,
+        5
+      ],
+      "amplitude",
+      null
+    ],
+    "canonical": "[\"spore2-locus-rng-v1\",\"constructed-control-v2\",\"ff-shared\",0,0,0,[\"out\",1,5],\"amplitude\",null]",
+    "sha256": "a797950b894edab1f1198ce04f8b72f6ba9df3f87a58579357f49bda972236ca",
+    "uniform": 0.654656710926527
+  },
+  {
+    "key": [
+      "spore2-locus-rng-v1",
+      "constructed-control-v2",
+      "ff-shared",
+      0,
+      0,
+      0,
+      [
+        "ob",
+        1
+      ],
+      "decision",
+      null
+    ],
+    "canonical": "[\"spore2-locus-rng-v1\",\"constructed-control-v2\",\"ff-shared\",0,0,0,[\"ob\",1],\"decision\",null]",
+    "sha256": "838ab53a2e73007b39659511460380709ddcd66df317b160c479bcf726d8313b",
+    "uniform": 0.5138352648777521
+  },
+  {
+    "key": [
+      "spore2-locus-rng-v1",
+      "constructed-control-v2",
+      "ff-shared",
+      0,
+      0,
+      0,
+      [
+        "ob",
+        1
+      ],
+      "amplitude",
+      null
+    ],
+    "canonical": "[\"spore2-locus-rng-v1\",\"constructed-control-v2\",\"ff-shared\",0,0,0,[\"ob\",1],\"amplitude\",null]",
+    "sha256": "11479d153d75250aa3113ca53a0a2d98a86c581f4ad84bc0d9742d62e9cff66d",
+    "uniform": 0.06749898689800615
+  },
+  {
+    "key": [
+      "spore2-locus-rng-v1",
+      "constructed-control-v2",
+      "arch-specific",
+      0,
+      0,
+      0,
+      [
+        "rec",
+        0,
+        0
+      ],
+      "decision",
+      "B1"
+    ],
+    "canonical": "[\"spore2-locus-rng-v1\",\"constructed-control-v2\",\"arch-specific\",0,0,0,[\"rec\",0,0],\"decision\",\"B1\"]",
+    "sha256": "7e70743b642a39309b52f3daf57f771872cb270b847f2aca2eee2218836f07eb",
+    "uniform": 0.4939034123419014
+  },
+  {
+    "key": [
+      "spore2-locus-rng-v1",
+      "constructed-control-v2",
+      "arch-specific",
+      0,
+      0,
+      0,
+      [
+        "rec",
+        0,
+        0
+      ],
+      "amplitude",
+      "B1"
+    ],
+    "canonical": "[\"spore2-locus-rng-v1\",\"constructed-control-v2\",\"arch-specific\",0,0,0,[\"rec\",0,0],\"amplitude\",\"B1\"]",
+    "sha256": "9bef1a5c70f75e54c4c466dd49fbe9c843e143aa1a30df05840b3f9dd67cf5e2",
+    "uniform": 0.609117171829863
+  },
+  {
+    "key": [
+      "spore2-locus-rng-v1",
+      "constructed-control-v2",
+      "arch-specific",
+      0,
+      0,
+      0,
+      [
+        "rec",
+        0,
+        0
+      ],
+      "decision",
+      "R6"
+    ],
+    "canonical": "[\"spore2-locus-rng-v1\",\"constructed-control-v2\",\"arch-specific\",0,0,0,[\"rec\",0,0],\"decision\",\"R6\"]",
+    "sha256": "39f64b318fc92c91789e6325773bf980b87e194ee8c660f4ed3b9369cf3ec377",
+    "uniform": 0.2264143939972071
+  },
+  {
+    "key": [
+      "spore2-locus-rng-v1",
+      "constructed-control-v2",
+      "arch-specific",
+      0,
+      0,
+      0,
+      [
+        "rec",
+        0,
+        0
+      ],
+      "amplitude",
+      "R6"
+    ],
+    "canonical": "[\"spore2-locus-rng-v1\",\"constructed-control-v2\",\"arch-specific\",0,0,0,[\"rec\",0,0],\"amplitude\",\"R6\"]",
+    "sha256": "593c98a6d0a7db4b18aafc823340fca1b470ec51184476d6f65b5f17202abbc1",
+    "uniform": 0.3485808760894139
+  },
+  {
+    "key": [
+      "spore2-locus-rng-v1",
+      "constructed-control-v2",
+      "arch-specific",
+      0,
+      0,
+      0,
+      [
+        "in",
+        11,
+        13
+      ],
+      "decision",
+      "F12"
+    ],
+    "canonical": "[\"spore2-locus-rng-v1\",\"constructed-control-v2\",\"arch-specific\",0,0,0,[\"in\",11,13],\"decision\",\"F12\"]",
+    "sha256": "b3b772d9842732b560b0d75696c619b027f1426f08c6e255bbdd831acd9aaf71",
+    "uniform": 0.7020179539723842
+  },
+  {
+    "key": [
+      "spore2-locus-rng-v1",
+      "constructed-control-v2",
+      "arch-specific",
+      0,
+      0,
+      0,
+      [
+        "in",
+        11,
+        13
+      ],
+      "amplitude",
+      "F12"
+    ],
+    "canonical": "[\"spore2-locus-rng-v1\",\"constructed-control-v2\",\"arch-specific\",0,0,0,[\"in\",11,13],\"amplitude\",\"F12\"]",
+    "sha256": "03d1bfa7e093e97dc91970a58f27453a1e5382237e0d2f588841a9eb861d3343",
+    "uniform": 0.014919260488184372
+  }
+]

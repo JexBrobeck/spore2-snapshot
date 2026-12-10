@@ -1,0 +1,64 @@
+{
+  "gate": "A00-07",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-07 original vectors",
+      "status": "PASS",
+      "subcases": 13,
+      "failures": []
+    },
+    {
+      "name": "A00-07 shared and architecture keys",
+      "status": "PASS",
+      "subcases": 2,
+      "failures": []
+    },
+    {
+      "name": "A00-07 matched feed-forward loci",
+      "status": "PASS",
+      "subcases": 6,
+      "failures": []
+    },
+    {
+      "name": "A00-07 order independence",
+      "status": "PASS",
+      "subcases": 2,
+      "failures": []
+    },
+    {
+      "name": "A00-07 frozen block",
+      "status": "PASS",
+      "subcases": 2,
+      "failures": []
+    },
+    {
+      "name": "A00-07 budgets",
+      "status": "PASS",
+      "subcases": 2,
+      "failures": []
+    },
+    {
+      "name": "A00-07 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-07 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-07 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    }
+  ],
+  "subcases": 30,
+  "failures": [],
+  "startedAt": "2026-12-10T02:00:57.248Z",
+  "finishedAt": "2026-12-10T02:00:57.572Z"
+}

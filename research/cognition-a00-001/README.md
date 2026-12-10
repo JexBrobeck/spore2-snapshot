@@ -1,0 +1,77 @@
+# COGNITION A00 — common research evaluator (candidate)
+
+Research only. No production change, no R2, no training, no G0, no Worker implementation, no CI.
+Base `e6979ab40eaafd3f9aee947bce54b9ca9004ca59`. Branch `research/cognition-a00-001`.
+
+**Status: candidate for independent review. Acceptance pending the qualified Linux runtime.**
+
+## What this is
+
+One evaluator for five research arms, with declared architecture, development, genome, individual
+and observation records, a versioned persistence format, locus-addressed randomness, and ten
+acceptance gates that run as separate subprocesses.
+
+| Kind | H | Recurrence | Parameters | Frozen |
+|---|---:|---|---:|---|
+| B0-8 | 8 | no | 138 | no |
+| B1-8 | 8 | yes | 202 | no |
+| R6 | 6 | yes | 140 | no |
+| F12 | 12 | no | 206 | no |
+| B1-Z | 8 | yes | 202 | recurrent block zero and frozen |
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `lib/registry.js` | Closed five-arm registry, own-key lookup, descriptors |
+| `lib/layout.js` | `17H+2` and `H²` offsets, locus to index, layout assertion |
+| `lib/evaluator.js` | The single arithmetic path, with named rejection codes |
+| `lib/observation.js` | 14 channels, contracts, adapter parity, paired-history guard |
+| `lib/persistence.js` | Versioned record, validation, canonical JSON, non-resumable records |
+| `lib/locus-rng.js` | Canonical key, SHA-256, 52-bit variate, budgets |
+| `lib/oracle.js` | Three production functions extracted at run time, with digests |
+| `lib/battery.js` | Deterministic 250-case battery |
+| `lib/manifest.js` | Source binding, step accounting, runtime claims |
+| `tests/t_a00_01…10.js` | One file per gate |
+| `tests/run-a00.js` | Stage runner: subprocesses, raw logs, manifest |
+| `fixtures/rng-test-vectors.json` | The received 12 vectors, byte-for-byte |
+| `fixtures/battery-hashes.json` | Frozen per-cell battery hashes |
+| `results/` | Written by runs, copied to evidence |
+
+## Run
+
+```
+node research/cognition-a00-001/tests/run-a00.js
+node research/cognition-a00-001/tests/run-a00.js --publish AI-COLLABORATION/evidence/cognition-a00-001/results
+```
+
+One gate alone:
+
+```
+A00_OUT=/tmp/a00 node research/cognition-a00-001/tests/t_a00_01_legacy.js
+```
+
+The runner keeps each subprocess's own exit code, signal and raw output, records the commit and the
+dirty-diff hash (`prepublication` when the tree is dirty), hashes every executed source, and checks
+that `research/cognition-001/results` is byte-identical before and after.
+
+## Stages
+
+| Stage | Scope | Gates |
+|---|---|---|
+| A00-I1 | registry, layout, evaluator, three-path equivalence | 01, 03 |
+| A00-I2 | information, replay, reuse, persistence | 02, 04, 05, 08 |
+| A00-I3 | RNG, injury, plants, evidence driver | 06, 07, 09, 10 |
+
+The stages are separately reviewable: each has its own modules and its own test file.
+
+## Documents
+
+- `REPORT-A00.md` — results, counts, what passed, limits, deviations.
+- `RECONCILIATION-ADDENDUM.md` — gate reconciliation, binding rulings G1–G5, worker corrections.
+
+## Limits
+
+- Windows 10, Node v22.13.0. No qualified runtime was used, and nothing here says otherwise.
+- No R2, training, held-out seed, G0, Worker or production work is included.
+- The battery is a design minimum, not a statistical claim.

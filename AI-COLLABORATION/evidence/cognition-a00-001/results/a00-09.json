@@ -1,0 +1,46 @@
+{
+  "gate": "A00-09",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-09 injury sequence",
+      "status": "PASS",
+      "subcases": 6,
+      "failures": []
+    },
+    {
+      "name": "A00-09 inactive versus fully disabled source",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-09 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-09 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-09 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-09 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    }
+  ],
+  "subcases": 11,
+  "failures": [],
+  "startedAt": "2026-12-10T02:00:57.887Z",
+  "finishedAt": "2026-12-10T02:00:57.893Z"
+}
