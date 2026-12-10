@@ -183,7 +183,6 @@ group('A00-07 order independence and distinct addressing', sub => {
   });
 });
 
-group('A00-07 executable randomness defects', sub => {
   const rejects = (label, code, edits, predicate) => {
     const bad = loadAltered(RNG, edits);
     let first = null;
@@ -204,7 +203,6 @@ group('A00-07 executable randomness defects', sub => {
   plant('A00-07 plants', 'proposal key reuse', 'COG-A00-SHARED-KEY', () => rejects('proposal key reuse', 'COG-A00-SHARED-KEY', [
     { before: '  const parts = [DOMAIN, PROTOCOL, role, rep, gen, proposal, locus, lane, arch];', after: '  const parts = [DOMAIN, PROTOCOL, role, rep, gen, 0, locus, lane, arch];' }
   ], impl => { for (const id of ['B0-8', 'B1-8']) distinctProposalKeys(impl, id); }));
-});
 
 group('A00-07 frozen block refusal', sub => {
   sub('a draw from the frozen B1-Z block is refused', () => {

@@ -156,7 +156,6 @@ group('A00-03 layout implementation', sub => {
   });
 });
 
-group('A00-03 executable layout defects', sub => {
   const detection = (label, code, edits) => {
     const bad = loadAltered(LAYOUT, edits);
     let first = null;
@@ -179,6 +178,5 @@ group('A00-03 executable layout defects', sub => {
   plant('A00-03 plants', 'input-to-hidden stride 14H+1', 'COG-A00-STRIDE', () => detection('input stride', 'COG-A00-STRIDE', [
     { before: 'return o.IH + h * NI + i;', after: 'return o.IH + h * (NI + 1) + i;' }
   ]));
-});
 
 finish(state, outPath('a00-03.json'));

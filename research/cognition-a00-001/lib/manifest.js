@@ -21,6 +21,8 @@ const SOURCES = [
   'persons.js',
   'loop.js',
   'research/cognition-001/lib/brain-b1.js',
+  'research/cognition-001/lib/dims.js',
+  'research/cognition-001/lib/validate.js',
   'research/cognition-a00-001/lib/registry.js',
   'research/cognition-a00-001/lib/layout.js',
   'research/cognition-a00-001/lib/evaluator.js',
