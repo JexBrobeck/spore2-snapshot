@@ -1,0 +1,12 @@
+== evidence hashes before (committed R1, R1a, R1b) ==
+18
+== copy to /tmp/cog-r1c-run/copy (git metadata and archives excluded) ==
+STEP tests-r1b exit=0 signal=null status=ok 620ms
+STEP provenance-r1c exit=0 signal=null status=ok 419ms
+STEP tests-r1c exit=0 signal=null status=ok 1863ms
+STEP compare exit=0 signal=null status=ok 182ms
+RUN PASS profile=core label=core steps=4 ok=4 not-run=0 generated=3
+manifest C:\Users\Brendan\AppData\Local\Temp\r1c-core\run-manifest.json
+== evidence hashes after ==
+evidence unchanged: 18 files identical
+core plan exit status: 0

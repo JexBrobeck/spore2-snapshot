@@ -1,0 +1,106 @@
+{
+  "suite": "R1C",
+  "started": "2026-12-10T00:54:11.085Z",
+  "groups": [
+    {
+      "group": "R1C-01 driver accounting",
+      "subcases": 6,
+      "cases": [
+        "the planted failure keeps its own exit code",
+        "a later required step is not-run and did not execute",
+        "the manifest names the failed step and the overall result",
+        "the driver exit code is the failing subprocess exit code",
+        "an optional failure is recorded without failing the run",
+        "the old pipeline pattern reports success for the same failing script"
+      ]
+    },
+    {
+      "group": "R1C-02 immutable evidence",
+      "subcases": 4,
+      "cases": [
+        "a root that contains .git is refused",
+        "a run leaves every pre-existing result file byte-identical",
+        "the new file is listed as created, with its hash",
+        "every file under results is accounted for before or as generated"
+      ]
+    },
+    {
+      "group": "R1C-05 terminal-state persistence",
+      "subcases": 8,
+      "cases": [
+        "MAX_SAFE_INTEGER - 1 advances exactly once",
+        "the successor is a safe integer and the step did real work",
+        "the terminal state serializes without loss",
+        "the terminal record deserializes successfully",
+        "a step may not start at the terminal counter, and the state is untouched",
+        "negative, fractional, unsafe and missing counters are still rejected",
+        "a genome-only B1 record stays non-resumable and cannot be continued",
+        "the numerical signed-zero contract is unchanged"
+      ]
+    },
+    {
+      "group": "R1C-04 raw-byte provenance",
+      "subcases": 6,
+      "cases": [
+        "the pure-ASCII positive control agrees on every path",
+        "the non-ASCII fixture separates the byte hash from the legacy path",
+        "closeup.js is not ASCII, and its byte hash is not the legacy hash",
+        "all three evaluator paths record four identities and a pinned object id",
+        "the pinned object and the working-tree blob are reported as different questions",
+        "a one-byte alteration changes the byte hash"
+      ]
+    },
+    {
+      "group": "R1C-03 restored malformed-record rejections",
+      "subcases": 8,
+      "cases": [
+        "params must be an array of the declared length",
+        "params must be finite numbers",
+        "the mask must have eight slots",
+        "mask values stay inside 0..1",
+        "nh stays inside 1..8",
+        "a state must have eight activations",
+        "activations stay inside the tanh range",
+        "a valid record still round trips after all of that"
+      ]
+    },
+    {
+      "group": "R1C-03 inventory reconciliation",
+      "subcases": 5,
+      "cases": [
+        "the R1a inventory is 6 groups, 70 subcases, 21 rejections",
+        "the R1b inventory is 7 groups, 33 subcases, 38 rejections",
+        "R1b retained seven R1a subcases as subcases",
+        "the two inventories reconcile through the seven retained subcases",
+        "the R1c inventory is declared separately and reuses no old total"
+      ]
+    }
+  ],
+  "rejections": [
+    "driver: a run against a working tree (contains .git) :: COG-DRIVER",
+    "counter: starting a step at MAX_SAFE_INTEGER :: COG-STATE",
+    "counter: negative :: COG-STATE",
+    "counter: fractional :: COG-STATE",
+    "counter: unsafe :: COG-STATE",
+    "counter: missing :: COG-STATE",
+    "serialization: continuing a genome-only B1 record :: COG-STATE",
+    "provenance: a one-byte alteration is detected :: COG-PROV",
+    "serialization: params is not an array :: COG-SERIAL",
+    "serialization: params too short :: COG-SERIAL",
+    "serialization: a string param :: COG-SERIAL",
+    "serialization: a NaN param :: COG-SERIAL",
+    "serialization: a seven-slot mask :: COG-DIM",
+    "serialization: a mask value above 1 :: COG-RANGE",
+    "serialization: nh = 0 :: COG-SERIAL",
+    "serialization: nh = 9 :: COG-SERIAL",
+    "serialization: a seven-value state :: COG-STATE",
+    "serialization: an activation above 1 :: COG-STATE"
+  ],
+  "notes": [
+    "pipeline control: the same script exits 7, while node|tee reports exit 0",
+    "closeup.js holds 3 bytes above 0x7f; the Latin-1 path and the byte path differ"
+  ],
+  "groupCount": 6,
+  "subcases": 37,
+  "rejectionsCount": 18
+}

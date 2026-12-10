@@ -1,0 +1,261 @@
+{
+  "driver": "cognition-001-r1c",
+  "profile": "core",
+  "label": "lf",
+  "root": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\lf",
+  "node": "v22.13.0",
+  "execPath": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\noderun\\node-v22.13.0-win-x64\\node.exe",
+  "started": "2026-12-10T00:54:44.535Z",
+  "finished": "2026-12-10T00:54:49.668Z",
+  "steps": [
+    {
+      "id": "tests-r1b",
+      "required": true,
+      "representation": null,
+      "script": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\lf\\research\\cognition-001\\lib\\tests-r1b.js",
+      "env": null,
+      "exitCode": 0,
+      "signal": null,
+      "status": "ok",
+      "durationMs": 604,
+      "stdout": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\out\\lf\\tests-r1b.stdout.log",
+      "stderr": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\out\\lf\\tests-r1b.stderr.log",
+      "log": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\out\\lf\\tests-r1b.step.json",
+      "stdoutBytes": 2892,
+      "stderrBytes": 0
+    },
+    {
+      "id": "provenance-r1c",
+      "required": true,
+      "representation": null,
+      "script": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\lf\\research\\cognition-001\\lib\\provenance-r1c.js",
+      "env": null,
+      "exitCode": 0,
+      "signal": null,
+      "status": "ok",
+      "durationMs": 529,
+      "stdout": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\out\\lf\\provenance-r1c.stdout.log",
+      "stderr": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\out\\lf\\provenance-r1c.stderr.log",
+      "log": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\out\\lf\\provenance-r1c.step.json",
+      "stdoutBytes": 1369,
+      "stderrBytes": 0
+    },
+    {
+      "id": "tests-r1c",
+      "required": true,
+      "representation": null,
+      "script": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\lf\\research\\cognition-001\\lib\\tests-r1c.js",
+      "env": null,
+      "exitCode": 0,
+      "signal": null,
+      "status": "ok",
+      "durationMs": 3506,
+      "stdout": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\out\\lf\\tests-r1c.stdout.log",
+      "stderr": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\out\\lf\\tests-r1c.stderr.log",
+      "log": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\out\\lf\\tests-r1c.step.json",
+      "stdoutBytes": 1571,
+      "stderrBytes": 0
+    },
+    {
+      "id": "compare",
+      "required": true,
+      "representation": null,
+      "script": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\lf\\research\\cognition-001\\lib\\compare.js",
+      "env": null,
+      "exitCode": 0,
+      "signal": null,
+      "status": "ok",
+      "durationMs": 439,
+      "stdout": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\out\\lf\\compare.stdout.log",
+      "stderr": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\out\\lf\\compare.stderr.log",
+      "log": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\cog-r1c-portable\\out\\lf\\compare.step.json",
+      "stdoutBytes": 600,
+      "stderrBytes": 0
+    }
+  ],
+  "evidence": {
+    "dir": "research/cognition-001/results",
+    "before": 18,
+    "after": 20,
+    "beforeFiles": {
+      "bench-r1a.json": {
+        "bytes": 1695,
+        "sha256": "18b38a4dd24ae0ca36dc48f474ebb766ec7c46cbdedf9aeb29d64697bf536deb"
+      },
+      "bench-r1a.log": {
+        "bytes": 451,
+        "sha256": "0ff184c9a8fdbb0cc72af945c49503e9cc918b28faadc7f7ebe7bb918dec9f82"
+      },
+      "compare-r1a.log": {
+        "bytes": 609,
+        "sha256": "faa77717b85076f76e8a6d5f040b7e4ad46f00caace67bfc5cf6162908458039"
+      },
+      "compare.log": {
+        "bytes": 609,
+        "sha256": "be1564b0e5c14c326633eec682c010af3709b9de4cb47c1f6f765e9382b8320e"
+      },
+      "experiment-r1a.log": {
+        "bytes": 2049,
+        "sha256": "098da31c8b456b558d66506b913dba70e2b6c893437eecbf06bc3d160c0b2413"
+      },
+      "experiment-results-r1a.json": {
+        "bytes": 20037,
+        "sha256": "efdb65fc2e290787f8d2a0b6f14cce6ec3e821c59d0a8f69ed9083dacfc13c15"
+      },
+      "experiment-results.json": {
+        "bytes": 13638,
+        "sha256": "5e7278e8aa45b3091a8240555f5381acc677d418a2e98139906eaebd132e03fc"
+      },
+      "experiment.log": {
+        "bytes": 1637,
+        "sha256": "3e59d9fa094e9a42e674b1452d81777b555f50d67f74bf23aabc4a5ecb1b0ba8"
+      },
+      "lesions-r1a.json": {
+        "bytes": 12949,
+        "sha256": "a9dca7efedaa45d8879e94c2134980a40a8b17f6b6615b882ebb0900c1c4e06a"
+      },
+      "lesions-r1a.log": {
+        "bytes": 1416,
+        "sha256": "a484d0bc96b4d91b2455e927a97626feaf3aaf1265e31a49c1fe36dc8bf8dc1f"
+      },
+      "portability-r1b.log": {
+        "bytes": 601,
+        "sha256": "315e9754d5e5e2d8bd30a649dacd0a48030b28e17b9b9b3b0931befe12418242"
+      },
+      "provenance-run.log": {
+        "bytes": 1188,
+        "sha256": "6a8b6fa445df4bff89f2a19df0c3e689c06ced6b2c47fd31e97bc12c1861cb10"
+      },
+      "provenance.log": {
+        "bytes": 2340,
+        "sha256": "2ebc86804a11eb5b31d66bc75212510a0ac69b9b2cfaf2ce82148492548bf42b"
+      },
+      "tests-r1a.json": {
+        "bytes": 6761,
+        "sha256": "3296e3cd409da211790d7ce0e7647a876c9e5df5dd948018d0beb5a52ea424b1"
+      },
+      "tests-r1a.log": {
+        "bytes": 1882,
+        "sha256": "de3a49d9a6ed10c867ff2c6caad9d84b63841c01ef89dc65fe3bb41a5bc5ca82"
+      },
+      "tests-r1b.json": {
+        "bytes": 3309,
+        "sha256": "65a4c48e00d6099ff0ef19c9b0fec258227cd9f2edada61b868a4e8a3dc982a7"
+      },
+      "tests-r1b.log": {
+        "bytes": 2941,
+        "sha256": "42a1ca303bd56fbf98705aa4840191305710c22747f8fb5991c95c03e7d157e2"
+      },
+      "tests.log": {
+        "bytes": 1172,
+        "sha256": "38a2fea21bf831b073db0b481f8e2a7e077a6b336210e24ead6a7c6713665083"
+      }
+    },
+    "afterFiles": {
+      "bench-r1a.json": {
+        "bytes": 1695,
+        "sha256": "18b38a4dd24ae0ca36dc48f474ebb766ec7c46cbdedf9aeb29d64697bf536deb"
+      },
+      "bench-r1a.log": {
+        "bytes": 451,
+        "sha256": "0ff184c9a8fdbb0cc72af945c49503e9cc918b28faadc7f7ebe7bb918dec9f82"
+      },
+      "compare-r1a.log": {
+        "bytes": 609,
+        "sha256": "faa77717b85076f76e8a6d5f040b7e4ad46f00caace67bfc5cf6162908458039"
+      },
+      "compare.log": {
+        "bytes": 609,
+        "sha256": "be1564b0e5c14c326633eec682c010af3709b9de4cb47c1f6f765e9382b8320e"
+      },
+      "experiment-r1a.log": {
+        "bytes": 2049,
+        "sha256": "098da31c8b456b558d66506b913dba70e2b6c893437eecbf06bc3d160c0b2413"
+      },
+      "experiment-results-r1a.json": {
+        "bytes": 20037,
+        "sha256": "efdb65fc2e290787f8d2a0b6f14cce6ec3e821c59d0a8f69ed9083dacfc13c15"
+      },
+      "experiment-results.json": {
+        "bytes": 13638,
+        "sha256": "5e7278e8aa45b3091a8240555f5381acc677d418a2e98139906eaebd132e03fc"
+      },
+      "experiment.log": {
+        "bytes": 1637,
+        "sha256": "3e59d9fa094e9a42e674b1452d81777b555f50d67f74bf23aabc4a5ecb1b0ba8"
+      },
+      "lesions-r1a.json": {
+        "bytes": 12949,
+        "sha256": "a9dca7efedaa45d8879e94c2134980a40a8b17f6b6615b882ebb0900c1c4e06a"
+      },
+      "lesions-r1a.log": {
+        "bytes": 1416,
+        "sha256": "a484d0bc96b4d91b2455e927a97626feaf3aaf1265e31a49c1fe36dc8bf8dc1f"
+      },
+      "portability-r1b.log": {
+        "bytes": 601,
+        "sha256": "315e9754d5e5e2d8bd30a649dacd0a48030b28e17b9b9b3b0931befe12418242"
+      },
+      "provenance-r1c.json": {
+        "bytes": 3659,
+        "sha256": "8d379cd2a2b2227ec6ac700c3c7fa12cc0ceafd1e5fa5c07071897464405064d"
+      },
+      "provenance-run.log": {
+        "bytes": 1188,
+        "sha256": "6a8b6fa445df4bff89f2a19df0c3e689c06ced6b2c47fd31e97bc12c1861cb10"
+      },
+      "provenance.log": {
+        "bytes": 2340,
+        "sha256": "2ebc86804a11eb5b31d66bc75212510a0ac69b9b2cfaf2ce82148492548bf42b"
+      },
+      "tests-r1a.json": {
+        "bytes": 6761,
+        "sha256": "3296e3cd409da211790d7ce0e7647a876c9e5df5dd948018d0beb5a52ea424b1"
+      },
+      "tests-r1a.log": {
+        "bytes": 1882,
+        "sha256": "de3a49d9a6ed10c867ff2c6caad9d84b63841c01ef89dc65fe3bb41a5bc5ca82"
+      },
+      "tests-r1b.json": {
+        "bytes": 3218,
+        "sha256": "3ba215f7e8b03fa875c347a3a09901f1439d25839986513bb426c8f8b82eb27f"
+      },
+      "tests-r1b.log": {
+        "bytes": 2941,
+        "sha256": "42a1ca303bd56fbf98705aa4840191305710c22747f8fb5991c95c03e7d157e2"
+      },
+      "tests-r1c.json": {
+        "bytes": 4292,
+        "sha256": "1c6eb69f99b86f69604d67402dcaf7adf6a7d6ba0f0af3d4a6e63abfb72aa834"
+      },
+      "tests.log": {
+        "bytes": 1172,
+        "sha256": "38a2fea21bf831b073db0b481f8e2a7e077a6b336210e24ead6a7c6713665083"
+      }
+    },
+    "unchanged": 17,
+    "generated": [
+      {
+        "path": "provenance-r1c.json",
+        "change": "created",
+        "bytes": 3659,
+        "sha256": "8d379cd2a2b2227ec6ac700c3c7fa12cc0ceafd1e5fa5c07071897464405064d"
+      },
+      {
+        "path": "tests-r1b.json",
+        "change": "modified",
+        "bytes": 3218,
+        "sha256": "3ba215f7e8b03fa875c347a3a09901f1439d25839986513bb426c8f8b82eb27f"
+      },
+      {
+        "path": "tests-r1c.json",
+        "change": "created",
+        "bytes": 4292,
+        "sha256": "1c6eb69f99b86f69604d67402dcaf7adf6a7d6ba0f0af3d4a6e63abfb72aa834"
+      }
+    ]
+  },
+  "overall": "PASS",
+  "failedStep": null,
+  "exitCode": 0
+}

@@ -8,7 +8,7 @@
  */
 'use strict';
 const { DIMS, OFFSETS, checkGenome, checkMask } = require('./dims');
-const { checkState } = require('./validate');
+const { checkStateStored } = require('./validate');
 
 const NI = DIMS.NI, NH = DIMS.NH, NW = DIMS.NW, NW1 = DIMS.NW1;
 
@@ -113,7 +113,7 @@ function serialize(genome, state, opts) {
   const mask = o.mask ? checkMask(o.mask) : null;
   const nh = o.nh === undefined ? NH : o.nh;
   if (!Number.isInteger(nh) || nh < 1 || nh > NH) throw new Error('COG-DIM: nh must be an integer 1..' + NH + ' (got ' + nh + ')');
-  const st = state === undefined || state === null ? null : checkState(state, kind);
+  const st = state === undefined || state === null ? null : checkStateStored(state, kind); /* R1c: storing the terminal counter is legal */
   /* R1B-02: a B1 record without a state is genome-only and says so. It is never read as a fresh state. */
   const resumable = st ? true : kind === 'B0';
   return {
@@ -170,7 +170,7 @@ function deserialize(rec) {
     if (!Array.isArray(rec.state.h)) throw new Error('COG-SERIAL: state.h is not an array');
     for (let i = 0; i < rec.state.h.length; i++) reqNumber(rec.state.h[i], 'state.h[' + i + ']');
     const s = { h: Float64Array.from(rec.state.h), t: rec.state.t };
-    state = checkState(s, rec.kind); /* dimensions, finite, range, safe integer counter, missing counter */
+    state = checkStateStored(s, rec.kind); /* R1c: dimensions, finite, range, safe stored counter (terminal allowed), missing counter */
   }
   return { kind: rec.kind, params, mask, nh: rec.nh, state, resumable: rec.resumable };
 }

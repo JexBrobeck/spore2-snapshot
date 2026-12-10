@@ -1,0 +1,22 @@
+== copy and normalise ==
+== LF copy: core plan ==
+STEP tests-r1b exit=0 signal=null status=ok 604ms
+STEP provenance-r1c exit=0 signal=null status=ok 529ms
+STEP tests-r1c exit=0 signal=null status=ok 3506ms
+STEP compare exit=0 signal=null status=ok 439ms
+RUN PASS profile=core label=lf steps=4 ok=4 not-run=0 generated=3
+manifest C:\Users\Brendan\AppData\Local\Temp\cog-r1c-portable\out\lf\run-manifest.json
+== CRLF copy: core plan ==
+STEP tests-r1b exit=0 signal=null status=ok 886ms
+STEP provenance-r1c exit=0 signal=null status=ok 442ms
+STEP tests-r1c exit=0 signal=null status=ok 1851ms
+STEP compare exit=0 signal=null status=ok 169ms
+RUN PASS profile=core label=crlf steps=4 ok=4 not-run=0 generated=3
+manifest C:\Users\Brendan\AppData\Local\Temp\cog-r1c-portable\out\crlf\run-manifest.json
+== CRLF copy: historical R1a only, in its required representation ==
+STEP tests-r1a exit=0 signal=null status=ok 567ms
+RUN PASS profile=historical label=crlf-historical steps=1 ok=1 not-run=0 generated=1
+manifest C:\Users\Brendan\AppData\Local\Temp\cog-r1c-portable\out\crlf-historical\run-manifest.json
+LF core exit=0
+CRLF core exit=0
+historical R1a exit=0 (CRLF only; not part of the portable gate)

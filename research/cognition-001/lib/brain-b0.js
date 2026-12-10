@@ -36,7 +36,7 @@ function evaluate(params, state, inputs, cfg) {
   checkGenome(params, NW, 'B0 genome');
   checkInputs(inputs);
   const { nh, mask } = checkConfig(cfg);
-  checkState(state, 'B0'); /* B0 is stateless: a state may be supplied, and if it is, it must be well formed */
+  checkState(state, 'B0', { mode: 'stored' }); /* B0 is stateless and never advances a counter; the stored rule is enough */
 
   const hidden = new Float64Array(NH);
   let ops = 0;

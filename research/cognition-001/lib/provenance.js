@@ -12,11 +12,20 @@
  * The expected values were established by independent review (Abacus F-8 for brainRun) and by this
  * worktree's own extraction for the other two. If a production file changes, the assertion fails
  * loudly; it is not repaired by recomputing the constant.
+ *
+ * R1c changes two things and nothing else about the pins:
+ *   1. the working-tree byte hash is taken over the Buffer itself. R1a/R1b decoded the bytes as
+ *      Latin-1 and hashed the UTF-8 re-encoding, which is wrong for any non-ASCII byte. closeup.js
+ *      holds one em dash, so its recorded byte hash was not the hash of its bytes;
+ *   2. the stored Git object id at the production pin is recorded beside the working-tree derived
+ *      blob id, so a CRLF checkout is reported as a different question, not as a different source.
+ * The legacy Latin-1 path is kept, named, as a fixture target: a control must be able to detect it.
  */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 const { SIM_PATH } = require('./dims');
 
 const ROOT = path.join(__dirname, '..', '..', '..');
@@ -31,11 +40,38 @@ const EXPECTED = Object.freeze({
 function sha256(s) {
   return crypto.createHash('sha256').update(s, 'utf8').digest('hex');
 }
+/** Hash the bytes themselves. This is the only correct way to identify a file on disk. */
+function sha256Bytes(buf) {
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
+/** The former defective path (R1a/R1b): decode as Latin-1, then hash the UTF-8 re-encoding. */
+function legacyLatin1Sha256(buf) {
+  return sha256(buf.toString('latin1'));
+}
 function canonicalise(text) {
   return text.replace(/\r\n/g, '\n');
 }
 function gitBlobId(bytes) {
   return crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+}
+/* The production source pin: the commit the design claims were read from. */
+const PINS = Object.freeze({
+  production: '4dc39a828d4179ed114985a6391d5a3d6cd37180',
+  r1b: '7a91b5400accf8b61e2e9d3acbfda79afd508cf5'
+});
+/* A run happens in a disposable copy, which has no .git. The source repository is named explicitly so
+   the pinned object can still be read: the copy is where work happens, the repository is where the pin lives. */
+const GIT_ROOT = process.env.COG_SOURCE_ROOT || ROOT;
+/** The object id Git stores for this file at a pin. A different question from the working-tree bytes. */
+function pinnedObjectId(file, pin) {
+  try {
+    return {
+      id: execFileSync('git', ['-C', GIT_ROOT, 'rev-parse', (pin || PINS.production) + ':' + file], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(),
+      error: null
+    };
+  } catch (e) {
+    return { id: null, error: String((e && e.message) || e) };
+  }
 }
 
 /** Take a function out of a file by brace matching, exactly as the source holds it. */
@@ -59,9 +95,11 @@ function sliceFunction(file, name) {
     rawSha256: sha256(raw),
     canonicalSha256: sha256(canonicalise(raw)),
     lineEnding: raw.includes('\r\n') ? 'CRLF' : 'LF',
-    worktreeBytesSha256: sha256(buf.toString('latin1')), /* the bytes as this checkout holds them, NOT the Git object */
+    worktreeBytesSha256: sha256Bytes(buf),               /* R1c: the bytes as this checkout holds them, hashed directly */
+    legacyLatin1Sha256: legacyLatin1Sha256(buf),         /* R1c: the defective path, kept as a fixture target */
     executionSha256: sha256(raw),                        /* the exact text handed to new Function */
-    gitBlobId: gitBlobId(buf),                           /* blob id of the working-tree bytes (see report: not the stored object when the checkout differs) */
+    canonicalTextSha256: sha256(canonicalise(raw)),      /* the canonical function text, named separately */
+    gitBlobId: gitBlobId(buf),                           /* blob id of the working-tree bytes */
     fileBytes: buf.length
   };
 }
@@ -78,7 +116,16 @@ function audit() {
     const rec = sliceFunction(p.file, p.name);
     const expected = EXPECTED[p.key];
     const ok = expected === null ? null : rec.canonicalSha256 === expected;
-    return Object.assign(rec, { key: p.key, expected, ok });
+    const pin = pinnedObjectId(p.file, PINS.production);
+    return Object.assign(rec, {
+      key: p.key,
+      expected,
+      ok,
+      pin: PINS.production,
+      pinnedObjectId: pin.id,
+      pinnedObjectError: pin.error,
+      objectMatchesWorktree: pin.id === null ? null : pin.id === rec.gitBlobId
+    });
   });
 }
 
@@ -104,4 +151,4 @@ function fingerprintsDiffer(aText, bText) {
   return sha256(canonicalise(aText)) !== sha256(canonicalise(bText));
 }
 
-module.exports = { EXPECTED, audit, assertExpected, sliceFunction, canonicalise, sha256, gitBlobId, acceptsTampered, fingerprintsDiffer, PATHS, ROOT };
+module.exports = { EXPECTED, PINS, GIT_ROOT, audit, assertExpected, sliceFunction, canonicalise, sha256, sha256Bytes, legacyLatin1Sha256, gitBlobId, pinnedObjectId, acceptsTampered, fingerprintsDiffer, PATHS, ROOT };

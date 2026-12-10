@@ -43,7 +43,7 @@ function evaluate(params, state, inputs, cfg) {
   checkGenome(params, NW1, 'B1 genome');
   checkInputs(inputs);
   const { nh, mask } = checkConfig(cfg);
-  checkState(state, 'B1');
+  checkState(state, 'B1', { mode: 'start' }); /* R1c: a step may not start from the terminal counter */
 
   const prev = state.h;
   const hidden = new Float64Array(NH);

@@ -1,0 +1,79 @@
+{
+  "run": "2026-12-10T00:54:10.892Z",
+  "runtime": {
+    "node": "v22.13.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "pin": "4dc39a828d4179ed114985a6391d5a3d6cd37180",
+  "expected": {
+    "brainRun": "8e6a53505e25f3551b95c916eb9bc64fbcb66b2cefbb8d87fd2d793350b2ac41",
+    "brainRunRawCRLF": "d728c1ac6df743dd995dee0dc973bf9aebf66c5d9ddcfda7a8b5951f1c4ab2e9",
+    "think": "f0e94cf5647735b298692af9bbf9c221e5434721961c83a8b03d74ed1a202e72",
+    "forward": "44acea0d4d8812dc5b2998f3574b52e6f1a692632bab44eff13c6071fd842259"
+  },
+  "rules": {
+    "pinnedObjectId": "git rev-parse <pin>:<file>, the stored blob of the reviewed source",
+    "worktreeBytesSha256": "SHA-256 over the bytes on disk, no decoding step",
+    "canonicalTextSha256": "SHA-256 of the function text with CRLF normalised to LF; this is the asserted pin",
+    "executedTextSha256": "SHA-256 of the exact string handed to new Function",
+    "legacyLatin1Sha256": "the former path, kept only so a control can detect it: bytes decoded as Latin-1, then hashed as UTF-8"
+  },
+  "paths": [
+    {
+      "key": "brainRun",
+      "file": "sim.js",
+      "name": "brainRun",
+      "lineEnding": "CRLF",
+      "fileBytes": 286482,
+      "pinnedObjectId": "01fd42039dff7ba5315e0f8fc86ec922c1b8b1a9",
+      "pinnedObjectError": null,
+      "worktreeBlobId": "4dea3283464b3d24030a7ef8bb4e9228474ddec2",
+      "objectMatchesWorktree": false,
+      "worktreeBytesSha256": "1e4ffac4eb892577dc61582f75016eea56be22bf7b23969b2399596af7ea6dfb",
+      "legacyLatin1Sha256": "f5ec5d61d72cfcb31034a4e37fb87c5044a2c9e32e4d9c3f49a0e35c1834866c",
+      "canonicalTextSha256": "8e6a53505e25f3551b95c916eb9bc64fbcb66b2cefbb8d87fd2d793350b2ac41",
+      "executedTextSha256": "d728c1ac6df743dd995dee0dc973bf9aebf66c5d9ddcfda7a8b5951f1c4ab2e9",
+      "expected": "8e6a53505e25f3551b95c916eb9bc64fbcb66b2cefbb8d87fd2d793350b2ac41",
+      "pinned": true
+    },
+    {
+      "key": "think",
+      "file": "closeup.js",
+      "name": "think",
+      "lineEnding": "CRLF",
+      "fileBytes": 66627,
+      "pinnedObjectId": "52cda250c68a2bc39cd794b0fe1f177841eb4101",
+      "pinnedObjectError": null,
+      "worktreeBlobId": "a42dce451d2cc6b2087bb273af06c2f97eda533f",
+      "objectMatchesWorktree": false,
+      "worktreeBytesSha256": "66bcfcc5ebcf3ce92ec60633f95180a03b33dd60d64e17da4fe70737a2a18d8d",
+      "legacyLatin1Sha256": "dc0ab28201ead135fb844bce7ee4e0d977f07cf2027cef93d394b2c433c732e7",
+      "canonicalTextSha256": "f0e94cf5647735b298692af9bbf9c221e5434721961c83a8b03d74ed1a202e72",
+      "executedTextSha256": "a402841b7ebda1a0427e5d3d167f1f1569a5e644e1b29a788417309825c7a220",
+      "expected": "f0e94cf5647735b298692af9bbf9c221e5434721961c83a8b03d74ed1a202e72",
+      "pinned": true
+    },
+    {
+      "key": "forward",
+      "file": "persons.js",
+      "name": "forward",
+      "lineEnding": "CRLF",
+      "fileBytes": 52929,
+      "pinnedObjectId": "204162e2f087ed0e7917dec754946ff482c5b374",
+      "pinnedObjectError": null,
+      "worktreeBlobId": "731998b39441f578b7834470d613a54e5e2957a5",
+      "objectMatchesWorktree": false,
+      "worktreeBytesSha256": "cff457634418aa7943b726d1e8530c4d5ea9120416ad0df4eed6f656096b6619",
+      "legacyLatin1Sha256": "b023d1fe9061de99a5f732f39420c16b5710ba61880055cca575c9e8c2886a3e",
+      "canonicalTextSha256": "44acea0d4d8812dc5b2998f3574b52e6f1a692632bab44eff13c6071fd842259",
+      "executedTextSha256": "eac27997b1050693f90f90890630979637829a51d320c24909c9753949cade9b",
+      "expected": "44acea0d4d8812dc5b2998f3574b52e6f1a692632bab44eff13c6071fd842259",
+      "pinned": true
+    }
+  ],
+  "checks": {
+    "allPinned": true,
+    "allObjectsRetrieved": true
+  }
+}
