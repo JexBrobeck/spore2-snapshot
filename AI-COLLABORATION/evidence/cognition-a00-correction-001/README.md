@@ -31,7 +31,7 @@
    or a foreign scenario is still refused.
 3. The developmental contract and the original numeric types are validated before coercion, a getter
    is read once, and a restored record continues exactly for 20 steps.
-4. Thirteen altered implementations fail the acceptance predicate; a no-op passes it.
+4. Ten altered implementations fail the acceptance predicate across thirteen detections; a no-op passes it.
 5. Eligible loci are distinct; 202 decisions address 202 unique keys; realized 5 against expected
    4.04 is reported, not compared.
 6. The real runner refuses a false-green step, a non-empty publication directory, and a missing
