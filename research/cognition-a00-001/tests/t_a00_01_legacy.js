@@ -10,6 +10,8 @@ const { getKind } = require('../lib/registry');
 const { counts, offsets } = require('../lib/layout');
 const { makeOracles } = require('../lib/oracle');
 const battery = require('../lib/battery');
+const { loadAltered } = require('./plant-source');
+const EVALUATOR = require.resolve('../lib/evaluator');
 const fs = require('fs');
 const path = require('path');
 
@@ -76,26 +78,55 @@ group('A00-01 three-path equivalence', sub => {
       need(frozen.cells[nh + '/' + precision] === battery.cellHash(nh, precision, 138), 'COG-A00-LEN', 'battery ' + nh + '/' + precision + ' changed');
     }
   });
-  sub('6,000 comparisons recorded', () => {
-    need(comparisons === 6000, 'COG-A00-LEN', 'comparisons ' + comparisons);
-    metric(state, 'scalarComparisons', comparisons);
+  sub('6,000 output-pair comparisons recorded; scalar comparisons are reported separately', () => {
+    need(comparisons === 6000, 'COG-A00-LEN', 'output-pair comparisons ' + comparisons);
+    metric(state, 'outputPairComparisons', comparisons);
+    metric(state, 'scalarComparisons', comparisons * 2);
   });
 });
 
 group('A00-01 signed-zero discrimination', sub => {
-  sub('a -0 turn is preserved and +0 would differ under Object.is with zero absolute difference', () => {
-    const kind = getKind('B0-8');
+  const kind = getKind('B0-8');
+  const o = offsets(kind.H);
+  const fullMask = () => new Float64Array(kind.H).fill(1);
+  /** One constructed case: the turn is exactly -0 in the candidate and in all three paths. */
+  const negativeZeroCase = () => {
     const p = new Float64Array(kind.parameterCount);
-    const o = offsets(kind.H);
     p[o.BO] = -0;
     for (let h = 0; h < kind.H; h++) p[o.HO + h] = -0;
-    const integrity = new Float64Array(kind.H).fill(1);
-    const values = new Float64Array(14);
-    const r = evaluate('B0-8', p, null, values, { A: 8, integrity });
-    need(Object.is(r.outputs[0], -0), 'COG-A00-NUM', 'turn is not -0: ' + String(r.outputs[0]));
-    const canonical = Object.is(r.outputs[0], -0) ? 0 : r.outputs[0];
-    need(!Object.is(canonical, -0), 'COG-A00-NUM', 'canonicalised zero still -0');
-    need(Math.abs(canonical - r.outputs[0]) === 0, 'COG-A00-NUM', 'absolute difference is not zero');
+    return { params: p, values: new Float64Array(14) };
+  };
+  sub('the constructed case yields -0 in the candidate and in all three production paths', () => {
+    const c = negativeZeroCase();
+    const ours = evaluate('B0-8', c.params, null, c.values, { A: 8, integrity: fullMask() }).outputs;
+    const prod = oracles.run(c.params, c.values, 8);
+    need(Object.is(ours[0], -0), 'COG-A00-NUM', 'candidate turn is ' + String(ours[0]));
+    need(!Object.is(ours[0], 0), 'COG-A00-NUM', 'precondition: Object.is cannot separate the zeros');
+    for (const fn of kindsRun) {
+      need(Object.is(prod[fn][0], -0), 'COG-A00-NUM', fn + ' turn is ' + String(prod[fn][0]));
+      need(Object.is(prod[fn][0], ours[0]), 'COG-A00-NUM', fn + ' turn differs from the candidate');
+      need(Object.is(prod[fn][1], 0.5), 'COG-A00-NUM', fn + ' thrust is ' + String(prod[fn][1]));
+    }
+    metric(state, 'signedZeroCases', 1);
+    metric(state, 'signedZeroPaths', kindsRun.length);
+  });
+  sub('a zero-sign collapse is rejected under Object.is with zero absolute difference', () => {
+    const c = negativeZeroCase();
+    const exact = evaluate('B0-8', c.params, null, c.values, { A: 8, integrity: fullMask() }).outputs;
+    const collapsed = loadAltered(EVALUATOR, [
+      { before: 'const outputs = [Math.tanh(turn), 1 / (1 + Math.exp(-thrust))];', after: 'const outputs = [Math.tanh(turn) || 0, 1 / (1 + Math.exp(-thrust))];' }
+    ]);
+    const got = collapsed.exports.evaluate('B0-8', c.params, null, c.values, { A: 8, integrity: fullMask() }).outputs;
+    need(Math.abs(got[0] - exact[0]) === 0, 'COG-A00-NUM', 'the collapse changed the absolute difference');
+    need(!Object.is(got[0], exact[0]), 'COG-A00-NUM', 'the collapse was not distinguished by Object.is');
+    const prod = oracles.run(c.params, c.values, 8);
+    for (const fn of kindsRun) {
+      need(Object.is(prod[fn][0], -0), 'COG-A00-NUM', fn + ' precondition');
+      need(!Object.is(got[0], prod[fn][0]), 'COG-A00-NUM', fn + ' accepted the collapsed zero');
+    }
+    state.defects = state.defects || [];
+    state.defects.push({ label: 'zero-sign collapse', edits: collapsed.edits, sourceSha256: collapsed.sourceSha256, absoluteDifference: Math.abs(got[0] - exact[0]) });
+    metric(state, 'signedZeroMutations', 1);
   });
 });
 

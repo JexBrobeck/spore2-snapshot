@@ -32,7 +32,11 @@ const SOURCES = [
   'research/cognition-a00-001/lib/plants.js',
   'research/cognition-a00-001/lib/provenance.js',
   'research/cognition-a00-001/lib/manifest.js',
+  'research/cognition-a00-001/lib/verify.js',
   'research/cognition-a00-001/tests/lib.js',
+  'research/cognition-a00-001/tests/plant-source.js',
+  'research/cognition-a00-001/tests/verify-evidence.js',
+  'research/cognition-a00-001/tests/fixtures/false-green-child.js',
   'research/cognition-a00-001/tests/run-a00.js',
   'research/cognition-a00-001/tests/t_a00_01_legacy.js',
   'research/cognition-a00-001/tests/t_a00_02_information.js',
@@ -100,6 +104,36 @@ function gitInfoAt(base, head) {
   };
 }
 
+/**
+ * Resolve the glibc identity explicitly. `process.versions.glibc` is not populated on every build,
+ * so the probe falls back to the diagnostic report and then to the system libc tools, and names the
+ * source it used. A qualification claim must not rest on an assumed field.
+ */
+function resolveGlibc(probe) {
+  const p = probe || process;
+  if (p.versions && p.versions.glibc) return { value: p.versions.glibc, source: 'process.versions.glibc' };
+  try {
+    const report = p.report && typeof p.report.getReport === 'function' ? p.report.getReport() : null;
+    const v = report && report.header && report.header.glibcVersionRuntime;
+    if (v) return { value: String(v), source: 'process.report.header.glibcVersionRuntime' };
+  } catch (e) {
+    /* the diagnostic report is optional */
+  }
+  if ((p.platform || process.platform) === 'linux') {
+    const { execFileSync } = require('child_process');
+    for (const argv of [['getconf', ['GNU_LIBC_VERSION']], ['ldd', ['--version']]]) {
+      try {
+        const out = execFileSync(argv[0], argv[1], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+        const m = /(\d+\.\d+)/.exec(out);
+        if (m) return { value: m[1], source: argv[0] + ' ' + argv[1].join(' ') };
+      } catch (e) {
+        /* try the next probe */
+      }
+    }
+  }
+  return { value: null, source: 'absent (process.versions.glibc, process.report, getconf, ldd)' };
+}
+
 /** The runtime that actually ran, including the parts a qualification claim depends on. */
 function runtimeIdentity() {
   let acorn = null;
@@ -108,13 +142,15 @@ function runtimeIdentity() {
   } catch (e) {
     acorn = null;
   }
+  const glibc = resolveGlibc();
   return {
     platform: process.platform,
     arch: process.arch,
     node: process.version,
     machine: typeof os.machine === 'function' ? os.machine() : null,
     release: os.release(),
-    glibc: process.versions.glibc || null,
+    glibc: glibc.value,
+    glibcSource: glibc.source,
     acorn,
     versions: process.versions
   };
@@ -122,17 +158,23 @@ function runtimeIdentity() {
 
 const QUALIFIED = Object.freeze({ platform: 'linux', arch: 'x64', node: 'v24.23.0', acorn: '8.19.0' });
 
-/** A claim must match the complete established identity, not just the platform name. */
-function qualifiedIdentity(actual) {
+/** The qualification predicate returns reasons instead of throwing, so it is usable on any host. */
+function runtimeQualification(actual) {
   const a = actual || runtimeIdentity();
   const reasons = [];
   if (a.platform !== QUALIFIED.platform) reasons.push('platform ' + a.platform + ' is not ' + QUALIFIED.platform);
   if (a.arch !== QUALIFIED.arch) reasons.push('arch ' + a.arch + ' is not ' + QUALIFIED.arch);
   if (a.node !== QUALIFIED.node) reasons.push('node ' + a.node + ' is not ' + QUALIFIED.node);
-  if (!a.glibc) reasons.push('glibc identity is absent');
+  if (!a.glibc) reasons.push('glibc identity is absent (source: ' + String(a.glibcSource || 'not declared') + ')');
   if (a.acorn !== QUALIFIED.acorn) reasons.push('acorn ' + String(a.acorn) + ' is not ' + QUALIFIED.acorn);
-  if (reasons.length) fail('COG-A00-RUNTIME', reasons.join('; '));
-  return { qualified: true, identity: a };
+  return { qualified: reasons.length === 0, reasons, identity: a };
+}
+
+/** A claim must match the complete established identity, not just the platform name. */
+function qualifiedIdentity(actual) {
+  const v = runtimeQualification(actual);
+  if (!v.qualified) fail('COG-A00-RUNTIME', v.reasons.join('; '));
+  return { qualified: true, identity: v.identity };
 }
 
 /** Kept for the pre-correction callers: a claim must match the runtime that actually ran. */
@@ -220,4 +262,4 @@ function inventory(dir, excludeName) {
   return out;
 }
 
-module.exports = { ROOT, SOURCES, QUALIFIED, sha256, sha256File, sourceRecords, objectId, gitInfo, runtimeIdentity, qualifiedIdentity, claimRuntime, checkGate, checkStep, assessSteps, assertAssertions, evidenceHashes, inventory };
+module.exports = { ROOT, SOURCES, QUALIFIED, sha256, sha256File, sourceRecords, objectId, gitInfo, resolveGlibc, runtimeIdentity, runtimeQualification, qualifiedIdentity, claimRuntime, checkGate, checkStep, assessSteps, assertAssertions, evidenceHashes, inventory };

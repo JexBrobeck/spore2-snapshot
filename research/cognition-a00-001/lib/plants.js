@@ -53,14 +53,17 @@ function step(kindId, p, state, vals, dev) {
   const H = k.H;
   const A = dev.A;
   const integ = dev.integrity;
-  const prev = state.h;
+  const recurrent = k.recurrence === true;
+  const prev = recurrent ? state.h : null;
   const next = new Float64Array(H);
   for (let h = 0; h < A; h++) {
     let x = p[o.BH + h];
     for (let i = 0; i < 14; i++) x += p[h * 14 + i] * vals[i];
-    for (let j = 0; j < A; j++) {
-      const gate = integ[j] === 0 ? 0 : prev[j];
-      x += p[o.REC + h * H + j] * gate;
+    if (recurrent) {
+      for (let j = 0; j < A; j++) {
+        const gate = integ[j] === 0 ? 0 : prev[j];
+        x += p[o.REC + h * H + j] * gate;
+      }
     }
     let a = Math.tanh(x);
     a = integ[h] === 0 ? 0 : a * integ[h];
@@ -74,7 +77,7 @@ function step(kindId, p, state, vals, dev) {
   }
   return {
     outputs: [Math.tanh(turn), 1 / (1 + Math.exp(-thrust))],
-    state: { h: next, t: state.t + 1 }
+    state: recurrent ? { h: next, t: state.t + 1 } : null
   };
 }
 
@@ -100,14 +103,17 @@ const VARIANTS = {
   order(kindId, p, state, vals, dev) {
     const k = getKind(kindId);
     const o = offsets(k.H);
-    const H = k.H, A = dev.A, integ = dev.integrity, prev = state.h;
+    const recurrent = k.recurrence === true;
+    const H = k.H, A = dev.A, integ = dev.integrity, prev = recurrent ? state.h : null;
     const next = new Float64Array(H);
     for (let h = 0; h < A; h++) {
       let x = p[o.BH + h];
       for (let i = 13; i >= 0; i--) x += p[h * 14 + i] * vals[i];
-      for (let j = 0; j < A; j++) {
-        const gate = integ[j] === 0 ? 0 : prev[j];
-        x += p[o.REC + h * H + j] * gate;
+      if (recurrent) {
+        for (let j = 0; j < A; j++) {
+          const gate = integ[j] === 0 ? 0 : prev[j];
+          x += p[o.REC + h * H + j] * gate;
+        }
       }
       let a = Math.tanh(x);
       a = integ[h] === 0 ? 0 : a * integ[h];
@@ -118,7 +124,7 @@ const VARIANTS = {
       turn += p[o.HO + h] * next[h];
       thrust += p[o.HO + H + h] * next[h];
     }
-    return { outputs: [Math.tanh(turn), 1 / (1 + Math.exp(-thrust))], state: { h: next, t: state.t + 1 } };
+    return { outputs: [Math.tanh(turn), 1 / (1 + Math.exp(-thrust))], state: recurrent ? { h: next, t: state.t + 1 } : null };
   },
 
   /* Disabled-source leakage: a fully disabled source still contributes its stored value. */
@@ -171,7 +177,7 @@ const VARIANTS = {
   /* Excessive clearing: a global clear destroys healthy history. */
   clearAll(kindId, p, state, vals, dev) {
     const r = step(kindId, p, state, vals, dev);
-    return { outputs: r.outputs, state: { h: new Float64Array(kindOf(kindId).H), t: r.state.t } };
+    return { outputs: r.outputs, state: r.state ? { h: new Float64Array(kindOf(kindId).H), t: r.state.t } : null };
   },
 
   /* Shrink/grow resurrection: inactive slots carry their previous values forward. */
@@ -231,7 +237,10 @@ function kindOf(kindId) {
   return getKind(kindId);
 }
 
-/** The acceptance predicate: exact agreement of outputs and state, through actual execution. */
+/**
+ * The acceptance predicate: exact agreement of outputs and state, through actual execution. A
+ * stateless kind carries no state on either side, so a null state is compared with a null state.
+ */
 function compareRun(variant, frames) {
   let mismatches = 0;
   let firstMismatch = null;
@@ -240,24 +249,34 @@ function compareRun(variant, frames) {
     if (variant !== 'noop' && typeof VARIANTS[variant] !== 'function') fail('COG-A00-PLANT', 'unknown variant ' + variant);
     const impl = variant === 'noop' ? noop : VARIANTS[variant];
     const got = impl(f.kindId, f.params, f.state, f.values, f.dev);
-    if (!got || !got.state) {
+    if (!got || typeof got !== 'object' || !Array.isArray(got.outputs)) {
+      mismatches++;
+      if (!firstMismatch) firstMismatch = { frame: f.kindId + '/A' + f.dev.A, reason: 'no result' };
+      continue;
+    }
+    if (want.state !== null && got.state === undefined) {
       mismatches++;
       if (!firstMismatch) firstMismatch = { frame: f.kindId + '/A' + f.dev.A, reason: 'no state' };
       continue;
     }
     const sameOutputs = Object.is(want.outputs[0], got.outputs[0]) && Object.is(want.outputs[1], got.outputs[1]);
-    let sameState = want.state.h.length === got.state.h.length && want.state.t === got.state.t;
-    if (sameState) {
-      for (let h = 0; h < want.state.h.length; h++) if (!Object.is(want.state.h[h], got.state.h[h])) { sameState = false; break; }
+    let sameState = true;
+    if (want.state === null) sameState = got.state === null;
+    else if (!got.state) sameState = false;
+    else {
+      sameState = want.state.h.length === got.state.h.length && want.state.t === got.state.t;
+      if (sameState) {
+        for (let h = 0; h < want.state.h.length; h++) if (!Object.is(want.state.h[h], got.state.h[h])) { sameState = false; break; }
+      }
     }
-    if (got.state.h === f.state.h) {
+    if (got.state && f.state && got.state.h === f.state.h) {
       mismatches++;
       if (!firstMismatch) firstMismatch = { frame: f.kindId + '/A' + f.dev.A, reason: 'the result aliases the caller state' };
       continue;
     }
     if (!sameOutputs || !sameState) {
       mismatches++;
-      if (!firstMismatch) firstMismatch = { frame: f.kindId + '/A' + f.dev.A, outputs: [want.outputs[0], got.outputs[0]], row0: [want.state.h[0], got.state.h[0]] };
+      if (!firstMismatch) firstMismatch = { frame: f.kindId + '/A' + f.dev.A, outputs: [want.outputs[0], got.outputs[0]], row0: want.state ? [want.state.h[0], got.state && got.state.h[0]] : null };
     }
   }
   return { mismatches, firstMismatch, frames: frames.length };

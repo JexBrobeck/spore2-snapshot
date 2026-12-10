@@ -324,6 +324,124 @@ group('A00-08 rejection families', sub => {
   });
 });
 
+group('A00-08 integrity capture', sub => {
+  const base = () => ({ kindId: 'B1-8', params: params('B1-8', 41), state: { h: new Float64Array(8), t: 0 }, development: dev('B1-8') });
+  const open = n => new Array(n).fill(1);
+  const refuses = (label, integrity) => {
+    for (const mode of ['build', 'validate']) {
+      const input = base();
+      input.integrity = integrity;
+      try {
+        if (mode === 'build') persist.build(input);
+        else {
+          const rec = persist.build(base());
+          rec.integrity = integrity;
+          persist.validate(rec);
+        }
+      } catch (e) {
+        need(e.code === 'COG-A00-MASK', 'COG-A00-CODE', label + ' via ' + mode + ' gave ' + String(e.code));
+        metric(state, 'ordinaryRejections');
+        continue;
+      }
+      fail('COG-A00-MASK', label + ' via ' + mode + ' was accepted');
+    }
+  };
+  sub('numeric strings are refused before typed-array conversion', () => {
+    refuses('numeric strings', open(8).map(v => String(v)));
+  });
+  sub('null, booleans and nonfinite entries are refused', () => {
+    refuses('null entry', [null, 1, 1, 1, 1, 1, 1, 1]);
+    refuses('boolean entry', [true, 1, 1, 1, 1, 1, 1, 1]);
+    refuses('NaN entry', [NaN, 1, 1, 1, 1, 1, 1, 1]);
+    refuses('Infinity entry', [Infinity, 1, 1, 1, 1, 1, 1, 1]);
+  });
+  sub('out-of-range numbers are refused', () => {
+    refuses('negative entry', [-0.5, 1, 1, 1, 1, 1, 1, 1]);
+    refuses('entry above one', [1.5, 1, 1, 1, 1, 1, 1, 1]);
+  });
+  sub('an ordinary array of valid numbers is accepted and captured once', () => {
+    const input = base();
+    input.integrity = [0, 1, 1, 1, 1, 1, 1, 1];
+    const rec = persist.build(input);
+    need(Array.isArray(rec.integrity) && rec.integrity.length === 8, 'COG-A00-MASK', 'captured integrity is not a plain array');
+    need(Object.is(rec.integrity[0], 0) && Object.is(rec.integrity[1], 1), 'COG-A00-MASK', 'captured values differ');
+    persist.validate(rec);
+    const back = persist.fromJSON(persist.toJSON(rec));
+    need(Object.is(back.record.integrity[0], 0), 'COG-A00-MASK', 'a loaded record lost its mask');
+    metric(state, 'integrityCaptures', 3);
+  });
+  sub('a stored record whose integrity holds numeric strings is refused', () => {
+    const rec = persist.build(base());
+    const bad = JSON.parse(JSON.stringify(rec));
+    bad.integrity = bad.integrity.map(String);
+    try {
+      persist.validate(bad);
+    } catch (e) {
+      need(e.code === 'COG-A00-MASK', 'COG-A00-CODE', String(e.code));
+      metric(state, 'ordinaryRejections');
+      return;
+    }
+    fail('COG-A00-MASK', 'a record with numeric-string integrity was accepted');
+  });
+  sub('evaluation uses the captured mask, not a second read of the caller array', () => {
+    const k = getKind('B1-8');
+    const p = params('B1-8', 42);
+    const st = { h: new Float64Array(8).fill(0.25), t: 0 };
+    const v = values(9);
+    const full = new Float64Array(8).fill(1);
+    const want = evaluate('B1-8', p, st, v, { A: 8, integrity: full });
+    let reads = 0;
+    const mask = {};
+    Object.defineProperty(mask, 'length', { value: 8 });
+    for (let i = 0; i < 8; i++) Object.defineProperty(mask, String(i), { get() { reads++; return reads <= 8 ? 1 : 0; } });
+    const got = evaluate('B1-8', p, st, v, { A: 8, integrity: mask });
+    need(reads === 8, 'COG-A00-MASK', 'the mask was read ' + reads + ' times');
+    need(Object.is(got.outputs[0], want.outputs[0]) && Object.is(got.outputs[1], want.outputs[1]), 'COG-A00-NUM', 'evaluation observed a different mask than the one validated');
+    for (let h = 0; h < 8; h++) need(Object.is(got.state.h[h], want.state.h[h]), 'COG-A00-NUM', 'state slot ' + h);
+    void k;
+  });
+});
+
+group('A00-08 active width authority', sub => {
+  sub('loading reconstructs the complete developmental descriptor and activeHidden once', () => {
+    const k = getKind('B1-8');
+    const p = params('B1-8', 43);
+    const d = dev('B1-8');
+    d.activeHidden = 6;
+    const initial = { h: new Float64Array(8).fill(0.2), t: 2 };
+    const rec = persist.build({ kindId: 'B1-8', params: p, state: initial, development: d });
+    need(rec.activeHidden === 6, 'COG-A00-A', 'record activeHidden ' + rec.activeHidden);
+    need(rec.development.activeHidden === undefined, 'COG-A00-CONTRACT', 'activeHidden is duplicated inside the development block');
+    const back = persist.fromJSON(persist.toJSON(rec));
+    need(back.record.activeHidden === 6, 'COG-A00-A', 'loaded activeHidden ' + back.record.activeHidden);
+    need(back.record.development.contractId === 'matched-solitary', 'COG-A00-CONTRACT', 'loaded contract id');
+    need(back.record.development.contractVersion === 1, 'COG-A00-CONTRACT', 'loaded contract version');
+    need(Array.isArray(back.record.development.allowedSensors) && back.record.development.allowedSensors.length === 14, 'COG-A00-CONTRACT', 'loaded sensor contract');
+    need(back.record.development.traceSpanSeconds === 5 && back.record.development.social === 0, 'COG-A00-CONTRACT', 'loaded span or social capability');
+    let a = initial;
+    let b = { h: Float64Array.from(back.state.h), t: back.state.t };
+    for (let step = 0; step < 4; step++) {
+      const v = values(70 + step);
+      const ra = evaluate('B1-8', p, a, v, { A: rec.activeHidden, integrity: Float64Array.from(rec.integrity) });
+      const rb = evaluate('B1-8', back.params, b, v, { A: back.record.activeHidden, integrity: back.integrity });
+      need(Object.is(ra.outputs[0], rb.outputs[0]) && Object.is(ra.outputs[1], rb.outputs[1]), 'COG-A00-NUM', 'continuation output step ' + step);
+      for (let h = 0; h < k.H; h++) need(Object.is(ra.state.h[h], rb.state.h[h]), 'COG-A00-NUM', 'continuation state step ' + step + ' slot ' + h);
+      a = ra.state;
+      b = rb.state;
+    }
+    metric(state, 'activeWidthContinuations', 4);
+  });
+  sub('the restored active width changes the continuation, so it is consumed', () => {
+    const p = params('B1-8', 44);
+    const st = { h: new Float64Array(8).fill(0.3), t: 0 };
+    const v = values(80);
+    const mask = new Float64Array(8).fill(1);
+    const narrow = evaluate('B1-8', p, st, v, { A: 6, integrity: mask });
+    const wide = evaluate('B1-8', p, st, v, { A: 8, integrity: mask });
+    need(!Object.is(narrow.outputs[0], wide.outputs[0]) || !Object.is(narrow.outputs[1], wide.outputs[1]), 'COG-A00-A', 'the active width made no difference to the continuation');
+  });
+});
+
 plant('A00-08 plants', 'unsafe counter', 'COG-A00-COUNTER', () => {
   const p = params('B1-8', 9);
   const rec = persist.build({ kindId: 'B1-8', params: p, state: { h: new Float64Array(8), t: 3 }, development: dev('B1-8') });

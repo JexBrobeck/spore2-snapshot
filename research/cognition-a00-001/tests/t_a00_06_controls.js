@@ -1,52 +1,60 @@
 /* A00-06 — numerical controls.
- * Each plant is an actually altered implementation, run against the production oracle on the same
- * battery. A plant must produce at least one detectable mismatch; the unaltered evaluator must
- * produce none, or the harness itself is broken.
+ * The scale, bias and order plants are the executable variants from lib/plants.js, driven against
+ * the production oracle on the same battery with the same predicate as the positive case. The
+ * unaltered variant (the no-op) must match everywhere and receives no plant credit. No private
+ * shadow evaluator earns mutation credit here.
  */
 'use strict';
-const { makeRun, finish, outPath, need, fail } = require('./lib');
+const { makeRun, finish, outPath, need, fail, metric } = require('./lib');
 const { evaluate } = require('../lib/evaluator');
 const { getKind } = require('../lib/registry');
-const { offsets } = require('../lib/layout');
 const { makeOracles } = require('../lib/oracle');
+const plants = require('../lib/plants');
 const battery = require('../lib/battery');
 
 const { state, group, plant } = makeRun('A00-06');
+state.defects = [];
 const oracles = makeOracles();
 const kind = getKind('B0-8');
-const o = offsets(kind.H);
+const integrity = new Float64Array(kind.H).fill(1);
 
 function cases(n) {
   const list = [];
   for (let k = 0; k < n; k++) {
     const c = battery.makeCase(6, 'f64', k, kind.parameterCount);
-    list.push({ w: Float64Array.from(c.w), values: Float64Array.from(c.values) });
+    list.push({ k, w: Float64Array.from(c.w), values: Float64Array.from(c.values) });
   }
   return list;
 }
 
-/** Count exact-pair mismatches between an altered implementation and the production oracle. */
-function mismatches(fn, list) {
+const list = cases(50);
+
+/** Exact output-pair comparison against the production oracle, through actual execution. */
+function mismatches(fn, sample) {
   let n = 0;
-  for (const c of list) {
+  let first = null;
+  for (const c of sample) {
     const prod = oracles.run(c.w, c.values, 6).brainRun;
-    const got = fn(c.w, c.values);
-    if (!Object.is(got[0], prod[0]) || !Object.is(got[1], prod[1])) n++;
+    const got = fn('B0-8', c.w, null, c.values, { A: 6, integrity }).outputs;
+    if (!Object.is(got[0], prod[0]) || !Object.is(got[1], prod[1])) {
+      n++;
+      if (!first) first = { case: c.k, category: battery.category(c.k), want: [prod[0], prod[1]], got: [got[0], got[1]] };
+    }
   }
-  return n;
+  return { n, first };
 }
 
-const list = cases(50);
-const integrity = new Float64Array(kind.H).fill(1);
-
 group('A00-06 unaltered implementation', sub => {
-  sub('the real evaluator matches the oracle on all 50 cases', () => {
-    const n = mismatches((w, v) => evaluate('B0-8', w, null, v, { A: 6, integrity }).outputs, list);
-    need(n === 0, 'COG-A00-PLANT', 'the unaltered evaluator reported ' + n + ' mismatches');
+  sub('the real evaluator matches the production oracle on all 50 cases', () => {
+    const r = mismatches(plants.noop, list);
+    need(r.n === 0, 'COG-A00-PLANT', 'the unaltered evaluator reported ' + r.n + ' mismatches');
   });
-});
-
-group('A00-06 altered implementations', sub => {
+  sub('the no-op control passes and is not credited as a detection', () => {
+    const r = mismatches(plants.noop, list);
+    need(r.n === 0, 'COG-A00-PLANT', 'the no-op control reported ' + r.n + ' mismatches');
+    metric(state, 'noopControls', 1);
+    metric(state, 'noopControlsDetected', 0);
+  });
   sub('opposite-sign inputs are present in the sample', () => {
     let found = false;
     for (const c of list) if (c.values[0] > 0 && c.values[1] < 0) found = true;
@@ -54,41 +62,16 @@ group('A00-06 altered implementations', sub => {
   });
 });
 
-function altered(kindOf) {
-  return (w, values) => {
-    /* a small separate implementation, altered on purpose */
-    const p = Float64Array.from(w);
-    if (kindOf === 'scale') for (let h = 0; h < 8; h++) p[o.BH + h] *= 1 + 2 ** -52;
-    if (kindOf === 'bias') p[o.BO] += 2 ** -52;
-    const hidden = new Float64Array(8);
-    for (let h = 0; h < 6; h++) {
-      let x = p[o.BH + h];
-      if (kindOf === 'order') {
-        for (let i = 13; i >= 0; i--) x += p[h * 14 + i] * values[i];
-      } else {
-        for (let i = 0; i < 14; i++) x += p[h * 14 + i] * values[i];
-      }
-      hidden[h] = Math.tanh(x);
-    }
-    let turn = p[o.BO], thrust = p[o.BO2];
-    for (let h = 0; h < 8; h++) {
-      turn += p[o.HO + h] * hidden[h];
-      thrust += p[o.HO + 8 + h] * hidden[h];
-    }
-    return [Math.tanh(turn), 1 / (1 + Math.exp(-thrust))];
-  };
-}
-
-for (const [label, code, kindOf] of [['scale', 'COG-A00-NUM', 'scale'], ['bias', 'COG-A00-NUM', 'bias'], ['sum order', 'COG-A00-NUM', 'order']]) {
-  plant('A00-06 plants', label, code, () => {
-    const n = mismatches(altered(kindOf), list);
-    if (n > 0) throw Object.assign(new Error(code + ': ' + label + ' plant detected in ' + n + ' of 50 cases'), { code });
-  });
-}
-
-plant('A00-06 plants', 'a plant that changes nothing', 'COG-A00-PLANT', () => {
-  const n = mismatches(altered('none'), list);
-  if (n === 0) throw Object.assign(new Error('COG-A00-PLANT: an unaltered plant passed its test'), { code: 'COG-A00-PLANT' });
+group('A00-06 executable variants', sub => {
+  for (const name of ['scale', 'bias', 'order']) {
+    plant('A00-06 plants', name, 'COG-A00-NUM', () => {
+      const r = mismatches(plants.VARIANTS[name], list);
+      if (r.n === 0) throw Object.assign(new Error('COG-A00-PLANT: ' + name + ' survived the exact predicate'), { code: 'COG-A00-PLANT' });
+      state.defects.push({ variant: name, module: 'lib/plants.js', detectedPairs: r.n, first: r.first });
+      metric(state, 'implementationMutations');
+      throw Object.assign(new Error('COG-A00-NUM: ' + name + ' variant detected in ' + r.n + ' of 50 output pairs'), { code: 'COG-A00-NUM' });
+    });
+  }
 });
 
 finish(state, outPath('a00-06.json'));

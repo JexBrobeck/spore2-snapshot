@@ -136,32 +136,87 @@ group('A00-07 budgets and distinct loci', sub => {
   });
 });
 
-plant('A00-07 plants', 'architecture id in a shared key', 'COG-A00-SHARED-KEY', () => {
-  const a = rng.draw('ff-shared', 0, 0, 0, ['in', 0, 0], 'decision', 'B0-8');
-  const b = rng.draw('ff-shared', 0, 0, 0, ['in', 0, 0], 'decision', 'B1-8');
-  if (a !== b) throw Object.assign(new Error('COG-A00-SHARED-KEY: architecture id split a shared key'), { code: 'COG-A00-SHARED-KEY' });
-});
+const RNG = require.resolve('../lib/locus-rng');
+const { loadAltered } = require('./plant-source');
+state.defects = [];
 
-plant('A00-07 plants', 'sequential cursor', 'COG-A00-ORDER', () => {
-  const order = rng.lociOf('B1-8');
-  const seq = list => {
-    let s = 31;
-    const out = new Map();
-    for (const locus of list) {
-      s = (s * 1664525 + 1013904223) >>> 0;
-      out.set(JSON.stringify(locus), s / 4294967296);
-    }
-    return out;
-  };
-  const forward = seq(order);
-  const reversed = seq(order.slice().reverse());
-  for (const [k, v] of forward) {
-    if (!Object.is(v, reversed.get(k))) throw Object.assign(new Error('COG-A00-ORDER: a cursor gives one locus two values'), { code: 'COG-A00-ORDER' });
+/** Order independence: one locus keeps one value when the locus order changes. */
+function orderIndependence(impl, kindId, proposal) {
+  const order = impl.lociOf(kindId);
+  const forward = impl.draws(kindId, proposal, order);
+  const reversed = impl.draws(kindId, proposal, order.slice().reverse());
+  if (forward.size !== reversed.size) fail('COG-A00-ORDER', 'a locus count changed with the order');
+  for (const [key, va] of forward) {
+    if (!reversed.has(key)) fail('COG-A00-ORDER', 'a locus disappeared when the order changed');
+    const vb = reversed.get(key);
+    if (!Object.is(va[0], vb[0]) || !Object.is(va[1], vb[1])) fail('COG-A00-ORDER', 'one locus received two values when the order changed');
   }
+  return forward.size;
+}
+
+/** Distinct addressing: the same locus in two proposals must not share one key. */
+function distinctProposalKeys(impl, kindId) {
+  const own = impl.draws(kindId, 0);
+  const other = impl.draws(kindId, 1);
+  if (own.size !== other.size) fail('COG-A00-SHARED-KEY', 'proposal 1 has ' + other.size + ' keys, proposal 0 has ' + own.size);
+  const shared = [];
+  for (const key of own.keys()) if (other.has(key)) shared.push(key);
+  if (shared.length) fail('COG-A00-SHARED-KEY', 'proposal 1 reused ' + shared.length + ' keys from proposal 0');
+  return own.size;
+}
+
+group('A00-07 order independence and distinct addressing', sub => {
+  sub('the unaltered implementation keeps one value per locus under a reversed order', () => {
+    for (const id of ['B0-8', 'B1-8', 'F12']) need(orderIndependence(rng, id, 0) > 0, 'COG-A00-ORDER', id);
+  });
+  sub('the unaltered implementation gives each proposal its own keys', () => {
+    for (const id of ['B0-8', 'B1-8']) need(distinctProposalKeys(rng, id) === rng.eligibleLoci(id).length, 'COG-A00-SHARED-KEY', id);
+  });
+  sub('the no-op variant passes both predicates and earns no detection', () => {
+    const noop = loadAltered(RNG, []);
+    need(noop.edits === 0 && noop.sourceSha256 === noop.originalSha256, 'COG-A00-PLANT', 'the no-op changed the source');
+    for (const id of ['B0-8', 'B1-8']) {
+      orderIndependence(noop.exports, id, 0);
+      distinctProposalKeys(noop.exports, id);
+    }
+    metric(state, 'rngNoopRuns', 2);
+  });
 });
 
-plant('A00-07 plants', 'frozen mutation', 'COG-A00-FROZEN', () => {
-  rng.assertFrozenDraw('B1-Z', ['rec', 1, 1]);
+group('A00-07 executable randomness defects', sub => {
+  const rejects = (label, code, edits, predicate) => {
+    const bad = loadAltered(RNG, edits);
+    let first = null;
+    try {
+      predicate(bad.exports);
+    } catch (e) {
+      first = e;
+    }
+    if (!first) throw Object.assign(new Error(code + ': ' + label + ' survived its predicate'), { code: 'COG-A00-PLANT' });
+    state.defects.push({ label, code: first.code, edits: bad.edits, sourceSha256: bad.sourceSha256, originalSha256: bad.originalSha256 });
+    metric(state, 'rngImplementationMutations');
+    throw Object.assign(new Error(first.code + ': ' + label + ' detected'), { code: first.code });
+  };
+  plant('A00-07 plants', 'sequential cursor', 'COG-A00-ORDER', () => rejects('sequential cursor', 'COG-A00-ORDER', [
+    { before: 'function draw(role, rep, gen, proposal, locus, lane, arch) {', after: 'let CURSOR = 0;\nfunction draw(role, rep, gen, proposal, locus, lane, arch) {' },
+    { before: '  return variate(sha256(keyBytes(role, rep, gen, proposal, locus, lane, arch)));', after: '  return variate(sha256(keyBytes(role, rep, gen, proposal, locus, lane, arch + ":cursor" + (++CURSOR))));' }
+  ], impl => { for (const id of ['B0-8', 'B1-8']) orderIndependence(impl, id, 0); }));
+  plant('A00-07 plants', 'proposal key reuse', 'COG-A00-SHARED-KEY', () => rejects('proposal key reuse', 'COG-A00-SHARED-KEY', [
+    { before: '  const parts = [DOMAIN, PROTOCOL, role, rep, gen, proposal, locus, lane, arch];', after: '  const parts = [DOMAIN, PROTOCOL, role, rep, gen, 0, locus, lane, arch];' }
+  ], impl => { for (const id of ['B0-8', 'B1-8']) distinctProposalKeys(impl, id); }));
+});
+
+group('A00-07 frozen block refusal', sub => {
+  sub('a draw from the frozen B1-Z block is refused', () => {
+    try {
+      rng.assertFrozenDraw('B1-Z', ['rec', 1, 1]);
+    } catch (e) {
+      need(e.code === 'COG-A00-FROZEN', 'COG-A00-CODE', String(e.code));
+      metric(state, 'ordinaryRejections');
+      return;
+    }
+    fail('COG-A00-FROZEN', 'a frozen recurrent draw was accepted');
+  });
 });
 
 finish(state, outPath('a00-07.json'));

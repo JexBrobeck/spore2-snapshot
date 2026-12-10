@@ -24,6 +24,28 @@ function normalizeZero(v) {
   return Object.is(v, -0) ? 0 : v;
 }
 
+/**
+ * One validated capture of an integrity array. Every entry is inspected as it is stored, so a
+ * numeric string, a null, a boolean, a nonfinite value or an out-of-range number is refused before
+ * any typed-array conversion can coerce it. An ordinary array of valid numbers stays acceptable.
+ * The returned plain array is the only copy the caller may use.
+ */
+function captureIntegrity(source, H, label) {
+  if (!source || typeof source.length !== 'number') fail('COG-A00-MASK', label + ' is not an array-like value');
+  if (source.length !== H) fail('COG-A00-MASK', label + ' has ' + source.length + ' entries, expected ' + H);
+  const out = [];
+  for (let i = 0; i < H; i++) {
+    const v = source[i];
+    if (typeof v !== 'number') {
+      fail('COG-A00-MASK', label + '[' + i + '] is ' + (v === null ? 'null' : typeof v) + ', not a number');
+    }
+    if (!Number.isFinite(v)) fail('COG-A00-MASK', label + '[' + i + '] is not finite');
+    if (v < 0 || v > 1) fail('COG-A00-MASK', label + '[' + i + '] is outside 0..1 (' + v + ')');
+    out.push(v);
+  }
+  return out;
+}
+
 function checkIntegrity(values, H, label) {
   if (!values || values.length !== H) fail('COG-A00-MASK', label + ' has ' + (values && values.length) + ' entries, expected ' + H);
   for (let i = 0; i < H; i++) {
@@ -71,8 +93,10 @@ function inspect(input) {
     rawParams.push(v);
   }
   const H = kind.H;
-  const integ = integrity === undefined || integrity === null ? new Array(H).fill(1) : Array.from(integrity);
-  checkIntegrity(Float64Array.from(integ), H, 'integrity');
+  /* An absent integrity array declares a fully active mask; a supplied one is captured once. */
+  const integ = integrity === undefined || integrity === null
+    ? new Array(H).fill(1)
+    : captureIntegrity(integrity, H, 'integrity');
 
   let captured = null;
   if (kind.recurrence) {
@@ -140,8 +164,7 @@ function validate(record) {
       if (Math.fround(record.params[i]) !== record.params[i]) fail('COG-A00-PRECISION', 'parameter ' + i + ' is not representable as declared f32');
     }
   }
-  if (!Array.isArray(record.integrity) || record.integrity.length !== kind.H) fail('COG-A00-MASK', 'integrity length');
-  checkIntegrity(Float64Array.from(record.integrity), kind.H, 'integrity');
+  captureIntegrity(record.integrity, kind.H, 'integrity');
   if (!Number.isInteger(record.activeHidden) || record.activeHidden < 1 || record.activeHidden > kind.H) fail('COG-A00-A', 'activeHidden ' + String(record.activeHidden));
   if (!record.development || typeof record.development.contractId !== 'string') fail('COG-A00-CONTRACT', 'development contract missing');
   if (!CONTRACTS.includes(record.development.contractId)) fail('COG-A00-CONTRACT', 'unregistered development contract ' + record.development.contractId);
@@ -193,11 +216,12 @@ function fromJSON(text) {
   const rec = JSON.parse(text);
   const kind = validate(rec);
   const params = rec.precision === 'f32' ? Float32Array.from(rec.params) : Float64Array.from(rec.params);
+  const integrity = captureIntegrity(rec.integrity, kind.H, 'integrity');
   return {
     record: rec,
     kind,
     params,
-    integrity: Float64Array.from(rec.integrity),
+    integrity: Float64Array.from(integrity),
     state: rec.state ? { h: Float64Array.from(rec.state.h), t: rec.state.t } : null
   };
 }
@@ -215,4 +239,4 @@ function assertResumable(record) {
   return true;
 }
 
-module.exports = { RECORD_VERSION, F32_MAX, CONTRACTS, MAX_SPAN, inspect, build, validate, toJSON, fromJSON, genomeOnly, assertResumable, normalizeZero };
+module.exports = { RECORD_VERSION, F32_MAX, CONTRACTS, MAX_SPAN, inspect, build, validate, toJSON, fromJSON, genomeOnly, assertResumable, normalizeZero, captureIntegrity };

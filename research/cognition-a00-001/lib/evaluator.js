@@ -43,14 +43,21 @@ function checkParams(kind, params, declaredPrecision) {
   return true;
 }
 
+/**
+ * Validate the mask and return the one captured copy. The arithmetic below reads only that copy, so
+ * a getter or a second array cannot show evaluation a different mask than the one validated.
+ */
 function checkIntegrity(kind, integrity) {
   if (!integrity || typeof integrity.length !== 'number') fail('COG-A00-MASK', 'integrity is not an array-like value');
   if (integrity.length !== kind.H) fail('COG-A00-MASK', 'integrity has ' + integrity.length + ' entries, expected ' + kind.H);
-  for (let h = 0; h < integrity.length; h++) {
+  const captured = new Float64Array(kind.H);
+  for (let h = 0; h < kind.H; h++) {
     const v = integrity[h];
     if (!isNum(v)) fail('COG-A00-MASK', 'integrity ' + h + ' is not finite');
     if (v < 0 || v > 1) fail('COG-A00-MASK', 'integrity ' + h + ' is outside 0..1 (' + v + ')');
+    captured[h] = v;
   }
+  return captured;
 }
 
 function checkInputs(values) {
@@ -95,7 +102,7 @@ function evaluate(kindId, params, state, values, dev) {
   checkActive(kind, cfg.A);
   checkParams(kind, params, cfg.precision);
   checkInputs(values);
-  checkIntegrity(kind, cfg.integrity);
+  const integrity = checkIntegrity(kind, cfg.integrity);
   if (kind.recurrence) checkState(kind, state, 'start');
   else if (state !== null && state !== undefined) {
     /* B0 is stateless in the new contract: a state may be supplied for the shared interface,
@@ -107,7 +114,6 @@ function evaluate(kindId, params, state, values, dev) {
   const A = cfg.A;
   const H = kind.H;
   const o = offsets(H);
-  const integrity = cfg.integrity;
   const prev = kind.recurrence ? state.h : null;
   const next = new Float64Array(H);
   let ops = 0;

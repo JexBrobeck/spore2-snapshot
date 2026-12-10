@@ -2,12 +2,16 @@
  * width-aware state and mask, and refusal of short, extra, truncated or inherited-key kinds.
  */
 'use strict';
-const { makeRun, finish, outPath, need, fail } = require('./lib');
+const { makeRun, finish, outPath, need, fail, metric } = require('./lib');
 const { evaluate } = require('../lib/evaluator');
 const { getKind, kinds, descriptor } = require('../lib/registry');
-const { counts, offsets, assertLayout, locusIndex } = require('../lib/layout');
+const layout = require('../lib/layout');
+const { counts, offsets, assertLayout, locusIndex } = layout;
+const { loadAltered } = require('./plant-source');
+const LAYOUT = require.resolve('../lib/layout');
 
 const { state, group, plant } = makeRun('A00-03');
+state.defects = [];
 const expectCounts = { 'B0-8': 138, 'B1-8': 202, 'R6': 140, 'F12': 206, 'B1-Z': 202 };
 
 group('A00-03 counts and offsets', sub => {
@@ -118,18 +122,63 @@ group('A00-03 rejection', sub => {
   });
 });
 
-group('A00-03 plants', sub => {
-  plant('A00-03 plants', 'wrong stride', 'COG-A00-STRIDE', () => {
-    const k = { stride: 15 };
-    need(k.stride === 14, 'COG-A00-STRIDE', 'stride 15');
+/**
+ * The unchanged positive layout predicate. A plant is detected only when this same predicate fails
+ * for the named reason on an actually altered layout module.
+ */
+function layoutPredicate(impl, id) {
+  const k = getKind(id);
+  const c = impl.counts(k.H, k.recurrence);
+  const o = impl.offsets(k.H);
+  need(c.ff === 17 * k.H + 2, 'COG-A00-STRIDE', id + ' feed-forward count ' + c.ff);
+  need(c.total === expectCounts[id], 'COG-A00-STRIDE', id + ' total ' + c.total);
+  need(k.parameterCount === c.total, 'COG-A00-STRIDE', id + ' registry ' + k.parameterCount + ' vs ' + c.total);
+  need(o.BH === 14 * k.H, 'COG-A00-STRIDE', id + ' bias offset ' + o.BH);
+  need(o.HO === 15 * k.H, 'COG-A00-STRIDE', id + ' turn offset ' + o.HO);
+  need(o.BO === 17 * k.H, 'COG-A00-STRIDE', id + ' output bias offset ' + o.BO);
+  need(o.REC === 17 * k.H + 2, 'COG-A00-STRIDE', id + ' recurrence offset ' + o.REC);
+  const last = impl.locusIndex(id, ['in', k.H - 1, 13]);
+  need(last === (k.H - 1) * 14 + 13, 'COG-A00-STRIDE', id + ' last input locus ' + last);
+  impl.assertLayout(id);
+  return c.total;
+}
+
+group('A00-03 layout implementation', sub => {
+  sub('the unaltered layout implementation passes the positive predicate for every kind', () => {
+    for (const id of kinds()) need(layoutPredicate(layout, id) === expectCounts[id], 'COG-A00-STRIDE', id);
+    metric(state, 'layoutPredicateRuns', kinds().length);
   });
-  plant('A00-03 plants', 'silent F12 truncation', 'COG-A00-LEN', () => {
-    const f = getKind('F12');
-    const b = getKind('B0-8');
-    const full = new Float64Array(f.parameterCount);
-    const trunc = Float64Array.from(full.slice(0, b.parameterCount));
-    evaluate('F12', trunc, null, new Float64Array(14), { A: 12, integrity: new Float64Array(12).fill(1) });
+  sub('the no-op variant passes and earns no plant credit', () => {
+    const noop = loadAltered(LAYOUT, []);
+    need(noop.edits === 0 && noop.sourceSha256 === noop.originalSha256, 'COG-A00-PLANT', 'the no-op changed the source');
+    for (const id of kinds()) layoutPredicate(noop.exports, id);
+    metric(state, 'layoutNoopRuns', kinds().length);
   });
+});
+
+group('A00-03 executable layout defects', sub => {
+  const detection = (label, code, edits) => {
+    const bad = loadAltered(LAYOUT, edits);
+    let first = null;
+    try {
+      for (const id of kinds()) layoutPredicate(bad.exports, id);
+    } catch (e) {
+      first = e;
+    }
+    if (!first) throw Object.assign(new Error(code + ': ' + label + ' survived the layout predicate'), { code: 'COG-A00-PLANT' });
+    state.defects.push({ label, code: first.code, edits: bad.edits, sourceSha256: bad.sourceSha256, originalSha256: bad.originalSha256 });
+    metric(state, 'layoutImplementationMutations');
+    throw Object.assign(new Error(first.code + ': ' + label + ' detected by the layout predicate'), { code: first.code });
+  };
+  plant('A00-03 plants', 'feed-forward stride 17H+1', 'COG-A00-STRIDE', () => detection('stride', 'COG-A00-STRIDE', [
+    { before: 'const ff = 17 * H + 2;', after: 'const ff = 17 * H + 1;' }
+  ]));
+  plant('A00-03 plants', 'output-bias offset shifted by one', 'COG-A00-STRIDE', () => detection('output-bias offset', 'COG-A00-STRIDE', [
+    { before: 'BO: (NI + 3) * H,', after: 'BO: (NI + 3) * H + 1,' }
+  ]));
+  plant('A00-03 plants', 'input-to-hidden stride 14H+1', 'COG-A00-STRIDE', () => detection('input stride', 'COG-A00-STRIDE', [
+    { before: 'return o.IH + h * NI + i;', after: 'return o.IH + h * (NI + 1) + i;' }
+  ]));
 });
 
 finish(state, outPath('a00-03.json'));
