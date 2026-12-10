@@ -1,0 +1,38 @@
+{
+  "gate": "A00-04",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-04 comparison purposes",
+      "status": "PASS",
+      "subcases": 9,
+      "failures": []
+    },
+    {
+      "name": "A00-04 sequence hashes",
+      "status": "PASS",
+      "subcases": 3,
+      "failures": []
+    },
+    {
+      "name": "A00-04 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-04 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    }
+  ],
+  "subcases": 14,
+  "failures": [],
+  "metrics": {
+    "noInformationControls": 1,
+    "ordinaryRejections": 1
+  },
+  "startedAt": "2026-12-10T03:29:44.487Z",
+  "finishedAt": "2026-12-10T03:29:44.500Z"
+}

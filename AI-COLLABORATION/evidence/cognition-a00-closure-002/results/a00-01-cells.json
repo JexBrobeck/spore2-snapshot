@@ -1,0 +1,159 @@
+{
+  "digests": {
+    "brainRun": "8e6a53505e25f3551b95c916eb9bc64fbcb66b2cefbb8d87fd2d793350b2ac41",
+    "think": "f0e94cf5647735b298692af9bbf9c221e5434721961c83a8b03d74ed1a202e72",
+    "forward": "44acea0d4d8812dc5b2998f3574b52e6f1a692632bab44eff13c6071fd842259"
+  },
+  "files": {
+    "brainRun": "sim.js",
+    "think": "closeup.js",
+    "forward": "persons.js"
+  },
+  "comparisons": 6000,
+  "cells": [
+    {
+      "nh": 3,
+      "precision": "f32",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "mismatches": 0,
+      "firstDiff": null,
+      "maxDiff": {
+        "brainRun": 0,
+        "think": 0,
+        "forward": 0
+      },
+      "hash": "fc37066e300c2fa219eb6f5e091645344b98ab3d5c47d81fd666f156c48ee3f0"
+    },
+    {
+      "nh": 3,
+      "precision": "f64",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "mismatches": 0,
+      "firstDiff": null,
+      "maxDiff": {
+        "brainRun": 0,
+        "think": 0,
+        "forward": 0
+      },
+      "hash": "02ddc3e912691ee73c04d1d329afdae4b4091dcc34d98a0a1a78030efb42cc17"
+    },
+    {
+      "nh": 4,
+      "precision": "f32",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "mismatches": 0,
+      "firstDiff": null,
+      "maxDiff": {
+        "brainRun": 0,
+        "think": 0,
+        "forward": 0
+      },
+      "hash": "a68aa8c3d0bdda3bf3481a249ae931d232d1d3cdf20231f481fff0f1cd9a118c"
+    },
+    {
+      "nh": 4,
+      "precision": "f64",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "mismatches": 0,
+      "firstDiff": null,
+      "maxDiff": {
+        "brainRun": 0,
+        "think": 0,
+        "forward": 0
+      },
+      "hash": "3d80eb61bb11f12229f3fb61bde6a17f3e3acab76302bac218090566ee9d8238"
+    },
+    {
+      "nh": 6,
+      "precision": "f32",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "mismatches": 0,
+      "firstDiff": null,
+      "maxDiff": {
+        "brainRun": 0,
+        "think": 0,
+        "forward": 0
+      },
+      "hash": "f11e9f291587d3815a75447c256315b3f82f40bfc16ba887d85f0e547e74b1bc"
+    },
+    {
+      "nh": 6,
+      "precision": "f64",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "mismatches": 0,
+      "firstDiff": null,
+      "maxDiff": {
+        "brainRun": 0,
+        "think": 0,
+        "forward": 0
+      },
+      "hash": "df4d76eddd9925838e95e088cf48ad2ace49e12981aa90e65f6e8b898508fb58"
+    },
+    {
+      "nh": 8,
+      "precision": "f32",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "mismatches": 0,
+      "firstDiff": null,
+      "maxDiff": {
+        "brainRun": 0,
+        "think": 0,
+        "forward": 0
+      },
+      "hash": "963a6d01c57927659f26747e5eca1f911d8b03702258b393aa8569ded3356e1b"
+    },
+    {
+      "nh": 8,
+      "precision": "f64",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "mismatches": 0,
+      "firstDiff": null,
+      "maxDiff": {
+        "brainRun": 0,
+        "think": 0,
+        "forward": 0
+      },
+      "hash": "402f55d9108ed3a8421661cc4f2757395182d574c1171156c062dbbfc30f8fd2"
+    }
+  ]
+}

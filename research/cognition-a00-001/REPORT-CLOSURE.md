@@ -7,8 +7,8 @@ All earlier pins and published evidence are unchanged.
 
 | Item | Value |
 |---|---|
-| Implementation head | `7ee9c7b44d4efa1c7fc5563bae5e47bb63c4f3a5` |
-| Internal commits | `a9bfc56`, `58f49dd`, `fc7a704`, `7049781`, `7ee9c7b` |
+| Implementation head | `1bf9f90690c52acaaff231ed472aaa2c6a53e00c` |
+| Internal commits | `a9bfc56`, `58f49dd`, `fc7a704`, `7049781`, `7ee9c7b`, `1bf9f90` |
 | Evidence | `AI-COLLABORATION/evidence/cognition-a00-closure-002/results/` (32 files) |
 | Evidence publication | the commit that adds this report and the packet |
 | Run kind | `commit` — clean tree at execution |
