@@ -46,7 +46,8 @@ const publishAt = valueOf('--publish');
 const publishCheck = valueOf('--publish-check');
 const faultTest = flag('--fault-test');
 const regress = flag('--regress-false-green');
-const modeCount = [publishAt, publishCheck, faultTest, regress].filter(v => v !== null && v !== false).length;
+/* A publishing run still executes the suite; only these three modes return early. */
+const modeCount = [publishCheck, faultTest, regress].filter(v => v !== null && v !== false).length;
 
 const root = manifest.ROOT;
 
