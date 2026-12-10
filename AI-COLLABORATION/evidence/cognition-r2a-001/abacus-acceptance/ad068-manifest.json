@@ -1,0 +1,284 @@
+{
+ "protocol": "R2a-independent-acceptance",
+ "directive": "AD-D068",
+ "implementation": "c10076ad5b00058a7738ad0ef351fd56aa6e8d70",
+ "publication": "9bd6b2bd5fbe0d358fca6ab532dce6bfed3874fb",
+ "branch": "research/cognition-r2a-001",
+ "priorEvidence": {
+  "branch": "abacus/cognition-001-r2a-analytical-controls",
+  "sha": "bf43949a0c1e81d324304b0b7b2a25c422968c38"
+ },
+ "runtime": {
+  "node": "v24.23.0",
+  "platform": "win32",
+  "arch": "x64",
+  "crossCheckOnly": true
+ },
+ "submittedPacketRuntime": {
+  "node": "v22.13.0",
+  "v8": "12.4.254.21-node.22",
+  "openssl": "3.0.15+quic",
+  "glibc": null,
+  "runtimeQualified": false
+ },
+ "runs": {
+  "gateRun1": {
+   "exit": 0,
+   "overall": "PASS",
+   "runKind": "commit",
+   "gates": 4,
+   "subcases": 66,
+   "copyVerifiedAfter": true
+  },
+  "gateRun2": {
+   "exit": 0,
+   "same": true
+  },
+  "publish": {
+   "exit": 0,
+   "files": 13
+  },
+  "verify": {
+   "exit": 0,
+   "ok": true,
+   "declared": 13,
+   "actual": 13,
+   "lineEndingsNormalised": []
+  },
+  "probe": {
+   "exit": 0,
+   "status": "PASS",
+   "pass": 15,
+   "fail": 0
+  }
+ },
+ "gates": [
+  {
+   "gate": "R2A-01",
+   "status": "PASS",
+   "subcases": 16
+  },
+  {
+   "gate": "R2A-02",
+   "status": "PASS",
+   "subcases": 27
+  },
+  {
+   "gate": "R2A-03",
+   "status": "PASS",
+   "subcases": 12
+  },
+  {
+   "gate": "R2A-04",
+   "status": "PASS",
+   "subcases": 11
+  }
+ ],
+ "rows": [
+  {
+   "id": "R1",
+   "requirement": "truth balance in every declared cell and paired comparison",
+   "pass": true
+  },
+  {
+   "id": "R2",
+   "requirement": "full-history identity for genuinely matched and no-information controls",
+   "pass": true
+  },
+  {
+   "id": "R3",
+   "requirement": "actual information delivered to the evaluator, including applied masks",
+   "pass": true
+  },
+  {
+   "id": "R4",
+   "requirement": "cue presence, delay indexing and decision boundary",
+   "pass": true
+  },
+  {
+   "id": "R5",
+   "requirement": "no hidden truth access through episode ids, callbacks, metadata, timing, order or random streams",
+   "pass": true
+  },
+  {
+   "id": "R6",
+   "requirement": "policy reset and independent episode state",
+   "pass": true
+  },
+  {
+   "id": "R7",
+   "requirement": "five mutually exclusive terminal outcome categories",
+   "pass": true
+  },
+  {
+   "id": "R8",
+   "requirement": "attempted and overall accuracy denominators",
+   "pass": true
+  },
+  {
+   "id": "R9",
+   "requirement": "random-control assumptions and the reported 0.4063-0.5938 band",
+   "pass": true
+  },
+  {
+   "id": "R10",
+   "requirement": "hand-set recurrent latch and external-trace controls",
+   "pass": true
+  },
+  {
+   "id": "R11",
+   "requirement": "correct source origin of the leakage plants, unchanged predicates, loaded zero-edit no-op",
+   "pass": true
+  },
+  {
+   "id": "R12",
+   "requirement": "actual executable detection of each named defect",
+   "pass": true
+  },
+  {
+   "id": "R13",
+   "requirement": "accepted A00 source preservation",
+   "pass": true
+  },
+  {
+   "id": "R14",
+   "requirement": "full four-gate disposable execution and packet verification",
+   "pass": true
+  },
+  {
+   "id": "R15",
+   "requirement": "every fixture reports PASS or FAIL and a failed fixture is not silently dropped",
+   "pass": true
+  }
+ ],
+ "summary": {
+  "total": 15,
+  "pass": 15,
+  "fail": 0,
+  "failedRows": []
+ },
+ "verdict": "READY",
+ "findings": {
+  "F1": {
+   "p": "P3",
+   "topic": "delivered order is not a paired design; nothing claims it is",
+   "measured": {
+    "oppositeConsecutivePairs": {
+     "1": 50,
+     "4": 76,
+     "16": 62,
+     "64": 68
+    },
+    "pairsPerDelay": 128
+   }
+  },
+  "F2": {
+   "p": "P3",
+   "topic": "no-information control validated in-gate, not through the accepted A00 assertComparison",
+   "measured": {
+    "acceptedValidator": "ACCEPTED at delays 1,4,16,64"
+   }
+  },
+  "F3": {
+   "p": "P2",
+   "topic": "overall accuracy derivable and correct but not reported as a field",
+   "measured": {
+    "allAbstain": {
+     "accuracy": null,
+     "overall": 0,
+     "coverage": 0
+    },
+    "allTimeout": {
+     "accuracy": null,
+     "overall": 0
+    },
+    "mixed": {
+     "accuracy": 0.5,
+     "overall": 0.2,
+     "coverage": 0.4
+    }
+   }
+  },
+  "F4": {
+   "p": "P3",
+   "topic": "band is an expectation band; realised values lie inside",
+   "measured": {
+    "band": [
+     0.40625,
+     0.59375
+    ],
+    "sigma": 0.03125,
+    "n": 256,
+    "realisedRange": [
+     0.4453,
+     0.5469
+    ],
+    "allInBand": 12
+   }
+  },
+  "F5": {
+   "p": "P3",
+   "topic": "latch is a hand-set mechanism control; sign classifies",
+   "measured": {
+    "turnMagnitude": 0.8929415242031501,
+    "accuracy": 1,
+    "params": {
+     "foodA_h0": 4,
+     "ho": 1.5,
+     "rec": 2,
+     "bh": 0
+    }
+   }
+  },
+  "F6": {
+   "p": "P3",
+   "topic": "own probe error: passed the plant record instead of record.exports",
+   "measured": {
+    "fabricatedDetections": 60,
+    "caughtBy": "the no-op control also failed"
+   }
+  }
+ },
+ "corrections": [
+  {
+   "n": 1,
+   "where": "R9 deterministic controls vs stochastic arm"
+  },
+  {
+   "n": 2,
+   "where": "R2 full-history identity"
+  },
+  {
+   "n": 3,
+   "where": "R10 latch through the delay"
+  },
+  {
+   "n": 4,
+   "where": "F-5 sign-based classification"
+  },
+  {
+   "n": 5,
+   "where": "R3 masks applied before evaluation"
+  },
+  {
+   "n": 6,
+   "where": "R8 denominators; gap recorded as F-3"
+  }
+ ],
+ "limitations": [
+  "L-1 Windows cross-check only",
+  "L-2 no competing task engine",
+  "L-3 committed packet on v22.13.0, re-executed on v24.23.0",
+  "L-4 twin audits use 16 fixed indices",
+  "L-5 F-3 is a reporting gap not a wrong number",
+  "L-6 no empirical claim"
+ ],
+ "artifacts": [
+  "AD068-R2A-ACCEPTANCE-REVIEW.md",
+  "ad068-manifest.json",
+  "ad068-probes.json",
+  "ad068-repro.log",
+  "probes/ad068-probes.js",
+  "probes/repro-ad068.sh"
+ ]
+}

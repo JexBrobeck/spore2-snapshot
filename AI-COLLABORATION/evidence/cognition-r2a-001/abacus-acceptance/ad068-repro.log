@@ -1,0 +1,97 @@
+== runtime identity
+{"node":"v24.23.0","platform":"win32","arch":"x64","v8":"13.6.233.17-node.66"}
+== checkout identity
+HEAD=c10076ad5b00058a7738ad0ef351fd56aa6e8d70 dirty=0
+== submitted module hashes
+spec.js f2821b00d0a0d372361f8c6ae4475f8b285202705e0bb1a1bdc51ab6e57f30ee
+env.js 3676deca17890b8aab81e6f4e7e10ced1289050360b8b2c5e7ec3838f9b2ed3a
+deliver.js ad7fd72b4446c00a265f56420eaf9e8bfd099f73b7466df7c463ce005789924f
+controllers.js 4515920ebf5ca5a9e0b2c0cbbb9750c9aeb987deceb770af160ae3c3d62fba3e
+score.js 0c603e742a78cdd2173cd8dc96d83b79aff2e1bf96708d0ebbc6b6836bc142e4
+leakage.js f70dc2a7b7bb4a3ce01cb34cf31e1c02e04ac48313638bb2b4bf4577f35aa167
+plants.js 872b09a6d778398353a6ef8cecaffd40902bb278fc29901ad427d5091535d4aa
+manifest-r2a.js 6dd3aaee0ac13269ab42bdf2c3166dbe7b00cc3b7480acd7658e3e5fbfb991b8
+verify.js 3ce920a5d61855d16dab85c92658bcc69d4eeeb787538695734c46a906aa624a
+tests/harness.js 6659f8df2eda77bb21e45107155aca606d55f281e1a0a5e1a77c82ee77ad1fe3
+tests/run-r2a.js 79938f8c8e733a7582ff9eea9768f046e8470e957edd1c0027302d8fdf9359cb
+tests/t_r2a_01_task.js 33480da8b02cf8b9ac2a64525d2b981eb4edab0f78c876fd9f7b339c4cf65e5e
+tests/t_r2a_02_controls.js 1324c565fce151a245dc543720feffcb58823503e754ff31e23a2314f182e129
+tests/t_r2a_03_leakage.js f39649ad46832e688831a4a0d06d303b9ef3804323afcbc6cdbadf523dd3662f
+tests/t_r2a_04_evidence.js 9fe30334c50755f55f78cb270e5bc59fb3418f51bddee367c5a841744ef67275
+tests/verify-evidence.js f52a4795767dca0f22721f368f7a3923dd988e76821145da52797a9215b84739
+== A00 dependency hashes (must equal the pinned de7ba31e values)
+registry.js 635e1dd2b532a9813bd9d7d5f4f51319395b258e993fac49c13d5f3728a99f40
+layout.js b8de6b58ea6aacaed710845b62b6df48e6fbd78cc112e5a05634dec890958cdf
+evaluator.js 5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb
+observation.js 38f420c336d9cb21cf3b091ea5701af4192fcf664a56441e34fa5fdc691eb29b
+provenance.js 138ef67e370544affbe252386b5d2be921409fbbe2f83290f6e7e144ac7ff78e
+plant-source.js 94e21d760a6211ee7d6343cf1630c7f4fe5376141fd1fcd2f58b33c18c5d10f7
+== gate run 1 (submitted runner, no publish)
+run1 exit=0
+{
+  "overall": "PASS",
+  "runKind": "commit",
+  "commit": "c10076ad5b00058a7738ad0ef351fd56aa6e8d70",
+  "branch": "HEAD",
+  "basePin": "de7ba31eb2b5a4642b3dbd4a1467e3eaf33949f8",
+  "execution": "disposable-copy",
+  "files": 24,
+  "copyVerifiedBefore": true,
+  "copyVerifiedAfter": true,
+  "gates": 4,
+  "subcases": 66,
+  "acceptance": {
+    "accepted": true,
+    "reasons": []
+  },
+  "runtimeQualified": false,
+  "runtimeReasons": [
+    "platform is win32, not linux",
+    "glibc identity is not available"
+  ]
+}
+== gate run 2 with a kept execution copy (per-gate metrics)
+run2 exit=0
+run root: C:\Users\Brendan\AppData\Local\Temp\r2a-run-KLNbbs
+R2A-01 PASS subcases=16 failures=0 metrics={"episodes":3072,"noInformationTwinPairs":16,"matchedComparisons":96,"noInformationControls":4}
+R2A-02 PASS subcases=27 failures=0 metrics={"ceilingChecks":16,"decisionsScored":4096,"informedLatchChecks":4,"perfectMemoryChecks":1,"externalTraceChecks":1,"misleadingChecks":1,"timeoutChecks":1}
+R2A-03 PASS subcases=12 failures=0 metrics={"auditCells":12,"detectorRuns":60,"implementationPlants":5,"plantDetections":5,"noopControls":1,"noopControlsDetected":0}
+R2A-04 PASS subcases=11 failures=0 metrics={"acceptedBasePin":1,"dependenciesPinned":6,"containmentChecks":1,"sourcesPinned":24,"changedPaths":21,"gatesDeclared":4}
+== publish into a fresh directory and verify on the read side
+publish exit=0
+verify exit=0
+{
+  "dir": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\ad068work\\packet",
+  "ok": true,
+  "declared": 13,
+  "actual": 13,
+  "changed": [],
+  "lineEndingsNormalised": [],
+  "missing": [],
+  "unexpected": [],
+  "duplicates": [],
+  "malformed": [],
+  "manifestProblems": [],
+  "reasons": []
+}
+== independent acceptance probe (15 rows)
+probe exit=0
+status=PASS {"total":15,"pass":15,"fail":0,"failedRows":[]}
+PASS R1
+PASS R2
+PASS R3
+PASS R4
+PASS R5
+PASS R6
+PASS R7
+PASS R8
+PASS R9
+PASS R10
+PASS R11
+PASS R12
+PASS R13
+PASS R14
+PASS R15
+== fresh packet vs committed packet (timestamp and branch fields excluded from the claim)
+committed results tree: e16cfe98ff55ea4030eba4e10c03e29654376ad0
+done
