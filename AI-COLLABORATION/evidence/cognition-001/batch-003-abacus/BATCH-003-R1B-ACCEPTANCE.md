@@ -79,10 +79,16 @@ Measured on the three pinned files at `7a91b54`:
 | key | file | line ending | `worktreeBytesSha256` correct? | non-ASCII? |
 | --- | --- | --- | --- | --- |
 | brainRun | sim.js | LF | **no** | yes |
-| think | closeup.js | LF | **no** | **no — pure ASCII** |
+| think | closeup.js | LF | **no** | yes — 3 bytes |
 | forward | persons.js | LF | **no** | yes |
 
-**`closeup.js` is pure ASCII and its worktree hash is still wrong** (`af75521ab61a891f` vs the true buffer hash `90eb3f8b560b63c8`). So the defect is not confined to non-ASCII source — it fires whenever the file is non-empty and contains any multi-byte sequence or any byte the UTF-8 encoder treats specially. The label "the bytes as this checkout holds them" is false for all three.
+**CORRECTION (AD-D022, appended; the original paragraph is preserved below rather than erased).** I reported `closeup.js` as pure ASCII. **That was wrong.** The file contains three non-ASCII bytes — one U+2014 em dash at byte offset 11, in the header comment `/* Spore 2 — close-up: one ti` — and `closeup.js` is 65,218 bytes in total. My check used a `grep -P '[-ÿ]'` probe that reported "pure ASCII"; it did not, and the error was mine. The Director's correction is right.
+
+**What survives the correction:** F04 itself. `closeup.js` still hashes wrong through the Latin-1 route (`af75521ab61a891f` against the true buffer hash `90eb3f8b560b63c8`), because those three bytes are re-encoded from one Latin-1 char into three UTF-8 bytes. Verified by direct recomputation at `7a91b54`.
+
+**What does not survive:** the claim that the defect is byte-independent. A genuinely ASCII-only buffer round-trips unchanged — `'const a = 1;\nconst b = 2;\n'` hashes identically both ways (`1bf749c32e447a16`). **The defect fires exactly on non-ASCII bytes, which all three pinned files happen to contain.** The severity is unchanged (P2) and the fix is unchanged (hash the `Buffer`), but the defect class is narrower than I stated.
+
+*Original text, preserved:* "`closeup.js` is pure ASCII and its worktree hash is still wrong … So the defect is not confined to non-ASCII source — it fires whenever the file is non-empty and contains any multi-byte sequence or any byte the UTF-8 encoder treats specially. The label 'the bytes as this checkout holds them' is false for all three." **The final sentence is still true; the reasoning before it was not.**
 
 **What is NOT broken, and this matters:**
 - `canonicalSha256` still equals the pinned constant for all three → `PIN-OK`.
