@@ -12,6 +12,7 @@ Review only. Nothing in the received package is changed; it is preserved byte-fo
 | `independent_controls.py` | The constructed control program, re-executed here |
 | `LOCUS-RNG-DESIGN.md` | Locus identity, canonical key, variate, budget rules, future gate |
 | `R2-EXPERIMENT-PROTOCOL.md` | Stages, workloads, seed isolation, analysis, failure rules |
+| `SPEC-COGNITION-A00-001.md` | **Received later, in the full package.** The consolidated ten-gate spec; now the authoritative register (see §7) |
 
 Method: read the five files; read `research/cognition-001/lib/*` and `sim.js` at the pin; then run
 three independent checks — the received Python program on a different runtime, a new Node program
@@ -34,6 +35,8 @@ runtime.** No A00 module, no R2 run and no training was performed.
 | V7 | Production `brainRun` with nh = 12 | **No rejection.** It returns a finite result `[0, 0.5]` for a zero 206-weight array: out-of-range hidden writes are dropped by the typed array and input weights are read from the wrong block |
 | V8 | `compare.js` exit status | Confirmed: it logs `firstDiff` and `worst`, has no mismatch-dependent exit and no assertion. The disposition's observation is correct |
 | V9 | `brainRun` text digest in the CRLF checkout | `d728c1ac6df743dd995dee0dc973bf9aebf66c5d9ddcfda7a8b5951f1c4ab2e9`, equal to the R1a/R1c recorded CRLF fingerprint |
+| V10 | A00-01 harness shape against **all three** production functions | 8 cells × 250 cases × 3 functions = **6,000 comparisons, all exact**, max difference 0; digests `d728c1ac` (`brainRun`), `a402841b` (`think`), `eac27997` (`forward`) equal the R1 values |
+| V11 | `think()` with `nh <= 0` | Silently uses `nh = NH` (`closeup.js:114`). A silent width default that A00 must not inherit |
 
 V1–V5 confirm the mathematical core: the locus key is portable, the variate mapping is exact,
 the layout counts are right and the architecture registry is arithmetic rather than assertion.
@@ -214,3 +217,100 @@ feed-forward loci.
 Three things would have caused an implementation defect if the plan had followed the design note
 literally: the missing gate register (F1), the sense-contract collision (F3), and the absence of a
 refusal for `nh > H` (F4). All three are fixed in the plan.
+
+
+## 7. Revision 2 — reconciliation with the full spec
+
+The first version of this review was written before `SPEC-COGNITION-A00-001.md` arrived. That spec
+supplies the real ten gates, and several findings are now answered by it. The plan
+(`01-A00-IMPLEMENTATION-PLAN.md`) is rewritten against the spec's register, not my reconstruction.
+
+| Finding | Status against the full spec |
+|---|---|
+| F1 gate register not ten | **Resolved.** The spec enumerates A00-01…A00-10. My reconstruction is withdrawn |
+| F2 A00-01 too narrow | **Resolved.** The spec requires prefixes 3/4/6/8, F32 and F64, and each extracted production function |
+| F3 sense-contract collision | **Resolved.** §4 names the baseline `matched-solitary` contract: all non-call channels, calls zero, span declared. It is neither my `prod-mask` nor the design note's all-14 default |
+| F4 `nh = 12` not refused in production | **Retained.** §4 correctly calls `traceSpan(12)` unsupported. V7 still shows production returns a finite wrong answer, so the new evaluator must refuse `A > H` |
+| F5 exactness across runtimes | **Retained and now larger.** A00-01 spans two precisions; the same-runtime rule must be stated per cell |
+| F6 "recovery" wording | **Resolved by the spec.** §5 says recovery allows new activation and does not restore old activation. That is what C02 tests |
+| F7 missing vector file | **Retained.** A00-07 requires test vectors; the package still does not contain one |
+| F8 frozen block not in a contract | **Partly resolved.** §5 requires the B1-Z block to be zero and frozen and rejects mutation. The plan adds `frozenRec` as data and a `COG-A00-FROZEN` refusal |
+| F9 identity from length | **Resolved.** §2 requires explicit own keys, never length |
+| F10 controls are not sufficient plants | **Retained.** A00-06 requires executing altered implementations; the plan lists 33 plants |
+| F11 span derived from width | **Resolved.** §4 fixes the span independent of H and A |
+| F12 matched-locus wording | **Retained.** A00-07's report must say "shared feed-forward loci" |
+| F13 Stage 0 dependency | **Retained.** §1 keeps A00 before R2a and requires qualified Linux evidence |
+| F14 `compare.js` cannot fail | **Confirmed by the spec.** §6 says so explicitly and forbids relying on its exit |
+
+## 8. New findings against the spec
+
+### G1 — High — grow semantics are undefined
+
+A00-05 uses A = 8→3→6→4→8. §2 says stored inactive values "may be valid but inert" and §3 says
+inactive outputs stay zero. So when A grows from 3 to 6, the three newly active slots may hold values
+written when they were active earlier (in the 8 arm). The spec does not say whether growth reads
+those values, zeroes them, or resets. A00-05's "inactive state scramble" plant assumes one answer.
+Without a ruling the gate cannot pass or fail for a stated reason.
+
+Proposed answer (plan §8): growth reads the stored value unchanged; it is not a reset. Add both
+fixtures, so a later reversal is a visible change, not a silent one.
+
+### G2 — High — the Float64 cell cannot be a production-equivalence claim
+
+§2 says parameter precision is Float32 for inherited production comparisons. §6 requires an F64 cell
+per prefix. Both can hold, but only if the F64 cell is labelled a numerical-control cell on the same
+extracted source. Otherwise a reader will treat it as production parity, which the product never
+had.
+
+### G3 — Medium — "max difference" has no meaning under `Object.is`
+
+A00-01 asks for exact pairs and also for a max difference. Inside a cell the value is 0 by
+construction. It is only informative across functions or across precisions. Define it.
+
+### G4 — Medium — signed-zero cases cannot be persisted
+
+§5 canonicalizes signed zero through JSON; A00-01 requires signed-zero cases compared with
+`Object.is`. A signed-zero case therefore cannot round-trip an A00-08 record bit-exactly. Keep such
+cases evaluator-only and say so in A00-08, or the gate fails for a declared reason.
+
+### G5 — Medium — production `think()` has a silent width default
+
+`closeup.js:114`: `if (!(nh > 0)) nh = NH;`. §2 forbids silent clamping. If the A00 oracle wrapper
+copies `think` as-is, the evaluator can inherit the default. The battery must call it with an
+explicit `nh`, and the A00 evaluator must reject `A < 1`.
+
+### G6 — Medium — an inherited object key is a real hazard
+
+A00-03's "inherited object-key kind" plant is right. If the registry is a plain object, `kindId =
+"constructor"` resolves through the prototype. The registry needs `Object.create(null)` or an
+own-key check, and a named code.
+
+### G7 — Low — two precision fields are missing
+
+§2's architecture record has `parameterPrecision`. §3 requires Float64 accumulation and Float64
+state. A record cannot state what it did without `accumulationPrecision` and `statePrecision`. Add
+both; otherwise "precision" is ambiguous in every result row.
+
+### G8 — Low — F12 must reject recurrence
+
+The layout table shows a hypothetical F12 recurrent range (206..349) and marks it "not a registered
+F12 arm". A registry that accepts `recurrence: true` for F12 would silently create an unregistered
+kind. Reject it with `COG-A00-KIND`.
+
+### G9 — Low — "Acorn 8.19.0" has no stated role
+
+A00-10 lists it as part of the qualified runtime. Record it as runtime metadata. Do not make A00
+depend on a parser it does not use.
+
+### G10 — Info — three production functions, not one
+
+A00-01 says "each extracted production function". This review confirms all three agree exactly at
+the pin on the harness battery (V10). The plan's oracle module must extract all three and keep three
+digests, as R1 did.
+
+## 9. Summary after reconciliation
+
+The spec closes the three highest-risk gaps I found in the design note: the ten-gate register, the
+sensory contract, and the trace span. Two items still need a decision before implementation can be
+judged: grow semantics (G1) and the status of the Float64 cell (G2). Both are cheap to settle now and
+expensive to settle after the battery is frozen.

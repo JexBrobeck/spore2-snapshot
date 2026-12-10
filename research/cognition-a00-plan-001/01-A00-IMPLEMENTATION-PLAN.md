@@ -1,250 +1,268 @@
-# SPEC-COGNITION-A00-001 — implementation plan
+# SPEC-COGNITION-A00-001 — implementation plan (revision 2, against the full spec)
 
-**Plan only. A00 is not implemented here. No production change, no R2, no training, no CI, no
-Worker migration.** Base pin `e6979ab40eaafd3f9aee947bce54b9ca9004ca59` (R1c, frozen). Received
-design package preserved unchanged in `received-design-package/`.
+**Plan only. A00 is not implemented. No production change, no R2, no training, no CI, no Worker
+migration.** Base pin `e6979ab40eaafd3f9aee947bce54b9ca9004ca59`. The spec
+(`received-design-package/SPEC-COGNITION-A00-001.md`) is authoritative; this plan supplies the
+module map, data contracts, test inventory, plants and execution rules it leaves open.
 
-## 1. The ten acceptance gates, as registered here
+Revision 2 note: revision 1 was written before the full spec arrived and reconstructed a ten-gate
+register from `A00-FEASIBILITY.md` plus the Director instruction. The spec now supplies the real ten
+gates. Those gates are used verbatim below. Revision 1's own extra gates are re-homed, not repeated.
 
-The received design note lists seven gates (`A00-FEASIBILITY.md:98-106`). The Director instruction
-adds the execution-binding and evidence-safety demands that would otherwise have been an R1d. The
-register below is therefore explicit: seven gates from the note (A00-01 widened per DES-F04 and the
-decision ledger), plus three.
+## 1. The ten gates, as the spec defines them
 
-| ID | Gate | Requirement (exact) | Evidence artifact |
-|---|---|---|---|
-| A00-01 | Legacy equivalence | Parameterized evaluator reproduces the product `brainRun` **and** the frozen R1b B0/B1 outputs exactly at allocated H=8, active prefixes **3, 4, 6 and 8**, with **Float32 and Float64** weights, on a frozen input battery with the production sense mask | `results/a00-01-legacy.json`, one record per (prefix, precision, soc) |
-| A00-02 | Rejection, never coercion | Wrong width, wrong mask length, out-of-range mask, unknown architecture, wrong genome length, non-finite value and precision mismatch are each rejected with a named code, before any read of state or input | `results/a00-02-rejections.json` |
-| A00-03 | Inactive slots and mask exactness | An inactive slot is inert, not scrubbed; an intact mask is bit-identical to no mask at every width; a partial mask attenuates at emission once and is not reapplied to stored state | `results/a00-03-mask.json` |
-| A00-04 | Continuation, isolation, finiteness | Two half-runs equal one full run; two evaluators interleaved share nothing; state and counter stay finite and safe for 10,000 steps | `results/a00-04-continuation.json` |
-| A00-05 | Declared sensory contract | Each architecture carries a sensory contract record. The `prod-mask` contract reproduces `senseMask(nh, soc)` for nh 3/4/6/8 and soc 0/1; paired histories use one identical contract | `results/a00-05-sensors.json` |
-| A00-06 | Trace span declared | Span is a scenario constant, not a function of width; no evaluator path imports `traceSpan` from `sim.js` | `results/a00-06-span.json`, source check |
-| A00-07 | Named-reason plants | Every planted defect fails, and fails with its own named code; a plant that survives, or fails for the wrong reason, fails the gate | `results/a00-07-plants.json` |
-| A00-08 | Locus-addressed randomness | Canonical key bytes, SHA-256 and the 52-bit midpoint variate are reproduced in JS **and** Python for at least 12 declared vectors; matched-locus counts hold for all five architectures; order independence holds over 202 B1 loci; the frozen block draws nothing | `results/a00-08-locus.json`, `fixtures/locus-vectors.json` |
-| A00-09 | Source-execution binding and numerical assertion | Every executed source file is bound to the declared commit or an explicit content digest; every subprocess keeps its own exit code, signal and raw stdout/stderr; every numerical expectation is asserted in-process, not inferred from an exit status | `results/a00-09-manifest.json` |
-| A00-10 | Evidence-directory safety | Unique disposable execution root and output directory, refusal of a root containing `.git`, byte-identical committed evidence before and after, and a containment check after the run | `results/a00-10-safety.json` |
+| Gate | Harness obligation | Evidence file |
+|---|---|---|
+| A00-01 Legacy numerical oracle | 4 prefixes × 2 precisions × 250 deterministic cases; exact output pairs, `Object.is`, against **each** extracted production function (`brainRun`, `think`, `forward`); extreme, cancellation, signed-zero and reused-buffer cases; separate H=8 B1 state/output sequences against frozen R1c; counts, first diff, max difference, hashes; nonzero exit on any mismatch | `results/a00-01.json` |
+| A00-02 Information contract | all 14 channels named and ordered; explicit trace/sensor configuration independent of H; exact raw and masked stream per condition; explicit call gating | `results/a00-02.json` |
+| A00-03 Layout | exact offsets and counts for every registered kind; basis-weight probes including the last F12 node; width-aware state and mask | `results/a00-03.json` |
+| A00-04 Observation replay | two paired histories, same decision input when no trace, opposite truth; fixed sequence hashes across arms and duplicate runs; oracle rejects before scoring | `results/a00-04.json` |
+| A00-05 Reused instance | A = 8→3→6→4→8; fresh versus reused; inactive state scramble; two independently owned state records | `results/a00-05.json` |
+| A00-06 Numerical controls | named plants with expected rejection reason, executing the actual altered implementation; independent expected values where possible | `results/a00-06.json` |
+| A00-07 Randomness and budgets | locus-addressed shared and architecture-specific streams; test vectors; seed and scenario manifest; stored/active/mutable counts; expected and actual mutation counts; equal evaluation primary | `results/a00-07.json` |
+| A00-08 Persistence | versioned record validation; round trip at all registered widths; stored-versus-start counter split; continuation at every step; explicit non-resumable record | `results/a00-08.json` |
+| A00-09 Injury and isolation | independently computed recipient history; quiet release then stimulation; partial transitions; healthy memory; shared immutable genome with independent states; same-input state and output compared every step | `results/a00-09.json` |
+| A00-10 Execution and evidence | exact execution commit, or tree hash plus dirty diff when prepublication (never called a commit run); pin and object ids; canonical, raw and executed wrapper hashes; runtime; original exits; unique output path; immutable historical artifacts | `results/a00-10.json` |
 
-**Gate A00-01 does not mean "a Worker" or "a training run". It means one evaluator and one battery.**
+Three rules from the spec that bind every gate:
 
-### 1.1 What "exact" means, and where it stops
-
-- **Same runtime, same input, same weights: bit-exact.** Compared with `Object.is` on each output
-  and each hidden value, not with a tolerance.
-- **Different runtime: not bit-exact.** This was measured for this review. The received Python
-  control script, re-run on CPython 3.11.9 / Windows, gives the same verdicts but 46 last-bit float
-  differences against the claimed CPython 3.13.5 / Linux results (largest 2.22e-16; see
-  `00-INDEPENDENT-REVIEW.md` §3). Any cross-runtime comparison must therefore declare a tolerance
-  and must not be called exact. The design's proposed 1e-9 applies to constructed floats only.
-- **R1b is a research contract, not a product contract.** The product has no recurrent brain, so
-  A00-01's recurrence arm is research-to-research; its product arm is `brainRun` only.
+1. No numeric threshold may be weakened without a recorded approval.
+2. A Python or analytic control does not close any A00 gate.
+3. `compare.js` cannot fail (`e6979ab:research/cognition-001/lib/compare.js:88-96`); its exit status
+   is not an acceptance signal. A00 asserts numbers in-process.
 
 ## 2. Module layout (proposed, not created)
 
-All under `research/cognition-a00-001/`. No production file is imported for writing; `sim.js` is
-read only, to extract the oracle text at run time, as `lib/oracle.js` already does.
+`research/cognition-a00-001/`. Read-only input: `sim.js`, `closeup.js`, `persons.js`,
+`research/cognition-001/lib/**`. No write to any of them.
 
 | Module | Exports | Responsibility | Est. lines |
 |---|---|---|---|
-| `lib/registry.js` | `ARCHS`, `get(id)`, `assertRegistry()` | The five arms only: `B0-8`, `B1-8`, `R6-6`, `F12-12`, `B1Z-8`, each `{ id, H, recurrent, mutableBlock, sensors, traceSpanDefault }`. Rejects any architecture not registered | 90 |
-| `lib/layout.js` | `paramCount(arch)`, `indexOf(arch, locus)`, `lociOf(arch)`, `ffLoci(H)` | Physical layout: input row-major `h*NI+i`, hidden bias `NI*H+h`, output block `NI*H+H`, two output biases last, recurrent block appended. Locus to index, and the reverse | 120 |
-| `lib/sensors.js` | `prodMask(H, nh, soc)`, `researchContract(arch)`, `CONTRACTS` | Declared sensory contracts as data. `prod-mask` reproduces the product level table; `research-14` enables all senses and zeroes the two call senses when `soc === 0` | 110 |
-| `lib/state.js` | `checkState(arch, state, mode)`, `freshState(arch)`, `nextCounter(t)` | H-length state validation, range, signed zero declared, counter start and stored rules, no clamping | 140 |
-| `lib/evaluator.js` | `evaluate(arch, params, state, inputs, cfg)` | The one arithmetic path. Bias, inputs, then sources, all inside each hidden cell, then outputs; mask at emission; inactive slots inert; returns `{ outputs, state, ops, cut }` | 180 |
-| `lib/locus-rng.js` | `keyBytes()`, `sha256()`, `variate()`, `drawLocus()` | Canonical ASCII JSON key, no floats, no ambient cursor, first 52 bits, midpoint grid, two lanes | 90 |
-| `lib/oracle.js` | `productOracle()`, `digestFor(arch)` | Extract `brainRun` text from `sim.js` at run time, record its digest, evaluate it with its own scratch buffers. One digest per width: product for H=8, own module for 6 and 12 | 90 |
-| `lib/manifest.js` | `sourceRecord()`, `runRecord()`, `writeManifest()` | Source binding, subprocess accounting, assertion ledger | 160 |
-| `lib/runner.js` | `runPlan(steps, outDir)` | Disposable root, unique output dir, raw logs, preserved statuses, containment check | 170 |
-| `tests/t_a00_01_legacy.js` … `t_a00_10_safety.js` | — | One file per gate, same `group/plant` style as `tests-r1c.js` | 1,500 total |
-| `fixtures/legacy-battery.json` | — | Inputs, weights, masks, and expected outputs per (prefix, precision, soc), frozen from the pin | data |
-| `fixtures/locus-vectors.json` | — | 12+ vectors: key, hash, variate, role, lane, arch | data |
-| `results/` | — | Written only by runs, in a disposable root, then copied with a manifest | data |
+| `lib/registry.js` | `ARCHS`, `get(kindId)`, `assertOwnKey()` | The five arms only. Own-key lookup, so `constructor` or `__proto__` can never be a kind. `F12` registered with `recurrence: false` | 100 |
+| `lib/descriptors.js` | `architecture()`, `development()`, `genome()`, `individual()`, `observation()` | The five records of spec §2, with versions and field validation | 170 |
+| `lib/layout.js` | `offsets(kind)`, `counts(kind)`, `locusIndex(kind, locus)`, `basisProbe(kind, n)` | `17H+2` and `H²`; basis-weight probes; rejects a stride or vector that disagrees with the registry | 130 |
+| `lib/evaluator.js` | `evaluate(kind, genome, individual, observation, development)` | One arithmetic path in the spec's order: bias, inputs 0..13, recurrence 0..A-1, `tanh`, integrity once at emission, output accumulation over all H, `tanh` and sigmoid | 200 |
+| `lib/observation.js` | `adapter()`, `masked()`, `sequenceHash()` | Builds the ordered 14 channels, applies the declared contract, hashes raw and masked streams | 120 |
+| `lib/persistence.js` | `toRecord()`, `fromRecord()`, `validate()` | Versioned record, Float32 overflow rejection, resumable and non-resumable kinds, counter split, signed-zero canonicalization declared | 220 |
+| `lib/locus-rng.js` | `keyBytes()`, `sha256()`, `variate()`, `draw()` | Canonical ASCII key, 52-bit midpoint variate, two lanes, frozen-block refusal | 100 |
+| `lib/oracle.js` | `extract(file, fn)`, `digest()`, `compareExact()` | Extract each production function at run time, record three hashes per file, compare with `Object.is` | 120 |
+| `lib/manifest.js`, `lib/runner.js` | `runPlan()`, `writeManifest()` | Subprocess statuses, raw logs, unique root and output, before/after evidence hashes, containment | 200 |
+| `tests/t_a00_01.js` … `t_a00_10.js` | — | One file per gate, `group`/`plant` style as `tests-r1c.js` | 1,600 |
+| `fixtures/battery-250.json` | — | 250 cases per cell, frozen with its own hash | data |
+| `fixtures/locus-vectors.json` | — | At least 12 vectors: key, hash, variate | data |
+| `fixtures/replay-sequences.json` | — | Paired histories for A00-04 and injury sequences for A00-09 | data |
 
-Total: about 2,700 lines of code plus fixtures. Roughly the size of R1b plus R1c.
+About 3,000 lines plus fixtures.
 
 ## 3. Data contracts
 
-Every contract is closed: unknown fields are an error, not ignored.
+Field names follow the spec. Two additions are marked **[needed]** because the spec's records
+cannot otherwise state what the evaluator does.
 
-### 3.1 Architecture record
+### 3.1 Architecture
 
 ```json
-{ "id": "R6-6", "H": 6, "recurrent": true, "paramCount": 140, "mutableCount": 140,
-  "ffCount": 104, "recCount": 36, "frozenRec": false,
-  "sensorContract": "prod-mask", "traceSpanDefault": 5 }
+{ "layoutVersion": 1, "kindId": "B1-8", "NI": 14, "allocatedHidden": 8, "NO": 2,
+  "recurrence": true, "parameterPrecision": "f32", "parameterCount": 202,
+  "accumulationPrecision": "f64", "statePrecision": "f64",
+  "mutableBlock": "all", "frozenRec": false }
 ```
 
-Rules: `paramCount === 17*H + 2 + (recurrent ? H*H : 0)`; `B1Z-8` has `paramCount 202`,
-`mutableCount 138`, `frozenRec true`; nothing may infer the architecture from the length.
+**[needed]** `accumulationPrecision` and `statePrecision`: spec §3 requires Float64 accumulation and
+Float64 state while §2 lists only `parameterPrecision`. `mutableBlock` carries `B1-Z`'s frozen
+recurrence explicitly, so the frozen rule is data, not a comment.
 
-### 3.2 Genome record
+### 3.2 Development
 
 ```json
-{ "arch": "F12-12", "H": 12, "len": 206, "precision": "f32",
+{ "schemaVersion": 1, "activeHidden": 6, "allowedSensors": [1,1,1,1,1,1,1,1,1,1,0,0,1,1],
+  "externalMemoryMode": "trace-5s", "traceSpanSeconds": 5, "social": 0, "contractId": "matched-solitary" }
+```
+
+`allowedSensors` is 14 entries in the spec's channel order. `contractId` names one of
+`prod-mask`, `matched-solitary`, `no-trace`, or a registered research contract. No derivation from
+`allocatedHidden`.
+
+### 3.3 Genome
+
+```json
+{ "kindId": "F12-12", "layoutVersion": 1, "parameterPrecision": "f32", "len": 206,
   "weightsSha256": "<64 hex>", "params": [0.0, "…"] }
 ```
 
-Rule: `len` and `arch` must agree with the registry; `params` may be a `Float32Array`,
-`Float64Array` or array of finite numbers; length alone is never an identity.
-
-### 3.3 State record
+### 3.4 Individual
 
 ```json
-{ "h": [0.0, "… H values in -1..1"], "t": 1234 }
+{ "id": "ind-0001", "genomeRef": "<sha256>", "stateKind": "recurrent", "stateVersion": 1,
+  "h": [0.0, "… H values"], "integrity": [1, "… H values"], "t": 48, "terminal": false }
 ```
 
-B0-style arms: `null`. Recurrent arms: required. `t` is a safe nonnegative integer; a step may not
-start at `Number.MAX_SAFE_INTEGER`.
+`terminal` is derived from `t` and never read as authority. B0 arms use `stateKind: "stateless"`,
+`h: null`.
 
-### 3.4 Config record
+### 3.5 Observation
 
 ```json
-{ "nh": 6, "mask": [1,1,1,1,1,1], "sensorContract": "prod-mask", "soc": 1,
-  "traceSpan": 5, "precision": "f32" }
+{ "schemaVersion": 1, "timeIndex": 12, "values": [0.1, "… 14 values"],
+  "conditionId": "E01-trace-off-solitary", "rawSha256": "<64 hex>", "maskedSha256": "<64 hex>" }
 ```
 
-Rules: `1 <= nh <= H`; `mask.length === H`; every mask value in `[0,1]`; `traceSpan` is a number and
-is the same for both arms of a comparison unless it is the declared factor.
-
-### 3.5 Result record
+### 3.6 Persistence record
 
 ```json
-{ "arch": "B0-8", "nh": 4, "precision": "f32", "sensorContract": "prod-mask", "soc": 1,
-  "outputs": [0.0, 0.5], "state": { "h": [], "t": 0 }, "ops": 0,
-  "sourceDigest": "<64 hex>", "battery": "<64 hex>", "pass": true }
+{ "recordVersion": 1, "kind": "B1-8", "layoutVersion": 1, "precision": "f32",
+  "dims": { "NI": 14, "H": 8, "NO": 2 }, "params": ["… 202 values"],
+  "integrity": [1, "… 8 values"], "activeHidden": 8, "developmentId": "matched-solitary/1",
+  "resumable": true, "state": { "h": ["… 8 values"], "t": 48 } }
 ```
 
-### 3.6 Locus key record
+Rules: required fields checked before conversion; finiteness, dimensions and range before typed-array
+conversion; Float32 overflow rejected; a genome-only record has `resumable: false` and `state: null`;
+`B1-Z` records with any nonzero recurrent weight are rejected; no silent migration from R1.
 
-```json
-{ "role": "ff-shared", "rep": 0, "gen": 0, "proposal": 0, "locus": ["in", 0, 0],
-  "lane": "decision", "arch": null,
-  "key": "[\"spore2-locus-rng-v1\",\"constructed-control-v2\",\"ff-shared\",0,0,0,[\"in\",0,0],\"decision\",null]",
-  "sha256": "f47012c4…", "variate": 0.9548351029497552 }
-```
+### 3.7 Locus key record and run manifest
 
-This exact row was reproduced in Node during this review (see §4 of the review). A00-08 owns the
-full vector file; the received package does not contain one.
-
-### 3.7 Run manifest (A00-09)
-
-```json
-{ "declaredCommit": "<40 hex>", "declaredDigest": null,
-  "root": "/tmp/a00-run-…", "rootUnique": true, "refusedGitRoot": false,
-  "sources": [ { "path": "sim.js", "role": "oracle", "bytes": 219000,
-                 "worktreeSha256": "<64 hex>", "canonicalTextSha256": "<64 hex>",
-                 "pinnedObjectId": "<40 hex>", "pinStatus": "ok" } ],
-  "steps": [ { "id": "legacy", "argv": ["node", "tests/t_a00_01_legacy.js"],
-               "exitCode": 0, "signal": null, "status": "ok",
-               "stdout": "a00/legacy.stdout.log", "stdoutBytes": 1234, "stdoutSha256": "<64 hex>",
-               "stderr": "a00/legacy.stderr.log", "stderrBytes": 0, "stderrSha256": "<64 hex>",
-               "durationMs": 812 } ],
-  "assertions": [ { "id": "A00-01/prefix6/f32/soc1", "expected": "<64 hex>", "observed": "<64 hex>", "pass": true } ],
-  "evidenceUnchanged": true, "containment": "clean", "overall": "PASS" }
-```
-
-Rules: a missing `exitCode` is `null`, never 0; a step that did not run is `not-run`; the manifest
-fails if any required step is not `ok`, if any assertion is false, if any source pin is not `ok`,
-or if the evidence directory changed.
+As in revision 1 (`locus` key plus `sha256` and `variate`; manifest with `sources`, `steps`,
+`assertions`), with the A00-10 addition: each source records `commitOrTreeHash`, `worktreeSha256`,
+`canonicalTextSha256`, `executedWrapperSha256` and `pinnedObjectId`, and the manifest states
+`runKind: "commit" | "prepublication"`. A prepublication run is never described as a commit run.
 
 ## 4. Rejection codes
 
-| Code | Condition |
-|---|---|
-| `COG-A00-ARCH` | Architecture id not in the five-arm registry |
-| `COG-A00-LEN` | Genome length differs from the registry's `paramCount` |
-| `COG-A00-NH` | `nh` is not an integer in `1..H` (this is where nh=12 at H=8 must fail) |
-| `COG-A00-MASK-LEN` | Mask length differs from `H` |
-| `COG-A00-MASK-RANGE` | Any mask value outside `[0,1]` |
-| `COG-A00-NUM` | Any weight, input, state or span value is not finite |
-| `COG-A00-STATE` | State missing, wrong length, or hidden value outside `[-1,1]` |
-| `COG-A00-COUNTER` | Counter not a safe integer, or a step starts at the ceiling |
-| `COG-A00-PRECISION` | Declared precision differs from the array type supplied |
-| `COG-A00-CONTRACT` | Sensory contract unknown, or two paired arms disagree |
-| `COG-A00-FROZEN` | A frozen locus was asked to draw or mutate |
-| `COG-A00-SPAN` | Trace span missing, non-finite, or inconsistent within a comparison |
+| Code | Gate | Condition |
+|---|---|---|
+| `COG-A00-KIND` | 03 | Unknown kind, or a kind read through an inherited object key |
+| `COG-A00-LEN` | 03, 08 | Vector or record length disagrees with the registry |
+| `COG-A00-STRIDE` | 03 | Offsets or stride disagree with `17H+2` and `H²` |
+| `COG-A00-A` | 03, 05 | `activeHidden` not an integer in `1..H`, or a width-dependent default |
+| `COG-A00-MASK` | 03, 09 | Integrity length or value outside `[0,1]` |
+| `COG-A00-CONTRACT` | 02 | Unknown contract, or paired arms with different contracts |
+| `COG-A00-CHANNEL` | 02 | Channel order or count wrong, or a swapped index detected |
+| `COG-A00-LEAK` | 02, 04 | A cue is present in a no-trace condition |
+| `COG-A00-REPLAY` | 04 | Sequence hash differs across arms or duplicate runs |
+| `COG-A00-ALIAS` | 05, 09 | Two individuals share state, or an output aliases the previous state |
+| `COG-A00-INACTIVE` | 05 | An inactive slot influences an output |
+| `COG-A00-PLANT` | 06 | A plant survives, or fails for a different reason |
+| `COG-A00-SHARED-KEY` | 07 | Architecture id in a shared key, or a shared key differs across arms |
+| `COG-A00-ORDER` | 07 | Enumeration order changes the draws |
+| `COG-A00-FROZEN` | 07 | A frozen recurrent locus draws or mutates |
+| `COG-A00-COUNT` | 07 | Expected and actual mutation counts disagree |
+| `COG-A00-RECORD` | 08 | Missing, extra or mistyped record field |
+| `COG-A00-COUNTER` | 08 | Unsafe counter, terminal advance, or a step from the ceiling |
+| `COG-A00-RESUMABLE` | 08 | A genome-only record is continued as if resumable |
+| `COG-A00-F32-OVERFLOW` | 08 | A parameter is finite in double but overflows Float32 |
+| `COG-A00-PIN` | 10 | Source differs from the declared commit or digest |
+| `COG-A00-EXIT` | 10 | A subprocess status was lost, replaced or laundered |
+| `COG-A00-RUNTIME` | 10 | The run is not on the qualified runtime and says otherwise |
 
 ## 5. Test inventory
 
-Subcase counts are the plan's minimum. Every subcase has a name and appears in the results record.
-
-| Gate | Subcases | Content |
+| Gate | Subcases | Notes |
 |---|---:|---|
-| A00-01 | 20 | 4 prefixes × 2 precisions × 2 soc values = 16 exact comparisons against `brainRun`; 4 comparisons against frozen R1b B0/B1 outputs at H=8 with nh 1..8; hidden-state and output-bias order checks |
-| A00-02 | 16 | `nh` 0, 9, 12 at H=8; mask length 7 and 9; mask −0.1, 1.1, NaN; len 137, 139, 140 as B1; non-finite weight; unknown arch; precision mismatch; F12 genome offered as B1 |
-| A00-03 | 14 | all-zero mask at H=3/4/6/8/12; all-one mask bit-equal to no mask at each width; partial 0.5 twice; masked node's retained state inert but not scrubbed; inactive slots nonzero and inert |
-| A00-04 | 10 | 50+50 = 100 steps for B1-8 and F12-12; 10,000 steps finite for all five; counter monotone, safe, terminal refused; two evaluators interleaved |
-| A00-05 | 12 | 16 (nh, soc) combinations against `senseMask`; senses-on counts 8/10/12/14; research-14 with soc 0/1; paired mismatch refused |
-| A00-06 | 6 | span default 5; span as declared factor; no width derivation; source check that `traceSpan` is not imported; same genome at H=6 and H=12 with equal span is unaffected by width |
-| A00-07 | 12 | see §6; each plant executed by the same predicate as its positive case |
-| A00-08 | 14 | 12 vectors JS and Python; 5 matched-locus pairs; 202-locus order independence; frozen block draws nothing; lane and role separation; no float in key; key byte length recorded |
-| A00-09 | 10 | source pin ok; tampered source caught; exit-code preservation; stdout/stderr raw and hashed; mismatch asserted not logged; missing step `not-run`; manifest fails on a false assertion |
-| A00-10 | 8 | root refused when it contains `.git`; two runs get distinct roots and outputs; evidence hashes identical before and after; containment check; committed results not written |
-| **Total** | **122** | |
+| A00-01 | 2,000 + 12 | 8 cells × 250 cases × 3 functions = 6,000 comparisons, plus 12 B1 state/output sequences at H=8 against frozen R1c |
+| A00-02 | 22 | 14 channels ordered; call gating on/off; three contracts; no-trace zeros both trace channels; raw and masked hashes; swapped-index plant |
+| A00-03 | 20 | offsets and counts for B0-8, B1-8, R6-6, F12-12, B1-Z; basis probe on the last F12 input weight (index 167) and last output bias (205); short and extra vectors; inherited-key kind |
+| A00-04 | 14 | two paired histories; same decision input with no trace; opposite truth; duplicate run; arm hash equality; pre-scoring rejection |
+| A00-05 | 16 | A 8→3→6→4→8; fresh over reused; scrambled inactive state; two independent individuals; default A=H |
+| A00-06 | 18 | every plant of every gate, each executed as an altered implementation |
+| A00-07 | 16 | 12 vectors in JS and Python; 9,952 shared feed-forward matches; 202-locus order; frozen block; expected/actual counts at A=H and A<H |
+| A00-08 | 20 | round trip at five widths; counter split; terminal store and load; terminal advance refused; non-resumable record; F32 overflow; false precision |
+| A00-09 | 18 | recipient history computed independently; quiet release; new stimulation; partial transition; healthy memory survives; 5 plants |
+| A00-10 | 12 | commit and prepublication modes; three hash identities; unique output; evidence unchanged; false-green runner; lost artifact |
+| **Total** | **2,168** | 6,000 comparisons inside A00-01 |
 
-## 6. Negative controls (planted defects)
+### 5.1 The 250-case battery
 
-Each plant must fail, with its own named code. The harness compares the code, not just the failure.
+Each cell uses 250 deterministic cases: 100 uniform, 50 extreme, 50 cancellation, 25 signed-zero,
+25 reused-buffer. The reuse cases call a different width between two calls and require the second
+result to equal the first. The battery is generated once and frozen in
+`fixtures/battery-250.json` with its own SHA-256. A test that regenerates it at run time is not the
+same test.
 
-| Plant | Where | Planted defect | Must fail with |
+The shape is already exercised for this review: `tools/verify_legacy_three_paths.js` runs exactly
+this battery against the three production functions and gives **6,000/6,000 exact, max difference 0**
+(evidence file `legacy-three-paths-node-22.13.0.json`). That is a harness check, not an A00 gate
+result, and it is on Windows.
+
+## 6. Plants
+
+Every plant runs the same predicate as its positive case, and must fail with its own code.
+
+| Plant | Gate | Defect | Expected |
 |---|---|---|---|
-| PL-01 | evaluator | Width silently clamped to `H` instead of rejected | `COG-A00-NH` |
-| PL-02 | evaluator | Architecture inferred from genome length | `COG-A00-LEN` |
-| PL-03 | evaluator | Sources summed before inputs (reordered sum) | A00-01 mismatch |
-| PL-04 | evaluator | Accumulation in Float32 while weights are Float64 | A00-01 mismatch |
-| PL-05 | evaluator | Mask applied again to stored state (double scale) | A00-03 |
-| PL-06 | evaluator | Mask applied after the output linear sum | A00-03 |
-| PL-07 | state | Inactive slots scrubbed to zero on read | A00-03 inert test |
-| PL-08 | state | Counter allowed to start at the ceiling | `COG-A00-COUNTER` |
-| PL-09 | sensors | Contract derived from width | A00-05 and A00-06 |
-| PL-10 | sensors | `soc` ignored, call senses always on | A00-05 |
-| PL-11 | locus RNG | Architecture tag included in shared keys | `SHARED_DRAW_MISMATCH` |
-| PL-12 | locus RNG | Sequential PRNG cursor instead of locus keys | `ORDER_DEPENDENT_RANDOMNESS` |
-| PL-13 | locus RNG | Frozen recurrent block mutated in B1-Z | `COG-A00-FROZEN` |
-| PL-14 | runner | Runner reports "pass" from exit status while a numerical mismatch is logged | A00-09 |
-| PL-15 | runner | Executed source differs from the declared digest | A00-09 pin |
-| PL-16 | runner | Output written into the committed evidence directory | A00-10 |
-| PL-17 | runner | Two runs share one output directory | A00-10 |
-| PL-18 | harness | Comparison silent, no assertion emitted | A00-09 |
+| PL-01 | 01 | Weight scale changed | A00-01 |
+| PL-02 | 01 | Bias changed | A00-01 |
+| PL-03 | 01 | Sum order changed | A00-01 |
+| PL-04 | 01 | One function's extracted text swapped for a rewritten copy | `COG-A00-PIN` |
+| PL-05 | 02 | Sensor mask derived from width | `COG-A00-CONTRACT` |
+| PL-06 | 02 | Cue present in a no-trace replay | `COG-A00-LEAK` |
+| PL-07 | 02 | Two input indices swapped | `COG-A00-CHANNEL` |
+| PL-08 | 03 | Wrong stride | `COG-A00-STRIDE` |
+| PL-09 | 03 | Short and extra vectors accepted | `COG-A00-LEN` |
+| PL-10 | 03 | Silent F12 truncation to 8 hidden | `COG-A00-LEN` |
+| PL-11 | 03 | Kind read through an inherited object key | `COG-A00-KIND` |
+| PL-12 | 04 | One observation mutated between arms | `COG-A00-REPLAY` |
+| PL-13 | 04 | Cue leaked through bias, time index or ground | `COG-A00-LEAK` |
+| PL-14 | 05 | Stale inactive value influences an output | `COG-A00-INACTIVE` |
+| PL-15 | 05 | Two individuals share one state array | `COG-A00-ALIAS` |
+| PL-16 | 05 | Active width defaults from the last call | `COG-A00-A` |
+| PL-17 | 06 | An unmodified plant passes its plant-test | `COG-A00-PLANT` |
+| PL-18 | 07 | Architecture id in the shared key | `COG-A00-SHARED-KEY` |
+| PL-19 | 07 | Reversed enumeration changes draws | `COG-A00-ORDER` |
+| PL-20 | 07 | Extra unrelated recurrent draw shifts proposals | `COG-A00-ORDER` |
+| PL-21 | 07 | Frozen B1-Z locus mutated | `COG-A00-FROZEN` |
+| PL-22 | 08 | Unsafe counter stored | `COG-A00-COUNTER` |
+| PL-23 | 08 | Missing recurrent state in a resumable record | `COG-A00-RECORD` |
+| PL-24 | 08 | Dimensions do not match the kind | `COG-A00-RECORD` |
+| PL-25 | 08 | Terminal advance allowed | `COG-A00-COUNTER` |
+| PL-26 | 08 | Record claims f32 over an f64 array | `COG-A00-F32-OVERFLOW` |
+| PL-27 | 09 | Source-only leak (toned node still read) | `COG-A00-INACTIVE` |
+| PL-28 | 09 | Global clear destroys healthy history | A00-09 |
+| PL-29 | 09 | Snapshot restore at release | A00-09 |
+| PL-30 | 09 | Double scaling on a partial mask | A00-09 |
+| PL-31 | 10 | False-green runner (mismatch logged, exit 0) | `COG-A00-EXIT` |
+| PL-32 | 10 | Artifact deleted or overwritten | `COG-A00-EXIT` |
+| PL-33 | 10 | Unqualified runtime reported as qualified | `COG-A00-RUNTIME` |
 
-## 7. Battery and fixtures
+## 7. Execution and evidence rules
 
-`fixtures/legacy-battery.json` is generated once, at the pin, and then frozen with its own SHA-256:
+1. Unique disposable root outside the repository; refuse a root that contains `.git`; unique output
+   directory per run; two runs never share one.
+2. Every step is a subprocess with its own exit code, signal and raw stdout/stderr files, hashed.
+3. Every numerical expectation is asserted in-process. A log line is not a verdict.
+4. Source binding per A00-10: full commit, or tree hash plus dirty diff marked `prepublication`;
+   pinned object id; canonical text, raw bytes and executed wrapper hashes.
+5. Committed evidence hashed before and after; any change fails the run.
+6. Containment reported after the run; the execution root must be clean.
+7. Acceptance on qualified Linux x64, Node 24.23.0, Acorn 8.19.0. Windows is a cross-check.
 
-- 8 input vectors of 14 values, deterministic and documented (not random at test time);
-- 4 weight sets per precision, from a fixed seed and recorded seed string;
-- weights in Float32 (product kind) and Float64;
-- masks: intact, one-hidden-disabled, one-partial, all-disabled;
-- 4 states for recurrent arms: zeros, saturated, random-in-range, signed zero.
+## 8. Open decisions that need a ruling before A00-05 and A00-08 can pass
 
-The battery is data. A test that regenerates it at run time is not the same test.
+| ID | Question | Why it blocks | Proposed answer |
+|---|---|---|---|
+| G1 | When `activeHidden` grows (3→6, 4→8), may a newly active slot read a value stored when it was active earlier? | Spec §5 says stored inactive values may be valid but inert, and A00-05 uses a grow/shrink sequence. Without a rule, "inactive state scramble" has no expected result | Newly active slots read their stored value unchanged; growth is not a reset. Add a fixture that proves it, and one that shows a shrink-then-grow carries the old value. If the Director prefers a reset, the opposite fixture applies |
+| G2 | Is the Float64 cell of A00-01 a production-equivalence claim? | §2 says Float32 is for inherited comparisons; §6 requires an F64 cell | The F64 cell is a numerical-control cell: same source, Float64 weights, declared as not a production claim |
+| G3 | What does "max difference" mean when the comparison is exact? | It is 0 by construction inside a cell | Report max difference across functions and across cells; 0 within a cell |
+| G4 | May a signed-zero case be persisted? | JSON canonicalizes −0 to 0, so a persisted signed-zero case cannot round-trip bit-exactly | Signed-zero cases stay evaluator-only; A00-08 excludes them and says so |
+| G5 | Does `think()`'s `if (!(nh > 0)) nh = NH` default belong in the new evaluator? | It is a silent default, which the spec forbids, and A00-01 would inherit it if the wrapper is copied | No. The A00 evaluator rejects `A < 1`; the oracle calls `think` only with an explicit `nh` |
 
-## 8. Execution and evidence rules (A00-09, A00-10)
+## 9. Sequence and effort
 
-1. Run in a disposable copy of the tree, outside the repository, in a unique root. Refuse a root
-   that contains `.git`.
-2. A unique output directory per run; two runs never share one.
-3. Every step is a subprocess with its own recorded exit code, signal and raw stdout/stderr files.
-   No `| tee`, no `grep` in the status path.
-4. Every numerical expectation is asserted in-process with a named code. A log line is not a
-   verdict. This is the direct lesson of `compare.js` at the pin: it records `firstDiff` and
-   `worst` and has no mismatch-dependent exit, so its exit status cannot stand for equality.
-5. Every executed source file is recorded with bytes, worktree SHA-256, canonical text SHA-256 and
-   pinned object id, and is bound to either the declared commit or an explicit digest.
-6. Committed evidence is hashed before and after; a difference is a failure.
-7. After the run, the execution root must be clean and containment must be reported.
-
-## 9. Sequence
-
-| Step | Work | Output |
+| Step | Work | Gates closed |
 |---|---|---|
-| 1 | Registry, layout, sensors, state, evaluator | modules plus A00-02, A00-03, A00-04 |
-| 2 | Frozen battery from the pin; product oracle binding | `legacy-battery.json`, A00-01 |
-| 3 | Recurrent arms and frozen-block rule | A00-01 recurrence arm |
-| 4 | Locus RNG module and vector file | A00-08 |
-| 5 | Runner, manifest, assertion ledger | A00-09, A00-10 |
-| 6 | Plants, wrong-reason check, full report | A00-07, exit report |
+| 1 | Registry, descriptors, layout, evaluator | 03, plus the arithmetic for 01 |
+| 2 | Battery, oracle adapter, exact comparison | 01 |
+| 3 | Observation adapter and contracts | 02, 04 |
+| 4 | Reuse and ownership | 05 |
+| 5 | Persistence | 08 |
+| 6 | Locus RNG and budgets | 07 |
+| 7 | Injury sequences and isolation | 09 |
+| 8 | Plants, runner, manifest, evidence | 06, 10 |
+
+Effort: 5 to 7 working days for one developer, plus one independent review pass. The estimate is a
+planning figure.
 
 ## 10. Out of scope
 
 R2a tasks, training, held-out seeds, G0, Worker migration, production changes, the save format, R1c
-revision, and any change to the received design package.
+revision, and any change to the received package.

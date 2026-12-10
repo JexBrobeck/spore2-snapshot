@@ -1,4 +1,5 @@
-# sha256 of the five received files, as extracted. The attachment ids in the request are these hashes.
+# sha256 of the six received files, as extracted. Each attachment id in the request is its hash.
+da5ad27a9f340cc2f26d7688e8ef122ec3352411b32445eb90219711e5fdb7f2 *SPEC-COGNITION-A00-001.md
 8c5dd6a725e20aa6ba0668cdb0986fe5156fc6cb47d0f5c6bb29ed587d4e134a *DESIGN-DISPOSITIONS.md
 7de0de7c0e0a5879a773bac4a94e7ebab2ee848b88212dc2712244ce98e81d18 *control-results.json
 ff5293b6c868b29fabef0eaf481c775867ea55e688699de4a17e9a01e51268cc *independent_controls.py

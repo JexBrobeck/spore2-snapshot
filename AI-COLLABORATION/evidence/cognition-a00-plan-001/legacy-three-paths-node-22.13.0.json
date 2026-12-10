@@ -1,0 +1,125 @@
+{
+  "scope": "A00-01 harness shape, not the A00 evaluator; production functions extracted at run time",
+  "runtime": "v22.13.0",
+  "platform": "win32",
+  "cells": 8,
+  "casesPerCell": 250,
+  "comparisons": 6000,
+  "source": {
+    "brainRun": "d728c1ac6df743dd995dee0dc973bf9aebf66c5d9ddcfda7a8b5951f1c4ab2e9",
+    "think": "a402841b7ebda1a0427e5d3d167f1f1569a5e644e1b29a788417309825c7a220",
+    "forward": "eac27997b1050693f90f90890630979637829a51d320c24909c9753949cade9b",
+    "files": [
+      "sim.js",
+      "closeup.js",
+      "persons.js"
+    ]
+  },
+  "allExact": true,
+  "results": [
+    {
+      "nh": 3,
+      "precision": "f32",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "firstDiff": null,
+      "maxDiff": 0,
+      "outputsSha256": "fd14bafe440154a86cef11f35132b7ac2f91bc0b6bf3fb8ed1bc9be41fa66ae4"
+    },
+    {
+      "nh": 3,
+      "precision": "f64",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "firstDiff": null,
+      "maxDiff": 0,
+      "outputsSha256": "e262234bdf749739a3374266a6221d9e0032037cf4ec19581ff2d95e189a26ac"
+    },
+    {
+      "nh": 4,
+      "precision": "f32",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "firstDiff": null,
+      "maxDiff": 0,
+      "outputsSha256": "581c8f88a465f3073b08edc48597b561a5adee341f143dfd99d053e4ee06023a"
+    },
+    {
+      "nh": 4,
+      "precision": "f64",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "firstDiff": null,
+      "maxDiff": 0,
+      "outputsSha256": "615f633d1cd3475b1d474230d0e5546a8e479456c28dc52aad42eeac69fe2457"
+    },
+    {
+      "nh": 6,
+      "precision": "f32",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "firstDiff": null,
+      "maxDiff": 0,
+      "outputsSha256": "b31cfdc7157f298bfd135a5604468c553f807ce253be47c21869c1af83eed391"
+    },
+    {
+      "nh": 6,
+      "precision": "f64",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "firstDiff": null,
+      "maxDiff": 0,
+      "outputsSha256": "9f0a0dca2ba762f06073030f5e01e2d5ca928dfcf62cd125f9a90ad1048d9923"
+    },
+    {
+      "nh": 8,
+      "precision": "f32",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "firstDiff": null,
+      "maxDiff": 0,
+      "outputsSha256": "4526b5b5009943147d5ce2c0b7505a0732545e7755da625ae12f75a8e77c32a1"
+    },
+    {
+      "nh": 8,
+      "precision": "f64",
+      "cases": 250,
+      "exact": {
+        "brainRun": 250,
+        "think": 250,
+        "forward": 250
+      },
+      "firstDiff": null,
+      "maxDiff": 0,
+      "outputsSha256": "0f10a4425bcda69e2b66472ed0b24c4da40b22feb1c0c438b815ae9b100e5ad2"
+    }
+  ]
+}

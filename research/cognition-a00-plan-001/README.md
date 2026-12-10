@@ -15,12 +15,12 @@ production change, no CI dispatch.** 2026-12-10.
 
 | File | What it is |
 |---|---|
-| `00-INDEPENDENT-REVIEW.md` | Review of the received package: what I re-executed, what matched, fourteen findings, unsupported assumptions, dependencies |
-| `01-A00-IMPLEMENTATION-PLAN.md` | The ten acceptance gates, module layout, data contracts, rejection codes, test inventory, 18 negative controls, execution rules, sequence |
+| `00-INDEPENDENT-REVIEW.md` | Review of the received package: what I re-executed, what matched, findings F1–F14, reconciliation with the full spec, new findings G1–G10 |
+| `01-A00-IMPLEMENTATION-PLAN.md` | **Revision 2, against the spec's real ten gates**: modules, data contracts, rejection codes, 2,168 subcases, 33 plants, execution rules, open rulings |
 | `02-WORKER-DISPOSITIONS-WF01-05.md` | W-F01 reject out-of-order; W-F02 save at a pending half; W-F03 revision versus tick; W-F04 what recovery really guarantees; W-F05 scale claims only for tested workloads; authority versus observation |
 | `03-PROPOSED-A00-ASSIGNMENT.md` | The bounded assignment text for approval |
-| `received-design-package/` | The five received files, byte-identical, with `MANIFEST.sha256` |
-| `tools/` | The two independent checks I ran: `verify_locus_and_layout.js`, `compare_control_results.py` |
+| `received-design-package/` | The six received files (spec included), byte-identical, with `MANIFEST.sha256` |
+| `tools/` | The three independent checks I ran: `verify_locus_and_layout.js`, `verify_legacy_three_paths.js`, `compare_control_results.py` |
 
 ## What I checked, and what it showed
 
@@ -37,6 +37,11 @@ implementation of the locus key and layout, and read the production prefix behav
 - Production enables **8 / 10 / 12 / 14** senses at prefixes 3/4/6/8, so the design's all-14 default
   cannot be used for legacy equivalence.
 - Production `brainRun` with nh=12 **does not reject**: it returns a finite, wrong answer.
+- The A00-01 battery shape works: **6,000/6,000 exact comparisons** across `brainRun`, `think` and
+  `forward` at prefixes 3/4/6/8 with Float32 and Float64 weights, max difference 0.
+
+Revision 2: the full spec arrived after the first delivery. `01` is rewritten against its ten
+gates, and `00` §7–§9 reconcile the earlier findings with it.
 
 ## Limits
 
