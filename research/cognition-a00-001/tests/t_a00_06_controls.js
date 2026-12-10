@@ -62,7 +62,6 @@ group('A00-06 unaltered implementation', sub => {
   });
 });
 
-group('A00-06 executable variants', sub => {
   for (const name of ['scale', 'bias', 'order']) {
     plant('A00-06 plants', name, 'COG-A00-NUM', () => {
       const r = mismatches(plants.VARIANTS[name], list);
@@ -72,6 +71,5 @@ group('A00-06 executable variants', sub => {
       throw Object.assign(new Error('COG-A00-NUM: ' + name + ' variant detected in ' + r.n + ' of 50 output pairs'), { code: 'COG-A00-NUM' });
     });
   }
-});
 
 finish(state, outPath('a00-06.json'));
