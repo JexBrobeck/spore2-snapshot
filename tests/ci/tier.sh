@@ -19,6 +19,17 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NODE="${TIER_NODE:-node}"
 infra() { echo "INFRA-STOP: $*" | tee -a "$EVID/infra.txt" >&2; exit 2; }
 
+stop_group() {
+  [ -n "${pid:-}" ] || return 0
+  if kill -TERM -- "-$pid" 2>/dev/null; then
+    sleep 1
+    kill -KILL -- "-$pid" 2>/dev/null || true
+  fi
+  group_code=0
+  wait "$pid" 2>/dev/null || group_code=$?
+  pid=
+}
+
 case "${1:-}" in
   setup)
     REF_SHA="${NODE_SHA256:?NODE_SHA256 must be the pinned node binary sha256}"
@@ -78,22 +89,39 @@ case "${1:-}" in
     : > "$log" 2>/dev/null || infra "$name: cannot write $log"
     : > "$ex.tmp" 2>/dev/null || infra "$name: cannot write $ex"; rm -f "$ex.tmp"
     uptime > "$EVID/$name.load" 2>/dev/null || true
-    set +e
+    limit="${TIER_TIMEOUT_SECONDS:-9000}"
+    [[ "$limit" =~ ^[1-9][0-9]{0,5}$ ]] || infra "$name: invalid timeout '$limit'"
+    pid=
+    trap stop_group EXIT
+    trap 'infra "$name: interrupted; run stopped"' HUP INT TERM
+    # Bash job control puts the background job in its own process group before Node starts.
+    set -m
     (cd "$dir" && exec "$NODE" tests/run.js --full --pages --only "$only") >> "$log" 2>&1 &
     pid=$!
-    killed=0
+    set +m
+    deadline=$((SECONDS + limit))
+    stop=
     while kill -0 "$pid" 2>/dev/null; do
-      envline="$(grep -m1 '^Environment: ' "$log" 2>/dev/null)"
+      envline="$(grep -m1 '^Environment: ' "$log" 2>/dev/null || true)"
       if [ -n "$envline" ] && [[ "$envline" != *'"qualified":true'* ]]; then
-        kill "$pid" 2>/dev/null; sleep 1; kill -9 "$pid" 2>/dev/null; killed=1; break
+        stop="runner reported an unqualified environment; run stopped: $envline"
+        break
+      fi
+      if ((SECONDS >= deadline)); then
+        stop="timeout after ${limit}s; run stopped"
+        break
       fi
       sleep 1
     done
-    wait "$pid"; code=$?
-    set -e
+    if [ -n "$stop" ]; then
+      stop_group
+      uptime >> "$EVID/$name.load" 2>/dev/null || true
+      echo "$group_code" > "$ex" || infra "$name: cannot write $ex"
+      infra "$name: $stop"
+    fi
+    code=0; wait "$pid" || code=$?
     uptime >> "$EVID/$name.load" 2>/dev/null || true
     echo "$code" > "$ex" || infra "$name: cannot write $ex"
-    [ "$killed" = 0 ] || infra "$name: runner reported an unqualified environment; run stopped: $envline"
     envline="$(grep -m1 '^Environment: ' "$log" || true)"
     summary="$(grep -E '^(ALL GREEN|FAILED|INCOMPLETE|FAILED / INCOMPLETE):' "$log" | tail -1 || true)"
     [[ "$envline" == *'"qualified":true'* ]] || infra "$name: no qualified Environment line (exit $code)"
@@ -103,6 +131,7 @@ case "${1:-}" in
       0:ALL\ GREEN:*|1:FAILED:*|1:FAILED\ /\ INCOMPLETE:*|2:INCOMPLETE:*) ;;
       *) infra "$name: summary '$summary' contradicts exit $code" ;;
     esac
+    trap - EXIT HUP INT TERM
     echo "$name exit $code — $summary"
     ;;
 

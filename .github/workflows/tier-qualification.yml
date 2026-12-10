@@ -3,7 +3,7 @@
 # Infrastructure only. This workflow file is authorized infrastructure (AUD-D299 §4), not a product file.
 #
 # Files: this workflow, tests/ci/package.json + package-lock.json (toolchain lock), tests/ci/tier.sh (the steps),
-# tests/ci/selftest.sh (12 infrastructure controls on stub checkouts). No product or harness file is touched.
+# tests/ci/selftest.sh (infrastructure controls on stub checkouts). No product or harness file is touched.
 #
 # Guarantees:
 #   · both target SHAs are given in full at dispatch; each checkout must be exactly that SHA with a clean tree;
@@ -12,7 +12,8 @@
 #     no fallback to any other Chrome;
 #   · tests/reference-runtime.js must qualify for BOTH checkouts before EITHER tier starts, and the runner's own
 #     Environment line must read "qualified":true for a run to count;
-#   · each target runs once, with its own 150-minute limit (manual-trial allowance); a timeout keeps the partial log;
+#   · each target runs once, with its own 150-minute limit (manual-trial allowance); a timeout keeps the partial log
+#     and stops the runner process group. The outer step limit leaves time for the stop handler and evidence writes;
 #   · a run that is not a completed, qualified run (qualified:false, unexpected exit, no summary, unwritable evidence)
 #     is an infrastructure stop and no further target starts; an ordinary test FAIL lets the next target run;
 #   · every target's own result (PASS / FAIL / INCOMPLETE / EVIDENCE MISSING / NOT QUALIFIED) is printed separately;
@@ -121,7 +122,7 @@ jobs:
           bash tooling/tests/ci/tier.sh preflight candidate
 
       - name: Page tier on main
-        timeout-minutes: 150
+        timeout-minutes: 152
         run: bash tooling/tests/ci/tier.sh run main main "$MAIN_ONLY"
 
       - name: Upload evidence after main
@@ -133,7 +134,7 @@ jobs:
           retention-days: 90
 
       - name: Page tier on candidate
-        timeout-minutes: 150
+        timeout-minutes: 152
         run: bash tooling/tests/ci/tier.sh run candidate candidate "$CANDIDATE_ONLY"
 
       - name: Verdict (each target separately; incomplete evidence is never a pass)

@@ -27,7 +27,6 @@ if (m === 'fail') { console.log('FAILED: 1 of 2 tests, 4 checks passed, 1 failed
 if (m === 'incomplete') { console.log('INCOMPLETE: 1 of 2 tests, 4 checks passed, 0 failed, 0 skipped.'); process.exit(2); }
 if (m === 'nosummary') { process.exit(0); }
 if (m === 'mixed') { console.log('FAILED / INCOMPLETE: 1 of 3 tests, 4 checks passed, 1 failed, 0 skipped.'); process.exit(1); }
-if (m === 'crash') { console.log('ok page  v_smoke  1 passed'); process.kill(process.pid, 'SIGKILL'); }
 if (m === 'unqualified-hang') { setInterval(() => {}, 1000); return; }
 JS
   (cd "$d" && git init -q && git add -A && git -c user.name=t -c user.email=t@t commit -qm stub)
@@ -99,7 +98,14 @@ fresh 14; STUB_MODE=mixed "$S" run main "$T/main" v_ >/dev/null; r=$?; "$S" verd
 if [ "$r" = 0 ] && [ "$c" = 1 ] && [ "$(cat "$EVID/main.exit")" = 1 ] && grep -q "main: FAIL AND INCOMPLETE" "$EVID/v.txt"; then ok "14 FAILED / INCOMPLETE recognised, exit 1, both conditions shown"; else bad 14 "run $r verdict $c"; fi
 
 # 15 unexpected runner termination → infrastructure stop, candidate never starts
-fresh 15; STUB_MODE=crash timeout 30 bash -c "$(declare -f seq2); S='$S'; T='$T'; seq2"
+cat > "$T/crash-runner" <<'BASH'
+#!/usr/bin/env bash
+echo 'Environment: {"qualified":true}'
+echo 'ok page  v_smoke  1 passed'
+kill -KILL "$BASHPID"
+BASH
+chmod +x "$T/crash-runner"
+fresh 15; TIER_NODE="$T/crash-runner" timeout 30 bash -c "$(declare -f seq2); S='$S'; T='$T'; seq2"
 if [ ! -f "$EVID/candidate.log" ] && grep -q "ended unexpectedly" "$EVID/infra.txt"; then ok "15 unexpected termination is an infrastructure stop; next target not started"; else bad 15 "infra: $(cat "$EVID/infra.txt" 2>/dev/null)"; fi
 
 # 16 log destination unwritable → no run, no next target, no successful verdict
@@ -109,6 +115,59 @@ if [ "$c" = 2 ] && [ ! -f "$EVID/candidate.log" ] && grep -q "cannot write" "$EV
 # 17 ordinary qualified assertion failure → the candidate still runs
 fresh 17; STUB_MODE=fail timeout 30 bash -c "$(declare -f seq2); S='$S'; T='$T'; seq2"; "$S" verdict main candidate > "$EVID/v.txt"; c=$?
 if [ -f "$EVID/candidate.log" ] && [ "$c" = 1 ] && grep -q "main: FAIL" "$EVID/v.txt" && grep -q "candidate: PASS" "$EVID/v.txt"; then ok "17 a qualified test failure on main still lets the candidate run"; else bad 17 "verdict $c"; fi
+
+# Use shell processes so the control exercises the OS process group even on Git Bash.
+cat > "$T/tree-runner" <<'BASH'
+#!/usr/bin/env bash
+(
+  (
+    trap '' TERM
+    echo "$BASHPID" > "$EVID/grandchild.pid"
+    while :; do sleep 1; done
+  ) &
+  echo "$BASHPID" > "$EVID/child.pid"
+  wait
+) &
+while [ ! -s "$EVID/grandchild.pid" ]; do sleep 0.05; done
+printf 'Environment: {"qualified":%s}\n' "$TREE_QUALIFIED"
+wait
+BASH
+chmod +x "$T/tree-runner"
+
+still_running() {
+  local p="$1" stat
+  kill -0 "$p" 2>/dev/null || return 1
+  # An orphan reaped by the host init can briefly remain as a zombie on Linux.
+  if [ -r "/proc/$p/stat" ]; then
+    stat="$(cat "/proc/$p/stat" 2>/dev/null)" || return 1
+    [[ "${stat##*) }" != Z* ]] || return 1
+  fi
+  return 0
+}
+
+tree_control() {
+  local n="$1" qualified="$2" reason="$3" c runner_exit child grandchild
+  fresh "$n"
+  TREE_QUALIFIED="$qualified" TIER_NODE="$T/tree-runner" TIER_TIMEOUT_SECONDS=3 \
+    timeout 15 "$S" run main "$T/main" v_ >/dev/null 2>&1
+  c=$?
+  runner_exit="$(cat "$EVID/main.exit" 2>/dev/null)"
+  child="$(cat "$EVID/child.pid" 2>/dev/null)"
+  grandchild="$(cat "$EVID/grandchild.pid" 2>/dev/null)"
+  if [ "$c" = 2 ] && [[ "$runner_exit" =~ ^[0-9]+$ ]] && [ "$runner_exit" -gt 128 ] \
+    && grep -q "$reason" "$EVID/infra.txt" \
+    && [[ "$child" =~ ^[1-9][0-9]*$ && "$grandchild" =~ ^[1-9][0-9]*$ ]] \
+    && ! still_running "$child" && ! still_running "$grandchild"; then
+    ok "$n $reason stops child and TERM-resistant grandchild"
+  else
+    bad "$n" "exit $c, child ${child:-missing}, grandchild ${grandchild:-missing}"
+    for p in "$child" "$grandchild"; do
+      if [[ "$p" =~ ^[1-9][0-9]*$ ]] && still_running "$p"; then kill -KILL "$p" 2>/dev/null || true; fi
+    done
+  fi
+}
+tree_control 18 false 'unqualified environment'
+tree_control 19 true 'timeout after'
 
 echo "selftest: $pass passed, $fail failed"
 [ "$fail" = 0 ]
