@@ -90,3 +90,11 @@ the counts kept apart, the 186 to 207 reconciliation and the limits. Every gate 
 disposable copy of the committed bytes without `.git`; the runner also demonstrates a real child
 that exits 0 with a failing record, and `tests/verify-evidence.js` verifies a published packet
 read-only. Evidence lives in `AI-COLLABORATION/evidence/cognition-a00-closure-002/`.
+
+## Mutation-layer closure (AD-D051)
+
+Branch `research/cognition-a00-plant-closure-001`, base `f581348`. The ten evaluator variants in
+`lib/plants.js` are now anchored alterations of `lib/evaluator.js`, compiled by the existing
+`loadAltered()` loader; the no-op loads the same source with zero edits. `REPORT-PLANT-CLOSURE.md`
+holds the ten-variant table, the source identities, the counts and the limits. Evidence lives in
+`AI-COLLABORATION/evidence/cognition-a00-plant-closure-001/`.

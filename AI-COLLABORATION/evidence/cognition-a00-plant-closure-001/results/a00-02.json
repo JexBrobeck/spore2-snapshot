@@ -1,0 +1,53 @@
+{
+  "gate": "A00-02",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-02 named channels",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-02 production sensory adapter",
+      "status": "PASS",
+      "subcases": 10,
+      "failures": []
+    },
+    {
+      "name": "A00-02 declared contracts",
+      "status": "PASS",
+      "subcases": 5,
+      "failures": []
+    },
+    {
+      "name": "A00-02 unknown contract",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-02 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-02 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-02 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    }
+  ],
+  "subcases": 20,
+  "failures": [],
+  "metrics": {},
+  "startedAt": "2026-12-10T04:12:26.856Z",
+  "finishedAt": "2026-12-10T04:12:26.869Z"
+}

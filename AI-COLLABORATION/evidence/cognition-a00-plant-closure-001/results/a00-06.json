@@ -1,0 +1,98 @@
+{
+  "gate": "A00-06",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-06 unaltered implementation",
+      "status": "PASS",
+      "subcases": 3,
+      "failures": []
+    },
+    {
+      "name": "A00-06 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-06 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-06 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    }
+  ],
+  "subcases": 6,
+  "failures": [],
+  "metrics": {
+    "noopControls": 1,
+    "noopControlsDetected": 0,
+    "implementationMutations": 3
+  },
+  "startedAt": "2026-12-10T04:12:27.477Z",
+  "defects": [
+    {
+      "variant": "scale",
+      "module": "lib/evaluator.js",
+      "edits": 1,
+      "sourceSha256": "aed32ff6ea1a4a0a687387bc0e56e899217950fa69cad9bd17b2c4e6f96763d2",
+      "detectedPairs": 50,
+      "first": {
+        "case": 0,
+        "category": "uniform",
+        "want": [
+          -0.9344248548891071,
+          0.40394357411854453
+        ],
+        "got": [
+          -0.9344248548891073,
+          0.40394357411854453
+        ]
+      }
+    },
+    {
+      "variant": "bias",
+      "module": "lib/evaluator.js",
+      "edits": 1,
+      "sourceSha256": "209c54a8dc2c597462e94e0195a24f6a467d413435c9645651f4dbb70a44e1a2",
+      "detectedPairs": 50,
+      "first": {
+        "case": 0,
+        "category": "uniform",
+        "want": [
+          -0.9344248548891071,
+          0.40394357411854453
+        ],
+        "got": [
+          -0.9344248548891069,
+          0.40394357411854453
+        ]
+      }
+    },
+    {
+      "variant": "order",
+      "module": "lib/evaluator.js",
+      "edits": 1,
+      "sourceSha256": "9aa7101a9a026b17630f5b88ae4205fbbecb8772c9d0525ab6c9f4b120622347",
+      "detectedPairs": 30,
+      "first": {
+        "case": 1,
+        "category": "uniform",
+        "want": [
+          0.9248626485922224,
+          0.25077105281541306
+        ],
+        "got": [
+          0.9248626485922224,
+          0.250771052815413
+        ]
+      }
+    }
+  ],
+  "finishedAt": "2026-12-10T04:12:27.502Z"
+}

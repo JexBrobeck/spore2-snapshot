@@ -1,0 +1,221 @@
+{
+  "gate": "A00-09",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-09 injury sequence",
+      "status": "PASS",
+      "subcases": 6,
+      "failures": []
+    },
+    {
+      "name": "A00-09 inactive versus fully disabled source",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-09 executable plants",
+      "status": "PASS",
+      "subcases": 2,
+      "failures": []
+    },
+    {
+      "name": "A00-09 plant detection",
+      "status": "PASS",
+      "subcases": 11,
+      "failures": []
+    }
+  ],
+  "subcases": 20,
+  "failures": [],
+  "metrics": {
+    "implementationPlants": 10
+  },
+  "startedAt": "2026-12-10T04:12:28.322Z",
+  "defects": [
+    {
+      "variant": "disabledLeak",
+      "reason": "outputs and state differ",
+      "mismatches": 1,
+      "edits": 1,
+      "sourceSha256": "502900887d2372d843400d7876e2637dbfa3b6b7e3c8015287f213c66241a537"
+    },
+    {
+      "variant": "inactiveLeak",
+      "reason": "outputs and state differ",
+      "mismatches": 1,
+      "edits": 1,
+      "sourceSha256": "579c7c7022b022cb61ec9fec43e35de0bf3693c27962948f3f6dfc8cc2a96f0c"
+    },
+    {
+      "variant": "clearAll",
+      "reason": "outputs and state differ",
+      "mismatches": 1,
+      "edits": 1,
+      "sourceSha256": "7f8f619308c89d00e78d4e753c0a03c6c0bce34ad60bf31fbe530864bd05022c"
+    },
+    {
+      "variant": "resurrect",
+      "reason": "outputs and state differ",
+      "mismatches": 1,
+      "edits": 3,
+      "sourceSha256": "098a42f7b492e41cb64e3838734fedb76abff9d1a8701bf7717d6a9e9bcdb3f4"
+    },
+    {
+      "variant": "retainInactive",
+      "reason": "outputs and state differ",
+      "mismatches": 1,
+      "edits": 1,
+      "sourceSha256": "ec79f825a71b1fa78cd4821c729d74675204e21b98f01ba37ddc8031664aaa22"
+    },
+    {
+      "variant": "doubleScale",
+      "reason": "outputs and state differ",
+      "mismatches": 1,
+      "edits": 1,
+      "sourceSha256": "1981adf1fa48831f9679c629596fcbe17141c372287cae45d9f27510685e17cb"
+    },
+    {
+      "variant": "alias",
+      "reason": "the result aliases the caller state",
+      "mismatches": 1,
+      "edits": 1,
+      "sourceSha256": "685b98a3b12b56c3d0b08f765f33751ed0c871a9351ae809d49801ba0a3407d9"
+    },
+    {
+      "variant": "scale",
+      "reason": "outputs differ",
+      "mismatches": 1,
+      "edits": 1,
+      "sourceSha256": "aed32ff6ea1a4a0a687387bc0e56e899217950fa69cad9bd17b2c4e6f96763d2"
+    },
+    {
+      "variant": "bias",
+      "reason": "outputs differ",
+      "mismatches": 1,
+      "edits": 1,
+      "sourceSha256": "209c54a8dc2c597462e94e0195a24f6a467d413435c9645651f4dbb70a44e1a2"
+    },
+    {
+      "variant": "order",
+      "reason": "outputs and state differ",
+      "mismatches": 1,
+      "edits": 1,
+      "sourceSha256": "9aa7101a9a026b17630f5b88ae4205fbbecb8772c9d0525ab6c9f4b120622347"
+    }
+  ],
+  "plants": [
+    {
+      "variant": "scale",
+      "file": "research/cognition-a00-001/lib/evaluator.js",
+      "edits": 1,
+      "editSha256": [
+        "735b9db152813841b1636e5e901087767f793b40eaddf60bb9c1009f755bd331"
+      ],
+      "originalSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "sourceSha256": "aed32ff6ea1a4a0a687387bc0e56e899217950fa69cad9bd17b2c4e6f96763d2"
+    },
+    {
+      "variant": "bias",
+      "file": "research/cognition-a00-001/lib/evaluator.js",
+      "edits": 1,
+      "editSha256": [
+        "78192e930074e7afe8d4e1326af5cdc31439b0150afda579af5a97691aceed87"
+      ],
+      "originalSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "sourceSha256": "209c54a8dc2c597462e94e0195a24f6a467d413435c9645651f4dbb70a44e1a2"
+    },
+    {
+      "variant": "order",
+      "file": "research/cognition-a00-001/lib/evaluator.js",
+      "edits": 1,
+      "editSha256": [
+        "6d95ddcb4c8cd113433e7524cc5243c3f827ccf86c42d331055306c5ae0c3285"
+      ],
+      "originalSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "sourceSha256": "9aa7101a9a026b17630f5b88ae4205fbbecb8772c9d0525ab6c9f4b120622347"
+    },
+    {
+      "variant": "disabledLeak",
+      "file": "research/cognition-a00-001/lib/evaluator.js",
+      "edits": 1,
+      "editSha256": [
+        "6224cc34eed45b69ead8635e1bd6566df029c1420f6b823b7625fab27c008ca6"
+      ],
+      "originalSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "sourceSha256": "502900887d2372d843400d7876e2637dbfa3b6b7e3c8015287f213c66241a537"
+    },
+    {
+      "variant": "inactiveLeak",
+      "file": "research/cognition-a00-001/lib/evaluator.js",
+      "edits": 1,
+      "editSha256": [
+        "307dd31f3455f745738f475311e294f107e9d16ae33d2d3f10e35966c546e350"
+      ],
+      "originalSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "sourceSha256": "579c7c7022b022cb61ec9fec43e35de0bf3693c27962948f3f6dfc8cc2a96f0c"
+    },
+    {
+      "variant": "clearAll",
+      "file": "research/cognition-a00-001/lib/evaluator.js",
+      "edits": 1,
+      "editSha256": [
+        "0579423aa799fdd00537557381557fe2d962588f6bf22aa36268e788a364e4e5"
+      ],
+      "originalSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "sourceSha256": "7f8f619308c89d00e78d4e753c0a03c6c0bce34ad60bf31fbe530864bd05022c"
+    },
+    {
+      "variant": "retainInactive",
+      "file": "research/cognition-a00-001/lib/evaluator.js",
+      "edits": 1,
+      "editSha256": [
+        "245ba156e72789866aef02bfa445c0cefcbd4210ba4e64924eed8e9e0ca43994"
+      ],
+      "originalSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "sourceSha256": "ec79f825a71b1fa78cd4821c729d74675204e21b98f01ba37ddc8031664aaa22"
+    },
+    {
+      "variant": "resurrect",
+      "file": "research/cognition-a00-001/lib/evaluator.js",
+      "edits": 3,
+      "editSha256": [
+        "068fb9440b2e6ff612a22e37e583a2b75caac0e6297929e7b2dcdc2280bbfe46",
+        "e2cd59f06a702fdbd2fbb5dfe3da7bf5ea0e2cb30b7f468704b4f2e8e281558b",
+        "88c0e6fa5c1efc9a1e55471af1fb80823d8fbeba3fd9eb4b69f9413d28fd0901"
+      ],
+      "originalSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "sourceSha256": "098a42f7b492e41cb64e3838734fedb76abff9d1a8701bf7717d6a9e9bcdb3f4"
+    },
+    {
+      "variant": "doubleScale",
+      "file": "research/cognition-a00-001/lib/evaluator.js",
+      "edits": 1,
+      "editSha256": [
+        "9c70c2a74d1ed062fc72690ab8db5531f5735c26b9c6110e83238eb809c0ddb9"
+      ],
+      "originalSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "sourceSha256": "1981adf1fa48831f9679c629596fcbe17141c372287cae45d9f27510685e17cb"
+    },
+    {
+      "variant": "alias",
+      "file": "research/cognition-a00-001/lib/evaluator.js",
+      "edits": 1,
+      "editSha256": [
+        "d29946bb4acedd990b1fe034d9ccb70c31b870ec9157f87ce884cce512c131de"
+      ],
+      "originalSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "sourceSha256": "685b98a3b12b56c3d0b08f765f33751ed0c871a9351ae809d49801ba0a3407d9"
+    },
+    {
+      "variant": "noop",
+      "file": "research/cognition-a00-001/lib/evaluator.js",
+      "edits": 0,
+      "editSha256": [],
+      "originalSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "sourceSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb"
+    }
+  ],
+  "finishedAt": "2026-12-10T04:12:28.340Z"
+}

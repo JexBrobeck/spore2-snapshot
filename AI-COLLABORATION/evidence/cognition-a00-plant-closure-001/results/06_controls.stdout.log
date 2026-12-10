@@ -1,0 +1,1 @@
+{"gate":"A00-06","status":"PASS","subcases":6,"failures":0,"metrics":{"noopControls":1,"noopControlsDetected":0,"implementationMutations":3}}
