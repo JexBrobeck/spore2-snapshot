@@ -1,0 +1,110 @@
+{
+  "packet": "AD042-A00-CORRECTIVE-ACCEPTANCE",
+  "directive": "AD-D042",
+  "implementationExecutionPin": "48691362cee3a10760dd966baf8393dd4aaa47a2",
+  "evidencePublicationPin": "f7ef9f6c115ab7665bfc2e2fbd82c3f7b8946676",
+  "base": "bfbb65066c80c8b81b7077cacca757e89398e24c",
+  "auditBaseline": "bb657749f99710eec48dd3e2067b2948a8197e73",
+  "runtime": {
+    "node": "v24.23.0",
+    "platform": "win32",
+    "arch": "x64",
+    "python": "3.11.9",
+    "git": "2.48.1.windows.1"
+  },
+  "runtimeClass": "Windows cross-check only; qualified Linux x64 not used and not claimed",
+  "dispositions": {
+    "CLOSED": [
+      "F01",
+      "F01b",
+      "F01c",
+      "F01d",
+      "F02a",
+      "F02b",
+      "F03a",
+      "F03c",
+      "F04a",
+      "F04a'",
+      "F04b",
+      "F04f",
+      "F05",
+      "F06a",
+      "F06c",
+      "F06d",
+      "F09"
+    ],
+    "PARTIAL": [
+      "F03b",
+      "F03d",
+      "F04e",
+      "F06b",
+      "F08"
+    ],
+    "OPEN": [
+      "F04c",
+      "F04d"
+    ],
+    "NOT_REPRODUCED": []
+  },
+  "tally": {
+    "closed": 17,
+    "partial": 5,
+    "open": 2,
+    "notReproduced": 0
+  },
+  "baselineRun": {
+    "runnerExit": 0,
+    "overall": "PASS",
+    "runKind": "prepublication",
+    "gates": 10,
+    "subcases": 186,
+    "runtimeQualified": false,
+    "stdoutSha256": "e6685ed1446504f755ab6c69cac8d2116d3066e8419469fbb04d16b0792c6ab9"
+  },
+  "artifacts": [
+    {
+      "file": "AD042-CORRECTIVE-ACCEPTANCE.md",
+      "sha256": "903603144783187026899bcd6e3d5b07b66467f74b3288a46418455f28c2341e",
+      "bytes": 34691
+    },
+    {
+      "file": "ad042-probes.json",
+      "sha256": "a27429bce6b8d7383bb567e6f58cfef02590e18eb7e4cce09862aaa5b31634e2",
+      "bytes": 13084
+    },
+    {
+      "file": "ad042-repro.log",
+      "sha256": "73a9a8c7c22239c2da12e655787195537b7cbc1220aa7998aed9ee75c3672399",
+      "bytes": 1959
+    },
+    {
+      "file": "probes/ad042-probes.js",
+      "sha256": "007ac616792de9db19ba28f2cc8d542e3877e715afa7487139e7482a400b1f03",
+      "bytes": 12753
+    },
+    {
+      "file": "probes/repro-ad042.sh",
+      "sha256": "e01dfa9aad94c9532f3c45cc2b02bcb4625bb25d40e22e4499e86fa81043995a",
+      "bytes": 5573
+    }
+  ],
+  "note": "Executed the AD-D039 checklist as published at bb657749 plus the three residual source observations. No repair, no broad sweep, no polling.",
+  "publication": {
+    "branch": "abacus/cognition-001-a00-corrective-review",
+    "basedOn": "f7ef9f6c115ab7665bfc2e2fbd82c3f7b8946676 (evidence publication pin)",
+    "parent": "f7ef9f6c115ab7665bfc2e2fbd82c3f7b8946676",
+    "verifiedBy": "git ls-remote + fetch of the object; FETCH_HEAD == ls-remote SHA; FETCH_HEAD^ == f7ef9f6c",
+    "filesAdded": 6,
+    "nonEvidencePaths": 0,
+    "evidenceRoot": "AI-COLLABORATION/evidence/cognition-a00-001/abacus-audit-ad042/",
+    "remoteSha": "not recorded here: a commit cannot contain its own SHA. The authoritative value is the remote ref refs/heads/abacus/cognition-001-a00-corrective-review, read with git ls-remote.",
+    "verification": "Remote ref verified by git ls-remote, and the object fetched back: FETCH_HEAD equals the ls-remote SHA and FETCH_HEAD^ equals f7ef9f6c115ab7665bfc2e2fbd82c3f7b8946676.",
+    "supersededShas": [
+      "ecf368f3edaaa3f1686e43847fff06b0082e17c5",
+      "a95af4153df2d40c226477bd0e04fbc614f448ac",
+      "d703b29dbb121620bf7e07316305bfe59c5ed4a5",
+      "0808000e4bbc404ea2dd5c0219f8e56bbb2a2f74"
+    ],
+    "note": "Three superseded pushes were needed because each attempt wrote a SHA into this file and so changed the SHA. They are recorded rather than erased; none is the branch tip."
+  }
+}

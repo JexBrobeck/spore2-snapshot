@@ -1,0 +1,60 @@
+== 0. baseline: the corrective runner on an untouched copy
+runner exit=0
+  "overall": "PASS",
+  "runKind": "prepublication",
+  "gates": 10,
+  "subcases": 186,
+  "runtimeQualified": false,
+stdout sha256: e0f85476ccf7873d74d0dce1fbf996e3b4b4216b10bf067f886321247221ab83
+
+== 1. exit 0 with a failing gate RECORD (the normal runner, no --fault-test)
+runner exit=1
+  "overall": "FAIL",
+  "acceptance": {
+    "accepted": false,
+    "reasons": [
+      "05_reuse: COG-A00-EXIT: step 05_reuse logged 1 mismatches but exited 0"
+    ]
+  },
+  "runtimeQualified": false,
+
+== 2. exit 7 from a gate (control: the exit code path)
+runner exit=1
+  "overall": "FAIL",
+
+== 3. non-empty publication destination
+runner exit=1
+stderr: refusing to publish into a non-empty directory: C:\Users\Brendan\AppData\Local\Temp\ad042work2\ad042-c\pub
+planted file survived
+no PUBLISHED.sha256 written
+
+== 4. publication into a fresh directory, then tamper, then verify
+publish exit=0
+published 32 files to C:\Users\Brendan\AppData\Local\Temp\ad042work2\ad042-d\pub (checksum file excluded from its own inventory)
+inventory lines: 32
+self-reference lines: 0
+listed: 32 bad hashes: 0 missing: 0 unlisted: 0
+-- now tamper a published artifact and delete a log
+tampered
+-- does any normal-mode command detect it?
+refusing to publish into a non-empty directory: C:\Users\Brendan\AppData\Local\Temp\ad042work2\ad042-d\pub
+publish-check exit=1
+plain re-run exit=0
+  "overall": "PASS",
+pub/a00-03.json status after the plain re-run: FAIL
+03_layout.stdout.log restored? false
+
+== 5. source binding inventory
+SOURCES: 30
+run-a00 bound: true
+tests/lib bound: true
+t_a00_* bound: 10
+
+== 6. does a normal run write into the source tree?
+files before: 0, after: 0
+source-tree results unchanged
+in-tree result files: 0
+
+== 7. --fault-test is not the same probe as the normal runner
+{"mode":"fault-test","faultAccepted":false,"reasons":["fault: COG-A00-EXIT: gate A00-FAULT status FAIL"]}
+fault-test exit=0

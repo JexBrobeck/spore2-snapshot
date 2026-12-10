@@ -1,0 +1,526 @@
+{
+  "tree": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\a00corr",
+  "checks": {
+    "A-1.zeroed-control": {
+      "status": "ACCEPT",
+      "value": [
+        -0.15254891849489913,
+        0.5597039847492867
+      ]
+    },
+    "A-1.evaluate rec[0][1]=0.25": {
+      "status": "REJECT",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 139: nonzero recurrent weight"
+    },
+    "A-1.persist rec[0][1]=0.25": {
+      "status": "REJECT",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 139: nonzero recurrent weight"
+    },
+    "A-1.evaluate rec[7][7]=0.5": {
+      "status": "REJECT",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 201: nonzero recurrent weight"
+    },
+    "A-1.persist rec[7][7]=0.5": {
+      "status": "REJECT",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 201: nonzero recurrent weight"
+    },
+    "A-1.evaluate rec[3][3]=-1e-12": {
+      "status": "REJECT",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 165: nonzero recurrent weight"
+    },
+    "A-1.persist rec[3][3]=-1e-12": {
+      "status": "REJECT",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 165: nonzero recurrent weight"
+    },
+    "A-1.evaluate rec[0][1]=-0": {
+      "status": "REJECT",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 139: signed -0 is not canonical +0"
+    },
+    "A-1.persist rec[0][1]=-0": {
+      "status": "REJECT",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 139: signed -0 is not canonical +0"
+    },
+    "A-1.evaluate rec[0][1]=1e-30": {
+      "status": "REJECT",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 139: nonzero recurrent weight"
+    },
+    "A-1.persist rec[0][1]=1e-30": {
+      "status": "REJECT",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 139: nonzero recurrent weight"
+    },
+    "A-1.partial-prefix": {
+      "rec[0][1]@A=3": "COG-A00-FROZEN",
+      "rec[2][1]@A=3": "COG-A00-FROZEN",
+      "rec[7][1]@A=3": "COG-A00-FROZEN",
+      "rec[5][2]@A=3": "COG-A00-FROZEN"
+    },
+    "A-1.zeroed-vs-B18": {
+      "identical": true
+    },
+    "A-1.retained-activation-nonzero": {
+      "note": "all frozen-weight probes above run with retained activation [0.5,-0.4,...] and t=3, not zeros",
+      "retainedActivation": [
+        0.5,
+        -0.4,
+        0.3,
+        0.2,
+        0.1,
+        -0.1,
+        0.05,
+        -0.05
+      ],
+      "anyNonzero": true
+    },
+    "A-10.archMatched-sameRows-differsAtRow2": {
+      "status": "REJECT",
+      "code": "COG-A00-REPLAY",
+      "message": "COG-A00-REPLAY: arm observation sequences differ: cbb72c0d0cb515bf58279fa64a8974cd346939c62f907a8775c8d2cb134a4989,0a0d0413450884005cf0b270650835295f91f52b389d64cf9af7c936a6b26f7f"
+    },
+    "B-1.archMatched-identical-oppositeTruths": {
+      "status": "REJECT",
+      "code": "COG-A00-REPLAY",
+      "message": "COG-A00-REPLAY: an architecture-matched comparison carries opposite truths"
+    },
+    "B-2.noInformation-identical-oppositeTruths": {
+      "status": "ACCEPT",
+      "value": {
+        "purpose": "no-information-control",
+        "scenarioId": "s1",
+        "conditionId": "c1",
+        "arms": 2,
+        "rows": 3,
+        "sequenceHash": "cbb72c0d0cb515bf58279fa64a8974cd346939c62f907a8775c8d2cb134a4989",
+        "truth": null,
+        "control": true,
+        "scoringEligible": true,
+        "ceiling": 0.5
+      }
+    },
+    "B-3.noInformation-differAtRow2": {
+      "status": "REJECT",
+      "code": "COG-A00-REPLAY",
+      "message": "COG-A00-REPLAY: arm observation sequences differ: cbb72c0d0cb515bf58279fa64a8974cd346939c62f907a8775c8d2cb134a4989,0a0d0413450884005cf0b270650835295f91f52b389d64cf9af7c936a6b26f7f"
+    },
+    "B-4.noInformation-unbalanced": {
+      "status": "REJECT",
+      "code": "COG-A00-REPLAY",
+      "message": "COG-A00-REPLAY: a no-information control must be balanced: 2/3"
+    },
+    "B-5.unknown-purpose": {
+      "status": "REJECT",
+      "code": "COG-A00-REPLAY",
+      "message": "COG-A00-REPLAY: unknown comparison purpose whatever"
+    },
+    "B-6.legacy-assertPaired-row0-only": {
+      "accepted": false,
+      "code": "COG-A00-REPLAY"
+    },
+    "B-7.legacy-assertPaired-differsAtRow2": {
+      "accepted": false,
+      "code": "COG-A00-REPLAY"
+    },
+    "B-8.sequenceHash-distinguishes": {
+      "differs": true
+    },
+    "F03.contractIdUnregistered": {
+      "status": "REJECT",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: unregistered development contract nonsense-contract"
+    },
+    "F03.contractIdValid": {
+      "status": "ACCEPT",
+      "value": "matched-solitary"
+    },
+    "F03.allowedSensorsHalf": {
+      "status": "REJECT",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: allowedSensors[0] is not 0 or 1 (0.5)"
+    },
+    "F03.allowedSensorsValid": {
+      "status": "ACCEPT",
+      "value": "11111111110011"
+    },
+    "F03.social=2": {
+      "status": "REJECT",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: social capability must be 0 or 1, got 2"
+    },
+    "F03.social=-1": {
+      "status": "REJECT",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: social capability must be 0 or 1, got -1"
+    },
+    "F03.social=\"yes\"": {
+      "status": "REJECT",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: social capability must be 0 or 1, got yes"
+    },
+    "F03.social=\"no\"": {
+      "status": "REJECT",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: social capability must be 0 or 1, got no"
+    },
+    "F03.social=0": {
+      "status": "ACCEPT",
+      "value": 0
+    },
+    "F03.social=1": {
+      "status": "ACCEPT",
+      "value": 1
+    },
+    "F03.traceSpanNegative": {
+      "status": "REJECT",
+      "code": "COG-A00-SPAN",
+      "message": "COG-A00-SPAN: traceSpanSeconds -5"
+    },
+    "F03.traceSpanInfinity": {
+      "status": "REJECT",
+      "code": "COG-A00-SPAN",
+      "message": "COG-A00-SPAN: traceSpanSeconds Infinity"
+    },
+    "F03.traceSpanTooLong": {
+      "status": "REJECT",
+      "code": "COG-A00-SPAN",
+      "message": "COG-A00-SPAN: traceSpanSeconds 3601"
+    },
+    "F03.activeHiddenPlacement": {
+      "status": "ACCEPT",
+      "value": {
+        "root": 3
+      }
+    },
+    "F03.integrityStrings": {
+      "status": "ACCEPT",
+      "value": {
+        "built": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "restored": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "F03.integrityNulls": {
+      "status": "ACCEPT",
+      "value": {
+        "built": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "restored": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "F03.integrityBooleans": {
+      "status": "ACCEPT",
+      "value": {
+        "built": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "restored": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "F03.integrityMixed": {
+      "status": "ACCEPT",
+      "value": {
+        "built": [
+          1,
+          "1",
+          true,
+          1,
+          null,
+          1,
+          1,
+          1
+        ],
+        "restored": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "F03.integrityNumber": {
+      "status": "REJECT",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity has 0 entries, expected 8"
+    },
+    "F03.integrityGetter": {
+      "status": "ACCEPT",
+      "value": {
+        "built": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "restored": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "F03.integrityFloat64": {
+      "status": "ACCEPT",
+      "value": {
+        "built": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "restored": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "F03.integrityOutOfRange": {
+      "status": "REJECT",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is outside 0..1 (2)"
+    },
+    "F03.eval-integrityStrings": {
+      "status": "REJECT",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity 0 is not finite"
+    },
+    "F03.eval-integrityBooleans": {
+      "status": "REJECT",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity 0 is not finite"
+    },
+    "F03.eval-integrityGetter": {
+      "status": "ACCEPT",
+      "value": -0.16143830771202794
+    },
+    "F03.eval-integrityValid": {
+      "status": "ACCEPT",
+      "value": -0.15254891976527948
+    },
+    "F05.accounting": {
+      "proposalCountsB08": {
+        "proposals": 16,
+        "eligibleLoci": 138,
+        "decisions": 2208,
+        "uniqueKeys": 2208,
+        "expected": 44.160000000000004,
+        "realized": 35
+      },
+      "proposalCountsB1Z": {
+        "proposals": 16,
+        "eligibleLoci": 138,
+        "decisions": 2208,
+        "uniqueKeys": 2208,
+        "expected": 44.160000000000004,
+        "realized": 35
+      },
+      "locusCountsB08A8": {
+        "stored": 138,
+        "structurallyActive": 138,
+        "sensorEnabled": 14,
+        "mutable": 138,
+        "proposalEligible": 138
+      },
+      "locusCountsB08A3": {
+        "stored": 138,
+        "structurallyActive": 53,
+        "sensorEnabled": 14,
+        "mutable": 138,
+        "proposalEligible": 138
+      },
+      "locusCountsR6A6": {
+        "stored": 140,
+        "structurallyActive": 140,
+        "sensorEnabled": 14,
+        "mutable": 140,
+        "proposalEligible": 140
+      },
+      "locusCountsF12A12": {
+        "stored": 206,
+        "structurallyActive": 206,
+        "sensorEnabled": 14,
+        "mutable": 206,
+        "proposalEligible": 206
+      },
+      "eligibleB08": 138,
+      "eligibleB1Z": 138,
+      "lociB1Z": 202
+    },
+    "F05.old-loop-reproduction": {
+      "iterations": 138,
+      "distinctKeys": 1
+    },
+    "SZ.evaluator-preserves-minus-zero": {
+      "out0": "0",
+      "isMinusZero": true,
+      "absDiffFromPlusZero": 0
+    },
+    "SZ.json-canonicalises": {
+      "textHasMinusZero": false,
+      "restored": "0"
+    },
+    "SZ.suite-produces-minus-zero-output": {
+      "cases": 200,
+      "withMinusZeroParam": 200,
+      "withMinusZeroOutput": 0
+    },
+    "F04.variants": {
+      "variants": [
+        {
+          "name": "scale",
+          "mismatches": 9,
+          "firstMismatch": "value"
+        },
+        {
+          "name": "bias",
+          "mismatches": 9,
+          "firstMismatch": "value"
+        },
+        {
+          "name": "order",
+          "mismatches": 9,
+          "firstMismatch": "value"
+        },
+        {
+          "name": "disabledLeak",
+          "mismatches": 4,
+          "firstMismatch": "value"
+        },
+        {
+          "name": "inactiveLeak",
+          "mismatches": 1,
+          "firstMismatch": "value"
+        },
+        {
+          "name": "clearAll",
+          "mismatches": 9,
+          "firstMismatch": "value"
+        },
+        {
+          "name": "retainInactive",
+          "mismatches": 1,
+          "firstMismatch": "value"
+        },
+        {
+          "name": "resurrect",
+          "mismatches": 2,
+          "firstMismatch": "value"
+        },
+        {
+          "name": "doubleScale",
+          "mismatches": 2,
+          "firstMismatch": "value"
+        },
+        {
+          "name": "alias",
+          "mismatches": 9,
+          "firstMismatch": "the result aliases the caller state"
+        }
+      ],
+      "frames": 9,
+      "variantNames": [
+        "scale",
+        "bias",
+        "order",
+        "disabledLeak",
+        "inactiveLeak",
+        "clearAll",
+        "retainInactive",
+        "resurrect",
+        "doubleScale",
+        "alias"
+      ],
+      "noop": {
+        "mismatches": 0,
+        "firstMismatch": null,
+        "frames": 9
+      }
+    },
+    "F04.noop-earns-no-credit": {
+      "mismatches": 0
+    },
+    "F06.source-read": {
+      "note": "runner behaviour is probed by subprocess in repro-ad042.sh, not here"
+    }
+  }
+}
