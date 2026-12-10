@@ -1,0 +1,404 @@
+{
+  "scope": "independent A00 acceptance fixtures; no candidate evaluator used",
+  "spec": "SPEC-COGNITION-A00-001 revision 1",
+  "runtime": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "controls": [
+    {
+      "id": "F1-developmental-shrink-grow",
+      "kind": "control",
+      "status": "PASS",
+      "H": 6,
+      "recurrent": true,
+      "shrunk": [
+        0.14251655935993854,
+        -0.12301419476187336,
+        0.03259141122644523,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "grown": [
+        0.14046321110055368,
+        -0.12297574056804444,
+        0.028558385201998906,
+        0.2264376628053441,
+        -0.07881399912162722,
+        0.07305929731902316
+      ],
+      "fresh_reference": 0.07305929731902316,
+      "resurrected_reference": -0.11339083258938384
+    },
+    {
+      "id": "F2-config-without-evaluation",
+      "kind": "control",
+      "status": "PASS",
+      "H": 6,
+      "output_path_A": [
+        -0.025305393818329025,
+        0.52839186893643
+      ],
+      "output_path_B": [
+        -0.025305393818329025,
+        0.52839186893643
+      ],
+      "stored_A": [
+        0.14251655935993854,
+        -0.12301419476187336,
+        0.03259141122644523,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "stored_B": [
+        0.14251655935993854,
+        -0.12301419476187336,
+        0.03259141122644523,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "note": "observable equal; stored arrays may differ and the spec promises nothing about them"
+    },
+    {
+      "id": "F3-signed-zero",
+      "kind": "control",
+      "status": "PASS",
+      "object_is_distinguishes": true,
+      "json_loses_sign": false,
+      "json_behavior": "Python json preserves -0.0; Node JSON.stringify collapses it to 0 (measured). A00 \u00a75 canonicalization is runtime-dependent.",
+      "tolerance_comparator_blind": true,
+      "note": "A00-01 requires Object.is; a Python abs() tolerance cannot substitute"
+    },
+    {
+      "id": "F4-layout-and-last-node",
+      "kind": "control",
+      "status": "PASS",
+      "offsets": {
+        "6": {
+          "in": [
+            0,
+            84
+          ],
+          "hb": [
+            84,
+            90
+          ],
+          "turn": [
+            90,
+            96
+          ],
+          "thrust": [
+            96,
+            102
+          ],
+          "ob": [
+            102,
+            104
+          ],
+          "rec": [
+            104,
+            140
+          ],
+          "F": 104
+        },
+        "8": {
+          "in": [
+            0,
+            112
+          ],
+          "hb": [
+            112,
+            120
+          ],
+          "turn": [
+            120,
+            128
+          ],
+          "thrust": [
+            128,
+            136
+          ],
+          "ob": [
+            136,
+            138
+          ],
+          "rec": [
+            138,
+            202
+          ],
+          "F": 138
+        },
+        "12": {
+          "in": [
+            0,
+            168
+          ],
+          "hb": [
+            168,
+            180
+          ],
+          "turn": [
+            180,
+            192
+          ],
+          "thrust": [
+            192,
+            204
+          ],
+          "ob": [
+            204,
+            206
+          ],
+          "rec": [
+            206,
+            350
+          ],
+          "F": 206
+        }
+      },
+      "basis": [
+        {
+          "H": 6,
+          "recurrent": true,
+          "delta_last": 0.881971518116442,
+          "delta_turn": -0.0441191700013704,
+          "delta_thrust": 0.5857813259895447
+        },
+        {
+          "H": 8,
+          "recurrent": true,
+          "delta_last": 0.8857027691587223,
+          "delta_turn": 0.4569144759635075,
+          "delta_thrust": 0.5058835637984137
+        },
+        {
+          "H": 12,
+          "recurrent": false,
+          "delta_last": 0.8931675312883472,
+          "delta_turn": -0.14325920181366122,
+          "delta_thrust": 0.6625827617802597
+        }
+      ]
+    },
+    {
+      "id": "F5-leak-vs-clear",
+      "kind": "control",
+      "status": "PASS",
+      "graph_R": [
+        [
+          0.9,
+          0.0,
+          0.0
+        ],
+        [
+          0.7,
+          0.5,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.8
+        ]
+      ],
+      "injured_source": 0,
+      "independent_node": 2,
+      "note": "two predicates, two plants, provably independent on this graph"
+    },
+    {
+      "id": "F6-partial-impairment",
+      "kind": "control",
+      "status": "PASS",
+      "mask": [
+        0.4,
+        1.0,
+        1.0
+      ],
+      "observed": [
+        0.23530370255924216,
+        0.6043677771171635,
+        -0.4462436102487796
+      ],
+      "analytic": [
+        0.23530370255924216,
+        0.6043677771171635,
+        -0.4462436102487796
+      ],
+      "separation": 0.12985376837036078
+    },
+    {
+      "id": "F7-individual-ownership",
+      "kind": "control",
+      "status": "PASS",
+      "H": 6,
+      "A_final": [
+        0.0253491451063629,
+        -0.19133392059516424,
+        0.013818993925527115,
+        0.2622935837386295,
+        -0.05120834824930533,
+        0.0861499640862536
+      ],
+      "B_final": [
+        0.07784220001093074,
+        -0.15084011534525318,
+        0.021996451353683014,
+        0.19352813145089284,
+        -0.033986904721889935,
+        0.139092447878458
+      ],
+      "genome_unchanged": true,
+      "note": "independent state, shared immutable genome"
+    },
+    {
+      "id": "F8-terminal-counter",
+      "kind": "control",
+      "status": "PASS",
+      "terminal": {
+        "t": 9007199254740991,
+        "resumable": true
+      },
+      "max_safe": 9007199254740991,
+      "note": "storage and load allowed; advancement from MAX_SAFE refused before mutation"
+    },
+    {
+      "id": "F9-persistence-continuation",
+      "kind": "control",
+      "status": "PASS",
+      "fields": [
+        "recordVersion",
+        "kind",
+        "precision",
+        "H",
+        "active",
+        "developmentalContract",
+        "allowedSensors",
+        "externalMemoryMode",
+        "traceSpanSeconds",
+        "social",
+        "resumable",
+        "t",
+        "params",
+        "integrity",
+        "state"
+      ],
+      "steps_compared": 4,
+      "note": "full contract round-trips; continuation is bit-identical under Object.is"
+    },
+    {
+      "id": "F10-b1z",
+      "kind": "control",
+      "status": "PASS",
+      "stored": 202,
+      "frozen_block": [
+        138,
+        202
+      ],
+      "arithmetic_equals_b0": true
+    },
+    {
+      "id": "F11-mutation-counts",
+      "kind": "control",
+      "status": "PASS",
+      "rows": [
+        {
+          "arch": "B0",
+          "mutable": 138,
+          "p": 0.3,
+          "expected": 41.4,
+          "realized": 39
+        },
+        {
+          "arch": "B1",
+          "mutable": 202,
+          "p": 0.3,
+          "expected": 60.599999999999994,
+          "realized": 56
+        },
+        {
+          "arch": "R6",
+          "mutable": 140,
+          "p": 0.3,
+          "expected": 42.0,
+          "realized": 39
+        },
+        {
+          "arch": "F12",
+          "mutable": 206,
+          "p": 0.3,
+          "expected": 61.8,
+          "realized": 58
+        },
+        {
+          "arch": "B1-Z",
+          "mutable": 138,
+          "p": 0.3,
+          "expected": 41.4,
+          "realized": 39
+        }
+      ],
+      "equal_p_infeasible": true,
+      "f12_over_r6_expected_ratio": 1.4714285714285713,
+      "note": "realized counts are a deterministic function of the locus keys; equal p cannot equalise expected counts across unequal mutable locus counts"
+    }
+  ],
+  "plants": [
+    {
+      "id": "P-resurrection-on-growth",
+      "kind": "plant",
+      "status": "PASS",
+      "expected_rejection": "RESURRECTION_ON_GROWTH",
+      "observed": "RESURRECTION_ON_GROWTH: (-0.11339083258938384, 0.07305929731902316)"
+    },
+    {
+      "id": "P-source-leak",
+      "kind": "plant",
+      "status": "PASS",
+      "expected_rejection": "SOURCE_LEAK",
+      "observed": "SOURCE_LEAK: (0.6043677771171635, 0.1732351578346601)"
+    },
+    {
+      "id": "P-excessive-clear",
+      "kind": "plant",
+      "status": "PASS",
+      "expected_rejection": "HEALTHY_HISTORY_LOST",
+      "observed": "HEALTHY_HISTORY_LOST: (0.0, -0.4462436102487796)"
+    },
+    {
+      "id": "P-double-scale",
+      "kind": "plant",
+      "status": "PASS",
+      "expected_rejection": "DOUBLE_SCALE",
+      "observed": "DOUBLE_SCALE: (0.10544993418888136, 0.23530370255924216)"
+    },
+    {
+      "id": "P-aliased-state",
+      "kind": "plant",
+      "status": "PASS",
+      "expected_rejection": "ALIASED_STATE",
+      "observed": "ALIASED_STATE: A advancing mutated the shared state"
+    },
+    {
+      "id": "P-terminal-advance",
+      "kind": "plant",
+      "status": "PASS",
+      "expected_rejection": "TERMINAL_ADVANCE",
+      "observed": "TERMINAL_ADVANCE: t advanced past MAX_SAFE to 9007199254740992 (int); representable exactly: False"
+    },
+    {
+      "id": "P-b1z-nonzero",
+      "kind": "plant",
+      "status": "PASS",
+      "expected_rejection": "B1Z_NONZERO_RECURRENCE",
+      "observed": "B1Z_NONZERO_RECURRENCE: 63 nonzero entries, first at 0"
+    }
+  ],
+  "summary": {
+    "controls": 11,
+    "plants": 7,
+    "all_pass": true
+  }
+}
