@@ -1,0 +1,149 @@
+{
+  "gate": "R2A-03",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "R2A-03 clean environment",
+      "status": "PASS",
+      "subcases": 3,
+      "failures": []
+    },
+    {
+      "name": "R2A-03 executable leaking environments",
+      "status": "PASS",
+      "subcases": 6,
+      "failures": []
+    },
+    {
+      "name": "R2A-03 zero-edit control",
+      "status": "PASS",
+      "subcases": 3,
+      "failures": []
+    }
+  ],
+  "subcases": 12,
+  "failures": [],
+  "metrics": {
+    "auditCells": 12,
+    "detectorRuns": 60,
+    "implementationPlants": 5,
+    "plantDetections": 5,
+    "noopControls": 1,
+    "noopControlsDetected": 0
+  },
+  "startedAt": "2026-12-10T05:31:44.021Z",
+  "defects": [
+    {
+      "variant": "timing",
+      "detector": "timing",
+      "code": "COG-R2A-LEAK-TIMING",
+      "failingCells": 12,
+      "edits": 1,
+      "sourceSha256": "743e93e140c54af31e97a367aba7d193820dba76e9c39b190fec8221b75da0b3",
+      "detail": "COG-R2A-LEAK-TIMING: twin 0 decides at 1 for left and 2 for right"
+    },
+    {
+      "variant": "stream",
+      "detector": "stream",
+      "code": "COG-R2A-LEAK-STREAM",
+      "failingCells": 12,
+      "edits": 1,
+      "sourceSha256": "d9bc73282167b8829524c1865d60f89617b85fabaa15291afaa04ee6633b845e",
+      "detail": "COG-R2A-LEAK-STREAM: twin 0 step 0: threatA differs between left and right"
+    },
+    {
+      "variant": "channel",
+      "detector": "channel",
+      "code": "COG-R2A-LEAK-CHANNEL",
+      "failingCells": 12,
+      "edits": 1,
+      "sourceSha256": "1ed62fbeadcf58d7e6ebe8110050f31cd5994882a413ad98b37b0dfb7a4ddbc8",
+      "detail": "COG-R2A-LEAK-CHANNEL: twin 0 step 0: undeclared channel energy differs between left and right"
+    },
+    {
+      "variant": "order",
+      "detector": "order",
+      "code": "COG-R2A-LEAK-ORDER",
+      "failingCells": 12,
+      "edits": 1,
+      "sourceSha256": "1928a4e0e5216747eb1e756c1476002ff9514edf3ea464d57f9c425e67818dbd",
+      "detail": "COG-R2A-LEAK-ORDER: cue-internal/1: the position rule predicts the truth with accuracy 1.0000, band [0.4063, 0.5938]"
+    },
+    {
+      "variant": "identifiers",
+      "detector": "identifiers",
+      "code": "COG-R2A-LEAK-ID",
+      "failingCells": 12,
+      "edits": 1,
+      "sourceSha256": "04402fbf13c1c6ebdf3e7046a5d7da3d55546c7a98283a516f996d7e3a2898d7",
+      "detail": "COG-R2A-LEAK-ID: cue-internal/1: the identifier parity predicts the truth with accuracy 1.0000, band [0.4063, 0.5938]"
+    }
+  ],
+  "plants": {
+    "noop": {
+      "variant": "noop",
+      "file": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\r2a-exec-rqob4j\\research\\cognition-r2a-001\\lib\\env.js",
+      "edits": 0,
+      "editSha256": [],
+      "originalSha256": "3676deca17890b8aab81e6f4e7e10ced1289050360b8b2c5e7ec3838f9b2ed3a",
+      "sourceSha256": "3676deca17890b8aab81e6f4e7e10ced1289050360b8b2c5e7ec3838f9b2ed3a",
+      "changed": false
+    },
+    "timing": {
+      "variant": "timing",
+      "file": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\r2a-exec-rqob4j\\research\\cognition-r2a-001\\lib\\env.js",
+      "edits": 1,
+      "editSha256": [
+        "0086d3cc3e8d0cdf8fca5d53524cd610501393f7b10b081f0b86310b57ac6df8"
+      ],
+      "originalSha256": "3676deca17890b8aab81e6f4e7e10ced1289050360b8b2c5e7ec3838f9b2ed3a",
+      "sourceSha256": "743e93e140c54af31e97a367aba7d193820dba76e9c39b190fec8221b75da0b3",
+      "changed": true
+    },
+    "stream": {
+      "variant": "stream",
+      "file": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\r2a-exec-rqob4j\\research\\cognition-r2a-001\\lib\\env.js",
+      "edits": 1,
+      "editSha256": [
+        "b5740a838bbb450c2e11f5f67c6aff8e1a874fb8d4b47f3627c4358caef6bf35"
+      ],
+      "originalSha256": "3676deca17890b8aab81e6f4e7e10ced1289050360b8b2c5e7ec3838f9b2ed3a",
+      "sourceSha256": "d9bc73282167b8829524c1865d60f89617b85fabaa15291afaa04ee6633b845e",
+      "changed": true
+    },
+    "channel": {
+      "variant": "channel",
+      "file": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\r2a-exec-rqob4j\\research\\cognition-r2a-001\\lib\\env.js",
+      "edits": 1,
+      "editSha256": [
+        "16e36b42d2b654f11be0b8a7304c08cff31e84157982fa4cf8d4d8effe69186f"
+      ],
+      "originalSha256": "3676deca17890b8aab81e6f4e7e10ced1289050360b8b2c5e7ec3838f9b2ed3a",
+      "sourceSha256": "1ed62fbeadcf58d7e6ebe8110050f31cd5994882a413ad98b37b0dfb7a4ddbc8",
+      "changed": true
+    },
+    "order": {
+      "variant": "order",
+      "file": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\r2a-exec-rqob4j\\research\\cognition-r2a-001\\lib\\env.js",
+      "edits": 1,
+      "editSha256": [
+        "7cd12179e8a4d9fa87544e99f371630160ed8257cf899a3c6a5cd2735acdc63c"
+      ],
+      "originalSha256": "3676deca17890b8aab81e6f4e7e10ced1289050360b8b2c5e7ec3838f9b2ed3a",
+      "sourceSha256": "1928a4e0e5216747eb1e756c1476002ff9514edf3ea464d57f9c425e67818dbd",
+      "changed": true
+    },
+    "identifiers": {
+      "variant": "identifiers",
+      "file": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\r2a-exec-rqob4j\\research\\cognition-r2a-001\\lib\\env.js",
+      "edits": 1,
+      "editSha256": [
+        "5d502c2ec30df3163982a929ba68578dde25f856a03eaec0f52235eac878b2a0"
+      ],
+      "originalSha256": "3676deca17890b8aab81e6f4e7e10ced1289050360b8b2c5e7ec3838f9b2ed3a",
+      "sourceSha256": "04402fbf13c1c6ebdf3e7046a5d7da3d55546c7a98283a516f996d7e3a2898d7",
+      "changed": true
+    }
+  },
+  "finishedAt": "2026-12-10T05:31:49.283Z"
+}

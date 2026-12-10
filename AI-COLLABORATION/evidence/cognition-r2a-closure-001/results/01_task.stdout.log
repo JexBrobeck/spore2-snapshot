@@ -1,0 +1,1 @@
+{"gate":"R2A-01","status":"PASS","subcases":16,"failures":0,"metrics":{"episodes":3072,"noInformationTwinPairs":16,"matchedComparisons":96,"noInformationControls":4}}

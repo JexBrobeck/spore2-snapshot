@@ -1,0 +1,34 @@
+{
+  "gate": "R2A-01",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "R2A-01 task construction",
+      "status": "PASS",
+      "subcases": 5,
+      "failures": []
+    },
+    {
+      "name": "R2A-01 matched exogenous histories",
+      "status": "PASS",
+      "subcases": 5,
+      "failures": []
+    },
+    {
+      "name": "R2A-01 accepted information contract",
+      "status": "PASS",
+      "subcases": 6,
+      "failures": []
+    }
+  ],
+  "subcases": 16,
+  "failures": [],
+  "metrics": {
+    "episodes": 3072,
+    "noInformationTwinPairs": 16,
+    "matchedComparisons": 96,
+    "noInformationControls": 4
+  },
+  "startedAt": "2026-12-10T05:31:38.615Z",
+  "finishedAt": "2026-12-10T05:31:40.443Z"
+}
