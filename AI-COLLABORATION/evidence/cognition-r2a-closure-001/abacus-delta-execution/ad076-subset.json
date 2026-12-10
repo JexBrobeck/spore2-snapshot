@@ -1,0 +1,376 @@
+{
+ "protocol": "R2a-final-delta-regression",
+ "directive": "AD-D072",
+ "predecessorImplementation": "c10076ad5b00058a7738ad0ef351fd56aa6e8d70",
+ "predecessorPublication": "9bd6b2bd5fbe0d358fca6ab532dce6bfed3874fb",
+ "runtime": {
+  "node": "v24.23.0",
+  "platform": "win32",
+  "arch": "x64"
+ },
+ "root": "C:/Users/Brendan/AppData/Local/Temp/ad076",
+ "items": [
+  {
+   "id": "C1",
+   "correction": "explicit overall accuracy",
+   "requirement": "the summary reports correct/trials explicitly",
+   "pass": true,
+   "field": "accuracyOfAll",
+   "fixtures": [
+    {
+     "id": "C1-a",
+     "counts": [
+      0,
+      0,
+      3,
+      0,
+      0
+     ],
+     "field": "accuracyOfAll",
+     "value": 0,
+     "expectedOverall": 0,
+     "attemptedOk": true,
+     "overallOk": true,
+     "coverageOk": true,
+     "signedOk": true,
+     "candidateFields": [
+      "accuracyOfAll"
+     ]
+    },
+    {
+     "id": "C1-b",
+     "counts": [
+      2,
+      2,
+      0,
+      0,
+      0
+     ],
+     "field": "accuracyOfAll",
+     "value": 0.5,
+     "expectedOverall": 0.5,
+     "attemptedOk": true,
+     "overallOk": true,
+     "coverageOk": true,
+     "signedOk": true,
+     "candidateFields": [
+      "accuracyOfAll"
+     ]
+    },
+    {
+     "id": "C1-c",
+     "counts": [
+      3,
+      1,
+      4,
+      2,
+      0
+     ],
+     "field": "accuracyOfAll",
+     "value": 0.3,
+     "expectedOverall": 0.3,
+     "attemptedOk": true,
+     "overallOk": true,
+     "coverageOk": true,
+     "signedOk": true,
+     "candidateFields": [
+      "accuracyOfAll"
+     ]
+    },
+    {
+     "id": "C1-d",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "field": "accuracyOfAll",
+     "value": null,
+     "expectedOverall": null,
+     "attemptedOk": true,
+     "overallOk": true,
+     "coverageOk": true,
+     "signedOk": true,
+     "candidateFields": [
+      "accuracyOfAll"
+     ]
+    },
+    {
+     "id": "C1-e",
+     "counts": [
+      0,
+      2,
+      0,
+      0,
+      0
+     ],
+     "field": "accuracyOfAll",
+     "value": 0,
+     "expectedOverall": 0,
+     "attemptedOk": true,
+     "overallOk": true,
+     "coverageOk": true,
+     "signedOk": true,
+     "candidateFields": [
+      "accuracyOfAll"
+     ]
+    },
+    {
+     "id": "C1-f",
+     "counts": [
+      1,
+      0,
+      0,
+      3,
+      0
+     ],
+     "field": "accuracyOfAll",
+     "value": 0.25,
+     "expectedOverall": 0.25,
+     "attemptedOk": true,
+     "overallOk": true,
+     "coverageOk": true,
+     "signedOk": true,
+     "candidateFields": [
+      "accuracyOfAll"
+     ]
+    }
+   ],
+   "emptyVsAllAbstainDistinguished": true,
+   "note": "the existing accuracy/coverage/score values are unchanged in every fixture; only the new field is added"
+  },
+  {
+   "id": "C2",
+   "correction": "refuse partial-coverage summaries in the chance-band diagnostic",
+   "requirement": "the band is never applied to a partial-coverage summary",
+   "pass": true,
+   "fixtures": [
+    {
+     "id": "C2-a",
+     "coverage": 1,
+     "decided": 256,
+     "accuracy": 0.5,
+     "expected": "accept",
+     "outcome": "accept",
+     "code": null,
+     "band": {
+      "low": 0.40625,
+      "high": 0.59375,
+      "sigma": 0.03125,
+      "n": 256
+     },
+     "ok": true
+    },
+    {
+     "id": "C2-b",
+     "coverage": 0.5,
+     "decided": 128,
+     "accuracy": 0.5,
+     "expected": "refuse",
+     "outcome": "refuse",
+     "code": "COG-R2A-CEILING",
+     "band": null,
+     "ok": true
+    },
+    {
+     "id": "C2-c",
+     "coverage": 0.25,
+     "decided": 64,
+     "accuracy": 0.5,
+     "expected": "refuse",
+     "outcome": "refuse",
+     "code": "COG-R2A-CEILING",
+     "band": null,
+     "ok": true
+    },
+    {
+     "id": "C2-d",
+     "coverage": 0,
+     "decided": 0,
+     "accuracy": null,
+     "expected": "refuse",
+     "outcome": "refuse",
+     "code": "COG-R2A-CEILING",
+     "band": null,
+     "ok": true
+    },
+    {
+     "id": "C2-e",
+     "coverage": 1,
+     "decided": 256,
+     "accuracy": 0.3,
+     "expected": "refuse",
+     "outcome": "refuse",
+     "code": "COG-R2A-CEILING",
+     "band": null,
+     "ok": true
+    },
+    {
+     "id": "C2-f",
+     "coverage": 1,
+     "decided": 256,
+     "accuracy": 0.6,
+     "expected": "refuse",
+     "outcome": "refuse",
+     "code": "COG-R2A-CEILING",
+     "band": null,
+     "ok": true
+    }
+   ],
+   "bandAt256": {
+    "low": 0.40625,
+    "high": 0.59375,
+    "sigma": 0.03125,
+    "n": 256
+   },
+   "partialCoverageRefused": true,
+   "note": "the band n is the trial count (256), so a partial summary is offered the correct band and refused for its coverage, not for its arithmetic"
+  },
+  {
+   "id": "C3",
+   "correction": "enforce access:none observation denial",
+   "requirement": "an access:none arm cannot read an observation step",
+   "pass": true,
+   "cases": {
+    "C3-a": {
+     "outcome": "refuse",
+     "code": "COG-R2A-VIEW",
+     "message": "COG-R2A-VIEW: an arm with no observation access may not read step 4"
+    },
+    "C3-b": {
+     "outcome": "refuse",
+     "code": "COG-R2A-VIEW",
+     "message": "COG-R2A-VIEW: an arm with no observation access may not read step 0"
+    },
+    "C3-c": {
+     "outcome": "refuse",
+     "code": "COG-R2A-VIEW",
+     "message": "COG-R2A-VIEW: a decision-time arm may not read step 0"
+    },
+    "C3-d": {
+     "outcome": "allow",
+     "isRow": true,
+     "row": 14
+    },
+    "C3-e0": {
+     "outcome": "allow",
+     "isRow": true,
+     "row": 14
+    },
+    "C3-ed": {
+     "outcome": "allow",
+     "isRow": true,
+     "row": 14
+    }
+   },
+   "noneArms": [
+    "alwaysLeft",
+    "alwaysRight",
+    "random",
+    "absent",
+    "invalid"
+   ],
+   "armBehaviour": {
+    "alwaysLeft": {
+     "correct": 128,
+     "incorrect": 128,
+     "abstention": 0,
+     "invalid": 0,
+     "accuracy": 0.5
+    },
+    "alwaysRight": {
+     "correct": 128,
+     "incorrect": 128,
+     "abstention": 0,
+     "invalid": 0,
+     "accuracy": 0.5
+    },
+    "random": {
+     "correct": 128,
+     "incorrect": 128,
+     "abstention": 0,
+     "invalid": 0,
+     "accuracy": 0.5
+    },
+    "absent": {
+     "correct": 0,
+     "incorrect": 0,
+     "abstention": 256,
+     "invalid": 0,
+     "accuracy": null
+    },
+    "invalid": {
+     "correct": 0,
+     "incorrect": 0,
+     "abstention": 0,
+     "invalid": 256,
+     "accuracy": null
+    }
+   },
+   "metadataStillReadable": {
+    "id": true,
+    "delay": true,
+    "decisionStep": true,
+    "deadline": true,
+    "length": true
+   },
+   "overCorrectionGuard": true,
+   "note": "the refusal must be a throw, not a null row: a null row makes signChoice return null and turns alwaysLeft into an abstention"
+  },
+  {
+   "id": "C4",
+   "correction": "reject choices before decisionStep",
+   "requirement": "a decision recorded before the decision frame is not scored as an answer",
+   "pass": true,
+   "cases": {
+    "C4-a": {
+     "outcome": "correct"
+    },
+    "C4-b": {
+     "outcome": "invalid"
+    },
+    "C4-c": {
+     "outcome": "invalid"
+    },
+    "C4-d": {
+     "outcome": "correct"
+    },
+    "C4-e": {
+     "outcome": "timeout"
+    },
+    "C4-f": {
+     "outcome": "abstention"
+    },
+    "C4-g": {
+     "outcome": "invalid"
+    },
+    "C4-h": {
+     "outcome": "invalid"
+    }
+   },
+   "earlyStepResponse": {
+    "C4-b": "invalid",
+    "C4-c": "invalid",
+    "consistent": true
+   },
+   "absentChoiceAtEarlyStep": "abstention",
+   "preserved": {
+    "atDecisionFrame": "correct",
+    "graceStep": "correct",
+    "beyondDeadline": "timeout",
+    "negativeStep": "invalid",
+    "nonIntegerStep": "invalid"
+   },
+   "note": "no error code is prescribed; a premature left/right choice is not scored as an answer and both premature fixtures get the same response; an absent choice is an abstention (AD-D076)"
+  }
+ ],
+ "summary": {
+  "total": 4,
+  "pass": 4,
+  "fail": 0,
+  "failed": []
+ },
+ "status": "PASS"
+}

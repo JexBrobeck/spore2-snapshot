@@ -1,0 +1,79 @@
+== runtime identity
+{"node":"v24.23.0","platform":"win32","arch":"x64"}
+== checkout identity (must be clean and equal to the relayed pin)
+HEAD=aacb20dc86065a710979770126ff1fe11f16f776
+dirty=0
+base=9bd6b2bd5fbe0d358fca6ab532dce6bfed3874fb
+== module hashes of the four corrected surfaces
+score.js f906fa2fa34a6a7985fd288c0c6b832339ee044b8a8e38bbfe93f9b03db044dd
+controllers.js f9cb0c57b66a285d0cefaa33d700f5852c440b1977d14fe8f2b7f098eb518d81
+deliver.js ad7fd72b4446c00a265f56420eaf9e8bfd099f73b7466df7c463ce005789924f
+spec.js f2821b00d0a0d372361f8c6ae4475f8b285202705e0bb1a1bdc51ab6e57f30ee
+== P-1..P-4 the submitted runner, unmodified
+runner exit=0
+{
+  "overall": "PASS",
+  "runKind": "commit",
+  "commit": "aacb20dc86065a710979770126ff1fe11f16f776",
+  "branch": "HEAD",
+  "basePin": "de7ba31eb2b5a4642b3dbd4a1467e3eaf33949f8",
+  "execution": "disposable-copy",
+  "files": 24,
+  "copyVerifiedBefore": true,
+  "copyVerifiedAfter": true,
+  "gates": 4,
+  "subcases": 74,
+  "acceptance": {
+    "accepted": true,
+    "reasons": []
+  },
+  "runtimeQualified": false,
+  "runtimeReasons": [
+    "platform is win32, not linux",
+    "glibc identity is not available"
+  ]
+}
+== P-4/P-5 per-gate metrics and detector behaviour
+run root: C:\Users\Brendan\AppData\Local\Temp\r2a-run-DVSJtT
+R2A-01 PASS subcases=16 failures=0 metrics={"episodes":3072,"noInformationTwinPairs":16,"matchedComparisons":96,"noInformationControls":4}
+R2A-02 PASS subcases=35 failures=0 metrics={"ceilingChecks":16,"decisionsScored":4096,"partialCoverageRefusals":1,"informedLatchChecks":4,"perfectMemoryChecks":1,"externalTraceChecks":1,"viewRefusals":2,"viewPermittedReads":3,"misleadingChecks":1,"timeoutChecks":1,"accuracyDenominatorChecks":1,"zeroAccuracyOfAllChecks":3,"windowChecks":7,"prematureInvalidChecks":1}
+R2A-03 PASS subcases=12 failures=0 metrics={"auditCells":12,"detectorRuns":60,"implementationPlants":5,"plantDetections":5,"noopControls":1,"noopControlsDetected":0}
+R2A-04 PASS subcases=11 failures=0 metrics={"acceptedBasePin":1,"dependenciesPinned":6,"containmentChecks":1,"sourcesPinned":24,"changedPaths":36,"gatesDeclared":4}
+== P-8 publish and verify on the read side
+publish exit=0
+verify exit=0
+{
+  "dir": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\ad076work\\packet",
+  "ok": true,
+  "declared": 13,
+  "actual": 13,
+  "changed": [],
+  "lineEndingsNormalised": [],
+  "missing": [],
+  "unexpected": [],
+  "duplicates": [],
+  "malformed": [],
+  "manifestProblems": [],
+  "reasons": []
+}
+== C1..C4 the four-item subset
+subset exit=0
+status=PASS {"total":4,"pass":4,"fail":0,"failed":[]}
+PASS C1 explicit overall accuracy
+PASS C2 refuse partial-coverage summaries in the chance-band diagnostic
+PASS C3 enforce access:none observation denial
+PASS C4 reject choices before decisionStep
+== P-9 the fifteen accepted rows, re-run as a regression
+probe exit=1
+status=FAIL {"total":15,"pass":13,"fail":2,"failedRows":["R4","R8"]}
+== P-6 accepted A00 sources versus de7ba31e
+SAME research/cognition-a00-001/lib/registry.js
+SAME research/cognition-a00-001/lib/layout.js
+SAME research/cognition-a00-001/lib/evaluator.js
+SAME research/cognition-a00-001/lib/observation.js
+SAME research/cognition-a00-001/lib/provenance.js
+SAME research/cognition-a00-001/tests/plant-source.js
+SAME sim.js
+SAME closeup.js
+SAME persons.js
+done

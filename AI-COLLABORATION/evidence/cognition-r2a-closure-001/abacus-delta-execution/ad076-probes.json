@@ -1,0 +1,790 @@
+{
+ "protocol": "R2a-independent-acceptance",
+ "directive": "AD-D068",
+ "implementation": "c10076ad5b00058a7738ad0ef351fd56aa6e8d70",
+ "publication": "9bd6b2bd5fbe0d358fca6ab532dce6bfed3874fb",
+ "runtime": {
+  "node": "v24.23.0",
+  "platform": "win32",
+  "arch": "x64"
+ },
+ "root": "C:/Users/Brendan/AppData/Local/Temp/ad076",
+ "rows": [
+  {
+   "id": "R1",
+   "requirement": "truth balance in every declared cell and paired comparison",
+   "pass": true,
+   "cellsBalanced": true,
+   "cells": [
+    {
+     "cell": "cue-internal/1",
+     "n": 256,
+     "left": 128,
+     "right": 128,
+     "balanced": true
+    },
+    {
+     "cell": "cue-internal/4",
+     "n": 256,
+     "left": 128,
+     "right": 128,
+     "balanced": true
+    },
+    {
+     "cell": "cue-internal/16",
+     "n": 256,
+     "left": 128,
+     "right": 128,
+     "balanced": true
+    },
+    {
+     "cell": "cue-internal/64",
+     "n": 256,
+     "left": 128,
+     "right": 128,
+     "balanced": true
+    },
+    {
+     "cell": "cue-external/1",
+     "n": 256,
+     "left": 128,
+     "right": 128,
+     "balanced": true
+    },
+    {
+     "cell": "cue-external/4",
+     "n": 256,
+     "left": 128,
+     "right": 128,
+     "balanced": true
+    },
+    {
+     "cell": "cue-external/16",
+     "n": 256,
+     "left": 128,
+     "right": 128,
+     "balanced": true
+    },
+    {
+     "cell": "cue-external/64",
+     "n": 256,
+     "left": 128,
+     "right": 128,
+     "balanced": true
+    },
+    {
+     "cell": "cue-absent/1",
+     "n": 256,
+     "left": 128,
+     "right": 128,
+     "balanced": true
+    },
+    {
+     "cell": "cue-absent/4",
+     "n": 256,
+     "left": 128,
+     "right": 128,
+     "balanced": true
+    },
+    {
+     "cell": "cue-absent/16",
+     "n": 256,
+     "left": 128,
+     "right": 128,
+     "balanced": true
+    },
+    {
+     "cell": "cue-absent/64",
+     "n": 256,
+     "left": 128,
+     "right": 128,
+     "balanced": true
+    }
+   ],
+   "pairedSetsBalanced": false,
+   "pairs": [
+    {
+     "delay": 1,
+     "pairs": 128,
+     "opposite": 50,
+     "pairedBalanced": false
+    },
+    {
+     "delay": 4,
+     "pairs": 128,
+     "opposite": 76,
+     "pairedBalanced": false
+    },
+    {
+     "delay": 16,
+     "pairs": 128,
+     "opposite": 62,
+     "pairedBalanced": false
+    },
+    {
+     "delay": 64,
+     "pairs": 128,
+     "opposite": 68,
+     "pairedBalanced": false
+    }
+   ],
+   "note": "sets are exactly balanced (128/128); consecutive delivered positions are NOT opposite in truth, so any per-position pairing is unbalanced by construction"
+  },
+  {
+   "id": "R2",
+   "requirement": "full-history identity for genuinely matched and no-information controls",
+   "pass": true,
+   "noInformationTwinPairs": {
+    "checked": 1024,
+    "identical": 1024,
+    "differing": 0
+   },
+   "informativeTwinDifferOnlyOnDeclaredCue": {
+    "onlyDeclared": 64,
+    "unexpected": 0
+   },
+   "acceptedValidatorOnTheModuleControl": {
+    "1": "ACCEPTED",
+    "4": "ACCEPTED",
+    "16": "ACCEPTED",
+    "64": "ACCEPTED"
+   },
+   "acceptedValidatorOnInformativeMatched": true,
+   "note": "identity is over the full delivered history; the informative twins differ on exactly one cell (step 0, foodA)"
+  },
+  {
+   "id": "R3",
+   "requirement": "actual information delivered to the evaluator, including applied masks",
+   "pass": true,
+   "cells": [
+    {
+     "condition": "cue-internal",
+     "contract": "no-trace",
+     "mask": "11111111000011",
+     "deliveredEqualsRawTimesMask": true
+    },
+    {
+     "condition": "cue-external",
+     "contract": "matched-solitary",
+     "mask": "11111111110011",
+     "deliveredEqualsRawTimesMask": true
+    },
+    {
+     "condition": "cue-absent",
+     "contract": "no-trace",
+     "mask": "11111111000011",
+     "deliveredEqualsRawTimesMask": true
+    }
+   ],
+   "leakProbe": {
+    "traceA_at0": 1,
+    "traceA_atDecision": 0.18530201888518416
+   },
+   "destroyProbe": {
+    "foodA_at0": 1,
+    "foodA_at1": 0
+   },
+   "note": "delivered rows equal raw times the declared A00 contract mask in every condition; cue-absent masks the same as cue-internal, which is why only the writing differs"
+  },
+  {
+   "id": "R4",
+   "requirement": "cue presence, delay indexing and decision boundary",
+   "pass": true,
+   "cells": {
+    "cue-internal": {
+     "rows": 17,
+     "decisionStep": 16,
+     "deadline": 17,
+     "cueSteps": [
+      0
+     ],
+     "traceAtEnd": 0
+    },
+    "cue-external": {
+     "rows": 17,
+     "decisionStep": 16,
+     "deadline": 17,
+     "cueSteps": [
+      0
+     ],
+     "traceAtEnd": 0.18530201888518416
+    },
+    "cue-absent": {
+     "rows": 17,
+     "decisionStep": 16,
+     "deadline": 17,
+     "cueSteps": [],
+     "traceAtEnd": 0
+    }
+   },
+   "boundary": {
+    "atDeadline": "correct",
+    "oneStepLate": "timeout",
+    "nullChoice": "abstention",
+    "outOfRange": "invalid",
+    "nonInteger": "invalid",
+    "negativeStep": "invalid",
+    "correctButLateIsTimeout": true,
+    "trialDecisionStep": 4,
+    "trialDeadline": 5,
+    "trialFromEnv": 4
+   },
+   "note": "the cue is written at step 0 only; rows = delay+1; the decision is taken at step delay and one grace step is admitted before a timeout"
+  },
+  {
+   "id": "R5",
+   "requirement": "no hidden truth access through episode ids, callbacks, metadata, timing, order or random streams",
+   "pass": true,
+   "detections": {
+    "timing": {
+     "failedCells": 12,
+     "total": 12,
+     "codes": [
+      "COG-R2A-LEAK-TIMING"
+     ],
+     "namedDetectorFiresInAllCells": true
+    },
+    "stream": {
+     "failedCells": 12,
+     "total": 12,
+     "codes": [
+      "COG-R2A-LEAK-CHANNEL",
+      "COG-R2A-LEAK-STREAM"
+     ],
+     "namedDetectorFiresInAllCells": true
+    },
+    "channel": {
+     "failedCells": 12,
+     "total": 12,
+     "codes": [
+      "COG-R2A-LEAK-CHANNEL"
+     ],
+     "namedDetectorFiresInAllCells": true
+    },
+    "order": {
+     "failedCells": 12,
+     "total": 12,
+     "codes": [
+      "COG-R2A-LEAK-ORDER"
+     ],
+     "namedDetectorFiresInAllCells": true
+    },
+    "identifiers": {
+     "failedCells": 12,
+     "total": 12,
+     "codes": [
+      "COG-R2A-LEAK-ID"
+     ],
+     "namedDetectorFiresInAllCells": true
+    }
+   },
+   "noopPasses": true,
+   "realEnvironmentPasses": true,
+   "probeSurface": {
+    "keys": [
+     "id",
+     "delay",
+     "decisionStep",
+     "deadline",
+     "seed",
+     "length",
+     "step"
+    ],
+    "canReadTruth": false,
+    "decisionArmReadsStep0": "COG-R2A-VIEW"
+   },
+   "identifierAndOrderAtChance": {
+    "idParityAccuracy": 0.4765625,
+    "positionAccuracy": 0.5078125,
+    "band": [
+     0.40625,
+     0.59375
+    ],
+    "bothAtChance": true
+   },
+   "note": "each plant trips its own named code in all 12 cells; the stream plant also trips CHANNEL because a truth-derived stream is delivered through a channel"
+  },
+  {
+   "id": "R6",
+   "requirement": "policy reset and independent episode state",
+   "pass": true,
+   "orderIndependent": true,
+   "policyReset": {
+    "ok": true,
+    "checked": 32
+   },
+   "repeatable": true,
+   "note": "the latch arm carries state only within one episode; a single-trial run reproduces the same decision as the full run"
+  },
+  {
+   "id": "R7",
+   "requirement": "five mutually exclusive terminal outcome categories",
+   "pass": true,
+   "exclusiveExhaustive": {
+    "checked": 144,
+    "bad": 0
+   },
+   "tally": {
+    "correct": 11263,
+    "incorrect": 7169,
+    "abstention": 13312,
+    "timeout": 2048,
+    "invalid": 3072
+   },
+   "arms": {
+    "alwaysLeft": {
+     "correct": 1536,
+     "incorrect": 1536,
+     "abstention": 0,
+     "timeout": 0,
+     "invalid": 0
+    },
+    "alwaysRight": {
+     "correct": 1536,
+     "incorrect": 1536,
+     "abstention": 0,
+     "timeout": 0,
+     "invalid": 0
+    },
+    "random": {
+     "correct": 1535,
+     "incorrect": 1537,
+     "abstention": 0,
+     "timeout": 0,
+     "invalid": 0
+    },
+    "perfectMemory": {
+     "correct": 2048,
+     "incorrect": 0,
+     "abstention": 1024,
+     "timeout": 0,
+     "invalid": 0
+    },
+    "reactive": {
+     "correct": 1536,
+     "incorrect": 1536,
+     "abstention": 0,
+     "timeout": 0,
+     "invalid": 0
+    },
+    "externalTrace": {
+     "correct": 1024,
+     "incorrect": 0,
+     "abstention": 2048,
+     "timeout": 0,
+     "invalid": 0
+    },
+    "misleading": {
+     "correct": 0,
+     "incorrect": 1024,
+     "abstention": 2048,
+     "timeout": 0,
+     "invalid": 0
+    },
+    "absent": {
+     "correct": 0,
+     "incorrect": 0,
+     "abstention": 3072,
+     "timeout": 0,
+     "invalid": 0
+    },
+    "late": {
+     "correct": 0,
+     "incorrect": 0,
+     "abstention": 1024,
+     "timeout": 2048,
+     "invalid": 0
+    },
+    "invalid": {
+     "correct": 0,
+     "incorrect": 0,
+     "abstention": 0,
+     "timeout": 0,
+     "invalid": 3072
+    },
+    "recurrentLatch": {
+     "correct": 2048,
+     "incorrect": 0,
+     "abstention": 1024,
+     "timeout": 0,
+     "invalid": 0
+    },
+    "statelessZero": {
+     "correct": 0,
+     "incorrect": 0,
+     "abstention": 3072,
+     "timeout": 0,
+     "invalid": 0
+    }
+   },
+   "witness": {
+    "correct": true,
+    "incorrect": true,
+    "abstention": true,
+    "timeout": true,
+    "invalid": true
+   },
+   "note": "every arm x condition x delay record classifies into exactly one of the five categories, and each category is exercised by a named arm"
+  },
+  {
+   "id": "R8",
+   "requirement": "attempted and overall accuracy denominators",
+   "pass": true,
+   "allAbstain": {
+    "accuracy": null,
+    "overall": 0,
+    "coverage": 0
+   },
+   "allTimeout": {
+    "accuracy": null,
+    "overall": 0,
+    "coverage": 0
+   },
+   "mixed": {
+    "accuracy": 0.5,
+    "overall": 0.2,
+    "coverage": 0.4,
+    "counts": {
+     "correct": 1,
+     "incorrect": 1,
+     "abstention": 1,
+     "timeout": 1,
+     "invalid": 1
+    }
+   },
+   "note": "attempted accuracy is null whenever no choice was attempted; the overall denominator correct/trials is 0 for a nonempty all-abstain or all-timeout set, and the module reports no such field itself"
+  },
+  {
+   "id": "R9",
+   "requirement": "random-control assumptions and the reported 0.4063-0.5938 band",
+   "pass": true,
+   "derivation": {
+    "n": 256,
+    "sigma": 0.03125,
+    "low": 0.40625,
+    "high": 0.59375,
+    "formula": "0.5 +/- 3*sqrt(0.25/n) with n = 256 -> 0.5 +/- 3*0.03125"
+   },
+   "matchesReported": true,
+   "realisedRandomCells": [
+    {
+     "cell": "cue-internal/1",
+     "accuracy": 0.5390625,
+     "inBand": true
+    },
+    {
+     "cell": "cue-internal/4",
+     "accuracy": 0.5,
+     "inBand": true
+    },
+    {
+     "cell": "cue-internal/16",
+     "accuracy": 0.4921875,
+     "inBand": true
+    },
+    {
+     "cell": "cue-internal/64",
+     "accuracy": 0.484375,
+     "inBand": true
+    },
+    {
+     "cell": "cue-external/1",
+     "accuracy": 0.53125,
+     "inBand": true
+    },
+    {
+     "cell": "cue-external/4",
+     "accuracy": 0.4921875,
+     "inBand": true
+    },
+    {
+     "cell": "cue-external/16",
+     "accuracy": 0.46875,
+     "inBand": true
+    },
+    {
+     "cell": "cue-external/64",
+     "accuracy": 0.4453125,
+     "inBand": true
+    },
+    {
+     "cell": "cue-absent/1",
+     "accuracy": 0.45703125,
+     "inBand": true
+    },
+    {
+     "cell": "cue-absent/4",
+     "accuracy": 0.546875,
+     "inBand": true
+    },
+    {
+     "cell": "cue-absent/16",
+     "accuracy": 0.4921875,
+     "inBand": true
+    },
+    {
+     "cell": "cue-absent/64",
+     "accuracy": 0.546875,
+     "inBand": true
+    }
+   ],
+   "allInBand": true,
+   "randomIndependence": {
+    "checked": 64,
+    "identicalForBothTruths": 64,
+    "truthIndependent": true
+   },
+   "note": "the band is 0.5 +/- 3 binomial standard errors at n = 256; the random arm is truth-independent by construction and its realised accuracies lie inside the band"
+  },
+  {
+   "id": "R10",
+   "requirement": "hand-set recurrent latch and external-trace controls",
+   "pass": true,
+   "latchCells": {
+    "cue-internal/1": {
+     "accuracy": 1,
+     "coverage": 1
+    },
+    "cue-internal/4": {
+     "accuracy": 1,
+     "coverage": 1
+    },
+    "cue-internal/16": {
+     "accuracy": 1,
+     "coverage": 1
+    },
+    "cue-internal/64": {
+     "accuracy": 1,
+     "coverage": 1
+    }
+   },
+   "latchWithoutCue": {
+    "cue-absent/1": {
+     "accuracy": null,
+     "coverage": 0,
+     "abstention": 256
+    },
+    "cue-absent/4": {
+     "accuracy": null,
+     "coverage": 0,
+     "abstention": 256
+    },
+    "cue-absent/16": {
+     "accuracy": null,
+     "coverage": 0,
+     "abstention": 256
+    },
+    "cue-absent/64": {
+     "accuracy": null,
+     "coverage": 0,
+     "abstention": 256
+    }
+   },
+   "traceAndMisleading": {
+    "cue-external/1": {
+     "traceAccuracy": 1,
+     "misleadingAccuracy": 0
+    },
+    "cue-external/4": {
+     "traceAccuracy": 1,
+     "misleadingAccuracy": 0
+    },
+    "cue-external/16": {
+     "traceAccuracy": 1,
+     "misleadingAccuracy": 0
+    },
+    "cue-external/64": {
+     "traceAccuracy": 1,
+     "misleadingAccuracy": 0
+    }
+   },
+   "statelessZero": {
+    "accuracy": null,
+    "abstention": 256
+   },
+   "note": "the latch holds the cue through 64 steps; the external trace keeps its sign to 1.2e-3; the inverted trace is at 0; a zero-parameter implementation abstains everywhere"
+  },
+  {
+   "id": "R11",
+   "requirement": "correct source origin of the leakage plants, unchanged predicates, loaded zero-edit no-op",
+   "pass": true,
+   "allLoadedFromEnv": true,
+   "file": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\ad076\\research\\cognition-r2a-001\\lib\\env.js",
+   "originalSha256": "3676deca17890b8aab81e6f4e7e10ced1289050360b8b2c5e7ec3838f9b2ed3a",
+   "noop": {
+    "edits": 0,
+    "changed": false,
+    "sourceEqualsOriginal": true
+   },
+   "editsPerPlant": {
+    "timing": 1,
+    "stream": 1,
+    "channel": 1,
+    "order": 1,
+    "identifiers": 1
+   },
+   "allOneEdit": true,
+   "allChanged": true,
+   "callShape": "load(name) returns a record; the environment is record.exports",
+   "note": "all six loads resolve to lib/env.js with the real source digest; each plant is one anchored edit; the no-op is zero edits and unchanged source"
+  },
+  {
+   "id": "R12",
+   "requirement": "actual executable detection of each named defect",
+   "pass": true,
+   "matrix": {
+    "timing": {
+     "cells": 12,
+     "cellsWithNamed": 12,
+     "firstDeclaredDetector": "COG-R2A-LEAK-TIMING",
+     "namedFirst": true
+    },
+    "stream": {
+     "cells": 12,
+     "cellsWithNamed": 12,
+     "firstDeclaredDetector": "COG-R2A-LEAK-STREAM",
+     "namedFirst": true
+    },
+    "channel": {
+     "cells": 12,
+     "cellsWithNamed": 12,
+     "firstDeclaredDetector": "COG-R2A-LEAK-CHANNEL",
+     "namedFirst": true
+    },
+    "order": {
+     "cells": 12,
+     "cellsWithNamed": 12,
+     "firstDeclaredDetector": "COG-R2A-LEAK-ORDER",
+     "namedFirst": true
+    },
+    "identifiers": {
+     "cells": 12,
+     "cellsWithNamed": 12,
+     "firstDeclaredDetector": "COG-R2A-LEAK-ID",
+     "namedFirst": true
+    }
+   },
+   "noopPassesInAllCells": true,
+   "note": "each plant is detected in all 12 cells by its own named code; the stream plant also trips CHANNEL; the zero-edit no-op passes everywhere and earns no detection"
+  },
+  {
+   "id": "R13",
+   "requirement": "accepted A00 source preservation",
+   "pass": true,
+   "pin": "de7ba31eb2b5a4642b3dbd4a1467e3eaf33949f8",
+   "a00Files": [
+    {
+     "path": "research/cognition-a00-001/lib/registry.js",
+     "pinnedObjectId": "158dadfa7e21681788f590748a1ff1851a37eef9",
+     "headObjectId": "158dadfa7e21681788f590748a1ff1851a37eef9",
+     "same": true
+    },
+    {
+     "path": "research/cognition-a00-001/lib/layout.js",
+     "pinnedObjectId": "d1294b3cfd5f5f35f841d9a665b1bc2f5dba5da4",
+     "headObjectId": "d1294b3cfd5f5f35f841d9a665b1bc2f5dba5da4",
+     "same": true
+    },
+    {
+     "path": "research/cognition-a00-001/lib/evaluator.js",
+     "pinnedObjectId": "2ca066930b2228e8243ecac36e65d5d6ef5f45ff",
+     "headObjectId": "2ca066930b2228e8243ecac36e65d5d6ef5f45ff",
+     "same": true
+    },
+    {
+     "path": "research/cognition-a00-001/lib/observation.js",
+     "pinnedObjectId": "e0551c79cfe5c8c7060399fab07481a3b4a18f76",
+     "headObjectId": "e0551c79cfe5c8c7060399fab07481a3b4a18f76",
+     "same": true
+    },
+    {
+     "path": "research/cognition-a00-001/lib/provenance.js",
+     "pinnedObjectId": "8a560fc090368af220798fb159a4f79dfd39e4f5",
+     "headObjectId": "8a560fc090368af220798fb159a4f79dfd39e4f5",
+     "same": true
+    },
+    {
+     "path": "research/cognition-a00-001/tests/plant-source.js",
+     "pinnedObjectId": "9eaa966036dcca72b499c7d81a8223379d5ae7d9",
+     "headObjectId": "9eaa966036dcca72b499c7d81a8223379d5ae7d9",
+     "same": true
+    }
+   ],
+   "productionFiles": [
+    {
+     "path": "sim.js",
+     "same": true
+    },
+    {
+     "path": "closeup.js",
+     "same": true
+    },
+    {
+     "path": "persons.js",
+     "same": true
+    }
+   ],
+   "note": "the six A00 files the instrument depends on and the three production evaluator paths are object-identical to the pinned commit"
+  },
+  {
+   "id": "R14",
+   "requirement": "full four-gate disposable execution and packet verification",
+   "pass": true,
+   "ok": true,
+   "declared": 13,
+   "actual": 13,
+   "changed": [],
+   "missing": [],
+   "unexpected": [],
+   "lineEndingsNormalised": [],
+   "manifestProblems": [],
+   "reasons": [],
+   "note": "ok is not enough: an empty lineEndingsNormalised is the real publication condition"
+  },
+  {
+   "id": "R15",
+   "requirement": "every fixture reports PASS or FAIL and a failed fixture is not silently dropped",
+   "pass": true,
+   "negatives": [
+    {
+     "id": "N1.a-two-sigma-band-would-admit-outside-values",
+     "caught": true,
+     "evidence": {
+      "threeSigma": [
+       0.40625,
+       0.59375
+      ],
+      "twoSigma": [
+       0.4375,
+       0.5625
+      ]
+     }
+    },
+    {
+     "id": "N2.a-latch-without-a-cue-must-not-reach-accuracy-one",
+     "caught": true,
+     "evidence": {
+      "withCue": 1,
+      "withoutCue": null
+     }
+    },
+    {
+     "id": "N3.an-all-abstain-set-must-not-report-accuracy-zero",
+     "caught": true,
+     "evidence": {
+      "accuracy": null,
+      "coverage": 0
+     }
+    }
+   ],
+   "note": "three wrong readings are refused by the same evidence the positive rows rest on"
+  }
+ ],
+ "summary": {
+  "total": 15,
+  "pass": 15,
+  "fail": 0,
+  "failedRows": []
+ },
+ "status": "PASS"
+}

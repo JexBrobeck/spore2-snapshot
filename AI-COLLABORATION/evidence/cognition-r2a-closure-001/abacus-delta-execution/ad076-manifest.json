@@ -1,0 +1,193 @@
+{
+ "protocol": "R2a-final-delta-execution",
+ "directive": "AD-D076",
+ "branch": "research/cognition-r2a-closure-001",
+ "implementation": "aacb20dc86065a710979770126ff1fe11f16f776",
+ "publication": "aaf3fe1dafeb889632ee5d37d674433dc7a2ff8a",
+ "predecessor": {
+  "implementation": "c10076ad5b00058a7738ad0ef351fd56aa6e8d70",
+  "publication": "9bd6b2bd5fbe0d358fca6ab532dce6bfed3874fb",
+  "evidence": "55ca6d58e106563ce6c86d62ab85960aef78263a"
+ },
+ "executionSourceReceipt": {
+  "expected": "4fa8b147f24da249b13377e113627f81363c835edeb584d21e26af60ce6757c4",
+  "measured": "4fa8b147f24da249b13377e113627f81363c835edeb584d21e26af60ce6757c4",
+  "match": true,
+  "files": 24,
+  "verifiedBefore": true,
+  "verifiedAfter": true,
+  "reproducedAcrossTwoRuns": true
+ },
+ "runtime": {
+  "node": "v24.23.0",
+  "platform": "win32",
+  "arch": "x64",
+  "crossCheckOnly": true,
+  "runtimeQualified": false
+ },
+ "moduleDigests": {
+  "score": "f906fa2fa34a6a7985fd288c0c6b832339ee044b8a8e38bbfe93f9b03db044dd",
+  "controllers": "f9cb0c57b66a285d0cefaa33d700f5852c440b1977d14fe8f2b7f098eb518d81",
+  "deliver": "ad7fd72b4446c00a265f56420eaf9e8bfd099f73b7466df7c463ce005789924f",
+  "spec": "f2821b00d0a0d372361f8c6ae4475f8b285202705e0bb1a1bdc51ab6e57f30ee"
+ },
+ "corrections": {
+  "C1": {
+   "verdict": "PASS",
+   "field": "accuracyOfAll",
+   "fixtures": 6,
+   "allExact": true,
+   "emptyVsAllAbstainDistinguished": true
+  },
+  "C2": {
+   "verdict": "PASS",
+   "band": [
+    0.40625,
+    0.59375
+   ],
+   "partialCoverageRefused": true,
+   "acceptedOnPredecessor": [
+    "C2-b",
+    "C2-c"
+   ]
+  },
+  "C3": {
+   "verdict": "PASS",
+   "noAccessRefused": [
+    "step(0)",
+    "step(decisionStep)"
+   ],
+   "metadataReadable": true,
+   "armsUnchanged": true
+  },
+  "C4": {
+   "verdict": "PASS",
+   "prematureInvalid": [
+    "C4-b",
+    "C4-c"
+   ],
+   "absentChoice": "abstention",
+   "ad076RulingApplied": true,
+   "graceAndTimeoutPreserved": true
+  }
+ },
+ "preservation": {
+  "P1": "PASS",
+  "P2": "PASS",
+  "P3": "PASS",
+  "P4": "PASS",
+  "P5": "PASS",
+  "P6": "PASS",
+  "P7": "PASS",
+  "P8": "PASS",
+  "P9": "PASS"
+ },
+ "subcaseInventory": {
+  "total": 74,
+  "byGate": [
+   16,
+   35,
+   12,
+   11
+  ],
+  "original": 66,
+  "added": 8,
+  "allIn": "R2A-02"
+ },
+ "fullExecution": {
+  "overall": "PASS",
+  "runKind": "commit",
+  "commit": "aacb20dc86065a710979770126ff1fe11f16f776",
+  "basePin": "de7ba31eb2b5a4642b3dbd4a1467e3eaf33949f8",
+  "execution": "disposable-copy",
+  "files": 24,
+  "copyVerifiedBefore": true,
+  "copyVerifiedAfter": true,
+  "gates": 4,
+  "subcases": 74,
+  "acceptance": {
+   "accepted": true,
+   "reasons": []
+  }
+ },
+ "publicationVerification": {
+  "fresh": {
+   "ok": true,
+   "declared": 13,
+   "actual": 13,
+   "lineEndingsNormalised": []
+  },
+  "committed": {
+   "ok": true,
+   "declared": 13,
+   "actual": 13,
+   "lineEndingsNormalised": []
+  },
+  "byteIdentical": [
+   "01_task.stdout.log",
+   "01_task.stderr.log",
+   "02_controls.stdout.log",
+   "02_controls.stderr.log",
+   "03_leakage.stdout.log",
+   "03_leakage.stderr.log",
+   "04_evidence.stdout.log",
+   "04_evidence.stderr.log"
+  ],
+  "differingLeaves": {
+   "r2a01": 2,
+   "r2a02": 2,
+   "r2a03": 8,
+   "r2a04": 6,
+   "manifest": 7
+  },
+  "allDiffsAccountedFor": true,
+  "metricsStepsAcceptanceIdentical": true
+ },
+ "sourceRecords": {
+  "total": 30,
+  "canonicalDisagreements": 0,
+  "rawBytesOnlyDisagreements": 2,
+  "detail": "research/cognition-a00-001/lib/layout.js recorded crlf true 3767 bytes 9ef6b27b; clean checkout 3665 bytes b8de6b58; canonicalTextSha256 identical; git show identical at de7ba31e,1bf9f906,c10076ad,aacb20dc"
+ },
+ "findings": {
+  "N1": {
+   "p": "P3",
+   "topic": "layout.js raw-bytes record is a publishing-host CRLF artifact",
+   "defect": false
+  },
+  "N2": {
+   "p": "P3",
+   "topic": "trial.decisionStep is now required on a trial record",
+   "consequenceOf": "C4",
+   "defect": false
+  },
+  "N3": {
+   "p": "P3",
+   "topic": "own regression probe assumed the older trial shape; R4/R8 failed for a reason in the checker",
+   "defect": false
+  }
+ },
+ "limitations": [
+  "L-1 Windows cross-check only",
+  "L-2 four-item subset, not a framework",
+  "L-3 committed on v22.13.0, re-executed on v24.23.0",
+  "L-4 AD-D076 ruling applied; original record preserved",
+  "L-5 no empirical claim"
+ ],
+ "verdict": "READY FOR QUALIFIED EXECUTION",
+ "artifacts": [
+  "AD076-R2A-FINAL-DELTA-EXECUTION.md",
+  "ad076-manifest.json",
+  "ad076-subset.json",
+  "ad076-probes.json",
+  "ad076-verify-fresh.json",
+  "ad076-verify-committed.json",
+  "ad076-source-classification.json",
+  "ad076-run.json",
+  "ad076-repro.log",
+  "AD072-FINAL-DELTA-SUBSET.md",
+  "probes/ad072-subset.js",
+  "probes/ad068-probes.js",
+  "probes/repro-ad072.sh"
+ ]
+}

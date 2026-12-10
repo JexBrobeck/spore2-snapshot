@@ -1,0 +1,22 @@
+{
+  "overall": "PASS",
+  "runKind": "commit",
+  "commit": "aacb20dc86065a710979770126ff1fe11f16f776",
+  "branch": "HEAD",
+  "basePin": "de7ba31eb2b5a4642b3dbd4a1467e3eaf33949f8",
+  "execution": "disposable-copy",
+  "files": 24,
+  "copyVerifiedBefore": true,
+  "copyVerifiedAfter": true,
+  "gates": 4,
+  "subcases": 74,
+  "acceptance": {
+    "accepted": true,
+    "reasons": []
+  },
+  "runtimeQualified": false,
+  "runtimeReasons": [
+    "platform is win32, not linux",
+    "glibc identity is not available"
+  ]
+}
