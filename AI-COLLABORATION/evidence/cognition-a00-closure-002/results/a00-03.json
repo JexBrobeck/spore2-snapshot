@@ -1,0 +1,80 @@
+{
+  "gate": "A00-03",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-03 counts and offsets",
+      "status": "PASS",
+      "subcases": 6,
+      "failures": []
+    },
+    {
+      "name": "A00-03 basis probes",
+      "status": "PASS",
+      "subcases": 3,
+      "failures": []
+    },
+    {
+      "name": "A00-03 rejection",
+      "status": "PASS",
+      "subcases": 10,
+      "failures": []
+    },
+    {
+      "name": "A00-03 layout implementation",
+      "status": "PASS",
+      "subcases": 2,
+      "failures": []
+    },
+    {
+      "name": "A00-03 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-03 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-03 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    }
+  ],
+  "subcases": 24,
+  "failures": [],
+  "metrics": {
+    "layoutPredicateRuns": 5,
+    "layoutNoopRuns": 5,
+    "layoutImplementationMutations": 3
+  },
+  "startedAt": "2026-12-10T03:27:19.975Z",
+  "defects": [
+    {
+      "label": "stride",
+      "code": "COG-A00-STRIDE",
+      "edits": 1,
+      "sourceSha256": "ff5b753d059393fdeb1f6e7f5faba6137ecc387f3196323a01b4ce0e0169e04a",
+      "originalSha256": "b8de6b58ea6aacaed710845b62b6df48e6fbd78cc112e5a05634dec890958cdf"
+    },
+    {
+      "label": "output-bias offset",
+      "code": "COG-A00-STRIDE",
+      "edits": 1,
+      "sourceSha256": "9cb1db61b449a362e97340a5449f0237957dc2f9d0071e4a1c54fd0e649bdac2",
+      "originalSha256": "b8de6b58ea6aacaed710845b62b6df48e6fbd78cc112e5a05634dec890958cdf"
+    },
+    {
+      "label": "input stride",
+      "code": "COG-A00-STRIDE",
+      "edits": 1,
+      "sourceSha256": "917ed6e636a3dfd1600b3e8ba32a64663a12e9140ba410ccc49a15ca970a9e4f",
+      "originalSha256": "b8de6b58ea6aacaed710845b62b6df48e6fbd78cc112e5a05634dec890958cdf"
+    }
+  ],
+  "finishedAt": "2026-12-10T03:27:19.987Z"
+}

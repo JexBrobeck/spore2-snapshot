@@ -82,3 +82,11 @@ Branch `research/cognition-a00-correction-001`, base `bfbb650`. The frozen candi
 `REPORT-CORRECTION.md` holds the closure matrix for A00-F01 to A00-F06, the exact run manifest, the
 counts kept apart, the two reconciliation records and the limits. Evidence lives in
 `AI-COLLABORATION/evidence/cognition-a00-correction-001/`.
+
+## Final bounded closure (AD-D045)
+
+Branch `research/cognition-a00-closure-002`, base `f7ef9f6`. `REPORT-CLOSURE.md` holds C7 to C12,
+the counts kept apart, the 186 to 207 reconciliation and the limits. Every gate now runs from a
+disposable copy of the committed bytes without `.git`; the runner also demonstrates a real child
+that exits 0 with a failing record, and `tests/verify-evidence.js` verifies a published packet
+read-only. Evidence lives in `AI-COLLABORATION/evidence/cognition-a00-closure-002/`.

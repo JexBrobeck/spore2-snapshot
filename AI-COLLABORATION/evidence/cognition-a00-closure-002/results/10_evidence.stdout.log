@@ -1,0 +1,1 @@
+{"gate":"A00-10","status":"PASS","subcases":24,"failures":0,"metrics":{"executionCopySources":36,"runnerFaults":1,"runnerRecursionRefusals":1,"evidencePacketsVerified":1,"evidenceProbes":5,"runtimeProbes":2}}

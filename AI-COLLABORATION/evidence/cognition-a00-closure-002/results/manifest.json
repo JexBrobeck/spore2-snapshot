@@ -1,0 +1,732 @@
+{
+  "protocol": "A00-10 v3",
+  "runKind": "commit",
+  "commit": "7ee9c7b44d4efa1c7fc5563bae5e47bb63c4f3a5",
+  "branch": "research/cognition-a00-closure-002",
+  "sourceCheckout": {
+    "commit": "7ee9c7b44d4efa1c7fc5563bae5e47bb63c4f3a5",
+    "branch": "research/cognition-a00-closure-002",
+    "runKind": "commit",
+    "dirtyLines": 0,
+    "dirtySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "execution": {
+    "mode": "disposable-copy",
+    "gitPresent": false,
+    "bytesFrom": "git show 7ee9c7b44d4efa1c7fc5563bae5e47bb63c4f3a5:<path>",
+    "files": 36,
+    "verifiedBefore": true,
+    "verifiedAfter": true,
+    "receiptSha256": "1c04b55540a3c9f25fddf293951ec9793bdc98aa504fc2e4bcf24d0bd8acf98e",
+    "pinnedObjectIds": {
+      "sim.js": "01fd42039dff7ba5315e0f8fc86ec922c1b8b1a9",
+      "closeup.js": "52cda250c68a2bc39cd794b0fe1f177841eb4101",
+      "persons.js": "204162e2f087ed0e7917dec754946ff482c5b374",
+      "loop.js": "f262c5b8c9092920ffe923be8a51bd43aa0144a1",
+      "research/cognition-001/lib/brain-b1.js": "071ecdd60ccb402236e9cdf124503f60c6509ff3",
+      "research/cognition-001/lib/dims.js": "f5ea1dcd67c6062c62b003a32a5c6955d2553329",
+      "research/cognition-001/lib/validate.js": "7260c157bc711ad0ba19bd89fe41967aeeaad2d4",
+      "research/cognition-a00-001/lib/registry.js": "158dadfa7e21681788f590748a1ff1851a37eef9",
+      "research/cognition-a00-001/lib/layout.js": "d1294b3cfd5f5f35f841d9a665b1bc2f5dba5da4",
+      "research/cognition-a00-001/lib/evaluator.js": "2ca066930b2228e8243ecac36e65d5d6ef5f45ff",
+      "research/cognition-a00-001/lib/observation.js": "e0551c79cfe5c8c7060399fab07481a3b4a18f76",
+      "research/cognition-a00-001/lib/persistence.js": "4bfb30e29c29fd787ef29b862697f87282b9e1cf",
+      "research/cognition-a00-001/lib/locus-rng.js": "3cc2e46fe60c22865116b0c04e3213d16643079c",
+      "research/cognition-a00-001/lib/oracle.js": "405336f81bc69ac73c4e38a0ec6f8438704bd5c2",
+      "research/cognition-a00-001/lib/battery.js": "0a7508ccc409ade7c0b91685294308e965a6035d",
+      "research/cognition-a00-001/lib/plants.js": "87b835e15bc3b1adefb1d5d55d2b8ab2878fb4ea",
+      "research/cognition-a00-001/lib/provenance.js": "8a560fc090368af220798fb159a4f79dfd39e4f5",
+      "research/cognition-a00-001/lib/manifest.js": "778fc70cf4132def6757da3407fdc642a8415c61",
+      "research/cognition-a00-001/lib/verify.js": "125305aee511ca85b595bdd119ffffc26889c8d1",
+      "research/cognition-a00-001/tests/lib.js": "5053b74fe8f676277d1f71c635cbd17ba79ac0c1",
+      "research/cognition-a00-001/tests/plant-source.js": "9eaa966036dcca72b499c7d81a8223379d5ae7d9",
+      "research/cognition-a00-001/tests/verify-evidence.js": "6b89e54b0449998c91fd4f20dea0b86b926da901",
+      "research/cognition-a00-001/tests/fixtures/false-green-child.js": "e90d92b732365ea33c1b8dadd804ed709b250a76",
+      "research/cognition-a00-001/tests/run-a00.js": "7b344674cc45faa4a6c6223bc6ae8ba7114615a9",
+      "research/cognition-a00-001/tests/t_a00_01_legacy.js": "08052d6317c31340470355c0723678bc410eafcf",
+      "research/cognition-a00-001/tests/t_a00_02_information.js": "7d8aa665191bed85ede9a15c231b30078156ddc8",
+      "research/cognition-a00-001/tests/t_a00_03_layout.js": "3da3373ef039893b512d52ce1da11e2ef6e2339c",
+      "research/cognition-a00-001/tests/t_a00_04_replay.js": "441ce3c87dc4d09c18e39d3db9e39e2d5f048ede",
+      "research/cognition-a00-001/tests/t_a00_05_reuse.js": "8722aab44b599f76901fe0ffada58afcbacbe161",
+      "research/cognition-a00-001/tests/t_a00_06_controls.js": "c0e5cef0f6c23844306c43f4ca4f7dce747b76fa",
+      "research/cognition-a00-001/tests/t_a00_07_rng.js": "1e39bdf0a1967cf822cb7f242fa83d92b8c3b4b5",
+      "research/cognition-a00-001/tests/t_a00_08_persistence.js": "6492fd2635a30ee089c71b1ccea221278e90488f",
+      "research/cognition-a00-001/tests/t_a00_09_injury.js": "8db07966ac760543ae8e070524f782218d96af1e",
+      "research/cognition-a00-001/tests/t_a00_10_evidence.js": "1195780077c68997e748eb7b779c121026f49176",
+      "research/cognition-a00-001/fixtures/rng-test-vectors.json": "6717a871f3cf4b716348b86803525553e1741f63",
+      "research/cognition-a00-001/fixtures/battery-hashes.json": "f89f8975fb4ecdb54f007720746dc1d01941f3b6"
+    },
+    "removedAfterRun": true
+  },
+  "runtime": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v22.13.0",
+    "machine": "x86_64",
+    "release": "10.0.26300",
+    "glibc": null,
+    "glibcSource": "absent (process.versions.glibc, process.report, getconf, ldd)",
+    "acorn": null,
+    "versions": {
+      "node": "22.13.0",
+      "acorn": "8.14.0",
+      "ada": "2.9.2",
+      "amaro": "0.2.0",
+      "ares": "1.34.4",
+      "brotli": "1.1.0",
+      "cjs_module_lexer": "1.4.1",
+      "cldr": "46.0",
+      "icu": "76.1",
+      "llhttp": "9.2.1",
+      "modules": "127",
+      "napi": "9",
+      "nbytes": "0.1.1",
+      "ncrypto": "0.0.1",
+      "nghttp2": "1.64.0",
+      "nghttp3": "1.6.0",
+      "ngtcp2": "1.9.1",
+      "openssl": "3.0.15+quic",
+      "simdjson": "3.10.1",
+      "simdutf": "5.6.4",
+      "sqlite": "3.47.2",
+      "tz": "2024b",
+      "undici": "6.21.0",
+      "unicode": "16.0",
+      "uv": "1.49.2",
+      "uvwasi": "0.0.21",
+      "v8": "12.4.254.21-node.22",
+      "zlib": "1.3.0.1-motley-82a5fec"
+    }
+  },
+  "runtimeQualified": false,
+  "runtimeQualification": {
+    "qualified": false,
+    "reasons": [
+      "platform win32 is not linux",
+      "node v22.13.0 is not v24.23.0",
+      "glibc identity is absent (source: absent (process.versions.glibc, process.report, getconf, ldd))",
+      "acorn null is not 8.19.0"
+    ],
+    "identity": {
+      "platform": "win32",
+      "arch": "x64",
+      "node": "v22.13.0",
+      "machine": "x86_64",
+      "release": "10.0.26300",
+      "glibc": null,
+      "glibcSource": "absent (process.versions.glibc, process.report, getconf, ldd)",
+      "acorn": null,
+      "versions": {
+        "node": "22.13.0",
+        "acorn": "8.14.0",
+        "ada": "2.9.2",
+        "amaro": "0.2.0",
+        "ares": "1.34.4",
+        "brotli": "1.1.0",
+        "cjs_module_lexer": "1.4.1",
+        "cldr": "46.0",
+        "icu": "76.1",
+        "llhttp": "9.2.1",
+        "modules": "127",
+        "napi": "9",
+        "nbytes": "0.1.1",
+        "ncrypto": "0.0.1",
+        "nghttp2": "1.64.0",
+        "nghttp3": "1.6.0",
+        "ngtcp2": "1.9.1",
+        "openssl": "3.0.15+quic",
+        "simdjson": "3.10.1",
+        "simdutf": "5.6.4",
+        "sqlite": "3.47.2",
+        "tz": "2024b",
+        "undici": "6.21.0",
+        "unicode": "16.0",
+        "uv": "1.49.2",
+        "uvwasi": "0.0.21",
+        "v8": "12.4.254.21-node.22",
+        "zlib": "1.3.0.1-motley-82a5fec"
+      }
+    }
+  },
+  "sources": [
+    {
+      "path": "sim.js",
+      "bytes": 286482,
+      "rawSha256": "1e4ffac4eb892577dc61582f75016eea56be22bf7b23969b2399596af7ea6dfb",
+      "canonicalTextSha256": "6af54cc71795db6cf02890b11b4be6fdb13ed0cfc05546e768792fa293c5f98f",
+      "crlf": true,
+      "pinnedObjectId": "01fd42039dff7ba5315e0f8fc86ec922c1b8b1a9",
+      "worktreeObjectId": "01fd42039dff7ba5315e0f8fc86ec922c1b8b1a9"
+    },
+    {
+      "path": "closeup.js",
+      "bytes": 66627,
+      "rawSha256": "66bcfcc5ebcf3ce92ec60633f95180a03b33dd60d64e17da4fe70737a2a18d8d",
+      "canonicalTextSha256": "90eb3f8b560b63c82d3b9ade7289bd1ac33ad567b9399fb75ceef98b3d2451d7",
+      "crlf": true,
+      "pinnedObjectId": "52cda250c68a2bc39cd794b0fe1f177841eb4101",
+      "worktreeObjectId": "52cda250c68a2bc39cd794b0fe1f177841eb4101"
+    },
+    {
+      "path": "persons.js",
+      "bytes": 52929,
+      "rawSha256": "cff457634418aa7943b726d1e8530c4d5ea9120416ad0df4eed6f656096b6619",
+      "canonicalTextSha256": "f09d6776f8f8e2616fd785506978b2594ed408c2e2292e433eda71fad5ab5a73",
+      "crlf": true,
+      "pinnedObjectId": "204162e2f087ed0e7917dec754946ff482c5b374",
+      "worktreeObjectId": "204162e2f087ed0e7917dec754946ff482c5b374"
+    },
+    {
+      "path": "loop.js",
+      "bytes": 9654,
+      "rawSha256": "ef0312a398b40791143dedf7d0a1a5fc0b318f739875fad5d7a99d742095a384",
+      "canonicalTextSha256": "f9f5beae05293c4f78a23d22e74923a9283d39ea9962353431b9598085de6fc8",
+      "crlf": true,
+      "pinnedObjectId": "f262c5b8c9092920ffe923be8a51bd43aa0144a1",
+      "worktreeObjectId": "f262c5b8c9092920ffe923be8a51bd43aa0144a1"
+    },
+    {
+      "path": "research/cognition-001/lib/brain-b1.js",
+      "bytes": 3620,
+      "rawSha256": "40ebad75ba97709730075f30d9d72e82e5602d3bb107598ba07806a062d51d0b",
+      "canonicalTextSha256": "1abd47b4de05026d18d928fcbc8cc2708ef1b426a86fc5629a0f4684204f0236",
+      "crlf": true,
+      "pinnedObjectId": "071ecdd60ccb402236e9cdf124503f60c6509ff3",
+      "worktreeObjectId": "071ecdd60ccb402236e9cdf124503f60c6509ff3"
+    },
+    {
+      "path": "research/cognition-001/lib/dims.js",
+      "bytes": 3293,
+      "rawSha256": "08c31e11d6b3870335c3054056a5728129663a289599a420f8c94cb14bae8ec3",
+      "canonicalTextSha256": "6c8c1524b3f17d90257d78fd4ed2ffb6ebe8fc901108e0dc391b4559de93670a",
+      "crlf": true,
+      "pinnedObjectId": "f5ea1dcd67c6062c62b003a32a5c6955d2553329",
+      "worktreeObjectId": "f5ea1dcd67c6062c62b003a32a5c6955d2553329"
+    },
+    {
+      "path": "research/cognition-001/lib/validate.js",
+      "bytes": 6152,
+      "rawSha256": "57665925a09fea1e7e90ea755c9a5faa72a2f79453bd5d6aad024a6de3a717d6",
+      "canonicalTextSha256": "790d414818522bb5aee1989ab1929ad759bf2f12c0ced3887adbbacd55c4bc48",
+      "crlf": true,
+      "pinnedObjectId": "7260c157bc711ad0ba19bd89fe41967aeeaad2d4",
+      "worktreeObjectId": "7260c157bc711ad0ba19bd89fe41967aeeaad2d4"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/registry.js",
+      "bytes": 2482,
+      "rawSha256": "635e1dd2b532a9813bd9d7d5f4f51319395b258e993fac49c13d5f3728a99f40",
+      "canonicalTextSha256": "635e1dd2b532a9813bd9d7d5f4f51319395b258e993fac49c13d5f3728a99f40",
+      "crlf": false,
+      "pinnedObjectId": "158dadfa7e21681788f590748a1ff1851a37eef9",
+      "worktreeObjectId": "158dadfa7e21681788f590748a1ff1851a37eef9"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/layout.js",
+      "bytes": 3767,
+      "rawSha256": "9ef6b27bbd8183a49c8f206ac3301fc99b2435d1b68e30ebd56915be5ef9e5bf",
+      "canonicalTextSha256": "b8de6b58ea6aacaed710845b62b6df48e6fbd78cc112e5a05634dec890958cdf",
+      "crlf": true,
+      "pinnedObjectId": "d1294b3cfd5f5f35f841d9a665b1bc2f5dba5da4",
+      "worktreeObjectId": "d1294b3cfd5f5f35f841d9a665b1bc2f5dba5da4"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/evaluator.js",
+      "bytes": 7144,
+      "rawSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "canonicalTextSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "crlf": false,
+      "pinnedObjectId": "2ca066930b2228e8243ecac36e65d5d6ef5f45ff",
+      "worktreeObjectId": "2ca066930b2228e8243ecac36e65d5d6ef5f45ff"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/observation.js",
+      "bytes": 8901,
+      "rawSha256": "38f420c336d9cb21cf3b091ea5701af4192fcf664a56441e34fa5fdc691eb29b",
+      "canonicalTextSha256": "38f420c336d9cb21cf3b091ea5701af4192fcf664a56441e34fa5fdc691eb29b",
+      "crlf": false,
+      "pinnedObjectId": "e0551c79cfe5c8c7060399fab07481a3b4a18f76",
+      "worktreeObjectId": "e0551c79cfe5c8c7060399fab07481a3b4a18f76"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/persistence.js",
+      "bytes": 12726,
+      "rawSha256": "850bedc1f07c4a272cccaa61f87a694f362228aaadad9e1dfba63fab5cbfa550",
+      "canonicalTextSha256": "850bedc1f07c4a272cccaa61f87a694f362228aaadad9e1dfba63fab5cbfa550",
+      "crlf": false,
+      "pinnedObjectId": "4bfb30e29c29fd787ef29b862697f87282b9e1cf",
+      "worktreeObjectId": "4bfb30e29c29fd787ef29b862697f87282b9e1cf"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/locus-rng.js",
+      "bytes": 5893,
+      "rawSha256": "e57cabb67139920e761637f8c2a8f57ee889d86f34c01989284fccfef09e53d9",
+      "canonicalTextSha256": "e57cabb67139920e761637f8c2a8f57ee889d86f34c01989284fccfef09e53d9",
+      "crlf": false,
+      "pinnedObjectId": "3cc2e46fe60c22865116b0c04e3213d16643079c",
+      "worktreeObjectId": "3cc2e46fe60c22865116b0c04e3213d16643079c"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/oracle.js",
+      "bytes": 2366,
+      "rawSha256": "cd6d826287559dbda5d5c1fc1980269fca9f4168b8122a3172f1eb4169294b35",
+      "canonicalTextSha256": "cd6d826287559dbda5d5c1fc1980269fca9f4168b8122a3172f1eb4169294b35",
+      "crlf": false,
+      "pinnedObjectId": "405336f81bc69ac73c4e38a0ec6f8438704bd5c2",
+      "worktreeObjectId": "405336f81bc69ac73c4e38a0ec6f8438704bd5c2"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/battery.js",
+      "bytes": 2527,
+      "rawSha256": "a061cdb41fb640dd7a80927ed4e47a9ffbede19fc20d206dd63b35c8bb23d805",
+      "canonicalTextSha256": "a061cdb41fb640dd7a80927ed4e47a9ffbede19fc20d206dd63b35c8bb23d805",
+      "crlf": false,
+      "pinnedObjectId": "0a7508ccc409ade7c0b91685294308e965a6035d",
+      "worktreeObjectId": "0a7508ccc409ade7c0b91685294308e965a6035d"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/plants.js",
+      "bytes": 11926,
+      "rawSha256": "a6e365482a88d8049f6971c69f920fe5d39e1359ab665257b32a8b9d83828d2d",
+      "canonicalTextSha256": "a6e365482a88d8049f6971c69f920fe5d39e1359ab665257b32a8b9d83828d2d",
+      "crlf": false,
+      "pinnedObjectId": "87b835e15bc3b1adefb1d5d55d2b8ab2878fb4ea",
+      "worktreeObjectId": "87b835e15bc3b1adefb1d5d55d2b8ab2878fb4ea"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/provenance.js",
+      "bytes": 3148,
+      "rawSha256": "138ef67e370544affbe252386b5d2be921409fbbe2f83290f6e7e144ac7ff78e",
+      "canonicalTextSha256": "138ef67e370544affbe252386b5d2be921409fbbe2f83290f6e7e144ac7ff78e",
+      "crlf": false,
+      "pinnedObjectId": "8a560fc090368af220798fb159a4f79dfd39e4f5",
+      "worktreeObjectId": "8a560fc090368af220798fb159a4f79dfd39e4f5"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/manifest.js",
+      "bytes": 11141,
+      "rawSha256": "35e674bdf066e79c0176f71bf0fd38ab95dd24ba0b5b726b41c0fef4bae6a0bb",
+      "canonicalTextSha256": "35e674bdf066e79c0176f71bf0fd38ab95dd24ba0b5b726b41c0fef4bae6a0bb",
+      "crlf": false,
+      "pinnedObjectId": "778fc70cf4132def6757da3407fdc642a8415c61",
+      "worktreeObjectId": "778fc70cf4132def6757da3407fdc642a8415c61"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/verify.js",
+      "bytes": 6324,
+      "rawSha256": "b1c11e38fe3723ebe9bbd3389a1e3a723a89c8b1b39737f0b72ed2219abe09b0",
+      "canonicalTextSha256": "b1c11e38fe3723ebe9bbd3389a1e3a723a89c8b1b39737f0b72ed2219abe09b0",
+      "crlf": false,
+      "pinnedObjectId": "125305aee511ca85b595bdd119ffffc26889c8d1",
+      "worktreeObjectId": "125305aee511ca85b595bdd119ffffc26889c8d1"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/lib.js",
+      "bytes": 3361,
+      "rawSha256": "f8a1b1811c79a47f0ccf4e23eee1fa523b80cfcf35886607969ebeba12af01ed",
+      "canonicalTextSha256": "f8a1b1811c79a47f0ccf4e23eee1fa523b80cfcf35886607969ebeba12af01ed",
+      "crlf": false,
+      "pinnedObjectId": "5053b74fe8f676277d1f71c635cbd17ba79ac0c1",
+      "worktreeObjectId": "5053b74fe8f676277d1f71c635cbd17ba79ac0c1"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/plant-source.js",
+      "bytes": 2027,
+      "rawSha256": "94e21d760a6211ee7d6343cf1630c7f4fe5376141fd1fcd2f58b33c18c5d10f7",
+      "canonicalTextSha256": "94e21d760a6211ee7d6343cf1630c7f4fe5376141fd1fcd2f58b33c18c5d10f7",
+      "crlf": false,
+      "pinnedObjectId": "9eaa966036dcca72b499c7d81a8223379d5ae7d9",
+      "worktreeObjectId": "9eaa966036dcca72b499c7d81a8223379d5ae7d9"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/verify-evidence.js",
+      "bytes": 731,
+      "rawSha256": "80c216cdad36fddce016600d84faf6729f57102764b5ca38bda16d6dc2e03af2",
+      "canonicalTextSha256": "80c216cdad36fddce016600d84faf6729f57102764b5ca38bda16d6dc2e03af2",
+      "crlf": false,
+      "pinnedObjectId": "6b89e54b0449998c91fd4f20dea0b86b926da901",
+      "worktreeObjectId": "6b89e54b0449998c91fd4f20dea0b86b926da901"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/fixtures/false-green-child.js",
+      "bytes": 1021,
+      "rawSha256": "1bddf1026f305eacedb28362315d6a6575a82ada837a05b0ca248c2d3a1c2966",
+      "canonicalTextSha256": "1bddf1026f305eacedb28362315d6a6575a82ada837a05b0ca248c2d3a1c2966",
+      "crlf": false,
+      "pinnedObjectId": "e90d92b732365ea33c1b8dadd804ed709b250a76",
+      "worktreeObjectId": "e90d92b732365ea33c1b8dadd804ed709b250a76"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/run-a00.js",
+      "bytes": 14575,
+      "rawSha256": "ab0b761f48d1cd0f3c8663a1adc2102ccc996ff95265cf27948199848a219405",
+      "canonicalTextSha256": "ab0b761f48d1cd0f3c8663a1adc2102ccc996ff95265cf27948199848a219405",
+      "crlf": false,
+      "pinnedObjectId": "7b344674cc45faa4a6c6223bc6ae8ba7114615a9",
+      "worktreeObjectId": "7b344674cc45faa4a6c6223bc6ae8ba7114615a9"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_01_legacy.js",
+      "bytes": 10688,
+      "rawSha256": "551379677c774d2f9a91561997bfc6ec57e94f0e055f2fdfd99677732d5e61e3",
+      "canonicalTextSha256": "551379677c774d2f9a91561997bfc6ec57e94f0e055f2fdfd99677732d5e61e3",
+      "crlf": false,
+      "pinnedObjectId": "08052d6317c31340470355c0723678bc410eafcf",
+      "worktreeObjectId": "08052d6317c31340470355c0723678bc410eafcf"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_02_information.js",
+      "bytes": 5934,
+      "rawSha256": "98ddb74f68f5d4991814a74794334f58eaaa5f444437562a114e5bd8a6d1098e",
+      "canonicalTextSha256": "d32e8d13618076b5115e1350a2094b403ee632ae8e153110e64c2e5e92c8d6fb",
+      "crlf": true,
+      "pinnedObjectId": "7d8aa665191bed85ede9a15c231b30078156ddc8",
+      "worktreeObjectId": "7d8aa665191bed85ede9a15c231b30078156ddc8"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_03_layout.js",
+      "bytes": 9714,
+      "rawSha256": "b7e0cde2ac27452ffdc14710408e8448b85c4546b048f770b56a0e007e139c9b",
+      "canonicalTextSha256": "b7e0cde2ac27452ffdc14710408e8448b85c4546b048f770b56a0e007e139c9b",
+      "crlf": false,
+      "pinnedObjectId": "3da3373ef039893b512d52ce1da11e2ef6e2339c",
+      "worktreeObjectId": "3da3373ef039893b512d52ce1da11e2ef6e2339c"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_04_replay.js",
+      "bytes": 6781,
+      "rawSha256": "ede1f0b7754ffd338462146be5062d87f6d613cd49c3e5978c1202e032bc1adb",
+      "canonicalTextSha256": "ede1f0b7754ffd338462146be5062d87f6d613cd49c3e5978c1202e032bc1adb",
+      "crlf": false,
+      "pinnedObjectId": "441ce3c87dc4d09c18e39d3db9e39e2d5f048ede",
+      "worktreeObjectId": "441ce3c87dc4d09c18e39d3db9e39e2d5f048ede"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_05_reuse.js",
+      "bytes": 7827,
+      "rawSha256": "ba714ee5086ec325c1dfe80d530ee1678f3570b60dba411703ef10f52cdccb92",
+      "canonicalTextSha256": "cdd6127bca916e6d89cd2aa0d695c0585ab1b7d86e2f6d3e1f745cee1877e20d",
+      "crlf": true,
+      "pinnedObjectId": "8722aab44b599f76901fe0ffada58afcbacbe161",
+      "worktreeObjectId": "8722aab44b599f76901fe0ffada58afcbacbe161"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_06_controls.js",
+      "bytes": 3203,
+      "rawSha256": "d4d7f102a25b31c87e940dca393697f009bf16ca941293e3b9191f1561f9439b",
+      "canonicalTextSha256": "d4d7f102a25b31c87e940dca393697f009bf16ca941293e3b9191f1561f9439b",
+      "crlf": false,
+      "pinnedObjectId": "c0e5cef0f6c23844306c43f4ca4f7dce747b76fa",
+      "worktreeObjectId": "c0e5cef0f6c23844306c43f4ca4f7dce747b76fa"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_07_rng.js",
+      "bytes": 11765,
+      "rawSha256": "c38b7f073f3af03b6296cf2530da5c6e17f3da8c34546a8efcd0720ec09ed579",
+      "canonicalTextSha256": "c38b7f073f3af03b6296cf2530da5c6e17f3da8c34546a8efcd0720ec09ed579",
+      "crlf": false,
+      "pinnedObjectId": "1e39bdf0a1967cf822cb7f242fa83d92b8c3b4b5",
+      "worktreeObjectId": "1e39bdf0a1967cf822cb7f242fa83d92b8c3b4b5"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_08_persistence.js",
+      "bytes": 23240,
+      "rawSha256": "04ba92e6c0adcfe406ecef4d5b427cbb0474458459d2aaa6cc272de47970938b",
+      "canonicalTextSha256": "04ba92e6c0adcfe406ecef4d5b427cbb0474458459d2aaa6cc272de47970938b",
+      "crlf": false,
+      "pinnedObjectId": "6492fd2635a30ee089c71b1ccea221278e90488f",
+      "worktreeObjectId": "6492fd2635a30ee089c71b1ccea221278e90488f"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_09_injury.js",
+      "bytes": 8880,
+      "rawSha256": "1a72d27a3bee9fc1f7aaaa15bbb1bf08d80a5d1bf7bce76ee5580f943f9e553e",
+      "canonicalTextSha256": "f1305648cb77d69294f11079720ee08d43519fb6def09bc691a38b1a30453adb",
+      "crlf": true,
+      "pinnedObjectId": "8db07966ac760543ae8e070524f782218d96af1e",
+      "worktreeObjectId": "8db07966ac760543ae8e070524f782218d96af1e"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/t_a00_10_evidence.js",
+      "bytes": 18401,
+      "rawSha256": "a31fcb8a22615c3483b991d6cd97b1d76cd33c1b9988b3cfdca6959737022f31",
+      "canonicalTextSha256": "a31fcb8a22615c3483b991d6cd97b1d76cd33c1b9988b3cfdca6959737022f31",
+      "crlf": false,
+      "pinnedObjectId": "1195780077c68997e748eb7b779c121026f49176",
+      "worktreeObjectId": "1195780077c68997e748eb7b779c121026f49176"
+    },
+    {
+      "path": "research/cognition-a00-001/fixtures/rng-test-vectors.json",
+      "bytes": 5558,
+      "rawSha256": "1aa979afcea44a10c507b72ee06966c47f91bcaa60a492050ef2d8a10edc761c",
+      "canonicalTextSha256": "1aa979afcea44a10c507b72ee06966c47f91bcaa60a492050ef2d8a10edc761c",
+      "crlf": false,
+      "pinnedObjectId": "6717a871f3cf4b716348b86803525553e1741f63",
+      "worktreeObjectId": "6717a871f3cf4b716348b86803525553e1741f63"
+    },
+    {
+      "path": "research/cognition-a00-001/fixtures/battery-hashes.json",
+      "bytes": 740,
+      "rawSha256": "18e26930d75f5215f3e6a08d41d0a8402c7859ce20b9d496e320f100d863fd63",
+      "canonicalTextSha256": "18e26930d75f5215f3e6a08d41d0a8402c7859ce20b9d496e320f100d863fd63",
+      "crlf": false,
+      "pinnedObjectId": "f89f8975fb4ecdb54f007720746dc1d01941f3b6",
+      "worktreeObjectId": "f89f8975fb4ecdb54f007720746dc1d01941f3b6"
+    }
+  ],
+  "sourcesUnchanged": true,
+  "changedSources": [],
+  "evidenceUnchanged": true,
+  "gates": 10,
+  "subcases": 207,
+  "steps": [
+    {
+      "id": "01_legacy",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "01_legacy.stdout.log",
+      "stderr": "01_legacy.stderr.log",
+      "stdoutSha256": "12cdda979e0ab44e206e7ff703eca9eb5cace3b78d780ea868285a639bb9e9e4",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedGate": "A00-01",
+      "assertionInventory": [
+        "A00-01/A00-01 three-path equivalence",
+        "A00-01/A00-01 signed-zero discrimination",
+        "A00-01/A00-01 reused buffers and constructed zero",
+        "A00-01/A00-01 frozen R1c B1 sequences",
+        "A00-01/A00-01 comparator sensitivity"
+      ],
+      "gate": {
+        "gate": "A00-01",
+        "status": "PASS",
+        "subcases": 19,
+        "failures": 0
+      }
+    },
+    {
+      "id": "02_information",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "02_information.stdout.log",
+      "stderr": "02_information.stderr.log",
+      "stdoutSha256": "f228077a0f37d580e55781ce6059115417cf5674e87af5d1dbd7d04c7531a9b0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedGate": "A00-02",
+      "assertionInventory": [
+        "A00-02/A00-02 named channels",
+        "A00-02/A00-02 production sensory adapter",
+        "A00-02/A00-02 declared contracts",
+        "A00-02/A00-02 unknown contract",
+        "A00-02/A00-02 plants",
+        "A00-02/A00-02 plants",
+        "A00-02/A00-02 plants"
+      ],
+      "gate": {
+        "gate": "A00-02",
+        "status": "PASS",
+        "subcases": 20,
+        "failures": 0
+      }
+    },
+    {
+      "id": "03_layout",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "03_layout.stdout.log",
+      "stderr": "03_layout.stderr.log",
+      "stdoutSha256": "866f18cf6451e544e96c471a3dd92eb38d852cc26040b6794a710d39c84b21f2",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedGate": "A00-03",
+      "assertionInventory": [
+        "A00-03/A00-03 counts and offsets",
+        "A00-03/A00-03 basis probes",
+        "A00-03/A00-03 rejection",
+        "A00-03/A00-03 layout implementation",
+        "A00-03/A00-03 plants",
+        "A00-03/A00-03 plants",
+        "A00-03/A00-03 plants"
+      ],
+      "gate": {
+        "gate": "A00-03",
+        "status": "PASS",
+        "subcases": 24,
+        "failures": 0
+      }
+    },
+    {
+      "id": "04_replay",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "04_replay.stdout.log",
+      "stderr": "04_replay.stderr.log",
+      "stdoutSha256": "d9fc8fc4f868261bdff0ccc018b866da7b78ecd0860c62e40164afc4dd535033",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedGate": "A00-04",
+      "assertionInventory": [
+        "A00-04/A00-04 comparison purposes",
+        "A00-04/A00-04 sequence hashes",
+        "A00-04/A00-04 plants",
+        "A00-04/A00-04 plants"
+      ],
+      "gate": {
+        "gate": "A00-04",
+        "status": "PASS",
+        "subcases": 14,
+        "failures": 0
+      }
+    },
+    {
+      "id": "05_reuse",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "05_reuse.stdout.log",
+      "stderr": "05_reuse.stderr.log",
+      "stdoutSha256": "b9c191b1ca1f44669d13d42f769da8e0f076dc49c1681a8a641a5f9a7754c7ae",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedGate": "A00-05",
+      "assertionInventory": [
+        "A00-05/A00-05 width transitions",
+        "A00-05/A00-05 plant detection"
+      ],
+      "gate": {
+        "gate": "A00-05",
+        "status": "PASS",
+        "subcases": 10,
+        "failures": 0
+      }
+    },
+    {
+      "id": "06_controls",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "06_controls.stdout.log",
+      "stderr": "06_controls.stderr.log",
+      "stdoutSha256": "4357a2ae32634542e587553f939ed24743cb49b683b2ffeabda5ada1fabba63c",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedGate": "A00-06",
+      "assertionInventory": [
+        "A00-06/A00-06 unaltered implementation",
+        "A00-06/A00-06 plants",
+        "A00-06/A00-06 plants",
+        "A00-06/A00-06 plants"
+      ],
+      "gate": {
+        "gate": "A00-06",
+        "status": "PASS",
+        "subcases": 6,
+        "failures": 0
+      }
+    },
+    {
+      "id": "07_rng",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "07_rng.stdout.log",
+      "stderr": "07_rng.stderr.log",
+      "stdoutSha256": "f31f74bf710682ac2d76749e65e07e1733194a39d220f61546ab38cf6fd191e4",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedGate": "A00-07",
+      "assertionInventory": [
+        "A00-07/A00-07 original vectors",
+        "A00-07/A00-07 shared and architecture keys",
+        "A00-07/A00-07 matched feed-forward loci",
+        "A00-07/A00-07 order independence",
+        "A00-07/A00-07 frozen block",
+        "A00-07/A00-07 budgets and distinct loci",
+        "A00-07/A00-07 order independence and distinct addressing",
+        "A00-07/A00-07 plants",
+        "A00-07/A00-07 plants",
+        "A00-07/A00-07 frozen block refusal"
+      ],
+      "gate": {
+        "gate": "A00-07",
+        "status": "PASS",
+        "subcases": 35,
+        "failures": 0
+      }
+    },
+    {
+      "id": "08_persistence",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "08_persistence.stdout.log",
+      "stderr": "08_persistence.stderr.log",
+      "stdoutSha256": "6f218a866aa4bfdd71cdb9bfdfa1e4ab6b114f0bb8f8f6cf67bfd84a17232fa0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedGate": "A00-08",
+      "assertionInventory": [
+        "A00-08/A00-08 round trip",
+        "A00-08/A00-08 signed zero",
+        "A00-08/A00-08 counters",
+        "A00-08/A00-08 non-resumable record",
+        "A00-08/A00-08 developmental contract and original types",
+        "A00-08/A00-08 rejection families",
+        "A00-08/A00-08 integrity capture",
+        "A00-08/A00-08 active width authority",
+        "A00-08/A00-08 plants",
+        "A00-08/A00-08 plants"
+      ],
+      "gate": {
+        "gate": "A00-08",
+        "status": "PASS",
+        "subcases": 35,
+        "failures": 0
+      }
+    },
+    {
+      "id": "09_injury",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "09_injury.stdout.log",
+      "stderr": "09_injury.stderr.log",
+      "stdoutSha256": "6f2d9c4866866734cdbad229f2b6609a9ac60294b5c00f081c4e92a239eeba3d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedGate": "A00-09",
+      "assertionInventory": [
+        "A00-09/A00-09 injury sequence",
+        "A00-09/A00-09 inactive versus fully disabled source",
+        "A00-09/A00-09 executable plants",
+        "A00-09/A00-09 plant detection"
+      ],
+      "gate": {
+        "gate": "A00-09",
+        "status": "PASS",
+        "subcases": 20,
+        "failures": 0
+      }
+    },
+    {
+      "id": "10_evidence",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "10_evidence.stdout.log",
+      "stderr": "10_evidence.stderr.log",
+      "stdoutSha256": "dd1045ec3b5b9c40653b852708764afe626fcf87c10cc3af722f78be6359a9ae",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedGate": "A00-10",
+      "assertionInventory": [
+        "A00-10/A00-10 source identity",
+        "A00-10/A00-10 disposable execution",
+        "A00-10/A00-10 runner acceptance",
+        "A00-10/A00-10 real runner regression",
+        "A00-10/A00-10 evidence verification",
+        "A00-10/A00-10 unique output",
+        "A00-10/A00-10 runtime claim",
+        "A00-10/A00-10 plants",
+        "A00-10/A00-10 plants",
+        "A00-10/A00-10 plants"
+      ],
+      "gate": {
+        "gate": "A00-10",
+        "status": "PASS",
+        "subcases": 24,
+        "failures": 0
+      }
+    }
+  ],
+  "acceptance": {
+    "accepted": true,
+    "reasons": []
+  },
+  "overall": "PASS"
+}

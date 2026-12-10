@@ -1,0 +1,92 @@
+{
+  "gate": "A00-06",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-06 unaltered implementation",
+      "status": "PASS",
+      "subcases": 3,
+      "failures": []
+    },
+    {
+      "name": "A00-06 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-06 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-06 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    }
+  ],
+  "subcases": 6,
+  "failures": [],
+  "metrics": {
+    "noopControls": 1,
+    "noopControlsDetected": 0,
+    "implementationMutations": 3
+  },
+  "startedAt": "2026-12-10T03:27:20.483Z",
+  "defects": [
+    {
+      "variant": "scale",
+      "module": "lib/plants.js",
+      "detectedPairs": 50,
+      "first": {
+        "case": 0,
+        "category": "uniform",
+        "want": [
+          -0.9344248548891071,
+          0.40394357411854453
+        ],
+        "got": [
+          -0.9344248548891073,
+          0.40394357411854453
+        ]
+      }
+    },
+    {
+      "variant": "bias",
+      "module": "lib/plants.js",
+      "detectedPairs": 50,
+      "first": {
+        "case": 0,
+        "category": "uniform",
+        "want": [
+          -0.9344248548891071,
+          0.40394357411854453
+        ],
+        "got": [
+          -0.9344248548891069,
+          0.40394357411854453
+        ]
+      }
+    },
+    {
+      "variant": "order",
+      "module": "lib/plants.js",
+      "detectedPairs": 30,
+      "first": {
+        "case": 1,
+        "category": "uniform",
+        "want": [
+          0.9248626485922224,
+          0.25077105281541306
+        ],
+        "got": [
+          0.9248626485922224,
+          0.250771052815413
+        ]
+      }
+    }
+  ],
+  "finishedAt": "2026-12-10T03:27:20.504Z"
+}

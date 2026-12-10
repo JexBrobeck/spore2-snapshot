@@ -1,0 +1,75 @@
+{
+  "gate": "A00-08",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-08 round trip",
+      "status": "PASS",
+      "subcases": 5,
+      "failures": []
+    },
+    {
+      "name": "A00-08 signed zero",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-08 counters",
+      "status": "PASS",
+      "subcases": 2,
+      "failures": []
+    },
+    {
+      "name": "A00-08 non-resumable record",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-08 developmental contract and original types",
+      "status": "PASS",
+      "subcases": 12,
+      "failures": []
+    },
+    {
+      "name": "A00-08 rejection families",
+      "status": "PASS",
+      "subcases": 4,
+      "failures": []
+    },
+    {
+      "name": "A00-08 integrity capture",
+      "status": "PASS",
+      "subcases": 6,
+      "failures": []
+    },
+    {
+      "name": "A00-08 active width authority",
+      "status": "PASS",
+      "subcases": 2,
+      "failures": []
+    },
+    {
+      "name": "A00-08 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-08 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    }
+  ],
+  "subcases": 35,
+  "failures": [],
+  "metrics": {
+    "ordinaryRejections": 20,
+    "integrityCaptures": 3,
+    "activeWidthContinuations": 4
+  },
+  "startedAt": "2026-12-10T03:27:21.137Z",
+  "finishedAt": "2026-12-10T03:27:21.164Z"
+}

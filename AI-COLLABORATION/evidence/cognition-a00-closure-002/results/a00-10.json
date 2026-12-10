@@ -1,0 +1,79 @@
+{
+  "gate": "A00-10",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "A00-10 source identity",
+      "status": "PASS",
+      "subcases": 5,
+      "failures": []
+    },
+    {
+      "name": "A00-10 disposable execution",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-10 runner acceptance",
+      "status": "PASS",
+      "subcases": 4,
+      "failures": []
+    },
+    {
+      "name": "A00-10 real runner regression",
+      "status": "PASS",
+      "subcases": 2,
+      "failures": []
+    },
+    {
+      "name": "A00-10 evidence verification",
+      "status": "PASS",
+      "subcases": 2,
+      "failures": []
+    },
+    {
+      "name": "A00-10 unique output",
+      "status": "PASS",
+      "subcases": 3,
+      "failures": []
+    },
+    {
+      "name": "A00-10 runtime claim",
+      "status": "PASS",
+      "subcases": 4,
+      "failures": []
+    },
+    {
+      "name": "A00-10 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-10 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    },
+    {
+      "name": "A00-10 plants",
+      "status": "PASS",
+      "subcases": 1,
+      "failures": []
+    }
+  ],
+  "subcases": 24,
+  "failures": [],
+  "metrics": {
+    "executionCopySources": 36,
+    "runnerFaults": 1,
+    "runnerRecursionRefusals": 1,
+    "evidencePacketsVerified": 1,
+    "evidenceProbes": 5,
+    "runtimeProbes": 2
+  },
+  "startedAt": "2026-12-10T03:27:21.472Z",
+  "defects": [],
+  "finishedAt": "2026-12-10T03:27:24.839Z"
+}
