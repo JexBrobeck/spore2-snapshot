@@ -4,7 +4,7 @@
  * rejection families: precision mismatch and Float32 overflow.
  */
 'use strict';
-const { makeRun, finish, outPath, need, fail } = require('./lib');
+const { makeRun, finish, outPath, need, fail, metric } = require('./lib');
 const { evaluate } = require('../lib/evaluator');
 const { getKind, kinds } = require('../lib/registry');
 const { offsets } = require('../lib/layout');
@@ -137,6 +137,75 @@ group('A00-08 non-resumable record', sub => {
       return;
     }
     fail('COG-A00-RESUMABLE', 'a genome-only record was continued');
+  });
+});
+
+group('A00-08 developmental contract and original types', sub => {
+  const base = () => ({ kindId: 'B1-8', params: params('B1-8', 21), state: { h: new Float64Array(8), t: 0 }, development: dev('B1-8') });
+  const refused = (code, mutate, label) => {
+    const input = base();
+    mutate(input);
+    try {
+      persist.build(input);
+    } catch (e) {
+      need(e.code === code, 'COG-A00-CODE', label + ' failed as ' + String(e.code) + ', expected ' + code);
+      metric(state, 'ordinaryRejections');
+      return;
+    }
+    fail(code, label + ' was accepted');
+  };
+  sub('an unregistered contract identifier is refused', () => {
+    refused('COG-A00-CONTRACT', i => { i.development.contractId = 'made-up'; }, 'unregistered contract');
+  });
+  sub('a sensor-mask entry other than 0 or 1 is refused', () => {
+    refused('COG-A00-CONTRACT', i => { i.development.allowedSensors = new Array(14).fill(1); i.development.allowedSensors[3] = 2; }, 'mask entry 2');
+  });
+  sub('a malformed social capability is refused', () => {
+    refused('COG-A00-CONTRACT', i => { i.development.social = 'yes'; }, 'social capability');
+  });
+  sub('a missing or incompatible contract version is refused', () => {
+    refused('COG-A00-CONTRACT', i => { i.development.contractVersion = 2; }, 'contract version 2');
+  });
+  sub('an untyped parameter array is refused before any coercion', () => {
+    refused('COG-A00-PRECISION', i => { i.params = Array.from(i.params); }, 'plain array parameters');
+  });
+  sub('a getter cannot supply two different contracts between validation and serialisation', () => {
+    let reads = 0;
+    const development = {
+      get contractId() { reads++; return reads === 1 ? 'matched-solitary' : 'prod-mask'; },
+      contractVersion: 1,
+      allowedSensors: new Array(14).fill(1),
+      traceSpanSeconds: 5,
+      social: 0,
+      activeHidden: 8
+    };
+    const input = base();
+    input.development = development;
+    const rec = persist.build(input);
+    need(reads === 1, 'COG-A00-CONTRACT', 'the contract was read ' + reads + ' times');
+    need(rec.development.contractId === 'matched-solitary', 'COG-A00-CONTRACT', 'captured contract ' + rec.development.contractId);
+    need(persist.toJSON(rec).includes('matched-solitary'), 'COG-A00-CONTRACT', 'serialised contract differs from the validated one');
+  });
+  sub('original and restored arms continue separately and exactly for twenty steps', () => {
+    const p = params('B1-8', 22);
+    const st = { h: Float64Array.from({ length: 8 }, (_, i) => (i % 2 ? 0.2 : -0.3)), t: 9 };
+    const rec = persist.build({ kindId: 'B1-8', params: p, state: st, development: dev('B1-8') });
+    const back = persist.fromJSON(persist.toJSON(rec));
+    need(back.state !== st, 'COG-A00-ALIAS', 'the restored arm reuses the original state object');
+    const integrations = [new Float64Array(8).fill(1), Float64Array.from([1, 1, 0.5, 0, 1, 1, 1, 1])];
+    let a = { h: Float64Array.from(st.h), t: st.t };
+    let b = { h: Float64Array.from(back.state.h), t: back.state.t };
+    for (let step = 0; step < 20; step++) {
+      const v = values(step + 20);
+      const integ = integrations[step % 2];
+      const ra = evaluate('B1-8', p, a, v, { A: 8, integrity: integ });
+      const rb = evaluate('B1-8', back.params, b, v, { A: 8, integrity: Float64Array.from(integ) });
+      need(Object.is(ra.outputs[0], rb.outputs[0]) && Object.is(ra.outputs[1], rb.outputs[1]), 'COG-A00-NUM', 'step ' + step + ' outputs');
+      for (let h = 0; h < 8; h++) need(Object.is(ra.state.h[h], rb.state.h[h]), 'COG-A00-NUM', 'step ' + step + ' slot ' + h);
+      need(ra.state.t === rb.state.t, 'COG-A00-COUNTER', 'step ' + step + ' counter');
+      a = ra.state;
+      b = rb.state;
+    }
   });
 });
 

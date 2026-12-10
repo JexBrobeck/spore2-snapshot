@@ -1,9 +1,10 @@
 /* A00 — stage runner.
  * Runs each gate as its own subprocess in a fresh output directory, keeps the original exit code,
- * signal and raw output, and writes a manifest that binds the executed source to the run.
+ * signal and raw output, and refuses a step whose gate record is not green even when it exits 0.
  *
- *   node tests/run-a00.js                 run, print the manifest
- *   node tests/run-a00.js --publish DIR   also copy the results into DIR
+ *   node tests/run-a00.js                       run, print the manifest
+ *   node tests/run-a00.js --publish DIR         also publish into DIR (must be new or empty)
+ *   node tests/run-a00.js --fault-test          prove the runner refuses a false-green step
  */
 'use strict';
 const fs = require('fs');
@@ -11,6 +12,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const manifest = require('../lib/manifest');
+const provenance = require('../lib/provenance');
 
 const TESTS = [
   't_a00_01_legacy.js',
@@ -27,13 +29,49 @@ const TESTS = [
 
 const args = process.argv.slice(2);
 const publishAt = args[0] === '--publish' ? args[1] : null;
+const faultTest = args[0] === '--fault-test';
+const publishCheck = args[0] === '--publish-check' ? args[1] : null;
 
 const root = manifest.ROOT;
+
+/** A false-green step: the process succeeded, the gate record did not. */
+function faultStep() {
+  return {
+    id: 'fault',
+    exitCode: 0,
+    signal: null,
+    assertions: [{ id: 'fault/not-run', pass: true }],
+    mismatches: [],
+    gate: { gate: 'A00-FAULT', status: 'FAIL', subcases: 1, failures: [{ label: 'planted', code: 'COG-A00-EXIT' }], groups: [{ name: 'planted', status: 'FAIL', subcases: 1, failures: [{ label: 'planted', code: 'COG-A00-EXIT' }] }] }
+  };
+}
+
+if (faultTest) {
+  const v = manifest.assessSteps([faultStep()]);
+  console.log(JSON.stringify({ mode: 'fault-test', faultAccepted: v.accepted, reasons: v.reasons }));
+  if (v.accepted) process.exitCode = 1;
+  return;
+}
+
+if (publishCheck) {
+  const target = path.resolve(root, publishCheck);
+  if (fs.existsSync(target) && fs.readdirSync(target).length > 0) {
+    console.error('refusing to publish into a non-empty directory: ' + target);
+    process.exitCode = 1;
+  } else {
+    console.log(JSON.stringify({ mode: 'publish-check', target, ok: true }));
+  }
+  return;
+}
+
 const runRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'a00-run-'));
 const outDir = path.join(runRoot, 'results');
 fs.mkdirSync(outDir, { recursive: true });
 
+const runtime = manifest.runtimeIdentity();
+const sourcesBefore = provenance.capture(root, manifest.SOURCES);
 const evidenceBefore = manifest.evidenceHashes(path.join(root, 'research', 'cognition-001', 'results'));
+const git = manifest.gitInfo();
 const steps = [];
 
 for (const t of TESTS) {
@@ -48,63 +86,79 @@ for (const t of TESTS) {
   fs.writeFileSync(stdout, r.stdout || Buffer.alloc(0));
   fs.writeFileSync(stderr, r.stderr || Buffer.alloc(0));
   const num = id.split('_')[0];
-  const resultFile = path.join(outDir, 'a00-' + num + '.json');
+  const gatePath = path.join(outDir, 'a00-' + num + '.json');
   let gate = null;
-  if (fs.existsSync(resultFile)) {
-    const rec = JSON.parse(fs.readFileSync(resultFile, 'utf8'));
-    gate = { status: rec.status, subcases: rec.subcases, failures: rec.failures.length };
+  if (fs.existsSync(gatePath)) {
+    try {
+      gate = JSON.parse(fs.readFileSync(gatePath, 'utf8'));
+    } catch (e) {
+      gate = { gate: 'A00-' + num, status: 'UNREADABLE', subcases: 0, failures: [{ label: 'parse', code: 'COG-A00-EXIT', message: e.message }] };
+    }
   }
   steps.push({
     id,
     argv: [process.execPath, path.join('research', 'cognition-a00-001', 'tests', t)],
-    exitCode: r.status === null ? null : r.status,
+    exitCode: r.status,
     signal: r.signal || null,
-    status: r.status === 0 && !r.signal ? 'ok' : 'failed',
-    stdout: path.relative(runRoot, stdout).split(path.sep).join('/'),
-    stdoutBytes: (r.stdout || Buffer.alloc(0)).length,
-    stdoutSha256: manifest.sha256(r.stdout || Buffer.alloc(0)),
-    stderr: path.relative(runRoot, stderr).split(path.sep).join('/'),
-    stderrBytes: (r.stderr || Buffer.alloc(0)).length,
-    stderrSha256: manifest.sha256(r.stderr || Buffer.alloc(0)),
-    gate
+    stdout: id + '.stdout.log',
+    stderr: id + '.stderr.log',
+    stdoutSha256: manifest.sha256(fs.readFileSync(stdout)),
+    stderrSha256: manifest.sha256(fs.readFileSync(stderr)),
+    gate,
+    assertions: gate ? [{ id: gate.gate + '/record', pass: gate.status === 'PASS' && gate.failures.length === 0 && gate.subcases > 0 }] : [{ id: 'gate/missing', pass: false }],
+    mismatches: gate && gate.failures ? gate.failures : []
   });
 }
 
+const sourcesAfter = provenance.capture(root, manifest.SOURCES);
+const changedSources = provenance.verify(root, sourcesBefore);
 const evidenceAfter = manifest.evidenceHashes(path.join(root, 'research', 'cognition-001', 'results'));
 const evidenceUnchanged = JSON.stringify(evidenceBefore) === JSON.stringify(evidenceAfter);
-const git = manifest.gitInfo(root);
-const sources = manifest.sourceRecords(root);
-const failed = steps.filter(s => s.status !== 'ok');
+const verdict = manifest.assessSteps(steps);
 const gates = steps.map(s => s.gate).filter(Boolean);
-
 const summary = {
-  gate: 'A00-run',
+  protocol: 'A00-10 v2',
   runKind: git.runKind,
   commit: git.commit,
   branch: git.branch,
   dirtySha256: git.dirtySha256,
-  runtime: { node: process.version, platform: process.platform, arch: process.arch, python: null },
-  qualification: 'windows cross-check; qualified Linux x64 Node 24.23.0 / Acorn 8.19.0 not used',
-  runRoot,
-  uniqueOutput: true,
-  sources,
-  steps,
-  gates,
+  dirtyLines: git.dirtyLines,
+  runtime,
+  runtimeQualified: runtime.platform === 'linux' && runtime.arch === 'x64' && runtime.node === 'v24.23.0' && runtime.acorn === '8.19.0' && !!runtime.glibc,
+  sources: manifest.sourceRecords(root),
+  sourcesUnchanged: changedSources.length === 0,
+  changedSources,
   evidenceUnchanged,
-  overall: failed.length === 0 && evidenceUnchanged && gates.length === TESTS.length ? 'PASS' : 'FAIL'
+  gates: gates.length,
+  subcases: gates.reduce((a, g) => a + (g.subcases || 0), 0),
+  steps: steps.map(s => ({ id: s.id, exitCode: s.exitCode, signal: s.signal, gate: s.gate ? { gate: s.gate.gate, status: s.gate.status, subcases: s.gate.subcases, failures: s.gate.failures.length } : null })),
+  acceptance: verdict,
+  overall: verdict.accepted && evidenceUnchanged && changedSources.length === 0 && gates.length === TESTS.length ? 'PASS' : 'FAIL'
 };
 
 fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(summary, null, 2) + '\n');
-console.log(JSON.stringify({ overall: summary.overall, runKind: summary.runKind, commit: summary.commit, steps: steps.map(s => ({ id: s.id, status: s.status, gate: s.gate })), evidenceUnchanged, runRoot }, null, 2));
 
 if (publishAt) {
-  fs.mkdirSync(publishAt, { recursive: true });
-  for (const f of fs.readdirSync(outDir)) {
-    fs.copyFileSync(path.join(outDir, f), path.join(publishAt, f));
+  const target = path.resolve(root, publishAt);
+  if (fs.existsSync(target) && fs.readdirSync(target).length > 0) {
+    console.error('refusing to publish into a non-empty directory: ' + target);
+    process.exitCode = 1;
+  } else {
+    fs.mkdirSync(target, { recursive: true });
+    for (const f of fs.readdirSync(outDir)) fs.copyFileSync(path.join(outDir, f), path.join(target, f));
+    const files = manifest.inventory(target, 'PUBLISHED.sha256');
+    const lines = Object.keys(files).sort().map(n => files[n] + '  ' + n).join('\n') + '\n';
+    fs.writeFileSync(path.join(target, 'PUBLISHED.sha256'), lines);
+    const reread = manifest.inventory(target, 'PUBLISHED.sha256');
+    if (JSON.stringify(reread) !== JSON.stringify(files)) {
+      console.error('published inventory does not verify');
+      process.exitCode = 1;
+    } else {
+      console.log('published ' + Object.keys(files).length + ' files to ' + target + ' (checksum file excluded from its own inventory)');
+    }
   }
-  const published = fs.readdirSync(publishAt).sort().map(f => ({ file: f, sha256: manifest.sha256(fs.readFileSync(path.join(publishAt, f))) }));
-  fs.writeFileSync(path.join(publishAt, 'PUBLISHED.sha256'), published.map(p => p.sha256 + ' *' + p.file).join('\n') + '\n');
-  console.error('published ' + published.length + ' files to ' + publishAt);
 }
+
+console.log(JSON.stringify({ overall: summary.overall, runKind: summary.runKind, commit: summary.commit, gates: summary.gates, subcases: summary.subcases, acceptance: summary.acceptance, runtimeQualified: summary.runtimeQualified, runRoot }, null, 2));
 
 if (summary.overall !== 'PASS') process.exitCode = 1;

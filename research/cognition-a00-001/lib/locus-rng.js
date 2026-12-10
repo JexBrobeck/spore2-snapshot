@@ -110,4 +110,46 @@ function budgets({ evaluation, lociShared, probabilities }) {
   return { equalEvaluation: evaluation, matchedOpportunities: lociShared, expectedMutations: expected };
 }
 
-module.exports = { DOMAIN, PROTOCOL, LANES, keyBytes, sha256, variate, draw, lociOf, isShared, draws, matchedLoci, assertFrozenDraw, loadVectors, budgets };
+
+/** Distinct proposal-eligible loci: every stored locus except a frozen recurrent block. */
+function eligibleLoci(kindId) {
+  const k = getKind(kindId);
+  return lociOf(kindId).filter(l => !(k.frozenRec && l[0] === 'rec'));
+}
+
+/** Stored, structurally active, sensor-enabled, mutable and proposal-eligible counts. */
+function locusCounts({ kindId, A, allowedSensors }) {
+  const k = getKind(kindId);
+  const mask = allowedSensors || new Array(14).fill(1);
+  let sensors = 0;
+  for (const v of mask) if (v === 1) sensors++;
+  return {
+    stored: k.parameterCount,
+    structurallyActive: 17 * A + 2 + (k.recurrence ? A * A : 0),
+    sensorEnabled: sensors,
+    mutable: k.frozenRec ? 138 : k.parameterCount,
+    proposalEligible: eligibleLoci(kindId).length
+  };
+}
+
+/** Actual mutation decisions at distinct loci: one draw per (proposal, locus), no repeated keys. */
+function proposalCounts({ kindId, proposals, probability }) {
+  const loci = eligibleLoci(kindId);
+  const keys = new Set();
+  let decisions = 0;
+  let realized = 0;
+  for (let p = 0; p < proposals; p++) {
+    for (const locus of loci) {
+      const shared = isShared(locus);
+      const role = shared ? 'ff-shared' : 'arch-specific';
+      const tag = shared ? null : kindId;
+      const key = keyBytes(role, 0, 0, p, locus, 'decision', tag).toString('latin1');
+      keys.add(key);
+      decisions++;
+      if (draw(role, 0, 0, p, locus, 'decision', tag) < probability) realized++;
+    }
+  }
+  return { proposals, eligibleLoci: loci.length, decisions, uniqueKeys: keys.size, expected: decisions * probability, realized };
+}
+
+module.exports = { DOMAIN, PROTOCOL, LANES, keyBytes, sha256, variate, draw, lociOf, isShared, draws, matchedLoci, assertFrozenDraw, loadVectors, budgets, eligibleLoci, locusCounts, proposalCounts };

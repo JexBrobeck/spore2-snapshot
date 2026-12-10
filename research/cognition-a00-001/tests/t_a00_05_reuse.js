@@ -4,10 +4,11 @@
  * zero, so a later growth begins with no retained history for those nodes (ruling G1).
  */
 'use strict';
-const { makeRun, finish, outPath, need, fail } = require('./lib');
+const { makeRun, finish, outPath, need, fail, metric } = require('./lib');
 const { evaluate } = require('../lib/evaluator');
 const { getKind } = require('../lib/registry');
 const { offsets } = require('../lib/layout');
+const plants = require('../lib/plants');
 
 const { state, group, plant } = makeRun('A00-05');
 const kind = getKind('B1-8');
@@ -132,38 +133,25 @@ group('A00-05 width transitions', sub => {
   });
 });
 
-plant('A00-05 plants', 'stale inactive influence', 'COG-A00-INACTIVE', () => {
-  const p = params(8);
-  const integ = new Float64Array(H).fill(1);
-  const dirty = Float64Array.from([0, 0, 0, 0.9, -0.9, 0.5, 0.5, 0.5]);
-  const a = evaluate('B1-8', p, { h: new Float64Array(H), t: 0 }, values(6), { A: 3, integrity: integ });
-  /* the planted evaluator reads prev[j] for j >= A; it must not match the clean run */
-  const bad = (() => {
-    const next = new Float64Array(H);
-    for (let h = 0; h < 3; h++) {
-      let acc = p[o.BH + h];
-      for (let i = 0; i < 14; i++) acc += p[h * 14 + i] * values(6)[i];
-      for (let j = 0; j < H; j++) acc += p[o.REC + h * H + j] * dirty[j];
-      next[h] = Math.tanh(acc);
-    }
-    return next;
-  })();
-  for (let h = 0; h < 3; h++) {
-    if (!Object.is(bad[h], a.state.h[h])) throw Object.assign(new Error('COG-A00-INACTIVE: inactive state changed hidden ' + h), { code: 'COG-A00-INACTIVE' });
+group('A00-05 plant detection', sub => {
+  const cases = [
+    ['stale inactive influence', 'inactiveLeak', [{ seed: 8, A: 3, h: [0, 0, 0, 0.9, -0.9, 0.5, 0.5, 0.5], t: 0 }], 'COG-A00-INACTIVE'],
+    ['shrink/grow resurrection', 'retainInactive', [{ seed: 46, A: 3, h: [0.75, 0.5, -0.25, 0.125, -0.5, 0.25, 0, 0], t: 0 }], 'COG-A00-INACTIVE'],
+    ['shared state alias', 'alias', [{ seed: 9, A: 8, h: new Array(H).fill(0), t: 0 }], 'COG-A00-ALIAS']
+  ];
+  for (const [label, name, specs, code] of cases) {
+    sub(label + ' is detected by the shared predicate', () => {
+      const frames = specs.map(f => plants.frame({ seed: f.seed, A: f.A, state: { h: f.h, t: f.t }, integrity: f.integrity || new Array(H).fill(1) }));
+      const v = plants.compareRun(name, frames);
+      need(v.mismatches > 0, code, 'the predicate did not detect ' + label);
+      metric(state, 'implementationPlants');
+    });
   }
-});
-
-plant('A00-05 plants', 'shared state alias', 'COG-A00-ALIAS', () => {
-  const p = params(9);
-  const integ = new Float64Array(H).fill(1);
-  const st = { h: new Float64Array(H), t: 0 };
-  const first = evaluate('B1-8', p, st, values(7), { A: 8, integrity: integ });
-  const planted = { outputs: [0, 0], state: first.state }; /* the defect: one state array reused */
-  assertOwnership(first, planted);
-});
-
-plant('A00-05 plants', 'wrong active-width default', 'COG-A00-A', () => {
-  evaluate('B1-8', params(10), { h: new Float64Array(H), t: 0 }, values(9), { integrity: new Float64Array(H).fill(1) });
+  sub('an unchanged variant passes the predicate, so plant credit needs a real defect', () => {
+    const v = plants.compareRun('noop', plants.frames());
+    need(v.mismatches === 0, 'COG-A00-NUM', 'the no-op variant differed on ' + v.mismatches + ' frames');
+    need(v.firstMismatch === null, 'COG-A00-PLANT', 'the no-op variant produced a mismatch record');
+  });
 });
 
 finish(state, outPath('a00-05.json'));

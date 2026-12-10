@@ -27,7 +27,7 @@ function sha256(data) {
 }
 
 function makeRun(gate) {
-  const state = { gate, status: 'PASS', groups: [], subcases: 0, failures: [], startedAt: new Date().toISOString() };
+  const state = { gate, status: 'PASS', groups: [], subcases: 0, failures: [], metrics: {}, startedAt: new Date().toISOString() };
   function group(name, fn) {
     const g = { name, status: 'PASS', subcases: 0, failures: [] };
     state.groups.push(g);
@@ -79,7 +79,7 @@ function finish(state, file) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n');
   }
-  console.log(JSON.stringify({ gate: out.gate, status: out.status, subcases: out.subcases, failures: out.failures.length }));
+  console.log(JSON.stringify({ gate: out.gate, status: out.status, subcases: out.subcases, failures: out.failures.length, metrics: out.metrics }));
   if (out.status !== 'PASS') {
     for (const f of out.failures) console.error('FAIL ' + f.group + ' / ' + (f.label || '') + ' — ' + f.message);
     process.exitCode = 1;
@@ -93,4 +93,8 @@ function outPath(name) {
   return path.join(dir, name);
 }
 
-module.exports = { Failure, fail, need, sha256, makeRun, finish, outPath };
+function metric(state, name, n) {
+  state.metrics[name] = (state.metrics[name] || 0) + (n === undefined ? 1 : n);
+}
+
+module.exports = { Failure, fail, need, sha256, metric, makeRun, finish, outPath };

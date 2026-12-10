@@ -2,6 +2,11 @@
  * The 14 channels are fixed and ordered. The contract is per condition, never derived from width.
  * `prod-mask` reproduces the production level table independently, so the adapter can be compared
  * with `Sim.senseMask` rather than assumed equal to it.
+ *
+ * A paired history declares its purpose. An architecture-matched comparison needs equal
+ * observations and equal truths. A no-information control also needs equal observations, but it
+ * deliberately carries opposite truths: it is valid, and its forced-choice accuracy ceiling is 0.5.
+ * It stays eligible for future scoring; A00 only validates the construction.
  */
 'use strict';
 const crypto = require('crypto');
@@ -11,6 +16,7 @@ const CHANNELS = Object.freeze(['foodA', 'foodR', 'threatA', 'threatR', 'energy'
 const IDX = Object.freeze(Object.fromEntries(CHANNELS.map((c, i) => [c, i])));
 const CALL = [10, 11];
 const TRACE = [8, 9];
+const PURPOSES = Object.freeze(['architecture-matched', 'no-information-control']);
 
 /* Production levels, written here independently: 8 base senses, calls at level 1, traces at 2,
    remembered ground at 3. The social flag gates calls only. */
@@ -92,17 +98,56 @@ function sequenceHash(list) {
   return crypto.createHash('sha256').update(b).digest('hex');
 }
 
-/**
- * Paired-history rule (A00-04): when two arms receive the same observation, they must not be
- * scored against opposite truths. Rejection happens before any score is computed.
- */
-function assertPaired(arms) {
-  if (!Array.isArray(arms) || arms.length < 2) fail('COG-A00-REPLAY', 'paired histories need at least two arms');
-  const hashes = arms.map(a => hash(a.values));
-  if (new Set(hashes).size !== 1) fail('COG-A00-REPLAY', 'arm observations differ: ' + hashes.join(','));
-  const truths = new Set(arms.map(a => String(a.truth)));
-  if (truths.size > 1) fail('COG-A00-REPLAY', 'identical observations carry opposite truths: ' + [...truths].join(','));
+/** A history must be complete, dense and finite; an empty or ragged one is not a comparison. */
+function checkHistory(rows, label) {
+  if (!Array.isArray(rows) || rows.length < 1) fail('COG-A00-REPLAY', label + ' is not a non-empty row list');
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    if (!row || row.length !== 14) fail('COG-A00-REPLAY', label + ' row ' + r + ' has ' + (row && row.length) + ' values, expected 14');
+    for (let i = 0; i < 14; i++) if (typeof row[i] !== 'number' || !Number.isFinite(row[i])) fail('COG-A00-REPLAY', label + ' row ' + r + ' value ' + i + ' is not finite');
+  }
   return true;
+}
+
+/**
+ * Compare two or more arms and return the declared comparison.
+ * comparison: { purpose, scenarioId, conditionId, arms: [{ rows, truth, scenarioId, conditionId }] }
+ * Rejection happens before any score is computed.
+ */
+function assertComparison(comparison) {
+  const c = comparison || {};
+  if (!PURPOSES.includes(c.purpose)) fail('COG-A00-REPLAY', 'unknown comparison purpose ' + String(c.purpose));
+  if (typeof c.scenarioId !== 'string' || !c.scenarioId) fail('COG-A00-REPLAY', 'comparison.scenarioId is required');
+  if (typeof c.conditionId !== 'string' || !c.conditionId) fail('COG-A00-REPLAY', 'comparison.conditionId is required');
+  if (!Array.isArray(c.arms) || c.arms.length < 2) fail('COG-A00-REPLAY', 'paired histories need at least two arms');
+  const lengths = new Set();
+  for (let i = 0; i < c.arms.length; i++) {
+    const a = c.arms[i];
+    if (!a || typeof a !== 'object') fail('COG-A00-REPLAY', 'arm ' + i + ' is missing');
+    checkHistory(a.rows, 'arm ' + i);
+    if (a.truth !== 0 && a.truth !== 1) fail('COG-A00-REPLAY', 'arm ' + i + ' truth must be 0 or 1');
+    if (a.scenarioId !== c.scenarioId) fail('COG-A00-REPLAY', 'arm ' + i + ' scenarioId ' + String(a.scenarioId) + ' is not the declared ' + c.scenarioId);
+    if (a.conditionId !== c.conditionId) fail('COG-A00-REPLAY', 'arm ' + i + ' conditionId ' + String(a.conditionId) + ' is not the declared ' + c.conditionId);
+    lengths.add(a.rows.length);
+  }
+  if (lengths.size !== 1) fail('COG-A00-REPLAY', 'arm histories have different lengths: ' + [...lengths].join(','));
+  const hashes = c.arms.map(a => sequenceHash(a.rows));
+  if (new Set(hashes).size !== 1) fail('COG-A00-REPLAY', 'arm observation sequences differ: ' + hashes.join(','));
+  const truths = new Set(c.arms.map(a => a.truth));
+  if (c.purpose === 'architecture-matched') {
+    if (truths.size !== 1) fail('COG-A00-REPLAY', 'an architecture-matched comparison carries opposite truths');
+    return { purpose: c.purpose, scenarioId: c.scenarioId, conditionId: c.conditionId, arms: c.arms.length, rows: c.arms[0].rows.length, sequenceHash: hashes[0], truth: c.arms[0].truth, control: false, scoringEligible: true, ceiling: 1 };
+  }
+  if (truths.size !== 2) fail('COG-A00-REPLAY', 'a no-information control needs both truths');
+  const ones = c.arms.filter(a => a.truth === 1).length;
+  if (ones * 2 !== c.arms.length) fail('COG-A00-REPLAY', 'a no-information control must be balanced: ' + ones + '/' + c.arms.length);
+  return { purpose: c.purpose, scenarioId: c.scenarioId, conditionId: c.conditionId, arms: c.arms.length, rows: c.arms[0].rows.length, sequenceHash: hashes[0], truth: null, control: true, scoringEligible: true, ceiling: 0.5 };
+}
+
+/** Compatibility wrapper: the default purpose is an architecture-matched comparison. */
+function assertPaired(arms) {
+  const list = (arms || []).map(a => ({ rows: a.rows || (a.values ? [a.values] : []), truth: a.truth, scenarioId: a.scenarioId, conditionId: a.conditionId }));
+  return assertComparison({ purpose: 'architecture-matched', scenarioId: 'paired', conditionId: 'paired', arms: list });
 }
 
 /** Checker used by the plants: a contract must not depend on the allocated width. */
@@ -119,4 +164,4 @@ function assertContract(fn) {
   return true;
 }
 
-module.exports = { CHANNELS, IDX, CALL, TRACE, brainLevel, prodMask, contractMask, checkMask, apply, hash, sequenceHash, assertPaired, assertContract };
+module.exports = { CHANNELS, IDX, CALL, TRACE, PURPOSES, brainLevel, prodMask, contractMask, checkMask, apply, hash, sequenceHash, checkHistory, assertComparison, assertPaired, assertContract };

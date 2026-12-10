@@ -1,8 +1,11 @@
 /* A00 — persistence (SPEC §5).
  * Records carry the kind, layout version, precision, dimensions, parameters, integrity, active
  * prefix, the developmental contract needed for exact continuation, a resumable flag and the state.
- * Validation happens before any typed-array conversion. Signed zero is canonicalised by JSON, as
- * declared; same-runtime evaluator exactness still uses Object.is.
+ *
+ * The caller's objects are inspected before any coercion. One captured copy supplies both the
+ * record and its validation, so a getter or a mutating input cannot give two different answers
+ * between validation and serialisation. Signed zero is canonicalised by JSON, as declared;
+ * same-runtime evaluator exactness still uses Object.is.
  */
 'use strict';
 const { getKind, fail } = require('./registry');
@@ -10,6 +13,16 @@ const { counts } = require('./layout');
 
 const RECORD_VERSION = 1;
 const F32_MAX = 3.4028234663852886e38;
+const CONTRACTS = Object.freeze(['matched-solitary', 'no-trace', 'prod-mask']);
+const MAX_SPAN = 3600;
+
+function isNum(v) {
+  return typeof v === 'number' && Number.isFinite(v);
+}
+
+function normalizeZero(v) {
+  return Object.is(v, -0) ? 0 : v;
+}
 
 function checkIntegrity(values, H, label) {
   if (!values || values.length !== H) fail('COG-A00-MASK', label + ' has ' + (values && values.length) + ' entries, expected ' + H);
@@ -20,53 +33,91 @@ function checkIntegrity(values, H, label) {
   }
 }
 
-function isNum(v) {
-  return typeof v === 'number' && Number.isFinite(v);
-}
-
-function normalizeZero(v) {
-  return Object.is(v, -0) ? 0 : v;
-}
-
-function build({ kindId, params, state, development, integrity }) {
+/**
+ * Validate the complete developmental contract and the original numeric types, then return one
+ * captured copy. Nothing outside the returned copy is read again by `build`.
+ */
+function inspect(input) {
+  const { kindId, params, state, development, integrity } = input || {};
   const kind = getKind(kindId);
-  if (!params || params.length !== kind.parameterCount) fail('COG-A00-LEN', kindId + ' needs ' + kind.parameterCount + ' parameters');
+  if (!params || typeof params.length !== 'number') fail('COG-A00-LEN', 'parameters are not an array-like value');
+  if (params.length !== kind.parameterCount) fail('COG-A00-LEN', kindId + ' needs ' + kind.parameterCount + ' parameters, got ' + params.length);
   const precision = params instanceof Float32Array ? 'f32' : params instanceof Float64Array ? 'f64' : null;
-  if (!precision) fail('COG-A00-PRECISION', 'parameters are not a typed array');
-  if (!development) fail('COG-A00-CONTRACT', 'a development contract is required');
-  if (!Number.isInteger(development.activeHidden) || development.activeHidden < 1 || development.activeHidden > kind.H) {
-    fail('COG-A00-A', 'development.activeHidden ' + String(development.activeHidden));
-  }
+  if (!precision) fail('COG-A00-PRECISION', 'parameters must be a Float32Array or Float64Array, got ' + String(params && params.constructor && params.constructor.name));
+
+  if (!development || typeof development !== 'object') fail('COG-A00-CONTRACT', 'a development contract is required');
+  const contractId = development.contractId;
+  if (typeof contractId !== 'string' || !CONTRACTS.includes(contractId)) fail('COG-A00-CONTRACT', 'unregistered development contract ' + String(contractId));
+  if (development.contractVersion !== RECORD_VERSION) fail('COG-A00-CONTRACT', 'development contract version ' + String(development.contractVersion));
+  const activeHidden = development.activeHidden;
+  if (!Number.isInteger(activeHidden) || activeHidden < 1 || activeHidden > kind.H) fail('COG-A00-A', 'development.activeHidden ' + String(activeHidden));
   if (!Array.isArray(development.allowedSensors) || development.allowedSensors.length !== 14) fail('COG-A00-CONTRACT', 'allowedSensors must have 14 entries');
-  if (!isNum(development.traceSpanSeconds) || development.traceSpanSeconds < 0) fail('COG-A00-SPAN', 'traceSpanSeconds ' + String(development.traceSpanSeconds));
-  checkIntegrity(Float64Array.from(development.allowedSensors), 14, 'allowedSensors');
-  const integ = integrity || new Array(kind.H).fill(1);
-  checkIntegrity(Float64Array.from(integ), kind.H, 'integrity');
-  const resumable = kind.recurrence;
-  let st = null;
-  if (kind.recurrence) {
-    if (!state || !state.h || state.h.length !== kind.H) fail('COG-A00-RECORD', kindId + ' needs a state of ' + kind.H + ' values');
-    if (!Number.isInteger(state.t) || state.t < 0 || state.t > Number.MAX_SAFE_INTEGER) fail('COG-A00-COUNTER', 'state.t ' + String(state.t));
-    st = { h: Array.from(state.h), t: state.t };
+  const allowedSensors = [];
+  for (let i = 0; i < 14; i++) {
+    const v = development.allowedSensors[i];
+    if (v !== 0 && v !== 1) fail('COG-A00-CONTRACT', 'allowedSensors[' + i + '] is not 0 or 1 (' + String(v) + ')');
+    allowedSensors.push(v);
   }
+  if (!isNum(development.traceSpanSeconds) || development.traceSpanSeconds < 0 || development.traceSpanSeconds > MAX_SPAN) {
+    fail('COG-A00-SPAN', 'traceSpanSeconds ' + String(development.traceSpanSeconds));
+  }
+  const social = development.social === undefined ? 0 : development.social;
+  if (social !== 0 && social !== 1) fail('COG-A00-CONTRACT', 'social capability must be 0 or 1, got ' + String(social));
+
+  const rawParams = [];
+  for (let i = 0; i < params.length; i++) {
+    const v = params[i];
+    if (!isNum(v)) fail('COG-A00-NUM', 'parameter ' + i + ' is not finite (' + String(v) + ')');
+    rawParams.push(v);
+  }
+  const H = kind.H;
+  const integ = integrity === undefined || integrity === null ? new Array(H).fill(1) : Array.from(integrity);
+  checkIntegrity(Float64Array.from(integ), H, 'integrity');
+
+  let captured = null;
+  if (kind.recurrence) {
+    if (!state || typeof state !== 'object') fail('COG-A00-RECORD', kindId + ' needs a state object');
+    if (!state.h || typeof state.h.length !== 'number') fail('COG-A00-RECORD', kindId + ' state.h is missing');
+    if (state.h.length !== H) fail('COG-A00-RECORD', 'state.h has ' + state.h.length + ' values, expected ' + H);
+    const h = [];
+    for (let i = 0; i < H; i++) {
+      const v = state.h[i];
+      if (!isNum(v)) fail('COG-A00-RECORD', 'state.h[' + i + '] is not finite');
+      if (v < -1 || v > 1) fail('COG-A00-RECORD', 'state.h[' + i + '] is outside -1..1 (' + v + ')');
+      h.push(v);
+    }
+    if (!Number.isSafeInteger(state.t) || state.t < 0) fail('COG-A00-COUNTER', 'state.t is not a safe nonnegative integer (' + String(state.t) + ')');
+    captured = { h, t: state.t };
+  } else if (state !== null && state !== undefined) {
+    fail('COG-A00-RECORD', 'a stateless kind cannot start from a state');
+  }
+
+  return {
+    kindId,
+    precision,
+    params: rawParams,
+    integrity: integ,
+    state: captured,
+    activeHidden,
+    development: { contractId, contractVersion: RECORD_VERSION, allowedSensors, traceSpanSeconds: development.traceSpanSeconds, social }
+  };
+}
+
+function build(input) {
+  const v = inspect(input);
+  const kind = getKind(v.kindId);
   const rec = {
     recordVersion: RECORD_VERSION,
-    kind: kindId,
+    kind: v.kindId,
     layoutVersion: kind.layoutVersion,
-    precision,
+    precision: v.precision,
     dims: { NI: kind.NI, H: kind.H, NO: kind.NO },
-    params: Array.from(params),
-    integrity: Array.from(integ),
-    activeHidden: development.activeHidden,
-    development: {
-      contractId: development.contractId,
-      contractVersion: development.contractVersion || 1,
-      allowedSensors: Array.from(development.allowedSensors),
-      traceSpanSeconds: development.traceSpanSeconds,
-      social: development.social === undefined ? 0 : development.social
-    },
-    resumable,
-    state: st
+    params: v.params,
+    integrity: v.integrity,
+    activeHidden: v.activeHidden,
+    development: v.development,
+    resumable: v.state !== null,
+    state: v.state
   };
   validate(rec);
   return rec;
@@ -93,12 +144,22 @@ function validate(record) {
   checkIntegrity(Float64Array.from(record.integrity), kind.H, 'integrity');
   if (!Number.isInteger(record.activeHidden) || record.activeHidden < 1 || record.activeHidden > kind.H) fail('COG-A00-A', 'activeHidden ' + String(record.activeHidden));
   if (!record.development || typeof record.development.contractId !== 'string') fail('COG-A00-CONTRACT', 'development contract missing');
-  if (record.development.contractVersion !== 1) fail('COG-A00-CONTRACT', 'development contract version ' + String(record.development.contractVersion));
+  if (!CONTRACTS.includes(record.development.contractId)) fail('COG-A00-CONTRACT', 'unregistered development contract ' + record.development.contractId);
+  if (record.development.contractVersion !== RECORD_VERSION) fail('COG-A00-CONTRACT', 'development contract version ' + String(record.development.contractVersion));
   if (!Array.isArray(record.development.allowedSensors) || record.development.allowedSensors.length !== 14) fail('COG-A00-CONTRACT', 'allowedSensors missing');
+  for (let i = 0; i < 14; i++) {
+    const v = record.development.allowedSensors[i];
+    if (v !== 0 && v !== 1) fail('COG-A00-CONTRACT', 'allowedSensors[' + i + '] is not 0 or 1');
+  }
   if (!isNum(record.development.traceSpanSeconds)) fail('COG-A00-SPAN', 'traceSpanSeconds missing');
+  if (record.development.traceSpanSeconds < 0 || record.development.traceSpanSeconds > MAX_SPAN) fail('COG-A00-SPAN', 'traceSpanSeconds out of range');
+  if (record.development.social !== undefined && record.development.social !== 0 && record.development.social !== 1) fail('COG-A00-CONTRACT', 'social capability is not 0 or 1');
   if (kind.frozenRec) {
     for (let i = c.ff; i < c.total; i++) {
-      if (record.params[i] !== 0) fail('COG-A00-FROZEN', 'B1-Z recurrent parameter ' + i + ' is not zero');
+      if (!Object.is(record.params[i], 0)) {
+        const why = Object.is(record.params[i], -0) ? 'signed -0 is not canonical +0' : 'nonzero recurrent weight';
+        fail('COG-A00-FROZEN', 'B1-Z recurrent parameter ' + i + ': ' + why);
+      }
     }
   }
   if (record.resumable === true) {
@@ -154,4 +215,4 @@ function assertResumable(record) {
   return true;
 }
 
-module.exports = { RECORD_VERSION, F32_MAX, build, validate, toJSON, fromJSON, genomeOnly, assertResumable, normalizeZero };
+module.exports = { RECORD_VERSION, F32_MAX, CONTRACTS, MAX_SPAN, inspect, build, validate, toJSON, fromJSON, genomeOnly, assertResumable, normalizeZero };

@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { makeRun, finish, outPath, need, fail, sha256 } = require('./lib');
+const { makeRun, finish, outPath, need, fail, sha256, metric } = require('./lib');
 const rng = require('../lib/locus-rng');
 
 const { state, group, plant } = makeRun('A00-07');
@@ -58,6 +58,7 @@ group('A00-07 matched feed-forward loci', sub => {
   }
   sub('the five pairs total 9,952 shared feed-forward comparisons', () => {
     need(total === 9952, 'COG-A00-COUNT', 'total ' + total);
+    metric(state, 'sharedFeedForwardComparisons', total);
   });
 });
 
@@ -94,24 +95,44 @@ group('A00-07 frozen block', sub => {
   });
 });
 
-group('A00-07 budgets', sub => {
-  sub('equal evaluation, matched opportunities and expected counts are separate quantities', () => {
-    const b = rng.budgets({ evaluation: 50, lociShared: 138, probabilities: new Array(138).fill(0.02) });
-    need(b.equalEvaluation === 50, 'COG-A00-COUNT', 'evaluation');
-    need(b.matchedOpportunities === 138, 'COG-A00-COUNT', 'opportunities');
-    need(Math.abs(b.expectedMutations - 2.76) < 1e-12, 'COG-A00-COUNT', 'expected ' + b.expectedMutations);
-  });
-  sub('a realized count that differs from its expectation is not an error', () => {
-    const p = 0.02, n = 138, expected = p * n;
-    let realized = 0;
-    for (let i = 0; i < n; i++) {
-      const u = rng.draw('ff-shared', 0, 0, 0, ['in', 0, 0], 'decision', null);
-      realized += u < p ? 1 : 0; /* the same key on purpose: one locus, one draw */
+group('A00-07 budgets and distinct loci', sub => {
+  sub('the eligible loci are distinct, one per stored position', () => {
+    const want = { 'B0-8': 138, 'B1-8': 202, 'R6': 140, 'F12': 206, 'B1-Z': 138 };
+    for (const id of Object.keys(want)) {
+      const list = rng.eligibleLoci(id);
+      need(list.length === want[id], 'COG-A00-COUNT', id + ' eligible ' + list.length + ', expected ' + want[id]);
+      const keys = new Set(list.map(l => JSON.stringify(l)));
+      need(keys.size === list.length, 'COG-A00-COUNT', id + ' repeats a locus key');
     }
-    need(realized >= 0 && realized <= n, 'COG-A00-COUNT', 'draw count');
-    need(Number.isFinite(expected), 'COG-A00-COUNT', 'expectation');
+  });
+  sub('stored, active, sensor-enabled, mutable and eligible counts are separate', () => {
+    const full = rng.locusCounts({ kindId: 'B1-8', A: 8, allowedSensors: new Array(14).fill(1) });
+    need(full.stored === 202, 'COG-A00-COUNT', 'stored ' + full.stored);
+    need(full.structurallyActive === 202, 'COG-A00-COUNT', 'active ' + full.structurallyActive);
+    need(full.sensorEnabled === 14, 'COG-A00-COUNT', 'sensors ' + full.sensorEnabled);
+    need(full.mutable === 202 && full.proposalEligible === 202, 'COG-A00-COUNT', 'mutable/eligible');
+    const z = rng.locusCounts({ kindId: 'B1-Z', A: 8 });
+    need(z.stored === 202 && z.mutable === 138 && z.proposalEligible === 138, 'COG-A00-FROZEN', 'B1-Z counts ' + z.mutable + '/' + z.proposalEligible);
+    const narrow = rng.locusCounts({ kindId: 'B1-8', A: 3, allowedSensors: [1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0] });
+    need(narrow.structurallyActive === 62, 'COG-A00-COUNT', 'A=3 active ' + narrow.structurallyActive);
+    need(narrow.sensorEnabled === 8, 'COG-A00-COUNT', 'sensor-enabled ' + narrow.sensorEnabled);
+    metric(state, 'declaredCounts', 5);
+  });
+  sub('realized decisions address distinct keys and need not equal the expectation', () => {
+    const r = rng.proposalCounts({ kindId: 'B1-8', proposals: 1, probability: 0.02 });
+    need(r.eligibleLoci === 202 && r.decisions === 202, 'COG-A00-COUNT', 'decisions ' + r.decisions);
+    need(r.uniqueKeys === r.decisions, 'COG-A00-COUNT', 'unique keys ' + r.uniqueKeys + '/' + r.decisions);
+    need(Math.abs(r.expected - 4.04) < 1e-12, 'COG-A00-COUNT', 'expected ' + r.expected);
+    need(r.realized >= 0 && r.realized <= r.decisions, 'COG-A00-COUNT', 'realized ' + r.realized);
     /* realized is a sample: it is reported, not compared for equality with the expectation */
-    need(Number.isFinite(realized), 'COG-A00-COUNT', 'realized');
+    metric(state, 'mutationDecisions', r.decisions);
+    metric(state, 'uniqueMutationKeys', r.uniqueKeys);
+    metric(state, 'realizedMutations', r.realized);
+  });
+  sub('equal-evaluation and matched-opportunity budgets stay separate', () => {
+    const b = rng.budgets({ evaluation: 50, lociShared: 138, probabilities: new Array(138).fill(0.02) });
+    need(b.equalEvaluation === 50 && b.matchedOpportunities === 138, 'COG-A00-COUNT', 'budget split');
+    need(Math.abs(b.expectedMutations - 2.76) < 1e-12, 'COG-A00-COUNT', 'expected ' + b.expectedMutations);
   });
 });
 

@@ -4,8 +4,9 @@
  * A quiet release must not resurrect the pre-injury activation.
  */
 'use strict';
-const { makeRun, finish, outPath, need, fail } = require('./lib');
+const { makeRun, finish, outPath, need, fail, metric } = require('./lib');
 const { evaluate } = require('../lib/evaluator');
+const plants = require('../lib/plants');
 const { getKind } = require('../lib/registry');
 const { offsets } = require('../lib/layout');
 
@@ -116,42 +117,52 @@ group('A00-09 inactive versus fully disabled source', sub => {
   });
 });
 
-plant('A00-09 plants', 'source-only leak', 'COG-A00-INJURY', () => {
-  const p = genome();
-  const st = { h: INITIAL.slice(), t: 0 };
-  const got = evaluate('B1-8', p, st, NONE, { A: 8, integrity: MASKED });
-  const leaked = Math.tanh(0.7 * INITIAL[0] + 0.5 * INITIAL[1]);
-  if (!Object.is(got.state.h[1], leaked)) throw Object.assign(new Error('COG-A00-INJURY: the disabled source leaked into the recipient'), { code: 'COG-A00-INJURY' });
+const FULL = [1, 1, 1, 1, 1, 1, 1, 1];
+const INIT = [0.75, 0.5, -0.25, 0.125, -0.5, 0.25, 0, 0];
+const OFF0 = [0, 1, 1, 1, 1, 1, 1, 1];
+
+function planted(name, seed, A, maskList, t) {
+  return plants.compareRun(name, [plants.frame({ seed, A, state: { h: INIT, t }, integrity: maskList })]);
+}
+
+group('A00-09 executable plants', sub => {
+  sub('the altered evaluators are real implementations with distinct defects', () => {
+    for (const name of ['scale', 'bias', 'order', 'disabledLeak', 'inactiveLeak', 'clearAll', 'retainInactive', 'doubleScale', 'alias']) {
+      need(typeof plants.VARIANTS[name] === 'function', 'COG-A00-PLANT', 'variant ' + name + ' is missing');
+    }
+    metric(state, 'implementationPlants', 9);
+  });
+  sub('an unchanged variant passes the predicate and earns no plant credit', () => {
+    const v = plants.compareRun('noop', plants.frames());
+    need(v.mismatches === 0 && v.firstMismatch === null, 'COG-A00-PLANT', 'a no-op produced ' + v.mismatches + ' mismatches');
+  });
 });
 
-plant('A00-09 plants', 'excessive clear', 'COG-A00-INJURY', () => {
-  const p = genome();
-  const got = evaluate('B1-8', p, { h: INITIAL.slice(), t: 0 }, NONE, { A: 8, integrity: MASKED });
-  const cleared = { state: { h: new Float64Array(H) } }; /* the defect: a global clear */
-  if (Object.is(cleared.state.h[2], 0) && Math.abs(got.state.h[2]) > 0.05) {
-    throw Object.assign(new Error('COG-A00-INJURY: a global clear destroyed healthy history'), { code: 'COG-A00-INJURY' });
+group('A00-09 plant detection', sub => {
+  const cases = [
+    ['disabled-source leak', 'disabledLeak', [{ seed: 41, A: 8, mask: OFF0, t: 0 }], 'COG-A00-INJURY'],
+    ['inactive-source leak', 'inactiveLeak', [{ seed: 42, A: 3, mask: FULL, t: 0 }], 'COG-A00-INACTIVE'],
+    ['excessive healthy-history clearing', 'clearAll', [{ seed: 43, A: 8, mask: FULL, t: 0 }], 'COG-A00-INJURY'],
+    ['quiet-release resurrection', 'resurrect', [{ seed: 44, A: 8, mask: OFF0, t: 4 }, { seed: 45, A: 8, mask: FULL, t: 5 }], 'COG-A00-INJURY'],
+    ['shrink/grow resurrection', 'retainInactive', [{ seed: 46, A: 3, mask: FULL, t: 0 }], 'COG-A00-INACTIVE'],
+    ['double integrity scaling', 'doubleScale', [{ seed: 47, A: 8, mask: [0.5, 1, 1, 1, 1, 1, 1, 1], t: 0 }], 'COG-A00-NUM'],
+    ['state aliasing', 'alias', [{ seed: 48, A: 8, mask: FULL, t: 0 }], 'COG-A00-ALIAS'],
+    ['arithmetic scale', 'scale', [{ seed: 49, A: 8, mask: FULL, t: 0 }], 'COG-A00-NUM'],
+    ['arithmetic bias', 'bias', [{ seed: 50, A: 8, mask: FULL, t: 0 }], 'COG-A00-NUM'],
+    ['accumulation order', 'order', [{ seed: 51, A: 8, mask: FULL, t: 0 }], 'COG-A00-NUM']
+  ];
+  for (const [label, name, specs, code] of cases) {
+    sub(label + ' is detected by the shared predicate', () => {
+      const frames = specs.map(f => plants.frame({ seed: f.seed, A: f.A, state: { h: INIT, t: f.t }, integrity: f.mask }));
+      const v = plants.compareRun(name, frames);
+      need(v.mismatches > 0, code, 'the predicate did not detect ' + label);
+      metric(state, 'implementationPlants');
+    });
   }
-});
-
-plant('A00-09 plants', 'restore snapshot at release', 'COG-A00-INJURY', () => {
-  const out = quietRelease();
-  const healthy = out.rows[4].got[0];      /* the real release is quiet */
-  const restored = 0.75;                    /* the defect: restore the pre-injury snapshot */
-  if (!Object.is(healthy, restored) && Object.is(restored, 0.75)) {
-    throw Object.assign(new Error('COG-A00-INJURY: the snapshot value would return at release'), { code: 'COG-A00-INJURY' });
-  }
-});
-
-plant('A00-09 plants', 'double scaling', 'COG-A00-NUM', () => {
-  const p = genome();
-  const partial = Float64Array.from([0.5, 1, 1, 1, 1, 1, 1, 1]);
-  const st1 = evaluate('B1-8', p, { h: INITIAL.slice(), t: 0 }, NONE, { A: 8, integrity: partial }).state;
-  const st2 = evaluate('B1-8', p, st1, NONE, { A: 8, integrity: partial }).state;
-  const want1 = 0.5 * Math.tanh(0.9 * INITIAL[0]);
-  const correct = 0.5 * Math.tanh(0.9 * want1);
-  const planted = 0.5 * Math.tanh(0.9 * (0.5 * want1)); /* the defect: read the stored value and scale it again */
-  need(Object.is(st2.h[0], correct), 'COG-A00-NUM', 'the correct partial transition does not match');
-  if (!Object.is(planted, correct)) throw Object.assign(new Error('COG-A00-NUM: a double-scaled value would be detected'), { code: 'COG-A00-NUM' });
+  sub('an unchanged variant passes the predicate, so plant credit needs a real defect', () => {
+    const v = plants.compareRun('noop', plants.frames());
+    need(v.mismatches === 0 && v.firstMismatch === null, 'COG-A00-PLANT', 'a no-op produced ' + v.mismatches + ' mismatches');
+  });
 });
 
 finish(state, outPath('a00-09.json'));

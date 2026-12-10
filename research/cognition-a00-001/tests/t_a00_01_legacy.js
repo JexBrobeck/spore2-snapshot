@@ -4,7 +4,7 @@
  */
 'use strict';
 const crypto = require('crypto');
-const { makeRun, finish, outPath, need, fail } = require('./lib');
+const { makeRun, finish, outPath, need, fail, metric } = require('./lib');
 const { evaluate } = require('../lib/evaluator');
 const { getKind } = require('../lib/registry');
 const { counts, offsets } = require('../lib/layout');
@@ -78,6 +78,7 @@ group('A00-01 three-path equivalence', sub => {
   });
   sub('6,000 comparisons recorded', () => {
     need(comparisons === 6000, 'COG-A00-LEN', 'comparisons ' + comparisons);
+    metric(state, 'scalarComparisons', comparisons);
   });
 });
 
@@ -95,6 +96,38 @@ group('A00-01 signed-zero discrimination', sub => {
     const canonical = Object.is(r.outputs[0], -0) ? 0 : r.outputs[0];
     need(!Object.is(canonical, -0), 'COG-A00-NUM', 'canonicalised zero still -0');
     need(Math.abs(canonical - r.outputs[0]) === 0, 'COG-A00-NUM', 'absolute difference is not zero');
+  });
+});
+
+group('A00-01 reused buffers and constructed zero', sub => {
+  const kind = getKind('B0-8');
+  const integrity = new Float64Array(kind.H).fill(1);
+  const w = battery.typed(battery.makeCase(3, 'f32', 0, kind.parameterCount).w, 'f32');
+  const v1 = Float64Array.from(battery.makeCase(3, 'f32', 1, kind.parameterCount).values);
+  const v2 = Float64Array.from(battery.makeCase(8, 'f32', 2, kind.parameterCount).values);
+  sub('an interleaved call at another width disturbs none of the three production paths', () => {
+    const first = oracles.run(w, v1, 3);
+    oracles.run(w, v2, 8);
+    const again = oracles.run(w, v1, 3);
+    for (const fn of kindsRun) {
+      need(Object.is(first[fn][0], again[fn][0]) && Object.is(first[fn][1], again[fn][1]), 'COG-A00-NUM', fn + ' changed after an interleaved call');
+    }
+  });
+  sub('the evaluator still agrees with all three paths after the interleave', () => {
+    const ours = evaluate('B0-8', w, null, v1, { A: 3, integrity, precision: 'f32' }).outputs;
+    const again = oracles.run(w, v1, 3);
+    for (const fn of kindsRun) need(Object.is(ours[0], again[fn][0]) && Object.is(ours[1], again[fn][1]), 'COG-A00-NUM', fn + ' differs after an interleaved call');
+  });
+  sub('a constructed -0 output is discriminated from +0 by Object.is', () => {
+    const p = new Float64Array(kind.parameterCount);
+    const o = offsets(kind.H);
+    p[o.BO] = -0;
+    p[o.BO2] = 0.1;
+    for (let h = 0; h < kind.H; h++) { p[o.HO + h] = -0; p[o.HO + kind.H + h] = 0; }
+    const r = evaluate('B0-8', p, null, new Float64Array(14), { A: 3, integrity });
+    need(Object.is(r.outputs[0], -0), 'COG-A00-NUM', 'turn is not -0: ' + String(r.outputs[0]));
+    need(!Object.is(r.outputs[0], 0), 'COG-A00-NUM', 'Object.is treats -0 and +0 as equal');
+    need(Math.abs(r.outputs[0] - 0) === 0, 'COG-A00-NUM', 'the absolute difference is not zero');
   });
 });
 

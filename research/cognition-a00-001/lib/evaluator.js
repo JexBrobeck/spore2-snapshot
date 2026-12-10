@@ -31,6 +31,15 @@ function checkParams(kind, params, declaredPrecision) {
   for (let i = 0; i < params.length; i++) {
     if (!isNum(params[i])) fail('COG-A00-NUM', 'parameter ' + i + ' is not finite (' + String(params[i]) + ')');
   }
+  if (kind.frozenRec) {
+    const o = offsets(kind.H);
+    for (let k = o.REC; k < kind.parameterCount; k++) {
+      if (!Object.is(params[k], 0)) {
+        const why = Object.is(params[k], -0) ? 'signed -0 is not canonical +0' : 'nonzero recurrent weight';
+        fail('COG-A00-FROZEN', kind.kindId + ' recurrent parameter ' + k + ': ' + why);
+      }
+    }
+  }
   return true;
 }
 
