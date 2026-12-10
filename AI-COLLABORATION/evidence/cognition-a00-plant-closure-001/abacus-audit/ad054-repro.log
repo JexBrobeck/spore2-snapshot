@@ -1,0 +1,183 @@
+== runtime identity
+{"node":"v24.23.0","platform":"win32","arch":"x64"}
+== baseline ten-gate run on the implementation pin
+head=de7ba31eb2b5a4642b3dbd4a1467e3eaf33949f8 dirty=0
+  "overall": "PASS",
+  "runKind": "commit",
+  "commit": "de7ba31eb2b5a4642b3dbd4a1467e3eaf33949f8",
+  "execution": "disposable-copy",
+  "files": 36,
+  "copyVerifiedBefore": true,
+  "copyVerifiedAfter": true,
+  "gates": 10,
+  "subcases": 207,
+  "acceptance": {
+    "accepted": true,
+    "reasons": []
+  },
+  "runtimeQualified": false,
+  "runtimeReasons": [
+    "platform win32 is not linux",
+    "glibc identity is absent (source: absent (process.versions.glibc, process.report, getconf, ldd))",
+    "acorn null is not 8.19.0"
+  ]
+}
+== publish and summarise the manifest
+published 32 files to C:\Users\Brendan\AppData\Local\Temp\ad054pub (verified on the read side; checksum file excluded from its own inventory)
+{
+  "overall": "PASS",
+{
+ "runKind": "commit",
+ "commit": "de7ba31eb2b5a4642b3dbd4a1467e3eaf33949f8",
+ "execution": "disposable-copy",
+ "gitPresent": false,
+ "files": 36,
+ "bytesFrom": "git show de7ba31eb2b5a4642b3dbd4a1467e3eaf33949f8:<path>",
+ "receipt": "c5ff7599c2c6a742def5fa26f104ebcdfa6a6a14fcfbde8f03e292a4228188d1",
+ "sourcesUnchanged": true,
+ "evidenceUnchanged": true,
+ "pinned": 36,
+ "sources": 36,
+ "gates": 10,
+ "subcases": 207,
+ "acceptance": {
+  "accepted": true,
+  "reasons": []
+ },
+ "identities": [
+  "A00-01",
+  "A00-02",
+  "A00-03",
+  "A00-04",
+  "A00-05",
+  "A00-06",
+  "A00-07",
+  "A00-08",
+  "A00-09",
+  "A00-10"
+ ],
+ "inventory": [
+  5,
+  7,
+  7,
+  4,
+  2,
+  4,
+  10,
+  10,
+  4,
+  10
+ ],
+ "exits": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "runtimeQualified": false
+}
+== published packet verified unmodified
+verify exit=0
+{
+ "ok": true,
+ "declared": 32,
+ "actual": 32,
+ "changed": [],
+ "missing": [],
+ "unexpected": [],
+ "lineEndingsNormalised": [],
+ "manifestProblems": []
+}
+== D-1..D-6 probes (own clean worktree)
+probe exit=0
+{
+ "D1_allFromEvaluator": true,
+ "D2_originalMatchesEvaluator": true,
+ "D2_noopZeroEdit": true,
+ "D3": {
+  "loadedFromEvaluator": true,
+  "edits": 0,
+  "sourceEqualsOriginal": true,
+  "mismatchesAgainstProduction": 0,
+  "plantsNoopMismatches": 0,
+  "noopCreditedAsDetection": false
+ },
+ "D5_onA00_06Battery": {
+  "scale": {
+   "mismatches": 50,
+   "of": 50
+  },
+  "bias": {
+   "mismatches": 50,
+   "of": 50
+  },
+  "order": {
+   "mismatches": 30,
+   "of": 50
+  },
+  "disabledLeak": {
+   "mismatches": 0,
+   "of": 50
+  },
+  "inactiveLeak": {
+   "mismatches": 0,
+   "of": 50
+  },
+  "clearAll": {
+   "mismatches": 50,
+   "of": 50
+  },
+  "retainInactive": {
+   "mismatches": 0,
+   "of": 50
+  },
+  "resurrect": {
+   "mismatches": 0,
+   "of": 50
+  },
+  "doubleScale": {
+   "mismatches": 0,
+   "of": 50
+  },
+  "alias": {
+   "mismatches": 0,
+   "of": 50
+  }
+ },
+ "D6": {
+  "anchorDrift": {
+   "missing anchor": "COG-A00-PLANT: anchor matched 0 times in evaluator.js: this text does not occur in evaluat",
+   "double anchor": "COG-A00-PLANT: anchor matched 2 times in evaluator.js: Math.tanh",
+   "empty anchor": "COG-A00-PLANT: empty anchor in evaluator.js"
+  },
+  "loadErrors": {
+   "syntaxBreak": "SyntaxError: Unexpected token ';'"
+  },
+  "unrelatedThrows": {
+   "callTime": "TypeError: Cannot read properties of null (reading 'missing')"
+  },
+  "noopCredit": {
+   "mismatches": 0,
+   "credited": false
+  }
+ }
+}
+== A00-09 detection matrix
+matrix exit=0
+  disabledLeak    expect state    mismatch 1/1 reason: outputs and state differ meetsExpect: true
+  inactiveLeak    expect state    mismatch 1/1 reason: outputs and state differ meetsExpect: true
+  clearAll        expect state    mismatch 1/1 reason: outputs and state differ meetsExpect: true
+  resurrect       expect state    mismatch 1/2 reason: outputs and state differ meetsExpect: true
+  retainInactive  expect state    mismatch 1/1 reason: outputs and state differ meetsExpect: true
+  doubleScale     expect state    mismatch 1/1 reason: outputs and state differ meetsExpect: true
+  alias           expect alias    mismatch 1/1 reason: the result aliases the caller state meetsExpect: true
+  scale           expect outputs  mismatch 1/1 reason: outputs differ meetsExpect: true
+  bias            expect outputs  mismatch 1/1 reason: outputs differ meetsExpect: true
+  order           expect outputs  mismatch 1/1 reason: outputs and state differ meetsExpect: false
+done

@@ -1,0 +1,387 @@
+{
+ "tree": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\ad054probe",
+ "evaluatorPath": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\ad054probe\\research\\cognition-a00-001\\lib\\evaluator.js",
+ "evaluatorSha256Raw": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+ "frameListLength": 50,
+ "D1": {
+  "variants": {
+   "scale": {
+    "file": "research/cognition-a00-001/lib/evaluator.js",
+    "fromEvaluator": true,
+    "edits": 1,
+    "sourceSha": "aed32ff6ea1a4a0a",
+    "originalSha": "5e3cce00a9410d2d",
+    "editSha": [
+     "735b9db15281"
+    ]
+   },
+   "bias": {
+    "file": "research/cognition-a00-001/lib/evaluator.js",
+    "fromEvaluator": true,
+    "edits": 1,
+    "sourceSha": "209c54a8dc2c5974",
+    "originalSha": "5e3cce00a9410d2d",
+    "editSha": [
+     "78192e930074"
+    ]
+   },
+   "order": {
+    "file": "research/cognition-a00-001/lib/evaluator.js",
+    "fromEvaluator": true,
+    "edits": 1,
+    "sourceSha": "9aa7101a9a026b17",
+    "originalSha": "5e3cce00a9410d2d",
+    "editSha": [
+     "6d95ddcb4c8c"
+    ]
+   },
+   "disabledLeak": {
+    "file": "research/cognition-a00-001/lib/evaluator.js",
+    "fromEvaluator": true,
+    "edits": 1,
+    "sourceSha": "502900887d2372d8",
+    "originalSha": "5e3cce00a9410d2d",
+    "editSha": [
+     "6224cc34eed4"
+    ]
+   },
+   "inactiveLeak": {
+    "file": "research/cognition-a00-001/lib/evaluator.js",
+    "fromEvaluator": true,
+    "edits": 1,
+    "sourceSha": "579c7c7022b022cb",
+    "originalSha": "5e3cce00a9410d2d",
+    "editSha": [
+     "307dd31f3455"
+    ]
+   },
+   "clearAll": {
+    "file": "research/cognition-a00-001/lib/evaluator.js",
+    "fromEvaluator": true,
+    "edits": 1,
+    "sourceSha": "7f8f619308c89d00",
+    "originalSha": "5e3cce00a9410d2d",
+    "editSha": [
+     "0579423aa799"
+    ]
+   },
+   "retainInactive": {
+    "file": "research/cognition-a00-001/lib/evaluator.js",
+    "fromEvaluator": true,
+    "edits": 1,
+    "sourceSha": "ec79f825a71b1fa7",
+    "originalSha": "5e3cce00a9410d2d",
+    "editSha": [
+     "245ba156e727"
+    ]
+   },
+   "resurrect": {
+    "file": "research/cognition-a00-001/lib/evaluator.js",
+    "fromEvaluator": true,
+    "edits": 3,
+    "sourceSha": "098a42f7b492e41c",
+    "originalSha": "5e3cce00a9410d2d",
+    "editSha": [
+     "068fb9440b2e",
+     "e2cd59f06a70",
+     "88c0e6fa5c1e"
+    ]
+   },
+   "doubleScale": {
+    "file": "research/cognition-a00-001/lib/evaluator.js",
+    "fromEvaluator": true,
+    "edits": 1,
+    "sourceSha": "1981adf1fa48831f",
+    "originalSha": "5e3cce00a9410d2d",
+    "editSha": [
+     "9c70c2a74d1e"
+    ]
+   },
+   "alias": {
+    "file": "research/cognition-a00-001/lib/evaluator.js",
+    "fromEvaluator": true,
+    "edits": 1,
+    "sourceSha": "685b98a3b12b56c3",
+    "originalSha": "5e3cce00a9410d2d",
+    "editSha": [
+     "d29946bb4ace"
+    ]
+   },
+   "noop": {
+    "file": "research/cognition-a00-001/lib/evaluator.js",
+    "fromEvaluator": true,
+    "edits": 0,
+    "sourceSha": "5e3cce00a9410d2d",
+    "originalSha": "5e3cce00a9410d2d",
+    "editSha": []
+   }
+  },
+  "allFromEvaluator": true,
+  "allExactlyOnce": true
+ },
+ "D2": {
+  "originalDigestEqualsRealEvaluator": true,
+  "noopIsZeroEdit": true
+ },
+ "D3": {
+  "loadedFromEvaluator": true,
+  "edits": 0,
+  "sourceEqualsOriginal": true,
+  "mismatchesAgainstProduction": 0,
+  "plantsNoopMismatches": 0,
+  "noopCreditedAsDetection": false
+ },
+ "D4": {
+  "frameCount": 9,
+  "kindIds": [
+   "B1-8"
+  ],
+  "activeWidths": [
+   8,
+   8,
+   8,
+   3,
+   8,
+   8,
+   8,
+   8,
+   8
+  ],
+  "integrityMasks": [
+   [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   [
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   [
+    0.5,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   [
+    0.5,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  ],
+  "seeds": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "a00_06FrameListLength": 50,
+  "a00_06Kind": "B0-8",
+  "a00_06ActiveWidth": 6,
+  "a00_06Predicate": "Object.is on both outputs",
+  "oracle": "oracles.run(...).brainRun (production)"
+ },
+ "D5": {
+  "onPlantsFrames": {
+   "scale": {
+    "mismatches": 9,
+    "frames": 9,
+    "firstReason": "outputs differ"
+   },
+   "bias": {
+    "mismatches": 9,
+    "frames": 9,
+    "firstReason": "outputs differ"
+   },
+   "order": {
+    "mismatches": 9,
+    "frames": 9,
+    "firstReason": "state differs"
+   },
+   "disabledLeak": {
+    "mismatches": 4,
+    "frames": 9,
+    "firstReason": "outputs and state differ"
+   },
+   "inactiveLeak": {
+    "mismatches": 1,
+    "frames": 9,
+    "firstReason": "outputs and state differ"
+   },
+   "clearAll": {
+    "mismatches": 9,
+    "frames": 9,
+    "firstReason": "outputs and state differ"
+   },
+   "retainInactive": {
+    "mismatches": 1,
+    "frames": 9,
+    "firstReason": "outputs and state differ"
+   },
+   "resurrect": {
+    "mismatches": 3,
+    "frames": 9,
+    "firstReason": "outputs and state differ"
+   },
+   "doubleScale": {
+    "mismatches": 2,
+    "frames": 9,
+    "firstReason": "outputs and state differ"
+   },
+   "alias": {
+    "mismatches": 9,
+    "frames": 9,
+    "firstReason": "the result aliases the caller state"
+   }
+  },
+  "onA00_06Battery": {
+   "scale": {
+    "mismatches": 50,
+    "of": 50
+   },
+   "bias": {
+    "mismatches": 50,
+    "of": 50
+   },
+   "order": {
+    "mismatches": 30,
+    "of": 50
+   },
+   "disabledLeak": {
+    "mismatches": 0,
+    "of": 50
+   },
+   "inactiveLeak": {
+    "mismatches": 0,
+    "of": 50
+   },
+   "clearAll": {
+    "mismatches": 50,
+    "of": 50
+   },
+   "retainInactive": {
+    "mismatches": 0,
+    "of": 50
+   },
+   "resurrect": {
+    "mismatches": 0,
+    "of": 50
+   },
+   "doubleScale": {
+    "mismatches": 0,
+    "of": 50
+   },
+   "alias": {
+    "mismatches": 0,
+    "of": 50
+   }
+  }
+ },
+ "D6": {
+  "anchorDrift": {
+   "missing anchor": "COG-A00-PLANT: anchor matched 0 times in evaluator.js: this text does not occur in evaluat",
+   "double anchor": "COG-A00-PLANT: anchor matched 2 times in evaluator.js: Math.tanh",
+   "empty anchor": "COG-A00-PLANT: empty anchor in evaluator.js"
+  },
+  "loadErrors": {
+   "syntaxBreak": "SyntaxError: Unexpected token ';'"
+  },
+  "unrelatedThrows": {
+   "callTime": "TypeError: Cannot read properties of null (reading 'missing')"
+  },
+  "noopCredit": {
+   "mismatches": 0,
+   "credited": false
+  }
+ },
+ "previousPin": {
+  "commit": "1bf9f90690c52acaaff231ed472aaa2c6a53e00c",
+  "onA00_06Battery": {
+   "scale": 9,
+   "bias": 9,
+   "order": 9,
+   "disabledLeak": 4,
+   "inactiveLeak": 1,
+   "clearAll": 9,
+   "retainInactive": 1,
+   "resurrect": 2,
+   "doubleScale": 2,
+   "alias": 9
+  }
+ }
+}

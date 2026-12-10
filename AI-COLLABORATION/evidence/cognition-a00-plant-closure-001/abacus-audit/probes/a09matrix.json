@@ -1,0 +1,92 @@
+{
+ "disabledLeak": {
+  "expect": "state",
+  "mismatches": 1,
+  "of": 1,
+  "reason": "outputs and state differ",
+  "outputsDiffer": true,
+  "stateDiffer": true,
+  "meetsExpect": true
+ },
+ "inactiveLeak": {
+  "expect": "state",
+  "mismatches": 1,
+  "of": 1,
+  "reason": "outputs and state differ",
+  "outputsDiffer": true,
+  "stateDiffer": true,
+  "meetsExpect": true
+ },
+ "clearAll": {
+  "expect": "state",
+  "mismatches": 1,
+  "of": 1,
+  "reason": "outputs and state differ",
+  "outputsDiffer": true,
+  "stateDiffer": true,
+  "meetsExpect": true
+ },
+ "resurrect": {
+  "expect": "state",
+  "mismatches": 1,
+  "of": 2,
+  "reason": "outputs and state differ",
+  "outputsDiffer": true,
+  "stateDiffer": true,
+  "meetsExpect": true
+ },
+ "retainInactive": {
+  "expect": "state",
+  "mismatches": 1,
+  "of": 1,
+  "reason": "outputs and state differ",
+  "outputsDiffer": true,
+  "stateDiffer": true,
+  "meetsExpect": true
+ },
+ "doubleScale": {
+  "expect": "state",
+  "mismatches": 1,
+  "of": 1,
+  "reason": "outputs and state differ",
+  "outputsDiffer": true,
+  "stateDiffer": true,
+  "meetsExpect": true
+ },
+ "alias": {
+  "expect": "alias",
+  "mismatches": 1,
+  "of": 1,
+  "reason": "the result aliases the caller state",
+  "outputsDiffer": true,
+  "stateDiffer": true,
+  "meetsExpect": true
+ },
+ "scale": {
+  "expect": "outputs",
+  "mismatches": 1,
+  "of": 1,
+  "reason": "outputs differ",
+  "outputsDiffer": true,
+  "stateDiffer": false,
+  "meetsExpect": true
+ },
+ "bias": {
+  "expect": "outputs",
+  "mismatches": 1,
+  "of": 1,
+  "reason": "outputs differ",
+  "outputsDiffer": true,
+  "stateDiffer": false,
+  "meetsExpect": true
+ },
+ "order": {
+  "expect": "outputs",
+  "mismatches": 1,
+  "of": 1,
+  "reason": "outputs and state differ",
+  "outputsDiffer": true,
+  "stateDiffer": true,
+  "meetsExpect": false
+ }
+}

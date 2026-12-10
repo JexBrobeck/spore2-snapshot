@@ -1,0 +1,143 @@
+{
+  "directive": "AD-D054",
+  "packet": "final mutation delta verification (D-1..D-7)",
+  "branch": "research/cognition-a00-plant-closure-001",
+  "base": "f581348a1ad9fe82b6783991f3dc8956a3dc8439",
+  "implementationExecutionPin": "de7ba31eb2b5a4642b3dbd4a1467e3eaf33949f8",
+  "implementationSubject": "cognition: compile the ten evaluator plants from the real source",
+  "evidencePublicationPin": "8383fd1a41aae9d354e421257f4a9643837f1e46",
+  "publicationSubject": "cognition: record the mutation-layer closure and publish its packet",
+  "ancestry": {
+    "f581348a -> de7ba31e": true,
+    "de7ba31e -> 8383fd1a": true
+  },
+  "scope": {
+    "implementationDiff": ["research/cognition-a00-001/lib/plants.js", "research/cognition-a00-001/tests/t_a00_06_controls.js", "research/cognition-a00-001/tests/t_a00_09_injury.js"],
+    "implementationDiffStat": "3 files, +193 / -221",
+    "publicationDiff": "results/, README.md, REPORT-PLANT-CLOSURE.md only; zero source or test changes",
+    "evaluatorUnchanged": true,
+    "evaluatorSha256": "5e3cce00a9410d2d (identical to f581348a)"
+  },
+  "executedIdentity": {
+    "commit": "de7ba31eb2b5a4642b3dbd4a1467e3eaf33949f8",
+    "runKind": "commit",
+    "worktreeDirtyLines": 0,
+    "execution": "disposable-copy",
+    "files": 36,
+    "gitPresent": false,
+    "bytesFrom": "git show de7ba31eb2b5a4642b3dbd4a1467e3eaf33949f8:<path>",
+    "receiptSha256": "c5ff7599c2c6a742def5fa26f104ebcdfa6a6a14fcfbde8f03e292a4228188d1",
+    "copyVerifiedBefore": true,
+    "copyVerifiedAfter": true,
+    "sourcesUnchanged": true,
+    "evidenceUnchanged": true,
+    "pinnedObjectIds": 36,
+    "sources": 36,
+    "gates": 10,
+    "subcases": 207,
+    "acceptance": { "accepted": true, "reasons": [] },
+    "gateIdentities": ["A00-01", "A00-02", "A00-03", "A00-04", "A00-05", "A00-06", "A00-07", "A00-08", "A00-09", "A00-10"],
+    "assertionInventorySizes": [5, 7, 7, 4, 2, 4, 10, 10, 4, 10],
+    "stepExitCodes": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  },
+  "runtime": {
+    "node": "v24.23.0",
+    "platform": "win32",
+    "arch": "x64",
+    "acorn": null,
+    "glibc": "absent",
+    "runtimeQualified": false,
+    "reasons": ["platform win32 is not linux", "glibc identity is absent (source: absent (process.versions.glibc, process.report, getconf, ldd))", "acorn null is not 8.19.0"],
+    "publicationRuntimeReasons": ["platform win32 is not linux", "node v22.13.0 is not v24.23.0", "glibc identity is absent", "acorn null is not 8.19.0"],
+    "note": "both unqualified; the difference is a host difference, not a result difference - every step matched"
+  },
+  "verdicts": {
+    "D1": { "verdict": "PASS", "what": "all eleven loads resolve to research/cognition-a00-001/lib/evaluator.js" },
+    "D2": { "verdict": "PASS", "what": "1-3 exactly-once anchors per variant; every originalSha256 equals the real evaluator digest" },
+    "D3": { "verdict": "PASS", "what": "loadAltered(EVALUATOR, []) - 0 edits, source unchanged, 0 mismatches, not credited" },
+    "D4": { "verdict": "PASS", "what": "A00-06 frame list, kind, width, mask, predicate and oracle unchanged" },
+    "D5": { "verdict": "PASS", "what": "10/10 detected, each by its own named reason" },
+    "D6": { "verdict": "PASS", "what": "anchor drift, syntax break and call-time throw earn no credit; no-op credited nothing" },
+    "D7": { "verdict": "PASS", "what": "10 gates, 207 subcases, 0 failures, runKind commit" }
+  },
+  "variantOrigin": {
+    "allFrom": "research/cognition-a00-001/lib/evaluator.js",
+    "identities": {
+      "scale": { "edits": 1, "sourceSha256": "aed32ff6ea1a4a0a" },
+      "bias": { "edits": 1, "sourceSha256": "209c54a8dc2c5974" },
+      "order": { "edits": 1, "sourceSha256": "9aa7101a9a026b17" },
+      "disabledLeak": { "edits": 1, "sourceSha256": "502900887d2372d8" },
+      "inactiveLeak": { "edits": 1, "sourceSha256": "579c7c7022b022cb" },
+      "clearAll": { "edits": 1, "sourceSha256": "7f8f619308c89d00" },
+      "retainInactive": { "edits": 1, "sourceSha256": "ec79f825a71b1fa7" },
+      "resurrect": { "edits": 3, "sourceSha256": "098a42f7b492e41c" },
+      "doubleScale": { "edits": 1, "sourceSha256": "1981adf1fa48831f" },
+      "alias": { "edits": 1, "sourceSha256": "685b98a3b12b56c3" },
+      "noop": { "edits": 0, "sourceSha256": "5e3cce00a9410d2d" }
+    }
+  },
+  "detectionMatrix": {
+    "onPlantsFrames_A00_09": {
+      "scale": { "mismatches": 9, "of": 9, "reason": "outputs differ", "meetsExpect": true },
+      "bias": { "mismatches": 9, "of": 9, "reason": "outputs differ", "meetsExpect": true },
+      "order": { "mismatches": 9, "of": 9, "reason": "state differs", "meetsExpect": true },
+      "disabledLeak": { "mismatches": 4, "of": 9, "reason": "outputs and state differ", "meetsExpect": true },
+      "inactiveLeak": { "mismatches": 1, "of": 9, "reason": "outputs and state differ", "meetsExpect": true },
+      "clearAll": { "mismatches": 9, "of": 9, "reason": "outputs and state differ", "meetsExpect": true },
+      "retainInactive": { "mismatches": 1, "of": 9, "reason": "outputs and state differ", "meetsExpect": true },
+      "resurrect": { "mismatches": 3, "of": 9, "reason": "outputs and state differ", "meetsExpect": true },
+      "doubleScale": { "mismatches": 2, "of": 9, "reason": "outputs and state differ", "meetsExpect": true },
+      "alias": { "mismatches": 9, "of": 9, "reason": "the result aliases the caller state", "meetsExpect": true }
+    },
+    "onA00_06Battery_50": {
+      "scale": 50, "bias": 50, "order": 30,
+      "disabledLeak": 0, "inactiveLeak": 0, "clearAll": 0,
+      "retainInactive": 0, "resurrect": 0, "doubleScale": 0, "alias": 0
+    },
+    "previousPinCounts_1bf9f906": {
+      "scale": 9, "bias": 9, "order": 9, "disabledLeak": 4, "inactiveLeak": 1,
+      "clearAll": 9, "retainInactive": 1, "resurrect": 2, "doubleScale": 2, "alias": 9
+    },
+    "diagnosticNote": "A00-06's frame list passes state=null, so the seven state-arithmetic mutants are unreachable there; A00-09 detects all seven on stateful frames. Coverage is partitioned across two gates, both running real source. Not a regression."
+  },
+  "preservation": {
+    "F01": "CLOSED", "F02": "CLOSED", "F03": "CLOSED", "F04": "CLOSED",
+    "F05": "CLOSED", "F06": "CLOSED", "F08": "CLOSED", "F09": "CLOSED"
+  },
+  "publicationVerification": {
+    "ref": "refs/heads/research/cognition-a00-plant-closure-001",
+    "sha": "8383fd1a41aae9d354e421257f4a9643837f1e46",
+    "packetPath": "AI-COLLABORATION/evidence/cognition-a00-plant-closure-001/results",
+    "filesPresent": 33,
+    "declared": 32,
+    "actual": 32,
+    "changed": 0, "missing": 0, "unexpected": 0, "lineEndingsNormalised": 0, "manifestProblems": 0,
+    "exit": 0,
+    "modified": false
+  },
+  "observations": [
+    { "id": "N-1", "severity": "informational", "text": "A00-06's frame set carries state=null, so the seven state mutants are numerically invisible there; A00-09 detects all seven. Coverage is partitioned, not reduced." },
+    { "id": "N-2", "severity": "informational", "text": "A00-06's plant loop would throw on a 0-mismatch variant; correct today because only the three output mutants are listed." },
+    { "id": "N-3", "severity": "P3 carried", "text": "verify-evidence.js still reports ok:true on a line-ending-only difference (AD-D048 L-1); visible in lineEndingsNormalised." },
+    { "id": "N-4", "severity": "none", "text": "subcase baseline 186 -> 207 preserved and re-measured at this pin." },
+    { "id": "N-5", "severity": "observation", "text": "A00-09 grades 'order' as 'state' though the reversal of the 14 input terms is an output-arithmetic defect; the grading is satisfied and the detection stands, so this weakens the gate's expectation, not the result." }
+  ],
+  "ownErrorsRetained": [
+    "First D-5 probe called battery.count()/battery.params(), which do not exist; the A00-06 frame list is built with battery.makeCase(6,'f64',k,parameterCount). Corrected by reading the gate.",
+    "First --publish attempt ran from the probe worktree and was correctly refused as a dirty tree (3 dirty lines); repeated from a clean worktree of the same commit.",
+    "Writing the probe file into the baseline worktree made the runner refuse a dirty tree; the driver now uses a separate clean worktree for probes."
+  ],
+  "recommendation": "READY FOR QUALIFIED EXECUTION",
+  "blockingReasons": [],
+  "prohibitions": ["no implementation repair", "no broad audit", "no new acceptance requirement", "no R2", "no G0", "no training", "no Worker change", "no CI dispatch", "no qualification substitution", "no production change", "no main write"],
+  "artifacts": [
+    { "path": "AD054-MUTATION-DELTA.md", "role": "the review" },
+    { "path": "ad054-probes.json", "role": "D-1..D-6 raw measurements" },
+    { "path": "ad054-repro.log", "role": "baseline run, publish manifest, publication verification, probe summaries" },
+    { "path": "probes/ad054-probes.js", "role": "D-1..D-6 probe source" },
+    { "path": "probes/a09matrix.js", "role": "A00-09 detection matrix probe source" },
+    { "path": "probes/ad054-probes.json", "role": "raw probe output from the clean probe worktree" },
+    { "path": "probes/a09matrix.json", "role": "A00-09 matrix output" },
+    { "path": "probes/repro-ad054.sh", "role": "reproduction driver" }
+  ]
+}
