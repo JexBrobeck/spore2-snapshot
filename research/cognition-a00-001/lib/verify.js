@@ -17,6 +17,18 @@ function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
 }
 
+/** The same text with CRLF folded to LF. Raw bytes and canonical text are separate identities. */
+function canonicalSha256(buf) {
+  return sha256(Buffer.from(buf.toString('utf8').replace(/\r\n/g, '\n'), 'utf8'));
+}
+
+/** A declared hash matches the bytes either exactly or, for text, after line-ending folding. */
+function matches(buf, want) {
+  if (sha256(buf) === want) return 'raw';
+  if (canonicalSha256(buf) === want) return 'canonical';
+  return null;
+}
+
 function readInventory(dir) {
   const file = path.join(dir, CHECKSUM);
   if (!fs.existsSync(file)) fail('COG-A00-PIN', 'missing ' + CHECKSUM + ' in ' + dir);
@@ -41,6 +53,7 @@ function verifyDirectory(dir) {
     declared: 0,
     actual: 0,
     changed: [],
+    lineEndingsNormalised: [],
     missing: [],
     unexpected: [],
     duplicates: [],
@@ -74,8 +87,10 @@ function verifyDirectory(dir) {
   }
   out.actual = actual.size;
   for (const [name, want] of inv.entries) {
-    if (!actual.has(name)) out.missing.push(name);
-    else if (actual.get(name) !== want) out.changed.push(name);
+    if (!actual.has(name)) { out.missing.push(name); continue; }
+    const how = matches(fs.readFileSync(path.join(dir, name)), want);
+    if (!how) out.changed.push(name);
+    else if (how === 'canonical') out.lineEndingsNormalised.push(name);
   }
   for (const name of actual.keys()) if (!inv.entries.has(name)) out.unexpected.push(name);
   if (out.missing.length) add('missing files: ' + out.missing.join(', '));
@@ -106,7 +121,7 @@ function verifyDirectory(dir) {
             if (typeof name !== 'string') { out.manifestProblems.push(step.id + ': no ' + key + ' name'); continue; }
             if (!actual.has(name)) { out.manifestProblems.push(step.id + ': ' + name + ' is not in the packet'); continue; }
             const want = step[key + 'Sha256'];
-            if (want !== actual.get(name)) out.manifestProblems.push(step.id + ': ' + name + ' hash differs from the manifest');
+            if (!matches(fs.readFileSync(path.join(dir, name)), want)) out.manifestProblems.push(step.id + ': ' + name + ' hash differs from the manifest');
           }
           const num = String(step.id || '').split('_')[0];
           const gateName = 'a00-' + num + '.json';

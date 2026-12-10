@@ -10,7 +10,7 @@ All earlier pins and published evidence are unchanged.
 | Implementation head | `7ee9c7b44d4efa1c7fc5563bae5e47bb63c4f3a5` |
 | Internal commits | `a9bfc56`, `58f49dd`, `fc7a704`, `7049781`, `7ee9c7b` |
 | Evidence | `AI-COLLABORATION/evidence/cognition-a00-closure-002/results/` (32 files) |
-| Evidence publication | `PUBLICATION_COMMIT` |
+| Evidence publication | the commit that adds this report and the packet |
 | Run kind | `commit` — clean tree at execution |
 | Execution | all 10 gates in a disposable copy of the committed bytes, no `.git`, 36 files, hashed before and after |
 | Gates | 10 / 10 PASS, **207 subcases**, 0 failures, 0 failed assertions |
@@ -79,8 +79,9 @@ only to a fresh temporary directory.
 - The glibc probe is exercised with injected probes on this host; it has not run on a Linux host.
 - Qualification remains a separate acceptance obligation: Linux x64, Node 24.23.0, Acorn 8.19.0 and
   a glibc identity.
-- The read-side verifier detects differences; it cannot prove that a party who rewrites both the
-  packet and its inventory is honest.
+- The read-side verifier accepts a declared hash either on the raw bytes or, for text, after CRLF
+  folding; it names which identity matched. It detects differences; it cannot prove that a party
+  who rewrites both the packet and its inventory is honest.
 - No R1d, R2, G0, training, Worker implementation, production change, CI dispatch, integration or
   `main` write is included.
 

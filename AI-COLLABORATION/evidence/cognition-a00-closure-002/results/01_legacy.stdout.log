@@ -1,1 +1,0 @@
-{"gate":"A00-01","status":"PASS","subcases":19,"failures":0,"metrics":{"outputPairComparisons":6000,"scalarComparisons":12000,"signedZeroCases":1,"signedZeroPaths":3,"signedZeroMutations":1}}
