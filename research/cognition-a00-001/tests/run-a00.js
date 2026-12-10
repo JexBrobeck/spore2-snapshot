@@ -292,7 +292,7 @@ if (faultTest) {
         gate: s.gate ? { gate: s.gate.gate, status: s.gate.status, subcases: s.gate.subcases, failures: s.gate.failures.length } : null
       })),
       acceptance: verdict,
-      overall: verdict.accepted && execUnchanged && evidenceUnchanged && changedSources.length === 0 && gates.length === TESTS.length && exec.files === manifest.SOURCES.length ? 'PASS' : 'FAIL'
+      overall: verdict.accepted && execUnchanged && evidenceUnchanged && changedSources.length === 0 && gates.length === TESTS.length && exec.files.length === manifest.SOURCES.length ? 'PASS' : 'FAIL'
     };
 
     fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(summary, null, 2) + '\n');
