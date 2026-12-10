@@ -1,0 +1,12 @@
+{
+  "basePin": "de7ba31eb2b5a4642b3dbd4a1467e3eaf33949f8",
+  "basis": "sha256 of the canonical text (CRLF folded to LF) of the accepted A00 files at the base pin",
+  "files": {
+    "research/cognition-a00-001/lib/registry.js": "635e1dd2b532a9813bd9d7d5f4f51319395b258e993fac49c13d5f3728a99f40",
+    "research/cognition-a00-001/lib/layout.js": "b8de6b58ea6aacaed710845b62b6df48e6fbd78cc112e5a05634dec890958cdf",
+    "research/cognition-a00-001/lib/evaluator.js": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+    "research/cognition-a00-001/lib/observation.js": "38f420c336d9cb21cf3b091ea5701af4192fcf664a56441e34fa5fdc691eb29b",
+    "research/cognition-a00-001/lib/provenance.js": "138ef67e370544affbe252386b5d2be921409fbbe2f83290f6e7e144ac7ff78e",
+    "research/cognition-a00-001/tests/plant-source.js": "94e21d760a6211ee7d6343cf1630c7f4fe5376141fd1fcd2f58b33c18c5d10f7"
+  }
+}
