@@ -1,0 +1,154 @@
+== direct probes at the implementation pin
+exit=0
+{
+  "tree": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\a00c2",
+  "checks": {
+    "R1a.build nulls": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is null, not a number"
+    },
+    "R1a.build numeric-strings": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is string, not a number"
+    },
+    "R1a.build booleans": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is boolean, not a number"
+    },
+    "R1a.build mixed": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[1] is string, not a number"
+    },
+    "R1a.build out-of-range": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is outside 0..1 (2)"
+    },
+    "R1a.build nan": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is not finite"
+    },
+    "R1a.build infinity": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is not finite"
+    },
+    "R1a.build short": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity has 3 entries, expected 8"
+    },
+    "R1a.build number 8": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity is not an array-like value"
+    },
+    "R1a.build valid Float64Array": {
+      "verdict": "PASS",
+      "value": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "R1a.build valid plain array": {
+      "verdict": "PASS",
+      "value": [
+        0,
+        1,
+        0.5,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "R1b.roundtrip valid mask": {
+      "verdict": "PASS",
+      "value": {
+        "built": [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "restored": [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "equal": true
+      }
+    },
+    "R1b.roundtrip minus-zero entry": {
+      "verdict": "PASS",
+      "value": {
+        "built": [
+          "1",
+          "1",
+          "1",
+          "0",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "restored": [
+          "1",
+          "1",
+          "1",
+          "0",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "minusZeroInText": false
+      }
+    },
+    "R1b.load malformed record (nulls)": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is null, not a number"
+    },
+    "R1b.load malformed record (strings)": {
+      "verdict": "REFU--- stderr
+== R4 source-level mutations (plant-source.loadAltered)
+{
+ "zeroSignCollapse": {
+  "edits": 1,
+  "sameSource": false
+ },
+ "layoutFfOffByOne": {
+  "edits": 1,
+  "sameSource": false
+ },
+ "layoutNoop": {
+  "edits": 1,
+  "sameSource": false
+ },
+ "rngNoop": {
+  "edits": 1,
+  "sameSource": false
+ }
+}

@@ -1,0 +1,631 @@
+{
+  "tree": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\a00c2",
+  "checks": {
+    "R1a.build nulls": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is null, not a number"
+    },
+    "R1a.build numeric-strings": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is string, not a number"
+    },
+    "R1a.build booleans": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is boolean, not a number"
+    },
+    "R1a.build mixed": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[1] is string, not a number"
+    },
+    "R1a.build out-of-range": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is outside 0..1 (2)"
+    },
+    "R1a.build nan": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is not finite"
+    },
+    "R1a.build infinity": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is not finite"
+    },
+    "R1a.build short": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity has 3 entries, expected 8"
+    },
+    "R1a.build number 8": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity is not an array-like value"
+    },
+    "R1a.build valid Float64Array": {
+      "verdict": "PASS",
+      "value": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "R1a.build valid plain array": {
+      "verdict": "PASS",
+      "value": [
+        0,
+        1,
+        0.5,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "R1b.roundtrip valid mask": {
+      "verdict": "PASS",
+      "value": {
+        "built": [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "restored": [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "equal": true
+      }
+    },
+    "R1b.roundtrip minus-zero entry": {
+      "verdict": "PASS",
+      "value": {
+        "built": [
+          "1",
+          "1",
+          "1",
+          "0",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "restored": [
+          "1",
+          "1",
+          "1",
+          "0",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "minusZeroInText": false
+      }
+    },
+    "R1b.load malformed record (nulls)": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is null, not a number"
+    },
+    "R1b.load malformed record (strings)": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity[0] is string, not a number"
+    },
+    "R1c.evaluate strings": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity 0 is not finite"
+    },
+    "R1c.evaluate booleans": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity 0 is not finite"
+    },
+    "R1c.evaluate nulls": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity 0 is not finite"
+    },
+    "R1c.evaluate valid": {
+      "verdict": "PASS",
+      "value": -0.15254891976527948
+    },
+    "R2a.getter read count": {
+      "verdict": "PASS",
+      "value": {
+        "refused": null,
+        "reads": 8,
+        "perEntry": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    },
+    "R2b.getter output equals captured-mask output": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-MASK",
+      "message": "COG-A00-MASK: integrity 0 is outside 0..1 (2)"
+    },
+    "R2a.persist getter read count": {
+      "verdict": "PASS",
+      "value": {
+        "refused": null,
+        "reads": 8
+      }
+    },
+    "R3a.roundtrip every descriptor field": {
+      "verdict": "PASS",
+      "value": {
+        "fields": {
+          "contractId": {
+            "built": "matched-solitary",
+            "restored": "matched-solitary",
+            "equal": true
+          },
+          "contractVersion": {
+            "built": 1,
+            "restored": 1,
+            "equal": true
+          },
+          "allowedSensors": {
+            "built": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              1,
+              1
+            ],
+            "restored": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              1,
+              1
+            ],
+            "equal": true
+          },
+          "traceSpanSeconds": {
+            "built": 2,
+            "restored": 2,
+            "equal": true
+          },
+          "social": {
+            "built": 1,
+            "restored": 1,
+            "equal": true
+          }
+        },
+        "activeHiddenRoot": {
+          "built": 3,
+          "restored": 3,
+          "equal": true
+        },
+        "developmentHasActiveHidden": false
+      }
+    },
+    "R3b.continuation 64 steps, widths 3->6->4->8": {
+      "verdict": "PASS",
+      "value": {
+        "steps": 64,
+        "widths": [
+          3,
+          6,
+          4,
+          8
+        ],
+        "firstDiff": {
+          "step": 0,
+          "outputs": [
+            0.2607653783087545,
+            0.260765369245167
+          ]
+        },
+        "exact": false
+      }
+    },
+    "R4a.control unaltered layout": {
+      "verdict": "PASS",
+      "value": {
+        "kinds": 5,
+        "failures": {}
+      }
+    },
+    "R4a.noop layout earns no credit": {
+      "verdict": "PASS",
+      "value": {
+        "edits": 0,
+        "sameSource": true,
+        "failures": {}
+      }
+    },
+    "R4a.mutation ff 17H+1": {
+      "verdict": "PASS",
+      "value": {
+        "edits": 1,
+        "detectedFor": [
+          "B0-8",
+          "B1-8",
+          "R6",
+          "F12",
+          "B1-Z"
+        ],
+        "sourceChanged": true
+      }
+    },
+    "R4a.mutation BO +1": {
+      "verdict": "PASS",
+      "value": {
+        "edits": 1,
+        "detectedFor": [
+          "B0-8",
+          "B1-8",
+          "R6",
+          "F12",
+          "B1-Z"
+        ],
+        "sourceChanged": true
+      }
+    },
+    "R4a.mutation IH stride NI+1": {
+      "verdict": "PASS",
+      "value": {
+        "edits": 1,
+        "detectedFor": [
+          "B0-8",
+          "B1-8",
+          "R6",
+          "F12",
+          "B1-Z"
+        ],
+        "sourceChanged": true
+      }
+    },
+    "R4b.variants": {
+      "verdict": "PASS",
+      "value": {
+        "frames": 9,
+        "noop": 0,
+        "variants": {
+          "scale": 9,
+          "bias": 9,
+          "order": 9,
+          "disabledLeak": 4,
+          "inactiveLeak": 1,
+          "clearAll": 9,
+          "retainInactive": 1,
+          "resurrect": 2,
+          "doubleScale": 2,
+          "alias": 9
+        },
+        "detected": 10
+      }
+    },
+    "R4c.control real rng": {
+      "verdict": "PASS",
+      "value": {
+        "proposal0Keys": 138,
+        "proposal1Keys": 138,
+        "shared": 0,
+        "orderStable": true
+      }
+    },
+    "R4c.mutation sequential cursor": {
+      "verdict": "PASS",
+      "value": {
+        "edits": 2,
+        "orderStableB08": false,
+        "orderStableB18": false
+      }
+    },
+    "R4c.mutation proposal key reuse": {
+      "verdict": "PASS",
+      "value": {
+        "edits": 1,
+        "sharedKeysB08": 138,
+        "sharedKeysB18": 202
+      }
+    },
+    "R4c.noop rng earns no credit": {
+      "verdict": "PASS",
+      "value": {
+        "edits": 0,
+        "sameSource": true,
+        "orderStable": true,
+        "shared": 0
+      }
+    },
+    "R5a.candidate and all three production paths return -0": {
+      "verdict": "PASS",
+      "value": {
+        "candidateTurn": "0",
+        "candidateIsMinusZero": true,
+        "paths": {
+          "brainRun": {
+            "turn": "0",
+            "isMinusZero": true,
+            "thrust": 0.5
+          },
+          "think": {
+            "turn": "0",
+            "isMinusZero": true,
+            "thrust": 0.5
+          },
+          "forward": {
+            "turn": "0",
+            "isMinusZero": true,
+            "thrust": 0.5
+          }
+        },
+        "absDiffCandidateVsProd": 0,
+        "toleranceBlind": true
+      }
+    },
+    "R5b.zero-sign collapse is distinguished": {
+      "verdict": "PASS",
+      "value": {
+        "edits": 1,
+        "absDiff": 0,
+        "objectIsDistinguishes": true,
+        "toleranceDistinguishes": false
+      }
+    },
+    "R5c.persistence canonicalises -0 without changing any other field": {
+      "verdict": "PASS",
+      "value": {
+        "textHasMinusZero": false,
+        "paramsEqual": true
+      }
+    },
+    "P1.zeroed control": {
+      "verdict": "PASS",
+      "value": [
+        -0.15254891849489913,
+        0.5597039847492867
+      ]
+    },
+    "P1.evaluate rec[0][1]=0.25": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 139: nonzero recurrent weight"
+    },
+    "P1.persist rec[0][1]=0.25": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 139: nonzero recurrent weight"
+    },
+    "P1.evaluate rec[7][7]=0.5": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 201: nonzero recurrent weight"
+    },
+    "P1.persist rec[7][7]=0.5": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 201: nonzero recurrent weight"
+    },
+    "P1.evaluate rec[3][3]=-1e-12": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 165: nonzero recurrent weight"
+    },
+    "P1.persist rec[3][3]=-1e-12": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 165: nonzero recurrent weight"
+    },
+    "P1.evaluate rec[0][1]=-0": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 139: signed -0 is not canonical +0"
+    },
+    "P1.persist rec[0][1]=-0": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 139: signed -0 is not canonical +0"
+    },
+    "P1.evaluate rec[0][1]=1e-30": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 139: nonzero recurrent weight"
+    },
+    "P1.persist rec[0][1]=1e-30": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-FROZEN",
+      "message": "COG-A00-FROZEN: B1-Z recurrent parameter 139: nonzero recurrent weight"
+    },
+    "P1.partial prefix A=3": {
+      "verdict": "PASS",
+      "value": {
+        "rec[0][1]": "COG-A00-FROZEN",
+        "rec[2][1]": "COG-A00-FROZEN",
+        "rec[7][1]": "COG-A00-FROZEN",
+        "rec[5][2]": "COG-A00-FROZEN"
+      }
+    },
+    "P1.zeroed B1-Z equals B1-8": {
+      "verdict": "PASS",
+      "value": {
+        "identical": true
+      }
+    },
+    "P2.archMatched opposite truths": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-REPLAY",
+      "message": "COG-A00-REPLAY: an architecture-matched comparison carries opposite truths"
+    },
+    "P2.archMatched differ at row 2": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-REPLAY",
+      "message": "COG-A00-REPLAY: arm observation sequences differ: cbb72c0d0cb515bf58279fa64a8974cd346939c62f907a8775c8d2cb134a4989,0a0d0413450884005cf0b270650835295f91f52b389d64cf9af7c936a6b26f7f"
+    },
+    "P2.noInformation opposite truths balanced": {
+      "verdict": "PASS",
+      "value": true
+    },
+    "P2.noInformation unbalanced": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-REPLAY",
+      "message": "COG-A00-REPLAY: a no-information control must be balanced: 2/3"
+    },
+    "P2.sequenceHash distinguishes": {
+      "verdict": "PASS",
+      "value": {
+        "differs": true
+      }
+    },
+    "P3.unregistered contractId": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: unregistered development contract nonsense-contract"
+    },
+    "P3.valid contractId": {
+      "verdict": "PASS",
+      "value": "matched-solitary"
+    },
+    "P3.allowedSensors 0.5": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: allowedSensors[0] is not 0 or 1 (0.5)"
+    },
+    "P3.social=2": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: social capability must be 0 or 1, got 2"
+    },
+    "P3.social=-1": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: social capability must be 0 or 1, got -1"
+    },
+    "P3.social=\"yes\"": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: social capability must be 0 or 1, got yes"
+    },
+    "P3.social=\"no\"": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-CONTRACT",
+      "message": "COG-A00-CONTRACT: social capability must be 0 or 1, got no"
+    },
+    "P3.social=1": {
+      "verdict": "PASS",
+      "value": 1
+    },
+    "P3.traceSpan -5": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-SPAN",
+      "message": "COG-A00-SPAN: traceSpanSeconds -5"
+    },
+    "P3.traceSpan 3601": {
+      "verdict": "REFUSED",
+      "code": "COG-A00-SPAN",
+      "message": "COG-A00-SPAN: traceSpanSeconds 3601"
+    },
+    "P4.noop earns no credit": {
+      "verdict": "PASS",
+      "value": 0
+    },
+    "P4.every variant detected": {
+      "verdict": "PASS",
+      "value": {
+        "counts": {
+          "scale": 9,
+          "bias": 9,
+          "order": 9,
+          "disabledLeak": 4,
+          "inactiveLeak": 1,
+          "clearAll": 9,
+          "retainInactive": 1,
+          "resurrect": 2,
+          "doubleScale": 2,
+          "alias": 9
+        },
+        "detected": 10,
+        "total": 10
+      }
+    },
+    "P5.proposalCounts B0-8": {
+      "verdict": "PASS",
+      "value": {
+        "decisions": 2208,
+        "uniqueKeys": 2208,
+        "expected": 44.160000000000004,
+        "realized": 35,
+        "distinct": true
+      }
+    },
+    "P5.proposalCounts B1-Z": {
+      "verdict": "PASS",
+      "value": {
+        "decisions": 2208,
+        "uniqueKeys": 2208,
+        "realized": 35,
+        "distinct": true
+      }
+    },
+    "P5.locus counts": {
+      "verdict": "PASS",
+      "value": {
+        "B08": 138,
+        "B1Z": 202,
+        "B1Zeligible": 138,
+        "R6": 140,
+        "F12": 206
+      }
+    },
+    "P7.in-tree results": {
+      "verdict": "PASS",
+      "value": {
+        "exists": false,
+        "files": 0
+      }
+    }
+  }
+}

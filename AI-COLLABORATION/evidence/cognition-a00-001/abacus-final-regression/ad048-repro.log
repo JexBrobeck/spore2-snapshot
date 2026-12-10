@@ -1,0 +1,153 @@
+== runtime identity
+{"node":"v24.23.0","platform":"win32","arch":"x64"}
+== R0 baseline on the clean implementation pin
+dirty=0 commit=1bf9f90690c52acaaff231ed472aaa2c6a53e00c
+{
+  "overall": "PASS",
+  "runKind": "commit",
+  "commit": "1bf9f90690c52acaaff231ed472aaa2c6a53e00c",
+  "execution": "disposable-copy",
+  "files": 36,
+  "copyVerifiedBefore": true,
+  "copyVerifiedAfter": true,
+  "gates": 10,
+  "subcases": 207,
+  "acceptance": {
+    "accepted": true,
+    "reasons": []
+  },
+  "runtimeQualified": false,
+  "runtimeReasons": [
+    "platform win32 is not linux",
+    "glibc identity is absent (source: absent (process.versions.glibc, process.report, getconf, ldd))",
+    "acorn null is not 8.19.0"
+  ]
+}
+== R6a regress-false-green (real child)
+{"mode":"regress-false-green","basis":"real child process","childExit":0,"signal":null,"gateIdentity":"A00-FALSE-GREEN","assertionInventory":["A00-FALSE-GREEN/planted"],"gateStatus":"FAIL","accepted":false,"reasons":["false-green: COG-A00-EXIT: step false-green logged 1 mismatches but exited 0"],"statusOk":true,"identityOk":true,"inventoryOk":true,"rejected":true}
+runner exit=0
+== R6 recursion guard
+refusing a recursive false-green regression
+recursive exit=1
+child references to run-a00: 0
+== R6b injected false-green gate, normal runner
+commit=1bf9f90690c52acaaff231ed472aaa2c6a53e00c dirty=1
+refusing to execute from a tree that is not a clean commit (runKind prepublication, 1 dirty lines)
+== R8a publish + manifest summary
+published 32 files to C:\Users\Brendan\AppData\Local\Temp\ad048pub2b (verified on the read side; checksum file excluded from its own inventory)
+{
+  "overall": "PASS",
+  "runKind": "commit",
+{
+ "runKind": "commit",
+ "commit": "1bf9f90690c52acaaff231ed472aaa2c6a53e00c",
+ "execution": "disposable-copy",
+ "gitPresent": false,
+ "files": 36,
+ "bytesFrom": "git show 1bf9f90690c52acaaff231ed472aaa2c6a53e00c:<path>",
+ "receipt": "772f985cd453fd94e8041ee13c7f12546907973b201ce67092662da4a91449b3",
+ "verifiedAfter": true,
+ "sourcesUnchanged": true,
+ "evidenceUnchanged": true,
+ "pinned": 36,
+ "sources": 36,
+ "gates": 10,
+ "subcases": 207,
+ "identities": [
+  "A00-01",
+  "A00-02",
+  "A00-03",
+  "A00-04",
+  "A00-05",
+  "A00-06",
+  "A00-07",
+  "A00-08",
+  "A00-09",
+  "A00-10"
+ ],
+ "inventory": [
+  5,
+  7,
+  7,
+  4,
+  2,
+  4,
+  10,
+  10,
+  4,
+  10
+ ],
+ "exits": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "runtimeQualified": false,
+ "reasons": [
+  "platform win32 is not linux",
+  "glibc identity is absent (source: absent (process.versions.glibc, process.report, getconf, ldd))",
+  "acorn null is not 8.19.0"
+ ]
+}
+== R7 verify the committed publication unmodified
+exit=0
+{
+ "ok": true,
+ "declared": 32,
+ "actual": 32,
+ "changed": [],
+ "missing": [],
+ "unexpected": [],
+ "lineEndingsNormalised": [],
+ "manifestProblems": []
+}
+== R7 mutations on a copy
+-- control
+exit=0 {  "dir": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\ad048v2",  "ok": true,  "declared": 32,  "actual": 32,  "changed": [],  "lineEndingsNormalised": [],  "missing": [],  "unexpected": [],  "duplicates": [],  "malformed": [],  "manifestProblems": [],  "reasons": []}
+-- changed
+exit=1 {  "dir": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\ad048v2",  "ok": false,  "declared": 32,  "actual": 32,  "changed": [    "a00-03.json"  ],  "lineEndingsNormalised": [],  "missing": [],  "unexpected": [],  "duplicates": [],  "malformed": [],  "manifestProblems": [    "03_layout: gate status differs from a00-03.json"  ],  "reasons": [    "changed files: a00-03.json",    "manifest: 03_layout: ga
+-- missing
+exit=1 {  "dir": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\ad048v2",  "ok": false,  "declared": 32,  "actual": 31,  "changed": [],  "lineEndingsNormalised": [],  "missing": [    "03_layout.stdout.log"  ],  "unexpected": [],  "duplicates": [],  "malformed": [],  "manifestProblems": [    "03_layout: 03_layout.stdout.log is not in the packet"  ],  "reasons": [    "missing files: 03_layout.stdout.log",    "
+-- unexpected
+exit=1 {  "dir": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\ad048v2",  "ok": false,  "declared": 32,  "actual": 33,  "changed": [],  "lineEndingsNormalised": [],  "missing": [],  "unexpected": [    "a00-99-planted.json"  ],  "duplicates": [],  "malformed": [],  "manifestProblems": [],  "reasons": [    "unexpected files: a00-99-planted.json"  ]}
+-- CRLF normalised (must be canonical, not changed)
+exit=0 {  "dir": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\ad048v2",  "ok": true,  "declared": 32,  "actual": 32,  "changed": [],  "lineEndingsNormalised": [    "a00-04.json"  ],  "missing": [],  "unexpected": [],  "duplicates": [],  "malformed": [],  "manifestProblems": [],  "reasons": []}
+-- subcase mismatch
+exit=1 {  "dir": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\ad048v2",  "ok": false,  "declared": 32,  "actual": 32,  "changed": [    "a00-06.json"  ],  "lineEndingsNormalised": [],  "missing": [],  "unexpected": [],  "duplicates": [],  "malformed": [],  "manifestProblems": [    "06_controls: subcase count differs from a00-06.json",    "manifest subcases 207 vs 208 in the gate records"  ],  "reasons": [  
+-- gate identity
+exit=1 {  "dir": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\ad048v2",  "ok": false,  "declared": 32,  "actual": 32,  "changed": [    "a00-02.json"  ],  "lineEndingsNormalised": [],  "missing": [],  "unexpected": [],  "duplicates": [],  "malformed": [],  "manifestProblems": [    "02_information: gate identity differs from a00-02.json"  ],  "reasons": [    "changed files: a00-02.json",    "manifest: 02_inf
+== R8c one gate from a no-.git export
+git present: no
+t_a00_03 exit=0 {"gate":"A00-03","status":"PASS","subcases":24,"failures":0,"metrics":{"layoutPredicateRuns":5,"layoutNoopRuns":5,"layou
+t_a00_07 exit=0 {"gate":"A00-07","status":"PASS","subcases":35,"failures":0,"metrics":{"sharedFeedForwardComparisons":9952,"declaredCoun
+== R5 production signed-zero
+{
+ "candidate": {
+  "turn": "0",
+  "isMinusZero": true
+ },
+ "brainRun": {
+  "turn": "0",
+  "isMinusZero": true,
+  "thrust": 0.5
+ },
+ "think": {
+  "turn": "0",
+  "isMinusZero": true,
+  "thrust": 0.5
+ },
+ "forward": {
+  "turn": "0",
+  "isMinusZero": true,
+  "thrust": 0.5
+ },
+ "absDiff": 0,
+ "toleranceBlind": true
+}

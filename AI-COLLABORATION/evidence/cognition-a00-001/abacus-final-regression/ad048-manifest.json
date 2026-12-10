@@ -1,0 +1,129 @@
+{
+  "directive": "AD-D052",
+  "packet": "AD-D048 final A00 independent regression",
+  "branch": "abacus/cognition-001-a00-final-regression",
+  "base": "f581348a1ad9fe82b6783991f3dc8956a3dc8439",
+  "baseSubject": "cognition: publish the bounded closure packet",
+  "implementationExecutionPin": "1bf9f90690c52acaaff231ed472aaa2c6a53e00c",
+  "implementationSubject": "cognition: match a declared hash on raw bytes or canonical text",
+  "ancestry": {
+    "f7ef9f6c115ab7665bfc2e2fbd82c3f7b8946676 -> 1bf9f90690c52acaaff231ed472aaa2c6a53e00c": true,
+    "1bf9f90690c52acaaff231ed472aaa2c6a53e00c -> f581348a1ad9fe82b6783991f3dc8956a3dc8439": true
+  },
+  "executedImplementationIdentity": {
+    "commit": "1bf9f90690c52acaaff231ed472aaa2c6a53e00c",
+    "runKind": "commit",
+    "worktreeDirtyLines": 0,
+    "execution": "disposable-copy",
+    "files": 36,
+    "gitPresent": false,
+    "bytesFrom": "git show 1bf9f90690c52acaaff231ed472aaa2c6a53e00c:<path>",
+    "receiptSha256": "772f985cd453fd94e8041ee13c7f12546907973b201ce67092662da4a91449b3",
+    "copyVerifiedBefore": true,
+    "copyVerifiedAfter": true,
+    "sourcesUnchanged": true,
+    "evidenceUnchanged": true,
+    "pinnedObjectIds": 36,
+    "gates": 10,
+    "subcases": 207,
+    "failures": 0,
+    "overall": "PASS",
+    "acceptance": { "accepted": true, "reasons": [] },
+    "gateIdentities": ["A00-01", "A00-02", "A00-03", "A00-04", "A00-05", "A00-06", "A00-07", "A00-08", "A00-09", "A00-10"],
+    "assertionInventorySizes": [5, 7, 7, 4, 2, 4, 10, 10, 4, 10],
+    "stepExitCodes": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  },
+  "runtime": {
+    "node": "v24.23.0",
+    "platform": "win32",
+    "arch": "x64",
+    "acorn": null,
+    "glibc": "absent",
+    "runtimeQualified": false,
+    "runtimeReasons": [
+      "platform win32 is not linux",
+      "glibc identity is absent (source: absent (process.versions.glibc, process.report, getconf, ldd))",
+      "acorn null is not 8.19.0"
+    ],
+    "deliveryReportedRuntime": "Node 22.13.0",
+    "note": "this review ran on Node v24.23.0, a second unqualified identity; no qualified claim is made for either"
+  },
+  "verdicts": {
+    "R1": { "verdict": "PASS", "what": "strict integrity entry validation on build and load" },
+    "R2": { "verdict": "PASS", "what": "evaluator single-capture; getter read once per entry" },
+    "R3": { "verdict": "PASS", "what": "complete descriptor reconstruction and f32-exact 64-step continuation" },
+    "R4": { "verdict": "PARTIAL", "what": "layout and randomness mutants are real source edits; the ten arithmetic/state mutants are private reimplementations" },
+    "R5": { "verdict": "PASS", "what": "candidate-to-production signed-zero output discrimination across all three production paths" },
+    "R6": { "verdict": "PASS", "what": "real normal-runner failing-child regression, no recursion" },
+    "R7": { "verdict": "PASS", "what": "existing-packet checksum verification, raw vs canonical distinguished", "limitation": "ok:true when the only difference is line-ending normalisation" },
+    "R8": { "verdict": "PASS", "what": "ten-gate disposable execution with computational reads confined to the export" }
+  },
+  "preservation": {
+    "P1": "PASS",
+    "P2": "PASS",
+    "P3": "PASS",
+    "P4": "PARTIAL",
+    "P5": "PASS",
+    "P6": "PASS",
+    "P7": "PASS",
+    "P8": "PASS"
+  },
+  "findings": {
+    "F01": "CLOSED",
+    "F02": "CLOSED",
+    "F03": "CLOSED",
+    "F04": "PARTIAL",
+    "F05": "CLOSED",
+    "F06": "CLOSED",
+    "F08": "CLOSED",
+    "F09": "CLOSED"
+  },
+  "publicationVerification": {
+    "ref": "refs/heads/research/cognition-a00-closure-002",
+    "sha": "f581348a1ad9fe82b6783991f3dc8956a3dc8439",
+    "packetPath": "AI-COLLABORATION/evidence/cognition-a00-closure-002/results",
+    "declared": 32,
+    "actual": 32,
+    "changed": 0,
+    "missing": 0,
+    "unexpected": 0,
+    "lineEndingsNormalised": 0,
+    "manifestProblems": 0,
+    "exit": 0,
+    "modified": false,
+    "implementationToPublicationDiff": "evidence and closure report only; zero source or test changes"
+  },
+  "ad052Corrections": [
+    "A00-06's mismatches() compares the candidate evaluator against production brainRun via oracles.run(): an independent oracle, not reference-versus-itself. The positive numerical comparison is valid; that part of the original finding is withdrawn.",
+    "Retained, narrowed: compareRun('noop') does not load an unchanged source through the mutation mechanism, so it is not a control for loadAltered. A00-03 and A00-07 do have that control; A00-06 does not.",
+    "Both surviving defects (variant origin, missing zero-edit source-loaded control) are what AD-D051 authorizes Freebuff to replace. R4, P4 and F04 stay PARTIAL until that pin arrives."
+  ],
+  "ownErrorsRetained": [
+    "R3b first run compared f64 original weights against the record's f32 weights and reported a spurious step-0 divergence; re-run with Float32Array on both sides is exact.",
+    "Two invalid R6b injections produced no measurement: an injection appended after the gate's finish() call, and a change left uncommitted so the runner refused a dirty tree.",
+    "Three malformed loadAltered anchors while re-deriving the mutation table.",
+    "The A00-06 no-op characterisation as reference-versus-itself, corrected in section 6.3."
+  ],
+  "recommendation": "HOLD",
+  "recommendationBasis": "one plant-layer defect (F04): the ten A00-06 arithmetic variants are private reimplementations and lack a zero-edit source-loaded control",
+  "ad052DeltaCheckPrepared": true,
+  "ad052DeltaCheckExecuted": false,
+  "artifacts": [
+    { "path": "AD048-FINAL-REGRESSION.md", "role": "the review" },
+    { "path": "ad048-probes.json", "role": "raw direct-probe results (R1-R5, P1-P5, P7)" },
+    { "path": "ad048-probes.log", "role": "probe console output and the loadAltered re-derivation of the mutation table" },
+    { "path": "ad048-repro.log", "role": "subprocess log (R0 baseline, R6, R7, R8, production signed zero)" },
+    { "path": "probes/ad048-probes.js", "role": "probe source" },
+    { "path": "probes/repro-ad048.sh", "role": "reproduction driver" }
+  ],
+  "prohibitions": [
+    "no implementation repair",
+    "no training",
+    "no R2",
+    "no G0",
+    "no CI dispatch",
+    "no qualified-runtime substitution",
+    "no production change",
+    "no main write"
+  ]
+}
