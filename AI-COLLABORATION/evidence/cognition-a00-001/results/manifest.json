@@ -1,9 +1,9 @@
 {
   "gate": "A00-run",
-  "runKind": "prepublication",
-  "commit": "e6979ab40eaafd3f9aee947bce54b9ca9004ca59",
+  "runKind": "commit",
+  "commit": "5ec472094c07f71a2ee067d9e2a2a1d7923fe618",
   "branch": "research/cognition-a00-001",
-  "dirtySha256": "e4c487b8352536c349d1d1b8f38495f54c10c6e97aff1b2f825ee3d819629dbd",
+  "dirtySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "runtime": {
     "node": "v22.13.0",
     "platform": "win32",
@@ -11,7 +11,7 @@
     "python": null
   },
   "qualification": "windows cross-check; qualified Linux x64 Node 24.23.0 / Acorn 8.19.0 not used",
-  "runRoot": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\a00-run-awhqkR",
+  "runRoot": "C:\\Users\\Brendan\\AppData\\Local\\Temp\\a00-run-Lq0K8J",
   "uniqueOutput": true,
   "sources": [
     {
