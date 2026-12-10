@@ -1,0 +1,377 @@
+{
+  "fixture": "COG-DESIGNFIX-001",
+  "revision": "R1",
+  "scope": "constructed mathematical fixtures only",
+  "provenance": {
+    "python": "3.11.9",
+    "implementation": "CPython",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "tolerance": 1e-12,
+    "cross_runtime_tolerance": 1e-09,
+    "comparison_rule": "values from different Python versions are compared with cross_runtime_tolerance, never as bytes",
+    "same_runtime_bit_exact_contract": "separate: the product B0 oracle is compared exactly, in Node, in the R1b evidence and is not affected by this file"
+  },
+  "cases": [
+    {
+      "id": "K1.always_left",
+      "group": "ceiling",
+      "controller": "always_left",
+      "expected": "1 of 2 correct, 0 abstentions, accuracy 0.5",
+      "observed": {
+        "correct": 1,
+        "abstained": 0,
+        "wrong": 1,
+        "total": 2,
+        "accuracy": 0.5
+      }
+    },
+    {
+      "id": "K1.always_right",
+      "group": "ceiling",
+      "controller": "always_right",
+      "expected": "1 of 2 correct, 0 abstentions, accuracy 0.5",
+      "observed": {
+        "correct": 1,
+        "abstained": 0,
+        "wrong": 1,
+        "total": 2,
+        "accuracy": 0.5
+      }
+    },
+    {
+      "id": "K1.zero_controller",
+      "group": "ceiling",
+      "controller": "zero_controller",
+      "expected": "0 correct, 2 abstentions (a negative control)",
+      "observed": {
+        "correct": 0,
+        "abstained": 2,
+        "wrong": 0,
+        "total": 2,
+        "accuracy": 0.0
+      }
+    },
+    {
+      "id": "K1.latch_control",
+      "group": "ceiling",
+      "controller": "held_cue_latch",
+      "expected": "2 of 2 correct: the task is solvable when the cue is held",
+      "observed": {
+        "correct": 2,
+        "abstained": 0,
+        "wrong": 0,
+        "total": 2,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "id": "K2.intact_A",
+      "group": "crossover",
+      "cross": "intact",
+      "expected": "exact copy of parent A: identical output at every grid point",
+      "observed": {
+        "grid": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            -1.0
+          ],
+          [
+            0.0,
+            0.5
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        "outputs": [
+          -0.3878571932999872,
+          0.6691902993288351,
+          -0.1680834398803403,
+          0.6249679304471211
+        ]
+      }
+    },
+    {
+      "id": "K2.intact_B",
+      "group": "crossover",
+      "cross": "intact",
+      "expected": "exact copy of parent B: identical output at every grid point",
+      "observed": {
+        "grid": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            -1.0
+          ],
+          [
+            0.0,
+            0.5
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        "outputs": [
+          -0.22568638771041655,
+          0.5578040391587494,
+          -0.03303806158591694,
+          0.7224503066591883
+        ]
+      }
+    },
+    {
+      "id": "K2.parents",
+      "group": "crossover",
+      "cross": "intact",
+      "expected": "two parents, same task, roles in opposite slots, one locus differs",
+      "observed": {
+        "roles_A": [
+          "left",
+          "right"
+        ],
+        "roles_B": [
+          "right",
+          "left"
+        ],
+        "homology_A_to_B": [
+          1,
+          0
+        ],
+        "grid": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            -1.0
+          ],
+          [
+            0.0,
+            0.5
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        "parent_A": [
+          -0.3878571932999872,
+          0.6691902993288351,
+          -0.1680834398803403,
+          0.6249679304471211
+        ],
+        "parent_B": [
+          -0.22568638771041655,
+          0.5578040391587494,
+          -0.03303806158591694,
+          0.7224503066591883
+        ]
+      }
+    },
+    {
+      "id": "K2.aligned",
+      "group": "crossover",
+      "cross": "aligned_mean",
+      "expected": "mean of homologous loci: W=[[1,0],[0,0.8]], o=[1.5,-0.8]; between the parents on x=(0,t>0)",
+      "observed": {
+        "grid": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            -1.0
+          ],
+          [
+            0.0,
+            0.5
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        "outputs": [
+          -0.31962502912281077,
+          0.6238169175049603,
+          -0.1035862685540762,
+          0.6702306765720467
+        ],
+        "params": [
+          [
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.8
+          ]
+        ]
+      }
+    },
+    {
+      "id": "K2.naive",
+      "group": "crossover",
+      "cross": "positional_mean",
+      "expected": "mean of stored slots: W=[[0.5,0.3],[0.5,0.5]], o=[0.35,0.35]; outside the parent range on x=(0,t>0)",
+      "observed": {
+        "grid": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            -1.0
+          ],
+          [
+            0.0,
+            0.5
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        "outputs": [
+          0.4330953492911899,
+          -0.06361439902966251,
+          0.3255398906409311,
+          0.6037141121287607
+        ],
+        "params": [
+          [
+            0.5,
+            0.3
+          ],
+          [
+            0.5,
+            0.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "K3.reference",
+      "group": "injury",
+      "impl": "accepted",
+      "expected": "injured branch identical to the zeroed-source reference in every step and every cell (tolerance 1e-12)",
+      "observed": {
+        "injured": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "reference": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "final_state_injured": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "final_state_reference": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "K3.planted_leak",
+      "group": "injury",
+      "impl": "hide (P1)",
+      "expected": "caught: a disabled source still feeds healthy cells",
+      "observed": {
+        "max_output_difference": 0.828017150995311,
+        "recipient_state_difference": 0.2684156528782987,
+        "verdict": "rejected",
+        "reason": "E-LEAK-01"
+      },
+      "verdict": "rejected",
+      "rejection_reason": "E-LEAK-01"
+    },
+    {
+      "id": "K3.planted_restore",
+      "group": "injury",
+      "impl": "restore (P2)",
+      "expected": "passes the leak check, caught on recovery: the lost activation comes back when the mask clears",
+      "observed": {
+        "leak_difference": 0.0,
+        "first_recovery_output": 0.7599324386480043,
+        "verdict": "rejected",
+        "reason": "E-RESURRECT-02"
+      },
+      "verdict": "rejected",
+      "rejection_reason": "E-RESURRECT-02"
+    },
+    {
+      "id": "K4.recovery",
+      "group": "recovery",
+      "impl": "accepted",
+      "expected": "new activation appears after release, and equals a network with no pre-injury history given the same inputs: no resurrection",
+      "observed": {
+        "outputs": [
+          0.7599324386480043,
+          0.8938856630484178,
+          0.908126174255456,
+          0.909821561367313
+        ],
+        "state": [
+          0.9259199300072481,
+          0.5681471932399618,
+          0.43053972106913685
+        ],
+        "fresh_reference_state": [
+          0.9259199300072481,
+          0.5681471932399618,
+          0.43053972106913685
+        ]
+      }
+    },
+    {
+      "id": "K5.latch_demo",
+      "group": "latch",
+      "net": "self-recurrence 2.0",
+      "expected": "LATCH DEMONSTRATION ONLY: a hand-set stable fixed point holds its sign at delay 1 and delay 64",
+      "observed": {
+        "delay_1": 0.9560124229062422,
+        "delay_64": 0.9575040240772688,
+        "kind": "demonstration, not a trained memory"
+      }
+    },
+    {
+      "id": "K5.decay",
+      "group": "latch",
+      "net": "self-recurrence 0.9",
+      "expected": "decay control: response at delay 1, abstention at delay 64 (magnitude below 0.1)",
+      "observed": {
+        "delay_1": 0.7527213491202224,
+        "delay_64": 0.0009874973346868433
+      }
+    }
+  ],
+  "checks": {
+    "cases_run": 15,
+    "planted_defects": 2,
+    "planted_caught": 2
+  },
+  "status": "PASS"
+}

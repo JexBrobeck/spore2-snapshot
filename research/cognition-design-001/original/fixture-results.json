@@ -1,0 +1,599 @@
+{
+  "scope": "constructed mathematical fixtures only",
+  "python": "3.13.5",
+  "rows": [
+    {
+      "task": "cue",
+      "delay": 1,
+      "control": "FF_no_trace",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        0.0,
+        0.0
+      ],
+      "correct": 0,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 1,
+      "control": "RNN_no_trace",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        -0.9560124229062422,
+        0.9560124229062422
+      ],
+      "correct": 2,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 1,
+      "control": "FF_external_trace",
+      "choice_inputs": [
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "outputs": [
+        -0.9092516739969425,
+        0.9092516739969425
+      ],
+      "correct": 2,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 1,
+      "control": "RNN_reset",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        0.0,
+        0.0
+      ],
+      "correct": 0,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 1,
+      "control": "RNN_lesion_then_recover",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        0.0,
+        0.0
+      ],
+      "correct": 0,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 4,
+      "control": "FF_no_trace",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        0.0,
+        0.0
+      ],
+      "correct": 0,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 4,
+      "control": "RNN_no_trace",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        -0.9574971315804308,
+        0.9574971315804308
+      ],
+      "correct": 2,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 4,
+      "control": "FF_external_trace",
+      "choice_inputs": [
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "outputs": [
+        -0.9092516739969425,
+        0.9092516739969425
+      ],
+      "correct": 2,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 4,
+      "control": "RNN_reset",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        0.0,
+        0.0
+      ],
+      "correct": 0,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 4,
+      "control": "RNN_lesion_then_recover",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        0.0,
+        0.0
+      ],
+      "correct": 0,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 16,
+      "control": "FF_no_trace",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        0.0,
+        0.0
+      ],
+      "correct": 0,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 16,
+      "control": "RNN_no_trace",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        -0.9575040240772656,
+        0.9575040240772656
+      ],
+      "correct": 2,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 16,
+      "control": "FF_external_trace",
+      "choice_inputs": [
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "outputs": [
+        -0.9092516739969425,
+        0.9092516739969425
+      ],
+      "correct": 2,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 16,
+      "control": "RNN_reset",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        0.0,
+        0.0
+      ],
+      "correct": 0,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 16,
+      "control": "RNN_lesion_then_recover",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        0.0,
+        0.0
+      ],
+      "correct": 0,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 64,
+      "control": "FF_no_trace",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        0.0,
+        0.0
+      ],
+      "correct": 0,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 64,
+      "control": "RNN_no_trace",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        -0.9575040240772688,
+        0.9575040240772688
+      ],
+      "correct": 2,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 64,
+      "control": "FF_external_trace",
+      "choice_inputs": [
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "outputs": [
+        -0.9092516739969425,
+        0.9092516739969425
+      ],
+      "correct": 2,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 64,
+      "control": "RNN_reset",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        0.0,
+        0.0
+      ],
+      "correct": 0,
+      "total": 2
+    },
+    {
+      "task": "cue",
+      "delay": 64,
+      "control": "RNN_lesion_then_recover",
+      "choice_inputs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "outputs": [
+        0.0,
+        0.0
+      ],
+      "correct": 0,
+      "total": 2
+    },
+    {
+      "task": "crossover",
+      "inputs": [
+        -1.0,
+        -1.0
+      ],
+      "parent_a": 0.0,
+      "parent_b": 0.0,
+      "naive": 0.0,
+      "aligned": 0.0
+    },
+    {
+      "task": "crossover",
+      "inputs": [
+        -1.0,
+        0.0
+      ],
+      "parent_a": -0.6420149920119997,
+      "parent_b": -0.6420149920119997,
+      "naive": 0.0,
+      "aligned": -0.6420149920119997
+    },
+    {
+      "task": "crossover",
+      "inputs": [
+        -1.0,
+        1.0
+      ],
+      "parent_a": -0.9092516739969425,
+      "parent_b": -0.9092516739969425,
+      "naive": 0.0,
+      "aligned": -0.9092516739969425
+    },
+    {
+      "task": "crossover",
+      "inputs": [
+        0.0,
+        -1.0
+      ],
+      "parent_a": 0.6420149920119997,
+      "parent_b": 0.6420149920119997,
+      "naive": 0.0,
+      "aligned": 0.6420149920119997
+    },
+    {
+      "task": "crossover",
+      "inputs": [
+        0.0,
+        0.0
+      ],
+      "parent_a": 0.0,
+      "parent_b": 0.0,
+      "naive": 0.0,
+      "aligned": 0.0
+    },
+    {
+      "task": "crossover",
+      "inputs": [
+        0.0,
+        1.0
+      ],
+      "parent_a": -0.6420149920119997,
+      "parent_b": -0.6420149920119997,
+      "naive": 0.0,
+      "aligned": -0.6420149920119997
+    },
+    {
+      "task": "crossover",
+      "inputs": [
+        1.0,
+        -1.0
+      ],
+      "parent_a": 0.9092516739969425,
+      "parent_b": 0.9092516739969425,
+      "naive": 0.0,
+      "aligned": 0.9092516739969425
+    },
+    {
+      "task": "crossover",
+      "inputs": [
+        1.0,
+        0.0
+      ],
+      "parent_a": 0.6420149920119997,
+      "parent_b": 0.6420149920119997,
+      "naive": 0.0,
+      "aligned": 0.6420149920119997
+    },
+    {
+      "task": "crossover",
+      "inputs": [
+        1.0,
+        1.0
+      ],
+      "parent_a": 0.0,
+      "parent_b": 0.0,
+      "naive": 0.0,
+      "aligned": 0.0
+    },
+    {
+      "task": "recurrent_permutation",
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "steps": 5,
+      "final_output": -0.15329715788361534,
+      "permuted_output": -0.15329715788361534
+    },
+    {
+      "task": "recurrent_permutation",
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "steps": 5,
+      "final_output": -0.15329715788361534,
+      "permuted_output": -0.15329715788361534
+    },
+    {
+      "task": "recurrent_permutation",
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "steps": 5,
+      "final_output": -0.15329715788361534,
+      "permuted_output": -0.15329715788361534
+    },
+    {
+      "task": "recurrent_permutation",
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "steps": 5,
+      "final_output": -0.15329715788361534,
+      "permuted_output": -0.15329715788361534
+    },
+    {
+      "task": "recurrent_permutation",
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "steps": 5,
+      "final_output": -0.15329715788361534,
+      "permuted_output": -0.15329715788361534
+    },
+    {
+      "task": "recurrent_permutation",
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "steps": 5,
+      "final_output": -0.15329715788361534,
+      "permuted_output": -0.15329715788361534
+    }
+  ],
+  "checks": {
+    "cue_conditions": 20,
+    "cue_choices": 40,
+    "crossover_inputs": 9,
+    "recurrent_permutations": 6,
+    "recurrent_steps": 30
+  },
+  "status": "PASS"
+}
