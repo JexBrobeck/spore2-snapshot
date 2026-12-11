@@ -9,3 +9,10 @@ Result: dcadbc1..587391c -> main. git ls-remote refs/heads/main = 587391cc49144a
 Evidence for admission: evidence/dir-d309-ls2-integration-587391c/.
 Unchanged: KNOCKOUTS-001 active (16 fail, exit 1; not green). RECOVERY-STALE-001 and B47 hosted
 investigations open. Clearance does not cover Workers, M3 prerequisites, or any summit feature.
+
+CLARIFICATION (added after Abacus review; record above unchanged):
+"Fast-forward" describes the ref update: main moved from dcadbc1 to the already-existing commit 587391c
+with no new commit created by the landing. 587391c itself IS a merge commit (parents dcadbc1, eb938df;
+authored 2026-12-09T20:48:10Z by Freebuff as freebuff/ls2-integration). A diff eb938df..main shows the 5
+TIER-CI-001 files (.github/workflows/tier-qualification.yml, tests/ci/*) because main already had them
+and the candidate predated them; the landing did not add CI.
