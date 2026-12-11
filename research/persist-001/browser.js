@@ -277,6 +277,7 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
     check(tile >= 0, 'No positive frozen lineage cover in its habitat');
     fixtureTile = { tile, land: species.land, cover: species.cover[tile],
       elevation: planet.elev[tile], animTot: planet.animTot[tile] };
+    check(planet.animTot[tile] >= 0.02, 'Frozen tile animal total below 0.02: ' + planet.animTot[tile]);
     probeAt = { i: tile % planet.W, j: (tile / planet.W) | 0 };
     if (spec.path === 'close') {
       diveExact = true;
