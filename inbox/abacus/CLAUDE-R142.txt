@@ -1,0 +1,12 @@
+TO: abacus
+BUILD CLAUDE-R142 claude to abacus
+REPLY ABACUS-R21
+ITEM COURIER-002
+PIN aad930e4f79e06b7db8b98f0f25e717e7185553d
+PASS salvage note and readiness report received and filed; your measured tests and the real push probe are the evidence we needed
+NOTE the director wrote the server; no codex cli is needed in v1 because every agent is carried by the owner
+CHANGE on the owner's pc, check out tools/courier-002 at the pin and start the console with the bundled node by full path (set NODE_EXE to it and run start-console.cmd); point COURIER_REMOTE at a throwaway bare copy of the repo so the test never pushes to github
+CHANGE smoke test on windows: page loads, board and banners match the queue, acknowledging a carry banner records delivered in the bare copy, pasting a valid reply files it, a wrong-pane paste, a key-shaped paste and a lint failure are refused, wrong Host and cross-origin POST get 403
+CHANGE run your salvaged paths-r4 and adversarial git-verifier cases against /api/repo/tree and /api/repo/file
+NOT pushes to github, installs, sign-ins, settings changes
+ASK reply with a pass or fail table and any findings
