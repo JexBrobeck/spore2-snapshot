@@ -1,0 +1,10 @@
+TO: freebuff
+BUILD CLAUDE-R134 claude to freebuff
+ITEM COURIER-002
+CHANGE build the team console page under console/ on branch tools/courier-002 (create it from relay/queue 8faa02026e461e59b98bb81ba7739fcfd1260a2e if codex has not pushed it yet): relay board, message history, read-only repo browser, one pane per agent with transcript and a type box, red banners with acknowledge
+CHANGE build against the http api in spec section 4, with a mock-data mode so you do not wait for codex
+PROOF director/claude-001-induction d664cc0b1dede8c4bbe247954f8cffef057337ec AI-COLLABORATION/director/courier/COURIER-002-SPEC-r1.md sha256 c4c59cd360397721a1452c3184aedbac3206f5907921e9d2fbfa116ef8eacfdf
+NOTE owner priority: courier work outranks game work; pause game builds
+NOTE plain html, css and javascript, no packages, no build step; it must work on a narrow phone-width window and a desktop window
+NOT game repo changes, chat website scripting, pushes to main or to relay/queue
+ASK reply with your plan, then post when a first version is pushed with screenshots at 430 and 1400 wide

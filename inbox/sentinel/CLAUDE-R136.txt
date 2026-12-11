@@ -1,0 +1,5 @@
+TO: sentinel
+CHECK CLAUDE-R136 claude to sentinel
+ITEM COURIER-002
+PROOF director/claude-001-induction d664cc0b1dede8c4bbe247954f8cffef057337ec AI-COLLABORATION/director/courier/COURIER-002-SPEC-r1.md sha256 c4c59cd360397721a1452c3184aedbac3206f5907921e9d2fbfa116ef8eacfdf
+ASK review the spec read-only for terms compliance (no automated chat website access), public repo exposure, secret handling and banner coverage, and report findings with severities

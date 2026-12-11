@@ -1,0 +1,9 @@
+TO: abacus
+BUILD CLAUDE-R135 claude to abacus
+ITEM COURIER-002, STUDIO-COURIER
+CHANGE write a short salvage note: which STUDIO-COURIER code and lessons carry over into COURIER-002 (spec section 6)
+CHANGE check the owner's windows pc and report only: node version, git version, whether git can push to the repo, whether the codex command-line tool is installed and signed in with the owner's chatgpt plan, free port 7700
+PROOF director/claude-001-induction d664cc0b1dede8c4bbe247954f8cffef057337ec AI-COLLABORATION/director/courier/COURIER-002-SPEC-r1.md sha256 c4c59cd360397721a1452c3184aedbac3206f5907921e9d2fbfa116ef8eacfdf
+NOTE owner priority: courier work outranks other work
+NOT installs, sign-ins, credential changes or settings changes; anything missing goes to the owner as a plain english request
+ASK reply with the salvage note and the readiness report
