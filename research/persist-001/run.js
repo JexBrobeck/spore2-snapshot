@@ -120,6 +120,8 @@ function compare(root, a, b) {
 }
 
 function reconcile(report, mode, instrumented) {
+  assert(report.engineTick.captures > 0 && report.engineTick.calls === report.frames.length,
+    'Production engine tick capture and replay calls do not reconcile');
   let steps = 0, evaluations = 0;
   let firstCompletion = null;
   for (const [index, frame] of report.frames.entries()) {
@@ -151,6 +153,9 @@ function reconcile(report, mode, instrumented) {
     }
   }
   assert(steps > 0);
+  assert.equal(report.patchSteps, steps);
+  assert(mode === 'roamer' ? report.completedTransactions > 0 : report.completedTransactions === 0,
+    'Unexpected completed-transaction evidence for ' + mode);
   if (mode === 'roamer') {
     assert(firstCompletion !== null && report.checkpoints.some(([n]) => n === firstCompletion),
       'First completed transaction checkpoint missing');
@@ -237,6 +242,8 @@ async function purity(page, spec, open, control, partial, evidencePath) {
   const restored = await open();
   partial.loaded = await restored.page.evaluate(() => __persist.load());
   assert.equal(partial.loaded.close, false);
+  assert.deepEqual(partial.preparation.identity, partial.saved.identity, 'Fixture body changed before saving');
+  assert.deepEqual(partial.saved.identity, partial.loaded.identity, 'Manual restore selected the wrong body');
   if (spec.path === 'roamer') {
     assert(partial.loaded.roamer > 0 && partial.loaded.identityBound, 'Focal Roamer not restored');
     compareCheckpoint(evidencePath, partial.saved.retained, partial.loaded.retained, 'Reload retained Roamer');
@@ -530,6 +537,16 @@ async function developerSmoke({ chromium, config, url, order, write, archive, ev
     withBrowser(chromium, config, url, 'passive', false, name, write, archive, async (page, startup, open, partial) => {
       const result = await performanceTrial(page, controlSpec, startup, open, false, 'passive', partial, true);
       checkInactive(result, controlSpec);
+      return result;
+    }));
+
+  const rendererName = 'smoke-real-renderer-native-dispatch';
+  await attempt(rendererName, controlSpec, 'original', () =>
+    withBrowser(chromium, config, url, 'original', true, rendererName, write, archive, async (page, startup, open, partial) => {
+      const result = partial.renderer = await page.evaluate(() => __persist.rendererDispatch());
+      assert(result.enabled && result.active, 'Real WebGL renderer unavailable on the smoke host');
+      assert(result.engineCaptures > 0 && result.nativeRequests > 0 && result.nativeCalls > 0,
+        'Native renderer callback execution was not observed');
       return result;
     }));
 

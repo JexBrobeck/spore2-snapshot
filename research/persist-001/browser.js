@@ -11,6 +11,8 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
   let done = false, hidden = false;
   let budgetCharge = 0, probeEvaluations = 0, probeSteps = 0, firstTransaction = false;
   const widths = new Set();
+  let engineCaptures = 0, engineCalls = 0, rendererProbe = null;
+  let fixtureTile = null, bodyAfterApply = null, bodyAfterLoad = null;
   const passiveIntervals = new Float64Array(20000), passiveRows = new Float64Array(20000 * 12);
   let passiveCount = 0, passiveStart, passiveEnd, passiveBefore, passiveAfter, passiveSteps = 0, passiveEligible = 0, passiveOtherSteps = 0, replayPartial, stage = 'initialization';
   let activeProbeEligible = 0, activeProbeEvaluations = 0, activeProbeSteps = 0;
@@ -26,7 +28,18 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
 
   if (replay) {
     window.requestAnimationFrame = callback => {
-      if (callback !== window.tick) return nativeFrame(callback);
+      if (callback !== window.tick) {
+        if (rendererProbe && callback.name === 'tick') {
+          const probe = rendererProbe;
+          probe.nativeRequests++;
+          return nativeFrame(timestamp => {
+            probe.nativeCalls++;
+            callback(timestamp);
+          });
+        }
+        return nativeFrame(callback);
+      }
+      engineCaptures++;
       scheduledTick = callback;
       return -1;
     };
@@ -179,11 +192,42 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
     check(Array.isArray(window.Clock.hist), 'Engine contract requires a clock history array');
     for (const field of ['speed', 'owed', 'last', 'dropped', 'steps', 'away'])
       check(typeof window.Clock[field] === 'number', 'Engine contract requires numeric Clock.' + field);
-    const sys = window.__sys(), current = window.__planet;
-    check(current && typeof current === 'object' && current === sys.system?.bodies?.[sys.cur]?.planet,
-      'Engine contract requires the current Planet object at __planet');
+    checkBodyIdentity('initial engine state');
     // probeAt is a shared lexical binding. Null is a valid initial value.
     check(probeAt === null || typeof probeAt === 'object', 'Unexpected engine probeAt shape');
+  }
+
+  function checkBodyIdentity(stage) {
+    const sys = window.__sys(), current = window.__planet;
+    const body = sys.system?.bodies?.[sys.cur];
+    check(current && typeof current === 'object' && current === body?.planet,
+      stage + ': current system body does not own window.__planet');
+    check(sys.sel === sys.cur, stage + ': selected body differs from current body');
+    return { current: sys.cur, selected: sys.sel, name: body.name, planetBound: true };
+  }
+
+  async function rendererDispatch() {
+    await ready();
+    check(replay && scheduledTick === window.tick && engineCaptures > 0, 'Production engine tick was not captured');
+    check(typeof window.__vis3d?.enable === 'function' && typeof window.__vis3d?.disable === 'function',
+      'Renderer lifecycle API unavailable');
+    stage = 'renderer native dispatch';
+    const probe = { nativeRequests: 0, nativeCalls: 0, engineCaptures, enabled: false, active: false };
+    rendererProbe = probe;
+    const previousView = __sys().view;
+    try {
+      setView('globe');
+      probe.enabled = await window.__vis3d.enable();
+      if (probe.enabled) {
+        for (let i = 0; i < 4 && !probe.nativeCalls; i++) await new Promise(resolve => nativeFrame(resolve));
+        probe.active = window.__vis3d.active();
+      }
+      return probe;
+    } finally {
+      window.__vis3d.disable();
+      setView(previousView);
+      rendererProbe = null;
+    }
   }
 
   async function ready() {
@@ -205,6 +249,7 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
     opened.g.system = { ...opened.g.system, bodies: [{ ...body, claimed: true, home: true }], home: 0 };
     opened.g.cur = 0;
     Saves.apply(opened, 'PERSIST-001');
+    bodyAfterApply = checkBodyIdentity('after fixture apply');
     Goals.setOn(false);
     play(false);
     setView('surface');
@@ -215,11 +260,14 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
     species.nh = spec.hiddenWidth;
     planet.rs = PlanetSim.seedState(spec.seed);
     const tile = species.cover.reduce((best, value, k) =>
-      planet.elev[k] > 0 && value > (best < 0 ? 0 : species.cover[best]) ? k : best, -1);
-    check(tile >= 0 && planet.animTot[tile] >= 0.02, 'Frozen tile unavailable');
+      (planet.elev[k] > 0) === species.land && value > (best < 0 ? 0 : species.cover[best]) ? k : best, -1);
+    check(tile >= 0, 'No positive frozen lineage cover in its habitat');
+    fixtureTile = { tile, land: species.land, cover: species.cover[tile],
+      elevation: planet.elev[tile], animTot: planet.animTot[tile] };
     probeAt = { i: tile % planet.W, j: (tile / planet.W) | 0 };
     if (spec.path === 'close') {
-      setView('close');
+      diveExact = true;
+      try { setView('close'); } finally { diveExact = false; }
     } else {
       const roamer = new CloseUp.Roamer(planet);
       roamer.patch = new CloseUp.Patch(planet, tile);
@@ -241,11 +289,12 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
     if (passive) observePassiveSteps();
     else if (!frameOnly) observe();
     document.addEventListener('visibilitychange', () => { if (document.hidden) hidden = true; });
-    return { tile, fixture: await checkpoint("fixture") };
+    return { tile, fixtureTile, identity: bodyAfterApply, fixture: await checkpoint("fixture") };
   }
 
   function replayFrame(time, charge) {
-    check(scheduledTick && replay, 'Expected scheduled product tick');
+    check(scheduledTick === window.tick && replay, 'Expected captured production engine tick');
+    engineCalls++;
     activeFrame = { time, charge, before: clockState(), steps: [], visits: [] };
     pendingAttempts = [];
     budgetCharge = charge;
@@ -260,7 +309,7 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
   async function runReplay(schedule, label, plant = false) {
     stage = label;
     play(true);
-    const checkpoints = [], frames = [];
+    const checkpoints = [], frames = [], callsBefore = engineCalls;
     replayPartial = { label, frames, checkpoints, coverage: null };
     checkpoints.push([0, await checkpoint(label + '-0')]);
     if (plant) replayPartial.planted = await checkpoint(label + '-bank-plant', true);
@@ -274,6 +323,9 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
         checkpoints.push([frames.length, await checkpoint(label + '-' + frames.length)]);
     }
     replayPartial.firstCompletion = firstCompletion;
+    replayPartial.engineTick = { captures: engineCaptures, calls: engineCalls - callsBefore };
+    replayPartial.completedTransactions = frames.at(-1).after.steps - frames[0].before.steps;
+    replayPartial.patchSteps = frames.reduce((total, frame) => total + frame.steps.length, 0);
     replayPartial.coverage = instrumented ? { steps: probeSteps, evaluations: probeEvaluations } : null;
     check(frames.some(frame => frame.steps.length), 'Zero work in purity replay');
     return replayPartial;
@@ -366,7 +418,8 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
     check(await __save.saveGame('manual'), 'Manual save failed');
     const record = await __save.idb('readonly', store => store.get('slot1'));
     check(record?.bytes?.length > 0, 'Missing stored payload bytes');
-    return { state, retained, bytes: record.bytes.length, hasOpenPatch: !!__sys().patch };
+    return { state, retained, bytes: record.bytes.length, hasOpenPatch: !!__sys().patch,
+      identity: checkBodyIdentity('manual save checkpoint') };
   }
 
   async function load() {
@@ -374,27 +427,28 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
     await ready();
     const from = nativeNow();
     check(await __save.loadGame('manual'), 'Manual load failed');
+    bodyAfterLoad = checkBodyIdentity('after manual load');
     await new Promise(resolve => nativeFrame(() => { __draw(); resolve(); }));
     const loadToNextDrawMs = nativeNow() - from;
     const roamer = __roamers.get(window.__planet);
     spec = { path: 'roamer' };
     firstPatch = roamer?.patch;
     if (replay) observe();
-    return { loadToNextDrawMs, close: !!__sys().patch, roamer: roamer?.patch?.agents?.length ?? null,
+    return { loadToNextDrawMs, identity: bodyAfterLoad, close: !!__sys().patch, roamer: roamer?.patch?.agents?.length ?? null,
       identityBound: !roamer || roamer.P === window.__planet && roamer.patch?.P === window.__planet,
       retained: replay ? await retainedRoamer("after-load-roamer") : null,
       state: replay ? await checkpoint("restored-world") : null };
   }
 
   window.__persist = {
-    ready, prepare, runReplay, startSample, save, load,
+    ready, prepare, runReplay, startSample, save, load, rendererDispatch,
     progress: () => ({ patchTime: patch()?.t ?? null, transactions: Clock.steps }),
     sampleDone: () => done && (passive || frameOnly || !clockState().pending.length), timerResolution,
     result: () => ({ rows: Array.from(rows.slice(0, rowCount * 15)), phases: Array.from(phaseRows.slice(0, phaseCount * 12)),
       stage, hidden, widths: [...widths], passiveIntervals: Array.from(passiveIntervals.slice(0, passiveCount)),
       passiveWork: { before: passiveBefore, after: passiveAfter, steps: passiveSteps, eligible: passiveEligible, otherSteps: passiveOtherSteps,
         rows: Array.from(passiveRows.slice(0, passiveCount * 12)) },
-      replayPartial, activeFrame }),
+      replayPartial, activeFrame, fixtureTile, bodyAfterApply, bodyAfterLoad, engineCaptures, engineCalls }),
     probeEligible() {
       if (activeFrame) activeProbeEligible++;
       if (collecting) totals[6]++;
