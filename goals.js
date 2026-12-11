@@ -58,6 +58,9 @@
 
   // ---------- the record ----------
   let G = fresh(true), primed = false;
+  /* RECOVERY-STALE-001 (F10): the live hold tokens and the one settlement. Declared with the record, before any check() call. */
+  const holds = [], issued = new WeakSet(), releasedTokens = new WeakSet(), settledCaps = new WeakSet();
+  let settleToken = null;
   function fresh(on) { return { on: on !== false, done: {}, paid: {}, flags: {}, mem: {} }; }
   function planetKey() { const s = window.__sys && __sys(); if (!s) return 'p'; const b = s.system && s.system.bodies && s.system.bodies[s.cur]; return 'p' + (b ? (b.name || s.cur) : s.cur); }
   function grant(n, why) { if (window.__grant && window.__grant(n)) return n; return 0; }
@@ -71,12 +74,41 @@
     if (!quiet && window.Saves && Saves.autosave) try { Saves.autosave('', true); } catch (e) {} /* build 53's promise: an autosave after a goal, never blocking */
     render();
   }
-  function check() {
+  function check(token) {
+    if (holds.length && token !== settleToken) return; /* under a hold no evaluation runs: only the settlement that owns the hold may evaluate */
     const P = window.__planet; if (!P || !G.on) return;
     const m = G.mem[planetKey()] || (G.mem[planetKey()] = {});
     for (const ms of ALL) { if (G.done[ms.id]) continue; let ok = false; try { ok = !!ms.check(P, m, G); } catch (e) { ok = false; } if (ok) award(ms, !primed); }
     primed = true; /* what was already true when goals started is marked quietly: no banner, no autosave */
     chip();
+  }
+  // ---------- the hold and the one settlement (RECOVERY-STALE-001, F10) ----------
+  /* A hold token is made here, so a token from anywhere else is refused. Tokens nest and each is owned: a release gives back
+     only its own token, and a second release of the same token changes nothing. Settlement is allowed once, and only for the
+     lease owner that holds exactly one token; only that settlement's own evaluation runs. There is no general settling switch. */
+  function issue(owner, phase) {
+    const token = Object.freeze({ owner: String(owner), phase: phase === 'settle' ? 'settle' : 'hold' });
+    issued.add(token); return token;
+  }
+  function held() { return holds.length > 0; }
+  function holdsOf(owner) { let n = 0; for (const h of holds) if (h.owner === owner) n++; return n; }
+  function hold(token) {
+    if (!token || typeof token !== 'object' || !issued.has(token) || token.phase !== 'hold') return false;
+    if (releasedTokens.has(token) || holds.includes(token)) return false;
+    holds.push(token); return true;
+  }
+  function release(token) {
+    const i = token && typeof token === 'object' ? holds.indexOf(token) : -1;
+    if (i < 0) return false; /* null, foreign, used or already released: harmless, and it gives back nothing else */
+    holds.splice(i, 1); releasedTokens.add(token); return true;
+  }
+  function settle(token) {
+    if (!token || typeof token !== 'object' || !issued.has(token) || token.phase !== 'settle') return { refused: 'capability' };
+    if (settledCaps.has(token)) return { refused: 'capability' };              /* a capability settles once */
+    if (holdsOf(token.owner) !== 1) return { refused: 'capability' };          /* only its own lease, with exactly one hold */
+    settledCaps.add(token); settleToken = token;
+    try { check(token); } finally { settleToken = null; }
+    return { record: JSON.parse(JSON.stringify(G)) };
   }
   // ---------- the chip and the panel ----------
   let chipEl = null, ov = null;
@@ -110,5 +142,5 @@
   window.addEventListener('spore2:lab', e => { const k = e.detail && e.detail.kind; if (k === 'switchoff' || k === 'seeds') { G.flags[k] = 1; check(); } });
   window.addEventListener('spore2:export', () => { G.flags.export = 1; check(); });
   setInterval(() => { if (!document.hidden && !(window.__fingerBusy && window.__fingerBusy())) check(); }, 2000);
-  window.Goals = { PATHS, ALL, check, open, setOn, state: () => JSON.parse(JSON.stringify(G)), load: g => { primed = false; G = g && typeof g === 'object' ? Object.assign(fresh(true), g) : fresh(true); setOn(G.on); render(); }, reset: on => { primed = false; G = fresh(on); setOn(G.on); }, MAJOR, PATH };
+  window.Goals = { PATHS, ALL, check, open, setOn, state: () => JSON.parse(JSON.stringify(G)), load: g => { primed = false; G = g && typeof g === 'object' ? Object.assign(fresh(true), g) : fresh(true); setOn(G.on); render(); }, reset: on => { primed = false; G = fresh(on); setOn(G.on); }, MAJOR, PATH, issue, hold, release, settle, held, holdsOf };
 })();

@@ -7,6 +7,8 @@
      none      — nothing changes                             → expect the import to succeed and no new trace record
      cancelled — the player presses Cancel mid-backup        → expect sameRequest false, no comparison invented, no replacement
      map       — a Map in the live system is replaced         → expect the world component changed and the Map localized as one path
+     goals     — a 2 s goal check falls due inside the backup window → the hold defers it; the import succeeds, no stale record is
+                 written, and the promoted copy proves the settlement ran before the capture
    Run: W=1400 H=850 node tests/serve.js tests/evidence/recovery-stale-001/probe.js */
 module.exports = async (page, log) => {
   await page.waitForFunction(() => window.__save && window.Saves && document.getElementById('svcheck'));
@@ -40,7 +42,10 @@ module.exports = async (page, log) => {
       if (kind === 'settings') localStorage.setItem('spore2.player', (old || '') + '-probe');
       if (kind === 'map') window.__sys().system.__probeMap = new Map([['k', 2]]); /* a new Map object: the captured snapshot keeps the old one */
       if (kind === 'cancelled') byId('svcancel').click();
-      if (kind === 'goals') { /* wait for the scheduled check itself to run inside the held window; 6 s is three timer periods */ for (let i = 0; i < 600; i++) { if (/dry/.test(JSON.stringify((window.Goals.state() || {}).mem || {}))) break; await delay(10); } }
+      /* the repaired path (BUILD): the goal hold is up for the whole window, so the 2 s timer's evaluation waits. Record whether
+         the tick managed to write the latch anyway: it must not, and the import must not be refused for it. */
+      let dryDuring = false;
+      if (kind === 'goals') for (let i = 0; i < 420; i++) { if (/dry/.test(JSON.stringify((window.Goals.state() || {}).mem || {}))) { dryDuring = true; break; } await delay(10); }
       if (kind === 'world') { const h = window.__saveHold; window.__saveHold = 0; window.__test.step(); window.__test.step(); window.__saveHold = h; }
       if (held) held(); released = !!held;
       for (let i = 0; i < 300 && !(byId('svimp').hidden || /changed during the backup/.test((byId('svprev') || {}).textContent || '')); i++) { if (kind === 'cancelled' && i > 50) break; await delay(20); }
@@ -48,7 +53,9 @@ module.exports = async (page, log) => {
       const hashAfter = Saves.hash(Saves.snapshot()); if (kind === 'map') delete window.__sys().system.__probeMap;
       const bankAfter = window.__save.snapshotGame().bank;
       const L = window.__recoveryStale || [];
-      return { released, worldKept: hashAfter === hashBefore, bankKept: bankAfter === bankBefore, imported: byId('svimp').hidden && hashAfter !== hashBefore, stale: /changed during the backup/.test((byId('svprev') || {}).textContent || ''), newRecords: L.length - before, last: L[L.length - 1] || null };
+      let capturedGoals = null;
+      if (kind === 'goals') { const stored = await __save.idb('readonly', st => st.get('import-backup')); const bg = stored && stored.bytes ? await Saves.decode(stored.bytes) : null; capturedGoals = bg && bg.settings ? bg.settings.goals : null; }
+      return { released, worldKept: hashAfter === hashBefore, bankKept: bankAfter === bankBefore, imported: byId('svimp').hidden && hashAfter !== hashBefore, stale: /changed during the backup/.test((byId('svprev') || {}).textContent || ''), newRecords: L.length - before, last: L[L.length - 1] || null, dryDuring, capturedGoals };
     }, kind);
     const t = r.last || {}, A = t.authoritative || {}, P = (t.localization || {}).paths || [];
     if (kind === 'none') check('none: the import succeeds and no stale record is written', r.released && r.imported && !r.stale && r.newRecords === 0, r);
@@ -56,9 +63,10 @@ module.exports = async (page, log) => {
     if (kind === 'settings') check('settings: refused as stale; authoritative world equal, settings changed; localized to settings.player', r.released && r.stale && r.newRecords >= 1 && A.worldEqual === true && A.settingsEqual === false && P.some(p => p.startsWith('settings')), { stale: r.stale, n: r.newRecords, t });
     if (kind === 'world') check('world: refused as stale; authoritative world changed; localized under system with the calendar moved', r.released && r.stale && r.newRecords >= 1 && A.worldEqual === false && P.some(p => p.startsWith('system')) && t.localization.t[0] !== t.localization.t[1], { stale: r.stale, n: r.newRecords, t });
     if (kind === 'map') check('map: refused as stale; authoritative world changed; the replaced Map is localized as one path, not silently dropped', r.released && r.stale && A.worldEqual === false && P.includes('system.__probeMap'), { stale: r.stale, paths: P, truncated: t.localization && t.localization.truncated });
-    /* RST-R3-F01: this is a SYNTHETIC reproduction, not a confirmation of the hosted occurrence; the hosted one is named by its run.
-       It must show a mem-only difference with on, done, paid and flags equal, and the world and the bank untouched. */
-    if (kind === 'goals') check('goals (synthetic, scheduled path): a goal check inside the backup window refuses the import as settings-only stale, mem alone unequal, world and bank untouched', r.released && r.stale && r.worldKept && r.bankKept && r.newRecords >= 1 && A.worldEqual === true && A.settingsEqual === false && P.some(p => p.startsWith('settings.goals')) && t.goals && t.goals.equal === false && t.goals.parts && t.goals.parts.on === true && t.goals.parts.done === true && t.goals.parts.paid === true && t.goals.parts.flags === true && t.goals.parts.mem === false, { synthetic: true, stale: r.stale, worldKept: r.worldKept, bankKept: r.bankKept, paths: P, parts: t.goals && t.goals.parts, memKeys: t.goals && t.goals.current ? Object.keys(t.goals.current.mem || {}) : null });
+    /* RECOVERY-STALE-001 BUILD: this is the adapted positive control for the repaired timer path, not the old expectation.
+       Before the BUILD the same case refused the import as settings-only stale (mem alone moved). After it, the hold defers the
+       tick, no stale record is written, and the promoted copy carries the settlement's own record, written before the capture. */
+    if (kind === 'goals') check('goals (adapted positive control, repaired path): the goal tick waits for the hold, the import succeeds with no false refusal, and the promoted copy proves the settlement ran before the capture', r.released && r.imported && !r.stale && r.newRecords === 0 && r.dryDuring === false && /dry/.test(JSON.stringify((r.capturedGoals || {}).mem || {})), { synthetic: true, imported: r.imported, stale: r.stale, records: r.newRecords, dryDuring: r.dryDuring, capturedMemKeys: r.capturedGoals ? Object.keys((r.capturedGoals || {}).mem || {}) : null });
     await page.reload(); await page.waitForFunction(() => window.__save && window.Saves && document.getElementById('svcheck'));
   }
   log(`${passed} passed, ${failed} failed`);
