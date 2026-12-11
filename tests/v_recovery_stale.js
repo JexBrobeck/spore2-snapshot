@@ -111,6 +111,13 @@ module.exports = async (page, log) => {
       t.done();
       const probe = helperHold('a01b'); Goals.load(blank()); probe.done();
       const st3 = canon(Goals.state()); Goals.check(); const st4 = canon(Goals.state());
+      /* SENTINEL-R12-F1: the hold also stops a check that is given no token, a null token, a foreign token, or a settlement
+         capability this hold does not own: only the one settlement may evaluate */
+      const guard = helperHold('a01c'), g0 = canon(Goals.state());
+      Goals.check(); Goals.check(null); Goals.check('not-a-token'); Goals.check(guard.c);
+      const g1 = canon(Goals.state()); guard.done();
+      check('A01: under the hold a check with no token writes nothing, and a null, foreign or unowned token does not open it',
+        g0 === g1, 'calls 4, record kept ' + (g0 === g1));
       const atSave = canon(Goals.state()); await Saves.autosave('a01', true);
       const autoRec = await get('auto'), auto = autoRec && autoRec.bytes ? await Saves.decode(autoRec.bytes) : null;
       check('A01: a held record does not change while the world steps', st0 === st1 && t1 !== t0, 't ' + t0 + ' to ' + t1 + ', record kept ' + (st0 === st1));

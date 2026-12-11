@@ -397,7 +397,11 @@
   }
   /* Idempotent, and it gives back only what this window took, once each. A release that throws, or a hold that is gone after
      its release, is not a balanced release: the return value says so, and its caller must not claim one. The world release is
-     not idempotent, so its handle is cleared before the one call that uses it. */
+     not idempotent, so its handle is cleared before the one call that uses it.
+     The releases run in the reverse of the order they were taken: the goal hold first, then the world hold, the order contract
+     3.7 and 3.8 name. That order is safe here: the apply, including Goals.load of the incoming record, has already returned
+     before this runs, so a released goal token can only evaluate the world it should, and a failure in the goal release still
+     gives the world hold back. */
   function endWindow(win) {
     if (!win || win.closed) return true;
     win.closed = true;
