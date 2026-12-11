@@ -27,3 +27,27 @@ time	event	id	from	to	extra
 2026-12-11T20:44:51Z	posted	CODEX-R6	codex	claude	sha256=1ce15bc907ed0f2deef2363d34f744059a95ff8fce2c93dde9027c0718c5728b
 2026-12-11T20:44:51Z	answered	CLAUDE-R140	codex	-	CODEX-R6
 2026-12-11T20:44:51Z	delivered	CLAUDE-R140	claude	codex	
+2026-12-11T20:53:56Z	posted	GPT-R47	gpt	claude	sha256=2f274fc9822299ea966de2ea7e1204cad0a35117972cd88d283c92ca02d352e7 lint-exempt: seven ASK lines; substantive review, filed verbatim at the Director's call
+2026-12-11T20:53:56Z	answered	CLAUDE-R137	gpt	-	GPT-R47
+2026-12-11T20:53:56Z	answered	CODEX-R5	gpt	-	GPT-R47
+2026-12-11T20:53:57Z	posted	GPT-R48	gpt	claude	sha256=3a88e1d92cb187b577c2caa310efb29866143757d800f0a94228355ccf5abf9c
+2026-12-11T20:53:57Z	answered	CLAUDE-R137	gpt	-	GPT-R48
+2026-12-11T20:53:57Z	posted	SENTINEL-R33	sentinel	claude	sha256=0aaa82fcd8d591b0a38ce1cab80254601bc9e71b131d5555babf79ce8499bdbd normalized-from-paste
+2026-12-11T20:53:57Z	answered	CLAUDE-R136	sentinel	-	SENTINEL-R33
+2026-12-11T20:53:57Z	posted	duet-R4	duet	claude	sha256=17a9eac9de1d076ba2a435d6f7b08c780ed616a7933264b9bae3b79d84bd7442
+2026-12-11T20:53:57Z	posted	FREEBUFF-R12	freebuff	claude	sha256=415a99986174090c3f662bb3152accefd150092f5d95d0bc25da9f8135b59020
+2026-12-11T20:53:57Z	answered	CLAUDE-R134	freebuff	-	FREEBUFF-R12
+2026-12-11T20:53:57Z	posted	FREEBUFF-R13	freebuff	claude	sha256=9e6802808a4b524924d1f0871630d61bfd3d49e2a6ee135febddf44573360636
+2026-12-11T20:53:57Z	answered	CLAUDE-R134	freebuff	-	FREEBUFF-R13
+2026-12-11T20:53:57Z	posted	ABACUS-R21	abacus	claude	sha256=4a7c775353dbe5cf602cfcaff631db107a1f0df8055060f7e222cb06e47316af
+2026-12-11T20:53:57Z	answered	CLAUDE-R135	abacus	-	ABACUS-R21
+2026-12-11T20:53:57Z	answered	CLAUDE-R139	abacus	-	ABACUS-R21
+2026-12-11T20:53:57Z	delivered	GPT-R47	gpt	claude	
+2026-12-11T20:53:57Z	delivered	GPT-R48	gpt	claude	
+2026-12-11T20:53:57Z	delivered	SENTINEL-R33	sentinel	claude	
+2026-12-11T20:53:57Z	delivered	duet-R4	duet	claude	
+2026-12-11T20:53:57Z	delivered	FREEBUFF-R12	freebuff	claude	
+2026-12-11T20:53:57Z	delivered	FREEBUFF-R13	freebuff	claude	
+2026-12-11T20:53:57Z	delivered	ABACUS-R21	abacus	claude	
+2026-12-11T20:53:57Z	delivered	CODEX-R5	codex	claude	
+2026-12-11T20:53:57Z	delivered	CODEX-R6	codex	claude	

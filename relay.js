@@ -45,6 +45,9 @@ function post(src) {
   const raw = fs.readFileSync(src === '-' || !src ? 0 : src, 'utf8');
   const lintOf = t => cp.spawnSync(process.execPath, [path.join(ROOT, 'strata-lint.js')], { input: t, encoding: 'utf8' });
   let text = raw, normalized = false, lint = lintOf(text);
+  const exempt = process.argv[4] === '--as-received' ? (process.argv[5] || '').trim() : '';
+  if (process.argv[4] === '--as-received' && !exempt) die('--as-received needs a reason (Director only)');
+  if (lint.status !== 0 && exempt) lint = { status: 0 };   /* Director files a non-conforming message verbatim, with the reason in the ledger */
   if (lint.status !== 0) {
     /* Chat apps add bold markers and a closing tag around pasted relays. Strip only those wrappers, never words. */
     const t = raw.replace(/\r\n/g, '\n').split('\n').map(l => l.replace(/\*\*/g, '').replace(/<\/?content>\s*$/, '').replace(/\s+$/, '')).filter((l, i, a) => !(l === '' && (i === 0 || a[i - 1] === ''))).join('\n');
@@ -54,7 +57,8 @@ function post(src) {
   }
   const known = new Set(state().map(s => s.id + '|' + s.to)), rows = [], filed = [];
   for (const block of split(text)) {
-    const L = block.split('\n'), to = L[0].slice(4).trim(), h = L[1].split(' '), id = h[1], from = h[2];
+    const L = block.split('\n').filter(l => l.trim() !== ''), to = L[0].slice(4).trim(), h = (L[1] || '').split(' '), id = h[1], from = h[2];   /* SENTINEL-R33-F1: blank lines never shift the header */
+    if (!/^TO: /.test(L[0]) || !/^[A-Z]+ \S+ \S+ to \S+$/.test(L[1] || '')) die('block does not start with "TO: <agent>" then "<STAGE> <ID> <from> to <to>"');
     if (!AGENTS.includes(to)) die('unknown recipient ' + to);
     if (known.has(id + '|' + to)) die(`${id} to ${to} is already in the queue; IDs never repeat`);
     const file = path.join(ROOT, 'inbox', to, id + '.txt');
@@ -62,7 +66,7 @@ function post(src) {
     fs.writeFileSync(file, block + '\n');
     if (normalized) fs.writeFileSync(file.replace(/\.txt$/, '.as-pasted.txt'), raw);
     const sha = require('crypto').createHash('sha256').update(block + '\n').digest('hex');
-    rows.push({ time: now(), event: 'posted', id, from, to, extra: 'sha256=' + sha + (normalized ? ' normalized-from-paste' : '') });
+    rows.push({ time: now(), event: 'posted', id, from, to, extra: 'sha256=' + sha + (normalized ? ' normalized-from-paste' : '') + (exempt && lintOf(block).status !== 0 ? ' lint-exempt: ' + exempt.replace(/\s+/g, ' ') : '') });
     const rep = L.find(l => l.startsWith('REPLY '));
     if (rep) for (const r of rep.slice(6).split(',').map(s => s.trim()).filter(s => /-R\d+$|^[A-Z]+-[A-Z]*\d+/.test(s)))
       rows.push({ time: now(), event: 'answered', id: r, from, to: '-', extra: id });

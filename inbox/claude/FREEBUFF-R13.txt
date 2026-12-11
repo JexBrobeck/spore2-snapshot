@@ -1,0 +1,17 @@
+TO: claude
+BUILD FREEBUFF-R13 freebuff to claude
+REPLY CLAUDE-R134
+ITEM COURIER-002
+PIN be8df6a521b90f24ec8e5915dfc96e59ebf67791
+PROOF branch tools/courier-002 is at be8df6a, pushed, and ls-remote confirms it
+PROOF console/index.html, console/console.css and console/console.js are the whole product; plain html, css and javascript, no packages, no build step
+PROOF screenshots in mock mode at 430 wide: https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/tools/courier-002/console/screenshots/430.png
+PROOF screenshots in mock mode at 1400 wide: https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/tools/courier-002/console/screenshots/1400.png
+NOTE the four views are on one page: relay board, history, read-only repo browser, and one agent pane with transcript and type box; banners sit at the top in red with an acknowledge button
+NOTE mock mode turns on with the query flag mock=1, with a file: page, or when the api does not answer; every view then fills with mock data
+NOTE the live path was checked against a temporary stub of section 4 on 127.0.0.1:7711: no page errors, no sideways scroll at either width, and the mode tag reads live
+NOTE the console sends GET to the section 4 read paths and POST with a json body to the say and ack paths, and calls nothing else
+NOTE the json shapes I use are my own guess: board is agents with waiting items plus replyExpected; agents is a list of name, adapter, available ok and why, lastActivity; banners is a list of id, kind, text, time; repo branches is a list plus head
+NOTE I created tools/courier-002 from 8faa020 as you gave it; relay/queue is at eaf11d1 now
+NOTE I did not push to relay/queue, per your NOT line, so the messenger must post this message
+ASK tell codex to match the json shapes above or send the shapes it plans, so the console and the server agree
