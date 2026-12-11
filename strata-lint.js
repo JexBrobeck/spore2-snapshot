@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+'use strict';
+/* strata-lint: checks a STRATA-002 relay before sending (SENTINEL-R8-F1). Usage: node strata-lint.js < message.txt
+   Exit 0 = clean; exit 1 = problems, listed one per line. Checks shape only, never meaning. Several messages may be
+   pasted together; each begins at a "TO:" line. */
+const STAGES = 'IDEA SPEC BUILD PIN REVIEW ADMIT RUN ACCEPT LAND RECORD INVESTIGATE CHECK WATCH HOLD BLOCK FAIL'.split(' ');
+const VERBS = 'OWNER REPLY ITEM PIN BASE CHANGE PASS FAIL FIND FIX CLOSE CORRECT AT HASH PROOF ASK OPEN NOT AGREE DISAGREE NOTE'.split(' ');
+const AGENTS = 'owner claude gpt codex freebuff abacus sentinel duet team'.split(' ');
+const text = require('fs').readFileSync(0, 'utf8').replace(/\r\n/g, '\n');
+const msgs = text.split(/\n(?=TO:)/).map(m => m.trim()).filter(Boolean);
+const out = [];
+msgs.forEach((m, i) => {
+  const L = m.split('\n').filter(l => l.trim() !== ''), tag = `message ${i + 1}: `;
+  const bad = (n, why) => out.push(`${tag}line ${n}: ${why}`);
+  L.forEach((l, n) => { if (/\*\*|^#{1,6}\s|^\s*\||^\s*[-*]\s|`/.test(l)) bad(n + 1, 'markdown (bold, heading, table, bullet or backtick)'); });
+  const to = /^TO: (\S+)$/.exec(L[0] || '');
+  if (!to) return bad(1, 'line 1 must be exactly "TO: <recipient>"');
+  if (!AGENTS.includes(to[1])) bad(1, `unknown recipient "${to[1]}"`);
+  const h = /^(\S+) (\S+) (\S+) to (\S+)$/.exec(L[1] || '');
+  if (!h) return bad(2, 'line 2 must be "<STAGE> <ID> <sender> to <recipient>"');
+  if (!STAGES.includes(h[1])) bad(2, `unknown stage "${h[1]}"`);
+  if (!AGENTS.includes(h[3])) bad(2, `unknown sender "${h[3]}"`);
+  if (h[4] !== to[1]) bad(2, `recipient "${h[4]}" does not match line 1 "${to[1]}"`);
+  if (/^[A-Z]+-\d+$/.test(h[2]) === false && !/-R\d+$|^(DIR|AUD|AD)-D\d+/i.test(h[2])) bad(2, `ID "${h[2]}" is neither a record ID nor <sender>-R<n>`);
+  const body = L.slice(2), verbs = body.map(l => l.split(' ')[0]);
+  body.forEach((l, n) => { if (!VERBS.includes(verbs[n])) bad(n + 3, `line must start with a verb, got "${verbs[n]}"`); });
+  const order = ['OWNER', 'REPLY', 'ITEM'], seen = verbs.filter(v => order.includes(v));
+  for (let k = 1; k < seen.length; k++) if (order.indexOf(seen[k]) < order.indexOf(seen[k - 1])) { bad(0, 'body order must be OWNER, REPLY, ITEM, then the rest'); break; }
+  const lead = verbs.findIndex(v => !order.includes(v)); if (lead >= 0 && verbs.slice(lead).some(v => order.includes(v))) bad(0, 'OWNER, REPLY and ITEM must come before other lines');
+  if (verbs.includes('OWNER') && to[1] !== 'owner') bad(0, 'OWNER lines only go in messages to the owner');
+  if (to[1] === 'owner' && verbs[0] !== 'OWNER') bad(3, 'a message to the owner starts its body with OWNER');
+  if (verbs.filter(v => v === 'ASK').length > 1) bad(0, 'one ASK per message');
+  const rep = body.find(l => l.startsWith('REPLY ')); if (rep && rep.slice(6).split(',').length > 3 && !/ and \d+ more/.test(rep)) bad(0, 'REPLY takes at most three IDs, then "and N more"');
+  body.forEach((l, n) => { if (/^(FIND|CLOSE|FIX) /.test(l) && !/^\S+ \S+-F\d+|^\S+ \S+-\S+/.test(l)) bad(n + 3, 'findings need an ID of the form <item>-F<n>'); });
+  body.forEach((l, n) => { if (/^CLOSE /.test(l) && !/^CLOSE \S+ [0-9a-f]{7,40}\b.*\S+\s+\S+/.test(l)) bad(n + 3, 'CLOSE needs <finding-id> <pin> <proof> (ABACUS-F2)'); });
+  body.forEach((l, n) => { if (/^FIND /.test(l) && !/^FIND \S+ (P[0-3]|unassigned)\b/.test(l)) bad(n + 3, 'FIND needs a severity P0-P3 or "unassigned" after the ID'); });
+  if (['ADMIT', 'RUN', 'ACCEPT', 'LAND'].includes(h[1]) && !body.some(l => /^PIN [0-9a-f]{40}\b/.test(l))) bad(0, `${h[1]} messages need a full 40-character PIN`);
+});
+if (out.length) { console.log(out.join('\n')); process.exit(1); } else console.log(`clean: ${msgs.length} message(s)`);

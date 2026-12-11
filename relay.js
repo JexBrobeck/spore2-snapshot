@@ -1,0 +1,99 @@
+#!/usr/bin/env node
+'use strict';
+/* relay.js: the Second Spore relay queue (branch relay/queue). Plain Node, no packages.
+ *
+ *   node relay.js post  <file|->   lint, split on "TO:" blocks, file each block in inbox/<to>/<ID>.txt, ledger it
+ *   node relay.js open  [agent]    list messages not yet marked delivered (all agents, or one)
+ *   node relay.js deliver <ID> [<to>]   mark a message delivered (the recipient has it)
+ *   node relay.js board            rewrite BOARD.md (run automatically by post and deliver)
+ *
+ * Every message is stored byte-for-byte as posted (one TO block per file). A message whose REPLY line names
+ * earlier IDs marks those IDs "answered" in the ledger. Nothing is ever deleted or rewritten; the ledger is
+ * append-only (LEDGER.tsv: time, event, id, from, to, extra). Status is derived from the ledger.
+ * Commit and push are done by the caller (see README.md), so the tool never touches the network.
+ */
+const fs = require('fs'), path = require('path'), cp = require('child_process');
+const ROOT = __dirname, LEDGER = path.join(ROOT, 'LEDGER.tsv');
+const AGENTS = 'owner claude gpt codex freebuff abacus sentinel duet'.split(' ');
+const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+const die = m => { console.error('relay: ' + m); process.exit(1); };
+
+function ledger() {
+  if (!fs.existsSync(LEDGER)) return [];
+  return fs.readFileSync(LEDGER, 'utf8').split('\n').filter(Boolean).slice(1).map(l => {
+    const [time, event, id, from, to, extra] = l.split('\t'); return { time, event, id, from, to, extra: extra || '' };
+  });
+}
+function append(rows) {
+  if (!fs.existsSync(LEDGER)) fs.writeFileSync(LEDGER, 'time\tevent\tid\tfrom\tto\textra\n');
+  fs.appendFileSync(LEDGER, rows.map(r => [r.time, r.event, r.id, r.from, r.to, r.extra || ''].join('\t')).join('\n') + '\n');
+}
+function state() {
+  const m = new Map(); // key id|to
+  for (const r of ledger()) {
+    const k = r.id + '|' + r.to;
+    if (r.event === 'posted') m.set(k, { ...r, delivered: null, answered: [] });
+    else if (r.event === 'delivered' && m.has(k)) m.get(k).delivered = r.time;
+    else if (r.event === 'answered') for (const [kk, v] of m) if (v.id === r.id) v.answered.push(r.extra);
+  }
+  return [...m.values()];
+}
+function split(text) {
+  return text.replace(/\r\n/g, '\n').split(/\n(?=TO:)/).map(s => s.replace(/^\n+|\n+$/g, '')).filter(Boolean);
+}
+function post(src) {
+  const raw = fs.readFileSync(src === '-' || !src ? 0 : src, 'utf8');
+  const lintOf = t => cp.spawnSync(process.execPath, [path.join(ROOT, 'strata-lint.js')], { input: t, encoding: 'utf8' });
+  let text = raw, normalized = false, lint = lintOf(text);
+  if (lint.status !== 0) {
+    /* Chat apps add bold markers and a closing tag around pasted relays. Strip only those wrappers, never words. */
+    const t = raw.replace(/\r\n/g, '\n').split('\n').map(l => l.replace(/\*\*/g, '').replace(/<\/?content>\s*$/, '').replace(/\s+$/, '')).filter((l, i, a) => !(l === '' && (i === 0 || a[i - 1] === ''))).join('\n');
+    const l2 = lintOf(t);
+    if (l2.status !== 0) die('strata-lint rejected the message(s); nothing was filed\n' + l2.stdout);
+    text = t; normalized = true; lint = l2;
+  }
+  const known = new Set(state().map(s => s.id + '|' + s.to)), rows = [], filed = [];
+  for (const block of split(text)) {
+    const L = block.split('\n'), to = L[0].slice(4).trim(), h = L[1].split(' '), id = h[1], from = h[2];
+    if (!AGENTS.includes(to)) die('unknown recipient ' + to);
+    if (known.has(id + '|' + to)) die(`${id} to ${to} is already in the queue; IDs never repeat`);
+    const file = path.join(ROOT, 'inbox', to, id + '.txt');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, block + '\n');
+    if (normalized) fs.writeFileSync(file.replace(/\.txt$/, '.as-pasted.txt'), raw);
+    const sha = require('crypto').createHash('sha256').update(block + '\n').digest('hex');
+    rows.push({ time: now(), event: 'posted', id, from, to, extra: 'sha256=' + sha + (normalized ? ' normalized-from-paste' : '') });
+    const rep = L.find(l => l.startsWith('REPLY '));
+    if (rep) for (const r of rep.slice(6).split(',').map(s => s.trim()).filter(s => /-R\d+$|^[A-Z]+-[A-Z]*\d+/.test(s)))
+      rows.push({ time: now(), event: 'answered', id: r, from, to: '-', extra: id });
+    filed.push(`${id} -> inbox/${to}/${id}.txt`);
+  }
+  append(rows); board(); console.log(filed.join('\n'));
+}
+function deliver(id, to) {
+  const hits = state().filter(s => s.id === id && (!to || s.to === to));
+  if (!hits.length) die('no such message ' + id + (to ? ' to ' + to : ''));
+  append(hits.filter(h => !h.delivered).map(h => ({ time: now(), event: 'delivered', id, from: h.from, to: h.to })));
+  board(); console.log('delivered ' + id);
+}
+function board() {
+  const s = state(), base = 'https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/';
+  let md = '# Relay board\n\nGenerated by relay.js from LEDGER.tsv. Do not edit by hand.\n\n';
+  for (const a of AGENTS) {
+    const open = s.filter(x => x.to === a && !x.delivered);
+    if (!open.length) continue;
+    md += `## ${a}: ${open.length} waiting\n\n`;
+    for (const x of open) md += `- ${x.id} from ${x.from} (${x.time}): ${base}inbox/${a}/${x.id}.txt\n`;
+    md += '\n';
+  }
+  const waiting = s.filter(x => x.delivered && /ASK (?!none)/.test(fs.readFileSync(path.join(ROOT, 'inbox', x.to, x.id + '.txt'), 'utf8')) && !x.answered.length);
+  if (waiting.length) { md += '## Delivered, reply expected\n\n'; for (const x of waiting) md += `- ${x.id} to ${x.to} (delivered ${x.delivered})\n`; md += '\n'; }
+  fs.writeFileSync(path.join(ROOT, 'BOARD.md'), md);
+}
+function open(agent) {
+  for (const x of state().filter(x => !x.delivered && (!agent || x.to === agent))) console.log(`${x.to}\t${x.id}\tfrom ${x.from}\t${x.time}`);
+}
+const [cmd, a1, a2] = process.argv.slice(2);
+const cmds = { post: () => post(a1), open: () => open(a1), deliver: () => deliver(a1, a2), board };
+if (!cmds[cmd || 'open']) die('unknown command ' + cmd);
+cmds[cmd || 'open']();
