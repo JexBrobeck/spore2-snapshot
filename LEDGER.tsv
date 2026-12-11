@@ -21,3 +21,5 @@ time	event	id	from	to	extra
 2026-12-11T20:38:52Z	answered	COURIER-002	codex	-	CODEX-R5
 2026-12-11T20:38:52Z	answered	CLAUDE-R133	codex	-	CODEX-R5
 2026-12-11T20:38:52Z	answered	CLAUDE-R138	codex	-	CODEX-R5
+2026-12-11T20:40:13Z	delivered	CLAUDE-R137	claude	gpt	
+2026-12-11T20:40:13Z	delivered	CLAUDE-R136	claude	sentinel	
