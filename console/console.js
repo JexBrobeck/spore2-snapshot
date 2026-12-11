@@ -335,6 +335,14 @@
           .catch(function (e) { done.disabled = false; pushBanner('ack-failed', 'Marking sent failed: ' + e.message); });
       });
       if (isDir) done.textContent = 'Told the Director';
+      if (!isDir) grp.items.forEach(function (b) {   // each relay on its own line with its own Copy (owner request)
+        var one = el('div', 'oneRelay');
+        one.appendChild(el('span', 'ids', b.msgId));
+        var c = el('button', 'btn ghost small', 'Copy this relay'); c.type = 'button'; c.dataset.label = c.textContent;
+        c.addEventListener('click', function () { copyText(b.message || '', c); });
+        one.appendChild(c);
+        row.appendChild(one);
+      });
       acts.appendChild(c1); if (!isDir) acts.appendChild(c2); acts.appendChild(done);
       row.appendChild(acts);
       box.appendChild(row);
@@ -481,6 +489,11 @@
         var li = el('li');
         li.appendChild(el('div', 'itemId', w.id || '?'));
         li.appendChild(el('div', 'itemMeta', 'from ' + (w.from || '?') + (w.time ? ' · ' + w.time : '')));
+        if (w.link) {
+          var bc = el('button', 'btn ghost small', 'Copy "You have mail"'); bc.type = 'button'; bc.dataset.label = bc.textContent;
+          bc.addEventListener('click', function () { copyText('You have mail. Read it in full and reply in STRATA-002:\n' + w.link, bc); });
+          li.appendChild(bc);
+        }
         ul.appendChild(li);
       });
       wrap.appendChild(ul);
