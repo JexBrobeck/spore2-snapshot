@@ -51,7 +51,7 @@ function post(src) {
   if (process.argv[4] === '--as-received' && !exempt) die('--as-received needs a reason (Director only)');
   if (lint.status !== 0) {
     /* Chat apps add bold markers and a closing tag around pasted relays. Strip only those wrappers, never words. */
-    const t = raw.replace(/\r\n/g, '\n').split('\n').map(l => l.replace(/\*\*/g, '').replace(/<\/?content>\s*$/, '').replace(/\s+$/, '')).filter((l, i, a) => !(l === '' && (i === 0 || a[i - 1] === ''))).join('\n');
+    const t = raw.replace(/\r\n/g, '\n').split('\n').map(l => l.replace(/\*\*/g, '').replace(/`/g, '').replace(/<\/?content>\s*$/, '').replace(/\s+$/, '')).filter((l, i, a) => !(l === '' && (i === 0 || a[i - 1] === ''))).join('\n');
     const l2 = lintOf(t);
     if (l2.status !== 0 && !exempt) die('strata-lint rejected the message(s); nothing was filed\n' + l2.stdout);
     text = t; normalized = true; lint = l2;
