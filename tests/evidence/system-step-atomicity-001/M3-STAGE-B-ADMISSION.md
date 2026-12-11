@@ -1,7 +1,7 @@
 
 # M3 Stage B continuation port · GPT admission
 
-Product pin 96621343a88f606a15ce3c67a7aba253ddcc6926. Harness source commit 8338dc8. GPT-R39 / F0-EXIT-001 r2 Addendum 2. The code delta is confined to tests. This submission seeks admission to run the qualified Linux matrix. Developer smoke and plants use truncated horizons.
+Product pin 96621343a88f606a15ce3c67a7aba253ddcc6926. Harness source commit 3526c983ace35cadc30238f86c5a206699b9b861. This admission document is committed separately after the harness source. GPT-R39 / F0-EXIT-001 r2 Addendum 2 defines the matrix. CLAUDE-R126 and GPT-R44 govern this successor. The code delta is confined to tests. This submission seeks admission to run the qualified Linux matrix. Developer smoke and plants use truncated horizons.
 
 ## Matrix and verdicts
 
@@ -11,9 +11,11 @@ Run MR and RM, each at 400×850 and 1400×850. Each cell starts from one retaine
 | --- | --- | --- |
 | A | Surface, with no town observation | Stage B loop, goal and save probes; authority at 0, 48 and 480 completed transactions |
 | B | Open the established mature settlement through the production Town route, render its actual populated layout during the matched continuation, and leave through Town Back before each checkpoint | Same probes and authority receipts as A |
-| C | Same observation and workload as B | Actual unmodified source responses for all three probe targets, no injected Stage B modules or route replacements, no checkpoint collector during the workload; terminal authority captured in a separate page evaluation after continuation |
+| C | Same observation and workload as B | Actual unmodified source responses for all three probe targets, no injected Stage B modules or route replacements, and no authority capture between entry and terminal |
 
-The paused production manual driver shares a single browser event turn inside each arm. It counts explicit successful scheduler returns, limits total attempts, records all attempt returns including false ones, matches their sequences and checks physical step counts for every claimed body. A/B additionally verify the accepted Stage B attempt oracle against actual owner steps, completions, Roamer turns and Patch-work exposure. C records delivered body counters and Patch progress from production objects. Town receipts carry entry and exit, real populated layout draws and completed transaction positions. Each clean cell expects eight passing checks, including all three invariants, A/B equivalence at each boundary, B/C terminal equivalence and workload/exposure matching.
+After production load and setup, each arm takes a complete starting authority receipt immediately before the first observation or scheduler attempt in the same browser event turn. A/B and B/C independently compare these pre-observation receipts. Checkpoint 0 remains separate and comes after B's first Town entry, draw and exit. C uses the same authority oracle only at entry and immediately after the final completed boundary, after the final Town exit and before any later browser event.
+
+The paused production manual driver counts successful scheduler returns, bounds and matches attempts, and checks physical step counts for each claimed body. The A/B oracle requires one Roamer call per eligible body per completed transaction. Actual Patch-time advancement is a separate check for a reusable Patch on a planet with animals, or when the production visit returns success after picking a new Patch. A visit that finds no eligible Patch can return false. Both probed arms must also expose actual advancement on each body. C records delivered body counters and Patch progress from production objects. Town receipts carry entry, exit, populated draws and completed transaction positions. Each clean cell expects ten passing checks.
 
 Whole authority is the production save tree across all bodies, including retained pending state and Roamers; only the save timestamp is omitted. Compare SHA-256 of the retained tree, the production world hash plus the separately captured settings hash, live per-body RNG, selection and Roamer/Patch rebinding. Exact tree differences report a first path. C's lack of probes is checked with both the loaded script hashes and the unwrapped manual function and absent probe global. Goals are disabled, wall-clock actions held outside the measurement event turn, and IDB keys, slot metadata, autosave metadata and hold state are compared. A/B separately reject an unexpected goal evaluation/grant or autosave/save request, capture or commit.
 
@@ -25,7 +27,7 @@ Whole authority is the production save tree across all bodies, including retaine
 
 ## Commands
 
-Use Node, Playwright and Chrome on the appropriate host, with NODE_PATH or CHROME_PATH where needed. No special frame or CPU options. Set a unique output path per command. The driver creates it and retains the frozen input, source and runtime provenance, arm receipts and compressed checkpoint trees.
+Standalone invocation from the repository root: `node tests/serve.js tests/v_exec_parity_m3.js`. This research harness is not registered in `tests/run.js`. Its local dependencies are `tests/exec-parity-b-browser.js`, `tests/exec-parity-b-oracle.js` and `tests/exec-parity-record.js`. Use Node, Playwright and Chrome, with NODE_PATH or CHROME_PATH where needed. Use a unique output path per command. The driver retains the frozen input, provenance, arm receipts and compressed authority trees, including one separate `*-start.json.gz` per arm.
 
 Developer smoke:
 
@@ -35,6 +37,7 @@ Smoke boundaries are 0, 12 and 48. For controls, use separate output paths and r
 
 | Plant | Expected discriminator |
 | --- | --- |
+| initialization | Change a serialized settlement field in C after load and before observation. A/B starting authority still matches. B/C starting authority fails at the planted field. |
 | observation | A/B fails at 0 at the town size field. A local observation write affects both watched arms, so B/C can still match. |
 | observer | Both probed arms receive the planted field write. A/B still matches at each boundary. B/C terminal disagrees. |
 | owner | Reuse the accepted owed-owner bypass on B. The Stage B oracle rejects duplicate physical advancement, 2/1. |
@@ -58,6 +61,21 @@ Keep all exits and raw evidence. The matrix contains twelve continuation arms. T
 
 ## Developer smoke receipts
 
-Windows developer runtime only, Node 24.22.3, Playwright 1.65.2, Chrome 158.0.8127.109. Clean smoke at harness 8338dc8 on MR/400 and RM/1400 each passed 8/8, exit 0. Each clean watched arm exposed 12 Town observations (entry, populated draw or exit) and returned 81 attempt results for 48 completions. Serialized start hashes were 00c85c49434d828fe168cd095d6b8a39d3d2c3be8ab5ce8e4f85bd48f4dad391 for MR/400 and 40f8d41fd6d48654a6417c64e9e57f904eaafeaa808d3be5c6f8b7cfd5aa6e27 for RM/1400.
+Windows developer smoke at harness 3526c98 used Node 24.24.0, Playwright 1.65.2 and Chrome 158.0.8127.109. MR/400 and RM/1400 each passed 10/10, exit 0. Each clean watched arm recorded 12 Town observations and 81 scheduler attempts for 48 completions. In each clean B run all 96 Roamer calls reused a Patch and advanced its time.
 
-The four MR/400 control invocations exited 1 with the expected discriminators. Observation failed A/B at 0 on the exact settlement size while B/C passed. Observer passed A/B and failed B/C terminal. Owner failed on R physical advancement 2/1. Roamer failed on M Roamer calls, 0 versus 1. These truncated results establish developer smoke and oracle discrimination. The full twelve-arm Linux matrix awaits admission.
+| Cell | Common pre-observation authority SHA-256 across A/B/C |
+| --- | --- |
+| MR/400 | `91a522c1f17dda5d5083429067e5e026ea59a1732bf40f970014a3fce0768f18` |
+| RM/1400 | `8810c8daa6e63733b49da8f331ae66e1bee028b6621c5ced91653091f553f127` |
+
+All five MR/400 controls exited 1 and had no browser page errors.
+
+| Control | Observed discriminator |
+| --- | --- |
+| initialization | A/B pre-observation passed. B/C pre-observation failed at the first settlement's serialized key set, which includes the C-only field. B/C terminal failed at the same path. |
+| observation | Both pre-observation comparisons passed. A/B checkpoint 0 failed at the first settlement's size. B/C terminal passed. |
+| observer | Both pre-observation comparisons and all A/B checkpoints passed. B/C terminal failed at the first settlement's serialized key set. |
+| owner | Both pre-observation comparisons passed. B failed with R physical advancement 2/1. |
+| roamer | Both pre-observation comparisons passed. B failed with zero M Roamer calls where one was expected. |
+
+The twelve-arm qualified Linux matrix awaits admission.
