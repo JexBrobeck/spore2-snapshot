@@ -232,7 +232,7 @@
   function copyText(text, btn) {
     var say = function (ok) {
       btn.textContent = ok ? 'Copied' : 'Copy failed';
-      setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      setTimeout(function () { btn.textContent = btn.dataset.label || 'Copy'; }, 1600);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () { say(true); }, function () { say(legacyCopy(text)); });
@@ -253,9 +253,16 @@
       what.appendChild(el('span', 'text', b.text || ''));
       var acts = el('div', 'bannerActs');
       if (b.kind === 'carry') {
-        var cp = el('button', 'btn ghost small', 'Copy');
-        cp.type = 'button';
-        cp.title = 'Copy only the line to paste into the agent chat';
+        if (b.message) {
+          var full = el('button', 'btn small', 'Copy message');
+          full.type = 'button'; full.dataset.label = 'Copy message';
+          full.title = 'Copy the whole relay, word for word, to paste into the agent chat';
+          full.addEventListener('click', function () { copyText(b.message, full); });
+          acts.appendChild(full);
+        }
+        var cp = el('button', 'btn ghost small', 'Copy link');
+        cp.type = 'button'; cp.dataset.label = 'Copy link';
+        cp.title = 'Copy only the short line with a link to the message';
         cp.addEventListener('click', function () { copyText(carryText(b.text), cp); });
         acts.appendChild(cp);
       }
@@ -353,7 +360,12 @@
     if (!state.transcript.length) { box.appendChild(el('p', 'empty', 'No messages yet.')); return; }
     state.transcript.forEach(function (m) {
       var d = el('div', 'msg ' + (m.dir === 'out' ? 'out' : 'in'));
-      d.appendChild(el('div', 'head', (m.dir === 'out' ? 'to ' : 'from ') + (state.agent || '?') + (m.time ? ' · ' + m.time : '')));
+      var head = el('div', 'head', (m.dir === 'out' ? 'from ' : 'to ') + (state.agent || '?') + (m.id ? ' · ' + m.id : '') + (m.time ? ' · ' + m.time : '') + ' ');
+      var mc = el('button', 'btn ghost small', 'Copy');
+      mc.type = 'button'; mc.dataset.label = 'Copy';
+      mc.addEventListener('click', function () { copyText(m.text || '', mc); });
+      head.appendChild(mc);
+      d.appendChild(head);
       d.appendChild(el('pre', null, m.text || ''));
       box.appendChild(d);
     });

@@ -229,7 +229,11 @@ const server = http.createServer(async (req, res) => {
         const last = {}; for (const r of ledger()) { if (r.from) last[r.from] = r.time; if (r.to && r.to !== '-') last[r.to] = r.time; }
         return send(res, 200, AGENTS.map(a => ({ name: a, adapter: ADAPTER[a], available: { ok: false, why: a === 'claude' ? 'the Director reads the queue in git; tell the Director "relay"' : WHY[ADAPTER[a]] }, lastActivity: (last[a] || '').slice(11, 16) })));
       }
-      if (p === '/api/banners') return send(res, 200, S.banners.filter(b => !b.acked).map(({ id, kind, text, time }) => ({ id, kind, text, time })));
+      if (p === '/api/banners') return send(res, 200, S.banners.filter(b => !b.acked).map(({ id, kind, text, time, carry }) => {
+        const o = { id, kind, text, time };
+        if (carry && kind === 'carry') { try { o.message = fs.readFileSync(path.join(REPO, 'inbox', carry.to, carry.id + '.txt'), 'utf8').replace(/\n+$/, ''); } catch (e) {} }   // full relay for the Copy message button
+        return o;
+      }));
       let m;
       if ((m = /^\/api\/agent\/([a-z]+)\/transcript$/.exec(p)) && AGENTS.includes(m[1])) return send(res, 200, transcript(m[1]));
       if (p === '/api/repo/branches') return send(res, 200, branches());
