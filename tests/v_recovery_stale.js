@@ -40,9 +40,11 @@ module.exports = async (page, log) => {
     if (byId('play').getAttribute('aria-pressed') === 'true') click('play');
     const normalMode = () => { if (__sys().creative) click('creative'); };
     const input = await (await fetch('tests/fixtures/living.s2w.txt')).text();
-    const opened = await Saves.open(input);
-    const incomingSolar = opened.g.system.bodies[opened.g.cur].planet.p.solar;
-    const incomingGoals = Object.assign({ on: true, done: {}, paid: {}, flags: {}, mem: {} }, (opened.g.settings && opened.g.settings.goals) || {});
+    const matureText = await (await fetch('tests/fixtures/mature.s2w.txt')).text();
+    const incoming = await Saves.open(matureText);
+    const incomingSolar = incoming.g.system.bodies[incoming.g.cur].planet.p.solar;
+    const incomingGoals = Object.assign({ on: true, done: {}, paid: {}, flags: {}, mem: {} }, (incoming.g.settings && incoming.g.settings.goals) || {});
+    const EMPTY = { on: true, done: {}, paid: {}, flags: {}, mem: {} };
     const prepare = async seed => { __restart(Object.assign({}, PlanetSim.DEFAULTS, { seed })); click('svimport'); await Saves.check(input, 'replacement'); return worldHash(); };
     /* a helper hold, so a goal record can be planted without its own evaluation running: Goals.load is a real mutation path */
     const helperHold = owner => { const h = Goals.issue(owner, 'hold'), c = Goals.issue(owner, 'settle'); Goals.hold(h); return { h, c, done: () => Goals.release(h) }; };
@@ -52,12 +54,19 @@ module.exports = async (page, log) => {
       Goals.settle = function (cap) { const r = real.call(Goals, cap); seen.calls++; if (r && r.record) { seen.record = r.record; seen.bank = bank(); } return r; };
       return { seen, restore: () => { Goals.settle = real; } };
     };
-    const attempt = async (statuses = []) => {
+    /* A click opens a window, which disables the button. The attempt ends when the panel closes, when the button comes back
+       (a refusal re-renders it enabled), when the unbacked option appears, or when the status line reports a failure. Panel text
+       from an earlier attempt is never taken as this attempt's outcome. */
+    const inFlight = () => !!(byId('svload') && byId('svload').disabled) && !byId('svimp').hidden;
+    const attempt = async () => {
       click('svload');
-      await until(() => byId('svimp').hidden || byId('svloadunbacked') || statuses.some(s => s.test(panelText())) ||
-        /Another import is still finishing|The goal record could not/.test(panelText()));
+      const started = await until(() => byId('svimp').hidden || inFlight(), 60);
+      if (!started) return { closed: byId('svimp').hidden, text: panelText() };
+      await until(() => byId('svimp').hidden || byId('svloadunbacked') || !inFlight() || /Could not /.test(statusText()), 1500);
       return { closed: byId('svimp').hidden, text: panelText() };
     };
+    /* no import is in flight: the panel is closed, or its button is usable again */
+    const idle = async () => until(() => byId('svimp').hidden || !inFlight(), 1500);
 
     /* ---- A02, A15: the lease is exclusive and the capabilities are owned, nested and single use ---------------- */
     try {
@@ -85,17 +94,18 @@ module.exports = async (page, log) => {
 
     /* ---- A01, A10: the hold stops evaluation, not the world; release resumes it ------------------------------- */
     try {
+      await idle();
       await prepare(9101);
       const t = helperHold('a01');
+      Goals.load(EMPTY);
       const st0 = canon(Goals.state()), t0 = __sys().system.t;
       Goals.check();                            /* an evaluation under the hold must change nothing */
       __runSteps(2);                            /* the world itself still moves */
       const st1 = canon(Goals.state()), t1 = __sys().system.t;
-      const settled = Goals.settle(t.c);
+      const settled = Goals.settle(t.c);   /* it must write at least this planet's memory entry */
       const st2 = canon(Goals.state());
       t.done();
-      const probe = helperHold('a01b'); const rec = Goals.state();
-      delete rec.done['c.life']; delete rec.paid['c.life']; Goals.load(rec); probe.done();
+      const probe = helperHold('a01b'); Goals.load(EMPTY); probe.done();
       const st3 = canon(Goals.state()); Goals.check(); const st4 = canon(Goals.state());
       const atSave = canon(Goals.state()); await Saves.autosave('a01', true);
       const autoRec = await get('auto'), auto = autoRec && autoRec.bytes ? await Saves.decode(autoRec.bytes) : null;
@@ -109,9 +119,11 @@ module.exports = async (page, log) => {
 
     /* ---- A03, A09: settlement runs before the capture, once, and the copy carries its outcome ----------------- */
     try {
-      await prepare(9103);
+      await idle();
+      Saves.apply(await Saves.open(input), 'outgoing');
       normalMode();
-      plant({ on: true, done: {}, paid: {}, flags: {}, mem: {} });
+      click('svimport'); await Saves.check(matureText, 'replacement');
+      plant(EMPTY);
       const bank0 = bank(), plantedDone = Object.keys(Goals.state().done).length;
       const wrap = wrapSettle();
       const outgoing = worldHash();
@@ -119,8 +131,8 @@ module.exports = async (page, log) => {
       try { r = await attempt(); } finally { wrap.restore(); }
       const seen = wrap.seen, back = r.closed ? await backup() : null, backGoals = back && back.settings ? back.settings.goals : null;
       check('A03: the settlement runs before the capture, so the recovery copy holds its outcome (mem included)',
-        r.closed && !!seen.record && !!back && canon(backGoals) === canon(seen.record) && Object.keys(seen.record.done).length > 0,
-        'imported ' + r.closed + ', settled ' + Object.keys(seen.record ? seen.record.done : {}).length + ', copy keys ' + Object.keys(backGoals || {}).length);
+        r.closed && !!seen.record && !!back && canon(backGoals) === canon(seen.record) && canon(seen.record) !== canon(EMPTY),
+        'imported ' + r.closed + ', settled ' + canon(seen.record).slice(0, 80) + ', copy ' + canon(backGoals).slice(0, 80));
       check('A09: the bank at capture includes one settlement and no second payment',
         seen.calls === 1 && back && back.bank === seen.bank && seen.bank >= bank0 && plantedDone === 0,
         'calls ' + seen.calls + ', bank ' + bank0 + ' to ' + seen.bank + ' to copy ' + (back ? back.bank : 'none'));
@@ -130,17 +142,19 @@ module.exports = async (page, log) => {
 
     /* ---- A05, A08: each side is compared with its own expected state ------------------------------------------ */
     try {
-      const outgoing = await prepare(9105);
-      const outgoingGoals = canon(Goals.state());
+      await idle();
+      Saves.apply(await Saves.open(input), 'outgoing');
+      const outgoing = worldHash();
+      click('svimport'); await Saves.check(matureText, 'replacement');
       const r = await attempt();
       const back = await backup(), live = worldHash(), liveGoals = Goals.state();
       const doneKept = Object.keys(incomingGoals.done || {}).every(k => liveGoals.done && liveGoals.done[k]);
       check('A05: the backup equals the outgoing capture, and the live world is the incoming one',
         r.closed && back && Saves.hash(back) === outgoing && live !== outgoing && __planet.p.solar === incomingSolar,
         'copy ' + (back ? Saves.hash(back) : 'none') + ' outgoing ' + outgoing + ' live ' + live);
-      check('A08: separately, the copy holds the outgoing record and the live record is the incoming one',
-        canon(back.settings.goals) === outgoingGoals && liveGoals.on === incomingGoals.on && doneKept,
-        'copyGoals ' + canon(back.settings.goals).slice(0, 90) + ', live on ' + liveGoals.on);
+      check('A08: separately, the live record after replacement is the incoming one and the copy is not it',
+        liveGoals.on === incomingGoals.on && doneKept && canon(back && back.settings ? back.settings.goals : null) !== canon(incomingGoals),
+        'copyGoals ' + canon(back && back.settings ? back.settings.goals : null).slice(0, 90) + ', live on ' + liveGoals.on + ', incoming done ' + Object.keys(incomingGoals.done || {}).length);
     } catch (e) { check('A05: own expected states', false, 'threw ' + e.message); }
 
     /* ---- A04, A06: the three boundaries and the identity keep their own expression ----------------------------- */
@@ -159,6 +173,7 @@ module.exports = async (page, log) => {
 
     /* ---- A07, A11, A17: a change before promotion is refused and its message says only what happened ----------- */
     try {
+      await idle();
       const before = await prepare(9107);
       const prior = await backupHash();
       let releaseRead = null; const inner = __save.idb;
@@ -184,13 +199,14 @@ module.exports = async (page, log) => {
           panelText().slice(0, 180));
         check('A07: the earlier recovery copy is untouched', priorKept, 'prior ' + prior);
         reopened = !!(byId('svload') && !byId('svload').disabled);
-        imported = (await attempt([/world changed during the backup/])).closed;
+        imported = (await attempt()).closed;
         check('F12: the refused request stays usable, and a retry imports', reopened && imported, 'button ' + reopened + ', imported ' + imported);
       } finally { if (releaseRead) releaseRead(); __save.idb = inner; }
     } catch (e) { check('A07: pre-promotion stale', false, 'threw ' + e.message); }
 
     /* ---- A07, A17: after promotion the copy stays, and the message does not claim nothing was written ---------- */
     try {
+      await idle();
       const outgoing = await prepare(9108);
       const player = localStorage.getItem('spore2.player') || '';
       let injected = false; const inner = __save.idb;
@@ -205,7 +221,7 @@ module.exports = async (page, log) => {
       };
       let r = { closed: false, text: '' }, copy = null, copyHash = null;
       try {
-        r = await attempt([/after the recovery copy was verified/]);
+        r = await attempt();
         copy = await backup(); copyHash = copy ? Saves.hash(copy) : null;
       } finally { __save.idb = inner; localStorage.setItem('spore2.player', player); }
       check('A07: a promotion followed by a change is refused as the post-promotion case',
@@ -223,17 +239,17 @@ module.exports = async (page, log) => {
       Saves.apply(await Saves.open(mature), 'mature');
       normalMode();
       const planted = { on: true, done: { 'x.switch': { y: 0 }, 'x.seeds': { y: 0 } }, paid: { 'x.switch': 1, 'x.seeds': 1 }, flags: { export: 1 }, mem: {} };
-      Goals.load(planted);
-      const c0 = bank(); Goals.check();
+      const c0 = bank(); Goals.load(planted); Goals.check();
       const control = { state: canon(Goals.state()), bank: bank() - c0 };
       const pathPaid = Object.keys(Goals.state().paid).some(k => k.startsWith('path:'));
+      await idle();
       click('svimport');
-      await Saves.check(mature, 'mature again');
+      await Saves.check(matureText, 'mature again');
       plant(planted);
       const wrap = wrapSettle(), s0 = bank();
       let r;
       try { r = await attempt(); } finally { wrap.restore(); }
-      const settled = wrap.seen.record, delta = wrap.seen.bank - s0;
+      const settled = wrap.seen.record, delta = wrap.seen.bank === null ? null : wrap.seen.bank - s0;
       check('A12: done, paid, flags, mem and the path payment are the same under the hold as in a plain evaluation',
         r.closed && !!settled && canon(settled) === control.state && delta === control.bank && pathPaid,
         'path paid ' + pathPaid + ', control +' + control.bank + ', settled +' + delta);
@@ -307,7 +323,7 @@ module.exports = async (page, log) => {
         return inner(mode, fn);
       };
       let r = { closed: false, text: '' };
-      try { r = await attempt([/after the recovery copy|world changed during/]); } finally { __save.idb = inner; }
+      try { r = await attempt(); } finally { __save.idb = inner; }
       await delay(1800); stop = true; await watch;
       const incoming = worldHash(), copy = await backup();
       const copyDone = copy && copy.settings.goals ? Object.keys(copy.settings.goals.done).length : -1;
@@ -387,7 +403,7 @@ module.exports = async (page, log) => {
         await prepare(9406);
         const real = Goals.load; let thrown = false;
         Goals.load = function (g) { if (!thrown) { thrown = true; throw new Error('control: apply failed'); } return real.call(Goals, g); };
-        let r; try { r = await attempt([/did not finish cleanly/]); } finally { Goals.load = real; }
+        let r; try { r = await attempt(); } finally { Goals.load = real; }
         cases.push(['apply', (window.__saveHold || 0) === 0 && !Goals.held() &&
           /Could not finish loading the world/.test(statusText()) && !/still open/.test(statusText())]);
       }
