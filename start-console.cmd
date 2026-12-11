@@ -13,5 +13,7 @@ if not defined NODEBIN (
   exit /b 1
 )
 start "" cmd /c "timeout /t 3 >nul & start http://127.0.0.1:7700/"
+echo Checking for console updates...
+git pull -q --ff-only
 "%NODEBIN%" courier\server.js
 pause

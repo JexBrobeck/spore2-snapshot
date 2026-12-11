@@ -1,6 +1,6 @@
 # Team console (COURIER-002 v1)
 
-**Start it:** double-click `start-console.cmd`. A window shows the log; the console opens at http://127.0.0.1:7700. Close the log window to stop it.
+**Start it:** double-click `start-console.cmd` (or the Team Console shortcut). It updates itself from GitHub first. A window shows the log; the console opens at http://127.0.0.1:7700. Close the log window to stop it.
 - It needs Node.js (free) and git. It reaches only GitHub.
 - It keeps its own clone and state in `%LOCALAPPDATA%\spore2-courier`, never in this repo.
 

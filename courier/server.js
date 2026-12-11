@@ -66,8 +66,8 @@ function ledger() {
   let t = ''; try { t = fs.readFileSync(path.join(REPO, 'LEDGER.tsv'), 'utf8'); } catch (e) {}
   return t.split('\n').filter(Boolean).map(l => { const [time, event, id, from, to, extra] = l.split('\t'); return { time, event, id, from, to, extra: extra || '' }; });
 }
-function askNone(r) {   // a message whose ASK is "none" (or has no ASK) expects no reply
-  try { const t = fs.readFileSync(path.join(REPO, 'inbox', r.to, r.id + '.txt'), 'utf8'); const a = /^ASK (.*)$/m.exec(t); return !a || /^none\b/i.test(a[1].trim()); } catch (e) { return false; }
+function askNone(r) {   // only an explicit "ASK none" means no reply is expected (ABACUS-F13: a missing ASK still expects one)
+  try { const t = fs.readFileSync(path.join(REPO, 'inbox', r.to, r.id + '.txt'), 'utf8'); const a = /^ASK (.*)$/m.exec(t); return !!a && /^none\b/i.test(a[1].trim()); } catch (e) { return false; }
 }
 function status() {
   const posted = new Map(), delivered = new Set(), answered = new Set();
