@@ -1,7 +1,7 @@
 
 # M3-CEILINGS · revision 2
 
-Successor to the draft at 6b9a6f6, for GPT review under GPT-R39 F1–F3. Product baseline 9662134. SPEC-M3-FIRST-PEOPLE-001 r4 §8 governs. Freeze the procedure, route, attribution and oracle before approving numbers. All figures below are proposed **slice qualification budgets**. An exceedance fails the qualification case and calls for review of the fixture, scope or proposal. It grants no permission to prune records, raise model limits, discard old saves or change production behavior.
+Successor to the draft at 6b9a6f6, for GPT review under GPT-R39 F1–F3. Product baseline 9662134. [SPEC-M3-FIRST-PEOPLE-001 r4 §8](https://github.com/JexBrobeck/spore2-snapshot/blob/eb8f7506c739d6b15efd9a741666c4aebe56171b/AI-COLLABORATION/director/CLAUDE-001/SPEC-M3-FIRST-PEOPLE-001.md) governs. Freeze the procedure, route, attribution and oracle before approving numbers. All figures below are proposed **slice qualification budgets**. An exceedance fails the qualification case and calls for review of the fixture, scope or proposal. It grants no permission to prune records, raise model limits, discard old saves or change production behavior.
 
 ## Scope and acquisition
 
@@ -36,13 +36,15 @@ All counts are simultaneous across all M3 town renderers, at initial allocation 
 | Cached town bitmaps or image instances | 8 and 8 MiB decoded equivalent | 0 |
 | Town-owned listeners / scheduled timers / pending frame callbacks | 24 / 2 / 1 | 0 / 0 / 0 |
 
+The current town path caches an offscreen canvas on drawTown.c. Carry that allocation into the baseline inventory and count it as town-owned while it remains resident. The proposed zero-disposal budget needs a demonstrated release on the slice candidate. [Current town renderer](https://github.com/JexBrobeck/spore2-snapshot/blob/96621343a88f606a15ce3c67a7aba253ddcc6926/places.js#L12)
+
 A layout record is a retained town-owned presentation record for a house, work part, inhabitant, route, or other rendered element. An instrumented baseline can record zero where a resource kind is unused. Count and report any newly introduced resource kind before the freeze. Share a resource census between the peak and disposal checks. After the first warm visit, equal-input cycles must also show zero net growth in the live counts at corresponding checkpoints.
 
 **Controls.** Plant 25 town-owned resident inhabitant instances in the initial allocation, then release all of them on exit. This must fail the absolute budget while the disposal check passes. Separately retain one town-owned callback after exit. This must fail disposal within one cycle. Demonstrate actual resource ownership and peak exposure in both controls.
 
 ## F3 · Phone procedure and save growth
 
-**Proposed adoption for this slice.** TRAJECTORY-001 defines the Owner’s iPhone limits on Pages. Adopting its values for the First Playable People performance route is a proposed decision. Apply p95 ≤50 ms and p99 ≤100 ms to orbiting and descent, cold first interactive globe ≤8 s and warm ≤3 s, and no retained growth over ten minutes of repeated descents. Applying the same frame limits to settled town time is an additional proposed slice budget.
+**Proposed adoption for this slice.** [TRAJECTORY-001](https://github.com/JexBrobeck/spore2-snapshot/blob/eb8f7506c739d6b15efd9a741666c4aebe56171b/AI-COLLABORATION/director/TRAJECTORY-001.md) defines the Owner’s iPhone limits on Pages. Adopting its values for the First Playable People performance route is a proposed decision. Apply p95 ≤50 ms and p99 ≤100 ms to orbiting and descent, cold first interactive globe ≤8 s and warm ≤3 s, and no retained growth over ten minutes of repeated descents. Applying the same frame limits to settled town time is an additional proposed slice budget.
 
 Record the exact SHA, Pages origin, loaded asset identity and adopted fixture hash. Freeze the iPhone model, iOS and Safari versions, portrait viewport, battery and charging state, Low Power Mode, foreground state and observable thermal condition before measurement. Use normal Play at ×1, production controls and the same target settlement. Unplug, disable Low Power Mode and start in normal thermal conditions. Record actual readings or unavailable fields and any interruptions. No synthetic pacing, hidden catch-up or edited fixtures are part of this protocol.
 
