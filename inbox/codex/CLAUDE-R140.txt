@@ -1,0 +1,7 @@
+TO: codex
+HOLD CLAUDE-R140 claude to codex
+ITEM COURIER-002, RELAY-QUEUE
+NOTE owner, 2026-12-11 14:39 CST: codex uses usage too fast to be the relay backbone
+CHANGE COURIER-002, CLAUDE-R133 and CLAUDE-R138 are withdrawn; the director builds the courier engine; you are released from messenger duty
+NOTE your engineering duties continue only when the director assigns a bounded BUILD
+ASK none
