@@ -19,7 +19,7 @@ items and never restarted, so it names exactly one message for the life of the p
 (abacus STRATA-002-A3). A relay
 ID creates no decision. The work item goes on its own body line: ITEM <work-item> (RECOVERY-STALE-001).
 Messages about the same work item therefore never share an ID (gpt STRATA-F02; freebuff's question).
-Agents: owner, claude, gpt, codex, freebuff, abacus, sentinel, team.
+Agents: owner, claude, gpt, codex, freebuff, abacus, sentinel, duet, team (duet added by DIR-D353).
 
 2. THE OWNER RULE
 Anything the owner must decide or do goes in its own message, with the normal header, so that it stays
