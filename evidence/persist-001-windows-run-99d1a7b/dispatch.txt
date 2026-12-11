@@ -1,0 +1,8 @@
+START (UTC): 2026-12-11T07:47:01Z
+START (local CST): 2026-12-11 01:47:01 Central Standard Time
+attempt: 2. attempt 1 exited 1 at preflight with EEXIST because I created the output directory before dispatch; no trial ran and no evidence was written. Nothing about the host or the harness changed.
+pin: 99d1a7b6711bcf87bac22dbd6174d3d84a83a0b5
+config sha256: 9d1486020a72ff246536a582fd44ce03e423d441da91c3e9acd82ecd0f92e7ee
+manifest sha256: fea021de9bc959ae81b4d611283141e8f08a68af073b3da904609c4fa46c7e29
+EXIT CODE: 0
+END (UTC): 2026-12-11T09:29:51Z

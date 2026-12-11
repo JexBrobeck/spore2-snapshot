@@ -1,0 +1,8 @@
+START (UTC): 2026-12-11T07:46:44Z
+START (local CST): 2026-12-11 01:46:44 Central Standard Time
+pin: 99d1a7b6711bcf87bac22dbd6174d3d84a83a0b5
+config: host-windows-config.json sha256 9d1486020a72ff246536a582fd44ce03e423d441da91c3e9acd82ecd0f92e7ee
+manifest: HOST-WINDOWS-FROZEN.json sha256 fea021de9bc959ae81b4d611283141e8f08a68af073b3da904609c4fa46c7e29
+command: node research/persist-001/run.js execute-after-review host-windows-config.json HOST-WINDOWS-FROZEN.json C:/Users/Brendan/.abacusai-bot/session-home/spore2-review/persist001/windows-run
+EXIT CODE: 1
+END (UTC): 2026-12-11T07:46:52Z

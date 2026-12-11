@@ -1,0 +1,13 @@
+{
+  "arm": "desktop",
+  "headless": false,
+  "refreshHz": 60,
+  "browserPath": "C:/Users/Brendan/AppData/Local/ms-playwright/chromium-1255/chrome-win64/chrome.exe",
+  "browserVersion": "159.0.8154.6",
+  "browserArgs": ["--no-first-run", "--no-default-browser-check"],
+  "acceleration": "hardware; ANGLE D3D11 on Intel(R) UHD Graphics 630 (0x00003E92), Direct3D11 vs_5_0 ps_5_0; WebGL 2.0 draw and readPixels returned the cleared colour (51,102,153,255); featureStatus rasterization enabled, gpu_compositing enabled, webgl enabled; not software rasterization, no virtual display",
+  "display": "physical display 1920x1080 at 96 dpi (100 percent scale), BenQ GL2760, 32 bits per pixel, working area 1920x1032; browser window read with viewport null reports screen 1920x1080, inner 929x917, outer 945x1012, devicePixelRatio 1, colour depth 24; measured refresh 60.22, 59.56, 59.50 Hz over three 2 s windows after a 2 s warm-up, median frame gap 16.7 ms",
+  "power": "base scheme Balanced (381b4222-f694-41f0-9685-ff5bb260df2e) with AC overlay Max Performance Overlay (ded574b5-45a0-4f42-8737-46345c09c238); the Windows 11 slider sets the overlay and leaves the base scheme, so the overlay is the power mode in force",
+  "gpu": "two adapters present: Intel(R) UHD Graphics 630 driver 31.0.101.2141 status OK, which is the adapter in use; Radeon RX550/550 Series driver 31.0.21924.61 status Error, not in use; browser also sees Microsoft Basic Render Driver, not in use",
+  "notes": "Dell OptiPlex 3070, Intel Core i5-9500 3.00 GHz, 6 cores and 6 logical processors, 16979660800 bytes RAM, Windows 11 Pro 10.0.26300 build 26300. Session 1, the same session as the logged-in console user; SESSIONNAME Console, CLIENTNAME empty, TermService Stopped, explorer.exe session 1; not a service, not session 0, not remote or virtual. Node v24.23.0 at C:/Users/Brendan/.abacusai-bot/session-home/toolchain/node-v24.23.0-win-x64/node.exe sha256 1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25. Playwright 1.65.2 resolved from outside the checkout at C:/Users/Brendan/.abacusai-bot/session-home/spore2/node_modules. Receipts collected 2026-12-11T05:46:54Z to 05:47:19Z under spore2-review/persist001/host-receipts."
+}
