@@ -91,14 +91,21 @@ function repertoire() {
   return cells.map((_, i) => cells[(i * 17 + 19) % cells.length]);
 }
 
-function compareCheckpoint(a, b, label) {
-  assert(a && b, label + ': checkpoint missing');
-  const left = gunzipSync(fs.readFileSync(a.file));
-  const right = gunzipSync(fs.readFileSync(b.file));
+function verifiedCheckpoint(root, receipt) {
+  assert(receipt && /^[a-z0-9-]+\.canonical\.json\.gz$/.test(receipt.file), 'Invalid relative checkpoint path');
+  assert(/^[a-f0-9]{64}$/.test(receipt.sha256), 'Malformed declared checkpoint digest');
+  const bytes = gunzipSync(fs.readFileSync(path.join(root, receipt.file)));
+  assert.equal(hash(bytes), receipt.sha256, 'Declared checkpoint digest differs from retained bytes');
+  return bytes;
+}
+
+function compareCheckpoint(root, a, b, label) {
+  const left = verifiedCheckpoint(root, a);
+  const right = verifiedCheckpoint(root, b);
   assert(a.sha256 === b.sha256 && left.equals(right), label + ': canonical checkpoint mismatch');
 }
 
-function compare(a, b) {
+function compare(root, a, b) {
   const trajectory = report => report.frames.map(frame => ({
     ...frame, steps: frame.steps.map(({ probe, ...step }) => step)
   }));
@@ -107,7 +114,7 @@ function compare(a, b) {
   assert.equal(a.checkpoints.length, b.checkpoints.length);
   for (const [index, [frame, snapshot]] of a.checkpoints.entries()) {
     assert.equal(frame, b.checkpoints[index][0]);
-    compareCheckpoint(snapshot, b.checkpoints[index][1], 'Purity frame ' + frame);
+    compareCheckpoint(root, snapshot, b.checkpoints[index][1], 'Purity frame ' + frame);
   }
 }
 
@@ -176,7 +183,7 @@ async function withBrowser(chromium, config, url, variant, replay, name, write, 
       const page = await context.newPage();
       const pageId = pages.push(page);
       page.on('pageerror', error => errors.push({ pageId, message: error.message, stack: error.stack }));
-      if (replay) await page.exposeBinding('__persistEvidence', (_, label, canonical) =>
+      await page.exposeBinding('__persistEvidence', (_, label, canonical) =>
         archive(name + '-page' + pageId + '-' + label, canonical));
       await page.addInitScript(browserHarness, { replay, passive, instrumented });
       const served = instrumented ? 'instrumented' : 'original';
@@ -220,7 +227,7 @@ function budgetControl(report, speed) {
   if (speed === 16) assert(report.frames.some(frame => frame.after.dropped > frame.before.dropped), 'No debt-cap drop');
 }
 
-async function purity(page, spec, open, control, partial) {
+async function purity(page, spec, open, control, partial, evidencePath) {
   partial.preparation = await page.evaluate(spec => __persist.prepare(spec), spec);
   partial.main = await page.evaluate(({ schedule, plant }) => __persist.runReplay(schedule, 'main', plant),
     { schedule: replaySchedule(false, control), plant: control });
@@ -231,7 +238,7 @@ async function purity(page, spec, open, control, partial) {
   assert.equal(partial.loaded.close, false);
   if (spec.path === 'roamer') {
     assert(partial.loaded.roamer > 0 && partial.loaded.identityBound, 'Focal Roamer not restored');
-    compareCheckpoint(partial.saved.retained, partial.loaded.retained, 'Reload retained Roamer');
+    compareCheckpoint(evidencePath, partial.saved.retained, partial.loaded.retained, 'Reload retained Roamer');
     partial.continuation = await restored.page.evaluate(schedule =>
       __persist.runReplay(schedule, 'after-reload'), replaySchedule(true));
   } else {
@@ -249,17 +256,63 @@ function frameSummary(intervals) {
     slowShare: intervals.filter(interval => interval > fixture.thresholds.slowFrameMs).length / intervals.length };
 }
 
-async function performanceTrial(page, spec, startupMs, open, desktop, variant, partial) {
+function passiveWorkload(trace, spec) {
+  const { before, after, eligible, rows } = trace.passiveWork;
+  const sampled = trace.passiveIntervals.length;
+  const reasons = [];
+  if (trace.hidden || !before?.visible || !after?.visible) reasons.push('Passive page was hidden');
+  if (!before?.focal || !after?.focal || before.invalidFrame) reasons.push('Passive focal patch changed');
+  if (!sampled || before?.live < spec.count || eligible / sampled < .90)
+    reasons.push('Passive focal population below target');
+  const wallSeconds = (after?.timestamp - before?.timestamp) / 1000;
+  const patchSeconds = after?.patchTime - before?.patchTime;
+  const transactions = after?.transactions - before?.transactions;
+  if (!(wallSeconds > 0 && patchSeconds > 0)) reasons.push('Passive run delivered no simulated patch time');
+  if (spec.path === 'roamer' && !(transactions > 0)) reasons.push('Passive Roamer delivered no transactions');
+  if (spec.path === 'close' && transactions !== 0) reasons.push('Passive close-up advanced the system clock');
+  assert.equal(rows.length, sampled * 9, 'Passive workload samples differ from frame samples');
+  let requested = 0, previousClock = before?.clockLast;
+  for (let i = 0; i < sampled; i++) {
+    const clock = rows[i * 9 + 5];
+    requested += spec.path === 'close'
+      ? Math.min(.1, trace.passiveIntervals[i] / 1000) * (spec.speed === 16 ? 4 : 1.5)
+      : Math.min(.25, Math.max(0, (clock - previousClock) / 1000)) * 4 * spec.speed;
+    previousClock = clock;
+  }
+  const delivered = spec.path === 'close' ? patchSeconds : transactions;
+  const debtChange = after?.debt - before?.debt, droppedSeconds = after?.dropped - before?.dropped;
+  const throughput = requested > 0 && Math.abs(requested - delivered) <= .05 * requested + (spec.path === 'roamer' ? 1 : 0)
+    && (spec.path === 'close' || (debtChange <= 1 && droppedSeconds === 0));
+  return { support: reasons.length === 0, invalidReasons: reasons, evaluations: null, eligible, sampled,
+    wallSeconds, patchSeconds, transactions, requested, delivered, throughput, debtChange, droppedSeconds,
+    deliveredOverClampedTarget: delivered / requested, patchSecondsPerWallSecond: patchSeconds / wallSeconds,
+    transactionsPerWallSecond: transactions / wallSeconds };
+}
+
+function phaseAccounting({ sensing, neighbour, cognition, inclusive, wrapped, evaluations, eligible, steps }) {
+  assert([sensing, neighbour, cognition, inclusive, wrapped].every(value => Number.isFinite(value) && value >= 0),
+    'Phase duration is negative or nonfinite');
+  assert(Number.isSafeInteger(evaluations) && evaluations >= 0 && evaluations === eligible && steps === 1,
+    'Missing or incomplete evaluator/patch coverage');
+  const exclusive = sensing + neighbour + cognition;
+  assert(Number.isFinite(exclusive), 'Exclusive phase sum is not finite');
+  // These intervals are nested on the same clock, so only floating-point summation error is allowed.
+  const tolerance = 16 * Number.EPSILON * Math.max(1, wrapped, inclusive, exclusive) * (evaluations + 1);
+  assert(exclusive <= inclusive + tolerance && inclusive <= wrapped + tolerance,
+    'Exclusive phase sum or inclusive patch time exceeds its enclosing interval');
+  return { residual: inclusive - exclusive, tolerance };
+}
+
+async function performanceTrial(page, spec, startupMs, open, desktop, variant, partial, inactive = false) {
   const passive = variant === 'passive', instrumented = variant === 'instrumented';
   partial.preparation = await page.evaluate(spec => __persist.prepare(spec), spec);
   partial.startupMs = startupMs;
   if (instrumented) partial.timerResolution = await page.evaluate(() => __persist.timerResolution());
-  await page.evaluate(() => __persist.startSample());
+  await page.evaluate(inactive => __persist.startSample(inactive), inactive);
   await page.waitForFunction(() => __persist.sampleDone(), null, { polling: 50, timeout: 45000 });
   const trace = partial.trace = await page.evaluate(() => __persist.result());
   if (passive) {
-    partial.summary = { ...frameSummary([...trace.passiveIntervals]), support: !trace.hidden, evaluations: null,
-      invalidReasons: trace.hidden ? ["Page became hidden"] : [] };
+    partial.summary = { ...frameSummary([...trace.passiveIntervals]), ...passiveWorkload(trace, spec) };
     return partial;
   }
   const frameStats = frameSummary(trace.rows.filter((_, i) => i % 15 === 1));
@@ -268,7 +321,7 @@ async function performanceTrial(page, spec, startupMs, open, desktop, variant, p
   const completed = last[2] - first[2];
   const patchSeconds = last[10] - first[10];
   const patchSteps = (trace.phases.length / 12);
-  let retained = 0, totalPatchMs = 0, sensingMs = 0, neighbourMs = 0, cognitionMs = 0, evaluations = 0;
+  let retained = 0, totalPatchMs = 0, sensingMs = 0, neighbourMs = 0, cognitionMs = 0, evaluations = 0, residualMs = 0, inclusiveProbeMs = 0;
   for (let i = 0; i < trace.phases.length; i += 12) {
     if (trace.phases[i + 2] >= spec.count && trace.phases[i + 3] === 1) retained++;
     sensingMs += trace.phases[i + 4];
@@ -277,8 +330,9 @@ async function performanceTrial(page, spec, startupMs, open, desktop, variant, p
     evaluations += trace.phases[i + 8];
     totalPatchMs += trace.phases[i + 11];
     if (instrumented) {
-      assert.equal(trace.phases[i + 9], 1, "Timing probe missed or duplicated patch step");
-      assert.equal(trace.phases[i + 8], trace.phases[i + 10], "Timing probe lost evaluator coverage");
+      const [sensing, neighbour, cognition, inclusive, evaluations, steps, eligible, wrapped] = trace.phases.slice(i + 4, i + 12);
+      residualMs += phaseAccounting({ sensing, neighbour, cognition, inclusive, wrapped, evaluations, eligible, steps }).residual;
+      inclusiveProbeMs += inclusive;
     }
   }
   const invalidReasons = [];
@@ -303,7 +357,8 @@ async function performanceTrial(page, spec, startupMs, open, desktop, variant, p
   const throughput = requested > 0 && Math.abs(requested - delivered) <= .05 * requested + (spec.path === 'roamer' ? 1 : 0)
     && (spec.path === 'close' || (debtChange <= 1 && droppedSeconds === 0));
   partial.summary = { support, invalidReasons, throughput, ...frameStats, totalPatchMs, sensingMs, neighbourMs, cognitionMs,
-    evaluations: instrumented ? evaluations : null,
+    evaluations: instrumented ? evaluations : null, residualMs: instrumented ? residualMs : null,
+    inclusiveProbeMs: instrumented ? inclusiveProbeMs : null,
     deliveredPerWallSecond: delivered / wallSeconds, deliveredOverClampedTarget: delivered / requested,
     transactionsPerWallSecond: completed / wallSeconds, patchSecondsPerWallSecond: patchSeconds / wallSeconds,
     requested, delivered, clampedMs, patchSteps, wallSeconds, completed, patchSeconds, retained,
@@ -320,9 +375,46 @@ function writeJson(file, value) {
   fs.writeFileSync(file, JSON.stringify(value) + '\n', { flag: 'wx' });
 }
 
+function verifyControls() {
+  const validPhase = { sensing: 1, neighbour: 2, cognition: 3, inclusive: 7, wrapped: 8,
+    evaluations: 10, eligible: 10, steps: 1 };
+  assert.equal(phaseAccounting(validPhase).residual, 1);
+  assert.throws(() => phaseAccounting({ ...validPhase, cognition: 8 }), /exceeds its enclosing interval/);
+  assert.throws(() => phaseAccounting({ ...validPhase, evaluations: null }), /Missing or incomplete evaluator/);
+  assert.throws(() => phaseAccounting({ ...validPhase, neighbour: -1 }), /negative or nonfinite/);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'persist-checkpoint-'));
+  const receipt = { file: 'control.canonical.json.gz', sha256: hash('{"bank":300}') };
+  const file = path.join(root, receipt.file);
+  try {
+    fs.writeFileSync(file, gzipSync('{"bank":300}'));
+    compareCheckpoint(root, receipt, receipt, 'Positive archive control');
+    assert.throws(() => verifiedCheckpoint(root, { ...receipt, sha256: hash('altered declaration') }),
+      /differs from retained bytes/);
+    fs.writeFileSync(file, gzipSync('{"bank":301}'));
+    assert.throws(() => verifiedCheckpoint(root, receipt), /differs from retained bytes/);
+  } finally {
+    fs.rmSync(file, { force: true });
+    fs.rmdirSync(root);
+  }
+  const before = { visible: true, focal: true, live: 16, timestamp: 1000, patchTime: 0,
+    transactions: 0, debt: 0, dropped: 0 };
+  const after = { ...before, timestamp: 1050, patchTime: .075 };
+  const passive = { hidden: false, passiveIntervals: [50], passiveWork: {
+    before, after, eligible: 1, rows: [1050, 16, 1, .075, 0, 0, 0, 0, 1] } };
+  const close = { path: 'close', count: 16, speed: 1 };
+  assert(passiveWorkload(passive, close).support && passiveWorkload(passive, close).throughput);
+  const inactive = passiveWorkload({ ...passive, passiveWork: { ...passive.passiveWork,
+    after: { ...after, patchTime: 0 } } }, close);
+  assert(!inactive.support && inactive.invalidReasons.includes('Passive run delivered no simulated patch time'));
+  const underpopulated = passiveWorkload({ ...passive, passiveWork: { ...passive.passiveWork, eligible: 0 } }, close);
+  assert(!underpopulated.support && underpopulated.invalidReasons.includes('Passive focal population below target'));
+  console.log('PASS phase and archive controls; passive gate accepts active workload and rejects inactive or underpopulated traces');
+}
+
 async function main() {
   const [action, configPath, pinPath, evidencePath] = process.argv.slice(2);
-  assert(['freeze', 'execute-after-review'].includes(action), 'Use freeze or execute-after-review');
+  if (action === 'verify-controls') return verifyControls();
+  assert(['freeze', 'execute-after-review'].includes(action), 'Use verify-controls, freeze or execute-after-review');
   const head = git('rev-parse', 'HEAD').toString().trim();
   assert.equal(git('status', '--porcelain', '--untracked-files=no').toString(), '', 'Tracked worktree must be clean');
   const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
@@ -336,18 +428,20 @@ async function main() {
   const write = (name, value) => writeJson(path.join(evidencePath, name + '.json'), value);
   const archive = (name, canonical) => {
     assert(/^[a-z0-9-]+$/.test(name), 'Unsafe checkpoint evidence label');
-    const file = path.resolve(evidencePath, name + '.canonical.json.gz');
+    const file = name + '.canonical.json.gz';
     const bytes = Buffer.from(canonical);
-    fs.writeFileSync(file, gzipSync(bytes), { flag: 'wx' });
+    fs.writeFileSync(path.join(evidencePath, file), gzipSync(bytes), { flag: 'wx' });
     return { file, sha256: hash(bytes) };
   };
   write('identity', manifest);
+  verifyControls();
   fs.writeFileSync(path.join(evidencePath, 'closeup-original.js'), original);
   fs.writeFileSync(path.join(evidencePath, 'closeup-instrumented.js'), transformed);
   const { chromium } = require('playwright');
   const server = await serve(), url = 'http://127.0.0.1:' + server.address().port;
   const order = repertoire();
   write('order', order);
+  const initialFixtures = [];
   try {
     for (const [index, spec] of order.entries()) {
       const control = spec.path === 'roamer' && spec.speed === 16 && spec.count === 16 && spec.seed === fixture.seeds[0];
@@ -356,28 +450,29 @@ async function main() {
         for (const variant of ['original', 'instrumented']) {
           const name = 'purity-' + index + '-' + variant;
           runs[variant] = await withBrowser(chromium, config, url, variant, true, name, write, archive,
-            (page, startup, open, partial) => purity(page, spec, open, control, partial));
+            (page, startup, open, partial) => purity(page, spec, open, control, partial, evidencePath));
           write(name, runs[variant]);
         }
         const { original: a, instrumented: b } = runs;
-        compareCheckpoint(a.preparation.fixture, b.preparation.fixture, 'Initial fixture');
-        compare(a.main, b.main);
+        compareCheckpoint(evidencePath, a.preparation.fixture, b.preparation.fixture, 'Initial fixture');
+        initialFixtures[index] = a.preparation.fixture;
+        compare(evidencePath, a.main, b.main);
         reconcile(a.main, spec.path, false);
         reconcile(b.main, spec.path, true);
-        compareCheckpoint(a.loaded.state, b.loaded.state, 'Reload off/on');
+        compareCheckpoint(evidencePath, a.loaded.state, b.loaded.state, 'Reload off/on');
         assert.deepEqual(a.saved.state, b.saved.state);
         if (a.continuation) {
-          compareCheckpoint(a.saved.retained, b.saved.retained, 'Pre-save Roamer off/on');
-          compareCheckpoint(a.loaded.retained, b.loaded.retained, 'Restored Roamer off/on');
-          compare(a.continuation, b.continuation);
+          compareCheckpoint(evidencePath, a.saved.retained, b.saved.retained, 'Pre-save Roamer off/on');
+          compareCheckpoint(evidencePath, a.loaded.retained, b.loaded.retained, 'Restored Roamer off/on');
+          compare(evidencePath, a.continuation, b.continuation);
           reconcile(a.continuation, spec.path, false);
           reconcile(b.continuation, spec.path, true);
         }
         if (control) {
           budgetControl(a.main, spec.speed);
-          compareCheckpoint(a.main.planted, b.main.planted, 'Bank plant off/on');
+          compareCheckpoint(evidencePath, a.main.planted, b.main.planted, 'Bank plant off/on');
           assert.notEqual(a.main.checkpoints[0][1].sha256, a.main.planted.sha256, 'Bank plant hash unchanged');
-          assert.throws(() => compareCheckpoint(a.main.checkpoints[0][1], a.main.planted, 'Bank plant'),
+          assert.throws(() => compareCheckpoint(evidencePath, a.main.checkpoints[0][1], a.main.planted, 'Bank plant'),
             /canonical checkpoint mismatch/);
         }
       } catch (error) {
@@ -386,6 +481,15 @@ async function main() {
       }
     }    const desktop = config.arm === 'desktop';
     const summaries = [];
+    const controlSpec = order.find(spec => spec.path === 'close' && spec.speed === 1 && spec.count === 16);
+    const controlName = 'passive-visible-inactive-control';
+    const inactive = await withBrowser(chromium, config, url, 'passive', false, controlName, write, archive,
+      (page, startup, open, partial) => performanceTrial(page, controlSpec, startup, open, false, 'passive', partial, true));
+    write(controlName, inactive);
+    assert(!inactive.trace.hidden && inactive.trace.passiveWork.before.visible &&
+      inactive.trace.passiveWork.before.focal && inactive.trace.passiveWork.before.live === controlSpec.count &&
+      inactive.summary.invalidReasons.includes('Passive run delivered no simulated patch time') && !inactive.summary.support,
+    'Visible inactive passive control was not rejected for zero delivered work');
     for (let repeat = 0; repeat < fixture.repeats; repeat++) {
       for (const [index, spec] of order.entries()) {
         const pair = desktop ? ['passive', 'original'] : ['passive', 'original', 'instrumented'];
@@ -402,10 +506,23 @@ async function main() {
             failed.push({ variant, reason: error.message });
           }
         }
+        const variants = Object.keys(paired);
+        if (variants.length) {
+          const reference = initialFixtures[index];
+          for (const variant of variants) {
+            try {
+              compareCheckpoint(evidencePath, reference, paired[variant].preparation.fixture, 'Real-clock initial fixture');
+            } catch (error) {
+              failed.push({ variant, reason: error.message, stack: error.stack });
+            }
+          }
+        }
+        if (failed.length) write('performance-' + index + '-' + repeat + '-pair-invalid', { spec, failed });
         const base = paired.original?.summary, passive = paired.passive?.summary, timed = paired.instrumented?.summary;
         if (desktop) {
           summaries.push({ ...base, path: spec.path, speed: spec.speed, count: spec.count, seed: spec.seed, repeat,
             p95: passive?.p95 ?? null, slowShare: passive?.slowShare ?? null,
+            passive, throughput: Boolean(base?.throughput && passive?.throughput),
             support: !failed.length && Boolean(base?.support && passive?.support), failed });
         } else {
           const overhead = timed?.totalPatchMs / timed?.patchSteps / (base?.totalPatchMs / base?.patchSteps) - 1;
@@ -428,7 +545,9 @@ async function main() {
           sample.count === fast.count && sample.seed === fast.seed && sample.repeat === fast.repeat);
         const comparable = Boolean(fast.support && normal?.support);
         const faster = comparable && fast.patchSecondsPerWallSecond > normal.patchSecondsPerWallSecond &&
-          (fast.path === 'close' || fast.transactionsPerWallSecond > normal.transactionsPerWallSecond);
+          (fast.path === 'close' || fast.transactionsPerWallSecond > normal.transactionsPerWallSecond) &&
+          fast.passive.patchSecondsPerWallSecond > normal.passive.patchSecondsPerWallSecond &&
+          (fast.path === 'close' || fast.passive.transactionsPerWallSecond > normal.passive.transactionsPerWallSecond);
         rateComparisons.push({ path: fast.path, count: fast.count, seed: fast.seed, repeat: fast.repeat,
           comparable, faster, normal: normal?.deliveredPerWallSecond ?? null, fast: fast.deliveredPerWallSecond ?? null });
         for (const sample of [fast, normal]) if (sample) sample.matchedSpeed = comparable ? faster : null;

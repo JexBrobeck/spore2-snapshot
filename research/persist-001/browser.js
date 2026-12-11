@@ -11,8 +11,8 @@ function browserHarness({ replay, passive, instrumented }) {
   let done = false, hidden = false;
   let budgetCharge = 0, probeEvaluations = 0, probeSteps = 0, firstTransaction = false;
   const widths = new Set();
-  const passiveIntervals = new Float64Array(20000);
-  let passiveCount = 0, passiveStart, passiveEnd, replayPartial, stage = 'initialization';
+  const passiveIntervals = new Float64Array(20000), passiveRows = new Float64Array(20000 * 9);
+  let passiveCount = 0, passiveStart, passiveEnd, passiveBefore, passiveAfter, passiveEligible = 0, replayPartial, stage = 'initialization';
   let activeProbeEligible = 0, activeProbeEvaluations = 0, activeProbeSteps = 0;
 
   const check = (pass, message) => { if (!pass) throw new Error(message); };
@@ -123,7 +123,7 @@ function browserHarness({ replay, passive, instrumented }) {
 
   async function checkpoint(label, plant = false) {
     const sys = __sys();
-    const state = { system: sys.system, selected: sys.sel, bank: sys.bank, creative: sys.creative,
+    const state = { system: sys.system, current: sys.cur, selected: sys.sel, bank: sys.bank, creative: sys.creative,
       owned: sys.owned, roamer: __roamers.get(__planet()) ?? null, patch: sys.patch,
       clock: clockState(), history: Clock.hist, away: Clock.away, patchSteps, patchSeconds };
     // Change the real authoritative bank field on a checkpoint copy, before canonical encoding.
@@ -135,7 +135,9 @@ function browserHarness({ replay, passive, instrumented }) {
     const planet = __planet(), roamer = __roamers.get(planet);
     if (!roamer) return null;
     const substitutes = new Map([[planet, 'focal planet']]);
-    for (const species of planet.animals) substitutes.set(species, 'live lineage:' + species.id);
+    for (const group of ['species', 'fungi', 'animals']) {
+      for (const lineage of planet[group] ?? []) substitutes.set(lineage, 'live lineage:' + group + ':' + lineage.id);
+    }
     // Preserve binding checks separately. An unbound object will serialize as a graph, not a token.
     const retained = { roamer, rng: planet.rs, bindings: { planet: roamer.P === planet,
       patch: roamer.patch?.P === planet } };
@@ -195,7 +197,7 @@ function browserHarness({ replay, passive, instrumented }) {
     check(Clock.speed === spec.speed && Clock.owed === 0 && !clockState().pending.length, 'Unexpected initial clock state');
     if (!passive) observe();
     document.addEventListener('visibilitychange', () => { if (document.hidden) hidden = true; });
-    return { tile, fixture: replay ? await checkpoint("fixture") : null };
+    return { tile, fixture: await checkpoint("fixture") };
   }
 
   function replayFrame(time, charge) {
@@ -233,15 +235,33 @@ function browserHarness({ replay, passive, instrumented }) {
     return replayPartial;
   }
 
+  function passiveState(timestamp) {
+    const current = patch();
+    let live = 0;
+    for (const animal of current?.agents ?? []) if (animal.alive) live++;
+    return { timestamp, live, focal: current === firstPatch, patchTime: current?.t ?? null,
+      transactions: Clock.steps, clockLast: Clock.last, debt: Clock.owed, dropped: Clock.dropped,
+      visible: !document.hidden };
+  }
+
   function pulse(timestamp) {
     if (start === undefined) start = timestamp + spec.warmupMs;
-    if (passiveStart === undefined && timestamp >= start) {
-      passiveStart = timestamp;
-      passiveEnd = timestamp + spec.sampleMs;
-    } else if (passiveStart !== undefined) {
-      check(passiveCount < passiveIntervals.length, 'Passive frame buffer overflow');
-      passiveIntervals[passiveCount++] = timestamp - lastFrame;
-      if (timestamp >= passiveEnd) done = true;
+    if (timestamp >= start) {
+      const state = passiveState(timestamp);
+      passiveAfter = state;
+      if (passiveStart === undefined) {
+        passiveBefore = state;
+        passiveStart = timestamp;
+        passiveEnd = timestamp + spec.sampleMs;
+      } else {
+        check(passiveCount < passiveIntervals.length, 'Passive frame buffer overflow');
+        passiveRows.set([state.timestamp, state.live, Number(state.focal), state.patchTime, state.transactions,
+          state.clockLast, state.debt, state.dropped, Number(state.visible)], passiveCount * 9);
+        passiveIntervals[passiveCount++] = timestamp - lastFrame;
+        if (state.focal && state.live >= spec.count) passiveEligible++;
+        if (!state.focal || !state.visible) passiveBefore.invalidFrame = true;
+        if (timestamp >= passiveEnd) done = true;
+      }
     }
     lastFrame = timestamp;
     if (!done) nativeFrame(pulse);
@@ -283,9 +303,9 @@ function browserHarness({ replay, passive, instrumented }) {
     else play(false);
   }
 
-  function startSample() {
+  function startSample(inactive = false) {
     stage = passive ? "passive frames" : "detailed frames";
-    play(true);
+    play(!inactive);
     nativeFrame(passive ? pulse : sample);
   }
 
@@ -324,6 +344,8 @@ function browserHarness({ replay, passive, instrumented }) {
     ready, prepare, runReplay, startSample, save, load, sampleDone: () => done && (passive || !clockState().pending.length), timerResolution,
     result: () => ({ rows: Array.from(rows.slice(0, rowCount * 15)), phases: Array.from(phaseRows.slice(0, phaseCount * 12)),
       stage, hidden, widths: [...widths], passiveIntervals: Array.from(passiveIntervals.slice(0, passiveCount)),
+      passiveWork: { before: passiveBefore, after: passiveAfter, eligible: passiveEligible,
+        rows: Array.from(passiveRows.slice(0, passiveCount * 9)) },
       replayPartial, activeFrame }),
     probeEligible() {
       if (activeFrame) activeProbeEligible++;
