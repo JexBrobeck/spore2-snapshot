@@ -1,0 +1,263 @@
+#!/usr/bin/env node
+'use strict';
+/* COURIER-002 server, v1 (Director build). One Node process, no packages, no model calls.
+   Serves the console from ../console and the section 4 API on 127.0.0.1:7700.
+   Owner rulings: no API keys, no paid usage, never script or scrape a chat website or app.
+   So in v1 every agent is "manual": the console shows what to carry, the Owner carries it,
+   acknowledges the carry banner (= delivered), and pastes the agent's reply into its pane (= posted).
+
+   Usage: node courier/server.js            (env: COURIER_DATA, COURIER_PORT, COURIER_REMOTE, COURIER_POLL_MS)
+   Private state lives in COURIER_DATA (default: %LOCALAPPDATA%\spore2-courier or ~/.spore2-courier), never in the repo. */
+const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process'), crypto = require('crypto');
+
+const PORT = +(process.env.COURIER_PORT || 7700);
+const REMOTE = process.env.COURIER_REMOTE || 'https://github.com/JexBrobeck/spore2-snapshot.git';
+const POLL = +(process.env.COURIER_POLL_MS || 30000);
+const DATA = process.env.COURIER_DATA || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.'), process.env.LOCALAPPDATA ? 'spore2-courier' : '.spore2-courier');
+const REPO = path.join(DATA, 'queue');            // a private clone with relay/queue checked out
+const STATE = path.join(DATA, 'state.json');      // banners and carry bookkeeping
+const CONSOLE = path.join(__dirname, '..', 'console');
+const BRANCH = 'relay/queue';
+const RAW = 'https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/';
+const AGENTS = ['claude', 'gpt', 'codex', 'freebuff', 'abacus', 'sentinel', 'duet'];
+const ADAPTER = {   // v1: everyone is carried by hand; "self" = the agent can push its own replies
+  claude: 'manual', gpt: 'manual', sentinel: 'manual', duet: 'manual',
+  codex: 'self', freebuff: 'self', abacus: 'self'
+};
+const WHY = {
+  manual: 'carried by the Owner: copy the line, paste into the agent chat, acknowledge; paste the reply here',
+  self: 'carried by the Owner; this agent posts its own reply to the queue'
+};
+
+fs.mkdirSync(DATA, { recursive: true });
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+
+/* ---------- git, always without a shell ---------- */
+function git(args, opt = {}) {
+  const r = cp.spawnSync('git', args, { cwd: opt.cwd || REPO, encoding: opt.buffer ? 'buffer' : 'utf8', maxBuffer: 64 << 20, input: opt.input,
+    env: Object.assign({}, process.env, { GIT_TERMINAL_PROMPT: '0' }) });
+  if (r.status !== 0 && !opt.ok) throw new Error('git ' + args.slice(0, 2).join(' ') + ': ' + String(r.stderr || '').trim().slice(0, 300));
+  return opt.ok ? r : r.stdout;
+}
+function ensureClone() {
+  if (!fs.existsSync(path.join(REPO, '.git'))) {
+    log('cloning', REMOTE, 'into', REPO);
+    git(['clone', '-q', '--no-single-branch', '-b', BRANCH, REMOTE, REPO], { cwd: DATA });
+  }
+}
+function relayJs(args, input) {
+  return cp.spawnSync(process.execPath, [path.join(REPO, 'relay.js'), ...args], { cwd: REPO, encoding: 'utf8', input });
+}
+
+/* ---------- state (private) ---------- */
+let S = { banners: [], seq: 1, carried: {} };
+try { S = Object.assign(S, JSON.parse(fs.readFileSync(STATE, 'utf8'))); } catch (e) {}
+const save = () => { const t = STATE + '.tmp'; fs.writeFileSync(t, JSON.stringify(S, null, 1)); fs.renameSync(t, STATE); };
+const hhmmss = () => new Date().toISOString().slice(11, 19);
+function banner(kind, text, extra) {
+  const key = kind + '|' + text;
+  if (S.banners.some(b => !b.acked && b.key === key)) return;
+  S.banners.push(Object.assign({ id: 'b' + (S.seq++), kind, text, time: hhmmss(), key }, extra || {}));
+  save();
+}
+
+/* ---------- ledger and board ---------- */
+function ledger() {
+  let t = ''; try { t = fs.readFileSync(path.join(REPO, 'LEDGER.tsv'), 'utf8'); } catch (e) {}
+  return t.split('\n').filter(Boolean).map(l => { const [time, event, id, from, to, extra] = l.split('\t'); return { time, event, id, from, to, extra: extra || '' }; });
+}
+function status() {
+  const posted = new Map(), delivered = new Set(), answered = new Set();
+  for (const r of ledger()) {
+    if (r.event === 'posted') posted.set(r.id + '>' + r.to, r);
+    else if (r.event === 'delivered') delivered.add(r.id + '>' + r.to);
+    else if (r.event === 'answered') answered.add(r.id);
+  }
+  const waiting = [], expecting = [];
+  for (const [k, r] of posted) {
+    if (!delivered.has(k)) waiting.push(r);
+    else if (!answered.has(r.id) && r.to !== 'owner') expecting.push(r);
+  }
+  return { waiting, expecting };
+}
+function board() {
+  const { waiting, expecting } = status();
+  const agents = [];
+  for (const a of AGENTS.concat('owner')) {
+    const w = waiting.filter(r => r.to === a);
+    if (w.length) agents.push({ name: a, waiting: w.map(r => ({ id: r.id, from: r.from, time: r.time.slice(11, 19), link: RAW + 'inbox/' + a + '/' + r.id + '.txt' })) });
+  }
+  return { agents, replyExpected: expecting.map(r => ({ id: r.id, from: r.from, to: r.to, time: r.time.slice(11, 19) })) };
+}
+
+/* One carry banner per undelivered item. Acknowledging it records "delivered" (the Owner says: I pasted it). */
+function carryBanners() {
+  const { waiting } = status();
+  for (const r of waiting) {
+    if (r.to === 'claude') { banner('director', `Director has mail: ${r.id} from ${r.from}. Tell the Director "relay" (the Director reads the queue in git).`, { carry: { id: r.id, to: r.to } }); continue; }
+    if (r.to === 'owner') { banner('owner', `Message for you: ${r.id} from ${r.from}. Read it: ${RAW}inbox/owner/${r.id}.txt`, { carry: { id: r.id, to: r.to } }); continue; }
+    const tail = ADAPTER[r.to] === 'self' ? ' Post your reply with relay.js post and push.' : '';
+    banner('carry', `Carry ${r.id} to ${r.to}. Paste into the ${r.to} chat: You have mail. Read it in full and reply in STRATA-002: ${RAW}inbox/${r.to}/${r.id}.txt${tail}`, { carry: { id: r.id, to: r.to } });
+  }
+}
+
+/* ---------- sync with the remote ---------- */
+let busy = Promise.resolve();
+const serial = fn => (busy = busy.then(fn, fn));   // one git operation at a time (GPT-R47 F5)
+function sync() {
+  const r = git(['fetch', '-q', '--prune', 'origin'], { ok: true });
+  if (r.status !== 0) { banner('git', 'Cannot reach GitHub: ' + String(r.stderr).trim().slice(0, 160)); return false; }
+  const ff = git(['merge', '-q', '--ff-only', 'origin/' + BRANCH], { ok: true });
+  if (ff.status !== 0) { banner('git', 'The local queue has diverged from GitHub. Nothing was overwritten. Tell the Director.'); return false; }
+  carryBanners();
+  return true;
+}
+
+/* Publish: run relay.js on top of the current remote, commit, push, verify with ls-remote.
+   If someone pushed in between, start again from the new remote once (never rebase, never force). */
+function publish(argv, input, msg) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!sync()) return { ok: false, why: 'sync failed' };
+    const r = relayJs(argv, input);
+    if (r.status !== 0) { git(['checkout', '-q', '--', '.'], { ok: true }); git(['clean', '-qfd', 'inbox'], { ok: true }); return { ok: false, why: (r.stdout + r.stderr).trim() }; }
+    git(['add', '-A']);
+    git(['-c', 'user.name=Second Spore courier', '-c', 'user.email=courier@localhost', 'commit', '-q', '-m', msg]);
+    const head = git(['rev-parse', 'HEAD']).trim();
+    const p = git(['push', '-q', 'origin', BRANCH], { ok: true });
+    if (p.status === 0) {
+      const remote = git(['ls-remote', 'origin', 'refs/heads/' + BRANCH]).split('\t')[0];
+      if (remote !== head) { banner('git', `Push of ${msg} could not be verified (remote ${remote.slice(0, 7)}, local ${head.slice(0, 7)}).`); return { ok: false, why: 'unverified push' }; }
+      return { ok: true, out: r.stdout.trim(), head };
+    }
+    git(['reset', '-q', '--hard', 'origin/' + BRANCH]);   // drop only our unpushed commit; it is rebuilt from the input
+  }
+  banner('git', `Could not publish (${msg}): GitHub kept moving. Nothing was lost; try again.`);
+  return { ok: false, why: 'push rejected twice' };
+}
+
+/* ---------- checks before anything is posted (GPT-R47 F4) ---------- */
+const SECRET = [/\bsk-[A-Za-z0-9_-]{16,}/, /\bgh[pousr]_[A-Za-z0-9]{20,}/, /\bgithub_pat_[A-Za-z0-9_]{20,}/, /\bAKIA[0-9A-Z]{16}\b/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/, /\bxox[baprs]-[A-Za-z0-9-]{10,}/, /\bAIza[0-9A-Za-z_-]{30,}/];
+function checkReply(agent, text) {
+  if (text.length > 200000) return 'too long';
+  if (SECRET.some(re => re.test(text))) return 'it looks like it contains a password, key or token. Nothing was posted. Remove it in the agent chat and paste again.';
+  const heads = [...text.replace(/\*\*/g, '').matchAll(/^[A-Z]+ (\S+) (\S+) to (\S+)\s*$/gm)];
+  if (!heads.length) return 'no STRATA-002 header line found (for example "REVIEW GPT-R47 gpt to claude").';
+  for (const h of heads) if (h[2] !== agent) return `this pane is ${agent}, but the message says it is from ${h[2]} (${h[1]}). Paste it into the ${h[2]} pane.`;
+  return null;
+}
+
+/* ---------- transcripts: the queue messages to and from one agent ---------- */
+function transcript(agent) {
+  const rows = ledger().filter(r => r.event === 'posted' && (r.from === agent || r.to === agent));
+  return { agent, messages: rows.slice(-60).map(r => {
+    let text = ''; try { text = fs.readFileSync(path.join(REPO, 'inbox', r.to, r.id + '.txt'), 'utf8'); } catch (e) { text = '(file missing)'; }
+    return { dir: r.from === agent ? 'out' : 'in', time: r.time.slice(11, 19), id: r.id, text };
+  }) };
+}
+
+/* ---------- read-only repo browser ---------- */
+const okRef = s => /^[A-Za-z0-9][A-Za-z0-9._/-]{0,200}$/.test(s) && !s.includes('..') && !s.includes('//');
+const okPath = s => s === '' || (/^[^\0\\:*?"<>|]{1,400}$/.test(s) && !s.split('/').some(p => p === '..' || p === '.' || p === '') && !s.startsWith('/'));
+const refOf = r => r && r !== 'HEAD' ? 'origin/' + r : 'origin/' + BRANCH;
+function branches() {
+  const out = git(['for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin']).split('\n').filter(b => b && b !== 'origin/HEAD' && b !== 'origin').map(b => b.replace(/^origin\//, ''));
+  return { branches: out.map(name => ({ name, current: name === BRANCH })), head: BRANCH };
+}
+function tree(ref, p) {
+  const out = git(['ls-tree', '-l', refOf(ref) + ':' + p]);
+  return { ref, path: p, entries: out.split('\n').filter(Boolean).map(l => { const m = /^\S+ (\S+) \S+\s+(\S+)\t(.*)$/.exec(l); return m ? { name: m[3], kind: m[1] === 'tree' ? 'dir' : 'file', size: m[2] === '-' ? 0 : +m[2] } : null; }).filter(Boolean) };
+}
+function file(ref, p) {
+  const size = +git(['cat-file', '-s', refOf(ref) + ':' + p]).trim();
+  if (size > 2 << 20) return { ref, path: p, size, text: '(file is ' + size + ' bytes; too large to show here)' };
+  const buf = git(['show', refOf(ref) + ':' + p], { buffer: true });
+  const bin = buf.includes(0);
+  return { ref, path: p, size, text: bin ? '(binary file, ' + size + ' bytes)' : buf.toString('utf8') };
+}
+function commits(ref) {
+  const out = git(['log', '-n', '50', '--format=%h%x09%cI%x09%an%x09%s', refOf(ref)]);
+  return { ref, commits: out.split('\n').filter(Boolean).map(l => { const [sha, time, author, subject] = l.split('\t'); return { sha, time: time.slice(0, 16).replace('T', ' '), author, subject }; }) };
+}
+
+/* ---------- http ---------- */
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png' };
+const HOSTS = new Set(['127.0.0.1:' + PORT, 'localhost:' + PORT]);
+function send(res, code, obj, type) {
+  const body = type ? obj : JSON.stringify(obj);
+  res.writeHead(code, { 'content-type': type || 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY',
+    'content-security-policy': "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" });
+  res.end(body);
+}
+function readBody(req) {
+  return new Promise((ok, bad) => { let n = 0; const c = []; req.on('data', d => { n += d.length; if (n > 400000) { bad(new Error('too large')); req.destroy(); } else c.push(d); }); req.on('end', () => ok(Buffer.concat(c).toString('utf8'))); req.on('error', bad); });
+}
+const server = http.createServer(async (req, res) => {
+  try {
+    if (!HOSTS.has(req.headers.host || '')) return send(res, 403, { error: 'wrong host' });        // DNS rebinding
+    const u = new URL(req.url, 'http://127.0.0.1'), p = u.pathname, q = k => u.searchParams.get(k) || '';
+    if (req.method === 'POST') {                                                                    // cross-site submission
+      const o = req.headers.origin;
+      if (o && !HOSTS.has(o.replace(/^https?:\/\//, ''))) return send(res, 403, { error: 'wrong origin' });
+      if (!/^application\/json/.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'json only' });
+    }
+    if (req.method === 'GET' && !p.startsWith('/api/')) {
+      const f = p === '/' ? 'index.html' : p.slice(1);
+      if (!/^[A-Za-z0-9._/-]+$/.test(f) || f.includes('..')) return send(res, 404, 'not found', 'text/plain');
+      const full = path.join(CONSOLE, f);
+      if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return send(res, 404, 'not found', 'text/plain');
+      return send(res, 200, fs.readFileSync(full), TYPES[path.extname(f)] || 'application/octet-stream');
+    }
+    if (req.method === 'GET') {
+      if (p === '/api/board') return send(res, 200, board());
+      if (p === '/api/history') { const after = q('after'); return send(res, 200, { rows: ledger().filter(r => !after || r.time > after).reverse().map(r => Object.assign({}, r, { time: r.time.slice(11, 19), date: r.time.slice(0, 10) })), messages: {} }); }
+      if (p === '/api/agents') {
+        const last = {}; for (const r of ledger()) { if (r.from) last[r.from] = r.time; if (r.to && r.to !== '-') last[r.to] = r.time; }
+        return send(res, 200, AGENTS.map(a => ({ name: a, adapter: ADAPTER[a], available: { ok: false, why: a === 'claude' ? 'the Director reads the queue in git; tell the Director "relay"' : WHY[ADAPTER[a]] }, lastActivity: (last[a] || '').slice(11, 16) })));
+      }
+      if (p === '/api/banners') return send(res, 200, S.banners.filter(b => !b.acked).map(({ id, kind, text, time }) => ({ id, kind, text, time })));
+      let m;
+      if ((m = /^\/api\/agent\/([a-z]+)\/transcript$/.exec(p)) && AGENTS.includes(m[1])) return send(res, 200, transcript(m[1]));
+      if (p === '/api/repo/branches') return send(res, 200, branches());
+      if (p.startsWith('/api/repo/')) {
+        const ref = q('ref'), fp = q('path').replace(/^\/+|\/+$/g, '');
+        if (ref && !okRef(ref)) return send(res, 400, { error: 'bad ref' });
+        if (!okPath(fp)) return send(res, 400, { error: 'bad path' });
+        if (p === '/api/repo/tree') return send(res, 200, tree(ref || BRANCH, fp));
+        if (p === '/api/repo/file') return send(res, 200, file(ref || BRANCH, fp));
+        if (p === '/api/repo/log') return send(res, 200, commits(ref || BRANCH));
+      }
+      return send(res, 404, { error: 'no such path' });
+    }
+    if (req.method === 'POST') {
+      const body = JSON.parse(await readBody(req) || '{}');
+      let m;
+      if ((m = /^\/api\/banner\/([a-z0-9]+)\/ack$/.exec(p))) {
+        const b = S.banners.find(x => x.id === m[1]);
+        if (!b) return send(res, 404, { error: 'no such banner' });
+        if (b.carry && (b.kind === 'carry' || b.kind === 'owner')) {
+          const r = await serial(() => publish(['deliver', b.carry.id, b.carry.to], undefined, `relay: ${b.carry.id} delivered to ${b.carry.to} (owner)`));
+          if (!r.ok) return send(res, 409, { ok: false, error: r.why });
+        }
+        b.acked = true; save();
+        return send(res, 200, { ok: true, id: b.id });
+      }
+      if ((m = /^\/api\/agent\/([a-z]+)\/say$/.exec(p)) && AGENTS.includes(m[1])) {
+        const agent = m[1], text = String(body.text || '').replace(/\r\n/g, '\n');
+        if (agent === 'claude') return send(res, 400, { posted: false, error: 'The Director reads and writes the queue directly. Paste Director messages to the Director chat instead.' });
+        const why = checkReply(agent, text);
+        if (why) return send(res, 400, { posted: false, error: why });
+        const r = await serial(() => publish(['post', '-'], text, `relay: reply from ${agent} (owner paste)`));
+        if (!r.ok) return send(res, 400, { posted: false, error: r.why });
+        log('posted', r.out.replace(/\n/g, '; '));
+        return send(res, 200, { posted: true, lint: 'clean', result: r.out, commit: r.head, agent });
+      }
+      return send(res, 404, { error: 'no such path' });
+    }
+    send(res, 405, { error: 'method' });
+  } catch (e) { send(res, 500, { error: String(e.message || e).slice(0, 400) }); }
+});
+
+ensureClone();
+serial(sync);
+setInterval(() => serial(sync), POLL);
+server.listen(PORT, '127.0.0.1', () => log(`console at http://127.0.0.1:${PORT}  (private data: ${DATA})`));

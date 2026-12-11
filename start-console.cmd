@@ -1,0 +1,17 @@
+@echo off
+rem Second Spore team console. Double-click to start; close this window to stop.
+cd /d "%~dp0"
+set "NODEBIN="
+where node >nul 2>nul && set "NODEBIN=node"
+if not defined NODEBIN if defined NODE_EXE set "NODEBIN=%NODE_EXE%"
+if not defined NODEBIN (
+  echo.
+  echo Node.js is not installed, so the console cannot start.
+  echo Install the free LTS version from https://nodejs.org, then double-click this file again.
+  echo.
+  pause
+  exit /b 1
+)
+start "" cmd /c "timeout /t 3 >nul & start http://127.0.0.1:7700/"
+"%NODEBIN%" courier\server.js
+pause
