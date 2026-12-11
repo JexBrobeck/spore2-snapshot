@@ -12,6 +12,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html, body {
   margin: 0;
@@ -84,6 +85,21 @@ html, body {
   padding: 6px 10px;
   font-size: 12px;
 }
+
+.bannerActs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bannerActs .btn.ghost { color: var(--redText); border-color: #b74855; }
+.banners .more { justify-self: start; }
+
+.offscreen {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.sayLabel { margin: 0; font-size: 13px; font-weight: 600; color: var(--text); }
 
 .banners { display: grid; gap: 8px; padding: 0 14px; }
 .banners:not(:empty) { padding: 10px 14px 0; }

@@ -20,8 +20,10 @@
     file: null,
     log: [],
     timer: null,
-    busy: false
+    showAllBanners: false,
+    offline: false
   };
+  var BANNER_LIMIT = 5;
 
   var $ = function (id) { return document.getElementById(id); };
   var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -67,9 +69,15 @@
     }
     return fetch(path, opt).then(function (r) {
       return r.text().then(function (t) {
-        if (!r.ok) throw new Error(path + ' -> ' + r.status + ' ' + t.slice(0, 200));
+        var body = null;
+        if (t) { try { body = JSON.parse(t); } catch (e) { body = null; } }
+        if (!r.ok) {
+          var why = (body && (body.error || body.why)) || t.slice(0, 200) || ('status ' + r.status);
+          throw new Error(why);
+        }
         if (!t) return {};
-        try { return JSON.parse(t); } catch (e) { throw new Error(path + ' did not return JSON'); }
+        if (body === null) throw new Error(path + ' did not return JSON');
+        return body;
       });
     });
   }
@@ -78,18 +86,22 @@
 
   var MOCK = {
     banners: [
-      { id: 'b1', kind: 'owner', text: 'Director has mail: CLAUDE-R141 is TO owner.', time: '20:52:10' },
-      { id: 'b2', kind: 'lint', text: 'strata-lint refused ABACUS-R9: message 1 line 4 has no verb.', time: '20:47:02' },
-      { id: 'b3', kind: 'adapter', text: 'Adapter gpt is unavailable: codex-cli is not signed in.', time: '20:31:44' }
+      { id: 'b1', kind: 'carry', time: '20:56:02', text: 'Carry CLAUDE-R134 to freebuff. Paste into the freebuff chat: You have mail. Read it in full and reply in STRATA-002: https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/inbox/freebuff/CLAUDE-R134.txt Post your reply with relay.js post and push.' },
+      { id: 'b2', kind: 'carry', time: '20:55:41', text: 'Carry CLAUDE-R137 to gpt. Paste into the gpt chat: You have mail. Read it in full and reply in STRATA-002: https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/inbox/gpt/CLAUDE-R137.txt' },
+      { id: 'b3', kind: 'director', time: '20:55:09', text: 'Director has mail: CLAUDE-R141 from claude. Tell the Director "relay" (the Director reads the queue in git).' },
+      { id: 'b4', kind: 'owner', time: '20:54:20', text: 'Message for you: CLAUDE-R140 from owner. Read it: https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/inbox/owner/CLAUDE-R140.txt' },
+      { id: 'b5', kind: 'git', time: '20:51:10', text: 'Cannot reach GitHub: fatal: unable to access the remote. The queue is unchanged.' },
+      { id: 'b6', kind: 'lint', time: '20:47:02', text: 'strata-lint refused ABACUS-R9: message 1 line 4 has no verb.' },
+      { id: 'b7', kind: 'git', time: '20:44:31', text: 'Push of relay: reply from abacus could not be verified.' }
     ],
     agents: [
-      { name: 'gpt', adapter: 'codex-cli', available: { ok: true, why: '' }, lastActivity: '20:40' },
-      { name: 'codex', adapter: 'codex-cli', available: { ok: true, why: '' }, lastActivity: '20:38' },
-      { name: 'claude', adapter: 'manual', available: { ok: false, why: 'manual: the Director reads the queue in git' }, lastActivity: '20:39' },
-      { name: 'freebuff', adapter: 'manual', available: { ok: false, why: 'manual: app not chosen' }, lastActivity: '20:36' },
-      { name: 'sentinel', adapter: 'manual', available: { ok: false, why: 'manual: app not chosen' }, lastActivity: '20:40' },
-      { name: 'abacus', adapter: 'manual', available: { ok: false, why: 'manual: app not chosen' }, lastActivity: '20:35' },
-      { name: 'duet', adapter: 'manual', available: { ok: false, why: 'manual: app not chosen' }, lastActivity: '' }
+      { name: 'claude', adapter: 'manual', available: { ok: false, why: 'the Director reads the queue in git; tell the Director "relay"' }, lastActivity: '20:39' },
+      { name: 'gpt', adapter: 'manual', available: { ok: false, why: 'carried by the Owner: copy the line, paste into the agent chat, acknowledge; paste the reply here' }, lastActivity: '20:40' },
+      { name: 'codex', adapter: 'self', available: { ok: false, why: 'carried by the Owner; this agent posts its own reply to the queue' }, lastActivity: '20:38' },
+      { name: 'freebuff', adapter: 'self', available: { ok: false, why: 'carried by the Owner; this agent posts its own reply to the queue' }, lastActivity: '20:36' },
+      { name: 'abacus', adapter: 'self', available: { ok: false, why: 'carried by the Owner; this agent posts its own reply to the queue' }, lastActivity: '20:35' },
+      { name: 'sentinel', adapter: 'manual', available: { ok: false, why: 'carried by the Owner: copy the line, paste into the agent chat, acknowledge; paste the reply here' }, lastActivity: '20:40' },
+      { name: 'duet', adapter: 'manual', available: { ok: false, why: 'carried by the Owner: copy the line, paste into the agent chat, acknowledge; paste the reply here' }, lastActivity: '' }
     ],
     board: {
       agents: [
@@ -166,6 +178,10 @@
     if (/^\/api\/agent\/[^/]+\/say$/.test(p)) {
       var who = decodeURIComponent(p.split('/')[3]);
       var text = (body && body.text) || '';
+      if (who === 'claude') return { posted: false, error: 'The Director reads and writes the queue directly. Paste Director messages to the Director chat instead.' };
+      var hdr = /^([A-Z]+) (\S+) (\S+) to (\S+)\s*$/m.exec(text);
+      if (!hdr) return { posted: false, error: 'no STRATA-002 header line found (for example "REVIEW GPT-R47 gpt to claude").' };
+      if (hdr[3] !== who) return { posted: false, error: 'this pane is ' + who + ', but the message says it is from ' + hdr[3] + '.' };
       mockSay.push({ agent: who, dir: 'out', time: 'now', text: text });
       return { posted: true, lint: 'clean (mock)', id: 'MOCK-SAY', mock: true, agent: who };
     }
@@ -187,21 +203,76 @@
 
   /* ---------- banners ---------- */
 
+  function bannerRank(b) {
+    if (b.kind === 'carry') return 0;
+    if (b.kind === 'director') return 1;
+    return 2;
+  }
+
+  /* The carry text after "Paste into the <agent> chat:" is the part the Owner copies. */
+  function carryText(text) {
+    var t = String(text || '');
+    var m = /Paste into the \S+ chat:\s*/.exec(t);
+    return m ? t.slice(m.index + m[0].length) : t;
+  }
+
+  function legacyCopy(text) {
+    var t = document.createElement('textarea');
+    t.className = 'offscreen';
+    t.value = text;
+    t.setAttribute('readonly', '');
+    document.body.appendChild(t);
+    t.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(t);
+    return ok;
+  }
+
+  function copyText(text, btn) {
+    var say = function (ok) {
+      btn.textContent = ok ? 'Copied' : 'Copy failed';
+      setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(true); }, function () { say(legacyCopy(text)); });
+    } else {
+      say(legacyCopy(text));
+    }
+  }
+
   function renderBanners() {
     var box = clear($('banners'));
-    state.banners.forEach(function (b) {
-      var row = el('div', 'banner');
+    var all = state.banners.slice().sort(function (a, b) { return bannerRank(a) - bannerRank(b); });
+    var shown = state.showAllBanners ? all : all.slice(0, BANNER_LIMIT);
+    shown.forEach(function (b) {
+      var row = el('div', 'banner ' + (b.kind || 'note'));
       row.setAttribute('role', 'status');
       var what = el('div', 'what');
       what.appendChild(el('span', 'kind', (b.kind || 'note') + (b.time ? ' at ' + b.time : '')));
       what.appendChild(el('span', 'text', b.text || ''));
+      var acts = el('div', 'bannerActs');
+      if (b.kind === 'carry') {
+        var cp = el('button', 'btn ghost small', 'Copy');
+        cp.type = 'button';
+        cp.title = 'Copy only the line to paste into the agent chat';
+        cp.addEventListener('click', function () { copyText(carryText(b.text), cp); });
+        acts.appendChild(cp);
+      }
       var ack = el('button', 'btn ack', 'Acknowledge');
       ack.type = 'button';
       ack.addEventListener('click', function () { ackBanner(b.id, ack); });
+      acts.appendChild(ack);
       row.appendChild(what);
-      row.appendChild(ack);
+      row.appendChild(acts);
       box.appendChild(row);
     });
+    if (all.length > BANNER_LIMIT) {
+      var more = el('button', 'btn ghost small more', state.showAllBanners ? 'Show fewer' : 'Show ' + (all.length - BANNER_LIMIT) + ' more');
+      more.type = 'button';
+      more.addEventListener('click', function () { state.showAllBanners = !state.showAllBanners; renderBanners(); });
+      box.appendChild(more);
+    }
   }
 
   function ackBanner(id, btn) {
@@ -231,8 +302,8 @@
       b.type = 'button';
       b.setAttribute('aria-current', a.name === state.agent ? 'true' : 'false');
       b.appendChild(el('span', 'name', a.name));
-      var ok = a.available && a.available.ok;
-      var sub = (a.adapter || '?') + ' · ' + (ok ? 'available' : 'manual') + (a.lastActivity ? ' · ' + a.lastActivity : '');
+      var sub = (a.adapter || '?') + ' · ' + (a.adapter === 'self' ? 'posts its own replies' : 'carried by the owner') +
+        (a.lastActivity ? ' · ' + a.lastActivity : '');
       b.appendChild(el('span', 'sub', sub));
       b.addEventListener('click', function () { openAgent(a.name); });
       li.appendChild(b);
@@ -245,8 +316,8 @@
     renderAgents();
     $('paneTitle').textContent = name;
     var a = state.agents.filter(function (x) { return x.name === name; })[0] || {};
-    var ok = a.available && a.available.ok;
-    $('paneMeta').textContent = (a.adapter || '?') + (a.available && a.available.why ? ' · ' + a.available.why : (ok ? ' · available' : ''));
+    $('paneMeta').textContent = (a.adapter || '?') + (a.available && a.available.why ? ' · ' + a.available.why : '');
+    applySayLabel(name, a.adapter);
     $('sayBtn').disabled = false;
     var box = clear($('transcript'));
     box.appendChild(el('p', 'empty', 'Loading transcript…'));
@@ -256,6 +327,25 @@
     }).catch(function (e) {
       clear($('transcript')).appendChild(el('p', 'err', 'Transcript failed: ' + e.message));
     });
+  }
+
+  /* The type box tells the truth about who carries the reply: only a manual agent needs a paste. */
+  function applySayLabel(name, adapter) {
+    var form = $('sayForm'), hint = $('sayHint'), box = $('sayText');
+    if (name === 'claude') {
+      form.hidden = true;
+      hint.textContent = 'The Director reads and writes the queue in git. Tell the Director "relay" to carry a message.';
+      return;
+    }
+    form.hidden = false;
+    if (adapter === 'self') {
+      $('sayLabel').textContent = 'This agent posts its own replies.';
+      box.placeholder = 'Only if you must post for it: paste the full STRATA reply here.';
+    } else {
+      $('sayLabel').textContent = 'Paste ' + name + "'s reply here";
+      box.placeholder = 'Paste the agent reply exactly. Only a STRATA message is posted.';
+    }
+    hint.textContent = '';
   }
 
   function renderTranscript() {
@@ -278,8 +368,13 @@
     $('sayBtn').disabled = true;
     $('sayHint').textContent = 'Sending…';
     api(PATHS.say(name), { text: text }).then(function (r) {
-      $('sayText').value = '';
       $('sayBtn').disabled = false;
+      if (r && r.error) {
+        $('sayHint').textContent = 'Not posted: ' + r.error;
+        pushBanner('say', 'Your message to ' + name + ' was not posted: ' + r.error);
+        return;
+      }
+      $('sayText').value = '';
       var clean = /^clean/.test(r && r.lint ? r.lint : '');
       $('sayHint').textContent = (r && r.mock ? 'mock: nothing was sent. ' : '') +
         (clean ? 'Lint clean, queued as ' + (r.id || '?') + '.' : 'Lint refused: ' + ((r && r.lint) || 'no lint result') + '. The text is not in the queue.');
@@ -373,8 +468,8 @@
     root.type = 'button';
     root.addEventListener('click', function () { loadTree(''); });
     p.appendChild(root);
-    p.appendChild(document.createTextNode(' / '));
     var parts = state.path ? state.path.split('/') : [];
+    if (parts.length) p.appendChild(document.createTextNode(' / '));
     var acc = '';
     parts.forEach(function (seg, i) {
       acc = acc ? acc + '/' + seg : seg;
@@ -501,7 +596,10 @@
     return api(PATHS.agents()).then(function (r) {
       state.agents = Array.isArray(r) ? r : (r && r.agents) || [];
       renderAgents();
-      if (!state.agent && state.agents.length) openAgent(state.agents[0].name);
+      if (!state.agent && state.agents.length) {
+        var pick = state.agents.filter(function (x) { return x.name !== 'claude'; })[0] || state.agents[0];
+        openAgent(pick.name);
+      }
     }).catch(function (e) {
       clear($('agentList')).appendChild(el('li', 'err', 'Agents failed: ' + e.message));
     });
@@ -531,9 +629,9 @@
   }
 
   function setMode() {
-    $('modeTag').textContent = state.mock ? 'mock data' : 'live';
+    $('modeTag').textContent = state.mock ? 'mock data' : (state.offline ? 'no api' : 'live');
     var dot = $('modeDot');
-    dot.className = 'dot ' + (state.mock ? 'mock' : 'live');
+    dot.className = 'dot ' + (state.mock ? 'mock' : (state.offline ? 'off' : 'live'));
     $('mockBtn').setAttribute('aria-pressed', state.mock ? 'true' : 'false');
     $('mockBtn').textContent = state.mock ? 'Use live API' : 'Mock data';
   }
@@ -588,9 +686,10 @@
     });
 
     probe().then(function (ok) {
+      state.offline = !ok;
       if (!ok) {
-        state.mock = true;
-        pushBanner('api', 'The API did not answer, so this page shows mock data. Start the courier, then press Refresh.');
+        state.mock = false;
+        pushBanner('api', 'The API did not answer. Start the courier with node courier/server.js, then press Refresh. No sample data is shown.');
       }
       loadAll();
     });
