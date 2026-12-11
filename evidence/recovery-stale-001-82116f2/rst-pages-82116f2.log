@@ -1,0 +1,12 @@
+Spore 2 tests — full + pages
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/home/claude/tools/n24/node_modules/node/bin/node","nodeBinarySha256":"20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7","qualified":true,"mismatch":null}
+ok page  v_save_safety_recovery       9 passed  0 failed  4.7 s
+ok page  v_b47                       11 passed  0 failed  16.0 s
+ok page  v_save_safety_recovery (desktop)   9 passed  0 failed  5.0 s
+
+Test                              Result  Passed Failed  Time
+page v_save_safety_recovery       ok               9      0  4.7 s
+page v_b47                        ok              11      0  16.0 s
+page v_save_safety_recovery (desktop)ok               9      0  5.0 s
+
+ALL GREEN: 3 of 3 tests, 29 checks passed, 0 failed, 0 skipped.

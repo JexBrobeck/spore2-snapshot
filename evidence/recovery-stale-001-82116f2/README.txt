@@ -1,0 +1,1 @@
+Diagnostic runs (not qualification) on Director Linux host, node 24.23.0, at freebuff/recovery-stale-001 82116f280ee0c6730d62bed736c9898c937c9992, 2026-12-11 UTC. probe.js 6/6 PASS incl. 'goals' (reproduces hosted signature path settings.goals.mem). Pages v_save_safety_recovery phone+desktop 9/9 each, v_b47 11/11 (B47 checkpoints logged).
