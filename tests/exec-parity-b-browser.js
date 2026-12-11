@@ -172,6 +172,8 @@ function instrumentGoals(source) {
 
 function instrumentSaves(source) {
   source = source.replaceAll('\r\n', '\n');
+  source = replacePinned(source, 'function autosave(why, force) {',
+    "function autosave(why, force) { window.__execParityB?.emit('autosave-call', { why, force });");
   source = replacePinned(source, 'async function saveTo(slot, why, force) {', `let stageBSaveSequence = 0;
   async function saveTo(slot, why, force) {
     const stageBSaveId = ++stageBSaveSequence;
