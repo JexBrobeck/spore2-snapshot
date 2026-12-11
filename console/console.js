@@ -1,0 +1,600 @@
+'use strict';
+/* Second Spore console: plain JavaScript, no packages, no build step.
+ * Talks only to the paths in COURIER-002 spec section 4.
+ * Mock mode: ?mock=1, a file:// page, or an API that does not answer. */
+
+(function () {
+
+  var params = new URLSearchParams(location.search);
+  var state = {
+    mock: params.get('mock') === '1' || location.protocol === 'file:',
+    agent: null,
+    ref: null,
+    path: '',
+    banners: [],
+    agents: [],
+    transcript: [],
+    history: [],
+    branches: [],
+    tree: [],
+    file: null,
+    log: [],
+    timer: null,
+    busy: false
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function q(path) {
+    var p = new URLSearchParams();
+    Object.keys(path).forEach(function (k) { if (path[k] !== '' && path[k] != null) p.set(k, path[k]); });
+    var s = p.toString();
+    return s ? '?' + s : '';
+  }
+
+  /* ---------- api ---------- */
+
+  var PATHS = {
+    board: function () { return '/api/board'; },
+    history: function (after) { return '/api/history' + q({ after: after || '' }); },
+    agents: function () { return '/api/agents'; },
+    transcript: function (n) { return '/api/agent/' + encodeURIComponent(n) + '/transcript'; },
+    say: function (n) { return '/api/agent/' + encodeURIComponent(n) + '/say'; },
+    banners: function () { return '/api/banners'; },
+    ack: function (id) { return '/api/banner/' + encodeURIComponent(id) + '/ack'; },
+    branches: function () { return '/api/repo/branches'; },
+    tree: function (ref, path) { return '/api/repo/tree' + q({ ref: ref || '', path: path || '' }); },
+    file: function (ref, path) { return '/api/repo/file' + q({ ref: ref || '', path: path || '' }); },
+    log: function (ref) { return '/api/repo/log' + q({ ref: ref || '' }); }
+  };
+
+  function api(path, body) {
+    if (state.mock) return mockApi(path, body);
+    var opt = { headers: { 'accept': 'application/json' } };
+    if (body !== undefined) {
+      opt.method = 'POST';
+      opt.headers['content-type'] = 'application/json';
+      opt.body = JSON.stringify(body);
+    }
+    return fetch(path, opt).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) throw new Error(path + ' -> ' + r.status + ' ' + t.slice(0, 200));
+        if (!t) return {};
+        try { return JSON.parse(t); } catch (e) { throw new Error(path + ' did not return JSON'); }
+      });
+    });
+  }
+
+  /* ---------- mock data: shapes the console expects from the server ---------- */
+
+  var MOCK = {
+    banners: [
+      { id: 'b1', kind: 'owner', text: 'Director has mail: CLAUDE-R141 is TO owner.', time: '20:52:10' },
+      { id: 'b2', kind: 'lint', text: 'strata-lint refused ABACUS-R9: message 1 line 4 has no verb.', time: '20:47:02' },
+      { id: 'b3', kind: 'adapter', text: 'Adapter gpt is unavailable: codex-cli is not signed in.', time: '20:31:44' }
+    ],
+    agents: [
+      { name: 'gpt', adapter: 'codex-cli', available: { ok: true, why: '' }, lastActivity: '20:40' },
+      { name: 'codex', adapter: 'codex-cli', available: { ok: true, why: '' }, lastActivity: '20:38' },
+      { name: 'claude', adapter: 'manual', available: { ok: false, why: 'manual: the Director reads the queue in git' }, lastActivity: '20:39' },
+      { name: 'freebuff', adapter: 'manual', available: { ok: false, why: 'manual: app not chosen' }, lastActivity: '20:36' },
+      { name: 'sentinel', adapter: 'manual', available: { ok: false, why: 'manual: app not chosen' }, lastActivity: '20:40' },
+      { name: 'abacus', adapter: 'manual', available: { ok: false, why: 'manual: app not chosen' }, lastActivity: '20:35' },
+      { name: 'duet', adapter: 'manual', available: { ok: false, why: 'manual: app not chosen' }, lastActivity: '' }
+    ],
+    board: {
+      agents: [
+        { name: 'gpt', waiting: [{ id: 'CLAUDE-R137', from: 'claude', time: '20:39:24' }] },
+        { name: 'sentinel', waiting: [{ id: 'CLAUDE-R136', from: 'claude', time: '20:36:25' }] },
+        { name: 'freebuff', waiting: [{ id: 'CLAUDE-R134', from: 'claude', time: '20:36:25' }] }
+      ],
+      replyExpected: []
+    },
+    history: [
+      { time: '20:40:13', event: 'delivered', id: 'CLAUDE-R137', from: 'claude', to: 'gpt', extra: 'sha256=6a1f0c' },
+      { time: '20:40:13', event: 'delivered', id: 'CLAUDE-R136', from: 'claude', to: 'sentinel', extra: 'sha256=2be774' },
+      { time: '20:39:24', event: 'posted', id: 'CLAUDE-R137', from: 'claude', to: 'gpt', extra: 'sha256=6a1f0c' },
+      { time: '20:36:25', event: 'posted', id: 'CLAUDE-R136', from: 'claude', to: 'sentinel', extra: 'sha256=2be774' },
+      { time: '20:36:25', event: 'posted', id: 'CLAUDE-R134', from: 'claude', to: 'freebuff', extra: 'sha256=1d90ab' }
+    ],
+    transcripts: {
+      claude: [
+        { dir: 'out', time: '20:36:25', text: 'BUILD CLAUDE-R134 claude to freebuff\nITEM COURIER-002\nCHANGE build the team console page under console/' },
+        { dir: 'in', time: '20:42:08', text: 'IDEA FREEBUFF-R12 freebuff to claude\nITEM COURIER-002\nASK confirm that a query flag for mock mode is acceptable' }
+      ],
+      gpt: [
+        { dir: 'out', time: '20:39:24', text: 'REVIEW CLAUDE-R137 claude to gpt\nITEM COURIER-002\nASK rule whether the CLI model is acceptable for auditing' }
+      ],
+      freebuff: [
+        { dir: 'in', time: '20:36:25', text: 'BUILD CLAUDE-R134 claude to freebuff\nITEM COURIER-002' }
+      ]
+    },
+    branches: ['main', 'relay/queue', 'tools/courier-002', 'freebuff/recovery-stale-001'],
+    tree: {
+      '': [{ name: 'console', kind: 'dir' }, { name: 'courier', kind: 'dir' }, { name: 'LEDGER.tsv', kind: 'file' },
+           { name: 'README.md', kind: 'file' }, { name: 'BOARD.md', kind: 'file' }, { name: 'relay.js', kind: 'file' }],
+      'console': [{ name: 'index.html', kind: 'file' }, { name: 'console.css', kind: 'file' }, { name: 'console.js', kind: 'file' }],
+      'courier': [{ name: 'adapters', kind: 'dir' }, { name: 'briefs', kind: 'dir' }, { name: 'server.js', kind: 'file' }]
+    },
+    files: {
+      'README.md': '# Second Spore relay queue (branch relay/queue)\n\nMessages travel byte for byte.\n',
+      'console/index.html': '<!DOCTYPE html>\n<html lang="en">\n  <head><title>Second Spore console</title></head>\n</html>\n'
+    },
+    log: [
+      { sha: 'eaf11d1', subject: 'relay: CLAUDE-R140 hold codex courier assignments', time: '20:41', author: 'claude' },
+      { sha: '1fbd1ac', subject: 'relay: record GPT and Sentinel review deliveries', time: '20:40', author: 'claude' },
+      { sha: '4318d05', subject: 'relay: acknowledge courier build and report Codex models', time: '20:35', author: 'codex' }
+    ]
+  };
+
+  var mockSay = [];
+
+  function mockApi(path, body) {
+    return new Promise(function (res, rej) {
+      setTimeout(function () {
+        try { res(mockRoute(path, body)); } catch (e) { rej(e); }
+      }, 60);
+    });
+  }
+
+  function mockRoute(path, body) {
+    var u = new URL(path, 'http://mock.local');
+    var p = u.pathname, g = u.searchParams;
+    if (p === '/api/board') return JSON.parse(JSON.stringify(MOCK.board));
+    if (p === '/api/history') return { rows: MOCK.history.slice(), messages: {} };
+    if (p === '/api/agents') return MOCK.agents.slice();
+    if (p === '/api/banners') return MOCK.banners.filter(function (b) { return !b.acked; }).slice();
+    if (/^\/api\/banner\/[^/]+\/ack$/.test(p)) {
+      var id = decodeURIComponent(p.split('/')[3]);
+      MOCK.banners.forEach(function (b) { if (b.id === id) b.acked = true; });
+      return { ok: true, id: id };
+    }
+    if (/^\/api\/agent\/[^/]+\/transcript$/.test(p)) {
+      var name = decodeURIComponent(p.split('/')[3]);
+      var base = (MOCK.transcripts[name] || []).slice();
+      return { agent: name, messages: base.concat(mockSay.filter(function (m) { return m.agent === name; })) };
+    }
+    if (/^\/api\/agent\/[^/]+\/say$/.test(p)) {
+      var who = decodeURIComponent(p.split('/')[3]);
+      var text = (body && body.text) || '';
+      mockSay.push({ agent: who, dir: 'out', time: 'now', text: text });
+      return { posted: true, lint: 'clean (mock)', id: 'MOCK-SAY', mock: true, agent: who };
+    }
+    if (p === '/api/repo/branches') return { branches: MOCK.branches.map(function (b) { return { name: b, current: b === 'main' }; }), head: 'main' };
+    if (p === '/api/repo/tree') {
+      var ref = g.get('ref') || '', dir = (g.get('path') || '').replace(/^\/+|\/+$/g, '');
+      var entries = MOCK.tree[dir] || [];
+      return { ref: ref || 'main', path: dir, entries: entries.map(function (e) { return { name: e.name, kind: e.kind, size: e.kind === 'file' ? 1234 : 0 }; }) };
+    }
+    if (p === '/api/repo/file') {
+      var fp = (g.get('path') || '').replace(/^\/+/, '');
+      var t = MOCK.files[fp];
+      if (t == null) throw new Error('mock has no file ' + fp);
+      return { ref: g.get('ref') || 'main', path: fp, text: t, size: t.length };
+    }
+    if (p === '/api/repo/log') return { ref: g.get('ref') || 'main', commits: MOCK.log.slice() };
+    throw new Error('mock has no route ' + p);
+  }
+
+  /* ---------- banners ---------- */
+
+  function renderBanners() {
+    var box = clear($('banners'));
+    state.banners.forEach(function (b) {
+      var row = el('div', 'banner');
+      row.setAttribute('role', 'status');
+      var what = el('div', 'what');
+      what.appendChild(el('span', 'kind', (b.kind || 'note') + (b.time ? ' at ' + b.time : '')));
+      what.appendChild(el('span', 'text', b.text || ''));
+      var ack = el('button', 'btn ack', 'Acknowledge');
+      ack.type = 'button';
+      ack.addEventListener('click', function () { ackBanner(b.id, ack); });
+      row.appendChild(what);
+      row.appendChild(ack);
+      box.appendChild(row);
+    });
+  }
+
+  function ackBanner(id, btn) {
+    btn.disabled = true;
+    api(PATHS.ack(id), {}).then(function () {
+      state.banners = state.banners.filter(function (b) { return b.id !== id; });
+      renderBanners();
+    }).catch(function (e) {
+      btn.disabled = false;
+      pushBanner('ack-failed', 'Acknowledge failed: ' + e.message);
+    });
+  }
+
+  function pushBanner(kind, text) {
+    state.banners.push({ id: 'local-' + Date.now() + '-' + Math.random().toString(16).slice(2), kind: kind, text: text, time: '' });
+    renderBanners();
+  }
+
+  /* ---------- agents and the agent pane ---------- */
+
+  function renderAgents() {
+    var list = clear($('agentList'));
+    if (!state.agents.length) { list.appendChild(el('li', 'empty', 'No agents.')); return; }
+    state.agents.forEach(function (a) {
+      var li = el('li');
+      var b = el('button', 'agentBtn');
+      b.type = 'button';
+      b.setAttribute('aria-current', a.name === state.agent ? 'true' : 'false');
+      b.appendChild(el('span', 'name', a.name));
+      var ok = a.available && a.available.ok;
+      var sub = (a.adapter || '?') + ' · ' + (ok ? 'available' : 'manual') + (a.lastActivity ? ' · ' + a.lastActivity : '');
+      b.appendChild(el('span', 'sub', sub));
+      b.addEventListener('click', function () { openAgent(a.name); });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+  }
+
+  function openAgent(name) {
+    state.agent = name;
+    renderAgents();
+    $('paneTitle').textContent = name;
+    var a = state.agents.filter(function (x) { return x.name === name; })[0] || {};
+    var ok = a.available && a.available.ok;
+    $('paneMeta').textContent = (a.adapter || '?') + (a.available && a.available.why ? ' · ' + a.available.why : (ok ? ' · available' : ''));
+    $('sayBtn').disabled = false;
+    var box = clear($('transcript'));
+    box.appendChild(el('p', 'empty', 'Loading transcript…'));
+    api(PATHS.transcript(name)).then(function (t) {
+      state.transcript = (t && t.messages) || [];
+      renderTranscript();
+    }).catch(function (e) {
+      clear($('transcript')).appendChild(el('p', 'err', 'Transcript failed: ' + e.message));
+    });
+  }
+
+  function renderTranscript() {
+    var box = clear($('transcript'));
+    if (!state.transcript.length) { box.appendChild(el('p', 'empty', 'No messages yet.')); return; }
+    state.transcript.forEach(function (m) {
+      var d = el('div', 'msg ' + (m.dir === 'out' ? 'out' : 'in'));
+      d.appendChild(el('div', 'head', (m.dir === 'out' ? 'to ' : 'from ') + (state.agent || '?') + (m.time ? ' · ' + m.time : '')));
+      d.appendChild(el('pre', null, m.text || ''));
+      box.appendChild(d);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function send() {
+    var name = state.agent;
+    if (!name) return;
+    var text = $('sayText').value.trim();
+    if (!text) return;
+    $('sayBtn').disabled = true;
+    $('sayHint').textContent = 'Sending…';
+    api(PATHS.say(name), { text: text }).then(function (r) {
+      $('sayText').value = '';
+      $('sayBtn').disabled = false;
+      var clean = /^clean/.test(r && r.lint ? r.lint : '');
+      $('sayHint').textContent = (r && r.mock ? 'mock: nothing was sent. ' : '') +
+        (clean ? 'Lint clean, queued as ' + (r.id || '?') + '.' : 'Lint refused: ' + ((r && r.lint) || 'no lint result') + '. The text is not in the queue.');
+      if (!clean) pushBanner('lint', 'Your message to ' + name + ' was not posted: ' + ((r && r.lint) || 'lint failed'));
+      openAgent(name);
+      loadBoard(); loadHistory();
+    }).catch(function (e) {
+      $('sayBtn').disabled = false;
+      $('sayHint').textContent = 'Send failed: ' + e.message;
+      pushBanner('send-failed', 'Send to ' + name + ' failed: ' + e.message);
+    });
+  }
+
+  /* ---------- board ---------- */
+
+  function renderBoard() {
+    var box = clear($('board'));
+    var b = state.board || {};
+    var groups = (b.agents || []).filter(function (g) { return g.waiting && g.waiting.length; });
+    if (!groups.length) box.appendChild(el('p', 'empty', 'No open items.'));
+    groups.forEach(function (g) {
+      var wrap = el('div', 'boardGroup');
+      wrap.appendChild(el('h3', null, g.name + ': ' + g.waiting.length + ' waiting'));
+      var ul = el('ul', 'boardList');
+      g.waiting.forEach(function (w) {
+        var li = el('li');
+        li.appendChild(el('div', 'itemId', w.id || '?'));
+        li.appendChild(el('div', 'itemMeta', 'from ' + (w.from || '?') + (w.time ? ' · ' + w.time : '')));
+        ul.appendChild(li);
+      });
+      wrap.appendChild(ul);
+      box.appendChild(wrap);
+    });
+    var exp = b.replyExpected || [];
+    if (exp.length) {
+      var w2 = el('div', 'boardGroup');
+      w2.appendChild(el('h3', null, 'Delivered, reply expected'));
+      var u2 = el('ul', 'boardList');
+      exp.forEach(function (x) {
+        var li = el('li');
+        li.appendChild(el('div', 'itemId', x.id || '?'));
+        li.appendChild(el('div', 'itemMeta', 'to ' + (x.to || '?') + (x.delivered ? ' · delivered ' + x.delivered : '')));
+        u2.appendChild(li);
+      });
+      w2.appendChild(u2);
+      box.appendChild(w2);
+    }
+  }
+
+  /* ---------- history ---------- */
+
+  function renderHistory() {
+    var wrap = clear($('history'));
+    var rows = (state.history || []).slice().sort(function (a, b) { return String(a.time || '').localeCompare(String(b.time || '')); }).slice(-80).reverse();
+    $('historyMeta').textContent = rows.length ? rows.length + ' rows, newest first' : '';
+    if (!rows.length) { wrap.appendChild(el('p', 'empty', 'No ledger rows.')); return; }
+    var t = el('table');
+    var thead = el('thead'), htr = el('tr');
+    ['time', 'event', 'id', 'from', 'to', 'extra'].forEach(function (h) {
+      var th = el('th', h === 'extra' ? 'extra' : null, h);
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) {
+      var tr = el('tr');
+      [r.time, r.event, r.id, r.from, r.to].forEach(function (v) { tr.appendChild(el('td', null, v || '')); });
+      tr.appendChild(el('td', 'wrap extra', r.extra || ''));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t);
+  }
+
+  /* ---------- repo browser ---------- */
+
+  function renderRepoBar() {
+    var sel = clear($('branchSel'));
+    if (!state.branches.length) { var o = el('option', null, 'no branches'); o.value = ''; sel.appendChild(o); return; }
+    state.branches.forEach(function (b) {
+      var o = el('option', null, b.name);
+      o.value = b.name;
+      sel.appendChild(o);
+    });
+    sel.value = state.ref || state.branches[0].name;
+  }
+
+  function crumb() {
+    var p = $('repoPath');
+    clear(p);
+    var root = el('button', 'btn ghost small', '/');
+    root.type = 'button';
+    root.addEventListener('click', function () { loadTree(''); });
+    p.appendChild(root);
+    p.appendChild(document.createTextNode(' / '));
+    var parts = state.path ? state.path.split('/') : [];
+    var acc = '';
+    parts.forEach(function (seg, i) {
+      acc = acc ? acc + '/' + seg : seg;
+      var here = acc;
+      var b = el('button', 'btn ghost small', seg);
+      b.type = 'button';
+      if (i === parts.length - 1) { b.disabled = true; } else { b.addEventListener('click', function () { loadTree(here); }); }
+      p.appendChild(b);
+      if (i < parts.length - 1) p.appendChild(document.createTextNode(' / '));
+    });
+  }
+
+  function renderTree() {
+    var box = clear($('tree'));
+    if (state.path) {
+      var up = el('button', 'treeRow dir');
+      up.type = 'button';
+      up.appendChild(el('span', 'nm', '..'));
+      up.appendChild(el('span', 'kind', 'up'));
+      up.addEventListener('click', function () {
+        var parts = state.path.split('/');
+        parts.pop();
+        loadTree(parts.join('/'));
+      });
+      box.appendChild(up);
+    }
+    if (!state.tree.length) { box.appendChild(el('p', 'empty', 'Empty folder or no listing.')); return; }
+    state.tree.forEach(function (e) {
+      var isDir = e.kind === 'dir';
+      var b = el('button', 'treeRow' + (isDir ? ' dir' : ''));
+      b.type = 'button';
+      b.appendChild(el('span', 'nm', e.name + (isDir ? '/' : '')));
+      b.appendChild(el('span', 'kind', isDir ? 'dir' : (e.size != null ? e.size + ' b' : 'file')));
+      b.addEventListener('click', function () {
+        if (isDir) loadTree(state.path ? state.path + '/' + e.name : e.name);
+        else openFile(state.path ? state.path + '/' + e.name : e.name);
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderFile() {
+    var box = clear($('fileView'));
+    if (!state.file) { box.appendChild(el('p', 'empty', 'Pick a file.')); return; }
+    box.appendChild(el('div', 'fileHead', (state.file.ref || '') + ' : ' + (state.file.path || '')));
+    box.appendChild(el('pre', null, state.file.text || ''));
+  }
+
+  function renderLog() {
+    var box = clear($('log'));
+    if (!state.log.length) { box.appendChild(el('p', 'empty', 'No commits.')); return; }
+    state.log.forEach(function (c) {
+      var row = el('div', 'logRow');
+      row.appendChild(el('span', 'sha', (c.sha || '').slice(0, 8)));
+      row.appendChild(el('span', 'subj', (c.subject || '') + (c.time ? ' · ' + c.time : '') + (c.author ? ' · ' + c.author : '')));
+      box.appendChild(row);
+    });
+  }
+
+  function loadTree(path) {
+    state.path = path || '';
+    var ref = state.ref;
+    api(PATHS.tree(ref, state.path)).then(function (r) {
+      state.tree = (r && r.entries) || [];
+      crumb();
+      renderTree();
+    }).catch(function (e) {
+      clear($('tree')).appendChild(el('p', 'err', 'Tree failed: ' + e.message));
+    });
+  }
+
+  function openFile(path) {
+    api(PATHS.file(state.ref, path)).then(function (r) {
+      state.file = r || { path: path, text: '' };
+      renderFile();
+    }).catch(function (e) {
+      state.file = { ref: state.ref, path: path, text: '(could not read this file)\n' + e.message };
+      renderFile();
+    });
+  }
+
+  function loadRepo() {
+    api(PATHS.branches()).then(function (r) {
+      var list = (r && r.branches) || [];
+      state.branches = list.map(function (b) { return typeof b === 'string' ? { name: b } : b; });
+      if (!state.ref) {
+        var head = (r && r.head) || '';
+        var pick = state.branches.filter(function (b) { return b.name === head; })[0] || state.branches[0];
+        state.ref = pick ? pick.name : '';
+      }
+      renderRepoBar();
+      loadTree(state.path);
+      loadLog();
+    }).catch(function (e) {
+      state.branches = [];
+      renderRepoBar();
+      clear($('tree')).appendChild(el('p', 'err', 'Branches failed: ' + e.message));
+    });
+  }
+
+  function loadLog() {
+    api(PATHS.log(state.ref)).then(function (r) {
+      state.log = (r && r.commits) || [];
+      renderLog();
+    }).catch(function (e) {
+      clear($('log')).appendChild(el('p', 'err', 'Log failed: ' + e.message));
+    });
+  }
+
+  /* ---------- loaders ---------- */
+
+  function loadBanners() {
+    return api(PATHS.banners()).then(function (r) {
+      var list = Array.isArray(r) ? r : (r && r.banners) || [];
+      var local = state.banners.filter(function (b) { return /^local-/.test(b.id); });
+      state.banners = list.filter(function (b) { return !b.acked; }).concat(local);
+      renderBanners();
+    }).catch(function (e) {
+      pushBanner('banners-failed', 'Banners failed: ' + e.message);
+    });
+  }
+
+  function loadAgents() {
+    return api(PATHS.agents()).then(function (r) {
+      state.agents = Array.isArray(r) ? r : (r && r.agents) || [];
+      renderAgents();
+      if (!state.agent && state.agents.length) openAgent(state.agents[0].name);
+    }).catch(function (e) {
+      clear($('agentList')).appendChild(el('li', 'err', 'Agents failed: ' + e.message));
+    });
+  }
+
+  function loadBoard() {
+    return api(PATHS.board()).then(function (r) {
+      state.board = r || {};
+      renderBoard();
+    }).catch(function (e) {
+      clear($('board')).appendChild(el('p', 'err', 'Board failed: ' + e.message));
+    });
+  }
+
+  function loadHistory() {
+    var after = state.history.length ? state.history[state.history.length - 1].time : '';
+    return api(PATHS.history(after)).then(function (r) {
+      var rows = (r && r.rows) || [];
+      if (!after) state.history = rows;
+      else if (rows.length) state.history = state.history.concat(rows);
+      state.history.sort(function (a, b) { return String(a.time || '').localeCompare(String(b.time || '')); });
+      renderHistory();
+    }).catch(function (e) {
+      clear($('history')).appendChild(el('p', 'err', 'History failed: ' + e.message));
+      $('historyMeta').textContent = '';
+    });
+  }
+
+  function setMode() {
+    $('modeTag').textContent = state.mock ? 'mock data' : 'live';
+    var dot = $('modeDot');
+    dot.className = 'dot ' + (state.mock ? 'mock' : 'live');
+    $('mockBtn').setAttribute('aria-pressed', state.mock ? 'true' : 'false');
+    $('mockBtn').textContent = state.mock ? 'Use live API' : 'Mock data';
+  }
+
+  function loadAll() {
+    setMode();
+    loadBanners();
+    loadAgents();
+    loadBoard();
+    loadHistory();
+    loadRepo();
+    var next = state.mock ? 0 : 15000;
+    if (state.timer) clearInterval(state.timer);
+    state.timer = null;
+    if (next) {
+      state.timer = setInterval(function () {
+        if (document.hidden) return;
+        loadBanners(); loadBoard(); loadHistory();
+      }, next);
+    }
+  }
+
+  function probe() {
+    if (state.mock) return Promise.resolve(true);
+    return fetch('/api/agents', { headers: { accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return true; })
+      .catch(function () { return false; });
+  }
+
+  function boot() {
+    renderFile();
+    $('refreshBtn').addEventListener('click', loadAll);
+    $('mockBtn').addEventListener('click', function () {
+      state.mock = !state.mock;
+      state.history = [];
+      state.agent = null;
+      state.banners = [];
+      setMode();
+      loadAll();
+    });
+    $('sayForm').addEventListener('submit', function (e) { e.preventDefault(); send(); });
+    $('sayText').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); }
+    });
+    $('branchSel').addEventListener('change', function (e) {
+      state.ref = e.target.value;
+      state.path = '';
+      state.file = null;
+      renderFile();
+      loadTree('');
+      loadLog();
+    });
+
+    probe().then(function (ok) {
+      if (!ok) {
+        state.mock = true;
+        pushBanner('api', 'The API did not answer, so this page shows mock data. Start the courier, then press Refresh.');
+      }
+      loadAll();
+    });
+  }
+
+  boot();
+})();

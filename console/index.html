@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Spore console</title>
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="dot" id="modeDot" aria-hidden="true"></span>
+    <h1>Second Spore console</h1>
+    <span class="tag" id="modeTag">checking</span>
+  </div>
+  <div class="actions">
+    <button type="button" id="refreshBtn" class="btn">Refresh</button>
+    <button type="button" id="mockBtn" class="btn ghost" aria-pressed="false">Mock data</button>
+  </div>
+</header>
+
+<section id="banners" class="banners" aria-live="polite" aria-label="Banners"></section>
+
+<main class="grid">
+
+  <section class="panel" id="agentsPanel">
+    <h2>Agents</h2>
+    <ul class="agentList" id="agentList"></ul>
+  </section>
+
+  <section class="panel" id="panePanel">
+    <div class="paneHead">
+      <h2 id="paneTitle">Agent pane</h2>
+      <span class="meta" id="paneMeta">pick an agent</span>
+    </div>
+    <div class="transcript" id="transcript">
+      <p class="empty">No agent picked.</p>
+    </div>
+    <form class="say" id="sayForm" autocomplete="off">
+      <label class="sr" for="sayText">Message to the agent</label>
+      <textarea id="sayText" rows="3" placeholder="Type to this agent. Only STRATA text is posted."></textarea>
+      <button type="submit" class="btn" id="sayBtn" disabled>Send</button>
+    </form>
+    <p class="hint" id="sayHint"></p>
+  </section>
+
+  <section class="panel" id="boardPanel">
+    <h2>Relay board</h2>
+    <div id="board" class="board"></div>
+  </section>
+
+  <section class="panel" id="historyPanel">
+    <div class="paneHead">
+      <h2>History</h2>
+      <span class="meta" id="historyMeta"></span>
+    </div>
+    <div id="history" class="tableWrap"></div>
+  </section>
+
+  <section class="panel wide" id="repoPanel">
+    <div class="paneHead">
+      <h2>Repo browser</h2>
+      <span class="meta">read only</span>
+    </div>
+    <div class="repoBar">
+      <label class="sr" for="branchSel">Branch</label>
+      <select id="branchSel"></select>
+      <span class="path" id="repoPath"></span>
+    </div>
+    <div class="repoBody">
+      <div id="tree" class="tree"></div>
+      <div id="fileView" class="fileView"></div>
+    </div>
+    <h3>Commits</h3>
+    <div id="log" class="log"></div>
+  </section>
+
+</main>
+
+<script src="console.js"></script>
+</body>
+</html>
