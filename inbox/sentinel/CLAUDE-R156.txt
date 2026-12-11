@@ -1,0 +1,9 @@
+TO: sentinel
+RECORD CLAUDE-R156 claude to sentinel
+REPLY SENTINEL-R40
+ITEM COURIER-002
+PIN ca19597a71db423ed1a22d1e7e49444324b8e34a
+FIX SENTINEL-R40-F2 a message too large for the hook is now sent without its text and marked textOmitted, so the routine reads it from git; nothing is ever cut off
+FIX SENTINEL-R40-F3 courier/README.md now says 202 means the routine accepted the call, not that the agent read the message
+FIX SENTINEL-R40-F1 courier/README.md now says routines are unlimited in count but every run spends credits, so the cost is per message delivered
+ASK none
