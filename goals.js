@@ -75,7 +75,9 @@
     render();
   }
   function check(token) {
-    if (holds.length && token !== settleToken) return; /* under a hold no evaluation runs: only the settlement that owns the hold may evaluate */
+    /* RECOVERY-STALE-001 (F16): settleToken is null outside a settlement, so a plain token !== settleToken test lets check(null)
+       through. Under a hold the only capability that may evaluate is the settlement that is running at this moment. */
+    if (holds.length && (settleToken === null || token !== settleToken)) return;
     const P = window.__planet; if (!P || !G.on) return;
     const m = G.mem[planetKey()] || (G.mem[planetKey()] = {});
     for (const ms of ALL) { if (G.done[ms.id]) continue; let ok = false; try { ok = !!ms.check(P, m, G); } catch (e) { ok = false; } if (ok) award(ms, !primed); }
@@ -85,7 +87,7 @@
   // ---------- the hold and the one settlement (RECOVERY-STALE-001, F10) ----------
   /* A hold token is made here, so a token from anywhere else is refused. Tokens nest and each is owned: a release gives back
      only its own token, and a second release of the same token changes nothing. Settlement is allowed once, and only for the
-     lease owner that holds exactly one token; only that settlement's own evaluation runs. There is no general settling switch. */
+     lease owner that owns the only hold; only that settlement's own evaluation runs. There is no general settling switch. */
   function issue(owner, phase) {
     const token = Object.freeze({ owner: String(owner), phase: phase === 'settle' ? 'settle' : 'hold' });
     issued.add(token); return token;
@@ -105,7 +107,9 @@
   function settle(token) {
     if (!token || typeof token !== 'object' || !issued.has(token) || token.phase !== 'settle') return { refused: 'capability' };
     if (settledCaps.has(token)) return { refused: 'capability' };              /* a capability settles once */
-    if (holdsOf(token.owner) !== 1) return { refused: 'capability' };          /* only its own lease, with exactly one hold */
+    /* RECOVERY-STALE-001 (F10): contract 3.2 and 5.3 ask for exactly one active hold in total, owned by this capability,
+       so counting only the caller's own tokens would let it settle across another owner's hold. */
+    if (holds.length !== 1 || holds[0].owner !== token.owner) return { refused: 'capability' };
     settledCaps.add(token); settleToken = token;
     try { check(token); } finally { settleToken = null; }
     return { record: JSON.parse(JSON.stringify(G)) };
