@@ -1,0 +1,13 @@
+AssertionError [ERR_ASSERTION]: Developer smoke failed; see retained attempts
+
+23 !== 0
+
+    at developerSmoke (/var/tmp/persist-7e15f65/research/persist-001/run.js:556:10)
+    at async main (/var/tmp/persist-7e15f65/research/persist-001/run.js:597:23) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 23,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
