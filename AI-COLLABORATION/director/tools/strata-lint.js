@@ -32,6 +32,7 @@ msgs.forEach((m, i) => {
   if (verbs.filter(v => v === 'ASK').length > 1) bad(0, 'one ASK per message');
   const rep = body.find(l => l.startsWith('REPLY ')); if (rep && rep.slice(6).split(',').length > 3 && !/ and \d+ more/.test(rep)) bad(0, 'REPLY takes at most three IDs, then "and N more"');
   body.forEach((l, n) => { if (/^(FIND|CLOSE|FIX) /.test(l) && !/^\S+ \S+-F\d+|^\S+ \S+-\S+/.test(l)) bad(n + 3, 'findings need an ID of the form <item>-F<n>'); });
+  body.forEach((l, n) => { if (/^CLOSE /.test(l) && !/^CLOSE \S+ [0-9a-f]{7,40}\b.*\S+\s+\S+/.test(l)) bad(n + 3, 'CLOSE needs <finding-id> <pin> <proof> (ABACUS-F2)'); });
   body.forEach((l, n) => { if (/^FIND /.test(l) && !/^FIND \S+ (P[0-3]|unassigned)\b/.test(l)) bad(n + 3, 'FIND needs a severity P0-P3 or "unassigned" after the ID'); });
   if (['ADMIT', 'RUN', 'ACCEPT', 'LAND'].includes(h[1]) && !body.some(l => /^PIN [0-9a-f]{40}\b/.test(l))) bad(0, `${h[1]} messages need a full 40-character PIN`);
 });

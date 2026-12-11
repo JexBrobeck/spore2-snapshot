@@ -1,0 +1,17 @@
+receipts Fri Dec 11 04:18:02 UTC 2026
+Linux 6.18.44-fc-v1523 x86_64
+2
+MemTotal:        8216272 kB
+model name	: Intel(R) Xeon(R) Processor
+glibc 2.39
+ls: cannot access '/dev/dri': No such file or directory
+DISPLAY=unset
+0.13 0.03 0.01 1/145 734
+browser chain: /usr/bin/google-chrome (sh wrapper) -> /opt/pw-browsers/chromium -> chromium-1243/chrome-linux64/chrome (sh wrapper, sha256 14cebee0...dc2) -> chromium-1243/real/chrome-linux64/chrome (ELF, sha256 6f462d38...c801). The manifest uses the real ELF directly, with --no-sandbox (the wrappers add it as root).
+launch probe (Playwright 1.65.2, headless, --no-sandbox): UA HeadlessChrome/158.0.0.0; WebGL true; renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero))); DPR 1.
+playwright 1.65.2 installed for this arm on 2026-12-11 ~04:10 UTC via npm into /tmp/pw165 (outside the checkout), BEFORE freeze, because the host had 1.63.0 and run.js:66-67 requires 1.65.2. Disclosed; not installed during any execution.
+NODE_PATH=/tmp/pw165/node_modules:/tmp/ac/node_modules (acorn 8.19.0 external).
+reference-runtime check: qualified true; node 24.23.0; v8 13.6.233.17-node.66; acorn 8.19.0; node sha256 20cde0b1...5ec7.
+verify-controls: exit 0, "PASS phase and archive controls; passive gate rejects inactive work and clustered underpopulation despite 90% eligible frames".
+freeze: exit 0 at a clean detached checkout of 550ae0b8d3e8ee4d883449986a09f140bc762e1f; engine 587391c.
+risk: this cloud host is ephemeral; /tmp and /var/tmp persist between turns but a host restart would lose /tmp/pw165 and require a new manifest.
