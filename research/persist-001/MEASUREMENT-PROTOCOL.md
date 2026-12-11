@@ -63,3 +63,25 @@ All harness paths below are relative to `research/persist-001/`. Browser executi
 | P0-F04 | `browser.js:37–51`, `253–301`, `325–329`; `run.js:259–304`, `306–342`, `550–570` | A counter-only observer proves actual step-weighted workload, reconciles it with the frame schedule, and measures its timing effect against a frame-only pass. Calibrate timer resolution, reconcile phase totals and residual, compare overhead, and keep attribution validity independent of desktop fit. |
 | P0-F05 | `run.js:170–219`, `356–360`, `508–511`, `526–550` | Keep completed stages, available partial browser traces, assertion errors and invalidation reasons. Preserve failed trials and exclude their pairs from fit and attribution. |
 | P0-F06 | `browser.js:109–164`, `331–359`; `run.js:230–248`, `491–501`; engine `saves.js:18–22`, `39–49`, `53–76`, `103–111`, and `powers.js:14–17` | Compare retained Roamer state before and after reload within and across arms using codec-scoped normalization and binding checks. Continue the restored Roamer. Label timing load-to-next-draw. |
+
+## Engine-global audit for PERSIST-001-F2
+
+The definitions below are at engine pin `587391cc49144aa9df102c31b234e2f700a3eb3f`. This is a source audit. The browser setup now checks the engine API shapes before preparing or loading a fixture. A browser smoke mode still needs approval.
+
+| Engine name used | Definition and expected shape |
+| --- | --- |
+| `window.__planet` | `loop.js:14` assigns the live Planet object. `input.js:82,86` refresh it when the world is rebuilt or selected. `powers.js:14–17` restores the system and calls `switchTo`. The harness checks object identity against the current body and reads `W`, `N`, `animals`, `elev`, `animTot` and `rs` from that Planet. |
+| `window.__sys()` | `loop.js:14` declares the function and the returned fields used by the harness: `system.bodies`, `cur`, `sel`, `bank`, `creative`, `owned` and `patch`. Each body can contain a Planet. Pending work is the Planet field `_half` used by `loop.js:26–30` and set by `sim.js:1385–1388`. |
+| `window.__roamers` | `input.js:100` creates the WeakMap. `loop.js:41` exposes it. Keys are live Planet objects and values are Roamers. The harness uses `get` and `set`. `powers.js:16` rebuilds bindings on load. |
+| `Clock` | `clock.js:14–19,44` defines and exports an object with numeric `speed`, `owed`, `last`, `dropped`, `steps` and `away`, array `hist`, and callable `frame(step)`. `loop.js:56` calls it for normal world advancement. |
+| `CloseUp` | `closeup.js:1406–1408` exports the `Patch` and `Roamer` constructors. `Patch` holds its live Planet, tile, time, agents and lineage state at `closeup.js:155–192`; `spawn` is at 276 and `step` at 839. Roamer holds `P`, `patch`, and `visits` at 1350–1355 and advances the patch at 1377. |
+| `PlanetSim.seedState` | `sim.js:845–850,5243–5245,5279` defines and exports the callable seed-state factory. |
+| `Saves` | `saves.js:295–303,364–367` exports the object and async `open`, which resolves to an object containing `g`. `apply` is defined at 523 and exposed at 716. |
+| `Goals.setOn` | `goals.js:103,113` defines the function and exports it on the Goals object. |
+| `window.__save` | `powers.js:9–11,25` exposes callable `saveGame`, `loadGame` and `idb`. Manual save/load map to slot1. `saves.js:396,431–448,530–534` defines the saved byte record and the async success flags. |
+| `window.__setSpeed` | `input.js:62–64` defines and exposes the callable speed setter and the Fast button handler. |
+| `window.__camFly` and `window.__draw` | `loop.js:14` exposes both callables. `render.js:99` defines the camera function with an instant-move flag. `closeview.js:226` defines the draw function. |
+| `setView` and `probeAt` | `input.js:90` declares the classic-script view function. `game.js:61` declares the shared lexical probe binding, which can be null; it is not read as a window property. `closeview.js:68–71` consumes the probe and constructs the view patch. |
+| `window.tick` | `loop.js:46,65–67` defines the classic-script function and schedules it on requestAnimationFrame. Resolve the callback by identity. `vis3d-loader.js:79–88` has a separate local callback also called tick; it must retain native scheduling. |
+
+`index.html:396,415,429,447–448,460,462` supplies the classic-script loading context. The harness also reads the optional welcome button and the required Play and Fast buttons at `index.html:231–240`. DOM access, requestAnimationFrame, performance, fetch and the standard JavaScript constructors are browser APIs. The harness supplies its own evidence binding and probe hooks.

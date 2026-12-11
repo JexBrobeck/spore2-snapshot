@@ -188,7 +188,7 @@ async function withBrowser(chromium, config, url, variant, replay, name, write, 
       await page.addInitScript(browserHarness, { replay, passive, frameOnly, instrumented });
       const served = instrumented ? 'instrumented' : 'original';
       await page.goto(url + '/' + served + '/index.html?nostart');
-      await page.waitForFunction(() => window.__save && window.__persist && window.Saves && window.Clock,
+      await page.waitForFunction(() => typeof window.__sys === 'function' && window.__save && window.__persist && window.Saves && window.Clock,
         null, { polling: 50 });
       return { page, startupMs: performance.now() - started };
     }
