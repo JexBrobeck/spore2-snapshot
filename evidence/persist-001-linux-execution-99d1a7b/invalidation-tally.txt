@@ -1,0 +1,3 @@
+performance trials with >=1 invalid reason by variant: {'instrumented': 36, 'original': 36, 'passive': 36}
+72 Below target population on more than 10% of steps
+36 Passive focal population below target per patch step
