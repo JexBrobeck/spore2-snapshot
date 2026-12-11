@@ -387,7 +387,9 @@ function browserHarness({ replay, passive, frameOnly, instrumented }) {
   }
 
   window.__persist = {
-    ready, prepare, runReplay, startSample, save, load, sampleDone: () => done && (passive || frameOnly || !clockState().pending.length), timerResolution,
+    ready, prepare, runReplay, startSample, save, load,
+    progress: () => ({ patchTime: patch()?.t ?? null, transactions: Clock.steps }),
+    sampleDone: () => done && (passive || frameOnly || !clockState().pending.length), timerResolution,
     result: () => ({ rows: Array.from(rows.slice(0, rowCount * 15)), phases: Array.from(phaseRows.slice(0, phaseCount * 12)),
       stage, hidden, widths: [...widths], passiveIntervals: Array.from(passiveIntervals.slice(0, passiveCount)),
       passiveWork: { before: passiveBefore, after: passiveAfter, steps: passiveSteps, eligible: passiveEligible, otherSteps: passiveOtherSteps,

@@ -11,7 +11,7 @@ Review draft under DIR-D328 and AUD-D320. Engine pin `587391cc49144aa9df102c31b2
 
 Use `tests/reference-runtime.js::check()` as invoked in `tests/ci/tier.sh:61–68`. Require `ok` before Linux opens any browser. The reference is Linux x64, Node v24.23.0, V8 13.6.233.17-node.66 and Acorn 8.19.0. Record the Node path and binary hash, kernel and glibc. Capture the same identity on Windows and require the runtime-unqualified label. A Windows purity mismatch is still a failure of that pairing.
 
-Before collection, freeze both host manifests with the review pin, browser executable/version/hash, Playwright 1.65.2, browser flags, acceleration, display/refresh, viewport/DPR, CPU/vCPU, GPU, memory, power policy and fixture hashes. Use 1440×900 CSS pixels at DPR 1 on both hosts. Use 60 Hz for the desktop verdict. Record the headless display/refresh setting as such on Linux, and disclose software rasterization or a virtual display. The operator checks the declared display, acceleration and power settings against the host and retains the supporting receipts. A changed configuration needs a new manifest and review before collection. There are no approved host-specific settings in this branch yet.
+Before collection, freeze both host manifests with the review pin, browser executable/version/hash, Playwright 1.65.2, browser flags, acceleration, display/refresh, viewport/DPR, CPU/vCPU, GPU, memory, power policy and fixture hashes. Use a 1440×900 CSS pixel viewport emulated by Playwright at DPR 1 on both hosts. The manifest display field records the actual host display mode. Use 60 Hz for the desktop verdict. Record the headless display/refresh setting as such on Linux, and disclose software rasterization or a virtual display. The operator checks the declared display, acceleration and power settings against the host and retains the supporting receipts. A changed configuration needs a new manifest and review before collection. There are no approved host-specific settings in this branch yet.
 
 ## Matrix and clocks
 
@@ -40,6 +40,18 @@ Use the frozen 60 Hz frame limits in `fixture.json`. Require all four 16-animal 
 
 A valid budget miss recurring across multiple seeds rules out a fit claim for the whole 8–16 range on that fixture and host. If qualification, purity, sustained counts or reproducibility are incomplete, report inconclusive. The grid starts at 16 and cannot establish a miss at eight. A fit means the existing engine fits the measured envelope there. It leaves the cost of new recurrence, persistent identities, and their save schema open. Larger cells characterize cost growth; they do not override a 16-animal failure.
 
+## Developer smoke before re-admission
+
+On the Director's Linux host, use the exact proposed harness commit and the Linux host configuration described below. The command applies the ordinary Linux runtime identity check and records the full Git SHA, fixture hash, and browser identity. It can run before the evidence freeze. Use a new evidence directory per invocation.
+
+```text
+node research/persist-001/run.js developer-smoke HOST.json SMOKE-EVIDENCE-DIR
+```
+
+The smoke covers four close-up/Roamer × normal/Fast cells at 16 animals and the first fixed seed. Each cell runs original and instrumented replay, compares canonical checkpoints, saves to the real manual slot, and restores in a fresh page. Roamer cells continue after reload. The Fast Roamer cell exercises the split, first-completion and copied-bank controls. Each cell also exercises the real-clock frame-only, passive, detailed original and detailed instrumented paths. The visible-inactive passive case must be rejected by the workload gate.
+
+Every attempt is recorded before it starts, with the full harness SHA. Failed attempts, available partial traces and pair failures stay in the packet. The command continues independent checks after failures and exits 1 if any check fails. It writes a developer-smoke summary and never enters measurement aggregation or desktop verdicts. Raw traces are developer diagnostics. The smoke uses the existing window and thresholds and performs no retry.
+
 ## Review and execution handoff
 
 The two commands below are for the approved operators after the pre-execution review. Use a clean checkout of the reviewed harness commit with Node, Acorn and Playwright resolved externally from the checkout. Prepare one JSON per host with `arm` (`linux` or `desktop`), `headless`, `browserPath`, `browserVersion` (Chromium's reported version), `browserArgs` (array), `refreshHz` (60 on Windows, null for headless), `display`, `acceleration`, `gpu` and `power`. Place configurations, manifests and output directories outside the checkout.
@@ -57,16 +69,16 @@ All harness paths below are relative to `research/persist-001/`. Browser executi
 
 | Finding | Review anchors | Closure at this pin |
 | --- | --- | --- |
-| P0-F01 | `browser.js:93–104`, `140–147`, `233–250`; `run.js:94–119`, `459–466`, `502–506` | First completed transaction ends its frame and gets a checkpoint. Archive canonical bytes and independently verify them against the declaration. Change the copied bank before encoding, then require the comparator to reject it. |
-| P0-F02 | `probes.js:9–17`; `browser.js:369–392`; `run.js:121–150`, `230–248`, `324–369`, `495–501` | Reconcile exact patch-step counts, compare live-loop entries with calls to the evaluator, and reconcile the restored Roamer continuation. Arms without an evaluator counter report null. |
-| P0-F03 | `run.js:259–304`, `362–382`, `575–602` | Record rates per wall second and delivered work against clamped demand. Enforce matched Fast versus normal in both Windows passes and retain frame, debt and drop limits. |
-| P0-F04 | `browser.js:37–51`, `253–301`, `325–329`; `run.js:259–304`, `306–342`, `550–570` | A counter-only observer proves actual step-weighted workload, reconciles it with the frame schedule, and measures its timing effect against a frame-only pass. Calibrate timer resolution, reconcile phase totals and residual, compare overhead, and keep attribution validity independent of desktop fit. |
-| P0-F05 | `run.js:170–219`, `356–360`, `508–511`, `526–550` | Keep completed stages, available partial browser traces, assertion errors and invalidation reasons. Preserve failed trials and exclude their pairs from fit and attribution. |
-| P0-F06 | `browser.js:109–164`, `331–359`; `run.js:230–248`, `491–501`; engine `saves.js:18–22`, `39–49`, `53–76`, `103–111`, and `powers.js:14–17` | Compare retained Roamer state before and after reload within and across arms using codec-scoped normalization and binding checks. Continue the restored Roamer. Label timing load-to-next-draw. |
+| P0-F01 | `browser.js:93–104`, `140–147`, `260–277`; `run.js:95–120`, `445–468`, `562–569` | First completed transaction ends its frame and gets a checkpoint. Archive canonical bytes and independently verify them against the declaration. Change the copied bank before encoding, then require the comparator to reject it. |
+| P0-F02 | `probes.js:9–17`; `browser.js:398–423`; `run.js:122–151`, `231–249`, `325–370`, `445–460` | Reconcile exact patch-step counts, compare live-loop entries with calls to the evaluator, and reconcile the restored Roamer continuation. Arms without an evaluator counter report null. |
+| P0-F03 | `run.js:260–305`, `363–383`, `658–685` | Record rates per wall second and delivered work against clamped demand. Enforce matched Fast versus normal in both Windows passes and retain frame, debt and drop limits. |
+| P0-F04 | `browser.js:37–51`, `280–328`, `352–356`; `run.js:260–305`, `307–343`, `633–652` | A counter-only observer proves actual step-weighted workload, reconciles it with the frame schedule, and measures its timing effect against a frame-only pass. Calibrate timer resolution, reconcile phase totals and residual, compare overhead, and keep attribution validity independent of desktop fit. |
+| P0-F05 | `run.js:171–220`, `357–361`, `477–490`, `592–595`, `610–632` | Keep completed stages, available partial browser traces, assertion errors and invalidation reasons. Preserve failed trials and exclude their pairs from fit and attribution. |
+| P0-F06 | `browser.js:109–162`, `358–386`; `run.js:231–249`, `445–460`; engine `saves.js:18–22`, `39–49`, `53–76`, `103–111`, and `powers.js:14–17` | Compare retained Roamer state before and after reload within and across arms using codec-scoped normalization and binding checks. Continue the restored Roamer. Label timing load-to-next-draw. |
 
 ## Engine-global audit for PERSIST-001-F2
 
-The definitions below are at engine pin `587391cc49144aa9df102c31b234e2f700a3eb3f`. This is a source audit. The browser setup now checks the engine API shapes before preparing or loading a fixture. A browser smoke mode still needs approval.
+The definitions below are at engine pin `587391cc49144aa9df102c31b234e2f700a3eb3f`. This is a source audit. The browser setup now checks the engine API shapes before preparing or loading a fixture. The approved developer smoke command exercises these interfaces on the Linux host.
 
 | Engine name used | Definition and expected shape |
 | --- | --- |

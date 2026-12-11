@@ -72,7 +72,8 @@ function identity(config, head) {
     config, playwright: version, browserHash: hash(fs.readFileSync(config.browserPath)),
     source: Object.fromEntries(names.map(name => [name, hash(blobAt(head, name))])),
     original: hash(original), transformed: hash(transformed), world: hash(blob(fixture.world)),
-    viewport: fixture.viewport, deviceScaleFactor: fixture.deviceScaleFactor
+    viewport: fixture.viewport, deviceScaleFactor: fixture.deviceScaleFactor,
+    viewportNote: 'Playwright emulates this viewport at DPR 1. The display field records the host display mode.'
   };
 }
 
@@ -441,10 +442,110 @@ function verifyControls() {
   console.log('PASS phase and archive controls; passive gate rejects inactive work and clustered underpopulation despite 90% eligible frames');
 }
 
+function checkPurityPair(evidencePath, spec, control, runs) {
+  const { original: a, instrumented: b } = runs;
+  compareCheckpoint(evidencePath, a.preparation.fixture, b.preparation.fixture, 'Initial fixture');
+  compare(evidencePath, a.main, b.main);
+  reconcile(a.main, spec.path, false);
+  reconcile(b.main, spec.path, true);
+  compareCheckpoint(evidencePath, a.loaded.state, b.loaded.state, 'Reload off/on');
+  assert.deepEqual(a.saved.state, b.saved.state);
+  if (a.continuation) {
+    compareCheckpoint(evidencePath, a.saved.retained, b.saved.retained, 'Pre-save Roamer off/on');
+    compareCheckpoint(evidencePath, a.loaded.retained, b.loaded.retained, 'Restored Roamer off/on');
+    compare(evidencePath, a.continuation, b.continuation);
+    reconcile(a.continuation, spec.path, false);
+    reconcile(b.continuation, spec.path, true);
+  }
+  if (control) {
+    budgetControl(a.main, spec.speed);
+    compareCheckpoint(evidencePath, a.main.planted, b.main.planted, 'Bank plant off/on');
+    assert.notEqual(a.main.checkpoints[0][1].sha256, a.main.planted.sha256, 'Bank plant hash unchanged');
+    assert.throws(() => compareCheckpoint(evidencePath, a.main.checkpoints[0][1], a.main.planted, 'Bank plant'),
+      /canonical checkpoint mismatch/);
+  }
+  return a.preparation.fixture;
+}
+
+function checkInactive(inactive, controlSpec) {
+  assert(!inactive.trace.hidden && inactive.trace.passiveWork.before.visible &&
+    inactive.trace.passiveWork.before.focal && inactive.trace.passiveWork.before.live === controlSpec.count &&
+    inactive.summary.invalidReasons.includes('Passive run delivered no simulated patch time') && !inactive.summary.support,
+  'Visible inactive passive control was not rejected for zero delivered work');
+}
+
+async function developerSmoke({ chromium, config, url, order, write, archive, evidencePath, manifest }) {
+  const attempts = [];
+  async function attempt(name, spec, variant, operation) {
+    const record = { classification: 'developer-smoke', head: manifest.head, name, spec, variant };
+    write(name + '-attempt', record);
+    try {
+      const result = await operation();
+      write(name, { ...record, status: 'pass', result });
+      attempts.push({ ...record, status: 'pass' });
+      return result;
+    } catch (error) {
+      const failure = { ...record, status: 'fail', reason: error.message, stack: error.stack };
+      write(name + '-failure', failure);
+      attempts.push(failure);
+      return null;
+    }
+  }
+
+  for (const [index, spec] of order.entries()) {
+    const prefix = 'smoke-' + index;
+    const control = spec.path === 'roamer' && spec.speed === 16;
+    const runs = {};
+    for (const variant of ['original', 'instrumented']) {
+      const name = prefix + '-purity-' + variant;
+      runs[variant] = await attempt(name, spec, variant, () =>
+        withBrowser(chromium, config, url, variant, true, name, write, archive,
+          (page, startup, open, partial) => purity(page, spec, open, control, partial, evidencePath)));
+    }
+    const reference = await attempt(prefix + '-purity-pair', spec, 'pair', () => {
+      assert(runs.original && runs.instrumented, 'Both replay arms must pass before their pair can be verified');
+      return checkPurityPair(evidencePath, spec, control, runs);
+    });
+
+    for (const variant of ['frame-only', 'passive', 'original', 'instrumented']) {
+      const name = prefix + '-running-' + variant;
+      await attempt(name, spec, variant, () =>
+        withBrowser(chromium, config, url, variant, false, name, write, archive, async (page, startup, open, partial) => {
+          const result = await performanceTrial(page, spec, startup, open, false, variant, partial);
+          if (reference) compareCheckpoint(evidencePath, reference, result.preparation.fixture, 'Smoke initial fixture');
+          const progress = partial.progress = await page.evaluate(() => __persist.progress());
+          assert(progress.patchTime > 0 && (spec.path === 'close' || progress.transactions > 0),
+            'Smoke running path produced no engine work');
+          if (variant === 'passive') assert(result.summary.steps > 0, 'Passive observer recorded no patch steps');
+          if (variant === 'instrumented') assert(result.summary.evaluations > 0, 'Detailed probe recorded no evaluator work');
+          if (variant === 'frame-only') assert(result.summary.visible, 'Frame-only page was hidden');
+          return result;
+        }));
+    }
+  }
+
+  const controlSpec = order.find(spec => spec.path === 'close' && spec.speed === 1);
+  const name = 'smoke-passive-visible-inactive-control';
+  await attempt(name, controlSpec, 'passive', () =>
+    withBrowser(chromium, config, url, 'passive', false, name, write, archive, async (page, startup, open, partial) => {
+      const result = await performanceTrial(page, controlSpec, startup, open, false, 'passive', partial, true);
+      checkInactive(result, controlSpec);
+      return result;
+    }));
+
+  const failed = attempts.filter(record => record.status === 'fail').length;
+  write('smoke-summary', { classification: 'developer-smoke', head: manifest.head,
+    status: failed ? 'fail' : 'pass', failed, attempts });
+  assert.equal(failed, 0, 'Developer smoke failed; see retained attempts');
+}
+
 async function main() {
-  const [action, configPath, pinPath, evidencePath] = process.argv.slice(2);
+  const [action, configPath, pinPath, runOutput] = process.argv.slice(2);
   if (action === 'verify-controls') return verifyControls();
-  assert(['freeze', 'execute-after-review'].includes(action), 'Use verify-controls, freeze or execute-after-review');
+  assert(['freeze', 'execute-after-review', 'developer-smoke'].includes(action),
+    'Use verify-controls, freeze, developer-smoke or execute-after-review');
+  const smoke = action === 'developer-smoke';
+  const evidencePath = smoke ? pinPath : runOutput;
   const head = git('rev-parse', 'HEAD').toString().trim();
   assert.equal(git('status', '--porcelain', '--untracked-files=no').toString(), '', 'Tracked worktree must be clean');
   const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
@@ -453,9 +554,11 @@ async function main() {
     writeJson(pinPath, manifest);
     return;
   }
-  assert.deepEqual(manifest, JSON.parse(fs.readFileSync(pinPath, 'utf8')), 'Host or harness differs from reviewed pin');
+  if (smoke) assert.equal(config.arm, 'linux', 'Director developer smoke uses the Linux host');
+  else assert.deepEqual(manifest, JSON.parse(fs.readFileSync(pinPath, 'utf8')), 'Host or harness differs from reviewed pin');
   fs.mkdirSync(evidencePath);
-  const write = (name, value) => writeJson(path.join(evidencePath, name + '.json'), value);
+  const write = (name, value) => writeJson(path.join(evidencePath, name + '.json'),
+    smoke ? { classification: 'developer-smoke', head, data: value } : value);
   const archive = (name, canonical) => {
     assert(/^[a-z0-9-]+$/.test(name), 'Unsafe checkpoint evidence label');
     const file = name + '.canonical.json.gz';
@@ -469,10 +572,12 @@ async function main() {
   fs.writeFileSync(path.join(evidencePath, 'closeup-instrumented.js'), transformed);
   const { chromium } = require('playwright');
   const server = await serve(), url = 'http://127.0.0.1:' + server.address().port;
-  const order = repertoire();
+  const cells = repertoire();
+  const order = smoke ? cells.filter(spec => spec.count === 16 && spec.seed === fixture.seeds[0]) : cells;
   write('order', order);
   const initialFixtures = [];
   try {
+    if (smoke) return await developerSmoke({ chromium, config, url, order, write, archive, evidencePath, manifest });
     for (const [index, spec] of order.entries()) {
       const control = spec.path === 'roamer' && spec.speed === 16 && spec.count === 16 && spec.seed === fixture.seeds[0];
       const runs = {};
@@ -483,43 +588,20 @@ async function main() {
             (page, startup, open, partial) => purity(page, spec, open, control, partial, evidencePath));
           write(name, runs[variant]);
         }
-        const { original: a, instrumented: b } = runs;
-        compareCheckpoint(evidencePath, a.preparation.fixture, b.preparation.fixture, 'Initial fixture');
-        initialFixtures[index] = a.preparation.fixture;
-        compare(evidencePath, a.main, b.main);
-        reconcile(a.main, spec.path, false);
-        reconcile(b.main, spec.path, true);
-        compareCheckpoint(evidencePath, a.loaded.state, b.loaded.state, 'Reload off/on');
-        assert.deepEqual(a.saved.state, b.saved.state);
-        if (a.continuation) {
-          compareCheckpoint(evidencePath, a.saved.retained, b.saved.retained, 'Pre-save Roamer off/on');
-          compareCheckpoint(evidencePath, a.loaded.retained, b.loaded.retained, 'Restored Roamer off/on');
-          compare(evidencePath, a.continuation, b.continuation);
-          reconcile(a.continuation, spec.path, false);
-          reconcile(b.continuation, spec.path, true);
-        }
-        if (control) {
-          budgetControl(a.main, spec.speed);
-          compareCheckpoint(evidencePath, a.main.planted, b.main.planted, 'Bank plant off/on');
-          assert.notEqual(a.main.checkpoints[0][1].sha256, a.main.planted.sha256, 'Bank plant hash unchanged');
-          assert.throws(() => compareCheckpoint(evidencePath, a.main.checkpoints[0][1], a.main.planted, 'Bank plant'),
-            /canonical checkpoint mismatch/);
-        }
+        initialFixtures[index] = checkPurityPair(evidencePath, spec, control, runs);
       } catch (error) {
         write('purity-' + index + '-gate-invalid', { spec, reason: error.message, stack: error.stack });
         throw error;
       }
-    }    const desktop = config.arm === 'desktop';
+    }
+    const desktop = config.arm === 'desktop';
     const summaries = [];
     const controlSpec = order.find(spec => spec.path === 'close' && spec.speed === 1 && spec.count === 16);
     const controlName = 'passive-visible-inactive-control';
     const inactive = await withBrowser(chromium, config, url, 'passive', false, controlName, write, archive,
       (page, startup, open, partial) => performanceTrial(page, controlSpec, startup, open, false, 'passive', partial, true));
     write(controlName, inactive);
-    assert(!inactive.trace.hidden && inactive.trace.passiveWork.before.visible &&
-      inactive.trace.passiveWork.before.focal && inactive.trace.passiveWork.before.live === controlSpec.count &&
-      inactive.summary.invalidReasons.includes('Passive run delivered no simulated patch time') && !inactive.summary.support,
-    'Visible inactive passive control was not rejected for zero delivered work');
+    checkInactive(inactive, controlSpec);
     for (let repeat = 0; repeat < fixture.repeats; repeat++) {
       for (const [index, spec] of order.entries()) {
         const pair = desktop ? ['frame-only', 'passive', 'original'] : ['frame-only', 'passive', 'original', 'instrumented'];
@@ -570,7 +652,8 @@ async function main() {
             resolution, resolved, attributionValid, failed, base, timed, passive });
         }
       }
-    }    if (desktop) {
+    }
+    if (desktop) {
       const verdicts = [];
       const rateComparisons = [];
       for (const fast of summaries.filter(sample => sample.speed === 16)) {
