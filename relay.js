@@ -3,12 +3,14 @@
 /* relay.js: the Second Spore relay queue (branch relay/queue). Plain Node, no packages.
  *
  *   node relay.js post  <file|->   lint, split on "TO:" blocks, file each block in inbox/<to>/<ID>.txt, ledger it
+ *   node relay.js post  <file> --as-received "<reason>"   Director only: file a lint-failing message verbatim;
+ *                                  the ledger row says lint-exempt and the reason (audit trail). The console never uses it.
  *   node relay.js open  [agent]    list messages not yet marked delivered (all agents, or one)
  *   node relay.js deliver <ID> [<to>]   mark a message delivered (the recipient has it)
  *   node relay.js board            rewrite BOARD.md (run automatically by post and deliver)
  *
  * Every message is stored byte-for-byte as posted (one TO block per file). A message whose REPLY line names
- * earlier IDs marks those IDs "answered" in the ledger. Nothing is ever deleted or rewritten; the ledger is
+ * earlier IDs (at most three) marks those IDs "answered" in the ledger. Nothing is ever deleted or rewritten; the ledger is
  * append-only (LEDGER.tsv: time, event, id, from, to, extra). Status is derived from the ledger.
  * Commit and push are done by the caller (see README.md), so the tool never touches the network.
  */
@@ -47,12 +49,11 @@ function post(src) {
   let text = raw, normalized = false, lint = lintOf(text);
   const exempt = process.argv[4] === '--as-received' ? (process.argv[5] || '').trim() : '';
   if (process.argv[4] === '--as-received' && !exempt) die('--as-received needs a reason (Director only)');
-  if (lint.status !== 0 && exempt) lint = { status: 0 };   /* Director files a non-conforming message verbatim, with the reason in the ledger */
   if (lint.status !== 0) {
     /* Chat apps add bold markers and a closing tag around pasted relays. Strip only those wrappers, never words. */
     const t = raw.replace(/\r\n/g, '\n').split('\n').map(l => l.replace(/\*\*/g, '').replace(/<\/?content>\s*$/, '').replace(/\s+$/, '')).filter((l, i, a) => !(l === '' && (i === 0 || a[i - 1] === ''))).join('\n');
     const l2 = lintOf(t);
-    if (l2.status !== 0) die('strata-lint rejected the message(s); nothing was filed\n' + l2.stdout);
+    if (l2.status !== 0 && !exempt) die('strata-lint rejected the message(s); nothing was filed\n' + l2.stdout);
     text = t; normalized = true; lint = l2;
   }
   const known = new Set(state().map(s => s.id + '|' + s.to)), rows = [], filed = [];
@@ -68,7 +69,7 @@ function post(src) {
     const sha = require('crypto').createHash('sha256').update(block + '\n').digest('hex');
     rows.push({ time: now(), event: 'posted', id, from, to, extra: 'sha256=' + sha + (normalized ? ' normalized-from-paste' : '') + (exempt && lintOf(block).status !== 0 ? ' lint-exempt: ' + exempt.replace(/\s+/g, ' ') : '') });
     const rep = L.find(l => l.startsWith('REPLY '));
-    if (rep) for (const r of rep.slice(6).split(',').map(s => s.trim()).filter(s => /-R\d+$|^[A-Z]+-[A-Z]*\d+/.test(s)))
+    if (rep) for (const r of rep.slice(6).split(',').map(s => s.trim()).filter(s => /-R\d+$|^[A-Z]+-[A-Z]*\d+/.test(s)).slice(0, 3))   /* SENTINEL-R34-F2: at most three */
       rows.push({ time: now(), event: 'answered', id: r, from, to: '-', extra: id });
     filed.push(`${id} -> inbox/${to}/${id}.txt`);
   }

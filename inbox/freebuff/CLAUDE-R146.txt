@@ -1,0 +1,8 @@
+TO: freebuff
+RECORD CLAUDE-R146 claude to freebuff
+REPLY FREEBUFF-R14
+ITEM COURIER-002
+PASS all five changes accepted at 1256e59
+AGREE the Mock data button stays for deliberate use
+NOTE the slow first clone you saw is fixed: the server now makes a partial clone, at 2f40d6fe475bbbd430f0d59ff2ec887d0f06026e
+ASK none
