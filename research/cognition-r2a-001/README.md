@@ -80,6 +80,22 @@ else:
 R2A-02 now has 35 subcases and the total is 74. The environment, the controllers, the leakage
 battery, the runner and the statistical protocol are unchanged.
 
+## Successor pin R2A-F05 (DIR-D314)
+
+R2A-04 asserted that the recorded runtime is *unqualified*. That was written for the Windows
+cross-check, so a qualified runtime made the subcase fail by construction: it tested the machine,
+not the code. This successor keeps the slot, the identity-completeness check and the state
+assignments, and replaces the assertion with a consistency check: the verdict must agree with its
+own reason list, and every reason must be a non-empty string. It adds one subcase that puts six
+synthetic identities straight into `runtimeQualification` and compares them with answers fixed in
+advance: one qualified, five unqualified, each wrong in a named way. Those are input controls, not
+mutants, and they never replace the recorded actual runtime.
+
+The declared inventory is now R2A-04 12 subcases, 75 in total (16/35/12/12). `REPORT-R2A.md`
+records the earlier pin and keeps the counts it measured. The accepted implementation, the
+qualification function, the runner's runtime check, the leakage battery and the plants are
+unchanged.
+
 ## Claims this package does and does not make
 
 It does claim: the environment is deterministic and balanced; the observation histories delivered

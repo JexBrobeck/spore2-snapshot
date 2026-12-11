@@ -2,8 +2,8 @@
  *
  * This gate binds the instrument to the accepted A00 pin: the five dependency files are hashed,
  * the sources carry both a content identity and a pinned object id, and the branch is shown to
- * touch no accepted file. The runtime is recorded, and a Windows cross-check is not a qualified
- * runtime.
+ * touch no accepted file. The runtime is recorded, and its qualification must agree with its own
+ * reasons; the predicate's known cases are checked against fixed answers.
  */
 'use strict';
 const fs = require('fs');
@@ -113,14 +113,37 @@ group('R2A-04 source and execution identity', sub => {
     need(manifest.exec(SOURCE_ROOT, ['merge-base', '--is-ancestor', manifest.BASE_PIN, 'HEAD']) !== null, 'COG-R2A-PIN', 'the base pin is not an ancestor of HEAD');
     metric(state, 'changedPaths', lines.length);
   });
-  sub('the runtime identity is recorded and is not a qualified runtime', () => {
+  sub('the runtime identity is recorded and its qualification is consistent', () => {
     const rt = manifest.runtimeIdentity();
     need(typeof rt.node === 'string' && typeof rt.platform === 'string' && typeof rt.arch === 'string', 'COG-R2A-RUNTIME', 'runtime is incomplete');
     const q = manifest.runtimeQualification(rt);
-    need(q.qualified === false, 'COG-R2A-RUNTIME', 'a Windows cross-check cannot be qualified');
-    need(q.reasons.length > 0, 'COG-R2A-RUNTIME', 'no reason is recorded');
+    need(typeof q.qualified === 'boolean' && Array.isArray(q.reasons), 'COG-R2A-RUNTIME', 'qualification is not a verdict with a reason list');
+    need(q.qualified === (q.reasons.length === 0), 'COG-R2A-RUNTIME', 'qualification disagrees with its own reasons');
+    for (const reason of q.reasons) need(typeof reason === 'string' && reason.length > 0, 'COG-R2A-RUNTIME', 'a reason is empty');
     state.runtime = rt;
     state.runtimeQualification = q;
+  });
+  /* Known cases of the predicate itself: the answers are fixed in advance from the declared A00
+     runtime and are never derived from the function under test. One qualified identity and five
+     unqualified ones, each wrong in a named way. These are input controls, not implementation
+     mutants, and they never replace the recorded actual runtime. */
+  sub('the qualification predicate answers its known cases', () => {
+    const identity = (platform, arch, node, glibc) => ({ platform, arch, node, glibc });
+    const cases = [
+      { id: 'Q1', rt: identity('linux', 'x64', 'v24.23.0', '2.39'), qualified: true, reasons: [] },
+      { id: 'Q2', rt: identity('win32', 'x64', 'v24.23.0', '2.39'), qualified: false, reasons: ['platform is'] },
+      { id: 'Q3', rt: identity('linux', 'arm64', 'v24.23.0', '2.39'), qualified: false, reasons: ['arch is'] },
+      { id: 'Q4', rt: identity('linux', 'x64', 'v24.22.0', '2.39'), qualified: false, reasons: ['node is'] },
+      { id: 'Q5', rt: identity('linux', 'x64', 'v24.23.0', null), qualified: false, reasons: ['glibc identity'] },
+      { id: 'Q6', rt: identity('win32', 'x64', 'v24.22.0', null), qualified: false, reasons: ['platform is', 'node is', 'glibc identity'] }
+    ];
+    for (const c of cases) {
+      const q = manifest.runtimeQualification(c.rt);
+      need(q.qualified === c.qualified, 'COG-R2A-RUNTIME', c.id + ': qualified is ' + q.qualified + ' for ' + JSON.stringify(c.rt));
+      need(q.reasons.length === c.reasons.length, 'COG-R2A-RUNTIME', c.id + ': ' + q.reasons.length + ' reasons, expected ' + c.reasons.length);
+      c.reasons.forEach((lead, i) => need(q.reasons[i].startsWith(lead), 'COG-R2A-RUNTIME', c.id + ': reason ' + i + ' is "' + q.reasons[i] + '"'));
+      metric(state, 'qualificationCases', 1);
+    }
   });
   sub('the declared gates are the gates that exist', () => {
     need(fixtures.gates === 4, 'COG-R2A-PIN', 'declared ' + fixtures.gates + ' gates');
