@@ -67,7 +67,8 @@ module.exports = async (page, log) => {
        and the value's shape (no bytes, a typed array and its length, its metadata). A null record beside a live key then names its
        own cause instead of leaving a bare key list to argue about. Read-only. */
     /* DIR-D338 RST-R3-F2: keys and values are read in ONE readonly transaction, so the evidence cannot mix two states of the store.
-       The dump is not truncated: keys are few, and the value shapes are short. Stage keys are labelled, and nothing is called
+       The dump is capped at 4000 characters and says so when it cuts; keys are few and shapes short, so the cap should not
+       be reached, but it is a cap. Stage keys are labelled, and nothing is called
        harmless before it has been captured. */
     if (good !== preHash) {
       let dump = null;

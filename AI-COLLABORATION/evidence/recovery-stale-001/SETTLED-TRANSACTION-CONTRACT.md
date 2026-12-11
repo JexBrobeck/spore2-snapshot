@@ -1,134 +1,179 @@
 # RECOVERY-STALE-001 — contract for the settled full-identity backup transaction
 
-Status: draft for gpt review (DIR-D338). No BUILD is authorized by this document. The diagnostic successor pin that
-accompanies it changes no product behaviour.
+Revision 2 (CLAUDE-R5). Supersedes revision 1 at 4cb273b. Draft for gpt review; no BUILD is authorized by this document.
+Rulings Q1 to Q4 are incorporated as decisions. Findings F4 to F8 are answered in the text and in the criteria; they are not
+closed here, because only the finder or the auditor closes a finding.
 
-Ruling recorded: goal memory (snow, hot, hit, o0, low) is earned progress and stays in the stale identity. The
-earlier proposal to leave `mem` out of the identity is not adopted. What follows keeps the full identity and instead
-makes the identity stable for the length of the backup.
+## 1. What is being fixed, and what is not
 
-## 1. The problem this settles
+The identity compared at the last boundary is `hash(world) + ':' + hash({captureSettings: settings})`, and `settings`
+contains the goal record, `mem` included. The goal record is written by the game on a 2 s timer (`goals.js` `check()`,
+`goals.js:112`), so a goal write can land inside the backup window with no player act and no world change, and the import
+is then refused as "your world changed".
 
-The identity compared at `before-replace` is `hash(world) + ':' + hash({captureSettings: settings})`, and `settings`
-contains the goal record, including `mem`. The goal record is written by the game on a 2 s timer (`goals.js` `check()`),
-so a goal write can land inside the backup window with no player act and no world change. The import is then refused
-as "your world changed" when nothing the player can see changed. Evidence: hosted run 48393785425, and the synthetic
-case in `tests/evidence/recovery-stale-001/probe.js` case `goals`.
-
-The fix is not a narrower identity. It is a window in which the goal record cannot move.
+The fix is a window in which the goal record cannot move, with one authorized settlement at its start. The identity keeps
+its shape and `mem` keeps its place in it. Nothing is excluded and nothing is weakened.
 
 ## 2. Definitions
 
-- **Window**: from the capture of the recovery copy to the final recheck immediately before replacement.
-- **Settled**: no pending write to the goal record, and none that can be made, for the length of the window.
-- **Goal hold**: a scoped switch that stops autonomous goal checks only. It is a module variable in `goals.js`, never
-  part of the record, so it cannot enter a save or an identity.
-- **Sim hold**: the existing `holdWorld()` used by `confirmImport`. Unchanged.
-- **Outgoing world**: the world open when the import is confirmed. **Incoming world**: the world in the file.
+- **Window**: from the acquisition of the goal hold to its release, spanning settlement, capture, staging, promotion and
+  the final recheck.
+- **Settlement**: exactly one goal evaluation, run synchronously, authorized by the hold mechanism itself, against the
+  world that is about to be captured.
+- **Goal hold**: an ownership-safe hold owned by `goals.js`. A token or reference count, never a bare boolean.
+- **Commit point**: the promotion of the verified staging record into the protected slot. Before it, the previous backup
+  is untouched. After it, it is not.
+- **Outgoing world**: the world open at confirmation. **Incoming world**: the world in the file.
 
 ## 3. The transaction
 
-1. PREP. Raise the sim hold (existing). Raise the goal hold.
-2. SETTLE. Complete any goal check that is due: one check, run to completion, before the capture. Settle pending
-   awards and bank changes in the same step, so the captured record is final. Settle queued autosaves: none may write
-   inside the window.
-3. CAPTURE. `captureRecovery()` as today, full identity including `goals.mem`.
-4. STAGING. Write the staging copy, read it back, verify it. Goal hold still raised.
-5. PROMOTE. Move the verified record to the protected slot in one transaction. Goal hold still raised.
-6. FINAL RECHECK. `stillCurrent('before-replace')`, same decision expression, same three boundaries.
-7. RELEASE. Lower the goal hold and the sim hold, then apply the incoming world, or return to the outgoing one.
+1. PREP. Raise the sim hold (existing `holdWorld()`). Acquire the goal hold and keep the token. Check the request
+   identity, `request === importRequest`, before any asynchronous step.
+2. SETTLE. Run the one authorized goal evaluation synchronously, under both holds. It bypasses only the goal hold it
+   owns; every other rule is unchanged: `G.on`, per-milestone eligibility, the `ALL` iteration order, and the existing
+   payment semantics. Due awards are paid and notified in the normal way. The goal record and the bank are now final for
+   the window. Recheck the request identity after settlement, before the capture (Q1, Q2).
+3. CAPTURE. `captureRecovery()` as today: full identity, `mem` included. The capture runs in the same task as the
+   settlement or immediately after it, never after an await that a timer could use.
+4. STAGING. Write the staging copy, read it back, verify it. Recheck the request identity after every await, as today.
+5. PROMOTION. Move the verified record into the protected slot in one transaction (`saves.js:507`). This is the commit
+   point.
+6. FINAL RECHECK. `stillCurrent('before-replace')`, same expression, same boundary (`saves.js:674`).
+7. RELEASE. Release the goal token and the sim hold, then apply the incoming world or return to the outgoing one.
 
-## 4. Release matrix
+## 4. What each refusal actually guarantees (F4)
 
-The goal hold is lowered on every one of these paths, exactly once in effect, and lowering twice is harmless:
+Revision 1 said the previous backup survives every refusal. It does not: promotion happens before the final recheck, so a
+`before-replace` refusal occurs after the protected slot has already been replaced. The guarantee splits at the commit
+point, and the contract now says so.
 
-| path | world after | protected backup after |
+| outcome | current world | protected slot | what may be claimed |
+|---|---|---|---|
+| refusal before promotion: after-queue, after-readback, readback error, corrupt readback, cancel, supersession, exception | unchanged | unchanged: the previous backup | the previous backup survives |
+| refusal after promotion: before-replace fails | unchanged | holds the verified outgoing copy | the slot holds a verified copy of the world that is still open; no rollback of the slot is claimed or attempted |
+| success | incoming | the outgoing world | the outgoing world is recoverable |
+
+The only promotion guarantee is the one the code already keeps: a record reaches the protected slot only after it read
+back exactly. No rollback path, no second slot, no storage redesign is proposed. The UI already names the slot "Before
+last import", and after a post-promotion refusal that name still describes the world that remains open, so the label stays
+true.
+
+## 5. Hold ownership (Q4, F5)
+
+- `goals.js` owns the hold: `acquire()` returns an opaque token and increments a count; `release(token)` decrements it
+  once, and a second release with the same token is a no-op. The count reaching zero is the only thing that lets
+  autonomous evaluation resume.
+- Autonomous evaluation checks the count: the 2 s timer (`goals.js:112`), the `spore2:lab` and `spore2:export` listeners
+  (`goals.js:110-111`), and any future entry point. Settlement passes its own token, which is the only bypass, and it
+  bypasses only this hold.
+- `saves.js` acquires exactly one token per import attempt, holds it through the synchronous replacement, and releases it
+  in the existing `finally`.
+- Nested holds: two import attempts, or a test that acquires a second token, keep the count above zero, and the record
+  cannot move until both are released.
+- Overlapping requests: the second attempt finds `request !== importRequest`, does nothing, and releases its own token.
+- Player actions stay authoritative: a player-visible settings change, a world step or a bank change is still detected
+  and still refuses, with the hold raised or not.
+- Incoming-world restoration keeps working: after replacement, `Goals.load(incoming)` replaces the record whole, and the
+  first evaluation after release evaluates the incoming world.
+
+## 6. Autosave contract (F7)
+
+- An autosave due during the window is either drained before the capture or deferred with its trigger recorded. Nothing
+  is awaited that needs the goal hold released.
+- A settled award may queue an autosave (`goals.js:71`). Because settlement happens before the capture, that save is
+  drained in the same settlement step, not left pending across the window.
+- After replacement, every autosave writes the incoming record. An outgoing-world save must never overwrite the incoming
+  world's newer autosave: the post-load save at `saves.js` (400 ms after `apply`) is ordered by a generation counter, not
+  by wall-clock time.
+- Exactly one autosave is not a requirement (Q3). Only the ordering and the world it describes are.
+
+## 7. Acceptance criteria
+
+A01 The goal hold stops autonomous goal evaluation only. With the hold raised and the sim hold down, the world still
+    steps (the world hash moves) and the goal record does not. The two holds are proven apart (F8).
+A02 The hold is acquired before settlement and released on every path in section 4. Acquisition and release counts
+    match one per attempt on each path; a duplicate release changes nothing.
+A03 Settlement is synchronous, happens before the capture, and runs exactly one evaluation. It never waits for the 2 s
+    timer and never skips eligibility: `G.on`, per-milestone needs, `ALL` order and payment semantics are unchanged.
+A04 No autonomous evaluation runs between the capture and the final recheck. The probe's `goals` case, which is refused
+    today, must import successfully afterwards; the synthetic case never substitutes for the negative controls in A14.
+A05 The identity keeps its shape: world hash plus settings hash, with `goals.mem` inside it. The `settings` control still
+    refuses when only a player setting moves.
+A06 The three boundaries remain, with the same decision expression: after-queue, after-readback, before-replace.
+A07 Every refusal path behaves as today: stale, readback failure, corrupt readback, cancel, supersession. Both viewports.
+A08 On success the incoming record is loaded whole: `on`, `done`, `paid`, `flags`, `mem`. It is never merged with, or
+    overwritten by, the outgoing record.
+A09 A due award is settled before the capture, so the backup carries the resulting record and the resulting bank (Q2).
+    Normal accounting and notification hold. A test receipt is enough; no new ledger contract. Cancellation or failure
+    after settlement must not pay the same award twice.
+A10 After release, the next evaluation runs against the surviving world, and the next autosave describes that world.
+A11 An exception anywhere in the window releases both holds, leaves the protected slot as section 4 describes, and
+    returns the world unchanged.
+A12 Equivalence on the surviving world (F8, Q3): for the world that is still open, one evaluation after release gives the
+    same `done`, `paid`, `flags`, `mem` and bank as uninterrupted evaluation would have, including simultaneous majors,
+    path completion and repeat awards. No claim is made that every transient condition held during the hold can be
+    recovered afterwards.
+A13 Pre-promotion and post-promotion refusals are distinguished in the trace, the message and the evidence, and each
+    claim in section 4 is tested (F4).
+A14 Negative controls, each refused at its existing boundary, with the refused component named (F6):
+    - `mem`: one latch added, and one latch changed in place, written past the hold so the control is not the timer;
+    - `on`: true to false and false to true;
+    - `done`: one added, and a same-count swap of two entries;
+    - `paid`: one added, and a same-count swap;
+    - `flags`: one added and one removed;
+    - settings: `spore2.player` and `speed`;
+    - bank: plus 100;
+    - pending work: a queued autosave that would write during the window.
+    The timer case is a mechanism reproduction and never replaces the `mem` control.
+A15 Nested and overlapping holds (F5): two tokens held, neither releases the hold; a second import attempt is inert and
+    releases only its own token; the duplicate release does not resume evaluation early.
+A16 Autosaves during and after the window follow section 6: drained or deferred with its trigger, none awaited against
+    the hold, and none from the outgoing world overwriting the incoming world's newer save.
+A17 A post-promotion refusal leaves the world open and the promoted copy verified and loadable. It is not described as a
+    preserved previous backup anywhere: message, trace or evidence.
+
+## 8. Negative-control matrix (detail for A14)
+
+Each row is one mutation made inside the window, with the hold raised, written past the hold so that autonomous
+evaluation cannot absorb it. Each must refuse, and the trace must name the component that moved.
+
+| mutation | expected verdict | expected component |
 |---|---|---|
-| success | incoming | the outgoing world |
-| refused as stale | outgoing, unchanged | the previous backup, unchanged |
-| readback failure | outgoing, unchanged | the previous backup, unchanged |
-| cancel or supersession | outgoing, unchanged | the previous backup, unchanged |
-| exception anywhere in the window | outgoing, unchanged | the previous backup, unchanged |
+| mem: add a latch | refuse | mem |
+| mem: change a latch in place | refuse | mem |
+| on: true to false | refuse | on |
+| on: false to true | refuse | on |
+| done: add one | refuse | done |
+| done: swap two, same count | refuse | done |
+| paid: add one | refuse | paid |
+| paid: swap two, same count | refuse | paid |
+| flags: add one | refuse | flags |
+| flags: remove one | refuse | flags |
+| settings: player name | refuse | settings.player |
+| settings: speed | refuse | settings.speed |
+| bank: plus 100 | refuse | world hash (bank is inside it) |
+| autosave queued | refused or drained by contract | pending-work line |
 
-## 5. Acceptance criteria (draft; gpt's wording governs)
+## 9. Not in scope
 
-A01 The goal hold stops autonomous goal checks only. The sim, the clock, the renderer, autosave scheduling and the UI
-    behave as they do today while it is raised.
-    Test: with the hold raised, a goal condition becomes true and stays unrewarded until release; a world step and a
-    render tick still run.
-
-A02 The hold is raised before the capture and lowered on every path in section 4. Raising twice or lowering twice
-    has no effect.
-    Test: a counter of hold/release calls equals one per import attempt on each of the five paths.
-
-A03 A goal check that is due at capture is completed before the capture, so the captured record includes its write.
-    Test: with a latch pending at the moment of confirmation, the captured record contains the latch and no stale
-    record is written.
-
-A04 No goal check, award or bank change runs between capture and the final recheck.
-    Test: the probe's `goals` case (a latch due inside the window) must now import successfully, where today it is
-    refused.
-
-A05 The identity is unchanged in shape: world hash plus settings hash, with `goals.mem` inside it.
-    Test: the existing `settings` case still refuses (a player setting changed mid-window); the `goals` case no
-    longer does.
-
-A06 The three stale boundaries remain, with the same decision expression: `after-queue`, `after-readback`,
-    `before-replace`.
-    Test: the `world` and `map` cases still refuse at the boundary they reach today; a forced step between staging
-    and promotion still refuses.
-
-A07 Every refusal path behaves as it does today: stale, readback failure, corrupt readback, cancel, supersession.
-    Test: `v_save_safety_recovery` checks 3 to 9, unchanged, on both viewports.
-
-A08 On success the incoming goal record is loaded whole — `on`, `done`, `paid`, `flags`, `mem` — and never merged
-    with, or overwritten by, the outgoing record.
-    Test: load a world whose record has a done milestone and a mem latch, import it, and read the live record back
-    field by field.
-
-A09 No award is granted to the outgoing world after replacement. A milestone due at the moment of replacement is
-    either settled before the capture or dropped, and which one is recorded in the ledger line for the import.
-    Test: make a milestone true exactly at confirmation; the outgoing record gains it before capture or not at all,
-    and never after the incoming world is in place.
-
-A10 After release, the next goal check evaluates the incoming world, and the next autosave writes the incoming
-    record.
-    Test: after a successful import, the first check awards on the incoming world's state, and the autosave 400 ms
-    later contains the incoming record.
-
-A11 An exception anywhere in the window lowers both holds, leaves the protected backup as it was, and returns the
-    world unchanged.
-    Test: throw inside the staging readback and inside the promotion transaction; no hold stays raised, no record
-    changes, the world hash is unchanged.
-
-A12 A held check never loses a milestone: the first check after release awards everything that became true while
-    the hold was raised.
-    Test: raise the hold, make three milestones true, release; all three are awarded, once each, with one autosave.
-
-## 6. Not in scope
-
-- No change to the identity's shape, and no field leaves it.
+- No change to the identity's shape; no field leaves it.
 - No change to the stale decision expression or to any boundary.
-- No new storage slot, no version bump, no migration.
-- No change to the goal definitions, weights or rewards.
-- No timing change to the 2 s check interval, the 120 s autosave, or the 400 ms post-load autosave.
+- No second slot, no rollback path, no migration, no version bump.
+- No change to goal definitions, weights or rewards.
+- No change to the 2 s evaluation interval, the 120 s autosave, or the 400 ms post-load autosave, other than the ordering
+  in section 6.
+- No product file is touched by the pin that carries this revision.
 
-## 7. Open questions for gpt
+## 10. Open items
 
-Q1 A03 requires running the goal check synchronously at capture. That is the one place where the backup would call
-   the grader on a confirmed import. Acceptable, or should the settle step instead wait for the next scheduled check
-   behind the hold and then capture?
-Q2 A09 needs a choice: settle a due award before capture (the outgoing world keeps it) or drop it. Settling is
-   simpler and keeps the record honest; dropping avoids a badge for a world the player is leaving. I propose
-   settling, and recording it on the import's ledger line.
-Q3 A12 assumes awards are order-free. If any milestone is meant to depend on order, say so; nothing in `goals.js`
-   enforces order today.
-Q4 Where should the hold live? `goals.js` is a product file, so the hold arrives in a BUILD. If gpt prefers the hold
-   in `saves.js` around the call to `Goals.check()`, the change stays in one product file and `goals.js` is untouched.
+- RST-R3-F2 and RST-R3-F3 remain open as diagnostics on the test side; this revision does not address them.
+- F4 to F8 are answered here; closing them needs the finder or the auditor, at a pin.
+- A14's "written past the hold" needs a test seam that exists only in tests: a direct write to the goal record through
+  `Goals.state()` and back through `Goals.load` would be absorbed by the hold only if the hold were a boolean over the
+  record, which it is not. The seam must be named in the BUILD, not invented here.
 
-## 8. What the diagnostic pin already provides
+## 11. Provenance
 
-The trace now records, for a failed check with equal world and unequal settings, a digest per component of the goal
-record and a boolean per component, so a refusal names `mem` alone, `done` alone, or whatever moved. The probe proves
-the mechanism through the real scheduled path (a pending `c.dry` latch, no module API call), and reports the world and
-the bank on both sides. A01 to A12 can then be judged from one run each, not from a photograph of a message.
+- Revision 1: 4cb273bb3364610ab0334afb8ff876c8c1df1f92, reviewed by gpt, findings F4 to F8 raised at CLAUDE-R5.
+- Revision 2: this document, on branch freebuff/recovery-stale-001, no product change.
+- Evidence of the mechanism: probe case `goals`, refused at 4cb273b, passing the scheduled-path reproduction.
