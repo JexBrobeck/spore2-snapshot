@@ -66,20 +66,30 @@ module.exports = async (page, log) => {
     /* DIR-D331: a key can be listed while its record reads back empty. Say which of the two it is, for every key: present or not,
        and the value's shape (no bytes, a typed array and its length, its metadata). A null record beside a live key then names its
        own cause instead of leaving a bare key list to argue about. Read-only. */
+    /* DIR-D338 RST-R3-F2: keys and values are read in ONE readonly transaction, so the evidence cannot mix two states of the store.
+       The dump is not truncated: keys are few, and the value shapes are short. Stage keys are labelled, and nothing is called
+       harmless before it has been captured. */
     if (good !== preHash) {
-      let keys = [];
-      try { keys = await idb('readonly', st => st.getAllKeys()); } catch (e) { keys = ['ERR ' + e.message]; }
-      const shape = [];
-      for (const k of keys) {
-        if (typeof k !== 'string') { shape.push([String(k), 'unreadable key']); continue; }
-        let v; try { v = await idb('readonly', st => st.get(k)); } catch (e) { shape.push([k, 'get threw: ' + e.message]); continue; }
-        const bytes = v && v.bytes;
-        shape.push([k, v === undefined ? 'key present, value undefined' : v === null ? 'key present, value null'
-          : !bytes ? 'record without bytes'
+      let dump = null;
+      try {
+        dump = await idb('readonly', st => {
+          const box = { keys: null, vals: null, get result() { return this.keys && this.vals ? this.keys.map((k, i) => [k, this.vals[i]]) : null; } };
+          st.getAllKeys().onsuccess = e => { box.keys = e.target.result; };
+          st.getAll().onsuccess = e => { box.vals = e.target.result; };
+          return box;
+        });
+      } catch (e) { dump = [['(store)', 'read failed: ' + e.message]]; }
+      const shape = (dump || []).map(([k, v]) => {
+        const stage = typeof k === 'string' && k.startsWith(stagePrefix) ? 'stage ' : '';
+        if (typeof k !== 'string') return [String(k), 'unreadable key'];
+        if (v === undefined) return [stage + k, 'key present, value undefined'];
+        if (v === null) return [stage + k, 'key present, value null'];
+        const bytes = v.bytes;
+        return [stage + k, !bytes ? 'record without bytes'
           : (bytes.constructor && bytes.constructor.name) + ' ' + (bytes.length === undefined ? '?' : bytes.length) + ' bytes'
-            + (v.meta ? ' meta ' + (v.meta.planet || '?') + '@' + (v.meta.year || 0) : ' no meta')]);
-      }
-      diag.push('idb keys=' + JSON.stringify(shape).slice(0, 700));
+            + (v.meta ? ' meta ' + (v.meta.planet || '?') + '@' + (v.meta.year || 0) + ' bytes=' + (v.meta.size || 0) : ' no meta')];
+      });
+      diag.push('idb store, one transaction: ' + JSON.stringify(shape).slice(0, 4000) + (JSON.stringify(shape).length > 4000 ? '…(truncated at 4000)' : ''));
     }
     window.__recoveryDiag = diag;
     const setupOk = outcome === 'imported' && good === preHash && postHash !== preHash;

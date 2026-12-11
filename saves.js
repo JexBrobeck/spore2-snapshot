@@ -469,9 +469,14 @@
            player, so a settings-only refusal caused by it is a false rejection. Parts are counted, and the per-planet memories
            are kept whole because they are small. Read-only, on a failed check only, and never read back by the decision. */
         if (!rec.authoritative.settingsEqual) {
+          /* RST-R3-F03: counts hid a swap of equal length, so each part is digested whole and compared, and the parts are named.
+             done, paid, flags and mem are the goal record; on is its switch. Nothing is reduced to a number. */
           const G0 = cap.g && cap.g.settings && cap.g.settings.goals, G1 = cur.g && cur.g.settings && cur.g.settings.goals;
-          const part = g => g ? { on: g.on === true, done: Object.keys(g.done || {}).length, paid: Object.keys(g.paid || {}).length, flags: g.flags || {}, mem: g.mem || {} } : null;
-          rec.goals = { equal: hash({ g: G0 }) === hash({ g: G1 }), captured: part(G0), current: part(G1) };
+          const part = g => g ? { on: g.on === true, done: g.done || {}, paid: g.paid || {}, flags: g.flags || {}, mem: g.mem || {} } : null;
+          const p0 = part(G0), p1 = part(G1), dg = v => hash({ v });
+          const keys = ['on', 'done', 'paid', 'flags', 'mem'], parts = {}, digests = { captured: {}, current: {} };
+          for (const k of keys) { digests.captured[k] = dg(p0 ? p0[k] : null); digests.current[k] = dg(p1 ? p1[k] : null); parts[k] = digests.captured[k] === digests.current[k]; }
+          rec.goals = { equal: dg(G0) === dg(G1), parts, digests, captured: p0, current: p1 };
         }
         const a = cap.g, b = cur.g, t0 = performance.now(), paths = []; let truncated = null;
         const atomic = v => !v || typeof v !== 'object' || ArrayBuffer.isView(v) || v instanceof Map || v instanceof Set;
