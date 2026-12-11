@@ -1,0 +1,30 @@
+Spore 2 tests — full + pages
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/home/claude/tools/n24/node_modules/node/bin/node","nodeBinarySha256":"20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7","qualified":true,"mismatch":null}
+ok page  v_save_safety               12 passed  0 failed  9.7 s
+ok page  v_save_safety_recovery       9 passed  0 failed  5.0 s
+ok page  v_recovery_stale            31 passed  0 failed  31.2 s
+ok page  v_goals                     16 passed  0 failed  16.6 s
+ok page  v_save_safety (desktop)     12 passed  0 failed  9.2 s
+ok page  v_save_safety_recovery (desktop)   9 passed  0 failed  5.1 s
+ok page  v_recovery_stale (desktop)  31 passed  0 failed  31.2 s
+ok page  v_goals (desktop)           16 passed  0 failed  16.7 s
+ok page  v_ssa_guard                 31 passed  0 failed  29.3 s
+ok page  v_ssa_guard (desktop)       31 passed  0 failed  29.4 s
+ok page  v_ssa_st                    14 passed  0 failed  12.9 s
+ok page  v_ssa_st (desktop)          14 passed  0 failed  13.2 s
+
+Test                              Result  Passed Failed  Time
+page v_save_safety                ok              12      0  9.7 s
+page v_save_safety_recovery       ok               9      0  5.0 s
+page v_recovery_stale             ok              31      0  31.2 s
+page v_goals                      ok              16      0  16.6 s
+page v_save_safety (desktop)      ok              12      0  9.2 s
+page v_save_safety_recovery (desktop)ok               9      0  5.1 s
+page v_recovery_stale (desktop)   ok              31      0  31.2 s
+page v_goals (desktop)            ok              16      0  16.7 s
+page v_ssa_guard                  ok              31      0  29.3 s
+page v_ssa_guard (desktop)        ok              31      0  29.4 s
+page v_ssa_st                     ok              14      0  12.9 s
+page v_ssa_st (desktop)           ok              14      0  13.2 s
+
+ALL GREEN: 12 of 12 tests, 226 checks passed, 0 failed, 0 skipped.
