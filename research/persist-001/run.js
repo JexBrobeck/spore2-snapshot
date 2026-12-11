@@ -168,7 +168,7 @@ function replaySchedule(afterLoad = false, control = false) {
 }
 
 async function withBrowser(chromium, config, url, variant, replay, name, write, archive, task) {
-  const passive = variant === 'passive';
+  const passive = variant === 'passive', frameOnly = variant === 'frame-only';
   const instrumented = variant === 'instrumented';
   const pages = [], errors = [], partial = {};
   let browser;
@@ -185,7 +185,7 @@ async function withBrowser(chromium, config, url, variant, replay, name, write, 
       page.on('pageerror', error => errors.push({ pageId, message: error.message, stack: error.stack }));
       await page.exposeBinding('__persistEvidence', (_, label, canonical) =>
         archive(name + '-page' + pageId + '-' + label, canonical));
-      await page.addInitScript(browserHarness, { replay, passive, instrumented });
+      await page.addInitScript(browserHarness, { replay, passive, frameOnly, instrumented });
       const served = instrumented ? 'instrumented' : 'original';
       await page.goto(url + '/' + served + '/index.html?nostart');
       await page.waitForFunction(() => window.__save && window.__persist && window.Saves && window.Clock,
@@ -257,33 +257,47 @@ function frameSummary(intervals) {
 }
 
 function passiveWorkload(trace, spec) {
-  const { before, after, eligible, rows } = trace.passiveWork;
+  const { before, after, steps, eligible, otherSteps, rows } = trace.passiveWork;
   const sampled = trace.passiveIntervals.length;
   const reasons = [];
   if (trace.hidden || !before?.visible || !after?.visible) reasons.push('Passive page was hidden');
   if (!before?.focal || !after?.focal || before.invalidFrame) reasons.push('Passive focal patch changed');
-  if (!sampled || before?.live < spec.count || eligible / sampled < .90)
-    reasons.push('Passive focal population below target');
+  if (!Number.isSafeInteger(steps) || !Number.isSafeInteger(eligible) || steps <= 0 ||
+    eligible > steps || eligible / steps < .90) reasons.push('Passive focal population below target per patch step');
+  if (otherSteps !== 0) reasons.push('Passive work included a nonfocal patch');
   const wallSeconds = (after?.timestamp - before?.timestamp) / 1000;
   const patchSeconds = after?.patchTime - before?.patchTime;
   const transactions = after?.transactions - before?.transactions;
   if (!(wallSeconds > 0 && patchSeconds > 0)) reasons.push('Passive run delivered no simulated patch time');
   if (spec.path === 'roamer' && !(transactions > 0)) reasons.push('Passive Roamer delivered no transactions');
   if (spec.path === 'close' && transactions !== 0) reasons.push('Passive close-up advanced the system clock');
-  assert.equal(rows.length, sampled * 9, 'Passive workload samples differ from frame samples');
-  let requested = 0, previousClock = before?.clockLast;
+  assert.equal(rows.length, sampled * 12, 'Passive workload samples differ from frame samples');
+  let requested = 0, previousClock = before?.clockLast, previousTransactions = before?.transactions;
+  let counted = 0, countedEligible = 0, countedOther = 0;
   for (let i = 0; i < sampled; i++) {
-    const clock = rows[i * 9 + 5];
+    const offset = i * 12;
+    const clock = rows[offset + 5], completed = rows[offset + 4] - previousTransactions;
+    const stepDelta = rows[offset + 9] - counted, eligibleDelta = rows[offset + 10] - countedEligible;
+    const otherDelta = rows[offset + 11] - countedOther;
+    const expected = spec.path === 'close' ? (patchSeconds > 0 ? 4 : 0) : completed * 6;
+    if (stepDelta !== expected || eligibleDelta < 0 || otherDelta < 0 || eligibleDelta + otherDelta > stepDelta)
+      reasons.push('Passive step counts do not reconcile with frame work');
+    counted = rows[offset + 9];
+    countedEligible = rows[offset + 10];
+    countedOther = rows[offset + 11];
+    previousTransactions = rows[offset + 4];
     requested += spec.path === 'close'
       ? Math.min(.1, trace.passiveIntervals[i] / 1000) * (spec.speed === 16 ? 4 : 1.5)
       : Math.min(.25, Math.max(0, (clock - previousClock) / 1000)) * 4 * spec.speed;
     previousClock = clock;
   }
+  if (counted !== steps || countedEligible !== eligible || countedOther !== otherSteps)
+    reasons.push('Passive step totals differ from frame evidence');
   const delivered = spec.path === 'close' ? patchSeconds : transactions;
   const debtChange = after?.debt - before?.debt, droppedSeconds = after?.dropped - before?.dropped;
   const throughput = requested > 0 && Math.abs(requested - delivered) <= .05 * requested + (spec.path === 'roamer' ? 1 : 0)
     && (spec.path === 'close' || (debtChange <= 1 && droppedSeconds === 0));
-  return { support: reasons.length === 0, invalidReasons: reasons, evaluations: null, eligible, sampled,
+  return { support: reasons.length === 0, invalidReasons: reasons, evaluations: null, steps, eligible, otherSteps, sampled,
     wallSeconds, patchSeconds, transactions, requested, delivered, throughput, debtChange, droppedSeconds,
     deliveredOverClampedTarget: delivered / requested, patchSecondsPerWallSecond: patchSeconds / wallSeconds,
     transactionsPerWallSecond: transactions / wallSeconds };
@@ -311,6 +325,10 @@ async function performanceTrial(page, spec, startupMs, open, desktop, variant, p
   await page.evaluate(inactive => __persist.startSample(inactive), inactive);
   await page.waitForFunction(() => __persist.sampleDone(), null, { polling: 50, timeout: 45000 });
   const trace = partial.trace = await page.evaluate(() => __persist.result());
+  if (variant === 'frame-only') {
+    partial.summary = { ...frameSummary([...trace.passiveIntervals]), visible: !trace.hidden, evaluations: null };
+    return partial;
+  }
   if (passive) {
     partial.summary = { ...frameSummary([...trace.passiveIntervals]), ...passiveWorkload(trace, spec) };
     return partial;
@@ -400,15 +418,27 @@ function verifyControls() {
     transactions: 0, debt: 0, dropped: 0 };
   const after = { ...before, timestamp: 1050, patchTime: .075 };
   const passive = { hidden: false, passiveIntervals: [50], passiveWork: {
-    before, after, eligible: 1, rows: [1050, 16, 1, .075, 0, 0, 0, 0, 1] } };
+    before, after, steps: 4, eligible: 4, otherSteps: 0, rows: [1050, 16, 1, .075, 0, 0, 0, 0, 1, 4, 4, 0] } };
   const close = { path: 'close', count: 16, speed: 1 };
   assert(passiveWorkload(passive, close).support && passiveWorkload(passive, close).throughput);
   const inactive = passiveWorkload({ ...passive, passiveWork: { ...passive.passiveWork,
-    after: { ...after, patchTime: 0 } } }, close);
+    after: { ...after, patchTime: 0 }, steps: 0, eligible: 0, rows: [1050, 16, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0] } }, close);
   assert(!inactive.support && inactive.invalidReasons.includes('Passive run delivered no simulated patch time'));
-  const underpopulated = passiveWorkload({ ...passive, passiveWork: { ...passive.passiveWork, eligible: 0 } }, close);
-  assert(!underpopulated.support && underpopulated.invalidReasons.includes('Passive focal population below target'));
-  console.log('PASS phase and archive controls; passive gate accepts active workload and rejects inactive or underpopulated traces');
+
+  // Nine eligible idle frames, then twelve underpopulated steps in the only working frame.
+  const intervals = Array(10).fill(50);
+  const rows = intervals.flatMap((_, i) => {
+    const timestamp = 1050 + i * 50;
+    return i < 9 ? [timestamp, 16, 1, 0, 0, timestamp, 0, 0, 1, 0, 0, 0]
+      : [timestamp, 15, 1, .6, 2, timestamp, 0, 0, 1, 12, 0, 0];
+  });
+  const concentrated = passiveWorkload({ hidden: false, passiveIntervals: intervals, passiveWork: {
+    before: { ...before, clockLast: 1000 }, after: { ...after, timestamp: 1500, patchTime: .6, transactions: 2 },
+    steps: 12, eligible: 0, otherSteps: 0, rows } }, { path: 'roamer', count: 16, speed: 1 });
+  assert.equal(rows.filter((_, i) => i % 12 === 1 && rows[i] >= 16).length / intervals.length, .90);
+  assert(concentrated.throughput && !concentrated.support &&
+    concentrated.invalidReasons.includes('Passive focal population below target per patch step'));
+  console.log('PASS phase and archive controls; passive gate rejects inactive work and clustered underpopulation despite 90% eligible frames');
 }
 
 async function main() {
@@ -492,7 +522,7 @@ async function main() {
     'Visible inactive passive control was not rejected for zero delivered work');
     for (let repeat = 0; repeat < fixture.repeats; repeat++) {
       for (const [index, spec] of order.entries()) {
-        const pair = desktop ? ['passive', 'original'] : ['passive', 'original', 'instrumented'];
+        const pair = desktop ? ['frame-only', 'passive', 'original'] : ['frame-only', 'passive', 'original', 'instrumented'];
         const start = (index + repeat) % pair.length;
         const paired = {}, failed = [];
         for (const variant of [...pair.slice(start), ...pair.slice(0, start)]) {
@@ -519,21 +549,24 @@ async function main() {
         }
         if (failed.length) write('performance-' + index + '-' + repeat + '-pair-invalid', { spec, failed });
         const base = paired.original?.summary, passive = paired.passive?.summary, timed = paired.instrumented?.summary;
+        const frameOnly = paired['frame-only']?.summary;
+        const passiveObserverOverhead = passive?.p95 / frameOnly?.p95 - 1;
+        const overheadMeasured = frameOnly?.visible && Number.isFinite(passiveObserverOverhead);
         if (desktop) {
           summaries.push({ ...base, path: spec.path, speed: spec.speed, count: spec.count, seed: spec.seed, repeat,
             p95: passive?.p95 ?? null, slowShare: passive?.slowShare ?? null,
-            passive, throughput: Boolean(base?.throughput && passive?.throughput),
-            support: !failed.length && Boolean(base?.support && passive?.support), failed });
+            passive, frameOnly, passiveObserverOverhead, throughput: Boolean(base?.throughput && passive?.throughput),
+            support: !failed.length && Boolean(base?.support && passive?.support && overheadMeasured), failed });
         } else {
           const overhead = timed?.totalPatchMs / timed?.patchSteps / (base?.totalPatchMs / base?.patchSteps) - 1;
-          const frameOverhead = timed?.p95 / passive?.p95 - 1;
-          const detailedFrameOverhead = base?.p95 / passive?.p95 - 1;
+          const frameOverhead = timed?.p95 / frameOnly?.p95 - 1;
+          const detailedFrameOverhead = base?.p95 / frameOnly?.p95 - 1;
           const resolution = paired.instrumented?.timerResolution?.minimumPositiveMs;
           const resolved = resolution > 0 && timed?.evaluations > 0 &&
             [timed.sensingMs, timed.neighbourMs, timed.cognitionMs].every(total => total / timed.evaluations >= resolution);
-          const attributionValid = Boolean(!failed.length && base?.support && timed?.support && passive?.support &&
+          const attributionValid = Boolean(!failed.length && overheadMeasured && base?.support && timed?.support && passive?.support &&
             Number.isFinite(overhead) && overhead <= .10 && Number.isFinite(frameOverhead) && frameOverhead <= .10 && resolved);
-          write('attribution-' + index + '-' + repeat, { overhead, frameOverhead, detailedFrameOverhead,
+          write('attribution-' + index + '-' + repeat, { overhead, frameOverhead, detailedFrameOverhead, passiveObserverOverhead, frameOnly,
             resolution, resolved, attributionValid, failed, base, timed, passive });
         }
       }

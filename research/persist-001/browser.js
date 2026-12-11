@@ -1,6 +1,6 @@
 'use strict';
 
-function browserHarness({ replay, passive, instrumented }) {
+function browserHarness({ replay, passive, frameOnly, instrumented }) {
   const nativeNow = performance.now.bind(performance);
   const nativeFrame = requestAnimationFrame.bind(window);
   let tick, clockTime, activeFrame, pendingAttempts = [], patchSteps = 0, patchSeconds = 0;
@@ -11,8 +11,8 @@ function browserHarness({ replay, passive, instrumented }) {
   let done = false, hidden = false;
   let budgetCharge = 0, probeEvaluations = 0, probeSteps = 0, firstTransaction = false;
   const widths = new Set();
-  const passiveIntervals = new Float64Array(20000), passiveRows = new Float64Array(20000 * 9);
-  let passiveCount = 0, passiveStart, passiveEnd, passiveBefore, passiveAfter, passiveEligible = 0, replayPartial, stage = 'initialization';
+  const passiveIntervals = new Float64Array(20000), passiveRows = new Float64Array(20000 * 12);
+  let passiveCount = 0, passiveStart, passiveEnd, passiveBefore, passiveAfter, passiveSteps = 0, passiveEligible = 0, passiveOtherSteps = 0, replayPartial, stage = 'initialization';
   let activeProbeEligible = 0, activeProbeEvaluations = 0, activeProbeSteps = 0;
 
   const check = (pass, message) => { if (!pass) throw new Error(message); };
@@ -32,6 +32,22 @@ function browserHarness({ replay, passive, instrumented }) {
     };
     Object.defineProperty(performance, 'now', { configurable: true,
       value: () => clockTime === undefined ? nativeNow() : clockTime });
+  }
+
+  function observePassiveSteps() {
+    const step = CloseUp.Patch.prototype.step;
+    CloseUp.Patch.prototype.step = function (dt) {
+      if (passiveStart !== undefined && !done) {
+        passiveSteps++;
+        if (this !== firstPatch) passiveOtherSteps++;
+        else {
+          let live = 0;
+          for (const animal of this.agents) if (animal.alive) live++;
+          if (live >= spec.count) passiveEligible++;
+        }
+      }
+      return step.call(this, dt);
+    };
   }
 
   function observe() {
@@ -195,7 +211,8 @@ function browserHarness({ replay, passive, instrumented }) {
     __setSpeed(1);
     if (spec.speed === 16) document.querySelector('#fast').click();
     check(Clock.speed === spec.speed && Clock.owed === 0 && !clockState().pending.length, 'Unexpected initial clock state');
-    if (!passive) observe();
+    if (passive) observePassiveSteps();
+    else if (!frameOnly) observe();
     document.addEventListener('visibilitychange', () => { if (document.hidden) hidden = true; });
     return { tile, fixture: await checkpoint("fixture") };
   }
@@ -247,7 +264,7 @@ function browserHarness({ replay, passive, instrumented }) {
   function pulse(timestamp) {
     if (start === undefined) start = timestamp + spec.warmupMs;
     if (timestamp >= start) {
-      const state = passiveState(timestamp);
+      const state = passive ? passiveState(timestamp) : null;
       passiveAfter = state;
       if (passiveStart === undefined) {
         passiveBefore = state;
@@ -255,11 +272,13 @@ function browserHarness({ replay, passive, instrumented }) {
         passiveEnd = timestamp + spec.sampleMs;
       } else {
         check(passiveCount < passiveIntervals.length, 'Passive frame buffer overflow');
-        passiveRows.set([state.timestamp, state.live, Number(state.focal), state.patchTime, state.transactions,
-          state.clockLast, state.debt, state.dropped, Number(state.visible)], passiveCount * 9);
+        if (state) {
+          passiveRows.set([state.timestamp, state.live, Number(state.focal), state.patchTime, state.transactions,
+            state.clockLast, state.debt, state.dropped, Number(state.visible), passiveSteps, passiveEligible,
+            passiveOtherSteps], passiveCount * 12);
+          if (!state.focal || !state.visible) passiveBefore.invalidFrame = true;
+        }
         passiveIntervals[passiveCount++] = timestamp - lastFrame;
-        if (state.focal && state.live >= spec.count) passiveEligible++;
-        if (!state.focal || !state.visible) passiveBefore.invalidFrame = true;
         if (timestamp >= passiveEnd) done = true;
       }
     }
@@ -304,9 +323,9 @@ function browserHarness({ replay, passive, instrumented }) {
   }
 
   function startSample(inactive = false) {
-    stage = passive ? "passive frames" : "detailed frames";
+    stage = frameOnly ? "frame-only baseline" : passive ? "passive frames" : "detailed frames";
     play(!inactive);
-    nativeFrame(passive ? pulse : sample);
+    nativeFrame(passive || frameOnly ? pulse : sample);
   }
 
   async function save() {
@@ -341,11 +360,11 @@ function browserHarness({ replay, passive, instrumented }) {
   }
 
   window.__persist = {
-    ready, prepare, runReplay, startSample, save, load, sampleDone: () => done && (passive || !clockState().pending.length), timerResolution,
+    ready, prepare, runReplay, startSample, save, load, sampleDone: () => done && (passive || frameOnly || !clockState().pending.length), timerResolution,
     result: () => ({ rows: Array.from(rows.slice(0, rowCount * 15)), phases: Array.from(phaseRows.slice(0, phaseCount * 12)),
       stage, hidden, widths: [...widths], passiveIntervals: Array.from(passiveIntervals.slice(0, passiveCount)),
-      passiveWork: { before: passiveBefore, after: passiveAfter, eligible: passiveEligible,
-        rows: Array.from(passiveRows.slice(0, passiveCount * 9)) },
+      passiveWork: { before: passiveBefore, after: passiveAfter, steps: passiveSteps, eligible: passiveEligible, otherSteps: passiveOtherSteps,
+        rows: Array.from(passiveRows.slice(0, passiveCount * 12)) },
       replayPartial, activeFrame }),
     probeEligible() {
       if (activeFrame) activeProbeEligible++;
