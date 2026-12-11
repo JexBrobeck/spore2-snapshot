@@ -96,6 +96,41 @@ module.exports = async (page, log) => {
       Goals.setOn(true);
     } catch (e) { check('A15: capabilities', false, 'threw ' + e.message); }
 
+    /* ---- A15, F10: one active hold in total, and it must be the settling capability's own --------------------- */
+    try {
+      await idle();
+      Saves.apply(await Saves.open(matureText), 'mature');   /* F10: a living world, so a due award exists */
+      normalMode();
+      if (!__planet.p.locked) __planet.p.locked = true;   /* an award is due, so a settlement that ran would pay */
+      plant(blank());
+      const base = canon(Goals.state()), bank0 = bank();
+      const realGrant = window.__grant; let grants = 0;
+      window.__grant = function (n) { grants++; return realGrant.call(window, n); };   /* the payment seam, counted */
+      let cross, kept, other, settled, paidAtSettle, awards, paidOnce, again, afterAgain, left, crossGrants, settleGrants, againGrants;
+      try {
+        const a = Goals.issue('a15x', 'hold'), b = Goals.issue('a15y', 'hold'), cap = Goals.issue('a15x', 'settle');
+        const took = { a: Goals.hold(a), b: Goals.hold(b) };
+        /* the capability owns one hold, but another owner holds one too: a settlement must not cross that hold */
+        let g0 = grants; cross = Goals.settle(cap); crossGrants = grants - g0;
+        kept = { record: canon(Goals.state()) === base, bank: bank() === bank0, a: Goals.holdsOf('a15x'), b: Goals.holdsOf('a15y'), held: Goals.held(), took };
+        other = Goals.release(b);
+        g0 = grants; settled = Goals.settle(cap); settleGrants = grants - g0;
+        paidAtSettle = bank();
+        awards = settled && settled.record ? Object.keys(settled.record.done).length : -1;
+        paidOnce = settled && settled.record ? Object.keys(settled.record.paid).length : -1;
+        g0 = grants; again = Goals.settle(cap); againGrants = grants - g0; afterAgain = bank();
+        left = Goals.release(a);
+      } finally { window.__grant = realGrant; }
+      check('A15: with two owners holding, the owned capability is refused and writes nothing; the other release lets it settle once',
+        kept.took.a === true && kept.took.b === true && cross.refused === 'capability' && crossGrants === 0 &&
+        kept.record && kept.bank && kept.a === 1 && kept.b === 1 && kept.held &&
+        other === true && !!settled.record && awards > 0 && paidOnce > 0 && settleGrants >= 1 &&
+        again.refused === 'capability' && againGrants === 0 && afterAgain === paidAtSettle && left === true && !Goals.held(),
+        'cross ' + cross.refused + ' (' + crossGrants + ' grants), record kept ' + kept.record + ', bank kept ' + kept.bank + ', holds ' +
+        kept.a + '/' + kept.b + ', settled ' + !!settled.record + ' with ' + awards + ' done and ' + paidOnce + ' paid (' +
+        settleGrants + ' grants), again ' + again.refused + ' (' + againGrants + ' grants)');
+    } catch (e) { check('A15: one hold in total', false, 'threw ' + e.message); }
+
     /* ---- A01, A10: the hold stops evaluation, not the world; release resumes it ------------------------------- */
     try {
       await idle();
@@ -127,6 +162,67 @@ module.exports = async (page, log) => {
         !!auto && Saves.hash(auto) === Saves.hash(Saves.snapshot()) && canon(auto.settings.goals) === atSave,
         'auto ' + (auto ? String(Saves.hash(auto)).slice(0, 12) : 'none'));
     } catch (e) { check('A01: the hold', false, 'threw ' + e.message); }
+
+    /* ---- A01, F16: under a hold only the current authorized settlement may evaluate --------------------------- */
+    try {
+      await idle();
+      Saves.apply(await Saves.open(matureText), 'mature');   /* F16: a living world, so a due award exists */
+      normalMode();
+      if (!__planet.p.locked) __planet.p.locked = true;   /* an award is due: any evaluation that ran would pay and write mem */
+      const pre = helperHold('a01w');                      /* a real settlement, so one form below is a used capability */
+      const firstSettle = Goals.settle(pre.c);
+      pre.done();
+      plant(blank());
+      const t = helperHold('a01f');
+      const base = canon(Goals.state()), bank0 = bank();
+      const realGrant = window.__grant; let grants = 0;
+      window.__grant = function (n) { grants++; return realGrant.call(window, n); };
+      const realAuto = Saves.autosave; let autos = 0;
+      Saves.autosave = function () { autos++; return realAuto.apply(Saves, arguments); };
+      let quiet, after, settledAgain, sGrants, sAgainGrants, sKept;
+      try {
+        const foreign = { owner: 'a01f', phase: 'settle' };  /* shaped like a capability, never issued by goals.js */
+        const unowned = Goals.issue('a01g', 'settle');       /* a real capability, for an owner that holds nothing */
+        const g0 = grants;
+        Goals.check();          /* undefined */
+        Goals.check(null);      /* the form the null-token predicate let through */
+        Goals.check(foreign);   /* foreign */
+        Goals.check(t.h);       /* wrong phase: a hold token */
+        Goals.check(pre.c);     /* used */
+        Goals.check(unowned);   /* unowned */
+        quiet = { record: canon(Goals.state()) === base, bank: bank() === bank0, grants: grants - g0, autos,
+          holds: Goals.holdsOf('a01f') === 1 && Goals.held() };
+        t.done();
+        /* synchronous from here, so the 2 s timer cannot pay for us */
+        const g1 = grants;
+        Goals.check(); const b1 = bank(), st1 = canon(Goals.state());
+        const paidOnce = grants - g1;
+        Goals.check(); const b2 = bank();
+        after = { record: st1 !== base, bank: b1 !== bank0, grants: paidOnce, again: grants - g1 - paidOnce, secondHeld: b2 === b1 };
+        const s = helperHold('a01s');
+        plant(blank());
+        const g2 = grants;
+        const settled = Goals.settle(s.c);
+        sGrants = grants - g2;
+        const sAfter = { state: canon(Goals.state()), bank: bank() };
+        const sAgain = Goals.settle(s.c);
+        sAgainGrants = grants - g2 - sGrants;
+        sKept = sAfter.state === canon(settled.record) && sAfter.bank === bank();
+        settledAgain = { record: !!settled.record, done: settled.record ? Object.keys(settled.record.done).length : -1,
+          paid: settled.record ? Object.keys(settled.record.paid).length : -1, refused: sAgain.refused };
+        s.done();
+      } finally { window.__grant = realGrant; Saves.autosave = realAuto; }
+      check('A01: under a hold, undefined, null, foreign, wrong-phase, used and unowned capabilities write nothing',
+        quiet.record && quiet.bank && quiet.grants === 0 && quiet.autos === 0 && quiet.holds,
+        'record kept ' + quiet.record + ', bank kept ' + quiet.bank + ', grants ' + quiet.grants + ', autosaves ' + quiet.autos +
+        ', holds kept ' + quiet.holds + ', first settlement ' + (firstSettle && firstSettle.refused ? firstSettle.refused : 'settled'));
+      check('A01: after release the pending award is paid once, and the settlement pays it once and is then used up',
+        after.record && after.bank && after.grants >= 1 && after.again === 0 && after.secondHeld &&
+        settledAgain.record && settledAgain.done > 0 && settledAgain.paid > 0 && sGrants >= 1 && sAgainGrants === 0 &&
+        settledAgain.refused === 'capability' && sKept && !Goals.held(),
+        'after release ' + after.grants + ' grants then ' + after.again + ', settlement ' + settledAgain.done + ' done and ' +
+        settledAgain.paid + ' paid (' + sGrants + ' grants), again ' + settledAgain.refused + ' (' + sAgainGrants + ' grants)');
+    } catch (e) { check('A01: capability forms', false, 'threw ' + e.message); }
 
     /* ---- A03, A09: settlement runs before the capture, once, and the copy carries its outcome ----------------- */
     try {
