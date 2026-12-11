@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
+const { gzipSync, gunzipSync } = require('node:zlib');
 const { browserHarness } = require('./browser');
 const { instrument } = require('./probes');
 const fixture = require('./fixture.json');
@@ -90,12 +91,66 @@ function repertoire() {
   return cells.map((_, i) => cells[(i * 17 + 19) % cells.length]);
 }
 
+function compareCheckpoint(a, b, label) {
+  assert(a && b, label + ': checkpoint missing');
+  const left = gunzipSync(fs.readFileSync(a.file));
+  const right = gunzipSync(fs.readFileSync(b.file));
+  assert(a.sha256 === b.sha256 && left.equals(right), label + ': canonical checkpoint mismatch');
+}
+
 function compare(a, b) {
-  const hashes = report => ({
-    frames: hash(JSON.stringify(report.frames)),
-    checkpoints: report.checkpoints
-  });
-  assert.deepEqual(hashes(a), hashes(b), 'Purity mismatch');
+  const trajectory = report => report.frames.map(frame => ({
+    ...frame, steps: frame.steps.map(({ probe, ...step }) => step)
+  }));
+  assert.equal(hash(JSON.stringify(trajectory(a))), hash(JSON.stringify(trajectory(b))), 'Purity frame schedule mismatch');
+  assert.equal(a.firstCompletion, b.firstCompletion);
+  assert.equal(a.checkpoints.length, b.checkpoints.length);
+  for (const [index, [frame, snapshot]] of a.checkpoints.entries()) {
+    assert.equal(frame, b.checkpoints[index][0]);
+    compareCheckpoint(snapshot, b.checkpoints[index][1], 'Purity frame ' + frame);
+  }
+}
+
+function reconcile(report, mode, instrumented) {
+  let steps = 0, evaluations = 0;
+  let firstCompletion = null;
+  for (const [index, frame] of report.frames.entries()) {
+    const completed = frame.after.steps - frame.before.steps;
+    if (completed && firstCompletion === null) {
+      assert.equal(completed, 1, 'First checkpoint must follow exactly one completed transaction');
+      firstCompletion = index + 1;
+    }
+    if (mode === 'close') {
+      assert.equal(completed, 0);
+      assert.equal(frame.visits.length, 0);
+      assert.equal(frame.steps.length, 4, 'Close-up needs four patch steps per playing tick');
+    } else {
+      assert.equal(frame.attempts.filter(([done]) => done).length, completed);
+      assert.equal(frame.visits.length, completed, 'Roamer visits and completed transactions differ');
+      assert(frame.visits.every(([n, ok]) => n === 6 && ok === true), 'Incomplete Roamer visit');
+      assert.equal(frame.steps.length, completed * 6, 'Roamer needs six patch steps per completed transaction');
+    }
+    for (const step of frame.steps) {
+      assert.equal(step.index, ++steps, 'Patch accounting skipped or repeated a step');
+      if (!instrumented) {
+        assert.equal(step.probe, null, 'Original bytes unexpectedly expose a probe counter');
+      } else {
+        assert.equal(step.probe.steps, 1, 'Probe missed or double-counted a patch step');
+        assert.equal(step.probe.evaluations, step.probe.eligible, 'Evaluator count differs from live-loop entries');
+        // Agents born or removed during the step can change workload relative to entry headcount.
+        evaluations += step.probe.evaluations;
+      }
+    }
+  }
+  assert(steps > 0);
+  if (mode === 'roamer') {
+    assert(firstCompletion !== null && report.checkpoints.some(([n]) => n === firstCompletion),
+      'First completed transaction checkpoint missing');
+  }
+  if (instrumented) {
+    assert(evaluations > 0);
+    assert.deepEqual(report.coverage, { steps, evaluations });
+  } else assert.equal(report.coverage, null);
 }
 
 function replaySchedule(afterLoad = false, control = false) {
@@ -105,30 +160,54 @@ function replaySchedule(afterLoad = false, control = false) {
   ]);
 }
 
-async function withBrowser(chromium, config, url, variant, replay, task) {
-  const browser = await chromium.launch({ executablePath: config.browserPath, headless: config.headless,
-    args: config.browserArgs });
+async function withBrowser(chromium, config, url, variant, replay, name, write, archive, task) {
+  const passive = variant === 'passive';
+  const instrumented = variant === 'instrumented';
+  const pages = [], errors = [], partial = {};
+  let browser;
   try {
+    browser = await chromium.launch({ executablePath: config.browserPath, headless: config.headless,
+      args: config.browserArgs });
     assert.equal(browser.version(), config.browserVersion);
     const context = await browser.newContext({ viewport: fixture.viewport, deviceScaleFactor: fixture.deviceScaleFactor });
     await context.route('**/*', route => route.request().url().startsWith(url + '/') ? route.continue() : route.abort());
     async function open() {
       const started = performance.now();
       const page = await context.newPage();
-      page.on('pageerror', error => errors.push(error.message));
-      await page.addInitScript(browserHarness, { replay });
-      await page.goto(url + '/' + variant + '/index.html?nostart');
+      const pageId = pages.push(page);
+      page.on('pageerror', error => errors.push({ pageId, message: error.message, stack: error.stack }));
+      if (replay) await page.exposeBinding('__persistEvidence', (_, label, canonical) =>
+        archive(name + '-page' + pageId + '-' + label, canonical));
+      await page.addInitScript(browserHarness, { replay, passive, instrumented });
+      const served = instrumented ? 'instrumented' : 'original';
+      await page.goto(url + '/' + served + '/index.html?nostart');
       await page.waitForFunction(() => window.__save && window.__persist && window.Saves && window.Clock,
         null, { polling: 50 });
       return { page, startupMs: performance.now() - started };
     }
-    const errors = [];
     const { page, startupMs } = await open();
-    const result = await task(page, startupMs, open);
+    const result = await task(page, startupMs, open, partial);
     assert.deepEqual(errors, [], 'Browser errors');
     return result;
+  } catch (error) {
+    const traces = [];
+    for (const page of pages) {
+      let timeout;
+      try {
+        traces.push(await Promise.race([
+          page.evaluate(() => window.__persist?.result() ?? null),
+          new Promise((_, reject) => { timeout = setTimeout(() => reject(Error('Partial trace request timed out')), 5000); })
+        ]));
+      } catch (traceError) {
+        traces.push({ unavailable: traceError.message });
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+    write(name + '-invalid', { variant, reason: error.message, stack: error.stack, errors, partial, traces });
+    throw error;
   } finally {
-    await browser.close();
+    await browser?.close();
   }
 }
 
@@ -141,47 +220,80 @@ function budgetControl(report, speed) {
   if (speed === 16) assert(report.frames.some(frame => frame.after.dropped > frame.before.dropped), 'No debt-cap drop');
 }
 
-async function purity(page, spec, open, control) {
-  const preparation = await page.evaluate(spec => __persist.prepare(spec), spec);
-  const main = await page.evaluate(schedule => __persist.runReplay(schedule, true), replaySchedule(false, control));
-  const beforeSave = main.frames.at(-1).after;
-  assert.equal(beforeSave.pending.length, 0, 'Replay ended during a half-step');
-  const saved = await page.evaluate(() => __persist.save());
+async function purity(page, spec, open, control, partial) {
+  partial.preparation = await page.evaluate(spec => __persist.prepare(spec), spec);
+  partial.main = await page.evaluate(({ schedule, plant }) => __persist.runReplay(schedule, 'main', plant),
+    { schedule: replaySchedule(false, control), plant: control });
+  assert.equal(partial.main.frames.at(-1).after.pending.length, 0, 'Replay ended during a half-step');
+  partial.saved = await page.evaluate(() => __persist.save());
   const restored = await open();
-  const loaded = await restored.page.evaluate(() => __persist.load());
-  assert.equal(loaded.close, false);
-  if (spec.path === 'roamer') assert(loaded.roamer > 0 && loaded.identityBound, 'Focal Roamer not restored');
-  const continuation = spec.path === 'roamer' ?
-    await restored.page.evaluate(schedule => __persist.runReplay(schedule, true), replaySchedule(true)) : null;
-  return { preparation, main, saved, loaded, continuation };
+  partial.loaded = await restored.page.evaluate(() => __persist.load());
+  assert.equal(partial.loaded.close, false);
+  if (spec.path === 'roamer') {
+    assert(partial.loaded.roamer > 0 && partial.loaded.identityBound, 'Focal Roamer not restored');
+    compareCheckpoint(partial.saved.retained, partial.loaded.retained, 'Reload retained Roamer');
+    partial.continuation = await restored.page.evaluate(schedule =>
+      __persist.runReplay(schedule, 'after-reload'), replaySchedule(true));
+  } else {
+    assert.equal(partial.saved.retained, null);
+    assert.equal(partial.loaded.retained, null);
+  }
+  return partial;
 }
 
-async function performanceTrial(page, spec, startupMs, open, desktop) {
-  const preparation = await page.evaluate(spec => __persist.prepare(spec), spec);
+function frameSummary(intervals) {
+  assert(intervals.length > 0, 'No frames sampled');
+  intervals.sort((a, b) => a - b);
+  const percentile = p => intervals[Math.ceil(intervals.length * p) - 1];
+  return { frames: intervals.length, p50: percentile(.50), p95: percentile(.95), p99: percentile(.99),
+    slowShare: intervals.filter(interval => interval > fixture.thresholds.slowFrameMs).length / intervals.length };
+}
+
+async function performanceTrial(page, spec, startupMs, open, desktop, variant, partial) {
+  const passive = variant === 'passive', instrumented = variant === 'instrumented';
+  partial.preparation = await page.evaluate(spec => __persist.prepare(spec), spec);
+  partial.startupMs = startupMs;
+  if (instrumented) partial.timerResolution = await page.evaluate(() => __persist.timerResolution());
   await page.evaluate(() => __persist.startSample());
   await page.waitForFunction(() => __persist.sampleDone(), null, { polling: 50, timeout: 45000 });
-  const trace = await page.evaluate(() => __persist.result());
-  const intervals = trace.rows.filter((_, i) => i % 15 === 1).sort((a, b) => a - b);
-  assert(intervals.length > 0, 'No frames sampled');
-  const percentile = p => intervals[Math.ceil(intervals.length * p) - 1];
+  const trace = partial.trace = await page.evaluate(() => __persist.result());
+  if (passive) {
+    partial.summary = { ...frameSummary([...trace.passiveIntervals]), support: !trace.hidden, evaluations: null,
+      invalidReasons: trace.hidden ? ["Page became hidden"] : [] };
+    return partial;
+  }
+  const frameStats = frameSummary(trace.rows.filter((_, i) => i % 15 === 1));
   const first = trace.rows.slice(0, 15), last = trace.rows.slice(-15);
   const wallSeconds = (last[0] - first[0]) / 1000;
   const completed = last[2] - first[2];
   const patchSeconds = last[10] - first[10];
-  const patchSteps = (trace.phases.length / 11);
+  const patchSteps = (trace.phases.length / 12);
   let retained = 0, totalPatchMs = 0, sensingMs = 0, neighbourMs = 0, cognitionMs = 0, evaluations = 0;
-  for (let i = 0; i < trace.phases.length; i += 11) {
+  for (let i = 0; i < trace.phases.length; i += 12) {
     if (trace.phases[i + 2] >= spec.count && trace.phases[i + 3] === 1) retained++;
     sensingMs += trace.phases[i + 4];
     neighbourMs += trace.phases[i + 5];
     cognitionMs += trace.phases[i + 6];
     evaluations += trace.phases[i + 8];
-    totalPatchMs += trace.phases[i + 10];
+    totalPatchMs += trace.phases[i + 11];
+    if (instrumented) {
+      assert.equal(trace.phases[i + 9], 1, "Timing probe missed or duplicated patch step");
+      assert.equal(trace.phases[i + 8], trace.phases[i + 10], "Timing probe lost evaluator coverage");
+    }
   }
-  const support = !trace.hidden && patchSteps > 0 && retained / patchSteps >= .90
-    && trace.rows.every((value, i) => i % 15 !== 11 || value === 1);
+  const invalidReasons = [];
+  if (trace.hidden) invalidReasons.push('Page became hidden');
+  if (patchSteps === 0) invalidReasons.push('No patch steps in sampling window');
+  else if (retained / patchSteps < .90) invalidReasons.push('Below target population on more than 10% of steps');
+  if (!trace.rows.every((value, i) => i % 15 !== 11 || value === 1)) invalidReasons.push('Focal patch changed');
+  const support = invalidReasons.length === 0;
   let clampedMs = 0, closeAskSeconds = 0;
   for (let i = 15; i < trace.rows.length; i += 15) {
+    const stepDelta = trace.rows[i + 9] - trace.rows[i - 15 + 9];
+    assert.equal(trace.rows[i + 13] - trace.rows[i - 15 + 13], stepDelta,
+      'Detailed sampling patch rows and frame counter differ');
+    const expected = spec.path === 'close' ? 4 : 6 * (trace.rows[i + 2] - trace.rows[i - 15 + 2]);
+    assert.equal(stepDelta, expected, 'Detailed sampling missed or duplicated patch work');
     clampedMs += trace.rows[i + 7];
     closeAskSeconds += Math.min(.1, trace.rows[i + 1] / 1000) * (spec.speed === 16 ? 4 : 1.5);
   }
@@ -190,17 +302,18 @@ async function performanceTrial(page, spec, startupMs, open, desktop) {
   const delivered = spec.path === 'close' ? patchSeconds : completed;
   const throughput = requested > 0 && Math.abs(requested - delivered) <= .05 * requested + (spec.path === 'roamer' ? 1 : 0)
     && (spec.path === 'close' || (debtChange <= 1 && droppedSeconds === 0));
-  const summary = { support, throughput, totalPatchMs, sensingMs, neighbourMs, cognitionMs, evaluations, requested, delivered, clampedMs, patchSteps, wallSeconds, completed, patchSeconds, retained,
-    debtChange: last[3] - first[3], droppedSeconds: last[4] - first[4],
-    frames: intervals.length, p50: percentile(.50), p95: percentile(.95), p99: percentile(.99),
-    slowShare: intervals.filter(interval => interval > fixture.thresholds.slowFrameMs).length / intervals.length };
-  let saved, restored;
+  partial.summary = { support, invalidReasons, throughput, ...frameStats, totalPatchMs, sensingMs, neighbourMs, cognitionMs,
+    evaluations: instrumented ? evaluations : null,
+    deliveredPerWallSecond: delivered / wallSeconds, deliveredOverClampedTarget: delivered / requested,
+    transactionsPerWallSecond: completed / wallSeconds, patchSecondsPerWallSecond: patchSeconds / wallSeconds,
+    requested, delivered, clampedMs, patchSteps, wallSeconds, completed, patchSeconds, retained,
+    debtChange, droppedSeconds };
   if (desktop) {
-    saved = await page.evaluate(() => __persist.save());
+    partial.saved = await page.evaluate(() => __persist.save());
     const next = await open();
-    restored = { startupMs: next.startupMs, ...await next.page.evaluate(() => __persist.load()) };
+    partial.restored = { startupMs: next.startupMs, ...await next.page.evaluate(() => __persist.load()) };
   }
-  return { preparation, startupMs, trace, summary, saved, restored };
+  return partial;
 }
 
 function writeJson(file, value) {
@@ -221,6 +334,13 @@ async function main() {
   assert.deepEqual(manifest, JSON.parse(fs.readFileSync(pinPath, 'utf8')), 'Host or harness differs from reviewed pin');
   fs.mkdirSync(evidencePath);
   const write = (name, value) => writeJson(path.join(evidencePath, name + '.json'), value);
+  const archive = (name, canonical) => {
+    assert(/^[a-z0-9-]+$/.test(name), 'Unsafe checkpoint evidence label');
+    const file = path.resolve(evidencePath, name + '.canonical.json.gz');
+    const bytes = Buffer.from(canonical);
+    fs.writeFileSync(file, gzipSync(bytes), { flag: 'wx' });
+    return { file, sha256: hash(bytes) };
+  };
   write('identity', manifest);
   fs.writeFileSync(path.join(evidencePath, 'closeup-original.js'), original);
   fs.writeFileSync(path.join(evidencePath, 'closeup-instrumented.js'), transformed);
@@ -232,64 +352,102 @@ async function main() {
     for (const [index, spec] of order.entries()) {
       const control = spec.path === 'roamer' && spec.speed === 16 && spec.count === 16 && spec.seed === fixture.seeds[0];
       const runs = {};
-      for (const variant of ['original', 'instrumented']) {
-        runs[variant] = await withBrowser(chromium, config, url, variant, true,
-          (page, startup, open) => purity(page, spec, open, control));
-        write('purity-' + index + '-' + variant, runs[variant]);
+      try {
+        for (const variant of ['original', 'instrumented']) {
+          const name = 'purity-' + index + '-' + variant;
+          runs[variant] = await withBrowser(chromium, config, url, variant, true, name, write, archive,
+            (page, startup, open, partial) => purity(page, spec, open, control, partial));
+          write(name, runs[variant]);
+        }
+        const { original: a, instrumented: b } = runs;
+        compareCheckpoint(a.preparation.fixture, b.preparation.fixture, 'Initial fixture');
+        compare(a.main, b.main);
+        reconcile(a.main, spec.path, false);
+        reconcile(b.main, spec.path, true);
+        compareCheckpoint(a.loaded.state, b.loaded.state, 'Reload off/on');
+        assert.deepEqual(a.saved.state, b.saved.state);
+        if (a.continuation) {
+          compareCheckpoint(a.saved.retained, b.saved.retained, 'Pre-save Roamer off/on');
+          compareCheckpoint(a.loaded.retained, b.loaded.retained, 'Restored Roamer off/on');
+          compare(a.continuation, b.continuation);
+          reconcile(a.continuation, spec.path, false);
+          reconcile(b.continuation, spec.path, true);
+        }
+        if (control) {
+          budgetControl(a.main, spec.speed);
+          compareCheckpoint(a.main.planted, b.main.planted, 'Bank plant off/on');
+          assert.notEqual(a.main.checkpoints[0][1].sha256, a.main.planted.sha256, 'Bank plant hash unchanged');
+          assert.throws(() => compareCheckpoint(a.main.checkpoints[0][1], a.main.planted, 'Bank plant'),
+            /canonical checkpoint mismatch/);
+        }
+      } catch (error) {
+        write('purity-' + index + '-gate-invalid', { spec, reason: error.message, stack: error.stack });
+        throw error;
       }
-      const { original: a, instrumented: b } = runs;
-      assert.equal(a.preparation.fixture, b.preparation.fixture);
-      compare(a.main, b.main);
-      assert.deepEqual(a.main.coverage, [0, 0]);
-      assert(b.main.coverage.every(n => n > 0), 'Probe coverage missing');
-      assert.equal(a.loaded.state, b.loaded.state);
-      assert.deepEqual(a.saved.state, b.saved.state);
-      if (a.continuation) compare(a.continuation, b.continuation);
-      if (control) {
-        budgetControl(a.main, spec.speed);
-        const changed = { ...b.main, checkpoints: b.main.checkpoints.map(([n, state], i) => [n, i ? state : state + '!']) };
-        assert.throws(() => compare(a.main, changed), /Purity mismatch/);
-      }
-    }
-    const desktop = config.arm === 'desktop';
+    }    const desktop = config.arm === 'desktop';
     const summaries = [];
     for (let repeat = 0; repeat < fixture.repeats; repeat++) {
       for (const [index, spec] of order.entries()) {
-        const pair = (index + repeat) % 2 ? ['instrumented', 'original'] : ['original', 'instrumented'];
-        const pairedSummaries = {};
-        for (const variant of desktop ? ['original'] : pair) {
-          const trial = await withBrowser(chromium, config, url, variant, false,
-            (page, startup, open) => performanceTrial(page, spec, startup, open, desktop));
-          write('performance-' + index + '-' + repeat + '-' + variant, trial);
-          pairedSummaries[variant] = trial.summary;
-          if (desktop) summaries.push({ path: spec.path, speed: spec.speed, count: spec.count, seed: spec.seed, ...trial.summary });
+        const pair = desktop ? ['passive', 'original'] : ['passive', 'original', 'instrumented'];
+        const start = (index + repeat) % pair.length;
+        const paired = {}, failed = [];
+        for (const variant of [...pair.slice(start), ...pair.slice(0, start)]) {
+          const name = 'performance-' + index + '-' + repeat + '-' + variant;
+          try {
+            paired[variant] = await withBrowser(chromium, config, url, variant, false, name, write, archive,
+              (page, startup, open, partial) => performanceTrial(page, spec, startup, open,
+                desktop && variant === 'original', variant, partial));
+            write(name, paired[variant]);
+          } catch (error) {
+            failed.push({ variant, reason: error.message });
+          }
         }
-        if (!desktop) {
-          const { original: base, instrumented: timed } = pairedSummaries;
-          const overhead = timed.totalPatchMs / timed.patchSteps / (base.totalPatchMs / base.patchSteps) - 1;
-          const attributionValid = base.support && timed.support && Number.isFinite(overhead) && overhead <= .10
-            && timed.evaluations > 0 && timed.sensingMs > 0 && timed.neighbourMs > 0 && timed.cognitionMs > 0;
-          write('attribution-' + index + '-' + repeat, { overhead, attributionValid, base, timed });
+        const base = paired.original?.summary, passive = paired.passive?.summary, timed = paired.instrumented?.summary;
+        if (desktop) {
+          summaries.push({ ...base, path: spec.path, speed: spec.speed, count: spec.count, seed: spec.seed, repeat,
+            p95: passive?.p95 ?? null, slowShare: passive?.slowShare ?? null,
+            support: !failed.length && Boolean(base?.support && passive?.support), failed });
+        } else {
+          const overhead = timed?.totalPatchMs / timed?.patchSteps / (base?.totalPatchMs / base?.patchSteps) - 1;
+          const frameOverhead = timed?.p95 / passive?.p95 - 1;
+          const detailedFrameOverhead = base?.p95 / passive?.p95 - 1;
+          const resolution = paired.instrumented?.timerResolution?.minimumPositiveMs;
+          const resolved = resolution > 0 && timed?.evaluations > 0 &&
+            [timed.sensingMs, timed.neighbourMs, timed.cognitionMs].every(total => total / timed.evaluations >= resolution);
+          const attributionValid = Boolean(!failed.length && base?.support && timed?.support && passive?.support &&
+            Number.isFinite(overhead) && overhead <= .10 && Number.isFinite(frameOverhead) && frameOverhead <= .10 && resolved);
+          write('attribution-' + index + '-' + repeat, { overhead, frameOverhead, detailedFrameOverhead,
+            resolution, resolved, attributionValid, failed, base, timed, passive });
         }
       }
-    }
-    if (desktop) {
+    }    if (desktop) {
       const verdicts = [];
+      const rateComparisons = [];
+      for (const fast of summaries.filter(sample => sample.speed === 16)) {
+        const normal = summaries.find(sample => sample.speed === 1 && sample.path === fast.path &&
+          sample.count === fast.count && sample.seed === fast.seed && sample.repeat === fast.repeat);
+        const comparable = Boolean(fast.support && normal?.support);
+        const faster = comparable && fast.patchSecondsPerWallSecond > normal.patchSecondsPerWallSecond &&
+          (fast.path === 'close' || fast.transactionsPerWallSecond > normal.transactionsPerWallSecond);
+        rateComparisons.push({ path: fast.path, count: fast.count, seed: fast.seed, repeat: fast.repeat,
+          comparable, faster, normal: normal?.deliveredPerWallSecond ?? null, fast: fast.deliveredPerWallSecond ?? null });
+        for (const sample of [fast, normal]) if (sample) sample.matchedSpeed = comparable ? faster : null;
+      }
       const limits = fixture.thresholds;
       for (const mode of fixture.paths) for (const speed of fixture.speeds) {
         const group = summaries.filter(sample => sample.path === mode && sample.speed === speed && sample.count === 16);
         assert.equal(group.length, 9);
-        const p95s = group.map(sample => sample.p95).sort((a, b) => a - b);
+        const p95s = group.map(sample => sample.p95 ?? Infinity).sort((a, b) => a - b);
         const medianP95 = p95s[4], worstP95 = p95s[8];
-        const fails = sample => sample.p95 > limits.worstP95Ms || sample.slowShare > limits.slowFrameShare || !sample.throughput;
+        const fails = sample => sample.p95 > limits.worstP95Ms || sample.slowShare > limits.slowFrameShare || !sample.throughput || sample.matchedSpeed === false;
         const repeatMiss = new Set(group.filter(fails).map(sample => sample.seed)).size >= 2 ||
           medianP95 > limits.medianP95Ms && new Set(group.filter(sample => sample.p95 > limits.medianP95Ms).map(sample => sample.seed)).size >= 2;
         verdicts.push({ path: mode, speed, medianP95, worstP95, verdict:
-          group.some(sample => !sample.support) ? 'inconclusive' :
+          group.some(sample => !sample.support || sample.matchedSpeed === null) ? 'inconclusive' :
             repeatMiss ? '16 misses the budget' :
               medianP95 <= limits.medianP95Ms && !group.some(fails) ? 'fits this cell' : 'inconclusive' });
       }
-      write('desktop-verdicts', { verdicts, summaries });
+      write('desktop-verdicts', { verdicts, summaries, rateComparisons });
     }
   } finally {
     server.close();

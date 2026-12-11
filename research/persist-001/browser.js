@@ -1,16 +1,19 @@
 'use strict';
 
-function browserHarness({ replay }) {
+function browserHarness({ replay, passive, instrumented }) {
   const nativeNow = performance.now.bind(performance);
   const nativeFrame = requestAnimationFrame.bind(window);
   let tick, clockTime, activeFrame, pendingAttempts = [], patchSteps = 0, patchSeconds = 0;
-  let totals = new Float64Array(6);
-  let phaseRows = new Float64Array(262144 * 11), phaseCount = 0;
+  let totals = new Float64Array(7);
+  let phaseRows = new Float64Array(262144 * 12), phaseCount = 0;
   let rows = new Float64Array(20000 * 15), rowCount = 0, lastFrame = null;
   let start, previousClock, firstPatch, spec, collecting = false, clockMs = 0;
   let done = false, hidden = false;
-  let budgetCharge = 0, probeEvaluations = 0, probeSteps = 0;
+  let budgetCharge = 0, probeEvaluations = 0, probeSteps = 0, firstTransaction = false;
   const widths = new Set();
+  const passiveIntervals = new Float64Array(20000);
+  let passiveCount = 0, passiveStart, passiveEnd, replayPartial, stage = 'initialization';
+  let activeProbeEligible = 0, activeProbeEvaluations = 0, activeProbeSteps = 0;
 
   const check = (pass, message) => { if (!pass) throw new Error(message); };
   const play = on => {
@@ -38,18 +41,24 @@ function browserHarness({ replay }) {
       patchSteps++;
       patchSeconds += dt;
       if (activeFrame) {
-        activeFrame.steps.push([patchSteps, dt, live, this.k, Number(this === firstPatch)]);
+        const record = { index: patchSteps, dt, live, tile: this.k, focal: this === firstPatch };
+        activeFrame.steps.push(record);
+        activeProbeEligible = activeProbeEvaluations = activeProbeSteps = 0;
+        const result = originalStep.call(this, dt);
+        record.probe = instrumented ? { eligible: activeProbeEligible, evaluations: activeProbeEvaluations,
+          steps: activeProbeSteps } : null;
+        return result;
       } else if (collecting) {
-        check(phaseCount < phaseRows.length / 11, 'Patch telemetry overflow');
-        const offset = phaseCount++ * 11;
+        check(phaseCount < phaseRows.length / 12, 'Patch telemetry overflow');
+        const offset = phaseCount++ * 12;
         phaseRows[offset] = rowCount;
         phaseRows[offset + 1] = dt;
         phaseRows[offset + 2] = live;
         phaseRows[offset + 3] = Number(this === firstPatch);
         const stepStart = nativeNow();
         const result = originalStep.call(this, dt);
-        phaseRows[offset + 10] = nativeNow() - stepStart;
-        for (let i = 0; i < 6; i++) phaseRows[offset + 4 + i] = totals[i];
+        phaseRows[offset + 11] = nativeNow() - stepStart;
+        for (let i = 0; i < 7; i++) phaseRows[offset + 4 + i] = totals[i];
         totals.fill(0);
         return result;
       }
@@ -65,8 +74,11 @@ function browserHarness({ replay }) {
     if (replay) Clock.frame = step => frame(() => {
       const result = step();
       const owners = clockState().pending;
-      pendingAttempts.push([result, owners, budgetCharge]);
-      clockTime += budgetCharge;
+      // End the frame after the first completed transaction, including the clock's debit.
+      const charge = firstTransaction ? budgetCharge : 13;
+      if (result !== false) firstTransaction = true;
+      pendingAttempts.push([result, owners, charge]);
+      clockTime += charge;
       return result;
     });
     else Clock.frame = step => {
@@ -78,11 +90,12 @@ function browserHarness({ replay }) {
   }
 
   // Numbers retain their bit patterns, while the reference table preserves ordering and aliases.
-  function encodeGraph(root) {
+  function encodeGraph(root, saveSemantics = false, substitutions = new Map()) {
     const refs = new Map(), objects = [], bits = new DataView(new ArrayBuffer(8));
     const visit = value => {
+      if (substitutions.has(value)) return ['save-reference', substitutions.get(value)];
       if (typeof value === 'number') {
-        bits.setFloat64(0, value);
+        bits.setFloat64(0, saveSemantics && Object.is(value, -0) ? 0 : value);
         return ['number', bits.getUint32(0), bits.getUint32(4)];
       }
       if (value === undefined) return ['undefined'];
@@ -93,27 +106,40 @@ function browserHarness({ replay }) {
       refs.set(value, index);
       objects.push(null);
       let payload;
-      if (ArrayBuffer.isView(value)) payload = [visit(value.buffer), value.byteOffset, value.byteLength];
+      if (ArrayBuffer.isView(value)) payload = saveSemantics
+        ? Array.from(new Uint8Array(value.buffer, value.byteOffset, value.byteLength))
+        : [visit(value.buffer), value.byteOffset, value.byteLength];
       else if (value instanceof ArrayBuffer) payload = Array.from(new Uint8Array(value));
       else if (value instanceof Map) payload = [...value].map(([k, v]) => [visit(k), visit(v)]);
       else if (value instanceof Set) payload = [...value].map(visit);
-      else payload = Object.entries(value).map(([key, item]) => [key, visit(item)]);
+      else if (saveSemantics && Array.isArray(value)) payload = Array.from(value, visit);
+      else payload = Object.entries(value).filter(([, item]) => !saveSemantics || typeof item !== 'function')
+        .map(([key, item]) => [key, visit(item)]);
       objects[index] = [value.constructor?.name, Array.isArray(value) ? value.length : null, payload];
       return ['ref', index];
     };
     return JSON.stringify([visit(root), objects]);
   }
 
-  async function digest(text) {
-    const value = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(value), b => b.toString(16).padStart(2, "0")).join("");
+  async function checkpoint(label, plant = false) {
+    const sys = __sys();
+    const state = { system: sys.system, selected: sys.sel, bank: sys.bank, creative: sys.creative,
+      owned: sys.owned, roamer: __roamers.get(__planet()) ?? null, patch: sys.patch,
+      clock: clockState(), history: Clock.hist, away: Clock.away, patchSteps, patchSeconds };
+    // Change the real authoritative bank field on a checkpoint copy, before canonical encoding.
+    if (plant) state.bank += 1;
+    return window.__persistEvidence(label, encodeGraph(state));
   }
 
-  function checkpoint() {
-    const sys = __sys();
-    return encodeGraph({ system: sys.system, selected: sys.sel, bank: sys.bank, creative: sys.creative,
-      owned: sys.owned, roamer: __roamers.get(__planet()) ?? null, patch: sys.patch,
-      clock: clockState(), history: Clock.hist, away: Clock.away, patchSteps, patchSeconds });
+  async function retainedRoamer(label) {
+    const planet = __planet(), roamer = __roamers.get(planet);
+    if (!roamer) return null;
+    const substitutes = new Map([[planet, 'focal planet']]);
+    for (const species of planet.animals) substitutes.set(species, 'live lineage:' + species.id);
+    // Preserve binding checks separately. An unbound object will serialize as a graph, not a token.
+    const retained = { roamer, rng: planet.rs, bindings: { planet: roamer.P === planet,
+      patch: roamer.patch?.P === planet } };
+    return window.__persistEvidence(label, encodeGraph(retained, true, substitutes));
   }
 
   async function ready() {
@@ -122,6 +148,7 @@ function browserHarness({ replay }) {
   }
 
   async function prepare(options) {
+    stage = 'prepare';
     spec = options;
     await ready();
     const text = await fetch(spec.world).then(response => {
@@ -166,9 +193,9 @@ function browserHarness({ replay }) {
     __setSpeed(1);
     if (spec.speed === 16) document.querySelector('#fast').click();
     check(Clock.speed === spec.speed && Clock.owed === 0 && !clockState().pending.length, 'Unexpected initial clock state');
-    observe();
+    if (!passive) observe();
     document.addEventListener('visibilitychange', () => { if (document.hidden) hidden = true; });
-    return { tile, fixture: await digest(checkpoint()) };
+    return { tile, fixture: replay ? await checkpoint("fixture") : null };
   }
 
   function replayFrame(time, charge) {
@@ -184,17 +211,54 @@ function browserHarness({ replay }) {
     return record;
   }
 
-  async function runReplay(schedule, startPlaying) {
-    play(startPlaying);
-    const checkpoints = [[0, await digest(checkpoint())]], frames = [];
+  async function runReplay(schedule, label, plant = false) {
+    stage = label;
+    play(true);
+    const checkpoints = [], frames = [];
+    replayPartial = { label, frames, checkpoints, coverage: null };
+    checkpoints.push([0, await checkpoint(label + '-0')]);
+    if (plant) replayPartial.planted = await checkpoint(label + '-bank-plant', true);
+    let firstCompletion = null;
     for (const [time, charge] of schedule) {
       const record = replayFrame(time, charge);
       frames.push(record);
-      if (frames.length === 1 || frames.length % 16 === 0 || frames.length === schedule.length)
-        checkpoints.push([frames.length, await digest(checkpoint())]);
+      const complete = firstCompletion === null && record.after.steps > record.before.steps;
+      if (complete) firstCompletion = frames.length;
+      if (complete || frames.length === 1 || frames.length % 16 === 0 || frames.length === schedule.length)
+        checkpoints.push([frames.length, await checkpoint(label + '-' + frames.length)]);
     }
-    check(!startPlaying || frames.some(frame => frame.steps.length), 'Zero work in purity replay');
-    return { frames, checkpoints, coverage: [probeSteps, probeEvaluations] };
+    replayPartial.firstCompletion = firstCompletion;
+    replayPartial.coverage = instrumented ? { steps: probeSteps, evaluations: probeEvaluations } : null;
+    check(frames.some(frame => frame.steps.length), 'Zero work in purity replay');
+    return replayPartial;
+  }
+
+  function pulse(timestamp) {
+    if (start === undefined) start = timestamp + spec.warmupMs;
+    if (passiveStart === undefined && timestamp >= start) {
+      passiveStart = timestamp;
+      passiveEnd = timestamp + spec.sampleMs;
+    } else if (passiveStart !== undefined) {
+      check(passiveCount < passiveIntervals.length, 'Passive frame buffer overflow');
+      passiveIntervals[passiveCount++] = timestamp - lastFrame;
+      if (timestamp >= passiveEnd) done = true;
+    }
+    lastFrame = timestamp;
+    if (!done) nativeFrame(pulse);
+    else play(false);
+  }
+
+  function timerResolution() {
+    const deltas = [];
+    const origin = nativeNow();
+    let previous = origin;
+    while (deltas.length < 128 && nativeNow() - origin < 100) {
+      const now = nativeNow();
+      if (now === previous) continue;
+      deltas.push(now - previous);
+      previous = now;
+    }
+    return { samples: deltas.length, minimumPositiveMs: deltas.length ? Math.min(...deltas) : null, deltas };
   }
 
   function sample(timestamp) {
@@ -220,43 +284,54 @@ function browserHarness({ replay }) {
   }
 
   function startSample() {
+    stage = passive ? "passive frames" : "detailed frames";
     play(true);
-    nativeFrame(sample);
+    nativeFrame(passive ? pulse : sample);
   }
 
   async function save() {
+    stage = "save";
     play(false);
     if (replay) replayFrame(16000, 0);
     else await new Promise(resolve => nativeFrame(() => nativeFrame(resolve)));
     const state = clockState();
     check(!state.pending.length && state.owed >= 0 && state.owed <= 1 && state.last === 0, 'Save checkpoint is not idle and settled');
+    const retained = replay ? await retainedRoamer('before-save-roamer') : null;
     check(await __save.saveGame('manual'), 'Manual save failed');
     const record = await __save.idb('readonly', store => store.get('slot1'));
     check(record?.bytes?.length > 0, 'Missing stored payload bytes');
-    return { state, bytes: record.bytes.length, hasOpenPatch: !!__sys().patch };
+    return { state, retained, bytes: record.bytes.length, hasOpenPatch: !!__sys().patch };
   }
 
   async function load() {
+    stage = "load";
     await ready();
     const from = nativeNow();
     check(await __save.loadGame('manual'), 'Manual load failed');
     await new Promise(resolve => nativeFrame(() => { __draw(); resolve(); }));
-    const elapsedMs = nativeNow() - from;
+    const loadToNextDrawMs = nativeNow() - from;
     const roamer = __roamers.get(__planet());
     spec = { path: 'roamer' };
+    firstPatch = roamer?.patch;
     if (replay) observe();
-    return { elapsedMs, close: !!__sys().patch, roamer: roamer?.patch?.agents?.length ?? null,
+    return { loadToNextDrawMs, close: !!__sys().patch, roamer: roamer?.patch?.agents?.length ?? null,
       identityBound: !roamer || roamer.P === __planet() && roamer.patch?.P === __planet(),
-      state: replay ? await digest(checkpoint()) : null };
+      retained: replay ? await retainedRoamer("after-load-roamer") : null,
+      state: replay ? await checkpoint("restored-world") : null };
   }
 
   window.__persist = {
-    ready, prepare, runReplay, startSample, save, load, sampleDone: () => done && !clockState().pending.length,
-    result: () => ({ rows: Array.from(rows.slice(0, rowCount * 15)), phases: Array.from(phaseRows.slice(0, phaseCount * 11)),
-      hidden, widths: [...widths] }),
+    ready, prepare, runReplay, startSample, save, load, sampleDone: () => done && (passive || !clockState().pending.length), timerResolution,
+    result: () => ({ rows: Array.from(rows.slice(0, rowCount * 15)), phases: Array.from(phaseRows.slice(0, phaseCount * 12)),
+      stage, hidden, widths: [...widths], passiveIntervals: Array.from(passiveIntervals.slice(0, passiveCount)),
+      replayPartial, activeFrame }),
+    probeEligible() {
+      if (activeFrame) activeProbeEligible++;
+      if (collecting) totals[6]++;
+    },
     probeNow: () => collecting ? nativeNow() : 0,
     probeAgent(sense, neighbours, brain, width) {
-      if (activeFrame) probeEvaluations++;
+      if (activeFrame) { probeEvaluations++; activeProbeEvaluations++; }
       if (!collecting) return;
       totals[0] += sense;
       totals[1] += neighbours;
@@ -265,7 +340,7 @@ function browserHarness({ replay }) {
       widths.add(width);
     },
     probePatch(begin) {
-      if (activeFrame) probeSteps++;
+      if (activeFrame) { probeSteps++; activeProbeSteps++; }
       if (collecting) {
         totals[3] += nativeNow() - begin;
         totals[5]++;

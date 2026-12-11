@@ -6,7 +6,7 @@ function instrument(source) {
     source = source.replace(anchor, replacement);
   }
   replace('    step(dt) {\n      this.t += dt;', '    step(dt) {\n      const persistPatch = __persist.probeNow();\n      this.t += dt;');
-  replace('        // --- sense: nearest food, nearest threat, nearest kin', '        const persistSense = __persist.probeNow();\n        // --- sense: nearest food, nearest threat, nearest kin');
+  replace('        // --- sense: nearest food, nearest threat, nearest kin', '        __persist.probeEligible();\n        const persistSense = __persist.probeNow();\n        // --- sense: nearest food, nearest threat, nearest kin');
   replace('        for (const b of A) {\n          if (b === a || !b.alive) continue;', '        const persistNeighbours = __persist.probeNow();\n        for (const b of A) {\n          if (b === a || !b.alive) continue;');
   replace('        if (fi >= 0) prey = null;', '        const persistAfterNeighbours = __persist.probeNow();\n        if (fi >= 0) prey = null;');
   replace('        const hid = think(a.brain, inp, out, a.nh);', [
