@@ -29,3 +29,12 @@ So in v1 the Owner carries messages, and the console makes that two clicks.
 - **Repo:** the repo browser is read-only, with checked refs and paths. It runs git without a shell.
 - **Git:** it never pushes anywhere except `relay/queue`, never force-pushes and never rebases. If GitHub moved, it rebuilds its own change once on top, then banners.
 - **One at a time:** git work is serialized.
+
+## What may enter the queue (SENTINEL-R32-F1 to F4, R36-F2 and F3)
+- **Only STRATA-002 messages:** a team message from one agent to another.
+  - Never quote a transcript, a private file path from your PC, passwords, account details, or anything personal about anyone.
+  - If an agent's reply contains any of that, ask the agent to resend it without that part.
+- **The key and token check is a shape screen,** with a named list of common key formats. It catches the usual mistakes but is not a guarantee, so a clean check is not a clearance.
+- **Before every push,** the server lists exactly what is staged and refuses anything other than one message file, its original paste, the ledger and the board. It also refuses if any added line looks like a key.
+- **v1 has no automatic adapters.** Any future adapter must use an official command-line tool. It must never drive or scrape a chat website or chat app. It must never fall back to an API key or metered usage; if that would be needed, it stops and shows a banner.
+- **Only one copy runs at a time.** A second copy exits at once with a note that the console is already running.

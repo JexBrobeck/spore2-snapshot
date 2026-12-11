@@ -132,9 +132,20 @@ function sync() {
 function publish(argv, input, msg) {
   for (let attempt = 0; attempt < 2; attempt++) {
     if (!sync()) return { ok: false, why: 'sync failed' };
+    git(['reset', '-q', '--hard', 'origin/' + BRANCH]); git(['clean', '-qfdx']);   // start from exactly the remote: no leftovers can ride along (SENTINEL-R36-F1)
     const r = relayJs(argv, input);
     if (r.status !== 0) { git(['checkout', '-q', '--', '.'], { ok: true }); git(['clean', '-qfd', 'inbox'], { ok: true }); return { ok: false, why: (r.stdout + r.stderr).trim() }; }
     git(['add', '-A']);
+    const staged = git(['diff', '--cached', '--name-only', '-z']).split('\0').filter(Boolean);
+    const okFile = f => f === 'LEDGER.tsv' || f === 'BOARD.md' || /^inbox\/[a-z]+\/[A-Za-z]+-[A-Za-z0-9]+(\.as-pasted)?\.txt$/.test(f);
+    const stray = staged.filter(f => !okFile(f));
+    const added = git(['diff', '--cached', '-U0', '--no-color']).split('\n').filter(l => l.startsWith('+') && !l.startsWith('+++')).join('\n');
+    if (stray.length || SECRET.some(re => re.test(added))) {   // staged-inventory gate before any push (SENTINEL-R32-F3, R36-F1)
+      git(['reset', '-q', '--hard', 'origin/' + BRANCH]); git(['clean', '-qfdx']);
+      const why = stray.length ? 'unexpected files staged: ' + stray.slice(0, 5).join(', ') : 'a key- or token-shaped string was found in the staged change';
+      banner('git', 'Nothing was pushed: ' + why + '. Tell the Director.');
+      return { ok: false, why: 'refused before push: ' + why };
+    }
     git(['-c', 'user.name=Second Spore courier', '-c', 'user.email=courier@localhost', 'commit', '-q', '-m', msg]);
     const head = git(['rev-parse', 'HEAD']).trim();
     const p = git(['push', '-q', 'origin', BRANCH], { ok: true });
@@ -280,7 +291,12 @@ const server = http.createServer(async (req, res) => {
   } catch (e) { send(res, 500, { error: String(e.message || e).slice(0, 400) }); }
 });
 
-ensureClone();
-serial(sync);
-setInterval(() => serial(sync), POLL);
-server.listen(PORT, '127.0.0.1', () => log(`console at http://127.0.0.1:${PORT}  (private data: ${DATA})`));
+/* Bind first: a second copy started by mistake fails here and never touches the clone (SENTINEL-R32-F6). */
+server.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `The console is already running. Open http://127.0.0.1:${PORT} in your browser.` : String(e)); process.exit(1); });
+server.listen(PORT, '127.0.0.1', () => {
+  if (path.resolve(DATA).startsWith(path.resolve(__dirname, '..'))) { console.error('COURIER_DATA must be outside the console folder'); process.exit(1); }   // R32-F3: private data never inside a checkout
+  ensureClone();
+  serial(sync);
+  setInterval(() => serial(sync), POLL);
+  log(`console at http://127.0.0.1:${PORT}  (private data: ${DATA})`);
+});
