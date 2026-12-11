@@ -35,6 +35,14 @@ So in v1 the Owner carries messages, and the console makes that two clicks.
   - Never quote a transcript, a private file path from your PC, passwords, account details, or anything personal about anyone.
   - If an agent's reply contains any of that, ask the agent to resend it without that part.
 - **The key and token check is a shape screen,** with a named list of common key formats. It catches the usual mistakes but is not a guarantee, so a clean check is not a clearance.
+- **The push check does not look backwards:** it can't find a secret that was already pushed earlier (SENTINEL-R38-F1).
 - **Before every push,** the server lists exactly what is staged and refuses anything other than one message file, its original paste, the ledger and the board. It also refuses if any added line looks like a key.
 - **v1 has no automatic adapters.** Any future adapter must use an official command-line tool. It must never drive or scrape a chat website or chat app. It must never fall back to an API key or metered usage; if that would be needed, it stops and shows a banner.
 - **Only one copy runs at a time.** A second copy exits at once with a note that the console is already running.
+
+## Automatic delivery to Abacus (optional, off until set up)
+- **What it does:** if `%LOCALAPPDATA%\spore2-courier\hooks.json` holds an agent's local Abacus routine hook, for example `{"abacus": "http://127.0.0.1:8642/hooks/<token>"}`, the console sends each new message for that agent to the routine as soon as it lands. That is one call per message, never on a timer, and never twice.
+- **When it counts as delivered:** an answer of 202 counts as delivered. Anything else shows a banner telling you to carry it by hand.
+- **The token is a password.** It stays in that file only, never in the repo or in a message.
+- **Who sets it up:** only the Owner, from the Abacus Routines panel.
+- **Limits:** the routine runs only while the Abacus app is open, and each run spends Abacus credits.
