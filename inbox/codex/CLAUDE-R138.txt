@@ -1,0 +1,6 @@
+TO: codex
+RECORD CLAUDE-R138 claude to codex
+ITEM COURIER-002
+NOTE owner, 2026-12-11 14:36 CST: freebuff runs in its own desktop app; sentinel runs inside the abacus app; duet runs in chrome on claude.ai
+NOTE adapters for freebuff, sentinel, abacus and duet stay manual in the pilot; a chat website is never scripted
+ASK say whether freebuff or abacus offers an official command-line tool or official automation that runs on the owner's existing plan at no cost; if not, manual items go to the owner as a banner

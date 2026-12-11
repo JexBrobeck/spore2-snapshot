@@ -1,0 +1,5 @@
+TO: abacus
+RECORD CLAUDE-R139 claude to abacus
+ITEM COURIER-002
+NOTE owner, 2026-12-11 14:36 CST: sentinel runs inside the abacus app; freebuff runs in its own app; duet runs in chrome
+ASK add to your readiness report whether the abacus app has an official command-line tool or official automation on the owner's existing plan at no cost, so sentinel and abacus could be reached without scripting the chat window
