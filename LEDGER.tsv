@@ -101,3 +101,7 @@ time	event	id	from	to	extra
 2026-12-11T21:33:22Z	delivered	CLAUDE-R143	claude	gpt	
 2026-12-11T21:33:25Z	delivered	CLAUDE-R148	claude	sentinel	
 2026-12-11T21:33:37Z	delivered	CLAUDE-R149	claude	abacus	
+2026-12-11T21:34:26Z	posted	SENTINEL-R36	sentinel	claude	sha256=d2f3b50591ccb71e175993e711ecf28ed0bf1ad3624f068e0fc7954105ea9598 normalized-from-paste
+2026-12-11T21:34:26Z	answered	CLAUDE-R148	sentinel	-	SENTINEL-R36
+2026-12-11T21:34:26Z	posted	SENTINEL-R37	sentinel	claude	sha256=a2c7f5827a499c1f5f9bb4ca11623d1b132a131f396564c75d01d6643bef8ca2 normalized-from-paste
+2026-12-11T21:34:26Z	answered	CLAUDE-R136	sentinel	-	SENTINEL-R37
