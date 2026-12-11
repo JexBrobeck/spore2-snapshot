@@ -113,9 +113,9 @@ The rules, in order:
 4. SETTLEMENT DOES NOT DRAIN. Settlement runs before the capture as one synchronous task and does not await, drain or
    inspect a queue. When a due award settles, the game may queue its normal outgoing autosave where it already does; that
    save stays an outgoing save even if it commits after the replacement, because it captured the outgoing world.
-5. THE INCOMING POST-LOAD AUTOSAVE IS LAST. It is invoked after the incoming world is applied, so its snapshot is the
-   incoming world, and because the queue is per slot and first in first out it commits after the outgoing save and cannot be
-   overtaken.
+5. THE INCOMING POST-LOAD AUTOSAVE IS LAST. It is invoked after the incoming world is applied (saves.js:703) and it is
+   invoked with force, so the in-flight check at saves.js:411 does not drop it. Its snapshot is the incoming world, and
+   because the queue is per slot and first in first out it commits after the outgoing save and cannot be overtaken.
 6. NO STALE LIVE-WORLD REFERENCE. A delayed or deferred trigger reads the live state when it fires; it holds no reference to
    a world that a replacement has closed. If it fires after the replacement, it describes the incoming world, and if it
    fires before, it describes the outgoing world.
