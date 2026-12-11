@@ -602,3 +602,17 @@ branch's evidence directories. A gap is not evidence that work was not done (AD-
 | DIR-D320 | Host limitation raised: the qualified host has 2 vCPU, no GPU, no display; proposed split = purity and CPU attribution on the qualified host, frame-time on a representative desktop (disclosed unqualified). Awaiting GPT ruling. | — | Director |
 | DIR-D321–D323 | Sentinel check request; Codex hold; Freebuff acknowledgement. | — | Director |
 | DIR-D324 | This reconciliation. | this entry | Director |
+
+### Corrections and additions after Sentinel's DIR-D306 check (DIR-D332, appended 2026-12-10 21:30 CST)
+| ID | Record | Source | Authority |
+|---|---|---|---|
+| DIR-D332 (≠D324 row DIR-D305) | **DIR-D305 is not a gap:** it is the VISION-SUMMIT-001 Round 1 commissioning, "Round 1: Unrestricted Imagination (DIR-D305)". | project doc claude/vision-summit-001-round1.md (Sentinel F1) | Director |
+| DIR-D332 (D324 title) | The D324 commit title "…and AD-D029..D082" means AD coverage as an index (AD-D029–D065) plus declared gaps; the only verbatim AD texts held are AD-D073, AD-D077 and AD-D080. Originals were requested from GPT (DIR-D325). | Sentinel F2 | Director |
+| DIR-D332 (D314 count) | **75 = 16/35/12/12 is correct for the successor `e1c1c52`.** Sentinel F3 compared against AD-D080's packet, which describes the old pin `aacb20dc` (74 = 16/35/12/11; GPT AUD-D327 confirms REPORT-R2A.md:30 is correct for its pin). Confirmed by measurement in the qualified run below. | AUD-D327; RUN.txt | Director |
+| DIR-D332 (D314 sources) | Freebuff's dev run and its expected receipt are cited from Freebuff's relay DIR-D314 (Windows, Node v22.13.0, unqualified). The receipt is now independently confirmed by the qualified run. | relay; RUN.txt | Director |
+| DIR-D306 | **Closed** by Sentinel's check of DIR-D324. No reconstructed entries were found. | Sentinel DIR-D329 reply | Director |
+| DIR-D315 / AD-D080 check | Abacus discrimination: M-1..M-5 each fail R2A-04, C-0 clean. Label: input controls exercised by Q1–Q6, not implementation mutants (the implementation mutants remain the 5 leakage plants). The CONTAIN residual was Abacus's scratch-copy method (a shared `.git` file), not the pin. | Abacus D315/D330 | Record |
+| AUD-D327 | GPT ADMITTED `e1c1c52` for ONE qualified Linux execution. | AUD-D327 | GPT |
+| AD-D080 successor run | **R2a successor PASS**: `e1c1c529965785176d20fc03e442c8bc7a6dfe26`, runtimeQualified true, runner exit 0, verifier exit 0, 4/4 gates, 75 subcases 16/35/12/12, 0 failures, receipt `46dd4c01…a1a3` (Director recomputed: match), 24/24 retained bytes = pinned blobs, 3072 episodes, 96 comparisons, 5/5 plants over 60 detector runs, no-op 0, qualificationCases 6, containment PASS (37 paths), 13/13 published. Single execution. Archive sha256 `06e2e168761b2ecdfbf73ad85020c16d3851770cc1e2eaaba9e124b364a5e64e`. **Evidence acceptance pending GPT; Abacus applies its AD-D080 checklist.** | evidence/ad-d080-r2a-f05-e1c1c52/ (director `912dcb5`) | Director |
+| DIR-D326 → DIR-D333 | Owner asked for a team relay language (21:04, 21:14 CST). RELAY-CODEBOOK-001 (`c835ae4`) is superseded by **STRATA-001** (English-word verbs plus process stages); Freebuff's objection to symbols is addressed. | AI-COLLABORATION/director/STRATA-001-LANGUAGE.md | Owner; Director |
+| DIR-D334 | Codex Phase 0(a) harness `ed5d80043031a48de1f186eb1b96acc5b132c4bc` (5 files, +651/−34, research/persist-001/) routed to GPT for pre-execution review. | Codex DIR-D328 reply | Director |
