@@ -1,0 +1,46 @@
+Spore 2 tests — full + pages
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/home/claude/tools/n24/node_modules/node/bin/node","nodeBinarySha256":"20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7","qualified":true,"mismatch":null}
+ok page  v_save_safety               12 passed  0 failed  9.2 s
+ok page  v_save_safety_recovery       9 passed  0 failed  4.9 s
+FAIL page  v_recovery_stale            17 passed 10 failed  33.8 s
+       FAIL A01: the settlement is the only evaluation under the hold, and the next one runs after release — settle changed false, after release false
+       FAIL A03: the settlement runs before the capture, so the recovery copy holds its outcome (mem included) — imported true, settled 0, copy keys 5
+       FAIL A08: separately, the copy holds the outgoing record and the live record is the incoming one — copyGoals {"done":{},"flags":{},"mem":{"pIxlo":{"hit":0,"hot":0,"o0":0.7,"snow":0}},"on":true,"paid", live on true
+       FAIL F12: the refused request stays usable, and a retry imports — button true, imported false
+       FAIL A07: a promotion followed by a change is refused as the post-promotion case — injected false text Ixlo, year 30214 plants, 10 fungi, 10 animals · 0 peoples, 0 towns1 claimed planet · 1.7 MB · saved 11/26/2026Another import is still finish
+       FAIL A17: the post-promotion message keeps the verified copy and claims no staging removal — Ixlo, year 30214 plants, 10 fungi, 10 animals · 0 peoples, 0 towns1 claimed planet · 1.7 MB · saved 11/26/2026Another import is still finishing. Nothing was changed. Wait for it, then try again.
+       FAIL A07: the promoted copy is the outgoing capture and the world did not change — copy 426aaf440478c298, outgoing d701d00cd068e1db
+       FAIL A12: done, paid, flags, mem and the path payment are the same under the hold as in a plain evaluation — path paid false, control +0, settled +900
+ok page  v_goals                     16 passed  0 failed  16.4 s
+ok page  v_save_safety (desktop)     12 passed  0 failed  9.2 s
+ok page  v_save_safety_recovery (desktop)   9 passed  0 failed  4.9 s
+FAIL page  v_recovery_stale (desktop)  17 passed 10 failed  34.4 s
+       FAIL A01: the settlement is the only evaluation under the hold, and the next one runs after release — settle changed false, after release false
+       FAIL A03: the settlement runs before the capture, so the recovery copy holds its outcome (mem included) — imported true, settled 0, copy keys 5
+       FAIL A08: separately, the copy holds the outgoing record and the live record is the incoming one — copyGoals {"done":{},"flags":{},"mem":{"pIxlo":{"hit":0,"hot":0,"o0":0.7,"snow":0}},"on":true,"paid", live on true
+       FAIL F12: the refused request stays usable, and a retry imports — button true, imported false
+       FAIL A07: a promotion followed by a change is refused as the post-promotion case — injected false text Ixlo, year 30214 plants, 10 fungi, 10 animals · 0 peoples, 0 towns1 claimed planet · 1.7 MB · saved 11/26/2026Another import is still finish
+       FAIL A17: the post-promotion message keeps the verified copy and claims no staging removal — Ixlo, year 30214 plants, 10 fungi, 10 animals · 0 peoples, 0 towns1 claimed planet · 1.7 MB · saved 11/26/2026Another import is still finishing. Nothing was changed. Wait for it, then try again.
+       FAIL A07: the promoted copy is the outgoing capture and the world did not change — copy 426aaf440478c298, outgoing d701d00cd068e1db
+       FAIL A12: done, paid, flags, mem and the path payment are the same under the hold as in a plain evaluation — path paid false, control +0, settled +900
+ok page  v_goals (desktop)           16 passed  0 failed  16.7 s
+ok page  v_ssa_guard                 31 passed  0 failed  29.3 s
+ok page  v_ssa_guard (desktop)       31 passed  0 failed  28.8 s
+ok page  v_ssa_st                    14 passed  0 failed  12.8 s
+ok page  v_ssa_st (desktop)          14 passed  0 failed  13.1 s
+
+Test                              Result  Passed Failed  Time
+page v_save_safety                ok              12      0  9.2 s
+page v_save_safety_recovery       ok               9      0  4.9 s
+page v_recovery_stale             FAIL            17     10  33.8 s
+page v_goals                      ok              16      0  16.4 s
+page v_save_safety (desktop)      ok              12      0  9.2 s
+page v_save_safety_recovery (desktop)ok               9      0  4.9 s
+page v_recovery_stale (desktop)   FAIL            17     10  34.4 s
+page v_goals (desktop)            ok              16      0  16.7 s
+page v_ssa_guard                  ok              31      0  29.3 s
+page v_ssa_guard (desktop)        ok              31      0  28.8 s
+page v_ssa_st                     ok              14      0  12.8 s
+page v_ssa_st (desktop)           ok              14      0  13.1 s
+
+FAILED: 10 of 12 tests, 198 checks passed, 20 failed, 0 skipped.

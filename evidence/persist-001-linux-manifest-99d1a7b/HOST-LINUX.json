@@ -1,0 +1,12 @@
+{
+  "arm": "linux",
+  "headless": true,
+  "browserPath": "/opt/pw-browsers/chromium-1243/real/chrome-linux64/chrome",
+  "browserVersion": "158.0.8127.107",
+  "browserArgs": ["--no-sandbox"],
+  "refreshHz": null,
+  "display": "headless; no physical or virtual display (no Xvfb)",
+  "acceleration": "none; software rasterization: WebGL renderer ANGLE Vulkan SwiftShader (Subzero)",
+  "gpu": "none (cloud VM, no GPU device)",
+  "power": "cloud VM; no cpufreq governor exposed; host power policy not visible to guest"
+}
