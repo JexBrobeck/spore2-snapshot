@@ -1,0 +1,11 @@
+DIR-D313 — LS-2 integration landed on main (2026-12-11 ~02:35 UTC; 2026-12-10 20:35 America/Chicago)
+
+Owner authorization, in the Director's session: "merge approved" (2026-12-10 20:34 America/Chicago).
+Auditor clearance: AUD-D309 (exact pin), reaffirmed AUD-D312.
+Pre-check: remote main = dcadbc122452ccc79820f3e8d61e00b80759b4ea; freebuff/ls2-integration =
+  587391cc49144aa9df102c31b234e2f700a3eb3f; dcadbc1 is an ancestor of 587391c (fast-forward).
+Action: git push origin 587391c…:refs/heads/main (fast-forward, no force, no new merge commit).
+Result: dcadbc1..587391c -> main. git ls-remote refs/heads/main = 587391cc49144aa9df102c31b234e2f700a3eb3f.
+Evidence for admission: evidence/dir-d309-ls2-integration-587391c/.
+Unchanged: KNOCKOUTS-001 active (16 fail, exit 1; not green). RECOVERY-STALE-001 and B47 hosted
+investigations open. Clearance does not cover Workers, M3 prerequisites, or any summit feature.
