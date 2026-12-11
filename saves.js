@@ -772,7 +772,9 @@
       setTimeout(() => autosave('after loading a world file', true), 400);   /* after the window has closed */
       return;
     }
-    if (request !== importRequest) return;      /* the newer request keeps its own state, so it stays actionable */
+    /* apply() cancels the request it serves, so a failed apply finds importRequest null: that is this request's own exit, and
+       it must report. A newer request (a different object) still keeps its own state and is never overwritten here. */
+    if (request !== importRequest && !(outcome === 'failed-apply' && importRequest === null)) return;
     request.confirming = false;
     renderImport(request, outcome, win.balanced === false);
     const cancel = $('svcancel'); if (cancel) cancel.focus();

@@ -44,14 +44,16 @@ module.exports = async (page, log) => {
     const incoming = await Saves.open(matureText);
     const incomingSolar = incoming.g.system.bodies[incoming.g.cur].planet.p.solar;
     const incomingGoals = Object.assign({ on: true, done: {}, paid: {}, flags: {}, mem: {} }, (incoming.g.settings && incoming.g.settings.goals) || {});
-    const EMPTY = { on: true, done: {}, paid: {}, flags: {}, mem: {} };
+    /* every record handed to Goals.load is a fresh copy: load adopts the object it is given, so a shared literal would be
+       written by the live record and could not serve as the planted state of a later case */
+    const blank = () => ({ on: true, done: {}, paid: {}, flags: {}, mem: {} });
     const prepare = async seed => { __restart(Object.assign({}, PlanetSim.DEFAULTS, { seed })); click('svimport'); await Saves.check(input, 'replacement'); return worldHash(); };
     /* a helper hold, so a goal record can be planted without its own evaluation running: Goals.load is a real mutation path */
     const helperHold = owner => { const h = Goals.issue(owner, 'hold'), c = Goals.issue(owner, 'settle'); Goals.hold(h); return { h, c, done: () => Goals.release(h) }; };
-    const plant = record => { const t = helperHold('plant'); Goals.load(record); t.done(); };
+    const plant = record => { const t = helperHold('plant'); Goals.load(JSON.parse(JSON.stringify(record))); t.done(); };
     const wrapSettle = () => {
-      const real = Goals.settle, seen = { calls: 0, record: null, bank: null };
-      Goals.settle = function (cap) { const r = real.call(Goals, cap); seen.calls++; if (r && r.record) { seen.record = r.record; seen.bank = bank(); } return r; };
+      const real = Goals.settle, seen = { calls: 0, record: null, bank: null, world: null };
+      Goals.settle = function (cap) { const r = real.call(Goals, cap); seen.calls++; if (r && r.record) { seen.record = r.record; seen.bank = bank(); seen.world = worldHash(); } return r; };
       return { seen, restore: () => { Goals.settle = real; } };
     };
     /* A click opens a window, which disables the button. The attempt ends when the panel closes, when the button comes back
@@ -62,7 +64,9 @@ module.exports = async (page, log) => {
       click('svload');
       const started = await until(() => byId('svimp').hidden || inFlight(), 60);
       if (!started) return { closed: byId('svimp').hidden, text: panelText() };
-      await until(() => byId('svimp').hidden || byId('svloadunbacked') || !inFlight() || /Could not /.test(statusText()), 1500);
+      /* a failure message is written before the holds are given back, so it is not an end signal: renderImport re-enables
+         the button only after endWindow, and a superseded window leaves the newer request's enabled button in place */
+      await until(() => byId('svimp').hidden || byId('svloadunbacked') || !inFlight(), 1500);
       return { closed: byId('svimp').hidden, text: panelText() };
     };
     /* no import is in flight: the panel is closed, or its button is usable again */
@@ -97,7 +101,7 @@ module.exports = async (page, log) => {
       await idle();
       await prepare(9101);
       const t = helperHold('a01');
-      Goals.load(EMPTY);
+      Goals.load(blank());
       const st0 = canon(Goals.state()), t0 = __sys().system.t;
       Goals.check();                            /* an evaluation under the hold must change nothing */
       __runSteps(2);                            /* the world itself still moves */
@@ -105,13 +109,13 @@ module.exports = async (page, log) => {
       const settled = Goals.settle(t.c);   /* it must write at least this planet's memory entry */
       const st2 = canon(Goals.state());
       t.done();
-      const probe = helperHold('a01b'); Goals.load(EMPTY); probe.done();
+      const probe = helperHold('a01b'); Goals.load(blank()); probe.done();
       const st3 = canon(Goals.state()); Goals.check(); const st4 = canon(Goals.state());
       const atSave = canon(Goals.state()); await Saves.autosave('a01', true);
       const autoRec = await get('auto'), auto = autoRec && autoRec.bytes ? await Saves.decode(autoRec.bytes) : null;
       check('A01: a held record does not change while the world steps', st0 === st1 && t1 !== t0, 't ' + t0 + ' to ' + t1 + ', record kept ' + (st0 === st1));
       check('A01: the settlement is the only evaluation under the hold, and the next one runs after release',
-        !!settled.record && st2 === st1 && st3 !== st4, 'settle changed ' + (st2 !== st1) + ', after release ' + (st3 !== st4));
+        !!settled.record && st2 !== st1 && st3 !== st4, 'settle changed ' + (st2 !== st1) + ', after release ' + (st3 !== st4));
       check('A10: the autosave after release describes the surviving world and its own record',
         !!auto && Saves.hash(auto) === Saves.hash(Saves.snapshot()) && canon(auto.settings.goals) === atSave,
         'auto ' + (auto ? String(Saves.hash(auto)).slice(0, 12) : 'none'));
@@ -123,21 +127,21 @@ module.exports = async (page, log) => {
       Saves.apply(await Saves.open(input), 'outgoing');
       normalMode();
       click('svimport'); await Saves.check(matureText, 'replacement');
-      plant(EMPTY);
+      const plantedRecord = blank(); plant(plantedRecord);
       const bank0 = bank(), plantedDone = Object.keys(Goals.state().done).length;
       const wrap = wrapSettle();
-      const outgoing = worldHash();
       let r;
       try { r = await attempt(); } finally { wrap.restore(); }
       const seen = wrap.seen, back = r.closed ? await backup() : null, backGoals = back && back.settings ? back.settings.goals : null;
       check('A03: the settlement runs before the capture, so the recovery copy holds its outcome (mem included)',
-        r.closed && !!seen.record && !!back && canon(backGoals) === canon(seen.record) && canon(seen.record) !== canon(EMPTY),
+        r.closed && !!seen.record && !!back && canon(backGoals) === canon(seen.record) && canon(seen.record) !== canon(plantedRecord),
         'imported ' + r.closed + ', settled ' + canon(seen.record).slice(0, 80) + ', copy ' + canon(backGoals).slice(0, 80));
       check('A09: the bank at capture includes one settlement and no second payment',
         seen.calls === 1 && back && back.bank === seen.bank && seen.bank >= bank0 && plantedDone === 0,
         'calls ' + seen.calls + ', bank ' + bank0 + ' to ' + seen.bank + ' to copy ' + (back ? back.bank : 'none'));
       check('A05: the verified copy is the outgoing capture, not the incoming world',
-        back && Saves.hash(back) === outgoing && Saves.hash(back) !== Saves.hash(Saves.snapshot()), 'copy ' + (back ? Saves.hash(back) : 'none'));
+        back && Saves.hash(back) === seen.world && Saves.hash(back) !== Saves.hash(Saves.snapshot()),
+        'copy ' + (back ? Saves.hash(back) : 'none') + ', capture ' + (seen.world || 'none') + ', live ' + Saves.hash(Saves.snapshot()));
     } catch (e) { check('A03: settlement before capture', false, 'threw ' + e.message); }
 
     /* ---- A05, A08: each side is compared with its own expected state ------------------------------------------ */
@@ -238,14 +242,14 @@ module.exports = async (page, log) => {
       const mature = await (await fetch('tests/fixtures/mature.s2w.txt')).text();
       Saves.apply(await Saves.open(mature), 'mature');
       normalMode();
-      const planted = { on: true, done: { 'x.switch': { y: 0 }, 'x.seeds': { y: 0 } }, paid: { 'x.switch': 1, 'x.seeds': 1 }, flags: { export: 1 }, mem: {} };
-      const c0 = bank(); Goals.load(planted); Goals.check();
+      const planted = () => ({ on: true, done: { 'x.switch': { y: 0 }, 'x.seeds': { y: 0 } }, paid: { 'x.switch': 1, 'x.seeds': 1 }, flags: { export: 1 }, mem: {} });
+      const c0 = bank(); Goals.load(planted()); Goals.check();
       const control = { state: canon(Goals.state()), bank: bank() - c0 };
       const pathPaid = Object.keys(Goals.state().paid).some(k => k.startsWith('path:'));
       await idle();
       click('svimport');
       await Saves.check(matureText, 'mature again');
-      plant(planted);
+      plant(planted());
       const wrap = wrapSettle(), s0 = bank();
       let r;
       try { r = await attempt(); } finally { wrap.restore(); }
@@ -357,70 +361,72 @@ module.exports = async (page, log) => {
     /* ---- F11: an exception at each step leaves no hold and makes no false claim ------------------------------ */
     try {
       const cases = [];
+      /* the world's own record is current at the start of each case, so the one settlement pays nothing and the world hash
+         measures replacement alone */
+      const ready = async seed => { await prepare(seed); Goals.load(blank()); Goals.check(); return { copy: await backupHash(), world: worldHash() }; };
+      const kept = async base => ({ hold: (window.__saveHold || 0) === 0, goals: !Goals.held(), world: worldHash() === base.world, copy: (await backupHash()) === base.copy });
+      const why = o => 'hold ' + o.hold + ', goals ' + o.goals + ', world ' + o.world + ', copy ' + o.copy;
       {
-        await prepare(9401);
-        const copyBefore = await backupHash(), worldBefore = worldHash();
+        const base = await ready(9401);
         const real = Goals.hold; Goals.hold = () => { throw new Error('control: hold refused'); };
         let r; try { r = await attempt(); } finally { Goals.hold = real; }
-        cases.push(['acquisition', r.closed === false && (window.__saveHold || 0) === 0 && !Goals.held() &&
-          worldHash() === worldBefore && (await backupHash()) === copyBefore]);
+        const o = await kept(base);
+        cases.push(['acquisition', r.closed === false && o.hold && o.goals && o.world && o.copy, why(o)]);
       }
       {
-        await prepare(9402);
-        const copyBefore = await backupHash(), worldBefore = worldHash();
+        const base = await ready(9402);
         const real = Goals.settle; Goals.settle = () => { throw new Error('control: settle failed'); };
         let r; try { r = await attempt(); } finally { Goals.settle = real; }
-        cases.push(['settlement', r.closed === false && (window.__saveHold || 0) === 0 && !Goals.held() &&
-          worldHash() === worldBefore && (await backupHash()) === copyBefore]);
+        const o = await kept(base);
+        cases.push(['settlement', r.closed === false && o.hold && o.goals && o.world && o.copy, why(o)]);
       }
       {
-        await prepare(9403);
-        const copyBefore = await backupHash(), worldBefore = worldHash();
+        const base = await ready(9403);
         const real = Goals.state; let thrown = false;
         Goals.state = function () { if (!thrown) { thrown = true; throw new Error('control: capture failed'); } return real.call(Goals); };
         let r; try { r = await attempt(); } finally { Goals.state = real; }
-        cases.push(['capture', r.closed === false && (window.__saveHold || 0) === 0 && !Goals.held() &&
-          worldHash() === worldBefore && (await backupHash()) === copyBefore]);
+        const o = await kept(base);
+        cases.push(['capture', r.closed === false && o.hold && o.goals && o.world && o.copy, why(o)]);
       }
       {
-        await prepare(9404);
-        const copyBefore = await backupHash(), worldBefore = worldHash();
+        const base = await ready(9404);
         const inner = __save.idb; __save.idb = (mode, fn) => { const key = stageRead(mode, fn); return stageKey(key) ? Promise.reject(new Error('control: cannot read stage')) : inner(mode, fn); };
         let r; try { r = await attempt(); } finally { __save.idb = inner; }
-        cases.push(['staging', r.closed === false && (window.__saveHold || 0) === 0 && !Goals.held() &&
-          worldHash() === worldBefore && (await backupHash()) === copyBefore]);
+        const o = await kept(base);
+        cases.push(['staging', r.closed === false && o.hold && o.goals && o.world && o.copy, why(o)]);
       }
       {
-        await prepare(9405);
-        const copyBefore = await backupHash(), worldBefore = worldHash();
+        const base = await ready(9405);
         const inner = __save.idb;
         __save.idb = (mode, fn) => (mode === 'readwrite' && isPromotion(fn)) ? Promise.reject(new Error('control: cannot promote')) : inner(mode, fn);
         let r; try { r = await attempt(); } finally { __save.idb = inner; }
-        cases.push(['promotion', r.closed === false && (window.__saveHold || 0) === 0 && !Goals.held() &&
-          worldHash() === worldBefore && (await backupHash()) === copyBefore]);
+        const o = await kept(base);
+        cases.push(['promotion', r.closed === false && o.hold && o.goals && o.world && o.copy, why(o)]);
       }
       {
-        await prepare(9406);
+        await prepare(9406); Goals.load(blank()); Goals.check();
         const real = Goals.load; let thrown = false;
         Goals.load = function (g) { if (!thrown) { thrown = true; throw new Error('control: apply failed'); } return real.call(Goals, g); };
         let r; try { r = await attempt(); } finally { Goals.load = real; }
         cases.push(['apply', (window.__saveHold || 0) === 0 && !Goals.held() &&
-          /Could not finish loading the world/.test(statusText()) && !/still open/.test(statusText())]);
+          /Could not finish loading the world/.test(statusText()) && !/still open|Nothing was changed/.test(statusText()),
+          'hold ' + (window.__saveHold || 0) + ', goals ' + Goals.held() + ', text ' + statusText().slice(0, 120)]);
       }
-      const bad = cases.filter(([, ok]) => !ok).map(([n]) => n);
+      const bad = cases.filter(([, ok]) => !ok);
       check('F11: an exception during acquisition, settlement, capture, staging, promotion or apply leaves no hold behind',
-        bad.length === 0, bad.length ? 'failed: ' + bad.join(', ') : cases.length + ' steps clean');
-      check('F11: an exception during apply makes no claim about the world on screen',
-        cases[cases.length - 1][1], statusText().slice(0, 160));
+        bad.length === 0, bad.length ? 'failed: ' + bad.map(([n, , d]) => n + ' (' + d + ')').join('; ') : cases.length + ' steps clean');
+      check('F11: an exception during apply makes no claim about the world on screen', cases[cases.length - 1][1], cases[cases.length - 1][2]);
     } catch (e) { check('F11: exception paths', false, 'threw ' + e.message); }
 
     /* ---- F12: the unbacked load is offered when free, and out of reach while a window is open ----------------- */
     try {
-      const worldBefore = await prepare(9601);
+      await prepare(9601);
+      Goals.load(blank()); Goals.check();          /* the world's record is current: the settlement pays nothing */
+      const worldBefore = worldHash();
       const inner = __save.idb;
       __save.idb = (mode, fn) => (mode === 'readwrite' ? Promise.reject(new Error('control: storage unavailable')) : inner(mode, fn));
-      let offered = false, r = { closed: false };
-      try { r = await attempt(); offered = !!byId('svloadunbacked'); } finally { __save.idb = inner; }
+      let offered = false, kept = false, r = { closed: false };
+      try { r = await attempt(); offered = !!byId('svloadunbacked'); kept = worldHash() === worldBefore; } finally { __save.idb = inner; }
       let releaseRead = null, disabledDuringRetry = null; const inner2 = __save.idb;
       __save.idb = async (mode, fn) => {
         const key = stageRead(mode, fn);
@@ -437,8 +443,8 @@ module.exports = async (page, log) => {
         await until(() => byId('svimp').hidden || /changed during the backup/.test(panelText()));
       } finally { if (releaseRead) releaseRead(); __save.idb = inner2; }
       check('F12: an unbacked load is offered after a failed backup, and out of reach while a window is open',
-        offered && disabledDuringRetry === true && !r.closed && worldHash() === worldBefore,
-        'offered ' + offered + ', out of reach ' + disabledDuringRetry + ', world kept ' + (worldHash() === worldBefore));
+        offered && disabledDuringRetry === true && !r.closed && kept,
+        'offered ' + offered + ', out of reach ' + disabledDuringRetry + ', world kept ' + kept);
     } catch (e) { check('F12: unbacked load', false, 'threw ' + e.message); }
 
     /* ---- F12, A13: a superseded attempt leaves the newer request actionable ---------------------------------- */
@@ -455,12 +461,13 @@ module.exports = async (page, log) => {
       try {
         click('svload');
         if (await until(() => !!releaseRead)) { await Saves.check(input, 'newer request'); if (releaseRead) releaseRead(); }
+        await until(() => (window.__saveHold || 0) === 0 && !Goals.held(), 1500);   /* the superseded window has ended */
         kept = await until(() => !!byId('svload') && !byId('svload').disabled && !byId('svimp').hidden);
         enabled = !!(byId('svload') && !byId('svload').disabled);
         if (enabled) imported = (await attempt()).closed;
       } finally { if (releaseRead) releaseRead(); __save.idb = inner; }
       check('A13: a superseded attempt replaces nothing, and the newer request stays enabled and imports',
-        kept && enabled && imported, 'kept ' + kept + ', enabled ' + enabled + ', imported ' + imported);
+        kept && enabled && imported, 'kept ' + kept + ', enabled ' + enabled + ', imported ' + imported + ', hold ' + (window.__saveHold || 0) + ', text ' + statusText().slice(0, 90));
     } catch (e) { check('A13: supersession', false, 'threw ' + e.message); }
 
     return results;
