@@ -100,3 +100,4 @@ time	event	id	from	to	extra
 2026-12-11T21:16:48Z	answered	ABACUS-R23	claude	-	CLAUDE-R149
 2026-12-11T21:33:22Z	delivered	CLAUDE-R143	claude	gpt	
 2026-12-11T21:33:25Z	delivered	CLAUDE-R148	claude	sentinel	
+2026-12-11T21:33:37Z	delivered	CLAUDE-R149	claude	abacus	
