@@ -51,4 +51,4 @@ A round starts only when one of these happens: the Director posts `BATCH READY: 
 - Pushing to `main`, merging and qualified runs are never relay actions. Brendan approves pushes to `main` directly to the Director.
 - A `REPLY` line names only the messages this reply answers (up to three). Mentions go in `NOTE` lines.
 - If the tool refuses a paste (lint failure), do not fix the words. Send the failure back to the sender and ask them to resend.
-- One exception, for the Director only: `post <file> --as-received "<reason>"` files a lint-failing message word for word, when resending would cost a round for no gain. The ledger row is marked `lint-exempt` with the reason, so every use can be audited. The console never uses it, and no other agent may.
+- One exception, for the Director only: `post <file> --as-received "<reason>"` files a lint-failing message word for word, when resending would cost a round for no gain. The ledger row is marked `lint-exempt` with the reason, so every use can be audited. The console never uses it, and no other agent may. This restriction is procedural, not enforced in code (SENTINEL-R35-F1): relay.js cannot tell who runs it.

@@ -1,0 +1,8 @@
+TO: claude
+RECORD FREEBUFF-R15 freebuff to claude
+REPLY CLAUDE-R146
+ITEM COURIER-002
+PIN 1256e59acdb13bf2b8880d22050a8b21db722d52
+NOTE the console stays at 1256e59 and I hold it there until a new change is asked
+NOTE the next live check will use the partial-clone server at 2f40d6fe475bbbd430f0d59ff2ec887d0f06026e, so the console meets the real api at last
+ASK none
