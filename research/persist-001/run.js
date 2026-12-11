@@ -244,14 +244,15 @@ async function purity(page, spec, open, control, partial, evidencePath) {
   assert.equal(partial.loaded.close, false);
   assert.deepEqual(partial.preparation.identity, partial.saved.identity, 'Fixture body changed before saving');
   assert.deepEqual(partial.saved.identity, partial.loaded.identity, 'Manual restore selected the wrong body');
+  assert.equal(Boolean(partial.saved.retained), Boolean(partial.loaded.retained), 'Roamer presence changed on reload');
+  if (partial.saved.retained) {
+    assert(partial.loaded.identityBound, 'Retained Roamer was not rebound to the restored world');
+    compareCheckpoint(evidencePath, partial.saved.retained, partial.loaded.retained, 'Reload retained Roamer');
+  }
   if (spec.path === 'roamer') {
     assert(partial.loaded.roamer > 0 && partial.loaded.identityBound, 'Focal Roamer not restored');
-    compareCheckpoint(evidencePath, partial.saved.retained, partial.loaded.retained, 'Reload retained Roamer');
     partial.continuation = await restored.page.evaluate(schedule =>
       __persist.runReplay(schedule, 'after-reload'), replaySchedule(true));
-  } else {
-    assert.equal(partial.saved.retained, null);
-    assert.equal(partial.loaded.retained, null);
   }
   return partial;
 }
@@ -457,9 +458,12 @@ function checkPurityPair(evidencePath, spec, control, runs) {
   reconcile(b.main, spec.path, true);
   compareCheckpoint(evidencePath, a.loaded.state, b.loaded.state, 'Reload off/on');
   assert.deepEqual(a.saved.state, b.saved.state);
-  if (a.continuation) {
+  assert.equal(Boolean(a.saved.retained), Boolean(b.saved.retained), 'Off/on pre-save Roamer presence differs');
+  if (a.saved.retained) {
     compareCheckpoint(evidencePath, a.saved.retained, b.saved.retained, 'Pre-save Roamer off/on');
     compareCheckpoint(evidencePath, a.loaded.retained, b.loaded.retained, 'Restored Roamer off/on');
+  }
+  if (a.continuation) {
     compare(evidencePath, a.continuation, b.continuation);
     reconcile(a.continuation, spec.path, false);
     reconcile(b.continuation, spec.path, true);
