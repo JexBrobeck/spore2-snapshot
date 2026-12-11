@@ -464,6 +464,15 @@
       const rec = { phase, ms: Math.round(ms), sameRequest: cur.sameRequest, authoritative: null, localization: null };
       if (cur.sameRequest) {
         rec.authoritative = { worldEqual: cur.world === cap.world, settingsEqual: cur.settings === cap.settings, world: [cap.world, cur.world], settings: [cap.settings, cur.settings] };
+        /* RST-F05 (DIR-D331): when the world is untouched and only the settings moved, name the part of the goal record that
+           moved. The goal record is written by the game itself (goals.js check(), on a 2 s timer and on year ticks), not by the
+           player, so a settings-only refusal caused by it is a false rejection. Parts are counted, and the per-planet memories
+           are kept whole because they are small. Read-only, on a failed check only, and never read back by the decision. */
+        if (!rec.authoritative.settingsEqual) {
+          const G0 = cap.g && cap.g.settings && cap.g.settings.goals, G1 = cur.g && cur.g.settings && cur.g.settings.goals;
+          const part = g => g ? { on: g.on === true, done: Object.keys(g.done || {}).length, paid: Object.keys(g.paid || {}).length, flags: g.flags || {}, mem: g.mem || {} } : null;
+          rec.goals = { equal: hash({ g: G0 }) === hash({ g: G1 }), captured: part(G0), current: part(G1) };
+        }
         const a = cap.g, b = cur.g, t0 = performance.now(), paths = []; let truncated = null;
         const atomic = v => !v || typeof v !== 'object' || ArrayBuffer.isView(v) || v instanceof Map || v instanceof Set;
         const walk = (x, y, at, depth) => {

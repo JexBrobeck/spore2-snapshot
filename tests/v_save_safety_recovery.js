@@ -63,7 +63,24 @@ module.exports = async (page, log) => {
     if (outcome === 'imported') for (; waited < 5000; waited += 50) { good = await recovery(); if (good === preHash) break; await delay(50); }
     const postHash = worldHash();
     diag.push('record=' + String(good).slice(0, 12) + ' after ' + waited + 'ms; matchesPre=' + (good === preHash) + ' worldReplaced=' + (postHash !== preHash));
-    if (good !== preHash) { let keys = []; try { keys = await idb('readonly', st => st.getAllKeys()); } catch (e) { keys = ['ERR ' + e.message]; } diag.push('idb keys=' + JSON.stringify(keys).slice(0, 300)); }
+    /* DIR-D331: a key can be listed while its record reads back empty. Say which of the two it is, for every key: present or not,
+       and the value's shape (no bytes, a typed array and its length, its metadata). A null record beside a live key then names its
+       own cause instead of leaving a bare key list to argue about. Read-only. */
+    if (good !== preHash) {
+      let keys = [];
+      try { keys = await idb('readonly', st => st.getAllKeys()); } catch (e) { keys = ['ERR ' + e.message]; }
+      const shape = [];
+      for (const k of keys) {
+        if (typeof k !== 'string') { shape.push([String(k), 'unreadable key']); continue; }
+        let v; try { v = await idb('readonly', st => st.get(k)); } catch (e) { shape.push([k, 'get threw: ' + e.message]); continue; }
+        const bytes = v && v.bytes;
+        shape.push([k, v === undefined ? 'key present, value undefined' : v === null ? 'key present, value null'
+          : !bytes ? 'record without bytes'
+          : (bytes.constructor && bytes.constructor.name) + ' ' + (bytes.length === undefined ? '?' : bytes.length) + ' bytes'
+            + (v.meta ? ' meta ' + (v.meta.planet || '?') + '@' + (v.meta.year || 0) : ' no meta')]);
+      }
+      diag.push('idb keys=' + JSON.stringify(shape).slice(0, 700));
+    }
     window.__recoveryDiag = diag;
     const setupOk = outcome === 'imported' && good === preHash && postHash !== preHash;
     /* RST-F04: on the setup predicate's own failure, print the newest RECOVERY-STALE-001 record whole (and how many there are) — read-only evidence */

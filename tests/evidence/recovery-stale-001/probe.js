@@ -12,7 +12,7 @@ module.exports = async (page, log) => {
   await page.waitForFunction(() => window.__save && window.Saves && document.getElementById('svcheck'));
   let passed = 0, failed = 0;
   const check = (n, ok, d) => { if (ok) passed++; else failed++; log(`${ok ? 'PASS' : 'FAIL'} ${n} — ${JSON.stringify(d)}`); };
-  for (const kind of ['none', 'cancelled', 'settings', 'world', 'map']) {
+  for (const kind of ['none', 'cancelled', 'settings', 'world', 'map', 'goals']) {
     const r = await page.evaluate(async kind => {
       const byId = id => document.getElementById(id), delay = ms => new Promise(r => setTimeout(r, ms));
       if (byId('welcome') && !byId('welcome').hidden) byId('welcomeok').click();
@@ -35,6 +35,9 @@ module.exports = async (page, log) => {
       if (kind === 'settings') localStorage.setItem('spore2.player', (old || '') + '-probe');
       if (kind === 'map') window.__sys().system.__probeMap = new Map([['k', 2]]); /* a new Map object: the captured snapshot keeps the old one */
       if (kind === 'cancelled') byId('svcancel').click();
+      /* goals (DIR-D331): a write to the goal record with no change to the world, of the kind goals.js makes on its own 2 s timer
+         when it latches a milestone. Goals.load() is the record's own write path (saves.js apply). The world hash must not move. */
+      if (kind === 'goals' && window.Goals) { const g = window.Goals.state(); g.mem = {}; window.Goals.load(g); }
       if (kind === 'world') { const h = window.__saveHold; window.__saveHold = 0; window.__test.step(); window.__test.step(); window.__saveHold = h; }
       if (held) held(); released = !!held;
       for (let i = 0; i < 300 && !(byId('svimp').hidden || /changed during the backup/.test((byId('svprev') || {}).textContent || '')); i++) { if (kind === 'cancelled' && i > 50) break; await delay(20); }
@@ -49,6 +52,7 @@ module.exports = async (page, log) => {
     if (kind === 'settings') check('settings: refused as stale; authoritative world equal, settings changed; localized to settings.player', r.released && r.stale && r.newRecords >= 1 && A.worldEqual === true && A.settingsEqual === false && P.some(p => p.startsWith('settings')), { stale: r.stale, n: r.newRecords, t });
     if (kind === 'world') check('world: refused as stale; authoritative world changed; localized under system with the calendar moved', r.released && r.stale && r.newRecords >= 1 && A.worldEqual === false && P.some(p => p.startsWith('system')) && t.localization.t[0] !== t.localization.t[1], { stale: r.stale, n: r.newRecords, t });
     if (kind === 'map') check('map: refused as stale; authoritative world changed; the replaced Map is localized as one path, not silently dropped', r.released && r.stale && A.worldEqual === false && P.includes('system.__probeMap'), { stale: r.stale, paths: P, truncated: t.localization && t.localization.truncated });
+    if (kind === 'goals') check('goals: a goal-record write during the backup refuses the import as settings-only stale, and the trace names the goal record', r.released && r.stale && r.worldKept && r.newRecords >= 1 && A.worldEqual === true && A.settingsEqual === false && P.some(p => p.startsWith('settings.goals')) && t.goals && t.goals.equal === false, { stale: r.stale, worldKept: r.worldKept, paths: P, goals: t.goals });
     await page.reload(); await page.waitForFunction(() => window.__save && window.Saves && document.getElementById('svcheck'));
   }
   log(`${passed} passed, ${failed} failed`);
