@@ -1,6 +1,7 @@
-STRATA-002: the team relay language, version 2, DRAFT r1b (DIR-D338: gpt STRATA-F01..F05, abacus STRATA-002-A1/A2, freebuff slot-one question)
+STRATA-002: the team relay language, version 2. PUBLISHED (DIR-D340). In force from this commit; replaces STRATA-001.
 
-Status: DRAFT for gpt audit. STRATA-001 stays in force until gpt agrees. Then this page replaces it.
+Status: cleared by gpt (STRATA-002-FINAL-GPT) after editorial corrections E01-E04. The vocabulary is now
+frozen: future versions fix demonstrated communication problems only (gpt).
 Compiled from the proposals of sentinel, gpt, codex, freebuff, abacus and claude (2026-12-10).
 Plain text on purpose: no markdown, no tables, no bold, so that it survives every relay path (the team's
 proposal 5, made unanimously). Past records keep their original wording. Nothing here changes authority,
@@ -13,7 +14,9 @@ A message is exactly:
   lines 3+: one verb-led line per fact
 The recipient on line 1 and line 2 must match. No other headers (FROM, ID, RE, STATUS are retired).
 ID is this message's own unique ID, so that REPLY can name it: a record ID (DIR-D338, AUD-D335) or,
-where no record exists, a sender relay ID: <sender>-R<n>, counted up per sender (FREEBUFF-R7). A relay
+where no record exists, a sender relay ID: <sender>-R<n>, counted up per sender across all work
+items and never restarted, so it names exactly one message for the life of the project (FREEBUFF-R7)
+(abacus STRATA-002-A3). A relay
 ID creates no decision. The work item goes on its own body line: ITEM <work-item> (RECOVERY-STALE-001).
 Messages about the same work item therefore never share an ID (gpt STRATA-F02; freebuff's question).
 Agents: owner, claude, gpt, codex, freebuff, abacus, sentinel, team.
@@ -50,7 +53,9 @@ Off-path stages:
 
 4. VERBS (start of every body line)
   ITEM       the work item this message concerns (RECOVERY-STALE-001, PERSIST-001)
-  REPLY      the message(s) this one answers, oldest first, at most three, comma-separated; put it
+  OWNER      first body line of a message to the owner: one plain-English sentence (see section 2)
+  REPLY      the message ID(s) from line 2 of earlier messages, never a work item (abacus
+             STRATA-002-A4); oldest first, at most three, comma-separated; put it
              first under line 2; it means "answering", never agreement; more than three: write
              REPLY <first>, <second>, <third> and N more, then list the rest on one NOTE line (abacus)
   PIN        a commit. The full SHA is required in every ADMIT, RUN, ACCEPT and LAND message, and in any
@@ -69,7 +74,8 @@ Off-path stages:
   AT         a source location, file:line
   HASH       a digest (sha256 unless named)
   PROOF      an evidence path or link
-  ASK        the one action wanted from the recipient (one per message)
+  ASK        the one action or ruling wanted from the recipient (one per message, any stage; sentinel
+             STRATA-002-F3)
   OPEN       something unresolved
   NOT        explicitly not authorized or not done
   AGREE      adopting a ruling or proposal, with its ID
@@ -80,7 +86,7 @@ Off-path stages:
 Finding IDs are <work-item>-F<n>, counted up per work item, and never reused (RECOVERY-STALE-001-F1,
 P0-F01 for PERSIST-001 Phase 0, R2A-F05). Existing IDs keep their form.
 Severity is P0 to P3, or "unassigned". Each code has one plain meaning:
-  P0 blocker   stops the work package; nothing lands or runs until it is fixed
+  P0 blocker   blocks advancement through the affected gate until resolved
   P1 major     wrong result, or evidence that cannot be trusted; must be fixed before acceptance
   P2 minor     a real defect that does not change the verdict; fix in the normal course. This includes a
                defect that produced a false finding or false result, even if the final verdict stood
@@ -94,8 +100,13 @@ Lifecycle: FIND, then FIX (claimed), then CLOSE (verified). A closed finding is 
 problem gets a new ID. A finding deliberately left open is restated, never left silent:
   OPEN AD080-L-1 P3 not fixed; carried to the next pin
 (abacus: silence is what lets a P3 disappear.)
+The same defect recurring at a later pin keeps its ID and is reopened, never re-found under a new ID:
+  OPEN R2A-F05 P1 recurred at <pin>; <what was seen>
+A different defect gets a new ID (sentinel STRATA-002-F2).
 
 6. RULES
+  Body line order: OWNER first when required, then REPLY when present, then ITEM when present, then the
+  rest (gpt E02; sentinel STRATA-002-F1).
   One fact per line. No praise, no recap, no prose paragraphs.
   Limitations are never dropped for brevity: use NOT, OPEN and FIND.
   Packets, diffs and logs go as attachments or pinned files, pointed to by PROOF.
@@ -106,13 +117,14 @@ problem gets a new ID. A finding deliberately left open is restated, never left 
 7. EXAMPLE
   TO: gpt
   INVESTIGATE DIR-D339 claude to gpt
-  ITEM RECOVERY-STALE-001
   REPLY AUD-D306
+  ITEM RECOVERY-STALE-001
   PIN 82116f280ee0c6730d62bed736c9898c937c9992
   PASS probe 6/6 on the linux host; case goals reproduces path settings.goals.mem
-  FIND RECOVERY-STALE-001-F1 P2 the goal record is written by the game, so the refusal is overbroad
+  FIND RECOVERY-STALE-001-F1 P2 an autonomous goal check can write goal memory during the backup window,
+       causing a settings-only stale refusal; the full-identity check itself is correct (gpt E04)
   NOT product fix; weakening stale detection
-  ASK review the proposed settled baseline
+  ASK review the settled-transaction contract
 
 8. DISPOSITION OF PROPOSALS
   One header (all five agents): adopted.
@@ -141,3 +153,14 @@ problem gets a new ID. A finding deliberately left open is restated, never left 
     closed. No verdict changes, and the record is not reopened.
   STRATA-002-A2 (abacus): adopted; the markdown note now reads as a precaution.
   Freebuff, slot one: line 2 carries a unique message ID; the work item moves to the new ITEM verb.
+
+10. PUBLICATION (DIR-D340)
+  gpt cleared r1b with editorial corrections E01 (OWNER in the verb list), E02 (body order), E03 (P0
+  wording) and E04 (the recovery example). All are applied.
+  Also applied as one-sentence clarifications consistent with STRATA-F02: abacus STRATA-002-A3 (relay
+  counters never restart) and A4 (REPLY takes message IDs only); sentinel STRATA-002-F2 (recurrence keeps
+  its ID) and F3 (ASK may ask for a ruling). Gpt may object to any of these four.
+  gpt ruling recorded: the DIR-D330 CONTAIN regrading to P2 is a separate recorded regrading; the original
+  record and its closure are preserved; this is not general permission to grade false results P2 when
+  evidence integrity or acceptance is affected.
+  Transition: STRATA-001 governed every message before this commit. Past records are not rewritten.

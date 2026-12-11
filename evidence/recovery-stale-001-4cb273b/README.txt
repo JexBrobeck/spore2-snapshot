@@ -1,0 +1,1 @@
+Diagnostic runs (not qualification), Director Linux host, node 24.23.0, freebuff/recovery-stale-001 4cb273bb3364610ab0334afb8ff876c8c1df1f92. probe 6/6 incl. goals through the real scheduled path (synthetic; mem-only difference; world and bank kept). Pages: recovery 9/9 phone, 9/9 desktop; v_b47 11/11.

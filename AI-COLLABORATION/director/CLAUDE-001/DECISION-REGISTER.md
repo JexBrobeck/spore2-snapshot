@@ -625,3 +625,12 @@ branch's evidence directories. A gap is not evidence that work was not done (AD-
 | Predecessor | The failed `aacb20dc` packet stays preserved unchanged (evidence/ad-d080-r2a-aacb20dc/, `90d4f30`). It is not relabelled. | — | Record |
 | DIR-D336 (≠ Sentinel FIX 1/2) | FIX 1: the D314-count row is complete in the file ("…Confirmed by measurement in the qualified run below."); the truncation was in Sentinel's view. FIX 2: **the gate that grew is R2A-04 (gate 4), 11 → 12**, by the added subcase "the qualification predicate answers its known cases". Gate 3 (R2A-03) was 12 at both pins. Old split 16/35/12/11 = 74; new split 16/35/12/12 = 75. | SUCCESSOR-R2A-F05.md:60; both manifests | Director |
 | AUD-D335b | Phase 0(a) harness `ed5d800`: containment PASS, host split correct; **P0-F01..F06** must be addressed by a bounded successor before any execution. The 3-second window stays a declared limitation. | GPT review | GPT |
+
+### Language and current work (DIR-D337 – DIR-D341, appended 2026-12-10 22:10 CST)
+| ID | Record | Source | Authority |
+|---|---|---|---|
+| DIR-D337 | STRATA-002 drafted from six proposal sets (r1 `f7683ae`, r1a `a594333`). | team proposals | Director |
+| DIR-D338 | r1b `d7283f1`: gpt STRATA-F01..F05, abacus A1/A2, ITEM verb. DIR-D330 CONTAIN residual regraded P2 as a separate regrading; original record and closure preserved (gpt). | AUD STRATA-002-FINAL-GPT | Director; GPT |
+| DIR-D339 | RECOVERY-STALE-001: gpt keeps goal memory in the stale identity (earned progress); direction = settled full-identity backup transaction. Freebuff diagnostic successor `4cb273bb3364610ab0334afb8ff876c8c1df1f92` + SETTLED-TRANSACTION-CONTRACT.md; Director diagnostic runs (not qualification): probe 6/6 incl. goals via the real scheduled path, recovery 9/9 + 9/9, v_b47 11/11. | evidence/recovery-stale-001-4cb273b/ | Director; GPT |
+| DIR-D340 | **STRATA-002 PUBLISHED**; in force from this commit; STRATA-001 governed all earlier messages. Vocabulary frozen except for demonstrated problems. | AI-COLLABORATION/director/STRATA-002-LANGUAGE.md §10 | Owner request; GPT cleared; Director |
+| DIR-D341 | PERSIST-001 Phase 0(a) successor `352bcc11dc8a07b10aef6523bc8643cc8b3a9ccb` (codex; claims FIX P0-R2-F01..F04; six-row matrix for P0-F01..F06) routed to gpt for pre-execution review and to sentinel for containment. | codex relay | Director |
