@@ -1,0 +1,8 @@
+DIR-D309 evidence — LS-2 integration admission (cleared AUD-D309)
+Pin: 587391cc49144aa9df102c31b234e2f700a3eb3f (freebuff/ls2-integration)
+Host: Linux (Anthropic cloud workspace), Chrome stable via CHROME_PATH=/usr/bin/google-chrome
+Node: 24.23.0, binary sha256 20cde0b1…5ec7 (full value in earlier tier evidence)
+acorn 8.19.0. No installs during runs.
+Knockouts: FAILED 0/1, 30 passed, 16 failed, EXIT 1, 1165 s. Key list identical to KNOCKOUTS-001 (k_old = 4dd06d9, k_6d = 6d9ff00, k_new = 587391c).
+Page tier: ALL GREEN 63/63, 928 checks, EXIT 0.
+Knockout tier is NOT green; KNOCKOUTS-001 remains an active named exception.

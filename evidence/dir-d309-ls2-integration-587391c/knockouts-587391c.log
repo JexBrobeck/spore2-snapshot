@@ -1,0 +1,22 @@
+ 17:35:02 up 0 min,  0 user,  load average: 0.20, 0.05, 0.01
+587391cc49144aa9df102c31b234e2f700a3eb3f
+Thu Dec 10 23:35:02 UTC 2026
+Spore 2 tests — full
+Environment: {"node":"24.23.0","v8":"13.6.233.17-node.66","platform":"linux","arch":"x64","acorn":"8.19.0","execPath":"/home/claude/tools/n24/node_modules/node/bin/node","nodeBinarySha256":"20cde0b1c49e2e26eb1807a4db216f18b015dd4c94e7a04fcab6b1bbaed35ec7","qualified":true,"mismatch":null}
+FAIL model knockouts                   30 passed 16 failed  1165.3 s
+       FAIL K2 Predators off (living, 40 y) — intermediate: then overgraze: plant cover falls — expected down in at least 4 of 5 seeds, measured baseline 0.438 → 0.436 (-0.0024, -1%); median 0.435 → 0.436; change per seed 0.00346, -0.0169, 0.000801, -0.00164, 0.00228; 2 of 5 seeds
+       FAIL K3 Fungi off (living, 40 y) — intermediate: dead matter builds up (measured as standing plant mass: the model keeps no separate dead-matter pool) — expected up in at least 4 of 5 seeds, measured baseline 4.71 → 4.64 (-0.0702, -1%); median 4.7 → 4.63; change per seed -0.12, -0.0311, 0.00301, -0.0401, -0.163; 1 of 5 seeds
+       FAIL K4 Disease off (wartorn, 80 y) — direct: larger towns — expected up in at least 4 of 5 seeds, measured baseline 69,754 → 68,948 (-806, -1%); median 70,040 → 69,632; change per seed 570, 2,939, -6,505, -408, -627; 2 of 5 seeds
+       FAIL K4 Disease off (wartorn, 80 y) — long-term: healing skills learned later or never — expected down in at least 4 of 5 seeds, measured baseline 0.2 → 0 (-0.2, -100%); median 0 → 0; change per seed -1, 0, 0, 0, 0; 1 of 5 seeds, 4 with no difference at all
+       FAIL K5 War (campaigns and sea fights) off (wartorn, 60 y) — direct: fewer towns conquered or sacked — expected down in at least 4 of 5 seeds, measured baseline 0 → 0 (+0); median 0 → 0; change per seed 0, 0, 0, 0, 0; 0 of 5 seeds, 5 with no difference at all
+       FAIL K5 War (campaigns and sea fights) off (wartorn, 60 y) — intermediate: realms larger — expected up in at least 4 of 5 seeds, measured baseline 1.46 → 1.35 (-0.11, -8%); median 1.5 → 1.27; change per seed -0.389, -0.299, -0.1, 0.444, -0.206; 1 of 5 seeds
+       FAIL K5 War (campaigns and sea fights) off (wartorn, 60 y) — long-term: fewer walls — expected down in at least 4 of 5 seeds, measured baseline 6 → 6.4 (+0.4, +7%); median 6 → 6; change per seed 0, 0, 0, 2, 0; 0 of 5 seeds, 4 with no difference at all
+       FAIL K6 Trade routes off (wartorn, 80 y) — intermediate: slower spread of skills — expected down in at least 4 of 5 seeds, measured baseline 39.6 → 37.2 (-2.4, -6%); median 36 → 36; change per seed 6, 0, -9, 0, -9; 2 of 5 seeds, 2 with no difference at all
+
+Test                              Result  Passed Failed  Time
+model knockouts                   FAIL            30     16  1165.3 s
+
+FAILED: 0 of 1 tests, 30 checks passed, 16 failed, 0 skipped.
+EXIT 1
+Thu Dec 10 23:54:28 UTC 2026
+ 17:54:28 up 19 min,  0 user,  load average: 1.04, 1.35, 1.20

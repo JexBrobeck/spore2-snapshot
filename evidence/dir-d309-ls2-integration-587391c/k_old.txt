@@ -1,0 +1,46 @@
+FAIL Chain — routes → a sickness travels further
+FAIL Chain — sea rises → coastal towns lose land
+FAIL K10 Boats off (seafaring, 80 y) — direct: no sea trade or fleets
+FAIL K10 Boats off (seafaring, 80 y) — long-term: coastal peoples spread less
+FAIL K2 Predators off (living, 40 y) — intermediate: then overgraze: plant cover falls
+FAIL K3 Fungi off (living, 40 y) — intermediate: dead matter builds up (measured as standing plant mass: the model keeps no separate dead-matter pool)
+FAIL K4 Disease off (wartorn, 80 y) — direct: larger towns
+FAIL K4 Disease off (wartorn, 80 y) — long-term: healing skills learned later or never
+FAIL K5 War (campaigns and sea fights) off (wartorn, 60 y) — direct: fewer towns conquered or sacked
+FAIL K5 War (campaigns and sea fights) off (wartorn, 60 y) — intermediate: realms larger
+FAIL K5 War (campaigns and sea fights) off (wartorn, 60 y) — long-term: fewer walls
+FAIL K6 Trade routes off (wartorn, 80 y) — intermediate: slower spread of skills
+FAIL K6 Trade routes off (wartorn, 80 y) — long-term: fewer wonders
+FAIL K8 Language and talk off (settled, 80 y) — intermediate: skills spread more slowly
+FAIL K9 Tools off (settled, 80 y) — direct: slower work, smaller works
+FAIL K9 Tools off (settled, 80 y) — long-term: fewer wonders
+PASS Chain — CO2 → warmer
+PASS Chain — a ruler → a wonder starts
+PASS Chain — burning → CO2 up
+PASS Chain — drought → plant cover falls
+PASS Chain — drought: rain falls
+PASS Chain — food short → towns shrink
+PASS Chain — food short: famines and hunger rise
+PASS Chain — industry burns carbon
+PASS Chain — less ice → sea rises
+PASS Chain — plant cover → herbivores fall
+PASS Chain — rulers are born
+PASS Chain — warmer → less ice
+PASS Chain — … and kills more
+PASS K1 Producers (all plants) off (living, 30 y) — direct: herbivores collapse
+PASS K1 Producers (all plants) off (living, 30 y) — intermediate: then predators
+PASS K1 Producers (all plants) off (living, 30 y) — long-term: fungi that feed on dead matter decline
+PASS K11 The Moon off (living, 30 y) — direct: smaller tides
+PASS K11 The Moon off (living, 30 y) — intermediate: tide-pool and shore life reduced
+PASS K12 Climate change (burned carbon) off (mature, 80 y) — direct: no rise in CO2 from burned carbon
+PASS K12 Climate change (burned carbon) off (mature, 80 y) — intermediate: no warming
+PASS K12 Climate change (burned carbon) off (mature, 80 y) — long-term: ice and sea level steady
+PASS K13 Player off (100 years, nobody playing): new lineages arise on their own
+PASS K13 Player off: the world keeps changing
+PASS K2 Predators off (living, 40 y) — direct: herbivores rise
+PASS K3 Fungi off (living, 40 y) — direct: plant growth lower where mycorrhizal fungi lived
+PASS K4 Disease off (wartorn, 80 y) — direct: no deaths from sickness
+PASS K6 Trade routes off (wartorn, 80 y) — direct: less trade
+PASS K6 Trade routes off (wartorn, 80 y) — direct: lower wealth (goods in town stores)
+PASS K7 Persons (named people) off (settled, 80 y) — direct: no new rulers and heirs are born
+PASS K7 Persons (named people) off (settled, 80 y) — long-term: wonders need a ruler, so none start
