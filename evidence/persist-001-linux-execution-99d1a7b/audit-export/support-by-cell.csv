@@ -1,0 +1,193 @@
+index,population,path,speed,seed,variant,trials,invalid,reasons
+0,32,roamer,1,17029,frame-only,3,0,{}
+0,32,roamer,1,17029,instrumented,3,0,{}
+0,32,roamer,1,17029,original,3,0,{}
+0,32,roamer,1,17029,passive,3,0,{}
+1,128,close,1,17011,frame-only,3,0,{}
+1,128,close,1,17011,instrumented,3,0,{}
+1,128,close,1,17011,original,3,0,{}
+1,128,close,1,17011,passive,3,0,{}
+2,16,close,16,17041,frame-only,3,0,{}
+2,16,close,16,17041,instrumented,3,0,{}
+2,16,close,16,17041,original,3,0,{}
+2,16,close,16,17041,passive,3,0,{}
+3,32,roamer,16,17029,frame-only,3,0,{}
+3,32,roamer,16,17029,instrumented,3,3,"{""Below target population on more than 10% of steps"": 3}"
+3,32,roamer,16,17029,original,3,3,"{""Below target population on more than 10% of steps"": 3}"
+3,32,roamer,16,17029,passive,3,3,"{""Passive focal population below target per patch step"": 3}"
+4,128,close,16,17011,frame-only,3,0,{}
+4,128,close,16,17011,instrumented,3,0,{}
+4,128,close,16,17011,original,3,0,{}
+4,128,close,16,17011,passive,3,0,{}
+5,16,roamer,1,17041,frame-only,3,0,{}
+5,16,roamer,1,17041,instrumented,3,0,{}
+5,16,roamer,1,17041,original,3,0,{}
+5,16,roamer,1,17041,passive,3,0,{}
+6,64,close,1,17029,frame-only,3,0,{}
+6,64,close,1,17029,instrumented,3,0,{}
+6,64,close,1,17029,original,3,0,{}
+6,64,close,1,17029,passive,3,0,{}
+7,128,roamer,1,17011,frame-only,3,0,{}
+7,128,roamer,1,17011,instrumented,3,0,{}
+7,128,roamer,1,17011,original,3,0,{}
+7,128,roamer,1,17011,passive,3,0,{}
+8,16,roamer,16,17041,frame-only,3,0,{}
+8,16,roamer,16,17041,instrumented,3,3,"{""Below target population on more than 10% of steps"": 3}"
+8,16,roamer,16,17041,original,3,3,"{""Below target population on more than 10% of steps"": 3}"
+8,16,roamer,16,17041,passive,3,3,"{""Passive focal population below target per patch step"": 3}"
+9,64,close,16,17029,frame-only,3,0,{}
+9,64,close,16,17029,instrumented,3,0,{}
+9,64,close,16,17029,original,3,0,{}
+9,64,close,16,17029,passive,3,0,{}
+10,128,roamer,16,17011,frame-only,3,0,{}
+10,128,roamer,16,17011,instrumented,3,3,"{""Below target population on more than 10% of steps"": 3}"
+10,128,roamer,16,17011,original,3,3,"{""Below target population on more than 10% of steps"": 3}"
+10,128,roamer,16,17011,passive,3,3,"{""Passive focal population below target per patch step"": 3}"
+11,32,close,1,17041,frame-only,3,0,{}
+11,32,close,1,17041,instrumented,3,0,{}
+11,32,close,1,17041,original,3,0,{}
+11,32,close,1,17041,passive,3,0,{}
+12,64,roamer,1,17029,frame-only,3,0,{}
+12,64,roamer,1,17029,instrumented,3,0,{}
+12,64,roamer,1,17029,original,3,0,{}
+12,64,roamer,1,17029,passive,3,0,{}
+13,16,close,1,17011,frame-only,3,0,{}
+13,16,close,1,17011,instrumented,3,0,{}
+13,16,close,1,17011,original,3,0,{}
+13,16,close,1,17011,passive,3,0,{}
+14,32,close,16,17041,frame-only,3,0,{}
+14,32,close,16,17041,instrumented,3,0,{}
+14,32,close,16,17041,original,3,0,{}
+14,32,close,16,17041,passive,3,0,{}
+15,64,roamer,16,17029,frame-only,3,0,{}
+15,64,roamer,16,17029,instrumented,3,3,"{""Below target population on more than 10% of steps"": 3}"
+15,64,roamer,16,17029,original,3,3,"{""Below target population on more than 10% of steps"": 3}"
+15,64,roamer,16,17029,passive,3,3,"{""Passive focal population below target per patch step"": 3}"
+16,16,close,16,17011,frame-only,3,0,{}
+16,16,close,16,17011,instrumented,3,0,{}
+16,16,close,16,17011,original,3,0,{}
+16,16,close,16,17011,passive,3,0,{}
+17,32,roamer,1,17041,frame-only,3,0,{}
+17,32,roamer,1,17041,instrumented,3,0,{}
+17,32,roamer,1,17041,original,3,0,{}
+17,32,roamer,1,17041,passive,3,0,{}
+18,128,close,1,17029,frame-only,3,0,{}
+18,128,close,1,17029,instrumented,3,0,{}
+18,128,close,1,17029,original,3,0,{}
+18,128,close,1,17029,passive,3,0,{}
+19,16,roamer,1,17011,frame-only,3,0,{}
+19,16,roamer,1,17011,instrumented,3,0,{}
+19,16,roamer,1,17011,original,3,0,{}
+19,16,roamer,1,17011,passive,3,0,{}
+20,32,roamer,16,17041,frame-only,3,0,{}
+20,32,roamer,16,17041,instrumented,3,3,"{""Below target population on more than 10% of steps"": 3}"
+20,32,roamer,16,17041,original,3,3,"{""Below target population on more than 10% of steps"": 3}"
+20,32,roamer,16,17041,passive,3,3,"{""Passive focal population below target per patch step"": 3}"
+21,128,close,16,17029,frame-only,3,0,{}
+21,128,close,16,17029,instrumented,3,0,{}
+21,128,close,16,17029,original,3,0,{}
+21,128,close,16,17029,passive,3,0,{}
+22,16,roamer,16,17011,frame-only,3,0,{}
+22,16,roamer,16,17011,instrumented,3,3,"{""Below target population on more than 10% of steps"": 3}"
+22,16,roamer,16,17011,original,3,3,"{""Below target population on more than 10% of steps"": 3}"
+22,16,roamer,16,17011,passive,3,3,"{""Passive focal population below target per patch step"": 3}"
+23,64,close,1,17041,frame-only,3,0,{}
+23,64,close,1,17041,instrumented,3,0,{}
+23,64,close,1,17041,original,3,0,{}
+23,64,close,1,17041,passive,3,0,{}
+24,128,roamer,1,17029,frame-only,3,0,{}
+24,128,roamer,1,17029,instrumented,3,0,{}
+24,128,roamer,1,17029,original,3,0,{}
+24,128,roamer,1,17029,passive,3,0,{}
+25,32,close,1,17011,frame-only,3,0,{}
+25,32,close,1,17011,instrumented,3,0,{}
+25,32,close,1,17011,original,3,0,{}
+25,32,close,1,17011,passive,3,0,{}
+26,64,close,16,17041,frame-only,3,0,{}
+26,64,close,16,17041,instrumented,3,0,{}
+26,64,close,16,17041,original,3,0,{}
+26,64,close,16,17041,passive,3,0,{}
+27,128,roamer,16,17029,frame-only,3,0,{}
+27,128,roamer,16,17029,instrumented,3,3,"{""Below target population on more than 10% of steps"": 3}"
+27,128,roamer,16,17029,original,3,3,"{""Below target population on more than 10% of steps"": 3}"
+27,128,roamer,16,17029,passive,3,3,"{""Passive focal population below target per patch step"": 3}"
+28,32,close,16,17011,frame-only,3,0,{}
+28,32,close,16,17011,instrumented,3,0,{}
+28,32,close,16,17011,original,3,0,{}
+28,32,close,16,17011,passive,3,0,{}
+29,64,roamer,1,17041,frame-only,3,0,{}
+29,64,roamer,1,17041,instrumented,3,0,{}
+29,64,roamer,1,17041,original,3,0,{}
+29,64,roamer,1,17041,passive,3,0,{}
+30,16,close,1,17029,frame-only,3,0,{}
+30,16,close,1,17029,instrumented,3,0,{}
+30,16,close,1,17029,original,3,0,{}
+30,16,close,1,17029,passive,3,0,{}
+31,32,roamer,1,17011,frame-only,3,0,{}
+31,32,roamer,1,17011,instrumented,3,0,{}
+31,32,roamer,1,17011,original,3,0,{}
+31,32,roamer,1,17011,passive,3,0,{}
+32,64,roamer,16,17041,frame-only,3,0,{}
+32,64,roamer,16,17041,instrumented,3,3,"{""Below target population on more than 10% of steps"": 3}"
+32,64,roamer,16,17041,original,3,3,"{""Below target population on more than 10% of steps"": 3}"
+32,64,roamer,16,17041,passive,3,3,"{""Passive focal population below target per patch step"": 3}"
+33,16,close,16,17029,frame-only,3,0,{}
+33,16,close,16,17029,instrumented,3,0,{}
+33,16,close,16,17029,original,3,0,{}
+33,16,close,16,17029,passive,3,0,{}
+34,32,roamer,16,17011,frame-only,3,0,{}
+34,32,roamer,16,17011,instrumented,3,3,"{""Below target population on more than 10% of steps"": 3}"
+34,32,roamer,16,17011,original,3,3,"{""Below target population on more than 10% of steps"": 3}"
+34,32,roamer,16,17011,passive,3,3,"{""Passive focal population below target per patch step"": 3}"
+35,128,close,1,17041,frame-only,3,0,{}
+35,128,close,1,17041,instrumented,3,0,{}
+35,128,close,1,17041,original,3,0,{}
+35,128,close,1,17041,passive,3,0,{}
+36,16,roamer,1,17029,frame-only,3,0,{}
+36,16,roamer,1,17029,instrumented,3,0,{}
+36,16,roamer,1,17029,original,3,0,{}
+36,16,roamer,1,17029,passive,3,0,{}
+37,64,close,1,17011,frame-only,3,0,{}
+37,64,close,1,17011,instrumented,3,0,{}
+37,64,close,1,17011,original,3,0,{}
+37,64,close,1,17011,passive,3,0,{}
+38,128,close,16,17041,frame-only,3,0,{}
+38,128,close,16,17041,instrumented,3,0,{}
+38,128,close,16,17041,original,3,0,{}
+38,128,close,16,17041,passive,3,0,{}
+39,16,roamer,16,17029,frame-only,3,0,{}
+39,16,roamer,16,17029,instrumented,3,3,"{""Below target population on more than 10% of steps"": 3}"
+39,16,roamer,16,17029,original,3,3,"{""Below target population on more than 10% of steps"": 3}"
+39,16,roamer,16,17029,passive,3,3,"{""Passive focal population below target per patch step"": 3}"
+40,64,close,16,17011,frame-only,3,0,{}
+40,64,close,16,17011,instrumented,3,0,{}
+40,64,close,16,17011,original,3,0,{}
+40,64,close,16,17011,passive,3,0,{}
+41,128,roamer,1,17041,frame-only,3,0,{}
+41,128,roamer,1,17041,instrumented,3,0,{}
+41,128,roamer,1,17041,original,3,0,{}
+41,128,roamer,1,17041,passive,3,0,{}
+42,32,close,1,17029,frame-only,3,0,{}
+42,32,close,1,17029,instrumented,3,0,{}
+42,32,close,1,17029,original,3,0,{}
+42,32,close,1,17029,passive,3,0,{}
+43,64,roamer,1,17011,frame-only,3,0,{}
+43,64,roamer,1,17011,instrumented,3,0,{}
+43,64,roamer,1,17011,original,3,0,{}
+43,64,roamer,1,17011,passive,3,0,{}
+44,128,roamer,16,17041,frame-only,3,0,{}
+44,128,roamer,16,17041,instrumented,3,3,"{""Below target population on more than 10% of steps"": 3}"
+44,128,roamer,16,17041,original,3,3,"{""Below target population on more than 10% of steps"": 3}"
+44,128,roamer,16,17041,passive,3,3,"{""Passive focal population below target per patch step"": 3}"
+45,32,close,16,17029,frame-only,3,0,{}
+45,32,close,16,17029,instrumented,3,0,{}
+45,32,close,16,17029,original,3,0,{}
+45,32,close,16,17029,passive,3,0,{}
+46,64,roamer,16,17011,frame-only,3,0,{}
+46,64,roamer,16,17011,instrumented,3,3,"{""Below target population on more than 10% of steps"": 3}"
+46,64,roamer,16,17011,original,3,3,"{""Below target population on more than 10% of steps"": 3}"
+46,64,roamer,16,17011,passive,3,3,"{""Passive focal population below target per patch step"": 3}"
+47,16,close,1,17041,frame-only,3,0,{}
+47,16,close,1,17041,instrumented,3,0,{}
+47,16,close,1,17041,original,3,0,{}
+47,16,close,1,17041,passive,3,0,{}
