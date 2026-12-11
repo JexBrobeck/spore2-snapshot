@@ -1,0 +1,12 @@
+PASS A continuation invariants
+PASS B continuation invariants
+PASS C continuation invariants
+PASS A/B pre-observation starting authority
+PASS B/C pre-observation starting authority
+PASS A/B authority at 0
+PASS A/B authority at 48
+PASS A/B authority at 480
+PASS B/C terminal authority
+PASS A/B and B/C workload receipts and B/C observation receipts
+page errors: none
+runner: 10 passed, 0 failed (returned counts) — ok: every check passed
