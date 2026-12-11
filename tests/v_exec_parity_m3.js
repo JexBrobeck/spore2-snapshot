@@ -105,7 +105,7 @@ function continueArm({ arm, horizons, captureSource, plant }) {
       (probed ? !stepSource.includes("stepAll('manual')") : !stepSource.includes('stepAll()'))) {
     throw new Error('Unexpected scheduler probe state');
   }
-  const capture = probed ? (0, eval)('(' + captureSource + ')') : null;
+  const capture = (0, eval)('(' + captureSource + ')');
   const eventStart = observer?.readEvents().length ?? 0;
   const attempts = [], points = [], exposures = [];
   const bodies = () => __test.sys().system.bodies.map(b => ({
@@ -141,6 +141,9 @@ function continueArm({ arm, horizons, captureSource, plant }) {
     if (__sys().view !== 'surface') throw new Error('Town back action failed');
     exposures.push({ kind: 'leave', completed, town: town.id });
   }
+  // Take the actual entry receipt in the same event turn as the workload.
+  if (plant === 'initialization' && arm === 'C') town.stageBInitializationPlant = true;
+  const startingAuthority = capture();
   try {
     for (const horizon of horizons) {
       if (arm !== 'A') { enter(); draw(); }
@@ -159,10 +162,13 @@ function continueArm({ arm, horizons, captureSource, plant }) {
         }
       }
       if (arm !== 'A') leave();
-      points.push({ horizon, attempts: attempts.length, bodies: bodies(), view: __sys().view, checkpoint: capture?.() });
+      points.push({ horizon, attempts: attempts.length, bodies: bodies(), view: __sys().view,
+        checkpoint: probed ? capture() : undefined });
     }
   } catch (error) { failure = String(error); }
-  return { start, points, attempts, completed, exposures, stepSource, probe: !!window.__execParityB,
+  // C uses the same oracle only at entry and immediately after the final boundary.
+  if (!probed && !failure) points.at(-1).checkpoint = capture();
+  return { start, startingAuthority, points, attempts, completed, exposures, stepSource, probe: !!window.__execParityB,
     failure, events: observer?.readEvents().slice(eventStart) ?? [] };
 }
 
@@ -211,15 +217,17 @@ async function runArm(browser, host, viewport, base64, arm, horizons, texts, pla
     assert.deepEqual(responseHashes, expected, arm + ' served source bytes');
     await page.evaluate(openStart, base64);
     const opening = await page.evaluate(storeReceipt);
-    const trial = await page.evaluate(continueArm, { arm, horizons, plant, captureSource: arm === 'C' ? null : checkpoint.toString() });
-    if (arm === 'C' && !trial.failure) trial.points.at(-1).checkpoint = await page.evaluate(checkpoint);
+    const trial = await page.evaluate(continueArm, { arm, horizons, plant, captureSource: checkpoint.toString() });
     const ending = await page.evaluate(storeReceipt);
-    for (const point of trial.points) {
-      if (!point.checkpoint) continue;
-      const { graph, ...rest } = point.checkpoint;
-      const file = arm + '-' + point.horizon + '.json.gz';
+    function retainAuthority(receipt, boundary) {
+      const { graph, ...rest } = receipt;
+      const file = arm + '-' + boundary + '.json.gz';
       fs.writeFileSync(path.join(out, file), gzipSync(graph));
-      point.checkpoint = { ...rest, hash: sha256(graph), file };
+      return { ...rest, hash: sha256(graph), file };
+    }
+    trial.startingAuthority = retainAuthority(trial.startingAuthority, 'start');
+    for (const point of trial.points) {
+      if (point.checkpoint) point.checkpoint = retainAuthority(point.checkpoint, point.horizon);
     }
     const record = { arm, opening, ending, expected, responseHashes, trial, errors };
     fs.writeFileSync(path.join(out, arm + '.json'), JSON.stringify(record));
@@ -234,6 +242,7 @@ function checkTrial({ arm, trial, opening, ending, errors }, horizons) {
   assert.equal(trial.completed, horizons.at(-1));
   assert.equal(trial.probe, arm !== 'C');
   assert.equal(opening.probe, arm !== 'C');
+  assert.ok(trial.startingAuthority.binding.every(Boolean));
   assert.equal(trial.points.filter(p => p.checkpoint).length, arm === 'C' ? 1 : horizons.length);
   assert.deepEqual(opening.keys, ['slot1']);
   assert.deepEqual(ending, opening, arm + ' persisted slots, goals or clock policy changed');
@@ -246,6 +255,11 @@ function checkTrial({ arm, trial, opening, ending, errors }, horizons) {
     for (const event of observed) {
       assert.equal(event.source, 'manual');
       transaction ??= startTransaction(event.transaction, event.before, []);
+      for (const call of event.roamerCalls) {
+        // A valid retained Patch guarantees work. A new Patch depends on the
+        // production picker, so require advancement when the visit succeeds.
+        if (call.canReusePatch || call.returned) transaction.expectedRoamers.push(call.body);
+      }
       recordAttempt(transaction, event);
       if (event.returned) transaction = null;
     }
@@ -294,7 +308,8 @@ module.exports = async (host, log) => {
   const viewport = host.viewportSize();
   assert.ok(['MR', 'RM'].includes(recipe));
   assert.ok(['smoke', 'matrix'].includes(mode));
-  assert.ok(['', 'owner', 'roamer', 'observation', 'observer'].includes(plant));
+  assert.ok(['', 'owner', 'roamer', 'observation', 'observer', 'initialization'].includes(plant));
+  assert.ok(!plant || mode === 'smoke', 'Plants are developer smoke only');
   assert.ok([400, 1400].includes(viewport.width) && viewport.height === 850);
   const out = process.env.EP_M3_OUT;
   assert.ok(out, 'Set EP_M3_OUT to a fresh evidence directory');
@@ -326,6 +341,8 @@ module.exports = async (host, log) => {
     catch (error) { failed++; log('FAIL ' + label + ' — ' + error.message); }
   }
   for (const record of runs) check(record.arm + ' continuation invariants', () => checkTrial(record, horizons));
+  check('A/B pre-observation starting authority', () => compare(out, a.trial.startingAuthority, b.trial.startingAuthority));
+  check('B/C pre-observation starting authority', () => compare(out, b.trial.startingAuthority, c.trial.startingAuthority));
   for (const [i, horizon] of horizons.entries()) {
     check('A/B authority at ' + horizon, () => compare(out, a.trial.points[i]?.checkpoint, b.trial.points[i]?.checkpoint));
   }

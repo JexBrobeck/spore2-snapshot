@@ -52,9 +52,10 @@ function createProbe(captureAuthority) {
   function observeRoamer(roamer, planet, argument, run) {
     if (!calls) return run();
     const priorPatch = roamer.patch, priorTime = priorPatch?.t;
+    const canReusePatch = !!priorPatch && priorPatch.P === planet && priorTime <= 120 && planet.animals.length > 0;
     const returned = run();
     const p = roamer.patch;
-    calls.push({ body: idAt(system.bodies.findIndex(body => body.planet === planet)), argument, returned,
+    calls.push({ body: idAt(system.bodies.findIndex(body => body.planet === planet)), argument, returned, canReusePatch,
       advanced: !!p && p.t > (p === priorPatch ? priorTime : 0),
       bound: roamer.P === planet && (!p || p.P === planet) });
     return returned;
