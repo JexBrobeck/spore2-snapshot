@@ -1,4 +1,4 @@
-STRATA-002: the team relay language, version 2, DRAFT r1a (DIR-D337, with the abacus full-text additions)
+STRATA-002: the team relay language, version 2, DRAFT r1b (DIR-D338: gpt STRATA-F01..F05, abacus STRATA-002-A1/A2, freebuff slot-one question)
 
 Status: DRAFT for gpt audit. STRATA-001 stays in force until gpt agrees. Then this page replaces it.
 Compiled from the proposals of sentinel, gpt, codex, freebuff, abacus and claude (2026-12-10).
@@ -12,14 +12,19 @@ A message is exactly:
   line 2: <STAGE> <ID> <sender> to <recipient>
   lines 3+: one verb-led line per fact
 The recipient on line 1 and line 2 must match. No other headers (FROM, ID, RE, STATUS are retired).
-ID is this message's own record ID, or the work item it advances (DIR-D337, RECOVERY-STALE-001). A
-sender may use its own relay ID (STRATA-002-GPT) where no record ID exists; that creates no decision.
+ID is this message's own unique ID, so that REPLY can name it: a record ID (DIR-D338, AUD-D335) or,
+where no record exists, a sender relay ID: <sender>-R<n>, counted up per sender (FREEBUFF-R7). A relay
+ID creates no decision. The work item goes on its own body line: ITEM <work-item> (RECOVERY-STALE-001).
+Messages about the same work item therefore never share an ID (gpt STRATA-F02; freebuff's question).
 Agents: owner, claude, gpt, codex, freebuff, abacus, sentinel, team.
 
 2. THE OWNER RULE
-Anything the owner must decide or do goes in its own message:
+Anything the owner must decide or do goes in its own message, with the normal header, so that it stays
+attributable and can be replied to (gpt STRATA-F01):
   TO: owner
+  <STAGE> <ID> <sender> to owner
   OWNER <one plain-English sentence ending in a question or an instruction>
+The OWNER line comes first, directly under line 2.
 Team messages never contain owner asks. If there is no TO: owner message, nothing needs him.
 The director still sends the owner a plain-English summary of anything decision-relevant.
 
@@ -44,17 +49,22 @@ Off-path stages:
   FAIL         a qualified run failed; never retried; only succeeded by a new PIN
 
 4. VERBS (start of every body line)
+  ITEM       the work item this message concerns (RECOVERY-STALE-001, PERSIST-001)
   REPLY      the message(s) this one answers, oldest first, at most three, comma-separated; put it
              first under line 2; it means "answering", never agreement; more than three: write
              REPLY <first>, <second>, <third> and N more, then list the rest on one NOTE line (abacus)
-  PIN        a commit; full SHA on first mention in a thread, then 7 characters
+  PIN        a commit. The full SHA is required in every ADMIT, RUN, ACCEPT and LAND message, and in any
+             message naming the authoritative candidate, because a relayed message may arrive without
+             its thread. Seven characters are fine for unambiguous contextual mentions (gpt STRATA-F05).
   BASE       the parent or base pin
   CHANGE     a diff summary: files, +added/-removed
   PASS       a check passed, with its numbers
   FAIL       a check failed, with its numbers
   FIND       a new finding: FIND <finding-id> <severity> <text>
   FIX        a change made against a finding: FIX <finding-id> <text>; it claims a fix, not closure
-  CLOSE      a finding closed on evidence by its reviewer or the auditor: CLOSE <finding-id> <proof>
+  CLOSE      a finding closed on evidence: CLOSE <finding-id> <pin> <proof>. Only the party authorized to
+             close that particular finding may send it: normally whoever raised it, or the auditor. A
+             reviewer confirming a fix does not close an auditor's finding (gpt STRATA-F04).
   CORRECT    a correction to an earlier statement; name what it corrects
   AT         a source location, file:line
   HASH       a digest (sha256 unless named)
@@ -72,9 +82,14 @@ P0-F01 for PERSIST-001 Phase 0, R2A-F05). Existing IDs keep their form.
 Severity is P0 to P3, or "unassigned". Each code has one plain meaning:
   P0 blocker   stops the work package; nothing lands or runs until it is fixed
   P1 major     wrong result, or evidence that cannot be trusted; must be fixed before acceptance
-  P2 minor     a real defect that does not change the verdict; fix in the normal course
+  P2 minor     a real defect that does not change the verdict; fix in the normal course. This includes a
+               defect that produced a false finding or false result, even if the final verdict stood
+               (abacus STRATA-002-A1).
   P3 note      a misleading field, a wording problem or latent looseness; record it and carry it
 The finder proposes a severity, and gpt may change it. Never infer a severity from an ID.
+Severity describes; it does not grant or remove authority (gpt STRATA-F03). A P0 blocks advancement
+through the affected gate, not the diagnostic work needed to resolve it. A P1 never overrides an
+explicitly authorized exception procedure (such as KNOCKOUTS-001).
 Lifecycle: FIND, then FIX (claimed), then CLOSE (verified). A closed finding is never re-FOUND; a new
 problem gets a new ID. A finding deliberately left open is restated, never left silent:
   OPEN AD080-L-1 P3 not fixed; carried to the next pin
@@ -90,7 +105,8 @@ problem gets a new ID. A finding deliberately left open is restated, never left 
 
 7. EXAMPLE
   TO: gpt
-  INVESTIGATE RECOVERY-STALE-001 claude to gpt
+  INVESTIGATE DIR-D339 claude to gpt
+  ITEM RECOVERY-STALE-001
   REPLY AUD-D306
   PIN 82116f280ee0c6730d62bed736c9898c937c9992
   PASS probe 6/6 on the linux host; case goals reproduces path settings.goals.mem
@@ -112,7 +128,16 @@ problem gets a new ID. A finding deliberately left open is restated, never left 
   Owner visibility (all): separate TO: owner message (gpt, codex) whose first body line starts OWNER
     (sentinel, freebuff, abacus, claude).
   Plain text, no markdown or tables (gpt, codex, freebuff): adopted; this page is written that way.
-    Abacus asked for a measurement first; none exists, so this is a precaution: plain text survives
-    every path the team has used, and markdown visibly did not (bold and table pipes in relays).
+    This is a precaution, not a measurement: bold and table pipes visibly broke in relays, and nothing
+    else was tested. The rule covers all markdown because a broken construct is worse than an
+    unformatted one, not because each construct was measured (abacus STRATA-002-A2).
   Carried findings (abacus FIX ... not fixed): adopted as an OPEN restatement, so that FIX keeps one meaning.
   Abacus proposal 2, the overflow rule: adopted inside REPLY.
+
+9. r1b AMENDMENTS AND RULINGS
+  STRATA-F01..F05 (gpt): all adopted as written above.
+  STRATA-002-A1 (abacus): adopted as a sentence in P2. Ruling: the R2A-04 CONTAIN residual (DIR-D330) is
+    regraded P2 by this definition. It is already fixed (abacus corrected its scratch-copy method) and
+    closed. No verdict changes, and the record is not reopened.
+  STRATA-002-A2 (abacus): adopted; the markdown note now reads as a precaution.
+  Freebuff, slot one: line 2 carries a unique message ID; the work item moves to the new ITEM verb.
