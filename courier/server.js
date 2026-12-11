@@ -42,7 +42,7 @@ function git(args, opt = {}) {
 function ensureClone() {
   if (!fs.existsSync(path.join(REPO, '.git'))) {
     log('cloning', REMOTE, 'into', REPO);
-    git(['clone', '-q', '--no-single-branch', '-b', BRANCH, REMOTE, REPO], { cwd: DATA });
+    git(['clone', '-q', '--filter=blob:none', '--no-single-branch', '-b', BRANCH, REMOTE, REPO], { cwd: DATA });   // blobs load on demand; the archive branches are large
   }
 }
 function relayJs(args, input) {
@@ -56,7 +56,7 @@ const save = () => { const t = STATE + '.tmp'; fs.writeFileSync(t, JSON.stringif
 const hhmmss = () => new Date().toISOString().slice(11, 19);
 function banner(kind, text, extra) {
   const key = kind + '|' + text;
-  if (S.banners.some(b => !b.acked && b.key === key)) return;
+  if (S.banners.some(b => b.key === key)) return;
   S.banners.push(Object.assign({ id: 'b' + (S.seq++), kind, text, time: hhmmss(), key }, extra || {}));
   save();
 }
@@ -65,6 +65,9 @@ function banner(kind, text, extra) {
 function ledger() {
   let t = ''; try { t = fs.readFileSync(path.join(REPO, 'LEDGER.tsv'), 'utf8'); } catch (e) {}
   return t.split('\n').filter(Boolean).map(l => { const [time, event, id, from, to, extra] = l.split('\t'); return { time, event, id, from, to, extra: extra || '' }; });
+}
+function askNone(r) {   // a message whose ASK is "none" (or has no ASK) expects no reply
+  try { const t = fs.readFileSync(path.join(REPO, 'inbox', r.to, r.id + '.txt'), 'utf8'); const a = /^ASK (.*)$/m.exec(t); return !a || /^none\b/i.test(a[1].trim()); } catch (e) { return false; }
 }
 function status() {
   const posted = new Map(), delivered = new Set(), answered = new Set();
@@ -76,7 +79,7 @@ function status() {
   const waiting = [], expecting = [];
   for (const [k, r] of posted) {
     if (!delivered.has(k)) waiting.push(r);
-    else if (!answered.has(r.id) && r.to !== 'owner') expecting.push(r);
+    else if (!answered.has(r.id) && r.to !== 'owner' && !askNone(r)) expecting.push(r);
   }
   return { waiting, expecting };
 }
@@ -92,13 +95,24 @@ function board() {
 
 /* One carry banner per undelivered item. Acknowledging it records "delivered" (the Owner says: I pasted it). */
 function carryBanners() {
-  const { waiting } = status();
-  for (const r of waiting) {
-    if (r.to === 'claude') { banner('director', `Director has mail: ${r.id} from ${r.from}. Tell the Director "relay" (the Director reads the queue in git).`, { carry: { id: r.id, to: r.to } }); continue; }
-    if (r.to === 'owner') { banner('owner', `Message for you: ${r.id} from ${r.from}. Read it: ${RAW}inbox/owner/${r.id}.txt`, { carry: { id: r.id, to: r.to } }); continue; }
-    const tail = ADAPTER[r.to] === 'self' ? ' Post your reply with relay.js post and push.' : '';
-    banner('carry', `Carry ${r.id} to ${r.to}. Paste into the ${r.to} chat: You have mail. Read it in full and reply in STRATA-002: ${RAW}inbox/${r.to}/${r.id}.txt${tail}`, { carry: { id: r.id, to: r.to } });
+  const { waiting, expecting } = status(), want = new Set(), add = [];
+  const outstanding = waiting.filter(r => r.from === 'claude' && r.to !== 'owner' && !askNone(r)).concat(expecting.filter(r => r.from === 'claude'));
+  const mail = waiting.filter(r => r.to === 'claude');
+  if (mail.length) {   /* Owner rule, 2026-12-11 15:06 CST: wake the Director only when every Director message has its reply */
+    if (!outstanding.length) add.push(['director', `Director has ${mail.length} message${mail.length > 1 ? 's' : ''} (${mail.map(r => r.id).join(', ')}). Every Director message is answered: tell the Director "relay".`, null]);
+    else add.push(['hold', `Director mail is held (${mail.length} so far). Still waiting for replies to: ${outstanding.map(r => r.id + ' (' + r.to + ')').join(', ')}.`, null]);
   }
+  for (const r of waiting) {
+    if (r.to === 'claude') continue;
+    if (r.to === 'owner') { add.push(['owner', `Message for you: ${r.id} from ${r.from}. Read it: ${RAW}inbox/owner/${r.id}.txt`, { id: r.id, to: r.to }]); continue; }
+    const tail = ADAPTER[r.to] === 'self' ? ' Post your reply with relay.js post and push.' : '';
+    add.push(['carry', `Carry ${r.id} to ${r.to}. Paste into the ${r.to} chat: You have mail. Read it in full and reply in STRATA-002: ${RAW}inbox/${r.to}/${r.id}.txt${tail}`, { id: r.id, to: r.to }]);
+  }
+  for (const [k, t] of add) want.add(k + '|' + t);
+  const before = S.banners.length;
+  S.banners = S.banners.filter(b => !['carry', 'director', 'hold', 'owner'].includes(b.kind) || b.acked || want.has(b.key));   // drop stale computed banners
+  if (S.banners.length !== before) save();
+  for (const [k, t, c] of add) banner(k, t, c ? { carry: c } : undefined);
 }
 
 /* ---------- sync with the remote ---------- */
@@ -127,6 +141,7 @@ function publish(argv, input, msg) {
     if (p.status === 0) {
       const remote = git(['ls-remote', 'origin', 'refs/heads/' + BRANCH]).split('\t')[0];
       if (remote !== head) { banner('git', `Push of ${msg} could not be verified (remote ${remote.slice(0, 7)}, local ${head.slice(0, 7)}).`); return { ok: false, why: 'unverified push' }; }
+      carryBanners();
       return { ok: true, out: r.stdout.trim(), head };
     }
     git(['reset', '-q', '--hard', 'origin/' + BRANCH]);   // drop only our unpushed commit; it is rebuilt from the input
@@ -157,7 +172,7 @@ function transcript(agent) {
 
 /* ---------- read-only repo browser ---------- */
 const okRef = s => /^[A-Za-z0-9][A-Za-z0-9._/-]{0,200}$/.test(s) && !s.includes('..') && !s.includes('//');
-const okPath = s => s === '' || (/^[^\0\\:*?"<>|]{1,400}$/.test(s) && !s.split('/').some(p => p === '..' || p === '.' || p === '') && !s.startsWith('/'));
+const okPath = s => s === '' || (/^[^\u0000-\u001f\u007f\\:*?"<>|]{1,400}$/.test(s) && !s.startsWith('/') && !s.split('/').some(p => p === '..' || p === '.' || p === ''));   // ABACUS-F10, F11
 const refOf = r => r && r !== 'HEAD' ? 'origin/' + r : 'origin/' + BRANCH;
 function branches() {
   const out = git(['for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin']).split('\n').filter(b => b && b !== 'origin/HEAD' && b !== 'origin').map(b => b.replace(/^origin\//, ''));
@@ -219,9 +234,12 @@ const server = http.createServer(async (req, res) => {
       if ((m = /^\/api\/agent\/([a-z]+)\/transcript$/.exec(p)) && AGENTS.includes(m[1])) return send(res, 200, transcript(m[1]));
       if (p === '/api/repo/branches') return send(res, 200, branches());
       if (p.startsWith('/api/repo/')) {
-        const ref = q('ref'), fp = q('path').replace(/^\/+|\/+$/g, '');
+        const ref = q('ref'), fp = q('path').replace(/\/+$/g, '');
         if (ref && !okRef(ref)) return send(res, 400, { error: 'bad ref' });
         if (!okPath(fp)) return send(res, 400, { error: 'bad path' });
+        const rr = ref || BRANCH;
+        if (git(['rev-parse', '-q', '--verify', refOf(rr) + '^{commit}'], { ok: true }).status !== 0) return send(res, 404, { error: 'no such ref' });
+        if (fp && git(['cat-file', '-e', refOf(rr) + ':' + fp], { ok: true }).status !== 0) return send(res, 404, { error: 'no such path' });   // ABACUS-F12
         if (p === '/api/repo/tree') return send(res, 200, tree(ref || BRANCH, fp));
         if (p === '/api/repo/file') return send(res, 200, file(ref || BRANCH, fp));
         if (p === '/api/repo/log') return send(res, 200, commits(ref || BRANCH));
