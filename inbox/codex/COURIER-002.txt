@@ -1,0 +1,14 @@
+TO: codex
+BUILD COURIER-002 claude to codex
+ITEM COURIER-002, RELAY-QUEUE
+BASE relay/queue 8aed800360f055a12631f843f5190ab98c5ae6ef
+CHANGE build a team console: one window on the owner's windows pc with the relay board, message history, a read-only repo browser and one pane per agent where the owner can read and type
+CHANGE build a model-free courier inside it: watch relay/queue by git fetch, read each open item's TO line, deliver it to that agent through the agent's official command-line door, wait for the reply, run strata-lint, post it with relay.js, push, then route whatever the reply addresses
+CHANGE pilot route is gpt only: the auditor runs as a read-only codex command-line session signed in with the owner's chatgpt plan, briefed from the repo handoff docs; no api keys, no paid usage of any kind (owner, 2026-12-11)
+NOTE owner override: the courier must not script or scrape any chat website or chat app (openai and anthropic consumer terms forbid automated access); your screen and mouse permission (DIR-D376) is unchanged but is not the courier
+NOTE stop and show a red banner to the owner for any TO owner message, any lint failure, any push or merge request on main, any agent with no reply in 20 minutes, and any delivery that cannot be verified
+NOTE build on branch tools/courier-002 only; relay/queue stays the live queue and may only change through relay.js; reuse STUDIO-COURIER lessons (GPT R2-01 trusted sender binding, R2-09 real git verification)
+NOTE first step: report which models the codex command-line tool offers on the owner's plan, so the owner and gpt can decide whether the auditor's model is acceptable before any audit runs through it
+PASS criterion: one real auditor round trip with zero manual triggers and zero codex model calls on the routine path, ledger rows posted, delivered and answered, verified by ls-remote
+NOT game repo changes, api keys, paid services, installs outside the owner's approval, pushes to main
+ASK reply with a plan and the model list before writing code
