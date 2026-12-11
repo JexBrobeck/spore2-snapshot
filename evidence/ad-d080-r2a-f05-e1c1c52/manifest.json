@@ -1,0 +1,458 @@
+{
+  "protocol": "R2a-1",
+  "runKind": "commit",
+  "commit": "e1c1c529965785176d20fc03e442c8bc7a6dfe26",
+  "branch": "HEAD",
+  "basePin": "de7ba31eb2b5a4642b3dbd4a1467e3eaf33949f8",
+  "execution": {
+    "mode": "disposable-copy",
+    "gitPresent": false,
+    "bytesFrom": "git show e1c1c529965785176d20fc03e442c8bc7a6dfe26:<path>",
+    "files": 24,
+    "verifiedBefore": true,
+    "verifiedAfter": true,
+    "receiptSha256": "46dd4c01599b6750512e8fc5d0a53f7d49184e8deb4d1f00243e3a32ddcda1a3",
+    "pinnedObjectIds": {
+      "research/cognition-r2a-001/lib/spec.js": "016706b2b4c983c04defebd2c1329d4c8bf4b070",
+      "research/cognition-r2a-001/lib/env.js": "fe7184ec9ef57ef9e5fec01b862d5a43b604d35c",
+      "research/cognition-r2a-001/lib/deliver.js": "84ec5929c7dd6288f1771ecede085f8eeb4feb43",
+      "research/cognition-r2a-001/lib/controllers.js": "402855ccbb48c2d064884a455e2764a5d722ad79",
+      "research/cognition-r2a-001/lib/score.js": "5542ce2352570570bff7c3864903af3a4cd9024f",
+      "research/cognition-r2a-001/lib/leakage.js": "9efc4a6f3912242f78af74bd7dca5ba1fd055eda",
+      "research/cognition-r2a-001/lib/plants.js": "b49fe03c61cf5596a2064735cc3f4085739cdd9c",
+      "research/cognition-r2a-001/lib/manifest-r2a.js": "9e06c037928708bce111dfb3c489f1172296be75",
+      "research/cognition-r2a-001/lib/verify.js": "0373fbde19dd473a7fa3c8981770d5c208b701c3",
+      "research/cognition-r2a-001/tests/harness.js": "5d8741d541d3588e0cb4cf7b20ada24e9ad5f5c2",
+      "research/cognition-r2a-001/tests/t_r2a_01_task.js": "b8e55834f3937fe978654f59eb6bafe46d0dc0d6",
+      "research/cognition-r2a-001/tests/t_r2a_02_controls.js": "ded1ce17859d3d7664e20f4e774e69a9cde69ee9",
+      "research/cognition-r2a-001/tests/t_r2a_03_leakage.js": "27291eef032d4289189c533902fd4c62ab3bc3dd",
+      "research/cognition-r2a-001/tests/t_r2a_04_evidence.js": "12aeb6611d9b3e049d6d8fe43fc6df9b9b3e4465",
+      "research/cognition-r2a-001/tests/run-r2a.js": "fbbc096953453e89f59a7a952d305db9f2b6da87",
+      "research/cognition-r2a-001/tests/verify-evidence.js": "361f2ea7516fbf3fce42dc5585227fcfc2319f07",
+      "research/cognition-r2a-001/fixtures/r2a-fixtures.json": "6f72e066d1a8207e9196cd5c4f0db7be6babbc5d",
+      "research/cognition-r2a-001/fixtures/r2a-dependencies.json": "a9e253e43147c3ad63f16929ddd7746aaefc18a2",
+      "research/cognition-a00-001/lib/registry.js": "158dadfa7e21681788f590748a1ff1851a37eef9",
+      "research/cognition-a00-001/lib/layout.js": "d1294b3cfd5f5f35f841d9a665b1bc2f5dba5da4",
+      "research/cognition-a00-001/lib/evaluator.js": "2ca066930b2228e8243ecac36e65d5d6ef5f45ff",
+      "research/cognition-a00-001/lib/observation.js": "e0551c79cfe5c8c7060399fab07481a3b4a18f76",
+      "research/cognition-a00-001/lib/provenance.js": "8a560fc090368af220798fb159a4f79dfd39e4f5",
+      "research/cognition-a00-001/tests/plant-source.js": "9eaa966036dcca72b499c7d81a8223379d5ae7d9"
+    },
+    "removedAfterRun": true
+  },
+  "runtime": {
+    "node": "v24.23.0",
+    "platform": "linux",
+    "arch": "x64",
+    "v8": "13.6.233.17-node.66",
+    "openssl": "3.5.9",
+    "glibc": "2.39"
+  },
+  "runtimeQualified": true,
+  "runtimeQualification": {
+    "qualified": true,
+    "reasons": []
+  },
+  "a00Dependencies": [
+    {
+      "path": "research/cognition-a00-001/lib/registry.js",
+      "bytes": 2482,
+      "rawSha256": "635e1dd2b532a9813bd9d7d5f4f51319395b258e993fac49c13d5f3728a99f40",
+      "canonicalTextSha256": "635e1dd2b532a9813bd9d7d5f4f51319395b258e993fac49c13d5f3728a99f40",
+      "crlf": false,
+      "pinnedObjectId": "158dadfa7e21681788f590748a1ff1851a37eef9",
+      "worktreeObjectId": "158dadfa7e21681788f590748a1ff1851a37eef9"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/layout.js",
+      "bytes": 3665,
+      "rawSha256": "b8de6b58ea6aacaed710845b62b6df48e6fbd78cc112e5a05634dec890958cdf",
+      "canonicalTextSha256": "b8de6b58ea6aacaed710845b62b6df48e6fbd78cc112e5a05634dec890958cdf",
+      "crlf": false,
+      "pinnedObjectId": "d1294b3cfd5f5f35f841d9a665b1bc2f5dba5da4",
+      "worktreeObjectId": "d1294b3cfd5f5f35f841d9a665b1bc2f5dba5da4"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/evaluator.js",
+      "bytes": 7144,
+      "rawSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "canonicalTextSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "crlf": false,
+      "pinnedObjectId": "2ca066930b2228e8243ecac36e65d5d6ef5f45ff",
+      "worktreeObjectId": "2ca066930b2228e8243ecac36e65d5d6ef5f45ff"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/observation.js",
+      "bytes": 8901,
+      "rawSha256": "38f420c336d9cb21cf3b091ea5701af4192fcf664a56441e34fa5fdc691eb29b",
+      "canonicalTextSha256": "38f420c336d9cb21cf3b091ea5701af4192fcf664a56441e34fa5fdc691eb29b",
+      "crlf": false,
+      "pinnedObjectId": "e0551c79cfe5c8c7060399fab07481a3b4a18f76",
+      "worktreeObjectId": "e0551c79cfe5c8c7060399fab07481a3b4a18f76"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/provenance.js",
+      "bytes": 3148,
+      "rawSha256": "138ef67e370544affbe252386b5d2be921409fbbe2f83290f6e7e144ac7ff78e",
+      "canonicalTextSha256": "138ef67e370544affbe252386b5d2be921409fbbe2f83290f6e7e144ac7ff78e",
+      "crlf": false,
+      "pinnedObjectId": "8a560fc090368af220798fb159a4f79dfd39e4f5",
+      "worktreeObjectId": "8a560fc090368af220798fb159a4f79dfd39e4f5"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/plant-source.js",
+      "bytes": 2027,
+      "rawSha256": "94e21d760a6211ee7d6343cf1630c7f4fe5376141fd1fcd2f58b33c18c5d10f7",
+      "canonicalTextSha256": "94e21d760a6211ee7d6343cf1630c7f4fe5376141fd1fcd2f58b33c18c5d10f7",
+      "crlf": false,
+      "pinnedObjectId": "9eaa966036dcca72b499c7d81a8223379d5ae7d9",
+      "worktreeObjectId": "9eaa966036dcca72b499c7d81a8223379d5ae7d9"
+    }
+  ],
+  "sources": [
+    {
+      "path": "research/cognition-r2a-001/lib/spec.js",
+      "bytes": 3629,
+      "rawSha256": "f2821b00d0a0d372361f8c6ae4475f8b285202705e0bb1a1bdc51ab6e57f30ee",
+      "canonicalTextSha256": "f2821b00d0a0d372361f8c6ae4475f8b285202705e0bb1a1bdc51ab6e57f30ee",
+      "crlf": false,
+      "pinnedObjectId": "016706b2b4c983c04defebd2c1329d4c8bf4b070",
+      "worktreeObjectId": "016706b2b4c983c04defebd2c1329d4c8bf4b070"
+    },
+    {
+      "path": "research/cognition-r2a-001/lib/env.js",
+      "bytes": 4923,
+      "rawSha256": "3676deca17890b8aab81e6f4e7e10ced1289050360b8b2c5e7ec3838f9b2ed3a",
+      "canonicalTextSha256": "3676deca17890b8aab81e6f4e7e10ced1289050360b8b2c5e7ec3838f9b2ed3a",
+      "crlf": false,
+      "pinnedObjectId": "fe7184ec9ef57ef9e5fec01b862d5a43b604d35c",
+      "worktreeObjectId": "fe7184ec9ef57ef9e5fec01b862d5a43b604d35c"
+    },
+    {
+      "path": "research/cognition-r2a-001/lib/deliver.js",
+      "bytes": 1072,
+      "rawSha256": "ad7fd72b4446c00a265f56420eaf9e8bfd099f73b7466df7c463ce005789924f",
+      "canonicalTextSha256": "ad7fd72b4446c00a265f56420eaf9e8bfd099f73b7466df7c463ce005789924f",
+      "crlf": false,
+      "pinnedObjectId": "84ec5929c7dd6288f1771ecede085f8eeb4feb43",
+      "worktreeObjectId": "84ec5929c7dd6288f1771ecede085f8eeb4feb43"
+    },
+    {
+      "path": "research/cognition-r2a-001/lib/controllers.js",
+      "bytes": 7626,
+      "rawSha256": "f9cb0c57b66a285d0cefaa33d700f5852c440b1977d14fe8f2b7f098eb518d81",
+      "canonicalTextSha256": "f9cb0c57b66a285d0cefaa33d700f5852c440b1977d14fe8f2b7f098eb518d81",
+      "crlf": false,
+      "pinnedObjectId": "402855ccbb48c2d064884a455e2764a5d722ad79",
+      "worktreeObjectId": "402855ccbb48c2d064884a455e2764a5d722ad79"
+    },
+    {
+      "path": "research/cognition-r2a-001/lib/score.js",
+      "bytes": 6001,
+      "rawSha256": "f906fa2fa34a6a7985fd288c0c6b832339ee044b8a8e38bbfe93f9b03db044dd",
+      "canonicalTextSha256": "f906fa2fa34a6a7985fd288c0c6b832339ee044b8a8e38bbfe93f9b03db044dd",
+      "crlf": false,
+      "pinnedObjectId": "5542ce2352570570bff7c3864903af3a4cd9024f",
+      "worktreeObjectId": "5542ce2352570570bff7c3864903af3a4cd9024f"
+    },
+    {
+      "path": "research/cognition-r2a-001/lib/leakage.js",
+      "bytes": 6302,
+      "rawSha256": "f70dc2a7b7bb4a3ce01cb34cf31e1c02e04ac48313638bb2b4bf4577f35aa167",
+      "canonicalTextSha256": "f70dc2a7b7bb4a3ce01cb34cf31e1c02e04ac48313638bb2b4bf4577f35aa167",
+      "crlf": false,
+      "pinnedObjectId": "9efc4a6f3912242f78af74bd7dca5ba1fd055eda",
+      "worktreeObjectId": "9efc4a6f3912242f78af74bd7dca5ba1fd055eda"
+    },
+    {
+      "path": "research/cognition-r2a-001/lib/plants.js",
+      "bytes": 2536,
+      "rawSha256": "872b09a6d778398353a6ef8cecaffd40902bb278fc29901ad427d5091535d4aa",
+      "canonicalTextSha256": "872b09a6d778398353a6ef8cecaffd40902bb278fc29901ad427d5091535d4aa",
+      "crlf": false,
+      "pinnedObjectId": "b49fe03c61cf5596a2064735cc3f4085739cdd9c",
+      "worktreeObjectId": "b49fe03c61cf5596a2064735cc3f4085739cdd9c"
+    },
+    {
+      "path": "research/cognition-r2a-001/lib/manifest-r2a.js",
+      "bytes": 5999,
+      "rawSha256": "dff2f717c7d2d29e499573b1a8f90354bd4c195d92ffee0f885bf43f6498adba",
+      "canonicalTextSha256": "dff2f717c7d2d29e499573b1a8f90354bd4c195d92ffee0f885bf43f6498adba",
+      "crlf": false,
+      "pinnedObjectId": "9e06c037928708bce111dfb3c489f1172296be75",
+      "worktreeObjectId": "9e06c037928708bce111dfb3c489f1172296be75"
+    },
+    {
+      "path": "research/cognition-r2a-001/lib/verify.js",
+      "bytes": 6676,
+      "rawSha256": "3ce920a5d61855d16dab85c92658bcc69d4eeeb787538695734c46a906aa624a",
+      "canonicalTextSha256": "3ce920a5d61855d16dab85c92658bcc69d4eeeb787538695734c46a906aa624a",
+      "crlf": false,
+      "pinnedObjectId": "0373fbde19dd473a7fa3c8981770d5c208b701c3",
+      "worktreeObjectId": "0373fbde19dd473a7fa3c8981770d5c208b701c3"
+    },
+    {
+      "path": "research/cognition-r2a-001/tests/harness.js",
+      "bytes": 3295,
+      "rawSha256": "6659f8df2eda77bb21e45107155aca606d55f281e1a0a5e1a77c82ee77ad1fe3",
+      "canonicalTextSha256": "6659f8df2eda77bb21e45107155aca606d55f281e1a0a5e1a77c82ee77ad1fe3",
+      "crlf": false,
+      "pinnedObjectId": "5d8741d541d3588e0cb4cf7b20ada24e9ad5f5c2",
+      "worktreeObjectId": "5d8741d541d3588e0cb4cf7b20ada24e9ad5f5c2"
+    },
+    {
+      "path": "research/cognition-r2a-001/tests/t_r2a_01_task.js",
+      "bytes": 13035,
+      "rawSha256": "33480da8b02cf8b9ac2a64525d2b981eb4edab0f78c876fd9f7b339c4cf65e5e",
+      "canonicalTextSha256": "33480da8b02cf8b9ac2a64525d2b981eb4edab0f78c876fd9f7b339c4cf65e5e",
+      "crlf": false,
+      "pinnedObjectId": "b8e55834f3937fe978654f59eb6bafe46d0dc0d6",
+      "worktreeObjectId": "b8e55834f3937fe978654f59eb6bafe46d0dc0d6"
+    },
+    {
+      "path": "research/cognition-r2a-001/tests/t_r2a_02_controls.js",
+      "bytes": 19615,
+      "rawSha256": "168a1b6e91286273dc67a9fa4495cb5a8e024bcee51fb0b009fffceb67e38563",
+      "canonicalTextSha256": "168a1b6e91286273dc67a9fa4495cb5a8e024bcee51fb0b009fffceb67e38563",
+      "crlf": false,
+      "pinnedObjectId": "ded1ce17859d3d7664e20f4e774e69a9cde69ee9",
+      "worktreeObjectId": "ded1ce17859d3d7664e20f4e774e69a9cde69ee9"
+    },
+    {
+      "path": "research/cognition-r2a-001/tests/t_r2a_03_leakage.js",
+      "bytes": 5923,
+      "rawSha256": "f39649ad46832e688831a4a0d06d303b9ef3804323afcbc6cdbadf523dd3662f",
+      "canonicalTextSha256": "f39649ad46832e688831a4a0d06d303b9ef3804323afcbc6cdbadf523dd3662f",
+      "crlf": false,
+      "pinnedObjectId": "27291eef032d4289189c533902fd4c62ab3bc3dd",
+      "worktreeObjectId": "27291eef032d4289189c533902fd4c62ab3bc3dd"
+    },
+    {
+      "path": "research/cognition-r2a-001/tests/t_r2a_04_evidence.js",
+      "bytes": 9967,
+      "rawSha256": "4542c7b5b686f6314aedf7878a09c9b4edee09f9626dfbc3c711f8c25b29b278",
+      "canonicalTextSha256": "4542c7b5b686f6314aedf7878a09c9b4edee09f9626dfbc3c711f8c25b29b278",
+      "crlf": false,
+      "pinnedObjectId": "12aeb6611d9b3e049d6d8fe43fc6df9b9b3e4465",
+      "worktreeObjectId": "12aeb6611d9b3e049d6d8fe43fc6df9b9b3e4465"
+    },
+    {
+      "path": "research/cognition-r2a-001/tests/run-r2a.js",
+      "bytes": 9846,
+      "rawSha256": "79938f8c8e733a7582ff9eea9768f046e8470e957edd1c0027302d8fdf9359cb",
+      "canonicalTextSha256": "79938f8c8e733a7582ff9eea9768f046e8470e957edd1c0027302d8fdf9359cb",
+      "crlf": false,
+      "pinnedObjectId": "fbbc096953453e89f59a7a952d305db9f2b6da87",
+      "worktreeObjectId": "fbbc096953453e89f59a7a952d305db9f2b6da87"
+    },
+    {
+      "path": "research/cognition-r2a-001/tests/verify-evidence.js",
+      "bytes": 612,
+      "rawSha256": "f52a4795767dca0f22721f368f7a3923dd988e76821145da52797a9215b84739",
+      "canonicalTextSha256": "f52a4795767dca0f22721f368f7a3923dd988e76821145da52797a9215b84739",
+      "crlf": false,
+      "pinnedObjectId": "361f2ea7516fbf3fce42dc5585227fcfc2319f07",
+      "worktreeObjectId": "361f2ea7516fbf3fce42dc5585227fcfc2319f07"
+    },
+    {
+      "path": "research/cognition-r2a-001/fixtures/r2a-fixtures.json",
+      "bytes": 1329,
+      "rawSha256": "267630792d2c1b3f01e5635932b99a5fc5f9e14222bcaf626a8a6142ce1097e4",
+      "canonicalTextSha256": "267630792d2c1b3f01e5635932b99a5fc5f9e14222bcaf626a8a6142ce1097e4",
+      "crlf": false,
+      "pinnedObjectId": "6f72e066d1a8207e9196cd5c4f0db7be6babbc5d",
+      "worktreeObjectId": "6f72e066d1a8207e9196cd5c4f0db7be6babbc5d"
+    },
+    {
+      "path": "research/cognition-r2a-001/fixtures/r2a-dependencies.json",
+      "bytes": 900,
+      "rawSha256": "12204c94e5f0a793a35a4ae218b406e270590b2e9b725ce729de91be4df2fabd",
+      "canonicalTextSha256": "12204c94e5f0a793a35a4ae218b406e270590b2e9b725ce729de91be4df2fabd",
+      "crlf": false,
+      "pinnedObjectId": "a9e253e43147c3ad63f16929ddd7746aaefc18a2",
+      "worktreeObjectId": "a9e253e43147c3ad63f16929ddd7746aaefc18a2"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/registry.js",
+      "bytes": 2482,
+      "rawSha256": "635e1dd2b532a9813bd9d7d5f4f51319395b258e993fac49c13d5f3728a99f40",
+      "canonicalTextSha256": "635e1dd2b532a9813bd9d7d5f4f51319395b258e993fac49c13d5f3728a99f40",
+      "crlf": false,
+      "pinnedObjectId": "158dadfa7e21681788f590748a1ff1851a37eef9",
+      "worktreeObjectId": "158dadfa7e21681788f590748a1ff1851a37eef9"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/layout.js",
+      "bytes": 3665,
+      "rawSha256": "b8de6b58ea6aacaed710845b62b6df48e6fbd78cc112e5a05634dec890958cdf",
+      "canonicalTextSha256": "b8de6b58ea6aacaed710845b62b6df48e6fbd78cc112e5a05634dec890958cdf",
+      "crlf": false,
+      "pinnedObjectId": "d1294b3cfd5f5f35f841d9a665b1bc2f5dba5da4",
+      "worktreeObjectId": "d1294b3cfd5f5f35f841d9a665b1bc2f5dba5da4"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/evaluator.js",
+      "bytes": 7144,
+      "rawSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "canonicalTextSha256": "5e3cce00a9410d2d6a0d9fd4e1c1d992fd32213c34456ccc560ccb08c5ebadcb",
+      "crlf": false,
+      "pinnedObjectId": "2ca066930b2228e8243ecac36e65d5d6ef5f45ff",
+      "worktreeObjectId": "2ca066930b2228e8243ecac36e65d5d6ef5f45ff"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/observation.js",
+      "bytes": 8901,
+      "rawSha256": "38f420c336d9cb21cf3b091ea5701af4192fcf664a56441e34fa5fdc691eb29b",
+      "canonicalTextSha256": "38f420c336d9cb21cf3b091ea5701af4192fcf664a56441e34fa5fdc691eb29b",
+      "crlf": false,
+      "pinnedObjectId": "e0551c79cfe5c8c7060399fab07481a3b4a18f76",
+      "worktreeObjectId": "e0551c79cfe5c8c7060399fab07481a3b4a18f76"
+    },
+    {
+      "path": "research/cognition-a00-001/lib/provenance.js",
+      "bytes": 3148,
+      "rawSha256": "138ef67e370544affbe252386b5d2be921409fbbe2f83290f6e7e144ac7ff78e",
+      "canonicalTextSha256": "138ef67e370544affbe252386b5d2be921409fbbe2f83290f6e7e144ac7ff78e",
+      "crlf": false,
+      "pinnedObjectId": "8a560fc090368af220798fb159a4f79dfd39e4f5",
+      "worktreeObjectId": "8a560fc090368af220798fb159a4f79dfd39e4f5"
+    },
+    {
+      "path": "research/cognition-a00-001/tests/plant-source.js",
+      "bytes": 2027,
+      "rawSha256": "94e21d760a6211ee7d6343cf1630c7f4fe5376141fd1fcd2f58b33c18c5d10f7",
+      "canonicalTextSha256": "94e21d760a6211ee7d6343cf1630c7f4fe5376141fd1fcd2f58b33c18c5d10f7",
+      "crlf": false,
+      "pinnedObjectId": "9eaa966036dcca72b499c7d81a8223379d5ae7d9",
+      "worktreeObjectId": "9eaa966036dcca72b499c7d81a8223379d5ae7d9"
+    }
+  ],
+  "gates": 4,
+  "subcases": 75,
+  "metrics": {
+    "episodes": 3072,
+    "noInformationTwinPairs": 16,
+    "matchedComparisons": 96,
+    "noInformationControls": 4,
+    "ceilingChecks": 16,
+    "decisionsScored": 4096,
+    "partialCoverageRefusals": 1,
+    "informedLatchChecks": 4,
+    "perfectMemoryChecks": 1,
+    "externalTraceChecks": 1,
+    "viewRefusals": 2,
+    "viewPermittedReads": 3,
+    "misleadingChecks": 1,
+    "timeoutChecks": 1,
+    "accuracyDenominatorChecks": 1,
+    "zeroAccuracyOfAllChecks": 3,
+    "windowChecks": 7,
+    "prematureInvalidChecks": 1,
+    "auditCells": 12,
+    "detectorRuns": 60,
+    "implementationPlants": 5,
+    "plantDetections": 5,
+    "noopControls": 1,
+    "noopControlsDetected": 0,
+    "acceptedBasePin": 1,
+    "dependenciesPinned": 6,
+    "containmentChecks": 1,
+    "sourcesPinned": 24,
+    "changedPaths": 37,
+    "qualificationCases": 6,
+    "gatesDeclared": 4
+  },
+  "steps": [
+    {
+      "id": "01_task",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "01_task.stdout.log",
+      "stderr": "01_task.stderr.log",
+      "stdoutSha256": "082a1cfb87b350601bd72ff8c6547ebbf0ee439e16c79c9a735acf6fff7f3a1e",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedGate": "R2A-01",
+      "assertionInventory": [
+        "R2A-01/R2A-01 task construction",
+        "R2A-01/R2A-01 matched exogenous histories",
+        "R2A-01/R2A-01 accepted information contract"
+      ],
+      "gate": {
+        "gate": "R2A-01",
+        "status": "PASS",
+        "subcases": 16,
+        "failures": 0
+      }
+    },
+    {
+      "id": "02_controls",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "02_controls.stdout.log",
+      "stderr": "02_controls.stderr.log",
+      "stdoutSha256": "f15be97b060407dcdc884ab1b84433565e15bb07b602d49ecf8458beaa4b02ba",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedGate": "R2A-02",
+      "assertionInventory": [
+        "R2A-02/R2A-02 guessing controls sit at the declared ceiling",
+        "R2A-02/R2A-02 the ceiling is not imposed on an informed agent",
+        "R2A-02/R2A-02 memory controls separate internal from external",
+        "R2A-02/R2A-02 deliberately misleading information",
+        "R2A-02/R2A-02 scoring rules"
+      ],
+      "gate": {
+        "gate": "R2A-02",
+        "status": "PASS",
+        "subcases": 35,
+        "failures": 0
+      }
+    },
+    {
+      "id": "03_leakage",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "03_leakage.stdout.log",
+      "stderr": "03_leakage.stderr.log",
+      "stdoutSha256": "6d1a378229f3234acd647f91c751dc3830bda35c43b4a0a269ee49f5c959b5bb",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedGate": "R2A-03",
+      "assertionInventory": [
+        "R2A-03/R2A-03 clean environment",
+        "R2A-03/R2A-03 executable leaking environments",
+        "R2A-03/R2A-03 zero-edit control"
+      ],
+      "gate": {
+        "gate": "R2A-03",
+        "status": "PASS",
+        "subcases": 12,
+        "failures": 0
+      }
+    },
+    {
+      "id": "04_evidence",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "04_evidence.stdout.log",
+      "stderr": "04_evidence.stderr.log",
+      "stdoutSha256": "d23dab882f50c06811f5c5df79d56cb90337cb3fdaadae2e57bf9cc0758c39f6",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedGate": "R2A-04",
+      "assertionInventory": [
+        "R2A-04/R2A-04 frozen specification",
+        "R2A-04/R2A-04 accepted dependency pins",
+        "R2A-04/R2A-04 source and execution identity"
+      ],
+      "gate": {
+        "gate": "R2A-04",
+        "status": "PASS",
+        "subcases": 12,
+        "failures": 0
+      }
+    }
+  ],
+  "acceptance": {
+    "accepted": true,
+    "reasons": []
+  },
+  "overall": "PASS"
+}

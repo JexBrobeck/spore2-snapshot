@@ -1,0 +1,14 @@
+{
+  "runtime": {
+    "node": "v24.23.0",
+    "platform": "linux",
+    "arch": "x64",
+    "v8": "13.6.233.17-node.66",
+    "openssl": "3.5.9",
+    "glibc": "2.39"
+  },
+  "qualification": {
+    "qualified": true,
+    "reasons": []
+  }
+}

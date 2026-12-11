@@ -1,0 +1,49 @@
+{
+  "gate": "R2A-04",
+  "status": "PASS",
+  "groups": [
+    {
+      "name": "R2A-04 frozen specification",
+      "status": "PASS",
+      "subcases": 3,
+      "failures": []
+    },
+    {
+      "name": "R2A-04 accepted dependency pins",
+      "status": "PASS",
+      "subcases": 3,
+      "failures": []
+    },
+    {
+      "name": "R2A-04 source and execution identity",
+      "status": "PASS",
+      "subcases": 6,
+      "failures": []
+    }
+  ],
+  "subcases": 12,
+  "failures": [],
+  "metrics": {
+    "acceptedBasePin": 1,
+    "dependenciesPinned": 6,
+    "containmentChecks": 1,
+    "sourcesPinned": 24,
+    "changedPaths": 37,
+    "qualificationCases": 6,
+    "gatesDeclared": 4
+  },
+  "startedAt": "2026-12-11T03:14:39.094Z",
+  "runtime": {
+    "node": "v24.23.0",
+    "platform": "linux",
+    "arch": "x64",
+    "v8": "13.6.233.17-node.66",
+    "openssl": "3.5.9",
+    "glibc": "2.39"
+  },
+  "runtimeQualification": {
+    "qualified": true,
+    "reasons": []
+  },
+  "finishedAt": "2026-12-11T03:14:39.293Z"
+}

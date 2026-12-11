@@ -1,0 +1,14 @@
+{
+  "dir": "/var/tmp/r2a-qualified-tjpSod/results",
+  "ok": true,
+  "declared": 13,
+  "actual": 13,
+  "changed": [],
+  "lineEndingsNormalised": [],
+  "missing": [],
+  "unexpected": [],
+  "duplicates": [],
+  "malformed": [],
+  "manifestProblems": [],
+  "reasons": []
+}

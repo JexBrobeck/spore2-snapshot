@@ -1,0 +1,11 @@
+AD-D080 / AUD-D327 — ONE qualified Linux execution of R2a successor R2A-F05
+Pin e1c1c529965785176d20fc03e442c8bc7a6dfe26 (clean detached worktree), base aacb20dc. Started 2026-12-11 03:14:32 UTC.
+Runtime: Linux 6.18.44 x86_64, Node v24.23.0, v8 13.6.233.17-node.66, glibc 2.39, git 2.43.0, acorn 8.19.0 (external NODE_PATH). runtimeQualified true, reasons [].
+Preflight exit 0. Runner exit 0. Verifier exit 0. overall PASS, acceptance accepted true, reasons [].
+runKind commit; disposable copy, gitPresent false; 24 files; verified before and after.
+Receipt 46dd4c01599b6750512e8fc5d0a53f7d49184e8deb4d1f00243e3a32ddcda1a3 = expected. Independently recomputed by the Director from retained bytes (sha256 of path\0rawSha256 joined by \n, manifest order): MATCH. Retained bytes vs pinned git blobs: 24/24.
+Gates 4/4 PASS, 75 subcases 16/35/12/12, 0 failures; steps 01..04 exit 0, signal null.
+Metrics: episodes 3072; matchedComparisons 96; implementationPlants 5, plantDetections 5, detectorRuns 60; noopControls 1, noopControlsDetected 0; qualificationCases 6; dependenciesPinned 6; sourcesPinned 24; containmentChecks 1 (changedPaths 37, PASS — no COG-R2A-CONTAIN).
+Verifier: declared 13 = actual 13; changed/missing/unexpected/lineEndingsNormalised all empty.
+Retention: execution copy and internal run dir actually retained (copied into archive kept-execution-copy/ and kept-run-dir/); removedAfterRun=true is the known inaccurate flag.
+The failed aacb20dc packet (evidence/ad-d080-r2a-aacb20dc/) is unchanged. No retry occurred. Single execution.
