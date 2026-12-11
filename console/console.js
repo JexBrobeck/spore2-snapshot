@@ -282,11 +282,70 @@
     }
   }
 
+  /* ---------- relay popup: one "You have mail" message per agent (owner request) ---------- */
+
+  function relayGroups() {
+    var g = {}, order = [];
+    state.banners.forEach(function (b) {
+      if (b.kind !== 'carry' || !b.to) return;
+      if (!g[b.to]) { g[b.to] = []; order.push(b.to); }
+      g[b.to].push(b);
+    });
+    return order.map(function (to) { return { to: to, items: g[to] }; });
+  }
+
+  function mailText(grp) {
+    var n = grp.items.length, links = grp.items.map(function (b) { return b.link; }).join('\n');
+    var t = n === 1 ? 'You have mail. Read it in full and reply in STRATA-002:\n' + links
+                    : 'You have mail (' + n + ' messages). Read each in full and reply in STRATA-002, one TO block per reply:\n' + links;
+    if (grp.items[0].self) t += '\nWhen your reply is ready, post it with relay.js post and push to relay/queue.';
+    return t;
+  }
+
+  function renderRelay() {
+    var groups = relayGroups(), count = groups.length;
+    var btn = $('relayBtn');
+    btn.textContent = 'Relay (' + count + ')';
+    btn.classList.toggle('has', count > 0);
+    var box = clear($('relayList'));
+    if (!count) box.appendChild(el('p', 'empty', 'Nothing to relay right now.'));
+    groups.forEach(function (grp) {
+      var row = el('div', 'relayRow');
+      row.appendChild(el('div', 'who', 'To ' + grp.to));
+      row.appendChild(el('div', 'ids', grp.items.map(function (b) { return b.msgId; }).join(', ')));
+      var text = mailText(grp);
+      row.appendChild(el('pre', null, text));
+      var acts = el('div', 'acts');
+      var c1 = el('button', 'btn small', 'Copy "You have mail"'); c1.type = 'button'; c1.dataset.label = c1.textContent;
+      c1.addEventListener('click', function () { copyText(text, c1); });
+      var c2 = el('button', 'btn ghost small', 'Copy full message' + (grp.items.length > 1 ? 's' : '')); c2.type = 'button'; c2.dataset.label = c2.textContent;
+      c2.addEventListener('click', function () { copyText(grp.items.map(function (b) { return b.message || ''; }).join('\n\n'), c2); });
+      var done = el('button', 'btn ack small', 'Sent'); done.type = 'button';
+      done.title = 'Marks every message for ' + grp.to + ' as delivered';
+      done.addEventListener('click', function () {
+        done.disabled = true;
+        grp.items.reduce(function (p, b) { return p.then(function () { return api(PATHS.ack(b.id), {}); }); }, Promise.resolve())
+          .then(function () { return loadBanners(); })
+          .catch(function (e) { done.disabled = false; pushBanner('ack-failed', 'Marking sent failed: ' + e.message); });
+      });
+      acts.appendChild(c1); acts.appendChild(c2); acts.appendChild(done);
+      row.appendChild(acts);
+      box.appendChild(row);
+    });
+    var seen = groups.reduce(function (n, g) { return n + g.items.length; }, 0);
+    if (seen > (state.relaySeen || 0) && count) openRelay();   // pop up when new relays arrive
+    state.relaySeen = seen;
+    if (!count) closeRelay();
+  }
+  function openRelay() { $('relayModal').hidden = false; }
+  function closeRelay() { $('relayModal').hidden = true; }
+
   function ackBanner(id, btn) {
     btn.disabled = true;
     api(PATHS.ack(id), {}).then(function () {
       state.banners = state.banners.filter(function (b) { return b.id !== id; });
       renderBanners();
+      renderRelay();
     }).catch(function (e) {
       btn.disabled = false;
       pushBanner('ack-failed', 'Acknowledge failed: ' + e.message);
@@ -599,6 +658,7 @@
       var local = state.banners.filter(function (b) { return /^local-/.test(b.id); });
       state.banners = list.filter(function (b) { return !b.acked; }).concat(local);
       renderBanners();
+      renderRelay();
     }).catch(function (e) {
       pushBanner('banners-failed', 'Banners failed: ' + e.message);
     });
@@ -676,6 +736,9 @@
   function boot() {
     renderFile();
     $('refreshBtn').addEventListener('click', loadAll);
+    $('relayBtn').addEventListener('click', openRelay);
+    $('relayClose').addEventListener('click', closeRelay);
+    $('relayModal').addEventListener('click', function (e) { if (e.target === $('relayModal')) closeRelay(); });
     $('mockBtn').addEventListener('click', function () {
       state.mock = !state.mock;
       state.history = [];

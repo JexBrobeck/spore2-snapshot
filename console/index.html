@@ -15,6 +15,7 @@
     <span class="tag" id="modeTag">checking</span>
   </div>
   <div class="actions">
+    <button type="button" id="relayBtn" class="btn relayBtn">Relay (0)</button>
     <button type="button" id="refreshBtn" class="btn">Refresh</button>
     <button type="button" id="mockBtn" class="btn ghost" aria-pressed="false">Mock data</button>
   </div>
@@ -79,6 +80,13 @@
 
 </main>
 
+<div id="relayModal" class="modal" hidden>
+  <div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="relayTitle">
+    <div class="modalHead"><h2 id="relayTitle">Relays to send</h2><button type="button" id="relayClose" class="btn ghost small">Close</button></div>
+    <p class="hint">For each agent: press Copy "You have mail", paste it into that agent's chat, then press Sent.</p>
+    <div id="relayList"></div>
+  </div>
+</div>
 <script src="console.js"></script>
 </body>
 </html>

@@ -231,6 +231,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (p === '/api/banners') return send(res, 200, S.banners.filter(b => !b.acked).map(({ id, kind, text, time, carry }) => {
         const o = { id, kind, text, time };
+        if (carry && kind === 'carry') { o.to = carry.to; o.msgId = carry.id; o.link = RAW + 'inbox/' + carry.to + '/' + carry.id + '.txt'; o.self = ADAPTER[carry.to] === 'self'; }
         if (carry && kind === 'carry') { try { o.message = fs.readFileSync(path.join(REPO, 'inbox', carry.to, carry.id + '.txt'), 'utf8').replace(/\n+$/, ''); } catch (e) {} }   // full relay for the Copy message button
         return o;
       }));
