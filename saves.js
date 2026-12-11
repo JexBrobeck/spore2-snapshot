@@ -375,6 +375,50 @@
     window.__saveHold = (window.__saveHold || 0) + 1;
     return () => { window.__saveHold--; };
   }
+  /* RECOVERY-STALE-001 (F9 to F12): one window per import attempt. It owns the lease, a goal hold token and the world hold,
+     and it gives back exactly what it took, once each. Nothing here drains an autosave or waits for one (contract section 6). */
+  let windowSeq = 0, importWindow = null;
+  function beginWindow(request) {
+    if (importWindow) return { refused: 'busy' };              /* a second attempt does not enter and touches no store */
+    const attempt = ++windowSeq;
+    const win = { attempt, owner: 'import-' + attempt, request, goalCap: null, goalHold: null, simRelease: null, closed: false, balanced: null };
+    importWindow = win;
+    try { win.simRelease = holdWorld(); }                       /* one resource per step, so a failure gives back only what was taken */
+    catch (error) { endWindow(win); return { refused: 'acquisition', error }; }
+    if (!win.simRelease) { endWindow(win); return { refused: 'acquisition', error: new Error('the world hold was not taken') }; }
+    try {
+      if (!window.Goals || !Goals.issue || !Goals.hold) throw new Error('the goal record is not ready');
+      win.goalCap = Goals.issue(win.owner, 'settle');
+      const goalHold = Goals.issue(win.owner, 'hold');
+      if (Goals.hold(goalHold) !== true) throw new Error('the goal record is already held');   /* the window owns the token only once the hold returned true */
+      win.goalHold = goalHold;
+    } catch (error) { endWindow(win); return { refused: 'acquisition', error }; }
+    return { win };
+  }
+  /* Idempotent, and it gives back only what this window took, once each. A release that throws, or a hold that is gone after
+     its release, is not a balanced release: the return value says so, and its caller must not claim one. The world release is
+     not idempotent, so its handle is cleared before the one call that uses it.
+     The releases run in the reverse of the order they were taken: the goal hold first, then the world hold, the order contract
+     3.7 and 3.8 name. That order is safe here: the apply, including Goals.load of the incoming record, has already returned
+     before this runs, so a released goal token can only evaluate the world it should, and a failure in the goal release still
+     gives the world hold back. */
+  function endWindow(win) {
+    if (!win || win.closed) return true;
+    win.closed = true;
+    let balanced = true;
+    if (win.goalHold) {
+      const token = win.goalHold; win.goalHold = null;
+      try { if (!window.Goals || Goals.release(token) !== true) balanced = false; } catch (error) { balanced = false; }
+      try { if (window.Goals && Goals.holdsOf && Goals.holdsOf(win.owner) !== 0) balanced = false; } catch (error) { balanced = false; }
+    }
+    if (win.simRelease) {
+      const releaseWorld = win.simRelease; win.simRelease = null;
+      try { releaseWorld(); } catch (error) { balanced = false; }
+    }
+    if (importWindow === win) importWindow = null;
+    win.balanced = balanced;
+    return balanced;
+  }
   let saySeq = 0; /* PF-R2-F01: the newest status owns the line */
   const say = (t, kind) => {
     msgEl = msgEl || $('savemsg'); if (!msgEl) return;
@@ -628,18 +672,32 @@
     }
   }
 
-  function renderImport(request, status = '') {
-    const backupFailed = status === 'failed';
+  function renderImport(request, status = '', unbalanced = false) {
+    const backupFailed = status === 'failed' || status === 'failed-capture';
     const { opened } = request;
     const neutralised = opened.neutralised
       ? `<p class="note">Some text in this world held &lt; or &gt;, which this game never writes; ${opened.neutralised} piece${opened.neutralised === 1 ? '' : 's'} ${opened.neutralised === 1 ? 'was' : 'were'} drawn as ‹ and ›, so nothing in it can be read as a page instruction.</p>`
       : '';
+    /* F12: each exit says what it really did. After promotion the verified copy exists, so the import does not claim that nothing
+       was written; a staging removal that failed is never claimed; and a failure after the replacement began makes no claim about
+       the world on screen. */
     const warning = backupFailed
       ? '<p class="note sv-bad" role="alert">The backup failed. Your current world is still open. Loading without a backup can permanently lose your unsaved changes.</p>'
-      : status === 'stale'
-        ? '<p class="note sv-bad" role="alert">Your world changed during the backup. It is still open. Review the import and try again.</p>'
-        : '<p class="note">Loading replaces your current world. A recovery copy is kept in Before last import until the next import backup.</p>';
-    $('svprev').innerHTML = `<div class="sv-card">${previewText(opened.preview)}</div>${neutralised}${warning}
+      : status === 'failed-apply'
+        ? '<p class="note sv-bad" role="alert">The replacement started but did not finish cleanly, so the world on screen may be the new one. Before last import holds your world from the capture.</p>'
+        : status === 'busy'
+          ? '<p class="note sv-bad" role="alert">Another import is still finishing. Nothing was changed. Wait for it, then try again.</p>'
+          : status === 'unsettled'
+            ? '<p class="note sv-bad" role="alert">The goal record could not be settled for this import. Nothing was changed. Review the import and try again.</p>'
+            : status === 'stale-promoted'
+              ? '<p class="note sv-bad" role="alert">Your world changed after the recovery copy was verified. No replacement was made and your current world is unchanged. Before last import now holds the world as it was when this import started.</p>'
+              : status === 'stale'
+                ? '<p class="note sv-bad" role="alert">Your world changed during the backup. It is still open. Review the import and try again.</p>'
+                : '<p class="note">Loading replaces your current world. A recovery copy is kept in Before last import until the next import backup.</p>';
+    const cleanup = unbalanced
+      ? '<p class="note sv-bad" role="alert">The goal record could not be released after this attempt. It stays still until the page reloads, so nothing can be paid twice.</p>'
+      : '';
+    $('svprev').innerHTML = `<div class="sv-card">${previewText(opened.preview)}</div>${neutralised}${warning}${cleanup}
       <div class="row"><button id="svload" class="sv-go">${backupFailed ? 'Retry backup and load' : 'Load this world'}</button>
       ${backupFailed ? '<button id="svloadunbacked">Load without a backup</button>' : ''}<button id="svcancel">Cancel</button></div>`;
     $('svload').addEventListener('click', () => confirmImport(request, false));
@@ -649,44 +707,81 @@
 
   async function confirmImport(request, withoutBackup) {
     if (request !== importRequest || request.confirming) return;
-    request.confirming = true;
-    if (!withoutBackup) {
-      $('svload').disabled = true;
-      const unbacked = $('svloadunbacked');
-      if (unbacked) unbacked.disabled = true;
-      const release = holdWorld();
-      let result;
-      try {
-        const capture = captureRecovery();
-        /* RECOVERY-STALE-001 (diagnostics only; the decision is unchanged): when a check finds the capture no longer current, record WHY,
-           read from the same two snapshots the comparison used — the captured one and the current one — never from extra simulation. */
-        const t0 = performance.now();
-        const stillCurrent = phase => {
-          /* same decision as request === importRequest && captureIdentity(snapshot()) === capture.identity, with its components named (RST-F01) */
-          if (request !== importRequest) { staleTrace(phase || 'unnamed', capture, { sameRequest: false }, performance.now() - t0); return false; }
-          const g2 = snapshot(), world = hash(g2), settings = hash({ captureSettings: g2.settings });
-          const ok = world + ':' + settings === capture.identity;
-          if (!ok) staleTrace(phase || 'unnamed', capture, { sameRequest: true, g: g2, world, settings }, performance.now() - t0);
-          return ok;
-        };
-        result = await saveRecovery(capture, stillCurrent);
-        // A transaction can also yield after promotion. Recheck immediately before replacement.
-        if (!stillCurrent('before-replace')) result = 'stale';
-      } catch (error) {
-        say('Could not capture a recovery copy: ' + (error?.message || String(error)) + '.', 'warn');
-        result = 'failed';
-      } finally { release(); }
-      if (request !== importRequest) return;
-      if (result !== 'saved') {
-        request.confirming = false;
-        renderImport(request, result);
-        $('svcancel').focus();
-        return;
-      }
+    /* F12: a replacement with no backup is still an import. It may not bypass a window that another attempt holds, and it stays
+       offered whenever no window is open. A refusal here changes nothing and leaves both taps usable. */
+    if (withoutBackup && importWindow) {
+      const note = $('svprev') && $('svprev').querySelector('.sv-bad');
+      if (note) note.textContent = 'Another import is still finishing. Wait for it, then load without a backup. Your world is still open.';
+      return;
     }
-    apply(request.opened, 'the world from ' + request.label);
-    $('svimp').hidden = true;
-    setTimeout(() => autosave('after loading a world file', true), 400);
+    request.confirming = true;
+    if (withoutBackup) {
+      /* the confirmed unbacked load: no window is open, so it takes no hold and writes no recovery copy */
+      apply(request.opened, 'the world from ' + request.label);
+      $('svimp').hidden = true;
+      setTimeout(() => autosave('after loading a world file', true), 400);
+      return;
+    }
+    $('svload').disabled = true;
+    const unbacked = $('svloadunbacked');
+    if (unbacked) unbacked.disabled = true;
+    /* F9: one synchronous task, in this order: lease and holds, ownership, settlement, ownership, capture. No await runs before
+       the capture, so nothing can change the goal record or the world between the settlement and the identity it is compared on. */
+    const opened = beginWindow(request);
+    if (!opened.win) {
+      request.confirming = false;
+      renderImport(request, opened.refused === 'busy' ? 'busy' : 'failed');
+      const cancel = $('svcancel'); if (cancel) cancel.focus();
+      return;
+    }
+    const win = opened.win;
+    let phase = 'settling', outcome = 'failed', capture = null;
+    try {
+      if (request !== importRequest) outcome = 'superseded';             /* the lease came after the request was replaced */
+      else {
+        const settled = Goals.settle(win.goalCap);                       /* one evaluation, synchronously, before any capture */
+        if (!settled || settled.refused) outcome = 'unsettled';
+        else if (request !== importRequest) outcome = 'superseded';      /* the lease is ours, but the request was replaced meanwhile */
+        else {
+          phase = 'capture';
+          capture = captureRecovery();                                   /* the full identity, taken after the settlement */
+          /* RECOVERY-STALE-001 (diagnostics only; the decision is unchanged): when a check finds the capture no longer current, record WHY,
+             read from the same two snapshots the comparison used — the captured one and the current one — never from extra simulation. */
+          const t0 = performance.now();
+          const stillCurrent = p => {
+            /* same decision as request === importRequest && captureIdentity(snapshot()) === capture.identity, with its components named (RST-F01) */
+            if (request !== importRequest) { staleTrace(p || 'unnamed', capture, { sameRequest: false }, performance.now() - t0); return false; }
+            const g2 = snapshot(), world = hash(g2), settings = hash({ captureSettings: g2.settings });
+            const ok = world + ':' + settings === capture.identity;
+            if (!ok) staleTrace(p || 'unnamed', capture, { sameRequest: true, g: g2, world, settings }, performance.now() - t0);
+            return ok;
+          };
+          phase = 'backup';
+          outcome = await saveRecovery(capture, stillCurrent);
+          if (outcome === 'saved') {
+            /* the transaction can also yield after promotion: the verified copy stays, and it holds the capture */
+            if (!stillCurrent('before-replace')) outcome = 'stale-promoted';
+            else { phase = 'applying'; apply(request.opened, 'the world from ' + request.label); outcome = 'applied'; }
+          }
+        }
+      }
+    } catch (error) {
+      const what = phase === 'capture' ? 'capture a recovery copy' : phase === 'applying' ? 'finish loading the world' : 'write a recovery copy';
+      say('Could not ' + what + ': ' + ((error && (error.message || String(error))) || 'error') + '.', 'warn');
+      outcome = phase === 'applying' ? 'failed-apply' : phase === 'capture' ? 'failed-capture' : 'failed';
+    } finally { win.balanced = endWindow(win); }                        /* one finally: every exit gives both holds back, once each */
+    if (outcome === 'applied') {
+      $('svimp').hidden = true;
+      if (win.balanced === false) say('Loaded, but the goal record could not be released. It stays still until the page reloads, so nothing can be paid twice.', 'warn');
+      setTimeout(() => autosave('after loading a world file', true), 400);   /* after the window has closed */
+      return;
+    }
+    /* apply() cancels the request it serves, so a failed apply finds importRequest null: that is this request's own exit, and
+       it must report. A newer request (a different object) still keeps its own state and is never overwritten here. */
+    if (request !== importRequest && !(outcome === 'failed-apply' && importRequest === null)) return;
+    request.confirming = false;
+    renderImport(request, outcome, win.balanced === false);
+    const cancel = $('svcancel'); if (cancel) cancel.focus();
   }
 
   // ---------- autosave moments ----------
