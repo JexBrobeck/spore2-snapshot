@@ -12,7 +12,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), os = r
 
 const PORT = +(process.env.COURIER_PORT || 7700);
 const REMOTE = process.env.COURIER_REMOTE || 'https://github.com/JexBrobeck/spore2-snapshot.git';
-const POLL = +(process.env.COURIER_POLL_MS || 30000);
+const POLL = +(process.env.COURIER_POLL_MS || 15000);
 const DATA = process.env.COURIER_DATA || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.'), process.env.LOCALAPPDATA ? 'spore2-courier' : '.spore2-courier');
 const REPO = path.join(DATA, 'queue');            // a private clone with relay/queue checked out
 const STATE = path.join(DATA, 'state.json');      // banners and carry bookkeeping
