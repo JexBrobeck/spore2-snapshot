@@ -1,0 +1,9 @@
+page.evaluate: TypeError: __planet is not a function
+    at Object.prepare (<anonymous>:183:20)
+    at async <anonymous>:381:23
+    at purity (/var/tmp/persist-550ae0b/research/persist-001/run.js:231:36)
+    at /var/tmp/persist-550ae0b/research/persist-001/run.js:483:47
+    at withBrowser (/var/tmp/persist-550ae0b/research/persist-001/run.js:196:26)
+    at async main (/var/tmp/persist-550ae0b/research/persist-001/run.js:482:27) {
+  log: []
+}

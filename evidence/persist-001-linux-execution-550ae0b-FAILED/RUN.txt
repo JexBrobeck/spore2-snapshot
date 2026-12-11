@@ -1,0 +1,8 @@
+PERSIST-001 Phase 0(a) single Linux execution (GPT-R7 clearance) — FAILED, not retried.
+Harness 550ae0b8d3e8ee4d883449986a09f140bc762e1f; engine 587391c; manifest HOST-LINUX-FROZEN.json 9f4b3197...911e1f, re-frozen byte-identical immediately before dispatch; Sentinel containment SENTINEL-R9 recorded.
+Started 2026-12-11 04:26:40 UTC; finished 04:26:42 UTC; exit 1.
+Identity written; verify-controls PASS inside the run; then the first purity trial (cell count 32, path roamer, speed 1, seed 17029) threw in browser.js prepare():
+  page.evaluate: TypeError: __planet is not a function (browser.js:184 "const planet = __planet();")
+The engine exposes window.__planet as the planet OBJECT, not a function (e.g. tests/fp.js, exec-parity-b-browser.js, check-layout-shell.js use window.__planet directly). browser.js calls __planet() at lines 23, 143, 151, 184, 352, 357.
+Purity stopped collection as the protocol requires; purity-0-gate-invalid.json and purity-0-original-invalid.json retained. No performance data were collected.
+Classification: harness defect; the harness had never been exercised in a browser before admission (all prior checks were static plus non-browser controls).
