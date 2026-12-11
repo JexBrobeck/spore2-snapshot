@@ -170,6 +170,7 @@ function publish(argv, input, msg) {
     if (r.status !== 0) { git(['checkout', '-q', '--', '.'], { ok: true }); git(['clean', '-qfd', 'inbox'], { ok: true }); return { ok: false, why: (r.stdout + r.stderr).trim() }; }
     git(['add', '-A']);
     const staged = git(['diff', '--cached', '--name-only', '-z']).split('\0').filter(Boolean);
+    if (!staged.length) { carryBanners(); return { ok: true, out: r.stdout.trim() + ' (nothing new to record)', head: git(['rev-parse', 'HEAD']).trim() }; }   // e.g. already delivered
     const wrote = new Set([...r.stdout.matchAll(/-> (inbox\/\S+\.txt)/g)].map(m => m[1]));   // SENTINEL-R38-F2: one rule, taken from relay.js itself
     const okFile = f => f === 'LEDGER.tsv' || f === 'BOARD.md' || wrote.has(f) || wrote.has(f.replace(/\.as-pasted\.txt$/, '.txt'));
     const stray = staged.filter(f => !okFile(f));

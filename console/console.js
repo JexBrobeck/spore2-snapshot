@@ -356,6 +356,10 @@
   function closeRelay() { $('relayModal').hidden = true; }
 
   function ackBanner(id, btn) {
+    if (String(id).indexOf('local-') === 0) {   // a note made by this page: dismiss here, the server never knew it (owner bug report)
+      state.banners = state.banners.filter(function (b) { return b.id !== id; });
+      renderBanners(); return;
+    }
     btn.disabled = true;
     api(PATHS.ack(id), {}).then(function () {
       state.banners = state.banners.filter(function (b) { return b.id !== id; });
