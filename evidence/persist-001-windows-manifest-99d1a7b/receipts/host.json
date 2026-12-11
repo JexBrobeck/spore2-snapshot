@@ -1,0 +1,35 @@
+{
+  "collectedAt": "2026-12-11T05:47:04.922Z",
+  "source": "CIM, read directly",
+  "manufacturer": "Dell Inc.",
+  "model": "OptiPlex 3070",
+  "ramBytes": "16979660800",
+  "cpu": "Intel(R) Core(TM) i5-9500 CPU @ 3.00GHz",
+  "cores": "6",
+  "threads": "6",
+  "os": "Microsoft Windows 11 Pro 10.0.26300 build 26300",
+  "nodeVersion": "v24.23.0",
+  "nodeExecutable": "C:\\Users\\Brendan\\.abacusai-bot\\session-home\\toolchain\\node-v24.23.0-win-x64\\node.exe",
+  "nodeExecutableSha256": "1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25",
+  "session": {
+    "sessionName": "Console",
+    "clientName": null,
+    "sessionId": "1",
+    "consoleUser": "USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME\r\n>brendan               console             1  Active      none   12/9/2026 11:10 AM",
+    "remoteDesktopService": "Stopped",
+    "explorerSessionId": "1"
+  },
+  "adapters": [
+    {
+      "name": "Radeon RX550/550 Series",
+      "driver": "31.0.21924.61",
+      "status": "Error"
+    },
+    {
+      "name": "Intel(R) UHD Graphics 630",
+      "driver": "31.0.101.2141",
+      "status": "OK"
+    }
+  ],
+  "note": "Session fields are read because a service session or a remote desktop is not the Owner's interactive desktop and would invalidate a frame measurement."
+}

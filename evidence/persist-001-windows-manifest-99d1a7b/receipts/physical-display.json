@@ -1,0 +1,12 @@
+{
+  "collectedAt": "2026-12-11T05:46:54.840Z",
+  "source": "Win32 API through System.Windows.Forms, and Win32_DesktopMonitor, read before any browser starts",
+  "screenBounds": "1920x1080",
+  "workingArea": "1920x1032",
+  "virtualScreen": "1920x1080",
+  "bitsPerPixel": "32",
+  "monitors": "Default Monitor x\r\nBenQ GL2760 1920x1080",
+  "monitorNames": "BenQ GL2760",
+  "dpiScaling": "96",
+  "note": "These are physical-display values. No browser was running when they were read."
+}

@@ -1,0 +1,18 @@
+{
+  "requested": [
+    1440,
+    900
+  ],
+  "requestedDeviceScaleFactor": 1,
+  "reportedScreen": [
+    1440,
+    900
+  ],
+  "reportedInner": [
+    1440,
+    900
+  ],
+  "reportedDevicePixelRatio": 1,
+  "emulated": true,
+  "note": "THIS IS AN EMULATED VIEWPORT, NOT A DISPLAY MEASUREMENT. Playwright makes window.screen report the requested viewport, so a value read here describes the emulation. The physical display is in physical-display.json and browser-physical.json."
+}

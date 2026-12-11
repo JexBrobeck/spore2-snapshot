@@ -1,0 +1,6 @@
+{
+  "resolved": "playwright",
+  "version": "1.65.2",
+  "from": "C:/Users/Brendan/.abacusai-bot/session-home/spore2/node_modules",
+  "note": "Playwright must resolve from outside the checkout, per the protocol."
+}

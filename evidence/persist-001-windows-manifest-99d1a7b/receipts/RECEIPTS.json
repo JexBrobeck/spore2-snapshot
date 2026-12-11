@@ -1,0 +1,34 @@
+{
+  "collectedAt": "2026-12-11T05:47:19.133Z",
+  "script": "persist-001-windows-host-receipts.cjs",
+  "scriptSha256": "f1cfdb2f8b2b5a42dd833c502d7351e51b112cab2fc7f654ba1880a13d04de99",
+  "node": "v24.23.0",
+  "platform": "win32",
+  "arch": "x64",
+  "order": [
+    "physical-display",
+    "power",
+    "host",
+    "browser",
+    "playwright",
+    "browser-physical",
+    "foreground",
+    "refresh",
+    "acceleration",
+    "viewport-emulated"
+  ],
+  "guarantees": [
+    "No viewport is set before any physical display value is read.",
+    "The emulated viewport is collected last and is labelled emulated in its own file.",
+    "The physical display is read twice, once from the OS before any browser starts and once from the browser with no viewport set, so the two can be compared.",
+    "The renderer in use is proved by a real draw, not by the existence of a context.",
+    "The power mode is recorded as scheme and overlay, because the Windows 11 slider moves the overlay only.",
+    "No setting on the host is changed."
+  ],
+  "limitations": [
+    "A SHA256SUMS proves these files are the ones hashed. It does not prove the host was in this state at any other moment.",
+    "Frame timings are not collected here. This is the host manifest evidence only.",
+    "The browser-physical reading is taken with no viewport set, so its inner size is the browser default window, not the measurement viewport."
+  ],
+  "failures": []
+}

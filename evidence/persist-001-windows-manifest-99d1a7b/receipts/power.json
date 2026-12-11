@@ -1,0 +1,14 @@
+{
+  "collectedAt": "2026-12-11T05:47:01.616Z",
+  "source": "HKLM power schemes key, read directly",
+  "schemeGuid": "381b4222-f694-41f0-9685-ff5bb260df2e",
+  "schemeName": "@C:\\WINDOWS\\system32\\powrprof.dll,-15,Balanced",
+  "acOverlayGuid": "ded574b5-45a0-4f42-8737-46345c09c238",
+  "acOverlayName": "@C:\\WINDOWS\\system32\\powrprof.dll,-1403,Max Performance Overlay",
+  "knownOverlays": {
+    "961cc777-2547-4f9d-8174-7d86181b8a7a": "Better Battery-life Overlay",
+    "3af9b8d9-7c97-431d-ad78-34a8bfea439f": "High Performance Overlay",
+    "ded574b5-45a0-4f42-8737-46345c09c238": "Max Performance Overlay"
+  },
+  "note": "The scheme name is not the receipt. The AC overlay GUID is, because the Windows 11 slider sets the overlay and leaves the base scheme alone."
+}

@@ -1,0 +1,30 @@
+PASS head is the admitted pin — 99d1a7b6711bcf87bac22dbd6174d3d84a83a0b5
+PASS engine pin — 587391cc49144aa9df102c31b234e2f700a3eb3f
+PASS armLabel is runtime-unqualified — runtime-unqualified
+PASS runtime qualified false — false
+PASS ram matches receipt — 16979660800 vs 16979660800
+PASS vcpus matches receipt — 6 vs 6
+PASS cpu model matches receipt — Intel(R) Core(TM) i5-9500 CPU @ 3.00GHz
+PASS node binary hash matches receipt — 1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25
+PASS browser hash matches receipt — 9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e
+PASS playwright matches receipt — 1.65.2
+PASS viewport 1440x900 at DPR 1 — {"width":1440,"height":900}
+PASS refreshHz 60 for the desktop verdict — 60
+PASS display string carries the OS reading — 1920x1080
+PASS display string carries the browser reading — 1920x1080
+PASS display string carries all three refresh windows — 60.22 59.56 59.5
+PASS display string carries the dpi scale — 96 dpi
+PASS power string carries the overlay GUID — ded574b5-45a0-4f42-8737-46345c09c238
+PASS power string carries the scheme GUID — 381b4222-f694-41f0-9685-ff5bb260df2e
+PASS gpu string names the adapter in use — Intel OK
+PASS gpu string names the failing adapter — Radeon Error
+PASS acceleration string carries the renderer — ANGLE (Intel, Intel(R) UHD Graphics 630 
+PASS acceleration is hardware not software — hardware
+PASS browser path matches receipt — C:/Users/Brendan/AppData/Local/ms-playwright/chromium-1255/chrome-win64/chrome.exe
+PASS browser version in receipt version string — Google Chrome for Testing 159.0.8154.6
+PASS session is the console user session — session 1
+PASS not remote — TermService Stopped
+PASS world hash equals fixture worldSha256 — a2649aaedbe243c3
+PASS five harness sources frozen — fixture.json browser.js probes.js run.js MEASUREMENT-PROTOCOL.md
+28/28 PASS
+crosscheck exit: 0

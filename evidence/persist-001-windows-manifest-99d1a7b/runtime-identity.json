@@ -1,0 +1,14 @@
+{
+  "collectedAtUTC": "2026-12-11T05:47:55Z",
+  "node": "v24.23.0",
+  "nodeExecutable": "C:\\Users\\Brendan\\.abacusai-bot\\session-home\\toolchain\\node-v24.23.0-win-x64\\node.exe",
+  "nodeExecutableSha256": "1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25",
+  "platform": "win32",
+  "arch": "x64",
+  "v8": "13.6.233.17-node.66",
+  "acorn": "8.19.0",
+  "playwright": "1.65.2",
+  "browserExecutable": "C:/Users/Brendan/AppData/Local/ms-playwright/chromium-1255/chrome-win64/chrome.exe",
+  "browserSha256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
+  "note": "Runtime and executable identity as the freeze saw it. The runtime check reports qualified false because the reference is linux x64; that is the required runtime-unqualified label."
+}

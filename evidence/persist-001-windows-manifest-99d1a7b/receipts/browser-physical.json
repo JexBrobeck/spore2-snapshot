@@ -1,0 +1,22 @@
+{
+  "screen": [
+    1920,
+    1080
+  ],
+  "avail": [
+    1920,
+    1032
+  ],
+  "inner": [
+    929,
+    917
+  ],
+  "outer": [
+    945,
+    1012
+  ],
+  "devicePixelRatio": 1,
+  "colorDepth": 24,
+  "orientation": "landscape-primary",
+  "note": "This context was created with viewport: null, so the browser window is its real size. A plain newContext() would have applied Playwright's default 1280x720 viewport and window.screen would report that instead, which is how ABACUS-F3 happened."
+}

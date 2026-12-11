@@ -1,0 +1,7 @@
+freeze action: run.js freeze host-windows-config.json HOST-WINDOWS-FROZEN.json
+freeze start UTC: 2026-12-11T05:47:49Z
+freeze end UTC: 2026-12-11T05:47:55Z
+freeze exit code: 0 (no output; writeJson on success)
+second freeze UTC: after the first, to a separate path
+second freeze exit code: 0
+second freeze vs first: byte-identical (cmp, no output)

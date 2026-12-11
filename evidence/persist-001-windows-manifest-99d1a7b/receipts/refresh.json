@@ -1,0 +1,37 @@
+{
+  "windows": [
+    {
+      "frames": 122,
+      "seconds": 2.009,
+      "hz": 60.22,
+      "medianGapMs": 16.7,
+      "minGapMs": 16.4,
+      "maxGapMs": 16.9,
+      "visible": "visible",
+      "hasFocus": true
+    },
+    {
+      "frames": 121,
+      "seconds": 2.015,
+      "hz": 59.56,
+      "medianGapMs": 16.7,
+      "minGapMs": 16.3,
+      "maxGapMs": 17.2,
+      "visible": "visible",
+      "hasFocus": true
+    },
+    {
+      "frames": 121,
+      "seconds": 2.017,
+      "hz": 59.5,
+      "medianGapMs": 16.7,
+      "minGapMs": 15.3,
+      "maxGapMs": 18.1,
+      "visible": "visible",
+      "hasFocus": true
+    }
+  ],
+  "warmupMs": 2000,
+  "windowMs": 2000,
+  "note": "Three consecutive two-second windows after a two-second warm-up. Reported individually; do not average them."
+}
