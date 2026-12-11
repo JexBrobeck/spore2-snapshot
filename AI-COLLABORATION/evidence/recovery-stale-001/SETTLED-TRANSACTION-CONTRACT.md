@@ -96,27 +96,33 @@ and detectable with the hold up or down.
 release evaluates the incoming world. The hold is not released until that load has returned, so no evaluation can run against
 the incoming world with the outgoing record.
 
-## 6. Autosave ordering (F7)
+## 6. Autosave ordering (F7, revision 4)
 
-One strategy, the one the code already uses: the per-slot queue in queueSave (saves.js:424), FIFO per slot. No generation
-counter is added, and no new storage is introduced.
+One strategy, the code's own, kept unchanged: saveTo (saves.js:409) takes the snapshot when it is invoked, under holdWorld,
+and queueSave (saves.js:424) orders the commits per slot, first in first out, with writeSave (saves.js:431) awaiting the
+previous entry before it writes. No lease gate is added, no queue is drained inside the window, and there is no generation
+counter and no new storage.
 
-The single added rule: a queued autosave takes its snapshot only when no import window lease is held, and it waits for the
-lease rather than for a hold. Autosaves therefore always describe the surviving world, and nothing awaits a queue that needs
-the held protection released.
+The rules, in order:
 
-Four cases, each specified:
+1. SNAPSHOT AT INVOCATION. An autosave describes the world at the moment it was invoked. A pre-action autosave keeps that
+   meaning: it captures the world before the action runs.
+2. COMMIT ORDER IS INVOCATION ORDER, PER SLOT. That is what queueSave already gives, and this document adds nothing to it.
+3. NOTHING WAITS FOR THE LEASE OR THE HOLDS. No autosave takes its snapshot only when the lease is free, and no task in the
+   import window awaits a save queue, so there is no circular wait between PREP, settlement, capture and autosave.
+4. SETTLEMENT DOES NOT DRAIN. Settlement runs before the capture as one synchronous task and does not await, drain or
+   inspect a queue. When a due award settles, the game may queue its normal outgoing autosave where it already does; that
+   save stays an outgoing save even if it commits after the replacement, because it captured the outgoing world.
+5. THE INCOMING POST-LOAD AUTOSAVE IS LAST. It is invoked after the incoming world is applied, so its snapshot is the
+   incoming world, and because the queue is per slot and first in first out it commits after the outgoing save and cannot be
+   overtaken.
+6. NO STALE LIVE-WORLD REFERENCE. A delayed or deferred trigger reads the live state when it fires; it holds no reference to
+   a world that a replacement has closed. If it fires after the replacement, it describes the incoming world, and if it
+   fires before, it describes the outgoing world.
+7. CANCELLATION. The lease is released and queued saves commit as invoked. Each describes the world it captured, and that
+   world was shown.
 
-- An autosave already queued before the window: the window does not begin its settlement until the auto slot's queue is empty.
-  This drain needs no hold released and is waitable inside PREP.
-- A settlement-triggered autosave: settlement happens before the capture, so its queue entry is placed before the window's
-  staging, and it is drained by the same PREP rule before the capture. It is never left pending across the window.
-- A cancelled attempt: the lease is released, the queue proceeds, and the queued save describes the outgoing world, which is
-  still open. Cancellation never leaves a save describing a world that was never shown.
-- The incoming world's post-load autosave: it is queued after the incoming world is applied, and the lease is released after
-  that, so it describes the incoming world. It cannot be overtaken, because the queue is per slot and FIFO.
-
-Ownership is rechecked after any asynchronous drain, as after any other await.
+Ownership is still rechecked after any asynchronous step, as after any other await.
 
 ## 7. Acceptance criteria
 
@@ -156,7 +162,13 @@ A15 Ownership and serialization: two tokens held keep the count at two and neith
     used capability is refused; a second attempt does not enter the window and releases only what it took; the older attempt
     detects supersession and exits without touching the store; neither an older release nor a newer settlement invalidates
     another protected window.
-A16 Autosaves follow section 6 in all four cases, with the lease rule and the FIFO queue, and none is awaited against the hold.
+A16 Autosave ordering and contents, four planted cases in one test: a slow outgoing save whose completion is delayed past
+    the replacement; a settlement-triggered autosave in the same window; a cancelled attempt; and a successful incoming
+    replacement. Assert in each case: the snapshot contents match the world at invocation, so the outgoing save holds the
+    outgoing world and the incoming autosave holds the incoming world after load; the commit order on each slot matches
+    invocation order, with the incoming autosave last and never overtaken; the run completes with no circular wait, because
+    no task in the window awaits a save queue; no hold is leaked and none is released early; the settled award appears once;
+    and the final autosave describes the incoming world.
 A17 A post-promotion refusal says: no replacement, the player's change preserved, and a verified outgoing snapshot at capture.
     It is never described as a preserved previous backup, in message, trace or evidence.
 
@@ -200,6 +212,6 @@ A17 A post-promotion refusal says: no replacement, the player's change preserved
 
 ## 11. Provenance
 
-- Revision 1: 4cb273bb3364610ab0334afb8ff876c8c1df1f92. Revision 2: f7f14f98d96576be786b92c75a66fa36641dbc41.
-- gpt closed F4 and F8 at f7f14f9; Q1 to Q4 stand.
+- Revision 1: 4cb273bb3364610ab0334afb8ff876c8c1df1f92. Revision 2: f7f14f98d96576be786b92c75a66fa36641dbc41. Revision 3: 99258b763388b9cc2f4025ab2d93bce7f8a161b0. Revision 4 is the commit that carries this text.
+- gpt closed F4 and F8 at f7f14f9, and F5 and F6 at 99258b7; F7 stays open until this revision is reviewed. Q1 to Q4 stand.
 - This revision changes the document only, on branch freebuff/recovery-stale-001.
