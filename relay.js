@@ -12,7 +12,8 @@
  * Every message is stored byte-for-byte as posted (one TO block per file). A message whose REPLY line names
  * earlier IDs (at most three) marks those IDs "answered" in the ledger. Nothing is ever deleted or rewritten; the ledger is
  * append-only (LEDGER.tsv: time, event, id, from, to, extra). Status is derived from the ledger.
- * Commit and push are done by the caller (see README.md), so the tool never touches the network.
+ * post is the only way into the queue. Commit and push are done by the caller (see README.md): stage only the paths
+ * post printed plus LEDGER.tsv and BOARD.md, never git add -A. The tool never touches the network.
  */
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = __dirname, LEDGER = path.join(ROOT, 'LEDGER.tsv');
