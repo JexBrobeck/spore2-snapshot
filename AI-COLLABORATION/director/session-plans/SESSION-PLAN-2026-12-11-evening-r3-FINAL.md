@@ -99,7 +99,9 @@
   - Sentinel verifies provenance.
 - **Sentinel provenance rule (F3):** every evidence packet names its pin, the file set it claims and their sha256.
   - A file Sentinel cannot retrieve is reported **unverified**, never passed.
-  - Sentinel writes this rule as its wave-1 item.
+  - Sentinel writes this rule as its wave-1 item. The rule of record is SENTINEL-R60's text, until Sentinel commits it.
+  - **A packet with any unverified file does not close** (SENTINEL-R60 F0-EXIT-001-F7).
+  - A file present at the pin but **unclaimed** by the packet is its own outcome and is raised (F8).
 - **Qualified host (F4):** the Director's Linux workspace (Node 24.23.0 at a fixed path, sha256 recorded; Chrome for Testing 158; Playwright 1.63.0).
   - It is ephemeral, so every run's environment is recorded in env.txt.
   - On a toolchain mismatch the run stops and the mismatch is reported, never judged (DIR-D295).
