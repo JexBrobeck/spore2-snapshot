@@ -1,0 +1,16 @@
+PASS Failed backup leaves the original world open
+PASS Bypass requires an explicit new action with a loss warning — Ixlo, year 30214 plants, 10 fungi, 10 animals · 0 peoples, 0 towns1 claimed planet · 1.7 MB · saved 11/26/2026The backup failed. Your current world is still open. Loading without a backup can permanently lose your unsaved changes.
+      Retry backup and load
+      Load without a backupCancel
+PASS Cancel after backup failure keeps the original world
+PASS Explicit bypass loads the displayed world — button true, expected 20ccf6624731da8c, got 20ccf6624731da8c, Loaded the world from B: Ixlo, year 302.
+PASS Normal and follow-up autosaves use a different key from the recovery copy — backup 9db9661992efd849/9db9661992efd849, auto 20ccf6624731da8c/20ccf6624731da8c
+PASS The recovery row is loadable but has no save-over control
+PASS The pre-import world can be reopened at its exact fingerprint
+PASS Preview retains the most recent selection when an earlier file completes last
+PASS Confirmation loads the same most recently selected world — A=3734f3b2bdfee164 B=20ccf6624731da8c actual=20ccf6624731da8c
+PASS Closing the import invalidates an unfinished file read
+PASS A superseded confirmation cannot apply after its backup completes
+PASS Same-slot saves commit in invocation order and preserve both invocation snapshots — write order first,second, final second
+page errors: none
+runner: 12 passed, 0 failed (returned counts) — ok: every check passed
