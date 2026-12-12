@@ -369,7 +369,7 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 .fr-status .gl-row { flex-wrap: wrap; row-gap: 3px; } /* build 80b: the star badge drops to its own line rather than run out of the card */
 .fr-status .gl-row .clock { flex: 1 1 140px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .fr-status { overflow: hidden; }
-.gl-s { display: none; } @media (max-width: 520px) { .gl-w { display: none; } .gl-s { display: inline; } }
+.gl-s { display: none; } @media (max-width: 520px), (max-height: 520px) { /* UX01-F5: a short stage is a phone held sideways */ .gl-w { display: none; } .gl-s { display: inline; } }
 
 /* ===== PHONE-FIT-001 =====================================================================================
    Owner-on-phone findings. Presentation only: the clock folds to one row and remembers it; the top chrome
@@ -394,7 +394,7 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
   position: absolute; right: 6px; bottom: 5px; min-height: 26px; padding: 1px 9px !important;
   font: 600 11px var(--display) !important; border-radius: 99px; z-index: 2;
 }
-@media (max-width: 520px) {
+@media (max-width: 520px), (max-height: 520px) { /* UX01-F5: a short stage is a phone held sideways */
   #stage { --railW: calc(100vw - 210px); }
   .fr-time { max-height: none; flex-wrap: wrap; padding: 3px 4px; gap: 3px; }
   .fr-time button { min-height: 38px; padding: 3px 8px; }
@@ -450,7 +450,7 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
    permanent. The shell's elements exist at every width and are hidden above 520 px, and frame.js only moves
    the frame's hosts into the trays on a phone, so the wide layout above is unchanged, pixel for pixel. */
 .ls-topl, .ls-dock, .ls-trays, .ls-grow { display: none; }
-@media (max-width: 520px) {
+@media (max-width: 520px), (max-height: 520px) { /* UX01-F5: a short stage is a phone held sideways */
   #stage.ls-phone .ls-topl { display: flex; }
   #stage.ls-phone .ls-dock { display: flex; }
   #stage.ls-phone .ls-trays { display: flex; }
@@ -568,7 +568,7 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
   #stage.ls-phone .ls-jlist .ls-jnone { display: block; color: var(--muted); background: none; }
 }
 /* the shell's Experiment dock target replaces the old rail toggle: nothing else may be permanent */
-@media (max-width: 520px) {
+@media (max-width: 520px), (max-height: 520px) { /* UX01-F5: a short stage is a phone held sideways */
   #stage.ls-phone .fr-railtoggle { display: none !important; }
 
   /* the panel strip lives in the World tray: the six panels the frame has always had, in one row */

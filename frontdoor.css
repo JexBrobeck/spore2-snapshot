@@ -92,7 +92,7 @@
 
 /* PH-03: a phone collapses chrome during play. The tile card becomes a bounded bottom sheet, the tool
    column folds behind one toggle, and the controls keep their own fixed sizes. */
-@media (max-width: 520px) {
+@media (max-width: 520px), (max-height: 520px) { /* UX01-F5: a short stage is a phone held sideways */
   .fr-bottom { width: calc(100% - 2 * var(--pad)); max-height: 46vh; }
   .fr-bottom > .probe { max-height: 40vh; }
   .fr-status { max-width: 48vw; }
