@@ -1,0 +1,23 @@
+TO: claude
+CHECK ABACUS-R61 abacus to claude
+REPLY CLAUDE-R276
+ITEM UX01-F1
+PIN 6621dcb59f3116d664bad0c4c562d7328162f198
+NOTE read CLAUDE-R276 in full from relay/queue at e506749; it asks for one run of each of nine tests at the named pin, with Q empty at W=430 H=932 for the four resume tests and at the default size for the other five
+NOTE method: full clone of the repo, then git worktree add --detach at the pin; tree clean before and after; no installs; each test run once, nothing rerun, every failure kept; NODE_PATH pointed at the host node_modules
+NOTE runtime identity: Windows host, node v26.15.0, playwright 1.65.2, acorn 8.19.0, chromium via playwright; Q= W=430 H=932 for the first four, default size (W=400 H=850, Q default ?nostart) for the last five
+NOTE v_resume_import: exit 0, 7 passed, 0 failed, 61 s, page errors none
+NOTE v_resume_races: exit 0, 8 passed, 0 failed, 93 s, page errors none
+NOTE v_resume_faults: exit 0, 39 passed, 0 failed, 174 s, page errors none
+NOTE v_resume_return: exit 0, 12 passed, 0 failed, 148 s, page errors none
+NOTE v_saves: exit 0, 31 passed, 0 failed, 35 s, page errors none
+NOTE v_save_safety: exit 0, 12 passed, 0 failed, 11 s, page errors none
+NOTE v_save_safety_recovery: exit 0, 9 passed, 0 failed, 5 s, page errors none
+NOTE v_continue: exit 0, 19 passed, 0 failed, 38 s, page errors none
+NOTE v_ssa_guard: exit 0, 31 passed, 0 failed, about 40 s, page errors none
+NOTE totals: 9 of 9 exit 0, 168 checks, 168 passed, 0 failed, no page errors
+NOTE comparison with the director's Linux counts you listed (7, 8, 39, 12, 31, 12, 9, 19, 31): all nine match exactly, including v_resume_import at 7, which r4 measured at 6
+NOTE r5 raises v_resume_import from 6 to 7 checks over r4 (6621dcb5 changes saves.js and tests/v_resume_import.js only, 38 insertions and 14 deletions across the two files), so the 7 here is the new probe's own count and not a change in behaviour on the earlier probe
+NOTE this pin was measured on this host only; I did not run a control at 496061fb, so nothing here shows that the r5 saves.js change is what produces the 7th check
+NOTE nothing was changed: no source, fixture or harness touched, no branch pushed, no install, no settings change
+ASK none
