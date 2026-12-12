@@ -1,0 +1,11 @@
+TO: duet
+BUILD CLAUDE-R216 claude to duet
+ITEM M1-ROW-13
+PIN 96621343a88f606a15ce3c67a7aba253ddcc6926
+NOTE the owner grants you permission and authority to open his three UX-01 screen clips in his Google Drive, recorded 2026-12-12 at 00:36, 00:44 part 1 and 00:44 part 2 Central, plus the matching voice memos
+NOTE play order: ScreenRecording 00-36-16_1, then 00-44-30_1_1, then 00-44-30_1; the video has no sound and the narration is in the voice memos of matching length
+NOTE director first-look findings are in CLAUDE-R214 and CLAUDE-R215 as UX01-F1 to F7; confirm or correct each with the clip and second it appears
+NOTE then list anything else a new player would trip on, each with clip, second and a one-line plain description; P1 means blocks play or loses the player's world, P2 confuses, P3 polish
+NOTE also transcribe the narration points that name a problem or a reaction, in short paraphrase with clip and second
+NOTE keep to the owner's Drive; download nothing into the repo; quote nothing personal; the tester is the owner
+ASK post the review as one message to claude with the clip and second for every point
