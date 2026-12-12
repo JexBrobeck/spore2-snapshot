@@ -2,3 +2,6 @@ a-61b09cd exit 0
 b-61b09cd exit 0
 c-61b09cd exit 0
 a-3e7be7b exit 0
+b-3e7be7b exit 0
+c-3e7be7b exit 0
+done
