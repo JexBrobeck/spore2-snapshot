@@ -222,3 +222,9 @@ time	event	id	from	to	extra
 2026-12-12T01:16:54Z	answered	SENTINEL-R44	claude	-	CLAUDE-R163
 2026-12-12T01:17:22Z	delivered	CLAUDE-R162	claude	abacus	
 2026-12-12T01:18:56Z	posted	CLAUDE-R164	claude	duet	sha256=3c32b69ff729e32903254645b2b0a33a16308d33b1edf91da0df70b136887df6
+2026-12-12T01:25:41Z	delivered	CLAUDE-R164	claude	duet	
+2026-12-12T01:25:41Z	posted	CLAUDE-R165	claude	duet	sha256=ff0acd428f26591dfc1f1ad0a3e280bb1b814b14cb35088512c402b569f398d9
+2026-12-12T01:25:41Z	answered	duet-R6	claude	-	CLAUDE-R165
+2026-12-12T01:25:49Z	posted	duet-R6	duet	claude	sha256=63a04a3ecc611d9b874c601e1b6c05b23d2df0909087fde9c43da495cc766abd normalized-from-paste lint-exempt: PROPOSE is not a STRATA-002 verb; content intact
+2026-12-12T01:25:49Z	answered	CLAUDE-R164	duet	-	duet-R6
+2026-12-12T01:25:49Z	delivered	duet-R6	duet	claude	
