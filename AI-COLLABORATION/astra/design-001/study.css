@@ -1,0 +1,52 @@
+/* Opt-in layout study. All actions stay on their original buttons. */
+#stage .fr-startcard { background:#142333; color:#f5faff; border-radius:18px; gap:12px; border:1px solid #385368 }
+#stage .fr-startcard h2 { text-align:left; letter-spacing:.02em; font-size:24px }
+#stage .fr-startcard .fr-big button, #stage .fr-starfoot button {
+ background:#23394c; border:1px solid #476075; color:#f8fbff; min-height:46px; min-width:0; border-radius:10px; font-size:14px; flex:1 }
+#stage .fr-startcard .fr-big button[aria-pressed=true]{ background:#163e41; border:2px solid #72dbbc }
+#stage .fr-startcard .fr-big button[aria-pressed=true]::before{content:'✓  '}
+#stage .fr-startcard .fr-explain{background:none;color:#b9cdda;font-size:13px}
+#stage .fr-startcard .fr-explain em{color:#aad8d2}
+#stage .fr-startcard input{background:#0a1621;border-color:#456077;border-radius:8px}
+#stage .fr-startcard>.fr-perf{grid-column:1/-1;grid-row:2;font:500 14px/1.45 system-ui;color:#ffe0a2;margin:0}
+#stage .fr-starfoot button.go{background:#317465}
+#stage .fr-startcard:has(>.fr-perf) [data-act=loadworld]{background:#93e7cb;color:#10282b;font-weight:bold}
+#stage .fr-startcard:has(>.fr-perf) button.go{background:transparent}
+#stage .fr-startcard:not(:has(.fr-builder:not([hidden]))){grid-template-columns:1fr;max-width:490px}
+#stage .fr-starfoot{position:sticky;bottom:0;background:#142333;padding:8px 0}
+#stage.ls-phone .ls-tray .fr-tools {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0}
+#stage.ls-phone .ls-tray .fr-tool:not([hidden]) {
+ display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:0 10px;
+ width:100%;min-height:48px;height:auto;color:#eff8ff;background:#22374b;
+ border:1px solid #395169;border-radius:10px;font:550 13px/1.25 system-ui;text-align:left}
+#stage.ls-phone .fr-tool svg {flex:none}
+#stage.ls-phone .fr-tools .fr-tool::after{content:attr(aria-label);position:static;display:block;opacity:1;background:none;color:inherit;padding:0;transform:none;font:inherit;white-space:normal}
+#stage.ls-phone .fr-tools .fr-tool[aria-pressed=true]{color:#101d2a;background:#ffbf58;box-shadow:none}
+#stage.ls-phone .ls-trayhead h2{font:650 18px system-ui;text-transform:none;letter-spacing:0}
+#stage.ls-phone .ls-x{background:#293d50}
+#stage.ls-phone .ls-dockbtn small{font-size:12px}
+@media (orientation:landscape) and (max-height:520px){
+ #stage.ls-phone .ls-trays {top:44px;left:auto;width:min(364px,46vw);right:env(safe-area-inset-right,0px)}
+ #stage.ls-phone .ls-tray:not(.expanded){height:100%;max-height:100%;border-radius:16px 0 0 16px}
+ #stage.ls-phone .ls-tray.expanded{height:100%;max-height:100%;width:min(600px,78vw);align-self:flex-end}
+ #stage.ls-phone .fr-sheet:not(.expanded){left:auto;width: min(420px,48vw);top:44px;height:auto}
+ #stage .fr-startcard:not(:has(.fr-builder:not([hidden]))){max-width:760px;grid-template-columns:1fr 1fr}
+ #stage .fr-startcard>.fr-perf{grid-column:2;align-self:start}
+ #stage .fr-startcard>h2+div{grid-column:1;grid-row:2/4}
+ #stage .fr-starfoot{grid-column:2;grid-row:3;flex-direction:column;align-self:start;justify-content:start}
+}
+@media (orientation:portrait) and (min-height:730px){
+ #stage.ls-phone .fr-closeplay:not([hidden]){
+  top:auto;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 14px}
+ #stage.ls-phone .fr-closeplay button{grid-column:2;grid-row:1/3;min-height:46px}
+}
+#stage:not(.ls-phone) .fr-advice{padding-right:70px;line-height:1.45}
+#stage .st-none{color:#ffda93;font-size:15px}
+#stage:not(.ls-phone) .fr-advice:not(.open){padding-right:68px!important;width:min(460px,43vw)!important}
+#stage .st-card .st-close{min-height:44px}
+#stage.ls-phone .ls-tray .fr-tool::before{display:none}
+@media (min-width:1100px) and (min-height:700px){
+ #stage:not(.ls-phone) .fr-advice:not(.open){top:calc(146px + var(--st,0px))!important;max-height:72px!important}
+ #stage:not(.ls-phone) .fr-tools{top:calc(222px + var(--st,0px))!important}
+}

@@ -1,0 +1,853 @@
+[
+  {
+    "name": "start",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "ls-trays",
+        0,
+        0,
+        932,
+        374
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ],
+      [
+        "welcome",
+        256,
+        66,
+        420,
+        298
+      ],
+      [
+        "fr-start",
+        0,
+        0,
+        932,
+        430
+      ]
+    ],
+    "mapPct": 0,
+    "buttons": 4,
+    "tool": "inspect",
+    "time": "Your planet · Year 1"
+  },
+  {
+    "name": "start-study",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "ls-trays",
+        568,
+        44,
+        364,
+        330
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ],
+      [
+        "welcome",
+        256,
+        66,
+        420,
+        298
+      ],
+      [
+        "fr-start",
+        0,
+        0,
+        932,
+        430
+      ]
+    ],
+    "mapPct": 0,
+    "buttons": 7,
+    "tool": "inspect",
+    "time": "Your planet · Year 1"
+  },
+  {
+    "name": "surface",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "fr-banners",
+        8,
+        52,
+        912,
+        40
+      ],
+      [
+        "ls-trays",
+        0,
+        0,
+        932,
+        374
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ]
+    ],
+    "mapPct": 74.1,
+    "buttons": 6,
+    "tool": "inspect",
+    "time": "Your planet · Year 302"
+  },
+  {
+    "name": "surface-study",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "fr-banners",
+        8,
+        52,
+        912,
+        40
+      ],
+      [
+        "ls-trays",
+        568,
+        44,
+        364,
+        330
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ]
+    ],
+    "mapPct": 74.1,
+    "buttons": 6,
+    "tool": "inspect",
+    "time": "Your planet · Year 302"
+  },
+  {
+    "name": "experiment",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "fr-banners",
+        8,
+        52,
+        912,
+        40
+      ],
+      [
+        "ls-trays",
+        0,
+        0,
+        932,
+        374
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ]
+    ],
+    "mapPct": 7.4,
+    "buttons": 13,
+    "tray": "experiment",
+    "tool": "inspect",
+    "time": "Your planet · Year 302"
+  },
+  {
+    "name": "experiment-study",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "fr-banners",
+        8,
+        52,
+        912,
+        40
+      ],
+      [
+        "ls-trays",
+        568,
+        44,
+        364,
+        330
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ]
+    ],
+    "mapPct": 44.5,
+    "buttons": 18,
+    "tray": "experiment",
+    "tool": "inspect",
+    "time": "Your planet · Year 302"
+  },
+  {
+    "name": "atlas",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "fr-banners",
+        8,
+        52,
+        912,
+        40
+      ],
+      [
+        "ls-trays",
+        0,
+        0,
+        932,
+        374
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ]
+    ],
+    "mapPct": 7.4,
+    "buttons": 9,
+    "tray": "atlas",
+    "tool": "inspect",
+    "time": "Your planet · Year 302"
+  },
+  {
+    "name": "atlas-study",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "fr-banners",
+        8,
+        52,
+        912,
+        40
+      ],
+      [
+        "ls-trays",
+        568,
+        44,
+        364,
+        330
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ]
+    ],
+    "mapPct": 44.5,
+    "buttons": 12,
+    "tray": "atlas",
+    "tool": "inspect",
+    "time": "Your planet · Year 302"
+  },
+  {
+    "name": "time",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "ls-trays",
+        0,
+        0,
+        932,
+        374
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ]
+    ],
+    "mapPct": 9.3,
+    "buttons": 12,
+    "tray": "time",
+    "tool": "inspect",
+    "time": "Your planet · Year 302"
+  },
+  {
+    "name": "time-study",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "ls-trays",
+        568,
+        44,
+        364,
+        330
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ]
+    ],
+    "mapPct": 47.1,
+    "buttons": 12,
+    "tray": "time",
+    "tool": "inspect",
+    "time": "Your planet · Year 302"
+  },
+  {
+    "name": "game",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "sheet",
+        0,
+        219,
+        932,
+        155
+      ],
+      [
+        "ls-trays",
+        0,
+        0,
+        932,
+        374
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ]
+    ],
+    "mapPct": 41.9,
+    "buttons": 13,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 302"
+  },
+  {
+    "name": "game-study",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "sheet",
+        512,
+        44,
+        420,
+        323
+      ],
+      [
+        "ls-trays",
+        568,
+        44,
+        364,
+        330
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ]
+    ],
+    "mapPct": 42.1,
+    "buttons": 14,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 302"
+  },
+  {
+    "name": "why",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "ls-trays",
+        0,
+        0,
+        932,
+        374
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ],
+      [
+        "st-why",
+        0,
+        0,
+        932,
+        430
+      ]
+    ],
+    "mapPct": 0,
+    "buttons": 1,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 302",
+    "why": "Why?\nClose\nWHAT HAPPENED\nGoal reached · First life\n\ncause not recorded for this notice: nothing in the cause ledger was written for it when it happened.\n\nInferred from the planet's yearly record of the last 0 years: no cause was written down for this"
+  },
+  {
+    "name": "why-study",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "ls-trays",
+        568,
+        44,
+        364,
+        330
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ],
+      [
+        "st-why",
+        0,
+        0,
+        932,
+        430
+      ]
+    ],
+    "mapPct": 0,
+    "buttons": 1,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 302",
+    "why": "Why?\nClose\nWHAT HAPPENED\nGoal reached · First life\n\ncause not recorded for this notice: nothing in the cause ledger was written for it when it happened.\n\nInferred from the planet's yearly record of the last 0 years: no cause was written down for this"
+  },
+  {
+    "name": "close",
+    "view": "close",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "ls-trays",
+        0,
+        0,
+        932,
+        374
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ],
+      [
+        "fr-closeplay",
+        276,
+        143,
+        380,
+        143
+      ]
+    ],
+    "mapPct": 62.5,
+    "buttons": 6,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 302"
+  },
+  {
+    "name": "close-study",
+    "view": "close",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "ls-trays",
+        568,
+        44,
+        364,
+        330
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ],
+      [
+        "fr-closeplay",
+        276,
+        143,
+        380,
+        143
+      ]
+    ],
+    "mapPct": 62.5,
+    "buttons": 6,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 302"
+  },
+  {
+    "name": "cells",
+    "view": "cells",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "ls-trays",
+        0,
+        0,
+        932,
+        374
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ]
+    ],
+    "mapPct": 76.7,
+    "buttons": 5,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 302"
+  },
+  {
+    "name": "armed",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "ls-trays",
+        0,
+        0,
+        932,
+        374
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        313,
+        932,
+        117
+      ]
+    ],
+    "mapPct": 9.3,
+    "buttons": 13,
+    "tray": "time",
+    "tool": "raise",
+    "time": "Your planet · Year 302"
+  },
+  {
+    "name": "deep",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        932,
+        430
+      ],
+      [
+        "ls-trays",
+        0,
+        0,
+        932,
+        374
+      ],
+      [
+        "lstopl",
+        0,
+        0,
+        932,
+        44
+      ],
+      [
+        "ls-dock",
+        0,
+        373,
+        932,
+        57
+      ]
+    ],
+    "mapPct": 9.3,
+    "buttons": 12,
+    "tray": "time",
+    "tool": "inspect",
+    "time": "Your planet · 1.00 million years · Year 303"
+  }
+]

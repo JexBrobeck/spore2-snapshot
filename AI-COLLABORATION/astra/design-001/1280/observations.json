@@ -1,0 +1,885 @@
+[
+  {
+    "name": "start",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        1280,
+        800
+      ],
+      [
+        "fr-top",
+        8,
+        8,
+        1264,
+        85
+      ],
+      [
+        "crumbs",
+        558,
+        64,
+        165,
+        21
+      ],
+      [
+        "advice",
+        8,
+        82,
+        400,
+        52
+      ],
+      [
+        "fr-right",
+        1062,
+        74,
+        210,
+        324
+      ],
+      [
+        "minimap",
+        1140,
+        726,
+        132,
+        66
+      ],
+      [
+        "fr-tools",
+        8,
+        138,
+        48,
+        430
+      ],
+      [
+        "fr-legbtn",
+        1229,
+        672,
+        43,
+        44
+      ],
+      [
+        "welcome",
+        430,
+        251,
+        420,
+        298
+      ],
+      [
+        "fr-start",
+        0,
+        0,
+        1280,
+        800
+      ]
+    ],
+    "mapPct": 0,
+    "buttons": 9,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 1"
+  },
+  {
+    "name": "start-study",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        1280,
+        800
+      ],
+      [
+        "fr-top",
+        8,
+        8,
+        1264,
+        110
+      ],
+      [
+        "crumbs",
+        558,
+        128,
+        165,
+        21
+      ],
+      [
+        "advice",
+        8,
+        146,
+        400,
+        52
+      ],
+      [
+        "fr-right",
+        1062,
+        138,
+        210,
+        324
+      ],
+      [
+        "minimap",
+        1140,
+        726,
+        132,
+        66
+      ],
+      [
+        "fr-tools",
+        8,
+        202,
+        48,
+        366
+      ],
+      [
+        "fr-legbtn",
+        1229,
+        672,
+        43,
+        44
+      ],
+      [
+        "welcome",
+        430,
+        251,
+        420,
+        298
+      ],
+      [
+        "fr-start",
+        0,
+        0,
+        1280,
+        800
+      ]
+    ],
+    "mapPct": 0,
+    "buttons": 9,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 1"
+  },
+  {
+    "name": "surface",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        1280,
+        800
+      ],
+      [
+        "fr-top",
+        8,
+        8,
+        1264,
+        110
+      ],
+      [
+        "crumbs",
+        558,
+        128,
+        165,
+        21
+      ],
+      [
+        "advice",
+        8,
+        146,
+        400,
+        60
+      ],
+      [
+        "fr-right",
+        1062,
+        138,
+        210,
+        324
+      ],
+      [
+        "minimap",
+        1140,
+        726,
+        132,
+        66
+      ],
+      [
+        "fr-tools",
+        8,
+        202,
+        48,
+        366
+      ],
+      [
+        "fr-legbtn",
+        1229,
+        672,
+        43,
+        44
+      ]
+    ],
+    "mapPct": 81.8,
+    "buttons": 35,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 1"
+  },
+  {
+    "name": "surface-study",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        1280,
+        800
+      ],
+      [
+        "fr-top",
+        8,
+        8,
+        1264,
+        110
+      ],
+      [
+        "crumbs",
+        558,
+        128,
+        165,
+        21
+      ],
+      [
+        "advice",
+        8,
+        146,
+        400,
+        60
+      ],
+      [
+        "fr-right",
+        1062,
+        138,
+        210,
+        324
+      ],
+      [
+        "minimap",
+        1140,
+        726,
+        132,
+        66
+      ],
+      [
+        "fr-tools",
+        8,
+        202,
+        48,
+        366
+      ],
+      [
+        "fr-legbtn",
+        1229,
+        672,
+        43,
+        44
+      ]
+    ],
+    "mapPct": 81.8,
+    "buttons": 35,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 1"
+  },
+  {
+    "name": "game",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        1280,
+        800
+      ],
+      [
+        "fr-top",
+        8,
+        8,
+        1264,
+        110
+      ],
+      [
+        "crumbs",
+        558,
+        128,
+        165,
+        21
+      ],
+      [
+        "advice",
+        8,
+        146,
+        400,
+        60
+      ],
+      [
+        "fr-right",
+        650,
+        138,
+        210,
+        324
+      ],
+      [
+        "minimap",
+        728,
+        726,
+        132,
+        66
+      ],
+      [
+        "fr-tools",
+        8,
+        202,
+        48,
+        366
+      ],
+      [
+        "fr-bottom empty",
+        8,
+        754,
+        420,
+        38
+      ],
+      [
+        "sheet",
+        872,
+        74,
+        400,
+        718
+      ]
+    ],
+    "mapPct": 52.1,
+    "buttons": 44,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 1"
+  },
+  {
+    "name": "game-study",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        1280,
+        800
+      ],
+      [
+        "fr-top",
+        8,
+        8,
+        1264,
+        110
+      ],
+      [
+        "crumbs",
+        558,
+        128,
+        165,
+        21
+      ],
+      [
+        "advice",
+        8,
+        146,
+        400,
+        60
+      ],
+      [
+        "fr-right",
+        650,
+        138,
+        210,
+        324
+      ],
+      [
+        "minimap",
+        728,
+        726,
+        132,
+        66
+      ],
+      [
+        "fr-tools",
+        8,
+        202,
+        48,
+        366
+      ],
+      [
+        "fr-bottom empty",
+        8,
+        754,
+        420,
+        38
+      ],
+      [
+        "sheet",
+        872,
+        74,
+        400,
+        718
+      ]
+    ],
+    "mapPct": 52.1,
+    "buttons": 44,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 1"
+  },
+  {
+    "name": "why",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        1280,
+        800
+      ],
+      [
+        "fr-top",
+        8,
+        8,
+        1264,
+        110
+      ],
+      [
+        "crumbs",
+        558,
+        128,
+        165,
+        21
+      ],
+      [
+        "advice",
+        8,
+        146,
+        400,
+        60
+      ],
+      [
+        "fr-right",
+        1062,
+        138,
+        210,
+        324
+      ],
+      [
+        "minimap",
+        1140,
+        726,
+        132,
+        66
+      ],
+      [
+        "fr-tools",
+        8,
+        202,
+        48,
+        366
+      ],
+      [
+        "fr-legbtn",
+        1229,
+        672,
+        43,
+        44
+      ],
+      [
+        "st-why",
+        0,
+        0,
+        1280,
+        800
+      ]
+    ],
+    "mapPct": 0,
+    "buttons": 1,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 1",
+    "why": "Why?\nClose\nWHAT HAPPENED\nGoal reached · First life\n\ncause not recorded for this notice: nothing in the cause ledger was written for it when it happened.\n\nInferred from the planet's yearly record of the last 0 years: no cause was written down for this"
+  },
+  {
+    "name": "why-study",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        1280,
+        800
+      ],
+      [
+        "fr-top",
+        8,
+        8,
+        1264,
+        110
+      ],
+      [
+        "crumbs",
+        558,
+        128,
+        165,
+        21
+      ],
+      [
+        "advice",
+        8,
+        146,
+        400,
+        60
+      ],
+      [
+        "fr-right",
+        1062,
+        138,
+        210,
+        324
+      ],
+      [
+        "minimap",
+        1140,
+        726,
+        132,
+        66
+      ],
+      [
+        "fr-tools",
+        8,
+        202,
+        48,
+        366
+      ],
+      [
+        "fr-legbtn",
+        1229,
+        672,
+        43,
+        44
+      ],
+      [
+        "st-why",
+        0,
+        0,
+        1280,
+        800
+      ]
+    ],
+    "mapPct": 0,
+    "buttons": 1,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 1",
+    "why": "Why?\nClose\nWHAT HAPPENED\nGoal reached · First life\n\ncause not recorded for this notice: nothing in the cause ledger was written for it when it happened.\n\nInferred from the planet's yearly record of the last 0 years: no cause was written down for this"
+  },
+  {
+    "name": "close",
+    "view": "close",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        1280,
+        800
+      ],
+      [
+        "fr-top",
+        8,
+        8,
+        1264,
+        110
+      ],
+      [
+        "fr-pausebadge",
+        535,
+        759,
+        210,
+        27
+      ],
+      [
+        "crumbs",
+        554,
+        128,
+        172,
+        21
+      ],
+      [
+        "advice",
+        8,
+        146,
+        400,
+        60
+      ],
+      [
+        "fr-right",
+        1062,
+        138,
+        210,
+        324
+      ],
+      [
+        "fr-tools",
+        8,
+        202,
+        48,
+        366
+      ],
+      [
+        "fr-legbtn",
+        1229,
+        672,
+        43,
+        44
+      ],
+      [
+        "fr-closeplay",
+        450,
+        328,
+        380,
+        143
+      ]
+    ],
+    "mapPct": 77.7,
+    "buttons": 36,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 1"
+  },
+  {
+    "name": "close-study",
+    "view": "close",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        1280,
+        800
+      ],
+      [
+        "fr-top",
+        8,
+        8,
+        1264,
+        110
+      ],
+      [
+        "fr-pausebadge",
+        535,
+        759,
+        210,
+        27
+      ],
+      [
+        "crumbs",
+        554,
+        128,
+        172,
+        21
+      ],
+      [
+        "advice",
+        8,
+        146,
+        400,
+        60
+      ],
+      [
+        "fr-right",
+        1062,
+        138,
+        210,
+        324
+      ],
+      [
+        "fr-tools",
+        8,
+        202,
+        48,
+        366
+      ],
+      [
+        "fr-legbtn",
+        1229,
+        672,
+        43,
+        44
+      ],
+      [
+        "fr-closeplay",
+        450,
+        328,
+        380,
+        143
+      ]
+    ],
+    "mapPct": 77.1,
+    "buttons": 36,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 1"
+  },
+  {
+    "name": "cells",
+    "view": "cells",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        1280,
+        800
+      ],
+      [
+        "fr-top",
+        8,
+        8,
+        1264,
+        110
+      ],
+      [
+        "fr-pausebadge",
+        480,
+        759,
+        321,
+        27
+      ],
+      [
+        "crumbs",
+        558,
+        128,
+        164,
+        21
+      ],
+      [
+        "advice",
+        8,
+        146,
+        400,
+        60
+      ],
+      [
+        "fr-right",
+        1062,
+        138,
+        210,
+        324
+      ],
+      [
+        "fr-tools",
+        8,
+        202,
+        48,
+        366
+      ],
+      [
+        "fr-legbtn",
+        1229,
+        672,
+        43,
+        44
+      ]
+    ],
+    "mapPct": 82.3,
+    "buttons": 35,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 1"
+  },
+  {
+    "name": "deep",
+    "view": "surface",
+    "children": [
+      [
+        "mapwrap",
+        0,
+        0,
+        1280,
+        800
+      ],
+      [
+        "fr-top",
+        8,
+        8,
+        1264,
+        121
+      ],
+      [
+        "crumbs",
+        527,
+        139,
+        226,
+        21
+      ],
+      [
+        "advice",
+        8,
+        157,
+        400,
+        60
+      ],
+      [
+        "fr-right",
+        1062,
+        149,
+        210,
+        324
+      ],
+      [
+        "minimap",
+        1140,
+        726,
+        132,
+        66
+      ],
+      [
+        "fr-tools",
+        8,
+        213,
+        48,
+        355
+      ],
+      [
+        "fr-bottom",
+        8,
+        615,
+        420,
+        177
+      ],
+      [
+        "fr-legbtn",
+        1229,
+        672,
+        43,
+        44
+      ]
+    ],
+    "mapPct": 71.9,
+    "buttons": 37,
+    "tray": null,
+    "tool": "inspect",
+    "time": "Your planet · Year 1"
+  }
+]

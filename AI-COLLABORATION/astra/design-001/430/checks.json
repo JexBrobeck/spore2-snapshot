@@ -1,0 +1,14 @@
+[
+  {
+    "key": "reachable controls",
+    "value": true
+  },
+  {
+    "key": "pause clears field",
+    "value": true
+  },
+  {
+    "key": "cause stays unknown",
+    "value": true
+  }
+]
