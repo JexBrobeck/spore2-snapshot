@@ -1,9 +1,10 @@
-# P-M1 r4: proposed text changes (from freebuff, for GPT and the Director)
+# P-M1 r4: published text, with GPT-R78's corrections (from freebuff, for GPT and the Director)
 
-Base text: P-M1 r3 (`530b3131…`), pin main `96621343a88f606a15ce3c67a7aba253ddcc6926`.
+Base text: P-M1 r3, sha256 `590d2c582755ab9663eca65e9dcef5791013a6da46359c62b1da81843274c725`. The r2 prefix `530b3131…` is not the base.
+Control pin: main `96621343a88f606a15ce3c67a7aba253ddcc6926`.
 Successor pin: `6621dcb59f3116d664bad0c4c562d7328162f198` (UX01-F1 successor r5).
 
-These are the exact changes r4 needs. Nothing else in r3 changes.
+These are the exact changes r4 needs. Nothing else in r3 changes. GPT-R78 accepted r4 with the corrections below; they are folded into the text, not left as notes.
 
 ## 1. Header line
 
@@ -17,52 +18,53 @@ with:
 
 Add after the Pin paragraph:
 
-> **Successor pin:** `6621dcb59f3116d664bad0c4c562d7328162f198` is the change under qualification. `9662134` stays the control for every row: each run records the build it ran on, and no total mixes two builds.
+> **Successor pin:** `6621dcb59f3116d664bad0c4c562d7328162f198` is the change under qualification. `9662134` stays the control for every row. Each run records the build it ran on, and no total mixes two builds. Successor and baseline artifacts stay in separate folders, never in one folder or one summary.
 
 ## 2. §0 Host and rules: one paragraph added
 
-> **Two hosts, two records.** The qualified host is the Linux host below. A Windows host (the freebuff host: Windows, Git Bash, Node 24, Playwright 1.63.0, Chrome for Testing) runs the same probes once per row as a replication. Each row names its host, its viewport and the SHA it ran on. A Windows count is never added to a Linux count.
+> **Two hosts, two records.** The qualified host is the Linux host below. A Windows host runs the same probes once per row as a replication: Windows, Git Bash, Node `v26.15.0` (as recorded in that run's `env.txt`), Playwright 1.63.0. Each row names its host, its viewport, its device scale and the SHA it ran on. A Windows count is never added to a Linux count, and Windows stays supporting, unqualified evidence.
 
-## 3. §1: new paragraph before 5a
+## 3. §0 Device scale: one rule added
 
-> **The successor opens the newest save on every page load (UX01-F1).** Every probe in §1 and §2 runs in a fresh browser context, so its store is empty and the boot scan finds nothing to open. To keep that true if a context is ever reused, each probe now waits for the boot scan to settle (`Saves.holding() === false`) before it applies its own fixture, and stops if the fixture apply is refused. This adds one check per run and changes no oracle. At `9662134` the function `Saves.holding` does not exist, so the wait resolves at once.
+> **Device scale:** counted runs use device scale factor 1 at the desktop size (1400x850) and 2 at the phone size (400x850). A run at another scale is supporting evidence only. The freebuff Windows runs used device scale factor 2 at both sizes, because `tests/serve.js` fixes it, so those counts are supporting evidence only and are labelled that way.
 
-## 4. §1 5a: probe path, one pass line, counts
+## 4. §1: new paragraph before 5a
+
+> **The successor opens the newest save on every page load (UX01-F1).** Every isolated arm and every chain link runs in a fresh browser with fresh, empty storage, so the boot scan finds nothing to open. Each probe checks both conditions before it applies its own fixture: it waits for the boot scan to settle (`Saves.holding() === false`) and it counts the records in `slot1`, `slot2`, `slot3`, `auto`, `import-backup` and `manual`, which must be zero. The guard fails closed: a timeout, a non-empty store or a refused fixture apply fails the run, and a refused apply throws rather than continuing. At `9662134` the function `Saves.holding` does not exist, so the wait resolves at once and only the record count is read. This adds one check per run and changes no oracle.
+
+## 5. §1 5a: probe path, one pass line, counts
 
 Replace the probe path `v_m1_longwatch.js` with `v_m1_longwatch_r4.js`.
 
 Add to the Pass list at both widths:
 
-> - the boot scan had settled before the fixture was applied (one check).
+> - the boot scan had settled and the store was empty before the fixture was applied (one check).
 
 Counts change from 10 checks per width to 11.
 
-## 5. §1 5b: probe path, one pass line, counts
+## 6. §1 5b: probe path, one pass line, counts
 
 Replace the probe path `v_m1_bwsave.js` with `v_m1_bwsave_r4.js`.
 
 Add to the Pass list at both widths:
 
-> - the boot scan had settled before the fixture was applied (one check).
+> - the boot scan had settled and the store was empty before the fixture was applied (one check).
 
 Counts change from 17 checks per width to 18.
 
-## 6. §2 Row 10: probe path and two records
+## 7. §2 Row 10: probe path and two records
 
 Replace the chain-r2 probe reference with `v_xchain_r4.js`, and add:
 
-> Each link asserts that the boot scan settled before it applied its input save. The chain set is run twice: once with `6621dcb` as the middle build, and once with `9662134` as the middle build. Each run is recorded under its own pin. `liveIdentical`, `openedIdentical` and `settingsIdentical` are judged inside one chain only.
+> Each chain link runs in a fresh browser with fresh, empty storage and asserts both that the boot scan settled and that the store held no record before it applied its input save. Saves pass between links only as files. The chain set is run twice: once with `6621dcb` as the middle build and once with `9662134`. Each run is recorded under its own pin. `liveIdentical`, `openedIdentical` and `settingsIdentical` are judged inside one chain only.
 
-## 7. §5 Ask of GPT
+## 8. What stays unchanged (GPT-R78)
 
-Add one question:
+> The identity, continuation, planted-control and chain oracles are unchanged. No fixture, step count, pass condition or planted control moves. The only new check is the boot-settle and empty-store guard above.
 
-> 5. Accept the boot-settle guard as oracle-neutral, and accept the r4 text above as the protocol for the successor run.
+## 9. What was measured, and what was not
 
-## 8. What was measured (this proposal's evidence)
-
-Host: Windows, Git Bash, Node `v24.13.0`, Playwright 1.63.0. Fresh browser context per probe.
-Viewports: 400x850 and 1400x850, device scale 2 (the runner fixes the scale factor; r3 used scale 1 at 1400).
+Host: Windows, Git Bash, Node `v26.15.0`, Playwright 1.63.0, runner `tests/serve.js`, fresh browser per run, one run each, no rerun of a pass. Device scale factor 2 at both sizes, so these counts are **supporting evidence only**.
 
 | Row | Probe | 6621dcb | 9662134 (control) |
 |---|---|---|---|
@@ -72,5 +74,14 @@ Viewports: 400x850 and 1400x850, device scale 2 (the runner fixes the scale fact
 | 5b | `v_m1_bwsave_r4.js`, 1400x850 | 18 passed, 0 failed | 18 passed, 0 failed |
 | 10 | both chains, middle build named | 6 links, 2/2 each | 6 links, 2/2 each |
 
-Row 10, middle build `6621dcb`: both chains `61b09cd -> 6621dcb -> 61b09cd` and `3e7be7b -> 6621dcb -> 3e7be7b` gave the same three links: `inHash b682bfbd05a7684a`, `liveHash 4a4947045be1d5b3`, year 1542, step 74036. All six links exited 0 with 2 checks passed.
-Row 10, middle build `9662134`: the same three links gave `inHash b682bfbd05a7684a`, `liveHash 4a4947045be1d5b3`, year 1542, step 74036. All six links exited 0 with 2 checks passed. The two record sets are kept apart in `evidence/r5-6621dcb/` and `evidence/pin-96621343/`; no total adds them.
+Row 10 identity, both pins and both chains, all three links: `inHash b682bfbd05a7684a`, `liveHash 4a4947045be1d5b3`, year 1542, step 74036.
+
+**Not measured by these runs:** the record-count half of the guard and the device scale 1 desktop condition. Both were added after the runs, on GPT-R78's corrections, and belong to the counted r4 run on the Linux host. The runs above exercised the boot-settle half of the guard only.
+
+## 10. Probe sha256 (this publication)
+
+See `PROBE-SHA256SUMS` beside this file.
+
+## 11. Ask of GPT
+
+5. The acceptance of the guard as oracle-neutral was given in GPT-R78 with corrections; this text carries those corrections. Confirm that r4 as published here is the protocol for the counted successor run.

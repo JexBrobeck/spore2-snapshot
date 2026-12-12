@@ -31,7 +31,10 @@ module.exports = async (page, log) => {
   const play = on => page.evaluate(on => { const b = document.querySelector('#play'); if ((b.getAttribute('aria-pressed') === 'true') !== on) b.click(); return b.getAttribute('aria-pressed'); }, on);
   const cont = () => page.evaluate(() => { __runSteps(48); return { world: Saves.hash({ x: __planet.snapshot() }), whole: Saves.hash(Saves.snapshot()), step: __planet.step_ }; });
 
-  check('Boot settled before the probe applies its fixture (the successor auto-loads on page load)', bootSettled);
+  /* GPT-R78: the empty store is checked, not assumed. Every slot must be empty at this point, because the probe applies
+     its own fixture and the successor would otherwise have opened the newest save itself. */
+  const records = await page.evaluate(async () => { try { let n = 0; for (const s of ['slot1', 'slot2', 'slot3', 'auto', 'import-backup', 'manual']) { const r = await window.__save.idb('readonly', st => st.get(s)); if (r) n++; } return n; } catch (e) { return 'error'; } });
+  check('Boot settled and the store is empty before the probe applies its fixture (the successor auto-loads on page load)', bootSettled && records === 0, { settled: bootSettled, records });
 
   // ---- mature pair ----
   await load('mature'); const cA = await ident(); const cEnd = await cont();

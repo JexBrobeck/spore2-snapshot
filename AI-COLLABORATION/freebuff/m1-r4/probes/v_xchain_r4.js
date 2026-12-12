@@ -10,8 +10,11 @@ module.exports = async (page, log) => {
      its own input save, so it first waits for that boot scan to settle (Saves.holding() false on an empty store). At
      9662134 holding() does not exist, so the wait resolves at once. No oracle is changed. */
   const bootSettled = await page.waitForFunction(() => !window.Saves || !window.Saves.holding || window.Saves.holding() === false, null, { timeout: 30000 }).then(() => true, () => false);
-  if (bootSettled) { passed++; log('PASS boot settled before the chain link applied its save (the successor auto-loads on page load)'); }
-  else { failed++; log('FAIL boot did not settle before the chain link applied its save'); }
+  /* GPT-R78: the empty store is checked, not assumed. Every slot must be empty at this point, because each chain link
+     applies its own input save and the successor would otherwise have opened the newest save itself. */
+  const records = await page.evaluate(async () => { try { let n = 0; for (const s of ['slot1', 'slot2', 'slot3', 'auto', 'import-backup', 'manual']) { const r = await window.__save.idb('readonly', st => st.get(s)); if (r) n++; } return n; } catch (e) { return 'error'; } });
+  if (bootSettled && records === 0) { passed++; log('PASS boot settled and the store was empty before the chain link applied its save (the successor auto-loads on page load)'); }
+  else { failed++; log('FAIL boot did not settle or the store was not empty before the chain link applied its save — { settled: ' + bootSettled + ', records: ' + records + ' }'); }
   await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') === 'true') pl.click(); });
   const IN = process.env.IN, inText = fs.existsSync(IN) ? fs.readFileSync(IN, 'utf8') : null;
   const r = await page.evaluate(async ({ inText, fx }) => {

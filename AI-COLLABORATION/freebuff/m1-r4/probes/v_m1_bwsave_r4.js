@@ -19,7 +19,10 @@ module.exports = async (page, log) => {
      fixture, so it first waits for that boot scan to settle (Saves.holding() false on an empty store). At 9662134 holding()
      does not exist, so the wait resolves at once. No oracle is changed: this only orders the probe after the page's own boot. */
   const bootSettled = await page.waitForFunction(() => !window.Saves || !window.Saves.holding || window.Saves.holding() === false, null, { timeout: 30000 }).then(() => true, () => false);
-  check('Boot settled before the probe applies its fixture (the successor auto-loads on page load)', bootSettled);
+  /* GPT-R78: the empty store is checked, not assumed. Every slot must be empty at this point, because the probe applies
+     its own fixture and the successor would otherwise have opened the newest save itself. */
+  const records = await page.evaluate(async () => { try { let n = 0; for (const s of ['slot1', 'slot2', 'slot3', 'auto', 'import-backup', 'manual']) { const r = await window.__save.idb('readonly', st => st.get(s)); if (r) n++; } return n; } catch (e) { return 'error'; } });
+  check('Boot settled and the store is empty before the probe applies its fixture (the successor auto-loads on page load)', bootSettled && records === 0, { settled: bootSettled, records });
 
   /* Load the war-torn fixture, paused, and step whole years until the fight log holds a battle whose two settlements both still stand.
      The number of steps is returned so the control world can be brought to the same moment. */
