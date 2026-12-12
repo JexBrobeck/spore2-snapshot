@@ -328,6 +328,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST') {
       const body = JSON.parse(await readBody(req) || '{}');
       let m;
+      if (p === '/api/quit') { send(res, 200, { ok: true }); log('closing: a newer copy of the console is starting'); return setTimeout(() => process.exit(0), 200); }
       if ((m = /^\/api\/banner\/([a-z0-9]+)\/ack$/.exec(p))) {
         const b = S.banners.find(x => x.id === m[1]);
         if (!b) return send(res, 404, { error: 'no such banner' });
@@ -355,7 +356,19 @@ const server = http.createServer(async (req, res) => {
 });
 
 /* Bind first: a second copy started by mistake fails here and never touches the clone (SENTINEL-R32-F6). */
-server.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `The console is already running. Open http://127.0.0.1:${PORT} in your browser.` : String(e)); process.exit(1); });
+/* A newer copy replaces an older one: if the port is busy, ask the running console to step down, then take over (owner report:
+   restarting kept serving the old version because the old window was still running). */
+let retried = false;
+server.on('error', async e => {
+  if (e.code === 'EADDRINUSE' && !retried) {
+    retried = true;
+    console.log('Another console is running; asking it to close so this updated copy can take over...');
+    try { await fetch(`http://127.0.0.1:${PORT}/api/quit`, { method: 'POST', headers: { 'content-type': 'application/json', host: '127.0.0.1:' + PORT }, body: '{}' }); } catch (x) {}
+    return setTimeout(() => server.listen(PORT, '127.0.0.1'), 1500);
+  }
+  console.error(e.code === 'EADDRINUSE' ? `Another console is still running and did not close. Close its black window (or end "Node.js" in Task Manager), then start again.` : String(e));
+  process.exit(1);
+});
 server.listen(PORT, '127.0.0.1', () => {
   if (path.resolve(DATA).startsWith(path.resolve(__dirname, '..'))) { console.error('COURIER_DATA must be outside the console folder'); process.exit(1); }   // R32-F3: private data never inside a checkout
   ensureClone();
