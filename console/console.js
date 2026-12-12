@@ -504,7 +504,7 @@
       g.waiting.forEach(function (w) {
         var li = el('li');
         li.appendChild(el('div', 'itemId', w.id || '?'));
-        li.appendChild(el('div', 'itemMeta', 'from ' + (w.from || '?') + (w.time ? ' · ' + w.time : '') + (w.held ? ' · information only: goes automatically with this agent\'s next real message, no need to carry' : '')));
+        li.appendChild(el('div', 'itemMeta', 'from ' + (w.from || '?') + (w.time ? ' · ' + w.time : '') + (w.held ? ' · information only: the agent reads it on its next relay, no need to carry' : '')));
         if (w.link) {
           var bc = el('button', 'btn ghost small', 'Copy "You have mail"'); bc.type = 'button'; bc.dataset.label = bc.textContent;
           bc.addEventListener('click', function () { copyText('You have mail. Read it in full and reply in STRATA-002:\n' + w.link, bc); });

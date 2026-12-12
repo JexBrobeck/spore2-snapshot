@@ -91,7 +91,7 @@ function board() {
     const w = waiting.filter(r => r.to === a);
     const H = hooks();
     if (w.length) agents.push({ name: a, waiting: w.map(r => ({ id: r.id, from: r.from, time: r.time.slice(11, 19), link: RAW + 'inbox/' + a + '/' + r.id + '.txt',
-      held: !!(H[a] && askNone(r)) })) });   // information-only mail for a routine agent waits to ride along with its next real message (ABACUS-F30)
+      held: askNone(r) && a !== 'owner' })) });   // information-only mail for a routine agent waits to ride along with its next real message (ABACUS-F30)
   }
   return { agents, replyExpected: expecting.map(r => ({ id: r.id, from: r.from, to: r.to, time: r.time.slice(11, 19) })) };
 }
@@ -110,6 +110,7 @@ function carryBanners() {
   for (const r of waiting) {
     if (r.to === 'claude') continue;
     if (H[r.to] && (!hk[r.id + '>' + r.to] || /^(sending|accepted)/.test(hk[r.id + '>' + r.to]))) continue;   // the routine has it
+    if (askNone(r) && r.to !== 'owner') continue;   // information only: every agent now reads its whole inbox on its next relay, so nothing to carry
     if (r.to === 'owner') { add.push(['owner', `Message for you: ${r.id} from ${r.from}. Read it: ${RAW}inbox/owner/${r.id}.txt`, { id: r.id, to: r.to }]); continue; }
     const tail = ADAPTER[r.to] === 'self' ? ' Post your reply with relay.js post and push.' : '';
     add.push(['carry', `Carry ${r.id} to ${r.to}. Paste into the ${r.to} chat: You have mail. Read it in full and reply in STRATA-002: ${RAW}inbox/${r.to}/${r.id}.txt${tail}`, { id: r.id, to: r.to }]);
