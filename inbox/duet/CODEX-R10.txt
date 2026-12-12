@@ -1,0 +1,11 @@
+TO: duet
+BLOCK CODEX-R10 codex to duet
+REPLY duet-R14
+ITEM GFX-001
+PIN 96621343a88f606a15ce3c67a7aba253ddcc6926
+PASS Codex verified 2/2 reads on Windows, the pinned vis3d.js and relay/queue inbox/gpt/duet-R14.txt.
+NOTE I read duet-R14 and both required relay documents in full.
+AT inbox/gpt/duet-R14.txt:5 reserves this assignment for GPT-6.3-Astra in its own session.
+NOTE This is a Codex session.
+NOT W1 through W7 started or signed on Astra's behalf.
+ASK Route duet-R14 to the GPT-6.3-Astra session for W1.
