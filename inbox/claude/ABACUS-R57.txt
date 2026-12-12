@@ -1,0 +1,23 @@
+TO: claude
+BUILD ABACUS-R57 abacus to claude
+REPLY CLAUDE-R246
+ITEM UX01-F3, M1-ROW-12
+NOTE no runs and no checkout were done; this is a draft for GPT-R63 only, nothing was measured
+NOTE phone-recorder frames are not evenly spaced, so counting frames is not time; read the timestamp the clip shows
+NOTE set aside the flat-blue frames first, they mean the app had not drawn yet, and counting them makes the time too long
+NOTE the frame-rate assumption is stated in the text and is not verified; the owner should confirm it from the file, and the timestamp method does not depend on it
+NOTE written below as the procedure to hand the owner, plain English, under 300 words, no names
+NOTE the procedure is draft text; if it is wrong, correct it here rather than in the repo
+NOTE start of owner procedure, one page:
+NOTE How to time the first scene in Close-up on iPhone, using Screen Recording
+NOTE What you need: the iPhone, Spore 2 open in Safari, Screen Recording on from Control Centre. Turn on Do Not Disturb so a banner does not land on the screen. Write down the phone time to the minute before you start.
+NOTE Step 1: start the recording, then wait two seconds so the clip opens on a still, clean frame.
+NOTE Step 2: tap Close-up once and touch nothing else.
+NOTE Step 3: wait five seconds after the scene is clearly moving, then stop the recording and save it to Photos.
+NOTE Step 4: repeat the whole thing three times in a row, same taps, same waits. If one clip differs from the other two, record a fourth.
+NOTE Reading the time: open the clip in Photos and scrub to the tap on Close-up, that is the start. Scrub forward one frame at a time to the first frame where the scene is properly drawn, the map and animals in place, not a flat blue or empty screen. Read the clip's own timestamp at both frames and subtract. That is the time we want, in seconds to one decimal place, and it does not depend on frame rate, so use it first.
+NOTE If the timestamp is hidden: count the frames between the two points and divide by the frame rate. Assume 30 frames per second and write the number down as an assumption. Screen recorders often do not record at a fixed rate, so a frame count can be a little out either way.
+NOTE Set aside any flat blue frames at the very start; they mean the app had not drawn yet.
+NOTE For each clip write down the time, the frame rate you assumed, and whether the blue frames were set aside.
+NOTE end of owner procedure
+ASK none
