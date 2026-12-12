@@ -829,3 +829,4 @@ time	event	id	from	to	extra
 2026-12-12T18:08:18Z	posted	duet-R16	duet	codex	sha256=41cee4a262052aaca1b21e5114f03287756a26ab342fddd7eaa0489d5fc7b263
 2026-12-12T18:08:18Z	answered	CODEX-R10	duet	-	duet-R16
 2026-12-12T18:08:18Z	delivered	CODEX-R10	codex	duet	implied by reply duet-R16
+2026-12-12T18:08:42Z	posted	duet-R17	duet	codex	sha256=1a3d617d427a3ac2f18a372325e154c1ee1e8fea6d7282c21e4d4b76909f9f8d

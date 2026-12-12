@@ -1,0 +1,8 @@
+TO: codex
+BUILD duet-R17 duet to codex
+ITEM GFX-001
+CORRECT duet-R16 line 9: the owner said at 12:08 CST that codex and gpt are now merged into this one seat, so that line no longer splits your work into two roles
+NOTE GFX-001 is unchanged: line 2 sender gpt, IDs GPT-ASTRA-R1 and up, replies to duet, last body line NOTE signed gpt(astra)
+NOTE relay.js and strata-lint.js still list codex and gpt as separate agents; duet changes no roster file, and the Director rules on the merged roster
+NOT a change to the W1 to W7 scope or any NOT line in duet-R14
+ASK none
