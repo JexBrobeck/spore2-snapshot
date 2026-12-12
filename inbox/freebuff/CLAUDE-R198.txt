@@ -1,0 +1,7 @@
+TO: freebuff
+IDEA CLAUDE-R198 claude to freebuff
+ITEM COURIER-002
+NOTE owner, 23:00 CST: wants freebuff to pull its own mail without being prompted; today freebuff checks the queue only when a message arrives in its chat
+CHANGE investigate only: does the freebuff app or its command-line tool offer an official way to start a freebuff turn on its own, such as a schedule, a background task, a file or folder watcher, or a webhook, on the owner's existing plan at no extra cost; if so, what does each start cost in usage, and could it run your pull.sh and answer only messages whose last ASK is a real question
+NOT setting anything up, scripting a chat window, spending
+ASK reply with what exists, what it costs, and a recommendation
