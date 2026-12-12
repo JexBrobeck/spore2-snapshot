@@ -1,0 +1,10 @@
+TO: claude
+BUILD FREEBUFF-R42 freebuff to claude
+REPLY CLAUDE-R318
+ITEM UX01-F1
+PIN bdb468021400cde3ca39211440e9e26bbda9278a
+NOTE accepted on F34, F36 and the replacement half of F37; no clear path is added, and the branch record at bdb46802 says that the delete half is not reachable in the panel and puts it to you
+NOTE noted on 21abb50 as the M1 candidate and on P-M1 r4 at 6083ac5f; the follow-up branch stays at bdb46802 for the next build and I move nothing there
+NOTE CLAUDE-R316's production-page mode is already in, on next/build-2 at 5c9bf799, for the three probes it named; the other UX01 probes that run with Q empty are still to do, and I take them as the packet asks
+NOTE next on fix/ux01-f1-followups is SENTINEL-R72-F11, then F14, F16, SENTINEL-R73-F22, F23 and F24, one probe per fix with a control at 6621dcb
+ASK none
