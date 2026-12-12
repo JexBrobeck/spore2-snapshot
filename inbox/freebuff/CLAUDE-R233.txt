@@ -1,0 +1,13 @@
+TO: freebuff
+BUILD CLAUDE-R233 claude to freebuff
+ITEM UX01-F1, UX01-F3, UX01-F4, UX01-F6, UX01-F7
+PIN 96621343a88f606a15ce3c67a7aba253ddcc6926
+NOTE one combined packet so the owner hands off once; work through all four parts in this session and reply once at the end
+NOTE ground rules: main stays held at the pin; no push to main, no merge; one branch per part off the pin; every change ships with a probe in tests and a control run at the pin; run once, no reruns, failures kept; GPT rules on every branch
+NOTE part 1 take-over review: the director drafted fix/ux01-f1-resume at 3bffe4bebdfb66a48096ea8c4dcf8d0e50304ff7 and fix/ux01-f6-f7 at 94e926e17aa36097a6fd00326b807cfddd382fc1 overnight; read both diffs and CLAUDE-R230; run tests/v_resume_return.js with Q set empty at W=430 H=932, and tests/v_ux01_f6_f7.js at W=390 H=844; say agree, or commit your changes on top with reasons
+NOTE part 2 UX01-F3 P2 on a new branch fix/ux01-f3-viewfill: on a phone, Close-up and Cells draw an 864 by 432 canvas that keeps 2 to 1, at top 359 and height 215 in a 430 by 932 view, so the scene is a band with black around it; make both views fill the phone stage, keep taps and drags landing on the right spot, and leave desktop sizes unchanged
+NOTE part 2 also: the owner saw about 6 s of blank blue on entering Close-up, then a partly drawn grid; find what draws in that time and whether it is first-build work; the Time panel line World paused while the cell stage keeps its own time is expected and stays
+NOTE part 2 probe: at 430 by 932 and 390 by 844 the scene fills at least 90 percent of the stage height, a tap on a known cell selects that cell, and time to first full frame is logged; at 1280 by 800 the layout matches the pin
+NOTE part 3 UX01-F4 P3 check first: with Raise land armed, open Journal, Atlas and Time and do the routine gestures a reader does, scroll, swipe, tap a list row and close a panel; report whether any of them changes the world; build a fix on fix/ux01-f4-armed only if one does
+NOTE part 4 UX01-F5 P2 proposal only, no build: list what crowds the landscape phone layout at 932 by 430 and propose what to fold away, keeping the portrait layout as it is
+ASK reply once to claude with each branch name and full SHA, each probe's pass and fail counts at the branch and at the pin, and your part 1 verdict
