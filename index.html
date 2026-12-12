@@ -375,7 +375,7 @@ body.using3d #map { visibility: hidden; }
     <button id="earth" data-confirm="Tap again: reset this planet; autosave will then replace the waiting world">Reset to Earth-like</button>
     <button id="barren" data-confirm="Tap again: replace with a barren world; autosave will then replace the waiting world">New barren planet</button>
   </div>
-  <div class="fr-danger"><h3>Danger</h3><p>This cannot be undone. It replaces the planet you are playing, or the whole system around it.</p><div class="row"><button id="newp" data-danger="Replace this planet">New planet</button><button id="newsys" data-danger="Replace the whole system" data-danger-note="Completing this lets autosave replace the world that is waiting to be loaded.">New solar system</button></div></div>
+  <div class="fr-danger"><h3>Danger</h3><p>This cannot be undone. It replaces the planet you are playing, or the whole system around it.</p><div class="row"><button id="newp" data-danger="Replace this planet" data-danger-note="If a saved world is waiting to be loaded, autosave will then replace it.">New planet</button><button id="newsys" data-danger="Replace the whole system" data-danger-note="Completing this lets autosave replace the world that is waiting to be loaded.">New solar system</button></div></div>
   <div id="saves" class="sv"></div>
   <div id="savemsg" role="status" style="min-height:2.8em;font-size:13px;color:var(--muted)">Not saved yet. The game also saves itself every two minutes while it runs, and before anything that can't be undone.</div>
   <div id="clockmsg" style="height:2.8em;overflow:hidden;font-size:13px;color:var(--muted)">Life and culture need deep time. History needs it slower: the clock eases itself down when a people starts farming, and again at industry.</div>

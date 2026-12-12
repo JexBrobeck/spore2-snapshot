@@ -131,11 +131,16 @@ module.exports = async (page, log) => {
   ok(/could not be checked/.test(nostart.msg) && wroteNs === false, '?nostart runs the same scan and keeps the same hold');
   // 10. a write in flight across a reload, then a second tab of the game
   const before10 = await rec();
+  /* GPT-R70-F3: the record left after the reload must decode to one of the two legitimate worlds, compared in stored form:
+     the world that was in the autosave before, or the world the in-flight write was carrying */
+  const storedAuto = () => page.evaluate(async () => { const r = await window.__save.idb('readwrite', st => st.get('auto')); if (!r) return null; try { return window.Saves.hash((await window.Saves.open(r.bytes)).g); } catch (e) { return 'undecodable'; } });
+  const prior10 = await storedAuto();
+  const carried10 = await page.evaluate(async () => window.Saves.hash((await window.Saves.open(await window.Saves.encode(window.Saves.snapshot()))).g));
   const fired = page.evaluate(() => { const S = window.Saves; if (S.commitReplacement) S.commitReplacement('the probe'); return S.autosave('', true); }).catch(() => 'the page reloaded');
   await page.reload(); await ready(); await page.waitForTimeout(5000); await fired;
-  const after10 = await rec();
-  log('a write fired just before a reload:', JSON.stringify({ before: before10, after: after10 }));
-  ok(!!after10 && (same(before10, after10) || after10.when !== before10.when), 'a write in flight across a reload leaves one of the two records, never a torn third');
+  const after10 = await rec(), left10 = await storedAuto();
+  log('a write fired just before a reload:', JSON.stringify({ before: before10, after: after10, prior: prior10, carried: carried10, left: left10 }));
+  ok(!!after10 && !!left10 && (left10 === prior10 || left10 === carried10), 'a write in flight across a reload leaves exactly one of the two legitimate worlds, decodable, never a torn third');
   ok(await holdAfter('unreadable store before a second tab:', 'probeFailScan'), 'the hold stands again before the second tab');
   const p2 = await page.context().newPage(); await p2.goto(page.url()); await p2.waitForFunction(() => window.__save && window.Saves && window.__planet, null, { timeout: 60000 }).catch(() => {});
   await p2.waitForTimeout(3000);
@@ -145,7 +150,7 @@ module.exports = async (page, log) => {
   const told = await msg();
   log('a second tab of the game:', JSON.stringify({ second, wroteTab, afterTab }), '| first tab now says:', JSON.stringify(told));
   ok(!!second, 'a second tab of the game opens; there is no cross-tab lock, so the first tab cannot stop it writing (stated, not prevented)');
-  ok(/Another tab of this game wrote/.test(told), 'the waiting tab tells the player when another tab has written over the waiting record');
+  ok(/saved world changed while this tab was waiting/.test(told), 'the waiting tab tells the player when another tab has written over the waiting record');
   await p2.close();
   // 11. a confirmed New Planet releases the hold
   ok(await holdAfter('unreadable store before a new planet:', 'probeFailScan'), 'the hold stands again before the new planet');
