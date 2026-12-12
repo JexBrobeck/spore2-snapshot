@@ -3,7 +3,9 @@
 // Mature pair: control (never watched) and watched (Close-up 120 s, Cells 120 s, one Why? card), same fixture, same page, paused.
 // War-torn pair: control and watched (a battle replay to its end via the frame loop), selected exactly as v_battle_watch selects it.
 // Identity: whole save Saves.hash(Saves.snapshot()), world Saves.hash({x: snapshot}), RNG Saves.hash({x: rs}), step_.
-// Planted control (env PLANT=rng): the watched session advances the planetary RNG once while in Close-up; the probe must FAIL.
+// Planted controls: PLANT=rng, the watched mature session advances the planetary RNG once in Close-up, and the mature identity and
+// continuation checks must FAIL. PLANT=battle (GPT-R55-F2), the pre-AB-18 battleDone() writes are restored in the page before
+// the war-torn replay, and the replay identity check must FAIL on whole and world.
 'use strict';
 module.exports = async (page, log) => {
   let passed = 0, failed = 0;
@@ -48,7 +50,7 @@ module.exports = async (page, log) => {
     document.querySelector('.st-why .st-close')?.click(); await new Promise(r => setTimeout(r, 300));
     return { found: true, opened, closed: !ov || ov.hidden };
   });
-  check('One Why? card opened and closed', why.found && why.opened, why);
+  check('One Why? card opened and closed', why.found && why.opened && why.closed, why);   // GPT-R55-F2: both asserted
   const wB = await ident();
   check('Watching (mature) leaves whole save, world, RNG and step unchanged', JSON.stringify(wA) === JSON.stringify(wB), { before: wA, after: wB });
   const wEnd = await cont();
@@ -65,6 +67,11 @@ module.exports = async (page, log) => {
   await load('wartorn'); const o = await prepare(c.steps); const oB = await ident();
   check('War-torn pair reaches the same battle from the same identity', c.id != null && o.id === c.id && JSON.stringify(cB) === JSON.stringify(oB), { control: c, watched: o });
   if (c.id != null) {
+    if (PLANT === 'battle') await page.evaluate(() => {   /* v_battle_watch.js's negative control, verbatim: the pre-AB-18 writes */
+      window.battleDone = function () { if (!fight || fight.done) return; fight.done = true; const r = Battle.record(fight.B), Y = window.__planet.settlements.find(s => s.id === fight.Y); const P = window.__planet, L = P.battles || (P.battles = []);
+        L.push({ year: P.year, geo: P.geoYears || 0, name: fight.entry.name || `Battle of ${fight.entry.yn}`, a: r.a, b: r.b, winner: r.winner, leaderFell: r.a.leaderFell || r.b.leaderFell }); if (L.length > 60) L.splice(0, L.length - 60);
+        if (Y && Y.events) { Y.events.unshift({ year: P.year, geo: P.geoYears || 0, text: `The battle of ${fight.entry.yn}` }); if (Y.events.length > 12) Y.events.length = 12; } };
+    });
     await page.evaluate(id => window.__watchFight(id), o.id);
     const began = Date.now(); let end = null, lastT = -1, movedAt = began;
     for (;;) {
@@ -78,7 +85,7 @@ module.exports = async (page, log) => {
     check('The battle replay ran to its end through the frame loop', end === 'over', { end, battleTime: Math.round(lastT), wallMs: Date.now() - began });
     await page.evaluate(() => document.querySelector('#legend [data-townback]')?.click());
     const oA = await ident();
-    check('Watching the replay leaves whole save, world, RNG and step unchanged', JSON.stringify(oB) === JSON.stringify(oA), { before: oB, after: oA });
+    check('Watching the replay leaves whole save, world, RNG and step unchanged', JSON.stringify(oB) === JSON.stringify(oA), { before: oB, after: oA, differs: Object.keys(oB).filter(k => oB[k] !== oA[k]) });
     const oEnd = await cont();
     check('War-torn: watched 48-step continuation equals the never-watched one', JSON.stringify(cBEnd) === JSON.stringify(oEnd), { control: cBEnd, watched: oEnd });
   }

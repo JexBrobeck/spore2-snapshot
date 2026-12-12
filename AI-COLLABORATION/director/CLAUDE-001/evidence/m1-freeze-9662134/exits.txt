@@ -1,1 +1,3 @@
 5a w1400 exit 1
+5a w1400 plant-rng exit 1
+5a w400 exit 1

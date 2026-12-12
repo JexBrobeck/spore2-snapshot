@@ -1,0 +1,14 @@
+PASS Mature pair starts from the same identity — {"control":{"whole":"7f3efc06216676d3","world":"fc758abe930e317a","rng":"18c005fab329207a","step":7124,"year":148},"watched":{"whole":"7f3efc06216676d3","world":"fc758abe930e317a","rng":"18c005fab329207a","step":7124,"year":148}}
+FAIL Close-up animated for 120 s of wall clock (agents moved) — {"agents":13}
+FAIL Cells animated for 120 s of wall clock (stage time advanced) — {"from":0,"to":0}
+PASS One Why? card opened and closed — {"found":true,"opened":true,"closed":true}
+PASS Watching (mature) leaves whole save, world, RNG and step unchanged — {"before":{"whole":"7f3efc06216676d3","world":"fc758abe930e317a","rng":"18c005fab329207a","step":7124,"year":148},"after":{"whole":"7f3efc06216676d3","world":"fc758abe930e317a","rng":"18c005fab329207a","step":7124,"year":148}}
+PASS Mature: watched 48-step continuation equals the never-watched one — {"control":{"world":"503c5f57849eb360","whole":"f49b2b1f58f5e2f2","step":7172},"watched":{"world":"503c5f57849eb360","whole":"f49b2b1f58f5e2f2","step":7172}}
+PASS War-torn pair reaches the same battle from the same identity — {"control":{"steps":0,"id":1},"watched":{"steps":0,"id":1}}
+PASS The battle replay ran to its end through the frame loop — {"end":"over","battleTime":167,"wallMs":66989}
+PASS Watching the replay leaves whole save, world, RNG and step unchanged — {"before":{"whole":"77e2ade26d157b1b","world":"feb25c972c066e21","rng":"cadee34a44a4d290","step":21428,"year":446},"after":{"whole":"77e2ade26d157b1b","world":"feb25c972c066e21","rng":"cadee34a44a4d290","step":21428,"year":446}}
+PASS War-torn: watched 48-step continuation equals the never-watched one — {"control":{"world":"5f1e4652b3f1e48d","whole":"e042f9ace69fafeb","step":21476},"watched":{"world":"5f1e4652b3f1e48d","whole":"e042f9ace69fafeb","step":21476}}
+plant=none
+8 passed, 2 failed
+page errors: none
+runner: 8 passed, 2 failed (returned counts) — FAILED: 2 check(s) failed
