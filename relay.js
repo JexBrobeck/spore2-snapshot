@@ -74,7 +74,10 @@ function post(src) {
     rows.push({ time: now(), event: 'posted', id, from, to, extra: 'sha256=' + sha + (normalized ? ' normalized-from-paste' : '') + (exempt && lintOf(block).status !== 0 ? ' lint-exempt: ' + exempt.replace(/\s+/g, ' ') : '') });
     const rep = L.find(l => l.startsWith('REPLY '));
     if (rep) for (const r of rep.slice(6).split(',').map(s => s.trim()).filter(s => /-R\d+$|^[A-Z]+-[A-Z]*\d+/.test(s)).slice(0, 3))   /* SENTINEL-R34-F2: at most three */
-      rows.push({ time: now(), event: 'answered', id: r, from, to: '-', extra: id });
+      { rows.push({ time: now(), event: 'answered', id: r, from, to: '-', extra: id });
+        /* A reply proves the message reached its answerer: record the delivery if no one pressed Sent (the owner typed "relay" instead). */
+        const st = state().find(x => x.id === r && x.to === from);
+        if (st && !st.delivered) rows.push({ time: now(), event: 'delivered', id: r, from: st.from, to: from, extra: 'implied by reply ' + id }); }
     filed.push(`${id} -> inbox/${to}/${id}.txt`);
   }
   append(rows); board(); console.log(filed.join('\n'));
