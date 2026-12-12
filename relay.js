@@ -9,13 +9,14 @@
  *   node relay.js deliver <ID> [<to>]   mark a message delivered (the recipient has it)
  *   node relay.js board            rewrite BOARD.md (run automatically by post and deliver)
  *
- * Every message is stored byte-for-byte as posted (one TO block per file). A message whose REPLY line names
+ * Every message is stored with normalized LF line endings (one TO block per file). A message whose REPLY line names
  * earlier IDs (at most three) marks those IDs "answered" in the ledger. Nothing is ever deleted or rewritten; the ledger is
  * append-only (LEDGER.tsv: time, event, id, from, to, extra). Status is derived from the ledger.
  * post is the only way into the queue. Commit and push are done by the caller (see README.md): stage only the paths
  * post printed plus LEDGER.tsv and BOARD.md, never git add -A. The tool never touches the network.
  */
 const fs = require('fs'), path = require('path'), cp = require('child_process');
+const { replyIds, replyErrors } = require('./strata-lint');
 const ROOT = __dirname, LEDGER = path.join(ROOT, 'LEDGER.tsv');
 const AGENTS = 'owner claude gpt codex freebuff abacus sentinel duet scout sage clerk spark'.split(' ');
 // A seat is a recipient qualifier. The physical inbox and ledger key stay unchanged.
@@ -64,7 +65,10 @@ function post(src) {
     if (l2.status !== 0 && !exempt) die('strata-lint rejected the message(s); nothing was filed\n' + l2.stdout);
     text = t; normalized = true; lint = l2;
   }
-  const known = new Set(state().map(s => s.id + '|' + s.to)), rows = [], filed = [];
+  const errors = replyErrors(text, fs.existsSync(LEDGER) ? fs.readFileSync(LEDGER, 'utf8') : '');
+  if (errors.length) die('invalid REPLY; nothing was filed\n' + errors.join('\n'));
+  const current = state(), known = new Set(current.map(s => s.id + '|' + s.to));
+  const rows = [], filed = [], writes = [];
   for (const block of split(text)) {
     const L = block.split('\n').filter(l => l.trim() !== ''), address = L[0].slice(4).trim(), h = (L[1] || '').split(' '), id = h[1], from = h[2];   /* SENTINEL-R33-F1: blank lines never shift the header */
     if (!/^TO: /.test(L[0]) || !/^[A-Z]+ \S+ \S+ to \S+$/.test(L[1] || '')) die('block does not start with "TO: <agent>" then "<STAGE> <ID> <from> to <to>"');
@@ -74,18 +78,22 @@ function post(src) {
     if (known.has(id + '|' + to)) die(`${id} to ${to} is already in the queue; IDs never repeat`);
     if (fs.existsSync(path.join(ROOT, 'inbox', to, id + '.txt'))) die(`inbox/${to}/${id}.txt already exists outside the ledger; a message file is never overwritten`);
     const file = path.join(ROOT, 'inbox', to, id + '.txt');
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, block + '\n');
-    if (normalized) fs.writeFileSync(file.replace(/\.txt$/, '.as-pasted.txt'), raw);
+    known.add(id + '|' + to);
+    writes.push({ file, block });
     const sha = require('crypto').createHash('sha256').update(block + '\n').digest('hex');
     rows.push({ time: now(), event: 'posted', id, from, to, extra: 'sha256=' + sha + (astra ? ' seat=astra' : '') + (normalized ? ' normalized-from-paste' : '') + (exempt && lintOf(block).status !== 0 ? ' lint-exempt: ' + exempt.replace(/\s+/g, ' ') : '') });
     const rep = L.find(l => l.startsWith('REPLY '));
-    if (rep) for (const r of rep.slice(6).split(',').map(s => s.trim()).filter(s => /-R\d+$|^[A-Z]+-[A-Z]*\d+/.test(s)).slice(0, 3))   /* SENTINEL-R34-F2: at most three */
+    for (const r of replyIds(rep))
       { rows.push({ time: now(), event: 'answered', id: r, from, to: '-', extra: id });
         /* A reply proves the message reached its answerer: record the delivery if no one pressed Sent (the owner typed "relay" instead). */
-        const st = state().find(x => x.id === r && x.to === from);
+        const st = current.find(x => x.id === r && x.to === from);
         if (st && !st.delivered) rows.push({ time: now(), event: 'delivered', id: r, from: st.from, to: from, extra: 'implied by reply ' + id }); }
     filed.push(`${id} -> inbox/${to}/${id}.txt`);
+  }
+  for (const { file, block } of writes) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, block + '\n');
+    if (normalized) fs.writeFileSync(file.replace(/\.txt$/, '.as-pasted.txt'), raw);
   }
   append(rows); board(); console.log(filed.join('\n'));
 }
@@ -107,7 +115,7 @@ function board() {
   }
   const waiting = s.filter(x => x.delivered && asks(fs.readFileSync(path.join(ROOT, 'inbox', x.to, x.id + '.txt'), 'utf8')) && !x.answered.length);
   { /* SENTINEL-R44-F2: the board says when the tree holds something post did not write */
-    const ok = f => /^(README\.md|relay\.js|strata-lint\.js|LEDGER\.tsv|BOARD\.md|inbox\/[a-z]+\/\.keep|inbox\/[a-z]+\/[A-Za-z]+(-[A-Za-z0-9]+)+(\.as-pasted)?\.txt)$/.test(f);
+    const ok = f => /^(\.gitattributes|README\.md|relay-test\.cjs|relay\.js|strata-lint\.js|LEDGER\.tsv|BOARD\.md|inbox\/[a-z]+\/\.keep|inbox\/[a-z]+\/[A-Za-z]+(-[A-Za-z0-9]+)+(\.as-pasted)?\.txt)$/.test(f);
     const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(e => e.name === '.git' || e.name === 'node_modules' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name).split(path.sep).join('/')]);
     const posted = new Set(s.map(x => 'inbox/' + x.to + '/' + x.id + '.txt'));
     const files = walk('.').map(f => f.replace(/^\.\//, ''));

@@ -6,9 +6,38 @@
 const STAGES = 'IDEA SPEC BUILD PIN REVIEW ADMIT RUN ACCEPT LAND RECORD INVESTIGATE CHECK WATCH HOLD BLOCK FAIL'.split(' ');
 const VERBS = 'OWNER REPLY ITEM PIN BASE CHANGE PASS FAIL FIND FIX CLOSE CORRECT AT HASH PROOF ASK OPEN NOT AGREE DISAGREE NOTE'.split(' ');
 const AGENTS = 'owner claude gpt codex freebuff abacus sentinel duet scout sage clerk spark team'.split(' ');
+const fs = require('fs');
+const replyIds = line => line ? line.slice(6).replace(/ and \d+ more$/, '').split(',').map(id => id.trim()) : [];
+function replyErrors(text, ledger) {
+  const posted = new Map(), answered = new Set();
+  for (const row of ledger.split(/\r?\n/)) {
+    const [, event, id, from, to, extra] = row.split('\t');
+    if (event === 'posted') posted.set(id + '|' + to, /(?:^| )seat=astra(?: |$)/.test(extra || ''));
+    if (event === 'answered') answered.add(id + '|' + from);
+  }
+  const errors = [];
+  for (const [i, block] of text.replace(/\r\n/g, '\n').split(/\n(?=TO:)/).entries()) {
+    const lines = block.trim().split('\n').filter(l => l.trim());
+    const from = lines[1]?.trim().split(/\s+/)[2];
+    const astra = ['gpt', 'codex'].includes(from) && lines.includes('NOTE signed ' + from + '(astra)');
+    for (const line of lines.slice(2).filter(l => l.startsWith('REPLY '))) {
+      for (const id of replyIds(line)) {
+        const key = id + '|' + from;
+        if (!posted.has(key)) errors.push(`message ${i + 1}: REPLY ${id} was not posted to ${from}`);
+        else if (posted.get(key) && !astra) errors.push(`message ${i + 1}: REPLY ${id} was posted to ${from}(astra)`);
+        else if (answered.has(key)) errors.push(`message ${i + 1}: REPLY ${id} was already answered by ${from}`);
+        else answered.add(key);
+      }
+    }
+  }
+  return errors;
+}
+module.exports = { replyIds, replyErrors };
+if (require.main === module) {
 const text = require('fs').readFileSync(0, 'utf8').replace(/\r\n/g, '\n');
 const msgs = text.split(/\n(?=TO:)/).map(m => m.trim()).filter(Boolean);
-const out = [];
+const ledgerPath = process.argv[2];
+const out = ledgerPath ? replyErrors(text, fs.readFileSync(ledgerPath, 'utf8')) : [];
 msgs.forEach((m, i) => {
   const L = m.split('\n').filter(l => l.trim() !== ''), tag = `message ${i + 1}: `;
   const bad = (n, why) => out.push(`${tag}line ${n}: ${why}`);
@@ -37,3 +66,4 @@ msgs.forEach((m, i) => {
   if (['ADMIT', 'RUN', 'ACCEPT', 'LAND'].includes(h[1]) && !body.some(l => /^PIN [0-9a-f]{40}\b/.test(l))) bad(0, `${h[1]} messages need a full 40-character PIN`);
 });
 if (out.length) { console.log(out.join('\n')); process.exit(1); } else console.log(`clean: ${msgs.length} message(s)`);
+}
