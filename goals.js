@@ -64,13 +64,36 @@
   function fresh(on) { return { on: on !== false, done: {}, paid: {}, flags: {}, mem: {} }; }
   function planetKey() { const s = window.__sys && __sys(); if (!s) return 'p'; const b = s.system && s.system.bodies && s.system.bodies[s.cur]; return 'p' + (b ? (b.name || s.cur) : s.cur); }
   function grant(n, why) { if (window.__grant && window.__grant(n)) return n; return 0; }
+  /* UX01-F2: the cause a goal can really show is the cause the game wrote down when it happened — a cause-ledger entry.
+     Only such an entry is wired. A goal with no ledger entry keeps the truthful fallback ("cause not recorded for this
+     notice"): the yearly record can describe the thing the goal is about, but it does not say why life first appeared or
+     why a world became balanced, and a guessed cause would be worse than the honest sentence. The ledger's own kinds
+     decide: founded, wonder, learned, split, plague. */
+  function subjectOf(ms, P) {
+    if (!P || !ms || !window.Ledger || !P.ledger) return null;
+    const L = window.Ledger, ev = (f) => { const e = L.last(P, f); return e && e.id !== undefined && e.id !== null ? { type: 'event', id: e.id } : null; };
+    const one = (Arr, f) => (Arr || []).filter(f || (() => true))[0] || null;
+    switch (ms.id) {
+      case 'v.settle': return ev(x => x.k === 'founded');
+      case 'v.city': { const st = one(P.settlements, s => s.tier >= 3); return st ? ev(x => x.k === 'founded' && x.t === st.id) : null; }
+      case 'v.wonder': return ev(x => x.k === 'wonder');
+      case 'v.speech': return ev(x => x.k === 'learned' && x.d && x.d.skill === 'language');
+      case 'v.clean': return ev(x => x.k === 'learned' && x.d && x.d.skill === 'clean');
+      case 's.plague': return ev(x => x.k === 'plague');
+      case 'e.landfall': { const a = one(P.animals, x => x.land && x.parent); return a ? ev(x => x.k === 'split' && x.p === a.id) : null; }
+      case 'e.flier': { const a = one(P.animals, x => x.speed && x.speed.air > 0); return a ? ev(x => x.k === 'split' && x.p === a.id) : null; }
+      case 'e.brain': { const a = one(P.animals, x => x.L && x.L.brain >= 3); return a ? ev(x => x.k === 'split' && x.p === a.id) : null; }
+      default: return null; /* First life, a balanced world, a count, the player's own act: nothing was written down */
+    }
+  }
   function award(ms, quiet) {
     if (G.done[ms.id]) return;
     const P = window.__planet; G.done[ms.id] = { y: P ? Math.round(P.year) : 0, planet: planetKey() };
+    const sub = subjectOf(ms, P); /* UX01-F2: carried with the notice, so the Journal's Why? opens that subject */
     let got = 0; if (ms.major && !G.paid[ms.id]) { G.paid[ms.id] = 1; got = grant(MAJOR); }
     const path = PATHS.find(p => p.id === ms.path), whole = path.ms.every(x => G.done[x.id]);
     let pathGot = 0; if (whole && !G.paid['path:' + path.id]) { G.paid['path:' + path.id] = 1; pathGot = grant(PATH); }
-    if (!quiet && G.on && window.__banner) window.__banner(`Goal reached: ${ms.name}${got ? ` (+${got} energy)` : ''}${whole ? ` · the ${path.name} path is complete${pathGot ? ` (+${pathGot} energy)` : ''}` : ''}`, 'goal');
+    if (!quiet && G.on && window.__banner) window.__banner(`Goal reached: ${ms.name}${got ? ` (+${got} energy)` : ''}${whole ? ` · the ${path.name} path is complete${pathGot ? ` (+${pathGot} energy)` : ''}` : ''}`, 'goal', sub || null);
     if (!quiet && window.Saves && Saves.autosave) try { Saves.autosave('', true); } catch (e) {} /* build 53's promise: an autosave after a goal, never blocking */
     render();
   }
@@ -146,5 +169,5 @@
   window.addEventListener('spore2:lab', e => { const k = e.detail && e.detail.kind; if (k === 'switchoff' || k === 'seeds') { G.flags[k] = 1; check(); } });
   window.addEventListener('spore2:export', () => { G.flags.export = 1; check(); });
   setInterval(() => { if (!document.hidden && !(window.__fingerBusy && window.__fingerBusy())) check(); }, 2000);
-  window.Goals = { PATHS, ALL, check, open, setOn, state: () => JSON.parse(JSON.stringify(G)), load: g => { primed = false; G = g && typeof g === 'object' ? Object.assign(fresh(true), g) : fresh(true); setOn(G.on); render(); }, reset: on => { primed = false; G = fresh(on); setOn(G.on); }, MAJOR, PATH, issue, hold, release, settle, held, holdsOf };
+  window.Goals = { PATHS, ALL, subjectOf, check, open, setOn, state: () => JSON.parse(JSON.stringify(G)), load: g => { primed = false; G = g && typeof g === 'object' ? Object.assign(fresh(true), g) : fresh(true); setOn(G.on); render(); }, reset: on => { primed = false; G = fresh(on); setOn(G.on); }, MAJOR, PATH, issue, hold, release, settle, held, holdsOf };
 })();
