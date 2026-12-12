@@ -1,0 +1,32 @@
+pin 25 passed 8 failed [
+  'B version',
+  'B upload',
+  'B gpu bytes',
+  'B silhouette',
+  'C gpu bytes',
+  'D version',
+  'D upload',
+  'D silhouette'
+]
+candidate 33 passed 0 failed []
+missing 25 passed 8 failed [
+  'B version',
+  'B upload',
+  'B gpu bytes',
+  'B silhouette',
+  'C gpu bytes',
+  'D version',
+  'D upload',
+  'D silhouette'
+]
+color 25 passed 8 failed [
+  'B version',
+  'B upload',
+  'B gpu bytes',
+  'B silhouette',
+  'C gpu bytes',
+  'D version',
+  'D upload',
+  'D silhouette'
+]
+replacement 28 passed 5 failed [ 'B retained', 'B version', 'C retained', 'D retained', 'D version' ]

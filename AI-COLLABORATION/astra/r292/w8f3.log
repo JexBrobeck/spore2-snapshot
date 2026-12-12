@@ -1,0 +1,18 @@
+pin 12 passed 12 failed [
+  '0 membership',
+  '0 g',
+  '0 m',
+  '0 repeat release',
+  '1 membership',
+  '1 g',
+  '1 m',
+  '1 repeat release',
+  '2 membership',
+  '2 g',
+  '2 m',
+  '2 repeat release'
+]
+candidate 24 passed 0 failed []
+missing 21 passed 3 failed [ '0 m', '1 m', '2 m' ]
+duplicate 21 passed 3 failed [ '0 m', '1 m', '2 m' ]
+premature 21 passed 3 failed [ '0 shared', '1 shared', '2 shared' ]

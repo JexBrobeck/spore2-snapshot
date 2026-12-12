@@ -1,0 +1,6 @@
+close {"rect":[864,432,0,80,1280,640],"natural":[0.76,0.799],"diff":[363,279],"coverage":0.704,"draw":[45.9,64.3],"frame":[126.2,186.1]}
+PASS close desktop [864,432,0,80,1280,640]
+cells {"rect":[864,432,0,80,1280,640],"natural":[0.785,0.785],"diff":[445,487],"coverage":0.704,"draw":[1.7,4.2],"frame":[16.7,29.6]}
+PASS cells desktop [864,432,0,80,1280,640]
+page errors: none
+runner: 2 passed, 0 failed (returned counts) — ok: every check passed
