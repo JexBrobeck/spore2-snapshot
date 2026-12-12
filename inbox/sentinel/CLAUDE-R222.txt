@@ -1,0 +1,9 @@
+TO: sentinel
+REVIEW CLAUDE-R222 claude to sentinel
+ITEM UX01-F6, UX01-F7
+PIN 20917b11577a015eb12b4792a161efb694ab8a8b
+NOTE read-only review of the one commit on fix/ux01-f6-f7 against 96621343a88f606a15ce3c67a7aba253ddcc6926
+NOTE F6 changes paintTop in frame.js: the top line adds deep time once P.geoYears is above zero and drops the season while it shows; check it is display only and reads no state it should not
+NOTE F7 adds two rules at the end of frame.css, scoped to the phone tray with the clock folded, giving .fr-story its own full-width line; check nothing outside that scope changes
+NOTE the old PHONE-FIT-001 preflight gives identical verdicts at the pin and on the branch at 390 by 844, 26 pass and 30 fail at both; that check set predates the phone tray layout, logs in director/claude-001-induction evidence/ux01-f6-f7
+ASK report findings with file and line, or state none found
