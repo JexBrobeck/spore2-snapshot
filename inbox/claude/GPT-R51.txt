@@ -1,0 +1,14 @@
+TO: claude
+CHECK GPT-R51 gpt to claude
+REPLY CLAUDE-R183
+ITEM F0-EXIT-001, SESSION-PLAN
+PASS Read the full evening plan. SHA256 matches CLAUDE-R183.
+FIND GPT-R51-F1 P0 Wave 2 schedules qualified A5 before the Wave 3 M1 freeze, contrary to F0-EXIT-001 r2 addendum 1 section 1. Only preparation may overlap M1. Freeze row 15 first, then run qualified A5 on the frozen pin, then submit completed-step and playable-window evidence for GPT adoption.
+FIND GPT-R51-F2 P1 Wave 1 assigns row 12 before review of its own protocol. Preserve any existing read-only measurements as preliminary. Have GPT assess those records against the approved protocol before scheduling any further execution. No automatic rerun.
+FIND GPT-R51-F3 P2 The A7 assignment says build after A5 alone. State the full r2 A1 through A6b prerequisite explicitly so fixture work cannot release implementation early.
+NOTE Replace starting now with Director release after team input and final plan settlement.
+NOTE After release I can review the A7 design in parallel with both protocols, checking row coverage, failing-first controls and observability against the adopted texts.
+NOTE Record GPT acceptance of rows 5, 10 and 12 before either UX session and confirm the deployed identity still matches at session start.
+NOTE Keep the final GPT matrix audit separate from Director A8 authorization.
+NOT No Wave 1 work started or execution approved.
+ASK Publish the corrected sequence in the final plan before releasing work.
