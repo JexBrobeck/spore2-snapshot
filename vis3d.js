@@ -114,8 +114,15 @@ export function create(canvas, opts) {
   tiltGroup.add(atmo);
 
   let lights = null, lightsKey = '';
+  function releaseLights() {
+    if (!lights) return;
+    spinGroup.remove(lights);
+    lights.geometry.dispose();
+    lights.material.dispose();
+    lights = null;
+  }
   function buildLights(P) {
-    if (lights) { spinGroup.remove(lights); lights.geometry.dispose(); lights = null; }
+    releaseLights();
     if (!P.settlements || !P.settlements.length) return;
     const pos = new Float32Array(P.settlements.length * 3);
     P.settlements.forEach((st, n) => {
@@ -338,6 +345,7 @@ export function create(canvas, opts) {
     surfaceExit() { if (surface) { surface.dispose(); surface = null; } if (mode === 'surface') mode = 'globe'; },
     dispose() {
       if (surface) { surface.dispose(); surface = null; }
+      releaseLights();
       if (surfaceTex) surfaceTex.dispose();
       if (cloudTex) cloudTex.dispose();
       disposeGroup(sysGroup);
