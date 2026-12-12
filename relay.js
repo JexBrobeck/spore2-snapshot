@@ -87,7 +87,7 @@ function board() {
   for (const a of AGENTS) {
     const open = s.filter(x => x.to === a && !x.delivered);
     if (!open.length) continue;
-    md += `## ${a}: ${open.length} waiting\n\n`;
+    md += `## Waiting for ${a} to read: ${open.length}\n\n`;   /* SENTINEL-R42-F1: say whose mail it is */
     for (const x of open) md += `- ${x.id} from ${x.from} (${x.time}): ${base}inbox/${a}/${x.id}.txt\n`;
     md += '\n';
   }
