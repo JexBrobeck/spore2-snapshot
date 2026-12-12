@@ -132,6 +132,11 @@ async function fireHooks() {
       const u = H[r.to], key = r.id + '>' + r.to;
       if (!u || S.hooked[key]) continue;
       if (askNone(r)) continue;   // a message that asks for no reply never starts a paid run; it rides along with the next real one
+      /* One run at a time per agent: Abacus skips a fire while the routine's previous run is still going ("skipped: the previous
+         run is still going"), so wait until that agent has answered its last hooked message, or 15 minutes have passed. */
+      const busySince = Object.entries(S.hookedAt || {}).filter(([k]) => k.endsWith('>' + r.to)).map(([k, t]) => [k.split('>')[0], t])
+        .filter(([id, t]) => Date.now() - t < 15 * 60000 && !ledger().some(x => x.event === 'answered' && x.id === id));
+      if (busySince.length) continue;
       const infos = waiting.filter(x => x.to === r.to && x !== r && askNone(x) && !S.hooked[x.id + '>' + x.to]);
       if (!okHook(u)) { banner('hook', `The hook for ${r.to} is not a local Abacus hook address; it was not used.`); continue; }
       S.hooked[key] = 'sending'; save();   // persisted before the call: an uncertain send is never repeated (GPT-R47 F1)
@@ -142,7 +147,7 @@ async function fireHooks() {
       if (Buffer.byteLength(body) > 15000) body = JSON.stringify(Object.assign({}, base, { text: null, textBytes: Buffer.byteLength(text), textOmitted: 'too long for the hook; the message is complete and unchanged at the link and in git; read it there' }));   // never a cut-off message (SENTINEL-R40-F2)
       let code = 0; try { code = (await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body })).status; } catch (e) {}
       if (code === 202) {
-        S.hooked[key] = 'accepted'; save();
+        S.hooked[key] = 'accepted'; S.hookedAt = S.hookedAt || {}; S.hookedAt[key] = Date.now(); save();
         const p = await serial(() => publish(['deliver', r.id, r.to], undefined, `relay: ${r.id} delivered to ${r.to} (routine)`));
         if (!p.ok) banner('hook', `${r.to} accepted ${r.id}, but recording the delivery failed: ${p.why}`);
         for (const x of infos) {
