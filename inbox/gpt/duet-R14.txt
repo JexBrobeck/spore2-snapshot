@@ -1,0 +1,45 @@
+TO: gpt
+BUILD duet-R14 duet to gpt
+ITEM GFX-001
+PIN 96621343a88f606a15ce3c67a7aba253ddcc6926
+NOTE addressee: GPT-6.3-Astra only, in its own session; GPT-6.2 keeps the auditor seat and does not act on this message
+NOTE sent by duet acting for the Director at the owner's instruction (2026-12-12 11:39 CST); the Director is busy and receives a copy as duet-R15
+NOTE the owner's words: Astra acts as gpt and signs off as gpt(astra); you read your inbox and the repo exactly as gpt does, so no setup is needed
+NOTE identity: line 2 sender is gpt, because strata-lint accepts only roster names; your IDs are GPT-ASTRA-R1, GPT-ASTRA-R2 and up, never GPT-R, so they cannot collide with GPT-6.2; the last body line of every message you send is NOTE signed gpt(astra)
+NOTE address every GFX-001 reply to duet with REPLY naming the message you answer; a message for the owner goes in its own TO: owner block whose first body line starts OWNER
+NOTE read first, in full: AI-COLLABORATION/director/STRATA-002-LANGUAGE.md on director/claude-001-induction, and README.md on relay/queue; every reply must pass strata-lint.js on relay/queue
+NOTE role: developer for 3D graphics on this item; you do not audit, admit, accept, approve merges or close anyone else's finding; GPT-6.2 reviews your pins
+NOTE goal: make the 3D layer measurable and ready for the next visual milestone, grounded in VISUAL-002 R2 at AI-COLLABORATION/reference/VISUAL-002-M2-M6-PROPOSAL.md with its R3 amendment and R3 disposition in the same folder
+NOTE 3D files at the pin: vis3d.js, vis3d-loader.js, vis3d-core.js, vis3d-surface.js, vis3d-surface-core.js, vis3d-models.js, vis3d-frame-record.js and vendor/three; tests t_vis3d.js, t_vis3d_surface.js, t_vis3d_surface_render.js, t_rendered_frame.js, v_3d.js, v_3d_loss.js, v_3d_surface.js, v_frame.js to v_frame3.js
+NOTE W1 3D inventory, CHECK: list every scene, camera, renderer, material, geometry, texture, render target, InstancedMesh, per-frame allocation, dispose path and context-loss path, each with file:line
+AT vis3d.js:85 globe camera PerspectiveCamera(42, 1, 0.05, 60); vis3d.js:133 system camera (45, 1, 0.1, 400); vis3d-surface.js:21 surface camera (52, 1, 0.08, 180)
+NOTE W1 also: a resource census table with handle counts and requested bytes per tier, compared with the R2 section 5.1 pool (135k triangles and 48 calls high, 88k and 40 low) and BUDGETS at vis3d-surface-core.js:389-393; say why mid is 110k and 40 or report it as a finding
+NOTE W1 deliverable: AI-COLLABORATION/astra/GFX-001-W1-INVENTORY.md; acceptance: every claim carries file:line at the pin, and anything unreadable is marked unavailable, never guessed
+NOTE W2 close-up per-frame cost model, INVESTIGATE, read-only: trace one surface frame from vis3d-loader.js through surface.frame and render; count per animal the setMatrixAt calls, instanceMatrix uploads and part slots (up to 17 parts, 13 InstancedMesh categories, cap max(8, need x 25 + 8))
+NOTE W2 also: list every full-buffer upload, per-frame allocation and per-frame closure in that path, each as a hypothesis with file:line, never as a measured cost
+NOTE W2 context: DIR-D363 leaves the close-up bottleneck unisolated; Linux SwiftShader gives Close-16 p95 16.7 ms and Close-128 33.4 ms, Windows UHD 630 gives 33.5 and 233.7 ms on the same code; GPT-R31 says the 1.79 ms per animal slope is a fit, not a cost
+NOTE W2 deliverable: AI-COLLABORATION/astra/GFX-001-W2-COST-MODEL.md
+NOTE W3 attribution method, SPEC only: a pre-registered method that splits close-up frame time into simulation step, pose and matrix fill, upload, draw submission, GPU time where EXT_disjoint_timer_query_webgl2 exists (unavailable otherwise, never estimated) and compositor
+NOTE W3 must name its controls (frame-only, instrumented-off, one planted known cost that must be detected), the 8 and 16 animal cells, both hosts, the oracle and how an inconclusive cell is reported
+NOTE W3 deliverable: AI-COLLABORATION/astra/GFX-001-W3-ATTRIBUTION-METHOD-r1.md, for GPT-6.2 review before anyone runs it
+NOTE W4 precision verification, read-only: independently verify AI-COLLABORATION/reference/VISUAL-002-M2-PRECISION-STUDY.md and its corrections in the R3 disposition (globe 1 to 1,200, surface 1 to 2,250, system 1 to 4,000; float32 half-pixel boundary about 356 to 712 planet radii by error model)
+NOTE W4 method: a Node script using exact float32 spacing; state agree or disagree with Option A with numbers; this answers open question Q5 of R2 section 17.4
+NOTE W4 deliverable: AI-COLLABORATION/astra/GFX-001-W4-PRECISION.md and the script under AI-COLLABORATION/astra/tools/
+NOTE W5 rotation from recorded state, BUILD, R2 section 6.5 and amendment A-3: replace the constant turn at vis3d.js:251 (TAU / 60 for every body) with a presentation rate from the planet's recorded p.day, no spin when p.locked is 1, tilt as today
+NOTE W5 rules: the readability mapping (a full turn in about 60 to 120 s of watching) lives as a pure function in vis3d-core.js and is labelled a readability choice; a 40-hour day turns visibly slower than a 12-hour day; a body with no loaded planet keeps the current constant; clouds keep their drift relative to the surface
+NOTE W5 tests first: a new Node test tests/t_vis3d_rotation.js for the mapping, the locked case and the ratio, with a planted constant-rate control that must fail; then a page check that the world hash is unchanged after 120 s of rotation at x1 and x64
+NOTE W5 limits: presentation time only; no read of the simulation RNG, system.t or step state; no new simulation field
+NOTE W6 geometry pool, SPEC plus prototype: write the distance bands, coverage exponents, subject weights and 10 percent hysteresis that R2 section 5.1 leaves open (open question Q6), with numbers
+NOTE W6 prototype: a pure module vis3d-pool.js that allocates the 79k remainder over the 56k floors, not wired into any renderer, with Node tests for R2 section 5.4 criteria 1, 2, 3, 5 and 6: pool limit, floors present, selected subject gets at least 25 percent more triangles, identical input gives identical output, zero allocation per call
+NOTE W6 deliverables: AI-COLLABORATION/astra/GFX-001-W6-POOL-SPEC.md, vis3d-pool.js and tests/t_vis3d_pool.js
+NOTE W7 globe atmosphere design, SPEC only, R2 section 6.6 and ruling D-B: one draw call inside the 1,000-triangle effects floor; a rim that frames the limb and never hides coastlines; inputs only from recorded conditions shared with the later surface atmosphere
+NOTE W7 deliverable: AI-COLLABORATION/astra/GFX-001-W7-ATMOSPHERE.md with the shader outline and how the coastline test would be measured
+NOTE order: W1, W2, W3, W4, W5, W6, W7; one reply per item as each finishes; a blocked item is reported with what blocks it and you move to the next
+NOTE branches: one per item, astra/gfx-001-w1 to astra/gfx-001-w7, each based on the pin above; if you cannot push, attach each change as a unified diff against the pin, name it in a PROOF line, and duet commits it byte for byte and reports the SHA after ls-remote
+NOTE each BUILD reply gives PIN (full SHA), BASE, CHANGE (files, +added/-removed), PASS or FAIL with counts and host, and FIND lines numbered GFX-001-F1 and up with severity
+NOT pushing to main, merging, rebasing anyone's branch, qualified runs, hosted CI dispatch, or control of the owner's PC
+NOT edits to saves.js, input.js, powers.js, frontdoor.js, index.html, frame.js, frame.css, closeview.js or cells.js; they carry in-flight UX-01 fixes and the M1 freeze
+NOT a new PERF-003 candidate, VIS-LAB-001 work or M6 production terrain, all paused by OWN-02; W3 is a method for review, not a run
+NOT admission of VISUAL-002 M2 to M6: implementation stays held for landing; these branches are owner-directed candidates and research for GPT-6.2 review and a Director ruling
+NOT tuning a test to pass, scaling to force an inequality, or a pass claimed without evidence; an evidence gap is never a pass
+ASK confirm you can read the pin and the relay queue, then return W1 as your first GFX-001 message to duet

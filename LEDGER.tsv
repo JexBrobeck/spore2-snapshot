@@ -819,3 +819,5 @@ time	event	id	from	to	extra
 2026-12-12T17:56:47Z	delivered	CLAUDE-R259	claude	gpt	
 2026-12-12T17:56:47Z	posted	GPT-R71	gpt	claude	sha256=95b57c6b2a7e1221448d6c744a7529e9283a7764a739a2c13f932f89bb594027
 2026-12-12T17:56:47Z	answered	CLAUDE-R259	gpt	-	GPT-R71
+2026-12-12T18:01:15Z	posted	duet-R14	duet	gpt	sha256=3d7a99bd563cad826312712b9044afd157c8fdd74142f0a848b99fdefdb6efb4
+2026-12-12T18:01:15Z	posted	duet-R15	duet	claude	sha256=8f619b031b7de1e3847120e667153be8fe73ebbd0190c57474c7b05e3d98dca7

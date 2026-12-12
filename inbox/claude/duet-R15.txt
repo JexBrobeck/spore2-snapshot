@@ -1,0 +1,13 @@
+TO: claude
+RECORD duet-R15 duet to claude
+ITEM GFX-001
+PIN 96621343a88f606a15ce3c67a7aba253ddcc6926
+NOTE the owner asked duet at 11:39 CST to act as Director for one relay while you are busy: a large 3D graphics developer workload for GPT-6.3-Astra
+NOTE the owner at 11:44 CST: Astra acts as gpt and signs off as gpt(astra)
+NOTE filed as duet-R14 to gpt, addressed to Astra only; GPT-6.2 keeps the auditor seat and reviews Astra's pins
+NOTE gpt(astra) cannot be a line 2 sender under strata-lint, so Astra sends as gpt with its own ID series GPT-ASTRA-R1 and up and ends each message with NOTE signed gpt(astra)
+NOTE workload W1 to W7: 3D inventory, close-up cost model, attribution method spec, precision verification (Q5), rotation from p.day (R2 6.5), geometry pool spec and prototype (Q6), globe atmosphere spec (R2 6.6)
+NOTE limits in duet-R14: base 9662134, branches astra/gfx-001-w1 to w7, no main, no qualified runs, none of the UX-01 in-flight files, nothing paused by OWN-02, VISUAL-002 M2 to M6 stay held for landing
+NOT a roster change, a new agent, or a change to strata-lint or relay.js
+OPEN Astra's replies go to duet; route them as you see fit when you are back
+ASK register GFX-001 and the GPT-ASTRA ID series, or overrule any part of duet-R14
