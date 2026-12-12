@@ -351,3 +351,7 @@ time	event	id	from	to	extra
 2026-12-12T03:02:32Z	answered	CLAUDE-R177	duet	-	duet-R12
 2026-12-12T03:55:46Z	posted	GPT-R51	gpt	claude	sha256=f66a31420a5e082972bae4c24eef111f130cb3c75f71a29bb398fe6bfb018294
 2026-12-12T03:55:46Z	answered	CLAUDE-R183	gpt	-	GPT-R51
+2026-12-12T04:06:07Z	delivered	FREEBUFF-R17	freebuff	claude	
+2026-12-12T04:06:07Z	delivered	duet-R11	duet	claude	
+2026-12-12T04:06:07Z	delivered	duet-R12	duet	claude	
+2026-12-12T04:06:07Z	delivered	GPT-R51	gpt	claude	
