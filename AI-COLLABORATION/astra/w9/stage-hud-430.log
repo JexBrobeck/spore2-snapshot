@@ -1,0 +1,11 @@
+PASS edges at fit {"edges":["left","right"],"button":false,"id":8,"x":138.50096749328077,"text":"Where is the river?\nToward the hills","ok":true,"width":1864}
+PASS speech and gloss {"edges":["left","right"],"button":false,"id":8,"x":138.50096749328077,"text":"Where is the river?\nToward the hills","ok":true,"width":1864}
+PASS offscreen return offered {"edges":["left","right"],"button":true,"id":8,"x":-161.49903250671923,"text":"Where is the river?\nToward the hills","ok":true,"width":1864}
+PASS same subject centred {"edges":["left","right"],"button":false,"id":8,"x":214.99999093078077,"text":"Where is the river?\nToward the hills","ok":true,"width":1864}
+FAIL zoom labels upright {"edges":["left","right"],"button":false,"id":8,"x":214.99999093078077,"text":"Where is the river?\nToward the hills","ok":true,"width":1864}
+FAIL vertical crop cues {"edges":["left","right"],"button":false,"id":8,"x":214.99999093078077,"text":"Where is the river?\nToward the hills","ok":true,"width":1864}
+FAIL edge disappears at boundary {"edges":["left","right"],"button":false,"id":8,"x":214.99999093078077,"text":"Where is the river?\nToward the hills","ok":true,"width":1864}
+PASS Cells light label {"edges":["left","right"],"button":false,"id":8,"x":-71.80762625671923,"text":"light ↑","ok":true,"width":1864}
+PASS removed on exit "surface"
+page errors: none
+runner: 6 passed, 3 failed (returned counts) — FAILED: 3 check(s) failed
