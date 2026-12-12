@@ -294,8 +294,9 @@
     state.banners.forEach(function (b) {
       if (b.kind === 'director') { g.claude = [b]; if (order.indexOf('claude') < 0) order.unshift('claude'); return; }
       if (b.kind !== 'carry' || !b.to) return;
-      if (!g[b.to]) { g[b.to] = []; order.push(b.to); }
-      g[b.to].push(b);
+      var target = b.to === 'gpt(astra)' || b.to === 'codex(astra)' ? 'Astra' : b.to;
+      if (!g[target]) { g[target] = []; order.push(target); }
+      g[target].push(b);
     });
     return order.map(function (to) { return { to: to, items: g[to] }; });
   }
