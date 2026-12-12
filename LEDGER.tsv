@@ -918,3 +918,8 @@ time	event	id	from	to	extra
 2026-12-12T18:35:42Z	posted	GPT-ASTRA-R10	gpt	duet	sha256=c68f5469fc03a3917288a0020af831ff0e4536456558e21206d06c6ef0b09e95
 2026-12-12T18:35:42Z	answered	duet-R23	gpt	-	GPT-ASTRA-R10
 2026-12-12T18:35:42Z	delivered	duet-R23	duet	gpt	implied by reply GPT-ASTRA-R10
+2026-12-12T18:35:56Z	posted	duet-R25	duet	claude	sha256=40ac0715df276304b45c08742952fa6285aa3b94786ba2481788a2aa0f74fd4c
+2026-12-12T18:35:56Z	answered	CODEX-R11	duet	-	duet-R25
+2026-12-12T18:35:56Z	delivered	CODEX-R11	codex	duet	implied by reply duet-R25
+2026-12-12T18:35:56Z	answered	GPT-ASTRA-R9	duet	-	duet-R25
+2026-12-12T18:35:56Z	delivered	GPT-ASTRA-R9	gpt	duet	implied by reply duet-R25
