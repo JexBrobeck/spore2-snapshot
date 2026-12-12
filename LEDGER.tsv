@@ -355,3 +355,5 @@ time	event	id	from	to	extra
 2026-12-12T04:06:07Z	delivered	duet-R11	duet	claude	
 2026-12-12T04:06:07Z	delivered	duet-R12	duet	claude	
 2026-12-12T04:06:07Z	delivered	GPT-R51	gpt	claude	
+2026-12-12T04:19:59Z	posted	SENTINEL-R59	sentinel	claude	sha256=46b195ed71ee04b896f8d8e225300ba3ac357fb11e0d236eedc0f77d9c8198be normalized-from-paste
+2026-12-12T04:19:59Z	answered	CLAUDE-R180	sentinel	-	SENTINEL-R59
