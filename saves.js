@@ -572,7 +572,8 @@
   }
 
   /* fromBoot: boot's own load. defer: the caller (a backed import) ends the hold itself, only after its window has balanced. */
-  function apply(opened, label, fromBoot, defer) {
+  function apply(opened, label, fromBoot, defer, gen) {
+    if (gen !== undefined && gen !== choiceGen) return false; /* GPT-R73-F1: a stale choice applies nothing and says nothing */
     cancelImport();
     const g = opened.g; host().restoreGame(g); /* GPT-R61-F1: a restore that throws must not end the hold */
     /* GPT-R70-F2: the hold ends only when the whole load is done, goals and settings included. If those fail after the world
@@ -588,10 +589,12 @@
   }
   const loadLabel = (slot, rec) => slot === 'auto' ? 'the autosave from ' + ago(rec.meta.when) : (rec.meta.name || slotName(slot)) + ' from ' + ago(rec.meta.when);
   async function loadFrom(slot) {
-    choiceGen++; /* GPT-R71-F1: the player's choice starts at the tap, so boot work still in flight is stale from here on */
-    try { const r = await readSlot(slot); if (!r) { say(slot === 'auto' ? 'No autosave here yet.' : `${slotName(slot)} is empty.`); return false; }
-      return apply(r.opened, loadLabel(slot, r.rec)) !== false; }
-    catch (e) { say('Could not load: ' + e.message + '. Your world is unchanged.' + (resumeHold ? ' Your last world is still kept: open the Game tab and tap Load on it to try again, or start a new game.' : ''), 'warn'); return false; } /* the failed-choice recovery path: the hold stays and the player is told how to finish */
+    const mine = ++choiceGen; /* GPT-R71-F1: the player's choice starts at the tap, so boot work still in flight is stale from here on */
+    try { const r = await readSlot(slot);
+      if (choiceGen !== mine) return false; /* GPT-R73-F1: a later choice landed while this slot was being read; it owns the world, the hold and the status */
+      if (!r) { say(slot === 'auto' ? 'No autosave here yet.' : `${slotName(slot)} is empty.`); return false; }
+      return apply(r.opened, loadLabel(slot, r.rec), false, false, mine) !== false; }
+    catch (e) { if (choiceGen !== mine) return false; say('Could not load: ' + e.message + '. Your world is unchanged.' + (resumeHold ? ' Your last world is still kept: open the Game tab and tap Load on it to try again, or start a new game.' : ''), 'warn'); return false; } /* the failed-choice recovery path: the hold stays and the player is told how to finish */
   }
   /** Autosave: every 2 minutes while playing, and at moments that matter; at most once a minute for events, never with a message in the way. */
   function autosave(why, force) { if (!force && why && Date.now() - lastAuto < 60000) return Promise.resolve(false); return saveTo('auto', why, force); }
@@ -732,10 +735,10 @@
       return;
     }
     request.confirming = true;
-    choiceGen++; /* GPT-R71-F1: a confirmed import is the player's choice from here, through every await below */
+    const mine = ++choiceGen; /* GPT-R71-F1: a confirmed import is the player's choice from here, through every await below */
     if (withoutBackup) {
       /* the confirmed unbacked load: no window is open, so it takes no hold and writes no recovery copy */
-      const done = apply(request.opened, 'the world from ' + request.label);
+      const done = apply(request.opened, 'the world from ' + request.label, false, false, mine);
       $('svimp').hidden = true;
       if (done !== false) setTimeout(() => autosave('after loading a world file', true), 400); /* GPT-R71-F2: a partial load writes nothing */
       return;
@@ -779,7 +782,8 @@
           if (outcome === 'saved') {
             /* the transaction can also yield after promotion: the verified copy stays, and it holds the capture */
             if (!stillCurrent('before-replace')) outcome = 'stale-promoted';
-            else { phase = 'applying'; outcome = apply(request.opened, 'the world from ' + request.label, false, true) === false ? 'partial' : 'applied'; }
+            else if (choiceGen !== mine) outcome = 'stale-choice'; /* GPT-R73-F1: a later choice landed during the backup; it owns the world */
+            else { phase = 'applying'; outcome = apply(request.opened, 'the world from ' + request.label, false, true, mine) === false ? 'partial' : 'applied'; }
           }
         }
       }
@@ -788,7 +792,8 @@
       say('Could not ' + what + ': ' + ((error && (error.message || String(error))) || 'error') + '.', 'warn');
       outcome = phase === 'applying' ? 'failed-apply' : phase === 'capture' ? 'failed-capture' : 'failed';
     } finally { win.balanced = endWindow(win); }                        /* one finally: every exit gives both holds back, once each */
-    if (outcome === 'partial') { $('svimp').hidden = true; return; }   /* GPT-R71-F2: apply has said what is missing and kept protection; no delayed write */
+    if (outcome === 'partial') { $('svimp').hidden = true; return; }
+    if (outcome === 'stale-choice') { $('svimp').hidden = true; return; }   /* the newer choice owns the hold and the status; the recovery copy written above stays */   /* GPT-R71-F2: apply has said what is missing and kept protection; no delayed write */
     if (outcome === 'applied') {
       $('svimp').hidden = true;
       if (win.balanced === false) { resumeHold = true; say('Loaded, but the goal record could not be released. It stays still until the page reloads, so nothing can be paid twice. Autosave stays paused until then.', 'warn'); return; }   /* GPT-R71-F2: release only after a balanced window */

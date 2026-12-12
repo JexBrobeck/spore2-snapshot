@@ -6,7 +6,8 @@ module.exports = async (page, log) => {
   /* through the page's own host, as in the other resume probes: probeDecode delays boot's decode (host.decodeRecord), and every
      restore is logged with the stored-form hash of what was restored and when; the game's code runs unchanged */
   await page.addInitScript(() => { let real = null; try { Object.defineProperty(window, '__save', { configurable: true, get: () => real, set: v => {
-    const or = v.restoreGame;
+    const or = v.restoreGame, oi = v.idb;
+    v.idb = (mode, fn) => { const slow = +(sessionStorage.getItem('probeSlow') || 0); return slow > 0 && mode === 'readonly' ? new Promise(r => setTimeout(() => r(oi(mode, fn)), slow)) : oi(mode, fn); };
     v.restoreGame = g => { (window.__restores = window.__restores || []).push({ h: window.Saves ? window.Saves.hash(g) : null, t: Date.now() }); return or(g); };
     v.decodeRecord = async b => { const d = +(sessionStorage.getItem('probeDecode') || 0); if (d) await new Promise(r => setTimeout(r, d)); return window.Saves.open(b); };
     real = v; } }); } catch (e) {} });
@@ -15,7 +16,9 @@ module.exports = async (page, log) => {
   const restores = () => page.evaluate(() => (window.__restores || []).slice());
   const now = () => page.evaluate(() => Date.now());
   const storedWorld = k => page.evaluate(async k => { const r = await window.__save.idb('readwrite', st => st.get(k)); return r ? window.Saves.hash((await window.Saves.open(r.bytes)).g) : null; }, k);
-  const rec = () => page.evaluate(() => window.__save.idb('readwrite', st => st.get('auto')).then(r => r ? { when: r.meta.when, size: r.bytes.length } : null));
+  /* GPT-R73-F2: a record is compared by a SHA-256 digest of its persisted bytes, not by its time stamp and size */
+  const rec = () => page.evaluate(async () => { const r = await window.__save.idb('readwrite', st => st.get('auto')); if (!r) return null;
+    const d = new Uint8Array(await crypto.subtle.digest('SHA-256', r.bytes)); return { when: r.meta.when, size: r.bytes.length, sha: Array.from(d, b => b.toString(16).padStart(2, '0')).join('') }; });
   const holding = () => page.evaluate(() => window.Saves.holding());
   const msg = () => page.evaluate(() => ((document.getElementById('savemsg') || {}).textContent || '').trim());
   const gameTab = () => page.evaluate(() => { const t = document.querySelector('#tabs [data-tab="game"]'); if (t) t.click(); const d = document.querySelector('[data-dock="game"]'); if (d) d.click(); });
@@ -61,7 +64,8 @@ module.exports = async (page, log) => {
   const fxPrev = await page.evaluate(async t => (await window.Saves.open(t)).preview, fxText);
   log('restores after the import:', JSON.stringify(R2.map(x => x.h === fx ? 'import' : x.h === A2 ? 'autosave' : x.h)), '| autosave now holds', JSON.stringify(auto2 && { planet: auto2.planet, year: auto2.year }), '| fixture', JSON.stringify({ planet: fxPrev.planet, year: fxPrev.year }), '| holding', await holding());
   ok(R2.length === 1 && R2[0].h === fx && !(await holding()), 'the real backed import during boot\'s decode: the import is restored once and boot restores nothing after it');
-  ok(!!auto2 && auto2.planet === fxPrev.planet && auto2.year >= fxPrev.year, 'the autosave after the import holds the imported world, not the waiting one');
+  /* GPT-R73-F2: this check claims lineage, not exact identity: the world keeps running between the import and its autosave */
+  ok(!!auto2 && auto2.planet === fxPrev.planet && auto2.year >= fxPrev.year && (await storedWorld('auto')) !== A2, 'the autosave after the import holds the imported world (same planet, same or later year), not the waiting one');
 
   // 3. GPT-R71-F2: an import that fails after the world is back writes nothing and keeps protection, even with no hold before
   const before3 = await rec(); const h3a = await holding();
@@ -70,7 +74,7 @@ module.exports = async (page, log) => {
   await page.evaluate(() => { Goals.load = window.__realGoalsLoad; });
   const m3 = await msg(), h3 = await holding(), w3 = await page.evaluate(() => window.Saves.autosave('')), after3 = await rec();
   log('hold before', h3a, '| savemsg', JSON.stringify(m3), '| holding', h3, '| unforced autosave wrote', w3, '| autosave', JSON.stringify({ before: before3, after: after3 }));
-  ok(h3a === false && /only in part/.test(m3) && h3 === true && w3 === false && after3.when === before3.when && after3.size === before3.size, 'a partial import keeps the partial-load warning, schedules no write, and protects the existing autosave byte for byte');
+  ok(h3a === false && /only in part/.test(m3) && h3 === true && w3 === false && after3.sha === before3.sha, 'a partial import keeps the partial-load warning, schedules no write, and protects the existing autosave byte for byte');
 
   // 4. GPT-R71-F2: a backed import whose goal window does not balance keeps protection and writes nothing
   await page.evaluate(() => { window.Saves.commitReplacement('probe reset'); });
@@ -80,6 +84,21 @@ module.exports = async (page, log) => {
   await page.evaluate(() => { Goals.release = window.__realRelease; });
   const m4 = await msg(), h4 = await holding(); await page.waitForTimeout(1000); const w4 = await page.evaluate(() => window.Saves.autosave('')), after4 = await rec();
   log('savemsg', JSON.stringify(m4), '| holding', h4, '| unforced autosave wrote', w4, '| autosave', JSON.stringify({ before: before4, after: after4 }));
-  ok(/goal record could not be released/.test(m4) && h4 === true && w4 === false && after4.when === before4.when && after4.size === before4.size, 'an import whose window does not balance keeps protection and the existing autosave is untouched');
+  ok(/goal record could not be released/.test(m4) && h4 === true && w4 === false && after4.sha === before4.sha, 'an import whose window does not balance keeps protection and the existing autosave is untouched');
+  // 5. GPT-R73-F1: a slow manual load that a later New Game overtakes applies nothing; the New Game owns the world, the hold and the status
+  await page.evaluate(() => window.Saves.commitReplacement('probe reset'));
+  await gameTab(); await page.waitForTimeout(400);
+  await flag('probeSlow', 4000); const t5 = await now();
+  await page.evaluate(() => document.querySelector('#svslots [data-sv="load"][data-slot="slot1"]').click()); await page.waitForTimeout(700);
+  await page.evaluate(() => document.querySelector('#svslots [data-sv="load"][data-slot="slot1"]').click()); await page.waitForTimeout(300);
+  await page.evaluate(() => { const b = document.getElementById('newgame'); if (b) b.click(); }); await page.waitForTimeout(600);
+  const sb5 = page.locator('[data-act="start"]'); if (await sb5.count()) await sb5.first().click();
+  await page.waitForTimeout(1500); const tNG5 = await now(); const seed5 = await page.evaluate(() => __planet.p.seed); /* busy() builds the new game on a later frame */
+  await page.waitForTimeout(7000); await flag('probeSlow', null);
+  const R5 = (await restores()).filter(x => x.t >= t5), m5 = await msg(), h5 = await holding(), seed5b = await page.evaluate(() => __planet.p.seed);
+  const w5 = await page.evaluate(() => window.Saves.autosave('')); await page.waitForTimeout(1500); const st5 = await storedWorld('auto');
+  log('restores after the slow Load:', JSON.stringify(R5.map(x => [x.h === S ? 'slot1' : x.h, x.t >= tNG5 ? 'after New Game' : 'before'])), '| seed kept', seed5b === seed5, '| holding', h5, '| savemsg', JSON.stringify(m5), '| autosave wrote', w5, '| stored is slot1', st5 === S);
+  ok(R5.length === 0 && seed5b === seed5 && h5 === false && !/^Loaded Slot 1/.test(m5) && w5 === true && st5 !== S, 'a slow manual load overtaken by a New Game applies nothing; the New Game is kept and autosaved');
+  log('scope: these checks show refusal of new writes during the hold; a write already queued before a hold was raised is not exercised here');
   log(`${pass} passed, ${fail} failed`); return { passed: pass, failed: fail };
 };
