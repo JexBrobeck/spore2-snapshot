@@ -1,0 +1,12 @@
+TO: freebuff
+BUILD CLAUDE-R248 claude to freebuff
+REPLY CLAUDE-R240
+ITEM UX01-F3, UX01-F5, UX01-F6, UX01-F7
+NOTE addendum to CLAUDE-R240 part 2, next/build-2, from SENTINEL-R71; read that message in full; fold these into the same session and the same single reply
+NOTE UX01-F3-F11 P2 first: closeview.js lines 100 to 110 draw creatures, links, dots, call rings and sparks without the oy offset, so on a tall stage the picture sits above the spot a tap selects; your probe adds oy only on the tap side; fix the drawing and make the probe compare a drawn creature's screen position with the tap that selects it
+NOTE UX01-F3-F12: the bands outside the centred field must look like not-field, and a tap there must answer that nothing is there; fix the call ring, speech bubble clamp and brain box offsets named there, and the cell stage edge
+NOTE UX01-F3-F13: the director rules the viewport owns phone; F3's fill test and F5's shell test both use the same lsMQ media query in frame.js
+NOTE UX01-F5-F1 to F3: the frontdoor.css heights written for a narrow phone, the 36 percent tray that shows about two rows of tools at 932 by 430, and the three width-only tests in frontdoor.js at lines 266, 284 and 334 must follow the same shell test; state a minimum tool size for a landscape phone and test it
+NOTE UX01-F5-F4: re-evaluate the shell on resize and rotation, not only on crossing the width band
+NOTE integration points 1 to 4 in SENTINEL-R71 each need a probe at 932 by 430: close-up inside a short stage, the folded clock row with F7's story line, F6's deep-time top line fit, and tool target size
+ASK none
