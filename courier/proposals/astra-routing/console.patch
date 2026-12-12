@@ -1,0 +1,100 @@
+diff --git a/console/console.js b/console/console.js
+index 6708e14..fe925a4 100644
+--- a/console/console.js
++++ b/console/console.js
+@@ -294,8 +294,9 @@
+     state.banners.forEach(function (b) {
+       if (b.kind === 'director') { g.claude = [b]; if (order.indexOf('claude') < 0) order.unshift('claude'); return; }
+       if (b.kind !== 'carry' || !b.to) return;
+-      if (!g[b.to]) { g[b.to] = []; order.push(b.to); }
+-      g[b.to].push(b);
++      var target = b.to === 'gpt(astra)' || b.to === 'codex(astra)' ? 'Astra' : b.to;
++      if (!g[target]) { g[target] = []; order.push(target); }
++      g[target].push(b);
+     });
+     return order.map(function (to) { return { to: to, items: g[to] }; });
+   }
+diff --git a/courier/server.js b/courier/server.js
+index 3ed73ed..710fadf 100644
+--- a/courier/server.js
++++ b/courier/server.js
+@@ -67,6 +67,11 @@ function ledger() {
+   let t = ''; try { t = fs.readFileSync(path.join(REPO, 'LEDGER.tsv'), 'utf8'); } catch (e) {}
+   return t.split('\n').filter(Boolean).map(l => { const [time, event, id, from, to, extra] = l.split('\t'); return { time, event, id, from, to, extra: extra || '' }; });
+ }
++// A seat is a recipient qualifier. The physical inbox and ledger key stay unchanged.
++function recipient(r) {
++  return (r.to === 'gpt' || r.to === 'codex') && /^sha256=[a-f0-9]{64} seat=astra(?:\s|$)/.test(r.extra)
++    ? r.to + '(astra)' : r.to;
++}
+ function askNone(r) {   // only an explicit "ASK none" means no reply is expected (ABACUS-F13: a missing ASK still expects one)
+   try { const t = fs.readFileSync(path.join(REPO, 'inbox', r.to, r.id + '.txt'), 'utf8'); const a = t.split('\n').map(l => l.trim()).filter(l => /^ASK\b/.test(l)); return !!a.length && /^ASK\s+none\s*$/i.test(a[a.length - 1]); } catch (e) { return false; }   // same rule as relay.js asks(): last ASK line, exact
+ }
+@@ -87,13 +92,13 @@ function status() {
+ function board() {
+   const { waiting, expecting } = status();
+   const agents = [];
+-  for (const a of AGENTS.concat('owner')) {
+-    const w = waiting.filter(r => r.to === a);
++  for (const a of AGENTS.concat('owner', 'gpt(astra)', 'codex(astra)')) {
++    const w = waiting.filter(r => recipient(r) === a);
+     const H = hooks();
+-    if (w.length) agents.push({ name: a, waiting: w.map(r => ({ id: r.id, from: r.from, time: r.time.slice(11, 19), link: RAW + 'inbox/' + a + '/' + r.id + '.txt',
++    if (w.length) agents.push({ name: a, waiting: w.map(r => ({ id: r.id, from: r.from, time: r.time.slice(11, 19), link: RAW + 'inbox/' + r.to + '/' + r.id + '.txt',
+       held: askNone(r) && a !== 'owner' })) });   // information-only mail for a routine agent waits to ride along with its next real message (ABACUS-F30)
+   }
+-  return { agents, replyExpected: expecting.map(r => ({ id: r.id, from: r.from, to: r.to, time: r.time.slice(11, 19) })) };
++  return { agents, replyExpected: expecting.map(r => ({ id: r.id, from: r.from, to: recipient(r), time: r.time.slice(11, 19) })) };
+ }
+ 
+ /* One carry banner per undelivered item. Acknowledging it records "delivered" (the Owner says: I pasted it). */
+@@ -104,17 +109,17 @@ function carryBanners() {
+   const mail = waiting.filter(r => r.to === 'claude');
+   if (mail.length) {   /* Owner rule, 2026-12-11 15:06 CST: wake the Director only when every Director message has its reply */
+     if (!outstanding.length) add.push(['director', `Director has ${mail.length} message${mail.length > 1 ? 's' : ''} (${mail.map(r => r.id).join(', ')}). Every Director message is answered: tell the Director "relay".`, null]);
+-    else add.push(['hold', `Director mail is held (${mail.length} so far). Still waiting for replies to: ${outstanding.map(r => r.id + ' (' + r.to + ')').join(', ')}.`, null]);
++    else add.push(['hold', `Director mail is held (${mail.length} so far). Still waiting for replies to: ${outstanding.map(r => r.id + ' (' + recipient(r) + ')').join(', ')}.`, null]);
+   }
+   const H = hooks(), hk = S.hooked || {};
+   for (const r of waiting) {
+     if (r.to === 'claude') continue;
+-    if (H[r.to] && (!hk[r.id + '>' + r.to] || /^(sending|accepted)/.test(hk[r.id + '>' + r.to]))) continue;   // the routine has it
+-    if (LOCAL()[r.to] && (!hk[r.id + '>' + r.to] || /^(sending|accepted|running)/.test(hk[r.id + '>' + r.to]))) continue;   // the local agent has it
++    if (recipient(r) === r.to && H[r.to] && (!hk[r.id + '>' + r.to] || /^(sending|accepted)/.test(hk[r.id + '>' + r.to]))) continue;   // the routine has it
++    if (recipient(r) === r.to && LOCAL()[r.to] && (!hk[r.id + '>' + r.to] || /^(sending|accepted|running)/.test(hk[r.id + '>' + r.to]))) continue;   // the local agent has it
+     if (askNone(r) && r.to !== 'owner') continue;   // information only: every agent now reads its whole inbox on its next relay, so nothing to carry
+     if (r.to === 'owner') { add.push(['owner', `Message for you: ${r.id} from ${r.from}. Read it: ${RAW}inbox/owner/${r.id}.txt`, { id: r.id, to: r.to }]); continue; }
+-    const tail = ADAPTER[r.to] === 'self' ? ' Post your reply with relay.js post and push.' : '';
+-    add.push(['carry', `Carry ${r.id} to ${r.to}. Paste into the ${r.to} chat: You have mail. Read it in full and reply in STRATA-002: ${RAW}inbox/${r.to}/${r.id}.txt${tail}`, { id: r.id, to: r.to }]);
++    const tail = recipient(r) === r.to && ADAPTER[r.to] === 'self' ? ' Post your reply with relay.js post and push.' : '';
++    add.push(['carry', `Carry ${r.id} to ${recipient(r)}. Paste into the ${recipient(r)} chat: You have mail. Read it in full and reply in STRATA-002: ${RAW}inbox/${r.to}/${r.id}.txt${tail}`, { id: r.id, to: r.to, address: recipient(r) }]);
+   }
+   for (const [k, t] of add) want.add(k + '|' + t);
+   const before = S.banners.length;
+@@ -182,12 +187,13 @@ async function fireHooks() {
+       else { S.hooked[lk] = 'gave-up'; save(); banner('hook', `${lto} was cut off twice while working on ${lid}. Carry it to another agent, or tell the Director.`); }
+     }
+     for (const r of waiting) {
+-      if (LA[r.to] && !S.hooked[r.id + '>' + r.to] && !askNone(r) && !Object.values(localBusy).some(Boolean)) { startLocal(r.to, LA[r.to], r, waiting.filter(x => x.to === r.to && x !== r && askNone(x))); continue; }
++      if (recipient(r) !== r.to) continue; // manual Astra mail never goes to a base-agent hook
++      if (LA[r.to] && !S.hooked[r.id + '>' + r.to] && !askNone(r) && !Object.values(localBusy).some(Boolean)) { startLocal(r.to, LA[r.to], r, waiting.filter(x => recipient(x) === r.to && x !== r && askNone(x))); continue; }
+       const u = H[r.to], key = r.id + '>' + r.to;
+       if (!u || S.hooked[key]) continue;
+       if (askNone(r)) continue;   // a message that asks for no reply never starts a paid run; it rides along with the next real one
+       if (agentBusy(r.to)) continue;
+-      const infos = waiting.filter(x => x.to === r.to && x !== r && askNone(x) && !S.hooked[x.id + '>' + x.to]);
++      const infos = waiting.filter(x => recipient(x) === r.to && x !== r && askNone(x) && !S.hooked[x.id + '>' + x.to]);
+       if (!okHook(u)) { banner('hook', `The hook for ${r.to} is not a local Abacus hook address; it was not used.`); continue; }
+       S.hooked[key] = 'sending'; save();   // persisted before the call: an uncertain send is never repeated blindly (GPT-R47 F1)
+       const code = await postHook(u, r, infos, 1);
+@@ -443,8 +449,8 @@ const server = http.createServer(async (req, res) => {
+       }
+       if (p === '/api/banners') return send(res, 200, S.banners.filter(b => !b.acked).map(({ id, kind, text, time, carry }) => {
+         const o = { id, kind, text, time };
+-        if (carry && kind === 'carry') { o.to = carry.to; o.msgId = carry.id; o.link = RAW + 'inbox/' + carry.to + '/' + carry.id + '.txt'; o.self = ADAPTER[carry.to] === 'self'; }
+-        if (carry && kind === 'carry') { try { o.message = fs.readFileSync(path.join(REPO, 'inbox', carry.to, carry.id + '.txt'), 'utf8').replace(/\n+$/, ''); } catch (e) {} }   // full relay for the Copy message button
++        if (carry && kind === 'carry') { o.to = carry.address || carry.to; o.msgId = carry.id; o.link = RAW + 'inbox/' + carry.to + '/' + carry.id + '.txt'; o.self = ADAPTER[o.to] === 'self'; }
++        if (carry && kind === 'carry') { try { o.message = fs.readFileSync(path.join(REPO, 'inbox', carry.to, carry.id + '.txt'), 'utf8').replace(/\r\n/g, '\n').replace(/\n+$/, ''); } catch (e) {} }   // full relay for the Copy message button
+         return o;
+       }));
+       let m;
