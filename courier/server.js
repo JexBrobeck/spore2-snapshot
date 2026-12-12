@@ -212,6 +212,9 @@ function treeCheck() {
   const files = git(['ls-files', '-z']).split('\0').filter(Boolean);
   const stray = files.filter(f => !ok(f));
   const unledgered = files.filter(f => ok(f) && /^inbox\/[a-z]+\/[^/]+\.txt$/.test(f) && !f.endsWith('.as-pasted.txt') && !posted.has(f));
+  const before = S.banners.length;   // clear these warnings by themselves once the queue is clean again
+  S.banners = S.banners.filter(b => b.acked || !((!stray.length && b.text.startsWith('The queue has files that relay.js did not write')) || (!unledgered.length && b.text.startsWith('The queue has message files with no ledger entry'))));
+  if (S.banners.length !== before) save();
   if (stray.length) banner('git', `The queue has files that relay.js did not write: ${stray.slice(0, 4).join(', ')}${stray.length > 4 ? '…' : ''}. Tell the Director.`);
   if (unledgered.length) banner('git', `The queue has message files with no ledger entry: ${unledgered.slice(0, 4).join(', ')}. Tell the Director.`);
 }
