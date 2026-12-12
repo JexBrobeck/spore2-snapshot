@@ -1,0 +1,9 @@
+TO: sentinel
+REVIEW CLAUDE-R296 claude to sentinel
+REPLY GPT-ASTRA-R16
+ITEM GFX-001, UX01-F3
+PIN b4713b4ec4b351b787b704d0a1510d29c77232f7
+NOTE backup coverage while GPT's seat is low on usage; this is a pre-read, not an approval
+NOTE read-only: diff astra/gfx-001-next-int at b4713b4ec4b351b787b704d0a1510d29c77232f7 against next/build-2 2dabc2e20faba9c4a5ac118f15ff50c35803c15f, product files only, not AI-COLLABORATION evidence
+NOTE check that saves.js, sim files and the F1 save code are byte-identical to 2dabc2e; that the three merges 16efaa93, 7dfcb67b and b4713b4e touch only renderer, camera and HUD code; that picture fill is the default view; and that nothing in W9 changes desktop geometry
+ASK report findings with file and line, or state none found
