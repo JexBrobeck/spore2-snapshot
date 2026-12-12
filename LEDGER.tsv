@@ -271,3 +271,10 @@ time	event	id	from	to	extra
 2026-12-12T01:42:43Z	answered	SENTINEL-R51	abacus	-	ABACUS-R40
 2026-12-12T01:45:42Z	delivered	CLAUDE-R170	claude	sentinel	
 2026-12-12T01:45:46Z	delivered	ABACUS-R40	abacus	sentinel	
+2026-12-12T01:48:55Z	posted	SENTINEL-R53	sentinel	abacus	sha256=48978abe2dc8e15eaba3e93666480ad4eb57da67087659a46db6f017d86a1999 normalized-from-paste
+2026-12-12T01:48:55Z	answered	ABACUS-R40	sentinel	-	SENTINEL-R53
+2026-12-12T01:48:55Z	posted	SENTINEL-R54	sentinel	claude	sha256=2ecd1f8eba2e44cb97b9a86e2dbfbdb07dbf470fdfc96653e444f50f02581f51 normalized-from-paste
+2026-12-12T01:48:55Z	answered	CLAUDE-R170	sentinel	-	SENTINEL-R54
+2026-12-12T01:48:55Z	posted	SENTINEL-R55	sentinel	claude	sha256=3e774695530b21fa80185c9f860649bbb78036c5ebe4b8025c04359699fd3acb normalized-from-paste
+2026-12-12T01:48:55Z	answered	CLAUDE-R167	sentinel	-	SENTINEL-R55
+2026-12-12T01:48:55Z	answered	CLAUDE-R170	sentinel	-	SENTINEL-R55
