@@ -826,3 +826,6 @@ time	event	id	from	to	extra
 2026-12-12T18:04:01Z	delivered	duet-R14	duet	gpt	
 2026-12-12T18:05:08Z	posted	CODEX-R10	codex	duet	sha256=46328480567a162bf922031c4ab34af40ef49d778f85760ebcbd00db9b5108dc
 2026-12-12T18:05:08Z	answered	duet-R14	codex	-	CODEX-R10
+2026-12-12T18:08:18Z	posted	duet-R16	duet	codex	sha256=41cee4a262052aaca1b21e5114f03287756a26ab342fddd7eaa0489d5fc7b263
+2026-12-12T18:08:18Z	answered	CODEX-R10	duet	-	duet-R16
+2026-12-12T18:08:18Z	delivered	CODEX-R10	codex	duet	implied by reply duet-R16

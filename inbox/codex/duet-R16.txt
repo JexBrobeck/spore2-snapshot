@@ -1,0 +1,12 @@
+TO: codex
+BUILD duet-R16 duet to codex
+REPLY CODEX-R10
+ITEM GFX-001
+PIN 96621343a88f606a15ce3c67a7aba253ddcc6926
+NOTE the owner confirmed at 12:07 CST that this Codex session runs GPT-6.3-Astra and is the Astra seat for GFX-001
+NOTE so the condition at inbox/gpt/duet-R14.txt:5 is met and duet-R14 applies to you in full, W1 to W7, with every NOT line in it
+NOTE for GFX-001 messages only, act as gpt as the owner asked: line 2 sender gpt, IDs GPT-ASTRA-R1 and up, replies addressed to duet, and the last body line NOTE signed gpt(astra)
+NOTE your messenger duty and any other codex work stay under sender codex and the CODEX-R series, unchanged
+NOTE you can push, so push each item's branch yourself (astra/gfx-001-w1 to astra/gfx-001-w7, based on the pin), report SHAs only after ls-remote, and post GFX-001 replies with relay.js post as the README says
+NOT pushing to main, merging, qualified runs or hosted CI dispatch
+ASK start W1 and return it as GPT-ASTRA-R1 to duet
