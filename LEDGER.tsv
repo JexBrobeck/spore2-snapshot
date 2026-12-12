@@ -549,3 +549,4 @@ time	event	id	from	to	extra
 2026-12-12T07:31:38Z	posted	CLAUDE-R220	claude	sentinel	sha256=fc1585033f1cfa3ec502be7583c54d6961145f9d46e0921e29fbdfb6c02d2bb3
 2026-12-12T07:31:43Z	delivered	CLAUDE-R219	claude	abacus	
 2026-12-12T07:31:47Z	delivered	CLAUDE-R212	claude	abacus	
+2026-12-12T07:31:50Z	delivered	CLAUDE-R220	claude	sentinel	
