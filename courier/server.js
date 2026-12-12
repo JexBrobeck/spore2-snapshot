@@ -310,7 +310,7 @@ function sync() {
 }
 /* The queue should hold only the tools, the ledger, the board and message files. Anything else was added outside relay.js. */
 function treeCheck() {
-  const ok = f => /^(README\.md|relay\.js|strata-lint\.js|LEDGER\.tsv|BOARD\.md|inbox\/[a-z]+\/\.keep|inbox\/[a-z]+\/[A-Za-z]+-[A-Za-z0-9]+(\.as-pasted)?\.txt)$/.test(f);
+  const ok = f => /^(README\.md|relay\.js|strata-lint\.js|LEDGER\.tsv|BOARD\.md|inbox\/[a-z]+\/\.keep|inbox\/[a-z]+\/[A-Za-z]+(-[A-Za-z0-9]+)+(\.as-pasted)?\.txt)$/.test(f);
   const posted = new Set(ledger().filter(r => r.event === 'posted').map(r => 'inbox/' + r.to + '/' + r.id + '.txt'));
   const files = git(['ls-files', '-z']).split('\0').filter(Boolean);
   const stray = files.filter(f => !ok(f));
