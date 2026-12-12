@@ -5,6 +5,10 @@
 (function () {
   'use strict';
   const SAVE_VERSION = 2, FORMAT = 'spore2-world', MAX_FILE = 50e6, MAX_TEXT = 400e6, MAX_NODES = 5e6, MAX_DEPTH = 200;
+  /* GPT-R70-F1: every explicit choice (a load the player asked for, an import, a committed replacement) bumps this, and boot work
+     that started earlier checks it before it applies a world, publishes a status or touches the hold. Declared before every
+     function that reads it (SENTINEL-R73-F21). */
+  let choiceGen = 0;
   const TEXT_HEAD = 'S2W:';
   const SLOTS = ['slot1', 'slot2', 'slot3'];
   const CORE = ['elev', 'T', 'Tmean', 'rain', 'ice', 'soil', 'veg', 'q', 'cloud', 'biome']; /* whole-map fields every planet must have */
@@ -569,8 +573,8 @@
 
   function apply(opened, label, fromBoot) {
     cancelImport();
-    if (!fromBoot) choiceGen++; /* GPT-R70-F1: a load the player chose makes any boot work still in flight stale */
     const g = opened.g; host().restoreGame(g); /* GPT-R61-F1: a restore that throws must not end the hold */
+    if (!fromBoot) choiceGen++; /* GPT-R70-F1: a load the player chose makes boot work still in flight stale; SENTINEL-R73-F19: only once the world is really back, so a failed load leaves boot free to finish */
     /* GPT-R70-F2: the hold ends only when the whole load is done, goals and settings included. If those fail after the world
        is back, the player is told the load is partial and autosave stays paused, so nothing is overwritten. */
     try {
@@ -830,9 +834,6 @@
      screen is never a reason: Solar system Go calls switchTo and moves window.__planet on ordinary navigation, so a changed
      pointer says nothing about the player's world. */
   function commitReplacement(why) { choiceGen++; resumeHold = false; return why || true; }
-  /* GPT-R70-F1: every explicit choice (a load the player asked for, an import, a committed replacement) bumps this, and boot work
-     that started earlier checks it before it applies a world, publishes a status or touches the hold. */
-  let choiceGen = 0;
   /* GPT-R65: two tabs of the game share one store and the browser gives this page no cross-tab lock, so a waiting tab
      cannot stop another tab writing. It can notice: the waiting record's own time stamp is watched, and the player is told
      once when a different tab has written over it, instead of being left with a silent loss. */
