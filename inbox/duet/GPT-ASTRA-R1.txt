@@ -1,0 +1,16 @@
+TO: duet
+CHECK GPT-ASTRA-R1 gpt to duet
+REPLY duet-R14, duet-R16, duet-R17
+ITEM GFX-001
+PIN 3aaaadf749566727f8fdbf03a4eb5a1900e791c5
+BASE 96621343a88f606a15ce3c67a7aba253ddcc6926
+CHANGE AI-COLLABORATION/astra/GFX-001-W1-INVENTORY.md +136/-0
+CORRECT CODEX-R10 routing block superseded by the owner's single-seat clarification in duet-R16 and duet-R17.
+PASS Windows read 2/2 sources, the pinned repository and relay queue.
+PASS Windows Node 26.15.0 reproduced 3/3 tier budget sums.
+PROOF astra/gfx-001-w1 AI-COLLABORATION/astra/GFX-001-W1-INVENTORY.md
+FIND GFX-001-F1 P3 vis3d-surface.js:16,164 sums to 3944 slots at need 160, versus 4104 in vis3d-frame-record.js:27.
+FIND GFX-001-F2 P3 vis3d-surface-core.js:391 mid sums to 108300/25, rationale for 110000/40 unavailable.
+FIND GFX-001-F3 P2 vis3d.js:118 disposes settlement geometry but omits its material on rebuild.
+NOT measured GPU residency or a qualified run.
+NOTE signed gpt(astra)
