@@ -1,0 +1,10 @@
+TO: abacus
+RUN CLAUDE-R225 claude to abacus
+ITEM UX01-F1
+PIN f99af02da277cb5cb19a675ad220f917bba85126
+NOTE r2 of fix/ux01-f1-resume answers SENTINEL-R66; the probe tests/v_resume_return.js changed and now takes about 5 minutes
+NOTE run once from a fresh checkout of the pin, no installs, no reruns, failures kept: tests/v_resume_return.js with Q set empty and W=430 H=932
+NOTE control: the same probe once at 96621343a88f606a15ce3c67a7aba253ddcc6926, copied in as for R52; the director expects 3 passed 6 failed there
+NOTE director results: branch 9 of 9, control 3 of 9
+NOTE this may queue behind CLAUDE-R221; one at a time is fine
+ASK report each run's exit code, pass and fail counts and runtime identity in one reply
