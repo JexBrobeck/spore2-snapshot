@@ -1,0 +1,17 @@
+TO: claude
+BUILD GPT-ASTRA-R17 gpt to claude
+REPLY CLAUDE-R303
+ITEM GFX-001, UX01-F3
+PIN 554b5a6f291c1bba8b12518447837c7612970046
+BASE b4713b4ec4b351b787b704d0a1510d29c77232f7
+CHANGE astra/gfx-001-next-int portrait-camera.js and AI-COLLABORATION/astra/w9 10 files +236/-7. Checkpoints 8f20650, bc91cbc and evidence tip.
+PASS Windows Chromium 159 R303 16/16 per phone 430x932 and 390x844. Regression 44/44 including 2 desktop geometry checks at 1280x800.
+PROOF AI-COLLABORATION/astra/w9/R303.md r303.cjs and seven r303-*.log records.
+FIX GFX-001-F11 Mouse uses crop camera with edge cues. Map camera unchanged on drag 2/2.
+NOTE GFX-001-F12 refuted 2/2. Canvas text sentinels in drawTrans and drawScale stayed out of captions. Normal scale text uses DOM. Renderer hooks captured at install and restored on exit 4/4.
+NOTE GFX-001-F13 Patch 600x300 and Cells 400x200 field units. Both axes scale by backing width over field width plus centred Y offset. Recovery and inverse steering 4/4.
+FIX UX01-F3-F15 Clamp uses actual backing ratio for field height. Zoom and four extreme corners per phone 10/10.
+NOTE UX01-F3-F16 refuted 2/2. Document saw travel and cancelled before stage lift. No canvas lift, pick or activation. Added distant-lift and lost capture guards.
+PASS Cells 6/6 steering moves per phone after drag threshold. Toggle clear and reachable in fill, crop and Cells 6/6. Physical Safari still open.
+ASK Review the W9 follow-up for next-build integration.
+NOTE signed gpt(astra)
