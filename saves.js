@@ -452,6 +452,7 @@
 
   async function saveTo(slot, why, force) {
     if (slot === IMPORT_BACKUP) return false;
+    if (slot === 'auto' && resumeHold && heldWorldReplaced()) resumeHold = false; /* the player replaced the world on purpose (new game, new planet): it is theirs to save now */
     if (slot === 'auto' && resumeHold) { if (!saveTo.held || Date.now() - saveTo.held > 60000) { saveTo.held = Date.now(); say('Autosave is waiting: your last world is kept until you load it or start a new game.', 'warn'); } return false; } /* UX01-F1: a world from a past visit is waiting; nothing may overwrite its autosave until the player has it back or chooses otherwise */
     if (savesInFlight.size && slot === 'auto' && !force) return false;
     // Start the snapshot now. A pre-action autosave must capture the world before the action runs.
@@ -809,7 +810,11 @@
      no autosave is written, so the fresh world that opens first can never replace the only copy of the old one. */
   let resumeHold = true;
   function newestKey(found) { let best = null; for (const [k, r] of found) { const w = r && ((r.meta || r).when || 0); if (r && (!best || w > best[1])) best = [k, w]; } return best && best[0]; }
-  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button'); if (b && (IRREVERSIBLE.includes(b.id) || b.dataset.act === 'start')) resumeHold = false; }); /* a deliberate new world, after its own pre-action autosave was skipped */
+  /* The hold ends only when a load succeeds (apply) or when the world that opened beside a waiting save has actually been
+     replaced: a new game or a new planet puts new planet objects in the system. A tap that only opens a confirm, arms a
+     control or exports changes nothing here, and a change made in place to that same world keeps the hold. */
+  let heldWorld = null;
+  const heldWorldReplaced = () => { if (!heldWorld) return false; const now = host().livePlanets ? host().livePlanets() : []; return now.length !== heldWorld.length || now.some((p, i) => heldWorld[i] && p !== heldWorld[i]); };
   function boot() { if (!host() || !$('saves')) { setTimeout(boot, 200); return; } msgEl = $('savemsg'); build();
     (async () => { let found = [];
       try { for (const s of [...SLOTS, 'auto']) { const r = await get(s) || (s === 'slot1' ? await get('manual') : null); if (r) found.push([s, r]); } } catch (e) {}
@@ -817,7 +822,7 @@
       if (!key) { resumeHold = false; return; }
       const ok = await loadFrom(key);
       if (ok) { if (window.__banner) window.__banner('Welcome back: your world is where you left it', 'info'); }
-      else { resumeHold = true; say('Your last world is kept but could not open by itself. Open the Game tab and tap Load, or start a new game.', 'warn'); }
+      else { resumeHold = true; try { heldWorld = host().livePlanets ? host().livePlanets() : null; } catch (e) { heldWorld = null; } say('Your last world is kept but could not open by itself. Open the Game tab and tap Load, or start a new game.', 'warn'); }
     })();
   }
   api.saveTo = saveTo; api.loadFrom = loadFrom; api.autosave = autosave; api.snapshot = snapshot; api.refresh = refresh; api.check = check; api.apply = apply; api.exportWorld = exportWorld;
