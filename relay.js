@@ -94,6 +94,14 @@ function board() {
     md += '\n';
   }
   const waiting = s.filter(x => x.delivered && /ASK (?!none)/.test(fs.readFileSync(path.join(ROOT, 'inbox', x.to, x.id + '.txt'), 'utf8')) && !x.answered.length);
+  { /* SENTINEL-R44-F2: the board says when the tree holds something post did not write */
+    const ok = f => /^(README\.md|relay\.js|strata-lint\.js|LEDGER\.tsv|BOARD\.md|inbox\/[a-z]+\/\.keep|inbox\/[a-z]+\/[A-Za-z]+-[A-Za-z0-9]+(\.as-pasted)?\.txt)$/.test(f);
+    const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(e => e.name === '.git' || e.name === 'node_modules' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name).split(path.sep).join('/')]);
+    const posted = new Set(s.map(x => 'inbox/' + x.to + '/' + x.id + '.txt'));
+    const files = walk('.').map(f => f.replace(/^\.\//, ''));
+    const bad = files.filter(f => !ok(f)).concat(files.filter(f => ok(f) && /^inbox\/[^/]+\/[^/]+\.txt$/.test(f) && !f.endsWith('.as-pasted.txt') && !posted.has(f)));
+    if (bad.length) md += '## Files that relay.js did not write (tell the Director)\n\n' + bad.map(f => '- ' + f).join('\n') + '\n\n';
+  }
   if (waiting.length) { md += '## Delivered, reply expected\n\n'; for (const x of waiting) md += `- ${x.id} to ${x.to} (delivered ${x.delivered})\n`; md += '\n'; }
   fs.writeFileSync(path.join(ROOT, 'BOARD.md'), md);
 }

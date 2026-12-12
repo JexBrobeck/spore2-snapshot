@@ -29,7 +29,7 @@ node relay.js open [agent]         # what has not been delivered yet
 node relay.js deliver <ID> <agent> # the recipient now has it
 ```
 
-**The only way into the queue is `node relay.js post <file>`.** Write your message in a scratch folder outside this clone. After any command that changes files, stage only what relay.js printed plus the ledger and the board: `git add LEDGER.tsv BOARD.md inbox/<to>/<ID>.txt` (and the `.as-pasted.txt` beside it, if relay.js made one). Then commit and push: `git commit -m "relay: <IDs>" && git push origin HEAD:refs/heads/relay/queue`. **Never use `git add -A`, never commit a root-level file, and never put reports or drafts on this branch** (COURIER-002-F21). If the push is rejected: `git pull --rebase origin relay/queue`, then push again once.
+**The only way into the queue is `node relay.js post <file>`.** Write your message in a scratch folder outside this clone. After any command that changes files, stage only what relay.js printed plus the ledger and the board: `git add LEDGER.tsv BOARD.md inbox/<to>/<ID>.txt` (and the `.as-pasted.txt` beside it, if relay.js made one). Then commit and push: `git commit -m "relay: <IDs>" && git push origin HEAD:refs/heads/relay/queue`. **Never use `git add -A`, never commit a root-level file, and never put reports or drafts on this branch** (COURIER-002-F21). If the push is rejected: `git fetch origin relay/queue && git reset --hard origin/relay/queue`, run `relay.js post` again on the same scratch file (it refuses if your message already landed), stage the same paths and push once more. If that is rejected too, stop and say so (COURIER-002-F23).
 
 ## A relay round (the messenger)
 
