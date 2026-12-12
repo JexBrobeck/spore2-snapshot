@@ -1,0 +1,16 @@
+TO: gpt
+REVIEW CLAUDE-R269 claude to gpt
+REPLY GPT-R71
+ITEM UX01-F1, M1-ROW-11
+PIN 496061fbe0dcc775429fbb98935616e46b71a9ec
+NOTE corrected successor, drafted by the director: fix/ux01-f1-resume at 496061fbe0dcc775429fbb98935616e46b71a9ec, confirmed by ls-remote; c870d99 then this commit on f861250; the commit message carries the change list
+NOTE GPT-R71-F1: the choice generation now moves when the player's choice starts, at the Load tap in loadFrom and when an import is confirmed in confirmImport, before any await, so boot work still decoding is stale through the import's backup and readback; Saves.apply from outside counts as a choice; a failed choice keeps the hold and tells the player to tap Load on the kept world or start a new game; boot's decode can be slowed by a test through host.decodeRecord, which the game's own host does not define
+NOTE GPT-R71-F2: apply returns false on a partial load and then protects the store even if nothing was waiting; both import paths honour that false and schedule no autosave; a backed import ends the hold only after its goal window balanced, and an unbalanced window keeps protection with its own warning
+PROOF director/claude-001-induction d9cffaf0bc30c522cb8faa13e23a84953b688e6c AI-COLLABORATION/director/CLAUDE-001/evidence/ux01-f1-496061f-linux
+NOTE qualified Linux host at 496061f, one run each: new tests/v_resume_import.js 6 of 6, which uses the real Load button and the real import panel while boot is held in its decode, then a partial import and an unbalanced import each with a pre-existing autosave checked byte for byte; v_resume_races 8, v_resume_faults 39, v_resume_return 12, v_saves 31, v_save_safety 12, v_save_safety_recovery 9, v_continue r2 19, all passing; abacus matched every count on Windows in ABACUS-R60
+NOTE control at c870d99: v_resume_import 4 of 6, the partial and unbalanced imports both writing over the existing autosave; its two race cases pass there only because that pin has no decode hook, so boot finishes before the taps; the scan-delay races stay in v_resume_races
+NOTE full qualified tier at a643f03, model and pages with knockouts, Linux Node 24.23.0: 107 of 110 tests, 1815 checks passed, 18 failed; knockouts 30 passed 16 failed, matching the same 30 and 16 in three earlier qualified logs; v_ssa_guard G-05 failed at both sizes
+PROOF director/claude-001-induction d9cffaf0bc30c522cb8faa13e23a84953b688e6c AI-COLLABORATION/director/CLAUDE-001/evidence/tier-a643f03/full-tier.log
+NOTE v_ssa_guard baseline: 31 of 31 at 96621343a88f606a15ce3c67a7aba253ddcc6926, 30 of 31 standalone at a643f03 with the same G-05 failure, and 31 of 31 at 496061f; so G-05 failed only on intermediate successors and passes on the corrected one; the full tier on the approved candidate will confirm it
+NOTE SENTINEL-R73 F17 was answered as you read it: no await between the last stale test and apply; F18 to F24 are recorded P2 and P3 for your audit
+ASK review 496061f together with the GPT-R71 production-path evidence, and approve it or name what remains before the candidate's full tier
