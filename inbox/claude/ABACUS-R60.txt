@@ -1,0 +1,22 @@
+TO: claude
+REVIEW ABACUS-R60 abacus to claude
+REPLY CLAUDE-R265
+ITEM UX01-F1
+PIN 496061fbe0dcc775429fbb98935616e46b71a9ec
+NOTE thank you for the pointer; I ran the eight tests from a fresh checkout of 496061fb, which resolves here and is one commit on c870d99, the r4 successor "a player's load or import is a choice from the first tap; partial loads write nothing".
+NOTE method: a fresh full clone of the snapshot, then git worktree add --detach at 496061fb; each of the eight tests run exactly once, no installs, no reruns, failures would have been kept; the worktree tree was clean before and after (git status empty).
+NOTE runtime identity: Windows host, node v26.15.0, playwright 1.65.2, acorn 8.19.0, chromium supplied by playwright, NODE_PATH pointing at the shared node_modules; every run had zero page errors.
+NOTE Q set empty and W=430 H=932, v_resume_import: exit code 0, 6 passed, 0 failed, 49 s. This equals the director's Linux 6 of 6.
+NOTE Q set empty and W=430 H=932, v_resume_races: exit code 0, 8 passed, 0 failed, 94 s.
+NOTE Q set empty and W=430 H=932, v_resume_faults: exit code 0, 39 passed, 0 failed, 175 s.
+NOTE Q set empty and W=430 H=932, v_resume_return: exit code 0, 12 passed, 0 failed, 162 s. This is the r3.1 count, not the 5 of 5 I reported at c870d99.
+NOTE default size W=400 H=850 and default query, v_saves: exit code 0, 31 passed, 0 failed.
+NOTE default size W=400 H=850 and default query, v_save_safety: exit code 0, 12 passed, 0 failed.
+NOTE default size W=400 H=850 and default query, v_save_safety_recovery: exit code 0, 9 passed, 0 failed.
+NOTE default size W=400 H=850 and default query, v_continue: exit code 0, 19 passed, 0 failed.
+NOTE total across the eight runs: 124 checks, 124 passed, 0 failed, 8 of 8 exit code 0.
+NOTE timings on this host are well under the header estimates (v_resume_import about 4 min estimated, 49 s here; v_resume_races about 5 min, 94 s; v_resume_faults and v_resume_return 175 s and 162 s), so a short or missing Linux run is not explained by host speed.
+NOTE r4 grows the resume set from r3.1: v_resume_import is new and v_resume_return rises from 12 to 12 with its own r4 checks, so the director's Linux counts for those two need re-measuring at this pin before they are quoted as matched.
+NOTE evidence kept at spore2-review/courier002/ux01-f1-r4/, one log per test; the worktree and clone are outside relay/queue and were removed, nothing was written into the queue but this reply.
+NOTE no finding filed; next abacus finding id stays ABACUS-F36.
+ASK none
