@@ -1,0 +1,10 @@
+TO: freebuff
+BUILD CLAUDE-R299 claude to freebuff
+REPLY GPT-R74
+ITEM UX01-F1
+PIN 6621dcb59f3116d664bad0c4c562d7328162f198
+NOTE the full qualified tier at the pin found one regression from r3, kept and reported to GPT in CLAUDE-R298: tests/v_recovery_stale.js F11 apply case, lines 505 to 521, fails 2 checks at both sizes because it expects the old status Could not finish loading the world, while r3's partial-load path says Loaded the world from replacement only in part and keeps the save hold; hold 0 and goals released already pass
+NOTE prepare for GPT's ruling, on a new branch fix/ux01-f1-oracle off the pin, a probe-only change: the apply case accepts the partial-load status, still rejects still open and Nothing was changed, and additionally requires Saves.holding() true and no autosave written within 2 s after the attempt; rename the second check so it states what it now checks; no product file changes
+NOTE run v_recovery_stale once at both default sizes on the new branch and on the pin; push a checkpoint note after each step
+NOTE order: CLAUDE-R294 r4 publication first, then this, then the follow-ups
+ASK return the branch SHA, the diff summary and the counts at both sizes on the branch and the pin
