@@ -157,9 +157,20 @@ function sync() {
   if (r.status !== 0) { banner('git', 'Cannot reach GitHub: ' + String(r.stderr).trim().slice(0, 160)); return false; }
   const ff = git(['merge', '-q', '--ff-only', 'origin/' + BRANCH], { ok: true });
   if (ff.status !== 0) { banner('git', 'The local queue has diverged from GitHub. Nothing was overwritten. Tell the Director.'); return false; }
+  treeCheck();
   carryBanners();
   setImmediate(fireHooks);
   return true;
+}
+/* The queue should hold only the tools, the ledger, the board and message files. Anything else was added outside relay.js. */
+function treeCheck() {
+  const ok = f => /^(README\.md|relay\.js|strata-lint\.js|LEDGER\.tsv|BOARD\.md|inbox\/[a-z]+\/\.keep|inbox\/[a-z]+\/[A-Za-z]+-[A-Za-z0-9]+(\.as-pasted)?\.txt)$/.test(f);
+  const posted = new Set(ledger().filter(r => r.event === 'posted').map(r => 'inbox/' + r.to + '/' + r.id + '.txt'));
+  const files = git(['ls-files', '-z']).split('\0').filter(Boolean);
+  const stray = files.filter(f => !ok(f));
+  const unledgered = files.filter(f => ok(f) && /^inbox\/[a-z]+\/[^/]+\.txt$/.test(f) && !f.endsWith('.as-pasted.txt') && !posted.has(f));
+  if (stray.length) banner('git', `The queue has files that relay.js did not write: ${stray.slice(0, 4).join(', ')}${stray.length > 4 ? '…' : ''}. Tell the Director.`);
+  if (unledgered.length) banner('git', `The queue has message files with no ledger entry: ${unledgered.slice(0, 4).join(', ')}. Tell the Director.`);
 }
 
 /* Publish: run relay.js on top of the current remote, commit, push, verify with ls-remote.
