@@ -16,4 +16,5 @@ start "" cmd /c "timeout /t 3 >nul & start http://127.0.0.1:7700/"
 echo Checking for console updates...
 git fetch -q origin tools/courier-002 && git checkout -q -B tools/courier-002 origin/tools/courier-002
 "%NODEBIN%" courier\server.js
-pause
+rem Stay open only if something went wrong, so the message can be read. A copy replaced by a newer one just closes.
+if errorlevel 1 pause
