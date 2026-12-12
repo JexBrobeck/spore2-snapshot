@@ -138,9 +138,6 @@ module.exports = async (page, log) => {
     ok(dive.view === 'close', 'zooming in from the map still reaches the close-up', { steps: dive.steps });
     ok(dive.firstSceneMs !== null && dive.firstSceneMs < 6000, 'the close-up shows its scene well inside the 6 s the Owner saw', { firstSceneMs: dive.firstSceneMs });
     log('art built during the zoom-in', JSON.stringify(await page.evaluate(() => window.__artT)));
-    // the patch steps while the world plays, so pause first: otherwise the animal is elsewhere by the time the finger lands
-    await page.evaluate(() => { const p = document.getElementById('play'); if (p.getAttribute('aria-pressed') === 'true') p.click(); });
-    await page.waitForTimeout(700);
     // a tap on a known animal on this land patch must select that animal (a young world has no animal on it yet, so put
     // three of an existing animal species into the patch here; the same call the game uses, and it touches the planet not at all)
     const live = await page.evaluate(() => {
