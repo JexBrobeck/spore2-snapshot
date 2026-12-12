@@ -473,8 +473,15 @@
       loadBoard(); loadHistory();
     }).catch(function (e) {
       $('sayBtn').disabled = false;
-      $('sayHint').textContent = 'Send failed: ' + e.message;
-      pushBanner('send-failed', 'Send to ' + name + ' failed: ' + e.message);
+      var hint = clear($('sayHint'));
+      hint.appendChild(el('span', null, 'Not filed: ' + e.message + ' '));
+      if (/strata-lint|STRATA|header line|this pane is/.test(e.message)) {   // one click to send the problem back to the agent (owner request)
+        var ask = 'Your reply was not filed. The relay check said:\n' + e.message.replace(/^relay: /, '') +
+          '\nResend the whole reply with only that fixed. Keep every other word, use only STRATA-002 verbs (NOTE, PASS, FAIL, FIND, FIX, CLOSE, AGREE and the rest on the page), and no markdown.';
+        var rb = el('button', 'btn small', 'Copy "please resend" for ' + name); rb.type = 'button'; rb.dataset.label = rb.textContent;
+        rb.addEventListener('click', function () { copyText(ask, rb); });
+        hint.appendChild(rb);
+      }
     });
   }
 
