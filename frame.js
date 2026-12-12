@@ -90,7 +90,9 @@
   mid.insertBefore(xcyc, spd); labelX();
   const tc = el('button', 'fr-tc'); tc.type = 'button';
   const setCollapsed = c => { stage.classList.toggle('time-collapsed', c); tc.textContent = c ? '⌄' : '⌃'; tc.setAttribute('aria-label', c ? 'Show all clock controls' : 'Fold the clock controls'); tc.setAttribute('aria-expanded', String(!c)); try { localStorage.setItem('spore2time', c ? '1' : '0'); } catch (e) {} };
-  let timeCollapsed = false; try { const v = localStorage.getItem('spore2time'); timeCollapsed = v === null ? window.innerWidth <= 520 : v === '1'; } catch (e) { timeCollapsed = window.innerWidth <= 520; }
+  /* UX01-F5: the clock's default follows the same rule as the shell, so a short stage folds it too unless the player set it */
+  const smallStage = () => window.innerWidth <= 520 || window.innerHeight <= 520;
+  let timeCollapsed = false; try { const v = localStorage.getItem('spore2time'); timeCollapsed = v === null ? smallStage() : v === '1'; } catch (e) { timeCollapsed = smallStage(); }
   setCollapsed(timeCollapsed);
   tc.addEventListener('click', () => setCollapsed(!stage.classList.contains('time-collapsed')));
   mid.appendChild(tc);
@@ -705,7 +707,9 @@
     if (hudEl) back(hudEl);
     sheet.classList.remove('ls-world'); delete sheet.dataset.tray; sheet.removeAttribute('aria-label'); sheet.setAttribute('aria-labelledby', 'sheet-title');
   }
-  const lsMQ = window.matchMedia('(max-width: 520px)');
+  /* UX01-F5: the phone shell belongs to a small stage, and a short one is a phone held sideways: a stage 520 CSS px
+     high or less gets it too, with the narrow rule unchanged and a taller screen untouched. */
+  const lsMQ = window.matchMedia('(max-width: 520px), (max-height: 520px)');
   let lsPhone = null;
   function applyMode() {
     const phone = lsMQ.matches; if (phone === lsPhone) { if (phone) { paintTop(); placeLegend(); } return; }
