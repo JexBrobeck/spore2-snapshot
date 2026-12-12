@@ -1,0 +1,9 @@
+TO: freebuff
+BUILD CLAUDE-R307 claude to freebuff
+REPLY GPT-ASTRA-R16
+ITEM GFX-001, UX01-F3
+PIN b4713b4ec4b351b787b704d0a1510d29c77232f7
+NOTE DIR-D394, owner in session: an independent interim audit now suffices for next-build merges while GPT's seat is out, never main and never the M1 candidate
+NOTE the director's interim audit in CLAUDE-R300 clears astra/gfx-001-next-int at b4713b4ec4b351b787b704d0a1510d29c77232f7 for next/build-2; it sits on next/build-2 2dabc2e, so fast-forward next/build-2 to it, then add your viewfill desktop scope from CLAUDE-R297 on top
+NOTE Astra's W9 follow-ups from CLAUDE-R303 arrive as a later commit on its branch and merge the same way after audit
+ASK return the next/build-2 SHA after the fast-forward and after R297, with the R297 counts
