@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Spore · Form studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101e25;color:#faf2df;font:16px/1.45 system-ui}main{max-width:1080px;margin:auto;padding:24px}
+header,nav,section{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+small{font:600 11px system-ui;letter-spacing:.18em;color:#9bdcc6;text-transform:uppercase}h1{font:normal 40px Georgia;margin:5px 0 15px}button{border:1px solid #536970;border-radius:24px;color:#fff;background:none;padding:12px 16px;min-height:44px;cursor:pointer;font-size:15px}button[aria-pressed=true]{color:#09272a;background:#99dfca;border-color:#99dfca}#grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+article{border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#fffcee,#cedacc);color:#162d30;padding:16px;position:relative}
+article b{position:absolute;top:15px;left:20px;font-size:14px}output{display:block;font:13px ui-monospace,monospace;text-align:right}canvas{display:block;width:100%;aspect-ratio:1.35;touch-action:none;cursor:grab}
+#caption{font-size:18px;max-width:760px;margin:6px 0}footer{margin-top:18px;color:#abc0bf;font-size:13px}
+input{width:min(48vw,230px);accent-color:#96d6ba}label{display:flex;align-items:center;gap:10px}
+@media(max-width:700px){main{padding:12px}h1{font-size:30px}#grid{grid-template-columns:1fr;margin:12px 0}article{padding:10px}canvas{aspect-ratio:1.65}button{font-size:13px;padding:9px}#caption{font-size:15px}}
+</style>
+<main><header><div><small>Second Spore &nbsp; / &nbsp; Design 001</small><h1>Form and habitat</h1></div><label>Turn <input id="angle" type="range" min="-180" max="180" value="22"></label></header>
+<nav></nav><div id="grid"></div><section><p id="caption"></p><button id="reset">Reset view</button></section>
+<footer>Drag either model to rotate the pair. Fixed examples under studio lighting. Triangle counts cover the specimen only. No game or save is running.</footer></main>
+<script src="../../../vis3d-surface-core.js"></script>
+<script type="module">
+import {THREE as T} from '../../../vis3d-models.js'
+import {specimen} from './forms.js'
+const $=s=>document.querySelector(s),angle=$('#angle'),grid=$('#grid')
+const titles=['Walker','Swimmer','Canopy','Gilled cap','Settlement']
+const text=['Look for the eye, the direction of the beak and the space between the feet. The back flows into a tapered tail.','A narrow tail root, a forked fin and paired side fins make the swimming direction legible from above.','A branching trunk carries clusters of folded leaves. Gaps between the clusters preserve the outline against distant hills.','The rim casts a clear line above the pale gills. Rotate to see the asymmetry of the crown and stalk.','New 3D concept only. A cluster of roofs on a dry shelf, tree line behind it and open water below. Building count has no population meaning.']
+const views=[0,1].map(i=>{
+ const card=document.createElement('article')
+ card.innerHTML='<b></b><canvas></canvas><output></output>';grid.append(card)
+ const canvas=card.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true})
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-2,2,2,-2,.01,100)
+ const key=new T.DirectionalLight(0xffefd2,2.05);key.position.set(3,6,4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.015;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+ const rim=new T.DirectionalLight(0xb6e6ff,1.65);rim.position.set(-2,3,-4)
+ scene.add(new T.HemisphereLight(0xfffbea,0xb5b7ca,1.65),key,rim)
+ const pivot=new T.Group();scene.add(pivot)
+ const models=titles.map((_,n)=>specimen(n,i))
+ models.forEach(m=>m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}}))
+ let prev
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);prev=e.clientX}
+ canvas.onpointermove=e=>{if(!canvas.hasPointerCapture(e.pointerId))return
+ angle.value=((+angle.value+Math.round((e.clientX-prev)*.75)+540)%360)-180;prev=e.clientX;paint()}
+ return {card,canvas,renderer,scene,camera,pivot,models}
+})
+let n=0
+function paint(){
+ views.forEach(({card,canvas,renderer,scene,camera,pivot,models},i)=>{
+   if(n===4&&!i)return
+   const w=canvas.clientWidth,h=canvas.clientHeight
+   if(!w||!h)return
+   renderer.setSize(w,h,false)
+   const asp=w/h,span=[1.63,1.67,1.88,1.08,4.1][n]*Math.max(1,asp/1.35)
+   camera.left=-span;camera.right=span;camera.top=span/asp;camera.bottom=-span/asp
+   camera.position.set(0,n===4?6.8:n===3?.65:2.55,10);camera.lookAt(0,0,0);camera.updateProjectionMatrix()
+   pivot.rotation.y=-Number(angle.value)*Math.PI/180
+   renderer.render(scene,camera)
+   card.querySelector('output').textContent=renderer.info.render.triangles+' triangles'
+ })
+}
+function select(k){
+ n=k
+ Array.from($('nav').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(k===j)))
+ $('#caption').textContent=text[n]
+ views.forEach(({card,pivot,models},i)=>{
+   card.hidden=n===4&&!i
+   card.style.gridColumn=n===4?'1/-1':'auto'
+   card.querySelector('b').textContent=n===4?'Habitat concept':i?'Astra study':'Current geometry'
+   pivot.clear();const m=models[n];pivot.add(m)
+   const center=new T.Box3().setFromObject(m).getCenter(new T.Vector3())
+   m.position.sub(center)
+ })
+ paint()
+}
+titles.forEach((t,k)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>select(k);$('nav').append(b)})
+angle.oninput=paint;$('#reset').onclick=()=>{angle.value=22;paint()}
+window.onresize=paint;select(0)
+</script></html>
