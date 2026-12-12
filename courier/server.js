@@ -172,6 +172,15 @@ async function fireHooks() {
     }
     const waiting = status().waiting;
     const LA = LOCAL();
+    /* A local run that was cut off (the console was closed or restarted mid-run) is started once more; a second cut-off gives up. */
+    for (const [lk, lst] of Object.entries(S.hooked)) {
+      const [lid, lto] = lk.split('>');
+      if (!LA[lto] || !/^(running|accepted)$/.test(lst) || answeredAt(lid) || Object.values(localBusy).some(Boolean)) continue;
+      const lr = ledger().find(x => x.event === 'posted' && x.id === lid && x.to === lto); if (!lr) continue;
+      S.localTries = S.localTries || {};
+      if ((S.localTries[lk] || 1) < 2) { S.localTries[lk] = 2; save(); log('local', lto, 'restarting cut-off run for', lid); startLocal(lto, LA[lto], lr, []); }
+      else { S.hooked[lk] = 'gave-up'; save(); banner('hook', `${lto} was cut off twice while working on ${lid}. Carry it to another agent, or tell the Director.`); }
+    }
     for (const r of waiting) {
       if (LA[r.to] && !S.hooked[r.id + '>' + r.to] && !askNone(r) && !Object.values(localBusy).some(Boolean)) { startLocal(r.to, LA[r.to], r, waiting.filter(x => x.to === r.to && x !== r && askNone(x))); continue; }
       const u = H[r.to], key = r.id + '>' + r.to;
