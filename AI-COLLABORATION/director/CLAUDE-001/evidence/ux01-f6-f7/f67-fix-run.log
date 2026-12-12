@@ -1,0 +1,11 @@
+top line before deep time: "Your planet · Year 1"
+PASS no deep time shown before any has passed
+top line after 12.4 Myr: "Your planet · 12.4 million years · Year 1"
+PASS deep time shown next to the year
+story line: {"collapsed":true,"phone":true,"w":398,"clipped":false,"below":true,"txt":"Rain on land falling: 668 mm → 589 mm in 1 year."}
+PASS phone layout with the clock folded
+PASS the story is shown at full width, not cut to one letter
+PASS the story sits on its own line under the controls
+5 passed, 0 failed
+page errors: none
+runner: 5 passed, 0 failed (returned counts) — ok: every check passed

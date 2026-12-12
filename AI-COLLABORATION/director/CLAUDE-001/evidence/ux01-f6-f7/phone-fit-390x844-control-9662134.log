@@ -1,0 +1,66 @@
+runner origin: localhost
+runner page: HTTP 200, fonts 0 face(s), Chakra Petch available
+PASS SETUP framed layout and clock — {"W":390,"H":844,"mode":"framed","time":true}
+PASS PF-R1 setup a real event line is shown in the collapsed clock — {"collapsed":true,"text":"Flitter numbers falling: 2,753 → 2,182 in 2 years."}
+PASS PF-R1a every chrome rect lies within [0, innerWidth] — []
+PASS PF-R1b the clock row and Play/Pause, speed and Deep time stay on screen with an event line — []
+PASS PF-R1c the event line truncates in its own box with its Why? visible — {"x":0,"r":0,"w":0,"h":0,"text":"Flitter numbers falling: 2,753 → 2,182 in 2 years.","scroll":0,"client":0,"ellipsis":"ellipsis","white":"nowrap","why":"\"Why?\""}
+FAIL PF-A1a both Why? present and topmost (collapsed) — {"banner":true,"advice":false,"hits":[true,null]}
+FAIL PF-A1b both Why? present and topmost (expanded) — {"banner":true,"advice":false,"hits":[true,null]}
+PF-A2a readout {"open":true,"why":{"sub":null,"ex":{"title":"Why?","observation":"The global temperature of the planet has increased to 25.1 °C","steps":[],"none":"cause not recorded for this notice: nothing in the cause ledger was written for it when it happened."}}}
+FAIL PF-A2a banner Why? opens the banner's climate subject — null
+FAIL PF-A2b Next card Why? answers for the advice itself (and its animal when named) — {"named":null,"obs":false}
+FAIL PF-A2c banner Why? in the collapsed panel opens its climate subject — null
+FAIL PF-A2d Next card Why? in the collapsed panel answers for the advice — {"obs":false}
+FAIL PF-A2e the event line opens the subject Story assigned to it — {"line":"Flitter numbers falling: 2,753 → 2,182 in 2 years.","assigned":{"type":"animal","id":17}}
+FAIL PF-R3 the Next card stops on a whole line and offers More instead of a half line — {"h":0,"y":0,"b":0,"client":0,"scroll":0,"clamp":"none","display":"block","lineHeight":17.5,"wholeLines":false,"more":false,"moreLabel":"none"}
+PASS PF-A13 toast inside the viewport, topmost, and clear of Next card, crumb and clock — {"x":8,"y":52,"r":378,"b":96.5,"w":370,"h":44.5,"top":true,"z":"auto","overlaps":[]}
+FAIL PF-A15a zero timer-driven mutations under any held control (finger down through release) — {"missing":[{"sel":"#advice .fr-advice-why","missing":true},{"toolMissing":true},{"sel":"#play","missing":true}],"holds":[{"sel":".fr-banner .fr-why","n":0,"list":[]}]}
+FAIL PF-A15b no band rect or stage --st shift during any hold — [{"sel":".fr-banner .fr-why","dx":0,"dy":0,"dSt":0}]
+PASS PF-A15c a banner due to expire stays attached through a 6.2 s hold — {"alive":true}
+FAIL PF-A15d the held control is still the topmost hit target when the finger lands — [{"sel":".fr-banner .fr-why","held":".fr-banner .fr-why","topmost":true}]
+FAIL PF-A15e each held control makes exactly one authoritative state change — [{"sel":".fr-banner .fr-why","actionCount":0,"pause":[],"why":0,"tools":[],"stable":true}]
+INCONCLUSIVE PF-A15f the guard holds at measured times inside 350 ms of release, then clears — [{"sel":".fr-banner .fr-why","release":"pointerup","in":28,"out":64,"extraInput":0,"state":"PASS","below":["132+","134+","145+","147+","161+","162+","176+","177+","192+","193+","209+","211+","225+","227+","251+","253+","260+","262+","275+","277+","294+","296+","310+","312+","329+","330+","343+","345+"],"after":["369-","382-","387-","392-"]}]
+FAIL PF-A15g the simulation kept running under the hold and deferred updates resume after release — {"years":[[".fr-banner .fr-why",9]],"deferred":[[".fr-banner .fr-why",14]],"subjOk":false}
+PASS PF-A15h a touch during the dismissal window keeps the banner and defers its removal — {"fading":true,"held":{"alive":true,"count":1,"busy":true,"down":68844.80000000005,"up":null,"gone":null},"missedWindow":false,"after":{"alive":false,"count":0,"shifts":0,"up":69348.1000000001,"busy":false,"inClass":false}}
+PASS PF-A15i no band shift while that finger is down — {"shifts":0}
+PASS PF-A6 no intersections between clock, crumbs, toast, Next, views, layers, zoom, card — none
+PASS PF-A6b every band inside the viewport — 9 bands
+PASS PF-A6c no intersections with the clock collapsed — none
+INCONCLUSIVE PF-A12a 700 ms long press on a panel selects no UI text — "not run"
+PASS PF-A12b 700 ms long press on the map selects no text — ""
+PASS PF-A12c chrome is user-select:none / callout:none and fields stay selectable — {"ui":"none","callout":"","field":"text"}
+PASS PF-A12d 700 ms long press on the probe card selects no text — ""
+PASS PF-A3a collapsed clock ≤64 px with Play, current speed and Deep time — {"h":0,"play":{"t":"Play","w":0,"h":0,"in":false},"x":{"t":"×1","w":0,"h":0,"in":false},"dt":{"t":"Deep timeOff","w":0,"h":0,"in":false},"speedBtns":0,"rate":{"t":"Paused","w":0,"h":0,"in":false}}
+FAIL PF-A3b the collapsed speed control changes speed — ×1 → ×1
+FAIL PF-A3c Deep time is tappable while collapsed — Deep timeOff → Deep timeOff
+FAIL PF-A3d expanded clock shows every speed, Deep time, rate and Recent events exists — {"speeds":0,"dt":false,"rate":false,"recent":true}
+FAIL PF-A3f Recent events is on screen and topmost when expanded — {"text":"Recent events (3)","in":false,"top":false,"x":0,"y":0}
+FAIL PF-A3g Recent events opens from the expanded clock — false
+PASS PF-A3e the folded/expanded choice survives a reload — {"stored":"1","c":true,"v":"1"}
+PASS PF-A10 a ≥10 px drag opens no card and terraforms nothing — {"same":true,"point":{"x":322.5,"y":698,"ok":true},"card":false,"probe":false}
+PASS PF-A10b a still tap still selects — {"probe":true,"card":false,"bottom":true}
+PASS PF-A10c a globe pan (the filmed gesture) opens no card and changes nothing — {"same":true,"card":false,"probeMoved":false,"view":"globe"}
+PASS PF-A10d a pan that returns to its origin neither selects nor reopens a folded card — {"folded":[true,true],"sameProbe":true,"org":[false,false]}
+PASS PF-A11a every 24 px of the map returns the canvas except under a visible control (collapsed) — []
+PASS PF-A11b every 24 px of the map returns the canvas except under a visible control (expanded) — []
+PASS PF-A11c targeted taps in the original dead zone hit the map and are answered by it — [{"x":273,"y":270,"hit":"map","before":"{\"i\":46,\"j\":53}","after":"{\"i\":44,\"j\":41}","readout":"Barren ground at 14°S, 69°W, 667 m upGood building stone her"},{"x":257,"y":236,"hit":"map","before":"{\"i\":44,\"j\":41}","after":"{\"i\":44,\"j\":40}","readout":"Tundra at 11°S, 69°W, 1994 m upGood building stone hereNow 2"},{"x":289,"y":304,"hit":"map","before":"{\"i\":44,\"j\":40}","after":"{\"i\":45,\"j\":42}","readout":"Temperate forest at 16°S, 66°W, 724 m upGood building stone "}]
+INCONCLUSIVE PF-A4a toolbar frame stays put through drags in four directions and scrolls inside its clip — {"stationary":null,"scroll":[0,0],"clipped":{"out":[],"belowTool":false},"frames":[]}
+PASS PF-A4b a 300 px swipe over the toolbar activates no tool and changes nothing — {"same":true,"pressed":["inspect,inspect","inspect,inspect"]}
+FAIL PF-A14 Tools button stays visible and topmost with the rail open — {"r":null,"top":false}
+PASS OW-01 the Tools toggle does not draw over an open sheet — {"sheet":{"x":0,"y":484.171875,"w":390,"h":303.828125,"b":788,"r":390},"toggle":null}
+FAIL OW-01b the Tools toggle does not draw over an open card — {"card":{"x":12,"y":670.328125,"w":366,"h":772.125,"b":1442.453125,"r":378},"toggle":null}
+FAIL OW-02 the tool rail icons stay within 1 px over 20 s at x64, sampled throughout — {"icons":0,"samples":40,"drift":0}
+FAIL OW-03 Pause, speed, Deep time and the fold control keep their places whether an event line shows or not — {"noLine":["#play:none",".fr-time .fr-speed:none",".fr-time .fr-xcyc:none",".fr-time .fr-dt:none",".fr-time .fr-tc:none"],"withLine":["#play:none",".fr-time .fr-speed:none",".fr-time .fr-xcyc:none",".fr-time .fr-dt:none",".fr-time .fr-tc:none"],"hasStory":false}
+FAIL OW-04 the open rail and a populated Next card are both visible and never intersect — {"advice":null,"rail":null,"text":"Next: No animal can build a cu"}
+FAIL OW-05 the open tool card never overlaps the Tools toggle — {"card":null,"toggle":null}
+FAIL OW-05b an open tile card dismisses itself and the Tools button comes back — {"shown":null,"gone":null,"toggleBack":null}
+FAIL PF-A5a the populated card shows Mark line, Evolve and Close, on screen (independent fixture) — {"opener":"app opener __openOrg","animal":"Krill","named":true,"st":null,"arm":null,"topH":null,"timeH":null,"buttons":null}
+FAIL PF-A5b Close is on screen and topmost before scrolling — {"x":0,"y":0,"top":false,"in":true}
+FAIL PF-A5c the card fits at this size with Close, Evolve and Mark reachable — no scroll needed (client null, scroll null)
+FAIL PF-A5d Evolve opens this organism in the editor — {"open":false,"parent":"0","id":11}
+FAIL PF-A5e Evolve and Devolve are touch-reachable in the editor — null
+INCONCLUSIVE PF-A5f a real tap on Evolve adds a level — Evolve disabled at this level
+PHONE-FIT: 26 passed, 30 failed, 4 inconclusive
+page errors: none
+runner chromium 390x844: 26 passed, 30 failed, 4 inconclusive — FAILED
