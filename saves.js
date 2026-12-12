@@ -452,7 +452,7 @@
 
   async function saveTo(slot, why, force) {
     if (slot === IMPORT_BACKUP) return false;
-    if (slot === 'auto' && resumeHold) return false; /* UX01-F1: a world from a past visit is waiting; nothing may overwrite its autosave until the player has it back or chooses otherwise */
+    if (slot === 'auto' && resumeHold) { if (!saveTo.held || Date.now() - saveTo.held > 60000) { saveTo.held = Date.now(); say('Autosave is waiting: your last world is kept until you load it or start a new game.', 'warn'); } return false; } /* UX01-F1: a world from a past visit is waiting; nothing may overwrite its autosave until the player has it back or chooses otherwise */
     if (savesInFlight.size && slot === 'auto' && !force) return false;
     // Start the snapshot now. A pre-action autosave must capture the world before the action runs.
     const snapshotReady = (async () => {
@@ -816,7 +816,7 @@
       const key = newestKey(found);
       if (!key) { resumeHold = false; return; }
       const ok = await loadFrom(key);
-      if (ok) { if (window.__banner) window.__banner('Welcome back: your world is where you left it', ''); }
+      if (ok) { if (window.__banner) window.__banner('Welcome back: your world is where you left it', 'info'); }
       else { resumeHold = true; say('Your last world is kept but could not open by itself. Open the Game tab and tap Load, or start a new game.', 'warn'); }
     })();
   }
