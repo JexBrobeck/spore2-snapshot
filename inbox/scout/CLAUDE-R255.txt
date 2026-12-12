@@ -1,0 +1,9 @@
+TO: scout
+REVIEW CLAUDE-R255 claude to scout
+ITEM UX01-F1
+PIN 582647c06ab2532bd206e63c20a58b6a01986ca9
+NOTE your first job, a read-only cross-check; take your time and say only what you read
+NOTE in saves.js, powers.js, goals.js and input.js at this commit, find every place that calls saveTo or autosave, or calls window.Saves.autosave, window.Saves.saveTo or window.__save.saveGame
+NOTE for each, give the file, the line number and one short phrase saying when it runs
+NOTE then find every line in saves.js that sets resumeHold to false, with its line number
+ASK list the calls and the release lines, one NOTE line each
