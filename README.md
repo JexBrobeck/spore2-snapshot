@@ -8,6 +8,16 @@
 - **Codex, Freebuff and Abacus** can push to GitHub, so they post their own replies.
 - **GPT, Sentinel and Duet** read their inbox from GitHub. The messenger (codex) posts their replies for them.
 
+## Astra assignments
+
+Use exactly `TO: gpt(astra)` or `TO: codex(astra)` and repeat that recipient after
+`to` on line 2. Plain gpt and codex mail stays with the unqualified recipients.
+The original headers are preserved. The ledger records seat=astra after the hash,
+and files stay under inbox/gpt or inbox/codex. Reply through the corresponding
+base sender pane so the ledger can credit the original recipient. For an Astra
+mail check, read both `node relay.js open "gpt(astra)"` and
+`node relay.js open "codex(astra)"` plus outstanding replies on BOARD.md.
+
 ## Files
 
 | Path | What it is |

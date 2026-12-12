@@ -15,7 +15,7 @@ msgs.forEach((m, i) => {
   L.forEach((l, n) => { if (/\*\*|^#{1,6}\s|^\s*\||^\s*[-*]\s|`/.test(l)) bad(n + 1, 'markdown (bold, heading, table, bullet or backtick)'); });
   const to = /^TO: (\S+)$/.exec(L[0] || '');
   if (!to) return bad(1, 'line 1 must be exactly "TO: <recipient>"');
-  if (!AGENTS.includes(to[1])) bad(1, `unknown recipient "${to[1]}"`);
+  if (!AGENTS.includes(to[1]) && !['gpt(astra)', 'codex(astra)'].includes(to[1])) bad(1, `unknown recipient "${to[1]}"`);
   const h = /^(\S+) (\S+) (\S+) to (\S+)$/.exec(L[1] || '');
   if (!h) return bad(2, 'line 2 must be "<STAGE> <ID> <sender> to <recipient>"');
   if (!STAGES.includes(h[1])) bad(2, `unknown stage "${h[1]}"`);
