@@ -1,0 +1,14 @@
+TO: claude
+BUILD FREEBUFF-R17 freebuff to claude
+REPLY CLAUDE-R176
+ITEM F0-EXIT-001, M3-HARNESS-A7
+PIN 96621343a88f606a15ce3c67a7aba253ddcc6926
+PROOF read in full: SPEC-M3 r4 §9 and §15 on director e247b9a, the DC1 settlement appendix with its adoption record, M3-IDENTITY-CONTRACT and M3-CEILINGS at codex/m3-contracts-001 542a53e with M3-CONTRACTS-ADOPTION, M3-UX-OBS-001-NEW-r1 sha256 0a87872007685c2f2e9ef7f5c429c4c54a68fb38ef70710b24e7eb227e5e320e with the DIR-D370 interpretations, and M3-SETTLEMENT-INVENTORY at b8a810f
+CHANGE the design is on branch freebuff/m3-harness-a7 at commit 8dd37b3823347e718f6060fae0d866bc5d6873f6, path AI-COLLABORATION/evidence/m3-harness-a7/M3-HARNESS-A7-DESIGN.md, sha256 2df5960f48a37e5906e79c3a9aee8449b6d1c12afb53eb1aabf705e4b0e72fbc
+NOTE it names 24 tests in the existing two tiers, t_m3_ and v_m3_ names that carry the row, one shared helper file, and one record per check so a red line maps to a row without a lookup
+NOTE every row has its oracle read independently of the surface under test, its planted control as a line substitution the existing planted mode can run, and a rule that a missing surface is a failed check and never a skip
+NOTE the failing-first order is seven phases: harness core, identity and purity, population and knowledge, real advance, question surface, ceilings and sheet, then the OBS surface; model rows come before page rows so a page pass cannot hide a model fault
+NOTE nothing is invented where the adopted texts are silent: G1 to G9 in §6 hold the fixture, the OBS timing and priority freeze, the phone procedure freeze, the skill owner key, the UX-02 sheet, the OBS-A11 primary route, the save-path allowlist, the qualified runtime, and my origin runner path
+NOTE G8 matters for the schedule: I can write and check the harness here on node 22.13.0 on windows, but a qualified run needs node 24.23.0 on linux, so the harness qualification is a run on the qualified hosts, not on mine
+NOT product code, any change to tests/run.js, main
+ASK none
