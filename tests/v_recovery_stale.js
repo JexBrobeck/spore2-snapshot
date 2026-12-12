@@ -511,14 +511,21 @@ module.exports = async (page, log) => {
         const real = Goals.load; let thrown = false;
         Goals.load = function (g) { if (!thrown) { thrown = true; throw new Error('control: apply failed'); } return real.call(Goals, g); };
         let r; try { r = await attempt(); } finally { Goals.load = real; }
+        const textAfter = statusText(); /* the status at the attempt; a later refused autosave may speak over it, and that is a separate check */
+        /* CLAUDE-R299: the successor's partial-load path is the accepted status, and this case is the one the full tier at
+           6621dcb failed for expecting the old text. The world hold and the goal hold are still released; the save hold must
+           stay up, and nothing may be written to the autosave in the two seconds after the attempt. */
+        const idOf = async () => { try { const rr = await __save.idb('readonly', st => st.get('auto')); return rr ? ((rr.meta || rr).when || 0) + ':' + (rr.bytes ? rr.bytes.length : 0) : 'none'; } catch (e) { return 'error'; } };
+        const autoBefore = await idOf(); await new Promise(res => setTimeout(res, 2000)); const autoAfter = await idOf();
+        const holdingNow = window.Saves && typeof window.Saves.holding === 'function' ? window.Saves.holding() : 'absent';
         cases.push(['apply', (window.__saveHold || 0) === 0 && !Goals.held() &&
-          /Could not finish loading the world/.test(statusText()) && !/still open|Nothing was changed/.test(statusText()),
-          'hold ' + (window.__saveHold || 0) + ', goals ' + Goals.held() + ', text ' + statusText().slice(0, 120)]);
+          /only in part/.test(textAfter) && !/still open|Nothing was changed/.test(textAfter) && holdingNow === true && autoBefore === autoAfter,
+          'hold ' + (window.__saveHold || 0) + ', goals ' + Goals.held() + ', save hold ' + holdingNow + ', autosave ' + autoBefore + ' to ' + autoAfter + ', text ' + textAfter.slice(0, 120) + ', later ' + statusText().slice(0, 80)]);
       }
       const bad = cases.filter(([, ok]) => !ok);
       check('F11: an exception during acquisition, settlement, capture, staging, promotion or apply leaves no hold behind',
         bad.length === 0, bad.length ? 'failed: ' + bad.map(([n, , d]) => n + ' (' + d + ')').join('; ') : cases.length + ' steps clean');
-      check('F11: an exception during apply makes no claim about the world on screen', cases[cases.length - 1][1], cases[cases.length - 1][2]);
+      check('F11: an apply that fails after the world is back says it is partial, keeps the save hold and writes no autosave within 2 s', cases[cases.length - 1][1], cases[cases.length - 1][2]);
     } catch (e) { check('F11: exception paths', false, 'threw ' + e.message); }
 
     /* ---- F12: the unbacked load is offered when free, and out of reach while a window is open ----------------- */
