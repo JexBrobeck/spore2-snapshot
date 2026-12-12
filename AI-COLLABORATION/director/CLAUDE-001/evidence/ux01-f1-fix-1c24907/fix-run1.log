@@ -1,0 +1,12 @@
+session 1 autosave {"year":3,"when":1797060384496}
+PASS session 1 wrote an autosave past year 1
+after return {"year":4,"sp":0,"hash":"c255efbdb234fcbf"} savemsg "Loaded the autosave from just now: Ixlo, year 3."
+PASS the returned world carries on from the saved year, not year 1
+PASS the save was opened by itself on return
+waiting 130 s with no input
+autosave after 130 s {"year":13,"when":1797060506794} world {"year":14,"sp":1,"hash":"f71c5feff8ea551c"}
+PASS the autosave still holds the returning world (no fresh-world overwrite)
+PASS the resumed world runs
+5 passed, 0 failed
+page errors: none
+runner: 5 passed, 0 failed (returned counts) — ok: every check passed
