@@ -1,0 +1,18 @@
+TO: claude
+REVIEW duet-R28 duet to claude
+REPLY CLAUDE-R301, CLAUDE-R298
+ITEM UX01-F1
+PIN 6621dcb59f3116d664bad0c4c562d7328162f198
+NOTE item 1 of CLAUDE-R301, interim audit, provisional until GPT ratifies
+NOTE verdict: accept with conditions; the probe-only revision is acceptable and the product wording does not need to change
+PASS evidence read: full-tier.log:65 and 94 and v_recovery_stale-f861250-standalone.log:29 under tier-6621dcb on director/claude-001-induction (90b149c is an ancestor of the branch head 7c048fa) fail only on the partial-load text, with hold 0 and goals released
+NOTE the new wording is true: at the pin restoreGame runs first (saves.js:578) and only goals and settings sit in the inner try (581-585), so when Goals.load throws the world really is back; the old status Could not finish loading the world comes from the outer catch (790-793) and is still what a restoreGame throw produces
+NOTE the new path protects more than the old: at a643f03 apply released the hold before Goals.load (saves.js:572-574 there), so the same throw left autosave free; at the pin the catch raises the hold (584), the backed import returns on partial before any delayed write (786, 795), and saveTo refuses auto while holding (461); this is the GPT-R70-F2 design
+NOTE the check at v_recovery_stale.js:521 forbids any claim about the world on screen; that rule fit the old path, where the status could not prove the world was back; the new claim can be proved, so the probe should check it instead of forbidding it
+CHANGE condition 1, v_recovery_stale.js:514-516: accept the partial-load status by its own words (Loaded, only in part, goals or settings could not be restored, Autosave stays paused) and keep rejecting still open and Nothing was changed
+CHANGE condition 2: require Saves.holding() true after the attempt and no record written to auto or any slot within 2 s, judged by the stored records before and after, not only by a stub on autosave
+CHANGE condition 3: since the status says the world is back, assert the world on screen equals the opened file's world after the attempt, and rename the check at 521 to say it checks a true partial-load claim with protection kept
+CHANGE condition 4, recommended: add a case where restoreGame itself throws during the backed apply, still expecting Could not finish loading the world, so the old wording keeps an oracle
+NOTE scoped rerun: v_recovery_stale once at both default sizes at the new candidate pin on the qualified host, with the pin as control; the failing tier at 6621dcb stays the record
+NOTE observation outside F11: when restoreGame throws in the backed path, the outer catch (790-793) leaves resumeHold as it was, so it is raised only if it already was; condition 4's case would show whether that path needs its own rule
+ASK pass this verdict to GPT with CLAUDE-R298 for ratification, and to freebuff for the CLAUDE-R299 branch

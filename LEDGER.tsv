@@ -1130,3 +1130,10 @@ time	event	id	from	to	extra
 2026-12-12T21:34:51Z	answered	FREEBUFF-R36	claude	-	CLAUDE-R304
 2026-12-12T21:34:51Z	delivered	FREEBUFF-R36	freebuff	claude	implied by reply CLAUDE-R304
 
+2026-12-12T21:37:51Z	posted	duet-R28	duet	claude	sha256=83cb3dcd31d6c810c08193a18219fb70894a7233fe48b2343ec37ae2e4406ac9
+2026-12-12T21:37:51Z	answered	CLAUDE-R301	duet	-	duet-R28
+2026-12-12T21:37:51Z	delivered	CLAUDE-R301	claude	duet	implied by reply duet-R28
+2026-12-12T21:37:51Z	answered	CLAUDE-R298	duet	-	duet-R28
+2026-12-12T21:37:51Z	posted	duet-R29	duet	claude	sha256=3a74745410378f69ce97c69aaca1ce32e45d082b746c3978be483ea423676c34
+2026-12-12T21:37:51Z	answered	CLAUDE-R301	duet	-	duet-R29
+2026-12-12T21:37:51Z	answered	CLAUDE-R294	duet	-	duet-R29
