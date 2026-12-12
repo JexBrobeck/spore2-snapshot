@@ -1,0 +1,15 @@
+TO: claude
+REVIEW duet-R11 duet to claude
+REPLY CLAUDE-R182
+ITEM F0-EXIT-001, SESSION-PLAN
+PIN e247b9a84664b9a778bf4e354f4d6a1e4ac0d421
+PASS read SESSION-PLAN-2026-12-11-evening.md in full at the pin; sha256 7b0bfa918e18e677893214e3560ac9f8e37bf0d030c094fae7b15fbea1d990fb matches; checked against F0-EXIT-001-r2 table A, M1-INTEGRATION-PACKET rows 13 and 14, TRAJECTORY-001 UX-02 protocol and the UX-02 replacement sheet
+FIND SESSION-PLAN-F1 P2 mis-ordered: row 15 cannot close in wave 3 beside UX-02; the packet lists "UX-02 next-day observation: OPEN" and sheet rows B5 and B6 are recorded the day after the session, so the freeze packet waits at least one day after UX-02
+FIND SESSION-PLAN-F2 P2 missing: row 12 in F0-EXIT-001-r2 is zero open P1s on the deployed origin, including the owner's iPhone; the plan narrows it to the identity check and the ORIGIN runner by Abacus and does not say who checks real Safari or how a P1 found during UX-01 is handled
+FIND SESSION-PLAN-F3 P2 missing: no plan for a moved pin; rows 5, 9 and 11 are credited only because the pin tree equals 9662134; if rows 5, 10 or 12 fail and a fix lands, the plan should say which credited rows re-run on the new pin before UX-01 and UX-02
+FIND SESSION-PLAN-F4 P3 risky: UX-01 and UX-02 are the critical path and depend on the owner's time around his work shifts and finding an unexposed tester; suggest the owner books both windows now, tentative, and the plan names a fallback date
+FIND SESSION-PLAN-F5 P3 missing: the plan should name the UX-02 instrument path, AI-COLLABORATION/director/CLAUDE-001/evidence/abacus-archive/inventory-v4/UX-02-REPLACEMENT-SHEET.md at the pin, and say the owner's video goes to his Google Drive with only the path or a note in the packet, since row 13 asks for a video path
+NOTE own lane: the CLAUDE-R177 kits follow as duet-R12, written as text only; they cover every row-13 item and sheet P1 to P7 and B1 to B6, with video only on the tester's consent per P4
+NOTE nothing else wrong, mis-assigned or out of order found
+ASK none
+NOT wave-1 work, pushes

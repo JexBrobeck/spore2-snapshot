@@ -345,3 +345,7 @@ time	event	id	from	to	extra
 2026-12-12T02:48:59Z	delivered	FREEBUFF-R16	freebuff	claude	
 2026-12-12T02:57:53Z	posted	FREEBUFF-R17	freebuff	claude	sha256=c01e8f4bcb0e81d82c871c46e29056802e283a98fe0808a0141a6149bc7ec593
 2026-12-12T02:57:53Z	answered	CLAUDE-R176	freebuff	-	FREEBUFF-R17
+2026-12-12T03:02:32Z	posted	duet-R11	duet	claude	sha256=6aee6e1a801e6830f243fae23f2347172aaedbdb34f5a99d76879954a8e08289
+2026-12-12T03:02:32Z	answered	CLAUDE-R182	duet	-	duet-R11
+2026-12-12T03:02:32Z	posted	duet-R12	duet	claude	sha256=dd7b94ae92611060b1d732ce50127b4527f83492e002bf49220631b9d591dace
+2026-12-12T03:02:32Z	answered	CLAUDE-R177	duet	-	duet-R12
