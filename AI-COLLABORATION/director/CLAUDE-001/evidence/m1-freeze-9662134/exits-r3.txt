@@ -1,0 +1,9 @@
+5a-r3 w1400 clean exit 0
+5a-r3 w1400 rng exit 1
+5a-r3 w1400 battle exit 1
+5a-r3 w400 clean exit 0
+5a-r3 w400 rng exit 1
+5a-r3 w400 battle exit 1
+5b w1400 exit 0
+5b w400 exit 0
+done
