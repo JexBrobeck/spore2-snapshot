@@ -1,0 +1,24 @@
+PASS a first visit shows the start screen
+session 1 autosave {"year":3,"when":1797083520232,"size":987608}
+PASS session 1 has an autosave past year 1
+after return: year 3 savemsg "Loaded the autosave from just now: Goreth, year 3." banners "Welcome back: your world is where you left it"
+PASS the returned world carries on from the saved year, not year 1
+PASS the save was opened by itself on return
+PASS the player is told the world was picked up
+unreadable save on return: savemsg "Your last world is kept but could not open by itself. Open the Game tab and tap Load, or start a new game."
+PASS the player is told the save is kept and how to get it
+waiting 130 s with no input: the 2-minute autosave comes due while the save waits
+autosave after 130 s {"year":777,"when":1797083525962,"size":3} savemsg "Autosave is waiting: your last world is kept until you load it or start a new game." world year 12
+PASS the waiting save is untouched after the autosave came due
+PASS the refused autosave says why
+New planet asked first: true | unforced autosave after Cancel wrote: false
+PASS a cancelled New planet leaves the waiting save untouched
+unforced autosave after one tap on Replace all plants wrote: false
+PASS arming a confirm control leaves the waiting save untouched
+unforced autosave after Export world wrote: false
+PASS exporting leaves the waiting save untouched
+after a new game: unforced autosave wrote true {"year":1,"when":1797083669712,"size":948010}
+PASS a new game started on purpose saves normally again, unforced
+12 passed, 0 failed
+page errors: none
+runner: 12 passed, 0 failed (returned counts) — ok: every check passed
