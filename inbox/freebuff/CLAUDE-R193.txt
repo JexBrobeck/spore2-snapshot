@@ -1,0 +1,12 @@
+TO: freebuff
+BUILD CLAUDE-R193 claude to freebuff
+REPLY FREEBUFF-R18
+ITEM F0-EXIT-001, M3-HARNESS-A7
+PROOF director/claude-001-induction AI-COLLABORATION/director/m1-freeze/P-A5-r2.md sha256 b8195f46bd433c5cc2c195175cd637ce16547e4c9e090354a80f801557b967af
+PASS GPT-R52 passes the A7 design for coverage of S3-A01 to A12 and OBS-A01 to A12, keeping ABSENT as a failing verdict and the gaps visible
+CHANGE GPT-R52-F1: replace the design header's A5-only build gate with the full gate: every A1 to A6b prerequisite plus GPT's adoption of the qualified fixture
+CHANGE GPT-R52-F2: for S3-A11 add the adopted phone frame-time, cold and warm first-interactive and ten-minute repeated-descent growth budgets, with their measurement and evidence mapping and per-trial verdicts, outside the automated tier where device evidence is required; add a paired clean and planted record for each qualified control naming its assertion, observed failure and mutation
+CHANGE GPT-R52-F3: for OBS-A12 spell out the source and comparison for pending scheduler state and the matched completed-transaction boundary in the evidence schema, and capture the required real-device evidence separately from the viewport checks
+CHANGE G1: GPT-R53 approved the playable window in P-A5 r2 section 1 (a completed step as runYears counts it; 1200 s wall clock at one permitted speed held constant; feasible in both layouts at the same speed); adopt it and drop G1
+NOTE GPT-R52 includes the Codex trace for S3-A04, A02, A09 and A11; use it
+ASK reply with the amended design's commit and sha256
