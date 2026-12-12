@@ -1,0 +1,34 @@
+PASS A15: tokens nest and each is owned; a duplicate release never gives back another owner's token — take true twice false other 1 settle true end true
+PASS A15: null, foreign, wrong-phase, non-owner and consumed capabilities are refused — null false foreign false phase false foreignSettle capability again capability
+PASS A15: with two owners holding, the owned capability is refused and writes nothing; the other release lets it settle once — cross capability (0 grants), record kept true, bank kept true, holds 1/1, settled true with 8 done and 2 paid (2 grants), again capability (0 grants)
+PASS A01: under the hold a check with no token writes nothing, and a null, foreign or unowned token does not open it — calls 4, record kept true
+PASS A01: a held record does not change while the world steps — t 1.3333333333333328 to 1.3749999999999993, record kept true
+PASS A01: the settlement is the only evaluation under the hold, and the next one runs after release — settle changed true, after release true
+PASS A10: the autosave after release describes the surviving world and its own record — auto d74e79e8e717
+PASS A01: under a hold, undefined, null, foreign, wrong-phase, used and unowned capabilities write nothing — record kept true, bank kept true, grants 0, autosaves 0, holds kept true, first settlement settled
+PASS A01: after release the pending award is paid once, and the settlement pays it once and is then used up — after release 2 grants then 0, settlement 8 done and 2 paid (2 grants), again capability (0 grants)
+PASS A03: the settlement runs before the capture, so the recovery copy holds its outcome (mem included) — imported true, settled {"done":{"c.biosphere":{"planet":"pIxlo","y":302},"c.life":{"planet":"pIxlo","y", copy {"done":{"c.biosphere":{"planet":"pIxlo","y":302},"c.life":{"planet":"pIxlo","y"
+PASS A09: the bank at capture includes one settlement and no second payment — calls 1, bank 300 to 600 to copy 600
+PASS A05: the verified copy is the outgoing capture, not the incoming world — copy 4bc785d917eaa3c1, capture 4bc785d917eaa3c1, live 7f3efc06216676d3
+PASS A05: the backup equals the outgoing capture, and the live world is the incoming one — copy 20ccf6624731da8c outgoing 20ccf6624731da8c live 7f3efc06216676d3
+PASS A08: separately, the live record after replacement is the incoming one and the copy is not it — copyGoals {"done":{"c.biosphere":{"planet":"pIxlo","y":302},"c.life":{"planet":"pIxlo","y":302},"e.2, live on true, incoming done 0
+PASS A04: the three boundaries keep one decision expression each and no evaluation sits between them — queue 1 readback 1 replace 1
+PASS A06: the identity keeps both components and the world hash keeps its skips — identity true, skips true
+PASS A07: a change during the backup is refused as the pre-promotion case, and the world is kept — Ixlo, year 30214 plants, 10 fungi, 10 animals · 0 peoples, 0 towns1 claimed planet · 1.7 MB · saved 11/26/2026Your world changed during the backup. It is still open. Review the imp
+PASS A07: the earlier recovery copy is untouched — prior 20ccf6624731da8c
+PASS F12: the refused request stays usable, and a retry imports — button true, imported true
+PASS A07: a promotion followed by a change is refused as the post-promotion case — injected true text Ixlo, year 30214 plants, 10 fungi, 10 animals · 0 peoples, 0 towns1 claimed planet · 1.7 MB · saved 11/26/2026Your world changed after the r
+PASS A17: the post-promotion message keeps the verified copy and claims no staging removal — Ixlo, year 30214 plants, 10 fungi, 10 animals · 0 peoples, 0 towns1 claimed planet · 1.7 MB · saved 11/26/2026Your world changed after the recovery copy was verified. No replacement was made and your 
+PASS A07: the promoted copy is the outgoing capture and the world did not change — copy d701d00cd068e1db, outgoing d701d00cd068e1db
+PASS A12: done, paid, flags, mem and the path payment are the same under the hold as in a plain evaluation — path paid true, control +900, settled +900
+PASS A14: every planted change still refuses the import, including both ways to write mem, a forced half-step and its paired control — 13 rows refused
+PASS A16: a slow autosave write does not block the replacement, and every commit describes its own captured world — slow writes 2, order 986fc82f > 20ccf662, outgoing 986fc82f
+PASS A16: the settlement pays exactly one award, and the outgoing autosave and the copy both carry it — copy awards 7 to 8, hold 0, goals false
+PASS A16: a cancelled attempt replaces nothing and keeps the earlier recovery copy — hash kept true
+PASS F11: an exception during acquisition, settlement, capture, staging, promotion or apply leaves no hold behind — 7 steps clean
+PASS F11: an apply that fails after the world is back says it is partial, keeps the save hold and writes no record to any slot within 2 s — hold 0, goals false, save hold true, slots slot1=none;slot2=none;slot3=none;auto=1797116531909:1362705;import-backup=1797116543432:783143;manual=none; to slot1=none;slot2=none;slot3=none;auto=1797116531909:1362705;import-backup=1797116543432:783143;manual=none;, world changed at the attempt true (year 1 to 302), text Loaded the world from replacement only in part: the world is back, but its goals or settings could not be restored (cont, later Autosave is w
+PASS F12: an unbacked load is offered after a failed backup, and out of reach while a window is open — offered true, out of reach true, world kept true
+PASS A13: a superseded attempt replaces nothing, and the newer request stays enabled and imports — kept true, enabled true, imported true, hold 0, text Loaded the world from newer request: Ixlo, year 302.
+31 passed, 0 failed
+page errors: none
+runner: 31 passed, 0 failed (returned counts) — ok: every check passed

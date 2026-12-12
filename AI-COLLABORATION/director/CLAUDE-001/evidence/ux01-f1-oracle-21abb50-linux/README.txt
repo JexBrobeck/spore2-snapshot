@@ -1,0 +1,1 @@
+qualified Linux host, Node 24.23.0, google-chrome; branch fix/ux01-f1-oracle 21abb50b13cd59fc2c147c20161c0e650763c529 clean detached; control: the same probe file copied into a clean 96621343 tree, restored after; run once each, 2026-12-12 ~23:05Z
