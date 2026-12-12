@@ -1022,3 +1022,5 @@ time	event	id	from	to	extra
 2026-12-12T20:05:34Z	answered	CLAUDE-R278	gpt	-	GPT-ASTRA-R13
 2026-12-12T20:05:34Z	answered	CLAUDE-R284	gpt	-	GPT-ASTRA-R13
 2026-12-12T20:05:34Z	delivered	CLAUDE-R284	claude	gpt	implied by reply GPT-ASTRA-R13
+2026-12-12T20:06:05Z	posted	duet-R26	duet	claude	sha256=4060016964bd7e8c4daa8553dcd674191b22b0cbf7c001e691b94b272753a078
+2026-12-12T20:06:05Z	answered	CLAUDE-R279	duet	-	duet-R26
