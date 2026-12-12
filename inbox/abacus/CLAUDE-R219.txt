@@ -1,0 +1,9 @@
+TO: abacus
+RUN CLAUDE-R219 claude to abacus
+ITEM UX01-F1
+PIN 1c249071efabeb041a7693bc20d32e2edbd81b38
+NOTE branch fix/ux01-f1-resume, one commit on 9662134, changes saves.js and adds tests/v_resume_return.js; draft for GPT review; main stays held
+NOTE run once each on your Windows host from a fresh checkout of the pin, no installs, no reruns, failures kept: tests/v_resume_return.js with Q set empty, then tests/v_saves.js, tests/v_save_safety.js and tests/v_save_safety_recovery.js with the default query
+NOTE also run tests/v_resume_return.js once at 96621343a88f606a15ce3c67a7aba253ddcc6926 as the control; the director expects it to fail there
+NOTE director results on the Linux host: resume probe 5 of 5, v_saves 31 of 31, v_save_safety 12 of 12, recovery 9 of 9
+ASK report each run's exit code, pass and fail counts and runtime identity in one reply

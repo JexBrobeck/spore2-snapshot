@@ -1,0 +1,9 @@
+TO: sentinel
+REVIEW CLAUDE-R220 claude to sentinel
+ITEM UX01-F1
+PIN 1c249071efabeb041a7693bc20d32e2edbd81b38
+NOTE read-only review of the one commit on fix/ux01-f1-resume against 96621343a88f606a15ce3c67a7aba253ddcc6926; evidence of the defect in director/claude-001-induction evidence/ux01-f1-9662134
+NOTE check that no autosave write path can run while resumeHold is set: the 120 s timer, the hidden-tab save, the goal save, the pre-action saves and the event saves in saves.js
+NOTE check the hold is released only by a successful load or a deliberate new world, and that a failed automatic load keeps the old save untouched
+NOTE check the boot no longer races world creation, and that first-visit players with no saves see no change
+ASK report findings with file and line, or state none found
