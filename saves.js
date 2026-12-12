@@ -567,17 +567,24 @@
     });
   }
 
-  function apply(opened, label) {
+  function apply(opened, label, fromBoot) {
     cancelImport();
-    const g = opened.g; host().restoreGame(g); /* GPT-R61-F1: a restore that throws must not end the hold; the line below runs only when the world is really back */
-    resumeHold = false; /* a successful restore is the player's world coming back, so nothing is waiting any more */
-    if (window.Goals) Goals.load(g.settings && g.settings.goals); /* build 59: the goal record travels with the world (outside its fingerprint) */
-    if (g.settings) { if (g.settings.speed && window.__setSpeed) window.__setSpeed(g.settings.speed); if (g.settings.player) { try { localStorage.setItem('spore2.player', g.settings.player); } catch (e) {} } }
+    if (!fromBoot) choiceGen++; /* GPT-R70-F1: a load the player chose makes any boot work still in flight stale */
+    const g = opened.g; host().restoreGame(g); /* GPT-R61-F1: a restore that throws must not end the hold */
+    /* GPT-R70-F2: the hold ends only when the whole load is done, goals and settings included. If those fail after the world
+       is back, the player is told the load is partial and autosave stays paused, so nothing is overwritten. */
+    try {
+      if (window.Goals) Goals.load(g.settings && g.settings.goals); /* build 59: the goal record travels with the world (outside its fingerprint) */
+      if (g.settings) { if (g.settings.speed && window.__setSpeed) window.__setSpeed(g.settings.speed); if (g.settings.player) { try { localStorage.setItem('spore2.player', g.settings.player); } catch (e) {} } }
+    } catch (e) { say(`Loaded ${label} only in part: the world is back, but its goals or settings could not be restored (${e.message}). Autosave stays paused so nothing is overwritten; load it again or start a new game.`, 'warn'); return false; }
+    resumeHold = false; /* the player's world is fully back, so nothing is waiting any more */
     say(`Loaded ${label}: ${opened.preview.planet}, ${yearText(opened.preview.year, opened.preview.geo)}.${opened.from < SAVE_VERSION ? ' Upgraded from version ' + opened.from + '.' : ''}`, 'ok'); saveTo.shown = Date.now();
+    return true;
   }
+  const loadLabel = (slot, rec) => slot === 'auto' ? 'the autosave from ' + ago(rec.meta.when) : (rec.meta.name || slotName(slot)) + ' from ' + ago(rec.meta.when);
   async function loadFrom(slot) {
     try { const r = await readSlot(slot); if (!r) { say(slot === 'auto' ? 'No autosave here yet.' : `${slotName(slot)} is empty.`); return false; }
-      apply(r.opened, slot === 'auto' ? 'the autosave from ' + ago(r.rec.meta.when) : (r.rec.meta.name || slotName(slot)) + ' from ' + ago(r.rec.meta.when)); return true; }
+      return apply(r.opened, loadLabel(slot, r.rec)) !== false; }
     catch (e) { say('Could not load: ' + e.message + '. Your world is unchanged.', 'warn'); return false; }
   }
   /** Autosave: every 2 minutes while playing, and at moments that matter; at most once a minute for events, never with a message in the way. */
@@ -805,9 +812,10 @@
     now.sea0 = why === 'the sea moved 50 m' ? now.sea : watch.sea0;
     if (why) autosave(why);
     watch = now;
-    if (resumeHold) (async () => { try { const r = await get('auto'), w = (r && ((r.meta || r).when || 0)) || 0;
-      if (heldWhen === null) heldWhen = w;
-      else if (w !== heldWhen && !heldWhenSaid) { heldWhenSaid = true; say('Another tab of this game wrote this browser\'s saves while this tab was waiting. Reload to see the newest world; your waiting save is not touched by this tab.', 'warn'); } } catch (e) {} })();
+    if (resumeHold) (async () => { try { const r = await get('auto'), w = ident(r);
+      if (!resumeHold) return; /* GPT-R70-F4: the hold may have ended while the read was pending */
+      if (heldWhen === null) heldWhen = w; /* only when the boot scan could not read the record itself */
+      else if (w !== heldWhen && !heldWhenSaid) { heldWhenSaid = true; say('The saved world changed while this tab was waiting, probably from another tab of this game. Reload to see the newest world. This tab has written nothing.', 'warn'); } } catch (e) {} })();
   }, 5000);
 
   // ---------- start ----------
@@ -821,28 +829,44 @@
      replace the waiting world - a confirmed Reset to Earth-like, New barren planet and New solar system. Which body is on
      screen is never a reason: Solar system Go calls switchTo and moves window.__planet on ordinary navigation, so a changed
      pointer says nothing about the player's world. */
-  function commitReplacement(why) { resumeHold = false; return why || true; }
+  function commitReplacement(why) { choiceGen++; resumeHold = false; return why || true; }
+  /* GPT-R70-F1: every explicit choice (a load the player asked for, an import, a committed replacement) bumps this, and boot work
+     that started earlier checks it before it applies a world, publishes a status or touches the hold. */
+  let choiceGen = 0;
   /* GPT-R65: two tabs of the game share one store and the browser gives this page no cross-tab lock, so a waiting tab
      cannot stop another tab writing. It can notice: the waiting record's own time stamp is watched, and the player is told
      once when a different tab has written over it, instead of being left with a silent loss. */
-  let heldWhen = null, heldWhenSaid = false; /* say why in the caller, so the audit can read it */
+  let heldWhen = null, heldWhenSaid = false;
+  /* GPT-R70-F4: a record is known by its time stamp and its size, so a rewrite with the same time stamp still shows; the
+     baseline comes from the boot scan itself, so a write before the first poll still shows. A write the browser makes between
+     two polls that restores the same stamp and size would not show; the message says "probably", not "always". */
+  const ident = r => r ? ((r.meta || r).when || 0) + ':' + (r.bytes ? r.bytes.length : 0) : 'none';
   function boot() { if (!host() || !$('saves')) { setTimeout(boot, 200); return; } msgEl = $('savemsg'); build();
-    (async () => { const found = []; let complete = true;
+    (async () => { const found = []; let complete = true; const g0 = choiceGen; const stale = () => choiceGen !== g0;
       for (const s of [...SLOTS, 'auto']) {
         try { const r = await get(s) || (s === 'slot1' ? await get('manual') : null); if (r) found.push([s, r]); }
         catch (e) { complete = false; break; } /* the scan stops at the first slot it cannot read */
       }
       /* GPT-R64-F2: a scan that stopped early proves nothing, even about the slots it did read, and it never auto-loads
          and never releases the hold: the auto slot may be the one that was never read. Only a complete scan decides. */
+      if (stale()) return; /* GPT-R70-F1: the player chose while the scan ran; their choice stands, the hold is theirs */
       if (!complete) { resumeHold = true; say('Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game.', 'warn'); return; }
       const key = newestKey(found);
       if (!key) { resumeHold = false; return; } /* every slot answered and is empty: nothing waits */
-      const ok = await loadFrom(key);
+      const rec = found.find(([k]) => k === key)[1];
+      heldWhen = key === 'auto' ? ident(rec) : ident(found.find(([k]) => k === 'auto') ? found.find(([k]) => k === 'auto')[1] : null);
+      /* GPT-R70-F3: open exactly the record the scan chose, never a second read of the slot that a writer may have changed */
+      let ok = false;
+      try { const opened = rec.bytes ? await open(rec.bytes) : openObject(rec, 0);
+        if (stale()) return;
+        ok = apply(opened, loadLabel(key, rec.bytes ? rec : { meta: { name: key === 'auto' ? 'Autosave' : 'Older save', when: rec.when } }), true) !== false; }
+      catch (e) { ok = false; }
+      if (stale()) return;
       if (ok) { if (window.__banner) window.__banner('Welcome back: your world is where you left it', 'info'); }
       else { resumeHold = true; say('Your last world is kept but could not open by itself. Open the Game tab and tap Load, or start a new game.', 'warn'); }
     })();
   }
-  api.commitReplacement = commitReplacement;
+  api.commitReplacement = commitReplacement; api.holding = () => resumeHold;
   api.saveTo = saveTo; api.loadFrom = loadFrom; api.autosave = autosave; api.snapshot = snapshot; api.refresh = refresh; api.check = check; api.apply = apply; api.exportWorld = exportWorld;
   api.lastAuto = () => ({ at: lastAuto, why: lastAutoWhy });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
