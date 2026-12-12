@@ -159,7 +159,7 @@ window.runCell=async function({n,arm,replay}){
     matrix:0,record:0,flora:0,upload:0,draw:0,render:0,wait:0,bytes:0,uploadCalls:0,calls:0,
     triangles:0,gpu:null,gpuStatus:arm>=4?'unavailable':'off'});
   const rows=Array.from({length:600},row), hashes=[];
-  const probe=window.probe=arm>=3 ? instruments(gl,rows) : null;
+  const probe=window.probe=arm>=3 ? instruments(gl,arm,rows) : null;
   let steps=0, feedback=0;
   const now=performance.now.bind(performance);
   let quantum=Infinity, last=now();

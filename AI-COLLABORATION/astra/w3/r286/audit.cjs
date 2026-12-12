@@ -1,6 +1,8 @@
 // Offline only. No browser, replay, timing or collection.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
-const {sha,manifest,files}=require('../run.cjs'),host=require('../host.json')
+const {sha}=require('../run.cjs')
+const frozen=f=>require('node:child_process').execFileSync('git',['show','30aa772444a92bff7135f826ac23643f74790b4d:AI-COLLABORATION/astra/w3/'+f],{encoding:'utf8'})
+const manifest=JSON.parse(frozen('manifest.json')),host=JSON.parse(frozen('host.json'))
 const names=fs.readdirSync(__dirname).filter(f=>f.endsWith('.json')).sort()
 assert.deepEqual(names,['-1_8_1.json','-1_8_2.json','environment.json','incomplete.json'])
 const [a,b,env,stop]=names.map(f=>{
@@ -24,7 +26,7 @@ assert.deepEqual(a.hashes,b.hashes)
 assert.deepEqual(stop.job,{n:8,arm:3,replay:true,block:-1})
 assert.equal(stop.verdict,'INCONCLUSIVE')
 assert.match(stop.reason,/browser.js:19:38/)
-const code=files['/browser.js']
+const code=frozen('browser.js')
 assert.ok(code.includes('function instruments(gl, arm, rows)'))
 assert.ok(code.includes('instruments(gl,rows)'))
 console.log('A8 arms 1 and 2 identical at 780/780 ordinals, final',a.final)

@@ -1,8 +1,8 @@
 {
   "host": "Astra Windows i5-9500 UHD630",
-  "status": "proposed only, awaiting director confirmation",
-  "admission": "fe8328862674e8fcb73017ec78cdaa49d396feb3",
-  "manifestDigest": "9fe43566b72a6bf7ce7973df0cce14943b1eec2a40cbcc2a490a061d15176eab",
+  "status": "R292 review pending. No collection.",
+  "admission": null,
+  "manifestDigest": "cb5a4d9cdf1b546d80f7fdf6a75049004ec26fa82bb0765a33b8005a8298e922",
   "platform": "win32",
   "os": "10.0.26300",
   "node": "v26.15.0",
@@ -11,7 +11,7 @@
   "revision": "1255",
   "executableSHA256": "9b5b0b9d91b08bc432f53ddf9946aaec7ab100b3f887819656c2ee63cde1757e",
   "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-  "observation": "Full Chromium headless WebGL2 preflight only. Visible backend must match before replay.",
+  "observation": "R286 headed Intel match. Recheck before any future collection.",
   "meta": {
     "driver": "Intel UHD Graphics 630 31.0.101.2141",
     "refreshHz": 59,

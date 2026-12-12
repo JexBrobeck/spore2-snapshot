@@ -60,7 +60,7 @@ if(process.argv[2]==='--synthetic'){
   assert.deepEqual(e.manifest,manifest)
   assert.equal(e.browser,lock.browser)
   assert.equal(e.host,'windows')
-  assert.equal(e.pin,lock.admission)
+  assert.equal(e.pin,require('node:child_process').execFileSync('git',['rev-parse','HEAD'],{cwd:__dirname,encoding:'utf8'}).trim())
   assert.deepEqual(e.meta,lock.meta)
   verify(read)
   console.log('PASS ten real replay records')
