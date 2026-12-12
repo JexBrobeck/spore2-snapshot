@@ -1,0 +1,13 @@
+PASS edges at fit {"edges":["left","right"],"button":false,"id":8,"x":125.71642323605624,"text":"Where is the river?\nToward the hills","ok":true,"width":1688.1859130859375}
+PASS speech and gloss {"edges":["left","right"],"button":false,"id":8,"x":125.71642323605624,"text":"Where is the river?\nToward the hills","ok":true,"width":1688.1859130859375}
+PASS offscreen return offered {"edges":["left","right"],"button":true,"id":8,"x":-134.28357676394376,"text":"Where is the river?\nToward the hills","ok":true,"width":1688.1859130859375}
+PASS same subject centred {"edges":["left","right"],"button":false,"id":8,"x":195.00002308957187,"text":"Where is the river?\nToward the hills","ok":true,"width":1688.1859130859375}
+PASS zoom labels upright {"edges":["left","right","top","bottom"],"button":false,"id":8,"x":195.00004617914374,"text":"Where is the river?\nToward the hills","ok":true,"width":3376.371826171875}
+PASS vertical crop cues {"edges":["left","right","top","bottom"],"button":false,"id":8,"x":195.00004617914374,"text":"Where is the river?\nToward the hills","ok":true,"width":3376.371826171875}
+PASS edge disappears at boundary {"edges":["right","top","bottom"],"button":true,"id":8,"x":1168.6747522663625,"text":"Where is the river?\nToward the hills","ok":true,"width":3376.3720703125}
+PASS Cells light label {"edges":["left","right"],"button":false,"id":8,"x":-64.75564144494376,"text":"light ↑","ok":true,"width":1688.18603515625}
+PASS picture fill selectable "fill"
+PASS crop restored "crop"
+PASS removed on exit "surface"
+page errors: none
+runner: 11 passed, 0 failed (returned counts) — ok: every check passed

@@ -1,0 +1,18 @@
+PASS toggle fill {"clashes":[],"reachable":true}
+PASS toggle crop {"clashes":[],"reachable":true}
+PASS late draw hook 2
+PASS F12 caption isolation {"canvas":["canary-drawTrans","canary-drawScale"],"caption":"river\nhills","scale":"Ground","late":2}
+PASS F11 mouse pan {"v":"close","x":-398.620849609375,"y":-0.00006138492790341843,"right":1289.5650634765625,"bottom":843.9998172443029,"inside":true,"picked":8,"count":0,"cam":[50.5,52,50.5,52],"calls":{"late":2,"lateCells":0,"pick":0,"cancel":0,"lift":0},"edges":["left","right"]}
+PASS F16 travel cancellation {"v":"close","x":-478.620849609375,"y":-0.00006138492790341843,"right":1209.5650634765625,"bottom":843.9998172443029,"inside":true,"picked":8,"count":0,"cam":[50.5,52,50.5,52],"calls":{"late":2,"lateCells":0,"pick":0,"cancel":1,"lift":0},"edges":["left","right"]}
+PASS F15 zoom field {"v":"close","x":-1152.24169921875,"y":-540.1598471392872,"right":2224.130126953125,"bottom":1147.8400229205376,"inside":true,"picked":8,"count":0,"cam":[50.5,52,50.5,52],"calls":{"late":2,"lateCells":0,"pick":0,"cancel":2,"lift":0},"edges":["left","right","top","bottom"]}
+PASS F15 corner -1,-1 {"v":"close","x":-2986.3720703125,"y":-843.9999350299122,"right":389.999755859375,"bottom":843.9999350299126,"inside":true,"picked":8,"count":0,"cam":[50.5,52,50.5,52],"calls":{"late":2,"lateCells":0,"pick":0,"cancel":2,"lift":0},"edges":["left","top"]}
+PASS F15 corner 1,1 {"v":"close","x":0.0001220703125,"y":-0.00012276985580683686,"right":3376.3721923828125,"bottom":1687.9996344886058,"inside":true,"picked":8,"count":0,"cam":[50.5,52,50.5,52],"calls":{"late":2,"lateCells":0,"pick":0,"cancel":2,"lift":0},"edges":["bottom","right"]}
+PASS F15 corner 1,-1 {"v":"close","x":0.0001220703125,"y":-843.9999350299122,"right":3376.3721923828125,"bottom":843.9999350299126,"inside":true,"picked":8,"count":0,"cam":[50.5,52,50.5,52],"calls":{"late":2,"lateCells":0,"pick":0,"cancel":2,"lift":0},"edges":["right","top"]}
+PASS F15 corner -1,1 {"v":"close","x":-2986.3720703125,"y":-0.00012276985580683686,"right":389.999755859375,"bottom":1687.9996344886058,"inside":true,"picked":8,"count":0,"cam":[50.5,52,50.5,52],"calls":{"late":2,"lateCells":0,"pick":0,"cancel":2,"lift":0},"edges":["bottom","left"]}
+PASS F13 Patch centre [195.00004617914374,421.99999709295344,600,300]
+PASS uninstall hooks "both"
+PASS toggle Cells {"clashes":[],"reachable":true}
+PASS Cells steering moves {"n":6,"tx":291,"ty":540.1599731445312,"W":400,"H":200,"late":2}
+PASS F13 Cells coordinates {"n":6,"tx":291,"ty":540.1599731445312,"W":400,"H":200,"late":2}
+page errors: none
+runner: 16 passed, 0 failed (returned counts) — ok: every check passed

@@ -1,0 +1,14 @@
+close {"rect":[645,1396,-459,-1405,1688,3653],"natural":[0.499,0.948],"diff":[240,213],"coverage":0.88,"draw":[55.7,74.6],"frame":[143,167]}
+PASS close natural scene span [0.499,0.948]
+PASS close subject span 0.88
+PASS F3 {"target":{"id":8,"x":125.71642323605624,"y":574.037341902128,"hit":true,"yes":6,"no":0},"id":8}
+PASS pan holds selection [[645,1396,-414,-1405,1688,3653],8]
+PASS F3 after pan {"target":{"id":8,"x":170.71642323605624,"y":574.037341902128,"hit":true,"yes":6,"no":0},"id":8}
+PASS pinch holds selection [[645,1396,-549,-1782,2063,4465],8]
+PASS F3 after pinch {"target":{"id":8,"x":165.32004258145753,"y":636.7125192174035,"hit":true,"yes":6,"no":0},"id":8}
+cells {"rect":[645,1396,-649,-1405,1688,3653],"natural":[0.871,0.912],"diff":[474,484],"coverage":0.88,"draw":[2.5,5.6],"frame":[28.1,44.5]}
+PASS cells natural scene span [0.871,0.912]
+PASS cells subject span 0.88
+PASS cells steering [225,442]
+page errors: none
+runner: 10 passed, 0 failed (returned counts) — ok: every check passed
