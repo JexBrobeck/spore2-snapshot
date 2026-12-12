@@ -1,0 +1,6 @@
+{
+  "pin": "96621343a88f606a15ce3c67a7aba253ddcc6926",
+  "browser": "159.0.8154.6",
+  "name": "pin",
+  "inconclusive": "Error: page.evaluate: Error: missing observation\n    at eval (eval at evaluate (:370:30), <anonymous>:36:51)\n    at async <anonymous>:381:23"
+}
