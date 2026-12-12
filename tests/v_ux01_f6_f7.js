@@ -4,6 +4,7 @@ module.exports = async (page, log) => {
   let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; log((c ? 'PASS ' : 'FAIL ') + m); };
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.waitForFunction(() => window.__planet, null, { timeout: 60000 }); await page.waitForTimeout(2000);
+  await page.evaluate(() => { if (window.__startScreen) __startScreen.close(); }); /* the probe runs at Q= or ?nostart alike */
   await page.getByText('Start watching').click().catch(() => {});
   const top = () => page.evaluate(() => (document.querySelector('.ls-topl-t') || {}).textContent || '');
   const t0 = await top(); log('top line before deep time:', JSON.stringify(t0)); ok(/· Year \d/.test(t0) && !/years ·/.test(t0), 'no deep time shown before any has passed');
