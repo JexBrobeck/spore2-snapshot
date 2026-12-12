@@ -452,7 +452,8 @@
 
   async function saveTo(slot, why, force) {
     if (slot === IMPORT_BACKUP) return false;
-    if (slot === 'auto' && resumeHold && heldWorldReplaced()) resumeHold = false; /* the player replaced the world on purpose (new game, new planet): it is theirs to save now */
+    /* GPT-R64-F1: nothing here decides when the hold ends. Only a load that succeeded, or a replacement the player
+       committed on purpose, releases it; which body is on screen never does. */
     if (slot === 'auto' && resumeHold) { if (!saveTo.held || Date.now() - saveTo.held > 60000) { saveTo.held = Date.now(); say('Autosave is waiting: your last world is kept until you load it or start a new game.', 'warn'); } return false; } /* UX01-F1: a world from a past visit is waiting; nothing may overwrite its autosave until the player has it back or chooses otherwise */
     if (savesInFlight.size && slot === 'auto' && !force) return false;
     // Start the snapshot now. A pre-action autosave must capture the world before the action runs.
@@ -569,7 +570,7 @@
   function apply(opened, label) {
     cancelImport();
     const g = opened.g; host().restoreGame(g); /* GPT-R61-F1: a restore that throws must not end the hold; the line below runs only when the world is really back */
-    resumeHold = false; heldPlanet = null; /* a successful restore is the player's world coming back, so nothing is waiting any more */
+    resumeHold = false; /* a successful restore is the player's world coming back, so nothing is waiting any more */
     if (window.Goals) Goals.load(g.settings && g.settings.goals); /* build 59: the goal record travels with the world (outside its fingerprint) */
     if (g.settings) { if (g.settings.speed && window.__setSpeed) window.__setSpeed(g.settings.speed); if (g.settings.player) { try { localStorage.setItem('spore2.player', g.settings.player); } catch (e) {} } }
     say(`Loaded ${label}: ${opened.preview.planet}, ${yearText(opened.preview.year, opened.preview.geo)}.${opened.from < SAVE_VERSION ? ' Upgraded from version ' + opened.from + '.' : ''}`, 'ok'); saveTo.shown = Date.now();
@@ -810,30 +811,28 @@
      no autosave is written, so the fresh world that opens first can never replace the only copy of the old one. */
   let resumeHold = true;
   function newestKey(found) { let best = null; for (const [k, r] of found) { const w = r && ((r.meta || r).when || 0); if (r && (!best || w > best[1])) best = [k, w]; } return best && best[0]; }
-  /* The hold ends only when a load succeeds (apply) or when the world that opened beside a waiting save has actually been
-     replaced: a new game or a new planet puts new planet objects in the system. A tap that only opens a confirm, arms a
-     control or exports changes nothing here, and a change made in place to that same world keeps the hold. */
-  /* GPT-R61-F1: the world the player already has is the one on screen, so the hold ends only when that very world object
-     is gone from the screen: a new game or a new planet gives a different planet object. Another body being built lazily,
-     a body being added, or a change made in place to the same world leaves this planet object alone and keeps the hold. */
-  let heldPlanet = null;
-  const heldWorldReplaced = () => { const p = window.__planet; return !!(heldPlanet && p && p !== heldPlanet); };
+  /* GPT-R64-F1: the hold ends for exactly two reasons. One is a load that succeeded, which is apply() below. The other is a
+     replacement the player committed on purpose, which says so through commitReplacement: New Game from the start screen
+     and a confirmed New Planet. Which body is on screen is never a reason: Solar system Go calls switchTo and moves
+     window.__planet on ordinary navigation, so a changed pointer says nothing about the player's world. */
+  function commitReplacement(why) { resumeHold = false; return why || true; } /* say why in the caller, so the audit can read it */
   function boot() { if (!host() || !$('saves')) { setTimeout(boot, 200); return; } msgEl = $('savemsg'); build();
-    (async () => { let found = [], readFailed = false;
-      try { for (const s of [...SLOTS, 'auto']) { const r = await get(s) || (s === 'slot1' ? await get('manual') : null); if (r) found.push([s, r]); } }
-      catch (e) { readFailed = true; } /* GPT-R61-F1: the store did not answer, so the scan proves nothing about what waits */
-      const key = newestKey(found);
-      if (!key) {
-        if (!readFailed) { resumeHold = false; heldPlanet = null; return; } /* every slot answered and is empty: nothing waits */
-        heldPlanet = window.__planet || null; /* an unread store keeps the hold: nothing may overwrite a save we could not see */
-        say('Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game.', 'warn');
-        return;
+    (async () => { const found = []; let complete = true;
+      for (const s of [...SLOTS, 'auto']) {
+        try { const r = await get(s) || (s === 'slot1' ? await get('manual') : null); if (r) found.push([s, r]); }
+        catch (e) { complete = false; break; } /* the scan stops at the first slot it cannot read */
       }
+      /* GPT-R64-F2: a scan that stopped early proves nothing, even about the slots it did read, and it never auto-loads
+         and never releases the hold: the auto slot may be the one that was never read. Only a complete scan decides. */
+      if (!complete) { resumeHold = true; say('Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game.', 'warn'); return; }
+      const key = newestKey(found);
+      if (!key) { resumeHold = false; return; } /* every slot answered and is empty: nothing waits */
       const ok = await loadFrom(key);
       if (ok) { if (window.__banner) window.__banner('Welcome back: your world is where you left it', 'info'); }
-      else { resumeHold = true; heldPlanet = window.__planet || null; say('Your last world is kept but could not open by itself. Open the Game tab and tap Load, or start a new game.', 'warn'); }
+      else { resumeHold = true; say('Your last world is kept but could not open by itself. Open the Game tab and tap Load, or start a new game.', 'warn'); }
     })();
   }
+  api.commitReplacement = commitReplacement;
   api.saveTo = saveTo; api.loadFrom = loadFrom; api.autosave = autosave; api.snapshot = snapshot; api.refresh = refresh; api.check = check; api.apply = apply; api.exportWorld = exportWorld;
   api.lastAuto = () => ({ at: lastAuto, why: lastAutoWhy });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
