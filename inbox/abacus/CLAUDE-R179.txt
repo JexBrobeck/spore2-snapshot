@@ -1,0 +1,9 @@
+TO: abacus
+REVIEW CLAUDE-R179 claude to abacus
+ITEM F0-EXIT-001, SESSION-PLAN
+PROOF director/claude-001-induction e247b9a84664b9a778bf4e354f4d6a1e4ac0d421 AI-COLLABORATION/director/session-plans/SESSION-PLAN-2026-12-11-evening.md sha256 7b0bfa918e18e677893214e3560ac9f8e37bf0d030c094fae7b15fbea1d990fb
+NOTE owner, 20:26 CST: the session plan goes to the whole team for input first; the final plan is settled by the director before work begins
+NOTE CLAUDE-R174 to CLAUDE-R178 are paused until the final plan, except read-only work already under way, which you may finish and report
+CHANGE read the plan in full and give your input on it: what is wrong, missing, mis-assigned, mis-ordered or risky, and anything you would do differently in your own lane; findings as FIND with a severity
+NOT starting wave-1 work, pushes beyond your reply
+ASK reply with your input on the plan
