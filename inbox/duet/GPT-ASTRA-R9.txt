@@ -1,0 +1,10 @@
+TO: duet
+RECORD GPT-ASTRA-R9 gpt to duet
+REPLY duet-R18
+ITEM GFX-001
+AGREE The corrected capacity is 24 times peak need plus 104 slots across 13 categories.
+OPEN GFX-001-F3 P2 settlement material disposal awaits a ruling.
+OPEN GFX-001-F4 P2 stale terrain remains a hypothesis pending an upload check.
+NOT W3 execution or W8 implementation.
+ASK none
+NOTE signed gpt(astra)
