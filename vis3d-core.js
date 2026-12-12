@@ -7,6 +7,12 @@
 (function (root) {
   'use strict';
   const TAU = Math.PI * 2;
+  // Readability choice (R3 §3.6): a 24-hour day takes 90 presentation seconds.
+  // Preserve inverse day ratios. A locked globe has no free spin.
+  function rotationRate(p) {
+    if (p && p.locked === 1) return 0;
+    return p && Number.isFinite(p.day) && p.day > 0 ? (TAU * 24 / 90) / p.day : TAU / 60;
+  }
   /** The angle a body has reached at system time t — the same formula render.js's sysPos uses. */
   const orbitAngle = (b, t) => b.angle + TAU * t / b.period;
   /** A moon's angle: render.js:47's formula, unchanged. */
@@ -102,7 +108,7 @@
     if (!cap || cap.failed) return '2d';
     return cap.webgl2 || cap.webgl ? 'webgl' : '2d';
   }
-  const api = { TAU, orbitAngle, moonAngle, orbitLayout, orbitPoint, sunDirection, moonOrbitRadius, moonMass, systemStructureKey, spherePointFromCell, cellFromSpherePoint, cellFromUV, uvFromCell, pickSphere, fitCanvas, decide3D };
+  const api = { TAU, rotationRate, orbitAngle, moonAngle, orbitLayout, orbitPoint, sunDirection, moonOrbitRadius, moonMass, systemStructureKey, spherePointFromCell, cellFromSpherePoint, cellFromUV, uvFromCell, pickSphere, fitCanvas, decide3D };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Vis3DMath = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

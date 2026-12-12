@@ -9,7 +9,7 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { createSurface } from './vis3d-surface.js';
 /* vis3d-core.js is a classic script, loaded before the game boots; it publishes itself here rather than as a module. */
-const { orbitLayout, orbitPoint, moonAngle, moonOrbitRadius, moonMass, systemStructureKey, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
+const { rotationRate, orbitLayout, orbitPoint, moonAngle, moonOrbitRadius, moonMass, systemStructureKey, spherePointFromCell, cellFromSpherePoint, fitCanvas } = window.Vis3DMath || {};
 
 const TAU = Math.PI * 2;
 
@@ -248,11 +248,12 @@ export function create(canvas, opts) {
       const lk = (P.settlements ? P.settlements.length : 0) + ':' + P.W + 'x' + P.H + ':' + (P.year | 0);
       if (lk !== lightsKey) { lightsKey = lk; buildLights(P); }
 
-      spin += dt * (TAU / 60); // one turn a minute, independent of simulation speed
-      cloudSpin += dt * (TAU / 95);
+      spin += dt * rotationRate(P.p);
+      // Preserve the original drift in the spinning surface's local frame.
+      cloudSpin += dt * (TAU / 95 - TAU / 60);
       tiltGroup.rotation.z = -(P.p && P.p.tilt ? P.p.tilt : 0) * Math.PI / 180;
       spinGroup.rotation.y = spin;
-      cloudMesh.rotation.y = cloudSpin - spin;
+      cloudMesh.rotation.y = cloudSpin;
       if (snap.sun) sun.position.set(snap.sun.x * 8, snap.sun.y * 8, snap.sun.z * 8);
 
       if (mode === 'surface') {
