@@ -1,0 +1,34 @@
+PASS Paused for the test
+PASS Saves module loaded, version 2
+PASS Three named slots and the autosave are listed
+PASS A save made mid-year, loaded and run on, matches the straight run — c8b63a3c vs c8b63a3c (year work at save: {"i":14,"n":15,"nm":1,"sl":1,"gy":0,"mature":null,"v":61})
+PASS Waiting while paused does not change the future — c8b63a3c vs c8b63a3c
+PASS Saving does not change the future — c8b63a3c vs c8b63a3c
+PASS Manual save reads back exactly (round-trip check) — {"ok":true,"bytes":942887}
+PASS Save message is honest — Saved to Slot 3: Ixlo, year 7, 921 KB. Checked: it reads back exactly.
+PASS Slot rows show planet, year, size and when — Ixlo, year 7 · 921 KB · just now
+PASS A slot can be named
+PASS Export names the file and is honest about downloads — spore2-ixlo-year11.s2w · Downloaded spore2-ixlo-year11.s2w (926 KB). The same world as text is below if you would rather copy it.
+PASS Export starts with S2W: and is compressed — 925 KB
+PASS Import of the export gives an identical fingerprint — c551bbbde25d8268 vs c551bbbde25d8268
+PASS Preview card shows planet, year, species and peoples before anything changes — Ixlo, year 111 plants, 0 fungi, 0 animals · 0 peoples, 0 towns1 claimed planet · 1.2 MB · saved just now
+PASS Load this world loads it
+PASS Refused: truncated — the pasted text is damaged (not valid base64)
+PASS Refused: not base64 — the pasted text is damaged (not valid base64)
+PASS Refused: random text — this is not a Spore 2 world (it should start with S2W:)
+PASS Refused: empty — nothing was pasted
+PASS Refused: wrong version — the save was made by a newer version of the game (save version 99; this game reads up to 2)
+PASS Refused: no version — the save has no version number
+PASS Refused: wrong map size — planet Ixlo: the elev map has 100 tiles, not 10368
+PASS Refused: NaN in a map — planet Ixlo: the T map holds a value that is not a number
+PASS Refused: planet missing — the planet you were on is missing from the save
+PASS Refused: huge — the file is 49 MB; the limit is 48 MB
+PASS The running world is untouched after all refusals
+PASS The panel says why a file was refused and that nothing changed — Refused: this is not a Spore 2 world file. Nothing was changed.
+PASS A version-1 save made by v89 loads, upgrades and says so — {"from":1,"v":2,"msg":"Loaded v89 fixture: Ixlo, year 41. Upgraded from version 1.","year":42,"ok":true}
+PASS An old save from before build 53 still shows and loads (upgraded) — {"txt":"Ixlo, year 42 · just now · older save","ok":true,"msg":"Loaded Older save from just now: Ixlo, year 42. Upgraded from version 1."}
+PASS Autosaved before wiping out all life — {"t0":1797061958515,"a":{"at":1797061961860,"why":"before wipe out all life"}}
+PASS The sliced writer (build 57) gives exactly the same text as the one-shot one — {"same":true,"len":4170932,"ms":47}
+31 passed, 0 failed
+page errors: none
+runner: 31 passed, 0 failed (logged counts) — ok: every check passed
