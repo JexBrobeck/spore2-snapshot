@@ -562,7 +562,9 @@
         refresh();
         return 'saved';
       } catch (error) {
-        say('Could not verify a recovery copy: ' + (error?.message || String(error)) + '.', 'warn');
+        /* SENTINEL-R74-F31: the failure is worth saying only while this import is still the player's choice; after a later one
+           it would speak over that choice about something it can no longer describe. */
+        if (stillCurrent('verify-failed')) say('Could not verify a recovery copy: ' + (error?.message || String(error)) + '.', 'warn');
         return 'failed';
       } finally {
         // A failed cleanup leaves only an unlisted stage, never a new recovery copy.
@@ -573,7 +575,7 @@
 
   /* fromBoot: boot's own load. defer: the caller (a backed import) ends the hold itself, only after its window has balanced. */
   function apply(opened, label, fromBoot, defer, gen) {
-    if (gen !== undefined && gen !== choiceGen) return false; /* GPT-R73-F1: a stale choice applies nothing and says nothing */
+    if (gen !== undefined && gen !== choiceGen) return 'stale'; /* GPT-R73-F1: a stale choice applies nothing and says nothing; SENTINEL-R74-F27: it says so in its own value, so no caller reads it as an empty slot or a partial load */
     cancelImport();
     const g = opened.g; host().restoreGame(g); /* GPT-R61-F1: a restore that throws must not end the hold */
     /* GPT-R70-F2: the hold ends only when the whole load is done, goals and settings included. If those fail after the world
@@ -591,17 +593,24 @@
   async function loadFrom(slot) {
     const mine = ++choiceGen; /* GPT-R71-F1: the player's choice starts at the tap, so boot work still in flight is stale from here on */
     try { const r = await readSlot(slot);
-      if (choiceGen !== mine) return false; /* GPT-R73-F1: a later choice landed while this slot was being read; it owns the world, the hold and the status */
+      if (choiceGen !== mine) return 'stale'; /* GPT-R73-F1: a later choice landed while this slot was being read; it owns the world, the hold and the status. SENTINEL-R74-F27: the value says so. */
       if (!r) { say(slot === 'auto' ? 'No autosave here yet.' : `${slotName(slot)} is empty.`); return false; }
-      return apply(r.opened, loadLabel(slot, r.rec), false, false, mine) !== false; }
-    catch (e) { if (choiceGen !== mine) return false; say('Could not load: ' + e.message + '. Your world is unchanged.' + (resumeHold ? ' Your last world is still kept: open the Game tab and tap Load on it to try again, or start a new game.' : ''), 'warn'); return false; } /* the failed-choice recovery path: the hold stays and the player is told how to finish */
+      const done = apply(r.opened, loadLabel(slot, r.rec), false, false, mine);
+      if (done === 'stale') return 'stale'; /* SENTINEL-R74-F27: a superseded load is neither an empty slot nor a failed one, and says nothing */
+      return done !== false; }
+    catch (e) { if (choiceGen !== mine) return 'stale'; say('Could not load: ' + e.message + '. Your world is unchanged.' + (resumeHold ? ' Your last world is still kept: open the Game tab and tap Load on it to try again, or start a new game.' : ''), 'warn'); return false; } /* the failed-choice recovery path: the hold stays and the player is told how to finish */
   }
   /** Autosave: every 2 minutes while playing, and at moments that matter; at most once a minute for events, never with a message in the way. */
   function autosave(why, force) { if (!force && why && Date.now() - lastAuto < 60000) return Promise.resolve(false); return saveTo('auto', why, force); }
 
   // ---------- slot names ----------
   const names = (() => { try { return JSON.parse(localStorage.getItem('spore2.slotnames') || '{}'); } catch (e) { return {}; } })();
-  const slotName = s => s === 'auto' ? 'Autosave' : s === IMPORT_BACKUP ? 'Before last import' : names[s] || 'Slot ' + s.slice(4);
+  /* UX01-F1-F26: a recovery copy written by an import that a later choice overtook is kept, because it holds a real world the
+     player had on screen, and the slot says where it came from. The note is cleared when an import finishes and its copy becomes
+     the current one. Nothing is said at the moment it happens, so a later choice keeps its own status (F32, F33). */
+  const backupNote = () => { try { return localStorage.getItem('spore2.backupNote') || ''; } catch (e) { return ''; } };
+  function setBackupNote(t) { try { if (t) localStorage.setItem('spore2.backupNote', t); else localStorage.removeItem('spore2.backupNote'); } catch (e) {} refresh(); }
+  const slotName = s => s === 'auto' ? 'Autosave' : s === IMPORT_BACKUP ? 'Before last import' + backupNote() : names[s] || 'Slot ' + s.slice(4);
   function rename(s, n) { names[s] = n.slice(0, 30) || undefined; try { localStorage.setItem('spore2.slotnames', JSON.stringify(names)); } catch (e) {} refresh(); }
 
   // ---------- the panel ----------
@@ -740,7 +749,9 @@
       /* the confirmed unbacked load: no window is open, so it takes no hold and writes no recovery copy */
       const done = apply(request.opened, 'the world from ' + request.label, false, false, mine);
       $('svimp').hidden = true;
-      if (done !== false) setTimeout(() => autosave('after loading a world file', true), 400); /* GPT-R71-F2: a partial load writes nothing */
+      if (done === 'stale') return; /* SENTINEL-R74-F27: a superseded import applies nothing, says nothing and writes nothing */
+      /* GPT-R71-F2: a partial load writes nothing. SENTINEL-R74-F33: neither does a load a later choice has overtaken. */
+      if (done !== false) setTimeout(() => { if (choiceGen === mine) autosave('after loading a world file', true); }, 400);
       return;
     }
     $('svload').disabled = true;
@@ -783,7 +794,9 @@
             /* the transaction can also yield after promotion: the verified copy stays, and it holds the capture */
             if (!stillCurrent('before-replace')) outcome = 'stale-promoted';
             else if (choiceGen !== mine) outcome = 'stale-choice'; /* GPT-R73-F1: a later choice landed during the backup; it owns the world */
-            else { phase = 'applying'; outcome = apply(request.opened, 'the world from ' + request.label, false, true, mine) === false ? 'partial' : 'applied'; }
+            else { phase = 'applying'; const done = apply(request.opened, 'the world from ' + request.label, false, true, mine);
+              /* SENTINEL-R74-F27: a refusal is its own outcome, never a partial load */
+              outcome = done === 'stale' ? 'stale-choice' : done === false ? 'partial' : 'applied'; }
           }
         }
       }
@@ -793,16 +806,21 @@
       outcome = phase === 'applying' ? 'failed-apply' : phase === 'capture' ? 'failed-capture' : 'failed';
     } finally { win.balanced = endWindow(win); }                        /* one finally: every exit gives both holds back, once each */
     if (outcome === 'partial') { $('svimp').hidden = true; return; }
-    if (outcome === 'stale-choice') { $('svimp').hidden = true; return; }   /* the newer choice owns the hold and the status; the recovery copy written above stays */   /* GPT-R71-F2: apply has said what is missing and kept protection; no delayed write */
+    /* SENTINEL-R74-F26: the newer choice owns the hold and the status, so nothing is said here; the recovery copy written
+       above is kept, because it holds a world the player had on screen, and the slot now says where it came from. */
+    if (outcome === 'stale-choice') { $('svimp').hidden = true; setBackupNote(' (from an import a later choice overtook)'); return; }   /* GPT-R71-F2: apply has said what is missing and kept protection; no delayed write */
     if (outcome === 'applied') {
       $('svimp').hidden = true;
       if (win.balanced === false) { resumeHold = true; say('Loaded, but the goal record could not be released. It stays still until the page reloads, so nothing can be paid twice. Autosave stays paused until then.', 'warn'); return; }   /* GPT-R71-F2: release only after a balanced window */
       resumeHold = false;
-      setTimeout(() => autosave('after loading a world file', true), 400);   /* after the window has closed */
+      setBackupNote('');                                                   /* SENTINEL-R74-F26: this copy is the current one */
+      /* SENTINEL-R74-F33: the delayed write belongs to this choice only; a later one must not inherit it */
+      setTimeout(() => { if (choiceGen === mine) autosave('after loading a world file', true); }, 400);   /* after the window has closed */
       return;
     }
     /* apply() cancels the request it serves, so a failed apply finds importRequest null: that is this request's own exit, and
        it must report. A newer request (a different object) still keeps its own state and is never overwritten here. */
+    if (choiceGen !== mine) return; /* SENTINEL-R74-F32: a later choice owns the panel and the status, so a stale failure never repaints it */
     if (request !== importRequest && !(outcome === 'failed-apply' && importRequest === null)) return;
     request.confirming = false;
     renderImport(request, outcome, win.balanced === false);
@@ -871,7 +889,7 @@
       /* the host may supply decodeRecord (tests use it to slow the decode); the game's own host does not, so open() decodes */
       try { const dec = host().decodeRecord || open; const opened = rec.bytes ? await dec(rec.bytes) : openObject(rec, 0);
         if (stale()) return;
-        ok = apply(opened, loadLabel(key, rec.bytes ? rec : { meta: { name: key === 'auto' ? 'Autosave' : 'Older save', when: rec.when } }), true) !== false; }
+        ok = apply(opened, loadLabel(key, rec.bytes ? rec : { meta: { name: key === 'auto' ? 'Autosave' : 'Older save', when: rec.when } }), true) === true; }
       catch (e) { ok = false; }
       if (stale()) return;
       if (ok) { if (window.__banner) window.__banner('Welcome back: your world is where you left it', 'info'); }
