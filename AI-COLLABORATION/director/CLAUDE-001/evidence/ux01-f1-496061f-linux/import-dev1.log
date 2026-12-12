@@ -1,0 +1,15 @@
+PASS setup: slot1, the newer autosave and the import fixture are three different worlds
+restores after the Load taps: [["autosave"]] | holding false
+FAIL the real Load button during boot's decode: slot1 is restored once and boot restores nothing after it
+restores after the import: ["import"] | autosave now holds {"planet":"Ixlo","year":1542} | fixture {"planet":"Ixlo","year":1542} | holding false
+PASS the real backed import during boot's decode: the import is restored once and boot restores nothing after it
+PASS the autosave after the import holds the imported world, not the waiting one
+TEST ERROR page.waitForFunction: Timeout 30000ms exceeded.
+    at importViaPanel (/tmp/wt-f1r8/tests/v_resume_import.js:28:16)
+    at async module.exports (/tmp/wt-f1r8/tests/v_resume_import.js:66:3)
+    at async Server.<anonymous> (/tmp/wt-f1r8/tests/serve.js:21:60) {
+  log: [],
+  name: 'TimeoutError'
+}
+page errors: none
+runner: 0 passed, 0 failed (none) — FAILED: the test threw: page.waitForFunction: Timeout 30000ms exceeded.

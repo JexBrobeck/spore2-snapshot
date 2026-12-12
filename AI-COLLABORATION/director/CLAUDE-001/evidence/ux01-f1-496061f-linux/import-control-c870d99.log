@@ -1,0 +1,13 @@
+PASS setup: slot1, the newer autosave and the import fixture are three different worlds
+restores after the Load taps: [["slot1"]] | holding false
+PASS the real Load button during boot's decode: slot1 is restored once and boot restores nothing after it
+restores after the import: ["import"] | autosave now holds {"planet":"Ixlo","year":1542} | fixture {"planet":"Ixlo","year":1542} | holding false
+PASS the real backed import during boot's decode: the import is restored once and boot restores nothing after it
+PASS the autosave after the import holds the imported world, not the waiting one
+hold before false | savemsg "Loaded the world from pasted text only in part: the world is back, but its goals or settings could not be restored (probe: goals failed). Autosave stays paused so nothing is overwritten; load it again or start a new game." | holding false | unforced autosave wrote true | autosave {"before":{"when":1797098971235,"size":1669412},"after":{"when":1797098986654,"size":1703390}}
+FAIL a partial import keeps the partial-load warning, schedules no write, and protects the existing autosave byte for byte
+savemsg "Loaded, but the goal record could not be released. It stays still until the page reloads, so nothing can be paid twice." | holding false | unforced autosave wrote true | autosave {"before":{"when":1797098986898,"size":1705619},"after":{"when":1797098993518,"size":1705970}}
+FAIL an import whose window does not balance keeps protection and the existing autosave is untouched
+4 passed, 2 failed
+page errors: none
+runner: 4 passed, 2 failed (returned counts) — FAILED: 2 check(s) failed
