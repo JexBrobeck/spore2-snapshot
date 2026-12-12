@@ -89,7 +89,9 @@ function board() {
   const agents = [];
   for (const a of AGENTS.concat('owner')) {
     const w = waiting.filter(r => r.to === a);
-    if (w.length) agents.push({ name: a, waiting: w.map(r => ({ id: r.id, from: r.from, time: r.time.slice(11, 19), link: RAW + 'inbox/' + a + '/' + r.id + '.txt' })) });
+    const H = hooks();
+    if (w.length) agents.push({ name: a, waiting: w.map(r => ({ id: r.id, from: r.from, time: r.time.slice(11, 19), link: RAW + 'inbox/' + a + '/' + r.id + '.txt',
+      held: !!(H[a] && askNone(r)) })) });   // information-only mail for a routine agent waits to ride along with its next real message (ABACUS-F30)
   }
   return { agents, replyExpected: expecting.map(r => ({ id: r.id, from: r.from, to: r.to, time: r.time.slice(11, 19) })) };
 }
