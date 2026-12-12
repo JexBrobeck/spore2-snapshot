@@ -1,4 +1,4 @@
-# UX01-F1 follow-ups: F26, F27, F28, F29, F30, F31, F32, F33
+# UX01-F1 follow-ups: F26, F27, F28, F29, F30, F31, F32, F33, F34, F36, F37
 
 Branch `fix/ux01-f1-followups`, from the M1 pin `6621dcb59f3116d664bad0c4c562d7328162f198`. For the next build, not the M1 candidate. The pin is not moved.
 
@@ -14,6 +14,11 @@ Sources: SENTINEL-R74 F26 to F30, duet-R26 F31 to F33 (numbers carried by CLAUDE
 | F32 P3 | The import panel repaints only while this import owns the choice (`choiceGen === mine`), so a stale failure cannot repaint over a later Load. |
 | F33 P3 | Both 400 ms autosaves after an import check the generation first, so a later choice's warning is never overwritten by an earlier choice's write. |
 | F25 | Not taken: GPT-R74 rules it answered by the post-read generation check. |
+| F34 P2 | The whole recovery-copy catch speaks only while this import still owns the choice (`choiceGen === mine`), so a failure a later choice cannot see is not said over it. The kept-copy label is written with the generation that set it, and an older generation never writes over a newer label. |
+| F37 P3 | The label belongs to one copy. It is cleared when that copy is replaced (the promotion in `saveRecovery`) and when its slot is cleared, so no label describes a copy that is gone. If the import is then overtaken, the new label is set with its own generation. |
+| F36 P3 | Every `apply` now carries a generation: the two player paths already passed one, boot passes the scan's own generation, and `Saves.apply` passes the one it takes. Boot's check and its apply also run in one task, and the comment says why the generation still makes it safe if a later change puts an await between them. |
+
+F34 and F36 change code, not an observable message in a stageable order: the catch runs synchronously, so a later choice cannot land inside it, and no apply is left without a generation. Their evidence is the source change and the unchanged passing checks. F37 has a staged check in the probe (case 8).
 
 ## What changed in `tests/v_resume_import.js`
 
@@ -29,7 +34,7 @@ Host: Windows, Node `v26.15.0`, Playwright 1.63.0, runner `tests/serve.js`, one 
 
 | Probe | Branch | Pin 9662134 (control) |
 |---|---|---|
-| `v_resume_import` | 14 passed, 0 failed | 5 passed, 9 failed |
+| `v_resume_import` | 15 passed, 0 failed | 11 passed, 4 failed at `6621dcb`; 14 passed, 1 failed at `b595454e` |
 | `v_resume_races` | 8 passed, 0 failed | not run at the pin in this round |
 | `v_resume_faults` | 39 passed, 0 failed | not run at the pin in this round |
 | `v_continue` | 19 passed, 0 failed | not run at the pin in this round |
@@ -37,5 +42,7 @@ Host: Windows, Node `v26.15.0`, Playwright 1.63.0, runner `tests/serve.js`, one 
 The last three probes are unchanged by this branch. They ran at the branch to show that the change does not disturb the paths they cover. The probe that F26 to F33 changed is `v_resume_import`, and its pin run is the control above.
 
 The pin's failures are not all evidence about F26 to F33: this probe was written for the successor, so cases 1, 2, 3 and 5 also fail there for the successor-only hold behaviour. The clean control for the follow-up findings is the new checks themselves: the label check, the `stale` return and the silent superseded failure all fail at the pin and pass at the branch.
+
+`b595454e` is the control for F37: it has F26, so the label is present, and case 8 fails there because the label survives a replaced copy (`14 passed, 1 failed`). At the branch the same check passes. At the M1 candidate `6621dcb` case 8 fails for a different reason: that build never writes the label at all, so the precondition is not met, and its count is reported as it stands.
 
 Logs: `evidence/`.

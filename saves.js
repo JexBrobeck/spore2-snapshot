@@ -559,6 +559,7 @@
           store.put(rec, IMPORT_BACKUP);
           return store.delete(stage);
         });
+        setBackupNote(''); /* SENTINEL-R76-F37: this copy replaces the old one, and the old one's label with it */
         refresh();
         return 'saved';
       } catch (error) {
@@ -609,7 +610,19 @@
      player had on screen, and the slot says where it came from. The note is cleared when an import finishes and its copy becomes
      the current one. Nothing is said at the moment it happens, so a later choice keeps its own status (F32, F33). */
   const backupNote = () => { try { return localStorage.getItem('spore2.backupNote') || ''; } catch (e) { return ''; } };
-  function setBackupNote(t) { try { if (t) localStorage.setItem('spore2.backupNote', t); else localStorage.removeItem('spore2.backupNote'); } catch (e) {} refresh(); }
+  /* SENTINEL-R76-F34, F37: the label belongs to one copy of one import, so it carries that import's generation. A newer import
+     never gets an older label written over its own; and a copy that is replaced or deleted takes its label with it. */
+  function setBackupNote(t, gen) {
+    try {
+      if (t) {
+        const held = Number(localStorage.getItem('spore2.backupNoteGen') || 0);
+        if (gen !== undefined && held > gen) return; /* a newer import already described the copy on show */
+        localStorage.setItem('spore2.backupNote', t);
+        if (gen !== undefined) localStorage.setItem('spore2.backupNoteGen', String(gen));
+      } else { localStorage.removeItem('spore2.backupNote'); localStorage.removeItem('spore2.backupNoteGen'); }
+    } catch (e) {}
+    refresh();
+  }
   const slotName = s => s === 'auto' ? 'Autosave' : s === IMPORT_BACKUP ? 'Before last import' + backupNote() : names[s] || 'Slot ' + s.slice(4);
   function rename(s, n) { names[s] = n.slice(0, 30) || undefined; try { localStorage.setItem('spore2.slotnames', JSON.stringify(names)); } catch (e) {} refresh(); }
 
@@ -802,13 +815,15 @@
       }
     } catch (error) {
       const what = phase === 'capture' ? 'capture a recovery copy' : phase === 'applying' ? 'finish loading the world' : 'write a recovery copy';
-      say('Could not ' + what + ': ' + ((error && (error.message || String(error))) || 'error') + '.', 'warn');
+      /* SENTINEL-R76-F34: the whole catch belongs to this import. A later choice owns the status, so a failure it cannot see
+         is not spoken; the value below still records the failure for the owner to report. */
+      if (choiceGen === mine) say('Could not ' + what + ': ' + ((error && (error.message || String(error))) || 'error') + '.', 'warn');
       outcome = phase === 'applying' ? 'failed-apply' : phase === 'capture' ? 'failed-capture' : 'failed';
     } finally { win.balanced = endWindow(win); }                        /* one finally: every exit gives both holds back, once each */
     if (outcome === 'partial') { $('svimp').hidden = true; return; }
     /* SENTINEL-R74-F26: the newer choice owns the hold and the status, so nothing is said here; the recovery copy written
        above is kept, because it holds a world the player had on screen, and the slot now says where it came from. */
-    if (outcome === 'stale-choice') { $('svimp').hidden = true; setBackupNote(' (from an import a later choice overtook)'); return; }   /* GPT-R71-F2: apply has said what is missing and kept protection; no delayed write */
+    if (outcome === 'stale-choice') { $('svimp').hidden = true; setBackupNote(' (from an import a later choice overtook)', mine); return; }   /* GPT-R71-F2: apply has said what is missing and kept protection; no delayed write */
     if (outcome === 'applied') {
       $('svimp').hidden = true;
       if (win.balanced === false) { resumeHold = true; say('Loaded, but the goal record could not be released. It stays still until the page reloads, so nothing can be paid twice. Autosave stays paused until then.', 'warn'); return; }   /* GPT-R71-F2: release only after a balanced window */
@@ -889,7 +904,9 @@
       /* the host may supply decodeRecord (tests use it to slow the decode); the game's own host does not, so open() decodes */
       try { const dec = host().decodeRecord || open; const opened = rec.bytes ? await dec(rec.bytes) : openObject(rec, 0);
         if (stale()) return;
-        ok = apply(opened, loadLabel(key, rec.bytes ? rec : { meta: { name: key === 'auto' ? 'Autosave' : 'Older save', when: rec.when } }), true) === true; }
+        /* SENTINEL-R76-F36: this apply is passed the scan's own generation. The check above and this call run in one task, so
+           neither can be true alone; the generation makes that true even if a later change puts an await between them. */
+        ok = apply(opened, loadLabel(key, rec.bytes ? rec : { meta: { name: key === 'auto' ? 'Autosave' : 'Older save', when: rec.when } }), true, false, g0) === true; }
       catch (e) { ok = false; }
       if (stale()) return;
       if (ok) { if (window.__banner) window.__banner('Welcome back: your world is where you left it', 'info'); }
@@ -897,7 +914,7 @@
     })();
   }
   api.commitReplacement = commitReplacement; api.holding = () => resumeHold;
-  api.saveTo = saveTo; api.loadFrom = loadFrom; api.autosave = autosave; api.snapshot = snapshot; api.refresh = refresh; api.check = check; api.apply = (o, label) => { choiceGen++; return apply(o, label); }; /* an outside apply is a choice like any other (GPT-R71-F1) */ api.exportWorld = exportWorld;
+  api.saveTo = saveTo; api.loadFrom = loadFrom; api.autosave = autosave; api.snapshot = snapshot; api.refresh = refresh; api.check = check; api.apply = (o, label) => { const mine = ++choiceGen; return apply(o, label, false, false, mine); }; /* an outside apply is a choice like any other (GPT-R71-F1); SENTINEL-R76-F36: it carries its own generation */ api.exportWorld = exportWorld;
   api.lastAuto = () => ({ at: lastAuto, why: lastAutoWhy });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

@@ -1,0 +1,28 @@
+PASS setup: slot1, the newer autosave and the import fixture are three different worlds
+restores after the Load taps: [["slot1"]] | holding false
+PASS the real Load button during boot's decode: slot1 is restored once and boot restores nothing after it
+restores after the import: ["import"] | autosave now holds {"planet":"Ixlo","year":1542} | fixture {"planet":"Ixlo","year":1542} | holding false
+PASS the real backed import during boot's decode: the import is restored once and boot restores nothing after it
+PASS the autosave after the import holds the imported world (same planet, same or later year), not the waiting one
+PASS the backed import left a recovery copy of the world from before it replaced anything
+hold before false | savemsg "Loaded the world from pasted text only in part: the world is back, but its goals or settings could not be restored (probe: goals failed). Autosave stays paused so nothing is overwritten; load it again or start a new game." | holding true | unforced autosave wrote false | autosave {"before":{"when":1797118059652,"size":1669409,"sha":"2d951434424a349ffb2086b068379f4e8c338fc82b26b08dd316b937bebf6dcd"},"after":{"when":1797118059652,"size":1669409,"sha":"2d951434424a349ffb2086b068379f4e8c338fc82b26b08dd316b937bebf6dcd"}}
+PASS a partial import keeps the partial-load warning, schedules no write, and protects the existing autosave byte for byte
+savemsg "Loaded, but the goal record could not be released. It stays still until the page reloads, so nothing can be paid twice. Autosave stays paused until then." | holding true | unforced autosave wrote false | autosave {"before":{"when":1797118074962,"size":1706585,"sha":"00b26d393cae9a9fd8cfaabcfb1fe58c762c73b57407e04867fb882060c98d16"},"after":{"when":1797118074962,"size":1706585,"sha":"00b26d393cae9a9fd8cfaabcfb1fe58c762c73b57407e04867fb882060c98d16"}}
+PASS an import whose window does not balance keeps protection and the existing autosave is untouched
+PASS setup before case 5: slot1 still holds the world the case loads
+restores after the slow Load: [] | seed kept true | holding false | savemsg "Loaded, but the goal record could not be released. It stays still until the page reloads, so nothing can be paid twice. Autosave stays paused until then." | autosave wrote true | stored is slot1 false
+PASS a slow manual load overtaken by a New Game applies nothing; the New Game is kept and autosaved
+PASS a recovery copy that cannot be verified says so while the import is still the choice
+superseded failed import: savemsg "Could not verify a recovery copy: probe: stage write failed." | backup note ""
+FAIL a superseded import publishes no status about a copy it can no longer describe
+kept copy: savemsg "Could not verify a recovery copy: probe: stage write failed." | note "" | copy present
+FAIL a copy promoted before a later choice is kept and the slot is labelled
+PASS the superseded import says nothing it did not do and schedules no write
+superseded manual load returned false
+FAIL a manual load a later choice overtook returns stale, so no caller reads it as an empty slot or a failed load
+replaced copy: label before "" | after "" | copy present
+FAIL the label is cleared when its copy is replaced, so no label describes a copy that is gone
+scope: these checks show refusal of new writes during the hold; a write already queued before a hold was raised is not exercised here
+11 passed, 4 failed
+page errors: none
+runner: 11 passed, 4 failed (returned counts) — FAILED: 4 check(s) failed

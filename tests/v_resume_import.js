@@ -166,6 +166,17 @@ module.exports = async (page, log) => {
   log('superseded manual load returned', JSON.stringify(l7));
   ok(l7 === 'stale', 'a manual load a later choice overtook returns stale, so no caller reads it as an empty slot or a failed load');
 
+  /* 8. SENTINEL-R76-F37: the label belongs to the copy. A copy that an import replaces leaves no label behind, even when that
+     import then loads only in part and returns before any status is written. */
+  await page.evaluate(() => window.Saves.commitReplacement ? window.Saves.commitReplacement('probe reset') : 'absent');
+  const note8a = await page.evaluate(() => localStorage.getItem('spore2.backupNote') || '');
+  await page.evaluate(() => { window.__realGoalsLoad = Goals.load; Goals.load = () => { throw new Error('probe: goals failed'); }; });
+  await importViaPanel(true); await page.waitForTimeout(4000);
+  await page.evaluate(() => { Goals.load = window.__realGoalsLoad; });
+  const note8 = await page.evaluate(() => localStorage.getItem('spore2.backupNote') || ''), bk8 = await storedWorld('import-backup');
+  log('replaced copy: label before', JSON.stringify(note8a), '| after', JSON.stringify(note8), '| copy', bk8 === null ? 'none' : 'present');
+  ok(note8a.length > 0 && bk8 !== null && note8 === '', 'the label is cleared when its copy is replaced, so no label describes a copy that is gone');
+
   log('scope: these checks show refusal of new writes during the hold; a write already queued before a hold was raised is not exercised here');
   log(`${pass} passed, ${fail} failed`); return { passed: pass, failed: fail };
 };
