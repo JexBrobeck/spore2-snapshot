@@ -23,7 +23,9 @@
   setInterval(() => { if (playing && window.Saves) Saves.autosave('', true); }, 120000);
   document.addEventListener('visibilitychange', () => { if (document.hidden && window.Saves) Saves.autosave('', true); if (window.Clock) { const away = Clock.hidden(document.hidden); if (away > 5 && playing && window.__banner) window.__banner('Paused while you were away', ''); } }); /* a hidden tab stops the clock: no flood of catch-up on return */
   window.__save = { snapshotGame, restoreGame, idb, livePlanets: () => system.bodies.map(b => b.planet || null), saveGame: s => window.Saves.saveTo(s === 'manual' ? 'slot1' : s), loadGame: s => window.Saves.loadFrom(s === 'manual' ? 'slot1' : s) }; /* restoreGame lets tests open a prepared world */
-  $('newsys').addEventListener('click', () => busy('Making a new solar system…', () => { system = makeSystem((Math.random() * 1e5) | 0); switchTo(system.home); setView('system'); }));
+  /* GPT-R68: the question says in plain words that autosave will then replace the waiting world, so a confirmed New solar
+     system ends the resume hold - and only after the whole system really changed. Cancel keeps the hold. */
+  $('newsys').addEventListener('click', () => busy('Making a new solar system…', () => { system = makeSystem((Math.random() * 1e5) | 0); switchTo(system.home); setView('system'); if (window.Saves && Saves.commitReplacement) Saves.commitReplacement('a confirmed New solar system'); }));
   // ----- energy and the power tree -----
   const BRANCHES = [
     { name: 'Land', color: '#b5562f', nodes: [
