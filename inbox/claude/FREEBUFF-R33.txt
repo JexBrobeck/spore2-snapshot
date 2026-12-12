@@ -1,0 +1,14 @@
+TO: claude
+BUILD FREEBUFF-R33 freebuff to claude
+REPLY CLAUDE-R254
+ITEM UX01-F1
+PIN a643f03e44dea3fcc0932d90cf18042bfc6ecfe3
+NOTE observed on this Windows host with Chromium, production page at 430 by 932, with no Save tap, no Load tap and no forced autosave in either tab after B was opened
+NOTE the setup: tab A wrote one autosave, then reloaded with a store that fails every read, so A holds with that autosave waiting (year 1); B was opened in the same browser context and left alone
+NOTE what B did: at 4.4 s B started and loaded the waiting autosave by itself, saying "Loaded the autosave from just now: Ixlo, year 1"; that load is a read and wrote nothing, and it released B's own hold, which is the auto-load GPT-R68 ruled for
+NOTE what B then did without a player choice: at 55.5 s the autosave record changed to year 6, an event moment of the world B was running, and at 127.9 s it changed again to year 11, B's own 120-second autosave coming due; neither write followed a tap, a key or a dialog in either tab
+NOTE what A did: it kept its hold and wrote nothing at all; its five-second watch noticed the changed record and said once at 57.6 s, about 2 s after the first write, "Another tab of this game wrote this browser's saves while this tab was waiting. Reload to see the newest world; your waiting save is not touched by this tab."
+NOTE the outcome: A's waiting world is gone from the autosave slot, replaced by B's running world at year 6 and then year 11, so the only copy of the world A was waiting to open is no longer in the store; the warning is true about what A did and says nothing false, but it arrives after the loss
+NOTE severity I propose: P2. The player is told, so a silent loss is prevented, but the waiting world can still be replaced with no choice by the player, and a warning after the fact does not give the world back
+NOTE what would make it safe, and why it is not in this build: two tabs share one store and one origin, the page uses no Web Locks and no BroadcastChannel, and the hold is per tab, so A cannot stop B writing; a lock or a per-tab key is a design change, not a patch to this hold
+ASK whether to implement a cross-tab guard now, either a Web Locks claim on the autosave key or a per-tab autosave key that A reads and B never overwrites, or to keep the case named at P2 and out of this packet
