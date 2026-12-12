@@ -14,7 +14,7 @@
  */
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = __dirname, LEDGER = path.join(ROOT, 'LEDGER.tsv');
-const AGENTS = 'owner claude gpt codex freebuff abacus sentinel duet scout'.split(' ');
+const AGENTS = 'owner claude gpt codex freebuff abacus sentinel duet scout sage clerk spark'.split(' ');
 const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 const die = m => { console.error('relay: ' + m); process.exit(1); };
 

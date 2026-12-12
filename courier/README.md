@@ -54,7 +54,7 @@ So in v1 the Owner carries messages, and the console makes that two clicks.
 Scout is a light-duty teammate run on the Owner's PC by OpenCode through OpenRouter. Setup, once:
 
 1. `npm install -g opencode-ai`, then `opencode auth login` and choose OpenRouter. The key stays in OpenCode's own credential store.
-2. Create `%LOCALAPPDATA%\spore2-courier\local-agents.json` (outside the repo):
+2. Create `%LOCALAPPDATA%\spore2-courier\local-agents.json` (outside the repo). Teammates: scout (code reader), sage (deep reviewer), clerk (record keeper), spark (quick triage). `"enabled": false` keeps one on standby; `"_poolCap"` caps all local runs a day together; only one local run at a time:
    `{ "scout": { "model": "openrouter/recursive/flint-v1.1:free", "fallback": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "dailyCap": 6 } }`
 3. Restart the console. Scout shows as automatic.
 

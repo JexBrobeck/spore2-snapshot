@@ -5,7 +5,7 @@
    pasted together; each begins at a "TO:" line. */
 const STAGES = 'IDEA SPEC BUILD PIN REVIEW ADMIT RUN ACCEPT LAND RECORD INVESTIGATE CHECK WATCH HOLD BLOCK FAIL'.split(' ');
 const VERBS = 'OWNER REPLY ITEM PIN BASE CHANGE PASS FAIL FIND FIX CLOSE CORRECT AT HASH PROOF ASK OPEN NOT AGREE DISAGREE NOTE'.split(' ');
-const AGENTS = 'owner claude gpt codex freebuff abacus sentinel duet scout team'.split(' ');
+const AGENTS = 'owner claude gpt codex freebuff abacus sentinel duet scout sage clerk spark team'.split(' ');
 const text = require('fs').readFileSync(0, 'utf8').replace(/\r\n/g, '\n');
 const msgs = text.split(/\n(?=TO:)/).map(m => m.trim()).filter(Boolean);
 const out = [];

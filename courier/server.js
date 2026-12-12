@@ -20,9 +20,9 @@ const STATE = path.join(DATA, 'state.json');      // banners and carry bookkeepi
 const CONSOLE = path.join(__dirname, '..', 'console');
 const BRANCH = 'relay/queue';
 const RAW = 'https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/';
-const AGENTS = ['claude', 'gpt', 'codex', 'freebuff', 'abacus', 'sentinel', 'duet', 'scout'];
+const AGENTS = ['claude', 'gpt', 'codex', 'freebuff', 'abacus', 'sentinel', 'duet', 'scout', 'sage', 'clerk', 'spark'];
 const ADAPTER = {   // v1: everyone is carried by hand; "self" = the agent can push its own replies
-  claude: 'manual', gpt: 'manual', sentinel: 'manual', duet: 'manual', scout: 'manual',
+  claude: 'manual', gpt: 'manual', sentinel: 'manual', duet: 'manual', scout: 'manual', sage: 'manual', clerk: 'manual', spark: 'manual',
   codex: 'self', freebuff: 'self', abacus: 'self'
 };
 const WHY = {
@@ -173,7 +173,7 @@ async function fireHooks() {
     const waiting = status().waiting;
     const LA = LOCAL();
     for (const r of waiting) {
-      if (LA[r.to] && !S.hooked[r.id + '>' + r.to] && !askNone(r) && !localBusy[r.to]) { startLocal(r.to, LA[r.to], r, waiting.filter(x => x.to === r.to && x !== r && askNone(x))); continue; }
+      if (LA[r.to] && !S.hooked[r.id + '>' + r.to] && !askNone(r) && !Object.values(localBusy).some(Boolean)) { startLocal(r.to, LA[r.to], r, waiting.filter(x => x.to === r.to && x !== r && askNone(x))); continue; }
       const u = H[r.to], key = r.id + '>' + r.to;
       if (!u || S.hooked[key]) continue;
       if (askNone(r)) continue;   // a message that asks for no reply never starts a paid run; it rides along with the next real one
@@ -207,7 +207,10 @@ async function fireHooks() {
    One run per new message (never for ASK none), at most dailyCap runs a UTC day. The agent works in its own private
    checkout with file edits allowed and shell and web access denied, and its only output is .scout/reply.txt; the console
    checks that reply exactly like an Owner paste and publishes it through relay.js, so the agent never pushes anything. */
-function LOCAL() { try { const o = JSON.parse(fs.readFileSync(path.join(DATA, 'local-agents.json'), 'utf8')); for (const k of Object.keys(o)) if (!AGENTS.includes(k) || !/^openrouter\/[A-Za-z0-9._\/:-]+$/.test(o[k].model || '')) delete o[k]; return o; } catch (e) { return {}; } }
+function LOCALALL() { try { const o = JSON.parse(fs.readFileSync(path.join(DATA, 'local-agents.json'), 'utf8')); for (const k of Object.keys(o)) if (!AGENTS.includes(k) || !/^openrouter\/[A-Za-z0-9._\/:-]+$/.test(o[k].model || '')) delete o[k]; return o; } catch (e) { return {}; } }
+function LOCAL() { const o = LOCALALL(); for (const k of Object.keys(o)) if (o[k].enabled === false) delete o[k]; return o; }   // a teammate on standby is listed but never run
+function poolCap() { try { return +JSON.parse(fs.readFileSync(path.join(DATA, 'local-agents.json'), 'utf8'))._poolCap || 0; } catch (e) { return 0; } }
+function poolRunsToday() { return Object.keys(S.localRuns || {}).reduce((n, a) => n + localRunsToday(a), 0); }
 const localBusy = {};
 const today = () => new Date().toISOString().slice(0, 10);
 function localRunsToday(a) { const L = (S.localRuns || {})[a] || {}; return L.day === today() ? L.n : 0; }
@@ -216,6 +219,7 @@ function taskText(agent, r, infos, id) {
   const rd = x => { try { return fs.readFileSync(path.join(REPO, 'inbox', x.to, x.id + '.txt'), 'utf8'); } catch (e) { return '(missing)'; } };
   return [
     `You are ${agent}, a light-duty teammate on the Second Spore project (a browser planet simulation). You were started automatically for one message.`,
+    ...(LOCALALL()[agent] && LOCALALL()[agent].role ? [`Your role on the team: ${LOCALALL()[agent].role}`] : []),
     `This folder is a private read-only checkout of the project at the commit the message names (or main). You may read any file. Do not edit any project file.`,
     `Your only output is the file .${agent}/reply.txt in this folder. Write it once, then stop. Shell commands and web access are not available to you.`,
     ``, `Write the reply in STRATA-002, plain text, no markdown, no bold, no bullets, no backticks:`,
@@ -231,6 +235,8 @@ function taskText(agent, r, infos, id) {
 }
 function startLocal(agent, cfg, r, infos) {
   const key = r.id + '>' + r.to, cap = cfg.dailyCap || 6;
+  const pc = poolCap();
+  if (pc && poolRunsToday() >= pc) { banner('hook', `The local teammates have used the shared ${pc} runs for today; ${r.id} for ${agent} waits until tomorrow (UTC).`); S.hooked[key] = 'capped'; save(); return; }
   if (localRunsToday(agent) >= cap) { banner('hook', `${agent} has used its ${cap} runs for today; ${r.id} waits until tomorrow (UTC) or carry it to another agent.`); S.hooked[key] = 'capped'; save(); return; }
   localBusy[agent] = true; S.hooked[key] = 'running'; S.hookedAt[key] = Date.now();
   S.localRuns = S.localRuns || {}; S.localRuns[agent] = { day: today(), n: localRunsToday(agent) + 1 }; save();
@@ -421,8 +427,9 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/agents') {
         const last = {}; for (const r of ledger()) { if (r.from) last[r.from] = r.time; if (r.to && r.to !== '-') last[r.to] = r.time; }
         const H = hooks();   // an agent with a local routine hook is shown as automatic
-        const LA = LOCAL();
-        return send(res, 200, AGENTS.map(a => { if (LA[a]) return { name: a, adapter: 'automatic', available: { ok: true, why: 'run on this PC by OpenCode through OpenRouter (' + LA[a].model + '); light jobs only; ' + localRunsToday(a) + ' of ' + (LA[a].dailyCap || 6) + ' runs used today' }, lastActivity: '' };
+        const LA = LOCAL(), LALL = LOCALALL();
+        return send(res, 200, AGENTS.filter(a => !['sage', 'clerk', 'spark', 'scout'].includes(a) || LALL[a]).map(a => { if (LALL[a] && !LA[a]) return { name: a, adapter: 'standby', available: { ok: false, why: 'set up but on standby (' + LALL[a].model + '); switched on by the Director when the OpenRouter top-up lands' }, lastActivity: '' };
+          if (LA[a]) return { name: a, adapter: 'automatic', available: { ok: true, why: 'run on this PC by OpenCode through OpenRouter (' + LA[a].model + '); light jobs only; ' + localRunsToday(a) + ' of ' + (LA[a].dailyCap || 6) + ' runs used today' }, lastActivity: '' };
           const auto = !!H[a] && okHook(H[a]); return { name: a, adapter: auto ? 'automatic' : ADAPTER[a], available: { ok: auto, why: a === 'claude' ? 'the Director reads the queue in git; tell the Director "relay"' : auto ? 'delivered automatically by its Abacus routine while the Abacus app is open; it posts its own replies' : WHY[ADAPTER[a]] }, lastActivity: (last[a] || '').slice(11, 16) }; }));
       }
       if (p === '/api/banners') return send(res, 200, S.banners.filter(b => !b.acked).map(({ id, kind, text, time, carry }) => {
