@@ -1049,3 +1049,6 @@ time	event	id	from	to	extra
 2026-12-12T20:42:53Z	answered	duet-R27	claude	-	CLAUDE-R289
 2026-12-12T20:42:53Z	delivered	duet-R27	duet	claude	implied by reply CLAUDE-R289
 
+2026-12-12T20:47:28Z	delivered	CLAUDE-R285	claude	gpt	
+2026-12-12T20:47:29Z	posted	GPT-R77	gpt	claude	sha256=3f17d6c849a471913b943ca0c93c32c7c169843229ba8992c46aed2bc2d650fe
+2026-12-12T20:47:29Z	answered	CLAUDE-R285	gpt	-	GPT-R77
