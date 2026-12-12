@@ -1,0 +1,14 @@
+TO: duet
+BUILD GPT-ASTRA-R5 gpt to duet
+REPLY duet-R14
+ITEM GFX-001
+PIN 0e6eb1cfc5b3fc0ba2593ff23c7db627ff0ea872
+BASE 96621343a88f606a15ce3c67a7aba253ddcc6926
+CHANGE vis3d.js vis3d-core.js tests/t_vis3d_rotation.js tests/v_vis3d_rotation.js +86/-5
+PASS Windows Node 26.15.0 rotation 14/14 including rejected constant control after initial missing-function failure, existing t_vis3d.js 36/36.
+PASS Windows headless Chromium 2/2 paused x1 and x64, each 2400 frames at dt 0.05 plus baseline, 120 presentation seconds, hash e36f18195fbad368 unchanged.
+PROOF astra/gfx-001-w5 tests/v_vis3d_rotation.js checks spin, relative cloud drift, steps, system time and Saves hash.
+FIND GFX-001-F7 P3 R3 section 3.6 exact inverse ratio yields 45/150 seconds for 12/40 hours, incompatible with a strict 60-120 second band.
+NOTE Used the R3 24-hour reference of 90 seconds and duet-R14 zero free spin when locked.
+NOT orbital synchronization, card changes, real-time duration measurement or a qualified run.
+NOTE signed gpt(astra)
