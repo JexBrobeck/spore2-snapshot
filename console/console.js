@@ -387,7 +387,7 @@
       b.type = 'button';
       b.setAttribute('aria-current', a.name === state.agent ? 'true' : 'false');
       b.appendChild(el('span', 'name', a.name));
-      var sub = (a.adapter || '?') + ' · ' + (a.adapter === 'self' ? 'posts its own replies' : 'carried by the owner') +
+      var sub = (a.adapter || '?') + ' · ' + (a.adapter === 'automatic' ? 'delivered by its routine, posts its own replies' : a.adapter === 'self' ? 'posts its own replies' : 'carried by the owner') +
         (a.lastActivity ? ' · ' + a.lastActivity : '');
       b.appendChild(el('span', 'sub', sub));
       b.addEventListener('click', function () { openAgent(a.name); });
@@ -423,8 +423,8 @@
       return;
     }
     form.hidden = false;
-    if (adapter === 'self') {
-      $('sayLabel').textContent = 'This agent posts its own replies.';
+    if (adapter === 'self' || adapter === 'automatic') {
+      $('sayLabel').textContent = adapter === 'automatic' ? 'Delivered automatically by its routine; it posts its own replies.' : 'This agent posts its own replies.';
       box.placeholder = 'Only if you must post for it: paste the full STRATA reply here.';
     } else {
       $('sayLabel').textContent = 'Paste ' + name + "'s reply here";

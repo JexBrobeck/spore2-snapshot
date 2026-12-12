@@ -300,7 +300,8 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/history') { const after = q('after'); return send(res, 200, { rows: ledger().filter(r => !after || r.time > after).reverse().map(r => Object.assign({}, r, { time: r.time.slice(11, 19), date: r.time.slice(0, 10) })), messages: {} }); }
       if (p === '/api/agents') {
         const last = {}; for (const r of ledger()) { if (r.from) last[r.from] = r.time; if (r.to && r.to !== '-') last[r.to] = r.time; }
-        return send(res, 200, AGENTS.map(a => ({ name: a, adapter: ADAPTER[a], available: { ok: false, why: a === 'claude' ? 'the Director reads the queue in git; tell the Director "relay"' : WHY[ADAPTER[a]] }, lastActivity: (last[a] || '').slice(11, 16) })));
+        const H = hooks();   // an agent with a local routine hook is shown as automatic
+        return send(res, 200, AGENTS.map(a => { const auto = !!H[a] && okHook(H[a]); return { name: a, adapter: auto ? 'automatic' : ADAPTER[a], available: { ok: auto, why: a === 'claude' ? 'the Director reads the queue in git; tell the Director "relay"' : auto ? 'delivered automatically by its Abacus routine while the Abacus app is open; it posts its own replies' : WHY[ADAPTER[a]] }, lastActivity: (last[a] || '').slice(11, 16) }; }));
       }
       if (p === '/api/banners') return send(res, 200, S.banners.filter(b => !b.acked).map(({ id, kind, text, time, carry }) => {
         const o = { id, kind, text, time };
