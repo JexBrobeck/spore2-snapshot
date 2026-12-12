@@ -164,5 +164,49 @@ module.exports = async (page, log) => {
   const wroteNg = await auto('');
   log('a new game started on purpose: unforced autosave wrote', wroteNg);
   ok(wroteNg === true, 'a deliberate New Game releases the hold');
+  // 13. GPT-R68: the three in-place replacements end the hold only after their own confirmation says so and the replacement succeeds
+  const arm = id => page.evaluate(i => { const b = document.getElementById(i); b.click(); return { text: b.textContent, armed: b.classList.contains('arm') }; }, id);
+  const tapId = id => page.evaluate(i => document.getElementById(i).click(), id);
+  // Reset to Earth-like: the armed label says it in plain words; an arm left to time out keeps the hold
+  ok(await holdAfter('unreadable store before Reset to Earth-like:', 'probeFailScan'), 'the hold stands again before Reset to Earth-like');
+  const earthArm = await arm('earth');
+  log('Reset to Earth-like, first tap:', JSON.stringify(earthArm));
+  ok(earthArm.armed && /autosave will then replace the waiting world/.test(earthArm.text), 'Reset to Earth-like asks in plain words that autosave will then replace the waiting world');
+  await page.waitForTimeout(4600);
+  const earthLeft = await page.evaluate(() => ({ armed: document.getElementById('earth').classList.contains('arm'), text: document.getElementById('earth').textContent }));
+  const wroteEarthCancel = await auto('');
+  log('Reset to Earth-like, the arm left to time out:', JSON.stringify(earthLeft), '| unforced autosave after it wrote:', wroteEarthCancel);
+  ok(!earthLeft.armed && wroteEarthCancel === false, 'a Reset to Earth-like that is not confirmed changes nothing and keeps the hold');
+  await arm('earth'); await page.waitForTimeout(700); await tapId('earth'); await page.waitForTimeout(4500);
+  const wroteEarth = await auto('');
+  log('a confirmed Reset to Earth-like: unforced autosave wrote', wroteEarth);
+  ok(wroteEarth === true, 'a confirmed Reset to Earth-like releases the hold after the replacement succeeds');
+  // New barren planet: the same, with its own confirmation and its own rejected path
+  ok(await holdAfter('unreadable store before New barren planet:', 'probeFailScan'), 'the hold stands again before New barren planet');
+  const barrenArm = await arm('barren');
+  log('New barren planet, first tap:', JSON.stringify(barrenArm));
+  ok(barrenArm.armed && /autosave will then replace the waiting world/.test(barrenArm.text), 'New barren planet asks in plain words that autosave will then replace the waiting world');
+  await page.waitForTimeout(4600);
+  const wroteBarrenCancel = await auto('');
+  ok(wroteBarrenCancel === false, 'a New barren planet that is not confirmed changes nothing and keeps the hold');
+  await arm('barren'); await page.waitForTimeout(700); await tapId('barren'); await page.waitForTimeout(5000);
+  const wroteBarren = await auto('');
+  log('a confirmed New barren planet: unforced autosave wrote', wroteBarren);
+  ok(wroteBarren === true, 'a confirmed New barren planet releases the hold after the replacement succeeds');
+  // New solar system: the question says it in plain words; Cancel keeps the hold, the confirmed answer releases it
+  ok(await holdAfter('unreadable store before New solar system:', 'probeFailScan'), 'the hold stands again before New solar system');
+  await tapId('newsys'); await page.waitForTimeout(700);
+  const sysQ = await page.evaluate(() => { const q = document.getElementById('fr-confirm-q'), m = document.querySelector('[role="dialog"][aria-modal="true"]'); return { shown: !!(m && !m.hidden), text: q ? q.textContent : '' }; });
+  log('New solar system, the question:', JSON.stringify(sysQ));
+  ok(sysQ.shown && /autosave replace the world that is waiting to be loaded/.test(sysQ.text), 'New solar system asks in plain words that completing it lets autosave replace the waiting world');
+  await page.evaluate(() => document.querySelector('[data-cf="no"]').click()); await page.waitForTimeout(1500);
+  const wroteSysCancel = await auto('');
+  log('New solar system, cancelled: unforced autosave wrote', wroteSysCancel);
+  ok(wroteSysCancel === false, 'a New solar system that is cancelled changes nothing and keeps the hold');
+  await tapId('newsys'); await page.waitForTimeout(700);
+  await page.evaluate(() => document.querySelector('[data-cf="yes"]').click()); await page.waitForTimeout(4500);
+  const wroteSys = await auto('');
+  log('a confirmed New solar system: unforced autosave wrote', wroteSys);
+  ok(wroteSys === true, 'a confirmed New solar system releases the hold after the whole system changed');
   log(`${pass} passed, ${fail} failed`); return { passed: pass, failed: fail };
 };

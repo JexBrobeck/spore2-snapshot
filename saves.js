@@ -815,10 +815,12 @@
      no autosave is written, so the fresh world that opens first can never replace the only copy of the old one. */
   let resumeHold = true;
   function newestKey(found) { let best = null; for (const [k, r] of found) { const w = r && ((r.meta || r).when || 0); if (r && (!best || w > best[1])) best = [k, w]; } return best && best[0]; }
-  /* GPT-R64-F1: the hold ends for exactly two reasons. One is a load that succeeded, which is apply() below. The other is a
-     replacement the player committed on purpose, which says so through commitReplacement: New Game from the start screen
-     and a confirmed New Planet. Which body is on screen is never a reason: Solar system Go calls switchTo and moves
-     window.__planet on ordinary navigation, so a changed pointer says nothing about the player's world. */
+  /* GPT-R64-F1, extended by GPT-R68: the hold ends for exactly these reasons. One is a load that succeeded, which is apply()
+     below. The others are replacements the player committed on purpose, which say so through commitReplacement: New Game from
+     the start screen, a confirmed New Planet, and - because their own confirmation now says in plain words that autosave will
+     replace the waiting world - a confirmed Reset to Earth-like, New barren planet and New solar system. Which body is on
+     screen is never a reason: Solar system Go calls switchTo and moves window.__planet on ordinary navigation, so a changed
+     pointer says nothing about the player's world. */
   function commitReplacement(why) { resumeHold = false; return why || true; }
   /* GPT-R65: two tabs of the game share one store and the browser gives this page no cross-tab lock, so a waiting tab
      cannot stop another tab writing. It can notice: the waiting record's own time stamp is watched, and the player is told
