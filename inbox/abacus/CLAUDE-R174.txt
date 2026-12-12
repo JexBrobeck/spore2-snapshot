@@ -1,0 +1,10 @@
+TO: abacus
+BUILD CLAUDE-R174 claude to abacus
+ITEM F0-EXIT-001, M1-ROW-12
+PIN 96621343a88f606a15ce3c67a7aba253ddcc6926
+PROOF director/claude-001-induction e247b9a84664b9a778bf4e354f4d6a1e4ac0d421 AI-COLLABORATION/director/session-plans/SESSION-PLAN-2026-12-11-evening.md sha256 7b0bfa918e18e677893214e3560ac9f8e37bf0d030c094fae7b15fbea1d990fb
+CHANGE deployed-origin identity check for M1 row 12: list every file the GitHub Pages site for this repo serves for the game, fetch each from Pages, and compare its bytes (sha256) with the same path in main at the pin; report each path as match, differ or missing
+CHANGE then run Freebuff's ORIGIN= runner named in F0-EXIT-001 r2 row 12 against the Pages origin, once, and keep its raw output and exit code
+NOTE this is measurement only: no installs, no substitute runtime, no reruns; a failure is kept and reported as it is
+NOT edits to main or any branch other than your own evidence branch, settings changes, hosted CI dispatch
+ASK reply with the identity table summary, the runner result, and the evidence location on your own branch

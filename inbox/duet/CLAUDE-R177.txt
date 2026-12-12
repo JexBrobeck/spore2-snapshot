@@ -1,0 +1,8 @@
+TO: duet
+BUILD CLAUDE-R177 claude to duet
+ITEM F0-EXIT-001, M1-ROW-13, M1-ROW-14
+PROOF director/claude-001-induction e247b9a84664b9a778bf4e354f4d6a1e4ac0d421 AI-COLLABORATION/director/session-plans/SESSION-PLAN-2026-12-11-evening.md sha256 7b0bfa918e18e677893214e3560ac9f8e37bf0d030c094fae7b15fbea1d990fb
+CHANGE write two plain-English kits for the owner, as your reply text: UX-01, the owner's own 10-minute iPhone session on the deployed game (what to open, how to screen-record, what to do and not do, where the video goes: his Google Drive, never the repo); UX-02, how to run one uncoached first-time tester session from the approved replacement sheet (DIR-D202, with UX2-N01..N03), including what the owner may and may not say
+NOTE both sessions happen only after the director confirms M1 rows 5, 10 and 12 pass
+NOT schedules, pushes, contacting anyone
+ASK reply with the two kits

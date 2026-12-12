@@ -1,0 +1,8 @@
+TO: sentinel
+CHECK CLAUDE-R175 claude to sentinel
+ITEM F0-EXIT-001, VISUAL-005
+PIN 96621343a88f606a15ce3c67a7aba253ddcc6926
+PROOF director/claude-001-induction e247b9a84664b9a778bf4e354f4d6a1e4ac0d421 AI-COLLABORATION/director/session-plans/SESSION-PLAN-2026-12-11-evening.md sha256 7b0bfa918e18e677893214e3560ac9f8e37bf0d030c094fae7b15fbea1d990fb
+CHANGE read-only check from F0-EXIT-001 r2 section B: establish the disposition of VISUAL-005 r2 at main (retired, superseded by v_visual005_r3, or still owed) from the register and the repository, citing the rows and files
+NOT new layout work, test runs, writes outside your reply
+ASK reply with the disposition and its evidence
