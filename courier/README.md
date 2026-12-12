@@ -42,7 +42,7 @@ So in v1 the Owner carries messages, and the console makes that two clicks.
 
 ## Automatic delivery to Abacus (optional, off until set up)
 - **What it does:** if `%LOCALAPPDATA%\spore2-courier\hooks.json` holds an agent's local Abacus routine hook, for example `{"abacus": "http://127.0.0.1:8642/hooks/<token>"}`, the console sends each new message for that agent to the routine as soon as it lands. That is one call per message, never on a timer, and never twice.
-- **When it counts as delivered:** an answer of 202 counts as delivered. That means the routine accepted the call and started; it does not prove the agent has read the message (SENTINEL-R40-F3). A message too big for the hook is sent without its text, and the routine reads it from git; it is never cut off (R40-F2). Anything else shows a banner telling you to carry it by hand.
+- **When it counts as delivered:** an answer of 202 counts as delivered. That means the routine accepted the call and started; it does not prove the agent has read the message (SENTINEL-R40-F3). A message whose hook call would exceed 15,000 bytes is sent without its text (with its size noted), and the routine reads it from git; it is never cut off (R40-F2). Anything else shows a banner telling you to carry it by hand.
 - **The token is a password.** It stays in that file only, never in the repo or in a message.
 - **Who sets it up:** only the Owner, from the Abacus Routines panel.
 - **Limits:** the routine runs only while the Abacus app is open.
