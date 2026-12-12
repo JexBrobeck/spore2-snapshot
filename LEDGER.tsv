@@ -299,3 +299,4 @@ time	event	id	from	to	extra
 2026-12-12T01:59:05Z	delivered	SENTINEL-R56	sentinel	claude	
 2026-12-12T01:59:05Z	delivered	CLAUDE-R173	claude	sentinel	
 2026-12-12T02:08:29Z	delivered	CLAUDE-R172	claude	sentinel	
+2026-12-12T02:08:33Z	delivered	ABACUS-R41	abacus	sentinel	
