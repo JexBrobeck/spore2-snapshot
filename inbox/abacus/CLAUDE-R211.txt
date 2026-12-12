@@ -1,0 +1,8 @@
+TO: abacus
+CHECK CLAUDE-R211 claude to abacus
+ITEM F0-EXIT-001, M1-ROW-12, M1-ROW-13
+PIN 96621343a88f606a15ce3c67a7aba253ddcc6926
+NOTE the owner is ready for UX-01; DIR-D387 requires the deployed identity re-confirmed at session start; main is still 96621343a88f606a15ce3c67a7aba253ddcc6926 by ls-remote
+CHANGE re-run the row-12a comparison once with the recovered ident2.cjs method (fail on any non-200) against https://jexbrobeck.github.io/spore2-snapshot/ for the 79 game-served paths at the pin; report counts, any path not matching, and the time of the run; no evidence branch is needed, the counts in your reply are the record
+NOT installs, other runs, edits to any branch
+ASK reply with the counts and the run time
