@@ -1,0 +1,13 @@
+session 1 world year 2 autosave {"year":2,"when":1797060042248,"planet":"Ixlo"}
+PASS session 1 wrote an autosave of the played world
+session 1 world [null,null] session 2 world [null,null] year 1
+on return: savemsg "Found no saves and an autosave. Newest: Ixlo from just now. Tap Load to carry on." | advice "Life is still in the sea. Set the clock to 1 million years a step and it will come ashore where tides and rain keep the shore wet." | play pressed true
+FAIL cold return opened a different (fresh) world, not the saved one
+PASS autosave still the session-1 world immediately after return
+waiting 130 s with no input, as a player reading the screen would
+autosave after 130 s {"year":10,"when":1797060164546,"planet":"Ixlo"} world year 12
+PASS the fresh world replaced the only autosave with no player choice (overwrite demonstrated)
+stored records after 130 s (year by key) {"auto":10,"slot1":null,"slot2":null,"slot3":null,"import-backup":null,"manual":null}
+3 passed, 1 failed
+page errors: none
+runner: 3 passed, 1 failed (returned counts) — FAILED: 1 check(s) failed
