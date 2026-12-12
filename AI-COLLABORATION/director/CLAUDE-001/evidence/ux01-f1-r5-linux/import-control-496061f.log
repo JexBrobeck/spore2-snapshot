@@ -1,0 +1,16 @@
+PASS setup: slot1, the newer autosave and the import fixture are three different worlds
+restores after the Load taps: [["slot1"]] | holding false
+PASS the real Load button during boot's decode: slot1 is restored once and boot restores nothing after it
+restores after the import: ["import"] | autosave now holds {"planet":"Ixlo","year":1542} | fixture {"planet":"Ixlo","year":1542} | holding false
+PASS the real backed import during boot's decode: the import is restored once and boot restores nothing after it
+PASS the autosave after the import holds the imported world (same planet, same or later year), not the waiting one
+hold before false | savemsg "Loaded the world from pasted text only in part: the world is back, but its goals or settings could not be restored (probe: goals failed). Autosave stays paused so nothing is overwritten; load it again or start a new game." | holding true | unforced autosave wrote false | autosave {"before":{"when":1797103528598,"size":1669408,"sha":"fa29fd1c7f6deecc85937bccc9e512317a2e8a2de7b3805a66bbbb2db0206b38"},"after":{"when":1797103528598,"size":1669408,"sha":"fa29fd1c7f6deecc85937bccc9e512317a2e8a2de7b3805a66bbbb2db0206b38"}}
+PASS a partial import keeps the partial-load warning, schedules no write, and protects the existing autosave byte for byte
+savemsg "Loaded, but the goal record could not be released. It stays still until the page reloads, so nothing can be paid twice. Autosave stays paused until then." | holding true | unforced autosave wrote false | autosave {"before":{"when":1797103543812,"size":1706594,"sha":"3f9c07eb430d12056799c09a1ab65cf7120c2ec79275308e508c19344efa9dd0"},"after":{"when":1797103543812,"size":1706594,"sha":"3f9c07eb430d12056799c09a1ab65cf7120c2ec79275308e508c19344efa9dd0"}}
+PASS an import whose window does not balance keeps protection and the existing autosave is untouched
+restores after the slow Load: [["slot1","after New Game"]] | seed kept false | holding false | savemsg "Loaded Slot 1 from 1 min ago: Taumi, year 1." | autosave wrote true | stored is slot1 false
+FAIL a slow manual load overtaken by a New Game applies nothing; the New Game is kept and autosaved
+scope: these checks show refusal of new writes during the hold; a write already queued before a hold was raised is not exercised here
+6 passed, 1 failed
+page errors: none
+runner: 6 passed, 1 failed (returned counts) — FAILED: 1 check(s) failed
