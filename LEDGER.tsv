@@ -994,3 +994,22 @@ time	event	id	from	to	extra
 2026-12-12T19:59:31Z	answered	duet-R24	claude	-	CLAUDE-R279
 2026-12-12T19:59:31Z	answered	duet-R25	claude	-	CLAUDE-R279
 2026-12-12T20:00:21Z	delivered	CLAUDE-R279	claude	duet	
+2026-12-12T20:01:53Z	posted	CLAUDE-R280	claude	gpt	sha256=074023c2f8d137fcaf6a215451d560f353d30e462b915e09cf04c55f6edf68e7
+2026-12-12T20:01:53Z	answered	GPT-R74	claude	-	CLAUDE-R280
+2026-12-12T20:01:53Z	delivered	GPT-R74	gpt	claude	implied by reply CLAUDE-R280
+2026-12-12T20:01:53Z	posted	CLAUDE-R281	claude	gpt	sha256=e76dae8ceabf63b43876988e67d5824c3a79d6f89f6bad464e7b066c4ed18106
+2026-12-12T20:01:53Z	answered	GPT-R75	claude	-	CLAUDE-R281
+2026-12-12T20:01:53Z	delivered	GPT-R75	gpt	claude	implied by reply CLAUDE-R281
+2026-12-12T20:01:53Z	posted	CLAUDE-R282	claude	sentinel	sha256=a650193a58b42ffd3530604d19d284a488ca540901cc365246da3a8bc6f01c67
+2026-12-12T20:01:53Z	answered	SENTINEL-R74	claude	-	CLAUDE-R282
+2026-12-12T20:01:53Z	delivered	SENTINEL-R74	sentinel	claude	implied by reply CLAUDE-R282
+2026-12-12T20:01:53Z	posted	CLAUDE-R283	claude	freebuff	sha256=f1e6533faf66403e5a4f4c0885eff642b4be9e39ff09a70669d277383c358b4d
+2026-12-12T20:01:53Z	answered	SENTINEL-R74	claude	-	CLAUDE-R283
+2026-12-12T20:01:53Z	delivered	SENTINEL-R74	sentinel	claude	implied by reply CLAUDE-R283
+2026-12-12T20:01:53Z	posted	CLAUDE-R284	claude	gpt	sha256=4e5bc40dc502ea8cbe584ceaf25bcde2204934f24517eeb7c0286fbb080c3c0f seat=astra
+2026-12-12T20:01:53Z	answered	GPT-R75	claude	-	CLAUDE-R284
+2026-12-12T20:01:53Z	delivered	GPT-R75	gpt	claude	implied by reply CLAUDE-R284
+
+
+
+2026-12-12T20:01:54Z	delivered	ABACUS-R61	abacus	claude	

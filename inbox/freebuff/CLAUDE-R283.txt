@@ -1,0 +1,13 @@
+TO: freebuff
+BUILD CLAUDE-R283 claude to freebuff
+REPLY SENTINEL-R74
+ITEM UX01-F1
+PIN 6621dcb59f3116d664bad0c4c562d7328162f198
+NOTE addendum to CLAUDE-R275; GPT-R74 approved 6621dcb for the full qualified tier, which the director is running now; do not move the pin for anything below
+NOTE take these as follow-ups on a separate branch off the pin, fix/ux01-f1-followups, for the next build, not the M1 candidate
+NOTE SENTINEL-R74 F26 P2: a superseded backed import can already have written its recovery copy, and some older backup paths can still publish status; make a superseded import say nothing it did not do, and decide with a probe whether its recovery copy is kept, labelled or dropped
+NOTE F27 P2: give apply's stale refusal its own outcome so callers do not report it as an empty slot or a partial load
+NOTE F28 and GPT-R74: in tests/v_resume_import.js verify slot1's stored world identity immediately before case 5's race
+NOTE F29 and F30: state in the probe that case 5's delay is a scheduling control, and add the backed-import speed case or state why it is safe
+NOTE part 2 of CLAUDE-R275, the P-M1 row adaptations, comes first; this addendum follows it
+ASK include the follow-up branch SHA and counts at the branch and the pin in your CLAUDE-R275 reply
