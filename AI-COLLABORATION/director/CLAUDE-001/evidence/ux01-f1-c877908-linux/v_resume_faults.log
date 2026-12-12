@@ -1,0 +1,33 @@
+setup: forced autosave returned true
+manual save in slot1: {"when":1797087779649,"size":934683} | a newer autosave was written: true | autosave now: {"when":1797087781555,"year":1,"size":935299,"sum":94942190}
+PASS setup: a readable manual save and a newer autosave both exist
+unreadable store on return: savemsg: "Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."
+PASS an unreadable store is named to the player, not treated as empty
+forced autosave after a bad scan wrote: false before {"when":1797087781555,"year":1,"size":935299,"sum":94942190} after {"when":1797087781555,"year":1,"size":935299,"sum":94942190}
+PASS no autosave is written while the scan is indeterminate, and the prior one is byte-identical
+system grew and a body was built lazily: {"before":6,"after":8,"lazy":true} | forced autosave wrote: false
+PASS lazy creation of another body neither writes nor releases the hold
+view after the chooser: system
+Solar system Go: {"go":true,"changed":true} | forced autosave after it wrote: false
+PASS Solar system Go with a waiting save leaves the held autosave byte-identical
+manual save still readable before the selective fault: true
+the autosave slot alone could not be read: savemsg: "Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."
+PASS a partial scan names the store and does not treat the world it read as the newest
+after the store recovers: forced autosave wrote: false before {"when":1797087781555,"year":1,"size":935299,"sum":94942190} after {"when":1797087781555,"year":1,"size":935299,"sum":94942190}
+PASS a selective failure on the autosave slot keeps the hold and leaves the autosave byte-identical
+load from a restore that throws: returned false savemsg "Could not load: probe: restore failed. Your world is unchanged."
+PASS a restore that throws is reported as a failed load
+PASS a failed restore keeps the hold and leaves the save untouched
+a real load: returned true then an unforced autosave wrote true
+PASS a successful load releases the hold, and an unforced autosave works again
+unreadable store before a new planet: savemsg: "Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."
+PASS the hold stands again before the new planet
+New planet asked first: 1 | unforced autosave after it wrote: true
+PASS a confirmed New Planet releases the hold
+unreadable store before a new game: savemsg: "Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."
+PASS the hold stands again before the new game
+a new game started on purpose: unforced autosave wrote true
+PASS a deliberate New Game releases the hold
+14 passed, 0 failed
+page errors: none
+runner: 14 passed, 0 failed (returned counts) — ok: every check passed

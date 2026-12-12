@@ -1,0 +1,22 @@
+PASS Both arms start from exactly the same complete state — 1b0e2a145bc462ac vs 1b0e2a145bc462ac
+PASS The world has a story worth returning to — year 1544, 85 story entries, 21 towns
+PASS Save to slot 1 through the button says Saved, and slot 1 holds this exact world — slot 27fdbf0c91dcca02 vs this world 27fdbf0c91dcca02
+PASS [reload] the page starts a different world (nothing carried over in memory) — f7083c5f6ee38cb8
+FAIL [reload] the save line says a saved world was found and to tap Load — Loaded Slot 1 from just now: Ixlo, year 1,544.
+INFO [reload] KNOWN P3 (PHONE-LAYOUT-002): the Next/advice line on return — does NOT point to Load: Woolback has 9 of 31 skills and 5 settlements, ruled as the League of Queryara and the League of Lum
+PASS [reload] the first Load tap only arms (asks to tap again) and changes nothing — Tap again: load over this world
+PASS [reload] the second tap loads, and the returned world is exactly the saved one — 1b0e2a145bc462ac vs 1b0e2a145bc462ac
+PASS [reload] year, step, the whole story, lineages and towns are back — 1544/74152, 85 entries, 12 lineages, 21 towns
+PASS [reload] both arms run exactly 192 steps on — 192 and 192
+PASS [reload] the future after returning is exactly the future without leaving — 1b03be2863229349 vs 1b03be2863229349
+PASS [new page] the page starts a different world (nothing carried over in memory) — f7083c5f6ee38cb8
+FAIL [new page] the save line says a saved world was found and to tap Load — Loaded Slot 1 from just now: Ixlo, year 1,544.
+INFO [new page] KNOWN P3 (PHONE-LAYOUT-002): the Next/advice line on return — does NOT point to Load: Woolback has 9 of 31 skills and 5 settlements, ruled as the League of Queryara and the League of Lum
+PASS [new page] the first Load tap only arms (asks to tap again) and changes nothing — Tap again: load over this world
+PASS [new page] the second tap loads, and the returned world is exactly the saved one — 1b0e2a145bc462ac vs 1b0e2a145bc462ac
+PASS [new page] year, step, the whole story, lineages and towns are back — 1544/74152, 85 entries, 12 lineages, 21 towns
+PASS [new page] both arms run exactly 192 steps on — 192 and 192
+PASS [new page] the future after returning is exactly the future without leaving — 1b03be2863229349 vs 1b03be2863229349
+PASS [new page] the replacement page raised no page or console errors — none
+page errors: none
+runner: 16 passed, 2 failed (returned counts) — FAILED: 2 check(s) failed

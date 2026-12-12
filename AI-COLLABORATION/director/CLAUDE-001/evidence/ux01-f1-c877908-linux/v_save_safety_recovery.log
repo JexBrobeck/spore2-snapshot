@@ -1,0 +1,11 @@
+PASS Setup: this backed import succeeded and its protected record is the exact pre-import world — prepared@648 pre=150fde2604d4 priorRecord=null | outcome=imported@855 svprev="" | record=150fde2604d4 after 0ms; matchesPre=true worldReplaced=true
+PASS Staged bytes retain the isolated pre-mutation snapshot — captured 97912df27fab645d, staged 97912df27fab645d
+PASS An authorized intervening mutation invalidates the confirmation and preserves the changed world
+PASS Stale capture preserves the previous protected backup
+PASS The earlier backup is recoverable after the stale attempt
+PASS Readback rejection leaves both the world and earlier backup intact
+PASS Corrupt readback on retry leaves both the world and earlier backup intact
+PASS Successful retry promotes the verified backup and loads the replacement
+PASS The promoted recovery restores the world from immediately before successful retry
+page errors: none
+runner: 9 passed, 0 failed (returned counts) — ok: every check passed
