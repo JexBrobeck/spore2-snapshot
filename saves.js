@@ -452,6 +452,7 @@
 
   async function saveTo(slot, why, force) {
     if (slot === IMPORT_BACKUP) return false;
+    if (slot === 'auto' && resumeHold) return false; /* UX01-F1: a world from a past visit is waiting; nothing may overwrite its autosave until the player has it back or chooses otherwise */
     if (savesInFlight.size && slot === 'auto' && !force) return false;
     // Start the snapshot now. A pre-action autosave must capture the world before the action runs.
     const snapshotReady = (async () => {
@@ -566,6 +567,7 @@
 
   function apply(opened, label) {
     cancelImport();
+    resumeHold = false;
     const g = opened.g; host().restoreGame(g);
     if (window.Goals) Goals.load(g.settings && g.settings.goals); /* build 59: the goal record travels with the world (outside its fingerprint) */
     if (g.settings) { if (g.settings.speed && window.__setSpeed) window.__setSpeed(g.settings.speed); if (g.settings.player) { try { localStorage.setItem('spore2.player', g.settings.player); } catch (e) {} } }
@@ -803,11 +805,21 @@
     watch = now; }, 5000);
 
   // ---------- start ----------
+  /* UX01-F1: a returning player gets their world back. Until the newest save is open again, or the player starts a new game,
+     no autosave is written, so the fresh world that opens first can never replace the only copy of the old one. */
+  let resumeHold = true;
+  function newestKey(found) { let best = null; for (const [k, r] of found) { const w = r && ((r.meta || r).when || 0); if (r && (!best || w > best[1])) best = [k, w]; } return best && best[0]; }
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button'); if (b && (IRREVERSIBLE.includes(b.id) || b.dataset.act === 'start')) resumeHold = false; }); /* a deliberate new world, after its own pre-action autosave was skipped */
   function boot() { if (!host() || !$('saves')) { setTimeout(boot, 200); return; } msgEl = $('savemsg'); build();
-    (async () => { try { const found = []; for (const s of SLOTS) { const r = await get(s) || (s === 'slot1' ? await get('manual') : null); if (r) found.push(r); } const a = await get('auto');
-      if (found.length || a) { const last = [...found, a].filter(Boolean).sort((x, y) => ((y.meta || y).when || 0) - ((x.meta || x).when || 0))[0], m = last.meta || { planet: null, when: last.when };
-        say(`Found ${found.length ? found.length + (found.length === 1 ? ' save' : ' saves') : 'no saves'}${a ? ' and an autosave' : ''}. Newest: ${m.planet || 'a world'} from ${ago(m.when)}. Tap Load to carry on.`);
-        const adv = $('advicetext'); if (adv) adv.textContent = 'Found a saved world. Open the Game tab and tap Load to carry on.'; } } catch (e) {} })(); }
+    (async () => { let found = [];
+      try { for (const s of [...SLOTS, 'auto']) { const r = await get(s) || (s === 'slot1' ? await get('manual') : null); if (r) found.push([s, r]); } } catch (e) {}
+      const key = newestKey(found);
+      if (!key) { resumeHold = false; return; }
+      const ok = await loadFrom(key);
+      if (ok) { if (window.__banner) window.__banner('Welcome back: your world is where you left it', ''); }
+      else { resumeHold = true; say('Your last world is kept but could not open by itself. Open the Game tab and tap Load, or start a new game.', 'warn'); }
+    })();
+  }
   api.saveTo = saveTo; api.loadFrom = loadFrom; api.autosave = autosave; api.snapshot = snapshot; api.refresh = refresh; api.check = check; api.apply = apply; api.exportWorld = exportWorld;
   api.lastAuto = () => ({ at: lastAuto, why: lastAutoWhy });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
