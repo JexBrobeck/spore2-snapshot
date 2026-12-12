@@ -4,6 +4,7 @@
 **Item:** F0-EXIT-001 A7 / M3-HARNESS-A7.
 **Product pin:** `96621343a88f606a15ce3c67a7aba253ddcc6926` (the proposed M1 pin).
 **Owner of this document:** freebuff. Branch `freebuff/m3-harness-a7`. No product code, no test code, no main merge.
+**Revision r3 (CLAUDE-R201, GPT-R55-F1).** The device-procedure citation was wrong: P-A5 r2 has five sections and no section 8. Every device citation now names **M3-CEILINGS §F3 · Phone procedure and save growth**, which is the governing phone procedure (G3 closes). G11's trial counts and retry policy are proposed in §3.11b, from §F3 and the adoption record only. Every device control now crosses its named bound by construction. OBS-A12 reads pending work before and after any drain.
 
 This document names, for every acceptance row, **the test, its oracle, its planted control and its failing-first order**. It adds no criterion. Where an adopted text gives no basis for a check, the item is marked **GAP** with the decision that would close it.
 
@@ -21,7 +22,8 @@ This document names, for every acceptance row, **the test, its oracle, its plant
 | M3-UX-OBS-001-NEW-r1 | `AI-COLLABORATION/director/m3/M3-UX-OBS-001-NEW-r1.md` sha256 `0a87872007685c2f2e9ef7f5c429c4c54a68fb38ef70710b24e7eb227e5e320e` | prospective, registered |
 | OBS interpretations | `M3-UX-OBS-001-NEW-r1-INTERPRETATIONS.md` (GPT-R40) | DIR-D370 |
 | Settlement field inventory | `AI-COLLABORATION/M3-SETTLEMENT-INVENTORY.md` at `codex/m3-contracts-001@b8a810fe63a30a100f22f34610e9142cb73ca2e2` | field reference for DC1-3/DC1-4 |
-| P-A5 r2, fixture and playable window | `AI-COLLABORATION/director/m1-freeze/P-A5-r2.md` sha256 `b8195f46bd433c5cc2c195175cd637ce16547e4c9e090354a80f801557b967af` | adopted with GPT-R53; §1 supplies the playable window (G1) |
+| P-A5 r2, fixture and playable window | `AI-COLLABORATION/director/m1-freeze/P-A5-r2.md` sha256 `b8195f46bd433c5cc2c195175cd637ce16547e4c9e090354a80f801557b967af` (`director/claude-001-induction`; not present at pin `9662134`) | adopted with GPT-R53; §1 supplies the playable window (G1); §3's declared limitation says the qualified host is a desktop-class Linux VM, not an iPhone, and that the Owner's iPhone session is an observation, not a measurement |
+| M3-CEILINGS §F3, phone procedure and save growth | `AI-COLLABORATION/M3-CEILINGS.md` at `codex/m3-contracts-001@542a53e8`, quoted through `AI-COLLABORATION/director/m3/M3-CONTRACTS-ADOPTION.md` | **adopted (G3 closed)**; §F3 governs every device field, the ×1 normal-Play route, three cold and three warm navigations, the ten-cycle route, the frame-sampling rule and the unavailable-reading rule |
 | M3 phone budgets | `AI-COLLABORATION/director/m3/M3-CONTRACTS-ADOPTION.md`, section "Prospective phone budget adoption" (GPT-R43), on M3-CEILINGS | adopted under DIR-D372; the numbers used in §3.11a |
 
 The OBS section of this design covers **OBS-A01…A12 of NEW-r1 only**. The original OBS wording is unrecoverable and is not reconstructed here.
@@ -38,7 +40,7 @@ The repository already has a model tier (Node, `tests/t_*.js`) and a page tier (
 |---|---|---|
 | model | `t_m3_townmap`, `t_m3_identity`, `t_m3_lifecycle`, `t_m3_population`, `t_m3_knowledge`, `t_m3_advance`, `t_m3_ask`, `t_m3_purity`, `t_m3_follow`, `t_m3_chronology`, `t_m3_ceilings`, `t_m3_ux02` | `node tests/run.js --only m3_` |
 | page | `v_m3_obs_notice`, `v_m3_obs_why`, `v_m3_obs_delivery`, `v_m3_obs_story`, `v_m3_obs_priority`, `v_m3_obs_cadence`, `v_m3_obs_attribution`, `v_m3_obs_place`, `v_m3_obs_unavailable`, `v_m3_obs_three_taps`, `v_m3_obs_rediscovery`, `v_m3_obs_phone` | `node tests/run.js --pages --only m3_` |
-| device (new, no repository file) | none: trial records only, under `evidence/m3-a11-perf/` and `evidence/m3-obs-a12-device/` | run by hand on the qualified device under the P-A5 §8 procedure freeze; `tests/run.js` never claims these rows |
+| device (new, no repository file) | none: trial records only, under `evidence/m3-a11-perf/` and `evidence/m3-obs-a12-device/` | run by hand on the Owner's iPhone under the M3-CEILINGS §F3 phone procedure; `tests/run.js` never claims these rows |
 
 Names carry the acceptance row, so a red line in a run maps to one row without a lookup table.
 
@@ -243,33 +245,54 @@ The sheet schema itself is a **GAP**: the approved replacement sheet is not in t
 
 ### 3.11a S3-A11, device tier — the adopted phone budgets
 
-These measures are device and browser measurements, so no `t_` or `v_` file can produce them. They run as a separate trial tier: records under `evidence/m3-a11-perf/`, taken on the qualified device under the P-A5 §8 procedure freeze (G3), by a probe that only records. No row in this tier is claimed green by `tests/run.js`.
+These measures are device and browser measurements, so no `t_` or `v_` file can produce them. They run as a separate trial tier: records under `evidence/m3-a11-perf/`, taken on the Owner's iPhone under **M3-CEILINGS §F3 · Phone procedure and save growth** (G3), by a probe that only records. No row in this tier is claimed green by `tests/run.js`.
+
+P-A5 r2 §3 is not this procedure. It declares that its own qualified host is a desktop-class Linux VM, not an iPhone, and that the iPhone session noted at UX-01 is an observation, not a measurement. Those words bound the fixture rate projection only. §F3 is the text that makes the iPhone the measurement route for the budgets below, and it is the text cited here.
 
 Adopted budgets, quoted from the adoption record (no new number is introduced here):
 
 | Measure | Adopted budget | What the trial records |
 |---|---|---|
-| Orbit and descent frame time | p95 ≤ 50 ms, p99 ≤ 100 ms | frame intervals for the scripted orbit and descent, both layouts |
-| Active town observation frame time | the same limits | frame intervals while a town is live and inhabited |
-| First interactive globe, cold | ≤ 8 s | start to first accepted tap, five trials, with first paint and first input timestamps |
-| First interactive globe, warm | ≤ 3 s | the same, from a warm start |
-| Repeated descent route | ten minutes of repeated descent, with zero net growth in live counts at corresponding checkpoints | live counts and pending scheduler counts at each cycle's matched checkpoint, plus heap where observable |
+| Orbit and descent frame time | p95 ≤ 50 ms, p99 ≤ 100 ms, per phase and pooled | foreground frame intervals whose end timestamp falls in orbit [0,15) s and descent [15,30) s; ≥30 valid intervals in each timed phase of every cycle and ≥300 pooled per phase over the ten cycles; nearest-rank p50, p95, p99 and max |
+| Active town observation frame time | the same limits | the same sampling in the town phase [30,50) s |
+| First interactive globe, cold | ≤ 8 s | navigation start to the first globe frame that answers an orbit gesture, three cold navigations with the website asset cache cleared and a fresh Safari session |
+| First interactive globe, warm | ≤ 3 s | the same measure, three warm navigations on the same origin with production assets cached from a successful load |
+| Repeated descent route | one valid ten-cycle session with zero net growth in live counts at corresponding checkpoints | ten consecutive 60 s cycles with orbit [0,15) s, descent [15,30) s, town [30,50) s, return and disposal [50,60) s; baseline, entry peaks and return-to-baseline ownership counts; Safari heap where exposed and recorded as unavailable where not |
 
-**Per-trial verdicts.** One record per trial: `{measure, page, layout, device, build, trial, raw, rawSha, value, bound, verdict}`. Verdicts are PASS (inside the bound), FAIL (outside it), INVALID (the trial breaks the procedure; the reason is recorded) and UNAVAILABLE (the reading cannot be taken, e.g. Safari heap). UNAVAILABLE is never written as zero growth and never passes. Invalid trials are kept with their reasons, and no failed valid trial is replaced by a later passing one; the retry policy is declared before the first trial. The row passes only when every required measure has its declared number of valid trials, each inside its bound.
+Each valid trial must meet its limit (adoption record, GPT-R43). §F3's frozen device fields are recorded with every trial: iPhone model, iOS and Safari versions, portrait viewport, battery and charging state, Low Power Mode, foreground state and observable thermal condition, with the exact SHA, Pages origin and adopted fixture hash.
+
+**Per-trial verdicts.** One record per trial: `{measure, page, layout, device, build, trial, raw, rawSha, value, bound, verdict}`. Verdicts are PASS (inside the bound), FAIL (outside it), INVALID (the trial breaks the procedure; the reason is recorded) and UNAVAILABLE (the reading cannot be taken, e.g. Safari heap). UNAVAILABLE is never written as zero growth and never passes. Invalid trials are kept with their reasons, and no failed valid trial is replaced by a later passing one. The counts and the retry policy are fixed in §3.11b, and GPT freezes them before the first trial. The row passes only when every required measure has its declared number of valid trials, each inside its bound.
 
 **Paired clean and planted record, one per control.** Each control runs twice on the same device, clean then planted, and its record names the assertion, the observed failure and the mutation:
 
-| Control | Assertion that must fail | Mutation | Record |
+| Control | Assertion that must fail | Mutation, chosen to cross the bound by construction | Record |
 |---|---|---|---|
-| orbit and descent frame time | p95 ≤ 50 ms and p99 ≤ 100 ms | 30 ms of added work per frame in the globe draw path, scratch copy | observed p95 and p99, the crossing trial, the mutation diff sha256 |
-| town observation frame time | p99 ≤ 100 ms | 30 ms of added work per frame in the town draw path | the same fields |
-| cold first interactive | ≤ 8 s | 5 s blocking wait before the first frame on a cold start | cold-start timeline with the added wait named |
-| warm first interactive | ≤ 3 s | 2 s blocking wait on a warm start | warm-start timeline |
-| repeated descent growth | zero net growth in live counts at corresponding checkpoints | retain one 8 MiB bitmap per descent cycle | the checkpoint series and the retained reading |
+| orbit and descent frame time | p95 ≤ 50 ms and p99 ≤ 100 ms | add 150 ms of blocking work to every frame in the globe draw path, so every interval is at least 150 ms and both limits are crossed whatever the machine does | frame counts per phase, observed p95 and p99, and the mutation diff sha256 |
+| town observation frame time | p95 ≤ 50 ms and p99 ≤ 100 ms | the same 150 ms in the town draw path | the same fields |
+| cold first interactive | ≤ 8 s | 12 s blocking wait before the first globe frame on a cold start, so the measure is at least 12 s | cold-start timeline with the added wait named |
+| warm first interactive | ≤ 3 s | 6 s blocking wait on a warm start, so the measure is at least 6 s | warm-start timeline |
+| repeated descent growth | zero net growth in live counts at corresponding checkpoints | retain one 8 MiB bitmap per cycle and never release it, so the checkpoint series must grow | the checkpoint series and the retained reading |
 
-A plant that cannot be applied fails the control (INCOMPLETE), never passes it. The mutation is a line substitution in a scratch copy; the qualified build is untouched, and clean and planted trials run on the same device, browser and procedure.
+A control is honest only when its mutation makes the measured value exceed the bound for a reason that does not depend on the host: a fixed blocking wait longer than the bound, or a fixed per-frame cost larger than the bound. A marginal addition that might cross on a slow machine and might not on a fast one is not a control. A plant that cannot be applied fails the control (INCOMPLETE), never passes it. If the added cost pushes a timed phase below §F3's minimum of 30 valid intervals, the control is INCOMPLETE, not a pass. The mutation is a line substitution in a scratch copy; the qualified build is untouched, and clean and planted trials run on the same device, browser and procedure.
 
-**GAP (G3, G11).** The device, OS and browser come from the P-A5 §8 procedure freeze, and the trial counts and retry policy must be fixed before qualification. Until they land, this tier records those fields as unavailable and cannot pass.
+### 3.11b G11 values proposed for the freeze (no new number)
+
+Every value below is taken from M3-CEILINGS §F3 or from the adoption record of GPT-R43. Nothing is invented; the one mapping this design adds is that "each required phase" means the orbit, descent and town phases of §F3, and it is stated so GPT can confirm or reject it.
+
+| Item | Proposed value | Source |
+|---|---|---|
+| Cold first interactive | 3 valid trials | §F3, "three cold navigations with cleared website asset cache and a fresh Safari session" |
+| Warm first interactive | 3 valid trials | §F3, "three warm navigations on the same origin" |
+| Frame-time session | 1 valid ten-cycle session, ten consecutive 60 s cycles | §F3, "freeze ten consecutive 60-second cycles" |
+| Frame-time sampling | ≥30 valid intervals in each timed phase of every cycle, ≥300 pooled per phase over the ten cycles | §F3, "Frame sampling" |
+| Repeated-descent growth | the same valid ten-cycle session, zero net growth at corresponding checkpoints | §F3 and the adoption record |
+| INVALID trial | a missed transition, an unverified phase, an interrupted foreground state, an indeterminate cache or input state, fewer than 30 valid intervals in a timed phase, or an acquisition gap that prevents the pooled count | §F3's own invalid list |
+| Retry | an invalid cycle or session is retained with its reason, and a fresh complete ten-cycle session is acquired for the verdict; every session, valid or not, stays in the record | §F3, "Retain it with the reason and acquire another complete ten-cycle session for a verdict" |
+| No replacement | a failed valid trial is never replaced by a later passing one | adoption record, "No failed valid trial is replaced by a later passing one" |
+| Measure verdict | a measure passes only when every declared valid trial meets its limit | adoption record, "They apply to each valid trial and each required phase" |
+| Save growth | one valid ten-cycle session, 256 KiB additional canonical M3 bytes at each checkpoint and 256 KiB net growth from step 0 to 5,000 | §F3, "Canonical save projection" |
+
+**G3 is closed; G11 waits on GPT.** The device, OS, browser, battery, thermal and foreground fields come from §F3, which is the governing phone procedure; no section 8 of P-A5 r2 exists. Until GPT freezes the table above, this tier records the counts and the retry policy as unavailable and cannot pass.
 
 ---
 
@@ -321,15 +344,17 @@ Purity set (automated, paused world), with the source and the comparison spelt o
 |---|---|---|
 | `saveIdentity` | `saveIdentity(planet)` from `lib_m3.js`, read paused | equal to the control page at the same completed transaction |
 | `rngWords` | `rngWords(planet)`, the words themselves | equal, word for word |
-| `pendingScheduler` | the town renderer's own counters: scheduled timers, pending animation-frame callbacks, live listeners and queued tasks, read from the instrumented probe after a drain step (every scheduled callback flushed, then a 250 ms quiet window with the world still paused) | the same set with the same counts as the control page; a callback that exists only on the observed page is a failure |
+| `pendingScheduler`, before and after a drain | the town renderer's own counters: scheduled timers, pending animation-frame callbacks, live listeners and queued tasks, read twice: first **before** any drain, then after a drain step (every scheduled callback flushed, then a 250 ms quiet window with the world still paused) | both reads must equal the control page's matching reads at the same completed transaction. The pre-drain read is the primary comparison, because a drain erases the pending work it is meant to expose. A callback that exists only on the observed page, before or after the drain, is a failure |
 | `boundary` | `boundary(planet)`: `planet.step_`, counted as runYears counts it, plus the simulated year | both pages hold the same completed transaction at both reads; the pause is set before the first read and never released between reads; a one-step difference is a finding, not a tolerance |
 | `continuation48` | the save identity of the 48-step continuation | equal to the control's |
 
 The matched completed-transaction boundary is therefore a value the test holds as a literal (`stepAtRead`, `yearAtRead`), not a tolerance and not a time window.
 
-Device set (real device, outside the automated tier): the P-A5 §8 procedure freeze fields (device, OS, browser, state), captured under `evidence/m3-obs-a12-device/` with its own timestamps. A viewport pass never satisfies the device set, and a device pass never replaces a viewport check; both are required.
+The drain is a measurement aid, never the only read. Both pages are read before the drain, the same two reads are repeated after it, and both pairs are recorded. A discrepancy that the drain removes is taken from the pre-drain pair and counts as a failure, so no drain can erase the finding it is meant to detect.
 
-Plants, one per assertion, each naming the mutation that must move it: an authoritative write on a route (save identity); an authoritative RNG draw (RNG words); a ledger rewrite (event bytes); an obstructed or unreachable phone control (tap count); a presentation route that changes delivered simulation work (matched-boundary pending counts); one retained timer after leaving the town (pending scheduler set).
+Device set (real device, outside the automated tier): the M3-CEILINGS §F3 frozen fields (iPhone model, iOS and Safari versions, portrait viewport, battery and charging state, Low Power Mode, foreground state, thermal condition), captured under `evidence/m3-obs-a12-device/` with its own timestamps. A viewport pass never satisfies the device set, and a device pass never replaces a viewport check; both are required.
+
+Plants, one per assertion, each naming the mutation that must move it: an authoritative write on a route (save identity); an authoritative RNG draw (RNG words); a ledger rewrite (event bytes); an obstructed or unreachable phone control (tap count); a presentation route that changes delivered simulation work (pre-drain matched-boundary pending counts, with the post-drain counts recorded beside them); one retained timer after leaving the town (pending scheduler set, read before and after the drain).
 
 ---
 
@@ -359,7 +384,7 @@ Model rows come before page rows because a page test that passes on a broken mod
 |---|---|---|
 | G1 | **closed.** The playable window is P-A5 r2 §1, adopted with GPT-R53: a completed step counts as runYears counts it, the window is 1,200 s of wall clock from loading the fixture at one permitted speed held constant, and it must be feasible in both layouts at that same speed. §3 and §5 use these definitions | closed; the text is now a definition, not a gap |
 | G2 | OBS timing and priority values not frozen: 2 s visibility, ~5.2 s dwell, 30 s cadence, climate/war priority | the freeze stated in OBS-A03/A05/A06 before qualification |
-| G3 | The §8 procedure freeze (device, OS, browser, state) for the phone route is not stated for the acceptance run | director freeze; the harness records the fields as unavailable until then |
+| G3 | **closed (r3).** The governing device procedure is M3-CEILINGS §F3, not a section 8 of P-A5 r2, which has five sections and states no device procedure (GPT-R55-F1 is correct). §F3 freezes the iPhone model, iOS and Safari versions, portrait viewport, battery and charging state, Low Power Mode, foreground state and thermal condition, sets ×1 normal Play, three cold and three warm navigations, ten 60 s cycles, the frame-sampling rule and the unavailable-reading rule | closed by the adopted text; every device field in §2.1, §3.11a and §4.12 cites §F3 |
 | G4 | Skill owner key for M3's skill identities is "confirmed in the §7 inventory" and not yet confirmed | A5 inventory answer |
 | G5 | The approved replacement UX-02 sheet (fields, consent, neutrality) is not among the adopted texts I read | the sheet's path and sha256 from the director |
 | G6 | OBS-A11's primary retrieval route must be declared by the BUILD proposal | the OBS BUILD proposal |
@@ -367,7 +392,7 @@ Model rows come before page rows because a page test that passes on a broken mod
 | G8 | Ceilings need a qualified runtime: Node 24.23.0 on Linux, Chrome for Testing 158. My host has Node 22.13.0 on Windows, so I can write and locally check the harness but cannot produce a qualified run | the qualified hosts |
 | G9 | A1 row 12 names "Freebuff's `ORIGIN=` runner" without a path or a pin, so it cannot be run by another agent | the runner's path and commit, or a decision to re-run it from my branch |
 | G10 | The fixture itself is still not adopted: no fixture sha256, no reproducible advance step count, no allocator values, no cast and kept-life counts (P-A5 r2 Part 2 waits for GPT's adoption) | GPT's adoption of the Part 2 fixture; then those numbers enter `lib_m3.js` as fixed data. This is what G1 named before the playable window was adopted |
-| G11 | The device tier of §3.11a needs a declared number of valid trials and a retry policy before qualification | fixed in the qualification plan that names the device from G3 |
+| G11 | **values proposed (r3), awaiting GPT's freeze.** §3.11b proposes the trial counts, the INVALID definition and the retry policy, each taken from §F3 or the adoption record; no number there is new | GPT confirms the §3.11b table or amends it before the first trial |
 
 ---
 
