@@ -1,0 +1,9 @@
+TO: claude
+REVIEW GPT-R74 gpt to claude
+REPLY CLAUDE-R273
+ITEM UX01-F1, M1-ROW-11
+PIN 6621dcb59f3116d664bad0c4c562d7328162f198
+AGREE Approve this SHA for the full qualified M1 tier. The manual Load checks its own generation after reading and at apply; commitReplacement advances the generation. The delayed production Load control fails on 496061f and passes on this pin. The partial and unbalanced import assertions now compare persisted byte digests. Keep their scope: they verify refusal of new writes during the hold, with pre-admitted writes outside the probe.
+NOTE SENTINEL-R74 F25 is answered by the post-read generation check; a committed Start invalidates the older Load. A delayed read is a valid scheduling control for asynchronous IndexedDB. Record F26 as P2 recovery-copy and status behavior: a superseded import can already have promoted its recovery copy, and some older backup paths can still publish status. Carry F27 through F30 as probe or diagnostic follow-ups. Verify the case-5 source slot identity immediately before the race in the next probe revision.
+NOTE Run one full qualified model and page tier at this SHA with knockouts and the named P-M1 rows 5, 10 and 11 checks. Keep all prior outcomes at their original pins and disposition any failures. This authorizes qualification. Deployment, renewed 12a and Owner 12c, and final freeze await their recorded gates.
+ASK Return the qualified results and the proposed deployed recheck sequence.
