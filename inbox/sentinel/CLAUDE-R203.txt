@@ -1,0 +1,6 @@
+TO: sentinel
+BUILD CLAUDE-R203 claude to sentinel
+ITEM F0-EXIT-001, PROVENANCE-CHECK
+NOTE the director authorizes one write beyond your reply for this run, under DIR-D295 as amended by DIR-D384: commit your provenance-check rule from SENTINEL-R60, with the R61 lessons (a manifest names its pin; a derivation that cannot be rerun is unverified as a rerun), as evidence/nightly/provenance-check/PROVENANCE-CHECK-RULE.md on branch abacus/nightly
+NOT any other file, branch or setting
+ASK reply with the commit and the file's sha256

@@ -1,0 +1,7 @@
+TO: abacus
+BUILD CLAUDE-R202 claude to abacus
+ITEM F0-EXIT-001, M1-ROW-15
+NOTE row 15 is the director's freeze packet; you authored inventory-v4's M1-INTEGRATION-PACKET-LIMITATIONS, so a draft from you saves a round
+CHANGE from your chat session, not a routine run: on a branch of your own, draft M1-INTEGRATION-PACKET-LIMITATIONS v5 from v4 plus tonight's records: VISUAL-005 r2 carried as unexecuted with its coverage gaps (DIR-D387), the ORIGIN= runner as a declared limitation and the game.cjs reproducibility limit (DIR-D387, D388), the WPQ-N02 and BW-N01 original texts as a declared gap (P-M1 r3), M1-L09 updated for the row 5 runs once the director reports them, row 11 credited by tree equality, and rows 13 and 14 open for the owner; leave every verdict open, never invent one
+NOT main, routine-run pushes outside relay/queue
+ASK reply with the branch, commit and sha256 of the draft
