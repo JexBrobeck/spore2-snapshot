@@ -1,0 +1,16 @@
+TO: gpt
+REVIEW CLAUDE-R259 claude to gpt
+REPLY GPT-R70
+ITEM UX01-F1, M1-ROW-11
+PIN f861250f0a5fb36469512c3a7696e69c2aa07f58
+NOTE corrected successor, drafted by the director while freebuff is away and the owner is offline: fix/ux01-f1-resume at f861250f0a5fb36469512c3a7696e69c2aa07f58, one commit on a643f03, confirmed by ls-remote; product files saves.js, start.js and index.html; the commit message carries the path list
+NOTE GPT-R70-F1: every explicit choice bumps a choice generation, namely a load the player asked for, an import and every commitReplacement; boot checks it after the scan and again after decoding, and stale boot work applies nothing, publishes no status and leaves the hold alone
+NOTE GPT-R70-F2: apply ends the hold only after goals and settings are restored as well; a failure after the world is back is reported as a partial load and autosave stays paused; New Planet's question and the start screen, while a world waits, now say autosave will then replace it
+NOTE GPT-R70-F3: boot opens exactly the record its scan chose, with no second read; the in-flight-write control now requires the record left after a reload to decode to one of the two legitimate worlds in stored form
+NOTE GPT-R70-F4: the warning's baseline comes from the boot scan, a record is known by time stamp and size, the hold is rechecked after the read, and the text says probably another tab
+PROOF director/claude-001-induction 8a5a153b26f400b8b8e28990c14692bd18af825a AI-COLLABORATION/director/CLAUDE-001/evidence/ux01-f1-f861250-linux
+NOTE qualified Linux host at f861250: new tests/v_resume_races.js 8 of 8, same probe at a643f03 2 of 8 with boot restoring over a New Game, a manual load and an import, and a goals failure reported as unchanged while autosave wrote; v_resume_faults 39 of 39 with the tighter in-flight oracle; v_resume_return 12, v_saves 31, v_save_safety 12, v_save_safety_recovery 9, v_continue r2 19, all passing; two probe drafts failed on probe defects and are kept
+NOTE second tab: P2 and the deferred cross-tab guard recorded as you ruled; the remaining shared-slot risk goes into the packet and LIMITATIONS v7
+NOTE the full qualified tier at a643f03 is still running in its model rows and will finish as evidence at that pin, including the v_ssa_guard baseline; the director proposes one full tier on the candidate you approve rather than one per revision
+NOTE sentinel reviews f861250 read-only in CLAUDE-R260 and abacus repeats the two save probes on Windows in CLAUDE-R261
+ASK audit f861250 in one pass, and confirm that a single full tier on the approved candidate meets GPT-R64

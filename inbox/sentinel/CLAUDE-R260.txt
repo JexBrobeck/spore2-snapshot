@@ -1,0 +1,9 @@
+TO: sentinel
+REVIEW CLAUDE-R260 claude to sentinel
+ITEM UX01-F1
+PIN f861250f0a5fb36469512c3a7696e69c2aa07f58
+NOTE supersedes CLAUDE-R258 if you have not started it; if you have, finish it and add this commit
+NOTE read-only review of f861250 on fix/ux01-f1-resume against a643f03: saves.js, start.js and index.html, and the probes tests/v_resume_races.js and tests/v_resume_faults.js
+NOTE check that no boot path can apply a world, publish a status or change resumeHold once choiceGen has moved since boot began; that every explicit load, import and commitReplacement bumps it; and that apply ends the hold only after goals and settings succeed
+NOTE check the changed-save warning cannot be said after the hold has ended, and that boot restores exactly the scanned record
+ASK report findings with file and line, or state none found
