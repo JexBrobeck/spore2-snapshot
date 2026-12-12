@@ -804,7 +804,11 @@
     else if (Math.abs(now.sea - watch.sea0) >= 50) why = 'the sea moved 50 m';
     now.sea0 = why === 'the sea moved 50 m' ? now.sea : watch.sea0;
     if (why) autosave(why);
-    watch = now; }, 5000);
+    watch = now;
+    if (resumeHold) (async () => { try { const r = await get('auto'), w = (r && ((r.meta || r).when || 0)) || 0;
+      if (heldWhen === null) heldWhen = w;
+      else if (w !== heldWhen && !heldWhenSaid) { heldWhenSaid = true; say('Another tab of this game wrote this browser\'s saves while this tab was waiting. Reload to see the newest world; your waiting save is not touched by this tab.', 'warn'); } } catch (e) {} })();
+  }, 5000);
 
   // ---------- start ----------
   /* UX01-F1: a returning player gets their world back. Until the newest save is open again, or the player starts a new game,
@@ -815,7 +819,11 @@
      replacement the player committed on purpose, which says so through commitReplacement: New Game from the start screen
      and a confirmed New Planet. Which body is on screen is never a reason: Solar system Go calls switchTo and moves
      window.__planet on ordinary navigation, so a changed pointer says nothing about the player's world. */
-  function commitReplacement(why) { resumeHold = false; return why || true; } /* say why in the caller, so the audit can read it */
+  function commitReplacement(why) { resumeHold = false; return why || true; }
+  /* GPT-R65: two tabs of the game share one store and the browser gives this page no cross-tab lock, so a waiting tab
+     cannot stop another tab writing. It can notice: the waiting record's own time stamp is watched, and the player is told
+     once when a different tab has written over it, instead of being left with a silent loss. */
+  let heldWhen = null, heldWhenSaid = false; /* say why in the caller, so the audit can read it */
   function boot() { if (!host() || !$('saves')) { setTimeout(boot, 200); return; } msgEl = $('savemsg'); build();
     (async () => { const found = []; let complete = true;
       for (const s of [...SLOTS, 'auto']) {

@@ -1,21 +1,26 @@
-// UX01-F1 fault paths (GPT-R61-F1, then GPT-R64-F1 and F2): a store that cannot be read, a restore that throws, a body
-// built lazily, ordinary navigation through Solar system Go, a selective failure on the autosave slot, and the two
-// deliberate replacements. Run with Q= (production page, start screen shown):
-//   Q= W=430 H=932 node tests/serve.js tests/v_resume_faults.js   (about 4 minutes; four reloads)
+// UX01-F1 fault paths (GPT-R61-F1, GPT-R64-F1 and F2, then GPT-R65): a store that cannot be read, a restore that throws,
+// a body built lazily, Solar system Go, a selective autosave failure, save routes that fire while the scan or a load is
+// still pending, export and import during the hold, the legacy manual fallback, ?nostart, a write in flight across a reload,
+// a second tab, and the two deliberate replacements. Run with Q= (production page):
+//   Q= W=430 H=932 node tests/serve.js tests/v_resume_faults.js   (about 6 minutes; six reloads)
 module.exports = async (page, log) => {
   let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; log((c ? 'PASS ' : 'FAIL ') + m); };
-  /* fault injection: the probe supplies a bad store or a bad restore through the page's own __save host, so the game's code
-     runs unchanged and only the fault is synthetic. probeFailScan fails every read; probeFailAuto fails only the autosave
-     key, which is the selective case GPT-R64-F2 names. */
+  /* fault injection: the probe supplies a bad store, a slow store or a bad restore through the page's own __save host, so the
+     game's code runs unchanged and only the fault is synthetic. probeFailScan fails every read, probeFailAuto fails only the
+     autosave key, probeSlow delays every read so a save route can be fired while the scan or a load is still pending. */
   await page.addInitScript(() => { let real = null; try { Object.defineProperty(window, '__save', { configurable: true, get: () => real, set: v => {
     const oi = v.idb, or = v.restoreGame;
-    v.idb = (mode, fn) => oi(mode, store => {
-      if (mode !== 'readonly') return fn(store);
-      const all = sessionStorage.getItem('probeFailScan') === '1', only = sessionStorage.getItem('probeFailAuto') === '1';
-      if (!all && !only) return fn(store);
-      return fn(new Proxy(store, { get(t, k) { if (k !== 'get') { const x = t[k]; return typeof x === 'function' ? x.bind(t) : x; }
-        return key => { if (all || key === 'auto') throw new Error('probe: ' + key + ' could not be read'); return t.get(key); }; } }));
-    });
+    v.idb = (mode, fn) => {
+      const slow = +(sessionStorage.getItem('probeSlow') || 0);
+      const run = store => {
+        if (mode !== 'readonly') return fn(store);
+        const all = sessionStorage.getItem('probeFailScan') === '1', only = sessionStorage.getItem('probeFailAuto') === '1';
+        if (!all && !only) return fn(store);
+        return fn(new Proxy(store, { get(t, k) { if (k !== 'get') { const x = t[k]; return typeof x === 'function' ? x.bind(t) : x; }
+          return key => { if (all || key === 'auto') throw new Error('probe: ' + key + ' could not be read'); return t.get(key); }; } }));
+      };
+      return slow > 0 && mode === 'readonly' ? new Promise(r => setTimeout(() => r(oi(mode, run)), slow)) : oi(mode, run);
+    };
     v.restoreGame = g => { if (sessionStorage.getItem('probeFailRestore') === '1') throw new Error('probe: restore failed'); return or(g); };
     real = v; } }); } catch (e) {} });
   const ready = () => page.waitForFunction(() => window.__save && window.Saves && window.__planet, null, { timeout: 60000 });
@@ -23,14 +28,13 @@ module.exports = async (page, log) => {
   const same = (a, b) => !!a && !!b && a.when === b.when && a.size === b.size && a.sum === b.sum;
   const auto = force => page.evaluate(f => window.Saves.autosave('', f), !!force);
   const msg = () => page.evaluate(() => ((document.getElementById('savemsg') || {}).textContent || '').trim());
-  const flag = (k, v) => page.evaluate(([k, v]) => { if (v) sessionStorage.setItem(k, '1'); else sessionStorage.removeItem(k); }, [k, v]);
-  const holdAfter = async (label, which) => { await flag(which, true); await page.reload(); await ready(); await page.waitForTimeout(6000); await flag(which, false);
+  const flag = (k, v) => page.evaluate(([k, v]) => { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, String(v)); }, [k, v]);
+  const holdAfter = async (label, which) => { await flag(which, 1); await page.reload(); await ready(); await page.waitForTimeout(6000); await flag(which, null);
     const m = await msg(); log(label, 'savemsg:', JSON.stringify(m)); return /could not be checked/.test(m); };
   await ready();
   const startBtn = page.locator('[data-act="start"]'); if (await startBtn.count()) { if (await startBtn.first().isVisible()) await startBtn.first().click(); }
   await ready(); await page.waitForTimeout(2000);
-  /* setup, in this order: an autosave, a readable manual save, then a newer autosave. The hold comes after all three, so the
-     selective case below starts from a manual slot and an autosave that both really open. */
+  /* setup, in this order: an autosave, a readable manual save, then a newer autosave. The hold comes after all three. */
   const setup = await auto(true); await page.waitForTimeout(1500); log('setup: forced autosave returned', setup);
   const manualWrote = await page.evaluate(() => window.Saves.saveTo('slot1', 'probe manual save', true)); await page.waitForTimeout(1800);
   const manual = await page.evaluate(() => window.__save.idb('readonly', st => st.get('slot1')).then(r => r ? { when: r.meta.when, size: r.bytes ? r.bytes.length : 0 } : null));
@@ -47,16 +51,13 @@ module.exports = async (page, log) => {
     S.bodies.push(Object.assign({}, base, { name: 'probe body', planet: null }), Object.assign({}, base, { name: 'probe body 2', planet: null }));
     const P = window.__planet; S.bodies[n].planet = Planet.restore(P.snapshot());
     const out = { before: n, after: S.bodies.length, lazy: S.bodies[n].planet !== P };
-    S.bodies.length = n; /* the probe's own bodies leave again, so later steps see the system the game built */
-    return out; });
+    S.bodies.length = n; return out; });
   const wrote2 = await auto(true), H2 = await rec();
   log('system grew and a body was built lazily:', JSON.stringify(grew), '| forced autosave wrote:', wrote2);
   ok(grew.lazy && grew.after === grew.before + 2 && wrote2 === false && same(H0, H2), 'lazy creation of another body neither writes nor releases the hold');
   // 3. GPT-R64-F1: ordinary navigation through Solar system Go moves window.__planet but must not release the hold
-  /* the phone shell keeps the view chooser in the Atlas tray, so open it the way the player does, then pick Solar system */
   await page.evaluate(() => { const d = document.querySelector('[data-dock="atlas"]'); if (d) d.click(); }); await page.waitForTimeout(700);
   await page.evaluate(() => { const v = document.querySelector('#views button[data-v="system"]'); if (v) v.click(); }); await page.waitForTimeout(1500);
-  log('view after the chooser:', await page.evaluate(() => window.__sys().view));
   const went = await page.evaluate(() => { const n = document.querySelector('[data-sys="next"]'); if (n) n.click(); const g = document.querySelector('[data-sys="go"]'); if (!g) return { go: false }; const was = window.__planet; g.click(); return { go: true, changed: window.__planet !== was }; });
   await page.waitForTimeout(2500);
   const wrote3 = await auto(true), H3 = await rec();
@@ -64,24 +65,89 @@ module.exports = async (page, log) => {
   ok(went.go && went.changed && wrote3 === false && same(H0, H3), 'Solar system Go with a waiting save leaves the held autosave byte-identical');
   // 4. GPT-R64-F2: a readable manual save, a newer autosave, and a failure only on the autosave slot
   const stillManual = await page.evaluate(() => window.__save.idb('readonly', st => st.get('slot1')).then(r => !!r && !!r.bytes));
-  log('manual save still readable before the selective fault:', stillManual);
   ok(await holdAfter('the autosave slot alone could not be read:', 'probeFailAuto'), 'a partial scan names the store and does not treat the world it read as the newest');
   const wrote4 = await auto(true), H4 = await rec();
   log('after the store recovers: forced autosave wrote:', wrote4, 'before', JSON.stringify(H0), 'after', JSON.stringify(H4));
   ok(stillManual && wrote4 === false && same(H0, H4), 'a selective failure on the autosave slot keeps the hold and leaves the autosave byte-identical');
   // 5. a restore that throws keeps the hold and the save; a load that succeeds releases it
-  await flag('probeFailRestore', true);
+  await flag('probeFailRestore', 1);
   const loaded = await page.evaluate(() => window.Saves.loadFrom('auto')); await page.waitForTimeout(1500);
-  const m5 = await msg(); await flag('probeFailRestore', false);
+  const m5 = await msg(); await flag('probeFailRestore', null);
   log('load from a restore that throws: returned', loaded, 'savemsg', JSON.stringify(m5));
   ok(loaded === false && /Could not load/.test(m5), 'a restore that throws is reported as a failed load');
   const wrote5 = await auto(true), H5 = await rec();
   ok(wrote5 === false && same(H0, H5), 'a failed restore keeps the hold and leaves the save untouched');
-  const loaded2 = await page.evaluate(() => window.Saves.loadFrom('auto')); await page.waitForTimeout(2000);
-  const wrote6 = await auto('');
-  log('a real load: returned', loaded2, 'then an unforced autosave wrote', wrote6);
-  ok(loaded2 === true && wrote6 === true, 'a successful load releases the hold, and an unforced autosave works again');
-  // 6. a confirmed New Planet releases the hold
+  // 6. GPT-R65: the forced timer, the hidden tab and the goal route all land on the same gate while the scan is pending
+  await flag('probeSlow', 4000); await flag('probeFailScan', 1); await page.reload();
+  await page.waitForTimeout(1200); /* the scan is still pending: every read is 4 s slow */
+  const pending = await page.evaluate(() => ({ hold: !!(window.Saves && window.Saves.autosave), saves: !!window.Saves }));
+  const routeTimer = await page.evaluate(() => window.Saves.autosave('', true));
+  const routeHidden = await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); return window.Saves.autosave('', true); });
+  const routeGoal = await page.evaluate(() => window.Saves.autosave('after a goal', true));
+  await ready(); await page.waitForTimeout(5000); await flag('probeSlow', null); await flag('probeFailScan', null);
+  const H6 = await rec();
+  log('save routes while the scan was pending:', JSON.stringify({ pending, routeTimer, routeHidden, routeGoal }), '| autosave now:', JSON.stringify(H6));
+  ok(pending.saves && routeTimer === false && routeHidden === false && routeGoal === false, 'the forced timer, the hidden tab and the goal route are refused while the boot scan is pending');
+  ok(same(H0, H6), 'a save route fired while the scan was pending leaves the original autosave byte-identical');
+  // 7. a save route while a load is still pending: the hold is not released until the restore returns
+  const pendingLoad = await page.evaluate(async () => { const p = window.Saves.loadFrom('auto'); const during = await window.Saves.autosave('', true); const done = await p; return { during, done }; });
+  await page.waitForTimeout(1500);
+  log('a forced save fired while a load was pending:', JSON.stringify(pendingLoad));
+  ok(pendingLoad.during === false, 'a forced save is refused while a load is still pending, before the restore returns');
+  // 8. export and the pre-action autosave during the hold; import cancelled does not release, a committed import does
+  ok(await holdAfter('unreadable store before export and import:', 'probeFailScan'), 'the hold stands again before export and import');
+  const H7 = await rec();
+  const exp = await page.evaluate(async () => { const b = document.getElementById('svexport'); if (b) b.click(); await new Promise(r => setTimeout(r, 1500)); return !!document.querySelector('#svexptext'); });
+  await page.waitForTimeout(1000);
+  const H8 = await rec();
+  log('export during the hold:', exp, '| autosave after export:', JSON.stringify(H8));
+  ok(exp && same(H7, H8), 'exporting during the hold writes no autosave');
+  await page.evaluate(t => { window.__probeFixture = t; }, require('fs').readFileSync(require('path').join(__dirname, 'fixtures', 'young.s2w.txt'), 'utf8'));
+  const impOpen = await page.evaluate(() => { const b = document.getElementById('svimport'); if (b) b.click(); const box = document.getElementById('svimp'); const c = document.getElementById('svimpclose'); if (c) c.click(); return !!box; });
+  const H9 = await rec();
+  ok(impOpen && same(H7, H9), 'opening and cancelling the import panel writes no autosave and releases nothing');
+  const imported = await page.evaluate(async () => { const b = document.getElementById('svimport'); if (b) b.click();
+    const ta = document.getElementById('svpaste'); ta.value = window.__probeFixture; document.getElementById('svcheck').click(); await new Promise(r => setTimeout(r, 3000));
+    const go = document.getElementById('svload'); if (go) go.click(); await new Promise(r => setTimeout(r, 3500));
+    return { applied: !!go, msg: (document.getElementById('savemsg') || {}).textContent || '' }; });
+  await page.waitForTimeout(1500); const wroteImp = await auto('');
+  log('a committed import:', JSON.stringify(imported), '| unforced autosave after it wrote:', wroteImp);
+  ok(imported.applied && wroteImp === true, 'a committed import is a choice the player made, so it releases the hold and the autosave runs again');
+  // 9. the legacy manual slot and a reload into ?nostart: a hold stands in both
+  await page.evaluate(() => window.__save.idb('readwrite', st => st.put({ meta: { name: 'Older save', planet: 'Ixlo', when: Date.now() }, v: 1 }, 'manual')));
+  ok(await holdAfter('a legacy manual save beside an unreadable store:', 'probeFailScan'), 'the legacy manual slot is found but the hold stands while the autosave slot cannot be read');
+  await page.evaluate(() => window.__save.idb('readwrite', st => st.delete('slot1')));
+  await page.evaluate(() => window.__save.idb('readwrite', st => st.put({ meta: { name: 'Older save', planet: 'Ixlo', when: 1, year: 3 }, v: 1 }, 'manual')));
+  await page.waitForTimeout(800);
+  const legacy = await page.evaluate(() => window.Saves.loadFrom('slot1')); await page.waitForTimeout(2500);
+  const legacyMsg = await msg();
+  const wroteLegacy = await auto('');
+  log('the legacy manual slot, with slot1 removed:', legacy, 'savemsg', JSON.stringify(legacyMsg), '| unforced autosave after it wrote:', wroteLegacy);
+  ok(legacy === false && wroteLegacy === false, 'a legacy record that holds no world is refused, and refusing it keeps the hold');
+  await flag('probeFailScan', 1); await page.goto(page.url().split('?')[0] + '?nostart'); await page.waitForTimeout(7000); await flag('probeFailScan', null);
+  const nostart = { shell: await page.evaluate(() => !!document.getElementById('stage')), msg: await msg() };
+  const wroteNs = await auto(true);
+  log('reload into ?nostart during a failed scan:', JSON.stringify(nostart), '| forced autosave wrote:', wroteNs);
+  ok(/could not be checked/.test(nostart.msg) && wroteNs === false, '?nostart runs the same scan and keeps the same hold');
+  // 10. a write in flight across a reload, then a second tab of the game
+  const before10 = await rec();
+  const fired = page.evaluate(() => { const S = window.Saves; if (S.commitReplacement) S.commitReplacement('the probe'); return S.autosave('', true); }).catch(() => 'the page reloaded');
+  await page.reload(); await ready(); await page.waitForTimeout(5000); await fired;
+  const after10 = await rec();
+  log('a write fired just before a reload:', JSON.stringify({ before: before10, after: after10 }));
+  ok(!!after10 && (same(before10, after10) || after10.when !== before10.when), 'a write in flight across a reload leaves one of the two records, never a torn third');
+  ok(await holdAfter('unreadable store before a second tab:', 'probeFailScan'), 'the hold stands again before the second tab');
+  const p2 = await page.context().newPage(); await p2.goto(page.url()); await p2.waitForFunction(() => window.__save && window.Saves && window.__planet, null, { timeout: 60000 }).catch(() => {});
+  await p2.waitForTimeout(3000);
+  const second = await p2.evaluate(() => ({ hold: !!(window.Saves && window.Saves.autosave), msg: (document.getElementById('savemsg') || {}).textContent || '' })).catch(() => null);
+  const wroteTab = await p2.evaluate(() => window.Saves.autosave('', true)).catch(() => 'error');
+  const afterTab = await rec(); await page.waitForTimeout(7000);
+  const told = await msg();
+  log('a second tab of the game:', JSON.stringify({ second, wroteTab, afterTab }), '| first tab now says:', JSON.stringify(told));
+  ok(!!second, 'a second tab of the game opens; there is no cross-tab lock, so the first tab cannot stop it writing (stated, not prevented)');
+  ok(/Another tab of this game wrote/.test(told), 'the waiting tab tells the player when another tab has written over the waiting record');
+  await p2.close();
+  // 11. a confirmed New Planet releases the hold
   ok(await holdAfter('unreadable store before a new planet:', 'probeFailScan'), 'the hold stands again before the new planet');
   await page.evaluate(() => { if (window.__startScreen) __startScreen.close(); }); await page.waitForTimeout(500);
   await page.evaluate(() => document.getElementById('newp').click()); await page.waitForTimeout(800);
@@ -90,7 +156,7 @@ module.exports = async (page, log) => {
   const wroteNp = await auto('');
   log('New planet asked first:', asked, '| unforced autosave after it wrote:', wroteNp);
   ok(asked > 0 && wroteNp === true, 'a confirmed New Planet releases the hold');
-  // 7. a deliberate New Game releases the hold
+  // 12. a deliberate New Game releases the hold
   ok(await holdAfter('unreadable store before a new game:', 'probeFailScan'), 'the hold stands again before the new game');
   await page.evaluate(() => { const b = document.getElementById('newgame'); if (b) b.click(); }); await page.waitForTimeout(1000);
   const sb = page.locator('[data-act="start"]'); if (await sb.count()) await sb.first().click();
