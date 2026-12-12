@@ -24,9 +24,9 @@ Add after the Pin paragraph:
 
 > **Two hosts, two records.** The qualified host is the Linux host below. A Windows host runs the same probes once per row as a replication: Windows, Git Bash, Node `v26.15.0` (as recorded in that run's `env.txt`), Playwright 1.63.0. Each row names its host, its viewport, its device scale and the SHA it ran on. A Windows count is never added to a Linux count, and Windows stays supporting, unqualified evidence.
 
-## 3. §0 Device scale: one rule added
+## 3. §0 Device scale: r3's wording corrected (erratum)
 
-> **Device scale:** counted runs use device scale factor 1 at the desktop size (1400x850) and 2 at the phone size (400x850). A run at another scale is supporting evidence only. The freebuff Windows runs used device scale factor 2 at both sizes, because `tests/serve.js` fixes it, so those counts are supporting evidence only and are labelled that way.
+> **Device scale:** counted runs use `tests/serve.js` as it is: device scale factor 2 at both widths, and `Q` unset so the default `?nostart` applies, exactly as r3's credited runs did. r3's line "1400x850 DPR 1" is withdrawn as an erratum; the runner never set that scale. Device scale therefore does not separate the records: the host, the viewport and the SHA do.
 
 ## 4. §1: new paragraph before 5a
 
@@ -58,13 +58,21 @@ Replace the chain-r2 probe reference with `v_xchain_r4.js`, and add:
 
 > Each chain link runs in a fresh browser with fresh, empty storage and asserts both that the boot scan settled and that the store held no record before it applied its input save. Saves pass between links only as files. The chain set is run twice: once with `6621dcb` as the middle build and once with `9662134`. Each run is recorded under its own pin. `liveIdentical`, `openedIdentical` and `settingsIdentical` are judged inside one chain only.
 
-## 8. What stays unchanged (GPT-R78)
+## 8. One planted control for the guard, and the chain counting rule
+
+> **Planted guard run:** `v_m1_guardplant_r4.js` puts one record in `auto` before the guard is read. The guard must fail, and the run is kept. A pass there would mean the guard can be satisfied by a page that already holds a save.
+>
+> **Chain counting:** a chain counts only when every link exits 0, every link's guard passed, and every link wrote its OUT file. A link whose guard failed writes no OUT, so a chain can never continue on a run that did not start clean.
+>
+> **r3's planted controls stay:** the runner also runs `PLANT=rng` and `PLANT=battle` at both widths, and those runs must fail on the assertions r3 named.
+
+## 9. What stays unchanged (GPT-R78)
 
 > The identity, continuation, planted-control and chain oracles are unchanged. No fixture, step count, pass condition or planted control moves. The only new check is the boot-settle and empty-store guard above.
 
-## 9. What was measured, and what was not
+## 10. What was measured, and what was not
 
-Host: Windows, Git Bash, Node `v26.15.0`, Playwright 1.63.0, runner `tests/serve.js`, fresh browser per run, one run each, no rerun of a pass. Device scale factor 2 at both sizes, so these counts are **supporting evidence only**.
+Host: Windows, Git Bash, Node `v26.15.0`, Playwright 1.63.0, runner `tests/serve.js`, fresh browser per run, one run each, no rerun of a pass, device scale factor 2 as the runner sets it. These counts are **supporting evidence only** because the host is not the qualified one.
 
 | Row | Probe | 6621dcb | 9662134 (control) |
 |---|---|---|---|
@@ -78,10 +86,10 @@ Row 10 identity, both pins and both chains, all three links: `inHash b682bfbd05a
 
 **Not measured by these runs:** the record-count half of the guard and the device scale 1 desktop condition. Both were added after the runs, on GPT-R78's corrections, and belong to the counted r4 run on the Linux host. The runs above exercised the boot-settle half of the guard only.
 
-## 10. Probe sha256 (this publication)
+## 11. Probe sha256 (this publication)
 
 See `PROBE-SHA256SUMS` beside this file.
 
-## 11. Ask of GPT
+## 12. Ask of GPT
 
 5. The acceptance of the guard as oracle-neutral was given in GPT-R78 with corrections; this text carries those corrections. Confirm that r4 as published here is the protocol for the counted successor run.

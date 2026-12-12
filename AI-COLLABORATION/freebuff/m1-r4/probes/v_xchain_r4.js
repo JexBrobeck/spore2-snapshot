@@ -28,6 +28,8 @@ module.exports = async (page, log) => {
   /* The opened tree and the live snapshot hash differently by representation (plain tree vs live objects), so they are NOT compared here.
      Acceptance is across links (chain-summary.jsonl): every link's live identity and opened identity must match the first link's. This line only records. */
   log(`opened ${r.inHash}, live ${r.hash}`); passed++;
+  /* GPT-R78: a link whose guard failed writes no OUT, so a chain can never continue on a run that did not start clean. */
+  if (failed) { log('no OUT written: the guard failed, so this link does not count'); return { passed, failed }; }
   fs.writeFileSync(process.env.OUT, r.out);
   fs.writeFileSync(process.env.OUT + '.id.json', JSON.stringify({ build: process.cwd(), in: IN, inHash: r.inHash, liveHash: r.hash, settings: r.settings, year: r.year, step: r.step, towns: r.towns }));
   log(`identity ${r.hash} year ${r.year} step ${r.step} towns ${r.towns}`);
