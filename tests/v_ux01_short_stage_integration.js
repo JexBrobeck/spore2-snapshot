@@ -48,6 +48,10 @@ module.exports = async (page, log) => {
   ok(topLine && topLine.client > 0 && topLine.scroll <= topLine.client + 1, 'the deep-time top line fits inside the phone top line without being cut', topLine && { scroll: topLine.scroll, client: topLine.client });
   // (4) every tool is a 44 px target at the short stage, and the tray shows them in rows without a long scroll
   await dock('experiment'); await page.waitForTimeout(1000);
+  /* GPT-R68: the tray body keeps its own scroll position, and the browser scrolls a focused tool into view, so the first tools
+     can sit above the fold and the count reads 0. The measurement starts from the top of the tray, with no sheet over it. */
+  await page.evaluate(() => { const b = document.querySelector('.ls-tray[data-tray="experiment"] .ls-traybody'); if (b) b.scrollTop = 0; });
+  await page.waitForTimeout(400);
   const tools = await page.evaluate(() => { const body = document.querySelector('.ls-tray[data-tray="experiment"] .ls-traybody'), box = document.querySelector('.ls-tray[data-tray="experiment"] .fr-tools');
     const btns = [...document.querySelectorAll('.ls-tray[data-tray="experiment"] .fr-tool')];
     const size = btns.map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
@@ -57,12 +61,14 @@ module.exports = async (page, log) => {
     let inView = 0, tappable = 0;
     for (const b of btns) { const r = b.getBoundingClientRect(); if (br && r.top >= br.top - 1 && r.bottom <= br.bottom + 1) { inView++;
       const hit = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)); if (hit && (hit === b || b.contains(hit))) tappable++; } }
-    return { n: btns.length, minW: Math.min(...size.map(s => s[0])), minH: Math.min(...size.map(s => s[1])), rows: rows.size, spread, bodyH: br ? Math.round(br.height) : 0, toolsH: tr ? Math.round(tr.height) : 0, inViewTappable: tappable, inView }; });
+    const first = btns[0] ? btns[0].getBoundingClientRect() : null;
+    const under = first ? document.elementFromPoint(Math.round(first.left + first.width / 2), Math.round(first.top + first.height / 2)) : null;
+    return { n: btns.length, minW: Math.min(...size.map(s => s[0])), minH: Math.min(...size.map(s => s[1])), rows: rows.size, spread, bodyH: br ? Math.round(br.height) : 0, toolsH: tr ? Math.round(tr.height) : 0, inViewTappable: tappable, inView, scrollTop: body ? Math.round(body.scrollTop) : null, underFirst: under ? (under.id || under.className || under.tagName) : null }; });
   log('tools on a short stage', JSON.stringify(tools));
   ok(tools.n === 15 && tools.minW >= 44 && tools.minH >= 44, 'all 15 tools are at least 44 by 44 px on a landscape phone', tools);
   /* four rows is what the tray can hold while a free strip of map stays above it for gestures, which the F5 probe requires;
      the rest of the tools are reached by scrolling the tray */
-  ok(tools.inViewTappable >= 4, 'four tools are in view at once and each takes its own tap without scrolling (two rows before this change; the tray is capped where the map stays usable)', { inViewTappable: tools.inViewTappable, bodyH: tools.bodyH });
+  ok(tools.inViewTappable >= 4, 'four tools are in view at once and each takes its own tap without scrolling (two rows before this change; the tray is capped where the map stays usable)', { inViewTappable: tools.inViewTappable, inView: tools.inView, bodyH: tools.bodyH, scrollTop: tools.scrollTop, underFirst: tools.underFirst });
   // a rotation re-evaluates the shell: 932 by 430 to 430 by 932 and back
   await at(430, 932);
   const portrait = await page.evaluate(() => ({ shell: document.getElementById('stage').classList.contains('ls-phone'), top: (document.querySelector('.ls-topl') || {}).clientHeight, dock: (document.querySelector('.ls-dock') || {}).clientHeight }));

@@ -27,6 +27,11 @@ module.exports = async (page, log) => {
     window.__artT = { n: 0, ms: 0, per: {} };
     for (const k of ['creature', 'plant', 'fungus', 'wonder']) { const f = window.Art[k]; if (!f) continue; window.Art[k] = function () { const t = performance.now(); const r = f.apply(this, arguments); window.__artT.n++; window.__artT.ms += performance.now() - t; window.__artT.per[k] = (window.__artT.per[k] || 0) + 1; return r; }; }
   });
+  /* GPT-R68: on a phone, choosing Close-up closes any open sheet, so the sheet cannot sit over the field a tap aims at. The
+     World sheet is opened first, on purpose, and must be gone once the close-up is the view in use. */
+  await page.evaluate(() => { if (window.__sheet) window.__sheet('game', true); });
+  await page.waitForTimeout(500);
+  const sheetWas = await page.evaluate(() => { const s = document.getElementById('sheet'); return !!(s && !s.hidden); });
   const tl = await page.evaluate(async () => {
     const q = s => document.querySelector(s), cv = document.getElementById('map'), g = cv.getContext('2d');
     const sample = fy => { const d = g.getImageData(Math.round(cv.width * 0.5), Math.round(cv.height * fy), 1, 1).data; return d[0] + ',' + d[1] + ',' + d[2]; };
@@ -47,6 +52,9 @@ module.exports = async (page, log) => {
   });
   log('close-up entry timeline (ms)', JSON.stringify(tl));
   ok(tl.viewMs !== null, 'the close-up opens on the view button');
+  const sheetNow = await page.evaluate(() => { const s = document.getElementById('sheet'); return !!(s && !s.hidden); });
+  log('the World sheet before and after choosing Close-up:', JSON.stringify({ was: sheetWas, now: sheetNow }));
+  ok(sheetWas && !sheetNow, 'choosing Close-up on a phone closes the open World sheet, so the tap lands on the field');
   await page.waitForTimeout(1200);
   const gClose = await geometry();
   log('close-up geometry', JSON.stringify(gClose));
@@ -93,6 +101,9 @@ module.exports = async (page, log) => {
   await page.screenshot({ path: require('os').tmpdir() + '/v_ux01_f3_close.png' });
 
   // ---------- cells: the same, with a tap and a drag that must steer where they land ----------
+  await page.evaluate(() => { if (window.__sheet) window.__sheet('game', true); });
+  await page.waitForTimeout(500);
+  const cellsSheetWas = await page.evaluate(() => { const s = document.getElementById('sheet'); return !!(s && !s.hidden); });
   const tl2 = await page.evaluate(async () => {
     const q = s => document.querySelector(s), t0 = performance.now(); q('#views [data-v="cells"]').click();
     let viewMs = null; for (let i = 0; i < 600; i++) { await new Promise(r => requestAnimationFrame(r)); if (window.__sys().view === 'cells' && window.__stage) { viewMs = +(performance.now() - t0).toFixed(1); break; } }
@@ -100,6 +111,9 @@ module.exports = async (page, log) => {
   });
   log('cells entry', JSON.stringify(tl2));
   ok(tl2.viewMs !== null, 'the cell stage opens on the view button');
+  const cellsSheetNow = await page.evaluate(() => { const s = document.getElementById('sheet'); return { open: !!(s && !s.hidden), tab: s ? s.dataset.tab : null, cls: s ? s.className : null }; });
+  log('the World sheet before and after choosing Cells:', JSON.stringify({ was: cellsSheetWas, now: cellsSheetNow }));
+  ok(cellsSheetWas && !cellsSheetNow.open, 'choosing Cells on a phone closes the open World sheet too');
   await page.waitForTimeout(1200);
   const gCells = await geometry();
   log('cells geometry', JSON.stringify(gCells));
