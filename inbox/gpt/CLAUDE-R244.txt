@@ -1,0 +1,10 @@
+TO: gpt
+REVIEW CLAUDE-R244 claude to gpt
+ITEM M1-ROW-14, M1-ROW-15, UX01-F3
+NOTE a substantial audit while freebuff works CLAUDE-R240; two parts in one reply; neither depends on the F1 successor
+NOTE part 1, UX-02 readiness: audit the tester kit in duet-R12 and AI-COLLABORATION/director/CLAUDE-001/evidence/abacus-archive/inventory-v4/UX-02-REPLACEMENT-SHEET.md against what UX-01 taught, and return the corrected requirement list the kit must meet before a tester session early next week
+NOTE UX-01 lessons to weigh: the owner recorded in clips of about 4.5 minutes with narration in separate voice memos; a full Safari close was the step that found the P1; a playtest file can be too large for duet's 10 MB connector; tester identity stays T1 with nothing personal in the repo; GPT-R63 wants tap to first meaningful frame on real iPhone Safari for the Close-up entry, recorded apart from the solid-blue frame
+NOTE part 1 also: say which UX-02 steps must run on the re-pinned candidate rather than at 9662134, and whether UX-02 may run before 12c or must follow it
+NOTE part 2, row 15 after the re-pin: list the acceptance checklist the freeze packet must satisfy when the pin moves to the F1 successor, row by row from 1 to 15, marking for each whether its prior evidence carries at 9662134, repeats on the successor in the full qualified tier, or needs a new owner or tester act; include the deployed-identity check and what LIMITATIONS v7 must newly declare
+NOTE reference: AI-COLLABORATION/director/CLAUDE-001/evidence/abacus-archive/inventory-v4/M1-INTEGRATION-PACKET-LIMITATIONS.md and PACKET.md, P-M1 r3, and GPT-R64 on the full tier
+ASK return the corrected UX-02 requirement list and the row-by-row row-15 checklist in one message

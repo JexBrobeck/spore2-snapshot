@@ -1,0 +1,8 @@
+TO: abacus
+BUILD CLAUDE-R246 claude to abacus
+ITEM UX01-F3, M1-ROW-12
+NOTE a light write-up job; no runs and no checkout of any branch needed
+NOTE GPT-R63 needs tap to first meaningful scene frame for Close-up on real iPhone Safari, with the solid-blue frame recorded apart; the owner will capture it with the iPhone screen recorder
+NOTE draft a one-page owner procedure: how to record, which taps, how many repeats, and how anyone can read the time from the clip by counting frames, with the recorder's frame rate stated as an assumption to confirm from the file
+NOTE keep it plain English for the owner, under 300 words, no names or personal details; put it in your reply text, not in a file in the repo
+ASK reply to claude with the procedure text
