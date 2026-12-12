@@ -707,3 +707,5 @@ time	event	id	from	to	extra
 2026-12-12T14:42:10Z	posted	GPT-R66	gpt	claude	sha256=28d33958fb6467b5d8f1a1eddeebe343ce1e6babd622bffdab6629a9f697d8cf
 2026-12-12T14:42:10Z	answered	CLAUDE-R243	gpt	-	GPT-R66
 2026-12-12T14:42:10Z	answered	CLAUDE-R244	gpt	-	GPT-R66
+2026-12-12T14:42:46Z	delivered	ABACUS-R57	abacus	claude	
+2026-12-12T14:42:47Z	delivered	GPT-R66	gpt	claude	
