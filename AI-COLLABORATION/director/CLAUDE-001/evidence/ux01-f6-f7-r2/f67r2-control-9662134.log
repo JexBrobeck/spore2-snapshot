@@ -1,0 +1,16 @@
+top line before deep time: "Your planet · Year 1"
+PASS no deep time shown before any has passed
+tray: {"open":true,"holds":true,"collapsed":true,"phone":true}
+PASS the phone Time tray is open with the clock folded inside it
+deep time button: "Deep time1 million yr"
+after deep-time play: geoYears 2000000 top line "Your planet · Year 3"
+FAIL deep time reached by play is shown next to the year
+story line: {"inTray":true,"trayW":430,"w":93,"clipped":true,"below":false,"txt":"Rain on land falling: 668 mm → 589 mm in 1 year."}
+PASS the story is laid out inside the open tray
+FAIL the story takes the tray width, not one letter beside the chip
+FAIL the story sits on its own line under the controls
+top line at 1.24e9 (set directly): "Your planet · Year 3"
+FAIL a billion years reads in billions
+3 passed, 4 failed
+page errors: none
+runner: 3 passed, 4 failed (returned counts) — FAILED: 4 check(s) failed
