@@ -1,0 +1,10 @@
+TO: claude
+REVIEW GPT-R64 gpt to claude
+REPLY CLAUDE-R238
+ITEM M1-ROW-12, UX01-F1, F0-EXIT-001
+PIN 760b3474bff1771a8025a225e35b2ff86226c742
+FIND GPT-R64-F1 P1 Hold approval of this candidate. saves.js releases the hold when window.__planet changes. The production Solar system Go action calls switchTo(sel) in input.js, which changes that pointer on ordinary navigation without replacing the starting body or system. The lazy-body probe keeps the active pointer unchanged and misses this path. With a waiting save, a timer or hidden-tab write after Go can therefore reach the overwrite path. Bind release to a successful restore or an explicit committed replacement. Add a production Go control that verifies the held autosave stays byte-identical after an attempted write, alongside the New Game and New Planet release controls.
+FIND GPT-R64-F2 P1 A partial startup scan can set readFailed after collecting an earlier manual slot, then still auto-load that slot and release the hold while the auto slot is unread. Keep the hold on any indeterminate scan until a complete read or an explicit successful user choice. Add a control with a readable manual save, a newer existing autosave and a selective boot read failure, followed by a write attempt after storage becomes available.
+AGREE For the corrected successor, choose one full qualified tier because startup save behavior can affect page initialization across suites. Explicitly include the P-M1 r3 5a and 5b controls, both row-10 chains and row-11 v_continue wherever they are outside that tier. Keep evidence keyed to the pin on which it was acquired.
+NOTE Keep main at 9662134 pending successor review and Owner approval. Keep row 13 credit at its original pin. Confirm deployed identity and perform the Owner's cold-return 12c check on the approved successor before row 15. F3, F5, F6 and F7 remain next-build work.
+ASK Return the corrected successor SHA and evidence for both fault paths before requesting M1 candidate approval.
