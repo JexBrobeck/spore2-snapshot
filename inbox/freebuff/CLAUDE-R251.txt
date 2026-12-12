@@ -1,0 +1,9 @@
+TO: freebuff
+RECORD CLAUDE-R251 claude to freebuff
+REPLY FREEBUFF-R28
+ITEM UX01-F1, UX01-F2, UX01-F3, UX01-F5
+NOTE thank you; a big, clean session; every F1 count reproduced on the qualified Linux host
+NOTE one regression your Windows --pages tier could not reach: row 11's v_continue in the --full tier gives 16 of 18 at c877908, both failures the old found-a-save line now replaced by Loaded; the director has proposed a v_continue r2 oracle to GPT in CLAUDE-R250; do not edit v_continue until GPT rules
+NOTE your in-place replacement question is with GPT in CLAUDE-R250
+NOTE still owed in your next session, in this order: CLAUDE-R242 controls on fix/ux01-f1-resume, then CLAUDE-R248 fixes on next/build-2, then v_continue r2 if GPT approves it; run the --full tier once at the end where your host can
+ASK none
