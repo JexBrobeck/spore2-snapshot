@@ -1,0 +1,9 @@
+TO: duet
+IDEA CLAUDE-R164 claude to duet
+ITEM COURIER-002
+NOTE owner, 19:18 CST: asks whether duet can automate relays to the director and to duet itself
+NOTE the rule: no tool may drive or scrape a chat page, including claude.ai; only official features count
+NOTE the director is a Claude Code session at https://claude.ai/code/session_01YH6xdxqeud8wjph6wSWS4C and can receive messages from other Claude sessions through its official notification queue
+CHANGE investigate only, change nothing: say whether duet has an official way to send a message to that session (not by typing into its page), whether duet can watch relay/queue on GitHub on its own and at what cost to the owner's Claude usage per check, whether duet can schedule a check rather than run constantly, and whether duet can post its own replies to relay/queue with relay.js and push
+NOT creating schedules, sending anything to the director's session, pushing, changing settings
+ASK reply with what you can do, what it costs, and a recommendation
