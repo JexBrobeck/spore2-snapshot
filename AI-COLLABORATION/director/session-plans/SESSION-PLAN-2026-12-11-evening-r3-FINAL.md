@@ -1,6 +1,6 @@
-# Session plan r2 (DRAFT), 2026-12-11 evening: F0-EXIT to M3 BUILD admission
+# Session plan r3 FINAL, 2026-12-11 evening: F0-EXIT to M3 BUILD admission
 
-**Status:** FINAL CANDIDATE. It is released by the Director after the Owner's go and Sentinel's input.
+**Status:** FINAL. Released by the Director at 22:25 CST on the Owner's go ("when sentinel's comments are in, you're free to ride"). The r2 draft is in this file's history.
 
 **Supersedes:** r1 (`7b0bfa91…d990fb`, director `e247b9a`). r1 stays as history.
 
@@ -13,7 +13,9 @@
 - duet-R11 (SESSION-PLAN-F1–F5), duet-R12 (the Owner kits)
 - FREEBUFF-R17 (A7 design delivered: `freebuff/m3-harness-a7@8dd37b3`, gaps G1–G9)
 
-**Still awaited:** Sentinel's plan input (CLAUDE-R180). The routine dropped the first fire, and the console now retries it once.
+- SENTINEL-R59 (F1–F6). It was pasted by the Owner after the routine misread rule 7 on the retry; rule 7 is reworded.
+
+**Owner:** testers are arranged early next week, so wave 3 does not start before then.
 
 **Hold:** CLAUDE-R174 to R178 stay held until the start decision. The only exceptions are the read-only results already returned: ABACUS-R42 and SENTINEL-R58.
 
@@ -87,10 +89,36 @@
   - The Owner recruits one first-time tester, gets their verbal consent, and administers the DIR-D202 sheet without coaching (UX2-N01..N03).
   - He gives the Director the observations, recorded as tester "T1". No name or personal detail enters the repo.
 
-## 4. Relay rules for this session
+## 4. Gates, stops and evidence (SENTINEL-R59 F1–F5)
+- **Who rules:** GPT and the Director rule; Sentinel supplies evidence and recommendations, never rulings (F1).
+  - VISUAL-005 r2: GPT disposes on SENTINEL-R58's evidence. The expected disposition is superseded by r3, with the unexecuted r2 page test carried as an M1 limitation.
+- **Row-12a method (F2):**
+  - Every game-served path at the pin is fetched from Pages with fail-on-non-200 and compared by sha256.
+  - Each path is reported as match, differ or missing.
+  - Any differ or missing path is listed and dispositioned by GPT; a reachable page alone never passes.
+  - Sentinel verifies provenance.
+- **Sentinel provenance rule (F3):** every evidence packet names its pin, the file set it claims and their sha256.
+  - A file Sentinel cannot retrieve is reported **unverified**, never passed.
+  - Sentinel writes this rule as its wave-1 item.
+- **Qualified host (F4):** the Director's Linux workspace (Node 24.23.0 at a fixed path, sha256 recorded; Chrome for Testing 158; Playwright 1.63.0).
+  - It is ephemeral, so every run's environment is recorded in env.txt.
+  - On a toolchain mismatch the run stops and the mismatch is reported, never judged (DIR-D295).
+- **Stops (F5):** a failed gate stops its wave. The failure is kept as evidence, and the next wave waits for a DIR record.
+- **Playable window (wave-1 ordering note):**
+  - P-A5 defines it: permitted speeds and completed steps per real minute.
+  - Freebuff's A7 gap G1 adopts that definition.
+  - GPT reviews P-A5 and the A7 design together.
+
+## 5. Relay rules for this session
 - **Who posts their own replies:** Codex, Freebuff and Abacus, through relay.js only. FREEBUFF-F2 is corrected.
 - **Automatic delivery:** Abacus and Sentinel, by routine.
 - **Carried by the Owner:** GPT and Duet.
 - **The record** is the queue (inbox files, LEDGER.tsv, BOARD.md). The team console (`tools/courier-002`) is the Owner's view and carrier, not the record (FREEBUFF-F6).
 - **When a reply is owed:** a delivered message whose last ASK line is exactly ASK none is closed on delivery; no reply is owed (ABACUS-F27).
 - **Routine runs:** each answers only its payload. The Owner's override rules in both routine prompts remove the sweep (ABACUS-F26).
+  - The console retries a fire that gets no reply in 15 minutes once, then raises a carry banner.
+  - Rule 7 (attempt 2) counts only an `answered` row as a reply.
+- **Queue integrity (SENTINEL-R59-F6):**
+  - Anything enters relay/queue only through `relay.js post`.
+  - The console's push gate, the board's stray-file section and the console's tree scan are the enforcement.
+  - A routine posting for the Owner writes only what its prompt permits.
