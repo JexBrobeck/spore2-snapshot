@@ -35,13 +35,20 @@
   function subject(){
     return mode==='close'?window.__patch?.selected:window.__stage?.me
   }
+  // Field units: x / W and y / H are fractions from the top-left.
+  // Patch uses 600 x 300, Stage 400 x 200. The field is centred in the
+  // canvas; only its height, not the extra background, counts for panning.
+  function fieldHeight(){
+    const p=mode==='close'?window.__patch:window.__stage
+    return height*(canvas.width/canvas.height)*(p.H/p.W)
+  }
   function locate(a){
     const p=mode==='close'?window.__patch:window.__stage
-    return [(a.x/p.W-.5)*width*scale,(a.y/p.H-.5)*width*scale/2]
+    return [(a.x/p.W-.5)*width*scale,(a.y/p.H-.5)*fieldHeight()*scale]
   }
   function refresh(){
     if(!mode)return
-    const dx=(width*scale-width)/2,dy=(width*scale/2-height)/2
+    const dx=(width*scale-width)/2,dy=(fieldHeight()*scale-height)/2
     ;[dx-x,dx+x,dy-y,dy+y].forEach((v,i)=>{
       if(cues[i].hidden!==(v<.5))cues[i].hidden=v<.5
     })
@@ -78,8 +85,10 @@
       }
     }
   }
-  const baseClose=window.drawPatch,baseCells=window.drawCells
+  let baseClose,baseCells
   function install(){
+    baseClose=window.drawPatch
+    baseCells=window.drawCells
     labels.hidden=back.hidden=true
     labels.textContent=''
     stage.append(layer)
@@ -94,7 +103,7 @@
   }
   function show() {
     x = clamp(x, (width * scale - width) / 2)
-    y = clamp(y, Math.max(0, (width * scale / 2 - height) / 2))
+    y = clamp(y, Math.max(0, (fieldHeight() * scale - height) / 2))
     refresh()
     canvas.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')'
   }
@@ -119,7 +128,7 @@
     height = h
     mode = next
     if (!mode) {if(eligible)window.__draw();return}
-    floor = scale = 2 * height / width
+    floor = scale = Math.max(1,height/fieldHeight())
     x = y = 0
     // Start near life even on a sparse tile. Read coordinates only once.
     const p = window.__patch
@@ -140,9 +149,12 @@
       Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))]
   }
   function gesture(e) {
-    if (!mode || (e.pointerType !== 'touch' && e.type !== 'pointercancel')) return
+    if (!mode) return
+    if (e.type==='pointerdown' && e.button!==0) return
     const id = e.pointerId, prev = held.get(id)
     if (!prev && (e.type !== 'pointerdown' || e.target !== canvas)) return
+    // Document travel tracking runs before this stage listener. frame.js can
+    // send a synthetic cancel without a pointer type instead of forwarding up.
     e.stopImmediatePropagation()
     if (e.cancelable) e.preventDefault()
     if (!prev) {
@@ -155,6 +167,8 @@
     // Reuse the game's inverse canvas rectangle and centred field offset.
     const aim = () => pick({type:'pointerdown',clientX:e.clientX,clientY:e.clientY})
     if (e.type !== 'pointermove') {
+      // A lift may arrive without a final move. Never pick at a drag endpoint.
+      if (Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)>7) moved=true
       held.delete(id)
       if (e.type === 'pointerup' && !multi && !moved) aim()
       return
@@ -176,6 +190,6 @@
       show()
     }
   }
-  for (const name of ['pointerdown','pointermove','pointerup','pointercancel'])
+  for (const name of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])
     stage.addEventListener(name,gesture,{capture:true,passive:false})
 })()
