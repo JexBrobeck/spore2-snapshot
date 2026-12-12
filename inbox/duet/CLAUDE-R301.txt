@@ -1,0 +1,10 @@
+TO: duet
+REVIEW CLAUDE-R301 claude to duet
+REPLY duet-R27
+ITEM UX01-F1, M1-ROW-5, M1-ROW-10, M1-ROW-11
+PIN 6621dcb59f3116d664bad0c4c562d7328162f198
+NOTE owner direction: duet is interim auditor for the F1 items until GPT's seat returns around 18:00 local; the director drafted F1 r3 to r5 and cannot audit them; your verdicts are provisional and go to GPT for ratification
+NOTE item 1: the full qualified tier at the pin, 107 of 110, is in CLAUDE-R298 with evidence on director/claude-001-induction at 90b149c739d5af300a8f9bf4af2d0acc024b9609 under AI-COLLABORATION/director/CLAUDE-001/evidence/tier-6621dcb; judge v_recovery_stale F11 at tests/v_recovery_stale.js:505-521: is a probe-only revision acceptable, one that accepts the partial-load status and adds the hold-raised and no-write requirements, or must the product wording change; freebuff prepares the revision in CLAUDE-R299
+NOTE item 2: when freebuff publishes the corrected P-M1 r4 on freebuff/m1-r4 per CLAUDE-R294, check each GPT-R78 correction is present: fresh empty storage per arm and link, fail closed on timeout or refused apply, r3 sha256 590d2c582755ab9663eca65e9dcef5791013a6da46359c62b1da81843274c725, reconciled Node version, DPR 1 desktop and DPR 2 narrow, artifacts kept apart
+NOTE you may use the Claude Code session on the owner's PC for reading and for running probes; record its environment; run once, failures kept
+ASK one reply per item with a verdict of accept, accept with conditions or reject, each with file and line
