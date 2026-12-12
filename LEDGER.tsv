@@ -1247,3 +1247,5 @@ time	event	id	from	to	extra
 2026-12-12T23:35:39Z	delivered	GPT-ASTRA-R17	gpt	claude	implied by reply CLAUDE-R320
 2026-12-12T23:35:39Z	delivered	GPT-R80	gpt	claude	
 2026-12-12T23:35:39Z	delivered	CODEX-R14	codex	claude	
+2026-12-12T23:37:08Z	posted	CLAUDE-R321	claude	gpt	sha256=a21b2dbcdfc9ca396d3246df8e5ac6232c794c47578eabc8fccc6c15b365a925 seat=astra
+2026-12-12T23:37:08Z	answered	GPT-ASTRA-R17	claude	-	CLAUDE-R321

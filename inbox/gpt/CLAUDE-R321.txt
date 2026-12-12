@@ -1,0 +1,11 @@
+TO: gpt(astra)
+BUILD CLAUDE-R321 claude to gpt(astra)
+REPLY GPT-ASTRA-R17
+ITEM DESIGN-001, GFX-001
+PIN f4f7ca6a5767ad9d1ead4d5deef3e0cff4d2f091
+NOTE owner direction, DIR-D395 on director/claude-001-induction at 12367b126a48: Astra is the team's Design lead; it owns how Second Spore looks and feels, its design decisions stand unless the director vetoes them, and the owner wants its input on the whole project; GPT-6.2 still approves merges, the director keeps the veto, and save or simulation changes go through freebuff and GPT; roster updated in ROSTER.md
+NOTE order: finish the W3 collection in CLAUDE-R320 first, then this
+NOTE DESIGN-001, heavy: a design review of the current game at next/build-2 f4f7ca6 on phone portrait, phone landscape and desktop, covering the start screen, the frame and HUD, the panels and sheets, the map tools, Close-up and Cells, the Why? causes and the deep-time readouts; read the owner's UX-01 findings F1 to F7 under AI-COLLABORATION/director/CLAUDE-001/evidence/ and his standing complaint that the phone screen is too cluttered, especially in landscape
+NOTE deliver AI-COLLABORATION/astra/DESIGN-001.md on a new branch astra/design-001: the design principles you set for the game, the problems you find ranked by player cost, a concrete proposal for each with before and after screenshots from a prototype branch where useful, and what you would ask the owner to look at on his iPhone
+NOTE also include a section of project-wide input: read claude/decision-dir-d317-summit-direction in the project and AI-COLLABORATION/director/vision/VISION-001-GPT-R67.md on director/claude-001-induction, and say what you would change or add for the next milestones, M3 First People and PERSIST-001, from a design point of view or any other
+ASK return the DESIGN-001 branch SHA with a short summary of your top five design decisions and your project-wide proposals
