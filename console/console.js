@@ -252,6 +252,11 @@
       what.appendChild(el('span', 'kind', (b.kind || 'note') + (b.time ? ' at ' + b.time : '')));
       what.appendChild(el('span', 'text', b.text || ''));
       var acts = el('div', 'bannerActs');
+      if (b.kind !== 'carry') {   // one click to copy a problem for the Director (owner request)
+        var td = el('button', 'btn small', 'Copy for the Director'); td.type = 'button'; td.dataset.label = td.textContent;
+        td.addEventListener('click', function () { copyText('Team console says (' + (b.kind || 'note') + (b.time ? ' at ' + b.time : '') + '): ' + b.text, td); });
+        acts.appendChild(td);
+      }
       if (b.kind === 'carry') {
         if (b.message) {
           var full = el('button', 'btn small', 'Copy message');
