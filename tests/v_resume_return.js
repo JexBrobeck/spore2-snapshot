@@ -34,7 +34,7 @@ module.exports = async (page, log) => {
   ok(C && C.year === 777 && C.size === 3, 'the waiting save is untouched after the autosave came due');
   ok(/Autosave is waiting/.test(m4), 'the refused autosave says why');
   // Part C2: taps that only open a confirm, arm a control or export do not release the hold (an unforced autosave, as the timer makes)
-  const auto = () => page.evaluate(() => Saves.autosave('')); const intact = async () => { const r = await readAuto(); return !!r && r.year === 777 && r.size === 3; };
+  const auto = () => page.evaluate(() => Saves.autosave('')); const C0 = await readAuto(); const intact = async () => { const r = await readAuto(); return !!r && r.year === 777 && r.size === 3 && r.when === C0.when; }; /* the waiting record itself, by its own time stamp */
   await page.evaluate(() => document.getElementById('newp').click()); await page.waitForTimeout(600);
   const cancel = page.getByRole('button', { name: 'Cancel' }); const hadAsk = (await cancel.count()) > 0; if (hadAsk) await cancel.last().click(); await page.waitForTimeout(400);
   log('New planet asked first:', hadAsk, '| unforced autosave after Cancel wrote:', await auto()); ok(hadAsk && await intact(), 'a cancelled New planet leaves the waiting save untouched');
