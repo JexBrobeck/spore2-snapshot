@@ -1,0 +1,26 @@
+PASS setup: slot1, the newer autosave and the import fixture are three different worlds
+restores after the Load taps: [["slot1"]] | holding absent
+FAIL the real Load button during boot's decode: slot1 is restored once and boot restores nothing after it
+restores after the import: ["import"] | autosave now holds {"planet":"Ixlo","year":1542} | fixture {"planet":"Ixlo","year":1542} | holding absent
+FAIL the real backed import during boot's decode: the import is restored once and boot restores nothing after it
+PASS the autosave after the import holds the imported world (same planet, same or later year), not the waiting one
+PASS the backed import left a recovery copy of the world from before it replaced anything
+hold before absent | savemsg "Could not finish loading the world: probe: goals failed." | holding absent | unforced autosave wrote true | autosave {"before":{"when":1797110674598,"size":1669408,"sha":"ccdea8b4d2732fc61180c9eb911ec70b7c77a565b60ee9195bebe69ef96dc30d"},"after":{"when":1797110689700,"size":1706590,"sha":"ea72ae65180d60e02661dd3daca333dd4291233f7d57a270f24c3a082a413ae7"}}
+FAIL a partial import keeps the partial-load warning, schedules no write, and protects the existing autosave byte for byte
+savemsg "Loaded, but the goal record could not be released. It stays still until the page reloads, so nothing can be paid twice." | holding absent | unforced autosave wrote true | autosave {"before":{"when":1797110689890,"size":1706739,"sha":"fbf1e934ea62ab00276cf7f400770190749f24cb5f8f7690b7494bf3cd98a502"},"after":{"when":1797110696351,"size":1705550,"sha":"544810a71cceb950f3394114282f13d3210c3f2c8fe8cd9b4904b151a6c52032"}}
+FAIL an import whose window does not balance keeps protection and the existing autosave is untouched
+PASS setup before case 5: slot1 still holds the world the case loads
+restores after the slow Load: [["slot1","after New Game"]] | seed kept false | holding absent | savemsg "Loaded Slot 1 from 1 min ago: Beltau, year 1." | autosave wrote true | stored is slot1 false
+FAIL a slow manual load overtaken by a New Game applies nothing; the New Game is kept and autosaved
+PASS a recovery copy that cannot be verified says so while the import is still the choice
+superseded failed import: savemsg "Could not verify a recovery copy: probe: stage write failed." | backup note ""
+FAIL a superseded import publishes no status about a copy it can no longer describe
+kept copy: savemsg "Loaded the world from pasted text: Ixlo, year 1,542." | note "" | copy present
+FAIL a copy promoted before a later choice is kept and the slot is labelled
+FAIL the superseded import says nothing it did not do and schedules no write
+superseded manual load returned true
+FAIL a manual load a later choice overtook returns stale, so no caller reads it as an empty slot or a failed load
+scope: these checks show refusal of new writes during the hold; a write already queued before a hold was raised is not exercised here
+5 passed, 9 failed
+page errors: none
+runner: 5 passed, 9 failed (returned counts) — FAILED: 9 check(s) failed

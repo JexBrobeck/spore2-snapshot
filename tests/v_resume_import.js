@@ -42,6 +42,19 @@ module.exports = async (page, log) => {
     await page.evaluate(b => document.getElementById(b ? 'svload' : 'svloadunbacked').click(), backed);
     return true;
   };
+  /* SENTINEL-R74-F31: the failing copy write resolves in a fraction of a second, so the overtake must run in the same task as
+     the Load click; that is the only ordering in which a superseded failure can happen. */
+  const confirmWithOvertake = async () => {
+    await gameTab(); await page.waitForTimeout(400);
+    await page.evaluate(() => { const c = document.getElementById('svimpclose'); if (c) c.click(); }); await page.waitForTimeout(200);
+    await page.evaluate(() => document.getElementById('svimport').click()); await page.waitForTimeout(300);
+    await page.evaluate(t => { const a = document.getElementById('svpaste'); a.value = t; a.dispatchEvent(new Event('input', { bubbles: true })); }, fxText);
+    await page.evaluate(() => document.getElementById('svcheck').click());
+    const got = await page.waitForFunction(() => { const b = document.getElementById('svload'); return b && !b.disabled; }, null, { timeout: 30000 }).then(() => true, () => false);
+    if (!got) return false;
+    await page.evaluate(() => { document.getElementById('svload').click(); if (window.Saves.commitReplacement) window.Saves.commitReplacement('probe overtake'); });
+    return true;
+  };
   await ready();
   const sb0 = page.locator('[data-act="start"]'); if (await sb0.count() && await sb0.first().isVisible()) await sb0.first().click();
   await ready(); await page.waitForTimeout(3000);
@@ -88,7 +101,7 @@ module.exports = async (page, log) => {
   ok(h3a === false && /only in part/.test(m3) && h3 === true && w3 === false && after3.sha === before3.sha, 'a partial import keeps the partial-load warning, schedules no write, and protects the existing autosave byte for byte');
 
   // 4. GPT-R71-F2: a backed import whose goal window does not balance keeps protection and writes nothing
-  await page.evaluate(() => { window.Saves.commitReplacement('probe reset'); });
+  await page.evaluate(() => { if (window.Saves.commitReplacement) window.Saves.commitReplacement('probe reset'); });
   await page.evaluate(() => window.Saves.autosave('', true)); await page.waitForTimeout(800); const before4 = await rec();
   await page.evaluate(() => { window.__realRelease = Goals.release; Goals.release = () => false; });
   await importViaPanel(true); await page.waitForTimeout(3000);
@@ -102,7 +115,7 @@ module.exports = async (page, log) => {
   ok(slot1At5 === S, 'setup before case 5: slot1 still holds the world the case loads');
 
   // 5. GPT-R73-F1: a slow manual load that a later New Game overtakes applies nothing; the New Game owns the world, the hold and the status
-  await page.evaluate(() => window.Saves.commitReplacement('probe reset'));
+  await page.evaluate(() => window.Saves.commitReplacement ? window.Saves.commitReplacement('probe reset') : 'absent');
   await gameTab(); await page.waitForTimeout(400);
   await flag('probeSlow', 4000); const t5 = await now();
   await page.evaluate(() => document.querySelector('#svslots [data-sv="load"][data-slot="slot1"]').click()); await page.waitForTimeout(700);
@@ -120,26 +133,25 @@ module.exports = async (page, log) => {
   /* case 4 leaves the goal record held until a reload, and a held window refuses every later import, so case 6 starts from a
      fresh page; boot then opens the newest save by itself, as the successor does, and the hold is free again. */
   await page.reload(); await ready(); await page.waitForTimeout(3000);
-  await page.evaluate(() => window.Saves.commitReplacement('probe reset'));
+  await page.evaluate(() => window.Saves.commitReplacement ? window.Saves.commitReplacement('probe reset') : 'absent');
   await flag('probeFailStage', 1);
   await importViaPanel(true); await page.waitForTimeout(3500);
   const m6a = await msg();
   ok(/Could not verify a recovery copy/.test(m6a), 'a recovery copy that cannot be verified says so while the import is still the choice');
   await flag('probeFailStage', null);
-  await page.evaluate(() => window.Saves.commitReplacement('probe reset'));
+  await page.evaluate(() => { const m = document.getElementById('savemsg'); if (m) m.textContent = ''; }); /* the control's own message must not be read as this case's */
   await flag('probeFailStage', 1); await flag('probeSlow', 3000);
-  await importViaPanel(true); await page.waitForTimeout(600);
-  await page.evaluate(() => window.Saves.commitReplacement('probe overtake'));
+  const started6b = await confirmWithOvertake();
   await page.waitForTimeout(6000);
   const m6b = await msg(), note6 = await page.evaluate(() => localStorage.getItem('spore2.backupNote') || '');
   await flag('probeFailStage', null); await flag('probeSlow', null);
   log('superseded failed import: savemsg', JSON.stringify(m6b), '| backup note', JSON.stringify(note6));
-  ok(!/Could not verify a recovery copy/.test(m6b) && !/did not finish/.test(m6b), 'a superseded import publishes no status about a copy it can no longer describe');
+  ok(started6b && !/Could not verify a recovery copy/.test(m6b) && !/did not finish/.test(m6b), 'a superseded import publishes no status about a copy it can no longer describe');
   /* the kept-copy case: a copy that was promoted before the choice moved is labelled, and the slot says where it came from */
-  await page.evaluate(() => window.Saves.commitReplacement('probe reset'));
+  await page.evaluate(() => window.Saves.commitReplacement ? window.Saves.commitReplacement('probe reset') : 'absent');
   await flag('probeSlow', 3000);
   await importViaPanel(true); await page.waitForTimeout(700);
-  await page.evaluate(() => window.Saves.commitReplacement('probe overtake'));
+  await page.evaluate(() => window.Saves.commitReplacement ? window.Saves.commitReplacement('probe overtake') : 'absent');
   await page.waitForTimeout(6000); await flag('probeSlow', null);
   const m6c = await msg(), note6c = await page.evaluate(() => localStorage.getItem('spore2.backupNote') || ''), bk6 = await storedWorld('import-backup');
   log('kept copy: savemsg', JSON.stringify(m6c), '| note', JSON.stringify(note6c), '| copy', bk6 === null ? 'none' : 'present');
@@ -147,9 +159,9 @@ module.exports = async (page, log) => {
   ok(!/^Loaded the world from/.test(m6c) && !/^Autosave is waiting/.test(m6c), 'the superseded import says nothing it did not do and schedules no write');
 
   /* 7. SENTINEL-R74-F27: a manual load a later choice overtook returns its own value, not false */
-  await page.evaluate(() => window.Saves.commitReplacement('probe reset'));
+  await page.evaluate(() => window.Saves.commitReplacement ? window.Saves.commitReplacement('probe reset') : 'absent');
   await flag('probeSlow', 2500);
-  const l7 = await page.evaluate(async () => { const p = window.Saves.loadFrom('slot1'); await new Promise(r => setTimeout(r, 200)); window.Saves.commitReplacement('probe overtake'); return p; });
+  const l7 = await page.evaluate(async () => { const p = window.Saves.loadFrom('slot1'); await new Promise(r => setTimeout(r, 200)); if (window.Saves.commitReplacement) window.Saves.commitReplacement('probe overtake'); return p; });
   await page.waitForTimeout(3000); await flag('probeSlow', null);
   log('superseded manual load returned', JSON.stringify(l7));
   ok(l7 === 'stale', 'a manual load a later choice overtook returns stale, so no caller reads it as an empty slot or a failed load');

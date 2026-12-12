@@ -542,7 +542,7 @@
     return { g, sum: summary(g), text: freeze(g), identity: world + ':' + settings, world, settings };
   }
 
-  async function saveRecovery(capture, stillCurrent) {
+  async function saveRecovery(capture, stillCurrent, gen) {
     return queueSave(IMPORT_BACKUP, async previous => {
       await previous;
       if (!stillCurrent('after-queue')) return 'stale';
@@ -564,7 +564,7 @@
       } catch (error) {
         /* SENTINEL-R74-F31: the failure is worth saying only while this import is still the player's choice; after a later one
            it would speak over that choice about something it can no longer describe. */
-        if (stillCurrent('verify-failed')) say('Could not verify a recovery copy: ' + (error?.message || String(error)) + '.', 'warn');
+        if (choiceGen === gen && stillCurrent('verify-failed')) say('Could not verify a recovery copy: ' + (error?.message || String(error)) + '.', 'warn');
         return 'failed';
       } finally {
         // A failed cleanup leaves only an unlisted stage, never a new recovery copy.
@@ -789,7 +789,7 @@
             return ok;
           };
           phase = 'backup';
-          outcome = await saveRecovery(capture, stillCurrent);
+          outcome = await saveRecovery(capture, stillCurrent, mine);
           if (outcome === 'saved') {
             /* the transaction can also yield after promotion: the verified copy stays, and it holds the capture */
             if (!stillCurrent('before-replace')) outcome = 'stale-promoted';
