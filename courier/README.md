@@ -48,3 +48,17 @@ So in v1 the Owner carries messages, and the console makes that two clicks.
 - **Who sets it up:** only the Owner, from the Abacus Routines panel.
 - **Limits:** the routine runs only while the Abacus app is open.
 - **Cost:** routines are unlimited in number on the plan, but every run spends Abacus credits. So the cost is per message delivered (R40-F1): more messages to Abacus means more credits.
+
+## Local agents (Scout)
+
+Scout is a light-duty teammate run on the Owner's PC by OpenCode through OpenRouter. Setup, once:
+
+1. `npm install -g opencode-ai`, then `opencode auth login` and choose OpenRouter. The key stays in OpenCode's own credential store.
+2. Create `%LOCALAPPDATA%\spore2-courier\local-agents.json` (outside the repo):
+   `{ "scout": { "model": "openrouter/recursive/flint-v1.1:free", "fallback": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "dailyCap": 6 } }`
+3. Restart the console. Scout shows as automatic.
+
+For each new message to scout (never for ASK none) the console checks out the message's PIN, or main, in a private folder,
+writes the task, runs `opencode run` with file edits allowed and shell and web denied, and reads one file, `.scout/reply.txt`.
+The reply is checked like an Owner paste (header, sender, key scan, strata-lint) and published through relay.js. Scout never pushes.
+At most dailyCap runs per UTC day; the last run's output is kept in `agents\scout\last-run.log` beside the private data.

@@ -20,9 +20,9 @@ const STATE = path.join(DATA, 'state.json');      // banners and carry bookkeepi
 const CONSOLE = path.join(__dirname, '..', 'console');
 const BRANCH = 'relay/queue';
 const RAW = 'https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/relay/queue/';
-const AGENTS = ['claude', 'gpt', 'codex', 'freebuff', 'abacus', 'sentinel', 'duet'];
+const AGENTS = ['claude', 'gpt', 'codex', 'freebuff', 'abacus', 'sentinel', 'duet', 'scout'];
 const ADAPTER = {   // v1: everyone is carried by hand; "self" = the agent can push its own replies
-  claude: 'manual', gpt: 'manual', sentinel: 'manual', duet: 'manual',
+  claude: 'manual', gpt: 'manual', sentinel: 'manual', duet: 'manual', scout: 'manual',
   codex: 'self', freebuff: 'self', abacus: 'self'
 };
 const WHY = {
@@ -110,6 +110,7 @@ function carryBanners() {
   for (const r of waiting) {
     if (r.to === 'claude') continue;
     if (H[r.to] && (!hk[r.id + '>' + r.to] || /^(sending|accepted)/.test(hk[r.id + '>' + r.to]))) continue;   // the routine has it
+    if (LOCAL()[r.to] && (!hk[r.id + '>' + r.to] || /^(sending|accepted|running)/.test(hk[r.id + '>' + r.to]))) continue;   // the local agent has it
     if (askNone(r) && r.to !== 'owner') continue;   // information only: every agent now reads its whole inbox on its next relay, so nothing to carry
     if (r.to === 'owner') { add.push(['owner', `Message for you: ${r.id} from ${r.from}. Read it: ${RAW}inbox/owner/${r.id}.txt`, { id: r.id, to: r.to }]); continue; }
     const tail = ADAPTER[r.to] === 'self' ? ' Post your reply with relay.js post and push.' : '';
@@ -170,7 +171,9 @@ async function fireHooks() {
       }
     }
     const waiting = status().waiting;
+    const LA = LOCAL();
     for (const r of waiting) {
+      if (LA[r.to] && !S.hooked[r.id + '>' + r.to] && !askNone(r) && !localBusy[r.to]) { startLocal(r.to, LA[r.to], r, waiting.filter(x => x.to === r.to && x !== r && askNone(x))); continue; }
       const u = H[r.to], key = r.id + '>' + r.to;
       if (!u || S.hooked[key]) continue;
       if (askNone(r)) continue;   // a message that asks for no reply never starts a paid run; it rides along with the next real one
@@ -194,6 +197,87 @@ async function fireHooks() {
       }
     }
   } finally { hooking = false; }
+}
+
+
+/* ---------- local agents (OpenCode through OpenRouter, run on this PC) ----------
+   COURIER_DATA/local-agents.json, kept outside the repo, for example
+     { "scout": { "model": "openrouter/recursive/flint-v1.1:free", "fallback": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "dailyCap": 6 } }
+   The OpenRouter key lives in OpenCode's own credential store, never here and never in the repo.
+   One run per new message (never for ASK none), at most dailyCap runs a UTC day. The agent works in its own private
+   checkout with file edits allowed and shell and web access denied, and its only output is .scout/reply.txt; the console
+   checks that reply exactly like an Owner paste and publishes it through relay.js, so the agent never pushes anything. */
+function LOCAL() { try { const o = JSON.parse(fs.readFileSync(path.join(DATA, 'local-agents.json'), 'utf8')); for (const k of Object.keys(o)) if (!AGENTS.includes(k) || !/^openrouter\/[A-Za-z0-9._\/:-]+$/.test(o[k].model || '')) delete o[k]; return o; } catch (e) { return {}; } }
+const localBusy = {};
+const today = () => new Date().toISOString().slice(0, 10);
+function localRunsToday(a) { const L = (S.localRuns || {})[a] || {}; return L.day === today() ? L.n : 0; }
+function nextId(agent) { let n = 0; for (const r of ledger()) { const m = new RegExp('^' + agent.toUpperCase() + '-R(\\d+)$').exec(r.id); if (m) n = Math.max(n, +m[1]); } return agent.toUpperCase() + '-R' + (n + 1); }
+function taskText(agent, r, infos, id) {
+  const rd = x => { try { return fs.readFileSync(path.join(REPO, 'inbox', x.to, x.id + '.txt'), 'utf8'); } catch (e) { return '(missing)'; } };
+  return [
+    `You are ${agent}, a light-duty teammate on the Second Spore project (a browser planet simulation). You were started automatically for one message.`,
+    `This folder is a private read-only checkout of the project at the commit the message names (or main). You may read any file. Do not edit any project file.`,
+    `Your only output is the file .${agent}/reply.txt in this folder. Write it once, then stop. Shell commands and web access are not available to you.`,
+    ``, `Write the reply in STRATA-002, plain text, no markdown, no bold, no bullets, no backticks:`,
+    `line 1: TO: ${r.from}`, `line 2: REVIEW ${id} ${agent} to ${r.from}   (use CHECK instead of REVIEW if you only checked facts)`,
+    `then: REPLY ${r.id}`, `then optionally: ITEM <the ITEM line of the message>`,
+    `then any number of lines, each starting with one of: NOTE, PASS, FAIL, FIND, AGREE, DISAGREE, OPEN, PROOF`,
+    `FIND lines look like: FIND ${id}-F1 P2 <what is wrong, with file and line>   (P0 worst, P3 polish)`,
+    `last line: ASK none`, ``,
+    `Rules: say only what you actually read in the files; if you are unsure, say so in a NOTE; never invent a file, line, number or commit; never include a password, key or token; keep the reply under 60 lines.`,
+    ``, `=== The message (${r.id} from ${r.from}) ===`, rd(r),
+    ...infos.map(x => `\n=== Also for your information, do not reply to it (${x.id} from ${x.from}) ===\n` + rd(x))
+  ].join('\n');
+}
+function startLocal(agent, cfg, r, infos) {
+  const key = r.id + '>' + r.to, cap = cfg.dailyCap || 6;
+  if (localRunsToday(agent) >= cap) { banner('hook', `${agent} has used its ${cap} runs for today; ${r.id} waits until tomorrow (UTC) or carry it to another agent.`); S.hooked[key] = 'capped'; save(); return; }
+  localBusy[agent] = true; S.hooked[key] = 'running'; S.hookedAt[key] = Date.now();
+  S.localRuns = S.localRuns || {}; S.localRuns[agent] = { day: today(), n: localRunsToday(agent) + 1 }; save();
+  runLocal(agent, cfg, r, infos).catch(e => { S.hooked[key] = 'failed'; save(); banner('hook', `${agent} could not run for ${r.id}: ${String(e.message || e).slice(0, 200)}`); })
+    .finally(() => { localBusy[agent] = false; setImmediate(() => serial(sync)); });
+}
+function runOpencode(dir, model, agent) {
+  return new Promise(ok => {
+    const args = ['run', '-m', model, `Read the file .${agent}/task.md in this folder and do exactly what it says.`];
+    const win = process.platform === 'win32';
+    const ch = cp.spawn(win ? 'opencode.cmd' : 'opencode', args.map(a => win && /\s/.test(a) ? '"' + a + '"' : a), { cwd: dir, shell: win, windowsHide: true, env: Object.assign({}, process.env, { OPENCODE_CONFIG: path.join(dir, 'opencode.json') }) });
+    let out = ''; ch.stdout.on('data', d => { out += d; }); ch.stderr.on('data', d => { out += d; });
+    const t = setTimeout(() => { try { ch.kill(); } catch (e) {} }, (+process.env.COURIER_LOCAL_MS || 20 * 60000));
+    ch.on('error', e => { clearTimeout(t); ok({ code: -1, out: out + String(e) }); });
+    ch.on('close', code => { clearTimeout(t); ok({ code, out }); });
+  });
+}
+async function runLocal(agent, cfg, r, infos) {
+  const key = r.id + '>' + r.to, dir = path.join(DATA, 'agents', agent, 'repo');
+  if (!fs.existsSync(path.join(dir, '.git'))) { fs.mkdirSync(path.dirname(dir), { recursive: true }); git(['clone', '-q', '--filter=blob:none', REMOTE, dir], { cwd: DATA }); }
+  git(['fetch', '-q', '--prune', 'origin'], { cwd: dir });
+  let msg = ''; try { msg = fs.readFileSync(path.join(REPO, 'inbox', r.to, r.id + '.txt'), 'utf8'); } catch (e) {}
+  const pin = (/^PIN ([0-9a-f]{40})\b/m.exec(msg) || [])[1];
+  const at = pin && git(['cat-file', '-e', pin + '^{commit}'], { cwd: dir, ok: true }).status === 0 ? pin : 'origin/main';
+  git(['checkout', '-q', '--detach', '--force', at], { cwd: dir }); git(['clean', '-qfdx'], { cwd: dir });
+  const id = nextId(agent);
+  fs.mkdirSync(path.join(dir, '.' + agent), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.' + agent, 'task.md'), taskText(agent, r, infos, id));
+  fs.writeFileSync(path.join(dir, 'opencode.json'), JSON.stringify({ $schema: 'https://opencode.ai/config.json', permission: { edit: 'allow', bash: 'deny', webfetch: 'deny' } }, null, 1));
+  const pub = await serial(() => publish(['deliver', r.id, r.to], undefined, `relay: ${r.id} delivered to ${r.to} (local run)`));
+  if (!pub.ok) banner('hook', `${agent} started on ${r.id}, but recording the delivery failed: ${pub.why}`);
+  S.hooked[key] = 'accepted'; save();
+  for (const x of infos) { S.hooked[x.id + '>' + x.to] = 'accepted (with ' + r.id + ')'; save(); await serial(() => publish(['deliver', x.id, x.to], undefined, `relay: ${x.id} delivered to ${x.to} (with ${r.id}, local run)`)); }
+  let res, reply = '';
+  for (const model of [cfg.model, cfg.fallback].filter(Boolean)) {
+    res = await runOpencode(dir, model, agent);
+    try { reply = fs.readFileSync(path.join(dir, '.' + agent, 'reply.txt'), 'utf8').replace(/\r\n/g, '\n').trim(); } catch (e) { reply = ''; }
+    fs.writeFileSync(path.join(DATA, 'agents', agent, 'last-run.log'), `${new Date().toISOString()} ${r.id} ${model} exit ${res.code}\n${res.out.slice(-20000)}\n`);
+    if (reply) break;
+  }
+  if (!reply) { S.hooked[key] = 'gave-up'; save(); banner('hook', `${agent} ran for ${r.id} but wrote no reply (see ${path.join(DATA, 'agents', agent, 'last-run.log')}). Carry ${r.id} to another agent.`); return; }
+  const why = checkReply(agent, reply);
+  const lint = cp.spawnSync(process.execPath, [path.join(REPO, 'strata-lint.js')], { input: reply, encoding: 'utf8' });
+  if (why || lint.status !== 0) { S.hooked[key] = 'gave-up'; save(); banner('hook', `${agent}'s reply to ${r.id} was not posted: ${why || lint.stdout.trim().split('\n').slice(0, 3).join('; ')}. Tell the Director.`); return; }
+  const p = await serial(() => publish(['post', '-'], reply, `relay: reply from ${agent} (local run)`));
+  if (!p.ok) { banner('hook', `${agent}'s reply to ${r.id} could not be published: ${p.why}`); return; }
+  log('local', agent, 'answered', r.id);
 }
 
 /* ---------- sync with the remote ---------- */
@@ -337,7 +421,9 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/agents') {
         const last = {}; for (const r of ledger()) { if (r.from) last[r.from] = r.time; if (r.to && r.to !== '-') last[r.to] = r.time; }
         const H = hooks();   // an agent with a local routine hook is shown as automatic
-        return send(res, 200, AGENTS.map(a => { const auto = !!H[a] && okHook(H[a]); return { name: a, adapter: auto ? 'automatic' : ADAPTER[a], available: { ok: auto, why: a === 'claude' ? 'the Director reads the queue in git; tell the Director "relay"' : auto ? 'delivered automatically by its Abacus routine while the Abacus app is open; it posts its own replies' : WHY[ADAPTER[a]] }, lastActivity: (last[a] || '').slice(11, 16) }; }));
+        const LA = LOCAL();
+        return send(res, 200, AGENTS.map(a => { if (LA[a]) return { name: a, adapter: 'automatic', available: { ok: true, why: 'run on this PC by OpenCode through OpenRouter (' + LA[a].model + '); light jobs only; ' + localRunsToday(a) + ' of ' + (LA[a].dailyCap || 6) + ' runs used today' }, lastActivity: '' };
+          const auto = !!H[a] && okHook(H[a]); return { name: a, adapter: auto ? 'automatic' : ADAPTER[a], available: { ok: auto, why: a === 'claude' ? 'the Director reads the queue in git; tell the Director "relay"' : auto ? 'delivered automatically by its Abacus routine while the Abacus app is open; it posts its own replies' : WHY[ADAPTER[a]] }, lastActivity: (last[a] || '').slice(11, 16) }; }));
       }
       if (p === '/api/banners') return send(res, 200, S.banners.filter(b => !b.acked).map(({ id, kind, text, time, carry }) => {
         const o = { id, kind, text, time };
