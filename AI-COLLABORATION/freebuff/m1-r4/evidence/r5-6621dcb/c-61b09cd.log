@@ -1,0 +1,5 @@
+PASS boot settled before the chain link applied its save (the successor auto-loads on page load)
+opened b682bfbd05a7684a, live 4a4947045be1d5b3
+identity 4a4947045be1d5b3 year 1542 step 74036 towns 17
+page errors: none
+runner: 2 passed, 0 failed (returned counts) — ok: every check passed

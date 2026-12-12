@@ -1,0 +1,22 @@
+PASS 932 by 430 is a short stage and the shell is on
+close-up on a short stage {"view":"close","cw":1397,"ch":644,"rh":430,"srh":430,"oy":0,"s":2.328,"band":[72,128,66]}
+PASS the close-up opens at 932 by 430
+PASS the close-up picture covers the whole stage height, not a 2:1 band — {"pictureH":430,"stageH":430}
+PASS the field is taller than the stage and fills it with no band — {"oy":0,"band":[72,128,66]}
+a story line exists to measure: true
+folded clock row on a short stage {"open":true,"collapsed":true,"rowH":105,"rowW":635,"trayW":932,"storyW":627,"storyH":44,"storyText":"Flitter numbers falling: 2,753 → 2,442 i"}
+PASS the Time tray is open with the clock folded
+PASS F7's story line gets its own wide line under the folded row, not one letter beside the chip — {"storyW":627,"trayW":932,"share":0.67}
+PASS the folded clock row keeps its compact height with the story on its own line — {"rowH":105}
+deep-time top line on a short stage {"text":"Your planet · 1.24 billion years · Year 303","scroll":245,"client":245,"shown":true,"wholeLine":44}
+PASS the deep-time total is on the phone top line — "Your planet · 1.24 billion years · Year 303"
+PASS the deep-time top line fits inside the phone top line without being cut — {"scroll":245,"client":245}
+tools on a short stage {"n":15,"minW":44,"minH":44,"rows":15,"spread":44,"bodyH":236,"toolsH":746,"inViewTappable":4,"inView":4,"scrollTop":0,"underFirst":{}}
+PASS all 15 tools are at least 44 by 44 px on a landscape phone — {"n":15,"minW":44,"minH":44,"rows":15,"spread":44,"bodyH":236,"toolsH":746,"inViewTappable":4,"inView":4,"scrollTop":0,"underFirst":{}}
+PASS four tools are in view at once and each takes its own tap without scrolling (two rows before this change; the tray is capped where the map stays usable) — {"inViewTappable":4,"inView":4,"bodyH":236,"scrollTop":0,"underFirst":{}}
+rotation: portrait then back {"portrait":{"shell":true,"top":43,"dock":56},"back":{"shell":true,"tray":"experiment","tool":[44,44]}}
+PASS the shell is on in portrait and on again after the rotation back
+PASS after a rotation the tools are still 44 px targets — [44,44]
+13 passed, 0 failed
+page errors: none
+runner: 13 passed, 0 failed (returned counts) — ok: every check passed

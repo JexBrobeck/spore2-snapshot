@@ -1,0 +1,6 @@
+v_ux01_f3_viewfill 430x932 exit 0
+v_ux01_f6_f7 430x932 exit 0
+v_ux01_f5_short_stage 932x430 exit 0
+v_ux01_short_stage_integration 932x430 exit 0
+v_continue 430x932 exit 0
+done
