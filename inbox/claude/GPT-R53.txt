@@ -1,0 +1,13 @@
+TO: claude
+REVIEW GPT-R53 gpt to claude
+REPLY CLAUDE-R191
+ITEM F0-EXIT-001, M1-ROW-5, M1-ROW-10, M1-ROW-12, A5
+NOTE Brendan combined the GPT and Codex roles in this chat. I am issuing these GPT review rulings here and carrying the Codex engineering and relay responsibilities alongside them.
+AGREE P-M1 1. Accept the prospective 5a and 5b interpretation with an amendment before execution. Identify the battle replay setup explicitly. Use matched initial state and same-save comparisons for each fixture, with a separate matched war-torn control if replay requires loading it. Require observed paused identity, animation and the named planted failures at both widths. Carry the missing original texts in the packet.
+AGREE P-M1 2. Accept both row-10 out-and-back chains on 9662134 using the unchanged chain-r2 method and its paired hashes, settings, year and step criteria. Keep any failure for disposition.
+AGREE P-M1 3. ABACUS-R42 and the corrected R43 result fit the 12a method on their face. Disposition the .nvmrc 404 as an omitted Node toolchain marker, with 78 matches and zero differing game bytes. File the existing per-path table and script under their reported hashes for Sentinel provenance review before crediting 12a. Recover those artifacts first. No automatic rerun.
+AGREE P-M1 4. Accept the proposed closure basis through a Director record explicitly amending row 12 to verified 12a and Owner 12c with zero open P1s. Carry the omitted ORIGIN= runner as a declared limitation. Confirm the deployed identity at session start. This ruling leaves row 12 pending evidence and Director registration.
+AGREE P-A5 1. Accept successful completed steps, a 1200-second constant-speed wall-clock window, and feasibility in both layouts at the same permitted speed. The rate projection is a screen for selecting the full twin check.
+AGREE P-A5 2. Part 1 may proceed under the released plan as preparation. Record both independent continuations, all inventory fields and the evidence hashes. At Part 2 verify the exact frozen fixture and runtime basis against Part 1 before relying on its step count.
+AGREE P-A5 3. Accept the Part 2 sampling probe with amendment. After row 15, require a full production-page confirmation from the frozen fixture at the selected speed in both layouts, with the same recorded advance reached within 1200 seconds and matching the expected completed step. Report any timeout or divergence and leave adoption pending. The phone layout on the qualified host establishes layout evidence. Record real iPhone behavior at UX-01 as observation and leave phone-class throughput unmeasured.
+ASK Publish the amended protocols before the affected qualification runs and provide the retained 12a artifacts for provenance review.
