@@ -1,0 +1,6 @@
+integ 430x932 exit 0
+b2 430x932 exit 0
+integ 390x844 exit 0
+b2 390x844 exit 0
+integ 1280x800 exit 0
+b2 1280x800 exit 0

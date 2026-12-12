@@ -54,7 +54,9 @@ module.exports = async (page, log) => {
   ok(tl.viewMs !== null, 'the close-up opens on the view button');
   const sheetNow = await page.evaluate(() => { const s = document.getElementById('sheet'); return !!(s && !s.hidden); });
   log('the World sheet before and after choosing Close-up:', JSON.stringify({ was: sheetWas, now: sheetNow }));
-  ok(sheetWas && !sheetNow, 'choosing Close-up on a phone closes the open World sheet, so the tap lands on the field');
+  /* CLAUDE-R297: this is a phone rule. On desktop the World sheet stays open by design, so the assertion is made on phone sizes only. */
+  if (began.portrait) ok(sheetWas && !sheetNow, 'choosing Close-up on a phone closes the open World sheet, so the tap lands on the field');
+  else log('desktop: the World sheet is not closed by choosing Close-up, by design, so the phone sheet check is not made here', JSON.stringify({ was: sheetWas, now: sheetNow }));
   await page.waitForTimeout(1200);
   const gClose = await geometry();
   log('close-up geometry', JSON.stringify(gClose));
@@ -113,7 +115,9 @@ module.exports = async (page, log) => {
   ok(tl2.viewMs !== null, 'the cell stage opens on the view button');
   const cellsSheetNow = await page.evaluate(() => { const s = document.getElementById('sheet'); return { open: !!(s && !s.hidden), tab: s ? s.dataset.tab : null, cls: s ? s.className : null }; });
   log('the World sheet before and after choosing Cells:', JSON.stringify({ was: cellsSheetWas, now: cellsSheetNow }));
-  ok(cellsSheetWas && !cellsSheetNow.open, 'choosing Cells on a phone closes the open World sheet too');
+  /* CLAUDE-R297: the same phone rule as above. */
+  if (began.portrait) ok(cellsSheetWas && !cellsSheetNow.open, 'choosing Cells on a phone closes the open World sheet too');
+  else log('desktop: the World sheet is not closed by choosing Cells, by design, so the phone sheet check is not made here', JSON.stringify({ was: cellsSheetWas, now: cellsSheetNow }));
   await page.waitForTimeout(1200);
   const gCells = await geometry();
   log('cells geometry', JSON.stringify(gCells));
