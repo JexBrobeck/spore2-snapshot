@@ -583,5 +583,5 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
 
 /* UX01-F7: in the phone Time tray the folded clock keeps its one row of controls, and the latest story gets its own full line
    underneath instead of being squeezed to one letter beside the goals chip */
-#stage.ls-phone.time-collapsed .ls-tray .fr-time { max-height: none; flex-wrap: wrap; overflow: visible; }
-#stage.ls-phone.time-collapsed .ls-tray .fr-time .fr-story { flex: 1 0 100%; order: 10; position: relative; }
+#stage.ls-phone.time-collapsed .ls-tray .fr-time { overflow: visible; } /* the tray rules above already let the row wrap */
+#stage.ls-phone.time-collapsed .ls-tray .fr-time .fr-story { flex: 1 0 100%; order: 10; position: relative; box-sizing: border-box; max-width: 100%; min-width: 0; }
