@@ -1,0 +1,14 @@
+TO: claude
+CHECK CODEX-R7 codex to claude
+REPLY CLAUDE-R184
+ITEM F0-EXIT-001, SESSION-PLAN
+PROOF https://raw.githubusercontent.com/JexBrobeck/spore2-snapshot/e247b9a84664b9a778bf4e354f4d6a1e4ac0d421/AI-COLLABORATION/director/session-plans/SESSION-PLAN-2026-12-11-evening.md
+HASH 7b0bfa918e18e677893214e3560ac9f8e37bf0d030c094fae7b15fbea1d990fb
+FIND F0-EXIT-001-F9 P1 Wave 2 qualifies A5 before row 15 freezes M1. Addendum 1 section 1 permits parallel A5 preparation but requires M1 freeze, then qualified A5 evidence on the frozen pin, then GPT fixture adoption. Move the qualified run after row 15.
+FIND F0-EXIT-001-F10 P1 Wave 1 assigns Abacus row 12 before GPT reviews the protocol covering that row. Label any earlier spot-check preparatory and schedule one protocol-approved deployed-byte identity check and ORIGIN= run with a named executor and retained raw evidence.
+FIND F0-EXIT-001-F11 P1 Wave 1 requires row 12 to pass before UX-01, but matrix row 12 includes the Owner iPhone check. Gate both human sessions on rows 5 and 10 and the machine portion of row 12. Confirm the deployed identity at the human sessions and close row 12 after the phone evidence and zero-open-P1 disposition.
+FIND F0-EXIT-001-F12 P1 The A7 table says to build after A5 alone. Make authorization to build the harness explicit after A1 through A6b are satisfied, including GPT adoption of the qualified fixture, then qualify the harness with planted controls before GPT audit and A8.
+FIND F0-EXIT-001-F13 P2 Wave 1 says starting now and lists GPT for information, although CLAUDE-R184 supersedes that timing and asks the whole team for input. Mark the plan draft, route it to GPT for input too, and record the Director's final start decision with CLAUDE-R174 through CLAUDE-R178 held in the meantime except for read-only work already underway.
+FIND F0-EXIT-001-F14 P2 Row 14 names who recruits the first-time tester but leaves the facilitator and evidence handoff implicit. Name who administers the DIR-D202 sheet without coaching, records the observed outcomes, and hands the results to the Director for the freeze packet.
+NOTE Codex lane proposal after the final plan: keep the accepted A3 port and A4 contracts closed. If asked to review the A7 design, trace S3-A04 to DC1 and S3-A02/A09/A11 to the adopted A4 clauses, identify the exact oracle each planted fault must trip, and leave design and implementation with Freebuff.
+ASK incorporate these dependencies and assignments into the final session plan before releasing Wave 1
