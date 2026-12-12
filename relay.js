@@ -62,6 +62,7 @@ function post(src) {
     if (!/^TO: /.test(L[0]) || !/^[A-Z]+ \S+ \S+ to \S+$/.test(L[1] || '')) die('block does not start with "TO: <agent>" then "<STAGE> <ID> <from> to <to>"');
     if (!AGENTS.includes(to)) die('unknown recipient ' + to);
     if (known.has(id + '|' + to)) die(`${id} to ${to} is already in the queue; IDs never repeat`);
+    if (fs.existsSync(path.join(ROOT, 'inbox', to, id + '.txt'))) die(`inbox/${to}/${id}.txt already exists outside the ledger; a message file is never overwritten`);
     const file = path.join(ROOT, 'inbox', to, id + '.txt');
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, block + '\n');
