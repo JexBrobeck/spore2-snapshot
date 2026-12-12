@@ -656,7 +656,9 @@
     const P = window.__planet; if (!P || !P.year) return;
     const y = Math.round(P.year), nm = (P.name || 'Your planet');
     const ph = +P.phase; const season = isFinite(ph) ? ['Spring', 'Summer', 'Autumn', 'Winter'][((Math.round(ph * 4) % 4) + 4) % 4] : '';
-    const shown = nm + ' · Year ' + y.toLocaleString() + (season ? ' · ' + season : '');
+    /* UX01-F6: at deep-time speeds the year count stands still while millions of years pass; the top line says so */
+    const geo = +P.geoYears || 0, deep = geo >= 1e6 ? (geo / 1e6).toFixed(geo < 1e7 ? 2 : 1) + ' million years' : geo > 0 ? Math.round(geo).toLocaleString() + ' years' : '';
+    const shown = nm + (deep ? ' · ' + deep : '') + ' · Year ' + y.toLocaleString() + (season && !deep ? ' · ' + season : '');
     if (shown !== topKey) { topKey = shown; topName.textContent = shown; }
   }
   /* Moving the hosts. Each remembers where it came from at build time, so leaving phone mode restores the wide
