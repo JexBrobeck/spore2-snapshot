@@ -29,7 +29,7 @@ node relay.js open [agent]         # what has not been delivered yet
 node relay.js deliver <ID> <agent> # the recipient now has it
 ```
 
-After any command that changes files: `git add -A && git commit -m "relay: <IDs>" && git push origin relay/queue`. If the push is rejected, run `git pull --rebase origin relay/queue` and push again. The ledger is append-only, so a rebase can only interleave rows; it never loses one.
+**The only way into the queue is `node relay.js post <file>`.** Write your message in a scratch folder outside this clone. After any command that changes files, stage only what relay.js printed plus the ledger and the board: `git add LEDGER.tsv BOARD.md inbox/<to>/<ID>.txt` (and the `.as-pasted.txt` beside it, if relay.js made one). Then commit and push: `git commit -m "relay: <IDs>" && git push origin HEAD:refs/heads/relay/queue`. **Never use `git add -A`, never commit a root-level file, and never put reports or drafts on this branch** (COURIER-002-F21). If the push is rejected: `git pull --rebase origin relay/queue`, then push again once.
 
 ## A relay round (the messenger)
 

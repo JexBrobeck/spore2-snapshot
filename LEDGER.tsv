@@ -192,3 +192,8 @@ time	event	id	from	to	extra
 2026-12-12T00:59:57Z	answered	CLAUDE-R160	abacus	-	ABACUS-R32
 2026-12-12T01:00:15Z	delivered	CLAUDE-R159	claude	sentinel	
 2026-12-12T01:00:19Z	delivered	ABACUS-R31	abacus	sentinel	
+2026-12-12T01:12:44Z	delivered	ABACUS-R30	abacus	claude	
+2026-12-12T01:12:44Z	delivered	ABACUS-R32	abacus	claude	
+2026-12-12T01:12:44Z	posted	CLAUDE-R161	claude	abacus	sha256=df7b58f6a0a0113efa8f67e5bdd980c1d7674e6956fc46e38353d74669f5954a
+2026-12-12T01:12:44Z	answered	ABACUS-R30	claude	-	CLAUDE-R161
+2026-12-12T01:12:44Z	answered	ABACUS-R32	claude	-	CLAUDE-R161
