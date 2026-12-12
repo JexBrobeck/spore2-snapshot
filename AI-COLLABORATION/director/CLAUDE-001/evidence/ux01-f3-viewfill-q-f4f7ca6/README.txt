@@ -1,0 +1,1 @@
+qualified Linux host, Node 24.23.0; next/build-2 f4f7ca6a5767ad9d1ead4d5deef3e0cff4d2f091 clean detached; same probe file copied into a clean 2dabc2e tree for the control, restored after; 430x932; run once each 2026-12-12 ~23:35Z
