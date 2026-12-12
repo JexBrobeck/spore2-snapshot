@@ -1,0 +1,66 @@
+high 2 13100 28500
+high 5 9100 24500
+high 7 12600 28000
+low 2 8900 15100
+low 5 4900 11100
+low 7 8400 14600
+[13060:000001E1B46E1000]       52 ms: Scavenge 5.0 (5.6) -> 4.2 (6.6) MB, pooled: 0 MB, 0.51 / 0.01 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]       55 ms: Scavenge 5.0 (6.6) -> 4.2 (6.9) MB, pooled: 0 MB, 0.37 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]       58 ms: Scavenge 5.2 (6.9) -> 4.2 (6.9) MB, pooled: 0 MB, 0.26 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]       60 ms: Scavenge 5.2 (6.9) -> 4.2 (6.9) MB, pooled: 0 MB, 0.09 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]       63 ms: Scavenge 5.2 (6.9) -> 4.2 (6.9) MB, pooled: 0 MB, 0.11 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]       65 ms: Scavenge 5.2 (6.9) -> 4.2 (6.9) MB, pooled: 0 MB, 0.07 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]       69 ms: Scavenge 5.2 (6.9) -> 4.3 (6.9) MB, pooled: 0 MB, 0.10 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]       71 ms: Scavenge 5.2 (6.9) -> 4.3 (6.9) MB, pooled: 0 MB, 0.08 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]       74 ms: Scavenge 5.2 (6.9) -> 4.3 (6.9) MB, pooled: 0 MB, 0.08 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]       76 ms: Scavenge 5.2 (6.9) -> 4.3 (6.9) MB, pooled: 0 MB, 0.16 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]       79 ms: Scavenge 5.2 (6.9) -> 4.3 (6.9) MB, pooled: 0 MB, 0.12 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]      103 ms: Scavenge 5.3 (6.9) -> 4.3 (6.9) MB, pooled: 0 MB, 0.12 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]      150 ms: Scavenge 5.3 (6.9) -> 4.3 (6.9) MB, pooled: 0 MB, 0.12 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]      210 ms: Scavenge 5.3 (6.9) -> 4.3 (6.9) MB, pooled: 0 MB, 0.08 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]      271 ms: Scavenge 5.3 (6.9) -> 4.3 (6.9) MB, pooled: 0 MB, 0.08 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]      333 ms: Scavenge 5.3 (6.9) -> 4.3 (6.9) MB, pooled: 0 MB, 0.09 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]      393 ms: Scavenge 5.3 (6.9) -> 4.3 (6.9) MB, pooled: 0 MB, 0.09 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]      440 ms: Scavenge 5.3 (6.9) -> 4.3 (6.9) MB, pooled: 0 MB, 0.08 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure;
+[13060:000001E1B46E1000]      448 ms: Mark-Compact 4.4 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 1.94 / 0.00 ms  (average mu = 0.996, current mu = 0.996) testing; GC in old space requested
+[13060:000001E1B46E1000]      508 ms: Scavenge 5.1 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 0.12 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;
+[13060:000001E1B46E1000]      554 ms: Scavenge 5.1 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 0.11 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;
+[13060:000001E1B46E1000]      600 ms: Scavenge 5.1 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 0.08 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;
+[13060:000001E1B46E1000]      646 ms: Scavenge 5.1 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 0.09 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;
+[13060:000001E1B46E1000]      693 ms: Scavenge 5.1 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 0.08 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;
+[13060:000001E1B46E1000]      739 ms: Scavenge 5.1 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 0.09 /{ growth: 481896, repeatGrowth: 476088, checksum: 55450000000 }
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(growth < 16384 && repeatGrowth < 16384)
+
+    at Object.<anonymous> (<checkout>\tests\t_vis3d_pool.js:79:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+ 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;
+[13060:000001E1B46E1000]      786 ms: Scavenge 5.1 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 0.09 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;
+[13060:000001E1B46E1000]      847 ms: Scavenge 5.1 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 0.11 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;
+[13060:000001E1B46E1000]      893 ms: Scavenge 5.1 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 0.09 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;
+[13060:000001E1B46E1000]      939 ms: Scavenge 5.1 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 0.08 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;
+[13060:000001E1B46E1000]      985 ms: Scavenge 5.1 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 0.08 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;
+[13060:000001E1B46E1000]     1031 ms: Scavenge 5.1 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 0.08 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;
+[13060:000001E1B46E1000]     1078 ms: Scavenge 5.1 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 0.08 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;
+[13060:000001E1B46E1000]     1124 ms: Scavenge 5.1 (6.9) -> 4.1 (6.9) MB, pooled: 0 MB, 0.08 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;
+[13060:000001E1B46E1000]     1172 ms: Scavenge 5.3 (6.9) -> 4.3 (6.9) MB, pooled: 0 MB, 0.13 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure;

@@ -54,38 +54,55 @@ for(const fn of [allocate,bandOf]) {
   const body = fn.toString().slice(fn.toString().indexOf('{')+1);
   assert.doesNotMatch(body,/\b(new|Array|Object|function|class|yield)\b|=>|\.\.\.|(?:=|return|,|\()\s*[[{]|\.(map|filter|slice|concat|reduce|bind|splice|push)\(/);
 }
-function loop(n) {
-  let checksum=0;
+function loop(n,plant) {
+  // Carry into a high word before the sum can overflow V8's integer representation.
+  let checksum=0, whole=0;
+  const keep=plant ? [] : null;
   for(let i=0;i<n;i++) {
     if(!allocate(rows,!!(i&1),i&2?7:-1,null,a)) throw Error('invalid');
+    if(keep) keep.push({total:a.total});
     checksum+=a.total;
+    if(checksum>=100000000){whole++;checksum-=100000000;}
   }
-  return checksum;
+  if(keep) global.keep=keep;
+  return whole*100000000+checksum;
 }
 if (process.argv.includes('--probe')) {
-  for(let i=0;i<5;i++) loop(100000);
+  const plant=process.argv.includes('--plant');
+  for(let i=0;i<5;i++) loop(100000,plant);
   process.memoryUsage();
   global.gc();
   const before = process.memoryUsage().heapUsed;
-  const checksum = loop(500000);
+  const checksum = loop(500000,plant);
   const growth = process.memoryUsage().heapUsed-before;
   const second = process.memoryUsage().heapUsed;
-  const repeat = loop(500000);
+  const repeat = loop(500000,plant);
   const repeatGrowth = process.memoryUsage().heapUsed-second;
   assert.equal(checksum,repeat);
-  console.log({growth,repeatGrowth,checksum});
+  assert.equal(checksum,55450000000);
+  console.error(JSON.stringify({growth,repeatGrowth,checksum}));
   // Bound noise from the two memoryUsage calls. A GC can mask allocation,
   // so the parent independently checks for any collection in the interval.
   assert.ok(growth < 16384 && repeatGrowth < 16384);
 } else {
-  const probe = require('node:child_process').spawnSync(process.execPath,
-    ['--expose-gc','--trace-gc',__filename,'--probe'],{encoding:'utf8'});
-  assert.equal(probe.status,0,probe.stdout+probe.stderr);
-  const after = probe.stdout.split(/testing;? GC in old space requested|testing;? GC in old space|testing;?/i).pop();
-  assert.notEqual(after,probe.stdout,'missing forced GC marker');
-  assert.doesNotMatch(after,/Scavenge|Mark-Compact|Minor Mark-Sweep/);
-  const summary = probe.stdout.match(/\{ growth: .+? \}/);
-  assert.ok(summary);
-  console.log(summary[0]);
+  for (const plant of [false,true]) {
+    const probe = require('node:child_process').spawnSync(process.execPath,
+      ['--expose-gc','--trace-gc',__filename,'--probe',...(plant?['--plant']:[])],{encoding:'utf8'});
+    assert.ok(probe.stdout.includes('testing;'),'missing forced GC marker');
+    const after=probe.stdout.split('testing;').pop();
+    const collections=(after.match(/Scavenge|Mark-Compact|Minor Mark-Sweep/g)||[]).length;
+    const match=probe.stderr.match(/\{"growth":.*?\}/);
+    assert.ok(match,probe.stderr);
+    const summary=JSON.parse(match[0]);
+    assert.equal(summary.checksum,55450000000);
+    console.log({plant,collections,...summary});
+    if(plant){
+      assert.equal(probe.status,1);
+      assert.ok(collections>0 && Math.max(summary.growth,summary.repeatGrowth)>=16384);
+    }else{
+      assert.equal(probe.status,0,probe.stderr);
+      assert.equal(collections,0);
+    }
+  }
   console.log('pool checks passed');
 }

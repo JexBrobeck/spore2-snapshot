@@ -1,0 +1,21 @@
+high 2 13100 28500
+high 5 9100 24500
+high 7 12600 28000
+low 2 8900 15100
+low 5 4900 11100
+low 7 8400 14600
+{
+  plant: false,
+  collections: 0,
+  growth: 14984,
+  repeatGrowth: 3840,
+  checksum: 55450000000
+}
+{
+  plant: true,
+  collections: 1,
+  growth: 29931816,
+  repeatGrowth: 18851720,
+  checksum: 55450000000
+}
+pool checks passed
