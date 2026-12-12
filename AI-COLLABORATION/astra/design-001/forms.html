@@ -62,9 +62,9 @@ function select(k){
    card.hidden=n===4&&!i
    card.style.gridColumn=n===4?'1/-1':'auto'
    card.querySelector('b').textContent=n===4?'Habitat concept':i?'Astra study':'Current geometry'
-   pivot.clear();const m=models[n];pivot.add(m)
+   pivot.clear();const m=models[n];m.position.set(0,0,0)
    const center=new T.Box3().setFromObject(m).getCenter(new T.Vector3())
-   m.position.sub(center)
+   m.position.sub(center);pivot.add(m)
  })
  paint()
 }
