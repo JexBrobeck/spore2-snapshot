@@ -1,0 +1,7 @@
+W8 F4 | From branch root run node AI-COLLABORATION/astra/w8f4/check.cjs with Playwright available. Windows Node 26, Chromium version in JSON. Local WebGL2 diagnostic, no admission.
+
+The fixture enters the real surface and runs its ecology path. The diagnostic renders its exact indexed geometry twice on a dedicated mesh with a fixed oblique camera, first vertex colours then white silhouette. Water, lighting, fog, animation and other scene objects cannot affect either pass. Internal surface time advances outside the diagnostic view. K-1 starts at 1500 m against dry 800 m land. A repeats, B adds 3000 m, C repeats, D restores.
+
+refs are identity numbers for terrain, geometry, position attribute, typed array, GPU position buffer and the two draw VAOs. Each draw records the number of prior upload calls and position location. Byte ranges are half-open. changed lists changed vertex byte offsets. wrong counts differing GPU bytes. diff counts changed silhouette pixels from the previous step. Transparent masks show changes in white. No timings.
+
+Pin 25/33. On B the CPU projected a 33.596 px change but three GPU bytes stayed stale and zero pixels changed. Candidate 33/33, same projection, zero mismatched bytes and 511 changed pixels each on B and D. No transfer or changed pixels on A or C. Missing flag and colour-only each 25/33, replacement geometry 28/33. Raw evidence includes all failures.

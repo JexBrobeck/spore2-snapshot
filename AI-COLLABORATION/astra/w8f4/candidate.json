@@ -1,0 +1,279 @@
+{
+  "pin": "96621343a88f606a15ce3c67a7aba253ddcc6926",
+  "browser": "159.0.8154.6",
+  "name": "candidate",
+  "tests": {
+    "A key": true,
+    "A cpu": true,
+    "A retained": true,
+    "A version": true,
+    "A upload": true,
+    "A gpu bytes": true,
+    "A projection": true,
+    "A silhouette": true,
+    "B key": true,
+    "B cpu": true,
+    "B retained": true,
+    "B version": true,
+    "B upload": true,
+    "B gpu bytes": true,
+    "B projection": true,
+    "B silhouette": true,
+    "C key": true,
+    "C cpu": true,
+    "C retained": true,
+    "C version": true,
+    "C upload": true,
+    "C gpu bytes": true,
+    "C projection": true,
+    "C silhouette": true,
+    "D key": true,
+    "D cpu": true,
+    "D retained": true,
+    "D version": true,
+    "D upload": true,
+    "D gpu bytes": true,
+    "D projection": true,
+    "D silhouette": true,
+    "D restore": true
+  },
+  "trace": [
+    {
+      "label": "initial",
+      "refs": [
+        7,
+        8,
+        9,
+        10,
+        1,
+        5,
+        6
+      ],
+      "version": 1,
+      "changed": [],
+      "displacement": 0,
+      "diff": 0,
+      "wrong": 0,
+      "uploads": [
+        {
+          "k": "bufferData",
+          "buffer": 1,
+          "start": 0,
+          "end": 50700,
+          "offset": 0
+        },
+        {
+          "k": "bufferData",
+          "buffer": 2,
+          "start": 0,
+          "end": 50700,
+          "offset": 0
+        },
+        {
+          "k": "bufferData",
+          "buffer": 3,
+          "start": 0,
+          "end": 33800,
+          "offset": 0
+        },
+        {
+          "k": "bufferData",
+          "buffer": 4,
+          "start": 0,
+          "end": 50700,
+          "offset": 0
+        }
+      ],
+      "draws": [
+        {
+          "buffer": 1,
+          "vao": 5,
+          "loc": 0,
+          "until": 4
+        },
+        {
+          "buffer": 1,
+          "vao": 6,
+          "loc": 0,
+          "until": 4
+        }
+      ]
+    },
+    {
+      "label": "A",
+      "refs": [
+        7,
+        8,
+        9,
+        10,
+        1,
+        5,
+        6
+      ],
+      "version": 1,
+      "changed": [],
+      "displacement": 0,
+      "diff": 0,
+      "wrong": 0,
+      "uploads": [],
+      "draws": [
+        {
+          "buffer": 1,
+          "vao": 5,
+          "loc": 0,
+          "until": 0
+        },
+        {
+          "buffer": 1,
+          "vao": 6,
+          "loc": 0,
+          "until": 0
+        }
+      ]
+    },
+    {
+      "label": "B",
+      "refs": [
+        7,
+        8,
+        9,
+        10,
+        1,
+        5,
+        6
+      ],
+      "version": 2,
+      "changed": [
+        25332
+      ],
+      "displacement": 33.59622038347087,
+      "diff": 511,
+      "wrong": 0,
+      "uploads": [
+        {
+          "k": "bufferSubData",
+          "buffer": 1,
+          "start": 0,
+          "end": 50700,
+          "offset": 0
+        },
+        {
+          "k": "bufferSubData",
+          "buffer": 2,
+          "start": 0,
+          "end": 50700,
+          "offset": 0
+        },
+        {
+          "k": "bufferSubData",
+          "buffer": 4,
+          "start": 0,
+          "end": 50700,
+          "offset": 0
+        }
+      ],
+      "draws": [
+        {
+          "buffer": 1,
+          "vao": 5,
+          "loc": 0,
+          "until": 3
+        },
+        {
+          "buffer": 1,
+          "vao": 6,
+          "loc": 0,
+          "until": 3
+        }
+      ]
+    },
+    {
+      "label": "C",
+      "refs": [
+        7,
+        8,
+        9,
+        10,
+        1,
+        5,
+        6
+      ],
+      "version": 2,
+      "changed": [],
+      "displacement": 0,
+      "diff": 0,
+      "wrong": 0,
+      "uploads": [],
+      "draws": [
+        {
+          "buffer": 1,
+          "vao": 5,
+          "loc": 0,
+          "until": 0
+        },
+        {
+          "buffer": 1,
+          "vao": 6,
+          "loc": 0,
+          "until": 0
+        }
+      ]
+    },
+    {
+      "label": "D",
+      "refs": [
+        7,
+        8,
+        9,
+        10,
+        1,
+        5,
+        6
+      ],
+      "version": 3,
+      "changed": [
+        25332
+      ],
+      "displacement": 33.59622038347087,
+      "diff": 511,
+      "wrong": 0,
+      "uploads": [
+        {
+          "k": "bufferSubData",
+          "buffer": 1,
+          "start": 0,
+          "end": 50700,
+          "offset": 0
+        },
+        {
+          "k": "bufferSubData",
+          "buffer": 2,
+          "start": 0,
+          "end": 50700,
+          "offset": 0
+        },
+        {
+          "k": "bufferSubData",
+          "buffer": 4,
+          "start": 0,
+          "end": 50700,
+          "offset": 0
+        }
+      ],
+      "draws": [
+        {
+          "buffer": 1,
+          "vao": 5,
+          "loc": 0,
+          "until": 3
+        },
+        {
+          "buffer": 1,
+          "vao": 6,
+          "loc": 0,
+          "until": 3
+        }
+      ]
+    }
+  ]
+}

@@ -73,6 +73,7 @@ export function createSurface(opts) {
       const x = p.getX(i), z = p.getZ(i), y = S.heightAtWorld(win, x, z);
       p.setY(i, y);
     }
+    if (!rebuild) p.needsUpdate = true;
     g.computeVertexNormals();
     const nor = g.attributes.normal;
     for (let i = 0; i < n; i++) {
