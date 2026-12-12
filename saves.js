@@ -568,8 +568,8 @@
 
   function apply(opened, label) {
     cancelImport();
-    resumeHold = false;
-    const g = opened.g; host().restoreGame(g);
+    const g = opened.g; host().restoreGame(g); /* GPT-R61-F1: a restore that throws must not end the hold; the line below runs only when the world is really back */
+    resumeHold = false; heldPlanet = null; /* a successful restore is the player's world coming back, so nothing is waiting any more */
     if (window.Goals) Goals.load(g.settings && g.settings.goals); /* build 59: the goal record travels with the world (outside its fingerprint) */
     if (g.settings) { if (g.settings.speed && window.__setSpeed) window.__setSpeed(g.settings.speed); if (g.settings.player) { try { localStorage.setItem('spore2.player', g.settings.player); } catch (e) {} } }
     say(`Loaded ${label}: ${opened.preview.planet}, ${yearText(opened.preview.year, opened.preview.geo)}.${opened.from < SAVE_VERSION ? ' Upgraded from version ' + opened.from + '.' : ''}`, 'ok'); saveTo.shown = Date.now();
@@ -813,16 +813,25 @@
   /* The hold ends only when a load succeeds (apply) or when the world that opened beside a waiting save has actually been
      replaced: a new game or a new planet puts new planet objects in the system. A tap that only opens a confirm, arms a
      control or exports changes nothing here, and a change made in place to that same world keeps the hold. */
-  let heldWorld = null;
-  const heldWorldReplaced = () => { if (!heldWorld) return false; const now = host().livePlanets ? host().livePlanets() : []; return now.length !== heldWorld.length || now.some((p, i) => heldWorld[i] && p !== heldWorld[i]); };
+  /* GPT-R61-F1: the world the player already has is the one on screen, so the hold ends only when that very world object
+     is gone from the screen: a new game or a new planet gives a different planet object. Another body being built lazily,
+     a body being added, or a change made in place to the same world leaves this planet object alone and keeps the hold. */
+  let heldPlanet = null;
+  const heldWorldReplaced = () => { const p = window.__planet; return !!(heldPlanet && p && p !== heldPlanet); };
   function boot() { if (!host() || !$('saves')) { setTimeout(boot, 200); return; } msgEl = $('savemsg'); build();
-    (async () => { let found = [];
-      try { for (const s of [...SLOTS, 'auto']) { const r = await get(s) || (s === 'slot1' ? await get('manual') : null); if (r) found.push([s, r]); } } catch (e) {}
+    (async () => { let found = [], readFailed = false;
+      try { for (const s of [...SLOTS, 'auto']) { const r = await get(s) || (s === 'slot1' ? await get('manual') : null); if (r) found.push([s, r]); } }
+      catch (e) { readFailed = true; } /* GPT-R61-F1: the store did not answer, so the scan proves nothing about what waits */
       const key = newestKey(found);
-      if (!key) { resumeHold = false; return; }
+      if (!key) {
+        if (!readFailed) { resumeHold = false; heldPlanet = null; return; } /* every slot answered and is empty: nothing waits */
+        heldPlanet = window.__planet || null; /* an unread store keeps the hold: nothing may overwrite a save we could not see */
+        say('Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game.', 'warn');
+        return;
+      }
       const ok = await loadFrom(key);
       if (ok) { if (window.__banner) window.__banner('Welcome back: your world is where you left it', 'info'); }
-      else { resumeHold = true; try { heldWorld = host().livePlanets ? host().livePlanets() : null; } catch (e) { heldWorld = null; } say('Your last world is kept but could not open by itself. Open the Game tab and tap Load, or start a new game.', 'warn'); }
+      else { resumeHold = true; heldPlanet = window.__planet || null; say('Your last world is kept but could not open by itself. Open the Game tab and tap Load, or start a new game.', 'warn'); }
     })();
   }
   api.saveTo = saveTo; api.loadFrom = loadFrom; api.autosave = autosave; api.snapshot = snapshot; api.refresh = refresh; api.check = check; api.apply = apply; api.exportWorld = exportWorld;
