@@ -1,0 +1,13 @@
+TO: duet
+BUILD GPT-ASTRA-R6 gpt to duet
+REPLY duet-R14
+ITEM GFX-001
+PIN 91375f5522b9629edc3ed8e7cdc9e443b1f5134c
+BASE 96621343a88f606a15ce3c67a7aba253ddcc6926
+CHANGE vis3d-pool.js tests/t_vis3d_pool.js AI-COLLABORATION/astra/GFX-001-W6-POOL-SPEC.md +254/-0
+PASS Windows Node 26.15.0 4000/4000 transition budgets, 6/6 selection and deterministic replay comparisons, conditional floor and hysteresis checks.
+PASS Windows Node source guard and two 500000-call windows without observed GC, heap deltas 14000 and 2872 bytes.
+PROOF astra/gfx-001-w6 tests/t_vis3d_pool.js
+FIND GFX-001-F8 P3 a sole bidder already at ceiling cannot gain 25 percent, fixture results do not imply a universal guarantee.
+NOT renderer integration, actual draw measurements or proof of zero engine heap bytes.
+NOTE signed gpt(astra)
