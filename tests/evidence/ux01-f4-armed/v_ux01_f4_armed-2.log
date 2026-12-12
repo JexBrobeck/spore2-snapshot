@@ -1,0 +1,46 @@
+PASS the world is paused for the check, so a change in the fingerprint can only come from a gesture
+PASS control: with no gesture nothing moves in 1.8 s — world: none, no setting moved
+PASS the Raise land tool is in the Experiment tray on a phone
+arming: {"tool":"raise","text":"Raise land is armed: the next tap changes the world."} tool button pressed: true
+PASS Raise land is armed, and the notice says the next tap changes the world
+PASS the Experiment tray closes again with its own ×, and the map is in sight
+PASS journal: the tray opens from its dock target
+PASS journal: a finger in the tray body lands on the tray, not on the map — {"tag":"SPAN","where":"advicetext","inTray":true,"onMap":false}
+journal scrollTop 0 → 0 | world diff: none | no setting moved
+PASS journal: scrolling the tray leaves the world as it was
+journal swipe onto the map | world diff: none | no setting moved
+PASS journal: a swipe that runs from the tray onto the map leaves the world as it was
+journal tap on "Why? Why this advice?" | world diff: none | no setting moved
+PASS journal: a tap on "Why? Why this advice?" leaves the world as it was
+PASS journal: the tray closes when its × is tapped
+PASS journal: closing the tray leaves the world as it was
+journal armed before/after: raise / raise
+PASS atlas: the tray opens from its dock target
+PASS atlas: a finger in the tray body lands on the tray, not on the map — {"tag":"DIV","where":"ls-b-atlas","inTray":true,"onMap":false}
+atlas scrollTop 0 → 0 | world diff: none | no setting moved
+PASS atlas: scrolling the tray leaves the world as it was
+atlas swipe onto the map | world diff: none | no setting moved
+PASS atlas: a swipe that runs from the tray onto the map leaves the world as it was
+atlas tap on "LayerBiomes" | world diff: none | no setting moved
+PASS atlas: a tap on "LayerBiomes" leaves the world as it was
+PASS atlas: the tray closes when its × is tapped
+PASS atlas: closing the tray leaves the world as it was
+atlas armed before/after: raise / raise
+PASS time: the tray opens from its dock target
+PASS time: a finger in the tray body lands on the tray, not on the map — {"tag":"BUTTON","where":"fr-tc","inTray":true,"onMap":false}
+time scrollTop 0 → 0 | world diff: none | no setting moved
+PASS time: scrolling the tray leaves the world as it was
+time swipe onto the map | world diff: none | no setting moved
+PASS time: a swipe that runs from the tray onto the map leaves the world as it was
+time tap on "Deep timeOff Deep time: off. Tap for the next sp" | world diff: none | settings moved: geo 0→10
+PASS time: a tap on "Deep timeOff Deep time: off. Tap for the next sp" leaves the world as it was (the control changed its own setting, which is what it is for)
+PASS time: the tray closes when its × is tapped
+PASS time: closing the tray leaves the world as it was
+time armed before/after: raise / raise
+control tap on the map at {"x":215,"y":671} armed before it: raise | card says: "Raised the land. This spot is now 2845 m under water. Ocean covers 70%"
+PASS control: a tap on the open map with Raise land armed does change the world — elev -1154539004→1398673902
+summary: [{"name":"journal","unchanged":true,"diff":"none","knobs":"none","armBefore":"raise","armAfter":"raise"},{"name":"atlas","unchanged":true,"diff":"none","knobs":"none","armBefore":"raise","armAfter":"raise"},{"name":"time","unchanged":true,"diff":"none","knobs":"geo 0→10","armBefore":"raise","armAfter":"raise"}]
+27 passed, 0 failed
+page errors: none
+runner: 27 passed, 0 failed (returned counts) — ok: every check passed
+exit 0

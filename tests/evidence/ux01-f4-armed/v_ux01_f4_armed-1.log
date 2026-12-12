@@ -1,0 +1,46 @@
+PASS the world is paused for the check, so a change in the fingerprint can only come from a gesture
+PASS control: with no gesture the world fingerprint does not move in 1.8 s — none
+PASS the Raise land tool is in the Experiment tray on a phone
+arming: {"tool":"raise","text":"Raise land is armed: the next tap changes the world."} tool button pressed: true
+PASS Raise land is armed, and the notice says the next tap changes the world
+PASS the Experiment tray closes again with its own ×, and the map is in sight
+PASS journal: the tray opens from its dock target
+PASS journal: a finger in the tray body lands on the tray, not on the map — {"tag":"SPAN","where":"advicetext","inTray":true,"onMap":false}
+journal scrollTop 0 → 0 | world diff: none
+PASS journal: scrolling the tray leaves the world as it was
+journal swipe onto the map | world diff: none
+PASS journal: a swipe that runs from the tray onto the map leaves the world as it was
+journal tap on "Why? Why this advice?" | world diff: none
+PASS journal: a tap on "Why? Why this advice?" leaves the world as it was
+PASS journal: the tray closes when its × is tapped
+PASS journal: closing the tray leaves the world as it was
+journal armed before/after: raise / raise
+PASS atlas: the tray opens from its dock target
+PASS atlas: a finger in the tray body lands on the tray, not on the map — {"tag":"DIV","where":"ls-b-atlas","inTray":true,"onMap":false}
+atlas scrollTop 0 → 0 | world diff: none
+PASS atlas: scrolling the tray leaves the world as it was
+atlas swipe onto the map | world diff: none
+PASS atlas: a swipe that runs from the tray onto the map leaves the world as it was
+atlas tap on "LayerBiomes" | world diff: none
+PASS atlas: a tap on "LayerBiomes" leaves the world as it was
+PASS atlas: the tray closes when its × is tapped
+PASS atlas: closing the tray leaves the world as it was
+atlas armed before/after: raise / raise
+PASS time: the tray opens from its dock target
+PASS time: a finger in the tray body lands on the tray, not on the map — {"tag":"BUTTON","where":"fr-tc","inTray":true,"onMap":false}
+time scrollTop 0 → 0 | world diff: none
+PASS time: scrolling the tray leaves the world as it was
+time swipe onto the map | world diff: none
+PASS time: a swipe that runs from the tray onto the map leaves the world as it was
+time tap on "Deep timeOff Deep time: off. Tap for the next sp" | world diff: p "{\"seed\":12,\"tilt\":23.4,\"day\":24,\"volcanism\":0.9937716219559962,\"geo\":0,\"solar\":1361,\"ecc\":0.017,\"ocean\":0.7036,\"relief\":6000,\"pressure\":1,\"o2\":21,\"co2\":280,\"ch4\":0.7,\"cloudAlbedo\":0.24,\"moonMass\":1,\"moonDist\":1,\"extraTide\":0,\"mutRate\":1,\"repRate\":1,\"core\":1,\"surfaceAlbedo\":1,\"rainArea\":1,\"rainRate\":1,\"locked\":0}"→"{\"seed\":12,\"tilt\":23.4,\"day\":24,\"volcanism\":0.9937716219559962,\"geo\":10,\"solar\":1361,\"ecc\":0.017,\"ocean\":0.7036,\"relief\":6000,\"pressure\":1,\"o2\":21,\"co2\":280,\"ch4\":0.7,\"cloudAlbedo\":0.24,\"moonMass\":1,\"moonDist\":1,\"extraTide\":0,\"mutRate\":1,\"repRate\":1,\"core\":1,\"surfaceAlbedo\":1,\"rainArea\":1,\"rainRate\":1,\"locked\":0}"
+FAIL time: a tap on "Deep timeOff Deep time: off. Tap for the next sp" leaves the world as it was
+PASS time: the tray closes when its × is tapped
+FAIL time: closing the tray leaves the world as it was
+time armed before/after: raise / raise
+control tap on the map at {"x":215,"y":671} armed before it: raise | card says: "Raised the land. This spot is now 2845 m under water. Ocean covers 70%"
+PASS control: a tap on the open map with Raise land armed does change the world — elev -1154539004→1398673902; p "{\"seed\":12,\"tilt\":23.4,\"day\":24,\"volcanism\":0.9937716219559962,\"geo\":10,\"solar\":1361,\"ecc\":0.017,\"ocean\":0.7036,\"relief\":6000,\"pressure\":1,\"o2\":21,\"co2\":280,\"ch4\":0.7,\"cloudAlbedo\":0.24,\"moonMass\":1,\"moonDist\":1,\"extraTide\":0,\"mutRate\":1,\"repRate\":1,\"core\":1,\"surfaceAlbedo\":1,\"rainArea\":1,\"rainRate\":1,\"locked\":0}"→"{\"seed\":12,\"tilt\":23.4,\"day\":24,\"volcanism\":0.9937716219559962,\"geo\":10,\"solar\":1361,\"ecc\":0.017,\"ocean\":0.7036842977505066,\"relief\":6000,\"pressure\":1,\"o2\":21,\"co2\":280,\"ch4\":0.7,\"cloudAlbedo\":0.24,\"moonMass\":1,\"moonDist\":1,\"extraTide\":0,\"mutRate\":1,\"repRate\":1,\"core\":1,\"surfaceAlbedo\":1,\"rainArea\":1,\"rainRate\":1,\"locked\":0}"
+summary: [{"name":"journal","unchanged":true,"diff":"none","armBefore":"raise","armAfter":"raise"},{"name":"atlas","unchanged":true,"diff":"none","armBefore":"raise","armAfter":"raise"},{"name":"time","unchanged":false,"diff":"p \"{\\\"seed\\\":12,\\\"tilt\\\":23.4,\\\"day\\\":24,\\\"volcanism\\\":0.9937716219559962,\\\"geo\\\":0,\\\"solar\\\":1361,\\\"ecc\\\":0.017,\\\"ocean\\\":0.7036,\\\"relief\\\":6000,\\\"pressure\\\":1,\\\"o2\\\":21,\\\"co2\\\":280,\\\"ch4\\\":0.7,\\\"cloudAlbedo\\\":0.24,\\\"moonMass\\\":1,\\\"moonDist\\\":1,\\\"extraTide\\\":0,\\\"mutRate\\\":1,\\\"repRate\\\":1,\\\"core\\\":1,\\\"surfaceAlbedo\\\":1,\\\"rainArea\\\":1,\\\"rainRate\\\":1,\\\"locked\\\":0}\"→\"{\\\"seed\\\":12,\\\"tilt\\\":23.4,\\\"day\\\":24,\\\"volcanism\\\":0.9937716219559962,\\\"geo\\\":10,\\\"solar\\\":1361,\\\"ecc\\\":0.017,\\\"ocean\\\":0.7036,\\\"relief\\\":6000,\\\"pressure\\\":1,\\\"o2\\\":21,\\\"co2\\\":280,\\\"ch4\\\":0.7,\\\"cloudAlbedo\\\":0.24,\\\"moonMass\\\":1,\\\"moonDist\\\":1,\\\"extraTide\\\":0,\\\"mutRate\\\":1,\\\"repRate\\\":1,\\\"core\\\":1,\\\"surfaceAlbedo\\\":1,\\\"rainArea\\\":1,\\\"rainRate\\\":1,\\\"locked\\\":0}\"","armBefore":"raise","armAfter":"raise"}]
+25 passed, 2 failed
+page errors: none
+runner: 25 passed, 2 failed (returned counts) — FAILED: 2 check(s) failed
+exit 1
