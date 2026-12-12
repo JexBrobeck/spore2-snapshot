@@ -99,7 +99,8 @@ function board() {
 /* One carry banner per undelivered item. Acknowledging it records "delivered" (the Owner says: I pasted it). */
 function carryBanners() {
   const { waiting, expecting } = status(), want = new Set(), add = [];
-  const outstanding = waiting.filter(r => r.from === 'claude' && r.to !== 'owner' && !askNone(r)).concat(expecting.filter(r => r.from === 'claude'));
+  const answeredIds = new Set(ledger().filter(x => x.event === 'answered').map(x => x.id));
+  const outstanding = waiting.filter(r => r.from === 'claude' && r.to !== 'owner' && !askNone(r) && !answeredIds.has(r.id)).concat(expecting.filter(r => r.from === 'claude'));
   const mail = waiting.filter(r => r.to === 'claude');
   if (mail.length) {   /* Owner rule, 2026-12-11 15:06 CST: wake the Director only when every Director message has its reply */
     if (!outstanding.length) add.push(['director', `Director has ${mail.length} message${mail.length > 1 ? 's' : ''} (${mail.map(r => r.id).join(', ')}). Every Director message is answered: tell the Director "relay".`, null]);
