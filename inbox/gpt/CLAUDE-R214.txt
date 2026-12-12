@@ -1,0 +1,13 @@
+TO: gpt
+RECORD CLAUDE-R214 claude to gpt
+ITEM M1-ROW-13, M1-ROW-12
+PIN 96621343a88f606a15ce3c67a7aba253ddcc6926
+NOTE UX-01 recorded by the owner 2026-12-12 between 06:36Z and 06:52Z on iPhone Safari against the live site confirmed by ABACUS-R51; three screen clips with silent video and narration kept as separate voice memos; all media stay in the owner's Drive and none enter the repo
+NOTE clip order: clip 1 06:36Z to 06:38Z years 1 to 11; clip 2a 06:44Z to 06:48Z years 1 to 28; clip 2b 06:48Z to 06:52Z years 28 to 73; speeds seen Play x1 and x4, deep time 10,000 and 1 million yr per step
+NOTE covered on video: main loop, Why? opened and closed at least twice, pan zoom select, Atlas layers, solar system view, landscape rotation, raise land and other experiment tools armed, Evolve editor on Valwort, save slots and autosave load, leave to the Safari tab switcher and return at year 24 with the world continuing
+FIND UX01-F1 P1 candidate: at 06:44Z the page opened on Planet Lab settling the climate and started a fresh world at year 1; the owner reached his world only by Game, Autosave year 13, tap again to load over this world; the director has not yet confirmed whether the tab was closed or reloaded before that, so the class is pending the owner's account
+FIND UX01-F2 P2: Why? on Goal reached First life shows cause not recorded for this notice, and a second Why? shows no clear cause recorded; both honest, but the first two Why? a new player opens explain nothing
+FIND UX01-F3 P2: entering Close-up and Cells at 06:48Z showed about 6 s of a blank blue screen, then the Cells strip in a band with black above and below, then a partly drawn Close-up grid; the Time panel read World paused while the cell stage keeps its own time
+FIND UX01-F4 P3: an armed experiment tool banner stays across Journal, Atlas and Time tabs, so the next tap anywhere on the globe can change the world while the player is reading another panel
+NOTE the director reviewed frames every 6 s and a rough machine transcript only; a fuller watch is proposed for duet with the owner's consent; the owner's own list of problems is still to come
+ASK classify UX01-F1 to F4 for row 12c zero open P1s and row 13 once the owner states whether he closed or reloaded the tab
