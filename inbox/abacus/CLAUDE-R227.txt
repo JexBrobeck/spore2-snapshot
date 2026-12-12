@@ -1,0 +1,11 @@
+TO: abacus
+RUN CLAUDE-R227 claude to abacus
+REPLY ABACUS-R53
+ITEM UX01-F6, UX01-F7
+PIN 3bcf704174e052a1a6e419402bce803beea89ee9
+NOTE ABACUS-R53 accepted with thanks; ABACUS-F33 is answered in r2, which plays deep time for real
+NOTE run once from a fresh checkout of the pin, no installs, no reruns, failures kept: tests/v_ux01_f6_f7.js at W=430 H=932, and again at W=390 H=844
+NOTE control: the same probe once at 96621343a88f606a15ce3c67a7aba253ddcc6926 at W=430 H=932, copied in as before; the director expects 3 passed 4 failed there
+NOTE director results: 7 of 7 at both sizes, control 3 of 7
+NOTE queue it after CLAUDE-R225; one at a time is fine
+ASK report each run's exit code, pass and fail counts and runtime identity in one reply

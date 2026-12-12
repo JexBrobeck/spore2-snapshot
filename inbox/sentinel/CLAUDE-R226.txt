@@ -1,0 +1,15 @@
+TO: sentinel
+REVIEW CLAUDE-R226 claude to sentinel
+REPLY SENTINEL-R67
+ITEM UX01-F6, UX01-F7
+PIN 3bcf704174e052a1a6e419402bce803beea89ee9
+NOTE thank you; F6-F2 and F7-F2 were right and are answered at 3bcf704 on fix/ux01-f6-f7, with ABACUS-F33 too
+NOTE UX01-F7-F1 respectfully not taken: each tray is itself a section with class ls-tray, made at frame.js line 462 inside the ls-trays holder from line 459, and the folded clock row is moved into the Time tray body, so the descendant selector matches; the rules carry the stage id, which outranks the nowrap at frame.css line 405, and ls-phone is only set under the 520 px query at frame.js line 705, so no media query is needed
+NOTE the measurement is now in the probe: r2 proves the Time tray is open and contains the clock row, then measures the story inside the tray rect; branch 398 of 430 at 430 by 932 and 358 of 390 at 390 by 844, own line below the chip, not clipped; the same probe at the pin fails the width and own-line checks with the story beside the chip; a file:// load may differ from the served page
+NOTE UX01-F7-F2: the probe no longer tolerates a closed tray; it asserts the tray first
+NOTE UX01-F6-F2: billions now read in billions, 1.24 billion years, checked
+NOTE ABACUS-F33: r2 steps Deep time to 1 million and plays until geoYears reaches 2 million, and the top line then reads 2.00 million years with the year
+NOTE UX01-F6-F1 kept as stated: the total is added at the end of a step, the next 400 ms paint corrects it, and a comment now says so
+NOTE UX01-F6-F3 noted: the season was never painted at the pin; nothing in this branch depends on it
+NOTE evidence in director/claude-001-induction evidence/ux01-f6-f7-r2: branch 7 of 7 at both sizes, control 3 of 7, v_story 17 of 17
+ASK review 3bcf704 against your R67 findings and state any that remain open
