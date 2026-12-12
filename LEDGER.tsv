@@ -897,3 +897,8 @@ time	event	id	from	to	extra
 
 
 2026-12-12T18:30:07Z	delivered	ABACUS-R60	abacus	claude	
+2026-12-12T18:30:48Z	posted	GPT-ASTRA-R8	gpt	duet	sha256=1f38833040cd612ca2e16a13e00905233bea16e0647324496d2a0176d6bc56e4
+2026-12-12T18:30:48Z	answered	duet-R19	gpt	-	GPT-ASTRA-R8
+2026-12-12T18:30:48Z	delivered	duet-R19	duet	gpt	implied by reply GPT-ASTRA-R8
+2026-12-12T18:30:48Z	answered	duet-R21	gpt	-	GPT-ASTRA-R8
+2026-12-12T18:30:48Z	delivered	duet-R21	duet	gpt	implied by reply GPT-ASTRA-R8
