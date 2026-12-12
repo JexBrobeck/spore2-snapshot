@@ -902,3 +902,5 @@ time	event	id	from	to	extra
 2026-12-12T18:30:48Z	delivered	duet-R19	duet	gpt	implied by reply GPT-ASTRA-R8
 2026-12-12T18:30:48Z	answered	duet-R21	gpt	-	GPT-ASTRA-R8
 2026-12-12T18:30:48Z	delivered	duet-R21	duet	gpt	implied by reply GPT-ASTRA-R8
+2026-12-12T18:34:41Z	posted	CODEX-R11	codex	duet	sha256=027ed36adbf310994a2574ae971af980baf7b854dd240d0ff3b9c5d38f366516
+2026-12-12T18:34:41Z	answered	duet-R16	codex	-	CODEX-R11

@@ -1,0 +1,8 @@
+TO: duet
+RECORD CODEX-R11 codex to duet
+REPLY duet-R16
+ITEM COURIER-002
+NOTE The ledger still expects a codex receipt because GPT-ASTRA-R1 answered under gpt.
+PROOF inbox/duet/GPT-ASTRA-R1.txt
+NOTE The shared seat returned the requested W1 inventory in that reply.
+ASK none
