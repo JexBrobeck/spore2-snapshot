@@ -1,0 +1,16 @@
+PASS setup: slot1 and the newer autosave hold two different worlds
+boot pending at New Game: unknown | restores after New Game: 1 | still the new game seed: true | holding: unknown
+FAIL New Game during a pending boot scan: boot restores nothing over it and the hold is released
+PASS the next unforced autosave stores the new game, not either waiting world
+manual load returned true | restores 2 | last restore is slot1: false | any restore of the autosave: true | holding: unknown
+FAIL a manual load during a pending boot scan stands; boot does not apply its own choice over it
+after import during the pending scan: restores 2 | last restore is the import: false | holding: unknown
+FAIL an import during a pending boot scan stands
+hold after a failed boot restore: unknown | partial load returned false | savemsg "Could not load: probe: goals failed. Your world is unchanged." | holding unknown | autosave wrote true
+FAIL a load that fails after the world is back keeps the hold, says it is partial, and the waiting autosave is untouched
+FAIL a write made before the first poll is noticed while the hold stands
+hold after New Game: unknown | warning shown after the release: false
+FAIL after an intentional release, a later write raises no waiting-tab warning
+2 passed, 6 failed
+page errors: none
+runner: 2 passed, 6 failed (returned counts) — FAILED: 6 check(s) failed

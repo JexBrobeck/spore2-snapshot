@@ -1,0 +1,16 @@
+PASS setup: slot1 and the newer autosave hold two different worlds
+boot pending at New Game: true | world after boot finished equals the new game: false | equals autosave A: false | holding: false | savemsg "Not saved yet. The game also saves itself every two minutes while it runs, and before anything that can't be undone."
+FAIL New Game during a pending boot scan: the new world stays and the hold is released
+PASS the next unforced autosave stores the new game, the world the player chose
+manual load returned true | world is slot1: false | world is the autosave: false | holding: false
+FAIL a manual load during a pending boot scan stands; boot does not apply its own choice over it
+after import during the pending scan: world is the import: false | holding: false
+FAIL an import during a pending boot scan stands
+hold after a failed boot restore: true | partial load returned false | savemsg "Loaded Slot 1 from 1 min ago only in part: the world is back, but its goals or settings could not be restored (probe: goals failed). Autosave stays paused so nothing is overwritten; load it again or start a new game." | holding true | autosave wrote false
+PASS a load that fails after the world is back keeps the hold, says it is partial, and the waiting autosave is untouched
+PASS a write made before the first poll is noticed while the hold stands
+hold after New Game: false | warning shown after the release: false
+PASS after an intentional release, a later write raises no waiting-tab warning
+5 passed, 3 failed
+page errors: none
+runner: 5 passed, 3 failed (returned counts) — FAILED: 3 check(s) failed

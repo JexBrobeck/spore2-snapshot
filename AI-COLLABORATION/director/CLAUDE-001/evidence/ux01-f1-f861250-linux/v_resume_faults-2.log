@@ -1,0 +1,77 @@
+setup: forced autosave returned true
+manual save in slot1: {"when":1797097151961,"size":927813} | a newer autosave was written: true | autosave now: {"when":1797097153950,"year":1,"size":928706,"sum":372036385}
+PASS setup: a readable manual save and a newer autosave both exist
+unreadable store on return: savemsg: "Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."
+PASS an unreadable store is named to the player, not treated as empty
+forced autosave after a bad scan wrote: false before {"when":1797097153950,"year":1,"size":928706,"sum":372036385} after {"when":1797097153950,"year":1,"size":928706,"sum":372036385}
+PASS no autosave is written while the scan is indeterminate, and the prior one is byte-identical
+system grew and a body was built lazily: {"before":6,"after":8,"lazy":true} | forced autosave wrote: false
+PASS lazy creation of another body neither writes nor releases the hold
+Solar system Go: {"go":true,"changed":true} | forced autosave after it wrote: false
+PASS Solar system Go with a waiting save leaves the held autosave byte-identical
+the autosave slot alone could not be read: savemsg: "Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."
+PASS a partial scan names the store and does not treat the world it read as the newest
+after the store recovers: forced autosave wrote: false before {"when":1797097153950,"year":1,"size":928706,"sum":372036385} after {"when":1797097153950,"year":1,"size":928706,"sum":372036385}
+PASS a selective failure on the autosave slot keeps the hold and leaves the autosave byte-identical
+load from a restore that throws: returned false savemsg "Could not load: probe: restore failed. Your world is unchanged."
+PASS a restore that throws is reported as a failed load
+PASS a failed restore keeps the hold and leaves the save untouched
+save routes while the scan was pending: {"pending":{"hold":true,"saves":true},"routeTimer":false,"routeHidden":false,"routeGoal":false} | autosave now: {"when":1797097153950,"year":1,"size":928706,"sum":372036385}
+PASS the forced timer, the hidden tab and the goal route are refused while the boot scan is pending
+PASS a save route fired while the scan was pending leaves the original autosave byte-identical
+a forced save fired while a load was pending: {"during":false,"done":true}
+PASS a forced save is refused while a load is still pending, before the restore returns
+unreadable store before export and import: savemsg: "Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."
+PASS the hold stands again before export and import
+export during the hold: true | autosave after export: {"when":1797097153950,"year":1,"size":928706,"sum":372036385}
+PASS exporting during the hold writes no autosave
+PASS opening and cancelling the import panel writes no autosave and releases nothing
+a committed import: {"applied":true,"msg":"Loaded the world from pasted text: Ixlo, year 7."} | unforced autosave after it wrote: true
+PASS a committed import is a choice the player made, so it releases the hold and the autosave runs again
+a legacy manual save beside an unreadable store: savemsg: "Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."
+PASS the legacy manual slot is found but the hold stands while the autosave slot cannot be read
+the legacy manual slot, with slot1 removed: false savemsg "Could not load: the save has no solar system. Your world is unchanged." | unforced autosave after it wrote: false
+PASS a legacy record that holds no world is refused, and refusing it keeps the hold
+reload into ?nostart during a failed scan: {"shell":true,"msg":"Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."} | forced autosave wrote: false
+PASS ?nostart runs the same scan and keeps the same hold
+a write fired just before a reload: {"before":{"when":1797097203372,"year":7,"size":1236149,"sum":465792612},"after":{"when":1797097203372,"year":7,"size":1236149,"sum":465792612}}
+PASS a write in flight across a reload leaves one of the two records, never a torn third
+unreadable store before a second tab: savemsg: "Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."
+PASS the hold stands again before the second tab
+a second tab of the game: {"second":{"hold":true,"msg":"Loaded the autosave from 1 min ago: Ixlo, year 7."},"wroteTab":true,"afterTab":{"when":1797097241104,"year":8,"size":1234382,"sum":30020475}} | first tab now says: "The saved world changed while this tab was waiting, probably from another tab of this game. Reload to see the newest world. This tab has written nothing."
+PASS a second tab of the game opens; there is no cross-tab lock, so the first tab cannot stop it writing (stated, not prevented)
+PASS the waiting tab tells the player when another tab has written over the waiting record
+unreadable store before a new planet: savemsg: "Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."
+PASS the hold stands again before the new planet
+New planet asked first: 1 | unforced autosave after it wrote: true
+PASS a confirmed New Planet releases the hold
+unreadable store before a new game: savemsg: "Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."
+PASS the hold stands again before the new game
+a new game started on purpose: unforced autosave wrote true
+PASS a deliberate New Game releases the hold
+unreadable store before Reset to Earth-like: savemsg: "Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."
+PASS the hold stands again before Reset to Earth-like
+Reset to Earth-like, first tap: {"text":"Tap again: reset this planet; autosave will then replace the waiting world","armed":true}
+PASS Reset to Earth-like asks in plain words that autosave will then replace the waiting world
+Reset to Earth-like, the arm left to time out: {"armed":false,"text":"Reset to Earth-like"} | unforced autosave after it wrote: false
+PASS a Reset to Earth-like that is not confirmed changes nothing and keeps the hold
+a confirmed Reset to Earth-like: unforced autosave wrote true
+PASS a confirmed Reset to Earth-like releases the hold after the replacement succeeds
+unreadable store before New barren planet: savemsg: "Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."
+PASS the hold stands again before New barren planet
+New barren planet, first tap: {"text":"Tap again: replace with a barren world; autosave will then replace the waiting world","armed":true}
+PASS New barren planet asks in plain words that autosave will then replace the waiting world
+PASS a New barren planet that is not confirmed changes nothing and keeps the hold
+a confirmed New barren planet: unforced autosave wrote true
+PASS a confirmed New barren planet releases the hold after the replacement succeeds
+unreadable store before New solar system: savemsg: "Your saves could not be checked this time: the browser storage did not answer. Autosave is waiting until you open your world or start a new game."
+PASS the hold stands again before New solar system
+New solar system, the question: {"shown":true,"text":"This can't be undone. Replace the whole system? Completing this lets autosave replace the world that is waiting to be loaded."}
+PASS New solar system asks in plain words that completing it lets autosave replace the waiting world
+New solar system, cancelled: unforced autosave wrote false
+PASS a New solar system that is cancelled changes nothing and keeps the hold
+a confirmed New solar system: unforced autosave wrote true
+PASS a confirmed New solar system releases the hold after the whole system changed
+39 passed, 0 failed
+page errors: none
+runner: 39 passed, 0 failed (returned counts) — ok: every check passed
