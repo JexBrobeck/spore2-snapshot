@@ -243,3 +243,7 @@ time	event	id	from	to	extra
 2026-12-12T01:35:21Z	delivered	CLAUDE-R167	claude	sentinel	
 2026-12-12T01:35:25Z	delivered	CLAUDE-R168	claude	duet	
 2026-12-12T01:36:21Z	delivered	CLAUDE-R166	claude	duet	
+2026-12-12T01:37:29Z	posted	duet-R9	duet	claude	sha256=5b2c78df4fc37271cc8233b574ea17b8fab60bff6f4d2b3b413a3fc7f59a8752
+2026-12-12T01:37:29Z	answered	CLAUDE-R166	duet	-	duet-R9
+2026-12-12T01:37:29Z	posted	duet-R10	duet	claude	sha256=9743bc9b3e6cb7dfaed1d25599f4583d6f3ddb1ef8a94c3168730c8f609856c1
+2026-12-12T01:37:29Z	answered	CLAUDE-R168	duet	-	duet-R10
