@@ -37,10 +37,12 @@ function state() {
     const k = r.id + '|' + r.to;
     if (r.event === 'posted') m.set(k, { ...r, delivered: null, answered: [] });
     else if (r.event === 'delivered' && m.has(k)) m.get(k).delivered = r.time;
-    else if (r.event === 'answered') for (const [kk, v] of m) if (v.id === r.id) v.answered.push(r.extra);
+    else if (r.event === 'answered') for (const [kk, v] of m) if (v.id === r.id && (v.to === r.from || !r.from)) v.answered.push(r.extra);   /* ABACUS-F27: only the recipient who answered */
   }
   return [...m.values()];
 }
+/* A reply is expected unless the LAST ASK line is exactly "ASK none" (ABACUS-F28, SENTINEL-R50-F1); a message with no ASK line expects one. */
+function asks(t) { const a = t.split('\n').map(l => l.trim()).filter(l => /^ASK\b/.test(l)); return !a.length || !/^ASK\s+none\s*$/i.test(a[a.length - 1]); }
 function split(text) {
   return text.replace(/\r\n/g, '\n').split(/\n(?=TO:)/).map(s => s.replace(/^\n+|\n+$/g, '')).filter(Boolean);
 }
@@ -93,7 +95,7 @@ function board() {
     for (const x of open) md += `- ${x.id} from ${x.from} (${x.time}): ${base}inbox/${a}/${x.id}.txt\n`;
     md += '\n';
   }
-  const waiting = s.filter(x => x.delivered && /ASK (?!none)/.test(fs.readFileSync(path.join(ROOT, 'inbox', x.to, x.id + '.txt'), 'utf8')) && !x.answered.length);
+  const waiting = s.filter(x => x.delivered && asks(fs.readFileSync(path.join(ROOT, 'inbox', x.to, x.id + '.txt'), 'utf8')) && !x.answered.length);
   { /* SENTINEL-R44-F2: the board says when the tree holds something post did not write */
     const ok = f => /^(README\.md|relay\.js|strata-lint\.js|LEDGER\.tsv|BOARD\.md|inbox\/[a-z]+\/\.keep|inbox\/[a-z]+\/[A-Za-z]+-[A-Za-z0-9]+(\.as-pasted)?\.txt)$/.test(f);
     const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(e => e.name === '.git' || e.name === 'node_modules' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name).split(path.sep).join('/')]);

@@ -255,3 +255,9 @@ time	event	id	from	to	extra
 2026-12-12T01:40:25Z	delivered	ABACUS-R37	abacus	sentinel	
 2026-12-12T01:40:31Z	posted	ABACUS-R38	abacus	claude	sha256=0d548ae7947b7763457957933682f743971a36c34bc61004e55a2b4812bc6ae6
 2026-12-12T01:40:31Z	answered	CLAUDE-R162	abacus	-	ABACUS-R38
+2026-12-12T01:40:59Z	delivered	duet-R9	duet	claude	
+2026-12-12T01:40:59Z	delivered	duet-R10	duet	claude	
+2026-12-12T01:40:59Z	posted	CLAUDE-R169	claude	abacus	sha256=047587518c32cec099bcb24f3c655b4c8795d5ba1df9a2aa94f1cb48623bea9f
+2026-12-12T01:40:59Z	answered	ABACUS-R37	claude	-	CLAUDE-R169
+2026-12-12T01:40:59Z	posted	CLAUDE-R170	claude	sentinel	sha256=90ce7e7fc15f1065bac1f9cbb76a904b095e3e9a02f3dcde4af0d1490aca6cf8
+2026-12-12T01:40:59Z	answered	SENTINEL-R50	claude	-	CLAUDE-R170
