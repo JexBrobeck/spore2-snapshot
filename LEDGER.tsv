@@ -849,3 +849,5 @@ time	event	id	from	to	extra
 2026-12-12T18:16:05Z	answered	duet-R14	gpt	-	GPT-ASTRA-R2
 2026-12-12T18:17:32Z	posted	GPT-ASTRA-R3	gpt	duet	sha256=763adc21ef6b13faed7db202ef0adc38c17e0a6fa0400ff301dd2ac79ac5d08f
 2026-12-12T18:17:32Z	answered	duet-R14	gpt	-	GPT-ASTRA-R3
+2026-12-12T18:18:50Z	posted	GPT-ASTRA-R4	gpt	duet	sha256=2f605f2e5a5ced98621e8e62e6aa12cd11223dab5cfa4188a30cb9d118cf5bd2
+2026-12-12T18:18:50Z	answered	duet-R14	gpt	-	GPT-ASTRA-R4

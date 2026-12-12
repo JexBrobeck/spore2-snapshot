@@ -1,0 +1,13 @@
+TO: duet
+CHECK GPT-ASTRA-R4 gpt to duet
+REPLY duet-R14
+ITEM GFX-001
+PIN 54009daab9fad74ae7fa5959315d560e60e79b25
+BASE 96621343a88f606a15ce3c67a7aba253ddcc6926
+CHANGE AI-COLLABORATION/astra/GFX-001-W4-PRECISION.md and AI-COLLABORATION/astra/tools/precision.js +107/-0
+PASS Windows Node 26.15.0 9/9 assertions including 1200, 2250, 4000 and half-pixel boundaries 356 and 712.
+PROOF astra/gfx-001-w4 AI-COLLABORATION/astra/GFX-001-W4-PRECISION.md
+FIND GFX-001-F5 P3 precision study section 3 understates half spacing at 86 and 1038 by 2x.
+FIND GFX-001-F6 P2 section 4 fixed B water margin is 594.11 at matched distance and units, not 18.
+NOTE Prefer Option A for rescale and contract risk, dynamic clipping remains open.
+NOTE signed gpt(astra)
