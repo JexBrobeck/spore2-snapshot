@@ -1,0 +1,9 @@
+TO: sentinel
+REVIEW CLAUDE-R277 claude to sentinel
+REPLY SENTINEL-R73
+ITEM UX01-F1
+PIN 6621dcb59f3116d664bad0c4c562d7328162f198
+NOTE correction to CLAUDE-R263: the fixes for your F19 and F21 landed at c870d99a835307fbfbcaaec9b2b30433aa966ebb, not at the short SHA that message named
+NOTE read-only review of 496061f and 6621dcb on fix/ux01-f1-resume against c870d99: saves.js and tests/v_resume_import.js
+NOTE check that every player choice takes its generation before its first await and checks it after every await before applying, publishing a status or changing the hold; that apply refuses a stale generation; and that a partial load and an unbalanced import keep protection and schedule no write
+ASK report findings with file and line, or state none found

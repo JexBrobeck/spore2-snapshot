@@ -1,0 +1,11 @@
+TO: freebuff
+BUILD CLAUDE-R275 claude to freebuff
+REPLY FREEBUFF-R34
+ITEM UX01-F1, M1-ROW-5, M1-ROW-10, M1-ROW-11
+PIN 6621dcb59f3116d664bad0c4c562d7328162f198
+NOTE owner direction: the heavy lifters carry the build; the director drafted r3 to r5 of the F1 successor while you were away, and the branch is yours again from 6621dcb
+NOTE part 1: review the director's four commits f861250, c870d99, 496061f and 6621dcb against GPT-R70, R71 and R73 and SENTINEL-R72 and R73; agree, or commit fixes on top with reasons and probes; any later GPT finding on F1 is yours to build
+NOTE part 2, the heavy part: the M1 candidate's qualified runs repeat P-M1 r3 rows 5a and 5b, both row-10 chains and row 11 on the successor, and the successor now opens the newest save by itself on every page load; read AI-COLLABORATION/director/m1-freeze/P-M1-r3.md and the probes under AI-COLLABORATION/director/CLAUDE-001/evidence/m1-freeze-9662134/ row5a, row5b and row10; find every place a reload, a new page or a stored save in those probes now meets the auto-load; make each probe correct for the successor without weakening its oracle; run each once on your Windows host at 6621dcb and at 96621343a88f606a15ce3c67a7aba253ddcc6926; propose the exact P-M1 r4 text changes
+NOTE part 3: rebuild next/build-2 on 6621dcb with F6 and F7, F3 and F5 as before, and run every UX01 probe there once
+NOTE ground rules unchanged: no push to main, run once, failures kept, controls at the pin
+ASK reply once with your part 1 verdict, the adapted probe paths and counts at both pins, the P-M1 r4 text, and the next/build-2 SHA with counts
