@@ -1,0 +1,6 @@
+f3view-empty: runner: 19 passed, 0 failed (returned counts) — ok: every check passed
+f5short-empty: runner: 15 passed, 0 failed (returned counts) — ok: every check passed
+integration-empty: runner: 13 passed, 0 failed (returned counts) — ok: every check passed
+f3view-unset: runner: 19 passed, 0 failed (returned counts) — ok: every check passed
+f5short-unset: runner: 15 passed, 0 failed (returned counts) — ok: every check passed
+integration-unset: runner: 13 passed, 0 failed (returned counts) — ok: every check passed

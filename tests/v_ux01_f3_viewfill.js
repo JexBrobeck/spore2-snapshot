@@ -2,8 +2,20 @@
 // the thing it was aimed at, and a wide screen keeps the 2:1 picture it had. Also times the first frames on entering the
 // close-up (the Owner saw about 6 s of blank blue and then a partly drawn grid) and the work built on that first draw.
 // Run: W=430 H=932 node tests/serve.js tests/v_ux01_f3_viewfill.js   (also 390x844 for a phone and 1280x800 for desktop)
+// Written for two queries: Q unset (the runner's ?nostart default) and Q empty (the production page, where this probe presses Start first).
 module.exports = async (page, log) => {
   let pass = 0, fail = 0; const ok = (c, m, d) => { c ? pass++ : fail++; log((c ? 'PASS ' : 'FAIL ') + m + (d !== undefined ? ' — ' + JSON.stringify(d) : '')); };
+  /* production-page mode (CLAUDE-R316): written for the runner default, where ?nostart opens the world directly, and for Q
+     empty, where the production page opens on the start screen and nothing under it can be measured until Start is pressed.
+     The probe presses Start only when the start screen is on show, then waits for the world. */
+  const startWorld = async () => {
+    const b = page.locator('[data-act="start"]');
+    if (await b.count() && await b.first().isVisible()) await b.first().click();
+    await page.waitForFunction(() => window.__planet, null, { timeout: 60000 });
+    await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
+    await page.waitForTimeout(400);
+  };
+  await startWorld();
   await page.waitForFunction(() => window.__planet && window.__save && window.__sys, null, { timeout: 60000 });
   const began = await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); return { w: innerWidth, h: innerHeight, portrait: innerHeight > innerWidth * 1.2 }; });
   log('viewport', JSON.stringify(began));

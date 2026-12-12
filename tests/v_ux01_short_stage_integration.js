@@ -2,11 +2,23 @@
 // (1) the close-up fills a short stage, (2) the folded clock keeps one row with F7's story line inside the Time tray,
 // (3) F6's deep-time top line fits the phone top line, (4) every tool is a 44 px target, and a rotation re-evaluates the shell.
 // Run: W=932 H=430 node tests/serve.js tests/v_ux01_short_stage_integration.js
+// Written for two queries: Q unset (the runner's ?nostart default) and Q empty (the production page, where this probe presses Start first).
 module.exports = async (page, log) => {
   let pass = 0, fail = 0; const ok = (c, m, d) => { c ? pass++ : fail++; log((c ? 'PASS ' : 'FAIL ') + m + (d !== undefined ? ' — ' + JSON.stringify(d) : '')); };
   const ready = () => page.waitForFunction(() => window.__planet && window.__sys && document.getElementById('stage'), null, { timeout: 60000 });
   const at = async (w, h) => { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(1000); };
   const dock = n => page.evaluate(k => { const b = document.querySelector(`[data-dock="${k}"]`); if (b) b.click(); return !!b; }, n);
+  /* production-page mode (CLAUDE-R316): written for the runner default, where ?nostart opens the world directly, and for Q
+     empty, where the production page opens on the start screen and nothing under it can be measured until Start is pressed.
+     The probe presses Start only when the start screen is on show, then waits for the world. */
+  const startWorld = async () => {
+    const b = page.locator('[data-act="start"]');
+    if (await b.count() && await b.first().isVisible()) await b.first().click();
+    await page.waitForFunction(() => window.__planet, null, { timeout: 60000 });
+    await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
+    await page.waitForTimeout(400);
+  };
+  await startWorld();
   await ready(); await page.waitForTimeout(1500);
   const shell = await page.evaluate(() => document.getElementById('stage').classList.contains('ls-phone'));
   ok(shell, '932 by 430 is a short stage and the shell is on');

@@ -3,6 +3,7 @@
 // a tray is open. Run at the short stage: W=932 H=430 node tests/serve.js tests/v_ux01_f5_short_stage.js
 // "Reachable" means the player can get to it: the control is scrolled into view inside its own tray and then takes its own
 // centre point. That is stronger than "painted now" and it is the only honest reading for a scrolling tray.
+// Written for two queries: Q unset (the runner's ?nostart default) and Q empty (the production page, where this probe presses Start first).
 module.exports = async (page, log) => {
   let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; log((c ? 'PASS ' : 'FAIL ') + m); };
   const ready = () => page.waitForFunction(() => window.__planet && document.getElementById('stage'), null, { timeout: 60000 });
@@ -21,6 +22,17 @@ module.exports = async (page, log) => {
       got.push({ t: (e.dataset.ftool || e.id || e.textContent || '').trim().slice(0, 14), ok: !!hit && (hit === e || e.contains(hit) || hit.closest('.fr-tool') === e) }); }
     return { total: out.length, ok: got.filter(g => g.ok).length, bad: got.filter(g => !g.ok).map(g => g.t) }; }, sel);
   const freePoint = () => page.evaluate(() => { const st = document.getElementById('stage').getBoundingClientRect(); for (let y = Math.round(st.top + st.height * 0.12); y < st.top + st.height * 0.9; y += 8) for (let x = Math.round(st.left + st.width * 0.1); x < st.left + st.width * 0.9; x += 8) { const e = document.elementFromPoint(x, y); if (e && e.id === 'map') return { x, y }; } return null; });
+  /* production-page mode (CLAUDE-R316): written for the runner default, where ?nostart opens the world directly, and for Q
+     empty, where the production page opens on the start screen and nothing under it can be measured until Start is pressed.
+     The probe presses Start only when the start screen is on show, then waits for the world. */
+  const startWorld = async () => {
+    const b = page.locator('[data-act="start"]');
+    if (await b.count() && await b.first().isVisible()) await b.first().click();
+    await page.waitForFunction(() => window.__planet, null, { timeout: 60000 });
+    await page.evaluate(() => { const w = document.getElementById('welcomeok'); if (w && !document.getElementById('welcome').hidden) w.click(); });
+    await page.waitForTimeout(400);
+  };
+  await startWorld();
   await ready(); await page.waitForTimeout(1500);
   const S = await stage(); log('932 by 430:', JSON.stringify(S));
   ok(S.shell === true, 'a 932 by 430 stage turns the phone shell on');

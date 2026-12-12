@@ -1,0 +1,6 @@
+f3view-empty exit 0
+f5short-empty exit 0
+integration-empty exit 0
+f3view-unset exit 0
+f5short-unset exit 0
+integration-unset exit 0

@@ -1,0 +1,29 @@
+932 by 430: {"w":932,"h":430,"shell":true,"top":{"w":932,"h":44,"x":0,"y":0,"shown":true},"dock":{"w":932,"h":57,"x":0,"y":373,"shown":true},"tray":{"w":932,"h":374,"x":0,"y":0,"shown":true}}
+PASS a 932 by 430 stage turns the phone shell on
+PASS the top line is on and no taller than 48 px
+PASS the dock is on and at least 48 px tall
+PASS the Experiment dock target opens the tray that holds the tools
+experiment tray body: {"h":236,"scrollH":1047,"scrolls":true}
+tools: {"total":15,"ok":15,"bad":[]}
+PASS all 15 tools are reachable at 932 by 430 (15 of 15)
+atlas tray open: true | layer control: {"onScreen":true,"r":[12,148,72,48]}
+PASS the Atlas dock target opens the tray that holds the layer control
+PASS the layer control is reachable at 932 by 430
+layer list after the tap: {"open":true,"n":8}
+PASS the layer control opens a layer list with choices
+tray open while gesturing: atlas | free map point: {"x":93,"y":52}
+PASS a part of the map is visible and free while a tray is open
+camera before {"cx":128.5,"cy":38.04251753450834} after the pan {"cx":134.68025751072958,"cy":40.61762483064568}
+PASS a drag on the map pans it while a tray is open
+after a tap on the map: {"probe":{"i":102,"j":26},"text":"Deep ocean at 24°N, 76°E, 5940 m deepNow 68.5 °F. Yearly mea"}
+PASS a tap on the map is answered while a tray is open
+932 by 520: {"shell":true,"top":44} | 932 by 521: {"shell":false,"top":0}
+PASS 520 px high is still a phone shell
+PASS 521 px high is not
+430 by 932 portrait: {"w":430,"h":932,"shell":true,"top":{"w":430,"h":44,"x":0,"y":0,"shown":true},"dock":{"w":430,"h":57,"x":0,"y":875,"shown":true},"tray":{"w":430,"h":876,"x":0,"y":0,"shown":true}}
+PASS portrait keeps the phone shell it had
+1280 by 800 desktop: {"w":1280,"h":800,"shell":false,"top":{"w":0,"h":0,"x":0,"y":0,"shown":false},"dock":{"w":0,"h":0,"x":0,"y":0,"shown":false},"tray":{"w":0,"h":0,"x":0,"y":0,"shown":false}}
+PASS a normal-height desktop keeps the wide frame
+15 passed, 0 failed
+page errors: none
+runner: 15 passed, 0 failed (returned counts) — ok: every check passed
