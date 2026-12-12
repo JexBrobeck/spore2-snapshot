@@ -1,0 +1,3 @@
+pin 96621343a88f606a15ce3c67a7aba253ddcc6926 (main; the commit the table was measured at)
+recovered-to director/claude-001-induction; see RECOVERY.md
+manifest EVIDENCE-SHA256SUMS lists every other file in this directory
