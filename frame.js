@@ -44,8 +44,11 @@
   function fit() {
     const v = __sys().view, r = rawRect.call(stage);
     let w, h;
-    if (FILL[v]) { let d = Math.min(2, window.devicePixelRatio || 1); const px = r.width * r.height * d * d; if (px > 900000) d *= Math.sqrt(900000 / px); w = Math.max(200, Math.round(r.width * d)); h = Math.max(150, Math.round(r.height * d)); }
-    else { w = 864; h = 432; } // close-up, cells, town and battle keep their own 2:1 picture, letterboxed
+    /* UX01-F3: on a phone the close-up and the cell stage fill the stage instead of a 2:1 band. The field keeps its own
+       scale and is centred (closeview.js), so nothing is stretched or cropped, and a wide screen keeps the 2:1 picture. */
+    const phoneFill = (v === 'close' || v === 'cells') && r.height > r.width * 1.2;
+    if (FILL[v] || phoneFill) { let d = Math.min(2, window.devicePixelRatio || 1); const px = r.width * r.height * d * d; if (px > 900000) d *= Math.sqrt(900000 / px); w = Math.max(200, Math.round(r.width * d)); h = Math.max(150, Math.round(r.height * d)); }
+    else { w = 864; h = 432; } // town and battle, and a wide screen's close-up and cells, keep their own 2:1 picture, letterboxed
     const key = w + 'x' + h;
     if (key === lastKey) return; lastKey = key;
     cv.width = w; cv.height = h;
