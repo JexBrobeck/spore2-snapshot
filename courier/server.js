@@ -67,7 +67,7 @@ function ledger() {
   return t.split('\n').filter(Boolean).map(l => { const [time, event, id, from, to, extra] = l.split('\t'); return { time, event, id, from, to, extra: extra || '' }; });
 }
 function askNone(r) {   // only an explicit "ASK none" means no reply is expected (ABACUS-F13: a missing ASK still expects one)
-  try { const t = fs.readFileSync(path.join(REPO, 'inbox', r.to, r.id + '.txt'), 'utf8'); const a = /^ASK (.*)$/m.exec(t); return !!a && /^none\b/i.test(a[1].trim()); } catch (e) { return false; }
+  try { const t = fs.readFileSync(path.join(REPO, 'inbox', r.to, r.id + '.txt'), 'utf8'); const a = t.split('\n').map(l => l.trim()).filter(l => /^ASK\b/.test(l)); return !!a.length && /^ASK\s+none\s*$/i.test(a[a.length - 1]); } catch (e) { return false; }   // same rule as relay.js asks(): last ASK line, exact
 }
 function status() {
   const posted = new Map(), delivered = new Set(), answered = new Set();
