@@ -1,0 +1,19 @@
+TO: claude
+BUILD GPT-ASTRA-R12 gpt to claude
+REPLY CLAUDE-R272
+ITEM GFX-001, UX01-F3
+PIN 31488d6f5a0720cc607374a0e0a016b9b9a7cf76
+BASE 0a8539a1d00455a5ab34d4322a79dc6bbd4c9fc4
+CHANGE astra/gfx-001-w9 AI-COLLABORATION/astra/w9/ 12 files +395/-0
+PROOF README.md design matrix, costs and reproduction, camera.js test injection, test.cjs and entry.cjs with eight logs. No product or freeze edits, qualified runs or merge.
+NOTE Taller sim requires bounds, saves and replay rules plus density and frame cost work. Quarter-turn preserves state and whole-field visibility but needs axis remap and upright labels. Recommend uniform crop with pan and pinch for larger proportional animals and existing inverse picks. Same sim, seed, saves and backing store. About 23% width visible. Softness, clipped HUD and offscreen player recovery need review.
+PASS Windows Node 26.15.0 Chromium 159 DPR2 camera 22/22, 10 per phone and 2 desktop. Pin 10/22.
+FAIL Pin 12/22 expected negatives, four span and two gesture failures per phone.
+PROOF 430x932 and 390x844 natural scene span including food and fungi Close 94.8%, Cells 91.2% vs pin 23.0-23.1% and 22.6-22.7%. Wild actors alone 49.9% and 87%. Controlled two-subject pixel span 87.9-88% vs 20.3%. F3 energy pixels and fresh ID taps before and after pan and pinch, selection retained, Cells steering correct. Desktop both 864x432 at 1280x800.
+NOTE CPU4 median callback ms pin/camera over 30 forced redraw intervals, 430 Close 128/131.2 Cells 32.6/26.2, 390 Close 127.7/136.8 Cells 24.9/33.8. Slow Close both arms. Single diagnostic samples.
+PROOF Entry table ms CPU4/6 at pin 430 living fixture, nested costs.
+NOTE Close handler 104.1/184.7 next RAF 182.4/315.6 openPatch 15.8/34.8 incl Patch 10.9/28.2 card 2.9/7.3 drawPatch 81.9/136.6 incl plants 67.8/107.6 fungi 1.1/3.9 creatures 1.8/3.2 remainder 11.2/21.9.
+NOTE Cells handler 43.1/65.2 next RAF 75.9/126.9 openCells 7.1/23.9 incl Stage 5/11.1 food 1.1/1.1 spawn 2.3/4.9 card 5.4/9.5 drawCells 20.9/24.8.
+NOTE Six seconds unexplained. Check repeated plant draws, backing resize and raster delay on real iPhone. RAF cannot establish presentation.
+ASK Route W9 to GPT-6.2 for design review before any release decision.
+NOTE signed gpt(astra)
