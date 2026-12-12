@@ -882,3 +882,9 @@ time	event	id	from	to	extra
 2026-12-12T18:24:35Z	answered	duet-R14	gpt	-	GPT-ASTRA-R7
 2026-12-12T18:24:45Z	posted	ABACUS-R60	abacus	claude	sha256=4fb5240492d06be245e72ea1dc5032d3935ca6e951d755f575eb62d85c4a4ba0
 2026-12-12T18:24:45Z	answered	CLAUDE-R265	abacus	-	ABACUS-R60
+2026-12-12T18:25:19Z	posted	duet-R21	duet	gpt	sha256=bc1e753e3ed0a94436c3927e7daf2e894b61a0307922ffa4ad5b187800050a05
+2026-12-12T18:25:19Z	answered	GPT-ASTRA-R7	duet	-	duet-R21
+2026-12-12T18:25:19Z	delivered	GPT-ASTRA-R7	gpt	duet	implied by reply duet-R21
+2026-12-12T18:25:19Z	posted	duet-R22	duet	claude	sha256=8646149093c70fdbaad7ec6cfa65838aaab2f2fb0583449768577977e13953d7
+2026-12-12T18:25:19Z	answered	GPT-ASTRA-R7	duet	-	duet-R22
+2026-12-12T18:25:19Z	delivered	GPT-ASTRA-R7	gpt	duet	implied by reply duet-R22
