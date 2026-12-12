@@ -40,13 +40,16 @@
     return { left, top, width: w, height: h, right: left + w, bottom: top + h, x: left, y: top, toJSON() { return this; } };
   };
   const FILL = { surface: 1, globe: 1, system: 1, ground: 1 };
+  /* UX01-F3-F13: the viewport owns "phone" (the director's rule), so one media query decides the shell and the fill alike:
+     a short stage, a sheet-open phone and a portrait phone all agree, and a desktop at any height does not. */
+  const PHONE_MQ = window.matchMedia('(max-width: 520px), (max-height: 520px)');
   let lastKey = '';
   function fit() {
     const v = __sys().view, r = rawRect.call(stage);
     let w, h;
     /* UX01-F3: on a phone the close-up and the cell stage fill the stage instead of a 2:1 band. The field keeps its own
        scale and is centred (closeview.js), so nothing is stretched or cropped, and a wide screen keeps the 2:1 picture. */
-    const phoneFill = (v === 'close' || v === 'cells') && r.height > r.width * 1.2;
+    const phoneFill = (v === 'close' || v === 'cells') && PHONE_MQ.matches;
     if (FILL[v] || phoneFill) { let d = Math.min(2, window.devicePixelRatio || 1); const px = r.width * r.height * d * d; if (px > 900000) d *= Math.sqrt(900000 / px); w = Math.max(200, Math.round(r.width * d)); h = Math.max(150, Math.round(r.height * d)); }
     else { w = 864; h = 432; } // town and battle, and a wide screen's close-up and cells, keep their own 2:1 picture, letterboxed
     const key = w + 'x' + h;
@@ -707,9 +710,10 @@
     if (hudEl) back(hudEl);
     sheet.classList.remove('ls-world'); delete sheet.dataset.tray; sheet.removeAttribute('aria-label'); sheet.setAttribute('aria-labelledby', 'sheet-title');
   }
-  /* UX01-F5: the phone shell belongs to a small stage, and a short one is a phone held sideways: a stage 520 CSS px
-     high or less gets it too, with the narrow rule unchanged and a taller screen untouched. */
-  const lsMQ = window.matchMedia('(max-width: 520px), (max-height: 520px)');
+  /* UX01-F5: the phone shell belongs to a small viewport, and a short one is a phone held sideways: 520 CSS px high or
+     less gets it too, with the narrow rule unchanged and a taller screen untouched. The same query as PHONE_MQ, so the
+     shell and the close-up's fill can never disagree (UX01-F3-F13). */
+  const lsMQ = PHONE_MQ;
   let lsPhone = null;
   function applyMode() {
     const phone = lsMQ.matches; if (phone === lsPhone) { if (phone) { paintTop(); placeLegend(); } return; }
@@ -719,6 +723,12 @@
   }
   applyMode();
   try { lsMQ.addEventListener('change', applyMode); } catch (e) { lsMQ.addListener(applyMode); }
+  /* UX01-F5-F4: a rotation or a resize re-evaluates the shell and the picture, not only the moment the media query crosses a
+     band: a phone turned from 430 by 932 to 932 by 430 keeps the shell and must lay its trays out again. */
+  let relayout = 0;
+  const onResize = () => { clearTimeout(relayout); relayout = setTimeout(() => { applyMode(); if (window.__fit) window.__fit(); paintTop(); placeLegend(); }, 80); };
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
   /* A-4/A-7/A-8 (AUD-D237): the Place tray offers the legacy tools in the place's own context. Opening them changes
      which tray is showing and nothing else — no tool is armed, nothing is applied, no energy is spent, and the
      selected place stays the selection. It is appended after the tray's own content so a browse never lands on it first. */

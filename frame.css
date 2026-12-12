@@ -581,6 +581,15 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
 /* text for a reader, not for the eye: it names what the Experiment target really is in candidate A */
 .ls-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
+/* UX01-F5-F2: on a short stage the tray must show the tools without a long scroll. It takes more of the stage, the tools
+   wrap into rows across the width, and every tool is a 44 px target (the shell's dock is 56; 44 is the smallest target this
+   build uses for a finger, and a landscape phone needs no smaller one). */
+@media (max-height: 520px) {
+  #stage.ls-phone .ls-tray { height: 62%; max-height: 88%; }
+  #stage.ls-phone .ls-tray .fr-tools { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  #stage.ls-phone .ls-tray .fr-tool { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+}
+
 /* UX01-F7: in the phone Time tray the folded clock keeps its one row of controls, and the latest story gets its own full line
    underneath instead of being squeezed to one letter beside the goals chip */
 #stage.ls-phone.time-collapsed .ls-tray .fr-time { overflow: visible; } /* the tray rules above already let the row wrap */

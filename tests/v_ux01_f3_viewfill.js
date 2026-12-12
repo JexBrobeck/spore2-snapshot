@@ -53,13 +53,42 @@ module.exports = async (page, log) => {
   log('art built during the entry', JSON.stringify(await page.evaluate(() => window.__artT)));
   if (began.portrait) fills(gClose, 'close-up'); else ok(gClose.cw === 864 && gClose.ch === 432, 'desktop close-up keeps the 864 by 432 picture at the pin', { cw: gClose.cw, ch: gClose.ch });
   // a tap on a known animal must select that animal
-  const animal = await page.evaluate(() => { const p = __sys().patch; if (!p) return null; const a = p.agents.filter(x => x.alive)[0]; return a ? { id: a.id, x: a.x, y: a.y, W: p.W, H: p.H, count: p.agents.length } : null; });
+  const animal = await page.evaluate(() => { const p = __sys().patch; if (!p) return null; const a = p.agents.filter(x => x.alive)[0]; if (a) window.__f3id = a.id; return a ? { id: a.id, x: a.x, y: a.y, W: p.W, H: p.H, count: p.agents.length } : null; });
   if (animal) {
     const pt = await toScreen(animal.x, animal.y, animal.W, animal.H);
     await page.mouse.click(pt.x, pt.y); await page.waitForTimeout(500);
     const sel = await page.evaluate(() => { const s = __sys().patch.selected; return s ? s.id : null; });
     ok(sel === animal.id, 'a tap on a known animal selects that animal', { tapped: animal.id, selected: sel, animalsInPatch: animal.count, at: { x: Math.round(pt.x), y: Math.round(pt.y) } });
+    /* UX01-F3-F11: the picture and the picking must agree. Two candidate places are sampled for that animal on the canvas:
+       where the field-and-offset transform puts it (the point the tap used) and where the plain 2:1 transform would put it
+       with no offset. The first must hold the animal (not the ground), the second must not, and a tap on the first must
+       select that same animal - so a drawing that left the offset out fails here even though the tap maths agreed. */
+    /* the drawn mark is the animal's own energy bar: a 7 by 7 sample centred just above its body, where the game draws
+       fillRect(x - r, y - r - 6, 2r, 2.5). Near-white pixels there mean the animal really is drawn at that point. */
+    const px = await page.evaluate(() => {
+      const cv = document.getElementById('map'), g = cv.getContext('2d'), P = __sys().patch, Wl = P.W, Hl = P.H, s = cv.width / Wl, oy = Math.max(0, (cv.height - Hl * s) / 2);
+      /* the animal moves while the close-up runs, so its position is read now, in the same turn as the pixels */
+      const a = P.agents.find(x => x.id === window.__f3id && x.alive); if (!a) return { gone: true, oy: Math.round(oy) };
+      const r = a.r * s * 0.9, ax = a.x, ay = a.y;
+      const white = (bx, by) => { const x = Math.round(bx), y = Math.round(by); if (x < 4 || y < 4 || x > cv.width - 5 || y > cv.height - 5) return 0;
+        const d = g.getImageData(x - 3, y - 3, 7, 7).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 190 && d[i + 1] > 190 && d[i + 2] > 190) n++; return n; };
+      return { withOffset: white(ax * s, ay * s + oy - r - 6), withoutOffset: white(ax * s, ay * s - r - 6), oy: Math.round(oy), s: +s.toFixed(3), r: +r.toFixed(1), at: [Math.round(ax * s), Math.round(ay * s + oy)] };
+    });
+    log('drawn pixels for the known animal', JSON.stringify(px));
+    if (px.gone) log('CHECKPOINT the tapped animal died before the pixels could be read');
+    else {
+      ok(px.withOffset >= 4, 'the animal is drawn where the field-and-offset transform puts it', px);
+      if (px.oy > 100) ok(px.withoutOffset < 4, 'the same animal is not drawn at the offset-free place, so the drawing carries the offset', px);
+    }
     await page.evaluate(() => { __sys().patch.selected = null; });
+    /* a tap in the band above the field is answered, and selects nothing */
+    const bandPt = await page.evaluate(() => { const cv = document.getElementById('map'), r = cv.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.max(6, r.height * 0.04) }; });
+    if (px.oy > 100) {
+      await page.mouse.click(bandPt.x, bandPt.y); await page.waitForTimeout(400);
+      const after = await page.evaluate(() => ({ sel: __sys().patch.selected ? __sys().patch.selected.id : null, msg: (document.getElementById('savemsg') || {}).textContent || '', said: [...document.querySelectorAll('.fr-banner, #msg, .note')].map(e => e.textContent).join(' | ') }));
+      log('a tap in the band above the field:', JSON.stringify({ sel: after.sel, said: after.said.slice(0, 120) }));
+      ok(after.sel === null, 'a tap in the band above the field selects nothing', after.sel);
+    }
   } else log('CHECKPOINT no animal in the patch to tap');
   await page.screenshot({ path: require('os').tmpdir() + '/v_ux01_f3_close.png' });
 
@@ -109,6 +138,9 @@ module.exports = async (page, log) => {
     ok(dive.view === 'close', 'zooming in from the map still reaches the close-up', { steps: dive.steps });
     ok(dive.firstSceneMs !== null && dive.firstSceneMs < 6000, 'the close-up shows its scene well inside the 6 s the Owner saw', { firstSceneMs: dive.firstSceneMs });
     log('art built during the zoom-in', JSON.stringify(await page.evaluate(() => window.__artT)));
+    // the patch steps while the world plays, so pause first: otherwise the animal is elsewhere by the time the finger lands
+    await page.evaluate(() => { const p = document.getElementById('play'); if (p.getAttribute('aria-pressed') === 'true') p.click(); });
+    await page.waitForTimeout(700);
     // a tap on a known animal on this land patch must select that animal (a young world has no animal on it yet, so put
     // three of an existing animal species into the patch here; the same call the game uses, and it touches the planet not at all)
     const live = await page.evaluate(() => {
@@ -118,9 +150,11 @@ module.exports = async (page, log) => {
     log('patch after the zoom', JSON.stringify(live));
     if (live && live.id !== null) {
       const pt = await toScreen(live.x, live.y, live.W, live.H);
+      const where = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return { tag: el ? el.tagName : null, id: el ? el.id : null, cls: el ? el.className : null }; }, [pt.x, pt.y]);
+      log('what is under the tap point:', JSON.stringify(where), 'at', JSON.stringify({ x: Math.round(pt.x), y: Math.round(pt.y) }));
       await page.mouse.click(pt.x, pt.y); await page.waitForTimeout(500);
-      const sel = await page.evaluate(() => { const s = __sys().patch.selected; return s ? s.id : null; });
-      ok(sel === live.id, 'a tap on a known animal selects that animal in the close-up', { tapped: live.id, selected: sel, animalsInPatch: live.n, land: live.land });
+      const sel = await page.evaluate(([tx, ty]) => { const s = __sys().patch.selected, p = __sys().patch; const near = p.agents.filter(a => a.alive).map(a => Math.hypot(a.x - tx, a.y - ty)).sort((a, b) => a - b)[0]; return { id: s ? s.id : null, near: near === undefined ? null : +near.toFixed(1) }; }, [live.x, live.y]);
+      ok(sel.id === live.id, 'a tap on a known animal selects that animal in the close-up', { tapped: live.id, selected: sel.id, nearestAnimalToTheTap: sel.near, animalsInPatch: live.n, land: live.land, under: where });
     } else log('CHECKPOINT the patch holds no animal: none to tap (' + JSON.stringify(live) + ')');
   }
   log(`${pass} passed, ${fail} failed`); return { passed: pass, failed: fail };

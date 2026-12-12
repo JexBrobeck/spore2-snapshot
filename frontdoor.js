@@ -18,6 +18,9 @@
   function init() {
     const stage = $('stage');
     if (!stage || stage.dataset.frontdoor) return;
+    /* UX01-F5-F3: the shell owns "phone" for every test below, so a short wide stage is framed and folded like a portrait
+       phone and a desktop keeps the wide behaviour, whatever the width alone would say. */
+    const phoneShell = () => stage.classList.contains('ls-phone');
     stage.dataset.frontdoor = '1';
     const P = () => window.__planet;
     const V = () => window.__sys().view;
@@ -263,7 +266,7 @@
       const shown = el => !!(el && el.offsetParent !== null);
       const lineEl = document.querySelector('.ls-topl'), dockEl = document.querySelector('.ls-dock');
       const top = Math.max(shown(topEl) ? topEl.getBoundingClientRect().bottom : 0, shown(lineEl) ? lineEl.getBoundingClientRect().bottom : 0);
-      const left = window.innerWidth <= 520 && shown(railEl) ? Math.max(0, railEl.getBoundingClientRect().right) : 0;
+      const left = phoneShell() && shown(railEl) ? Math.max(0, railEl.getBoundingClientRect().right) : 0;
       const bottom = Math.max(shown(cardEl) ? Math.max(0, window.innerHeight - cardEl.getBoundingClientRect().top) : 0,
         shown(dockEl) ? Math.max(0, window.innerHeight - dockEl.getBoundingClientRect().top) : 0);
       const right = shown(colEl) ? Math.max(0, window.innerWidth - colEl.getBoundingClientRect().left) : 0;
@@ -281,7 +284,7 @@
       if (!p || V() !== 'surface') return false;
       const k = largestLand(p);
       if (k < 0 || !window.__camFly) return false;
-      centreInView(k, window.innerWidth <= 520 ? 1.8 : 1.3);
+      centreInView(k, phoneShell() ? 1.8 : 1.3);
       return true;
     }
     /* 1a-9: a scheduled framing carries its world and a navigation generation. Every player move bumps the
@@ -331,7 +334,7 @@
       stage.appendChild(t);
       /* R4: pressing Play folds the chrome away; the same toggle brings it back. */
       $('play').addEventListener('click', () => {
-        if (window.innerWidth > 520 || $('play').getAttribute('aria-pressed') !== 'true') return;
+        if (!phoneShell() || $('play').getAttribute('aria-pressed') !== 'true') return;
         stage.classList.remove('rail-open');
         t.setAttribute('aria-expanded', 'false');
         t.textContent = 'Tools';

@@ -114,6 +114,15 @@
   .fr-toolcard { left: calc(var(--safeL) + var(--pad) + 48px); }
 }
 
+/* UX01-F5-F1: a short stage is not a narrow phone. The caps above were written for a tall screen, so on a short stage the
+   card and the rail get caps of the same kind the desktop rule uses: the card folds rather than growing taller (34vh of 430
+   is 146 px, where 40vh of the narrow rule was 172), and the rail keeps a workable column instead of 70 px. */
+@media (max-height: 520px) {
+  .fr-bottom { max-height: 40vh; }
+  .fr-bottom > .probe { max-height: 34vh; }
+  #stage.rail-open .fr-tools { max-height: calc(100% - 220px); }
+}
+
 /* The deck's confirmation card: one question, Cancel first, one action. */
 .fr-confirm { position: absolute; z-index: 22; inset: 0; display: grid; place-items: center; background: rgba(5, 8, 14, .55); padding: 16px; }
 .fr-confirm[hidden] { display: none; }

@@ -25,7 +25,11 @@
     g.fillStyle = 'rgba(255,255,255,0.05)'; for (let i = 0; i < 30; i++) { const x = (i * 197.3 + S.t * 3) % w, y = (i * 61.7) % h; g.beginPath(); g.arc(x, y, 2 + (i % 4), 0, 7); g.fill(); } // motes drifting
     /* UX01-F3: the water fills the whole stage and the stage's own field keeps its scale in the middle, so nothing is
        stretched; powers.js viewXY subtracts this same offset when a tap or a drag comes in. A 2:1 canvas gives oy 0. */
-    const oy = Math.max(0, (cv.height - S.H * s) / 2); g.save(); g.translate(0, oy);
+    const oy = Math.max(0, (cv.height - S.H * s) / 2), fhC = S.H * s;
+    /* UX01-F3-F12: the bands above and below the water are not water. They are darkened, so the field's edge is visible and
+       a tap that lands in one is answered by powers.js instead of doing nothing. */
+    if (oy > 0) { g.fillStyle = 'rgba(4,10,18,0.55)'; g.fillRect(0, 0, w, oy); g.fillRect(0, oy + fhC, w, Math.max(0, h - oy - fhC)); }
+    g.save(); g.translate(0, oy);
     for (const f of S.food) { g.fillStyle = f.dead ? 'rgba(170,120,80,0.9)' : 'rgba(220,240,170,0.85)'; g.beginPath(); g.arc(f.x * s, f.y * s, (f.dead ? 2.4 : 1.8) * s, 0, 7); g.fill(); }
     const drawCell = (c, x, y, r, th, mine) => { const n = k => c[k] || 0, R = r * s;
       if (n('flag')) { g.strokeStyle = 'rgba(230,240,255,0.8)'; g.lineWidth = 1.5; for (let f = 0; f < n('flag'); f++) { g.beginPath(); const bx = x * s - Math.cos(th + f * 0.5) * R, by = y * s - Math.sin(th + f * 0.5) * R; g.moveTo(bx, by); for (let q = 1; q <= 8; q++) { const d = q * R * 0.22, wv = Math.sin(S.t * 14 + q) * R * 0.18; g.lineTo(bx - Math.cos(th) * d - Math.sin(th) * wv, by - Math.sin(th) * d + Math.cos(th) * wv); } g.stroke(); } }
@@ -83,7 +87,11 @@
         g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.arc(x + 6, y + 8, r, 0, 7); g.fill(); g.fillStyle = dk; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.3, r * 0.5, 0, 7); g.fill(); } } // tree crowns round the edge where the land grows tall
     /* UX01-F3: the ground fills the whole stage; the patch keeps its own scale and sits in the middle. A 2:1 canvas gives
        oy 0 and fh = cv.height, so a wide screen draws exactly as before; powers.js viewXY subtracts the same offset. */
-    const oy = Math.max(0, (cv.height - P.H * s) / 2), fh = P.H * s; g.save(); g.translate(0, oy);
+    const oy = Math.max(0, (cv.height - P.H * s) / 2), fh = P.H * s;
+    /* UX01-F3-F12: the bands above and below the ground are not the patch. They are darkened, so the field's edge is visible
+       and a tap that lands in one is answered by powers.js instead of silently selecting nothing. */
+    if (oy > 0) { g.fillStyle = 'rgba(4,10,18,0.55)'; g.fillRect(0, 0, cv.width, oy); g.fillRect(0, oy + fh, cv.width, Math.max(0, cv.height - oy - fh)); }
+    g.save(); g.translate(0, oy);
     const stl = planet.settlements.find(st => st.k === k); // a settlement on this tile: its huts, and a fire if its makers keep one
     if (stl) { const n = 3 + 3 * stl.tier, cx = P.W * s * 0.5, cy = fh * 0.52, fire = planet.animals.some(a => a.id === stl.sp && a.skills.fire);
       const ssp = planet.animals.find(a => a.id === stl.sp), hs = [];
