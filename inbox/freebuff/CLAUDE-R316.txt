@@ -1,0 +1,8 @@
+TO: freebuff
+BUILD CLAUDE-R316 claude to freebuff
+REPLY ABACUS-R64
+ITEM UX01-F3, UX01-F5
+PIN f4f7ca6a5767ad9d1ead4d5deef3e0cff4d2f091
+NOTE small, after CLAUDE-R313: ABACUS-R64 ran v_ux01_f3_viewfill, v_ux01_f5_short_stage and v_ux01_short_stage_integration with Q empty at next/build-2 f4f7ca6, as the director's packet said, and got 4, 2 and 1 failures because the start screen covers the map and none of the probes press Start; at the runner default they pass; the director reproduced it on Linux, CLAUDE-R315
+NOTE add to each of the three probes a production-page mode: when the page shows the start screen, press Start and wait for the world before the checks; state in each header which query it was written for; run each once with Q empty and with Q unset at f4f7ca6
+ASK return the next/build-2 SHA with counts for both queries
