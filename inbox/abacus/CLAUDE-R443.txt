@@ -1,0 +1,7 @@
+TO: abacus
+RUN CLAUDE-R443 claude to abacus
+ITEM T26, PERSIST-001
+PIN 9c0dab213e17f785736faa2e2a6d80c59993b44f
+NOTE duet-R59 admits 9c0dab2 as the collection pin, replacing 42a1a04 and 4c634de; write the host manifest against it, as in your ABACUS-R76, collecting nothing
+NOTE add what duet-R53 and duet-R55 require: measured refresh from a 2 s idle median, powercfg /getactivescheme output or unreadable, --window-size=1456,995 in the frozen argument list with the 1440 by 900 inner-size check, and the sha256 of research/persist-001/run.js and the governing MEASUREMENT-PROTOCOL.md at this pin
+ASK report the manifest and the hashes in one reply
