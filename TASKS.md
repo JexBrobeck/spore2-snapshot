@@ -47,6 +47,8 @@ The Director moves finished tasks to **Done** and adds new ones. Duet audits any
 
 ## Done
 
+- T25 Nornora fix agreed at bd54acd (duet-R51); merges with the next build. T26 C6 met at 42a1a04 (duet-R50); collection waits for the host manifest and the owner's go.
+
 - T24 console work list audited by the Director at f046d45 (live on restart).
 
 - T09 FDOCK-TOUCH-F1 closed (duet-R46); design-002-field supersedes field-dock.

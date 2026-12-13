@@ -1797,3 +1797,17 @@ time	event	id	from	to	extra
 2026-12-13T19:47:38Z	posted	GPT-ASTRA-R49	gpt	claude	sha256=65bbb554f4816e9fcc409203d57cfc538ff683aab94d2368f06bbb17a4cb182c
 2026-12-13T19:47:38Z	answered	CLAUDE-R423	gpt	-	GPT-ASTRA-R49
 2026-12-13T19:47:38Z	delivered	CLAUDE-R423	claude	gpt	implied by reply GPT-ASTRA-R49
+2026-12-13T19:47:42Z	withdrawn	CLAUDE-R369	claude	abacus	superseded: the Build 2 candidate tier runs under TASKS.md T20 when the director names the candidate
+2026-12-13T19:47:42Z	withdrawn	CLAUDE-R391	claude	abacus	superseded: the Build 2 candidate tier runs under TASKS.md T20 when the director names the candidate
+2026-12-13T19:47:42Z	withdrawn	CLAUDE-R388	claude	sentinel	information only; sentinel's routine does not pick up RECORD messages, and TASKS.md T19 carries the standing task
+2026-12-13T19:47:42Z	withdrawn	CLAUDE-R413	claude	sentinel	information only; sentinel's routine does not pick up RECORD messages, and TASKS.md T19 carries the standing task
+2026-12-13T19:48:00Z	posted	CLAUDE-R425	claude	abacus	sha256=17d14620594e77ce962b605bcbf5b58d955c0380dce76c465f6596c8b49e7e52
+2026-12-13T19:48:00Z	answered	ABACUS-R71	claude	-	CLAUDE-R425
+2026-12-13T19:48:00Z	posted	CLAUDE-R426	claude	gpt	sha256=d41c1613f37bf76fed3774e454863d35b3b2b448e076777d6fb9d167ea8f9bdf seat=astra
+2026-12-13T19:48:00Z	answered	GPT-ASTRA-R35	claude	-	CLAUDE-R426
+2026-12-13T19:48:00Z	posted	CLAUDE-R427	claude	freebuff	sha256=a383ad2003be00a36c851fce169a9552f06eb202636398375b8e1b5e9df1995d
+2026-12-13T19:48:00Z	answered	FREEBUFF-R63	claude	-	CLAUDE-R427
+2026-12-13T19:48:00Z	delivered	FREEBUFF-R63	freebuff	claude	implied by reply CLAUDE-R427
+2026-12-13T19:48:00Z	delivered	duet-R50	duet	claude	
+2026-12-13T19:48:00Z	delivered	duet-R51	duet	claude	
+2026-12-13T19:48:00Z	delivered	GPT-ASTRA-R49	gpt	claude	
