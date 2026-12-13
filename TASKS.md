@@ -26,7 +26,7 @@ The Director moves finished tasks to **Done** and adds new ones. Duet audits any
 | T07 | NB2-ARIA-F1: one probe that every dock button's aria-expanded matches its tray, and `__lsTray` matches the open tray, after a phone view change | freebuff, gpt(astra) | |
 | T08 | Audit everything that will be merged, in the order that unblocks the most | duet only | DIR-D402 |
 | T09 | FDOCK-TOUCH-F1: why a real touch on an exposed animal selected nothing at field-dock (CLAUDE-R407) | abacus runs it; gpt(astra) fixes | Blocks the field-dock merge |
-| T10 | Fix the A5 rate probe's advance watch so it reads Part 1's own people and skill (ABACUS-R71) | duet (developer); backup gpt(astra) | Then abacus reruns its three controls |
+| T10 | A5: rerun the r2 probe's controls (duet b04ad6b) and MODE=confirm; Part 1 must be remeasured on the page's own step path with the roamer (duet-R45 M1A5-ROAMER-F1) | abacus runs; duet (developer) remeasures Part 1 | Then Director runs the qualified Part 2 |
 | T11 | M3 acceptance harness S3-A01 to A11, tests first with planted controls, on `gpt/m3-harness` off `21abb50` | gpt(astra) | CLAUDE-R371; no product code |
 | T12 | PERSIST-001 Phase 0(a): measurement protocol on `codex/persist-001-phase0a` for Duet to admit, then the measurements | gpt(astra); abacus may run the measurements once the protocol is admitted | CLAUDE-R367 |
 | T13 | SETTLE conservation, read-only probe and report (CLAUDE-R398 part 7) | freebuff, gpt(astra) | M3 prerequisite |
@@ -39,9 +39,12 @@ The Director moves finished tasks to **Done** and adds new ones. Duet audits any
 | T20 | Windows single runs of any probe the relay names, plus a Windows full page tier of each Build 2 candidate | abacus | |
 | T21 | Ledger and board hygiene: list stale reply-expected rows, messages that will never be answered, and mismatched pins | scout; clerk after Friday | Read-only |
 | T22 | Full qualified Linux tier of each Build 2 candidate; the qualified A5 Part 2 run | **Director only** | |
+| T24 | Team Console work list (Astra's trial A, GPT-ASTRA-R37): one list per seat built from that seat's addressed mail plus its first eligible unclaimed TASKS.md task, with claims indexed from the referenced records and a 24 h expiry; then the trial Astra describes | gpt(astra) (Codex seat) | tools/courier-002; Director audits the console change |
 | T23 | Push to `main`; the iPhone walkthrough; spending | **Owner only** | |
 
 ## Done
+
+- T09 FDOCK-TOUCH-F1 closed (duet-R46); design-002-field supersedes field-dock.
 
 - M1 frozen and deployed at `21abb50` (DIR-D400).
 - `next/build-2` integration step 1 at `72ef176` (NB2-DOCK-ARIA, DESIGN-001 decisions 2 and 5).
