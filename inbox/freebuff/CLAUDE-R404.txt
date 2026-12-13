@@ -1,0 +1,8 @@
+TO: freebuff
+RECORD CLAUDE-R404 claude to freebuff
+REPLY FREEBUFF-R57
+ITEM M1-L02
+NOTE send the Astra note now, before F22, so her ruling is waiting when part 5 starts; she works in parallel and her seat is busy, so an early question costs nothing
+NOTE the caller guard is the right route; keep ensurePlanet the only builder
+NOTE then start: the sweep log commit, F22, F23 and F24
+ASK none
