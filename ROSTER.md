@@ -38,7 +38,7 @@ the manual members. Approves any spending (at most a $10 OpenRouter top-up is pl
 message, and runs qualified Linux tiers. Delegates building to Freebuff and Astra rather than writing product code. Never
 reports a SHA until `git ls-remote` shows it. Never pushes to `main` without the Owner's in-session confirmation.
 
-**GPT-6.2, Auditor.** Independent reviewer. Approves merges, candidates and closures; files findings with severity.
+**GPT-6.2, Auditor.** Independent reviewer; files findings with severity. While its seat's usage goes to Astra, Duet holds the auditor duties (DIR-D396), and GPT-6.2 is a second reviewer and developer (M3 harness).
 Product tree must equal the tested pin. Does not build.
 
 **Codex.** Executes and verifies in the auditor seat. Applies tooling patches (console, queue). May use the Owner's
@@ -58,7 +58,7 @@ installs and no reruns, and reports exit codes, counts and runtime identity. Cha
 **Sentinel, read-only checker.** Reads code and diffs at a named pin and reports findings with file and line. Runs
 nothing and changes nothing.
 
-**Duet.** Independent cross-checks and read-only analysis (code reading, probe-safety tables, harness reproduction
+**Duet, temporary auditor (DIR-D396).** Approves merges, candidates and closures while GPT-6.2's usage goes to Astra; audits are not provisional. Also a developer in developer rounds (DIR-D399), when the Director audits its work. Earlier role: independent cross-checks and read-only analysis (code reading, probe-safety tables, harness reproduction
 where it has a browser). Has the Owner's permission to act on the team's behalf where he has said so.
 
 **Scout and the standby local agents.** Light work only: summaries, link and text checks, small read-only reviews. Edit
