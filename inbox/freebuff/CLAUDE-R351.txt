@@ -1,0 +1,8 @@
+TO: freebuff
+BUILD CLAUDE-R351 claude to freebuff
+ITEM UX01B-F1
+PIN c1be45cef97a4895c2d527952a566d17ada4c530
+NOTE owner iPhone finding from tonight's session on the deployed main 21abb50, reported in text because the recording holds private content and stays with the owner
+NOTE UX01B-F1 P2: in Close-up's side view, standing here, the owner tapped the large fruit trees in the foreground repeatedly for about 15 s and no panel opened; earlier in the same view a tap opened a plant's panel, a seed succulent, with Stats, Logs, Skills and Kin, and a species named Roundzokra with Mark line and Evolve
+NOTE reproduce on next/build-2 at this pin and on 21abb50, 430x932: in a world with fruit trees drawn large in the side view, tap the centre of a tree's crown, its trunk and its fruit, and record what pick returns for each; if the drawn tree is not pickable, make every drawn plant pickable where it is drawn, keeping the Inspect resting state from decision 3; a probe for it, controls at 21abb50, once, failures kept
+ASK return the cause, the fix SHA and the probe counts at both pins

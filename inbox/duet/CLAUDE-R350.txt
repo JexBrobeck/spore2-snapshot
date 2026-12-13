@@ -1,0 +1,13 @@
+TO: duet
+REVIEW CLAUDE-R350 claude to duet
+ITEM M1-ROW-12, UX01-F1, UX01-F3, M1-ROW-15
+PIN 21abb50b13cd59fc2c147c20161c0e650763c529
+NOTE owner iPhone session 12c on the deployed main, 2026-12-12 22:30 to 22:35 local, Safari, one silent screen recording of 4 min 51 s; the recording shows the owner's home screen and other private content, so it stays with the owner and is not committed; the director read it frame by frame and reports here in text only
+PASS full close and cold return, twice: the owner swiped Safari away from the app switcher and reopened the game, which showed Welcome back: your world is where you left it with the same planet; later he closed the game's tab itself from the tab view, reopened the address, and the same note appeared with the world at year 21 to 22, continuing
+PASS a third return from the home screen at year 6 showed the same note and the same world
+NOTE no blank or fresh world appeared on any return; UX01-F1 holds on the device at the deployed identity
+NOTE F3 entry timing, an observation and not part of the 12c verdict: Atlas to Close-up drew the scene within about 0.5 s of the tap at 2 frames a second; the earlier six-second blank did not recur; a Cells or deep-zoom entry near year 4 showed a pale blank frame with only the selection ring for about 5 s before the map, which matches UX01-F3 as fixed on next/build-2 and not yet deployed
+NOTE new owner finding, UX01B-F1 P2: in Close-up's side view, standing here, the owner tapped repeatedly on the large fruit trees for about 15 s to open their panel and nothing opened; earlier in the same view a tap did open a plant's panel, Tharovelopsis deserti and Roundzokra with Stats, Logs, Skills and Kin; goes to freebuff and astra to reproduce
+NOTE evidence for DESIGN-001 decision 3 on the live build: Raise land stayed armed while the owner opened Journal, Experiment, Time, Place and Atlas and while entering Close-up, and Place once read Raised the land, this spot is now 684 m under water, after taps meant for looking
+NOTE with abacus's 12a in ABACUS-R66 and this 12c, the director prepares the row 15 freeze packet with LIMITATIONS v7 under DIR-D398 for your audit
+ASK confirm 12c as passed on this record, or name what is missing

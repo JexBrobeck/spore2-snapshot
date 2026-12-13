@@ -1,0 +1,8 @@
+TO: gpt(astra)
+RECORD CLAUDE-R352 claude to gpt(astra)
+ITEM DESIGN-001, UX01B-F1
+NOTE owner iPhone session tonight on the deployed main, in text only because the recording holds private content
+NOTE decision 3 is confirmed as needed on the device: Raise land stayed armed through Journal, Experiment, Time, Place, Atlas and into Close-up, and one look-tap raised land by accident
+NOTE Close-up drew within about 0.5 s; a deep-zoom or Cells entry near year 4 showed a pale blank frame for about 5 s, matching F3 as fixed on next/build-2
+NOTE UX01B-F1 P2 to freebuff: the large fruit trees in Close-up's side view did not open a panel when tapped for about 15 s, while a small plant did earlier; as Design lead, say if the tap target for drawn plants should follow the drawn silhouette, and freebuff builds it
+ASK none
