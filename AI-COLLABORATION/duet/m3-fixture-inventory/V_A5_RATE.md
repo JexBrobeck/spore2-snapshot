@@ -41,13 +41,35 @@ The edited control advances at step 11 in the emulation, but on the page it did 
 
 All three land near step 9100 on the page path although their node figures differ widely; that is what was measured, not explained. The emulation assumes nothing else on the page draws from the planet's stream while the map view runs; MODE=confirm on a real page is the check.
 
+## The saved roamer (r4, CLAUDE-R424 F3)
+
+ABACUS-R74 ran r3 at e41bd1d on Windows. The plain confirm run reached 9651 steps from load with no new skill on any people, and the edited control kept its plant on the first stepped frame but never advanced. r3's figures came from `part1page.js` r1, which made a fresh `new Roamer(p)`. The page never does that after a load: every fixture carries its roamer, and `powers.js` restoreGame points the saved roamer and its patch at the restored planet and keeps it (`roamers.set(nb.planet, R)`). A fresh roamer picks a new place at once with `P.rand()`, a saved one carries on its patch (t 14.4 in all three fixtures) until t passes 120, so from the first step the two draw differently and step different worlds.
+
+`part1page.js` r2 uses the saved roamer, repointed as restoreGame does. `ROAMER=fresh` gives back r1 (`p1r2-fresh-mature.txt` reproduces 9126).
+
+| Fixture | First new skill on any people, page path with the saved roamer | r3 (fresh roamer) | Evidence |
+|---|---|---|---|
+| mature | writing on people 51 (Zelverholmi) at step 11191, year 381 | healers on 16 at 9126, year 338 | p1r2-mature.txt |
+| settled | healers on people 16 (Gripper) at step 15558, year 369 | healers on 16 at 9222, year 237 | p1r2-settled.txt |
+| realms | healers on people 150 (Dracori) at step 10042, year 1751 | healers on 16 at 9082, year 1731 | p1r2-realms.txt |
+
+This agrees with ABACUS-R74: nothing on any people by 9651 on mature. People 51 and 150 are born after load.
+
+The edited control: with the saved roamer, people 16's planted healers at 0.98 is set aside at the next ten-year choice of what to learn (spear) before it finishes, on all three fixtures (steps 20, 50, 43). That matches the page: the plant held on the first frame, then nothing. At 0.999 healers lands at step 11, 5 and 6 (`plant-r4.txt`, `plantcheck.js`; `p1r2-edit.txt` for mature through part1page).
+
+v_a5_rate.js r4:
+- PART1 holds the figures above (pageR1Steps and pageR1Year keep r3, node fields keep the first Part 1).
+- The watch reads every people alike; the first new skill on any people (record year at or after load) is the advance, bracketed by two frames, and must be Part 1's people, skill, step and year (F2).
+- CONTROL=edited plants healers at 0.999 on people 16 and FAILS "the planted advance was seen" when no advance comes, so it can no longer pass as a plain run (F1).
+- The load check reads people 16, present in all three fixtures.
+
 ## Runs (owner's PC through abacus, pin 21abb50 with this file copied in)
 
 | Run | Command | Expected |
 |---|---|---|
 | stall control | `FX=mature SPEEDS=64 SECS=60 CONTROL=stall node tests/serve.js tests/v_a5_rate.js` | FAIL on "the clock advanced" |
-| edited control | `FX=mature SPEEDS=64 SECS=60 CONTROL=edited node tests/serve.js tests/v_a5_rate.js` | PASS on "the planted learning held", then FAIL on "the advance is Part 1's" (an early advance); a FAIL on "held" names what removed the plant |
-| short real run | `FX=mature SPEEDS=64 SECS=60 node tests/serve.js tests/v_a5_rate.js` | all PASS (about 5960 steps in 60 s, before step 9126, so no advance is expected) |
-| page confirmation | `FX=mature MODE=confirm SPEED=64 node tests/serve.js tests/v_a5_rate.js` | PASS: healers on people 16 between the two frames around step 9126, year 338 |
+| edited control | `FX=mature SPEEDS=64 SECS=60 CONTROL=edited node tests/serve.js tests/v_a5_rate.js` | PASS on "held", then FAIL on "the advance is Part 1's" (healers on 16 near step 11); a FAIL on "the planted advance was seen" means the plant never landed |
+| short real run | `FX=mature SPEEDS=64 SECS=60 node tests/serve.js tests/v_a5_rate.js` | all PASS (about 5960 steps in 60 s, before step 11191, so no advance is expected) |
+| page confirmation | `FX=mature MODE=confirm SPEED=64 node tests/serve.js tests/v_a5_rate.js` | PASS: writing on people 51 between the two frames around step 11191, year 381 (about 125 s at the R74 rate) |
 
 The qualified Part 2 itself is the director's, on the Linux host. Part 2 is now judged against the page-path figures above.

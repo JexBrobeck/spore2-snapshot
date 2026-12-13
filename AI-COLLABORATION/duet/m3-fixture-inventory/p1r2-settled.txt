@@ -1,0 +1,1 @@
+{"fx":"settled","claimedWorlds":1,"step0":2180,"year0":45,"path":"stepAll: half steps + Roamer.step(6)","roamer":{"saved":true,"visits":1,"patchT":14.40000000000007,"patchK":4626,"bound":true},"plant":null,"maxSteps":40000,"steps":15558,"ms":115957,"adv":{"sp":16,"name":"Gripper","skill":"healers","steps":15558,"year":369,"step_":17738},"end":{"year":369,"learning16":null}}

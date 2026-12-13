@@ -18,17 +18,22 @@
 //   FX=mature SPEEDS=64 SECS=60 CONTROL=stall node tests/serve.js tests/v_a5_rate.js     (must FAIL the rate)
 //   FX=mature SPEEDS=64 SECS=60 CONTROL=edited node tests/serve.js tests/v_a5_rate.js    (must FAIL the step check)
 //
-// Expected values are Part 1 at the frozen pin 21abb50, remeasured on the page's own step path (CLAUDE-R417, M1A5-ROAMER-F1):
-// loop.js stepAll for the one claimed world, sliced half steps then Roamer.step(6) per whole step (part1page.js and p1-*.txt in
-// AI-COLLABORATION/duet/m3-fixture-inventory). nodeSteps/nodeSkill/nodeYear keep the first Part 1 (planet.step() alone, afbb479).
-// Each row: the fixture's sha256, its step_ at load, and the first new skill after load with its people and the completed steps to it.
+// Expected values are Part 1 at the frozen pin 21abb50 on the page's own step path, r4 (CLAUDE-R424 F3): loop.js stepAll for the one
+// claimed world, sliced half steps then Roamer.step(6) per whole step, with the roamer SAVED IN THE FIXTURE carried on as powers.js
+// restoreGame does (part1page.js r2 and p1r2-*.txt in AI-COLLABORATION/duet/m3-fixture-inventory). r3's figures (pageR1*) came from a
+// fresh new Roamer(p), which the page never makes after a load; nodeSkill/nodeSteps/nodeYear keep the first Part 1 (planet.step() alone).
+// Each row: the fixture's sha256, its step_ at load, and the first new skill of ANY people after load, with that people and the steps to it.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const PART1 = {
-  settled: { sha: 'ae9964246946508b2887c4ea8c96cebe589238c083689ef5c70b387d0dfa1961', step0: 2180, year0: 45, sp: 16, skill: 'healers', steps: 9222, year: 237, chain: true, nodeSkill: 'writing', nodeSteps: 12198, nodeYear: 299 },
-  realms: { sha: '43539b9b299693d51591b60e615245e72dd18257ab3aed5c179bcfe83fd8d65e', step0: 74036, year0: 1542, sp: 16, skill: 'healers', steps: 9082, year: 1731, chain: true, nodeSkill: 'healers', nodeSteps: 5867, nodeYear: 1664 },
-  mature: { sha: 'a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6', step0: 7124, year0: 148, sp: 16, skill: 'healers', steps: 9126, year: 338, chain: true, nodeSkill: 'healers', nodeSteps: 5000, nodeYear: 252 }
+  settled: { sha: 'ae9964246946508b2887c4ea8c96cebe589238c083689ef5c70b387d0dfa1961', step0: 2180, year0: 45, sp: 16, skill: 'healers', steps: 15558, year: 369, pageR1Steps: 9222, pageR1Year: 237, nodeSkill: 'writing', nodeSteps: 12198, nodeYear: 299 },
+  realms: { sha: '43539b9b299693d51591b60e615245e72dd18257ab3aed5c179bcfe83fd8d65e', step0: 74036, year0: 1542, sp: 150, skill: 'healers', steps: 10042, year: 1751, pageR1Steps: 9082, pageR1Year: 1731, nodeSkill: 'healers', nodeSteps: 5867, nodeYear: 1664 },
+  mature: { sha: 'a2649aaedbe243c39021ddd7540f4b156c9e5f415ec1cf597f4b2735a2af2bd6', step0: 7124, year0: 148, sp: 51, skill: 'writing', steps: 11191, year: 381, pageR1Steps: 9126, pageR1Year: 338, nodeSkill: 'healers', nodeSteps: 5000, nodeYear: 252 }
 };
 const WINDOW_S = 1200;
+/* the planted control (r4): people 16 set to learn healers at 0.999. At 0.98 the plant is set aside at the next ten-year choice (spear) before
+   it finishes, on all three fixtures, which is what ABACUS-R71 and R74 saw; at 0.999 healers lands within 11 steps of load on all three
+   (part1page.js r2 notes in V_A5_RATE.md). People 16 is in every fixture. */
+const PLANT = { sp: 16, skill: 'healers', prog: 0.999 };
 module.exports = async (page, log) => {
   let pass = 0, fail = 0;
   const check = (n, ok, d) => { ok ? pass++ : fail++; log((ok ? 'PASS ' : 'FAIL ') + n + (d === undefined ? '' : ' ' + JSON.stringify(d))); };
@@ -53,50 +58,54 @@ module.exports = async (page, log) => {
     await wait(1500); await pause(); await wait(500);
     const s = await page.evaluate(sp => { const P = window.__planet, p = P.animals.find(a => a.id === sp);
       window.__a5 = { P, step0: P.step_, clock0: Clock.steps, known: p ? Object.keys(p.skills) : [], kin: Object.fromEntries(P.animals.filter(a => a.skills && Object.keys(a.skills).length).map(a => [a.id, Object.keys(a.skills)])), any: [], plantAtStep: undefined, samples: [], adv: null, prev: P.step_, frames: 0, replaced: false, backwards: false };
-      return { step0: P.step_, year0: P.year, people: p ? p.name : null, known: window.__a5.known.length, paused: document.getElementById('play').getAttribute('aria-pressed') !== 'true' }; }, E.sp);
-    check(`load ${FX}: paused, and the start is Part 1's (step_ ${E.step0}, year ${E.year0})`, s.paused && s.step0 === E.step0 && s.year0 === E.year0 && !!s.people, s);
+      return { step0: P.step_, year0: P.year, people: p ? p.name : null, known: window.__a5.known.length, paused: document.getElementById('play').getAttribute('aria-pressed') !== 'true' }; }, PLANT.sp); /* r4: Part 1's people may be born after load (mature 51, realms 150), so the load checks the planted control's people 16, present in all three */
+    check(`load ${FX}: paused, people ${PLANT.sp} present, and the start is Part 1's (step_ ${E.step0}, year ${E.year0})`, s.paused && s.step0 === E.step0 && s.year0 === E.year0 && !!s.people, s);
     /* the speed, with the production speed menu (frame.js .fr-speed [data-x]); Saves.apply sets the fixture's own speed first, so this comes after it */
     const sp = await page.evaluate(x => { const b = document.querySelector(`.fr-speed [data-x="${x}"]`); if (b) b.click(); return { speed: Clock.speed, pressed: b ? b.getAttribute('aria-pressed') : null }; }, speed);
     check(`speed x${speed} set with the speed menu`, sp.speed === speed && sp.pressed === 'true', sp);
     if (CONTROL === 'edited') {
       /* PLANTED CONTROL: knowledge edited so the expected skill comes far sooner than Part 1 says; the step check must fail */
-      const ed = await page.evaluate(o => { const p = __planet.animals.find(a => a.id === o.sp); if (!p) return null; p.learning = { id: o.skill, prog: 0.98 }; return p.learning; }, { sp: E.sp, skill: E.skill });
+      const ed = await page.evaluate(o => { const p = __planet.animals.find(a => a.id === o.sp); if (!p) return null; p.learning = { id: o.skill, prog: o.prog }; return p.learning; }, PLANT);
       log('PLANTED CONTROL edited: learning set to ' + JSON.stringify(ed));
     }
   }
   /* the page-side watch: every animation frame reads step_, the people's skills and the planet's identity, so the step an advance is
      first seen at is bracketed between two frames; every second it keeps a wall-clock sample. It writes nothing to the world. */
   async function startWatch() {
-    await page.evaluate(([sp, skill]) => {
+    await page.evaluate(([psp, pskill]) => {
       const A = window.__a5, t0 = performance.now();
       A.year0 = A.P.year; A.t0 = t0; A.timer = setInterval(() => A.samples.push({ t: (performance.now() - t0) / 1000, s: A.P.step_ - A.step0 }), 1000);
       const f = () => { if (A.stop) return; A.frames++;
         if (window.__planet !== A.P) A.replaced = true;
         const s = A.P.step_; if (s < A.prev) A.backwards = true;
-        if (A.plantAtStep === undefined && s > A.step0) { const p = A.P.animals.find(a => a.id === sp); A.plantAtStep = p ? { learning: p.learning ? { id: p.learning.id, prog: p.learning.prog } : null, has: !!p.skills[skill] } : null; }
-        if (!A.adv) { const p = A.P.animals.find(a => a.id === sp); const nu = p ? Object.keys(p.skills).filter(k => !A.known.includes(k)) : [];
-          if (nu.length) A.adv = { skills: nu, after: s - A.step0, before: A.prev - A.step0, year: A.P.year, t: (performance.now() - t0) / 1000, rec: p.skills[nu[0]] }; }
-        /* every people's own new skill, so a skill that lands somewhere other than Part 1's people is seen and named, not missed;
-           a daughter people's inherited skills carry their old record years and are skipped */
-        if (A.any.length < 8) for (const q of A.P.animals) { if (!q.skills) continue; const k0 = A.kin[q.id] || (A.kin[q.id] = []);
-          for (const k of Object.keys(q.skills)) { if (k0.includes(k)) continue; k0.push(k); const r = q.skills[k];
-            if (r && r.year >= Math.floor(A.year0)) A.any.push({ sp: q.id, name: q.name, skill: k, after: s - A.step0, year: r.year }); } }
+        if (A.plantAtStep === undefined && s > A.step0) { const p = A.P.animals.find(a => a.id === psp); A.plantAtStep = p ? { learning: p.learning ? { id: p.learning.id, prog: p.learning.prog } : null, has: !!p.skills[pskill] } : null; }
+        /* r4 (CLAUDE-R421-F2): every people is watched and judged alike. A people's new skill counts when its record year is at or after the
+           load year; a daughter people's inherited skills carry their old record years and are skipped. The first such skill on any people is
+           the advance, bracketed by the two frames around it; later ones are kept, up to 16, as evidence. */
+        for (const q of A.P.animals) { if (!q.skills) continue; const k0 = A.kin[q.id] || (A.kin[q.id] = []); const nu = [];
+          for (const k of Object.keys(q.skills)) { if (k0.includes(k)) continue; k0.push(k); const r = q.skills[k]; if (r && r.year >= Math.floor(A.year0)) nu.push(k); }
+          if (!nu.length) continue;
+          const e = { sp: q.id, name: q.name, skills: nu, after: s - A.step0, before: A.prev - A.step0, year: A.P.year, t: (performance.now() - t0) / 1000, rec: q.skills[nu[0]] };
+          if (!A.adv) A.adv = e; if (A.any.length < 16) A.any.push(e); }
         A.prev = s; requestAnimationFrame(f); };
       requestAnimationFrame(f);
-    }, [E.sp, E.skill]);
+    }, [PLANT.sp, PLANT.skill]);
   }
   const press = () => page.evaluate(() => { const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') !== 'true') pl.click(); return pl.getAttribute('aria-pressed'); });
   const stall = () => page.evaluate(() => { /* PLANTED CONTROL: the clock no longer steps the world */ Clock.frame = () => 0; });
   const readWatch = () => page.evaluate(() => { const A = window.__a5; return { samples: A.samples, adv: A.adv, any: A.any, plantAtStep: A.plantAtStep, steps: A.P.step_ - A.step0, clockSteps: Clock.steps - A.clock0, replaced: A.replaced, backwards: A.backwards, frames: A.frames }; });
   const stopWatch = () => page.evaluate(() => { const A = window.__a5; A.stop = true; clearInterval(A.timer); const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') === 'true') pl.click(); });
-  /* the advance, if seen, must be Part 1's: the same people and skill, and Part 1's step inside the two frames that bracket it */
+  /* the advance, if seen, must be Part 1's: the first new skill on ANY people is Part 1's people and skill, Part 1's step lies inside the
+     two frames that bracket it, and its record year is Part 1's. r4 (CLAUDE-R421-F1): in the planted control an unseen advance FAILS, so
+     the control cannot pass for a plain run; in other runs no advance passes only while Part 1's step has not been reached. */
   function judgeAdvance(tag, w) {
     if (!w.adv) {
-      check(`${tag}: no advance before Part 1's step was reached`, w.steps < E.steps, { stepsFromLoad: w.steps, part1: E.steps });
+      if (CONTROL === 'edited') { check(`${tag}: the planted advance was seen (people ${PLANT.sp} ${PLANT.skill}, early)`, false, { stepsFromLoad: w.steps, plantAtStep: w.plantAtStep }); return false; }
+      check(`${tag}: no advance on any people before Part 1's step was reached`, w.steps < E.steps, { stepsFromLoad: w.steps, part1: E.steps });
       return false;
     }
-    const ok = w.adv.skills.length === 1 && w.adv.skills[0] === E.skill && w.adv.before < E.steps && E.steps <= w.adv.after && !!w.adv.rec && w.adv.rec.year === E.year;
-    check(`${tag}: the advance is Part 1's (${E.skill} at step ${E.steps} from load, year ${E.year})`, ok, w.adv);
+    const ok = w.adv.sp === E.sp && w.adv.skills.length === 1 && w.adv.skills[0] === E.skill && w.adv.before < E.steps && E.steps <= w.adv.after && !!w.adv.rec && w.adv.rec.year === E.year;
+    check(`${tag}: the advance is Part 1's (${E.skill} on people ${E.sp} at step ${E.steps} from load, year ${E.year})`, ok, w.adv);
     return ok;
   }
   function judgeIdentity(tag, w) {
@@ -106,11 +115,10 @@ module.exports = async (page, log) => {
      the first frame after Play reads the planted learning back, and a lost plant fails here instead of passing for a plain run */
   function judgePlant(tag, w) {
     if (CONTROL !== 'edited') return;
-    const h = w.plantAtStep, ok = !!h && (h.has || (!!h.learning && h.learning.id === E.skill));
-    check(`${tag}: the planted ${E.skill} learning held on the first stepped frame`, ok, h);
+    const h = w.plantAtStep, ok = !!h && (h.has || (!!h.learning && h.learning.id === PLANT.skill));
+    check(`${tag}: the planted ${PLANT.skill} learning on people ${PLANT.sp} held on the first stepped frame`, ok, h);
   }
-  /* any people's own new skill, named: the Close-up roamer visit changes the world (V_A5_RATE.md, roamer divergence), so an
-     advance may land elsewhere or later than Part 1's people; this is logged as evidence and judged by nothing */
+  /* every new skill seen on any people, in order (the first is the advance judged above) */
   const logAny = (tag, w) => log(`${tag}: new skills on any people since load ${JSON.stringify(w.any)}`);
   const out = { fx: FX, layout, mode: MODE, control: CONTROL, part1: E, results: [] };
 
@@ -144,7 +152,7 @@ module.exports = async (page, log) => {
     await stopWatch();
     const res = { speed: x, capSeconds: CAP, seconds: w.adv ? +w.adv.t.toFixed(1) : +((Date.now() - t0) / 1000).toFixed(1), stepsFromLoad: w.steps, adv: w.adv, pageErrors: errs.slice(e0) };
     out.results.push(res);
-    log(`CONFIRM x${x}: ${w.adv ? 'advance ' + w.adv.skills.join(',') + ' seen between steps ' + w.adv.before + ' and ' + w.adv.after + ' at ' + res.seconds + ' s' : 'no advance in ' + res.seconds + ' s'}`);
+    log(`CONFIRM x${x}: ${w.adv ? 'advance ' + w.adv.skills.join(',') + ' on people ' + w.adv.sp + ' seen between steps ' + w.adv.before + ' and ' + w.adv.after + ' at ' + res.seconds + ' s' : 'no advance in ' + res.seconds + ' s'}`);
     check(`confirm x${x}: the advance was reached within ${CAP} s`, !!w.adv && w.adv.t <= CAP, { seconds: res.seconds, stepsFromLoad: w.steps });
     judgePlant(`confirm x${x}`, w); judgeAdvance(`confirm x${x}`, w); judgeIdentity(`confirm x${x}`, w); logAny(`confirm x${x}`, w);
     check(`confirm x${x}: no page errors`, errs.length === e0, errs.slice(e0, e0 + 3));

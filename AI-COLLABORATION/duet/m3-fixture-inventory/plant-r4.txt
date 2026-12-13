@@ -1,0 +1,6 @@
+mature 0.98 20 lost to {"id":"spear","prog":0.00006136000000000001}
+mature 0.999 11 HAS 148
+settled 0.98 50 lost to {"id":"spear","prog":0.00006136000000000001}
+settled 0.999 5 HAS 45
+realms 0.98 43 lost to {"id":"spear","prog":0.00006136000000000001}
+realms 0.999 6 HAS 1542
