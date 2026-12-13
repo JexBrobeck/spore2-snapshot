@@ -18,4 +18,3 @@ onmessage=({data:seed})=>{
   postMessage({world:{seed,years,maps,species,W:p.W}})
  }catch(e){postMessage({error:e.stack||e.message})}
 }
-

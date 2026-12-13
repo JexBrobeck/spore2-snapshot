@@ -26,4 +26,3 @@ for(let i=0;i<6;i++){
 }
 console.log(data.frames.map(f=>[f.year,f.towns[0]?.output?.timber]))
 require('fs').writeFileSync('resources.json',JSON.stringify(data)+'\n')
-

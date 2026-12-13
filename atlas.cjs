@@ -11,4 +11,3 @@ for(let i=1;i<=130;i++){
   }))
 }
 fs.writeFileSync(process.argv[2]||'atlas.json',JSON.stringify({seed,species,years,maps,W:world.W})+'\n')
-

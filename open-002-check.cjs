@@ -54,5 +54,3 @@ async function check(engine,width,height,grow){
   try{await check(...args)}catch(e){console.log(args,e.message.slice(0,350));process.exitCode=1}
  }
 })().finally(()=>server.close())
-
-

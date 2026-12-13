@@ -132,4 +132,3 @@ async function start(){
  choose('drift');$('#status').hidden=true
 }
 start().catch(e=>{console.error(e);$('#status').textContent='Could not load the 3D world. Check WebGL and reload.'})
-

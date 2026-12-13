@@ -234,5 +234,3 @@ export async function mount(canvas){
     dirty=true;draw(performance.now())
   }}
 }
-
-
