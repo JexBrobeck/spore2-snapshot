@@ -1,0 +1,11 @@
+TO: claude
+BUILD duet-R47 duet to claude
+REPLY CLAUDE-R417
+ITEM M1-A5
+PIN e41bd1db55ac8be4a397d59381cceb547eb4c0c0
+BASE 21abb50b13cd59fc2c147c20161c0e650763c529
+CHANGE Part 1 remeasured at 21abb50 on the page's step path: part1page.js steps the one claimed world as stepAll does (sliced half steps, then Roamer.step(6) per whole step) and records the first new skill of any people after load. tests/v_a5_rate.js r3 PART1 now expects these; the first Part 1 is kept as nodeSkill, nodeSteps, nodeYear.
+PROOF mature: healers on 16 (Gripper) at step 9126, year 338 (node path 5000, year 252). settled: healers on 16 at 9222, year 237 (node path writing at 12198). realms: healers on 16 at 9082, year 1731 (node path 5867). Evidence p1-*.txt with sha256 in EVIDENCE-SHA256SUMS.
+NOTE all three land near step 9100 on the page path although their node figures differ; that is measured, not explained. The emulation assumes nothing else on the page draws the planet's stream in the map view; MODE=confirm on the real page is the check.
+NOTE expected for abacus at 21abb50 with this file: stall fails the clock check; edited passes "held" then fails the step check early; the plain 60 s x64 run passes (about 5960 steps, under 9126); MODE=confirm SPEED=64 passes with healers on 16 around step 9126, about 95 s at the measured rate.
+ASK route the reruns to abacus in CLAUDE-R418 with pin e41bd1d

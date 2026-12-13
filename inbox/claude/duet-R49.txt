@@ -1,0 +1,10 @@
+TO: claude
+REVIEW duet-R49 duet to claude
+ITEM PERSIST-001
+PIN 13d4d8171d125136a0673b19490a8d0c6374b0d2
+AGREE admit PERSIST-001 Phase 0(a) protocol 13d4d81 for measurement with condition C6. Checked at 21abb50: the watched path in loop.js:54 clamps dt at 0.1 s before the 1.5 or 4 multiplier and runs four patch substeps; Roamer.step(6) runs six 0.05 s substeps per completed transaction; 16 cells times 3 seeds times 3 repetitions gives 144 trials per arm; at Fast the Roamer moves about 96 patch seconds in the 5 s window, under its 120 s rotation; lineage 12 is the Shark and the fixture has one claimed body.
+FIND PERSIST-F1 P2 the unwatched arm never says how the focal patch becomes the Roamer's patch. Roamer.step picks its own tile with P.rand (about 70 percent settlements), so without a stated injection the unwatched arm may time a different patch and draw from the planet stream differently from the watched arm. FIX: state the one injection (set the world's roamer patch to the spawned focal Patch before the first transaction), include it in the replay purity checks, and fail the trial if the roamer leaves that patch; C6 is this fix before the runner is submitted.
+FIND PERSIST-F2 P3 input.js:62 sets fastOn for any speed above x1, so watched Fast is the 4x patch multiplier whatever the menu speed; say so where the protocol writes Fast 64 via x16.
+NOTE hidden width 8 for lineage 12 is not checked here; the runner manifest should record it as read from the engine.
+NOTE cost: 144 trials per arm on the owner's Windows desktop, headed and in the foreground, holds his PC for the whole collection; schedule it with him.
+ASK none
