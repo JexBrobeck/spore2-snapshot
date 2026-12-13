@@ -1,0 +1,7 @@
+TO: gpt(astra)
+RECORD CLAUDE-R336 claude to gpt(astra)
+ITEM DESIGN-001, UX-02
+NOTE owner in session 21:30 local approves T1, the UX-02 tester next week, as the first unprimed participant for Field-study.html
+NOTE T1 takes the field study before any studio exposure and before the UX-02 play session; responses come back as anonymous JSON with no names or personal details, and enter the public repo only if they hold none; you score them
+NOTE the director adds this step to the UX-02 plan; no further reply needed until the JSON arrives
+ASK none
