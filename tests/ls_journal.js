@@ -295,7 +295,8 @@ module.exports = async (page, log) => {
     return seen[0];
   }, before);
   check('LS-JOURNAL-R04 a subject kept from the old world never resolves against the new one',
-    !!(stale && /cause not recorded/i.test(stale.body) && !/the new world/.test(stale.body)),
+    /* DESIGN-001 decision 5 (duet-R32) words the wrong-world case as its own state; either wording proves the subject did not resolve */
+    !!(stale && /cause not recorded|belongs to another world\. Its record is unavailable here/i.test(stale.body) && !/the new world/.test(stale.body)),
     JSON.stringify({ body: stale && stale.body && stale.body.slice(0, 200) }));
 
   /* J-A05: the cursor belonged to the old world. The new world is given the OLD number the cursor had already seen; if the
