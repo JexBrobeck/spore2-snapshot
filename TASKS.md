@@ -45,6 +45,8 @@ The Director moves finished tasks to **Done** and adds new ones. Duet audits any
 | T27 | Team Console redesign for mouse use: copy box, manual and automatic sections sorted by waiting mail, an overdue section with copy and dismiss (CLAUDE-R422) | gpt(astra) | Full creative liberty; the Director audits before tools/courier-002 |
 | T23 | Push to `main`; the iPhone walkthrough; spending | **Owner only** | |
 
+- T28 settle ledger (DIR-D405): yearly net-change entry per town, abandonment records removed people, households within one of people; oracle freebuff/settle-conservation 9fb7b5a2. Who can: astra (assigned), freebuff, duet as developer.
+
 ## Done
 
 - T25 Nornora fix agreed at bd54acd (duet-R51); merges with the next build. T26 C6 met at 42a1a04 (duet-R50); collection waits for the host manifest and the owner's go.
