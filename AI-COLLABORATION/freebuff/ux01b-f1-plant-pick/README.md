@@ -12,7 +12,7 @@ of the plants drawn, then sends real touches at the centre of the crown, the tru
 | Pin | Crown centre | Trunk | Fruit | Counts |
 |---|---|---|---|---|
 | `21abb50` (control) | card opens; a Place tray comes up with it | finger lands on `ls-b-place`; pick null | finger lands on `ls-trayhead`; pick null | 10 passed, 12 failed |
-| `45cea63` (this branch, before the fix) | card opens; a Place tray comes up with it | finger lands on `ls-b-place`; pick null | finger lands on `ls-trayhead`; pick null | 10 passed, 12 failed |
+| `c1be45ce` (this branch, before the fix) | card opens; a Place tray comes up with it | finger lands on `ls-b-place`; pick null | finger lands on `ls-trayhead`; pick null | 10 passed, 12 failed |
 
 ## The cause
 
