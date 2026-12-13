@@ -77,3 +77,11 @@ after the hold went up, the plain load's message has no release in it, the repla
 
 Not started in this session: SENTINEL-R73-F22, F23, F24. Not run: the desktop size for the new probe, and the whole
 sweep on this branch.
+
+### The oracle test at this branch
+
+This branch was older than the oracle commit, so its own `tests/v_recovery_stale.js` expected the older import message:
+it gave **29 passed, 2 failed** at `fd2123a6`, and both failures were that older copy of the test, which asks for
+"Could not finish loading the world" where the import now reports a partial load. Main `21abb50` is merged into this
+branch as `55e405a1`, and with the oracle's own test the branch gives **31 passed, 0 failed** (430x932, one run). The two
+failures are recorded as a stale test, not a product bug, and the test is the oracle's copy, not edited here.
