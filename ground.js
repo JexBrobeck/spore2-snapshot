@@ -164,18 +164,29 @@
      their own circle. A finger is wider than a leaf: if no painted pixel is under it, a ring of up to FINGER_PX is tried,
      and only a shape that is really there can be taken, so a visibly different target is never chosen. */
   const FINGER_PX = 6;
+  /* UX01B-PICK-F1 (CLAUDE-R374): the walk goes front to back once, and a hit holds the point by its painted pixel when it has a
+     picture and by its own circle when it has none, so an animal or a hut drawn in front of a plant is picked where the eye
+     sees it. The ring is tried only after that walk misses, so it never takes a target that is plainly elsewhere. */
+  /* A hit with a picture holds the point where its ink is. An animal or a hut is drawn as a shape, not a picture, so it holds the
+     point inside its drawn shape's own circle. A plant or a fungus that carries no picture at this frame was not drawn this frame,
+     so it holds nothing: the eye cannot see it there, and it must never take a point from a plant that is painted. */
+  function holds(h, px, py) {
+    if (h.pic && h.pic.cv) return inked(h.pic, px, py);
+    if (h.kind === 'animal' || h.kind === 'town') return Math.hypot(px - h.x, py - h.y) <= h.r;
+    return false;
+  }
   function inked(pic, px, py) {
     const X = px - pic.x, Y = py - pic.y, k = pic.k || 0;
     const lx = Math.floor(X - k * Y + pic.ox), ly = Math.floor(Y + pic.oy);
     if (lx < 0 || ly < 0 || lx >= pic.cv.width || ly >= pic.cv.height) return false;
     try { return pic.cv.getContext('2d').getImageData(lx, ly, 1, 1).data[3] > 8; } catch (e) { return true; }
   }
-  function painted(px, py) { for (let i = lastHits.length - 1; i >= 0; i--) { const h = lastHits[i]; if (h.pic && h.pic.cv && inked(h.pic, px, py)) return h; } return null; }
+  function painted(px, py) { for (let i = lastHits.length - 1; i >= 0; i--) { const h = lastHits[i]; if (holds(h, px, py)) return h; } return null; }
   /** What was drawn at a point (screen pixels of the canvas): the front-most thing whose drawn area holds it, or null. */
   function hit(px, py) {
     const direct = painted(px, py); if (direct) return direct;
     for (let rad = 2; rad <= FINGER_PX; rad += 2) for (let a = 0; a < 8; a++) { const q = painted(px + Math.cos(a * 0.7854) * rad, py + Math.sin(a * 0.7854) * rad); if (q) return q; }
-    let best = null, bd = Infinity; for (let i = lastHits.length - 1; i >= 0; i--) { const h = lastHits[i]; if (h.pic && h.pic.cv) continue; const d = Math.hypot(px - h.x, py - h.y); if (d <= h.r && d / h.r < bd) { bd = d / h.r; best = h; } } return best;
+    return null;
   }
   const api = { draw, sideCreature, vary, hit, hits: () => lastHits, repaints: () => caches.repaints || 0 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Ground = api;
