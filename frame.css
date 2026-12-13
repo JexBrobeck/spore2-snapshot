@@ -640,7 +640,7 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
 
 .desk-notes { display: none; }
 @media (min-width: 900px) and (min-height: 521px) {
-  #stage:not(.ls-phone) .fr-banners { display: none; }
+  .desk-history:not(:popover-open) { display: none; }
   .fr-crumbs [data-cr="planet"]::before { content: "Planet · "; color: var(--muted); }
   #stage:not(.sheet-open):not(.sysview) #advice.fr-advice {
     display: grid; grid-template-columns: minmax(0,1fr) max-content; gap: 5px 14px;
