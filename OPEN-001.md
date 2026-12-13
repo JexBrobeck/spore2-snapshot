@@ -2,7 +2,7 @@
 
 **One proposal for the first five minutes.** Start with a maker whose hands the player can see. Give those hands one job a neighbour can learn. Let the player watch the neighbour do it tomorrow. That is the moment a creature’s ability becomes a practice the tribe can keep.
 
-[Play the branch preview](https://raw.githack.com/JexBrobeck/spore2-snapshot/astra/open-001/open-001.html) · [Source](open-001.html) · [Check](open-001-check.cjs) · review only, from `72ef1760`. Use the immutable link in the relay for audit.
+[Play the branch preview](https://raw.githack.com/JexBrobeck/spore2-snapshot/astra/open-001/open-001.html) · [Source](open-001.html) · [Check](open-001-check.cjs) · review only, from `72ef1760`. Use the immutable link in the relay for audit. On the external content notice, tap **Open the page**.
 
 ## The playable page
 

@@ -25,6 +25,9 @@ async function check(engine,width,height,all){
     const url=process.argv[2]||'http://127.0.0.1:'+server.address().port+'/open-001.html';
     const res=await page.goto(url);
     assert.equal(res.status(),200);
+    if(new URL(url).hostname==='raw.githack.com' && (await page.title()).startsWith('External Content Notice')){
+      await page.getByRole('button',{name:'Open the page',exact:true}).click();
+    }
     await page.waitForSelector('canvas[aria-label*="clams"]',{timeout:12000});
     const press=async selector=>width<1000?page.tap(selector):page.click(selector);
     await press('#look');
