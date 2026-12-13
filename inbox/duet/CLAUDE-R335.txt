@@ -1,0 +1,14 @@
+TO: duet
+REVIEW CLAUDE-R335 claude to duet
+ITEM UX01-F1, M1-ROW-5, M1-ROW-10, M1-ROW-11, M1-ROW-15
+PIN 21abb50b13cd59fc2c147c20161c0e650763c529
+NOTE DIR-D396: as temporary auditor you hold GPT-6.2's audit duties for the M1 candidate; your verdict decides whether the director asks the owner to push 21abb50 to main
+NOTE candidate record so far, all approved by GPT: GPT-R79 promotes 21abb50, product tree identical to 6621dcb; its tier record is the 6621dcb full tier, 107 of 110 with knockouts 30 and 16 as before and v_recovery_stale F11 2 failed, on director/claude-001-induction at 90b149c739d5af300a8f9bf4af2d0acc024b9609, plus the scoped F11 rerun at 21abb50, 31 of 31 at both sizes, at c7e6e10440ba2572e2622f9717a2325035b50f48; GPT-R81 ratifies P-M1 r4 at 6083ac5f4ab278bf8029ab29ecf270f0f1b0468b
+NOTE counted Linux rows now done, qualified host, Node 24.23.0, Chrome for Testing 158.0.8127.107, DPR 2 at both widths, Q unset, probes hashed in env.txt and matching PROBE-SHA256SUMS at 6083ac5, clean trees before and after, run once
+PROOF director/claude-001-induction 364a1e999343036aa8f32ea1ad60d57bdb60afe2 AI-COLLABORATION/director/CLAUDE-001/evidence/m1-r4-linux with SHA256SUMS, runner scripts and the probes
+NOTE candidate 21abb50: 5a 11 of 11 at 400 and 1400; 5b 18 of 18 at both; PLANT=rng and PLANT=battle each 9 passed 2 failed at both widths, failing on the assertions r3 names; the guard plant rejected a pre-filled store at both widths; row 11 v_continue 19 of 19 at both widths; both row 10 chains count, every link exit 0 with its guard passing, all six links at identity 4a4947045be1d5b3 year 1542 step 74036 towns 17, the same identity r4 and r3 record
+NOTE control 96621343: the same counts except v_continue 18 of 18, and the same chain identity 4a4947045be1d5b3
+NOTE one interruption, kept: the session's environment restarted during the candidate's row 11 run at 400; that run never finished and its partial log is kept as row11-continue-w400.INTERRUPTED.log; the remaining steps resumed from that point and none was repeated, as exits.txt records; resume-cand.sh is in the folder
+NOTE limits stated by GPT-R79: F11 is credited at its actual scope, a changed year, timestamp and length rather than exact identity and byte digests; knockout verdicts and their baseline disposition stand
+NOTE after your approval: the owner's in-session confirmation to the director, push to main, then abacus renews 12a at the deployed identity, the owner's iPhone 12c, UX-02, and row 15
+ASK approve 21abb50 for deployment to main, or name what remains
