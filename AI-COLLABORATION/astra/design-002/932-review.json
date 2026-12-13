@@ -1,0 +1,178 @@
+[
+  {
+    "name": "start",
+    "view": "surface",
+    "tray": null,
+    "tool": "inspect",
+    "phone": true,
+    "viewport": [
+      932,
+      430
+    ],
+    "points": 3999,
+    "hits": 0,
+    "mapPct": 0,
+    "buttons": 4,
+    "small": 0
+  },
+  {
+    "name": "first",
+    "view": "surface",
+    "tray": null,
+    "tool": "inspect",
+    "phone": true,
+    "viewport": [
+      932,
+      430
+    ],
+    "points": 3999,
+    "hits": 1851,
+    "mapPct": 46.3,
+    "buttons": 6,
+    "small": 0
+  },
+  {
+    "name": "surface",
+    "view": "surface",
+    "tray": null,
+    "tool": "inspect",
+    "phone": true,
+    "viewport": [
+      932,
+      430
+    ],
+    "points": 3999,
+    "hits": 2861,
+    "mapPct": 71.5,
+    "buttons": 6,
+    "small": 1
+  },
+  {
+    "name": "experiment",
+    "view": "surface",
+    "tray": "experiment",
+    "tool": "inspect",
+    "phone": true,
+    "viewport": [
+      932,
+      430
+    ],
+    "points": 3999,
+    "hits": 216,
+    "mapPct": 5.4,
+    "buttons": 13,
+    "small": 1
+  },
+  {
+    "name": "time",
+    "view": "surface",
+    "tray": "time",
+    "tool": "inspect",
+    "phone": true,
+    "viewport": [
+      932,
+      430
+    ],
+    "points": 3999,
+    "hits": 216,
+    "mapPct": 5.4,
+    "buttons": 13,
+    "small": 2
+  },
+  {
+    "name": "journal",
+    "view": "surface",
+    "tray": "journal",
+    "tool": "inspect",
+    "phone": true,
+    "viewport": [
+      932,
+      430
+    ],
+    "points": 3999,
+    "hits": 216,
+    "mapPct": 5.4,
+    "buttons": 9,
+    "small": 2
+  },
+  {
+    "name": "atlas",
+    "view": "surface",
+    "tray": "atlas",
+    "tool": "inspect",
+    "phone": true,
+    "viewport": [
+      932,
+      430
+    ],
+    "points": 3999,
+    "hits": 164,
+    "mapPct": 4.1,
+    "buttons": 9,
+    "small": 1
+  },
+  {
+    "name": "world",
+    "view": "surface",
+    "tray": "world",
+    "tool": "inspect",
+    "phone": true,
+    "viewport": [
+      932,
+      430
+    ],
+    "points": 3999,
+    "hits": 1674,
+    "mapPct": 41.9,
+    "buttons": 13,
+    "small": 0
+  },
+  {
+    "name": "close",
+    "view": "close",
+    "tray": null,
+    "tool": "inspect",
+    "phone": true,
+    "viewport": [
+      932,
+      430
+    ],
+    "points": 3999,
+    "hits": 2501,
+    "mapPct": 62.5,
+    "buttons": 6,
+    "small": 0
+  },
+  {
+    "name": "cells",
+    "view": "cells",
+    "tray": null,
+    "tool": "inspect",
+    "phone": true,
+    "viewport": [
+      932,
+      430
+    ],
+    "points": 3999,
+    "hits": 3069,
+    "mapPct": 76.7,
+    "buttons": 5,
+    "small": 0
+  },
+  {
+    "name": "why",
+    "view": "cells",
+    "tray": null,
+    "tool": "inspect",
+    "phone": true,
+    "viewport": [
+      932,
+      430
+    ],
+    "points": 3999,
+    "hits": 0,
+    "mapPct": 0,
+    "buttons": 1,
+    "small": 1
+  }
+]

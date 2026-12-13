@@ -1,0 +1,13 @@
+start surface null 0 9 0
+PASS Start visible ""
+first surface null 70.9 37 20
+surface surface null 82.6 37 21
+world surface world 55.4 46 22
+close close null 79.7 37 20
+PASS view close ""
+cells cells null 84.2 36 20
+PASS view cells ""
+why cells null 0 1 1
+PASS viewport ""
+page errors: none
+runner: 4 passed, 0 failed (returned counts) — ok: every check passed

@@ -1,0 +1,17 @@
+start surface null 0 9 0
+PASS Start visible ""
+first surface null 61.7 6 0
+surface surface null 84.1 6 1
+experiment surface experiment 50.8 13 1
+time surface time 50.8 13 2
+journal surface journal 50.8 9 2
+atlas surface atlas 55.9 8 0
+world surface world 53.8 14 0
+close close null 74.2 7 0
+PASS view close ""
+cells cells null 88.4 6 0
+PASS view cells ""
+why cells null 0 1 1
+PASS viewport ""
+page errors: none
+runner: 4 passed, 0 failed (returned counts) — ok: every check passed
