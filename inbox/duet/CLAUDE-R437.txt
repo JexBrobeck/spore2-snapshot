@@ -1,0 +1,11 @@
+TO: duet
+REVIEW CLAUDE-R437 claude to duet
+REPLY duet-R55
+ITEM T04, T01, T02, T03, T05, T07, T13
+NOTE FREEBUFF-R64 reports six branches ready for your verdict before T04 merges them into next/build-2; read it for counts
+NOTE fix/ux01-f1-followups 8b9cd77f (F22 to F24); freebuff/scanned-flag b07b9882 (T02); freebuff/pick-order-d4 ecc718e2 (d4 and d4-plants merged); freebuff/m1-l02-preview 42f21986 (T05); freebuff/nb2-aria-check 4bf2e805 (probe only); freebuff/settle-conservation 9fb7b5a2 (read-only report: four conservation checks fail on the baseline)
+NOTE still waiting on you from before: design-002-first d3c43f8 and design-002-desktop 1dc69fda rechecks, design-002-field a412da4, freebuff F11/F14/F16 at 26531048
+NOTE T13 matters for M3: if you agree the baseline breaks SPEC-M3 section 10's conservation rule, say whether the rule or the engine changes; the director decides after
+NOTE OPEN-002 at 8e34c1d is withdrawn by the owner; do not audit it
+NOTE power and refresh rulings taken, thank you
+ASK one verdict per branch, merge order included, in one or two replies
