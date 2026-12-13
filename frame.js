@@ -77,7 +77,7 @@
   // deep time: one button that steps through Off, 100, 10,000, 1 million (the old buttons stay, hidden, and do the work)
   const geoRow = $('geoRow'), dt = el('button', 'fr-dt'); dt.id = 'frdt'; dt.type = 'button';
   const geoBtns = () => [...geoRow.querySelectorAll('button[data-g]')];
-  const dtLabel = () => { const b = geoBtns().find(x => x.getAttribute('aria-pressed') === 'true'); const t = b ? b.textContent.trim() : 'Off'; dt.innerHTML = '<small>Deep time</small>' + (t === 'Off' ? 'Off' : t + ' yr'); dt.setAttribute('aria-label', 'Deep time: ' + (t === 'Off' ? 'off' : t + ' years a step') + '. Tap for the next speed.'); };
+  const dtLabel = () => { const b = geoBtns().find(x => x.getAttribute('aria-pressed') === 'true'); const t = b ? b.textContent.trim() : 'Off'; dt.innerHTML = '<small>Deep time</small>' + (t === 'Off' ? 'Off' : t + ' yr per step'); dt.setAttribute('aria-label', 'Deep time: ' + (t === 'Off' ? 'off' : t + ' years per step') + '. Tap for the next speed.'); };
   dt.addEventListener('click', () => { const bs = geoBtns(), i = bs.findIndex(x => x.getAttribute('aria-pressed') === 'true'); const nb = bs[(i + 1) % bs.length]; setTimeout(() => { nb.click(); dtLabel(); }, 0); /* deferred: the tap's own repeat click is dropped first, so a nested click would be swallowed */ });
   new MutationObserver(dtLabel).observe(geoRow, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] }); dtLabel();
   mid.appendChild(dt);
@@ -99,12 +99,19 @@
   setCollapsed(timeCollapsed);
   tc.addEventListener('click', () => setCollapsed(!stage.classList.contains('time-collapsed')));
   mid.appendChild(tc);
+  const totals = el('div', 'ls-clock-totals');
   const badge = el('div', 'fr-pausebadge'); badge.hidden = true; stage.appendChild(badge);
   const fingerBusy = () => !!(window.__fingerBusy && window.__fingerBusy());
   setInterval(() => {
     if (fingerBusy()) return;
     const C = window.Clock, P = window.__planet; if (!C || !P) return; const v = __sys().view, playingNow = $('play').getAttribute('aria-pressed') === 'true';
-    const waits = v === 'close' ? 'Planet paused while you watch' : v === 'cells' ? 'Planet paused: the cell stage runs on its own time' : v === 'battle' ? 'Planet paused for the battle' : '';
+    const cells = v === 'cells' && playingNow && typeof cellStage !== 'undefined' && cellStage;
+    const cellLabel = cells ? 'Planet paused · Cells running' : 'Planet paused · Cells paused';
+    const clockText = 'World year ' + Math.round(P.year).toLocaleString() +
+      '\nGeological time elapsed ' + Math.round(P.geoYears || 0).toLocaleString() + ' years' +
+      (v === 'cells' ? '\n' + cellLabel : '');
+    if (totals.textContent !== clockText) totals.textContent = clockText;
+    const waits = v === 'close' ? 'Planet paused while you watch' : v === 'cells' ? cellLabel : v === 'battle' ? 'Planet paused for the battle' : '';
     badge.hidden = !waits; badge.textContent = waits;
     if (!playingNow || waits) { rate.textContent = playingNow ? '' : 'Paused'; rate.className = 'fr-rate'; return; }
     const r = C.reached(), ypm = C.yearsPerMinute(P.p.geo), yr = ypm >= 100 ? Math.round(ypm).toLocaleString() : ypm.toFixed(ypm < 10 ? 1 : 0);
@@ -616,15 +623,33 @@
     if (e.sub) return Story.show(e.sub, e.text);
     if (e.lid !== undefined && e.lid !== null && Story.whyById) return Story.whyById(e.lid, e.text, e.sub && e.sub.w);
     return Story.showUnrecorded(e.text); });
+  // A Journal jump follows only a current, world-qualified ledger identity.
+  window.__journalFromWhy = sub => {
+    if (!stage.classList.contains('ls-phone')) return;
+    if (openName() !== 'journal') setTray('journal');
+    jIngest();
+    const same = sub && sub.type === 'event' && sub.w != null && sub.w === wOf() && sub.w === jWorld;
+    const entry = same && jLog.find(e => e.sub && e.sub.w === sub.w && e.lid === sub.id);
+    const row = entry && [...jList.children].find(li => li.dataset.j === entry.id);
+    if (row) {
+      row.scrollIntoView({block:'nearest'});
+      row.querySelector('.ls-why').focus({preventScroll:true});
+    } else {
+      TRAY.journal.body.scrollTop = 0;
+      TRAY.journal.el.focus({preventScroll:true});
+    }
+  };
   // one tray at a time, and the opener gets focus back when it closes
   let openerEl = null;
   const openName = () => (!sheet.hidden ? 'world' : (Object.keys(TRAY).find(k => !TRAY[k].el.hidden) || null));
+  let toolAnchor = null;
   function setTray(name, from) {
     const cur = openName(), next = name && name === cur ? null : name;
     if (['journal', 'time', 'atlas', 'world'].includes(next)) restInspect();
     if (next !== 'world' && !sheet.hidden) sheetOpen(null);
     for (const k of Object.keys(TRAY)) if (k !== next) TRAY[k].el.hidden = true;
     for (const k of Object.keys(dockBtns)) dockBtns[k].setAttribute('aria-expanded', String(k === next));
+    toolAnchor = null;
     if (next && next !== 'world') { openerEl = from || document.activeElement; const t = TRAY[next]; t.el.hidden = false; t.el.classList.remove('expanded'); t.grow.setAttribute('aria-expanded', 'false');
       if (next === 'journal') { paintJournal(); dockBtns.journal.dataset.dot = '0'; }
       t.el.scrollTop = 0; t.body.scrollTop = 0;
@@ -723,7 +748,7 @@
     if (leg.parentElement !== t) t.appendChild(leg);
   }
   function placeAll() {
-    into(mid, TRAY.time.body); into(rail, TRAY.time.body);
+    TRAY.time.body.prepend(totals); into(mid, TRAY.time.body); into(rail, TRAY.time.body);
     into(adv, TRAY.journal.body); TRAY.journal.body.appendChild(jList);
     into(viewsEl(), TRAY.atlas.body); into(layBtn, TRAY.atlas.body); into(layBox, TRAY.atlas.body);
     into(mini, TRAY.atlas.body); into($('camctl'), TRAY.atlas.body); placeLegend();
@@ -762,10 +787,39 @@
   try { lsMQ.addEventListener('change', applyMode); } catch (e) { lsMQ.addListener(applyMode); }
   /* UX01-F5-F4: a rotation or a resize re-evaluates the shell and the picture, not only the moment the media query crosses a
      band: a phone turned from 430 by 932 to 932 by 430 keeps the shell and must lay its trays out again. */
-  let relayout = 0;
-  const onResize = () => { clearTimeout(relayout); relayout = setTimeout(() => { applyMode(); if (window.__fit) window.__fit(); paintTop(); placeLegend(); }, 80); };
+  // Preserve the first visible Experiment tool, including a partially visible row.
+  // Ignore the browser's own scroll when a resize briefly clamps the tray to zero.
+  const toolBody = TRAY.experiment.body;
+  let relayout = 0, lastWidth = innerWidth, lastHeight = innerHeight;
+  function captureToolAnchor() {
+    if (relayout || innerWidth !== lastWidth || innerHeight !== lastHeight || openName() !== 'experiment') return;
+    const top = toolBody.getBoundingClientRect().top;
+    const item = [...toolBody.querySelectorAll('[data-ftool], #tools button')].find(b => {
+      const r = b.getBoundingClientRect();
+      return r.height && r.bottom > top;
+    });
+    toolAnchor = item ? { item, offset: item.getBoundingClientRect().top - top } : null;
+  }
+  toolBody.addEventListener('scroll', captureToolAnchor, {passive:true});
+  const onResize = () => {
+    clearTimeout(relayout);
+    relayout = setTimeout(() => {
+      applyMode(); if (window.__fit) window.__fit(); paintTop(); placeLegend();
+      lastWidth = innerWidth; lastHeight = innerHeight;
+      if (toolAnchor && openName() === 'experiment' && toolAnchor.item.offsetHeight) {
+        const delta = toolAnchor.item.getBoundingClientRect().top - toolBody.getBoundingClientRect().top;
+        toolBody.scrollTop += delta - toolAnchor.offset;
+      }
+      relayout = 0;
+    }, 80);
+  };
   window.addEventListener('resize', onResize);
-  window.addEventListener('orientationchange', onResize);
+  window.addEventListener('orientationchange', () => {
+    // The last scroll may still be queued. Read the old viewport synchronously
+    // before resize clamps the tray. A late event must not replace the saved row.
+    captureToolAnchor();
+    onResize();
+  }, {capture:true});
   /* A-4/A-7/A-8 (AUD-D237): the Place tray offers the legacy tools in the place's own context. Opening them changes
      which tray is showing and nothing else — no tool is armed, nothing is applied, no energy is spent, and the
      selected place stays the selection. It is appended after the tray's own content so a browse never lands on it first. */

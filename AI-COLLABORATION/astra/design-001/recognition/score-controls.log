@@ -1,0 +1,10 @@
+PASS coverage, direction, movement, uncertainty and order
+PASS rejection missing
+PASS rejection duplicate
+PASS rejection metadata
+PASS rejection freeText
+PASS rejection key
+PASS rejection mark
+PASS rejection reflection
+PASS rejection size
+PASS synthetic browser export to scorer, 18 paired conditions, fixed first-option responses

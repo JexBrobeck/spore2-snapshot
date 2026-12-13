@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field study · Movement</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:660px;background:#101e27;color:#f6f3de;font:16px/1.45 system-ui;padding:18px}
+header{display:flex;justify-content:space-between;color:#85e0cc;letter-spacing:.12em;font:bold 12px system-ui}
+h1{font:normal 28px Georgia;margin:15px 0}figure{display:grid;place-items:center;height:144px;margin:12px 0;background:#223844;border-radius:16px;overflow:hidden}
+fieldset{border:0;margin:12px 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}legend{margin-bottom:6px}
+label,button,a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 11px;background:#284654;color:inherit;border:1px solid #446373;border-radius:10px;cursor:pointer;font:inherit}
+label:has(:checked),button,a{background:#92ebcc;color:#10232d}input{accent-color:#143744}button{width:100%;font-weight:bold}
+small{color:#bbcbd1}input[type=range]{width:100%;height:36px}select{padding:10px;font:inherit;border-radius:8px} [hidden]{display:none}
+</style>
+<header>FIELD STUDY <span id="counter"></span></header>
+<h1 id="title">Read the silhouette</h1>
+<small id="hint">Use your usual screen size. Choose Unsure whenever the shape is unclear.</small>
+<figure><canvas></canvas></figure>
+<form></form>
+<section hidden><select aria-label="Specimen"><option>Walker</option><option>Swimmer</option></select>
+<p>Turn the specimen<input aria-label="Turn" type="range" max="360" value="18"></p>
+<p>Distance travelled<input aria-label="Distance" type="range" max="240" value="0"></p></section>
+<script src="../../../../vis3d-surface-core.js"></script>
+<script type="module">
+import {T,models,pose} from './specimens.js'
+const q=s=>document.querySelector(s),studio=location.hash==='#studio'
+const renderer=new T.WebGLRenderer({canvas:q('canvas'),antialias:true,alpha:true,preserveDrawingBuffer:true})
+renderer.setPixelRatio(Math.min(3,devicePixelRatio))
+const scene=new T.Scene(),key=new T.DirectionalLight(0xffefd2,2.2),pivot=new T.Group()
+key.position.set(3,6,4)
+scene.add(pivot,key,new T.HemisphereLight(0xfffbea,0xb5b7ca,1.7))
+const bounds=models.map(m=>new T.Box3().setFromObject(m))
+function draw({i,side,size,flip}){
+ const m=models[i],b=bounds[i],span=b.max.x-b.min.x
+ const dim=studio?Math.min(560,q('figure').clientWidth):size
+ renderer.setSize(dim,dim)
+ const scale=span*(studio?.68:.5)
+ const cam=new T.OrthographicCamera(-scale,scale,scale,-scale,.01,50)
+ if(studio){
+   const angle=Number(q('[aria-label=Turn]').value)*Math.PI/180
+   cam.position.set(8*Math.sin(angle),3,8*Math.cos(angle))
+   pose(m,+q('[aria-label=Distance]').value/100)
+ }else if(side===2){cam.position.set(0,8,0);cam.up.set(0,0,-1)}
+ else cam.position.set(0,0,side?-8:8)
+ cam.lookAt(0,0,0)
+ m.position.copy(b.getCenter(new T.Vector3())).negate()
+ pivot.clear();pivot.add(m)
+ q('canvas').style.transform=flip?'scaleX(-1)':'none'
+ renderer.render(scene,cam)
+}
+const form=q('form')
+if(studio){
+ q('#title').textContent='Movement studies'
+ q('#hint').textContent='Drag to inspect the shape and advance the pose. Stop to hold it still.'
+ q('section').hidden=false
+ q('figure').style.cssText='height:min(76vw,390px);grid-template-rows:minmax(0,1fr)'
+ const paint=()=>draw({i:q('select').selectedIndex+2})
+ q('section').oninput=paint;window.onresize=paint;paint()
+}else{
+ const trials=[],answers=[]
+ for(let i=0;i<4;i++)for(let side=0;side<3;side++)for(const size of [24,48,96]){
+   const flip=Math.random()<.5
+   trials.push({i,side,size,flip})
+ }
+ for(let n=trials.length;n>1;n--){
+   const j=Math.floor(Math.random()*n)
+   ;[trials[n-1],trials[j]]=[trials[j],trials[n-1]]
+ }
+ const prompts=[['Which end leads?','Left','Right'],['How does it move?','Walk','Swim','Fly'],['Which feature stands out?','Beak','Dorsal fin','Horns']]
+ form.innerHTML=prompts.map(([p,...opts],i)=>'<fieldset><legend>'+p+'</legend>'+[...opts,'Unsure'].map(o=>'<label><input type="radio" required name="q'+i+'" value="'+o+'">'+o+'</label>').join('')+'</fieldset>').join('')+'<button>Next specimen</button>'
+ function next(){
+   const n=answers.length
+   q('#counter').textContent=(n+1)+' / 36'
+   form.reset();draw(trials[n]);window.scrollTo(0,0)
+   if(n===35)q('button').textContent='Finish study'
+ }
+ form.onsubmit=e=>{
+   e.preventDefault()
+   const t=trials[answers.length],{i,side,flip}=t
+   const expected=[(side===1)!==flip?'Left':'Right',i%2?'Swim':'Walk',i%2?'Dorsal fin':'Beak']
+   const values=[...new FormData(form).values()]
+   answers.push({...t,values,expected,score:values.map((a,j)=>a==='Unsure'?'unsure':a===expected[j]?'correct':'wrong')})
+   if(answers.length<36)return next()
+   q('figure').hidden=true
+   q('#title').textContent='Study complete'
+   q('#hint').textContent='Save your answers locally. Nothing has been sent.'
+   form.innerHTML='<a download="field-study.json">Save answers</a>'
+   q('a').href=URL.createObjectURL(new Blob([JSON.stringify(answers)],{type:'application/json'}))
+ }
+ next()
+}
+</script></html>

@@ -1,0 +1,6 @@
+PASS matching lead
+PASS distinct escaped lead
+PASS observation owns one heading
+PASS no lead or observation
+page errors: none
+runner: 4 passed, 0 failed (returned counts) — ok: every check passed
