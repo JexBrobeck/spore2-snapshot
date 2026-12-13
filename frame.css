@@ -637,3 +637,27 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
 }
 .st-card h4 { margin: 14px 0 6px; }
 .st-card .st-journal { min-height: 44px; padding: 6px 14px; }
+
+.desk-notes { display: none; }
+@media (min-width: 900px) and (min-height: 521px) {
+  #stage:not(.ls-phone) .fr-banners { display: none; }
+  .fr-crumbs [data-cr="planet"]::before { content: "Planet · "; color: var(--muted); }
+  #stage:not(.sheet-open):not(.sysview) #advice.fr-advice {
+    display: grid; grid-template-columns: minmax(0,1fr) max-content; gap: 5px 14px;
+    border-left: 4px solid var(--accent) !important; padding: 12px !important;
+    line-height: 1.4 !important; font-size: 14px !important; box-sizing: border-box;
+    max-height: 34vh !important; overflow-y: auto; background: var(--panel) !important;
+  }
+  #advice > b { color: var(--accent); text-transform: uppercase; letter-spacing: .08em; }
+  #advicetext { grid-column: 1; overflow-wrap: anywhere; }
+  #advice .fr-advice-why, #advice .desk-notes {
+    display: block; position: static; grid-column: 2; min-height: 36px; align-self: start;
+  }
+  #advice .fr-advice-why { grid-row: 1; }
+  #advice .desk-notes { grid-row: 2; }
+  #advice button:focus-visible, .desk-history button:focus-visible { outline: 2px solid var(--accent); }
+}
+.desk-history { margin: auto; width: min(520px,85vw); max-height: 65vh; overflow: auto;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.desk-history li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.desk-history li > * + * { margin-left: 8px; }

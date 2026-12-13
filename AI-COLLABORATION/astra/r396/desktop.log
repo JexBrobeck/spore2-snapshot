@@ -1,0 +1,15 @@
+PASS #welcomeok ""
+PASS 1400 separate columns {"text":{"x":24,"y":200,"width":241.40625,"height":170.0625},"b":{"x":279.40625,"y":159,"width":95.59375,"height":36}}
+PASS 1400 world and planet ""
+PASS 1400 quiet map ""
+PASS 1400 Why to Journal ""
+PASS 1400 retained notice ""
+PASS 1400 focus return ""
+PASS 1280 separate columns {"text":{"x":24,"y":200,"width":241.40625,"height":170.0625},"b":{"x":279.40625,"y":159,"width":95.59375,"height":36}}
+PASS 1280 world and planet ""
+PASS 1280 quiet map ""
+PASS 1280 Why to Journal ""
+PASS 1280 retained notice ""
+PASS 1280 focus return ""
+page errors: none
+runner: 13 passed, 0 failed (returned counts) — ok: every check passed

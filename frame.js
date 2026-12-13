@@ -65,7 +65,11 @@
   const top = el('div', 'fr-top'); stage.appendChild(top);
   const left = el('div', 'fr-status'); top.appendChild(left);
   left.appendChild($('hud'));
-  const hdr = document.querySelector('main > header'); if (hdr) left.appendChild(hdr);
+  const hdr = document.querySelector('main > header'); if (hdr) {
+    left.appendChild(hdr);
+    const title = hdr.querySelector('h1');
+    if (title?.firstChild?.nodeType === 3) title.firstChild.textContent = 'World status ';
+  }
   const mid = el('div', 'fr-time'); top.appendChild(mid);
   mid.appendChild($('play')); mid.appendChild($('fast')); $('fast').hidden = true; // the old button stays for code that clicks it; the speed menu replaces it on screen
   // speed menu: x1 (12 s a year), x4, x16, x64 — one clock for every device (build 52)
@@ -477,7 +481,7 @@
     /* DIR-D266 D: a replacement world starts with a clean Journal and an empty banner queue. Nothing shown or queued for
        the old world keeps an id that could resolve against the new world's ledger, where that number names another event. */
     jLog.length = 0; jSeeded = false; jSeen.clear(); jWorld = null; queue.length = 0; lastText = ''; if (dockBtns.journal) dockBtns.journal.dataset.dot = '0';
-    if (openName() === 'journal') paintJournal(); } }, 1000);
+    if (openName() === 'journal' || historyPanel.contains(jList)) paintJournal(); } }, 1000);
 
   // ---------- LAYOUT-SHELL-001 step 2: the permanent screen, the dock and the trays ----------
   /* SPEC-PHONE-LAYOUT-003 A1–A2 on a phone (≤520 px): the planet, one top line, one dock, and one tray at a
@@ -541,6 +545,31 @@
   const hudEl = $('hud');
   // the Journal's list: the Next advice above (the advice element itself), then what was shown, newest first
   const jList = el('ol', 'ls-jlist'); jList.id = 'ls-journal-list'; TRAY.journal.body.appendChild(jList);
+  // One Journal list and one set of world-qualified Why handlers across breakpoints.
+  const notes = el('button', 'desk-notes', 'Journal');
+  notes.type = 'button';
+  const historyPanel = el('section','desk-history');
+  historyPanel.id = 'desk-history';
+  historyPanel.setAttribute('aria-label','Journal');
+  historyPanel.setAttribute('popover','auto');
+  notes.setAttribute('popovertarget',historyPanel.id);
+  notes.addEventListener('click',e=>e.stopPropagation());
+  adv.appendChild(notes);
+  stage.appendChild(historyPanel);
+  const done = el('button','','Close Journal');
+  done.type = 'button';
+  historyPanel.appendChild(done);
+  done.onclick = () => historyPanel.hidePopover();
+  historyPanel.addEventListener('beforetoggle',e=>{
+    if (e.newState === 'open') {
+      paintJournal();
+      historyPanel.appendChild(jList);
+    } else TRAY.journal.body.appendChild(jList);
+  });
+  jList.addEventListener('click',e=>{
+    if (historyPanel.contains(jList) && e.target.closest('li[data-j]')) historyPanel.hidePopover();
+  });
+  PHONE_MQ.addEventListener('change',()=>{ if (historyPanel.matches(':popover-open')) historyPanel.hidePopover(); });
   let jSeq = 0; const jLog = [];
   /* DIR-D269 R05: after the first seed the Journal keeps reading the cause ledger. The cursor is presentation-local — the
      world-qualified ids it has already shown — so a record appears exactly once whether the tray is open or closed, and a
