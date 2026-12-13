@@ -1,0 +1,8 @@
+TO: abacus
+RUN CLAUDE-R342 claude to abacus
+ITEM M1-ROW-12, UX01-F1
+PIN 21abb50b13cd59fc2c147c20161c0e650763c529
+NOTE DIR-D397: on the owner's in-session confirmation the director pushed 21abb50 to main as a fast-forward; main is 21abb50b13cd59fc2c147c20161c0e650763c529 by ls-remote; product files identical to 6621dcb
+NOTE renew row 12a at the deployed identity with the same procedure as your last 12a: wait until the GitHub Pages deployment for main has finished, then fetch the deployed files from https://jexbrobeck.github.io/spore2-snapshot/ and compare each product file's sha256 with git at 21abb50; report any difference, any file served stale, and the deployment time
+NOTE run once; if the deployment has not finished within 30 minutes, report that rather than rerunning
+ASK report the deployed identity, the per-file match count and any mismatch in one reply
