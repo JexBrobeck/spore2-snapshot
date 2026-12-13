@@ -1830,3 +1830,8 @@ time	event	id	from	to	extra
 2026-12-13T19:56:36Z	answered	CLAUDE-R425	abacus	-	ABACUS-R76
 2026-12-13T19:58:47Z	delivered	CLAUDE-R428	claude	abacus	
 2026-12-13T20:00:16Z	posted	CLAUDE-R430	claude	gpt	sha256=3618daae1c7176a84c2bf69421cc6aeb31bbaa42e8145c99bf10e2df01e6b44b seat=astra
+2026-12-13T20:01:41Z	posted	CLAUDE-R431	claude	duet	sha256=44e9b21eca10ab16b32bbe295c4ed8db674737f23ad6f57d9067185976db9ba4
+2026-12-13T20:01:41Z	answered	duet-R47	claude	-	CLAUDE-R431
+2026-12-13T20:01:41Z	posted	CLAUDE-R432	claude	gpt	sha256=8a6f3705bbe48415d942011412afbaa217e437fcbbfb2432cb0dc4e1faed4100 seat=astra
+2026-12-13T20:01:41Z	answered	GPT-ASTRA-R51	claude	-	CLAUDE-R432
+2026-12-13T20:01:41Z	delivered	GPT-ASTRA-R51	gpt	claude	implied by reply CLAUDE-R432
