@@ -1,0 +1,21 @@
+PASS Boot settled and the store is empty before the probe applies its fixture (the successor auto-loads on page load) — {"settled":true,"records":0}
+PASS A war-torn world reaches a watchable battle — {"steps":0,"id":1}
+PASS The observed world reaches the same battle at the same step — {"control":{"steps":0,"id":1},"observed":{"steps":0,"id":1}}
+PASS Partial watch: the battle view opened and the fighters moved — {"view":"battle","moved":true}
+PASS Partial watch then leaving writes nothing (hash, RNG, energy, fightLog, battles, town events) — []
+PASS Full watch: a new replay ran to its end through the frame loop and finished — {"fresh":{"isNew":true,"unfinished":true,"t":0,"ok":true},"wait":{"end":"over","ms":104957},"over":true,"done":true,"shown":true,"diag":{"simTime":263,"states":{"pursue":53,"down":19,"fled":47,"line":1},"broke":1,"pursuitLeft":30,"frames":6298,"maxGapMs":37,"wallMs":104983,"vis":"visible","view":"battle","fast":false}}
+PASS The finished card calls the replay a reconstruction that writes nothing — "hting is replayed to end as the raid did, so the numbers who fall here are illustrative, not the record. Each soldier's courage comes from its people's evolved brain; its arms from its town's forge. You can only watch, and watching writes nothing to the world."
+PASS Full watch writes nothing — []
+PASS Watch again 1: a new replay of the same battle runs to its end — {"fresh":{"isNew":true,"unfinished":true,"t":0,"ok":true},"wait":{"end":"over","ms":63517},"over":true,"done":true,"diag":{"simTime":159,"states":{"fled":118,"down":2},"broke":1,"pursuitLeft":38,"frames":3814,"maxGapMs":30,"wallMs":63530,"vis":"visible","view":"battle","fast":false}}
+PASS Watch again 1 writes nothing — []
+PASS Watch again 2: a new replay of the same battle runs to its end — {"fresh":{"isNew":true,"unfinished":true,"t":0,"ok":true},"wait":{"end":"over","ms":59448},"over":true,"done":true,"diag":{"simTime":149,"states":{"down":7,"fled":53,"back":59,"line":1},"broke":0,"pursuitLeft":32,"frames":3570,"maxGapMs":29,"wallMs":59469,"vis":"visible","view":"battle","fast":false}}
+PASS Watch again 2 writes nothing — []
+PASS An unmatched replay says the recorded result stands — "Battle of Pelwymar Back to the mapHycoren (Gripper): about 124 fighters with stone-tipped spears and axes, led by Boazubtu of the house of Oaroas. standing 60, fallen 0, fleeing 0Pelwymar (Gripper): a"
+PASS After all exposures: still nothing written — []
+PASS Watched and never-watched worlds match after 48 more steps — {"control":"5f1e4652b3f1e48d","observed":"5f1e4652b3f1e48d"}
+PASS Negative control: with the old writes restored the replay still completes — {"over":true,"done":true}
+PASS Negative control: the purity check catches the old writes — ["whole","world","battles","events"]
+PASS Negative control (P-M1 r2 5b): the whole-save identity catches the old writes — ["whole","world","battles","events"]
+18 passed, 0 failed
+page errors: none
+runner: 18 passed, 0 failed (returned counts) — ok: every check passed

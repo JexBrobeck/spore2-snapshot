@@ -1,0 +1,4 @@
+PASS PLANTED: the guard must FAIL when the store already holds a record — {"settled":true,"records":1,"guardOk":false}
+planted run failed as it must
+page errors: none
+runner: 1 passed, 0 failed (returned counts) — ok: every check passed
