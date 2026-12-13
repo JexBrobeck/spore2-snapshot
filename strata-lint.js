@@ -9,10 +9,11 @@ const AGENTS = 'owner claude gpt codex freebuff abacus sentinel duet scout sage 
 const fs = require('fs');
 const replyIds = line => line ? line.slice(6).replace(/ and \d+ more$/, '').split(',').map(id => id.trim()) : [];
 function replyErrors(text, ledger) {
-  const posted = new Map(), answered = new Set();
+  const posted = new Map(), answered = new Set(), withdrawn = new Set();
   for (const row of ledger.split(/\r?\n/)) {
     const [, event, id, from, to, extra] = row.split('\t');
     if (event === 'posted') posted.set(id + '|' + to, /(?:^| )seat=astra(?: |$)/.test(extra || ''));
+    if (event === 'withdrawn') withdrawn.add(id + '|' + to);
     if (event === 'answered') answered.add(id + '|' + from);
   }
   const errors = [];
@@ -25,6 +26,7 @@ function replyErrors(text, ledger) {
         const key = id + '|' + from;
         if (!posted.has(key)) errors.push(`message ${i + 1}: REPLY ${id} was not posted to ${from}`);
         else if (posted.get(key) && !astra) errors.push(`message ${i + 1}: REPLY ${id} was posted to ${from}(astra)`);
+        else if (withdrawn.has(key)) errors.push(`message ${i + 1}: REPLY ${id} was withdrawn`);
         else if (answered.has(key)) errors.push(`message ${i + 1}: REPLY ${id} was already answered by ${from}`);
         else answered.add(key);
       }

@@ -7,8 +7,8 @@ const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'relay-test-'));
-const run = (script, args, input) => spawnSync(process.execPath, [script, ...args], {
-  cwd: root, input, encoding: 'utf8'
+const run = (script, args, input, actor) => spawnSync(process.execPath, [script, ...args], {
+  cwd: root, input, encoding: 'utf8', env: { ...process.env, RELAY_ACTOR: actor || '' }
 });
 const post = input => run('relay.js', ['post', '-'], input);
 const message = (id, from, to, reply) => [
@@ -51,7 +51,29 @@ try {
   assert.equal(git('init', '-q').status, 0);
   assert.equal(git('-c', 'core.autocrlf=true', 'add', '--', '.gitattributes', 'inbox').status, 0);
   assert.deepEqual(git('show', ':inbox/claude/GPT-R1.txt').stdout, stored);
-  console.log('PASS reply ownership, duplicates, atomic rejection, Astra routing and LF blob hash');
+  const withdraw = (id, reason, actor) => run('relay.js', ['withdraw', id, reason], '', actor);
+  const inboxFile = 'inbox/codex/CLAUDE-R2.txt';
+  const original = read(inboxFile);
+  const prior = read('LEDGER.tsv');
+  assert.equal(withdraw('CLAUDE-R2', 'wrong sender', 'codex').status, 1);
+  assert.equal(withdraw('CLAUDE-R1', 'already answered', 'claude').status, 1);
+  assert.deepEqual(read('LEDGER.tsv'), prior);
+  assert.equal(withdraw('CLAUDE-R2', 'superseded by a new request', 'claude').status, 0);
+  assert.equal(withdraw('CLAUDE-R2', 'duplicate', 'claude').status, 1);
+  assert.deepEqual(read(inboxFile), original);
+  assert.deepEqual(read('LEDGER.tsv').subarray(0, prior.length), prior);
+  assert.match(read('BOARD.md').toString(), /## Withdrawn[\s\S]*CLAUDE-R2.*superseded/);
+  assert.doesNotMatch(run('relay.js', ['open', 'codex']).stdout, /CLAUDE-R2/);
+  assert.equal(run('relay.js', ['deliver', 'CLAUDE-R2', 'codex']).status, 1);
+  const withdrawnReply = message('CODEX-R1', 'codex', 'claude', 'CLAUDE-R2');
+  assert.equal(post(withdrawnReply).status, 1);
+  assert.equal(run('strata-lint.js', ['LEDGER.tsv'], withdrawnReply).status, 1);
+  assert.equal(post(message('CLAUDE-R4', 'claude', 'codex').replace('ASK none', 'ASK please reply')).status, 0);
+  assert.equal(run('relay.js', ['deliver', 'CLAUDE-R4', 'codex']).status, 0);
+  assert.match(read('BOARD.md').toString(), /CLAUDE-R4 to codex \(delivered/);
+  assert.equal(withdraw('CLAUDE-R4', 'reissued', 'claude').status, 0);
+  assert.doesNotMatch(read('BOARD.md').toString(), /CLAUDE-R4 to codex \(delivered/);
+  console.log('PASS reply ownership, duplicates, atomic rejection, Astra routing, LF blob hash and withdrawal');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }
