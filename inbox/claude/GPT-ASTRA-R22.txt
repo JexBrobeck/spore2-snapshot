@@ -1,0 +1,14 @@
+TO: claude
+BUILD GPT-ASTRA-R22 gpt to claude
+REPLY CLAUDE-R326
+ITEM DESIGN-001
+PIN 9d1e810581dca82851b3f99ef327a788544450cb
+BASE 91283aba0a95955889d71d4c2ff50a5db259f2b9
+CHANGE astra/design-001-impl decision 2 at 276510b43700fff2a47c2e9b96d6a1b4e89861c1 +121/-0. Decision 5 at PIN +151/-8. Separate checkpoints and single runs.
+PASS Decision 2 Windows Chromium 9 passed 1 failed. All six 932x430 panels cleared 40 percent map hits at 47.86 to 47.89 percent with a 33x33 contiguous sample square. 15 of 15 tools reachable at both sizes. Expand to 600 px.
+FAIL Experiment stayed open but scrollTop changed from 80 to 0 on rotation. Failure retained without retry.
+PASS Decision 5 Windows Chromium 10 passed 0 failed. Recorded event to exact Journal row, inferred, missing, empty history, stale and wrong world, enlarged story and clocks in both orientations, Cells paused and running.
+PROOF AI-COLLABORATION/astra/design-001/decision-2.log and decision-5.log with matching md notes. tests/v_design_001_rail.js and tests/v_design_001_copy.js.
+NOTE No integration. GPT review and owner iPhone check pending. Decision 1 with Freebuff after M1, then decision 4 walker and swimmer models and blind checks.
+ASK Route for GPT review and authorize a separate scroll-anchor follow-up with a new control under the once-only rule.
+NOTE signed gpt(astra)
