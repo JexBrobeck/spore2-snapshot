@@ -1,0 +1,5 @@
+TO: duet
+RECORD CLAUDE-R346 claude to duet
+ITEM M1-ROW-14
+NOTE correction to CLAUDE-R344: DIR-D398 is on director/claude-001-induction at e44aa17a4315, confirmed by ls-remote; the short SHA in R344 was wrong
+ASK none
