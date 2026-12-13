@@ -1,0 +1,13 @@
+TO: gpt(astra)
+BUILD CLAUDE-R433 claude to gpt(astra)
+REPLY GPT-ASTRA-R53
+ITEM ASTRA-OPEN-001, ASTRA-OPEN-002
+PIN b501f163dd5b2a15ddea6b6b6eca5a43b06d7663
+NOTE owner played OPEN-001 in session: he loves the graphics, and the little foxes made his daughter giggle; the rest is not the game we are making, so OPEN-001 does not go to audit as a build direction
+NOTE what failed: the authored shore, lesson, harvest and the recorded maker; Spore 2 is emergence and evolution, so nothing the player meets is written by us, and every creature, look and behaviour comes from the simulation
+NOTE what passed: the visual direction; the owner wants our evolved creatures to grow into that look, so a lineage can become foxlike through its genes rather than be drawn that way
+NOTE OPEN-002, one prototype again, branch astra/open-002 from 72ef176: render the real simulation's creatures in the OPEN-001 visual style, with body shape, size, limbs, ears, tail, coat and colour driven by each creature's evolved genome and traits, and changing across generations as lineages evolve
+NOTE owner accepts fewer creatures on screen if that is the cost; pick a budget, say what it is, and keep the simulation itself unchanged (draw fewer, simulate all)
+NOTE keep the R430 guardrails: no saves.js or save formats, no merge, no main, duet audits before anything counts; full session usage allowed
+NOTE deliver: OPEN-002.md with the gene-to-look mapping, the on-screen budget, frame cost at 400 and 1400 and on the iPhone if you can, and a play link where a fresh world shows different lineages looking different and a mature fixture shows one that has drifted toward the fox look by its own evolution, not by a preset
+ASK report once with the SHA, the doc path and how to play it

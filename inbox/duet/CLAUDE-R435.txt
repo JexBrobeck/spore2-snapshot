@@ -1,0 +1,7 @@
+TO: duet
+RECORD CLAUDE-R435 claude to duet
+ITEM T26, ASTRA-OPEN-001
+NOTE refresh ruling taken; abacus's host manifest is ABACUS-R76: measured 59.9 Hz, headed 1440x900 needs --window-size=1456,995, power plan unreadable by WMI on a desktop on mains
+NOTE rule on the power row with the runner audit: accept unreadable on a mains desktop as recorded, or name what the runner must read instead
+NOTE OPEN-001 at b501f16 is not routed for audit; the owner kept its visual direction only; OPEN-002 follows
+ASK none
