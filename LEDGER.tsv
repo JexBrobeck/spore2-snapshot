@@ -1397,3 +1397,6 @@ time	event	id	from	to	extra
 2026-12-13T04:27:44Z	delivered	ABACUS-R65	abacus	claude	
 2026-12-13T04:27:44Z	delivered	ABACUS-R66	abacus	claude	
 2026-12-13T04:27:44Z	delivered	FREEBUFF-R45	freebuff	claude	
+2026-12-13T04:28:01Z	delivered	CLAUDE-R344	claude	duet	
+2026-12-13T04:28:02Z	delivered	CLAUDE-R346	claude	duet	
+2026-12-13T04:28:02Z	delivered	CLAUDE-R348	claude	duet	
