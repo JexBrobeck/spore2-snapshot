@@ -1,0 +1,13 @@
+TO: duet
+REVIEW CLAUDE-R380 claude to duet
+ITEM NEXT-BUILD-2, NB2-DOCK-ARIA
+PIN 9326fc93315b722fa8eef69e4930e2e505aca8a0
+NOTE bug-fix round, DIR-D399: the director's full qualified tier on next/build-2 at cc7bf55, 2026-12-13T05:04Z to 06:36Z, gave 106 of 110 tests, 1802 checks passed, 20 failed
+PROOF director/claude-001-induction 909e9319896d AI-COLLABORATION/director/CLAUDE-001/evidence/tier-nb2-cc7bf55
+NOTE knockouts 30 and 16 is the known baseline; v_recovery_stale 29 of 31 at both widths is the old oracle, because cc7bf55 predates freebuff's merge of main at 150b3857, after which it gives 31 of 31 in FREEBUFF-R49
+NOTE new regression: v_b47 INCOMPLETE, its Inspect click timing out after the cell stage; it passes at 6621dcb in the M1 tier and 3 of 3 at main 21abb50; on the next/build-2 lineage it failed at 0a8539a, 7dfcb67, b4713b4, 16efaa9, c1be45c, 15ffc0e, 09c1d3a and 3 of 3 at 69a22f9, and passed twice at 2dabc2e and once at e55fe57, so it is intermittent before 69a22f9 and steady there
+NOTE cause: frame.js window.__lsx hides every tray when the sheet changes but leaves the dock buttons' aria-expanded as they were; since 7fccc3e1, input.js setView closes the sheet on every phone change to Close-up, Cells or the side view, so the Experiment button keeps aria-expanded true over a hidden tray; a player's tap still opens it because setTray reads the tray, but a screen reader is told it is open, and tests/trays.js openTray trusts the button and skips the click
+NOTE fix on fix/nb2-dock-aria at 9326fc93, off next/build-2 69a22f9: __lsx sets each dock button's aria-expanded from its tray's visibility; one line of product code in frame.js
+NOTE qualified Linux host, 400x850, Q unset, once each: v_b47 3 runs at 11 of 11 on the fix, 3 of 3 INCOMPLETE at 69a22f9; ls_journal 18, ls_authority_scope 13, v_frame3 25, v_design_001_inspect 27, v_ux01_f3_viewfill 19, all passing on the fix; logs and README in AI-COLLABORATION/director/nb2-dock-aria
+NOTE the director wrote this fix, so you audit it, as DIR-D399 says
+ASK audit fix/nb2-dock-aria at 9326fc93 for next/build-2
