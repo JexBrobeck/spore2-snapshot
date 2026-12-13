@@ -624,3 +624,13 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
     top: calc(44px + env(safe-area-inset-top, 0px)); height: auto;
   }
 }
+#stage.ls-phone .ls-clock-totals {
+  white-space: pre-line; overflow-wrap: anywhere; font: 600 14px/1.5 var(--display);
+  margin-bottom: 10px; font-variant-numeric: tabular-nums;
+}
+#stage.ls-phone .ls-tray .fr-time .fr-story {
+  white-space: normal; overflow-wrap: anywhere; height: auto; max-height: none;
+  box-sizing: border-box; max-width: 100%; flex: 1 0 100%;
+}
+.st-card h4 { margin: 14px 0 6px; }
+.st-card .st-journal { min-height: 44px; padding: 6px 14px; }

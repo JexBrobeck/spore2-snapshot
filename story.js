@@ -315,21 +315,34 @@
   // ---------- the Why? sheet ----------
   function render(ex, lead) {
     let h = `<div class="st-head"><h3>${esc(ex.title || 'Why?')}</h3><button type="button" class="st-close" aria-label="Close">Close</button></div>`;
+    if (lead && !ex.observation) h += '<b>What happened</b>';
     if (lead && lead !== ex.title) h += `<p class="st-lead">${esc(lead)}</p>`;
     if (ex.observation) h += `<div class="st-step"><b>What happened</b><span>${esc(ex.observation)}</span></div>`;
+    h += '<h4>What we know</h4>';
     for (const s of ex.steps || []) h += `<div class="st-step"><b>${esc(s.role)}</b><span>${esc(s.text)}</span>${(s.ev || []).length ? '<ul>' + s.ev.map(e => `<li>${esc(evText(e))}</li>`).join('') + '</ul>' : ''}</div>`;
     for (const t of ex.told || []) h += `<div class="st-step st-told"><b>What the ${esc(t.people)} say</b><span>“${esc(t.now)}”</span>${t.changes.length ? '<ul>' + t.changes.map(c => `<li>${esc('in the retelling, ' + c)}</li>`).join('') + '</ul>' : ''}</div>`; /* build 70 */
     if (ex.none) h += `<p class="st-none">${esc(ex.none)}</p>`;
-    h += ex.recorded
-      ? `<p class="st-foot">Causes written down when they happened (the cause ledger), with the yearly record for context.</p>`
-      : `<p class="st-foot">Inferred from the planet's yearly record of the last ${Math.min(40, H(window.__planet).length)} years: no cause was written down for this when it happened.</p>`;
+    if (ex.recorded) h += '<p class="st-foot">Recorded when it happened. The yearly record adds context.</p>';
+    else if (ex.inferred && !ex.none && ex.steps?.length && H(window.__planet).length)
+      h += '<p class="st-foot">Inferred from the yearly record. No cause was written down at the time.</p>';
+    if (window.__journalFromWhy && document.querySelector('#stage.ls-phone'))
+      h += '<h4>What to check next</h4><button type="button" class="st-journal">Open Journal</button>';
     return h;
   }
   function show(sub, lead) {
     const P = window.__planet, ex = explainSubject(P, sub);
     if (!ov) { ov = document.createElement('div'); ov.className = 'st-why'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Why?'); (document.getElementById('stage') || document.body).appendChild(ov);
-      ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.st-close')) ov.hidden = true; }); }
-    ov.innerHTML = `<div class="st-card">${render(ex, lead)}</div>`; if (window.__restInspect) window.__restInspect(); ov.hidden = false;
+      ov.addEventListener('click', e => {
+        if (e.target.closest('.st-journal')) {
+          const last = window.__lastWhy;
+          ov.hidden = true;
+          window.__journalFromWhy(last?.ex.recorded ? last.sub : null);
+          return;
+        }
+        if (e.target === ov || e.target.closest('.st-close')) ov.hidden = true; }); }
+    const display = elsewhere(P, sub) ? { ...ex, none: 'This subject belongs to another world. Its record is unavailable here.' }
+      : sub?.type === 'event' && !ex.recorded ? { ...ex, none: 'This event is no longer available in the cause ledger.' } : ex;
+    ov.innerHTML = `<div class="st-card">${render(display, lead)}</div>`; if (window.__restInspect) window.__restInspect(); ov.hidden = false;
     window.__lastWhy = { sub, ex };
     return ex;
   }

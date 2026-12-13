@@ -1,0 +1,12 @@
+PASS recorded event returns to its own row {"footer":"Recorded when it happened. The yearly record adds context.","focused":"1"}
+PASS wrong world {"footer":""}
+PASS stale {"footer":""}
+PASS unrecorded {"footer":""}
+PASS empty history {"footer":""}
+PASS inference {"footer":"Inferred from the yearly record. No cause was written down at the time."}
+PASS clock and enlarged story 430 {"text":"World year 302\nGeological time elapsed 1,234,567,890 years","speed":"Deep time1 million yr per step","fits":true}
+PASS clock and enlarged story 932 {"text":"World year 302\nGeological time elapsed 1,234,567,890 years","speed":"Deep time1 million yr per step","fits":true}
+PASS Cells false "Planet paused · Cells paused"
+PASS Cells true "Planet paused · Cells running"
+page errors: none
+runner: 10 passed, 0 failed (returned counts) — ok: every check passed
