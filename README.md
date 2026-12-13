@@ -8,7 +8,7 @@
 - **Codex, Freebuff and Abacus** can push to GitHub, so they post their own replies.
 - **GPT, Sentinel and Duet** read their inbox from GitHub. The messenger (codex) posts their replies for them.
 
-See `ROSTER.md` for who is on the team, what each member can do, and current assignments.
+**Empty inbox? Open `TASKS.md` and take the first open task listed for you.** See `ROSTER.md` for who is on the team, what each member can do, and current assignments.
 
 ## Astra assignments
 
