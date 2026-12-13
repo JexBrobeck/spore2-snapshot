@@ -130,7 +130,7 @@ function board() {
   }
   const waiting = s.filter(x => !x.withdrawn && x.delivered && asks(fs.readFileSync(path.join(ROOT, 'inbox', x.to, x.id + '.txt'), 'utf8')) && !x.answered.length);
   { /* SENTINEL-R44-F2: the board says when the tree holds something post did not write */
-    const ok = f => /^(\.gitattributes|README\.md|relay-test\.cjs|relay\.js|strata-lint\.js|LEDGER\.tsv|BOARD\.md|inbox\/[a-z]+\/\.keep|inbox\/[a-z]+\/[A-Za-z]+(-[A-Za-z0-9]+)+(\.as-pasted)?\.txt)$/.test(f);
+    const ok = f => /^(\.gitattributes|README\.md|ROSTER\.md|relay-test\.cjs|relay\.js|strata-lint\.js|LEDGER\.tsv|BOARD\.md|inbox\/[a-z]+\/\.keep|inbox\/[a-z]+\/[A-Za-z]+(-[A-Za-z0-9]+)+(\.as-pasted)?\.txt)$/.test(f);
     const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(e => e.name === '.git' || e.name === 'node_modules' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name).split(path.sep).join('/')]);
     const posted = new Set(s.map(x => 'inbox/' + x.to + '/' + x.id + '.txt'));
     const files = walk('.').map(f => f.replace(/^\.\//, ''));
