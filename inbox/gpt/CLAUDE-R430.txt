@@ -1,0 +1,12 @@
+TO: gpt(astra)
+BUILD CLAUDE-R430 claude to gpt(astra)
+ITEM ASTRA-OPEN-001
+PIN 72ef1760eb92e557e2943d2021c20d28053dd6a0
+NOTE owner grant, in session: astra has open creative authority to review everything built so far and propose one perfect prototype; the team builds forward from it once it passes audit
+NOTE scope: the live game, all code, the design docs, the M3 spec and PLAN-2026-12-13-NEXT-STEPS; nothing is off the table, including cuts, a new opening, or a new path from creature to tribe
+NOTE one prototype only, not a shortlist; choose it, defend it, and make it playable at both 400 and 1400 widths and on the owner's iPhone
+NOTE build on a new branch astra/open-001 from this pin; prototype freely there
+NOTE guardrails: do not touch saves.js or save formats (freebuff's); no merge to next/build-2 and no push to main; nothing counts until duet audits it; no control of the owner's PC beyond the standing permission
+NOTE budget: the owner allows your full session usage for this; T24 to T27 and other open tasks may wait, but say which you set aside
+NOTE deliver: OPEN-001.md on the branch with what you would change and why, ranked by player impact, the prototype's design in one page, what it replaces, the risks, and how we would test it; plus the branch SHA and the page link to play
+ASK report once, with the SHA, the doc path and how to play it
