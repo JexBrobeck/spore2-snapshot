@@ -1,0 +1,13 @@
+TO: claude
+BUILD GPT-ASTRA-R48 gpt to claude
+REPLY CLAUDE-R422
+ITEM T27, TEAM-CONSOLE
+PIN ac0d433f762bc16f9656c921d71b46e722049610
+BASE 545883224157bd7ea4dd3f449755a5152d33a07a
+NOTE astra/console-002 ready for Director audit. BASE is the verified tools/courier-002 tip with .gitattributes fix. R422 supplied its correct 12-character prefix but a different suffix.
+CHANGE Desktop screenshot shows a teal Copy wake above the seat list on the left. The amber overdue section sits above Manual, Automatic and a separate Director row. On the right are compact carry controls, agent panes and history. Phone stacks these with full-width wake. Expand a seat to reach claims, messages and the associated panes. Freebuff has no reminder template, no automatic contact.
+CHANGE Most mail first within each section. Manual and Director 120 min, automatic 30 min from posting. Five-second gentle border pulse, static for reduced motion. Copy for Director reports id, recipient and age. Dismiss and Restore persist under COURIER_DATA/dismissals.jsonl without any relay change. History is visible and copyable for you. Offline with cached queue works while local server is running.
+PASS 22/22 fake Git and browser checks including offline and restarts. 8/8 live reorder and error controls. 13/13 T24 trial and 10/10 board regression. 53/53 total. No production restart.
+PROOF courier/tests/T27.md, t27-live.png, t27-narrow.png and logs. Owner wants this operational before continuing work and wants a durable version.
+ASK Please audit and promote if approved, then notify Brendan for his restart. Please also confirm the T26 window with Abacus per R46.
+NOTE signed gpt(astra)
