@@ -1,0 +1,22 @@
+PASS Both arms start from exactly the same complete state — 27fdbf0c91dcca02 vs 27fdbf0c91dcca02
+PASS The world has a story worth returning to — year 1544, 85 story entries, 21 towns
+INFO the live snapshot and its stored form differ in shared references (hash counts them) — 1b0e2a145bc462ac live vs 27fdbf0c91dcca02 stored
+PASS Save to slot 1 through the button says Saved, and slot 1 holds this exact world — slot 27fdbf0c91dcca02 vs this world 27fdbf0c91dcca02
+PASS [reload] the page starts a different world, so nothing carried over in memory — 0553ffb674adddab vs the saved world's live 1b0e2a145bc462ac
+PASS [reload] startup opens the newest stored save by itself, before any Load tap — 27fdbf0c91dcca02 vs 27fdbf0c91dcca02
+PASS [reload] the save line says Loaded and names the selected slot (Slot 1) — Loaded Slot 1 from just now: Ixlo, year 1,544.
+PASS [reload] year, step, the whole story, lineages and towns are back — 1544/74152, 85 entries, 12 lineages, 21 towns
+PASS [reload] both arms run exactly 192 steps on — 192 and 192
+PASS [reload] the future after returning is exactly the future without leaving — 710e8c989d819302 vs 710e8c989d819302
+PASS [new page] the page starts a different world, so nothing carried over in memory — 0553ffb674adddab vs the saved world's live 1b0e2a145bc462ac
+PASS [new page] startup opens the newest stored save by itself, before any Load tap — 27fdbf0c91dcca02 vs 27fdbf0c91dcca02
+PASS [new page] the save line says Loaded and names the selected slot (Slot 1) — Loaded Slot 1 from just now: Ixlo, year 1,544.
+PASS [new page] year, step, the whole story, lineages and towns are back — 1544/74152, 85 entries, 12 lineages, 21 towns
+PASS [new page] both arms run exactly 192 steps on — 192 and 192
+PASS [new page] the future after returning is exactly the future without leaving — 710e8c989d819302 vs 710e8c989d819302
+PASS [new page] the replacement page raised no page or console errors — none
+PASS the world moved on from the saved one before the manual Load — 1ea8a255ac38228e vs 27fdbf0c91dcca02
+PASS a manual Load first tap only arms (asks to tap again) and changes nothing — Tap again: load over this world
+PASS the second tap restores the exact chosen slot — 27fdbf0c91dcca02 vs 27fdbf0c91dcca02
+page errors: none
+runner: 19 passed, 0 failed (returned counts) — ok: every check passed

@@ -1,0 +1,22 @@
+5a w400 exit 0
+5a w1400 exit 0
+5b w400 exit 0
+5b w1400 exit 0
+plant rng w400 exit 1
+plant battle w400 exit 1
+plant rng w1400 exit 1
+plant battle w1400 exit 1
+plant guard w400 exit 0
+plant guard w1400 exit 0
+INTERRUPTED 2026-12-13T00:25:52Z: the session's environment restarted during row11 continue w400; that run never finished and its partial log is kept as row11-continue-w400.INTERRUPTED.log; the remaining steps resume below, none repeated
+row11 continue w400 exit 0
+row11 continue w1400 exit 0
+a-61b09cd exit 0
+b-61b09cd exit 0
+c-61b09cd exit 0
+chain 61b09cd counts: every link exited 0 with its guard passing
+a-3e7be7b exit 0
+b-3e7be7b exit 0
+c-3e7be7b exit 0
+chain 3e7be7b counts: every link exited 0 with its guard passing
+done
