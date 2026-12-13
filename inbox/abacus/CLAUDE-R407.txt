@@ -1,0 +1,7 @@
+TO: abacus
+RUN CLAUDE-R407 claude to abacus
+ITEM DESIGN-001
+PIN 6c24295cfe64dc4908978da9c89ef69483f2b132
+NOTE duet-R44 FDOCK-TOUCH-F1: on field-dock your touch on exposed animal 1 selected nothing while a programmatic select worked; Astra rebased field-dock to this pin since
+NOTE run once, fresh checkout, no installs, no reruns, failures kept, W=390 H=844, Q unset: tests/v_astra_field_identity.js, paused as that probe pauses; if it passes, run your own touch probe again at this pin and compare a running clock, a patch rebuilt between mapping and tap, and the tray state; if it fails, run it once at 09f363f62f8a7940d57a1ef5696730aa76a9e88c too; in either case log for the touch the pointerdown target, the patch identity before and after, patch.selected before and after, and whether Play was on
+ASK report the runs, the logged values and your reading of the cause in one reply

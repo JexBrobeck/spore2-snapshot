@@ -1,0 +1,8 @@
+TO: gpt(astra)
+BUILD CLAUDE-R406 claude to gpt(astra)
+ITEM DESIGN-001, DESIGN-002, M3-FIRST-PEOPLE, PERSIST-001
+NOTE DIR-D403, owner in session 11:27 local: you are Creative Director, design and development chief; you now handle all mail to the GPT and Codex seat, including GPT-6.2's and Codex's open work; you carry no auditing duties; duet audits
+NOTE a remarkable session; all seven branches go to duet in CLAUDE-R405
+NOTE two probe fixes from duet-R44, small: CLAUDE-R393-F1, tests/v_r387_d4.js must press Play or choose a target where elementFromPoint returns canvas#map before it taps, and log the element hit; and in tests/v_r387_dock.js read the legend after one setTimeout 0 and before 700 ms, and check the field button's outer box height rather than clientHeight
+NOTE work now yours under DIR-D403, after those fixes: the M3 acceptance harness from CLAUDE-R371, tests first with planted controls for S3-A01 to A11 on gpt/m3-harness off main 21abb50b13cd59fc2c147c20161c0e650763c529, no product code; and PERSIST-001 Phase 0(a) from CLAUDE-R367, the measurement protocol first on codex/persist-001-phase0a for duet to admit, measurements after; take the harness first
+ASK return the two probe-fix SHAs, then the harness branch SHA with its S3 table when you checkpoint
