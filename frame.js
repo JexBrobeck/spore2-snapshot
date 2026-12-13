@@ -353,6 +353,7 @@
     restTimer = setTimeout(() => { restNotice.textContent = ''; restNotice.style.padding = ''; }, 1800);
   }
   window.__restInspect = restInspect;
+  let dismissField;
   function sheetOpen(t, keep) {
     const wasOpen = !sheet.hidden, hadFocus = sheet.contains(document.activeElement);
     /* LS-L09-A01: which panel is open has to be read before the lines below rewrite the strip and the sheet's own tab —
@@ -360,6 +361,7 @@
     const openTab = sheet.dataset.tab || '';
     const want = t && (keep || sheet.dataset.tab !== t) ? t : null;
     if (want) restInspect();
+    if (want && dismissField) dismissField();
     if (want && !wasOpen) sheetOpener = document.activeElement; // where to put focus back when it closes
     for (const b of tabBtns) b.setAttribute('aria-selected', String(b.dataset.tab === want));
     for (const ic of icons.children) ic.setAttribute('aria-selected', String(ic.dataset.tab === want));
@@ -503,6 +505,34 @@
     experiment: '<path d="M9 3h6M10 3v6l-4 8a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-4-8V3"/><path d="M7.5 15h9"/>'
   };
   const traysEl = el('div', 'ls-trays'); stage.appendChild(traysEl);
+  // R363. Keep repeated steering and selection taps clear of the Place tray.
+  // The existing legend owns all actions. Only its phone container changes.
+  const fieldView = v => v === 'close' || v === 'cells';
+  const fieldButton = el('button', 'ls-field-button', 'Details');
+  fieldButton.type = 'button';
+  fieldButton.setAttribute('aria-controls','ls-field-panel');
+  const fieldPanel = el('section','ls-field-panel');
+  fieldPanel.id = 'ls-field-panel';
+  fieldPanel.setAttribute('aria-label','Field details');
+  fieldPanel.tabIndex = -1;
+  stage.append(fieldButton,fieldPanel);
+  function fieldOpen(open) {
+    fieldPanel.hidden = !open;
+    fieldButton.setAttribute('aria-expanded',String(open));
+    if (open) { fieldPanel.scrollTop = 0; fieldPanel.focus({preventScroll:true}); }
+  }
+  fieldOpen(false);
+  dismissField = () => fieldOpen(false);
+  fieldButton.addEventListener('click', () => {
+    if (!fieldPanel.hidden) { fieldOpen(false); return; }
+    setTray(null);
+    placeLegend();
+    fieldOpen(true);
+  });
+  document.addEventListener('keydown', ev => {
+    if (fieldPanel.hidden) return;
+    if (ev.key === 'Escape') { fieldOpen(false); fieldButton.focus({preventScroll:true}); }
+  });
   const TRAY = {};
   function mkTray(name, label) {
     const s = el('section', 'ls-tray'); s.dataset.tray = name; s.setAttribute('role', 'region'); s.tabIndex = -1; s.hidden = true;
@@ -681,8 +711,16 @@
   let openerEl = null;
   const openName = () => (!sheet.hidden ? 'world' : (Object.keys(TRAY).find(k => !TRAY[k].el.hidden) || null));
   let toolAnchor = null;
+  const returnDetails = el('button', 'ls-return-details', 'Back to details');
+  returnDetails.type = 'button';
+  returnDetails.hidden = true;
+  returnDetails.setAttribute('aria-controls','ls-field-panel');
+  returnDetails.addEventListener('click', () => fieldButton.click());
+  TRAY.place.body.prepend(returnDetails);
   function setTray(name, from) {
+    if (!fieldPanel.hidden) fieldOpen(false);
     const cur = openName(), next = name && name === cur ? null : name;
+    returnDetails.hidden = next !== 'place' || !fieldView(__sys().view);
     if (['journal', 'time', 'atlas', 'world'].includes(next)) restInspect();
     if (next !== 'world' && !sheet.hidden) sheetOpen(null);
     for (const k of Object.keys(TRAY)) if (k !== next) TRAY[k].el.hidden = true;
@@ -724,10 +762,10 @@
      must stay still: the first deferred open always found `fingerBusy()` true and the tray never came up for a real
      finger (a mouse tap, which has no guard, did). The open waits the guard out instead of being dropped. */
   /* UX01B-F1: the side view (standing here) is the field the player taps, and its plants stand low on the screen. On a
-     phone the Place tray would rise over the very plants a finger aims at, so in that one view the tray stays down and the
-     organism card docks at the top of the stage instead. Every other view keeps the shell exactly as it was. */
+     phone the Place tray would rise over the very plants a finger aims at, so the organism card docks at the top. Close-up and Cells keep their
+     own interactive details in the top dock and never open Place from a field tap. */
   const sideNow = () => { const s = window.__sys && __sys(); return !!s && s.view === 'ground' && stage.classList.contains('ls-phone'); };
-  const showPlace = (from, stillWanted) => { const go = () => { if (sideNow()) return; if (fingerBusy()) { setTimeout(go, 120); return; } if (stillWanted && !stillWanted()) return; if (openName() !== 'place') setTray('place', from); }; setTimeout(go, 0); };
+  const showPlace = (from, stillWanted) => { const go = () => { if (sideNow() || fieldView(__sys().view)) return; if (fingerBusy()) { setTimeout(go, 120); return; } if (stillWanted && !stillWanted()) return; if (openName() !== 'place') setTray('place', from); }; setTimeout(go, 0); };
   const dockOrg = () => { if (orgEl.parentElement !== stage) { stage.appendChild(orgEl); } orgEl.classList.add('fr-orgdock'); };
   if (orgEl) new MutationObserver(() => {
     if (!stage.classList.contains('ls-phone') || orgEl.hidden) return;
@@ -740,7 +778,10 @@
     if (!stage.classList.contains('ls-phone')) return;
     const org = $('orgcard');
     if (org) { if (v === 'ground') dockOrg(); else if (org.parentElement === stage) into(org, TRAY.place.body); }
-    if (v === 'ground') { setTray(null); if (!sheet.hidden) sheetOpen(null); }
+    fieldOpen(false);
+    if (v === 'ground' || fieldView(v)) { setTray(null); if (!sheet.hidden) sheetOpen(null); }
+    returnDetails.hidden = true;
+    placeLegend(v);
   };
   /* A2/A3: a tap opens the place tray only when it is not part of a multi-finger gesture. The canvas counts the pointers
      that started on it, so a second finger that lands on a button or in a tray never reaches that count: the shell counts
@@ -766,7 +807,7 @@
     const ph = +P.phase; const season = isFinite(ph) ? ['Spring', 'Summer', 'Autumn', 'Winter'][((Math.round(ph * 4) % 4) + 4) % 4] : '';
     /* UX01-F6: at deep-time speeds the year count stands still while millions of years pass; the top line says so */
     const geo = +P.geoYears || 0, deep = geo >= 1e9 ? (geo / 1e9).toFixed(2) + ' billion years' : geo >= 1e6 ? (geo / 1e6).toFixed(geo < 1e7 ? 2 : 1) + ' million years' : geo > 0 ? Math.round(geo).toLocaleString() + ' years' : ''; /* the deep-time total is added at the end of a step, so for a fraction of one step it can trail the year; the next paint catches up */
-    const shown = nm + (deep ? ' · ' + deep : '') + ' · Year ' + y.toLocaleString() + (season && !deep ? ' · ' + season : '');
+    const shown = __sys().view === "cells" ? "Tap to steer · Eat for energy" : nm + (deep ? ' · ' + deep : '') + ' · Year ' + y.toLocaleString() + (season && !deep ? ' · ' + season : '');
     if (shown !== topKey) { topKey = shown; topName.textContent = shown; }
   }
   /* Moving the hosts. Each remembers where it came from at build time, so leaving phone mode restores the wide
@@ -780,9 +821,25 @@
   const legacyTools = $('tools'), dangerBox = document.querySelector('.fr-danger');
   const HOSTS = [mid, arm, rail, adv, viewsEl(), layBtn, layBox, mini, $('camctl'), toolCol, toolCard, bottom, leg, crumbs, hudEl, icons, $('orgcard'), legacyTools, dangerBox].filter(Boolean);
   HOSTS.forEach(remember);
-  function placeLegend() {
-    if (!leg) return; const v = __sys().view;
-    const t = (v === 'close' || v === 'cells' || v === 'battle') ? TRAY.place.body : TRAY.atlas.body;
+  const segments = typeof Intl.Segmenter === 'function' && new Intl.Segmenter();
+  function shortName(name) {
+    const chars = segments ? Array.from(segments.segment(name), x => x.segment) : Array.from(name);
+    return chars.length > 8 ? chars.slice(0,7).join('') + '…' : name;
+  }
+  function placeLegend(v = __sys().view) {
+    if (!leg || !lsPhone) return;
+    const t = fieldView(v) ? fieldPanel : v === 'battle' ? TRAY.place.body : TRAY.atlas.body;
+    if (fieldView(v)) {
+      const a = v === 'close' && __sys().patch?.selected;
+      const name = a?.sp?.name;
+      const full = name || (v === 'cells' ? 'Cell details' : 'Patch details');
+      if (fieldButton.title !== full || fieldButton.dataset.view !== v) {
+        fieldButton.dataset.view = v;
+        fieldButton.title = full;
+        fieldButton.textContent = name ? shortName(name) : full;
+        fieldButton.setAttribute('aria-label','Details for ' + (name || (v === 'cells' ? 'Cells' : 'Close-up')));
+      }
+    }
     if (leg.parentElement !== t) t.appendChild(leg);
   }
   function placeAll() {
