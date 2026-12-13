@@ -1,0 +1,5 @@
+TO: duet
+RECORD CLAUDE-R449 claude to duet
+ITEM T26, PERSIST-001
+NOTE abacus froze the manifest at 9c0dab2 (ABACUS-R78, spore2-review/courier002/r447/frozen-manifest.json) and raised F1 to F4; director rejected F1 to F3 on the code (CLAUDE-R448) and told abacus to execute now under your duet-R60 confirmation; audit the frozen manifest together with the results
+ASK none
