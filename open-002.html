@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Living worlds · Lineage explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#143b39;color:#183d38;font:16px/1.4 system-ui,sans-serif}main{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:640px}section{flex:1;min-height:0;min-width:0;position:relative}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:7px}header,footer{position:absolute;left:0;right:0;color:white;padding:14px 16px;pointer-events:none}header{top:0;padding-top:max(14px,env(safe-area-inset-top));background:linear-gradient(#0c3037ab,transparent);padding-bottom:42px}footer{bottom:0;padding-top:42px;background:linear-gradient(transparent,#0c3037b8);font-weight:600;font-size:14px}
+button,select{font:inherit;font-weight:650;cursor:pointer;min-height:44px;border:0;color:inherit;background:#e9e9d7;border-radius:14px;padding:8px 13px}select{min-width:0;max-width:58%;font-size:16px}button:hover{filter:brightness(1.07)}button:disabled{opacity:.5;cursor:auto}button[aria-pressed=true],#next{background:#15584f;color:white}header button,footer button{pointer-events:auto;color:white;background:#113d3ddb;border:1px solid #ffffff5c;border-radius:28px}
+strong{font: bold 22px Georgia}small{display:block;font:bold 11px/1.55 system-ui;text-transform:uppercase;letter-spacing:1.7px}
+article,dialog{background:#fff9e8;padding:16px 18px;color:inherit;border:none}article{padding-bottom:max(14px,env(safe-area-inset-bottom))}nav button{flex:1;padding:5px;font-size:14px}article small,dialog small{color:#994622}h1,h2{font:normal 33px/1.1 Georgia;margin:0}#label{margin:14px 0 5px}p{margin:6px 0 11px;font-size:15px}#traits{font-size:14px;font-weight:650;color:#337362}#prev,#next{flex:1;font-size:14px}#slider{width:100%;accent-color:#15584f;min-height:29px;margin:0}dialog{border-radius:23px;width:min(440px,94%);max-height:88dvh}dialog::backdrop{background:#062b37aa}dialog button{width:100%;margin:4px 0}table{width:100%;text-align:left;font-size:14px;margin:10px 0}td,th{padding:4px}#status{color:white;position:absolute;top:38%;left:10%;width:80%;text-align:center}
+@media(min-width:851px),(orientation:landscape) and (max-height:540px){main{flex-direction:row;min-height:0}article{display:flex;flex-direction:column;justify-content:center;width:clamp(354px,33vw,515px);padding:clamp(16px,2.5vw,40px);overflow:auto}h1{font-size:clamp(34px,3.8vw,60px)}#label{margin:32px 0 8px}p{font-size:17px;margin:16px 0 21px}#slider{margin:10px 0}header,footer{padding:26px max(22px,env(safe-area-inset-left))}strong{font-size:28px}}
+@media(max-height:710px){article{display:block;padding:10px 14px}#label{margin:7px 0 3px}p{margin:4px 0 7px;font-size:14px}h1{font-size:28px}#slider{margin:0}header,footer{padding:8px 12px}strong{font-size:19px}}
+</style>
+<main><section><canvas aria-label="Drag to rotate the model"></canvas><div id="status">Loading the planet…</div>
+<header><div><small id="seed"></small><strong id="year"></strong></div><button id="planet">View planet</button></header>
+<footer><span id="climate"></span><button id="details">Ancestry</button></footer></section>
+<article><nav><button id="young">Early life</button><button id="drift">Evolution</button><button id="towns">Resources</button></nav><button id="grow" style="margin-top:6px;width:100%" hidden>Grow a fresh planet</button>
+<small id="label"></small><div class="row"><h1></h1><button id="info">DNA</button></div>
+<div id="traits"></div><p id="story"></p>
+<div class="row"><select aria-label="Select lineage or settlement"></select><button id="play">Play years</button></div>
+<input id="slider" aria-label="Simulation year" type="range">
+<div class="row"><button id="prev"></button><button id="next"></button></div></article></main>
+<dialog><small>Field notes</small><h2></h2><div id="notes"></div><form method="dialog"><button>Close</button></form></dialog>
+<script type="module" src="./lineages.js"></script></html>
