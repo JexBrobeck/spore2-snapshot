@@ -142,8 +142,8 @@
     for (const it of items) {
       const y = horizon + (H - horizon) * (0.04 + 0.92 * it.d) - (sea && it.kind === 'animal' ? (H - horizon) * 0.15 : 0), sc = 0.25 + it.d * 1.1;
       g.save();
-      if (it.kind === 'plant' && Art) { g.translate(it.x, y); const sz = U * 0.3 * sc, spr = sprite('p', it.sp, sz, it.sp.id + it.x, k, gc => Art.plant(gc, it.sp.L, it.sp.leafType, it.sp.color, sz, 0, { seed: it.sp.id + it.x, wind: 0 })); if (spr) { g.transform(1, 0, 0.05 * Math.sin(t * 1.3 + it.x * 0.013), 1, 0, 0); g.drawImage(spr.cv, -spr.ox, -spr.oy); } hits.push({ kind: 'plant', id: it.sp.id, x: it.x, y: y - sz * 0.9, r: sz * 0.9 }); }
-      else if (it.kind === 'fungus' && Art) { g.translate(it.x, y); const sz = U * 0.09 * sc, spr = sprite('f', it.sp, sz, it.sp.id, k, gc => Art.fungus(gc, it.sp.L, it.sp.mode, it.sp.color, sz, 0, { seed: it.sp.id })); if (spr) g.drawImage(spr.cv, -spr.ox, -spr.oy); hits.push({ kind: 'fungus', id: it.sp.id, x: it.x, y: y - sz * 0.8, r: Math.max(14, sz * 1.2) }); }
+      if (it.kind === 'plant' && Art) { g.translate(it.x, y); const sz = U * 0.3 * sc, spr = sprite('p', it.sp, sz, it.sp.id + it.x, k, gc => Art.plant(gc, it.sp.L, it.sp.leafType, it.sp.color, sz, 0, { seed: it.sp.id + it.x, wind: 0 })), sh = 0.05 * Math.sin(t * 1.3 + it.x * 0.013); /* UX01B-F1: the sway is recorded with the picture, so a tap is read at the transform the plant is drawn with */ if (spr) { g.transform(1, 0, sh, 1, 0, 0); g.drawImage(spr.cv, -spr.ox, -spr.oy); } hits.push({ kind: 'plant', id: it.sp.id, x: it.x, y: y - sz * 0.9, r: sz * 0.9, pic: spr ? { cv: spr.cv, ox: spr.ox, oy: spr.oy, x: it.x, y, k: sh } : null }); }
+      else if (it.kind === 'fungus' && Art) { g.translate(it.x, y); const sz = U * 0.09 * sc, spr = sprite('f', it.sp, sz, it.sp.id, k, gc => Art.fungus(gc, it.sp.L, it.sp.mode, it.sp.color, sz, 0, { seed: it.sp.id })); if (spr) g.drawImage(spr.cv, -spr.ox, -spr.oy); hits.push({ kind: 'fungus', id: it.sp.id, x: it.x, y: y - sz * 0.8, r: Math.max(14, sz * 1.2), pic: spr ? { cv: spr.cv, ox: spr.ox, oy: spr.oy, x: it.x, y, k: 0 } : null }); }
       else if (it.kind === 'hut') { g.translate(it.x, y); const s = U * 0.08 * sc; hits.push({ kind: 'town', id: it.town, x: it.x, y: y - s, r: s * 1.6 }); g.fillStyle = '#7a5a3a'; g.fillRect(-s, -s, 2 * s, s); g.fillStyle = '#a9864e'; g.beginPath(); g.moveTo(-s * 1.25, -s); g.lineTo(0, -s * 2); g.lineTo(s * 1.25, -s); g.fill(); g.fillStyle = '#3a2a1a'; g.fillRect(-s * 0.25, -s * 0.6, s * 0.5, s * 0.6); }
       else if (it.kind === 'animal') { const x = ((it.x + t * it.v) % (W + 200) + W + 200) % (W + 200) - 100; g.translate(x, y); if (it.v < 0) g.scale(-1, 1); const size = 1 + 0.35 * ((it.sp.L && it.sp.L.size) || 0); hits.push({ kind: 'animal', id: it.sp.id, x, y: y - U * 0.04 * sc * size * 1.2, r: Math.max(18, U * 0.04 * sc * size * 2.2) }); sideCreature(g, it.sp.L, it.sp.color || [150, 120, 90], U * 0.04 * sc * size, t, { sea, seed: it.seed, carn: it.sp.diet === 'carn', moving: 1, vary: it.sp.id }); }
       g.restore();
@@ -158,8 +158,25 @@
     return items.length;
   }
   let lastHits = [];
+  /* UX01B-F1 (GPT-ASTRA-R29): a plant or fungus is picked by the frontmost painted shape at the point under the finger,
+     read from the picture the frame already drew and at the sway it was drawn with. Reading one pixel costs one 1x1 read
+     per candidate, and a transparent gap lets the plant behind it be hit. Animals and huts have no picture, so they keep
+     their own circle. A finger is wider than a leaf: if no painted pixel is under it, a ring of up to FINGER_PX is tried,
+     and only a shape that is really there can be taken, so a visibly different target is never chosen. */
+  const FINGER_PX = 6;
+  function inked(pic, px, py) {
+    const X = px - pic.x, Y = py - pic.y, k = pic.k || 0;
+    const lx = Math.floor(X - k * Y + pic.ox), ly = Math.floor(Y + pic.oy);
+    if (lx < 0 || ly < 0 || lx >= pic.cv.width || ly >= pic.cv.height) return false;
+    try { return pic.cv.getContext('2d').getImageData(lx, ly, 1, 1).data[3] > 8; } catch (e) { return true; }
+  }
+  function painted(px, py) { for (let i = lastHits.length - 1; i >= 0; i--) { const h = lastHits[i]; if (h.pic && h.pic.cv && inked(h.pic, px, py)) return h; } return null; }
   /** What was drawn at a point (screen pixels of the canvas): the front-most thing whose drawn area holds it, or null. */
-  function hit(px, py) { let best = null, bd = Infinity; for (let i = lastHits.length - 1; i >= 0; i--) { const h = lastHits[i], d = Math.hypot(px - h.x, py - h.y); if (d <= h.r && d / h.r < bd) { bd = d / h.r; best = h; } } return best; }
+  function hit(px, py) {
+    const direct = painted(px, py); if (direct) return direct;
+    for (let rad = 2; rad <= FINGER_PX; rad += 2) for (let a = 0; a < 8; a++) { const q = painted(px + Math.cos(a * 0.7854) * rad, py + Math.sin(a * 0.7854) * rad); if (q) return q; }
+    let best = null, bd = Infinity; for (let i = lastHits.length - 1; i >= 0; i--) { const h = lastHits[i]; if (h.pic && h.pic.cv) continue; const d = Math.hypot(px - h.x, py - h.y); if (d <= h.r && d / h.r < bd) { bd = d / h.r; best = h; } } return best;
+  }
   const api = { draw, sideCreature, vary, hit, hits: () => lastHits, repaints: () => caches.repaints || 0 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Ground = api;
 })(typeof window !== 'undefined' ? window : globalThis);
