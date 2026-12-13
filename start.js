@@ -17,15 +17,20 @@
       const held = holding(), panel = ov.querySelector('.fr-resume');
       if (!panel) return;
       panel.hidden = !held;
-      if (!held && ov.classList.contains('confirm-new')) confirmNew(false);
+      if (!held) {
+        if (window.Saves?.holding) clearInterval(watch);
+        confirmNew(false);
+      }
       const info = document.querySelector('#svslots [data-slot="auto"] .sv-info small');
       const canLoad = document.querySelector('#svslots [data-slot="auto"] [data-sv="load"]:enabled');
-      const hint = held && info && canLoad ? 'Autosave label · ' + info.textContent : '';
+      const hint = held && info && canLoad ? info.textContent : '';
       const label = panel.querySelector('small');
       if (label.textContent !== hint) label.textContent = hint;
     }
     function confirmNew(on) {
+      if (ov.classList.contains('confirm-new') === on) return;
       ov.classList.toggle('confirm-new', on);
+      ov.setAttribute('aria-label', on ? 'Start a new game?' : 'New game');
       ov.querySelector('.fr-replace').hidden = !on;
       ov.querySelector('[data-act="' + (on ? 'cancel' : 'start') + '"]').focus();
     }
@@ -36,8 +41,8 @@
         <button type="button" data-act="saves">Review saves</button>
         <button type="button" data-act="setup">Set up a new game</button>
       </section>
-      <section class="fr-replace" hidden><h2>Start a new game?</h2>
-        <p>This lets the next autosave replace any existing autosave on this device.</p>
+      <section class="fr-replace" aria-labelledby="fr-replace-title" hidden><h2 id="fr-replace-title">Start a new game?</h2>
+        <p>If you have an autosaved world, it stays saved until the new game’s first autosave replaces it. Starting a new game does not save it immediately.</p>
         <button type="button" data-act="cancel">Cancel</button>
         <button type="button" data-act="replace">Start and allow replacement</button>
       </section>
@@ -89,7 +94,7 @@
         if (b.dataset.act === 'replace' && (!holding() || !ov.classList.contains('confirm-new'))) { confirmNew(false); return; }
         close(); try { localStorage.setItem('spore2.started', '1'); } catch (er) {} if (window.Goals) Goals.reset(goals); window.__newGame({ mode, name: name.trim(), custom: star === 'custom' ? slots.map(q => Object.assign({}, q)) : null }); }
     });
-    function open() { clearInterval(watch); ov.classList.remove('confirm-new'); mode = __sys().creative ? 'unlimited' : 'normal'; render(); ov.hidden = false; if (window.__sheet) __sheet(null); ov.scrollTop = 0; watch = setInterval(syncHold, 250); if (holding()) ov.querySelector('[data-act=saves]').focus(); else if (innerWidth > 700 && innerHeight > 520) $('stname').focus(); }
+    function open() { clearInterval(watch); ov.classList.remove('confirm-new'); ov.setAttribute('aria-label','New game'); mode = __sys().creative ? 'unlimited' : 'normal'; render(); ov.hidden = false; if (window.__sheet) __sheet(null); ov.scrollTop = 0; if (!window.Saves?.holding || holding()) watch = setInterval(syncHold, 250); if (holding()) ov.querySelector('[data-act=saves]').focus(); else if (innerWidth > 700 && innerHeight > 520) $('stname').focus(); }
     function close() { clearInterval(watch); ov.hidden = true; try { localStorage.setItem('spore2.started', '1'); } catch (e) {} }
     window.__startScreen = { open, close };
     stage.appendChild(ov);

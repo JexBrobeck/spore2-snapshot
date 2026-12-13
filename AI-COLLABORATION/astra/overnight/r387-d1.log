@@ -1,0 +1,10 @@
+PASS F2 empty store retains input focus ""
+PASS F1 summary only "Ixlo, year 777 · just now"
+PASS F2 held poll retains input focus ""
+PASS F3 delayed replacement explained ""
+PASS F4 named dialog and visible title {"x":252,"y":111,"width":428,"height":23}
+PASS F2 cancel returns to Start once ""
+PASS F3 after creation hold released ""
+PASS F3 old slot intact before first autosave ""
+page errors: none
+runner: 8 passed, 0 failed (returned counts) — ok: every check passed
