@@ -1,0 +1,10 @@
+{
+  "engine": "21abb50b13cd59fc2c147c20161c0e650763c529",
+  "fixture": "mature.s2w.txt",
+  "lineage": 12,
+  "name": "Shark",
+  "nativeHiddenWidth": 6,
+  "evaluatorMaximum": 8,
+  "referenceForcedWidth": 8,
+  "weights": 138
+}
