@@ -1,0 +1,9 @@
+PASS fresh form, no nostart {"shown":false,"lost":false,"started":true,"events":1,"focus":"stname","flag":"undefined","held":false,"query":""}
+PASS no recovery flash ""
+PASS focus in visible form throughout ""
+PASS empty store released ""
+PASS contract pending ""
+PASS contract recovery takes focus ""
+PASS contract no repeated focus ""
+page errors: none
+runner: 7 passed, 0 failed (returned counts) — ok: every check passed

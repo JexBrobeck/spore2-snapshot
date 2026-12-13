@@ -11,14 +11,21 @@
     const slots = [{ type: 'rocky', balanced: false, size: 'medium', moons: 0 }, { type: 'water', balanced: true, size: 'medium', moons: 1 }, { type: 'rocky', balanced: false, size: 'small', moons: 0 }];
     let name = ''; try { name = localStorage.getItem('spore2.player') || ''; } catch (e) {}
     const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    let watch;
+    let watch, recoveryShown = false;
+    const scanned = () => window.Saves?.scanned?.() === true;
     const holding = () => !!window.Saves?.holding?.();
     function syncHold() {
-      const held = holding(), panel = ov.querySelector('.fr-resume');
+      const held = scanned() && holding(), panel = ov.querySelector('.fr-resume');
       if (!panel) return;
       panel.hidden = !held;
+      const start = ov.querySelector('[data-act=start]');
+      if ((scanned() || !holding()) && start.textContent === 'Checking saves…') start.textContent = 'Start';
+      if (held && !recoveryShown && !ov.hidden) {
+        recoveryShown = true;
+        panel.querySelector('[data-act=saves]').focus({preventScroll:true});
+      }
       if (!held) {
-        if (window.Saves?.holding) clearInterval(watch);
+        if (window.Saves?.holding && !holding()) clearInterval(watch);
         confirmNew(false);
       }
       const info = document.querySelector('#svslots [data-slot="auto"] .sv-info small');
@@ -90,11 +97,31 @@
       else if (b.dataset.act === 'back') close();
       else if (b.dataset.act === 'loadworld') { close(); const t = document.querySelector('#tabs [data-tab="game"]'); if (t && t.getAttribute('aria-selected') !== 'true') t.click(); const imp = $('svimport'); if (imp) { imp.click(); setTimeout(() => { const box = $('svimp'); if (box) box.scrollIntoView({ block: 'nearest' }); }, 60); } } /* build 53: a saved world or a world file, from the start screen */
       else if (b.dataset.act === 'start' || b.dataset.act === 'replace') {
+        if (b.dataset.act === 'start' && holding() && window.Saves?.scanned && !scanned()) {
+          b.textContent = 'Checking saves…';
+          return;
+        }
         if (b.dataset.act === 'start' && holding()) { confirmNew(true); return; }
         if (b.dataset.act === 'replace' && (!holding() || !ov.classList.contains('confirm-new'))) { confirmNew(false); return; }
         close(); try { localStorage.setItem('spore2.started', '1'); } catch (er) {} if (window.Goals) Goals.reset(goals); window.__newGame({ mode, name: name.trim(), custom: star === 'custom' ? slots.map(q => Object.assign({}, q)) : null }); }
     });
-    function open() { clearInterval(watch); ov.classList.remove('confirm-new'); ov.setAttribute('aria-label','New game'); mode = __sys().creative ? 'unlimited' : 'normal'; render(); ov.hidden = false; if (window.__sheet) __sheet(null); ov.scrollTop = 0; if (!window.Saves?.holding || holding()) watch = setInterval(syncHold, 250); if (holding()) ov.querySelector('[data-act=saves]').focus(); else if (innerWidth > 700 && innerHeight > 520) $('stname').focus(); }
+    function open() {
+      clearInterval(watch);
+      recoveryShown = false;
+      ov.classList.remove('confirm-new');
+      ov.setAttribute('aria-label','New game');
+      mode = __sys().creative ? 'unlimited' : 'normal';
+      render();
+      ov.hidden = false;
+      if (window.__sheet) __sheet(null);
+      ov.scrollTop = 0;
+      syncHold();
+      if (!window.Saves?.holding || holding()) watch = setInterval(syncHold, 250);
+      if (!recoveryShown) {
+        const target = innerWidth > 700 && innerHeight > 520 ? $('stname') : ov.querySelector('[data-mode][aria-pressed=true]');
+        target.focus({preventScroll:true});
+      }
+    }
     function close() { clearInterval(watch); ov.hidden = true; try { localStorage.setItem('spore2.started', '1'); } catch (e) {} }
     window.__startScreen = { open, close };
     stage.appendChild(ov);
