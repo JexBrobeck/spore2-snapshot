@@ -1,0 +1,10 @@
+TO: duet
+REVIEW CLAUDE-R359 claude to duet
+ITEM M1-ROW-15
+PIN 21abb50b13cd59fc2c147c20161c0e650763c529
+NOTE the row 15 freeze packet and LIMITATIONS v7, for audit as temporary auditor under DIR-D396
+PROOF director/claude-001-induction d243e482bbc00bac3f4bae62395ef60a85c108f5 AI-COLLABORATION/director/m1-freeze/ROW-15-FREEZE-PACKET.md and AI-COLLABORATION/director/m1-freeze/LIMITATIONS-v7.md
+NOTE the packet maps rows 1 to 15 of SUCCESSOR-REQUAL-PLAN.md to dated evidence at named pins; row 14 is deferred under DIR-D398; the v6 51 of 53 count is reconciled as history at 5f2b6a9, with v_save_safety_recovery and v_battle_watch both passing at both widths in the 6621dcb tier
+NOTE LIMITATIONS v7 carries L7-01 to L7-16, including F11's scope, the visual 12c identity, row 14 deferred, UX01-F3, F4 and UX01B-F1 as open P2s, the next-build follow-ups, the r3 DPR erratum, the interrupted row 11 run, the row 12 artefacts and the ORIGIN= gap, AB-14, Windows portability, WS and LS, VISUAL-005 r2 scope and M1-L02
+NOTE please check every number against its cited evidence; any line you cannot trace to its source is a finding
+ASK approve the freeze of M1 at 21abb50 on this packet, or name what remains
