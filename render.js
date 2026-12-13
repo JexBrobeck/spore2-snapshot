@@ -53,11 +53,27 @@
   }
   let sysMsg = ''; // stays on the card until another planet is selected
   function sysCard(infoOnly) {
-    const b = system.bodies[sel], P = ensurePlanet(b), s = P.stats, p = P.p, ord = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'][sel];
+    const b = system.bodies[sel], ord = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'][sel];
+    const owned = b.claimed;
+    /* M1-L02: looking at an unclaimed body builds nothing, so this card is made from the body's own data only. Every number
+       that needs a built planet says Not surveyed, which keeps unknown distinct from zero, from barren and from uninhabitable. */
+    if (!owned) {
+      const prow = (l, v) => `<div class="sc-r"><span>${l}</span><b>${v}</b></div>`;
+      const pinfo = `<div class="sc-name">${b.name} <small>${ord} planet</small></div><div class="sc-own no">Not owned</div>` +
+        prow('Size', b.size < 0.8 ? 'Small' : b.size < 1.3 ? 'Medium' : 'Big') + prow('Axial tilt', b.tilt.toFixed(1) + '°') +
+        prow('Sunlight', Math.round(b.flux / 13.61) + '% of Earth') + prow('Moons', b.moons.length) +
+        prow('Temperature', 'Not surveyed') + prow('Coverage of water', 'Not surveyed') + prow('Air', 'Not surveyed') + prow('Life', 'Not surveyed') +
+        `<div class="sc-msg">This world has not been surveyed. Claim it to see its climate and its surface.</div>` + (sysMsg ? `<div class="sc-msg">${sysMsg}</div>` : '');
+      if (infoOnly) return pinfo;
+      return `<div class="sys"><div id="sysinfo">${pinfo}</div><div class="sc-bar"><button data-sys="prev" aria-label="Previous planet">←</button>` +
+        `<button data-sys="claim" class="sc-main claim">Claim this planet<small>${creativeMode ? 'free in Unlimited' : CLAIM_COST.toLocaleString() + ' energy'}</small></button>` +
+        `<button data-sys="next" aria-label="Next planet">→</button></div></div>`;
+    }
+    const P = ensurePlanet(b), s = P.stats, p = P.p;
     const o2 = p.o2, co2 = p.co2 / 1e4, ch4 = p.ch4 / 1e4, rest = Math.max(0, 100 - o2 - co2 - ch4);
     const pct = v => v >= 10 ? v.toFixed(0) : v >= 0.1 ? v.toFixed(1) : v.toFixed(3);
     const row = (l, v) => `<div class="sc-r"><span>${l}</span><b>${v}</b></div>`, n2 = Math.max(0, rest);
-    const owned = b.claimed, plantsCover = Math.round((s.plantCover || 0) * 100), fungiCover = Math.round((s.fungiCover || 0) * 100);
+    const plantsCover = Math.round((s.plantCover || 0) * 100), fungiCover = Math.round((s.fungiCover || 0) * 100);
     /* laid out as Planetary Life's planet card: name, owned or not, an Unbalanced box, the planet's numbers, then life by kingdom */
     const info = `<div class="sc-name">${b.name} <small>${ord} planet${b.home ? ' · home world' : ''}</small></div>` +
       `<div class="sc-own ${owned ? 'yes' : 'no'}">${owned ? 'Owned' : 'Not owned'}</div>` + (s.balanced ? '' : `<div class="sc-unbal">Unbalanced</div>`) +
@@ -69,8 +85,8 @@
       (s.nCultures ? `<div class="sc-k">Peoples</div>` + row('With skills', s.nCultures) + row('Settlements', s.nSettlements) : '') + (sysMsg ? `<div class="sc-msg">${sysMsg}</div>` : '');
     if (infoOnly) return info;
     return `<div class="sys"><div id="sysinfo">${info}</div><div class="sc-bar"><button data-sys="prev" aria-label="Previous planet">←</button>` +
-      (owned ? `<button data-sys="go" class="sc-main">${b.name}: go to surface</button>` : `<button data-sys="claim" class="sc-main claim">Claim this planet<small>${creativeMode ? 'free in Unlimited' : CLAIM_COST.toLocaleString() + ' energy'}</small></button>`) +
-      `<button data-sys="next" aria-label="Next planet">→</button></div>` + (owned ? '' : `<button data-sys="go" class="sc-look">Look at its surface</button>`) + `</div>`;
+      `<button data-sys="go" class="sc-main">${b.name}: go to surface</button>` +
+      `<button data-sys="next" aria-label="Next planet">→</button></div></div>`; /* M1-L02: an unclaimed body has no surface action, so none appears here or in the tab order */
   }
   // ---- the camera: one way to move through the world. The wheel (or a pinch) zooms, a drag pans, a double tap flies in. Past the ends of the map the view dives:
   //      out to the globe and the solar system, in to the town, the ground or the water ----
