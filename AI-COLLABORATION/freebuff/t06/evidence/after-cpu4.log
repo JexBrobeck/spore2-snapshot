@@ -1,0 +1,8 @@
+INFO mature: 480 steps in 12779 ms, 26.62 ms a step, 37.6 steps/s (fixed); clock at x64: 20.3 steps/s, reached x5.1 (behind); hash 1afcd6bbcf64b453
+PASS mature: the fixed 480-step run has a hash — expected 16 hex digits, measured 1afcd6bbcf64b453
+INFO realms: 480 steps in 15550 ms, 32.40 ms a step, 30.9 steps/s (fixed); clock at x64: 11.3 steps/s, reached x2.8 (behind); hash e60884d5e503bf91
+PASS realms: the fixed 480-step run has a hash — expected 16 hex digits, measured e60884d5e503bf91
+DEEPTIME {"profile":"CPU ÷4, 430x932","fixtures":{"mature":{"hash480":"1afcd6bbcf64b453","msPerStep":26.622,"stepsPerSecond":37.6,"medianBatch":1295.4,"worstBatch":1419.7,"batches":[1153.7,1155.3,1202.4,1254.6,1277.4,1295.4,1297.5,1334.7,1388,1419.7],"clock":{"stepsPerSecond":20.3,"reachedX":5.1,"behind":true,"wanted":256}},"realms":{"hash480":"e60884d5e503bf91","msPerStep":32.396,"stepsPerSecond":30.9,"medianBatch":1567.6,"worstBatch":1697.2,"batches":[1410.9,1424.2,1486.5,1514.3,1534.9,1567.6,1586,1658.4,1669.9,1697.2],"clock":{"stepsPerSecond":11.3,"reachedX":2.8,"behind":true,"wanted":256}}}}
+2 passed, 0 failed
+page errors: none
+runner: 2 passed, 0 failed (logged counts) — ok: every check passed
