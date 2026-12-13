@@ -45,7 +45,7 @@
       size = Math.max(40, st.size || 40);
     const parts = (st.parts || []).slice(),
       n =
-        st.homes && st.homes.length
+        st.homes != null
           ? st.homes.length
           : Math.round(Math.min(380, Math.max(6, size / PEOPLE_PER_HOUSE))); /* the houses the town really has (buildings.js), lived in or not */
     const cx = w * 0.5,
