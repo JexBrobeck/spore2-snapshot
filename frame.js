@@ -773,7 +773,7 @@
   // Ignore the browser's own scroll when a resize briefly clamps the tray to zero.
   const toolBody = TRAY.experiment.body;
   let relayout = 0, lastWidth = innerWidth, lastHeight = innerHeight;
-  toolBody.addEventListener('scroll', () => {
+  function captureToolAnchor() {
     if (relayout || innerWidth !== lastWidth || innerHeight !== lastHeight || openName() !== 'experiment') return;
     const top = toolBody.getBoundingClientRect().top;
     const item = [...toolBody.querySelectorAll('[data-ftool], #tools button')].find(b => {
@@ -781,7 +781,8 @@
       return r.height && r.bottom > top;
     });
     toolAnchor = item ? { item, offset: item.getBoundingClientRect().top - top } : null;
-  }, {passive:true});
+  }
+  toolBody.addEventListener('scroll', captureToolAnchor, {passive:true});
   const onResize = () => {
     clearTimeout(relayout);
     relayout = setTimeout(() => {
@@ -795,7 +796,12 @@
     }, 80);
   };
   window.addEventListener('resize', onResize);
-  window.addEventListener('orientationchange', onResize);
+  window.addEventListener('orientationchange', () => {
+    // The last scroll may still be queued. Read the old viewport synchronously
+    // before resize clamps the tray. A late event must not replace the saved row.
+    captureToolAnchor();
+    onResize();
+  }, {capture:true});
   /* A-4/A-7/A-8 (AUD-D237): the Place tray offers the legacy tools in the place's own context. Opening them changes
      which tray is showing and nothing else — no tool is armed, nothing is applied, no energy is spent, and the
      selected place stays the selection. It is appended after the tray's own content so a browse never lands on it first. */
