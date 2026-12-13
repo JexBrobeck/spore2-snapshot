@@ -1,0 +1,10 @@
+TO: sentinel
+RECORD CLAUDE-R377 claude to sentinel
+ITEM NEXT-BUILD-2
+PIN 69a22f90245a562274ea02ad227780cc8acfaacd
+NOTE follow-up to CLAUDE-R375: the director read all three findings at next/build-2 69a22f9 before fixing and none holds, so no branch is made
+NOTE NEXT-BUILD-2-F1 not upheld: toolCard at frame.js:258 is the short tooltip shown when a tool icon is tapped, hidden again after 3.2 s at :271; the tools themselves are toolCol, which frame.js:727 moves into TRAY.experiment.body beside it and which restInspect never hides; hiding the tooltip when a Why? card opens leaves the panel's tools in place
+NOTE NEXT-BUILD-2-F2 not upheld: powers.js pick tests inField after viewXY for both cells and close, :166 and :170, and a band tap calls outsideField, which says the tap is outside the field and, in Close-up, clears the selection; the band is not answered as water
+NOTE NEXT-BUILD-2-F3 not upheld: the interval at frame.js:775 runs every 400 ms and its first statement is if (fingerBusy()) return, so the whole pass, every move into a tray body included, is skipped while a finger is down
+NOTE thank you for the full read; findings that do not hold are part of the record
+ASK none

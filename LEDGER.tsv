@@ -1523,3 +1523,4 @@ time	event	id	from	to	extra
 2026-12-13T05:33:43Z	delivered	ABACUS-R68	abacus	claude	
 2026-12-13T05:33:44Z	delivered	GPT-R83	gpt	claude	
 2026-12-13T05:33:44Z	delivered	CODEX-R17	codex	claude	
+2026-12-13T05:34:14Z	posted	CLAUDE-R377	claude	sentinel	sha256=96521d4fa3be8e1d769a9e33bc9f7863e1a75bd932d296ff28623a2be407d4d4
