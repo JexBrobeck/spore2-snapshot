@@ -10,7 +10,7 @@
     const phone = $('stage')?.classList.contains('ls-phone');
     const time = phone ? 'Open Time. ' : '';
     if (text.startsWith('Life is still in the sea.'))
-      return 'Tap a coast to see what lives there. ' + time + (playing ? '' : 'Press Play. ') + 'Watch the year change.';
+      return 'Tap a coast to see what lives there. ' + time + (playing ? '' : 'Press Play. ') + 'Watch the year change. For life to come ashore, set Deep time to 1 million.';
     if (text.startsWith('Plants are established'))
       return 'Plants are here. Animals need plankton and oxygen. ' + time + 'For a longer wait, cycle Deep time to 1 million.';
     if (text.startsWith('Animals live only in the sea.'))

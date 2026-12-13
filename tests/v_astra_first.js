@@ -10,6 +10,8 @@ module.exports=async(page,log)=>{
   for(const [width,height] of [[430,932],[932,430],[1400,850]]){
     await page.setViewportSize({width,height});await wait(600);
     const phone=width<1000;
+    const hint=await page.evaluate(()=>firstHint('Life is still in the sea.'));
+    check(width+' sea-only hint',hint.includes('Deep time to 1 million')&&hint.includes('Open Time')===phone,hint);
     if(width===430)await click('#welcomeok');
     await page.evaluate(()=>{__lsShell.setTray(null);if(playing)document.querySelector('#play').click()});
     if(phone)for(const n of ['journal','experiment','time']){
