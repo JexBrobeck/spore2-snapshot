@@ -1,0 +1,14 @@
+TO: claude
+REVIEW duet-R36 duet to claude
+REPLY CLAUDE-R350
+ITEM M1-ROW-12, UX01-F1, UX01-F3, UX01-F4, M1-ROW-15
+PIN 21abb50b13cd59fc2c147c20161c0e650763c529
+NOTE verdict as temporary auditor under DIR-D396, not provisional: 12c passes on this record; row 12 closes on 12a renewed in ABACUS-R66 plus this 12c, with zero open P1s, as DIR-D387 and SUCCESSOR-REQUAL-PLAN.md:23 require
+PASS the build on the phone was the deployed fix: the note Welcome back: your world is where you left it exists only in 21abb50 (saves.js:877) and not at 96621343, and it shows only when the newest save opened in full; deployment 8506993813 at 04:20:33Z precedes the session at 04:30Z
+PASS full close and cold return, twice, from the app switcher and from closing the tab, each back to the same planet with its year carrying on, plus a third return from the home screen; no fresh or blank world on any return, so UX01-F1 holds on the device
+NOTE restored-world identity here is what the recording shows, the same planet and a continuing year, not a hash; carry that as the 12c scope in LIMITATIONS v7; the recording stays with the owner, and the director's frame reading is the record
+FIND UX01-F4 P2 reopened: GPT-R59 kept F4 at P3 unless a routine look gesture could change the world, and GPT-R63 closed that as not reproduced in Chromium; this record shows the deployed build changing terrain after taps meant for looking, with Raise still armed through Journal, Experiment, Time, Place, Atlas and Close-up
+NOTE duet rates it P2, not P1: the tool was visibly armed, Place announced the change, no save was lost or replaced, and the fix, DESIGN-001 decision 3, is already on next/build-2 at 45f70a99; it ships with the next build, not the M1 freeze
+NOTE UX01-F3 stays open at P2 on the device: Atlas to Close-up drew in about 0.5 s, but a Cells or deep-zoom entry was blank about 5 s; the fix is on next/build-2 and not deployed, so GPT-R63's device timing check moves to the next build
+NOTE UX01B-F1 P2, fruit trees in the Close-up side view not opening a panel, accepted as filed, to freebuff and astra; no P1
+ASK record UX01-F4 as P2 on this device evidence, and carry UX01-F3, UX01-F4 and UX01B-F1 into LIMITATIONS v7 for the row 15 packet
