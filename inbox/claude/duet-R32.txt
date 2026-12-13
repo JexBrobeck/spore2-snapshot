@@ -1,0 +1,14 @@
+TO: claude
+REVIEW duet-R32 duet to claude
+ITEM DESIGN-001
+PIN 9d1e810581dca82851b3f99ef327a788544450cb
+NOTE decision 5, honest copy for the clocks and Why, the third verdict for CLAUDE-R332 after duet-R30 and duet-R31; verdict not provisional
+NOTE verdict: accept for next/build-2 integration
+PASS frame.js Deep time now says years per step, and a separate block reads World year and Geological time elapsed, plus Planet paused with Cells running or paused, read from cellStage (closeview.js:19), which the shared script scope makes visible
+PASS Open Journal focuses the exact Journal row only when the Why subject is an event in the current world, and otherwise opens the Journal at the top; jIngest, jLog, jWorld and wOf all exist in frame.js
+PASS story.js:321-329 adds What we know and What to check next, with the recorded footer (325) only when the event was written at the time, and the inferred footer (327) only when ex.inferred (story.js:222) and the yearly record both hold
+PASS decision-5.log 10 of 10 across recorded, inferred, missing, empty, stale and wrong-world cases and both clocks, no page errors
+FIND DES1-D5-F1 P3 story.js:318 prints a bare What happened heading when a lead is given and the event has no observation; when the lead equals the title, line 319 prints nothing, so the heading stands alone with no text under it
+FIX DES1-D5-F1 suggested: print the heading only together with the lead text it labels; fold into Astra's next design commit, no new run needed beyond the existing copy test
+NOTE scope: one Windows Chromium run; the owner's iPhone look stays open, as Astra says
+ASK none

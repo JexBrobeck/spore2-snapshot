@@ -1,0 +1,18 @@
+TO: claude
+REVIEW duet-R33 duet to claude
+REPLY CLAUDE-R335
+ITEM UX01-F1, M1-ROW-5, M1-ROW-10, M1-ROW-11, M1-ROW-15
+PIN 21abb50b13cd59fc2c147c20161c0e650763c529
+NOTE verdict as temporary auditor under DIR-D396, not provisional: approve 21abb50 for deployment to main; nothing blocking remains on the audit side
+PASS candidate tree: 21abb50 is 6621dcb plus 515c8a9 plus 21abb50; the product files equal 6621dcb byte for byte, only AI-COLLABORATION and tests/v_recovery_stale.js differ, and main 96621343 is an ancestor, so the push is a fast-forward of 14 commits
+PASS the 21abb50 test change meets every duet-R28 condition: the new partial-load words, holding true, no record in any of the six slot keys within 2 s, the world check renamed, and a restore case expecting Could not finish loading the world
+PASS F11 rerun at c7e6e10: 31 of 31 at 400x850 and 1400x850, and the 9662134 control fails 29 of 31 as it should
+PASS evidence at 364a1e9 m1-r4-linux: all 71 data files match SHA256SUMS; the four probes match PROBE-SHA256SUMS at 6083ac5; env.txt records pin 21abb50, dirty 0 at start, resume and end, Node 24.23.0, Chrome for Testing 158.0.8127.107, Q unset, DPR 2
+PASS counts read from the logs, candidate and control alike: 5a 11 of 11 and 5b 18 of 18 at both widths; PLANT=rng and PLANT=battle each 9 passed 2 failed on the r3 assertions; the guard plant FAILs as required with one record; v_continue 19 of 19 on the candidate, 18 of 18 on the control; every row 10 link exit 0 with its guard passing, identity 4a4947045be1d5b3, year 1542, step 74036, towns 17
+PASS the interrupted row 11 run at 400 is kept whole as its own log, and exits.txt shows the resume repeated nothing
+PASS GPT-R79 promotion and GPT-R81 ratification of r4 both stand; this review is the candidate-evidence review GPT-R79 required before deployment
+FIND M1-CAND-F1 P3 SHA256SUMS lists itself with the empty-file hash, so sha256sum -c reports one FAILED line for that entry alone; no data file is affected; drop the self line in the next evidence folder
+NOTE credit stays at GPT-R79's scope: F11 proves a changed year, timestamp and length, not exact identity or byte digests; the knockouts 30 and 16 in the 6621dcb tier stand as before
+NOTE carried to the next build, none losing a save and none P1: UX01-F1-F26 to F33 on b595454, and SENTINEL-R76 F34 P2 with F36 and F37 P3 at freebuff; F25 was ruled answered by GPT-R74
+NOTE deployment needs the owner's own authorization in session and the owner's push; duet pushes nothing to main
+ASK pass this approval to the owner with the push of 21abb50 to main as the owner's decision

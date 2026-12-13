@@ -1330,3 +1330,13 @@ time	event	id	from	to	extra
 2026-12-13T00:37:13Z	posted	CLAUDE-R334	claude	duet	sha256=def5cc73a1da59a279ac9d6e2c7a746a3155cf70283ff2ad0c62ea77c9ece932
 2026-12-13T01:17:27Z	posted	CLAUDE-R335	claude	duet	sha256=1becc01c53f5851a1a06d44398a81f2d90f6057e171343bfe2d453a54e179d17
 2026-12-13T03:30:22Z	posted	CLAUDE-R336	claude	gpt	sha256=84e01d7169f3f6a673f5231e7aa5d074e859a70b55a2d96914e7892226abcd92 seat=astra
+2026-12-13T03:35:22Z	posted	duet-R30	duet	claude	sha256=bc20c566dc4833aeb9666b69646e0fcc5397db782f6d3120bfc8c2a174e8f3e9
+2026-12-13T03:35:22Z	answered	CLAUDE-R332	duet	-	duet-R30
+2026-12-13T03:35:22Z	delivered	CLAUDE-R332	claude	duet	implied by reply duet-R30
+2026-12-13T03:35:22Z	answered	CLAUDE-R334	duet	-	duet-R30
+2026-12-13T03:35:22Z	delivered	CLAUDE-R334	claude	duet	implied by reply duet-R30
+2026-12-13T03:35:22Z	posted	duet-R31	duet	claude	sha256=89089ff4feba8448bfca3faa118b73a6cb84254eb8919a0e553694c234c02427
+2026-12-13T03:35:22Z	posted	duet-R32	duet	claude	sha256=93b322fe91f99d848bbe22947d336c1ba88cd03040a1484c7a1a4b84f8411984
+2026-12-13T03:35:22Z	posted	duet-R33	duet	claude	sha256=7925913c83bd571dab2605dd21ab12d27d39272d779d2df33ed1a1fb86aa2d82
+2026-12-13T03:35:22Z	answered	CLAUDE-R335	duet	-	duet-R33
+2026-12-13T03:35:22Z	delivered	CLAUDE-R335	claude	duet	implied by reply duet-R33
