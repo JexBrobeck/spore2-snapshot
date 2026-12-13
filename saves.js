@@ -913,6 +913,9 @@
      cannot stop another tab writing. It can notice: the waiting record's own time stamp is watched, and the player is told
      once when a different tab has written over it, instead of being left with a silent loss. */
   let heldWhen = null, heldWhenSaid = false;
+  /* D1-BOOT-F1: true once this page's boot check of the store has ended, whatever it found. It never goes back to false
+     within the page, so a caller that reads it late (a start screen built early, a test) always gets the same answer. */
+  let scanned = false;
   /* GPT-R70-F4: a record is known by its time stamp and its size, so a rewrite with the same time stamp still shows; the
      baseline comes from the boot scan itself, so a write before the first poll still shows. A write the browser makes between
      two polls that restores the same stamp and size would not show; the message says "probably", not "always". */
@@ -945,10 +948,11 @@
       if (stale()) return;
       if (ok) { if (window.__banner) window.__banner('Welcome back: your world is where you left it', 'info'); }
       else { setHold(true); say('Your last world is kept but could not open by itself. Open the Game tab and tap Load, or start a new game.', 'warn'); }
-    })();
+    })().finally(() => { scanned = true; });   /* D1-BOOT-F1: every exit of the boot check, including an early one, ends the scan */
   }
   api.commitReplacement = commitReplacement; api.holding = () => resumeHold; api.lastReplacement = () => lastReplacement;
   api.onHold = fn => { holdWatchers.push(fn); return () => { const i = holdWatchers.indexOf(fn); if (i >= 0) holdWatchers.splice(i, 1); }; };
+  api.scanned = () => scanned;
   api.saveTo = saveTo; api.loadFrom = loadFrom; api.autosave = autosave; api.snapshot = snapshot; api.refresh = refresh; api.check = check; api.apply = (o, label) => { const mine = ++choiceGen; return apply(o, label, false, false, mine); }; /* an outside apply is a choice like any other (GPT-R71-F1); SENTINEL-R76-F36: it carries its own generation */ api.exportWorld = exportWorld;
   api.lastAuto = () => ({ at: lastAuto, why: lastAutoWhy });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
