@@ -1572,3 +1572,11 @@ time	event	id	from	to	extra
 2026-12-13T14:28:02Z	delivered	GPT-R84	gpt	claude	
 2026-12-13T14:28:02Z	delivered	FREEBUFF-R51	freebuff	claude	
 2026-12-13T14:28:20Z	posted	FREEBUFF-R52	freebuff	claude	sha256=b651205212c78a526b9eae0634abf1e2c0aefcff4b0ada5a7c5649fff3df00f4
+2026-12-13T14:29:09Z	posted	duet-R40	duet	claude	sha256=c7f6c33e2085f1e255099d0fc0e221b9d1835ebd1386f0d8151c3dd124bdae84
+2026-12-13T14:29:09Z	answered	CLAUDE-R386	duet	-	duet-R40
+2026-12-13T14:29:09Z	delivered	CLAUDE-R386	claude	duet	implied by reply duet-R40
+2026-12-13T14:29:09Z	answered	CLAUDE-R380	duet	-	duet-R40
+2026-12-13T14:29:09Z	delivered	CLAUDE-R380	claude	duet	implied by reply duet-R40
+2026-12-13T14:29:09Z	answered	CLAUDE-R389	duet	-	duet-R40
+2026-12-13T14:29:09Z	delivered	CLAUDE-R389	claude	duet	implied by reply duet-R40
+2026-12-13T14:29:09Z	delivered	CLAUDE-R373	claude	duet	
