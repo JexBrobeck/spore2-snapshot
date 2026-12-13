@@ -1,0 +1,10 @@
+PASS empty store shows setup without a save claim ""
+PASS normal Start closes setup ""
+PASS held recovery visible 430 {"x":50,"y":164.125,"width":330,"height":46}
+PASS held recovery visible 932 {"x":252,"y":164.125,"width":428,"height":46}
+PASS confirmation defaults to cancel ""
+PASS cancel retains held bytes and timestamp {"hold":true,"bytes":[1,2,3],"when":1797138974670,"year":777}
+PASS review reaches existing Load ""
+FAIL explicit start releases hold ""
+page errors: none
+runner: 7 passed, 1 failed (returned counts) — FAILED: 1 check(s) failed

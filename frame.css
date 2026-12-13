@@ -637,3 +637,18 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
 }
 .st-card h4 { margin: 14px 0 6px; }
 .st-card .st-journal { min-height: 44px; padding: 6px 14px; }
+/* DESIGN-001 D1. Keep the first action reachable on short screens and at large text sizes. */
+.fr-start { align-items: safe center; grid-template-columns: minmax(0,1fr); }
+.fr-startcard { box-sizing: border-box; background: #192939; color: #f1f6fc; border-radius: 18px; }
+.fr-startcard:not(:has(.fr-builder:not([hidden]))) { grid-template-columns: minmax(0,1fr); max-width: 496px; }
+.fr-startcard .fr-explain { color: #cad8e3; }
+.fr-startcard .fr-starfoot button { min-width: 0; min-height: 44px; flex: 1; }
+.fr-startcard .fr-starfoot .go { background: #206653; }
+.fr-resume, .fr-replace { grid-column: 1 / -1; background: #223e4a; border-radius: 12px; padding: 16px; overflow-wrap: anywhere; }
+.fr-startcard section h2 { text-align: left; letter-spacing: normal; }
+.fr-startcard section small { display: block; margin-top: 6px; color: #ffdf9a; }
+.fr-startcard section p { margin: 10px 0; font: 15px/1.4 var(--body); }
+.fr-startcard section button { width: 100%; min-height: 46px; margin-top: 5px; color: white; background: #2b4556; border: 1px solid #638193; border-radius: 9px; font-size: 15px; }
+.fr-startcard [data-act="saves"], .fr-startcard [data-act="cancel"] { background: #a1ecd6; color: #10252b; font-weight: bold; }
+.fr-start.confirm-new .fr-startcard > :not(.fr-replace) { display: none; }
+.fr-start.confirm-new .fr-startcard { max-width: 496px; }
