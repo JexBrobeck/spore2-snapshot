@@ -1,0 +1,9 @@
+planted reset true
+PASS nonzero start {"tray":"experiment","tool":"inspect","y":80,"key":"raise","offset":-14}
+PASS tray and selection 932 {"tray":"experiment","tool":"inspect","y":0,"key":"inspect","offset":10}
+FAIL visible tool and offset 932 {"tray":"experiment","tool":"inspect","y":0,"key":"inspect","offset":10}
+PASS tray and selection 430 {"tray":"experiment","tool":"inspect","y":0,"key":"inspect","offset":10}
+FAIL visible tool and offset 430 {"tray":"experiment","tool":"inspect","y":0,"key":"inspect","offset":10}
+PASS fresh open starts at top {"tray":"experiment","tool":"inspect","y":0,"key":"inspect","offset":10}
+page errors: none
+runner: 4 passed, 2 failed (returned counts) — FAILED: 2 check(s) failed

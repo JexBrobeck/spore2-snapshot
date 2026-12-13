@@ -642,12 +642,14 @@
   // one tray at a time, and the opener gets focus back when it closes
   let openerEl = null;
   const openName = () => (!sheet.hidden ? 'world' : (Object.keys(TRAY).find(k => !TRAY[k].el.hidden) || null));
+  let toolAnchor = null;
   function setTray(name, from) {
     const cur = openName(), next = name && name === cur ? null : name;
     if (['journal', 'time', 'atlas', 'world'].includes(next)) restInspect();
     if (next !== 'world' && !sheet.hidden) sheetOpen(null);
     for (const k of Object.keys(TRAY)) if (k !== next) TRAY[k].el.hidden = true;
     for (const k of Object.keys(dockBtns)) dockBtns[k].setAttribute('aria-expanded', String(k === next));
+    toolAnchor = null;
     if (next && next !== 'world') { openerEl = from || document.activeElement; const t = TRAY[next]; t.el.hidden = false; t.el.classList.remove('expanded'); t.grow.setAttribute('aria-expanded', 'false');
       if (next === 'journal') { paintJournal(); dockBtns.journal.dataset.dot = '0'; }
       t.el.scrollTop = 0; t.body.scrollTop = 0;
@@ -767,8 +769,31 @@
   try { lsMQ.addEventListener('change', applyMode); } catch (e) { lsMQ.addListener(applyMode); }
   /* UX01-F5-F4: a rotation or a resize re-evaluates the shell and the picture, not only the moment the media query crosses a
      band: a phone turned from 430 by 932 to 932 by 430 keeps the shell and must lay its trays out again. */
-  let relayout = 0;
-  const onResize = () => { clearTimeout(relayout); relayout = setTimeout(() => { applyMode(); if (window.__fit) window.__fit(); paintTop(); placeLegend(); }, 80); };
+  // Preserve the first visible Experiment tool, including a partially visible row.
+  // Ignore the browser's own scroll when a resize briefly clamps the tray to zero.
+  const toolBody = TRAY.experiment.body;
+  let relayout = 0, lastWidth = innerWidth, lastHeight = innerHeight;
+  toolBody.addEventListener('scroll', () => {
+    if (relayout || innerWidth !== lastWidth || innerHeight !== lastHeight || openName() !== 'experiment') return;
+    const top = toolBody.getBoundingClientRect().top;
+    const item = [...toolBody.querySelectorAll('[data-ftool], #tools button')].find(b => {
+      const r = b.getBoundingClientRect();
+      return r.height && r.bottom > top;
+    });
+    toolAnchor = item ? { item, offset: item.getBoundingClientRect().top - top } : null;
+  }, {passive:true});
+  const onResize = () => {
+    clearTimeout(relayout);
+    relayout = setTimeout(() => {
+      applyMode(); if (window.__fit) window.__fit(); paintTop(); placeLegend();
+      lastWidth = innerWidth; lastHeight = innerHeight;
+      if (toolAnchor && openName() === 'experiment' && toolAnchor.item.offsetHeight) {
+        const delta = toolAnchor.item.getBoundingClientRect().top - toolBody.getBoundingClientRect().top;
+        toolBody.scrollTop += delta - toolAnchor.offset;
+      }
+      relayout = 0;
+    }, 80);
+  };
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
   /* A-4/A-7/A-8 (AUD-D237): the Place tray offers the legacy tools in the place's own context. Opening them changes
