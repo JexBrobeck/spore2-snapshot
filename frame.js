@@ -59,7 +59,7 @@
   }
   window.__fit = fit;
   new ResizeObserver(() => fit()).observe(stage);
-  window.__onView = v => { fit(); stage.dataset.view = v; legendMode(); };
+  window.__onView = v => { fit(); stage.dataset.view = v; legendMode(); if (window.__sideViewHook) window.__sideViewHook(v); };
 
   // ---------- top: status, time, banners ----------
   const top = el('div', 'fr-top'); stage.appendChild(top);
@@ -656,11 +656,25 @@
   /* A tap is followed by the 350 ms guard, so a tray raised in the same tick as the lift would be raised while the page
      must stay still: the first deferred open always found `fingerBusy()` true and the tray never came up for a real
      finger (a mouse tap, which has no guard, did). The open waits the guard out instead of being dropped. */
-  const showPlace = (from, stillWanted) => { const go = () => { if (fingerBusy()) { setTimeout(go, 120); return; } if (stillWanted && !stillWanted()) return; if (openName() !== 'place') setTray('place', from); }; setTimeout(go, 0); };
+  /* UX01B-F1: the side view (standing here) is the field the player taps, and its plants stand low on the screen. On a
+     phone the Place tray would rise over the very plants a finger aims at, so in that one view the tray stays down and the
+     organism card docks at the top of the stage instead. Every other view keeps the shell exactly as it was. */
+  const sideNow = () => { const s = window.__sys && __sys(); return !!s && s.view === 'ground' && stage.classList.contains('ls-phone'); };
+  const showPlace = (from, stillWanted) => { const go = () => { if (sideNow()) return; if (fingerBusy()) { setTimeout(go, 120); return; } if (stillWanted && !stillWanted()) return; if (openName() !== 'place') setTray('place', from); }; setTimeout(go, 0); };
+  const dockOrg = () => { if (orgEl.parentElement !== stage) { stage.appendChild(orgEl); } orgEl.classList.add('fr-orgdock'); };
   if (orgEl) new MutationObserver(() => {
     if (!stage.classList.contains('ls-phone') || orgEl.hidden) return;
+    if (sideNow()) { dockOrg(); return; }   /* the side view keeps its field clear: the card docks, no tray rises */
     showPlace(orgEl, () => !orgEl.hidden);
   }).observe(orgEl, { attributes: true, attributeFilter: ['hidden'] });
+  /* the view change itself: in the side view the card docks and no tray may sit over the field; any other view puts the
+     card back in the Place tray, exactly where the phone shell already keeps it. */
+  window.__sideViewHook = v => {
+    if (!stage.classList.contains('ls-phone')) return;
+    const org = $('orgcard');
+    if (org) { if (v === 'ground') dockOrg(); else if (org.parentElement === stage) into(org, TRAY.place.body); }
+    if (v === 'ground') { setTray(null); if (!sheet.hidden) sheetOpen(null); }
+  };
   /* A2/A3: a tap opens the place tray only when it is not part of a multi-finger gesture. The canvas counts the pointers
      that started on it, so a second finger that lands on a button or in a tray never reaches that count: the shell counts
      the whole gesture itself, or a two-finger press could open a place from the finger that stayed on the map. */
@@ -758,7 +772,7 @@
       expHere.addEventListener('click', () => setTray('experiment', expHere)); }
     if (expHere.parentElement !== TRAY.place.body) TRAY.place.body.appendChild(expHere);
   };
-  setInterval(() => { if (fingerBusy()) return; if (!lsPhone) return; paintTop(); placeLegend(); offerExperiment(); const vw = viewsEl(); if (vw && vw.parentElement !== TRAY.atlas.body) into(vw, TRAY.atlas.body); const chip = document.querySelector('.gl-chip'); if (chip) into(chip, mid); const org = $('orgcard'); if (org && org.parentElement !== TRAY.place.body) into(org, TRAY.place.body);
+  setInterval(() => { if (fingerBusy()) return; if (!lsPhone) return; paintTop(); placeLegend(); offerExperiment(); const vw = viewsEl(); if (vw && vw.parentElement !== TRAY.atlas.body) into(vw, TRAY.atlas.body); const chip = document.querySelector('.gl-chip'); if (chip) into(chip, mid); const org = $('orgcard'); if (org && !sideNow() && org.parentElement !== TRAY.place.body) into(org, TRAY.place.body); /* UX01B-F1: the side view keeps its card docked */
     /* the Add-life strip is a full-screen overlay (mapui.js): a tray open under it would cover its cards, so the
        tray steps aside and the player is looking at the strip alone */
     const strip = document.querySelector('.fr-addstrip'); if (strip && !strip.hidden && openName()) setTray(null); }, 400);

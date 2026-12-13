@@ -146,6 +146,9 @@ body.framed main > :not(#stage):not(#splash) { display: none !important; }
 #stage .fr-orgdock { position: absolute; z-index: 7; right: calc(var(--safeR) + var(--pad)); top: calc(var(--safeT) + var(--pad) + 108px + var(--st, 0px)); width: min(calc(100% - 2 * var(--pad) - 56px), 360px); max-height: calc(100% - 230px); overflow-y: auto; margin: 0; padding: 10px 12px; font-size: 12.5px; background: color-mix(in srgb, var(--panel) 94%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
 @media (max-width: 899px) { #stage .fr-orgdock { top: calc(var(--safeT) + var(--pad) + 198px + var(--st, 0px)); max-height: calc(100% - 300px); } }
 .sheet-open .fr-orgdock { display: none; }
+/* UX01B-F1: on a phone the card docks only in the side view (standing here), and it must not cover the plants at the foot of
+   the screen: it sits under the top line and over the sky, scrolls inside, and leaves the ground band tappable. */
+#stage.ls-phone #orgcard.fr-orgdock { top: calc(var(--safeT) + var(--pad) + 96px + var(--st, 0px)); max-height: 34vh; width: calc(100% - 2 * var(--pad)); }
 
 /* ----- VISUAL-005: the Living Atlas chrome ------------------------------------------------
    The status rail and the armed-tool notice are words first: an icon and colour may reinforce them, never carry the
