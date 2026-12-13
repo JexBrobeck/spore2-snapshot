@@ -15,3 +15,5 @@ Counts, Windows, Node v26.15.0, Playwright 1.63.0, one run each, no rerun of a p
 | v_ux01_short_stage_integration | 932x430 | 13 passed, 0 failed | 13 passed, 0 failed |
 
 The failing run ABACUS-R64 reported at this SHA is the control: the same probe files without this step fail with `Q` empty at the same page.
+
+The fourth UX01 probe, `v_ux01_f6_f7`, already handled the start screen and now states both queries in its header: 8 passed, 0 failed at 430x932 with `Q` empty and with `Q` unset. All four UX01 probes now run under one query.

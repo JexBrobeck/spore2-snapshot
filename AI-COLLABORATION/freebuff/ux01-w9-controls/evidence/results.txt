@@ -1,0 +1,6 @@
+w9-cam1-430x932: runner: 10 passed, 0 failed (returned counts) — ok: every check passed
+w9-cam0-430x932: runner: 4 passed, 6 failed (returned counts) — FAILED: 6 check(s) failed
+w9-cam1-390x844: runner: 10 passed, 0 failed (returned counts) — ok: every check passed
+w9-cam0-390x844: runner: 4 passed, 6 failed (returned counts) — FAILED: 6 check(s) failed
+w9-cam1-1280x800: runner: 2 passed, 0 failed (returned counts) — ok: every check passed
+w9-cam0-1280x800: runner: 2 passed, 0 failed (returned counts) — ok: every check passed

@@ -1,0 +1,6 @@
+w9-cam1-430x932 exit 0
+w9-cam0-430x932 exit 1
+w9-cam1-390x844 exit 0
+w9-cam0-390x844 exit 1
+w9-cam1-1280x800 exit 0
+w9-cam0-1280x800 exit 0

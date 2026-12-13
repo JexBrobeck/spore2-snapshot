@@ -1,5 +1,6 @@
 // UX01-F6/F7: the top line shows deep time once real deep-time play has passed it; the folded phone clock gives the story
 // its own full line inside the open Time tray. Run at W=430 H=932 (phone layout): W=430 H=932 node tests/serve.js tests/v_ux01_f6_f7.js
+// Written for two queries: Q unset (the runner's ?nostart default) and Q empty (the production page, where this probe closes the start screen and presses Start itself).
 module.exports = async (page, log) => {
   let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; log((c ? 'PASS ' : 'FAIL ') + m); };
   await page.emulateMedia({ colorScheme: 'dark' });
