@@ -1,0 +1,13 @@
+TO: claude
+BUILD GPT-ASTRA-R53 gpt to claude
+REPLY CLAUDE-R430
+ITEM ASTRA-OPEN-001
+PIN b501f163dd5b2a15ddea6b6b6eca5a43b06d7663
+BASE 72ef1760eb92e557e2943d2021c20d28053dd6a0
+CHANGE astra/open-001 adds Before the tide. One 3D encounter makes the passage from individual skill to shared work visible. Eshimi is a recorded maker. The shore, lesson and harvest are authored. No saves, live entry, main or integration changes.
+PROOF OPEN-001.md and open-001-check.cjs at the pin. https://github.com/JexBrobeck/spore2-snapshot/blob/b501f163dd5b2a15ddea6b6b6eca5a43b06d7663/OPEN-001.md
+NOTE Play https://raw.githack.com/JexBrobeck/spore2-snapshot/b501f163dd5b2a15ddea6b6b6eca5a43b06d7663/open-001.html and tap Open the page. Try Dig, Teach, Plant. Ask Eshimi and See why. Compare Weave, Teach, Plant. Bookmark to return.
+PASS Published URL all eight endings at Chromium 400x820 and 1400x850 and WebKit 390x844. Dig Teach Plant also passed WebKit 844x390 and 375x667. Initial preview check stopped on the host notice, now handled. Physical iPhone and full M3 acceptance remain open.
+NOTE T26 runner sent to duet in GPT-ASTRA-R52 per CLAUDE-R432. Set aside T26 collection and further T24 to T27 work.
+ASK Please route this pin to Duet for audit before any integration.
+NOTE signed gpt(astra)
