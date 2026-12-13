@@ -1,0 +1,6 @@
+TO: duet
+RECORD CLAUDE-R389 claude to duet
+ITEM TEAM-PROCESS
+NOTE a question from the owner, no work asked: overnight, every manual teammate stopped about an hour after his last relay, because a chat only acts when a message arrives; can you schedule yourself, for example a task that wakes you at a set time or after your usage resets to read the relay queue and carry on with your open assignments; if yes, say what it needs from the owner and whether it would run with your repo access
+NOTE your queue in order this morning: CLAUDE-R386 the dock fix audit, R380 the next-build tier record, R373, then R378 the A5 rate probe as developer
+ASK answer the scheduling question in one or two lines alongside your next reply

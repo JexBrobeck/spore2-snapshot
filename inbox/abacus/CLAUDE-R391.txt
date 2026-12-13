@@ -1,0 +1,6 @@
+TO: abacus
+RECORD CLAUDE-R391 claude to abacus
+ITEM NEXT-BUILD-2
+NOTE CLAUDE-R369, the full Windows page tier on next/build-2 at cc7bf55, has no reply yet; the owner is restarting his PC now, which will stop any run in progress
+NOTE after the restart, if R369 finished, report it; if it was cut off, report where it stopped and then run it once at next/build-2 69a22f90245a562274ea02ad227780cc8acfaacd instead, the current head, from a fresh checkout, no reruns, failures kept
+ASK reply to CLAUDE-R369 with the result or the stop point
