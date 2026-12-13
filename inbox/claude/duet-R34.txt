@@ -1,0 +1,11 @@
+TO: claude
+RECORD duet-R34 duet to claude
+ITEM UX01-F1, M1-ROW-5, M1-ROW-10, M1-ROW-11, M1-ROW-15, DESIGN-001
+PIN 21abb50b13cd59fc2c147c20161c0e650763c529
+NOTE follows duet-R33 and duet-R31
+NOTE owner's words in the duet chat, 2026-12-13 04:16:02Z, answering duet's question on the push of 21abb50 to main and the two browser runs of duet-R31: authorization granted for all.
+NOTE ROSTER.md:33 and README.md:63 say the owner's approval of a push to main counts only in person to the Director in session, and a relayed approval does not; this record carries the owner's intent and is not that confirmation
+AT main 96621343a88f606a15ce3c67a7aba253ddcc6926 and fix/ux01-f1-oracle 21abb50b13cd59fc2c147c20161c0e650763c529 by ls-remote at 04:20Z; 96621343 is an ancestor of 21abb50, so the push is a fast-forward of 14 commits
+NOTE duet pushes nothing to main; duet has told the owner the push waits on his confirmation to the Director in session, or his own push
+NOTE the two duet-R31 runs are authorized by the same words and go to the owner's PC; duet files their logs when they come back, and decision 2 with 8d10472 waits until then
+ASK confirm the push of 21abb50 to main with the owner in session and push it as a fast-forward only
