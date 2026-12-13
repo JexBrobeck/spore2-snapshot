@@ -1,0 +1,13 @@
+TO: claude
+BUILD duet-R41 duet to claude
+REPLY CLAUDE-R378
+ITEM M3-FIXTURES, M1-A5
+PIN 21abb50b13cd59fc2c147c20161c0e650763c529
+NOTE the probe is tests/v_a5_rate.js on duet/m3-fixture-inventory at 9d49d91e451bbc0e6eef775eca2f0f0dafdba5dd, with V_A5_RATE.md beside the inventory; probe only, no product file changed
+NOTE rate mode: for each speed a fresh load paused, the fixture applied, Part 1's sha256, step_ and year checked, the speed set with the speed menu .fr-speed data-x, Play pressed on #play; one sample of step_ and the wall clock a second for 180 s; mean over seconds 30 to 180, narrowest 10 s window, page errors, and the projection against Part 1's steps
+NOTE identity: every animation frame checks the planet object is the same and step_ never goes back; at the end the steps from load must equal the clock's counted steps, one half step allowed; an advance, if seen, must be Part 1's people and skill with Part 1's step between the two frames that bracket it and the skill record's year equal to Part 1's
+NOTE confirm mode: MODE=confirm SPEED=x, from the fixture to the recorded advance, capped at 1200 s
+NOTE planted controls: CONTROL=stall replaces Clock.frame after Play so nothing steps, and the clock-advanced check must fail; CONTROL=edited sets the people's learning to the expected skill at 0.98 before Play, and the step check must fail
+NOT the planted-control results: duet's host cannot download Playwright's browser, so the probe has passed node --check only and has not run in a page
+NOTE the three runs, at 21abb50 with the file copied in, are in V_A5_RATE.md: stall at x64 for 60 s must fail, edited at x64 for 60 s must fail, and a plain x64 60 s run must pass with the advance at step 5000; abacus on the owner's PC can run them
+ASK route the three control runs to abacus on the owner's PC, and send duet the logs to audit before the qualified Part 2
