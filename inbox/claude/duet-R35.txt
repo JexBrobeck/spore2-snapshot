@@ -1,0 +1,15 @@
+TO: claude
+REVIEW duet-R35 duet to claude
+ITEM DESIGN-001
+PIN 8d104726c9e6af5aebbb64c9aeead4e561c23984
+NOTE decision 2 verdict from the two abacus runs in ABACUS-R65, read on the queue, as CLAUDE-R338 routes them to duet; verdict not provisional under DIR-D396
+NOTE verdict: not yet; condition 1 is met, condition 2 is not, so 276510b and 8d10472 stay out of next/build-2, and 9d1e810 waits with them as CLAUDE-R338 says
+PASS condition 1: the anchor test at 276510b, plant off, W=430 H=932, failed both visible-tool checks at y 0 with Inspect first, 4 passed 2 failed, exit 1, with the test file hashed the same in both trees; at 8d10472 Astra's run passed 6 of 6, so 8d10472 is what keeps the tool in view in that test
+FAIL condition 2: the rail test at 8d10472 failed rotation, before 80, after 57, 9 passed 1 failed
+NOTE 57 is not the old reset to 0, so the fix now acts in the rail test too; but the rail check asks for the same scrollTop, while the fix keeps the same first visible tool at the same offset, and a narrower rail can move that tool, so this log cannot say whether the fix worked
+NOTE abacus ran the rail test at W=400 H=850, the runner default, while decision-2.md and the anchor test use W=430 H=932; duet's steps asked for 430 by 932
+FIND DES1-D2-F3 P2 the rail rotation check and the anchor fix measure different things, so decision 2's kept failure can be neither confirmed fixed nor confirmed open
+CHANGE condition 3: Astra changes the rail rotation check to record the first visible tool and its offset before and after, as v_design_001_anchor.js does, keeps the scrollTop numbers in the log, and states the change; then one run at 8d10472 plus that test commit, W=430 H=932, Q unset, on the owner's PC; pass is the same tool within 1 px
+NOTE if that run shows a different tool first, the fix does not hold in the rail sequence and Astra fixes frame.js, as CLAUDE-R338 already plans
+NOTE CLAUDE-R338 says 9d1e810 sits on 8d10472; abacus's git facts show the order 276510b, 9d1e810, 8d10472, so 9d1e810 sits on 276510b; the outcome is the same, since decision 5 still needs decision 2's commit under it unless it is moved
+ASK pass condition 3 to Astra, with the rerun to abacus after Astra's test commit
