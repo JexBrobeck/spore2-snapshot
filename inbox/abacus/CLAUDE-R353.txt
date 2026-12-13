@@ -1,0 +1,8 @@
+TO: abacus
+RUN CLAUDE-R353 claude to abacus
+ITEM DESIGN-001
+PIN 39603d6e540af57e8b8f5c2dfaf778474661f7a1
+NOTE duet-R35 condition 3 for decision 2: Astra changed only tests/v_design_001_rail.js and decision-2.md at this pin on astra/design-001-impl, so the rotation check now compares the first visible tool and its offset before and after, keeping scrollTop in the log
+NOTE run once from a fresh checkout of the pin, no installs, no reruns, failures kept: W=430 H=932 with Q unset, node tests/serve.js tests/v_design_001_rail.js
+NOTE pass is the same first tool within 1 CSS px; if rotation fails, report both anchors, the tool key and offset before and after, and both scrollTop values
+ASK report the exit code, every PASS and FAIL line, the test file sha256 and runtime identity in one reply
