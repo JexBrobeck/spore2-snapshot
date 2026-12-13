@@ -20,3 +20,7 @@
 | `v_ux01_f3_viewfill` | this branch | 19 of 19 |
 
 **Logs:** the `ctl-*` logs are the 69a22f9 control; the `fix-*` logs are this branch. The three passing v_b47 repeats were printed to the console only, and the kept log is `fix-v_b47.log`.
+
+## Follow-up after ABACUS-R69
+
+Abacus confirmed the fault and the fix on Windows. It also noted that `window.__lsTray`, the shell's own record of which tray is open, still read `experiment` after the view change. That stale value is also present at `69a22f9`. `__lsx` now sets `window.__lsTray` from `openName()` as well. On this host after that change, one run each passed: v_b47 11, ls_journal 18, ls_authority_scope 13, v_frame3 25, v_design_001_inspect 27, v_ux01_f3_viewfill 19 and s1_seam. The logs are the `fix2-*` files.

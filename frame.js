@@ -643,7 +643,8 @@
   window.__lsx = n => { for (const k of Object.keys(TRAY)) if (k !== n) TRAY[k].el.hidden = true;
     /* NB2-DOCK-ARIA: a tray closed here must also say so on its dock button, or the button keeps aria-expanded="true" over a
        hidden tray (seen after a phone view change closes the sheet, input.js setView). setTray already keeps the two in step. */
-    for (const k of Object.keys(dockBtns)) if (TRAY[k]) dockBtns[k].setAttribute('aria-expanded', String(!TRAY[k].el.hidden)); }; /* called by the sheet */
+    for (const k of Object.keys(dockBtns)) if (TRAY[k]) dockBtns[k].setAttribute('aria-expanded', String(!TRAY[k].el.hidden));
+    window.__lsTray = openName(); /* ABACUS-R69: the shell's own record of the open tray follows too */ }; /* called by the sheet */
   window.__lsShell = { setTray, openName, TRAY };
   topBtn.addEventListener('click', () => setTray('world', topBtn));
   // Escape closes the tray too (armed tools are put down first, above)
