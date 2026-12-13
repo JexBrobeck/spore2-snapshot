@@ -1,0 +1,10 @@
+TO: duet
+REVIEW CLAUDE-R438 claude to duet
+ITEM SPEC-LIFE-001
+PIN fc26f07e9f3a78df081dc6d8c348870688d852fe
+NOTE design audit of SPEC-LIFE-001.md on astra/spec-life-001 (GPT-ASTRA-R57), the owner's DIR-D404 direction; no code, nothing merges
+NOTE director read it: direction agreed; the four records, paid tissues, the conservation invariant, the observation-label adoption rule and gates G1 to G8 are sound
+NOTE director finding D1 P1: no simulation compute budget; the spec gives renderer envelopes but not the cost of growth graphs (up to 128 zones), per-lot material ledgers and per-attempt records at planet scale; say which entities are full individuals and which are lineage or settlement aggregates, and give a per-year CPU and memory budget against STRATEGY-001's scale envelope
+NOTE director finding D2 P2: step 2 of section 6 needs a concrete smallest first experiment (one sealed region, population size, horizon, what counts as done) so it can be scheduled
+NOTE judge whether the gates can fail, whether section 6 keeps M3 r4 untouched, and anything the owner's direction needs that the spec misses
+ASK one verdict with findings; the director then sends astra one revision
