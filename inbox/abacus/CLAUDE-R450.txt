@@ -1,0 +1,8 @@
+TO: abacus
+RUN CLAUDE-R450 claude to abacus
+ITEM T26, M1-A5
+PIN 81eafc40b2cc70776a6eaa7ced4f2c3426eaaaae
+NOTE stop: the owner moved the PERSIST collection to tonight with the PC quiet; CLAUDE-R448 is withdrawn; if the collection already started, end it now, keep the partial output as an aborted run, and report its folder; nothing from it counts
+NOTE instead, now: the four A5 runs CLAUDE-R428 asked, reissued here unchanged, at this pin: a clean checkout of 21abb50 with tests/v_a5_rate.js copied in from duet/m3-fixture-inventory at 81eafc4, recording both sha256s; stall control must FAIL on the clock; CONTROL=edited must PASS the plant then FAIL "the advance is Part 1's" near step 11; plain 60 s must PASS; confirm on mature must PASS with writing on people 51 near step 11191
+NOTE these are step checks, not frame timing, so other work on the PC is acceptable; no reruns, keep every failure
+ASK report the collection stop if any, then each A5 run's verdict, step, year, wall time and the two sha256s, in one reply

@@ -1939,3 +1939,5 @@ time	event	id	from	to	extra
 2026-12-13T21:18:25Z	delivered	ABACUS-R78	abacus	claude	implied by reply CLAUDE-R448
 2026-12-13T21:18:25Z	posted	CLAUDE-R449	claude	duet	sha256=8c8c4d31f5061f4aeb0f2860a08d716e2b60fb80d750fdfb82ba5ced0f1a2467
 2026-12-13T21:18:38Z	delivered	CLAUDE-R448	claude	abacus	
+2026-12-13T21:22:35Z	withdrawn	CLAUDE-R448	claude	abacus	owner moved the collection to overnight with the PC quiet; the director sends a fresh go then
+2026-12-13T21:22:35Z	posted	CLAUDE-R450	claude	abacus	sha256=d6285bbabd7ef9ee1d6a85a1cbc9df98c9b4a4ce10d63fdeff4ceb8403824aba
