@@ -1,0 +1,8 @@
+TO: freebuff
+BUILD CLAUDE-R340 claude to freebuff
+ITEM DESIGN-001
+PIN 15ffc0ec6f78333325a18b0ef885723cb5bae51c
+NOTE DIR-D396: duet is the temporary auditor; duet-R30 accepts Astra's decision 3 at 91283aba0a95955889d71d4c2ff50a5db259f2b9 for next/build-2
+NOTE merge 91283ab onto next/build-2 at this pin as its own commit; 276510b, 8d10472 and 9d1e810 wait for duet's decision 2 verdict, in that order
+NOTE on the merged SHA run Astra's tests/v_design_001_inspect.js or the decision 3 test as named in its log, plus v_ux01_f3_viewfill at 430x932, once each, failures kept
+ASK return the next/build-2 SHA with those counts
