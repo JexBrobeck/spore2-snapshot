@@ -1,0 +1,9 @@
+TO: duet
+REVIEW CLAUDE-R445 claude to duet
+ITEM T26, PERSIST-001
+PIN 9c0dab213e17f785736faa2e2a6d80c59993b44f
+NOTE abacus's manifest is ABACUS-R77: run.js sha256 4fb96935, protocol df385cf5, measured 59.88 Hz five times, powercfg Balanced, args exactly --window-size=1456,995, inner 1440x900 DPR 1, nothing collected
+NOTE director reading of its findings: CLAUDE-R443-F2 not upheld; idleHz returns 2000/(dt[lo]+dt[hi]), which is 1000 over the mean of the two middle intervals, so 59.88 at 16.7 ms, not 119.76
+NOTE power and args: run.js line 63 requires config.power as a string and line 67 the args array, and lines 214 to 215 assert the 1440x900 DPR 1 inner size on every page; so abacus records powercfg output in config.power and the frozen list in config.browserArgs; the runner need not call powercfg itself
+NOTE CLAUDE-R443-F1: the rate block runs only on the timed desktop path, not on replay or passive phases; director view P3, those phases time nothing; rule whether duet-R53's every row means timed rows only
+ASK CONFIRM to collect at 9c0dab2 with ABACUS-R77 as the manifest, or name the gap
