@@ -65,7 +65,17 @@
   const top = el('div', 'fr-top'); stage.appendChild(top);
   const left = el('div', 'fr-status'); top.appendChild(left);
   left.appendChild($('hud'));
-  const hdr = document.querySelector('main > header'); if (hdr) left.appendChild(hdr);
+  const hdr = document.querySelector('main > header'); if (hdr) {
+    left.appendChild(hdr);
+    const title = hdr.querySelector('h1');
+    if (title?.firstChild?.nodeType === 3) {
+      const wide = matchMedia('(min-width: 900px) and (min-height: 521px)');
+      const label = title.firstChild, original = label.textContent;
+      const refresh = () => { label.textContent = wide.matches ? 'World status ' : original; };
+      wide.addEventListener('change',refresh);
+      refresh();
+    }
+  }
   const mid = el('div', 'fr-time'); top.appendChild(mid);
   mid.appendChild($('play')); mid.appendChild($('fast')); $('fast').hidden = true; // the old button stays for code that clicks it; the speed menu replaces it on screen
   // speed menu: x1 (12 s a year), x4, x16, x64 — one clock for every device (build 52)
@@ -426,10 +436,13 @@
   const wOf = () => (window.Story && Story.worldOf ? Story.worldOf(window.__planet) : undefined);
   const queue = []; let showing = false, lastEv = null, lastStatT = null, lastStatYear = -1, lastSpecies = -1;
   let lastText = '', lastAt = 0;
-  function banner(text, kind, sub) {
+  function banner(text, kind, sub, worldEvent = false) {
     /* the subject is taken once, when the banner is raised, and carried with it; it is the caller's, or none */
     const bsub = sub || null;
-    const now = performance.now(); if (text === lastText && now - lastAt < 20000) return; lastText = text; lastAt = now; if (jPush) jPush(text, kind, bsub); /* A-6: the Journal is a projection of what was shown, kept in this page only */ if (queue.length > 2) queue.shift();
+    const now = performance.now(); if (text === lastText && now - lastAt < 20000) return; lastText = text; lastAt = now; if (jPush) jPush(text, kind, bsub); /* A-6: the Journal is a projection of what was shown, kept in this page only */
+    // Only passive world updates go straight to the desktop Journal.
+    if (worldEvent && !PHONE_MQ.matches && innerWidth >= 900) return;
+    if (queue.length > 2) queue.shift();
     queue.push({ text, kind, sub: bsub, lid: bsub && bsub.type === 'event' ? bsub.id : null }); if (!showing) { const kick = () => { if (fingerBusy()) { setTimeout(kick, 300); return; } if (!showing) nextBanner(); }; kick(); } }
   function nextBanner() { if (fingerBusy()) { setTimeout(nextBanner, 300); return; } const b = queue.shift(); if (!b) { showing = false; return; } showing = true; const d = el('div', 'fr-banner ' + (b.kind || '')); d.textContent = window.__tidy ? window.__tidy(b.text) : b.text; /* 1a-3: display copy only; b.text stays raw for the Why? lookup */ let hold = false;
     if (window.Story && b.kind !== 'info' && b.kind !== '' && b.kind !== 'goal') { const w = el('button', 'fr-why'); w.type = 'button'; w.textContent = 'Why?'; w.setAttribute('aria-label', 'Why? ' + b.text);
@@ -465,11 +478,11 @@
   function watch() {
     const P = window.__planet; if (!P) return;
     const e = P.events && P.events[0];
-    if (e && e !== lastEv) { if (lastEv !== null) { const fresh = []; for (const x of P.events) { if (x === lastEv) break; fresh.push(x); } for (const x of fresh.reverse()) { const k = KIND.find(y => y[0].test(x.text)); if (k) banner(x.text, k[1], null); } /* DIR-D266 D: a feed event carries no ledger id, so its banner says the cause was not recorded */ } lastEv = e; } // every event since the last look; only the big ones get a banner, the rest stay in the feed
+    if (e && e !== lastEv) { if (lastEv !== null) { const fresh = []; for (const x of P.events) { if (x === lastEv) break; fresh.push(x); } for (const x of fresh.reverse()) { const k = KIND.find(y => y[0].test(x.text)); if (k) banner(x.text, k[1], null, true); } /* DIR-D266 D: a feed event carries no ledger id, so its banner says the cause was not recorded */ } lastEv = e; } // every event since the last look; only the big ones get a banner, the rest stay in the feed
     if (lastEv === null) lastEv = e || 0;
     // the global temperature: a banner when it has moved a whole degree since the last one
-    const st = P.stats; if (st && isFinite(st.meanT)) { if (lastStatT === null) lastStatT = st.meanT; else if (Math.abs(st.meanT - lastStatT) >= 1) { banner(`The global temperature of the planet has ${st.meanT > lastStatT ? 'increased' : 'decreased'} to ${st.meanT.toFixed(1)} °C`, st.meanT > lastStatT ? 'warm' : 'cool', { type: 'climate', what: 'T', w: wOf() }); lastStatT = st.meanT; } }
-    const nsp = (P.species || []).length + (P.animals || []).length + (P.fungi || []).length; if (lastSpecies >= 0 && nsp > lastSpecies + 2) banner(`${nsp - lastSpecies} new species have appeared`, 'life'); if (P.year !== lastStatYear) { lastSpecies = nsp; lastStatYear = P.year; }
+    const st = P.stats; if (st && isFinite(st.meanT)) { if (lastStatT === null) lastStatT = st.meanT; else if (Math.abs(st.meanT - lastStatT) >= 1) { banner(`The global temperature of the planet has ${st.meanT > lastStatT ? 'increased' : 'decreased'} to ${st.meanT.toFixed(1)} °C`, st.meanT > lastStatT ? 'warm' : 'cool', { type: 'climate', what: 'T', w: wOf() }, true); lastStatT = st.meanT; } }
+    const nsp = (P.species || []).length + (P.animals || []).length + (P.fungi || []).length; if (lastSpecies >= 0 && nsp > lastSpecies + 2) banner(`${nsp - lastSpecies} new species have appeared`, 'life', null, true); if (P.year !== lastStatYear) { lastSpecies = nsp; lastStatYear = P.year; }
   }
   setInterval(() => { if (!fingerBusy() && !document.hidden) watch(); }, 700);
   // a new planet (or a loaded save) starts the watch afresh
@@ -477,7 +490,7 @@
     /* DIR-D266 D: a replacement world starts with a clean Journal and an empty banner queue. Nothing shown or queued for
        the old world keeps an id that could resolve against the new world's ledger, where that number names another event. */
     jLog.length = 0; jSeeded = false; jSeen.clear(); jWorld = null; queue.length = 0; lastText = ''; if (dockBtns.journal) dockBtns.journal.dataset.dot = '0';
-    if (openName() === 'journal') paintJournal(); } }, 1000);
+    if (openName() === 'journal' || historyPanel.contains(jList)) paintJournal(); } }, 1000);
 
   // ---------- LAYOUT-SHELL-001 step 2: the permanent screen, the dock and the trays ----------
   /* SPEC-PHONE-LAYOUT-003 A1–A2 on a phone (≤520 px): the planet, one top line, one dock, and one tray at a
@@ -541,6 +554,31 @@
   const hudEl = $('hud');
   // the Journal's list: the Next advice above (the advice element itself), then what was shown, newest first
   const jList = el('ol', 'ls-jlist'); jList.id = 'ls-journal-list'; TRAY.journal.body.appendChild(jList);
+  // One Journal list and one set of world-qualified Why handlers across breakpoints.
+  const notes = el('button', 'desk-notes', 'Journal');
+  notes.type = 'button';
+  const historyPanel = el('section','desk-history');
+  historyPanel.id = 'desk-history';
+  historyPanel.setAttribute('aria-label','Journal');
+  historyPanel.setAttribute('popover','auto');
+  notes.setAttribute('popovertarget',historyPanel.id);
+  notes.addEventListener('click',e=>e.stopPropagation());
+  adv.appendChild(notes);
+  stage.appendChild(historyPanel);
+  const done = el('button','','Close Journal');
+  done.type = 'button';
+  historyPanel.appendChild(done);
+  done.onclick = () => historyPanel.hidePopover();
+  historyPanel.addEventListener('beforetoggle',e=>{
+    if (e.newState === 'open') {
+      paintJournal();
+      historyPanel.appendChild(jList);
+    } else TRAY.journal.body.appendChild(jList);
+  });
+  jList.addEventListener('click',e=>{
+    if (historyPanel.contains(jList) && e.target.closest('li[data-j]')) historyPanel.hidePopover();
+  });
+  PHONE_MQ.addEventListener('change',()=>{ if (historyPanel.matches(':popover-open')) historyPanel.hidePopover(); });
   let jSeq = 0; const jLog = [];
   /* DIR-D269 R05: after the first seed the Journal keeps reading the cause ledger. The cursor is presentation-local — the
      world-qualified ids it has already shown — so a record appears exactly once whether the tray is open or closed, and a
