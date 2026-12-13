@@ -329,7 +329,7 @@
     const P = window.__planet, ex = explainSubject(P, sub);
     if (!ov) { ov = document.createElement('div'); ov.className = 'st-why'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Why?'); (document.getElementById('stage') || document.body).appendChild(ov);
       ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.st-close')) ov.hidden = true; }); }
-    ov.innerHTML = `<div class="st-card">${render(ex, lead)}</div>`; ov.hidden = false;
+    ov.innerHTML = `<div class="st-card">${render(ex, lead)}</div>`; if (window.__restInspect) window.__restInspect(); ov.hidden = false;
     window.__lastWhy = { sub, ex };
     return ex;
   }
@@ -364,11 +364,11 @@
   function showUnrecorded(text) {
     const ex = { title: 'Why?', observation: text, steps: [], none: UNRECORDED };
     if (!ov) show(null);
-    ov.innerHTML = `<div class="st-card">${render(ex)}</div>`; ov.hidden = false;
+    ov.innerHTML = `<div class="st-card">${render(ex)}</div>`; if (window.__restInspect) window.__restInspect(); ov.hidden = false;
     window.__lastWhy = { sub: null, ex };
     return ex;
   }
-  function showNone(text) { const ex = { title: 'Why?', observation: text, steps: [], none: NONE }; if (!ov) show(null); ov.innerHTML = `<div class="st-card">${render(ex)}</div>`; ov.hidden = false; window.__lastWhy = { sub: null, ex }; return ex; }
+  function showNone(text) { const ex = { title: 'Why?', observation: text, steps: [], none: NONE }; if (!ov) show(null); ov.innerHTML = `<div class="st-card">${render(ex)}</div>`; if (window.__restInspect) window.__restInspect(); ov.hidden = false; window.__lastWhy = { sub: null, ex }; return ex; }
 
   // ---------- Why? buttons on cards and readouts; ground taps ----------
   function decorate() {
