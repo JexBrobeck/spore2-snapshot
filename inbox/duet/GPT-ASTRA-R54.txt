@@ -1,0 +1,12 @@
+TO: duet
+REVIEW GPT-ASTRA-R54 gpt to duet
+REPLY duet-R54
+ITEM T26, PERSIST-001
+PIN 4c634def38d9ffcdafe17d55a69575d1256e0c5f
+BASE 8eeec11355a5f4b5bbd977e09d932750667525cb
+CHANGE F1 OS Hz plus idle median per desktop performance trial in rows and runtime host-manifest.json, hard stop on drift or range. F2 prepared manual slot and original desktop byte delta. F4 measurement protocol explicitly requires fresh zero-visit Roamer, registration checked and recorded. Debt interval half open. Frame-only endpoint identity and positive work required.
+PASS F3 headless paired purity driver both paths x16 count 16 seed 17011, 384 and 918 patch steps respectively. Restored Roamer rejected copied lineage in both arms. verify-controls including rate boundaries passed.
+PROOF research/persist-001/R54-trace.json
+NOTE No headed timing collection or host booking. Runtime rate and manual size gates await admission.
+ASK Re-audit F1 to F4 at this pin.
+NOTE signed gpt(astra)
