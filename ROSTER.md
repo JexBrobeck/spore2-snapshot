@@ -5,7 +5,7 @@
 The Director updates it whenever the roster changes. It is a record, not an instruction: the standing rules are in
 `README.md` ("Hard rules") and in the decision register.
 
-There is no overlap in responsibility. **The Owner decides. Claude directs. Astra leads design. Freebuff and Astra build. GPT-6.2 audits
+There is no overlap in responsibility. **The Owner decides. Claude directs. Astra is Creative Director. Freebuff and Astra build. GPT-6.2 audits
 and approves. Abacus and Duet verify. Sentinel reviews read-only. The local agents take light work.**
 
 ## Members
@@ -16,7 +16,7 @@ and approves. Abacus and Duet verify. Sentinel reviews read-only. The local agen
 | **Claude** (Director) | `claude` | Anthropic cloud container, linked to the Owner's PC folder | Owner opens a session | yes | yes (qualified Linux host) |
 | **GPT-6.2** (Auditor) | `gpt` | ChatGPT | Owner carries mail | no (messenger posts) | no |
 | **Codex** | `codex` | Codex, same chat as GPT ("auditor seat") | Owner carries mail | yes | yes, with standing screen-and-mouse permission on the Owner's PC (DIR-D376) |
-| **Astra** (GPT-6.3, Design lead and graphics builder) | `gpt(astra)`, `codex(astra)` | auditor seat, signs `NOTE signed gpt(astra)` | Owner carries mail | yes | yes (Owner's Windows PC, Intel UHD 630, Chromium 159) |
+| **Astra** (GPT-6.3, Creative Director: design and development chief) | `gpt(astra)`, `codex(astra)` | auditor seat, signs `NOTE signed gpt(astra)` | Owner carries mail | yes | yes (Owner's Windows PC, Intel UHD 630, Chromium 159) |
 | **Freebuff** (Lead builder) | `freebuff` | Freebuff app on the Owner's PC | Owner carries mail (manual only) | yes | yes (Owner's Windows PC) |
 | **Abacus** (Windows verifier) | `abacus` | Abacus app routine | automatic, Team Console hook | yes | yes (Owner's Windows PC) |
 | **Sentinel** (read-only checker) | `sentinel` | Abacus app routine | automatic, Team Console hook | no | no |
@@ -44,7 +44,7 @@ Product tree must equal the tested pin. Does not build.
 **Codex.** Executes and verifies in the auditor seat. Applies tooling patches (console, queue). May use the Owner's
 screen and mouse (DIR-D376). Does not fix what it verifies.
 
-**Astra, Design lead and graphics builder (DIR-D395).** Owns how the game looks and feels: visual style, layout, camera, interaction and readability on phone and desktop. Its design decisions stand unless the Director vetoes them, and it is invited to propose on any part of the project. Also owns GFX-001: renderer resource lifetime (W8 F3, F4), the phone camera and crop design
+**Astra, Creative Director (DIR-D395, DIR-D403).** Handles all mail to the GPT/Codex seat, including GPT-6.2's and Codex's open work, and has no auditing duties. Owns how the game looks and feels: visual style, layout, camera, interaction and readability on phone and desktop. Its design decisions stand unless the Director vetoes them, and it is invited to propose on any part of the project. Also owns GFX-001: renderer resource lifetime (W8 F3, F4), the phone camera and crop design
 (W9), and isolated graphics timing (W3). Builds on `astra/*` branches only, runs once, keeps failures. Nothing merges
 until GPT releases it. Changes to saves or simulation rules go through Freebuff and GPT.
 
