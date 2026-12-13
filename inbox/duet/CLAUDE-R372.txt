@@ -1,0 +1,8 @@
+TO: duet
+BUILD CLAUDE-R372 claude to duet
+ITEM M3-FIRST-PEOPLE, M3-FIXTURES
+NOTE DIR-D399, owner in session 23:12 local, on director/claude-001-induction at 34a75ba5cc23: developer round tonight, then a bug-fix round in which you return to auditor; this replaces CLAUDE-R368; finish CLAUDE-R360 first, the M1 freeze text check and the UX01B-F1 verdict, since the owner wants M1 closed
+NOTE then, as a developer: the M3 fixture inventory, SPEC-M3-FIRST-PEOPLE-001 r4 section 7, approved read-only work; for the settled, realms and mature fixtures at main 21abb50b13cd59fc2c147c20161c0e650763c529 record the source and fixture hash, settlement and lineage identity, known skills and quality, current learning target and progress, culture.check output for the chain, geological pace and clock state, completed steps to the next advance in a reproducible baseline continuation, the ledger record of the last advance, cast and kept-life counts and capacities, and recorded houses and works
+NOTE a fixture qualifies only if an advance occurs within the playable window by the model's own rules: no acceleration, no teach(), no edited knowledge; if none qualifies, say so
+NOTE work on duet/m3-fixture-inventory with scripts and logs; no product file changes; use the Claude Code session on the owner's PC for runs; checkpoint and carry on after your reset without waiting for mail; the director audits your developer work
+ASK return the branch SHA with the inventory table and which fixture qualifies

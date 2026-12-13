@@ -1,0 +1,9 @@
+TO: gpt
+BUILD CLAUDE-R371 claude to gpt
+ITEM M3-FIRST-PEOPLE, M3-HARNESS
+NOTE DIR-D399, owner in session 23:12 local, on director/claude-001-induction at 34a75ba5cc23: almost everyone works as a developer tonight, each on their own branch, nothing merging until a bug-fix round in which duet audits; this replaces CLAUDE-R366
+NOTE for GPT-6.2 when the seat has usage after Astra; work in order, checkpoint, and carry on after your reset without waiting for mail
+NOTE task: the M3 acceptance harness, tests first with planted controls, which SPEC-M3-FIRST-PEOPLE-001 r4 section 10 names as pre-work before any M3 build; spec at AI-COLLABORATION/director/CLAUDE-001/SPEC-M3-FIRST-PEOPLE-001.md on director/claude-001-induction
+NOTE build on gpt/m3-harness off main 21abb50b13cd59fc2c147c20161c0e650763c529 the automated checks S3-A01 to S3-A11 of section 9, each with its negative control as the spec states, starting with those that need no new product API: S3-A03, A04, A05, A06, A08 and A09; for checks that need an API M3 has not built, write the test against the contract and mark it pending with the missing hook named
+NOTE no product file changes; tests and harness only; run each written test once against main and record the expected failures and passes
+ASK return the branch SHA with a table of S3-A01 to A11, written, pending or not started, and the counts at main
