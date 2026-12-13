@@ -319,12 +319,30 @@
   const peo = document.querySelector('[data-tabpanel="peoples"]'), finder = document.querySelector('.finder'); if (peo && finder) peo.insertBefore(finder, peo.firstChild);
   const TAB_ICON = { tools: ICON.artifact, life: ICON.sow, planet: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>', peoples: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M10 20c0-4 3-6 6-6s6 2 6 6"/>', powers: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', game: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>' };
   const tabBtns = [...tabs.querySelectorAll('[data-tab]')];
+  // Reading a report ends editing. Closing Experiment alone still permits a map stroke.
+  const restNotice = el('div', 'fr-rest-notice');
+  restNotice.setAttribute('role', 'status');
+  restNotice.style.cssText = 'position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:100000;pointer-events:none;background:#14282e;color:white;border-radius:14px;font:14px system-ui';
+  document.body.appendChild(restNotice);
+  let restTimer;
+  function restInspect() {
+    const a = armInfo();
+    if (!a) return;
+    arm.querySelector('.fr-arm-x').click();
+    toolCard.hidden = true;
+    restNotice.textContent = a.label + ' put away';
+    restNotice.style.padding = '6px 12px';
+    clearTimeout(restTimer);
+    restTimer = setTimeout(() => { restNotice.textContent = ''; restNotice.style.padding = ''; }, 1800);
+  }
+  window.__restInspect = restInspect;
   function sheetOpen(t, keep) {
     const wasOpen = !sheet.hidden, hadFocus = sheet.contains(document.activeElement);
     /* LS-L09-A01: which panel is open has to be read before the lines below rewrite the strip and the sheet's own tab —
        after them no icon says "selected" and sheet.dataset.tab is "", so the panel could not be named any more. */
     const openTab = sheet.dataset.tab || '';
     const want = t && (keep || sheet.dataset.tab !== t) ? t : null;
+    if (want) restInspect();
     if (want && !wasOpen) sheetOpener = document.activeElement; // where to put focus back when it closes
     for (const b of tabBtns) b.setAttribute('aria-selected', String(b.dataset.tab === want));
     for (const ic of icons.children) ic.setAttribute('aria-selected', String(ic.dataset.tab === want));
@@ -603,6 +621,7 @@
   const openName = () => (!sheet.hidden ? 'world' : (Object.keys(TRAY).find(k => !TRAY[k].el.hidden) || null));
   function setTray(name, from) {
     const cur = openName(), next = name && name === cur ? null : name;
+    if (['journal', 'time', 'atlas', 'world'].includes(next)) restInspect();
     if (next !== 'world' && !sheet.hidden) sheetOpen(null);
     for (const k of Object.keys(TRAY)) if (k !== next) TRAY[k].el.hidden = true;
     for (const k of Object.keys(dockBtns)) dockBtns[k].setAttribute('aria-expanded', String(k === next));
