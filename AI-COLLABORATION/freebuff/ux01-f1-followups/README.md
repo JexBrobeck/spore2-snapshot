@@ -46,3 +46,34 @@ The pin's failures are not all evidence about F26 to F33: this probe was written
 `b595454e` is the control for F37: it has F26, so the label is present, and case 8 fails there because the label survives a replaced copy (`14 passed, 1 failed`). At the branch the same check passes. At the M1 candidate `6621dcb` case 8 fails for a different reason: that build never writes the label at all, so the precondition is not met, and its count is reported as it stands.
 
 Logs: `evidence/`.
+
+## SENTINEL-R72-F11, F14 and F16 (CLAUDE-R364 part 2, in the order the Director gave)
+
+The three findings the Director ordered first, each with its own probe case in `tests/v_resume_followups.js`, and a
+control at `21abb50` for every case. One run per pin, failures kept.
+
+- F11: `saveTo` refused an autosave while the hold was up, but the refusal ran before the queue, so a write that was
+  already waiting its turn ran its own checks later and wrote to the auto slot. The rule now runs again at the moment of
+  the write, and once more immediately before the record is stored, so nothing reaches the auto slot while a world is
+  still owed. The probe slows only the writes, so the hold goes up long before the queued write's turn comes.
+- F14: a release of the hold now says so where it happens. A complete load ends its message with "Autosave is running
+  again.", and a confirmed replacement says "Autosave is running again: <reason> replaced the world that was waiting."
+- F16: `commitReplacement` keeps the reason it is given in `Saves.lastReplacement()` (`why`, `when`, `released`), so the
+  audit trail the path list describes exists in the code and a probe can read it.
+
+Counts, 430x932, one run each:
+
+| Probe | This branch | Control `21abb50` |
+|---|---|---|
+| `tests/v_resume_followups.js` | 10 passed, 0 failed | 5 passed, 5 failed |
+| `tests/v_save_safety.js` | 12 passed, 0 failed | not run (covers the same store, unchanged by this commit) |
+| `tests/v_save_safety_recovery.js` | 9 passed, 0 failed | not run |
+| `tests/v_resume_faults.js` | 39 passed, 0 failed | not run |
+| `tests/v_continue.js` | 19 passed, 0 failed | not run |
+
+At the control the five failures are the three findings themselves: the queued write reports success and adds a record
+after the hold went up, the plain load's message has no release in it, the replacement's message names nothing, and
+`Saves.lastReplacement` does not exist.
+
+Not started in this session: SENTINEL-R73-F22, F23, F24. Not run: the desktop size for the new probe, and the whole
+sweep on this branch.

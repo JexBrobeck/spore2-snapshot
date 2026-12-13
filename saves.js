@@ -469,7 +469,13 @@
       } finally { release(); }
     })();
     // Commit and read back in invocation order, even if snapshots finish out of order.
-    return queueSave(slot, previous => writeSave(slot, why, previous, snapshotReady));
+    return queueSave(slot, previous => {
+      /* SENTINEL-R72-F11: the refusal above runs before the queue, so a write that waited its turn can reach this point after the
+         hold went up, and it would then commit over a world the player is still owed. The same rule runs again here, at the moment
+         of the write, and the window that refused it is not lost. */
+      if (slot === 'auto' && resumeHold) return false;
+      return writeSave(slot, why, previous, snapshotReady);
+    });
   }
 
   async function queueSave(slot, write) {
@@ -482,9 +488,15 @@
   async function writeSave(slot, why, previous, snapshotReady) {
     try {
       const [, snapshotResult] = await Promise.allSettled([previous, snapshotReady]);
+      /* SENTINEL-R72-F11: this is the moment of the write, after this write's turn in the queue settled. A hold that went up
+         while it waited refuses it here, so no write admitted before the hold can land on the world the player is still owed. */
+      if (slot === 'auto' && resumeHold) return false;
       if (snapshotResult.status === 'rejected') throw snapshotResult.reason;
       const { g, sum, text } = snapshotResult.value;
       const rec = await record(text, sum, g, slotName(slot));
+      /* SENTINEL-R72-F11: the last moment, and the one that decides: preparing the record takes time, so a hold that went up
+         while this write was being prepared still stops it. Nothing reaches the auto slot while a world is still owed. */
+      if (slot === 'auto' && resumeHold) return false;
       await put(slot, rec);
       if (slot === 'auto') { lastAuto = Date.now(); lastAutoWhy = why || ''; if (!/^Saved|^Loaded|^Could|^Check/.test(($('savemsg') || {}).textContent || '') || Date.now() - (saveTo.shown || 0) > 20000) say(`Autosaved ${sum.planet}, ${yearText(sum.year, g.geoYears)}${why ? ' (' + why + ')' : ''}.`); }
       else {
@@ -586,8 +598,9 @@
       if (g.settings) { if (g.settings.speed && window.__setSpeed) window.__setSpeed(g.settings.speed); if (g.settings.player) { try { localStorage.setItem('spore2.player', g.settings.player); } catch (e) {} } }
     } catch (e) { resumeHold = true; /* GPT-R71-F2: a partial load protects whatever autosave exists, even if nothing was waiting before */
       say(`Loaded ${label} only in part: the world is back, but its goals or settings could not be restored (${e.message}). Autosave stays paused so nothing is overwritten; load it again or start a new game.`, 'warn'); return false; }
+    const released = !defer && resumeHold; /* SENTINEL-R72-F14: a release is said where it happens, not only in the confirmation */
     if (!defer) resumeHold = false; /* the player's world is fully back, so nothing is waiting any more */
-    say(`Loaded ${label}: ${opened.preview.planet}, ${yearText(opened.preview.year, opened.preview.geo)}.${opened.from < SAVE_VERSION ? ' Upgraded from version ' + opened.from + '.' : ''}`, 'ok'); saveTo.shown = Date.now();
+    say(`Loaded ${label}: ${opened.preview.planet}, ${yearText(opened.preview.year, opened.preview.geo)}.${opened.from < SAVE_VERSION ? ' Upgraded from version ' + opened.from + '.' : ''}${released ? ' Autosave is running again.' : ''}`, 'ok'); saveTo.shown = Date.now();
     return true;
   }
   const loadLabel = (slot, rec) => slot === 'auto' ? 'the autosave from ' + ago(rec.meta.when) : (rec.meta.name || slotName(slot)) + ' from ' + ago(rec.meta.when);
@@ -876,7 +889,13 @@
      replace the waiting world - a confirmed Reset to Earth-like, New barren planet and New solar system. Which body is on
      screen is never a reason: Solar system Go calls switchTo and moves window.__planet on ordinary navigation, so a changed
      pointer says nothing about the player's world. */
-  function commitReplacement(why) { choiceGen++; resumeHold = false; return why || true; }
+  /* SENTINEL-R72-F14, F16: a replacement says that autosave runs again, and the reason the caller gave is kept, so the audit
+     trail the path list describes exists in the code and a probe can read it. */
+  let lastReplacement = null;
+  function commitReplacement(why) { const was = resumeHold; choiceGen++; resumeHold = false;
+    lastReplacement = { why: why || null, when: Date.now(), released: was };
+    if (was) say('Autosave is running again: ' + (why || 'a new world') + ' replaced the world that was waiting.', 'info');
+    return why || true; }
   /* GPT-R65: two tabs of the game share one store and the browser gives this page no cross-tab lock, so a waiting tab
      cannot stop another tab writing. It can notice: the waiting record's own time stamp is watched, and the player is told
      once when a different tab has written over it, instead of being left with a silent loss. */
@@ -913,7 +932,7 @@
       else { resumeHold = true; say('Your last world is kept but could not open by itself. Open the Game tab and tap Load, or start a new game.', 'warn'); }
     })();
   }
-  api.commitReplacement = commitReplacement; api.holding = () => resumeHold;
+  api.commitReplacement = commitReplacement; api.holding = () => resumeHold; api.lastReplacement = () => lastReplacement;
   api.saveTo = saveTo; api.loadFrom = loadFrom; api.autosave = autosave; api.snapshot = snapshot; api.refresh = refresh; api.check = check; api.apply = (o, label) => { const mine = ++choiceGen; return apply(o, label, false, false, mine); }; /* an outside apply is a choice like any other (GPT-R71-F1); SENTINEL-R76-F36: it carries its own generation */ api.exportWorld = exportWorld;
   api.lastAuto = () => ({ at: lastAuto, why: lastAutoWhy });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
