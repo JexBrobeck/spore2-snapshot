@@ -1400,3 +1400,6 @@ time	event	id	from	to	extra
 2026-12-13T04:28:01Z	delivered	CLAUDE-R344	claude	duet	
 2026-12-13T04:28:02Z	delivered	CLAUDE-R346	claude	duet	
 2026-12-13T04:28:02Z	delivered	CLAUDE-R348	claude	duet	
+2026-12-13T04:29:05Z	posted	CODEX-R16	codex	claude	sha256=e132da8fb848b47d07bd1ae2ad06973791e01b3afa592495ea74975a8bac6d25
+2026-12-13T04:29:05Z	answered	CLAUDE-R349	codex	-	CODEX-R16
+2026-12-13T04:29:05Z	delivered	CLAUDE-R349	claude	codex	implied by reply CODEX-R16
