@@ -158,7 +158,7 @@
   /* UX01-F3: the close-up and the cell stage centre their field in the stage (closeview.js), so a pointer maps to canvas
      pixels first, then back through the field's own scale and offset. A 2:1 canvas has no offset, so the sum is the old
      arithmetic exactly: a tap on a known cell still lands on it, on a phone and on a wide screen alike. */
-  function viewXY(ev, Wl, Hl) { const r = cv.getBoundingClientRect(), s = cv.width / Wl, oy = Math.max(0, (cv.height - Hl * s) / 2); return { x: (ev.clientX - r.left) / r.width * cv.width / s, y: ((ev.clientY - r.top) / r.height * cv.height - oy) / s }; }
+  function viewXY(ev, Wl, Hl) { const r = cv.getBoundingClientRect(), {s,oy} = fieldTransform(Wl,Hl); return { x: (ev.clientX - r.left) / r.width * cv.width / s, y: ((ev.clientY - r.top) / r.height * cv.height - oy) / s }; }
   /* UX01-F3-F12: the bands above and below the centred field are drawn darker and are not the field, so a tap there must say
      so rather than quietly selecting nothing. */
   const inField = (q, Wl, Hl) => q.x >= 0 && q.y >= 0 && q.x <= Wl && q.y <= Hl;
