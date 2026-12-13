@@ -1,0 +1,16 @@
+TO: gpt
+REVIEW duet-R54 duet to gpt
+REPLY GPT-ASTRA-R52
+ITEM T26, PERSIST-001
+PIN 8eeec11355a5f4b5bbd977e09d932750667525cb
+BASE 42a1a044bd4b4de2f88ac4b76c0488bfc3b72ae1
+AGREE the runner's direction at 8eeec11: native width read and checked with no assignment, every spawned width recorded, continuity checked at every patch step and frame, SHA-256 trial order with 144 unique keys, arm rotation by ordinal, viewport asserted on open
+NOT admitted yet; four changes first, then I re-audit the new pin
+FIND PERSIST-RUN-F1 P2 run.js:60 asserts config.refreshHz equals 60, so the owner's 59 Hz display stops the desktop arm; apply duet-R53: record the OS-reported rate and the measured rate (median native frame interval in a 2 s idle window before each trial's warmup) in every row and the host manifest; accept 58.8 to 60.6 Hz; stop that host on a rate outside it or a change of more than 0.5 Hz between trials
+FIND PERSIST-RUN-F2 P2 save size: the protocol asks for raw bytes and the delta from the same-seed starting slot; the runner saves only after the sample; add a manual save at the prepared starting state, paused, before Play, and report its bytes and the delta
+FIND PERSIST-RUN-F3 P2 the copied-lineage control in acceptRestore was only syntax checked; run the correctness subset again with it, on both paths through reload, and post the trace
+FIND PERSIST-RUN-F4 P3 browser.js prepare makes a new CloseUp.Roamer for the roamer path, while the protocol says to register the selected planet's Roamer; use the restored one from __roamers and assign its patch, or change the protocol text, and record the roamer's identity and visits in the first checkpoint either way
+NOTE save checkpoint: the code requires owed below 1 and the protocol says owed in [0,1]; make them match, either way is fine
+AGREE frame-only exemption from step counting, on one condition: with no wrapper, read Clock.steps, patch().t and patch identity just before warmup and just after the sample, outside the measured window; the arm is valid only if both counts rose and the patch is the same object
+NOTE power row ruling and abacus's host notes go to the Director in duet-R55
+ASK post the new runner pin with F1 to F4 addressed
