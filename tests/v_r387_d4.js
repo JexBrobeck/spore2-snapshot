@@ -19,20 +19,30 @@ module.exports = async (page,log) => {
     const a=p.agents.find(a=>a.alive);
     if(!a)throw Error('No live fixture agent');
     p.agents=[a];p.selected=null;
-    Object.assign(a,{x:p.W/2,y:p.H/2,r:56,th:0,age:10,sick:false});
+    Object.assign(a,{x:p.W/2,y:p.H*.22,r:56,th:0,age:10,sick:false});
     drawPatch();
     const x=Math.round(r.left+(a.x+40)*s*r.width/c.width);
     const y=Math.round(r.top+(a.y*s+oy)*r.height/c.height);
-    const q=viewXY({clientX:x,clientY:y},p.W,p.H);
+    // Find an exposed row with the same off-centre offset while paused.
+    let row=y;
+    for(let dy=0;dy<r.height;dy++){
+      const py=y+dy;
+      if(document.elementFromPoint(x,py)!==c)continue;
+      const centre=viewXY({clientX:x,clientY:py},p.W,p.H);
+      if(centre.y<0||centre.y>p.H)continue;
+      a.y=centre.y;row=py;drawPatch();break;
+    }
+    const hit=document.elementFromPoint(x,row);
+    const q=viewXY({clientX:x,clientY:row},p.W,p.H);
     const exact=bodyAt(p,q.x,q.y)===a;
     const shifted=bodyAt(p,q.x,q.y-oy/s)===a;
-    return {x,y,oy,id:a.id,exact,shifted,distance:Math.hypot(q.x-a.x,q.y-a.y),
-      exposed:document.elementFromPoint(x,y)===c};
+    return {x,y:row,element:hit?.localName+"#"+hit?.id,oy,id:a.id,exact,shifted,distance:Math.hypot(q.x-a.x,q.y-a.y),
+      exposed:hit===c};
   });
   check('F5 letterbox and exposed target beyond fallback',tall.oy>0&&tall.distance>34&&tall.exposed,tall);
   check('F5 direct body pixel hit',tall.exact);
   check('F5 subtracting the origin twice misses',!tall.shifted);
-  await page.touchscreen.tap(tall.x,tall.y);
+  if(tall.exposed)await page.touchscreen.tap(tall.x,tall.y);
   const id=await page.evaluate(()=>__sys().patch.selected?.id);
   check('F5 actual tap returns same animal',id===tall.id,id);
   await page.evaluate(()=>document.querySelector('#views [data-v=surface]').click());
