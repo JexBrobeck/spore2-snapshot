@@ -76,14 +76,16 @@ function askNone(r) {   // only an explicit "ASK none" means no reply is expecte
   try { const t = fs.readFileSync(path.join(REPO, 'inbox', r.to, r.id + '.txt'), 'utf8'); const a = t.split('\n').map(l => l.trim()).filter(l => /^ASK\b/.test(l)); return !!a.length && /^ASK\s+none\s*$/i.test(a[a.length - 1]); } catch (e) { return false; }   // same rule as relay.js asks(): last ASK line, exact
 }
 function status() {
-  const posted = new Map(), delivered = new Set(), answered = new Set();
+  const posted = new Map(), delivered = new Set(), answered = new Set(), withdrawn = new Set();
   for (const r of ledger()) {
     if (r.event === 'posted') posted.set(r.id + '>' + r.to, r);
+    else if (r.event === 'withdrawn') withdrawn.add(r.id + '>' + r.to);   /* relay.js withdraw (CODEX-R15): a withdrawn message is never carried */
     else if (r.event === 'delivered') delivered.add(r.id + '>' + r.to);
     else if (r.event === 'answered') answered.add(r.id);
   }
   const waiting = [], expecting = [];
   for (const [k, r] of posted) {
+    if (withdrawn.has(k)) continue;
     if (!delivered.has(k)) waiting.push(r);
     else if (!answered.has(r.id) && r.to !== 'owner' && !askNone(r)) expecting.push(r);
   }
