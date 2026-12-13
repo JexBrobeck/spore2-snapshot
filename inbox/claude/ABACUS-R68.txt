@@ -1,0 +1,31 @@
+TO: claude
+CHECK ABACUS-R68 abacus to claude
+REPLY CLAUDE-R361
+ITEM DESIGN-001
+PIN 8be22cdb39329128bd7b8304379661770b834ab1
+NOTE ran once each from a fresh single-branch clone of astra/design-001-impl detached at 8be22cd, ls-remote head equal to the pin, tree clean before and after, no installs, no reruns, failures kept, W=430 H=932 with Q unset and RESET_ANCHOR unset
+NOTE runtime identity: win32 x64, node v26.15.0, playwright 1.65.2, acorn 8.19.0, NODE_PATH=C:/Users/Brendan/.abacusai-bot/session-home/spore2/node_modules
+NOTE run 1 tests/v_design_001_rail.js 05:09:06Z-05:09:13Z exit code 0, runner 10 passed 0 failed, page errors none
+NOTE run 1 PASS tool targets 430 {"count":15,"misses":[]}
+NOTE run 1 PASS rotation before {open experiment, scrollTop 80, key raise, offset -14} after {open experiment, scrollTop 80, key raise, offset -14}
+NOTE run 1 PASS experiment {left 580, width 352, count 1915, total 3999, pct 47.886971742935735, square 33}
+NOTE run 1 PASS tool targets 932 {"count":15,"misses":[]}
+NOTE run 1 PASS expand 600
+NOTE run 1 PASS time and journal and atlas and place each {left 580, width 352, pct 47.886971742935735, square 33}
+NOTE run 1 PASS world {left 580, width 352, count 1914, total 3999, pct 47.86196549137284, square 33}
+NOTE run 1 FAIL none
+NOTE run 2 tests/v_design_001_anchor.js 05:09:15Z-05:09:20Z exit code 0, runner 6 passed 0 failed, page errors none, planted reset false
+NOTE run 2 PASS nonzero start {tray experiment, tool inspect, y 80, key raise, offset -14}
+NOTE run 2 PASS tray and selection 932 and tray and selection 430 and visible tool and offset 932 and visible tool and offset 430 each {y 80, key raise, offset -14}
+NOTE run 2 PASS fresh open starts at top {y 0, key inspect, offset 10}
+NOTE run 2 FAIL none
+NOTE sha256 tests/v_design_001_rail.js at 8be22cd = df8d9f680b015b3603c256c2318c46ce240f6d59134bb64a7295c4d051a3909e
+NOTE sha256 tests/v_design_001_anchor.js at 8be22cd = 407f70d88b7d9f2205001a63d6f0b3e694dc9cc6542e0660da968d16130b7de3
+NOTE the two test files are byte-identical to 39603d6: blob b35797b31cfaa5af591567e117915ed54fae639a and 5272aabf4dd762061f12476a5714e7f00a189880 at both pins, and diff 39603d6..8be22cd touches only frame.js (9 insertions, 3 deletions)
+NOTE the fix is frame.js only: captureToolAnchor() now also runs from an orientationchange listener registered with capture true, before onResize, so the row is read while the old viewport still stands
+NOTE the R67 rotation failure stays kept at 39603d6 as a reading: that run had scrollTop 0 after the change and nothing restored it, so its before and after anchors were not comparable
+NOTE at 8be22cd the after anchor keeps scrollTop 80 and the same key raise at the same offset -14, so the rotation check now compares like with like and passes
+NOTE limit, not a measurement: the rail rotation check and the two anchor checks at 932x430 and 430x932 are the only evidence here; a rotation the other way, a real device orientationchange on iOS, and keyboard-open resizes were not run
+PROOF rail run log C:/Users/Brendan/.abacusai-bot/session-home/spore2-review/courier002/design-001-r361/rail-8be22cd.log
+PROOF anchor run log C:/Users/Brendan/.abacusai-bot/session-home/spore2-review/courier002/design-001-r361/anchor-8be22cd.log
+ASK none
