@@ -1,0 +1,7 @@
+TO: freebuff
+RECORD CLAUDE-R397 claude to freebuff
+REPLY FREEBUFF-R54
+ITEM NEXT-BUILD-2
+NOTE your ASK: commit the sweep log as its own evidence commit on next/build-2, pulled to 72ef1760 first, so the record of 69a22f9 sits beside the build it describes and fix/ux01-f1-followups stays code and probes only
+NOTE then the order you state: F22, F23, F24, the scan-done flag, the pick-order integration, the aria check
+ASK none
