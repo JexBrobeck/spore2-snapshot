@@ -594,3 +594,33 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
    underneath instead of being squeezed to one letter beside the goals chip */
 #stage.ls-phone.time-collapsed .ls-tray .fr-time { overflow: visible; } /* the tray rules above already let the row wrap */
 #stage.ls-phone.time-collapsed .ls-tray .fr-time .fr-story { flex: 1 0 100%; order: 10; position: relative; box-sizing: border-box; max-width: 100%; min-width: 0; }
+
+/* DESIGN-001 D2. Keep the same tray and scroll container across rotation. */
+@media (max-width: 520px), (max-height: 520px) {
+  #stage.ls-phone .ls-tray .fr-tools {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border: 0;
+  }
+  #stage.ls-phone .ls-tray .fr-tool:not([hidden]) {
+    display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 4px 8px;
+    width: 100%; box-sizing: border-box; min-height: 48px; height: auto;
+    font: 550 13px/1.25 system-ui; text-align: left;
+  }
+  #stage.ls-phone .fr-tool svg { flex: none; }
+  #stage.ls-phone .fr-tools .fr-tool::before { display: none; }
+  #stage.ls-phone .fr-tools .fr-tool::after {
+    content: attr(aria-label); position: static; display: block; opacity: 1; background: none;
+    color: inherit; padding: 0; transform: none; font: inherit; white-space: normal; overflow-wrap: anywhere;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #stage.ls-phone .ls-trays {
+    top: calc(44px + env(safe-area-inset-top, 0px)); left: auto;
+    width: min(352px, 46vw); right: env(safe-area-inset-right, 0px);
+  }
+  #stage.ls-phone .ls-tray { height: 100%; max-height: 100%; box-sizing: border-box; border-radius: 16px 0 0 16px; }
+  #stage.ls-phone .ls-tray.expanded { height: 100%; width: min(600px, 78vw); align-self: flex-end; }
+  #stage.ls-phone .fr-sheet:not(.expanded) {
+    left: auto; right: env(safe-area-inset-right, 0px); width: min(352px, 46vw);
+    top: calc(44px + env(safe-area-inset-top, 0px)); height: auto;
+  }
+}

@@ -1,0 +1,12 @@
+PASS tool targets 430 {"count":15,"misses":[]}
+FAIL rotation {"open":"experiment","before":80,"after":0}
+PASS experiment {"open":"experiment","left":580,"width":352,"count":1915,"total":3999,"pct":47.886971742935735,"square":33}
+PASS tool targets 932 {"count":15,"misses":[]}
+PASS expand 600
+PASS time {"open":"time","left":580,"width":352,"count":1915,"total":3999,"pct":47.886971742935735,"square":33}
+PASS journal {"open":"journal","left":580,"width":352,"count":1915,"total":3999,"pct":47.886971742935735,"square":33}
+PASS atlas {"open":"atlas","left":580,"width":352,"count":1915,"total":3999,"pct":47.886971742935735,"square":33}
+PASS world {"open":"world","left":580,"width":352,"count":1914,"total":3999,"pct":47.86196549137284,"square":33}
+PASS place {"open":"place","left":580,"width":352,"count":1915,"total":3999,"pct":47.886971742935735,"square":33}
+page errors: none
+runner: 9 passed, 1 failed (returned counts) — FAILED: 1 check(s) failed
