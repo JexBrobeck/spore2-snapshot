@@ -1,0 +1,37 @@
+viewport {"w":430,"h":932,"portrait":true}
+world {"year":302,"animals":10,"view":"surface"}
+close-up entry timeline (ms) {"clickMs":9.9,"viewMs":20.2,"firstContentMs":20.2,"firstPaint":"34,63,39","framesThisFar":1,"longestFrameMs":20.2,"art":{"n":134,"ms":6.4000000059604645,"per":{"fungus":34,"plant":80,"creature":20}}}
+PASS the close-up opens on the view button
+the World sheet before and after choosing Close-up: {"was":true,"now":false}
+PASS choosing Close-up on a phone closes the open World sheet, so the tap lands on the field
+close-up geometry {"view":"close","cw":644,"ch":1397,"rw":430,"rh":932,"rtop":0,"srh":932,"srtop":0,"at5":"34,63,39","at95":"34,63,39"}
+art built during the entry {"n":5098,"ms":176.100000012666,"per":{"fungus":1292,"plant":3007,"creature":799}}
+PASS close-up: the picture covers the whole stage height — {"pictureH":932,"stageH":932}
+PASS close-up: the picture fills at least 90 percent of the stage height — {"covered":1}
+PASS close-up: the scene is drawn at the top and the bottom of the stage, not a black band — {"at5":"34,63,39","at95":"34,63,39"}
+PASS a tap on a known animal selects that animal — {"tapped":1,"selected":1,"animalsInPatch":11,"at":{"x":45,"y":426}}
+drawn pixels for the known animal {"withOffset":12,"withoutOffset":0,"oy":538,"s":1.073,"r":7.7,"at":[90,625]}
+PASS the animal is drawn where the field-and-offset transform puts it — {"withOffset":12,"withoutOffset":0,"oy":538,"s":1.073,"r":7.7,"at":[90,625]}
+PASS the same animal is not drawn at the offset-free place, so the drawing carries the offset — {"withOffset":12,"withoutOffset":0,"oy":538,"s":1.073,"r":7.7,"at":[90,625]}
+a tap in the band above the field: {"sel":null,"said":"What a tap on the map does. Artifacts, impacts and water work on the planet you are looking at. | Evolve or devolve one "}
+PASS a tap in the band above the field selects nothing — null
+cells entry {"viewMs":17.2}
+PASS the cell stage opens on the view button
+the World sheet before and after choosing Cells: {"was":true,"now":{"open":false,"tab":"","cls":"fr-sheet ls-world"}}
+PASS choosing Cells on a phone closes the open World sheet too
+cells geometry {"view":"cells","cw":644,"ch":1397,"rw":430,"rh":932,"rtop":0,"srh":932,"srtop":0,"at5":"45,87,97","at95":"9,24,42"}
+PASS cells: the picture covers the whole stage height — {"pictureH":932,"stageH":932}
+PASS cells: the picture fills at least 90 percent of the stage height — {"covered":1}
+PASS cells: the scene is drawn at the top and the bottom of the stage, not a black band — {"at5":"45,87,97","at95":"9,24,42"}
+PASS a tap steers the cell to the water it was aimed at — {"aimed":{"x":120,"y":144},"steered":{"tx":119.99999999999999,"ty":144.000023839392,"mark":true}}
+PASS a drag steers the cell to where the finger stopped — {"aimed":{"x":248,"y":70},"steered":{"tx":248.0000056776889,"ty":69.99999666050014}}
+zoom-in entry (the Owner's path) {"view":"close","steps":1,"toCloseMs":727.2,"firstSceneMs":727.2,"blueAt95":"34,63,39","tile":7042}
+PASS zooming in from the map still reaches the close-up — {"steps":1}
+PASS the close-up shows its scene well inside the 6 s the Owner saw — {"firstSceneMs":727.2}
+art built during the zoom-in {"n":3552,"ms":144.9000000320375,"per":{"fungus":1025,"plant":1852,"creature":675}}
+patch after the zoom {"id":1,"x":222.98331556858238,"y":62.789806450567085,"n":18,"land":true,"W":600,"H":300}
+what is under the tap point: {"tag":"CANVAS","id":"map","cls":""} at {"x":160,"y":404}
+PASS a tap on a known animal selects that animal in the close-up — {"tapped":1,"selected":1,"nearestAnimalToTheTap":9.7,"animalsInPatch":18,"land":true,"under":{"tag":"CANVAS","id":"map","cls":""}}
+19 passed, 0 failed
+page errors: none
+runner: 19 passed, 0 failed (returned counts) — ok: every check passed
