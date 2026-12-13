@@ -1,0 +1,10 @@
+PASS desktop boot ""
+PASS exposed animal 390 {"id":1,"x":79,"y":468}
+PASS selection by id 390 {"id":1,"tray":null,"label":"Stalker"}
+PASS selected animal card 390 ""
+PASS exposed animal 844 {"id":3,"x":648,"y":168}
+PASS selection by id 844 {"id":3,"tray":null,"label":"Stalker"}
+PASS selected animal card 844 ""
+PASS desktop with Close-up still active "stage"
+page errors: none
+runner: 8 passed, 0 failed (returned counts) — ok: every check passed

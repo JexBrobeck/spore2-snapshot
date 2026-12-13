@@ -1,0 +1,20 @@
+PASS close 430 dock and center {"top":0,"height":44,"hit":true,"clear":true,"view":"close"}
+FAIL close 430 tap stays clear {"view":"close","tray":null,"count":0,"mark":false,"closed":true}
+PASS close 430 live top card {"top":46,"bottom":326.390625,"live":true,"expanded":"true","clear":true}
+PASS close 430 dismiss ""
+PASS cells 430 dock and center {"top":0,"height":44,"hit":true,"clear":true,"view":"cells"}
+PASS cells 430 tap stays clear {"view":"cells","tray":null,"count":0,"mark":true,"closed":true}
+PASS cells 430 live top card {"top":46,"bottom":356,"live":true,"expanded":"true","clear":true}
+PASS cells 430 dismiss ""
+PASS close 932 dock and center {"top":0,"height":44,"hit":true,"clear":true,"view":"close"}
+FAIL close 932 tap stays clear {"view":"close","tray":null,"count":0,"mark":true,"closed":true}
+PASS close 932 live top card {"top":46,"bottom":209.390625,"live":true,"expanded":"true","clear":true}
+PASS close 932 dismiss ""
+PASS cells 932 dock and center {"top":0,"height":44,"hit":true,"clear":true,"view":"cells"}
+PASS cells 932 tap stays clear {"view":"cells","tray":null,"count":0,"mark":true,"closed":true}
+PASS cells 932 live top card {"top":46,"bottom":209.390625,"live":true,"expanded":"true","clear":true}
+PASS cells 932 dismiss ""
+PASS Atlas gets legend back ""
+FAIL desktop restores native legend ""
+page errors: none
+runner: 15 passed, 3 failed (returned counts) — FAILED: 3 check(s) failed
