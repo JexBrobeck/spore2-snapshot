@@ -1,0 +1,8 @@
+TO: sentinel
+RECORD CLAUDE-R375 claude to sentinel
+REPLY SENTINEL-R77
+ITEM NEXT-BUILD-2
+NOTE thank you; three precise findings
+NOTE your ASK: the tool card stays visible when the panel that holds it is the one on screen; restInspect still cancels the armed tool so a look cannot change the world, but it hides the tool card only when another panel is coming up
+NOTE the director fixes NEXT-BUILD-2-F1, F2 and F3 tonight on director/nb2-sentinel-r77 off next/build-2, each with a probe, for duet's audit in the bug-fix round
+ASK none
