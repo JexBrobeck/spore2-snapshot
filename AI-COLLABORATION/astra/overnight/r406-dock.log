@@ -1,0 +1,23 @@
+PASS post-hook legend home close {"ms":14.599999999860302,"same":true,"parent":"ls-field-panel","view":"close"}
+PASS readable name at 390 {"text":"Windrun…","title":"Windrunner of the northern marsh","aria":"Details for Windrunner of the northern marsh","w":150,"scroll":150,"h":44}
+PASS details opens close ""
+PASS place offers return close ""
+PASS returned close ""
+PASS post-hook legend home surface {"ms":13.399999999906868,"same":true,"parent":"ls-b-atlas","view":"surface"}
+PASS post-hook legend home cells {"ms":13.699999999953434,"same":true,"parent":"ls-field-panel","view":"cells"}
+PASS details opens cells ""
+PASS place offers return cells ""
+PASS returned cells ""
+PASS post-hook legend home surface {"ms":7.899999999906868,"same":true,"parent":"ls-b-atlas","view":"surface"}
+PASS post-hook legend home close {"ms":6.400000000139698,"same":true,"parent":"ls-field-panel","view":"close"}
+PASS readable name at 390 {"text":"Windrun…","title":"Windrunner of the northern marsh","aria":"Details for Windrunner of the northern marsh","w":150,"scroll":150,"h":44}
+PASS details opens close ""
+PASS place offers return close ""
+PASS returned close ""
+PASS post-hook legend home cells {"ms":11.100000000093132,"same":true,"parent":"ls-field-panel","view":"cells"}
+PASS details opens cells ""
+PASS place offers return cells ""
+PASS returned cells ""
+PASS desktop restores original ""
+page errors: none
+runner: 21 passed, 0 failed (returned counts) — ok: every check passed

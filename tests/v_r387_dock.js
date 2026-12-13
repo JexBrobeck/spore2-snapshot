@@ -14,12 +14,14 @@ module.exports = async (page,log) => {
 
   await page.evaluate(()=>window.originalLegend=document.querySelector('#legend'));
   for(const v of ['close','surface','cells','surface','close','cells']){
-    const home=await page.evaluate(v=>{
+    const home=await page.evaluate(async v=>{
+      const start=performance.now();
       document.querySelector('#views [data-v="'+v+'"]').click();
+      await new Promise(resolve=>setTimeout(resolve,0));
       const l=document.querySelector('#legend');
-      return {same:l===window.originalLegend,parent:l.parentElement.id,view:__sys().view};
+      return {ms:performance.now()-start,same:l===window.originalLegend,parent:l.parentElement.id,view:__sys().view};
     },v);
-    check('immediate legend home '+v,home.same&&home.view===v&&(home.parent==='ls-field-panel')===(v!=='surface'),home);
+    check('post-hook legend home '+v,home.ms<700&&home.same&&home.view===v&&(home.parent==='ls-field-panel')===(v!=='surface'),home);
     await page.waitForTimeout(700);
     if(v==='surface')continue;
     if(v==='close'){
@@ -30,7 +32,7 @@ module.exports = async (page,log) => {
       },full);
       await page.waitForTimeout(950);
       const b=await page.locator('.ls-field-button').evaluate(e=>({
-        text:e.textContent,title:e.title,aria:e.getAttribute('aria-label'),w:e.clientWidth,scroll:e.scrollWidth,h:e.clientHeight
+        text:e.textContent,title:e.title,aria:e.getAttribute('aria-label'),w:e.clientWidth,scroll:e.scrollWidth,h:e.getBoundingClientRect().height
       }));
       check('readable name at 390',b.title===full&&b.aria.includes(full)&&b.text==='Windrun…'&&b.w>=132&&b.scroll<=b.w&&b.h>=44,b);
     }
