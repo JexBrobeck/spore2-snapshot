@@ -1,0 +1,99 @@
+CHECKPOINT start {"sel":null,"found":false,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":[],"tools":0,"held":false,"welcome":false}
+RAIL enter {"tools":true,"boxes":0,"display":"flex","toggle":true,"sysview":false,"trays":[],"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0}}
+RAIL the tool column is not shown; opening the experiment tray
+RAIL exit {"acted":"already open","state":{"tools":true,"boxes":1,"display":"flex","toggle":true,"sysview":false,"trays":["experiment"],"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0}}}
+CHECKPOINT the artifact tool, before the first placement {"sel":".fr-tool[data-ftool=\"artifact\"]","found":true,"box":[13,1225,44,44],"hidden":false,"disabled":false,"top":null,"onTop":false,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false}
+CHECKPOINT TAP place the heater on the map at 200,383 {"sel":null,"found":false,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false} hit="map"
+PASS Setting one down selects it and shows its buttons — {"n":1,"sel":true,"box":true,"type":"heat"}
+CHECKPOINT the down button on the selected artifact {"sel":".fr-artbox [data-a=\"dn\"]","found":true,"box":[181,390,38,44],"hidden":false,"disabled":false,"top":"BUTTON","onTop":true,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false}
+PASS ▼ turns the heater into a cooler, and its effect flips — 12.0 → -12.0
+RAIL enter {"tools":true,"boxes":1,"display":"flex","toggle":true,"sysview":false,"trays":["experiment"],"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0}}
+RAIL exit {"acted":"already open","state":{"tools":true,"boxes":1,"display":"flex","toggle":true,"sysview":false,"trays":["experiment"],"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0}}}
+CHECKPOINT the inspect tool after the flip {"sel":".fr-tool[data-ftool=\"inspect\"]","found":true,"box":[13,57,44,44],"hidden":false,"disabled":false,"top":"map","onTop":false,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false}
+CHECKPOINT TAP tap elsewhere to let go at 340,255 {"sel":null,"found":false,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false} hit="map"
+PASS Tapping elsewhere lets go
+CHECKPOINT TAP tap near the artifact with Inspect at 204,386 {"sel":null,"found":false,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["place"],"tools":0,"held":false,"welcome":false} hit="map"
+PASS Tapping near it with Inspect selects it again
+CHECKPOINT the bin on the selected artifact {"sel":".fr-artbox [data-a=\"rm\"]","found":true,"box":[225,390,38,44],"hidden":false,"disabled":false,"top":"[object SVGAnimatedString]","onTop":true,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["place"],"tools":0,"held":false,"welcome":false}
+PASS The bin removes it
+RAIL enter {"tools":true,"boxes":0,"display":"flex","toggle":true,"sysview":false,"trays":["place"],"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0}}
+RAIL the tool column is not shown; opening the experiment tray
+RAIL exit {"acted":"already open","state":{"tools":true,"boxes":1,"display":"flex","toggle":true,"sysview":false,"trays":["experiment"],"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0}}}
+CHECKPOINT Add life {"sel":".fr-add","found":true,"box":[13,575,44,44],"hidden":false,"disabled":false,"top":"[object SVGAnimatedString]","onTop":true,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false}
+PASS Add life opens four cards
+CHECKPOINT the Basic plant card {"sel":"[data-life=\"plant\"]","found":true,"box":[56,397,140,140],"hidden":false,"disabled":false,"top":"[object SVGAnimatedString]","onTop":true,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":[],"tools":0,"held":false,"welcome":false}
+PASS Basic plant opens the editor
+CHECKPOINT the editor go button {"sel":".ed [data-act=\"go\"]","found":true,"box":[12,806,376,36],"hidden":false,"disabled":false,"top":"go","onTop":true,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":[],"tools":0,"held":false,"welcome":false}
+PASS Basic plant arms the designer with the most basic plant — {"k":"plant","p":"0","go":"true","strip":true}
+CHECKPOINT TAP tap the wet shore to set the plant down at 200,425 {"sel":null,"found":false,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":[],"tools":0,"held":false,"welcome":false} hit="map"
+PASS Tapping a wet shore sets it down — Nendvorine (shore mat) set down, using 2 of its 30 energy. It earns 65% of a perfect living here. Wa
+RAIL enter {"tools":true,"boxes":0,"display":"flex","toggle":true,"sysview":false,"trays":[],"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0}}
+RAIL the tool column is not shown; opening the experiment tray
+RAIL exit {"acted":"already open","state":{"tools":true,"boxes":1,"display":"flex","toggle":true,"sysview":false,"trays":["experiment"],"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0}}}
+CHECKPOINT Add life, second time {"sel":".fr-add","found":true,"box":[13,575,44,44],"hidden":false,"disabled":false,"top":"[object SVGAnimatedString]","onTop":true,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false}
+CHECKPOINT the From cells card {"sel":"[data-life=\"cells\"]","found":true,"box":[56,249,140,140],"hidden":false,"disabled":false,"top":"[object SVGAnimatedString]","onTop":true,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":["experiment"],"tools":15,"held":false,"welcome":false}
+PASS From cells opens the cell stage
+RAIL enter {"tools":true,"boxes":0,"display":"flex","toggle":true,"sysview":false,"trays":[],"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0}}
+RAIL the tool column is not shown; opening the experiment tray
+RAIL exit {"acted":"already open","state":{"tools":true,"boxes":0,"display":"flex","toggle":true,"sysview":false,"trays":[],"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0}}}
+CHECKPOINT the inspect tool before the organism tap {"sel":".fr-tool[data-ftool=\"inspect\"]","found":true,"box":[0,0,0,0],"hidden":false,"disabled":false,"top":"lstopl","onTop":false,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":[],"tools":0,"held":false,"welcome":false}
+CLICK FAILED .fr-tool[data-ftool="inspect"] — after: {"sel":".fr-tool[data-ftool=\"inspect\"]","found":true,"box":[0,0,0,0],"hidden":false,"disabled":false,"top":"lstopl","onTop":false,"w":400,"h":850,"dpr":2,"vv":{"w":400,"h":850,"scale":1,"ox":0,"oy":0},"view":"surface","trays":[],"tools":0,"held":false,"welcome":false} :: page.click: Timeout 30000ms exceeded.
+TEST ERROR page.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('.fr-tool[data-ftool="inspect"]')[22m
+[2m    - locator resolved to <button type="button" class="fr-tool" title="Inspect" data-tool="inspect" data-ftool="inspect" aria-label="Inspect" aria-pressed="false">…</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    56 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not visible[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at click (/tmp/ctl-69a/tests/v_b47.js:18:19)
+    at async module.exports (/tmp/ctl-69a/tests/v_b47.js:65:29)
+    at async Server.<anonymous> (/tmp/ctl-69a/tests/serve.js:21:60) {
+  log: [
+    `  - waiting for locator('.fr-tool[data-ftool="inspect"]')`,
+    '    - locator resolved to <button type="button" class="fr-tool" title="Inspect" data-tool="inspect" data-ftool="inspect" aria-label="Inspect" aria-pressed="false">…</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    56 × waiting for element to be visible, enabled and stable',
+    '       - element is not visible',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+page errors: none
+runner: 0 passed, 0 failed (none) — FAILED: the test threw: page.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('.fr-tool[data-ftool="inspect"]')[22m
+[2m    - locator resolved to <button type="button" class="fr-tool" title="Inspect" data-tool="inspect" data-ftool="inspect" aria-label="Inspect" aria-pressed="false">…</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    56 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not visible[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+

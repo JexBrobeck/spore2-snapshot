@@ -1,0 +1,29 @@
+PASS rest {"writes":0,"changed":0,"tool":"inspect","paused":true,"same":true}
+PASS time armed after closing Experiment "raise"
+PASS time {"opened":true,"notice":"Raise land put away","tool":"inspect"}
+PASS time then tap {"writes":0,"changed":0,"tool":"inspect","paused":true,"same":true}
+PASS journal armed after closing Experiment "raise"
+PASS journal {"opened":true,"notice":"Raise land put away","tool":"inspect"}
+PASS journal then tap {"writes":0,"changed":0,"tool":"inspect","paused":true,"same":true}
+PASS atlas armed after closing Experiment "raise"
+PASS atlas {"opened":true,"notice":"Raise land put away","tool":"inspect"}
+PASS atlas then tap {"writes":0,"changed":0,"tool":"inspect","paused":true,"same":true}
+PASS world armed after closing Experiment "raise"
+PASS world {"opened":true,"notice":"Raise land put away","tool":"inspect"}
+PASS world then tap {"writes":0,"changed":0,"tool":"inspect","paused":true,"same":true}
+PASS sheet armed after closing Experiment "raise"
+PASS sheet {"opened":true,"notice":"Raise land put away","tool":"inspect"}
+PASS sheet then tap {"writes":0,"changed":0,"tool":"inspect","paused":true,"same":true}
+PASS why armed after closing Experiment "raise"
+PASS why {"opened":true,"notice":"Raise land put away","tool":"inspect"}
+PASS why then tap {"writes":0,"changed":0,"tool":"inspect","paused":true,"same":true}
+PASS cancel armed after closing Experiment "raise"
+PASS cancel {"opened":true,"notice":"Raise land put away","tool":"inspect"}
+PASS cancel then tap {"writes":0,"changed":0,"tool":"inspect","paused":true,"same":true}
+PASS rotate and tap {"writes":0,"changed":0,"tool":"inspect","paused":true,"same":true}
+PASS deliberate armed after closing Experiment "raise"
+PASS deliberate raise {"writes":1,"changed":121,"tool":"raise","paused":true,"same":true}
+PASS pinch {"writes":0,"changed":0,"tool":"inspect","paused":true,"same":true}
+PASS pan {"writes":0,"changed":0,"tool":"inspect","paused":true,"same":true}
+page errors: none
+runner: 27 passed, 0 failed (returned counts) — ok: every check passed
