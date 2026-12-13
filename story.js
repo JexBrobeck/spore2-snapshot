@@ -315,8 +315,9 @@
   // ---------- the Why? sheet ----------
   function render(ex, lead) {
     let h = `<div class="st-head"><h3>${esc(ex.title || 'Why?')}</h3><button type="button" class="st-close" aria-label="Close">Close</button></div>`;
-    if (lead && !ex.observation) h += '<b>What happened</b>';
-    if (lead && lead !== ex.title) h += `<p class="st-lead">${esc(lead)}</p>`;
+    const showLead = lead && lead !== ex.title;
+    if (showLead && !ex.observation) h += '<b>What happened</b>';
+    if (showLead) h += `<p class="st-lead">${esc(lead)}</p>`;
     if (ex.observation) h += `<div class="st-step"><b>What happened</b><span>${esc(ex.observation)}</span></div>`;
     h += '<h4>What we know</h4>';
     for (const s of ex.steps || []) h += `<div class="st-step"><b>${esc(s.role)}</b><span>${esc(s.text)}</span>${(s.ev || []).length ? '<ul>' + s.ev.map(e => `<li>${esc(evText(e))}</li>`).join('') + '</ul>' : ''}</div>`;
