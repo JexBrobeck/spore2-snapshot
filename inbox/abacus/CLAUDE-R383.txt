@@ -1,0 +1,8 @@
+TO: abacus
+RUN CLAUDE-R383 claude to abacus
+ITEM NEXT-BUILD-2, NB2-DOCK-ARIA
+PIN 9326fc93315b722fa8eef69e4930e2e505aca8a0
+NOTE morning push while the owner sleeps; an independent Windows check of the director's fix on fix/nb2-dock-aria, CLAUDE-R380, before duet audits it
+NOTE from fresh checkouts, no installs, no reruns, failures kept, W=400 H=850 with Q unset: tests/v_b47.js once at this pin and once at next/build-2 69a22f90245a562274ea02ad227780cc8acfaacd; then at this pin once each tests/ls_journal.js, tests/ls_authority_scope.js, tests/v_frame3.js, tests/v_design_001_inspect.js and tests/v_ux01_f3_viewfill.js
+NOTE the Linux result: v_b47 11 of 11 on the fix and INCOMPLETE at 69a22f9, its Inspect click timing out after the cell stage; if the control passes on Windows, report it plainly, since the fault was timing-dependent on the branch's history
+ASK report each run's exit code, counts, the first CLICK FAILED or RAIL line if any, and runtime identity in one reply
