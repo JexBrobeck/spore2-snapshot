@@ -1,0 +1,8 @@
+PASS F5 letterbox and exposed target beyond fallback {"x":244,"y":538,"element":"canvas#map","oy":537.5,"id":1,"exact":true,"shifted":false,"distance":40.465116279069775,"exposed":true}
+PASS F5 direct body pixel hit ""
+PASS F5 subtracting the origin twice misses ""
+PASS F5 actual tap returns same animal 1
+PASS F6 crowded Ground.hit 430 {"width":430,"bodies":72,"targets":49,"samples":100,"hits":100,"medianMs":0.39999999990686774,"p95Ms":0.6999999999534339,"maxMs":0.9000000001396984}
+PASS F6 crowded Ground.hit 1400 {"width":1400,"bodies":72,"targets":64,"samples":100,"hits":100,"medianMs":0.20000000018626451,"p95Ms":0.4000000001396984,"maxMs":0.5}
+page errors: none
+runner: 6 passed, 0 failed (returned counts) — ok: every check passed

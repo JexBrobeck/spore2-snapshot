@@ -10,6 +10,25 @@
     const m = v => clamp(Math.round(f >= 0 ? v + (255 - v) * f : v * (1 + f)), 0, 255);
     return `rgb(${m(c[0])},${m(c[1])},${m(c[2])})`;
   };
+  // DESIGN-001. Studio torso stations in local space [x, elevation, height radius, width radius].
+  // Two orthographic outlines share the same volume. Leave evolved appendages and coat independent.
+  const torso = {
+    2: [[-.76,.78,.12,.12],[-.56,.73,.33,.31],[-.19,.71,.4,.38],[.31,.72,.37,.32],[.53,.8,.245,.21],[.65,.99,.24,.23],[.84,1,.22,.2],[.98,.97,.11,.14]],
+    1: [[-1.12,.62,0,0],[-.95,.62,.095,.06],[-.64,.61,.15,.1],[-.12,.64,.37,.23],[.35,.62,.4,.26],[.77,.6,.29,.21],[1.05,.56,.11,.13],[1.12,.55,0,0]]
+  };
+  function profile(g,limbs,len,wid,cy,side) {
+    const rings = torso[limbs], walk = limbs === 2;
+    const sx = len / (walk ? .98 : 1.12), sy = wid / (side ? .4 : walk ? .38 : .26);
+    g.beginPath();
+    for (let n=0;n<rings.length*2;n++) {
+      const upper = n < rings.length;
+      const p = rings[upper ? n : 2*rings.length-1-n];
+      const center = side ? (walk ? .72 : .62)-p[1] : 0;
+      const x=p[0]*sx, y=cy+sy*(center+(upper?-1:1)*p[side?2:3]);
+      if (!n) g.moveTo(x,y); else g.lineTo(x,y);
+    }
+    g.closePath();
+  }
   /** Draw one creature at the origin facing +x. L: body plan; col: [r,g,b]; r: body radius in pixels; t: time (seconds) for motion;
    *  o: { carn, moving (0..1), fear (0..1), person (bool), sick (bool: drawn pale, drawn in, with spots) }. */
   function creature(g, L, col, r, t, o) {
@@ -37,17 +56,19 @@
     g.lineJoin = 'round';
     g.lineCap = 'round';
     /* shadow */
-    g.fillStyle = 'rgba(0,0,0,.18)';
-    g.beginPath();
-    g.ellipse(r * 0.18, r * 0.28, len * 1.05, wid * 1.05, 0, 0, 7);
-    g.fill();
+    if (!o.hitOnly) {
+      g.fillStyle = 'rgba(0,0,0,.18)';
+      g.beginPath();
+      g.ellipse(r * 0.18, r * 0.28, len * 1.05, wid * 1.05, 0, 0, 7);
+      g.fill();
+    }
     /* tail */
     if (tail) {
       const sway = Math.sin(ph * 0.8) * 0.5 * mv;
       g.strokeStyle = dark;
       g.lineWidth = Math.max(1.5, r * (tail === 2 ? 0.28 : 0.22));
       g.beginPath();
-      g.moveTo(-len * 0.85, 0);
+      g.moveTo(-len * (o.studio && limbs===2 ? .6 : .85), 0);
       const tx = -len * 1.9,
         ty = Math.sin(sway) * r * 0.9;
       if (tail === 2) g.bezierCurveTo(-len * 1.3, ty * 0.5, tx, ty, tx + r * 0.25, ty + r * 0.45); /* a grasping tail curls at the tip */
@@ -57,7 +78,25 @@
     /* limbs under the body */
     g.strokeStyle = dark;
     g.fillStyle = dark;
-    if (limbs === 1) {
+    if (o.studio && limbs === 1) {
+      const sweep = Math.sin(ph-.9)*mv;
+      g.fillStyle = '#ef993e';
+      for (const side of [-1,1]) {
+        g.beginPath();
+        g.moveTo(.39*len,side*.62*wid);
+        g.lineTo(.1*len,side*1.24*wid);
+        g.lineTo((-.32+sweep*.12)*len,side*1.68*wid);
+        g.lineTo(-.1*len,side*.62*wid);
+        g.closePath();g.fill();g.stroke();
+      }
+      if (!tail) {
+        const bend = Math.sin(ph-1.6)*mv*wid*.36;
+        g.beginPath();g.moveTo(-len*.76,-wid*.2);
+        g.lineTo(-len*1.46,bend-wid*.86);g.lineTo(-len*1.26,bend);
+        g.lineTo(-len*1.46,bend+wid*.86);g.lineTo(-len*.76,wid*.2);
+        g.closePath();g.fill();g.stroke();
+      }
+    } else if (limbs === 1) {
       /* fins: a pair at the sides and a tail fin */
       const fl = Math.sin(ph) * 0.35 * mv;
       for (const sd of [-1, 1]) {
@@ -93,7 +132,10 @@
             fy = sd * (wid + r * 0.75);
           g.beginPath();
           g.moveTo(hx, hy);
-          g.quadraticCurveTo(hx + st * r * 0.3, sd * (wid + r * 0.2), fx, fy);
+          if (o.studio) {
+            g.lineTo(hx-Math.sign(ax)*r*.18,sd*(wid+.24*r));
+            g.lineTo(fx,fy);
+          } else g.quadraticCurveTo(hx + st * r * 0.3, sd * (wid + r * 0.2), fx, fy);
           g.stroke();
           /* what the leg ends in */
           if (ends === 3 && ax > 0) {
@@ -143,7 +185,8 @@
     g.strokeStyle = ink;
     g.lineWidth = Math.max(1, r * 0.11);
     g.beginPath();
-    if (carn) {
+    if (o.studio && torso[limbs]) profile(g,limbs,len,wid,0,false);
+    else if (carn) {
       g.moveTo(len, 0);
       g.bezierCurveTo(len * 0.6, -wid * 1.1, -len * 0.7, -wid * 1.05, -len * 0.95, 0);
       g.bezierCurveTo(-len * 0.7, wid * 1.05, len * 0.6, wid * 1.1, len, 0);
@@ -251,7 +294,7 @@
         g.strokeStyle = ink;
         g.lineWidth = 0.7;
         g.stroke();
-        if (eyes === 2) {
+        if (eyes === 2 || (o.studio && (limbs===1 || limbs===2))) {
           g.fillStyle = '#111';
           g.beginPath();
           g.arc(ex + er * 0.3, sd * ey, er * 0.55, 0, 7);
@@ -352,8 +395,24 @@
       else for (let b = 0; b < nb; b++) { const side = b % 2 ? 1 : -1, fy = ty * (0.5 + 0.1 * Math.floor(b / 2) + 0.12 * (b === 0 ? 0 : 1)), spread = 0.35 + 0.28 * Math.floor(b / 2) * 0.5; lim(tx * (fy / ty) , fy, -1.57 + side * (0.7 + 0.1 * b), H * (0.28 + 0.06 * (4 - b)), Math.max(0.8, tw * 0.55), nb >= 4 ? 1 : 0); }
       if (nb >= 4) tips.push([tx, ty]);
     }
-    if (!bare && L.leaves > 0 && L.stem > 1) { g.fillStyle = rgb(lc, -0.25); g.globalAlpha = 0.4; for (const [x, y] of tips) { g.beginPath(); g.arc(x, y - lr * 0.8, lr * 2.2, 0, 7); g.fill(); } g.globalAlpha = 1; }
-    if (!bare && L.leaves > 0) for (const [x, y] of tips) { const n = L.leaves === 1 ? 7 : lt === 'needle' ? 11 : 7; for (let i = 0; i < n; i++) { const a = -1.57 + (i - (n - 1) / 2) * (lt === 'needle' ? 0.35 : 0.7) + (rnd() - 0.5) * 0.4 + sw * 0.08; leaf(g, lt, x, y, a, lr * (0.85 + 0.4 * rnd()), lc, (rnd() - 0.5) * 0.3); } }
+    // Ground sprite only. Folded blades fan from each recorded branch tip.
+    const folded = o.studio && !bare && type === 'broad' && L.leaves >= 2 && L.stem >= 2;
+    if (folded) for (const [x,y] of tips) {
+      for (let i=0; i<9; i++) {
+        const a = (i-4)*.54 + (rnd()-.5)*.22, r = lr*(1.45+rnd()*.86);
+        g.save(); g.translate(x,y); g.rotate(a);
+        const light = .1 - Math.abs(a)*.1 + (i%2)*.1;
+        for (const side of [-1,1]) {
+          g.fillStyle = rgb(lc,light-side*.14);
+          g.beginPath(); g.moveTo(0,0);
+          g.quadraticCurveTo(side*r*.53,-r*.48,0,-r);
+          g.lineTo(0,0); g.fill();
+        }
+        g.restore();
+      }
+    }
+    if (!folded && !bare && L.leaves > 0 && L.stem > 1) { g.fillStyle = rgb(lc, -0.25); g.globalAlpha = 0.4; for (const [x, y] of tips) { g.beginPath(); g.arc(x, y - lr * 0.8, lr * 2.2, 0, 7); g.fill(); } g.globalAlpha = 1; }
+    if (!folded && !bare && L.leaves > 0) for (const [x, y] of tips) { const n = L.leaves === 1 ? 7 : lt === 'needle' ? 11 : 7; for (let i = 0; i < n; i++) { const a = -1.57 + (i - (n - 1) / 2) * (lt === 'needle' ? 0.35 : 0.7) + (rnd() - 0.5) * 0.4 + sw * 0.08; leaf(g, lt, x, y, a, lr * (0.85 + 0.4 * rnd()), lc, (rnd() - 0.5) * 0.3); } }
     if (!bare) for (const [x, y] of tips) bearing(g, L.repro, x, y - lr * 0.6, lr * 2, col, rnd, S);
     g.restore();
   }
@@ -382,7 +441,20 @@
     if (L.cap === 0) { g.fillStyle = rgb(tone, 0.1); g.beginPath(); g.ellipse(0, -s * 0.015, s * 0.07 + CW, s * 0.025, 0, 0, 7); g.fill(); if (L.stalk) { g.strokeStyle = rgb(tone, 0.4); g.lineWidth = Math.max(1, s * 0.015); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -SH); g.stroke(); g.fillStyle = rgb(tone, 0.5); g.beginPath(); g.arc(0, -SH, Math.max(1.5, s * 0.02), 0, 7); g.fill(); } g.restore(); return; }
     const sw = Math.max(1.5, s * (0.02 + 0.015 * L.stalk)); if (L.stalk) { g.fillStyle = rgb(tone, 0.5); g.strokeStyle = rgb(tone, -0.1); g.lineWidth = 0.7; g.beginPath(); g.moveTo(-sw, 0); g.lineTo(-sw * 0.7, -SH); g.lineTo(sw * 0.7, -SH); g.lineTo(sw, 0); g.closePath(); g.fill(); g.stroke(); }
     const cy = -SH; g.fillStyle = rgb(tone, 0); g.strokeStyle = rgb(tone, -0.4); g.lineWidth = 0.9;
-    if (L.cap === 3) { g.strokeStyle = 'rgba(245,235,215,.8)'; g.lineWidth = 0.7; for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(i * CW * 0.2, cy); g.lineTo(i * CW * 0.12, cy + CH * 0.7); g.stroke(); } g.strokeStyle = rgb(tone, -0.4); g.lineWidth = 0.9; }
+    if (o.studio && L.cap === 3) {
+      // A foreshortened underside, with radial gills converging at the stalk.
+      g.fillStyle = rgb(tone,-.45);
+      g.beginPath(); g.ellipse(0,cy,CW,CH*.92,0,0,Math.PI*2); g.fill();
+      g.strokeStyle = '#ffe1ad'; g.lineWidth = Math.max(.55,CW*.045);
+      for (let i=1;i<14;i++) {
+        const a = Math.PI*i/14;
+        g.beginPath(); g.moveTo(Math.cos(a)*sw*.6,cy);
+        g.lineTo(Math.cos(a)*CW*.96,cy+Math.sin(a)*CH*.88); g.stroke();
+      }
+      const sheen = g.createLinearGradient(-CW,cy-CH,CW,cy);
+      sheen.addColorStop(0,rgb(tone,.36)); sheen.addColorStop(.44,rgb(tone,.07)); sheen.addColorStop(1,rgb(tone,-.3));
+      g.fillStyle = sheen; g.strokeStyle = rgb(tone,-.35); g.lineWidth = .65;
+    } else if (L.cap === 3) { g.strokeStyle = 'rgba(245,235,215,.8)'; g.lineWidth = 0.7; for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(i * CW * 0.2, cy); g.lineTo(i * CW * 0.12, cy + CH * 0.7); g.stroke(); } g.strokeStyle = rgb(tone, -0.4); g.lineWidth = 0.9; }
     g.beginPath(); g.moveTo(-CW, cy); g.quadraticCurveTo(-CW * 0.8, cy - CH * 2.2, 0, cy - CH * 2); g.quadraticCurveTo(CW * 0.8, cy - CH * 2.2, CW, cy); g.quadraticCurveTo(0, cy + CH * 0.5, -CW, cy); g.fill(); g.stroke();
     if (mode === 'para') { g.fillStyle = 'rgba(255,245,230,.9)'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc((rnd() - 0.5) * CW * 1.1, cy - CH * (0.5 + rnd()), Math.max(0.8, CW * 0.07), 0, 7); g.fill(); } }
     g.restore();
@@ -452,7 +524,25 @@
     if (sp.fungus) fungus(g, sp.L, sp.mode, sp.color, s, 0.3, { seed: sp.id }); else plant(g, sp.L, sp.leafType, sp.color, s, 0.3, { seed: sp.id, wind: 0 });
     g.restore();
   }
-  const api = { creature, portrait, portraitOf, plant, fungus, wonder, rgb };
+  // Replay the visible pose only on a tap. One reusable pixel, no full-screen hit canvas.
+  let sample;
+  function bodyPixel(draw, pose, x, y) {
+    if (Math.abs(x-pose.x)>pose.r*6+4 || Math.abs(y-pose.y)>pose.r*6+4) return false;
+    if (!sample) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 1;
+      sample = c.getContext('2d',{willReadFrequently:true});
+    }
+    sample.clearRect(0,0,1,1);
+    sample.save();
+    sample.translate(pose.x-Math.floor(x),pose.y-Math.floor(y));
+    if (pose.angle) sample.rotate(pose.angle);
+    if (pose.flip) sample.scale(-1,1);
+    draw(sample,pose.L,pose.color,pose.r,pose.t,{...pose.options,hitOnly:true});
+    sample.restore();
+    return sample.getImageData(0,0,1,1).data[3]>8;
+  }
+  const api = { bodyPixel, profile, creature, portrait, portraitOf, plant, fungus, wonder, rgb };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Art = api;
 })(typeof window !== 'undefined' ? window : globalThis);

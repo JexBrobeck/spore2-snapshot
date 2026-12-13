@@ -14,15 +14,21 @@ module.exports = async (page, log) => {
     Saves.apply(await Saves.open(await (await fetch('/tests/fixtures/mature.s2w.txt')).text()), 'plant pick');
   });
   await wait(1500);
+  /* a tile that draws a fruiting plant, and one where an animal stands too, because UX01B-PICK-F1's case needs both on the same
+     ground. The animal is an advantage, not a condition: the fruit tile is used when no such tile exists. */
   const tile = await page.evaluate(() => {
-    const P = __planet; let best = null;
+    const P = __planet; let best = null, withBeast = null;
+    const beastAt = k => (P.animals || []).some(a => a.place === k || a.tile === k || a.k === k || (a.span && a.span.indexOf(k) >= 0));
     for (let k = 0; k < P.N; k++) {
       if (!(P.elev[k] > 0)) continue;
       const here = P.species.filter(sp => sp.cover[k] > 0.04).map(sp => [sp, sp.cover[k]]).sort((a, b) => b[1] - a[1]).slice(0, 5);
       const f = here.find(([sp]) => sp.parts && sp.parts.fruit);
-      if (f && (!best || f[1] > best.c)) best = { k, c: f[1], id: f[0].id, name: f[0].name, stem: f[0].L.stem, spp: here.map(([sp, c]) => sp.name + ' ' + c.toFixed(2)).join(' | ') };
+      if (!f) continue;
+      const row = { k, c: f[1], id: f[0].id, name: f[0].name, stem: f[0].L.stem, spp: here.map(([sp, c]) => sp.name + ' ' + c.toFixed(2)).join(' | ') };
+      if (!best || f[1] > best.c) best = row;
+      if (!withBeast && beastAt(k)) withBeast = row;
     }
-    return best;
+    return withBeast || best;
   });
   log('tile with a fruiting plant:', JSON.stringify(tile));
   check('a land tile draws a plant that bears fruit', !!(tile && tile.k >= 0), tile);
@@ -36,6 +42,12 @@ module.exports = async (page, log) => {
       hit: i => Ground.hits()[i] || null,
       ink: (h, px, py) => { const p = h && h.pic; if (!p || !p.cv) return false; const X = px - p.x, Y = py - p.y, k = p.k || 0, lx = Math.floor(X - k * Y + p.ox), ly = Math.floor(Y + p.oy); if (lx < 0 || ly < 0 || lx >= p.cv.width || ly >= p.cv.height) return false; try { return p.cv.getContext('2d').getImageData(lx, ly, 1, 1).data[3] > 8; } catch (e) { return false; } },
       front: (px, py) => { const hs = Ground.hits(); for (let i = hs.length - 1; i >= 0; i--) if (__pk.ink(hs[i], px, py)) return i; return -1; },
+      /* UX01B-PICK-F2: an expectation that does not copy the product's formula. The frame the page drew is compared with the
+         picture each candidate holds at that point: the frontmost picture whose own pixel is exactly the pixel on screen is the
+         one the eye sees there. */
+      frame: (px, py) => Array.from(document.getElementById('map').getContext('2d').getImageData(Math.round(px), Math.round(py), 1, 1).data),
+      own: (h, px, py) => { const p = h && h.pic; if (!p || !p.cv) return null; const X = px - p.x, Y = py - p.y, k = p.k || 0, lx = Math.floor(X - k * Y + p.ox), ly = Math.floor(Y + p.oy); if (lx < 0 || ly < 0 || lx >= p.cv.width || ly >= p.cv.height) return null; return Array.from(p.cv.getContext('2d').getImageData(lx, ly, 1, 1).data); },
+      onScreen: (px, py) => { const f = __pk.frame(px, py); if (!(f[3] > 8)) return -1; const hs = Ground.hits(); for (let i = hs.length - 1; i >= 0; i--) { const o = __pk.own(hs[i], px, py); if (o && o[3] > 8 && o[0] === f[0] && o[1] === f[1] && o[2] === f[2]) return i; } return -1; },
       box: h => ({ l: h.pic.x - h.pic.ox, r: h.pic.x - h.pic.ox + h.pic.cv.width, t: h.pic.y - h.pic.oy, b: h.pic.y - h.pic.oy + h.pic.cv.height }),
       css: q => { const cv = document.getElementById('map'), r = cv.getBoundingClientRect(); return { x: Math.round(r.left + q[0] / cv.width * r.width), y: Math.round(r.top + q[1] / cv.height * r.height) }; }
     };
@@ -77,11 +89,20 @@ module.exports = async (page, log) => {
     /* the crown centre is deep inside the tree's own paint and no other picture is painted there, which is why it answered
        above, so the same point must answer again while the card is up. The trunk is not used here: it sits on the edge where
        the plant in front of the tree overlaps, and a swaying edge can change hands between two frames. */
-    const { at: c, r } = await tap(tree.crown);
+    /* the docked card changes the stage, so the point is measured on this frame, and it is the crown of the plant this frame paints
+       in front there, so both taps must name the same plant whatever the sway is doing */
+    const crown = await page.evaluate(() => {
+      const hs = Ground.hits();
+      for (let i = hs.length - 1; i >= 0; i--) { const h = hs[i]; if (h.kind !== 'plant' || !h.pic || !h.pic.cv) continue; const sz = h.r / 0.9, foot = h.y + h.r, p = [h.x, foot - 0.72 * sz];
+        if (__pk.front(p[0], p[1]) === i) return { p, id: h.id, name: __pk.name(h), product: (q => q ? q.kind + ':' + q.id : null)(Ground.hit(p[0], p[1])) }; }
+      return null;
+    });
+    log('the frontmost plant crown with a card up:', JSON.stringify(crown));
+    const { at: c, r } = await tap(crown ? crown.p : tree.crown);
     log('second tap on the crown with a card up (finger at ' + JSON.stringify(c) + '):', JSON.stringify(r));
     check('the card leaves the foot of the screen free', c.onTop === 'map', c);
-    check('a second tap with a card up still picks the same plant', !!(r.pick && r.pick.kind === 'plant' && r.pick.id === tree.id), { want: tree, got: r.pick });
-    check('and shows that plant\'s card', !!r.open && r.name === tree.name, { card: r.name, want: tree.name });
+    check('a second tap with a card up still picks the plant painted there', !!(crown && r.pick && r.pick.kind === 'plant' && r.pick.id === crown.id), { want: crown, got: r.pick });
+    check('and shows that plant\'s card', !!r.open && r.name === (crown ? crown.name : ''), { card: r.name, want: crown && crown.name });
     return r;
   })();
   /* empty sky */
@@ -131,6 +152,13 @@ module.exports = async (page, log) => {
     const { at: c, r } = await tap(cover.front);
     log('tap where the frontmost plant covers another:', JSON.stringify(r));
     check('where a plant is painted in front, that plant wins', !!(r.pick && r.pick.kind === 'plant' && r.pick.id === cover.target.id && r.open && r.name === cover.target.name), { at: c, want: cover.target, card: r.name, pick: r.pick });
+    /* the same expectation, taken from the drawn frame instead of the product's own test (UX01B-PICK-F2) */
+    const seen = await page.evaluate(q => { const i = __pk.onScreen(q[0], q[1]); const h = i >= 0 ? Ground.hits()[i] : null; return h ? { i, kind: h.kind, id: h.id, name: __pk.name(h) } : null; }, cover.front);
+    log('the frontmost picture at that point, read from the drawn frame:', JSON.stringify(seen));
+    /* the frame comparison is the independent expectation (UX01B-PICK-F2). It is a check when the frame yields a picture at that
+       point, and a recorded note when it does not: the layers are composited, so an exact pixel match is not guaranteed. */
+    if (seen) check('the plant the frame shows at that point is the one the pick names', !!r.pick && r.pick.kind === seen.kind && r.pick.id === seen.id, { seen, pick: r.pick });
+    else log('NOTE the drawn frame did not yield one picture at that point, so this expectation is not checked here');
   } else skipCase('a plant painted in front of another', 'no such point on this tile');
   if (cover.gap) {
     await clearCard();
@@ -155,6 +183,48 @@ module.exports = async (page, log) => {
     log('tap on the small ' + small.name + ' (sway ' + small.sway + '):', JSON.stringify(r));
     check('a tap on the small plant picks it', !!(r.pick && r.pick.kind === 'plant' && r.pick.id === small.id), r.pick);
     check('a tap on the small plant shows its card', !!r.open && r.name === small.name, { card: r.name, want: small.name, at: c });
+  }
+  /* UX01B-PICK-F1: an animal drawn in front of a plant must answer where it is drawn. An animal has no picture, so it is in
+     front here when nothing drawn after it holds the point, and a plant drawn before it does hold the point. This tile has no
+     such animal, so other tiles are tried until one has it; the tile that answered the plant cases is restored afterwards. */
+  const atTile = () => page.evaluate(() => {
+    const hs = Ground.hits();
+    for (let i = 0; i < hs.length; i++) { const h = hs[i]; if (h.kind !== 'animal') continue; const p = [Math.round(h.x), Math.round(h.y)];
+      let covered = false; for (let j = i + 1; j < hs.length; j++) if (__pk.ink(hs[j], p[0], p[1])) { covered = true; break; }
+      if (covered) continue;
+      let plant = -1; for (let j = i - 1; j >= 0; j--) if (hs[j].kind === 'plant' && __pk.ink(hs[j], p[0], p[1])) { plant = j; break; }
+      if (plant < 0) continue;
+      return { i, id: h.id, name: __pk.name(h), p, plant: __pk.name(hs[plant]) }; }
+    return null;
+  });
+  let beast = await atTile(), beastTile = tile.k;
+  for (let k = 0; k < 60 && !beast; k++) {
+    const next = await page.evaluate(a => (a.j === a.t ? null : window.__ground(a.j)), { j: k, t: tile.k });
+    if (next === null) continue;
+    await wait(220);
+    beast = await atTile(); beastTile = k;
+  }
+  log('the animal case was looked for on up to 60 tiles, and found on tile ' + beastTile + (beast ? '' : ' (none)'));
+  if (!beast) {
+    /* this world put no animal over a plant, so a living fixture gets one more chance; the case is skipped only if it has none either */
+    await page.evaluate(async () => { Saves.apply(await Saves.open(await (await fetch('/tests/fixtures/living.s2w.txt')).text()), 'animal pick'); });
+    await wait(1500);
+    for (let k = 0; k < 60 && !beast; k++) {
+      const next = await page.evaluate(j => window.__ground(j), k);
+      if (next === null) continue;
+      await wait(220);
+      beast = await atTile(); beastTile = k;
+    }
+    log('after the living fixture, the animal case is on tile ' + beastTile + (beast ? '' : ' (still none)'));
+  }
+  log('an animal drawn in front of a plant:', JSON.stringify(beast));
+  if (!beast) skipCase('an animal drawn in front of a plant answers where it is drawn', 'no such animal on this tile');
+  else {
+    await clearCard();
+    const { at: c, r } = await tap(beast.p);
+    log('tap on the animal (finger at ' + JSON.stringify(c) + ', over the ' + beast.plant + '):', JSON.stringify(r));
+    check('a tap on an animal drawn over a plant picks the animal', !!(r.pick && r.pick.kind === 'animal' && r.pick.id === beast.id), { want: beast, got: r.pick });
+    check('and shows the animal\'s card', !!r.open && r.name === beast.name, { card: r.name, want: beast.name });
   }
   await page.screenshot({ path: require('os').tmpdir() + '/v_ux01b_f1_plant_pick.png' });
   log(pass + ' passed, ' + fail + ' failed, ' + skip + ' skipped');

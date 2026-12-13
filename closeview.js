@@ -77,8 +77,30 @@
     if (!diveExact && (k < 0 || planet.animTot[k] < 0.02)) { let best = -1, bv = 0.02; for (let q = 0; q < planet.N; q++) { const v = planet.animTot[q] * (planet.elev[q] > 0 ? 1.5 : 1) * (planet.aPred[q] > 0.03 ? 2 : 1); if (v > bv) { bv = v; best = q; } } if (best >= 0 && k < 0) k = best; else if (k < 0) k = (planet.N / 2) | 0; }
     probeAt = { i: k % planet.W, j: (k / planet.W) | 0 }; if (patch && patch.keepMemory) patch.keepMemory(); patch = new CloseUp.Patch(planet, k); window.__patch = patch;
   }
+  // Display list lives outside the patch so selection geometry never enters a save.
+  const patchDisplays = new WeakMap();
+  // Patch units exclude the letterbox. Draw and replay in the same canvas pixel grid,
+  // including fractional origin offsets. Only viewXY subtracts oy from the pointer.
+  function fieldTransform(width,height) {
+    const s = cv.width / width;
+    return {s,oy:Math.max(0,(cv.height-height*s)/2)};
+  }
+  function bodyAt(P,x,y) {
+    const drawnBodies = patchDisplays.get(P);
+    if (!drawnBodies || !window.Art?.bodyPixel) return null;
+    const {s,oy}=fieldTransform(P.W,P.H);
+    const px=x*s, py=y*s+oy;
+    for (let i=drawnBodies.length-1;i>=0;i--) {
+      const p=drawnBodies[i];
+      if (p.agent.alive && Art.bodyPixel(Art.creature,p,px,py)) return p.agent;
+    }
+    return null;
+  }
   function drawPatch() {
-    const P = patch, s = cv.width / P.W, k = P.k, bc = BIOMES[planet.biome[k]].color, g = ctx;
+    const drawnBodies = patchDisplays.get(patch) || [];
+    drawnBodies.length=0;
+    patchDisplays.set(patch,drawnBodies);
+    const P = patch, {s,oy} = fieldTransform(P.W,P.H), k = P.k, bc = BIOMES[planet.biome[k]].color, g = ctx;
     g.fillStyle = P.land ? `rgb(${bc})` : '#1d4f7a'; g.fillRect(0, 0, cv.width, cv.height);
     g.fillStyle = P.land ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.12)'; for (let i = 0; i < 40; i++) { const x = (i * 197.3) % cv.width, y = (i * 113.7) % cv.height; g.beginPath(); g.ellipse(x, y, 46, 18, (i % 5) * 0.4, 0, 7); g.fill(); } // ground texture
     if (P.land) { const tall = [5, 8, 9, 12, 13].includes(planet.biome[k]), dk = `rgb(${bc.map(v => Math.round(v * 0.72)).join(',')})`, lt = `rgb(${bc.map(v => Math.round(Math.min(255, v * 1.18 + 12))).join(',')})`;
@@ -87,7 +109,7 @@
         g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.arc(x + 6, y + 8, r, 0, 7); g.fill(); g.fillStyle = dk; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.1)'; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.3, r * 0.5, 0, 7); g.fill(); } } // tree crowns round the edge where the land grows tall
     /* UX01-F3: the ground fills the whole stage; the patch keeps its own scale and sits in the middle. A 2:1 canvas gives
        oy 0 and fh = cv.height, so a wide screen draws exactly as before; powers.js viewXY subtracts the same offset. */
-    const oy = Math.max(0, (cv.height - P.H * s) / 2), fh = P.H * s;
+    const fh = P.H * s;
     /* UX01-F3-F12: the bands above and below the ground are not the patch. They are darkened, so the field's edge is visible
        and a tap that lands in one is answered by powers.js instead of silently selecting nothing. */
     if (oy > 0) { g.fillStyle = 'rgba(4,10,18,0.55)'; g.fillRect(0, 0, cv.width, oy); g.fillRect(0, oy + fh, cv.width, Math.max(0, cv.height - oy - fh)); }
@@ -107,7 +129,13 @@
       g.fillStyle = `rgb(${f.color})`; g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 1; g.beginPath(); g.arc(f.x * s, f.y * s, f.size * s * 0.6, 0, 7); g.fill(); g.stroke(); }
     for (const a of P.agents) { if (!a.alive) continue; const sp = a.sp, x = a.x * s, y = a.y * s, r = a.r * s * 0.9;
       g.save(); g.translate(x, y); g.rotate(a.th);
-      if (window.Art) Art.creature(g, sp.L, a.age > sp.life * 2 ? sp.color.map(v => Math.round(v * 0.6 + 200 * 0.4)) : sp.color, r * 1.15 * (a.age < 6 ? 0.6 + 0.4 * a.age / 6 : 1), P.t, { carn: sp.diet === 'carn', moving: Math.min(1, a.thrust === undefined ? 0.6 : a.thrust), seed: a.id * 1.7, person: !!a.person, sick: !!a.sick }); /* drawn from its body plan (art.js) */
+      if (window.Art) {
+        const color = a.age > sp.life * 2 ? sp.color.map(v => Math.round(v * 0.6 + 200 * 0.4)) : sp.color;
+        const radius = r * 1.15 * (a.age < 6 ? 0.6 + 0.4 * a.age / 6 : 1);
+        const options = {studio:true, carn: sp.diet === 'carn', moving: Math.min(1, a.thrust === undefined ? 0.6 : a.thrust), seed: a.id * 1.7, person: !!a.person, sick: !!a.sick};
+        Art.creature(g,sp.L,color,radius,P.t,options);
+        drawnBodies.push({agent:a,x,y:y+oy,r:radius,angle:a.th,t:P.t,L:sp.L,color,options});
+      }
       g.restore();
       g.fillStyle = a.e < 0.35 * a.max ? '#e5484d' : '#fff'; g.fillRect(x - r, y - r - 6, 2 * r * a.e / a.max, 2.5); // energy
       if (a === P.selected) { g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r + 9, 0, 7); g.stroke(); g.strokeStyle = '#000'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r + 11, 0, 7); g.stroke(); } }
