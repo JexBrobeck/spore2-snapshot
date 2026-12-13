@@ -1618,3 +1618,4 @@ time	event	id	from	to	extra
 2026-12-13T17:12:33Z	answered	CLAUDE-R395	duet	-	duet-R43
 2026-12-13T17:12:33Z	delivered	CLAUDE-R395	claude	duet	implied by reply duet-R43
 2026-12-13T17:12:51Z	delivered	CLAUDE-R394	claude	gpt	
+2026-12-13T17:12:56Z	delivered	CLAUDE-R393	claude	abacus	
