@@ -1408,39 +1408,42 @@ class Planet {
         sumASR = 0;
 
       // 1. radiation
+      /* T06: the arrays and the settings read once, and each tile's height once (the same arithmetic, in the same order) */
+      const elevR = this.elev, rainR = this.rain, vegR = this.veg, cloudR = this.cloud, iceR = this.ice, albR = this.albedo, artR = this.artHeat, land0R = this.land0;
+      const saR = p.surfaceAlbedo === undefined ? 1 : p.surfaceAlbedo, cloudAlbR = p.cloudAlbedo, lockedR = !!p.locked;
+      const dtLandR = DT / C_LAND, dtOceanR = DT / C_OCEAN, denLandR = 1 + (DT * B) / C_LAND, denOceanR = 1 + (DT * B) / C_OCEAN;
       for (let j = 0; j < H; j++) {
-        const Q0 = p.locked ? 0 : this.insolation(this.lat[j], decl, S),
+        const Q0 = lockedR ? 0 : this.insolation(this.lat[j], decl, S),
           cw = this.cosLat[j], clat = Math.cos(this.lat[j] * DEG);
         for (let i = 0; i < W; i++) {
-          const k = j * W + i,
-            land = this.elev[k] > 0;
-          const ts = T[k] - (land ? (6.5 * this.elev[k]) / 1000 : 0) + this.artHeat[k];
+          const k = j * W + i, ek = elevR[k],
+            land = ek > 0;
+          const ts = T[k] - (land ? (6.5 * ek) / 1000 : 0) + artR[k];
           let as, ice, et = 0;
-          const sa = p.surfaceAlbedo === undefined ? 1 : p.surfaceAlbedo; /* the surface albedo slider brightens or darkens bare ground and open sea; snow and ice keep their own whiteness */
+          const sa = saR; /* the surface albedo slider brightens or darkens bare ground and open sea; snow and ice keep their own whiteness */
           if (land) {
-            ice = sstep(0, -12, ts) * clamp(this.rain[k] / 120, 0.1, 1);
-            let bare = (0.31 - 0.085 * this.veg[k]) * sa;
-            if (this.land0 && !this.land0[k]) bare = Math.min(bare, 0.16 * sa); /* sea floor the falling sea has just laid bare is wet mud and marsh, dark until it dries and greens */
+            ice = sstep(0, -12, ts) * clamp(rainR[k] / 120, 0.1, 1);
+            let bare = (0.31 - 0.085 * vegR[k]) * sa;
+            if (land0R && !land0R[k]) bare = Math.min(bare, 0.16 * sa); /* sea floor the falling sea has just laid bare is wet mud and marsh, dark until it dries and greens */
             as =
               bare +
-              (0.58 - 0.1 * this.veg[k] - bare) *
+              (0.58 - 0.1 * vegR[k] - bare) *
                 ice; /* full plant cover is a mix of grass and forest, albedo about 0.22; at the old 0.14 (dense forest everywhere) the plant feedback warmed the default world 7 C over two centuries */
-            et = ET_COOL * this.veg[k] * clamp(this.rain[k] / 700, 0, 1) * clamp(ts / 15, 0, 1) * (1 - ice) * liquidAir; /* build 55: plants pull water from the soil and breathe it out; evaporating it carries heat away from the ground. Real climate models find a fully green world's land about 1.2 K cooler on average than a desert world's (Kleidon, Fraedrich and Heimann 2000), despite the darker leaves. */
+            et = ET_COOL * vegR[k] * clamp(rainR[k] / 700, 0, 1) * clamp(ts / 15, 0, 1) * (1 - ice) * liquidAir; /* build 55: plants pull water from the soil and breathe it out; evaporating it carries heat away from the ground. Real climate models find a fully green world's land about 1.2 K cooler on average than a desert world's (Kleidon, Fraedrich and Heimann 2000), despite the darker leaves. */
           } else {
             ice = sstep(-2, -5, ts);
             as = 0.07 * sa + (0.5 - 0.07 * sa) * ice;
           } /* sea ice forms near -2 and closes over by -5 (real sea water freezes at about -1.8 C) */
-          this.ice[k] = ice;
-          const ac = clamp(this.cloud[k] * p.cloudAlbedo * (1 + TROPIC_CLOUD * sstep(16, 28, ts)) + rayleigh, 0, 0.9); /* deep tropical storm clouds are thicker and brighter than the thin clouds of cooler skies */
+          iceR[k] = ice;
+          const ac = clamp(cloudR[k] * cloudAlbR * (1 + TROPIC_CLOUD * sstep(16, 28, ts)) + rayleigh, 0, 0.9); /* deep tropical storm clouds are thicker and brighter than the thin clouds of cooler skies */
           const al = 1 - (1 - ac) * (1 - as);
-          this.albedo[k] = al;
-          const Q = p.locked ? S * Math.max(0, clat * Math.cos(((i + 0.5) / W - 0.5) * 2 * Math.PI)) : Q0; /* locked: the sun stands still over longitude 0 */
+          albR[k] = al;
+          const Q = lockedR ? S * Math.max(0, clat * Math.cos(((i + 0.5) / W - 0.5) * 2 * Math.PI)) : Q0; /* locked: the sun stands still over longitude 0 */
           const asr = Q * (1 - al);
           sumQ += Q * cw;
           sumASR += asr * cw;
-          const C = land ? C_LAND : C_OCEAN;
-          const a = A - 18 * (this.cloud[k] - 0.6);
-          T[k] = (T[k] + (DT / C) * (asr - a - et)) / (1 + (DT * B) / C);
+          const a = A - 18 * (cloudR[k] - 0.6);
+          T[k] = (T[k] + (land ? dtLandR : dtOceanR) * (asr - a - et)) / (land ? denLandR : denOceanR);
         }
       }
 
@@ -1475,7 +1478,7 @@ class Planet {
           const rowF = 0.3 * airMix * tropMix[j], row = j * W;
           for (let i = 0; i < W; i++) {
             const k = row + i,
-              ke = row + ((i + 1) % W);
+              ke = i + 1 < W ? k + 1 : row;
             const f = (rowF / (iCarr[k] + iCarr[ke])) * (tmp[ke] - tmp[k]); /* build 55: air carries this heat, so thin air carries less */
             T[k] += f / Carr[k];
             T[ke] -= f / Carr[ke];
@@ -1484,25 +1487,26 @@ class Planet {
       }
       // ocean currents carry heat: drift along the wind, warm water poleward on one side of a basin, cold water back on the other
       tmp.set(T);
+      const elevC = this.elev, iceC = this.ice, curVC = this.curV, upwellC = this.upwell, artC = this.artHeat;
       for (let j = 0; j < H; j++) {
         const u = this.curU[j],
           eq = this.lat[j] > 0 ? 1 : -1;
         for (let i = 0; i < W; i++) {
           const k = j * W + i;
-          if (this.elev[k] > 0) continue;
-          const open = 1 - this.ice[k],
-            v = this.curV[k];
+          if (elevC[k] > 0) continue;
+          const open = 1 - iceC[k],
+            v = curVC[k];
           if (v !== 0) {
             const js = clamp(v > 0 ? j + eq : j - eq, 0, H - 1),
               ks = js * W + i;
-            if (this.elev[ks] <= 0) T[k] += 0.45 * Math.min(1, Math.abs(v)) * open * (tmp[ks] - tmp[k]);
+            if (elevC[ks] <= 0) T[k] += 0.45 * Math.min(1, Math.abs(v)) * open * (tmp[ks] - tmp[k]);
           }
-          const ku = j * W + ((i - u + W) % W);
-          if (this.elev[ku] <= 0) T[k] += 0.2 * open * (tmp[ku] - tmp[k]);
-          T[k] -= 0.02 * this.upwell[k] * open;
+          let ku = k - u; if (ku < j * W) ku += W; else if (ku >= j * W + W) ku -= W;
+          if (elevC[ku] <= 0) T[k] += 0.2 * open * (tmp[ku] - tmp[k]);
+          T[k] -= 0.02 * upwellC[k] * open;
         }
       }
-      for (let k = 0; k < N; k++) Ts[k] = T[k] - (this.elev[k] > 0 ? (6.5 * this.elev[k]) / 1000 : 0) + this.artHeat[k]; // artifacts warm or chill their surroundings directly
+      for (let k = 0; k < N; k++) { const ek = elevC[k]; Ts[k] = T[k] - (ek > 0 ? (6.5 * ek) / 1000 : 0) + artC[k]; } // artifacts warm or chill their surroundings directly
 
       // 3. water cycle
       const liquid = P > 0.006 ? clamp(P / 0.3, 0.1, 1) : 0;
@@ -1520,37 +1524,43 @@ class Planet {
         evK = clamp(Math.exp(-0.06 * (tg - 15)), 0.25, 2);
       /* build 73: the arrays and the constants of the loop below read once, not on every tile (the same arithmetic, in the same order) */
       const elev = this.elev, soil = this.soil, veg = this.veg, iceA = this.ice, rRate = p.rainRate || 1, rSq = Math.sqrt(p.rainArea || 1);
+      /* T06: the wind belt and the uplift of each row depend on the row alone, not on the sub-step: work them out once a step and reuse them (the same numbers) */
+      const esRow = scratch64('es', H);
+      const wI = Math.max(5, (8 * hc) / 30);
+      for (let j = 0; j < H; j++) {
+        const rel = this.lat[j] - itcz,
+          a = Math.abs(rel),
+          sg = rel >= 0 ? 1 : -1;
+        // prevailing winds: trades / westerlies / polar easterlies
+        // wind belts alternate every `hc` degrees: trades, westerlies, polar easterlies, ...
+        const band = Math.floor(Math.min(a, 89.9) / hc),
+          u = band % 2 === 0 ? -1 : 1,
+          v = band % 2 === 0 ? -sg : sg;
+        this.windU[j] = u;
+        this.windV[j] = v;
+
+        let eff = 0.05 + 0.62 * Math.exp(-(a / wI) * (a / wI)),
+          sink = 1;
+        for (let n = 0; n < 4; n++) {
+          const cs = (0.83 + 2 * n) * hc,
+            cf = (1.67 + 2 * n) * hc;
+          if (cs < 92) sink -= 0.85 * Math.exp(-Math.pow((a - cs) / (0.3 * hc), 2));
+          if (cf < 88) eff += STORM * Math.exp(-Math.pow((a - cf) / (0.43 * hc), 2)); /* fronts and storms where warm and cold air meet (Earth: the westerly storm tracks, 40 to 60 degrees) */
+        }
+        sink = Math.max(0.1, sink);
+        if (p.rainArea !== undefined && p.rainArea !== 1) sink = clamp(1 - (1 - sink) * Math.pow(1 / p.rainArea, 0.8), 0.05, 1);
+        esRow[j] = eff * sink;
+      }
+      const ev0 = 0.2 * evK;
       for (let s = 0; s < SUB; s++) {
         tmp.set(q);
         for (let j = 0; j < H; j++) {
-          const rel = this.lat[j] - itcz,
-            a = Math.abs(rel),
-            sg = rel >= 0 ? 1 : -1;
-          // prevailing winds: trades / westerlies / polar easterlies
-          // wind belts alternate every `hc` degrees: trades, westerlies, polar easterlies, ...
-          const band = Math.floor(Math.min(a, 89.9) / hc),
-            u = band % 2 === 0 ? -1 : 1,
-            v = band % 2 === 0 ? -sg : sg;
-          if (s === 0) {
-            this.windU[j] = u;
-            this.windV[j] = v;
-          }
+          const u = this.windU[j], v = this.windV[j];
           const jv = s % 3 === 0 ? clamp(j + v, 0, H - 1) : j; // row the air came from (j grows southward)
-          const wI = Math.max(5, (8 * hc) / 30);
-          let eff = 0.05 + 0.62 * Math.exp(-(a / wI) * (a / wI)),
-            sink = 1;
-          for (let n = 0; n < 4; n++) {
-            const cs = (0.83 + 2 * n) * hc,
-              cf = (1.67 + 2 * n) * hc;
-            if (cs < 92) sink -= 0.85 * Math.exp(-Math.pow((a - cs) / (0.3 * hc), 2));
-            if (cf < 88) eff += STORM * Math.exp(-Math.pow((a - cf) / (0.43 * hc), 2)); /* fronts and storms where warm and cold air meet (Earth: the westerly storm tracks, 40 to 60 degrees) */
-          }
-          sink = Math.max(0.1, sink);
-          if (p.rainArea !== undefined && p.rainArea !== 1) sink = clamp(1 - (1 - sink) * Math.pow(1 / p.rainArea, 0.8), 0.05, 1);
-          const es = eff * sink, ev0 = 0.2 * evK, row = j * W, rowU = jv * W;
+          const es = esRow[j], row = j * W, rowU = jv * W;
           for (let i = 0; i < W; i++) {
-            const k = row + i,
-              ku = rowU + ((i - u + W) % W);
+            const k = row + i;
+            let ku = rowU + i - u; if (ku < rowU) ku += W; else if (ku >= rowU + W) ku -= W;
             let w = 0.75 * tmp[ku] + 0.25 * tmp[k];
             const wsat = ws[k], ek = elev[k];
             const land = ek > 0,
@@ -1585,7 +1595,7 @@ class Planet {
         const cloud = this.cloud, rain = this.rain, accT = this._accT, accR = this._accR, mn = this._mn, mx = this._mx, lq = Math.min(1, liquid * 1.2);
         for (let k = 0; k < N; k++) {
           const wsat = ws[k], rs = rstep[k], ts = Ts[k];
-          const ct = clamp(0.2 + 0.42 * clamp(q[k] / wsat, 0, 1) + 0.38 * (1 - Math.exp(-rs / 22)), 0, 0.95) * lq;
+          const ct = clamp(0.2 + 0.42 * clamp(q[k] / wsat, 0, 1) + (rs === 0 ? 0 : 0.38 * (1 - Math.exp(-rs / 22))), 0, 0.95) * lq;
           cloud[k] += 0.3 * (ct - cloud[k]);
           rain[k] += (rs * STEPS_PER_YEAR - rain[k]) * (2 / STEPS_PER_YEAR);
           accT[k] += ts;
