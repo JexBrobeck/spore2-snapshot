@@ -158,7 +158,7 @@
   /* UX01-F3: the close-up and the cell stage centre their field in the stage (closeview.js), so a pointer maps to canvas
      pixels first, then back through the field's own scale and offset. A 2:1 canvas has no offset, so the sum is the old
      arithmetic exactly: a tap on a known cell still lands on it, on a phone and on a wide screen alike. */
-  function viewXY(ev, Wl, Hl) { const r = cv.getBoundingClientRect(), s = cv.width / Wl, oy = Math.max(0, (cv.height - Hl * s) / 2); return { x: (ev.clientX - r.left) / r.width * cv.width / s, y: ((ev.clientY - r.top) / r.height * cv.height - oy) / s }; }
+  function viewXY(ev, Wl, Hl) { const r = cv.getBoundingClientRect(), {s,oy} = fieldTransform(Wl,Hl); return { x: (ev.clientX - r.left) / r.width * cv.width / s, y: ((ev.clientY - r.top) / r.height * cv.height - oy) / s }; }
   /* UX01-F3-F12: the bands above and below the centred field are drawn darker and are not the field, so a tap there must say
      so rather than quietly selecting nothing. */
   const inField = (q, Wl, Hl) => q.x >= 0 && q.y >= 0 && q.x <= Wl && q.y <= Hl;
@@ -168,7 +168,7 @@
     if (view === 'system') { if (ev.type !== 'pointerdown') return; const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * cv.width, y = (ev.clientY - r.top) / r.height * cv.height; let best = -1, bd = 70 * 70; system.bodies.forEach((b, i) => { const p = sysPos(b), d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { sel = best; sysMsg = ''; legendCard(); draw(); } return; }
     if (view === 'battle') return; /* you can only watch */
     if (view === 'town') { if (ev.type !== 'pointerdown' || !townT) return; const r = cv.getBoundingClientRect(); townSel = Town.hit(townT, (ev.clientX - r.left) / r.width * cv.width, (ev.clientY - r.top) / r.height * cv.height); townCard(); draw(); return; }
-    if (view === 'close') { if (ev.type !== 'pointerdown') return; const q = viewXY(ev, patch.W, patch.H), x = q.x, y = q.y; if (!inField(q, patch.W, patch.H)) { outsideField(); patch.selected = null; patchCard(); draw(); return; } let best = null, bd = 34;
+    if (view === 'close') { if (ev.type !== 'pointerdown') return; const q = viewXY(ev, patch.W, patch.H), x = q.x, y = q.y; if (!inField(q, patch.W, patch.H)) { outsideField(); patch.selected = null; patchCard(); draw(); return; } let best = bodyAt(patch,x,y), bd = best ? 0 : 34;
       for (const a of patch.agents) { if (!a.alive) continue; const d = Math.hypot(a.x - x, a.y - y); if (d < bd) { bd = d; best = a; } } patch.selected = best; patchCard(); draw(); return; }
     let k = cellAt(ev); if (k < 0) return; if (tool === 'inspect' && (view === 'surface' || view === 'globe')) k = snapTown(ev, k);
     probeAt = { i: k % planet.W, j: (k / planet.W) | 0 }; const now = performance.now();

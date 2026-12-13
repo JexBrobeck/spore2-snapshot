@@ -30,30 +30,55 @@
     const bw = r * 1.25 * V.len, bh = r * (sea ? 0.55 : 0.62) * V.h, legH = limbs === 2 ? r * 0.75 * V.leg : 0, by = sea ? 0 : -legH - bh * 0.55;
     const body = css(col), dark = css(col.map(v => Math.round(v * 0.62))), light = css(col.map(v => Math.round(v + (255 - v) * 0.35)));
     g.save();
+    const studio = o.studio && root.Art && root.Art.profile && (limbs === 1 || limbs === 2);
     if (limbs === 2) { // legs: four, stepping; what they end in
       g.strokeStyle = dark; g.lineWidth = Math.max(2, r * 0.16); g.lineCap = 'round';
       for (let n = 0; n < 4; n++) { const x = (n < 2 ? -0.55 : 0.5) * bw + (n % 2) * r * 0.12, sw = Math.sin(ph + n * Math.PI * 0.5) * r * 0.22 * (o.moving === 0 ? 0 : 1);
+        if (studio) {
+          const near = n%2, stride = Math.sin(ph+(n===0 || n===3 ? 0 : Math.PI));
+          const lift = o.moving === 0 ? 0 : Math.max(0,Math.cos(ph+(n===0 || n===3 ? 0 : Math.PI)))*r*.17;
+          const foot = x+(near ? .13 : -.13)*r+(o.moving===0?0:stride*r*.24);
+          const knee = x+(n<2 ? .17 : -.17)*r;
+          g.strokeStyle=near?body:dark;
+          g.lineWidth=r*.24;g.beginPath();g.moveTo(x,by);g.lineTo(knee,-legH*.49-lift*.5);g.stroke();
+          g.lineWidth=Math.max(1.5,r*.14);g.beginPath();g.moveTo(knee,-legH*.49-lift*.5);g.lineTo(foot,-lift-.07*r);g.stroke();
+          if (ends===1) {g.strokeStyle=dark;g.lineWidth=.15*r;g.beginPath();g.moveTo(foot-.06*r,-lift-.07*r);g.lineTo(foot+.18*r,-lift-.07*r);g.stroke();}
+          if (ends===2) {g.fillStyle='#2a2018';g.fillRect(foot-.11*r,-lift-.16*r,.22*r,.16*r);}
+          if (ends===3) for (const d of [-1,0,1]) {g.lineWidth=.055*r;g.beginPath();g.moveTo(foot,-lift-.1*r);g.lineTo(foot+.1*r+d*.11*r,-lift);g.stroke();}
+          continue;
+        }
         g.beginPath(); g.moveTo(x, by + bh * 0.3); g.lineTo(x + sw, 0); g.stroke();
         if (ends === 2) { g.fillStyle = '#2a2018'; g.fillRect(x + sw - r * 0.09, -r * 0.08, r * 0.18, r * 0.08); } // hooves
         else if (ends === 3) { g.lineWidth = Math.max(1, r * 0.06); for (const d of [-1, 0, 1]) { g.beginPath(); g.moveTo(x + sw, 0); g.lineTo(x + sw + d * r * 0.08 + r * 0.06, -r * 0.03); g.stroke(); } g.lineWidth = Math.max(2, r * 0.16); } // hands
         else if (ends === 1) { g.beginPath(); g.moveTo(x + sw, 0); g.lineTo(x + sw + r * 0.14, 0); g.stroke(); } } // feet
     }
-    if (tail) { g.strokeStyle = body; g.lineWidth = Math.max(2, r * (tail > 1 ? 0.2 : 0.12)); g.lineCap = 'round'; const w = Math.sin(ph * 0.6) * r * 0.25;
-      g.beginPath(); g.moveTo(-bw * 0.9, by); g.quadraticCurveTo(-bw * 1.4, by - r * 0.1 + w, -bw * (1.7 + 0.3 * tail), by + (sea ? w : -r * 0.35 * (1 + V.tailUp) + w)); g.stroke();
+    if (tail) { g.strokeStyle = body; g.lineWidth = Math.max(2, r * (tail > 1 ? 0.2 : 0.12)); g.lineCap = 'round'; const w = Math.sin(ph * 0.6) * r * 0.25 * (studio && o.moving === 0 ? 0 : 1);
+      g.beginPath(); g.moveTo(-bw * (studio ? .54 : .9), by); g.quadraticCurveTo(-bw * 1.4, by - r * 0.1 + w, -bw * (1.7 + 0.3 * tail), by + (sea ? w : -r * 0.35 * (1 + V.tailUp) + w)); g.stroke();
       if (sea) { g.fillStyle = body; g.beginPath(); g.moveTo(-bw * (1.7 + 0.3 * tail), by + w); g.lineTo(-bw * (2 + 0.3 * tail), by - r * 0.3 + w); g.lineTo(-bw * (2 + 0.3 * tail), by + r * 0.3 + w); g.fill(); } }
+    if (studio && limbs===1 && !tail) {
+      const bend=Math.sin(ph-.9)*r*.13*(o.moving===0?0:1);
+      g.fillStyle='#e97a39';g.beginPath();g.moveTo(-bw*.56,by);
+      g.lineTo(-bw*1.42,by-bh*1.25+bend);g.lineTo(-bw*1.21,by+bend);
+      g.lineTo(-bw*1.42,by+bh*1.25+bend);g.closePath();g.fill();
+    }
     // the body, with its skin (and its lineage's posture and coat)
     g.translate(0, by); g.rotate(V.tilt); g.translate(0, -by);
-    g.fillStyle = body; g.beginPath(); g.ellipse(0, by, bw, bh, 0, 0, 7); g.fill();
+    g.fillStyle = body;
+    if (studio) root.Art.profile(g,limbs,bw,bh,by,true);
+    else { g.beginPath(); g.ellipse(0, by, bw, bh, 0, 0, 7); }
+    g.fill();
+    g.save(); if (studio) g.clip();
     if (V.pat === 1) { g.save(); g.beginPath(); g.ellipse(0, by, bw, bh, 0, 0, 7); g.clip(); g.fillStyle = dark; for (let i = -3; i <= 3; i++) g.fillRect(i * bw * 0.28 - bw * 0.05, by - bh, bw * 0.1, bh * 1.2); g.restore(); } /* stripes */
     else if (V.pat === 2) { g.fillStyle = dark; const sr = rnd(31 * (o.vary | 0) + 5); for (let i = 0; i < 7; i++) { g.beginPath(); g.arc((sr() - 0.5) * bw * 1.4, by - bh * 0.5 + sr() * bh * 0.6, r * 0.08, 0, 7); g.fill(); } } /* spots */
     else if (V.pat === 3) { g.save(); g.beginPath(); g.ellipse(0, by, bw, bh, 0, 0, 7); g.clip(); g.fillStyle = dark; g.fillRect(-bw, by - bh, bw * 2, bh * 0.7); g.restore(); } /* dark back, light belly */
     g.fillStyle = light; g.beginPath(); g.ellipse(bw * 0.1, by + bh * 0.35, bw * 0.75, bh * 0.4, 0, 0, 7); g.fill();
+    g.restore();
     if (skin === 2) { g.strokeStyle = dark; g.lineWidth = 1; for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(i * bw * 0.2, by - bh * 0.95); g.lineTo(i * bw * 0.2 - r * 0.06, by - bh * 1.15); g.stroke(); } } // fur
     else if (skin === 1) { g.strokeStyle = dark; g.lineWidth = 1; for (let i = -3; i <= 3; i++) { g.beginPath(); g.arc(i * bw * 0.24, by - bh * 0.3, r * 0.1, Math.PI, 2 * Math.PI); g.stroke(); } } // scales
-    if (limbs === 1) { g.fillStyle = dark; const f = Math.sin(ph) * 0.4; g.beginPath(); g.moveTo(0, by + bh * 0.4); g.lineTo(-r * 0.5, by + bh * (1.3 + f)); g.lineTo(r * 0.2, by + bh * 0.6); g.fill(); g.beginPath(); g.moveTo(-bw * 0.2, by - bh * 0.9); g.lineTo(-bw * 0.5, by - bh * 1.6); g.lineTo(bw * 0.1, by - bh * 0.95); g.fill(); } // fins
+    if (limbs === 1) { g.fillStyle = studio ? '#ed8d3d' : dark; const f = Math.sin(ph) * 0.4 * (studio && o.moving === 0 ? 0 : 1); g.beginPath(); g.moveTo(0, by + bh * 0.4); g.lineTo(-r * 0.5, by + bh * (1.3 + f)); g.lineTo(r * 0.2, by + bh * 0.6); g.fill(); g.beginPath(); g.moveTo(-bw * 0.2, by - bh * (studio ? .61 : .9)); g.lineTo(-bw * 0.5, by - bh * 1.6); g.lineTo(bw * 0.1, by - bh * (studio ? .68 : .95)); g.fill(); } // fins
     if (limbs === 3) { g.fillStyle = dark; const f = Math.sin(ph * 1.6); g.beginPath(); g.moveTo(-bw * 0.3, by - bh * 0.5); g.lineTo(-bw * 0.9, by - bh * (2.4 * f)); g.lineTo(bw * 0.3, by - bh * 0.6); g.fill(); } // wings, beating
     // head, with its mouth or arms
-    const hx = bw * 1.05, hy = by - bh * (0.45 + V.neck), hr = r * 0.42 * V.head;
+    const hx = bw * (studio ? .82 : 1.05), hy = by - bh * (studio ? (limbs===2 ? .63 : 0) : .45 + V.neck), hr = r * (studio ? .34 : .42) * V.head;
     if (V.neck > 0.2 && !sea) { g.strokeStyle = body; g.lineWidth = hr * 0.9; g.lineCap = 'round'; g.beginPath(); g.moveTo(bw * 0.75, by - bh * 0.3); g.lineTo(hx, hy); g.stroke(); } /* a neck, for heads carried high */ g.fillStyle = body; g.beginPath(); g.arc(hx, hy, hr, 0, 7); g.fill();
     if (reach === 1) { g.fillStyle = '#d9a63a'; g.beginPath(); g.moveTo(hx + hr * 0.8, hy - hr * 0.2); g.lineTo(hx + hr * 1.9, hy + hr * 0.15); g.lineTo(hx + hr * 0.8, hy + hr * 0.4); g.fill(); } // beak
     else if (reach === 2) { g.strokeStyle = body; g.lineWidth = hr * 0.45; g.lineCap = 'round'; g.beginPath(); g.moveTo(hx + hr * 0.8, hy); g.quadraticCurveTo(hx + hr * 1.8, hy + hr * 0.6, hx + hr * 1.5, hy + hr * 1.8 + Math.sin(ph * 0.5) * hr * 0.3); g.stroke(); } // trunk
@@ -145,7 +170,15 @@
       if (it.kind === 'plant' && Art) { g.translate(it.x, y); const sz = U * 0.3 * sc, spr = sprite('p', it.sp, sz, it.sp.id + it.x, k, gc => Art.plant(gc, it.sp.L, it.sp.leafType, it.sp.color, sz, 0, { seed: it.sp.id + it.x, wind: 0 })), sh = 0.05 * Math.sin(t * 1.3 + it.x * 0.013); /* UX01B-F1: the sway is recorded with the picture, so a tap is read at the transform the plant is drawn with */ if (spr) { g.transform(1, 0, sh, 1, 0, 0); g.drawImage(spr.cv, -spr.ox, -spr.oy); } hits.push({ kind: 'plant', id: it.sp.id, x: it.x, y: y - sz * 0.9, r: sz * 0.9, pic: spr ? { cv: spr.cv, ox: spr.ox, oy: spr.oy, x: it.x, y, k: sh } : null }); }
       else if (it.kind === 'fungus' && Art) { g.translate(it.x, y); const sz = U * 0.09 * sc, spr = sprite('f', it.sp, sz, it.sp.id, k, gc => Art.fungus(gc, it.sp.L, it.sp.mode, it.sp.color, sz, 0, { seed: it.sp.id })); if (spr) g.drawImage(spr.cv, -spr.ox, -spr.oy); hits.push({ kind: 'fungus', id: it.sp.id, x: it.x, y: y - sz * 0.8, r: Math.max(14, sz * 1.2), pic: spr ? { cv: spr.cv, ox: spr.ox, oy: spr.oy, x: it.x, y, k: 0 } : null }); }
       else if (it.kind === 'hut') { g.translate(it.x, y); const s = U * 0.08 * sc; hits.push({ kind: 'town', id: it.town, x: it.x, y: y - s, r: s * 1.6 }); g.fillStyle = '#7a5a3a'; g.fillRect(-s, -s, 2 * s, s); g.fillStyle = '#a9864e'; g.beginPath(); g.moveTo(-s * 1.25, -s); g.lineTo(0, -s * 2); g.lineTo(s * 1.25, -s); g.fill(); g.fillStyle = '#3a2a1a'; g.fillRect(-s * 0.25, -s * 0.6, s * 0.5, s * 0.6); }
-      else if (it.kind === 'animal') { const x = ((it.x + t * it.v) % (W + 200) + W + 200) % (W + 200) - 100; g.translate(x, y); if (it.v < 0) g.scale(-1, 1); const size = 1 + 0.35 * ((it.sp.L && it.sp.L.size) || 0); hits.push({ kind: 'animal', id: it.sp.id, x, y: y - U * 0.04 * sc * size * 1.2, r: Math.max(18, U * 0.04 * sc * size * 2.2) }); sideCreature(g, it.sp.L, it.sp.color || [150, 120, 90], U * 0.04 * sc * size, t, { sea, seed: it.seed, carn: it.sp.diet === 'carn', moving: 1, vary: it.sp.id }); }
+      else if (it.kind === 'animal') {
+        const x = ((it.x + t * it.v) % (W + 200) + W + 200) % (W + 200) - 100;
+        const r = U * .04 * sc * (1 + .35 * ((it.sp.L && it.sp.L.size) || 0));
+        const pose = {x,y,r,t,flip:it.v<0,L:it.sp.L,color:it.sp.color || [150,120,90],
+          options:{studio:true,sea,seed:it.seed,carn:it.sp.diet==='carn',moving:1,vary:it.sp.id}};
+        g.translate(x,y); if (pose.flip) g.scale(-1,1);
+        hits.push({kind:'animal',id:it.sp.id,x,y:y-r*1.2,r:Math.max(18,r*2.2),pose});
+        sideCreature(g,pose.L,pose.color,r,t,pose.options);
+      }
       g.restore();
     }
     lastHits = hits;
@@ -160,8 +193,7 @@
   let lastHits = [];
   /* UX01B-F1 (GPT-ASTRA-R29): a plant or fungus is picked by the frontmost painted shape at the point under the finger,
      read from the picture the frame already drew and at the sway it was drawn with. Reading one pixel costs one 1x1 read
-     per candidate, and a transparent gap lets the plant behind it be hit. Animals and huts have no picture, so they keep
-     their own circle. A finger is wider than a leaf: if no painted pixel is under it, a ring of up to FINGER_PX is tried,
+     per candidate, and a transparent gap lets the plant behind it be hit. Animals replay their pose on demand for a direct hit. Huts retain their circle. A finger is wider than a leaf: if no painted pixel is under it, a ring of up to FINGER_PX is tried,
      and only a shape that is really there can be taken, so a visibly different target is never chosen. */
   const FINGER_PX = 6;
   /* UX01B-PICK-F1 (CLAUDE-R374): the walk goes front to back once, and a hit holds the point by its painted pixel when it has a
@@ -181,10 +213,17 @@
     if (lx < 0 || ly < 0 || lx >= pic.cv.width || ly >= pic.cv.height) return false;
     try { return pic.cv.getContext('2d').getImageData(lx, ly, 1, 1).data[3] > 8; } catch (e) { return true; }
   }
-  function painted(px, py) { for (let i = lastHits.length - 1; i >= 0; i--) { const h = lastHits[i]; if (holds(h, px, py)) return h; } return null; }
+  function painted(px, py, direct) {
+    for (let i=lastHits.length-1;i>=0;i--) {
+      const h=lastHits[i];
+      if (direct && h.pose && root.Art?.bodyPixel && root.Art.bodyPixel(sideCreature,h.pose,px,py)) return h;
+      if (h.pic && h.pic.cv && inked(h.pic,px,py)) return h;
+    }
+    return null;
+  }
   /** What was drawn at a point (screen pixels of the canvas): the front-most thing whose drawn area holds it, or null. */
   function hit(px, py) {
-    const direct = painted(px, py); if (direct) return direct;
+    const direct = painted(px, py, true); if (direct) return direct;
     for (let rad = 2; rad <= FINGER_PX; rad += 2) for (let a = 0; a < 8; a++) { const q = painted(px + Math.cos(a * 0.7854) * rad, py + Math.sin(a * 0.7854) * rad); if (q) return q; }
     return null;
   }
