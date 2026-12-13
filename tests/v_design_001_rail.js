@@ -29,16 +29,24 @@ module.exports = async (page, log) => {
   }
   await page.locator('[data-dock="experiment"]').click();
   await tools();
-  await page.evaluate(() => {
-    const t = __lsShell.TRAY.experiment;
-    t.body.scrollTop = 80;
-    window.anchor = t.body.scrollTop;
-  });
+  function readAnchor(setStart) {
+    const body = __lsShell.TRAY.experiment.body;
+    if (setStart) body.scrollTop = 80;
+    const bounds = body.getBoundingClientRect();
+    const first = [...body.querySelectorAll('[data-ftool]')].find(b => {
+      const r = b.getBoundingClientRect();
+      return b.offsetHeight && r.bottom > bounds.top && r.top < bounds.bottom;
+    });
+    return {open:__lsShell.openName(),scrollTop:body.scrollTop,
+      key:first?.dataset.ftool ?? null,offset:first ? first.getBoundingClientRect().top - bounds.top : null};
+  }
+  const before = await page.evaluate(readAnchor,true);
   await page.setViewportSize({width:932,height:430});
   await page.waitForTimeout(700);
-  const rot = await page.evaluate(() => ({open:__lsShell.openName(),before:window.anchor,
-    after:__lsShell.TRAY.experiment.body.scrollTop}));
-  check('rotation', rot.open === 'experiment' && rot.before > 0 && rot.before === rot.after, rot);
+  const after = await page.evaluate(readAnchor,false);
+  check('rotation', before.open === 'experiment' && after.open === 'experiment' &&
+    before.scrollTop > 0 && !!before.key && before.key === after.key &&
+    Math.abs(before.offset - after.offset) <= 1, {before,after});
   for (const name of ['experiment','time','journal','atlas','world','place']) {
     await page.evaluate(n => { if (__lsShell.openName() !== n) __lsShell.setTray(n); },name);
     await page.waitForTimeout(350);
