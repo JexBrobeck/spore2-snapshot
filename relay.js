@@ -103,7 +103,9 @@ function deliver(id, to) {
   const hits = state().filter(s => s.id === id && (!to || s.to === to || recipient(s) === to));
   if (!hits.length) die('no such message ' + id + (to ? ' to ' + to : ''));
   if (hits.some(h => h.withdrawn)) die('cannot deliver withdrawn message ' + id);
-  append(hits.filter(h => !h.delivered).map(h => ({ time: now(), event: 'delivered', id, from: h.from, to: h.to })));
+  const pending = hits.filter(h => !h.delivered);
+  if (!pending.length) { console.log('already delivered ' + id); return; }
+  append(pending.map(h => ({ time: now(), event: 'delivered', id, from: h.from, to: h.to })));
   board(); console.log('delivered ' + id);
 }
 function withdraw(id, reason) {

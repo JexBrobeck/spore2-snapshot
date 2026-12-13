@@ -73,6 +73,14 @@ try {
   assert.match(read('BOARD.md').toString(), /CLAUDE-R4 to codex \(delivered/);
   assert.equal(withdraw('CLAUDE-R4', 'reissued', 'claude').status, 0);
   assert.doesNotMatch(read('BOARD.md').toString(), /CLAUDE-R4 to codex \(delivered/);
+  assert.equal(post(message('CLAUDE-R5', 'claude', 'codex')).status, 0);
+  assert.equal(run('relay.js', ['deliver', 'CLAUDE-R5', 'codex']).status, 0);
+  const deliveredLedger = read('LEDGER.tsv'), deliveredBoard = read('BOARD.md');
+  const repeated = run('relay.js', ['deliver', 'CLAUDE-R5', 'codex']);
+  assert.equal(repeated.status, 0);
+  assert.match(repeated.stdout, /already delivered CLAUDE-R5/);
+  assert.deepEqual(read('LEDGER.tsv'), deliveredLedger);
+  assert.deepEqual(read('BOARD.md'), deliveredBoard);
   console.log('PASS reply ownership, duplicates, atomic rejection, Astra routing, LF blob hash and withdrawal');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
