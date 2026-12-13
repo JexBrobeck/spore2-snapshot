@@ -1,0 +1,1 @@
+{"fx":"mature","MODE":"node","edit":false,"steps":5000,"start":7124,"step_":12124,"ms":34331,"sp16learning":null,"adv":[{"sp":16,"skill":"healers","steps":5000,"year":252,"rec":252}]}

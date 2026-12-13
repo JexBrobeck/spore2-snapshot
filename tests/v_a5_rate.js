@@ -50,7 +50,7 @@ module.exports = async (page, log) => {
     await page.evaluate(async t => { Saves.apply(await Saves.open(t), 'A5 rate'); }, text);
     await wait(1500); await pause(); await wait(500);
     const s = await page.evaluate(sp => { const P = window.__planet, p = P.animals.find(a => a.id === sp);
-      window.__a5 = { P, step0: P.step_, clock0: Clock.steps, known: p ? Object.keys(p.skills) : [], samples: [], adv: null, prev: P.step_, frames: 0, replaced: false, backwards: false };
+      window.__a5 = { P, step0: P.step_, clock0: Clock.steps, known: p ? Object.keys(p.skills) : [], kin: Object.fromEntries(P.animals.filter(a => a.skills && Object.keys(a.skills).length).map(a => [a.id, Object.keys(a.skills)])), any: [], plantAtStep: undefined, samples: [], adv: null, prev: P.step_, frames: 0, replaced: false, backwards: false };
       return { step0: P.step_, year0: P.year, people: p ? p.name : null, known: window.__a5.known.length, paused: document.getElementById('play').getAttribute('aria-pressed') !== 'true' }; }, E.sp);
     check(`load ${FX}: paused, and the start is Part 1's (step_ ${E.step0}, year ${E.year0})`, s.paused && s.step0 === E.step0 && s.year0 === E.year0 && !!s.people, s);
     /* the speed, with the production speed menu (frame.js .fr-speed [data-x]); Saves.apply sets the fixture's own speed first, so this comes after it */
@@ -65,21 +65,27 @@ module.exports = async (page, log) => {
   /* the page-side watch: every animation frame reads step_, the people's skills and the planet's identity, so the step an advance is
      first seen at is bracketed between two frames; every second it keeps a wall-clock sample. It writes nothing to the world. */
   async function startWatch() {
-    await page.evaluate(sp => {
+    await page.evaluate(([sp, skill]) => {
       const A = window.__a5, t0 = performance.now();
-      A.t0 = t0; A.timer = setInterval(() => A.samples.push({ t: (performance.now() - t0) / 1000, s: A.P.step_ - A.step0 }), 1000);
+      A.year0 = A.P.year; A.t0 = t0; A.timer = setInterval(() => A.samples.push({ t: (performance.now() - t0) / 1000, s: A.P.step_ - A.step0 }), 1000);
       const f = () => { if (A.stop) return; A.frames++;
         if (window.__planet !== A.P) A.replaced = true;
         const s = A.P.step_; if (s < A.prev) A.backwards = true;
+        if (A.plantAtStep === undefined && s > A.step0) { const p = A.P.animals.find(a => a.id === sp); A.plantAtStep = p ? { learning: p.learning ? { id: p.learning.id, prog: p.learning.prog } : null, has: !!p.skills[skill] } : null; }
         if (!A.adv) { const p = A.P.animals.find(a => a.id === sp); const nu = p ? Object.keys(p.skills).filter(k => !A.known.includes(k)) : [];
           if (nu.length) A.adv = { skills: nu, after: s - A.step0, before: A.prev - A.step0, year: A.P.year, t: (performance.now() - t0) / 1000, rec: p.skills[nu[0]] }; }
+        /* every people's own new skill, so a skill that lands somewhere other than Part 1's people is seen and named, not missed;
+           a daughter people's inherited skills carry their old record years and are skipped */
+        if (A.any.length < 8) for (const q of A.P.animals) { if (!q.skills) continue; const k0 = A.kin[q.id] || (A.kin[q.id] = []);
+          for (const k of Object.keys(q.skills)) { if (k0.includes(k)) continue; k0.push(k); const r = q.skills[k];
+            if (r && r.year >= Math.floor(A.year0)) A.any.push({ sp: q.id, name: q.name, skill: k, after: s - A.step0, year: r.year }); } }
         A.prev = s; requestAnimationFrame(f); };
       requestAnimationFrame(f);
-    }, E.sp);
+    }, [E.sp, E.skill]);
   }
   const press = () => page.evaluate(() => { const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') !== 'true') pl.click(); return pl.getAttribute('aria-pressed'); });
   const stall = () => page.evaluate(() => { /* PLANTED CONTROL: the clock no longer steps the world */ Clock.frame = () => 0; });
-  const readWatch = () => page.evaluate(() => { const A = window.__a5; return { samples: A.samples, adv: A.adv, steps: A.P.step_ - A.step0, clockSteps: Clock.steps - A.clock0, replaced: A.replaced, backwards: A.backwards, frames: A.frames }; });
+  const readWatch = () => page.evaluate(() => { const A = window.__a5; return { samples: A.samples, adv: A.adv, any: A.any, plantAtStep: A.plantAtStep, steps: A.P.step_ - A.step0, clockSteps: Clock.steps - A.clock0, replaced: A.replaced, backwards: A.backwards, frames: A.frames }; });
   const stopWatch = () => page.evaluate(() => { const A = window.__a5; A.stop = true; clearInterval(A.timer); const pl = document.getElementById('play'); if (pl.getAttribute('aria-pressed') === 'true') pl.click(); });
   /* the advance, if seen, must be Part 1's: the same people and skill, and Part 1's step inside the two frames that bracket it */
   function judgeAdvance(tag, w) {
@@ -94,6 +100,16 @@ module.exports = async (page, log) => {
   function judgeIdentity(tag, w) {
     check(`${tag}: the world changed only by stepping (same planet, step_ never went back, every step_ is a clock step, within the one half step a frame may hold)`, !w.replaced && !w.backwards && Math.abs(w.steps - w.clockSteps) <= 1, { replaced: w.replaced, backwards: w.backwards, steps: w.steps, clockSteps: w.clockSteps });
   }
+  /* the edited control is only a control if the plant is still there once the world steps: ABACUS-R71 saw no advance with it, so
+     the first frame after Play reads the planted learning back, and a lost plant fails here instead of passing for a plain run */
+  function judgePlant(tag, w) {
+    if (CONTROL !== 'edited') return;
+    const h = w.plantAtStep, ok = !!h && (h.has || (!!h.learning && h.learning.id === E.skill));
+    check(`${tag}: the planted ${E.skill} learning held on the first stepped frame`, ok, h);
+  }
+  /* any people's own new skill, named: the Close-up roamer visit changes the world (V_A5_RATE.md, roamer divergence), so an
+     advance may land elsewhere or later than Part 1's people; this is logged as evidence and judged by nothing */
+  const logAny = (tag, w) => log(`${tag}: new skills on any people since load ${JSON.stringify(w.any)}`);
   const out = { fx: FX, layout, mode: MODE, control: CONTROL, part1: E, results: [] };
 
   if (MODE === 'rate') {
@@ -115,7 +131,7 @@ module.exports = async (page, log) => {
       log(`RATE x${x}: mean ${res.meanStepsPerSec} steps/s over s30-s${SECS}, narrowest 10 s ${res.min10sStepsPerSec} at s${minAt}; Part 1 needs ${res.need}; projected ${res.projectedSeconds} s, ${res.feasible ? 'feasible' : 'not feasible'} in this layout`);
       check(`x${x}: the clock advanced (a mean and every 10 s window above 0)`, mean > 0 && minW > 0 && minW !== Infinity && w.samples.length >= SECS - 2, { mean: res.meanStepsPerSec, min10s: res.min10sStepsPerSec, samples: S.length });
       check(`x${x}: no page errors in the window`, errs.length === e0, errs.slice(e0, e0 + 3));
-      judgeIdentity(`x${x}`, w); judgeAdvance(`x${x}`, w);
+      judgeIdentity(`x${x}`, w); judgePlant(`x${x}`, w); judgeAdvance(`x${x}`, w); logAny(`x${x}`, w);
     }
   } else if (MODE === 'confirm') {
     /* the full production-page confirmation (GPT-R53 ruling 3): from the frozen fixture at one speed to the recorded advance */
@@ -128,7 +144,7 @@ module.exports = async (page, log) => {
     out.results.push(res);
     log(`CONFIRM x${x}: ${w.adv ? 'advance ' + w.adv.skills.join(',') + ' seen between steps ' + w.adv.before + ' and ' + w.adv.after + ' at ' + res.seconds + ' s' : 'no advance in ' + res.seconds + ' s'}`);
     check(`confirm x${x}: the advance was reached within ${CAP} s`, !!w.adv && w.adv.t <= CAP, { seconds: res.seconds, stepsFromLoad: w.steps });
-    judgeAdvance(`confirm x${x}`, w); judgeIdentity(`confirm x${x}`, w);
+    judgePlant(`confirm x${x}`, w); judgeAdvance(`confirm x${x}`, w); judgeIdentity(`confirm x${x}`, w); logAny(`confirm x${x}`, w);
     check(`confirm x${x}: no page errors`, errs.length === e0, errs.slice(e0, e0 + 3));
   } else throw new Error('MODE must be rate or confirm');
   log('A5 ' + JSON.stringify(out));

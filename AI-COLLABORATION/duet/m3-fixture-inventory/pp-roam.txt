@@ -1,0 +1,1 @@
+{"fx":"mature","MODE":"roam","edit":false,"steps":5100,"start":7124,"step_":12224,"ms":45307,"sp16learning":{"id":"spear","prog":0.0017959333633793453},"adv":[]}
