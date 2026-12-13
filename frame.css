@@ -639,10 +639,10 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
 .st-card .st-journal { min-height: 44px; padding: 6px 14px; }
 /* R363 · On phones keep a single direct route to the card beside the world name. */
 .ls-field-button, .ls-field-panel { display: none; }
-#stage.ls-phone:is([data-view="cells"],[data-view="close"]) .ls-topl { right: 39%; width: auto; }
+#stage.ls-phone:is([data-view="cells"],[data-view="close"]) .ls-topl { right: max(39%, calc(132px + var(--safeR))); width: auto; }
 #stage.ls-phone:is([data-view="cells"],[data-view="close"]) .ls-field-button {
   display: block; position: absolute; top: var(--safeT); right: var(--safeR); z-index: 8;
-  width: calc(39% - var(--safeR)); height: 44px; padding: 0 22px 0 8px;
+  min-width: 132px; width: calc(39% - var(--safeR)); height: 44px; padding: 0 22px 0 8px;
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   color: var(--accent-ink); background: var(--accent); font: 600 14px var(--display);
 }
@@ -667,3 +667,5 @@ body.framed #stage [contenteditable="true"], body.framed #stage .fr-sheetbody { 
 }
 #stage.ls-phone[data-view="close"] .ls-field-panel #legend > div:first-child { height: auto !important; overflow: visible !important; }
 #stage.ls-phone .ls-field-panel #agent { min-height: 0 !important; }
+
+.ls-return-details { min-height: 44px; padding: 0 12px; }

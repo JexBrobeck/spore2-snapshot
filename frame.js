@@ -673,9 +673,16 @@
   let openerEl = null;
   const openName = () => (!sheet.hidden ? 'world' : (Object.keys(TRAY).find(k => !TRAY[k].el.hidden) || null));
   let toolAnchor = null;
+  const returnDetails = el('button', 'ls-return-details', 'Back to details');
+  returnDetails.type = 'button';
+  returnDetails.hidden = true;
+  returnDetails.setAttribute('aria-controls','ls-field-panel');
+  returnDetails.addEventListener('click', () => fieldButton.click());
+  TRAY.place.body.prepend(returnDetails);
   function setTray(name, from) {
     if (!fieldPanel.hidden) fieldOpen(false);
     const cur = openName(), next = name && name === cur ? null : name;
+    returnDetails.hidden = next !== 'place' || !fieldView(__sys().view);
     if (['journal', 'time', 'atlas', 'world'].includes(next)) restInspect();
     if (next !== 'world' && !sheet.hidden) sheetOpen(null);
     for (const k of Object.keys(TRAY)) if (k !== next) TRAY[k].el.hidden = true;
@@ -735,7 +742,8 @@
     if (org) { if (v === 'ground') dockOrg(); else if (org.parentElement === stage) into(org, TRAY.place.body); }
     fieldOpen(false);
     if (v === 'ground' || fieldView(v)) { setTray(null); if (!sheet.hidden) sheetOpen(null); }
-    placeLegend();
+    returnDetails.hidden = true;
+    placeLegend(v);
   };
   /* A2/A3: a tap opens the place tray only when it is not part of a multi-finger gesture. The canvas counts the pointers
      that started on it, so a second finger that lands on a button or in a tray never reaches that count: the shell counts
@@ -775,15 +783,23 @@
   const legacyTools = $('tools'), dangerBox = document.querySelector('.fr-danger');
   const HOSTS = [mid, arm, rail, adv, viewsEl(), layBtn, layBox, mini, $('camctl'), toolCol, toolCard, bottom, leg, crumbs, hudEl, icons, $('orgcard'), legacyTools, dangerBox].filter(Boolean);
   HOSTS.forEach(remember);
-  function placeLegend() {
-    if (!leg || !lsPhone) return; const v = __sys().view;
+  const segments = typeof Intl.Segmenter === 'function' && new Intl.Segmenter();
+  function shortName(name) {
+    const chars = segments ? Array.from(segments.segment(name), x => x.segment) : Array.from(name);
+    return chars.length > 8 ? chars.slice(0,7).join('') + '…' : name;
+  }
+  function placeLegend(v = __sys().view) {
+    if (!leg || !lsPhone) return;
     const t = fieldView(v) ? fieldPanel : v === 'battle' ? TRAY.place.body : TRAY.atlas.body;
     if (fieldView(v)) {
       const a = v === 'close' && __sys().patch?.selected;
-      const label = v === 'cells' ? 'Cell details' : a?.sp?.name || 'Patch details';
-      if (fieldButton.textContent !== label) {
-        fieldButton.textContent = label;
-        fieldButton.setAttribute('aria-label','Details for ' + (a?.sp?.name || (v === 'cells' ? 'Cells' : 'Close-up')));
+      const name = a?.sp?.name;
+      const full = name || (v === 'cells' ? 'Cell details' : 'Patch details');
+      if (fieldButton.title !== full || fieldButton.dataset.view !== v) {
+        fieldButton.dataset.view = v;
+        fieldButton.title = full;
+        fieldButton.textContent = name ? shortName(name) : full;
+        fieldButton.setAttribute('aria-label','Details for ' + (name || (v === 'cells' ? 'Cells' : 'Close-up')));
       }
     }
     if (leg.parentElement !== t) t.appendChild(leg);

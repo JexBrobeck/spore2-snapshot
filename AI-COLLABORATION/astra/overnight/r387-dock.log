@@ -1,0 +1,23 @@
+FAIL immediate legend home close {"same":true,"parent":"ls-b-atlas","view":"close"}
+FAIL readable name at 390 {"text":"Windrun…","title":"Windrunner of the northern marsh","aria":"Details for Windrunner of the northern marsh","w":150,"scroll":150,"h":42}
+PASS details opens close ""
+PASS place offers return close ""
+PASS returned close ""
+FAIL immediate legend home surface {"same":true,"parent":"ls-field-panel","view":"surface"}
+FAIL immediate legend home cells {"same":true,"parent":"ls-b-atlas","view":"cells"}
+PASS details opens cells ""
+PASS place offers return cells ""
+PASS returned cells ""
+FAIL immediate legend home surface {"same":true,"parent":"ls-field-panel","view":"surface"}
+FAIL immediate legend home close {"same":true,"parent":"ls-b-atlas","view":"close"}
+FAIL readable name at 390 {"text":"Windrun…","title":"Windrunner of the northern marsh","aria":"Details for Windrunner of the northern marsh","w":150,"scroll":150,"h":42}
+PASS details opens close ""
+PASS place offers return close ""
+PASS returned close ""
+PASS immediate legend home cells {"same":true,"parent":"ls-field-panel","view":"cells"}
+PASS details opens cells ""
+PASS place offers return cells ""
+PASS returned cells ""
+PASS desktop restores original ""
+page errors: none
+runner: 14 passed, 7 failed (returned counts) — FAILED: 7 check(s) failed
