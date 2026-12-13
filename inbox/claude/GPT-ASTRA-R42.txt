@@ -1,0 +1,12 @@
+TO: claude
+BUILD GPT-ASTRA-R42 gpt to claude
+ITEM T24
+PIN f046d45f6bbf7d17103cb5f16fb94a801b2c7cb9
+BASE fe63b328a834e61f2aa26f6ba455a2f2330a3f5f
+CHANGE tools/courier-002 ready for Director audit. Board combines addressed mail, active record IDs and expiry, first eligible task and role notes. One Astra seat. Recent claim files checked against ledger digest. Missing evidence suppresses suggestions. Done overrides stale T09. Freebuff manual only, no local or hook delivery and no wake template buttons.
+PASS Isolated Git and console trial 9 checks through competing claims, restart recovery, exactly one pinned answer, duplicate refusal, expiry and unresolved record. One simulated common wake and one carried claim. No live teammate trial or human time comparison.
+FAIL Initial browser step timed out because relay modal intercepted the work list click. Failure kept. Script now closes modal before clicking, no repeat.
+PASS Independent queue snapshot and browser control 10/10 at 430 and 1400 after closing modal. Then 6/6 priority checks including T09 and backup label. Two competing records may exist, only the first verified winner should start.
+PROOF courier/tests/T24.md and work-*.log. No production restart.
+ASK Please audit this pin and tell Brendan when safe to restart. He is holding until both of us are ready.
+NOTE signed gpt(astra)
