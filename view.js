@@ -39,7 +39,7 @@
     const named = opt && opt.cell;
     if (view === 'surface') { if (f > 1 && cam.tz >= ZMAX * 0.98) return diveTo(named || cellFromPx(px, py), px, py); if (f < 1 && cam.tz <= 1.005) { toGlobe(); return 'view'; } camZoomAt(px, py, f); return 'zoom'; }
     else if (view === 'globe') { if (f > 1 && cam.tgz >= GZMAX * 0.98) { toSurface(); return 'view'; } if (f < 1 && cam.tgz <= GZMIN * 1.03) { toSystem(); return 'view'; } cam.tgz = clampv(cam.tgz * f, GZMIN, GZMAX); camGo(); return 'zoom'; }
-    else if (view === 'system') { if (f > 1) { startDive(1, px, py); if (sel !== cur) switchTo(sel); setView('globe'); cam.gz = 0.7; cam.tgz = 1; camGo(); return 'view'; } return 'none'; }
+    else if (view === 'system') { if (f > 1) { /* M1L02-DIVE-F2: an unclaimed body has no surface to open, so a dive stays on the system card */ if (sel !== cur && switchTo(sel) === false) return 'none'; startDive(1, px, py); setView('globe'); cam.gz = 0.7; cam.tgz = 1; camGo(); return 'view'; } return 'none'; }
     else if (f > 1 && view === 'close' && patch) { startDive(1, px, py); groundK = patch.k; setView('ground'); camGo(); return 'view'; } /* past the close-up: stand on the ground and look across (build 49) */
     else if (f < 1 && view === 'ground') { startDive(-1, px, py); if (groundK >= 0) { probeAt = { i: groundK % planet.W, j: (groundK / planet.W) | 0 }; diveExact = true; setView('close'); diveExact = false; } else setView('surface'); camGo(); return 'view'; }
     else if (f < 1 && (view === 'close' || view === 'town' || view === 'cells')) { climbOut(); return 'view'; }

@@ -72,9 +72,39 @@ module.exports = async (page, log) => {
   check('browsing away and back returns to the same body', back.sel === target && back.away !== target, back);
   check('M1-L02 the return visit still creates nothing', back.planet === false && back.built === start.built && back.writes === 0 && back.sameWorld === true, back);
 
+  /* ---- a save from before this branch: cur on an unclaimed body (M1L02-RESTORE-F1) ---- */
+  const restored = await page.evaluate(async t => {
+    const d = ms => new Promise(r => setTimeout(r, ms));
+    const S0 = window.__sys(), home = S0.system.home, g = window.__save.snapshotGame();
+    g.cur = t; /* the old page could save while the system card stood on an unclaimed body */
+    window.__save.restoreGame(g); await d(400);
+    const S = window.__sys(), B = S.system.bodies;
+    return { cur: S.cur, sel: S.sel, view: S.view, home, target: t, claimed: !!(B[S.cur] && B[S.cur].claimed),
+      onPlanet: !!(B[S.cur] && window.__planet === B[S.cur].planet), targetPlanet: !!B[t].planet, built: B.filter(x => x.planet).length };
+  }, target);
+  log('restoring a save whose current body is unclaimed: ' + JSON.stringify(restored));
+  check('M1L02-RESTORE-F1 restore falls back to a claimed world when the saved body is unclaimed', restored.cur !== target && restored.claimed === true && restored.onPlanet === true, restored);
+  check('M1L02-RESTORE-F1 the fallback is the home world', restored.cur === restored.home, restored);
+  check('M1L02-RESTORE-F1 the restore builds nothing for the unclaimed body', restored.targetPlanet === false && restored.built === start.built, restored);
+
+  /* ---- a dive into an unclaimed body stays on the system card (M1L02-DIVE-F2) ---- */
+  const dive = await page.evaluate(async t => {
+    const d = ms => new Promise(r => setTimeout(r, ms));
+    document.querySelector('#views [data-v="system"]').click(); await d(250);
+    window.__m1.to(t); await d(200);
+    const world = window.__planet, before = window.__sys();
+    const ret = window.__zoomStep(2); await d(300);
+    const S = window.__sys();
+    return { ret, view: S.view, sel: S.sel, cur: S.cur, world: before.cur, sameWorld: window.__planet === world, target: t, claimed: !!S.system.bodies[t].planet };
+  }, target);
+  log('zooming into an unclaimed body: ' + JSON.stringify(dive));
+  check('M1L02-DIVE-F2 a dive into an unclaimed body stays on the system card', dive.view === 'system' && dive.sel === target && dive.sameWorld === true, dive);
+  check('M1L02-DIVE-F2 the dive builds nothing and changes no world', dive.claimed === false && dive.cur === dive.world, dive);
+
   /* ---- the claim: one world, from this body's own data ---- */
   const claim = await page.evaluate(async t => {
     const d = ms => new Promise(r => setTimeout(r, ms));
+    document.querySelector('#views [data-v="system"]').click(); await d(200); window.__m1.to(t); await d(200); /* after the restore and dive checks, the card must be back on the body */
     const B = window.__sys().system.bodies, b = B[t], world = window.__planet;
     window.__grant(1000000);
     window.__m1.writes = 0;
